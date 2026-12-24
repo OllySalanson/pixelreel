@@ -44,17 +44,18 @@ async function worried(size) {
   await friend.done();
 }
 async function chooses(size) {
-  const me = await somebody('chooses', size), at = await ask(me, 'My first morning at the cafe');
+  const me = await somebody('chooses', size), grown = (page) => page.route('**/play.json*', async (route) => { const res = await route.fetch(); await route.fulfill({ response: res, body: (await res.text()).replaceAll('"is":"boy"', '"is":"woman"') }); });   // this reel's You is a child, who stays one: a grown You is whoever was chosen
+  await grown(me.page); const at = await ask(me, 'My first morning at the cafe');
   await wait(1500); await me.look('asked'); me.say(`is asked: ${await me.reads('.which-title') || 'nothing'}, of ${await me.page.locator('.which-one').count()}`);
   const one = me.page.locator('.which-one').nth(7);
   if (await one.count()) { await one.scrollIntoViewIfNeeded(); await me.look('board'); await one.click(); await wait(700); await me.look('drops'); await wait(1600); await me.look('chosen'); me.say(`then: ${await me.reads('.which-you')}`); }
-  await me.until(canPlay, 45_000); await wait(1000); await me.look('ready');
-  if (!(await me.page.evaluate(() => document.querySelector('.reel-play')?.textContent.trim() === 'Pause'))) await me.page.locator('.reel-play:not([disabled])').first().click();
+  await me.until(canPlay, 45_000); await wait(3500); await me.look('ready');
+  if (!(await me.page.evaluate(() => [...document.querySelectorAll('.reel-play')].some((e) => /pause/i.test(e.innerText))))) await me.page.locator('.reel-play:not([disabled])').first().click();
   for (let i = 0; i < 3; i += 1) { await wait(4500); await me.look('plays'); }
   const skip = async (who) => { for (let i = 0; i < 12 && !(await who.page.evaluate(over)); i += 1) { await who.page.locator('.reel-next:not([disabled])').first().click({ timeout: 1500 }).catch(() => {}); await wait(600); } await who.until(over, 30_000); };
   await skip(me); await wait(4500); await me.look('end'); me.say(`end: ${await me.reads('.reel-end')}`);
   await me.done();
-  const friend = await somebody('sent', size); await friend.page.goto(at, { waitUntil: 'load' }); await friend.until(canPlay, 45_000); await wait(2500); await friend.look('opens'); friend.say(`the keys: ${await friend.page.evaluate(() => [...document.querySelectorAll('.reel button, .watch-do button, main .btn')].filter((b) => b.getClientRects().length).map((b) => b.innerText.replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 14).join(' / '))}`);
+  const friend = await somebody('sent', size); await grown(friend.page); await friend.page.goto(at, { waitUntil: 'load' }); await friend.until(canPlay, 45_000); await wait(2500); await friend.look('opens'); friend.say(`the keys: ${await friend.page.evaluate(() => [...document.querySelectorAll('.reel button, .watch-do button, main .btn')].filter((b) => b.getClientRects().length).map((b) => b.innerText.replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 14).join(' / '))}`);
   await friend.page.locator('.reel-play:not([disabled])').first().click(); await wait(3500); await friend.look('plays'); await skip(friend); await wait(4500); await friend.look('end'); friend.say(`end: ${await friend.reads('.reel-end')}`);
   await friend.done();
 }
