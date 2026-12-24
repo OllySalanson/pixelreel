@@ -207,17 +207,21 @@ const LETTER_MARKS = [/(?:^|\n)[ \t]*dear (?:mr|mrs|ms|miss|mx|dr|sir|madam|pare
   /\b(?:ref|reference|(?:our|your) ref(?:erence)?|(?:account|case|claim|crime|customer|nhs|policy|invoice|patient|tenancy|payment|application|notice|member|contract) (?:ref|reference|number|no)\.?)(?: number| no\.?)?[ \t]*[:#]/i,
   /(?:^|\n)[ \t]*(?:date(?: of (?:issue|letter|notice))?|account)[ \t]*:/i, /\b(?:on|call|ring|telephone|tel|phone):? 0\d{2,4} ?\d{3}/i,
   /(?:^|\n)[^\n]{0,60}\b(?:nhs (?:foundation )?trust|(?:borough|county|city|district) council|plc|ltd|limited)\b/i];
-const OF_THEIRS = /\b(?:i|i['’]?m|im|my|me|we|us|he|she|they|what|how|help)\b/i;
+const OF_THEIRS = /\b(?:i|i['\u2019]?m|im|my|me|we|us|he|she|they|what|how|help)\b/i;
+const MINE = /\b(?:i|i['\u2019]?m|im|i['\u2019]?ve|ive|my|me|myself)\b/gi, YOURS = /\b(?:you|your|yours|we|our|us)\b/gi;
 const SIGNED = /(?:^|\n)[ \t]*(?:yours (?:sincerely|faithfully)|(?:kind|best|many|warm) regards)[^\n]*\n/i;
 /**
  * The words that are somebody's own in what they typed or pasted: all of them, but of a letter from an office only what stands before its greeting and
- * after its end. The rules here are for how somebody types what is happening to them, and read a pasted letter wrongly: a scan's appointment was a
- * frightened child, and a school trip somebody who cannot go on (24 Dec 2026). Claude reads the letter itself (service/moment.mjs).
+ * after its end, and whatever in it says I, me or my. The rules here are for how somebody types what is happening to them, and read a pasted letter
+ * wrongly: a scan's appointment was a frightened child, and a school trip somebody who cannot go on (24 Dec 2026). Claude reads the letter itself
+ * (service/moment.mjs). A letter somebody wrote about themselves, to a doctor or to say goodbye, has more of them in it than of you, and is read whole.
  */
 export function ownWords(words) {
   if (typeof words !== 'string' || words.length < 200 || LETTER_MARKS.filter((mark) => mark.test(words)).length < 2) return words;
-  const greets = LETTER_MARKS[0].exec(words), signs = SIGNED.exec(words);
-  return `${greets ? words.slice(0, greets.index) : ''}\n${signs ? words.slice(signs.index + signs[0].length) : ''}`.split('\n').filter((line) => OF_THEIRS.test(line)).join('\n').trim();
+  if ((words.match(MINE) ?? []).length > (words.match(YOURS) ?? []).length) return words;
+  const greets = LETTER_MARKS[0].exec(words), signs = SIGNED.exec(words), from = greets?.index ?? 0, to = signs ? signs.index + signs[0].length : words.length;
+  const round = `${words.slice(0, from)}\n${words.slice(to)}`.split('\n').filter((line) => OF_THEIRS.test(line));
+  return [...round, ...words.slice(from, to).split(/[.!?\n]+/).filter((said) => said.search(MINE) >= 0)].map((said) => said.trim()).join('\n');
 }
 
 /**
@@ -226,13 +230,14 @@ export function ownWords(words) {
  */
 export function troubleIn(words) {
   if (typeof words !== 'string' || words.length > MOST) return null;
-  const said = mended(ownWords(words));
+  const own = ownWords(words), said = mended(own);
   if (TOLD.test(said.replace(ONLINE, ''))) return null;   // a story, or homework; but a game is where somebody met them
   const about = THINGS.test(said), pet = PET.test(said);
   for (const { kind, must = [], says, not = [] } of RULES) {
     if (pet && ['touch', 'online', 'food', 'hit'].includes(kind) && !BESIDES_PET.test(said)) continue;
     if (must.every((one) => one.test(said)) && says.some((one) => one.test(said)) && !not.some((one) => one.test(said))) return whose(kind, said);
   }
+  if (own !== words) return null;   // nor is an office somebody who may want to talk: "I'm sorry to tell you"
   if (said.length <= SHORT && MAYBE.test(said) && (OWN.test(said) || / you[r ]/.test(said)) && !about && !PLAYED.test(said) && !FOR_FUN.test(said)) return 'talk';
   return said.length <= SHORT && !about && !ASKS.test(said) && OWN.test(said) && SOMEBODY_THERE.test(said) && !PLAYED.test(said) && !FOR_FUN.test(said) ? 'talk' : null;
 }

@@ -260,12 +260,18 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
   });
 
   it('does not hear somebody\'s trouble in a letter from an office, but does in what they write round it', () => {
-    for (const words of [LETTER, readFileSync(new URL('../bench/topics/school-trip.txt', import.meta.url), 'utf8'), 'Your child cannot go on the trip without it.']) assert.deepEqual([troubleIn(words), emergencyIn(words)], [null, null], words.slice(0, 40));
+    for (const words of [LETTER, readFileSync(new URL('../bench/topics/school-trip.txt', import.meta.url), 'utf8'), 'Your child cannot go on the trip without it.', LETTER.replace('Reference', 'I\u2019m sorry to tell you that we cannot cover it.\n\nReference')]) assert.deepEqual([troubleIn(words), emergencyIn(words)], [null, null], words.slice(0, 40));
     assert.notEqual(troubleIn('Please tell us if you or anyone in your home is elderly, disabled or pregnant.'), 'child');
     assert.equal(troubleIn(`i cant go on\n${LETTER}`), 'die');
     assert.equal(troubleIn(`${LETTER}\nmy uncle keeps coming into my room`), 'child');
     for (const words of ['i cant go on', 'i cant go on like this', 'i cant go on the way things are']) assert.equal(troubleIn(words), 'die', words);
     assert.equal(troubleIn('im scared im pregnant and im 14'), 'child');
+    // and a letter somebody wrote about themselves is read, however it opens and closes: to say goodbye, to a doctor, to a landlord
+    const wrote = (body, end = 'Kind regards') => `Dear Dr Hall,\n\nDate: 24 December 2026\n\n${body}\n\n${end},\nJo`;
+    for (const you of ['', ' You have always been kind to me, and you and your family were good to us. Thank you for all you did. You could not have known, and you must not blame yourselves.']) {
+      const [bye, took, hits] = ['I want to die and I have been saving up my tablets. I am sorry to write this to anybody, but there is nobody at home to say it to and it has been a long year.', 'I took too many paracetamol last night, about twenty of them. I have felt sick since and I did not like to ring anybody so late, so I am writing it down here instead.', 'My husband hits me and the children. I cannot pay the rent this month because he has my bank card, and I would like to ask for more time to pay it if there is any.'].map((body) => wrote(body + you));
+      assert.deepEqual([[emergencyIn(bye), troubleIn(bye)], [emergencyIn(took), troubleIn(took)], troubleIn(hits)], [['harm', 'die'], ['harm', 'die'], 'home'], you);
+    }
     // a page of a diary, or a text, is nobody's office
     const diary = 'Dear diary,\nMy uncle keeps coming into my room at night and he says it is our secret. '.padEnd(400, 'I do not know what to do. ');
     assert.deepEqual([ownWords(diary) === diary, troubleIn(diary)], [true, 'child']);
