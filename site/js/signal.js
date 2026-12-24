@@ -8,44 +8,62 @@ import { noSignal } from '../../src/pictures.js';
 
 const FRAME_MS = 80;
 
-const CELL = 3, COLS = Math.ceil(W / CELL), ROWS = H / CELL;   // one drawn pixel, as everywhere on the site
-const FUZZ = ['#10182b', '#1b2740', '#2c3a57', '#4b5a78', '#7e8ba3', '#c9cfd6'], MOST = [0.3, 0.54, 0.73, 0.87, 0.96, 1];
-/** How much of an old telly's fuzz was the glow of the Big Bang: about one speck in every hundred, as NASA and others say it. */
+const CELL = 3;   // one drawn pixel, as everywhere on the site: the set is drawn on a grid of them
+const SCREEN = { x: 6, y: 13, cols: 72, rows: 39 };
+const GREYS = ['#10182b', '#1b2740', '#2c3a57', '#4b5a78', '#7e8ba3', '#c9cfd6'], MOST = [0.3, 0.54, 0.73, 0.87, 0.96, 1];
+const GOLDS = ['#7a5a16', '#ffcb4d', '#ffe9a6'], RISE = [0, 1, 2, 1, 0];
+/** How much of an old telly's fuzz was the glow of the Big Bang: about one speck in every hundred. */
 export const GLOW = 0.01;
-const GOLDS = ['#7a5a16', '#ffcb4d', '#ffe9a6', '#ffcb4d', '#7a5a16'], LIVES = 3.2, TAG = 'This one is 13.8 billion years old';
+const LIVES = 3.2, TOLD = 4.5, SAYS = ['This one is 13.8 billion years old', 'So is this one', 'And this one'];
 
 /**
- * An old telly's fuzz, `t` seconds in, on the kit `px`. Each grey speck changes a few times a second, never all at once, so the picture
- * shimmers and does not flash. The gold ones come and go slowly, so that an eye can find them, and one at a time has a line to it
- * that says how old it is.
+ * What is on the screen `t` seconds in: a place in GREYS or GOLDS for each of its cells. Each grey speck changes twice a second or so, and
+ * never all at once, so the screen shimmers and does not flash. The gold ones come and go slowly, for an eye to find; `told` is the one
+ * that is spoken of, near the middle, which holds still while it is: { x, y, says }.
  */
-export function fuzz(t, px) {
-  const beat = Math.floor(t * 9);
-  for (let y = 0; y < ROWS; y++) {
-    for (let x = 0; x < COLS; x++) {
-      const i = y * COLS + x, much = rand(i * 1.7 + Math.floor((beat + (i * 7) % 5) / 5) * 613);
-      px.rect(FUZZ[MOST.findIndex((most) => much <= most)], x * CELL, y * CELL, CELL, CELL);
-    }
+export function fuzz(t) {
+  const { cols, rows } = SCREEN, cells = new Uint8Array(cols * rows), beat = Math.floor(t * 9);
+  for (let i = 0; i < cells.length; i++) {
+    const much = rand(i * 1.7 + Math.floor((beat + (i * 7) % 5) / 5) * 613);
+    cells[i] = MOST.findIndex((most) => much <= most);
   }
-  const many = Math.round(COLS * ROWS * GLOW), life = (k) => t / LIVES + k / many;
-  /** Where speck `k` is now, on the grid, away from the edges; and how far through its life. */
-  const speck = (k) => { const n = Math.floor(life(k)); return { x: 2 + Math.floor(rand(k * 31 + n * 101) * (COLS - 4)), y: 2 + Math.floor(rand(k * 57 + n * 211 + 0.5) * (ROWS - 4)), at: life(k) % 1 }; };
+  const many = Math.round(cells.length * GLOW) - 1;
   for (let k = 0; k < many; k++) {
-    const { x, y, at } = speck(k);
-    px.rect(GOLDS[Math.floor(at * GOLDS.length)], x * CELL, y * CELL, CELL, CELL);
+    const life = t / LIVES + k / many, n = Math.floor(life);
+    const x = Math.floor(rand(k * 31 + n * 101) * cols), y = Math.floor(rand(k * 57 + n * 211 + 0.5) * rows);
+    cells[y * cols + x] = GREYS.length + RISE[Math.floor((life % 1) * RISE.length)];
   }
-  tag(t, px, speck);
+  const turn = Math.floor(t / TOLD), told = { x: Math.floor(cols * (0.25 + rand(turn * 17 + 3) * 0.5)), y: Math.floor(rows * (0.5 + rand(turn * 29 + 7) * 0.4)), says: SAYS[turn % SAYS.length] };
+  cells[told.y * cols + told.x] = GREYS.length + 1;
+  return { cells, told };
 }
 
-/** The line to one gold speck, and what it says of it. The next speck is one near the middle, so the words are always whole. */
-function tag(t, px, speck) {
-  const x0 = COLS * 0.3, x1 = COLS * 0.7, y0 = ROWS * 0.35, y1 = ROWS * 0.85;
-  let best = null;
-  for (let k = 0; k < Math.round(COLS * ROWS * GLOW); k++) { const one = speck(k); if (one.x > x0 && one.x < x1 && one.y > y0 && one.y < y1 && one.at > 0.12 && one.at < 0.88 && (!best || one.at > best.at)) best = one; }
-  if (!best) return;
-  const x = best.x * CELL, y = best.y * CELL;
-  px.frame?.('#ffcb4d', x - 3, y - 3, CELL + 6, CELL + 6);
-  px.bubble(TAG, W / 2 - px.textW(TAG, 12) / 2 - 5, y - 32, 12, x + 1, '#fffcf2', '#141b2d', 260);
+/** An old set, its aerial up, with the fuzz on it (fuzz), `t` seconds in, on the kit `px`. Round it the page shows through. */
+export function telly(t, px) {
+  const box = (colour, x, y, w, h) => px.rect(colour, x * CELL, y * CELL, w * CELL, h * CELL);
+  const LINE = '#141b2d', WOOD = '#a4683f', LIT = '#c98f56', SHADE = '#7a4a2c', CREAM = '#f3e6cf';
+  for (let i = 0; i < 9; i++) { box(LINE, 48 - Math.round(i * 1.6), 8 - i, 2, 1); box(LINE, 56 + Math.round(i * 1.2), 8 - i, 2, 1); }
+  box(LINE, 47, 8, 12, 2);
+  for (const x of [14, 84]) box(LINE, x, 56, 8, 4);
+  box(LINE, 3, 9, 100, 47); box(LINE, 2, 10, 102, 45);
+  box(WOOD, 3, 10, 100, 45); box(LIT, 3, 10, 100, 1); box(SHADE, 3, 53, 100, 2);
+  // the screen, its corners cut
+  box(LINE, SCREEN.x, SCREEN.y - 1, SCREEN.cols, SCREEN.rows + 2); box(LINE, SCREEN.x - 1, SCREEN.y, SCREEN.cols + 2, SCREEN.rows);
+  const { cells, told } = fuzz(t);
+  px.grid(cells, SCREEN.cols, [...GREYS, ...GOLDS], SCREEN.x * CELL, SCREEN.y * CELL, CELL);
+  for (const [x, y] of [[0, 0], [SCREEN.cols - 1, 0], [0, SCREEN.rows - 1], [SCREEN.cols - 1, SCREEN.rows - 1]]) box(LINE, SCREEN.x + x, SCREEN.y + y, 1, 1);
+  // two dials, each turned its own way, and what the sound comes out of
+  for (const [y, turned] of [[14, [5, 2]], [27, [7, 3]]]) {
+    for (const [colour, all] of [[LINE, [[3, 0, 5, 11], [0, 3, 11, 5], [2, 1, 7, 9], [1, 2, 9, 7]]], [CREAM, [[3, 1, 5, 9], [1, 3, 9, 5], [2, 2, 7, 7]]]]) for (const [dx, dy, w, h] of all) box(colour, 86 + dx, y + dy, w, h);
+    box(LINE, 86 + turned[0], y + turned[1], 1, 3);
+  }
+  for (let y = 42; y < 51; y += 2) box(SHADE, 83, y, 17, 1);
+  // the speck that is spoken of, in a ring, and what is said of it
+  const x = SCREEN.x + told.x, y = SCREEN.y + told.y;
+  box(GREYS[0], x - 1, y - 1, 3, 3); box(GOLDS[1], x, y, 1, 1);
+  for (const [dx, dy, w, h] of [[-1, -2, 3, 1], [-1, 2, 3, 1], [-2, -1, 1, 3], [2, -1, 1, 3]]) box(GOLDS[1], x + dx, y + dy, w, h);
+  const wide = px.textW(told.says, 16) + 10, left = (SCREEN.x + 1) * CELL, right = (SCREEN.x + SCREEN.cols - 1) * CELL;
+  px.bubble(told.says, Math.max(left, Math.min(right - wide, x * CELL - wide / 2)), (y - 3) * CELL - 26, 16, x * CELL + 1, '#fffcf2', LINE, 200);
 }
 
 export function startSignal() {
@@ -58,7 +76,7 @@ export function startSignal() {
     g.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
     g.imageSmoothingEnabled = false;
     const t = calm() ? 0 : (now - born) / 1000;
-    if (canvas.dataset.signal === 'fuzz') fuzz(t, px); else noSignal(t, px);
+    if (canvas.dataset.signal === 'fuzz') { g.clearRect(0, 0, W, H); telly(t, px); } else noSignal(t, px);
   };
   const frame = (now) => {
     if (calm() || document.hidden) { ticking = false; paint(now); return; }
