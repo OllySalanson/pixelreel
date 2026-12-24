@@ -657,6 +657,7 @@ export class ReelPlayer {
       onMissing: (index, how) => this.unheard(index, how),
       onArrive: () => this.player?.resync(),
       onWait: () => this.player?.stall(), onSound: (ms) => this.player?.resync(ms),   // a recording slow to come: the pictures wait for the words
+      onGoOn: () => this.player?.play(),   // and gave it back (the call has ended)
       onHalt: (ms) => this.player?.pause(ms)   // the phone stopped the sound (a call, headphones out): paused where the words stopped, and Play carries on from there
     });
     this.player = new Player({ count: reel.scenes.length, narrator: this.narrator, durations, onChange: (state) => this.changed(state), timer, now });

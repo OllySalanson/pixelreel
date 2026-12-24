@@ -61,12 +61,14 @@ const STILL_TIMES = 4;
  * @param {(ms: number) => void} [o.onHalt]   called when the device stops a recording's sound by itself (a call, a
  *   notification, headphones out, the phone locked), with how far into it it is: the player pauses there. Its pictures
  *   ran on to the scene's end and stayed there, still saying Pause (bug hunt on phones, 18 Dec 2026)
+ * @param {() => void} [o.onGoOn]             called when the device gives the sound back and starts it again by itself (the call has ended): the player
+ *   plays on. The voice finished its line over a still picture and a key that said Play (24 Dec 2026)
  * @param {() => boolean} [o.online]          whether the device has the internet: navigator.onLine
  * @param {(fn: () => void) => () => void} [o.whenOnline]  calls `fn` each time the internet comes back ('online'), and
  *   returns how to stop
  * @returns {import('./player.js').Narrator & { lastSource: string }}
  */
-export function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang = 'en-GB', timer, now = () => Date.now(), expecting = () => false, only = () => false, onMissing = () => {}, onArrive = () => {}, onWait = () => {}, onSound = () => {}, onHalt = () => {}, online, whenOnline }) {
+export function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang = 'en-GB', timer, now = () => Date.now(), expecting = () => false, only = () => false, onGoOn = () => {}, onMissing = () => {}, onArrive = () => {}, onWait = () => {}, onSound = () => {}, onHalt = () => {}, online, whenOnline }) {
   timer ??= { set: (fn, ms) => setTimeout(fn, ms), clear: (id) => clearTimeout(id) };
   online ??= () => globalThis.navigator?.onLine !== false;
   whenOnline ??= (fn) => {
@@ -236,7 +238,13 @@ export function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang
     };
     // stopped by the device, not by stop() (which lets go of it first), nor at its end (which pauses it too), nor a pause
     // from before it was asked to play again (an event is heard only after what set it off has finished)
-    audio.onpause = () => { if (heard() && !audio.ended && audio.paused) onHalt(Math.round(audio.currentTime * 1000)); };
+    audio.onplay = null;
+    audio.onpause = () => {
+      if (!heard() || audio.ended || !audio.paused) return;
+      onHalt(Math.round(audio.currentTime * 1000));
+      // the call over, the phone gives the sound back and the browser starts the recording by itself: the pictures go on with it
+      audio.onplay = () => { audio.onplay = null; audio.pause(); onGoOn(); };
+    };
     let asked = 0;
     const begin = (ms) => {
       const ask = ++asked;   // a refusal heard late, of an ask from before the internet went, is not this one's

@@ -129,6 +129,7 @@ async function start() {
     onArrive: () => player.resync(),
     onWait: () => player.stall(),
     onSound: (ms) => { if (narrator.lastSource === 'clip') sounded = true; player.resync(ms); },   // a recording slow to come: the pictures wait for the words
+    onGoOn: () => player.play(),   // and gave it back (the call has ended)
     onHalt: (ms) => player.pause(ms)   // the device stopped the sound (a call, headphones out): paused where the words stopped
   });
   const player = new Player({ count: scenes.length, narrator, onChange: render, durations });
