@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
+import { DANGERS } from '../site/js/danger-words.js';
 import { ANYWHERE, isPlace } from '../site/js/place.js';
 import { emergencyIn, troubleIn } from '../site/js/trouble.js';
 import { noteUrgent, sayUrgent, urgentIn, urgentOf, urgentWords } from '../site/js/urgent.js';
@@ -90,7 +91,8 @@ describe('what is said of an emergency', () => {
 
   // it was first done by taking those names out before any rule read the words, and "my head teacher touches me" was then answered with nothing at all
   it('takes nothing from anybody else by it: whatever else is said, the line and who to ring are as they were', () => {
-    const same = (words) => assert.equal(emergencyIn(words) ?? 'nothing', urgentIn(words) ?? 'nothing', words);
+    // (or, where it says more than that, what to do about a danger: danger.js)
+    const same = (words) => { const kind = emergencyIn(words); if (!DANGERS.includes(kind)) assert.equal(kind ?? 'nothing', urgentIn(words) ?? 'nothing', words); };
     for (const words of ['my head teacher touches me', 'my head teacher hits me', 'the head teacher hit me']) { same(words); assert.equal(troubleIn(words), 'child', words); }
     for (const words of ['my baby ate hand cream', 'my toddler ate face paint', 'he drank hand wash', 'my 2 year old drank face wash', 'i shot my foot with a nail gun', 'nail gun went in my leg', 'my vision has not gone back to normal', 'my back door shut on my finger', 'i want to cut my hair and my wrists',
       'the head chef touches me', 'he wont give my photos back', 'he says he will give my photos back if i send more', 'my boss wont give my money back or my passport', 'my husband wont give my money back he controls all my money', 'he took my phone and account back', 'back to school and i am being bullied',

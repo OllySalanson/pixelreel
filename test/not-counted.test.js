@@ -127,6 +127,20 @@ describe('a reel that showed who to ring', () => {
     assert.equal((await make('how is jam made', dad)).status, 429);
     assert.equal((await make(UNCLE, dad)).status, 200);
     assert.deepEqual([await dad.left(), dad.allMade()], [0, 1], 'and nothing is said of it');
+    // and so is one about a danger now, whose page says what to do and who to ring: only the form to join stood there (24 Dec 2026)
+    for (const words of ['my kitchen is on fire', 'i can smell gas']) assert.equal((await make(words, dad)).status, 200, words);
+    assert.deepEqual([await dad.left(), await dad.listed().then((all) => all.length)], [0, 3]);
+    assert.equal((await make('how do fire engines work', dad)).status, 429);
+  });
+
+  it('is made with none left by somebody with no account, where it is about a danger now', async () => {
+    const jar = {}, from = () => ({ 'x-reel-check': 'token', 'x-forwarded-for': '203.0.113.77', cookie: Object.entries(jar).map(([name, value]) => `${name}=${value}`).join('; ') });
+    const press = async (words) => { const reel = await ask(words, from()); for (const line of reel.cookies) { const [name, value] = line.split(';')[0].split('='); jar[name] = value; } await done(); return reel.status; };
+    const tries = [];
+    for (const what of ['tea', 'cheese', 'bread', 'jam', 'milk', 'salt']) tries.push(await press(`how is ${what} made`));
+    assert.notEqual(tries.at(-1), 200, `${tries}`);
+    assert.deepEqual([await press('my kitchen is on fire'), await press('i can smell gas')], [200, 200]);
+    assert.notEqual(await press('why does gas smell'), 200);
   });
 
   it('is the same out of a month that is paid for', async () => {
