@@ -1092,10 +1092,12 @@ export class ReelPlayer {
       return over ? end.getBoundingClientRect().bottom : -Infinity;
     };
     for (const mark of ['keys-under', 'end-over', 'end-plain']) this.root.classList.toggle(mark, false);
-    // buttons too tall for the room under everybody's feet (bow.js), as with the biggest letters on a phone: a plain card, as with none
+    // buttons too tall for the room its picture has for them (show.after.room), as with the biggest letters on a phone, or
+    // reaching the full screen key: a plain card, as with no picture of its own
     if (this.show?.after) {
-      const picture = Math.min(screen.offsetHeight, screen.offsetWidth * 9 / 16);
-      this.root.classList.toggle('end-plain', end.querySelector('.reel-end-do').offsetHeight > picture * 0.28);
+      const picture = Math.min(screen.offsetHeight, screen.offsetWidth * 9 / 16), row = end.querySelector('.reel-end-do'), key = this.fullKey?.getBoundingClientRect();
+      const touches = (box) => key?.width > 0 && box.left < key.right + 4 && box.right > key.left - 4 && box.top < key.bottom + 4 && box.bottom > key.top - 4;
+      this.root.classList.toggle('end-plain', row.offsetHeight > picture * this.show.after.room || [...row.children].some((button) => touches(button.getBoundingClientRect())));
     }
     let reach = measure();
     // only what is under the picture: on a short screen the words and the buttons are beside it (site.css, data-short)
