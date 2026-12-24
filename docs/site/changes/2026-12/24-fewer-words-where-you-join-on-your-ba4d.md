@@ -4,11 +4,11 @@
 
 | What the picture shows: before, then now |
 | --- |
-| ![Two phones side by side: joining with two sentences less under the ways in, and an account whose button says Check my address with no sentence over it.](../../log/2026-12-24-fewer-words-where-you-join-on-your-ba4d.jpg) |
+| ![Four phones, before then now: joining with two sentences less under the ways in, and an account whose button says Check my address, with no sentence over it.](../../log/2026-12-24-fewer-words-where-you-join-on-your-ba4d.jpg) |
 
 ## Walked
 
 - **Step**: 7. Join and pay
 - **Who and where**: Somebody joining, somebody buying as they join, somebody whose address is not checked, somebody on the free reels, and somebody who has just stopped; phones of 390 and 320, a laptop of 1366, the biggest letters, and by keyboard alone.
 - **Before**: 27 words under the ways in; "Stop any time." under "You have stopped. Nothing more will be taken."
-- **After**: 14 words under the ways in; each key where it was, or higher.
+- **After**: 15 words under the ways in; each key where it was, or higher.
