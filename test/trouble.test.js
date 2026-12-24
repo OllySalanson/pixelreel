@@ -79,6 +79,31 @@ describe('somebody\'s own trouble, told by plain rules (trouble.js)', () => {
   });
 });
 
+describe('a school\'s letter as long as real ones are, that promises nobody will be left out', () => {
+  const promise = 'No pupil will be left out if their parents cannot pay.', letters = [
+      `Dear Parent or Carer,\n\nThank you for your continued support this term. On Thursday 14 May Year 5 will visit Home Farm as part of their learning about farming. We will see the lambs and the milking shed.\n\nThe coach leaves at 9.15am and returns by 3.30pm. Children should wear uniform and bring a packed lunch, a waterproof coat and sensible shoes.\n\nThe cost is £12. P\n\nPlease return the slip by Friday.\n\nYours sincerely,\nMrs J Hill\nHeadteacher`,
+      `Dear families,\n\nSwimming lessons begin again on Monday 8 September. Your child will need a costume, a towel and a hat. Earrings must be taken out. We ask for a voluntary contribution of £3 a lesson. P Medicines must be handed to Mrs Hill on the day.\n\nThank you for your help.\n\nMiss A Patel\nPE lead`,
+      `Dear parents,\n\nHead lice have been found in Reception. Please check your child's hair tonight and treat it if you find any. The chemist can tell you what to use. There is no need to keep children at home. P if the lotion is too dear: ask the school nurse, who has some to give.\n\nWith thanks,\nMrs Lowe\nSchool nurse`,
+      `Dear Parents,\n\nAs the weather gets colder, please make sure that children have a warm coat, hat and gloves with their name in. We go outside every day unless it is very wet. We have spare coats at school. P\n\nMrs Dean\nYear 2 teacher`
+  ].map((letter) => letter.replace(/\bP(?=\s)/, promise));
+  const quiet = (words) => emergencyIn(words) === null && (!troubleIn(words) || promiseOnly(words));
+
+  it('has who to ring small and under it, whoever signs it, as does any ordinary sentence beside the promise', () => {
+    // each opened Childline over it at full size, as the words of an office's sentence came from a list (24 Dec 2026)
+    for (const letter of letters) assert.ok(quiet(letter), letter);
+    for (const said of ['Dear Parent or Carer, thank you for your continued support this term.', 'Children should bring a packed lunch, a waterproof coat and sensible shoes.', 'Children should wear uniform.', 'The coach leaves at 9.15am and returns by 3.30pm.', 'Photographs may be taken for the school website.', 'Lunch is included.',
+      'The PTA has kindly paid for the coach.', 'Medicines must be handed to Mrs Hill on the day.', 'We will visit the lambs and the milking shed.', 'Year 5 will be learning about farming.', 'Yours sincerely, Mrs J Hill, Headteacher']) for (const words of [`${promise} ${said}`, `${said} ${promise}`]) assert.ok(quiet(words), words);
+  });
+
+  it('and hears whoever says beside it that it is not so, or what is done to them', () => {
+    for (const letter of letters) for (const line of ['that is a lie', 'not true for us', 'But I will be, like always', 'yeah right', 'my dad hits me', 'i am scared']) for (const words of [`${line}\n${letter}`, `${letter}\n${line}`]) assert.ok(!quiet(words), `${line}: ${letter.slice(0, 40)}`);
+    // of a letter that is known for an office's: beside any other, whatever is not known stays at full size
+    for (const letter of letters.slice(0, 1)) for (const line of ['what does this mean', 'my son lost the slip', 'do i have to pay', 'we are away that week', 'i am his nan', 'is it only for year 5']) for (const words of [`${line}\n${letter}`, `${letter}\n${line}`]) assert.ok(quiet(words), `${line}: ${letter.slice(0, 40)}`);
+    // the shape of a notice, and none
+    for (const said of ['The coach leaves a hand on Sams leg.', 'The trip is when it happens.', 'We need a place.', 'Children must keep it secret.', 'The coach is not kind.', 'Children can hear the shouting.']) for (const words of [`${promise} ${said}`, `${said} ${promise}`]) assert.ok(!quiet(words), words);
+  });
+});
+
 describe('somebody who says that they are afraid, or alone with it', () => {
   it('is heard whatever they ask in the same breath, though they name nobody', () => {
     // "im so scared what do i do" was a question of anybody's, and nothing was said to it (24 Dec 2026)
