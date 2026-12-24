@@ -202,6 +202,7 @@
 {"word":"mouse","is":"computer-mouse","near":["computer","click","cursor","laptop","keyboard","pointer","trackpad"]}
 {"word":"mummy","is":"woman","near":["daddy","baby","toddler","nursery","bedtime","nappy"]}
 {"word":"nail","is":"fingernail","near":["finger","varnish","manicure","cuticle","toe","salon"]}
+{"word":"needle","is":"syringe","near":["nurse","doctor","jab","vaccine","vaccination","injection","inject","injected","blood","blood test","clinic","insulin","dose","epipen"]}
 {"word":"net","is":"payslip","near":["gross","salary","tax","take home","wages","payroll","deductions","net pay","net income"]}
 {"word":"note","is":"quaver","near":["music","piano","tune","melody","guitar","sing"]}
 {"word":"note","is":"banknote","near":["cash","wallet","banknote","forged","pounds"]}
