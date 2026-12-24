@@ -86,7 +86,7 @@ export function startLeaving(door, { rests = RESTS_MS, clock = Date.now, forget 
     $('leave-title').textContent = 'It is gone.';
     const lead = $('leave-lead'), one = went === 1;
     lead.textContent = said === OUT_SAYS.close ? 'Your email address and the list of your reels are deleted.' : said;   // one that paid is told what becomes of that, as they can look no more (closedSays, till.js)
-    if (went) lead.append(` So ${one ? 'is' : 'are'} your ${many(went)}. ${one ? 'Its link no longer works' : 'Their links no longer work'}. Our spare copy goes in 7 days.`);
+    if (went) lead.append(` Your ${many(went)} ${one ? 'is' : 'are'} deleted too. ${one ? 'Its link no longer works' : 'Their links no longer work'}. Our spare copy goes in 7 days.`);
     else if (left) lead.append(` Your ${many(left)} ${left === 1 ? 'is' : 'are'} still up. Want ${left === 1 ? 'it' : 'them'} gone too? Go to `, Object.assign(document.createElement('a'), { href: '/yours', textContent: 'Your reels' }), '.');
     $('leave-title').focus({ preventScroll: true });
     page.scrollIntoView({ block: 'start', behavior: 'instant' });
