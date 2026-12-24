@@ -8,7 +8,7 @@ const draw = () => {
   const mine = document.querySelector('.you-top'), top = mine.cloneNode(true); mine.replaceWith(top); document.getElementById('you-email').textContent = 'sam@example.org';
   for (const one of [top.querySelector('[data-left-says]'), ...top.querySelectorAll('#you-plan strong')]) if (one) one.textContent = one.textContent.replace(/\b20\b/, '14');
   // what is left as big as that they have stopped, and that nothing more is taken under both
-  const two = top.querySelectorAll('#you-plan strong'), big = document.createElement('span'); big.style.display = 'block'; big.textContent = two[1].textContent.replace(/\.$/, ''); top.querySelector('h2').append(big); two[1].remove();
+  const two = top.querySelectorAll('#you-plan strong'), big = document.createElement('span'); big.style.cssText = 'display:block;margin-top:.18em'; big.textContent = two[1].textContent.replace(/\.$/, ''); const h2 = top.querySelector('h2'), said = [...h2.querySelectorAll('span')].find((one) => /^You have stopped$/.test(one.textContent.trim())) ?? h2; said.append('.'); h2.append(big); two[1].remove();
 };
 const jobs = Object.keys(SIZES).flatMap((size) => ['both'].map((way) => [size, way, 'stopped']));
 let people = 0; await Promise.all(Array.from({ length: 5 }, async () => { for (let job; (job = jobs.shift());) {
