@@ -9,7 +9,7 @@
   reel given back: one that could not be written always was, without a word.
 - **The count beside Make it, and being asked to sign in, follow it at once,** not at the next page.
 
-| What the picture shows: before, then now |
+| A reel that could not be heard, on a phone: before, then now |
 | --- |
 | ![The page of a reel that could not be made, on a phone, twice. Before, it says the voice could not be recorded and to try again in a while. Now it also says: It did not use up one of your reels.](../../log/2026-12-24-a-reel-that-cannot-be-heard-is-fb69.jpg) |
 
