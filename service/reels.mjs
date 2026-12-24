@@ -2,11 +2,12 @@
 // the background, and kept until whoever made it deletes it. What can safely be done side by side is
 // (AT_ONCE): reels Speechify reads, one read on this machine, and one video, which gives way to both. Everything lives in the
 // store (store.mjs); a job copies what it needs to a folder of its own and puts the results back.
-import { fork } from 'node:child_process';
+import { fork, spawn } from 'node:child_process';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { mkdtemp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { availableParallelism, tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { REEL_FORMAT, reelFromData } from '../src/format.js';
 import { PEOPLE } from '../src/library.js';
 import { PICTURES } from '../src/pictures.js';
@@ -410,10 +411,11 @@ export async function picksOf(names, find) {
  * Drawn in a program of its own (video-worker.mjs), and one that gives way: drawn in the service itself, every frame held up
  * every page and every reel being written, and a voice had to share the processor with it evenly.
  */
-export const videoWith = ({ named = true, worker = new URL('./video-worker.mjs', import.meta.url), patience = VIDEO_PATIENCE } = {}) =>
+export const videoWith = ({ named = true, worker = new URL('./video-worker.mjs', import.meta.url), patience = VIDEO_PATIENCE, before = [] } = {}) =>
   (dir, out, progress = () => {}, { language = null, end = null, still = false, wound = false } = {}) => new Promise((ok, fail) => {
     // what it keeps while it draws goes in the job's own folder, which goes with the job, even where it is stopped part way
-    const child = fork(worker, [], { stdio: ['ignore', 'inherit', 'inherit', 'ipc'], execArgv: [], env: { ...process.env, TMPDIR: dir } });
+    const how = { stdio: ['ignore', 'inherit', 'inherit', 'ipc'], env: { ...process.env, TMPDIR: dir } };
+    const child = before.length ? spawn(before[0], [...before.slice(1), process.execPath, fileURLToPath(worker)], how) : fork(worker, [], { ...how, execArgv: [] });
     let quiet;
     const settle = (err) => {
       clearTimeout(quiet);
