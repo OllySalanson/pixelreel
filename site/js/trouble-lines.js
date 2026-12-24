@@ -40,6 +40,9 @@ export const HELPLINES = {
   homeNi: { who: 'Domestic and Sexual Abuse Helpline', ring: '0808 802 1414', when: ALWAYS, seen: 'https://dsahelpline.org/' },
   homeIe: { who: 'Women\u2019s Aid', ring: '1800 341 900', when: ALWAYS, seen: 'https://www.womensaid.ie/' },
   homeUs: { who: 'National Domestic Violence Hotline', ring: '1-800-799-7233', when: ALWAYS, seen: 'https://www.thehotline.org/' },
+  // old, or ill, and hurt, robbed or left by whoever looks after them
+  hourglass: { who: 'Hourglass', for: 'about an older person who is hurt, robbed or left without care', ring: '0808 808 8141', when: ALWAYS, seen: 'https://wearehourglass.org/scotland/helpline', hours: 'available 24 hours a day, 7 days a week' },   // "24 hours a day, 7 days a week, 365 days a year", in all of the UK, and not on the phone bill
+  careCouncil: { who: 'Your council looks into it: how to tell them', find: 'https://www.gov.uk/report-abuse-of-older-person', seen: 'https://www.gov.uk/report-abuse-of-older-person' },
   // raped, or touched against their will
   rapeEw: { who: 'Rape and Sexual Abuse Support Line', ring: '0808 500 2222', when: ALWAYS, seen: 'https://rapecrisis.org.uk/get-help/want-to-talk/' },
   rapeScotland: { who: 'Rape Crisis Scotland', ring: '08088 01 03 02', when: 'free, 5pm to midnight every day', seen: 'https://www.rapecrisisscotland.org.uk/help-helpline/', open: EVERY_DAY('17:00', '24:00'),
@@ -84,6 +87,7 @@ const HOME = { GB: ['homeEngland'], 'GB-WLS': ['homeWales'], 'GB-SCT': ['homeSco
 const RING = {
   child: [CHILD, { GB: ['nspcc'] }, ANYBODY],   // the last for a parent at two in the morning, when the one before is shut
   home: [HOME, CHILD, ANYBODY],   // a child who hears it through the wall too
+  cared: [{ GB: ['hourglass'], IE: ['homeIe'], US: ['homeUs'] }, CHILD, ANYBODY, { GB: ['careCouncil'], 'GB-NIR': [] }],   // a child in care says "my carer" too
   rape: [{ GB: ['rapeEw'], 'GB-SCT': ['rapeScotland', 'samaritans'], 'GB-NIR': ['homeNi'], IE: ['rapeIe'], US: ['lifelineUs'] }, CHILD],
   die: [ANYBODY, YOUNG],
   baby: [{ GB: ['sands', 'miscarriage', 'lullaby'] }, ANYBODY],
@@ -99,6 +103,7 @@ const RING = {
 const SAYS = {
   child: { then: 'It is not your fault. You can tell them anything.' },
   home: { then: 'It is not your fault. You can ring just to talk.' },
+  cared: { then: 'You can ring just to talk, or if you are only worried.' },
   rape: { then: 'It was not your fault. You can ring just to talk.' },
   die: { first: 'You do not have to be alone with this.' },
   baby: { first: 'We are so sorry.' },
@@ -110,7 +115,7 @@ const SAYS = {
   talk: { first: 'You can ring just to talk.' }
 };
 /** Those where the danger may be now, so the emergency number comes before anything else; for the rest it is the last line, or not said. */
-const NOW = ['child', 'home', 'rape', 'die', 'held'], LAST = ['low', 'talk'];
+const NOW = ['child', 'home', 'cared', 'rape', 'die', 'held'], LAST = ['low', 'talk'];
 export const callsFirst = (kind) => NOW.includes(kind);
 
 /**

@@ -161,7 +161,8 @@ picture: { type: 'image', name: 'garden' }
 ```
 
 **icons**: one to four everyday icons dropping in one by one, each with a label underneath.
-Good for "what you need" or "who is involved". A `label` is optional.
+Good for "what you need" or "who is involved". A `label` is optional. An `icon` may also be one of the
+library's things or of the reel's own `drawings`, by its name, here and in a flow and a compare.
 
 ```js
 picture: { type: 'icons', heading: 'YOU NEED', items: [{ icon: 'letter', label: 'The letter' }, { icon: 'phone', label: 'Your phone' }] }
@@ -301,7 +302,7 @@ it, and up to six `moves` between them, each landing on the words the narrator s
   person or a thing from the library (`src/library.js`; `npm run library -- sheet` draws
   them all on one page), or an icon; `spot` is `far-left`, `left`, `middle`, `right` or `far-right`, one thing to a spot
   on the ground and one in the air (`"up": true`, for a cloud or a plane). Optional: `label`
-  (three words at most, under it), `size` (`medium`, or `big`, which needs the spots either
+  (three words at most, under it; a `calendar` with a date for one, `10 January`, shows that day), `size` (`medium`, or `big`, which needs the spots either
   side clear and cannot stand at either end), `flip`, and a person's `skin`, `hair` and
   `wears`, which says what they do: `everyday`, `doctor-coat`, `nurse`, `scrubs`, `hi-vis`,
   `builder`, `suit`, `chef`, `apron`, `overalls`, `police`, `firefighter`, `postie`,
