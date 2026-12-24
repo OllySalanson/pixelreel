@@ -285,7 +285,7 @@ export function drawingOf(name, drawn = {}) {
 }
 
 /** What a thing on a stage is drawn from: a person dressed as they are, or the reel's own drawing, the library's, or an icon's. */
-const drawingFor = (th, drawn) => (Object.hasOwn(PEOPLE, th.is) ? { rows: personRows(th.is, th.wears ?? null) } : drawingOf(th.is, drawn));
+const drawingFor = (th, drawn) => (Object.hasOwn(PEOPLE, th.is) ? { rows: th.known?.you?.rows ?? personRows(th.is, th.wears ?? null) } : drawingOf(th.is, drawn));
 
 /** How wide a thing is drawn, in picture pixels: 0 for one that cannot be drawn. */
 export function thingWidth(th, drawn = {}) {
@@ -1288,7 +1288,7 @@ function mouthOf(th) {
   const at = (i, j) => ({ x: left + (flip ? cols - 1 - i + 0.5 : i + 0.5) * sc, y: th.top + (j + 0.5) * sc });
   if (Object.hasOwn(PEOPLE, th.is)) {
     // as far up from the feet as it is on the person under what they wear, which may add rows over the head
-    const bare = PEOPLE[th.is].rows, lips = bare.findIndex((r) => r.includes('R')), under = bare.findIndex((r) => /SH+S/.test(r)), j = Math.max(0, rows.length - bare.length + (lips >= 0 ? lips : under >= 0 ? under + 1 : 5)), row = rows[j];   // under a moustache
+    const bare = th.known?.you?.rows ?? PEOPLE[th.is].rows, lips = bare.findIndex((r) => r.includes('R')), under = bare.findIndex((r) => /SH+S/.test(r)), j = Math.max(0, rows.length - bare.length + (lips >= 0 ? lips : under >= 0 ? under + 1 : 5)), row = rows[j];   // under a moustache
     const open = row.indexOf('SRS'), skin = [...row].flatMap((ch, i) => (ch === 'S' ? [i] : [])), i = open >= 0 ? open + 1 : skin.length ? (skin[0] + skin.at(-1)) / 2 : (cols - 1) / 2;
     return { ...at(i, j), side: toMiddle, face: open >= 0 || (under >= 0 && row.includes('SSS')) };
   }

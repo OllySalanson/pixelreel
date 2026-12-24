@@ -33,9 +33,10 @@ const oneOf = (list) => list.map((v) => `'${v}'`).join(', ');
  * `raw.drawings` are drawings of the reel's own by name ({ bee: { rows, colours } }), for its
  * stages to use where the library has none: each scene's draw has them to hand.
  * `base` is put in front of relative image paths (the reel's folder, for example
- * "reels/my-reel/"). Throws a ReelError listing every problem found, not just the first.
+ * "reels/my-reel/"). `you`, if whoever is watching has said how they look, draws the person a stage calls
+ * You as them (samePeople, pictures.js). Throws a ReelError listing every problem found, not just the first.
  */
-export function normalizeReel(raw, { base = '' } = {}) {
+export function normalizeReel(raw, { base = '', you = null } = {}) {
   const problems = [];
   if (!raw || typeof raw !== 'object') throw new ReelError(['the reel file must export an object (export default { ... })']);
 
@@ -102,7 +103,7 @@ export function normalizeReel(raw, { base = '' } = {}) {
   if (problems.length) throw new ReelError(problems);
   const opening = openingOf(raw);
   // the place the title is drawn over is a scene like any other to the one after it: whoever is in bed in it is in bed still
-  const [first, ...rest] = samePeople(raw.scenes.map((s) => s.picture), raw.scenes.map((s) => s.say ?? s.caption));
+  const [first, ...rest] = samePeople(raw.scenes.map((s) => s.picture), raw.scenes.map((s) => s.say ?? s.caption), you);
   const told = arrivals([first, ...stillSo([opening?.over ?? first, ...rest]).slice(1)], opening?.over).map((p, i) => withNames(p, scenes[i].say));
   const ends = told.map((p, i) => seenFor(p, scenes[i].say));
   // and each stage told how long it is seen, which stage it follows in the same place, and whether it is cut to from there, so how close that was is seen to become how close this is (stage.js)

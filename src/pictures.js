@@ -516,6 +516,9 @@ function namesake(id, a, b) {
   return x.has(shared) && y.has(shared) && [...x].some((word) => !y.has(word)) && [...y].some((word) => !x.has(word));
 }
 
+/** The label of whoever is watching: You, or You as they are in one scene ("You, asleep"), but nothing of theirs ("Your nose"). */
+const IS_YOU = /^you(?![\p{L}'\u2019])/iu;
+
 /** A label without whose they are, or a "the", at its front ("your daughter" is `daughter`), or as it is with none. */
 const bare = (label) => label?.replace(/^(your|my|our|his|her|their|the)\s+(?=\S)/, '');
 
@@ -532,8 +535,12 @@ const bare = (label) => label?.replace(/^(your|my|our|his|her|their|the)\s+(?=\S
  * Whoever is dressed for a job is somebody, with a face, skin and hair of their own: a faceless outline is all one colour, so a
  * nurse's uniform gave a nurse a blue head with no eyes (24 Dec 2026). They are a woman or a man as `says` has them, what is said
  * in each scene ("she", "his"), or else as often the one as the other, by who they are, and the same all through the reel.
+ *
+ * The person called You is whoever is watching. Where they have said how they look, `you` draws them, dressed as a scene has them:
+ * you(wears) gives { rows, colours }, all through the reel, but never You as a baby or a child, long ago. Where they have not, they are anybody, as above (24 Dec 2026: of 215
+ * such people in the 93 reels kept ready, 115 were an outline with no face and 99 a woman nobody had asked for).
  */
-export function samePeople(pictures, says = []) {
+export function samePeople(pictures, says = [], you = null) {
   const byLabel = new Map(), byId = new Map();
   const cast = pictures.map((p, i) => {
     if (p?.type !== 'stage') return [];
@@ -565,7 +572,7 @@ export function samePeople(pictures, says = []) {
       const [kind] = who.kinds, outline = PEOPLE[th.is].outline === true, [called] = who.called;
       const somebody = who.called.size === 1 ? called : hash(`${who.as} at work`) % 2 ? 'woman' : 'man';
       const seen = outline && who.named && who.kinds.size === 1 && GROWN.has(kind) ? kind : outline && who.dressed ? somebody : th.is;
-      return { ...th, is: seen, known: { as: who.as, skin: who.skin, hair: who.hair } };
+      return { ...th, is: seen, known: { as: who.as, skin: who.skin, hair: who.hair, ...(you && IS_YOU.test(th.label?.trim() ?? '') && (outline || GROWN.has(th.is)) ? { you: you(th.wears ?? null) } : {}) } };
     })
   }));
 }
@@ -574,13 +581,14 @@ export function samePeople(pictures, says = []) {
  * The colours a person on a stage is drawn in: the skin and hair the reel says, or a look of
  * their own chosen from what they are known by (`known`, from samePeople), or else their label (or
  * their id), so the same person looks the same in every scene and nobody is one colour by
- * default; an older person has grey hair unless told. Their
+ * default; an older person has grey hair unless told. Whoever is watching is as they said (`known.you`). Their
  * top and trousers say what they wear, or are their own everyday ones. Null for a thing that is
  * not a person.
  */
 export function stageLook(th) {
   const person = PEOPLE[th.is];
   if (!person) return null;
+  if (th.known?.you) return th.known.you.colours;
   const h = hash(th.known?.as ?? ownName(th)), wears = outfitOn(th.is, th.wears);
   const top = wears?.C ?? TOPS[Math.floor(h / 7) % TOPS.length], accents = { ...(wears?.A ? { A: wears.A } : {}), ...(wears?.Z ? { Z: wears.Z } : {}) };
   // an outline is one colour all over, its head (F) and legs too, unless what it wears says otherwise

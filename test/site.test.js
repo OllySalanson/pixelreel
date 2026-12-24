@@ -879,13 +879,14 @@ describe('making a reel starts on the home page', () => {
     assert.match(page('off'), /<section class="section section-tint" id="own" aria-labelledby="own-title">/);
   });
 
-  it('shows whoever asked for a reel their question, and what it will do for them, beside it while there is nothing to play', () => {
+  it('shows whoever asked for a reel their question, and what it will do for them or everybody they might be, beside it while there is nothing to play', () => {
     // the panel held only the box that asks more about it, before there was anything to ask about, and the rest was empty
     // cream; on a phone it was off the screen, under the empty room of Send it (23 Dec 2026)
     const page = (reelstate) => sitePage('reel', 'https://reels.example', { values: { reelid: 'abc', reeltitle: 'Tea', reelwho: 'Peter', reelstate, here: 'on' } });
     for (const state of ['queued', 'writing', 'recording']) {
       assert.match(page(state), /<div class="mynotes-wait mynotes-mine" id="mynotes-wait">\s*<h2 class="mynotes-title" id="mynotes-wait-title">On its way<\/h2>\s*<p class="mynotes-wait-asked" hidden><\/p>/, state);
       for (const words of ['It plays here when it is ready', 'Then send it to anybody', 'It stays in Your reels']) assert.ok(page(state).includes(`<span>${words}</span>`), words);
+      assert.match(page(state), /<\/ul>\s*<link rel="stylesheet" href="[^"]*\/site\/css\/which\.css">\s*<div class="which"><\/div>\s*<\/div>/, 'the people are the script\'s to put in (which.js), as nothing can be pressed without it');
     }
     for (const state of ['ready', 'failed']) assert.doesNotMatch(page(state), /mynotes-wait/, state);
     assert.doesNotMatch(notesHtml(true, { shown: true, waiting: true }), /mynotes-wait/, 'none on the home page');
@@ -893,6 +894,7 @@ describe('making a reel starts on the home page', () => {
     assert.ok(css.includes(`${waits} > .mynotes-wait { display: flex;`) && css.includes(`${waits}:has(> .mynotes-wait) > :not(.mynotes-wait) { display: none; }`), 'in the box\'s place, for whoever made it alone, until it plays or cannot');
     assert.match(css, /@media screen and \(width < 62rem\) \{ [^\n]*:has\(\.mynotes-wait\) > \.watch-foot \{ display: none; \} \}/, 'straight under the player on a phone');
     const watch = readFileSync(root('site/js/watch.js'), 'utf8');
+    assert.match(watch, /\n {4}if \(!urgent && said && !sad\(said\)\) \{\n {6}startWhich\(/, 'nobody is asked which one they are over an emergency, anything sad, or a paper, a photo or a link of theirs');
     assert.match(watch, /\n {4}if \(maker\) waitSide\(said, !on\);\n {2}\};/, 'and its words go as the reel can be played');
   });
 
@@ -1222,7 +1224,7 @@ describe('waiting for a reel that is being made', () => {
     // the tab said Ready, and the page just went on to "Sound will start. Use Next and Back any time.", and said nothing to a screen reader
     const watch = readFileSync(root('site/js/watch.js'), 'utf8');
     assert.equal(READY, 'Your reel is ready. Press Play to watch it.', 'watch, not hear: the sound may be off (round 57)');
-    assert.match(watch, /import \{ askedToPlay, askToPlay, CANNOT_PLAY, endOf, LONG_NAME, readable, readyWords, showOf, steadyReady, stepOf, tellUnheard, waitingFor, wholeSentences \} from '\.\/reels\.js';/);
+    assert.match(watch, /import \{ askedToPlay, askToPlay, CANNOT_PLAY, endOf, LONG_NAME, readable, readReel, readyWords, showOf, steadyReady, stepOf, tellUnheard, waitingFor, wholeSentences, youIn \} from '\.\/reels\.js';/);
     const begin = /const begin = \(play, coming\) => \{([\s\S]*?)\n {2}\};/.exec(watch)[1];
     assert.match(begin, /const waited = Boolean\(stage\);/, 'only where the page was open while it was made');
     // and not where it plays by itself (below): Press Play said to someone already watching it
@@ -1503,7 +1505,7 @@ describe('waiting for a reel that is being made', () => {
     assert.match(watch, /made = madeBar\(root\.querySelector\('\.reel-seek'\)\);\n {2}root\.addEventListener\('reelplay', made\.gone\);/);
     assert.match(watch, /if \(wait\.part !== null\) part = Math\.max\(part, wait\.part\);[^\n]*\n[\s\S]*?paintMaking\(px, [^\n]*\n {4}made\.show\(part\);/);
     assert.match(watch, /playable\(true\);\n {4}made\.done\(\);\n {4}const clips = /, 'done the moment it can be played');
-    assert.match(readFileSync(root('site/js/making.js'), 'utf8'), /\nexport function paintMaking\(px, \{ t = 0, step = 0, words = '', things = \[\], draws = \[\], written = 0, recorded = 0, easel = new Easel\(\), still = false \}\) \{/, 'no bar in the picture: it is not told how far it has got, and its strip is the pictures');
+    assert.match(readFileSync(root('site/js/making.js'), 'utf8'), /\nexport function paintMaking\(px, \{ t = 0, step = 0, words = '', things = \[\], draws = \[\], written = 0, recorded = 0, easel = new Easel\(\), still = false, me = null \}\) \{/, 'no bar in the picture: it is not told how far it has got, and its strip is the pictures');
     // on a phone's player the strip is as tall and as long while waiting as once it plays, with the button to fill the
     // screen at its end from the start, off as the keys are (round 50: it joined the strip once ready, and the strip shrank)
     assert.match(css, /\n {2}html\[data-scripts\] \.reel:not\(\.is-full\):has\(> \.reel-screen > \.reel-full:not\(\[hidden\]\)\) \.reel-seek \{ height: calc\(2\.75rem - 2 \* var\(--u\)\); margin-right: 2\.75rem; \}\n {2}\.reel\.is-waiting:not\(\.is-sorry\):not\(\.is-full\) \.reel-full \{ display: grid; \}/);
@@ -5239,7 +5241,7 @@ describe("a reel's own QR code", () => {
     assert.match(watch, /if \(started\) \{\s+player\.takeReel\(play\.reel, local\(play\.clips\), false\)/, 'and the last');
     assert.match(player, /expecting: \(scene\) => this\.coming && !clipFor\(scene\)/, 'a line still to come is waited for, not read in the browser\'s voice');
     assert.equal(STILL, 'This line is still being recorded. It\u00a0plays in a moment.', 'and the wait is said');
-    assert.match(player, /import \{ HUSHED, keepSound, keepStarts, loadReel, ROOM, soundKeptOff, STILL, unreached, UNREACHED \} from '\.\/reels\.js';/);
+    assert.match(player, /import \{ HUSHED, keepSound, keepStarts, loadReel, readReel, ROOM, soundKeptOff, STILL, unreached, UNREACHED \} from '\.\/reels\.js';/);
     assert.match(kept, /addEventListener\('reelready'/, 'a reel is kept on the device only once every line is in');
   });
 

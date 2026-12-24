@@ -20,9 +20,11 @@ import { startWebsite } from './website.js';
 import { startLines } from './line.js';
 import { BOW_LASTS, castOf, paintBow } from './bow.js';
 import { drawersOf, Easel, paintMaking, thingsOf } from './making.js';
+import { drawnAs, NOBODY, readYou, youAs } from './looks.js';
+import { startWhich } from './which.js';
+import { sad } from './gentle.js';
 import { fitCanvas, PRESSED, ReelPlayer } from './player.js';
-import { askedToPlay, askToPlay, CANNOT_PLAY, endOf, LONG_NAME, readable, readyWords, showOf, steadyReady, stepOf, tellUnheard, waitingFor, wholeSentences } from './reels.js';
-import { reelFromData } from '../../src/format.js';
+import { askedToPlay, askToPlay, CANNOT_PLAY, endOf, LONG_NAME, readable, readReel, readyWords, showOf, steadyReady, stepOf, tellUnheard, waitingFor, wholeSentences, youIn } from './reels.js';
 import { createKit, H, W } from '../../src/kit.js';
 import { INTRO } from '../../src/reel.js';
 import { LANG_CODES } from '../../src/words.js';
@@ -531,6 +533,13 @@ export function startWatching() {
   let draws = [], seen = '';
   let things = [];   // and before the first of them, the pictures that fit what was asked
   const easel = new Easel();
+  // whoever is watching, once they have said which one they are: they walk on to see it made, and are the You of every scene of it (which.js)
+  let me = null, scenes = null;
+  const meet = (name) => {
+    me = name && name !== NOBODY ? { ...drawnAs(name), at: (performance.now() - born) / 1000 } : null;
+    if (scenes) draws = drawersOf(scenes, youAs(name));
+    if (waiting) requestAnimationFrame(draw);
+  };
   // the steps of the making under the picture (stepsHtml in service/site.mjs): those done lit, and the one it is at
   const steps = [...root.querySelectorAll('.reel-steps li')];
   let step = steps.findIndex((li) => li.hasAttribute('aria-current'));
@@ -563,11 +572,18 @@ export function startWatching() {
     if (wait.part !== null) part = Math.max(part, wait.part);   // it never goes backwards
     // as many frames in the strip as scenes are written; the one Peter is recording, while he does
     const written = Math.max(now.written ?? 0, now.lines ?? 0, draws.length);
-    paintMaking(px, { t, still, step: Math.max(0, step), words: said || heading.textContent, things, draws, written, recorded: now.recorded ?? 0, easel });
+    paintMaking(px, { t, still, step: Math.max(0, step), words: said || heading.textContent, things, draws, written, recorded: now.recorded ?? 0, easel, me });
     made.show(part);
     if (!still) again = setTimeout(() => requestAnimationFrame(draw), draws.length ? 80 : 40);   // what pops up and hops, before there is a scene to draw, twice as often: there is little to draw
   };
   if (waiting) requestAnimationFrame(draw);
+  if (waiting && maker) {
+    // asked only over a question typed here that is a moment to play (gentle.js): never over a letter, a photo, a link or anything sad
+    if (!urgent && said && !sad(said)) {
+      startWhich(document.querySelector('.which'), meet);
+      meet(readYou(deviceStorage()));
+    }
+  }
   onComfortChange(() => { if (waiting || sorry) requestAnimationFrame(draw); });
 
   // once the reel plays, Press Play is done with: it stayed in the line a screen reader reads, under the playing reel, for
@@ -667,7 +683,7 @@ export function startWatching() {
     const clips = local(play.clips), show = showOf(id, play.reel, { clips });
     if (waited && !itself && show.reel.intro === INTRO) show.reel.intro = readySaid;   // a reel's own words before Play are its own
     // and at its end, under its last picture, what it taught and what it was made from, where its page knows (endOf)
-    const end = endOf(play, maker), cast = castOf(play.reel), taught = end?.taught ?? '';
+    const end = endOf(play, maker), cast = castOf(play.reel, youIn(play.reel)), taught = end?.taught ?? '';
     // and in the picture, that again, large, over everybody who was in it, back on for a bow (bow.js); where a reel says nothing of
     // what it taught, as those from before it did, what its page says over its buttons is over them instead
     root.dataset.after = taught ? 'answer' : 'cast';
@@ -709,7 +725,7 @@ export function startWatching() {
       const play = await (await fetch(`/r/${id}/play.json`, { cache: 'no-store', headers: owned })).json();
       if (play.state !== 'ready' || (play.changed ?? 0) === changes || !readable(play.reel)) return;
       changes = play.changed ?? 0;
-      player.takeScenes(reelFromData(play.reel).scenes, local(play.clips));
+      player.takeScenes(readReel(play.reel).scenes, local(play.clips));
       root.dispatchEvent(new CustomEvent('reelline', { bubbles: true, detail: {} }));
     } catch { /* no internet for now: it plays again as it was */ }
   });
@@ -731,7 +747,7 @@ export function startWatching() {
     } catch {
       play = { state: 'unreachable' };
     }
-    if (play.pictures?.scenes) draws = drawersOf(play.pictures);
+    if (play.pictures?.scenes) { scenes = play.pictures; draws = drawersOf(scenes, youAs(readYou(deviceStorage()))); }
     if (play.pictures?.things) things = thingsOf(play.pictures);
     if (play.pictures?.mark) seen = play.pictures.mark;
     stepTo(stepOf(play));

@@ -2776,7 +2776,7 @@ const PART = {
   veil(b) {
     if (b.faceLetters === 'F') return;   // round an outline's pale head, it is only a fringe of black and white
     for (const i of range(b.top, b.firstTop + 4)) {
-      const [l, r] = span(b.rows[i], 'SkRHCFw');
+      const [l, r] = span(b.rows[i], 'SkRHCFwXx');   // X and x: what somebody has on their head already (site/js/looks.js)
       put(b, i, l - 1, 'w', '.'); put(b, i, r + 1, 'w', '.');
     }
   },
@@ -5545,12 +5545,12 @@ const ROOM = 2;
 
 const dressedRows = new Map();
 
-/** A person's rows as they look in what they wear: the clothes added, and their hat on. Kept once made. */
-function personRows(name, wears = null) {
-  const key = `${name} ${wears}`;
+/** A person's rows as they look in what they wear: the clothes added, and their hat on, over their own rows or `bare` ones as big. Kept once made. */
+function personRows(name, wears = null, bare = PEOPLE[name].rows) {
+  const key = `${name} ${wears}${bare === PEOPLE[name].rows ? '' : ` ${bare.join()}`}`;
   if (dressedRows.has(key)) return dressedRows.get(key);
   const outfit = outfitOn(name, wears);
-  const own = PEOPLE[name].rows, wide = own[0].length + 2 * ROOM;
+  const own = bare, wide = own[0].length + 2 * ROOM;
   let rows = [...Array.from({ length: ROOM }, () => '.'.repeat(wide)), ...own.map((r) => '.'.repeat(ROOM) + r + '.'.repeat(ROOM))].map((r) => [...r]);
   const b = { ...bodyOf(rows), o: outfit };
   for (const part of PARTS) if (outfit?.add?.includes(part)) PART[part](b, outfit);
@@ -7652,7 +7652,7 @@ function drawingOf(name, drawn = {}) {
 }
 
 /** What a thing on a stage is drawn from: a person dressed as they are, or the reel's own drawing, the library's, or an icon's. */
-const drawingFor = (th, drawn) => (Object.hasOwn(PEOPLE, th.is) ? { rows: personRows(th.is, th.wears ?? null) } : drawingOf(th.is, drawn));
+const drawingFor = (th, drawn) => (Object.hasOwn(PEOPLE, th.is) ? { rows: th.known?.you?.rows ?? personRows(th.is, th.wears ?? null) } : drawingOf(th.is, drawn));
 
 /** How wide a thing is drawn, in picture pixels: 0 for one that cannot be drawn. */
 function thingWidth(th, drawn = {}) {
@@ -8655,7 +8655,7 @@ function mouthOf(th) {
   const at = (i, j) => ({ x: left + (flip ? cols - 1 - i + 0.5 : i + 0.5) * sc, y: th.top + (j + 0.5) * sc });
   if (Object.hasOwn(PEOPLE, th.is)) {
     // as far up from the feet as it is on the person under what they wear, which may add rows over the head
-    const bare = PEOPLE[th.is].rows, lips = bare.findIndex((r) => r.includes('R')), under = bare.findIndex((r) => /SH+S/.test(r)), j = Math.max(0, rows.length - bare.length + (lips >= 0 ? lips : under >= 0 ? under + 1 : 5)), row = rows[j];   // under a moustache
+    const bare = th.known?.you?.rows ?? PEOPLE[th.is].rows, lips = bare.findIndex((r) => r.includes('R')), under = bare.findIndex((r) => /SH+S/.test(r)), j = Math.max(0, rows.length - bare.length + (lips >= 0 ? lips : under >= 0 ? under + 1 : 5)), row = rows[j];   // under a moustache
     const open = row.indexOf('SRS'), skin = [...row].flatMap((ch, i) => (ch === 'S' ? [i] : [])), i = open >= 0 ? open + 1 : skin.length ? (skin[0] + skin.at(-1)) / 2 : (cols - 1) / 2;
     return { ...at(i, j), side: toMiddle, face: open >= 0 || (under >= 0 && row.includes('SSS')) };
   }
@@ -10865,6 +10865,9 @@ function namesake(id, a, b) {
   return x.has(shared) && y.has(shared) && [...x].some((word) => !y.has(word)) && [...y].some((word) => !x.has(word));
 }
 
+/** The label of whoever is watching: You, or You as they are in one scene ("You, asleep"), but nothing of theirs ("Your nose"). */
+const IS_YOU = /^you(?![\p{L}'\u2019])/iu;
+
 /** A label without whose they are, or a "the", at its front ("your daughter" is `daughter`), or as it is with none. */
 const bare = (label) => label?.replace(/^(your|my|our|his|her|their|the)\s+(?=\S)/, '');
 
@@ -10881,8 +10884,12 @@ const bare = (label) => label?.replace(/^(your|my|our|his|her|their|the)\s+(?=\S
  * Whoever is dressed for a job is somebody, with a face, skin and hair of their own: a faceless outline is all one colour, so a
  * nurse's uniform gave a nurse a blue head with no eyes (24 Dec 2026). They are a woman or a man as `says` has them, what is said
  * in each scene ("she", "his"), or else as often the one as the other, by who they are, and the same all through the reel.
+ *
+ * The person called You is whoever is watching. Where they have said how they look, `you` draws them, dressed as a scene has them:
+ * you(wears) gives { rows, colours }, all through the reel, but never You as a baby or a child, long ago. Where they have not, they are anybody, as above (24 Dec 2026: of 215
+ * such people in the 93 reels kept ready, 115 were an outline with no face and 99 a woman nobody had asked for).
  */
-function samePeople(pictures, says = []) {
+function samePeople(pictures, says = [], you = null) {
   const byLabel = new Map(), byId = new Map();
   const cast = pictures.map((p, i) => {
     if (p?.type !== 'stage') return [];
@@ -10914,7 +10921,7 @@ function samePeople(pictures, says = []) {
       const [kind] = who.kinds, outline = PEOPLE[th.is].outline === true, [called] = who.called;
       const somebody = who.called.size === 1 ? called : hash(`${who.as} at work`) % 2 ? 'woman' : 'man';
       const seen = outline && who.named && who.kinds.size === 1 && GROWN.has(kind) ? kind : outline && who.dressed ? somebody : th.is;
-      return { ...th, is: seen, known: { as: who.as, skin: who.skin, hair: who.hair } };
+      return { ...th, is: seen, known: { as: who.as, skin: who.skin, hair: who.hair, ...(you && IS_YOU.test(th.label?.trim() ?? '') && (outline || GROWN.has(th.is)) ? { you: you(th.wears ?? null) } : {}) } };
     })
   }));
 }
@@ -10923,13 +10930,14 @@ function samePeople(pictures, says = []) {
  * The colours a person on a stage is drawn in: the skin and hair the reel says, or a look of
  * their own chosen from what they are known by (`known`, from samePeople), or else their label (or
  * their id), so the same person looks the same in every scene and nobody is one colour by
- * default; an older person has grey hair unless told. Their
+ * default; an older person has grey hair unless told. Whoever is watching is as they said (`known.you`). Their
  * top and trousers say what they wear, or are their own everyday ones. Null for a thing that is
  * not a person.
  */
 function stageLook(th) {
   const person = PEOPLE[th.is];
   if (!person) return null;
+  if (th.known?.you) return th.known.you.colours;
   const h = hash(th.known?.as ?? ownName(th)), wears = outfitOn(th.is, th.wears);
   const top = wears?.C ?? TOPS[Math.floor(h / 7) % TOPS.length], accents = { ...(wears?.A ? { A: wears.A } : {}), ...(wears?.Z ? { Z: wears.Z } : {}) };
   // an outline is one colour all over, its head (F) and legs too, unless what it wears says otherwise
@@ -12244,9 +12252,10 @@ const oneOf = (list) => list.map((v) => `'${v}'`).join(', ');
  * `raw.drawings` are drawings of the reel's own by name ({ bee: { rows, colours } }), for its
  * stages to use where the library has none: each scene's draw has them to hand.
  * `base` is put in front of relative image paths (the reel's folder, for example
- * "reels/my-reel/"). Throws a ReelError listing every problem found, not just the first.
+ * "reels/my-reel/"). `you`, if whoever is watching has said how they look, draws the person a stage calls
+ * You as them (samePeople, pictures.js). Throws a ReelError listing every problem found, not just the first.
  */
-function normalizeReel(raw, { base = '' } = {}) {
+function normalizeReel(raw, { base = '', you = null } = {}) {
   const problems = [];
   if (!raw || typeof raw !== 'object') throw new ReelError(['the reel file must export an object (export default { ... })']);
 
@@ -12313,7 +12322,7 @@ function normalizeReel(raw, { base = '' } = {}) {
   if (problems.length) throw new ReelError(problems);
   const opening = openingOf(raw);
   // the place the title is drawn over is a scene like any other to the one after it: whoever is in bed in it is in bed still
-  const [first, ...rest] = samePeople(raw.scenes.map((s) => s.picture), raw.scenes.map((s) => s.say ?? s.caption));
+  const [first, ...rest] = samePeople(raw.scenes.map((s) => s.picture), raw.scenes.map((s) => s.say ?? s.caption), you);
   const told = arrivals([first, ...stillSo([opening?.over ?? first, ...rest]).slice(1)], opening?.over).map((p, i) => withNames(p, scenes[i].say));
   const ends = told.map((p, i) => seenFor(p, scenes[i].say));
   // and each stage told how long it is seen, which stage it follows in the same place, and whether it is cut to from there, so how close that was is seen to become how close this is (stage.js)
@@ -12469,9 +12478,9 @@ function sameTwice(raw) {
 
 /**
  * Checks a reel.json (already parsed) and returns it ready to play, exactly as normalizeReel
- * does for a reel.js. Throws a ReelError listing every problem found, not just the first.
+ * does for a reel.js, with whoever is watching drawn as `you` has them. Throws a ReelError listing every problem found, not just the first.
  */
-function reelFromData(raw, { base = '' } = {}) {
+function reelFromData(raw, { base = '', you = null } = {}) {
   if (!isPlainObject(raw)) {
     throw new ReelError([`a reel.json must be one object, such as { "format": "${REEL_FORMAT}", "title": "Tea", "scenes": [ ... ] }`]);
   }
@@ -12481,7 +12490,7 @@ function reelFromData(raw, { base = '' } = {}) {
     ? raw.scenes.map((s) => (isPlainObject(s) ? Object.fromEntries(SCENE_KEYS.filter((k) => k in s).map((k) => [k, s[k]])) : s))
     : raw.scenes;
   try {
-    const reel = normalizeReel({ ...raw, scenes }, { base });
+    const reel = normalizeReel({ ...raw, scenes }, { base, you });
     if (!problems.length) return reel;
   } catch (err) {
     if (!(err instanceof ReelError)) throw err;
@@ -13331,10 +13340,10 @@ __m['late.js'] = (() => {
 // a reel in another (Olly, 23 December 2026). So its words, its picture and its recording are taken together, here.
 const { reelFromData } = __m['format.js'];
 
-/** The scenes of reel `raw` (play.json's `reel`) as a player has them, or null where it cannot be read or has not the `count` scenes it began with. */
-function scenesOf(raw, count) {
+/** The scenes of reel `raw` (play.json's `reel`) as a player has them, or null where it cannot be read or has not the `count` scenes it began with. `read` is how that player reads a reel. */
+function scenesOf(raw, count, read = reelFromData) {
   try {
-    const { scenes } = reelFromData(raw);
+    const { scenes } = read(raw);
     return scenes.length === count ? scenes : null;
   } catch {
     return null;
