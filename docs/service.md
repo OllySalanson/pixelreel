@@ -3021,7 +3021,8 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
 | `service/video-worker.mjs` | Draws one video, in a program of its own that gives way to everything else. |
 | `service/pacing.mjs` | Times a recorded reel's pictures to its voice. |
 | `service/ahead.mjs` | Says when a reel still being recorded can start playing without catching the recorder up. |
-| `service/handover.mjs` | A reel being written as a release stops the service, handed to the copy that takes over: signed, and never kept on the way. |
+| `service/handover.mjs` | A reel in hand as a release stops the service, handed to the copy that takes over: signed, and never kept on the way. |
+| `service/leaving.mjs` | How a copy goes at a release: told to stop by the host, or finding for itself that another has its place, when it hands on what it has and stays until it is told. |
 | `service/voice.mjs` | Keeps the voice model loaded between reels, so a reel starts being spoken at once. |
 | `service/limits.mjs` | How big a reel may be, and how many each caller may make. |
 | `service/try.mjs`, `service/writer.mjs`, `service/docx.mjs` | Make it right here: what a visitor gives (words, a link, writing, a PDF, a Word document or a picture), and Claude asked to write it. Off by default. |

@@ -323,6 +323,28 @@ describe('a service whose processor stops between requests', { concurrency: true
   });
 });
 
+describe('which copy has the place of which', () => {
+  it('is said by when each began, and by its release where a late one of an earlier release asks', async () => {
+    const at = 1_000_000_000, minute = 60_000;
+    /** What the copy of release `mine`, begun at `at`, says to one of release `theirs`, begun `later` ms after it. */
+    const says = async (mine, theirs, later) => {
+      const awake = new KeepAwake({ url: 'http://127.0.0.1:1', now: () => at, revision: mine }), server = createServer((req, res) => awake.answer(req, res, () => {}));
+      await new Promise((ok) => { server.listen(0, '127.0.0.1', ok); });
+      try {
+        const res = await fetch(`http://127.0.0.1:${server.address().port}${AWAKE_PATH}`, { method: 'POST', headers: { 'x-reel-awake': 'another', 'x-reel-awake-copy': `${at + later} ${theirs}`, connection: 'close' } });
+        return res.headers.get('x-reel-awake') === 'newer';
+      } finally { server.close(); }
+    };
+    const [first, second] = ['pixelreel-00009-zzz', 'pixelreel-00010-aaa'];
+    assert.equal(await says(second, first, -minute), true, 'the one before it');
+    assert.equal(await says(second, first, 9000), true, 'the one before it, started late for somebody the host still sent there');
+    assert.equal(await says(first, second, 9000), false, 'one about to take over');
+    assert.equal(await says(first, second, -9000), true, 'one the traffic has been taken from, to go back to this');
+    assert.equal(await says(second, first, 30 * minute), false, 'an earlier one about to be gone back to');
+    assert.equal(await says(second, second, 9000), false, 'a helper beside it');
+  });
+});
+
 describe('the service itself, started as it is', () => {
   it('loads its voice, and picks up what the copy before left, with nobody there, and then sleeps', async () => {
     const front = await host(), voice = join(tmp, 'voice.sh');

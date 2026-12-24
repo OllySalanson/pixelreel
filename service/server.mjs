@@ -1258,7 +1258,7 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
   /** Resolves once every reel that Make it right here has begun is written, or given up on. */
   server.written = async () => { while (context.writing.size) await Promise.all(context.writing.keys()); };
   /**
-   * As the service stops (main.mjs): waits at most `ms` for the reels being written, then hands those that are not to the copy
+   * As the service stops, or is replaced (leaving.mjs): waits at most `ms` for the reels being written, then hands those that are not to the copy
    * that takes over, for at most `handing` ms (handover.mjs). Cloud Run's new copy is awake before the old one is told to stop,
    * and leaves these to it until it has gone (Reels.wake). One that nobody takes is failed, as no other copy can pick up a
    * reel part written, and its visitor has their go back. Resolves with how many it failed.
