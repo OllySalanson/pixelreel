@@ -5,8 +5,8 @@
   "scenes": [
     {
       "title": "On your phone",
-      "caption": "Keep Pixel Reel a press away.",
-      "say": "You can keep Pixel Reel on your phone. Right there on the home screen, next to the weather.",
+      "caption": "Room for a little one?",
+      "say": "Is there room on your phone for a little one? Pixel Reel can sit on the home screen, between the weather and the bank.",
       "picture": {
         "type": "sprite",
         "label": "ON YOUR PHONE",
@@ -53,38 +53,38 @@
       }
     },
     {
-      "title": "No app shop",
-      "caption": "One button. Then say yes.",
-      "say": "There's no app shop to visit, and nothing to pay. You press one button, and say yes.",
+      "title": "What to press",
+      "caption": "The page shows you each press.",
+      "say": "There's no app shop to visit. On an Android phone, you press one button and say yes. On an iPhone it's a few small presses, and this page shows you each one.",
       "picture": {
         "type": "list",
         "items": [
-          "No app shop",
-          "Nothing to pay",
-          "One button"
+          "Android: one button",
+          "iPhone: a few presses",
+          "This page shows each"
         ],
-        "start": 0.3,
-        "every": 1.4
+        "start": 1.6,
+        "every": 2.9
       }
     },
     {
       "title": "One press to open",
-      "caption": "It opens like any other app.",
-      "say": "After that, one press and it opens, like any other app. No address to type. No tab to lose.",
+      "caption": "It never pesters.",
+      "say": "After that, one press and it opens. And it never sends you a notification. Not a single one.",
       "picture": {
-        "type": "flow",
+        "type": "icons",
         "items": [
           {
             "icon": "phone",
             "label": "One press"
           },
           {
-            "icon": "tick",
-            "label": "It opens"
+            "icon": "bell",
+            "label": "Never pesters"
           }
         ],
         "start": 0.9,
-        "every": 0.7
+        "every": 2.1
       }
     },
     {
