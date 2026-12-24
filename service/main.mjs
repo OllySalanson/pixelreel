@@ -58,7 +58,7 @@ import { createHello, HELLO_MOST, helloSettings } from './hello.mjs';
 import { Door, doorSettings } from './door.mjs';
 import { Handover } from './handover.mjs';
 import { Hearing } from './hear.mjs';
-import { KeepAwake } from './keep-awake.mjs';
+import { KeepAwake, REPLACED_MS } from './keep-awake.mjs';
 import { campaignDays, CLAUDE_ADDRESSES, EachDay, KEPT_PER_HOUR, limitSet, RateLimit, REFUSED_CHECKS, triesPerDay, UNHEARD_PER_HOUR } from './limits.mjs';
 import { DAY, Tally } from './tally.mjs';
 import { reelMakers } from './makers.mjs';
@@ -307,9 +307,14 @@ if (writer && process.env.PIXELREEL_READY === '1') during('what is kept being lo
 during('what the copy before left', reels.wake()).then((again) => { if (again) log(`after the copy before stopped: ${cutShort(again)}`); },
   (err) => log(`after the copy before stopped, what it left could not be picked up: ${err.stack ?? err}`));
 
-const stop = () => {
+let stopping = false;
+/** Finishes the job in hand, hands on the rest, and goes. `most` is the longest it takes, in ms, where the host sets no end itself. */
+const stop = (most) => {
+  if (stopping) return;   // replaced, and then told to stop as well
+  stopping = true;
   log('stopping: finishing the job in hand first');
-  keepAwake.stop();
+  // where it knew before the host said so, its processor is its own only while its requests to itself are open: they go as it does
+  if (most) setTimeout(() => process.exit(0), most); else keepAwake.stop();
   server.close();
   // no job is started, and the reels being written are waited for a moment, then handed to the copy that takes over, which writes them
   // from the start. Only where none takes one is whoever waits on it told to make it again (server.finish), not left watching "Writing it"
@@ -318,5 +323,6 @@ const stop = () => {
     .then((cut) => { if (cut) log(`stopping: ${cut} reel${cut === 1 ? '' : 's'} still being written failed, and ${cut === 1 ? 'its visitor was' : 'their visitors were'} told to make it again`); })
     .then(() => jobs).then(() => tally.stop()).then(() => { voice?.stop(); hearing?.stop(); process.exit(0); });
 };
-process.on('SIGINT', stop);
-process.on('SIGTERM', stop);
+process.on('SIGINT', () => stop());
+process.on('SIGTERM', () => stop());
+keepAwake.replaced = () => stop(REPLACED_MS);

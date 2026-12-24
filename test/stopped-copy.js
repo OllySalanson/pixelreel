@@ -18,7 +18,7 @@ const log = (line) => console.log(line);
 const scene = (title, say) => ({ title, caption: say, say, picture: { type: 'big', text: title.toUpperCase() } });
 const tea = { format: 'pixelreel/1', title: 'Tea', scenes: [scene('Kettle', 'Boil the kettle.'), scene('Pour', 'Pour it over the tea.')] };
 
-const keepAwake = new KeepAwake({ url: env.COPY_URL, on: env.KEEP === '1', log, linger: 200, ...(env.MOST ? { most: ms('MOST') } : {}), ...(env.RENEW ? { renew: ms('RENEW'), longest: ms('RENEW') * 2 } : {}) }), { during } = keepAwake;
+const keepAwake = new KeepAwake({ url: env.COPY_URL, on: env.KEEP === '1', log, linger: 200, ...(env.MOST ? { most: ms('MOST') } : {}), ...(env.RENEW ? { renew: ms('RENEW'), longest: ms('LONGEST') || ms('RENEW') * 2 } : {}) }), { during } = keepAwake;
 const store = keepAwake.over('something being kept', new DiskStore(env.COPY_STORE));
 const tally = new Tally({ store, during, log, writeMs: 500 });
 await tally.load();
@@ -38,10 +38,12 @@ const server = createService({ reels, baseUrl: env.COPY_URL, log, limits, writer
 during('the voice loading', after(ms('LOADS')).then(() => log('the voice is loaded')));
 server.listen(Number(env.COPY_PORT), '127.0.0.1', () => { log('answering'); keepAwake.start(); });
 during('what the copy before left', reels.wake(ms('WAKES'))).then((again) => log(`left: ${JSON.stringify(again)}`));
-process.on('SIGTERM', () => {
+const stop = (most) => {
   log('stopping');
-  keepAwake.stop();
+  if (most) setTimeout(() => process.exit(0), most); else keepAwake.stop();
   server.close();
   const jobs = reels.stop();
   server.finish(ms('STOP_WRITING'), 1000).then(() => jobs).then(() => tally.stop()).then(() => { log('gone'); process.exit(0); });
-});
+};
+process.on('SIGTERM', () => stop());
+keepAwake.replaced = () => stop(ms('STOP') || 2000);
