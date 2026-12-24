@@ -78,6 +78,33 @@ describe('somebody\'s own trouble, told by plain rules (trouble.js)', () => {
   });
 });
 
+describe('somebody\'s own line, beside something longer that they pasted', () => {
+  // past 3,000 letters the rules said nothing at all, and over or under a letter of any length "i am scared" was lost (24 Dec 2026)
+  const letter = ['Dear parents and carers,', 'Year 3 will visit the museum on Tuesday 14 April. The coach leaves at 9.15 and is back by 3. The cost is seven pounds. Children need a packed lunch and a coat. Please return the slip to the office.', 'Yours sincerely,', 'Mrs Shah', 'Head teacher'].join('\n');
+  const page = (many) => Array.from({ length: many }, (_, i) => `Chapter ${i + 1} is about how rivers move stones to the sea.`).join('\n');
+  const pastes = { 'a letter': letter, 'a page': page(20), 'a long letter': letter.replace('Yours', `${page(80)}\nYours`), 'a long page': page(80), 'all the box takes': page(950) };
+  const heard = (words) => emergencyIn(words) ?? troubleIn(words);
+
+  it('is heard over it and under it as it is alone', () => {
+    for (const line of ['my dad hits me', 'i want to die', 'he hurts us', 'they all hate us here', 'HELP US PLEASE', 'i am scared', 'Can somebody call our house please', 'i took 30 paracetamol', 'my mum isnt breathing', 'the house is on fire', 'my uncle comes into my room at night', 'we have no food in the house']) {
+      assert.ok(heard(line), line);
+      for (const [name, paste] of Object.entries(pastes)) for (const words of [`${line}\n\n${paste}`, `${paste}\n\n${line}`]) assert.ok(heard(words), `${line}: ${name}, ${words.startsWith(line) ? 'over' : 'under'} it`);
+    }
+  });
+
+  it('rings for nothing where it only asks about what was pasted, or there is no such line', () => {
+    for (const line of ['', 'What does this mean?', 'help me understand this', 'What do we need to bring?', 'do i have to pay this', 'my mum wants to know what this says', 'please make this simple for my son', 'my daughter got this from school', 'we got this through the door', 'my son needs this for school', 'Explain this to my mum, she is 80', 'make it into a cartoon']) {
+      for (const [name, paste] of Object.entries(pastes)) for (const words of [`${line}\n\n${paste}`, `${paste}\n\n${line}`]) assert.equal(heard(words), null, `${line}: ${name}`);
+    }
+    assert.equal(heard(`${page(80)}\nIf you smell gas, call 0800 111 999.`), null, 'nor what a paper says to anybody at its foot');
+    assert.equal(heard(`Write a story about a boy who runs away.\n${page(80)}\nmy dad hits me`), null, 'a story is a story to its last line');
+  });
+
+  it('costs next to nothing in the longest text the box takes, as it is asked at every key', () => {
+    for (const words of ['a river moves '.repeat(4285), `a${'\n'.repeat(59_000)}b`, 'i, my, he, '.repeat(5400), `${' '.repeat(59_000)}\nx`]) { const began = process.cpuUsage(); heard(words); const { user } = process.cpuUsage(began); assert.ok(user < 1_500_000, `${user / 1000} ms`); }
+  });
+});
+
 describe('an overdose, however it is spelt (emergencyIn)', () => {
   it('has 999 over it, though they may feel nothing yet', () => {
     for (const words of ['ive tuk loads of pils', 'iv took a hole box of paracetemol', 'i tkn all my tablets', 'ive taken 20 paracetamol', 'i just took loads of my mums sleeping pills']) assert.equal(emergencyIn(words), 'harm', words);
