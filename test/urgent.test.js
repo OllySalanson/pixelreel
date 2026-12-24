@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { DANGERS } from '../site/js/danger-words.js';
 import { ANYWHERE, isPlace } from '../site/js/place.js';
 import { emergencyIn, troubleIn } from '../site/js/trouble.js';
-import { noteUrgent, plainly, sayUrgent, urgentIn, urgentOf, urgentWords } from '../site/js/urgent.js';
+import { grownOf, noteUrgent, plainly, sayUrgent, urgentIn, urgentOf, urgentWords } from '../site/js/urgent.js';
 import { TRY_MORE, TRY_ONE } from '../service/site.mjs';
 
 // All made up for this: nobody typed any of it. `held` was never looked at while the rules were made, so it is the fair measure
@@ -154,6 +154,14 @@ describe('what is said of an emergency', () => {
     noteUrgent(storage, 'abc', 'sign');
     assert.deepEqual([...kept.values()], ['{"id":"abc","kind":"sign"}'], 'never a word of what was typed');
     assert.deepEqual([urgentOf(storage, 'abc'), urgentOf(storage, 'other'), urgentOf(null, 'abc')], ['sign', null, null]);
+    // and that a teacher told it of a child, as the words are let go of once there is something to play: opened again, their page had a child's own numbers first (24 Dec 2026)
+    noteUrgent(storage, 'abc', 'own-child', { grown: true });
+    assert.deepEqual([urgentOf(storage, 'abc'), grownOf(storage, 'abc'), grownOf(storage, 'other'), grownOf(null, 'abc')], ['own-child', true, false, false]);
+    noteUrgent(storage, 'abc', null, { grown: true });
+    assert.deepEqual([urgentOf(storage, 'abc'), grownOf(storage, 'abc')], [null, true], 'though no rule heard it, and only Claude does');
+    assert.match(readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8'), /const grown = grownOf\(tabStorage\(\), id\) \|\| grownUpTells\(said\);/);
+    noteUrgent(storage, 'abc', 'sign');
+    assert.equal(grownOf(storage, 'abc'), false);
     noteUrgent(storage, 'next', null);
     assert.equal(kept.size, 0);
   });

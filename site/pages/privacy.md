@@ -43,7 +43,7 @@ Reel or Anthropic opens the page. That website is not told who you are.
   checks reels. Its terms say it may not train an AI on what Pixel Reel sends it, and it
   deletes that
   [within 30 days](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data),
-  unless it breaks Anthropic's rules or the law says to keep it. Claude also says whether a question sounds like somebody in trouble, so that who
+  unless it breaks Anthropic's rules or the law says to keep it. Claude also says whether what you send sounds like somebody in trouble, so that who
   to ring can come first. That is kept only with your reel. If you ask about something in the
   news, a few words may go to the search company it uses.
 {{writers}}{{voice}}{{doorwho}}- **[Google Cloud](https://cloud.google.com/terms/cloud-privacy-notice)** runs the computers

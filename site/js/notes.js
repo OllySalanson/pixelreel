@@ -1602,7 +1602,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       if (callsNow(kind) || goesAway(kind?.startsWith('own-') ? kind.slice(4) : null, Boolean(clip) || notes.some((note) => isLink(note) || !fewWords(note)))) awayMine(mineStorage(), answer);
       else rememberMine(mineStorage(), answer);
       if (trying) rememberTried(storage, notes, [...trying.querySelectorAll('button[data-try-note]')].map(asks));
-      noteUrgent(tab, answer.id, promised ? PROMISED : kind);
+      noteUrgent(tab, answer.id, promised ? PROMISED : kind, { grown: grownUpTells(notes.join(' ')) });
       keepSaid(tab, answer.id, notes);
       keepHelp(tab, answer.id, answer.help);
       // what it was made from leaves the box, and is not there if this page is come back to; on the home page it waits
