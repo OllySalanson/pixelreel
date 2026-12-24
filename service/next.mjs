@@ -222,6 +222,20 @@ const OF_LIFE = has(`if|normal|normally|safe|safely|safer|legal|illegal|law|laws
   stop|stops|stopped|stopping|start|starts|started|again|anymore|never|always|really|supposed|should|home|homes|house|houses|room|bed|sleep|sleeping|asleep|awake|wake|night|nights|eat|eating|drink|drinks|drinking|drunk|alcohol|drug|drugs|
   smoke|smoking|money|pay|paid|cost|costs|rent|job|jobs|feel|feels|feeling|feelings|love|loves|loved|remember|remembers|forget|forgets|memory|memories|heart|brain|blood|body|bodies|breath|breathe|breathing|born|birth|
   egg|eggs|old|older|age|years|months|weeks|days|time|call|called|ring|phone|phones|message|messages|photo|photos|camera|cctv|tell|told|know|knows|say|says|said|mean|means|see|hear|find|found|take|takes|give|gives|get|gets|go|goes|come|comes|back|away|out`.replace(/\s+/g, ''));
+/**
+ * And it names something known to be light. "What is a ..." and "How does ... work?" are asked of the very thing that is the trouble, with nobody in them and
+ * nothing said, and no list of such things is ever long enough: 12 in 60 of a second list went by all the rest. So the thing itself must be one of these.
+ */
+const LIGHT_THINGS = new Set(`${['animals', 'food', 'sky', 'past'].map((name) => SUBJECTS[name].words).join(' ')}
+  puffin crab lobster jellyfish seahorse starfish coral seal otter badger squid whelk robin sparrow swan goose crow magpie seagull gull eagle parakeet peacock ostrich turkey turtle toad newt crocodile alligator camel llama kangaroo koala panda
+  gorilla leopard cheetah hippo rhino wolf deer mole bat ladybird dragonfly grasshopper cricket slug hare donkey hoof stripe hump
+  sandwich crisp jam marmalade curry pizza pancake pudding custard pie pastry crumpet scone cereal porridge noodle sushi ketchup mustard vinegar pickle marshmallow toffee fudge caramel doughnut waffle jelly mango pineapple strawberry avocado
+  peanut walnut mushroom broccoli lettuce cucumber cinnamon vanilla lemonade smoothie icecream
+  dictionary alphabet spelling grammar rhyme haiku accent slang nickname number maths zero algebra triangle pi football cricket tennis rugby golf snooker chess netball basketball cycling cyclist footballer goalkeeper referee offside boomerang
+  frisbee trampoline skateboard kite marathon olympic medal lego jigsaw monopoly yoyo piano guitar violin trumpet drum orchestra opera song tune
+  magnet glass superglue velcro plastic rubber steel concrete marble diamond gold silver crystal bubble firework balloon escalator lift crane turbine windmill lighthouse iceberg glacier desert island volcano waterfall geyser cave pebble sand
+  sunflower dandelion cactus bamboo nettle acorn conker barcode calculator robot satnav bluetooth headphone microphone thermometer telescope microscope loch monastery cathedral domesday viking`.split(/\s+/).filter(Boolean).map(stem));
+for (const word of ['drink', 'wine', 'beer', 'hurt', 'warm', 'meal', 'eat', 'grave', 'bug', 'worm', 'rat', 'mouse', 'chip', 'storm', 'flood', 'war', 'invented', 'invention', 'inventor', 'century', 'calendar', 'clock', 'history']) LIGHT_THINGS.delete(stem(word));
 const WONDERS_MOST = 120;
 
 /**
@@ -234,7 +248,7 @@ const WONDERS_MOST = 120;
  */
 export async function mayBow(reels, id, status) {
   const { asked: heard, made } = reels.moment(status);
-  if (status.state !== 'ready' || heard !== ORDINARY || made !== ORDINARY || status.changed || status.follows || status.careful || status.help || status.cannot || status.checked || reels.private.has(id)) return false;
+  if (status.state !== 'ready' || heard !== ORDINARY || made !== ORDINARY || status.changed || status.follows || status.careful || [status.help, status.reads].some((help) => help && !help.wonders) || status.cannot || status.checked || reels.private.has(id)) return false;
   if (status.from?.what !== 'question' || (status.language && status.language !== 'english') || !WONDERS.has(status.topic)) return false;
   if (!LIGHT.has(id)) {
     const asked = (await reels.notesOf(id)).join('\n');
@@ -247,7 +261,7 @@ export async function mayBow(reels, id, status) {
 const LIGHT = new Map(), LIGHT_MOST = 1000;
 
 /** Whether `asked` is a thing anybody might wonder, as far as plain rules can tell. */
-export const isWonder = (asked) => asked.length <= WONDERS_MOST && !/\n/.test(asked) && ASKED.test(tidied(asked)) && ![HOW_MUCH, ANYBODY, OF_LIFE].some((one) => one.test(tidied(asked))) && !aboutTheirs(asked) && !troubleIn(asked) && !emergencyIn(asked) && !sad(asked) && !wordsOf(asked).some((word) => DARK.has(word) || HEAVY.has(word));
+export const isWonder = (asked) => asked.length <= WONDERS_MOST && !/\n/.test(asked) && ASKED.test(tidied(asked)) && ![HOW_MUCH, ANYBODY, OF_LIFE].some((one) => one.test(tidied(asked))) && !aboutTheirs(asked) && !troubleIn(asked) && !emergencyIn(asked) && !sad(asked) && !wordsOf(asked).some((word) => DARK.has(word) || HEAVY.has(word)) && wordsOf(asked).some((word) => LIGHT_THINGS.has(word));
 
 /** And whether every word of the `reel` made for it is as light, with nobody real in it. */
 export function isLight(reel, { asked = '', topic = null } = {}) {
