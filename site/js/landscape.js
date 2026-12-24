@@ -316,14 +316,16 @@ export const SCENES = {
 
   // the foot of Watch one first, on the page's own paper: once the letter's Reelie has gone up off the screen, this one comes up from behind the strip of
   // film under it, says Hello!, and watches. The film runs through it: it turns as the page moves (`rolled`, in turns), and once right round when it is pressed
-  first(px, w, h, t, { g = null, quiet = [], still = false, met = null, pointer = null, poked = null, pokes = 0, rolled = 0, nobody = false } = {}) {
+  first(px, w, h, t, { g = null, still = false, met = null, pointer = null, poked = null, pokes = 0, rolled = 0, nobody = false } = {}) {
     g?.clearRect(0, 0, w, h);
     if (nobody || !g || (met === null && !still)) return {};
-    const up = still ? 1 : rises(met), beside = (w - 184) / 2 > BODY.w + 13, x = beside ? Math.max(13, Math.round((w - 328) / 2)) : 5, top = h - Math.round(BODY.h * up);
+    const up = still ? 1 : rises(met), x = w < 240 ? 5 : Math.max(13, Math.round((w - 328) / 2)), top = h - Math.round(BODY.h * up);
     const hop = still ? 0 : hopHeight(poked ?? -1), blink = !still && t % 4.1 > 3.95;
     g.save(); g.translate(x, top - hop); paintReelie(g, { turn: still ? 0 : rolled * 2 * Math.PI, shut: blink, look: still || !pointer ? null : lookAt(x + 15, top + 13, ...pointer) }); g.restore();
     const pressed = poked !== null && poked < SAY_S, hello = met !== null && met > HELLO[0] && met < HELLO[1];
-    if (!still && up >= 1 && (pressed || hello)) says(px, pressed ? SAYINGS[pokes % SAYINGS.length] : SAYINGS[0], x + 2, top - hop, quiet);
+    // beside its head, where the page keeps a floor for it under the reel (.home-first): whichever of its words there is room for
+    const fits = SAYINGS.filter((one) => px.textW(one, 12) + 10 <= w - x - BODY.w - 4);
+    if (!still && up >= 1 && (pressed || hello)) px.bubble(fits[(pressed ? pokes : 0) % fits.length], x + BODY.w + 2, top + 4 - hop, 12);
     return { reelie: [x, top, BODY.w, BODY.h], busy: !still && met < 1 };
   },
 
