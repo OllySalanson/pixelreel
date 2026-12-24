@@ -237,6 +237,23 @@ describe('one thing or the other, tossed over and over', () => {
     assert.ok(Math.abs(tall(0, 90) / tall(93, 180) - 2) < 0.35, `${tall(0, 90)} ${tall(93, 180)}`);
   });
 
+  it('stands each tile where the last one left off, so they are the start of the line, and colours the line by the way it goes', () => {
+    const run = [...numbers].slice(0, 16).join(''), picture = { type: 'tosses', tosses: [run], from: 2, steps: true };
+    assert.deepEqual(pictureProblems(picture), []);
+    const tiles = painted(picture, 30).rects.filter((r) => (r.c === BLUE || r.c === RED) && r.h > 6).sort((a, b) => a.x - b.x);
+    assert.equal(tiles.length, 16);
+    assert.deepEqual(tiles.map((r) => (r.c === BLUE ? 'u' : 'd')).join(''), run);
+    // two the same way stand a step apart; one up and one down stand side by side
+    const step = Math.max(...tiles.slice(1).map((r, i) => Math.abs(r.y - tiles[i].y)));
+    assert.ok(step > 10);
+    tiles.slice(1).forEach((r, i) => assert.equal(r.y - tiles[i].y, r.c !== tiles[i].c ? 0 : r.c === BLUE ? -step : step, `tile ${i + 1}`));
+    for (const long of ['u'.repeat(24), 'd'.repeat(24), 'u']) assert.ok(painted({ ...picture, tosses: [long] }, 30).rects.every((r) => r.x >= 0 && r.x + r.w <= 320 && r.y >= 0 && r.y + r.h <= 180), long);
+    // forty up and then forty down: blue going up and red coming down, though it is above where it began all the way
+    const line = painted({ type: 'tosses', tosses: ['u'.repeat(40) + 'd'.repeat(40)] }, 30).rects.filter((r) => (r.c === BLUE || r.c === RED) && r.w === 3);
+    assert.ok(line.filter((r) => r.x < 155).every((r) => r.c === BLUE) && line.filter((r) => r.x > 165).every((r) => r.c === RED));
+    assert.match(pictureProblems({ type: 'tosses', tosses: ['ud'], steps: true })[0], /needs picture.from/);
+  });
+
   it('shades the part a fair coin nearly always keeps to, wider as it goes, and to the scale of the line', () => {
     const shade = (picture, t = 30) => painted({ type: 'tosses', room: true, ...picture }, t).rects.filter((r) => r.c === '#29456b');
     const run = 'ud'.repeat(200), all = shade({ tosses: [run] }), at = (x, rects = all) => rects.find((r) => r.x === x);
