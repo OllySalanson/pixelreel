@@ -9033,6 +9033,17 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | --- |
 | ![Four pairs of pictures. Before: a saucepan beside a dial, a blue figure under a floating brain, a firefly between a flask and two red balls, and one blue car with a question mark. Now: a kernel of corn cut open and packed with steam over a flame, somebody walking a worn path with a tune going round in their head, two blue balls joined to a ring of orange ones in a bright glow, and a queue of braking cars while the yellow one that started it goes over the hill.](log/v438-drawn-answers.jpg) |
 
+- **The kernel was drawn again** the same day. Cut in half, it was a wedge with a brown edge and something yellow in it: a slice of pizza. It is a plump
+  golden grain now, broad at the top and narrowing to a pale tip, with its front cut away and the round of its shell left to see. A whole one lies beside
+  it in the pan and a cob of corn stands behind, and hot starch is a pale jelly, where it was the yellow of cheese.
+- Being the better of two had not shown that anybody could say what it was. So it was tried on readers who were told nothing, a test of our own and not a
+  survey of visitors: twelve looks at four moments, with no words on them. None of the twelve said a kernel: a slice of bread, a pie, a chicken drumstick.
+  Of the one that is here now, ten of twelve do.
+
+| The kernel as the answer opens, with its parts named, and full of steam: before, then now |
+| --- |
+| ![Three pictures in two columns. Before: a wedge with a brown edge like a crust, blue drops or pale bubbles on it. Now: a golden grain of corn cut open, the same drops or bubbles inside it, a small whole grain on its left and a cob of corn in green leaves on its right](log/v438-a-grain-of-corn.jpg) |
+
 ### Version 439
 
 - **Nine more of the questions kept ready have drawn answers**: toothpaste and orange juice, noise-cancelling, printing money, shaken cola, tickling
