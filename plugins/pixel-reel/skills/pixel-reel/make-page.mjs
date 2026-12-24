@@ -6867,47 +6867,47 @@ const THINGS = {
       '...........k...........'
     ]
   },
-  // ----- pets: whole, on their feet; the icons of the same names are only the face
+  // ----- pets: whole, facing right as the player's vehicles do; the icons of the same names are only the face
   cat: {
     group: 'Pets', says: 'a cat',
     colours: { O: '#d9701c', P: '#f29ac0' },
     rows: [
-      '.k......k.........',
-      'kok....kok........',
-      'kookkkkook........',
-      'koooOOoook........',
-      'kokooookok......k.',
-      'koowPPwook.....kok',
-      '.kowwwwok......kok',
-      '..kooooookk....kOk',
-      '..kowwoooook...kok',
-      '..kowwoooOook..kok',
-      '..kowwooooOok..kOk',
-      '..kowwoooOoook.kok',
-      '..kowokooooookkkok',
-      '..kowokooooooooook',
-      '.kwwwwkooooookkkk.',
-      '.kkkkkkkkkkkkk....'
+      '.........k......k.',
+      '........kok....kok',
+      '........kookkkkook',
+      '........koooOOoook',
+      '.k......kokooookok',
+      'kok.....koowPPwook',
+      'kok......kowwwwok.',
+      'kOk....kkooooook..',
+      'kok...kooooowwok..',
+      'kok..kooOooowwok..',
+      'kOk..koOoooowwok..',
+      'kok.koooOooowwok..',
+      'kokkkooooookowok..',
+      'kooooooooookowok..',
+      '.kkkkooooookwwwwk.',
+      '....kkkkkkkkkkkkk.'
     ]
   },
   dog: {
     group: 'Pets', says: 'a dog',
     colours: { n: '#a8662f', N: '#7a4a24' },
     rows: [
-      '...kkkkkk..........',
-      '..knnnnNNk.........',
-      '.knnnnnNNNk.....kk.',
-      '.knnknnNNNk....knnk',
-      'kknnnnnNNNk....knk.',
-      'knnnnnnkNkkkkkkknk.',
-      '.krkknnnnnnnnnnnnk.',
-      '..k.knnnnnnNNNnnnk.',
-      '....knnnnnnnNNnnnk.',
-      '....knnnnnnnnnnnnk.',
-      '....knnkNkkkkNknnk.',
-      '....knnkNk..kNknnk.',
-      '...ksssksk.ksksssk.',
-      '...kkkkkkk.kkkkkkk.'
+      '..........kkkkkk...',
+      '.........kNNnnnnk..',
+      '.kk.....kNNNnnnnnk.',
+      'knnk....kNNNnnknnk.',
+      '.knk....kNNNnnnnnkk',
+      '.knkkkkkkkNknnnnnnk',
+      '.knnnnnnnnnnnnkkrk.',
+      '.knnnNNNnnnnnnk.k..',
+      '.knnnNNnnnnnnnk....',
+      '.knnnnnnnnnnnnk....',
+      '.knnkNkkkkNknnk....',
+      '.knnkNk..kNknnk....',
+      '.ksssksk.ksksssk...',
+      '.kkkkkkk.kkkkkkk...'
     ]
   }
 };
@@ -8034,8 +8034,9 @@ function whereItIs(th) {
 /** Whether thing `th` is drawn the other way round: turned to its food, or as its stage has it, or its walk. */
 const isFlipped = (th) => th.turned ?? th.flip === true;
 
-/** The player's own things that go somewhere front first: each is drawn facing right. */
-const GOES = new Set(['car', 'van', 'bus', 'taxi', 'ambulance', 'train', 'plane', 'bike']);
+/** The player's own vehicles, and everything of its own that goes somewhere front first, its cat and its dog too: each is drawn facing right. */
+const DRIVEN = ['car', 'van', 'bus', 'taxi', 'ambulance', 'train', 'plane', 'bike'];
+const GOES = new Set([...DRIVEN, 'cat', 'dog']);
 
 /** Whether the reel brings the picture of thing `th` itself, which then faces left, as every animal and vehicle in the bank does. */
 const isBrought = (th, drawn) => th.rows !== undefined || Object.hasOwn(drawn ?? {}, th.is);
@@ -8057,7 +8058,7 @@ function sameBothSides(rows) {
 /** What goes up on its own fire and smoke, by the words of its name; anything else that lifts off has neither (a cat that jumped had a rocket's flames under it, and so did two ducks, 23 Dec 2026). */
 const ON_FIRE = ['rocket', 'rockets', 'missile', 'shuttle', 'spaceship', 'spacecraft', 'starship', 'soyuz', 'capsule', 'lander', 'booster', 'jet', 'firework', 'fireworks'];
 /** And what leaves a little smoke behind it as it goes: whatever has an engine, and no bird. */
-const HAS_ENGINE = [...ON_FIRE, ...GOES, 'aeroplane', 'airplane', 'airliner', 'aircraft', 'biplane', 'seaplane', 'bomber', 'concorde', 'coach', 'lorry', 'truck', 'submarine'];
+const HAS_ENGINE = [...ON_FIRE, ...DRIVEN, 'aeroplane', 'airplane', 'airliner', 'aircraft', 'biplane', 'seaplane', 'bomber', 'concorde', 'coach', 'lorry', 'truck', 'submarine'];
 /**
  * How thing `th` lifts off: a wide one forward and then up, as a plane does; a tall one straight up on
  * its fire, or springing up and away the way it faces. `dir` is that way: 1 right, -1 left, 0 neither.
@@ -8156,6 +8157,12 @@ function stepBack(t, p, times, things) {
 /** How far into its round something that repeats `every` so many seconds is, `since` it began. The round it is in as it rests is its last. */
 const inRound = (since, every, rests) => (since < Math.ceil(rests / every) * every ? since % every : Infinity);
 
+/** Where the foot of a thing in the air is, drawn from `rows` at `sc`: AIR, or lower where it is too tall to be seen whole above that, as a flag of the Southern Cross lost its top star. */
+function aloft(rows, sc) {
+  const tall = rows ? (rows.length - Math.max(0, rows.findIndex((row) => /[^.]/.test(row)))) * sc : 0;
+  return tall > AIR ? tall + 2 : AIR;
+}
+
 /**
  * Where every thing is at time t: its middle, its box, whether it is there yet, how far it has faded, and what is happening to it (its pose).
  * Held `still`, what is only plain part of the way through is held there (HELD).
@@ -8165,7 +8172,7 @@ function layout(t, p, times, drawn, still = false) {
   p.things.forEach((th, index) => {
     const sc = SIZES[th.size ?? 'medium'], cast = CAST.includes(th.is), drawing = cast ? null : thingDrawing(th, drawn), rows = drawing?.rows;
     const w = cast ? 14 * sc : Math.max(...rows.map((r) => r.length)) * sc, h = cast ? 15 * sc + 2 : rows.length * sc;
-    things.set(th.id, { ...th, index, drawing, sc, w, h, x: SPOTS[th.spot], feet: th.up ? AIR : GROUND, from: opens ? index * ENTERS : comes[index], breathes: opens && Object.hasOwn(PEOPLE, th.is), gone: Infinity, walking: false, events: [] });
+    things.set(th.id, { ...th, index, drawing, sc, w, h, x: SPOTS[th.spot], feet: th.up ? aloft(rows, sc) : GROUND, from: opens ? index * ENTERS : comes[index], breathes: opens && Object.hasOwn(PEOPLE, th.is), gone: Infinity, walking: false, events: [] });
     if (th.stain && drawing) things.get(th.id).drawing = stained(drawing, STAINS[th.stain], 1, isSomeone(th));
   });
   // a thing put on another by its name alone drops onto it, and is on the stage from then on
@@ -8397,24 +8404,25 @@ function blow(th, other, since, lasts, things) {
  * Where a thing's mouth is and which side of it its food is held, as { x, y, side, face }: a
  * person's is where their face has one (`face`), a creature that faces us (the same on both
  * sides) has it in the middle, and any other is drawn from the side, as the bank's are, facing left unless it
- * is turned round: its mouth is what is furthest forward of the top of it.
+ * is turned round, or right as the player's own cat is: its mouth is what is furthest forward of the top of it.
  */
 function mouthOf(th) {
-  const flip = isFlipped(th), toMiddle = th.x > 200 ? -1 : 1;
+  const own = GOES.has(th.is) && th.drawing?.rows === THINGS[th.is]?.rows, flip = isFlipped(th), toMiddle = th.x > 200 ? -1 : 1;
   if (!th.drawing) return { x: th.x, y: th.feet - th.w / 2 + 3, side: toMiddle, face: false };
   const { sc } = th, { rows } = th.drawing, cols = Math.max(...rows.map((r) => r.length)), left = th.x - th.w / 2;
   const at = (i, j) => ({ x: left + (flip ? cols - 1 - i + 0.5 : i + 0.5) * sc, y: th.top + (j + 0.5) * sc });
   if (Object.hasOwn(PEOPLE, th.is)) {
     // as far up from the feet as it is on the person under what they wear, which may add rows over the head
-    const own = PEOPLE[th.is].rows, lips = own.findIndex((r) => r.includes('R')), under = own.findIndex((r) => /SH+S/.test(r)), j = Math.max(0, rows.length - own.length + (lips >= 0 ? lips : under >= 0 ? under + 1 : 5)), row = rows[j];   // under a moustache
+    const bare = PEOPLE[th.is].rows, lips = bare.findIndex((r) => r.includes('R')), under = bare.findIndex((r) => /SH+S/.test(r)), j = Math.max(0, rows.length - bare.length + (lips >= 0 ? lips : under >= 0 ? under + 1 : 5)), row = rows[j];   // under a moustache
     const open = row.indexOf('SRS'), skin = [...row].flatMap((ch, i) => (ch === 'S' ? [i] : [])), i = open >= 0 ? open + 1 : skin.length ? (skin[0] + skin.at(-1)) / 2 : (cols - 1) / 2;
     return { ...at(i, j), side: toMiddle, face: open >= 0 || (under >= 0 && row.includes('SSS')) };
   }
   const filled = (i, j) => rows[j]?.[i] !== undefined && rows[j][i] !== '.' && rows[j][i] !== ' ';
   if (sameBothSides(rows)) return { ...at((cols - 1) / 2, Math.round(rows.length * 0.55)), side: toMiddle, face: false };
-  const forward = rows.slice(0, Math.max(1, Math.ceil(rows.length * 0.7))).map((r, j) => [[...r].findIndex((_, i) => filled(i, j)), j]).filter(([i]) => i >= 0);
+  const inward = (i) => (own ? cols - 1 - i : i);   // how far it is from the end the thing faces
+  const forward = rows.slice(0, Math.max(1, Math.ceil(rows.length * 0.7))).map((r, j) => [Array.from({ length: cols }, (_, i) => i).findIndex((i) => filled(inward(i), j)), j]).filter(([i]) => i >= 0);
   const first = Math.min(...forward.map(([i]) => i)), level = forward.filter(([i]) => i <= first + 1).map(([, j]) => j);
-  return { ...at(first, Math.round(level.reduce((a, b) => a + b, 0) / level.length)), side: flip ? 1 : -1, face: false };
+  return { ...at(inward(first), Math.round(level.reduce((a, b) => a + b, 0) / level.length)), side: flip === own ? -1 : 1, face: false };
 }
 
 /** How big a thing that goes round `centre` is drawn, 1 as it is: smaller than what it goes round. */
