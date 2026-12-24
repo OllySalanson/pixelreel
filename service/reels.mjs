@@ -899,11 +899,14 @@ export class Reels {
   }
 
   /**
-   * The video of reel `id` once it is made, for a copy kept of it (lend()): null if it has none, or if it ends with its maker's
-   * own name (ending.mjs), which is theirs and is given to nobody else.
+   * The video of reel `id` once it is made, for a copy kept of it (lend()): null if it has none, if it ends with its maker's
+   * own name (ending.mjs), or if its maker has changed a line of it, as the words are theirs then (lend()): a line changed while
+   * the video was being made was in the film everybody who asked the same was given (24 Dec 2026). What its status says is asked
+   * for once the film is read, so none changed while it was read is given either.
    */
   async lendVideo(id) {
-    return (await this.filmed(id)) && !(await this.status(id))?.end ? this.file(id, 'video.mp4') : null;
+    const film = (await this.filmed(id)) ? await this.file(id, 'video.mp4') : null, status = film && await this.status(id);
+    return status && !status.end && !status.changed ? film : null;
   }
 
   /**

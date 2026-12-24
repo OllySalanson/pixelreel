@@ -316,6 +316,22 @@ describe('a line of a reel changed by whoever made it', () => {
     const { id, key } = await made();
     await change(id, key, { scene: 2, say: TUESDAY, was: MONDAY });
     assert.equal(await reels.lend(id, 'kept/one'), null);
+    await reels.idle();
+    assert.equal(videos.at(-1).scenes[1].say, TUESDAY, 'its video is made again, and says the new line');
+    assert.equal(await reels.lendVideo(id), null, 'so it is theirs as well');
+  });
+
+  it('has its video lent as long as nothing in it is changed, and not where a line is changed while it is being read to be lent', async () => {
+    const { id, key } = await made();
+    await reels.idle();
+    assert.ok(await reels.lendVideo(id));
+    const file = reels.file.bind(reels);
+    reels.file = async (of, name, ...rest) => {
+      const film = await file(of, name, ...rest);
+      if (name === 'video.mp4') { reels.file = file; assert.equal((await change(id, key, { scene: 2, say: TUESDAY, was: MONDAY })).status, 200); }
+      return film;
+    };
+    assert.equal(await reels.lendVideo(id), null);
   });
 
   it('goes whole when the reel is deleted, the line it was too', async () => {
