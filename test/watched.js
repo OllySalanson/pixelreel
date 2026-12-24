@@ -17,11 +17,12 @@ const still = class { observe() {} disconnect() {} };
  * Runs `work(watch)` with the page of reel `id` open. `answer(path, body)` is what the service answers (a value, sent as JSON), and
  * `seconds(file)` how long a recording lasts, or null for one that is not there. The watch is { page, said, asked, pass }: its
  * player; [{ by, words, scene, title, under, draw }], where `by` is the recording's file, or 'THE DEVICE' with the `words` it was given;
- * what was asked of the service, [path, body]; and pass(ms), which lets time go by.
+ * what was asked of the service, [path, body]; and pass(ms), which lets time go by. `titled` is its name as the page was sent, and
+ * `kept` what this device has kept, by its key.
  */
-export async function watching({ id, answer, seconds = () => 4, state = 'recording' }, work) {
+export async function watching({ id, answer, seconds = () => 4, state = 'recording', titled = 'Tea', kept: has = {} }, work) {
   mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 1_000_000 });
-  const document = pageOf(sitePage('reel', 'https://reels.example', { values: { reelid: id, reelstate: state, reeltitle: 'Tea', reelwho: '', reellang: '' } })), said = [], asked = [];
+  const document = pageOf(sitePage('reel', 'https://reels.example', { values: { reelid: id, reelstate: state, reeltitle: titled, reelwho: '', reellang: '' } })), said = [], asked = [];
   for (const canvas of document.querySelectorAll('canvas')) canvas.getContext = () => pen;
   const root = document.querySelector('.reel');
   const up = () => {
@@ -48,11 +49,11 @@ export async function watching({ id, answer, seconds = () => 4, state = 'recordi
     }
     pause() { this.at = this.currentTime; this.paused = true; clearTimeout(this.timer); clearTimeout(this.telling); }
   }
-  const kept = () => ({ getItem: () => null, setItem() {}, removeItem() {} });
+  const kept = (all = {}) => ({ getItem: (key) => all[key] ?? null, setItem() {}, removeItem() {} });
   const given = {
     document, performance: { now: () => Date.now() }, devicePixelRatio: 1, innerWidth: 1280, innerHeight: 800, navigator: { onLine: true },
     location: { pathname: `/r/${id}`, hash: '', search: '', href: `https://reels.example/r/${id}`, origin: 'https://reels.example', assign() {} }, history: { replaceState() {} },
-    localStorage: kept(), sessionStorage: kept(), Audio: Sound,
+    localStorage: kept(has), sessionStorage: kept(), Audio: Sound,
     speechSynthesis: { getVoices: () => [], cancel() {}, speak(line) { queueMicrotask(() => said.push({ by: 'THE DEVICE', words: line.text, ...up() })); setTimeout(() => line.onend?.(), 4000); } },
     SpeechSynthesisUtterance: class { constructor(text) { this.text = text; } },
     IntersectionObserver: still, ResizeObserver: still, MutationObserver: still,

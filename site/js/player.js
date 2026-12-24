@@ -469,10 +469,12 @@ export class ReelPlayer {
 
   /**
    * A key pressed for the reel: Space or K plays and pauses it, the arrows go on and back a
-   * scene, M switches the sound, F fills the screen, and Escape leaves a screen it fills.
+   * scene, M switches the sound, F fills the screen, and Escape leaves a screen it fills. The bar under the picture has the keyboard
+   * once it is pressed, and takes the keys that move along it: every other is the reel's there too. None was, so Space, to pause,
+   * sent the page down 600 pixels with the reel talking on (24 Dec 2026).
    */
   keyed(e) {
-    if (e.target === this.seek || this.locked) return;
+    if (this.locked || (e.target === this.seek && e.defaultPrevented)) return;
     const asks = keyAsks(e, { onButton: Boolean(e.target?.closest?.(PRESSED_BY_SPACE)), filling: this.root.classList.contains('is-filling') });
     if (!this.player) { if (asks === 'toggle' && this.keepPress()) e.preventDefault(); return; }
     if (!asks) return;
