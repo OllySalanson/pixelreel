@@ -145,7 +145,7 @@ export function plansHtml({ free, till }, { escape }) {
       <p class="plans-what for-out"><span class="whole">You ask a question.</span> <span class="whole">A short film answers it.</span></p>
       <div>
       <div class="plans-free for-out"><h2>${free.most} free a ${free.period}</h2><p>No card needed.</p><a class="btn btn-gold" href="/#make">Start free</a>${filmsHtml(free.most)}</div>
-      <h2 class="plans-more for-out" id="plans-more">Want more?</h2>
+      <div class="plans-more"><h2 class="for-out" id="plans-more">Want more?</h2><p>Stop any time, in one press.</p></div>
       <ul class="plans" id="plans-list" role="list"${till.plans[0]?.prices ? ` data-zones="${escape(JSON.stringify(Object.fromEntries(Object.keys(till.plans[0].prices).map((country) => [country, ZONES[country]]))))}"` : ''}>
         <li class="plan for-in" id="plans-now" hidden data-styled>${line({ reels: `<span data-plan-most>${free.most}</span>`, called: 'reels', period: `<span data-plan-period>${free.period}</span>`, more: 'You have this now.', price: '<span data-plan-name>Free</span>' })}</li>${till.plans.map(offer).join('')}
       </ul>
@@ -154,7 +154,7 @@ export function plansHtml({ free, till }, { escape }) {
         <a class="btn btn-paper" id="plans-you" href="/you" hidden>Your account</a>
       </div>
       </div>
-      <p class="plans-facts">Stop any time, in one press. Changed your mind? Email us in the first 14 days and you get it all back. You pay with Stripe, so we never see your whole card number.${till.who ? ` <a href="${WHO_AT}">${WHO_SAYS}</a>` : ''}</p>
+      <p class="plans-facts">Changed your mind? Email us in the first 14 days and you get it all back. You pay with Stripe, so we never see your whole card number.${till.who ? ` <a href="${WHO_AT}">${WHO_SAYS}</a>` : ''}</p>
     </div>
     <div class="till-pay" id="till-pay" hidden>
       <h1 id="till-title" tabindex="-1"></h1>

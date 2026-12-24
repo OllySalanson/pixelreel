@@ -2205,7 +2205,10 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
 .plans-free h2 { max-width: none; margin: 0; font-size: 1.375rem; line-height: 1.25; letter-spacing: -0.01em; color: inherit; }
 .plans-free p { max-width: none; margin: 0; font-size: 1.125rem; line-height: 1.4; }
 .plans-free .btn { grid-area: 1 / 2 / 3; justify-content: center; text-align: center; }
-.plans-more { max-width: none; margin: 1.5rem 0 0.6rem; font-size: 1.375rem; line-height: 1.2; }
+.plans-more { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.9rem; margin: 1.5rem 0 0.6rem; }
+.plans-more h2 { max-width: none; margin: 0; font-size: 1.375rem; line-height: 1.2; }
+.plans-more p { max-width: none; margin: 0; font-size: 1.125rem; line-height: 1.4; }
+.plans-more > [hidden] + p { display: none; }   /* nothing is sold */
 @container plans (width < 22rem) { .plans-free { grid-template-columns: minmax(0, 1fr); } .plans-free .btn { grid-area: auto; margin-top: 0.6rem; } }   /* a small phone, or big letters: its key under it */
 @supports not (container-type: inline-size) { @media (max-width: 24.49rem) { .plans-free { grid-template-columns: minmax(0, 1fr); } .plans-free .btn { grid-area: auto; margin-top: 0.6rem; } } }
 /* what a number buys, drawn: a small picture for each reel, twenty across, and ten on a phone, beside its words where there is room */
@@ -2257,6 +2260,7 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
   .plan .btn { min-width: 6.9rem; padding-inline: 0.4rem; }
   .plan-films .wall-20 { display: none; }
   .plan-films .wall-10 { display: block; }
+  @container (width >= 22rem) { .plan > .plan-films { grid-column: 2 / -1; } }   /* under the words, and the number stands clear */
   .till-pay { gap: 1rem; }
   .till-move { padding: 0; }
   .till-any { font-size: 1.3125rem; }   /* in one line, on most phones */
