@@ -112,7 +112,7 @@
   ["It settles", "It sinks until the lift matches its weight.", "As the ship sinks a little, it pushes more water aside and gets more lift. It stops when the lift matches its weight."],
   ["Loaded sits lower", "More cargo means more water pushed aside, sitting deeper.", "That's why a loaded ship sits lower in the water than an empty one. The painted line shows how deep it is allowed to sink."]
  ] },
- "how-does-a-key-know-its-own-lock": { "question": "How does a key know its own lock?", "from": [["Explain That Stuff", "https://www.explainthatstuff.com/yalelock.html"], ["Wikipedia, on the pin tumbler lock", "https://en.wikipedia.org/wiki/Pin_tumbler_lock"]], "scenes": [
+ "how-does-a-key-know-its-own-lock": { "question": "How does a key know its own lock?", "search": "How does a lock and key work?", "from": [["Explain That Stuff", "https://www.explainthatstuff.com/yalelock.html"], ["Wikipedia, on the pin tumbler lock", "https://en.wikipedia.org/wiki/Pin_tumbler_lock"]], "scenes": [
   ["It doesn't know", "A key doesn't know. Its shape just fits.", "It doesn't know at all. A key works because its cuts lift the inside pins to exactly the right height."],
   ["Pins block it", "Springy pins jam the cylinder shut.", "Inside the lock are springy pins stacked in a row. Pushed down, they jam across the cylinder, so it can't turn."],
   ["Teeth lift pins", "Each tooth lifts one pin as it slides in.", "Slide the right key in, and each tooth lifts its pin, like steps rising to form one flat path for turning."],
@@ -121,7 +121,7 @@
   ["One pattern", "Each lock has its own pin lengths.", "Each lock is made for one pattern of pin lengths. That pattern is cut into its key, tooth by tooth."],
   ["Exact fit", "A copy must match every height exactly.", "So a copy must match those heights exactly, not just look similar. That close fit is the whole secret."]
  ] },
- "how-does-a-phone-know-its-your-face": { "question": "How does a phone know it's your face?", "from": [["Apple, on Face ID", "https://support.apple.com/en-gb/102381"]], "scenes": [
+ "how-does-a-phone-know-its-your-face": { "question": "How does a phone know it's your face?", "search": "How does a phone recognise your face?", "from": [["Apple, on Face ID", "https://support.apple.com/en-gb/102381"]], "scenes": [
   ["Your face unlocks it", "Some phones map your face in depth.", "Some phones map your face in depth, then check it against the face you saved when you set them up."],
   ["Dots of light", "Infrared dots trace your face's shape.", "At setup, the phone spreads thousands of tiny infrared dots over your face. Together, they show your nose, eyes and chin in depth."],
   ["Saved as numbers", "It saves numbers, not your photo.", "It turns that shape into numbers and saves them as a private template, not a photo. Later, it does the same sum and compares."],
@@ -130,7 +130,7 @@
   ["A photo fails", "Flat photos have no depth to read.", "A flat photo fails because the dots land evenly, with no nose or eye sockets to measure. That depth is what makes copying hard."],
   ["PIN as backup", "No match? Your PIN still opens it.", "If it cannot match you, perhaps because your face is covered, it stays locked. Then your PIN is the backup, and that is why it's there."]
  ] },
- "how-does-a-plane-stay-up": { "question": "How does a plane stay up?", "from": [["NASA", "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/bernoulli-and-newton/"]], "scenes": [
+ "how-does-a-plane-stay-up": { "question": "How does a plane stay up?", "search": "How does a plane stay in the air?", "from": [["NASA", "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/bernoulli-and-newton/"]], "scenes": [
   ["The answer", "Rushing air pushes the wings up.", "A plane stays up because air rushing past its wings pushes them up. The engines push it forward, and that rush does the lifting."],
   ["Pushing forward", "The engines drive the plane forwards.", "First, the engines push the plane forwards. They don't lift it straight up, they just get it moving fast through the air."],
   ["Wing shape", "A curved top makes air hurry over.", "So the wing is shaped, curved on top and tilted a little. That shape splits the air, and the air over the top speeds up."],
@@ -175,7 +175,7 @@
   ["The swap", "The best match replaces your word.", "The closest, commonest word wins, and swaps in when you finish the word, especially if you tapped the wrong key."],
   ["Why it errs", "Rare names are easily changed.", "That's why rare names get changed strangely, and why it pays to check and undo the swap."]
  ] },
- "how-does-noise-cancelling-work": { "question": "How does noise-cancelling work?", "from": [["Explain That Stuff", "https://www.explainthatstuff.com/noisecancellingheadphones.html"]], "scenes": [
+ "how-does-noise-cancelling-work": { "question": "How does noise-cancelling work?", "search": "How do noise-cancelling headphones work?", "from": [["Explain That Stuff", "https://www.explainthatstuff.com/noisecancellingheadphones.html"]], "scenes": [
   ["The answer", "It fights noise with opposite sound.", "Noise-cancelling headphones make a second sound that fights the noise. The two sounds meet and cancel each other out."],
   ["It listens first", "A microphone hears the noise outside.", "A small microphone on your headphones listens to the noise around you. It sends what it heard to a chip inside."],
   ["It flips the sound", "The chip makes an opposite wave.", "The chip flips that sound wave up and down, like ripples on a pond meeting and flattening each other. Now it has the mirror image."],
@@ -228,7 +228,7 @@
   ["Quick turns too", "A gyroscope helps with quick turns.", "A second sensor, the gyroscope, notices quick turns, while the gravity pull keeps it honest when you settle still."],
   ["Why screens spin", "That's why screens spin when you tilt.", "That's why photos, maps and games spin round when you tilt your phone, and lock when you switch rotation off."]
  ] },
- "what-actually-is-a-hiccup": { "question": "What actually is a hiccup?", "from": [["the NHS, on hiccups", "https://www.nhs.uk/symptoms/hiccups/"], ["the Cleveland Clinic", "https://my.clevelandclinic.org/health/symptoms/17672-hiccups"]], "scenes": [
+ "what-actually-is-a-hiccup": { "question": "What actually is a hiccup?", "search": "What causes hiccups?", "from": [["the NHS, on hiccups", "https://www.nhs.uk/symptoms/hiccups/"], ["the Cleveland Clinic", "https://my.clevelandclinic.org/health/symptoms/17672-hiccups"]], "scenes": [
   ["A sudden spasm", "A hiccup is your diaphragm suddenly spasming.", "A hiccup is a sudden spasm of your diaphragm, under your lungs. Air rushes in, then your voice box snaps shut."],
   ["Something irritates", "Irritation can trigger the reflex.", "Something irritates the nerves running to your diaphragm. It might be a stretched stomach after eating too fast."],
   ["A quick reflex", "The signal goes up, then straight back.", "That irritation sends a signal up your vagus nerve to your brain. The brain sends it straight back, no thinking needed."],
@@ -246,7 +246,7 @@
   ["The yellow glow", "Hot soot specks make the yellow glow.", "The yellow glow mostly comes from tiny specks of soot, so hot that they shine. Snuff out the flame, and the last vapour drifts off as smoke."],
   ["Blow it out", "Blowing sweeps the vapour away, so the flame dies.", "Blowing sweeps the hot vapour away, so the flame dies and the wick smoulders. Relight it, and the heat gets the wax flowing again."]
  ] },
- "what-if-you-fell-into-a-black-hole": { "question": "What if you fell into a black hole?", "from": [["NASA", "https://science.nasa.gov/universe/black-holes/anatomy/"]], "scenes": [
+ "what-if-you-fell-into-a-black-hole": { "question": "What if you fell into a black hole?", "search": "What would happen if you fell into a black hole?", "from": [["NASA", "https://science.nasa.gov/universe/black-holes/anatomy/"]], "scenes": [
   ["You would stretch", "You would be stretched apart, and never get out.", "You'd be stretched long and thin by gravity, and once past its edge you could never get out or tell anyone."],
   ["Fierce pull", "A huge mass packed into tiny space.", "A black hole packs a star's mass into a tiny space, so its pull becomes fierce very close by."],
   ["Stretched thin", "Your feet get pulled harder than your head.", "Your feet are nearer, so gravity pulls them harder than your head. You stretch longer and thinner as you fall."],
@@ -414,7 +414,7 @@
   ["Speed changes it", "At some speeds it looks still.", "A little faster looks forwards, and exactly in time it can look still. Helicopter rotors do the same trick on film."],
   ["In real life", "In real life it turns forwards.", "Watch the real wheel and it turns forwards all along. Next time one looks backwards, remember the camera only showed you snapshots."]
  ] },
- "why-do-your-feet-get-pins-and-needles": { "question": "Why do your feet get pins and needles?", "from": [["the NHS, on pins and needles", "https://www.nhs.uk/symptoms/pins-and-needles/"]], "scenes": [
+ "why-do-your-feet-get-pins-and-needles": { "question": "Why do your feet get pins and needles?", "search": "Why do you get pins and needles in your feet?", "from": [["the NHS, on pins and needles", "https://www.nhs.uk/symptoms/pins-and-needles/"]], "scenes": [
   ["Pressed nerve", "A freed nerve sends odd signals.", "A pressed nerve stops sending clear messages, so your foot goes numb. When pressure lifts, it wakes and fires odd signals."],
   ["Sitting still", "Sitting awkwardly presses on the nerve.", "Sitting cross-legged for a while puts pressure on a nerve in your leg. At first, that nerve simply stops working properly."],
   ["Like a hose", "Pressure squeezes the messages coming through.", "Think of messages squeezed like water in a hose somebody is standing on. Little gets through, so your brain hears almost nothing."],

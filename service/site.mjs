@@ -1579,7 +1579,7 @@ export function watchPage(name, baseUrl, { listed = false, here = false, countin
  * empty, for whoever is reading, and more of the questions. `lasts` is how many seconds each question's reel is (Saved.lengths).
  */
 export function lastingPage(name, baseUrl, { listed = false, counting = null, door = null, lasts = null } = {}) {
-  const { question, scenes, from } = lastingOf(name), pictures = lastingReel(name).scenes.map(({ picture }) => picture), seconds = lasts?.get(question) ?? null, says = scenes[0].say;
+  const { question, search, scenes, from } = lastingOf(name), pictures = lastingReel(name).scenes.map(({ picture }) => picture), seconds = lasts?.get(question) ?? null, says = scenes[0].say;
   const player = playerHtml(name, { reel: { title: question, intro: says, scenes } })
     .replace('<canvas', `<img class="reel-still" src="/watch/${name}/1.png" width="856" height="488" alt="" fetchpriority="high"><canvas`)
     .replace(`<p class="reel-title">${escapeHtml(question)}</p>`, `<h1 class="reel-title" id="watch-title">${escapeHtml(question)}</h1>`);
@@ -1588,7 +1588,7 @@ export function lastingPage(name, baseUrl, { listed = false, counting = null, do
     counting,
     door,
     path: `/watch/${name}`,
-    title: `${question} A short cartoon - Pixel Reel`,
+    title: `${search} A short cartoon - Pixel Reel`,
     shared: question,
     description: says,
     image: `${baseUrl}/watch/${name}/card.png`,
