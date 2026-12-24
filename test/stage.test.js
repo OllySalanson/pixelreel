@@ -30,6 +30,18 @@ describe('the stage', () => {
     assert.equal(reelFromData(reel(stage())).scenes.length, 1);
   });
 
+  it('under a title has what stands as high as its words behind them, and whoever only reaches the dark in front of it', () => {
+    // 24 Dec 2026: foil put on a capsule stood over "machines and wrapping", and 10 of 62 reels had something in their title's words
+    const shade = 80, opened = (tall) => {
+      const g = fakeContext(), tower = { rows: Array(tall).fill('R'.repeat(12)), colours: { R: '#123456' } };
+      drawStage(9, createKit(g), { place: 'meadow', things: [{ id: 'a', is: 'tower', spot: 'middle' }], moves: [], shade }, () => null, { tower });
+      const dark = g.rects.findIndex(({ c }) => c === 'rgba(11, 18, 32, 0.8)'), its = g.rects.flatMap(({ c, y }, i) => (c === '#123456' ? [{ y, i }] : []));
+      return { top: Math.min(...its.map(({ y }) => y)), behind: its.some(({ i }) => i < dark), over: its.some(({ i }) => i > dark), clips: g.clips };
+    };
+    assert.deepEqual(opened(24), { top: 74, behind: false, over: true, clips: [] }, 'the words end at 73');
+    assert.deepEqual(opened(26), { top: 68, behind: true, over: true, clips: [[[0, 0, 320, shade]], [[0, shade + 1, 320, 180 - shade - 1]]] }, 'and what is in them is dark down to the line');
+  });
+
   it('says how many things and moves a stage needs, not only that they are a list, when a list is empty', () => {
     assert.deepEqual(pictureProblems(stage({ moves: [] })), [`picture.moves must be a list of 1 to ${STAGE_MAX.moves} moves, so the picture shows something happening`]);
     assert.match(pictureProblems(stage({ things: [] }))[0], /^picture\.things must be a list of 1 to \d+ things/);

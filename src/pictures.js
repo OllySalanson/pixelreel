@@ -5,7 +5,7 @@ import { FIGURE } from './grave.js';
 import { ICON_SIZE, ICONS } from './icons.js';
 import { PALETTE } from './palette.js';
 import { outfitOn, PEOPLE, TOPS, LEGS, WEARS } from './library.js';
-import { drawingOf, drawStage, stageProblems } from './stage.js';
+import { drawingOf, drawStage, SHADE_UNDER, stageProblems } from './stage.js';
 import { drawn as drawnAnswer, drawnProblems, DRAWN } from './drawn.js';
 import { GOES, leaves, squeeze, tosses, TOSSES_MAX, tossesShape, waves, WAVES_MAX, ways } from './demos.js';
 
@@ -108,7 +108,7 @@ export function titleFoot(px, p) {
 function title(t, px, p, drawn = {}) {
   const { W } = px;
   if (p.over) {
-    stage(t, px, { ...p.over, shade: titleFoot(px, p) + 7 }, drawn);
+    stage(t, px, { ...p.over, shade: titleFoot(px, p) + SHADE_UNDER }, drawn);
   } else {
     px.sky(NIGHT, '#2f5d8a');
     px.stars(t);
