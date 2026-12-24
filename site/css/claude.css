@@ -1,6 +1,7 @@
 /* Adding Pixel Reel to Claude (site/pages/claude.html): the whole page is one chat, what somebody asks on the right in navy, what Claude says
    on the left, and the chat's box at the foot of the window with the one thing to press in it */
 .talk { background: var(--card); }
+html:has(.talk-foot) { scroll-padding-bottom: 7rem; }   /* what the Tab key reaches is never under the box */
 .talk-in { width: min(100% - 2 * var(--gutter), 52rem); margin-inline: auto; padding: 1.75rem 0 4rem; }
 .talk h1 { max-width: none; margin: 0 0 1.5rem; font-size: clamp(1.75rem, 9.6vw, 3.4rem); }
 .talk-you { width: fit-content; max-width: 85%; margin: 3.5rem 0 0 auto; padding: 0.8rem 1.3rem; background: var(--navy); color: #f4f1dc; font-size: 1.375rem; font-weight: 600; line-height: 1.35; letter-spacing: 0; text-wrap: balance; overflow-wrap: anywhere; }
