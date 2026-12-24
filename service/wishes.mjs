@@ -9,38 +9,68 @@ const OTHERS = ['welsh', 'irish', 'gaelic', 'polish', 'urdu', 'punjabi', 'bengal
   'bulgarian', 'albanian', 'hungarian', 'czech', 'slovak', 'croatian', 'serbian', 'ukrainian', 'russian', 'lithuanian', 'latvian', 'greek', 'swedish', 'norwegian', 'danish', 'finnish', 'icelandic', 'hebrew', 'chinese', 'mandarin', 'cantonese', 'japanese',
   'korean', 'vietnamese', 'thai', 'tagalog', 'filipino', 'indonesian', 'malay', 'afrikaans', 'catalan', 'latin'];
 const SPOKEN = ['english', 'french', 'german', 'spanish', 'italian', 'portuguese', 'dutch'];
-const LANGUAGE = `(${[...SPOKEN, ...OTHERS].join('|')})`;
+const re = (...parts) => new RegExp(String.raw(...parts), 'i');
+const NAMES = [...SPOKEN, ...OTHERS].join('|'), LANGUAGE = `(${NAMES})`, IN = String.raw`in(?:to)?\s+${LANGUAGE}\b`, IN_ONE = String.raw`in(?:to)?\s+(?:${NAMES})\b`;   // the first keeps which
+/** What sets words apart from the question before them. */
+const SEP = String.raw`(?:[,;:(]|\s[-–—])\s*(?:and\s+|but\s+)?`;
+/** Where a wish ends: at the end, or thanks, or a reader's name after it. "In French, please help" is not one. */
+const END = String.raw`(?=[\s,.!?)]*(?:$|thanks?\b|thank you\b|ta\b|(?:and\s+)?read by\b))`;
 
 /** Set apart from the question, it can only be about the reel: after a comma, a dash or a bracket, with "please", or before a colon. */
 const APART = [
-  new RegExp(`(?:[,;:(]|\\s[-–—])\\s*(?:and\\s+|but\\s+)?in(?:to)?\\s+${LANGUAGE}\\b(?=[\\s,.!?)]*(?:please\\b|read by\\b|$))`, 'i'),
-  new RegExp(`\\bin(?:to)?\\s+${LANGUAGE},?\\s+(?:please|pls|plz)(?=\\s*(?:[,.!?)]|read by\\b|$))`, 'i'),
-  new RegExp(`^(?:please\\s+)?(?:all\\s+)?in\\s+${LANGUAGE}(?:\\s+please\\b|\\s*(?:[:,.!)]|$))`, 'i'),
-  new RegExp(`^${LANGUAGE},?\\s+please\\b`, 'i'),
-  new RegExp(`^\\W*(?:(?:please|can|could|would|will|you|i|we|want|need|like|d|to|have|get|make|do|me|us)\\W+)*(?:an?\\s+)?(?:[\\w-]+\\s+)?(?:reel|video|cartoon)\\s+in\\s+${LANGUAGE}\\b`, 'i')
+  re`${SEP}${IN}(?:,?\s+(?:please|pls|plz)\b)?${END}`,
+  re`\b${IN},?\s+(?:please|pls|plz)\b${END}`,
+  re`^(?:please\s+)?(?:all\s+)?${IN}(?:\s+please\b(?!\s+help)|\s*(?:[:,.!)]|$))`,
+  re`(?:^|${SEP})${LANGUAGE}(?:\s+version)?,?\s+please\b${END}`,
+  re`^\W*(?:(?:please|can|could|would|will|you|i|we|want|need|like|d|to|have|get|make|do|me|us)\W+)*(?:an?\s+)?(?:[\w-]+\s+)?(?:reel|video|cartoon)\s+${IN}`
 ];
+/** The same in the language itself, as whoever speaks it says it. */
+const PLEASE = String.raw`(?=[\s,]*(?:bitte|por favor|per favore|per piacere|graag|alsjeblieft|alstublieft|s['’]il (?:vous|te) pla[iî]t|svp|stp|please)?[\s.!?)]*$|\s*:)`;
+const OWN = Object.entries({ french: 'en\\s+fran[cç]ais', german: 'auf\\s+deutsch', spanish: 'en\\s+(?:espa[nñ]ol|castellano)', italian: 'in\\s+italiano', portuguese: 'em\\s+portugu[eê]s', dutch: 'in\\s+het\\s+nederlands' })
+  .map(([language, words]) => [language, re`(?:^|[\s,(])${words}${PLEASE}`]);
+
+/** Said straight on, it is where somebody asks for a thing to be done, and not about the language: "explain mortgages in French", never "explain the subjunctive in Spanish". */
+const STRAIGHT = re`\b${IN}${END}`;
+const ASKS = /^\W*(?:(?:please|can|could|would|will|you|i|want|need|like|d|to|have|us|we)\W+)*(?:explain|tell|make|give|show|describe|create|the same|a\s+(?:[\w-]+\s+){0,2}(?:reel|video|film|cartoon|story))\b/i;
+const OF_IT = /\b(?:words?|phrases?|counting|count|pronouns?|swear\w*|order|ask for|greet\w*|introduce|write|writing|written|sing|sung|songs?|names?|alphabet|letters?|verbs?|nouns?|adjectives?|adverbs?|articles?|prepositions?|tenses?|subjunctive|conditional|imperfect|perfect|conjugat\w*|plurals?|genders?|masculine|feminine|cases?|dative|accusative|genitive|nominative|grammar|vocabulary|accents?|negati\w+|sentences?|idioms?|proverbs?|slang|numbers?|days of the week|months|difference between|hello|goodbye|thank you)\b/i;
+/** "Say it in French", "can you do this one in German for my nan", "I need it in French": it is the reel. */
+const IT = re`^\W*(?:(?:please|can|could|would|will|you|i|we)\W+)*(?:have|get|need|want|say|do|make|put|tell|explain|turn|repeat|redo)\s+(?:me\s+)?(?:it|this|that)(?:\s+(?:all|one|reel|video|again))*\s+${IN}(?=\s+(?:for|please)\b|${END.slice(3)}`;
+
+/** Even set apart, asking how a thing is said is about the language: "how do you say hello in French please", "what is butterfly in Spanish". */
+const SAYING = /\b(?:say|says|saying|call|called|means?|meaning|translat\w*|spell\w*|pronounc\w*|words? for|count to|speak\w*)\b|\bwhat(?:['’]s| is| are)(?:\s+(?!in\b)[\w'’-]+){1,3}\s+in\b|\bwhat\b.*\b(?:is|are)\s+in\b/i;
+/**
+ * Help with a language, wherever in the note it is said: a film wholly in French is no help to whoever got a poor mark in it, who would be
+ * the one person who could not follow it. So where a note speaks of school or of doing badly, a language is its subject.
+ */
+const SCHOOL = /\b(?:marks?|grades?|gcses?|a-?levels?|nat(?:ional)?\s?5s?|highers?|revis\w*|homework|exams?|tests?|mocks?|lessons?|teachers?|tutor\w*|class|classes|pupils?|essays?|vocab\w*|coursework|oral|year\s?\d+|topics?|study\w*|studies|learn\w*|help(?:\s+[\w'’]+){0,4}\s+(?:in|with)|please\s+help|rubbish|useless|stuck|struggl\w*|fail\w*|pass|passed|passing|better|worse|good at|bad at|\d+\s+out\s+of)\b/i;
 /**
  * What they were sent is in that language, and they may not know it: "my letter is in French, please explain it", "explain this letter in
  * German". Explained in that very language, or told that it could not be, is worse than not being asked for one, so it is left alone.
  */
-const SENT = new RegExp(`\\b(?:is|are|was|were|be|written|comes?|came)\\s+(?:all\\s+)?in\\s+${LANGUAGE}\\b|\\b(?:letter|e-?mail|text|message|form|bill|contract|lease|page|website|article|document|paper|leaflet|booklet|report|notice|sign|label|menu|note|instruction|manual|book|poem|song|film|lesson|class)(?:s|es)?(?:\\s+[\\w'’-]+){0,4}\\s+in\\s+${LANGUAGE}\\b`, 'i');
+const SENT = re`\b(?:is|are|was|were|be|written|comes?|came)\s+(?:all\s+)?${IN}|\b(?:letter|e-?mail|text|message|form|bill|contract|lease|page|website|article|document|paper|leaflet|booklet|report|notice|sign|label|menu|note|instruction|manual|book|poem|song|film|lesson|class)(?:s|es)?(?:\s+[\w'’-]+){0,4}\s+${IN}`;
 /** Nothing is asked for in it, only told: "I was sent a contract, in French". */
-const TELLS = /^\W*(?:i|we|my|our|he|she|his|her|they|their|it|there)\b(?!\W*(?:want|need|would|d|like|wish)\b)/i;
-/** Said straight on, it is where somebody asks for a thing to be done, and not about the language: "explain mortgages in French", never "explain the subjunctive in Spanish". */
-const STRAIGHT = new RegExp(`\\bin(?:to)?\\s+${LANGUAGE}(?=\\s*(?:[.!?)]*$|,?\\s*read by\\b))`, 'i');
-const ASKS = /^\W*(?:(?:please|can|could|would|will|you|i|want|need|like|d|to|have|us|we)\W+)*(?:explain|tell|make|give|show|describe|create|the same|a\s+(?:[\w-]+\s+){0,2}(?:reel|video|film|cartoon|story))\b/i;
-const OF_IT = /\b(?:say|says|saying|call|called|mean|means|meaning|words?|phrases?|counting|count|spell\w*|pronounc\w*|pronouns?|swear\w*|order|ask for|greet\w*|introduce|speak\w*|write|writing|written|sing|sung|songs?|names?|alphabet|letters?|verbs?|nouns?|adjectives?|adverbs?|articles?|prepositions?|tenses?|subjunctive|conditional|imperfect|perfect|conjugat\w*|plurals?|genders?|masculine|feminine|cases?|dative|accusative|genitive|nominative|grammar|vocabulary|accents?|negati\w+|sentences?|idioms?|proverbs?|slang|numbers?|days of the week|months|learn\w*|translat\w*|difference between|hello|goodbye|thank you)\b/i;
-/** Even set apart, asking how a thing is said is about the language: "how do you say hello in French please", "what is butterfly in Spanish". */
-const SAYING = /\b(?:say|says|saying|call|called|means?|meaning|translat\w*|spell\w*|pronounc\w*|words? for|count to|learn|speak)\b|\bwhat(?:['’]s| is| are)(?:\s+(?!in\b)[\w'’-]+){1,3}\s+in\b|\bwhat\b.*\b(?:is|are)\s+in\b/i;
-const IT = /^\W*(?:(?:please|can|could|would|will|you|i|we)\W+)*(?:have|get|say|do|make|put|tell|explain|turn|repeat|redo)\s+(?:me\s+)?(?:it|this|that)(?=\s+(?:in|into|to|for|again|all|one|reel|video|please)\b|[^\w\s]|\s*$)/i;
+const TELLS = /^\W*(?:i|we|my|our|he|she|his|her|they|their|it|there)\b(?!\W*(?:want|need|would|d|wish)\b)/i;
 
-const VOICE = "(?:read|narrated|spoken|voiced)\\s+(?:out\\s+|aloud\\s+)?(?:to me\\s+)?by";
-/**
- * A kind of voice, or somebody who does not read here: the box can choose neither from words. Only where it is set apart, or ends what is
- * asked: "a poem read by a president" and "a girl with a squeaky voice" are what the reel is about.
- */
-const KIND = new RegExp(`(?:^|[,;:(]|\\s[-–—]|\\band)\\s*(?:please\\s+)?${VOICE}\\s+(?:an?\\s+(?:[\\w-]+\\s+){0,2}(?:man|woman|lady|girl|boy|guy|bloke|child|kid|person|american|australian|irishman|scot|voice|narrator|robot|celebrity)\\b|(?!an?\\b|the\\b|my\\b|our\\b|your\\b)[a-z]+(?=\\s*(?:please\\b|[,.!?)]|$)))|\\b(?:in|use|using)\\s+an?\\s+(?:[\\w-]+\\s+){1,3}(?:voice|accent)(?=\\s*(?:please\\b|[,.!?)]|$))|\\bwith\\s+an?\\s+(?:[\\w-]+\\s+){1,3}(?:voice|accent),?\\s+please\\b`, 'i');
+const VOICE = String.raw`(?:read|narrated|spoken|voiced)\s+(?:out\s+|aloud\s+)?(?:to me\s+)?by`;
+/** Set apart too: "a poem read by a president", "my story was read by Emma, my teacher" and "read by George at a funeral" are what the reel is about. */
+const READ_BY = String.raw`(?:^|[,;:(]|\s[-–—]|\band|\b${IN_ONE})\s*(?:please\s+)?${VOICE}\s+`, NAMED = String.raw`(?=\s*(?:please\b|${IN_ONE}|[,.!?):]|$))`;
+/** A kind of voice, or somebody who does not read here: the box can choose neither from words. */
+const KIND = re`${READ_BY}(?:an?\s+(?:[\w-]+\s+){0,2}(?:man|woman|lady|girl|boy|guy|bloke|child|kid|person|american|australian|irishman|scot|voice|narrator|robot|celebrity)\b|(?!an?\b|the\b|my\b|our\b|your\b)[a-z]+${NAMED})|\b(?:in|use|using)\s+an?\s+(?:[\w-]+\s+){1,3}(?:voice|accent)(?=\s*(?:please\b|[,.!?)]|$))|\bwith\s+an?\s+(?:[\w-]+\s+){1,3}(?:voice|accent),?\s+please\b`;
+const reads = (name) => re`${READ_BY}${name}${NAMED}|\b(?:in|with|use|using)\s+${name}['’]?s\s+voice\b`;
 const QUESTION = /^\W*(?:why|how|what|who|when|where|which|is|are|was|were|does|do|did|should)\b/i;
+
+/** The language that `words`, a sentence of a note, ask for the reel to be in, or null. */
+function languageIn(words) {
+  if (TELLS.test(words) || SENT.test(words)) return null;
+  const it = IT.exec(words);
+  if (it) return it[1].toLowerCase();
+  if (SAYING.test(words)) return null;
+  const apart = APART.map((one) => one.exec(words)).find(Boolean);
+  if (apart) return apart[1].toLowerCase();
+  const own = OWN.find(([, said]) => said.test(words));
+  if (own) return own[0];
+  return ASKS.test(words) && !OF_IT.test(words) ? STRAIGHT.exec(words)?.[1].toLowerCase() ?? null : null;
+}
 
 /**
  * What the notes of `source` ask of the reel itself: { language, narrator, cannot }, each only where there is one. `languages` and
@@ -48,20 +78,20 @@ const QUESTION = /^\W*(?:why|how|what|who|when|where|which|is|are|was|were|does|
  * nobody's here: who reads is chosen in the box. Only what is typed in a few words is looked at, never a letter, a file or a link.
  */
 export function wishIn(source, { languages = [], narrators = [] } = {}) {
-  const asked = (source.notes ?? []).filter((note) => fewWords(note) && !isLink(note)).flatMap((note) => note.split(/(?<=[.?!])\s+/)).map((words) => words.trim()).filter(Boolean);
   const wish = {};
-  for (const words of asked) {
-    const apart = APART.map((one) => one.exec(words)).find(Boolean), straight = apart ? null : STRAIGHT.exec(words);
-    const ofIt = TELLS.test(words) || SENT.test(words) || !IT.test(words) && (SAYING.test(words) || (straight && (!ASKS.test(words) || OF_IT.test(words))));
-    const language = ofIt ? null : (apart ?? straight)?.[1].toLowerCase();
-    if (language === 'english' || languages.includes(language)) wish.language = language;
-    else if (language) wish.cannot = 'language';
+  for (const note of (source.notes ?? []).filter((one) => fewWords(one) && !isLink(one))) {
+    const school = SCHOOL.test(note);
+    for (const words of note.split(/(?<=[.?!])\s+/).map((one) => one.trim()).filter(Boolean)) {
+      const language = school ? null : languageIn(words);
+      if (language === 'english' || languages.includes(language)) wish.language = language;
+      else if (language) wish.cannot = 'language';
 
-    // "how is the shipping forecast read by the BBC" is a question; "why is the sky blue, read by Hugh" is one with a wish after it
-    const spoken = QUESTION.test(words) ? /[,;:(].*$/.exec(words)?.[0] ?? '' : words;
-    const named = [...narrators, 'peter'].find((name) => new RegExp(`\\b${VOICE}\\s+${name}\\b|\\b(?:in|with|use|using)\\s+${name}['’]?s\\s+voice\\b`, 'i').test(spoken));
-    if (named) wish.narrator = named;
-    else if (KIND.test(spoken)) wish.cannot ??= 'voice';
+      // "how is the shipping forecast read by the BBC" is a question; "why is the sky blue, read by Hugh" is one with a wish after it
+      const spoken = TELLS.test(words) ? '' : QUESTION.test(words) ? /[,;:(].*$/.exec(words)?.[0] ?? '' : words;
+      const named = [...narrators, 'peter'].find((name) => reads(name).test(spoken));
+      if (named) wish.narrator = named;
+      else if (KIND.test(spoken)) wish.cannot ??= 'voice';
+    }
   }
   return wish;
 }
