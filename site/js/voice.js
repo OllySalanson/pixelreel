@@ -6,6 +6,7 @@
 // The choice is kept on this device only. The make-one box asks for it (maker.js, notes.js).
 // The top half touches no page, so Node can test it.
 import { nearerHome } from './nearer.js';
+import { hears } from './onepress.js';
 import { currentPlace, PLACE } from './place.js';
 import { hush } from './player.js';
 import { deviceStorage } from './stored.js';
@@ -135,7 +136,7 @@ export function startVoice() {
 
   const panel = document.getElementById('voicing');
   if (!panel) return;
-  for (const opener of document.querySelectorAll('[data-open="voicing"]')) opener.addEventListener('click', () => {
+  for (const opener of document.querySelectorAll('[data-open="voicing"]')) hears(opener, () => {
     toMine();
     panel.showModal();
     panel.scrollTop = 0;

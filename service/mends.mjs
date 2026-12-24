@@ -1,0 +1,128 @@
+// Lines put right in reels kept ready (saved.mjs), each by the exact words it is said in place of. What is kept in the store is
+// never changed, as every reel handed out so far plays from it, in its own voice and words: a reel handed out from now on is said
+// as it is here, read once by each voice as anybody first asks for it in that voice, and that reading kept (Saved.hand). Its scene's
+// `title` and `caption` change with it where they are wrong too.
+// A line with a caption and no `say` has only the words under its picture put right, which nobody has to read: those are right in every reel.
+// Each fact was looked up before it was changed. A reel made again (npm run ready -- make) is in its writer's new words, so its
+// lines here do nothing then, and may go.
+import { createHash } from 'node:crypto';
+import { leftBehind, withLine } from '../src/line.js';
+
+export const MENDS = [
+  // what actually is a hiccup
+  { was: 'Fizzy drinks, laughing, or a sudden chill can set it off too. Usually the irritation fades, so the hiccups stop by themselves.',
+    caption: 'Fizz, laughter or a chill can set it off.' },
+
+  // how do you open a stuck jar: no air leaves a shut jar; what is left in it pushes less, and the air outside does the rest
+  { was: 'As food cools, air inside shrinks, leaving lower pressure than outside. That outside air presses the lid down tight.',
+    caption: 'As the food cools, outside air presses the lid tight.' },
+
+  // how do touchscreens feel your finger: glass lets no charge through, and a finger is felt by its pull on the charge beneath
+  { was: 'Your body carries electricity easily, unlike dry air, so it offers charge an easier way out. It inches closer.',
+    say: 'Your body carries electricity easily, unlike dry air. So as your finger comes close, the charge under the glass feels its pull.',
+    title: 'Getting close', caption: 'The charge feels your finger coming.' },
+  { was: 'On touching, a little charge flows into your finger, like a crowd edging through one open door. That spot dips slightly.',
+    say: 'Touch the glass, and your finger pulls hardest, straight through it, like a magnet through paper. The charge at that spot dips slightly.',
+    title: 'A tiny pull', caption: 'Your finger pulls on the charge through the glass.' },
+  { was: "That's why thick gloves fail, blocking your charge from the glass. A special stylus lets a little through instead.",
+    say: "Thick gloves don't work, because they hold your finger too far away to pull on the charge. A special stylus pulls just as a finger does.",
+    title: 'Gloves in the way', caption: 'Thick gloves hold your finger too far away.' },
+  { was: 'So every tap borrows a tiny charge through you at one spot. The screen simply reports where it went.',
+    say: 'So every tap pulls on a tiny charge at one spot. The screen simply reports where that was.',
+    caption: 'Every tap pulls on a tiny charge at one spot.' },
+
+  // how does a QR code still work when torn: a third is what the toughest can lose, not what they carry over
+  { was: 'Some QR codes carry more spares than others, up to about a third extra. Those tougher ones survive a bigger tear, but look more crowded.',
+    say: 'Some QR codes carry more spares than others. The toughest can lose nearly a third of their pattern and still work, but they look more crowded.' },
+  { was: "But a tear can still beat it if too much data is gone. Rip off a corner block or half the square, and there's nothing left to rebuild from.",
+    say: 'But a tear can still beat the spares if too much is gone. Rip off half the square and a big corner goes too, leaving too little to rebuild from.' },
+
+  // what does a candle flame actually burn: its soot glows yellow, and a breath carries the vapour off
+  { was: 'The yellow glow mostly comes from tiny soot heated white-hot in the flame. Cover it, and that vapour escapes as smoke.',
+    say: 'The yellow glow mostly comes from tiny specks of soot, so hot that they shine. Snuff out the flame, and the last vapour drifts off as smoke.' },
+  { was: 'Blowing it out cuts off the vapour, so the flame dies and the wick smoulders. Relight it, and melted wax starts the flow again.',
+    say: 'Blowing sweeps the hot vapour away, so the flame dies and the wick smoulders. Relight it, and the heat gets the wax flowing again.',
+    caption: 'Blowing sweeps the vapour away, so the flame dies.' },
+
+  // why do bananas ripen everything near them: most of the gas comes as they start to ripen, and an avocado gets softer, not sweeter
+  { was: 'Bananas give off ethylene, a gas that tells nearby fruit to ripen. Riper bananas make even more of it.',
+    say: 'Bananas give off ethylene, a gas that tells nearby fruit to ripen. They make much more once they start ripening themselves.' },
+  { was: 'Apples, avocados and tomatoes listen out for that same gas. When it reaches them, they start softening and sweetening too.',
+    say: 'Apples, avocados and tomatoes listen out for that same gas. When it reaches them, they start softening and ripening too.' },
+
+  // why do flamingos stand on one leg: nothing locks; the bird's weight, above its bent knee, holds the leg as it is
+  { was: "It looks unsteady, but a flamingo's knee joints lock quite neatly. So standing on one straight leg is surprisingly stable.",
+    say: "It looks unsteady, but the flamingo's own weight settles its hip and knee in place. So standing on one leg takes hardly any effort.",
+    caption: 'Its own weight holds that one leg steady.' },
+
+  // why don't spiders stick to their own webs: the sticky spiral goes round the dry spokes, and glue does touch a leg, but slides off
+  { was: "Spiders don't stick because they mostly walk on the dry frame threads, not the sticky catching spiral in the middle.",
+    say: "Spiders don't stick because they mostly walk on the dry spokes of the web, not the sticky spiral wound round them." },
+  { was: 'Even crossing the sticky spiral, it steps between the glue droplets. Its raised, hairy legs touch as little as possible, so it slips free.',
+    say: 'If it must cross the sticky spiral, its hairy legs touch as little as possible. Any glue they meet slides to the hair tips and slips off.',
+    title: 'Glue Slides Off', caption: 'On the sticky spiral, its hairy legs barely touch the glue.' },
+
+  // why do plane windows have a tiny hole: the air goes through the middle pane, not to it, and that is what leaves the push to the outer one
+  { was: 'Planes have a tiny hole to let cabin pressure reach the middle window pane. It stops pressure building up there.',
+    say: 'The tiny hole lets cabin air through the middle pane, so only the outer pane takes the push. The middle one rests, as a spare.',
+    caption: 'The tiny hole lets the middle pane rest.' },
+  { was: 'Tiny hole sits in that middle pane. Air slips through it, so pressure on both sides stays almost the same.',
+    say: 'The tiny hole sits in that middle pane. Air slips through it, so pressure on both sides stays almost the same.' },
+
+  // why does cling film cling: it holds another layer, or a bowl; the two sides of one sheet do not hold each other through it
+  { was: 'When you pull it, the film stretches very thin. Its two smooth sides then sit close enough to hold each other.',
+    say: 'When you pull it, the film stretches very thin. Two smooth layers of it can then sit close enough to hold each other.' },
+
+  // how does your phone know which way is up: it is the phone that feels the pull, not gravity that feels the phone
+  { was: 'Hold it upright and gravity pulls along the screen, toward its bottom edge. Lay it flat and the pull points through the screen.',
+    caption: 'Upright or flat, the phone feels a different pull.' },
+
+  // why do your feet get pins and needles: feeling comes back over a minute or so, some of the nerve sooner than the rest
+  { was: 'When you move and the pressure lifts, the nerve starts again all at once. Recovering nerves misfire, and your brain reads that as pricking.',
+    say: 'When you move and the pressure lifts, the nerve wakes up again, bit by bit. Recovering nerves misfire, and your brain reads that as pricking.' },
+
+  // why do eggs go hard when you boil them: it is the joined-up proteins that look white, not the water between them; and a yolk boiled in its shell hardly dries
+  { was: "That's why the clear white turns white and firm. Trapped water can't flow, so the whole thing slices like solid jelly.",
+    caption: 'Proteins joined up make the white firm and white.' },
+  { was: 'The yolk firms the same way, because it holds proteins too, mixed with fat. Cooked longer, it crumbles as it dries out.',
+    say: 'The yolk firms the same way, because it holds proteins too, mixed with fat. Cooked longer, it sets so firm that it crumbles.' },
+
+  // why does ice cream give you brain freeze: it is the vessels in the mouth and throat that tighten and spring open, as most who study it hold; the brain is not cold
+  { was: 'Brain freeze starts when sudden cold hits the back of your throat. Your brain then narrows its blood vessels to protect itself.',
+    say: 'Brain freeze starts when sudden cold hits the back of your mouth. Scientists think blood vessels there squeeze tight, then spring wide open.' },
+  { was: 'So your brain thinks it may be freezing. It squeezes the blood vessels, like turning a tap down, to keep warm blood safely in.',
+    say: "The cold makes small blood vessels there squeeze tight, like turning a tap down, to keep your body's warmth in.",
+    caption: 'Small blood vessels squeeze tight to keep warmth in.' }
+];
+
+const saidIn = (scene) => String(scene?.say ?? scene?.caption ?? '').trim();
+
+/** What puts lines right as `list` says. */
+export function mends(list = MENDS) {
+  const by = new Map(list.map((one) => [one.was, one]));
+  /** `raw` with each scene `to` gives another for, or `raw` itself where it gives none. */
+  const each = (raw, to) => {
+    let any = false;
+    const scenes = (Array.isArray(raw?.scenes) ? raw.scenes : []).map((scene) => {
+      const mend = by.get(saidIn(scene)), now = mend && to(scene, mend);
+      if (now) any = true;
+      return now || scene;
+    });
+    return any ? { ...raw, scenes } : raw;
+  };
+  return {
+    /** What `line` is now: itself, but where it is put right. */
+    now: (line) => by.get(line)?.say ?? line,
+    /** reel.json `raw` with the words put right that nobody has to read. */
+    captioned: (raw) => each(raw, (scene, { say, caption }) => (say === undefined && scene.caption !== caption ? { ...scene, caption } : null)),
+    /** reel.json `raw` as it is to be read afresh, each line put right and what the scene shows following it; `raw` itself where none is. */
+    respoken: (raw) => each(raw, (scene, { say, title, caption }) => (say === undefined ? null : { ...withLine(scene, say).scene, title: title ?? scene.title, caption: caption ?? scene.caption })),
+    /** What reel.json `raw`, as it was, is known to have taught (`taught`), or null where that is what a line put right said before. */
+    taught: (raw, taught) => (taught && (raw.scenes ?? []).some((scene) => { const say = by.get(saidIn(scene))?.say; return say && leftBehind(taught, saidIn(scene), say); }) ? null : taught),
+    /** A mark of the lines put right in `raw`, for a reading of it to be kept under: '' where none is. */
+    mark: (raw) => {
+      const lines = (raw?.scenes ?? []).map((scene) => by.get(saidIn(scene))).filter((one) => one?.say !== undefined);
+      return lines.length ? `-${createHash('sha256').update(JSON.stringify(lines.map(({ say, title = null, caption = null }) => [say, title, caption]))).digest('hex').slice(0, 8)}` : '';
+    }
+  };
+}

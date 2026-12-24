@@ -1,7 +1,7 @@
 // Make it right here: working out what someone has given the page to explain (typed,
 // pasted, dropped or chosen) and what to send the service for it. Nothing here touches the
 // page, so Node can test it, and the service reads its limits from here too (service/try.mjs).
-import { wordsOfDocument } from './pagewords.js';
+import { raisedIn, wordsOfDocument } from './pagewords.js';
 
 /** The most a visitor may type as a request: a link, or a few words. */
 export const ABOUT_MAX = 600;
@@ -310,6 +310,12 @@ export const RELOAD_SAYS = 'Pixel Reel has changed since this page was opened. R
 /** True for words that are a web address and nothing else. */
 export const isLink = (words) => /^(https?:\/\/|www\.)\S+$/i.test(words.trim());
 
+/** The most letters a link may be, given beside a reel: one out of a shop's or a newsletter's email has its tracking on the end, and stands in the box as one short line. */
+export const LINK_MAX = 2000;
+
+/** Whether `note` is no longer than one beside a reel may be: NOTE_MAX letters, or LINK_MAX for a link alone, which "600 letters at most" was said of with nothing there to shorten (24 Dec 2026). */
+export const noteFits = (note) => note.length <= NOTE_MAX || (note.length <= LINK_MAX && isLink(note));
+
 /** The most a headline may run to, for a link copied with its headline to be taken as the link alone. */
 export const TITLE_MAX = 200;
 
@@ -431,7 +437,7 @@ export const isPhoto = (file) => /^image\//.test(file?.type ?? '');
 export function givenFrom(transfer, { words: wordsFirst = false } = {}) {
   const [file, ...rest] = transfer?.files ?? [], photos = Boolean(file) && [file, ...rest].every(isPhoto);
   const link = (transfer?.getData('text/uri-list') ?? '').split(/\r?\n/).find((line) => line && !line.startsWith('#'));
-  const words = (link || transfer?.getData('text/plain') || '').trim();
+  const words = link ? link.trim() : raisedIn((transfer?.getData('text/plain') ?? '').trim(), transfer?.getData('text/html') ?? '');
   if (file && !(wordsFirst && words)) {
     const more = photos ? rest.slice(0, PHOTOS_MOST - 1) : [], left = rest.slice(more.length).map((one) => one.name ?? '');
     return { file, ...(more.length ? { more } : {}), ...(left.length ? { left } : {}) };

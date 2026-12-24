@@ -5,6 +5,8 @@
 // <html> that site.css answers to (or the players, for Peter's pace and his words: see
 // pace.js and player.js; or ruler.js). Choices are kept on this device only (boot.js puts them back before the page
 // is drawn, and gives a phone set to dark Dark paper while no paper is chosen), and nothing is ever sent anywhere.
+import { hears } from './onepress.js';
+
 const DEFAULTS = { font: 'lexend', size: '1', space: '1', paper: 'cream', motion: 'on', pace: 'usual', words: 'few', ruler: 'off', aloud: 'off' };
 const KEYS = Object.keys(DEFAULTS);
 const root = () => document.documentElement;   // asked for when needed, so that Node can load this to test it
@@ -22,15 +24,47 @@ function choose(key, value) {
   if (key === 'paper') { root().dataset.paper = value; delete root().dataset.paperFrom; } else if (value === DEFAULTS[key]) delete root().dataset[key]; else root().dataset[key] = value;
 }
 
-function keep() {
-  const changed = Object.fromEntries(Object.entries(chosen()).filter(([key, value]) => isChosen(key, value)));
+/** Where they are kept on this device: boot.js puts them back from there. */
+const COMFORT = 'pixelreel-comfort';
+let unkept = false;   // nowhere to keep one (private browsing, a full phone, say): it still lasts until the page is closed
+
+/** What is kept, whichever tab it was chosen in: nothing for what cannot be read as choices, or null where nothing can be read at all. */
+function kept() {
+  let words;
+  try { words = localStorage.getItem(COMFORT); } catch { return null; }
+  try { return { ...JSON.parse(words || '{}') }; } catch { return {}; }
+}
+
+/**
+ * Keeps choice `key` as this page has it, and every other as it was kept; or, with no key, lets go of them all. Every choice as this
+ * tab had it was written over them, so somebody with two tabs open who chose blue paper in one lost the biggest letters they
+ * had chosen in the other (two hunters, 24 Dec 2026).
+ */
+function keep(key = null) {
+  // what this page has, where the last could not be kept, or nothing can be read
+  const here = () => Object.fromEntries(Object.entries(chosen()).filter(([one, value]) => isChosen(one, value)));
+  const all = key ? (unkept ? null : kept()) ?? here() : {};
+  if (key) { if (isChosen(key, chosen()[key])) all[key] = chosen()[key]; else delete all[key]; }
   try {
-    if (Object.keys(changed).length) localStorage.setItem('pixelreel-comfort', JSON.stringify(changed));
-    else localStorage.removeItem('pixelreel-comfort');
+    if (Object.keys(all).length) localStorage.setItem(COMFORT, JSON.stringify(all));
+    else localStorage.removeItem(COMFORT);
+    unkept = false;
   } catch {
-    // nowhere to keep it (private browsing, say): it still lasts until the page is closed
+    unkept = true;
   }
   dispatchEvent(new Event('comfort'));
+}
+
+/** Puts what is kept in force here, as it was chosen in another tab. A paper let go of there is the phone's again where it is set to dark (boot.js). */
+function follow() {
+  const all = unkept ? null : kept();
+  if (!all) return;
+  const before = JSON.stringify(chosen());
+  for (const key of KEYS) {
+    const value = typeof all[key] === 'string' && /^[a-z0-9]{1,16}$/.test(all[key]) ? all[key] : null;   // as boot.js reads them
+    if (key !== 'paper' || value) choose(key, value ?? DEFAULTS[key]); else if (root().dataset.paperFrom !== 'phone') delete root().dataset.paper;
+  }
+  if (JSON.stringify(chosen()) !== before) dispatchEvent(new Event('comfort'));
 }
 
 export function startComfort() {
@@ -52,7 +86,7 @@ export function startComfort() {
     const hold = () => { dialog.scrollTop += held.getBoundingClientRect().top - was; };
     choose(name, value);
     hold();
-    keep();
+    keep(name);
     document.fonts?.ready.then(hold);
   });
   dialog.querySelector('[data-comfort-reset]').addEventListener('click', () => {
@@ -62,7 +96,11 @@ export function startComfort() {
   });
   // a press on the dimmed page beside the panel closes it
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+  // chosen in another tab, or while this page was put away: here too, and in the panel if it stands open
+  const elsewhere = () => { follow(); tick(); };
+  addEventListener('storage', (e) => { if (e.key === COMFORT || e.key === null) elsewhere(); });
+  addEventListener('pageshow', (e) => { if (e.persisted) elsewhere(); });
   for (const opener of document.querySelectorAll('[data-open="comfort"]')) {
-    opener.addEventListener('click', () => { tick(); dialog.showModal(); });
+    hears(opener, () => { tick(); dialog.showModal(); });
   }
 }

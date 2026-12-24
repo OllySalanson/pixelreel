@@ -150,7 +150,9 @@ async function writer(source, { onProgress = () => {}, onPicked = () => {} } = {
     ] } };
   }
   const topic = filed(askedIn(source));
-  return { ...reel, ...(topic ? { topic } : {}), taught: TAUGHT[name], general: true };   // as Claude says of a reel that is nobody's own: the rules in saved.mjs say it too, or it is not kept
+  // what no reel can do yet, by the plainest way of asking for it, as Claude names it from any (UNDONE in service/reels.mjs)
+  const undone = Object.entries({ photo: /\bmy (?:photo|picture|drawing) in it\b/i, music: /\bwith music\b/i, ownvoice: /\bin my own voice\b/i, long: /\b(?:[5-9]|\d\d) minutes long\b/i }).find(([, asks]) => asks.test(askedIn(source)))?.[0];
+  return { ...reel, ...(topic ? { topic } : {}), ...(undone ? { undone } : {}), taught: TAUGHT[name], general: true };   // as Claude says of a reel that is nobody's own: the rules in saved.mjs say it too, or it is not kept
 }
 
 /** What the stand-in writer files a question under, by a word of it: a topic of somebody's health, money or rights (CAREFUL in service/daybook.mjs), or none. */
@@ -249,11 +251,17 @@ const bank = keptBank(new DiskStore(data), createBank(), { log });
  * Stands in for Claude's word of what kind of moment it is (service/moment.mjs), about as soon as Claude's comes: what the plain rules
  * say (site/js/trouble.js), and otherwise that it is an ordinary question, which makes nothing play. Words with "only Claude" in them are a child's trouble that no rule sees,
  * and with "claude is away" have no answer; "hair pink" is everyday, though the rules think not ("my sister is dying her hair pink"). Of what a reel
- * says itself it is PIXELREEL_FLOW_MADE, where that is set (child, worry): a photo's reel turns out to be about somebody being hurt.
+ * says itself it is PIXELREEL_FLOW_MADE, where that is set (child, worry): a photo's reel turns out to be about somebody being hurt. Set to "away" it is
+ * never said, and to "away,child" only the fourth time it is asked, as on a day Claude is down and comes back.
  */
+const sinceAway = new Map();
 const momentOf = async (words, { made = false } = {}) => {
   await new Promise((done) => setTimeout(done, 1100));
-  if (made && process.env.PIXELREEL_FLOW_MADE) return process.env.PIXELREEL_FLOW_MADE;
+  if (made && process.env.PIXELREEL_FLOW_MADE) {
+    const [says, then] = process.env.PIXELREEL_FLOW_MADE.split(','), times = (sinceAway.get(words) ?? 0) + 1;
+    sinceAway.set(words, times);
+    return says !== 'away' ? says : times > 3 && then ? then : null;
+  }
   if (/claude is away/i.test(words)) return null;
   if (/hair pink/i.test(words)) return 'everyday';
   return (made ? null : troubleIn(words)) ?? (/only claude/i.test(words) ? 'child' : 'ordinary');

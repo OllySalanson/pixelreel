@@ -28,6 +28,7 @@ export class Hearing {
   /**
    * @param {object} [o]
    * @param {string[]} [o.command]   the program that hears, and its arguments before --serve
+   * @param {string[]} [o.before]    what to put before it, where one processor is to be left free (one-free.mjs)
    * @param {string} [o.model]       the Whisper model to load
    * @param {number} [o.threads]     how many processor threads it may use
    * @param {number} [o.waiting]     how many pieces may wait their turn before more are turned away
@@ -35,8 +36,8 @@ export class Hearing {
    * @param {number} [o.patience]    how long one piece may take, in ms, before it is given up as stuck
    * @param {(line: string) => void} [o.log]
    */
-  constructor({ command = [findPython(), join(ROOT, 'scripts', 'hear.py')], model = 'base.en', threads = 2, waiting = 6, idle = 15 * 60_000, patience = 30_000, env = process.env, log = () => {} } = {}) {
-    Object.assign(this, { command, model, threads, waiting, idle, patience, env, log });
+  constructor({ command = [findPython(), join(ROOT, 'scripts', 'hear.py')], before = [], model = 'base.en', threads = 2, waiting = 6, idle = 15 * 60_000, patience = 30_000, env = process.env, log = () => {} } = {}) {
+    Object.assign(this, { command: [...before, ...command], model, threads, waiting, idle, patience, env, log });
     this.child = null;
     this.ready = null;   // resolves once the model is loaded; rejects if it cannot be
     this.asked = new Map();   // id: { ok, fail, timer }

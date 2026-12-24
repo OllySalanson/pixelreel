@@ -116,7 +116,7 @@ describe('what the end of a reel somebody was sent offers next', () => {
     assert.match(own, /if \(!offers\.length\) return;/, 'none to offer: it ends as it did');
     assert.match(own, /\|\| end\.querySelector\('\.reel-by'\)\) return;/, 'nor on an end with its maker\'s own name or logo');
     assert.match(own, /if \(err\.answer\?\.full\) location\.assign\(readyHref\(err\.answer\)\);/, 'never a dead end: the ones that are ready');
-    assert.match(own, /const sayFree = \(words\) => \{ free\.textContent = words; player\.markEndOver\(\); \};/, 'a line more, and what it then lies over is hidden, not cut through');
+    assert.match(own, /const sayFree = \(words\) => \{\n {6}free\.textContent = words;\n {6}if \(holding && words !== freeSaid\) player\.show\.after\.signs = 0;\n {6}player\.markEndOver\(\);/, 'why there is none is said on the plain card, which has room for it, and what that then lies over is hidden, not cut through');
     assert.deepEqual(NEXT_SAYS, { title: 'Your turn.', own: 'Ask my own' });
   });
 

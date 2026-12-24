@@ -21,6 +21,7 @@ export class WarmVoice {
   /**
    * @param {object} [o]
    * @param {string[]} [o.command]   the program that speaks, and its arguments before --serve
+   * @param {string[]} [o.before]    what to put before it, where one processor is to be left free (one-free.mjs)
    * @param {string} [o.voice]       the voice to have loaded
    * @param {number} [o.threads]     how many processor threads it may use
    * @param {number} [o.keep]        how many languages besides English it holds loaded at once
@@ -29,9 +30,9 @@ export class WarmVoice {
    * @param {object} [o.env]         the environment the program runs in
    * @param {(line: string) => void} [o.log]
    */
-  constructor({ command = [findPython(), join(ROOT, 'scripts', 'pocket_speak.py')], voice = ENGINES.pocket.voice,
+  constructor({ command = [findPython(), join(ROOT, 'scripts', 'pocket_speak.py')], before = [], voice = ENGINES.pocket.voice,
     threads = Number(process.env.THREADS) || DEFAULTS.threads, keep = 2, patience = 180_000, once = speakOnce, env = process.env, log = () => {} } = {}) {
-    Object.assign(this, { command, voice, threads, keep, patience, once, env, log });
+    Object.assign(this, { command: [...before, ...command], voice, threads, keep, patience, once, env, log });
     this.jobs = 0;
     this.child = null;
     this.loading = null;   // resolves true once the voice is loaded, false if it could not be
