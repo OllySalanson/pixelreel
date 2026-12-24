@@ -107,16 +107,24 @@ export function countedOff() {
   try { return localStorage.getItem(COUNT_OFF) === 'off'; } catch { return false; }
 }
 
-const hears = new Set();
+// who hears what this page counts, and what it has counted, for one whose script comes after the page's; a test has one page after another
+let page = null, hears = [], said = [];
+const onThisPage = () => { if (page !== globalThis.document) { page = globalThis.document; hears = []; said = []; } };
 
-/** Has `heard(name, params)` told of all that is counted from now on, whether or not Google is: for the site's own count (came.js). */
-export const onCounted = (heard) => { hears.add(heard); };
+/** Has `heard(name, params)` told of all that this page counts, whether or not Google is: for the site's own count (came.js). */
+export function onCounted(heard) {
+  onThisPage();
+  hears.push(heard);
+  for (const [name, params] of said) heard(name, params);
+}
 
 /**
  * Counts `name` with `params`, if this page is counted. Resolves once Google has it, or after
  * a second whatever happens: wait for it before leaving the page, or the count is lost.
  */
 export function count(name, params = {}) {
+  onThisPage();
+  if (said.length < 100) said.push([name, params]);
   for (const heard of hears) heard(name, params);
   if (!counting) return Promise.resolve();
   return new Promise((resolve) => {

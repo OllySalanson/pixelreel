@@ -232,6 +232,15 @@ describe('the owner\'s page', () => {
     await settle();
     const { ranges } = await (await ask('/owner/numbers', 'the.owner@example.org')).json();
     assert.deepEqual([ranges[1].came, ranges[1].from], [1, [{ name: 'Google', many: 1 }]]);
+    // and as somebody makes an account, their device says what brought them, for the account of whoever is signed in to keep, once
+    const { id } = await door.accounts.signIn(emailOf('lee@example.com'), 'email');
+    cookies.lee = door.sessions.cookie(id, 0).split(';')[0];
+    const joined = (who, given) => ask('/came', who, { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE }, body: JSON.stringify({ step: 'joined', ...given }) });
+    assert.deepEqual([(await joined(null, { from: 'google' })).status, (await joined('lee', { from: 'whatsapp', sent: true, email: 'x' })).status, (await joined('lee', { from: 'google' })).status], [204, 204, 204]);
+    const kept = await door.accounts.find(id), then = (await (await ask('/owner/numbers', 'the.owner@example.org')).json()).ranges[1];
+    assert.deepEqual([kept.from, kept.sent, kept.email, then.sent.joined], ['whatsapp', true, 'lee@example.com', 1]);
+    await door.accounts.close(id);
+    assert.deepEqual(Object.keys((await door.accounts.db.get(`accounts/${id}`)).data).sort(), ['closed', 'made', 'outs'], 'and it goes with the account');
   });
 
   it('counts what kept somebody from a reel, and never the owner\'s own, nor an allowance used up', async () => {
