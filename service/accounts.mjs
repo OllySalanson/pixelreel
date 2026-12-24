@@ -32,6 +32,12 @@ export const THROWAWAY = new Set(readFileSync(new URL('./throwaway.txt', import.
 /** The day (YYYY-MM-DD) or month (YYYY-MM) a time falls in, in UTC: an allowance's period. */
 export const periodOf = (ms, period = 'day') => new Date(ms).toISOString().slice(0, period === 'month' ? 7 : 10);
 
+/** The Monday of the week that `day` is in. */
+export const weekOf = (day) => periodOf(Date.parse(day) - (new Date(day).getUTCDay() + 6) % 7 * 86_400_000);
+
+/** The weeks after the one it was made in that an account keeps whether it made a reel in: the next, and the fourth (reeled). */
+export const AGAIN = [1, 4];
+
 /**
  * How long past the end of the month somebody paid for its reels still work while the next is not paid: Stripe asks the card
  * about an hour after a month begins, and one it refuses has a week to be seen to. No new month's reels come of it.
@@ -141,7 +147,8 @@ const madeBy = (a, b, both = false) => (!a?.period || !b?.period || a.period !==
  * paying, which are the till's (till.mjs): the reels of a month paid for (an allowance of period 'paid') are counted there,
  * by the month it paid for, not the calendar's. `via` is the way it was last signed in to. `news` is the day its owner ticked
  * the box for emails about new things, and `quiet` that they want none as their reels run out (mails). `from` is one word for where
- * whoever made it first came from, where that is known, `sent` that it was a reel somebody sent them, and `link` the name of the link they came by (cameBy).
+ * whoever made it first came from, where that is known, `sent` that it was a reel somebody sent them, and `link` the name of the link they came by (cameBy). `reel` is
+ * the last day it made one free and one paid for, `again` which of the weeks after it was made it made one in, and `uncounted` that whoever has it is not to be counted (reeled).
  *
  * An account is kept under its address (accountIdOf), so every way of proving that address is the one account. A company that
  * does not say an address is checked (Facebook, and Microsoft at times) proves only who somebody is to that company, so its
@@ -278,6 +285,24 @@ export class Accounts {
   cameBy(id, { from, sent, link }) {
     const today = periodOf(this.now()), by = { ...(from ? { from } : {}), ...(from && sent === true ? { sent } : {}), ...(link ? { link } : {}) };
     return this.#change(id, (account) => (account.closed || account.from || account.link || account.joined !== today ? null : { ...account, ...by }));
+  }
+
+  /**
+   * A reel of account `id` was written, one of a month `paid` for or a free one: it keeps the day, and which of the weeks AGAIN after the one it was made
+   * in it has made one in. Resolves to how many days ago it last made such a one, for the owner's numbers (Numbers.reeled): 0 for today, Infinity for
+   * never. Null where there is nothing to count: no such account, or one whose owner is not to be counted (`counted`), which keeps that alone.
+   */
+  async reeled(id, { paid = false, counted = true } = {}) {
+    const today = periodOf(this.now()), kind = paid ? 'paid' : 'free';
+    let gap = null;
+    await this.#change(id, ({ reel = {}, again = [], uncounted, ...account }) => {
+      if (account.closed || (!counted && uncounted)) return null;
+      if (!counted) return { ...account, uncounted: true };
+      const daysSince = (day) => (Date.parse(today) - Date.parse(day)) / 86_400_000, week = (Date.parse(weekOf(today)) - Date.parse(weekOf(account.joined))) / (7 * 86_400_000);
+      gap = reel[kind] ? daysSince(reel[kind]) : Infinity;
+      return gap === 0 && !uncounted ? null : { ...account, reel: { ...reel, [kind]: today }, again: AGAIN.filter((one) => one === week || again.includes(one)) };
+    });
+    return gap;
   }
 
   /** Signs account `id` out everywhere: every signed-in cookie made before now ends (Sessions). */

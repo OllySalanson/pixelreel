@@ -10,6 +10,7 @@
 //
 // Only people: a page opened is counted apart (`opened`) from one where somebody moved, scrolled, pressed or stayed ten seconds
 // (`came`). Google Analytics had 162 "people" in 28 days, 124 of them from the United States for 3 seconds each (24 Dec 2026).
+import { AGAIN, weekOf } from './accounts.mjs';
 import { entriesFor, isOurs, topicsOf } from './daybook.mjs';
 import { Rounds } from './db.mjs';
 import { asItIs } from './keep-awake.mjs';
@@ -19,6 +20,9 @@ const DAY = 24 * 3600_000;
 
 /** How many days the page can show, and a gap as long as this or longer, or a device that never came before. */
 export const GAP_MOST = 30;
+
+/** Of how many weeks of new accounts the page says whether they came back. */
+const WEEKS = 8;
 
 /** What a device tells of (site/js/came.js), in the order somebody does them; that they opened a reel somebody sent them (`guest`); that they saw the prices, chose a plan, went to
  * Stripe's page to pay and came back without paying; and that they have no free reel left (`used`): each at most once a day, with how long since the last. */
@@ -109,6 +113,12 @@ export class Numbers {
     return true;
   }
 
+  /** Somebody made a reel with their account, `paid` by the month or free, `gap` days after their last such one (Accounts.reeled). */
+  reeled(gap, paid = false) {
+    const kind = paid ? 'payer' : 'free';
+    return this.count({ [`${kind}_reels`]: 1, ...(gap > 0 ? { [`${kind}${Math.min(gap, GAP_MOST)}`]: 1 } : {}) });
+  }
+
   /** `why` (FAILED) kept somebody from a reel. */
   failed(why) {
     return Object.hasOwn(FAILED, why) ? this.count({ [`failed_${why}`]: 1 }) : null;
@@ -161,14 +171,14 @@ export class Numbers {
 
   /**
    * What the page shows: { days, since, unread, accounts, paying, ranges, lines }: `days` the last 30, the oldest first, `since` the first day people were
-   * counted, `unread` how many days' reels could not be read just now, how many accounts there are and how many pay now, `ranges` each number for 1, 7 and 30 days (rangeOf), and `lines` some of them for each day.
+   * counted, `weeks` whether those who joined in each of the last weeks came back (again), `each` the reels of 30 days by whoever made them, free and paying, `unread` how many days' reels could not be read just now, how many accounts there are and how many pay now, `ranges` each number for 1, 7 and 30 days (rangeOf), and `lines` some of them for each day.
    */
   async show() {
     const now = this.now(), days = Array.from({ length: GAP_MOST }, (nothing, i) => dayAt(now - (GAP_MOST - 1 - i) * DAY));
     const [counted, spent, accounts, { books, unread }, linked] = await Promise.all([
       this.db.having('numbers', 'day', null).then((all) => new Map(all.map(({ id, data }) => [id, data]))),
       this.db.having('days', 'spent').then((all) => new Map(all.map(({ id, data }) => [id, data.spent / 100]))),
-      this.db.having('accounts', 'joined', ['to', 'closed', 'pay', 'from', 'sent', 'link']).then((all) => all.filter(({ id, data }) => id !== this.ours && !data.to && !data.closed)),
+      this.db.having('accounts', 'joined', ['to', 'closed', 'pay', 'from', 'sent', 'link', 'again', 'uncounted']).then((all) => all.filter(({ id, data }) => id !== this.ours && !data.to && !data.closed)),
       this.#books(days),
       Promise.all(days.map((day) => this.#links(day)))
     ]);
@@ -178,6 +188,8 @@ export class Numbers {
     const paying = accounts.filter(({ data }) => ['on', 'late'].includes(data.pay?.state)).length;
     return {
       days, since: [...counted.keys()].sort()[0] ?? null, unread, accounts: accounts.length, paying,
+      weeks: again(accounts.map(({ data }) => data), counted, dayAt(now)),
+      each: Object.fromEntries(['free', 'payer'].map((kind) => [kind, { people: stepped(each, kind), reels: sum(each.map((one) => one.counted[`${kind}_reels`] ?? 0)) }])),
       ranges: Object.fromEntries([1, 7, GAP_MOST].map((many) => [many, rangeOf(each, many)])),
       lines: {
         came: each.map((one) => stepped([one], 'came')), reels: each.map((one) => one.reels), joined: each.map((one) => one.accounts.length),
@@ -190,6 +202,18 @@ export class Numbers {
 /** How many devices did `step` in `days`, each once: on each day, those whose time before was earlier than the first of them. `days` begin at `first`. */
 function stepped(days, step) {
   return sum(days.map(({ counted }, i) => sum(Array.from({ length: GAP_MOST }, (nothing, n) => (n + 1 > i ? counted[`${step}${n + 1}`] ?? 0 : 0)))));
+}
+
+/**
+ * Of the accounts made in each of the last WEEKS, the latest first, how many made a reel again in the weeks AGAIN after: { week, joined, after }, `week` its Monday, and
+ * each of `after` a number, 'later' while that week is not over, or 'unknown' where it began before reels were counted so (`counted`, each day's counts by its day).
+ */
+function again(accounts, counted, today) {
+  const from = [...counted].filter(([, one]) => one.free_reels || one.payer_reels).map(([day]) => day).sort()[0], later = (week, many) => dayAt(Date.parse(week) + many * 7 * DAY);
+  return Array.from({ length: WEEKS }, (nothing, i) => later(weekOf(today), -i)).map((week) => {
+    const those = accounts.filter((one) => !one.uncounted && weekOf(one.joined) === week);
+    return { week, joined: those.length, after: AGAIN.map((many) => (later(week, many + 1) > today ? 'later' : !from || later(week, many) < from ? 'unknown' : those.filter((one) => one.again?.includes(many)).length)) };
+  }).filter(({ joined }) => joined);
 }
 
 /** The most of `of` ({ name: many }), in the words `names` has for them (or their own), at most `most` of them. */

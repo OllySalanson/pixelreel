@@ -2754,6 +2754,10 @@ watched their reel, made an account, paid), with the step most stop at marked; a
   without paying. Each is counted once in any run of days, as people are.
 - **What do people do after their last free reel?** How many had none left, signed in or not, and how many of them ever came back another day, saw the
   prices, made an account and paid, each told once a device (`then_...`, `ONCE`). Somebody whose reels of a month paid for are used up is not in it.
+- **Do they come back?** Of the accounts made in each of the last eight weeks (Monday to Sunday), how many made a reel in the next week, and in the fourth: "Not yet" while that
+  week is not over, and "Not known" where it began before this was counted. And how many reels each made in 30 days, free and paying. An account keeps the last day it made a reel
+  of each kind, and which of those two weeks it made one in (`Accounts.reeled`), for nothing else. A page whose visitor is not to be counted says so as it asks for a reel (`x-reel-count`,
+  `placeHeaders`): their account then keeps that alone, and is in none of these.
 - **Of fewer than thirty people no share is said**, only how many (`ENOUGH`, `site/js/numbers.js`).
 - **It has a brake**: a connection may tell of 60 things in an hour, and everybody of 20,000 in a day (`TOLD_HOUR`, `TOLD_DAY`). Past that nothing is counted.
 - Google Analytics' own figures are not on it: reading them needs a key of its own, and its people are not only people.

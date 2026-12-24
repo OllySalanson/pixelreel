@@ -20,9 +20,9 @@ export function shareSays(n, of) {
   if (n === of) return 'all of them';
   if (!n) return 'none of them';
   const share = n / of;
-  if (share > 0.5) { const tenths = Math.min(9, Math.round(share * 10)); return tenths === 5 ? 'half of them' : `${tenths} in 10`; }
-  const one = Math.round(1 / share);
-  return one === 2 ? 'half of them' : `1 in ${manySays(one)}`;
+  if (share < 0.35) return `1 in ${manySays(Math.round(1 / share))}`;
+  const tenths = Math.min(9, Math.round(share * 10));   // from there up "1 in" says too little: 40 of 96 was "half of them"
+  return tenths === 5 ? 'half of them' : `${tenths} in 10`;
 }
 
 /** The steps to paying (how many got to each, by its name), and which of them the most people stop before: { name, many, share, stop }. Said only once there are ten people to go by. */
@@ -44,6 +44,13 @@ export function shopSays({ prices, paid, unpaid }) {
 export function usedSays({ used, back, paid }) {
   if (!used) return 'Nobody has used up their free reels yet.';
   return `${people(used)} used up their free reels. ${back ? manySays(back) : 'None'} came back another day, and ${paid ? manySays(paid) : 'none'} paid.`;
+}
+
+/** Whether those who joined made a reel the week after, in a line: of every week that can be told of. `weeks` are Numbers.show's. */
+export function weeksSays(weeks) {
+  const told = weeks.filter(({ after: [next] }) => typeof next === 'number'), joined = told.reduce((all, one) => all + one.joined, 0), back = told.reduce((all, one) => all + one.after[0], 0), share = back && shareSays(back, joined);
+  if (!joined) return weeks.length ? 'It is too soon to say.' : 'Nobody has joined yet.';
+  return `${people(joined)} joined. ${back ? manySays(back) : 'None'}${share ? `, ${share},` : ''} made a reel the week after.`;
 }
 
 /** What became of the reels sent, in a line: "10 reels sent bring 3 new people.", or how many of each where too few have gone to say. `range` is Numbers.show's `sent`. */
@@ -95,9 +102,13 @@ export function startNumbers({ ask = () => fetch('/owner/numbers', { cache: 'no-
     }));
   };
 
-  /** The lines of a table of what brought people (broughtHtml). */
-  const brought = (id, list) => $(id).querySelector('tbody').replaceChildren(...list.map(({ name, came, joined, paid }) => make('tr', {},
-    Object.assign(make('th', { textContent: name[0].toUpperCase() + name.slice(1) }), { scope: 'row' }), ...[came, joined, paid].map((n) => make('td', { textContent: manySays(n) })))));
+  /** The lines of a table (tableHtml): what each is of, then its figures. Hidden with none. */
+  const table = (id, rows) => {
+    $(id).hidden = !rows.length;
+    $(id).querySelector('tbody').replaceChildren(...rows.map(([name, ...figures]) => make('tr', {},
+      Object.assign(make('th', { textContent: name[0].toUpperCase() + name.slice(1) }), { scope: 'row' }), ...figures.map((n) => make('td', { textContent: typeof n === 'number' ? manySays(n) : n })))));
+  };
+  const brought = (id, list) => table(id, list.map(({ name, came, joined, paid }) => [name, came, joined, paid]));
 
   const paint = () => {
     const many = Number([...document.querySelectorAll('input[name="range"]')].find((one) => one.checked).value), range = got.ranges[many], { lines } = got;
@@ -117,12 +128,14 @@ export function startNumbers({ ask = () => fetch('/owner/numbers', { cache: 'no-
     $('ways-says').textContent = waysSays(range.ways);
     brought('owner-ways', range.ways);
     brought('owner-links', range.links);
-    $('owner-links').hidden = !range.links.length;
     const { shop, used } = range;
     $('shop-says').textContent = shopSays(shop);
     way('owner-shop', wayOf({ 'Saw the prices': shop.prices, 'Chose a plan': shop.plan, 'Went to pay': shop.stripe, Paid: shop.paid }));
     $('used-says').textContent = usedSays(used);
     way('owner-used', [['Used up their free reels', used.used], ['Came back another day', used.back], ['Saw the prices', used.prices], ['Made an account', used.joined], ['Paid', used.paid]].map(([name, many], i) => ({ name, many, share: i ? shareSays(many, used.used) : '' })));
+    $('weeks-says').textContent = weeksSays(got.weeks);
+    table('owner-weeks', got.weeks.map(({ week, joined, after }) => [daySays(week), joined, ...after.map((many) => ({ later: 'Not yet', unknown: 'Not known' })[many] ?? many)]));
+    table('owner-each', [['Free', got.each.free], ['Paying', got.each.payer]].map(([name, { people: who, reels }]) => [name, who, reels, who ? (reels / who).toLocaleString('en-GB', { maximumFractionDigits: 1 }) : '-']));
     most('from', range.from, 'Nobody new yet.');
     most('topics', range.topics, 'No reels yet.');
     most('failed', range.failed, 'Nothing.');

@@ -343,9 +343,14 @@ export class Door {
     admitted.connection = null;
   }
 
-  /** The reel `admitted` was let in for is written, asked for from `place`, in time zone `zone` (whereOf): the last of a month's is said by email (Post.used). */
-  written(admitted, { place = null, zone = null } = {}) {
-    if (admitted?.taken && admitted.account) this.post.used(admitted.account, admitted.taken, place, zone);
+  /**
+   * The reel `admitted` was let in for is written, asked for from `place`, in time zone `zone` (whereOf): the last of a month's is said by email
+   * (Post.used), and the owner's numbers count it, unless whoever asked is not to be `counted`.
+   */
+  written(admitted, { place = null, zone = null, counted = true } = {}) {
+    if (!admitted?.taken || !admitted.account) return;
+    this.post.used(admitted.account, admitted.taken, place, zone);
+    this.owner?.reeled(this.accounts, admitted.account, { paid: admitted.taken.period === 'paid', counted });
   }
 
   /**

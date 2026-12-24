@@ -177,6 +177,13 @@ export class Owner {
     });
   }
 
+  /** Account `id` had a reel written, one of a month `paid` for or a free one, by somebody who is to be `counted` or not: for their numbers. */
+  reeled(accounts, id, { paid, counted }) {
+    if (id === this.id) return Promise.resolve();
+    return this.during('a reel being counted', accounts.reeled(id, { paid, counted }).then((gap) => (gap === null ? null : this.numbers.reeled(gap, paid))))
+      .catch((err) => this.log(`owner: a reel was not counted: ${err.message}`));
+  }
+
   /** Reel `entry` (its line in the day book, daybook.mjs) was made. */
   reel(entry) {
     if (isOurs(entry)) return Promise.resolve();

@@ -12,7 +12,7 @@ import { quietOf } from '../service/site.mjs';
 import { CAME, fromOf, gapOf, linkOf, startCame } from '../site/js/came.js';
 import { count, countJoined, countPaid, mention, onCounted, OURS } from '../site/js/count.js';
 import { MINE } from '../site/js/mine.js';
-import { moneySays, sentSays, sentWay, shareSays, shopSays, startNumbers, usedSays, wayOf, waysSays } from '../site/js/numbers.js';
+import { moneySays, sentSays, sentWay, shareSays, shopSays, startNumbers, usedSays, wayOf, waysSays, weeksSays } from '../site/js/numbers.js';
 import { onPage, settle } from './small-page.js';
 
 const DAY = 24 * 3600_000, NOON = Date.parse('2027-02-14T12:00:00Z'), dayOf = (at) => new Date(at).toISOString().slice(0, 10);
@@ -114,6 +114,22 @@ describe('who came', () => {
     const { 1: today, 7: week } = (await numbers.show()).ranges;
     assert.deepEqual([today.shop, week.shop], [{ prices: 0, plan: 0, stripe: 0, paid: 0, unpaid: 0 }, { prices: 3, plan: 2, stripe: 2, paid: 1, unpaid: 1 }]);
     assert.deepEqual([today.used, week.used], [{ used: 1, back: 1, prices: 0, joined: 0, paid: 0 }, { used: 2, back: 1, prices: 2, joined: 1, paid: 1 }]);
+  });
+
+  it('says whether those who joined in each week made a reel the week after, and in the fourth, and how many reels each makes', async () => {
+    // today is Sunday 14 February 2027
+    const { numbers, db, on } = counted(), joins = (id, joined, more = {}) => db.create(`accounts/${id}`, { joined, ...more });
+    on(27); numbers.reeled(Infinity); await settle();   // 18 January, a Monday: from then on they are counted
+    await Promise.all([joins('a', '2027-01-04'), joins('b', '2027-01-11', { again: [1] }), joins('c', '2027-01-17'), joins('d', '2027-01-31', { again: [1] }), joins('e', '2027-02-10'), joins('off', '2027-02-10', { uncounted: true }), joins('the-owner', '2027-02-10')]);
+    on(3); numbers.reeled(24); numbers.reeled(0); numbers.reeled(Infinity); numbers.reeled(Infinity, true); on(0); numbers.reeled(3, true); numbers.reeled(0, true); await settle();
+    const { weeks, each } = await numbers.show();
+    assert.deepEqual(weeks, [
+      { week: '2027-02-08', joined: 1, after: ['later', 'later'] }, { week: '2027-01-25', joined: 1, after: [1, 'later'] },
+      { week: '2027-01-11', joined: 2, after: [1, 'later'] }, { week: '2027-01-04', joined: 1, after: ['unknown', 0] }
+    ]);
+    assert.deepEqual(each, { free: { people: 2, reels: 4 }, payer: { people: 1, reels: 3 } });
+    assert.deepEqual([[], weeks.slice(0, 1), weeks, [{ joined: 96, after: [40, 'later'] }], [{ joined: 9, after: [0, 'later'] }]].map(weeksSays),
+      ['Nobody has joined yet.', 'It is too soon to say.', '3 people joined. 2 made a reel the week after.', '96 people joined. 40, 4 in 10, made a reel the week after.', '9 people joined. None made a reel the week after.']);
   });
 
   it('takes only what it knows, and has a brake for one connection and for everybody', async () => {

@@ -244,6 +244,21 @@ describe('the owner\'s page', () => {
     assert.deepEqual(Object.keys((await door.accounts.db.get(`accounts/${id}`)).data).sort(), ['closed', 'made', 'outs'], 'and it goes with the account');
   });
 
+  it('counts a reel somebody makes with their account, by whether they pay, and not the owner\'s, nor one of somebody who is not to be counted', async () => {
+    const [jo, theirs] = await Promise.all(['jo@example.com', 'the.owner@example.org'].map(async (who) => (await door.accounts.signIn(emailOf(who), 'email')).id));
+    const post = door.post;
+    door.post = { used() {} };   // what is said by email is its own test's
+    try {
+      const made = async (account, period, more) => { door.written({ account, taken: period && { most: 9, period } }, more); await settle(); };
+      for (const given of [[jo, 'month'], [jo, 'month'], [jo, 'paid'], [theirs, 'month'], [null, 'month'], [jo, null]]) await made(...given);
+      const { each, weeks } = await owner.numbers.show();
+      assert.deepEqual([each, weeks.map(({ joined, after }) => [joined, after])], [{ free: { people: 1, reels: 2 }, payer: { people: 1, reels: 1 } }, [[1, ['later', 'later']]]]);
+      await made(jo, 'month', { counted: false });
+      const then = await owner.numbers.show();
+      assert.deepEqual([then.each, then.weeks], [each, []], 'nor is one who says no from then on, nor their account');
+    } finally { door.post = post; }
+  });
+
   it('counts what kept somebody from a reel, and never the owner\'s own, nor an allowance used up', async () => {
     const wanted = (who = null) => ask('/try', who, { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE, 'x-reel-check': 'token', 'x-reel-place': 'anywhere' }, body: JSON.stringify({ about: 'tea' }) });
     door.robot = async () => ({ ok: false, why: 'failed' });

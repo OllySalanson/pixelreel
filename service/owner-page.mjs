@@ -31,10 +31,10 @@ const RANGES = { 1: 'Today', 7: '7 days', [GAP_MOST]: `${GAP_MOST} days` };
 /** How many days the numbers are for. */
 export const rangeHtml = () => `<fieldset class="pick owner-range"><legend class="sr-only">How long</legend>${Object.entries(RANGES).map(([days, words]) => `<label><input type="radio" name="range" value="${days}"${days === '7' ? ' checked' : ''}><span>${words}</span></label>`).join('')}</fieldset>`;
 
-/** A table of what brought people: a line for each, and how many came by it, made an account and paid. */
-const broughtHtml = (id, what, came) => `<table class="owner-table" id="${id}"><thead><tr><th scope="col">${what}</th><th scope="col">${came}</th><th scope="col">Accounts</th><th scope="col">Paid</th></tr></thead><tbody></tbody></table>`;
+/** A table with a line for each thing: `heads` say what it is of, then what its figures are. */
+const tableHtml = (id, heads) => `<table class="owner-table" id="${id}"><thead><tr>${heads.map((head) => `<th scope="col">${head}</th>`).join('')}</tr></thead><tbody></tbody></table>`;
 
-/** Who came, what they made, what it earned and cost, where they stopped on the way, what was behind it, whether a sent reel brings anybody, which place and which link brings people who pay, and how far they get in the shop: for today, 7 days or 30. */
+/** Who came, what they made, what it earned and cost, where they stopped on the way, what was behind it, whether a sent reel brings anybody, which place and which link brings people who pay, how far they get in the shop, and whether they come back: for today, 7 days or 30. */
 export const numbersHtml = () => `<p class="account-says" id="numbers-lost" role="status"></p>
     <div class="owner-numbers" id="numbers" hidden>
     <ul class="owner-row owner-four">${numberHtml('came', 'People who came')}${numberHtml('reels', 'Reels made')}${numberHtml('joined', 'New accounts')}${numberHtml('paying', 'Paying now', { line: false })}
@@ -57,9 +57,9 @@ export const numbersHtml = () => `<p class="account-says" id="numbers-lost" role
     <section class="you-card" aria-labelledby="owner-ways-title">
       <h2 id="owner-ways-title">Which place brings people who pay?</h2>
       <p class="owner-answer" id="ways-says"></p>
-      ${broughtHtml('owner-ways', 'Place', 'New')}
+      ${tableHtml('owner-ways', ['Place', 'New', 'Accounts', 'Paid'])}
       <h3 id="owner-links-title">Your links</h3>
-      ${broughtHtml('owner-links', 'Link', 'People')}
+      ${tableHtml('owner-links', ['Link', 'People', 'Accounts', 'Paid'])}
       <p class="you-small" id="links-says">A link has a line of its own here once its address ends with a name: <strong>?utm_campaign=reddit-post</strong>. Give each post, advert or email its own.</p>
     </section>
     <section class="you-card owner-way" aria-labelledby="owner-shop-title">
@@ -71,6 +71,15 @@ export const numbersHtml = () => `<p class="account-says" id="numbers-lost" role
       <h2 id="owner-used-title">What do people do after their last free reel?</h2>
       <p class="owner-answer" id="used-says"></p>
       <ol id="owner-used"></ol>
+    </section>
+    <section class="you-card" aria-labelledby="owner-weeks-title">
+      <h2 id="owner-weeks-title">Do they come back?</h2>
+      <p class="owner-answer" id="weeks-says"></p>
+      ${tableHtml('owner-weeks', ['Joined', 'People', '1 week later', '4 weeks later'])}
+      <p class="you-small" id="weeks-small">How many made a reel then. The last eight weeks, whatever is chosen at the top.</p>
+      <h3 id="owner-each-title">Reels each, in 30 days</h3>
+      ${tableHtml('owner-each', ['Account', 'People', 'Reels', 'Each'])}
+      <p class="you-small">Of the people who made one.</p>
     </section>
     <p class="you-small" id="numbers-small"></p>
     </div>`;
