@@ -15,11 +15,12 @@ for (const [who, engine, width, height] of [['ended', 'chromium', 390, 844], ['e
   const page = await enter(who, engine, width, height); people.push({ who, engine, width, page });
   if (who === 'never') continue;
   await page.click('[data-plan=small] [data-choose]'); await wait(300); await page.click('#till-go'); await page.click('#pays'); await page.waitForFunction(() => location.pathname === '/'); await wait(500);
-  if (who === 'ended') { await you(page); await page.click('#till-stop'); await page.waitForSelector('#till-keep:visible'); }
+  if (who === 'ended') { await you(page); await page.click('#till-card'); await page.waitForSelector('#refused-card'); await page.click('#refused-card'); await wait(600); }
 } catch (err) { console.log(`${name} ${who} ${engine} ${width}: STUCK ${err.message.split('\n')[0]}`); }
 await fetch(`${bank}/month`); await wait(2500);
 for (const { who, engine, width, page } of people) try {
   await you(page); await you(page);   // the first has the till ask Stripe how it stands
+  if (who === 'ended') { await page.click('#till-stop'); await page.waitForFunction(() => document.querySelector('#till-stop').hidden); await wait(400); console.log(`${name} ${who} ${engine} ${width}, as they stop: Card and receipts ${await page.locator('#till-card-line').isVisible() ? 'is there' : 'is NOT there'} | "${(await page.locator('#till-says').innerText()).trim()}"`); await you(page); }
   const line = page.locator('#till-card-line'), seen = await line.isVisible(), band = (await page.locator('#you-band-title').innerText()).replace(/\s+/g, ' '), wide = await page.evaluate(() => document.scrollingElement.scrollWidth - document.documentElement.clientWidth);
   await page.screenshot({ path: `${out}/${name}-${who}-${engine}-${width}.png` });
   let to = 'nothing to press'; if (seen) { await page.click('#till-card'); await page.waitForURL(/portal/); to = new URL(page.url()).pathname.replace(/cus_\w+/, 'theirs'); await page.click('#back'); await page.waitForURL(/\/you/); await page.waitForSelector('[data-settled]'); to += `, and back: "${(await page.locator('#till-says').innerText()).trim()}"`; }
