@@ -299,6 +299,11 @@ the next begun five seconds in, and the last one ends a second after the work do
 - **What somebody paid is theirs before Stripe has its answer**, so it never waits for the next visitor; the email that says so
   is work held for, as every email is. Where a page asks Stripe itself and is answered first, as Stripe was slow, the asking is
   finished all the same (`Till.fresh`).
+- **Its own heavy work leaves one processor free** (`service/one-free.mjs`): the videos it draws, the voice that reads here and the ears
+  are started with `taskset` on all but the last. Paid by the request, the host goes by how busy the processors are while one is open,
+  which with work in hand is always, and over 90 per cent it lets fewer visitors in each second. On a throwaway copy on 24 December 2026,
+  with two processors and a video begun every ten seconds, it turned away 18 of 100 visitors, and none of 200 with this. With the
+  setting off it turned away none either way. A video takes over twice as long to draw so (12 seconds became about 30), one after another as before.
 - **An email that goes by a clock is waited for**: word of new notes, ten quiet minutes after the last (`service/notes-told.mjs`),
   which keeps the service up for about 11 minutes for each lot of notes. The evening summary goes as a copy starts too, once a day.
 - Nothing that has to be right waits until after an answer: the number to sign in with has gone before the page says so, and a reel
