@@ -1,0 +1,21 @@
+# Why chilli burns, zebras have stripes, plates stay cool, black holes pull and autocorrect guesses, drawn
+
+- **Five more of the questions kept ready answer with the sound off.** They are the ones asked with a plate or a phone in hand, and two that children ask at bedtime: what a microwave does
+  to a potato and not to the plate under it, how a phone turns HWLLO into HELLO, why a chilli burns when it is not hot, what a zebra's stripes do to a fly, and what a black hole would do
+  to somebody falling in. Each scene is now one big picture that shows it. Each is a program in `answers/draw`; take its file out of `answers/` and the old pictures are back.
+- **What was wrong in them is put right.** Food is not heated by rubbing: its water molecules are twisted to and fro and knock into the ones beside them. A chilli's burn builds up as it
+  grows and is at its most about when it is full size, not when it is ripe. The coats that kept flies off were put on real horses, not on make-believe animals; that a running herd
+  muddles a hunter is a guess, and is now said as one; and stripes are boldest where biting flies are worst, which is not the same as zebras doing well there. Somebody falling into a
+  black hole could still call out until they are past its edge. The lines are in `service/mends.mjs`, each with what it said before.
+
+| One scene of each: before, then now |
+| --- |
+| ![Two columns of five pictures. Before, small signs in a row. Now, one big drawing each: a cool plate the waves go through beside food they heat, a finger that has hit W where E was meant, purple keys along the pale rib of a cut chilli, a horse in a dark coat covered in flies beside one in a striped coat with one, and an astronaut pulled long with a small arrow at the head and a big one at the feet.](../../log/2026-12-24-why-chilli-burns-zebras-have-stripes-plates-b59a.jpg) |
+
+## Walked
+
+- **Step**: 5. Watch
+- **Who and where**: somebody who asks each of the five on the front page and watches to the end, on a 1280 by 800 laptop, an iPhone 13 in Safari's engine and a phone
+  360 wide, with reels read by a pretend voice
+- **Before**: a row of small signs a scene, and with the sound off no answer
+- **After**: VISITED
