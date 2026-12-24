@@ -169,6 +169,18 @@ function turned(list, turn) {
 export const isOurs = (asked) => asked.length <= LISTED_MOST && LISTED.has(asWritten(asked));
 
 /**
+ * Whether reel `id` may be played with: it was asked for with one of the site's own questions, word for word, not as more about another reel, and
+ * not a line of it has been changed since. Only then does its page ask "Which one is you?", bring everybody back on for a bow, or have them answer back (watch.js), and
+ * only then is its story wound back on to its reel, there and at the end of its video (windup.js). What
+ * somebody types, pastes or photographs may be the worst thing that ever happened to them, and no list of sad words knows them all: a frightened
+ * child's own words had thirty-six cartoon faces under them, and a bow at the end (24 Dec 2026). So a reel is quiet, unless it is known to be light.
+ * Its page says so to anybody with the link, and tells them nothing else of what was typed.
+ */
+export async function isPlayful(reels, id, status) {
+  return status.from?.what === 'question' && !status.changed && !status.follows && isOurs((await reels.notesOf(id)).join('\n'));
+}
+
+/**
  * Whether a light question, or a joke (backchat.mjs), is in place at the end of a reel: not after a careful paper's, nor one about loss,
  * illness, trouble or the law. One of the site's own is known to be light, whatever a writer filed it under: why a paper cut hurts is "health".
  */

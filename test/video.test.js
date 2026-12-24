@@ -7,7 +7,6 @@ import { after, describe, it } from 'node:test';
 import { frameLayout, MADE_WITH, NAME_MS, renderVideo } from '../scripts/video.mjs';
 import { findFfmpeg } from '../scripts/voices.mjs';
 import { VIDEO_SIZE, videoWith } from '../service/reels.mjs';
-import { WINDUP_S } from '../site/js/windup.js';
 import { GAP_MS, MIN_SCENE_MS } from '../src/timing.js';
 import { LANGUAGES } from '../src/reel.js';
 
@@ -62,7 +61,7 @@ describe('npm run video', { skip }, () => {
   it('draws the reel on the player clock, with its recordings, and says which scenes are silent', async () => {
     const out = join(dir, 'tea.mp4');
     const result = await renderVideo(reel, out, { fps: 4, scale: 1 });
-    const seconds = lasts + WINDUP_S + NAME_MS / 1000;   // the reel, wound back on to its reel, then what made it
+    const seconds = lasts + NAME_MS / 1000;   // the reel, then what made it
     assert.deepEqual(result, { frames: Math.ceil(seconds * 4), seconds, silent: [2] });
     const info = probe(out);
     const video = info.streams.find((s) => s.codec_type === 'video'), audio = info.streams.find((s) => s.codec_type === 'audio');
@@ -76,7 +75,7 @@ describe('npm run video', { skip }, () => {
     await videoWith()(reel, out, (part) => told.push(part));
     const info = probe(out), video = info.streams.find((s) => s.codec_type === 'video');
     assert.deepEqual([video.codec_name, video.width, video.height, video.r_frame_rate], ['h264', VIDEO_SIZE.width, VIDEO_SIZE.height, '20/1']);
-    assert.ok(Math.abs(Number(info.format.duration) - lasts - WINDUP_S - NAME_MS / 1000) < 0.5);
+    assert.ok(Math.abs(Number(info.format.duration) - lasts - NAME_MS / 1000) < 0.5);
     assert.ok(told.length > 2 && told[0] === 0 && told.every((part, i) => !i || part > told[i - 1]), `it says how far it has got: ${told}`);
     await assert.rejects(videoWith()(join(dir, 'nowhere'), out), /There is no reel|no reel/i, 'and why it could not be');
   });
@@ -92,9 +91,7 @@ describe('npm run video', { skip }, () => {
     assert.ok(bare.length >= of - 1 && bare.length <= of, `${bare.length} frames of ${of}`);
     assert.ok(named.length > of + 4, 'over a second of its end');
     bare.forEach((frame, i) => assert.ok(apart(frame, named[i]) < 2, `frame ${i + 1} is the reel's own`));
-    // first the story runs back past, on to its reel, and then the name stands still
-    const wound = named.slice(of, of + Math.floor(WINDUP_S * 4)), end = named.slice(of + Math.ceil(WINDUP_S * 4));
-    assert.ok(wound.slice(1).filter((frame, i) => apart(frame, wound[i]) > 1).length > wound.length / 2, 'moving, but where its name is held to be read');
+    const end = named.slice(of);
     for (const frame of end) {
       assert.ok(apart(frame, bare.at(-1)) > 20, 'its end is a picture of its own');
       assert.ok(apart(frame, end[0]) < 2, 'and stands still');
@@ -122,8 +119,7 @@ describe('npm run video', { skip }, () => {
     assert.ok(bright(b, 0, 180) > bright(a, 0, 180), 'with the white card its logo stands on');
     assert.ok(apart(b, c) > 5, 'and the reel\'s last scene is what one with nothing given ends on');
     const long = (file) => Number(probe(file).format.duration);
-    assert.ok(Math.abs(long(theirs) - long(nothing) - NAME_MS / 1000) < 0.5, 'as long as our name is, and no longer than the reel where nothing was given');
-    assert.ok(Math.abs(long(ours) - long(theirs) - WINDUP_S) < 0.3, 'and only a reel of ours is wound back on to its reel first');
+    assert.ok(Math.abs(long(ours) - long(theirs)) < 0.3 && long(ours) - long(nothing) > NAME_MS / 1000 - 0.5, 'as long as ours is, and no longer than the reel where nothing was given');
   });
 
   it('has the words for its end in every language a reel can be in', () => {

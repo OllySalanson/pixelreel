@@ -393,12 +393,12 @@ export async function picksOf(names, find) {
 /**
  * What draws the reel in folder `dir` into the MP4 `out`, as npm run video does, telling `progress` how much is drawn
  * (0 to 1). Each ends with "Made with Pixel Reel" and the address, in the reel's `language`, unless `named` is false, or with its
- * maker's own `end` (ending.mjs), where it has one.
+ * maker's own `end` (ending.mjs), where it has one; before ours, where it may be played with, its story is `wound` back on to its reel.
  * Drawn in a program of its own (video-worker.mjs), and one that gives way: drawn in the service itself, every frame held up
  * every page and every reel being written, and a voice had to share the processor with it evenly.
  */
 export const videoWith = ({ named = true, worker = new URL('./video-worker.mjs', import.meta.url), patience = VIDEO_PATIENCE } = {}) =>
-  (dir, out, progress = () => {}, { language = null, end = null } = {}) => new Promise((ok, fail) => {
+  (dir, out, progress = () => {}, { language = null, end = null, wound = false } = {}) => new Promise((ok, fail) => {
     // what it keeps while it draws goes in the job's own folder, which goes with the job, even where it is stopped part way
     const child = fork(worker, [], { stdio: ['ignore', 'inherit', 'inherit', 'ipc'], execArgv: [], env: { ...process.env, TMPDIR: dir } });
     let quiet;
@@ -421,7 +421,7 @@ export const videoWith = ({ named = true, worker = new URL('./video-worker.mjs',
       else { wait(); progress(said.part); }
     });
     wait();
-    child.send({ dir, out, fps: 20, scale: VIDEO_SCALE, named, language, end });
+    child.send({ dir, out, fps: 20, scale: VIDEO_SCALE, named, language, end, wound });
   });
 
 /**
@@ -523,13 +523,15 @@ export class Reels {
    * @param {number} [options.maxQueue]   how many reels may wait for each reader before the next visitor is asked to come back (full())
    * @param {{ here?: number, away?: number, video?: number }} [options.atOnce]   how many jobs of each kind are done at once, where not AT_ONCE's
    * @param {Function} [options.during]   told of each job begun, during(what, promise), so that the service stays awake until it is done (keep-awake.mjs)
+   * @param {(reels: Reels, id: string, status: object) => Promise<boolean>} [options.playful]   whether a reel may be played with, and so ends with its
+   *   story wound back on to its reel (isPlayful in next.mjs): none may, unless this says so
    * @param {string} [options.pictures]   'stage', or 'cards' to take only the cards, as before the stage (PIXELREEL_PICTURES; PICTURE_MODES in mcp.mjs)
    */
-  constructor({ store, record = recordWith(), video = videoWith(), picture = drawPicture, now = () => Date.now(), maxQueue = 20, languages = [], narrators = [], usual = 'peter', pictures = 'stage', critic = null, facts = null, lines = null, bank = null, drawer = null, swapper = null, matcher = null, picker = null, wanted = null, wait = waitFor, videoAfterVoice = true, answers = drawnAnswers(), atOnce = {}, spend = () => {}, ended = () => {}, booked = () => {}, failed = () => {}, during = asItIs, log = () => {} }) {
+  constructor({ store, record = recordWith(), video = videoWith(), picture = drawPicture, now = () => Date.now(), maxQueue = 20, languages = [], narrators = [], usual = 'peter', pictures = 'stage', critic = null, facts = null, lines = null, bank = null, drawer = null, swapper = null, matcher = null, picker = null, wanted = null, wait = waitFor, videoAfterVoice = true, answers = drawnAnswers(), atOnce = {}, playful = () => false, spend = () => {}, ended = () => {}, booked = () => {}, failed = () => {}, during = asItIs, log = () => {} }) {
     // `spend(cents, { reel })` is told what a reel's voice cost, where Speechify read it, and `ended(id)` when a reel is
     // ready, has failed or is deleted: the front door's money counts them (money.mjs), where it is on. `booked(entry)` is told of each reel
     // made, as its line in the day book has it, and `failed(why, status)` of each that failed ('voice' or 'writing'), for the site's owner (owner.mjs)
-    Object.assign(this, { store, record, video, picture, now, maxQueue, languages, narrators, usual: narrators.includes(usual) ? usual : 'peter', pictures, critic, facts, lines, bank, drawer, swapper, matcher, picker, wait, videoAfterVoice, answers, atOnce: { ...AT_ONCE, ...atOnce }, spend, ended, booked, failed, log, during });
+    Object.assign(this, { store, record, video, picture, now, maxQueue, languages, narrators, usual: narrators.includes(usual) ? usual : 'peter', pictures, critic, facts, lines, bank, drawer, swapper, matcher, picker, wait, videoAfterVoice, answers, atOnce: { ...AT_ONCE, ...atOnce }, playful, spend, ended, booked, failed, log, during });
     this.wanted = wanted ?? wantedList(store, { now, log });
     this.queue = [];          // the jobs waiting, in the order they are to be done: enqueue()
     this.active = new Set();  // and those under way: start()
@@ -2368,7 +2370,7 @@ export class Reels {
         try {
           const out = join(dir, 'video.mp4');
           try {
-            await this.video(dir, out, onPart, { language: status.language ?? null, ...(status.end ? { end: status.end } : {}) });
+            await this.video(dir, out, onPart, { language: status.language ?? null, wound: await this.playful(this, id, status), ...(status.end ? { end: status.end } : {}) });
           } finally {
             await progress;
           }

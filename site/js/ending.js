@@ -115,20 +115,15 @@ const bandMiddle = ({ width, picture, band }) => picture + edgeOf(width) + (band
 /** Where Reelie is on it, in the picture's own pixels: his left side and his feet. The reel is wound up there first (windup.js). */
 export const NAMED_BY = { x: (W - SPRITES.reelie.rows[0].length * 2) / 2, foot: 14 + SPRITES.reelie.rows.length * 2 };
 
-/** The night its name is on, which the story is wound up in first (windup.js): the same stars, so nothing changes behind Reelie. */
-export function drawNight(g, px, layout, scale) {
-  night(g, px, layout, scale, (x) => x >= 52 && x <= 268);
-}
-
 /**
  * The video's end: Reelie and "Made with Pixel Reel" where the picture was, and the address where the
  * caption was, as big as it goes. It stands still, so it adds next to nothing to the file.
  */
-export function drawName(g, px, layout, scale, language) {
-  drawNight(g, px, layout, scale);
+export function drawName(g, px, layout, scale, language, reelie = true) {
+  night(g, px, layout, scale, (x) => x >= 52 && x <= 268);
   g.setTransform(scale, 0, 0, scale, 0, 0);
   const { rows, colours } = SPRITES.reelie, size = 2;
-  px.sprite(rows, NAMED_BY.x, NAMED_BY.foot - rows.length * size, size, false, colours);
+  if (reelie) px.sprite(rows, NAMED_BY.x, NAMED_BY.foot - rows.length * size, size, false, colours);
   px.text(MADE_WITH[language] ?? MADE_WITH.english, W / 2, 78, 32, COLOURS.star, 'center');
   px.text('Pixel Reel', W / 2, 106, 64, COLOURS.title, 'center');
   g.setTransform(1, 0, 0, 1, 0, 0);

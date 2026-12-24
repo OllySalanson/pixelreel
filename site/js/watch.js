@@ -723,10 +723,10 @@ export function startWatching() {
     // for whoever made it, each of them has something to say, once it is pressed: never on a sad reel, nor where the page says who to ring
     talks = !theirs && maker && taught && holdsCast && !urgent && !helped && helpBox?.hidden !== false && !sad(`${play.reel.title} ${taught}`)
       ? startCast({ player, holder: holdsCast, key: holder.querySelector('[data-cast-watch]'), says: document.getElementById('cast-says'), cast, ask: askCast, watch: playCast, pressed: () => count('make_step', { step: 'cast_pressed' }) }) : null;
-    // but first the story is wound back on to its reel (windup.js), unless it is no moment to play, or the page says who to ring
-    const bow = { get lasts() { return talks?.lasts ?? BOW_LASTS; }, room: taught ? 0.28 : 0.34, draw: (t, px, still, here) => paintBow(px, { t, cast, words: taught, still, talk: talks?.at() ?? null, here }) };
+    // and while they are on their way the story is wound back on to its reel (windup.js), unless it is no moment to play, or the page says who to ring
+    const bow = { get lasts() { return talks?.lasts ?? BOW_LASTS; }, room: taught ? 0.28 : 0.34, draw: (t, px, still, how) => paintBow(px, { t, cast, words: taught, still, talk: talks?.at() ?? null, ...how }) };
     const winds = () => !urgent && !helped && helpBox?.hidden !== false && !sad(`${play.reel.title} ${taught}`) && !talks?.at()?.now;
-    const after = theirs ? undefined : windUpThen(bow, { player, show, title: play.reel.title, home: reelieHome(cast, taught), winds });
+    const after = theirs ? undefined : windUpThen(bow, { player, show, home: reelieHome(cast, taught), winds });
     if (taught && !theirs) end.over = maker ? 'That is your reel.' : 'The end.';
     player.open(Object.assign(show, { about: { ...play.about, narrator: play.narrator }, lang: spoken, coming, waited, end, after }));
     mention('reel_here', { ...player.facts(), waited });   // what it is about, how long it is and who reads it, for whether it is sent or made again, and that it can be played now, for how long that took (came.js)

@@ -68,6 +68,7 @@ import { createJudge, wordsOf } from '../service/alike.mjs';
 import { createBank, keptBank } from '../service/bank.mjs';
 import { drawPicture, Reels, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
 import { campaignDays, KEPT_PER_HOUR, limitSet, RateLimit, UNHEARD_PER_HOUR } from '../service/limits.mjs';
+import { isPlayful } from '../service/next.mjs';
 import { createService, keptReady } from '../service/server.mjs';
 import { TryError } from '../service/try.mjs';
 import { PAUSED_SAYS } from '../site/js/given.js';
@@ -244,7 +245,7 @@ const reelsHere = () => new Reels({
   store: new DiskStore(data), record, log, booked: (entry) => { owner?.reel(entry); }, failed: (why, status) => { owner?.lost(why, status); }, picture, lines: checkLine, ...(process.env.PIXELREEL_FLOW_MEND === '1' ? { facts } : {}),
   ...(process.env.PIXELREEL_FLOW_VIDEO === 'real' ? {} : { video: standInVideo }),
   narrators: listed('PIXELREEL_NARRATORS', SPEECHIFY_NARRATORS), usual: process.env.PIXELREEL_NARRATORS === undefined ? 'imogen' : 'peter',
-  languages: listed('PIXELREEL_LANGUAGES', []), bank
+  languages: listed('PIXELREEL_LANGUAGES', []), bank, playful: isPlayful
 });
 const reels = reelsHere();
 const limits = {
