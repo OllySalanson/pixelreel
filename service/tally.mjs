@@ -204,7 +204,7 @@ export class Tally {
     } catch (err) {
       if (!this.closed) {
         this.log(`counts: the counts so far could not be read, so each day's allowance lets through a quarter of itself until they are: ${err.message}`);
-        this.#later(() => this.load(), this.retryMs);
+        this.#later(() => this.during('the counts so far being read', this.load()), this.retryMs);
       }
       return false;
     }
