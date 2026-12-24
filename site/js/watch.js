@@ -9,7 +9,7 @@ import { callsNow, helpLines, helpSaid, OFFICIAL_SAYS, officialName, ringHref } 
 import { reelie } from './landscape.js';
 import { aboutReel, count, firstTime, forgetCounted, mention } from './count.js';
 import { deleteMine, forgetMine, keepAway, keyHeaders, madeHere, MINE_TOGETHER, mineStorage, openedMine, putAway, readAway, rememberMine, startAway, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
-import { askedFor, askedHere, failedSays, forgetAsked, helpHere, keepHelp, keepWanted, PAUSED_HREF, pausedLink, readyHref, readyRequest, rememberTried, saidFor, sayWithReady, settleAsked, startNotes, startOwn, stopAsked, takeWanted, triedHere, waitSide } from './notes.js';
+import { askedBeside, askedFor, askedHere, failedSays, forgetAsked, helpHere, keepHelp, keepWanted, PAUSED_HREF, pausedLink, readyHref, readyRequest, rememberTried, saidFor, sayWithReady, settleAsked, startNotes, startOwn, stopAsked, takeWanted, triedHere, waitSide } from './notes.js';
 import { keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, STILL_SAYS, throughDoor, TICK_SAYS } from './door.js';
 import { startSendIt } from './sendit.js';
 import { currentPlace, placeHeaders } from './place.js';
@@ -486,6 +486,7 @@ export function startWatching() {
   const stop = root.querySelector('.reel-stop'), own = madeHere(mine, id);
   const owned = keyHeaders(id, mine);   // with every ask after this reel, for what only its maker is told; kept, as one that fails comes off their list
   const stoppable = Boolean(stop && own && askedHere(tabStorage(), id));
+  const beside = askedBeside(tabStorage(), id);   // the reel whose box it was asked for in, where what it was asked with goes back
   let stopSays = '';   // why Stop did not work, said in the wait's words until it is pressed again
   const stopShown = (state) => {
     if (!stop) return;
@@ -503,7 +504,7 @@ export function startWatching() {
     if (done === 'deleted' || done === 'gone') {
       stopAsked(tabStorage(), id, stopped, own999 ? urgent : moment.trouble && !moment.quietly ? `own-${moment.trouble}` : moment.danger);
       await count('make_step', { step: 'make_stopped' });
-      location.assign('/#make');
+      location.assign(beside ? `/r/${beside}` : '/#make');
       return;
     }
     stop.disabled = false;
@@ -1095,6 +1096,7 @@ export function startWatching() {
         // words asked about wait in the box for later (settleAsked) and leads back to them, offering nothing unasked
         const retry = document.getElementById('watch-retry');
         if (play.paused) Object.assign(retry, { textContent: pausedLink(back.length > 0), href: PAUSED_HREF });
+        if (beside && back.length) Object.assign(retry, { textContent: pausedLink(true), href: `/r/${beside}` });   // asked beside a reel: they wait in its box
         if (play.paused && typeof play.instead === 'string' && play.instead.trim()) playInstead(retry, play.instead.trim());
         retry.hidden = false;
       }

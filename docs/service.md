@@ -1504,6 +1504,9 @@ beside a reel, its Watch one that is ready opens the home page's box at `/#hour`
 [`site/js/notes.js`](../site/js/notes.js)). For a robot check that did not pass it is `/#check`, with the ready ones and nothing said over them.
 The things to try count towards neither, so they always play.
 
+A question asked beside a reel comes back to the box beside that reel (`sentBeside`), and Stop
+and the page of one that could not be made lead there.
+
 A link that could not be made into a reel comes back to the home page's box (Try something
 else on its page) and is said in one line too, "That link did not work. Try words
 instead.", with Ready to watch under it. The link leaves the box: left in it, with Make it gold,
