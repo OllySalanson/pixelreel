@@ -34,6 +34,13 @@ describe('the two answers on Add to Claude', () => {
     assert.ok(count(after) > count(before) * 2);
   });
 
+  it('keeps what is asked on the page, however wide the letters: the box round it is no wider than the page, as its own 100% is of that box', () => {
+    // in OpenDyslexic, spaced wide, "Shorter. Make it a pixel reel." began off the left side of a phone (24 Dec 2026)
+    const css = read('site/css/claude.css'), rule = (name) => css.match(new RegExp(`\\n${name.replace(/[.]/g, '\\.')} \\{([^}]*)\\}`))?.[1] ?? '';
+    assert.match(rule('.shorter .chat-you'), /width: max-content; max-width: 100%;/);
+    assert.match(rule('.shorter-ask'), /max-width: 100%;/);
+  });
+
   it('comes to the same thing both ways', () => {
     assert.match(ENDS.join(' '), /what does this letter want\? Usually, nothing at all\./);
     assert.match(reel.scenes.map(({ say }) => say).join(' '), /what do you need to do\? Usually, nothing at all\./);
