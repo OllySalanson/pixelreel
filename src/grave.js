@@ -5,7 +5,7 @@
 import { ICONS } from './icons.js';
 import { PEOPLE } from './library.js';
 import { PALETTE } from './palette.js';
-import { drawingOf } from './stage.js';
+import { drawingOf, isBlankCard } from './stage.js';
 
 /** How a reel is to be told, as its writer says: as any reel is, calmly (calmPicture) or with the quiet pictures alone (quietPicture). */
 export const TONES = ['plain', 'calm', 'grave'];
@@ -323,7 +323,7 @@ function quietThing({ is, label }, drawn, people) {
   if (isSomebody(is)) return { rows: PEOPLE.person.rows, colours: { F: FIGURE, C: FIGURE, T: FIGURE }, small: CHILD.has(is), ...name };
   if (is === 'candle') return { ...CANDLE, ...name };
   const drawing = isQuiet(is) ? drawingOf(is, drawn) ?? (Object.hasOwn(ICONS, is) ? { rows: ICONS[is] } : null) : null;
-  if (!drawing?.rows) return name.label ? name : null;
+  if (!drawing?.rows || isBlankCard({ drawing })) return name.label ? name : null;   // a map nobody has drawn (Wales, for Aberfan) is its name, not an empty white square
   const letters = new Set(drawing.rows.join(''));
   return { rows: drawing.rows, colours: Object.fromEntries([...letters].filter((ch) => ch !== '.' && ch !== ' ').map((ch) => [ch, faded(drawing.colours?.[ch] ?? PALETTE[ch] ?? PALE)])), ...name };
 }
