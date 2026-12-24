@@ -180,6 +180,13 @@ describe('the slip on the page', () => {
     });
   });
 
+  it('is never laid over the words it stands under: the two share a row that lines its parts up by their first line of text, and neither may', () => {
+    const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
+    assert.match(css, /\n\.reel-cap \{[^}]*align-items: baseline;/);
+    assert.match(css, /\n\.has-slips > \.reel-cap > \.reel-words \{ grid-row: 2; align-self: start; \}/);
+    assert.match(css, /\n\.slips\[data-at="words"\] \{ grid-area: 2 \/ 1 \/ 3 \/ -1; align-self: start;/);
+  });
+
   it('leaves the page of a reel with none as it was', () => watching({ id, answer: () => play('ready'), ...mine }, async ({ page, pass }) => {
     page.start();
     await pass(500);
