@@ -41,7 +41,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync } from 'node:fs';
 import { relative, resolve } from 'node:path';
 
-const LOOK_EVERY_MS = 10_000;
+const LOOK_EVERY_MS = 60_000;
 const GIVE_UP_MS = 45 * 60_000;
 const LOG_LINES = 60;
 
