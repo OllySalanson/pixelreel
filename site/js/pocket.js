@@ -9,7 +9,7 @@ if (room) {
     says.classList.remove('new'); void says.offsetWidth; says.classList.add('new');
     app.classList.remove('buzz'); void app.offsetWidth; app.classList.add('buzz');
   };
-  const order = [2, 7, 0, 1, 4, 6, 5, 10, 3, 8, 4, 11].map((i) => apps[i]); let at = 0, last = 0;
+  const order = [3, 7, 1, 0, 6, 2, 10, 1, 5, 8, 4, 9].map((i) => apps[i]); let at = 0, last = 0;
   if (!still) setInterval(() => { if (Date.now() - last > 6000) { at++; say(order[at % order.length]); } }, 3400);
   room.addEventListener('click', (e) => { const app = e.target.closest('.home-app'); if (app) { last = Date.now(); say(app); } });
   const clock = room.querySelector('.fone-clock'); clock.textContent = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
@@ -24,7 +24,7 @@ if (drill) {
   };
   const now = () => drill.querySelector('.fone:not([hidden])');
   const step = (n) => {
-    const fone = now(); fone.dataset.step = n; for (const el of fone.querySelectorAll('[data-at]')) el.hidden = !el.dataset.at.split(' ').includes(String(n));
+    const fone = now(); fone.dataset.step = n; fone.querySelector('.home-gap').classList.toggle('in', !fone.querySelector(`[data-at~="${n + 1}"]`)); for (const el of fone.querySelectorAll('[data-at]')) el.hidden = !el.dataset.at.split(' ').includes(String(n));
     drill.querySelectorAll('.does:not([hidden]) li').forEach((li, i) => { li.classList.toggle('now', i + 1 === n); li.classList.toggle('did', i + 1 < n); });
   };
   drill.addEventListener('click', (e) => {
