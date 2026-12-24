@@ -14,7 +14,7 @@ import { hears } from './onepress.js';
 import { joinPictures, shrinkPicture } from './maker.js';
 import { raisedIn } from './pagewords.js';
 import { blackOut, penKey } from './pen.js';
-import { COMPANIES, ELSEWHERE_SAYS, FOUND, keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, throughDoor, TICK_SAYS } from './door.js';
+import { COMPANIES, ELSEWHERE_SAYS, FOUND, keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, STILL_SAYS, throughDoor, TICK_SAYS } from './door.js';
 import { canRecord, recordForService, wakeHearing } from './hearing.js';
 import { submit } from './older.js';
 import { currentPlace, placeHeaders } from './place.js';
@@ -1515,17 +1515,19 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       const data = clip ? await base64Of(await sentFile(clip)) : null;
       const asked = follows ? noteRequest(follows.id, notes, { data, narrator: readerHere() }) : noteRequest(id, notes, { first, storage, data });
       // a file is sent saying how much of it has gone, as it can take minutes on a phone's signal; words alone go at once
-      const sent = (share) => {
+      const sent = (share, moved) => {
+        moved(share === 1);
         tellPage('boxsending', share);
         const now = share === 1 ? 'One moment.' : sendingSays(fileKindOf(clip.type), share);
         if (!quiet && saidIn(says) !== now) sayIn(says, now);
+        else if (quiet && saidIn(says) === STILL_SAYS) sayIn(says, '');   // it moves again
       };
       const owned = asked.next ? keyHeaders(asked.next) : {};   // the reel it follows is theirs, so its writer may be told what they typed for it
-      const send = (init) => (clip ? sendWatched('/try', { ...init, signal: stop.signal, onSent: sent }) : fetch('/try', init));
+      const send = (init, moved) => (clip ? sendWatched('/try', { ...init, onSent: (share) => sent(share, moved) }) : fetch('/try', init));
       const body = JSON.stringify(asked);
       const wanted = (on) => { says.textContent = on ? TICK_SAYS : quiet ? '' : 'One moment.'; };
       // a thing to try is kept ready, and needs no robot check: if it is not, the service asks for one, and it is fetched then
-      const { res, answer } = await throughDoor((headers) => send({ method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...owned, ...headers }, body }), { check, kept: Boolean(picked()), asked, wanted });
+      const { res, answer } = await throughDoor((headers, { signal, moved }) => send({ method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...owned, ...headers }, body, signal }, moved), { check, kept: Boolean(picked()), asked, wanted, still: () => sayIn(says, STILL_SAYS), stop: stop?.signal, size: clip ? body.length : 0 });
       if (!res.ok || !answer.watch) throw Object.assign(new GivenError(refusalSays(answer, FAILED_SAYS)), { full: answer.full === true, hour: answer.hour === true, paused: answer.paused === true, busy: answer.busy === true, robot: answer.robot === true, signUp: answer.signup === true, account: answer.account === true, ready: answer.ready });
       keepLast(answer);
       // it shows who to ring: on no list (AWAY, mine.js), but the reel of a letter about an eviction, say, is on it (goesAway)

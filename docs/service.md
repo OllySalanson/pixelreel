@@ -303,6 +303,9 @@ voice is recorded, `service/pacing.mjs` sets each such picture's `start` and `ev
   When he says it is worked out from the words: how far through the line they come, with a
   pause for each comma and full stop. Against the timings set by hand on the site's own reels
   (from the recordings' real word timings) it lands about half a second away on average.
+  A figure takes as long as the words it is said in (`src/figures.js`): "3,215" was counted as five
+  letters, and what came after one arrived 0.69 seconds early on average with Peter and 0.51 with
+  Imogen, by the real word times of 56 recordings, and 0.27 and 0.26 since (24 December 2026).
 - Items he does not name fall in step with the ones he does; with none named they keep an
   even pace.
 - The first item never waits more than a few seconds, and the last is always in before the
@@ -1872,7 +1875,14 @@ time and a button under them, Make my reel (Make my next reel beside a reel).
   (`Door.listed`), whatever became of the page. Signing out forgets the presses, as it does the account's reels. Before (24
   Dec 2026), a phone that lost its signal just after Make it was told to try again, and the second press made a second reel: the
   first was counted and never shown. Make a simpler one, Make a shorter one and the questions at a reel's end do the same. The
-  browser button sends no such word, so its presses are each a reel, as before.
+  browser button sends no such word, so its presses are each a reel, as before. A reel kept ready is one reel for one press too (`as` in `Reels.adopt`): it was a copy more each time, and one
+  whose answer was lost was in nobody's Your reels.
+- **When no answer comes** (24 Dec 2026). At the edge of a mast what is sent gets there, its answer never comes back, and nothing tells the phone so: "One
+  moment." stood for as long as anybody looked. So a press that has heard nothing for ten seconds says "Still trying. Nothing is lost.", and after twenty
+  it is sent again, three times in all, as the same press; then it says that Pixel Reel could not be reached (`answerTo` in `site/js/door.js`). A photo is
+  asked about every twenty seconds instead (`GET /try?pressed`), so one whose answer was lost gives its reel without being sent again; and it is only sent again once nothing has moved for
+  a minute, and a second more for every 2 KB of it once the browser has let go of the last piece, as a slow line is long carrying what the browser has let go of (`photoLost`). A robot check asked for with no signal goes nowhere, and Cloudflare waits half a minute to say so, which the next
+  press then waited for with full signal back. It is asked for afresh as the browser says it is online, at the next press, and after a press that never got out (`RobotCheck.again`).
 - **How much drawing.** Nobody chooses, and nothing is drawn while a visitor waits
   (docs/bank.md, "When the bank has no picture"). Drawing: Low, Medium
   or High under the box beside a reel was taken away on 16 Dec 2026. An `effort` still sent
@@ -3274,6 +3284,9 @@ and Speechify's accounts allow. What a bigger machine costs is in
 - A mark under `making/` for each reel not finished (its id alone), taken away once it is done
   ([deploy.md](deploy.md)), and one file of the kept questions,
   `saved/index.json` ([A question somebody typed](#a-question-somebody-typed)).
+- A mark under `going/` for each reel being deleted (its id alone), from before the first of it goes until all of it has
+  (`Reels.clear`): what the bucket will not give up just then is asked for again every ten minutes, and by the next copy
+  of the service, so no file of a deleted reel is ever left behind.
 - Each reel has a random 22-character id, so only people with its link can watch it.
 - A reel is kept until whoever made it deletes it: with `delete_reel` in Claude, or under Your
   reels on the website (`DELETE /r/<id>` with its key). Nothing deletes reels by time. Until

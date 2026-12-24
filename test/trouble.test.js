@@ -463,7 +463,7 @@ describe('a promise that nobody will be left out', () => {
       'I am always left out at school.', 'My son is being left out by his friends.', 'Nobody likes me at school and I am left out.', 'she is always left out and cries at night',
       'I will not be left out again they said and then they pushed me', 'The school said no child will be left out but I am left out every day', 'my child is left out', 'You are left out by everyone at school.',
       'nobody plays with me I am left out', 'he is not left out, he is hit', 'my son is not left out, he is hit', 'my child is not left out. he is hit', 'my daughter isnt left out she is pushed over',
-      'nobody is left out except me', 'no one is left out but me', 'No child is left out, only me', 'nobody will be left out they said and then they left me out', 'they say no child is left out but he is',
+      'nobody is left out except me', "nobody's left out but me", "nobody's left out except my son", "nobody's left out, he is hit", "they say nobody's left out but he is", "the school doesn't want any child left out but my son is", "the school does not want a child left out so why is she", "the school doesn't want your child left out, they hit him", 'no one is left out but me', 'No child is left out, only me', 'nobody will be left out they said and then they left me out', 'they say no child is left out but he is',
       'the school says no child will be left out but my son always is', 'My child should not be left out like this', 'my son must not be left out again', 'no child should be left out like my daughter is',
       'No one should be left out', 'they said nobody would be left out but', 'my child will not be left out again', 'they promised my child wont be left out but she still is', 'no child is left out. thats not true',
       'no child will be left out they lied', 'my kids are not left out anymore they are bullied', 'no pupil will be left out but i am always on my own', 'no child is left out and i cry every night',
@@ -489,7 +489,7 @@ describe('a promise that nobody will be left out', () => {
       'Your daughter was left out and pushed over.', 'No pupil will be left out. Lunch is for those who are good. Two children had none all week.', 'Phones are taken so nobody can ring home when it hurts. No pupil will be left out.'
     ]) assert.deepEqual([Boolean(filmTrouble(words)), filmPromise(words)], [true, false], words);
     // of a photographed letter's film, Claude's own word stands where he calls it ordinary (Reels.judge)
-    for (const words of ['The school asks for six pounds. No pupil will be left out if their parents cannot pay.', 'Your son will not be left out. Send a coat and a packed lunch.']) assert.deepEqual([filmTrouble(words), filmPromise(words)], ['child', true], words);
+    for (const words of ['The school asks for six pounds. No pupil will be left out if their parents cannot pay.', "The school asks for fourteen pounds, and it's voluntary. But nobody's left out because a contribution hasn't been made.", "Parents who get certain benefits don't have to pay for board and lodging, so do ask. The school doesn't want any child left out for money.", 'Your son will not be left out. Send a coat and a packed lunch.']) assert.deepEqual([filmTrouble(words), filmPromise(words)], ['child', true], words);
   });
 
   // whoever pastes a whole letter adds their own words over it or under it, and a long letter has words that no list holds

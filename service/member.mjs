@@ -86,8 +86,17 @@ export function youHtml(door, { reelie }) {
           <p class="account-says" id="mail-says" role="status"></p>
         </li>${line({
     more: ' id="you-in-line"', id: 'you-email', title: '', says: '<p>You signed in <span id="you-way"></span>.</p><p class="account-says" id="you-says" role="status"></p>',
-    end: `${key('you-out', 'Sign out')}${key('you-close', 'Close account')}<button class="btn btn-gold btn-small" type="button" id="you-keep" hidden>Keep it</button>`
+    end: `${key('you-out', 'Sign out')}${key('you-close', 'Close account')}`
   })}
+        <li id="you-closing" hidden>
+          <div class="you-card" role="group" aria-labelledby="you-closing-title">
+            <h2 id="you-closing-title" tabindex="-1">Close your account?</h2>
+            <p class="you-small" data-you-email></p>
+            <div class="you-goes" id="you-goes"></div>
+            <div class="account-buttons">${key('you-yes', 'Yes, close it')}<button class="btn btn-gold btn-small" type="button" id="you-keep">Keep it</button></div>
+            <p class="account-says" id="you-closing-says" role="status"></p>
+          </div>
+        </li>
       </ul>${whoHtml(till)}
     </div>${till?.own ? OWN_END : ''}`;
 }

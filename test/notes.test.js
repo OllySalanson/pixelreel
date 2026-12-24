@@ -200,11 +200,11 @@ describe('the box', () => {
     // plays it then and there, as a thing to try does; if that cannot be had, the press goes to the home page as before
     // (flow round, 16 Dec 2026: Tia went back to the home page, to things to try about nothing she asked)
     const instead = watch.slice(watch.indexOf('const playInstead = '), watch.indexOf('// The tab says how the making goes'));
-    const given = watch.slice(watch.indexOf('async function givenReady(question)'), watch.indexOf('// At the end of a reel somebody was sent'));   // as a tap on a question at a sent reel's end is
+    const given = watch.slice(watch.indexOf('async function givenReady(question'), watch.indexOf('// At the end of a reel somebody was sent'));   // as a tap on a question at a sent reel's end is
     assert.match(instead, /textContent: INSTEAD_LINK \}\), words\);/);
     assert.match(instead, /className: 'retry-name', textContent: question/);
     assert.equal(INSTEAD_LINK, 'Watch this one instead', 'another than the one asked for, named under it');
-    assert.match(given, /asked = JSON\.stringify\(readyRequest\(question, deviceStorage\(\)\)\)[\s\S]{0,250}?body: asked \}\)[^\n]*, kept: true, asked, wanted: /);
+    assert.match(given, /asked = JSON\.stringify\(readyRequest\(question, deviceStorage\(\)\)\)[\s\S]{0,250}?body: asked, signal \}\)[^\n]*, kept: true, asked, still, wanted: /);
     assert.match(given, /askToPlay\(sessionStorage, answer\.id\)[^\n]*\n\s+return answer;/);
     assert.match(instead, /location\.assign\(\(await givenReady\(question\)\)\.watch\);/);
     assert.match(instead, /\} catch \{\n\s+location\.assign\(PAUSED_HREF\);/);
@@ -449,7 +449,7 @@ describe('the box', () => {
     for (const path of ['../site/js/notes.js', '../site/js/boot.js', '../site/js/watch.js', '../site/js/given.js']) {
       assert.doesNotMatch(read(path), /effort|EFFORT|pixelreel-draw|dataset\.draw|mynotes-draw/, path);
     }
-    assert.match(read('../site/js/notes.js'), /: noteRequest\(id, notes, \{ first, storage, data \}\);\n[\s\S]{0,1000}?\n\s+const \{ res, answer \} = await throughDoor\(\(headers\) => send\(\{ method: 'POST', headers: \{ 'content-type': 'application\/json', \.\.\.placeHeaders\(\), \.\.\.owned, \.\.\.headers \}, body \}\), \{ check, kept: Boolean\(picked\(\)\), asked, wanted \}\);/);
+    assert.match(read('../site/js/notes.js'), /: noteRequest\(id, notes, \{ first, storage, data \}\);\n[\s\S]{0,1500}?\n\s+const \{ res, answer \} = await throughDoor\(\(headers, \{ signal, moved \}\) => send\(\{ method: 'POST', headers: \{ 'content-type': 'application\/json', \.\.\.placeHeaders\(\), \.\.\.owned, \.\.\.headers \}, body, signal \}, moved\), \{ check, kept: Boolean\(picked\(\)\), asked, wanted, still: /);
   });
 
   it('brings the reel\'s key with a question about it, so that its writer may be told what was typed for it, and none with a first reel', () => {
@@ -2527,7 +2527,7 @@ describe('something shared from a phone over other words in the box', () => {
   // "what do I have to do about this?" was typed, and then the photo of the letter shared: it was kept, and nothing on the page said so
   it('says that what was there is kept, and one press has it back: in place of the letter, or beside a photo or a PDF', async () => {
     const had = Object.getOwnPropertyDescriptor(globalThis, 'XMLHttpRequest'), bodies = [], ASKED = 'what do I have to do about this?';
-    Object.defineProperty(globalThis, 'XMLHttpRequest', { configurable: true, writable: true, value: class { constructor() { this.upload = {}; } open() {} setRequestHeader() {} send(body) { bodies.push(JSON.parse(body)); this.onerror(); } } });
+    Object.defineProperty(globalThis, 'XMLHttpRequest', { configurable: true, writable: true, value: class { constructor() { this.upload = {}; } open() {} setRequestHeader() {} abort() {} send(body) { bodies.push(JSON.parse(body)); this.onerror(); } } });
     try {
       await open({}, lost, async ({ box, says, back, type, share }) => {
         await share(LETTER);
@@ -2575,7 +2575,7 @@ describe('something shared from a phone over other words in the box', () => {
 
   it('is so for a photo or a PDF too, whose words nobody typed', async () => {
     const tab = {}, had = Object.getOwnPropertyDescriptor(globalThis, 'XMLHttpRequest'), bodies = [];
-    Object.defineProperty(globalThis, 'XMLHttpRequest', { configurable: true, writable: true, value: class { constructor() { this.upload = {}; } open() {} setRequestHeader() {} send(body) { bodies.push(JSON.parse(body)); this.onerror(); } } });
+    Object.defineProperty(globalThis, 'XMLHttpRequest', { configurable: true, writable: true, value: class { constructor() { this.upload = {}; } open() {} setRequestHeader() {} abort() {} send(body) { bodies.push(JSON.parse(body)); this.onerror(); } } });
     try {
       await open(tab, lost, async ({ box, type, file, press }) => {
         await type(OLD);
