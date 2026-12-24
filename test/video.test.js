@@ -7,6 +7,7 @@ import { after, describe, it } from 'node:test';
 import { frameLayout, MADE_WITH, NAME_MS, renderVideo } from '../scripts/video.mjs';
 import { findFfmpeg } from '../scripts/voices.mjs';
 import { VIDEO_SIZE, videoWith } from '../service/reels.mjs';
+import { WINDUP_S } from '../site/js/windup.js';
 import { GAP_MS, MIN_SCENE_MS } from '../src/timing.js';
 import { LANGUAGES } from '../src/reel.js';
 
@@ -120,6 +121,20 @@ describe('npm run video', { skip }, () => {
     assert.ok(apart(b, c) > 5, 'and the reel\'s last scene is what one with nothing given ends on');
     const long = (file) => Number(probe(file).format.duration);
     assert.ok(Math.abs(long(ours) - long(theirs)) < 0.3 && long(ours) - long(nothing) > NAME_MS / 1000 - 0.5, 'as long as ours is, and no longer than the reel where nothing was given');
+  });
+
+  it('winds the story back on to its reel over its name, for one that may be played with, and never for a sad one', async () => {
+    const plain = join(dir, 'plain.mp4'), wound = join(dir, 'wound.mp4'), sorry = join(dir, 'sorry');
+    await renderVideo(reel, plain, { fps: 4, scale: 1 });
+    const { seconds } = await renderVideo(reel, wound, { fps: 4, scale: 1, wound: true });
+    assert.ok(Math.abs(seconds - lasts - WINDUP_S - NAME_MS / 1000) < 0.01, 'the name stands as long as it did, after');
+    const was = framesOf(plain), now = framesOf(wound), of = Math.ceil(lasts * 4), moving = now.slice(of, of + Math.floor(WINDUP_S * 4));
+    for (let i = 0; i < of; i++) assert.ok(apart(was[i], now[i]) < 1, `the reel itself is the same at ${i / 4} seconds`);
+    assert.ok(moving.slice(1).filter((frame, i) => apart(frame, moving[i]) > 0.5).length >= moving.length / 2, 'it moves');
+    assert.ok(apart(was.at(-1), now.at(-1)) < 1, 'and ends as it did');
+    mkdirSync(sorry);
+    writeFileSync(join(sorry, 'reel.json'), JSON.stringify({ format: 'pixelreel/1', title: 'When a pet dies', scenes: [{ title: 'Sorry', caption: 'It is sad.' }] }));
+    assert.equal((await renderVideo(sorry, join(dir, 'sorry.mp4'), { fps: 2, scale: 1, wound: true })).seconds, (await renderVideo(sorry, join(dir, 'sorry.mp4'), { fps: 2, scale: 1 })).seconds);
   });
 
   it('has the words for its end in every language a reel can be in', () => {
