@@ -55,6 +55,7 @@ import { resend } from 'message-in-a-bottle/mail';
 import { MailBudget, signInSender } from './accounts.mjs';
 import { FirestoreDb, MemoryDb, metadataToken } from './db.mjs';
 import { createHello, HELLO_MOST, helloSettings } from './hello.mjs';
+import { createMailed } from './mailed.mjs';
 import { Door, doorSettings } from './door.mjs';
 import { Handover } from './handover.mjs';
 import { Hearing } from './hear.mjs';
@@ -276,9 +277,19 @@ try {
 } catch (err) {
   log(`what is written to hello@ is not passed on: ${err.message}`);
 }
+// What became of each email sent, as Resend tells of it (mailed.mjs), for the owner's numbers
+let mailed = null;
+if (process.env.PIXELREEL_MAILED_HOOK && owner) {
+  try {
+    mailed = createMailed({ hook: process.env.PIXELREEL_MAILED_HOOK.trim(), tell: (kind, became, to) => owner.mailed(kind, became, to) });
+    log('what becomes of each email sent is counted');
+  } catch (err) {
+    log(`what becomes of the emails sent is not counted: ${err.message}`);
+  }
+}
 // a reel being written as a release stops this copy goes to the next one, signed with the store's secret, which every copy has (handover.mjs)
 const handover = process.env.PIXELREEL_S3_SECRET ? new Handover({ secret: process.env.PIXELREEL_S3_SECRET, url: baseUrl }) : null;
-const server = createService({ reels, baseUrl, log, limits, writer, refresh, hello, door, handover, keepAwake: keepAwake.on ? keepAwake : null, money: door ? money : null, kept: { typed: process.env.PIXELREEL_READY === '1', judge }, hearing, hearFor, bottle, counting, extensions: extensions.filter((id) => /^[a-p]{32}$/.test(id)), trustProxy: Number(process.env.PIXELREEL_TRUST_PROXY) || 0, listed: process.env.PIXELREEL_LISTED === '1', fresh: process.env.NODE_ENV !== 'production' });
+const server = createService({ reels, baseUrl, log, limits, writer, refresh, hello, mailed, door, handover, keepAwake: keepAwake.on ? keepAwake : null, money: door ? money : null, kept: { typed: process.env.PIXELREEL_READY === '1', judge }, hearing, hearFor, bottle, counting, extensions: extensions.filter((id) => /^[a-p]{32}$/.test(id)), trustProxy: Number(process.env.PIXELREEL_TRUST_PROXY) || 0, listed: process.env.PIXELREEL_LISTED === '1', fresh: process.env.NODE_ENV !== 'production' });
 // It answers as soon as it can: the service sleeps when nobody uses it, so the visitor who wakes it is waiting.
 // What it does on waking that reads every reel in the store (picking up the jobs a restart cut short) comes later, and the
 // voice loads while it answers (voice.mjs).

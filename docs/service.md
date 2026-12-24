@@ -1572,6 +1572,13 @@ added on 12 December 2026, after a question about today's football scores.
 - **An account the API will not search for** (a 400 that names web search) is said in the log
   (`try: the Claude API would not search the web`), and the reel is written without searching.
 
+**A link to a reel that is there already opens that reel, and nothing is made or counted**
+(`reelLinkIn` in `site/js/given.js`): with or without its "https://" or a "www.", and with no
+more than a message round it ("Look at this"). The box says so as the link goes in ("That is a
+reel already. Watch it"), and Make it opens it too. `/try` answers `{ watch }` with the same
+address, before the robot check, for the toolbar button and for older pages. A piece of writing
+with such a link in it, or a second link beside it, is made into a reel as before.
+
 **A link that cannot be read is turned away before it costs anything** (`linkSays` in
 `site/js/given.js`), with what to do instead, in one short line:
 
@@ -2767,6 +2774,14 @@ watched their reel, made an account, paid), with the step most stop at marked; a
   Under it, why: once somebody has stopped, and only then, the account page asks one question with five answers to press (`WHY`, `#till-why`). Nothing waits on it, it is there only
   for somebody whose answer is counted, and the answer goes alone, with nothing of who pressed it.
 - **Are there enough emails?** How many of the day's 100 have gone, the busiest day before it, and a line of the last 30 days, a whole bar being all 100 (`days/<day>`'s `mails`).
+  Under it, of each kind of email (`LETTERS`), how many were sent, arrived, came back and were used. Resend tells of the middle two at `/mailed/resend`
+  (`service/mailed.mjs`), once its webhook is there (`PIXELREEL_MAILED_HOOK`, [deploy.md](deploy.md)); each email is sent with its kind as a tag, and nothing but the
+  count is kept, not who it was to. Used is its button pressed, which its address says (`?mail=welcome`) and the page tells as it tells the rest, or, to sign in, its
+  link or number taken. No email says whether it was opened.
+- **The numbers, handed over** (`npm run numbers`, `scripts/numbers.mjs`; `test/numbers-command.test.js`): each of the last 30 days by itself, for whoever plans what to
+  try next, and what each link with a name brought. Said as a table, or put in a file with `-- --to <file>`, whose shape is at the top of the script. It reads the
+  live database and bucket with a maintainer's own sign-in and can write in neither (`onlyReads`), and has only counts: no name, address or id. A day from
+  before people were counted says so, not nought, and reels made in testing are among the reels.
 - **Of fewer than thirty people no share is said**, only how many (`ENOUGH`, `site/js/numbers.js`).
 - **It has a brake**: a connection may tell of 60 things in an hour, and everybody of 20,000 in a day (`TOLD_HOUR`, `TOLD_DAY`). Past that nothing is counted.
 - Google Analytics' own figures are not on it: reading them needs a key of its own, and its people are not only people.

@@ -269,13 +269,14 @@ describe('an address that is nearly right', () => {
     for (const tail of ['.', ',', ';', ':', '!', ')', ']', ').', '>', '"', "'", '*', '**', '_', '-', '…', ' ', '%20', '%22', '%E2%80%A6', '/', '//', './']) {
       assert.equal(addressMeant(`/r/${id}${tail}`, isId), `/r/${id}`, JSON.stringify(tail));
     }
+    for (const [before, after] of [['*', '*'], ['%2A', '%2A'], ['(', ')'], ['"', '"'], ['.', '']]) assert.equal(addressMeant(`/r/${before}${id}${after}`, isId), `/r/${id}`, `${before}${after}`);   // a star each side is WhatsApp's bold
     assert.equal(addressMeant(`/R/${id}`, isId), `/r/${id}`);
     assert.equal(addressMeant(`/r/${id}`, isId), null, 'a link that is right is left alone');
   });
 
   it('never changes a reel\'s id, in which capitals count, or guesses at one', () => {
     assert.equal(addressMeant(`/r/${id.toLowerCase()}.`, isId), `/r/${id.toLowerCase()}`, 'the id as it was typed: that reel, or none');
-    for (const not of [`/r/${id}x`, `/r/${id}.x`, `/r/${id}_x`, `/r/${id.slice(1)}.`, `/r/.${id}`, '/r/short.', '/r/', '/r', `/r/${id}/play.json`, `/r/${id}/play.json.`, `/r/${id}/audio/x.mp3/`]) {
+    for (const not of [`/r/${id}x`, `/r/${id}.x`, `/r/${id}_x`, `/r/${id.slice(1)}.`, `/r/x.${id}`, `/r/*${id}x`, '/r/short.', '/r/', '/r', `/r/${id}/play.json`, `/r/${id}/play.json.`, `/r/${id}/audio/x.mp3/`]) {
       assert.equal(addressMeant(not, isId), null, not);
     }
     assert.equal(addressMeant(`/r/${id}.`, () => false), null, 'what an id looks like is for the service to say');
@@ -1094,7 +1095,14 @@ describe('making a reel starts on the home page', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     // measured in the reader's letters, as a container's rem is Easier reading's size: at 1280 with the biggest, the box lost
     // a third of its width to a poster of a word a line
-    assert.match(css, /\n\.hero \{ container: hero \/ inline-size; \}\n\.hero-peek \{ display: none; \}\n@container hero \(min-width: 72rem\) \{\n {2}\.hero-in:has\(> \.hero-peek\) \{ grid-template-columns: minmax\(0, 46rem\) minmax\(15rem, 1fr\);/, 'beside the box only where the box keeps its own width');
+    assert.match(css, /\n\.hero \{ container: hero \/ inline-size; \}\n\.hero-peek \{ display: none; \}\n@container hero \(min-width: 72rem\) \{\n {2}\.hero > \.hero-in \{ grid-template-columns: minmax\(0, 46rem\) minmax\(15rem, 1fr\);/, 'beside the box only where the box keeps its own width');
+    // Firefox 115, the last for Windows 7, knows @container and not :has(): where the example's own column was in a rule with :has(),
+    // skipped, and its place was not, the big words went down the page a letter to a line (24 Dec 2026)
+    const beside = /\n@container hero \(min-width: 72rem\) \{\n([\s\S]*?)\n\}/.exec(css)[1];
+    assert.doesNotMatch(beside.replace(/\/\*[\s\S]*?\*\//g, '').split('\n').filter((rule) => /grid-(?:template-)?column/.test(rule)).join('\n'), /:has\(/, 'no column of it leans on :has()');
+    assert.match(css, /\n@supports not selector\(:has\(\*\)\) \{\n {2}\.watch-pair > \.mynotes \{ contain: none;/, 'and the box on a reel\'s page, under the player there, is as tall as what it holds');
+    assert.doesNotMatch(css.replaceAll('-webkit-mask: var(--cut); mask: var(--cut);', ''), /[;{ ]mask: /, 'a mask by both its names: a Chrome before 120 drew a solid square');
+    for (const [rule] of css.matchAll(/[^{}]*height: 100dvh;/g)) assert.match(rule, /height: 100vh; height: 100dvh;$/, 'a panel is as tall as the screen in a Chrome before 108 too');
     assert.match(css, /\n {2}\.hero-in > \.hero-peek \{ display: block; grid-column: 2; grid-row: 2; align-self: start;/, 'at the box\'s top');
     assert.match(css, /\n {2}\.hero-in:has\(> \.make-newest\) > \.hero-peek \{ grid-row: 3; \}/, 'beside the box when the way to someone\'s newest reel is over it');
     // its Play a button's height, bigger than a poster's in a grid: a fresh marker found it small (16 Dec 2026)
@@ -3180,6 +3188,25 @@ describe('before the page is drawn', () => {
     assert.equal(page.loads, 1);
   });
 
+  it('says on a copy of the page that it is one, and leads to the real page, where nothing on a copy works', async () => {
+    // 24 Dec 2026: on the copy Google makes for "Translate this page" every button was dead, and nothing said so
+    const { page, heard } = opens({ code: 'now' }), said = [];
+    page.URL = URL;
+    page.location.host = 'pixelreel-pro.translate.goog';
+    let line = null;
+    page.document.createElement = (tag) => ({ tag });
+    page.document.querySelector = (which) => (which === 'link[rel="canonical"]' ? { href: 'https://pixelreel.pro/how' } : which === '.reload' ? line : null);
+    heard.error({ target: script });   // before the line has been read
+    line = { replaceChildren: (...parts) => said.push(...parts) };
+    heard.DOMContentLoaded();
+    await settled();
+    assert.deepEqual(JSON.parse(JSON.stringify(said)), ['This is a copy: its buttons do not work. ', { tag: 'a', className: 'whole', href: 'https://pixelreel.pro/how', textContent: 'Open Pixel Reel' }]);
+    assert.deepEqual([page.loads, page.asked, page.html.dataset.lost], [0, undefined, 'yes'], 'never loaded anew: that brings the copy again');
+    let stopped = 0;
+    heard.click({ target: { closest: (which) => (which === '.reload a' ? {} : null) }, preventDefault: () => { stopped++; } });
+    assert.deepEqual([stopped, page.loads], [0, 0], 'its link is followed');
+  });
+
   it('says so where loading anew did not mend it, where it cannot be remembered, and where the page is long in waking', async () => {
     const once = opens({ code: 'now', kept: { 'pixelreel-anew': 'now' } }), forgets = opens({ code: 'now', forgets: true });
     for (const { page, heard } of [once, forgets]) {
@@ -4277,7 +4304,7 @@ describe('no choice of how much is drawn', () => {
     assert.doesNotMatch(css, /mynotes-draw|data-draw\]|data-draw=|--box-on|--box-set/);
     assert.doesNotMatch(readFileSync(root('service/server.mjs'), 'utf8'), /draws: |effortOf/);
     // a reel made again from its page asks for nothing but how
-    assert.match(readFileSync(root('site/js/watch.js'), 'utf8'), /asked = JSON\.stringify\(\{ again: id, how: button\.dataset\.remake \}\);\n[^\n]*body: asked \}\), \{ check, asked \}\)/);
+    assert.match(readFileSync(root('site/js/watch.js'), 'utf8'), /asked = JSON\.stringify\(\{ again: id, how: button\.dataset\.remake \}\);\n[^\n]*body: asked \}\), \{ check, asked, wanted: /);
   });
 });
 
@@ -4712,14 +4739,14 @@ describe('the box', () => {
     assert.match(notes, /const ticked = picked\(\);(\s*\/\/[^\n]*)*\s*trying\.hidden = offering \? noneReady : !ticked && \(words \|\| Boolean\(link\) \|\| Boolean\(clipped\)\);\s*for \(const one of tries\) \{\s*one\.disabled = busy;\s*one\.setAttribute\('aria-pressed', String\(one === ticked\)\);/, 'and they go once something of the visitor\'s own is in it, unless they are offered in its place (where none is kept for the visitor, they go then too: offerOnly)');
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     // an arrow up into the box, never a +, which read as "add to basket" (usability test, 12 Dec): drawn, so it has no words for a screen reader
-    assert.match(css, /\.mynotes-try-one::before \{ content: ''; flex: none; align-self: stretch; min-inline-size: 2\.75rem; background: var\(--box-mark\);\s*mask: url\("data:image\/svg\+xml,[^"]+viewBox='0 0 8 9'[^"]+"\) center \/ calc\(var\(--u\) \* 4\) calc\(var\(--u\) \* 4\.5\) no-repeat; \}/);
+    assert.match(css, /\.mynotes-try-one::before \{ content: ''; flex: none; align-self: stretch; min-inline-size: 2\.75rem; background: var\(--box-mark\);\s*--cut: url\("data:image\/svg\+xml,[^"]+viewBox='0 0 8 9'[^"]+"\) center \/ calc\(var\(--u\) \* 4\) calc\(var\(--u\) \* 4\.5\) no-repeat; -webkit-mask: var\(--cut\); mask: var\(--cut\); \}/);
     assert.doesNotMatch(css, /\.mynotes-try-one::before \{ content: '\+'/);
     assert.match(css, /@media \(forced-colors: active\) \{[\s\S]*?\n {2}\.mynotes-try \.mynotes-try-one::before \{ forced-color-adjust: none; background: ButtonText; \}/, 'and in high contrast it is still there');
     assert.match(css, /\n\.mynotes-try \{ container-type: inline-size; \}\n@container \(max-width: 16\.5rem\) \{\n {2}\.mynotes-try-one \{ gap: 0\.6rem; padding: var\(--u\) calc\(var\(--u\) \* 3\); \}\n {2}\.mynotes-try-one::before \{ min-inline-size: calc\(var\(--u\) \* 5\); \}\n\}/);
     // on a phone the room inside the panel's edges does not grow with the letters (round P12 on a phone, Maureen)
     assert.match(css, /\n@media \(max-width: 30rem\) \{ \.mynotes \{ padding-inline: calc\(var\(--u\) \* 3\); \} \}/);
     assert.match(css, /\n\.mynotes-try-one\[aria-pressed='true'\] \{ box-shadow: inset 0 0 0 calc\(var\(--u\) \/ 2\) var\(--box-mark\); \}/);
-    assert.match(css, /\n\.mynotes-try-one\[aria-pressed='true'\]::before \{\s*mask: url\("data:image\/svg\+xml,[^"]+"\) center \/ calc\(var\(--u\) \* 5\) calc\(var\(--u\) \* 3\.5\) no-repeat; \}/);
+    assert.match(css, /\n\.mynotes-try-one\[aria-pressed='true'\]::before \{\s*--cut: url\("data:image\/svg\+xml,[^"]+"\) center \/ calc\(var\(--u\) \* 5\) calc\(var\(--u\) \* 3\.5\) no-repeat; -webkit-mask: var\(--cut\); mask: var\(--cut\); \}/);
     // as wide as the panel, never as wide as a long word (1.5 pixels too wide, it scrolled sideways)
     assert.match(css, /\n\.mynotes-try \{[^}]*display: grid; grid-template-columns: minmax\(0, 1fr\);/);
     assert.match(css, /\n\.mynotes-try-list \{ display: grid; grid-template-columns: minmax\(0, 1fr\);/);

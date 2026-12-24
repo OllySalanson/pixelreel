@@ -36,7 +36,7 @@ describe('the email about something new', () => {
     const { sent, said, run } = await people();
     assert.equal(await run(file), 0);
     assert.deepEqual(sent, []);
-    assert.match(said[0], /^Subject: Reels now have music\n\nReels now have music\n\nPick a tune, or none at all\.\n\nHear one:\nhttps:\/\/reels\.example\/how\n/);
+    assert.match(said[0], /^Subject: Reels now have music\n\nReels now have music\n\nPick a tune, or none at all\.\n\nHear one:\nhttps:\/\/reels\.example\/how\?mail=news\n/);
     assert.match(said[0], /Nothing is sent\. 3 asked for new things and have not had this one\. To send it: .* --send 3$/);
     assert.doesNotMatch(said.join(), /example\.org/);
   });
@@ -47,10 +47,11 @@ describe('the email about something new', () => {
     assert.deepEqual(to(sent), ['jo@example.org']);
     await run(file);
     assert.match(said.at(-1), /3 asked/);
+    assert.ok(!('tag' in sent[0]) || sent[0].tag === null, 'nor counted as one sent');
   });
 
   it('goes only to those who asked, at an address that is checked, each once, with a way to stop them', async () => {
-    const { jo, sent, said, run } = await people();
+    const { db, jo, sent, said, run } = await people();
     for (const wrong of [['--send'], ['--send', '4']]) assert.equal(await run(file, ...wrong), 1);
     assert.deepEqual([sent, said.at(-1)], [[], 'Nothing is sent. 3 would get it, not 4: --send 3'], 'it must be told how many');
     assert.equal(await run(file, '--send', '3'), 0);
@@ -59,6 +60,8 @@ describe('the email about something new', () => {
     assert.equal(hers.headers['List-Unsubscribe'], `<${BASE}/account/stop?who=${stopsOf(SECRET, jo.id)}>`);
     assert.match(hers.text, /You asked for emails about new things\.\nStop these emails: /);
     assert.equal(said.at(-1), '3 sent. That is everybody who asked.');
+    await new Promise((ok) => setImmediate(ok));
+    assert.equal((await db.having('numbers', 'day', null))[0].data.mail_news_sent, 3, 'counted for the owner\'s page');
     assert.equal(await run(file, '--send', '3'), 1);
     assert.equal(sent.length, 3, 'nobody has it twice');
   });
