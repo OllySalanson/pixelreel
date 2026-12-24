@@ -95,7 +95,7 @@
   };
   // the phone's own bar over the page in the colour of the site's bar under it: the morning's sky (--sky in site.css), or
   // night on Dark paper. Left night, it stood as a dark strip over the sky
-  const over = () => document.querySelector('meta[name="theme-color"]'), dusk = location.pathname === '/plans';   // the box office is a night of its own
+  const over = () => document.querySelector('meta[name="theme-color"]'), dusk = pathname === '/plans';   // the box office is a night of its own
   const toolbar = () => { const bar = over(), colour = dusk || root.dataset.paper === 'night' ? '#0b1220' : '#8bcff5'; if (bar && bar.content !== colour) bar.setAttribute('content', colour); };
   follow();
   toolbar();
@@ -350,7 +350,7 @@
     kept = key;
     const says = document.getElementById(key.dataset.choose !== undefined ? 'plans-says' : key.dataset.open === 'account' ? 'you-out-says' : 'mynotes-try-says');
     const own = [...key.childNodes], seen = !says?.classList.contains('sr-only');
-    if (key.matches('.btn')) {   // one that is a word or two among others blinks instead (site.css): there is no room for more
+    if (key.matches('.btn, .ticket-tear')) {   // one that is a word or two among others blinks instead (site.css): there is no room for more
       Object.assign(key.style, { width: `${key.offsetWidth}px`, height: `${key.offsetHeight}px` });
       key.replaceChildren('One moment.');
     }
