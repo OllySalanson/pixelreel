@@ -2076,6 +2076,26 @@ describe('the microphone in Brave, where the service hears what is said', () => 
     assert.deepEqual([parts['mynotes-box'].value, parts['mynotes-says'].textContent, parts['mynotes-mic'].title, tracks.length], ['why is my tomato plant', LOST_SAYS, 'Speak', 1]);
   }));
 
+  it('makes no reel of half a question where Make it was pressed and the end of it could not be heard', () => inBrave(async ({ parts, fire, open, says, answers }) => {
+    const { LOST_SAYS } = await import('../site/js/notes.js');
+    for (const heard of [false, true]) {
+      let pressed = 0;
+      const from = answers.length;
+      parts['mynotes-make'].click = () => { pressed += 1; };
+      parts['mynotes-box'].value = '';
+      fire('mynotes-mic', 'click');
+      await open();
+      says(1.2);
+      await until(() => answers.length > from);
+      answers[from]('how do I tell my mum');
+      says(1);
+      fire('mynotes-add', 'submit');
+      if (heard) { await until(() => answers.length > from + 1); answers[from + 1]('how do I tell my mum I am moving out'); } else for (let i = from + 1; i < from + 4; i++) { await until(() => answers.length > i, 5000); answers[i](null); }
+      await until(() => parts['mynotes-mic'].title === 'Speak');
+      assert.deepEqual([parts['mynotes-box'].value, parts['mynotes-says'].textContent, pressed], heard ? ['how do I tell my mum I am moving out', '', 1] : ['how do I tell my mum', LOST_SAYS, 0]);
+    }
+  }));
+
   it('stops at once when pressed again before the microphone opened, and closes it as it opens', () => inBrave(async ({ parts, fire, open, tracks }) => {
     const mic = parts['mynotes-mic'];
     fire('mynotes-mic', 'click');
