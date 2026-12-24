@@ -1861,19 +1861,43 @@ describe('Make it, pressed beside a reel by somebody whose new reels are all mad
 });
 
 describe('Make it, pressed by somebody who must sign in first', () => {
+  const words = 'why is the sky blue';
   it('has their reel made once they are in, once, in the box they pressed it in', () => {
+    const kept = storage(), own = storage();
+    keepWanted(kept, 'make', { words, own, now: 1000 });
+    assert.equal(takeWanted(kept, 'abcdefghijklmnopqrstuv', { words, own, now: 2000 }), false, 'not in another box');
+    assert.equal(takeWanted(kept, 'make', { words, own, now: 2000 }), true);
+    assert.equal(takeWanted(kept, 'make', { words, own, now: 2000 }), false, 'nor again');
+  });
+
+  // real life F6, 24 Dec 2026: with the front page open in another tab, that one heard first that they were in, and took it with nothing in its box
+  it('leaves it to the tab they pressed it in, whatever other tab hears first that they are in', () => {
+    const kept = storage(), own = storage();
+    keepWanted(kept, 'make', { words, own, now: 1000 });
+    for (const other of [{ words: '' }, { words }, { words: 'something else' }, { words, own: storage() }]) assert.equal(takeWanted(kept, 'make', { own: null, ...other, now: 2000 }), false, JSON.stringify(other));
+    assert.equal(takeWanted(kept, 'make', { words, own, here: false, now: 2000 }), true);
+  });
+
+  it('gives it to the tab the email\'s link opened, which has the same words, and not to one with others', () => {
+    const kept = storage(), own = storage();
+    keepWanted(kept, 'make', { words, own, now: 1000 });
+    assert.equal(takeWanted(kept, 'make', { words: '', own: storage(), here: true, now: 2000 }), false, 'a tab with nothing in it, signed in at');
+    assert.equal(takeWanted(kept, 'make', { words, own: storage(), here: true, now: 2000 }), true);
+    assert.equal(takeWanted(kept, 'make', { words, own, now: 2000 }), false, 'nor again, in the tab that waited for the number too');
+  });
+
+  it('goes by the words alone in a browser that keeps nothing for a tab', () => {
     const kept = storage();
-    keepWanted(kept, 'make', { now: 1000 });
-    assert.equal(takeWanted(kept, 'abcdefghijklmnopqrstuv', { now: 2000 }), false, 'not in another box');
-    assert.equal(takeWanted(kept, 'make', { now: 2000 }), true);
-    assert.equal(takeWanted(kept, 'make', { now: 2000 }), false, 'nor again, in the tab that waited for the number too');
+    keepWanted(kept, 'make', { words, now: 1000 });
+    assert.equal(takeWanted(kept, 'make', { words: '', now: 2000 }), false);
+    assert.equal(takeWanted(kept, 'make', { words, now: 2000 }), true);
   });
 
   it('leaves it to the tab that has the photo, where one was clipped on', () => {
-    const kept = storage();
-    keepWanted(kept, 'make', { file: true, now: 1000 });
-    assert.equal(takeWanted(kept, 'make', { now: 2000 }), false, 'the tab the email\'s link opened has no photo in it');
-    assert.equal(takeWanted(kept, 'make', { file: true, now: 2000 }), true);
+    const kept = storage(), own = storage();
+    keepWanted(kept, 'make', { file: true, words, own, now: 1000 });
+    assert.equal(takeWanted(kept, 'make', { words, here: true, now: 2000 }), false, 'the tab the email\'s link opened has no photo in it');
+    assert.equal(takeWanted(kept, 'make', { file: true, words, own, now: 2000 }), true);
   });
 
   it('makes nothing they thought better of, or asked for too long ago', () => {

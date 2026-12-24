@@ -82,7 +82,7 @@ describe('one press of Make it', () => {
     };
     jo.left = async () => (await (await jo.ask('/account', null)).json()).left;
     /** Opens the home page, as a tab of the same browser, and runs `work({ press(words), says(), went })`. */
-    jo.open = (work) => onPage(sitePage('home', BASE, { door: { sitekey: 'k', ways: ['google'], signUp: true, free: { most: 3, period: 'month' } }, values: { here: 'on' } }), { address: '/', stored: jo.stored, session: jo.session, answer: jo.ask }, async ({ $, went }) => {
+    jo.open = (work) => onPage(sitePage('home', BASE, { door: { sitekey: 'k', ways: ['google'], signUp: true, free: { most: 3, period: 'month' } }, values: { here: 'on' } }), { address: '/', stored: jo.stored, session: jo.session, answer: jo.ask }, async ({ $, went, tell }) => {
       const were = ['MutationObserver', 'getComputedStyle', 'turnstile'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
       let tokens = 0, given = null;
       Object.defineProperty(globalThis, 'MutationObserver', { value: class { observe() {} disconnect() {} }, configurable: true, writable: true });
@@ -93,6 +93,7 @@ describe('one press of Make it', () => {
         const box = $('mynotes-box');
         await work({
           went, box, says: () => $('mynotes-says').textContent,
+          hears: async (here) => { const were = went.length; tell('pixelreel-account', { signedIn: true, here }); for (let i = 0; i < 40 && went.length === were; i++) await settle(5); },   // that they are in, as door.js says it
           press: async (words = null) => {
             if (words !== null) { box.value = words; await box.tell('input'); }
             const were = went.length;
@@ -195,6 +196,26 @@ describe('one press of Make it', () => {
     await jo.open(async ({ press }) => { await press(MINE); });
     assert.equal(new Set(jo.got).size, 3, 'given and seen, the same words asked again are another');
     assert.equal(await jo.left(), 0);
+  });
+
+  // real life F6, 24 Dec 2026: Sam has used the free one, asks another, and signs in with Google. With the front page open in another
+  // tab, that one heard first, and took what Sam had asked for with nothing in its box: Sam came back to the question, and silence
+  it('is made as they come back signed in, in the tab they pressed it in, whatever other tabs are open', async () => {
+    const sam = await person({ signedIn: false });
+    await sam.open(({ press }) => press('Why is the sky blue at noon'));
+    assert.equal(sam.got.length, 1, 'the free one');
+    await sam.open(async ({ press, says }) => { await press(MINE); assert.match(says(), /[Ss]ign in|account/); });
+    const { id } = await live.door.accounts.signIn(emailOf('sam-two-tabs@example.org'), 'email'), [name, ...value] = live.door.sessions.cookie(id, 0).split(';')[0].split('=');
+    sam.jar.set(name, value.join('='));
+    const own = sam.session;
+    for (const inItsBox of ['', MINE]) {   // opened before they asked, and after, when it has the same question in it
+      sam.session = {};
+      await sam.open(async ({ box, hears, went }) => { box.value = inItsBox; await hears(false); assert.deepEqual(went, [], `the other tab, with ${inItsBox ? 'the same words' : 'nothing'} in its box`); });
+    }
+    assert.equal(sam.got.length, 1);
+    sam.session = own;
+    await sam.open(async ({ hears, went }) => { await hears(true); assert.deepEqual(went, [`/r/${sam.got[1]}`], 'and theirs goes to the reel, with nothing more to press'); });
+    assert.equal(sam.got.length, 2, 'one reel');
   });
 
   it('makes another where the reel begun for it failed', async () => {

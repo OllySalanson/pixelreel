@@ -65,6 +65,7 @@ class Part {
   close() { this.open = false; this.tell('close'); }
   /** Tells it of an event, and gives back when all it set going is done. */
   async tell(type, event = {}) { await Promise.all((this.heard[type] ?? []).map((handler) => handler({ target: this, currentTarget: this, preventDefault() {}, ...event }))); }
+  requestSubmit() { return this.tell('submit'); }
   /** A press, as a finger makes one: never of a key that is hidden or off. */
   async press() {
     for (let one = this; one; one = one.parent) if (one.hidden) throw new Error(`#${this.id} cannot be pressed: ${one.id ? `#${one.id}` : one.tag} is hidden`);
@@ -125,7 +126,7 @@ export async function onPage(html, { address = '/', answer, stored = {}, session
   const given = {
     document, navigator: { onLine: online }, localStorage: store(stored), sessionStorage: store(session),
     location: { pathname, hash, search: '', assign: (to) => went.push(to) },
-    history: { replaceState: (state, title, to) => { given.location.hash = new URL(to, 'https://reels.example').hash; } },
+    history: { state: null, replaceState: (state, title, to) => { given.history.state = state; given.location.hash = new URL(to, 'https://reels.example').hash; } },
     addEventListener: (type, handler) => { (heard[type] ??= []).push(handler); },
     dispatchEvent: (event) => { fired.push([event.type, event.detail]); for (const handler of heard[event.type] ?? []) handler(event); return true; },
     fetch: async (path, init) => { const body = init?.body ? JSON.parse(init.body) : null; asked.push([path, body]); return answer(path, body, init); }

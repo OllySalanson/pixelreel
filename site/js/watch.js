@@ -551,11 +551,12 @@ export function startWatching() {
   // signed in after they asked for it: what was said is done with, for the next press
   // (and where one of these was pressed, theirs is made now: takeWanted, notes.js)
   const wantedAs = (button) => `${id} ${button.dataset.remake}`;
-  let joining = false;
+  let joining = false, tabKeeps = null;   // `tabKeeps`: this tab's own storage, for the mark of where it was pressed
+  try { tabKeeps = globalThis.sessionStorage ?? null; } catch { /* a browser that keeps nothing */ }
   addEventListener('pixelreel-account', (e) => {
     if (!e.detail?.signedIn) return;
     if (Object.values(SIGN_UP_SAYS).includes(remakeSays.textContent)) remakeSays.textContent = '';
-    const button = [...remakes].find((one) => !one.disabled && takeWanted(deviceStorage(), wantedAs(one)));
+    const button = [...remakes].find((one) => !one.disabled && takeWanted(deviceStorage(), wantedAs(one), { own: tabKeeps, here: e.detail.here }));
     if (!button) return;
     joining = true;
     button.click();
@@ -584,7 +585,7 @@ export function startWatching() {
         if (err.account) sayPlans(remakeSays);
         joining = false;
         if (err.signUp && door) {
-          keepWanted(deviceStorage(), wantedAs(button));
+          keepWanted(deviceStorage(), wantedAs(button), { own: tabKeeps });
           door.signUp(err.message, { from: button });
         }
         for (const each of remakes) each.disabled = false;
