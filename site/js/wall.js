@@ -76,8 +76,12 @@ export function placesAt(from, to, t) {
   return Array.from({ length: n }, (_, i) => between(from[i] ?? seenFrom(to[i], to, from), to[i] ?? seenFrom(from[i], from, to), e));
 }
 
-/** Which moment of its strip film `i` is at, `now` ms on the clock: once through in its own time, held a while at its end, and round again, no two together. */
-export function momentOf(i, now, frames, { runs = 4200, holds = 1700 } = {}) {
+/**
+ * Which moment of its strip film `i` of `count` is at, `now` ms on the clock: once through in its own time, held a while at its end, and round again, no two
+ * together. On a wall of many most are held, so that it can be looked at, and the prices under it read.
+ */
+export function momentOf(i, now, frames, count = 3) {
+  const runs = 4200, holds = count > 3 ? 8400 : 1700;
   const at = (now + i * 1933) % (runs + holds);
   return Math.min(frames - 1, Math.floor((at / runs) * frames));
 }
@@ -124,7 +128,7 @@ export function paintWall(g, { w, h, sharp = 1, films, places, now = 0, still = 
     const whole = high, caption = said > 0 && shown === 1 ? captionOf(g, film.words, { w: wide, h: high }) : null;
     if (caption) high = on(high - caption.high * said);
     const shape = wide / high, sw = shape > SHAPE ? FILM.wide : FILM.high * shape, sh = shape > SHAPE ? FILM.wide / shape : FILM.high;
-    const moment = still ? film.frames - 1 : momentOf(i, now, film.frames), sx = (FILM.wide - sw) / 2, sy = moment * FILM.high + (FILM.high - sh) / 2, scale = (wide * sharp) / sw;
+    const moment = still ? film.frames - 1 : momentOf(i, now, film.frames, places.length), sx = (FILM.wide - sw) / 2, sy = moment * FILM.high + (FILM.high - sh) / 2, scale = (wide * sharp) / sw;
     if (quick || scale >= 3 || !scratch) { g.imageSmoothingEnabled = scale < 1; g.imageSmoothingQuality = quick ? 'low' : 'high'; g.drawImage(film.strip, sx, sy, sw, sh, left, y, across, high); }
     else {
       // small, a cell is a pixel and a bit: drawn bigger first and then down, so that no cell is wider than the next
@@ -219,7 +223,7 @@ export function startWall(wall, list) {
     if (moving || !seen.length || now - drew > 60) {
       drew = now;
       const said = still ? 1 : moving ? 0 : eased((now - stood) / SAYS_MS), places = moving ? placesAt(from, to, t) : to, turned = own() && !moving && !still && named.width ? (along) => turnedAt(along, now - stood) : () => 0;
-      const stateOf = (i) => { const p = places[i], along = ((p.x + p.w / 2) / w + (p.y + p.h / 2) / h) / 2; return `${still ? 'end' : momentOf(i, now, films[i].frames)} ${turned(along)} ${Boolean(films[i].strip)}`; };
+      const stateOf = (i) => { const p = places[i], along = ((p.x + p.w / 2) / w + (p.y + p.h / 2) / h) / 2; return `${still ? 'end' : momentOf(i, now, films[i].frames, to.length)} ${turned(along)} ${Boolean(films[i].strip)}`; };
       const next = moving ? [] : to.map((_, i) => stateOf(i));
       paintWall(g, { w, h, sharp, films, places, now, still, scratch, quick: moving, name: named.width ? named : null, turned, said, only: moving || !seen.length ? null : (i) => next[i] !== seen[i] });
       seen = said < 1 ? [] : next;

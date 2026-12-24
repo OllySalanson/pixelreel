@@ -1,24 +1,24 @@
 /* The prices page (/plans): a wall of real reels from one side of the screen to the other, as many of them as each price gives (wall.js), and
    under it the three prices, which are its controls. The one lit is part of the screen. All of it is on the first screen of a phone and of a laptop. */
 .plans-page { display: flex; flex-direction: column; min-height: calc(100vh - var(--bar-high, 4.75rem)); min-height: calc(100svh - var(--bar-high, 4.75rem)); background: linear-gradient(var(--sky) 8rem, var(--paper) 8rem); container: prices / inline-size; }
-.plans-head { box-sizing: border-box; width: min(100% - 2 * var(--edge, 1.125rem), 74rem); min-height: 6rem; margin-inline: auto; padding: 0.35rem 7.5rem 0.75rem 0; display: flex; align-items: center; color: var(--ink); }
+.plans-head { box-sizing: border-box; width: min(100% - 2 * var(--gutter), var(--page)); min-height: 6rem; margin-inline: auto; padding: 0.35rem 7.5rem 0.75rem 0; display: flex; align-items: center; color: var(--ink); }
 .plans-head h1 { max-width: none; margin: 0; font-size: clamp(1.9rem, 4.6vw, 3.75rem); line-height: 1.06; letter-spacing: -0.03em; text-wrap: balance; }
 html[data-paper="night"] .plans-page { background: var(--night); }
 #plans-pick { flex: 1; display: flex; flex-direction: column; align-items: stretch; gap: 0; min-width: 0; margin: 0; }
 #plans-pick[hidden] { display: none; }
-#plans-pick > .account-says { box-sizing: border-box; width: min(100% - 2.25rem, 74rem); margin: 0.75rem auto 0; font-size: 1.125rem; }
+#plans-pick > .account-says { box-sizing: border-box; width: min(100% - 2 * var(--gutter), var(--page)); margin: 0.75rem auto 0; font-size: 1.125rem; }
 #plans-pick > .account-says:empty { display: none; }
-#plans-pick > .account-buttons { width: min(100% - 2.25rem, 74rem); margin: 0 auto; }
+#plans-pick > .account-buttons { width: min(100% - 2 * var(--gutter), var(--page)); margin: 0 auto; }
 #plans-pick > .account-buttons:has(> :not([hidden])) { margin-block: 1.25rem; }
 
 .wall { position: relative; flex: 1 1 15rem; min-height: 15rem; max-height: 46rem; background: #0b1322; }
 .wall > canvas:first-child { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* he stands on top of it, his feet on its edge, and looks where you point */
-.wall > .wall-reelie { position: absolute; bottom: 100%; right: max(1.125rem, (100% - 74rem) / 2); width: 93px; height: 99px; image-rendering: pixelated; }
+.wall > .wall-reelie { position: absolute; bottom: 100%; right: max(var(--gutter), (100% - var(--page)) / 2); width: 93px; height: 99px; image-rendering: pixelated; }
 
-.sizes { box-sizing: border-box; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); width: min(100%, 77rem); margin: 0 auto; padding: 0 0 1.25rem; list-style: none; }
+.sizes { box-sizing: border-box; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); --pad: clamp(1.125rem, 1.9vw, 1.5rem); width: min(100% - 2 * var(--gutter) + 2 * var(--pad), var(--page) + 2 * var(--pad)); margin: 0 auto; padding: 0 0 1.25rem; list-style: none; }
 .sizes[hidden], .size[hidden] { display: none; }
-.size { display: grid; grid-template: auto 1fr auto / auto minmax(0, 1fr); align-items: center; gap: 0 clamp(0.5rem, 1.2vw, 0.9rem); padding: 1rem clamp(1.125rem, 1.9vw, 1.5rem) 1.35rem; color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.size { display: grid; grid-template: auto 1fr auto / auto minmax(0, 1fr); align-items: center; gap: 0 clamp(0.5rem, 1.2vw, 0.9rem); padding: 1rem var(--pad) 1.35rem; color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .size > b { white-space: nowrap; font-size: clamp(2.875rem, 6vw, 4.75rem); line-height: 0.95; font-weight: 800; letter-spacing: -0.05em; }
 .size > p { max-width: none; margin: 0; font-size: 1.25rem; line-height: 1.2; }
 .size strong { display: block; font-size: clamp(1.25rem, 2.4vw, 1.875rem); line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
@@ -33,8 +33,8 @@ html[data-paper="night"] .plans-page { background: var(--night); }
   .plans-head { min-height: 4.75rem; padding: 0.1rem 4.75rem 0.6rem 0; }
   .plans-head h1 { font-size: clamp(1.625rem, 7.4vw, 2.75rem); }
   .wall > .wall-reelie { width: 62px; height: 66px; right: 0.75rem; }
-  .sizes { grid-auto-flow: row; padding: 0; }
-  .size { grid-template: auto auto / 5.4rem minmax(0, 1fr) auto; align-content: center; gap: 0 0.6rem; min-height: 5.25rem; padding: 0.55rem 1.125rem; box-shadow: 0 -2px 0 0 var(--tint-line); }
+  .sizes { grid-auto-flow: row; width: 100%; padding: 0; }
+  .size { grid-template: auto auto / 5.4rem minmax(0, 1fr) auto; align-content: center; gap: 0 0.6rem; min-height: 5.25rem; padding: 0.55rem var(--gutter); box-shadow: 0 -2px 0 0 var(--tint-line); }
   .size[data-lit] { box-shadow: none; }
   .size > b { font-size: 2.875rem; }
   .size > p { font-size: 1.0625rem; }
@@ -43,7 +43,7 @@ html[data-paper="night"] .plans-page { background: var(--night); }
   .size > .btn { grid-area: 1 / 3; margin-top: var(--u); min-width: 6.4rem; padding-inline: 0.5rem; }
 }
 @container prices (max-width: 23.5rem) {
-  .size { grid-template-columns: 4.3rem minmax(0, 1fr) auto; gap: 0 0.4rem; padding-inline: 0.875rem; }
+  .size { grid-template-columns: 4.3rem minmax(0, 1fr) auto; gap: 0 0.4rem; }
   .size > b { font-size: 2.375rem; }
   .size strong { font-size: 1.125rem; }
   .size > .btn { min-width: 5rem; padding-inline: 0.25rem; }
@@ -57,7 +57,7 @@ html[data-paper="night"] .plans-page { background: var(--night); }
 /* the step before paying, in the place of all of it */
 .plans-page:has(#till-pay:not([hidden])) { background: var(--paper); }
 .plans-page:has(#till-pay:not([hidden])) > .plans-head { display: none; }
-.plans-page > .till-pay { box-sizing: border-box; width: min(100% - 2.25rem, 74rem); margin: 1.25rem auto clamp(3rem, 6vw, 5rem); }
+.plans-page > .till-pay { box-sizing: border-box; width: min(100% - 2 * var(--gutter), var(--page)); margin: 1.25rem auto clamp(3rem, 6vw, 5rem); }
 .plans-page > .till-pay[hidden] { display: none; }
 /* with no scripts there is nothing to play: the prices are there as words */
 :root:not([data-scripts]) .wall { display: none; }
