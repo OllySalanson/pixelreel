@@ -14,7 +14,7 @@ const tick = (id, words) => `<label class="mynotes-more"><input type="checkbox" 
 
 /** Where a plan gives whoever pays for it an ending of their own (ending.mjs), the key to it, and its step (site/js/ownend.js): how their reels will end, drawn as the video draws it, and what to give for it. */
 const OWN_END_KEY = `
-          <button class="btn btn-paper btn-small" type="button" id="own-end-key" hidden>Your ending</button>`;
+          <button class="btn btn-paper btn-small" type="button" id="own-end-key" hidden>Your name and logo</button>`;
 const OWN_END = `
     <div class="own-end" id="own-end" hidden>
       <h2 id="own-end-title" tabindex="-1">How your reels end</h2>
@@ -29,12 +29,12 @@ const OWN_END = `
           <button class="btn btn-paper" type="button" id="own-end-off" hidden>Take the logo off</button>
         </div>
         <input type="file" id="own-end-file" accept="image/*" aria-label="Logo" hidden>
-        <p class="you-small">For the reels you make from now on. Only use a name and a logo that are yours.</p>
         <p class="account-says" id="own-end-says" role="status"></p>
-        <div class="account-buttons">
+        <div class="account-buttons own-end-keys">
           <button class="btn btn-gold" type="submit">Save</button>
           <button class="btn btn-paper" type="button" id="own-end-back">Back</button>
         </div>
+        <p class="you-small">For the reels you make from now on. Only use a name and a logo that are yours.</p>
       </form>
     </div>`;
 

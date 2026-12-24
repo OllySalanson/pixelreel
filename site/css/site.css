@@ -2122,14 +2122,21 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
   .plan { gap: 0.2rem; }
   .plan-top { margin-top: 0.6rem; }
 }
-/* Your ending, its step for a plan that gives one (ownend.js): how the reels will end, as the video draws it, under what is
-   typed, so that the line being typed in stays where it is as the picture comes */
+/* Your ending, its step for a plan that gives one (ownend.js): the last picture of their reels, as the video draws it, there
+   from the first with a sample in it, so that nothing moves as they type. Beside what is typed, or over it on a phone, small enough there that Save needs no scrolling */
 .own-end .account-field + .account-buttons { margin-top: 0.5rem; }
 .own-end canvas { display: block; width: calc(100% - var(--u) * 4); height: auto; margin: calc(var(--u) * 2); box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep); }
 @media (width >= 60rem) {
   .own-end { grid-template-columns: auto minmax(0, 1fr); }
   .own-end h2 { grid-column: 1 / -1; }
   .own-end canvas { width: auto; max-width: min(56vw, 44rem); height: auto; max-height: max(20rem, 100svh - 14rem); }   /* all of it, on a laptop's first screen */
+}
+@media (width < 40rem) {
+  .own-end { gap: 0.75rem; }
+  .own-end h2 { font-size: 2.25rem; }
+  .own-end canvas { justify-self: center; width: auto; max-width: calc(100% - var(--u) * 4); max-height: 30svh; }
+  .own-end .account-form { gap: 0.5rem; }
+  .own-end-keys { display: grid; grid-template-columns: 1fr 1fr; }
 }
 /* Cloudflare's robot check, where it wants a press: under the box, or in the account panel, as wide as it is */
 .mynotes-check, .account-check { min-height: 4.1rem; }
