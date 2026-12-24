@@ -1947,14 +1947,15 @@ address: the link they sent plays the new line from then on.
 - **`POST /r/<id>/line`**, `{ "scene": 3, "say": "...", "was": "..." }` with the reel's key in `x-reel-key`, from the website only
   (`handleLine` in `service/server.mjs`, `Reels.change` in `service/reels.mjs`). It answers with the reel and its recordings as
   `play.json` gives them. `was` is the line as the page saw it: where another page of theirs has changed it since, nothing is
-  changed (409). A line can be changed once the reel is ready, one after another where two are asked for at once.
+  changed (409); where it says already what is asked for, it is answered as done, as their first answer was lost on a poor line. A line can be changed once the reel is ready, one after another where two are asked for at once.
 - **What the scene shows follows.** The words that went are looked for in the scene's title, its caption and its picture, and the words
   that came put in their place, in the letters they stood in: Monday to Tuesday makes `EVERY MONDAY` into `EVERY TUESDAY`
   (`withLine` in `src/line.js`). The page does it as they type, so it is seen before anything is sent, and the service does the same. What
   words alone cannot tell ("at seven" to "at half past six", under a big `7:00`) the check below says.
   A line written anew has no words to follow, and the check left the old line's under the picture in 4 of 9 (23 Dec 2026), so it is told
   which of the words shown are the old line's (`leftBehind`), and where its caption still is, the caption is the new line's first
-  sentence (`captionOf`): the voice is never heard over another line's words.
+  sentence (`captionOf`): the voice is never heard over another line's words. Half of the caption's words from the old line gone is enough, and
+  any one of them where nothing could be put in its place ("Use the side door" under "Use the back door, at seven").
 - **It is read for harm before anybody hears it**, as a new reel's words are by their writer (`service/line.mjs`): Claude Haiku reads the
   line in its reel, and what it turns away Claude Sonnet has the last word on. Danger, cruelty, crime, cheating, somebody's private
   matters and swearing are turned away, and so is a warning taken out or turned round. Where it cannot be read, nothing is changed.
@@ -1962,10 +1963,13 @@ address: the link they sent plays the new line from then on.
 - **Only that line is read aloud**, by whoever read the rest. Where they cannot read it just then, nothing is changed: it is never
   read in another voice.
 - **Somebody halfway through** hears the reel out as it began, as its old recordings stay in the store; as it ends, the page asks for the
-  reel again, and Play again has the new line. Its video and its picture for a link are made again, at a new address
+  reel again, and Play again has the new line. What its end says it taught, and the scenes to print under it, are always the reel's as it is
+  now (`endAs` in `site/js/watch.js`, `reelwords` for what the fact check puts right while it plays). Its video and its picture for a link are made again, at a new address
   (`?changed=1`), as a phone keeps what it had at the old one. A video being drawn as the line was changed is thrown away.
 - **It can be put back**, as it was, at no cost: what each changed line said, showed and sounded like is kept beside the reel in
-  `lines.json`, which no page is given, until the reel is deleted.
+  `lines.json` until the reel is deleted. Whoever has its key is told what each said (`were` in `play.json`), so Undo is there whenever they
+  come back; nobody else is. Once every line is back, so is what the reel was checked on, and what its end said it taught (`made` in
+  `lines.json`). Words half typed are kept in the tab, for a phone that drops the page while the right number is looked up.
 - **It is theirs alone.** A reel with a line changed is never kept for the next to ask the same (`lend`), nor given to somebody who
   asked at the same time, and changing a reel that was kept ready changes only their own copy. One that had looked its facts up
   no longer says so: the pages it was checked on never said the new words.

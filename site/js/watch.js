@@ -778,6 +778,7 @@ export function startWatching() {
   // (`playable`), long before his last line is recorded; the lines after that are handed to
   // the player as they come (as the player in a chat does: service/app-bridge.js).
   let started = false;
+  let opened = null;   // the reel as play.json gave it, and as it is by now (endAs)
   const local = (clips) => clips.map((clip) => ({ ...clip, file: new URL(clip.file, location.href).pathname }));   // from this address, wherever the service says it lives
   const begin = (play, coming) => {
     waiting = false;
@@ -796,6 +797,7 @@ export function startWatching() {
     if (play.guess && moment.plays && play.taught && !maker && !coming && !itself && !asked && !helped && !pressed && !player.pressed && !root.querySelector('.reel-end .reel-by')) {
       Object.assign(show, askFirst({ player, id, source: play.reel, clips, show, guess: play.guess }));
     }
+    opened = play;
     Object.assign(show, endFor(play, show));
     player.open(Object.assign(show, { about: { ...play.about, narrator: play.narrator }, lang: spoken, coming, waited }));
     mention('reel_here', { ...player.facts(), waited });   // what it is about, how long it is and who reads it, for whether it is sent or made again, and that it can be played now, for how long that took (came.js)
@@ -816,6 +818,20 @@ export function startWatching() {
       heed(play);
       if (moment.known && play.reel) player.takeEnd(endFor(play, player.show));
     } catch { /* no internet for now: it ends quietly */ }
+  };
+  // Its end says what the reel says now (`now`, play.json's, or the answer to a line changed): a line put right was said right, and "Your answer:"
+  // under it was still the old one (24 Dec 2026). Once it has ended, nothing changes under anybody's eyes: it is so the next time it plays
+  const endAs = ({ reel, taught = null, checked = null, changed = null }) => {
+    opened = { ...opened, reel, taught, checked, changed };
+    const take = () => { talks?.hush(); player.takeEnd(endFor(opened, player.show)); };
+    if (player.player?.ended) root.addEventListener('reelplay', () => queueMicrotask(take), { once: true });
+    else take();
+  };
+  /** A line of it was changed by whoever made it, or put back: the pages it was checked against never said new words, and did say the old ones. */
+  const lineChanged = (now) => {
+    if (now.checked) sayChecked(now.checked);
+    else checkedLine?.setAttribute('hidden', '');
+    endAs(now);
   };
   // what the end of `show` shows: { end, after }, as the player takes them
   function endFor(play, show) {
@@ -864,6 +880,7 @@ export function startWatching() {
       if (play.state !== 'ready' || (play.changed ?? 0) === changes || !readable(play.reel)) return;
       changes = play.changed ?? 0;
       player.takeScenes(readReel(play.reel, player.show.plays).scenes, local(play.clips));
+      endAs(play);
       root.dispatchEvent(new CustomEvent('reelline', { bubbles: true, detail: {} }));
     } catch { /* no internet for now: it plays again as it was */ }
   });
@@ -923,6 +940,7 @@ export function startWatching() {
       if (!('away' in holder.dataset)) openedMine(mine, { id, title: play.unsaid ? '' : play.title });   // to the top of Your reels, made here or not
       if (started) {
         player.takeReel(play.reel, local(play.clips), false);   // the last of Peter's lines, for a reel already playing, and what has been put right in it
+        if ((play.taught ?? null) !== (opened?.taught ?? null)) endAs(play);
       } else begin(play, false);
       for (const send of sends) send.hidden = false;
       // what kept its room under the reel while it was made comes now, as far as it is shown below (Save once kept.js has
@@ -930,7 +948,7 @@ export function startWatching() {
       for (const coming of document.querySelectorAll('.watch-foot [data-coming]:not(#watch-keep)')) { coming.hidden = true; delete coming.dataset.coming; }
       document.getElementById('watch-kept').hidden = false;
       // and whoever made it can change a line of it, once every line of it is read
-      if (own) startLines({ player, id, key: own.key, raw: play.reel, local });
+      if (own) startLines({ player, id, key: own.key, raw: play.reel, local, were: play.were, onChange: lineChanged });
       if (holder.dataset.here === 'on') {
         notes?.ready();
         const again = document.getElementById('watch-again');   // for whoever made it (site.css), in the room it kept
