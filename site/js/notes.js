@@ -1327,6 +1327,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   document.fonts?.ready.then(grow);
 
   // Enter makes the reel, as it sends in every chat box; Shift and Enter starts a new line, and so does Enter after a colon or a comma
+  let offWall = false;   // the question was pressed on the examples' wall (examples.js): this page was only on the way, so Back from the reel goes to the wall
   let pressedBy = 'button';   // how Make it was pressed, counted: the button, Enter, or a thing to try whose reel is ready (tried)
   const pressWithKeys = () => { pressedBy = 'enter'; make.click(); pressedBy = 'button'; };   // the press is taken at once, so it is told how
   box.addEventListener('keydown', (e) => {
@@ -1627,7 +1628,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       // on the home page Reelie may have it, and chews while it is made (feed.js): the page stays, and the box is ready for something else
       if (tellPage('boxbegun', answer)) { busy = false; says.textContent = ''; over(all); return; }
       addEventListener('pagehide', () => over(left), { once: true });
-      location.assign(answer.watch);
+      location[offWall ? 'replace' : 'assign'](answer.watch);
     } catch (err) {
       tellPage('boxunmade', err);
       if (err?.name === 'AbortError') {   // its X was pressed, which says so
@@ -1934,7 +1935,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     keep();
     const ready = await readyNow();
     if (busy || box.value.trim() !== words || !ready.includes(words)) return;
-    pressedBy = 'tried';
+    pressedBy = 'tried'; offWall = true;
     make.click();
     pressedBy = 'button';
   }

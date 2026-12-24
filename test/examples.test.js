@@ -97,21 +97,24 @@ describe('the examples page', () => {
 
 describe('a question on the wall', () => {
   /** A wall with one question on it, and what is heard and kept. */
-  function stand(run, { still = false } = {}) {
-    const heard = {}, kept = new Map(), drawn = [];
-    const one = { dataset: { asked: 'Why does popcorn pop?' }, matches: () => true, closest: (what) => (what === '.asked-one' ? one : null), querySelector: () => ({ after: () => drawn.push('film') }) };
-    const was = ['document', 'sessionStorage', 'fetch', 'requestAnimationFrame', 'cancelAnimationFrame', 'matchMedia', 'createImageBitmap'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
+  function stand(run, { still = false, saveData = false } = {}) {
+    const heard = {}, kept = new Map(), frames = [], canvas = { getContext: () => ({}), isConnected: false, remove() { canvas.isConnected = false; } };
+    const one = { dataset: { asked: 'Why does popcorn pop?', film: '0' }, matches: () => true, closest: (what) => (what === '.asked-one' ? one : null), querySelector: () => ({ after: () => { canvas.isConnected = true; } }) };
+    const watched = [];
+    const was = ['document', 'sessionStorage', 'fetch', 'requestAnimationFrame', 'cancelAnimationFrame', 'matchMedia', 'navigator', 'IntersectionObserver'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
     const set = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
     const fetched = [];
-    set('document', { createElement: () => ({ getContext: () => ({}), remove() {}, isConnected: false }), documentElement: { dataset: still ? { motion: 'off' } : {} } });
+    set('document', { readyState: 'complete', createElement: () => canvas, documentElement: { dataset: still ? { motion: 'off' } : {} } });
     set('sessionStorage', { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, value), removeItem: (key) => kept.delete(key) });
     set('fetch', async (url) => { fetched.push(url); throw new TypeError('Failed to fetch'); });
-    set('requestAnimationFrame', () => 1);
-    set('cancelAnimationFrame', () => {});
+    set('requestAnimationFrame', (step) => frames.push(step));
+    set('cancelAnimationFrame', () => { frames.length = 0; });
+    set('navigator', { connection: { saveData } });
+    set('IntersectionObserver', class { constructor(fn) { this.fn = fn; watched.push(this); } observe(target) { this.target = target; } });
     set('matchMedia', () => ({ matches: false, addEventListener() {} }));
     try {
-      startWall({ addEventListener: (type, fn) => { heard[type] = fn; } });
-      return run({ heard, one, fetched });
+      startWall({ addEventListener: (type, fn) => { heard[type] = fn; }, querySelectorAll: () => [one] });
+      return run({ heard, one, fetched, frames, watched });
     } finally {
       for (const [name, had] of was) { if (had) Object.defineProperty(globalThis, name, had); else delete globalThis[name]; }
     }
@@ -122,6 +125,19 @@ describe('a question on the wall', () => {
       heard.click({ target: one });
       assert.deepEqual(wordsAt(globalThis.sessionStorage, WALL_ASKED), ['Why does popcorn pop?']);
     });
+  });
+
+  it('is played once by itself as it comes to the middle of the screen, where nobody can point, and never where movement or data is to be kept down', () => {
+    stand(({ one, fetched, frames, watched: [watch] }) => {
+      assert.equal(watch.target, one);
+      watch.fn([{ target: one, isIntersecting: false }]);
+      assert.deepEqual([fetched, frames.length], [[], 0], 'nothing until it is there');
+      watch.fn([{ target: one, isIntersecting: true }]);
+      assert.deepEqual([fetched, frames.length], [['/site/art/wall-3.films'], 1], 'the small pack it is in, and no more');
+      watch.fn([{ target: one, isIntersecting: true }]);
+      assert.equal(frames.length, 1, 'not twice');
+    });
+    for (const quiet of [{ still: true }, { saveData: true }]) stand(({ watched }) => assert.equal(watched.length, 0), quiet);
   });
 
   it('asks for the films only once one is pointed at with a mouse, never for a finger, nor for whoever wants less movement', () => {

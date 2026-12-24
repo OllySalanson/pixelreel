@@ -1,5 +1,5 @@
 // The examples page (service/examples.mjs): a film on the wall plays, with no sound, while it is pointed at or has the keyboard, and stands still
-// again after. Pressed, its question goes to the box on the home page, which plays its reel (notes.js): no reel is made or played here.
+// again after; the big ones play once as they come to the middle of the screen. Pressed, its question goes to the box on the home page, which plays its reel (notes.js): no reel is made or played here.
 import { calm, onComfortChange } from './calm.js';
 import { FILM, momentOf, paintFilm, startFilms } from './films.js';
 import { lookAt } from './landscape.js';
@@ -7,25 +7,31 @@ import { paintReelie } from './letter.js';
 import { tabStorage } from './stored.js';
 import { keepWords, WALL_ASKED } from './unsent.js';
 
+/** How long a film takes to play once through, and how long one that is pointed at stands at its end before it goes round again. */
+const RUNS_MS = 4200, HOLDS_MS = 1700;
+
 export function startWall(wall) {
   const { films, load } = startFilms(), canvas = Object.assign(document.createElement('canvas'), { width: FILM.wide * 4, height: FILM.high * 4, className: 'asked-plays' });
   const g = canvas.getContext('2d');
   let on = null, frame = 0;
   const stop = () => { cancelAnimationFrame(frame); canvas.remove(); on = null; };
-  const play = (one) => {
+  /** Plays the film of `one`, round and round; with `then`, once, and `then` is told: its last moment is the still under it, so nothing jumps as it goes. */
+  const play = (one, then = null) => {
     if (on === one || calm()) return;
     stop();
     on = one;
-    load();
+    load(Number(one.dataset.film) + 1);
     let began = 0;
     const step = (now) => {
-      const film = films.find(({ words }) => words === one.dataset.asked);
+      if (on !== one) return;
+      const film = films[one.dataset.film];
       if (film?.strip) {
         began ||= now;
-        paintFilm(g, film, { x: 0, y: 0, w: canvas.width, h: canvas.height }, momentOf(now - began, film.frames, { holds: 1700 }));
+        if (then && now - began > RUNS_MS) { stop(); then(); return; }
+        paintFilm(g, film, { x: 0, y: 0, w: canvas.width, h: canvas.height }, momentOf(now - began, film.frames, { runs: RUNS_MS, ...(then ? {} : { holds: HOLDS_MS }) }));
         if (!canvas.isConnected) one.querySelector('img').after(canvas);
       }
-      if (on === one) frame = requestAnimationFrame(step);
+      frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);
   };
@@ -35,6 +41,25 @@ export function startWall(wall) {
   wall.addEventListener('focusin', (e) => { const one = oneOf(e); if (one?.matches(':focus-visible')) play(one); });
   wall.addEventListener('focusout', stop);
   wall.addEventListener('click', (e) => { const one = oneOf(e); if (one) keepWords(tabStorage(), WALL_ASKED, [one.dataset.asked]); });
+
+  // Nobody can point on a phone, and nobody knows to on a laptop. So each big one plays by itself, once, as it first comes to the middle of the screen: one
+  // at a time, the popcorn as the page opens. Never where movement or data is to be kept down
+  const inMiddle = new Set(), seen = new WeakSet();
+  const next = () => {
+    const [one] = inMiddle;
+    if (on || !one) return;
+    inMiddle.delete(one); seen.add(one);
+    play(one, next);
+  };
+  const wake = () => {
+    if (calm() || navigator.connection?.saveData) return;
+    const watch = new IntersectionObserver((all) => {
+      for (const { target, isIntersecting } of all) { const one = target.closest('.asked-one'); if (isIntersecting && !seen.has(one)) inMiddle.add(one); else inMiddle.delete(one); }
+      next();
+    }, { rootMargin: '-30% 0px' });
+    for (const img of wall.querySelectorAll('.asked-big .asked-one img')) watch.observe(img);
+  };
+  if (document.readyState === 'complete') wake(); else addEventListener('load', wake, { once: true });
 }
 
 /** Reelie, on top of the wall: he looks where the mouse or a finger is, and after a while at whoever is there. */

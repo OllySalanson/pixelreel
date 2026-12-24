@@ -30,7 +30,7 @@ const YOURS_AFTER = 3;
 
 export function wallHtml({ ask = '/#make' } = {}) {
   const { asked, big } = fullWall(DRAWN), isBig = new Set(bigOnes(asked, big));
-  const films = asked.map((words, i) => `<li${isBig.has(words) ? ' class="asked-big"' : ''}><a class="asked-one" href="${ask}" data-asked="${escapeHtml(words)}"><img src="/site/art/film-${filmOf(words).name}.png" width="107" height="61" alt=""${i > 23 ? ' loading="lazy"' : ''}><span>${escapeHtml(words)}</span></a></li>`);
+  const films = asked.map((words, i) => `<li${isBig.has(words) ? ' class="asked-big"' : ''}><a class="asked-one" href="${ask}" data-asked="${escapeHtml(words)}" data-film="${WALL.findIndex((film) => film.words === words)}"><img src="/site/art/film-${filmOf(words).name}.png" width="107" height="61" alt=""${i > 23 ? ' loading="lazy"' : ''}><span>${escapeHtml(words)}</span></a></li>`);
   films.splice(YOURS_AFTER, 0, `<li class="asked-big asked-yours"><a href="${ask}"><span class="asked-line">What about you?</span><strong class="btn btn-gold">Ask your own</strong></a></li>`);
   return `<ul class="asked-wall">\n    ${films.join('\n    ')}\n  </ul>`;
 }
