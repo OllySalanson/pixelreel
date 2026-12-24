@@ -3966,11 +3966,12 @@ device takes it off again). Delete it stands beside that and asks once (`startAw
 reel there to be rid of it.
 
 **Leave now** (`site/js/leave.js`, 24 Dec 2026) stands beside who to ring where whoever hurts somebody may come into the room, or have the phone next (`LEAVES` in
-`site/js/trouble-lines.js`: a child, home, somebody cared for, rape, being threatened). Closing the tab left the reel in the browser's history, to be opened and watched by
+`site/js/trouble-lines.js`: a child, home, somebody cared for, rape, somebody whose boss keeps their passport). Closing the tab left the reel in the browser's history, to be opened and watched by
 whoever looked there. One press, or Shift three times, as on the government's own services: the page is blank before anything else is done, the sound stops, what was
 typed goes from every tab, the reel made here is deleted with its key by an asking that outlives the page (`keepalive`), and the weather takes its place in the tab, so
 Back does not come to it. What it does is said under it, as it deletes. It opens nothing of the BBC's before it is pressed, and sends no word of where it came from. Not
-over "die" or "low", where nobody should be hurried off. Further down the page the key alone stays at the top of the screen.
+over "die" or "low", where nobody should be hurried off. Further down the page the key alone stays at the top of the screen, and over a phone's keyboard it folds into the card's corner (`is-up`, `raise` in `site/js/notes.js`), so that
+999 and the first number show as they did. Every note of the reel's number goes too: the list, the tab's, what was counted and what is kept for no internet.
 
 Words typed and not sent are kept in the tab they were typed in and nowhere on the device (`TAB_WORDS_AT`, `site/js/unsent.js`): the page loaded again, another page and
 Back, and signing in still have them, and they go as the tab is closed, as somebody signs out anywhere in that browser, or in a day. While the box says who to ring
