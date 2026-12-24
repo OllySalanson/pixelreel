@@ -1658,6 +1658,11 @@ describe('waiting for a reel that is being made', () => {
       assert.ok(made[0].notes[1].at > made[0].notes[0].at);
       mock.timers.tick(1500);
       assert.ok(made[0].closed, 'and the sound is let go');
+      // and none where the sound was turned off, for that reel or any before it: it rang out all the same (24 Dec 2026)
+      const page = globalThis.document;
+      globalThis.document = { documentElement: { dataset: { sound: 'off' } } };
+      try { chime(Sound); } finally { if (page === undefined) delete globalThis.document; else globalThis.document = page; }
+      assert.equal(made.length, 1, 'no chime with the sound off');
     } finally {
       mock.timers.reset();
     }
