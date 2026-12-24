@@ -98,7 +98,7 @@ export const ADD_LOGO = 'Your logo is not in it yet. Choose it under Your name a
 /** What it says, to whoever made it, of each thing asked for that was not done (cannotSays). */
 const CANNOT_SAYS = {
   addlogo: ADD_LOGO,
-  photo: 'We cannot show your photo in a reel yet. We read it, and draw our own pictures.',
+  photo: 'We cannot show a picture of your own in a reel yet. We draw them all.',
   music: 'We cannot put music in a reel yet.',
   ownvoice: 'We cannot use your own voice yet. The voice key on the home page has ours.',
   long: 'We cannot make a reel that long yet. None is over four minutes.',
