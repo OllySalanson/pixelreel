@@ -59,7 +59,7 @@ import { voiceHold } from './money.mjs';
 import { countsFromNow, markFor, MARKS, needsReel, weakness, wontPlay } from './older.mjs';
 import { EVERYWHERE, reaches, spotOf } from './reach.mjs';
 import { troubleIn } from '../site/js/trouble.js';
-import { BusyError, factsStand, FILMED_WITH, HANDED, languageName, READING, readerOf } from './reels.mjs';
+import { BusyError, factsStand, FILM_KINDS, FILMS, HANDED, languageName, READING, readerOf } from './reels.mjs';
 import { oneQuestion } from './try.mjs';
 
 const hex = (text) => createHash('sha256').update(text).digest('hex');
@@ -227,7 +227,7 @@ export class Saved {
     this.unwritten = new Map();   // and those the file of them (INDEX) is yet to be told of: key to entry, or null (note())
     this.noting = null;       // the file being written, the last change after the others (note())
     this.meant = new Map();   // a question, tidied, that was found to mean the same as a kept one: that one's key
-    this.offers = new Map();  // the things to try kept for each place, as last read: { at, list } (offered())
+    this.offers = new Map();  // the things to try kept for each place, as last read: { at, list, kept } (offered(), lengths())
   }
 
   /**
@@ -541,12 +541,12 @@ export class Saved {
 
   /**
    * A reel from the copy or reading of kept `entry` at `at` just as it is, `of` being what is known of it (Reels.adopt). Where that
-   * has no video, as one kept from a reel that ends with its maker's own name has not, the one now made of this reel is kept with
+   * has no video for it (for a phone, no upright one), as one kept from a reel that ends with its maker's own name has not, the one now made of this reel is kept with
    * it, so that it is drawn once and not for everybody who asks.
    */
   async handOut(entry, at, of, options) {
     const given = await this.reels.adopt(at, of, options);
-    if (given?.video === 'queued' && !given.end) this.afterwards(() => this.addVideo(given.id, entry, at), "a kept reel's video could not be kept with it");
+    if (given && FILM_KINDS.some((kind) => given[kind] === 'queued') && !given.end) this.afterwards(() => this.addVideo(given.id, entry, at), "a kept reel's video could not be kept with it");
     return given;
   }
 
@@ -806,21 +806,29 @@ export class Saved {
     const at = this.now(), memo = this.offers.get(place);
     if (memo && at - memo.at < OFFERED_MS) return memo.list;
     if (this.offers.size >= 300) this.offers.clear();   // one for each place there is, at most
-    const list = readEach(this.examples, async (question) => ((await this.offering(question, place)) ? question : null))
+    const kept = readEach(this.examples, async (question) => { const entry = await this.offering(question, place); return entry ? [question, entry.seconds] : null; })
       .then((all) => all.filter(Boolean))
       .catch((err) => {
         this.log(`saved: the things to try that are kept could not be read: ${err.stack ?? err}`);
         this.offers.delete(place);
         return null;
       });
-    this.offers.set(place, { at, list });
+    const list = kept.then((all) => all?.map(([question]) => question) ?? null);
+    this.offers.set(place, { at, list, kept });
     return list;
   }
 
-  /** True if a thing to try, `question`, is kept for `place` (offered()): as found() would look, the reel itself aside. */
+  /** How long each of those is, in seconds, by its question (a Map), as its picture on the examples' wall says; null if they could not be read. */
+  async lengths(place = null) {
+    await this.offered(place);
+    const all = await this.offers.get(place)?.kept;
+    return all ? new Map(all) : null;
+  }
+
+  /** What is kept of a thing to try, `question`, for `place` (offered()), or null: as found() would look, the reel itself aside. */
   async offering(question, place) {
     const entries = await Promise.all([...new Set([place, UK, EVERYWHERE])].map((where) => this.kept(question, where)));
-    return entries.some((entry) => entry && isFor(entry, place, question) && !this.faultOf(entry));
+    return entries.find((entry) => entry && isFor(entry, place, question) && !this.faultOf(entry)) ?? null;
   }
 
   /**
@@ -990,17 +998,21 @@ export class Saved {
   }
 
   /**
-   * Puts the video of reel `id` with the copy kept of it for `entry` (in `at`, the copy itself unless said), once it is made:
+   * Puts the video of reel `id`, and its upright one, whichever it has, with the copy kept of it for `entry` (in `at`, the copy itself unless said), once it is made:
    * the copy is handed out from the moment it can be played, as in a rush a video nobody is waiting for is made long after.
    * In place of the one it has, where that is from before its scenes were drawn again (FILMED_WITH in reels.mjs).
    */
   async addVideo(id, entry, at = `${SAVED}/${entry.key}/${entry.at}`) {
-    const raw = await this.reels.written(id), drawn = raw && this.reels.drawnMark(raw), has = (await this.store.size(`${at}/video.mp4`)) !== null;
-    if (has && (!drawn || String(await this.store.get(`${at}/${FILMED_WITH}`)) === drawn)) return;
-    const bytes = await this.reels.lendVideo(id);
-    if (!bytes || (await this.entryAt(entry.key))?.at !== entry.at) return;   // another took its place meanwhile
-    await this.store.put(`${at}/video.mp4`, bytes);
-    if (drawn) await this.store.put(`${at}/${FILMED_WITH}`, drawn);   // after the video: one without it is only made again
+    const raw = await this.reels.written(id), drawn = raw && this.reels.drawnMark(raw);
+    for (const [kind, { file, mark }] of Object.entries(FILMS)) {
+      if (!(await this.reels.filmed(id, kind))) continue;
+      if ((await this.store.size(`${at}/${file}`)) !== null && (!drawn || String(await this.store.get(`${at}/${mark}`)) === drawn)) continue;
+      const bytes = await this.reels.lendVideo(id, kind);
+      if (!bytes) continue;
+      if ((await this.entryAt(entry.key))?.at !== entry.at) return;   // another took its place meanwhile
+      await this.store.put(`${at}/${file}`, bytes);
+      if (drawn) await this.store.put(`${at}/${mark}`, drawn);   // after the video: one without it is only made again
+    }
   }
 
   /** Reel `id` once it is recorded and, if `filmed`, its video is made, or has failed, or has gone: its status, or null. */

@@ -10,10 +10,11 @@ import { fitCanvas } from './player.js';
 import { lengthWords, loadReel, posterName } from './reels.js';
 import { createKit, H, W } from '../../src/kit.js';
 
-const FRAME_MS = 50;
+const FRAME_MS = 44;   // about 20 a second, on the screen's own beat (test/beat.test.js)
 const HOLD_MS = 1600;   // how long a looping picture rests, finished, before starting again
 const BEAT_MS = 400;    // how long a picture shows its place alone before the first thing in it appears
 const LOOK_MS = 3000;   // how far into a scene to look for that
+const TURN_MS = 5;      // and how long it may look before the page has its turn: a thumb may be sliding it
 
 /**
  * How long a scene opens on its place alone, in ms, before the first thing in it appears. A scene
@@ -22,11 +23,14 @@ const LOOK_MS = 3000;   // how far into a scene to look for that
  * phone, Maureen: How it works' first step). `look(ms)` gives the scene's pixels at `ms`, four
  * numbers to one; a frame has something new in it once more than one in 200 of its pixels has
  * changed from the first, more than a twinkling star or a drifting cloud change. Where the place
- * itself moves more than that (the sea), or something is there from the start, it is 0.
+ * itself moves more than that (the sea), or something is there from the start, it is 0. It can be thirty
+ * pictures, so `turn` is waited for between one and the next: all in one go, they held a sliding page
+ * still for a quarter of a second on a slow phone (24 Dec 2026).
  */
-export function leadIn(look, span, step = 100) {
+export async function leadIn(look, span, turn = () => {}, step = 100) {
   const first = look(0);
   for (let ms = step; ms < Math.min(span, LOOK_MS); ms += step) {
+    await turn();
     const now = look(ms);
     let changed = 0;
     for (let i = 0; i < now.length; i += 4) {
@@ -37,17 +41,27 @@ export function leadIn(look, span, step = 100) {
   return 0;
 }
 
+/** Gives the page its turn whenever `ms` have gone by since it last had one. */
+export function turns(ms, now = () => performance.now(), wait = () => new Promise((done) => setTimeout(done, 0))) {
+  let since = now();
+  return async () => {
+    if (now() - since < ms) return;
+    await wait();
+    since = now();
+  };
+}
+
 /** How much of `shot`'s scene to pass over at its start: all but a beat of what it shows its place alone. */
-function leadOf(shot) {
+async function leadOf(shot) {
   const sample = document.createElement('canvas');
   sample.width = W; sample.height = H;
   const g = sample.getContext('2d', { willReadFrequently: true }), px = createKit(g);
-  const look = (ms) => {
+  const { scene } = shot, look = (ms) => {
     g.clearRect(0, 0, W, H);
-    try { shot.scene.draw(ms / 1000, px, shot.scene); } catch { /* draw() says so when it is drawn for real */ }
+    try { scene.draw(ms / 1000, px, scene); } catch { /* draw() says so when it is drawn for real */ }
     return g.getImageData(0, 0, W, H).data;
   };
-  return Math.max(0, leadIn(look, shot.span) - BEAT_MS);
+  return Math.max(0, await leadIn(look, shot.span, turns(TURN_MS)) - BEAT_MS);
 }
 
 function makeShot(canvas) {
@@ -60,6 +74,12 @@ function makeShot(canvas) {
   shot.px = createKit(shot.g);
   return shot;
 }
+
+/**
+ * When a shot that began at `from` should have begun, now that it is known to have `lead` ms to pass over. Up to there it
+ * shows only its place, so it is moved straight on to it, and one that has got further already goes on from where it is.
+ */
+export const movedOn = (from, lead, now) => (from === null ? null : from + Math.min(lead, now - from));
 
 /** Draws the shot's scene `ms` into it; `still`, as a picture that is held (px.still in src/kit.js). */
 function draw(shot, ms, still = false) {
@@ -169,8 +189,9 @@ export function startShots(scope = document) {
             // it lasts as long as it says it does; no scene of it is passed over
             Object.assign(shot, { scenes: reel.scenes, spans: line.spans, total: line.total, still: i, first: true, from: performance.now() });
           } else {
-            shot.lead = leadOf(shot);
+            // it starts at once, and is moved on to the first thing in it as soon as that is found
             if (!shot.hover) shot.from = performance.now();
+            leadOf(shot).then((lead) => { shot.from = movedOn(shot.from, lead, performance.now()); shot.lead = lead; });
           }
           rest(shot);
           tick();
@@ -204,7 +225,7 @@ export function startShots(scope = document) {
     loadReel(el.dataset.length).then(({ line }) => {
       el.textContent = lengthWords(line.total);
       const poster = el.closest('.poster');   // and its poster's name says so too (posterName)
-      poster?.setAttribute('aria-label', posterName(poster.querySelector('.poster-title').textContent, poster.querySelector('.poster-kind').textContent, el.textContent));
+      poster?.setAttribute('aria-label', posterName(poster.querySelector('.poster-title').textContent, poster.querySelector('.poster-kind')?.textContent ?? '', el.textContent));
     }).catch(() => {});
   }
 }

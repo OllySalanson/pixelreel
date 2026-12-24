@@ -10,7 +10,8 @@ import { Reels } from '../service/reels.mjs';
 import { createService } from '../service/server.mjs';
 import { EMBED_POLICY, embedPage, SITE_POLICY, sitePolicy } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { embedState } from '../site/js/embed.js';
+import { embedState, takeTurns } from '../site/js/embed.js';
+import { hush } from '../site/js/player.js';
 import { EMBED_HEIGHT, EMBED_WIDTH, embedCode, websiteWords } from '../site/js/website.js';
 
 const ID = 'G-MJV7K1QL78';
@@ -35,6 +36,16 @@ describe('the lines for another website', () => {
     assert.doesNotMatch(code, /<script/, 'no script, which many websites will not take');
   });
 
+  it('are never the shape of a video, in which the picture has all that a line of words and one row of keys leave', () => {
+    // a website that gives the frame a video's shape gets the other layout (site.css): the lines' own frame, at any width, must not
+    const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8'), [, wide, tall] = /@media \(min-aspect-ratio: (\d+)\/(\d+)\) \{\n {2}\.embed-in \{/.exec(css);
+    for (let w = 220; w <= EMBED_WIDTH; w += 10) {
+      const high = Math.max(...EMBED_HEIGHT.slice(4, -1).split(', ').map((sum) => { const [, a, x, does, b, y] = /^([\d.]+)(cqw|px) ([+-]) ([\d.]+)(cqw|px)$/.exec(sum), of = (n, unit) => (unit === 'cqw' ? (n * w) / 100 : Number(n)); return of(a, x) + (does === '+' ? 1 : -1) * of(b, y); }));
+      assert.ok(w / high < wide / tall, `${w} wide it is ${Math.round(high)} tall`);
+    }
+    for (const [w, h] of [[480, 270], [560, 315], [640, 360], [800, 450], [360, 300], [400, 300]]) assert.ok(w / h >= wide / tall, `${w} x ${h} is a video's shape`);
+  });
+
   it('keep a name that could break them inside its quotes', () => {
     const code = embedCode('https://pixelreel.pro', 'abcdefghijklmnopqrstuv', 'Fish & "chips" <b>');
     assert.match(code, / title="Fish &amp; &quot;chips&quot; &lt;b&gt;, a pixel reel" /);
@@ -49,6 +60,20 @@ describe('the lines for another website', () => {
 });
 
 describe('a reel in another website\'s frame', () => {
+  it('is quiet once another on the same page begins, each in a frame of its own', () => {
+    const all = [];
+    class Channel {   // what one frame says, the others hear, and not itself
+      constructor(name) { this.name = name; all.push(this); }
+      postMessage(data) { for (const c of all) if (c !== this && c.name === this.name) c.onmessage?.({ data }); }
+    }
+    const paused = [], frame = (name) => { const player = { pause: () => paused.push(name) }; takeTurns(player, Channel); return player; };
+    const first = frame('first');
+    frame('second');
+    hush(first);   // as a reel does as it begins: here both frames' own talkers are on the one page of the test, so each is told by the other
+    assert.deepEqual([...new Set(paused)].sort(), ['first', 'second']);
+    assert.doesNotThrow(() => takeTurns(first, class { constructor() { throw new Error('SecurityError'); } }), 'a frame that may not speak to others');
+    assert.doesNotThrow(() => takeTurns(first, null), 'an older browser, with no such thing');
+  });
   it('plays a reel that is made, and says why one does not play', () => {
     assert.deepEqual(embedState({ state: 'ready', reel: TEA }), { state: 'ready' });
     assert.equal(embedState({ state: 'gone' }).sign, 'THIS REEL HAS GONE');
@@ -125,6 +150,16 @@ describe('the frame over HTTP', () => {
     assert.equal(gone.status, 404);
     assert.equal(gone.headers.get('content-security-policy'), EMBED_POLICY);
     assert.match(await gone.text(), /data-embed="AAAAAAAAAAAAAAAAAAAAAA"/);
+  });
+
+  it('has it in Send it\'s panel alone under a reel made of somebody\'s own letter, from the first, and under a question\'s or a page\'s as before', async () => {
+    const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
+    assert.match(css, /\n\.watch-in\[data-own-paper\] > \.watch-foot > \.row > button\[data-website\] \{ display: none !important; \}/);
+    for (const [what, own] of [['picture', true], ['document', true], ['writing', true], ['question', false], ['page', false], [null, false]]) {
+      const begun = await reels.begin('Your reel', what ? { from: { what } } : {}), html = await (await fetch(`${at}/r/${begun.id}`)).text();
+      assert.equal(/id="watch"[^>]* data-own-paper/.test(html), own, String(what));
+      assert.match(html, /<button type="button" data-send-by="website" hidden>/, 'the panel has it still');
+    }
   });
 
   it('keeps Put it on my website out of sight while the reel is made', async () => {

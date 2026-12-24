@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { sitePage } from '../service/site.mjs';
 import { describe, it, mock } from 'node:test';
 import { DOCX_TYPE, GivenError, HOUR_SAYS, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, TEXT_MAX } from '../site/js/given.js';
-import { keepWords, SIGN_IN_KEEP_MS, WANTED } from '../site/js/unsent.js';
+import { claimWanted, keepWords, SIGN_IN_KEEP_MS, tabWord, WALL_ASKED, WANTED, wordsAt } from '../site/js/unsent.js';
 import { INSTEAD_LINK } from '../site/js/watch.js';
 import { ASIDE_SAYS, peekOf, riseOf, standsOver, FINISH_MOST, QUIET_MOST, sentFile, ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, failedSays, KEPT_SAYS, READY_TITLE, FILE_SAYS, fitIn, FILES_SAY, grownTo, keptAs, linkCameIn, linkLook, linkName, loneLink, MORE_MS, moreAbout, MOST_LINES, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, PAUSED_HREF, pausedLink, READY_LINK, readyHref, readNotes, rememberPassed, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn, dropWanted, keepWanted, takeWanted, broughtOn, keepShort, NOTHING_HEARD, heardWords, piecesAreFinal } from '../site/js/notes.js';
 import { MORE_SAYS } from '../site/js/given.js';
@@ -387,7 +387,7 @@ describe('the box', () => {
     const privacy = (other) => sitePage('privacy', 'https://pixelreel.pro', { values: { here: 'on' }, other }).replace(/\s+/g, ' ');
     for (const other of [null, 'meta/muse-ember-1.1']) {
       assert.match(privacy(other), /runs Claude, the AI that writes and checks reels\./);
-      assert.match(privacy(other), /A photo, a file or a recording of you speaking is never kept\./);
+      assert.match(privacy(other), /A photo, a file, a recording of you speaking and a page you link to are never kept\./);
     }
     // under its name, each sentence whole, and read before its X
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
@@ -1289,6 +1289,84 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     }
   });
 
+  it('plays the question pressed on the wall of them, once, and only where it is kept ready', async () => {
+    const { startMaking } = await import('../site/js/notes.js');
+    const words = 'Why does popcorn pop?';
+    for (const ready of [true, false]) {
+      const asked = [], page = doorHome({ fetch: async (url, init) => { if (init?.method === 'POST') asked.push(JSON.parse(init.body)); else if (url === '/try?ready') return Response.json({ ready: ready ? [words] : [] }); throw new TypeError('Failed to fetch'); } });
+      try {
+        Object.assign(page.parts.mynotes, { hasAttribute: (name) => name === 'data-first', closest: (what) => (what === '[data-here]' ? { dataset: { here: 'on' } } : null) });
+        globalThis.document.querySelector = () => null;
+        page.parts['mynotes-make'].click = () => page.press();
+        keepWords(globalThis.sessionStorage, WALL_ASKED, [words, 'why-does-popcorn-pop']);
+        const root = globalThis.document.documentElement;
+        root.dataset.way = 'wall';   // as boot.js has it
+        startMaking();
+        assert.equal(page.parts['mynotes-box'].value, words, 'it is in the box at once');
+        assert.deepEqual(wordsAt(globalThis.sessionStorage, WALL_ASKED), [], 'and gone from the tab, so the page opened again plays nothing');
+        for (let n = 0; ready && !asked.length && n < 300; n++) await new Promise((done) => { setTimeout(done, 10); });
+        if (!ready) await new Promise((done) => { setTimeout(done, 40); });
+        assert.deepEqual(asked.map((body) => body.notes), ready ? [[words]] : [], ready ? 'played' : 'one that would be made anew waits for a press');
+        for (let n = 0; root.dataset.way && n < 100; n++) await new Promise((done) => { setTimeout(done, 10); });
+        assert.equal(root.dataset.way, undefined, 'and the page is in sight again where the reel does not come');
+      } finally {
+        page.put();
+      }
+    }
+  });
+
+  it('plays one pressed on the home page\'s own part of that wall from there, and has the box in sight where its reel does not come', async () => {
+    // a link to the box on the page it is on only brought the box into sight: the question was kept, and nothing asked it (24 Dec 2026)
+    const { startMaking } = await import('../site/js/notes.js');
+    const words = 'How do you open a stuck jar?', link = { href: 'https://reels.example/#make', dataset: { asked: words, still: 'how-do-you-open-a-stuck-jar' }, closest: (what) => (what === 'a[href]' ? link : null) };
+    for (const [ready, plain] of [[true, true], [false, true], [true, false]]) {
+      const asked = [], page = doorHome({ fetch: async (url, init) => { if (init?.method === 'POST') asked.push(JSON.parse(init.body)); else if (url === '/try?ready') return Response.json({ ready: ready ? [words] : [] }); throw new TypeError('Failed to fetch'); } });
+      try {
+        let click = null, prevented = 0, focused = 0;
+        Object.assign(page.parts.mynotes, { hasAttribute: (name) => name === 'data-first', closest: (what) => (what === '[data-here]' ? { dataset: { here: 'on' } } : null), scrollIntoView() {} });
+        page.parts['mynotes-box'].focus = () => { focused += 1; };
+        globalThis.document.addEventListener = (type, fn) => { if (type === 'click') click = fn; };
+        globalThis.innerHeight = 800;
+        page.parts['mynotes-make'].click = () => page.press();
+        startMaking();
+        const root = globalThis.document.documentElement;
+        keepWords(globalThis.sessionStorage, WALL_ASKED, [words, link.dataset.still]);   // as examples.js has it
+        click({ target: link, button: 0, ctrlKey: !plain, preventDefault: () => { prevented += 1; } });
+        if (!plain) { assert.deepEqual([prevented, root.dataset.way], [0, undefined], 'opened in a tab of its own, nothing happens here'); continue; }
+        assert.deepEqual([prevented, root.dataset.way, page.parts['mynotes-box'].value, focused], [1, 'wall', words, 0], 'in the dark at once, with its still, and in the box');
+        assert.deepEqual(wordsAt(globalThis.sessionStorage, WALL_ASKED), [], 'and never asked again as the page is opened again');
+        for (let n = 0; root.dataset.way && n < 300; n++) await new Promise((done) => { setTimeout(done, 10); });
+        assert.deepEqual(asked.map((body) => body.notes), ready ? [[words]] : [], ready ? 'played' : 'one that would be made anew waits for a press');
+        assert.deepEqual([root.dataset.way, focused], [undefined, 1], 'the box is in sight, far above the wall, with what became of it');
+      } finally {
+        page.put();
+        delete globalThis.innerHeight;
+      }
+    }
+  });
+
+  it('has the keyboard as somebody with a mouse is sent to it from another page, and not on a phone or as the page is only opened', async () => {
+    const { startMaking } = await import('../site/js/notes.js');
+    for (const [hash, hover, takes] of [['#make', true, 1], ['#make', false, 0], ['', true, 0], ['#ready', true, 0]]) {
+      const page = doorHome(), was = Object.getOwnPropertyDescriptor(globalThis, 'matchMedia');
+      let focused = 0;
+      try {
+        Object.assign(page.parts.mynotes, { hasAttribute: (name) => name === 'data-first', closest: (what) => (what === '[data-here]' ? { dataset: { here: 'on' } } : null), scrollIntoView() {} });
+        page.parts['mynotes-box'].focus = () => { focused += 1; };
+        globalThis.document.querySelector = () => null;
+        Object.assign(globalThis.location, { hash });
+        globalThis.innerHeight = 800;
+        Object.defineProperty(globalThis, 'matchMedia', { value: (what) => ({ matches: what === '(hover: hover)' && hover, addEventListener() {} }), configurable: true, writable: true });
+        startMaking();
+        assert.equal(focused, takes, `${hash}, ${hover ? 'a mouse' : 'a finger'}`);
+      } finally {
+        delete globalThis.innerHeight;
+        if (was) Object.defineProperty(globalThis, 'matchMedia', was); else delete globalThis.matchMedia;
+        page.put();
+      }
+    }
+  });
+
   // free-to-paying F7, 23 Dec 2026: where the browser button is asked to sign in, it opens the box with its page in it
   it('puts the page the browser button hands over in the box, for a press, and takes it out of the address', async () => {
     const { handedOver, startMaking } = await import('../site/js/notes.js');
@@ -1312,7 +1390,7 @@ describe('the box with the front door on, on a phone\'s signal', () => {
         assert.deepEqual(asked, [], 'nothing is made until Make it is pressed');
         assert.deepEqual(addresses, sent[0] === tea ? ['/#make'] : [], 'opened again, it is not put back');
         await page.press();
-        await new Promise((done) => { setTimeout(done, 20); });
+        for (let n = 0; !asked.length && n < 300; n++) await new Promise((done) => { setTimeout(done, 10); });   // until it is asked for: 20 ms was not always enough on a busy machine
         assert.deepEqual(asked.map((body) => body.notes), [sent], `${hash} over ${kept}`);
       } finally {
         delete globalThis.history;
@@ -1633,13 +1711,15 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     const { keepWanted, startNotes } = await import('../site/js/notes.js'), asked = [];
     const page = doorHome({ fetch: async (url, init) => { if (init?.method === 'POST' && url === '/try') asked.push(JSON.parse(init.body).notes); throw new TypeError('Failed to fetch'); } });
     try {
-      keepWanted(globalThis.localStorage, 'make', { notes: ['Why do cats purr?'], own: storage() });   // in the tab they pressed it in
+      const own = storage();   // the tab they pressed it in
+      keepWanted(globalThis.localStorage, 'make', { notes: ['Why do cats purr?'], own });
       startNotes('make', { first: true }).ready();
       const signedIn = async (here) => { for (const fn of page.heard['window:pixelreel-account']) fn({ detail: { signedIn: true, here } }); await new Promise((done) => { setTimeout(done, 20); }); };
       page.parts['mynotes-add'].requestSubmit = () => page.press();
       page.parts.mynotes.getAttribute = () => null;
       await signedIn(false);
       assert.deepEqual([asked, page.parts['mynotes-box'].value], [[], ''], 'another tab that hears of it does nothing');
+      claimWanted(tabWord(own), globalThis.localStorage);   // by the link, which has that tab's word (door.js)
       await signedIn(true);
       await until(() => asked.length);   // a busy computer is longer than a moment over it
       assert.deepEqual([asked, page.parts['mynotes-box'].value], [[['Why do cats purr?']], 'Why do cats purr?']);
@@ -2544,54 +2624,82 @@ describe('Make it, pressed beside a reel by somebody whose new reels are all mad
 
 describe('Make it, pressed by somebody who must sign in first', () => {
   const notes = ['why is the sky blue'];
+  // they press Make it in one tab, and sign in there, or by the link of an email asked for there, in a tab of its own
+  const pressed = (how = {}) => { const kept = storage(), own = storage(); keepWanted(kept, 'make', { notes, own, now: 1000, ...how }); return { kept, own }; };
+  const byLink = ({ kept, own }) => { const opened = storage(); claimWanted(tabWord(own), kept, opened); return opened; };
+
   it('has their reel made once they are in, once, in the box they pressed it in', () => {
-    const kept = storage(), own = storage();
-    keepWanted(kept, 'make', { notes, own, now: 1000 });
-    assert.equal(takeWanted(kept, 'abcdefghijklmnopqrstuv', { notes, own, now: 2000 }), null, 'not in another box');
-    assert.deepEqual(takeWanted(kept, 'make', { notes, own, now: 2000 }), { notes });
-    assert.equal(takeWanted(kept, 'make', { notes, own, now: 2000 }), null, 'nor again');
+    const { kept, own } = pressed();
+    assert.equal(takeWanted(kept, 'make', { notes, own, here: true, now: 2000 }), null, 'not before');
+    claimWanted(null, kept, own);
+    assert.equal(takeWanted(kept, 'abcdefghijklmnopqrstuv', { notes, own, here: true, now: 2000 }), null, 'not in another box');
+    assert.deepEqual(takeWanted(kept, 'make', { notes, own, here: true, now: 2000 }), { notes });
+    assert.equal(takeWanted(kept, 'make', { notes, own, here: true, now: 2000 }), null, 'nor again');
+  });
+
+  // 24 Dec 2026: what one had typed on the family's computer, and left, was made into a reel for the next to sign in there, and opened in front of them
+  it('is thrown away as anybody else signs in on the same computer, whether its own tab is open still or not', () => {
+    const { kept, own } = pressed(), theirs = storage();
+    claimWanted(null, kept, theirs);
+    assert.equal(kept.getItem(WANTED), null);
+    assert.equal(takeWanted(kept, 'make', { notes: [], own: theirs, here: true, now: 2000 }), null);
+    assert.equal(takeWanted(kept, 'make', { notes, own, now: 2000 }), null, 'nor made in the tab it was left in, for whoever is in now');
+    const again = pressed();
+    claimWanted('another', again.kept, theirs);
+    assert.equal(again.kept.getItem(WANTED), null, 'by the link of an email asked for somewhere else too');
+    const unclaimed = pressed();
+    assert.equal(takeWanted(unclaimed.kept, 'make', { notes: [], own: theirs, here: true, now: 2000 }), null, 'and never without a word said for it');
   });
 
   // real life F6, 24 Dec 2026: with the front page open in another tab, that one heard first that they were in, and took it with nothing in its box
   it('leaves it to the tab they pressed it in, whatever other tab hears first that they are in', () => {
-    const kept = storage(), own = storage();
-    keepWanted(kept, 'make', { notes, own, now: 1000 });
+    const { kept, own } = pressed();
+    claimWanted(null, kept, own);
     for (const other of [{ notes: [] }, { notes }, { notes: ['something else'] }, { notes, own: storage() }]) assert.equal(takeWanted(kept, 'make', { own: null, ...other, now: 2000 }), null, JSON.stringify(other));
     assert.deepEqual(takeWanted(kept, 'make', { notes, own, here: false, now: 2000 }), { notes });
   });
 
   it('gives it to the tab the email\'s link opened, whose box is empty, with what it was pressed for; and not to one with other words', () => {
     // what is typed is kept only in its own tab, so this is how the one the link opens has it (24 Dec 2026)
-    const kept = storage(), own = storage();
-    keepWanted(kept, 'make', { notes, own, now: 1000 });
-    assert.equal(takeWanted(kept, 'make', { notes: ['something else'], own: storage(), here: true, now: 2000 }), null);
-    assert.deepEqual(takeWanted(kept, 'make', { notes: [], own: storage(), here: true, now: 2000 }), { notes });
+    const { kept, own } = pressed(), opened = byLink({ kept, own });
+    assert.equal(takeWanted(kept, 'make', { notes: ['something else'], own: opened, here: true, now: 2000 }), null);
+    assert.deepEqual(takeWanted(kept, 'make', { notes: [], own: opened, here: true, now: 2000 }), { notes });
     assert.equal(takeWanted(kept, 'make', { notes, own, now: 2000 }), null, 'nor again, in the tab that waited for the number too');
     keepWanted(kept, 'make', { notes, own, now: 1000 });
+    byLink({ kept, own });
     assert.deepEqual(takeWanted(kept, 'make', { notes, own: storage(), here: true, now: 2000 }), { notes }, 'nor lost where they had typed it there again');
   });
 
-  it('goes by the words alone in a browser that keeps nothing for a tab', () => {
-    const kept = storage();
-    keepWanted(kept, 'make', { notes, now: 1000 });
-    assert.equal(takeWanted(kept, 'make', { notes: [], now: 2000 }), null);
-    assert.deepEqual(takeWanted(kept, 'make', { notes, now: 2000 }), { notes });
+  it('goes by the same email for whatever they ask in that tab next', () => {
+    const { kept, own } = pressed(), word = tabWord(own);
+    keepWanted(kept, 'make', { notes: ['why is the sea salty'], own, now: 1500 });
+    const opened = storage();
+    claimWanted(word, kept, opened);
+    assert.deepEqual(takeWanted(kept, 'make', { notes: [], own: opened, here: true, now: 2000 }), { notes: ['why is the sea salty'] });
+  });
+
+  it('is pressed again in a browser that keeps nothing for a tab, where nobody could say whose it is', () => {
+    const { kept } = pressed();
+    keepWanted(kept, 'make', { notes, own: null, now: 1000 });
+    assert.equal(kept.getItem(WANTED), null);
+    claimWanted(null, kept, null);
+    assert.equal(takeWanted(kept, 'make', { notes, here: true, now: 2000 }), null);
   });
 
   it('leaves it to the tab that has the photo, where one was clipped on', () => {
-    const kept = storage(), own = storage();
-    keepWanted(kept, 'make', { file: true, notes, own, now: 1000 });
-    assert.equal(takeWanted(kept, 'make', { notes, here: true, now: 2000 }), null, 'the tab the email\'s link opened has no photo in it');
+    const { kept, own } = pressed({ file: true }), opened = byLink({ kept, own });
+    assert.equal(takeWanted(kept, 'make', { notes, own: opened, here: true, now: 2000 }), null, 'the tab the email\'s link opened has no photo in it');
     assert.deepEqual(takeWanted(kept, 'make', { file: true, notes, own, now: 2000 }), { notes });
   });
 
   it('makes nothing they thought better of, or asked for too long ago', () => {
-    const kept = storage();
-    keepWanted(kept, 'make', { now: 1000 });
+    const { kept, own } = pressed();
     dropWanted(kept);
-    assert.equal(takeWanted(kept, 'make', { now: 2000 }), null);
-    keepWanted(kept, 'make', { now: 1000 });
-    assert.equal(takeWanted(kept, 'make', { now: 1001 + SIGN_IN_KEEP_MS }), null);
+    claimWanted(null, kept, own);
+    assert.equal(takeWanted(kept, 'make', { notes, own, here: true, now: 2000 }), null);
+    keepWanted(kept, 'make', { notes, own, now: 1000 });
+    claimWanted(null, kept, own);
+    assert.equal(takeWanted(kept, 'make', { notes, own, here: true, now: 1001 + SIGN_IN_KEEP_MS }), null);
     assert.equal(kept.getItem(WANTED), null, 'and it is let go');
     assert.equal(takeWanted(null, 'make'), null, 'a browser that keeps nothing: they press it again');
     assert.doesNotThrow(() => { keepWanted(null, 'make'); dropWanted(null); });

@@ -8,13 +8,41 @@ import { deviceStorage, tabStorage, YOU } from './stored.js';
 /** How long words nobody has sent are kept in their tab, from when they were last changed. */
 export const WORDS_KEEP_MS = 24 * 3600_000;
 
-/** Every place in a tab that has somebody's own words in it: in a reel's box (its id after it, `make` for the home page's), asked of a reel still being made (its id), come back unmade, what its reel was asked, the file that was in a box, who to ring about what was asked, and a line of a reel half changed (its id after it). */
-export const TAB_WORDS_AT = { box: 'pixelreel-notes:', asked: 'pixelreel-asked:', unmade: 'pixelreel-unmade', said: 'pixelreel-said', file: 'pixelreel-file', help: 'pixelreel-help', line: 'pixelreel-line:' };
+/** Every place in a tab that has somebody's own words in it: in a reel's box (its id after it, `make` for the home page's), asked of a reel still being made (its id), typed before the box was awake (boot.js, its id), come back unmade, what its reel was asked, the file that was in a box, who to ring about what was asked, a line of a reel half changed (its id after it), and the lines of a letter its reel shows (its id). */
+export const TAB_WORDS_AT = { box: 'pixelreel-notes:', asked: 'pixelreel-asked:', early: 'pixelreel-early:', unmade: 'pixelreel-unmade', said: 'pixelreel-said', file: 'pixelreel-file', help: 'pixelreel-help', line: 'pixelreel-line:', slip: 'pixelreel-slip:' };
+
+/** Where one of the site's own questions waits, pressed on the wall of them (examples.js), for the box on the home page to play it. */
+export const WALL_ASKED = `${TAB_WORDS_AT.asked}wall`;
 
 /** And the one on the device: Make it was pressed, and waits for whoever pressed it to sign in, which an email's link does in a tab of its own. Never where who to ring shows. */
 export const WANTED = 'pixelreel-wanted';
 /** How long that waits, and a sign-in under way is kept (door.js): as long as its email works (SIGN_IN_MS in service/accounts.mjs). */
 export const SIGN_IN_KEEP_MS = 30 * 60_000;
+
+/**
+ * This tab's own word, made up the first time it is wanted: what is kept at WANTED says by it which tab Make it was pressed in, and so does the
+ * link of a sign-in email asked for here. It goes to a company and back with the tab. Null in a browser that keeps nothing for a tab.
+ */
+export function tabWord(tab = tabStorage()) {
+  try {
+    const word = tab.getItem(WANTED) ?? Math.random().toString(36).slice(2);
+    tab.setItem(WANTED, word);
+    return word;
+  } catch { return null; }
+}
+
+/**
+ * Somebody signs in in this tab, with a link asked for in the tab whose word is `asker`, if with a link. What waits at WANTED is made for them only
+ * where it was pressed in this tab or in that one (`in`: takeWanted, notes.js). Anybody else's is thrown away, before any tab hears that somebody is
+ * in: a question left on a family's computer was made into a reel for whoever signed in there next, and opened in front of them (24 Dec 2026).
+ */
+export function claimWanted(asker = null, device = deviceStorage(), tab = tabStorage()) {
+  try {
+    const kept = JSON.parse(device.getItem(WANTED));
+    if (kept?.tab && [asker, tabWord(tab)].includes(kept.tab)) device.setItem(WANTED, JSON.stringify({ ...kept, in: true }));
+    else device.removeItem(WANTED);
+  } catch { /* nothing waits, or what does stays unclaimed, and is nobody's */ }
+}
 
 /** Where this device keeps when it last let go of them, and whether only of somebody else's (`theirs`), for its other tabs to hear, and a page come back to by the Back button. */
 export const FORGOTTEN = 'pixelreel-forgotten';
@@ -61,11 +89,11 @@ const keysOf = (storage, places) => {
   const starts = Object.values(places);
   return Array.from({ length: storage.length }, (nothing, i) => storage.key(i)).filter((key) => starts.some((start) => key?.startsWith(start)));
 };
-const BOXED = { box: TAB_WORDS_AT.box, asked: TAB_WORDS_AT.asked };
+const BOXED = { box: TAB_WORDS_AT.box, asked: TAB_WORDS_AT.asked, early: TAB_WORDS_AT.early };
 
 /** As a page opens: what is a day old, or was let go of while this tab slept, goes from it; and from the device what waited too long for a sign-in, with all that was kept there before 24 December 2026. */
 export function dropOldWords(tab = tabStorage(), now = Date.now(), device = deviceStorage()) {
-  try { for (const key of keysOf(tab, BOXED)) if (!keptAt(tab, key, now)) tab.removeItem(key); } catch { /* nothing is kept here */ }
+  try { for (const key of keysOf(tab, { ...BOXED, slip: TAB_WORDS_AT.slip })) if (!keptAt(tab, key, now)) tab.removeItem(key); } catch { /* nothing is kept here */ }
   try {
     for (const key of keysOf(device, { ...BOXED, unmade: TAB_WORDS_AT.unmade })) device.removeItem(key);
     if (!(now - JSON.parse(device.getItem(WANTED))?.at <= SIGN_IN_KEEP_MS)) device.removeItem(WANTED);

@@ -1,11 +1,23 @@
-// Real people and grave subjects, by plain rules, in every reel however it was made. A person nobody has described gets a look chosen
+// Real people and grave subjects, by what the reel's writer says of them (`real` and `tone`, format.js) and by plain rules beneath it, in every reel however it was made. A person nobody has described gets a look chosen
 // from their label, and a list ticks its lines off: right for a shopkeeper and for things to do, never for a real person or for the
 // dead (24 Dec 2026). So a real person is a plain grey figure with their name, and what tells of people's deaths is told with still
 // pictures on one dark backdrop, which only fade in. The words said are never touched.
 import { ICONS } from './icons.js';
 import { PEOPLE } from './library.js';
 import { PALETTE } from './palette.js';
-import { drawingOf } from './stage.js';
+import { drawingOf, isBlankCard } from './stage.js';
+
+/** How a reel is to be told, as its writer says: as any reel is, calmly (calmPicture) or with the quiet pictures alone (quietPicture). */
+export const TONES = ['plain', 'calm', 'grave'];
+/** The most names a reel may give of the real people in it, and the most letters in one. */
+export const REAL_MAX = { count: 20, letters: 60 };
+
+/** Reel `raw` with a `tone` or a `real` that is not one left out: a slip of its writer's in either is no reason to write a reel again. */
+export function tidySaid(raw) {
+  if (raw === null || typeof raw !== 'object' || (raw.tone === undefined && raw.real === undefined)) return raw;
+  const { tone, real, ...rest } = raw, names = (Array.isArray(real) ? real : []).filter((name) => typeof name === 'string' && name.trim() && name.length <= REAL_MAX.letters).slice(0, REAL_MAX.count);
+  return { ...rest, ...(tone !== 'plain' && TONES.includes(tone) ? { tone } : {}), ...(Array.isArray(real) ? { real: names } : {}) };
+}
 
 /** What a real person is drawn in: one plain grey, head to foot. */
 export const FIGURE = '#8f96a3';
@@ -86,14 +98,18 @@ export function namesOf(raw) {
   const texts = [raw?.title, ...(raw?.scenes ?? []).flatMap((scene) => [scene?.say, scene?.caption])].map((text) => String(text ?? '')), whole = texts.join('. ');
   const full = new Set(texts.flatMap(pairs)), old = yearsIn(whole).some((year) => year < 2000), past = !FAMILY.test(whole) && (old || LONG_AGO.test(whole) || BEFORE_CHRIST.test(whole) || REGNAL.test(whole));
   const theirs = !old && LETTER.test(whole);
+  // whoever wrote the reel says who in it the world knows, by the words that are their own: "King", never "Dr"
+  const real = Array.isArray(raw?.real) ? new Set(raw.real.flatMap((name) => words(name).map(plain)).filter((word) => !BESIDE.has(word) && !TITLES.has(word) || raw.real.some((name) => plain(name) === word))) : null;
   return (label) => {
     const text = String(label ?? '').trim();
-    if (!text || theirs || OURS.has(text.toLowerCase()) || THEIRS.test(text)) return false;
+    if (!text) return false;
+    if (real && words(text).some((word) => /^\p{Lu}./u.test(word) && real.has(plain(word)))) return true;
+    if (theirs || OURS.has(text.toLowerCase()) || THEIRS.test(text)) return false;
     const [first, ...rest] = words(text);
     // "Chilly crew" and "School office" only begin with a capital, as any label does
     if (rest.length && rest.every((word) => /^\p{Ll}/u.test(word)) && ANYBODY.has(plain(rest.at(-1))) && !said.has(plain(first))) return false;
     const all = words(text), names = all.filter((word) => /^\p{Lu}./u.test(word) && !known(plain(word)));
-    return names.length > 0 && (past || names.some((word) => FAMOUS.has(plain(word)) || full.has(plain(word))) || pairs(text).length > 0);
+    return names.length > 0 && (past || names.some((word) => FAMOUS.has(plain(word)) || (!real && full.has(plain(word)))) || (!real && pairs(text).length > 0));
   };
 }
 
@@ -108,6 +124,7 @@ export function greyItem(item, named) {
 const ALWAYS = /\b(?:genocid|holocaust|shoah|pogrom|ethnic cleansing|(?:concentration|death|extermination) camp|gas chamber|mass (?:murder|grave|shooting|killing)|lynch(?:ed|ing)|child abuse|sexual abuse|stillb(?:orn|irth)|miscarr|génocid|völkermord|genocidio|genocídio|olocausto)/i;
 /** What is grave however long ago it was. */
 const ATROCITY = /\b(?:enslav\w*|slavery|slaves?|esclav\w*|sklaver\w*|massacres?|massacred|atrocit\w*|war crimes?|war dead|terrorists?|terrorism|terror attacks?|famines?|starvation|starved|ku klux klan|auschwitz|hiroshima|nagasaki|aberfan|hillsborough|grenfell|chernobyl|9\/11|september 11|raped?|rapists?|bereave\w*|grie(?:f|ving))\b/i;
+const KIN_WORDS = '(?:mum|mom|dad|mother|father|gran\\w*|great-gran\\w*|nan|nana|baby|son|daughter|husband|wife|brother|sister|twin|uncle|aunt\\w*)';
 /** Somebody's own death, or somebody put to death. */
 const DEATH = new RegExp([
   "\\b(?:murder\\w*|assassinat\\w*|behead\\w*|guillotin\\w*|hanged|tortur\\w*|funerals?|death toll|suicid\\w*|suizid\\w*|selbstmord\\w*)\\b",
@@ -116,16 +133,26 @@ const DEATH = new RegExp([
   '\\b(?:he|she)\\b[^.!?]{0,80}\\bdied (?:in|on|at|aged|from|of)\\b',
   '\\bshot (?:him|her) dead\\b|\\b(?:stabbed|beaten|crushed|burned|burnt|trampled|frozen|froze) to death\\b|\\b(?:teenager|boy|girl|man|woman|child|baby|student|toddler)\\b[^.!?]{0,30}\\b(?:killed|stabbed|murdered|shot dead)\\b',
   '\\b(?:his|her|their) (?:own )?(?:death|execution|murder|killing)\\b',
-  '\\b(?:he|she|son|daughter|wife|husband|mother|father|mum|dad|king|queen|baby|brother|sister|friend)\\s+(?:(?:later|soon|then|finally|sadly|also|both|had|has|was|were|been|and|\\w+ly)\\s+){0,3}(?:died|dead|dying|drowned|perished)\\b'
+  '\\b(?:on board|aboard|astronauts?|the crew)\\b[^.!?]{0,30}\\b(?:died|were killed|perished|drowned|lost their lives)\\b|\\b(?:lost (?:his|her|their) (?:life|lives)|passed away|slipped away (?:peacefully|quietly|just|in)|born still|(?:he|she) never recovered|(?:he|she|they|people) did(?: not|n.t) survive|heart stopped (?:suddenly|beating)|did(?: not|n.t) live to see|never seen alive|bod(?:y was|ies were) found)\\b',
+  '\\b(?:he|she)\\b[^.!?]{0,20}\\b(?:never|did(?: not|n.t)) (?:come|came|get|got) home(?: again| that (?:day|night))?(?=[.!?,;]|$)',
+  '\\b(?:my|your|our|his|her|their) (?:(?:old|poor|dear|family|pet) )?(?:pet|dog|puppy|cat|kitten|rabbit|hamster|guinea pig|pony|horse|goldfish|budgie|parrot)\\b[^.!?]{0,20}\\b(?:died|dying|passed away|put to sleep(?! (?:for|by|with|before)\\b))',
+  `\\b(?:lost|losing) (?:(?:my|your|our|his|her|their|a) )?${KIN_WORDS}\\b(?!['\u2019-])|\\bdid (?:my|your|our|his|her|their) ${KIN_WORDS} die\\b|\\b${KIN_WORDS} (?:is|was) dying\\b`,
+  '\\b(?:he|she|son|daughter|classmate|colleague|loved one|great-gran\\w*|wife|husband|mother|father|mum|dad|king|queen|baby|brother|sister|friend|gran|granny|grandma|grandmother|grandad|grandpa|grandfather|nan|nana|aunt|auntie|uncle|cousin|partner|twin|neighbour|teacher)\\s+(?:(?:later|soon|then|finally|sadly|also|both|had|has|was|were|been|and|\\w+ly)\\s+){0,3}(?:died|dead|dying|drowned|perished)\\b'
 ].join('|'), 'i');
 /** A name before a death: "Mary Seacole died", never "The battery died" or "Phones died". */
-const NAMED_DEATH = /(?:^|[^.!?\s]\s+)\p{Lu}\p{L}+\s+(?:\p{Ll}+ly\s+)?(?:died|was (?:killed|shot|hanged|executed|murdered))\b|\b(?:shot|murdered|stabbed|assassinated) (?:President |King |Queen |Prince |Dr )?\p{Lu}\p{L}+/u;
+const NAMED_DEATH = /(?:^|[^.!?\s]\s+)(?!(?:Mine|Yours|Ours|Theirs|It|This|That|One|Everything|Nothing)\s)\p{Lu}\p{L}+\s+(?:\p{Ll}+ly\s+)?(?:died|was (?:killed|shot|hanged|executed|murdered))\b|\b(?:shot|murdered|stabbed|assassinated) (?:President |King |Queen |Prince |Dr )?\p{Lu}\p{L}+|\bdid (?:the )?\p{Lu}[\p{L}'\u2019-]+ (?:\p{Lu}[\p{L}.]* )*die\b/u;
+const NUMBERS = '(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|[a-z]+teen|(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:-[a-z]+)?|hundreds?|thousands?)';
+/** A reel named for something that happened: one line that tells how many died is what it is about. */
+const EVENT = /^what happened\b(?! in (?:the )?\d)|\bday the music died\b|\b(?:disasters?|fires?|floods?|earthquakes?|tragedy|crash|explosion|bombing|attacks?|shooting|sinking|collapse|crush)\b/i;
 /** Many people's deaths, as a number of them or as something that kills. */
 const DEATHS = new RegExp([
   '\\b(?:black death|bubonic plague|great plague|titanic|lusitania|pompeii)\\b',
   "\\b(?:people|men|women|children|child|babies|soldiers|sailors|troops|passengers|crew|civilians|prisoners|patients|victims|workers|miners|villagers|pupils|lives|thousands|millions?|hundreds|dozens|\\d{2,}|\\d[\\d,]*,\\d{3})\\b[^.!?]{0,60}\\b(?:died|die|killed|drowned|perished|dead|deaths?|lost their lives)\\b",
   '\\b(?:killed|killing|claimed|deaths? of|cost)\\b[^.!?]{0,40}\\b(?:people|men|women|children|soldiers|civilians|passengers|lives|thousands|millions?|hundreds)\\b',
-  '\\bwere (?:\\w+ly )?(?:executed|killed|shot|stabbed|drowned|burned alive|buried alive)\\b',
+  `\\b(?:people|men|women|children|fans|workers|crew|passengers|pupils|families|them|\\d{2,}|${NUMBERS})\\b[^.!?]{0,50}\\b(?:(?:never|not|didn't|n't) (?:make it|made it|come|came|get|got|go|went|returned?|reach(?:ed)?)\\b[^.!?]{0,20}(?:home|back|out|shore|returned?|again)|never (?:returned|came home))\\b|\\b(?:\\d{2,}|${NUMBERS}) (?:people |children )?were crushed(?=[.!?,;]|$| to death)`,
+  `\\b(?:lives were lost|(?:${NUMBERS}|all|both|everyone|everybody)\\b[^.!?]{0,30}\\bwere (?:all |both )?(?:lost|killed))\\b|\\b(?:${NUMBERS}) (?:[a-z]+ ){0,3}(?:died|perished)\\b`,
+  '\\bwere (?:\\w+ly |all |both )?(?:executed|killed|shot|stabbed|drowned|burned alive|buried alive)\\b',
+  '\\bshot dead (?:\\w+[ -]){0,2}(?:\\d+|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\\w+teen|\\w+ty(?:-\\w+)?|dozens|hundreds|of them)\\b',
   '\\b(?:most|many|more|some|few|half|all) (?:of (?:them|us|those) |people [^.!?]{0,20})?died\\b'
 ].join('|'), 'i');
 /** What asks for calm pictures without anybody's death being told. */
@@ -137,7 +164,7 @@ const ANCIENT = /\b(?:ancient|romans?|rome|egypt\w*|pharaohs?|pyramids?|greeks?|
 /** The first year still in somebody's memory, or their mother's. */
 const REMEMBERED = 1930;
 /** The same words said of nothing grave, taken out before anything is looked for. */
-const HARMLESS = /\b(?:(?:after|since|until|before) (?:his|her|their) death|(?:after|since|until|before|when|once) (?:he|she|they) (?:had )?died|murder of crows|killer whales?|slave to|bath bombs?|slave names?|starved of (?:oxygen|light|sleep|water|air|cash|money|attention)|dead (?:sea|end|ends|skin|batter(?:y|ies)|heat|weight|leaves|leaf|cells?|wood|stars?|pixels?|links?)|death (?:valley|star|cap)|execut\w+ (?:an? |the |your )?(?:code|programs?|commands?|scripts?|files?|orders?|plan)|(?:kill|kills|killed|killing) (?:the |off |any |most |all )?(?:germs?|bacteria|bugs?|weeds?|mould|yeast|viruses|time|pain)|drown(?:ed|ing) (?:out|in))\b/gi;
+const HARMLESS = /\b(?:suicide (?:squeezes?|runs?|sprints?|doors?|pass(?:es)?|burns?)|(?:like|blue|bloody) murder|murder on |(?:away with|pretend) murder\w*|murder(?:ed|ing|s)? (?:a |an |the |that |this |my |your |our |his |her |their )?(?:songs?|chorus|tune|solo|notes?|classic|accent|dance|drink|pint|curry|sandwich|language|in minutes)|(?:after|since|until|before) (?:his|her|their) death|(?:after|since|until|before|when|once) (?:he|she|they) (?:had )?died|murder of crows|killer whales?|slave to|bath bombs?|slave names?|starved of (?:oxygen|light|sleep|water|air|cash|money|attention)|dead (?:sea|end|ends|skin|batter(?:y|ies)|heat|weight|leaves|leaf|cells?|wood|stars?|pixels?|links?)|death (?:valley|star|cap)|execut\w+ (?:an? |the |your )?(?:code|programs?|commands?|scripts?|files?|orders?|plan)|(?:fish|plants?|flowers?|roses?|trees?|seedlings|crops|grass|lawn|bees|wasps|ants|insects|flies|moths|butterflies|slugs|corals?|mammoths|dinosaurs) (?:(?:have|had|has|all|just|then|also|soon|\w+ly) ){0,2}(?:died|dies?|dead|dying|perished)|died (?:on stage|on (?:his|her|their|its|my|your) (?:feet|arse)|laughing|of (?:laughter|laughing|embarrassment|boredom|shame|curiosity)|down|out|away)|(?:kill|kills|killed|killing) (?:the |off |any |most |all )?(?:germs?|bacteria|bugs?|weeds?|mould|yeast|viruses|time|pain)|drown(?:ed|ing) (?:out|in))\b/gi;
 
 /** The Prophet Muhammad, in any spelling, and what tells him from anybody else of that name (a boxer, a friend). */
 const PROPHET = 'm[ou]hamm?[ae]d', FAITH = "prophet|islam\\w*|muslims?|allah|q[ou]r['\u2019]?an|koran|mecca|makkah|medina";
@@ -149,6 +176,13 @@ export function drawsNobody(raw) {
 }
 
 const told = (text) => text.replace(HARMLESS, ' ');
+/** A murder in a reel about crows, and what was shot in one about photographs and films, with nobody hurt in it: neither is anything grave. */
+const CROWS = /\bcrows?\b/i, GAME = /\b(?:murder myster\w*|wink murder|whodunn?its?|cluedo|board games?|video games?|card games?|playground games?)\b/i, CAMERA = /\b(?:photo\w*|cameras?|film(?:s|ed|ing|makers?)?|lens(?:es)?|portraits?|movies?|cinema\w*|black and white|sunrise|sunset|close-ups?)\b/i, HURT = /\b(?:kill\w*|dead|died|dies|death|murder\w*|assassin\w*|wound\w*|guns?|gunman|bullets?|rifles?|police|soldiers?)\b/i;
+function unharmed(all) {
+  if (CROWS.test(all)) return (text) => text.replace(/\bmurders?\b/gi, ' ');
+  if (GAME.test(all)) return (text) => text.replace(/\b(?:murder\w*|victims?|die|died|dead|killers?|killed)\b/gi, ' ');
+  return CAMERA.test(all) && !HURT.test(all) ? (text) => text.replace(/\bshot\b/gi, ' ') : (text) => text;
+}
 
 /** Whether reel `raw` is the story of real people, not of slavery itself: some are on the stage in three scenes or more, one of them named as it opens. */
 function isLife(raw) {
@@ -163,11 +197,12 @@ function isLife(raw) {
  * Henry VIII, the Black Death and Nelson Mandela are the school questions they are. Both hold for the whole reel where its name, its first scene or two scenes tell of it.
  */
 export function moods(raw) {
-  const scenes = (raw?.scenes ?? []).map((scene) => told(wordsOf(scene))), name = told(String(raw?.title ?? '')), all = [name, ...scenes].join('. ');
-  if (drawsNobody(raw) || ALWAYS.test(all)) return scenes.map(() => 'grave');
+  const heard = [String(raw?.title ?? ''), ...(raw?.scenes ?? []).map(wordsOf)].map(told), [name, ...scenes] = heard.map(unharmed(heard.join('. '))), all = [name, ...scenes].join('. ');
+  if (drawsNobody(raw)) return (raw?.scenes ?? []).map((scene) => (nobodyIn(scene?.picture) ? 'calm' : 'grave'));   // its own places and things, with nobody there, or else its words alone
+  if (ALWAYS.test(all)) return scenes.map(() => 'grave');
   const years = yearsIn(all), war = WARS.test(all), history = HISTORY.test(all),
     part = isLife(raw) || (ANCIENT.test(all) && !TRADE.test(all));   // slavery, where it is part of somebody's story, or of the ancient world's
-  const longAgo = years.length ? years.filter((year) => year < REMEMBERED).length > years.length / 2 : LONG_AGO.test(all) || BEFORE_CHRIST.test(all) || REGNAL.test(all);
+  const longAgo = years.length ? years.filter((year) => year < REMEMBERED).length > years.length / 2 : LONG_AGO.test(all) || BEFORE_CHRIST.test(all) || REGNAL.test(all) || (ANCIENT.test(all) && !TRADE.test(all));
   /** What `text` tells of: 'grave', 'calm', 'deaths' (many people's, of today, and nothing more: grave only where the reel is about them), or null. */
   const tells = (text) => {
     if (ATROCITY.test(part ? text.replace(SLAVES, ' ') : text)) return 'grave';
@@ -176,10 +211,20 @@ export function moods(raw) {
     const here = yearsIn(text), past = history || (!war && (here.length ? here.every((year) => year < REMEMBERED) : longAgo));
     return past ? 'calm' : one ? 'grave' : 'deaths';
   };
-  const found = scenes.map(tells), first = [tells(name), found[0]], heavy = (mood) => mood === 'grave' || mood === 'deaths';
-  if (first.some(heavy) || found.filter(heavy).length > 1) return scenes.map(() => 'grave');
-  const calm = first.some(Boolean) || found.filter(Boolean).length > 1;
-  return found.map((mood) => (mood === 'grave' ? 'grave' : mood || calm ? 'calm' : null));
+  if (raw?.tone === 'grave') return scenes.map(() => 'grave');
+  const found = scenes.map(tells), named = tells(name), first = [named, found[0]], heavy = (mood) => mood === 'grave' || mood === 'deaths';
+  // and where one scene is grave, nobody cheers in the others: Dr King's crowd threw confetti two scenes before he was shot
+  const calm = raw?.tone === 'calm' || first.some(Boolean) || found.includes('grave') || found.filter(Boolean).length > 1;
+  // one line alone makes its own scene quiet, and no more ("She died on stage at her first gig"), unless it opens a reel named for whoever died
+  const theirs = heavy(found[0]) && String(raw?.title ?? '').split(/[^\p{L}'\u2019-]+/u).slice(1).some((word) => /^\p{Lu}./u.test(word) && scenes[0].includes(word));
+  const event = EVENT.test(name) && !SOMBRE.test(name) && found.some(heavy);
+  if (heavy(named) || theirs || event || found.filter(heavy).length > 1) {
+    // its writer, who read the question, says it is not: calm, then, but where it is an atrocity after all
+    const calmly = TONES.includes(raw?.tone) && ![name, ...scenes].some((text) => ATROCITY.test(part ? text.replace(SLAVES, ' ') : text));
+    if (!calmly) return scenes.map(() => 'grave');
+  }
+  // the dead of today are told of quietly wherever the reel is calm, and are only said in one about something else (road deaths, in why there are speed limits)
+  return found.map((mood) => (mood === 'grave' || (mood === 'deaths' && calm && raw?.tone !== 'plain') ? 'grave' : mood || calm ? 'calm' : null));
 }
 
 /** Which scenes of reel `raw` are grave, in order. */
@@ -191,6 +236,22 @@ export const graveScenes = (raw) => moods(raw).map((mood) => mood === 'grave');
 const JUDGES = new Set(['tick', 'cross']);
 /** Things that do erupt, where that is what happened. */
 const ERUPTS = /volcano|geyser|mountain/;
+
+/** Things that are of somebody, whoever they are of. */
+const LIKENESS = /(?:^|-)(?:statue|bust|portrait|person|man|woman|prophet|angel|soldier|army|crowd|family)(?:-|$)/;
+/** Picture `p` with nobody in it at all, nor what they do or is done to them, or null where nothing is left to show (drawsNobody). */
+export function nobodyIn(p) {
+  if (!p || typeof p !== 'object') return null;
+  const him = new RegExp(PROPHET, 'i'), someone = (name) => typeof name === 'string' && (name === 'reelie' || isSomebody(name) || LIKENESS.test(name) || him.test(name));
+  const ofHim = (th) => th.rows !== undefined || someone(th.is) || him.test(th.label ?? '');   // what a reel draws for itself could be anybody
+  if (p.type === 'stage' && Array.isArray(p.things)) {
+    const things = p.things.filter((th) => !ofHim(th)), gone = new Set(p.things.filter(ofHim).map((th) => th.id));
+    return things.length ? { ...p, things, moves: (p.moves ?? []).filter((m) => !['who', 'on', 'from', 'to', 'what'].some((key) => gone.has(m[key])) && !someone(m.what)) } : null;
+  }
+  if (Array.isArray(p.items) && p.items.some((item) => item?.icon)) { const items = p.items.filter((item) => !someone(item.icon)); return items.length ? { ...p, items } : null; }
+  if (p.bad && p.good) return someone(p.bad.icon) || someone(p.good.icon) ? null : p;
+  return p.type === 'sprite' || p.type === 'image' ? null : p;   // nobody can say who is in one of these
+}
 
 /** Picture `p` with nothing ticked or crossed, nobody cheering, no confetti, no Reelie and nothing bursting but a volcano: for a calm scene. */
 export function calmPicture(p) {
@@ -207,9 +268,37 @@ export function calmPicture(p) {
 // ---------- the quiet pictures ----------
 
 const BACK = '#10141d', INKY = '#05070b', PALE = '#d9d6cc', SOFT = '#9aa1ad';
-/** The things a grave scene may have in it, by name: what stands still and says what happened, or remembers it. */
-const QUIET = new Set(['candle', 'map', 'globe', 'railway-track', 'barbed-wire', 'gate', 'fence', 'gravestone', 'war-memorial', 'poppy', 'flower', 'wreath', 'star-of-david', 'letter', 'document', 'scroll', 'book', 'newspaper', 'photo', 'picture-frame', 'suitcase', 'shoe', 'statue', 'ocean-liner', 'church']);
+/**
+ * The things a grave scene may have in it, by name: what stands still and says what happened, or remembers it, of every faith alike. Each was looked at by eye
+ * in the dark: `ruins` are a Roman temple's, `box-of-belongings` is for leaving an office and `cross` is a wrong mark, so none of them is here.
+ */
+export const QUIET = new Set(['candle', 'lantern', 'map', 'globe', 'railway-track', 'barbed-wire', 'gate', 'fence', 'wire-fence', 'prison', 'shackles', 'chain',
+  'gravestone', 'grave-flower', 'war-grave', 'war-memorial', 'poppy', 'flower', 'wreath', 'ribbon', 'aids-ribbon', 'bell', 'statue',
+  'letter', 'document', 'scroll', 'petition', 'book', 'diary', 'law-book', 'newspaper', 'photo', 'picture-frame', 'calendar', 'clock', 'scales-of-justice', 'courthouse',
+  'suitcase', 'shoe', 'key', 'old-key', 'house', 'broken-house', 'rubble', 'tent', 'refugee-camp', 'school', 'potato-plant', 'olive-tree', 'olive-branch',
+  'ocean-liner', 'ship', 'sailing-ship', 'boat', 'church', 'mosque', 'synagogue', 'hindu-temple', 'gurdwara', 'pagoda',
+  'star-of-david', 'crescent-and-star', 'crucifix', 'bible', 'quran', 'torah-scroll', 'menorah', 'prayer-beads']);
 const isQuiet = (name) => QUIET.has(name) || /^map-of-|-map$/.test(name ?? '');
+/** How many of a scene's things a grave scene shows as pictures, and how many as their words alone. */
+const shownIn = (scene) => { const things = (scene?.picture?.things ?? []).filter((th) => th?.is !== 'reelie'), pictures = things.filter((th) => isSomebody(th?.is) || isQuiet(th?.is)).length; return { pictures, words: things.length - pictures }; };
+/**
+ * Reel `after`, whose pictures somebody looked at and changed since it was `before` (the swapper, the critic), with each grave scene that lost by it as
+ * it was: a suitcase became a refugee camp and a fence a barricade, which such a scene did not show, and words stood there alone. It
+ * had happened in 43 of 86 dark trial cartoons (24 Dec 2026). The same reel where none lost.
+ */
+export function stillKept(before, after) {
+  if (after === before || !Array.isArray(after?.scenes)) return after;
+  const grave = graveScenes(after), drawings = { ...(after.drawings ?? {}) };
+  const scenes = after.scenes.map((scene, i) => {
+    const was = before?.scenes?.[i];
+    if (!grave[i] || was?.picture?.type !== 'stage' || scene.picture === was.picture) return scene;
+    const [then, now] = [shownIn(was), shownIn(scene)];
+    if (scene.picture?.type === 'stage' && now.pictures >= then.pictures && now.words <= then.words) return scene;
+    for (const { is } of was.picture.things ?? []) if (Object.hasOwn(before.drawings ?? {}, is)) drawings[is] = before.drawings[is];
+    return { ...scene, picture: was.picture };
+  });
+  return scenes.every((scene, i) => scene === after.scenes[i]) ? after : { ...after, scenes, ...(Object.keys(drawings).length ? { drawings } : {}) };
+}
 const CHILD = new Set(['girl', 'boy', 'baby', 'children']);
 /** A candle, lit: the one thing every grave reel has to hand. */
 const CANDLE = {
@@ -236,6 +325,24 @@ export function mourned(raw, scene) {
   return HE_DIED.test(says) || new RegExp(`${words(who).at(-1)} (?:\\w+ly )?${DIED}`).test(says) ? who : null;
 }
 
+/** How the whole of a reel is told, for what stands round it (its wait, the end of its film): 'grave', 'calm' where nobody cheers in it, though one scene of it may be grave, or null for any other. */
+export function toldAs(raw) {
+  return toldBy(moods(raw));
+}
+
+/** The same, of a reel whose moods (moods) are known. */
+export function toldBy(found) {
+  return !found.length || !found.every(Boolean) ? null : found.every((mood) => mood === 'grave') ? 'grave' : 'calm';
+}
+
+/** The labels in a reel that name somebody real, for a picture of it that is drawn without its words (a reel's wait). */
+export function realIn(raw) {
+  const named = namesOf(raw), labels = new Set();
+  const look = (part) => { for (const [key, value] of Object.entries(part ?? {})) { if (value && typeof value === 'object') look(value); else if (key === 'label' && typeof value === 'string' && named(value)) labels.add(value); } };
+  for (const scene of raw?.scenes ?? []) look(scene?.picture);
+  return [...labels].filter((label) => label.length <= REAL_MAX.letters).slice(0, REAL_MAX.count);
+}
+
 /** What stands in a grave scene for `thing` ({ is, label }): somebody as a grey figure, a quiet thing as it is with its colours faded, anything else as its words alone, or null. */
 function quietThing({ is, label }, drawn, people) {
   const name = typeof label === 'string' && label.trim() ? { label: label.trim() } : {};
@@ -244,7 +351,7 @@ function quietThing({ is, label }, drawn, people) {
   if (isSomebody(is)) return { rows: PEOPLE.person.rows, colours: { F: FIGURE, C: FIGURE, T: FIGURE }, small: CHILD.has(is), ...name };
   if (is === 'candle') return { ...CANDLE, ...name };
   const drawing = isQuiet(is) ? drawingOf(is, drawn) ?? (Object.hasOwn(ICONS, is) ? { rows: ICONS[is] } : null) : null;
-  if (!drawing?.rows) return name.label ? name : null;
+  if (!drawing?.rows || isBlankCard({ drawing })) return name.label ? name : null;   // a map nobody has drawn (Wales, for Aberfan) is its name, not an empty white square
   const letters = new Set(drawing.rows.join(''));
   return { rows: drawing.rows, colours: Object.fromEntries([...letters].filter((ch) => ch !== '.' && ch !== ' ').map((ch) => [ch, faded(drawing.colours?.[ch] ?? PALETTE[ch] ?? PALE)])), ...name };
 }
@@ -262,7 +369,9 @@ export function quietPicture(scene, drawn = {}, people = true, who = null) {
   if (p.type === 'big') return { big: text(p.text) ?? name, sub: text(p.sub) };
   if (p.type === 'list' && Array.isArray(p.items)) return { heading: text(p.heading), lines: p.items.map(String) };
   if (p.type === 'table' && Array.isArray(p.rows)) return { heading: text(p.heading), lines: p.rows.map((row) => row.join('  -  ')) };
-  const things = p.type === 'stage' ? p.things : Array.isArray(p.items) ? p.items.map((item) => ({ is: item?.icon, label: item?.label })) : [p.bad, p.good].filter(Boolean).map((side) => ({ is: side.icon, label: side.label }));
+  // how many, where the stage counts them: Sharpeville's 69
+  const count = p.type === 'stage' ? (p.moves ?? []).find((m) => m.do === 'count' && ['number', 'string'].includes(typeof m.to)) : null;
+  const things = p.type === 'stage' ? [...(count ? [{ is: null, label: `${count.before ?? ''}${typeof count.to === 'number' ? count.to.toLocaleString('en-GB') : count.to}${count.after ?? ''}` }] : []), ...p.things] : Array.isArray(p.items) ? p.items.map((item) => ({ is: item?.icon, label: item?.label })) : [p.bad, p.good].filter(Boolean).map((side) => ({ is: side.icon, label: side.label }));
   const row = (things ?? []).map((thing) => quietThing(thing, drawn, people)).filter((one, i, all) => one && (one.rows || !all.slice(0, i).some((other) => other?.label === one.label))), named = row.filter((one) => one.label);
   // three at most, those with a name first; and where nobody and nothing has one, a figure alone says nothing
   const kept = new Set([...named, ...row.filter((one) => !one.label && one.rows)].slice(0, 3));
@@ -300,7 +409,7 @@ export function quiet(t, px, q) {
     q.row.forEach((thing, i) => {
       const cx = slot * (i + 0.5);
       if (!thing.rows) {   // its words alone, where a thing would stand
-        let s = 20;
+        let s = /^[\d,.]+\+?$/.test(thing.label) ? 44 : 20;   // how many died is said large
         while (s > 12 && (px.wrap(thing.label, slot - 14, s).length > 3 || thing.label.split(/\s+/).some((word) => px.textW(word, s) > slot - 10))) s -= 2;
         const lines = px.wrap(thing.label, slot - 14, s);
         lines.forEach((line, n) => px.text(line, cx, 84 - Math.round((lines.length * (s + 2)) / 2) + n * (s + 2), s, ink(PALE, i), 'center'));

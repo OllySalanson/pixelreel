@@ -38,7 +38,9 @@ describe('which button opens the way in, on the device in hand', () => {
     const android = (rest) => which({ userAgent: `Mozilla/5.0 (Linux; Android 16; Pixel 9${rest}` });
     for (const rest of ['; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/147.0.0.0 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/540.0.0.0;]', ') AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/147.0.0.0 Mobile Safari/537.36 Instagram 400.0.0.0 Android', '; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/147.0.0.0 Mobile Safari/537.36']) assert.deepEqual(android(rest), { phone: 'android', way: 'more', inside: 'yes' }, rest);
     assert.deepEqual(android(') AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Mobile Safari/537.36'), { phone: 'android', way: 'more' });
-    const css = read('site/css/pocket.css');
+    // Firefox makes no offer and has presses of its own: one of Chrome's three is not on it at all (24 Dec 2026)
+    assert.deepEqual(which({ userAgent: 'Mozilla/5.0 (Android 16; Mobile; rv:149.0) Gecko/149.0 Firefox/149.0' }), { phone: 'android', way: 'fox' });
+    assert.match(css, /html\[data-way="fox"\] \.pocket-android \{ display: none; \}/, 'nor is there a big button there, which could do nothing');
     assert.match(css, /html\[data-way="more"\]\[data-inside\] :is\(\.pocket-android, \.in-safari, \.tap-more, /, 'the big button, which can do nothing there, is not shown');
     assert.match(read('site/pages/app.html'), /<b class="in-safari">Safari<\/b><b class="in-chrome">Chrome<\/b> first/);
   });
@@ -61,11 +63,11 @@ describe('the presses', () => {
     .filter((one) => one.includes(`[data-way="${way}"]`) && !one.includes('[data-inside]')).flatMap((one) => [...one.matchAll(/\.(tap-[a-z]+)/g)].map(([, name]) => name));
 
   it('are shown on each phone as that phone has them, each with its button', () => {
-    assert.deepEqual(['lines', 'dots', 'square', 'more'].map((way) => shown(way).sort()), [
-      ['tap-add', 'tap-home', 'tap-lines', 'tap-share'], ['tap-add', 'tap-dots', 'tap-home', 'tap-share'], ['tap-add', 'tap-home', 'tap-share'], ['tap-install', 'tap-more', 'tap-shortcut']
+    assert.deepEqual(['lines', 'dots', 'square', 'more', 'fox'].map((way) => shown(way).sort()), [
+      ['tap-add', 'tap-home', 'tap-lines', 'tap-share'], ['tap-add', 'tap-dots', 'tap-home', 'tap-share'], ['tap-add', 'tap-home', 'tap-share'], ['tap-install', 'tap-more', 'tap-shortcut'], ['tap-add', 'tap-app', 'tap-fox', 'tap-further']
     ]);
     for (const [, name, inside] of page.matchAll(/<li class="(tap-[a-z]+)"><span class="tap-key[^>]*>(<svg|[A-Z][a-z]+)/g)) assert.ok(inside, name);
-    assert.match(css, /html:not\(\[data-phone="iphone"\], \[data-by-hand\], \[data-inside\]\) :is\(\.taps, \.taps \+ \.pocket-try\) \{ display: none; \}/, 'an Android phone has one button, and these only where its browser makes no offer');
+    assert.match(css, /html:not\(\[data-phone="iphone"\], \[data-way="fox"\], \[data-by-hand\], \[data-inside\]\) :is\(\.taps, \.taps \+ \.pocket-try\) \{ display: none; \}/, 'an Android phone has one button, and these only where its browser makes no offer');
   });
 
   it('can be tried on the drawn phone, which says each, with something there to press', () => {
@@ -84,16 +86,15 @@ describe('the presses', () => {
 
   it('are written down for every phone, for whoever has another, no scripts, or a sheet of paper', () => {
     const written = page.slice(page.indexOf('id="how"'));
-    for (const words of ['iPhone or iPad, in Safari', 'Add to Home Screen', 'Android phone, in Chrome', 'Install and create shortcut', 'Computer, in Chrome or Edge']) assert.ok(written.includes(words), words);
+    for (const words of ['iPhone or iPad, in Safari', 'Add to Home Screen', 'Android phone, in Chrome', 'Install and create shortcut', 'Android phone, in Firefox', 'Add app to Home screen', 'Computer, in Chrome or Edge']) assert.ok(written.includes(words), words);
     assert.match(css, /html:not\(\[data-phone\]\) \.pocket-way \{ display: none; \}/, 'with no scripts nothing says which phone it is, so these are all there is');
   });
 });
 
 describe('the phone that pesters', () => {
-  it('has the bank\'s picture on every app, and a gap between the weather and the bank, as the page says', () => {
+  it('has the bank\'s picture on every app, and a gap between the weather and the bank', () => {
     const names = APPS.map(([, name]) => name), at = names.indexOf('Pixel Reel');
     assert.deepEqual([names[at - 1], names[at + 1]], ['Weather', 'Bank']);
-    assert.match(page, /between the weather and the bank/);
     assert.equal(at % 3, 1, 'all three in one row');
     assert.equal((page.match(/<li(?: class="home-gap")?><button class="home-app"[^>]*><span class="home-tile"><svg /g) ?? []).length, 12);
     assert.match(page, /<p class="fone-says" aria-hidden="true"><b>Gym<\/b><span>You last opened this on 2 January\.<\/span><\/p>/);

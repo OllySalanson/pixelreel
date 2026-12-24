@@ -1,0 +1,71 @@
+<!--
+title: Delete your account - Pixel Reel
+description: Delete your Pixel Reel account here, and see what goes and what stays.
+module: /site/js/delete.js
+-->
+<link rel="stylesheet" href="/site/css/delete.css">
+
+<!-- Only where the front door is on (DOOR_PAGES, service/site.mjs). The companies people sign in with ask for this address, so it says all of it to anybody, signed in or not. -->
+<section class="tip" id="leaving" aria-labelledby="leave-title"{{leavetill}}>
+  <div class="wrap tip-two">
+    <div class="tip-say">
+      <h1 id="leave-title" tabindex="-1">Delete your account</h1>
+      <p class="lead" id="leave-lead">What is in the skip goes, for good.</p>
+    </div>
+    <div class="tip-kerb">
+      <div class="tip-skip">
+        <h2 class="sr-only">What goes</h2>
+        <ul role="list" id="leave-goes">
+          <li><strong>Your email address</strong><span class="tip-pic">{{banked:letterbox:5}}</span></li>
+          <li><strong>The list of your reels</strong><span class="tip-pic">{{banked:list:5}}</span></li>
+        </ul>
+        {{leaveskip}}
+      </div>
+      <span class="tip-lorry" aria-hidden="true">{{banked:bin-lorry:8}}</span>
+    </div>
+    <div class="tip-do">
+      <div class="for-out">
+        <button class="btn btn-gold btn-big" type="button" data-open="account" aria-haspopup="dialog">Sign in to delete it</button>
+        <p>Then press <strong>Delete my account</strong>, and <strong>Yes, delete it</strong>. Cannot sign in any more? Email <a href="mailto:hello@pixelreel.pro">hello@pixelreel.pro</a>.</p>
+      </div>
+      <div class="for-in tip-in" id="leave-in" hidden data-styled>
+        <div class="tip-first" id="leave-first">
+          <div id="leave-reels" hidden>
+            <label class="mynotes-more"><input type="checkbox" id="leave-too" aria-describedby="leave-stay"><span class="mynotes-more-box" aria-hidden="true"></span><span id="leave-which">Delete my reels too</span></label>
+            <p class="tip-stay" id="leave-stay"></p>
+          </div>
+          <button class="btn btn-gold btn-big" type="button" id="leave-go">Delete my account</button>
+          <p class="tip-back"><a href="/you">Back to your account</a></p>
+        </div>
+        <div class="tip-ask" id="leave-ask" role="group" aria-labelledby="leave-sure" hidden>
+          <h2 id="leave-sure" tabindex="-1">Delete your account?</h2>
+          <p><span id="leave-pay"></span> This cannot be undone.</p>
+          <p class="tip-back" id="leave-back"></p>
+          <div class="tip-keys"><button class="btn btn-gold" type="button" id="leave-yes">Yes, delete it</button><button class="btn btn-paper" type="button" id="leave-no">Keep it</button></div>
+        </div>
+      </div>
+      <p class="tip-says" id="leave-says" role="status"></p>
+    </div>
+    <div class="tip-stays">
+      <h2>What stays</h2>
+      <ul role="list" id="leave-stays">
+        <li id="leave-reel"><span class="tip-pic">{{banked:film-reel:5}}</span><strong id="leave-named">Your reels</strong><span class="tip-where">at their own links</span></li>
+        <li><span class="tip-pic">{{banked:abacus:4}}</span><strong>Two counts</strong><span>with no name on them</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+<section class="section tip-else">
+  <div class="wrap duo">
+    <div>
+      <h2>What we cannot delete for you</h2>
+      <ul class="tip-others">{{leaveways}}{{leavepays}}
+      <li><strong>A friend</strong> who saved your reel as a video still has it.</li>
+      </ul>
+    </div>
+    <div>
+      <p>A short note about each reel stays, and maybe a cartoon that others ask for too. <a href="/privacy#all">All that we keep, and for how long</a></p>
+      <div class="row" data-needs-speech><button class="btn btn-paper" type="button" data-read-page>Read this page to me</button></div>
+    </div>
+  </div>
+</section>

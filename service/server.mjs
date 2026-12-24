@@ -12,7 +12,7 @@ import { HANDOVER_PATH } from './handover.mjs';
 import { HEAR_MAX_BYTES, HearError } from './hear.mjs';
 import { asItIs } from './keep-awake.mjs';
 import { addressOf, daftFrom, sentenceOf } from '../site/js/daft-list.js';
-import { dayEnds, FULL_SAYS, HOUR_SAYS, languageFor, PAUSED_SAYS, reelLinkIn, RELOAD_SAYS } from '../site/js/given.js';
+import { dayEnds, fewWords, FULL_SAYS, HOUR_SAYS, languageFor, PAUSED_SAYS, reelLinkIn, RELOAD_SAYS } from '../site/js/given.js';
 import { connectionOf, dayFullSays, Pause } from './limits.mjs';
 import { nearerHome } from '../site/js/nearer.js';
 import { LineError, NOT_NOW } from './line.mjs';
@@ -21,12 +21,13 @@ import { unpacedPicture } from './pacing.mjs';
 import { WRITING_TITLE } from '../site/js/mine.js';   // what a reel is called while Claude writes it: the same on the page of your reels
 import { readBody, readBytes } from './body.mjs';
 import { createMcpServer } from './mcp.mjs';
-import { BusyError, isId, languageName, LOGO, RESTARTED_SAYS, VIDEO_SIZE, whyNot } from './reels.mjs';
+import { deviceName } from '../site/js/app.js';
+import { BusyError, FILM_KINDS, FILMS, isId, languageName, lengthOf, LOGO, RESTARTED_SAYS, UPRIGHT_SIZE, VIDEO_SIZE, whyNot } from './reels.mjs';
 import { wordsGiven } from './hints.mjs';
 import { isFine, makersMoment, mayName, putsAway, reelsMoment, tellsOfThem, wasGiven } from './moment.mjs';
 import { goesAway, KINDS } from '../site/js/trouble.js';
 import { printOf, Saved } from './saved.mjs';
-import { addressMeant, addToClaudeLink, appManifest, checkedHtml, EMBED_POLICY, embedPage, helpHtml, officialHtml, reelPictureAlt, pagesAt, robotsTxt, sitemapXml, sitePage, sitePolicy, tillFile, TRY_KEPT, TRY_MORE, TRY_ONE, WATCH, watchPage } from './site.mjs';
+import { addressMeant, addToClaudeLink, appManifest, checkedHtml, EMBED_POLICY, embedPage, helpHtml, LINK_SAYS, linkSaysOf, officialHtml, reelPictureAlt, pagesAt, robotsTxt, sitemapXml, sitePage, sitePolicy, tillFile, TRY_KEPT, TRY_MORE, TRY_ONE, WATCH, watchPage } from './site.mjs';
 import { PRESS_PACK, pressPack } from './press.mjs';
 import { DAFT_FIRST, daftReel } from './daft.mjs';
 import { GROUP_NAME, readShelf, shelfFile } from './shelf.mjs';
@@ -178,16 +179,15 @@ async function handleReel(req, res, id, rest, context) {
     // is drawn with its name and its picture in the message where nothing says that it is anybody's trouble (mayName), and else as Pixel Reel's own
     const ours = await isOurOwn(reels, id, status), named = ours || mayName(reels.moment(status), { typed: wasTyped(status) });
     const page = sitePage('reel', baseUrl, {
-      values: { reelid: id, reelstate: escapeHtml(status.state ?? ''), reelplayful: (await isPlayful(reels, id, status) ? ' data-playful' : '') + (ours ? ' data-ours' : ''), reeltitle: escapeHtml(status.title), reelwho: status.narrator ? languageName(status.narrator) : '', reellang: LANG_CODES[status.language] && status.language !== 'english' ? ` lang="${LANG_CODES[status.language]}"` : '', here: context.writer ? 'on' : 'off', mic: context.hearing ? 'on' : 'off', reelchecked: checkedHtml(status.checked), reelhelp: helpHtml(help), reelofficial: officialHtml(help) }, title: ours ? `${status.title} - Pixel Reel` : 'Pixel Reel', shared: named ? `${status.title} - Pixel Reel` : 'Pixel Reel', path: `/r/${id}`, counting: context.counting, door: context.door?.page ?? null,
+      values: { reelid: id, reelstate: escapeHtml(status.state ?? ''), reelplayful: (await isPlayful(reels, id, status) ? ' data-playful' : '') + (ours ? ' data-ours' : '') + (ownPaper(status) ? ' data-own-paper' : ''), reeltitle: escapeHtml(status.title), reelwho: status.narrator ? languageName(status.narrator) : '', reellang: LANG_CODES[status.language] && status.language !== 'english' ? ` lang="${LANG_CODES[status.language]}"` : '', here: context.writer ? 'on' : 'off', mic: context.hearing ? 'on' : 'off', reelchecked: checkedHtml(status.checked), reelhelp: helpHtml(help), reelofficial: officialHtml(help) }, title: ours ? `${status.title} - Pixel Reel` : 'Pixel Reel', shared: named ? `${status.title} - Pixel Reel` : 'Pixel Reel', path: `/r/${id}`, counting: context.counting, door: context.door?.page ?? null,
       // a visitor made it here, so somebody with no key to it was sent it (came.js). Whoever made one in Claude has none either, and the owner's own are not counted
       theirs: ['website', 'browser button'].includes(status.made?.way) && !status.made.ours,
       end: status.end ?? null,
-      image: named ? `${baseUrl}/r/${id}/card.png${asChanged(status)}` : `${baseUrl}/site/art/reel-card.png`, imagealt: named ? reelPictureAlt(status.title) : 'A pixel reel. Press Play.',
+      image: named ? `${baseUrl}/r/${id}/card.png${asChanged(status)}` : `${baseUrl}/site/art/reel-card.png`, ...(named ? { imagealt: reelPictureAlt(status.title), description: LINK_SAYS } : { description: linkSaysOf(status.state === 'ready' ? status.seconds : null) }),
       // and its MP4 once it is made, for an app that plays a video in a link's preview; never before, as an app keeps the
       // preview it first draws, and one drawn from a video still being made would point at nothing
-      ...(named && status.video === 'ready' ? { video: { url: `${baseUrl}/r/${id}/video.mp4${asChanged(status)}`, ...VIDEO_SIZE } } : {}),
-      // what a link sent in a message says under its picture: who reads it, when it is not Peter
-      ...(status.narrator ? { description: `A pixel reel: a short cartoon with a warm voice. Press Play, and ${languageName(status.narrator)} will read it to you.` } : {})
+      // The wide one where there is one, as it sits beside words there, and else the upright one, which a reel made on a phone has
+      ...(named && FILM_KINDS.some((kind) => status[kind] === 'ready') ? { video: status.video === 'ready' ? { url: filmAt(baseUrl, status, 'video'), ...VIDEO_SIZE } : { url: filmAt(baseUrl, status, 'upright'), ...UPRIGHT_SIZE } } : {})
     });
     sendSqueezed(req, res, 200, squeezed(page), { ...SAFE, ...UNLISTED, 'content-type': 'text/html; charset=utf-8', 'content-security-policy': sitePolicy(context.counting, context.door?.page ?? null), ...(context.door?.renewal(req) ?? {}), 'cache-control': 'no-store' });
     return;
@@ -200,7 +200,7 @@ async function handleReel(req, res, id, rest, context) {
     // A reel's link lets anybody watch it, and nobody hear what was typed to make it, nor of the reel it was made from: what says
     // anything of either is given only to an ask that brings the key its maker was given, as their page does (real-life F34 and F35, 24 Dec 2026)
     const before = status.follows ?? status.again ?? null;
-    const mine = (before || status.cannot || status.help || status.changed || reels.isUncounted(status) || reels.momentOf || reels.moment(status).asked || ['writing', 'failed'].includes(status.state)) && await reels.owns(id, req.headers['x-reel-key']);
+    const mine = (before || status.cannot || status.help || status.changed || reels.isUncounted(status) || reels.momentOf || reels.letters.has(id) || reels.moment(status).asked || ['writing', 'failed'].includes(status.state)) && await reels.owns(id, req.headers['x-reel-key']);
     // `paused`: no reel could be made for anyone just then (Pause, limits.mjs), so its page offers the reels that are ready
     // `givenBack`: it did not count as one of its maker's, which their page says
     if (status.state === 'failed') Object.assign(play, { error: whyNot(status, mine) }, status.paused ? { paused: true } : {}, mine && status.givenBack ? { givenBack: true } : {});
@@ -265,10 +265,17 @@ async function handleReel(req, res, id, rest, context) {
       play.clips = ((await reels.manifest(id))?.clips ?? []).map(clipAt);
       if (mine && status.changed) play.were = await reels.linesWere(id, await reels.written(id));   // what its changed lines said before, for whoever changed them to put back (line.js)
       if (status.end?.logo) play.logo = `${baseUrl}/r/${id}/${LOGO}`;   // on its page, for whoever keeps the reel offline (kept.js)
-      if (status.video === 'ready') play.video = `${baseUrl}/r/${id}/video.mp4${asChanged(status)}`;
-      // or how its MP4 is getting on, for the page waiting to share it (Send it): 'none' (not asked for), 'queued', 'making', with how much is drawn, or 'failed'
-      else Object.assign(play, { videoState: status.video ?? 'none' }, status.video === 'making' ? { videoPart: status.videoPart ?? 0 } : {});
+      // where its MP4 is, and the one for a phone held upright, or how each is getting on, for the page waiting to share it (Send it): 'none' (not asked for),
+      // 'queued', 'making', with how much is drawn, or 'failed'
+      for (const kind of FILM_KINDS) {
+        if (status[kind] === 'ready') play[kind] = filmAt(baseUrl, status, kind);
+        else Object.assign(play, { [`${kind}State`]: status[kind] ?? 'none' }, status[kind] === 'making' ? { [FILMS[kind].part]: status[FILMS[kind].part] ?? 0 } : {});
+      }
     }
+    // and, to whoever made it of a letter they were sent, where the letter says what each scene does (Reels.letter): shown beside it (slip.js)
+    const slips = mine && play.reel ? reels.slipsOf(id, play.reel.scenes) : null;
+    if (slips) play.slips = slips;
+    if (slips && status.state === 'ready') reels.letter(id, null, { handed: true });
     // and for whoever was sent one of the site's own questions, three that might have done it, to guess before it plays (guess.mjs)
     const guess = play.playful && play.reel && !status.language ? guessFor((await reels.notesOf(id)).join('\n'), play.reel) : null;
     if (guess) play.guess = guess;
@@ -308,7 +315,7 @@ async function handleReel(req, res, id, rest, context) {
   }
   const audio = /^audio\/(.+)$/.exec(rest);
   // its own, or the copy's it was handed out from (Reels.file)
-  const name = audio && AUDIO_FILE.test(audio[1]) ? `audio/${audio[1]}` : rest === 'video.mp4' ? 'video.mp4' : null;
+  const name = audio && AUDIO_FILE.test(audio[1]) ? `audio/${audio[1]}` : FILM_KINDS.map((kind) => FILMS[kind].file).find((file) => file === rest) ?? null;
   const bytes = name && (await reels.file(id, name, status));
   if (!bytes) { sendSitePage(req, res, 404, 'not-found', context, UNLISTED); return; }
   sendBytes(req, res, bytes, { ...SAFE, ...UNLISTED, 'content-type': name.endsWith('.mp4') ? 'video/mp4' : 'audio/mpeg', 'cache-control': 'private, max-age=3600' });
@@ -319,6 +326,8 @@ async function handleReel(req, res, id, rest, context) {
  * browser, or an app that drew a link's preview, keeps what it had at the old one, which says the old line.
  */
 const asChanged = (status) => (status.changed ? `?changed=${status.changed}` : '');
+/** Where film `kind` (FILMS) of the reel of `status` is. */
+const filmAt = (baseUrl, status, kind) => `${baseUrl}/r/${status.id}/${FILMS[kind].file}${asChanged(status)}`;
 
 /** How a page is given a recording of reel `id`: { text, file, seconds }, `file` its whole address. */
 const clipsOf = (baseUrl, id) => (c) => ({ text: c.text, file: `${baseUrl}/r/${id}/audio/${c.file}`, seconds: c.seconds });
@@ -437,6 +446,9 @@ const wasTyped = (status) => Boolean(status.from) && !['picture', 'document'].in
 /** Whether all that was given for it was typed, or pasted, and so read (`asked` in Reels.moment), and nothing else says what it is about. */
 const allTyped = (status) => ['question', 'writing'].includes(status.from?.what);
 
+/** Whether a reel was made of somebody's own papers: a photo, a file or words pasted in, never a question or a web page. Put it on my website is then in Send it's panel alone (site.css). */
+const ownPaper = (status) => ['writing', 'picture', 'document'].includes(status.from?.what);
+
 /** For the answer to whoever has just asked for the reel of `status`: who to ring about it, if anybody, for its page to say from its first moment. */
 const helpTold = (status) => { const help = helpOf(status); return help ? { help } : {}; };
 
@@ -537,7 +549,7 @@ async function letIn(req, res, context, { source, button, press }) {
   const chosen = Boolean(source.narrator);
   source.narrator ??= nearerHome(source.where.place, reels.narrators);
   // and where it is made from, kept with it and in the day book (madeOf in daybook.mjs): the way it was asked for, and that place
-  const made = { way: button ? 'browser button' : 'website', place: source.where.place, ours: context.owner?.asks(req, context.door) };
+  const made = { way: button ? 'browser button' : 'website', place: source.where.place, ours: context.owner?.asks(req, context.door), phone: deviceName({ userAgent: String(req.headers['user-agent'] ?? '') }) === 'phone' };
   const caller = callerOf(req, trustProxy);
   // One of the things to try, or a question somebody typed before that is nobody's own, in English:
   // a reel of it is kept (saved.mjs), and the visitor is given one of their own from it here and now. Nothing is
@@ -917,23 +929,24 @@ async function handleUnheard(req, res, id, { reels, limits, trustProxy, log }) {
 }
 
 /**
- * POST /r/<id>/video: the reel's page asks for its MP4, to share as a file (site/js/video.js). Every reel's is made once
+ * POST /r/<id>/video, or /r/<id>/upright (`kind`): the reel's page asks for its MP4, or the one for a phone held upright, to share as a file (site/js/video.js). Every reel's is made once
  * its voice is and nobody waits for anything else: asked for, it goes before every one that nobody has (requestVideo). For a
  * reel made before that, or one whose video could not be made, it is made once, and counted against the caller as a video
- * asked for through Claude is. Only the website's own page may ask.
- * Answers { videoState }, or { video } if it is made.
+ * asked for through Claude is. Only the website's own page may ask. With ?ahead nobody waits for it yet: a phone's page asks as its reel begins, for it
+ * to be there at the end, and it is made after everything somebody is waiting for.
+ * Answers { videoState }, or { video } if it is made (or { uprightState } and { upright }).
  */
-async function handleVideo(req, res, id, { reels, baseUrl, limits, trustProxy }) {
+async function handleVideo(req, res, id, kind, { reels, baseUrl, limits, trustProxy }) {
   if (req.headers.origin !== new URL(baseUrl).origin) { sendJson(res, 403, { error: 'Ask from the Pixel Reel website.' }); return; }
   const before = await reels.status(id);
   if (!before) { sendJson(res, 404, { error: 'That reel has gone.' }); return; }
   if (before.state !== 'ready') { sendJson(res, 409, { error: 'The reel is not made yet.' }); return; }
-  if (before.video === 'none' || before.video === 'failed') {
+  if (['none', 'failed', undefined].includes(before[kind])) {
     const refused = limits?.videos.hit(callerOf(req, trustProxy));
     if (refused) { sendJson(res, 429, { error: `No more videos for now. ${refused}` }); return; }
   }
-  const status = await reels.requestVideo(id);
-  sendJson(res, 200, status.video === 'ready' ? { video: `${baseUrl}/r/${id}/video.mp4${asChanged(status)}` } : { videoState: status.video });
+  const status = await reels.requestVideo(id, kind, { waiting: !new URL(req.url, baseUrl).searchParams.has('ahead') });
+  sendJson(res, 200, status[kind] === 'ready' ? { [kind]: filmAt(baseUrl, status, kind) } : { [`${kind}State`]: status[kind] });
 }
 
 /** What a reel is called on its page until Claude has given it a title. */
@@ -1050,13 +1063,16 @@ async function writeReel(context, id, source, tried, matched = 0, admitted = nul
   // a Word document's words are to hand; a PDF's once they are read for whoever writes it
   const heardIn = (words) => context.during('what a document says of whoever sent it', reels.hearPaper(id, words)), paper = source.file?.text ?? (source.word ? source.text : null);
   if (paper) heardIn(paper);
+  // the words of what was given, for what a letter somebody was sent says beside each scene (Reels.letter): a PDF's once it is read, and what was typed only where
+  // it is something pasted in, with no paper beside it: what somebody asks of their letter is not what it says
+  const letter = [paper ?? (source.kind === 'text' ? source.text : null), ...(source.file || source.word ? [] : (source.notes ?? []).filter((note) => !fewWords(note)))].filter(Boolean);
   try {
     // written, and put right once if it must be; where another writer writes first, Claude writes what it gives up (writer.mjs)
     const written = await writeChecked(writer, told, {
       named, onProgress, onSearch, onCost: (cents) => money?.spend(cents, { reel: id }),   // what writing it cost, for the front door's money (money.mjs)
-      check: (reel, by, given) => reels.write(id, reel, { language: source.language, narrator: source.narrator, searches, matched, writer: by, asked: askedWith(source), place: source.where?.place, given, chosen, careful: (topic) => carefulOf(given?.own ? { ...source, own: true } : source, { by, topic }) }),
+      check: (reel, by, given) => reels.write(id, reel, { letter: given?.sent ? letter.join('\n\n') : null, language: source.language, narrator: source.narrator, searches, matched, writer: by, asked: askedWith(source), place: source.where?.place, given, chosen, careful: (topic) => carefulOf(given?.own ? { ...source, own: true } : source, { by, topic }) }),
       onChosen: (so) => { chosen = so; },
-      onPaper: heardIn,
+      onPaper: (words) => { letter.push(words); return heardIn(words); },
       onPicked: (names) => reels.pick(id, names),   // its page shows the first of them until there is a scene to draw
       onThin: (lacks) => log(`try: ${id} sent back to go deeper: ${problemsInShort(lacks, 1)}`),
       onPadded: (padded) => log(`try: ${id} sent back for time it wastes, or a day it tells wrong: ${problemsInShort(padded)}`),
@@ -1150,6 +1166,13 @@ const pageHtml = (name, { baseUrl, listed, writer, hearing, reels, counting, doo
   // mic: whether the service hears, for the box on the home page in a browser that cannot (Brave, Firefox)
   : sitePage(name, baseUrl, { listed, counting, door: door?.page ?? null, other: writer?.made?.other?.model ?? null, looks: Boolean(writer?.looksUp), narrators: reels.narrators ?? [], usual: reels.usual ?? 'peter', values: { here: writer ? 'on' : 'off', mic: hearing ? 'on' : 'off', languages: languageChoices(reels.languages ?? []), ...values }, ...own }));
 
+/** How long the wall waits to be told how long each reel on it is, in ms: read once and known for a while (Saved.lengths). Told later, it says so to the next. */
+const LENGTHS_MS = 1000;
+async function lengthsSoon({ saved }) {
+  let late;
+  try { return await Promise.race([saved?.lengths(), new Promise((go) => { late = setTimeout(go, LENGTHS_MS, null); })]) ?? null; } catch { return null; } finally { clearTimeout(late); }
+}
+
 /**
  * One of the site's own pages, which loads only the site's own files. Each is put together
  * once and kept, compressed (unless `fresh`, when it is made again each time, for working on
@@ -1157,15 +1180,18 @@ const pageHtml = (name, { baseUrl, listed, writer, hearing, reels, counting, doo
  * every time, as it does for the site's scripts and styles (service/static.mjs), so a page is
  * never one version and its scripts another.
  */
-function sendSitePage(req, res, status, name, context, extra = {}, { cartoon = null } = {}) {
+function sendSitePage(req, res, status, name, context, extra = {}, { cartoon = null, lasts = null } = {}) {
   const { baseUrl, fresh, pages, counting, door } = context;
   // a link to one of the picture bank's cartoons says it, and shows it, wherever it is sent (daft.mjs); there are millions, so none is kept
   const own = cartoon ? { title: sentenceOf(cartoon), description: 'Somebody made this in the picture bank. Press any line to change it.', image: `${baseUrl}/bank/cartoon/${addressOf(cartoon)}.png`, imagealt: sentenceOf(cartoon) } : {};
+  // the wall says how long each of its reels is, so it is made again where one of them has changed
+  const said = lasts ? JSON.stringify([...lasts]) : '';
   let page = fresh || cartoon ? null : pages.get(name);
-  if (!page) {
-    const html = pageHtml(name, context, cartoon ? { cartoon } : {}, own);
+  if (!page || (page.said ?? '') !== said) {
+    const html = pageHtml(name, context, cartoon ? { cartoon } : lasts ? { lasts } : {}, own);
     page = squeezed(html);
     page.tag = tagOf(page.bytes);
+    page.said = said;
     if (!fresh && !cartoon) pages.set(name, page);
   }
   const keep = status !== 200 ? 'no-store' : 'no-cache', only = name === 'owner' ? { 'cache-control': 'private, no-store' } : {};   // the owner's own, kept on no device
@@ -1211,7 +1237,8 @@ function sendPressPack(req, res, context) {
 async function sendWatchCard(req, res, name, { reels, cards, fresh, log }) {
   if (fresh || !cards.has(name)) {
     try {
-      cards.set(name, Buffer.from(await reels.picture(JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8')))));
+      const [raw, manifest] = ['reel.json', 'audio/manifest.json'].map((file) => JSON.parse(readFileSync(new URL(`../reels/${name}/${file}`, import.meta.url), 'utf8')));
+      cards.set(name, Buffer.from(await reels.picture(raw, { seconds: lengthOf(raw, manifest), bank: reels.bank?.committed })));
     } catch (err) {
       log(`${name}: its picture could not be drawn: ${err.stack ?? err}`);
       cards.set(name, null);
@@ -1256,7 +1283,7 @@ async function sendDaftCard(req, res, daft, context) {
   const said = daft ? addressOf(daft) : '';
   if (said && !cards.has(said) && context.daft.drawn < DAFT_CARDS.aMinute) {
     context.daft.drawn++;
-    try { cards.set(said, Buffer.from(await context.reels.picture(daftReel(daft, context.shelf.bank)))); } catch (err) { context.log(`the picture bank's cartoon ${said} could not be drawn: ${err.stack ?? err}`); }
+    try { cards.set(said, Buffer.from(await context.reels.picture(daftReel(daft, context.shelf.bank), { whole: true }))); } catch (err) { context.log(`the picture bank's cartoon ${said} could not be drawn: ${err.stack ?? err}`); }
     if (cards.size > DAFT_CARDS.kept) cards.delete(cards.keys().next().value);   // the oldest
   }
   const png = cards.get(said);
@@ -1365,7 +1392,10 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
       if (path === '/add') { res.writeHead(302, { ...SAFE, ...UNLISTED, location: addToClaudeLink(context.baseUrl), 'cache-control': 'no-store' }).end(); return; }
       const reading = req.method === 'GET' || req.method === 'HEAD';
       const page = reading && pagesAt(context.door?.page ?? null)[path];
-      if (page) { sendSitePage(req, res, 200, page, context, {}, { cartoon: page === 'bank' ? daftFrom(new URL(req.url, 'http://localhost').searchParams.get('cartoon')) : null }); return; }
+      // the wall of questions plays reels made here: with none made, the examples are the posters on the home page
+      if (page === 'examples' && !context.writer) { res.writeHead(302, { ...SAFE, location: '/#examples', 'cache-control': 'no-store' }).end(); return; }
+      const lasts = page === 'examples' || (page === 'home' && context.writer) ? await lengthsSoon(context) : null;
+      if (page) { sendSitePage(req, res, 200, page, context, {}, { lasts, cartoon: page === 'bank' ? daftFrom(new URL(req.url, 'http://localhost').searchParams.get('cartoon')) : null }); return; }
       const shelf = /^\/bank\/([a-z0-9-]+)\.json$/.exec(path);
       if (reading && shelf && GROUP_NAME.test(shelf[1])) { sendShelf(req, res, shelf[1], context); return; }
       if (reading && path === PRESS_PACK) { sendPressPack(req, res, context); return; }
@@ -1421,7 +1451,7 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
       if (reel && isId(reel[1]) && !reel[2] && req.method === 'DELETE') { await handleForget(req, res, reel[1], context); return; }
       if (reel && isId(reel[1]) && reel[2] === 'line' && req.method === 'POST') { await handleLine(req, res, reel[1], context); return; }
       if (reel && isId(reel[1]) && reel[2] === 'unheard' && req.method === 'POST') { await handleUnheard(req, res, reel[1], context); return; }
-      if (reel && isId(reel[1]) && reel[2] === 'video' && req.method === 'POST') { req.resume(); await handleVideo(req, res, reel[1], context); return; }
+      if (reel && isId(reel[1]) && FILM_KINDS.includes(reel[2]) && req.method === 'POST') { req.resume(); await handleVideo(req, res, reel[1], reel[2], context); return; }
       // anything else that was meant for a reel is told so: its link is not quite right
       if (reading && /^\/r(?:\/|$)/i.test(path)) { sendSitePage(req, res, 404, 'reel-gone', context, UNLISTED); return; }
       sendSitePage(req, res, 404, 'not-found', context);

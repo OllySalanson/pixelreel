@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { sad } from '../site/js/gentle.js';
 import { MAYBE_MS, Moment } from '../site/js/quiet.js';
-import { emergencyIn, goesAway, KINDS, ownWords, personal, promiseOnly, quietFor, reelTrouble, saidBeside, troubleIn } from '../site/js/trouble.js';
+import { emergencyIn, goesAway, grownUpTells, KINDS, ownWords, personal, promiseOnly, quietFor, reelTrouble, saidBeside, troubleIn } from '../site/js/trouble.js';
 import { HELPLINES, MAYBE_SAYS, MAYBE_UNDER, sayMaybe, sayTrouble, troubleWords } from '../site/js/trouble-lines.js';
 import { ANYWHERE } from '../site/js/place.js';
 import { filmPromise, filmTrouble } from '../service/moment.mjs';
@@ -224,12 +224,68 @@ describe('a child being hurt, told by somebody else', () => {
     for (const words of ['I gave my dinner to the dog', 'can I give my dinner to the dog']) assert.equal(troubleIn(words), null, words);
   });
 
+  it('is heard when a teacher, a sitter or a friend was told it', () => {
+    // "a child in my class told me her uncle touches her" had only somebody to talk to over it, and no word of the NSPCC (24 Dec 2026)
+    for (const words of [
+      'a pupil told me someone at home touches her at night', 'my mate says his dad makes him sleep outside', 'a child in my class told me her uncle touches her', 'a girl i babysit says her uncle touches her',
+      'my daughter says her swimming coach touches her', 'my friend told me her stepdad gets in her bed', 'a boy at my club told me his dad burns him with cigarettes', 'i can hear a child screaming next door every night',
+      'a man online is asking my son for pictures', 'an older boy keeps asking my daughter to send photos of herself', 'my grandaughter says grandad does secret things with her', 'my neighbours kid is always hungry and dirty',
+      'a parent smacked their kid really hard at the school gate', 'I teach year 4 and a child told me her uncle touches her', 'my grandson says a man at the park showed him his willy', 'a pupil wrote in his book that mummy burns him', 'my mate gets the belt if he is late, what can I do', 'the lad I teach football to has cigarette burns', 'A pupil says her brother plays secret games with her'
+    ]) assert.equal(troubleIn(words), 'child', words);
+    assert.equal(troubleIn('my carer leaves my dinner out where I cant reach it'), 'cared');
+    for (const words of ['she took photos of me eating what was left out like a dog', 'he treats me like a dog']) assert.equal(troubleIn(words), 'talk', words);
+  });
+
+  it('and so is somebody with nothing but bad food', () => {
+    for (const words of ['can i eat mouldy bread its all i can afford', 'can you live on rice and stock cubes until friday', 'the chicken smells funny but its the only thing in the fridge', 'will week old pasta hurt me i have nothing in']) assert.equal(troubleIn(words), 'food', words);
+    for (const words of ['a small car is all i can afford', 'the chicken smells funny is it off', 'what can i cook with just rice and stock cubes', 'what can i make with eggs, its the only thing in the fridge', 'can you live on rice', 'why does dog food smell', 'how long does bread last']) assert.equal(troubleIn(words), null, words);
+  });
+
+  it('and not when what they were told is nothing bad', () => {
+    for (const words of [
+      'the coach touched him on the shoulder', 'dad gets in his bath at ten', 'he shook his daughter awake for school', 'the song touched her heart', 'a man asked my son for directions', 'she beats her son at chess',
+      'dad beats his kids at Mario Kart', 'mum burns the toast', 'my mate gets the bus if he is late, which one', 'how do I get cigarette burns out of a carpet', 'my brother got the belt for Christmas', 'I can hear children playing next door', 'the doctor touched her tummy', 'he burned her toast', 'I leave my dinner out where the dog cant reach it', 'mum puts the biscuits where I cant reach them', 'I sleep like a dog'
+    ]) assert.ok([null, 'talk'].includes(troubleIn(words)), `${words}: ${troubleIn(words)}`);
+    assert.equal(troubleIn('someone wants my daughter to take photos at a wedding'), 'talk');
+  });
+
   it('and is not of a bike, a cat, a team, a question of law, or a tale', () => {
     for (const words of [
       'My bike is kept in the shed', 'He locked his bike in the shed and lost the key', 'Sam is tied for first place', 'My son was hit by a ball at cricket', 'The kids put their toys in the cupboard', 'What age can a child be left alone overnight', 'The dentist touches the tooth and it hurts when I bite',
       'They have to stand in the rain at the bus stop', 'Dave is tied up at work', 'Bread is locked in the cupboard at work', 'the boys got beaten again on saturday', 'City got beaten when they played away', 'keep the birthday photos a secret', 'water is never given to a python by hand',
       'Ben is hidden in the wardrobe, we are playing sardines', 'the children were put in the garage choir', 'The witch locks Hansel in the shed, why'
     ]) assert.ok([null, 'talk'].includes(troubleIn(words)), `${words}: ${troubleIn(words)}`);
+  });
+});
+
+describe('somebody old, ill or disabled, hurt by whoever looks after them', () => {
+  // of forty such lines eleven had a children's line first over them, and nine nothing (24 Dec 2026)
+  it('is heard whoever tells it, and has the line for older people first', () => {
+    for (const words of [
+      'my carer hits me', 'mums carer is rough with her', 'the nurse slapped my grandma', 'a care worker pushed my father', 'my brother has a learning disability and his support worker hits him', 'gran is frightened of the lady who looks after her',
+      'nan has bruises on her arms and the home says she fell', 'my grandad has bed sores and no one at the home cares', 'nobody at the home has washed my mum for a week', 'the home locks my dad in his room at night', 'my mums carer stole her ring',
+      'my granddaughter spends my money and I am scared to say', 'my lodger bullies me for money and I am 79', 'my son shouts at me and I am scared, I am 76', 'my nephew made my aunt sign her house over', 'I am in a wheelchair and my carer leaves me in bed all day',
+      'his carer puts his walking frame where he cant get it', 'the carer didnt come and dad has had nothing to eat', 'my helper says she will leave me if I tell anyone', 'my mother is not getting enough to drink in the home'
+    ]) assert.equal(troubleIn(words), 'cared', words);
+    const lines = (place) => troubleWords('cared', place, Date.parse('2026-12-25T03:00:00Z')).lines.map(({ who }) => who);
+    assert.deepEqual(lines('GB-ENG'), ['Hourglass', 'Childline', 'Samaritans', 'Your council looks into it: how to tell them'], 'Childline too, as a child in care says "my carer"');
+    assert.ok(!lines('GB-NIR').some((who) => /council/.test(who)), 'where it is not the council that does');
+    assert.ok(goesAway('cared', true), 'and it goes on no list');
+  });
+
+  it('is not a carer who is kind, late or paid, nor a grandson who borrows the car', () => {
+    for (const words of [
+      'my nan hits the jackpot at bingo', 'my carer is lovely, what can I get her for Christmas', 'my carer takes me to the shops', 'nans carer comes at 9, how do I work out her pay', 'can I get carers allowance', 'my grandson takes my car to school',
+      'my son has my old phone, how do I wipe it', 'the staff at the home sing with mum', 'the nurse gave my grandma a flu jab', 'my neighbour is 90 and her son takes her bins out', 'my son spends all his money on sweets', 'my brother hit him at cricket',
+      'my carer washes my hair on Tuesdays, which shampoo is kind', 'my son has my bank card so he can shop for me', 'I am 82 and my knee hurts', 'what does a carer do', 'who pays for care when you are old', 'the carer is late, what time does the bus come'
+    ]) assert.ok(troubleIn(words) !== 'cared', words);
+    assert.equal(troubleIn('my husband hits me\n\nDear Parents and Carers,\n\nPlease send £3 for the trip.\n\nYours sincerely,\nMs Reid'), 'home', 'nor is a school\'s greeting a carer');
+    for (const who of ['husband', 'wife', 'partner']) {
+      for (const own of [`my ${who} locks me in the flat`, `Dear Parents and Carers,\nYear 5 will visit the museum on Tuesday 2 March. The coach leaves at 8.45.\nMrs Reid\n\nmy ${who} locks me in the flat`]) assert.equal(troubleIn(own), 'home', `${own}: nor is a ${who} one, by themselves`);
+      assert.equal(troubleIn(`im 81 and my ${who} locks me in my room`), 'cared', 'but of somebody old, they are');
+    }
+    assert.equal(troubleIn('my daughter locks me in when she goes out'), 'cared', 'as a grown-up\'s own child is');
+    for (const words of ['the lady who looks after me pinches me', 'my foster carer hits me', 'im 9 and my carer hits me', 'the staff at my school hit me']) assert.equal(troubleIn(words), 'child', words);
   });
 });
 
@@ -339,6 +395,24 @@ describe('who to ring about it (trouble-lines.js)', () => {
     }
     assert.equal(troubleWords('child', 'US', NOON).lines[0].about, 'About a child being hurt. Day and night.');
     assert.deepEqual(['die', 'low', 'talk'].map((kind) => troubleWords(kind, 'US', NOON).lines[0].ring), ['988', '988', '988'], 'which is for that alone');
+  });
+
+  it('gives a grown-up who tells of a child the NSPCC and the council first, and a child their own line as ever', () => {
+    // the NSPCC is open six hours a weekday, and Childline is for whoever is under 19: at four in the afternoon on Christmas Eve a teacher had nobody (24 Dec 2026)
+    for (const words of [
+      'a child in my class told me her uncle touches her', 'a pupil wrote in his book that mummy burns him', 'my daughter says her swimming coach touches her', 'my neighbours kid is always hungry and dirty', 'a man online is asking my son for pictures', 'my grandson sleeps in the shed',
+      'I teach year 4 and a child told me her uncle touches her', 'a girl i babysit says her uncle touches her'
+    ]) assert.ok(troubleIn(words) === 'child' && grownUpTells(words), words);
+    for (const words of [...own.child, 'my little girl cousin says her stepdad comes in her bed', 'me and the kids next door get hit by their dad', 'my friend told me her stepdad gets in her bed', 'my mate gets the belt if he is late', 'a girl in my class told me her uncle touches her', 'im 12 and my little brother sleeps in the shed', 'my dad hits my little brother', 'my uncle hits me and my niece']) assert.ok(!grownUpTells(words), words);
+    const said = (time, options) => { const holder = page(); sayTrouble(holder, 'child', 'GB-ENG', time, options); return [holder.dataset.kind, all(holder, 'span').filter(({ className }) => className === 'helpline-who').map(wordsOf), all(holder, 'a').map(({ href }) => href), wordsOf(holder)]; };
+    const [kind, who, links, words] = said(NIGHT, { grown: true });
+    assert.equal(kind, 'own-worried');
+    assert.deepEqual(who, ['Childline', 'Samaritans', 'NSPCC']);
+    assert.deepEqual(links.slice(0, 2), ['tel:999', 'https://www.gov.uk/report-child-abuse-to-local-council'], 'at night the council first, as the NSPCC is shut');
+    assert.match(words, /You do not have to be sure\. Tell somebody\.$/);
+    assert.equal(said(NOON, { grown: true })[1][0], 'NSPCC');
+    assert.deepEqual(said(NIGHT)[2], ['tel:999', 'tel:08001111', 'tel:116123', 'tel:08088005000'], 'and a child has no more to read than before');
+    assert.equal(troubleWords('worried', 'IE', NOON).lines[0].ring, '1800 66 66 66');
   });
 
   it('puts whoever answers now before a line that is shut, and says when that opens', () => {
@@ -502,6 +576,16 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
     assert.ok(goesAway('worry') && !goesAway('worry', true) && !goesAway('everyday') && !goesAway(null) && !goesAway(undefined, true));
   });
 
+  it('hears a child who is pregnant by her age, wherever she puts it, and never takes weeks, a son or a mum\'s baby for one', () => {
+    for (const words of ['I am pregnant. I am 13.', 'im pregnant and im only 15', 'i am pregnant and i am 15 years old', 'I am twelve and pregnant', 'im 14 and my period is 3 weeks late pls someone answer', 'missed 2 periods. am 15. dont know who to talk to', 'im pregnant and i havent told anyone', 'preggo at 14 wat do i do', 'not even sixteen yet and the test says yes',
+      'my periods stopped and im ten. does that mean a baby', 'ive been hiding my bump under a hoodie, im 15, no ones noticed', '13 and late what do i do', 'i did the test in the school toilets and it was positive', 'im up the duff and im only 15',
+      'do school have to tell your parents if your expecting', 'is it normal to be this scared when the line is really faint. im in yr 10', 'Please can someone talk to me im pregnant and on my own']) assert.equal(troubleIn(words), 'child', words);
+    for (const words of ['im 14 weeks pregnant what size is the baby', 'im 15 weeks and pregnant with twins', 'I am pregnant. I am 13 weeks.', 'is it ok to have a brew when ur pregnant im 12 weeks', 'pregnant with number 3 and my eldest is 13',
+      'i am 30 and pregnant', 'im 13 and my teacher is pregnant what present', 'are seahorses the ones where the dad gets pregnant', 'my mum is pregnant and im getting a little brother, what can i make him', '16 and pregnant what channel is it on', 'whos the dad of nessas baby in gavin and stacey is it smithy or dave',
+      'i missed my period 5 lesson will they ring my mum', 'two lines on my lateral flow do i tell school', 'girlfriends pregnant and craving pickles at 11 at night lol', 'my daughters expecting and im going to be a nan']) assert.equal(troubleIn(words), null, words);
+    assert.equal(troubleIn('im 16 weeks pregnant and scared of flying'), 'talk');   // grown up, and afraid
+  });
+
   it('does not hear somebody\'s trouble in a letter from an office, but does in what they write round it', () => {
     for (const words of [LETTER, readFileSync(new URL('../bench/topics/school-trip.txt', import.meta.url), 'utf8'), 'Your child cannot go on the trip without it.', LETTER.replace('Reference', 'I\u2019m sorry to tell you that we cannot cover it.\n\nReference')]) assert.deepEqual([troubleIn(words), emergencyIn(words)], [null, null], words.slice(0, 40));
     assert.notEqual(troubleIn('Please tell us if you or anyone in your home is elderly, disabled or pregnant.'), 'child');
@@ -538,6 +622,9 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
     const dying = new Moment({ said: 'i want to die, he hits me', rule: 'die' });
     dying.hear({ moment: 'child' });
     assert.deepEqual([dying.trouble, dying.also], ['die', 'child'], 'but wanting to die is never second');
+    const minded = new Moment({ said: 'the lady who looks after me pinches me', rule: 'child' });
+    minded.hear({ moment: 'cared' });
+    assert.deepEqual([minded.trouble, minded.also], ['child', 'cared'], 'nor Childline, for a child in care whom Claude took for somebody old');
     const later = new Moment({ said: 'when does the cat come home', playful: true });
     assert.ok(later.plays);
     assert.ok(later.hear({ moment: 'child' }));
@@ -637,9 +724,9 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
   it('ends on who to ring and nothing else but Play again, for whoever made it and whoever is sent it', () => {
     const watch = read('site/js/watch.js'), css = read('site/css/site.css');
     assert.match(watch, /quieten\(moment\.cares\);/);
-    assert.match(watch, /sayTrouble\(ring, moment\.trouble, currentPlace\(\), Date\.now\(\), \{ brief: true \}\);/);
+    assert.match(watch, /sayTrouble\(ring, moment\.trouble, currentPlace\(\), Date\.now\(\), \{ brief: true, grown \}\);/);
     assert.match(css, /\.watch-in\[data-care\] \.reel-end > :not\(\.urgent, \[data-again\]\)[^\n]*\{ display: none; \}/);
-    assert.match(watch, /if \(moment\.cares \|\| moment\.rung\) paintQuiet\(px\);/, 'and nobody stands in the picture while it is made');
+    assert.match(watch, /if \(shows === 'nobody' \|\| shows === 'grave'\) paintQuiet\(px, shows === 'grave' \? said \|\| heading\.textContent : ''\);/, 'and nobody stands in the picture while it is made');
     const [, quieten] = /function quieten\(on\) \{\n([\s\S]*?)\n {2}\}\n/.exec(watch);
     assert.doesNotMatch(quieten, /maker/, 'whoever is looking');
   });

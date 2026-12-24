@@ -138,7 +138,7 @@ describe('a reel made from a kept copy', () => {
     const of = await reels.lend(first.id, 'saved/k/1');
     assert.deepEqual(of, { title: 'Why is the sky blue', scenes: 2, seconds: 14, topic: 'science' });
     // what plays is kept, and nothing that is the first reel's own
-    assert.deepEqual((await store.list('saved/k/1')).map((key) => key.slice('saved/k/1/'.length)).sort(), ['audio/clip0.mp3', 'audio/clip1.mp3', 'audio/manifest.json', 'card.png', 'reel.json', 'video.mp4']);
+    assert.deepEqual((await store.list('saved/k/1')).map((key) => key.slice('saved/k/1/'.length)).sort(), ['audio/clip0.mp3', 'audio/clip1.mp3', 'audio/manifest.json', 'link.png', 'reel.json', 'video.mp4']);
 
     const mine = await reels.adopt('saved/k/1', of, { notes: ['Why is the sky blue?'], owned: true });
     const yours = await reels.adopt('saved/k/1', of, { notes: ['why is the sky blue'], owned: true });
@@ -303,6 +303,19 @@ describe('the things to try, kept ready', () => {
     assert.equal(asked.length, 9, 'the writer was never asked');
     assert.equal(reels.queue.length, 0);
     assert.ok(await store.get(`saved/${keyOf(TRY_ONE[1])}/${entry.at}/reel.json`), 'the kept one is still there after theirs were deleted');
+    // on a phone it is the same reel, and its film one for a phone held upright: drawn for the first who presses it there, and there at once for the next
+    const phone = { 'user-agent': 'Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36' };
+    const onPhone = async () => { const { id } = await (await tryWith(local, { notes: [TRY_ONE[1]] }, phone)).json(); return { id, play: await (await fetch(`${local}/r/${id}/play.json`)).json() }; };
+    const before = await onPhone();
+    assert.equal(before.play.state, 'ready');
+    assert.equal(before.play.upright, undefined);
+    await reels.idle();
+    assert.equal((await reels.status(before.id)).upright, 'ready');
+    while (!(await store.get(`saved/${keyOf(TRY_ONE[1])}/${entry.at}/upright.mp4`))) await new Promise((ok) => setTimeout(ok, 5));
+    const next = await onPhone();
+    assert.equal(next.play.upright, `https://reels.example/r/${next.id}/upright.mp4`);
+    assert.equal(reels.queue.length, 0, 'and nothing is drawn for it');
+    assert.equal((await fetch(`${local}/r/${next.id}/upright.mp4`)).status, 200);
     // an effort an old page still sends (Drawing: Low, Medium, High, gone since 16 Dec 2026) makes no difference
     assert.equal((await (await fetch(`${local}/r/${(await (await tryWith(local, { notes: [TRY_MORE[0]], effort: 'low' })).json()).id}/play.json`)).json()).state, 'ready');
     assert.equal(asked.length, 9);
@@ -446,6 +459,15 @@ describe('the things to try, kept ready', () => {
     const asked = await (await fetch(`${local}/try?ready`, { headers: { 'x-reel-place': 'ES' } })).json();
     assert.deepEqual(asked, { paused: false, ready: [TRY_ONE[0], TRY_ONE[2]] });
     assert.deepEqual(await (await fetch(`${local}/try`)).json(), { paused: false }, 'never read unless asked for');
+    // how long each of those is, for the examples' wall, which says it, and is there without it where the store is slow to say
+    const { seconds } = await server.saved.kept(TRY_ONE[0]);
+    assert.ok(seconds > 0);
+    assert.deepEqual([...await server.saved.lengths('ES')], [[TRY_ONE[0], seconds], [TRY_ONE[2], undefined]]);
+    const lasts = async () => [...(await (await fetch(`${local}/examples`)).text()).matchAll(/data-asked="([^"]+)"[^>]*><img [^>]*><time class="asked-lasts" datetime="PT(\d+)S">/g)].map(([, words, long]) => [words, Number(long)]);
+    for (const [known, says] of [[new Map([['Why does popcorn pop?', 41]]), [['Why does popcorn pop?', 41]]], [null, []], [new Map([['Why does popcorn pop?', 43]]), [['Why does popcorn pop?', 43]]]]) {
+      server.saved.lengths = () => (known ? Promise.resolve(known) : new Promise(() => {}));
+      assert.deepEqual(await lasts(), says);
+    }
     // a press of one not kept would be written, and is refused; one kept still plays
     assert.equal((await tryWith(local, { notes: [TRY_ONE[1]] }, { 'x-reel-place': 'ES' })).status, 429);
     assert.equal((await tryWith(local, { notes: [TRY_ONE[0]] }, { 'x-reel-place': 'ES' })).status, 200);
@@ -1037,7 +1059,7 @@ describe('the things to try, kept ready', () => {
     for (const { id } of presses) {
       const play = await (await fetch(`${local}/r/${id}/play.json`)).json();
       assert.deepEqual([play.state, play.reel.title, play.clips.length], ['ready', entry.title, 2]);
-      for (const [file, kept] of [['audio/clip0.mp3', 'audio/clip0.mp3'], ['video.mp4', 'video.mp4'], ['card.png', 'card.png']]) {
+      for (const [file, kept] of [['audio/clip0.mp3', 'audio/clip0.mp3'], ['video.mp4', 'video.mp4'], ['card.png', 'link.png']]) {
         const res = await fetch(`${local}/r/${id}/${file}`);
         assert.equal(res.status, 200, file);
         assert.deepEqual(Buffer.from(await res.arrayBuffer()), await store.get(`${at}/${kept}`), file);

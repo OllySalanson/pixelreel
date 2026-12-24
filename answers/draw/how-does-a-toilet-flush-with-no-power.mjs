@@ -5,8 +5,8 @@ export const says = [
   'A toilet flushes without power because water high in its tank falls by gravity. No motor or electricity is needed.',
   'Pressing the handle lifts a flap at the tank\'s bottom. It\'s like pulling the plug from a full bath.',
   'Tank water rushes down through jets round the bowl. That push drives the water up and over the trap bend.',
-  'Once it pours over that bend, flowing water pulls the rest behind it. The bowl empties quickly, with a gulp.',
-  'Air rushes in, breaks the siphon, and the flow stops. By now the flap has dropped shut, ready for the next flush.',
+  'In some toilets, water pouring over that bend pulls the rest behind it, with a gulp. In most British ones, the rush alone washes it through.',
+  'When the tank is empty, the flow stops. By now the flap has dropped shut, ready for the next flush.',
   'Fresh water enters through a valve, pushed by mains pressure. A float rises and switches it off at the level.',
   'So in a power cut, that toilet can still flush again. It only needs water pressure to refill its tank.'
 ];

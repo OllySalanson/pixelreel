@@ -1,0 +1,93 @@
+/* Delete your account (site/pages/delete.html, site/js/delete.js): a skip at the kerb with what goes in it, and a ledge with what stays. */
+.tip { --wall: #ecc3ad; --brick: #d9a68c; --kerb: #8f97a1; --road: #5b6470; position: relative; overflow: hidden; padding: 2.5rem 0 6.25rem; color: #141b2d; background: var(--wall); --box-well: #fffdf0; --box-mark: #141b2d; --box-lit: #ffe9b0; }
+/* the pavement along its foot, and the road */
+.tip::after { content: ''; position: absolute; inset: auto 0 0; height: 4.5rem; background: linear-gradient(#141b2d 0 4px, #c3c8cd 4px 1.9rem, #141b2d 1.9rem calc(1.9rem + 4px), var(--kerb) calc(1.9rem + 4px) 2.6rem, #141b2d 2.6rem calc(2.6rem + 4px), var(--road) calc(2.6rem + 4px)); }
+.tip-two { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 27rem); grid-template-areas: 'say kerb' 'do kerb' 'stays kerb'; gap: 0 2rem; align-items: start; }
+.tip-say { grid-area: say; } .tip-do { grid-area: do; } .tip-stays { grid-area: stays; }
+.tip h1 { max-width: none; }
+.tip .lead { color: inherit; }
+.tip h2 { margin: 0; font-size: 1.375rem; color: inherit; }
+.tip ul { list-style: none; margin: 0; padding: 0; }
+.tip a { color: inherit; }
+.tip-pic { display: grid; place-items: end center; }
+
+/* what is pressed */
+.tip-do { margin-top: 1.25rem; font-size: 1.125rem; }
+.tip-do p { max-width: 32rem; margin: 0; }
+.tip-do .for-out { display: grid; justify-items: start; gap: 1rem; }
+:root[data-account="in"] .tip-in { display: block; }
+.tip-in:not([data-ready]) { visibility: hidden; }   /* no key answers before the page knows whose account it is, and what they made */
+.tip-first { display: grid; justify-items: start; gap: 1rem; }
+.tip-first label { font-size: 1.1875rem; font-weight: 700; }
+.tip-stay { padding-top: 0.35rem; }
+.tip-ask { display: grid; justify-items: start; gap: 0.75rem; max-width: 32rem; padding: 1.1rem 1.25rem 1.25rem; background: #fffdf0; box-shadow: 0 0 0 4px #141b2d; }
+.tip-ask[hidden], .tip-first[hidden] { display: none; }
+.tip-ask h2:focus, .tip h1:focus { outline: none; }   /* only for a screen reader to begin at */
+.tip-back:empty { display: none; }
+.tip-money { display: block; margin-top: 0.6em; }
+.tip-back a { display: inline-flex; align-items: center; min-height: 2.75rem; color: inherit; }
+.tip-keys { display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; margin-top: 0.25rem; }
+.tip-says { font-weight: 700; }
+.tip-says:not(:empty) { margin-top: 0.9rem; }
+
+/* the skip: what goes stands up out of it, half sunk behind its rim */
+.tip-kerb { grid-area: kerb; align-self: end; margin-bottom: -3.4rem; }
+.tip-skip { position: relative; }
+.tip-skip > svg { position: relative; z-index: 1; display: block; width: 100%; height: auto; }
+.tip-skip ul { display: flex; justify-content: space-evenly; align-items: end; gap: 0.5rem; min-height: 13.5rem; padding: 0 1rem; }
+.tip-skip li { flex: 1 1 0; min-width: 0; display: grid; justify-items: center; align-content: end; gap: 0.6rem; margin-bottom: -2rem; text-align: center; font-size: 1.125rem; line-height: 1.25; }
+.tip-skip li strong { order: -1; }   /* the reels come from the ledge, where their picture is first */
+.tip-skip .tip-where { display: none; }
+.tip-lorry { display: none; }
+.tip-lorry svg { display: block; transform: scaleX(-1); }   /* it drives off to the right */
+
+/* the ledge */
+.tip-stays { margin-top: 1.75rem; max-width: 34rem; }
+.tip-stays ul { display: flex; align-items: end; gap: 1.75rem; min-height: 6rem; margin-top: 0.5rem; padding: 0 1rem; border-bottom: 14px solid #b9bfc6; box-shadow: 0 4px 0 0 #141b2d; }
+.tip-stays li { display: grid; grid-template-columns: auto auto; column-gap: 0.75rem; align-items: center; font-size: 1.0625rem; line-height: 1.3; }
+.tip-stays .tip-pic { grid-row: 1 / span 2; }
+.tip-stays li strong { align-self: end; } .tip-stays li > span:last-child { align-self: start; }
+
+/* gone: the lights are off, the lorry has it, and only what stays is left on its ledge */
+.tip[data-gone] { --kerb: #2f3a50; --road: #0b1020; color: #f4f1dc; background: #141b2d; }
+.tip[data-gone]::after { background: linear-gradient(#0b1020 0 4px, #2b3750 4px 1.9rem, #0b1020 1.9rem); }
+.tip[data-gone] :is(.tip-do, .tip-skip) { display: none; }
+.tip[data-gone] .tip-lorry { display: block; }
+.tip[data-gone] .tip-stays ul { border-color: #3a475f; box-shadow: 0 4px 0 0 #0b1020; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .tip-skip li.is-in { animation: tip-in 0.55s steps(7) both; }
+  html:not([data-motion="off"]) .tip-stays li.is-in { animation: tip-back 0.35s steps(5) both; }
+  html:not([data-motion="off"]) .tip[data-gone] .tip-lorry { animation: tip-off 5s 0.9s steps(75) both; }
+}
+@keyframes tip-in { 0% { transform: translate(-3rem, -9rem); } 70% { transform: translateY(1rem); } }
+@keyframes tip-back { 0% { transform: translateY(-3rem); } }
+@keyframes tip-off { to { transform: translateX(60vw); } }
+
+.tip-else .duo { align-items: start; }
+.tip-else h2 { font-size: 1.75rem; }
+.tip-else p, .tip-others { margin-top: 1rem; }
+.tip-others { display: grid; gap: 0.75rem; padding: 0; }
+
+@media (max-width: 860px) {
+  .tip { padding-top: 1.5rem; }
+  .tip-two { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'say' 'do' 'kerb' 'stays'; gap: 1.25rem; }   /* the key over the skip: under it, a small phone had it below the screen */
+  .tip .lead { margin-top: 0.4rem; }
+  /* the pavement is under the skip itself here, the width of the page, with the words on under it */
+  .tip { padding-bottom: 2rem; }
+  .tip::after { display: none; }
+  .tip-kerb { position: relative; align-self: start; width: min(100%, 24rem); margin: 0 auto; padding-bottom: 0.75rem; }
+  .tip-kerb::before { content: ''; position: absolute; bottom: 0; left: -100vw; right: -100vw; height: 2.25rem; background: linear-gradient(#141b2d 0 4px, #c3c8cd 4px calc(100% - 4px), #141b2d calc(100% - 4px)); }
+  .tip[data-gone] .tip-kerb::before { background: linear-gradient(#0b1020 0 4px, #2b3750 4px calc(100% - 4px), #0b1020 calc(100% - 4px)); }
+  .tip-lorry { position: relative; }
+  .tip-skip ul { min-height: 0; padding: 0 0.5rem; }
+  .tip-skip li { margin-bottom: -1.25rem; font-size: 1.0625rem; }
+  .tip-do { margin-top: 0; }
+  .tip-do .btn-big { width: calc(100% - var(--u) * 2); }
+  .tip-keys .btn { flex: 1 1 auto; width: auto; }
+  .tip-ask { margin: 4px; }
+  .tip-stays { margin-top: 0.75rem; }
+  .tip-stays ul { gap: 0.75rem; padding: 0 0.25rem; }
+  .tip-stays li { flex: 1 1 0; min-width: 0; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: end; gap: 0.2rem; text-align: center; }
+  .tip-stays .tip-pic { grid-row: 3; }
+}

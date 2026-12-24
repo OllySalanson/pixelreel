@@ -32,12 +32,12 @@ export const askHtml = ({ ways = [], free = null }, { picture }) => `
     <div class="account-companies">${ways.map((way) => button(way)).join('')}
         <button class="btn join-way" type="button" data-open="account" aria-haspopup="dialog">${picture('letter')}<span>Use my email</span></button>
     </div>
-    <p class="join-small">No password, and no card. We only ask for your email address.</p>
+    <p class="join-small">No password, and no card.</p>
   </div>`;
 
 /** Whether they want emails about new things, never ticked for them; and what joining asks of them and what it does not do. */
 export const joiningHtml = () => `
       <div class="account-joining" id="account-joining">
         <label class="mynotes-more account-news"><input type="checkbox" id="account-news"><span class="mynotes-more-box" aria-hidden="true"></span><span>Email me about new things</span></label>
-        <p class="join-small">No password, and no card. We only ask for your email address. We never post for you. By joining you agree to our <a href="/terms">terms</a>. <a href="/privacy">What we keep</a>.</p>
+        <p class="join-small">No password<span class="join-no-card">, and no card</span>. By joining you agree to our <a href="/terms">terms</a>. <a href="/privacy">What we keep</a>.</p>
       </div>`;

@@ -1,11 +1,12 @@
 // Ready-made pictures: a scene can say picture: { type: 'list', items: [...] } instead of
 // writing draw(t, px). Each one animates in time with the scene. Data only, so a script or
 // an AI agent can write a whole reel without a line of drawing code.
+import { bustOf } from './busts.js';
 import { FIGURE } from './grave.js';
 import { ICON_SIZE, ICONS } from './icons.js';
 import { PALETTE } from './palette.js';
-import { outfitOn, PEOPLE, TOPS, LEGS, WEARS } from './library.js';
-import { drawingOf, drawStage, stageProblems } from './stage.js';
+import { outfitOn, PEOPLE, THINGS, TOPS, LEGS, usualLook, WEARS } from './library.js';
+import { drawingOf, drawStage, SHADE_UNDER, stageProblems } from './stage.js';
 import { drawn as drawnAnswer, drawnProblems, DRAWN } from './drawn.js';
 import { GOES, leaves, squeeze, tosses, TOSSES_MAX, tossesShape, waves, WAVES_MAX, ways } from './demos.js';
 
@@ -108,7 +109,7 @@ export function titleFoot(px, p) {
 function title(t, px, p, drawn = {}) {
   const { W } = px;
   if (p.over) {
-    stage(t, px, { ...p.over, shade: titleFoot(px, p) + 7 }, drawn);
+    stage(t, px, { ...p.over, shade: titleFoot(px, p) + SHADE_UNDER }, drawn);
   } else {
     px.sky(NIGHT, '#2f5d8a');
     px.stars(t);
@@ -121,11 +122,15 @@ function title(t, px, p, drawn = {}) {
   if (p.sub) typedBlock(px, p.sub, W / 2, y + size + 8, t, 1.3, 14, LIGHT, W - 60);
 }
 
-/** A reel's name in big gold letters, dropping in to `y`, where it is `size` big (titleAt). */
-function nameOver(t, px, name, { y: rest, size }) {
+/**
+ * A reel's name in big gold letters, dropping in to `y`, where it is `size` big (titleAt). Over a picture with nothing dark put behind
+ * them (`bare`) they have a dark line all round, not on one side only: a pale sky is as light as gold.
+ */
+function nameOver(t, px, name, { y: rest, size }, bare = false) {
   const { W } = px, y = Math.round(px.tween(t, 0.15, 1, -50, rest, 'bounce'));
   px.text(name, W / 2, y + 2, size, INK, 'center');
-  px.text(name, W / 2, y, size, GOLD, 'center', '#7a4a24');
+  if (bare) px.ringed(name, W / 2, y, size, GOLD, 'center', INK);
+  else px.text(name, W / 2, y, size, GOLD, 'center', '#7a4a24');
 }
 
 const TICK = ['.........g', '........gg', 'g......gg.', 'gg....gg..', '.gg..gg...', '..gggg....', '...gg.....'];
@@ -398,38 +403,67 @@ export function personLook(item, i = 0) {
   return { s: SKINS[skin], n: HAIRS[item.hair ?? hairs[Math.floor(h / 3) % hairs.length]] };
 }
 
-/** Icons in a row, arriving one by one with their labels; `arrows` joins each to the next. */
-function iconRow(t, px, p, arrows) {
+/** What an item's picture is drawn from: an icon, a thing in the library, or one of the reel's own drawings (`drawn`), as the bank's wellies are where a row names them. */
+const itemDrawing = (item, drawn) => (Object.hasOwn(ICONS, item.icon) ? { rows: ICONS[item.icon] } : drawingOf(item.icon, drawn));
+const wideOf = ({ rows }) => Math.max(...rows.map((row) => row.length));
+/** How light a colour is, 0 to 255. */
+const lightness = (hex) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.length === 4 ? hex[(i + 1) / 2].repeat(2) : hex.slice(i, i + 2), 16)); return 0.3 * r + 0.59 * g + 0.11 * b; };
+/** Whether a drawing would be lost on a card's dark blue, most of it being as dark: a pair of sunglasses was. It is given a light edge there. */
+function lostInTheDark({ rows, colours = {} }) {
+  const cells = rows.flatMap((row) => [...row]).map((c) => colours[c] ?? PALETTE[c]).filter(Boolean);
+  return cells.filter((c) => lightness(c) < 70).length > 0.7 * cells.length;
+}
+/** `rows` in one letter, for its edge. */
+const shapeOf = (rows) => rows.map((row) => row.replace(/[^. ]/g, 'w'));
+
+/**
+ * Icons in a row, arriving one by one with their labels; `arrows` joins each to the next. A drawing of the reel's own is not the
+ * size of an icon, so where there is one they are all drawn as big as leaves each its room, in one size of pixel, and stand on one line.
+ */
+function iconRow(t, px, p, arrows, drawn) {
   const { W, H } = px;
   dotted(px);
   const top = p.heading ? 34 : 8;
   if (p.heading) px.sign(p.heading, W / 2, 9, fit(px, p.heading, 16, W - 40), GOLD);
   const n = p.items.length, slot = W / n;
-  const sc = n <= 2 ? 5 : n === 3 ? 4 : 3, size = ICON_SIZE * sc;
+  const usual = n <= 2 ? 5 : n === 3 ? 4 : 3, looks = memo(p, 'looks', () => p.items.map((item) => itemDrawing(item, drawn)));
+  const sc = memo(p, 'scale', () => {
+    if (p.items.every((item) => Object.hasOwn(ICONS, item.icon))) return usual;
+    const most = Math.max(72, ICON_SIZE * usual + 8), wides = looks.map(wideOf);
+    // each clear of the edge and of the one before it, `apart` being an arrow and the room at its two ends where there is one
+    const fits = (sc, apart) => looks.every(({ rows }, i) => rows.length * sc <= most && wides[i] * sc <= slot - (i > 0 && i < n - 1 ? 0 : 6) && (!i || ((wides[i - 1] + wides[i]) / 2) * sc + apart <= slot));
+    return [5, 4, 3].find((sc) => sc <= usual && fits(sc, arrows ? 20 : 6)) ?? (fits(2, arrows ? 14 : 6) ? 2 : 1);
+  });
+  const dark = memo(p, 'dark', () => looks.map((look, i) => !Object.hasOwn(ICONS, p.items[i].icon) && lostInTheDark(look)));
+  const wide = looks.map((look) => wideOf(look) * sc), size = Math.max(...looks.map((look) => look.rows.length)) * sc;
   const labelled = p.items.some((it) => it.label);
-  const labelSize = memo(p, 'labelSize', () => Math.min(16, ...p.items.map((it) => (it.label ? fit(px, it.label, 16, slot - 10) : 16))));
+  // on two lines before it is made smaller: four long names side by side were drawn at 10, which is 10 pixels on a phone, over a caption of 19 (24 Dec 2026)
+  const labelSize = memo(p, 'labelSize', () => [16, 14, 12].find((size) => p.items.every((it) => !it.label || (px.wrap(it.label, slot - 10, size).length <= 2 && it.label.split(/\s+/).every((word) => px.textW(word, size) <= slot - 10)))) ?? 10);
   const labels = memo(p, 'labels', () => p.items.map((it) => (it.label ? inLines(px, it.label, labelSize, slot - 10) : [])));
   const y0 = top + Math.round((H - top - 6 - size - (labelled ? 8 + labelSize * Math.max(...labels.map((lines) => lines.length)) : 0)) / 2);
   const { at: times, lit } = arrivals(p, p.items.length, t, 1.4);
   p.items.forEach((item, i) => {
     const at = times[i], cx = Math.round(slot * (i + 0.5));
     if (arrows && i > 0 && t >= at - 0.4) {
-      const from = Math.round(cx - slot + size / 2 + 5), to = Math.round(cx - size / 2 - 5);
+      const from = Math.round(cx - slot + wide[i - 1] / 2 + 5), to = Math.round(cx - wide[i] / 2 - 5);
       const len = Math.round((to - from) * px.clamp((t - at + 0.4) / 0.3, 0, 1));
       if (len > 0) arrow(px, from, y0 + size / 2, len);
     }
     if (t < at) return;
     const drop = Math.round(px.tween(t, at, 0.6, -size - y0, 0, 'bounce'));
-    px.sprite(ICONS[item.icon], cx - size / 2, y0 + drop + (t > at + 0.6 ? px.bob(t + i, 2, 1) : 0), sc, false, personLook(item, i));
+    const { rows, colours } = looks[i];
+    const x = Math.round(cx - wide[i] / 2), y = y0 + size - rows.length * sc + drop + (t > at + 0.6 ? px.bob(t + i, 2, 1) : 0);
+    if (dark[i]) for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) px.sprite(shapeOf(rows), x + dx, y + dy, sc);
+    px.sprite(rows, x, y, sc, false, personLook(item, i) ?? colours);
     labels[i].forEach((line, n) => px.text(line, cx, y0 + size + 8 + n * labelSize, labelSize, i === lit ? GOLD : CREAM, 'center', INK));
   });
 }
 
-function icons(t, px, p) { iconRow(t, px, p, false); }
-function flow(t, px, p) { iconRow(t, px, p, true); }
+function icons(t, px, p, drawn) { iconRow(t, px, p, false, drawn); }
+function flow(t, px, p, drawn) { iconRow(t, px, p, true, drawn); }
 
 /** Two cards side by side: the one to avoid, with a cross, then the one to choose, with a tick. */
-function compare(t, px, p) {
+function compare(t, px, p, drawn) {
   const { W, H } = px;
   dotted(px);
   const top = p.heading ? 34 : 12;
@@ -448,9 +482,10 @@ function compare(t, px, p) {
       px.window(x + w / 2 - 10, y + 2, 20, 18, LIGHT);
       px.sprite(ICONS[mark], x + w / 2 - 8, y + 3, 1);
     }
-    const sc = 4, size = ICON_SIZE * sc, lines = inLines(px, side.label, labelSize, w - 12), room = h - 22 - (labelSize * lines.length + 10);
+    const { rows, colours } = itemDrawing(side, drawn), sc = Math.max(1, Math.min(4, Math.floor((ICON_SIZE * 4 + 4) / rows.length), Math.floor((w - 16) / wideOf({ rows })))), size = rows.length * sc;
+    const lines = inLines(px, side.label, labelSize, w - 12), room = h - 22 - (labelSize * lines.length + 10);
     const iy = y + 22 + Math.max(2, Math.round((room - size) / 2));
-    px.sprite(ICONS[side.icon], x + w / 2 - size / 2, iy + (t > at + 0.5 ? px.bob(t + i * 2, 2, 1) : 0), sc, false, personLook(side, i));
+    px.sprite(rows, Math.round(x + w / 2 - (wideOf({ rows }) * sc) / 2), iy + (t > at + 0.5 ? px.bob(t + i * 2, 2, 1) : 0), sc, false, personLook(side, i) ?? colours);
     lines.forEach((line, n) => px.text(line, x + w / 2, y + h - labelSize * (lines.length - n) - 8, labelSize, INK, 'center'));
   });
 }
@@ -622,6 +657,7 @@ export function samePeople(pictures, says = [], you = null, named = () => false)
       who.skin ??= th.skin;
       who.hair ??= th.hair;
       if (th.wears && WEARS[th.wears]) who.dressed = true;
+      who.usual ??= usualLook(th) ?? undefined;
       if (lettersOf(th.id) === 'you' || IS_YOU.test(th.label?.trim() ?? '')) who.you = true;
       for (const [kind, said] of Object.entries(CALLED)) if (said.test(says[i] ?? '')) who.called.add(kind);
       if (!PEOPLE[th.is].outline) who.kinds.add(th.is);
@@ -644,12 +680,14 @@ export function samePeople(pictures, says = [], you = null, named = () => false)
       const who = cast[i][j];
       if (!who) return th;
       if (grey(who)) {
+        const bust = bustOf(th.label);
+        if (bust) return { ...th, ...bust, is: undefined, wears: undefined, skin: undefined, hair: undefined };
         return { ...th, is: 'person', wears: undefined, skin: undefined, hair: undefined, grey: true, ...(GROWN.has(th.is) || PEOPLE[th.is].outline ? {} : { size: 'small' }), known: { as: who.as } };
       }
       const [kind] = who.kinds, outline = PEOPLE[th.is].outline === true, [called] = who.called;
       const somebody = who.called.size === 1 ? called : hash(`${who.as} at work`) % 2 ? 'woman' : 'man';
       const seen = outline && who.named && who.kinds.size === 1 && GROWN.has(kind) ? kind : outline && who.dressed ? somebody : th.is;
-      return { ...th, is: seen, known: { as: who.as, skin: who.skin, hair: who.hair, ...(you && who.you && (outline || GROWN.has(th.is)) ? { you: you(th.wears ?? null) } : {}) } };
+      return { ...th, is: seen, known: { as: who.as, skin: who.skin, hair: who.hair, ...(who.usual ? { usual: who.usual } : {}), ...(you && who.you && (outline || GROWN.has(th.is)) ? { you: you(th.wears ?? null) } : {}) } };
     })
   }));
 }
@@ -672,7 +710,8 @@ export function stageLook(th) {
   // an outline is one colour all over, its head (F) and legs too, unless what it wears says otherwise
   if (person.outline) return { C: top, F: top, T: wears?.T ?? top, ...accents };
   const clothes = { C: top, T: wears?.T ?? LEGS[Math.floor(h / 61) % LEGS.length], U: wears?.U ?? INK, ...accents };
-  const skin = th.skin ?? th.known?.skin ?? Object.keys(SKINS)[h % 3], hairs = person.older ? ['grey'] : HAIR_FOR[skin];
+  const usual = th.known?.usual ?? usualLook(th), skins = usual?.skins ?? Object.keys(SKINS);
+  const told = th.skin ?? th.known?.skin, skin = told ?? skins[h % skins.length], hairs = person.older ? ['grey'] : !told && usual ? usual.hairs : HAIR_FOR[skin];
   return { S: SKINS[skin], H: HAIRS[th.hair ?? (person.older ? undefined : th.known?.hair) ?? hairs[Math.floor(h / 3) % hairs.length]], ...clothes };
 }
 
@@ -690,7 +729,7 @@ function stage(t, px, p, drawn) { drawStage(t, px, p, (th, i) => (PEOPLE[th.is] 
 /** A drawn answer (drawn.js), with the reel's name over the top of it where it opens the reel, as a title picture has it. */
 function wholePicture(t, px, p) {
   drawnAnswer(t, px, p);
-  if (p.title) nameOver(t, px, p.title, titleAt(px, { text: p.title, over: true }));
+  if (p.title) nameOver(t, px, p.title, titleAt(px, { text: p.title, over: true }), true);
 }
 
 /** What is wrong with a stage beyond its fields' being there: stage.js checks it, and a person's skin and hair are checked here. */
@@ -751,7 +790,7 @@ function spriteLetters(p) {
 }
 
 const LOOKS = { skin: SKINS, hair: HAIRS };
-const isIconItem = (v, labelled) => v !== null && typeof v === 'object' && !Array.isArray(v) && ICON_NAMES.includes(v.icon) &&
+const isIconItem = (v, labelled, drawn = {}) => v !== null && typeof v === 'object' && !Array.isArray(v) && (ICON_NAMES.includes(v.icon) || (typeof v.icon === 'string' && (Object.hasOwn(THINGS, v.icon) || Object.hasOwn(drawn, v.icon)) && drawingOf(v.icon, drawn) !== null)) &&
   (labelled ? isText(v.label) : v.label === undefined || isText(v.label)) &&
   Object.entries(v).every(([k, x]) => k === 'icon' || k === 'label' || (k in LOOKS && PERSON_ICONS.includes(v.icon) && Object.hasOwn(LOOKS[k], x)));
 const iconHelp = `icons: ${Object.keys(ICONS).join(', ')}. A ${PERSON_ICONS.join(', ')} can also take skin (${Object.keys(SKINS).join(', ')}) and hair (${Object.keys(HAIRS).join(', ')})`;
@@ -766,9 +805,9 @@ const KINDS = {
   number: [(v) => typeof v === 'number' && Number.isFinite(v) && v >= 0, 'must be a number of seconds'],
   times: [(v) => Array.isArray(v) && v.length > 0 && v.every((s, i) => typeof s === 'number' && Number.isFinite(s) && s >= (v[i - 1] ?? 0)), 'must be a list of seconds, none before the one it follows, such as [0.6, 2.1]'],
   flag: [(v) => typeof v === 'boolean', 'must be true or false'],
-  items: [(v) => Array.isArray(v) && v.length >= 1 && v.length <= 4 && v.every((it) => isIconItem(it, false)),
+  items: [(v, drawn) => Array.isArray(v) && v.length >= 1 && v.length <= 4 && v.every((it) => isIconItem(it, false, drawn)),
     `must be a list of 1 to 4 { icon, label }, such as [{ "icon": "house", "label": "Home" }], with ${iconHelp}`],
-  item: [(v) => isIconItem(v, true), `must be { icon, label }, such as { "icon": "phone", "label": "Ring us" }, with ${iconHelp}`],
+  item: [(v, drawn) => isIconItem(v, true, drawn), `must be { icon, label }, such as { "icon": "phone", "label": "Ring us" }, with ${iconHelp}`],
   rows: [(v) => Array.isArray(v) && v.length >= 1 && v.length <= SPRITE_MAX.rows && v.every((r) => typeof r === 'string' && r.length <= SPRITE_MAX.cols) && v.some((r) => r.length),
     `must be a list of rows of palette letters, such as ["..yy..", ".yyyy."], up to ${SPRITE_MAX.rows} rows of up to ${SPRITE_MAX.cols} letters`],
   cells: [(v) => Array.isArray(v) && v.length >= 1 && v.length <= TABLE_MAX.rows && v.every((row) => isCells(row)),
@@ -791,7 +830,7 @@ const KINDS = {
 
 /**
  * Everything wrong with a scene's `picture`, as a list of messages (empty when it is fine).
- * `imageNames` are the reel's images, and `drawn` its own drawings by name (a stage may use them).
+ * `imageNames` are the reel's images, and `drawn` its own drawings by name (a stage may use them, and so may a row of icons or a compare).
  */
 export function pictureProblems(picture, imageNames = [], drawn = {}) {
   const types = Object.keys(PICTURES);
@@ -811,7 +850,7 @@ export function pictureProblems(picture, imageNames = [], drawn = {}) {
       continue;
     }
     const [ok, says] = KINDS[kind];
-    if (!ok(value)) problems.push(`picture.${key} ${says}`);
+    if (!ok(value, drawn)) problems.push(`picture.${key} ${says}`);
   }
   if (spec.check && !problems.length) problems.push(...spec.check(picture, drawn));
   return problems;

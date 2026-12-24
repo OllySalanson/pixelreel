@@ -1,6 +1,6 @@
 <!--
 title: A pixel reel - Pixel Reel
-description: A pixel reel: a short cartoon with a warm voice. Press Play, and our storyteller will read it to you.
+description: A short cartoon with voice and captions. Free, and no need to sign in.
 -->
 
 <section class="watch sky" aria-labelledby="watch-title">
@@ -21,7 +21,6 @@ description: A pixel reel: a short cartoon with a warm voice. Press Play, and ou
         <button class="btn btn-gold" type="button" data-copy-link data-send="{{reeltitle}}" data-says="#watch-sent">Copy link</button>
         <p class="watch-sent" id="watch-sent" role="status"></p>
       </div>
-      <p>One we made earlier, the way yours will be. An AI wrote the scenes. Our storyteller read them out.</p>
     </div>
   </div>
 </section>
@@ -32,7 +31,7 @@ description: A pixel reel: a short cartoon with a warm voice. Press Play, and ou
     <div class="head">
       <p class="eyebrow">Made with Pixel Reel</p>
       <h2 id="own-title">Want one of your own?</h2>
-      <p class="lead">Pixel Reel turns anything wordy into a short cartoon like <span class="whole">this one.</span> <span class="whole">{{freelead}}</span></p>
+      <p class="lead">{{freelead}}</p>
       <div class="row">
         <!-- to the box that makes one, where the service makes reels itself; to adding Pixel Reel to Claude where it does not (service/site.mjs) -->
         <a class="btn btn-gold btn-big" href="{{ownhref}}">{{owndo}}</a>
@@ -46,10 +45,13 @@ description: A pixel reel: a short cartoon with a warm voice. Press Play, and ou
 <section class="section sheet-part" id="sheet" aria-labelledby="sheet-title">
   <div class="wrap">
     <div class="head">
-      <p class="eyebrow">On one page</p>
       <h2 id="sheet-title">{{reeltitle}}</h2>
-      <p class="lead">All of it at a glance, to keep or to pin up.</p>
-      <button class="btn btn-paper" type="button" id="sheet-print">Print it</button>
+      <!-- Copy the words: every word of it, plain, for a braille display, a message or an email (sheet.js) -->
+      <div class="row">
+        <button class="btn btn-paper" type="button" id="sheet-print">Print it</button>
+        <button class="btn btn-paper" type="button" id="sheet-copy">Copy the words</button>
+      </div>
+      <p class="watch-sent" id="sheet-copied" role="status"></p>
       <!-- the reel's own QR code. On a screen it is for watching on a phone, and shows only where there is a mouse.
            On paper it always shows: it is the way from the paper back to the reel, and its voice -->
       <div class="scan sheet-scan">

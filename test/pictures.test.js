@@ -7,7 +7,7 @@ import { WEARS } from '../src/library.js';
 import { PLACES } from '../src/stage.js';
 import { ICON_GROUPS, ICONS, ICON_SIZE } from '../src/icons.js';
 import { PALETTE } from '../src/palette.js';
-import { HAIRS, highlight, ICON_NAMES, noSignal, PERSON_ICONS, personLook, PICTURES, pictureProblems, SKINS, titleFoot } from '../src/pictures.js';
+import { drawPicture, HAIRS, highlight, ICON_NAMES, noSignal, PERSON_ICONS, personLook, PICTURES, pictureProblems, SKINS, titleFoot } from '../src/pictures.js';
 import { coverage, fakeContext } from './fake-canvas.js';
 
 const examples = {
@@ -124,10 +124,45 @@ describe('ready-made pictures', () => {
     for (const label of ['A long letter', 'A pixel reel']) assert.ok(g.texts.some((x) => x.str === label), label);
   });
 
+  it('draws a thing of the reel\'s own in a row of icons, a flow or a compare, each in its own room, standing on one line and in one size of pixel', () => {
+    const wellies = { rows: Array(10).fill('gggggggggggggggggggggggg') }, coat = { rows: Array(22).fill('yyyyyyyyyyyy') }, shades = { rows: ['kkkkkkkkkkkk', 'kkkkkkkkkkkk', 'kkkkkkkkkkkk', '.kkk....kkk.'] }, drawn = { wellies, coat, shades };
+    const dotsOf = (p) => {
+      const g = fakeContext(), dots = [], px = createKit(g, {}), sprite = px.sprite;
+      px.sprite = (rows, x, y, scale, ...more) => { dots.push({ rows, x0: x, x1: x + Math.max(...rows.map((row) => row.length)) * scale, foot: y + rows.length * scale, top: y, scale }); return sprite(rows, x, y, scale, ...more); };
+      drawPicture(p, 60, px, drawn);
+      return dots;
+    };
+    for (const type of ['icons', 'flow']) for (const names of [['wellies', 'coat', 'letter', 'wellies'], ['coat', 'letter', 'wellies'], ['wellies', 'letter']]) {
+      const p = { type, heading: 'BRING', items: names.map((icon) => ({ icon, label: 'Your thing' })) };
+      assert.deepEqual(pictureProblems(p, [], drawn), []);
+      const dots = dotsOf(p), slot = 320 / names.length;
+      assert.equal(dots.length, names.length);
+      assert.equal(new Set(dots.map(({ scale }) => scale)).size, 1, 'one size of pixel');
+      dots.forEach((dot, i) => assert.ok(dot.x0 >= i * slot && dot.x1 <= (i + 1) * slot && dot.top >= 34 && dot.foot <= 150 && Math.abs(dot.foot - dots[0].foot) <= 4, JSON.stringify({ type, names, i, ...dot, rows: 0 })));
+    }
+    // joined by arrows, as big as their neighbours leave them room to be, and never specks: at one dot to a pixel, four of the widest the bank has were 30 pixels across
+    const widest = { rows: Array(26).fill('b'.repeat(30)) }, small = { rows: Array(12).fill('b'.repeat(18)) };
+    for (const [names, scale] of [[['letter', 'widest', 'letter', 'widest'], 2], [['widest', 'widest', 'widest', 'widest'], 2], [['small', 'letter', 'small', 'letter'], 3]]) {
+      const g = fakeContext(), dots = [], px = createKit(g, {});
+      px.sprite = (rows, x, y, sc) => dots.push({ x0: x, x1: x + rows[0].length * sc, sc });
+      drawPicture({ type: 'flow', items: names.map((icon) => ({ icon, label: 'Next' })) }, 60, px, { widest, small });
+      assert.deepEqual(dots.map(({ sc }) => sc), names.map(() => scale), names.join());
+      dots.slice(1).forEach((dot, i) => assert.ok(dot.x0 - dots[i].x1 >= 14, `${names.join()}: ${dot.x0 - dots[i].x1} for an arrow`));
+    }
+    // what is nearly all black has a light edge on a card's dark blue
+    const [light, ...rest] = dotsOf({ type: 'icons', items: [{ icon: 'shades', label: 'Sunglasses' }] });
+    assert.ok(rest.length === 4 && /^w+$/.test(light.rows[0]) && rest.at(-1).rows === shades.rows);
+    const compare = { type: 'compare', bad: { icon: 'coat', label: 'A coat' }, good: { icon: 'wellies', label: 'Wellies' } };
+    assert.deepEqual(pictureProblems(compare, [], drawn), []);
+    for (const dot of dotsOf(compare).filter(({ rows }) => [coat.rows, wellies.rows].includes(rows))) assert.ok(dot.top >= 22 && dot.foot <= 160 && dot.x1 - dot.x0 <= 128, JSON.stringify({ ...dot, rows: 0 }));
+    // a name nobody draws, a place and a person are still said to be wrong
+    for (const icon of ['wellingtons', 'nurse', 'constructor']) assert.match(pictureProblems({ type: 'icons', items: [{ icon }] }, [], drawn).join(), /must be a list of 1 to 4/, icon);
+  });
+
   /** Every run of words `p` has at rest, as { str, x0, x1, y0, y1 }: where its letters begin and end on the picture, by the pretend canvas's measure. */
   const laid = (p) => {
     const g = fakeContext(), write = g.fillText;
-    g.fillText = function (str, x, y) { write.call(this, str, x, y); const w = this.measureText(str).width, x0 = this.textAlign === 'center' ? x - w / 2 : this.textAlign === 'right' ? x - w : x; Object.assign(this.texts.at(-1), { x0, x1: x0 + w, y0: y, y1: y + parseFloat(this.font) }); };
+    g.fillText = function (str, x, y) { write.call(this, str, x, y); const w = this.measureText(str).width, x0 = this.textAlign === 'center' ? x - w / 2 : this.textAlign === 'right' ? x - w : x; const { y: top } = this.texts.at(-1); Object.assign(this.texts.at(-1), { x0, x1: x0 + w, y0: top, y1: top + parseFloat(this.font) }); };
     createKit(g, {}).picture(p, 60);
     return g.texts;
   };
@@ -156,6 +191,9 @@ describe('ready-made pictures', () => {
       assert.ok(shows(icons, label), label);
       for (const one of icons.filter(({ str }) => label.includes(str))) assert.ok(one.x0 >= i * 80 && one.x1 <= (i + 1) * 80 && one.y1 <= 180, JSON.stringify(one));
     });
+    // four short names go on two lines each before they are made smaller: at 10 they were specks on a phone, under a caption twice their size
+    const four = laid({ type: 'icons', heading: 'On the form', items: ['Medical details', 'Dietary needs', 'Contact numbers', 'Return it soon'].map((label) => ({ icon: 'letter', label })) });
+    for (const one of four.filter(({ str }) => str !== 'On the form')) assert.ok(parseFloat(one.font) >= 14, JSON.stringify(one));
     const sides = ['Leaving the letter in a drawer and hoping', 'Ringing them'];
     const compare = laid({ type: 'compare', bad: { icon: 'letter', label: sides[0] }, good: { icon: 'phone', label: sides[1] } });
     for (const side of sides) assert.ok(shows(compare, side), side);

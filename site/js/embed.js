@@ -5,7 +5,8 @@
 // Nothing else of the site's wakes here: no counting, no app, no box. Easier reading is as chosen on Pixel Reel's own pages,
 // where the browser lets a frame know (boot.js).
 import { reelie } from './landscape.js';
-import { fitCanvas, ReelPlayer } from './player.js';
+import { asker } from './older.js';
+import { addTalker, fitCanvas, ReelPlayer } from './player.js';
 import { CANNOT_PLAY, readable, showOf, tellUnheard } from './reels.js';
 import { createKit, H, W } from '../../src/kit.js';
 import { LANG_CODES } from '../../src/words.js';
@@ -26,12 +27,28 @@ export function embedState(play) {
   return { state: 'making', sign: 'BEING MADE', words: 'This reel is still being made. It plays here once it is.' };
 }
 
+/**
+ * One voice at a time on a page with several reels, each in a frame of its own (a teacher's list of five): as one begins, it
+ * quietens whatever else talks (hush, player.js), and here that reaches the reels in the other frames, which `player` hears too.
+ * Two of them talked over each other in every browser (24 Dec 2026).
+ */
+export function takeTurns(player, Channel = globalThis.BroadcastChannel) {
+  try {
+    const others = new Channel('pixelreel-embed');
+    others.onmessage = () => player.pause();
+    addTalker({ pause: () => others.postMessage('plays') });
+  } catch {
+    // an older browser, or a frame that may not speak to others: each reel has its own Pause
+  }
+}
+
 export function startEmbed() {
   const holder = document.getElementById('embed');
   if (!holder) return;
   const { embed: id, at = `/r/${encodeURIComponent(id)}` } = holder.dataset, root = holder.querySelector('.reel');
   const player = new ReelPlayer(root);
   if (!('ours' in holder.dataset)) player.hush();   // the phone's lock screen is told nothing of a reel somebody asked for
+  takeTurns(player);
   player.takePageKeys();   // the frame is this reel's: Space plays it, once the frame has been pressed
   const canvas = root.querySelector('canvas'), g = canvas.getContext('2d'), px = createKit(g);
   const words = root.querySelector('.reel-words p'), keys = root.querySelectorAll('.reel-keys button, .reel-full');
@@ -78,11 +95,12 @@ export function startEmbed() {
     player.open(Object.assign(showOf(id, said.reel, { clips }, '', said.playful === true), { about: said.about ?? {}, lang }));
   };
 
+  const inquire = asker();
   const look = async () => {
     tries += 1;
     let said;
     try {
-      said = await (await fetch(`${at}/play.json`, { cache: 'no-store' })).json();
+      said = await inquire(`${at}/play.json`, { cache: 'no-store' });
     } catch {
       said = { state: 'unreachable' };
     }
