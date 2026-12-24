@@ -29,14 +29,17 @@ ${then}`);
 };
 
 describe('one processor left free', () => {
-  it('is the last of those there are to use, whichever they are', () => {
+  it('by keeping to the first there is to use, however many are shown', () => {
     assert.deepEqual(oneFree({ status: may('0-1'), run: yes }), ['taskset', '-c', '0']);
-    assert.deepEqual(oneFree({ status: may('0-3'), run: yes }), ['taskset', '-c', '0,1,2']);
-    assert.deepEqual(oneFree({ status: may('2,5-6'), run: yes }), ['taskset', '-c', '2,5']);
+    // the host of the live site shows five or six, and gives two's worth of time: kept off the last alone, the work had all of it (24 Dec 2026)
+    for (const shown of ['0-4', '0-5', '0-63']) assert.deepEqual(oneFree({ status: may(shown), run: yes }), ['taskset', '-c', '0'], shown);
+    assert.deepEqual(oneFree({ status: may('2,5-6'), run: yes }), ['taskset', '-c', '2']);
+    assert.deepEqual(oneFree({ status: may('12-13'), run: yes }), ['taskset', '-c', '12']);
   });
 
   it('is not asked for where there is only one, or no way to', () => {
     assert.deepEqual(oneFree({ status: may('0'), run: yes }), []);
+    assert.deepEqual(oneFree({ status: may('11'), run: yes }), []);
     assert.deepEqual(oneFree({ status: () => { throw new Error('no such file'); }, run: yes }), [], 'a Mac');
     assert.deepEqual(oneFree({ status: may('0-1'), run: () => ({ status: null, error: new Error('not found') }) }), [], 'no taskset');
     assert.deepEqual(oneFree({ status: may('0-1'), run: () => ({ status: 1 }) }), [], 'or it is not let');
