@@ -988,13 +988,13 @@ describe('the website with the front door off', () => {
     const privacy = sitePage('privacy', 'https://reels.example', { values: { here: 'on' } });
     assert.match(privacy, /there are no accounts, so no names or email addresses\./);
     assert.match(privacy, /your internet address is counted for up to a day\. It is never\s+written down\./);
-    assert.doesNotMatch(privacy, /Cloudflare|Resend|small cookies|An account/);
+    assert.doesNotMatch(privacy, /Cloudflare|Resend|Two small cookies|An account/);
   });
 
   it('keeps its privacy page\'s words exactly where they were', () => {
     const md = readFileSync(new URL('../site/pages/privacy.md', import.meta.url), 'utf8');
     const off = privacyDoor(null);
-    const filled = md.replace(/\{\{(nobody|counted|doorwho|cookies)\}\}/g, (all, key) => off[key]);
+    const filled = md.replace(/\{\{(nobody|counted|doorwho|cookies|keyscookie)\}\}/g, (all, key) => off[key]);
     assert.ok(filled.includes(`- **Nothing that says who you are:** there are no accounts, so no names or email addresses.
 - **A count, to stop misuse:** your internet address is counted for up to a day. It is never
   written down.
@@ -1082,9 +1082,10 @@ describe('the website with the front door on', () => {
 
   it('says on the privacy page what is new, in plain words', () => {
     const privacy = sitePage('privacy', 'https://reels.example', { door, values: { here: 'on' } });
-    for (const said of ['An account, only if you make one:', 'Cloudflare', 'checks that a person, not a robot', 'Google', 'Resend', 'Three small cookies', 'Reels made without an account are counted on your device too']) assert.ok(privacy.includes(said), said);
+    for (const said of ['An account, only if you make one:', 'Cloudflare', 'checks that a person, not a robot', 'Google', 'Resend', 'Two small cookies', 'Reels made without an account are counted on your device too']) assert.ok(privacy.includes(said), said);
     assert.doesNotMatch(privacy, /there are no accounts/);
     assert.ok(privacy.includes('a list of your reels, so they are on every device you sign in on'));
+    assert.match(privacy, /One more cookie keeps the keys to the reels you made without an account, so that you can still\s+delete them if your browser forgets your list/);
     assert.match(privacy, /on the device it\s+was made on or any you sign in on, or ask Claude/);
     assert.match(sitePage('yours', 'https://reels.example', { door, values: { here: 'on' } }), /<p>No reels yet\.<\/p>\s*<p class="for-out"><span data-out-says="Have an account\?">Have an account\?<\/span> <button class="plain-btn" type="button" data-open="account"/);
     assert.doesNotMatch(sitePage('yours', 'https://reels.example'), /Have an account|\{\{doorreels/);

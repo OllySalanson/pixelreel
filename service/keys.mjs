@@ -10,7 +10,7 @@ import { MOST_KEYS } from '../site/js/keys.js';
 export const KEYS_COOKIE = 'pixelreel_keys';
 const PATH = '/account';
 
-/** How long a browser may keep it from the last time it was set: as long as any will. */
+/** How long a browser is asked to keep it from the last time it was set (keepKeys, site/js/keys.js, sets it again monthly): the most any allows. Safari's engine makes it a year. */
 export const KEYS_DAYS = 400;
 
 /** The longest message read with them in it. */

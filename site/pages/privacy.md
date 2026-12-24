@@ -65,7 +65,7 @@ your chat, your files, or what Claude remembers about you.
 - When you press Speak, your browser may send your voice to the company that makes it (Google,
   Microsoft or Apple) to turn it into writing. If your browser cannot do that, Pixel Reel does
   it, and does not keep the recording.
-{{cookies}}
+{{cookies}}{{keyscookie}}
 ## The Pixel Reel button for your browser
 
 The button sees only the address of the page you press it on, and only when you press it. It

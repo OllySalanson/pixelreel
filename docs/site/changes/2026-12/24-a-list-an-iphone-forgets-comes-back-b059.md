@@ -6,7 +6,7 @@
 - **The keys are in a cookie as well,** set by the service, which Safari leaves alone. It is for that and nothing else: no script can
   read it, it goes with no page or reel, and the service writes it down nowhere. A browser that has forgotten is told its list again.
 - **One taken off the list stays off,** and one that showed who to ring comes back to no list, as it was.
-- **Your reels says that signing in keeps them for good,** in one line over the list. The privacy page tells of the third cookie.
+- **Your reels says that signing in keeps them for good,** in one line over the list. The privacy page tells of the cookie.
 - It holds the newest sixty. A name somebody gave a reel is not in it, so that reel comes back under its own title.
 
 | Your reels on a phone after a week away: before, then now |
