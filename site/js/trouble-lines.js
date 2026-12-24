@@ -120,6 +120,8 @@ const SAYS = {
 /** Those where the danger may be now, so the emergency number comes before anything else; for the rest it is the last line, or not said. */
 const NOW = ['child', 'worried', 'home', 'cared', 'rape', 'die', 'held'], LAST = ['low', 'talk'];
 export const callsFirst = (kind) => NOW.includes(kind);
+/** Those where whoever hurts them may come into the room, or have the phone next: a key beside the number leaves the page at once (leave.js). */
+const LEAVES = ['child', 'worried', 'home', 'cared', 'rape', 'held'];
 
 /**
  * What to say to somebody in `place` whose trouble is `kind`, or may be `also`, at `now`: { first, lines, then }. `first` and `then` are lists of words and
@@ -161,9 +163,16 @@ export function sayTrouble(holder, trouble, place = ANYWHERE, now = Date.now(), 
     ...(ring ? [make('span', 'helpline-who', who), ' ', link(`tel:${digits(ring)}`, ring)] : [Object.assign(link(find, who), { rel: 'noopener noreferrer' })]),
     ...(about ? [' ', make('span', 'helpline-about', about)] : []))));
   list.setAttribute('role', 'list');
+  // what the key does is said beside it, as a reel made here goes with the page
+  let leave = null;
+  if (!brief && LEAVES.includes(kind)) {
+    const key = Object.assign(make('button', 'leave-key', 'Leave now'), { type: 'button' });
+    key.setAttribute('data-leave', '');
+    leave = make('div', 'leave', key, make('span', 'leave-says', 'made' in (doc.documentElement?.dataset ?? {}) ? 'Deletes this and opens the weather.' : 'Opens the weather.'));
+  }
   holder.dataset.kind = mark;
   holder.hidden = false;
-  holder.replaceChildren(...[first && said(first, 'urgent-first'), list, then && said(then, 'urgent-then')].filter(Boolean));
+  holder.replaceChildren(...[leave, first && said(first, 'urgent-first'), list, then && said(then, 'urgent-then')].filter(Boolean));
 }
 
 /** What stands over a reel nobody is sure about, where its asker may mean themselves: one calm line, and a key that opens who to ring in its place. */

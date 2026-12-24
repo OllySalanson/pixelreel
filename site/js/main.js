@@ -6,6 +6,7 @@ import { startApp } from './app.js';
 import { startComfort } from './comfort.js';
 import { startCounting } from './count.js';
 import { startKept } from './kept.js';
+import { startLeaving } from './leave.js';
 import { startDoor, startLookingIn } from './door.js';
 import { startCopying } from './maker.js';
 import { holdPart, lineUnderHead, startMakeKey } from './menu.js';
@@ -61,6 +62,7 @@ wake(startSending);
 wake(startSheet);   // before the players load their reels, so it hears when one is ready
 wake(startKept);   // before the page a reel is watched on asks for its reel, so it hears when that is ready
 wake(startWatching);
+wake(startLeaving);
 wake(startSignal);
 for (const root of document.querySelectorAll('main .reel[data-reel]')) {
   const player = new ReelPlayer(root);
