@@ -13,8 +13,8 @@ export const seconds = [4.6, 7.2, 8.9, 7, 6.6, 7.6];
 
 export function draw(scene, t, px) {
   const K = '#1a1a24', R = Math.round, E = (a, b) => px.ease(a, b), sec = px.seconds || 0;
-  const SP = '#1b2140', SP1 = '#252d55', STAR = '#aab4de', LAND = '#5fae5c', LAND1 = '#8fd07f', LAND2 = '#3f8548', SEA = '#4a9fd4', SEA1 = '#a9defa', SEA2 = '#2f7cb3', MOON = '#e9e4d2', MOON1 = '#ffffff', MOON2 = '#bdb69f', SUN = '#ffc93e', SUN1 = '#ffe89a', SUN2 = '#f2962e';
-  const PULL = '#ffd23e', ROCK = '#a08870', ROCK1 = '#c4ad90', ROCK2 = '#74604f', SAND = '#e6cf98', SKY = '#bfe3f5', SKY1 = '#dff1fa', RED = '#d9483b', RED1 = '#f08a7c', WH = '#ffffff', CLO = '#d9729a', CLO1 = '#f0a0bd', CLO2 = '#a94c74', SK = '#c98a5e', SK1 = '#e2ab82', SLV = '#3f9482', SLV1 = '#6fc0ae';
+  const SP = '#1b2140', SP1 = '#252d55', STAR = '#aab4de', LAND = '#5fae5c', LAND1 = '#8fd07f', SEA = '#4a9fd4', SEA1 = '#a9defa', SEA2 = '#2f7cb3', MOON = '#e9e4d2', MOON2 = '#bdb69f', SUN = '#ffc93e', SUN1 = '#ffe89a', SUN2 = '#f2962e';
+  const PULL = '#ffd23e', ROCK = '#a08870', ROCK1 = '#c4ad90', ROCK2 = '#74604f', SKY = '#bfe3f5', SKY1 = '#dff1fa', RED = '#d9483b', RED1 = '#f08a7c', WH = '#ffffff', CLO = '#d9729a', CLO1 = '#f0a0bd', CLO2 = '#a94c74', SK = '#c98a5e', SK1 = '#e2ab82', SLV = '#3f9482', SLV1 = '#6fc0ae';
 
   function space() { px.rect(0, 0, 107, 61, SP); for (let i = 0; i < 46; i++) { const h = Math.sin(i * 127.1) * 43758.5, g = Math.sin(i * 311.7) * 24634.6; px.set(R((h - Math.floor(h)) * 106), R((g - Math.floor(g)) * 60), i % 3 ? SP1 : STAR); } }
   function moon(x, y, r, lit = -1) { px.outlined(() => px.ellipse(x, y, r, r, MOON)); for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (i * i + j * j < (r - 0.6) * (r - 0.6) && (i - lit * r * 0.35) ** 2 + (j + r * 0.35) ** 2 > (r * 1.02) ** 2) px.set(R(x + i), R(y + j), MOON2); for (const [a, b, c] of [[-0.3, -0.35, 0.2], [0.25, 0.15, 0.26], [-0.4, 0.4, 0.15], [0.35, -0.45, 0.12]]) { px.ellipse(x + a * r, y + b * r, Math.max(1, c * r), Math.max(1, c * r), MOON2); if (c * r > 1.8) px.ellipse(x + a * r + 0.6, y + b * r + 0.6, c * r - 1, c * r - 1, '#d3ccb6'); } }

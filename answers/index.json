@@ -105,6 +105,29 @@
    "That's why compasses misbehave near steel bridges, power lines and iron, and wander off near the pole. Use one away from metal, with a map."
   ]
  },
+ "how-does-a-fridge-keep-cold": {
+  "from": "980986b82d92ccf5",
+  "says": [
+   "A fridge keeps things cold by moving heat outside. Inside heat ends up as warm air in your kitchen.",
+   "A pump squeezes the gas coming back from inside. Squeezing makes it hot, like air in a bike pump.",
+   "The hot gas travels through coils at the back. It gives heat to your kitchen, cools, and turns to liquid.",
+   "Through a tiny hole, the liquid sprays out and turns very cold. Then it soaks up heat and dries into gas, like water drying off skin.",
+   "Inside, those cold coils pull warmth from the air and food. Warmed gas returns to the pump, ready to repeat.",
+   "Insulation keeps kitchen warmth from leaking back in. A thermostat switches the pump on and off to stay chilly.",
+   "That's why a fridge's back feels warm to touch. It's dumping the heat it stole from your food."
+  ]
+ },
+ "how-does-a-heavy-ship-float": {
+  "from": "cc89b02f87309b08",
+  "says": [
+   "A ship floats because it pushes aside as much water as it weighs. The water around it pushes back, and holds it up.",
+   "Steel is heavy, of course. But a ship is mostly empty space, spread wide to push lots of water aside.",
+   "Think of pressing a big empty bucket down in a bath. The water pushes back harder the deeper you press.",
+   "The deeper the water, the harder it presses. Under the ship it presses up hard enough to hold its whole weight.",
+   "As the ship sinks a little, it pushes more water aside and gets more lift. It stops when the lift matches its weight.",
+   "That's why a loaded ship sits lower in the water than an empty one. The painted line shows how deep it is allowed to sink."
+  ]
+ },
  "how-does-a-key-know-its-own-lock": {
   "from": "401e2dfc435a5ae3",
   "says": [
@@ -117,6 +140,18 @@
    "So a copy must match those heights exactly, not just look similar. That close fit is the whole secret."
   ]
  },
+ "how-does-a-plane-stay-up": {
+  "from": "e67c4d0e401aea22",
+  "says": [
+   "A plane stays up because air rushing past its wings pushes them up. The engines push it forward, and that rush does the lifting.",
+   "First, the engines push the plane forwards. They don't lift it straight up, they just get it moving fast through the air.",
+   "So the wing is shaped, curved on top and tilted a little. That shape splits the air, and the air over the top speeds up.",
+   "That hurry matters, because fast air on top presses less than the slower air below. The tilt pushes air downwards too, and lifts like a kite.",
+   "So the air pushes harder underneath than on top. When that upward push is strong enough, it beats gravity pulling the plane down.",
+   "But that only works while the plane keeps moving fast. Slow down too much, and the lift fades, so the plane starts to sink.",
+   "So planes need a long runway to gather speed, and they land still going quite fast. Keep the air rushing, and up it stays."
+  ]
+ },
  "how-does-a-qr-code-still-work-when-torn": {
   "from": "1245c79128a7a619",
   "says": [
@@ -127,6 +162,18 @@
    "Some QR codes carry more spares than others. The toughest can lose nearly a third of their pattern and still work, but they look more crowded.",
    "But a tear can still beat the spares if too much is gone. Rip off half the square and a big corner goes too, leaving too little to rebuild from.",
    "So it's always worth trying to scan a damaged code. The spares doing the quiet rebuilding might be exactly enough to save it."
+  ]
+ },
+ "how-does-a-toilet-flush-with-no-power": {
+  "from": "8db64a039bd0c923",
+  "says": [
+   "A toilet flushes without power because water high in its tank falls by gravity. No motor or electricity is needed.",
+   "Pressing the handle lifts a flap at the tank's bottom. It's like pulling the plug from a full bath.",
+   "Tank water rushes down through jets round the bowl. That push drives the water up and over the trap bend.",
+   "Once it pours over that bend, flowing water pulls the rest behind it. The bowl empties quickly, with a gulp.",
+   "Air rushes in, breaks the siphon, and the flow stops. By now the flap has dropped shut, ready for the next flush.",
+   "Fresh water enters through a valve, pushed by mains pressure. A float rises and switches it off at the level.",
+   "So in a power cut, that toilet can still flush again. It only needs water pressure to refill its tank."
   ]
  },
  "how-does-noise-cancelling-work": {
@@ -151,6 +198,17 @@
    "That little ball rolls easily through water instead of sticking fast. Rinsing carries it, dirt and all, down the sink.",
    "Rubbing helps those tails reach into the grease and loosen it from the surface. Without rubbing, much dirt would stay behind.",
    "That's why water alone shifts dust, but a greasy pan needs soap. Soap gives grease a way to leave with the water."
+  ]
+ },
+ "how-does-the-moon-move-the-sea": {
+  "from": "5a1b062b5dc8c6e3",
+  "says": [
+   "The Moon's gravity pulls the sea towards it, so the water bulges up underneath the Moon.",
+   "Gravity fades with distance. So the Moon pulls the nearest sea hardest, and the farthest sea a little less.",
+   "Think of tugging the near edge of a loose blanket while the far edge drags. Earth is stretched similarly, with near sea ahead and far sea behind.",
+   "That stretching piles water up on both sides of Earth. One bulge faces the Moon, and another bulge points away from it.",
+   "Earth turns once a day underneath those two bulges. So most coasts spin into a bulge, out of it, then into the other one.",
+   "The Sun helps a little too, making bigger tides when it lines up with the Moon. But the two bulges are why most coasts get two high tides a day."
   ]
  },
  "how-does-your-phone-know-which-way-is-up": {

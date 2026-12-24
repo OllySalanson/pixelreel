@@ -6,16 +6,16 @@ export const says = [
   'Pressing the handle lifts a flap at the tank\'s bottom. It\'s like pulling the plug from a full bath.',
   'Tank water rushes down through jets round the bowl. That push drives the water up and over the trap bend.',
   'Once it pours over that bend, flowing water pulls the rest behind it. The bowl empties quickly, with a gulp.',
-  'Air rushes in, breaks the siphon, and the flow stops. Then the flap drops shut, ready for the next flush.',
+  'Air rushes in, breaks the siphon, and the flow stops. By now the flap has dropped shut, ready for the next flush.',
   'Fresh water enters through a valve, pushed by mains pressure. A float rises and switches it off at the level.',
   'So in a power cut, that toilet can still flush again. It only needs water pressure to refill its tank.'
 ];
-export const seconds = [7, 5.2, 6.4, 7, 6.6, 6.9, 6.4];
+export const seconds = [7, 5.2, 6.4, 7, 7.5, 6.9, 6.4];
 
 export function draw(scene, t, px) {
   const K = '#1a1a24', R = Math.round, E = (a, b) => px.ease(a, b), sec = px.seconds || 0;
   const WALL = '#cfe6e0', WALL1 = '#b9d6cf', FLOOR = '#a9825f', FLOOR1 = '#c49c76', DK = '#26304e', DK1 = '#303c60', DFL = '#3a3350', DFL1 = '#4a4264';
-  const POR = '#ffffff', POR1 = '#dfe6ee', IN = '#aebfcb', WA = '#4a9fd4', WA1 = '#a9defa', WA2 = '#2f7cb3', PIPE = '#8d99a6', FLAP = '#e0443f', ORB = '#f2962e', ORB1 = '#ffc978', ST = '#aab5c2', ST2 = '#76838f', SK = '#a8704a', SK1 = '#c98f66', SK2 = '#86552f', SLV = '#7a5fc4', SLV1 = '#a08be0', SEAT = '#c98a4a', SEAT1 = '#e3ad70', GO = '#ffd23e';
+  const POR = '#ffffff', POR1 = '#dfe6ee', IN = '#aebfcb', WA = '#4a9fd4', WA1 = '#a9defa', PIPE = '#8d99a6', FLAP = '#e0443f', ORB = '#f2962e', ORB1 = '#ffc978', ST = '#aab5c2', ST2 = '#76838f', SK = '#a8704a', SK1 = '#c98f66', SK2 = '#86552f', SLV = '#7a5fc4', SLV1 = '#a08be0', SEAT = '#c98a4a', SEAT1 = '#e3ad70', GO = '#ffd23e';
 
   // the toilet cut in half from the side, in its own measure: the tank on the left, the bowl on the right, and the pipe that bends up behind the bowl and down through the floor
   const TANK = [10, 6, 36, 25], BOWL = [[43, 20], [91, 20], [89, 33], [82, 41], [72, 49], [60, 50], [54, 42], [46, 34], [43, 29]], WAY = [[63, 45], [54, 51], [44, 50], [34, 42], [29, 39], [24, 42], [22, 50], [22, 80]], RAD = 3.8, FULL = 9, REST = 42.6;
@@ -45,31 +45,35 @@ export function draw(scene, t, px) {
     px.outlined(() => px.poly([P(5, -1), P(41, -1), P(41, 2.6), P(5, 2.6)], POR)); px.poly([P(5, 1.4), P(41, 1.4), P(41, 2.6), P(5, 2.6)], POR1);
     px.outlined(() => px.poly([P(41, 23.4), P(96, 23.4), P(96, 25.6), P(41, 25.6)], SEAT)); px.poly([P(41, 23.4), P(96, 23.4), P(96, 24.3), P(41, 24.3)], SEAT1);
     // the pipe that brings water, its valve, and the float on its arm
-    const level = Math.min(tank, 22), fy = Math.max(level, 9.4); px.outlined(() => { px.poly([P(-30, 7.6), P(12, 7.6), P(12, 10.2), P(-30, 10.2)], ST); px.poly([P(11, 6.6), P(15, 6.6), P(15, 11.6), P(11, 11.6)], ST2); });
+    const level = Math.min(tank, 20.4), fy = Math.max(level, 9.4); px.outlined(() => { px.poly([P(-30, 7.6), P(12, 7.6), P(12, 10.2), P(-30, 10.2)], ST); px.poly([P(11, 6.6), P(15, 6.6), P(15, 11.6), P(11, 11.6)], ST2); });
     if (o.fill) { for (let q = 0; q < 40; q++) { const v = 11.6 + q * 0.5; if (v < tank) px.rect(R(P(12.2, 0)[0]), R(P(0, v)[1]), Math.max(2, R(1.7 * k)), 1, (q + R(sec * 14)) % 4 ? WA1 : WA); } }
     { const a = P(14, 8.4), b = P(21, fy); px.outlined(() => px.line(R(a[0]), R(a[1]), R(b[0]), R(b[1]), ST, k > 1.4 ? 2 : 1)); px.outlined(() => px.ellipse(b[0], b[1], 2.9 * k, 2.7 * k, ORB)); px.ellipse(b[0] - k, b[1] - k, k, 0.8 * k, ORB1); }
     // the flap over the way out, its chain, and the handle that pulls it
-    const lift = o.lift ?? 0, press = o.press ?? lift, a = -lift * 1.05, tip = [26.6 + 7.2 * Math.cos(a), 24.4 + 7.2 * Math.sin(a)], arm = [31, 9 - 4 * press * 0.5], q = P(...tip), m = P(...arm), w = P(38, 9), z = P(49, 9 + 5 * press);
-    for (let f = 0; f <= 1; f += 0.5 / Math.max(6, (tip[1] - arm[1]) * k)) { const cy = m[1] + (q[1] - m[1]) * f; if (R(cy) % 3) px.set(R(m[0] + (q[0] - m[0]) * f), R(cy), K); }
+    const lift = o.lift ?? 0, press = o.press ?? lift, a = -lift * 1.05, tip = [26.6 + 7.2 * Math.cos(a), 24.4 + 7.2 * Math.sin(a)], arm = [31, 9 - 4 * press * 0.5], q = P(...tip), m = P(...arm), w = P(38, 9), z = P(o.short ? 43 : 49, 9 + 5 * press);
+    for (let f = 0; f <= 1; f += 0.5 / Math.max(6, (tip[1] - arm[1]) * k)) { const cy = m[1] + (q[1] - m[1]) * f; if (R(cy) % 3 || f > 0.9) px.set(R(m[0] + (q[0] - m[0]) * f), R(cy), K); }
     px.outlined(() => px.line(R(w[0]), R(w[1]), R(m[0]), R(m[1]), ST2, k > 1.4 ? 2 : 1)); const h = P(26.6, 24.4); px.outlined(() => px.line(R(h[0]), R(h[1]), R(q[0]), R(q[1]), FLAP, k > 1.4 ? 3 : 2));
-    px.outlined(() => px.line(R(w[0]), R(w[1]), R(z[0]), R(z[1]), ST, k > 1.4 ? 3 : 2)); if (o.hand) hand(z[0] - 6, z[1] - 4 - (o.up ?? 0));
+    if (!o.close) px.outlined(() => px.line(R(w[0]), R(w[1]), R(z[0]), R(z[1]), ST, k > 1.4 ? 3 : 2)); if (o.hand) hand(z[0] - 6, z[1] - 4 - (o.up ?? 0));
   }
   /** Little light dashes carried along the pipe from s0 to s1. */
   function dashes(x, y, k, s0, s1, n, speed, c = '#ffffff') { for (let i = 0; i < n; i++) { const s = s0 + (((i / n) * (s1 - s0) + sec * speed) % (s1 - s0)), p = at(s), q = at(s + 2.4); px.line(R(x + p[0] * k), R(y + p[1] * k), R(x + q[0] * k), R(y + q[1] * k), c, 1); } }
-  function hand(x, y) { x = R(x); y = R(y); px.outlined(() => px.rect(x + 11, y - 1, 99, 9, SLV)); px.rect(x + 11, y - 1, 99, 2, SLV1); px.outlined(() => { px.rect(x + 4, y - 1, 8, 9, SK); for (const q of [0, 1, 2]) px.rect(x + (q === 2 ? 1 : 0), y - 1 + q * 3, 6, 3, SK); }); px.outlined(() => px.poly([[x + 11, y - 1], [x + 8, y - 4], [x + 2, y - 4], [x + 2, y - 2], [x + 6, y - 1]], SK)); px.rect(x + 3, y - 4, 5, 1, SK1); for (const q of [1, 2]) px.rect(x, y - 1 + q * 3, 7, 1, SK2); }
+  function hand(x, y) { x = R(x); y = R(y); px.outlined(() => px.poly([[x + 11, y - 1], [x + 13, y + 8], [x + 17, y + 7], [x + 46, y - 32], [x + 32, y - 38], [x + 12, y - 4]], SLV)); px.poly([[x + 11, y - 1], [x + 13, y - 1], [x + 35, y - 37], [x + 32, y - 38], [x + 12, y - 4]], SLV1); px.outlined(() => { px.rect(x + 4, y - 1, 8, 9, SK); for (const q of [0, 1, 2]) px.rect(x + (q === 2 ? 1 : 0), y - 1 + q * 3, 6, 3, SK); }); px.outlined(() => px.poly([[x + 11, y - 1], [x + 8, y - 4], [x + 2, y - 4], [x + 2, y - 2], [x + 6, y - 1]], SK)); px.rect(x + 3, y - 4, 5, 1, SK1); for (const q of [1, 2]) px.rect(x, y - 1 + q * 3, 7, 1, SK2); }
   function room(dark, floor) { px.rect(0, 0, 107, 61, dark ? DK : WALL); for (let y = 6; y < floor; y += 12) px.rect(0, y, 107, 1, dark ? DK1 : WALL1); for (let x = 8; x < 107; x += 14) px.rect(x, 0, 1, floor, dark ? DK1 : WALL1); px.rect(0, floor, 107, 61 - floor, dark ? DFL : FLOOR); px.rect(0, floor, 107, 1, dark ? DFL1 : FLOOR1); }
   function arrow(x, from, to, c, w = 1, head = 4) { const d = Math.sign(to - from), len = Math.abs(to - from); if (len < head + 2) return; px.outlined(() => { for (let i = 0; i < len - head; i++) px.rect(R(x) - w, R(from + d * i), 2 * w + 1, 1, c); for (let i = 0; i <= head; i++) px.rect(R(x) - i - (w > 1 ? w - 1 : 0), R(to - d * i), 2 * i + 1 + (w > 1 ? 2 * (w - 1) : 0), 1, c); }); }
   function bolt(x, y, k, c) { px.outlined(() => px.poly([[2, 0], [8, 0], [5, 6], [9, 6], [1, 16], [3, 9], [-1, 9]].map(([a, b]) => [x + a * k, y + b * k]), c)); }
-  /** Water let in all round the rim runs down the sides of the bowl. */
-  function jets(x, y, k, n) { if (n <= 0) return; const L = [[46, 32], [54, 42], [60, 49]], M = [[89, 31], [82, 40], [72, 48]]; for (const side of [L, M]) for (let i = 0; i < 18 * n; i++) { const f = ((i * 0.618 + sec * 1.3) % 1) * 1.98, a = side[Math.floor(f)], b = side[Math.floor(f) + 1], g = f % 1, u = a[0] + (b[0] - a[0]) * g + (side === L ? 1 : -1) * (0.6 + (i % 3) * 0.8), v = a[1] + (b[1] - a[1]) * g; px.rect(R(x + u * k), R(y + v * k), 2, 2, i % 3 ? '#8fd0f2' : '#ffffff'); } }
+  /** Water runs round the rim, under the seat, and falls from holes in it down the sides of the bowl. */
+  function jets(x, y, k, n) {
+    if (n <= 0) return; const L = [[47, 32], [54, 42], [60, 49]], M = [[90, 29], [82, 40], [72, 48]]; px.rect(R(x + 44 * k), R(y + 26.6 * k), R(47 * k * n), Math.max(2, R(1.6 * k)), WA); px.rect(R(x + 44 * k), R(y + 26.6 * k), R(47 * k * n), 1, WA1);
+    for (let q = 0; q < 8; q++) { const u = 48 + q * 5.6; if (u > 44 + 47 * n) continue; for (let i = 0; i < 2; i++) { const f = (i / 2 + q * 0.37 + sec * 2) % 1; px.rect(R(x + u * k), R(y + (28.8 + 5 * f) * k), 1, 2, i ? '#ffffff' : WA1); } }
+    for (const side of [L, M]) for (let i = 0; i < 18 * n; i++) { const f = ((i * 0.618 + sec * 1.3) % 1) * 1.98, a = side[Math.floor(f)], b = side[Math.floor(f) + 1], g = f % 1, u = a[0] + (b[0] - a[0]) * g + (side === L ? 1 : -1) * (0.6 + (i % 3) * 0.8), v = a[1] + (b[1] - a[1]) * g; px.rect(R(x + u * k), R(y + v * k), 2, 2, i % 3 ? '#8fd0f2' : '#ffffff'); }
+  }
 
   if (scene === 0) {
     // the handle goes down and the water in the tank falls through the bowl and away, with nothing plugged in
     const X = 8, Y = 19, Z = 0.74; room(false, 60); const p = E(0.08, 0.2) * (1 - E(0.66, 0.74)), f = E(0.14, 0.62), run = t > 0.13 && t < 0.64, past = E(0.22, 0.34) * (1 - E(0.64, 0.78));
     toilet(X, Y, Z, { tank: FULL + 15.5 * f, lift: p, run, bowl: REST - 4 * E(0.16, 0.28) + 9 * E(0.34, 0.62) - 5 * E(0.68, 0.84), past, hand: t < 0.8, up: 26 * E(0.7, 0.8) });
     if (run) jets(X, Y, Z, 1); if (past > 0.4) dashes(X, Y, Z, 0, LEN[7], 9, 30);
-    px.rect(0, 0, 107, 17, '#24647a'); if (run) arrow(6, 22, 22 + 18 * E(0.16, 0.34), GO, 1, 3);
-    bolt(90, 38, 1.15, '#ffd23e'); const no = E(0.5, 0.62); if (no > 0) px.outlined(() => { px.line(86, 58, R(86 + 15 * no), R(58 - 19 * no), '#d9362f', 2); px.line(86, 39, R(86 + 15 * no), R(39 + 19 * no), '#d9362f', 2); }); return;
+    px.rect(0, 0, 107, 17, '#24647a'); if (run) arrow(62, 41, 41 + 13 * E(0.16, 0.3), GO, 1, 3);
+    bolt(90, 38, 1.15, '#ffd23e'); const no = E(0.02, 0.1); if (no > 0) px.outlined(() => { px.line(86, 58, R(86 + 15 * no), R(58 - 19 * no), '#d9362f', 2); px.line(86, 39, R(86 + 15 * no), R(39 + 19 * no), '#d9362f', 2); }); return;
   }
   if (scene === 1) {
     // inside the tank: the handle pulls the chain and the chain pulls up the flap; beside it a bath with its plug pulled
@@ -86,27 +90,27 @@ export function draw(scene, t, px) {
   /** The way the water goes, down the bowl, along, up and over. */
   function way(n, from = 1) { if (n - from < 4) return; const p = at(n), q = at(n - 3), a = Math.atan2(p[1] - q[1], p[0] - q[0]), c = [X + p[0] * Z, Y + p[1] * Z], T = (r, b) => [c[0] + r * Math.cos(a + b), c[1] + r * Math.sin(a + b)]; px.outlined(() => { for (let s = from; s <= n - 2; s += 1) { const w = at(s); px.rect(R(X + w[0] * Z) - 1, R(Y + w[1] * Z) - 1, 2, 2, GO); } px.poly([T(5, 0), T(5, 2.2), T(5, -2.2)], GO); }); }
   if (scene === 2) {
-    room(false, 55); const go = E(0.06, 0.2), rise = E(0.2, 0.55), past = E(0.52, 0.8); toilet(X, Y, Z, { tank: FULL + 2 + 9 * E(0.1, 1), lift: 1, run: go > 0.3, bowl: REST - 8 * rise, past: past * 0.58 }); jets(X, Y, Z, go);
+    room(false, 55); const go = E(0.06, 0.2), rise = E(0.2, 0.55), past = E(0.24, 0.72); toilet(X, Y, Z, { close: true, tank: FULL + 2 + 9 * E(0.1, 1), lift: 1, run: go > 0.3, bowl: REST - 8 * rise, past: past * 0.58 }); jets(X, Y, Z, go);
     if (go > 0.3) for (let i = 0; i < 5; i++) { const u = 28 + ((i * 4 + sec * 26) % 18); px.rect(R(X + u * Z), R(Y + 30.6 * Z), 3, 1, '#ffffff'); }
     // the way it is pushed: down the bowl, along, up and over
     const g = E(0.4, 0.78); if (g > 0) way((LEN[5] + 5) * g);
     return;
   }
   if (scene === 3) {
-    room(false, 55); const e = E(0.12, 0.72); toilet(X, Y, Z, { tank: 20 + 4.8 * E(0, 0.5), lift: 1, run: t < 0.5, bowl: REST - 8 + 14 * e, past: 1 }); jets(X, Y, Z, 1 - E(0.4, 0.54)); dashes(X, Y, Z, 0, LEN[7] - 20, 12, 34);
+    room(false, 55); const e = E(0.12, 0.72); toilet(X, Y, Z, { close: true, tank: 20 + 4.8 * E(0, 0.5), lift: 1, run: t < 0.5, bowl: REST - 8 + 14 * e, past: 1 }); jets(X, Y, Z, 1 - E(0.4, 0.54)); dashes(X, Y, Z, 0, LEN[7] - 20, 12, 34);
     way(LEN[5] + 5, 8);
     return;
   }
   if (scene === 4) {
-    // air gets in at the bottom of the bowl, the stream falls apart, and the flap drops
-    room(false, 58); const air = E(0.08, 0.3), stop = E(0.36, 0.54), shut = E(0.6, 0.74), x = 5, y = 2; toilet(x, y, 1, { tank: 24.8 - 2 * E(0.78, 1), lift: 1 - shut, press: 0, run: air < 0.6, bowl: 49 - 3.6 * E(0.4, 0.58), past: 1 - stop, gulp: air * (1 - stop) * 1.3, fill: shut >= 1 });
-    if (stop < 1) for (let i = 0; i < 10; i++) { const s = ((i / 10) * CREST + sec * 16) % CREST, p = at(s), r = i % 2 ? 2.3 : 1.5, u = x + p[0] + Math.sin(i * 2.3) * 1.6, v = y + p[1] + Math.cos(i * 3.1) * 1.4; if (air > i / 10) { px.outlined(() => px.ellipse(u, v, r, r, '#d3edfa'), WA2); px.set(R(u - 1), R(v - 1), '#ffffff'); } }
+    // the flap has dropped, air gets in at the bottom of the bowl and the stream falls apart, and a little fresh water settles in the bend
+    room(false, 58); const shut = E(0, 0.12), air = E(0.12, 0.32), stop = E(0.4, 0.56), back = E(0.6, 0.92), x = 5, y = 2; toilet(x, y, 1, { tank: 24.8 - 5 * E(0.1, 1), lift: 1 - shut, press: 0, bowl: 49 - 6.4 * back, past: 1 - stop, gulp: air * (1 - stop) * 1.3, fill: true });
+    if (stop < 1) for (let i = 0; i < 8; i++) { const s = ((i / 8) * CREST + sec * 16) % CREST, p = at(s), r = i % 2 ? 1.6 : 1; if (air > i / 8) { const u = x + p[0] + Math.sin(i * 2.3) * 1.8, v = y + p[1] + Math.cos(i * 3.1) * 1.6; px.ellipse(u, v, r, r, '#eaf8ff'); } } if (back > 0 && back < 1) jets(x, y, 1, 0.99);
     if (air > 0 && stop < 1) { const a = 0.8 * Math.sin(sec * 4); arrow(68, 31 + a, 45 + a, '#ffffff', 1, 4); }
     return;
   }
   if (scene === 5) {
     // the tank fills, and the float shuts the valve as it comes up
-    room(false, 61); const f = E(0.06, 0.74), x = 8, y = 3, k = 2.05; toilet(x, y, k, { tank: 23 - 14 * f, lift: 0, fill: f < 1 });
+    room(false, 61); const f = E(0.06, 0.74), x = 8, y = 3, k = 2.05; toilet(x, y, k, { tank: 23 - 14 * f, lift: 0, fill: f < 1, short: true });
     if (f < 1) for (let i = 0; i < 5; i++) px.rect(R(-4 + ((i * 7 + sec * 22) % 34)), R(y + 8.8 * k), 4, 1, WA1); else px.outlined(() => px.rect(R(x + 11 * k), R(y + 6.6 * k), R(4 * k), R(5 * k), '#d9362f'));
     const a = R(1.2 * Math.sin(sec * 3)); if (f < 1) { px.outlined(() => { px.poly([[1 + a, 27], [8 + a, 27], [8 + a, 24], [14 + a, 29], [8 + a, 34], [8 + a, 31], [1 + a, 31]], GO); }); const v = y + (23 - 14 * f) * k; arrow(41, Math.min(52, v + 14), v + 4, GO, 1, 3); }
     return;
@@ -114,6 +118,6 @@ export function draw(scene, t, px) {
   // the lights are off all down the street, and it flushes and fills as it always does
   const p = E(0.08, 0.2) * (1 - E(0.42, 0.48)), f = E(0.14, 0.42), again = E(0.5, 0.86), run = t > 0.13 && t < 0.44, past = E(0.2, 0.28) * (1 - E(0.42, 0.52)), x = -3, y = 11, k = 0.84; room(true, 57);
   px.outlined(() => px.rect(80, 1, 25, 14, '#6d5a78')); px.rect(82, 3, 21, 10, '#141a33'); px.ellipse(97, 7, 3, 3, '#f4efcf'); px.ellipse(95.6, 6.4, 2.4, 2.4, '#141a33'); px.rect(91, 3, 1, 10, '#6d5a78'); for (const [a, b] of [[84, 5], [87, 10], [100, 11]]) px.set(a, b, '#ffffff');
-  px.outlined(() => { px.rect(58, 0, 5, 4, '#6b7488'); px.ellipse(60, 7.6, 4.4, 4.4, '#7c86a3'); }); px.rect(58, 6, 1, 3, '#aab4cc'); px.outlined(() => { px.line(54, 1, 66, 13, '#d9362f', 1); px.line(66, 1, 54, 13, '#d9362f', 1); });
+  px.rect(69, 0, 1, 5, '#aab4cc'); px.outlined(() => px.ellipse(69.5, 13, 3, 3, '#56607f')); px.outlined(() => px.poly([[67, 5], [72, 5], [76, 11], [63, 11]], '#8a93ad')); px.outlined(() => { px.line(63, 3, 76, 16, '#e0443f', 1); px.line(76, 3, 63, 16, '#e0443f', 1); });
   toilet(x, y, k, { tank: FULL + 15 * f - 15 * again, lift: p, run, bowl: REST - 4 * E(0.16, 0.24) + 9 * E(0.26, 0.42) - 5 * E(0.46, 0.6), past, fill: again > 0 && again < 1, hand: t < 0.56, up: 0 }); if (run) jets(x, y, k, 1); if (past > 0.4) dashes(x, y, k, 0, LEN[7], 9, 30);
 }
