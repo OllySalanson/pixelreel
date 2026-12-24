@@ -1,0 +1,27 @@
+// The prices as somebody goes through them on a phone and on a laptop: the first screen, the step before paying, paid, moved up, stopped, and a card that did not pay.
+import { chromium, devices } from 'playwright';
+import { spawn } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
+const out = process.argv[3], port = 8891, site = `http://localhost:${port}`, said = [], say = (...all) => { const line = all.join(' '); console.log(line); said.push(line); writeFileSync(`${out}/said.txt`, said.join('\n')); };
+const stand = spawn(process.execPath, ['scripts/flow-stand.mjs', String(port)], { env: { ...process.env, PIXELREEL_FLOW_READY: '0', PIXELREEL_FLOW_DOOR: '1', PIXELREEL_FLOW_TILL: '1', PIXELREEL_REELS_PLAN_FREE: '3/month', PIXELREEL_PLANS: 'small: Small, 40, £3, $4.99; big: Big, 100, £8, $9.99, own' } });
+stand.stdout.on('data', () => {}); stand.stderr.on('data', (d) => console.log('stand:', String(d).slice(0, 300)));
+for (let k = 0; k < 160; k++) { if (await fetch(`${site}/plans`).then((r) => r.ok, () => false)) break; await new Promise((ok) => { setTimeout(ok, 500); }); if (k === 159) say('the stand never opened'); }
+const browser = await chromium.launch();
+for (const [name, how] of [['laptop', { viewport: { width: 1280, height: 800 } }], ['phone', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }]]) {
+  const c = await browser.newContext({ ...how, locale: 'en-GB', timezoneId: 'Europe/London', baseURL: site }); await c.addInitScript(() => localStorage.setItem('pixelreel-count', 'off'));
+  const p = await c.newPage(); p.on('pageerror', (e) => say(name, 'page error', e.message)); p.on('console', (m) => { if (m.type() === 'error') say(name, 'console', m.text().slice(0, 200)); });
+  const seats = () => p.evaluate(() => [...document.querySelectorAll('.seat')].filter((s) => s.offsetWidth).map((s) => s.innerText.replace(/\s+/g, ' ').trim()).join(' | ') + ' // ' + document.querySelector('#plans-title').innerText + ' // ' + document.querySelector('#plans-says').innerText);
+  const shot = async (what, wait = 2600) => { await p.waitForTimeout(wait); await p.screenshot({ path: `${out}/${name}-${what}.png` }); };
+  const step = async (what, does) => { try { await does(); } catch (e) { say(name, what, 'BROKE', e.message.split('\n')[0]); await p.screenshot({ path: `${out}/${name}-${what}-broke.png` }).catch(() => {}); } };
+  await step('out', async () => { await p.goto('/plans', { waitUntil: 'load' }); await shot('1-first'); say(name, 'out:', await seats()); });
+  await step('press', async () => { await p.locator('[data-plan="small"] [data-choose]').hover(); await p.waitForTimeout(700); await p.locator('[data-plan="small"] [data-choose]').click(); await p.waitForTimeout(170); await p.screenshot({ path: `${out}/${name}-2-in-the-air.png` }); await shot('3-sign-in', 1500); });
+  await step('free', async () => { await p.goto(`/account/google/back?email=${name}@example.org&checked=on&back=/plans`, { waitUntil: 'load' }); await shot('4-free'); say(name, 'free:', await seats()); });
+  await step('pay', async () => { await p.locator('[data-plan="small"] [data-choose]').click(); await shot('5-paying', 1800); say(name, 'step:', (await p.locator('#till-pay').innerText()).replace(/\s+/g, ' ')); });
+  await step('back', async () => { await p.goBack().catch(() => {}); await p.waitForTimeout(1200); say(name, 'after the back button:', p.url().replace(site, ''), await p.evaluate(() => [document.querySelector('#plans-pick')?.hidden, document.querySelector('#till-pay')?.hidden].join(' '))); await p.goto('/plans', { waitUntil: 'load' }); await p.waitForTimeout(1500); await p.locator('[data-plan="small"] [data-choose]').click(); await p.waitForTimeout(1200); });
+  await step('paid', async () => { await p.locator('#till-go').click(); await p.waitForURL((u) => u.port !== String(port), { timeout: 15000 }); await p.locator('a').first().click(); await p.waitForURL((u) => u.port === String(port), { timeout: 15000 }); await shot('6-thanks', 2000); await p.goto('/plans', { waitUntil: 'load' }); await shot('7-has-forty'); say(name, 'has forty:', await seats()); });
+  await step('up', async () => { await p.locator('[data-plan="big"] [data-choose]').click(); await shot('8-moving-up', 2200); say(name, 'moving up:', (await p.locator('#till-pay').innerText()).replace(/\s+/g, ' ')); });
+  await step('biggest', async () => { const tick = p.locator('#till-sure'); if (await tick.count() && await tick.isVisible()) await tick.check(); await p.locator('#till-go').click(); await p.waitForTimeout(2500); await p.goto('/plans', { waitUntil: 'load' }); await shot('9-has-hundred'); say(name, 'has hundred:', await seats()); });
+  await step('stops', async () => { await p.goto('/you', { waitUntil: 'load' }); await p.waitForTimeout(1200); await p.getByText('Stop paying', { exact: true }).locator('visible=true').first().click(); await p.waitForTimeout(900); const yes = p.getByRole('button', { name: /yes|stop/i }); say(name, 'keys to stop:', (await yes.allInnerTexts()).join(' | ')); const sure = p.getByRole('button', { name: /^yes/i }); if (await sure.count()) await sure.first().click(); await p.waitForTimeout(1500); await p.goto('/plans', { waitUntil: 'load' }); await shot('10-stopped'); say(name, 'stopped:', await seats()); });
+  await c.close();
+}
+await browser.close(); stand.kill(); process.exit(0);
