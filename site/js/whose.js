@@ -267,6 +267,8 @@ export function turnedBy(quarter, { grey, width, height, marks }) {
 const printed = ({ lines }) => lines.reduce((sum, { n }) => sum + (n >= 9 ? n : 0), 0);
 /** How sure the reader is of its letters (`sure`, middling over a page) where it has the page the right way up: 10 or more, and 4 upside down, where all of it is guessed at. */
 const SURE = 6;
+/** And how many lines of it say that it has it the wrong way round, where they are middling under this: the rest is then left until the other way has been tried. */
+const ENOUGH = 10, UNSURE = 4.5;
 
 /**
  * Where to black out a photo ({ data, width, height }), its short lines read by `read` (readerOf in reader.js): { address, dear }, each a list of bars of four corners, [[x, y], ...],
@@ -275,16 +277,21 @@ const SURE = 6;
 export async function whoseLetter(photo, read) {
   const { width, height } = photo, grey = greyOf(photo), marks = marksIn(inkOf(grey, width, height), width, height), as = { grey, width, height, marks }, rest = rests();
   const along = linesIn(marks), across = linesIn(marks.map((one) => TURNS[1].mark(one, width, height)));
-  for (const quarter of printed(across) > printed(along) * 1.5 ? [1, 3] : [0, 2]) {
+  const [one, other] = printed(across) > printed(along) * 1.5 ? [1, 3] : [0, 2];
+  let left = false;   // the first way, not read to its end
+  for (const [quarter, last] of [[one, false], [other, true], [one, true]]) {
+    if (quarter === one && last && !left) return null;
     const page = turnedBy(quarter, as), { lines, turned } = [along, across][quarter] ?? linesIn(page.marks), cos = Math.cos(turned), sin = Math.sin(turned), said = [], sure = [];
     if (lines.length < 4) return null;
     for (const line of lines) {
       if (line.right - line.left > line.em * SHORT) { said.push(line); continue; }
       await rest();
-      const strip = stripOf(line, page.grey, page.width, page.height, turned), one = read(strip);
-      if (one.sure !== undefined && one.text.length > 2) sure.push(one.sure);
-      said.push({ ...line, text: one.text.replace(/\s+/g, ' ').trim(), at: one.at.filter((_, i) => one.text[i] !== ' ').map((column) => strip.from + column * strip.step) });
+      const strip = stripOf(line, page.grey, page.width, page.height, turned), got = read(strip);
+      if (got.sure !== undefined && got.text.length > 2) sure.push(got.sure);
+      if (!last && (left = sure.length === ENOUGH && middle(sure) < UNSURE)) break;
+      said.push({ ...line, text: got.text.replace(/\s+/g, ' ').trim(), at: got.at.filter((_, i) => got.text[i] !== ' ').map((column) => strip.from + column * strip.step) });
     }
+    if (left && !last) continue;
     const whose = whoseOf(said);
     if (whose) {
       const corners = ({ left, right, top, bottom }) => [[left, top], [right, top], [right, bottom], [left, bottom]].map(([u, v]) => page.back(u * cos - v * sin, u * sin + v * cos));
