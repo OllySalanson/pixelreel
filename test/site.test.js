@@ -1900,6 +1900,19 @@ describe('what a reel offers at its end, taller than its picture', () => {
     for (const part of [r.title, r.time, r.words, r.playKey.parentElement]) assert.ok(!part.classes.has('is-under'), 'beside it, in sight');
     assert.ok(!r.root.classes.has('keys-under'), 'and the buttons\' Again is the way to watch again');
   });
+
+  it('is a plain card where its buttons are too tall for the room under everybody\'s feet, and measures that in the picture, not in the dark round it', () => {
+    const taking = (tall, wide = 320, high = 180) => {
+      const r = reel(high - 40);
+      Object.assign(r.end.parentElement, { offsetHeight: high, offsetWidth: wide });
+      r.end.querySelector = () => ({ offsetHeight: tall });
+      return mark(Object.assign(r, { show: { after: {} } })).root.classes.has('end-plain');
+    };
+    assert.ok(!taking(44));
+    assert.ok(taking(57), 'as with the biggest letters on a phone');
+    assert.ok(taking(57, 320, 400), 'a screen taller than its picture has no more room under their feet');
+    assert.ok(!mark(reel(140)).root.classes.has('end-plain'), 'nor is it anything where the reel has no picture of its own for its end');
+  });
 });
 
 describe('a step\'s number', () => {

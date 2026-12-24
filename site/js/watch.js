@@ -620,8 +620,9 @@ export function startWatching() {
     // and in the picture, that again, large, over everybody who was in it, back on for a bow (bow.js); where a reel says nothing of
     // what it taught, as those from before it did, what its page says over its buttons is over them instead
     root.dataset.after = taught ? 'answer' : 'cast';
-    const after = { lasts: BOW_LASTS, draw: (t, px, still) => paintBow(px, { t, cast, words: taught, still }) };
-    if (taught) end.over = maker ? 'That is your reel.' : 'The end.';
+    // Where its maker has an ending of their own (ending.mjs) that is all there is, on plain dark, as at the end of its video.
+    const theirs = root.querySelector('.reel-end .reel-by'), after = theirs ? undefined : { lasts: BOW_LASTS, draw: (t, px, still) => paintBow(px, { t, cast, words: taught, still }) };
+    if (taught && !theirs) end.over = maker ? 'That is your reel.' : 'The end.';
     player.open(Object.assign(show, { about: play.about ?? {}, lang: spoken, coming, waited, end, after }));
     if (coming) player.takeClips(clips, true, play.guesses);
     const go = () => { if (player.intro && !player.player?.playing) player.start(); };

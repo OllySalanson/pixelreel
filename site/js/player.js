@@ -1091,10 +1091,13 @@ export class ReelPlayer {
       if (over) end.style.minHeight = `${this.seek.getBoundingClientRect().bottom - screen.getBoundingClientRect().top}px`;
       return over ? end.getBoundingClientRect().bottom : -Infinity;
     };
-    this.root.classList.toggle('keys-under', false);
+    for (const mark of ['keys-under', 'end-over', 'end-plain']) this.root.classList.toggle(mark, false);
+    // buttons too tall for the room under everybody's feet (bow.js), as with the biggest letters on a phone: a plain card, as with none
+    if (this.show?.after) {
+      const picture = Math.min(screen.offsetHeight, screen.offsetWidth * 9 / 16);
+      this.root.classList.toggle('end-plain', end.querySelector('.reel-end-do').offsetHeight > picture * 0.28);
+    }
     let reach = measure();
-    // buttons too tall for the room under everybody's feet (bow.js), as with the biggest letters: a plain card, as with none
-    this.root.classList.toggle('end-plain', (end.querySelector('.reel-end-do')?.offsetHeight ?? 0) > screen.offsetHeight * 0.34);
     // only what is under the picture: on a short screen the words and the buttons are beside it (site.css, data-short)
     const right = screen.getBoundingClientRect().right;
     const under = (part) => { const box = part.getBoundingClientRect(); return box.top < reach && box.left < right - 1; };
