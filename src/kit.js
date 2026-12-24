@@ -65,6 +65,7 @@ const CONFETTI = ['#ffcc4d', '#55d6be', '#d63a3a', '#8e5bd6', '#ff8c2a', '#fdf6e
  */
 export function createKit(g, images = {}) {
   const patterns = new Map(), toned = new Map();
+  let sheet = null;   // px.grid's: the last grid it was given, painted once
   let tone = null;   // while px.toned draws: the colour everything goes towards, and how far
   /** Plain colour `c` as it is painted: itself, or part of the way to the tone. */
   const paint = (c) => {
@@ -141,6 +142,36 @@ export function createKit(g, images = {}) {
           if (ch === '.' || ch === ' ') continue;
           g.fillStyle = paint(colours?.[ch] || PALETTE[ch] || ch);
           box(Math.round(x + i * sc), Math.round(y + j * sc), sc, sc);
+        }
+      }
+    },
+
+    /**
+     * A whole picture of square cells, each a place in `colours` ('#rrggbb'), `cols` of them a row and `size` pixels a side. The same `cells` are
+     * painted once, a pixel a cell, and laid down whole each frame after: some two thousand boxes a frame ran at 35 frames a second on Safari.
+     */
+    grid(cells, cols, colours, x, y, size) {
+      const rows = cells.length / cols, shades = tone ? `${tone.to}${tone.k}` : '';
+      if (sheet === null || sheet.cells !== cells || sheet.shades !== shades) {
+        const canvas = sheet?.canvas ?? (typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(cols, rows) : typeof document !== 'undefined' ? document.createElement('canvas') : null);
+        if (canvas) {
+          if (canvas.width !== cols || canvas.height !== rows) Object.assign(canvas, { width: cols, height: rows });
+          const c = canvas.getContext('2d'), all = c.createImageData(cols, rows), rgb = colours.map((colour) => parseInt(paint(colour).slice(1), 16));
+          for (let i = 0, at = 0; i < cells.length; i++) {
+            const k = rgb[cells[i]];
+            all.data[at++] = k >> 16; all.data[at++] = (k >> 8) & 255; all.data[at++] = k & 255; all.data[at++] = 255;
+          }
+          c.putImageData(all, 0, 0);
+          sheet = { canvas, cells, shades };
+        }
+      }
+      if (sheet) { g.drawImage(sheet.canvas, x, y, cols * size, rows * size); return; }
+      // nowhere to paint it first, as where a picture is drawn with no browser: a box for each run of one colour
+      for (let j = 0; j < rows; j++) {
+        for (let i = 0, n; i < cols; i += n) {
+          const k = cells[j * cols + i];
+          for (n = 1; i + n < cols && cells[j * cols + i + n] === k;) n++;
+          px.rect(colours[k], x + i * size, y + j * size, n * size, size);
         }
       }
     },

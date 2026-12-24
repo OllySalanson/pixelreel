@@ -5,6 +5,7 @@ import { ICON_SIZE, ICONS } from './icons.js';
 import { PALETTE } from './palette.js';
 import { outfitOn, PEOPLE, TOPS, LEGS, WEARS } from './library.js';
 import { drawingOf, drawStage, stageProblems } from './stage.js';
+import { drawn as drawnAnswer, drawnProblems, DRAWN } from './drawn.js';
 import { GOES, leaves, squeeze, tosses, TOSSES_MAX, tossesShape, waves, WAVES_MAX, ways } from './demos.js';
 
 const INK = '#1a1a1a', NIGHT = '#0b1220', NAVY = '#13203a', CREAM = '#ebeac5', LIGHT = '#fdf6e3', GOLD = '#ffcc4d';
@@ -92,11 +93,16 @@ function title(t, px, p, drawn = {}) {
     px.hills('#1f3b5e', 152, 26, t * 3, 2);
     px.hills('#142a45', 170, 14, t * 8, 5);
   }
-  const { y: rest, size } = titleAt(px, p);
-  const y = Math.round(px.tween(t, 0.15, 1, -50, rest, 'bounce'));
-  px.text(p.text, W / 2, y + 2, size, INK, 'center');
-  px.text(p.text, W / 2, y, size, GOLD, 'center', '#7a4a24');
+  const { y, size } = titleAt(px, p);
+  nameOver(t, px, p.text, { y, size });
   if (p.sub) typedBlock(px, p.sub, W / 2, y + size + 8, t, 1.3, 14, LIGHT, W - 60);
+}
+
+/** A reel's name in big gold letters, dropping in to `y`, where it is `size` big (titleAt). */
+function nameOver(t, px, name, { y: rest, size }) {
+  const { W } = px, y = Math.round(px.tween(t, 0.15, 1, -50, rest, 'bounce'));
+  px.text(name, W / 2, y + 2, size, INK, 'center');
+  px.text(name, W / 2, y, size, GOLD, 'center', '#7a4a24');
 }
 
 const TICK = ['.........g', '........gg', 'g......gg.', 'gg....gg..', '.gg..gg...', '..gggg....', '...gg.....'];
@@ -609,6 +615,12 @@ function dressedOf(name, drawn = {}) {
 
 function stage(t, px, p, drawn) { drawStage(t, px, p, (th, i) => (PEOPLE[th.is] ? stageLook(th) : Object.hasOwn(drawn, th.is) ? null : personLook({ icon: th.is, label: th.label ?? th.id }, i)), drawn); }
 
+/** A drawn answer (drawn.js), with the reel's name over the top of it where it opens the reel, as a title picture has it. */
+function wholePicture(t, px, p) {
+  drawnAnswer(t, px, p);
+  if (p.title) nameOver(t, px, p.title, titleAt(px, { text: p.title, over: true }));
+}
+
 /** What is wrong with a stage beyond its fields' being there: stage.js checks it, and a person's skin and hair are checked here. */
 function stageCheck(p, drawn) {
   return stageProblems(p, (th, where) => {
@@ -627,7 +639,7 @@ function stageCheck(p, drawn) {
  * Every ready-made picture: its fields (a trailing ? marks optional ones), how it draws, and
  * any check beyond its fields. Kinds: text, list (of text), messages ([{ from, text }]), number,
  * flag (true or false), image (a name from images), objects (a list the picture's own check looks into), items (1 to 4 { icon, label? }), item
- * ({ icon, label }), rows (sprite rows of palette letters) and colours ({ letter: '#rrggbb' }).
+ * ({ icon, label }), rows (sprite rows of palette letters), colours ({ letter: '#rrggbb' }), and a drawn answer's tones, moments and marks (drawn.js).
  */
 export const PICTURES = {
   title: { fields: { text: 'text', sub: 'text?', scene: 'whole?' }, draw: title },
@@ -646,7 +658,8 @@ export const PICTURES = {
   squeeze: { fields: { label: 'text?', hot: 'flag?', back: 'flag?', heading: 'text?', every: 'number?', start: 'number?' }, draw: squeeze },
   tosses: { fields: { tosses: 'tosses', from: 'whole?', steps: 'flag?', room: 'flag?', labels: 'list?', heading: 'text?', every: 'number?', start: 'number?' }, draw: tosses, check: tossesShape },
   sprite: { fields: { rows: 'rows', colours: 'colours?', label: 'text?' }, draw: sprite, check: spriteLetters },
-  stage: { fields: { place: 'text', things: 'objects', moves: 'objects' }, draw: stage, check: stageCheck }
+  stage: { fields: { place: 'text', things: 'objects', moves: 'objects' }, draw: stage, check: stageCheck },
+  drawn: { fields: { colours: 'tones', moments: 'moments', labels: 'marks?', title: 'text?', seconds: 'number?' }, draw: wholePicture, check: drawnProblems }
 };
 
 /** The names a picture can use for an icon. */
@@ -693,6 +706,9 @@ const KINDS = {
   waves: [(v) => Array.isArray(v) && v.length >= 1 && v.length <= WAVES_MAX && v.every((n) => typeof n === 'number' && Number.isFinite(n) && n !== 0 && Math.abs(n) <= 120), `must be a list of 1 to ${WAVES_MAX} numbers, each how many times that wave goes up and down, such as [4, 5]; one below nought is upside down`],
   wholes: [(v) => Array.isArray(v) && v.length >= 1 && v.length <= 20 && v.every((n) => Number.isInteger(n) && n >= 0 && n <= 999), 'must be a list of whole numbers, such as [5, 7, 11]'],
   tosses: [(v) => Array.isArray(v) && (v.length === 1 || v.length === 2) && v.every((s) => typeof s === 'string' && s.length <= TOSSES_MAX && /^[ud]+$/.test(s)), `must be a list of 1 or 2 runs of u (up, blue) and d (down, red), ${TOSSES_MAX} letters each at most, such as ["udduud"]`],
+  tones: [(v) => Array.isArray(v) && v.every((c) => typeof c === 'string'), 'must be a list of colours, such as ["#13203a", "#ffcc4d"]'],
+  moments: [(v) => Array.isArray(v) && v.length >= 1 && v.every((m) => typeof m === 'string'), `must be a list of 1 to ${DRAWN.moments} moments, each the cells that change in it, as text`],
+  marks: [(v) => Array.isArray(v), 'must be a list of { text, x, y }'],
   whole: [(v) => Number.isInteger(v) && v >= 0 && v <= 999, 'must be a whole number'],
   objects: [(v) => Array.isArray(v), 'must be a list'],   // how many is the picture's own check, which says why
   colours: [(v) => v !== null && typeof v === 'object' && !Array.isArray(v) &&

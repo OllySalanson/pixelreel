@@ -9013,3 +9013,21 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | Waiting for a reel, then a scene of it, on a laptop, and the wait on a phone: before, then now |
 | --- |
 | ![Two rows of three pictures. Before: beside the reel being made, three lines that say it plays here when it is ready, send it to anybody, and it stays in Your reels; then the reel, where You is a gold outline beside a tub of popcorn. Now: Which one is you? Or just wait. Only this device knows, over six rows of six small faces of all kinds, two of them in wheelchairs; then the reel, where You is an older man with glasses and a stick beside the popcorn; and a phone, where somebody has just been chosen and stands at the end of the row beside Reelie.](log/v437-which-one-is-you.jpg) |
+
+### Version 438
+
+- **The front page's four answers are drawn.** "Why does popcorn pop?" showed a saucepan, a dial and the words "Pressure builds". It shows a kernel cut
+  in half: the drops of water in it boil, steam fills it, and the shell splits. Each scene of the four is one big picture that shows its answer, cut open
+  where the answer is inside and moving where the answer is a movement, for whoever cannot read or has the sound off. The words, the voice and the length
+  are as they were. `drawn` is the new kind of picture (`docs/scenes.md`), and docs/service.md, "Drawn answers", says how one goes in.
+- Each was tried blind against the one before: a test of our own, not a survey of visitors. Eight readings of each pair, with the same words under both and
+  in a mixed order, asked which one tells the answer with the words covered and the sound off, and which is the better watch. All eight went to the drawn
+  one both times, for all four. Where a scene was called weak and could be made plainer it was drawn again: the car that starts a jam is now seen
+  slipping away over the hill.
+- **What a reel plays from is squeezed as it is sent**: a drawn one is 50 to 85 KB, not 140 to 300.
+- **It is painted once each time it changes**, eight times a second, and laid down whole in between. Painted box by box, it ran at 45 to 50 pictures a
+  second in Safari's engine, on a page with nothing else on it; now it keeps up with the screen there.
+
+| One scene of each of the four: before, then now |
+| --- |
+| ![Four pairs of pictures. Before: a saucepan beside a dial, a blue figure under a floating brain, a firefly between a flask and two red balls, and one blue car with a question mark. Now: a kernel of corn cut open and packed with steam over a flame, somebody walking a worn path with a tune going round in their head, two blue balls joined to a ring of orange ones in a bright glow, and a queue of braking cars while the yellow one that started it goes over the hill.](log/v438-drawn-answers.jpg) |
