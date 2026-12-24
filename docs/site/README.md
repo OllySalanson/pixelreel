@@ -294,6 +294,7 @@ connector (ready-made pictures only) and recorded by Peter with `npm run voices`
 | `voice-anna`, `voice-vera`, `voice-stuart`, `voice-charles`, `voice-paul` | Each narrator's hello, one line in their own voice, for "Hear Anna" and the rest ([Who reads](#who-reads)). |
 | `site-privacy`, `site-terms` | "Make a pixel reel about this" on the privacy and terms pages. A plain page gets the button by naming a reel in the comment at its top (`reel: site-privacy`). |
 | `gas-meter`, `pension-letter`, `volcano`, `cup-of-tea`, `offside-rule`, `blue-sky` | The examples. `pension-letter` is also the reel to watch first under the box on the home page (`FIRST_EXAMPLE` in `service/site.mjs`), and plays beside the letter in "Same letter, two ways" on How it works. |
+| `dracula-letter` | The letter beside the box on the home page, as a reel: Watch it, once Reelie has eaten it (`service/letter.mjs`). It says what that letter says and no more; its bridge is the picture from the letter's own film. |
 | `electric-wire`, `time-slows-down` | Hard questions, each with the one picture that answers it. They have a page of their own (`/watch/electric-wire`) and a poster among the examples on the other reels' pages, and none on the home page (`HARD` in `service/site.mjs`). |
 
 Change a reel's words and it needs recording again (`npm run voices <name>`); a test fails
@@ -8971,3 +8972,24 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | The second of two reels, opened by somebody it was sent to, on a laptop and a phone: before, then now |
 | --- |
 | ![Two pictures each of a laptop and a phone. Before: over the player, Before this: How a volcano works, underlined, as a way to it. Now: the player alone under A pixel reel: a short cartoon, read aloud](log/v435-sent-the-second.jpg) |
+
+### Version 436
+
+- **A letter to feed to Reelie, beside the box.** An example used to play there by itself with no sound. Now there is a page of small print, a penalty
+  notice made out to Count Dracula, with a yellow note stuck over its heading: "Not yours. Phew." Reelie says "Feed me Dracula's letter". One press and he
+  eats it, chews, and out of the top of his head comes the film of what it says: Dracula must pay £2.50 within 14 days (`service/letter.mjs`,
+  `site/js/letter.js`). It is what Pixel Reel does, done by whoever came, in under five seconds, with nothing sent anywhere and no reel spent.
+- **Then two ways on.** "Watch it" is the letter as a reel, 37 seconds with its voice, over the page (`reels/dracula-letter`, with a page of its own to
+  send). "Now do mine", the one gold thing there, puts the cursor in the box and has it say "Paste yours, or add a photo". On a phone, where the box is just
+  under it, the letter is a strip and he eats it sideways.
+- **It must never be taken for theirs.** Eight fresh readers chose it over the example six to two, and over a letter that crumbles while you hold it eight to
+  none, but several thought they had been fined. So it is Dracula's, in the biggest letters on it; the button and the answer say so; how to pay and the
+  numbers to ring are off it; and the note covers "Penalty charge notice (PCN) - do not ignore". With that to be read, beside the note or under it, everybody
+  asked again still had a second of fright first, as crooks send messages that begin just so. With all of it done, seven of the eight choose it.
+- **Every word of it is on the page**, for a screen reader, with pictures kept still (straight to the answer) and with no scripts. By keyboard it is one key.
+- The letter is the government's own sample, under the Open Government Licence, and the credits page says what was changed. It crosses at a quarter to ten
+  at night, as the crossing is free after ten.
+
+| The first screen on a laptop and a phone: before, then now |
+| --- |
+| ![Four rows of a laptop beside a phone. Before: beside the box, and over it on a phone, a dark card with a drawing of a letter, Your pension letter, in plain words, An example, and a gold Play. Now: a page of small print to Count Dracula with a yellow note stuck over its heading, Not yours. Phew., and Reelie at its foot saying Feed me Dracula's letter; then the last of it going into his mouth; then a film out of the top of his head, What it said: Dracula must pay £2.50 within 14 days, with Watch it, Now do mine in gold, and Again; and the same on a phone, as a strip over the box.](log/v436-feed-me-the-letter.jpg) |

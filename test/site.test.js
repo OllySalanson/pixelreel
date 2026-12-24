@@ -661,7 +661,7 @@ describe('a page for each example reel', () => {
 
   it('gives the reel that explains Pixel Reel, and every example, a page of its own', () => {
     const hard = ['electric-wire', 'time-slows-down'];
-    assert.deepEqual(WATCH, ['pixel-reel', ...EXAMPLES.map((example) => example.name), ...hard]);
+    assert.deepEqual(WATCH, ['pixel-reel', ...EXAMPLES.map((example) => example.name), ...hard, 'dracula-letter'], 'and the letter beside the box, which is no poster');
     for (const name of hard) assert.ok(!html.home.includes(`data-reel="${name}"`), `${name} is on the other reels' pages, not the home page`);
     assert.ok(watchPage('pixel-reel', 'https://reels.example').includes('<meta property="og:description" content="What is Pixel Reel? A pixel reel: a short cartoon'), 'a question ends its own sentence');
     assert.equal(reelPictureAlt('Tea'), 'Tea: a pixel reel. Press Play.');
@@ -680,7 +680,7 @@ describe('a page for each example reel', () => {
       assert.ok(page.includes('<meta property="og:type" content="website">') && !page.includes('og:video'), `${name}: no video for a link's preview, as an example has no MP4`);
       // the others, as links to their own pages, and never itself
       const links = [...page.matchAll(/<a class="poster" href="\/watch\/([a-z-]+)" aria-label="[^"]+">/g)].map((found) => found[1]);
-      assert.deepEqual(links, WATCH.filter((other) => other !== name), name);
+      assert.deepEqual(links, WATCH.filter((other) => other !== name && other !== 'dracula-letter').slice(0, 8), name);
       assert.equal(links.length, 8);
     }
   });
@@ -1078,20 +1078,25 @@ describe('making a reel starts on the home page', () => {
     assert.ok(at.every((i, n) => i >= 0 && (n === 0 || i > at[n - 1])), `site-how-more tells every part, in order: ${titles.join(', ')}`);
   });
 
-  it('has a reel playing quietly beside the box on a computer, and over it on a phone, which plays with its sound when pressed', () => {
-    // the first screen was the box alone, and all three markers of the flow round said it showed no reel (15 Dec 2026); a
-    // small example was chosen beside it on a computer, playing with no sound, and the box alone on a phone; then, as a fresh
-    // marker gave a phone's first screen 3 of 5, the same example over the box on a phone too, smaller (16 Dec 2026)
-    const peek = /<div class="hero-peek">([\s\S]*?)<\/div>/.exec(html.home)?.[1] ?? '';
-    assert.match(peek, /^\s*<button class="poster" type="button" data-reel="pension-letter" aria-label="Your pension letter, in plain words\. An example, About a minute">/, 'a button the theatre plays with its sound, named as any poster is');
-    // saying it is an example where a poster says its kind, in the title's cream: a fresh marker took Your pension letter for
-    // their own, and the kind, A letter, in teal, for a link (16 Dec 2026)
-    assert.match(peek, /<span class="poster-meta"><span class="poster-kind">An example<\/span><span data-length="pension-letter">About a minute<\/span><\/span>/);
-    assert.match(peek, /<canvas class="shot" data-reel="pension-letter" data-scene="\d+" data-whole data-hover width="960" height="540" aria-hidden="true"><\/canvas>/, 'its picture the whole reel, once through, and again under the pointer');
-    assert.ok(html.home.indexOf('class="hero-peek"') > html.home.indexOf('<aside class="mynotes"') && html.home.indexOf('class="hero-peek"') < html.home.indexOf('</section>'), 'in the first screen, after the box for a screen reader and the keyboard');
-    assert.ok(EXAMPLES.some((reel) => reel.name === 'pension-letter'), 'an example the site has, so it costs nothing and its reel is already asked for');
+  it('has a letter beside the box on a computer, and over it on a phone, for Reelie to eat, and what it said', () => {
+    // the first screen was the box alone, and all three markers of the flow round said it showed no reel (15 Dec 2026); then a small
+    // example played beside it with no sound; now whoever comes does it themselves, to a letter that is nobody's (24 Dec 2026)
+    const peek = /<div class="hero-peek munch" id="munch">([\s\S]*?)\n {4}<\/div>/.exec(html.home)?.[1] ?? '';
+    assert.match(peek, /^\s*<img class="munch-page" src="\/site\/art\/letter\.webp" data-answer="\/site\/art\/letter-answer\.png" [^>]*alt="Count Dracula\u2019s letter\. A yellow note stuck over its heading says: Not yours\. Phew\. [^"]*">/, 'said to be nobody\'s: shown as it was, half took the fine for their own');
+    assert.match(peek, /<button class="munch-press" type="button">[\s\S]*?Feed me <span>Dracula\u2019s letter<\/span>/, 'one press, and no holding, and whose it is');
+    assert.match(peek, /<button class="munch-watch" type="button" data-reel="dracula-letter" data-fed-only hidden>[\s\S]*?Watch it/, 'the whole of it as a reel, over the page');
+    // what it said is the page's own words, for a screen reader, still pictures and no scripts
+    assert.match(peek, /<div role="status">\s*<div class="munch-answer" data-fed-only hidden>[\s\S]*?Dracula must pay<\/span>[^.]*\u00a32\.50 within 14 days\.[\s\S]*?After that, \u00a372\.50 or more\./);
+    assert.match(peek, /<noscript><p class="munch-told">It said: Dracula must pay \u00a32\.50 within 14 days, or \u00a372\.50 or more after that\.<\/p><\/noscript>/);
+    assert.match(peek, /<a class="btn btn-gold munch-mine" data-fed-only hidden href="#mynotes" data-starter="[^"]+">Now do mine<\/a>/, 'and on to their own, in the box');
+    assert.match(peek, /<a href="\/credits#letter">/, 'where it is from');
+    assert.match(html.credits, /<h2 id="letter">The letter<\/h2>[\s\S]*?Contains public sector information licensed under the\s+<a href="https:\/\/www\.nationalarchives\.gov\.uk\/doc\/open-government-licence\/version\/3\/">Open Government Licence v3\.0<\/a>/, 'in the words its licence asks for');
+    assert.ok(html.home.indexOf('class="hero-peek munch"') > html.home.indexOf('<aside class="mynotes"') && html.home.indexOf('class="hero-peek munch"') < html.home.indexOf('</section>'), 'in the first screen, after the box for a screen reader and the keyboard');
     assert.match(html.home, /<link rel="preload" as="fetch" crossorigin href="\/reels\/pension-letter\/reel\.json">/);
-    for (const name of pages.filter((page) => page !== 'home')) assert.doesNotMatch(html[name], /hero-peek/, name);
+    for (const name of pages.filter((page) => page !== 'home')) assert.doesNotMatch(html[name], /hero-peek|letter\.css/, name);
+    // the reel says what the letter says, and no more
+    const said = JSON.parse(readFileSync(root('reels/dracula-letter/reel.json'), 'utf8')).scenes.map((scene) => scene.caption).join(' ');
+    for (const part of ['\u00a32.50 within 14 days', '\u00a372.50', '\u00a3105', 'challenge it']) assert.ok(said.includes(part), part);
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     // measured in the reader's letters, as a container's rem is Easier reading's size: at 1280 with the biggest, the box lost
     // a third of its width to a poster of a word a line
@@ -1105,13 +1110,11 @@ describe('making a reel starts on the home page', () => {
     for (const [rule] of css.matchAll(/[^{}]*height: 100dvh;/g)) assert.match(rule, /height: 100vh; height: 100dvh;$/, 'a panel is as tall as the screen in a Chrome before 108 too');
     assert.match(css, /\n {2}\.hero-in > \.hero-peek \{ display: block; grid-column: 2; grid-row: 2; align-self: start;/, 'at the box\'s top');
     assert.match(css, /\n {2}\.hero-in:has\(> \.make-newest\) > \.hero-peek \{ grid-row: 3; \}/, 'beside the box when the way to someone\'s newest reel is over it');
-    // its Play a button's height, bigger than a poster's in a grid: a fresh marker found it small (16 Dec 2026)
-    assert.match(css, /\n {2}\.hero-peek \.poster:has\(> \.shot\[data-reel\]\) \{ --play: 2\.75rem; \}\n {2}\.hero-peek \.poster-kind \{ color: var\(--cream\); \}/);
-    // where the box is alone in its column, over it: after the words, before the box, a low card with its picture at the left,
+    // where the box is alone in its column, over it: after the words, before the box, a low strip,
     // so the box and Make it stay on a phone's first screen; not over the way to someone's newest reel, nor on a phone 320
     // wide or with bigger letters on one, where it pushed Make it under the first screen
     assert.match(css, /\n@container hero not \(min-width: 72rem\) \{\n {2}\.hero-in > :first-child \{ order: -2; \}[^\n]*\n {2}\.hero-in > \.hero-peek \{ display: block; order: -1;/);
-    assert.match(css, /\n {2}\.hero-in:has\(> \.make-newest\) > \.hero-peek \{ display: none; \}\n {2}\.hero-peek \.poster \{ [^}]*display: grid; grid-template-columns: minmax\(0, 40%\) minmax\(0, 1fr\);/);
+    assert.match(css, /\n {2}\.hero-in:has\(> \.make-newest\) > \.hero-peek \{ display: none; \}\n/);
     assert.match(css, /\n@container hero not \(min-width: 22rem\) \{ \.hero-in > \.hero-peek \{ display: none; \} \}\n/);
   });
 });
@@ -5255,7 +5258,7 @@ describe("a reel's own QR code", () => {
     assert.ok(html.home.includes(`<div class="scan sheet-scan">\n        ${qrSvg('https://reels.example/', { label })}`));
     assert.match(html.home, /<div class="on-paper">\s*<h2>Make a pixel reel<\/h2>\s*<p>Go to https:\/\/reels\.example\.<\/p>/, 'the address, which prints even where there is no code');
     assert.match(html.home, /<p>Or point a phone's camera at this square\.<\/p>/);
-    assert.match(css.slice(css.indexOf('@media print {\n  .top')), /\.mynotes, \.make-elsewhere, \.hero-peek \{ display: none !important; \}/, 'nor a reel playing beside it');
+    assert.match(css.slice(css.indexOf('@media print {\n  .top')), /\.mynotes, \.make-elsewhere, \.hero-peek \{ display: none !important; \}/, 'nor the letter beside it');
   });
 
   it('always shows on the printed page, with the words for paper and not the words for a screen', () => {
@@ -6290,7 +6293,7 @@ describe('what a screen reader says on the site', () => {
     assert.match(kept, /poster\.setAttribute\('aria-label', posterName\(title, kind, words\)\);/, 'a made reel\'s poster');
     assert.match(shots, /poster\?\.setAttribute\('aria-label', posterName\(poster\.querySelector\('\.poster-title'\)\.textContent, poster\.querySelector\('\.poster-kind'\)\.textContent, el\.textContent\)\);/, 'an example\'s, once its length is known');
     const pages = [html.home, postersHtml({ links: true })];
-    assert.equal(pages.join('').match(/class="poster"[^>]*aria-label=/g).length, 7 + 9, 'every poster, on the home page (with the one beside the box) and on the examples\' pages');
+    assert.equal(pages.join('').match(/class="poster"[^>]*aria-label=/g).length, 6 + 8, 'every poster, on the home page and on the examples\' pages');
     for (const page of pages) for (const [, called] of page.matchAll(/class="poster"[^>]*aria-label="([^"]*)"/g)) assert.doesNotMatch(called, / [.,]/, called);
   });
 

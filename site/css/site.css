@@ -306,15 +306,13 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
 /* where the service cannot write a reel itself, the way to make one is through Claude, in the box's place, from the start */
 .make-elsewhere { max-width: none; }
 #make[data-here="on"] .make-elsewhere { display: none; }
-/* On a computer, beside the box: the reel to watch first, as a poster playing once with no sound (shots.js, data-whole),
-   so that the first screen shows what comes back; all three markers of the flow round marked it down for showing no reel
-   (15 Dec 2026). The words and the box take the first column, as wide as they were alone where there is room, the box
-   starting on the page's line, under the name in the bar; the poster has the rest, up to a small one's width, at the
-   box's top and ending on the page's line, under Aa. Where the box would have to narrow for it, the box is alone, as
-   chosen for a phone, and the poster is never drawn: hidden, it is never seen, so its reel is not drawn. That is measured
-   in the reader's own letters (a container's rem is Easier reading's size, a media query's the browser's): 1152 pixels
-   at the usual size, where at 1024 its things to try broke onto two lines each and the poster's name onto three, and
-   1498 at the biggest, where at 1280 the box lost a third of its width to a poster of a word a line */
+/* On a computer, beside the box: the letter, for Reelie to eat (letter.css), so that the first screen shows what comes back; all three
+   markers of a flow round marked it down for showing no reel (15 Dec 2026). The words and the box take the first column, as wide as
+   they were alone where there is room, the box starting on the page's line, under the name in the bar; the letter has the rest, up to
+   a small poster's width, at the box's top and ending on the page's line, under Aa. Where the box would have to narrow for it, it goes
+   over the box instead. That is measured in the reader's own letters (a container's rem is Easier reading's size, a media query's the
+   browser's): 1152 pixels at the usual size, where at 1024 its things to try broke onto two lines each, and 1498 at the biggest, where
+   at 1280 the box lost a third of its width to a word a line */
 .hero { container: hero / inline-size; }
 .hero-peek { display: none; }
 @container hero (min-width: 72rem) {
@@ -322,30 +320,18 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
   .hero > .hero-in > * { grid-column: 1; }   /* no :has() in these two: Firefox 115, the last for Windows 7, has containers and not that, and drew the big words down the page a letter to a line */
   .hero-in > .hero-peek { display: block; grid-column: 2; grid-row: 2; align-self: start; justify-self: end; width: min(100%, 22rem); }
   .hero-in:has(> .make-newest) > .hero-peek { grid-row: 3; }   /* beside the box, not the way to the newest reel over it */
-  .hero-peek .poster { --cast: inherit; }   /* the sky's shadow, as the box casts: the night's, cast on the morning, was a black slab */
-  /* its Play bigger than a poster's in a grid, a button's height: a fresh marker found it small and would have pressed
-     the whole poster and hoped (16 Dec 2026) */
-  .hero-peek .poster:has(> .shot[data-reel]) { --play: 2.75rem; }
-  .hero-peek .poster-kind { color: var(--cream); }   /* An example, in the title's cream: the kind's teal was a link */
 }
-/* Where the box is alone in its column (a phone, a tablet, a narrow window, the biggest letters), the same example plays
-   over it, smaller: its picture at the left of a low card, its name and An example at the right, so the box and Make it
-   stay on the first screen of a phone. With the box alone, a fresh marker gave a phone's first screen 3 of 5 for showing
-   nothing of what comes back (flow round, 16 Dec 2026), and it was chosen to have it there too (16 Dec 2026). Not where
-   the way back to the visitor's own newest reel stands over the box, which shows what comes back already */
+/* Where the box is alone in its column (a phone, a tablet, a narrow window, the biggest letters), what stands beside it is over it,
+   lower, so the box and Make it stay on the first screen of a phone. With the box alone, a fresh marker gave a phone's first screen 3
+   of 5 for showing nothing of what comes back (flow round, 16 Dec 2026). Not where the way back to the visitor's own newest reel
+   stands over the box, which shows what comes back already */
 @container hero not (min-width: 72rem) {
   .hero-in > :first-child { order: -2; }   /* the big words, then it, then the box */
   .hero-in > .hero-peek { display: block; order: -1; width: min(100%, 30rem); margin-block: -0.5rem; }   /* closer to the words and the box than they are to each other, as they go together */
   .hero-in:has(> .make-newest) > .hero-peek { display: none; }
-  .hero-peek .poster { --foot: 0.5rem; --side: 0.6rem; --play: 2.25rem; --cast: inherit; display: grid; grid-template-columns: minmax(0, 40%) minmax(0, 1fr); grid-template-rows: 1fr auto; column-gap: 0.75rem; padding: 0; }
-  .hero-peek .poster > .shot { grid-row: 1 / 3; align-self: stretch; height: 100%; aspect-ratio: auto; object-fit: cover; border-bottom: 0; }   /* as tall as the card, its sides a little cut */
-  .hero-peek .poster-title { grid-column: 2; margin: 0.45rem var(--side) 0 0; font-size: 1rem; line-height: 1.25; }
-  .hero-peek .poster > .poster-meta { grid-column: 2; margin: 0 calc(var(--side) + var(--play) + var(--u) * 3) var(--foot) 0; padding-top: 0.25rem; min-height: calc(var(--play) + var(--u) * 3); align-content: center; font-size: 1.1875rem; }
-  .hero-peek .poster:has(> .shot[data-reel]) > .poster-meta > [data-length] { display: none; }   /* An example alone beside its Play: its length took a line of its own */
-  .hero-peek .poster-kind { color: var(--cream); }
 }
-/* and not on a phone 320 wide, nor with bigger letters on a phone (narrower than 22 of the reader's own rem), where its
-   name took four lines over a picture a fifth its height, and pushed the box and Make it under the first screen */
+/* and not on a phone 320 wide, nor with bigger letters on a phone (narrower than 22 of the reader's own rem), where it
+   pushed the box and Make it under the first screen */
 @container hero not (min-width: 22rem) { .hero-in > .hero-peek { display: none; } }
 /* a laptop's screen, less the browser's bars, is short: less room above the words and between them, so that the box and
    Make it are on the first screen */
