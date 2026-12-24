@@ -3181,6 +3181,25 @@ describe('before the page is drawn', () => {
     assert.equal(page.loads, 1);
   });
 
+  it('says on a copy of the page that it is one, and leads to the real page, where nothing on a copy works', async () => {
+    // 24 Dec 2026: on the copy Google makes for "Translate this page" every button was dead, and nothing said so
+    const { page, heard } = opens({ code: 'now' }), said = [];
+    page.URL = URL;
+    page.location.host = 'pixelreel-pro.translate.goog';
+    let line = null;
+    page.document.createElement = (tag) => ({ tag });
+    page.document.querySelector = (which) => (which === 'link[rel="canonical"]' ? { href: 'https://pixelreel.pro/how' } : which === '.reload' ? line : null);
+    heard.error({ target: script });   // before the line has been read
+    line = { replaceChildren: (...parts) => said.push(...parts) };
+    heard.DOMContentLoaded();
+    await settled();
+    assert.deepEqual(JSON.parse(JSON.stringify(said)), ['This is a copy: its buttons do not work. ', { tag: 'a', className: 'whole', href: 'https://pixelreel.pro/how', textContent: 'Open Pixel Reel' }]);
+    assert.deepEqual([page.loads, page.asked, page.html.dataset.lost], [0, undefined, 'yes'], 'never loaded anew: that brings the copy again');
+    let stopped = 0;
+    heard.click({ target: { closest: (which) => (which === '.reload a' ? {} : null) }, preventDefault: () => { stopped++; } });
+    assert.deepEqual([stopped, page.loads], [0, 0], 'its link is followed');
+  });
+
   it('says so where loading anew did not mend it, where it cannot be remembered, and where the page is long in waking', async () => {
     const once = opens({ code: 'now', kept: { 'pixelreel-anew': 'now' } }), forgets = opens({ code: 'now', forgets: true });
     for (const { page, heard } of [once, forgets]) {
