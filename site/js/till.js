@@ -91,17 +91,18 @@ export const OWN_FACTS = ['Your own name and logo at the end of your reels.', 'W
 
 /**
  * What a press of Pay for `plan` will do, before it is pressed: `pay` is what they pay already, if anything. What they get
- * (`title`), what is taken on each of the first two days (`days`, { on, price, gets }), the rest a line each (`lines`), read
+ * (`title`), what is taken on each of the first two days (`days`, { on, price, gets }, and `was`, what would have been), the rest a line each (`lines`), read
  * straight after "Stop any time, in one press.", and, under Pay, where the card is given (`by`, '' where it is not given again).
  * `today` is the sum taken today from somebody moving up, once it is known (Till.sum).
  */
 export function payingSays(plan, pay = null, { now = Date.now(), zone = pay?.zone, today = null } = {}) {
   return {
-    title: `${reelsSay(plan.reels)} a month`,
+    // moving up, from what and to what: with the new plan alone, one of eight could say that it is in the place of the old one, and not as well (24 Dec 2026)
+    title: pay?.reels ? `From ${pay.reels} to ${plan.reels} reels a month` : `${reelsSay(plan.reels)} a month`,
     // somebody moving to another plan has a new month from today too (Till.start), and what is left of the old one taken off
     days: [
-      { on: 'Today', price: today ?? plan.price, gets: pay ? `${today ? `${plan.price}, ` : ''}less what is left of this month's ${pay.price}` : reelsSay(plan.reels) },
-      { on: daySays(monthOn(now), zone), price: plan.price, gets: `${plan.reels} more` }
+      { on: 'Today', price: today ?? plan.price, gets: pay ? `${today ? `${plan.price}, ` : ''}less what is left of your ${pay.price}` : reelsSay(plan.reels) },
+      { on: daySays(monthOn(now), zone), price: plan.price, gets: `${plan.reels} more`, ...(pay && pay.state !== 'ends' ? { was: pay.price } : {}) }
     ],
     lines: [
       `It is ${plan.price} a month until you do, and you keep the month you paid for.`,
@@ -157,10 +158,15 @@ export function paidNow() {
   return PAID_SAYS[paid];
 }
 
-/** Leaves off a calendar, one a day: which day it is `on`, and what is said of it, `big` and `small`. */
-const leaves = (days) => days.map(({ on, big, small }) => {
-  const day = document.createElement('li');
-  for (const [tag, textContent] of [['span', on], ['strong', big], ['p', small]]) day.append(Object.assign(document.createElement(tag), { textContent }));
+/** Leaves off a calendar, one a day: which day it is `on`, and what is said of it, `big` and `small`, and the sum that `big` is in the place of (`was`), crossed out. */
+const leaves = (days) => days.map(({ on, big, small, was }) => {
+  const day = document.createElement('li'), a = (tag, textContent, more = {}) => Object.assign(document.createElement(tag), { textContent }, more);
+  day.append(a('span', on), a('strong', big), a('p', small));
+  if (was) {
+    const old = a('s', was);
+    old.setAttribute('aria-hidden', 'true');   // no screen reader says that it is crossed out: the words do
+    day.children[1].replaceChildren(old, ' ', big, a('b', ` in place of ${was}`, { className: 'sr-only' }));
+  }
   return day;
 });
 
@@ -430,7 +436,7 @@ export function startPlans(door) {
   const paintStep = (plan, today = null) => {
     const { title, days, lines, by } = payingSays(plan, paysNow(), { today }), a = (tag, textContent) => Object.assign(document.createElement(tag), { textContent });
     $('till-title').textContent = title;
-    $('till-days').replaceChildren(...leaves(days.map(({ on, price, gets }) => ({ on, big: price, small: gets }))));
+    $('till-days').replaceChildren(...leaves(days.map(({ on, price, gets, was }) => ({ on, big: price, small: gets, was }))));
     $('till-facts').replaceChildren(...lines.map((line) => a('p', line)));
     $('till-by').textContent = by;
     go.textContent = today && today !== plan.price ? `Pay ${today} today` : `Pay ${plan.price} a month`;   // what the press takes: the month's price is in the words beside its tick

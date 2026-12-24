@@ -578,7 +578,7 @@ describe('the page of plans', () => {
       assert.equal($('till-by').textContent, '', 'their card is not given again');
       // 24 Dec 2026: the key said the month's price, and took today's
       assert.equal($('till-go').textContent, 'Pay £3.13 today');
-      assert.match($('till-days').textContent, /^Today£3\.13£4, less what is left of this month's £1/, 'what is taken today, on its own leaf');
+      assert.match($('till-days').textContent, /^Today£3\.13£4, less what is left of your £1/, 'what is taken today, on its own leaf');
       await $('till-go').press();
       assert.deepEqual([$('till-says').textContent, document.activeElement.id, starts()], ['Tick the box first.', 'till-sure', []]);
       // a small hand: three presses on nothing take the tick back, and it rests until there have been none for a while

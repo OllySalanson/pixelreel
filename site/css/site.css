@@ -213,14 +213,15 @@ html[data-paper="night"] .top { --focus: #ffffff; --bar: var(--night); --bar-ink
 .top .btn { flex: none; gap: 0; width: auto; min-height: 2.75rem; margin: 0 var(--u); padding: 0.35rem 1.1rem; font-size: 1.0625rem; white-space: pre; }
 /* It is white beside Get more reels, so the bar has one gold thing; and on a page with a sky, a reel's, where gold it was the
    brightest thing on the screen while a reel was made, and someone waiting for theirs asked "Did it not work? Do I press that?"
-   (the usability test of 12 Dec 2026, Kayla). On Dark paper it is navy then, with gold words and a gold frame (Version 157), drawn
+   (the usability test of 12 Dec 2026, Kayla); and on the step before Pay, where it was the one bright key while Pay waited for its tick, and
+   five of eight would have pressed it (24 Dec 2026). On Dark paper it is navy then, with gold words and a gold frame (Version 157), drawn
    inside it, with the notched corners of every button: as its edge, outside it, it stood 4 pixels larger on every side (round 124) */
-.top .top-make:is(:root[data-account="in"][data-more] *, body:is(:has(.sky):not(.page-home), .page-reel-gone) *) { --bg: #ffffff; --fg: var(--ink); --lip: var(--edge); }
-html[data-paper="night"] .top .top-make:is(:root[data-account="in"][data-more] *, body:is(:has(.sky):not(.page-home), .page-reel-gone) *) { --bg: var(--navy); --fg: var(--gold); }
-html[data-paper="night"] .top .top-make:is(:root[data-account="in"][data-more] *, body:is(:has(.sky):not(.page-home), .page-reel-gone) *)::before { content: ''; position: absolute; inset: var(--u); pointer-events: none;
+.top .top-make:is(:root[data-account="in"][data-more] *, body:is(:has(.sky):not(.page-home), .page-reel-gone, :has(#till-pay:not([hidden]))) *) { --bg: #ffffff; --fg: var(--ink); --lip: var(--edge); }
+html[data-paper="night"] .top .top-make:is(:root[data-account="in"][data-more] *, body:is(:has(.sky):not(.page-home), .page-reel-gone, :has(#till-pay:not([hidden]))) *) { --bg: var(--navy); --fg: var(--gold); }
+html[data-paper="night"] .top .top-make:is(:root[data-account="in"][data-more] *, body:is(:has(.sky):not(.page-home), .page-reel-gone, :has(#till-pay:not([hidden]))) *)::before { content: ''; position: absolute; inset: var(--u); pointer-events: none;
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--gold), calc(var(--u) * -1) 0 0 0 var(--gold), var(--u) 0 0 0 var(--gold), 0 var(--u) 0 0 var(--gold),
     calc(var(--u) * -1) var(--u) 0 0 var(--gold), var(--u) var(--u) 0 0 var(--gold), 0 calc(var(--u) * 2) 0 0 var(--gold); }
-html[data-paper="night"] .top .top-make:is(:root[data-account="in"][data-more] *, body:is(:has(.sky):not(.page-home), .page-reel-gone) *):active::before {
+html[data-paper="night"] .top .top-make:is(:root[data-account="in"][data-more] *, body:is(:has(.sky):not(.page-home), .page-reel-gone, :has(#till-pay:not([hidden]))) *):active::before {
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--gold), calc(var(--u) * -1) 0 0 0 var(--gold), var(--u) 0 0 0 var(--gold), 0 var(--u) 0 0 var(--gold); }
 /* The account: Sign in, in words, or a little person with a tick on their shoulder, whose key opens the menu under it */
 /* how tall the bar is (boot.js), said here as well, as in the bar itself --bar is its colour */
@@ -2187,6 +2188,7 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .till-days span { display: block; padding: 0.35rem 0.25rem; background: var(--dusk); color: #ffffff; font: 1.75rem/1.2 var(--pixel); }
 .till-days li:first-child span { background: var(--red); }
 .till-days strong { display: block; margin-top: 0.5rem; font-size: 3.5rem; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em; }
+.till-days s { font-size: 0.62em; font-weight: 700; opacity: 0.7; text-decoration-thickness: 0.12em; }
 .till-days p { max-width: none; padding-inline: 0.5rem; font-size: 1.125rem; line-height: 1.35; }
 .till-any { max-width: none; font-size: 1.5rem; line-height: 1.25; font-weight: 800; text-wrap: balance; }
 .till-more { display: grid; gap: 0.75rem; font-size: 1.125rem; }
