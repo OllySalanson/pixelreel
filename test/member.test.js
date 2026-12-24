@@ -130,10 +130,10 @@ describe('an account\'s own page', () => {
       startYou(door);
       await settle();
       if (closing) {
-        const said = () => [$('you-in-line').hidden, $('you-closing').hidden, $('you-goes').querySelectorAll('p').map((one) => one.textContent), document.activeElement.id];
+        const said = () => [$('you-in-line').hidden, $('you-closing').hidden, ['you-goes', 'you-stays'].map((id) => $(id).querySelectorAll('li').map((one) => one.textContent)), document.activeElement.id];
         await $('you-close').press();
         await settle();
-        assert.deepEqual(said(), [true, false, CLOSE_SAYS, 'you-closing-title'], 'the question, in the place of its line');
+        assert.deepEqual(said(), [true, false, [CLOSE_SAYS.goes, CLOSE_SAYS.stays], 'you-closing-title'], 'the question, in the place of its line');
         // pressed twice, as many hands do, the second press answered the question, and the account was gone (24 Dec 2026)
         await $('you-yes').press();
         assert.equal(door.asked.length, 1, 'nothing is closed by the second press of a double tap');
@@ -186,9 +186,9 @@ describe('an account\'s own page', () => {
       await $('till-keep').press();
       assert.deepEqual([shown(), document.activeElement.id, told], [['till-card', 'till-stop'], 'till-stop', 2], 'and the page asks again how many are left, which said a month more would come until it was reloaded');
       assert.match(heard(), /^Small, £1 a month\. /, 'and so is what they pay again');
-      assert.equal(plan.closing()[0], CLOSING_SAYS.on);
+      assert.equal(plan.closing().goes, CLOSING_SAYS.on);
       await $('till-stop').press();
-      assert.equal(plan.closing()[0], CLOSING_SAYS.ends, 'and somebody who has stopped is not told that it stops what they pay');
+      assert.equal(plan.closing().goes, CLOSING_SAYS.ends, 'and somebody who has stopped is not told that it stops what they pay');
     });
   });
 
@@ -343,7 +343,7 @@ describe('an account\'s own page', () => {
       const plan = startPlan();
       await plan.show();
       await settle();
-      assert.deepEqual([$('you-plan').hidden, $('you-when').hidden, $('till-plans').hidden, $('till-card').hidden, plan.closing()], [true, false, true, true, []]);
+      assert.deepEqual([$('you-plan').hidden, $('you-when').hidden, $('till-plans').hidden, $('till-card').hidden, plan.closing()], [true, false, true, true, null]);
       assert.equal($('you-offer').href, '/plans', 'the one way to them');
     });
   });
