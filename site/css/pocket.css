@@ -5,7 +5,7 @@ html[data-paper="night"] .fone { outline: var(--u) solid var(--line); }
 .fone-screen { position: relative; overflow: hidden; background: #24476b; min-height: 30.5rem; display: flex; flex-direction: column; }
 .fone-top { display: flex; justify-content: space-between; align-items: center; padding: 0.45rem 0.9rem 0.3rem; font: 1.25rem/1 var(--pixel); letter-spacing: 0.04em; }
 .fone-power { display: inline-block; width: 1.9rem; height: 0.95rem; border: 2px solid #f8f7dd; box-sizing: border-box; background: linear-gradient(90deg, #ff6b5e 22%, transparent 22%); }
-.home { list-style: none; margin: auto 0 0; padding: 5.6rem 0.6rem 1.1rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem 0.2rem; }
+.home { list-style: none; margin: auto 0 0; padding: 6.5rem 0.6rem 1.1rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem 0.2rem; }
 .home-app { display: grid; justify-items: center; gap: 0.3rem; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: 600 0.95rem/1.15 var(--body, inherit); font-family: inherit; cursor: pointer; }
 .home-tile { position: relative; display: grid; place-items: center; width: 3.7rem; height: 3.7rem; background: var(--tile, #c4453d); box-shadow: 0 -3px 0 -0px #141b2d, 0 3px 0 0 #141b2d, -3px 0 0 0 #141b2d, 3px 0 0 0 #141b2d; }
 .home-tile .px { max-width: 86%; max-height: 82%; width: auto; height: auto; }
@@ -63,7 +63,7 @@ html[data-calm] .fone *, html[data-motion="still"] .fone * { animation: none !im
 @media (max-width: 600px) { .room, .drill { padding-top: 2rem; } .room .duo { gap: 1.75rem; } }
 
 .room .fone { scroll-margin-top: calc(var(--bar-tall, 4.5rem) + 0.9rem); }
-.fone-page { position: relative; flex: 1; display: flex; flex-direction: column; margin-top: 5.2rem; } .fone-page .bar { order: 1; position: static; } .fone[data-way="more"] .fone-page .bar, .fone[data-way="square"] .fone-page .bar { order: 0; } .fone-page .web { order: 0; }
+.fone-page { position: relative; flex: 1; display: flex; flex-direction: column; margin-top: 5.7rem; } .fone-page .bar { order: 1; position: static; } .fone[data-way="more"] .fone-page .bar, .fone[data-way="square"] .fone-page .bar { order: -1; }
 .fone-page .web { padding: 0.8rem 1.1rem; } .fone-page .web .px { width: 5.5rem; margin-top: 0.4rem; }
 .fone [data-do="dots"], .fone [data-do="more"], .fone [data-do="square"], .fone [data-do="lines"] { display: none !important; }
 .fone[data-way="lines"] [data-do="lines"], .fone[data-way="dots"] [data-do="dots"], .fone[data-way="more"] [data-do="more"], .fone[data-way="square"] [data-do="square"] { display: grid !important; }
@@ -71,3 +71,5 @@ html[data-calm] .fone *, html[data-motion="still"] .fone * { animation: none !im
 .written h2 { margin: 0 0 1.5rem; } .written-list { margin: 0; display: grid; gap: 1.5rem; max-width: 46rem; } .written-list div { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 0.4rem 2rem; } .written-list dt { font-weight: 800; font-size: 1.25rem; } .written-list dd { margin: 0; font-size: 1.2rem; }
 .written-list ol { margin: 0; padding-left: 1.4rem; display: grid; gap: 0.35rem; } .written-list p { margin: 0; } .written-list .px { display: inline-block; height: 1.1rem; width: auto; vertical-align: -0.1rem; margin: 0 0.1rem; }
 @media (max-width: 700px) { .written-list div { grid-template-columns: minmax(0, 1fr); } }
+
+.fone-says { min-height: 4.4rem; box-sizing: border-box; }
