@@ -333,6 +333,12 @@ export class RobotCheck {
     waiting.start();
   }
 
+  /**
+   * Told that the signal has gone: a token on its way is as good as asked for without one, and is asked for afresh once it is back (again). One half way there as the signal went held the
+   * key for 26 seconds after, and then the press was refused (24 Dec 2026, twice of two).
+   */
+  cutOff() { if (this.waiting) this.waiting.lost = true; }
+
   /** A token to send: the one kept, while it is good and unless `fresh`, else a new one, `wanted` told of a tick it waits on. Throws if none can be had. */
   async token({ fresh = false, wanted = null } = {}) {
     const kept = this.kept;
@@ -613,7 +619,9 @@ export function startDoor() {
   // what goes with a sign-in: the box ticked for emails about new things, and that company
   const more = () => ({ ...(news?.checked ? { news: true } : {}), ...(cameBy ? { way: cameBy } : {}) });
   const emailCheck = new RobotCheck($('account-check'), sitekey, 'email');
-  addEventListener('online', () => { for (const check of [emailCheck, ...checks.values()]) check.again(); });   // the signal is back: a check asked for without it is asked for afresh
+  const everyCheck = () => [emailCheck, ...checks.values()];
+  addEventListener('offline', () => { for (const check of everyCheck()) check.cutOff(); });
+  addEventListener('online', () => { for (const check of everyCheck()) check.again(); });   // the signal is back: a check asked for without it is asked for afresh
   // with no signal, or Pixel Reel out of reach (a fetch that threw: `err`, or none given), the panel says so as the rest of
   // the site does (unreached), never "try again" or "this network blocks a check" (phones hunt F5, 18 Dec 2026); null otherwise
   const lostSays = (err = new TypeError('lost')) => (navigator.onLine === false || err instanceof TypeError ? unreached(navigator.onLine) : null);
