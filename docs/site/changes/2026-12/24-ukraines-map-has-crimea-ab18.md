@@ -11,6 +11,6 @@
 ## Walked
 
 - **Step**: 5. Watch
-- **Who and where**: Priya, a journalist, who types a question about Ukraine
-- **Before**: 1. A paper would write about that map.
-- **After**: 5.
+- **Who and where**: nobody in a browser. The map was drawn before and after, and looked at beside a real one
+- **Before**: Ukraine without Crimea
+- **After**: Ukraine with it, joined on by its neck of land
