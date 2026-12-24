@@ -19,4 +19,5 @@
 - **Who and where**: somebody who asks each of the five on the front page and watches to the end, on a 1280 by 800 laptop, an iPhone 13 in Safari's engine and a phone
   360 wide, with reels read by a pretend voice
 - **Before**: small signs in every scene, and with the sound off no answer
-- **After**: one big drawing a scene
+- **After**: one big drawing a scene. All five played to their very end with every scene in its order and none of the old lines said, and nothing went off the side. A reel
+  with a mended line began in 3 to 6 seconds the first time anybody asked, while that line was read afresh, and in 2 seconds or less for everybody after
