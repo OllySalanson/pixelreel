@@ -683,6 +683,7 @@ export function startDoor() {
     emailForm.hidden = !['email', 'ask'].includes(state);
     numberForm.hidden = state !== 'number';
     linkButton.hidden = state !== 'link';
+    dialog.scrollTop = 0;   // each step from its first words: turned down to the email's box on a small phone, it hid "Sent to" and where, under its head
   };
   // what a free account gives, as the service is set (data-offer: offerSays, put there by service/site.mjs)
   const offer = dialog.dataset.offer ?? '';
