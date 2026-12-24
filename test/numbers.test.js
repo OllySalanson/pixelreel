@@ -110,7 +110,7 @@ describe('what they made and paid', () => {
 
 describe('a visitor\'s own device', () => {
   /** startCame on a page, with what the device keeps (`kept`), and what it told: press('pointerdown') is somebody's own, look(false) the page left for another. */
-  async function there(work, { kept = {}, nothing = false } = {}) {
+  async function there(work, { kept = {}, nothing = null } = {}) {
     const told = [], heard = new Map(), world = { now: NOON };
     kept['pixelreel-place'] ??= 'GB';   // wherever the tests are run
     mock.timers.enable({ apis: ['setTimeout'] });
@@ -120,7 +120,7 @@ describe('a visitor\'s own device', () => {
         Object.assign(document, { visibilityState: 'visible', removeEventListener() {} });
         globalThis.addEventListener = (type, handler) => { heard.set(type, handler); };
         globalThis.removeEventListener = (type) => { heard.delete(type); };
-        if (nothing) localStorage.setItem = () => { throw new Error('nothing is kept here'); };
+        if (nothing) localStorage.setItem = nothing;
         startCame({ now: () => world.now, tell: (given) => told.push(given) });
         const look = (visible) => { document.visibilityState = visible ? 'visible' : 'hidden'; document.dispatchEvent(new Event('visibilitychange')); };
         await work({ told, look, stay: (ms) => { world.now += ms; mock.timers.tick(ms); }, press: (type, more = {}) => heard.get(type)?.({ type, isTrusted: true, ...more }) });
@@ -152,7 +152,8 @@ describe('a visitor\'s own device', () => {
   it('tells of nobody who said no, where the law wants them asked first, nor on the owner\'s own', async () => {
     const quiet = ({ told, press, stay }) => { press('keydown'); stay(20_000); assert.deepEqual(told, []); };
     for (const kept of [{ 'pixelreel-count': 'off' }, { [OURS]: 'yes' }, { 'pixelreel-place': 'FR' }]) await there(quiet, { kept });
-    await there(quiet, { nothing: true });   // a browser that keeps nothing would be somebody new on every page
+    // a browser that keeps nothing, and says so or not, would be somebody new on every page
+    for (const nothing of [() => { throw new Error('nothing is kept here'); }, () => {}]) await there(quiet, { nothing });
   });
 
   it('says where they came from in one word it knows, never an address', () => {

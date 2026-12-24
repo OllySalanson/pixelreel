@@ -49,7 +49,8 @@ export function fromOf({ referrer = '', href }) {
 }
 
 const read = (storage) => { try { return JSON.parse(storage.getItem(CAME)) ?? {}; } catch { return {}; } };
-const write = (storage, kept) => { try { storage.setItem(CAME, JSON.stringify(kept)); return true; } catch { return false; } };
+/** Keeps them. True if they are kept, which some browsers only seem to do. */
+const write = (storage, kept) => { const said = JSON.stringify(kept); try { storage.setItem(CAME, said); return storage.getItem(CAME) === said; } catch { return false; } };
 
 /** Counts this page, and what is done on it. `tell` sends one thing to the service; `now` is for a test. */
 export function startCame({ storage = mineStorage(), now = () => Date.now(), tell = null } = {}) {
