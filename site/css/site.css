@@ -2054,15 +2054,15 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .you-card p { font-size: 1.125rem; }
 .you-card .account-buttons { gap: 0.25rem 0.5rem; }
 .you-card .mynotes-more { margin: 0 var(--u); }
-.you-card .mynotes-more input:checked + .mynotes-more-box { background: var(--gold); box-shadow: inset 0 0 0 var(--u) var(--line); }
-.you-card .mynotes-more input:checked + .mynotes-more-box::after { background: #141b2d; }
+:is(.you-card, .till-pay) .mynotes-more input:checked + .mynotes-more-box { background: var(--gold); box-shadow: inset 0 0 0 var(--u) var(--line); }
+:is(.you-card, .till-pay) .mynotes-more input:checked + .mynotes-more-box::after { background: #141b2d; }
 #you-emails, #you-unchecked { display: grid; justify-items: start; gap: 0.5rem; }
 .you-reels { display: grid; gap: 0.35rem; margin: 0; padding: 0; list-style: none; font-size: 1.125rem; min-width: 0; }
 .you-reels a { display: flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; color: inherit; }
 .you-reels .px { flex: none; width: 1.75rem; height: auto; }
 .you-who { overflow-wrap: anywhere; min-height: 3.3em; }   /* who it is comes a moment after the page does */
 .you-who span { display: block; color: var(--ink-soft); }
-.you-card .you-small { font-size: 1rem; color: var(--ink-soft); overflow-wrap: anywhere; }
+:is(.you-card, .till-pay) .you-small { font-size: 1rem; color: var(--ink-soft); overflow-wrap: anywhere; }
 .own-end { width: min(100% - 2 * var(--u), 40rem); margin-top: 1.25rem; justify-items: stretch; }
 :is(.own-end, .till-pay) h2:focus { outline: none; }   /* only for a screen reader to begin at */
 .till-pay .btn[aria-disabled="true"] { opacity: 0.6; cursor: default; }   /* until its tick is ticked (askSure, till.js) */
@@ -2074,7 +2074,7 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .plans-page:has(#till-pay:not([hidden])) :is(#plans-title, .plans-facts) { display: none; }
 .till-pay { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem 3.5rem; align-items: start; }
 .till-pay h2 { font-size: clamp(2.6rem, 4.2vw + 1rem, 4.75rem); line-height: 1.06; letter-spacing: -0.025em; }
-.till-days { display: grid; grid-template-columns: repeat(2, minmax(0, 15rem)); gap: calc(var(--u) * 2 + 0.75rem); margin: var(--u); padding: 0; list-style: none; text-align: center; }
+.till-days { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.25rem), 1fr)); max-width: 31.5rem; gap: calc(var(--u) * 2 + 0.75rem); margin: var(--u); padding: 0; list-style: none; text-align: center; }
 .till-days li { padding-bottom: 0.9rem; background: var(--card); box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line); }
 .till-days span { display: block; padding: 0.35rem 0.25rem; background: var(--dusk); color: #ffffff; font: 1.75rem/1.2 var(--pixel); }
 .till-days li:first-child span { background: var(--red); }
@@ -2112,7 +2112,7 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 @media (width >= 64rem) {
   .till-pay { grid-template: auto auto auto auto 1fr / auto minmax(0, 1fr); }
   .till-pay h2 { grid-column: 1 / -1; }
-  .till-days { grid-template-columns: repeat(2, 15rem); }
+  .till-days { grid-template-columns: repeat(2, 15rem); max-width: none; }
   .till-move { max-width: 33rem; }
   .till-more { grid-area: 2 / 2 / span 4; }   /* beside the leaves and Pay, which stay together */
 }
@@ -2137,6 +2137,9 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
   .plan-count strong { font-size: 1.75rem; }
   .plan-count span { max-width: none; }
   .plan-gives { gap: 0.1rem; margin: 0.1rem 0 0.4rem; }
+  .till-pay { gap: 1rem; }
+  .till-move { padding: 0; }
+  #till-facts { gap: 0.6rem; }
   .till-days strong { font-size: 2.6rem; }
   .till-days span { font-size: 1.5rem; }
   .till-pay .account-buttons .btn { width: 100%; }
