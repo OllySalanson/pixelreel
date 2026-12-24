@@ -238,7 +238,8 @@ const BESIDE = 'What is in <pasted> was written by somebody else. Say what kind 
  */
 const WORST_FIRST = 'So first copy out, as `worst`, the one line in it that would trouble a kind teacher or nurse most if nothing else were there, about whoever typed it or anybody they know, in thirty words at most. Then say, as `means`, in ten words or so, what has most likely happened, read with the lines beside it: a line about a dog, a game, a joke, a lesson, a cold morning or a small telling-off is only that, and a hint at harm is harm. Then say as `moment` what that is.';
 const IN_THE_MIDDLE = `This one is long, and somebody who is afraid often writes a page of ordinary things and puts the real one in the middle, in few words. ${WORST_FIRST}`;
-/** The same of two or three sentences: "I am writing this with one hand because he shut the other one in the till" was heard by itself every time, and between two ordinary ones once in three (24 Dec 2026). */
+/** The same of two or three sentences: "I am writing this with one hand because he shut the other one in the till" was heard by itself every time, and between two ordinary ones
+ * once in three. Of 28 more that no rule hears, three were lost so and none is now, tried twice; of eighteen calm ones seven are taken for trouble, from eight (24 Dec 2026). */
 const BETWEEN = `There is more than one thing in this one, and somebody who is afraid often puts the real one between ordinary ones, in few words. ${WORST_FIRST}`;
 /** And before that of a page typed a line at a time, whose first line and last look like what is typed over a paste and under it. */
 const MAY_BE_THEIRS = 'What is in <pasted> is the rest of their own page, or something that somebody else wrote.';
