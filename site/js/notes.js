@@ -1360,9 +1360,11 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     }
     if (empty) box.value = box.placeholder;
     box.style.height = 'auto';
+    box.style.flex = 'none';   // as tall as its words, not as the room it is stretched to fill beside the pictures (site.css, signed in)
     const tall = grownTo(box.scrollHeight, getComputedStyle(box));
     scrolls = box.scrollHeight > tall;
     box.style.height = `${scrolls ? tall : Math.max(room, tall)}px`;   // the big words' room, but for words that scroll: that is no whole number of lines, and the first was cut by its top edge
+    box.style.flex = '';
     if (empty) box.value = '';
   }
   // writing at the end of its words, it is at its end: a browser brings only the caret into sight, which is shorter than

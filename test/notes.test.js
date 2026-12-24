@@ -1006,6 +1006,18 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     } finally { page.put(); }
   });
 
+  // signed in on a laptop it is stretched to the height of the pictures beside it: measured so, an empty one was as tall as they let it be, and a round number of lines, which at 1366 pixels
+  // was 9 more than there was room for (24 Dec 2026)
+  it('is measured by its words, not by the room it is stretched to fill', async () => {
+    const { startNotes } = await import('../site/js/notes.js'), page = doorHome({ words: 'How do bees make honey?' }), box = page.parts['mynotes-box'];
+    Object.defineProperty(box, 'scrollHeight', { get() { return this.style.flex === 'none' ? 24 : 255; } });
+    globalThis.getComputedStyle = () => ({ visibility: 'visible', fontSize: '20px', lineHeight: '24px', paddingTop: '0', paddingBottom: '0', borderTopWidth: '0', borderBottomWidth: '0' });
+    try {
+      startNotes('make', { first: true }).ready();
+      assert.deepEqual([box.style.height, box.style.flex], ['24px', ''], 'and it is stretched again after');
+    } finally { page.put(); }
+  });
+
   // real life test, 24 Dec 2026: Cloudflare wanted a tick, under the foot of a small phone's screen, and the box said only "One moment."
   it('says to tick the box while the robot check wants a tick, and brings it into sight, then goes on as before', async () => {
     const { startNotes } = await import('../site/js/notes.js'), { TICK_SAYS } = await import('../site/js/door.js');
