@@ -1332,7 +1332,6 @@ html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-l
 .fuzz > .telly { grid-area: 1 / 2 / span 2; }
 .fuzz > .fuzz-was { align-self: start; margin-top: 1.25rem; }
 .fuzz-was .btn { margin-top: 1.5rem; }
-.lost h1 > span { display: block; }
 .fuzz-was .btn small { display: block; font-size: 1rem; font-weight: 500; }
 .fuzz-was .fuzz-us { margin-top: 1.25rem; }
 
