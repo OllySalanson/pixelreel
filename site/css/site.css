@@ -2220,7 +2220,7 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
   .till-pay { grid-template: auto auto auto auto auto 1fr / auto minmax(0, 1fr); }
   .till-pay h1 { grid-column: 1 / -1; }
   .till-days { grid-template-columns: repeat(2, 15rem); max-width: none; }
-  .till-pay > :is(.till-move, .till-more:last-child) { max-width: 33rem; }
+  .till-pay > :is(.till-move, .account-says, .till-more:last-child) { max-width: 33rem; }   /* no line of theirs widens the leaves' column, and squeezes the one beside it */
   .till-first { grid-area: 2 / 2 / span 5; }   /* beside the leaves and Pay, which stay together */
 }
 @media (max-width: 39.99rem) {

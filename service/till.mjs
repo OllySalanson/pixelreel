@@ -506,7 +506,7 @@ export class Till {
   }
 
   /**
-   * The `move` (#dearer) of whoever pays `pay`, whose bank would have them say yes to it first, as many here do: { bank }, the page of Stripe's where it
+   * The `move` (#dearer) of whoever pays `pay`, whose bank would have them say yes to it first: { bank }, the page of Stripe's where it
    * can ask them. The move waits there, and the plan is as it was: they have it once it is paid, for the sum they were shown, and Stripe forgets it in a
    * day if it never is. They were told their bank said no, which it had not, and no press of theirs could ever have moved them up (24 Dec 2026).
    */
