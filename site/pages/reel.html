@@ -113,7 +113,12 @@ imagealt: A short cartoon, read aloud. A big Play button stands over a quiet nig
       <p class="eyebrow">On one page</p>
       <h2 id="sheet-title">Every scene</h2>
       <p class="lead">All of it at a glance, to keep or to pin up.</p>
-      <button class="btn btn-paper" type="button" id="sheet-print">Print it</button>
+      <!-- Copy the words: every word of it, plain, for a braille display, a message or an email (sheet.js) -->
+      <div class="row">
+        <button class="btn btn-paper" type="button" id="sheet-print">Print it</button>
+        <button class="btn btn-paper" type="button" id="sheet-copy">Copy the words</button>
+      </div>
+      <p class="watch-sent" id="sheet-copied" role="status"></p>
       <!-- the reel's own QR code. On a screen it is for watching on a phone, and shows only where there is a mouse.
            On paper it always shows: it is the way from the paper back to the reel, and its voice -->
       <div class="scan sheet-scan">

@@ -179,7 +179,7 @@ async function handleReel(req, res, id, rest, context) {
     // is drawn with its name and its picture in the message where nothing says that it is anybody's trouble (mayName), and else as Pixel Reel's own
     const ours = await isOurOwn(reels, id, status), named = ours || mayName(reels.moment(status), { typed: wasTyped(status) });
     const page = sitePage('reel', baseUrl, {
-      values: { reelid: id, reelstate: escapeHtml(status.state ?? ''), reelplayful: (await isPlayful(reels, id, status) ? ' data-playful' : '') + (ours ? ' data-ours' : ''), reeltitle: escapeHtml(status.title), reelwho: status.narrator ? languageName(status.narrator) : '', reellang: LANG_CODES[status.language] && status.language !== 'english' ? ` lang="${LANG_CODES[status.language]}"` : '', here: context.writer ? 'on' : 'off', mic: context.hearing ? 'on' : 'off', reelchecked: checkedHtml(status.checked), reelhelp: helpHtml(help), reelofficial: officialHtml(help) }, title: ours ? `${status.title} - Pixel Reel` : 'Pixel Reel', shared: named ? `${status.title} - Pixel Reel` : 'Pixel Reel', path: `/r/${id}`, counting: context.counting, door: context.door?.page ?? null,
+      values: { reelid: id, reelstate: escapeHtml(status.state ?? ''), reelplayful: (await isPlayful(reels, id, status) ? ' data-playful' : '') + (ours ? ' data-ours' : '') + (ownPaper(status) ? ' data-own-paper' : ''), reeltitle: escapeHtml(status.title), reelwho: status.narrator ? languageName(status.narrator) : '', reellang: LANG_CODES[status.language] && status.language !== 'english' ? ` lang="${LANG_CODES[status.language]}"` : '', here: context.writer ? 'on' : 'off', mic: context.hearing ? 'on' : 'off', reelchecked: checkedHtml(status.checked), reelhelp: helpHtml(help), reelofficial: officialHtml(help) }, title: ours ? `${status.title} - Pixel Reel` : 'Pixel Reel', shared: named ? `${status.title} - Pixel Reel` : 'Pixel Reel', path: `/r/${id}`, counting: context.counting, door: context.door?.page ?? null,
       // a visitor made it here, so somebody with no key to it was sent it (came.js). Whoever made one in Claude has none either, and the owner's own are not counted
       theirs: ['website', 'browser button'].includes(status.made?.way) && !status.made.ours,
       end: status.end ?? null,
@@ -441,6 +441,9 @@ const wasTyped = (status) => Boolean(status.from) && !['picture', 'document'].in
 
 /** Whether all that was given for it was typed, or pasted, and so read (`asked` in Reels.moment), and nothing else says what it is about. */
 const allTyped = (status) => ['question', 'writing'].includes(status.from?.what);
+
+/** Whether a reel was made of somebody's own papers: a photo, a file or words pasted in, never a question or a web page. Put it on my website is then in Send it's panel alone (site.css). */
+const ownPaper = (status) => ['writing', 'picture', 'document'].includes(status.from?.what);
 
 /** For the answer to whoever has just asked for the reel of `status`: who to ring about it, if anybody, for its page to say from its first moment. */
 const helpTold = (status) => { const help = helpOf(status); return help ? { help } : {}; };
