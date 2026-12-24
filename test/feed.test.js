@@ -62,7 +62,7 @@ async function onThePage({ calm = false, plays = [] } = {}) {
 
 describe('what comes out of Reelie, fed a letter', () => {
   it('says how it is getting on, and never a joke about the letter', () => {
-    assert.equal(chewingSays(null), 'Reading it.');
+    assert.equal(chewingSays(null), 'Reading it: about half a minute.', 'how long it is said to take there too');
     assert.equal(chewingSays({ state: 'writing' }, true), 'Drawing it.');
     assert.equal(chewingSays({ state: 'recording' }, true), 'Nearly done.');
     assert.match(chewingSays({ state: 'recording' }, true, 10), /^Ready in .*10\sseconds\.$/);

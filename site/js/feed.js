@@ -35,7 +35,7 @@ const READS = ['A', 'b', '\u00a3', '?', 'e', '&', 'R', '3', 't', 'g', '%', 'Y'];
 export function chewingSays(play, drawn = false, soon = 0) {
   if (soon > 0) return `Ready in ${secondsWords(soon)}.`;
   if (play?.state === 'recording' || play?.state === 'queued') return 'Nearly done.';
-  return drawn ? 'Drawing it.' : 'Reading it.';
+  return drawn ? 'Drawing it.' : 'Reading it: about half a minute.';   // as the reel's own page says it
 }
 
 /** Whether a reel's own page has something to say first (play.json): it came to nothing, there is somebody to ring, or it is somebody's own trouble. */
