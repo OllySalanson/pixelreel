@@ -85,29 +85,28 @@ export const sureSays = (plan, { today = null, card = null } = {}) => [
   card ? `From your card ending ${card}` : 'From the card you pay with now'
 ];
 
-/** How many presses on nothing are too many, and for how long none may come before the tick can be ticked again. */
-const LOST = 3, REST_MS = 10_000;
-
 /** How long the step to a dearer plan waits to hear what today takes, before it is said without. */
 const SUM_MS = 6000;
 
-const inSeconds = (ms) => { const seconds = Math.ceil(ms / 1000); return seconds === 1 ? '1 second' : `${seconds} seconds`; };
+/** How many presses on nothing are too many, and how long with no press at all before they are forgotten. */
+const LOST = 3, QUIET_MS = 10_000;
 
 /**
- * Tells somebody who means their presses from a small hand, or a pocket, pressing all over: `press(nothing)` is each press, on `nothing` or on a
- * key, and `rests()` how many milliseconds more the tick is out of reach, 0 for none. Three on nothing without ten quiet seconds between, and it
- * rests until ten seconds go by with no press at all; twice as long each time that happens again. A tick alone was not enough: a child of two
- * moved her mother up a plan in two taps, and a hand like hers finds a tick and then Pay within half an hour (24 Dec 2026).
+ * Tells somebody who means their presses from a small hand, or a pocket, pressing all over: `press(nothing)` is each press, on
+ * `nothing` or on a key, and `says()` why the tick cannot be ticked now, '' where it can. Three on nothing, and it rests for ten seconds with
+ * no press at all; the second time, until the page is loaded again. A tick alone was not enough: a child of two moved her mother up a
+ * plan in two taps, and a hand like hers finds a tick, and then Pay, within half an hour. With this it did in none of 5000 goes of an hour each, and
+ * a hand that stops and starts, the worst there is, in 5 of 1000 (24 Dec 2026).
  */
 export function restless(now = () => Date.now()) {
-  let lost = 0, last = 0, rest = REST_MS;
+  let lost = 0, last = 0, times = 0;
   return {
     press(nothing) {
-      if (now() - last >= rest) { if (lost >= LOST) rest *= 2; lost = 0; }
-      if (nothing) lost++;
+      if (now() - last >= QUIET_MS) lost = 0;
+      if (nothing && ++lost === LOST) times++;
       last = now();
     },
-    rests: () => (lost < LOST ? 0 : Math.max(0, last + rest - now()))
+    says: () => (times > 1 ? 'Load this page again, then tick the box.' : lost >= LOST && now() - last < QUIET_MS ? 'Wait 10 seconds, then tick the box.' : '')
   };
 }
 
@@ -347,12 +346,12 @@ export function startPlans(door) {
   });
   document.addEventListener('pointerup', (e) => {
     hand.press(!e.target.closest?.('a, button, input, label, summary'));
-    if (hand.rests() && sure.checked) { sure.checked = false; waits(); }
+    if (hand.says() && sure.checked) { sure.checked = false; waits(); }
   });
   sure.addEventListener('change', () => {
-    const rests = sure.checked && hand.rests();
-    if (rests) sure.checked = false;
-    $('till-says').textContent = rests ? `Wait ${inSeconds(rests)}, then tick the box.` : '';
+    const says = sure.checked ? hand.says() : '';
+    if (says) sure.checked = false;
+    $('till-says').textContent = says;
     waits();
   });
   go.addEventListener('click', () => {

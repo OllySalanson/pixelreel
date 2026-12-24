@@ -264,7 +264,7 @@ describe('the page of plans', () => {
       await $('till-go').press();
       assert.deepEqual([$('till-sure').checked, starts()], [false, []]);
       await $('till-sure').press();
-      assert.match($('till-says').textContent, /^Wait \d+ seconds, then tick the box\.$/);
+      assert.equal($('till-says').textContent, 'Wait 10 seconds, then tick the box.');
       assert.equal($('till-sure').checked, false);
       const { now } = Date;
       try {
@@ -290,25 +290,25 @@ describe('the page of plans', () => {
     assert.deepEqual(sureSays(big, { today: '£4', card: '4242' }), ['Yes, move me to Big, £4 a month', 'From your card ending 4242']);
   });
 
-  it('rests twice as long each time a hand presses all over the page, and never for somebody who does not', () => {
+  it('rests for a hand that presses all over the page, and never for somebody who does not', () => {
     let now = 1e12;
-    const hand = restless(() => now), lost = (times, nothing = true) => { for (let i = 0; i < times; i++) { now += 500; hand.press(nothing); } };
-    lost(2);
-    assert.equal(hand.rests(), 0);
-    now += 10_000; lost(2);
-    assert.equal(hand.rests(), 0, 'two now and two a while ago are not four');
-    lost(1);
-    assert.equal(hand.rests(), 10_000);
-    now += 9000; lost(1);
-    assert.equal(hand.rests(), 10_000, 'ten seconds from the last');
-    now += 9000; lost(1, false);
-    assert.equal(hand.rests(), 10_000, 'and a press on a key is no quiet either');
-    now += 10_000;
-    assert.equal(hand.rests(), 0);
-    lost(5, false);
-    assert.equal(hand.rests(), 0, 'keys pressed one after another are somebody getting on with it');
-    lost(3);
-    assert.equal(hand.rests(), 20_000);
+    const hand = restless(() => now), press = (times, nothing = true) => { for (let i = 0; i < times; i++) { now += 500; hand.press(nothing); } };
+    press(2);
+    assert.equal(hand.says(), '');
+    now += 10_000; press(2);
+    assert.equal(hand.says(), '', 'two now and two a while ago are not four');
+    press(9, false);
+    assert.equal(hand.says(), '', 'keys pressed one after another are somebody getting on with it');
+    press(1);
+    assert.equal(hand.says(), 'Wait 10 seconds, then tick the box.');
+    now += 9000; press(1, false);
+    now += 9000;
+    assert.equal(hand.says(), 'Wait 10 seconds, then tick the box.', 'ten seconds with no press at all');
+    now += 1000;
+    assert.equal(hand.says(), '');
+    press(9);
+    now += 1e6;
+    assert.equal(hand.says(), 'Load this page again, then tick the box.', 'the second time');
   });
 
   it('has somebody new sign in first, and goes on with the plan they chose', async () => {
