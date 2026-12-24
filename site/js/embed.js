@@ -5,6 +5,7 @@
 // Nothing else of the site's wakes here: no counting, no app, no box. Easier reading is as chosen on Pixel Reel's own pages,
 // where the browser lets a frame know (boot.js).
 import { reelie } from './landscape.js';
+import { asker } from './older.js';
 import { fitCanvas, ReelPlayer } from './player.js';
 import { CANNOT_PLAY, readable, showOf, tellUnheard } from './reels.js';
 import { createKit, H, W } from '../../src/kit.js';
@@ -78,11 +79,12 @@ export function startEmbed() {
     player.open(Object.assign(showOf(id, said.reel, { clips }, '', said.playful === true), { about: said.about ?? {}, lang }));
   };
 
+  const inquire = asker();
   const look = async () => {
     tries += 1;
     let said;
     try {
-      said = await (await fetch(`${at}/play.json`, { cache: 'no-store' })).json();
+      said = await inquire(`${at}/play.json`, { cache: 'no-store' });
     } catch {
       said = { state: 'unreachable' };
     }

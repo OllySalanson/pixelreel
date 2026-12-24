@@ -6,6 +6,7 @@
 import { count, reelName } from './count.js';
 import { lineUnderHead, lineUpRows } from './menu.js';
 import { unreached } from './mine.js';
+import { asker } from './older.js';
 import { copyText, countSent, phoneShare, sendWords } from './send.js';
 import { askForVideo, madeVideo, onThisPage, sharesFiles, videoName, videoWords } from './video.js';
 
@@ -69,6 +70,7 @@ export function startSendIt(holder, { leaveFull = () => {} } = {}) {
   // as soon as the reel is ready, again every AGAIN_MS while the page is in view until it is had (it is made after the
   // voice), and once more as the reel ends, where Send it is.
   if (share && sharesFiles()) {
+    const inquire = asker();
     let watching = false, asking = false, tries = 0, asked = -Infinity, again = 0, line = 0;   // line: how many times whoever made it has changed a line of it here
     const fetchVideo = async (now = false) => {
       if (!watching || !ready || file || asking || tries >= TRIES || (!now && Date.now() - asked < AGAIN_MS)) return;
@@ -78,7 +80,7 @@ export function startSendIt(holder, { leaveFull = () => {} } = {}) {
       tries += 1;
       const as = line;
       try {
-        const play = await (await fetch(`/r/${id}/play.json`, { cache: 'no-store' })).json();
+        const play = await inquire(`/r/${id}/play.json`, { cache: 'no-store' });
         if (play.video) {
           const res = await fetch(onThisPage(play.video));
           if (res.ok && as === line) file = new File([await res.blob()], fileName(), { type: 'video/mp4' });

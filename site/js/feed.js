@@ -14,6 +14,7 @@ import { chewSide, clamp, INK, paintCrumbs, paintEating, paintReelie, paintStrip
 import { drawerOf } from './making.js';
 import { FINE, keyHeaders } from './mine.js';
 import { BLACKED_SAYS, FILE_SAYS } from './notes.js';
+import { asker } from './older.js';
 import { placeHeaders } from './place.js';
 import { askToPlay, secondsWords, steadyReady } from './reels.js';
 import { reelTrouble } from './trouble.js';
@@ -248,13 +249,13 @@ export function startFeed({ holder, canvas, x, small, leave }) {
   }
 
   let play = null, soon = { kept: null }, known = null, may = 0;   // `known`: the pictures of all its scenes so far, and `may` how many of them may be shown
+  const inquire = asker();
   /** Asks the service how the reel is getting on, until it can be played. */
   async function look() {
     if (at !== 'chewing') return;
     const eaten = reel;
     try {
-      const res = await fetch(`/r/${reel.id}/play.json?seen=${encodeURIComponent(seen)}`, { cache: 'no-store', headers: { ...placeHeaders(), ...keyHeaders(reel.id) }, signal: AbortSignal.timeout?.(10_000) });
-      play = await res.json();
+      play = await inquire(`/r/${reel.id}/play.json?seen=${encodeURIComponent(seen)}`, { cache: 'no-store', headers: { ...placeHeaders(), ...keyHeaders(reel.id) } });
       lost = 0;
     } catch {
       lost += 1;
