@@ -62,7 +62,7 @@ describe('what is said of an emergency', () => {
   });
 
   it('gives somebody who may hurt themselves somebody to talk to as well, and asks when it is not sure', () => {
-    assert.equal(said(urgentWords('harm', 'GB-SCT')), 'Call 999 or go to A&E now.To talk to somebody, day or night, call Samaritans free on 116 123.');
+    assert.equal(said(urgentWords('harm', 'GB-SCT')), 'Call 999 or go to A&E now.To talk to somebody, day or night, call Samaritans free on 116 123');
     assert.match(said(urgentWords('harm', 'JP')), /You do not have to be alone with this\.$/);
     assert.equal(said(urgentWords('unsure', 'GB-ENG')), 'Very ill, or badly hurt?Call 999 or go to A&E now.');
   });
@@ -106,7 +106,7 @@ describe('where the line is said', () => {
   });
 
   it('is over the reel on its own page too, and never stops one', () => {
-    assert.match(page, /<div class="urgent" id="watch-urgent" role="alert" hidden><\/div>\n {4}<div class="watch-pair">/);
+    assert.match(page, /<div class="urgent" id="watch-urgent" role="alert" hidden><\/div>\n {4}<!--[^>]*-->\n {4}<div class="watch-help"[^\n]*\n {4}<div class="watch-pair">/);
     assert.match(watch, /urgentOf\(sessionStorage, id\)/);
     assert.doesNotMatch(notes, /if \((?:kind|told)\) return/);
   });

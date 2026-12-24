@@ -3088,6 +3088,7 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
 | `service/site.mjs` | Puts the website's pages together, from `site/`. |
 | `service/static.mjs` | Serves the files those pages load (styles, scripts, fonts, pictures and the site's reels), and nothing else. |
 | `service/depth.mjs` | How long a question's reel runs, and the check that sends a thin one back to its writer once, or has a saved one made better. |
+| `service/official.mjs` | Who to ring, and the official page, for a question about somebody's health, money, rights or safety. |
 | `service/older.mjs` | What becomes of saved reels when the reel maker changes: the marks a change leaves on them, and the checks for a weak one and one that no longer plays. |
 | `service/store.mjs` | Where reels are kept: a folder now, behind an interface an S3-style store can take over. |
 
@@ -3481,6 +3482,82 @@ in the other. It costs about one US
 cent a reel, nine tenths of it Sonnet's. The judge misses some itself, so fewer than 1 reel in
 90 is a measure, not a promise: aim for fewer than 2 in 100, and look again with the next writer.
 The lab is kept outside this repository.
+
+## Who to ring
+
+A question about somebody's health, money, rights or safety may be asked by somebody frightened, and
+its reel plays before anybody has checked it. So until its facts are known to stand, its page says
+who to ring over the player, in the place of the line that says what a reel is: there from the first
+second of the wait, and nothing to press before Play. Once there is something to watch it says
+"Nobody has checked this reel yet." too. Under the reel is a link to the official page, checked or
+not. An ordinary question's page has neither.
+
+**What to do, then each number.** A line in `LINES` is a sentence, then each number in braces with why it is the one to ring
+after a bar: `Ring the police now. Don't wait. {999|in danger} {101|if not}`. A number is never inside a sentence: "999 in danger,
+101 if not" broke over three lines round its keys on a phone, for somebody who had lost a child. `ringParts` and `helpLines`
+(`site/js/official.js`) take it apart, for both the page as it is drawn and the page as it goes on.
+
+**Never a line that is shut without saying so.** National Debtline shut at 12:30 on 24 December 2026 until 4 January. So each line has its
+hours in it, read off its own page, the holidays of its nation and the days its page says it is shut besides, and `service/open.mjs` works
+out what the clock on the wall says: "Shut now. Opens 9am on Monday 4 January." A line open day and night says nothing of hours. The Forced
+Marriage Unit has another number out of hours, so that one is shown. And a line is only ever given to the nation it answers for: abuse,
+gas, benefits, debt and buying things have one each for Scotland, Wales and Northern Ireland where their own is another.
+
+**Under the red line.** Where the words typed already have "Call 999 now" over the reel ("An emergency",
+above), nothing else is said over it (`callsNow` in `site/js/official.js`): to ask a pharmacist or ring 111, beside
+999, would tell somebody there was time, and under it "Nobody has checked this reel yet." made people with a pain in the chest
+doubt the 999 (five of eight fresh readers, 24 December 2026).
+
+**After a changed line.** Whoever made a reel can change a line of it ([A line changed](#a-line-changed)), and nobody checks
+their words. So its page says who to ring and that nobody has checked it again, though its facts stood before
+(`changed` in its status, `helpOf`). A page already open says so the next time it is opened.
+
+**Where the numbers and pages come from.** A short list kept by hand in `service/official.mjs`, for the
+nations of the United Kingdom, Ireland and the United States, with the emergency number of the other
+countries of the European Union, Canada, Australia and New Zealand. Never from the writer: it is not
+asked for a number or an address, so no made-up one can reach a page. Each was read off its own
+official page (`SEEN` says when), a helpline's on the helpline's own site, as another's page can be wrong: one of GOV.UK's misprints
+the number for abuse in Wales. `npm run official` opens them all again and says which have gone, moved, or no longer show their number
+or their hours, and whether the bank holidays are still as they were: run it before changing the list, each December before the
+Christmas hours, and now and then besides. A page that turns scripts away cannot be checked so, and is not in the list.
+
+**How one is picked.** Twice, both in code, at no cost:
+
+1. By the words typed (`helpAsked`), before anything is written: "chest pain", "calpol and
+   ibuprofen", "bailiffs", "can't find my little boy". The patterns bear the spelling people use in a fright. A question asked
+   only out of wonder ("why is there a b in debt") is left alone.
+2. By the reel itself (`helpWritten`), as its first scene is written, and again with its topic once
+   all of it is. People type what they see ("like someone sat on his chest") and the writer knows what
+   that is. A first scene that says to ring 999 makes the page say so too. It may make what is said
+   more urgent, never less.
+
+What it is about is kept in the reel's status, twice (`helpKept`), as what somebody typed is theirs: `help`, by what was typed and by the
+reel, for whoever made it, and `reads`, by the reel alone, for anybody else. A friend sent a reel about boiled eggs is never told that its
+asker's husband hits them. `helpOf` and `helpSent` make of the two what the page says ({ `says`, `page`, `unchecked` }), for the place the
+reel was made for:
+
+- **Whoever asked** is told in the answer to their press (`help` in `/try`'s answer), which their own tab keeps for the reel's page
+  (`keepHelp`, with the words they typed, and gone as they sign out), so it is there from the page's first moment; and by `help` in
+  play.json, asked for with their key.
+- **Anybody else** is told by the page as it is drawn (`helpHtml` and `officialHtml` in `service/site.mjs`) and by play.json without the
+  key, and only once there is a scene to go by.
+
+**When it goes.** Once the reel's facts are `passed` or `mended`, "Nobody has checked this reel yet." goes from a page that is open,
+its room kept, so nothing moves, and the number stays there, never to go from under somebody's thumb. Opened again, the page has
+neither; the official page stays. One of the things to try, a copy of a kept reel, and
+one that looked its answer up and names its pages never have the line. A reel made of a letter, a page or a photo that
+is about money, health or the law says that nobody has checked it, and names nobody to ring: that is
+on the letter. A reel made by somebody's own Claude has nothing, as its question never came here.
+
+**How well it does.** Measured on 23 Dec 2026, on 170 questions written to avoid the obvious words, which the list
+had never been shown, in England. By the words alone, 21 of the 40 emergencies and 19 of the 50 costly
+ones were caught, and none of the 80 ordinary ones was marked. With the reel the website's writer wrote,
+all 40 emergencies had something and 39 of them a number to ring, 45 of 49 costly ones had their page
+(one reel was never written), and none of the 10 ordinary ones written was marked. Three sets before it, 502
+questions, shaped the list, so what it catches of those says nothing. An ordinary question with a worrying word in it can
+still be marked: 1 in 70 of a set chosen to hold them. The signs the NHS says to ring 999 for are all in
+it, and `test/official.test.js` asks for each. Missing one costs its page a number, not its reel: the reel itself still
+says what to do.
 
 The day book, the daily summary for the owner and the weekly sheet of new drawings are in
 [library.md](library.md).

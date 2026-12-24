@@ -1544,6 +1544,27 @@ describe('make it right here, over HTTP', () => {
     assert.match(await (await fetch(`${local}/r/${plain.id}`)).text(), /<p class="watch-checked" id="watch-checked" hidden><\/p>/);
   });
 
+  it('says who to ring over a reel nothing has checked, that nobody has, and the official page under it, and leaves an ordinary reel as it was', async () => {
+    const page = async (id) => (await fetch(`${local}/r/${id}`)).text();
+    answers = [{ ...tea, title: 'Calpol and ibuprofen', topic: 'health' }];
+    const res = await fetch(`${local}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://reels.example', 'x-reel-place': 'GB' }, body: JSON.stringify({ notes: ['can i give my child calpol and ibuprofen together'] }) }), told = await res.clone().json();
+    assert.equal(told.help.says, 'Ask a pharmacist. {111|for advice} {999|in danger}', 'whoever asked is told as they press, for their page to say at once');
+    const asked = await outcome(res), help = (await playOf(asked.id)).help;
+    assert.deepEqual((await playOf(asked.id, '', told.key)).help, help, 'and it shows, so a friend sent it is told the same');
+    assert.deepEqual([help.says, help.page.site, help.unchecked], ['Ask a pharmacist. {111|for advice} {999|in danger}', 'NHS', true]);
+    const drawn = await page(asked.id);
+    assert.match(drawn, /<p class="watch-what" id="watch-what" data-quiet hidden>/, 'in the place of what a reel is');
+    assert.match(drawn, /<div class="watch-help" id="watch-help" data-quiet><p class="watch-ring"><span>Ask a pharmacist\.<\/span> <span class="ring-key"><a href="tel:111">111<\/a> for advice<\/span> <span class="ring-key"><a href="tel:999">999<\/a> in danger<\/span><\/p><p class="watch-unchecked"><span>Nobody has checked this reel yet\.<\/span><\/p><\/div>/);
+    assert.match(drawn, /<p class="watch-official" id="watch-official">The official page: <a href="https:\/\/www\.nhs\.uk\/[^"]+" rel="noopener noreferrer">[^<]+, NHS<\/a>\.<\/p>/);
+    answers = [tea];
+    const plain = await outcome(await ask('how is tea made'));
+    assert.equal((await playOf(plain.id)).help, undefined);
+    const same = await page(plain.id);
+    assert.match(same, /<p class="watch-what" id="watch-what" data-quiet><span/);
+    assert.match(same, /<div class="watch-help" id="watch-help" data-quiet hidden><\/div>/);
+    assert.match(same, /<p class="watch-official" id="watch-official" hidden><\/p>/);
+  });
+
   it('says where to watch at once, and has Claude write the reel while the visitor waits there', async () => {
     let release;
     const held = new Promise((ok) => { release = ok; });
