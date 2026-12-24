@@ -3079,7 +3079,7 @@ describe('before the page is drawn', () => {
       ...(voice ? { speechSynthesis: {}, SpeechSynthesisUtterance: class {} } : {}),
       navigator: { ...(share ? { share() {} } : {}), ...hearing.navigator },
       matchMedia: (query) => (query === '(prefers-color-scheme: dark)' && dark ? dark : { matches: coarse && query === '(pointer: coarse)' }),
-      Event: class { constructor(type) { this.type = type; } }, dispatchEvent: (event) => page.heard[event.type]?.(),
+      Event: class { constructor(type) { this.type = type; } }, dispatchEvent: (event) => page.heard[event.type]?.(), setTimeout() {},
       ...Object.fromEntries(Object.entries(hearing).filter(([name]) => name !== 'navigator')),
       ...(at ? { location: new URL(at, 'https://reels.example'), URLSearchParams } : {}),
       ...(asked ? { sessionStorage: { getItem: (key) => (key === 'pixelreel-play' ? asked.note : null) }, setTimeout: (run, ms) => asked.timers.push([run, ms]) } : {}),
@@ -3098,36 +3098,88 @@ describe('before the page is drawn', () => {
     return { bar, page };
   };
 
-  it('loads anew, once, a page kept from another version than its scripts, and never one that is as it should be', () => {
+  /** Runs boot.js on a page of `code`, `gone` or not, whose browser keeps `kept` for the tab, and gives { page, heard, timers, reached }: how often it was loaded anew is page.loads. */
+  const opens = ({ code, gone = false, kept = {}, online = true, forgets = false, reach = async () => {} } = {}) => {
+    const heard = {}, timers = [], page = { loads: 0, html: { dataset: code ? { code } : {}, style: { setProperty() {} } } };
+    Object.assign(page, {
+      location: { reload: () => { page.loads++; }, search: '', hash: '' }, navigator: { onLine: online }, fetch: (path, how) => { page.asked = [path, how.cache]; return reach(); }, setTimeout: (run, ms) => timers.push([run, ms]),
+      localStorage: { getItem: () => null }, MutationObserver: class { observe() {} disconnect() {} }, matchMedia: () => ({ matches: false }), addEventListener: (name, run) => { const before = heard[name]; heard[name] = (event) => { before?.(event); run(event); }; }, TypeError,
+      sessionStorage: { getItem: (key) => kept[key] ?? null, setItem: (key, value) => { if (forgets) throw new Error('nowhere to keep it'); kept[key] = value; }, removeItem() {} },
+      document: { documentElement: page.html, querySelector: () => null, getElementById: () => null, addEventListener() {} }
+    });
+    if (gone) page.pixelreelGone = true;
+    runInNewContext(readFileSync(root('site/js/boot.js'), 'utf8'), page);
+    return { page, heard, timers };
+  };
+  const settled = () => new Promise((done) => { setImmediate(done); });
+  const script = { localName: 'script', src: 'https://reels.example/v/abcdefghijkl/site/js/main.js' };
+
+  it('loads anew, once, a page kept from another version than its scripts, and never one that is as it should be', async () => {
     // on 23 Dec 2026 a page and the script of another release ran together, and its Sign in button did nothing when pressed
-    const opens = ({ code, gone = false, kept = {}, online = true, forgets = false, then = () => {} } = {}) => {
-      const heard = {}, page = { loads: 0, html: { dataset: code ? { code } : {}, style: { setProperty() {} } } };
-      Object.assign(page, {
-        location: { reload: () => { page.loads++; }, search: '', hash: '' }, navigator: { onLine: online },
-        localStorage: { getItem: () => null }, MutationObserver: class { observe() {} disconnect() {} }, matchMedia: () => ({ matches: false }), addEventListener: (name, run) => { const before = heard[name]; heard[name] = (event) => { before?.(event); run(event); }; }, TypeError,
-        sessionStorage: { getItem: (key) => kept[key] ?? null, setItem: (key, value) => { if (forgets) throw new Error('nowhere to keep it'); kept[key] = value; }, removeItem() {} },
-        document: { documentElement: page.html, querySelector: () => null, getElementById: () => null, addEventListener() {} }
-      });
-      if (gone) page.pixelreelGone = true;
-      runInNewContext(readFileSync(root('site/js/boot.js'), 'utf8'), page);
-      then(heard);
-      return page.loads;
-    };
-    assert.equal(opens({ code: 'now' }), 0, 'as it should be');
-    const kept = {};
-    assert.equal(opens({ kept }), 1, 'a page from before pages said their version');
-    assert.equal(opens({ kept }), 0, 'still so, loaded anew: once is enough');
-    const lost = (target) => (heard) => heard.error({ target }), script = { localName: 'script', src: 'https://reels.example/v/abcdefghijkl/site/js/main.js' };
-    assert.equal(opens({ code: 'now', kept, then: lost(script) }), 1, 'one whose script, or one it imports, did not come');
-    assert.equal(opens({ code: 'now', kept, then: lost(script) }), 0, 'still so: something keeps it back, and once is enough for each version');
-    assert.equal(opens({ code: 'now', then: lost({ localName: 'link', rel: 'stylesheet', href: 'https://reels.example/v/abcdefghijkl/site/css/site.css' }) }), 1, 'or its styles');
-    assert.equal(opens({ code: 'now', then: (heard) => heard.unhandledrejection({ reason: new TypeError('Failed to fetch dynamically imported module: x') }) }), 1, 'or what it fetches as it opens');
+    const loads = async ({ then = () => {}, ...how } = {}) => { const { page, heard } = opens(how); then(heard); await settled(); return page.loads; };
+    assert.equal(await loads({ code: 'now' }), 0, 'as it should be');
+    const kept = {}, lost = (target) => (heard) => heard.error({ target });
+    assert.equal(await loads({ kept }), 1, 'a page from before pages said their version');
+    assert.equal(await loads({ kept }), 0, 'still so, loaded anew: once is enough');
+    assert.equal(await loads({ code: 'now', kept, then: lost(script) }), 1, 'one whose script, or one it imports, did not come');
+    assert.equal(await loads({ code: 'now', kept, then: lost(script) }), 0, 'still so: something keeps it back, and once is enough for each version');
+    assert.equal(await loads({ code: 'now', then: lost({ localName: 'link', rel: 'stylesheet', href: 'https://reels.example/v/abcdefghijkl/site/css/site.css' }) }), 1, 'or its styles');
+    assert.equal(await loads({ code: 'now', then: (heard) => heard.unhandledrejection({ reason: new TypeError('Failed to fetch dynamically imported module: x') }) }), 1, 'or what it fetches as it opens');
     for (const target of [{ localName: 'img', src: '/site/art/logo.png' }, { localName: 'script', src: 'https://elsewhere.example/count.js' }, null]) {
-      assert.equal(opens({ code: 'now', then: lost(target) }), 0, 'never for a picture, or a script that is not the site\'s');
+      assert.equal(await loads({ code: 'now', then: lost(target) }), 0, 'never for a picture, or a script that is not the site\'s');
     }
-    assert.equal(opens({ code: 'before', gone: true }), 1, 'a page of a version that is gone');
-    assert.equal(opens({ online: false }), 0, 'never with no internet: there is no newer one to be had');
-    assert.equal(opens({ forgets: true }), 0, 'nor where it could go round for ever');
+    assert.equal(await loads({ code: 'before', gone: true }), 1, 'a page of a version that is gone');
+    assert.equal(await loads({ online: false }), 0, 'never with no internet: there is no newer one to be had');
+    assert.equal(await loads({ forgets: true }), 0, 'nor where it could go round for ever');
+  });
+
+  it('puts itself right once the signal is back, where something was lost as it opened, and says so until then', async () => {
+    // 24 Dec 2026: with no signal for a second as the page opened, as a phone goes from the wifi to the street, it was dead for good
+    let signal = false;
+    const { page, heard, timers } = opens({ code: 'now', online: false, reach: async () => { if (signal === 'hangs') await new Promise(() => {}); if (!signal) throw new TypeError('Failed to fetch'); } });
+    heard.error({ target: script });
+    heard.error({ target: script });   // each of the sixty it lost says so
+    await settled();
+    assert.deepEqual(page.asked, ['/health', 'no-store'], 'Pixel Reel is asked for first: a page loaded anew with no signal is the browser\'s own, and nothing brings it back');
+    assert.deepEqual([page.loads, page.html.dataset.lost], [0, 'yes'], 'and the page says so meanwhile');
+    page.navigator.onLine = true;
+    heard.online();   // the browser says the signal is back a moment before it is
+    await settled();
+    assert.equal(page.loads, 0);
+    const [again, wait] = timers.at(-1);
+    assert.equal(wait, 1500);
+    signal = 'hangs';   // as one asked for in the moment it comes back can
+    again();
+    await settled();
+    const [hung, patience] = timers.at(-1);
+    assert.deepEqual([patience, page.loads], [4000, 0]);
+    hung();
+    await settled();
+    signal = true;
+    timers.at(-1)[0]();
+    await settled();
+    assert.equal(page.loads, 1);
+  });
+
+  it('says so where loading anew did not mend it, where it cannot be remembered, and where the page is long in waking', async () => {
+    const once = opens({ code: 'now', kept: { 'pixelreel-anew': 'now' } }), forgets = opens({ code: 'now', forgets: true });
+    for (const { page, heard } of [once, forgets]) {
+      heard.error({ target: script });
+      await settled();
+      assert.deepEqual([page.loads, page.html.dataset.lost], [0, 'yes']);
+    }
+    let stopped = 0;
+    once.heard.click({ target: { closest: (which) => (which === '.reload a' ? {} : null) }, preventDefault: () => { stopped++; } });
+    assert.deepEqual([stopped, once.page.loads], [1, 1], 'its link keeps the end of the address, where the sign-in link in an email carries its key');
+    for (const [ready, said] of [[undefined, 'yes'], ['true', undefined]]) {
+      const { page, timers: [[look, wait]] } = opens({ code: 'now' });
+      if (ready) page.html.dataset.ready = ready;
+      look();
+      assert.deepEqual([wait, page.html.dataset.lost], [20_000, said]);
+    }
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\nhtml:is\(:not\(\[data-scripts\]\), \[data-lost\]\):not\(\[data-ready\]\) \.reload \{ display: block; \}/, 'seen where boot.js itself did not come, too, and gone as the page wakes');
+    assert.match(css, /\n@media \(scripting: none\) \{ \.reload \{ display: none !important; \} \}/, 'never by somebody whose scripts are off, for whom the page is whole');
   });
 
   it('says when the sound was left switched off, so a reel\'s Sound key and its words before Play are right from the first moment', () => {
@@ -3191,8 +3243,8 @@ describe('before the page is drawn', () => {
     const pressed = (note, at = `/r/${id}`) => { const asked = { note, timers: [] }; return { asked, html: boot({ at, asked }).page.html }; };
     const marked = pressed(JSON.stringify({ id, at: now - 400 }));
     assert.equal(marked.html.dataset.asked, 'play');
-    assert.deepEqual(marked.asked.timers.map(([, ms]) => ms), [3000], 'and unmarked by itself, should the page\'s script never come');
-    marked.asked.timers[0][0]();
+    assert.deepEqual(marked.asked.timers.map(([, ms]) => ms), [20_000, 3000], 'and unmarked by itself, should the page\'s script never come');
+    marked.asked.timers[1][0]();
     assert.equal(marked.html.dataset.asked, undefined);
     assert.equal(pressed(JSON.stringify({ id, at: now - 16000 })).html.dataset.asked, undefined, 'pressed too long ago');
     assert.equal(pressed(JSON.stringify({ id: 'ABCDEFGHIJKLMNOPQRSTUV', at: now })).html.dataset.asked, undefined, 'another reel');
@@ -3275,8 +3327,8 @@ describe('before the page is drawn', () => {
     assert.equal(page.html.dataset.letters, undefined, 'shown once they are here');
     const slow = coming(), late = boot({ saved: JSON.stringify({ font: 'atkinson' }), letters: slow });
     assert.deepEqual(slow.asked, ['400 1em "Atkinson Hyperlegible Next"', '700 1em "Atkinson Hyperlegible Next"']);
-    assert.deepEqual(slow.timers.map(([, ms]) => ms), [1000]);
-    slow.timers[0][0]();
+    assert.deepEqual(slow.timers.map(([, ms]) => ms), [20_000, 1000]);
+    slow.timers[1][0]();
     assert.equal(late.page.html.dataset.letters, undefined, 'shown after a second without them, in what there is');
     for (const saved of [null, JSON.stringify({ font: 'lexend' }), JSON.stringify({ font: 'constructor' })]) {
       const usual = coming(), { page: shown } = boot({ saved, letters: usual });
@@ -4946,7 +4998,7 @@ describe('press words to hear them', () => {
 
   it('reads a page in the parts a press would read, with each question and its answer together', () => {
     const aloud = readFileSync(root('site/js/aloud.js'), 'utf8');
-    assert.match(aloud, /if \(block\.closest\(NOT_READ\) \|\| block\.closest\('\[hidden\]'\) \|\| block\.offsetParent === null\) continue;/, 'nothing that is not for reading, or not on show');
+    assert.match(aloud, /if \(block\.closest\(NOT_READ\) \|\| block\.closest\('\[hidden\]:not\(\[data-styled\]\)'\) \|\| block\.offsetParent === null\) continue;/, 'nothing that is not for reading, or not on show');
     assert.match(aloud, /if \(!question && \(block\.closest\('details'\) \|\| block\.querySelector\(READABLE\)\)\) continue;/, 'an answer goes with its question, and a card is read part by part');
     assert.match(aloud, /button\.textContent = wholePage \? 'Stop reading' : 'Read this page to me';/);
     assert.match(aloud, /if \(wholePage\) block\.scrollIntoView\(/, 'and what it is reading is kept in sight');
@@ -5213,6 +5265,7 @@ describe('a link to the page someone is on, and a list of big rows', () => {
     assert.equal(leadsHere('/how#questions', '/how'), false);
     assert.equal(leadsHere('/claude', '/yours'), false);
     assert.equal(leadsHere('/', '/yours'), false);
+    assert.equal(leadsHere('', '/'), false, 'Load it again, a way to do something and not a place');
     const marked = (page) => [...page.matchAll(/<a [^>]*aria-current="page"[^>]*>/g)].map(([tag]) => /href="([^"]*)"/.exec(tag)[1]);
     // the bar never said which page was open (round 40, Priya's marker): now its link to it says so from the first paint
     assert.match(html.yours, /<nav class="top-nav" aria-label="Main">[\s\S]*?<a class="top-yours" href="\/yours" aria-current="page">Your reels<\/a>/);

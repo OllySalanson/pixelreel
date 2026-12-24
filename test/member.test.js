@@ -10,7 +10,7 @@ import { startSending } from '../site/js/send.js';
 import { PAID_SAYS, startPlan, startPlans, startThanks, thanksSays, TILL_SAYS } from '../site/js/till.js';
 import '../site/js/ownend.js';   // the page fetches it as it needs it: read already here, or a busy machine takes longer over it than a test waits
 import { CLOSE_SAYS, startYou, waySays } from '../site/js/you.js';
-import { onPage, settle } from './small-page.js';
+import { onPage, pageOf, settle } from './small-page.js';
 
 const SELLER = { name: 'A Seller', email: 'help@example.org' };
 const OFF = { sitekey: 'k', ways: ['google'], signUp: true, free: { most: 3, period: 'month' } };
@@ -344,6 +344,27 @@ describe('the page that says how to delete an account', () => {
   });
 });
 
+describe('a page whose styles were lost on the way', () => {
+  // 24 Dec 2026: with no signal for a second as it opened, the front page said "Paid. Thank you." and "signed in" to anybody at all
+  const bare = (part) => part.nodes.map((node) => (typeof node === 'string' ? node : 'hidden' in node.attributes || node.tag === 'dialog' || node.tag === 'head' ? '' : ` ${bare(node)} `)).join('');   // as a browser shows it by itself
+  const saidOn = (name) => bare(pageOf(page(name))).replace(/\s+/g, ' ').trim();
+
+  it('says nothing of being signed in, or of having paid, which is not so of everybody', () => {
+    for (const name of ['home', 'reel', 'watch', 'you', 'plans', 'yours', 'how', 'not-found']) {
+      const said = saidOn(name);
+      assert.match(said, /^Skip to the main part Page not working\? Load it again /, `${name}: and says first what to do`);
+      assert.doesNotMatch(said, /signed in|Sign out|Paid\. Thank|Your receipt|You're in\.|You have \d|Card and receipts/, name);
+    }
+    assert.match(saidOn('home'), /Ask anything\. Watch the answer\. Pixel Reel turns/, 'only the front page of somebody new');
+  });
+
+  it('shows them, where they are so, by the styles', () => {
+    const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
+    assert.match(css, /\n\[hidden\]:not\(\[data-styled\]\) \{ display: none !important; \}/);
+    assert.match(css, /\n:where\(\[data-styled\]\) \{ display: block; \}\n:where\(span\[data-styled\]\) \{ display: inline; \}/, 'weighing nothing, so each keeps the look its own rule gives it');
+  });
+});
+
 describe('the home page straight after paying', () => {
   const back = (answer, address, look) => onPage(page('home'), { address, answer }, async (at) => {
     const { documentElement: root } = globalThis.document;
@@ -363,8 +384,8 @@ describe('the home page straight after paying', () => {
       assert.equal(globalThis.location.hash, '', 'said once: opened again, the page asks what to make');
     });
     const home = page('home');
-    assert.match(home, /<h1 id="hero-title">.*<span class="for-paid">Paid\. Thank you\.<\/span><\/h1>/);
-    assert.match(home, /<div class="just-paid" data-quiet>[\s\S]*?<a href="\/you">your account<\/a>\. Your receipt is on its way by email\.<\/p>\s*<\/div>\s*<aside class="mynotes"/, 'over the box');
+    assert.match(home, /<h1 id="hero-title">.*<span class="for-paid" hidden data-styled>Paid\. Thank you\.<\/span><\/h1>/);
+    assert.match(home, /<div class="just-paid" data-quiet hidden data-styled>[\s\S]*?<a href="\/you">your account<\/a>\. Your receipt is on its way by email\.<\/p>\s*<\/div>\s*<aside class="mynotes"/, 'over the box');
     assert.doesNotMatch(home, /just-paid[^>]*>[^<]*£/, 'and no price in the page itself');
     assert.doesNotMatch(page('home', OFF), /for-paid|just-paid/, 'nothing of it with nothing to buy');
   });
