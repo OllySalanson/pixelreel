@@ -30,6 +30,9 @@ const PAUSE = 1;
 /** How often, in ms, the page looks whether there is more to send. Nothing is sent while a piece is on its way. */
 export const TICK = 100;
 
+/** The longest piece ever sent, in seconds, under what the service takes (HEAR_MOST_SECONDS, service/hear.mjs): one waiting its turn may leave more than CUT_AFTER behind it. */
+export const LONGEST = 10;
+
 /** How long after a piece was turned away it is sent again, in ms, and then again: the service hears one at a time, and on a busy day is asked for more than may wait their turn. */
 export const AGAIN = [1000, 2500];
 
@@ -113,14 +116,18 @@ export class Listener {
       return null;
     }
     if (this.tail.length > CUT_AFTER * RATE) {
-      const cut = quietest(this.tail, this.tail.length - CUT_WITHIN * RATE, this.tail.length);
-      const piece = this.tail.slice(0, cut);
-      this.tail = this.tail.slice(cut);
-      this.asked = this.guessed = 0;
-      return this.ask(piece, true);
+      return this.ask(this.cut(), true);
     }
     if (this.tail.length < (this.begun ? LEAST : FIRST) * RATE || this.tail.length - this.asked < STEP * RATE) return null;
     return this.ask(this.tail, false);
+  }
+
+  /** Cuts what is waiting at a pause, and gives what came before it. */
+  cut() {
+    const end = Math.min(this.tail.length, LONGEST * RATE), at = quietest(this.tail, end - CUT_WITHIN * RATE, end), piece = this.tail.slice(0, at);
+    this.tail = this.tail.slice(at);
+    this.asked = this.guessed = 0;
+    return piece;
   }
 
   ask(piece, forGood) {
@@ -155,6 +162,7 @@ export class Listener {
    */
   async finish() {
     while (this.busy) await this.busy;
+    while (!this.failed && this.tail.length > LONGEST * RATE) await this.ask(this.cut(), true);
     if (!this.failed) {
       const rest = this.tail;
       this.tail = new Int16Array(0);
