@@ -159,8 +159,10 @@ export function plansHtml({ free, till }, { escape }) {
     <div class="till-pay" id="till-pay" hidden>
       <h2 id="till-title" tabindex="-1"></h2>
       <ul class="till-days" id="till-days" role="list"></ul>
-      <p class="till-any">Stop any time, in one press.</p>
-      <div class="till-more" id="till-facts"></div>
+      <div class="till-more till-first">
+        <p class="till-any">Stop any time, in one press.</p>
+        <div class="till-more" id="till-facts"></div>
+      </div>
       <label class="mynotes-more till-move" id="till-move" hidden><input type="checkbox" id="till-sure"><span class="mynotes-more-box" aria-hidden="true"></span><span><span id="till-sure-says"></span> <span class="you-small" id="till-sure-card"></span></span></label>
       <p class="account-says" id="till-says" role="status"></p>
       <div class="account-buttons">
