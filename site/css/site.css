@@ -155,7 +155,7 @@ button, .btn, summary, label, input, select, textarea { touch-action: manipulati
 @media (hover: hover) { .btn:hover { filter: brightness(1.06); } }
 .btn:is(:active, .is-pressed) { transform: translateY(var(--u)); box-shadow: 0 calc(var(--u) * -1) 0 0 var(--edge), calc(var(--u) * -1) 0 0 0 var(--edge), var(--u) 0 0 0 var(--edge), 0 var(--u) 0 0 var(--edge); }
 :is(.btn, .plain-btn).is-pressed { padding-inline: 0; cursor: progress; }   /* it says One moment. in its own place until it is done (waits, onepress.js) */
-.plain-btn.is-pressed { animation: starting 1s step-end infinite; }
+:is(.plain-btn, .foot-key, .place-key, .mynotes-key, .mynotes-comfort, .mynotes-try-one, .munch-ask).is-pressed { animation: starting 1s step-end infinite; }
 .btn:focus-visible { outline-offset: calc(var(--u) * 3); }
 /* Watch one that is ready, once no reel could be made, with the name of the one it plays under it (playInstead, watch.js) */
 #watch-retry:has(> .retry-name) { flex-direction: column; gap: 0.15rem; }
@@ -1566,6 +1566,7 @@ html[data-made] .watch:has(.watch-what) { padding-top: 1.25rem; }
 .urgent { padding: 0.75rem 1rem 1rem; background: #fffcf2; color: #141b2d; box-shadow: inset 0 0 0 var(--u) var(--red);
   scroll-margin-block: calc(var(--bar, 6rem) + 0.75rem) 5rem; }   /* brought into sight (notes.js) clear of the bar, with what the box says under it */
 .urgent[hidden] { display: none; }
+#mynotes-urgent { position: relative; z-index: 3; }   /* over the button, where it comes up from behind a phone's keyboard (raise in notes.js) */
 .urgent > p { max-width: none; margin: 0; padding: 0; text-wrap: pretty; }
 .urgent > .urgent-then { margin-top: 0.25rem; }
 .urgent-first { font-size: 1.375rem; font-weight: 700; line-height: 1.35; }

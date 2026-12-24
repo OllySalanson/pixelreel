@@ -922,7 +922,7 @@ const payTerms = (till) => `
  * purr?" and, on the key, "Watch the answer". And, small under the first, what may go in it.
  */
 const BIG_WORDS = { ask: 'Ask anything.', watch: 'Watch the answer' };
-const BOX_HINT = 'Type it, paste a link, or add a photo of a letter (never kept).';
+const BOX_HINT = 'Type it, paste a link, or attach a photo or file.';
 
 /**
  * The box, as it stands before its script wakes it (site/js/notes.js): one box, as the chat boxes people know are. Its
