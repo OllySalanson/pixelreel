@@ -725,7 +725,7 @@ export function startWatching() {
   // sad, nor under who to ring about it (sayHelp): "Can my landlord keep my deposit?" had thirty-six small faces beside Citizens Advice's number
   let met = false;
   const askWho = () => {
-    if (met || !waiting || !maker || urgent || helped || helpBox?.hidden === false || !moment.asksWho) return;
+    if (met || !waiting || !maker || urgent || moment.urgent || helped || helpBox?.hidden === false || !moment.asksWho) return;
     met = true;
     startWhich(document.querySelector('.which'), meet);
     meet(readYou(deviceStorage()));
@@ -749,7 +749,11 @@ export function startWatching() {
   const heed = (play) => {
     // it showed who to ring, and so is on no list and was given back (Door.unlisted, service/door.mjs): how many are left says nothing of it either
     if (play.notCounted && counts) { counts = false; oneMore(); }
-    if (moment.hear(play)) { sayAbove(false); if (waiting) requestAnimationFrame(draw); }
+    if (moment.hear(play)) {
+      sayAbove(false);
+      if (ringsAbove() && helpBox) helpBox.hidden = true;   // it stood there while nobody had said
+      if (waiting) requestAnimationFrame(draw);
+    }
     askWho();
   };
   // this one does not count: they have one more than this page was drawn with, and nobody without an account is asked to join for it
@@ -816,7 +820,7 @@ export function startWatching() {
         rememberMine(mine, answer);
         keepLast(answer);
         try { keepHelp(sessionStorage, answer.id, answer.help); } catch { /* a browser that keeps nothing */ }
-        try { noteUrgent(sessionStorage, answer.id, urgent ?? (moment.trouble ? `own-${moment.trouble}` : null)); } catch { /* a browser that keeps nothing */ }   // the same thing asked, made simpler or shorter
+        try { noteUrgent(sessionStorage, answer.id, urgent ?? (moment.urgent ? 'danger' : moment.trouble ? `own-${moment.trouble}` : null)); } catch { /* a browser that keeps nothing */ }   // the same thing asked, made simpler or shorter
         await count('make_step', { step: 'reel_begun', from: 'again', how: button.dataset.remake });
         if (joining) sayJoined(answer.id);
         try { askToPlay(sessionStorage, answer.id); } catch { /* it waits for Play */ }   // pressed to see it: it plays as it comes
@@ -918,7 +922,7 @@ export function startWatching() {
     // that is not known to be an ordinary question the end is plain too: nobody takes a bow, and nobody answers back.
     const theirs = !moment.plays || play.changed || root.querySelector('.reel-end .reel-by'), holdsCast = holder.querySelector('#cast');
     // for whoever made it, each of them has something to say, once it is pressed: never on a sad reel, nor where the page says who to ring
-    talks = !theirs && maker && taught && holdsCast && !urgent && !helped && helpBox?.hidden !== false && !sad(`${play.reel.title} ${taught}`)
+    talks = !theirs && maker && taught && holdsCast && !urgent && !moment.urgent && !helped && helpBox?.hidden !== false && !sad(`${play.reel.title} ${taught}`)
       ? startCast({ player, holder: holdsCast, key: holder.querySelector('[data-cast-watch]'), says: document.getElementById('cast-says'), cast, ask: askCast, watch: playCast, pressed: () => count('make_step', { step: 'cast_pressed' }) }) : null;
     // and while they are on their way the story is wound back on to its reel (windup.js), unless it is no moment to play, or the page says who to ring
     const bow = { get lasts() { return talks?.lasts ?? BOW_LASTS; }, room: taught ? 0.28 : 0.34, signs: holding && taught ? 0.285 : 0, draw: (t, px, still, how) => paintBow(px, { t, cast, words: sky, still, talk: talks?.at() ?? null, ...how }) };

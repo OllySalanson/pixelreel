@@ -19,7 +19,7 @@ const PAGES = {
   fumes: { url: 'https://www.nhs.uk/conditions/carbon-monoxide-poisoning/', numbers: ['0800 111 999', '999'] },
   fumesUS: { url: 'https://www.cpsc.gov/Safety-Education/Safety-Education-Centers/Carbon-Monoxide-Information-Center', numbers: ['911'] },   // "get outside to fresh air immediately, and then call 911"
   // "Please treat electricity cables as live, stay at least 10 metres away, and call us on 105"
-  wire: { url: 'https://www.ssen.co.uk/news-views/2019/2019-stay-alive-call-105', numbers: ['105'] },
+  wire: { url: 'https://www.ssen.co.uk/power-cuts-emergencies/', numbers: ['105'] },
   wireGB: { url: 'https://www.warwickshire.gov.uk/community-safety/emergency-advice-residents/3', numbers: ['105'] },   // in England, Scotland and Wales, and "if there's a serious immediate risk, call the emergency services too"
   wireNI: { url: 'https://www.nienetworks.co.uk/help-advice/contact-us', numbers: ['03457 643 643'] },   // day and night, "to report a loss of electricity supply or hazard"
   wireIE: { url: 'https://www.esbnetworks.ie/safety', numbers: ['1800 372 999'] },
