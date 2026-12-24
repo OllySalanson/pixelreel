@@ -1396,7 +1396,7 @@ the same, in its own line ("No more reels just now. That is 5 in the last hour f
 Try again in 60 minutes.") with Ready to watch under it: `{ "error": ..., "full": true, "hour": true }`;
 beside a reel, its Watch one that is ready opens the home page's box at `/#hour`, which says
 "No more reels just now." (`HOUR_SAYS`), not that the day's are all made (`readyHref` in
-[`site/js/notes.js`](../site/js/notes.js)).
+[`site/js/notes.js`](../site/js/notes.js)). For a robot check that did not pass it is `/#check`, with the ready ones and nothing said over them.
 The things to try count towards neither, so they always play.
 
 A link that could not be made into a reel comes back to the home page's box (Try something
@@ -1770,7 +1770,7 @@ time and a button under them, Make my reel (Make my next reel beside a reel).
   has just watched a reel of their own knows (`moreAbout` and `MORE_MS` in `site/js/notes.js`,
   the words `MORE_SAYS` in `site/js/given.js`, the same as the box beside a reel). Ticked, Make
   it makes the next of that reel (`{ next, notes }`), as the box beside it does (but for a
-  letter longer than a question there may be, `NOTE_MAX`, which is a reel of its own); nothing else changes, and a thing to try pressed unticks it, as it
+  letter longer than a question there may be, `noteFits`: `NOTE_MAX` letters, or `LINK_MAX` for a link alone, which is a reel of its own); nothing else changes, and a thing to try pressed unticks it, as it
   is a reel of its own. Back on the home page straight after a reel, a question about it made
   a new reel that knew nothing of the one before (flow round of 16 December 2026). Two choices
   in the heading's place were tried first: they were the strongest thing in the box, and took
@@ -2814,7 +2814,8 @@ the plan they have now.
 **On the account's own page**, `/you`, on the band its reels are counted on (`bandHtml` in `service/member.mjs`). Somebody who pays
 for nothing has what more costs, "Get 10 a month for £1." with plans set so, and *Get more reels*, which leads to the plans: the cheapest plan that
 gives more than they have, at its price where they are, which comes with their account (`more` in `GET /account`: `Till.offer`) and
-so is never written in the page. Where nothing can be bought, or the till is off, there is no price and no such key. Whoever pays is
+so is never written in the page. Where nothing can be bought, or the till is off, there is no price and no such key, and where there is nothing dearer
+(`top` in it: `Till.top`, `data-top` on the root) *Get more now* is offered nowhere. Whoever pays is
 sold nothing: how it stands ("Small: 10 more on 23 January, for £1."), and the keys to it. Whoever has stopped is told until when
 their reels are there, and then what a free account gets (`then`, `Door.allowanceOf`). *Stop paying* is one press: no more is taken, the month paid for is kept, and an email says so, both with
 until when they may have it all back while they still may (`refund`: 14 days from when they first paid). *Start
