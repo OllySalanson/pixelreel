@@ -309,6 +309,15 @@ export class Door {
     return { headers: this.begun(admitted, id), told: this.told(admitted) };
   }
 
+  /**
+   * Puts a reel just begun ({ id, title, key }) on the list of the account it was counted against, for whichever device they next open Your reels on: the page
+   * does so too, once it hears of it (together.js), and one whose answer was lost, on a phone or in a window that keeps nothing, never did.
+   */
+  async listed(admitted, { id, title, key }) {
+    if (!admitted?.account) return;
+    try { await this.lists.add(admitted.account, { reels: [{ id, title, key, made: this.now() }] }); } catch (err) { this.log(`door: a reel could not be put on its account's list: ${err.message}`); }
+  }
+
   /** Lets go of everything `admitted` counted: its reel was never begun. */
   release(admitted) {
     if (!admitted) return;
