@@ -29,7 +29,7 @@ const forWord = (html) => `<!--[if mso]>${html}<![endif]-->`;
  */
 export const EMAIL_PICTURES = {
   signin: 'A door at night, and its key.', welcome: 'Your seat at the pictures.', used: 'A film reel, all wound out.', news: 'A present in the light.', paid: 'A gold ticket on a red carpet.',
-  failed: 'A card that a card machine will not take.', asks: 'A bank, with a question.', stopped: 'A curtain, half drawn.', ended: 'A curtain that has come down.'
+  failed: 'A card that a card machine will not take.', asks: 'A bank, with a question.', stopped: 'A curtain, half drawn.', again: 'A curtain, open again.', ended: 'A curtain that has come down.'
 };
 
 /**
@@ -119,7 +119,7 @@ export function createLetters({ baseUrl, free = null, seller = null, who = false
     }),
     /** Started again, by them, before what they paid for was over: nothing is taken as they do, `price` is on `next`, for `count` more reels. Whoever stops is told so by email, and one who started again has that one to go by, which says that nothing more is taken (24 Dec 2026). */
     again: ({ price, count, next, zone = null }) => letter(baseUrl, {
-      subject: 'You have started paying again', before: `The next ${price} is on ${dayOf(next, zone)}.`, picture: 'paid', title: 'You have started again.',
+      subject: 'You have started paying again', before: `The next ${price} is on ${dayOf(next, zone)}.`, picture: 'again', title: 'You have started again.',
       lines: [`Nothing is taken today. The next ${price} is on ${kept(dayOf(next, zone))}, for ${count} more reel${count === 1 ? '' : 's'}.`], button: { words: 'Your account', to: account },
       after: ['Stop any time, in one press, in your account.'], why: pays, who, tag: 'money'
     }),
