@@ -77,6 +77,16 @@ export const MENDS = [
   { was: 'Hold it upright and gravity pulls along the screen, toward its bottom edge. Lay it flat and the pull points through the screen.',
     caption: 'Upright or flat, the phone feels a different pull.' },
 
+  // why do your feet get pins and needles: feeling comes back over a minute or so, some of the nerve sooner than the rest
+  { was: 'When you move and the pressure lifts, the nerve starts again all at once. Recovering nerves misfire, and your brain reads that as pricking.',
+    say: 'When you move and the pressure lifts, the nerve wakes up again, bit by bit. Recovering nerves misfire, and your brain reads that as pricking.' },
+
+  // why do eggs go hard when you boil them: it is the joined-up proteins that look white, not the water between them; and a yolk boiled in its shell hardly dries
+  { was: "That's why the clear white turns white and firm. Trapped water can't flow, so the whole thing slices like solid jelly.",
+    caption: 'Proteins joined up make the white firm and white.' },
+  { was: 'The yolk firms the same way, because it holds proteins too, mixed with fat. Cooked longer, it crumbles as it dries out.',
+    say: 'The yolk firms the same way, because it holds proteins too, mixed with fat. Cooked longer, it sets so firm that it crumbles.' },
+
   // why does ice cream give you brain freeze: it is the vessels in the mouth and throat that tighten and spring open, as most who study it hold; the brain is not cold
   { was: 'Brain freeze starts when sudden cold hits the back of your throat. Your brain then narrows its blood vessels to protect itself.',
     say: 'Brain freeze starts when sudden cold hits the back of your mouth. Scientists think blood vessels there squeeze tight, then spring wide open.' },

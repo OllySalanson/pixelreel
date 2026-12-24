@@ -82,7 +82,7 @@
   ]
  },
  "how-do-you-stop-a-door-squeaking": {
-  "from": "7c47d6b949daa27a",
+  "from": "574d6a1f0124c927",
   "says": [
    "A dab of oil on the hinges stops a squeaky door. The squeak is two dry metal parts rubbing together.",
    "Open it slowly to hear which hinge complains. Wipe away dust first, because oil trapped in dirt makes grinding paste.",
@@ -250,14 +250,14 @@
   ]
  },
  "why-do-eggs-go-hard-when-you-boil-them": {
-  "from": "b0c216a424ba4da1",
+  "from": "9d33be4e227c880c",
   "says": [
    "Eggs go hard when you boil them. Heat makes their proteins unravel and stick into a solid tangle.",
    "Inside a raw egg, proteins float in water. Each is folded tight, like a tiny ball of string.",
    "When hot water heats them, those folded balls shake apart and open out. Protein strands stretch into the water around them.",
    "As they open, the strands bump into neighbours and stick fast. Soon they join into a net that holds the water still.",
    "That's why the clear white turns white and firm. Trapped water can't flow, so the whole thing slices like solid jelly.",
-   "The yolk firms the same way, because it holds proteins too, mixed with fat. Cooked longer, it crumbles as it dries out.",
+   "The yolk firms the same way, because it holds proteins too, mixed with fat. Cooked longer, it sets so firm that it crumbles.",
    "Leave it shorter and the net is loose, so the centre stays runny. That's the difference between a soft egg and a hard one."
   ]
  },
@@ -343,12 +343,12 @@
   ]
  },
  "why-do-your-feet-get-pins-and-needles": {
-  "from": "d34d46c3907610b2",
+  "from": "109439db8ab23ad9",
   "says": [
    "A pressed nerve stops sending clear messages, so your foot goes numb. When pressure lifts, it wakes and fires odd signals.",
    "Sitting cross-legged for a while puts pressure on a nerve in your leg. At first, that nerve simply stops working properly.",
    "Think of messages squeezed like water in a hose somebody is standing on. Little gets through, so your brain hears almost nothing.",
-   "When you move and the pressure lifts, the nerve starts again all at once. Recovering nerves misfire, and your brain reads that as pricking.",
+   "When you move and the pressure lifts, the nerve wakes up again, bit by bit. Recovering nerves misfire, and your brain reads that as pricking.",
    "Moving also lets blood flow normally again, which helps the nerve recover. The tingling fades as its signals settle down properly.",
    "So shake your foot gently and move about until feeling returns. If pins and needles keep happening without pressure, get medical advice."
   ]
@@ -378,7 +378,7 @@
   ]
  },
  "why-does-ice-cream-give-you-brain-freeze": {
-  "from": "e936b9e1ae342d12",
+  "from": "634ac7fa7e786f6b",
   "says": [
    "Brain freeze starts when sudden cold hits the back of your mouth. Scientists think blood vessels there squeeze tight, then spring wide open.",
    "A big gulp of ice cream slides to the back of your throat. Nerves there notice the sudden chill at once and sound the alarm.",

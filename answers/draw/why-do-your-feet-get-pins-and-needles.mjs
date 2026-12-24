@@ -5,11 +5,11 @@ export const says = [
   'A pressed nerve stops sending clear messages, so your foot goes numb. When pressure lifts, it wakes and fires odd signals.',
   'Sitting cross-legged for a while puts pressure on a nerve in your leg. At first, that nerve simply stops working properly.',
   'Think of messages squeezed like water in a hose somebody is standing on. Little gets through, so your brain hears almost nothing.',
-  'When you move and the pressure lifts, the nerve starts again all at once. Recovering nerves misfire, and your brain reads that as pricking.',
+  'When you move and the pressure lifts, the nerve wakes up again, bit by bit. Recovering nerves misfire, and your brain reads that as pricking.',
   'Moving also lets blood flow normally again, which helps the nerve recover. The tingling fades as its signals settle down properly.',
   'So shake your foot gently and move about until feeling returns. If pins and needles keep happening without pressure, get medical advice.'
 ];
-export const seconds = [8, 8, 6.7, 8.1, 7.6, 7.9];
+export const seconds = [8, 8, 6.7, 9.4, 7.6, 7.9];
 
 export function draw(scene, t, px) {
   const K = '#1a1a24', R = Math.round, E = (a, b) => px.ease(a, b), sec = px.seconds || 0;
@@ -29,8 +29,9 @@ export function draw(scene, t, px) {
     const P = (pts) => pts.map(([u, v]) => [x + u * k + dx, y - v * k]);
     px.outlined(() => { px.poly(P([[-6, 40], [8, 40], [8, 20], [12, 15], [24, 10], [33, 7], [36, 5], [37, 2], [36, 0], [-6, 0], [-9, 3], [-9, 8], [-6, 14]]), SK); });
     px.poly(P([[-6, 40], [-3, 40], [-3, 14], [-6, 9], [-9, 8], [-6, 14]]), SK1); px.poly(P([[8, 20], [12, 15], [24, 10], [33, 7], [33, 5.6], [24, 8], [11, 12.6], [7, 18]]), SK1); px.poly(P([[-8, 2], [36, 2], [36, 0], [-6, 0]]), SK2);
-    const e = P([[34, 5.4]])[0]; px.rect(R(e[0]), R(e[1]), Math.max(2, R(3 * k)), Math.max(1, R(1.6 * k)), NAIL); const a = P([[1, 17]])[0]; px.ellipse(a[0], a[1], 2.4 * k, 2.4 * k, SK1); px.ellipse(a[0] + 0.6 * k, a[1] + 0.6 * k, 1.6 * k, 1.6 * k, SK);
-    for (const u of [28, 31]) { const q = P([[u, 4]])[0]; px.rect(R(q[0]), R(q[1]), 1, Math.max(1, R(2.6 * k)), SK2); }
+    // the toes, the big one nearest
+    for (const [u, v, r] of [[28, 8.4, 2], [30.4, 7.4, 2.1], [32.6, 6.2, 2.2], [34.8, 3.6, 3.4]]) { const q = P([[u, v]])[0]; px.outlined(() => px.ellipse(q[0], q[1], r * k, r * k, SK)); px.set(R(q[0] - r * 0.4), R(q[1] - r * 0.5), SK1); }
+    const e = P([[36.6, 5]])[0]; px.rect(R(e[0]), R(e[1]), 2, 2, NAIL); const a = P([[1, 17]])[0]; px.ellipse(a[0], a[1], 2.4 * k, 2.4 * k, SK1); px.ellipse(a[0] + 0.6 * k, a[1] + 0.6 * k, 1.6 * k, 1.6 * k, SK);
   }
   // a child from the front, on the floor or on their feet; bright and awake
   function head(x, y, mood) {
@@ -50,7 +51,9 @@ export function draw(scene, t, px) {
     px.outlined(() => px.poly([[-6, 11], [20, 13], [22, 50], [-6, 53]], SHO)); px.poly([[-6, 11], [20, 13], [20, 16], [-6, 14]], SHO1); px.poly([[-6, 53], [22, 50], [22, 47], [-6, 50]], SHO2);
   }
   // the other leg, crossed over it: dx cells to the side, lifted by up
-  function over(up) { const q = (x, y) => [x - up * 0.5, y - up]; px.outlined(() => px.poly([q(24, -20), q(54, -20), q(67, 40), q(71, 90), q(41, 90), q(38, 40)], SHO)); px.poly([q(24, -20), q(30, -20), q(43, 40), q(46, 90), q(41, 90), q(38, 40)], SHO1); px.poly([q(49, -20), q(54, -20), q(67, 40), q(71, 90), q(66, 90), q(62, 40)], SHO2); px.line(...q(47, 22).map(R), ...q(55, 26).map(R), SHO2); px.line(...q(49, 34).map(R), ...q(58, 36).map(R), SHO2); }
+  function over(up) { const q = (x, y) => [x - up * 0.4, y - up], Q = (L) => L.map(([x, y]) => q(x, y));
+    px.outlined(() => px.poly(Q([[43, 38], [57, 38], [60, 47], [68, 52], [74, 56], [74, 61], [47, 61], [45, 55]]), SK)); px.poly(Q([[43, 42], [46, 42], [49, 60], [47, 61], [45, 55]]), SK1); px.rect(...q(71, 56).map(R), 3, 2, NAIL); for (const u of [66, 69]) px.rect(...q(u, 58).map(R), 1, 3, SK2);
+    px.outlined(() => px.poly(Q([[24, -20], [54, -20], [63, 42], [39, 45]]), SHO)); px.poly(Q([[24, -20], [30, -20], [44, 44], [39, 45]]), SHO1); px.poly(Q([[49, -20], [54, -20], [63, 42], [58, 43]]), SHO2); for (const [x, y] of [[44, 14], [47, 28]]) px.line(...q(x, y).map(R), ...q(x + 8, y + 3).map(R), SHO2); }
 
   if (scene === 0) {
     // the foot is grey and dull while its nerve is squashed; let go, and it fills with sparks
@@ -64,34 +67,34 @@ export function draw(scene, t, px) {
   }
   if (scene === 1) {
     // cross-legged on the floor: the top leg squashes the one beneath, and the nerve in it goes dull from there on
-    px.rect(0, 0, 107, 61, BG); px.rect(0, 50, 107, 11, '#b98a55'); px.rect(0, 50, 107, 1, '#cfa06a'); const sit = E(0.04, 0.2), dy = R(-6 * (1 - sit));
-    if (t > 0.4) { px.rect(0, 0, 107, 61, BG); leg(); const on = E(0.44, 0.6), gone = E(0.64, 0.84); nerve(LEG, gone > 0.02 ? 1.0 - 0.55 * gone : 2, 3); if (gone < 0.02) beads(LEG, 0, 1, 6, 0.3); over(R(80 * (1 - on))); return; }
-    px.outlined(() => { px.poly([[41, 22 + dy], [66, 22 + dy], [70, 46], [37, 46]], TOP); }); px.poly([[41, 22 + dy], [47, 22 + dy], [43, 46], [37, 46]], TOP1); px.poly([[62, 22 + dy], [66, 22 + dy], [70, 46], [65, 46]], TOP2);
-    head(53, 11 + dy, 1);
-    // both legs crossed, a bare foot out at each side
-    const y = dy; px.outlined(() => px.poly([[29, 51 + y], [17, 52 + y], [11, 55 + y], [11, 59 + y], [28, 58 + y]], SK)); px.rect(12, 56 + y, 3, 2, NAIL);
-    px.outlined(() => px.poly([[64, 40 + y], [86, 43 + y], [94, 48 + y], [91, 53 + y], [70, 54 + y], [44, 58 + y], [26, 59 + y], [26, 51 + y], [44, 50 + y]], SHO)); px.poly([[64, 40 + y], [86, 43 + y], [94, 48 + y], [88, 47 + y], [64, 43 + y]], SHO1); px.poly([[26, 59 + y], [44, 58 + y], [44, 56 + y], [26, 57 + y]], SHO2);
-    px.outlined(() => px.poly([[78, 51 + y], [90, 52 + y], [96, 55 + y], [96, 59 + y], [78, 58 + y]], SK)); px.rect(92, 56 + y, 3, 2, NAIL);
-    px.outlined(() => px.poly([[43, 40 + y], [21, 43 + y], [13, 48 + y], [16, 53 + y], [36, 53 + y], [62, 57 + y], [81, 59 + y], [81, 51 + y], [62, 49 + y], [46, 48 + y]], SHO)); px.poly([[43, 40 + y], [21, 43 + y], [13, 48 + y], [18, 47 + y], [23, 45 + y], [43, 43 + y]], SHO1); px.poly([[36, 53 + y], [62, 57 + y], [81, 59 + y], [81, 57 + y], [62, 55 + y], [36, 51 + y]], SHO2);
+    px.rect(0, 0, 107, 61, BG); px.rect(0, 50, 107, 11, '#b98a55'); px.rect(0, 50, 107, 1, '#cfa06a'); const sit = E(0.04, 0.2), dy = R(-3 * (1 - sit)) + 0;
+    if (t > 0.4) { px.rect(0, 0, 107, 61, BG); leg(); const on = E(0.44, 0.6), gone = E(0.64, 0.84); nerve(LEG, gone > 0.02 ? 1.0 - 0.55 * gone : 2, 3); if (gone < 0.02) beads(LEG, 0, 1, 6, 0.3); over(R(84 * (1 - on))); return; }
+    px.outlined(() => { px.poly([[41, 22 + dy], [66, 22 + dy], [68, 46 + dy], [39, 46 + dy]], TOP); }); px.poly([[41, 22 + dy], [46, 22 + dy], [44, 46 + dy], [39, 46 + dy]], TOP1); px.poly([[62, 22 + dy], [66, 22 + dy], [68, 46 + dy], [64, 46 + dy]], TOP2);
+    head(53, 12 + dy, 1);
+    // cross-legged: each thigh goes out to its knee, each shin comes back across, a bare foot under the other knee
+    const y = dy; px.outlined(() => { px.poly([[44, 38 + y], [40, 47 + y], [18, 53 + y], [12, 49 + y], [15, 43 + y]], SHO); px.poly([[63, 38 + y], [67, 47 + y], [89, 53 + y], [95, 49 + y], [92, 43 + y]], SHO); }); px.poly([[44, 38 + y], [15, 43 + y], [13, 46 + y], [44, 41 + y]], SHO1); px.poly([[63, 38 + y], [92, 43 + y], [94, 46 + y], [63, 41 + y]], SHO1);
+    px.outlined(() => px.poly([[40, 51 + y], [30, 52 + y], [23, 56 + y], [23, 59 + y], [40, 59 + y]], SK)); px.outlined(() => px.poly([[93, 47 + y], [95, 52 + y], [90, 55 + y], [40, 60 + y], [38, 51 + y], [70, 48 + y]], SHO)); px.poly([[90, 55 + y], [40, 60 + y], [40, 58 + y], [90, 53 + y]], SHO2);
+    px.outlined(() => px.poly([[66, 51 + y], [77, 52 + y], [84, 56 + y], [84, 59 + y], [66, 59 + y]], SK)); px.outlined(() => px.poly([[14, 47 + y], [12, 52 + y], [17, 55 + y], [67, 60 + y], [69, 51 + y], [37, 48 + y]], SHO)); px.poly([[14, 47 + y], [37, 48 + y], [69, 51 + y], [69, 53 + y], [37, 50 + y], [13, 49 + y]], SHO1); px.rect(81, 56 + y, 3, 2, NAIL); px.rect(24, 56 + y, 3, 2, NAIL);
     px.outlined(() => { px.poly([[41, 24 + y], [36, 26 + y], [27, 40 + y], [30, 43 + y], [34, 42 + y], [43, 32 + y]], TOP); px.poly([[66, 24 + y], [71, 26 + y], [80, 41 + y], [77, 44 + y], [73, 43 + y], [64, 32 + y]], TOP); }); px.outlined(() => { px.ellipse(30, 43 + y, 3, 2.4, SK); px.ellipse(77, 44 + y, 3, 2.4, SK); });
     return;
   }
   if (scene === 2) {
-    // a hose somebody stands on, and the nerve squashed in just the same way
-    px.rect(0, 0, 107, 61, '#a9dcf0'); px.rect(0, 24, 107, 8, '#62b257'); px.rect(0, 24, 107, 1, '#8fd07f'); px.rect(0, 31, 107, 30, '#f3dfae'); px.rect(0, 30, 107, 1, K);
-    const st = E(0.24, 0.4), by = R(-14 + 14 * st), sq = st > 0.95;
-    const tube = (y, c, c1, c2, pinch) => { px.outlined(() => { for (let x = -1; x < 108; x++) { const d = Math.abs(x - 52), h = pinch && d < 13 ? 2 + R(5 * Math.max(0, (d - 7) / 6)) : 7; px.rect(x, y + 7 - h, 1, h, c); } }); for (let x = 0; x < 107; x++) { const d = Math.abs(x - 52), h = pinch && d < 13 ? 2 + R(5 * Math.max(0, (d - 7) / 6)) : 7; px.rect(x, y + 7 - h, 1, Math.min(2, h), c1); if (h > 4) px.rect(x, y + 6, 1, 1, c2); } };
-    tube(18, '#2f9a5a', '#7fd49a', '#1f6d3e', sq);
+    // a hose somebody stands on, and the nerve squashed in just the same way: from the right, nothing gets by to the left
+    px.rect(0, 0, 107, 61, '#cfe0ee'); px.rect(0, 25, 107, 6, '#d9b98a'); px.rect(0, 25, 107, 1, '#ecd4ad'); px.rect(0, 31, 107, 30, '#f7ecd0'); px.rect(0, 30, 107, 1, K);
+    const st = E(0.24, 0.4), by = R(-14 + 14 * st), sq = st > 0.95, thick = (x, on) => { const d = Math.abs(x - 56); return on && d < 13 ? 2 + R(5 * Math.max(0, (d - 7) / 6)) : 7; };
+    const cord = (y, x0, c, c1, on) => { px.outlined(() => { for (let x = x0; x < 108; x++) { const h = thick(x, on); px.rect(x, y + 7 - h, 1, h, c); } }); for (let x = x0; x < 107; x++) px.rect(x, y + 7 - thick(x, on), 1, Math.min(2, thick(x, on)), c1); };
+    cord(18, 27, '#2f9a5a', '#7fd49a', sq); px.outlined(() => { px.rect(22, 18, 6, 7, N); px.poly([[14, 20], [22, 18], [22, 25], [14, 23]], N); }); px.rect(22, 18, 6, 2, N1);
+    // the water, on its way, and out of the end: a gush, then a drip
+    for (let k = 0; k < 12; k++) { const x = 106 - 78 * ((k / 12 + sec * 0.4) % 1); if (sq && x < 66) continue; px.rect(R(x), 21, 4, 1, '#d7f3ff'); }
+    if (!sq) for (let k = 0; k < 16; k++) { const f = (k / 16 + sec * 0.9) % 1; px.rect(R(12 - 14 * f), R(21 + ((k % 5) - 2) * f * 2 + 3 * f * f), 3, 1, k % 3 ? '#4fb4e0' : '#ffffff'); } else { const f = (sec * 0.8) % 1; px.rect(13, R(24 + 5 * f), 2, 2, '#4fb4e0'); }
     // a welly on it
-    px.outlined(() => { px.poly([[43, by - 3], [57, by - 3], [57, by + 12], [68, by + 15], [70, by + 21], [43, by + 21]], '#e0443f'); px.rect(42, by + 21, 29, 2, '#3a4152'); }); px.rect(44, by - 3, 3, 23, '#ff8f7f');
-    // the water out of its end: a gush, then a drip
-    for (let k = 0; k < 9; k++) { const f = (k / 9 + sec * 0.9) % 1; if (!sq || k % 5 === 0) px.rect(R(74 + 33 * f), 20 + ((k * 3) % 3), sq ? 1 : 3, 1, '#d7f3ff'); if (k < 8) px.rect(R(40 * f), 20 + ((k * 3) % 3), 3, 1, '#d7f3ff'); }
-    // the nerve below
-    const yy = 47, sw = E(0.5, 0.64), p2 = sw > 0.95, arr = R(-9 + 9 * sw);
-    px.outlined(() => { for (let x = -1; x < 108; x++) { const d = Math.abs(x - 52), h = p2 && d < 13 ? 2 + R(5 * Math.max(0, (d - 7) / 6)) : 7; px.rect(x, yy + 7 - h, 1, h, p2 && x > 52 ? OFF : N); } }); for (let x = 0; x < 107; x++) { const d = Math.abs(x - 52), h = p2 && d < 13 ? 2 + R(5 * Math.max(0, (d - 7) / 6)) : 7; px.rect(x, yy + 7 - h, 1, Math.min(2, h), p2 && x > 52 ? OFF1 : N1); }
-    if (sw > 0) px.outlined(() => { px.rect(49, yy - 10 + arr, 7, 7, '#ffffff'); px.poly([[45, yy - 3 + arr], [59, yy - 3 + arr], [52, yy + 4 + arr]], '#ffffff'); });
-    for (let k = 0; k < 7; k++) { const f = (k / 7 + sec * 0.35) % 1, x = 106 * f; if (p2 && x > 42 && k % 7) continue; if (p2 && x > 40 && x < 64) continue; px.outlined(() => px.ellipse(R(x), yy + 3, 1.5, 1.5, '#ffffff')); }
-    px.label('nerve', 84, 40);
+    px.outlined(() => { px.poly([[47, by - 3], [61, by - 3], [61, by + 12], [70, by + 15], [72, by + 21], [47, by + 21]], '#e0443f'); px.rect(46, by + 21, 27, 2, '#3a4152'); }); px.rect(48, by - 3, 3, 23, '#ff8f7f');
+    // the nerve below, a foot at its one end and the brain at its other
+    const y = 45, sw = E(0.5, 0.64), p2 = sw > 0.95, arr = R(-9 + 9 * sw); cord(y, 18, N, N1, p2);
+    if (sw > 0) px.outlined(() => { px.rect(53, y - 10 + arr, 7, 7, '#ffffff'); px.poly([[49, y - 3 + arr], [63, y - 3 + arr], [56, y + 4 + arr]], '#ffffff'); });
+    for (let k = 0; k < 8; k++) { let x = 90 - 68 * ((k / 8 + sec * 0.26) % 1); if (p2) { x = 66 + k * 4 + (k > 5 ? 99 : 0); } px.outlined(() => px.ellipse(R(x), y + 3, 1.5, 1.5, '#ffffff')); }
+    px.outlined(() => { px.ellipse(11, 46, 9.6, 7.6, '#f0a0ae'); px.ellipse(16, 52, 5, 4, '#f0a0ae'); }); px.ellipse(8, 42, 4, 2, '#ffc9d2'); for (const [a, b, c, d] of [[4, 46, 8, 48], [8, 48, 11, 45], [11, 45, 15, 47], [6, 51, 10, 52], [13, 41, 16, 43]]) px.line(a, b, c, d, '#cc7486');
+    px.outlined(() => px.poly([[91, 36], [99, 36], [99, 48], [106, 51], [109, 55], [109, 58], [90, 58], [89, 53], [91, 48]], SK)); px.poly([[91, 36], [93, 36], [93, 48], [91, 53], [89, 53], [91, 48]], SK1);
     return;
   }
   if (scene === 3) {
@@ -99,16 +102,16 @@ export function draw(scene, t, px) {
     px.rect(0, 0, 107, 61, BG); leg(); const off = E(0.06, 0.28), fire = E(0.36, 0.64), wake = E(0.26, 0.42);
     nerve(LEG, wake > 0.98 ? 2 : 0.44 + 0.56 * wake, 3);
     if (off < 1) over(R(116 * off));
-    const S = [[96, 20], [92, 40], [90, 28], [97, 10], [80, 34], [98, 32], [84, 45], [87, 17], [72, 30], [102, 44]], n = R(S.length * fire); for (let i = 0; i < n; i++) star(S[i][0], S[i][1], 3.2 + 0.9 * Math.sin(sec * 5 + i * 1.7));
+    const S = [[86, 14], [103, 26], [80, 23], [103, 12], [84, 46], [101, 43], [92, 4]], n = R(S.length * fire); for (let i = 0; i < n; i++) star(S[i][0], S[i][1], 3.4 + 0.9 * Math.sin(sec * 5 + i * 1.7));
     if (fire > 0.6) beads(LEG, 0.8, 0, 5, 0.4);
     return;
   }
   if (scene === 4) {
     // blood comes back down the leg beside the nerve, and the sparks die away
     px.rect(0, 0, 107, 61, BG); leg(); const V = [[-4, 38], [22, 39], [50, 40], [76, 39], [90, 42], [96, 36], [98, 24], [99, 15]], at = along(V), go = E(0.06, 0.46), n = 140;
-    px.outlined(() => { for (let i = 0; i <= n; i++) { const [x, y] = at(i / n), w = i / n < go ? 5 : 2; px.rect(R(x) - 1, R(y - w / 2), 2, w, i / n < go ? BLOOD : '#c49a8d'); } }); for (let i = 0; i <= n * go; i++) { const [x, y] = at(i / n); px.set(R(x), R(y - 2), BLOOD1); px.set(R(x), R(y + 2), BLOOD2); }
-    for (let k = 0; k < 8; k++) { const f = (k / 8 + sec * 0.16) % 1; if (f < go - 0.03) { const [x, y] = at(f); px.ellipse(R(x), R(y), 2, 1.2, BLOOD2); px.rect(R(x) - 1, R(y), 2, 1, BLOOD1); } }
-    nerve(LEG, 2, 3); const S = [[93, 18], [90, 29], [97, 9], [80, 31], [101, 30], [84, 45], [87, 16], [71, 27]], left = R(S.length * (1 - E(0.5, 0.84))); for (let i = 0; i < left; i++) star(S[i][0], S[i][1], 3.2 + 0.7 * Math.sin(sec * 5 + i * 1.7));
+    px.outlined(() => { for (let i = 0; i <= n; i++) { const [x, y] = at(i / n), w = i / n < go ? 5 : 2; px.rect(R(x) - 1, R(y - w / 2), 2, w, BLOOD); } }); for (let i = 0; i <= n * go; i++) { const [x, y] = at(i / n); px.set(R(x), R(y - 2), BLOOD1); px.set(R(x), R(y + 2), BLOOD2); }
+    for (let k = 0; k < 8; k++) { const f = (k / 8 + sec * 0.16) % 1; if (f < go - 0.03) { const [x, y] = at(f); px.rect(R(x) - 1, R(y), 3, 1, BLOOD1); } }
+    nerve(LEG, 2, 3); const S = [[86, 14], [80, 23], [103, 12], [84, 47], [92, 4]], left = R(S.length * (1 - E(0.5, 0.84))); for (let i = 0; i < left; i++) star(S[i][0], S[i][1], 3.2 + 0.7 * Math.sin(sec * 5 + i * 1.7));
     if (left < 1) beads(LEG, 0, 1, 5, 0.16);
     return;
   }
@@ -116,8 +119,8 @@ export function draw(scene, t, px) {
   px.rect(0, 0, 107, 61, BG); px.rect(0, 54, 107, 7, '#b98a55'); px.rect(0, 54, 107, 1, '#cfa06a'); const down = E(0.6, 0.74), left = R(6 * (1 - E(0.2, 0.6))), sh = t < 0.6 ? 3 * Math.sin(sec * 8) : 0;
   const kx = 58, ky = R(39 - 0 * down), fx = R(76 - 16 * down + sh), fy = R(43 + 7 * down);
   px.outlined(() => px.poly([[41, 34], [50, 34], [48, 51], [41, 51]], SHO)); px.rect(41, 35, 2, 16, SHO1); px.outlined(() => px.poly([[40, 50], [48, 50], [48, 54], [36, 54], [36, 52]], SK));
-  px.outlined(() => { px.poly([[48, 33], [57, 33], [kx + 3, ky + 1], [fx - 1, fy - 5], [fx - 4, fy + 1], [kx - 6 + 3 * down, ky + 5]], SHO); }); 
-  px.outlined(() => px.poly([[fx - 4, fy - 3], [fx + 1, fy - 4], [fx + 6, fy - 1], [fx + 9, fy + 1], [fx + 9, fy + 4], [fx - 4, fy + 4]], SK)); px.rect(fx + 7, fy + 1, 2, 1, NAIL);
+  if (down > 0.9) { px.outlined(() => px.poly([[50, 34], [58, 34], [58, 51], [51, 51]], SHO)); px.outlined(() => px.poly([[51, 50], [59, 50], [63, 52], [63, 54], [51, 54]], SK)); } else px.outlined(() => { px.poly([[48, 33], [57, 33], [kx + 3, ky + 1], [fx - 1, fy - 5], [fx - 4, fy + 1], [kx - 6 + 3 * down, ky + 5]], SHO); }); 
+  if (down <= 0.9) px.outlined(() => px.poly([[fx - 6, fy - 3], [fx + 1, fy - 4], [fx + 6, fy - 1], [fx + 9, fy + 1], [fx + 9, fy + 4], [fx - 6, fy + 3]], SK));
   px.outlined(() => { px.poly([[41, 17], [57, 17], [58, 36], [40, 36]], TOP); }); px.rect(41, 18, 3, 17, TOP1); px.rect(55, 18, 2, 17, TOP2);
   px.outlined(() => { px.poly([[41, 18], [36, 21], [29, 27], [31, 30], [40, 27]], TOP); px.poly([[57, 18], [62, 21], [70, 25], [69, 28], [57, 27]], TOP); }); px.outlined(() => { px.ellipse(28, 29, 2.4, 2.4, SK); px.ellipse(71, 27, 2.4, 2.4, SK); });
   head(49, 9, t > 0.6 ? 1 : -1);

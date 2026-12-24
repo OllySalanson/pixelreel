@@ -18,6 +18,9 @@ export function draw(scene, t, px) {
   const BR = '#f0a0ae', BR1 = '#ffc9d2', BR2 = '#cc7486', V = '#d8433c', V1 = '#ff8a7a', V2 = '#9d2a2a', ICE = '#fff1d6', ICE1 = '#ffffff', ICE2 = '#e8cfa2', CONE = '#e0a052', CONE2 = '#b97a34', COLD = '#4fb4e0', COLD1 = '#a8e0f7', PAIN = '#ffd23e', ALARM = '#e0443f', WARM = '#ff8a1c';
   const TOP = '#6a55b5', MILK = '#f7b7c8', MILK1 = '#ffd9e3', SL = '#5fd0e8', SL1 = '#b4f0fa';
 
+  /** The same tools, drawing dy rows lower. */
+  function lower(p, dy) { return { ...p, rect: (x, y, w, h, c) => p.rect(x, y + dy, w, h, c), ellipse: (x, y, a, b, c) => p.ellipse(x, y + dy, a, b, c), poly: (P, c) => p.poly(P.map(([x, y]) => [x, y + dy]), c), line: (x, y, a, b, c, w) => p.line(x, y + dy, a, b + dy, c, w), set: (x, y, c) => p.set(x, y + dy, c), outlined: (f, c) => p.outlined(f, c) }; }
+
   // ---------- a head cut down the middle, looking to the left: the brain, the mouth, the tongue and the throat ----------
   // o.vessel: how wide the brain's blood vessels are (1 as usual); o.cold: how chilled the back of the throat is; o.tongue: how far up it presses
   function head(o = {}) {
@@ -32,7 +35,7 @@ export function draw(scene, t, px) {
     for (const [x, y, r, a, b] of [[52, 17, 5, 0.2, 2.6], [61, 19, 5, 3.4, 6], [70, 15, 5, 0.4, 2.8], [79, 18, 4, 3.3, 5.9], [66, 25, 4, 0.2, 2.6], [57, 25, 3.4, 3.6, 6], [81, 27, 4, 0.4, 2.8]]) for (let k = 0; k <= 12; k++) { const g = a + (b - a) * k / 12; px.set(R(x + r * Math.cos(g)), R(y + r * 0.8 * Math.sin(g)), BR2); }
     // the mouth, the nose above it, the throat going down
     px.outlined(() => { px.poly([[37, 41], [44, 38], [56, 37], [66, 38], [71, 42], [72, 50], [72, 63], [63, 63], [63, 54], [58, 50], [44, 50 + open], [38, 46 + open]], IN); }, IN2); px.poly([[44, 39], [56, 38], [66, 39], [71, 43], [71, 45], [66, 41], [56, 40], [44, 41]], IN1);
-    px.outlined(() => px.poly([[33, 32], [42, 28], [58, 28], [68, 32], [70, 37], [66, 36], [56, 33], [42, 34], [34, 34]], IN), IN2);
+    px.outlined(() => px.poly([[33, 33], [42, 31], [58, 31], [67, 33], [69, 36], [56, 34], [42, 35], [34, 35]], '#7a2c38'), IN2);
     const u = o.tongue ?? 0; px.outlined(() => px.poly([[42, 49 + open - 3 * u], [46, 45 + open - 7 * u], [54, 43 - 3.6 * u], [61, 45 - 3 * u], [64, 51], [62, 57], [56, 53], [46, 52 + open]], TON), IN2); px.poly([[45, 46.6 + open - 7 * u], [54, 44 - 3.6 * u], [60, 46 - 3 * u], [54, 46 - 3 * u], [47, 48 + open - 6 * u]], TON1);
     px.outlined(() => { px.rect(39, 40, 3, 4, TOOTH); px.rect(39, 47 + open, 3, 3, TOOTH); });
     // an eye, a brow, an ear left out: it is a cut
@@ -41,7 +44,7 @@ export function draw(scene, t, px) {
     if (w) vessels(w); if (o.nerve !== undefined) nerve(o.nerve);
   }
   // the blood vessel in the roof of the mouth and down the back of it; the nerve that goes from there to the forehead
-  const VES = [[43, 37], [50, 36], [58, 36], [66, 37], [71, 40], [74, 46], [74, 63]], NER = [[70, 38], [73, 33], [68, 27], [57, 25], [47, 20], [40, 13]];
+  const VES = [[48, 38], [58, 37], [66, 38], [71, 41], [74, 47], [74, 70]], NER = [[71, 39], [74, 34], [69, 30], [58, 29], [46, 28], [42, 22], [41, 14]];
   function vessels(w) { const wide = Math.max(1, R(3 * w)); px.outlined(() => { for (let k = 1; k < VES.length; k++) px.line(...VES[k - 1], ...VES[k], V, wide); }, wide > 1 ? K : V2); if (wide > 1) for (let k = 1; k < VES.length; k++) px.line(VES[k - 1][0], VES[k - 1][1] - 1, VES[k][0], VES[k][1] - 1, V1, 1); }
   function nerve(on, c = ALARM) { px.outlined(() => { for (let k = 1; k < NER.length; k++) px.line(...NER[k - 1], ...NER[k], PAIN, 2); }); if (on > 0) for (let q = 0; q < 5; q++) { const f = (q / 5 + sec * 0.45) % 1; if (f > on) continue; const g = f * (NER.length - 1), i = Math.min(NER.length - 2, Math.floor(g)); px.ellipse(R(NER[i][0] + (NER[i + 1][0] - NER[i][0]) * (g - i)), R(NER[i][1] + (NER[i + 1][1] - NER[i][1]) * (g - i)), 1.6, 1.6, c); } }
   function snow(x, y, r, c = COLD) { for (let k = 0; k < 3; k++) { const a = k * Math.PI / 3 + 0.5; px.line(R(x - r * Math.cos(a)), R(y - r * Math.sin(a)), R(x + r * Math.cos(a)), R(y + r * Math.sin(a)), c); } px.set(R(x), R(y), '#ffffff'); }
@@ -54,57 +57,58 @@ export function draw(scene, t, px) {
     // a scoop goes to the back of the throat, and the vessels round the brain go thin
     px.rect(0, 0, 107, 61, BG); px.rect(0, 0, 107, 17, '#7a3b63');
     const go = E(0.06, 0.3), chill = E(0.28, 0.42), tight = E(0.4, 0.54), wide = E(0.62, 0.74), hurt = E(0.72, 0.82); down(17, () => { head({ open: 2, cold: chill * (1 - wide), vessel: 1 - 0.67 * tight + 1.2 * wide, nerve: hurt, eye: hurt > 0.5 ? 'ow' : '' }); if (go < 0.98) lump(go * 0.76); });
-    if (hurt > 0.4) { zig(40, 18, 0.9); zig(33, 27, 0.9); }
-    px.rect(0, 0, 107, 17, '#7a3b63'); if (go < 0.4) cone(14, 36, 0); else cone(14, 36, 5);
+    if (hurt > 0.4) { zig(35, 20, 0.9); zig(28, 28, 0.9); }
+    px.rect(0, 0, 107, 17, '#7a3b63'); cone(13, go < 0.4 ? 40 : 36, go < 0.4 ? 1 : 5);
     return;
   }
-  // everything paintIn draws, moved down so that its top is at row by, and made a little smaller to fit
+  // everything paintIn draws, made smaller and set below the title
   function down(by, paintIn) {
-    const back = []; for (let j = 0; j < 61; j++) for (let i = 0; i < 107; i++) back.push(px.get(i, j)); px.rect(0, 0, 107, 61, '#010203'); paintIn(); const now = []; for (let j = 0; j < 61; j++) for (let i = 0; i < 107; i++) now.push(px.get(i, j));
-    const s = 61 / (61 - by); for (let j = 0; j < 61; j++) for (let i = 0; i < 107; i++) { let c = back[j * 107 + i]; if (j >= by) { const a = Math.round(62 + (i - 62) * s), b = Math.round((j - by) * s); if (a >= 0 && a < 107 && b < 61) { const q = now[b * 107 + a]; if (q !== '#010203') c = q; } } px.set(i, j, c); }
+    const back = []; for (let j = 0; j < 61; j++) for (let i = 0; i < 107; i++) back.push(px.get(i, j)); const flat = px; flat.rect(0, 0, 107, 61, '#010203'); px = lower(flat, 5); paintIn(); px = flat; const now = []; for (let j = 0; j < 61; j++) for (let i = 0; i < 107; i++) now.push(px.get(i, j));
+    const s = 61 / (60 - by); for (let j = 0; j < 61; j++) for (let i = 0; i < 107; i++) { let c = back[j * 107 + i]; if (j > by) { const a = Math.round(62 + (i - 62) * s), b = Math.round((j - by - 1) * s); if (a >= 0 && a < 107 && b < 61) { const q = now[b * 107 + a]; if (q !== '#010203') c = q; } } px.set(i, j, c); }
   }
   if (scene === 1) {
     px.rect(0, 0, 107, 61, BG); const go = E(0.04, 0.46), chill = E(0.42, 0.56), al = E(0.6, 0.8); head({ open: 3, cold: chill, vessel: 0 });
     lump(go * 0.76, 1.1);
-    // the nerve, and the alarm running up it
-    nerve(al); if (al > 0) { const r = 1 + 0.1 * Math.sin(sec * 6); px.outlined(() => { for (let k = 0; k < 4; k++) { const a = k * Math.PI / 4, q = (k % 2 ? 4 : 6.5) * al * r; px.line(R(69 - q * Math.cos(a)), R(19 - q * Math.sin(a)), R(69 + q * Math.cos(a)), R(19 + q * Math.sin(a)), ALARM, 2); } }); }
-    if (chill > 0.5) { snow(80, 47, 3); snow(77, 56, 2.4); }
+    // the nerve, and the alarm that starts where the cold is and runs up it
+    nerve(al); if (al > 0) { const r = 1 + 0.1 * Math.sin(sec * 6); px.outlined(() => { for (let k = 0; k < 4; k++) { const a = k * Math.PI / 4, q = (k % 2 ? 4 : 6.5) * al * r; px.line(R(75 - q * Math.cos(a)), R(41 - q * Math.sin(a)), R(75 + q * Math.cos(a)), R(41 + q * Math.sin(a)), ALARM, 2); } }); }
+    if (chill > 0.5) { snow(67, 54, 3); snow(57, 40, 2.4); }
     if (go < 0.3) cone(13, 34); else cone(13, 34, 5);
     return;
   }
   // ---------- the lining of the mouth, close to and cut through: a vessel just under it, and the ice cream lying on it (ice: how far it has gone) ----------
-  const CY = 37;
-  function vessel(gap, speed, ice, many = 18) {
-    px.rect(0, 0, 107, 61, '#e8959b'); px.rect(0, 0, 107, 9, '#8f3641'); px.rect(0, 9, 107, 3, '#f7bcc0'); px.rect(0, 9, 107, 1, K); for (let i = 0; i < 22; i++) px.rect((i * 31 + 5) % 104, 14 + (i * 17) % 45, 3, 1, '#d67a83');
-    const gone = R(-122 * ice); if (ice < 1) { px.outlined(() => { px.rect(gone - 4, -6, 108, 13, ICE); px.ellipse(gone + 103, 0, 9, 7, ICE); for (let k = 0; k < 7; k++) px.ellipse(gone + 6 + k * 16, 5, 8, 3.4, ICE); }); px.rect(gone + 2, 0, 90, 2, ICE1); for (let k = 0; k < 5; k++) snow(gone + 12 + k * 21, 14, 2.4); }
+  const CY = 39;
+  function vessel(gap, speed, ice) {
+    const many = 20;
+    px.rect(0, 0, 107, 61, '#e8959b'); px.rect(0, 0, 107, 13, BG); px.rect(0, 13, 107, 3, '#f7bcc0'); px.rect(0, 13, 107, 1, K); for (let i = 0; i < 22; i++) px.rect((i * 31 + 5) % 104, 18 + (i * 17) % 42, 3, 1, '#d67a83');
+    const gone = R(-124 * ice); if (ice < 1) { px.outlined(() => { px.rect(gone - 4, -6, 104, 14, ICE); px.ellipse(gone + 100, 2, 10, 9, ICE); for (let k = 0; k < 6; k++) px.ellipse(gone + 8 + k * 18, 8, 10, 4.4, ICE); }); for (let k = 0; k < 6; k++) { px.ellipse(gone + 5 + k * 18, 4, 6, 2, ICE1); px.rect(gone + 6 + k * 18, 10, 8, 1, ICE2); } for (let k = 0; k < 5; k++) snow(gone + 10 + k * 21, 18, 2.4); if (ice < 0.02) px.label('ice cream', 53, 6); }
     const h = (x) => { const d = Math.abs(x - 53) / 46; return gap[0] + (gap[1] - gap[0]) * Math.max(0, 1 - d * d); };
     px.outlined(() => { for (let x = -1; x < 108; x++) { const g = h(x); px.rect(x, R(CY - g - 4), 1, R(2 * g + 8), '#c9525c'); } }); for (let x = 0; x < 107; x++) { const g = h(x); px.rect(x, R(CY - g), 1, R(2 * g), '#7d1f28'); px.rect(x, R(CY - g - 3), 1, 1, '#f08c93'); px.set(x, R(CY - g), K); px.set(x, R(CY + g), K); }
-    for (let k = 0; k < many; k++) { const f = ((k * 0.0557 + sec * speed) % 1 + 1) % 1, x = -6 + 119 * f, g = h(x), lane = ((k * 7) % 5 - 2) / 2.4, y = CY + lane * Math.max(0, g - 3.4); if (g < 3.2 && k % 3) continue; const r = Math.min(3.4, Math.max(1.6, g - 1)); px.outlined(() => px.ellipse(R(x), R(y), r, r * 0.78, V), V2); px.ellipse(R(x) - 0.4, R(y) - 0.4, r * 0.45, r * 0.3, V1); }
+    for (let k = 0; k < many; k++) { const f = ((k / many + sec * speed) % 1 + 1) % 1, x = -6 + 119 * f, g = h(x), lane = ((k * 7) % 5 - 2) / 2.4, y = CY + lane * Math.max(0, g - 3.4); if (g < 3.2 && k % 3) continue; const r = Math.min(3.2, Math.max(1.6, g - 1)); px.outlined(() => px.ellipse(R(x), R(y), r, r * 0.78, V), V2); px.ellipse(R(x) - 0.4, R(y) - 0.4, r * 0.45, r * 0.3, V1); }
   }
   function arrows(out, g) {   // squeezing in from both sides, or springing out: g is how wide the vessel is in the middle
-    for (const x of [36, 53, 70]) for (const s of [-1, 1]) { const wall = CY + s * (g + 6), edge = s < 0 ? 14 : 59, from = out ? CY + s * (g - 4) : edge, to = out ? CY + s * (g + 9) : wall, d = Math.sign(to - from), len = Math.abs(to - from); if (len < 6) continue;
+    for (const x of [36, 53, 70]) for (const s of [-1, 1]) { const wall = CY + s * (g + 6), edge = s < 0 ? 18 : 60, from = out ? CY + s * (g - 4) : edge, to = out ? CY + s * (g + 9) : wall, d = Math.sign(to - from), len = Math.abs(to - from); if (len < 6) continue;
       px.outlined(() => { for (let i = 0; i < len - 4; i++) px.rect(x - 1, R(from + d * i), 3, 1, '#ffffff'); for (let i = 0; i < 5; i++) px.rect(x - i, R(to - d * i), 2 * i + 1, 1, '#ffffff'); }); }
   }
-  if (scene === 2) { const q = E(0.2, 0.62), g = 11 - 8.6 * q; vessel([11 - 5 * q, g], 0.22 - 0.1 * q, 0); if (q > 0) arrows(false, g); return; }
-  if (scene === 3) { const off = E(0.04, 0.24), q = E(0.28, 0.5), g = 2.4 + 9.6 * q; vessel([6 + 6 * q, g], 0.12 + 0.3 * q, off, 18 + R(8 * q)); if (q > 0.1) arrows(true, g); return; }
+  if (scene === 2) { const q = E(0.2, 0.62), g = 10 - 7.6 * q; vessel([10 - 4 * q, g], 0.22 - 0.1 * q, 0); if (q > 0) arrows(false, g); return; }
+  if (scene === 3) { const off = E(0.04, 0.24), q = E(0.28, 0.5), g = 2.4 + 9 * q; vessel([6 + 5.4 * q, g], 0.12 + 0.3 * q, off); if (q > 0.1) arrows(true, g); return; }
   if (scene === 4) {
     // the vessels swell over the brain, and it aches across the forehead: the brain itself is unhurt
-    px.rect(0, 0, 107, 61, BG); const w = E(0.06, 0.26), run = E(0.3, 0.6), ache = E(0.5, 0.72), th = 1 + 0.1 * Math.sin(sec * 5) * w; head({ open: 1, vessel: (0.4 + 1.5 * w) * th, nerve: run, eye: ache > 0.3 ? 'ow' : '' });
+    px.rect(0, 0, 107, 61, BG); const w = E(0.06, 0.26), run = E(0.3, 0.6), ache = E(0.5, 0.72), th = 1 + 0.1 * Math.sin(sec * 5) * w; head({ open: 1, vessel: (0.4 + 1.1 * w) * th, nerve: run, eye: ache > 0.3 ? 'ow' : '' });
     if (ache > 0) { const r = 1 + 0.08 * Math.sin(sec * 5), n = R(3 * ache); if (n > 0) zig(26, 1, r); if (n > 1) zig(15, 8, r); if (n > 2) zig(24, 15, r * 0.9); }
     return;
   }
   if (scene === 5) {
     // the three worst, and the throat one big gulp of them goes down
     px.rect(0, 0, 107, 61, BG); px.rect(0, 55, 107, 6, '#c98f52'); px.rect(0, 55, 107, 1, '#e6b67c');
-    const suck = E(0.4, 0.8), glass = (x, w, c, c1, level, slush) => { px.outlined(() => px.poly([[x - w, 14], [x + w, 14], [x + w - 5, 55], [x - w + 5, 55]], '#e8f7fb')); const top = R(18 + 34 * level); px.poly([[x - w + 2 + (top - 14) * 0.1, top], [x + w - 2 - (top - 14) * 0.1, top], [x + w - 6, 53], [x - w + 6, 53]], c); px.rect(R(x - w + 3 + (top - 14) * 0.1), top, R(2 * w - 6 - (top - 14) * 0.2), 2, c1); if (slush) for (let i = 0; i < 26; i++) { const y = top + 3 + (i * 7) % 34, xx = x - 9 + (i * 11) % 19; if (y < 52) px.rect(xx, y, 2, 2, i % 2 ? SL1 : '#ffffff'); } px.rect(x - w + 3, 17, 1, 34, '#ffffff'); };
-    glass(27, 17, MILK, MILK1, suck * 0.6, false); if (suck < 0.5) px.outlined(() => { px.ellipse(22, 14 + 14 * suck, 7, 5, ICE1); px.ellipse(32, 14 + 14 * suck, 6, 4, ICE1); px.ellipse(27, 8 + 14 * suck, 3, 3, ALARM); });
+    const suck = E(0.4, 0.8), glass = (x, w, c, c1, level, slush) => { px.outlined(() => px.poly([[x - w, 14], [x + w, 14], [x + w - 5, 55], [x - w + 5, 55]], '#e8f7fb')); const top = R(18 + 34 * level); px.poly([[x - w + 2 + (top - 14) * 0.1, top], [x + w - 2 - (top - 14) * 0.1, top], [x + w - 6, 53], [x - w + 6, 53]], c); px.rect(R(x - w + 3 + (top - 14) * 0.1), top, R(2 * w - 6 - (top - 14) * 0.2), 2, c1); if (slush) { px.ellipse(x, top + 1, w - 5, 4, SL1); for (let i = 0; i < 46; i++) { const y = top - 1 + (i * 7) % 36, xx = x - 11 + R(11 + 11 * Math.sin(i * 7.3)); if (y < 52 && Math.abs(xx - x) < w - 5) { px.rect(xx, y, 2, 2, i % 3 ? '#ffffff' : SL1); px.set(xx + 1, y + 1, '#3fb4d0'); } } } px.rect(x - w + 3, 17, 1, 34, '#ffffff'); };
+    glass(27, 17, MILK, MILK1, suck * 0.6, false); { const c = 16 + 20 * suck; px.outlined(() => { px.ellipse(22, c, 7, 5, ICE1); px.ellipse(31, c, 6, 4, ICE1); px.ellipse(26, c - 6, 3, 3, ALARM); }); }
     glass(80, 17, SL, SL1, suck * 0.6, true);
     for (const [x, c] of [[36, '#e0443f'], [89, '#2f8f83']]) { px.outlined(() => px.poly([[x - 1, 0], [x + 3, 0], [x - 5, 50], [x - 9, 50]], '#ffffff')); for (let k = 0; k < 6; k++) { const y = 3 + k * 8 - (suck > 0 && suck < 1 ? (sec * 14) % 8 : 0); if (y > 0) px.poly([[x - 1 - y * 0.16, y], [x + 3 - y * 0.16, y], [x + 2.4 - y * 0.16, y + 3], [x - 1.6 - y * 0.16, y + 3]], c); } }
     for (const [x, y, d] of [[53, 14, 0], [53, 30, 1.4], [6, 24, 2], [101, 26, 3], [53, 46, 4]]) snow(x, y + Math.sin(sec * 1.4 + d), 3);
     return;
   }
   // the tongue pressed to the roof of the mouth warms it, and the ache goes
-  px.rect(0, 0, 107, 61, BG); const up = E(0.4, 0.58), ease = E(0.62, 0.84); head({ open: 1, tongue: up, cold: 1 - ease, vessel: 1.9 - 0.9 * ease, nerve: ease < 0.75 ? 1 : 0, eye: ease < 0.6 ? 'ow' : '' });
+  px.rect(0, 0, 107, 61, BG); const up = E(0.4, 0.58), ease = E(0.62, 0.84); head({ open: 1, tongue: up, cold: 1 - ease, vessel: 1.6 - 0.6 * ease, nerve: ease < 0.75 ? 1 : 0, eye: ease < 0.6 ? 'ow' : '' });
   if (ease < 0.75) { const k = 1 - ease * 0.6; zig(26, 1, k); if (ease < 0.4) { zig(15, 8, k); zig(24, 15, k * 0.9); } }
-  if (up > 0.5) for (let k = 0; k < 4; k++) for (let i = 0; i < 6; i++) px.rect(R(46 + k * 6 + 1.2 * Math.sin(i * 0.9 - sec * 4)), R(38 - i), 1, 1, WARM);
+  if (up > 0.5) for (let k = 0; k < 3; k++) { const x = 49 + k * 5, y = R(42 + 0.8 * Math.sin(sec * 3 + k)); px.rect(x, y, 1, 5, WARM); px.rect(x - 1, y + 1, 3, 1, WARM); }
 }
