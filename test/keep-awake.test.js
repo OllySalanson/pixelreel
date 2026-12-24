@@ -374,6 +374,24 @@ describe('a reel left part read to the copy that takes over', () => {
   });
 });
 
+describe('a reel whose voice is done as another copy takes over', () => {
+  it('is left to that one once it is written down that its video is due, however slow that is', async () => {
+    const store = new DiskStore(join(tmp, 'slow')), scenes = ['Boil the kettle.', 'Pour it over the tea.'].map((say) => ({ title: 'Tea', caption: say, say, picture: { type: 'big', text: 'TEA' } }));
+    let read, reading;
+    const told = new Promise((ok) => { read = ok; }), begun = new Promise((ok) => { reading = ok; });
+    const slow = Object.assign(new DiskStore(join(tmp, 'slow')), { put: async (key, bytes) => { await wait(200); return store.put(key, bytes); } }), video = async (_dir, out) => writeFileSync(out, 'an mp4');
+    const first = new Reels({ store: slow, picture: fakePicture, record: async (...given) => { reading(); await told; await fakeRecord(...given); }, video }), second = new Reels({ store, picture: fakePicture, record: fakeRecord, video });
+    const { id } = await first.create({ format: 'pixelreel/1', title: 'Tea', scenes });
+    await begun;
+    const done = first.stop((left) => second.pickUp(left));
+    read();
+    await done;
+    await first.passed();
+    await second.idle();
+    assert.equal((await second.status(id)).video, 'ready');
+  });
+});
+
 describe('which copy has the place of which', () => {
   it('is said by when each began, and by its release where a late one of an earlier release asks', async () => {
     const at = 1_000_000_000, minute = 60_000;

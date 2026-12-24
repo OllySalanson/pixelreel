@@ -1739,10 +1739,11 @@ export class Reels {
     this.next();
   }
 
-  /** Leaves `job` to the copy that takes over, where there is one to ask (stop()). */
+  /** Leaves `job` to the copy that takes over, where there is one to ask (stop()): once what is being written of the reel's status is, as a video is lined up before it says that one is due. */
   pass(job) {
-    if (!this.passOn) return;
-    const asked = this.during('a reel left to the next copy', Promise.resolve(this.passOn(job.id)).catch((err) => this.log(`${job.id} could not be left to the next copy: ${err.stack ?? err}`)).then(() => { this.passing.delete(asked); }));
+    const { passOn } = this;
+    if (!passOn) return;
+    const asked = this.during('a reel left to the next copy', Promise.resolve(this.turns.get(job.id)).then(() => passOn(job.id)).catch((err) => this.log(`${job.id} could not be left to the next copy: ${err.stack ?? err}`)).then(() => { this.passing.delete(asked); }));
     this.passing.add(asked);
   }
 
