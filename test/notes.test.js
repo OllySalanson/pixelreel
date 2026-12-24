@@ -5,7 +5,7 @@ import { describe, it, mock } from 'node:test';
 import { DOCX_TYPE, GivenError, HOUR_SAYS, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, TEXT_MAX } from '../site/js/given.js';
 import { keepWords, SIGN_IN_KEEP_MS, WANTED } from '../site/js/unsent.js';
 import { INSTEAD_LINK } from '../site/js/watch.js';
-import { peekOf, riseOf, FINISH_MOST, QUIET_MOST, sentFile, ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, failedSays, KEPT_SAYS, READY_TITLE, FILE_SAYS, fitIn, FILES_SAY, grownTo, keptAs, linkCameIn, linkLook, linkName, loneLink, MORE_MS, moreAbout, MOST_LINES, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, PAUSED_HREF, pausedLink, READY_LINK, readyHref, readNotes, rememberPassed, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn, dropWanted, keepWanted, takeWanted, broughtOn, keepShort } from '../site/js/notes.js';
+import { peekOf, riseOf, standsOver, FINISH_MOST, QUIET_MOST, sentFile, ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, failedSays, KEPT_SAYS, READY_TITLE, FILE_SAYS, fitIn, FILES_SAY, grownTo, keptAs, linkCameIn, linkLook, linkName, loneLink, MORE_MS, moreAbout, MOST_LINES, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, PAUSED_HREF, pausedLink, READY_LINK, readyHref, readNotes, rememberPassed, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn, dropWanted, keepWanted, takeWanted, broughtOn, keepShort } from '../site/js/notes.js';
 import { MORE_SAYS } from '../site/js/given.js';
 import { FORGOTTEN } from '../site/js/unsent.js';
 import { printed } from './printed.js';
@@ -624,6 +624,10 @@ describe('the button that makes the reel, above a phone\'s keyboard', () => {
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
     assert.match(notes, /if \(told !== before\) \{ raise\(\); if \(told\) makeInSight\(\{ grew: true \}\); \}/, 'as soon as it is said, and not again with each letter');
     assert.match(notes, /if \(!urgent \|\| Date\.now\(\) < heldUntil\) return;/, 'a press on it holds it still');
+    // the keyboard put away first, 999 has gone home and the gold button is under the finger: their reel was made (24 Dec 2026, a real phone)
+    assert.equal(standsOver({ top: 146, bottom: 400 }, { top: 208, bottom: 256 }), true);
+    assert.equal(standsOver({ top: 342, bottom: 777 }, { top: 271, bottom: 326 }), false, 'on a bigger phone it stands under the button, which goes on working');
+    assert.match(notes, /if \(e\.detail && Date\.now\(\) - leftKey < JUST_LEFT_MS\)/, 'a finger\'s press, never Enter\'s');
   });
   it('keeps the button in sight on a computer when a pasted paragraph grows the line past the foot of the screen', () => {
     // flow round of 16 Dec 2026, Aisha: a shop's paragraph pasted in at 1366 by 650 left Make it at 643 to 687

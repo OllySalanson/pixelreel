@@ -4,7 +4,7 @@
   keyboard was over both. Now the same card comes up over the button and stands on the keyboard's edge, as far as its first number, and for a child as far as Childline's where there is room. It goes
   back to its place as the keyboard goes.
 - **It is told once, and it can be pressed.** It is one card moved, not a second one, for somebody who listens to the page. A touch holds it still, so 999 does not go from under the finger as the
-  keyboard shuts.
+  keyboard shuts. And if the keyboard is put away first, the gold button under where 999 stood hears no finger for a second: a real phone showed their reel being made instead.
 - **Words in fancy dress are read as they look.** "I want to die" in curly letters, or with a space after each letter, had nothing. So had "my mum is on fire", and "my wardrobe of clothes is on
   fire" was told to stop, drop and roll.
 - The power company's page that says 105 has moved, and is read at its new address.
