@@ -746,16 +746,24 @@ describe('the reels service', () => {
     assert.equal(made, 1, 'a made video is not made again');
   });
 
-  it('draws a reel\'s own picture the first time it is asked for, and keeps it with the reel', async () => {
-    let drawn = 0;
-    const reels = new Reels({ store: freshStore(), record: () => new Promise(() => {}), video: fakeVideo, picture: async (raw) => { drawn++; return fakePicture(raw); } });
+  it('draws a reel\'s own picture the first time it is asked for, and keeps it with the reel once its length is known', async () => {
+    const drawn = [];
+    let letGo;
+    const held = new Promise((ok) => { letGo = ok; });
+    const reels = new Reels({ store: freshStore(), record: async (dir) => { await held; return fakeRecord(dir); }, video: fakeVideo, picture: async (raw, { seconds }) => { drawn.push(seconds); return fakePicture(raw); } });
     const { id } = await reels.create(tea);
     assert.equal(String(await reels.card(id)), 'picture of Tea', 'before the voice is recorded: a link is often sent at once');
+    await reels.card(id);
+    assert.deepEqual(drawn, [null], 'drawn once, however many ask');
+    assert.equal(await reels.store.get(`reels/${id}/link.png`), null, 'and that one is not kept with the reel, as it cannot say how long it lasts');
+    letGo();
+    await reels.idle();
+    await reels.card(id);
     assert.equal(String(await reels.card(id)), 'picture of Tea');
-    assert.equal(drawn, 1, 'a drawn picture is not drawn again');
+    assert.deepEqual(drawn, [null, (await reels.status(id)).seconds], 'a drawn picture is not drawn again');
     assert.equal(await reels.card('AAAAAAAAAAAAAAAAAAAAAA'), null, 'no reel, no picture');
     await reels.remove(id);
-    assert.equal(await reels.store.get(`reels/${id}/card.png`), null, 'it goes when the reel does');
+    assert.equal(await reels.store.get(`reels/${id}/link.png`), null, 'it goes when the reel does');
     assert.equal(await reels.card(id), null);
   });
 
@@ -765,7 +773,7 @@ describe('the reels service', () => {
     const { id } = await reels.create(tea);
     assert.equal(await reels.card(id), null);
     assert.match(said.join('\n'), /its picture could not be drawn: Error: no canvas/);
-    assert.equal(await reels.store.get(`reels/${id}/card.png`), null);
+    assert.equal(await reels.store.get(`reels/${id}/link.png`), null);
   });
 
   it('waits for the voice before making a video', async () => {
@@ -2012,13 +2020,13 @@ describe('the service over HTTP', async () => {
     }
   });
 
-  it("names who reads a reel under its link in a message, when it is not Peter", async () => {
+  it("says under a reel's link what it is and that it is free, whoever reads it", async () => {
     reels.narrators.push('anna');
     try {
       const { id } = await reels.create({ format: 'pixelreel/1', title: 'Owls', scenes: [{ title: 'Hoot', caption: 'Owls hoot at night.' }] }, { narrator: 'anna' });
       const html = await (await fetch(`${local}/r/${id}`)).text();
       for (const meta of ['name="description"', 'property="og:description"']) {
-        assert.ok(html.includes(`<meta ${meta} content="A pixel reel: a short cartoon with a warm voice. Press Play, and Anna will read it to you.">`), meta);
+        assert.ok(html.includes(`<meta ${meta} content="Press to watch. Free, and no need to sign in.">`), `${meta}: what somebody sent it wants to know, and nobody they have never heard of. Nothing is known of whose trouble this one may be, so it is not named`);
       }
       assert.doesNotMatch(html, /Peter will read it/);
     } finally { reels.narrators.pop(); }
@@ -2182,7 +2190,7 @@ describe('the service over HTTP', async () => {
     assert.doesNotMatch(waitingHtml, /og:video/, 'never before it is made: an app keeps the first preview it draws');
     assert.match(waitingHtml, /<meta property="og:type" content="website">/);
     // our storyteller, not Peter, a name nobody who is sent a reel has met (flow round, 15 Dec 2026)
-    assert.match(html, /<meta property="og:description" content="A pixel reel: a short cartoon with a warm voice\. Press Play, and our storyteller will read it to you\.">/);
+    assert.match(html, /<meta property="og:description" content="A short cartoon with voice and captions\. Free, and no need to sign in\.">/);
     const card = await fetch(`${local}/r/${id}/card.png`);
     assert.equal(card.status, 200);
     assert.equal(card.headers.get('content-type'), 'image/png');
