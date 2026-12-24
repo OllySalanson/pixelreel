@@ -297,6 +297,24 @@ export function mourned(raw, scene) {
   return HE_DIED.test(says) || new RegExp(`${words(who).at(-1)} (?:\\w+ly )?${DIED}`).test(says) ? who : null;
 }
 
+/** How the whole of a reel is told, for what stands round it (its wait, the end of its film): 'grave', 'calm' where nobody cheers in it, though one scene of it may be grave, or null for any other. */
+export function toldAs(raw) {
+  return toldBy(moods(raw));
+}
+
+/** The same, of a reel whose moods (moods) are known. */
+export function toldBy(found) {
+  return !found.length || !found.every(Boolean) ? null : found.every((mood) => mood === 'grave') ? 'grave' : 'calm';
+}
+
+/** The labels in a reel that name somebody real, for a picture of it that is drawn without its words (a reel's wait). */
+export function realIn(raw) {
+  const named = namesOf(raw), labels = new Set();
+  const look = (part) => { for (const [key, value] of Object.entries(part ?? {})) { if (value && typeof value === 'object') look(value); else if (key === 'label' && typeof value === 'string' && named(value)) labels.add(value); } };
+  for (const scene of raw?.scenes ?? []) look(scene?.picture);
+  return [...labels].filter((label) => label.length <= REAL_MAX.letters).slice(0, REAL_MAX.count);
+}
+
 /** What stands in a grave scene for `thing` ({ is, label }): somebody as a grey figure, a quiet thing as it is with its colours faded, anything else as its words alone, or null. */
 function quietThing({ is, label }, drawn, people) {
   const name = typeof label === 'string' && label.trim() ? { label: label.trim() } : {};
