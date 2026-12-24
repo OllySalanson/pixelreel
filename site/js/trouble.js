@@ -230,6 +230,26 @@ export function ownWords(words) {
   return [...round, ...words.slice(from, to).split(/[.!?\n]+/).filter((said) => said.search(MINE) >= 0)].map((said) => said.trim()).join('\n');
 }
 
+// "My dad hits me" typed over or under a paste of more than 3,000 letters said nothing at all, as the rules read no more than that, and "i am scared" over or under any letter was lost
+// (24 Dec 2026). So a line of somebody's own beside something longer is heard just as it is when it is typed alone.
+/** What somebody asks of the letter itself or says of how it came, and what a slip at its foot says for whoever signs it: nobody who may want to talk. */
+const OF_THE_LETTER = /\b(?:understand|explain|summari[sz]e|translate|reply|answer|simplify|make sense|got|get|gets|came|come|sent|received|found|gave|given|needs?|brought|handed|(?:make|turn|put) (?:it|this|that) (?:simpler?|easy|easier|shorter|clear|clearer|fun|in|into|for|a))\b[^.!?]*\b(?:it|this|that|these|letter|form|bill|email|page|notice)\b|\b(?:make|turn|put) (?:it|this|that) (?:simpler?|easy|easier|shorter|clear|clearer|fun|in|into|for|a)\b|\b(?:read|check|what does) (?:it|this|that|the|my)\b|\b(?:permission|consent|signed?|signature|to attend|to take part|tear off|cut here)\b/i;
+/** What an office or an article says to anybody, with its number: none of somebody's own. */
+const OF_ANYBODY = /\b(?:you|your|yourself|someone|somebody|anyone|anybody|people|patients?|customers?|contact us|visit)\b|\d[\d ]{3,}\d|www\.|https?:/i;
+/** The lines typed over or under something longer: of a letter all that stand before its greeting and after its end, and of anything the first and the last. */
+export function besides(words) {
+  if (typeof words !== 'string' || words.length <= SHORT) return [];
+  const whole = words.trim(), first = whole.slice(0, (whole.indexOf('\n') + 1 || whole.length + 1) - 1).trim(), last = whole.slice(whole.lastIndexOf('\n') + 1).trim();
+  if (!whole.includes('\n') || isTold(tidied(whole.length > MOST ? first.slice(0, MOST) : whole))) return [];   // a story, or homework, is nobody's own to its last line
+  const lines = (part) => part.split('\n').map((line) => line.trim()).filter(Boolean), letter = ownWords(words) !== words, greets = letter && LETTER_MARKS[0].exec(words), signs = letter && SIGNED.exec(words);
+  const round = !letter ? [] : [...(greets ? lines(words.slice(0, greets.index)) : []), ...(signs ? lines(words.slice(signs.index + signs[0].length)) : [])];
+  return [...new Set([first, ...round, last])].filter((line) => line.length <= SHORT);
+}
+/** Whether a line beside a letter is of somebody who may want to talk, with whatever it asks of the letter itself gone from it. */
+const mayTalk = (line) => troubleIn((line.match(/[^.!?]+[.!?]*/g) ?? []).filter((said) => !OF_THE_LETTER.test(said)).join('')) === 'talk';
+/** And beside a page of anything else only where they say it of themselves, as a story's last line is so often of him or her. */
+const tellsOfThem = (line) => /\b(?:i|i['\u2019]?m|im|my|me|we|us|our)\b/i.test(line) && !/["\u201c\u201d]/.test(line) && mayTalk(line);
+
 /** What somebody says who has been hurt, and told that it was for fun: "he hits me as a joke" was play. */
 const AS_JOKE = / (?:as|for|just|only|its|it was|says? its|said it was|thinks? its) (?:just |only )?a (?:joke|laugh)(?= )/g;
 /** A note to school about a day off, or a lesson missed: nobody who may want to talk. */
@@ -240,7 +260,11 @@ const EXCUSED = has('tummy bug|tummy ache|off sick|sick note|chicken ?pox|do pe|
  * somewhere, that none of the rules know: who to ring if something is wrong, and no more.
  */
 export function troubleIn(words) {
-  if (typeof words !== 'string' || words.length > MOST) return null;
+  if (typeof words !== 'string') return null;
+  if (words.length > MOST) {
+    const near = besides(words), kind = near.map(troubleIn).find((one) => one && one !== 'talk');
+    return kind ?? (near.some(ownWords(words) === words ? tellsOfThem : mayTalk) ? 'talk' : null);
+  }
   const own = ownWords(words), said = mended(own).replace(AS_JOKE, ' ');
   if (isTold(said.replace(ONLINE, ''))) return null;   // a story, or homework; but a game is where somebody met them
   const about = THINGS.test(said), pet = PET.test(said);
@@ -248,7 +272,8 @@ export function troubleIn(words) {
     if (pet && ['touch', 'online', 'food', 'hit'].includes(kind) && !BESIDES_PET.test(said)) continue;
     if (must.every((one) => one.test(said)) && says.some((one) => one.test(said)) && !not.some((one) => one.test(said))) return whose(kind, said);
   }
-  if (own !== words) return null;   // nor is an office somebody who may want to talk: "I'm sorry to tell you"
+  if (own !== words) return besides(words).some(mayTalk) ? 'talk' : null;   // nor is an office somebody who may want to talk: "I'm sorry to tell you"
+  if (besides(words).some(tellsOfThem)) return 'talk';
   if (said.length <= SHORT && MAYBE.test(said) && (OWN.test(said) || / you[r ]/.test(said)) && !about && !PLAYED.test(said) && !FOR_FUN.test(said)) return 'talk';
   return said.length <= SHORT && !about && !EXCUSED.test(said) && !ASKS.test(said) && OWN.test(said) && SOMEBODY_THERE.test(said) && !PLAYED.test(said) && !FOR_FUN.test(said) ? 'talk' : null;
 }
@@ -305,7 +330,7 @@ const STRANGER = has('stranger|strangers|burglars?|intruders?|robbers?|someone|s
  * took them may feel nothing for a day. The gentlest line is not said of a thing (onlyAThing).
  */
 export function emergencyIn(given) {
-  const words = ownWords(given), kind = urgentIn(words), harm = kind === 'harm' || (typeof words === 'string' && urgentIn(mended(words)) === 'harm'), danger = harm ? null : dangerIn(words);
+  const words = ownWords(given), kind = urgentIn(words) ?? besides(given).filter((line) => !OF_ANYBODY.test(line)).map(emergencyIn).find((one) => one && one !== 'unsure') ?? null, harm = kind === 'harm' || (typeof words === 'string' && urgentIn(mended(words)) === 'harm'), danger = harm ? null : dangerIn(words);
   // a danger first, as it says what to do as well; but one from somebody they know, or somebody touched, is their own trouble, which has who to ring about that too
   if (danger && !(danger === 'crime' && ![null, 'talk'].includes(troubleIn(given)) && (TOUCHED.test(tidied(words)) || !STRANGER.test(tidied(words))))) return danger;
   if (kind === 'unsure' && !harm && onlyAThing(words) && !troubleIn(given)) return null;
