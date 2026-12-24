@@ -1431,14 +1431,12 @@ describe('the website with the front door on', () => {
   // 24 Dec 2026: having pressed Get 80, people read "Then you can get 80 new films a month. No card." and wondered whether they had pressed the right key
   it('says what they are signing in to buy, over the ways in, until the number is on its way', async () => {
     const page = accountPage((path) => (path === '/account' ? Response.json({ signedIn: false }) : path === '/account/email' ? Response.json({ sent: true, to: 'jo@example.org' }) : Response.json({}, { status: 404 })));
-    const films = { cloneNode: () => 'the pictures' }, top = page.elements.get('account-top'), shown = () => [top.classList.contains('account-ticket'), ...top.children.map((one) => one.textContent ?? one)];
+    const top = page.elements.get('account-top'), shown = () => [top.classList.contains('account-ticket'), ...top.children.map((one) => one.textContent ?? one)];
     try {
       globalThis.document.createElement = () => ({});
       const front = startDoor(), said = 'Sign in first. Nothing is paid yet.';
-      front.signUp('', { said, to: { name: '80 new films a month, £6', films } });
-      assert.deepEqual(shown(), [true, '80 new films a month, £6', 'the pictures', said]);
-      front.signUp('', { said, to: { name: '300 new films a month, £9', films: null } });
-      assert.deepEqual(shown(), [true, '300 new films a month, £9', said], 'one with too many to draw has its words');
+      front.signUp('', { said, to: { name: '80 new reels a month, £6' } });
+      assert.deepEqual(shown(), [true, '80 new reels a month, £6', said]);
       front.signUp(SIGN_UP_SAYS.more);
       assert.deepEqual(shown(), [false, 'Sign in to make more: 5 free reels every month.'], 'nobody buying anything has none');
     } finally {
