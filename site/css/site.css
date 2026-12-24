@@ -825,6 +825,20 @@ html.reel-filling { overflow: hidden; }
   .reel.has-turn.is-full > .reel-turn { align-content: center; padding: calc(var(--u) * 3) calc(var(--u) * 3) max(calc(var(--u) * 3), env(safe-area-inset-bottom, 0px)); }
   .reel.is-full > .reel-turn > :is(button, .btn) { min-height: 2.75rem; font-size: 1rem; }
 }
+/* and in the usual letters, the words and the keys stand in a column beside the picture, two by two, and it has the whole height: 61 in every 100 of a phone on its side, where under it
+   they left it 35, with an empty strip at each side of it. Of eight people shown the two, eight chose this one (24 December 2026). In bigger or wider letters the words need the width,
+   and stay under it. The key out of full screen stands over the words, clear of the picture, and the words keep off it */
+@media (max-height: 34rem) and (min-width: 35rem) and (orientation: landscape) {
+  html:not([data-size="2"], [data-size="3"], [data-space="2"], [data-space="3"], [data-font="opendyslexic"]) .reel.is-full { --high: 100vh; --beside: max(14.5rem, calc(100vw - (var(--high) - 1rem) * 16 / 9)); grid-template-columns: minmax(0, 1fr) var(--beside); grid-template-rows: minmax(0, 1fr) auto auto; }
+  @supports (height: 100dvh) { html:not([data-size="2"], [data-size="3"], [data-space="2"], [data-space="3"], [data-font="opendyslexic"]) .reel.is-full { --high: 100dvh; } }
+  html:not([data-size="2"], [data-size="3"], [data-space="2"], [data-space="3"], [data-font="opendyslexic"]) .reel.is-full > .reel-screen { grid-area: 1 / 1 / 3 / 2; }
+  html:not([data-size="2"], [data-size="3"], [data-space="2"], [data-space="3"], [data-font="opendyslexic"]) .reel.is-full > .reel-seek { grid-area: 3 / 1; }
+  html:not([data-size="2"], [data-size="3"], [data-space="2"], [data-space="3"], [data-font="opendyslexic"]) .reel.is-full > .reel-cap { grid-area: 1 / 2; padding: 3.5rem 1rem 0.5rem; }
+  html:not([data-size="2"], [data-size="3"], [data-space="2"], [data-space="3"], [data-font="opendyslexic"]) .reel.is-full > .reel-keys { grid-area: 2 / 2 / 4 / 3; display: grid; grid-template-columns: 1fr 1fr; align-content: end; padding: 0.5rem 0.75rem calc(var(--u) + max(0.75rem, env(safe-area-inset-bottom, 0px))); }
+  html:not([data-size="2"], [data-size="3"], [data-space="2"], [data-space="3"], [data-font="opendyslexic"]) .reel.is-full > .reel-keys button { min-width: 0; padding-inline: 0.3rem; white-space: normal; line-height: 1.15; }
+  html:not([data-size="2"], [data-size="3"], [data-space="2"], [data-space="3"], [data-font="opendyslexic"]) .reel.has-turn.end-shown.is-full > :is(.reel-keys, .reel-turn) { grid-area: 2 / 2 / 4 / 3; }
+  html:not([data-size="2"], [data-size="3"], [data-space="2"], [data-space="3"], [data-font="opendyslexic"]) .reel.is-full .reel-full { top: 0.6rem; bottom: auto; right: calc(0.75rem - var(--beside)); }
+}
 /* as wide there as the words and the keys it stands for */
 .reel.is-full > .reel-turn { width: min(100%, 60rem); margin-inline: auto; }
 /* and on both, in letters too big for four keys on one row (pairKeys), still one row, their letters no wider apart than they need, the
