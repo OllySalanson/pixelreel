@@ -26,7 +26,9 @@ const TAKES = {
   ],
   'DELETE subscriptions/:id': [],
   'POST billing_portal/sessions': ['customer', 'return_url', 'flow_data[type]', 'flow_data[after_completion][type]', 'flow_data[after_completion][redirect][return_url]'],
-  'POST invoices/:id/pay': []
+  'GET invoices': ['subscription', 'status'],
+  'POST invoices/:id/pay': [],
+  'POST invoices/:id/void': []
 };
 
 const refusal = (status, type, code, message, more = {}) => ({ status, body: { error: { type, code, message, ...more } } });
@@ -113,6 +115,7 @@ export function pretendStripe({ secret = 'whsec_pretend', now = () => Date.now()
       if (!it.customers.has(given.customer)) return refusal(400, 'invalid_request_error', 'resource_missing', 'No such customer');
       return { status: 200, body: { id: id('bps'), object: 'billing_portal.session', url: `${it.host}/portal/${given.customer}?back=${encodeURIComponent(given.return_url)}`, return_url: given.return_url, flow: given.flow_data ?? null } };
     }
+    if (what === 'GET invoices') return { status: 200, body: { object: 'list', has_more: false, data: [...it.invoices.values()].filter((one) => one.status === given.status && one.parent.subscription_details.subscription === given.subscription) } };
     const found = { checkout: it.sessions, subscriptions: it.subs, invoices: it.invoices }[what.split(/[ /]/)[1]].get(about);
     if (!found) return refusal(404, 'invalid_request_error', 'resource_missing', `No such ${what.split(/[ /]/)[1]}: '${about}'`);
     if (what.endsWith('sessions/:id')) {
@@ -131,7 +134,16 @@ export function pretendStripe({ secret = 'whsec_pretend', now = () => Date.now()
       later(() => tell('customer.subscription.deleted', shown(found)));
       return { status: 200, body: shown(found) };
     }
+    if (what.endsWith('/void')) {
+      if (found.status !== 'open') return refusal(400, 'invalid_request_error', null, 'You can only pass in open invoices. This invoice isn\'t open.');
+      found.status = 'void';
+      const sub = it.subs.get(found.parent.subscription_details.subscription);
+      if (waiting.delete(found.id)) sub.pending_update = null;
+      else if (sub.status === 'past_due') { sub.status = 'active'; later(() => tell('customer.subscription.updated', shown(sub))); }   // nothing is owed any more, as Stripe has it
+      return { status: 200, body: found };
+    }
     if (what.endsWith('/pay')) {
+      if (found.status === 'void') return refusal(400, 'invalid_request_error', null, 'Voided invoices cannot be paid.');
       if (found.status === 'paid') return refusal(400, 'invalid_request_error', 'invoice_already_paid', 'Invoice is already paid');
       const sub = it.subs.get(found.parent.subscription_details.subscription);
       if (!charge(found.customer, found.amount_due, found.currency, found.billing_reason)) {
@@ -246,9 +258,8 @@ export function pretendStripe({ secret = 'whsec_pretend', now = () => Date.now()
     if (waiting.has(id)) waiting.get(id)();
     else {
       const sub = it.subs.get(invoice.parent.subscription_details.subscription);
-      sub.status = 'active';
       later(() => tell('invoice.paid', invoice));
-      later(() => tell('customer.subscription.updated', shown(sub)));
+      if (sub.status !== 'canceled') { sub.status = 'active'; later(() => tell('customer.subscription.updated', shown(sub))); }   // one that has ended is not begun again by it
     }
     return true;
   };

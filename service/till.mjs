@@ -275,8 +275,23 @@ export class Till {
     return this.stripe('GET', `subscriptions/${id}`, { expand: ['latest_invoice'] });
   }
 
+  /**
+   * Lets go of every bill of subscription `id` not paid yet, so that none ever can be: Stripe goes on trying the card for one, and it can be paid
+   * on its own page, where Stripe's emails lead and a bank asks its yes (card), long after its plan has ended. Tried on its practice side, 24 Dec 2026.
+   */
+  async #letGo(id) {
+    try {
+      const { data: bills } = await this.stripe('GET', 'invoices', { subscription: id, status: 'open' });
+      for (const bill of bills) await this.stripe('POST', `invoices/${bill.id}/void`);
+    } catch (err) {
+      if (err.unanswered) throw err;
+      this.log(`till: a bill of ${id} was not let go of: ${err.message}`);   // paid in the same moment, or it may not: whoever asked looks again
+    }
+  }
+
   /** Ends subscription `id` now, so it never takes money again. One that has ended already is as good. */
   async #end(id) {
+    await this.#letGo(id);
     try {
       await this.stripe('DELETE', `subscriptions/${id}`);
     } catch (err) {
@@ -294,6 +309,7 @@ export class Till {
     let sub = await this.#subscription(subscription);
     const id = sub.metadata?.account;
     if (!/^[A-Za-z0-9_-]{32}$/.test(id ?? '')) { this.log(`till: ${sub.id} is not one of this website's`); return null; }
+    if (!isLive(sub) && sub.latest_invoice?.status === 'open') await this.#letGo(sub.id);   // ended by Stripe itself, once it had tried the card enough, or by its seller there
     for (let tries = 0; tries < 8; tries++) {
       const found = await this.db.get(`accounts/${id}`), was = found?.data.pay ?? null;
       sub = await this.#subscription(subscription);
@@ -525,9 +541,12 @@ export class Till {
   /** Stops what `account` pays: no more is taken, and the month paid for is kept to its end. A month its card never paid for ends now. */
   async stop(account) {
     if (!this.#paying(account)) throw new Refused(409, TILL_SAYS.none);
-    if (account.pay.state === 'late') await this.#end(account.pay.sub);
-    else await this.stripe('POST', `subscriptions/${account.pay.sub}`, { cancel_at_period_end: true });
-    return this.apply(account.pay.sub);
+    const { sub, state } = account.pay;
+    if (state === 'late') await this.#letGo(sub);
+    // one whose month was paid after all, on the bill's own page a moment ago, has that month, as anybody who stops does
+    if (state === 'late' && (await this.#subscription(sub)).latest_invoice?.status !== 'paid') await this.#end(sub);
+    else await this.stripe('POST', `subscriptions/${sub}`, { cancel_at_period_end: true });
+    return this.apply(sub);
   }
 
   /** Takes back stop(), while the month paid for lasts. */
