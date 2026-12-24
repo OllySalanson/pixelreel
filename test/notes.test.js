@@ -1311,20 +1311,20 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     }
   });
 
-  it('has the keyboard as somebody comes to it from another page of the site, with a mouse, and never from anywhere else', async () => {
+  it('has the keyboard as somebody with a mouse is sent to it from another page, and not on a phone or as the page is only opened', async () => {
     const { startMaking } = await import('../site/js/notes.js');
-    for (const [hash, referrer, hover, takes] of [['#make', 'https://reels.example/examples', true, 1], ['#make', 'https://reels.example/examples', false, 0], ['#make', 'https://elsewhere.example/', true, 0], ['', 'https://reels.example/how', true, 0], ['#make', undefined, true, 0]]) {
+    for (const [hash, hover, takes] of [['#make', true, 1], ['#make', false, 0], ['', true, 0], ['#ready', true, 0]]) {
       const page = doorHome(), was = Object.getOwnPropertyDescriptor(globalThis, 'matchMedia');
       let focused = 0;
       try {
         Object.assign(page.parts.mynotes, { hasAttribute: (name) => name === 'data-first', closest: (what) => (what === '[data-here]' ? { dataset: { here: 'on' } } : null), scrollIntoView() {} });
         page.parts['mynotes-box'].focus = () => { focused += 1; };
-        Object.assign(globalThis.document, { querySelector: () => null, referrer });
-        Object.assign(globalThis.location, { hash, origin: 'https://reels.example' });
+        globalThis.document.querySelector = () => null;
+        Object.assign(globalThis.location, { hash });
         globalThis.innerHeight = 800;
         Object.defineProperty(globalThis, 'matchMedia', { value: (what) => ({ matches: what === '(hover: hover)' && hover, addEventListener() {} }), configurable: true, writable: true });
         startMaking();
-        assert.equal(focused, takes, `${hash} from ${referrer}, ${hover ? 'a mouse' : 'a finger'}`);
+        assert.equal(focused, takes, `${hash}, ${hover ? 'a mouse' : 'a finger'}`);
       } finally {
         delete globalThis.innerHeight;
         if (was) Object.defineProperty(globalThis, 'matchMedia', was); else delete globalThis.matchMedia;
