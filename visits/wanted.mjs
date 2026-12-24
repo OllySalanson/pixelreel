@@ -12,7 +12,7 @@ const computer = async () => {
   await context.route('**/turnstile/v0/api.js*', (route) => route.fulfill({ contentType: 'text/javascript', body: "let o; window.turnstile = { render: (at, how) => { o = how; return 'one'; }, reset() {}, remove() {}, execute: () => setTimeout(() => o.callback('XXXX.DUMMY.TOKEN.XXXX'), 50) };" }));
   context.on('response', async (res) => { if (res.url() === `${site}/try` && res.request().method() === 'POST') made.push({ ok: res.ok(), asked: (res.request().postData() ?? '').slice(0, 4000), from: res.request().frame().page() }); });
   const page = await tabIn(context); await home(page);
-  await page.evaluate(() => fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', 'x-reel-check': 'XXXX.DUMMY.TOKEN.XXXX' }, body: JSON.stringify({ notes: ['how do volcanoes work'] }) }).then((res) => res.json())).then((answer) => { context.free = answer.watch; }); await wait(300); made.length = 0;   // their free one
+await page.fill('#mynotes-box', 'how do volcanoes work'); await page.click('#mynotes-make'); await page.waitForFunction(() => location.pathname.startsWith('/r/'), null, { timeout: 40_000 }); context.free = page.url().split('#')[0]; await wait(500); await home(page); made.length = 0;   // their free one
   return { context, page };
 };
 const press = async (page, words = MINE) => { await page.fill('#mynotes-box', words); await page.click('#mynotes-make'); await page.waitForFunction(() => document.getElementById('account')?.open); await wait(200); };
@@ -24,7 +24,7 @@ const number = async (page, email) => { await page.type('#account-digits', await
 const linkFor = async (context, email) => { const page = await tabIn(context); await page.goto(await mailTo(email, /http\S+signin=[^\s"<]+/)); await page.waitForSelector('#account-link:visible'); await wait(200); return page; };
 const google = async (page, email) => { await page.click('#account-google'); await page.waitForSelector('input[name=email]'); await page.fill('input[name=email]', email); await page.click('button:not([name])'); await inNow(page); };
 const panel = async (page) => { await page.evaluate(() => document.querySelector('a[data-open="account"]').click()); await page.waitForSelector('#account-address:visible'); };
-const reelOf = async (page, context) => { await page.goto(`${site}${new URL(context.free, site).pathname}`); await page.waitForSelector('button[data-remake=simpler]', { timeout: 40_000 }); await wait(500); };
+const reelOf = async (page, context) => { await page.goto(context.free); await page.waitForSelector('button[data-remake=simpler]', { timeout: 40_000 }); await wait(500); };
 const remake = async (page) => { await page.locator('button[data-remake=simpler]').click(); await page.waitForFunction(() => document.getElementById('account')?.open); await wait(200); };
 // somebody else signs in next: nothing may be made
 const OTHERS = {
