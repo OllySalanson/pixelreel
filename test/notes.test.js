@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { sitePage } from '../service/site.mjs';
 import { describe, it, mock } from 'node:test';
 import { DOCX_TYPE, GivenError, HOUR_SAYS, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, TEXT_MAX } from '../site/js/given.js';
-import { keepWords, SIGN_IN_KEEP_MS, WANTED } from '../site/js/unsent.js';
+import { keepWords, SIGN_IN_KEEP_MS, WALL_ASKED, WANTED, wordsAt } from '../site/js/unsent.js';
 import { INSTEAD_LINK } from '../site/js/watch.js';
 import { ASIDE_SAYS, peekOf, riseOf, standsOver, FINISH_MOST, QUIET_MOST, sentFile, ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, failedSays, KEPT_SAYS, READY_TITLE, FILE_SAYS, fitIn, FILES_SAY, grownTo, keptAs, linkCameIn, linkLook, linkName, loneLink, MORE_MS, moreAbout, MOST_LINES, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, PAUSED_HREF, pausedLink, READY_LINK, readyHref, readNotes, rememberPassed, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn, dropWanted, keepWanted, takeWanted, broughtOn, keepShort, NOTHING_HEARD, heardWords, piecesAreFinal } from '../site/js/notes.js';
 import { MORE_SAYS } from '../site/js/given.js';
@@ -1284,6 +1284,54 @@ describe('the box with the front door on, on a phone\'s signal', () => {
         assert.equal(page.parts['mynotes-box'].value, '', 'and it is not in the box for the next one');
         assert.equal(page.parts['mynotes-says'].textContent, '');
       } finally {
+        page.put();
+      }
+    }
+  });
+
+  it('plays the question pressed on the wall of them, once, and only where it is kept ready', async () => {
+    const { startMaking } = await import('../site/js/notes.js');
+    const words = 'Why does popcorn pop?';
+    for (const ready of [true, false]) {
+      const asked = [], page = doorHome({ fetch: async (url, init) => { if (init?.method === 'POST') asked.push(JSON.parse(init.body)); else if (url === '/try?ready') return Response.json({ ready: ready ? [words] : [] }); throw new TypeError('Failed to fetch'); } });
+      try {
+        Object.assign(page.parts.mynotes, { hasAttribute: (name) => name === 'data-first', closest: (what) => (what === '[data-here]' ? { dataset: { here: 'on' } } : null) });
+        globalThis.document.querySelector = () => null;
+        page.parts['mynotes-make'].click = () => page.press();
+        keepWords(globalThis.sessionStorage, WALL_ASKED, [words, 'why-does-popcorn-pop']);
+        const root = globalThis.document.documentElement;
+        root.dataset.way = 'wall';   // as boot.js has it
+        startMaking();
+        assert.equal(page.parts['mynotes-box'].value, words, 'it is in the box at once');
+        assert.deepEqual(wordsAt(globalThis.sessionStorage, WALL_ASKED), [], 'and gone from the tab, so the page opened again plays nothing');
+        for (let n = 0; ready && !asked.length && n < 300; n++) await new Promise((done) => { setTimeout(done, 10); });
+        if (!ready) await new Promise((done) => { setTimeout(done, 40); });
+        assert.deepEqual(asked.map((body) => body.notes), ready ? [[words]] : [], ready ? 'played' : 'one that would be made anew waits for a press');
+        for (let n = 0; root.dataset.way && n < 100; n++) await new Promise((done) => { setTimeout(done, 10); });
+        assert.equal(root.dataset.way, undefined, 'and the page is in sight again where the reel does not come');
+      } finally {
+        page.put();
+      }
+    }
+  });
+
+  it('has the keyboard as somebody with a mouse is sent to it from another page, and not on a phone or as the page is only opened', async () => {
+    const { startMaking } = await import('../site/js/notes.js');
+    for (const [hash, hover, takes] of [['#make', true, 1], ['#make', false, 0], ['', true, 0], ['#ready', true, 0]]) {
+      const page = doorHome(), was = Object.getOwnPropertyDescriptor(globalThis, 'matchMedia');
+      let focused = 0;
+      try {
+        Object.assign(page.parts.mynotes, { hasAttribute: (name) => name === 'data-first', closest: (what) => (what === '[data-here]' ? { dataset: { here: 'on' } } : null), scrollIntoView() {} });
+        page.parts['mynotes-box'].focus = () => { focused += 1; };
+        globalThis.document.querySelector = () => null;
+        Object.assign(globalThis.location, { hash });
+        globalThis.innerHeight = 800;
+        Object.defineProperty(globalThis, 'matchMedia', { value: (what) => ({ matches: what === '(hover: hover)' && hover, addEventListener() {} }), configurable: true, writable: true });
+        startMaking();
+        assert.equal(focused, takes, `${hash}, ${hover ? 'a mouse' : 'a finger'}`);
+      } finally {
+        delete globalThis.innerHeight;
+        if (was) Object.defineProperty(globalThis, 'matchMedia', was); else delete globalThis.matchMedia;
         page.put();
       }
     }

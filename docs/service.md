@@ -2320,6 +2320,12 @@ answer: a popcorn kernel cut open, the drop of water in it turning to steam unti
 - **What goes in.** Only one that wins a blind test against the pictures the reel has (at least six
   readings of eight, on both questions: which tells the answer, and which is the better watch), and
   whose facts have been read over apart from the drawing of it.
+- **Where else it shows.** Each stands on the wall of the examples page, `/examples` (`service/examples.mjs`), which says
+  "Somebody had to ask." and keeps one frame empty for whoever is looking. A new one needs two things chosen by eye: the
+  scene that is its still (`TRY_FILMS` in `service/tries.mjs`, then `npm run films`), and the same scene among the little
+  reels that play there (`service/wall.mjs`, then `npm run wall`). Choose one big thing that says the question by itself,
+  with nobody's head off the edge. The wall takes them three at a time, so that its last row is always full: one or two
+  over wait. A press keeps the question in the tab, and the box on the home page plays its reel (`WALL_ASKED`).
 
 ### A line put right
 

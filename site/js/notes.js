@@ -21,7 +21,7 @@ import { currentPlace, placeHeaders } from './place.js';
 import { addTalker, hush } from './player.js';
 import { saidAs, saidIn, sayIn } from './says.js';
 import { deviceStorage, tabStorage } from './stored.js';
-import { keepWords, onForgotten, SIGN_IN_KEEP_MS, TAB_WORDS_AT, WANTED, wordsAt } from './unsent.js';
+import { keepWords, onForgotten, SIGN_IN_KEEP_MS, TAB_WORDS_AT, WALL_ASKED, WANTED, wordsAt } from './unsent.js';
 import { callsNow } from './official.js';
 import { emergencyIn, goesAway, grownUpTells, KINDS as TROUBLES, PROMISED, promiseOnly, troubleIn } from './trouble.js';
 import { sayMaybe, sayTrouble } from './trouble-lines.js';
@@ -759,6 +759,9 @@ export function speechHere(scope = globalThis) {
 }
 
 /** Tells the rest of the page how it goes with what is in the box, for Reelie to act out (feed.js). True where he has taken it on himself. */
+/** The dark a question pressed on the examples' wall is shown in, on its way to its reel (boot.js), is over: something here is to be read or done first. */
+const offWay = () => { const root = document.documentElement; if (root?.dataset.way) delete root.dataset.way; };
+
 const tellPage = (type, detail = null) => document.dispatchEvent?.(new CustomEvent(type, { detail, cancelable: true })) === false;
 
 /** A small square picture of a photo, to show it in the box, or null if this browser cannot draw it. */
@@ -1327,6 +1330,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   document.fonts?.ready.then(grow);
 
   // Enter makes the reel, as it sends in every chat box; Shift and Enter starts a new line, and so does Enter after a colon or a comma
+  let offWall = false;   // the question was pressed on the examples' wall (examples.js): this page was only on the way, so Back from the reel goes to the wall
   let pressedBy = 'button';   // how Make it was pressed, counted: the button, Enter, or a thing to try whose reel is ready (tried)
   const pressWithKeys = () => { pressedBy = 'enter'; make.click(); pressedBy = 'button'; };   // the press is taken at once, so it is told how
   box.addEventListener('keydown', (e) => {
@@ -1590,7 +1594,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       const owned = asked.next ? keyHeaders(asked.next) : {};   // the reel it follows is theirs, so its writer may be told what they typed for it
       const send = (init, moved) => (clip ? sendWatched('/try', { ...init, onSent: (share) => sent(share, moved) }) : fetch('/try', init));
       const body = JSON.stringify(asked);
-      const wanted = (on) => { says.textContent = on ? TICK_SAYS : quiet ? '' : 'One moment.'; };
+      const wanted = (on) => { if (on) offWay(); says.textContent = on ? TICK_SAYS : quiet ? '' : 'One moment.'; };
       // a thing to try is kept ready, and needs no robot check: if it is not, the service asks for one, and it is fetched then
       const { res, answer } = await throughDoor((headers, { signal, moved }) => send({ method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...owned, ...headers }, body, signal }, moved), { check, kept: Boolean(picked()), asked, wanted, still: () => sayIn(says, STILL_SAYS), stop: stop?.signal, size: clip ? body.length : 0 });
       if (!res.ok || !answer.watch) throw Object.assign(new GivenError(refusalSays(answer, FAILED_SAYS)), { full: answer.full === true, hour: answer.hour === true, paused: answer.paused === true, busy: answer.busy === true, robot: answer.robot === true, signUp: answer.signup === true, account: answer.account === true, ready: answer.ready });
@@ -1627,9 +1631,10 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       // on the home page Reelie may have it, and chews while it is made (feed.js): the page stays, and the box is ready for something else
       if (tellPage('boxbegun', answer)) { busy = false; says.textContent = ''; over(all); return; }
       addEventListener('pagehide', () => over(left), { once: true });
-      location.assign(answer.watch);
+      location[offWall ? 'replace' : 'assign'](answer.watch);
     } catch (err) {
       tellPage('boxunmade', err);
+      offWay();
       if (err?.name === 'AbortError') {   // its X was pressed, which says so
         busy = false;
         const told = says.textContent;
@@ -1922,6 +1927,22 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       });
     });
   }
+  /** One of the site's own questions, pressed on the wall of them (examples.js): in the box, and played as one pressed here is, where it is kept ready. */
+  async function play(words) {
+    putAside();
+    link = null;
+    clipped = null;
+    box.value = tidyNote(words, { first });
+    says.textContent = '';
+    draw();
+    grow();
+    keep();
+    const ready = await readyNow();
+    if (busy || box.value.trim() !== words || !ready.includes(words)) { offWay(); return; }
+    pressedBy = 'tried'; offWall = true;
+    make.click();
+    pressedBy = 'button';
+  }
   // the arrow round at the end of Try one's row: the ones on the screen go to the end of the list, and the next come up in
   // their place (othersFirst), said to a screen reader; the arrow goes round once, and each new one comes up lit and settles,
   // one after another, its words there from the first, unless the page is to be still. One
@@ -2071,6 +2092,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     },
     /** Says `line` in the box and offers the reels that are ready instead (offerReady). */
     offer: offerReady,
+    play,
     gone() { stopListening(); panel.hidden = true; },
     /** Puts the link `page` in the box, in place of any link there: the one just asked for. Nothing is made of it until Make it is pressed. */
     hand(page) { link = page; stepOnce('note_added', { how: 'link' }); draw(); keep(); },
@@ -2110,12 +2132,24 @@ export function startMaking() {
   if (panel.closest('[data-here]')?.dataset.here !== 'on') return null;
   const notes = startNotes('make', { first: true });
   notes.ready();
+  const tab = tabStorage(), [pressed] = wordsAt(tab, WALL_ASKED);   // on the wall of them (examples.js)
+  if (pressed) {
+    keepWords(tab, WALL_ASKED, []);
+    notes.play(pressed);
+  }
   // sent here for the reels that are ready (readyHref), from a page that has none, as the day's are all made, as the
   // visitor's hour is used up, as too much was waiting to be made, or as no reel can be made just now
   // Said once, as the visitor is sent here: the way to it leaves the address, as a sign-in link's does (door.js). Kept there,
   // the page said "That is all the new reels for today" again whenever it was opened again, from a bookmark, from history or
   // as a browser reopened its tabs the next day, whatever that day held (tabs hunt F7, 18 Dec 2026)
   const sentHere = location.hash, page = handedOver(sentHere);
+  // Sent to the box from another page (Make a reel in the bar, Ask your own on the examples' wall), whoever has a mouse has the keyboard in it too, as
+  // when the same link is pressed on this page. On a phone the keyboard would cover half the page, so it waits for a press of the box
+  // (once the page has loaded, as its own jump to the box, /#make, takes the keyboard back to the page)
+  if (sentHere === '#make' && !pressed && matchMedia('(hover: hover)').matches) {
+    const take = () => { if ([null, undefined, document.body].includes(document.activeElement)) notes.focus(); };
+    if (document.readyState === 'complete') take(); else addEventListener('load', () => setTimeout(take), { once: true });
+  }
   if (page) {
     try { history.replaceState(null, '', `${location.pathname}${location.search}#make`); } catch { /* the same page is put in the box again if this is opened again */ }
     notes.hand(page);

@@ -169,7 +169,7 @@ describe('words typed and never sent', () => {
     const at = new URL('../site/js/', import.meta.url), known = [WANTED, ...Object.values(TAB_WORDS_AT)];
     for (const name of readdirSync(at).filter((file) => file.endsWith('.js') && file !== 'unsent.js')) {
       const text = readFileSync(new URL(name, at), 'utf8');
-      const early = name === 'boot.js' ? [TAB_WORDS_AT.early, TAB_WORDS_AT.file] : [];   // read before anything can be brought in: test/early-press.test.js has it keep them as they are looked for here
+      const early = name === 'boot.js' ? [TAB_WORDS_AT.early, TAB_WORDS_AT.file, TAB_WORDS_AT.asked] : [];   // read before anything can be brought in: test/early-press.test.js has it keep them as they are looked for here
       for (const place of known.filter((one) => !early.includes(one))) assert.ok(!text.includes(`'${place}`) && !text.includes(`\`${place}`), `${name} spells ${place} itself: it is unsent.js's`);
     }
     assert.match(readFileSync(new URL('door.js', at), 'utf8'), /mark\(false\);\n\s+forgetWords\(\);/, 'signing out, and closing the account');

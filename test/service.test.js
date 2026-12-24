@@ -1992,7 +1992,7 @@ describe('the site pages', () => {
   });
 
   it('has a page for each address', () => {
-    assert.deepEqual(Object.keys(SITE_PAGES), ['/', '/how', '/yours', '/claude', '/app', '/press', '/privacy', '/terms', '/credits', '/bank', '/offline']);
+    assert.deepEqual(Object.keys(SITE_PAGES), ['/', '/examples', '/how', '/yours', '/claude', '/app', '/press', '/privacy', '/terms', '/credits', '/bank', '/offline']);
   });
 });
 
