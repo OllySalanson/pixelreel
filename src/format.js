@@ -93,9 +93,9 @@ export function sameTwice(raw) {
 
 /**
  * Checks a reel.json (already parsed) and returns it ready to play, exactly as normalizeReel
- * does for a reel.js, with whoever is watching drawn as `you` has them. Throws a ReelError listing every problem found, not just the first.
+ * does for a reel.js, with whoever is watching drawn as `you` has them, and each scene told as `as` says (moods in grave.js), where that is known. Throws a ReelError listing every problem found, not just the first.
  */
-export function reelFromData(raw, { base = '', you = null } = {}) {
+export function reelFromData(raw, { base = '', you = null, as = null } = {}) {
   if (!isPlainObject(raw)) {
     throw new ReelError([`a reel.json must be one object, such as { "format": "${REEL_FORMAT}", "title": "Tea", "scenes": [ ... ] }`]);
   }
@@ -105,7 +105,7 @@ export function reelFromData(raw, { base = '', you = null } = {}) {
     ? raw.scenes.map((s) => (isPlainObject(s) ? Object.fromEntries(SCENE_KEYS.filter((k) => k in s).map((k) => [k, s[k]])) : s))
     : raw.scenes;
   try {
-    const reel = normalizeReel({ ...raw, scenes }, { base, you });
+    const reel = normalizeReel({ ...raw, scenes }, { base, you, as });
     if (!problems.length) return reel;
   } catch (err) {
     if (!(err instanceof ReelError)) throw err;
