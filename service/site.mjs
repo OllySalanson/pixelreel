@@ -11,7 +11,7 @@ import { WRITING_TITLE } from '../site/js/mine.js';
 import { NEARER } from '../site/js/nearer.js';
 import { qrSvg } from '../site/js/qr.js';
 import { embedCode } from '../site/js/website.js';
-import { HUSHED, keepStarts, posterName, READY, ROOM, STEPS, STILL, stepOf, waitingFor, waitingWords, wholeSentences } from '../site/js/reels.js';
+import { beforeKeys, HUSHED, keepStarts, posterName, READY, ROOM, STEPS, STILL, stepOf, waitingFor, waitingWords, wholeSentences } from '../site/js/reels.js';
 import { SPRITES } from '../site/js/sprites.js';
 import { ICONS } from '../src/icons.js';
 import { INTRO } from '../src/reel.js';
@@ -526,6 +526,7 @@ export function playerHtml(name = null, { titleHtml = null, waiting = null, held
   const intro = waiting ? wholeHtml(waitingFor({ state: waiting.state, narrator: waiting.who }).words) : escapeHtml(keepStarts(own));
   // words that promise sound have the quiet ones with them, last, shown in their place while the sound is off (site.css; setWords, player.js)
   const loud = own === INTRO;
+  const inTwo = (line) => { const [said, keys] = beforeKeys(keepStarts(line)).map(escapeHtml); return `${said}<span class="by-keys">${keys}</span>`; };   // as setWords, player.js
   const keyOff = off ? ' disabled' : '';
   // with the big Play over its picture, the key under it plain (big-shown, player.js): it was gold too till the script woke
   return `<div class="reel${off ? ' is-waiting' : ' big-shown'}"${name ? ` data-reel="${escapeHtml(name)}"` : ''}>
@@ -538,7 +539,7 @@ export function playerHtml(name = null, { titleHtml = null, waiting = null, held
   <div class="reel-cap">
     <p class="reel-title"${waiting && title === escapeHtml(WRITING_TITLE) ? ' data-naming' : ''}>${title}</p>
     <p class="reel-time" aria-hidden="true"></p>
-    <div class="reel-words" aria-hidden="true"><p class="on"${loud ? ' data-loud' : ''}>${intro}</p>${(reel?.scenes ?? []).map((scene) => `<p>${escapeHtml(scene.caption ?? '')}</p>`).join('')}${(waiting ? waitRoom(waiting.who) : []).map((html) => `<p data-wait>${html}</p>`).join('')}${held.map((words) => `<p data-held>${escapeHtml(words)}</p>`).join('')}${loud ? `<p data-hush>${escapeHtml(keepStarts(HUSHED))}</p>` : ''}</div>${waiting ? `
+    <div class="reel-words" aria-hidden="true"><p class="on"${loud ? ' data-loud' : ''}>${loud ? inTwo(own) : intro}</p>${(reel?.scenes ?? []).map((scene) => `<p>${escapeHtml(scene.caption ?? '')}</p>`).join('')}${(waiting ? waitRoom(waiting.who) : []).map((html) => `<p data-wait>${html}</p>`).join('')}${held.map((words) => `<p data-held>${escapeHtml(words)}</p>`).join('')}${loud ? `<p data-hush>${inTwo(HUSHED)}</p>` : ''}</div>${waiting ? `
     <button class="reel-stop" type="button" hidden>${STOP_WORDS}</button>` : ''}
   </div>
   <p class="sr-only reel-live" aria-live="polite"></p>
