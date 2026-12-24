@@ -43,7 +43,7 @@
 .owner-line i::before { content: ''; flex: 1; height: calc(var(--tall) * 100%); background: var(--tint-line); }
 .owner-line i.on::before { background: var(--focus); }
 .owner-numbers .you-card { gap: 0.6rem; justify-items: stretch; padding: 0.8rem 1rem 1rem; }
-.owner-numbers .you-card h2 { font-size: 1.25rem; }
+.owner-numbers .you-card h2 { max-width: none; font-size: 1.25rem; }
 .owner-numbers ol { display: grid; gap: 0.4rem; margin: 0; padding: 0; list-style: none; font-size: 1.0625rem; line-height: 1.35; }
 .owner-way li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.1rem 0.75rem; }
 .owner-way i { grid-column: 1 / -1; grid-row: 2; height: 1rem; background: linear-gradient(var(--focus), var(--focus)) 0 0 / calc(var(--wide) * 100%) 100% no-repeat, var(--tint); }
@@ -65,7 +65,7 @@
   .owner-four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .owner-money, .owner-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .owner-money > :last-child { grid-column: auto; }
-  .owner-way li { grid-template-columns: 11rem minmax(0, 1fr) 4rem 14rem; }
+  .owner-way li { grid-template-columns: 13rem minmax(0, 1fr) 4rem 14rem; }
   .owner-way i { grid-column: auto; grid-row: auto; }
   .owner-way small { grid-column: auto; grid-row: auto; }
 }
