@@ -1,0 +1,470 @@
+{
+ "format": "pixelreel/1",
+ "title": "The internet has gone. Now what?",
+ "transition": "slide",
+ "scenes": [
+  {
+   "title": "Still here",
+   "caption": "The internet has gone. This cartoon has not.",
+   "say": "The internet has gone, and this cartoon hasn't. It was left here in case. Three things usually bring the internet back.",
+   "picture": {
+    "type": "stage",
+    "place": "home",
+    "things": [
+     {
+      "id": "you",
+      "is": "woman",
+      "skin": "medium",
+      "hair": "black",
+      "wears": "everyday",
+      "spot": "far-left",
+      "label": "You"
+     },
+     {
+      "id": "box",
+      "is": "router",
+      "spot": "middle",
+      "size": "big",
+      "label": "No internet"
+     },
+     {
+      "id": "reelie",
+      "is": "reelie",
+      "spot": "far-right"
+     }
+    ],
+    "moves": [
+     {
+      "do": "mark",
+      "on": "box",
+      "with": "cross",
+      "cue": "has gone"
+     },
+     {
+      "do": "arrive",
+      "who": "reelie",
+      "cue": "this cartoon hasn't"
+     },
+     {
+      "do": "say",
+      "who": "reelie",
+      "text": "Still here",
+      "cue": "left here in case"
+     }
+    ]
+   }
+  },
+  {
+   "title": "1. Move",
+   "caption": "Walls, lifts and tunnels stop the signal.",
+   "say": "One. Your phone talks to a mast by radio, and thick walls soak it up. So get away from the wall. Go to a window, or step outside.",
+   "picture": {
+    "type": "stage",
+    "place": "street",
+    "things": [
+     {
+      "id": "you",
+      "is": "woman",
+      "skin": "medium",
+      "hair": "black",
+      "wears": "everyday",
+      "spot": "far-left",
+      "label": "You"
+     },
+     {
+      "id": "wall",
+      "is": "brick-wall",
+      "spot": "left",
+      "size": "medium",
+      "label": "Thick wall"
+     },
+     {
+      "id": "mast",
+      "is": "mast",
+      "spot": "far-right",
+      "label": "The mast"
+     }
+    ],
+    "moves": [
+     {
+      "do": "wave",
+      "from": "mast",
+      "to": "wall",
+      "cue": "talks to a mast"
+     },
+     {
+      "do": "mark",
+      "on": "wall",
+      "with": "cross",
+      "cue": "soak it up"
+     },
+     {
+      "do": "walk",
+      "who": "you",
+      "to": "middle",
+      "cue": "get away from the wall"
+     },
+     {
+      "do": "wave",
+      "from": "mast",
+      "to": "you",
+      "cue": "step outside"
+     }
+    ]
+   }
+  },
+  {
+   "title": "2. Aeroplane mode",
+   "caption": "On, count to ten, and off again.",
+   "say": "Two. Your phone may be clinging to a mast that's miles away. Put it in aeroplane mode, count to ten, then take it out. It looks for a nearer one.",
+   "picture": {
+    "type": "stage",
+    "place": "outside",
+    "things": [
+     {
+      "id": "far",
+      "is": "mast",
+      "spot": "far-left",
+      "size": "small",
+      "label": "Miles away"
+     },
+     {
+      "id": "phone",
+      "is": "phone",
+      "spot": "middle",
+      "size": "big",
+      "label": "Aeroplane mode"
+     },
+     {
+      "id": "near",
+      "is": "mast",
+      "spot": "far-right",
+      "size": "big",
+      "label": "Much nearer"
+     }
+    ],
+    "moves": [
+     {
+      "do": "wave",
+      "from": "phone",
+      "to": "far",
+      "cue": "clinging"
+     },
+     {
+      "do": "mark",
+      "on": "far",
+      "with": "question",
+      "cue": "miles away"
+     },
+     {
+      "do": "count",
+      "on": "phone",
+      "to": 10,
+      "cue": "count to ten"
+     },
+     {
+      "do": "wave",
+      "from": "phone",
+      "to": "near",
+      "cue": "a nearer one"
+     }
+    ]
+   }
+  },
+  {
+   "title": "3. The box at home",
+   "caption": "Unplug it. Wait half a minute. Plug it in.",
+   "say": "Three. At home, it's often the little box with the lights. Pull its plug out, wait half a minute, and put it back. Give it a few minutes to wake up.",
+   "picture": {
+    "type": "stage",
+    "place": "home",
+    "things": [
+     {
+      "id": "you",
+      "is": "woman",
+      "skin": "medium",
+      "hair": "black",
+      "wears": "everyday",
+      "spot": "far-left",
+      "label": "You"
+     },
+     {
+      "id": "box",
+      "is": "router",
+      "spot": "middle",
+      "size": "big",
+      "label": "The box"
+     },
+     {
+      "id": "wall",
+      "is": "socket",
+      "spot": "far-right",
+      "label": "The plug"
+     }
+    ],
+    "moves": [
+     {
+      "do": "mark",
+      "on": "wall",
+      "with": "cross",
+      "cue": "Pull its plug out"
+     },
+     {
+      "do": "mark",
+      "on": "box",
+      "with": "clock",
+      "cue": "wait half a minute"
+     },
+     {
+      "do": "join",
+      "from": "wall",
+      "to": "box",
+      "what": "cable",
+      "cue": "put it back"
+     },
+     {
+      "do": "glow",
+      "on": "box",
+      "cue": "wake up"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Not your fault",
+   "caption": "Still nothing? Then it is not you.",
+   "say": "Still nothing? Then it isn't you. Something has broken further along, and somebody is going up a pole in the rain to mend it.",
+   "picture": {
+    "type": "stage",
+    "place": "moorland",
+    "things": [
+     {
+      "id": "pole",
+      "is": "telegraph-pole",
+      "spot": "middle",
+      "size": "big"
+     },
+     {
+      "id": "mender",
+      "is": "woman",
+      "skin": "light",
+      "hair": "ginger",
+      "wears": "builder",
+      "spot": "left",
+      "label": "Mending it"
+     }
+    ],
+    "moves": [
+     {
+      "do": "mark",
+      "on": "pole",
+      "with": "warning",
+      "cue": "Something has broken"
+     },
+     {
+      "do": "put",
+      "what": "mender",
+      "on": "pole",
+      "cue": "going up a pole"
+     },
+     {
+      "do": "fall",
+      "what": "rain",
+      "cue": "in the rain"
+     },
+     {
+      "do": "say",
+      "who": "mender",
+      "text": "Lovely day",
+      "cue": "to mend it"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Till then",
+   "caption": "The kettle does not need the internet.",
+   "say": "Till then, put the kettle on. It has never once needed the internet.",
+   "picture": {
+    "type": "stage",
+    "place": "kitchen",
+    "things": [
+     {
+      "id": "you",
+      "is": "woman",
+      "skin": "medium",
+      "hair": "black",
+      "wears": "everyday",
+      "spot": "far-left",
+      "label": "You"
+     },
+     {
+      "id": "kettle",
+      "is": "kettle",
+      "spot": "middle",
+      "size": "big"
+     },
+     {
+      "id": "tea",
+      "is": "cup-of-tea",
+      "spot": "right",
+      "label": "Better"
+     }
+    ],
+    "moves": [
+     {
+      "do": "rise",
+      "on": "kettle",
+      "cue": "kettle on"
+     },
+     {
+      "do": "cheer",
+      "who": "you",
+      "cue": "never once"
+     }
+    ]
+   }
+  }
+ ],
+ "drawings": {
+  "moorland": {
+   "rows": [
+    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAkkAAAAAAAAAAAAAA",
+    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADDDDDDDDDDDDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAkkkkQQkAAAAAAAAAAAAA",
+    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADDDDDDDDDDDDDDDDDDDDDDDAAAAAAAAAAAAAAAAAAAAAAAAkkLLLLQQQkAAAAAAAAAAAA",
+    "AAAAAAAAAAAAAAAAAAAAAAAANAAAAAAAAAADDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDAAAAAAAAAAAAAAAAAAkLLLLLLQQQQkAAAAAAAAAAA",
+    "AAAAAAAAAAAAAAAAAAAAAANNAAAAAAAAAAADDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDAAAAAAAAAAAAAAAAAkLLLLLLQQQQQQkAAAAAAAAAA",
+    "AAAAAAAAAAAAAAAAAAAANNAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAkLLLLLLQQQQQQkAAAAAAAAAA",
+    "AAAAAAAAAAAAAAAAAAANAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAkLLLLLLLQQQQQQkAAAAAAAAAA",
+    "AAAAAAAAAAAAAAAAAAANAAAANNAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAkLLLLLLLLQQQQQQkkAAAAAAAAA",
+    "AAAAAAAAAAAAAAAAAANANNNNAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAkLLLLLLLQQQQQQQkLkkAAAAAAA",
+    "AAAAAAAAAAAAAAAAAANNNNAAAAAAAAAAAAAAAAAAAAAAAAAAADDDDDDDDAAAAAAAAAAAAAAAAAAAAkkkAkLLLLLLLQQQQQQkLLLLkkAAAAA",
+    "AAAAAAAAAAAAAAAAANNNAAAAAAAAAAAAAAAAAAAAAAAADDDDDDDDDDDDDDDDDDDAAAAAAAAAAAAAkLLLkkkLLLLLLQQQQQkLLLLQQkAAAAA",
+    "AAAAAAAAAAAAAAAANNAAAAAAAAAAAAAAAAAAAAAAAAAADDDDDDDDDDDDDDDDDDDAAAAAAAAAAAAkLLLLQQQkLLLLLQQQQkLLLLLQQQkAAAA",
+    "AAAAAAAAAAAAAAAANAAAAAAAAAANNNNAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAkLLLLLQQQkLLLLLQQQQkLLLLLQQQkAAAA",
+    "AAAAAAAAAAAAAAANNAAAAANNNNNAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAkLLLLLLQQQQkLLLLQQQQkLLLLLQQQQkAAA",
+    "AAAAAAAAAAAAAANNAAAANNNNNAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAkLLLLLQQQQQkLLLLQQQQkLLLLQQQQQkAAA",
+    "AAAAAAAAAAAAANNAAANNNNNNAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAkLLLLLQQQQQQkLLLQQQQkLLLLQQQQQQkAA",
+    "AAAAAAAAAAAAANNANNNNAAAANNNNNNAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAkLLLFFFFFFFFFFFFFFFFFFFFFFFQQQQkAA",
+    "AAAAAAAAAAAANNANNNAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF",
+    "AAAAAAAAAAAANNNNNNAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF",
+    "AAAAAAAAAAAANNNNNAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF",
+    "FFFFFAAAAAAANNNNNAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF",
+    "FFFFFFFFFFFNNNNNAAAAAAAAAAAAAAAAAAAAAFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF",
+    "FFFFFFFFFFFNNNNFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF",
+    "FFFFFFFFFFNNNNNFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF",
+    "FFFFFFFFFFNNNNFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF",
+    "FFFFFFFFFNNNNNFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF",
+    "FFFFFFFFFNNNNFFFFFFHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF",
+    "FFFFFFFHNNNNNHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF",
+    "HHHHHHHHNNNNNHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF",
+    "HHHHHHHNNNNNNHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHFFFFFFFFFFFFFFFFFFFFFFFFFFF",
+    "HHHHHHHNNNNNHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHFFFFFFFFFFFFFFFFFF",
+    "HHHHHHHNNNNNHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHFFFFFF",
+    "HHHHHHHNNNNNHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHVVVVVVVHH",
+    "HHHHHHHNNNNNHHHHHHHHHHHHHHVVVVVVVHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHVVVVVVVVVVVV",
+    "HHHHHHHNNNNNHHHHHHHHHHHVVVVVVVVVVVVVHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHVVVVVVVVVVVVVV",
+    "kkHHHHNNNNNNNHHHHHHHHVVkkkkkVVVVVVVVVVHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHMMMMVVVVVVkkkkkkkkk",
+    "LkkkkkkkkkkkkHkkkkkkkkkkLLLkkkkkkkVVVVVHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHMMMMMMMMMMMMMMMkkkkkkkkkLLLLLLLL",
+    "LLkkLLLLLLLLkkkLLLLLLkkLLLLLkkLLLkkVVVVVHHHHHHHHHHHHHHHHHHHHHHHHHMMMMMMMMMMMMMMMMMVVVVVVVkkLLLLLkkLLLLLLLLL",
+    "LLkLLLLLLLLLLkLLLLLLLLkLLLLLkLLLLLkVVVVVVVVHHHHHHHHHHHHHMMMMMMMMMMMMMMMMMMMMMMMVVVVVVVVVVkLLLLLLLkLLLLLLLLL",
+    "QkkkQQQQQQQQkkLLLLLLLLkkQQQkkkQQQkkVVVVVVVVVVVMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMVVVVVVVVVVVVkLLLLLLLkkQQQQQQQQ",
+    "kkkkkkkkkkkkkkLLLLLLLLkkkkkkkkkkkkkVVVVVVVVVVVVMMMMMMMMMMMMMMMMMMMMMMMMMMMMMVVVVVVVVVVVVVkLLLLLLLkkkkkkkkkk",
+    "LLLLkkkLLLLLkkLLLLLLLLkkLLLLLLLLLkkVVVVVVVVVVVVVMMMMMMMMMMMMMMMMMMMMMMMMMMMVVVVVVVVVVVVVVkLLLLLLLkkLLLkkkLL",
+    "LLLLLkLLLLLLLkLLLLLLLLkLLLLLLLLLLLkVVVVVVVVVVVVVMMMMMMMMMMMMMMMMMMMMMMMMMMMVVVVVVVVVVVVVVkLLLLLLLkLLLLLkLLL",
+    "QQQQkkkQQQQQkkkQQQQQQkkkQQQQQQQQQkkVVVVVVVVVVVVVVMMMMMMMMMMMMMMMMMMMMMMMMMVVVVVVVVVVVVVVVkkQQQQQkkkQQQkkkQQ",
+    "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkVVVVVVVVVVVVVVMMMMMMMMMMMMMMMMMMMMMMMMMVVVVVVVVVVVVVVVkkkkkkkkkkkkkkkkkk",
+    "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+    "MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM",
+    "MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM",
+    "MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM",
+    "MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM",
+    "MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM",
+    "MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM",
+    "MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM",
+    "MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM",
+    "MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM",
+    "MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM",
+    "MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM"
+   ],
+   "colours": {
+    "A": "#b9c1c6",
+    "D": "#d9dcda",
+    "F": "#a3ab98",
+    "H": "#8b9468",
+    "M": "#737d4c",
+    "V": "#80608a",
+    "Q": "#5d6166",
+    "L": "#8f9290"
+   }
+  },
+  "brick-wall": {
+   "rows": [
+    ".................kkkkkkkk.",
+    "................krcrrrrrck",
+    "................kRcRRRRRck",
+    ".........kkkkkkkkcccccccck",
+    "........kcrrrrrcrrrrrcrrrk",
+    "........kcRRRRRcRRRRRcRRRk",
+    ".kkkkkkkkcccccccccccccccck",
+    "krrrrrcrrrrrcrrrrrcrrrrrck",
+    "kRRRRRcRRRRRcRRRRRcRRRRRck",
+    "kcccccccccccccccccccccccck",
+    "krrcrrrrrcrrrrrcrrrrrcrrrk",
+    "kRRcRRRRRcRRRRRcRRRRRcRRRk",
+    "kcccccccccccccccccccccccck",
+    "krrrrrcrrrrrcrrrrrcrrrrrck",
+    "kRRRRRcRRRRRcRRRRRcRRRRRck",
+    ".kkkkkkkkkkkkkkkkkkkkkkkk."
+   ]
+  },
+  "telegraph-pole": {
+   "rows": [
+    ".w...w...k...w...w.",
+    ".k...k...k...k...k.",
+    "kkkkkkkkkkkkkkkkkkk",
+    "knnnnnnnnnnnnnnnnnk",
+    "kkkkkkkknnnkkkkkkkk",
+    ".......knNnk.......",
+    ".w...w.knNnk.w...w.",
+    ".k...k.knNnk.k...k.",
+    "kkkkkkkknNnkkkkkkkk",
+    "knnnnnnnnNnnnnnnnnk",
+    "kkkkkkkknNnkkkkkkkk",
+    ".......knNnk.......",
+    ".......knNnk.......",
+    ".......knNnk.......",
+    ".......knNnk.......",
+    ".......knNnk.......",
+    ".......knNnk.......",
+    ".......knNnk.......",
+    ".......knNnk.......",
+    ".......knNnk.......",
+    "......kknNnkk......",
+    "......kNNNNNk......",
+    "......kkkkkkk......"
+   ]
+  },
+  "cup-of-tea": {
+   "rows": [
+    "..e...e.........",
+    "...e...e........",
+    "..e...e.........",
+    "kkkkkkkkkkkk....",
+    "kddddddddddk....",
+    "kbbbbbbbbbbkkkk.",
+    "kbbwbbbbbbbk..k.",
+    "kbbwbbbbbbbk..k.",
+    ".kbbbbbbbbbkkkk.",
+    ".kBBBBBBBBBk....",
+    "kkkkkkkkkkkkkkkk",
+    ".keeeeeeeeeeeek.",
+    "..kkkkkkkkkkkk.."
+   ]
+  }
+ }
+}
