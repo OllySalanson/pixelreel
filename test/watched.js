@@ -18,9 +18,9 @@ const still = class { observe() {} disconnect() {} };
  * `seconds(file)` how long a recording lasts, or null for one that is not there. The watch is { page, said, asked, pass }: its
  * player; [{ by, words, scene, title, under, draw }], where `by` is the recording's file, or 'THE DEVICE' with the `words` it was given;
  * what was asked of the service, [path, body]; and pass(ms), which lets time go by. `titled` is its name as the page was sent, and
- * `kept` what this device has kept, by its key. `browser` is what this one has that is not as below.
+ * `kept` what this device has kept, by its key, and `tab` what this tab alone has. `browser` is what this one has that is not as below.
  */
-export async function watching({ id, answer, seconds = () => 4, state = 'recording', titled = 'Tea', kept: has = {}, browser = {} }, work) {
+export async function watching({ id, answer, seconds = () => 4, state = 'recording', titled = 'Tea', kept: has = {}, tab = {}, browser = {} }, work) {
   mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 1_000_000 });
   const document = pageOf(sitePage('reel', 'https://reels.example', { values: { reelid: id, reelstate: state, reeltitle: titled, reelwho: '', reellang: '' } })), said = [], asked = [];
   for (const canvas of document.querySelectorAll('canvas')) canvas.getContext = () => pen;
@@ -53,7 +53,7 @@ export async function watching({ id, answer, seconds = () => 4, state = 'recordi
   const given = {
     document, performance: { now: () => Date.now() }, devicePixelRatio: 1, innerWidth: 1280, innerHeight: 800, navigator: { onLine: true },
     location: { pathname: `/r/${id}`, hash: '', search: '', href: `https://reels.example/r/${id}`, origin: 'https://reels.example', assign() {} }, history: { replaceState() {} },
-    localStorage: kept(has), sessionStorage: kept(), Audio: Sound,
+    localStorage: kept(has), sessionStorage: kept(tab), Audio: Sound,
     speechSynthesis: { getVoices: () => [], cancel() {}, speak(line) { queueMicrotask(() => said.push({ by: 'THE DEVICE', words: line.text, ...up() })); setTimeout(() => line.onend?.(), 4000); } },
     SpeechSynthesisUtterance: class { constructor(text) { this.text = text; } },
     IntersectionObserver: still, ResizeObserver: still, MutationObserver: still,

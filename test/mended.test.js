@@ -134,8 +134,8 @@ describe('a reel\'s own page', () => {
 
   it('is sent on by its own name when it is named just as it was asked for', () => {
     let now = { state: 'writing', title: 'Your reel' };
-    const asked = 'How a volcano works', kept = { [`pixelreel-asked:${id}`]: JSON.stringify({ words: [asked], at: 1_000_000 }) };
-    return watching({ id, answer: () => now, state: 'writing', titled: 'Your reel', kept }, async ({ page, pass }) => {
+    const asked = 'How a volcano works', tab = { [`pixelreel-asked:${id}`]: JSON.stringify({ words: [asked], at: 1_000_000 }) };
+    return watching({ id, answer: () => now, state: 'writing', titled: 'Your reel', tab }, async ({ page, pass }) => {
       const said = () => [...page.root.ownerDocument.querySelectorAll('button[data-send], button[data-website]')].map((button) => button.dataset.send ?? button.dataset.website);
       assert.equal(page.root.ownerDocument.querySelector('h1').textContent, asked, 'what was asked for stands there meanwhile');
       assert.ok(said().length > 1 && said().every((name) => name === 'Your reel'), 'until it has a name');
