@@ -875,11 +875,21 @@ export class Reels {
    * has gone, or could not be recorded.
    */
   async borrow(from, to, lines) {
-    const manifest = (await this.status(from))?.state === 'ready' ? await this.manifest(from) : null;
+    return this.#carry((await this.status(from))?.state === 'ready' ? await this.manifest(from) : null, (name) => this.file(from, name), to, lines);
+  }
+
+  /** borrow() from a reading kept at `at` in the store (Saved.readings), which is of `to`'s own reader. */
+  async borrowKept(at, to, lines) {
+    const manifest = await this.store.get(`${at}/audio/manifest.json`);
+    return this.#carry(manifest && JSON.parse(manifest), (name) => this.store.get(`${at}/${name}`), to, lines);
+  }
+
+  /** borrow()'s work: the recordings of `lines` that `manifest` lists, each had by `fileOf(name)`, put in reel `to`. How many. */
+  async #carry(manifest, fileOf, to, lines) {
     const wanted = new Set(lines), kept = [];
     for (const clip of manifest?.clips ?? []) {
       if (!wanted.has(clip?.text) || !MADE_CLIP.test(clip.file)) continue;
-      const bytes = await this.file(from, `audio/${clip.file}`);
+      const bytes = await fileOf(`audio/${clip.file}`);
       if (!bytes) continue;
       await this.put(to, `audio/${clip.file}`, bytes);
       kept.push(clip);
@@ -1040,9 +1050,11 @@ export class Reels {
    * With `alongside`, the same scenes are being read by that reader for another reel already: this one is not lined up to be
    * read, costs nothing and keeps nobody out, and is given that reading as it comes (follow()).
    * With `words`, the copy's reel.json with lines of it put right (mends.mjs), it is that that is read, and is its own.
+   * With `had`, a folder in the store with what that reader has read of it before, those lines are taken from there, and only the rest are read.
+   * With `lasting` it is read for one of the answers' own pages, which plays it itself (Saved.readRest): nobody's reel, so it has no line in the day book, and no film.
    * `as` is what pressed() gave for the press it is handed out for: its id, and its key, as for begin().
    */
-  async adopt(from, of, { notes = null, owned = false, kept = null, made = null, reader = null, spare = false, alongside = false, words = null, own = null, as = null } = {}) {
+  async adopt(from, of, { notes = null, owned = false, kept = null, made = null, reader = null, spare = false, alongside = false, words = null, own = null, as = null, had = null, lasting = false } = {}) {
     if (reader && !alongside) this.mayWait(reader, own?.first === true);
     const there = (await this.store.list(from)).map((key) => key.slice(from.length + 1));
     if (!there.includes('reel.json') || !there.includes('audio/manifest.json')) return null;
@@ -1062,6 +1074,8 @@ export class Reels {
     }
     await this.#theirs(status, own);
     if (made?.phone) status.tall = true;
+    if (lasting) status.lasting = true;
+    if (reader && !alongside && had) status.had = had;   // fetched when its turn comes (run)
     const played = await this.#playedFrom(from, raw, (name) => there.includes(name), Boolean(status.end));
     status.copy = { from, voice: !reader, ...played.copy, ...(words ? { card: false } : {}) };
     if (words) await this.put(id, 'reel.json', JSON.stringify(words));
@@ -1085,7 +1099,7 @@ export class Reels {
     Object.assign(status, helpKept(notes ? helpAsked(notes.at(-1)) : null, { ...raw, topic: status.topic }));
     await this.save(status);
     const key = owned ? await this.keyFor(id, as?.key) : null;
-    await this.book(id, noted);
+    if (!lasting) await this.book(id, noted);
     if (reader && !alongside) this.enqueue(this.voiceJob(status));
     else if (status[ownFilm(status)] === 'queued') this.enqueue({ id, kind: ownFilm(status) });
     return key ? { ...status, key } : status;
@@ -2630,6 +2644,10 @@ export class Reels {
       const kept = await this.borrow(status.improves, id, lines);
       await this.update(id, { improves: undefined, kept: kept || undefined });
     }
+    if (kind === 'voice' && status.had) {
+      const kept = await this.borrowKept(status.had, id, reelFromData(await this.reel(id)).scenes.map((scene) => scene.say)).catch((err) => { this.log(`${id}: what was read before could not be had, so all of it is read: ${err.message}`); return 0; });
+      await this.update(id, { had: undefined, kept: kept || undefined });
+    }
     // its facts are checked as it waits its turn: what was wrong and is known by now is put right before a word is read
     const check = kind === 'voice' && status.facts === 'checking' ? this.checks.get(id) ?? { back: true, found: null } : null;   // none: the service started again since
     let facts = check?.back ? await this.takeFacts(id, await this.written(id), check) : null;   // the words it put right: { raw, words }
@@ -2801,7 +2819,7 @@ export class Reels {
           const reel = reelFromData(raw), clipFor = clipLookup(manifest);
           const seconds = Math.round(timeline(reel.scenes.map((s) => narrationMs(s, clipFor(s)))).total / 1000);
           // and its video straight after, for whoever wants to send it as a file, or paste its link where a video is shown
-          const then = await this.status(id), film = ownFilm(then), video = this.videoAfterVoice && ['none', 'failed', undefined].includes(then?.[film]);
+          const then = await this.status(id), film = ownFilm(then), video = this.videoAfterVoice && !then?.lasting && ['none', 'failed', undefined].includes(then?.[film]);
           // its video is lined up before anyone can read that it is ready, so that whoever asks for it then finds it waiting
           // (requestVideo); the video's own changes to the status still come after this one, as a reel's are made in turn (update)
           const ready = this.update(id, { ...VOICE_DONE, seconds, ...(video ? { [film]: 'queued' } : {}) });
