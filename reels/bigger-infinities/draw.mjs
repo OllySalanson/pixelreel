@@ -1,4 +1,4 @@
-// "Are some infinities bigger than others?": each scene one big picture of its answer. What it draws on is answers/grid.mjs; after a change here, npm run drawn-reels.
+// "Are some infinities bigger?": each scene one big picture of its answer. What it draws on is answers/grid.mjs; after a change here, npm run drawn-reels.
 export const title = "THE HOTEL THAT NEVER ENDS";
 
 export function draw(scene, t, px) {
