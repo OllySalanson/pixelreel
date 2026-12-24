@@ -15,7 +15,7 @@ import { titleFoot } from '../../src/pictures.js';
 import { Player, sceneNews } from '../../src/player.js';
 import { INTRO } from '../../src/reel.js';
 import { clockTime, narrationMs } from '../../src/timing.js';
-import { heldKeys, PULSE_ICONS, PULSE_MS, pulseFor, swipeAsks } from '../../src/touch.js';
+import { heldKeys, holdBar, PULSE_ICONS, PULSE_MS, pulseFor, swipeAsks } from '../../src/touch.js';
 import { transitionMs } from '../../src/transitions.js';
 
 /** Said under the picture while a scene waits for its line, in a reel that plays while Peter records it (as the player in a chat says: src/words.js). */
@@ -235,9 +235,6 @@ export const RESTS_MS = 2500;
 // what a press or a finger on the picture asks is the same in the one-page player (src/touch.js)
 export { PULSE_MS, pulseFor, SWIPE_MS, SWIPE_PX, swipeAsks } from '../../src/touch.js';
 
-/** Whether a finger that has come `across` and `down` this far, in pixels, is going along the bar, and not up or down the page. */
-export const goesAlong = (across, down) => Math.abs(across) > 6 && Math.abs(across) > Math.abs(down);
-
 /** How far along the reel each key goes, in milliseconds, with the keyboard on the bar under the picture (Home and End go to its ends). */
 const ALONG = { ArrowLeft: -5000, ArrowDown: -5000, ArrowRight: 5000, ArrowUp: 5000, PageDown: -30000, PageUp: 30000 };
 /** What Space presses, so the reel leaves it alone there. */
@@ -449,37 +446,21 @@ export class ReelPlayer {
       const box = this.seek.getBoundingClientRect();
       this.player.seek(Math.max(0, Math.min(1, (e.clientX - box.left) / box.width)) * this.show.line.total);
     };
-    const scrub = (e) => {
-      this.seek.focus();
-      if (e.type !== 'pointerup') this.seek.setPointerCapture(e.pointerId);
-      this.intro = false;
-      this.scrubbing = { resume: this.player.playing };
-      this.player.pause();   // scrub with the picture held, then carry on from wherever it lands
-      toPointer(e);
-    };
-    // A finger that starts here may only mean to move the page, which it could not: it moved the reel instead (24 Dec 2026). So it moves the reel once it goes along the
-    // bar, or is lifted where it came down; up or down, the page has it (touch-action in site.css), and the browser takes it back (pointercancel)
-    let finger = null;
-    this.seek.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0 || !this.player) return;
-      if (e.pointerType === 'touch') { if (e.isPrimary !== false) finger = { x: e.clientX, y: e.clientY }; return; }
-      e.preventDefault();
-      scrub(e);
+    holdBar(this.seek, {   // a finger that means to move the page moves nothing here
+      ready: () => Boolean(this.player),
+      grab: (e) => {
+        this.intro = false;
+        this.scrubbing = { resume: this.player.playing };
+        this.player.pause();   // scrub with the picture held, then carry on from wherever it lands
+        toPointer(e);
+      },
+      along: toPointer,
+      drop: () => {
+        const { resume } = this.scrubbing;
+        this.scrubbing = null;
+        if (resume) this.player.play();
+      }
     });
-    this.seek.addEventListener('pointermove', (e) => {
-      if (finger && goesAlong(e.clientX - finger.x, e.clientY - finger.y)) { finger = null; scrub(e); }
-      else if (this.scrubbing) toPointer(e);
-    });
-    const done = (e) => {
-      if (finger && e.type === 'pointerup' && this.player) scrub(e);
-      finger = null;
-      if (!this.scrubbing) return;
-      const { resume } = this.scrubbing;
-      this.scrubbing = null;
-      if (resume) this.player.play();
-    };
-    this.seek.addEventListener('pointerup', done);
-    this.seek.addEventListener('pointercancel', done);
     this.seek.addEventListener('keydown', (e) => {
       if (!this.player) return;
       const step = ALONG[e.key];
