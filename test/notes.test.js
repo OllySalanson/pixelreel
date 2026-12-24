@@ -200,11 +200,11 @@ describe('the box', () => {
     // plays it then and there, as a thing to try does; if that cannot be had, the press goes to the home page as before
     // (flow round, 16 Dec 2026: Tia went back to the home page, to things to try about nothing she asked)
     const instead = watch.slice(watch.indexOf('const playInstead = '), watch.indexOf('// The tab says how the making goes'));
-    const given = watch.slice(watch.indexOf('async function givenReady(question)'), watch.indexOf('// At the end of a reel somebody was sent'));   // as a tap on a question at a sent reel's end is
+    const given = watch.slice(watch.indexOf('async function givenReady(question'), watch.indexOf('// At the end of a reel somebody was sent'));   // as a tap on a question at a sent reel's end is
     assert.match(instead, /textContent: INSTEAD_LINK \}\), words\);/);
     assert.match(instead, /className: 'retry-name', textContent: question/);
     assert.equal(INSTEAD_LINK, 'Watch this one instead', 'another than the one asked for, named under it');
-    assert.match(given, /asked = JSON\.stringify\(readyRequest\(question, deviceStorage\(\)\)\)[\s\S]{0,250}?body: asked \}\)[^\n]*, kept: true, asked, wanted: /);
+    assert.match(given, /asked = JSON\.stringify\(readyRequest\(question, deviceStorage\(\)\)\)[\s\S]{0,250}?body: asked, signal \}\)[^\n]*, kept: true, asked, still, wanted: /);
     assert.match(given, /askToPlay\(sessionStorage, answer\.id\)[^\n]*\n\s+return answer;/);
     assert.match(instead, /location\.assign\(\(await givenReady\(question\)\)\.watch\);/);
     assert.match(instead, /\} catch \{\n\s+location\.assign\(PAUSED_HREF\);/);
@@ -449,7 +449,7 @@ describe('the box', () => {
     for (const path of ['../site/js/notes.js', '../site/js/boot.js', '../site/js/watch.js', '../site/js/given.js']) {
       assert.doesNotMatch(read(path), /effort|EFFORT|pixelreel-draw|dataset\.draw|mynotes-draw/, path);
     }
-    assert.match(read('../site/js/notes.js'), /: noteRequest\(id, notes, \{ first, storage, data \}\);\n[\s\S]{0,1000}?\n\s+const \{ res, answer \} = await throughDoor\(\(headers\) => send\(\{ method: 'POST', headers: \{ 'content-type': 'application\/json', \.\.\.placeHeaders\(\), \.\.\.owned, \.\.\.headers \}, body \}\), \{ check, kept: Boolean\(picked\(\)\), asked, wanted \}\);/);
+    assert.match(read('../site/js/notes.js'), /: noteRequest\(id, notes, \{ first, storage, data \}\);\n[\s\S]{0,1500}?\n\s+const \{ res, answer \} = await throughDoor\(\(headers, \{ signal, moved \}\) => send\(\{ method: 'POST', headers: \{ 'content-type': 'application\/json', \.\.\.placeHeaders\(\), \.\.\.owned, \.\.\.headers \}, body, signal \}, moved\), \{ check, kept: Boolean\(picked\(\)\), asked, wanted, still: /);
   });
 
   it('brings the reel\'s key with a question about it, so that its writer may be told what was typed for it, and none with a first reel', () => {
