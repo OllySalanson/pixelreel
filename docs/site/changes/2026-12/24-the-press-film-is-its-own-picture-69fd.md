@@ -1,14 +1,11 @@
 # The press film is its own picture until it is played, and three small things strangers saw
 
-- **What changed, in a line.** Then why: what somebody met before, and how it was seen.
+- **The press page's film looked washed out.** The browser's own keys lay over its last third, with the words on them. Now it is its own picture with one
+  Play key, and the browser's keys come once it plays. With no scripts it has them from the first, as before.
+- **On a phone, the teeth in lost property stood in front of the shelf behind them.** The shelves are lower there, and the teeth hide nothing.
+- **The label on them had a black dot beside its words.** It is the hole for the string, and now looks like one.
+- **The empty picture house on Your reels had a projector window and no beam.** It has one, wider all the way down, with dust in it.
 
-| What the picture shows: before, then now |
+| What the picture shows: the press film, lost property on a phone, and the empty picture house, before on top and now under them |
 | --- |
-| ![What is in it, for somebody who cannot see it](../../log/2026-12-24-the-press-film-is-its-own-picture-69fd.jpg) |
-
-## Walked
-
-- **Step**: 3. Make
-- **Who and where**:
-- **Before**:
-- **After**:
+| ![Before: a film with grey keys over its words, teeth over a shelf, a lit window in the dark. Now: the film with one Play key, the teeth under the shelf, a beam of light over the seats](../../log/2026-12-24-the-press-film-is-its-own-picture-69fd.jpg) |
