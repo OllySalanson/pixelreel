@@ -1337,7 +1337,7 @@ html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-l
 /* where a reel has gone (signal.js): what happened and what to do about it on one side, and on the other an old set, with what its fuzz was and the
    reel that tells it under it. On a phone they stand one under another, and what Pixel Reel is comes last */
 .telly { margin: 0; }
-:root:not([data-scripts]) :is(.telly, .fuzz-ours) { display: none; }   /* nothing draws on it: it was a hole the size of a telly */
+:root:not([data-scripts]) .telly { display: none; }   /* nothing draws on it: it was a hole the size of a telly */
 .telly canvas { width: 100%; height: auto; aspect-ratio: 16 / 9; image-rendering: pixelated; }
 .duo.fuzz { grid-template-rows: auto auto 1fr; row-gap: 0; align-items: start; }
 .fuzz > .head { grid-area: 1 / 1 / span 2; align-self: end; }   /* taller than the set in big letters, it reaches down beside the words, and leaves no hole over them */
