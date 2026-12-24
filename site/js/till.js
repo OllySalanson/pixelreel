@@ -5,7 +5,7 @@
 // service's too.
 
 import { count, countPaid, mention } from './count.js';
-import { zoneHere } from './given.js';
+import { backWhen, dayEnds, zoneHere } from './given.js';
 import { placeHeaders, uncounted } from './place.js';
 import { unreached } from './mine.js';
 import { ANSWER_MS, reach, within } from './older.js';
@@ -36,9 +36,10 @@ const lateKey = ({ asks }) => (asks ? 'Go to the check' : 'Change card');
 
 /**
  * What the step before Pay says where nobody can have a new reel made just now (`none`, Door.noneNow). Told "That is all the new reels for today", somebody
- * paid for ten more, and was told the same again (24 Dec 2026).
+ * paid for ten more, and was told the same again (24 Dec 2026). When the day ends is said on their own clock, as the box says it:
+ * midnight here is 7 in the evening in New York, and "from midnight" had somebody there wait five hours too long.
  */
-export const NONE_SAYS = { stop: 'All of today\'s new reels are made. You can make yours from midnight.', paused: 'Sorry, no new reels can be made just now. Yours will wait for you.' };
+export const noneSays = (none, { now = Date.now(), zone = undefined } = {}) => ({ stop: `All of today's new reels are made. You can make yours ${backWhen(dayEnds(now), { now, zone })}.`, paused: 'Sorry, no new reels can be made just now. Yours will wait for you.' })[none] ?? '';
 
 /**
  * A day in words, "23 January", in time zone `zone`, or on the visitor's own clock. A day about money is always said in the zone it
@@ -463,7 +464,7 @@ export function startPlans(door) {
     payable();
     pick.hidden = Boolean(plan);
     step.hidden = !plan;
-    $('till-says').textContent = plan ? NONE_SAYS[shown.none] ?? '' : '';
+    $('till-says').textContent = plan ? noneSays(shown.none) : '';
     // back on what was pressed, or, where that is for them no longer, on the way to their account
     if (!plan) { askSure(null); (from?.closest('[data-plan]').hidden && !account.hidden ? account : from)?.focus(); return; }
     paintStep(plan);

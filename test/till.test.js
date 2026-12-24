@@ -24,7 +24,7 @@ import { pretendStripe } from '../scripts/stripe-stand-in.mjs';
 import { ACCOUNT_FULL_SAYS, offerSays } from '../site/js/door.js';
 import { FULL_SAYS } from '../site/js/given.js';
 import { leftHere } from '../site/js/door.js';
-import { closedSays, daySays, MIND_MS, monthOn, NONE_SAYS, payingSays, paySays, thanksSays, TILL_SAYS } from '../site/js/till.js';
+import { closedSays, daySays, MIND_MS, monthOn, noneSays, payingSays, paySays, thanksSays, TILL_SAYS } from '../site/js/till.js';
 
 const BASE = 'https://reels.example', SECRET = 'a door secret of more than thirty-two letters', DAY = 86_400_000;
 const START = Date.parse('2026-12-18T12:00:00Z');
@@ -762,7 +762,14 @@ describe('the till, as a visitor pays at it', () => {
     door.paused = () => false;
     money.stop = 5;
     assert.equal(await none(), 'stop');
-    for (const why of ['stop', 'paused']) assert.ok(NONE_SAYS[why]);
+    // on the clock in front of them, as the box says it: New York was told "from midnight", five hours after they could (24 Dec 2026)
+    const at = (now, zone) => noneSays('stop', { now: Date.parse(now), zone }).replace('All of today\'s new reels are made. ', '');
+    assert.equal(at('2026-12-24T16:00:00Z', 'Europe/London'), 'You can make yours from midnight.');
+    assert.equal(at('2026-07-24T16:00:00Z', 'Europe/London'), 'You can make yours from 1 am tomorrow.');
+    assert.equal(at('2026-12-24T16:00:00Z', 'America/New_York'), 'You can make yours from 7 pm.');
+    assert.equal(at('2026-12-24T16:00:00Z', 'Australia/Sydney'), 'You can make yours from 11 am.');
+    assert.match(noneSays('paused'), /^Sorry, no new reels can be made just now\./);
+    assert.equal(noneSays(undefined), '');
     assert.equal(await money.hold(HOLD.question).then(({ refused }) => refused), 'stop', 'as the door would');
   });
 
@@ -1191,7 +1198,7 @@ describe('the pages, with the till off and on', () => {
     const [pick, step] = html.split('id="plans-pick"')[1].split('id="till-pay"');
     assert.doesNotMatch(pick, /14 days|Stripe|who you buy|\bfilms?\b|<svg|<img/i);
     assert.match(step, /Stop any time, in one press\./);
-    assert.match(payingSays(on.till.plans[0]).lines.join(' '), /Changed your mind\? Email us by .+ and you get your £1 back\./);
+    assert.match(payingSays(on.till.plans[0]).lines.join(' '), /Changed your mind\? Email us by .+ and you get your £1\sback\./);
     assert.match(payingSays(on.till.plans[0]).by, /Stripe/);
     // the big words and the list stand side by side by the room there is in the reader's own letters, never by the browser's width: "month" was cut in two (24 Dec 2026)
     const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
