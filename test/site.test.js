@@ -3724,13 +3724,10 @@ describe('before the page is drawn', () => {
     }
   });
 
-  it('measures the site\'s name afresh each time, as an older Safari took one put back for as narrow as it was let go of, and printed it over Examples', () => {
-    const { bar, page } = boot({ fitsFrom: 2 }), did = [];
-    const name = { style: { set display(how) { did.push(how === 'none' ? 'taken out' : 'put back'); } }, get offsetWidth() { did.push(`measured, let go of: ${bar.dataset.tight ?? 'nothing'}`); return 0; } };
-    bar.querySelector = (what) => (what === '.logo span' ? name : null);
-    page.heard.resize();
-    assert.deepEqual(did, ['taken out', 'measured, let go of: nothing', 'put back'], 'once, with all of the bar there, before anything is let go of');
-    assert.equal(bar.dataset.tight, '2');
+  it('takes the site\'s name out of the bar where there is no room for it, as an older Safari printed one only put out of sight over Examples', () => {
+    const css = readFileSync(root('site/css/site.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''), rule = css.split('}').find((one) => one.includes('.top-in[data-tight]:not([data-tight="1"]) .logo span'));
+    assert.match(rule, /\{ display: none; $/);
+    assert.match(sitePage('home', 'https://reels.example'), /<a class="logo" [^>]*aria-label="Pixel Reel, home"/, 'its link says it, then, to a screen reader');
     // and every release looks at it in Safari's engine as it was in iOS 17.4 and 18.0 (scripts/visit-older-iphones.mjs)
     assert.match(readFileSync(root('scripts/visit-older-iphones.sh'), 'utf8'), /for box in 1\.22\.2-focal 1\.40\.1-focal 1\.48\.2-jammy; do/);
     assert.match(readFileSync(root('scripts/visit-older-iphones.mjs'), 'utf8'), /name\.right <= next\.getBoundingClientRect\(\)\.left/);

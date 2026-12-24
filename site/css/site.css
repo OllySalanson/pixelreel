@@ -235,13 +235,15 @@ html[data-paper="night"] .top .top-make:is(:root[data-account="in"][data-more] *
    name beside Reelie; then a way that is somewhere else too, Examples (under the box) or, for somebody signed in, Your reels (in
    their menu), or Prices (at the foot) where Your reels took the place of Examples; then the last of those ways; "a reel" of Make a
    reel, and some of every key's room; Sign in's words, for a picture of a person; and last of all Make. What goes from a key's words
-   is still there for a screen reader, so its name begins with the words on it (round P5 on a phone) */
+   is still there for a screen reader, so its name begins with the words on it (round P5 on a phone); the site's name goes altogether, as
+   its link says it. Only out of sight, and put back as the bar is measured again, it went on being taken for no width in Safari 16.4 to
+   18.1, and was printed over Examples (24 Dec 2026) */
 .top-in[data-tight] { gap: 0.5rem 0.8rem; }
 .top-in:is([data-tight="3"], [data-tight="4"]) { gap: 0.5rem 0.55rem; }
 .top-in[data-tight] .top-more-what,
-.top-in[data-tight]:not([data-tight="1"]) .logo span,
 .top-in:is([data-tight="5"], [data-tight="6"], [data-tight="7"]) .top-make-what,
 .top-in:is([data-tight="6"], [data-tight="7"]) .top-account .account-out { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.top-in[data-tight]:not([data-tight="1"]) .logo span,
 .top-in:is([data-tight="3"], [data-tight="4"], [data-tight="5"], [data-tight="6"], [data-tight="7"]) .top-examples,
 :root[data-account="in"] .top-in:is([data-tight="3"], [data-tight="4"], [data-tight="5"], [data-tight="6"], [data-tight="7"]) .top-nav,
 :root[data-mine] .top-in:is([data-tight="3"], [data-tight="4"], [data-tight="5"], [data-tight="6"], [data-tight="7"]) .top-prices,
