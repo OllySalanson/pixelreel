@@ -108,7 +108,7 @@ describe('npm run video', { skip }, () => {
     const plain = await renderVideo(reel, files.plain, { fps: 4, scale: 1, named: false });
     await renderVideo(reel, files.french, { fps: 4, scale: 1, language: 'french' });
     assert.equal(plain.seconds, lasts, 'the reel alone');
-    const [named, bare, french] = [files.named, files.plain, files.french].map(framesOf), of = Math.ceil(lasts * 4);
+    const [named, bare, french] = [files.named, files.plain, files.french].map((file) => framesOf(file)), of = Math.ceil(lasts * 4);
     // ffmpeg may leave off the last frame or so, as it stops with the sound
     assert.ok(bare.length >= of - 1 && bare.length <= of, `${bare.length} frames of ${of}`);
     assert.ok(named.length > of + 4, 'over a second of its end');
