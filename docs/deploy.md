@@ -159,7 +159,8 @@ wrong:
    page's things to try are kept ready (`/version`): after a deploy that changes the reel
    maker the ones kept before play on as they are, which is never a failure and needs nothing
    done. Never make them again as a part of a deploy: that is a job of its own, hours long, for
-   when a maintainer asks for it by name ([service.md](service.md#things-to-try-kept-ready)). The reels saved for questions people typed are never deleted by a deploy
+   when a maintainer asks for it by name ([service.md](service.md#things-to-try-kept-ready)). A note
+   too says where Google Analytics' script has a part nobody here has looked at ([service.md](service.md#counting-visits)). The reels saved for questions people typed are never deleted by a deploy
    unless the change marks them faulty
    ([service.md](service.md#when-the-reel-maker-changes)).
 7. It visits the live site in Safari's engine as it was in iOS 15.4 and in 17.4, on GitHub's machine

@@ -74,7 +74,7 @@ export function startEmbed() {
     const clips = said.clips.map((clip) => ({ ...clip, file: new URL(clip.file, location.href).pathname }));
     const lang = LANG_CODES[said.language ?? said.reel?.language] ?? null;   // for the browser's own voice, where a line has no recording
     if (lang) root.querySelector('.reel-title')?.setAttribute('lang', lang);
-    player.open(Object.assign(showOf(id, said.reel, { clips }), { about: said.about ?? {}, lang }));
+    player.open(Object.assign(showOf(id, said.reel, { clips }, '', said.playful === true), { about: said.about ?? {}, lang }));
   };
 
   const look = async () => {

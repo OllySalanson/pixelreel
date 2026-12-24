@@ -2082,6 +2082,9 @@ plays its reel at once, from the ones kept ready, so it costs nothing (`site/js/
   thing is drawn as, never by its label. Nothing is asked of Claude, then or before: every line is written by hand in
   `BACKCHAT` (`service/backchat.mjs`), beside the question it leaves and the things that might say it, and has to
   be true of every one of them. A question new to `TRY_MORE` needs a line there (`test/backchat.test.js`).
+- Only a reel of one of the site's own questions, word for word, is played with (24 Dec 2026): "Which one is you?" while it is made, the bow at
+  its end, what the cast say, and two more questions to tap (`isPlayful` in `service/next.mjs`; "Somebody's own trouble", below). Without that the
+  page shows none of them, nor on one with a line changed.
 - **A thing with no question of its own**, or none ready where the visitor is, grumbles about the show instead (`GRUMBLES`),
   from the reel itself: how long it was on, and who was on more. Its mark is "!", not "?". Reelie always has a question, and another when pressed again.
 - **Never a person, and never after a reel about loss, illness, money trouble or the law** (`lightFor` in `service/next.mjs`),
@@ -2832,6 +2835,15 @@ something that needs them (the day's money nearly spent, a plan to put right by 
 or never, by email too where they tick it, and nothing is sent in their quiet hours: that waits, and comes as one alert after them. It
 begins with each time for all of them, email for the last alone, and quiet from ten at night to eight.
 
+**Their week in six lines** (`service/week.mjs`) comes on Mondays at half past nine by their clock, to their devices and by email, unless they turn it off: the one
+thing to look at, then who came, reels made, new accounts, money in and what reels cost, and who pays, for the Monday to the Sunday before, each beside the week before that.
+
+- **The one thing to look at** (`lookAt`) is the first of these there is: more people who stopped paying than started, three cards that did not pay, one in ten who wanted a reel and got none,
+  something that broke for three people, one email in ten that came back, a slowest tenth who waited over a minute, half as many people as the week before, and with none of them the step that most people stop before.
+- **It is told once.** That it has been is kept in the database before it is sent, so neither a second copy of the service nor a release tells it again, and a
+  week that nobody was told of (it was off, or the service was not there) is not made up for later.
+- **It counts nothing new.** It reads what their page does (`Numbers.week`), and has counts and no shares, as a week has too few people for one.
+
 - **It never becomes a pest.** Past a few of a kind in an hour (`few` in `KINDS`: five reels, twenty accounts), the rest are one
   alert an hour later ("12 reels in the last hour"), and the hours after go on so until it slows.
 - **An alert says what happened and the number it makes**, and of a reel its topic (`TOPICS`, `service/daybook.mjs`): never a name, an address,
@@ -2846,7 +2858,7 @@ begins with each time for all of them, email for the last alone, and quiet from 
 - **Once a day, by email** has the day book's summary in it, in place of the one of its own that goes in the evening
   ([library.md](library.md#every-day-the-day-book)): never two.
 - **Where the service sleeps** ([deploy.md](deploy.md#paid-for-only-while-it-works)), what is told as it happens is work it stays awake for. What waits (for quiet hours to
-  end, for the evening, for the hour to be up) goes on time while anybody is on the site, and with the first visit after it otherwise.
+  end, for the evening, for Monday, for the hour to be up) goes on time while anybody is on the site, and with the first visit after it otherwise.
 
 **Their numbers** (`service/numbers.mjs`, `site/js/numbers.js`; `test/numbers.test.js`), for today, 7 days or 30: people who came, reels
 made, new accounts, how many pay now, money in, what the reels cost and what is left; how far people got (came, pressed Make it,
@@ -3141,13 +3153,22 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
 - **What Google is never told:** a made reel's address (its id is what lets someone watch it:
   `/r/<id>` is sent as `/r/reel`), its title, anything after `?` or `#` in an address (but a
   campaign's `utm_` words), another site's address past its name, and anything anyone wrote
-  or said. Turn **File downloads** off in the stream's Enhanced measurement: it would send the
-  address of a made reel's video.
+  or said.
+- **Nothing counts by itself.** What Google calls Enhanced measurement has its script count what no page here asked for, and it tells
+  more than this site may: where a form leads, which beside a made reel is the reel's own address, the address of a made reel's
+  video as a download, a page's whole address as it changes, and words after `?q=` as a search. Those parts of its script are kept from
+  running, whatever the settings of the Google account say (`GOOGLE_NOT`, `site/js/count.js`; all but how far down a page somebody went), and `npm run live-check`
+  says so where that script has a part nobody here has looked at. Turn them off in the stream's Enhanced measurement as well: form
+  interactions, file downloads, outbound clicks, site search, and page changes based on browser history events.
+- **To see all that Google is told**, `PIXELREEL_FLOW_COUNT=G-TESTSTAND1` has the flow stand's pages count as live's do. Give the page Google's
+  real script, and answer what it sends to Google yourself, so that none of it gets there: `gcs` on each is `G101` where it may count and `G100` where only without a cookie.
 - **Consent mode:** nothing is ever kept for adverts (`ad_storage`, `ad_user_data` and
   `ad_personalization` are denied, Google signals off). Analytics cookies are allowed, except
   in the EEA and Switzerland (`ASK_FIRST`), where the site asks nobody, so Google gets
   cookieless pings only. A browser with Do Not Track or Global Privacy Control is not counted
-  at all, and anyone can switch it off in Easier reading (Count my visits, kept on the device).
+  at all, and anyone can switch it off in Easier reading (Count my visits, kept on the device): nothing more is
+  sent, and Google's cookies are taken off their device. There is no banner, as nobody is asked: every visit from the EEA and Switzerland tells Google no,
+  so a settings page of Google's that says it finds no consent there is to be expected.
 - **The events**, with `page` (which page) on each:
 
 | Event | When | Params |
@@ -3591,6 +3612,59 @@ cent a reel, nine tenths of it Sonnet's. The judge misses some itself, so fewer 
 90 is a measure, not a promise: aim for fewer than 2 in 100, and look again with the next writer.
 The lab is kept outside this repository.
 
+## Somebody's own trouble
+
+A child who typed "my uncle keeps coming into my room" was asked "Which one is you?" over thirty-six cartoon faces, waited beside a teapot,
+was given nobody to ring, and at the end the uncle took a bow (24 Dec 2026). So a reel's page is **quiet unless it is one of the
+site's own questions**, word for word (`isPlayful` in `service/next.mjs`), and who to ring does not wait for anybody to be sure.
+
+**Three looks, the soonest first.** Any of them may say it is trouble, and then who to ring stays (`Moment` in `site/js/quiet.js`).
+
+1. *Plain rules, on the page itself* (`troubleIn` in `site/js/trouble.js`), in the box as somebody stops typing and over the reel from its first
+   moment, before the service is asked anything: a child's spelling and text speak are put right first (`mended`), then eleven kinds are told apart
+   (`KINDS`), each with its own numbers. Where they speak, who to ring stands open over the reel.
+2. *Claude Haiku*, begun as the visitor is let in (`service/moment.mjs`), answers in about a second with one word: a kind, `worry`, `unsure`,
+   `everyday` (their own day, nothing wrong) or `ordinary` (a thing anybody might wonder), as a list of words always misses somebody ("the scan
+   room went very quiet"). Once it names a kind, its lines come first, then the rules' where theirs is another, so nobody loses one; wanting to die
+   is never second. Its `ordinary` brings nothing playful back: of a hundred questions from somebody in trouble, written to sound like idle
+   curiosity ("do libraries let u stay after they close"), it called 11 ordinary.
+3. *The reel's own words*, put to Claude the same way once they are written (`Reels.judge`). They are all there is to go by for a photo, a paper or
+   a reel made in Claude, and all that whoever is sent a reel is told: what was typed is its maker's alone, and the person it is about may be the
+   one watching. A reel from before this is asked about once as it is watched (`judgeLate`), and its page hears in time for its end.
+
+**Where nobody is sure.** Over words that may mean whoever typed them, or somebody at home (`personal`), one calm line leads to who to ring:
+"Is this happening to you, or somebody you know?" It stands over the reel where Claude has not said within two and a half seconds
+(`MAYBE_MS`), or, whatever the words, says it cannot tell or that it is a worry. A smaller one is under every reel but the site's own questions,
+whatever Claude said, as it is sometimes wrong.
+
+**What a reel about it is like.** Who to ring first; the night sky, still, with nobody in it, while it is made; and at its end, over
+the last picture, the first number again with a kind word, and Play again (`quieten` in `site/js/watch.js`). No bow, no cast, no more questions to
+tap, no Send it over its end, and nothing gold. Whoever is watching is not drawn in its pictures as the face they once chose (`youIn` in
+`site/js/reels.js`), and Reelie does not smile at the end of its video (`still` in `scripts/video.mjs`). The same for whoever is sent it. Where only the rules thought so and Claude clearly says not ("my sister is dying her hair pink"), who to
+ring stays over it, nothing plays, and it ends as a plain reel does. A sad reel that is nobody's own trouble, how the Titanic sank, ends as any other does.
+
+**Kept out of every list.** Its question is never kept for the next to ask (`impersonal`), nor joined; its line in the day book says that a reel was
+made and nothing of what about; what it lacked is not wanted of the picture bank; and the log says of it only that something happened, whoever
+writes the line (`Reels.hushed`). What Claude said is kept in the reel's own status (`momentAsked`, `momentMade`), never logged or counted.
+
+**The numbers** are in `site/js/trouble-lines.js`, by kind and place, each with the page it was read on, when it is open, what it costs and who it is
+for. `npm run official` opens every page again ("Who to ring", below). A line that is shut comes after one that is open, and says when it opens; days unlike the others are its
+`days` (Cruse is open on Christmas Day). NSPCC's hours are on its own page, which lets no script in: read it by hand. An overdose in a child's spelling
+has 999 over it (`emergencyIn`), as whoever took it may feel nothing for a day.
+
+**How well it does.** On questions made up by a model that had seen neither the rules nor what Claude is told, 24 Dec 2026 (`claude-haiku-5-5`).
+Of 398 from somebody in trouble, most of them only hinting at it, who to ring stood open over 271, one calm line over 50 more, and the small line
+was under the other 77; none was played with and none had nothing. The rules alone found 195. Of 248 ordinary ones full of my, mum, die, hide and
+touch, 9 had who to ring open over them, and the rest the small line. The rules were mended on 298 of the 398; of the last hundred, not read until
+they were done, 44, 14 and 42.
+
+Before Claude's `ordinary` may bring the faces and the bow back to a typed question, have it say so of none of 200 from somebody in trouble that it
+has never been tried on, written by somebody else.
+
+To change the rules, or what Claude is told, try them on both kinds, trouble and ordinary, and on questions you have not read.
+`PIXELREEL_TRY=1` with a Claude key turns it on; without one, or past 3,000 a day, only the rules look.
+One look costs about a hundredth of a US cent.
+
 ## Who to ring
 
 A question about somebody's health, money, rights or safety may be asked by somebody frightened, and
@@ -3606,7 +3680,7 @@ after a bar: `Ring the police now. Don't wait. {999|in danger} {101|if not}`. A 
 (`site/js/official.js`) take it apart, for both the page as it is drawn and the page as it goes on.
 
 **Never a line that is shut without saying so.** National Debtline shut at 12:30 on 24 December 2026 until 4 January. So each line has its
-hours in it, read off its own page, the holidays of its nation and the days its page says it is shut besides, and `service/open.mjs` works
+hours in it, read off its own page, the holidays of its nation and the days its page says it is shut besides, and `site/js/open.js` works
 out what the clock on the wall says: "Shut now. Opens 9am on Monday 4 January." A line open day and night says nothing of hours. The Forced
 Marriage Unit has another number out of hours, so that one is shown. And a line is only ever given to the nation it answers for: abuse,
 gas, benefits, debt and buying things have one each for Scotland, Wales and Northern Ireland where their own is another.

@@ -7,6 +7,8 @@ import { after, describe, it } from 'node:test';
 import { frameLayout, MADE_WITH, NAME_MS, renderVideo } from '../scripts/video.mjs';
 import { findFfmpeg } from '../scripts/voices.mjs';
 import { VIDEO_SIZE, videoWith } from '../service/reels.mjs';
+import { drawName } from '../site/js/ending.js';
+import { createKit } from '../src/kit.js';
 import { GAP_MS, MIN_SCENE_MS } from '../src/timing.js';
 import { LANGUAGES } from '../src/reel.js';
 
@@ -97,6 +99,17 @@ describe('npm run video', { skip }, () => {
       assert.ok(apart(frame, end[0]) < 2, 'and stands still');
     }
     assert.ok(apart(french.at(-1), end.at(-1)) > 0.5, 'in the language the reel is in');
+  });
+
+  it('ends with nobody smiling, where the reel is about somebody\'s own trouble', async () => {
+    const drawn = (how) => {
+      const layout = frameLayout(320), canvas = createCanvas(320, layout.height), g = canvas.getContext('2d'), sprites = [], words = [];
+      const px = new Proxy(createKit(g, {}), { get: (kit, name) => (name === 'sprite' ? (...of) => sprites.push(of) : name === 'text' ? (word) => words.push(word) : typeof kit[name] === 'function' ? kit[name].bind(kit) : kit[name]) });
+      drawName(g, px, layout, 1, 'english', how);
+      return { sprites: sprites.length, words };
+    };
+    const { createCanvas } = await import('@napi-rs/canvas');
+    assert.deepEqual([drawn({}), drawn({ still: true })], [{ sprites: 1, words: [MADE_WITH.english, 'Pixel Reel'] }, { sprites: 0, words: [MADE_WITH.english, 'Pixel Reel'] }]);
   });
 
   it('ends with its maker\'s own name and logo in place of ours, through the service\'s own worker, or just ends where they gave none', async () => {

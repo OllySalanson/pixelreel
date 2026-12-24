@@ -9050,6 +9050,16 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | --- |
 | ![Three pictures in two columns. Before: a wedge with a brown edge like a crust, blue drops or pale bubbles on it. Now: a golden grain of corn cut open, the same drops or bubbles inside it, a small whole grain on its left and a cob of corn in green leaves on its right](log/v438-a-grain-of-corn.jpg) |
 
+- **Six more of the questions kept ready are drawn**: supermarkets, flamingos, tummy rumbles, tangled cables, the compass, and the sea in a shell. The
+  same test of our own, not a survey of visitors, gave all eight readings of each pair to the drawn one, both for telling the answer and for watching.
+- The scenes those readings called weakest were then mended. Heat leaving a flamingo's legs had been two-coloured squiggles that looked like small fish,
+  and is plain arrows; the fingers round the shell had looked like logs, and are a hand; the very quiet place goes dark and still; squeezes that grow
+  stronger have more lines beside them; the free tin has its own tag; and the bridge is seen pulling at the compass.
+
+| One scene of each of the six: before, then now |
+| --- |
+| ![Six pairs of pictures. Before: small shelves, a person and a milk bottle in a row; a tiny flamingo in a glow; a stomach, a gut and a yellow figure side by side; a person, a coil of cable and a table; a small Earth in a glow; a yellow figure and a shell. Now: a child reaching past a full trolley for milk at the far end of the shop; a flamingo cut away, one leg warm in its feathers and one cold in the water; a shirt lifted over a tummy with the food and air inside it; one red cable tied in a knot in a drawer; the Earth cut open with its glowing core and the lines of its pull; and somebody listening to a shell while a clock ticks and a cat sleeps](log/v438-six-drawn-answers.jpg) |
+
 ### Version 439
 
 - **Nine more of the questions kept ready have drawn answers**: toothpaste and orange juice, noise-cancelling, printing money, shaken cola, tickling
@@ -9186,3 +9196,23 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | A question asked out loud in Firefox: before, then now |
 | --- |
 | ![Two pictures of the front page on a laptop. Before: the box has a red edge and says Listening, with nothing written in it. Now: Why is my tomato plant yellow stands in the box in large letters](log/v446-heard-in-firefox.jpg) |
+
+### Version 447
+
+- **Somebody in trouble is met by who to ring, not by a cartoon.** A child who typed "my uncle keeps coming into my room" was asked "Which one is you?" over
+  thirty-six faces, watched a teapot walk about while it was made, was given nobody to ring, and then a bow. Of 74 such questions, 36 were met like that.
+- **Quiet, unless it is one of the site's own questions.** Over anything somebody types there are no faces to choose from, nothing walks about while it is made, and there
+  is no bow, no answering back and no "Your turn" at its end. Where who to ring is open there is not even Reelie: a still night sky, and its number again. Claude's word that a question is ordinary is not enough. Asked of
+  a hundred from somebody in trouble that sounded like idle curiosity ("do libraries let u stay after they close"), it called 11 ordinary.
+- **Who to ring waits for nobody to be sure.** Where the words plainly say it, in a child's own spelling, the numbers open as they are typed, stand first
+  over the reel, and the reel ends on one of them with a kind word and Play again. Under every other, one small line is always
+  there: "Something wrong, for you or somebody you know? Who to ring". It stands over the reel where Claude cannot tell, or is late.
+- **For whoever is sent it too**, and for reels made before today. They are told what the cartoon says, never what was typed: it may be about them.
+- **It is in no list.** Not the log, the counts, the day book, nor the questions kept for the next to ask. Each number, its hours and what it costs were
+  read today on its own page, Christmas hours too.
+- **Measured**: of 398 from somebody in trouble, who to ring stood open over 271, the calm line over 50 and the small one under 77. Of 248 ordinary ones, 9 had
+  who to ring over them.
+
+| "my uncle keeps coming into my room", on a phone, while it is made and at its end: before, then now |
+| --- |
+| ![Two pairs of pictures of a phone. Before, while it is made: Reelie and a volcano under the words of the question, and Which one is you over rows of cartoon faces; and at its end Reelie, a clock and a star take a bow over Make another. Now: In danger now? Call 999, Childline 0800 1111, Samaritans 116 123, NSPCC 0808 800 5000, It is not your fault, You can tell them anything, over a still night sky; and at its end the same with Childline's number again over Play again](log/v447-who-to-ring.jpg) |

@@ -1690,6 +1690,34 @@ html[data-made] .watch:has(.watch-what) { padding-top: 1.25rem; }
 .urgent-first { font-size: 1.375rem; font-weight: 700; line-height: 1.35; }
 .urgent a { display: inline-block; padding-block: 0.375rem; color: inherit; text-decoration-color: var(--red); text-decoration-thickness: 3px; }
 .urgent[data-kind="unsure"] .urgent-first { font-size: 1.125rem; }
+/* Somebody's own trouble (trouble-lines.js): the same card, quiet, in the site's ink and not in red. Each number large, and a finger tall to
+   press, beside who answers it and what it costs */
+.urgent[data-kind^="own"] { box-shadow: inset 0 0 0 var(--u) #141b2d; }
+.urgent[data-kind^="own"] a { text-decoration-color: currentcolor; text-decoration-thickness: 2px; }
+.urgent[data-kind^="own"] .urgent-first { font-size: 1.1875rem; }
+.helplines { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 0.625rem 1.5rem; margin: 0.375rem 0; padding: 0; list-style: none; text-align: start; }
+.helplines > li { margin: 0; padding: 0; }
+.helpline-who, .helpline-about { display: block; line-height: 1.35; }
+.helpline-who { font-weight: 700; }
+.helplines a { padding-block: 0.25rem; font-size: 1.5rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.helplines a:not([href^="tel:"]) { font-size: 1.125rem; }
+.helpline-about { font-size: 1rem; }
+/* and where nobody can say whose trouble it is: one line, with the way to who to ring */
+.urgent[data-kind="own-maybe"] { padding: 0.375rem 1rem; box-shadow: none; }
+.urgent-maybe { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.75rem; font-size: 1.0625rem; line-height: 1.35; }
+.urgent-maybe > button { min-height: 2.75rem; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+.watch-foot > .urgent { width: fit-content; max-width: 100%; margin-bottom: 1rem; }
+.watch-foot > .urgent[data-kind="own-maybe"] { padding: 0; margin-bottom: 0; background: none; color: inherit; }   /* a line among the others there */
+/* A reel about somebody's own trouble (quieten in watch.js) ends on who to ring, still, with nothing beside it but Play again; nothing round it
+   is gold, or asks for another, and what stands beside the wait says only that it is coming */
+.watch-in[data-care] .reel-end > :not(.urgent, [data-again]), .watch-in[data-care] > .watch-foot [data-website], .watch-in[data-care] .mynotes-wait :is(.mynotes-wait-asked, .which, li:not(:first-child)) { display: none; }
+.watch-in[data-care] .mynotes-wait > ul[hidden] { display: grid; }
+.watch-in[data-care] .reel .reel-end [data-again] { display: inline-flex; }
+.watch-in[data-care] .reel-end > .urgent { padding: 0.625rem 1rem 0.75rem; }
+.reel .reel-end > .urgent > p { margin: 0; font: 500 1rem/1.4 var(--font); color: inherit; }
+.watch-in[data-care] .reel-end .helplines { margin: 0; text-align: center; }
+.watch-in[data-care] .reel-end .helplines a { font-size: 1.875rem; line-height: 1.2; }
+.watch-in[data-care] > .watch-foot [data-send-it] { --bg: #fffcf2; --lip: #c9c4a3; }
 .watch-in > .urgent { margin: calc(var(--u) * 2) calc(var(--u) * 4) 1rem calc(var(--u) * 2); }
 
 /* The box: beside the player where there is room, as tall as it is, under it on a phone. The two read as

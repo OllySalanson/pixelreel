@@ -11,6 +11,7 @@
 // It also says how many of the home page's things to try are kept ready (/version): a note,
 // never a failure, as after a deploy that changes the reel maker the ones kept before go on
 // playing as they are, and are made again only when a maintainer asks for it by name.
+// And it says so, as a note too, where Google Analytics' script has a part that nobody here has looked at (googleNote).
 // Prints what it saw, and ends with "LIVE CHECK PASSED" or "LIVE CHECK FAILED".
 import { execFileSync } from 'node:child_process';
 import { get as getPlain } from 'node:http';
@@ -19,6 +20,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CHECK_TITLE } from '../service/daybook.mjs';
+import { GOOGLE_NOT, gtagSource } from '../site/js/count.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const SITE = 'https://pixelreel.pro';
@@ -84,6 +86,15 @@ export function keptNote(version) {
     : `note: ${kept.ready} of the ${kept.of} things to try were made by the reel maker as it is now; the rest play as they are, and nothing need be done`;
 }
 
+/** The parts of Google Analytics' script that have been looked at: those let run, and what it reads a page by. What may not is GOOGLE_NOT (site/js/count.js). */
+const GOOGLE_RUNS = ['c', 'e', 'f', 'u', 'v', 'gct', 'dest_ga', 'set_product_settings', 'ccd_ga_first', 'ccd_ga_last', 'ccd_ga_regscope', 'ccd_auto_redact', 'ccd_conversion_marking', 'ccd_em_scroll', 'ogt_auto_events', 'ogt_referral_exclusion'];
+
+/** What to say of Google Analytics' `script` as the site's visitors are given it: a line where it has a part nobody has looked at, which may tell Google what it should not, or null. */
+export function googleNote(script) {
+  const fresh = [...new Set([...script.matchAll(/"function":"__([a-z0-9_]+)"/g)].map(([, part]) => part))].filter((part) => !GOOGLE_RUNS.includes(part) && !GOOGLE_NOT.includes(part));
+  return fresh.length ? `note: Google Analytics' script has a part nobody here has looked at, ${fresh.join(', ')}: see what it tells Google (docs/service.md, "Counting visits")` : null;
+}
+
 /**
  * `url` as a browser asks for it when somebody opens a page, and no further than its first answer. Not Node's fetch: that says it is a
  * script (`sec-fetch-mode: cors`), whatever it is told to say, and a script is answered under any name (24 Dec 2026).
@@ -139,6 +150,12 @@ export async function liveCheck({ site = SITE, commit = null, since = new Date(D
   }
   try {
     const note = keptNote(await (await fetch(`${site}/version`, { cache: 'no-store' })).json());
+    if (note) out(note);
+  } catch { /* a note only */ }
+
+  try {
+    const [, id] = /<html[^>]* data-count="(G-[A-Z0-9]+)"/.exec(await (await fetch(`${site}/`)).text()) ?? [];
+    const note = id && googleNote(await (await fetch(gtagSource(id))).text());
     if (note) out(note);
   } catch { /* a note only */ }
 
