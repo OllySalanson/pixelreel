@@ -14,6 +14,6 @@
 ## Walked
 
 - **Step**: 5. Watch
-- **Who and where**: Priya, a journalist, who types a question about a hospital
-- **Before**: 4. A picky judge would know whose sign it is.
-- **After**: 5.
+- **Who and where**: nobody in a browser. The scenes and things that had one were drawn by the player's own code before and after, and looked at by eye
+- **Before**: a red cross on white in a surgery, an ambulance, a hospital and a nurse's cap
+- **After**: none, but on an army's ambulance and on flags

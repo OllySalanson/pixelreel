@@ -60,6 +60,8 @@ If you use Pixel Reel in Claude, it gets only the reel Claude sends, and none of
 - What you type in the box stays in the tab you typed it in. It goes when you send it, close
   the tab or sign out, or in a day. Your browser can bring back a tab you closed, with your words in it.
   If the page says who to ring, your words go as you leave the page, and no tab brings them back.
+- If you give a letter, lines of it stand beside its reel, for you alone. We keep none of them.
+  They stay in that tab, and go when it does, or in a day.
 - When you make a reel, your country, time zone, and choice of voice and language go with it.
   The time zone is not kept.
 - When you press Speak, your browser may send your voice to the company that makes it (Google,

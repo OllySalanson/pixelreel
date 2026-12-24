@@ -774,8 +774,8 @@ export class Door {
         notSent(this.#noRoom(kind === 'crowd' ? EMAIL_SAYS.fromHere : EMAIL_SAYS.full));
       }
       try {
-        // the box ticked, and the company they came from, go with the link, as it opens a page of its own (door.js)
-        const more = new URLSearchParams({ ...(this.ways.has(body.way) ? { by: body.way } : {}), ...(body.news === true ? { news: '1' } : {}) }).toString();
+        // the box ticked, the company they came from, and the word of the tab that asks (tabWord, unsent.js) go with the link, as it opens a page of its own (door.js)
+        const more = new URLSearchParams({ ...(this.ways.has(body.way) ? { by: body.way } : {}), ...(body.news === true ? { news: '1' } : {}), ...(/^[\w.]{1,40}$/.test(body.asker ?? '') ? { asker: body.asker } : {}) }).toString();
         await this.mail({ to: email.to, ...this.post.letters.signIn({ number, link: `${this.baseUrl}/#signin=${code}${more && `&${more}`}` }) });
       } catch (err) {
         if (!err?.unsent) {

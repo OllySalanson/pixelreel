@@ -105,7 +105,7 @@ export function tearOff(from, ticket, seat) {
   flying.popover = 'manual'; flying.ariaHidden = 'true';   // over everything, the panel for signing in too
   Object.assign(flying.style, { left: `${to.left}px`, top: `${to.top}px`, width: `${to.width}px`, height: `${to.height}px` });
   ticket.after(flying);
-  flying.showPopover();
+  flying.showPopover?.();
   ticket.style.visibility = 'hidden';
   flying.animate([
     { transform: `translate(${x}px, ${y}px) scale(${small})`, easing: 'steps(3)' },

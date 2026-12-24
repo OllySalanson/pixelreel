@@ -11,6 +11,6 @@
 ## Walked
 
 - **Step**: 5. Watch
-- **Who and where**: Sam, on a phone, who types a question about Aberfan
-- **Before**: 3. It looks like a picture that did not load.
-- **After**: 5.
+- **Who and where**: nobody in a browser. A trial cartoon about Aberfan was drawn by the player's own code before and after, and looked at by eye
+- **Before**: an empty white square over "South Wales"
+- **After**: "South Wales", by itself

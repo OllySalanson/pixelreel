@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -95,9 +96,10 @@ describe('what a visitor asks for', () => {
   it('tidies what is pasted in time that grows only with its length, and turns away far too much before tidying it', () => {
     // every other visitor waits while it is tidied: a long run of spaces with no line end after it once took the square of its length (25 s for these)
     const timed = (tidy, words) => {
-      const start = performance.now();
+      const start = process.cpuUsage();   // the work it takes, not how long the clock says: a machine with sixty things to do took 129 ms over one (24 Dec 2026)
       try { tidy(words); } catch (err) { if (!(err instanceof TryError)) throw err; }
-      return performance.now() - start;
+      const { user, system } = process.cpuUsage(start);
+      return (user + system) / 1000;
     };
     for (const words of [' '.repeat(200_000), ' \t'.repeat(100_000), `a${' '.repeat(200_000)}b`]) {
       const took = Math.min(...[1, 2, 3].map(() => timed(tidyText, words)));   // the best of three: a busy machine once took 143 ms over one
@@ -1810,6 +1812,30 @@ describe('make it right here, over HTTP', () => {
     ].join(' | '));
   });
 
+  // somebody who is shown "£100" in a cartoon cannot tell where it came from: the letter's own sentence stands beside it, for them alone
+  it('gives whoever pasted a letter its own sentence beside each scene, and nobody else, and keeps no slip', async () => {
+    const line = 'It was due by 31 January 2026, so we have charged you a penalty of £100.', letter = `Dear Ms Ashdown,\n\nWe have not received your tax return. ${line}\n\nPlease send it as soon as you can, online or in our app, and keep this letter somewhere safe in case you need our reference again.\n\nYours sincerely,\nThe Penalties Team`;
+    const fine = { ...tea, title: 'Your penalty', scenes: [{ ...tea.scenes[0], title: 'The penalty', caption: 'They have charged you £100.', say: 'They have charged you a hundred pounds.' }, { ...tea.scenes[0], title: 'What now', caption: 'Send your tax return.', say: 'Send your tax return.' }] };
+    const made = async (body, sent = true) => {
+      answers = [{ ...fine, ...(sent ? { sent } : {}) }];   // as its writer says of what it was given: it was sent to them
+      const res = await give('application/json', JSON.stringify(body)), { id, key } = await res.json();
+      await server.written();
+      await reels.idle();
+      return { id, key };
+    };
+    const { id, key } = await made({ notes: [letter] });
+    assert.deepEqual((await playOf(id, '', key)).slips, [{ said: line, marks: ['£100'], letter: true }, null]);
+    assert.equal((await playOf(id)).slips, undefined, 'a link tells nobody else what the letter says');
+    assert.equal((await playOf(id, '', 'a guess')).slips, undefined);
+    const inStore = spawnSync('grep', ['-rl', 'we have charged you a penalty', join(tmp, 'store')], { encoding: 'utf8' }).stdout.trim().split('\n');
+    assert.deepEqual(inStore.map((at) => at.split('/').at(-1)), ['notes.json'], 'what was typed is kept with its reel, as the privacy page says, and the slip nowhere');
+    // what somebody wrote themselves is not "what it says", nor is what they asked of a file it could not read the words of
+    const own = await made({ notes: [letter] }, false);
+    assert.equal((await playOf(own.id, '', own.key)).slips, undefined);
+    const asked = await made({ notes: ['Do I have to pay the £100?'] });
+    assert.equal((await playOf(asked.id, '', asked.key)).slips, undefined);
+  });
+
   it('makes a reel the same however much drawing an old page asks for, and never tells the writer', async () => {
     const asked = [], write = reels.write.bind(reels);
     reels.write = (id, reel, more) => { asked.push(Object.keys(more).sort().join(' ')); return write(id, reel, more); };
@@ -1820,7 +1846,7 @@ describe('make it right here, over HTTP', () => {
         assert.ok(!('effort' in calls.at(-1)[0]), 'the writer is told what to explain, not how it is drawn');
         await server.written();
       }
-      assert.deepEqual(new Set(asked), new Set(['asked careful chosen given language matched narrator place searches writer']), 'nothing of how much to draw reaches the reel either');
+      assert.deepEqual(new Set(asked), new Set(['asked careful chosen given language letter matched narrator place searches writer']), 'nothing of how much to draw reaches the reel either');
       // nor for a reel made again, or the next reel after one
       const first = await (await give('application/json', JSON.stringify({ about: 'tea' }))).json();
       await server.written();
@@ -1830,7 +1856,7 @@ describe('make it right here, over HTTP', () => {
         assert.ok(!('effort' in calls.at(-1)[0]));
         await server.written();
       }
-      assert.deepEqual(new Set(asked), new Set(['asked careful chosen given language matched narrator place searches writer']));
+      assert.deepEqual(new Set(asked), new Set(['asked careful chosen given language letter matched narrator place searches writer']));
     } finally {
       reels.write = write;
       await reels.idle();
@@ -2239,14 +2265,14 @@ describe('make it right here, over HTTP', () => {
       g.fillRect(0, 0, 1080, high);
       return canvas.toBuffer('image/jpeg', 80);
     };
-    const tall = shot(9000);
+    const tall = shot(9000), over = shot(30000);   // both drawn before either is sent: that takes seconds on a busy machine, and the connection it means to use again is closed by then
     assert.ok(tall.length < 1024 * 1024, 'under a megabyte, so the page sends it as it is');
     const before = calls.length;
     assert.equal((await outcome(await give('image/jpeg', tall))).state, 'ready');
     const [source] = calls.at(-1);
     assert.deepEqual([source.kind, source.type, source.down, source.pieces.length, 'data' in source], ['picture', 'image/jpeg', true, 4, false]);
     assert.equal(calls.length, before + 1);
-    const tooLong = await give('image/jpeg', shot(30000));
+    const tooLong = await give('image/jpeg', over);
     assert.equal(tooLong.status, 422);
     assert.equal((await tooLong.json()).error, LONG_PICTURE_SAYS);
     assert.equal(calls.length, before + 1, 'and it never reaches a writer');

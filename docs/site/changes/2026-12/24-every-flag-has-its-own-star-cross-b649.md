@@ -16,6 +16,6 @@
 ## Walked
 
 - **Step**: 5. Watch
-- **Who and where**: Priya, a journalist, who types a question about Pakistan, then one about China
-- **Before**: 3. The flags are nearly right, which is worse than plain.
-- **After**: 5.
+- **Who and where**: nobody in a browser. Every flag was looked at by eye beside the real one, and fresh readers named 64 of them with nothing to go by
+- **Before**: 56 to 59 of the 64 named right
+- **After**: 63 of the 64

@@ -490,6 +490,7 @@ export function startPlans(door) {
     if (!plan || !shown.signedIn || shown.unchecked) return;
     keep(null);
     choose(plan);
+    from ??= seatOf(plan).querySelector('[data-choose]');   // pressed before they signed in, on a page that has gone since: Back had nowhere to land
   };
   /** Opens the way in, over the page, with the ticket for what they are signing in to buy at its head. */
   const askIn = (plan, opener) => {
