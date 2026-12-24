@@ -103,3 +103,7 @@ A drawing of your own that more than one scene needs, or that a move sends, is d
 `who`, `on` and `from` are a thing's `id`; `to` is a thing's `id` (a spot for `walk`, a number for `count`, 0 to 1 for `meter`); `what` is a thing from the library, an icon or one of the reel's `drawings` (or, for `fall`, `rain`, `snow`, `confetti`, drawn as the weather; for `pour`, `water`, `milk`, `tea`, `coffee`, `juice`, `wine`, `oil`, `sand`, `concrete`, `lava`; for `eat` and `put`, the `id` of a thing on the stage; for `join`, `cable`, `leads`, `red-lead`, `black-lead`, `rope`, `chain`, `pipe`, `hose`; for `change`, a person); `with` is `tick`, `cross`, `question`, `warning`, `lock`, `clock`, `heart`, `star`.
 
 The moves come one after another. To land one on the words, give it `at`: the seconds into the scene when it happens.
+
+## a grave reel
+
+Where the reel is `"tone": "grave"`, these are drawn, quietly: people, as grey figures, and `letter`, `document`, `book`, `suitcase`, a drawing of your own called one of `candle`, `map`, `globe`, `railway-track`, `barbed-wire`, `gate`, `fence`, `gravestone`, `war-memorial`, `poppy`, `flower`, `wreath`, `star-of-david`, `scroll`, `newspaper`, `photo`, `picture-frame`, `shoe`, `statue`, `ocean-liner`, `church`, or a map of somewhere (`map-of-wales`). Anything else is its label alone, so put one to three of these in a scene, each with a label that says something.

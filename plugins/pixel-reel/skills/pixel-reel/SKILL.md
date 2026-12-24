@@ -61,6 +61,23 @@ reads the words in the device's own voice, not the storyteller's.
 - Plain dashes only, never an em dash. No emoji. No real people's names or likenesses unless
   the person asks.
 
+### Real people, and deaths
+
+- Where somebody in the reel really lives or lived and the world knows them (Rosa Parks, a king, a
+  singer), add `real` to the reel: the labels in it that are their names, `"real": ["Rosa Parks", "King"]`.
+  They are plain grey figures with their name, as nobody real is given a face by guesswork. Only if you are
+  sure of both, give them their own `skin` and `hair`. Never put in it anybody from the person's own letter,
+  family or work, or anybody made up.
+- Where the reel is about a genocide, slavery, a massacre, a famine, terror, a disaster, or a death that
+  people living now remember or may be grieving, add `"tone": "grave"`: still, quiet pictures on one dark
+  backdrop, people as grey figures. What else may stand on it is at the end of `stage.md`; anything else is
+  its label alone, and no move is shown. No Reelie and no joke.
+- Where it tells of older deaths and wrongs that are taught in school (the Black Death, the Titanic), of a
+  life with a great wrong in it that is remembered for what they did all the same (Harriet Tubman), or of
+  what to do when somebody has died, add `"tone": "calm"`: its own pictures, with no tick, cross, cheer,
+  confetti, burst or Reelie in them.
+- Any other reel has no `tone`, one about a scientist, an inventor or an artist too.
+
 What to put in, by what you are given:
 
 - **A question, or how something works:** the answer in the first scene or two; then why, one
@@ -93,7 +110,8 @@ What to put in, by what you are given:
 ```
 
 The reel: `format` (always `"pixelreel/1"`), `title`, `scenes`, and optionally `intro` (shown
-before Play), `note` (small print under the player), `transition`, `captions` and `language`.
+before Play), `note` (small print under the player), `transition`, `captions`, `language`, `tone` and
+`real` ("Real people, and deaths" below).
 
 A scene: `title`, `caption`, and optionally `say`, `picture`, `transition` and `captions`.
 Any other field is an error. There is no drawing code: every picture is a ready-made one.
