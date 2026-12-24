@@ -11,6 +11,78 @@
    "But watch out. Some females copy another kind's flashes, then eat the male who turns up."
   ]
  },
+ "how-does-a-qr-code-still-work-when-torn": {
+  "from": "75ae45bc4487fabc",
+  "says": [
+   "A torn QR code can still work because it hides spare copies inside. So a scanner can rebuild the bits that are missing.",
+   "The information isn't stored in just one place in that square. It's spread out, with safety copies tucked among the black and white blocks.",
+   "First, the scanner finds the three big corners to get its bearings. Then it reads whatever blocks are still clear and undamaged.",
+   "The spare copies let it work out the gaps, like guessing a word you half-heard across a noisy room. It fills in the missing bits.",
+   "Some QR codes carry more spares than others, up to about a third extra. Those tougher ones survive a bigger tear, but look more crowded.",
+   "But a tear can still beat it if too much data is gone. Rip off a corner block or half the square, and there's nothing left to rebuild from.",
+   "So it's always worth trying to scan a damaged code. The spares doing the quiet rebuilding might be exactly enough to save it."
+  ]
+ },
+ "how-does-noise-cancelling-work": {
+  "from": "81788941bcbf64b9",
+  "says": [
+   "Noise-cancelling headphones make a second sound that fights the noise. The two sounds meet and cancel each other out.",
+   "A small microphone on your headphones listens to the noise around you. It sends what it heard to a chip inside.",
+   "The chip flips that sound wave up and down, like ripples on a pond meeting and flattening each other. Now it has the mirror image.",
+   "A speaker in the headphone plays that opposite sound very quickly. It reaches your ear just as the real noise does, and they cancel.",
+   "Steady noises like a plane engine or train hum are easiest to predict and cancel. Sudden bangs and voices change too fast.",
+   "The earcups also block sound physically, like putting your hands over your ears. Together, you hear far less, though not complete silence.",
+   "So it works by listening first, flipping the sound, then playing it back. That is why the hum fades when you switch it on."
+  ]
+ },
+ "how-does-soap-actually-clean-things": {
+  "from": "fe16202236fb344e",
+  "says": [
+   "Soap cleans by trapping grease and dirt in tiny balls water can carry away. It doesn't just wash them around.",
+   "Grease clings to skin and plates, and plain water mostly slides off it. So the dirt simply stays where it is.",
+   "Each soap molecule has two ends, one that loves water, one that loves grease. Think of a tiny double-sided magnet.",
+   "The grease-loving tails dive into grease, while the water-loving heads face outwards. So the dirt gets wrapped up.",
+   "That little ball rolls easily through water instead of sticking fast. Rinsing carries it, dirt and all, down the sink.",
+   "Rubbing helps those tails reach into the grease and loosen it from the surface. Without rubbing, much dirt would stay behind.",
+   "That's why water alone shifts dust, but a greasy pan needs soap. Soap gives grease a way to leave with the water."
+  ]
+ },
+ "why-cant-a-country-just-print-more-money": {
+  "from": "7abc744aa2617438",
+  "says": [
+   "Printing more money wouldn't make a country richer, because money is only a claim on things that already exist.",
+   "A country's wealth is the food, houses and work people can make. Printing notes alone makes none of those things.",
+   "So if everyone has twice the money, they bid more for the same things. Prices simply rise to match it.",
+   "It's like handing out extra raffle tickets for the same cake. The cake hasn't grown, so each ticket buys less.",
+   "If people expect prices to keep rising, they spend and charge more quickly. That expectation makes the rise faster still.",
+   "A little extra money can help when shops sit idle. But printing without limit soon outruns what people can make.",
+   "That's why countries guard printing carefully. Money works because people trust it will still buy roughly the same tomorrow."
+  ]
+ },
+ "why-cant-you-tickle-yourself": {
+  "from": "0f276a5035592eea",
+  "says": [
+   "You can't tickle yourself because your brain expects your own touch and turns its volume down. It simply can't surprise itself.",
+   "When you lift your hand, your brain keeps a copy of the plan. It predicts where you'll touch, and how lightly.",
+   "Tickling needs a light touch your body cannot quite place. That small surprise is what makes you squirm and laugh.",
+   "Your brain subtracts the expected feeling, like hearing your own voice as you speak and scarcely noticing it. Little gets through.",
+   "Another person's fingers wobble and wander in ways you cannot forecast. The mismatch slips past that filter, so it feels new.",
+   "Delay your own touch with a machine, even briefly, and it feels strange. Then you can tickle yourself, because timing seems wrong.",
+   "Your ribs and feet have especially sensitive skin, full of nerves. Even there, tickling needs surprise before it sets you off."
+  ]
+ },
+ "why-do-bananas-ripen-everything-near-them": {
+  "from": "81249be0d3a51159",
+  "says": [
+   "Bananas give off ethylene, a gas that tells nearby fruit to ripen. Riper bananas make even more of it.",
+   "Ethylene is fruit's own ripening signal, made inside it as it grows. It switches on softening, sweetening and colour change.",
+   "Ripening makes more ethylene, which makes more ripening, so it speeds itself up. Bananas are good at giving it off.",
+   "Apples, avocados and tomatoes listen out for that same gas. When it reaches them, they start softening and sweetening too.",
+   "Trapped in a bowl or paper bag, the gas hangs around the fruit instead of drifting away. So everything ripens faster together.",
+   "Keep bananas apart from other fruit if you want them to last longer. Put a ripe one in a bag to hurry that fruit instead.",
+   "That's why one soft banana can hurry the bunch beside it along. It's not touch spreading ripeness, it's gas in the air."
+  ]
+ },
  "why-do-songs-get-stuck-in-your-head": {
   "from": "6f407275db57410e",
   "says": [
@@ -20,6 +92,18 @@
    "Each replay makes the next one easier, just as feet crossing the same grass slowly wear a path.",
    "So the tune often pops up when your mind has little to do, like during the washing up.",
    "To shift it, give your mind another job, like a puzzle or a good chat with a friend."
+  ]
+ },
+ "why-do-stars-twinkle": {
+  "from": "24ee651fdd247801",
+  "says": [
+   "Stars twinkle because moving air above us bends their light this way and that. The star itself stays steady.",
+   "The light travels a huge distance to reach us, arriving as a neat, straight beam. We see the star as just a tiny point.",
+   "Above us the air is never still, with warm and cold patches always moving and mixing. It works like heat shimmer rising off a hot road on a summer day.",
+   "Those patches are thinner or thicker than the air beside them, so they bend the light a little differently. Each patch acts like a tiny lens in a rippling stream.",
+   "So the beam seems to wiggle as it comes down, sometimes landing full on your eye and sometimes missing. That is the twinkle, bright then dim, bright then dim again.",
+   "Planets look steadier because they are much closer, so they appear as small discs, not points. The wobbling averages out across the whole disc.",
+   "From space there is no moving air to bend the light at all. So telescopes up there see stars shining perfectly steady."
   ]
  },
  "why-do-traffic-jams-come-from-nowhere": {
@@ -44,6 +128,40 @@
    "At about 180 Celsius, or 356 Fahrenheit, the shell gives way. The steam swells suddenly, puffing the soft starch outwards.",
    "That foam of starch cools almost at once and sets firm, which gives you the white, crunchy fluff.",
    "And those hard ones left at the bottom? Often their shells leaked, or they'd too little water to pop."
+  ]
+ },
+ "why-does-shaken-cola-explode": {
+  "from": "0874a5c40efd70b5",
+  "says": [
+   "Shaken cola bursts out because shaking forces its dissolved gas into bubbles, and opening lets those bubbles rush up fast.",
+   "That gas is squeezed into the cola under high pressure. A sealed can keeps it dissolved, almost invisible.",
+   "Shaking creates thousands of tiny bubbles all through the drink. Those bubbles give escaping gas many places to gather.",
+   "Gas collects on rough tiny spots, like bubbles clinging to ice in lemonade. Each bubble becomes a growing pocket.",
+   "Opening suddenly drops the pressure, so each pocket expands and shoots upward. They carry cola with them as foam.",
+   "Wait before opening, and the biggest bubbles rise and pop quietly. Less gas escapes together, so the fizz stays manageable."
+  ]
+ },
+ "why-does-toothpaste-ruin-orange-juice": {
+  "from": "f2a08495dad4a84b",
+  "says": [
+   "Toothpaste ruins orange juice because it blocks your sweet taste, so the sour and bitter flavours suddenly shout out instead.",
+   "Your tongue has buds that notice sweetness, and a foamy toothpaste ingredient coats them. They go quiet for a while.",
+   "That ingredient also strips your tongue's protective coating, like washing-up liquid on hands. Bitter buds are left bare and sensitive.",
+   "Orange juice has acid and bitterness, but sugar normally balances them. Without sweetness, the sour, bitter tastes take over.",
+   "Saliva rinses it away, so sweet taste returns in minutes. The juice hasn't changed, but your tongue has changed back.",
+   "So drink your juice before cleaning your teeth, or wait a while after. Sweetness works again, and the juice tastes right."
+  ]
+ },
+ "why-dont-spiders-stick-to-their-own-webs": {
+  "from": "e3e9988c2a2d4e76",
+  "says": [
+   "Spiders don't stick because they mostly walk on the dry frame threads, not the sticky catching spiral in the middle.",
+   "A spider knows its web by touch through its legs. Each vibration tells it where something has landed or moved.",
+   "The web has two sorts of threads, doing different jobs. Dry threads hold it up, while the spiral carries glue.",
+   "Its feet have claws and fine hairs that grip dry threads. They lift cleanly away, without catching on the glue.",
+   "It places each foot carefully, like stepping stones over mud. It grips a dry thread, lifts, and steps again without touching glue.",
+   "Even crossing the sticky spiral, it steps between the glue droplets. Its raised, hairy legs touch as little as possible, so it slips free.",
+   "So a fly gets trapped in glue meant for it, while the spider runs safely across. The trap was made only for its dinner."
   ]
  }
 }
