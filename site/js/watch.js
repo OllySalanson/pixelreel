@@ -338,8 +338,8 @@ export function startWatching() {
   // own free ones, as anything asked for is. Resolves to the service's answer, or throws with what it said (`answer`)
   async function givenReady(question) {
     // kept ready, it needs no robot check: should it not be after all, the front door asks for one and it is fetched then
-    const door = startDoor();
-    const { res, answer } = await throughDoor((headers) => fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...headers }, body: JSON.stringify({ notes: [question] }) }), { check: door?.check(document.getElementById('mynotes-check')) ?? null, kept: true });
+    const door = startDoor(), asked = JSON.stringify({ notes: [question] });
+    const { res, answer } = await throughDoor((headers) => fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...headers }, body: asked }), { check: door?.check(document.getElementById('mynotes-check')) ?? null, kept: true, asked });
     if (!res.ok || !answer.watch) throw Object.assign(new Error(refusalSays(answer, 'That did not work. Try again in a minute.')), { answer });
     rememberMine(mine, answer);
     keepLast(answer);
@@ -564,7 +564,8 @@ export function startWatching() {
       remakeSays.textContent = 'One moment.';
       count('make_step', { step: 'make_pressed', from: 'again', how: button.dataset.remake });
       try {
-        const { res, answer } = await throughDoor((headers) => fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...headers }, body: JSON.stringify({ again: id, how: button.dataset.remake }) }), { check });
+        const asked = JSON.stringify({ again: id, how: button.dataset.remake });
+        const { res, answer } = await throughDoor((headers) => fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...headers }, body: asked }), { check, asked });
         if (!res.ok || !answer.watch) throw Object.assign(new Error(refusalSays(answer, 'That did not work. Try again in a minute.')), { full: answer.full === true, hour: answer.hour === true, paused: answer.paused === true, busy: answer.busy === true, account: answer.account === true, signUp: answer.signup === true });
         rememberMine(mine, answer);
         keepLast(answer);

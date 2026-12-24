@@ -128,7 +128,7 @@ export async function onPage(html, { address = '/', answer, stored = {}, session
     history: { replaceState: (state, title, to) => { given.location.hash = new URL(to, 'https://reels.example').hash; } },
     addEventListener: (type, handler) => { (heard[type] ??= []).push(handler); },
     dispatchEvent: (event) => { fired.push([event.type, event.detail]); for (const handler of heard[event.type] ?? []) handler(event); return true; },
-    fetch: async (path, init) => { const body = init?.body ? JSON.parse(init.body) : null; asked.push([path, body]); return answer(path, body); }
+    fetch: async (path, init) => { const body = init?.body ? JSON.parse(init.body) : null; asked.push([path, body]); return answer(path, body, init); }
   };
   const were = Object.keys(given).map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
   for (const [name, value] of Object.entries(given)) Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
