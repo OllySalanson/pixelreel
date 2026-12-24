@@ -218,12 +218,42 @@ export function quietFor(words) {
   return said.length <= SHORT && OWN.test(said) && !ASKS.test(said) && !THINGS.test(said) && !PLAYED.test(said);
 }
 
+// "Why does my boiler bang when it starts up" and "what is my back garden worth" were answered "Very ill, or badly hurt? Call 999", for *bang* and *back*,
+// beside the first word of joining (24 Dec 2026). These are the names of everyday things, and what is asked about them, that have a word for a body or a
+// hurt in them. Only things: never a person ("my head teacher"), or a place somebody may be afraid of ("I don't want to go back to school").
+const MACHINE = '(?:phone|mobile|iphone|laptop|tablet|ipad|computer|macbook|car|van|bike|engine|printer|tap|boiler|telly|tv|headphones|wifi|internet|xbox|radiators?|pipes?|exhaust|washing machine|dishwasher|tumble dryer|fridge)';
+const EVERYDAY = new RegExp(` (?:${[
+  `(?:my|our|the|a) (?:[a-z]+ )?${MACHINE} (?:just |always |keeps? |is |are |makes? an? |making an? )*bang(?:s|ing)?(?: noises?| sounds?)?(?: when it (?:starts|comes on|heats)(?: up)?)?`,
+  `(?:my|our|the) (?:[a-z]+ )?${MACHINE} (?:just |has |have )*(?:fell|fallen) and (?:is |its |it is )?(?:broken|broke|cracked)`, `(?:my|our|the) (?:[a-z]+ )?${MACHINE} (?:is |are |so |signal )*(?:broken|weak)`, `broken (?:${MACHINE}|gate|fence|window|door)`,
+  '(?:my|our|the|a|this) (?:[a-z]+ )?(?:sofa|table|desk|fridge|wardrobe|mattress|telly|tv|car|bike) fit',
+  '(?:my |our |the |a )?back (?:garden|gardens|door|gate|yard|lawn|fence|patio)', 'get (?:my |our |the |a )?(?:[a-z]+ )?(?:money|deposit|refund|cash|parcel) back',
+  '(?:kids|children|schools?) go back to school', 'face (?:cream|paint|painting|wash|value|id)', 'heart rate zones?', 'head (?:office|start|torch)', 'nail (?:polish|varnish|bar)', '(?:(?:take|bring|carry) (?:my |our |the |a )?)?hand luggage', 'hand (?:cream|soap|towels?)', 'bumps? in (?:my|our|the|a) (?:[a-z]+ )?(?:carpet|rug|road|lawn|floor|laminate|lino|wallpaper|drive|driveway)',
+  'cut (?:down )?(?:on )?(?:my |our |the )?(?:electricity |electric |energy |gas |water |heating |phone |food |shopping |council |tax |fuel )?(?:bills?|costs?|spending|grass|lawn|hedges?)'
+].join('|')})(?= )`, 'g');
+/** All that may be said besides, and the line still be left out: nobody, no part of a body, nothing done to anybody. A word that is not here keeps the line. */
+const PLAIN = new Set(('how why what whats when which where can could will would does do is are should i my our the a an to of for from on off in at and or so with much many long often worth cost costs '
+  + 'cheap cheapest best better good quick quickly easy easily fix mend repair replace stop prevent rid get clean remove paint use buy sell choose park plant grow lay level measure build book pay claim email write contact fit through '
+  + 'landlord shop company letting agent airline ryanair easyjet council plumber bill bills upstairs downstairs kitchen bathroom door table sofa carpet wood wall walls plane bag bags size big small wide legal allowed planning permission '
+  + 'noise noises noisy loud loudly bang bangs banging suddenly sometimes always every time again still mean means night morning winter today now please').split(' '));
+/** Somebody saying what they did or felt, and not asking what to do. */
+const I_SAY = /(?<! (?:do|can|could|should|would|will)) i /;
+
+/**
+ * Whether `words` are only about a thing, and so no reason for the gentlest line. It takes nothing from any rule: a sign of an emergency and every
+ * kind of trouble are read from all that was said, and where either says anything the line is said too. In doubt, no.
+ */
+function onlyAThing(words) {
+  const said = tidied(words), left = said.replace(EVERYDAY, ' ').replace(/ +/g, ' ');
+  return left !== said && !I_SAY.test(left) && left.trim().split(' ').every((word) => !word || PLAIN.has(word)) && !troubleIn(words);
+}
+
 /**
  * What `words` say is happening (urgentIn), with an overdose told in a child's spelling read too: tablets already taken need 999, though whoever
- * took them may feel nothing for a day.
+ * took them may feel nothing for a day. Nothing is said of a plain question about a thing (onlyAThing).
  */
 export function emergencyIn(words) {
   const kind = urgentIn(words);
+  if (kind === 'unsure' && urgentIn(mended(words)) !== 'harm' && onlyAThing(words)) return null;
   return kind === 'sign' || kind === 'harm' || typeof words !== 'string' ? kind : urgentIn(mended(words)) === 'harm' ? 'harm' : kind;
 }
 
