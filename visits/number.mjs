@@ -20,10 +20,11 @@ const one = async (which, port, browser, [name, width, height, kept]) => {
     writeFileSync(`${dir}/page.json`, JSON.stringify({ ...(await page.evaluate(find)), scale: width < 700 ? 2 : 1, from: `${which}-${name}` }, null, 1));
     const at = await page.evaluate(() => { const box = document.querySelector('#account .comfort-in') ?? document.querySelector('#account'), keys = [...document.querySelectorAll('#account-number .btn')].map((k) => { const r = k.getBoundingClientRect(); return `${k.textContent.trim()} ${Math.round(r.top)}-${Math.round(r.bottom)}`; }); return { wide: Math.max(document.documentElement.scrollWidth, box.scrollWidth) - innerWidth, over: [...document.querySelectorAll('#account-number *')].filter((el) => el.getBoundingClientRect().right > innerWidth + 1).length, keys }; });
     console.log(`${which} ${name}: ${at.keys.join(', ')} of ${height}${at.over ? `; ${at.over} THINGS PAST THE EDGE` : ''}`);
+    if (which !== 'before') { await page.type('#account-digits', '123456'); await wait(300); console.log(`TYPED ${which} ${name}: ${await page.evaluate(() => ['#account-digits', '#account-number button[type=submit]'].map((sel) => { const r = document.querySelector(sel).getBoundingClientRect(), under = document.querySelector('#account-digits').closest('dialog').querySelector('.comfort-head, header')?.getBoundingClientRect().bottom ?? 0; return `${sel} ${r.top >= under && r.bottom <= innerHeight ? 'seen' : `NOT SEEN ${Math.round(r.top)}-${Math.round(r.bottom)} of ${innerHeight}`}`; }).join(', '))}`); await page.screenshot({ path: `${dir}/typed.png` }); }
     if (['320', '390', '1366'].includes(name) && which !== 'before') {
       await page.click('#account-again'); await wait(1200); console.log(`${which} ${name}: send again says "${await page.innerText('#account-says')}"`);
       await page.screenshot({ path: `${dir}/again.png` });
-      await page.fill('#account-digits', '000000'); await page.click('#account-number button[type=submit]'); await wait(900); console.log(`${which} ${name}: a wrong number says "${await page.innerText('#account-digits-says')}"`); await page.screenshot({ path: `${dir}/wrong.png` });
+      await page.type('#account-digits', '000000'); await page.click('#account-number button[type=submit]'); await wait(900); console.log(`${which} ${name}: a wrong number says "${await page.innerText('#account-digits-says')}"`); await page.screenshot({ path: `${dir}/wrong.png` });
       await page.click('#account-other'); await wait(400); console.log(`${which} ${name}: Change address leads to ${await page.evaluate(() => document.activeElement.id)}, "${await page.inputValue('#account-address')}"`);
     }
   } catch (err) { console.log(`STUCK ${which} ${name}: ${err.message.split('\n')[0]}`); await page.screenshot({ path: `${dir}/stuck.png` }).catch(() => {}); }
@@ -42,8 +43,8 @@ const pad = async (which, port, [name, width, height]) => {
   await context.close();
 };
 await Promise.all([['before', 8790], ['after', 8800]].map(async ([which, port]) => {
-  for (const size of SIZES) await one(which, port, chrome, size);
-  await one(which, port, safari, ['390-iphone', 390, 664, {}]);
+  for (const size of which === 'before' ? [] : SIZES) await one(which, port, chrome, size);
+  if (which !== 'before') await one(which, port, safari, ['390-iphone', 390, 664, {}]);
   for (const size of [['320', 320, 568], ['390', 390, 844]]) await pad(which, port, size);
 }));
 await chrome.close(); await safari.close();
