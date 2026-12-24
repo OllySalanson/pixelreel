@@ -479,10 +479,8 @@ export function startMine() {
   // the button that was pressed has the keyboard back, in its row drawn afresh, and the page stays where it is: the
   // reel's poster had it, and the browser scrolled the page up to the poster's top to show it, 150 pixels at the
   // biggest letters, so the reel jumped down under her (round 138, Maureen)
-  // (a key's own words, not the reel's name the screen reader is told after them, which a rename changes)
-  const seen = (key) => key.firstChild.textContent;
-  const backTo = (reel, pressed) => [...list.querySelector(`a[href="/r/${reel.id}"]`)?.closest('li')?.querySelectorAll('.mine-keys button') ?? []]
-    .find((key) => seen(key) === pressed)?.focus({ preventScroll: true });
+  // (known by what it does, never by its words, which a browser that translates the page changes)
+  const backTo = (reel, does) => list.querySelector(`a[href="/r/${reel.id}"]`)?.closest('li')?.querySelector(`[data-does="${does}"]`)?.focus({ preventScroll: true });
 
   // With many reels, one is found by its name: each letter written leaves in the list only the reels whose names have
   // every word of it, and the rest are out of sight, not gone (overnight round 2: fourteen reels were 3,000 pixels of
@@ -496,7 +494,8 @@ export function startMine() {
     else { delete document.documentElement.dataset.many; findBox.value = ''; }
     let shown = 0;
     for (const item of reels) {
-      item.hidden = !findsReel(item.called, findBox.value);
+      // by its name on the page too, which a browser that translates the page changes
+      item.hidden = ![item.called, item.querySelector('.poster-title')?.textContent].some((name) => findsReel(name, findBox.value));
       if (!item.hidden) shown++;
     }
     found.hidden = shown > 0 || reels.length === 0;
@@ -525,6 +524,8 @@ export function startMine() {
       if (looked.has(reel.id)) picture(poster, reel.id);
       else near.observe(poster);
       const keys = el('span', 'mine-keys'), rename = button('Rename'), remove = button(reel.key ? 'Delete' : 'Take off my list');
+      rename.dataset.does = 'rename';
+      remove.dataset.does = 'remove';
       // which reel each is for, to a screen reader, as the narrators' Choose is: "Rename" alone, in a list of buttons, said
       // nothing of which reel (round 139, Lee, with a screen reader)
       for (const key of [rename, remove]) key.append(el('span', 'sr-only', ` ${calledMine(reel)}`));
@@ -549,7 +550,7 @@ export function startMine() {
         const done = (words) => {
           tell(reel, words);
           draw();
-          backTo(reel, seen(rename));
+          backTo(reel, 'rename');
         };
         form.addEventListener('submit', (e) => {
           e.preventDefault();
@@ -565,7 +566,7 @@ export function startMine() {
       // delete it for good: asked twice, since it cannot be put back
       remove.addEventListener('click', () => {
         tell(reel, '');
-        const keep = () => { draw(); backTo(reel, seen(remove)); };
+        const keep = () => { draw(); backTo(reel, 'remove'); };
         // a reel that has gone leaves its place, which is given the keyboard and says so
         const goneFrom = (words) => {
           tell(reel, words, at);
@@ -627,7 +628,7 @@ export function startMine() {
     draw();
     const item = href ? list.querySelector(`a[href="${href}"]`)?.closest('li') : null;
     if (!item) return;
-    const again = was.matches('a') ? item.querySelector('a') : [...item.querySelectorAll('.mine-keys button')].find((key) => seen(key) === seen(was));
+    const again = was.matches('a') ? item.querySelector('a') : item.querySelector(`[data-does="${was.dataset.does}"]`);
     again?.focus({ preventScroll: true });
   }
 }
