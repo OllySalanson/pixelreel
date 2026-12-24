@@ -50,6 +50,9 @@ async function smallEnough(make) {
   return made;
 }
 
+/** A picture `width` by `height` drawn by `draw(g)`, in those sizes, as a JPEG small enough to be sent. */
+export const redrawn = (width, height, draw) => smallEnough((scale) => asJpeg(Math.round(width * scale), Math.round(height * scale), (g) => { g.scale(scale, scale); draw(g); }));
+
 /**
  * A smaller copy of a picture, as a JPEG: an everyday one no more than PICTURE_SIDE pixels along its longest side, and a long
  * one (a scroll capture) kept as wide as its words can be read at (shrunkSize). One that still comes out bigger than can be
