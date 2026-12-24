@@ -14,13 +14,13 @@ html[data-paper="night"] .asked-head { background: var(--night); }
 .asked-plays { position: absolute; top: 0; left: 0; display: block; width: 100%; height: auto; aspect-ratio: 107 / 61; }
 .asked-one:is(:hover, :focus-visible) { z-index: 1; outline: 4px solid #ffcc4d; outline-offset: 0; }
 .asked-one span { padding: 0.35rem 0.75rem 0.7rem; font: 1.375rem/1.05 var(--pixel); text-wrap: pretty; }
-.asked-big .asked-one span { padding: 0.5rem 1rem 0.9rem; font-size: 2.25rem; line-height: 1; }
-.asked-big .asked-one span { flex: 1; display: grid; align-items: center; }
+/* a big one's words fill the room under its film, as a poster's do */
+.asked-big .asked-one span { flex: 1; display: grid; align-content: center; padding: 0.4rem 1rem 0.7rem; font-size: min(2.875rem, 11.5cqi); line-height: 0.95; text-wrap: balance; }
 .asked-yours > a { align-items: center; justify-content: center; gap: 1.25rem; padding: 1.5rem; box-shadow: inset 0 0 0 4px #ffcc4d; }
 .asked-line { font: 2.75rem/1 var(--pixel); text-align: center; }
 .asked-line::after { content: ''; display: inline-block; width: 0.42em; height: 0.7em; margin-left: 0.2em; background: #ffcc4d; }
 @container asked (min-width: 36rem) { .asked-wall { grid-template-columns: repeat(4, minmax(0, 1fr)); } .asked-big { grid-row: span 2; } }
-@container asked (min-width: 64rem) { .asked-wall { grid-template-columns: repeat(6, minmax(0, 1fr)); } .asked-line { font-size: 3.5rem; } .asked-big .asked-one span { padding-inline: 1.25rem; font-size: 2.875rem; } }
+@container asked (min-width: 64rem) { .asked-wall { grid-template-columns: repeat(6, minmax(0, 1fr)); } .asked-line { font-size: 3.5rem; } .asked-big .asked-one span { padding-inline: 1.25rem; font-size: 3.5rem; } }
 @container asked (min-width: 100rem) { .asked-wall { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
 /* a phone set to 200%, or the biggest letters on a small one: one film to a row, and the room is for the words */
 @container asked (max-width: 17rem) { .asked-wall { grid-template-columns: minmax(0, 1fr); } .asked-big { grid-column: auto; } .asked-reelie { display: none; } }

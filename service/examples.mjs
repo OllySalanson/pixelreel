@@ -17,14 +17,20 @@ export function fullWall(all) {
   return { asked: all.slice(0, n), big };
 }
 
+/** Which of them are the big ones, spread evenly: of each stretch of the wall, the one with the fewest words to read, as its words are as big as a poster's. */
+export function bigOnes(asked, big) {
+  const from = (k) => Math.round((k * asked.length) / big);
+  return Array.from({ length: big }, (_, k) => asked.slice(from(k), from(k + 1)).reduce((best, one) => (one.length < best.length ? one : best)));
+}
+
 const DRAWN = [...new Set(WALL.map(({ words }) => words))].filter(filmOf);
 
 /** The empty frame stands after this many of them, on the first screen of a laptop and of a phone. */
 const YOURS_AFTER = 3;
 
 export function wallHtml({ ask = '/#make' } = {}) {
-  const { asked, big } = fullWall(DRAWN), every = (asked.length - 8) / big, isBig = new Set(Array.from({ length: big }, (_, k) => Math.round(k * every)));
-  const films = asked.map((words, i) => `<li${isBig.has(i) ? ' class="asked-big"' : ''}><a class="asked-one" href="${ask}" data-asked="${escapeHtml(words)}"><img src="/site/art/film-${filmOf(words).name}.png" width="107" height="61" alt=""${i > 23 ? ' loading="lazy"' : ''}><span>${escapeHtml(words)}</span></a></li>`);
+  const { asked, big } = fullWall(DRAWN), isBig = new Set(bigOnes(asked, big));
+  const films = asked.map((words, i) => `<li${isBig.has(words) ? ' class="asked-big"' : ''}><a class="asked-one" href="${ask}" data-asked="${escapeHtml(words)}"><img src="/site/art/film-${filmOf(words).name}.png" width="107" height="61" alt=""${i > 23 ? ' loading="lazy"' : ''}><span>${escapeHtml(words)}</span></a></li>`);
   films.splice(YOURS_AFTER, 0, `<li class="asked-big asked-yours"><a href="${ask}"><span class="asked-line">What about you?</span><strong class="btn btn-gold">Ask your own</strong></a></li>`);
   return `<ul class="asked-wall">\n    ${films.join('\n    ')}\n  </ul>`;
 }

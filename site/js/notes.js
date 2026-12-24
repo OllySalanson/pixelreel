@@ -2138,6 +2138,9 @@ export function startMaking() {
   // the page said "That is all the new reels for today" again whenever it was opened again, from a bookmark, from history or
   // as a browser reopened its tabs the next day, whatever that day held (tabs hunt F7, 18 Dec 2026)
   const sentHere = location.hash, page = handedOver(sentHere);
+  // From another page of the site (Make a reel in the bar, Ask your own on the examples' wall) the box has the keyboard too, as it has when the same
+  // link is pressed on this one: with a mouse, as a keyboard that comes up over a phone's screen is for whoever presses the box
+  if (sentHere === '#make' && document.referrer?.startsWith(`${location.origin}/`) && matchMedia('(hover: hover)').matches) notes.focus();
   if (page) {
     try { history.replaceState(null, '', `${location.pathname}${location.search}#make`); } catch { /* the same page is put in the box again if this is opened again */ }
     notes.hand(page);
