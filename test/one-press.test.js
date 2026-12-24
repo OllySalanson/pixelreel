@@ -15,8 +15,10 @@ import { createRobotCheck } from '../service/robot.mjs';
 import { createService } from '../service/server.mjs';
 import { sitePage } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { PRESS_KEEP_MS, PRESSES, pressOf, throughDoor } from '../site/js/door.js';
-import { startNotes } from '../site/js/notes.js';
+import { lookIn, PRESS_KEEP_MS, PRESSES, pressOf, throughDoor } from '../site/js/door.js';
+import { openedMine, readMine } from '../site/js/mine.js';
+import { FOUND_SAYS, startNotes } from '../site/js/notes.js';
+import { keepTogether } from '../site/js/together.js';
 import { onPage, settle } from './small-page.js';
 
 const online = globalThis.fetch;   // a page's own fetch takes its place while it is open (onPage)
@@ -70,7 +72,7 @@ describe('one press of Make it', () => {
       const [name, ...value] = live.door.sessions.cookie(id, 0).split(';')[0].split('=');
       jar.set(name, value.join('='));
     }
-    const jo = { stored: { 'pixelreel-place': 'GB' }, session: {}, line: 'fine', got: [], sent: [], jar };
+    const jo = { stored: { 'pixelreel-place': 'GB', [PRESSES]: '[]' /* else a page has the last one's, as these tests share its script */ }, session: {}, line: 'fine', got: [], sent: [], jar };
     jo.ask = async (path, body, init = {}) => {
       if (jo.line === 'dead') throw new TypeError('Failed to fetch');
       const res = await online(`${live.local}${path}`, { ...init, headers: { ...init.headers, origin: BASE, 'x-forwarded-for': from, cookie: [...jar].map((one) => one.join('=')).join('; ') } });
@@ -92,7 +94,7 @@ describe('one press of Make it', () => {
         startNotes('make', { first: true }).ready();
         const box = $('mynotes-box');
         await work({
-          went, box, says: () => $('mynotes-says').textContent,
+          $, went, box, says: () => $('mynotes-says').textContent,
           press: async (words = null) => {
             if (words !== null) { box.value = words; await box.tell('input'); }
             const were = went.length;
@@ -232,6 +234,113 @@ describe('one press of Make it', () => {
     assert.equal(live.door.connections.count(`203.0.113.${people}`), 1, 'and it is one of their connection\'s, not two');
   });
 
+  /** Your reels on their device, newest first, as the pages read them. */
+  const shelf = (jo) => readMine({ getItem: (key) => jo.stored[key] ?? null });
+
+  it('is waiting in Your reels where they gave up and came back later, with nothing pressed again', async () => {
+    for (const [signedIn, away] of [[true, 0], [false, 0], [true, 4 * 86400_000]]) {   // that night, without an account, and days after
+      const jo = await person({ signedIn });
+      jo.line = 'lost';
+      await jo.open(async ({ press }) => { await press(MINE); });
+      assert.deepEqual(shelf(jo), [], 'the page heard nothing of it');
+      if (away) jo.stored[PRESSES] = JSON.stringify(JSON.parse(jo.stored[PRESSES]).map((one) => ({ ...one, at: one.at - away })));
+      await written();
+      jo.line = 'dead';
+      await jo.open(async ({ says }) => { assert.equal(await lookIn(), null); assert.doesNotMatch(says(), /made after all/); });
+      jo.line = 'fine';
+      await jo.open(async ({ says, $, went }) => {
+        const found = await lookIn();
+        assert.equal(found.id, jo.got[0]);
+        assert.equal(says(), `${FOUND_SAYS.made} ${FOUND_SAYS.watch}`, 'and it is said by the box');
+        assert.equal($('mynotes-says').children[0].href, `/r/${jo.got[0]}`);
+        assert.deepEqual(went, [], 'nothing opens by itself');
+        assert.equal(await lookIn(), null, 'said once');
+      });
+      const [mine, ...more] = shelf(jo);
+      assert.deepEqual([mine.id, more.length], [jo.got[0], 0]);
+      assert.ok(await live.reels.owns(mine.id, mine.key), 'theirs to delete, as any they made');
+      assert.equal(new Set(jo.got).size, 1);
+      if (signedIn) assert.equal(await jo.left(), 2, 'and one is counted');
+      else assert.match(jo.jar.get(MADE_COOKIE), new RegExp(`\\.${jo.got[0]}$`), 'their device has it listed, as it would have been');
+    }
+  });
+
+  it('is the same press with a full stop put on it, or its spaces or capitals changed, till its reel has been opened', async () => {
+    const jo = await person();
+    jo.line = 'lost';
+    await jo.open(async ({ press }) => { await press(MINE); });
+    jo.line = 'fine';
+    await jo.open(async ({ press, went }) => {
+      await lookIn();
+      await press(`  ${MINE.replace('council tax', 'Council  Tax')}. `);
+      assert.deepEqual(went, [`/r/${jo.got[0]}`]);
+    });
+    assert.equal(new Set(jo.got).size, 1);
+    assert.equal(await jo.left(), 2);
+    await written();
+    // found by the page, and watched from Your reels: asked again after that, it is another
+    const sam = await person();
+    sam.line = 'lost';
+    await sam.open(async ({ press }) => { await press(MINE); });
+    sam.line = 'fine';
+    await sam.open(async ({ press, went }) => {
+      await lookIn();
+      openedMine(localStorage, { id: sam.got[0], title: 'Tea' });
+      await press(MINE);
+      assert.equal(new Set(sam.got).size, 2);
+      assert.deepEqual(went, [`/r/${sam.got[1]}`]);
+    });
+  });
+
+  it('has both reels in Your reels where the words were truly changed, as both were counted', async () => {
+    const jo = await person();
+    jo.line = 'lost';
+    await jo.open(async ({ press }) => { await press(MINE); });
+    jo.line = 'fine';
+    await jo.open(async ({ press }) => { await press(`${MINE}, and who do I ring`); await lookIn(); });
+    assert.equal(await jo.left(), 1);
+    assert.deepEqual(shelf(jo).map(({ id }) => id).sort(), [...new Set(jo.got)].sort());
+  });
+
+  it('is on the list of the account it was counted against, for any device, though the page it was asked on never comes back', async () => {
+    const jo = await person();
+    jo.line = 'lost';
+    await jo.open(async ({ press }) => { await press(MINE); });
+    jo.line = 'fine';
+    await written();
+    const other = {}, storage = { getItem: (key) => other[key] ?? null, setItem: (key, value) => { other[key] = value; }, removeItem: (key) => { delete other[key]; } };
+    await keepTogether(storage, { ask: (path, init) => jo.ask(path, null, init) });
+    const [mine] = readMine(storage);
+    assert.equal(mine.id, jo.got[0]);
+    assert.ok(await live.reels.owns(mine.id, mine.key));
+    // and on the device it was asked on it is one reel, not two
+    await jo.open(async () => { await lookIn(); await keepTogether(localStorage); });
+    assert.equal(shelf(jo).length, 1);
+  });
+
+  it('is told to nobody without its word, and a press that never got out, or whose reel failed or was deleted, has none', async () => {
+    const jo = await person(), look = async (press) => (await jo.ask('/try?pressed', null, press ? { headers: { 'x-reel-press': press } } : {})).json();
+    assert.deepEqual([await look(), await look('1'), await look('cd'.repeat(24))], [{}, {}, {}]);
+    jo.line = 'dead';
+    await jo.open(async ({ press }) => { await press(MINE); });
+    jo.line = 'fine';
+    await jo.open(async () => {
+      assert.equal(await lookIn(), null);
+      assert.equal(JSON.parse(localStorage.getItem(PRESSES)).length, 1, 'it may be made yet, by the same press again');
+      localStorage.setItem(PRESSES, JSON.stringify(JSON.parse(localStorage.getItem(PRESSES)).map((one) => ({ ...one, at: one.at - PRESS_KEEP_MS }))));
+      assert.equal(await lookIn(), null);
+      assert.equal(localStorage.getItem(PRESSES), '[]', 'and is not asked about for ever');
+    });
+    jo.line = 'lost';
+    await jo.open(async ({ press }) => { await press(MINE); });
+    jo.line = 'fine';
+    const [{ word }] = JSON.parse(jo.stored[PRESSES]), { id, key } = await look(word);
+    assert.equal(id, jo.got[0]);
+    await written();
+    assert.equal((await jo.ask(`/r/${id}`, null, { method: 'DELETE', headers: { 'x-reel-key': key } })).status, 200);
+    assert.deepEqual(await look(word), {});
+  });
+
   it('needs a word nobody could guess, and a page that sends none is asked for as before', async () => {
     const jo = await person();
     const send = (press) => jo.ask('/try', null, { method: 'POST', headers: { 'content-type': 'application/json', 'x-reel-place': 'GB', 'x-reel-check': `good:${Math.random()}`, ...(press === null ? {} : { 'x-reel-press': press }) }, body: JSON.stringify({ notes: [MINE] }) }).then((res) => res.json());
@@ -262,10 +371,24 @@ describe('the word a page makes up for a press', () => {
       assert.equal((await pressOf('my cat')).word, other.word, 'the other still waits');
       kept.setItem(PRESSES, JSON.stringify(JSON.parse(kept.kept[PRESSES]).map((each) => ({ ...each, at: each.at - PRESS_KEEP_MS }))));
       assert.notEqual((await pressOf('my cat')).word, other.word);
-      for (let i = 0; i < 30; i++) await pressOf(`question ${i}`);
-      assert.ok(JSON.parse(kept.kept[PRESSES]).length <= 10);
+      for (let i = 0; i < 60; i++) await pressOf(`question ${i}`);
+      assert.ok(JSON.parse(kept.kept[PRESSES]).length <= 30);
       kept.setItem(PRESSES, '{"not":"a list"}');
       assert.ok((await pressOf('my cat')).word);
+    });
+  });
+
+  it('is the same for the same question however its capitals, spaces and full stops are, but not for another link, file or voice', async () => {
+    await withStorage(storage(), async () => {
+      const words = async (asked) => { let word; await throughDoor(async (headers) => { word = headers['x-reel-press']; throw new TypeError('lost'); }, { asked }).catch(() => {}); return word; };
+      const first = await words({ notes: ['Why is the sky blue'] });
+      for (const same of ['why is the sky blue?', ' Why  is the sky\nblue. ', 'WHY IS THE SKY BLUE !']) assert.equal(await words({ notes: [same] }), first, same);
+      for (const other of [{ notes: ['Why is the sky blue'], language: 'french' }, { notes: ['Why is the sky blue'], narrator: 'imogen' }, { notes: ['Why is the sky blue'], file: { data: 'QUJD' } }, { notes: ['Why is the sea blue'] }, { notes: ['Why is the sky blue'], next: 'a' }]) {
+        assert.notEqual(await words(other), first, JSON.stringify(other));
+      }
+      assert.notEqual(await words({ notes: ['Why'], file: { data: 'QUJD' } }), await words({ notes: ['Why'], file: { data: 'qujd' } }));
+      assert.notEqual(await words({ notes: ['https://example.org/AbC'] }), await words({ notes: ['https://example.org/abc'] }), 'a link\'s capitals may lead elsewhere');
+      assert.notEqual(await words({ notes: ['It is 3.5 percent'] }), await words({ notes: ['It is 35 percent'] }));
     });
   });
 

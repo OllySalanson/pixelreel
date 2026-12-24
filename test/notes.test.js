@@ -424,7 +424,7 @@ describe('the box', () => {
     for (const path of ['../site/js/notes.js', '../site/js/boot.js', '../site/js/watch.js', '../site/js/given.js']) {
       assert.doesNotMatch(read(path), /effort|EFFORT|pixelreel-draw|dataset\.draw|mynotes-draw/, path);
     }
-    assert.match(read('../site/js/notes.js'), /: noteRequest\(id, notes, \{ first, storage, data \}\);\n[\s\S]{0,800}?\n\s+const \{ res, answer \} = await throughDoor\(\(headers\) => send\(\{ method: 'POST', headers: \{ 'content-type': 'application\/json', \.\.\.placeHeaders\(\), \.\.\.headers \}, body \}\), \{ check, kept: Boolean\(picked\(\)\), asked: body \}\);/);
+    assert.match(read('../site/js/notes.js'), /: noteRequest\(id, notes, \{ first, storage, data \}\);\n[\s\S]{0,800}?\n\s+const \{ res, answer \} = await throughDoor\(\(headers\) => send\(\{ method: 'POST', headers: \{ 'content-type': 'application\/json', \.\.\.placeHeaders\(\), \.\.\.headers \}, body \}\), \{ check, kept: Boolean\(picked\(\)\), asked \}\);/);
   });
 
   it('hears what is said through the browser\'s own speech recognition, but not in Brave, where it never works', () => {

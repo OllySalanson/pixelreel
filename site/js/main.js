@@ -7,7 +7,7 @@ import { startBank } from './bank.js';
 import { startComfort } from './comfort.js';
 import { startCounting } from './count.js';
 import { startKept } from './kept.js';
-import { startDoor } from './door.js';
+import { startDoor, startLookingIn } from './door.js';
 import { startCopying } from './maker.js';
 import { holdPart, lineUnderHead, startMakeKey } from './menu.js';
 import { startMine, startMineHere } from './mine.js';
@@ -48,6 +48,7 @@ startDoor();   // before the box too: where the front door is on, the box asks i
 startShared(startMaking());   // The box on the home page, then what a phone shared to it
 startMine();
 startMineHere();
+startLookingIn();   // after the box and the lists, which say what it finds
 startCopying();
 startSending();
 startSheet();   // before the players load their reels, so it hears when one is ready
