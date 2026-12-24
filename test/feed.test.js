@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it, mock } from 'node:test';
-import { ASK_MS, besideOf, chewingSays, EATS_MS, laidOut, lineOf, ownPageFirst, roomFor, saidOf, shownOf } from '../site/js/feed.js';
+import { ASK_MS, besideOf, chewingSays, COMES_MS, EATS_MS, laidOut, lineOf, ownPageFirst, roomFor, saidOf, shownOf } from '../site/js/feed.js';
 import { FILE_SAYS } from '../site/js/notes.js';
 import { fakeContext } from './fake-canvas.js';
 
@@ -142,7 +142,7 @@ describe('a letter of their own, fed to Reelie', () => {
     const page = await onThePage();
     try {
       await page.feed.hold(file({ told: 'Photo added, but it is blurred.' }));
-      assert.equal(page.by('munch-bubble')[0].textContent, 'Photo added, but it is blurred.');
+      assert.equal(page.by('munch-bubble')[0].textContent, 'Photo added, but it is blurred. Name covered?', 'and still asks: with a fifth photo turned away, the most pages of all, he did not');
       assert.equal(page.tell('boxfile', file({ photos: 2, pages: [{}, {}] })), true, 'another page is his too');
       await page.settled();
       assert.equal(page.by('munch-bubble')[0].textContent, '2 pages. Name covered?');
@@ -172,6 +172,8 @@ describe('a letter of their own, fed to Reelie', () => {
       await page.pass(300);
       assert.equal(bubble.textContent, 'Je lis.', 'a browser that has put the page in French is not written over sixty times a second');
       await page.pass(ASK_MS);
+      assert.equal(answer.hidden, true, 'white and yellow, it waits for the film to be behind it');
+      await page.pass(COMES_MS);
       assert.deepEqual([answer.hidden, answer[1].textContent], [false, 'Year 4 is off to the zoo.']);
       await page.pass(ASK_MS * 3);
       assert.equal(page.holder.dataset.own, 'out');
@@ -219,7 +221,7 @@ describe('a letter of their own, fed to Reelie', () => {
       await page.pass(EATS_MS + ASK_MS + 200);
       const answer = page.by('munch-own-answer');
       assert.deepEqual([page.asked.length, answer.hidden, answer[1].textContent], [2, true, ''], 'a letter about being hurt stood on the family\'s screen for a second or two');
-      await page.pass(ASK_MS);
+      await page.pass(ASK_MS + COMES_MS);
       assert.deepEqual([answer.hidden, answer[1].textContent], [false, 'Year 4 is off to the zoo.']);
     } finally { page.back(); }
   });
