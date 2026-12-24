@@ -82,16 +82,8 @@ const USUAL = 6;
  */
 export function drawn(t, px, p) {
   const all = cellsOf(p), share = px.still ? 1 : Math.min(1, Math.max(0, t / (p.seconds > 0 ? p.seconds : USUAL))), cells = all[Math.round(share * (all.length - 1))];
-  const { cols, rows, cell, off } = DRAWN;
-  for (let y = 0; y < rows; y++) {
-    for (let x = 0; x < cols;) {
-      const colour = cells[y * cols + x];
-      let n = 1;
-      while (x + n < cols && cells[y * cols + x + n] === colour) n++;
-      px.rect(p.colours[colour], x * cell + off, y * cell + off, n * cell, cell);
-      x += n;
-    }
-  }
+  const { cols, cell, off } = DRAWN;
+  px.grid(cells, cols, p.colours, off, off, cell);
   for (const l of p.labels ?? []) if (share >= (l.from ?? 0) && share <= (l.to ?? 1)) label(px, l.text, l.x * cell + 1, l.y * cell);
 }
 

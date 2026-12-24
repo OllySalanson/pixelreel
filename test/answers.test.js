@@ -6,6 +6,7 @@ import { writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
+import { createCanvas } from '@napi-rs/canvas';
 import { drawn, DRAWN, drawnProblems, LETTERS, written } from '../src/drawn.js';
 import { createKit } from '../src/kit.js';
 import { pictureProblems } from '../src/pictures.js';
@@ -44,6 +45,23 @@ describe('a drawn picture', () => {
     assert.equal(shown(p, 0).cells[0], '#112233');
     assert.equal(shown(p, 99).cells[0], '#ffcc4d');
     assert.equal(shown(p, 0, true).cells[0], '#ffcc4d');
+  });
+
+  it('is painted once a moment and laid down whole, the same picture to the pixel as drawn box by box', () => {
+    const shows = JSON.parse(readFileSync(new URL('why-does-popcorn-pop.json', FOLDER), 'utf8')).scenes[3], of = shows.moments.length;
+    const page = () => { const c = createCanvas(640, 360), g = c.getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0); g.imageSmoothingEnabled = false; return { c, g }; };
+    const boxes = page(), whole = page(), byBox = createKit(boxes.g), atOnce = createKit(whole.g);
+    let painted = 0, laid = 0;
+    const lay = whole.g.drawImage.bind(whole.g); whole.g.drawImage = (...a) => { laid++; lay(...a); };
+    const Sheet = class { constructor(w, h) { const c = createCanvas(w, h), g = c.getContext('2d'), put = g.putImageData.bind(g); g.putImageData = (...a) => { painted++; put(...a); }; return c; } };
+    for (let f = 0; f <= 60; f++) {
+      drawn(f / 60 * 6, byBox, shows);
+      globalThis.OffscreenCanvas = Sheet;
+      try { drawn(f / 60 * 6, atOnce, shows); } finally { delete globalThis.OffscreenCanvas; }
+      if (f % 10 === 0) assert.ok(Buffer.from(boxes.g.getImageData(0, 0, 640, 360).data).equals(Buffer.from(whole.g.getImageData(0, 0, 640, 360).data)), `the same at frame ${f}`);
+    }
+    assert.equal(laid, 61);
+    assert.ok(painted <= of, `${painted} paintings of ${of} moments`);
   });
 
   it('shows each label for its share of the line', () => {

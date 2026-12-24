@@ -528,6 +528,7 @@ worked out from `t` moves in time with the narration and holds still when paused
 | --- | --- | --- |
 | `px.rect(colour, x, y, w, h)` | A filled rectangle. | `px.rect('#ffcc4d', 10, 10, 40, 20)` |
 | `px.sprite(rows, x, y, scale, flip, colours)` | Pixel art from rows of letters ([palette below](#sprite-letters)). `.` is see-through; `colours` adds letters of your own. | `px.sprite(['.hh.', 'hyyh'], 50, 50, 4, false, { h: '#6b3e2e' })` |
+| `px.grid(cells, cols, colours, x, y, size)` | A whole picture of square cells at once, each a place in `colours`, `cols` of them a row and `size` pixels a side. Give it the same `cells` while the picture is the same: they are painted once. | `px.grid(new Uint8Array([0, 1, 1, 0]), 2, ['#13203a', '#ffcc4d'], 100, 60, 40)` |
 | `px.text(str, x, y, size, colour, align, shadow)` | Text in the Orange Kid pixel font; `shadow` is a colour for a drop shadow. | `px.text('HELLO', 160, 20, 24, '#ffcc4d', 'center', '#1a1a1a')` |
 | `px.textW(str, size)` | How wide that text would be. | `const w = px.textW('HELLO', 24)` |
 | `px.wrap(str, maxW, size)` | The text broken into lines that fit. | `px.wrap(longText, 200, 12).forEach((l, i) => px.text(l, 10, 10 + i * 13))` |
