@@ -21,7 +21,7 @@ import { laidOut, layoutInShort, roomFor, stepInWords } from './layout.mjs';
 import { DRAW } from './drawer.mjs';
 import { withWords } from './facts.mjs';
 import { helpAsked, helpKept } from './official.mjs';
-import { DANGER, filmTrouble, isFine, wasGiven } from './moment.mjs';
+import { DANGER, filmPromise, filmTrouble, isFine, wasGiven } from './moment.mjs';
 import { WONT_SAYS } from './try.mjs';
 import { matchedIn } from './match.mjs';
 import { REACHES } from './reach.mjs';
@@ -1231,7 +1231,7 @@ export class Reels {
         // a danger is one where Claude says so, or the plain words do of what it called ordinary. Told to leave at once is then no home lost, and somebody being hurt is heard all the same
         if (said && filmDanger({ scenes: [{ say: words }] })) said = DANGER;
         const rule = filmTrouble(words);
-        if (rule && (said !== DANGER || goesAway(rule, true))) said = rule;
+        if (rule && (said !== DANGER || goesAway(rule, true)) && !(isFine(said) && filmPromise(words))) said = rule;
       }
       if (said) await this.tellMoment(id, by, said);
     });
