@@ -9,11 +9,11 @@ import { pagesAt, sitemapXml, sitePage } from '../service/site.mjs';
 import { onCounted } from '../site/js/count.js';
 import { DOOR_LOST_SAYS, SIGNED_SAYS } from '../site/js/door.js';
 import { startSending } from '../site/js/send.js';
-import { ASKS_SAYS, CLOSING_SAYS, LATE_SAYS, LOOK_MS, PAID_SAYS, restless, startPlan, startPlans, startThanks, sureSays, thanksSays, TILL_SAYS } from '../site/js/till.js';
+import { ASKS_SAYS, LATE_SAYS, LOOK_MS, PAID_SAYS, restless, startPlan, startPlans, startThanks, sureSays, thanksSays, TILL_SAYS } from '../site/js/till.js';
 import { ANSWER_MS } from '../site/js/older.js';
 import { hears } from '../site/js/onepress.js';
 import { OWN_END_SAYS } from '../site/js/ownend.js';   // the page fetches it as it needs it: read already here, or a busy machine takes longer over it than a test waits
-import { CLOSE_SAYS, startYou, waySays } from '../site/js/you.js';
+import { startYou, waySays } from '../site/js/you.js';
 import { onPage, pageOf, settle } from './small-page.js';
 
 const SELLER = { name: 'A Seller', email: 'help@example.org' };
@@ -122,32 +122,15 @@ describe('an account\'s own page', () => {
     });
   });
 
-  it('signs out at one press and closes the account at two, says which was done, and what stays', async () => {
-    for (const closing of [false, true]) await onPage(page('you', OFF), { address: '/you', answer: () => Response.json({}) }, async ({ $, document }) => {
-      const door = doorWith(JO);
-      const shownFrom = [], tap = (key, clientX, clientY) => key.dispatchEvent({ type: 'click', target: key, detail: 1, clientX, clientY, preventDefault() {} });
+  it('signs out at one press, says so, and leads to the one page an account is deleted on, away from that key', async () => {
+    await onPage(page('you', OFF), { address: '/you', answer: () => Response.json({}) }, async ({ $, document }) => {
+      const door = doorWith(JO), shownFrom = [];
       $('you-title').scrollIntoView = () => { shownFrom.push('you-title'); };
       startYou(door);
       await settle();
-      if (closing) {
-        const said = () => [$('you-in-line').hidden, $('you-closing').hidden, ['you-goes', 'you-stays'].map((id) => $(id).querySelectorAll('li').map((one) => one.textContent)), document.activeElement.id];
-        await $('you-close').press();
-        await settle();
-        assert.deepEqual(said(), [true, false, [CLOSE_SAYS.goes, CLOSE_SAYS.stays], 'you-closing-title'], 'the question, in the place of its line');
-        // pressed twice, as many hands do, the second press answered the question, and the account was gone (24 Dec 2026)
-        tap($('you-close'), 300, 500);
-        await settle();
-        tap($('you-yes'), 306, 496);
-        assert.equal(door.asked.length, 1, 'nothing is closed by the second tap of a double tap, which lands in the same place');
-        await $('you-keep').press();
-        await settle();
-        assert.deepEqual([said().slice(0, 2), said()[3], door.asked.length], [[false, true], 'you-close', 1], 'thought better of it');
-        tap($('you-close'), 300, 500);
-        await settle();
-        tap($('you-yes'), 120, 560);   // at once, by whoever knows what they want: it did nothing for 0.7 seconds
-        await settle();
-      } else await $('you-out').press();
-      assert.deepEqual(door.asked.at(-1), ['leave', { closing }]);
+      assert.deepEqual([$('you-delete').tag, $('you-delete').href, $('you-delete').textContent], ['a', '/account/delete', 'Delete account'], 'one page says what goes and what stays: this one never said that the reels stay up (24 Dec 2026)');
+      await $('you-out').press();
+      assert.deepEqual(door.asked.at(-1)[0], 'leave');
       assert.equal($('you-out-says').textContent, 'Signed out.');
       assert.deepEqual([document.activeElement.id, document.activeElement.tabIndex], ['you-out-says', -1], 'the keyboard on the words, and not on the way in, which another Enter opened over them');
       assert.deepEqual(shownFrom, ['you-title'], 'and the page from its title, so that all of what was done is in sight on a small phone');
@@ -190,9 +173,7 @@ describe('an account\'s own page', () => {
       assert.deepEqual([shown(), document.activeElement.id, told], [['till-card', 'till-stop'], 'you-band-title', 2], 'and the page asks again how many are left, which said a month more would come until it was reloaded');
       assert.match(heard(), /(?:^|\. )Small, £1 a month\. /, 'and so is what they pay again');
       assert.equal($('you-stands').hidden, true, 'under how many are left');
-      assert.equal(plan.closing().goes, CLOSING_SAYS.on);
       await $('till-stop').press();
-      assert.equal(plan.closing().goes, CLOSING_SAYS.ends, 'and somebody who has stopped is not told that it stops what they pay');
     });
   });
 
@@ -342,12 +323,12 @@ describe('an account\'s own page', () => {
     });
   });
 
-  it('leads to the plans from a free account, and ends nothing on closing one', async () => {
+  it('leads to the plans from a free account', async () => {
     await onPage(page('you'), { address: '/you', answer: () => Response.json({ signedIn: true, plans: [small, big], seller: SELLER }) }, async ({ $ }) => {
       const plan = startPlan();
       await plan.show();
       await settle();
-      assert.deepEqual([$('you-plan').hidden, $('you-when').hidden, $('till-plans').hidden, $('till-card').hidden, plan.closing()], [true, false, true, true, null]);
+      assert.deepEqual([$('you-plan').hidden, $('you-when').hidden, $('till-plans').hidden, $('till-card').hidden], [true, false, true, true]);
       assert.equal($('you-offer').href, '/plans', 'the one way to them');
     });
   });
@@ -528,9 +509,9 @@ describe('the page of plans', () => {
     });
   });
 
-  it('leads quietly to who sells, in the terms, from the prices and from the step before Pay, where they say', async () => {
+  it('leads quietly to who sells, in the terms, from the step before Pay, where they say', async () => {
     const html = page('plans', { ...ON, till: { ...ON.till, who: 'Jo Example, 1 Quiet Lane' } }), way = '<a href="/terms#who">Who you buy from</a></p>';
-    assert.deepEqual([html.split(way).length, page('plans').includes('/terms#who')], [3, false]);
+    assert.deepEqual([html.split(way).length, page('plans').includes('/terms#who')], [2, false]);
     await onPage(html, { address: '/plans', answer: () => Response.json({ signedIn: true, plans: [small, big], seller: SELLER }) }, async ({ $, document }) => {
       startPlans(doorWith(JO));
       await settle();
@@ -706,7 +687,6 @@ describe('the page of plans', () => {
       startPlans(doorWith(JO));
       await settle();
       assert.deepEqual([offered(document), $('plans-says').textContent, !$('plans-you').hidden], [cards, said, theirs]);
-      assert.equal(document.querySelector('.plans-facts').hidden, Boolean(now.sold), 'and says nothing of stopping, or of Stripe, to somebody who can buy nothing');
     });
   });
 

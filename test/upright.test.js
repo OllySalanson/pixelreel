@@ -27,7 +27,7 @@ describe('a film for a phone held upright', () => {
     assert.deepEqual([width, height], [960, 1706]);
     assert.deepEqual(UPRIGHT_SIZE, { width, height });
     assert.ok(Math.abs(width / height - 9 / 16) < 0.001);
-    for (let scale = 1; scale <= 6; scale++) assert.equal(uprightLayout(scale).height % 2, 0);
+    for (let scale = 1; scale <= 6; scale++) for (const rows of [uprightLayout(scale).height, uprightLayout(scale).top]) assert.equal(rows % 2, 0, 'two rows of a film share their colours: a scene begins on the first of two');
     // what an app lays over the foot of a film (its bar, and what it says of who sent it) is over nothing
     assert.ok(top > 0 && foot > top + picture && foot <= height * 0.9);
     assert.equal(end.picture + end.band, height, 'and its end fills it from top to foot');
@@ -62,7 +62,7 @@ describe('a film for a phone held upright', () => {
         g.setTransform(3, 0, 0, 3, 0, 0);
         g.clearRect(0, 0, W, H);
         scene.draw(4, Object.assign(createKit(g), { still: true }), scene);
-        const room = roomOf(g, layout), { words, bottom } = drawUpright(frame, drawn, layout, { scenes, index, shown: 1e6, room, wrap: wrapLines, font: (size) => `bold ${size}px Lexend, 'DejaVu Sans', sans-serif` });
+        const room = roomOf(g, layout), { words, bottom } = drawUpright(frame, layout, { scenes, index, shown: 1e6, room, wrap: wrapLines, font: (size) => `bold ${size}px Lexend, 'DejaVu Sans', sans-serif` });
         // on a phone 390 wide these are 20 pixels and more: the wide film's were 13
         assert.ok(words * (390 / 960) >= 20, `${name}, scene ${index + 1}: ${words}`);
         assert.ok(bottom <= layout.foot + 1, `${name}, scene ${index + 1}: its words end at ${bottom}, past ${layout.foot}`);
