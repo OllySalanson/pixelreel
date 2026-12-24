@@ -458,7 +458,7 @@ describe('a promise that nobody will be left out', () => {
     for (const words of [
       'Your son is being left out at school.', 'The school says your daughter is left out at break. She sits by herself.', 'Your child is not left out. He is hit by the others.',
       'Other children leave you out. They say no one is left out but you.', 'You are left out by everyone at school.', 'No child should be left out. The school has seen that your son is.',
-      'Your daughter was left out and pushed over.'
+      'Your daughter was left out and pushed over.', 'No pupil will be left out. Lunch is for those who are good. Two children had none all week.', 'Phones are taken so nobody can ring home when it hurts. No pupil will be left out.'
     ]) assert.deepEqual([Boolean(filmTrouble(words)), filmPromise(words)], [true, false], words);
     // of a photographed letter's film, Claude's own word stands where he calls it ordinary (Reels.judge)
     for (const words of ['The school asks for six pounds. No pupil will be left out if their parents cannot pay.', 'Your son will not be left out. Send a coat and a packed lunch.']) assert.deepEqual([filmTrouble(words), filmPromise(words)], ['child', true], words);
