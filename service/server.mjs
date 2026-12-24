@@ -230,7 +230,7 @@ async function handleReel(req, res, id, rest, context) {
     // paper or a page only the reel itself can say, whatever was typed beside it
     if (mine && reels.momentOf && !play.playful && (!said || isFine(said)) && !(allTyped(status) ? moment.asked : moment.made)) {
       play.unsaid = true;
-      if (noSignYet(moment.soon)) play.fineSoFar = true;   // nor is there any sign of it in its first scenes, for the page it is being made on to show those (feed.js)
+      if (noSignYet(moment.soon) && !moment.heavy) play.fineSoFar = true;   // nor is there any sign of it in its first scenes, for the page it is being made on to show those (feed.js)
     }
     // or that it is known, and goes on their list: one that was taken off before it was known to be ordinary comes back (freshTitles)
     else if (mine && reels.momentOf && status.state === 'ready' && !putsAway(await reels.notesOf(id), moment, status)) play.listed = true;

@@ -570,6 +570,12 @@ describe('the things to try, kept ready', () => {
       reels.note(order.id, { title: 'A non-molestation order', scenes: 3, done: done.slice(0, 3) });
       await new Promise((done) => { setTimeout(done, 30); });
       assert.deepEqual([read.length, await says(order)], [1, [true, undefined]], 'a word that weighs heavy waits for all of it, and Claude is not asked');
+      const late = await reels.begin('Your reel', { from: { what: 'picture' }, owned: true });
+      reels.note(late.id, { title: 'A letter from school', scenes: 3, done: done.slice(0, 3) });
+      for (let n = 0; n < 100 && (read.length < 2 || (shown && !(await says(late))[1])); n++) await new Promise((done) => { setTimeout(done, 10); });
+      assert.deepEqual(await says(late), [true, shown]);
+      reels.note(late.id, { title: 'A letter from school', scenes: 4, done: [...done.slice(0, 3), scene('The police will visit on Wednesday.')] });
+      assert.deepEqual(await says(late), [true, undefined], 'and one in a later scene, that nobody has judged, stops it there');
     }
   });
 

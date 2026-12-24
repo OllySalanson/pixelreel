@@ -1400,7 +1400,11 @@ export class Reels {
     const before = this.notes.get(id);
     this.notes.set(id, { title, scenes, done });
     if (done.length && done.length !== before?.done.length) this.sketch(id, title, done);
-    if (done.length >= SOON && (before?.done.length ?? 0) < SOON) this.during('what kind of moment a reel is, so far', this.judgeSoon(id, wordsOfReel({ title, scenes: done })));
+    if (done.length < SOON || done.length === before?.done.length) return;
+    const words = wordsOfReel({ title, scenes: done });
+    if ((before?.done.length ?? 0) < SOON) this.during('what kind of moment a reel is, so far', this.judgeSoon(id, words));
+    // each scene after those is shown too, and nobody has judged it: a word in one that weighs heavy, and no more of them are
+    else if (weighsHeavy(words)) this.moments.set(id, { ...this.moments.get(id), heavy: true });
   }
 
   /**
@@ -1423,7 +1427,8 @@ export class Reels {
   unnote(id) {
     this.drafts.delete(id);   // but not its picks: what was asked is the same
     if (this.notes.has(id)) this.notes.set(id, { title: null, scenes: 0, done: [] });
-    delete this.moments.get(id)?.soon;   // and what its first scenes were said to be: there will be others
+    const { soon, heavy, ...kept } = this.moments.get(id) ?? {};   // nor what its first scenes were said to be: there will be others
+    if (soon || heavy) this.moments.set(id, kept);
   }
 
   /**
