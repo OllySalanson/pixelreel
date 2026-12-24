@@ -240,11 +240,12 @@ describe('the box', () => {
     assert.match(css, /\n\.mynotes\[data-closed\] > \.promises \{ display: none; \}/);
     // brought into sight with the box's top just under the bar, only where they are not in sight already: only as far as
     // they needed ('nearest') stopped the page anywhere, a line of words cut in two
-    assert.match(offer, /const show = \(\) => \{ if \(trying\.getBoundingClientRect\(\)\.bottom > innerHeight\) panel\.scrollIntoView\(\{ block: 'start', behavior: calm\(\) \? 'auto' : 'smooth' \}\); \};/);
+    // (and the line that says why before either: 24 Dec 2026, under a photo on a small phone it was left past the foot of the screen)
+    assert.match(offer, /if \(long\) sightOf\(trying\.hidden \? 'nearest' : 'start'\);\n\s+else if \(trying\.getBoundingClientRect\(\)\.bottom > innerHeight\) panel\.scrollIntoView\(\{ block: 'start', behavior: calm\(\) \? 'auto' : 'smooth' \}\);/);
     assert.doesNotMatch(offer, /trying\.scrollIntoView/);
-    assert.match(css, /\n\.mynotes \{ scroll-margin-top: calc\(var\(--bar, 6rem - var\(--u\)\) \+ var\(--u\) - 6rem \+ 0\.75rem\); \}/);
+    assert.match(css, /\n\.mynotes, \.mynotes-says \{ scroll-margin-top: calc\(var\(--bar, 6rem - var\(--u\)\) \+ var\(--u\) - 6rem \+ 0\.75rem\); \}/);
     // where the bar goes up with the page (a phone on its side), as the parts of the page a link leads to have
-    assert.match(css, /\n {2}section\[id\] \{ scroll-margin-top: 0; \}\n {2}\.mynotes \{ scroll-margin-top: 0; \}/);
+    assert.match(css, /\n {2}section\[id\] \{ scroll-margin-top: 0; \}\n {2}\.mynotes, \.mynotes-says \{ scroll-margin-top: 0; \}/);
   });
 
   it('puts a link back in the home page\'s box as it was, saying nothing of it, when no reel could be made for anyone', () => {
@@ -849,21 +850,29 @@ describe('words typed before the page\'s scripts arrive', () => {
 describe('a photo or a document changed on the device after it went in the box', () => {
   // real life test, 24 Dec 2026: a letter put right in Word before Make it was pressed was answered "The requested file could not be
   // read, typically due to permission problems", at every press, as the browser had kept only where the file was
-  const refuses = (name) => ({ slice: () => ({ arrayBuffer: async () => { throw new DOMException('A browser\'s own words about it.', name); } }) });
+  const refuses = { size: 15, arrayBuffer: async () => { throw new DOMException('A browser\'s own words about it.', 'NotReadableError'); } };
   const own = new File(['as it was added'], 'letter.docx');
 
-  it('is said to have changed, once, and the next press takes the copy kept as it was added', async () => {
+  it('is said to have changed or moved, once, and the next press takes the copy kept as it was added', async () => {
     for (const [type, called] of [['application/pdf', 'PDF'], [DOCX_TYPE, 'document'], ['image/jpeg', 'photo']]) {
-      const clip = { file: own, from: refuses('NotReadableError'), type };
-      await assert.rejects(sentFile(clip), (err) => err instanceof GivenError && err.message === `Your ${called} has changed since you added it. Add it again, or press Make it to use it as it was.`);
+      const clip = { file: own, from: refuses, whole: true, type };
+      await assert.rejects(sentFile(clip), (err) => err instanceof GivenError && err.message === `Your ${called} has changed or moved since you added it. Add it again, or press Make it to use it as it was.`);
       assert.equal(await sentFile(clip), own);
     }
   });
 
-  it('is sent from the copy at the first press where it is there as it was, is no longer there, or came with the page', async () => {
-    assert.equal(await sentFile({ file: own, from: new File(['as it was added'], 'letter.docx'), type: DOCX_TYPE }), own);
-    assert.equal(await sentFile({ file: own, from: refuses('NotFoundError'), type: DOCX_TYPE }), own, 'a photo deleted since is still theirs to use');
+  it('is sent as it is now where the browser reads it so, as Firefox does, and as it was where it came with the page', async () => {
+    const now = await sentFile({ file: own, from: new File(['put right in Word'], 'letter.docx'), whole: true, name: 'letter.docx', type: DOCX_TYPE });
+    assert.deepEqual([await now.text(), now.name, now.type], ['put right in Word', 'letter.docx', DOCX_TYPE]);
     assert.equal(await sentFile({ file: own, type: DOCX_TYPE }), own);
+  });
+
+  it('is sent as the smaller copy where it is a big photo nobody has touched, and said to have changed where it is cropped', async () => {
+    const small = new File(['smaller'], 'cat.jpg'), big = new File(['a big photo as it is'], 'cat.jpg');
+    assert.equal(await sentFile({ file: small, from: big, whole: false, type: 'image/jpeg' }), small);
+    const cropped = { size: big.size, arrayBuffer: () => new File(['cropped'], 'cat.jpg').arrayBuffer() }, clip = { file: small, from: cropped, whole: false, type: 'image/jpeg' };
+    await assert.rejects(sentFile(clip), /Your photo has changed or moved/);
+    assert.equal(await sentFile(clip), small);
   });
 });
 
