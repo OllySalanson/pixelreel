@@ -227,6 +227,18 @@ describe('the black pen', () => {
       }
     });
 
+    it('asks for no name to be rubbed out on a second page while it goes over that one too', async () => {
+      await boxed((done, make) => done(make()), async (box) => {
+        box.choose('one.jpg', 'two.jpg');
+        await until(() => box.pen()?.open);
+        box.key('Next page').fire('click');
+        assert.equal(box.pen().find((one) => one.className === 'pen-says').textContent, 'Rub over anything else that is yours.');
+        await settle(TURNED_MS + 30);
+        box.key('Done').fire('click');
+        await until(() => box.pen().gone);
+      }, { photo: photographed(LETTER).photo, still: true });
+    });
+
     it('takes the photo out where no black copy comes, and sends nothing', async () => {
       let broken = false;
       await boxed((done, make) => done(broken ? null : make()), async (box) => {

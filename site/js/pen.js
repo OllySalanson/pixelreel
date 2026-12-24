@@ -89,10 +89,13 @@ export function penKey(press, black = false) {
   return key;
 }
 
+/** What it says over a page it has gone over by itself. */
+const ELSE_SAYS = 'Rub over anything else that is yours.';
+
 function panel(found) {
   // where the pen has been over them by itself it asks, as it may be wrong, and what it missed is theirs to rub out
   const dialog = el('dialog', 'pen'), title = el('h2', null, found ? 'Is that your name gone?' : 'Black out your name');
-  const says = el('p', 'pen-says', found ? 'Rub over anything else that is yours.' : 'Rub over your name, address and account number. Look after "Dear" too.');
+  const says = el('p', 'pen-says', found ? ELSE_SAYS : 'Rub over your name, address and account number. Look after "Dear" too.');
   dialog.setAttribute('aria-labelledby', title.id = 'pen-title');
   says.setAttribute('role', 'status'); says.tabIndex = -1;
   const undo = el('button', 'btn btn-paper btn-small', 'Undo'), done = el('button', 'btn btn-gold btn-small', 'Done');
@@ -190,7 +193,7 @@ export async function blackOut(files, { letGo, keep, spots = [] }) {
   function turnTo(to) {
     n = to; seen = Math.max(seen, n); turned = performance.now();
     lift(); show();
-    says.textContent = 'Is your name on this page too? Rub it out here as well.';
+    says.textContent = rubs.some((one) => one.bars && one.page === parts[n].page) ? ELSE_SAYS : 'Is your name on this page too? Rub it out here as well.';
     canvas.focus();
   }
   /** Where a finger or a pointer is, in the photo's squares. */
