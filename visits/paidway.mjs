@@ -28,7 +28,7 @@ const WAYS = {
 const told = (err) => console.log(`STOPPED ${err.message.slice(0, 200)}`);
 const three = async (size, way, how) => {
   const { page, step, context } = await person(size);
-  await enter(page, `just${size.replace('-', '')}@example.org`, '/you'); await buy(page, 'small'); await page.click('#till-go'); await page.click('#pays'); await page.waitForURL(/localhost:\d+\/(#.*)?$/); await page.waitForFunction(() => document.querySelector('#just-paid-has')?.innerText.trim());
+  await enter(page, `just${size.replace('-', '')}${way}@example.org`, '/you'); await buy(page, 'small'); await page.click('#till-go'); await page.click('#pays'); await page.waitForURL(/localhost:\d+\/(#.*)?$/); await page.waitForFunction(() => document.querySelector('#just-paid-has')?.innerText.trim());
   await wait(800); await page.evaluate(() => { const s = new CSSStyleSheet(); s.replaceSync('*, *::before, *::after { animation-play-state: paused !important; }'); document.adoptedStyleSheets.push(s); });
   await step(way, async () => { await page.evaluate(how); await wait(300); }); await context.close();
 };
