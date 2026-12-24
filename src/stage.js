@@ -537,6 +537,27 @@ export function arrivals(pictures, opens) {
   });
 }
 
+/**
+ * A reel's pictures (arrivals), each stage told how far each thing that stands there already `was` stepped back (stepBack) as the
+ * scene before it ended, so that a scene opens as the last one closed: a quiet thing snapping to its full colours at the change is
+ * something to look at for nothing said. `ends` is how long each scene is seen, in seconds.
+ */
+export function carriedOn(pictures, ends, drawn = {}) {
+  const told = [];
+  pictures.forEach((p, i) => {
+    const before = told[i - 1];
+    told.push(p);
+    if (!p?.stands?.length || before?.type !== 'stage') return;
+    const left = [...layout(ends[i - 1], before, moveTimes(before.moves), drawn).values()], was = {};
+    for (const id of p.stands) {
+      const { label } = p.things.find((th) => th.id === id), one = left.find((th) => th.id === id) ?? left.find((th) => label !== undefined && th.label === label);
+      if (one?.back) was[id] = one.back / BACK.far;
+    }
+    if (Object.keys(was).length) told[i] = { ...p, was };
+  });
+  return told;
+}
+
 // ---------------------------------------------------------------------------------------
 // The places
 
@@ -989,13 +1010,12 @@ function stepBack(t, p, times, things) {
   const [before, last] = [turns.at(-2), turns.at(-1)], now = spoken(last), was = spoken(before), k = last ? clamp01((t - last.at) / BACK.takes) : 0;
   const left = (turn, at) => 1 - clamp01((at - turn.ends - BACK.lasts) / BACK.returns);   // of how far that turn put them back
   // how far back a turn has a thing at a time: not at all once the voice has named it, since that turn or a moment before
-  const away = (turn, ids, id, at) => {
-    if (!ids || ids.has(id)) return 0;
-    const said = (p.named ?? []).filter((n) => n.id === id && n.at >= turn.at - BACK.together).map((n) => clamp01((at - n.at) / BACK.takes));
-    return left(turn, at) * (1 - Math.max(0, ...said));
-  };
+  const forward = (id, since, at) => Math.max(0, ...(p.named ?? []).filter((n) => n.id === id && n.at >= since).map((n) => clamp01((at - n.at) / BACK.takes)));
+  const away = (turn, ids, id, at) => (!ids || ids.has(id) ? 0 : left(turn, at) * (1 - forward(id, turn.at - BACK.together, at)));
+  // and before anything happens, as far as the scene before left it, coming forward from the first
+  const opened = (id, at) => (p.was?.[id] ?? 0) * (1 - clamp01(at / BACK.returns)) * (1 - forward(id, -Infinity, at));
   for (const th of things.values()) {
-    const from = away(before, was, th.id, last?.at), to = away(last, now, th.id, t);
+    const from = before ? away(before, was, th.id, last.at) : opened(th.id, last ? last.at : t), to = away(last, now, th.id, t);
     th.back = (Math.round((from + (to - from) * k) * BACK.steps) / BACK.steps) * BACK.far;
   }
 }

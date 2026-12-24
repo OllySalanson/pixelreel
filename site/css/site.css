@@ -529,6 +529,10 @@ html[data-asked] .watch .reel-big { visibility: hidden; }   /* its poster was pr
 .reel-full .ico { width: 1.125rem; height: 1.125rem; fill: currentColor; }
 .reel-full .ico:not(.on) { display: none; }
 .reel.is-waiting .reel-full, .reel.is-sorry .reel-full { display: none; }
+/* over the picture it goes while the reel plays, once the pointer rests (stir, player.js), as it lay on the last thing's name;
+   gone, a press there is the picture's own, which pauses it and so brings it back */
+.reel-full { transition: opacity 0.3s; }
+.reel.is-rested .reel-full:not(:focus-visible) { opacity: 0; pointer-events: none; }
 /* Stop and change my question (STOP_WORDS): under the wait's picture, under what the wait says, while Claude writes a reel
    asked for on this device (watch.js), on a phone's first screen (usability test N1, Maureen). Over the picture's corner, as
    Stop alone, it read as losing the reel ("Stop what? Would she lose her reel?"), and longer words there covered Reelie's head
@@ -569,6 +573,7 @@ html[data-scripts][data-made] #watch[data-state="writing"] .reel-stop[hidden] { 
   .reel:not(.is-full) .reel-full { box-shadow: inset 0 var(--u) 0 0 var(--frame), inset 0 calc(var(--u) * -1) 0 0 var(--frame), calc(var(--u) * -1) 0 0 0 var(--frame), var(--u) 0 0 0 var(--frame); }
   .reel:not(.is-full) .reel-full:disabled { opacity: 1; background: var(--night); }
   .reel:not(.is-full) .reel-full:disabled .ico { opacity: 0.4; }
+  .reel.is-rested:not(.is-full) .reel-full:not(:focus-visible) { opacity: 1; pointer-events: auto; }   /* here it is over nothing, so it stays */
   /* (as tall and as short while a reel is still being made, when it shows how far that has got, with the button there,
      off, as the keys are: so nothing moves once it is ready. The bar was as wide as the picture until then, and grew
      shorter as the button joined it, just as it filled to its end: round 50) */
@@ -2054,6 +2059,14 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
   .plan-count span { max-width: none; }
   .plan-gives { gap: 0.1rem; margin: 0.1rem 0 0.4rem; }
   .plan > .btn { min-height: 2.75rem; padding-block: 0.4rem; }
+}
+/* a laptop's screen, less the browser's bars, is short: less room above the words and between them, so that each plan's button is
+   whole on the first screen */
+@media (max-height: 51rem) and (width >= 40rem) {
+  .plans-page.section { padding-top: 1.25rem; }
+  .plans { margin-top: 0.75rem; }
+  .plan { gap: 0.2rem; }
+  .plan-top { margin-top: 0.6rem; }
 }
 /* Your ending, its step for a plan that gives one (ownend.js): how the reels will end, as the video draws it, under what is
    typed, so that the line being typed in stays where it is as the picture comes */

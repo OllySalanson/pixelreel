@@ -10,6 +10,7 @@ import { LANG_CODES } from '../src/words.js';
 import { createBottle } from 'message-in-a-bottle';
 import { HANDOVER_PATH } from './handover.mjs';
 import { HEAR_MAX_BYTES, HearError } from './hear.mjs';
+import { asItIs } from './keep-awake.mjs';
 import { dayEnds, FULL_SAYS, HOUR_SAYS, languageFor, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 import { connectionOf, dayFullSays, Pause } from './limits.mjs';
 import { nearerHome } from '../site/js/nearer.js';
@@ -25,6 +26,7 @@ import { addressMeant, addToClaudeLink, appManifest, checkedHtml, EMBED_POLICY, 
 import { GROUP_NAME, readShelf, shelfFile } from './shelf.mjs';
 import { sendBytes, sendSqueezed, sendStatic, squeezed, tagOf } from './static.mjs';
 import { nextQuestions } from './next.mjs';
+import { untilTold } from './notes-told.mjs';
 import { againTitle, called, cannotDo, CHAIN_MAX, languageOf, MAX_JSON_BODY, narratorOf, oneQuestion, OWN_NAMES, PDF_MAX, sourceOf, TryError, whereOf } from './try.mjs';
 import { cannotOf } from './ending.mjs';
 import { readableSource } from './picture.mjs';
@@ -430,7 +432,7 @@ async function handleTry(req, res, context) {
       if (tooMany) { sendJson(res, 429, { error: `${HOUR_SAYS} ${tooMany}` }); return; }
       const beside = await reels.begin(WRITING_TITLE, { owned: true, from, made, language: source.language, narrator: source.narrator, notes: keptNotes(source), beside: leader, own });
       sendJson(res, 200, { id: beside.id, watch: `/r/${beside.id}`, title: beside.title, key: beside.key });
-      const job = writeBeside(context, beside.id, leader, joins).finally(() => context.writing.delete(job));
+      const job = context.during('a reel being written', writeBeside(context, beside.id, leader, joins).finally(() => context.writing.delete(job)));
       context.writing.set(job, cutBeside(context, beside.id, leader, joins));
       return;
     }
@@ -537,7 +539,7 @@ async function handleTry(req, res, context) {
   // `key` is theirs alone, to delete the reel with: the page keeps it on their device, with the list of their reels.
   led?.(begun.id);
   sendJson(res, 200, { id: begun.id, watch: `/r/${begun.id}`, title: begun.title, key: begun.key, ...(admitted ? context.door.told(admitted) : {}) }, admitted ? context.door.begun(admitted, begun.id) : {});
-  const job = writeReel(context, begun.id, source, tried, matched, admitted).finally(() => context.writing.delete(job));
+  const job = context.during('a reel being written', writeReel(context, begun.id, source, tried, matched, admitted).finally(() => context.writing.delete(job)));
   context.writing.set(job, cutOff(context, begun.id, { source, matched, joins, admitted }, tried));
 }
 
@@ -578,7 +580,7 @@ async function takeOver(req, res, context) {
   if (!status) return;   // deleted since, or in hand here already: the asking copy did not hear the first answer
   log(`try: ${id} taken over from the copy that is stopping${beside ? '' : ', and written from the start'}`);
   if (beside) {
-    const job = writeBeside(context, id, beside, joins).finally(() => context.writing.delete(job));
+    const job = context.during('a reel being written', writeBeside(context, id, beside, joins).finally(() => context.writing.delete(job)));
     context.writing.set(job, cutBeside(context, id, beside, joins));
     return;
   }
@@ -588,7 +590,7 @@ async function takeOver(req, res, context) {
     const held = await money.hold(websiteHold(source.kind === 'reel' ? null : status.from ?? null, { careful: source.careful === true }), { free: !admitted.account }).catch(() => null);
     if (held?.ticket) money.bind(held.ticket, id);
   }
-  const job = writeReel(context, id, source, null, matched, admitted).finally(() => context.writing.delete(job));
+  const job = context.during('a reel being written', writeReel(context, id, source, null, matched, admitted).finally(() => context.writing.delete(job)));
   context.writing.set(job, cutOff(context, id, { source, matched, joins, admitted }, null));
 }
 
@@ -600,7 +602,7 @@ async function takeOver(req, res, context) {
  * Bottle's Speak on any site it is on (`welcome` says which sites those are). Only where the
  * service was given a Hearing, and each caller only so often.
  */
-async function handleHear(req, res, { hearing, limits, trustProxy, baseUrl, log }, welcome) {
+async function handleHear(req, res, { hearing, limits, trustProxy, baseUrl, during, log }, welcome) {
   if (!hearing) { sendJson(res, 404, { error: 'Nothing here hears.' }); return; }
   const origin = req.headers.origin, own = origin === new URL(baseUrl).origin;
   // a page of one of Message in a Bottle's sites may ask from its own address
@@ -619,7 +621,7 @@ async function handleHear(req, res, { hearing, limits, trustProxy, baseUrl, log 
   if (pcm.length % 2) { sendJson(res, 400, { error: 'Not sound.' }); return; }
   const caller = callerOf(req, trustProxy);
   if (limits?.hearing?.hit(caller)) { sendJson(res, 429, { error: 'busy' }); return; }
-  if (!pcm.length) { hearing.warm?.(); res.writeHead(204, SAFE).end(); return; }
+  if (!pcm.length) { during('the box getting ready to hear', hearing.warm?.()); res.writeHead(204, SAFE).end(); return; }
   try {
     sendJson(res, 200, { text: await hearing.hear(pcm) });
   } catch (err) {
@@ -1028,11 +1030,13 @@ const DEPLOYED = (() => {
  * of every new reel the website pays for; `money` (a Money, money.mjs) counts what is spent against the day's safety stop,
  * the connector's reels too. Neither is there unless PIXELREEL_DOOR=1 (main.mjs), and then the site is as it was.
  * `hello` (createHello, hello.mjs) passes on what is written to hello@, where it is switched on.
+ * `keepAwake` (keep-awake.mjs) keeps the service awake while it has work nobody waits for, where its processor stops between requests.
  * `refresh` (createRefresh, refresh.mjs) may have what Claude is told read again as anything at all is asked for; nobody waits for it.
  */
-export function createService({ reels, baseUrl, log = () => {}, limits = null, trustProxy = false, listed = false, fresh = false, writer = null, hearing = null, hearFor = [], bottle = {}, counting = null, extensions = [], kept = {}, pause = new Pause(), door = null, money = null, hello = null, handover = null, refresh = null }) {
+export function createService({ reels, baseUrl, log = () => {}, limits = null, trustProxy = false, listed = false, fresh = false, writer = null, hearing = null, hearFor = [], bottle = {}, counting = null, extensions = [], kept = {}, pause = new Pause(), door = null, money = null, hello = null, handover = null, refresh = null, keepAwake = null }) {
+  const during = keepAwake?.during ?? asItIs;
   const context = {
-    reels, baseUrl: baseUrl.replace(/\/$/, ''), log, limits, listed, fresh, writer, hearing, counting, pause, door: writer ? door : null, money, handover, stopping: false, pages: new Map(), cards: new Map(), writing: new Map(),
+    reels, baseUrl: baseUrl.replace(/\/$/, ''), log, limits, listed, fresh, writer, hearing, counting, pause, door: writer ? door : null, money, handover, during, stopping: false, pages: new Map(), cards: new Map(), writing: new Map(),
     extensions: new Set(extensions.map((id) => `chrome-extension://${id}`)),
     trustProxy: trustProxy === true ? 1 : Math.max(0, Math.floor(Number(trustProxy)) || 0), fewestForwarded: Infinity
   };
@@ -1040,28 +1044,29 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
   // print of what decides a reel (what the writer, the drawer, the critic and the matcher say of themselves). The service never makes
   // them: `npm run ready -- make` does, on a Claude Code login (keptReady). `kept` is for typed questions, and a test to hurry it.
   // A weak typed one from before has a better one made behind it, one of the day's as a visitor's is (makeBetter).
-  context.saved = writer ? keptReady({ reels, writer, log, again: (question, how) => makeBetter(context, question, how), money, ...kept, make: false }) : null;
+  context.saved = writer ? keptReady({ reels, writer, log, again: (question, how) => makeBetter(context, question, how), money, during, ...kept, make: false }) : null;
   // Message in a Bottle: kept with the reels, under bottles/, which no page or listing of the reels ever reaches
   const bottles = createBottle({
     home: { id: 'pixelreel', name: 'Pixel Reel' }, owner: { id: 'olly', name: 'Olly' }, review: '/review', from: 'Olly',
     // Speak where the browser cannot hear (Brave, Firefox): the button sends it to /hear, as the box does
     ...(hearing ? { hear: '/hear' } : {}),
-    ...bottle, store: reels.store, origins: [context.baseUrl], caller: (req) => connectionOf(callerOf(req, context.trustProxy)), log
+    ...bottle, store: untilTold(reels.store, during, { ...bottle, log }), origins: [context.baseUrl], caller: (req) => connectionOf(callerOf(req, context.trustProxy)), log
   });
   // pages of other sites that may use /hear (each an origin, such as https://agency.example)
   const others = new Set(hearFor.map((address) => new URL(address).origin));
   const secure = context.baseUrl.startsWith('https:');
-  const server = createServer(async (req, res) => {
+  const answer = async (req, res) => {
     try {
       if (secure) res.setHeader('strict-transport-security', HSTS);
       const path = new URL(req.url, 'http://localhost').pathname;
-      if (!context.stopping) refresh?.look();
+      if (!context.stopping) during('what Claude is told being read again', refresh?.look());
       if (path === '/mcp') { await handleMcp(req, res, context); return; }
       if (await handleDaybook(req, res, { store: reels.store, reader: bottle.reader ?? '', mail: bottle.mail ?? null, to: bottle.notify ?? bottle.replyTo ?? '' })) return;
       if (await bottles.handle(req, res)) return;
-      if (path === '/try') { await handleTry(req, res, context); return; }
+      // an answer here leaves a reel to be written, so it waits, where the processor stops between requests, for one to be held open (keep-awake.mjs)
+      if (path === '/try') { await (req.method === 'POST' ? during('a reel asked for', handleTry(req, res, context)) : handleTry(req, res, context)); return; }
       if (context.door && (await context.door.handle(req, res, path, { caller: callerOf(req, context.trustProxy) }))) return;
-      if (path === HANDOVER_PATH && context.handover && req.method === 'POST') { await takeOver(req, res, context); return; }
+      if (path === HANDOVER_PATH && context.handover && req.method === 'POST') { await during('a reel handed over', takeOver(req, res, context)); return; }
       if (path === '/hear') { await handleHear(req, res, context, async (origin) => others.has(origin) || bottles.sites.allowed(origin)); return; }
       if (hello && path === hello.path && req.method === 'POST') { await hello.handle(req, res); return; }
       if (path === '/health') { res.writeHead(200, { ...SAFE, 'content-type': 'text/plain' }).end('ok'); return; }
@@ -1136,7 +1141,8 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
       log(`${req.method} ${req.url}: ${err.stack ?? err}`);
       if (!res.headersSent) sendPage(res, 500, notice('Something went wrong', 'Try again in a while.'));
     }
-  });
+  };
+  const server = createServer(keepAwake ? (req, res) => keepAwake.answer(req, res, answer) : answer);
   /** Resolves once every reel that Make it right here has begun is written, or given up on. */
   server.written = async () => { while (context.writing.size) await Promise.all(context.writing.keys()); };
   /**

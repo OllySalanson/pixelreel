@@ -5,6 +5,7 @@
 // is sent holds up nobody, and one that cannot go is a line in the log.
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { periodEnds } from '../site/js/given.js';
+import { asItIs } from './keep-awake.mjs';
 
 const escape = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const FONT = "font-family:Lexend,Verdana,Tahoma,sans-serif;";
@@ -114,12 +115,16 @@ export function stopsWho(secret, words) {
  * `letters` what they say, and `plan(account, most, place)` the cheapest plan with more than `most` reels (Till.more). Each of its own calls is over when the email has gone, or cannot, and none ever throws.
  */
 export class Post {
-  constructor({ letters, accounts, mail, budget, secret, plan = () => null, now = () => Date.now(), log = () => {} }) {
-    Object.assign(this, { letters, accounts, mail, budget, secret, plan, now, log });
+  constructor({ letters, accounts, mail, budget, secret, plan = () => null, during = asItIs, now = () => Date.now(), log = () => {} }) {
+    Object.assign(this, { letters, accounts, mail, budget, secret, plan, during, now, log });
   }
 
-  /** Sends `message` to `to` as `kind` of the day's (MailBudget), named `what` in the log: whether it went. */
-  async #send(to, message, kind, what) {
+  /** Sends `message` to `to` as `kind` of the day's (MailBudget), named `what` in the log: whether it went. Nobody waits for it, so the service stays awake until it has (`during`, keep-awake.mjs). */
+  #send(...email) {
+    return this.during('an email being sent', this.#sent(...email));
+  }
+
+  async #sent(to, message, kind, what) {
     let taken = null;
     try {
       taken = await this.budget.take(kind);
@@ -140,7 +145,11 @@ export class Post {
   }
 
   /** A reel of account `id`'s is made, asked for from `place`: where it was the last its `allowance` had (Door.allowanceOf), they are told when more come, once a month at most, and never where they said no. */
-  async used(id, allowance, place = null) {
+  used(id, allowance, place = null) {
+    return this.during('an email being sent', this.#used(id, allowance, place));
+  }
+
+  async #used(id, allowance, place) {
     try {
       // where the next month's payment is late or on its way, nobody can say when more come, and an email about the card has gone
       if (!allowance?.most || allowance.period === 'day' || (allowance.period === 'paid' && allowance.until <= this.now()) || !(await this.accounts.usedUp(id, allowance))) return false;
