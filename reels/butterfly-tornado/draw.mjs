@@ -101,21 +101,16 @@ export function draw(scene, t, px) {
   const STORM = ["#8d97a8", "#667084", "#4a5266"];
 
   function tornado(cx, top, bot, full, wt, wb) {
+    const bend = (k) => (Math.sin(k * 5.2 - 0.4) * 3.4 + Math.sin(k * 4 - s * 1.3) * 1.2) * Math.min(1, k * 2.5);
     top = R(top); bot = R(bot);
     if (bot - top < 2) return;
     const tones = ["#b4bac6", "#949cac", "#747c8e", "#585f72"];
-    if (bot >= full - 1) {
-      for (let i = 0; i < 5; i++) {
-        const a = s * 1.1 + i * 1.257;
-        px.ellipse(cx + Math.cos(a) * 5, full - 0.5 + Math.sin(a) * 0.8, 2.4, 1.6, i % 2 ? "#b59f7c" : "#cdb994");
-      }
-    }
     px.outlined(() => {
       for (let y = top; y <= bot; y++) {
         const k = cl((y - top) / (full - top));
-        let hw = wb + (wt - wb) * Math.pow(1 - k, 1.7);
+        let hw = wb + (wt - wb) * (0.62 * Math.pow(1 - k, 3) + 0.38 * (1 - k));
         if (bot < full) hw *= Math.min(1, (bot - y + 2) / 6);
-        const xc = cx + Math.sin(k * 5 - s * 1.3) * 2.2 * k;
+        const xc = cx + bend(k);
         for (let x = R(xc - hw); x <= R(xc + hw); x++) {
           const u = cl((x - xc) / (hw + 0.5), -1, 1);
           const a = Math.asin(u) / Math.PI;
@@ -125,6 +120,13 @@ export function draw(scene, t, px) {
         }
       }
     });
+    // leaves and bits of straw, round and round its foot
+    if (bot >= full - 1) for (let i = 0; i < 11; i++) {
+      const a = s * 2.4 + i * 2.399, up = (i * 7) % 11;
+      const x = cx + bend(1) + Math.cos(a) * (6 + up * 0.5), y = full - 1 - up * 0.9 + Math.sin(a) * 1.2;
+      if (Math.sin(a) < 0 && Math.abs(Math.cos(a)) < 0.35) continue;
+      px.rect(R(x), R(y), i % 3 ? 1 : 2, 1, ["#6e4a2c", "#3f7a36", "#f2e2b0"][i % 3]);
+    }
   }
 
   function sun(cx, cy, r) {
@@ -182,7 +184,7 @@ export function draw(scene, t, px) {
   function s0() {
     px.rect(0, 0, 107, 61, SKY);
     field(0, 107, 46);
-    tornado(86, 30, 50, 50, 11, 1.5);
+    tornado(86, 30, 51, 51, 15, 0.8);
     cloud(86, 27, 1.02, 0.9, STORM);
     const ys = [24, 32, 40];
     for (let i = 0; i < 3; i++) {
@@ -538,7 +540,7 @@ export function draw(scene, t, px) {
       px.rect(ox, 0, 107 - ox, 61, lvl ? mix(SKY, "#8b98a8", lvl) : SKY);
       field(ox, 107 - ox, 41);
       if (sn > 0.02) sun(ox + 13, lerp(-12, 13, sn), 5);
-      if (f > 0.02) tornado(ox + 41, 12, 12 + 33 * f, 45, 8, 1.5);
+      if (f > 0.02) tornado(ox + 43, 12, 12 + 33 * f, 45, 11, 0.8);
       if (c > 0.02) cloud(ox + 35, lerp(-14, 10, c), 0.92, 0.92, STORM);
       daisy(ox + 17, 55, 0.75);
       butterfly(ox + 17, 44, 0.64, open);

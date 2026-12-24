@@ -39,12 +39,6 @@ export function draw(scene, t, px) {
     }
   }
 
-  function groundGlow(a, X, Y) {
-    const s = 1 + 0.2 * sin(a);
-    px.ellipse(X, Y + 7 * s, 13 * s, 4 * s, "#1d4a30");
-    px.ellipse(X, Y + 7 * s, 8 * s, 2.4 * s, "#2f6a34");
-  }
-
   // a small dog built in the round, so it turns properly as it runs
   function dog(a, X, Y, run, plain) {
     const hx = sin(a), hz = -cos(a), wx = cos(a), wz = sin(a), s = 1 + 0.2 * sin(a);
