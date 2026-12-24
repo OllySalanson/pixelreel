@@ -136,6 +136,9 @@ class ByConnection {
 
 const json = (res, status, value, headers = {}) => res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'x-robots-tag': 'noindex, nofollow', ...headers }).end(JSON.stringify(value));
 
+/** Whether `req` is somebody opening an address, and not a page's script asking for it: a browser says so, and an older one asks for a page. */
+const opened = (req) => (req.headers['sec-fetch-mode'] ? req.headers['sec-fetch-mode'] === 'navigate' : /text\/html/.test(req.headers.accept ?? ''));
+
 /** The reels listed in a device's cookie, for the period `now`: the ids, or none if they are for another day or month. */
 export function madeOn(value, now) {
   const [period, ...ids] = String(value ?? '').split('.');
@@ -592,7 +595,7 @@ export class Door {
       this.joinedBy.add(caller);
       this.log(`door: a new free account, by ${via}`);
       this.post.welcome(account);   // and nobody waits for it
-    }
+    } else if (account.proved) this.post.welcome(account);   // counted as they came, and not written to until now
     return { account, cookies: [this.sessions.cookie(account.id, account.outs ?? 0), this.pending.done()] };
   }
 
@@ -617,10 +620,13 @@ export class Door {
     if (this.till?.page.own && path === '/account/end' && ['GET', 'POST'].includes(req.method)) { await this.#ending(req, res); return; }
     if (path === '/account/reels' && ['GET', 'POST'].includes(req.method)) { await this.#reels(req, res); return; }
     if (path === '/account' && req.method === 'GET') {
+      // typed by hand, and not asked by a page's script: their account's own page, and not a line of code (24 Dec 2026)
+      if (opened(req)) { res.writeHead(303, { location: '/you', 'cache-control': 'no-store' }).end(); return; }
       const account = await this.who(req), allowance = account && this.allowanceOf(account);
-      const more = allowance && this.till?.offer(account, allowance.most, whereOf(req.headers).place);   // what they could buy, and for how much where they are
+      const { place } = whereOf(req.headers), more = allowance && this.till?.offer(account, allowance.most, place);   // what they could buy, and for how much where they are
+      const nomore = allowance && this.till?.nothingMore(account, allowance.most, place);   // and whether there is nothing to lead them to the plans for
       json(res, 200, account
-        ? { signedIn: true, email: account.email, of: whoseMark(account.id), ...(this.owner?.is(account) ? { owner: true } : {}), via: account.via, ...(account.joined === periodOf(this.now()) ? { joined: true } : {}), plan: account.plan, called: this.till && this.accounts.paid(account) ? account.pay.name : 'Free', ...(account.unchecked ? { unchecked: true } : { emails: { used: !account.quiet, news: Boolean(account.news) } }), ...(allowance ? { left: Math.max(0, allowance.most - this.accounts.made(account, allowance)), period: allowance.period, most: allowance.most, back: this.#refilled(allowance), ...(allowance.zone ? { zone: allowance.zone } : {}), ...(allowance.then ? { then: allowance.then } : {}) } : {}), ...(more ? { more } : {}) }
+        ? { signedIn: true, email: account.email, of: whoseMark(account.id), ...(this.owner?.is(account) ? { owner: true } : {}), via: account.via, ...(account.joined === periodOf(this.now()) ? { joined: true } : {}), plan: account.plan, called: this.till && this.accounts.paid(account) ? account.pay.name : 'Free', ...(account.unchecked ? { unchecked: true } : { emails: { used: !account.quiet, news: Boolean(account.news) } }), ...(allowance ? { left: Math.max(0, allowance.most - this.accounts.made(account, allowance)), period: allowance.period, most: allowance.most, back: this.#refilled(allowance), ...(allowance.zone ? { zone: allowance.zone } : {}), ...(allowance.then ? { then: allowance.then } : {}) } : {}), ...(more ? { more } : {}), ...(nomore ? { nomore } : {}) }
         : { signedIn: false, ...((await this.#outElsewhere(req)) ? { elsewhere: true } : {}), ways: [...this.ways.keys()] });
       return;
     }
@@ -628,7 +634,7 @@ export class Door {
     if (way) {
       const query = new URL(req.url, this.baseUrl).searchParams;
       if (isBack) { await this.#back(req, res, company, query, caller); return; }
-      const { location, cookie } = way.start(query.get('back'), { news: query.get('news') === '1' });
+      const { location, cookie } = way.start(query.get('back'), { news: query.get('news') === '1', req });
       // whoever came from a company before them in this browser is forgotten
       res.writeHead(302, { location, 'set-cookie': [cookie, this.pending.done()], 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' }).end();
       return;
@@ -685,7 +691,7 @@ export class Door {
    */
   async #back(req, res, company, query, caller) {
     const page = (back, how, more = {}) => `${back.split('#')[0]}#${new URLSearchParams({ signed: how, by: company, ...more })}`;
-    const cookies = [this.ways.get(company).done()];
+    const cookies = [this.ways.get(company).done(req, query)];
     let to = page('/', 'no');
     try {
       const who = await this.ways.get(company).finish(req, query), back = who.back;
@@ -725,7 +731,8 @@ export class Door {
    */
   async #prove(req, res) {
     const account = await this.who(req);
-    if (!account?.unchecked) { json(res, 409, { error: DOOR_LOST_SAYS }); return; }
+    if (!account) { json(res, 401, { error: DOOR_LOST_SAYS, signedIn: false }); return; }
+    if (!account.unchecked) { json(res, 409, { error: DOOR_LOST_SAYS }); return; }
     json(res, 200, { company: account.via, to: account.email }, { 'set-cookie': this.pending.cookie({ company: account.via, id: account.id }) });
   }
 

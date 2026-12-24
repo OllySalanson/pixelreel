@@ -664,6 +664,10 @@ describe('the things to try, kept ready', () => {
     assert.equal(over.status, 429, 'past the copies\' own hour');
     assert.match((await over.json()).error, /^No more reels just now\. That is 3 in the last hour from here\./);
     assert.equal((await tryWith(local, { notes: [TRY_MORE[0]] }, { 'x-forwarded-for': '203.0.113.32' })).status, 200, 'each visitor has their own');
+    // that hour is of copies alone: what has none kept is written, as at any other time (24 Dec 2026)
+    assert.equal((await tryWith(local, { notes: ['How do magnets work?'] }, from)).status, 200);
+    await server.written();
+    assert.equal(tries.made(), 2, 'and counted');
   });
 
   it('are written afresh for anything a kept reel would not answer', async () => {

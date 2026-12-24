@@ -6,7 +6,7 @@ import { describe, it } from 'node:test';
 import { WHY } from '../service/numbers.mjs';
 import { pagesAt, sitemapXml, sitePage } from '../service/site.mjs';
 import { onCounted } from '../site/js/count.js';
-import { SIGNED_SAYS } from '../site/js/door.js';
+import { DOOR_LOST_SAYS, SIGNED_SAYS } from '../site/js/door.js';
 import { startSending } from '../site/js/send.js';
 import { LATE_SAYS, PAID_SAYS, restless, startPlan, startPlans, startThanks, sureSays, thanksSays, TILL_SAYS } from '../site/js/till.js';
 import { OWN_END_SAYS } from '../site/js/ownend.js';   // the page fetches it as it needs it: read already here, or a busy machine takes longer over it than a test waits
@@ -76,6 +76,34 @@ describe('an account\'s own page', () => {
       await $('mail-used').press();
       assert.deepEqual([asked.at(-1)[1], $('mail-used').checked, $('mail-used').disabled], [{ used: false }, true, false]);
       assert.match($('mail-says').textContent, /^Pixel Reel could not be reached/);
+    });
+  });
+
+  it('is the way in again, and says why, once its owner has signed out on another device', async () => {
+    // each tick said "Sorry, that did not work. Try again in a minute." for ever (24 Dec 2026)
+    for (const [now, said] of [[{ signedIn: false, elsewhere: true }, 'You signed out on another device.'], [{ signedIn: false }, 'You are signed out.']]) {
+      await onPage(page('you', OFF), { address: '/you', answer: () => Response.json({ signedIn: false }, { status: 401 }) }, async ({ $, document }) => {
+        let is = JO;
+        const door = doorWith(JO, { now: async () => is });
+        $('you-title').scrollIntoView = () => {};
+        startYou(door);
+        await settle();
+        is = now;
+        await $('mail-news').press();
+        await settle();
+        assert.deepEqual([$('you-out-says').textContent, $('mail-says').textContent, $('mail-news').checked], [said, '', false]);
+        assert.equal(document.activeElement.dataset.open, 'account', 'and the keyboard is on the way in');
+      });
+    }
+    // where who is signed in cannot be asked either, or it was something else, it is as it was
+    for (const now of [null, JO]) await onPage(page('you', OFF), { address: '/you', answer: () => Response.json({}, { status: now ? 422 : 401 }) }, async ({ $ }) => {
+      let is = JO;
+      startYou(doorWith(JO, { now: async () => is }));
+      await settle();
+      is = now;
+      await $('mail-news').press();
+      await settle();
+      assert.deepEqual([$('you-out-says').textContent, $('mail-says').textContent], ['', DOOR_LOST_SAYS]);
     });
   });
 

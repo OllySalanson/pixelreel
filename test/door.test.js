@@ -27,7 +27,7 @@ import { createFacebook, PENDING_COOKIE, tripCookie } from '../service/ways.mjs'
 import { doorReel, privacyDoor, SITE_PAGES, SITE_POLICY, sitePage, sitePolicy } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { STARTERS } from '../service/front.mjs';
-import { ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, DOOR_LOST_SAYS, ELSEWHERE_SAYS, keepLast, LAST, leftHere, numberIn, offerSays, panelSays, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor } from '../site/js/door.js';
+import { ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, DOOR_LOST_SAYS, ELSEWHERE_SAYS, keepLast, LAST, leftHere, numberIn, offerSays, panelSays, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, sayPlans, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor } from '../site/js/door.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 import { KEPT_BEFORE, OUT_ELSEWHERE } from '../site/js/stored.js';
 import { FORGOTTEN, WORDS_AT, WORDS_FORGOTTEN } from '../site/js/unsent.js';
@@ -1448,6 +1448,15 @@ describe('the website with the front door on', () => {
     }
   });
 
+  it('gives the way to more after "all made" only where there is more to be had', () => {
+    const said = (dataset, root = {}) => {
+      const put = [], doc = { documentElement: { dataset: root }, getElementById: (id) => (id === 'account' ? { dataset } : null), createElement: () => ({}) };
+      sayPlans({ append: (...what) => put.push(...what) }, doc);
+      return put.map((one) => one.href ?? one);
+    };
+    assert.deepEqual([said({ till: '' }), said({}), said({ till: '' }, { nomore: 'yes' })], [[' ', '/plans'], [], []]);
+  });
+
   it('says how many reels are left beside Make it, and with none when more come', () => {
     const now = Date.parse('2026-12-20T10:00:00Z'), back = Date.parse('2027-01-01T00:00:00Z'), at = { now, zone: 'Europe/London' };
     assert.deepEqual(leftHere({ left: 2, most: 3, period: 'month', back }, at), { none: false, paid: false, more: false, until: back, says: {
@@ -1464,6 +1473,7 @@ describe('the website with the front door on', () => {
     const sold = [2, 1, 0].map((left) => leftHere({ left, most: 3, period: 'month', back, more: { reels: 20, price: '£1' } }, at));
     assert.deepEqual(sold.map(({ says, more }) => [says['left-says'], says['plan-more'], more]), [['2 free reels left this month', 'Get 20 a month for £1.', true], ['1 free reel left this month', 'Get 20 a month for £1.', true], ['No free reels left this month', 'Get 20 a month for £1.', true]], 'and what more costs, where there is more to buy');
     assert.equal(leftHere({ left: 0, most: 3, period: 'month', back }, at).none, true);
+    assert.deepEqual([leftHere({ left: 0, most: 20, period: 'paid', back, nomore: true }, at).nomore, leftHere({ left: 0, most: 20, period: 'paid', back }, at).nomore], [true, undefined], 'where there is nothing more to buy');
     assert.equal(leftHere({ left: 0, most: 4, period: 'day', back: Date.parse('2026-12-21T00:00:00Z') }, at).says.refilled, '4 more from midnight');
     assert.equal(leftHere({ left: 0, most: 4, period: 'day', back }, at).says.used, 'You made all 4 today.');
     const late = leftHere({ left: 0, most: 9, period: 'paid' }, at);   // a month past its end, waiting on its card
@@ -2646,6 +2656,12 @@ describe('a new reel through the front door', () => {
 
   it('asks search engines to keep nothing an account address answers', async () => {
     assert.equal((await fetch(`${local}/account`)).headers.get('x-robots-tag'), 'noindex, nofollow');
+    // typed by hand it was a line of code; a browser says that it is opening a page, and an older one asks for one (24 Dec 2026)
+    for (const headers of [{ 'sec-fetch-mode': 'navigate' }, { accept: 'text/html,application/xhtml+xml,*/*;q=0.8' }]) {
+      const said = await new Promise((ok, no) => { request(`${local}/account`, { headers }, (res) => { res.resume(); ok(res); }).on('error', no).end(); });   // as fetch says it is a script, whatever it is told to say
+      assert.deepEqual([said.statusCode, said.headers.location, said.headers['cache-control']], [303, '/you', 'no-store']);
+    }
+    assert.equal((await fetch(`${local}/account`, { headers: { 'sec-fetch-mode': 'cors', accept: 'text/html, */*' } }).then((res) => res.json())).signedIn, false, 'and a page\'s script still has its answer');
   });
 
   it('has the page that says how to delete an account among its own addresses, for whoever asks', async () => {
@@ -2792,7 +2808,8 @@ describe('a new reel through the front door', () => {
     const now = cookieOf(proved, 'pixelreel_account');
     assert.deepEqual([(await whoIs(now)).unchecked, (await whoIs(now)).emails], [undefined, { used: true, news: false }]);
     assert.equal((await post('/account/prove', {}, { ...at, cookie: now })).status, 409, 'and there is nothing left to prove');
-    assert.equal((await post('/account/prove', {}, at)).status, 409, 'nor for somebody not signed in');
+    const out = await post('/account/prove', {}, at);
+    assert.deepEqual([out.status, (await out.json()).signedIn], [401, false], 'nor for somebody not signed in, whose page is told so');
   });
 
   it('keeps which emails an account wants, each by itself, for whoever is signed in to it', async () => {

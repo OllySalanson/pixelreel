@@ -126,6 +126,9 @@ async function fakeRecord(dir) {
 }
 const tea = { format: 'pixelreel/1', title: 'Tea', scenes: [{ title: 'Kettle', caption: 'Boil it.', say: 'Boil the kettle.', picture: { type: 'big', text: 'BOIL' } }] };
 
+/** Where everybody here asks from. */
+const CONNECTION = '203.0.113.1';
+
 describe('the till, as a visitor pays at it', () => {
   let now = START, cents = 1, failing = false, people = 0, stores = 0;
   let stripe, db, money, door, reels, server, local, mails, told, logged;
@@ -160,7 +163,7 @@ describe('the till, as a visitor pays at it', () => {
   /** Somebody signed in, whose browser says it is in time zone `zone`: { id, post(path, body), get(path), make(), account() }. */
   async function person(place = 'GB', email = `jo${++people}@example.org`, zone = null) {
     const { id } = await door.accounts.signIn(emailOf(email), 'email'), cookie = door.sessions.cookie(id, 0).split(';')[0];
-    const headers = { origin: BASE, cookie, 'content-type': 'application/json', 'x-reel-place': place, ...(zone ? { 'x-reel-zone': zone } : {}), 'x-forwarded-for': '203.0.113.1' };
+    const headers = { origin: BASE, cookie, 'content-type': 'application/json', 'x-reel-place': place, ...(zone ? { 'x-reel-zone': zone } : {}), 'x-forwarded-for': CONNECTION };
     const post = (path, body = {}, over = {}) => fetch(`${local}/account/plan/${path}`, { method: 'POST', headers: { ...headers, ...over }, body: JSON.stringify(body) }).then(async (res) => ({ status: res.status, ...(await res.json()) }));
     const get = (path, over = {}) => fetch(`${local}${path}`, { headers: { ...headers, ...over }, redirect: 'manual' });
     return {
@@ -173,7 +176,8 @@ describe('the till, as a visitor pays at it', () => {
       left: () => get('/account').then((res) => res.json()).then((one) => one.left),
       make: () => fetch(`${local}/try`, { method: 'POST', headers: { ...headers, 'x-reel-check': `good:make:${Math.random()}` }, body: JSON.stringify({ about: 'tea' }) }).then(async (res) => ({ status: res.status, ...(await res.json()) })),
       close: () => fetch(`${local}/account/close`, { method: 'POST', headers }).then((res) => res.status),
-      account: () => door.accounts.find(id)
+      account: () => door.accounts.find(id),
+      headers
     };
   }
   const sessionOf = (go) => go.split('/').at(-1);
@@ -224,6 +228,42 @@ describe('the till, as a visitor pays at it', () => {
     await stripe.tell('customer.subscription.updated', sub);
     now += 40 * DAY;
     assert.equal(await more(jo), undefined, 'nor while their card is refused');
+  });
+
+  // 24 Dec 2026: "Get more now" was the one gold key of somebody on the biggest plan, or in France, and led to a page with nothing on it to get
+  it('says where there is nothing more to get, so that nothing offers it', async () => {
+    const said = async (one) => { const got = await one.get('/account').then((res) => res.json()), here = leftHere(got, { now }); return [got.nomore, here.nomore, here.more]; };
+    assert.deepEqual([await said(await person('GB')), await said(await person('FR'))], [[undefined, undefined, true], [true, true, false]]);
+    const { jo, sub } = await member();
+    assert.deepEqual(await said(jo), [undefined, undefined, false], 'on the small plan there is a bigger one');
+    assert.equal((await jo.big()).status, 200);
+    await settled();
+    assert.equal((await jo.account()).pay.plan, 'big');
+    assert.deepEqual(await said(jo), [true, true, false], 'on the biggest there is not');
+    Object.assign(stripe.subs.get(sub.id), { status: 'past_due' });
+    await stripe.tell('customer.subscription.updated', stripe.subs.get(sub.id));
+    assert.equal((await jo.account()).pay.state, 'late');
+    assert.deepEqual(await said(jo), [undefined, undefined, false], 'but where their card was refused, the plans are where it is changed');
+  });
+
+  it('gives a member their reel however many ready ones others on the same connection have watched', async () => {
+    // 600 watched in an hour at one school, and a member there with ten left was told "No more reels just now" (24 Dec 2026)
+    const kept = new RateLimit({ perHour: 2, perDay: Infinity }), writer = async (_source, { onCost } = {}) => { onCost?.(1); return tea; };
+    writer.made = { told: 'as it is told now' };
+    const school = createService({ reels, baseUrl: BASE, limits: { tries: new RateLimit({ perHour: 1000, perDay: 1000 }), kept }, writer, trustProxy: true, door, money, kept: { examples: ['Why do stars twinkle?'], every: 2, patience: 5000 }, log: (line) => logged.push(line) });
+    await new Promise((ok) => { school.listen(0, '127.0.0.1', ok); });
+    try {
+      const { jo } = await member(), had = await jo.left(), ask = (question) => fetch(`http://127.0.0.1:${school.address().port}/try`, { method: 'POST', headers: { ...jo.headers, 'x-reel-check': `good:make:${Math.random()}` }, body: JSON.stringify({ notes: [question] }) });
+      for (let i = 0; i < 2; i++) kept.hit(CONNECTION, { daily: false });
+      assert.match(kept.check(CONNECTION, { daily: false }), /^That is 2 in the last hour from here/);
+      assert.equal((await ask('Why is the sea salty?')).status, 200);
+      await school.written();
+      assert.equal(await jo.left(), had - 1, 'and it is one of theirs');
+      assert.equal(kept.check(`account ${jo.id}`, { daily: false }), null, 'none of it a ready one');
+    } finally {
+      school.close();
+      school.closeAllConnections();
+    }
   });
 
   it('takes no money from an account whose address nobody has checked, and says what to do first', async () => {
@@ -1028,8 +1068,16 @@ describe('the pages, with the till off and on', () => {
   });
 
   it('have a way to more, on the home page of somebody whose reels are all made, only while it is on', () => {
-    assert.match(page('home', on), /<div class="used-now" hidden data-styled>\s*<p data-used data-quiet><\/p>\s*<a class="btn btn-gold btn-big" href="\/plans">Get more now<\/a>/);
-    assert.doesNotMatch(page('home', off), /Get more now/);
+    assert.match(page('home', on), /<div class="used-now" hidden data-styled>\s*<p data-used data-quiet><\/p>\s*<a class="btn btn-gold btn-big used-more" href="\/plans">Get more now<\/a>\s*<a class="btn btn-paper btn-big used-reels" href="\/yours">See your reels<\/a>/);
+    assert.doesNotMatch(page('home', off), /Get more now|See your reels/);
+    // one or the other, never both
+    assert.match(readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8'), /\n:root\[data-nomore\] \.used-more, :root:not\(\[data-nomore\]\) \.used-reels \{ display: none; \}/);
+  });
+
+  it('say on the page about adding it to a phone, as on every other, that it is free to try', () => {
+    // it was "still free" there, beside prices on every other page (24 Dec 2026)
+    assert.match(page('app', on), /No app shop, and it is still free to try\./);
+    assert.match(page('app', off), /No app shop, and it is still free\./);
   });
 
   it('load nothing of Stripe\'s, on or off: a visitor goes to its page, and it never comes to theirs', () => {
