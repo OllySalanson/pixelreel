@@ -86,6 +86,9 @@ function sumReader() {
     }
   };
 }
+/** A line in which a number raised over nothing, or a 1 raised over a figure, is the top of a fraction when a stroke and a figure follow it: "\u00b9/2 price" is 1/2 price, and x\u00b2/2 stays. */
+export const fractions = (line) => line.replace(/(^|[\s(\u00a3$\u20ac])([\u2070\u00b9\u00b2\u00b3\u2074-\u2079]{1,3})(?=[/\u2044]\d)/g, (_, before, top) => before + [...top].map((one) => FIGURES[one]).join('')).replace(/(\d)\u00b9(?=[/\u2044]\d)/g, '$1 1');
+
 /** What stands between a raised number and a lowered one under it: a stroke, so that the two are a fraction. */
 const FOOT = /^(?:<(?!sub\b)[^>]{0,3000}>|\s)*(?:[/\u2044\u2215]|&frasl;|&#8260;|&#x2044;)(?:<(?!sub\b|span\b[^>]{0,3000}vertical-align\s*:\s*sub\b)[^>]{0,3000}>|\s)*<s/i;
 const RAISES = /<(?:sup\b[^>]{0,3000}|span\b[^>]{0,3000}?vertical-align\s*:\s*super[^>]{0,3000})>/gi;
@@ -108,7 +111,7 @@ export function raisedIn(plain, html) {
     const small = /^\d{1,3}$/.test(number) && FOOT.test(html.slice(end, end + 4000)) ? `${/[\p{L}\p{Nd}]$/u.test(before) ? ' ' : ''}${number}` : raisedAfter(before, number);
     if (small === number || !number) continue;
     // its spaces may be written another way in the plain words, and a new line is one
-    const said = before.trimStart().split(/\s+/).map((one) => one.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+'), found = new RegExp(`${said}(${number.replace(/[-+]/g, '\\$&')})(?!\\d)`, 'u').exec(rest);
+    const said = before.trimStart().split(/\s+/).map((one) => one.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+'), found = new RegExp(`${said}(${number.replace('+', '\\+')})(?!\\d)`, 'u').exec(rest);
     if (!found || (!said && found.index)) { missed++; continue; }
     const at = found.index + found[0].length;
     words += rest.slice(0, at - found[1].length) + small;
@@ -116,7 +119,7 @@ export function raisedIn(plain, html) {
     before = '';
     from = end;
   }
-  return words + rest;
+  return fractions(words + rest);
 }
 
 /** Words that stand crossed out, which whoever wrote them no longer says. */
@@ -187,7 +190,7 @@ export function pageReader() {
     const over = held.map(({ how }) => how);
     while (held.length) letGo();
     held.push(...over.map((how) => ({ how, words: writing() })));   // crossed out over several lines is crossed out in each
-    const text = tidy(now.all());
+    const text = fractions(tidy(now.all()));
     if (/[\p{L}\p{N}]/u.test(text)) {
       lines.push({ text: `${mark}${text}`, main: main > 0, link: mark !== '# ' && linked >= text.replace(/\s/g, '').length });
       mark = '';   // its first line alone: a list's item may be a paragraph, or several

@@ -130,6 +130,10 @@ describe('what someone gives the page', () => {
     assert.equal(copied6('<p>Take 2<sup>1</sup>/<sub>2</sub> tablets, then <sup>1</sup>&frasl;<sub>2</sub>, at 4<sup>1/2</sup>%</p>', 'Take 21/2 tablets, then 1\u20442, at 41/2%'), 'Take 2 1/2 tablets, then 1\u20442, at 4 1/2%');
     assert.equal(copied6('Take 2<span style="vertical-align:super"><b>1</b></span>/<span style="font-size:.6em;vertical-align:sub">2</span>, x<sup>2</sup>/2', 'Take 21/2, x2/2'), 'Take 2 1/2, x\u00b2/2');
     assert.equal(copied6('Only \u00a314<sup>50</sup> for 18<sup>+</sup>, 10<sup>6 </sup>of them', 'Only \u00a31450 for 18+, 106 of them'), 'Only \u00a314.50 for 18+, 10\u2076 of them');
+    assert.equal(copied6('Over 18<sup>+</sup> only, 10<sup>-3</sup> g, up 10<sup>+3</sup>', 'Over 18+ only, 10-3 g, up 10+3'), 'Over 18+ only, 10\u207b\u00b3 g, up 10\u207a\u00b3', 'an ordinary minus, and a plus');
+    assert.equal(copied6('<p>Now <sup>1</sup>/2 price, or 2<sup>1</sup>/2 of x<sup>2</sup>/2</p>', 'Now 1/2 price, or 21/2 of x2/2'), 'Now 1/2 price, or 2 1/2 of x\u00b2/2');
+    // whatever stands round a number where it was copied, its words come in as they are at the least
+    for (const sign of '!"#$%&\'()*+,-./:;=?@[\\]^_`{|}~\u00a3\u20ac') assert.equal(copied6(`a${sign}10<sup>-6</sup>${sign}b`.replace('a&', 'a&amp;').replace('&b', '&amp;b'), `a${sign}10-6${sign}b`), `a${sign}10\u207b\u2076${sign}b`, sign);
     assert.equal(copied6('<sup>2</sup>H is heavy', '2H is heavy'), '\u00b2H is heavy');
     for (const [html, plain] of [['The 4<sup>th</sup> of May', 'The 4th of May'], ['<p>Saw 10<sup>6</sup></p>', 'Something else, 106'], ['It is <sup>', 'It is'], ['', 'In 106 days'], [`x<sup>${'9'.repeat(500)}`, 'x9']]) assert.equal(copied6(html, plain), plain, html.slice(0, 40));
     const from = process.cpuUsage();
