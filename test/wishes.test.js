@@ -10,6 +10,7 @@ describe('a wish typed in the box', () => {
   it('that cannot be met is said on the reel\'s page, in words of its own', async () => {
     const { cannotSays } = await import('../site/js/watch.js');
     for (const cannot of ['language', 'voice']) assert.match(cannotSays(cannot) ?? '', /^We cannot .*you asked for/, cannot);
+    for (const [cannot, word] of [['photo', 'photo'], ['music', 'music'], ['ownvoice', 'your own voice'], ['long', 'minutes']]) assert.ok(cannotSays(cannot)?.includes(word) && !cannotSays(cannot).includes('type'), cannot);
     assert.equal(cannotSays('logo'), null, 'the page comes with that one');
     const how = cannotSays('german');
     assert.equal(how, 'For this reel in German, type "in German please" in the box on this page.');

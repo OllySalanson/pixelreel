@@ -1548,6 +1548,25 @@ describe('make it right here, over HTTP', () => {
     assert.equal(await made('Tea for my cafe.'), undefined);
   });
 
+  // a photo is read and never shown, there is no music, the voices are ours and no reel is over four minutes: asked for any of them, a reel came without and said nothing (24 Dec 2026)
+  it('says so of their own photo, of music, of their own voice and of a reel longer than there are, and of no question about them', async () => {
+    const asks = {
+      photo: ['Put my photo in it', 'A birthday reel for my mum, and please show my picture of her at the start', 'can you put this photo in the video', 'How bees make honey. Include the drawing my son did.', 'use these pictures in the reel', 'add our team photo at the end', 'I want my dogs picture in it'],
+      music: ['Why do cats purr, with music', 'add some happy music', 'Can you put a song behind it?', 'Explain the water cycle and add background music please', 'how volcanoes work with music in the background', 'put music on it'],
+      ownvoice: ['read it in my voice', 'Can I read it myself?', 'use my own voice for it', 'explain fractions in my own voice', 'I want to do the voice myself'],
+      long: ['make me a 10 minute video about the romans', 'The history of Lagos. Make it 15 minutes long.', 'i need a twenty minute reel on photosynthesis', 'a 5 min cartoon about sharks', 'I want it to be half an hour long', 'make a 1 hour video of bees']
+    };
+    for (const [what, notes] of Object.entries(asks)) for (const note of notes) assert.equal(cannotDo({ notes: [note] }), what, note);
+    const about = ['how do I put my photo on a mug', 'What is in this photo?', 'use this photo of my letter and tell me what to pay', 'Explain the picture in my textbook', 'why does music give you goosebumps', 'how to add music to a video in iMovie', 'what makes a good song',
+      'a reel about dancing with music teachers', 'why do I hate my own voice', 'what does it mean when I lose my voice', 'how long is a 10 minute walk in steps', 'why is a two hour film so long', 'make a 2 minute video about bees', 'make me a 3 minute reel about the romans',
+      'I have to give a 10 minute talk on Rome, help', 'Read this letter for me', 'I can not read it myself, what does it say', 'Put this picture in plain words', 'my photo id expired what do i do', 'My lesson is 30 minutes long. What is a fraction?', 'the photo in my passport is wrong', 'Can I include my photo on my CV?'];
+    for (const note of about) assert.equal(cannotDo({ notes: [note] }), null, note);
+    answers = [tea];
+    const res = await give('application/json', JSON.stringify({ notes: ['Tea for my cafe, with music.'] })), { id, key } = await res.clone().json();
+    await outcome(res);
+    assert.equal((await playOf(id, '', key)).cannot, 'music');
+  });
+
   it("keeps for a reel's end what it taught, in its writer's words, and what it was made from, as the service knows it", async () => {
     // every marker who saw a reel's end called it plain, and one wanted "a one-line answer to keep" (flow round 1216c)
     answers = [{ ...tea, taught: '  Hot water   pulls the tea out faster. ' }];
