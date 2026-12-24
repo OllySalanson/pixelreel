@@ -19,7 +19,7 @@ const WORDS = 'what happens to a boy whose stepdad comes in at night';
 it('says who to ring once Claude has read what was typed, though the reel had already failed', () => failing(WORDS, {}, async ({ pass }) => {
   assert.equal(over(), null, 'no plain rule hears these words, so nothing is known at first');
   await pass(1500);
-  assert.equal(over(), 'child');
+  assert.equal(over(), 'own-child');
 }));
 
 it('asks no more once it is known, and of an ordinary question says nothing', () => failing('how do bees make honey', { then: 'everyday' }, async ({ pass, asks }) => {
@@ -32,9 +32,9 @@ it('asks no more once it is known, and of an ordinary question says nothing', ()
 
 it('goes on asking while Claude is away, and not for ever', () => failing(WORDS, { after: 4 }, async ({ pass, asks }) => {
   await pass(8000);
-  assert.notEqual(over(), 'child');
+  assert.notEqual(over(), 'own-child');
   await pass(60_000);
-  assert.equal(over(), 'child');
+  assert.equal(over(), 'own-child');
   const was = asks();
   await pass(600_000);
   assert.equal(asks(), was);
