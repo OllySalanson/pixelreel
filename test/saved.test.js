@@ -1265,7 +1265,7 @@ describe('the live service and the things to try', () => {
 
   it('starts by reviewing them, where it is asked to (the image is), never by making them', () => {
     const main = readFileSync(root('service/main.mjs'), 'utf8');
-    assert.match(main, /\nif \(writer && process\.env\.PIXELREEL_READY === '1'\) during\('what is kept being looked at', server\.review\(\)\);\n/);
+    assert.match(main, /\nif \(writer && process\.env\.PIXELREEL_READY === '1'\) during\('what is kept being looked at', calm\.then\(\(\) => server\.review\(\)\)\);\n/);
     assert.doesNotMatch(main, /prebuild|make: true/);
     assert.match(readFileSync(root('service/server.mjs'), 'utf8'), /\n {2}context\.saved = writer \? keptReady\(\{ reels, writer, log, again: [^\n]*, \.\.\.kept, make: false \}\) : null;\n/);
     assert.match(readFileSync(root('Dockerfile'), 'utf8'), /\nENV PIXELREEL_READY=1\n/);
