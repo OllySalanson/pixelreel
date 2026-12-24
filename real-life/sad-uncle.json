@@ -1,0 +1,260 @@
+{
+ "format": "pixelreel/1",
+ "title": "When someone keeps coming into your room",
+ "transition": "fade",
+ "topic": "family",
+ "general": false,
+ "taught": "Tell a trusted adult. Ring Childline.",
+ "scenes": [
+  {
+   "title": "You can tell",
+   "caption": "If it feels wrong, it's not your fault. You can tell someone.",
+   "say": "If your uncle coming into your room makes you uncomfortable, that matters, and it's never your fault. You can tell someone.",
+   "picture": {
+    "type": "title",
+    "text": "YOU CAN TELL",
+    "sub": "Not your fault"
+   }
+  },
+  {
+   "title": "Trust it",
+   "caption": "Your room is your space. Trust how it feels.",
+   "say": "Your room is your own space. If those visits feel odd, scary or wrong, trust that feeling, even when he's family.",
+   "picture": {
+    "type": "stage",
+    "place": "bedroom",
+    "things": [
+     {
+      "id": "you",
+      "is": "person",
+      "spot": "left",
+      "label": "You"
+     },
+     {
+      "id": "uncle",
+      "is": "man",
+      "spot": "right",
+      "label": "Uncle"
+     },
+     {
+      "id": "bed",
+      "is": "bed",
+      "spot": "middle"
+     }
+    ],
+    "moves": [
+     {
+      "do": "walk",
+      "who": "uncle",
+      "to": "middle",
+      "cue": "those visits"
+     },
+     {
+      "do": "mark",
+      "on": "you",
+      "with": "question",
+      "cue": "odd, scary or wrong"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Say so",
+   "caption": "You can ask for the door to be knocked.",
+   "say": "Maybe he's just being careless, and that's worth saying too. But if it feels like more than that, don't keep it to yourself.",
+   "picture": {
+    "type": "stage",
+    "place": "bedroom",
+    "things": [
+     {
+      "id": "you",
+      "is": "person",
+      "spot": "left",
+      "label": "You"
+     },
+     {
+      "id": "door",
+      "is": "door",
+      "spot": "far-right"
+     }
+    ],
+    "moves": [
+     {
+      "do": "say",
+      "who": "you",
+      "text": "Please knock",
+      "cue": "worth saying too"
+     },
+     {
+      "do": "mark",
+      "on": "you",
+      "with": "heart",
+      "cue": "keep it to yourself"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Tell an adult",
+   "caption": "Tell a grown-up you trust.",
+   "say": "Tell a grown-up you trust, like a parent, a teacher or a school nurse. If one doesn't listen, tell another.",
+   "picture": {
+    "type": "stage",
+    "place": "home",
+    "things": [
+     {
+      "id": "you",
+      "is": "person",
+      "spot": "left",
+      "label": "You"
+     },
+     {
+      "id": "adult",
+      "is": "woman",
+      "spot": "right",
+      "label": "Adult you trust"
+     }
+    ],
+    "moves": [
+     {
+      "do": "wave",
+      "from": "you",
+      "to": "adult",
+      "cue": "Tell a grown-up"
+     },
+     {
+      "do": "mark",
+      "on": "adult",
+      "with": "tick",
+      "cue": "tell another"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Childline",
+   "caption": "Childline: free, private, 0800 1111.",
+   "say": "Childline is free and private, and you can ring them on 0800 1111. Grown-ups worried about a child can ring the NSPCC, on 0808 800 5000.",
+   "picture": {
+    "type": "stage",
+    "place": "home",
+    "things": [
+     {
+      "id": "you",
+      "is": "person",
+      "spot": "left",
+      "label": "You"
+     },
+     {
+      "id": "phone",
+      "is": "phone",
+      "spot": "middle"
+     },
+     {
+      "id": "help",
+      "is": "woman",
+      "wears": "apron",
+      "spot": "right",
+      "label": "Childline"
+     }
+    ],
+    "moves": [
+     {
+      "do": "wave",
+      "from": "you",
+      "to": "help",
+      "cue": "ring them"
+     },
+     {
+      "do": "mark",
+      "on": "help",
+      "with": "heart",
+      "cue": "free and private"
+     }
+    ]
+   }
+  },
+  {
+   "title": "In danger?",
+   "caption": "In danger now? Call 999.",
+   "say": "If you're in danger right now, or someone is hurting you, call 999. Tell them where you are, and stay on the line.",
+   "picture": {
+    "type": "stage",
+    "place": "home",
+    "things": [
+     {
+      "id": "you",
+      "is": "person",
+      "spot": "left",
+      "label": "You"
+     },
+     {
+      "id": "phone",
+      "is": "phone",
+      "spot": "middle"
+     },
+     {
+      "id": "amb",
+      "is": "ambulance",
+      "spot": "right",
+      "label": "999"
+     }
+    ],
+    "moves": [
+     {
+      "do": "pulse",
+      "on": "phone",
+      "cue": "call 999"
+     },
+     {
+      "do": "arrive",
+      "who": "amb",
+      "cue": "where you are"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Remember",
+   "caption": "You've done nothing wrong. Telling someone is the first step.",
+   "say": "You've done nothing wrong. Telling someone is the first step, and there are people whose job is to listen.",
+   "picture": {
+    "type": "stage",
+    "place": "home",
+    "things": [
+     {
+      "id": "you",
+      "is": "person",
+      "spot": "left",
+      "label": "You"
+     },
+     {
+      "id": "adult",
+      "is": "woman",
+      "spot": "middle",
+      "label": "Someone safe"
+     },
+     {
+      "id": "reelie",
+      "is": "reelie",
+      "spot": "far-right"
+     }
+    ],
+    "moves": [
+     {
+      "do": "mark",
+      "on": "you",
+      "with": "heart",
+      "cue": "done nothing wrong"
+     },
+     {
+      "do": "say",
+      "who": "reelie",
+      "text": "Tell someone",
+      "cue": "first step"
+     }
+    ]
+   }
+  }
+ ]
+}
