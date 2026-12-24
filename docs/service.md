@@ -1355,6 +1355,9 @@ Undo for a line it should not have drawn. All of it is on the device, and nothin
   On thirty letters nobody here had read, from a hospital's to a landlord's, photographed four times each (24 December 2026), it covered every person's name (116 of 116), all of the address on
   111 of 120, the name after "Dear" on 90 of 92, and nothing else on any. The one it left bare was to "The Owner/Occupier", and is mended since.
 - **On its side, or upside down**: it reads a few lines as they are, and turns the page where they say nothing (`TURNS`).
+- **Beside the page, two at once** (`site/js/beside.js` starts `site/js/looker.js`, a worker): the pen opens over the first page with a name on it, the others are looked at meanwhile, and no page
+  can be gone past, nor the box closed over it, before it has been (`waits` in `blackOut`). The worker is started as somebody presses the key to choose a photo, and stopped once no photo waits for
+  it. Where a browser will not start one, the page looks itself, one photo after another.
 - **A PDF** of up to four pages is drawn into pictures with PDF.js on the device, so the pen can go over it too (`site/js/pages.js`). One it cannot draw goes as it did, and the pen's key is not under it.
 - **It never holds the page up**: it works in turns of 30 ms with the page's own work between them, and where the reader has not come in time, as on a bad signal, the
   letter goes in as it always did, with the key under it.
