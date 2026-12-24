@@ -179,9 +179,10 @@ describe('the words of a page', () => {
     const [one, two, r] = ['<mn>1</mn>', '<mn>2</mn>', '<mi>r</mi>'], more = `<mrow><mo>(</mo>${one}<mo>+</mo><mfrac>${r}<mn>12</mn></mfrac><mo>)</mo></mrow>`;
     assert.equal(sum(`<mfrac>${one}${two}</mfrac>`), 'It is 1/2.');
     assert.equal(sum(`${two}<mfrac>${one}${two}</mfrac>`), 'It is 2 1/2.');
-    assert.equal(sum(`<mi>A</mi><mo> = </mo><mi>P</mi><mo>\u2062</mo><msup>${more}<mrow><mn>12</mn><mi>t</mi></mrow></msup>`), 'It is A=P(1+r/12)^12t.');
+    assert.equal(sum(`<mi>A</mi><mo> = </mo><mi>P</mi><mo>\u2062</mo><msup>${more}<mrow><mn>12</mn><mi>t</mi></mrow></msup>`), 'It is A=P(1+r/12)^(12t).');
     assert.equal(sum(`<msup><mn>10</mn><mrow><mo>\u2212</mo><mn>6</mn></mrow></msup><mo>+</mo><msub><mi>N</mi><mi>A</mi></msub><mo>+</mo><msqrt>${one}<mo>+</mo>${r}</msqrt><mo>+</mo><mroot><mn>27</mn><mn>3</mn></mroot>`), 'It is 10\u207b\u2076+N_A+\u221a(1+r)+\u00b3\u221a27.');
     assert.equal(sum(`<mfrac><mrow>${one}<mo>+</mo>${r}</mrow>${two}</mfrac>`), 'It is (1+r)/2.');
+    assert.equal(sum(`<msup><mi>e</mi><mrow>${r}<mi>t</mi></mrow></msup>`), 'It is e^(rt).');
     assert.equal(read('<p>So <math aria-hidden="true"><mn>9</mn></math>it is</p>'), 'So it is');
   });
 

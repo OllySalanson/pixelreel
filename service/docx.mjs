@@ -12,7 +12,7 @@
 // 16 s, 18 Dec 2026), and a document that takes longer than READ_MS to read is turned away as
 // too much. test/docx.test.js holds it to both.
 import { inflateRawSync } from 'node:zlib';
-import { crossedOut, raised } from '../site/js/pagewords.js';
+import { crossedOut, grouped, power, raised } from '../site/js/pagewords.js';
 
 /** The most a Word document's own part (word/document.xml) may unpack to, in bytes: far more than a reel's worth of words in any styling. */
 export const UNPACKED_MAX = 20 * 1024 * 1024;
@@ -194,9 +194,6 @@ const TICKS = { F0FE: '\u2611', F0FD: '\u2612', F0A8: '\u2610', F06F: '\u2610', 
 const valueOf = (tag, name) => new RegExp(`(?:^|[\\s:])${name}\\s*=\\s*["']([^"']*)["']`).exec(tag)?.[1] ?? null;
 /** True for a style that is switched on: <w:strike/>, and not <w:strike w:val="0"/>. */
 const isOn = (tag) => !/^(?:0|false|off|none)$/i.test(valueOf(tag, 'val') ?? '');
-/** Part of a sum, in brackets where it is more than one number or letter, so that (x+1)/10 is not x+1/10. */
-const grouped = (words) => (/^[\p{L}\p{N}.,]*$/u.test(words.trim()) ? words.trim() : `(${words.trim()})`);
-const power = (words) => { const small = raised(words); return small !== words || !words.trim() ? small : `^${grouped(words)}`; };
 /** The parts of an equation that are read by what they are to each other: a fraction's top and foot, a power, a root's degree and what is under it. */
 const SUMS = { num: grouped, den: (words) => `/${grouped(words)}`, sup: power, deg: (words) => `${raised(words)}\u221a`, root: grouped };
 

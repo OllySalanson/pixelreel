@@ -19,11 +19,11 @@ export class TooDeep extends Error {
 }
 
 /** What a page holds besides what it says: never read, with everything inside it. */
-const NEVER = new Set(['script', 'style', 'noscript', 'template', 'svg', 'math', 'iframe', 'object', 'canvas', 'audio', 'video', 'select', 'textarea', 'button', 'dialog', 'nav', 'footer', 'aside', 'menu']);
+const NEVER = new Set(['script', 'style', 'noscript', 'template', 'svg', 'iframe', 'object', 'canvas', 'audio', 'video', 'select', 'textarea', 'button', 'dialog', 'nav', 'footer', 'aside', 'menu']);
 /** And what an element's role says is the same. */
 const NEVER_ROLES = new Set(['navigation', 'banner', 'contentinfo', 'complementary', 'search', 'dialog', 'alertdialog', 'menu', 'menubar']);
 /** Words that go on in the same line; any other element begins a new one. */
-const INLINE = new Set(['a', 'abbr', 'acronym', 'b', 'bdi', 'bdo', 'big', 'cite', 'code', 'data', 'del', 'dfn', 'em', 'font', 'i', 'img', 'ins', 'kbd', 'label', 'mark', 'q', 's', 'samp', 'small', 'span', 'strong', 'strike', 'sub', 'sup', 'time', 'tt', 'u', 'var', 'wbr']);
+const INLINE = new Set(['math', 'a', 'abbr', 'acronym', 'b', 'bdi', 'bdo', 'big', 'cite', 'code', 'data', 'del', 'dfn', 'em', 'font', 'i', 'img', 'ins', 'kbd', 'label', 'mark', 'q', 's', 'samp', 'small', 'span', 'strong', 'strike', 'sub', 'sup', 'time', 'tt', 'u', 'var', 'wbr']);
 
 /** True for an element nobody looking at the page sees: what it holds is not what the page says (and may be there to be read by a machine alone). */
 const unseen = (attribs) => 'hidden' in attribs || attribs['aria-hidden'] === 'true' || /display\s*:\s*none|visibility\s*:\s*hidden/i.test(attribs.style ?? '');
@@ -34,6 +34,43 @@ const RAISED = { 0: '\u2070', 1: '\u00b9', 2: '\u00b2', 3: '\u00b3', 4: '\u2074'
  * 1066 with a footnote after it 10661 (24 Dec 2026), and anything else ("th", "TM", "[1]") as it is.
  */
 export const raised = (words) => (/^\s*(?:[-+\u2212\u2013]?\d+|[-+\u2212\u2013])\s*$/.test(words) ? [...words.trim()].map((one) => RAISED[one]).join('') : words);
+/** Part of a sum, in brackets where it is more than one number or word: (x+1)/10 is no x+1/10, nor 1/(2n) 1/2n. */
+export const grouped = (words) => (/^(?:[\p{N}.,]*|\p{L}+|\([^()]*\))$/u.test(words.trim()) ? words.trim() : `(${words.trim()})`);
+/** What a sum raises something to: a number in small raised figures, and anything else after a caret. */
+export const power = (words) => { const small = raised(words); return small !== words || !words.trim() ? small : /^\s*\p{L}{2,}\s*$/u.test(words) ? `^(${words.trim()})` : `^${grouped(words)}`; };
+/** A fraction's two parts, after what stands before it: two and a half is 2 1/2, and no 21/2. */
+const MIXED = /\d$/;
+/** How a sum's markup (MathML) is read, from what each of its parts says, in order; any other element says its parts one after another. */
+const SUM = {
+  mfrac: ([top = '', foot = '']) => `${grouped(top)}/${grouped(foot)}`, msup: ([base = '', to = '']) => `${base}${power(to)}`, msub: ([base = '', of = '']) => `${base}_${grouped(of)}`,
+  msubsup: ([base = '', of = '', to = '']) => `${base}_${grouped(of)}${power(to)}`, munderover: ([base = '', of = '', to = '']) => `${base}_${grouped(of)}^${grouped(to)}`, munder: ([base = '', of = '']) => `${base}_${grouped(of)}`,
+  msqrt: (parts) => `\u221a${grouped(parts.join(''))}`, mroot: ([base = '', of = '']) => `${raised(of)}\u221a${grouped(base)}`, annotation: () => '', 'annotation-xml': () => ''
+};
+/** The most letters of one sum that are read, and the deepest its parts are read by what they are to each other: no real one is near either. */
+const SUM_MOST = 2_000, SUM_DEEPEST = 40;
+/** A reader of one sum, told its elements as pageReader is: `close()` gives what it says once its last is closed, and null until then. */
+function sumReader() {
+  const parts = [{ name: 'math', said: [] }];
+  let letters = 0, deeper = 0;
+  return {
+    open(name) { if (parts.length < SUM_DEEPEST) parts.push({ name, said: [] }); else deeper++; },
+    text(words) {
+      const plain = tidy(words.replace(/[\u2061-\u2064]/g, ''));   // signs nobody sees: "times", "the function of"
+      if (!plain || letters > SUM_MOST) return;
+      letters += plain.length;
+      parts.at(-1).said.push(plain);
+    },
+    close() {
+      if (deeper) { deeper--; return null; }
+      const { name, said } = parts.pop(), words = Object.hasOwn(SUM, name) ? SUM[name](said) : said.join('');
+      if (!parts.length) return words;
+      const before = parts.at(-1).said;
+      if (name === 'mfrac' && !Object.hasOwn(SUM, parts.at(-1).name) && MIXED.test(before.at(-1) ?? '')) before.push(' ');
+      before.push(words);
+      return null;
+    }
+  };
+}
 /** Words that stand crossed out, which whoever wrote them no longer says. */
 export const crossedOut = (words) => (words.trim() ? `${/^\s/.test(words) ? ' ' : ''}(crossed out: ${words.trim()})${/\s$/.test(words) ? ' ' : ''}` : words);
 const HELD = { sup: raised, s: crossedOut, strike: crossedOut, del: crossedOut };
@@ -74,6 +111,7 @@ function withoutMenus(lines) {
  * password. Throws TooDeep for a page whose elements stand deeper than DEEPEST.
  */
 export function pageReader() {
+  let sum = null;   // the sum being read, if one is
   const opened = [], lines = [], lists = [], held = [];   // held: what is raised or crossed out, until it ends
   let signIn = false, begun = false, dropped = 0, main = 0, links = 0, now = '', linked = 0, mark = '', heading = '', named = '', inTitle = false;
   const say = (words) => { if (held.length) held.at(-1).words += words; else now += words; };
@@ -92,10 +130,15 @@ export function pageReader() {
   return {
     open(name, attribs) {
       if (opened.length >= DEEPEST) throw new TooDeep();
+      if (sum || (name === 'math' && !dropped && !unseen(attribs))) {
+        if (sum) sum.open(name); else sum = sumReader();
+        opened.push({ name, sum: true });
+        return;
+      }
       const isMain = name === 'main' || name === 'article' || attribs.role === 'main';
       // a page's own heading is often in the <header> of its article; the website's is not in one
-      const sum = name === 'img' && !dropped ? sumIn(attribs.alt) : null;   // hidden from who has it read out, who has the sum itself
-      if (sum) { say(` ${sum} `); begun = true; }
+      const shown = name === 'img' && !dropped ? sumIn(attribs.alt) : null;   // hidden from who has it read out, who has the sum itself
+      if (shown) { say(shown); begun = true; }
       const drop = NEVER.has(name) || NEVER_ROLES.has(attribs.role) || (name === 'header' && !main) || (unseen(attribs) && name !== 'body' && name !== 'html');
       const one = { name, drop, main: isMain, link: name === 'a', line: !INLINE.has(name), held: !drop && !dropped && holds(name, held) };
       opened.push(one);
@@ -117,6 +160,7 @@ export function pageReader() {
       }
     },
     text(words) {
+      if (sum) { sum.text(words); return; }
       if (inTitle) { heading += words; return; }
       if (dropped) return;
       say(words);
@@ -125,6 +169,11 @@ export function pageReader() {
     },
     close(name) {
       const one = opened.pop();
+      if (one.sum) {
+        const words = sum.close();
+        if (words !== null) { sum = null; say(words); begun ||= Boolean(words); }
+        return;
+      }
       if (name === 'title') inTitle = false;
       if (one.drop) { dropped--; return; }
       if (dropped || name === 'td' || name === 'th') return;
