@@ -125,6 +125,12 @@
           const voice = [...panel.querySelectorAll('.voicing-one')].find((one) => one.offsetWidth > 0);
           const under = voice ? voice.getBoundingClientRect().bottom - panel.getBoundingClientRect().top - panel.clientHeight : 0;
           if (under > 0) wrong.push(`the ${panel.id} panel opens with no voice in sight: its first ends ${Math.round(under)}px under its foot`);
+          // and the voices of every other accent, kept out of sight until theirs is pressed: a name cut in two there was never seen (24 Dec 2026)
+          const others = [...panel.querySelectorAll('.voicing-list[hidden]')];
+          for (const list of others) list.hidden = false;
+          const cutThere = others.length ? cutWords(panel).filter((word) => !cutIn.includes(word)) : [];
+          for (const list of others) list.hidden = true;
+          if (cutThere.length) wrong.push(`cut in two in the ${panel.id} panel's other lists: ${cutThere.slice(0, 6).join(' ')}`);
           panel.close();
         }
         if (wrong.length) found.push(`${font}, size ${size}, spacing ${space}: ${wrong.join('; ')}`);
