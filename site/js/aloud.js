@@ -121,9 +121,10 @@ export function voiceFor(voices, lang) {
  * it begins sentence n of one (then `onSentence(null, -1)` at the end). The words go a sentence at a
  * time, since some browsers cut a long speech short, and all of them are handed over at
  * once, in the press that asked: a browser may refuse a voice that starts later.
- * `speech` is speechSynthesis, `Utterance` SpeechSynthesisUtterance, `rate()` the pace chosen.
+ * `speech` is speechSynthesis, `Utterance` SpeechSynthesisUtterance, `rate()` the pace chosen, and `lang()` the language of the page as
+ * it is pressed: a browser that translates the page changes it, and an English voice read out the Spanish (24 Dec 2026).
  */
-export function createAloud({ speech, Utterance, lang = 'en-GB', rate = () => 1, onChange = () => {}, onSentence = () => {}, timer = { set: (fn, ms) => setTimeout(fn, ms), clear: (id) => clearTimeout(id) } }) {
+export function createAloud({ speech, Utterance, lang = () => 'en-GB', rate = () => 1, onChange = () => {}, onSentence = () => {}, timer = { set: (fn, ms) => setTimeout(fn, ms), clear: (id) => clearTimeout(id) } }) {
   let turn = 0, about = null, watchdog = null;
   let saying = [];   // kept until they are said: a browser may throw away what nothing holds on to, and never say it has finished
   const over = (mine) => {
@@ -143,9 +144,9 @@ export function createAloud({ speech, Utterance, lang = 'en-GB', rate = () => 1,
     hushVoice();
     over(mine);
   };
-  const sayAll = (parts) => {
+  const sayAll = (parts, spoken = lang()) => {
     stop();
-    const mine = ++turn, pace = rate(), voice = voiceFor(speech.getVoices?.() ?? [], lang);
+    const mine = ++turn, pace = rate(), voice = voiceFor(speech.getVoices?.() ?? [], spoken);
     // each sentence, what it is part of, and whether it is the first of that part
     const lines = parts.flatMap(({ words, about: what }) => sentencesOf(words).map((sentence) => sentence.trim()).filter(Boolean).map((sentence, nth) => ({ sentence, what, nth, first: nth === 0 })));
     if (!lines.length) return;
@@ -155,7 +156,7 @@ export function createAloud({ speech, Utterance, lang = 'en-GB', rate = () => 1,
     saying = lines.map(({ sentence, what, nth, first }, i) => {
       const u = new Utterance(sentence);
       if (voice) u.voice = voice;
-      u.lang = voice?.lang ?? lang;
+      u.lang = voice?.lang ?? spoken;
       u.rate = 0.95 * pace;
       // as the voice comes to the next part, that is what it is reading; and it says which sentence of it
       u.onstart = () => {
@@ -171,7 +172,7 @@ export function createAloud({ speech, Utterance, lang = 'en-GB', rate = () => 1,
     // some browsers never say that the voice has finished: never leave it marked for ever
     watchdog = timer.set(() => over(mine), speechWatchdogMs(lines.map((line) => line.sentence).join(' ')) / pace);
   };
-  const say = (words, what) => sayAll([{ words, about: what }]);
+  const say = (words, what, spoken) => sayAll([{ words, about: what }], spoken);
   return { say, sayAll, stop, get about() { return about; }, get sentences() { return saying.length; } };
 }
 
@@ -203,7 +204,7 @@ export function startAloud() {
     marks.set('aloud', new window.Highlight(range));
   };
   const aloud = createAloud({
-    speech, Utterance, lang: root.lang || 'en-GB', rate: () => rateOf(root.dataset.pace), onSentence: mark,
+    speech, Utterance, lang: () => root.lang || 'en-GB', rate: () => rateOf(root.dataset.pace), onSentence: mark,
     onChange: (block) => {
       for (const was of document.querySelectorAll('.is-aloud')) was.classList.remove('is-aloud');
       if (block === null && wholePage) { wholePage = false; label(); }
@@ -239,7 +240,7 @@ export function startAloud() {
   let was = on();
   addEventListener('comfort', () => {
     const now = on();
-    if (now && !was) { hush(); aloud.say('On. Press any words to hear them.', 'the choice'); } else if (!now) aloud.stop();
+    if (now && !was) { hush(); aloud.say('On. Press any words to hear them.', 'the choice', 'en-GB'); } else if (!now) aloud.stop();
     was = now;
   });
   addEventListener('pagehide', () => speech.cancel());   // a voice left talking carries on into the next page

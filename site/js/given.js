@@ -179,11 +179,32 @@ export const UNREAD_SAYS = [SAYS.video, SAYS.closed, SAYS.pdfLink];
 export const fewWords = (words) => String(words ?? '').trim().length <= ABOUT_MAX && !String(words ?? '').trim().includes('\n');
 
 /**
+ * `link` as it stood in a sentence, without the full stop, comma or bracket that is the sentence's own. A closing bracket the link opened itself
+ * stays: shared from a phone, Wikipedia's Mercury_(planet) lost its last letter, and its page would not load (24 Dec 2026).
+ */
+function linkAlone(link) {
+  const many = (one) => link.split(one).length - 1, over = { ')': many(')') - many('('), ']': many(']') - many('[') };   // how many close that never opened
+  let end = link.length;
+  for (; end > 0; end -= 1) {
+    const last = link[end - 1];
+    if (last in over ? (over[last] -= 1) < 0 : !/[.,;:!?'"]/.test(last)) break;
+  }
+  return link.slice(0, end);
+}
+
+const LINKS = /(https?:\/\/|\bwww\.)[^\s<>"]+/gi;
+
+/** The web addresses in some words, in the order they come. */
+export const linksAmong = (words) => (String(words ?? '').match(LINKS) ?? []).map(linkAlone);
+
+/** What is left of some words with the web addresses in them, and what stood round those, taken out. */
+export const besideLinks = (words) => String(words ?? '').replace(LINKS, (link) => ` ${link.slice(linkAlone(link).length)}`).replace(/\s+/g, ' ').trim();
+
+/**
  * What to say of the first web address in some words that Pixel Reel cannot read (linkSays),
  * or null: for a few words, every address in which is read.
  */
-export const linksSay = (words) => linkSays(words) ?? (String(words ?? '').match(/(https?:\/\/|\bwww\.)\S+/gi) ?? [])
-  .map((link) => linkSays(link.replace(/[.,;:!?)\]'"]+$/, ''))).find(Boolean) ?? null;
+export const linksSay = (words) => linkSays(words) ?? linksAmong(words).map((link) => linkSays(link)).find(Boolean) ?? null;
 
 /**
  * What the box says when everyone together has made as many reels as they may today (PIXELREEL_TRIES_PER_DAY, or a

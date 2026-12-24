@@ -14,7 +14,7 @@ description: How to delete your Pixel Reel account, in three steps, and what goe
 - **Your email address goes at once**, and so does the list of your reels.
 - **Your reels stay** at their own links. Want them gone too? Delete them first, under
   [Your reels](/yours).
-- **Two counts stay:** how many reels you made this month, and how many times you signed out.
+{{closepay}}- **Two counts stay:** how many reels you made this month, and how many times you signed out.
   They are under a code in place of your address, and neither says who you are.
 
 ## If you signed in with a company
