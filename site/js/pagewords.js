@@ -28,6 +28,28 @@ const INLINE = new Set(['a', 'abbr', 'acronym', 'b', 'bdi', 'bdo', 'big', 'cite'
 /** True for an element nobody looking at the page sees: what it holds is not what the page says (and may be there to be read by a machine alone). */
 const unseen = (attribs) => 'hidden' in attribs || attribs['aria-hidden'] === 'true' || /display\s*:\s*none|visibility\s*:\s*hidden/i.test(attribs.style ?? '');
 
+const RAISED = { 0: '\u2070', 1: '\u00b9', 2: '\u00b2', 3: '\u00b3', 4: '\u2074', 5: '\u2075', 6: '\u2076', 7: '\u2077', 8: '\u2078', 9: '\u2079', '+': '\u207a', '-': '\u207b', '\u2212': '\u207b', '\u2013': '\u207b' };
+/**
+ * Words that stand raised, as plain writing has them: a number in small raised figures, so that ten to the sixth is no 106, nor the year
+ * 1066 with a footnote after it 10661 (24 Dec 2026), and anything else ("th", "TM", "[1]") as it is.
+ */
+export const raised = (words) => (/^\s*(?:[-+\u2212\u2013]?\d+|[-+\u2212\u2013])\s*$/.test(words) ? [...words.trim()].map((one) => RAISED[one]).join('') : words);
+/** Words that stand crossed out, which whoever wrote them no longer says. */
+export const crossedOut = (words) => (words.trim() ? `${/^\s/.test(words) ? ' ' : ''}(crossed out: ${words.trim()})${/\s$/.test(words) ? ' ' : ''}` : words);
+const HELD = { sup: raised, s: crossedOut, strike: crossedOut, del: crossedOut };
+/** Whether an element's words are held apart until it ends (`held`: those round it): what is crossed out is so once, and a number in it may be raised. */
+const holds = (name, held) => Object.hasOwn(HELD, name) && !held.some(({ how }) => how === HELD[name] || how === raised);
+
+/** How a numbered list's items are marked: a list numbered in figures or letters says so, as the words may speak of "step 3"; any other's have a dash. */
+function markOf(list) {
+  if (!list || list.at === null) return '- ';
+  const at = list.at++;
+  return list.letters ? (at >= 1 && at <= 26 ? `${String.fromCharCode((list.letters === 'A' ? 64 : 96) + at)}. ` : '- ') : `${at}. `;
+}
+const listOf = (name, { type = '1', start = '1' }) => ({ name, at: name === 'ol' && /^[1aA]$/.test(type) && /^\d{1,6}$/.test(start) ? Number(start) : null, letters: /^[aA]$/.test(type) ? type : '' });
+/** A sum shown as a picture says what it is in words for whoever cannot see it, as Wikipedia's do: "{\\displaystyle x^{2}}". */
+const sumIn = (alt = '') => /^\{\\displaystyle\s*([^]{1,400})\}$/.exec(alt.trim())?.[1].trim();
+
 const tidy = (words) => words.replace(/\s+/g, ' ').trim();
 const count = (lines) => lines.reduce((sum, line) => sum + line.text.split(' ').length, 0);
 
@@ -46,15 +68,20 @@ function withoutMenus(lines) {
 /**
  * A reader of a page, told its elements as they open and close and the words between them, in the order they stand
  * (`open(name, attribs)` with the element's name in small letters, `text(words)`, `close(name)`); `done()` gives the
- * page's words: { title, text, signIn }, a line to a paragraph, a heading begun with "# ", a list's items with "- ", a
+ * page's words: { title, text, signIn }, a line to a paragraph, a heading begun with "# ", a list's items with "- " or their number, a
  * table's row on a line with bars between its cells. The page's own <main> or <article> where it has one with enough in
  * it, else all of it; without its menus, its footer, anything hidden, or its scripts. `signIn` says it asks for a
  * password. Throws TooDeep for a page whose elements stand deeper than DEEPEST.
  */
 export function pageReader() {
-  const opened = [], lines = [];
+  const opened = [], lines = [], lists = [], held = [];   // held: what is raised or crossed out, until it ends
   let signIn = false, begun = false, dropped = 0, main = 0, links = 0, now = '', linked = 0, mark = '', heading = '', named = '', inTitle = false;
+  const say = (words) => { if (held.length) held.at(-1).words += words; else now += words; };
+  const letGo = () => { const { how, words } = held.pop(); say(how(words)); };
   const end = () => {
+    const over = held.map(({ how }) => how);
+    while (held.length) letGo();
+    held.push(...over.map((how) => ({ how, words: '' })));   // crossed out over several lines is crossed out in each
     const text = tidy(now);
     if (/[\p{L}\p{N}]/u.test(text)) {
       lines.push({ text: `${mark}${text}`, main: main > 0, link: mark !== '# ' && linked >= text.replace(/\s/g, '').length });
@@ -67,25 +94,32 @@ export function pageReader() {
       if (opened.length >= DEEPEST) throw new TooDeep();
       const isMain = name === 'main' || name === 'article' || attribs.role === 'main';
       // a page's own heading is often in the <header> of its article; the website's is not in one
+      const sum = name === 'img' && !dropped ? sumIn(attribs.alt) : null;   // hidden from who has it read out, who has the sum itself
+      if (sum) { say(` ${sum} `); begun = true; }
       const drop = NEVER.has(name) || NEVER_ROLES.has(attribs.role) || (name === 'header' && !main) || (unseen(attribs) && name !== 'body' && name !== 'html');
-      const one = { name, drop, main: isMain, link: name === 'a', line: !INLINE.has(name) };
+      const one = { name, drop, main: isMain, link: name === 'a', line: !INLINE.has(name), held: !drop && !dropped && holds(name, held) };
       opened.push(one);
       if (name === 'input' && attribs.type === 'password') signIn = true;
       if (name === 'meta' && /^(og:title)$/i.test(attribs.property ?? '')) named ||= tidy(attribs.content ?? '');
       if (name === 'title' && !dropped) inTitle = true;
-      if (drop) { if (!dropped) end(); dropped++; }
+      if (drop) { if (!dropped && one.line) end(); dropped++; }
       if (dropped) return;
-      if (name === 'td' || name === 'th') { if (begun) now += ' | '; return; }
+      if (name === 'td' || name === 'th') { if (begun) say(' | '); return; }
       if (one.line) end();
       if (isMain) main++;
       if (one.link) links++;
+      if (one.held) held.push({ how: HELD[name], words: '' });
+      if (name === 'ol' || name === 'ul') lists.push(listOf(name, attribs));
       if (/^h[1-6]$/.test(name)) mark = '# ';
-      else if (name === 'li') mark = '- ';
+      else if (name === 'li') {
+        if (lists.length && lists.at(-1).at !== null && /^\d{1,6}$/.test(attribs.value ?? '')) lists.at(-1).at = Number(attribs.value);
+        mark = markOf(lists.at(-1));
+      }
     },
     text(words) {
       if (inTitle) { heading += words; return; }
       if (dropped) return;
-      now += words;
+      say(words);
       begun ||= /\S/.test(words);
       if (links) linked += words.replace(/\s/g, '').length;
     },
@@ -94,7 +128,9 @@ export function pageReader() {
       if (name === 'title') inTitle = false;
       if (one.drop) { dropped--; return; }
       if (dropped || name === 'td' || name === 'th') return;
+      if (one.held) letGo();
       if (one.line) end();
+      if (name === 'ol' || name === 'ul') lists.pop();
       if (name === 'li' || /^h[1-6]$/.test(name)) mark = '';
       if (one.main) main--;
       if (one.link) links--;

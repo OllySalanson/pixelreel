@@ -726,6 +726,15 @@ describe('the writer', () => {
     assert.deepEqual(said.map((line) => line.split(',')[0]), ['try: notes with a docx', 'try: next with a docx']);
   });
 
+  it('is told where a picture stood in a Word document that was not read, and only then', async () => {
+    const client = fakeClient(...Array.from({ length: 3 }, () => reply(JSON.stringify(tea)))), write = createWriter({ client }), text = `Dear Sam, here it is.\n${PICTURE_HERE}\nYours, Jo`;
+    await write({ kind: 'notes', notes: ['What does it say?'], file: { kind: 'docx', text } });
+    await write({ kind: 'text', text, word: true });
+    await write({ kind: 'text', text: 'Dear Sam, here it is.', word: true });
+    const told = client.asked.map((request) => JSON.stringify(request.messages[0].content).includes('the pictures in the document could not be read'));
+    assert.deepEqual(told, [true, true, false]);
+  });
+
   it('has Claude write the reel in the language that was asked for', async () => {
     const french = { ...tea, title: 'Le thé', language: 'french', narrator: 'peter' };
     const client = fakeClient(reply(JSON.stringify(french)), reply(JSON.stringify(tea))), said = [];

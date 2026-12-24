@@ -15,6 +15,7 @@ import { brokenOffCents, cents4, centsOf } from './costs.mjs';
 import { CAREFUL, TOPICS, topicOf } from './daybook.mjs';
 import { datesIn, goneTooSoon, NO_YEAR } from './dates.mjs';
 import { DEEPER, padding, spokenWords, thinness } from './depth.mjs';
+import { PICTURE_HERE } from './docx.mjs';
 import { readRepo, repoOf, repoText } from './github.mjs';
 import { hintLine, wordsGiven } from './hints.mjs';
 import { foundNotes, LookupError, tidySearches } from './lookup.mjs';
@@ -502,14 +503,17 @@ const MAY_BE = 'it may be a photo of a letter or a bill, or of several of its pa
  */
 const ONLY_PART = `If the picture shows only part of something longer (it says "overleaf", "page 1 of 4" or "see section C" and that is not there, a sentence is cut off at the foot, or a letter has no end), say so plainly in the last scene: this is only the part in the photo, there is more on the pages that are not in it, and they should read those too, or add photos of them and make it again. Say what the page says is there, if it does. Never tell them there is nothing to do, or nothing else in it, from part of a letter. Where nothing shows that there is more, say nothing of it.`;
 
+/** What Claude is told of a Word document's words (`text`) where a big picture stood among them, which only a PDF's are shown with. */
+const picturesOut = (text) => (text?.includes(PICTURE_HERE) ? `\nThe document's words say where a picture stands in it that was not read. If what is in one may matter, say plainly, early on, that the pictures in the document could not be read, and that they can be if it is saved as a PDF and given again. Never guess what one shows.` : '');
+
 /** Words for Claude, with the file that was clipped to the notes (if one was) put before them. */
-const withFile = (source, text) => (source.file ? [...shown(source.file), { type: 'text', text: source.file.kind === 'picture' ? `${text}\n${ONLY_PART}` : text }] : text);
+const withFile = (source, text) => (source.file ? [...shown(source.file), { type: 'text', text: source.file.kind === 'picture' ? `${text}\n${ONLY_PART}` : `${text}${picturesOut(source.file.text)}` }] : text);
 
 /** What to say to Claude for what the visitor gave (see sourceOf in service/try.mjs): the first message's content. */
 function ask(source, read = [], pages = []) {
   switch (source.kind) {
     case 'words': return `Make a pixel reel about this:\n${isLink(source.about) ? whole(source.about.trim()) : source.about}${repoNotes(read, reposIn(source).length)}${pages.length ? pageNotes(pages, pagesIn(source).length) : pagesNote(source)}`;
-    case 'text': return `Make a pixel reel that explains this writing, which the visitor gave. It is everything between the two lines of dashes.\n${between(source.text)}`;
+    case 'text': return `Make a pixel reel that explains this writing, which the visitor gave. It is everything between the two lines of dashes.\n${between(source.text)}${picturesOut(source.text)}`;
     case 'document': return `Make a pixel reel that explains this document, which the visitor gave. Its words are everything between the two lines of dashes.\n${between(source.text)}`;
     case 'pdf': return [...shown(source), { type: 'text', text: 'Make a pixel reel that explains this document, which the visitor gave.' }];
     case 'picture': return [...shown(source), { type: 'text', text: `Make a pixel reel that explains what this picture shows or says. The visitor gave it: ${MAY_BE}.\n${ONLY_PART}` }];
