@@ -155,6 +155,11 @@ describe('a Word document', () => {
     const letter = docx(para('Pay by Friday.'), { 'word/header1.xml': part(['Acme Ltd', 'FINAL NOTICE']), 'word/header2.xml': part(['Acme Ltd', 'FINAL NOTICE']), 'word/header3.xml': part(['']), 'word/footer1.xml': part(['Call 01273 000000']), 'word/footnotes.xml': part(['Unless you have paid.']) });
     assert.equal(wordsOfDocx(letter), '(At the top of its pages: Acme Ltd | FINAL NOTICE)\nPay by Friday.\n(At the foot of its pages: Call 01273 000000)\n(Its notes: Unless you have paid.)');
     assert.equal(wordsOfDocx(docx('<w:p/>', { 'word/header1.xml': part(['Acme Ltd']) })), '', 'no words of its own');
+    // an appointment typed at the top of an otherwise empty page was told that it had no words in it (24 Dec 2026)
+    const typed = ['Northway Clinic', 'Your appointment has moved to Tuesday 6 January at 9:30.'], long = Array.from({ length: 90 }, (_, i) => `This is line ${i} of a letter kept at the top.`);
+    assert.equal(wordsOfDocx(docx('<w:p/>', { 'word/header1.xml': part(typed), 'word/header2.xml': part(typed), 'word/footer1.xml': part(['Call 01273 000000']) })), `${typed.join('\n')}\nCall 01273 000000`, 'it is the letter');
+    assert.equal(wordsOfDocx(docx('<w:p/>', { 'word/header1.xml': part(long) })), long.join('\n'), 'all of it, however long');
+    assert.equal(wordsOfDocx(docx('<w:p><w:r><w:drawing/></w:r></w:p>', { 'word/header1.xml': part(typed) })), '', 'but over a scanned page it is only the paper, and that page is what could not be read');
     assert.equal(wordsOfDocx(docx(para('Hello'), { 'word/header1.xml': ' '.repeat(LIST_MAX + 1), 'word/footer1.xml': '<w:p' })), 'Hello', 'one that cannot be read is left out, and the letter is read');
   });
 
