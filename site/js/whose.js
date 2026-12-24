@@ -162,7 +162,7 @@ export function endsInCode(text) {
 
 const TITLE = /^(?:m[rs]|mrs|mlss|miss|mx|messrs|dr|rev|revd|prof|professor|sir|dame|lady|lord|master|cllr)\b[.,]?(?:\s*(?:&|and)\s*(?:m[rs]|mrs|miss|dr)\b\.?)?\s+[a-z]/i;
 /** Somebody who is not named: nothing to black out after "Dear", though the address under it is still theirs. */
-const NOBODY = /^(?:sirs?|madam|sir ?(?:or|\/) ?madam|customers?|residents?|tenants?|occupiers?|householders?|parents?|carers?|guardians?|colleagues?|members?|friends?|neighbours?|all|student|patient|account holder|bill payer|voter|elector)\b/i;
+const NOBODY = /^(?:sirs?|madam|sir ?(?:or|\/) ?madam|customers?|residents?|tenants?|occupiers?|householders?|parents?|carers?|guardians?|colleagues?|members?|friends?|neighbours?|all|student|patient|account holder|bill payer|voter|elector|(?:registered |vehicle |pet )?(?:keeper|owner)|(?:valued|policy|card).?(?:customer|holder)|there|everyone)\b/i;
 const TO_SOMEBODY = /^(?:the |to the |to |fao |c\/o |care of )?(?:occupiers?|residents?|householder|parents?|guardians?|carers?|legal|personal representative|executors?|estate|tenants?|bill payer)\b/i;
 /** Words of an office, a shop or a place, and not of somebody's home. */
 const OFFICE = /\b(?:council|office|offices|department|dept|centre|trust|hospital|bank|ltd|limited|plc|llp|services?|team|agency|authority|surgery|school|academy|college|university|association|society|group|insurance|solicitors|pensions?|energy|water|revenue|registry|court service|county court|magistrates|ministry|directorate|unit|clinic|practice|lettings|estates|parking|enforcement|recovery|collections|company|partnership|foundation|charity|church hall|village hall|town hall|civic|committee|pub|inn|restaurant|box \d|freepost|tel|telephone|phone|fax|email|open|www)\b|www\.|@|\.(?:co|gov|org|com)\b/i;
@@ -171,9 +171,10 @@ const NAMED = /^[a-z][a-z /'&.-]{1,28}:|^(?:our|your) ref|^ref\b|^date\b|^(?:acc
 const plain = (text) => text.toLowerCase().replace(/[^a-z]+/g, ' ').trim().split(' ').filter((one) => one.length > 2);
 /** Whether two words are one, but for a letter read wrong in a longer one. */
 const same = (a, b) => a === b || (a.length > 4 && a.length === b.length && [...a].filter((one, i) => one !== b[i]).length === 1);
-const greets = (text) => /^.?(?:dear|bear|oear|deor|doar|dcar|dea[a-z])\s+\S/i.test(text) && !/^dear[a-z]/i.test(text);
-/** A line that is somebody's name, by itself: two to four words with no figure in them, and no office's. */
-const isName = (text) => TITLE.test(text) || (/^[A-Z][\w'.-]*(?: [A-Z&][\w'.-]*){1,3}$/.test(text) && !/\d/.test(text) && !OFFICE.test(text) && !/^(?:the|our|your|this|all|how|what|when|why|dear|yours|thank|total|please)\b/i.test(text));
+const greets = (text) => /^.?(?:dear|bear|oear|deor|doar|dcar|dea[a-z]|hello|hi)\s+\S/i.test(text) && !/^dear[a-z]/i.test(text);
+const ROAD = /\b(?:road|street|lane|avenue|close|drive|way|crescent|gardens|terrace|place|court|grove|house|square|row|mews|walk|parade|lodge|cottage|farm|buildings?|floor|park|estate)$/i;
+/** A line that is somebody's name, by itself: two to four words with no figure in them, no office's and no road's. */
+const isName = (text) => TITLE.test(text) || (/^[A-Z][\w'.-]*(?: [A-Z&][\w'.-]*){1,3}$/.test(text) && !/\d/.test(text) && !OFFICE.test(text) && !ROAD.test(text) && !/^(?:the|our|your|this|all|how|what|when|why|dear|yours|thank|total|please)\b/i.test(text));
 
 /**
  * What to black out on a page of `lines` (linesIn), each with its `text`, and `at`, where each of its letters is: the bars, { left, right, top, bottom } in the straight page,
@@ -182,11 +183,15 @@ const isName = (text) => TITLE.test(text) || (/^[A-Z][\w'.-]*(?: [A-Z&][\w'.-]*)
 export function whoseOf(lines) {
   const read = lines.filter(({ text }) => text), dears = read.filter(({ text }) => greets(text)), called = new Set();
   const dear = dears.map((line) => { const who = line.text.replace(/^\S+\s+/, ''), of = NOBODY.test(who) ? / of (?=\S)/.exec(who) : null; return { line, who: of ? who.slice(of.index + 4) : who }; }).filter(({ who }) => !NOBODY.test(who));
-  for (const { who } of dear) for (const word of plain(who.replace(TITLE, (all) => all.slice(-1)))) called.add(word);
+  // the last word of a name with a title, and every word of one without: "Dear Mrs Pemberton", "Dear Dilys"
+  for (const { who } of dear) {
+    const each = who.replace(/[.,!:]+$/, '').split(/ (?:&|and) /), titled = each.filter((one) => TITLE.test(one));
+    for (const one of titled.length ? titled.map((all) => all.split(' ').at(-1)) : each) for (const word of one.match(/[A-Z][\w'-]{2,}/g) ?? []) called.add(plain(word).join(''));
+  }
   /** The line straight over `line`, as tall as it, that begins where it does. */
   const over = (line) => read.filter((one) => { const up = line.bottom - one.bottom; return one !== line && up > line.em * 0.7 && up < line.em * 2.2 && Math.abs(one.left - line.left) < line.em * 0.9 && one.em / line.em > 0.72 && one.em / line.em < 1.4; }).sort((a, b) => b.bottom - a.bottom)[0] ?? null;
-  const theirs = (block) => block.some(({ text }) => plain(text).some((word) => [...called].some((one) => same(one, word))));
-  const taken = new Set(), address = [];
+  const theirs = (block) => block.some(({ text }) => text.split(' ').some((word) => /[A-Z]/.test(word) && [...called].some((one) => same(one, plain(word).join('')))));
+  const taken = new Set(dear.map(({ line }) => line)), address = [];
   const take = (block) => { for (const line of block) if (!taken.has(line)) { taken.add(line); address.push(line); } };
   for (const end of read) {
     if (!endsInCode(end.text) || OFFICE.test(end.text)) continue;
@@ -199,10 +204,10 @@ export function whoseOf(lines) {
       block.unshift(up);
     }
     // it begins with the name: what stands over that is a reference, or "Private and confidential"
-    const name = block.findIndex(({ text }) => TITLE.test(text) || TO_SOMEBODY.test(text)), known = theirs(block), first = name >= 0 ? name : block.findIndex(({ text }) => !NAMED.test(text) && isName(text));
+    const name = block.findIndex((line) => TITLE.test(line.text) || TO_SOMEBODY.test(line.text) || theirs([line])), first = name >= 0 ? name : block.findIndex(({ text }) => !NAMED.test(text) && isName(text));
     const own = first >= 0 ? block.slice(first) : block;
     if (own.length < 2) continue;
-    if (name >= 0 || known || (first >= 0 && !own.some(({ text }) => OFFICE.test(text)))) take(own);
+    if (name >= 0 || (first >= 0 && !own.some(({ text }) => OFFICE.test(text)))) take(own);
   }
   // no postcode, or one that could not be read: a name with its title, and the short lines under it
   if (!address.length) for (const top of read) {
@@ -216,8 +221,18 @@ export function whoseOf(lines) {
     if (block.length >= 3 && (theirs([top]) || dears.length)) { take(block); break; }
   }
   if (!address.length && !dear.length) return null;
+  // and the same name again wherever else a short line has it: on a slip to send back, over a table
+  for (const { text } of address) if (TITLE.test(text)) called.add(plain(text.split(' ').at(-1)).join(''));
+  const again = read.filter((line) => !taken.has(line)).flatMap((line) => {
+    const words = line.text.split(' '), last = words.findLastIndex((word) => /[A-Z]/.test(word) && [...called].some((one) => same(one, plain(word.replace(/['’]s\b/, '')).join(''))));
+    if (last < 0) return [];
+    let first = last;
+    while (first > 0 && last - first < 4 && /^[A-Z][\w.'-]*$|^(?:&|and)$/.test(words[first - 1])) first--;
+    const count = (n) => words.slice(0, n).join('').length, { at = [] } = line;
+    return [{ ...line, left: first ? at[count(first)] ?? line.left : line.left, right: last < words.length - 1 ? at[count(last + 1)] - line.em * 0.4 || line.right : line.right }];
+  });
   const bar = ({ left, right, top, bottom, em }) => ({ left: left - em * 0.25, right: right + em * 0.25, top: Math.min(top, bottom - em * 0.8) - em * 0.12, bottom: bottom + em * 0.3 });
-  return { address: address.sort((a, b) => a.top - b.top).map(bar), dear: dear.map(({ line, who }) => bar({ ...line, left: line.at?.[line.at.length - who.replace(/ /g, '').length] ?? line.left + (line.right - line.left) * (1 - who.length / line.text.length) })) };
+  return { address: [...address, ...again].sort((a, b) => a.top - b.top).map(bar), dear: dear.map(({ line, who }) => bar({ ...line, left: line.at?.[line.at.length - who.replace(/ /g, '').length] ?? line.left + (line.right - line.left) * (1 - who.length / line.text.length) })) };
 }
 
 /** How wide a line may be, in letters' sizes, and still be read: a name or an address is short. */
