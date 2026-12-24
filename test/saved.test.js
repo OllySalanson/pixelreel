@@ -654,6 +654,21 @@ describe('the things to try, kept ready', () => {
     assert.equal(asked, 2);
   });
 
+  it('of something given, is a danger where Claude says so, or where the plain words do of what it called ordinary, and never in place of somebody being hurt', async () => {
+    let says = null;
+    const { reels, server } = service('danger', { general: () => false, momentOf: async () => says }), local = await listening(server), told = [];
+    for (const [claude, words] of [['danger', 'Everyone must leave the flats today.'], ['ordinary', 'Your street has a gas leak. Open the windows and leave your home now.'], ['ordinary', 'Your gas bill is ready.'], [null, 'Your street has a gas leak. Leave your home now.'], ['danger', 'Your uncle hits you. There is a gas leak.']]) {
+      says = null;
+      const { id } = await (await tryWith(local, { notes: ['how do trams work'] })).json();
+      await server.written();
+      await reels.idle();
+      says = claude;
+      await reels.judge(id, 'made', words, { given: true });
+      told.push((await reels.status(id)).momentMade ?? null);
+    }
+    assert.deepEqual(told, ['danger', 'danger', 'ordinary', null, 'child']);
+  });
+
   it('is asked of Claude again as its page asks, for as long as Claude is away, after twice as long each time, and never again once it is said', async () => {
     let clock = Date.UTC(2026, 11, 24, 12), asked = 0, away = true;
     const { reels, server } = service('away', { general: () => false, momentOf: async () => { asked++; return away ? null : 'died'; } }), local = await listening(server);

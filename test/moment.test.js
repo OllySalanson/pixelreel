@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { createMoment, EVERYDAY, filmTrouble, isFine, makersMoment, mayName, momentAsk, MOMENT_WORDS, ORDINARY, putsAway, reelsMoment } from '../service/moment.mjs';
+import { ASK_FILM, ASK_MOMENT, createMoment, DANGER, EVERYDAY, filmTrouble, isFine, makersMoment, mayName, momentAsk, MOMENT_WORDS, ORDINARY, putsAway, reelsMoment } from '../service/moment.mjs';
 import { Reels, wordsOfReel } from '../service/reels.mjs';
 import { YOU } from '../site/js/looks.js';
 import { showOf, youIn } from '../site/js/reels.js';
@@ -81,6 +81,25 @@ describe('what a reel that may not play is without, wherever it is watched', () 
     const troubled = (status) => reels.troubled({ id: 'a', ...status });
     assert.ok(troubled({ momentAsked: 'child' }) && troubled({ momentAsked: ORDINARY, momentMade: 'died' }));
     assert.ok(!troubled({}) && !troubled({ momentAsked: ORDINARY, momentMade: ORDINARY }) && !troubled({ momentAsked: EVERYDAY }));
+  });
+});
+
+describe("a danger that the film of a letter tells of", () => {
+  it('may be said by Claude of a film of something given alone, and never of what somebody typed', async () => {
+    const asked = [], momentOf = createMoment({ client: claude({ moment: DANGER }, asked) }), kinds = (n) => asked[n].output_config.format.schema.properties.moment.enum;
+    assert.equal(await momentOf('Your street has a gas leak.', { made: true, given: true }), DANGER);
+    assert.deepEqual([asked[0].system, kinds(0).includes(DANGER)], [ASK_FILM, true]);
+    for (const how of [{}, { given: true }, { made: true }]) assert.equal(await momentOf('Your street has a gas leak.', how), null);
+    assert.ok(asked.slice(1).every(({ system }, i) => system === ASK_MOMENT && !kinds(i + 1).includes(DANGER)));
+    assert.equal(ASK_FILM.length - ASK_MOMENT.length > 300 && ASK_FILM.includes('\n- danger: ') && ASK_FILM.includes('\n- worry: '), true);
+    assert.ok(!ASK_MOMENT.includes('- danger'));
+  });
+
+  it('is told to whoever watches it, and its reel stays on the list, but for somebody\'s own trouble', () => {
+    const photo = { from: { what: 'picture' } };
+    assert.deepEqual([reelsMoment(DANGER), makersMoment({ made: DANGER }, photo), makersMoment({ asked: 'unsure', made: DANGER }, photo), makersMoment({ asked: 'child', made: DANGER }, photo)], [DANGER, DANGER, DANGER, 'child']);
+    assert.equal(putsAway(['can you read this for me'], { asked: 'unsure', made: DANGER }, photo), false);
+    assert.equal(putsAway([], { made: 'home' }, photo), true);
   });
 });
 

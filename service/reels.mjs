@@ -20,7 +20,7 @@ import { laidOut, layoutInShort, roomFor, stepInWords } from './layout.mjs';
 import { DRAW } from './drawer.mjs';
 import { withWords } from './facts.mjs';
 import { helpAsked, helpKept } from './official.mjs';
-import { filmTrouble, isFine, wasGiven } from './moment.mjs';
+import { DANGER, filmTrouble, isFine, wasGiven } from './moment.mjs';
 import { WONT_SAYS } from './try.mjs';
 import { matchedIn } from './match.mjs';
 import { REACHES } from './reach.mjs';
@@ -37,7 +37,8 @@ import { countWords, narrationMs, timeline } from '../src/timing.js';
 import { checkedLine, checkedOf } from '../site/js/checked.js';
 import { sentencesOf } from '../site/js/follow.js';
 import { NOTE_MAX, noteFits } from '../site/js/given.js';
-import { KINDS, reelTrouble, troubleIn } from '../site/js/trouble.js';
+import { filmDanger } from '../site/js/danger.js';
+import { goesAway, KINDS, reelTrouble, troubleIn } from '../site/js/trouble.js';
 import { frameLayout } from '../scripts/video.mjs';
 
 /** The pictures there were not yet when the cards were all there was (PIXELREEL_PICTURES=cards): the stage, and those that came after it. */
@@ -1223,8 +1224,13 @@ export class Reels {
    */
   judge(id, by, words, { free = false, given = false } = {}) {
     return this.askOnce(id, by, async () => {
-      let said = this.momentOf ? await this.momentOf(words, { made: by === 'made', free }) : null;
-      if (given && this.momentOf && !KINDS.includes(said)) said = filmTrouble(words) ?? said;
+      let said = this.momentOf ? await this.momentOf(words, { made: by === 'made', given, free }) : null;
+      if (given && this.momentOf && !KINDS.includes(said)) {
+        // a danger is one where Claude says so, or the plain words do of what it called ordinary. Told to leave at once is then no home lost, and somebody being hurt is heard all the same
+        if (said && filmDanger({ scenes: [{ say: words }] })) said = DANGER;
+        const rule = filmTrouble(words);
+        if (rule && (said !== DANGER || goesAway(rule, true))) said = rule;
+      }
       if (said) await this.tellMoment(id, by, said);
     });
   }
