@@ -2,7 +2,7 @@
 // what each complained of, whether anything is wider than the screen or missing, and the site's own two checks
 // (site-fit.js, site-press.js) on each. The line at the end of the terms that says who sells is hidden before its
 // picture is taken: what a visit brings back is public.
-/* global document, getComputedStyle, innerHeight, innerWidth, scrollTo, scrollY */
+/* global document, getComputedStyle, innerHeight, innerWidth, screen, scrollTo, scrollY */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { chromium, devices } from 'playwright';
 import { keeps } from './once.mjs';
@@ -48,7 +48,7 @@ async function look(size, name, path, signedIn = false, staged = false) {
   if (name === 'paid') await page.waitForFunction(() => document.getElementById('just-paid-has')?.textContent, null, { timeout: 15_000 }).catch(() => said.push('what was paid was never said'));
   const seen = await page.evaluate(() => {
     for (const who of document.querySelectorAll('[data-nosnippet]')) who.textContent = 'Name and address.';
-    const wide = document.documentElement.scrollWidth - innerWidth;
+    const wide = document.documentElement.scrollWidth - Math.min(innerWidth, screen.width);   // a phone's innerWidth grows with a page too wide for it
     const lost = [...document.images].filter((img) => img.complete && !img.naturalWidth && img.offsetWidth).map((img) => img.getAttribute('src'));
     return { title: document.title, high: document.documentElement.scrollHeight, wide, lost, robots: document.querySelector('meta[name="robots"]')?.content, name: /oliver|salanson/i.test(document.body.innerText) };
   });
