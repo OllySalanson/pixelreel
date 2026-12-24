@@ -1258,11 +1258,12 @@ describe('the website with the front door on', () => {
   function accountPage(answer, { online = true, cloudflare = true, seen = null, session = new Map(), hash = '', reels = [], userAgent = '' } = {}) {
     const html = sitePage('home', 'https://reels.example', { door: { ...door, free: { most: 5, period: 'month' } }, values: { here: 'on' } });
     const dialogTag = /<dialog class="comfort account" id="account"[^>]*>/.exec(html)[0];
+    const brought = [];   // what was brought into sight, by its id
     const handlers = new Map();
     const element = (id) => ({
       id, hidden: false, textContent: '', value: '', open: false, dataset: {},
       addEventListener(type, handler) { handlers.set(`${id} ${type}`, handler); },
-      focus() { globalThis.document.activeElement = this; }, select() {}, showModal() { this.open = true; },
+      focus() { globalThis.document.activeElement = this; }, select() {}, showModal() { this.open = true; }, scrollIntoView() { brought.push(id); },
       close() { this.open = false; handlers.get(`${id} close`)?.(); },
       querySelector: () => element(`${id} button`)
     });
@@ -1322,7 +1323,7 @@ describe('the website with the front door on', () => {
     const shownIn = () => globalThis.document.documentElement.dataset.account;
     // something another tab did: `key` changed in localStorage, as the browser tells every other tab
     const elsewhere = async (key) => { handlers.get('window storage')?.({ key }); await new Promise((done) => setTimeout(done, 10)); };
-    return { elements, keys, asked, bodies, fired, press, put, body, shownIn, stored, session, addresses, handles: (what) => handlers.has(what), elsewhere, says: elements.get('account-says') };
+    return { brought, elements, keys, asked, bodies, fired, press, put, body, shownIn, stored, session, addresses, handles: (what) => handlers.has(what), elsewhere, says: elements.get('account-says') };
   }
   const signedInAnswer = (path) => {
     if (path === '/account/in') return Response.json({ signedIn: true, email: 'jo@example.org' });
@@ -1852,15 +1853,13 @@ describe('the website with the front door on', () => {
       assert.equal(reloaded.elements.get('account').open, true, 'the panel is open again');
       assert.equal(reloaded.elements.get('account-number').hidden, false, 'on the number');
       assert.equal(reloaded.says.textContent, 'Sent to jo@example.org');
-      let brought = 0;
-      reloaded.elements.get('account-number button').scrollIntoView = () => { brought += 1; };
       reloaded.elements.get('account-digits').value = '12345';
       await reloaded.press('account-digits', 'input');
-      assert.equal(brought, 0);
+      assert.deepEqual(reloaded.brought, []);
       reloaded.elements.get('account-digits').value = ' 123 456\n';   // as an email's number is pasted: in a box of six letters it lost its last digit, and was called wrong (fresh eyes 8, 23 Dec 2026)
       await reloaded.press('account-digits', 'input');
       assert.equal(reloaded.elements.get('account-digits').value, '123456');
-      assert.equal(brought, 1, 'all of it in, Sign in is brought from under a small phone\'s number pad');
+      assert.deepEqual(reloaded.brought, ['account-number button'], 'all of it in, Sign in is brought from under a small phone\'s number pad');
       await reloaded.press('account-number', 'submit');
       assert.deepEqual(reloaded.bodies.find(([path]) => path === '/account/in')[1], { email: 'jo@example.org', number: '123456' });
       assert.deepEqual([reloaded.fired, reloaded.elements.get('account').open], [[{ signedIn: true, here: true }], false], 'signed in');
