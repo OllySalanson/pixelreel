@@ -1013,14 +1013,15 @@ export class ReelPlayer {
     if (this.nextRests(state)) this.nextKey.setAttribute('aria-disabled', 'true');
     else this.nextKey.removeAttribute('aria-disabled');
     const big = this.intro || (state.ended && !this.end);   // at the end, the page's own offer stands in for "Play again"
+    // while the page's own offer is over the last picture: its gold (Send it, Make your own, the next one) is the one
+    // to press, and a gold Again under it had Mia ask "which one?" and read as "make again" (flow rounds 1216f and 1216g)
+    // Before the focus is moved, as it is what shows the keys, or hides them under the end's questions (takeTurn)
+    this.root.classList.toggle('end-shown', Boolean(this.end) && state.ended);
     this.keepKeys(big, state.ended);
     this.big.hidden = !big;
     this.root.classList.toggle('big-shown', !this.big.hidden);   // the Play key under the picture is plain then: one gold Play at a time
     this.big.lastElementChild.textContent = state.ended ? 'Play again' : 'Play';
     if (this.end) this.end.hidden = !state.ended;
-    // and while the page's own offer is over the last picture: its gold (Send it, Make your own, the next one) is the one
-    // to press, and a gold Again under it had Mia ask "which one?" and read as "make again" (flow rounds 1216f and 1216g)
-    this.root.classList.toggle('end-shown', Boolean(this.end) && state.ended);
     if (this.then) this.then.hidden = !(big && state.ended);
     this.markEndOver();
     this.placeThen();
@@ -1077,7 +1078,9 @@ export class ReelPlayer {
    */
   keepKeys(bigStays, endStays) {
     const at = document.activeElement, going = (el, stays) => !stays && el?.contains(at);
-    if (going(this.big, bigStays) || going(this.end, endStays) || going(this.then, endStays)) this.playKey.focus({ preventScroll: true });
+    if (going(this.big, bigStays) || going(this.end, endStays) || going(this.then, endStays) || going(this.turn, endStays)) this.playKey.focus({ preventScroll: true });
+    // and the other way, as the end's questions take the keys' place: to the one that does what the key did
+    if (endStays && this.turn && this.playKey.parentElement.contains(at)) this.turn.querySelector('[data-again]').focus({ preventScroll: true });
   }
 
   /**
@@ -1104,6 +1107,19 @@ export class ReelPlayer {
   }
 
   /**
+   * Has `turn` (.reel-turn, watch.js) stand in the place of the words and the keys, and in their room, while the end is shown: what
+   * whoever was sent the reel is asked, under everybody in it back on for a bow.
+   */
+  takeTurn(turn) {
+    this.turn = turn;
+    this.playKey.parentElement.after(turn);
+    this.root.classList.add('has-turn');
+    turn.hidden = false;
+    turn.querySelector('[data-again]').addEventListener('click', () => this.start());
+    this.markEndOver();
+  }
+
+  /**
    * Marks the player when what the page offers at the end is taller than the picture, and
    * each of the title, the words and the buttons that it then lies over, so that those are
    * hidden rather than cut through by its edge. Those it does not reach stay where they are,
@@ -1111,6 +1127,9 @@ export class ReelPlayer {
    *
    * Its Play again is there only where it lies over the buttons ("keys-under"): elsewhere
    * the button that played the reel says Again just under it, and the two did the same.
+   *
+   * With questions of its own under the picture (takeTurn), nothing lies over them: what does not fit over the picture goes in with
+   * them ("end-below"), and everybody in it has the picture to themselves.
    */
   markEndOver() {
     if (!this.end) return;
@@ -1124,7 +1143,7 @@ export class ReelPlayer {
       if (over) end.style.minHeight = `${this.seek.getBoundingClientRect().bottom - screen.getBoundingClientRect().top}px`;
       return over ? end.getBoundingClientRect().bottom : -Infinity;
     };
-    for (const mark of ['keys-under', 'end-over', 'end-plain']) this.root.classList.toggle(mark, false);
+    for (const mark of ['keys-under', 'end-over', 'end-plain', 'end-below']) this.root.classList.toggle(mark, false);
     // buttons too tall for the room its picture has for them (show.after.room), as with the biggest letters on a phone, or
     // reaching the full screen key: a plain card, as with no picture of its own
     if (this.show?.after) {
@@ -1133,6 +1152,10 @@ export class ReelPlayer {
       this.root.classList.toggle('end-plain', row.offsetHeight > picture * this.show.after.room || [...row.children].some((button) => touches(button.getBoundingClientRect())));
     }
     let reach = measure();
+    if (this.turn && ['end-over', 'end-plain'].some((mark) => this.root.classList.contains(mark))) {
+      for (const [mark, on] of [['end-over', false], ['end-plain', false], ['end-below', true]]) this.root.classList.toggle(mark, on);
+      reach = -Infinity;
+    }
     // only what is under the picture: on a short screen the words and the buttons are beside it (site.css, data-short)
     const right = screen.getBoundingClientRect().right;
     const under = (part) => { const box = part.getBoundingClientRect(); return box.top < reach && box.left < right - 1; };
