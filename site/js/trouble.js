@@ -427,7 +427,7 @@ const SAYS_FEAR = new RegExp(`\\b(?:${[
 /** What a child says over or under a letter that promises nobody will be left out, and may say no more than that: "not true for us", "But I will be, like always". */
 const DENIES = /\b(?:lies?|liars?|lying|(?:not|never|isn'?t|aint) (?:\w+ )?true|untrue|yeah,? right|as if|(?:they|you|we) (?:never|always) (?:do|are|is)|not (?:for )?(?:me|us|him|her)|(?:but|except|only) (?:me|us|him|her|i|we)|(?:i|we) (?:am|are|was|were|will be|always (?:am|are))(?=[,.!?]| always| every| again|$)|no more)\b/i;
 /** Whether a line beside a paste, or by itself in the middle of one, is of somebody who may want to talk: of themselves, or, beside an office's `letter`, of anybody. Not what is played, or said for fun, nor a line of a story. */
-const mayTalk = (line, letter = false) => { const said = mended(line); return SAYS_FEAR.test(line.replace(/[\u2019\u2018]/g, "'")) && (letter || OF_THEM.test(line)) && !SPEECH.test(line) && !isTold(said) && !PLAYED.test(said) && !FOR_FUN.test(said); };
+const mayTalk = (line, letter = false) => { if (!SAYS_FEAR.test(line.replace(/[\u2019\u2018]/g, "'")) || !(letter || OF_THEM.test(line)) || SPEECH.test(line)) return false; const said = mended(line); return !isTold(said) && !PLAYED.test(said) && !FOR_FUN.test(said); };
 /** The trouble that is told in a line of somebody's own beside something longer, or in the middle of it, each heard as it is when it is typed alone. */
 function troubleBeside(words, tidy) {
   const { near, alone, among, told } = besides(words);
@@ -451,10 +451,20 @@ const TITLED = /^[A-Z][\w'\u2019-]*(?: (?:[A-Z][\w'\u2019-]*|of|and|the|for|&)){
  * over a school's letter everyday, as nearly all of it was. Those over it and under it that are no heading, and any in the middle that a rule hears, in a story too.
  */
 export function saidBeside(words) {
+  const steps = readBeside(words);
+  for (;;) { const { done, value } = steps.next(); if (done) return value; }
+}
+/** The same, a line at a time, for whoever has others waiting (service/moment.mjs): a page of sixty thousand letters took one and a half to five seconds to read, and every visitor stood behind it (24 Dec 2026). */
+export function* readBeside(words) {
   const { near, alone, among } = besides(words), letter = near.length && ownWords(words) !== words;
   const own = near.filter((line) => !GREETED.test(line) && (OF_THEM.test(line) || (letter && !HEADED.test(line) && (!TITLED.test(line) || NO_TITLE.test(line)))) && !A_NUMBER.test(line));
-  const heard = [...alone, ...among].filter((line) => !own.includes(line) && (mayTalk(line) || ![null, 'talk'].includes(troubleIn(line)) || (!OF_ANYBODY.test(line) && ![null, 'unsure'].includes(emergencyIn(line)))));
-  return [...new Set([...own, ...heard])].slice(0, 4);
+  const heard = own.slice(0, 4);
+  for (const line of new Set([...alone, ...among])) {
+    if (heard.length === 4) break;
+    if (!heard.includes(line) && (mayTalk(line) || ![null, 'talk'].includes(troubleIn(line)) || (!OF_ANYBODY.test(line) && ![null, 'unsure'].includes(emergencyIn(line))))) heard.push(line);
+    yield;
+  }
+  return heard;
 }
 
 // An office's promise that nobody will be left out ("No pupil will be left out if their parents cannot pay") had Call 999 over a school's letter about a trip

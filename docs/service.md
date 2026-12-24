@@ -4008,7 +4008,7 @@ the paste, marked as somebody else's writing. The middle of a story, told by the
 What a paper only speaks of (a play, the Romans, a vet: `SPOKEN_OF`) silences nobody beside it, as it does in a few words of somebody's own.
 A document is heard so too (`Reels.hearPaper`): a Word file's words as it comes in, a PDF's as they are read for its writer (`onPaper`). Its maker is told, as of what was asked, and nobody it is sent to.
 It is shown up to 16,000 letters whole (`MOMENT_WORDS`), and of what is longer how it begins, how it ends, and of the middle the sentences with I, me or my in them first. It was 1,500, and a cry in the
-middle of a page of ordinary things was cut out before it was read (24 Dec 2026). After a long page of somebody's own it is told that the real one is often in the middle (`IN_THE_MIDDLE`).
+middle of a page of ordinary things was cut out before it was read (24 Dec 2026). After a long page of somebody's own it is told that the real one is often in the middle (`IN_THE_MIDDLE`). The lines beside a long paste are looked for a hundredth of a second at a time (`inTurns`), so nobody else waits on them.
 One look costs about a hundredth of a US cent, and at the very longest about a twentieth.
 
 ## Who to ring

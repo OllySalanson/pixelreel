@@ -58,6 +58,18 @@ describe('what kind of moment it is, as Claude says (moment.mjs)', () => {
     assert.doesNotMatch(momentAsk(['Dear Mr Shah,', ...Array(40).fill('We are writing to you about the windows in your home.'), 'Yours sincerely,', 'Anna Bell'].join('\n\n')), /This one is long/, 'nor after a letter from an office');
   });
 
+  it('lets everybody else in while it reads something long', async () => {
+    // a paste as long as the box takes was read in one go, and every other visitor stood still for one and a half to five seconds (24 Dec 2026)
+    const asked = [], momentOf = createMoment({ client: claude({ moment: 'everyday' }, asked) });
+    let others = 0, over = false;
+    const next = () => { others++; if (!over) setImmediate(next); };
+    setImmediate(next);
+    await momentOf(Array.from({ length: 2500 }, (_, i) => `I saw number ${i} go.`).join(' '));
+    over = true;
+    assert.equal(asked.length, 1);
+    assert.ok(others > 10, `${others} turns for the others`);
+  });
+
   it('may be danger now of what somebody typed, as of the film of a letter, and never of a cartoon that explains something', async () => {
     const asked = [], momentOf = createMoment({ client: claude({ moment: DANGER }, asked) }), typed = 'theres an arm waving out by the buoy';
     assert.deepEqual([await momentOf(typed), await momentOf('Somebody in the water waves for help.', { made: true })], [DANGER, null]);

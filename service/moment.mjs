@@ -11,7 +11,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { centsOf } from './alike.mjs';
 import { askWhole } from './costs.mjs';
 import { DayCap } from './limits.mjs';
-import { emergencyIn, goesAway, KINDS, ofNobody, ownWords, personal, promiseOnly, saidBeside, troubleIn, withoutPromise } from '../site/js/trouble.js';
+import { emergencyIn, goesAway, KINDS, ofNobody, ownWords, personal, promiseOnly, readBeside, saidBeside, troubleIn, withoutPromise } from '../site/js/trouble.js';
 import { callsNow } from '../site/js/official.js';
 import { has, near, tidied } from '../site/js/urgent.js';
 
@@ -245,12 +245,22 @@ function within(all, room) {
   return `${all.slice(0, end * 2)}${kept}${between}${all.slice(-end)}`.replace(/ +/g, ' ');
 }
 
+const nextTurn = globalThis.setImmediate;   // the real one, whatever a test does to the clock
+/** What `steps` come to, with everybody else let in between them every hundredth of a second: the service reads for all its visitors with one hand. */
+async function inTurns(steps) {
+  for (let since = performance.now(); ;) {
+    const { done, value } = steps.next();
+    if (done) return value;
+    if (performance.now() - since > 10) { await new Promise((go) => nextTurn(go)); since = performance.now(); }
+  }
+}
+
 /** The words as they are asked about, what was typed or what a reel says (`made`): in a tag, so that nothing in them is taken for something to do. */
-export function momentAsk(words, { made = false } = {}) {
+export function momentAsk(words, { made = false, beside = made ? [] : saidBeside(words) } = {}) {
   const tidy = (said) => String(said).replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim(), all = tidy(words);
   if (made) return `<cartoon>${all.slice(0, MOMENT_WORDS)}</cartoon>`;
   // of something long that somebody pasted, what they typed beside it goes first and by itself: a line under it was cut off, and one over it was lost in it
-  const own = tidy(saidBeside(words).join(' / ')), cut = within(all, MOMENT_WORDS - own.length);
+  const own = tidy(beside.join(' / ')), cut = within(all, MOMENT_WORDS - own.length);
   return own ? `<typed>${own}</typed>\n<pasted>${cut}</pasted>\n${BESIDE}` : `<typed>${cut}</typed>${all.length > LONG && ownWords(words) === words && personal(words) ? `\n${IN_THE_MIDDLE}` : ''}`;
 }
 
@@ -268,7 +278,7 @@ export function createMoment({ client = new Anthropic({ timeout: 6000, maxRetrie
     try {
       const response = await askWhole(client, {
         model, max_tokens: 2000, output_config: { effort: 'low', format: { type: 'json_schema', schema: all ? ANSWER_WITH_DANGER : ANSWER } },
-        system, messages: [{ role: 'user', content: momentAsk(words, { made }) }]
+        system, messages: [{ role: 'user', content: momentAsk(words, { made, beside: made ? [] : await inTurns(readBeside(words)) }) }]
       }, (unanswered) => spend(unanswered, { free }));
       const cents = centsOf(response.usage, model);
       spend(cents, { free });
