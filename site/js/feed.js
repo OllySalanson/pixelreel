@@ -13,6 +13,7 @@ import { count } from './count.js';
 import { clamp, INK, paintCrumbs, paintEating, paintReelie, paintStrip, pictureIn, placesOf, SIZE, sized } from './letter.js';
 import { drawerOf } from './making.js';
 import { FINE, keyHeaders } from './mine.js';
+import { FILE_SAYS } from './notes.js';
 import { placeHeaders } from './place.js';
 import { askToPlay, secondsWords, steadyReady } from './reels.js';
 import { reelTrouble } from './trouble.js';
@@ -42,7 +43,7 @@ export const ownPageFirst = (play) => ['failed', 'gone'].includes(play?.state) |
   || Boolean(play?.moment && !FINE.includes(play.moment)) || Boolean(play?.reel && reelTrouble(play.reel));
 
 /** What there is to show of a reel so far (play.json's `pictures`, or the reel itself): each scene that can be drawn, and what it says. */
-export const framesOf = (pictures) => (pictures?.scenes ?? []).map((scene) => ({ draw: drawerOf(scene, pictures.drawings), line: lineOf(scene) })).filter(({ draw }) => draw);
+export const shownOf = (pictures) => (pictures?.scenes ?? []).map((scene) => ({ draw: drawerOf(scene, pictures.drawings), line: lineOf(scene) })).filter(({ draw }) => draw);
 
 /** What the film says beside a scene's picture as it comes: what it is called, and the line it shows. */
 export const lineOf = (scene) => ({ over: String(scene?.title ?? '').trim(), says: String(scene?.caption ?? '').trim() });
@@ -94,7 +95,7 @@ function pictureOf(draw) {
  */
 export function startFeed({ holder, canvas, x, small, bring, leave }) {
   const hero = document.getElementById('make'), make = document.getElementById('mynotes-make'), filer = document.getElementById('mynotes-file');
-  const own = el('div', 'munch-own'), says = el('p', 'munch-bubble', '', { id: 'munch-bubble', role: 'status' });
+  const own = el('div', 'munch-own'), says = el('p', 'munch-bubble', '', { id: 'munch-bubble', role: 'status' }), asks = el('span'), reads = el('small', '', FILE_SAYS.join(' '));
   const go = el('button', 'btn btn-gold munch-go', 'Feed me this', { type: 'button' }), more = el('button', 'btn btn-paper munch-more', 'Add another page', { type: 'button' });
   const see = el('a', 'btn btn-gold munch-see', 'Watch it'), not = el('button', 'munch-not', '', { type: 'button', title: 'Not this one' });
   const answer = el('div', 'munch-answer munch-own-answer', '', { role: 'status' }), over = el('p', 'munch-kicker'), told = el('p', 'munch-says');
@@ -102,6 +103,7 @@ export function startFeed({ holder, canvas, x, small, bring, leave }) {
   go.setAttribute('aria-describedby', says.id);   // as the keyboard comes to the key, what he asks of the letter is said with it
   not.append(document.getElementById('mynotes-cross').content.firstElementChild.cloneNode(true));
   own.tabIndex = -1;
+  says.append(asks, reads);
   own.append(says, go, more, see);
   answer.append(over, told);
   const face = getComputedStyle(holder).fontFamily, pixel = getComputedStyle(document.documentElement).getPropertyValue('--pixel') || 'monospace', keeper = screenKeeper();
@@ -110,13 +112,13 @@ export function startFeed({ holder, canvas, x, small, bring, leave }) {
 
   const again = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(draw); };
   const write = (line) => { over.textContent = line?.over ?? ''; told.textContent = line?.says ?? ''; };
-  const say = (words) => { if (says.textContent !== words) says.textContent = words; says.hidden = !words; };
+  const say = (words) => { if (asks.textContent !== words) asks.textContent = words; says.hidden = !words; };
   /** Goes on to `next`: what he is doing, and the keys that go with it. */
   const now = (next) => {
     at = next;
     since = performance.now();
     if (next) { holder.dataset.own = next; hero.dataset.feeding = next; } else { delete holder.dataset.own; delete hero.dataset.feeding; }
-    for (const key of [go, more, not]) key.hidden = next !== 'held';
+    for (const part of [go, more, not, reads]) part.hidden = next !== 'held';   // and who reads it, and that it is not kept, is said before it is given: the box says so of a file, and he has it
     see.hidden = next !== 'out';
     answer.hidden = next !== 'out' && !(next === 'chewing' && pictures.length);
     if (next !== 'chewing') holder.toggleAttribute('data-film', next === 'out');
@@ -194,7 +196,7 @@ export function startFeed({ holder, canvas, x, small, bring, leave }) {
     }
     if (ownPageFirst(play)) { open(); return; }
     if (play.pictures?.scenes) {
-      const frames = framesOf(play.pictures);
+      const frames = shownOf(play.pictures);
       if (!pictures.length && frames.length) { first = turned = performance.now(); holder.toggleAttribute('data-film', true); answer.hidden = false; }
       shows = -1;
       // each as it comes, and all of them afresh where what they show was put right
@@ -208,7 +210,7 @@ export function startFeed({ holder, canvas, x, small, bring, leave }) {
       const said = saidOf({ ...play, pictures: { scenes: [{ caption: lines[0]?.says }] } });
       write(said);
       best = besideOf(lines, said);
-      if (!pictures.length && play.reel) { pictures = framesOf(play.reel).slice(0, 1).map(({ draw }) => pictureOf(draw)); first = performance.now(); }
+      if (!pictures.length && play.reel) { pictures = shownOf(play.reel).slice(0, 1).map(({ draw }) => pictureOf(draw)); first = performance.now(); }
       ready = play;
       see.href = reel.watch;
       now('out');
@@ -260,7 +262,7 @@ export function startFeed({ holder, canvas, x, small, bring, leave }) {
       if (panel.getBoundingClientRect().top < 0) panel.scrollIntoView({ block: 'start', behavior: 'instant' });   // on a phone he stood under it, and what it says was off the screen
       return;
     }
-    now('held'); say(asks); go.focus({ preventScroll: true });
+    now('held'); say(question); go.focus({ preventScroll: true });
   });
 
   /** All of him on the screen, under the bar. */
@@ -268,12 +270,12 @@ export function startFeed({ holder, canvas, x, small, bring, leave }) {
     const { top, bottom } = holder.getBoundingClientRect();
     if (top < 64 || bottom > innerHeight) holder.scrollIntoView({ block: 'start', behavior: calm() ? 'instant' : 'smooth' });
   };
-  let asks = '';
+  let question = '';
   const fits = (clip) => {
     const photo = /^image\//.test(clip.type);
-    asks = clip.told || (photo ? `${clip.photos > 1 ? `${clip.photos} pages. ` : ''}Name covered?` : 'Is this it?');
+    question = clip.told || (photo ? `${clip.photos > 1 ? `${clip.photos} pages. ` : ''}Name covered?` : 'Is this it?');
     more.hidden = !photo;
-    say(asks);
+    say(question);
   };
   return {
     async hold(clip) {

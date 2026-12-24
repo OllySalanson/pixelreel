@@ -1,0 +1,198 @@
+// Somebody's own letter, fed to Reelie on the home page (site/js/feed.js): what he says of it, what comes out of him, and where he gives way to the reel's own page.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { describe, it, mock } from 'node:test';
+import { ASK_MS, besideOf, chewingSays, EATS_MS, lineOf, ownPageFirst, saidOf, shownOf } from '../site/js/feed.js';
+import { FILE_SAYS } from '../site/js/notes.js';
+import { fakeContext } from './fake-canvas.js';
+
+const SCENES = [
+  { title: 'Zoo visit', caption: 'Year 4 is off to the zoo.', picture: { type: 'title', text: 'ZOO VISIT' } },
+  { title: 'The money', caption: 'Give £14 by Monday 1 June.', picture: { type: 'title', text: '£14' } }
+];
+/** A canvas that letter.js paints Reelie and the letter on: the fake one, and the few more things those ask of it. */
+const canvasOf = () => Object.assign(fakeContext(), { setTransform() {}, clearRect() {}, moveTo() {}, lineTo() {}, closePath() {}, fill() {}, stroke() {}, arc() {} });
+const file = (more = {}) => ({ file: { size: 9 }, type: 'image/jpeg', name: 'IMG_1.jpg', told: '', ...more });
+
+/** The page as feed.js sees it, with a clock of its own: what is done to it in `did`, what the service says next in `plays`. */
+async function onThePage({ calm = false, plays = [] } = {}) {
+  const did = [], frames = [], asked = [], page = new EventTarget();
+  let clock = 0;
+  const node = (name) => {
+    const heard = new Map(), marks = new Set(), kids = [];
+    return Object.assign(kids, {
+      name, dataset: {}, style: { setProperty() {} }, hidden: false, textContent: '', width: 0, height: 0, id: '', tabIndex: 0, attributes: {},
+      setAttribute(at, value) { this.attributes[at] = value; }, append(...more) { kids.push(...more); }, remove() { did.push(`${name} gone`); },
+      addEventListener: (type, fn) => heard.set(type, fn), press: () => heard.get('click')(), click: () => { did.push(`${name} pressed`); },
+      focus: () => { did.push(`${name} has the keyboard`); }, contains: (one) => kids.includes(one), cloneNode: () => node('cross'),
+      toggleAttribute: (mark, on) => marks[on ? 'add' : 'delete'](mark), hasAttribute: (mark) => marks.has(mark), querySelector: () => null, getClientRects: () => [1],
+      getBoundingClientRect: () => ({ width: 240, height: 420, top: 80, bottom: 500 }), scrollIntoView: () => { did.push(`${name} in sight`); }, getContext: () => canvasOf()
+    });
+  };
+  const parts = Object.fromEntries(['make', 'mynotes-make', 'mynotes-file', 'mynotes', 'mynotes-cross'].map((id) => [id, node(id)])), yours = node('Feed me yours'), theirs = node('their X'), made = [];
+  parts['mynotes-cross'].content = { firstElementChild: node('cross') };
+  const holder = node('Reelie'), canvas = Object.assign(node('canvas'), { getBoundingClientRect: () => ({ width: 240, height: 420 }) });
+  const names = ['document', 'location', 'fetch', 'requestAnimationFrame', 'cancelAnimationFrame', 'getComputedStyle', 'matchMedia', 'devicePixelRatio', 'innerHeight', 'createImageBitmap', 'performance', 'localStorage', 'sessionStorage'];
+  const was = names.map((one) => [one, Object.getOwnPropertyDescriptor(globalThis, one)]), set = (one, value) => Object.defineProperty(globalThis, one, { value, configurable: true, writable: true });
+  const store = { getItem: () => null, setItem() {}, removeItem() {} };
+  for (const [one, value] of Object.entries({
+    document: Object.assign(page, {
+      getElementById: (id) => parts[id] ?? null, createElement: (tag) => { const one = node(tag); made.push(one); return one; }, querySelector: () => theirs, querySelectorAll: () => [yours],
+      documentElement: { dataset: calm ? { motion: 'off' } : {} }, visibilityState: 'visible', body: {}, activeElement: null
+    }),
+    location: { assign: (to) => { did.push(`to ${to}`); } }, fetch: async (url) => { asked.push(url); return { json: async () => plays.shift() ?? { state: 'writing' } }; },
+    requestAnimationFrame: (fn) => frames.push(fn), cancelAnimationFrame: () => { frames.length = 0; }, getComputedStyle: () => ({ fontFamily: 'Lexend', getPropertyValue: () => 'Pixel' }),
+    matchMedia: () => ({ matches: calm, addEventListener() {} }), devicePixelRatio: 1, innerHeight: 800, createImageBitmap: async () => ({ width: 900, height: 1200, close() {} }),
+    performance: { now: () => clock }, localStorage: store, sessionStorage: store
+  })) set(one, value);
+  mock.timers.enable({ apis: ['setTimeout'] });
+  const { startFeed } = await import('../site/js/feed.js');
+  const feed = startFeed({ holder, canvas, x: canvasOf(), small: canvas, bring: () => { did.push('stands there'); }, leave: () => { did.push('as he was'); } });
+  const settled = async () => { for (let i = 0; i < 20; i++) await new Promise(setImmediate); };
+  const by = (className) => made.find((one) => one.className?.split(' ').includes(className));
+  return {
+    did, asked, parts, holder, feed, by, settled, theirs,
+    tell: (type, detail) => !page.dispatchEvent(new CustomEvent(type, { detail, cancelable: true })),
+    /** `ms` go by, a frame drawn in every hundred of them. */
+    async pass(ms) { for (let gone = 0; gone < ms; gone += 100) { clock += 100; for (const draw of frames.splice(0)) draw(clock); mock.timers.tick(100); await settled(); } },
+    back() { mock.timers.reset(); for (const [one, had] of was) { if (had) Object.defineProperty(globalThis, one, had); else delete globalThis[one]; } }
+  };
+}
+
+describe('what comes out of Reelie, fed a letter', () => {
+  it('says how it is getting on, and never a joke about the letter', () => {
+    assert.equal(chewingSays(null), 'Reading it.');
+    assert.equal(chewingSays({ state: 'writing' }, true), 'Drawing it.');
+    assert.equal(chewingSays({ state: 'recording' }, true), 'Nearly done.');
+    assert.match(chewingSays({ state: 'recording' }, true, 10), /^Ready in .*10\sseconds\.$/);
+  });
+
+  it('gives way to the reel\'s own page where something else must be said first', () => {
+    for (const play of [{ state: 'failed' }, { state: 'gone' }, { help: {} }, { cannot: 'x' }, { instead: 'x' }, { moment: 'debt' }]) assert.equal(ownPageFirst(play), true, JSON.stringify(play));
+    for (const play of [null, { state: 'writing' }, { state: 'ready', moment: 'ordinary' }]) assert.equal(ownPageFirst(play), false, JSON.stringify(play));
+  });
+
+  it('shows each scene that can be drawn, and what it says', () => {
+    const shown = shownOf({ scenes: [...SCENES, { title: 'Odd', picture: { type: 'stage', things: [{ is: 'no such thing' }] } }] });
+    assert.deepEqual(shown.map(({ line }) => line), SCENES.map(lineOf), 'one that cannot be was an empty picture with its name on');
+    assert.deepEqual(shownOf(null), []);
+  });
+
+  it('ends on the one line the reel teaches, beside the scene it is about', () => {
+    const said = saidOf({ title: 'Year 4 zoo visit', taught: 'Give £14 by 1 June.' });
+    assert.deepEqual(said, { over: 'Year 4 zoo visit', says: 'Give £14 by 1 June.' });
+    assert.equal(besideOf(SCENES.map(lineOf), said), 1, 'under the £14, not the reel\'s title');
+    assert.equal(besideOf(SCENES.map(lineOf), { says: 'Nothing the same' }), 0);
+    assert.equal(besideOf([], said), 0);
+    assert.equal(saidOf({ title: 'Zoo', reel: { scenes: SCENES } }).says, 'Year 4 is off to the zoo.', 'or its first scene\'s, where it teaches none');
+  });
+});
+
+describe('a letter of their own, fed to Reelie', () => {
+  it('is held up to be seen, says who reads it and that it is not kept, and goes nowhere until he is fed', async () => {
+    const page = await onThePage();
+    try {
+      await page.feed.hold(file());
+      assert.equal(page.holder.dataset.own, 'held');
+      const [question, reads] = page.by('munch-bubble');
+      assert.equal(question.textContent, 'Name covered?');
+      assert.equal(reads.textContent, FILE_SAYS.join(' '), 'in the box\'s own words');
+      assert.equal(reads.hidden, false);
+      assert.equal(page.by('munch-go').attributes['aria-describedby'], 'munch-bubble', 'and to a screen reader, on the key itself');
+      await page.pass(3000);
+      assert.deepEqual([page.asked, page.did.filter((one) => /pressed/.test(one))], [[], []]);
+      page.by('munch-go').press();
+      assert.ok(page.did.includes('mynotes-make pressed'), 'the box makes it, by the box\'s own rules');
+    } finally { page.back(); }
+  });
+
+  it('says what the box would have said of it: that it is blurred, or how many pages', async () => {
+    const page = await onThePage();
+    try {
+      await page.feed.hold(file({ told: 'Photo added, but it is blurred.' }));
+      assert.equal(page.by('munch-bubble')[0].textContent, 'Photo added, but it is blurred.');
+      assert.equal(page.tell('boxfile', file({ photos: 2, pages: [{}, {}] })), true, 'another page is his too');
+      await page.settled();
+      assert.equal(page.by('munch-bubble')[0].textContent, '2 pages. Name covered?');
+      await page.feed.hold(file({ type: 'application/pdf', name: 'letter.pdf' }));
+      assert.equal(page.by('munch-bubble')[0].textContent, 'Is this it?');
+      assert.equal(page.by('munch-more').hidden, true, 'a PDF has all its pages');
+    } finally { page.back(); }
+  });
+
+  it('is eaten no faster than it is sent, chewed while its reel is made, and comes out scene by scene', async () => {
+    const page = await onThePage({ plays: [{ state: 'writing' }, { state: 'writing', pictures: { mark: 'a', scenes: SCENES.slice(0, 1) } }, { state: 'recording', pictures: { mark: 'b', scenes: SCENES } }, { state: 'ready', title: 'Year 4 zoo visit', taught: 'Give £14 by 1 June.' }] });
+    try {
+      await page.feed.hold(file());
+      page.tell('boxsending', 0);
+      await page.pass(EATS_MS + 1000);
+      assert.equal(page.holder.dataset.own, 'going', 'a slow line: he is still eating');
+      page.tell('boxsending', 1);
+      assert.equal(page.tell('boxbegun', { id: 'r1', watch: '/r/r1' }), true, 'the page stays');
+      await page.pass(200);
+      assert.equal(page.holder.dataset.own, 'chewing');
+      assert.match(page.asked[0], /^\/r\/r1\/play\.json/);
+      const answer = page.by('munch-own-answer');
+      assert.equal(answer.hidden, true, 'nothing to say yet');
+      await page.pass(ASK_MS);
+      assert.deepEqual([answer.hidden, answer[1].textContent], [false, 'Year 4 is off to the zoo.']);
+      await page.pass(ASK_MS * 3);
+      assert.equal(page.holder.dataset.own, 'out');
+      assert.deepEqual([answer[0].textContent, answer[1].textContent], ['Year 4 zoo visit', 'Give £14 by 1 June.']);
+      assert.equal(page.by('munch-see').href, '/r/r1');
+      assert.equal(page.by('munch-see').hidden, false);
+      assert.ok(!page.did.some((one) => one.startsWith('to ')), 'and nobody is taken anywhere');
+    } finally { page.back(); }
+  });
+
+  it('is given back where it is turned away, and put down where there are no reels to be had', async () => {
+    const page = await onThePage();
+    try {
+      await page.feed.hold(file());
+      page.tell('boxsending', 0);
+      page.tell('boxunmade', { message: 'Too big.' });
+      assert.equal(page.holder.dataset.own, 'held');
+      page.tell('boxsending', 0);
+      page.tell('boxunmade', { full: true });
+      assert.equal(page.holder.dataset.own, undefined);
+      assert.ok(page.did.includes('as he was'));
+    } finally { page.back(); }
+  });
+
+  it('is on its way to its own page at once where there is somebody to ring, or nothing came of it', async () => {
+    for (const play of [{ state: 'writing', help: { kind: 'x' } }, { state: 'failed' }]) {
+      const page = await onThePage({ plays: [play] });
+      try {
+        await page.feed.hold(file());
+        page.tell('boxsending', 1);
+        page.tell('boxbegun', { id: 'r1', watch: '/r/r1' });
+        await page.pass(EATS_MS + 300);
+        assert.ok(page.did.includes('to /r/r1'), JSON.stringify(play));
+      } finally { page.back(); }
+    }
+  });
+
+  it('is all there at once for whoever asked for no movement', async () => {
+    const page = await onThePage({ calm: true, plays: [{ state: 'ready', title: 'Zoo', reel: { scenes: SCENES } }] });
+    try {
+      await page.feed.hold(file());
+      page.tell('boxsending', 1);
+      page.tell('boxbegun', { id: 'r1', watch: '/r/r1' });
+      await page.pass(200);
+      assert.equal(page.holder.dataset.own, 'out');
+    } finally { page.back(); }
+  });
+});
+
+describe('the box, while Reelie has the letter', () => {
+  const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8'), css = readFileSync(new URL('../site/css/letter.css', import.meta.url), 'utf8');
+  it('tells the page of a file, how it is sent, and how it went, and stays where it is if he has it', () => {
+    assert.match(notes, /if \(clipped !== shown\) \{ shown = clipped; taken = tellPage\('boxfile', clipped\); \}/);
+    assert.match(notes, /if \(tellPage\('boxbegun', answer\)\) \{ busy = false; says\.textContent = ''; over\(\); return; \}\n {6}addEventListener\('pagehide', over, \{ once: true \}\);\n {6}location\.assign\(answer\.watch\);/);
+    assert.match(notes, /\} catch \(err\) \{\n {6}tellPage\('boxunmade', err\);/);
+  });
+  it('asks for no letter where no reel can be had of one, nor under who to ring', () => {
+    assert.match(css, /\n#make:not\(\[data-here="on"\]\) \.munch-yours, \.mynotes\[data-closed\] ~ \.munch > \.munch-yours \{ display: none; \}/);
+    assert.match(css, /:not\(\[data-ring\]\) #make\[data-here="on"\] > \.mynotes:not\(\[data-closed\]\) \.munch-row \{ display: grid; \}/);
+  });
+});
