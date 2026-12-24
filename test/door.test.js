@@ -76,7 +76,7 @@ describe('the front door\'s settings', () => {
     assert.equal(doorSettings({ ...on, PIXELREEL_DOOR: '0' }), null);
     const set = doorSettings(on);
     assert.deepEqual({ without: set.without, plans: set.plans, pot: set.pot, stop: set.stop, google: set.google }, { without: null, plans: { free: null }, pot: null, stop: null, google: null });
-    assert.equal(set.perConnection, 5);
+    assert.equal(set.perConnection, 40);
   });
 
   it('say what is missing or wrong, so the service can stay off and say why', () => {
@@ -1071,7 +1071,7 @@ describe('the website with the front door on', () => {
     assert.match(off.how, /Type a question, or paste a link or a whole letter\. Nothing to sign up for\.<\/p>/);
     assert.match(off.how, /data-reels="site-how-here site-how-more"/);
     assert.match(off.app, /No app shop, no sign-up, and it is still free\./);
-    assert.match(off.press, /<dd>No accounts\. Only people/);
+    assert.match(off.press, /data-take="What you need">[^<]* No accounts\.<\/p>/);
     assert.match(off.privacy, /data-reel="site-privacy"/);
     assert.match(off.privacy, /It uses no cookies, no trackers and no adverts, and loads nothing from anywhere else\./);
     assert.match(off.how, /<h3>A quiet website<\/h3><p>No cookies\. No trackers\. No adverts\.<\/p>/);
@@ -1979,7 +1979,7 @@ describe('sign-in emails while Resend has trouble', () => {
   it('says when a connection has asked for too many, in words that do not blame the address', async () => {
     const from = '203.0.113.13';
     answer = async ({ body }) => { take(body); return Response.json({ id: 'ok' }); };
-    for (let i = 0; i < 20; i++) assert.equal((await post('/account/email', { email: `many${i}@example.org` }, from)).status, 200);
+    for (let i = 0; i < 40; i++) assert.equal((await post('/account/email', { email: `many${i}@example.org` }, from)).status, 200);
     assert.deepEqual(await said(await post('/account/email', { email: 'fresh@example.org' }, from)), [422, { error: 'Too many sign-in emails from here today. Come back tomorrow.' }]);
     assert.equal(SIGNED_SAYS.many, 'Too many new accounts from here today.', 'as too many new accounts from one connection says');
   });

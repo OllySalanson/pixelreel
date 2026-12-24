@@ -44,6 +44,16 @@ export function sentSays({ sent, fresh }) {
 export const sentWay = ({ sent, opened, fresh, made, joined, paid }) => [['Reels sent', sent], ['People who opened one', opened], ['New to Pixel Reel', fresh], ['Made their own', made], ['Made an account', joined], ['Paid', paid]]
   .map(([name, many], i, all) => ({ name, many, share: i > 1 ? shareSays(many, all[i - 1][1]) : '' }));
 
+/** Which place brought the most who paid, in a line. `ways` are Numbers.show's, the most who paid first. */
+export function waysSays(ways) {
+  const paid = ways.reduce((all, one) => all + one.paid, 0), [best] = ways;
+  if (!paid) return 'Nobody new has paid yet.';
+  const people = paid === 1 ? '1 person paid.' : `${manySays(paid)} people paid.`, all = best.paid === paid;
+  if (best.name === 'Not known') return `${people} Where ${all ? 'they' : `${manySays(best.paid)} of them`} came from is not known.`;
+  const by = best.name === 'Straight here' ? 'straight here' : `from ${best.name.replace(/^An? |^Another /, (a) => a.toLowerCase())}`;
+  return `${people} ${paid === 1 ? 'They' : all ? 'All' : manySays(best.paid)} came ${by}.`;
+}
+
 export function startNumbers({ ask = () => fetch('/owner/numbers', { cache: 'no-store' }) } = {}) {
   const $ = (id) => document.getElementById(id), all = $('numbers'), lost = $('numbers-lost');
   const make = (tag, given = {}, ...parts) => { const one = Object.assign(document.createElement(tag), given); one.append(...parts); return one; };
@@ -71,6 +81,10 @@ export function startNumbers({ ask = () => fetch('/owner/numbers', { cache: 'no-
     }));
   };
 
+  /** The lines of a table of what brought people (broughtHtml). */
+  const brought = (id, list) => $(id).querySelector('tbody').replaceChildren(...list.map(({ name, came, joined, paid }) => make('tr', {},
+    Object.assign(make('th', { textContent: name[0].toUpperCase() + name.slice(1) }), { scope: 'row' }), ...[came, joined, paid].map((n) => make('td', { textContent: manySays(n) })))));
+
   const paint = () => {
     const many = Number([...document.querySelectorAll('input[name="range"]')].find((one) => one.checked).value), range = got.ranges[many], { lines } = got;
     const put = (id, words, small = '') => { $(`n-${id}`).textContent = words; $(`small-${id}`).textContent = small; };
@@ -86,6 +100,10 @@ export function startNumbers({ ask = () => fetch('/owner/numbers', { cache: 'no-
     way('owner-way', wayOf(range));
     $('sent-says').textContent = sentSays(range.sent);
     way('owner-sent', sentWay(range.sent));
+    $('ways-says').textContent = waysSays(range.ways);
+    brought('owner-ways', range.ways);
+    brought('owner-links', range.links);
+    $('owner-links').hidden = !range.links.length;
     most('from', range.from, 'Nobody new yet.');
     most('topics', range.topics, 'No reels yet.');
     most('failed', range.failed, 'Nothing.');

@@ -8,19 +8,24 @@
       "seconds": 7.68
     },
     {
-      "text": "You know the feeling. A long letter lands on the mat. Or someone sends a link you really must read. And your heart sinks a bit.",
-      "file": "9660c85a0e178b88.mp3",
-      "seconds": 6.88
+      "text": "You know the feeling. A letter lands on the mat. It's three pages long. And your heart sinks a bit.",
+      "file": "7b220c534f6ecbe4.mp3",
+      "seconds": 6.32
     },
     {
-      "text": "So don't read it. Watch it instead. A pixel reel takes the bits that matter, and turns them into a little film.",
-      "file": "2a0b79f275e33c49.mp3",
-      "seconds": 6.24
+      "text": "So don't read it. Put the letter in here, and out comes a little cartoon.",
+      "file": "0bdff78a2a768993.mp3",
+      "seconds": 5.04
     },
     {
-      "text": "Each scene has one idea. A few big, plain words. And a picture to go with them. That's all there is to take in.",
-      "file": "3ee04e2df1f06a64.mp3",
-      "seconds": 7.68
+      "text": "Or ask anything, and watch the answer. Why do cats purr? What is inside a volcano? Who invented the sandwich?",
+      "file": "e76a054fd8761099.mp3",
+      "seconds": 8.16
+    },
+    {
+      "text": "An AI writes the scenes. A storyteller like me reads them out. And about half a minute later, you press play.",
+      "file": "991a42e61031de4c.mp3",
+      "seconds": 6.48
     },
     {
       "text": "And you're in charge. Pause me whenever you like. Go back a bit. Watch it twice. I really don't mind.",
@@ -28,24 +33,19 @@
       "seconds": 6.64
     },
     {
-      "text": "To get one, just ask Claude. Say what you want explained. Claude writes the scenes, and I do the talking.",
-      "file": "adbb630c67e298b6.mp3",
-      "seconds": 6.64
-    },
-    {
-      "text": "It's good for letters and bills. For plans, and how things work. Even homework. Anything you would rather watch than read.",
-      "file": "c812e26d62e9b53b.mp3",
-      "seconds": 6.88
-    },
-    {
       "text": "Now for the small print. There isn't much. It's free to try. Only people with your link can watch. And your reel is kept until you delete it.",
       "file": "95eb9efcf616c4d2.mp3",
       "seconds": 8.16
     },
     {
-      "text": "So. Your turn. Add Pixel Reel to Claude, and ask for a reel about anything you like. Thanks for watching.",
-      "file": "32cbc696aacb795c.mp3",
-      "seconds": 7.76
+      "text": "It can get things wrong, though. So for money, health or the law, check with a real person.",
+      "file": "bcd62d1f677f1e52.mp3",
+      "seconds": 4.72
+    },
+    {
+      "text": "So. Your turn. What would you like explained?",
+      "file": "6458ca11390fe232.mp3",
+      "seconds": 4.24
     }
   ]
 }

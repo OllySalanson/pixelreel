@@ -14,7 +14,7 @@ import { dayOf, entriesFor, isOurs, summaryLines, summaryOf } from './daybook.mj
 import { Rounds } from './db.mjs';
 import { asItIs } from './keep-awake.mjs';
 import { RateLimit } from './limits.mjs';
-import { Numbers, TOLD_HOUR } from './numbers.mjs';
+import { broughtBy, Numbers, TOLD_HOUR } from './numbers.mjs';
 import { deviceOf, push, pushKeys } from './push.mjs';
 
 export const OWNER_PATH = '/owner';
@@ -193,7 +193,7 @@ export class Owner {
   /** What became of what account `account` pays (Till): paid (`given.taken`, in words), stopped, failed or ended. */
   paid(account, which, given) {
     if (this.is(account)) return Promise.resolve();
-    if (which === 'paid') this.numbers.paid(given.amount, given.currency, given.first, account.sent === true);
+    if (which === 'paid') this.numbers.paid(given.amount, given.currency, given.first, account);
     return this.#tell(which === 'paid' ? 'payments' : 'stops', async () => {
       const pays = (await this.db.having('accounts', 'pay')).filter(({ id, data }) => id !== this.id && ['on', 'late'].includes(data.pay.state)).length;
       const title = { paid: `A payment: ${given.taken}`, stopped: 'Somebody stopped paying', failed: 'A card was refused', ended: 'A plan ended, as its card never paid' }[which];
@@ -374,7 +374,7 @@ export class Owner {
       const given = await door.body(req, 256), told = this.numbers.came(given, { caller, agent: String(req.headers['user-agent'] ?? ''), limit: this.telling });
       // where whoever has just made an account first came from, for it to keep
       const id = told && given.step === 'joined' ? door.sessions.of(req)?.id : null;
-      if (id) await door.accounts.cameBy(id, given);
+      if (id) await door.accounts.cameBy(id, broughtBy(given));
       res.writeHead(204, { 'cache-control': 'no-store' }).end();
       return true;
     }

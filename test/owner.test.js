@@ -236,9 +236,10 @@ describe('the owner\'s page', () => {
     const { id } = await door.accounts.signIn(emailOf('lee@example.com'), 'email');
     cookies.lee = door.sessions.cookie(id, 0).split(';')[0];
     const joined = (who, given) => ask('/came', who, { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE }, body: JSON.stringify({ step: 'joined', ...given }) });
-    assert.deepEqual([(await joined(null, { from: 'google' })).status, (await joined('lee', { from: 'whatsapp', sent: true, email: 'x' })).status, (await joined('lee', { from: 'google' })).status], [204, 204, 204]);
+    assert.deepEqual([(await joined(null, { from: 'google' })).status, (await joined('lee', { from: 'whatsapp', sent: true, link: 'a_post', email: 'x' })).status, (await joined('lee', { from: 'google' })).status], [204, 204, 204]);
     const kept = await door.accounts.find(id), then = (await (await ask('/owner/numbers', 'the.owner@example.org')).json()).ranges[1];
-    assert.deepEqual([kept.from, kept.sent, kept.email, then.sent.joined], ['whatsapp', true, 'lee@example.com', 1]);
+    assert.deepEqual([kept.from, kept.sent, kept.link, kept.email], ['whatsapp', true, 'a_post', 'lee@example.com']);
+    assert.deepEqual([then.sent.joined, then.links], [1, [{ name: 'a post', came: 0, joined: 1, paid: 0 }]]);
     await door.accounts.close(id);
     assert.deepEqual(Object.keys((await door.accounts.db.get(`accounts/${id}`)).data).sort(), ['closed', 'made', 'outs'], 'and it goes with the account');
   });

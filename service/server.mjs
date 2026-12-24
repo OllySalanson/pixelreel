@@ -23,6 +23,7 @@ import { createMcpServer } from './mcp.mjs';
 import { BusyError, isId, languageName, LOGO, RESTARTED_SAYS, VIDEO_SIZE } from './reels.mjs';
 import { printOf, Saved } from './saved.mjs';
 import { addressMeant, addToClaudeLink, appManifest, checkedHtml, EMBED_POLICY, embedPage, reelPictureAlt, pagesAt, robotsTxt, sitemapXml, sitePage, sitePolicy, tillFile, TRY_KEPT, TRY_MORE, TRY_ONE, WATCH, watchPage } from './site.mjs';
+import { PRESS_PACK, pressPack } from './press.mjs';
 import { GROUP_NAME, readShelf, shelfFile } from './shelf.mjs';
 import { sendBytes, sendSqueezed, sendStatic, squeezed, tagOf } from './static.mjs';
 import { nextQuestions } from './next.mjs';
@@ -545,7 +546,9 @@ async function letIn(req, res, context, { source, button, press }) {
   const counted = admitted?.counted ?? caller;
   // and the day's count every copy shares, where there is one (claim): this copy's own reaches the others only every minute.
   // `tried` is this reel's own count, which is what is given back if it is (RateLimit.undo), never the visitor's newest
-  const hourly = !admitted?.member;
+  // Somebody without an account, let in at the door, has their device's allowance, their connection's day and the free pot, and no hour of their connection's too:
+  // with five an hour, a class of thirty got five reels (24 Dec 2026). The browser's button, which has no robot check, keeps it, and 0 still stops them all.
+  const hourly = !admitted?.member && !(admitted?.device && limits?.tries.perHour > 0);
   let refused = limits?.tries.check(counted, { hourly });
   const tried = limits && !refused ? limits.tries.count(counted) : null;
   if (tried && !(await limits.tries.claim(tried))) {
@@ -998,6 +1001,12 @@ const BESIDE_SAYS = 'That reel could not be made. Make it again.';
 export const languageChoices = (languages = []) => (languages.length ? ['english', ...languages].map((language) =>
   `<label><input type="radio" name="language" value="${language}"${language === 'english' ? ' checked' : ''}><span lang="${LANG_CODES[language] ?? 'en'}">${escapeHtml(OWN_NAMES[language] ?? languageName(language))}</span></label>`).join('\n          ') : '');
 
+/** One of the site's own pages as HTML, for the service as it is set up. "watch/<reel>" is the page of one of the site's own reels. */
+const pageHtml = (name, { baseUrl, listed, writer, hearing, reels, counting, door }) => (name.startsWith('watch/')
+  ? watchPage(name.slice(6), baseUrl, { listed, here: Boolean(writer), counting, door: door?.page ?? null })
+  // mic: whether the service hears, for the box on the home page in a browser that cannot (Brave, Firefox)
+  : sitePage(name, baseUrl, { listed, counting, door: door?.page ?? null, other: writer?.made?.other?.model ?? null, looks: Boolean(writer?.looksUp), narrators: reels.narrators ?? [], usual: reels.usual ?? 'peter', values: { here: writer ? 'on' : 'off', mic: hearing ? 'on' : 'off', languages: languageChoices(reels.languages ?? []) } }));
+
 /**
  * One of the site's own pages, which loads only the site's own files. Each is put together
  * once and kept, compressed (unless `fresh`, when it is made again each time, for working on
@@ -1005,11 +1014,11 @@ export const languageChoices = (languages = []) => (languages.length ? ['english
  * every time, as it does for the site's scripts and styles (service/static.mjs), so a page is
  * never one version and its scripts another.
  */
-function sendSitePage(req, res, status, name, { baseUrl, listed, fresh, pages, writer, hearing, reels, counting, door }, extra = {}) {
+function sendSitePage(req, res, status, name, context, extra = {}) {
+  const { fresh, pages, counting, door } = context;
   let page = fresh ? null : pages.get(name);
   if (!page) {
-    // "watch/<reel>" is the page of one of the site's own reels
-    const html = name.startsWith('watch/') ? watchPage(name.slice(6), baseUrl, { listed, here: Boolean(writer), counting, door: door?.page ?? null }) : sitePage(name, baseUrl, { listed, counting, door: door?.page ?? null, other: writer?.made?.other?.model ?? null, looks: Boolean(writer?.looksUp), narrators: reels.narrators ?? [], usual: reels.usual ?? 'peter', values: { here: writer ? 'on' : 'off', mic: hearing ? 'on' : 'off', languages: languageChoices(reels.languages ?? []) } });   // mic: whether the service hears, for the box on the home page in a browser that cannot (Brave, Firefox)
+    const html = pageHtml(name, context);
     page = squeezed(html);
     page.tag = tagOf(page.bytes);
     if (!fresh) pages.set(name, page);
@@ -1026,11 +1035,27 @@ function sendSitePage(req, res, status, name, { baseUrl, listed, fresh, pages, w
  * reel: the player inside a chat asks for it when Claude has looked one up (get_reel), from
  * the chat's frame, so any origin may read it.
  */
-function sendExamplePlay(res, name, { baseUrl }) {
-  const read = (file) => JSON.parse(readFileSync(new URL(`../reels/${name}/${file}`, import.meta.url), 'utf8'));
-  const reel = read('reel.json'), clips = (read('audio/manifest.json').clips ?? []).map((c) => ({ text: c.text, file: `${baseUrl}/reels/${name}/audio/${c.file}`, seconds: c.seconds }));
+function sendExamplePlay(res, name, { baseUrl, door }) {
+  // the copy that says what it costs, where there is a till, as the reel's own page plays (tillFile): the same words everywhere
+  const at = (file) => (door?.till ? tillFile(`/reels/${name}/${file}`) : `/reels/${name}/${file}`);
+  const read = (file) => JSON.parse(readFileSync(new URL(`..${at(file)}`, import.meta.url), 'utf8'));
+  const reel = read('reel.json'), clips = (read('audio/manifest.json').clips ?? []).map((c) => ({ text: c.text, file: `${baseUrl}${at(`audio/${c.file}`)}`, seconds: c.seconds }));
   const play = { state: 'ready', title: reel.title, watch: `${baseUrl}/watch/${name}`, reel, clips };
   res.writeHead(200, { ...SAFE, ...UNLISTED, 'content-type': 'application/json', 'cache-control': 'public, max-age=3600', 'access-control-allow-origin': '*' }).end(JSON.stringify(play));
+}
+
+/** One of the site's own reels in another website's frame (/watch/<name>/embed), as a made one is: the press page gives a writer its lines. */
+function sendExampleEmbed(req, res, name, { baseUrl }) {
+  const { title } = JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8'));
+  const page = embedPage(baseUrl, { id: name, title, at: `/watch/${name}` });
+  sendSqueezed(req, res, 200, squeezed(page), { ...SAFE, ...UNLISTED, 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'content-security-policy': EMBED_POLICY });
+}
+
+/** Everything the press page gives away, in one file (press.mjs): put together from the page as it is served, once, and kept with the pages. */
+function sendPressPack(req, res, context) {
+  const { fresh, baseUrl } = context;
+  if (fresh || !context.pressPack) context.pressPack = pressPack(pageHtml('press', context), baseUrl);
+  sendBytes(req, res, context.pressPack, { ...SAFE, ...UNLISTED, 'content-type': 'application/zip', 'content-disposition': 'attachment; filename="pixel-reel-press-pack.zip"', 'cache-control': fresh ? 'no-cache' : 'public, max-age=3600' });
 }
 
 /**
@@ -1163,9 +1188,11 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
       if (page) { sendSitePage(req, res, 200, page, context); return; }
       const shelf = /^\/bank\/([a-z0-9-]+)\.json$/.exec(path);
       if (reading && shelf && GROUP_NAME.test(shelf[1])) { sendShelf(req, res, shelf[1], context); return; }
-      const watch = /^\/watch\/([a-z0-9-]+)(\/card\.png|\/play\.json)?$/.exec(path);
+      if (reading && path === PRESS_PACK) { sendPressPack(req, res, context); return; }
+      const watch = /^\/watch\/([a-z0-9-]+)(\/card\.png|\/play\.json|\/embed)?$/.exec(path);
       if (reading && watch && WATCH.includes(watch[1])) {
         if (watch[2] === '/card.png') await sendWatchCard(req, res, watch[1], context);
+        else if (watch[2] === '/embed') sendExampleEmbed(req, res, watch[1], context);
         else if (watch[2]) sendExamplePlay(res, watch[1], context);
         else sendSitePage(req, res, 200, `watch/${watch[1]}`, context);
         return;
