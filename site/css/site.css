@@ -10,11 +10,15 @@
 @font-face { font-family: 'Orange Kid'; src: url('/fonts/orange-kid.woff2') format('woff2'); font-display: swap; }
 /* What stands in for Lexend until it comes, a second or two on a slow phone, is made as wide and as tall as it: Verdana where there is one (Apple's and
    Windows), Roboto on Android. Lexend is 17 per cent wider than Roboto in a heading, so as it came a heading took another line, and everything under it
-   went down: 66 pixels on the prices, on a real phone (24 Dec 2026). Each size is the width of these pages' own words in Lexend over theirs */
-@font-face { font-family: 'Lexend by Verdana'; src: local('Verdana'); font-weight: 100 500; size-adjust: 95.4%; ascent-override: 104.8%; descent-override: 26.2%; line-gap-override: 0%; }
-@font-face { font-family: 'Lexend by Verdana'; src: local('Verdana Bold'), local('Verdana-Bold'); font-weight: 600 900; size-adjust: 92.9%; ascent-override: 107.6%; descent-override: 26.9%; line-gap-override: 0%; }
-@font-face { font-family: 'Lexend by Roboto'; src: local('Roboto'), local('Roboto-Regular'); font-weight: 100 500; size-adjust: 110%; ascent-override: 90.9%; descent-override: 22.7%; line-gap-override: 0%; }
-@font-face { font-family: 'Lexend by Roboto'; src: local('Roboto Bold'), local('Roboto-Bold'), local('Roboto'); font-weight: 600 900; size-adjust: 117%; ascent-override: 85.5%; descent-override: 21.4%; line-gap-override: 0%; }
+   went down: 66 pixels on the prices, on a real phone (24 Dec 2026). Each size is the width of these pages' own words in Lexend over theirs, for each weight we use, as Lexend grows wider as it grows heavier */
+@font-face { font-family: 'Lexend by Verdana'; src: local('Verdana'); font-weight: 100 400; size-adjust: 95.4%; ascent-override: 104.8%; descent-override: 26.2%; line-gap-override: 0%; }
+@font-face { font-family: 'Lexend by Verdana'; src: local('Verdana'); font-weight: 500; size-adjust: 97.4%; ascent-override: 102.7%; descent-override: 25.7%; line-gap-override: 0%; }
+@font-face { font-family: 'Lexend by Verdana'; src: local('Verdana Bold'), local('Verdana-Bold'); font-weight: 600 700; size-adjust: 90.9%; ascent-override: 110%; descent-override: 27.5%; line-gap-override: 0%; }
+@font-face { font-family: 'Lexend by Verdana'; src: local('Verdana Bold'), local('Verdana-Bold'); font-weight: 800 900; size-adjust: 93%; ascent-override: 107.5%; descent-override: 26.9%; line-gap-override: 0%; }
+@font-face { font-family: 'Lexend by Roboto'; src: local('Roboto'), local('Roboto-Regular'); font-weight: 100 400; size-adjust: 110%; ascent-override: 90.9%; descent-override: 22.7%; line-gap-override: 0%; }
+@font-face { font-family: 'Lexend by Roboto'; src: local('Roboto'), local('Roboto-Regular'); font-weight: 500; size-adjust: 112.3%; ascent-override: 89%; descent-override: 22.3%; line-gap-override: 0%; }
+@font-face { font-family: 'Lexend by Roboto'; src: local('Roboto Bold'), local('Roboto-Bold'), local('Roboto'); font-weight: 600 700; size-adjust: 114.6%; ascent-override: 87.3%; descent-override: 21.8%; line-gap-override: 0%; }
+@font-face { font-family: 'Lexend by Roboto'; src: local('Roboto Bold'), local('Roboto-Bold'), local('Roboto'); font-weight: 800 900; size-adjust: 117.3%; ascent-override: 85.3%; descent-override: 21.3%; line-gap-override: 0%; }
 
 :root {
   --u: 4px;
