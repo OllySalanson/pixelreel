@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
+import { WHY } from '../service/numbers.mjs';
 import { pagesAt, sitemapXml, sitePage } from '../service/site.mjs';
 import { onCounted } from '../site/js/count.js';
 import { SIGNED_SAYS } from '../site/js/door.js';
@@ -10,7 +11,7 @@ import { startSending } from '../site/js/send.js';
 import { PAID_SAYS, restless, startPlan, startPlans, startThanks, sureSays, thanksSays, TILL_SAYS } from '../site/js/till.js';
 import '../site/js/ownend.js';   // the page fetches it as it needs it: read already here, or a busy machine takes longer over it than a test waits
 import { CLOSE_SAYS, startYou, waySays } from '../site/js/you.js';
-import { onPage, settle } from './small-page.js';
+import { onPage, pageOf, settle } from './small-page.js';
 
 const SELLER = { name: 'A Seller', email: 'help@example.org' };
 const OFF = { sitekey: 'k', ways: ['google'], signUp: true, free: { most: 3, period: 'month' } };
@@ -133,6 +134,32 @@ describe('an account\'s own page', () => {
       assert.deepEqual([shown(), document.activeElement.id, told], [['till-card', 'till-stop'], 'till-stop', 2], 'and the page asks again how many are left, which said a month more would come until it was reloaded');
       assert.match(plan.closing(), /^This stops what you pay/);
     });
+  });
+
+  it('asks why once they have stopped, which nothing waits on, only of somebody whose answer is counted', async () => {
+    const counted = (html) => html.replace('<html', '<html data-came'), stopping = (stored, work, html = counted(page('you', { ...ON, counts: true }))) => {
+      let now = paying('on');
+      return onPage(html, { address: '/you', stored, answer: (path) => { if (path.endsWith('/stop')) now = paying('ends'); if (path.endsWith('/keep')) now = paying('on'); return Response.json(now); } }, async (on) => {
+        const heard = [];
+        onCounted((name, params) => heard.push([name, params]));
+        await startPlan().show(); await settle();
+        await work({ ...on, heard });
+      });
+    };
+    await stopping({}, async ({ $, document, heard, asked }) => {
+      assert.equal($('till-why').hidden, true, 'nobody is asked before they stop');
+      await $('till-stop').press();
+      assert.deepEqual([$('till-why').hidden, $('till-keep').hidden, document.activeElement.id], [false, false, 'till-keep'], 'stopped already, with the way back where it was');
+      await $('till-keep').press();
+      assert.equal($('till-why').hidden, true, 'not of one who started again');
+      await $('till-stop').press();
+      const many = asked.length, keys = $('till-why').querySelectorAll('[data-why]');
+      assert.deepEqual(keys.map((key) => [key.dataset.why, key.textContent]), Object.entries(WHY));
+      await keys[1].press();
+      assert.deepEqual([heard, asked.length, $('till-why').hidden, $('till-says').textContent, document.activeElement.id], [[['why_stopped', { why: 'done' }]], many, true, 'Thank you.', 'till-keep']);
+    });
+    for (const stored of [{ 'pixelreel-count': 'off' }, { 'pixelreel-place': 'FR' }]) await stopping(stored, async ({ $ }) => { await $('till-stop').press(); assert.equal($('till-why').hidden, true); });
+    await stopping({}, async ({ $ }) => { await $('till-stop').press(); assert.deepEqual([$('till-why'), $('till-keep').hidden], [null, false], 'nor where nothing is counted'); }, page('you'));
   });
 
   it('asks for another card where one failed, and goes to Stripe\'s page with its keys off', async () => {
@@ -438,6 +465,27 @@ describe('the page that says how to delete an account', () => {
   });
 });
 
+describe('a page whose styles were lost on the way', () => {
+  // 24 Dec 2026: with no signal for a second as it opened, the front page said "Paid. Thank you." and "signed in" to anybody at all
+  const bare = (part) => part.nodes.map((node) => (typeof node === 'string' ? node : 'hidden' in node.attributes || node.tag === 'dialog' || node.tag === 'head' ? '' : ` ${bare(node)} `)).join('');   // as a browser shows it by itself
+  const saidOn = (name) => bare(pageOf(page(name))).replace(/\s+/g, ' ').trim();
+
+  it('says nothing of being signed in, or of having paid, which is not so of everybody', () => {
+    for (const name of ['home', 'reel', 'watch', 'you', 'plans', 'yours', 'how', 'not-found']) {
+      const said = saidOn(name);
+      assert.match(said, /^Skip to the main part Page not working\? Load it again /, `${name}: and says first what to do`);
+      assert.doesNotMatch(said, /signed in|Sign out|Paid\. Thank|Your receipt|You're in\.|You have \d|Card and receipts/, name);
+    }
+    assert.match(saidOn('home'), /Ask anything\. Watch the answer\. Pixel Reel turns/, 'only the front page of somebody new');
+  });
+
+  it('shows them, where they are so, by the styles', () => {
+    const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
+    assert.match(css, /\n\[hidden\]:not\(\[data-styled\]\) \{ display: none !important; \}/);
+    assert.match(css, /\n:where\(\[data-styled\]\) \{ display: block; \}\n:where\(span\[data-styled\]\) \{ display: inline; \}/, 'weighing nothing, so each keeps the look its own rule gives it');
+  });
+});
+
 describe('the home page straight after paying', () => {
   const back = (answer, address, look) => onPage(page('home'), { address, answer }, async (at) => {
     const { documentElement: root } = globalThis.document;
@@ -457,8 +505,8 @@ describe('the home page straight after paying', () => {
       assert.equal(globalThis.location.hash, '', 'said once: opened again, the page asks what to make');
     });
     const home = page('home');
-    assert.match(home, /<h1 id="hero-title">.*<span class="for-paid">Paid\. Thank you\.<\/span><\/h1>/);
-    assert.match(home, /<div class="just-paid" data-quiet>[\s\S]*?<a href="\/you">your account<\/a>\. Your receipt is on its way by email\.<\/p>\s*<\/div>\s*<aside class="mynotes"/, 'over the box');
+    assert.match(home, /<h1 id="hero-title">.*<span class="for-paid" hidden data-styled>Paid\. Thank you\.<\/span><\/h1>/);
+    assert.match(home, /<div class="just-paid" data-quiet hidden data-styled>[\s\S]*?<a href="\/you">your account<\/a>\. Your receipt is on its way by email\.<\/p>\s*<\/div>\s*<aside class="mynotes"/, 'over the box');
     assert.doesNotMatch(home, /just-paid[^>]*>[^<]*£/, 'and no price in the page itself');
     assert.doesNotMatch(page('home', OFF), /for-paid|just-paid/, 'nothing of it with nothing to buy');
   });

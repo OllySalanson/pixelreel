@@ -22,7 +22,9 @@ import { frontSideHtml, frontTitleHtml, justJoinedHtml, justPaidHtml } from './f
 import { plansHtml, youHtml } from './member.mjs';
 import { numbersHtml, ownerHtml, rangeHtml } from './owner-page.mjs';
 import { WHO_AT, WHO_SAYS } from '../site/js/till.js';
+import { daftHtml } from './daft.mjs';
 import { askHtml, companiesHtml, joiningHtml } from './joining.mjs';
+import { lostHtml } from './lost.mjs';
 import { readShelf } from './shelf.mjs';
 import { codeVersion, ofVersion } from './static.mjs';
 
@@ -67,9 +69,21 @@ const EXPLAINER = { name: 'pixel-reel', scene: 3, kind: 'Start here' };
 export const WATCH = [EXPLAINER, ...EXAMPLES, ...HARD].map((reel) => reel.name);
 
 /**
+ * The addresses people guess, and the page that has what they are after: a stranger with a question types /faq or /help before they
+ * look for a link to it, and each of these said "Nothing on this channel" (24 Dec 2026). Only where that page is there.
+ */
+const GUESSED = Object.assign(Object.create(null), {
+  '/faq': '/how#questions', '/faqs': '/how#questions', '/help': '/how#questions', '/questions': '/how#questions', '/support': '/how#ask', '/contact': '/how#ask', '/contact-us': '/how#ask', '/email': '/how#ask',
+  '/about': '/how', '/about-us': '/how', '/how-it-works': '/how', '/examples': '/#examples', '/new': '/#make', '/create': '/#make',
+  '/pricing': '/plans', '/price': '/plans', '/prices': '/plans', '/upgrade': '/plans', '/login': '/you', '/log-in': '/you', '/signin': '/you', '/sign-in': '/you', '/signup': '/you', '/sign-up': '/you', '/account': '/you', '/my-account': '/you',
+  '/my-reels': '/yours', '/reels': '/yours', '/privacy-policy': '/privacy', '/cookies': '/privacy', '/terms-of-service': '/terms', '/terms-and-conditions': '/terms', '/tos': '/terms',
+  '/press-kit': '/press', '/presskit': '/press', '/media': '/press', '/download': '/app', '/phone': '/app', '/ios': '/app', '/android': '/app', '/pictures': '/bank', '/delete': '/account/delete', '/delete-account': '/account/delete'
+});
+
+/**
  * The address someone meant, for one that is nearly right: a link copied with the full stop
- * or the bracket that came after it, typed with a capital letter, or with a slash on the
- * end. Null for an address that is right already, or that is not near anything. It only
+ * or the bracket that came after it, or with a star at each end, typed with a capital letter,
+ * or with a slash on the end. Null for an address that is right already, or that is not near anything. It only
  * ever gives one of the site's own addresses, so a browser can safely be sent there.
  * `isId` says what a reel's id looks like (service/reels.mjs).
  */
@@ -77,12 +91,15 @@ export function addressMeant(path, isId, door = null) {
   let text;
   try { text = decodeURIComponent(path); } catch { return null; }   // not an address at all
   // A reel. Capitals count in its id, so the id is left as it is: only what was picked up
-  // after it is dropped, and that may hold no letter or number, or it is some other id.
-  const reel = /^\/r\/([A-Za-z0-9_-]{22})[^A-Za-z0-9/]*\/*$/i.exec(text);
+  // at either end of it is dropped (a star at each, as WhatsApp has for bold), and that may
+  // hold no letter or number, or it is some other id.
+  const reel = /^\/r\/[^A-Za-z0-9/_-]*([A-Za-z0-9_-]{22})[^A-Za-z0-9/]*\/*$/i.exec(text);
   if (reel) return isId(reel[1]) && path !== `/r/${reel[1]}` ? `/r/${reel[1]}` : null;
   // A page: small letters, nothing on the end, and no "index" or ".html".
   const tidy = (words) => words.replace(/[^a-z0-9]+$/, '');
   const plain = tidy(tidy(text.toLowerCase()).replace(/\.html?$/, '').replace(/\/index$/, '')) || '/';
+  const guessed = GUESSED[plain];
+  if (guessed && pagesAt(door)[guessed.replace(/#.*/, '') || '/']) return guessed;
   const known = Boolean(pagesAt(door)[plain]) || plain === '/add' || plain === '/make' || (plain.startsWith('/watch/') && WATCH.includes(plain.slice('/watch/'.length)));
   return known && plain !== path ? plain : null;
 }
@@ -742,7 +759,7 @@ export function accountPanelHtml(door) {
  */
 const personHtml = (path) => `
     <div class="top-person">
-      <a class="top-account" href="/you" data-open="account">${spriteSvg(ICONS.person, { scale: 2 })}<span class="account-tick account-in">${spriteSvg(ICONS.tick, { scale: 1 })}</span><span class="account-out">Sign in</span><span class="sr-only account-in">${PANEL_SAYS.in}: signed in</span></a>
+      <a class="top-account" href="/you" data-open="account">${spriteSvg(ICONS.person, { scale: 2 })}<span class="account-tick account-in" hidden data-styled>${spriteSvg(ICONS.tick, { scale: 1 })}</span><span class="account-out">Sign in</span><span class="sr-only account-in" hidden data-styled>${PANEL_SAYS.in}: signed in</span></a>
       <div class="person-menu" id="person-menu" hidden>
         <p class="person-left"><strong data-left-says></strong> <span data-left-more></span></p>
         <ul role="list">
@@ -778,12 +795,14 @@ export function quietOf(counting, door) {
   };
 }
 
-/** What the privacy page says is counted of accounts and paying (countJoined and countPaid, site/js/count.js). */
-const joinedSaid = ({ till }) => `- It counts that an account was made${till ? ', or a plan paid for, with its name and price' : ''}. Never whose.\n`;
+/** What the privacy page says is counted of accounts and paying (countJoined and countPaid, site/js/count.js, and the one question of startPlan, till.js). */
+const joinedSaid = ({ till }) => `- It counts that an account was made${till ? `, or a plan paid for, with its name and price, and why
+  people say they stopped paying` : ''}. Never whose.\n`;
 
 /** And of the site's own count (site/js/came.js, service/numbers.mjs). */
 const ownCount = ({ till }) => `- It keeps a count of its own too: how many people came, pressed Make it, watched their reel, sent one,
-  opened one they were sent or used their last free one${till ? ', how many looked at the prices and went to pay' : ''}, and
+  opened one they were sent, used their last free one or pressed the button in an email of ours${till ? `, how many looked at the prices and went to pay,
+  why people say they stopped paying` : ''}, and
   which website they came from, such as Google. Your device keeps the last day it did each, which reels it
   sent, where you first came from, and which link of ours you pressed. Nothing in the count says who you
   are. In Europe outside the UK, your device keeps nothing for this, and you are not counted.
@@ -804,9 +823,9 @@ export function privacyDoor(door) {
     };
   }
   return {
-    nobody: `**An account, only if you make one:** your email address, how you sign in, the days you joined\n  and last came, how many reels you made in the day or month, which emails you want,${door.counts ? ' one word\n  for where you first came from, such as Google, the name of the link of ours you pressed,' : ''} and\n  a list of your reels, so they are on every device you sign in on. [Close it any\n  time](/account/delete), under Your account at the top of the page: the address and the list go at once.${door.till ? ' If you pay: which plan, until when, and\n  your time zone, so our emails name the right day.' : ''}${door.till?.own ? " If your reels have your own ending:\n  its name, web address and logo, until you take them off or close your account. A reel you\n  made keeps its own until you delete it." : ''}`,
+    nobody: `**An account, only if you make one:** your email address, how you sign in, the days you joined\n  and last came, how many reels you made in the day or month, which emails you want,${door.counts ? ' the last day\n  you made one, whether you made one a week and four weeks after you joined, one word\n  for where you first came from, such as Google, the name of the link of ours you pressed,' : ''} and\n  a list of your reels, so they are on every device you sign in on. [Close it any\n  time](/account/delete), under Your account at the top of the page: the address and the list go at once.${door.till ? ' If you pay: which plan, until when, and\n  your time zone, so our emails name the right day.' : ''}${door.till?.own ? " If your reels have your own ending:\n  its name, web address and logo, until you take them off or close your account. A reel you\n  made keeps its own until you delete it." : ''}`,
     counted: '**A count, to stop misuse:** your internet address is counted for up to a day. It is never\n  written down. Reels made without an account are counted on your device too.',
-    doorwho: `- **[Cloudflare](https://www.cloudflare.com/privacypolicy/)** checks that a person, not a robot,\n  asks for a new reel. It sees your internet address and your browser, not your words.\n${(door.ways ?? []).map(companySaid).join('')}- **[Resend](https://resend.com/legal/privacy-policy)** sends our emails: the number to sign\n  in with, a welcome, and a note if your reels run out${door.till ? ' or you pay' : ''}. It sees your email address.\n${door.till ? '- **[Stripe](https://stripe.com/privacy)**, only if you pay, takes your payment on its own page. It sees\n  your email address and your card. Pixel Reel never sees your\n  whole card number. If you change plan we show you its last four numbers, and do not keep them.\n' : ''}`,
+    doorwho: `- **[Cloudflare](https://www.cloudflare.com/privacypolicy/)** checks that a person, not a robot,\n  asks for a new reel. It sees your internet address and your browser, not your words.\n${(door.ways ?? []).map(companySaid).join('')}- **[Resend](https://resend.com/legal/privacy-policy)** sends our emails: the number to sign\n  in with, a welcome, and a note if your reels run out${door.till ? ' or you pay' : ''}. It sees your email address,\n  and tells us whether an email arrived. We count how many, never whose.\n${door.till ? '- **[Stripe](https://stripe.com/privacy)**, only if you pay, takes your payment on its own page. It sees\n  your email address and your card. Pixel Reel never sees your\n  whole card number. If you change plan we show you its last four numbers, and do not keep them.\n' : ''}`,
     cookies: '- Two small cookies: one keeps you signed in, and one counts the reels this device made without\n  an account. Neither follows you to other websites.\n' + (door.ways?.length ? '- One more while you sign in with a company, gone within half an hour.\n' : ''),
     deletehere: 'was made on or any you sign in on'
   };
@@ -1200,8 +1219,23 @@ function scanCode(body, name, address, label) {
   }
 }
 
-/** How many pictures the bank has drawn so far, for the picture bank's page ({{bankdrawn}}): read from the bank only for a page that says it. */
-const bankValues = (body) => (body.includes('{{bankdrawn}}') ? { bankdrawn: readShelf().drawn.toLocaleString('en-GB') } : {});
+let drawnSoFar = null;
+/**
+ * The picture bank's page: how many pictures are drawn so far ({{bankdrawn}}), read from the bank once, for the first page that
+ * says it, and its cartoon machine ({{daft}}), on the cartoon `cartoon` says (daftFrom), or its first.
+ */
+function bankValues(body, cartoon) {
+  if (!body.includes('{{bankdrawn}}')) return {};
+  drawnSoFar ??= readShelf().drawn;
+  return { bankdrawn: drawnSoFar.toLocaleString('en-GB'), daft: daftHtml(cartoon) };
+}
+
+/** What has been handed in to lost property (lost.mjs), for the page of an address with nothing at it. */
+function lostValues(body) {
+  if (!body.includes('{{lostthings}}')) return {};
+  const { asks, label, things, shelves } = lostHtml(spriteSvg, escapeHtml, SPRITES.reelie);
+  return { lostasks: asks, lostlabel: label, lostthings: things, lostshelves: shelves };
+}
 
 /** The privacy page's line on the search company a question about now may go to, where it does (ENGINE in lookup.mjs). Its terms: never used to train a generative model; how long it keeps a search it does not say. */
 const LOOKS_SAID = `- **[Perplexity](https://www.perplexity.ai/hub/legal/perplexity-api-terms-of-service)**, a search company, may be sent a
@@ -1258,7 +1292,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   const doorValues = doorOn
     ? { door: ` data-door="${escapeHtml(door.sitekey)}"`, doorsignup: door.signUp ? 'on' : 'off', doorpanel: `${accountPanelHtml(door)}\n`, doorbar: personHtml(path), herotitle: frontTitleHtml(HERO_TITLE, { till: Boolean(door.till) }), heropaid: door.till ? `\n    ${justPaidHtml()}` : '', herosignedin: `\n    ${frontSideHtml(WATCH_WHILE.map((name) => ({ ...EXAMPLES.find((reel) => reel.name === name), title: escapeHtml(reelTitle(name)) })), { till: Boolean(door.till), picture })}`, justjoined: `\n    ${justJoinedHtml({ picture })}`, doorask: door.signUp ? askHtml(door, { picture }) : '', doorreels: REELS_WITH_ACCOUNT, ...(name === 'you' ? { youcards: youHtml(door, { picture: iconSvg, reelie: spriteSvg(SPRITES.reelie.rows, { colours: SPRITES.reelie.colours, scale: 1 }) }) } : {}), ...(name === 'plans' ? { plans: plansHtml(door, { picture: iconSvg, escape: escapeHtml, reelie: spriteSvg(SPRITES.reelie.rows, { colours: SPRITES.reelie.colours, scale: 1 }) }) } : {}) }
     : { door: '', doorsignup: 'off', doorpanel: '', doorbar: '', herotitle: HERO_TITLE, heropaid: '', herosignedin: '', justjoined: '', doorask: '', doorreels: '' };
-  const links = { ...doorValues, url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', languages: '', reellang: '', reelstate: '', reelchecked: '', reelby: reelBy(end, values.reelid), posters: postersHtml(), voices: narratorsHtml(narrators, usual), voicekey: voiceKeyHtml(narrators, usual), voicepanel: values.here === 'on' ? voicePanelHtml(narrators, usual) : '', who: whoChoices(narrators), whoreads: whoReads(narrators, usual), pressvoice: pressVoice(narrators, usual), pressframe: escapeHtml(embedCode(baseUrl, 'pixel-reel', 'What is Pixel Reel?', '/watch/pixel-reel')), peterreads: peterReads(narrators, usual), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), ...bankValues(body), ...quiet, quietly: quietly(), ...values };
+  const links = { ...doorValues, url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', languages: '', reellang: '', reelstate: '', reelchecked: '', reelby: reelBy(end, values.reelid), posters: postersHtml(), voices: narratorsHtml(narrators, usual), voicekey: voiceKeyHtml(narrators, usual), voicepanel: values.here === 'on' ? voicePanelHtml(narrators, usual) : '', who: whoChoices(narrators), whoreads: whoReads(narrators, usual), pressvoice: pressVoice(narrators, usual), pressframe: escapeHtml(embedCode(baseUrl, 'pixel-reel', 'What is Pixel Reel?', '/watch/pixel-reel')), peterreads: peterReads(narrators, usual), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), ...bankValues(body, values.cartoon ?? undefined), ...lostValues(body), ...quiet, quietly: quietly(), ...values };
   // "Want one of your own?" (under a reel, and in the theatre) leads to the form where the service makes reels itself,
   // which needs no Claude and no account. Where it does not, it leads to adding Pixel Reel to Claude, the only way to make one.
   // (ownnow is its words under Play again as the theatre's reel ends: 11 Dec 2026)

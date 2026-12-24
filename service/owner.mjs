@@ -9,7 +9,7 @@
 // Off unless PIXELREEL_OWNER is the owner's address, behind the front door (main.mjs). Only that account opens the page, and
 // everybody else is given the page any address that leads nowhere gives. What is told, and to which devices, is in the front
 // door's database under owner/: nothing here is about a visitor.
-import { accountIdOf, emailOf } from './accounts.mjs';
+import { accountIdOf, emailOf, MAILS_A_DAY, MAILS_NEAR } from './accounts.mjs';
 import { dayOf, entriesFor, isOurs, summaryLines, summaryOf } from './daybook.mjs';
 import { Rounds } from './db.mjs';
 import { asItIs } from './keep-awake.mjs';
@@ -177,6 +177,13 @@ export class Owner {
     });
   }
 
+  /** Account `id` had a reel written, one of a month `paid` for or a free one, by somebody who is to be `counted` or not: for their numbers. */
+  reeled(accounts, id, { paid, counted }) {
+    if (id === this.id) return Promise.resolve();
+    return this.during('a reel being counted', accounts.reeled(id, { paid, counted }).then((gap) => (gap === null ? null : this.numbers.reeled(gap, paid))))
+      .catch((err) => this.log(`owner: a reel was not counted: ${err.message}`));
+  }
+
   /** Reel `entry` (its line in the day book, daybook.mjs) was made. */
   reel(entry) {
     if (isOurs(entry)) return Promise.resolve();
@@ -190,15 +197,38 @@ export class Owner {
     this.numbers.failed(why);
   }
 
+  /** Account `account` had stopped paying, and started again: for their numbers. */
+  kept(account) {
+    if (!this.is(account)) this.numbers.plan('kept');
+  }
+
+  /** Account `id` was closed, which paid `pay` until then (Accounts.close): one that paid on has stopped, for their numbers, unless Stripe's own word of it came first (`paid`). */
+  closed(id, pay) {
+    if (id !== this.id && ['on', 'late'].includes(pay?.state)) this.numbers.plan('stopped');
+  }
+
   /** What became of what account `account` pays (Till): paid (`given.taken`, in words), stopped, failed or ended. */
   paid(account, which, given) {
     if (this.is(account)) return Promise.resolve();
     if (which === 'paid') this.numbers.paid(given.amount, given.currency, given.first, account);
+    else this.numbers.plan(which);
     return this.#tell(which === 'paid' ? 'payments' : 'stops', async () => {
       const pays = (await this.db.having('accounts', 'pay')).filter(({ id, data }) => id !== this.id && ['on', 'late'].includes(data.pay.state)).length;
       const title = { paid: `A payment: ${given.taken}`, stopped: 'Somebody stopped paying', failed: 'A card was refused', ended: 'A plan ended, as its card never paid' }[which];
       return () => ({ title, body: `${pays === 1 ? '1 person pays' : `${pays} people pay`} now.` });
     });
+  }
+
+  /** What `became` of an email of `kind` to the address `to`, for their numbers (Numbers.mailed): not one to them. */
+  mailed(kind, became, to) {
+    if (String(to ?? '').trim().toLowerCase() !== this.to.toLowerCase()) this.numbers.mailed(kind, became);
+  }
+
+  /** `many` of the day's emails have gone (MailBudget's `near`). */
+  mails(many) {
+    return this.trouble(`${many} of today's ${MAILS_A_DAY} emails have gone`, many < MAILS_NEAR.at(-1)
+      ? 'Once they all have, new people can only join with Google, until tomorrow.'
+      : 'Soon new people can only join with Google, until tomorrow. If this comes often, it is time for the bigger email plan.');
   }
 
   /** What the site needs its owner for: the day's money nearly spent, or a plan to put right by hand (money.mjs, till.mjs). */
@@ -325,7 +355,7 @@ export class Owner {
         const mailed = parts.filter(({ kind }) => set.kinds[kind].email);
         if (!mailed.length) continue;
         const { title, body } = alertSays(mailed, how, this.now());
-        await this.post?.owner(this.to, { title, lines: [body, ...(how === 'day' && mailed.some(({ kind }) => kind === 'reels') ? await this.#summary(from, to) : [])].filter(Boolean) });
+        await this.post?.owner(this.to, { title, lines: [body, ...(how === 'day' && mailed.some(({ kind }) => kind === 'reels') ? await this.#summary(from, to) : [])].filter(Boolean) }, { now: mailed.some(({ kind }) => kind === 'trouble') });
       } catch (err) {
         this.log(`owner: ${parts.map(({ kind }) => KINDS[kind].name.toLowerCase()).join(', ')} could not be told: ${err.message}`);
       }

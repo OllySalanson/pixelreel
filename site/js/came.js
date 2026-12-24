@@ -50,12 +50,16 @@ const SITES = [
   ['claude', /(^|\.)(claude\.(ai|com)|anthropic\.com)$/], ['chatgpt', /(^|\.)(chatgpt|openai)\.com$/], ['github', /(^|\.)github\.(com|io)$/]
 ];
 
+/** The kind of email of ours whose button opened a page, as its address says it (`tag`, service/letters.mjs), or null. */
+const mailOf = (href) => /^[a-z]{1,20}$/.exec(new URL(href).searchParams.get('mail') ?? '')?.[0] ?? null;
+
 /** Where somebody was before they came, in one of the words FROM has (numbers.mjs): by the page they came from (`referrer`), a campaign's utm_source, or a reel's page they were sent. */
 export function fromOf({ referrer = '', href }) {
   const here = new URL(href), named = (here.searchParams.get('utm_source') ?? '').toLowerCase();
   let host = '';
   try { host = new URL(referrer).hostname; } catch { /* they came straight here, or it is not said */ }
   if (host === here.hostname) host = '';
+  if (mailOf(href)) return 'email';
   const site = SITES.find(([name, fits]) => name === named || (host && fits.test(host)))?.[0];
   if (site) return site;
   if (/^\/r\//.test(here.pathname)) return 'reel';
@@ -108,6 +112,11 @@ export function startCame({ storage = mineStorage(), now = () => Date.now(), lin
     if (links.includes(name)) write(storage, now);
     else say(now, { step: 'link', link: name });
   };
+  /** They pressed the button in an email of ours: told once a day for each kind. */
+  const byMail = () => {
+    const mail = mailOf(location.href), kept = read(storage), at = `mail_${mail}`, today = dayAt(now());
+    if (mail && kept[at] !== today && !quiet()) say({ ...kept, [at]: today }, { step: 'mail', mail });
+  };
   /** This page's reel went to somebody, or was copied for them: once for each reel. */
   const sentOne = () => {
     const kept = read(storage), sent = Array.isArray(kept.sent) ? kept.sent : [];
@@ -130,6 +139,7 @@ export function startCame({ storage = mineStorage(), now = () => Date.now(), lin
     did('came');
     if (reel && !madeHere(reel)) did('guest');
     if (name) byLink();
+    byMail();
     once('then_back', ({ used }) => used && used !== dayAt(now()));
     if (location.pathname === '/plans') { did('prices'); once('then_prices', usedUp); }
   };
@@ -162,6 +172,7 @@ export function startCame({ storage = mineStorage(), now = () => Date.now(), lin
     if (name === 'reel_made') once('made', ({ first }) => first?.sent);   // whom a reel brought
     if (name === 'shop') { did('came'); did(params.step); }
     if (name === 'last_free') did('used');
+    if (name === 'why_stopped' && !quiet()) send({ step: 'why', why: params.why });   // what they pressed, and nothing else of them
     if (name === 'purchase') once('then_paid', usedUp);
     if (name === 'sign_up' && !quiet()) {
       const { first, links } = read(storage), by = { ...first, ...(links?.length ? { link: links.at(-1) } : {}) };

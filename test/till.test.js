@@ -525,7 +525,7 @@ describe('the till, as a visitor pays at it', () => {
     now = Date.parse('2027-02-18T13:00:30Z');
     await stripe.monthEnds(sub); await stripe.monthPaid(sub); await stripe.tell('customer.subscription.updated', sub); await settled();
     assert.deepEqual(sentTo(jo).slice(2), ['Your card did not pay']);
-    assert.match(mails.at(-1).text, /We could not take £1 for Small\..*\n\nChange card:\nhttps:\/\/reels\.example\/you\n/s);
+    assert.match(mails.at(-1).text, /We could not take £1 for Small\..*\n\nChange card:\nhttps:\/\/reels\.example\/you\?mail=money\n/s);
     Object.assign(sub, { status: 'canceled', ended_at: now / 1000, cancellation_details: { reason: null } });   // whatever Stripe says of why, but that they asked
     await stripe.tell('customer.subscription.deleted', sub); await settled();
     assert.deepEqual(sentTo(jo).slice(3), ['Your plan has ended']);
@@ -600,6 +600,8 @@ describe('the till, as a visitor pays at it', () => {
     assert.match(mails.at(-1).text, /Nothing more will be taken\.\n\nYou keep what you paid for until 18\u00a0January\. Then you have 2 free reels every month\./);
     assert.equal((await jo.post('keep')).pay.state, 'on');
     assert.equal(sub.cancel_at_period_end, false);
+    await settled();
+    assert.equal(sentTo(jo).length, 2, 'and no email of that');
     await jo.post('stop');
     now = Date.parse('2027-01-18T12:00:01Z');
     await stripe.monthEnds(sub);
@@ -860,7 +862,7 @@ describe('the pages, with the till off and on', () => {
   });
 
   it('have a way to more, on the home page of somebody whose reels are all made, only while it is on', () => {
-    assert.match(page('home', on), /<div class="used-now">\s*<p data-used data-quiet><\/p>\s*<a class="btn btn-gold btn-big" href="\/plans">Get more now<\/a>/);
+    assert.match(page('home', on), /<div class="used-now" hidden data-styled>\s*<p data-used data-quiet><\/p>\s*<a class="btn btn-gold btn-big" href="\/plans">Get more now<\/a>/);
     assert.doesNotMatch(page('home', off), /Get more now/);
   });
 

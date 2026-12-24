@@ -10,6 +10,7 @@
 //
 // Only people: a page opened is counted apart (`opened`) from one where somebody moved, scrolled, pressed or stayed ten seconds
 // (`came`). Google Analytics had 162 "people" in 28 days, 124 of them from the United States for 3 seconds each (24 Dec 2026).
+import { AGAIN, MAILS_A_DAY, weekOf } from './accounts.mjs';
 import { entriesFor, isOurs, topicsOf } from './daybook.mjs';
 import { Rounds } from './db.mjs';
 import { asItIs } from './keep-awake.mjs';
@@ -20,11 +21,23 @@ const DAY = 24 * 3600_000;
 /** How many days the page can show, and a gap as long as this or longer, or a device that never came before. */
 export const GAP_MOST = 30;
 
+/** Of how many weeks of new accounts the page says whether they came back. */
+const WEEKS = 8;
+
+/** The one question somebody is asked once they have stopped paying (member.mjs), which nothing waits on: five answers to press, by the word each is counted as. */
+export const WHY = { dear: 'It costs too much', done: 'I have what I needed', poor: 'The reels are not good enough', broke: 'Something did not work', other: 'Another reason' };
+/** How many months the page shows the money of. */
+const MONTHS = 6;
+
 /** What a device tells of (site/js/came.js), in the order somebody does them; that they opened a reel somebody sent them (`guest`); that they saw the prices, chose a plan, went to
  * Stripe's page to pay and came back without paying; and that they have no free reel left (`used`): each at most once a day, with how long since the last. */
 export const STEPS = ['opened', 'came', 'pressed', 'watched', 'guest', 'prices', 'plan', 'stripe', 'unpaid', 'used'];
 /** And what it tells of once: a reel sent, for each reel; of somebody whom a reel brought, that they made one of their own; and of somebody whose free reels were used up, what they did after. Each by what it is counted as. */
 export const ONCE = { sent: 'reel_sent', made: 'reel_made', then_back: 'then_back', then_prices: 'then_prices', then_joined: 'then_joined', then_paid: 'then_paid' };
+/** The kinds of email the site sends, by the word each is counted as (letters.mjs), and what may become of one: sent, here (it arrived), back (it did not), spam (marked so), used (its button pressed, or its number typed). */
+export const LETTERS = { signin: 'To sign in', welcome: 'Welcome', used: 'No reels left', money: 'About money', news: 'Something new' };
+const BECAME = ['sent', 'here', 'back', 'spam', 'used'];
+
 /** The name of a link (linkOf, site/js/came.js), and how many of them are counted in a day: a brake, as anybody can write one. */
 const LINK = /^[a-z0-9][a-z0-9_]{0,39}$/;
 export const LINKS_DAY = 60;
@@ -89,14 +102,16 @@ export class Numbers {
    * { step: 'joined', from, sent, link }, which is for their account to keep (Owner.handle). Nothing of it but the counts is kept here.
    */
   came(given, { caller = 'nobody', agent = '', limit = null } = {}) {
-    const { step, gap } = given ?? {}, { from, sent, link } = broughtBy(given ?? {});
-    const good = step === 'joined' ? from || link : step === 'link' ? link : Object.hasOwn(ONCE, step) || STEPS.includes(step) && Number.isInteger(gap) && gap >= 1 && gap <= GAP_MOST;
+    const { step, gap, why, mail } = given ?? {}, { from, sent, link } = broughtBy(given ?? {});
+    const good = step === 'joined' ? from || link : step === 'link' ? link : step === 'why' ? Object.hasOwn(WHY, why) : step === 'mail' ? Object.hasOwn(LETTERS, mail) : Object.hasOwn(ONCE, step) || STEPS.includes(step) && Number.isInteger(gap) && gap >= 1 && gap <= GAP_MOST;
     if (!good) return false;
     const day = dayAt(this.now());
     if (this.told.day !== day) this.told = { day, many: 0, links: new Set() };
     if (++this.told.many > TOLD_DAY || limit?.hit(caller, { daily: false })) return false;
     if (step !== 'opened' && ROBOT.test(agent)) return false;
     if (step === 'joined') return true;
+    if (step === 'why') { this.count({ [`why_${why}`]: 1 }); return true; }
+    if (step === 'mail') { this.mailed(mail, 'used'); return true; }
     if (step === 'link') {
       if (!this.told.links.has(link) && this.told.links.size >= LINKS_DAY) return false;
       this.told.links.add(link);
@@ -107,6 +122,12 @@ export class Numbers {
     const fresh = step === 'came' && gap === GAP_MOST;
     this.count({ [`${step}${gap}`]: 1, ...(fresh && from ? { [`from_${from}`]: 1 } : {}), ...(fresh && sent ? { reel_new: 1 } : {}) });
     return true;
+  }
+
+  /** Somebody made a reel with their account, `paid` by the month or free, `gap` days after their last such one (Accounts.reeled). */
+  reeled(gap, paid = false) {
+    const kind = paid ? 'payer' : 'free';
+    return this.count({ [`${kind}_reels`]: 1, ...(gap > 0 ? { [`${kind}${Math.min(gap, GAP_MOST)}`]: 1 } : {}) });
   }
 
   /** `why` (FAILED) kept somebody from a reel. */
@@ -120,6 +141,16 @@ export class Numbers {
     if (!(pence > 0)) return null;
     if (first && link) this.count({ [`paid_${link}`]: 1 }, 'links');
     return this.count({ payments: 1, pence, ...(first ? { buyers: 1, ...(sent ? { reel_paid: 1 } : {}), ...(from ? { [`paid_${from}`]: 1 } : {}) } : {}) });
+  }
+
+  /** What `became` (BECAME) of an email of `kind` (LETTERS) to somebody but the owner. */
+  mailed(kind, became) {
+    return Object.hasOwn(LETTERS, kind) && BECAME.includes(became) ? this.count({ [`mail_${kind}_${became}`]: 1 }) : null;
+  }
+
+  /** What somebody else became of paying: `stopped`, `ended` as their card never paid, `failed`, a card that did not pay, or `kept`, having stopped and started again. */
+  plan(which) {
+    return ['stopped', 'ended', 'failed', 'kept'].includes(which) ? this.count({ [`plan_${which}`]: 1 }) : null;
   }
 
   /** Who came by each link with a name on `day`, and paid: { came_<name>, paid_<name> }. A day that is over is read once. */
@@ -159,25 +190,56 @@ export class Numbers {
     return { books, unread };
   }
 
-  /**
-   * What the page shows: { days, since, unread, accounts, paying, ranges, lines }: `days` the last 30, the oldest first, `since` the first day people were
-   * counted, `unread` how many days' reels could not be read just now, how many accounts there are and how many pay now, `ranges` each number for 1, 7 and 30 days (rangeOf), and `lines` some of them for each day.
-   */
-  async show() {
+  /** What is known of each of the last 30 days, the oldest first: { days, since, each, counted, mails, accounts, unread }. */
+  async #days() {
     const now = this.now(), days = Array.from({ length: GAP_MOST }, (nothing, i) => dayAt(now - (GAP_MOST - 1 - i) * DAY));
-    const [counted, spent, accounts, { books, unread }, linked] = await Promise.all([
+    const [counted, spent, mails, accounts, { books, unread }, linked] = await Promise.all([
       this.db.having('numbers', 'day', null).then((all) => new Map(all.map(({ id, data }) => [id, data]))),
       this.db.having('days', 'spent').then((all) => new Map(all.map(({ id, data }) => [id, data.spent / 100]))),
-      this.db.having('accounts', 'joined', ['to', 'closed', 'pay', 'from', 'sent', 'link']).then((all) => all.filter(({ id, data }) => id !== this.ours && !data.to && !data.closed)),
+      this.db.having('days', 'mails').then((all) => new Map(all.map(({ id, data }) => [id, data.mails]))),
+      this.db.having('accounts', 'joined', ['to', 'closed', 'pay', 'from', 'sent', 'link', 'again', 'uncounted']).then((all) => all.filter(({ id, data }) => id !== this.ours && !data.to && !data.closed)),
       this.#books(days),
       Promise.all(days.map((day) => this.#links(day)))
     ]);
     const joined = new Map(days.map((day) => [day, []]));
     for (const { data } of accounts) joined.get(data.joined)?.push(data);
     const each = days.map((day, i) => ({ day, ...books[i], counted: counted.get(day) ?? {}, linked: linked[i], accounts: joined.get(day), spent: spent.get(day) ?? 0 }));
+    return { days, since: [...counted.keys()].sort()[0] ?? null, each, counted, mails, accounts, unread };
+  }
+
+  /**
+   * Each of the last 30 days by itself, for a maintainer to work from (scripts/numbers.mjs): { since, unread, days }, each { day, counts, pence, links }, `links` what
+   * each link with a name brought. Everybody is counted once a day, so days added up are not people. Before `since` nobody was counted, so a day before it does not say.
+   */
+  async daily() {
+    const { each, since, unread } = await this.#days();
+    return {
+      since, unread, days: each.map((one) => {
+        const known = since && one.day >= since, of = (step) => stepped([one], step), all = (name) => one.counted[name] ?? 0, by = {};
+        const brought = (link, what, many) => { (by[link] ??= { came: 0, joined: 0, paid: 0 })[what] += many; };
+        for (const [name, many] of Object.entries(one.linked)) { const [, what, link] = /^(came|paid)_(.+)$/.exec(name) ?? []; if (what) brought(link, what, many); }
+        for (const { link } of one.accounts) if (link) brought(link, 'joined', 1);
+        return {
+          day: one.day, counts: { ...(known ? { came: of('came'), pressed: of('pressed') } : {}), reels: one.reels, ...(known ? { watched: of('watched'), sent: all('reel_sent') } : {}), joined: one.accounts.length, ...(known ? { prices: of('prices'), paid: all('buyers') } : {}) },
+          pence: all('pence'), links: by
+        };
+      })
+    };
+  }
+
+  /**
+   * What the page shows: { days, since, unread, accounts, paying, ranges, lines }: `days` the last 30, the oldest first, `since` the first day people were
+   * counted, `mails` how many emails went and came on each day, of the `most` there may be, `months`, `worth` and `why` how the money lasts (lasting), `weeks` whether those who joined in each of the last weeks came back (again), `each` the reels of 30 days by whoever made them, free and paying, `unread` how many days' reels could not be read just now, how many accounts there are and how many pay now, `ranges` each number for 1, 7 and 30 days (rangeOf), and `lines` some of them for each day.
+   */
+  async show() {
+    const { days, since, each, counted, mails, accounts, unread } = await this.#days(), now = this.now();
     const paying = accounts.filter(({ data }) => ['on', 'late'].includes(data.pay?.state)).length;
     return {
-      days, since: [...counted.keys()].sort()[0] ?? null, unread, accounts: accounts.length, paying,
+      days, since, unread, accounts: accounts.length, paying,
+      ...lasting(counted),
+      mails: { most: MAILS_A_DAY, days: days.map((day) => mails.get(day) ?? 0) },
+      weeks: again(accounts.map(({ data }) => data), counted, dayAt(now)),
+      each: Object.fromEntries(['free', 'payer'].map((kind) => [kind, { people: stepped(each, kind), reels: sum(each.map((one) => one.counted[`${kind}_reels`] ?? 0)) }])),
       ranges: Object.fromEntries([1, 7, GAP_MOST].map((many) => [many, rangeOf(each, many)])),
       lines: {
         came: each.map((one) => stepped([one], 'came')), reels: each.map((one) => one.reels), joined: each.map((one) => one.accounts.length),
@@ -190,6 +252,32 @@ export class Numbers {
 /** How many devices did `step` in `days`, each once: on each day, those whose time before was earlier than the first of them. `days` begin at `first`. */
 function stepped(days, step) {
   return sum(days.map(({ counted }, i) => sum(Array.from({ length: GAP_MOST }, (nothing, n) => (n + 1 > i ? counted[`${step}${n + 1}`] ?? 0 : 0)))));
+}
+
+/**
+ * Of the accounts made in each of the last WEEKS, the latest first, how many made a reel again in the weeks AGAIN after: { week, joined, after }, `week` its Monday, and
+ * each of `after` a number, 'later' while that week is not over, or 'unknown' where it began before reels were counted so (`counted`, each day's counts by its day).
+ */
+function again(accounts, counted, today) {
+  const from = [...counted].filter(([, one]) => one.free_reels || one.payer_reels).map(([day]) => day).sort()[0], later = (week, many) => dayAt(Date.parse(week) + many * 7 * DAY);
+  return Array.from({ length: WEEKS }, (nothing, i) => later(weekOf(today), -i)).map((week) => {
+    const those = accounts.filter((one) => !one.uncounted && weekOf(one.joined) === week);
+    return { week, joined: those.length, after: AGAIN.map((many) => (later(week, many + 1) > today ? 'later' : !from || later(week, many) < from ? 'unknown' : those.filter((one) => one.again?.includes(many)).length)) };
+  }).filter(({ joined }) => joined);
+}
+
+/**
+ * How the money lasts, of all that was ever counted: `months`, each of the last MONTHS there is anything of, the latest first, with what came in, who was new,
+ * who stopped (but for those who started again) and whose card did not pay; `worth`, what all who ever paid have paid: { people, payments, taken }; and `why`, what
+ * those who stopped said (WHY), the most said first.
+ */
+function lasting(counted) {
+  const of = (days, name) => sum(days.map((one) => one[name] ?? 0)), all = [...counted.values()], by = {};
+  for (const [day, one] of counted) (by[day.slice(0, 7)] ??= []).push(one);
+  const months = Object.entries(by).map(([month, days]) => ({
+    month, taken: of(days, 'pence'), fresh: of(days, 'buyers'), stopped: Math.max(0, of(days, 'plan_stopped') + of(days, 'plan_ended') - of(days, 'plan_kept')), failed: of(days, 'plan_failed')
+  })).filter(({ taken, fresh, stopped, failed }) => taken || fresh || stopped || failed).sort((a, b) => b.month.localeCompare(a.month)).slice(0, MONTHS);
+  return { months, worth: { people: of(all, 'buyers'), payments: of(all, 'payments'), taken: of(all, 'pence') }, why: top(Object.fromEntries(Object.keys(WHY).map((why) => [why, of(all, `why_${why}`)])), WHY) };
 }
 
 /** The most of `of` ({ name: many }), in the words `names` has for them (or their own), at most `most` of them. */
@@ -225,6 +313,8 @@ function rangeOf(each, many) {
     used: { used: stepped(days, 'used'), back: all('then_back'), prices: all('then_prices'), joined: all('then_joined'), paid: all('then_paid') },
     // each place people came from, and each link with a name: who came, and who of them made an account, and paid. An account that no word is kept with is not known
     ways: ranked(named('from'), accounts.map(({ from }) => from ?? NOT_KNOWN), { ...named('paid'), [NOT_KNOWN]: all('buyers') - sum(Object.values(named('paid'))) }, { ...FROM, [NOT_KNOWN]: 'Not known' }),
+    // each kind of email sent: how many arrived, came back, were marked as spam, and were used
+    letters: Object.entries(LETTERS).map(([kind, name]) => ({ name, ...Object.fromEntries(BECAME.map((became) => [became, all(`mail_${kind}_${became}`)])) })).filter(({ name, ...one }) => name && sum(Object.values(one))),
     links: ranked(named('came', 'linked'), accounts.flatMap(({ link }) => link ?? []), named('paid', 'linked')),
     topics: top({ ...topics, ...((unknown ?? 0) + (other ?? 0) ? { 'something else': (unknown ?? 0) + (other ?? 0) } : {}) }), from: top(named('from'), FROM), places: top(added('places')), failed: top(named('failed'), FAILED)
   };

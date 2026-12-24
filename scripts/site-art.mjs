@@ -1,18 +1,20 @@
 #!/usr/bin/env node
 // Draws the website's own pictures into site/art/: npm run site-art
 // The tab icon, the home-screen icons, the pictures shown when a link to the site or to a
-// reel is shared, and the logos for the press kit. All are drawn from the site's own sprites and landscape
+// reel is shared, the picture at the top of each email (email-art.mjs), and the logos for the press kit. All are drawn from the site's own sprites and landscape
 // (site/js/), so they match the pages. Run it again after changing Reelie or the landscape.
 // Needs @napi-rs/canvas (npm install).
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { readPictures } from '../service/bank.mjs';
 import { appManifest, spriteSvg } from '../service/site.mjs';
 import { SCENES } from '../site/js/landscape.js';
 import { SPRITES } from '../site/js/sprites.js';
 import { reelFromData } from '../src/format.js';
 import { createKit, H, W } from '../src/kit.js';
 import { narrationMs } from '../src/timing.js';
+import { drawEmailArt, EMAIL_ART, EMAIL_SCENES } from './email-art.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const NIGHT = '#0b1220', CREAM = '#f8f7dd', GOLD = '#ffcc4d', PAPER = '#faf3e1', INK = '#141b2d';
@@ -128,6 +130,14 @@ async function main() {
     const { canvas, px } = board(W * PRESS_SCALE, H * PRESS_SCALE, PRESS_SCALE);
     scene.draw(Math.max(2, narrationMs(scene, null) / 1000 - 0.2), Object.assign(px, { still: true }), scene);
     save(`press-${name}.png`, canvas.toBuffer('image/png'));
+  }
+
+  // what stands at the top of each email, big enough to stay sharp on a phone
+  const bank = new Map(readPictures().map((picture) => [picture.name, picture]));
+  for (const name of Object.keys(EMAIL_SCENES)) {
+    const { canvas, g } = board(EMAIL_ART.w * EMAIL_ART.scale, EMAIL_ART.h * EMAIL_ART.scale, EMAIL_ART.scale);
+    drawEmailArt(g, name, bank);
+    save(`email-${name}.png`, canvas.toBuffer('image/png'));
   }
 
   // the picture for a shared link: the landscape, with the two lines that say it all. A chat's small square shows only the middle
