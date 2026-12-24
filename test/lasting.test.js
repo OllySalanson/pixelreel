@@ -90,6 +90,12 @@ describe('a lasting page', () => {
     assert.match(frames.at(-1), /href="\/#make"><span>What about you\?<\/span>/);
   });
 
+  it('is one sheet of a comic on paper, called by its question, with a line to write another on and the way back to it', () => {
+    assert.match(html, /<h2 id="strip-title"><span class="on-screen">Or read it\.<\/span><span class="on-paper">Why does popcorn pop\?<\/span><\/h2>/);
+    assert.match(html, /<button class="btn btn-paper" type="button" id="strip-print">Print it<\/button>/);
+    assert.match(html, /<div class="on-paper strip-paper"><p>What about you\?<\/p><p class="strip-line"><\/p>[\s\S]*?<svg/);
+  });
+
   it('has over each still what the player writes there by the end of its line, as letters: the still itself has none', () => {
     const over = (picture) => [...overStill(picture).matchAll(/<text([^>]*)>([^<]*)<\/text>/g)].map(([, how, words]) => [words, how.trim()]);
     assert.deepEqual(over({ labels: [{ text: 'heat', x: 28, y: 49 }, { text: 'gone', x: 3, y: 3, to: 0.5 }, { text: 'R&D', x: 10, y: 20, from: 0.6 }] }), [['heat', 'x="85" y="147"'], ['R&amp;D', 'x="31" y="60"']]);

@@ -26,10 +26,15 @@ description: A question somebody asked, answered in a short cartoon.
 <!-- every word of it, under the pictures it is said over: for whoever would rather read, or cannot hear it, and for a search. The last picture is empty: whoever is reading -->
 <section class="section strip-part" aria-labelledby="strip-title">
   <div class="wrap">
-    <h2 id="strip-title">Or read it.</h2>
+    <div class="strip-head">
+      <h2 id="strip-title"><span class="on-screen">Or read it.</span><span class="on-paper">{{reeltitle}}</span></h2>
+      <button class="btn btn-paper" type="button" id="strip-print">Print it</button>
+    </div>
     <ol class="strip">
       {{strip}}
-      <li class="strip-yours"><a href="/#make"><span>What about you?</span><strong class="btn btn-gold">Ask your own</strong></a></li>
+      <li class="strip-yours"><a href="/#make"><span>What about you?</span><strong class="btn btn-gold">Ask your own</strong></a>
+        <!-- on paper this frame is as wide as there is room for, with a line to write on, and the way back to the cartoon and its voice -->
+        <div class="on-paper strip-paper"><p>What about you?</p><p class="strip-line"></p>{{scanthis}}<p class="strip-scan">Point a phone's camera here to watch it.</p></div></li>
     </ol>
   </div>
 </section>

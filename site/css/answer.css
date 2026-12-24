@@ -7,7 +7,6 @@
 /* the strip: a page of a comic, black round every picture and its words in a cream box under it. Eight frames stand 3, 2 and 3, and seven 2, 3 and 2; the last is empty */
 .strip-part { padding-block: clamp(2.25rem, 4vw, 3.5rem); background: var(--paper); }
 .answer.watch { padding-bottom: clamp(1.75rem, 3vw, 2.5rem); }
-.strip-part h2 { margin-bottom: 1.25rem; }
 .strip { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 2); margin: 0; padding: 0; list-style: none; }
 .strip > li { display: flex; flex-direction: column; margin: 0; border: var(--u) solid #0b1322; background: #fffcf2; color: #1a1a1a; }
 .strip-shows { position: relative; border-bottom: var(--u) solid #0b1322; }
@@ -16,7 +15,7 @@
 .strip-shows text { font-family: var(--pixel); fill: #fffdf2; stroke: #1a1a24; stroke-width: 3px; paint-order: stroke; stroke-linejoin: round; text-anchor: middle; dominant-baseline: central; }
 .strip-shows text:not(.strip-name) { font-size: 20px; }
 .strip-shows .strip-name { fill: #ffcc4d; stroke-width: 5px; }
-.strip p { margin: 0; padding: 0.75rem 1rem 1rem; font-size: 1.125rem; line-height: 1.45; max-width: none; text-wrap: pretty; }
+.strip p { margin: 0; padding: 0.75rem 1rem 1rem; font-size: 1.125rem; line-height: 1.45; max-width: none; }
 .strip-yours > a { flex: 1; display: grid; align-content: center; justify-items: center; gap: 1.25rem; min-height: 14rem; padding: 1.5rem; color: inherit; text-decoration: none; }
 .strip-yours span { font: 2.75rem/1 var(--pixel); text-align: center; }
 .strip-yours span::after { content: ''; display: inline-block; width: 0.42em; height: 0.7em; margin-left: 0.2em; background: #ffcc4d; }
@@ -30,4 +29,25 @@
 /* eight small ones and one big, which stands where it leaves no gap in rows of four and of six; on a phone it is last, in a row of its own */
 @container asked (min-width: 36rem) { .asked-next .asked-rest { grid-area: 2 / 3 / span 2 / span 2; } }
 @container asked (min-width: 64rem) { .asked-next .asked-rest { grid-area: 1 / 5 / span 2 / span 2; } }
-@media print { .strip > li { break-inside: avoid; } .strip-yours, .asked-next { display: none; } }
+/* printed, it is a page of a comic on one sheet: the question over it, three to a row, and room in the last for whoever reads it to write their own */
+.strip-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; margin-bottom: 1.25rem; }
+.strip-head h2 { margin: 0; }
+html:not([data-scripts]) #strip-print { display: none; }
+@media (max-width: 40rem) { #strip-print { display: none; } }   /* on a phone it was a key as wide as the page between somebody and the comic */
+@media print {
+  .page-answer main > :not(.strip-part), .strip-yours > a { display: none !important; }
+  .strip-part { padding: 0; }
+  .strip-head { margin-bottom: 0.75rem; }
+  .strip { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .strip > li:nth-child(n) { grid-column: auto; border-width: 2px; background: none; break-inside: avoid; }
+  .strip > .strip-yours:nth-child(n) { grid-column-end: span 2; }
+  .strip > .strip-yours:nth-child(7) { grid-column-end: span 3; }
+  .strip-shows { border-width: 2px; }
+  .strip p { padding: 0.5rem 0.6rem 0.6rem; font-size: 1.0625rem; line-height: 1.35; }
+  .strip > li > .strip-paper { display: grid; flex: 1; grid-template-columns: minmax(0, 1fr) auto; align-content: space-between; gap: 0.5rem 1rem; padding: 0.75rem; }
+  .strip-paper p { padding: 0; }
+  .strip-paper p:first-child { grid-column: 1 / -1; font: 2rem/1 var(--pixel); }
+  .strip-paper .strip-line { grid-column: 1 / -1; height: 3rem; border-bottom: 2px solid #000; }
+  .strip-paper svg { width: 5.5rem; height: auto; order: 1; }
+  .strip-paper .strip-scan { align-self: end; }
+}

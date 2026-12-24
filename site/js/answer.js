@@ -22,3 +22,4 @@ export function startAnswer(root, name, { storage = tabStorage(), page = documen
 
 const root = globalThis.document?.querySelector('main .answer .reel');
 if (root?.pixelreel) startAnswer(root, location.pathname.split('/').pop());
+globalThis.document?.getElementById('strip-print')?.addEventListener('click', () => print());
