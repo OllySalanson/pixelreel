@@ -7,7 +7,7 @@
 // taken off, or when the service says its own copy has been deleted.
 // The top half touches no page, so Node can test it.
 import { deviceName } from './app.js';
-import { calledMine, readMine } from './mine.js';
+import { calledMine, readMine, updateMine } from './mine.js';
 import { askToPlay, haveReel, lengthWords, posterName, showOf, unreached } from './reels.js';
 import { startShots } from './shots.js';
 import { whileItComes } from './older.js';
@@ -181,6 +181,7 @@ export async function lookOver(storage, { store = caches, get = fetch, now = Dat
         const res = await get(`/r/${id}/play.json`, { cache: 'no-store' });
         if (res.status !== 200 && res.status !== 404) throw new Error(`${id}: ${res.status}`);
         await putRight(id, res.status === 404 ? { state: 'gone' } : await res.json(), { store, get });
+        if (res.status === 200) updateMine(storage, id, { saved: true });   // one saved before the list was told of it (trimMine)
       } catch { all = false; }
     }
   };
@@ -248,6 +249,7 @@ function startKeeping(holder) {
     await keepReel(id, { opens: opensOffline() });   // Saved only once it opens with no internet
     if (off) { await forgetReel(id); return; }
     kept = true;
+    updateMine(deviceStorage(), id, { saved: true });
     sayInRow(says, KEPT_HERE_SAYS);
   };
   const tell = () => {
@@ -277,6 +279,7 @@ function startKeeping(holder) {
         off = true;
         await forgetReel(id);
         kept = false;
+        updateMine(deviceStorage(), id, { saved: false });
         sayInRow(says, `Taken off ${here}.`);
       } else {
         sayInRow(says, 'Saving it. One moment.');
