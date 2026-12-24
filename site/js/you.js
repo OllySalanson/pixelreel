@@ -6,6 +6,7 @@ import { COMPANIES, DOOR_LOST_SAYS, ELSEWHERE_SAYS } from './door.js';
 import { MINE_TOGETHER, mineStorage, readMine, unreached } from './mine.js';
 import { reach } from './older.js';
 import { restsOn } from './onepress.js';
+import { toStop } from './stored.js';
 
 /** An email address to put on the page: too long for its line, it breaks after its @, and before a dot where that is not enough, not in the middle of a word. */
 function addressBits(email) {
@@ -21,6 +22,10 @@ export const waySays = (via) => (Object.hasOwn(COMPANIES, via) ? `with ${COMPANI
 /** How long the lines under the first wait for how what they pay stands, before they are shown without it. */
 const SETTLES_MS = 3000;
 
+/** What it says to somebody who pressed Stop paying where they were signed in no more: until they are, and where they came in as somebody else, for as long as that is the same sitting. */
+export const TO_STOP_SAYS = { first: 'You have not stopped paying yet. Sign in, and it stops.', other: 'This is another account, so nothing has stopped. Sign out, and sign in as you did before.' };
+const SITTING_MS = 30 * 60_000;
+
 /** How many of their newest reels it names: a phone shows only the first (site.css). */
 export const NEWEST = 3;
 
@@ -29,7 +34,8 @@ export function startYou(door) {
   const lost = $('you-lost'), cards = $('you-cards'), says = $('you-says'), mailSays = $('mail-says');
   const out = $('you-out'), ticks = { used: $('mail-used'), news: $('mail-news') };
   // the till's part of it, where there is one: how what they pay stands, and the keys to it
-  const plan = $('till') ? import('./till.js').then(({ startPlan }) => startPlan({ changed: () => door.now({ fresh: true }) })) : null;
+  const plan = $('till') ? import('./till.js').then(({ startPlan }) => startPlan({ changed: () => door.now({ fresh: true }), out: (what) => signIn(what) })) : null;
+  let whose = null;   // the account this page shows, by the service's own mark for it
 
   /** Their newest reels, each a way to its own page, as this device has them (together.js brings in the account's). */
   const reels = () => {
@@ -48,7 +54,11 @@ export function startYou(door) {
   const paint = (now) => {
     cards.hidden = !now;
     lost.textContent = now ? '' : unreached(navigator.onLine);
-    if (!now?.signedIn) return;
+    if (!now?.signedIn) {
+      if (now && toStop.of()) $('you-out-says').textContent = TO_STOP_SAYS.first;
+      return;
+    }
+    whose = now.of ?? null;
     $('you-email').replaceChildren(...addressBits(now.email));
     $('you-way').textContent = waySays(now.via);
     $('you-emails').hidden = Boolean(now.unchecked);
@@ -59,7 +69,13 @@ export function startYou(door) {
     // Every key on it answers from here on, and none moves again. Shown before that, a press on one as it came was lost: nothing heard it, or the
     // words over it came meanwhile, and it was let go of on the key above (18 of 20, 24 Dec 2026).
     const settled = () => { cards.dataset.settled = ''; }, late = setTimeout(settled, SETTLES_MS);
-    Promise.resolve(plan?.then((one) => one.show())).catch(() => {}).then(() => { clearTimeout(late); settled(); });
+    Promise.resolve(plan?.then((one) => one.show())).catch(() => {}).then(() => { clearTimeout(late); settled(); if (whose === now.of) stops(); });
+  };
+  // in again, by whoever pressed Stop paying where they no longer were: it stops now, without another press
+  const stops = () => {
+    if (whose && toStop.of() === whose) { toStop.done(); return plan?.then((one) => one.stop()); }
+    if (toStop.of(SITTING_MS)) lost.textContent = TO_STOP_SAYS.other;
+    return null;
   };
   const look = (fresh) => door.now({ fresh }).then(paint);
 
@@ -76,6 +92,14 @@ export function startYou(door) {
     const now = await door.now({ fresh: true });
     if (now?.signedIn !== false) return false;
     wayIn(now.elsewhere ? ELSEWHERE_SAYS.out : 'You are signed out.');
+    return true;
+  };
+  // the same for a key of what they pay, with the way in opened over the page. Told only "Sign in first." beside Stop paying, they went on paying (24 Dec 2026)
+  const signIn = async (what) => {
+    const of = whose;
+    if (!(await gone())) return false;
+    if (what === 'stop' && of) { toStop.keep(of); $('you-out-says').textContent = TO_STOP_SAYS.first; }
+    door.signUp('', { from: $('you-out-says').parentElement.querySelector('[data-open]'), said: what === 'stop' ? TO_STOP_SAYS.first : 'You are signed out. Sign in first.' });
     return true;
   };
 
