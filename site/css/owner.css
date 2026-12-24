@@ -59,6 +59,7 @@
 .owner-table td { font-weight: 700; }
 .owner-table th:first-child { padding-inline-start: 0; text-align: start; overflow-wrap: anywhere; }
 .owner-table tbody th { font-weight: inherit; }
+#owner-weeks tbody th { white-space: nowrap; }
 .owner-table thead th { font-size: 0.9375rem; font-weight: 700; color: var(--ink-soft); border-bottom: 2px solid var(--line); }
 .owner-most li { display: flex; justify-content: space-between; gap: 1rem; }
 .owner-most span { min-width: 0; overflow-wrap: anywhere; }

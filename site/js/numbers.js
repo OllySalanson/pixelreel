@@ -9,6 +9,7 @@ export function moneySays(pence) {
 }
 
 const manySays = (n) => n.toLocaleString('en-GB');
+const inShort = (day) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(Date.parse(day)).replace('Sept', 'Sep');
 const daySays = (day) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(Date.parse(day));
 
 /** How many people there must be before a share of them says anything: of fewer, only how many is said. */
@@ -134,7 +135,7 @@ export function startNumbers({ ask = () => fetch('/owner/numbers', { cache: 'no-
     $('used-says').textContent = usedSays(used);
     way('owner-used', [['Used up their free reels', used.used], ['Came back another day', used.back], ['Saw the prices', used.prices], ['Made an account', used.joined], ['Paid', used.paid]].map(([name, many], i) => ({ name, many, share: i ? shareSays(many, used.used) : '' })));
     $('weeks-says').textContent = weeksSays(got.weeks);
-    table('owner-weeks', got.weeks.map(({ week, joined, after }) => [daySays(week), joined, ...after.map((many) => ({ later: 'Not yet', unknown: 'Not known' })[many] ?? many)]));
+    table('owner-weeks', got.weeks.map(({ week, joined, after }) => [inShort(week), joined, ...after.map((many) => ({ later: 'Not yet', unknown: 'Not known' })[many] ?? many)]));
     table('owner-each', [['Free', got.each.free], ['Paying', got.each.payer]].map(([name, { people: who, reels }]) => [name, who, reels, who ? (reels / who).toLocaleString('en-GB', { maximumFractionDigits: 1 }) : '-']));
     most('from', range.from, 'Nobody new yet.');
     most('topics', range.topics, 'No reels yet.');
