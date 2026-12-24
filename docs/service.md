@@ -1349,9 +1349,9 @@ Undo for a line it should not have drawn. All of it is on the device, and nothin
 - **Where they are** (`site/js/whose.js`): the lines of print are found by their shapes, and the short ones are read. A name begins with Mrs, or is the line over a road; an address ends in a
   postcode; the two on a letter agree with the name after "Dear". Shapes alone found the address on 68 of 100 letters nobody here had seen, so it reads. Wherever it is not sure it draws
   nothing: a bar over the wrong line would hide a figure the film needs. One line of the sender's own address looks like the reader's, and is told apart by where it stands and by what is beside it.
-- **And the numbers that are theirs** (`OWN` and `ownNumber` there), once it is a letter to somebody: what stands after "Account number", "NHS No", "Your ref", "Vehicle" or "Date of birth", on that
-  line, beside it in a table or under it, and a long number alone, as on a slip for the bank. An amount, a date, a year and a number to ring are nobody's, and the film needs them: a label that is
-  not in the list draws nothing. Their address said again in a table goes too.
+- **And the numbers that are theirs** (`OWN` and `ownNumber` there), once it is a letter to somebody: what stands after "Account", "Vehicle" or "Date of birth", or after anything that ends in number,
+  no. or reference, on that line, beside it in a table or under it; a long number alone, as on a slip for the bank; and any of them, or their address, said again. An amount, a date, a year, a
+  charity's number and a number to ring are nobody's, and the film needs them. On 80 letters the rule was not made on (24 December 2026) it covered 134 numbers and nothing that was not theirs.
 - **The reader** (`site/js/reader.js`, its numbers in `site/art/reader.bin`, fetched only once a photo is given): a small network for one line of print, made here from made-up lines
   of made-up letters, with no picture of anybody's. `scripts/reader/lines.mjs` draws them, `train.py` learns them, `count.mjs` counts what the pen covers on made-up letters photographed by
   `photo.mjs`. Count it on pages nobody has read before a rule is changed for one of them: seen pages all come right, and tell nothing.

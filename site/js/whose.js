@@ -369,10 +369,13 @@ export function whoseOf(lines) {
     }
     if (free.includes(line) && ownNumber(line.text)) part(line, 0, line.text.length);
   }
-  // and whatever of these, or of their address, is said again
+  // and whatever of these, or of their address, is said again, or stands in a longer one, as on the slip for the bank
   for (const line of rest) {
     const words = line.text.split(' '), start = (n) => words.slice(0, n).join(' ').length + (n ? 1 : 0);
-    for (let i = 0; i < words.length; i++) for (let j = i + 1; j <= Math.min(words.length, i + 7); j++) if ([...known, ...homes].includes(bare(words.slice(i, j).join('')))) part(line, start(i), start(j) - 1);
+    for (let i = 0; i < words.length; i++) for (let j = i + 1; j <= Math.min(words.length, i + 7); j++) {
+      const said = bare(words.slice(i, j).join(''));
+      if (homes.includes(said) || [...known].some((its) => its === said || (j === i + 1 && its.length > 6 && said.includes(its)))) part(line, start(i), start(j) - 1);
+    }
   }
   const bar = ({ left, right, top, bottom, em }) => ({ left: left - em * 0.25, right: right + em * 0.25, top: Math.min(top, bottom - em * 0.8) - em * 0.12, bottom: bottom + em * 0.3 });
   return { address: [...address, ...again].sort((a, b) => a.top - b.top).map(bar), dear: dear.map(({ line, left, right }) => bar({ ...line, left, right })), numbers: numbers.sort((a, b) => a.top - b.top).map(bar) };
