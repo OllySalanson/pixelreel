@@ -6,6 +6,7 @@
 // the name and address there, on the device too (whose.js), and goes over them as they watch, before anything is asked of them.
 import { calm } from './calm.js';
 import { redrawn } from './maker.js';
+import { letterReader } from './reader.js';
 import { LOOKED_AT, whoseLetter } from './whose.js';
 
 /** How many of the pen's own squares go across a photo, and how big its tip is, in squares: a line of a letter's words is about two of them tall. */
@@ -53,7 +54,8 @@ export const partSays = (n, all) => (all < 2 ? '' : `${n + 1} of ${all}`);
  * "Dear", as Undo takes them back, `bars` the corners of each line in shares of the photo's width and height. None where none is a letter to somebody, or this browser cannot look.
  */
 export async function spotsOn(files) {
-  const spots = [];
+  const spots = [], read = await letterReader();
+  if (!read) return spots;
   for (const [page, file] of files.entries()) {
     const photo = await createImageBitmap(file).catch(() => null);
     if (!photo) continue;
@@ -61,7 +63,7 @@ export async function spotsOn(files) {
       const scale = Math.min(1, LOOKED_AT / Math.max(photo.width, photo.height)), width = Math.round(photo.width * scale), height = Math.round(photo.height * scale);
       const g = Object.assign(document.createElement('canvas'), { width, height }).getContext('2d', { willReadFrequently: true });
       g.drawImage(photo, 0, 0, width, height);
-      const { address = [], dear = [] } = whoseLetter(g.getImageData(0, 0, width, height)) ?? {};
+      const { address = [], dear = [] } = await whoseLetter(g.getImageData(0, 0, width, height), read) ?? {};
       for (const bars of [address, dear]) if (bars.length) spots.push({ page, bars: bars.map((bar) => bar.map(([x, y]) => [x / width, y / height])) });
     } catch { /* it is theirs to do, as ever */ } finally { photo.close(); }
   }

@@ -14,6 +14,7 @@ import { hears, wakes } from './onepress.js';
 import { joinPictures, shrinkPicture } from './maker.js';
 import { raisedIn } from './pagewords.js';
 import { pagesOf } from './pages.js';
+import { letterReader } from './reader.js';
 import { blackOut, penKey, spotsOn } from './pen.js';
 import { COMPANIES, ELSEWHERE_SAYS, FOUND, keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, STILL_SAYS, throughDoor, TICK_SAYS } from './door.js';
 import { canRecord, recordForService, wakeHearing } from './hearing.js';
@@ -1816,7 +1817,12 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       // what must be said of it, if anything must (`told`): said here, or by Reelie, where he has it (feed.js)
       const told = blurred.length ? [blurredSays(photos, blurred), ...(left.length ? [leftOutSays(left)] : [])].join(' ') : left.length ? leftOutSays(left) : second ? ONE_FILE_SAYS : '';
       const given = { file: held.file, type: held.type, name: file.name ?? '', told, ...(photos > 1 ? { pages, photos } : { from: file, whole }), thumb: fileKindOf(held.type) === 'picture' ? await thumbOf(pages[0] ?? held.file) : null };
-      if ((pages.length || fileKindOf(given.type) === 'pdf') && !await penFirst(given, { first: were })) { tell(UNBLACKED_SAYS); return; }
+      if (pages.length || fileKindOf(given.type) === 'pdf') {
+        const slow = setTimeout(() => { says.textContent = 'One moment.'; }, 500), goes = await penFirst(given, { first: were });
+        clearTimeout(slow);
+        says.textContent = '';
+        if (!goes) { tell(UNBLACKED_SAYS); return; }
+      }
       clipped = given;
       stepOnce('file_added', { file: givenKind(clipped) });
       draw();
@@ -1844,7 +1850,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   }
   /** Clips `file` on, and has the button that makes the reel wait until it is. */
   const clipOn = (file, more) => { clipping = clipping.then(() => clip(file, more)); return clipping; };   // one after another: a second page waits for the first
-  hears(filer, () => files.click());
+  hears(filer, () => { letterReader(); files.click(); });   // what looks for the name on a photo comes while they choose it
   const chose = () => {
     const chosen = givenFrom({ files: [...files.files], getData: () => '' });
     files.value = '';   // so the same file can be chosen again

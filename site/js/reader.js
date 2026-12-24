@@ -60,3 +60,10 @@ export function readerOf(buffer) {
     return { text, at };
   };
 }
+
+let ready = null;
+/** The reader, asked for once and kept while the page is open: null where it cannot be had, or has not come in `most` ms, and it is asked for again the next time. */
+export function letterReader({ get = globalThis.fetch, most = 6000 } = {}) {
+  ready ??= Promise.resolve(get(NUMBERS)).then((answer) => (answer.ok ? answer.arrayBuffer() : Promise.reject(new Error('no reader')))).then(readerOf).catch(() => { ready = null; return null; });
+  return Promise.race([ready, new Promise((done) => { setTimeout(() => done(null), most).unref?.(); })]);
+}

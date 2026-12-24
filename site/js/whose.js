@@ -165,7 +165,7 @@ const TITLE = /^(?:m[rs]|mrs|mlss|miss|mx|messrs|dr|rev|revd|prof|professor|sir|
 const NOBODY = /^(?:sirs?|madam|sir ?(?:or|\/) ?madam|customers?|residents?|tenants?|occupiers?|householders?|parents?|carers?|guardians?|colleagues?|members?|friends?|neighbours?|all|student|patient|account holder|bill payer|voter|elector|(?:registered |vehicle |pet )?(?:keeper|owner)|(?:valued|policy|card).?(?:customer|holder)|there|everyone)\b/i;
 const TO_SOMEBODY = /^(?:the |to the |to |fao |c\/o |care of )?(?:occupiers?|residents?|householder|parents?|guardians?|carers?|legal|personal representative|executors?|estate|tenants?|bill payer)\b/i;
 /** Words of an office, a shop or a place, and not of somebody's home. */
-const OFFICE = /\b(?:council|office|offices|department|dept|centre|trust|hospital|bank|ltd|limited|plc|llp|services?|team|agency|authority|surgery|school|academy|college|university|association|society|group|insurance|solicitors|pensions?|energy|water|revenue|registry|court service|county court|magistrates|ministry|directorate|unit|clinic|practice|lettings|estates|parking|enforcement|recovery|collections|company|partnership|foundation|charity|church hall|village hall|town hall|civic|committee|pub|inn|restaurant|box \d|freepost|tel|telephone|phone|fax|email|open|www)\b|www\.|@|\.(?:co|gov|org|com)\b/i;
+const OFFICE = /\b(?:council|office|offices|department|dept|centre|trust|hospital|bank|ltd|limited|plc|llp|services?|team|agency|authority|surgery|school|academy|college|university|association|society|group|insurance|solicitors|pensions?|energy|water|revenue|registry|court service|county court|magistrates|ministry|directorate|unit|clinic|practice|lettings|estates|parking|enforcement|recovery|collections|company|partnership|foundation|charity|church hall|village hall|town hall|civic|committee|pub|inn|restaurant|box \d+|freepost|tel|telephone|phone|fax|email|open|www)\b|www\.|@|\.(?:co|gov|org|com)\b/i;
 /** A line that says what something is: "Our ref: 41/22", "Date". */
 const NAMED = /^[a-z][a-z /'&.-]{1,28}:|^(?:our|your) ref|^ref\b|^date\b|^(?:account|customer|policy|reference|invoice|order|nhs|case) (?:no|number|ref)|^private\b|^confidential|^by (?:post|hand|email)/i;
 const plain = (text) => text.toLowerCase().replace(/[^a-z]+/g, ' ').trim().split(' ').filter((one) => one.length > 2);
@@ -238,18 +238,23 @@ export function whoseOf(lines) {
 /** How wide a line may be, in letters' sizes, and still be read: a name or an address is short. */
 const SHORT = 26;
 
+/** Lets the page go on for a moment, where it has been held up for longer than anybody notices. */
+const rests = () => { let from = performance.now(); return async () => { if (performance.now() - from > 30) { await new Promise((on) => { setTimeout(on, 0); }); from = performance.now(); } }; };
+
 /**
  * Where to black out a photo ({ data, width, height }), its short lines read by `read` (readerOf in reader.js): { address, dear }, each a list of bars of four corners, [[x, y], ...],
  * in its own pixels; or null where it is no letter to somebody.
  */
-export function whoseLetter(photo, read) {
-  const { width, height } = photo, grey = greyOf(photo), { lines, turned } = linesIn(marksIn(inkOf(grey, width, height), width, height)), cos = Math.cos(turned), sin = Math.sin(turned);
+export async function whoseLetter(photo, read) {
+  const { width, height } = photo, grey = greyOf(photo), rest = rests(), { lines, turned } = linesIn(marksIn(inkOf(grey, width, height), width, height)), cos = Math.cos(turned), sin = Math.sin(turned), said = [];
   if (lines.length < 4) return null;
-  const whose = whoseOf(lines.map((line) => {
-    if (line.right - line.left > line.em * SHORT) return line;
+  for (const line of lines) {
+    if (line.right - line.left > line.em * SHORT) { said.push(line); continue; }
+    await rest();
     const strip = stripOf(line, grey, width, height, turned), { text, at } = read(strip);
-    return { ...line, text: text.replace(/\s+/g, ' ').trim(), at: at.filter((_, i) => text[i] !== ' ').map((column) => strip.from + column * strip.step) };
-  }));
+    said.push({ ...line, text: text.replace(/\s+/g, ' ').trim(), at: at.filter((_, i) => text[i] !== ' ').map((column) => strip.from + column * strip.step) });
+  }
+  const whose = whoseOf(said);
   if (!whose) return null;
   const corners = ({ left, right, top, bottom }) => [[left, top], [right, top], [right, bottom], [left, bottom]].map(([u, v]) => [u * cos - v * sin, u * sin + v * cos]);
   return { address: whose.address.map(corners), dear: whose.dear.map(corners) };
