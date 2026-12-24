@@ -10,7 +10,7 @@ import { askToPlay, endAtWord } from './reels.js';
 import { awayMine, calledMine, keyHeaders, mineStorage, readMine, rememberMine, MINE_LEARNT, unreached, WRITING_TITLE } from './mine.js';
 import { ABOUT_MAX, backSays, base64Of, BOX_ASKS, BUSY_SAYS, dayEnds, DOCX_TYPE, fewWords, fileGiven, FULL_SAYS, GivenError, givenFrom, HOUR_SAYS, isLink, linkSays, linkWithTitle, NOTE_MAX, noteFits, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, PHOTOS_MOST, PICTURE_MAX, reelLinkIn, refusalSays, saysSomething, TEXT_MAX, UNREAD_SAYS } from './given.js';
 import { isBlurred } from './blur.js';
-import { hears } from './onepress.js';
+import { hears, wakes } from './onepress.js';
 import { joinPictures, shrinkPicture } from './maker.js';
 import { raisedIn } from './pagewords.js';
 import { blackOut, penKey } from './pen.js';
@@ -23,7 +23,7 @@ import { saidAs, saidIn, sayIn } from './says.js';
 import { deviceStorage, tabStorage } from './stored.js';
 import { keepWords, onForgotten, SIGN_IN_KEEP_MS, TAB_WORDS_AT, WANTED, wordsAt } from './unsent.js';
 import { callsNow } from './official.js';
-import { emergencyIn, goesAway, PROMISED, promiseOnly, troubleIn } from './trouble.js';
+import { emergencyIn, goesAway, KINDS as TROUBLES, PROMISED, promiseOnly, troubleIn } from './trouble.js';
 import { sayMaybe, sayTrouble } from './trouble-lines.js';
 import { noteUrgent, sayUrgent } from './urgent.js';
 import { readerHere, readNarrator } from './voice.js';
@@ -43,6 +43,8 @@ export function grownTo(tall, { lineHeight, paddingTop, paddingBottom, borderTop
   return Math.min(lines, MOST_LINES) * line + under + edges;
 }
 
+/** How many letters are sure to be more than the line shows, on the widest screen and in the smallest letters: about 100 stand in a line of it, and it shows eight. */
+const MANY = 2000;
 /** How large what is typed may be, beside the big words whose place it takes. */
 const FITS = [1, 0.8, 0.64, 0.5];
 /** The largest of them at which it stands in `room` pixels, `tallAt` a size being how tall it is; null when it does at none. */
@@ -254,16 +256,26 @@ export const askedHere = (tab, id) => wordsAt(tab, askedKey(id)).length > 0;
  * Reel `id` was stopped while it was written (Stop, on its page): what it was asked with goes back in the home page's box,
  * as settleAsked puts back one that could not be made, but with nothing said of it there: Stop was pressed to get back to
  * writing it, so the words are simply where they were (usability test N1, 12 Dec 2026, Maureen). Only whether it counted is said,
- * once (stoppedSays): `stopped`, what the service said of that, is kept in this tab until then.
+ * once (stoppedSays): `stopped`, what the service said of that, is kept in this tab until then. So is which of who to ring stood
+ * over the reel (`ring`, as the box marks it: `own-` and one of KINDS, or an emergency's own), and never a word of why.
  */
-export function stopAsked(tab, id, stopped = null) {
+export function stopAsked(tab, id, stopped = null, ring = null) {
   settleAsked(tab, id, false);
   cameBack(tab);
   if (stopped) try { tab?.setItem(STOPPED, JSON.stringify(stopped)); } catch { /* the box says nothing of it */ }
+  if (ring) try { tab?.setItem(STOPPED_RING, ring); } catch { /* its page said it */ }
+  noteUrgent(tab, id, null);   // that was for the reel's own page, which has gone
 }
 
 /** Where a tab keeps what stopAsked was told, for the box it goes to. */
-const STOPPED = 'pixelreel-stopped';
+const STOPPED = 'pixelreel-stopped', STOPPED_RING = 'pixelreel-stopped-ring';
+
+/** Who to ring stood over a reel that was stopped, and which: once, for the box it left somebody at, which has none of their words to say it by (24 Dec 2026: a child pressed Stop and was left on the front page with an empty box and nobody to ring). Or null. */
+export function stoppedRing(tab) {
+  let ring = null;
+  try { ring = tab?.getItem(STOPPED_RING) ?? null; tab?.removeItem(STOPPED_RING); } catch { /* nothing kept */ }
+  return ring && (callsNow(ring) || TROUBLES.includes(ring.replace(/^own-/, ''))) ? ring : null;
+}
 
 /** What the box says once a reel was stopped before it was written, once, or '' for nothing: `back` if it did not count, or that it did, past the `most` a day that do not, and how many reels are `left`. */
 export function stoppedSays(tab) {
@@ -707,6 +719,29 @@ export const QUIET_MOST = 30_000;
 /** What the box says when the microphone has had to stop with words in the line already: that the rest was not heard. */
 export const LOST_SAYS = 'Pixel Reel stopped hearing you. Type the rest.';
 
+/** What the box says where the microphone has stopped and heard nothing: the key has no word on it, so it is named for its picture. */
+export const NOTHING_HEARD = 'Nothing was heard. Press the microphone to try again.';
+
+/** The shortest, in ms, one go at listening may last and be begun again: a browser that ends every go at once would be asked for ever. */
+const GO_LEAST = 1000;
+
+/**
+ * Whether this browser, asked to go on listening, hands each half-heard piece over as if it were final: Chrome on Android before 157
+ * (November 2026), and every browser made from one. "My uncle keeps" was written "mymy unclemy uncle keeps", and nothing heard who to ring
+ * in it (24 Dec 2026). Not asked to, it hands them over rightly; it stops at the first long pause either way.
+ */
+export const piecesAreFinal = (agent = '') => /\bAndroid\b/.test(agent) && Number(/\bChrome\/(\d+)/.exec(agent)?.[1] ?? 0) < 157;
+
+/**
+ * The words of a browser's results. Such a phone, asked for the computer's page, does not say it is one, so its half-heard pieces are known by
+ * what they are: marked final with no confidence at all, where a final word has some. The next takes the place of each, whatever it says, as it changes its mind
+ * ("how do I tell my door", then "how do I tell my daughter"); and so does one that begins with the whole of the one before.
+ */
+export function heardWords(results) {
+  const pieces = [...results].map((result) => result[0].transcript), halves = [...results].map((result) => result.isFinal === true && result[0].confidence === 0), plain = (piece) => ` ${piece} `.toLowerCase().replace(/\s+/g, ' ');
+  return pieces.filter((piece, i) => i === pieces.length - 1 || !(halves[i] || plain(pieces[i + 1]).startsWith(plain(piece)))).join('').replace(/\s+/g, ' ');
+}
+
 /** What an empty line says while the microphone listens: the words said are written there. */
 export const LISTENING_HINT = 'Listening…';
 
@@ -910,6 +945,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // (urgent.js). As somebody types it waits until they stop, or "my chest" would be told 999 on its way to "my chest of drawers".
   // What the rules are not sure of is said gently, and only once no reel can be made (`unmade`), as a reel's writer judges it better
   const urgent = document.getElementById('mynotes-urgent');
+  let stoodOver = first ? stoppedRing(tab) : null;
   let promised = false;   // whether all it hears is that promise: the reel's page is told, as it is told of any trouble
   let unmade = false, looking = null, told = null, pressedOver = null;   // `pressedOver`: the words turned away once with the line up
   function lookNow() {
@@ -920,11 +956,12 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     const own = heard === 'child' && promiseOnly(box.value) ? null : heard, calm = own !== heard;
     promised = calm && !kind;
     told = own ? `own-${own}` : kind === 'unsure' && !unmade && !paused ? null : kind;
-    if (own) sayTrouble(urgent, own, currentPlace(storage));
-    else if (calm && !told) {
+    const stands = told ?? stoodOver;   // or who to ring stood over the reel they have just stopped: it stays over this page, whatever is typed next
+    if (stands?.startsWith('own-')) sayTrouble(urgent, stands.slice(4), currentPlace(storage));
+    else if (calm && !stands) {
       if (!['own-maybe', 'own-talk'].includes(urgent?.dataset.kind)) sayTrouble(urgent, null);   // (its key pressed, who to ring stays)
       sayMaybe(urgent, currentPlace(storage));
-    } else sayUrgent(urgent, told, currentPlace(storage));
+    } else sayUrgent(urgent, stands, currentPlace(storage));
     urgent?.ownerDocument?.documentElement.toggleAttribute('data-ring', ringing());   // and while it stands nothing on the page plays: the letter, its jokes and who eats it (letter.css, scenery.js), or a reel's faces (watch.js)
     keep();   // or keeps nothing of it, now that who to ring shows
     if (told !== before) { raise(); if (told) makeInSight({ grew: true }); }
@@ -1235,7 +1272,11 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // Where the page's big words are the line itself (site.css), what is typed is as large as they were, then smaller a step at a
   // time (FITS), as long as it stands in the room they had: so nothing under it moves for a question. Longer than that, it is an
   // ordinary line, which grows as any other does.
+  // Something long pasted in stands at no size in that room, and is past the most lines: each key beside it laid all its words out six times over, to find that out again, and
+  // beside 10,000 letters a key took 430 milliseconds on a slow phone (24 Dec 2026). So its sizes are not tried, and as it is typed in it is measured no more once it scrolls.
   const big = document.getElementById('mynotes-big');
+  let scrolls = false;   // whether what it holds was more than it shows, when last measured
+  const typedIn = () => { if (!(scrolls && box.value.length > MANY)) grow(); };
   function grow() {
     const empty = !box.value, room = big?.offsetHeight || 0;   // 0 where they are over the box instead, and with a photo or a link, when it is an ordinary line
     box.classList.toggle('is-long', !room);
@@ -1246,13 +1287,14 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       const edges = parseFloat(at.borderTopWidth) + parseFloat(at.borderBottomWidth);
       box.style.height = '0';
       if (empty) box.style.removeProperty('--fit');
-      if (empty || fitIn(room, (fit) => { box.style.setProperty('--fit', fit); return parseFloat(at.fontSize) < own ? Infinity : box.scrollHeight + edges; })) { box.style.height = `${room}px`; return; }
+      if (empty || (box.value.length <= MANY && fitIn(room, (fit) => { box.style.setProperty('--fit', fit); return parseFloat(at.fontSize) < own ? Infinity : box.scrollHeight + edges; }))) { box.style.height = `${room}px`; scrolls = false; return; }
       box.classList.add('is-long');
     }
     if (empty) box.value = box.placeholder;
     box.style.height = 'auto';
     const tall = grownTo(box.scrollHeight, getComputedStyle(box));
-    box.style.height = `${box.scrollHeight > tall ? tall : Math.max(room, tall)}px`;   // the big words' room, but for words that scroll: that is no whole number of lines, and the first was cut by its top edge
+    scrolls = box.scrollHeight > tall;
+    box.style.height = `${scrolls ? tall : Math.max(room, tall)}px`;   // the big words' room, but for words that scroll: that is no whole number of lines, and the first was cut by its top edge
     if (empty) box.value = '';
   }
   // writing at the end of its words, it is at its end: a browser brings only the caret into sight, which is shorter than
@@ -1270,7 +1312,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     wasIn = box.value;
   });
   box.addEventListener('input', () => {
-    grow();
+    typedIn();
     if (box.selectionEnd === box.value.length) box.scrollTop = box.scrollHeight;
     if (box.value.trim()) stepOnce('note_added', { how: saidIt ? 'said' : 'typed' });
     settle();
@@ -1309,7 +1351,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   const wentQuiet = () => {
     clearTimeout(quiet);
     quiet = setTimeout(() => {
-      if (listening && !box.value.trim()) tell(NOT_HEARD);   // not a word in all that time: said, rather than the line going plain again
+      if (listening && !box.value.trim()) tell(NOTHING_HEARD);   // not a word in all that time: said, rather than the line going plain again
       stopListening();
     }, QUIET_MOST);
   };
@@ -1386,23 +1428,42 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     looks();
   }
 
-  function listenInBrowser() {
-    const heard = new Speech();
+  /** Listens by the browser's own ears. `since` is given for a go begun again, by itself, because the last heard nothing: when Speak was pressed. */
+  function listenInBrowser(since = null) {
+    const heard = new Speech(), begun = Date.now(), again = since !== null;
+    let got = false, wrong = false;
     heard.lang = navigator.language || 'en-GB';   // the speaker's own English (en-IE, en-GB), which hears an accent better
-    heard.continuous = true;
+    heard.continuous = !piecesAreFinal(navigator.userAgent);
     heard.interimResults = true;
-    heard.onresult = (event) => { if (listening === heard) show([...event.results].map((result) => result[0].transcript).join('').replace(/\s+/g, ' ')); };
+    heard.onresult = (event) => {
+      if (listening !== heard) return;
+      const said = heardWords(event.results);
+      got ||= Boolean(said.trim());
+      show(said);
+    };
     heard.onerror = (event) => {
+      wrong = event.error !== 'no-speech';
+      if (again) return;   // said as it ends: nothing was heard
       // a browser with the name and no service behind it: the service hears instead, from now on
       if (event.error === 'network' && serviceHears && !useService) { useService = true; heard.onend = null; listening = null; stopped(); listenWithService(); return; }
       if (event.error === 'not-allowed' || event.error === 'service-not-allowed') says.textContent = NO_MIC;
       else if (event.error !== 'aborted' && event.error !== 'no-speech') says.textContent = NOT_HEARD;
     };
-    heard.onend = () => { if (listening === heard) stopped(); };
-    heard.onstart = () => { if (listening === heard) wentQuiet(); };   // once the browser has been allowed to
-    try { heard.start(); } catch { return; }
+    heard.onend = () => {
+      if (listening !== heard) return;
+      const now = Date.now(), making = makeAfter;
+      // a phone stops by itself after five seconds of quiet, and said nothing of it: whoever is slow to begin said it all to a microphone that
+      // was off (24 Dec 2026). It goes on listening, for as long as it does on a computer
+      if (!got && !wrong && !finishing && now - begun >= GO_LEAST && now - (since ?? begun) < QUIET_MOST && listenInBrowser(since ?? begun)) return;
+      stopped();
+      if (!got && !making && !says.textContent) tell(NOTHING_HEARD);
+    };
+    heard.onstart = () => { if (listening === heard && !again) wentQuiet(); };   // once the browser has been allowed to
+    try { heard.start(); } catch { return false; }
+    if (again) { listening = heard; return true; }   // looking as it did, its half a minute going on from the press
     on(heard);
     wentQuiet();   // and from the press, for a browser that never says it has begun, nor why not
+    return true;
   }
 
   // Listening from the press itself, as the browser's own recognition does: it used to wait for the microphone to open
@@ -1417,7 +1478,10 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
         if (!recording) { stopped(); return; }   // before the microphone opened: closed as soon as it does (below)
         try {
           const said = await recording.stop();
-          if (listening === held) show(said);
+          if (listening === held) {
+            show(said);
+            if (!said?.trim() && !makeAfter && !says.textContent) tell(NOTHING_HEARD);
+          }
         } catch {
           // pressed Make it, the rest of what they asked never heard: half a question makes the wrong reel, so it waits for the rest
           if (listening === held) { makeAfter = false; tell(box.value.trim() ? LOST_SAYS : NOT_HEARD); }
@@ -1760,6 +1824,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   };
   files.addEventListener('change', chose);
   if (files.files?.length) queueMicrotask(chose);   // chosen before this had come, on a slow line (boot.js)
+  wakes(make);   // after it, so that one pressed before too waits for the photo
   // anything dropped on the page: a photo or a PDF is clipped on, a link or some words go in the box
   const page = panel.closest('section');
   page?.addEventListener('dragover', (e) => e.preventDefault());
@@ -1924,6 +1989,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // left with who to ring over it, the box is emptied too: the browser may keep the page whole, and show it as it was to whoever presses Back
   addEventListener('pagehide', () => {
     if (!unkept()) return;
+    stoodOver = null;   // nor is who to ring there for whoever presses Back
     ({ link, words: box.value } = keptAs([], { first }));
     aside = clipped = null;
     says.textContent = '';

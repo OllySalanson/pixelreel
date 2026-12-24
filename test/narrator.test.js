@@ -252,6 +252,27 @@ describe('createNarrator', () => {
     assert.equal(n.lastSource, 'clip');
   });
 
+  it('goes on with the pictures when the call ends and the device starts the sound again by itself', () => {
+    const audio = fakeAudio();
+    const n = createNarrator({ scenes, clipFor, audio, speech: fakeSpeech(), Utterance, onHalt: (ms) => player.pause(ms), onGoOn: () => player.play() });
+    const player = new Player({ count: 2, narrator: n, durations: [6000, 3000], now: () => Date.now() });
+    player.play();
+    mock.timers.tick(1600);
+    audio.currentTime = 1.6;
+    audio.pause();
+    audio.onpause();
+    mock.timers.tick(20_000);   // talking
+    audio.play();   // the browser, not the page
+    audio.onplay();
+    assert.deepEqual([player.playing, player.index, audio.paused, audio.currentTime, audio.loads], [true, 0, false, 1.6, 1], 'both go on, from that word');
+    assert.equal(audio.onplay, null, 'told once');
+
+    audio.pause();
+    audio.onpause();
+    player.play();
+    assert.equal(audio.onplay, null, 'Play pressed first: nothing is left to go on by itself');
+  });
+
   it('takes no pause of its own for the device stopping the sound', () => {
     const audio = fakeAudio(), halts = [];
     const n = createNarrator({ scenes, clipFor, audio, speech: fakeSpeech(), Utterance, onHalt: (ms) => halts.push(ms) });

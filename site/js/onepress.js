@@ -9,7 +9,8 @@
 // A key pressed twice is one press too, and so is one held down: many hands press Enter twice, or rest on it. Where a press gave the keyboard
 // to another key, the second one landed on that: Delete, in Your reels, deleted a reel for good with nobody having said yes; Stop paying
 // started it again; and Undo sent a letter on with the name on it no longer rubbed out (24 Dec 2026). So a second press is let go where the
-// page has moved the keyboard since the first. On the same key it counts, as quick presses of Next do.
+// page has moved the keyboard since the first. On the same key it counts, as quick presses of Next do. A second one may come later than that, from a slow
+// hand or somebody who saw nothing change: so what cannot be taken back, or would undo what was just done, never leaves the keyboard on a key (restsOn).
 
 /** What a click presses. */
 export const PRESSABLE = 'a[href], button, summary, label, input[type="checkbox"], input[type="radio"], [role="button"]';
@@ -18,8 +19,24 @@ export const PRESSABLE = 'a[href], button, summary, label, input[type="checkbox"
  * counting as one long double-click (the third is the browser's third of it), so they would stop at one scene.
  */
 export const EACH_CLICK = '.reel-back, .reel-next';
-/** How long after one press another is still taken for the same one, in ms, and so how long a question that cannot be taken back rests before its Yes answers. */
-export const RESTS_MS = 700;
+/** How long after one press another is still taken for the same one, in ms, and how far from it, in px, a finger pressing twice may land. */
+export const RESTS_MS = 700, SAME_PX = 24;
+
+/**
+ * Gives the keyboard to `words`, which say what a press just did, and never to the key that would undo it: another Enter, however much later, then does
+ * nothing. After Stop paying it was on Start paying again, and 0.8 seconds later it paid again (24 Dec 2026). Tab goes on to the keys after them.
+ */
+export function restsOn(words, how) {
+  words.tabIndex = -1;
+  words.focus(how);
+}
+
+/**
+ * Whether click `e`, on the Yes of a question that cannot be taken back, is only the press that asked it, `first`, made twice: by a finger or a mouse, in
+ * the same place, `since` ms after. Any other answers at once: Yes did nothing for 0.7 seconds, looking as ready as ever, for whoever knew what they
+ * wanted (24 Dec 2026). A key needs no such rest, as the question has the keyboard (restsOn), and never its Yes.
+ */
+export const sameAgain = (e, first, since) => e.detail > 0 && since < RESTS_MS && Math.hypot(e.clientX - first.clientX, e.clientY - first.clientY) < SAME_PX;
 
 /** Lets go of the second click of any double-click on something pressed, and of a key's second press (above), on the way down, before anything hears it. */
 export function startOnePress(target = globalThis) {
@@ -84,6 +101,11 @@ export function hears(key, press, says = null) {
     waiting = true;
     return doing.finally(() => { waiting = false; rest(); });
   });
-  key.pixelreel = true;   // awake: boot.js keeps no more of them
+  wakes(key);
+}
+
+/** `key` is awake, and hears its own presses: boot.js keeps no more of them, and the one it kept is made now. */
+export function wakes(key) {
+  key.pixelreel = true;
   if (key.pixelreelPressed) queueMicrotask(() => { key.pixelreelPressed(); key.click(); });   // once the rest of the page's script is awake too
 }

@@ -5,7 +5,7 @@ import { describe, it, mock } from 'node:test';
 import { DOCX_TYPE, GivenError, HOUR_SAYS, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, TEXT_MAX } from '../site/js/given.js';
 import { keepWords, SIGN_IN_KEEP_MS, WANTED } from '../site/js/unsent.js';
 import { INSTEAD_LINK } from '../site/js/watch.js';
-import { ASIDE_SAYS, peekOf, riseOf, standsOver, FINISH_MOST, QUIET_MOST, sentFile, ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, failedSays, KEPT_SAYS, READY_TITLE, FILE_SAYS, fitIn, FILES_SAY, grownTo, keptAs, linkCameIn, linkLook, linkName, loneLink, MORE_MS, moreAbout, MOST_LINES, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, PAUSED_HREF, pausedLink, READY_LINK, readyHref, readNotes, rememberPassed, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn, dropWanted, keepWanted, takeWanted, broughtOn, keepShort } from '../site/js/notes.js';
+import { ASIDE_SAYS, peekOf, riseOf, standsOver, FINISH_MOST, QUIET_MOST, sentFile, ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, failedSays, KEPT_SAYS, READY_TITLE, FILE_SAYS, fitIn, FILES_SAY, grownTo, keptAs, linkCameIn, linkLook, linkName, loneLink, MORE_MS, moreAbout, MOST_LINES, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, PAUSED_HREF, pausedLink, READY_LINK, readyHref, readNotes, rememberPassed, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn, dropWanted, keepWanted, takeWanted, broughtOn, keepShort, NOTHING_HEARD, heardWords, piecesAreFinal } from '../site/js/notes.js';
 import { MORE_SAYS } from '../site/js/given.js';
 import { FORGOTTEN } from '../site/js/unsent.js';
 import { urgentOf } from '../site/js/urgent.js';
@@ -362,7 +362,7 @@ describe('the box', () => {
     assert.equal(linkCameIn('', 'https://youtu.be/abc'), null, 'a video stays in the line');
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
     assert.match(notes, /addEventListener\('beforeinput', \(\) => \{ wasIn = box\.value; \}\)/, 'what the line held is taken before each change, where the browser says');
-    assert.match(notes, /const lone = linkCameIn\(wasIn, box\.value, \{ held: Boolean\(link\) \}\);\s*if \(lone\) \{[^}]*box\.value = '';[^}]*put\(lone\);\s*\}\s*wasIn = box\.value;\s*\}\);\s*box\.addEventListener\('input', \(\) => \{\n {4}grow\(\);/, 'and every input shows such a link as the link line, before the line is measured, and takes what the line holds after it');
+    assert.match(notes, /const lone = linkCameIn\(wasIn, box\.value, \{ held: Boolean\(link\) \}\);\s*if \(lone\) \{[^}]*box\.value = '';[^}]*put\(lone\);\s*\}\s*wasIn = box\.value;\s*\}\);\s*box\.addEventListener\('input', \(\) => \{\n {4}typedIn\(\);/, 'and every input shows such a link as the link line, before the line is measured, and takes what the line holds after it');
   });
 
   it('keeps a link first and the words after it, and puts them back where they were', () => {
@@ -688,7 +688,7 @@ describe('typing and pasting anywhere on the page', () => {
     assert.match(notes, /box\.addEventListener\('keydown', \(e\) => \{\n {4}if \(e\.key !== 'Enter' \|\| e\.shiftKey \|\| e\.altKey \|\| e\.isComposing\) return;\n {4}if \(goesOn\(e, box\.value\.slice\(0, box\.selectionStart\)\)\) return;.*\n {4}e\.preventDefault\(\);\n {4}if \(!makesReel\(e, \{ inBox: true \}\)\) return;.*\n {4}if \(!followable\) sayIn\(says, WAIT_SAYS\);.*\n {4}else pressWithKeys\(\);/, 'Enter starts a new line in the box only after a colon or a comma');
     assert.match(notes, /if \(e\.defaultPrevented \|\| !makesReel\(e\) \|\| !usable\(\) \|\| make\.disabled \|\| takesKeys\(e\.target\)\) return;\n {4}e\.preventDefault\(\);\n {4}pressWithKeys\(\);/, 'the button itself is pressed');
     const site = readFileSync(new URL('../service/site.mjs', import.meta.url), 'utf8');
-    assert.match(site, /id="mynotes-make" type="submit" aria-keyshortcuts="Enter Control\+Enter Meta\+Enter" disabled>/, 'and the button says so to a screen reader');
+    assert.match(site, /id="mynotes-make" type="submit" disabled>/, 'and a screen reader reads out its name alone, not three ways to press it each time (24 Dec 2026)');
     assert.match(site, /enterkeyhint="send"/, 'and a phone\'s keyboard calls its Enter key send');
   });
 
@@ -749,8 +749,8 @@ describe('the line to write in, as it fills', () => {
       'as much room over its words and under them as it had, 0.55rem');
     assert.match(css, /\n {2}\.mynotes-box \{ border-color: Canvas; \}/);
     const js = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
-    assert.match(js, /const tall = grownTo\(box\.scrollHeight, getComputedStyle\(box\)\);\n {4}box\.style\.height = `\$\{box\.scrollHeight > tall \? tall : Math\.max\(room, tall\)\}px`;/, 'words that scroll are in whole lines, never in a room that is not');
-    assert.match(js, /box\.addEventListener\('input', \(\) => \{\n {4}grow\(\);\n {4}if \(box\.selectionEnd === box\.value\.length\) box\.scrollTop = box\.scrollHeight;/);
+    assert.match(js, /const tall = grownTo\(box\.scrollHeight, getComputedStyle\(box\)\);\n {4}scrolls = box\.scrollHeight > tall;\n {4}box\.style\.height = `\$\{scrolls \? tall : Math\.max\(room, tall\)\}px`;/, 'words that scroll are in whole lines, never in a room that is not');
+    assert.match(js, /box\.addEventListener\('input', \(\) => \{\n {4}typedIn\(\);\n {4}if \(box\.selectionEnd === box\.value\.length\) box\.scrollTop = box\.scrollHeight;/);
   });
 });
 
@@ -964,6 +964,26 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     const press = async () => { for (const fn of heard['mynotes-add:submit']) await fn({ preventDefault() {} }); };
     return { parts, heard, put, press, executed: () => executed };
   }
+
+  // beside 10,000 letters a key took 266 milliseconds on a fast computer, and 430 on a slow phone, all of it the line measuring itself again (24 Dec 2026)
+  it('is not measured at every key beside something long, once it shows no more of it, and is again as it gets short', async () => {
+    const { startNotes } = await import('../site/js/notes.js'), page = doorHome({ words: 'Dear Mr Shah, your tenancy ends in March. '.repeat(250) }), box = page.parts['mynotes-box'];
+    let looks = 0;
+    Object.defineProperty(box, 'scrollHeight', { get() { looks += 1; return Math.ceil(this.value.length / 100) * 24; } });
+    globalThis.getComputedStyle = () => ({ visibility: 'visible', fontSize: '20px', lineHeight: '24px', paddingTop: '0', paddingBottom: '0', borderTopWidth: '0', borderBottomWidth: '0' });
+    const type = (words) => { box.value = words; box.selectionEnd = 0; looks = 0; for (const fn of page.heard['mynotes-box:input']) fn({}); return looks; };
+    try {
+      startNotes('make', { first: true }).ready();
+      const long = box.value;
+      assert.equal(box.style.height, `${8 * 24}px`);
+      assert.equal(type(`${long}m`), 0);
+      assert.equal(type(`${long}my dad hits me`), 0);
+      assert.ok(type('a short line') > 0, 'most of it taken out again: it is as tall as what is left');
+      assert.equal(box.style.height, '24px');
+      assert.ok(type(long) > 0, 'and pasted in again, it is measured once');
+      assert.equal(box.style.height, `${8 * 24}px`);
+    } finally { page.put(); }
+  });
 
   // real life test, 24 Dec 2026: Cloudflare wanted a tick, under the foot of a small phone's screen, and the box said only "One moment."
   it('says to tick the box while the robot check wants a tick, and brings it into sight, then goes on as before', async () => {
@@ -1621,6 +1641,7 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       await signedIn(false);
       assert.deepEqual([asked, page.parts['mynotes-box'].value], [[], ''], 'another tab that hears of it does nothing');
       await signedIn(true);
+      await until(() => asked.length);   // a busy computer is longer than a moment over it
       assert.deepEqual([asked, page.parts['mynotes-box'].value], [[['Why do cats purr?']], 'Why do cats purr?']);
     } finally { page.put(); }
   });
@@ -1643,6 +1664,34 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       leave();
       assert.deepEqual([box.value, page.parts['mynotes-urgent'].hidden], ['', true]);
     } finally { page.put(); }
+  });
+
+  it('has who to ring over the empty box of whoever stopped a reel that had it, for that page alone, and never a word of theirs', async () => {
+    // a child pressed Stop and was left on the front page with an empty box and nobody to ring (24 Dec 2026)
+    const { startNotes, stoppedRing } = await import('../site/js/notes.js'), { noteUrgent, urgentOf } = await import('../site/js/urgent.js'), tab = storage();
+    for (const [ring, kept] of [['own-child', 'own-child'], ['harm', 'harm'], ['sign', 'sign'], [null, null], ['own-nothing', null], ['unsure', null]]) {
+      stopAsked(tab, 'r1', { back: true }, ring);
+      assert.deepEqual([stoppedRing(tab), stoppedRing(tab)], [kept, null], `${ring}: once`);
+    }
+    noteUrgent(tab, 'r1', 'own-child');
+    stopAsked(tab, 'r1');
+    assert.equal(urgentOf(tab, 'r1'), null, 'and the tab keeps nothing more of it');
+    const page = doorHome();
+    try {
+      const urgent = Object.assign(globalThis.document.createElement('p'), { hidden: true });
+      page.parts['mynotes-urgent'] = Object.assign(urgent, { ownerDocument: { ...globalThis.document, documentElement: { ...globalThis.document.documentElement, toggleAttribute() {} } } });
+      stopAsked(globalThis.sessionStorage, 'r1', { back: true }, 'own-child');
+      startNotes('make', { first: true }).ready();
+      const box = page.parts['mynotes-box'], shows = () => [urgent.hidden, urgent.dataset.kind];
+      assert.deepEqual([box.value, ...shows()], ['', false, 'own-child']);
+      box.value = 'How do trams work';
+      for (const fn of page.heard['mynotes-box:input']) fn({});
+      await new Promise((done) => { setTimeout(done, 1700); });
+      assert.deepEqual(shows(), [false, 'own-child'], 'and stays, whatever is typed next');
+      for (const fn of page.heard['window:pagehide'] ?? []) fn({ persisted: true });
+      assert.deepEqual([box.value, urgent.hidden], ['', true], 'but is not there for whoever presses Back');
+    } finally { page.put(); }
+    assert.match(readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8'), /stopAsked\(tabStorage\(\), id, stopped, own999 \? urgent : moment\.trouble && !moment\.quietly \? `own-\$\{moment\.trouble\}` : moment\.danger\);/);
   });
 
   it('has one calm line over a school\'s letter that promises nobody is left out, and the numbers as soon as somebody speaks', async () => {
@@ -2052,6 +2101,74 @@ describe('putting right a word the microphone heard wrong', () => {
     }));
   }
 
+  // Chrome 124 on Android 15, 24 Dec 2026: pressed, and thought about, it stopped after five seconds and said nothing, so the whole question was said to nobody
+  it('goes on listening where the browser stops by itself before a word is said, for half a minute from the press', () => withPage(({ parts, fire, speech }) => {
+    mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+    try {
+      fire('mynotes-mic', 'click');
+      for (const go of [1, 2]) {
+        mock.timers.tick(5200);
+        speech.at(-1).onerror?.({ error: 'no-speech' });   // a computer says why, a phone does not
+        speech.at(-1).onend();
+        assert.deepEqual([speech.length, speech.at(-1).on, parts['mynotes-mic'].title, parts['mynotes-says'].textContent], [go + 1, true, 'Done', '']);
+      }
+      speech.at(-1).hears('why does my boiler keep losing pressure');
+      speech.at(-1).onend();
+      assert.deepEqual([speech.length, parts['mynotes-mic'].title, parts['mynotes-box'].value, parts['mynotes-says'].textContent], [3, 'Speak', 'why does my boiler keep losing pressure', ''], 'it stops at the end of what was said, as that phone does');
+      // and nobody says a word, that press or the next: it is not left on
+      parts['mynotes-box'].value = '';
+      fire('mynotes-mic', 'click');
+      for (let spent = 0; spent < QUIET_MOST; spent += 5000) { mock.timers.tick(5000); speech.at(-1).onend(); }
+      assert.equal(parts['mynotes-mic'].title, 'Speak');
+      assert.match(parts['mynotes-says'].textContent, /heard/);
+    } finally {
+      mock.timers.reset();
+    }
+  }));
+
+  it('says nothing was heard where the browser will not go on, or Done is pressed first, and never asks for ever', () => withPage(async ({ parts, fire, speech }) => {
+    mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+    try {
+      const said = () => [parts['mynotes-mic'].title, parts['mynotes-says'].textContent];
+      fire('mynotes-mic', 'click');
+      speech[0].onend();   // over as soon as it began
+      assert.deepEqual([speech.length, ...said()], [1, 'Speak', NOTHING_HEARD]);
+      fire('mynotes-mic', 'click');
+      assert.equal(parts['mynotes-says'].textContent, '', 'gone as it listens again');
+      mock.timers.tick(5200);
+      speech[1].onend();
+      speech[2].onerror({ error: 'not-allowed' });   // no go without a press: the microphone is not off, so that is not what is said
+      speech[2].onend();
+      assert.deepEqual([speech.length, ...said()], [3, 'Speak', NOTHING_HEARD]);
+      fire('mynotes-mic', 'click');
+      fire('mynotes-mic', 'click');
+      await Promise.resolve();
+      assert.deepEqual(said(), ['Speak', NOTHING_HEARD]);
+      fire('mynotes-mic', 'click');
+      speech.at(-1).onerror({ error: 'not-allowed' });
+      speech.at(-1).onend();
+      assert.deepEqual(said(), ['Speak', 'The microphone is switched off for this page. Type it instead.']);
+    } finally {
+      mock.timers.reset();
+    }
+  }));
+
+  it('writes a sentence once where a phone hands over each half-heard piece as the last word', () => {
+    const results = (...pieces) => pieces.map((transcript) => [{ transcript }]);
+    assert.equal(heardWords(results('my', 'my uncle', 'my uncle keeps', 'My uncle keeps coming', 'my uncle keeps coming into my room', 'my uncle keeps coming into my room')), 'my uncle keeps coming into my room');
+    assert.equal(heardWords(results('why is the sky blue', ' and why is grass green')), 'why is the sky blue and why is grass green', 'as a computer hands them over');
+    assert.equal(heardWords(results('I am a', ' ambulance driver')), 'I am a ambulance driver', 'a word that only begins with another is not that word');
+    // and as it changes its mind: no confidence of their own, though each is marked final
+    const phone = (...pieces) => pieces.map(([transcript, confidence]) => Object.assign([{ transcript, confidence }], { isFinal: true }));
+    assert.equal(heardWords(phone(['how do I tell', 0], ['how do I tell my door', 0], ['how do I tell my daughter', 0], ['How do I tell my daughter', 0.92])), 'How do I tell my daughter');
+    assert.equal(heardWords(phone(['how do I tell my door', 0], ['how do I tell my daughter', 0])), 'how do I tell my daughter', 'while it listens still');
+    assert.equal(heardWords(phone(['why is the sky blue', 0.9], [' and why is grass green', 0.8])), 'why is the sky blue and why is grass green');
+    assert.equal(heardWords([]), '');
+    const chrome = (version, on = 'Linux; Android 10; K') => `Mozilla/5.0 (${on}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${version}.0.0.0 Mobile Safari/537.36`;
+    assert.deepEqual([124, 156, 157, 160].map((version) => piecesAreFinal(chrome(version))), [true, true, false, false]);
+    assert.deepEqual([chrome(124, 'Windows NT 10.0; Win64; x64'), 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 Version/26.1 Mobile/15E148 Safari/604.1', ''].map(piecesAreFinal), [false, false, false]);
+  });
+
   // Firefox's own, not yet downloaded, says nothing at all once started (162, 24 Dec 2026): the box said "Listening" for ever
   it('gives up on a browser that never says it has begun, nor why not, and says so', () => withPage(({ parts, fire, speech }) => {
     mock.timers.enable({ apis: ['setTimeout'] });
@@ -2292,7 +2409,7 @@ describe('the microphone in Brave, where the service hears what is said', () => 
     }
   }));
 
-  it('says it could not be heard where nothing at all was said in half a minute', () => inBrave(async ({ parts, fire, open, tracks }) => {
+  it('says that nothing was heard where nothing at all was said in half a minute', () => inBrave(async ({ parts, fire, open, tracks }) => {
     const turn = () => new Promise((done) => { setImmediate(done); });
     mock.timers.enable({ apis: ['setTimeout'] });
     try {
@@ -2301,7 +2418,7 @@ describe('the microphone in Brave, where the service hears what is said', () => 
       for (let i = 0; i < 20; i++) await turn();
       mock.timers.tick(QUIET_MOST);
       for (let i = 0; i < 20; i++) await turn();
-      assert.deepEqual([tracks.length, parts['mynotes-mic'].title, parts['mynotes-says'].textContent], [1, 'Speak', 'That could not be heard. Type it instead.']);
+      assert.deepEqual([tracks.length, parts['mynotes-mic'].title, parts['mynotes-says'].textContent], [1, 'Speak', 'Nothing was heard. Press the microphone to try again.']);
     } finally {
       mock.timers.reset();
     }

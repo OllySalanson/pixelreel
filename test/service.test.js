@@ -15,7 +15,7 @@ import { BusyError, byAccent, CRITIC_WAIT, GOING, GOING_AGAIN_MS, isId, language
 import { reelFromData } from '../src/format.js';
 import { ICON_NAMES } from '../src/pictures.js';
 import { DRAWN_MAX, PLACE_SIZE, PLACES } from '../src/stage.js';
-import { markdownHtml, robotsTxt, SITE_PAGES, SITE_POLICY } from '../service/site.mjs';
+import { markdownHtml, robotsTxt, SITE_PAGES, SITE_POLICY, WATCH } from '../service/site.mjs';
 import { bareCss, bareJs, codeVersion, staticFile } from '../service/static.mjs';
 import { checkKey, DiskStore, S3Store, signRequest } from '../service/store.mjs';
 import { fakeS3 } from './fake-s3.js';
@@ -70,7 +70,7 @@ const thriftyRecord = (recorded = []) => async (dir) => {
  * them over: the recording is in the folder, then onLine is told of it. `hold()` in the
  * returned pair resolves when it is waiting; `letGo()` lets it record the next line (or finish).
  */
-function steppedRecord(seconds = 6) {
+function steppedRecord(seconds = 6, saidIn = () => null) {
   const held = [];
   let arrived = () => {};
   const hold = () => new Promise((ok) => { held.push(ok); arrived(); });
@@ -84,7 +84,7 @@ function steppedRecord(seconds = 6) {
     const clips = [];
     for (const [i, scene] of reel.scenes.entries()) {
       await hold();
-      const clip = { text: scene.say ?? scene.caption, file: `${createHash('sha256').update(scene.say ?? scene.caption).digest('hex').slice(0, 16)}.mp3`, seconds };
+      const clip = { text: scene.say ?? scene.caption, file: `${createHash('sha256').update(scene.say ?? scene.caption).digest('hex').slice(0, 16)}.mp3`, seconds, ...(saidIn(scene.say) ? { said: saidIn(scene.say) } : {}) };
       writeFileSync(join(dir, 'audio', clip.file), `said: ${clip.text}`);
       clips.push(clip);
       onLine(i + 1, reel.scenes.length, clip);
@@ -474,6 +474,20 @@ describe('the reels service', () => {
     for (let line = 2; line <= 4; line++) await letGo();
     await reels.idle();
     assert.equal(new Reels({ store, record, video: fakeVideo }).firstLineIn({ state: 'recording', since: clock }), null, 'with none gone before, none is said');
+  });
+
+  it('times each picture by when its words are said, where the voice says so, from the first line played', async () => {
+    const say = 'Warm the pot, then the cups, and milk.', said = [0, 0.3, 0.5, 2.9, 3.2, 3.4, 5.1, 5.3];   // "cups" at 3.4: they linger over the pot
+    const { record, letGo } = steppedRecord(8, (line) => (line === say ? said : null)), reels = new Reels({ store: freshStore(), record, video: fakeVideo });
+    const { id } = await reels.create({ ...tea, scenes: [{ title: 'Pot', caption: 'Warm it.', say, picture: { type: 'list', items: ['The pot', 'The cups', 'The milk'] } }, tea.scenes[1]] });
+    await letGo();
+    while ((await reels.status(id)).recorded !== 1) await new Promise((ok) => setImmediate(ok));
+    const times = ({ picture: p }) => p.items.map((_, i) => p.times?.[i] ?? p.start + i * p.every), wanted = [0.3, 3.2, 5.1];
+    const near = (scene, when) => times(scene).forEach((t, i) => assert.ok(Math.abs(t - wanted[i]) < 0.11, `${when}: ${times(scene)}`));
+    near((await reels.early(id)).reel.scenes[0], 'while the rest is read');
+    await letGo(); await letGo();
+    await reels.idle();
+    near((await reels.reel(id)).scenes[0], 'once it is ready');
   });
 
   it('has each line ready to play as soon as it is recorded, and says when a player may start', async () => {
@@ -2291,8 +2305,6 @@ describe('the service over HTTP', async () => {
     assert.match(words(got), /^"How a volcano works" is one of Pixel Reel's own examples, at https:\/\/reels\.example\/watch\/volcano\. It cannot be changed, but its scenes can start a new reel: send them to make_reel with your changes \(without "improves"\):\n\{/);
     assert.equal(got.structuredContent.example, 'volcano', 'by which the player in the chat finds it');
     assert.equal(got.structuredContent.reel.scenes.length, JSON.parse(readFileSync(new URL('../reels/volcano/reel.json', import.meta.url), 'utf8')).scenes.length);
-    const made = await client.callTool({ name: 'make_reel', arguments: got.structuredContent.reel });
-    assert.equal(made.isError, undefined, 'and they make a reel as they are');
     assert.equal((await client.callTool({ name: 'get_reel', arguments: { id: '(https://reels.example/watch/volcano).' } })).structuredContent.example, 'volcano', 'as it stands in a sentence');
     assert.equal((await client.callTool({ name: 'get_reel', arguments: { id: 'https://reels.example/watch/nothing-here' } })).isError, true, 'a page that is not an example is no reel');
     const video = await client.callTool({ name: 'get_reel_video', arguments: { id: 'https://reels.example/watch/volcano' } });
@@ -2311,6 +2323,32 @@ describe('the service over HTTP', async () => {
     assert.equal((await fetch(`${local}/watch/nothing-here/play.json`)).status, 404);
     await reels.idle();
     await client.close();
+  });
+
+  it('makes a reel of every example as it gives it to Claude, with every picture in it: six of them were plain cards, as only an example had them (24 Dec 2026)', async () => {
+    const store = freshStore(), bank = createBank(), mine = new Reels({ store, record: fakeRecord, video: fakeVideo, picture: fakePicture, bank: keptBank(store, bank), maxQueue: 100 });
+    const other = createService({ reels: mine, baseUrl: 'https://reels.example', limits });
+    await new Promise((ok) => other.listen(0, '127.0.0.1', ok));
+    const client = new Client({ name: 'test', version: '1' });
+    try {
+      await client.connect(new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${other.address().port}/mcp`)));
+      for (const name of WATCH) {
+        const got = await client.callTool({ name: 'get_reel', arguments: { id: `https://reels.example/watch/${name}` } });
+        assert.equal(got.structuredContent.reel.drawings, undefined, 'the pictures it carries are not what Claude writes');
+        if (JSON.stringify(got.structuredContent.reel).length > MAX_BODY * 0.9) continue;   // each scene drawn whole, as the hard ones are: more than anybody can send
+        const made = await client.callTool({ name: 'make_reel', arguments: got.structuredContent.reel });
+        assert.equal(made.isError, undefined, `${name}: ${words(made)}`);
+        const { drawings = {} } = await mine.written(made.structuredContent.id), own = JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8')).drawings ?? {};
+        for (const [drawn, { rows }] of Object.entries(drawings)) assert.notDeepEqual(rows, STAND_IN.rows, `${name}: ${drawn} has a picture, not a plain card`);
+        const said = JSON.stringify(got.structuredContent.reel.scenes);
+        for (const drawn of Object.keys(own).filter((one) => said.includes(`:"${one}"`) && !bank.find(one) && !bank.findPlace(one))) assert.deepEqual(drawings[drawn]?.rows, own[drawn].rows, `${name}: ${drawn} is the example's own`);
+      }
+      await mine.idle();
+    } finally {
+      await client.close();
+      other.close();
+      other.closeAllConnections();
+    }
   });
 
   it('makes no more for one caller than its limit, however they are asked for: thirty at one moment were all made (24 Dec 2026)', async () => {

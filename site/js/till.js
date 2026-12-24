@@ -9,7 +9,7 @@ import { zoneHere } from './given.js';
 import { placeHeaders, uncounted } from './place.js';
 import { unreached } from './mine.js';
 import { ANSWER_MS, reach, within } from './older.js';
-import { hears } from './onepress.js';
+import { hears, restsOn } from './onepress.js';
 import { saidIn, sayIn } from './says.js';
 
 /** What the page says when a press of the till's was not done. None says nothing was taken where that is not known: pressing again never pays twice. */
@@ -255,7 +255,7 @@ export function startPlan({ changed = () => {} } = {}) {
     count('why_stopped', { why: key.dataset.why });
     ask(false);
     says.textContent = 'Thank you.';
-    (keys.keep.hidden ? $('you-offer') : keys.keep).focus();
+    restsOn(says);
   });
   // the ending of their own a plan may give whoever pays for it (ownend.js), where the page has its step: in the place of the cards
   const ending = $('own-end') && import('./ownend.js').then(({ startOwnEnd }) => startOwnEnd({ says, opened: (is) => { $('you-cards').hidden = is; } }));
@@ -290,15 +290,13 @@ export function startPlan({ changed = () => {} } = {}) {
   // what is said of a press is said on its own line, where it was pressed: on a phone the first line is long out of sight
   for (const key of Object.values(keys)) key.addEventListener('click', () => key.closest('li').firstElementChild.append(says));
   keys.card.addEventListener('click', () => press('card', {}, (answer) => location.assign(answer.go)));
-  for (const [what, then] of [['stop', 'keep'], ['keep', 'stop']]) keys[what].addEventListener('click', () => press(what, {}, async (now) => {
+  for (const what of ['stop', 'keep']) keys[what].addEventListener('click', () => press(what, {}, async (now) => {
     paint(now);
-    if (!keys[then].hidden) keys[then].focus();
-    // a month its card never paid for is over at once, with nothing left to start again: said, and the keyboard goes to the way
-    // back, there once the page knows they pay for nothing now
+    // a month its card never paid for is over at once, with nothing left to start again: said, as there is no plan to say it of
     if (!now.pay) { first.append(says); says.textContent = STOPPED_SAYS; }
+    restsOn(now.pay ? plan : says);
     ask(what === 'stop');
     await changed();
-    if (keys[then].hidden) $('you-offer').focus();
   }));
   says.textContent = paidNow();
   for (const one of area.querySelectorAll('.you-offer')) one.hidden = says.textContent === PAID_SAYS.wait;   // paid a moment ago, and not here yet: nothing is sold to them twice

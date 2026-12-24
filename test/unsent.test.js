@@ -79,7 +79,7 @@ describe('words typed and never sent', () => {
     const now = Date.now();
     try { forgetWords(device, { tab, now }); } finally { delete globalThis.dispatchEvent; }
     assert.equal(device.all(), `pixelreel-comfort={"size":"3"}\n${FORGOTTEN}=${now}`);
-    assert.doesNotMatch(tab.all(), /lost my job|pdf/);
+    assert.doesNotMatch(tab.all(), /lost my job|\bpdf\b/);   // a word by itself: the mark put on a tab is made by chance, and one ended in those three letters
     assert.equal(told, 1, 'and the page is told');
     assert.deepEqual([readNotes(tab, 'make'), askedHere(tab, 'other'), saidFor(tab, 'other')], [[], false, '']);
   });

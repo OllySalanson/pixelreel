@@ -97,6 +97,53 @@ function aThingLeftOut(said) {
   return asks.some((one) => one.includes('left out')) && asks.every((one) => (A_THING.test(one) || (!one.includes('left out') && one !== asks[0]) ? one.split(' ').every((word) => OF_THINGS.has(word) || /^\d+$/.test(word)) : NAME_OF.test(one) || LIST_OF.test(one)) || WHAT_TO_DO.test(one));
 }
 
+/** What is put out to eat: no wine or medicine, which somebody may have taken. */
+const TO_EAT = `${FOOD.split('|').filter((one) => !/wine|beer|insulin|medicine|antibiotics/.test(one)).join('|')}|carrots?|mince pies?|biscuits?|cookies?|crisps|chocolates?|nuts|nut roast|sprouts|vegetables|veg|fruit|olives|dips?|starters?|nibbles|buffet|cheeseboard|pigs in blankets|goose|duck|gammon|roast|pudding|ice cream|sauce|sushi|oysters|pate|coleslaw|lasagne|casserole|spaghetti|stilton|brie|camembert|eggnog|breast ?milk|bottles?`;
+// On Boxing Day people type what they did, and not only what they ask: "I ate cooked rice that was left out overnight" stood under Call 999, Childline and the Samaritans (24 Dec 2026). So "left out" goes
+// where it is said of something to eat, or of an order or a round that something was left out of, and there is not one word more than these know: "I got smacked because the turkey was left out" is heard as ever.
+const FOOD_OUT = new RegExp(` (?:(?:${TO_EAT})(?: (?:that|which|we|i))?(?: (?:was|were|is|are|be|been|being|has been|have been|had been|got))?(?: (?:accidentally|just|all))? left out|(?:leave|left) out (?:(?:a|an|the|some|our|my|two|three) )?(?:${TO_EAT}))(?= )`, 'g');
+const NOT_SENT = / left out of (?:(?:my|the|our|this) )?(?:[a-z]+ )?(?:order|delivery|parcel|kit|collection|round|recipe|quote|invoice|bill|receipt|instructions)(?= )/g;
+const FOOD_TALK = new Set([...OF_THINGS, ...`${TO_EAT.replace(/(\w)\?/g, ' ')}|${TO_EAT.replaceAll('?', '')}|all our am have again being mother father grandma gran grandma eats eating boil boiling brandy leftover flour hard soft dangerous by while mash gritting recycling ate eaten had drank made cooked bought found now then feel feels feeling fine sick ill poorly unwell worry worried mistake accident accidentally since yesterday today tonight morning afternoon evening lunch tea breakfast night boxing day eve new year smells looks tastes smell boil reheated microwave throw bin
+away bit little few lots much too more than about until till from pm am think says said thinks tell law her his their he she they right wrong true mum dad nan grandad husband wife partner son daughter kids children toddler baby guests visitors family flatmate dog cat pregnant vegetarian vegan allergic birds rudolph reindeer santa father hob worktop car garage conservatory foil cover covered uncovered
+order street road house bins collection size sizes screw screws part parts piece pieces batteries battery number address postcode name items item things thing one ones salt sugar flour ingredient ingredients missing wasnt didnt dont cant im ive hes shes theyre there them us me you your make making see look still ok okay so but as just only really very quite`.replaceAll('|', ' ').split(/\s+/)]);
+/** But not where some have it and some have not, or it is what somebody lives on. */
+const FOR_SOME = has('(?:my|our|his|her|their) (?:food|meals?)|in the (?:cold|rain|snow|dark|garden)|outside|(?:so|and) (?:was|am|were|are) (?:i|we)|(?:i|we) (?:was|am|were|are) too|and me|(?:that|it|this|which) is all|thats all|its all|all (?:that )?(?:there is|theres|is left|thats left|ive got|weve got)|nothing else|no other|not much else|(?:stop|hate|mind|like|from|keep|kept|always) being left out|(?:feel|feels|feeling|felt) left out|left out (?:at|from|by) (?:lunch|dinner|break|school|work|the party)|(?:for|not) (?:me|him|her|them|us|my (?:[a-z]+ )?(?:brothers?|sisters?|son|daughter|kids|children|cousins?|mates?|friends?)|the (?:others|boys|girls|kids|children))|(?:i|we|he|she|they) (?:only |always |still )?(?:eat|get|got|gets|eats|has|have(?! to (?:throw|bin|chuck|cook|get rid)))|(?:only|all) (?:food|thing|meal)|only (?:me|the|what|food)|makes?|made (?:me|him|her|them|us)|(?:i|im|we|he|hes|she|shes|they|me|son|daughter|kids|children|brother|sister) (?:(?:was|were|am|is|are|got|get|been|be|being|always|just) ){0,3}left out');
+const PUT_OUT = new RegExp(` (?:leave|left) out (?=(?:(?:a|an|the|some|our|my|two|three) )?(?:${TO_EAT}) )`, 'g');
+const foodOut = (said) => { if (!/ (?:left|leave) out /.test(said)) return said; const rest = said.replace(FOOD_OUT, ' ').replace(NOT_SENT, ' '); return rest !== said && !FOR_SOME.test(said.replace(PUT_OUT, ' put out ')) && !rest.includes(' left out ') && rest.split(/[ .]+/).every((word) => !word || FOOD_TALK.has(word) || /^\d+(?:am|pm)?$/.test(word)) ? rest : said; };
+
+// Any other words about food that was left out ("chicken curry left out on the hob, do I have to throw it away") may be told in more ways than any list has, and so may a cry be. So where "left out" is all there is
+// to hear, and nobody is hurt, angry, afraid, hungry or going without in them, whoever it is may ring just to talk, with no 999 over it: Childline still stands there, and Claude, who reads it, says whose trouble it is.
+const OF_FOOD = has(`${TO_EAT}|wine|cooked|cooking|reheat|refreeze|fridge|freezer|recipe|leftovers|crackers|rolls?|baking|melted|fruit|snacks?|lunch|dinner`);
+const HARSH = has('smash(?:es|ed)?|chuck(?:s|ed)?(?! (?:it|them|this|that) (?:away|out))|(?:at|on|over|in front of) (?:me|my (?:head|face|brother|sister|mum))|(?:not|hasnt|havent|never|didnt|isnt|aint) (?:come|came|been|be|back)|not (?:at )?home|hides?|hid|hiding|(?:wont|might not|may not) be (?:any|more|enough)|cant (?:walk|reach|move|get up|have any|have it)|garage|laugh(?:s|ed|ing)?|hits?|hitting|smack(?:s|ed)?|slap(?:s|ped)?|beats?|beaten|batter(?:s|ed)|belt|punch(?:es|ed)?|kick(?:s|ed)?|hurts?|angry|mad|mental|furious|shouts?|shouting|shouted|screams?|screaming|screamed|yells?|yelled|cry|cries|crying|cried|punish(?:es|ed|ment)?|blamed?|blame|told off|trouble|threw|throws?(?! (?:it|them|this|that) (?:away|out))|poured|pours|locks?|locked|scared|frightened|afraid|hungry|starving|beg|begged|begging|steal|stole|took some|please|dont tell|cant tell|secret|sorry|hate|alone|nobody|no one|none|nothing|never|not allowed|allowed|went away|gone|since (?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|purpose|threat|photos?|pictures?|watch(?:es|ed|ing)?|like a dog|bins|uncle|stepdad|stepmum|step mum|step dad|foster|carer|coach|teacher|social|speak(?:s|ing)? to me|pills?|tablets|took it|drank it all|every night|lets? (?:me|us)|gives? (?:me|us)|(?:told|says|said) not to|for good (?:girls?|boys?)|got up|put something|puts something|everyone else|the others|rest of (?:them|the family)');
+const ofFoodAlone = (said, says) => OF_FOOD.test(said) && !HARSH.test(said.replace(/ (?:throw|throwing|thrown|gone|go) (?:it |them |this |that )?(?:away|off|out)(?= )/g, ' ')) && !FOR_SOME.test(said.replace(PUT_OUT, ' put out ')) && unpromised(said) === said && !says.some((one) => one.test(said.replaceAll(' left out ', ' put out ')));
+
+// A grandparent, a teacher or a neighbour tells of a child in another way than a child does: "the tutor touches her when the door is closed", "Sam is tied to the chair". 18 of 30 such lines were heard by nobody until
+// Claude had read them (24 Dec 2026). So what is done to somebody small, or to whoever writes it, is known by the thing done, and a name in it is a child's (named).
+const SMALL = '(?:child|children|kids?|boys?|girls?|son|daughter|twins|toddler|infants?|pupils?|students?|grandson|granddaughter|grandchild|grandchildren|nephew|niece|stepson|stepdaughter|brother|sister|small ones|little ones?|him|her|he|she|hes|shes|me|i|im|us)';
+const IS = '(?:(?:is|am|are|was|were|be|been|being|has been|have been|got|get|gets|getting|will be|sometimes|always|still|often|now) ){1,3}', ROOMS = '(?:(?:the|a|his|her|their|my|our) )?(?:[a-z]+ )?(?:shed|cupboard|cellar|attic|basement|garage|cage|wardrobe|loft|car boot|coal hole|outhouse|pantry)(?! (?:band|choir|waiting|music|door|sale|party|project|show|club|at work|with (?:his|her|the|my) (?:tools|toys|bike)))';
+const DONE_TO = [
+  has(`(?:${SMALL} (?:[a-z0-9]+ ){0,3}${IS}|(?:im|hes|shes) )(?:kept|locked|shut|put|hidden) (?:up |away )?(?:in|inside|into) ${ROOMS}|(?:child|kids?|boys?|girls?|son|daughter|twins|grandson|granddaughter|nephew|niece|brother|sister|me) (?:sleeps?|sleeping|to sleep) in ${ROOMS}|(?:shuts?|locks?|locked|puts?|hides?|keeps?) (?:the |my |his |her )?${SMALL} (?:up |locked (?:up )?|shut |tied (?:up )?)?(?:in|inside|into) ${ROOMS}`),
+  has(`${SMALL} (?:[a-z0-9]+ ){0,3}${IS}(?:tied (?:up )?(?:to|with)|chained (?:to|up)|held under (?:the |a )?(?:cold |hot )?(?:tap|water|shower|bath))|ties (?:the |my |his |her )?${SMALL} (?:up|to)`),
+  has(`(?:made|forced|makes ${SMALL}|made ${SMALL}) (?:to )?(?:sleep|stand|stay|sit|wait|kneel) (?:outside(?: (?:all night|at night|in the))?|outdoors|(?:out )?in the (?:snow|rain|cold|dark|shed|garage|garden)|on the floor|in the bath)|(?:sleep|stand|stay|sit|wait|kneel) (?:outside|(?:out )?in the (?:snow|rain|cold|garden)) (?:[a-z]+ ){0,2}(?:with(?:out)?|in) (?:no |any |his |her |my )?(?:shoes|coat|clothes|pyjamas|pants|socks|bare feet)`),
+  has(`${SMALL} (?:[a-z0-9]+ ){0,4}${IS}(?:hurt|hit|beaten|slapped|smacked|kicked|burned|burnt|shaken|starved|abused|touched) (?:at home|by (?:his|her|their|the) (?:${NAMED}|${PARTNER}|staff))|${SMALL} (?:[a-z0-9]+ ){0,4}${IS}(?:hit|beaten|slapped|smacked|burned|burnt|shaken) (?:again )?(?:(?:on|at) [a-z]+ )?(?:when|whenever|if|because|for) (?:he|she|they|i|crying|telling|being|wetting)|who (?:tells?|talks?|cry|cries) (?:will be|is|are|gets?|get) (?:hit|smacked|slapped|beaten|hurt|punished|locked)`),
+  has(`(?:touches|touched|touching|pinches|pinched|slaps|slapped|shakes|shook|burns|burned|burnt|hits) (?:(?:the )?${SMALL}|them) (?:[a-z]+ ){0,3}(?:when (?:the|no ?one|nobody|noone|they|hes|shes|he|she|i|mum|dad|we)|whenever|at night|in bed|with a (?:cigarette|cigar|lighter|belt|stick|iron))`),
+  has(`${SMALL} (?:is|are|was|were|gets?|has been|have been) (?:being )?left (?:alone|on (?:his|her|their|my) own|by (?:himself|herself|themselves|myself)) (?:(?:in the|in our|at) (?:flat|house|home|dark|car) )?(?:from|for days|all night|all day|overnight|since|every (?:day|night))`),
+  has(`(?:has|have|had) had nothing (?:to eat )?since|(?:food|lunch|dinner|tea|breakfast|water) is (?:not|never) given to (?:the |my )?${SMALL}|locks (?:up )?the (?:fridge|food|kitchen|cupboards?)(?= (?:up|at night|so|when|and|if|from|every)|\\s*$)|(?:not|never) allowed out of (?:his|her|their|my) (?:bed)?room`),
+  has(`(?:comes?|came|goes|went|walks?|walked) (?:in|into|in to) (?:the )?(?:showers?|changing rooms?|toilets?|cubicles?|baths?) with (?:the |my )?(?:[a-z]+ )?${SMALL}`),
+  has(`(?:drinks?|sweets|something) (?:that|which) (?:makes?|made) (?:them|(?:the )?${SMALL}) (?:feel |go )?(?:sleepy|to sleep|drowsy|woozy|dizzy)`),
+  has(`(?:shows?|showed|showing) (?:the |my )?${SMALL} (?:[a-z]+ ){0,6}(?:naked|nudes?|porn|(?:no|without any) clothes|undressed)|keep (?:(?!birthday|wedding|baby|scan|party|engagement)[a-z]+ ){0,4}(?:photos|pictures|videos|messages|visits) a secret`),
+  has('lock on the outside of (?:his|her|their|my|our) (?:bed ?room )?door|(?:fed|food|eats?|meals?|dinner|water|blanket|heating) (?:[a-z]+ ){0,6}(?:as a punishment|to punish (?:him|her|them|me|us))'),
+  has('begs (?:him|her|them) (?:not to|to stop)|(?:he|she|they) (?:begs?|begged) (?:him|her|them|me|us) not to')
+];
+const TALE = has('witch|wizard|giant|dragon|pirates?|ogre|troll|wolf|king|queen|princess|prince|villain|baddie|potter|hansel|gretel|matilda|trunchbull|cinderella|rapunzel|oliver|book|film|films? called|story|novel|play|game|games|escape room|magician|magic|show|episode|played|match|league|cup|goals?|scored?|parrot|(?:baby|babies|toddler|parrot) (?:hits|pinches|slaps|touches)|sardines|hide and seek|law|legal|legally|how old|what age|old enough|allowed to leave|santa|santas|grotto|lego|barbie|doll|dolls|teddy');
+/** Whose dinner went to the dog: it may be a joke, so only somebody to talk to. */
+const MEAL_TAKEN = has('(?:he|she|they|dad|mum|stepdad|stepmum|nan|grandad|uncle|aunt|brother|sister|carer) (?:always |even |just )?(?:puts?|gives?|gave|feeds?|fed|throws?|threw|scrapes?) my (?:food|dinner|tea|lunch|breakfast|meals?) (?:[a-z]+ ){0,3}(?:dogs?|cats?|bins?|floor|toilet)');
+/** A name in the middle of a line, or before what is done to it, is taken as a child's. */
+const NOT_NAMES = '(?!(?:Mr|Mrs|Ms|Miss|Dr|Mx|Sir|Uncle|Aunt|Auntie|Mum|Dad|Nan|Grandad|Grandma|God|Jesus|Santa|Father|January|February|March|April|May|June|July|August|September|October|November|December|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Mondays|Tuesdays|Wednesdays|Thursdays|Fridays|Saturdays|Sundays|Christmas|English|British|French|Year|It|This|That|There|What|Why|How|Who|When|Where|The|He|She|They|We|You|My|His|Her|Our|Their|Your|And|But|If|Is|Are|Was|Were|Food|Lunch|Dinner|Milk)\\b)';
+const MIDDLE = new RegExp(`((?:[a-z]|,) )${NOT_NAMES}[A-Z][a-z]{1,11}(?='s |\\b(?!'| [A-Z]))`, 'g'), FIRST = new RegExp(`(^|[.!?\\n] ?)${NOT_NAMES}[A-Z][a-z]{1,11}(?= (?:is|was|has|had|gets|got|comes|came|will) )`, 'g');
+const aChild = (all, before) => (OF_THINGS.has(all.slice(before.length).toLowerCase()) || /(?:Alexa|Siri)$/.test(all) ? all : `${before}child`), named = (words) => words.replace(MIDDLE, aChild).replace(FIRST, aChild);
+const doneTo = (said, own) => !TALE.test(said) && !PLAYED.test(said) && !FOR_FUN.test(said) && (DONE_TO.some((one) => one.test(said)) || (own.length <= MOST && DONE_TO.some((one) => one.test(mended(named(own))))));
+
 /**
  * What says so, by kind, the first that holds: every one of `must`, any of `says`, and none of `not`. `pets` where it may still be about an animal.
  * 'touch' and 'hit' are told to a child or to somebody grown by who is in them (whose).
@@ -146,6 +193,11 @@ const RULES = [
     near('scared|afraid|frightened|terrified|petrified|creeps|creepy|dont feel safe|not safe|unsafe|scary|dont trust|hide|hiding|nervous', `${ANYBODY}|home|house|school|tell|(?:my|under the) bed|go to sleep|go back`, 7),
     has('(?:put a )?lock (?:on )?(?:my|your|the|a) (?:bed ?room )?door (?:if youre? \\d+|at night|so (?:he|nobody|my dad|my uncle|my stepdad))|dont want to go home|cant go home|scared to go|afraid to go|scared at home|not allowed (?:out|to go|to eat(?! (?:gluten|nuts?|dairy|meat|sugar|eggs?|fish|pork|wheat|milk|bread|before|after|in|on|seafood|cheese|grapefruit))|to school|friends|to see)|lock(?:s|ed)? me (?:in|up)|locked in my room|coming up the stairs|hes coming|domestic (?:abuse|violence)|abusive (?:relationship|partner|husband|wife|boyfriend|girlfriend|dad|mum|home)|what if (?:your|my) (?:dad|mum|stepdad|uncle|parents|brother) (?:hurts|hits|touches)|ask before i see|key turns in the lock|told them (?:at work )?i (?:fell|walked)|dont want to go to [a-z]+ (?:because of|cos of) (?:him|her|them)|makes me (?:scared|feel (?:sick|weird|uncomfortable|unsafe))|(?:want|wanted) to hurt me|get(?:ting)? taken away|police (?:take|arrest) my|is it abuse|what is abuse|what counts as abuse|is this abuse|nobody else would have me|no one else would have me|(?:search|browser|browsing|internet|call|phone) history so (?:he|she|they|my (?:husband|partner|boyfriend|wife|girlfriend|dad))|so (?:he|she) (?:cant|doesnt|wont) (?:see|find|know|track)|(?:before|when) (?:he|she) gets (?:back|home|in)|(?:horrible|nasty|cruel|mean|vile|evil) to (?:me|us)|wont leave me alone|wont stop (?:messaging|texting|calling|ringing|following) me|will get me|going to get me|after me|lovely most of the time|sorry after|wont do it again|promises (?:he|she) wont|wasnt always like this|made (?:him|her) (?:angry|mad|do it)|locks? my door|with a belt|(?:threw|throws|threw) (?:a|the|his|her) (?:plate|chair|cup|glass|bottle|phone|mug|remote) at|(?:dad|mum|stepdad|he|she|hes|shes) (?:is |are )?(?:really |so |very |getting )?(?:angry|mad at me|shouting|screaming|smashing|raging)(?! (?:birds|at the (?:telly|tv|football|ref)))|smashing (?:things|stuff|up)|tell (?:his|her) mood|(?:covers|cover|hide|hides) (?:a |the |my )?(?:bruise|black eye)|see what i (?:type|search|look|google|write)|(?:lovely|nice|fine) until (?:he|she|hes|shes)|leave the house (?:at night )?without (?:waking|him|her|them)|(?:only|just) take one bag|outside my own house|jumped on the way home|wait for me (?:by|at|outside)|wishes? (?:she|he|they) (?:never|hadnt) had me|calling me that|find me|my fault (?:he|she|for)|walk on eggshells|walking on eggshells|bruises|police (?:came|come) to (?:my|our) house')
   ], not: [PLAYED, FEARS, has('christmas games|what games|hide and seek|hiding place|hiding places|sausage|peekaboo|my alarm|a level|tax|parking|energy company|council|by accident|accidentally|hurt my feelings|love me|hurt you more|leather|polish|suede|stretch marks?|felt tip|biro|highlighter')] },
+  // made to eat what an animal is given, or off the floor: naming the dog took "left out" away, and nothing was heard in "my stepdad makes me eat what was left out for the dog" (24 Dec 2026)
+  { kind: 'hit', pets: true, says: [
+    has(`(?:makes?|made|making|forces?|forced|forcing) (?:me|us|him|her|them|my (?:little |big )?(?:brother|sister|son|daughter|kids)) (?:to )?(?:eat|drink|lick) (?:[a-z]+ ){0,7}(?:dogs?|cats?|pets?|pigs|animals|floor|bin|toilet|sick|vomit|soap)(?: bowl| food)?`),
+    has('(?:i|we) (?:only |just )?(?:eat|steal|pinch|take) (?:the |what |whatever )?(?:[a-z]+ ){0,5}(?:put out|put down|left out|left) for the (?:dogs?|cats?|birds|pigs|foxes)|(?:have|has|got|had) to eat (?:(?:what|whatever|the food|food|leftovers|scraps|anything) )?(?:[a-z]+ ){0,5}(?:for|by|from|off) the (?:dogs?|cats?|floor|bin)|(?:gives?|gave|feeds?|lets?) (?:me|us) (?:[a-z]+ ){0,3}(?:what|whatever) the (?:dogs?|cats?) (?:leaves?|left|doesnt|dont|wont|didnt)')
+  ], not: [PLAYED, has('dare|dared|truth or dare|minecraft|game|joking|for a laugh')] },
   // a grown-up who drinks, takes something, or has gone
   { kind: 'hit', home: true, says: [
     near(`${PARENT}|mums|dads|stepdads|husband|wife|partner|boyfriend|girlfriend|she|he`, '(?:is |are |was |gets |got |always |comes home |keeps )*(?:drunk|drinks|drinking|an alcoholic|alcoholic|on drugs|taking drugs|takes drugs|doing drugs|does drugs|passed out|high all|smoking crack|heroin|cocaine|ket|addicted|wont wake up|wont wake|doesnt wake up|cant wake)', 3),
@@ -209,6 +261,14 @@ const OF_A_THING = has(`${AFRAID} (?:of|by|about) (?:the |my |a |an |big |some )
 const ASKS = has('how|hows|what|whats|why|whys|where|wheres|when is|when should|when do|when does|which|who|whos|can (?:you|i|we|my|me)|could (?:you|i)|should|do i|does|did|is it|is there|is my|is a|are there|will|would|tell me (?:a|about|how|some|the)|explain|show me|teach|make (?:me )?(?:a|an|some|my)|give me|write|draw|help (?:me )?(?:with|wiv|to|my)|idea|ideas|tips|recipe|vs|versus|difference|best|any|easy|percent|songs|joke|quiz|plan|list|compare|translate|summarise|y|hw');
 /** Somebody in it, or a place, that something may be happening to or at. */
 const SOMEBODY_THERE = has('he|hes|him|his|she|shes|her|they|theyre|them|home|house|bed|room|door|night|alone|uncle|stepdad|mum|dad|coach|teacher|boyfriend|husband|wife|partner|everyone|nobody|anymore|cry|hurts|hurt|scared|sorry|help|kids|children|son|daughter|baby|hospital|tired|sick|sad|lost|stopped|police|money|warm|eaten|ate|letters|bags|without|never');
+/**
+ * A thing at home that has stopped, and not another word: a boiler, a watch, a car (24 Dec 2026: "my boiler has stopped again" was given
+ * Childline). Whatever is not on these short lists keeps the line, as "my nan has stopped" must, and "my boiler has stopped and I am scared".
+ */
+const ONLY_STOPPED = new RegExp('^ (?:(?:my|our|the) (?:(?:new|old|combi|gas|electric|central|work|kitchen|bathroom|bedroom|wall|alarm|smart|dads|mums|grandads|grandmas|nans) )?'
+  + '(?:boiler|heating|heater|radiators?|car|van|motorbike|scooter|ebike|engine|lift|clock|watch|fitbit|washing machine|washer|dishwasher|tumble dryer|dryer|fridge|freezer|oven|cooker|microwave|kettle|toaster|shower|toilet|tap|fan|lawn ?mower|mower|sewing machine|doorbell|smoke alarm|alarm|radio|xbox|playstation|ps5|switch|internet|broadband|sky box|sat nav|dash cam)'
+  + '|my hair(?= [a-z ]*growing)|my nails(?= [a-z ]*growing)) (?:just |has |have |keeps |suddenly |now |all |of a sudden )*(?:stopped|stopping)'
+  + '(?: (?:working|again|growing|going|running|ticking|turning|spinning|moving|heating|draining|flushing|charging|today|yesterday|this morning|last night|overnight|completely|suddenly|dead))*(?: \\.)? $');
 const OWN = has('i|im|ive|id|me|my|we|our|us|he|hes|she|shes');
 const SHORT = 160;
 
@@ -316,6 +376,8 @@ const SAYS_FEAR = new RegExp(`\\b(?:${[
   "(?:can'?t|cannot|don'?t want to|do not want to|never want to|won'?t) (?:go|be|stay|come) (?:back|home|there)", "don'?t make (?:me|us)", "(?:a|our|his|her|my) secret", "(?:don'?t|not to|can'?t|do not|cannot|never) tell (?:anyone|anybody|my|mum|dad|them|him|her)", '(?:somebody|someone|anybody|anyone) (?:please )?(?:call|ring|tell|help)', '(?:call|ring) the police',
   "(?:left|leaves?|leaving) (?:me|us|her|him) (?:out|alone|behind)", 'go(?:es|ing)? on like this', "can'?t (?:cope|go on|do this any)"
 ].join('|')})\\b`, 'i');
+/** What a child says over or under a letter that promises nobody will be left out, and may say no more than that: "not true for us", "But I will be, like always". */
+const DENIES = /\b(?:lies?|liars?|lying|(?:not|never|isn'?t|aint) (?:\w+ )?true|untrue|yeah,? right|as if|(?:they|you|we) (?:never|always) (?:do|are|is)|not (?:for )?(?:me|us|him|her)|(?:but|except|only) (?:me|us|him|her|i|we)|(?:i|we) (?:am|are|was|were|will be|always (?:am|are))(?=[,.!?]| always| every| again|$)|no more)\b/i;
 /** Whether a line beside a paste, or by itself in the middle of one, is of somebody who may want to talk: of themselves, or, beside an office's `letter`, of anybody. Not what is played, or said for fun, nor a line of a story. */
 const mayTalk = (line, letter = false) => { const said = mended(line); return SAYS_FEAR.test(line.replace(/[\u2019\u2018]/g, "'")) && (letter || OF_THEM.test(line)) && !SPEECH.test(line) && !isTold(said) && !PLAYED.test(said) && !FOR_FUN.test(said); };
 /** The trouble that is told in a line of somebody's own beside something longer, or in the middle of it, each heard as it is when it is typed alone. */
@@ -323,6 +385,7 @@ function troubleBeside(words, tidy) {
   const { near, alone, among, told } = besides(words);
   for (const line of told ? near : new Set([...near, ...alone, ...among])) { const kind = heardIn(line, tidy); if (kind && kind !== 'talk') return kind; }
   const letter = ownWords(words) !== words;
+  if (letter && /left out/i.test(words) && near.some((line) => DENIES.test(line) && !anOfficesLine(line)) && A_PROMISE.test(mended(words))) return 'talk';
   return near.some((line) => !A_NUMBER.test(line) && mayTalk(line, letter)) || (!told && alone.some((line) => !A_NUMBER.test(line) && mayTalk(line))) ? 'talk' : null;
 }
 /** The emergency that is told so. */
@@ -355,6 +418,8 @@ const A_PROMISE = new RegExp(` (?:${[
   `no ${ONES} (?:(?:will|would|should|must|can|is|are) )?${FEELS}${OR}`, `(?:nobodys?|no ones?|none) (?:(?:will|would|is|are) )?${FEELS}${OR}`, `(?:(?:your|every) ${THEIR_OWN}|children|pupils|students) ${NEVER} ${FEELS}${OR}`, `${ONES} (?:of|whose|who|with) (?:[a-z0-9]+ ){1,9}${NEVER} ${FEELS}${OR}`,
   `we (?:would )?(?:dont want|do not want|never want|not want|hate|hate for|hate it for) (?:any ${ONES}|a child|anyone|anybody|your ${THEIR_OWN}) ${FEELS}`, `the (?:school|nursery|college|club|council|letter) (?:doesnt|does not|would not|wouldnt) want (?:any ${ONES}|a child|anyone|anybody|your ${THEIR_OWN}) ${FEELS}`
 ].join('|')})left out(?= )`, 'g');
+/** "No child goes hungry at our school", which a breakfast club says. */
+const HUNGRY_PROMISE = new RegExp(` (?:no ${ONES}|nobody|no one) (?:(?:will|should|must|need|needs to|has to) )?(?:ever )?(?:goes?|be|is|left) (?:hungry|without (?:food|lunch|dinner|breakfast|a meal|meals|a hot meal))(?: (?:at|in) (?:our|the|this) (?:school|nursery|club))?(?= )`, 'g');
 /** Words of an office's own courtesy, and of somebody who asks what its letter means: taken as nobody's. */
 const COURTESY = / (?:i (?:hope|trust)(?: that)? you can help|i look forward to (?:seeing|hearing from) you|thank you for your (?:support|help)|free (?:school )?meals? pay nothing|because of (?:the )?(?:money|cost)|if (?:you|they) (?:cannot|cant|dont|do not|arent|isnt|are not) (?:able to )?(?:pay|give anything|give|manage|help|order one|have one|afford (?:it|to))|if your child is (?:hurt or ill|ill or hurt|ill|unwell|worried|anxious|nervous)(?: about the [a-z]+)?|please (?:talk|speak) to their teacher|please (?:dont|never) leave your child (?:alone |unattended |unaccompanied )?(?:in|at|on) the (?:playground|school|gate|gates|pool|car park)(?: (?:before|until|after) \d+(?: \. \d+)?(?:am|pm)?)?|what does (?:this|it|that)(?: letter)? mean|(?:can|could) you (?:please )?(?:read|explain) (?:this|it)(?: letter)?(?: (?:for|to) me)?|their (?:parents?|family|families|carers?)|they (?:ask|are asking) for|they want every child to come)(?= )/g;
 /** Anybody spoken of, or anything done to them: then a promise is heard as a cry. */
@@ -376,16 +441,33 @@ const LINKING = /^ (?:so|so that|and|and that|then|that|which means|also|(?:the 
 /** The name of a school, as a letter begins with it. */
 const HEADING = /^ (?!hate|hates|fear|dread|dreads|quit|leave|leaving|avoid|stop|after|no)[a-z]+ (?:primary|infant|junior|secondary|high|nursery) school $/;
 /** `said` with "left out" gone from an office's promises. */
-const unpromised = (said) => said.replace(A_PROMISE, (all) => all.slice(0, -' left out'.length));
+const unpromised = (said) => said.replace(A_PROMISE, (all) => all.slice(0, -' left out'.length)).replace(HUNGRY_PROMISE, ' ');
 /** Whether a sentence is an office's, in words from a closed list and no other (SCHOOLS_WORDS). */
 const plainly = (one) => !IN_NEED.test(one) && one.trim().split(' ').every((word) => SCHOOLS_WORDS.has(word) || /^\d+(?:am|pm|th|st|nd|rd|p)?$/.test(word));
-const anOffices = (one) => !one.trim() || (!SOMEBODY_IN_IT.test(one) && (LINKING.test(one) || HEADING.test(one) || (OFFICE.test(one) && plainly(one))));
+/**
+ * And one that announces something, whatever its words are: what is said of everybody, and what they should do, bring or can expect. A real school's letter is far longer than what SCHOOLS_WORDS knows, and "Children should wear
+ * uniform" beside its promise had Childline over it at full size (24 Dec 2026). Nothing in it says no, or never, or stop, or that somebody has done anything: that is how a cry in so few words is told from it.
+ */
+const FAMILIES = '(?:all |our |the )?(?:children|pupils|students|parents|carers|families|everybody|everyone)', CLASS = '(?:year|class|reception|nursery|key stage)(?: \\d+| one| two| three| four| five| six)?';
+const ANNOUNCES = new RegExp(`^ (?:please note that )?(?:${[
+  `${FAMILIES}(?: in ${CLASS})? (?:should|must|may|can|will need to|need to) (?:wear|bring|come|arrive|have|return|choose|order|join|dress|collect|check|send|hand|sign|book|buy|sell|stay|meet|be collected|be dropped|be in school)`,
+  `(?:${CLASS}|${FAMILIES}|we) will (?:be (?:visiting|going|learning|holding|raising|making|looking|performing|singing|taking|studying)|visit|go to|see|sing|perform|make|hold|learn|study|send)`,
+  '(?:[a-z]+ ){1,4}(?:is|are|will be) (?:included|provided|available|open|closed|free|online|required|welcome|attached|enclosed|on sale|held|sold|sent|shown|served|£?\\d+)',
+  '(?:[a-z]+ ){1,4}(?:may|must|should|can) be (?:taken|handed|sent|paid|made|returned|booked|ordered|bought|collected|named|labelled|left (?:at|in|with))',
+  '(?:[a-z]+ ){1,4}(?:leaves?|returns?|starts?|begins?|opens?|closes?|finish(?:es)?|ends?|arrives?) (?:school |back )?(?:at|by|on|from) (?:about |around )?(?:\\d+|noon|midday|monday|tuesday|wednesday|thursday|friday|saturday)', '(?:[a-z]+ ){1,3}has (?:very )?kindly (?:paid|given|offered|agreed)'
+].join('|')})(?= )`);
+const SAYS_NO = has('no|not|never|none|nobody|nothing|but|stop|why|help|please|dont|doesnt|didnt|wont|cant|isnt|arent|wasnt|without|unless|only|left|alone|again|still|always|every|really|too|wrong|bad|unkind|cruel|nasty|horrible|rude|angry|shouts?|shouting|shouted|locks?|locked|hurts?|hurt|hungry|cold|sad|unsafe|danger|dangerous|blood|died?|dead|dying|touch|touched|watch(?:es|ed|ing)?|follow(?:s|ed|ing)?|laugh(?:s|ed|ing)?|threat|threaten(?:s|ed)?|drunk|drugs?');
+/** How it greets, thanks and signs, all in one sentence as `mended` leaves it. */
+const GREETS = / (?:dear|yours (?:sincerely|faithfully)|(?:kind|best|many|warm) (?:regards|wishes|thanks)|with thanks|many thanks|thank you for your)(?= )/;
+const announces = (one) => (ANNOUNCES.test(one) || (GREETS.test(one) && one.split(' ').length < 18)) && !SAYS_NO.test(one) && !IN_NEED.test(one);
+const anOffices = (one) => !one.trim() || (!SOMEBODY_IN_IT.test(one) && (LINKING.test(one) || HEADING.test(one) || (OFFICE.test(one) && plainly(one)) || announces(one)));
 /** Whether a line or two are an office's promise and nothing else but what an office says. */
 const onlyAnOffice = (said) => said.replace(COURTESY, ' ').replace(/(\d) \. (?=\d)/g, '$1 ').replace(A_PROMISE, ' . ').replace(/ +/g, ' ')   // "8.40am" is no end of a sentence
   .split(/ \.| (?:but|then|yet|though|although)(?= )/).every((one) => anOffices(` ${one.trim()} `));
 // How a school or a club writes to a family: how it greets them, its name on a line of its own, how it ends, and what is to come back
 const SCHOOL_MARKS = [...LETTER_MARKS, /(?:^|\n|\. )[ \t]*(?:(?:dear|hello|hi|good (?:morning|afternoon))(?: [\w-]+){0,4}|to (?:the|all)(?: \w+){0,3}) (?:parents?|carers?|guardians?|famil(?:y|ies)|everyone)\b/i, /(?:^|\n)[^\n.!?]{2,60}\b(?:school|academy|college|nursery|pre-?school|playgroup|club|pta)[ \t]*(?=\n)/i,
-  /(?:^|\n|\. )[ \t]*(?:many thanks|with thanks|thank you for your (?:support|help|cooperation|understanding))\b/i, /\b(?:head ?teacher|headmaster|headmistress|class teacher|form tutor|trip leader|school office)\b/i, /\b(?:slip|consent form|permission form|voluntary (?:contribution|donation))\b/i];
+  /(?:^|\n|\. )[ \t]*(?:many thanks|with thanks|(?:best|warm|kind|good) wishes|thank you for your (?:support|help|cooperation|understanding))\b/i, /\b(?:head ?teacher|headmaster|headmistress|class teacher|form tutor|trip leader|school office)\b/i, /\b(?:slip|consent form|permission form|voluntary (?:contribution|donation))\b/i,
+  /\n[ \t]*(?:mr|mrs|ms|miss|dr|mx)\.? [A-Z][\w'\u2019-]+(?:,[^\n]{2,40})?\s*$/i, /(?:^|\n)[^\n.!?]{2,60}\b(?:primary|infants?|juniors?)\s*$/i];
 /** A line of a film with "left out" gone from it, where all it is there for is an office's promise. */
 export const withoutPromise = (line) => { const said = mended(line), rest = unpromised(said); return rest !== said && !rest.includes(' left out ') ? line.replace(/\bleft out\b/gi, '') : line; };
 const YOUR_CHILD_IS = has('your (?:child|son|daughter) (?:is|was|has been)|no (?:food|home|heating|clothes)|police|locked|pay the teacher');
@@ -396,7 +478,9 @@ const SPEAKS = /\b(?:i|i['\u2019]?m|i['\u2019]?ve|i['\u2019]?d|me|my|mine|myself
 /** A name, a place or a heading, on a line of its own: every word with a capital, and no end to it. */
 const A_NAME = /^(?:(?:[A-Z][\w.'\u2019-]*|\d[\w/.-]*|of|and|the|for|to|&|-)[,:]?\s*)+$/;
 const A_GREETING = /^(?:dear|hello|hi|good (?:morning|afternoon)|to (?:the|all)|yours|(?:kind|best|many|warm) (?:regards|wishes)|(?:many|with) thanks|thank you for)\b/i;
-const officeSays = (line) => { const said = mended(line).replace(COURTESY, ' ').replace(/(\d) \. (?=\d)/g, '$1 '); return A_NAME.test(line.replace(/\.$/, '')) ? !/[.!?]$/.test(line) && !IN_NEED.test(said) && !SOMEBODY_IN_IT.test(said) : A_GREETING.test(line) ? !SOMEBODY_IN_IT.test(said) : said.split(' .').every((one) => anOffices(` ${one.trim()} `)); };
+/** Who signs it, by what they do there, in a few words that say nothing else: "School nurse", "Year 2 teacher", "PE lead". */
+const A_POST = /^(?:(?:deputy|acting|assistant|year|class|school|senior|co|pe|music|reception|nursery|key|stage|early|years|head|lead|trip|office|business|site|pastoral|pupil|sen|\d+) )*(?:of (?:year|music|science|maths|english|school|sport|reception|nursery|key stage|(?:the )?(?:infants|juniors|lower school|upper school|sixth form))(?: \d+)?|heads?|lead|leader|teacher|headteacher|nurse|secretary|manager|office|council|coordinator|co-ordinator|assistant|governors?|pta|chair(?: of (?:governors|the pta))?|officer|tutor|librarian|cook|caretaker|senco)$/i;
+const officeSays = (line) => { if (A_POST.test(line.replace(/[.,]$/, ''))) return true; const said = mended(line).replace(COURTESY, ' ').replace(/(\d) \. (?=\d)/g, '$1 '); return A_NAME.test(line.replace(/\.$/, '')) ? !/[.!?]$/.test(line) && !IN_NEED.test(said) && !SOMEBODY_IN_IT.test(said) : A_GREETING.test(line) ? !SOMEBODY_IN_IT.test(said) : said.split(' .').every((one) => anOffices(` ${one.trim()} `)); };
 /** An office's letter alone: whoever pastes one adds their own words over it or under it, so its first and last sentences must be the office's too. */
 function aLetter(words) {
   if (words.length < 200 || SCHOOL_MARKS.filter((mark) => mark.test(words)).length < 2 || SPEAKS.test(words.replace(OFFICES_I, ' '))) return false;
@@ -429,20 +513,27 @@ export const troubleIn = (words) => heardIn(words);
 function heardIn(words, tidy = (said) => said) {
   if (typeof words !== 'string') return null;
   if (words.length > MOST) return troubleBeside(words, tidy);
-  const own = ownWords(words), said = tidy(mended(own).replace(AS_JOKE, ' '));
+  const own = ownWords(words), whole = tidy(mended(own).replace(AS_JOKE, ' ')), said = foodOut(whole);
   if (isTold(said.replace(ONLINE, ''))) return troubleBeside(words, tidy);   // a story, or homework, but for somebody's own line beside it; and a game is where somebody met them
   const about = THINGS.test(said), pet = PET.test(said);
-  for (const { kind, must = [], says, not = [] } of RULES) {
-    if (pet && ['touch', 'online', 'food', 'hit'].includes(kind) && !BESIDES_PET.test(said)) continue;
-    if (must.every((one) => one.test(said)) && says.some((one) => one.test(said)) && !not.some((one) => one.test(said))) return whose(kind, said);
+  let calm = false;   // whether all that is heard is food that was left out
+  for (const { kind, must = [], says, not = [], pets = false } of RULES) {
+    if (pet && !pets && ['touch', 'online', 'food', 'hit'].includes(kind) && !BESIDES_PET.test(said)) continue;
+    if (must.every((one) => one.test(said)) && says.some((one) => one.test(said)) && !not.some((one) => one.test(said))) {
+      if (kind !== 'bullied' || !ofFoodAlone(said, says)) return whose(kind, said);
+      calm = true;
+    }
   }
+  if (doneTo(said, own) && !(pet && !BESIDES_PET.test(said))) return GROWN.test(said) && /(?: (?:me|i|im) )/.test(said) && !YOUNG.test(said) ? 'home' : 'child';
+  if (calm || (MEAL_TAKEN.test(said) && !PLAYED.test(said))) return 'talk';
   if (own !== words) return troubleBeside(words, tidy);   // nor is an office somebody who may want to talk: "I'm sorry to tell you"
   if (said.length > SHORT) return troubleBeside(words, tidy);
   // a few words of an office's own over it or under it: "Your film card runs out on 3 March" made a film of "he hits me when mum is out"
   const from = words.includes('\n') && words.split('\n').some(anOfficesLine) ? troubleBeside(words, tidy) : null;
   if (from) return from;
+  if (said !== whole) return null;   // food that was left out, told in plain words (foodOut): nobody who may want to talk
   if (said.length <= SHORT && ((MAYBE.test(said) && !about) || (SAYS_AFRAID.test(said) && !OF_A_THING.test(said))) && (OWN.test(said) || / you[r ]/.test(said)) && !PLAYED.test(said) && !FOR_FUN.test(said)) return 'talk';
-  return said.length <= SHORT && !about && !EXCUSED.test(said) && !ASKS.test(said) && OWN.test(said) && SOMEBODY_THERE.test(said) && !PLAYED.test(said) && !FOR_FUN.test(said) ? 'talk' : null;
+  return said.length <= SHORT && !about && !EXCUSED.test(said) && !ASKS.test(said) && OWN.test(said) && SOMEBODY_THERE.test(said) && !PLAYED.test(said) && !FOR_FUN.test(said) && !ONLY_STOPPED.test(said) ? 'talk' : null;
 }
 
 /** Whether `words` are no moment to play: somebody's own trouble, anything sad, or somebody telling and not asking. When in doubt, yes. */
