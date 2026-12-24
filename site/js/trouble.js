@@ -260,12 +260,48 @@ export function quietFor(words) {
   return said.length <= SHORT && OWN.test(said) && !ASKS.test(said) && !THINGS.test(said) && !PLAYED.test(said);
 }
 
+// "Why does my boiler bang when it starts up" and "what is my back garden worth" were answered "Very ill, or badly hurt? Call 999", for *bang* and *back*,
+// beside the first word of joining (24 Dec 2026). These are the names of everyday things, and what is asked about them, that have a word for a body or a
+// hurt in them. Only things: never a person ("my head teacher"), or a place somebody may be afraid of ("I don't want to go back to school").
+const MACHINE = '(?:phone|mobile|iphone|laptop|tablet|ipad|computer|macbook|car|van|bike|engine|printer|tap|boiler|telly|tv|headphones|wifi|internet|xbox|radiators?|pipes?|exhaust|washing machine|dishwasher|tumble dryer|fridge)';
+/** What sort of one it is: a word that is not here keeps the line ("the burning boiler", or a gas pipe, which may be leaking). */
+const SORT = '(?:(?:new|old|combi|electric|work|other|front|kitchen|bathroom|bedroom|hall|stair|upstairs|downstairs|corner|leather|wooden|metal|double|holiday|flat|rent|house|train|plane) )?';
+const EVERYDAY = new RegExp(` (?:${[
+  `(?:my|our|the|a) ${SORT}${MACHINE} (?:just |always |keeps? |is |are |makes? an? |making an? )*bang(?:s|ing)?(?: noises?| sounds?)?(?: when it (?:starts|comes on|heats)(?: up)?| at night| in the morning)?`,
+  `(?:my|our|the) ${SORT}${MACHINE} (?:just |has |have )*(?:fell|fallen) and (?:is |its |it is )?(?:broken|broke|cracked)`, `(?:my|our|the) ${SORT}${MACHINE} (?:is |are |so |signal )*(?:broken|weak)`, `broken (?:${MACHINE}|gate|fence|window|door)`,
+  `(?:will|would|does|can|could) (?:my|our|the|a|this) ${SORT}(?:sofa|table|desk|fridge|wardrobe|mattress|telly|tv|car|bike) fit(?: (?:through|in|into) (?:my|our|the|a) (?:door|car|van|lift|garage))?`,
+  '(?:my |our |the |a )?back (?:garden|gardens|door|gate|yard|lawn|fence|patio)', `get (?:my |our |the |a )?${SORT}(?:money|deposit|refund|cash|parcel) back(?: (?:off|from) (?:my |our |the |an? )?(?:landlord|letting agent|agent|shop|company|airline|ryanair|easyjet|council|plumber|builder|garage|bank))?`,
+  '(?:kids|children|schools?) go back to school', 'face (?:cream|paint|painting|wash|value|id)', 'heart rate zones?', 'head (?:office|start|torch)', 'nail (?:polish|varnish|bar)', '(?:(?:take|bring|carry) (?:my |our |the |a )?)?hand luggage(?: on (?:a |the |my )?(?:plane|ryanair|easyjet))?', 'hand (?:cream|soap|towels?)', `bumps? in (?:my|our|the|a) ${SORT}(?:carpet|rug|road|lawn|floor|laminate|lino|wallpaper|drive|driveway)`,
+  'cut (?:down )?(?:on )?(?:my |our |the )?(?:electricity |electric |energy |gas |water |heating |phone |food |shopping |council |tax |fuel )?(?:bills?|costs?|spending|grass|lawn|hedges?)'
+].join('|')})(?= )`, 'g');
+/**
+ * All that may be said besides, and the line still be left out: nobody, no part of a body, nothing done to anybody, and no noise ("a loud bang on my back
+ * door at night"). A word that is not here keeps the line.
+ */
+const PLAIN = new Set(('how why what whats when which where can could will would does do is are should i my our the a an to of for from on off in at and or so with much many long often worth cost costs '
+  + 'cheap cheapest best better good quick quickly easy easily fix mend repair replace stop prevent rid get clean remove paint use buy sell choose park plant grow lay level measure build book pay claim '
+  + 'upstairs downstairs kitchen bathroom table sofa carpet wood size big small wide legal allowed planning permission sometimes always every time again still mean means winter today now please').split(' '));
+/** Anything but our own letters and what is written between them: the rules read no other, so nobody knows what was said ("my phone is broken" and then, in Arabic, "I cannot breathe"), or drawn. */
+const NOT_OURS = /[^\s!-~\u00a3\u20ac\u2018\u2019\u201c\u201d\u2013\u2014\u2026]/;
+/** What somebody asks of themselves ("how do I"): any other "I" is them saying what they did or felt. */
+const DO_I = / (?:do|can|could|should|would|will) i(?= )/g;
+
+/**
+ * Whether `words` are only about a thing, and so no reason for the gentlest line. It takes nothing from any rule: a sign of an emergency and every
+ * kind of trouble are read from all that was said, and where either says anything the line is said as well (emergencyIn). In doubt, no.
+ */
+function onlyAThing(words) {
+  const said = tidied(words), left = said.replace(EVERYDAY, ' ').replace(/ +/g, ' ');
+  return left !== said && !NOT_OURS.test(words) && !/ i /.test(left.replace(DO_I, ' ')) && left.trim().split(' ').every((word) => !word || PLAIN.has(word));
+}
+
 /**
  * What `words` say is happening (urgentIn), with an overdose told in a child's spelling read too: tablets already taken need 999, though whoever
- * took them may feel nothing for a day.
+ * took them may feel nothing for a day. The gentlest line is not said of a thing (onlyAThing).
  */
 export function emergencyIn(given) {
   const words = ownWords(given), kind = urgentIn(words);
+  if (kind === 'unsure' && onlyAThing(words) && urgentIn(mended(words)) !== 'harm' && !troubleIn(given)) return null;
   return kind === 'sign' || kind === 'harm' || typeof words !== 'string' ? kind : urgentIn(mended(words)) === 'harm' ? 'harm' : kind;
 }
 

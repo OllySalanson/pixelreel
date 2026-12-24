@@ -172,7 +172,15 @@ export function fitEnd(line, words, end, lang = null) {
       parts.push(Object.assign(document.createElement('span'), { className, textContent: text }, className === 'end-taught' && lang ? { lang } : {}));
     }
     // what it taught is in the picture too, large (show.after): under it, where that shows, this stands in its place (site.css)
-    if (end.over) parts.push(' ', Object.assign(document.createElement('span'), { className: 'end-over-says', textContent: end.over }));
+    if (end.over) {
+      const over = Object.assign(document.createElement('span'), { className: 'end-over-says', textContent: end.over });
+      if (end.own) {   // and a way on from there: the words to press, and what they do
+        const own = Object.assign(document.createElement('button'), { className: 'plain-btn', type: 'button', textContent: end.own.says });
+        own.addEventListener('click', end.own.press);
+        over.prepend(own);
+      }
+      parts.push(' ', over);
+    }
     line.replaceChildren(...parts);
   };
   if (!words.offsetWidth) { write(ways[0]); return; }   // not to be seen (a full screen has no words under its picture): fitted when it is
@@ -227,6 +235,8 @@ export const RESTS_MS = 2500;
 // what a press or a finger on the picture asks is the same in the one-page player (src/touch.js)
 export { PULSE_MS, pulseFor, SWIPE_MS, SWIPE_PX, swipeAsks } from '../../src/touch.js';
 
+/** How far along the reel each key goes, in milliseconds, with the keyboard on the bar under the picture (Home and End go to its ends). */
+const ALONG = { ArrowLeft: -5000, ArrowDown: -5000, ArrowRight: 5000, ArrowUp: 5000, PageDown: -30000, PageUp: 30000 };
 /** What Space presses, so the reel leaves it alone there. */
 const PRESSED_BY_SPACE = 'button, summary, [role="button"]';
 /** Where a key is somebody writing or choosing, or in a panel over the page: never the reel's. */
@@ -457,7 +467,7 @@ export class ReelPlayer {
     this.seek.addEventListener('pointercancel', done);
     this.seek.addEventListener('keydown', (e) => {
       if (!this.player) return;
-      const step = { ArrowLeft: -5000, ArrowDown: -5000, ArrowRight: 5000, ArrowUp: 5000, PageDown: -30000, PageUp: 30000 }[e.key];
+      const step = ALONG[e.key];
       const to = step ? this.player.positionMs + step : e.key === 'Home' ? 0 : e.key === 'End' ? this.show.line.total : null;
       if (to === null) return;
       e.preventDefault();
@@ -469,10 +479,12 @@ export class ReelPlayer {
 
   /**
    * A key pressed for the reel: Space or K plays and pauses it, the arrows go on and back a
-   * scene, M switches the sound, F fills the screen, and Escape leaves a screen it fills.
+   * scene, M switches the sound, F fills the screen, and Escape leaves a screen it fills. The bar under the picture has the keyboard
+   * once it is pressed, and takes the keys that move along it: every other is the reel's there too. None was, so Space, to pause,
+   * sent the page down 600 pixels with the reel talking on (24 Dec 2026).
    */
   keyed(e) {
-    if (e.target === this.seek || this.locked) return;
+    if (this.locked || (e.target === this.seek && (Object.hasOwn(ALONG, e.key) || e.key === 'Home' || e.key === 'End'))) return;
     const asks = keyAsks(e, { onButton: Boolean(e.target?.closest?.(PRESSED_BY_SPACE)), filling: this.root.classList.contains('is-filling') });
     if (!this.player) { if (asks === 'toggle' && this.keepPress()) e.preventDefault(); return; }
     if (!asks) return;
@@ -1034,7 +1046,7 @@ export class ReelPlayer {
     if (this.fullKey && this.goes !== state.playing) { this.goes = state.playing; this.stir(); }
     const scene = scenes[state.index];
     // the reel's name before it starts and once it has ended, as a player names what it plays; the scene's in between
-    this.title.textContent = this.intro || state.ended ? reel.title : `${state.index + 1}. ${scene.title}`;
+    this.title.textContent = this.intro ? reel.asks ?? reel.title : state.ended ? reel.title : `${state.index + 1}. ${scene.title}`;
     // Under the picture go a few words, which Peter enlarges on. Every word he says goes
     // there instead for anyone who asks for it in Easier reading (to read along, or because
     // they cannot hear him). Sound on and off change only the sound: swapping the words with
@@ -1149,11 +1161,12 @@ export class ReelPlayer {
     for (const mark of ['keys-under', 'end-over', 'end-plain']) this.root.classList.toggle(mark, false);
     end.style.minHeight = '';   // as tall as it was made for more keys, its row would be measured lower than it is
     // buttons too tall for the room its picture has for them (show.after.room), as with the biggest letters on a phone, or
-    // reaching the full screen key, or what to watch next, which covers its words: a plain card, as with no picture of its own
+    // reaching the full screen key, or what to watch next, where it is not held up in the picture (nextup.js) or has no room there: a plain card,
+    // as with no picture of its own
     if (this.show?.after) {
-      const picture = Math.min(screen.offsetHeight, screen.offsetWidth * 9 / 16), row = end.querySelector('.reel-end-do'), key = this.fullKey?.getBoundingClientRect();
+      const picture = Math.min(screen.offsetHeight, screen.offsetWidth * 9 / 16), row = end.querySelector('.reel-end-do'), next = end.querySelector('.reel-end-next:not([hidden])'), { room, signs = 0 } = this.show.after, key = this.fullKey?.getBoundingClientRect();
       const touches = (box) => key?.width > 0 && box.left < key.right + 4 && box.right > key.left - 4 && box.top < key.bottom + 4 && box.bottom > key.top - 4;
-      this.root.classList.toggle('end-plain', Boolean(end.querySelector('.reel-end-next:not([hidden])')) || row.offsetHeight > picture * this.show.after.room || [...row.children].some((button) => touches(button.getBoundingClientRect())));
+      this.root.classList.toggle('end-plain', (next && !(next.offsetHeight <= picture * signs)) || row.offsetHeight > picture * room || [...row.children].some((button) => touches(button.getBoundingClientRect())));
     }
     let reach = measure();
     // only what is under the picture: on a short screen the words and the buttons are beside it (site.css, data-short)

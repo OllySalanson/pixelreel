@@ -7,6 +7,7 @@
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { resolveMx } from 'node:dns/promises';
 import { readFileSync } from 'node:fs';
+import { Records } from './db.mjs';
 
 /** The plan an account starts on. */
 export const FIRST_PLAN = 'free';
@@ -145,6 +146,10 @@ const madeBy = (a, b, both = false) => (!a?.period || !b?.period || a.period !==
 /** How many reels an account may stop in a day, as they are written, and have back: enough for a slip or two, and not a way to have Claude write all day for nothing. */
 export const STOPS_A_DAY = 3;
 
+/** How many reels an account, or a connection without one, may have in a day that showed who to ring and so are not counted (Accounts.quietly), and how many of them it remembers. */
+export const QUIET_A_DAY = 3;
+const QUIET_KEPT = 12;
+
 /**
  * The accounts, kept in `db`. An account is { email, plan, via, joined, made: { period, count }, outs }: `made` counts the
  * new reels made in the allowance's period (periodOf), which take() and giveBack() change, one at a time even when two
@@ -164,7 +169,7 @@ export const STOPS_A_DAY = 3;
 export class Accounts {
   /** `lists` is what else is kept with an account and goes with it into another (AccountReels, mine.mjs): { copy(from, to), forget(id) }. */
   constructor({ db, lists = null, now = () => Date.now() }) {
-    Object.assign(this, { db, lists, now });
+    Object.assign(this, { db, lists, now, records: new Records({ db, collection: 'accounts' }) });
   }
 
   /** The account with id `id`, as { id, ...it }, or null (none, closed, or only the way to another). */
@@ -186,23 +191,15 @@ export class Accounts {
   async #enter(id, { email, via, news = false, unchecked = false, made = null }) {
     const today = periodOf(this.now()), none = { period: '', count: 0 };
     const fresh = { email, plan: FIRST_PLAN, via, joined: today, seen: today, made: made ?? none, ...(unchecked ? { unchecked } : {}), ...(news ? { news: today } : {}) };
-    for (let tries = 0; tries < 6; tries++) {
-      const found = await this.db.get(`accounts/${id}`);
-      if (!found) {
-        if (await this.db.create(`accounts/${id}`, fresh)) return { id, ...fresh, new: true };
-        continue;
-      }
-      if (found.data.closed || found.data.to) {
-        const again = { ...fresh, made: madeBy(found.data.made, made) ?? none, outs: found.data.outs ?? 0 };
-        if (await this.db.put(`accounts/${id}`, again, { version: found.version })) return { id, ...again, new: true, again: true };
-        continue;
-      }
+    let is;
+    const { data } = await this.records.change(id, (was) => {
+      is = !was ? { new: true } : was.closed || was.to ? { new: true, again: true } : {};
+      if (is.again) return { ...fresh, made: madeBy(was.made, made) ?? none, outs: was.outs ?? 0 };
+      if (is.new) return fresh;
       // there already: kept as it is, but for the day it was last signed in to, and how, and a box ticked since
-      if (found.data.seen === today && found.data.via === via && (!news || found.data.news)) return { id, ...found.data };
-      const seen = { ...found.data, seen: today, via, ...(news && !found.data.news ? { news: today } : {}) };
-      if (await this.db.put(`accounts/${id}`, seen, { version: found.version })) return { id, ...seen };
-    }
-    throw new Error('the account kept changing while it was signed in to');
+      return was.seen === today && was.via === via && (!news || was.news) ? null : { ...was, seen: today, via, ...(news && !was.news ? { news: today } : {}) };
+    });
+    return { id, ...data, ...is };
   }
 
   /**
@@ -247,20 +244,15 @@ export class Accounts {
       if (!own) return account;
       await this.lists?.forget(id);
       await this.#change(account.id, (now) => ({ ...now, made: madeBy(now.made, own.made, true), joined: own.joined < now.joined ? own.joined : now.joined, ...(own.news && !now.news ? { news: own.news } : {}), ...(now.from || now.link ? {} : Object.fromEntries(['from', 'sent', 'link'].filter((name) => own[name]).map((name) => [name, own[name]]))) }));
-      return this.find(account.id);
+      return { ...(await this.find(account.id)), ...(account.new && !account.again ? { proved: true } : {}) };
     }
     throw new Error('the account kept changing while an address was proved');
   }
 
+  /** Has account `id` be what `change(account)` gives (Records): true, false where that is null and it is let be, or null if there is no such account. */
   async #change(id, change) {
-    for (let tries = 0; tries < 8; tries++) {
-      const found = await this.db.get(`accounts/${id}`);
-      if (!found || found.data.to) return null;
-      const next = change(found.data);
-      if (next === null) return false;
-      if (await this.db.put(`accounts/${id}`, next, { version: found.version })) return true;
-    }
-    throw new Error('the account kept changing while a reel was counted');
+    const { data, changed } = await this.records.change(id, (account) => (!account || account.to ? null : change(account)));
+    return !data || data.to ? null : changed;
   }
 
   /** Everybody who asked for emails about new things, at an address that is checked, and has not had the one called `name` yet: { id, email } each. */
@@ -327,20 +319,61 @@ export class Accounts {
 
   /** Counts one new reel against account `id`, if it has made fewer than `most` in the `period` it is `at`: true if it may, false if not, null if there is no such account. */
   take(id, { most, period, at = this.now() }) {
-    if (period === 'paid') return this.#change(id, (account) => (this.paid(account) && account.pay.count < most ? { ...account, pay: { ...account.pay, count: account.pay.count + 1 } } : null));
-    const now = periodOf(at, period);
-    return this.#change(id, (account) => {
-      const count = account.made?.period === now ? account.made.count : 0;
-      return count >= most ? null : { ...account, made: { period: now, count: count + 1 } };
-    });
+    return this.#change(id, (account) => this.#more(account, { most, period, at }));
+  }
+
+  /** `account` with one reel more in the `period` it is `at`, or null where it has made `most`. */
+  #more(account, { most, period, at = this.now() }) {
+    if (period === 'paid') return this.paid(account) && account.pay.count < most ? { ...account, pay: { ...account.pay, count: account.pay.count + 1 } } : null;
+    const now = periodOf(at, period), count = account.made?.period === now ? account.made.count : 0;
+    return count >= most ? null : { ...account, made: { period: now, count: count + 1 } };
   }
 
   /**
    * Gives back one reel (it was never made) to the `period` it was counted in, as take() was told, and to no other: one of December's that
-   * failed in January was taken off January's (bug hunt, 24 Dec 2026). For a month paid for, only while that is still the month (`from`).
+   * failed in January was taken off January's (bug hunt, 24 Dec 2026). For a month paid for, only while that is still the month (`from`). Not
+   * where `reel` was given back already, or is not to be (quietly).
    */
-  giveBack(id, taken) {
-    return this.#change(id, (account) => this.#less(account, taken));
+  giveBack(id, taken, reel = null) {
+    return this.#change(id, (account) => (this.#quiet(account, reel) ? null : this.#less(account, taken)));
+  }
+
+  /** What became of reel `reel` of `account`'s that showed who to ring: { reel, day, as }, or undefined for any other. */
+  #quiet(account, reel) {
+    return reel ? account.quietly?.find((one) => one.reel === reel) : undefined;
+  }
+
+  /**
+   * Reel `reel` of account `id`'s showed who to ring, and is on no list, so it is not counted either: what it was `taken` as, if it was, is given
+   * back. A child asked about their uncle on their dad's account, and "2 free reels left", with no reel listed, told him that somebody had made
+   * one (24 Dec 2026). QUIET_A_DAY a day, and any more count as every reel does. True if it is not counted; the account keeps what became of
+   * each (`as`: 'quiet', 'counted' or 'kept'), so that it is given back once, whoever says so, however late, and whatever becomes of it after.
+   */
+  async quietly(id, { reel, taken = null }) {
+    const day = periodOf(this.now(), 'day');
+    let as = null;
+    const changed = await this.#change(id, (account) => {
+      as = null;
+      if (account.closed || this.#quiet(account, reel)) return null;
+      const less = taken ? this.#less(account, taken) : account;
+      if (!less) return null;   // of a month that is over: there is nothing to give back
+      as = (account.quietly ?? []).filter((one) => one.day === day && one.as !== 'counted').length < QUIET_A_DAY ? 'quiet' : 'counted';
+      return { ...(as === 'quiet' ? less : account), quietly: [{ reel, day, as }, ...(account.quietly ?? [])].slice(0, QUIET_KEPT) };
+    });
+    return Boolean(changed) && as === 'quiet';
+  }
+
+  /** Reel `reel`, which was not to be counted, was never begun: as if it had not been asked for. */
+  notQuiet(id, reel) {
+    return this.#change(id, (account) => (this.#quiet(account, reel) ? { ...account, quietly: account.quietly.filter((one) => one.reel !== reel) } : null));
+  }
+
+  /** Whoever made reel `reel` asked to have it on their list after all (Keep it): it is counted now, as one of their `allowance`, where it was not. */
+  kept(id, reel, allowance) {
+    return this.#change(id, (account) => {
+      if (this.#quiet(account, reel)?.as !== 'quiet') return null;
+      return { ...(allowance && this.#more(account, allowance) || account), quietly: account.quietly.map((one) => (one.reel === reel ? { ...one, as: 'kept' } : one)) };
+    });
   }
 
   /** `account` with one reel fewer in the `period` it was counted in, or null where that has none, or is over. */
@@ -354,16 +387,18 @@ export class Accounts {
    * Gives back a reel its maker stopped before it was written, STOPS_A_DAY a day at most, as each has been paid for all the same:
    * 'back', 'many' where they have stopped that many today, or null where there is nothing to give back.
    */
-  async stopped(id, taken) {
+  async stopped(id, taken, reel = null) {
     const day = periodOf(this.now(), 'day');
-    let many = false;
+    let many = false, quiet = false;
     const back = await this.#change(id, (account) => {
+      quiet = this.#quiet(account, reel)?.as === 'quiet';   // given back already
+      if (quiet) return null;
       const count = account.stops?.day === day ? account.stops.count : 0;
       many = count >= STOPS_A_DAY;
       const less = many ? null : this.#less(account, taken);
       return less && { ...less, stops: { day, count: count + 1 } };
     });
-    return back ? 'back' : many ? 'many' : null;
+    return back || quiet ? 'back' : many ? 'many' : null;
   }
 
   /**
@@ -373,12 +408,13 @@ export class Accounts {
    */
   async close(id) {
     if (typeof id !== 'string' || !/^[A-Za-z0-9_-]{32}$/.test(id)) return null;
-    for (let tries = 0; tries < 5; tries++) {
-      const found = await this.db.get(`accounts/${id}`);
-      if (!found || found.data.closed || found.data.to) return null;
-      if (await this.db.put(`accounts/${id}`, { closed: true, made: found.data.made ?? { period: '', count: 0 }, outs: (found.data.outs ?? 0) + 1 }, { version: found.version })) return found.data.pay ?? null;
-    }
-    throw new Error('the account kept changing while it was closed');
+    let paid = null;
+    const closed = await this.#change(id, ({ closed: already, made, outs, pay }) => {
+      if (already) return null;
+      paid = pay ?? null;
+      return { closed: true, made: made ?? { period: '', count: 0 }, outs: (outs ?? 0) + 1 };
+    });
+    return closed ? paid : null;
   }
 
   /**
