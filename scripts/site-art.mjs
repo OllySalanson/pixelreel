@@ -4,16 +4,28 @@
 // reel is shared, and the logos for the press kit. All are drawn from the site's own sprites and landscape
 // (site/js/), so they match the pages. Run it again after changing Reelie or the landscape.
 // Needs @napi-rs/canvas (npm install).
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { appManifest, spriteSvg } from '../service/site.mjs';
 import { SCENES } from '../site/js/landscape.js';
 import { SPRITES } from '../site/js/sprites.js';
-import { createKit } from '../src/kit.js';
+import { reelFromData } from '../src/format.js';
+import { createKit, H, W } from '../src/kit.js';
+import { narrationMs } from '../src/timing.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const NIGHT = '#0b1220', CREAM = '#f8f7dd', GOLD = '#ffcc4d', PAPER = '#faf3e1', INK = '#141b2d';
+
+/**
+ * The pictures the press page gives away, each a scene of a reel anybody can watch, as it stands when the scene ends: its
+ * file's name, the reel and the scene (from 1). Drawn at 1920 x 1080, six real pixels to one of the picture's.
+ */
+export const PRESS_PICTURES = [
+  ['a-letter-becomes-a-pixel-reel', 'pixel-reel-till', 3], ['ask-it-anything', 'pixel-reel-till', 4], ['a-volcano', 'volcano', 4],
+  ['a-pension', 'pension-letter', 2], ['the-offside-rule', 'offside-rule', 4], ['why-the-sky-is-blue', 'blue-sky', 2], ['a-gas-meter', 'gas-meter', 3]
+];
+const PRESS_SCALE = 6;
 
 /** Reelie's rows in the middle of a `size` x `size` square. */
 function squared(size) {
@@ -108,6 +120,14 @@ async function main() {
     g.textBaseline = 'middle';
     g.fillText('Pixel Reel', 96 + rows[0].length * 8 + 56, 206);
     save(name, canvas.toBuffer('image/png'));
+  }
+
+  // what a reel looks like, for a writer to print
+  for (const [name, reel, number] of PRESS_PICTURES) {
+    const scene = reelFromData(JSON.parse(readFileSync(join(ROOT, 'reels', reel, 'reel.json'), 'utf8'))).scenes[number - 1];
+    const { canvas, px } = board(W * PRESS_SCALE, H * PRESS_SCALE, PRESS_SCALE);
+    scene.draw(Math.max(2, narrationMs(scene, null) / 1000 - 0.2), Object.assign(px, { still: true }), scene);
+    save(`press-${name}.png`, canvas.toBuffer('image/png'));
   }
 
   // the picture for a shared link: the landscape, with the two lines that say it all. A chat's small square shows only the middle

@@ -670,6 +670,8 @@ and a visitor who made her reel for her business's website looked for it there (
   reel's words. Where even the smallest picture does not fit (the browser's letters set very
   large in a narrow frame), it scrolls rather than cutting the buttons off. Nothing else of
   the site wakes there: no counting, no app, no box, no Bottle.
+- **The site's own reels too** (`/watch/<name>/embed`), with the same page: the press page (`/press`) gives a writer the
+  line for What is Pixel Reel?. The page is told where its reel's `play.json` is (`data-at`).
 - **Framing.** It is the one page any website may frame: it is sent with `EMBED_POLICY`
   (`frame-ancestors *`). Every other page keeps `frame-ancestors 'none'`, so no website can
   frame the box, Your reels, or a reel's own page, which may hold its delete key. It loads

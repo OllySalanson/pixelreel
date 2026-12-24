@@ -193,9 +193,9 @@ describe('putting a page together', () => {
 
 describe('what the pages point at', () => {
   it('says on the privacy and terms pages whom to write to, and when they changed, and calls neither a draft', () => {
-    assert.match(html.privacy, /<p>Pixel Reel is run by one person in the UK\. Write to <a href="mailto:hello@pixelreel\.pro">hello@pixelreel\.pro<\/a>\. It keeps/, 'and first of all who has what it keeps, and how to reach them, as the law asks');
+    assert.match(html.privacy, /<p>Pixel Reel is run by one person in the UK\. Write to <a href="mailto:hello@pixelreel\.pro">hello@<wbr>pixelreel\.pro<\/a>\. It keeps/, 'and first of all who has what it keeps, and how to reach them, as the law asks');
     for (const name of ['privacy', 'terms']) {
-      assert.match(html[name], /<a href="mailto:hello@pixelreel\.pro">hello@pixelreel\.pro<\/a>/, name);
+      assert.match(html[name], /<a href="mailto:hello@pixelreel\.pro">hello@<wbr>pixelreel\.pro<\/a>/, name);
       assert.match(html[name], /last changed on \d{1,2} [A-Z][a-z]+ 20\d\d\./, name);
       assert.doesNotMatch(html[name], /\bdraft\b|to be added/i, name);
     }
@@ -920,7 +920,7 @@ describe('making a reel starts on the home page', () => {
     assert.match(side, /\.two-ways \{ grid-template-rows: auto 1fr auto; row-gap: 0; \}/);
     assert.match(side, /\.two-ways > \.way \{ display: grid; grid-row: span 3; grid-template-rows: subgrid; \}/);
     assert.match(side, /\.two-ways \.letter \{ max-height: none; contain: size; \}/, 'as tall as the player, its own words not making the row taller');
-    assert.match(css, /\.anatomy, \.duo, \.pocket \.duo, \.brief, \.two-ways, \.film \{ grid-template-columns: minmax\(0, 1fr\); \}\n {2}\.letter \{ max-height: 19rem; \}/, 'one over the other, as it was');
+    assert.match(css, /\.anatomy, \.duo, \.pocket \.duo, \.two-ways \{ grid-template-columns: minmax\(0, 1fr\); \}\n {2}\.letter \{ max-height: 19rem; \}/, 'one over the other, as it was');
     const how = readFileSync(root('site/pages/how.html'), 'utf8');
     assert.match(how, /<div class="way way-read">\s*<h3>[\s\S]*?<\/h3>\s*<p class="sr-only">[^<]*<\/p>\s*<div class="letter" aria-hidden="true">[\s\S]*?<\/div>\s*<p class="way-note">/, 'a heading, the letter and its caption (the words for a screen reader take no row)');
     assert.match(how, /<div class="way way-watch">\s*<h3>[\s\S]*?<\/h3>\s*\{\{player:pension-letter\}\}\s*<p class="way-note">/);
@@ -1001,10 +1001,10 @@ describe('making a reel starts on the home page', () => {
 
   it('has the press kit say what Pixel Reel needs: a browser where reels are made here, and Claude where they are not', () => {
     const here = sitePage('press', 'https://reels.example', { values: { here: 'on' } });
-    assert.match(here, /<p>Pixel Reel is free\. Give it a letter, an article or a plan, on its website or by asking Claude, and it comes back as a pixel reel: /);
-    assert.match(here, /<dt>What you need<\/dt><dd>A web browser\. Or Claude, on any plan, the free one included\.<\/dd>/);
-    assert.match(html.press, /<p>Pixel Reel is a free add-on for Claude\. Ask Claude to explain something, such as a letter, an article or a plan, and it comes back as a pixel reel: /);
-    assert.match(html.press, /<dt>What you need<\/dt><dd>Claude\. Any plan, the free one included\.<\/dd>/);
+    assert.match(here, /<p data-take="In a paragraph">Pixel Reel is free\. Give it a letter, an article or a plan, on its website or by asking Claude, and it comes back as a pixel reel: /);
+    assert.match(here, /<h2>What you need<\/h2>\s*<p[^>]*>A web browser\. Or Claude, on any plan, the free one included\./);
+    assert.match(html.press, /<p data-take="In a paragraph">Pixel Reel is a free add-on for Claude\. Ask Claude to explain something, such as a letter, an article or a plan, and it comes back as a pixel reel: /);
+    assert.match(html.press, /<h2>What you need<\/h2>\s*<p[^>]*>Claude\. Any plan, the free one included\./);
     for (const page of [here, html.press]) assert.doesNotMatch(page, /\{\{press/);
   });
 
@@ -1020,8 +1020,7 @@ describe('making a reel starts on the home page', () => {
     assert.match(readFileSync(new URL('../site/pages/claude.html', import.meta.url), 'utf8'), /Claude at work\?<\/strong>[^<]*Send them this page\. Once they have added it, press <strong>Connect<\/strong>/, 'and what somebody who cannot add it does');
   });
 
-  it('says Pixel Reel is open to everyone, never by invitation, on every page', () => {
-    assert.match(html.press, /<dt>Where it is now<\/dt><dd class="even"><span class="whole">Early days\.<\/span> <span class="whole">Open to everyone\.<\/span><\/dd>/);
+  it('never says Pixel Reel is by invitation, on any page', () => {
     for (const [name, page] of Object.entries(html)) assert.doesNotMatch(page, /invitation|invite only/i, `${name} says nothing of an invitation`);
   });
 
@@ -2877,13 +2876,13 @@ describe('who reads', () => {
 
   it('says on the press kit who reads and how long the wait is, as the box and the wait themselves do (23 Dec 2026)', () => {
     // the live press kit said Peter, and as long as the reel itself, with Imogen's name on the box and a reel ready in 11 seconds
-    const fact = (page, name) => new RegExp(`<dt>${name}</dt><dd>(.*?)</dd>`).exec(page)?.[1];
+    const fact = (page, name) => new RegExp(`data-take="${name}">(.*?)</p>`).exec(page)?.[1];
     const press = sitePage('press', 'https://reels.example', { narrators: ['imogen', 'hugh'], usual: 'imogen', values: { here: 'on' } });
     assert.equal(fact(press, 'The voice'), 'Imogen, unless you choose another narrator. All are computer voices: <a href="/credits">the credits</a> say whose. Pixel Reel cannot be made to copy anyone else\'s voice.');
     assert.match(fact(html.press, 'The voice'), /^Peter reads every reel\. All are computer voices, modelled on recordings that are free for anyone to use: /);
     const wait = 'About half a minute.';
     assert.ok(readFileSync(root('site/js/reels.js'), 'utf8').includes(wait.slice(1, -1)), 'the wait says it too');
-    assert.equal(fact(press, 'How long it takes'), wait);
+    assert.equal(fact(press, 'How long it takes'), `${wait} Most reels run for one or two minutes, and none for more than four.`);
     assert.ok(sitePage('how', 'https://reels.example', { values: { here: 'on' } }).includes(`<summary>How long does it take?</summary>\n        <p>${wait}</p>`));
     assert.match(plain, /<summary>How long does it take\?<\/summary>\s*<p>About as long as the reel itself\. So, a minute or two\.<\/p>/, 'where Claude writes it in a chat');
   });
@@ -4437,10 +4436,9 @@ describe('the foot of every page', () => {
 });
 
 describe('the narrowest phones', () => {
-  it('have smaller headings on the press kit and smaller words in a reel\'s scenes, so that none is cut in two', () => {
+  it('have smaller words in a reel\'s scenes, so that none is cut in two', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     const narrow = css.slice(css.indexOf('@media (max-width: 23.5rem) {'));
-    assert.match(narrow, /\n {2}\.brief h2, \.press-h \{ font-size: 1\.5rem; \}/);
     assert.match(narrow, /\n {2}\.storyboard \.step p:not\(\.step-n\) \{ font-size: 1\.0625rem; \}/);
     assert.match(narrow, /\n {2}\.step > :not\(\.shot\):not\(\.step-n\) \{ margin-inline: 1rem; \}/);
   });

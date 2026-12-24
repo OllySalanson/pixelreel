@@ -32,10 +32,11 @@ const escapeAttr = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
  * The lines another website's page needs to play the reel `id` called `title`, from the service at `origin`: a frame as
  * wide as its column, up to EMBED_WIDTH, and as tall as the player at that width, with the sound and a full screen
  * allowed. One line, in plain HTML with its looks in it, as a website's own editor takes it: no script, which many will
- * not take, and nothing from anywhere but the service.
+ * not take, and nothing from anywhere but the service. `at` is the reel's own address, for one that is not a made reel's
+ * (the press page gives away the lines of /watch/pixel-reel).
  */
-export function embedCode(origin, id, title) {
-  const src = `${origin}/r/${encodeURIComponent(id)}/embed`;
+export function embedCode(origin, id, title, at = `/r/${encodeURIComponent(id)}`) {
+  const src = `${origin}${at}/embed`;
   return `<div style="max-width:${EMBED_WIDTH}px;container-type:inline-size">` +
     `<iframe src="${escapeAttr(src)}" title="${escapeAttr(`${title}, a pixel reel`)}" width="${EMBED_WIDTH}" height="${FIXED_HEIGHT}" ` +
     `style="display:block;width:100%;height:${EMBED_HEIGHT};border:0" allow="autoplay; fullscreen" loading="lazy"></iframe></div>`;

@@ -830,7 +830,9 @@ describe('the pages, with the till off and on', () => {
       assert.doesNotMatch(words, /It is free\.|It's free(?! to try)|nothing to pay later|stays free|Free account/, name);
     }
     const terms = page('terms', on);
-    for (const said of ['A Seller', 'help@example.org', 'in one press', '14 days']) assert.ok(terms.includes(said), said);
+    for (const said of ['A Seller', 'in one press', '14 days']) assert.ok(terms.includes(said), said);
+    // where to write for your money back can be pressed, and breaks after its @ at the biggest letters, not in the middle of a word
+    assert.match(terms, /<a href="mailto:help@example\.org">help@<wbr>example\.org<\/a> in\s+the\s+first\s+14\s+days/);
     assert.match(terms, /14 days[\s\S]*<\/ul>\s*<h2>Questions<\/h2>\s*<p>Write to <a href="mailto:hello@pixelreel\.pro">/, 'and whom to write to comes after them');
     assert.match(privacyDoor(on).doorwho, /Stripe/);
     assert.match(page('how', on), /from £1 or \$2 a month/);
@@ -849,10 +851,16 @@ describe('the pages, with the till off and on', () => {
   it('play the copies of the reels that say it is free', () => {
     assert.equal(tillFile('/reels/pixel-reel/reel.json'), '/reels/pixel-reel-till/reel.json');
     assert.equal(tillFile('/reels/volcano/reel.json'), '/reels/volcano/reel.json');
-    for (const [name, copy] of [['pixel-reel', 'pixel-reel-till'], ['site-how-more', 'site-how-more-till'], ['site-how-more-door', 'site-how-more-till'], ['site-terms', 'site-terms-till']]) {
-      const read = (one) => JSON.parse(readFileSync(new URL(`../reels/${one}/reel.json`, import.meta.url), 'utf8')), changed = read(copy).scenes.filter((scene, i) => JSON.stringify(scene) !== JSON.stringify(read(name).scenes[i]));
+    const read = (one) => JSON.parse(readFileSync(new URL(`../reels/${one}/reel.json`, import.meta.url), 'utf8'));
+    for (const [name, copy] of [['site-how-more', 'site-how-more-till'], ['site-how-more-door', 'site-how-more-till'], ['site-terms', 'site-terms-till']]) {
+      const changed = read(copy).scenes.filter((scene, i) => JSON.stringify(scene) !== JSON.stringify(read(name).scenes[i]));
       assert.ok(changed.length >= 1 && changed.length <= 3, `${name}: ${changed.length} scenes differ`);
       assert.doesNotMatch(JSON.stringify(read(copy)), /It's free(?! to try)|stays free/, copy);
     }
+    // What is Pixel Reel? is no copy of the other: that one is for a service people reach through Claude alone ("To get one, just
+    // ask Claude"), which a website with a box of its own is not (24 Dec 2026)
+    const own = JSON.stringify(read('pixel-reel-till'));
+    assert.doesNotMatch(own, /It's free(?! to try)|stays free|ask Claude|to Claude/, 'pixel-reel-till');
+    assert.equal(read('pixel-reel-till').title, read('pixel-reel').title, 'the same question');
   });
 });
