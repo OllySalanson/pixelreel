@@ -12,7 +12,7 @@ import { HANDOVER_PATH } from './handover.mjs';
 import { HEAR_MAX_BYTES, HearError } from './hear.mjs';
 import { asItIs } from './keep-awake.mjs';
 import { addressOf, daftFrom, sentenceOf } from '../site/js/daft-list.js';
-import { dayEnds, FULL_SAYS, HOUR_SAYS, languageFor, PAUSED_SAYS, reelLinkIn, RELOAD_SAYS } from '../site/js/given.js';
+import { dayEnds, fewWords, FULL_SAYS, HOUR_SAYS, languageFor, PAUSED_SAYS, reelLinkIn, RELOAD_SAYS } from '../site/js/given.js';
 import { connectionOf, dayFullSays, Pause } from './limits.mjs';
 import { nearerHome } from '../site/js/nearer.js';
 import { LineError, NOT_NOW } from './line.mjs';
@@ -1054,13 +1054,14 @@ async function writeReel(context, id, source, tried, matched = 0, admitted = nul
   // a Word document's words are to hand; a PDF's once they are read for whoever writes it
   const heardIn = (words) => context.during('what a document says of whoever sent it', reels.hearPaper(id, words)), paper = source.file?.text ?? (source.word ? source.text : null);
   if (paper) heardIn(paper);
-  // every word that was given, for what a letter somebody was sent says beside each scene (Reels.letter): a PDF's once it is read
-  const letter = [paper, source.kind === 'text' ? source.text : null, ...(source.notes ?? [])];
+  // the words of what was given, for what a letter somebody was sent says beside each scene (Reels.letter): a PDF's once it is read, and what was typed only where
+  // it is something pasted in, with no paper beside it: what somebody asks of their letter is not what it says
+  const letter = [paper ?? (source.kind === 'text' ? source.text : null), ...(source.file || source.word ? [] : (source.notes ?? []).filter((note) => !fewWords(note)))].filter(Boolean);
   try {
     // written, and put right once if it must be; where another writer writes first, Claude writes what it gives up (writer.mjs)
     const written = await writeChecked(writer, told, {
       named, onProgress, onSearch, onCost: (cents) => money?.spend(cents, { reel: id }),   // what writing it cost, for the front door's money (money.mjs)
-      check: (reel, by, given) => reels.write(id, reel, { letter: given?.sent ? letter.filter(Boolean).join('\n\n') : null, language: source.language, narrator: source.narrator, searches, matched, writer: by, asked: askedWith(source), place: source.where?.place, given, chosen, careful: (topic) => carefulOf(given?.own ? { ...source, own: true } : source, { by, topic }) }),
+      check: (reel, by, given) => reels.write(id, reel, { letter: given?.sent ? letter.join('\n\n') : null, language: source.language, narrator: source.narrator, searches, matched, writer: by, asked: askedWith(source), place: source.where?.place, given, chosen, careful: (topic) => carefulOf(given?.own ? { ...source, own: true } : source, { by, topic }) }),
       onChosen: (so) => { chosen = so; },
       onPaper: (words) => { letter.push(words); return heardIn(words); },
       onPicked: (names) => reels.pick(id, names),   // its page shows the first of them until there is a scene to draw

@@ -877,14 +877,13 @@ html[data-made] .watch .reel:not(.is-full, .is-sorry) > .reel-cap:not(:has(> .re
 :is(.slip, .sheet-slip) mark { display: inline-block; max-width: 100%; font-weight: 700; line-height: 1.3; color: #141b2d; background: #ffd34d; padding-inline: 0.15em; }
 .slips[data-at="words"] { grid-column: 1 / -1; margin: 0.6rem 0 0.35rem; }
 .reel:is(.is-full, .is-changing, .is-sorry, .is-waiting) .slips { display: none; }
-.slips[data-at="box"] { margin-top: auto; }
-.slips[data-at="box"] > .slip { background: #fff3c4; }
+.slips[data-at="box"] { flex: 0 1 calc(var(--level, 0px) - 2.35rem); margin-top: auto; filter: drop-shadow(0 0 1px #141b2d) drop-shadow(var(--u) var(--u) 0 rgba(20, 27, 45, 0.22)); }   /* as far from the box's foot as the words beside it begin, and less where the box holds more */
+.slips[data-at="box"] > .slip { padding: 0.75rem 0.9rem 1.15rem; }
 /* out of the player's foot, as a till's paper comes out of it: under the frame, no wider than what is in it */
 .slips[data-at="under"] { position: relative; margin: calc(var(--u) * 2) calc(var(--shade, 1rem) + 0.75rem) 0 0.75rem; overflow: hidden; }
 .slips[data-at="under"] > .slip { padding-top: 0.7rem; }
 .slips[data-at="under"] > .slip.on { animation: slip-out 0.45s steps(9) both; }
 @keyframes slip-out { from { translate: 0 -100%; } }
-@media (prefers-reduced-motion: reduce) { .slips[data-at="under"] > .slip.on { animation: none; } }
 .sheet-slip { margin-top: 0.6rem; padding-left: 0.75rem; border-left: 4px solid #b9a57a; font-size: 1rem; line-height: 1.45; }
 .reel-pencil { width: 1.25rem; height: 1.25rem; flex: none; fill: var(--gold); shape-rendering: crispEdges; }
 .reel.is-changing .reel-change-row, .reel.is-changing .reel-keys, .reel.is-changing .reel-words { display: none; }

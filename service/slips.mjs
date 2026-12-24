@@ -46,6 +46,9 @@ export function sentencesOf(paper) {
   return blocks.flatMap((block) => block.replace(/\s+/g, ' ').split(/(?<=[a-z\d)%"'’][.!?]["'’”)]?) (?=["'‘“(]?[A-Z£\d•-])/).map((one) => one.replace(/^[•*\-–] ?/, '').trim()).filter(Boolean));
 }
 
+/** True for a letter, by how it begins or ends: a message, a notice or a contract is not "your letter". */
+export const isLetter = (paper) => /^\s*(?:dear|to whom it may concern)\b|\b(?:yours|sincerely|faithfully|kind regards|best wishes)\s*,?\s*$|\byours (?:sincerely|faithfully|truly)\b|\bour ref(?:erence)?\b/im.test(String(paper ?? ''));
+
 /** The most words of the paper that stand beside a scene: enough for a sentence, few enough to read as a scene goes by. */
 export const WORDS_MOST = 20;
 /** `said`, a long sentence, cut down to the words round its `figures`, and shown to be cut. */
@@ -64,8 +67,8 @@ function cut(said, figures) {
 
 const PLAIN = new Set('the a an and or of to in on at by for from with is are was were be been it its this that you your they their we our us i as if not no will can must may have has had do does so up out all any than then there here'.split(' '));
 const DAYS = new Set([...MONTHS, 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']);
-/** What `words` are about: each that means something, cut to its first five letters, so that "signed" is "signing". */
-const meant = (words) => new Set(String(words).toLowerCase().match(/[a-z]{3,}/g)?.filter((word) => !PLAIN.has(word) && !DAYS.has(word)).map((word) => word.slice(0, 5)) ?? []);
+/** What `words` are about: each that means something, cut to its first five letters, so that "signed" is "signing"; but for those of a figure, as every "30 days" has "days" in it. */
+const meant = (words) => new Set(figuresIn(words).reduceRight((all, { at, said }) => `${all.slice(0, at)} ${all.slice(at + said.length)}`, String(words)).toLowerCase().match(/[a-z]{3,}/g)?.filter((word) => !PLAIN.has(word) && !DAYS.has(word)).map((word) => word.slice(0, 5)) ?? []);
 /** How much a figure says for itself: a sum, a number to ring or a day is seldom said of two things, "14 days" often is. */
 const WEIGHT = { '£': 3, r: 3, d: 3, t: 2, '%': 2, f: 1 };
 
@@ -84,8 +87,8 @@ export function quotesFor(scenes, paper) {
       const shared = one.figures.filter(({ is }) => shown.has(is) || heard.has(is)), different = new Set(shared.map(({ is }) => is));
       if (!different.size) continue;
       const alike = [...one.words].filter((word) => words.has(word)).length;
-      // a day, a time or a length is often said of two things in one letter: it must be of the same thing, or be said only once. So must any figure that is only heard
-      const sure = shared.some(({ is }) => shown.has(is) && '£r%'.includes(is[0])) || (shared.some(({ is }) => shown.has(is)) ? alike > 0 || different.size > 1 || one.said.split(' ').length < 8 || shared.some(({ is }) => shown.has(is) && said.get(is) === 1) : alike > 1);
+      // a day, a time or a length is often said of two things in one letter: it must be of the same thing, or a line of a list, or be said only once. So must any figure that is only heard
+      const sure = shared.some(({ is }) => shown.has(is) && '£r%'.includes(is[0])) || (shared.some(({ is }) => shown.has(is)) ? alike > 0 || different.size > 1 || (one.said.split(' ').length < 8 && !/[.!?]$/.test(one.said)) || shared.some(({ is }) => shown.has(is) && said.get(is) === 1) : alike > 1);
       if (!sure) continue;
       const worth = [...different].reduce((sum, is) => sum + WEIGHT[is[0]] * (shown.has(is) ? 3 : 1), 0) + Math.min(4, alike) + (one.said.split(' ').length < 5 ? -1 : 0);
       if (!best || worth > best.worth) best = { ...one, shared, worth };

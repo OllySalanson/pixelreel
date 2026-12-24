@@ -25,7 +25,7 @@ import { DANGER, filmPromise, filmTrouble, isFine, noSignYet, tellsOfThem, wasGi
 import { WONT_SAYS } from './try.mjs';
 import { matchedIn } from './match.mjs';
 import { REACHES } from './reach.mjs';
-import { quotesFor } from './slips.mjs';
+import { isLetter, quotesFor } from './slips.mjs';
 import { wantedList } from './wanted.mjs';
 import { LIMITS, limitProblems, peterMs, reelMs, slipProblems } from './limits.mjs';
 import { SPEECHIFY_CENTS } from './money.mjs';
@@ -1380,7 +1380,7 @@ export class Reels {
     const held = this.private.has(id) ? null : this.letters.get(id);
     if (!held) return null;
     const as = JSON.stringify(scenes.map(({ title, caption, say }) => [title, caption, say]));
-    if (held.scenes !== as) Object.assign(held, { scenes: as, slips: quotesFor(scenes, held.words) });   // asked every second or two, and put right as its facts are checked
+    if (held.scenes !== as) Object.assign(held, { scenes: as, slips: quotesFor(scenes, held.words).map((slip) => slip && { ...slip, ...(isLetter(held.words) ? { letter: true } : {}) }) });   // asked every second or two, and put right as its facts are checked
     return held.slips.some(Boolean) ? held.slips : null;
   }
 

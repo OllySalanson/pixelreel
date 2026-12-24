@@ -6,7 +6,8 @@
 import { tabStorage } from './stored.js';
 import { keepWords, onForgotten, TAB_WORDS_AT, wordsAt } from './unsent.js';
 
-export const SLIP_SAYS = 'Your letter says';
+/** What stands over a line of a letter, and over one of anything else somebody was sent: a message, a notice, a contract. */
+export const SLIP_SAYS = { letter: 'Your letter says', other: 'What it says' };
 
 /** What is on a slip, in pieces: { text, marked }, each of its `marks` picked out once where it stands in `said`. */
 export function slipParts({ said, marks = [] }) {
@@ -23,7 +24,12 @@ export function slipParts({ said, marks = [] }) {
 }
 
 /** `slips` as play.json gives them, a scene each, or null where a scene has none; null where they are not that. */
-export const slipsOf = (slips) => (Array.isArray(slips) && slips.some((one) => typeof one?.said === 'string') ? slips.map((one) => (typeof one?.said === 'string' && one.said.trim() ? { said: one.said, marks: Array.isArray(one.marks) ? one.marks.filter((mark) => typeof mark === 'string' && mark) : [] } : null)) : null);
+export function slipsOf(slips) {
+  if (!Array.isArray(slips)) return null;
+  const all = slips.map((one) => (typeof one?.said === 'string' && one.said.trim()
+    ? { said: one.said, marks: Array.isArray(one.marks) ? one.marks.filter((mark) => typeof mark === 'string' && mark) : [], ...(one.letter === true ? { letter: true } : {}) } : null));
+  return all.some(Boolean) ? all : null;
+}
 
 const keyOf = (id) => `${TAB_WORDS_AT.slip}${id}`;
 /** Keeps the slips of reel `id` in this tab, and gives them back as it is opened again there. */
@@ -36,7 +42,7 @@ export function keptSlips(tab, id) {
 export function slipElement(slip, className) {
   const paper = document.createElement('p');
   paper.className = className;
-  paper.append(Object.assign(document.createElement('span'), { className: 'slip-says', textContent: SLIP_SAYS }), ' ',
+  paper.append(Object.assign(document.createElement('span'), { className: 'slip-says', textContent: slip.letter ? SLIP_SAYS.letter : SLIP_SAYS.other }), ' ',
     ...slipParts(slip).map(({ text, marked }) => (marked ? Object.assign(document.createElement('mark'), { textContent: text }) : text)));
   return paper;
 }
@@ -60,7 +66,9 @@ export function startSlips({ player, id, tab = tabStorage(), box = document.getE
     const { index, ended } = player.player?.state ?? {}, at = player.player && !player.intro && !ended ? index : -1;
     [...holder.children].forEach((one, i) => one.classList.toggle('on', i === at));
   };
+  const cap = root.querySelector('.reel-cap');
   const stand = () => {
+    if (slips) holder.style.setProperty('--level', `${root.offsetHeight - cap.offsetTop}px`);   // beside the player, it begins where the words do
     const at = slips ? slipPlace({ wide: wide.matches, short: document.documentElement.dataset.short !== undefined, box: Boolean(box && !box.hidden) }) : null;
     if (at === (holder.isConnected ? holder.dataset.at : null)) return;
     if (!at) { holder.remove(); return; }
@@ -89,7 +97,8 @@ export function startSlips({ player, id, tab = tabStorage(), box = document.getE
     keepSlips(tab, id, slips);
     draw();
   });
-  wide.addEventListener?.('change', stand);
+  addEventListener('resize', stand);
+  root.addEventListener('reelopen', stand);
   new MutationObserver(stand).observe(document.documentElement, { attributes: true, attributeFilter: ['data-short'] });
   if (box) new MutationObserver(stand).observe(box, { attributes: true, attributeFilter: ['hidden'] });
   onForgotten(({ theirs }) => { if (!theirs) { slips = null; draw(); } });
