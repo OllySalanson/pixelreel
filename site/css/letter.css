@@ -1,0 +1,61 @@
+/* The letter at the top of the home page, and Reelie, who eats it (letter.js, service/letter.mjs): tall beside the box on a computer, a
+   strip over it where the box is alone. */
+.munch { position: relative; isolation: isolate; color: var(--cream); }
+.munch > canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.munch-page { display: block; width: 100%; height: auto; border: var(--u) solid var(--deep); background: #fff; }
+.munch[data-going] .munch-key { visibility: hidden; }
+.munch[data-on] > .munch-page { position: absolute; inset: 0; height: 100%; opacity: 0; pointer-events: none; }
+.munch-press { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; touch-action: manipulation; }
+.munch-press:focus-visible { outline: 0; }
+.munch-press:focus-visible > .munch-key { outline: var(--u) solid var(--gold); outline-offset: var(--u); }
+.munch-key, .munch-play { position: absolute; font-weight: 700; line-height: 1.25; color: var(--deep); background: var(--key, #fffdf2); box-shadow: 0 0 0 var(--u) var(--deep), 0 calc(var(--u) * 2) 0 0 var(--deep); }
+.munch-key { right: 0.75rem; bottom: 1.25rem; padding: 0.55rem 0.75rem; font-size: 1.0625rem; }
+@media (hover: hover) { .munch-press:hover > .munch-key, .munch-watch:hover > .munch-play { --key: #fff3cf; } }
+.munch-press:active > .munch-key, .munch-watch:active > .munch-play { translate: 0 var(--u); box-shadow: 0 0 0 var(--u) var(--deep); }
+/* what he says: a bubble from his mouth */
+.munch:not([data-fed]) .munch-key::before { content: ''; position: absolute; right: 100%; bottom: 0.6rem; width: calc(var(--u) * 4); height: calc(var(--u) * 5); background: var(--deep); clip-path: polygon(100% 0, 100% 100%, 50% 100%, 50% 80%, 0 80%, 0 60%, 50% 60%, 50% 0); }
+.munch:not([data-fed]) .munch-key::after { content: ''; position: absolute; right: calc(100% - var(--u)); bottom: calc(0.6rem + var(--u) * 2); width: calc(var(--u) * 2); height: calc(var(--u) * 2); background: var(--key, #fffdf2); }
+/* the film's picture, once it is out: pressed, the letter plays as a reel (letter.js says where it is) */
+.munch-watch { position: absolute; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; touch-action: manipulation; }
+.munch-watch:focus-visible { outline: var(--u) solid var(--gold); outline-offset: calc(var(--u) * -1); }
+.munch-play { display: flex; align-items: center; gap: 0.5rem; }
+.munch-play::before { content: ''; width: 0.6rem; height: 0.8rem; background: currentColor; clip-path: polygon(0 0, 28.6% 0, 28.6% 12.5%, 57.2% 12.5%, 57.2% 25%, 85.8% 25%, 85.8% 37.5%, 100% 37.5%, 100% 62.5%, 85.8% 62.5%, 85.8% 75%, 57.2% 75%, 57.2% 87.5%, 28.6% 87.5%, 28.6% 100%, 0 100%); }
+.munch:not([data-fed]) .munch-again, .munch[data-fed] .munch-feed { display: none; }
+.munch:not([data-on]) .munch-press { visibility: hidden; }
+.munch-answer p { max-width: none; margin: 0; color: inherit; }
+.munch-answer > .munch-kicker { font: 1.5rem/1 var(--pixel); color: var(--gold); }
+.munch-says { font-weight: 800; line-height: 1.2; text-wrap: balance; }
+.munch-from a { color: inherit; }
+@container hero (min-width: 72rem) {
+  .hero-in > .munch { grid-row: 1 / 3; aspect-ratio: 352 / 540; filter: drop-shadow(calc(var(--u) * 4) calc(var(--u) * 4) 0 var(--cast)); }
+  .hero-in:has(> .make-newest) > .munch { grid-row: 1 / 4; }
+  .munch-feed > span:last-child { display: block; white-space: nowrap; }
+  .munch-play { right: 0.5rem; top: calc(100% + 0.6rem); padding: 0.3rem 0.7rem; }
+  .munch-answer { position: absolute; left: 1.75rem; right: 1.75rem; top: 39%; }
+  .munch-answer > .munch-says { margin-top: 0.7rem; font-size: 1.5rem; line-height: 1.2; }
+  .munch-answer > .munch-after { margin-top: 0.4rem; font-size: 1.25rem; }
+  .munch-answer > .munch-from { margin-top: 0.5rem; font-size: 1rem; }
+  .munch-mine { position: absolute; right: 1.75rem; bottom: 4.25rem; }
+  .munch[data-fed] .munch-key { right: 1.75rem; bottom: 1rem; padding-block: 0.4rem; font-size: 1rem; }
+}
+@container hero not (min-width: 72rem) {
+  .hero-in > .munch { height: 7rem; margin-bottom: 0; }
+  .munch-key { left: calc(var(--by, 6rem) + var(--u) * 7); right: auto; bottom: 0.6rem; padding: 0.3rem 0.6rem; font-size: 1rem; white-space: nowrap; }
+  .munch-play { left: 37%; top: 0.3rem; padding: 0.4rem 0.45rem 0.4rem 0.55rem; }
+  .munch-play > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .munch[data-fed] .munch-key { opacity: 0; }   /* pressed, it is eaten again */
+  .munch-answer { position: absolute; left: 16rem; right: 0.4rem; top: 0; bottom: 0; display: grid; align-content: center; }
+  .munch-answer[hidden] { display: none; }
+  .munch-answer > .munch-kicker { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }   /* the words themselves have the room */
+  .munch-answer > .munch-says { font-size: 1.0625rem; line-height: 1.2; }
+  .munch-answer > .munch-after { margin-top: 0.25rem; font-size: 1rem; line-height: 1.25; }
+  .munch-from, .munch-mine { display: none !important; }
+}
+@container hero (min-width: 34rem) { .munch-short { display: none; } }
+@container hero not (min-width: 34rem) { .munch-after, .munch-long { display: none; } }   /* no room for them on a phone's strip */
+@container hero not (min-width: 24rem) { .munch-feed > span:last-child { display: block; } }   /* a narrow phone: on one line it ran off the screen */
+/* with no scripts, where nobody can feed him: the top of the letter, and what it said under it, on the film's night */
+html:not([data-scripts]) .hero-in > .munch { height: auto; aspect-ratio: auto; }
+html:not([data-scripts]) .munch > .munch-page { height: 6rem; object-fit: cover; object-position: top; }
+.munch-told { max-width: none; margin: 0; padding: 0.6rem 0.9rem; font-weight: 700; color: var(--cream); background: var(--deep); }
+@media print { .munch { display: none !important; } }

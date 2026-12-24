@@ -1,0 +1,28 @@
+// The letter at the top of the home page, for Reelie to eat (site/js/letter.js), and what it said. It is the government's own sample
+// of its Dart Charge penalty notice, as published in 2022 under the Open Government Licence v3.0, which lets anybody copy it, change
+// it and use it in business, and asks to be said (credits.md). Its badges, photographs, number plate, and how to pay with its numbers
+// and QR code, are taken out: the licence covers no badges and nobody's own details, and this page must lead nobody to a payment. What
+// a crossing costs has changed since, so its sums are only ever said as what that letter said. reels/dracula-letter is it as a reel.
+//
+// It is Count Dracula's. Shown as it was, half of those who saw it took the fine for their own, or the page for a trick (24 Dec 2026).
+// So a yellow note is stuck over its heading, "Penalty charge notice (PCN) - do not ignore", and says "Not yours. Phew.": beside that
+// heading, and then above it, everybody still had a second of fright, as crooks send messages that begin just so. Whose it is, is the
+// biggest thing on it. The button and the answer say whose it is too: "Feed me this letter" had them wondering which, and "Pay
+// £2.50" over a gold button was taken for a price. He crossed in the evening, before ten: a crossing costs nothing after that.
+
+/** The letter, its button, and what it said, for {{letter}} on the home page: whole with no scripts, where nobody eats it. */
+export const letterHtml = () => `<div class="hero-peek munch" id="munch">
+      <img class="munch-page" src="/site/art/letter.webp" data-answer="/site/art/letter-answer.png" width="704" height="985" decoding="async" fetchpriority="low" alt="Count Dracula\u2019s letter. A yellow note stuck over its heading says: Not yours. Phew. The rest is a page of small print about a fine.">
+      <button class="munch-press" type="button"><span class="munch-key"><span class="munch-feed"><span class="sr-only">Reelie says: </span>Feed me <span>Dracula\u2019s letter</span></span><span class="munch-again">Again</span></span></button>
+      <button class="munch-watch" type="button" data-reel="dracula-letter" data-fed-only hidden><span class="munch-play"><span>Watch it<span class="sr-only">, read aloud</span></span></span></button>
+      <div role="status">
+        <div class="munch-answer" data-fed-only hidden>
+          <p class="munch-kicker">What it said:</p>
+          <p class="munch-says"><span class="munch-long">Dracula must pay</span><span class="munch-short">Pay</span> \u00a32.50 within 14 days.</p>
+          <p class="munch-after">After that, \u00a372.50 or more.</p>
+          <p class="munch-from"><a href="/credits#letter">The government\u2019s sample, 2022</a></p>
+        </div>
+      </div>
+      <noscript><p class="munch-told">It said: Dracula must pay \u00a32.50 within 14 days, or \u00a372.50 or more after that.</p></noscript>
+      <a class="btn btn-gold munch-mine" data-fed-only hidden href="#mynotes" data-starter="Paste yours, or add a photo">Now do mine</a>
+    </div>`;

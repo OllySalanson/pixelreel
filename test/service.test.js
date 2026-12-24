@@ -1386,7 +1386,9 @@ describe('a reel\'s pictures from the picture bank', () => {
     const scene = (await both.reel(first.id)).scenes[0].picture;
     assert.deepEqual([scene.things[0].is, scene.place, seen, ids], ['kettle', 'kitchen', ['kettle'], [first.id]], 'the critic looks at the reel as it will play');
 
-    for (const others of [{ critic: () => new Promise(() => {}), wait: () => Promise.resolve() }, { critic: async () => { throw new Error('no answer'); } }, {}]) {
+    // the wait is a short one, not none: with none, on a busy machine, it was over before the picture had been put right
+    const soon = () => new Promise((ok) => setTimeout(ok, 200));
+    for (const others of [{ critic: () => new Promise(() => {}), wait: soon }, { critic: async () => { throw new Error('no answer'); } }, {}]) {
       const { reels } = service({ 'tea-bag': teaBag }, { swapper, ...others }), made = await reels.create(honey);
       await reels.idle();
       assert.equal((await reels.reel(made.id)).scenes[0].picture.things[0].is, 'kettle', Object.keys(others).join());

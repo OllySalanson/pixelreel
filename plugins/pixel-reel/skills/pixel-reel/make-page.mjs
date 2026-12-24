@@ -2426,7 +2426,7 @@ const PART = {
   veil(b) {
     if (b.faceLetters === 'F') return;   // round an outline's pale head, it is only a fringe of black and white
     for (const i of range(b.top, b.firstTop + 4)) {
-      const [l, r] = span(b.rows[i], 'SkRHCFw');
+      const [l, r] = span(b.rows[i], 'SkRHCFwXx');   // X and x: what somebody has on their head already (site/js/looks.js)
       put(b, i, l - 1, 'w', '.'); put(b, i, r + 1, 'w', '.');
     }
   },
@@ -5195,12 +5195,12 @@ const ROOM = 2;
 
 const dressedRows = new Map();
 
-/** A person's rows as they look in what they wear: the clothes added, and their hat on. Kept once made. */
-function personRows(name, wears = null) {
-  const key = `${name} ${wears}`;
+/** A person's rows as they look in what they wear: the clothes added, and their hat on, over their own rows or `bare` ones as big. Kept once made. */
+function personRows(name, wears = null, bare = PEOPLE[name].rows) {
+  const key = `${name} ${wears}${bare === PEOPLE[name].rows ? '' : ` ${bare.join()}`}`;
   if (dressedRows.has(key)) return dressedRows.get(key);
   const outfit = outfitOn(name, wears);
-  const own = PEOPLE[name].rows, wide = own[0].length + 2 * ROOM;
+  const own = bare, wide = own[0].length + 2 * ROOM;
   let rows = [...Array.from({ length: ROOM }, () => '.'.repeat(wide)), ...own.map((r) => '.'.repeat(ROOM) + r + '.'.repeat(ROOM))].map((r) => [...r]);
   const b = { ...bodyOf(rows), o: outfit };
   for (const part of PARTS) if (outfit?.add?.includes(part)) PART[part](b, outfit);
@@ -7500,7 +7500,7 @@ function drawingOf(name, drawn = {}) {
 }
 
 /** What a thing on a stage is drawn from: a person dressed as they are, or the reel's own drawing, the library's, or an icon's. */
-const drawingFor = (th, drawn) => (Object.hasOwn(PEOPLE, th.is) ? { rows: personRows(th.is, th.wears ?? null) } : drawingOf(th.is, drawn));
+const drawingFor = (th, drawn) => (Object.hasOwn(PEOPLE, th.is) ? { rows: th.known?.you?.rows ?? personRows(th.is, th.wears ?? null) } : drawingOf(th.is, drawn));
 
 /** How wide a thing is drawn, in picture pixels: 0 for one that cannot be drawn. */
 function thingWidth(th, drawn = {}) {
@@ -8503,7 +8503,7 @@ function mouthOf(th) {
   const at = (i, j) => ({ x: left + (flip ? cols - 1 - i + 0.5 : i + 0.5) * sc, y: th.top + (j + 0.5) * sc });
   if (Object.hasOwn(PEOPLE, th.is)) {
     // as far up from the feet as it is on the person under what they wear, which may add rows over the head
-    const bare = PEOPLE[th.is].rows, lips = bare.findIndex((r) => r.includes('R')), under = bare.findIndex((r) => /SH+S/.test(r)), j = Math.max(0, rows.length - bare.length + (lips >= 0 ? lips : under >= 0 ? under + 1 : 5)), row = rows[j];   // under a moustache
+    const bare = th.known?.you?.rows ?? PEOPLE[th.is].rows, lips = bare.findIndex((r) => r.includes('R')), under = bare.findIndex((r) => /SH+S/.test(r)), j = Math.max(0, rows.length - bare.length + (lips >= 0 ? lips : under >= 0 ? under + 1 : 5)), row = rows[j];   // under a moustache
     const open = row.indexOf('SRS'), skin = [...row].flatMap((ch, i) => (ch === 'S' ? [i] : [])), i = open >= 0 ? open + 1 : skin.length ? (skin[0] + skin.at(-1)) / 2 : (cols - 1) / 2;
     return { ...at(i, j), side: toMiddle, face: open >= 0 || (under >= 0 && row.includes('SSS')) };
   }
@@ -9854,6 +9854,109 @@ function drawActed(t, px, stage, { still, p, times, things, sky, glide }, look, 
 return { GROUND, AIR, PLACES, PLACE_SIZE, isPlaceDrawing, isPlaceName, SKY, openingStage, SPOTS, SIZES, CAST, MOVES, BRINGS, TAKES, takenBy, leftBy, WEATHER, weatherOf, LIQUIDS, liquidOf, STAINS, stainOf, LINES, lineOf, MARKS, STAGE_MAX, isThingName, nearestThing, drawingOf, thingWidth, crowded, OWN_MAX, DRAWN_MAX, stageProblems, drawingsProblems, moveTimes, stillSo, arrivals, carriedOn, GOES, isSomeone, stainLost, stainOn, countSays, drawStage, shotOf };
 })();
 
+__m['drawn.js'] = (() => {
+// A drawn answer: a scene as one big picture that fills the frame and changes from moment to moment while its line is read
+// (answers/, docs/scenes.md "Drawn answers"). Plain data, never code: a grid as big as a place of the bank's (PLACE_SIZE in
+// stage.js), three picture pixels to a cell, its colours, and a run of moments, each only what is different from the one before.
+const { PALETTE } = __m['palette.js'];
+
+const DRAWN = { cols: 107, rows: 61, cell: 3, off: -1, colours: 88, moments: 200, labels: 200, letters: 20 };
+
+const CELLS = DRAWN.cols * DRAWN.rows, INK = PALETTE.k, LIGHT = '#fffdf2';
+
+/**
+ * A colour's letter, by its place in the picture's `colours`: every sign on a keyboard that is no digit (a digit says how
+ * many), no quote or backslash (JSON writes those as two) and no "~" (a run of cells left as they were).
+ */
+const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%&()*+,-./:;<=>?@[]^_`{|}\u00a1\u00a2\u00a3\u00a4\u00a5\u00a6\u00a7';
+const SAME = '~';
+
+/**
+ * A moment as text: runs of cells, left to right and top to bottom, each its colour's letter and how many (none for one), or
+ * "~" and how many are as they were. What is left at the end is as it was. `cells` and `before` hold places in `colours`.
+ */
+function written(cells, before = null) {
+  let out = '';
+  for (let i = 0; i < cells.length;) {
+    const same = before !== null && before[i] === cells[i];
+    let n = 1;
+    while (i + n < cells.length && (same ? before[i + n] === cells[i + n] : cells[i + n] === cells[i] && !(before !== null && before[i + n] === cells[i + n]))) n++;
+    i += n;
+    if (same && i >= cells.length) break;
+    out += (same ? SAME : LETTERS[cells[i - 1]]) + (n > 1 ? n : '');
+  }
+  return out;
+}
+
+/** The cells of a moment written(), over those `before` it. Throws where it is not one. */
+function read(text, before, colours) {
+  const cells = before ? before.slice() : new Uint8Array(CELLS), run = /(\D)(\d*)/gy;
+  let at = 0;
+  while (run.lastIndex < text.length) {
+    const found = run.exec(text);
+    if (!found) throw new Error('a moment starts with a colour, not a number');
+    const n = found[2] ? Number(found[2]) : 1, colour = LETTERS.indexOf(found[1]);
+    if (at + n > CELLS) throw new Error('a moment has more cells than there are');
+    if (found[1] === SAME ? !before : colour < 0 || colour >= colours) throw new Error(`a moment uses "${found[1]}", which is no colour of it`);
+    if (found[1] !== SAME) cells.fill(colour, at, at + n);
+    at += n;
+  }
+  if (!before && at !== CELLS) throw new Error(`the first moment has ${at} cells, not ${CELLS}`);
+  return cells;
+}
+
+const isShare = (v) => typeof v === 'number' && v >= 0 && v <= 1;
+
+/** Everything wrong with a drawn picture beyond its fields' being there. */
+function drawnProblems(p) {
+  if (p.colours.length < 1 || p.colours.length > DRAWN.colours || p.colours.some((c) => !/^#[0-9a-f]{6}$/i.test(c))) return [`picture.colours must be 1 to ${DRAWN.colours} colours, such as "#336699"`];
+  if (p.moments.length < 1 || p.moments.length > DRAWN.moments) return [`picture.moments must be 1 to ${DRAWN.moments} moments`];
+  const labels = (p.labels ?? []).findIndex((l) => l === null || typeof l !== 'object' || typeof l.text !== 'string' || !l.text.trim() || [...l.text].length > DRAWN.letters
+    || !(l.x >= 0 && l.x < DRAWN.cols && l.y >= 0 && l.y < DRAWN.rows) || !isShare(l.from ?? 0) || !isShare(l.to ?? 1) || Object.keys(l).some((k) => !['text', 'x', 'y', 'from', 'to'].includes(k)));
+  if (labels >= 0) return [`picture.labels[${labels}] must be { text, x, y, from, to }: a few words, the cell they stand over, and the share of the line they are there for`];
+  if ((p.labels ?? []).length > DRAWN.labels) return [`picture.labels must be ${DRAWN.labels} at most`];
+  try { cellsOf(p); } catch (err) { return [`picture.moments: ${err.message}`]; }
+  return [];
+}
+
+const drawings = new WeakMap();
+/** Every moment of a drawn picture as its cells, worked out once. */
+function cellsOf(p) {
+  if (!drawings.has(p)) {
+    const all = [];
+    for (const text of p.moments) all.push(text === '' && all.length ? all.at(-1) : read(text, all.at(-1) ?? null, p.colours.length));
+    drawings.set(p, all);
+  }
+  return drawings.get(p);
+}
+
+/** How long a line is taken to last where nobody has said (pacePicture in service/pacing.mjs says, once it is read). */
+const USUAL = 6;
+
+/**
+ * A drawn answer `t` seconds into its scene: its moments go by evenly while the line is read, and the last stays. Held still
+ * (less motion asked for, or before Play), it is the last, which shows the whole of it.
+ */
+function drawn(t, px, p) {
+  const all = cellsOf(p), share = px.still ? 1 : Math.min(1, Math.max(0, t / (p.seconds > 0 ? p.seconds : USUAL))), cells = all[Math.round(share * (all.length - 1))];
+  const { cols, cell, off } = DRAWN;
+  px.grid(cells, cols, p.colours, off, off, cell);
+  for (const l of p.labels ?? []) if (share >= (l.from ?? 0) && share <= (l.to ?? 1)) label(px, l.text, l.x * cell + 1, l.y * cell);
+}
+
+/** As big as a label can be and still go beside what it names: 23 pixels on a phone's screen. */
+const LABEL = 20;
+
+/** A word in the reel's own letters, edged all round so it reads over anything, its middle at x, y. */
+function label(px, text, x, y) {
+  const top = y - LABEL / 2;
+  for (const [i, j] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1], [0, 2]]) px.text(text, x + i, top + j, LABEL, INK, 'center');
+  px.text(text, x, top, LABEL, LIGHT, 'center');
+}
+
+return { DRAWN, LETTERS, written, drawnProblems, drawn };
+})();
+
 __m['demos.js'] = (() => {
 // Ready-made pictures for what words alone lose people at, each of them the thing itself and not a
 // sign for it: a short way beside a long one, gone at the same speed (`ways`); waves added to one
@@ -10202,6 +10305,7 @@ const { ICON_SIZE, ICONS } = __m['icons.js'];
 const { PALETTE } = __m['palette.js'];
 const { outfitOn, PEOPLE, TOPS, LEGS, WEARS } = __m['library.js'];
 const { drawingOf, drawStage, stageProblems } = __m['stage.js'];
+const { drawn: drawnAnswer, drawnProblems, DRAWN } = __m['drawn.js'];
 const { GOES, leaves, squeeze, tosses, TOSSES_MAX, tossesShape, waves, WAVES_MAX, ways } = __m['demos.js'];
 
 const INK = '#1a1a1a', NIGHT = '#0b1220', NAVY = '#13203a', CREAM = '#ebeac5', LIGHT = '#fdf6e3', GOLD = '#ffcc4d';
@@ -10289,11 +10393,16 @@ function title(t, px, p, drawn = {}) {
     px.hills('#1f3b5e', 152, 26, t * 3, 2);
     px.hills('#142a45', 170, 14, t * 8, 5);
   }
-  const { y: rest, size } = titleAt(px, p);
-  const y = Math.round(px.tween(t, 0.15, 1, -50, rest, 'bounce'));
-  px.text(p.text, W / 2, y + 2, size, INK, 'center');
-  px.text(p.text, W / 2, y, size, GOLD, 'center', '#7a4a24');
+  const { y, size } = titleAt(px, p);
+  nameOver(t, px, p.text, { y, size });
   if (p.sub) typedBlock(px, p.sub, W / 2, y + size + 8, t, 1.3, 14, LIGHT, W - 60);
+}
+
+/** A reel's name in big gold letters, dropping in to `y`, where it is `size` big (titleAt). */
+function nameOver(t, px, name, { y: rest, size }) {
+  const { W } = px, y = Math.round(px.tween(t, 0.15, 1, -50, rest, 'bounce'));
+  px.text(name, W / 2, y + 2, size, INK, 'center');
+  px.text(name, W / 2, y, size, GOLD, 'center', '#7a4a24');
 }
 
 const TICK = ['.........g', '........gg', 'g......gg.', 'gg....gg..', '.gg..gg...', '..gggg....', '...gg.....'];
@@ -10713,6 +10822,9 @@ function namesake(id, a, b) {
   return x.has(shared) && y.has(shared) && [...x].some((word) => !y.has(word)) && [...y].some((word) => !x.has(word));
 }
 
+/** The label of whoever is watching: You, or You as they are in one scene ("You, asleep"), but nothing of theirs ("Your nose"). */
+const IS_YOU = /^you(?![\p{L}'\u2019])/iu;
+
 /** A label without whose they are, or a "the", at its front ("your daughter" is `daughter`), or as it is with none. */
 const bare = (label) => label?.replace(/^(your|my|our|his|her|their|the)\s+(?=\S)/, '');
 
@@ -10729,8 +10841,12 @@ const bare = (label) => label?.replace(/^(your|my|our|his|her|their|the)\s+(?=\S
  * Whoever is dressed for a job is somebody, with a face, skin and hair of their own: a faceless outline is all one colour, so a
  * nurse's uniform gave a nurse a blue head with no eyes (24 Dec 2026). They are a woman or a man as `says` has them, what is said
  * in each scene ("she", "his"), or else as often the one as the other, by who they are, and the same all through the reel.
+ *
+ * The person called You is whoever is watching. Where they have said how they look, `you` draws them, dressed as a scene has them:
+ * you(wears) gives { rows, colours }, all through the reel, but never You as a baby or a child, long ago. Where they have not, they are anybody, as above (24 Dec 2026: of 215
+ * such people in the 93 reels kept ready, 115 were an outline with no face and 99 a woman nobody had asked for).
  */
-function samePeople(pictures, says = []) {
+function samePeople(pictures, says = [], you = null) {
   const byLabel = new Map(), byId = new Map();
   const cast = pictures.map((p, i) => {
     if (p?.type !== 'stage') return [];
@@ -10762,7 +10878,7 @@ function samePeople(pictures, says = []) {
       const [kind] = who.kinds, outline = PEOPLE[th.is].outline === true, [called] = who.called;
       const somebody = who.called.size === 1 ? called : hash(`${who.as} at work`) % 2 ? 'woman' : 'man';
       const seen = outline && who.named && who.kinds.size === 1 && GROWN.has(kind) ? kind : outline && who.dressed ? somebody : th.is;
-      return { ...th, is: seen, known: { as: who.as, skin: who.skin, hair: who.hair } };
+      return { ...th, is: seen, known: { as: who.as, skin: who.skin, hair: who.hair, ...(you && IS_YOU.test(th.label?.trim() ?? '') && (outline || GROWN.has(th.is)) ? { you: you(th.wears ?? null) } : {}) } };
     })
   }));
 }
@@ -10771,13 +10887,14 @@ function samePeople(pictures, says = []) {
  * The colours a person on a stage is drawn in: the skin and hair the reel says, or a look of
  * their own chosen from what they are known by (`known`, from samePeople), or else their label (or
  * their id), so the same person looks the same in every scene and nobody is one colour by
- * default; an older person has grey hair unless told. Their
+ * default; an older person has grey hair unless told. Whoever is watching is as they said (`known.you`). Their
  * top and trousers say what they wear, or are their own everyday ones. Null for a thing that is
  * not a person.
  */
 function stageLook(th) {
   const person = PEOPLE[th.is];
   if (!person) return null;
+  if (th.known?.you) return th.known.you.colours;
   const h = hash(th.known?.as ?? ownName(th)), wears = outfitOn(th.is, th.wears);
   const top = wears?.C ?? TOPS[Math.floor(h / 7) % TOPS.length], accents = { ...(wears?.A ? { A: wears.A } : {}), ...(wears?.Z ? { Z: wears.Z } : {}) };
   // an outline is one colour all over, its head (F) and legs too, unless what it wears says otherwise
@@ -10798,6 +10915,12 @@ function dressedOf(name, drawn = {}) {
 
 function stage(t, px, p, drawn) { drawStage(t, px, p, (th, i) => (PEOPLE[th.is] ? stageLook(th) : Object.hasOwn(drawn, th.is) ? null : personLook({ icon: th.is, label: th.label ?? th.id }, i)), drawn); }
 
+/** A drawn answer (drawn.js), with the reel's name over the top of it where it opens the reel, as a title picture has it. */
+function wholePicture(t, px, p) {
+  drawnAnswer(t, px, p);
+  if (p.title) nameOver(t, px, p.title, titleAt(px, { text: p.title, over: true }));
+}
+
 /** What is wrong with a stage beyond its fields' being there: stage.js checks it, and a person's skin and hair are checked here. */
 function stageCheck(p, drawn) {
   return stageProblems(p, (th, where) => {
@@ -10816,7 +10939,7 @@ function stageCheck(p, drawn) {
  * Every ready-made picture: its fields (a trailing ? marks optional ones), how it draws, and
  * any check beyond its fields. Kinds: text, list (of text), messages ([{ from, text }]), number,
  * flag (true or false), image (a name from images), objects (a list the picture's own check looks into), items (1 to 4 { icon, label? }), item
- * ({ icon, label }), rows (sprite rows of palette letters) and colours ({ letter: '#rrggbb' }).
+ * ({ icon, label }), rows (sprite rows of palette letters), colours ({ letter: '#rrggbb' }), and a drawn answer's tones, moments and marks (drawn.js).
  */
 const PICTURES = {
   title: { fields: { text: 'text', sub: 'text?', scene: 'whole?' }, draw: title },
@@ -10835,7 +10958,8 @@ const PICTURES = {
   squeeze: { fields: { label: 'text?', hot: 'flag?', back: 'flag?', heading: 'text?', every: 'number?', start: 'number?' }, draw: squeeze },
   tosses: { fields: { tosses: 'tosses', from: 'whole?', steps: 'flag?', room: 'flag?', labels: 'list?', heading: 'text?', every: 'number?', start: 'number?' }, draw: tosses, check: tossesShape },
   sprite: { fields: { rows: 'rows', colours: 'colours?', label: 'text?' }, draw: sprite, check: spriteLetters },
-  stage: { fields: { place: 'text', things: 'objects', moves: 'objects' }, draw: stage, check: stageCheck }
+  stage: { fields: { place: 'text', things: 'objects', moves: 'objects' }, draw: stage, check: stageCheck },
+  drawn: { fields: { colours: 'tones', moments: 'moments', labels: 'marks?', title: 'text?', seconds: 'number?' }, draw: wholePicture, check: drawnProblems }
 };
 
 /** The names a picture can use for an icon. */
@@ -10882,6 +11006,9 @@ const KINDS = {
   waves: [(v) => Array.isArray(v) && v.length >= 1 && v.length <= WAVES_MAX && v.every((n) => typeof n === 'number' && Number.isFinite(n) && n !== 0 && Math.abs(n) <= 120), `must be a list of 1 to ${WAVES_MAX} numbers, each how many times that wave goes up and down, such as [4, 5]; one below nought is upside down`],
   wholes: [(v) => Array.isArray(v) && v.length >= 1 && v.length <= 20 && v.every((n) => Number.isInteger(n) && n >= 0 && n <= 999), 'must be a list of whole numbers, such as [5, 7, 11]'],
   tosses: [(v) => Array.isArray(v) && (v.length === 1 || v.length === 2) && v.every((s) => typeof s === 'string' && s.length <= TOSSES_MAX && /^[ud]+$/.test(s)), `must be a list of 1 or 2 runs of u (up, blue) and d (down, red), ${TOSSES_MAX} letters each at most, such as ["udduud"]`],
+  tones: [(v) => Array.isArray(v) && v.every((c) => typeof c === 'string'), 'must be a list of colours, such as ["#13203a", "#ffcc4d"]'],
+  moments: [(v) => Array.isArray(v) && v.length >= 1 && v.every((m) => typeof m === 'string'), `must be a list of 1 to ${DRAWN.moments} moments, each the cells that change in it, as text`],
+  marks: [(v) => Array.isArray(v), 'must be a list of { text, x, y }'],
   whole: [(v) => Number.isInteger(v) && v >= 0 && v <= 999, 'must be a whole number'],
   objects: [(v) => Array.isArray(v), 'must be a list'],   // how many is the picture's own check, which says why
   colours: [(v) => v !== null && typeof v === 'object' && !Array.isArray(v) &&
@@ -11551,9 +11678,10 @@ const oneOf = (list) => list.map((v) => `'${v}'`).join(', ');
  * `raw.drawings` are drawings of the reel's own by name ({ bee: { rows, colours } }), for its
  * stages to use where the library has none: each scene's draw has them to hand.
  * `base` is put in front of relative image paths (the reel's folder, for example
- * "reels/my-reel/"). Throws a ReelError listing every problem found, not just the first.
+ * "reels/my-reel/"). `you`, if whoever is watching has said how they look, draws the person a stage calls
+ * You as them (samePeople, pictures.js). Throws a ReelError listing every problem found, not just the first.
  */
-function normalizeReel(raw, { base = '' } = {}) {
+function normalizeReel(raw, { base = '', you = null } = {}) {
   const problems = [];
   if (!raw || typeof raw !== 'object') throw new ReelError(['the reel file must export an object (export default { ... })']);
 
@@ -11618,17 +11746,17 @@ function normalizeReel(raw, { base = '' } = {}) {
   }
 
   if (problems.length) throw new ReelError(problems);
-  const opening = openingOf(raw);
+  const opening = openingOf(raw), over = opening?.type === 'title' ? opening.over : null;
   // the place the title is drawn over is a scene like any other to the one after it: whoever is in bed in it is in bed still
-  const [first, ...rest] = samePeople(raw.scenes.map((s) => s.picture), raw.scenes.map((s) => s.say ?? s.caption));
-  const told = arrivals([first, ...stillSo([opening?.over ?? first, ...rest]).slice(1)], opening?.over).map((p, i) => withNames(p, scenes[i].say));
+  const [first, ...rest] = samePeople(raw.scenes.map((s) => s.picture), raw.scenes.map((s) => s.say ?? s.caption), you);
+  const told = arrivals([first, ...stillSo([over ?? first, ...rest]).slice(1)], over ?? undefined).map((p, i) => withNames(p, scenes[i].say));
   const ends = told.map((p, i) => seenFor(p, scenes[i].say));
   // and each stage told how long it is seen, which stage it follows in the same place, and whether it is cut to from there, so how close that was is seen to become how close this is (stage.js)
   for (const [i, p] of carriedOn(told, ends, drawn).entries()) {
-    const after = p?.type === 'stage' && !p.arrives ? shown[i - 1]?.type === 'stage' ? shown[i - 1] : opening?.over : null;
+    const after = p?.type === 'stage' && !p.arrives ? shown[i - 1]?.type === 'stage' ? shown[i - 1] : over : null;
     shown.push(p?.type === 'stage' ? { ...p, lasts: ends[i], ...(after ? { after, glides: scenes[i].transition === 'cut' } : {}) } : p);
   }
-  if (opening?.over) scenes[0].draw = (t, px) => drawPicture(opening, t, px, drawn);
+  if (over) scenes[0].draw = (t, px) => drawPicture(opening, t, px, drawn);
   return {
     title: raw.title.trim(),
     intro: raw.intro ?? INTRO,
@@ -11639,13 +11767,17 @@ function normalizeReel(raw, { base = '' } = {}) {
     scenes,
     ...(language ? { language } : {}),   // only a reel that says: the player then speaks it too
     // the kind of picture it opens on, so the big Play button can keep off a title's words
-    opens: raw.scenes[0].picture?.type ?? (typeof raw.scenes[0].draw === 'function' ? 'drawing' : 'card')
+    opens: opening ? 'title' : raw.scenes[0].picture?.type ?? (typeof raw.scenes[0].draw === 'function' ? 'drawing' : 'card')
   };
 }
 
-/** The title a reel (one with nothing wrong with it) opens on, with the place it is drawn over if it has one (openingStage, stage.js), or null if it opens on something else. */
+/**
+ * The title a reel (one with nothing wrong with it) opens on, with the place it is drawn over if it has one (openingStage, stage.js),
+ * or null if it opens on something else. A drawn answer with a title on it (drawn.js) is `over` its own picture.
+ */
 function openingOf(raw) {
   const picture = raw.scenes[0]?.picture;
+  if (picture?.type === 'drawn' && picture.title) return { ...picture, text: picture.title, over: true };
   if (picture?.type !== 'title') return null;
   // everybody in it as they are all through the reel: whoever is dressed for a job has a face from the first (samePeople)
   const seen = samePeople(raw.scenes.map((s) => s.picture), raw.scenes.map((s) => s.say ?? s.caption));
@@ -11692,6 +11824,7 @@ const { PALETTE } = __m['palette.js'];
 const { PEOPLE, THINGS, WEARS } = __m['library.js'];
 const { CAST, DRAWN_MAX, LINES, LIQUIDS, MARKS, MOVES, OWN_MAX, PLACE_SIZE, PLACES, SIZES, SPOTS, STAGE_MAX, STAINS, WEATHER } = __m['stage.js'];
 const { GOES, TOSSES_MAX, WAVES_MAX } = __m['demos.js'];
+const { DRAWN: ANSWER } = __m['drawn.js'];
 const { CAPTION_STYLES, LANGUAGES, normalizeReel, ReelError } = __m['reel.js'];
 const { TRANSITIONS } = __m['transitions.js'];
 
@@ -11719,7 +11852,8 @@ const PICTURE_NOTES = {
   squeeze: 'A crowd of balls pushed through a tight place, three abreast and then one at a time, bumping the walls: a narrow pipe, a thin wire, two lanes into one. With hot, it heats up there until it glows; with back, they are pushed and pulled back, over and over, and get nowhere. label says what the tight place is.',
   tosses: 'One thing or the other, over and over: heads or tails, odd or even, a win or a loss. With from, up to 24 of them are tiles with a number on each, blue ones up and red ones down; with steps too, each stands where the last one left off, a step up or a step down, so they are seen to become the line. Without, up to 600 are a line that goes up a step or down a step for each, so it shows how far one gets ahead; two of them, with labels, set one against another, such as a real coin and something that only looks like one. With room, the part a fair coin nearly always keeps to is shaded behind each line, so one that is not chance is seen to break out of it.',
   sprite: 'Pixel art of your own from rows of palette letters, scaled up to fill the picture, with an optional label.',
-  stage: 'Something happening: a place, a few things standing in it, and moves between them (a letter flies, a barrier rises, coins pile up), each as the narrator says it.'
+  stage: 'Something happening: a place, a few things standing in it, and moves between them (a letter flies, a barrier rises, coins pile up), each as the narrator says it.',
+  drawn: 'One big picture that fills the frame and changes from moment to moment as its line is read, every cell of it given. Made by a program that draws, not written by hand.'
 };
 
 const isPlainObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -11776,9 +11910,9 @@ function sameTwice(raw) {
 
 /**
  * Checks a reel.json (already parsed) and returns it ready to play, exactly as normalizeReel
- * does for a reel.js. Throws a ReelError listing every problem found, not just the first.
+ * does for a reel.js, with whoever is watching drawn as `you` has them. Throws a ReelError listing every problem found, not just the first.
  */
-function reelFromData(raw, { base = '' } = {}) {
+function reelFromData(raw, { base = '', you = null } = {}) {
   if (!isPlainObject(raw)) {
     throw new ReelError([`a reel.json must be one object, such as { "format": "${REEL_FORMAT}", "title": "Tea", "scenes": [ ... ] }`]);
   }
@@ -11788,7 +11922,7 @@ function reelFromData(raw, { base = '' } = {}) {
     ? raw.scenes.map((s) => (isPlainObject(s) ? Object.fromEntries(SCENE_KEYS.filter((k) => k in s).map((k) => [k, s[k]])) : s))
     : raw.scenes;
   try {
-    const reel = normalizeReel({ ...raw, scenes }, { base });
+    const reel = normalizeReel({ ...raw, scenes }, { base, you });
     if (!problems.length) return reel;
   } catch (err) {
     if (!(err instanceof ReelError)) throw err;
@@ -11861,6 +11995,25 @@ const KIND_SCHEMAS = {
   },
   waves: { type: 'array', minItems: 1, maxItems: WAVES_MAX, items: { type: 'number', minimum: -120, maximum: 120 }, description: 'How many times each wave goes up and down across the picture, such as [4, 5]; one below nought is upside down.' },
   tosses: { type: 'array', minItems: 1, maxItems: 2, items: { type: 'string', pattern: `^[ud]{1,${TOSSES_MAX}}$` }, description: 'Each run of tosses as letters, u for up and blue, d for down and red, such as ["udduud"]. They must be the real ones, worked out, never made up to look right.' },
+  tones: { type: 'array', minItems: 1, maxItems: ANSWER.colours, items: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' }, description: 'The colours it is drawn in, each known in its moments by its place here.' },
+  moments: { type: 'array', minItems: 1, maxItems: ANSWER.moments, items: { type: 'string' }, description: `The picture at each moment, evenly over its line: ${ANSWER.cols} by ${ANSWER.rows} cells for the first, and for each after it what has changed. src/drawn.js says how they are written.` },
+  marks: {
+    type: 'array',
+    maxItems: ANSWER.labels,
+    description: 'The words that name what is in it, each beside the thing it names.',
+    items: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['text', 'x', 'y'],
+      properties: {
+        text: { ...TEXT, maxLength: ANSWER.letters },
+        x: { type: 'number', minimum: 0, exclusiveMaximum: ANSWER.cols, description: 'The cell its middle is over, from the left.' },
+        y: { type: 'number', minimum: 0, exclusiveMaximum: ANSWER.rows, description: 'And from the top.' },
+        from: { type: 'number', minimum: 0, maximum: 1, description: 'How far through the line it comes: 0 is the start, 1 the end.' },
+        to: { type: 'number', minimum: 0, maximum: 1, description: 'And how far through it goes.' }
+      }
+    }
+  },
   whole: { type: 'integer', minimum: 0, maximum: 999 },
   wholes: { type: 'array', minItems: 1, maxItems: 20, items: { type: 'integer', minimum: 0, maximum: 999 }, description: 'The numbers of the row whose windows are lit all along, for a wave to be set against, such as [5, 7, 11].' },
   heads: {

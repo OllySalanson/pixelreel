@@ -2102,6 +2102,32 @@ npm run ready -- make --weekly 0.99   # goes on to 99% of the login's week, not 
 could find no picture for and nobody could draw is named in the log when it is kept ("with a
 plain card for ..."), which is the cue to draw it for the bank.
 
+### Drawn answers
+
+Some of the reels kept ready have their scenes drawn again, each as one big picture that shows its
+answer: a popcorn kernel cut open, the drop of water in it turning to steam until the shell splits
+(24 Dec 2026). Somebody who cannot read, with the sound off, should get the answer from it.
+
+- **Where they are.** `answers/draw/<name>.mjs` is the program that draws one: `draw(scene, t, px)`,
+  asked eight times a second of each line on a grid of 107 cells by 61
+  ([`answers/grid.mjs`](../answers/grid.mjs)). `npm run answers` writes each as data,
+  `answers/<name>.json`, which is a [`drawn` picture](scenes.md#ready-made-pictures) a scene.
+  Change the program and run that again, never the written file; `test/answers.test.js` asks.
+- **Where they go in.** As a reel is read to be watched (`Reels.reel`), scene by scene, by the exact
+  words said over it (`service/answers.mjs`), each timed to its recording, whoever reads it.
+  A scene said in other words, or in another language, keeps the picture it was made with. Nothing
+  in the store is changed, so taking an answer out of `answers/` puts the pictures before it back.
+  Whatever works on a reel's own scenes (made again simpler, a line changed, `get_reel`) has them
+  as they were written (`Reels.written`).
+- **What it weighs.** 50 to 85 KB a reel, where one of stages is 2, so what a page plays from (`play.json`) is
+  squeezed as it is sent, quickly (`squeezedNow` in `service/static.mjs`: 5 ms, as everybody else waits on it).
+- **Its video and its picture for a link.** A kept copy says which drawn answers its video was
+  filmed with (`FILMED_WITH` in `service/reels.mjs`). The first reel handed out after a change has
+  its own video made, and that takes the old one's place; a link's picture is drawn when it is asked for.
+- **What goes in.** Only one that wins a blind test against the pictures the reel has (at least six
+  readings of eight, on both questions: which tells the answer, and which is the better watch), and
+  whose facts have been read over apart from the drawing of it.
+
 ### A question somebody typed
 
 Where `PIXELREEL_READY=1`, a visitor's own question is kept the same way once its reel is
@@ -2691,8 +2717,8 @@ that page; another plan's page is closed first; and an account that pays is told
 second is ended and the owner emailed to give it back.
 
 **On the plans page**, `/plans` (`service/member.mjs`, `startPlans` in `site/js/till.js`), there only while the till is on: each plan
-at its price where its visitor is, for anybody to read; then what is about to be paid, when again, how to stop, and who is paid, before
-Pay. Somebody not signed in is asked to first, and goes on with the plan they chose; an address nobody has checked is checked
+at its price where its visitor is, for anybody to read; then, in the place of all that, two leaves off a calendar (`payingSays`): what is
+taken today and what is taken next, with how to stop, how to have it back and who is paid beside them, before Pay. Somebody not signed in is asked to first, and goes on with the plan they chose; an address nobody has checked is checked
 first, and `start` refuses it until it is. Every Get more now, and Get more reels, leads there, by a link, never by a panel that opens
 itself, and so do Prices at the foot of every page and the question of what it costs on How it works. Paid, they land on the home
 page, at the box they wanted more reels from, which says so (`#paid=yes`), with the question they were told no to beside a reel in

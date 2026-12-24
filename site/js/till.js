@@ -64,16 +64,26 @@ export const WHO_AT = '/terms#who';
 /** What a plan with an ending of its payer's own gives besides its reels (Door.ownOf). */
 export const OWN_FACTS = ['Your own name and logo at the end of your reels.', 'When it is busy, yours are made first.'];
 
-/** What a press of Pay for `plan` will do, line by line, before it is pressed: `pay` is what they pay already, if anything. */
-export function factsOf(plan, pay = null, { now = Date.now(), zone = pay?.zone } = {}) {
-  return [
-    `${reelsSay(plan.reels)} every month.`,
-    ...(plan.own ? OWN_FACTS : []),
-    pay ? `You pay ${plan.price} today, less what is left of this month's ${pay.price}.` : `${plan.price} today. Then ${plan.price} a month, from ${daySays(monthOn(now), zone)}.`,
-    ...(pay ? [] : ['You pay on the next page, with Stripe.']),   // moving up is paid there and then: its tick says from which card (sureSays)
-    'Stop any time, in one press. You keep the month you paid for.',
-    'Changed your mind? Email us in the first 14 days and you get it all back.'
-  ];
+/**
+ * What a press of Pay for `plan` will do, before it is pressed: `pay` is what they pay already, if anything. What they get
+ * (`title`), what is taken on each of the first two days (`days`, { on, price, gets }), and the rest a line each (`lines`).
+ * `today` is the sum taken today from somebody moving up, once it is known (Till.sum).
+ */
+export function payingSays(plan, pay = null, { now = Date.now(), zone = pay?.zone, today = null } = {}) {
+  return {
+    title: `${reelsSay(plan.reels)} a month`,
+    // somebody moving to another plan has a new month from today too (Till.start), and what is left of the old one taken off
+    days: [
+      { on: 'Today', price: today ?? plan.price, gets: pay ? `${today ? `${plan.price}, ` : ''}less what is left of this month's ${pay.price}` : reelsSay(plan.reels) },
+      { on: daySays(monthOn(now), zone), price: plan.price, gets: `${plan.reels} more` }
+    ],
+    lines: [
+      ...(plan.own ? OWN_FACTS : []),
+      `Then ${plan.price} each month for ${plan.name}, until you stop. One press stops it, and you keep the month you paid for.`,
+      'Changed your mind? Email us in the first 14 days and you get it all back.',
+      ...(pay ? [] : ['You pay on the next page, with Stripe. We never see your whole card number.'])   // moving up is paid there and then: its tick says from which card (sureSays)
+    ]
+  };
 }
 
 /**
@@ -262,6 +272,7 @@ export function startPlans(door) {
     account.hidden = !pay;
     card.hidden = !late;   // the one thing to press, then: Get more now leads here, and there was nothing to press for it (23 Dec 2026)
     $('plans-now').hidden = Boolean(pay) && pay.state !== 'on';   // what they have for good, said only of a plan that goes on
+    delete $('plans-now').dataset.styled;   // the script says now, and not the styles: with this left on it, hidden hides nothing
     // nothing for sale where they are, or nothing dearer than what they have: said, never left out without a word
     if (now.sold) says.textContent = `Paid plans are only in ${new Intl.ListFormat('en-GB').format(now.sold.map((place) => (/^United /.test(place) ? `the ${place}` : place)))} for now.`;
     else if (pay && pay.state !== 'on') says.textContent = paySays(pay);
@@ -304,7 +315,16 @@ export function startPlans(door) {
     sum = said;
     if (!sum.today) { $('till-sure-card').textContent = UNSUMMED; return; }
     [$('till-sure-says').textContent, $('till-sure-card').textContent] = sureSays(plan, sum);
+    paintStep(plan, sum.today);
     sure.disabled = false;
+  };
+
+  /** Writes the step before paying for `plan`: with what is taken `today`, once that is known. */
+  const paintStep = (plan, today = null) => {
+    const { title, days, lines } = payingSays(plan, paysNow(), { today }), a = (tag, textContent) => Object.assign(document.createElement(tag), { textContent });
+    $('till-title').textContent = title;
+    $('till-days').replaceChildren(...days.map(({ on, price, gets }) => { const day = a('li', ''); day.append(a('span', on), a('strong', price), a('p', gets)); return day; }));
+    $('till-facts').replaceChildren(...lines.map((line) => a('p', line)));
   };
 
   /** Shows the step before paying for `plan`, or, for none, the plans again. */
@@ -315,8 +335,7 @@ export function startPlans(door) {
     step.hidden = !plan;
     $('till-says').textContent = '';
     if (!plan) { askSure(null); from?.focus(); return; }
-    $('till-title').textContent = `${plan.name}: ${plan.price} a month`;
-    $('till-facts').replaceChildren(...factsOf(plan, paysNow()).map((line) => Object.assign(document.createElement('li'), { textContent: line })));
+    paintStep(plan);
     if ($('till-seller')) $('till-seller').textContent = `Sold by ${shown.seller.name}. ${shown.seller.email}`;   // else the way to who that is, in the terms
     go.textContent = `Pay ${plan.price} a month`;
     askSure(plan);

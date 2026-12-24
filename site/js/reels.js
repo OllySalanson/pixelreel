@@ -3,10 +3,20 @@
 import { reelFromData } from '../../src/format.js';
 import { checkedOf } from './checked.js';
 import { sentencesOf } from './follow.js';
+import { sad } from './gentle.js';
+import { readYou, youAs } from './looks.js';
+import { deviceStorage } from './stored.js';
 import { clipLookup, openingOf } from '../../src/reel.js';
 import { narrationMs, timeline } from '../../src/timing.js';
 
 const loading = new Map();
+
+/** What draws whoever is watching in reel `raw`: them, where they have said which one they are (which.js), unless its name or its first
+ * line says it is no moment to play (gentle.js; never a later line, which comes while it plays). Else null. */
+export const youIn = (raw) => (sad(`${raw?.title ?? ''} ${raw?.scenes?.[0]?.say ?? ''}`) ? null : youAs(readYou(deviceStorage())));
+
+/** Reel `raw` as whoever is watching has it: the person it calls You is them. Every reel the site plays is read by this. */
+export const readReel = (raw) => reelFromData(raw, { you: youIn(raw) });
 
 /**
  * A reel ready to play: { name, reel, clipFor, durations, line, opens }. `source` is the
@@ -16,7 +26,7 @@ const loading = new Map();
  */
 export function showOf(name, source, manifest, audioBase = '') {
   const raw = typeof source === 'string' ? JSON.parse(source) : source;
-  const reel = reelFromData(raw);
+  const reel = readReel(raw);
   const clipFor = clipLookup(manifest, audioBase);
   const durations = reel.scenes.map((s) => narrationMs(s, clipFor(s)));
   // the kind of picture the reel opens on, so the Play button can keep off a title's words
@@ -95,6 +105,16 @@ export function lengthWords(ms) {
   const s = Math.floor(ms / 1000);   // whole seconds, as the player's clock counts them, so a reel has one length everywhere
   if (s < 60) return `${s} seconds`;
   return `${Math.floor(s / 60)} minute${s >= 120 ? 's' : ''}${s % 60 ? ` ${s % 60}` : ''}`;
+}
+
+/**
+ * How long a reel is as somebody says it, for the key that plays it (player.js): "57 seconds", "1 minute", "90 seconds". Its clock
+ * beside that key gives the length to the second, and "Play 1 minute 3" read as if something were missing (24 Dec 2026).
+ */
+export function lengthSaid(ms) {
+  const s = Math.floor(ms / 1000), minutes = Math.round(s / 60);
+  if (s >= 75 && s < 105) return '90 seconds';
+  return s < 60 ? lengthWords(ms) : `${minutes} minute${minutes > 1 ? 's' : ''}`;
 }
 
 /**
@@ -293,6 +313,15 @@ export const SOUND_KEPT = 'pixelreel-sound';
 
 /** What a reel says before Play while the sound is off, in place of the words that promise sound (INTRO): as long, so it takes the same room. */
 export const HUSHED = 'The sound is off. Use Next and Back any time.';
+
+/**
+ * Words before Play that end on what Next and Back do, in two: what comes first, and that. On the page of a reel somebody was
+ * sent, those two keys are not there until it plays (site.css), nor is that sentence. Others come whole, with nothing after them.
+ */
+export function beforeKeys(line) {
+  const at = line.search(/ Use[ \u00a0]Next and Back/);
+  return at < 0 ? [line, ''] : [line.slice(0, at), line.slice(at)];
+}
 
 /** Whether the sound was switched off, the last time it was switched. */
 export function soundKeptOff(storage) {

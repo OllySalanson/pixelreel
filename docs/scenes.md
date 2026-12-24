@@ -275,6 +275,21 @@ stray space or letter pushes the rest of that row sideways.
 picture: { type: 'sprite', label: 'MY CAT', colours: { h: '#6b3e2e' }, rows: ['.h....h.', 'hhh..hhh', 'hkhhhhkh', 'hhhyyhhh', '.hhhhhh.'] }
 ```
 
+**drawn**: one big picture that fills the frame and changes from moment to moment as its line is
+read, for an answer that no thing or place in the library shows. It is 107 cells by 61, three
+picture pixels to a cell, and every cell is given, so it is written by a program that draws
+rather than by hand. `colours` is what it is drawn in (up to 88), `moments` the picture at each
+moment, evenly over the line, each only what has changed since the one before (`written()` in
+[`src/drawn.js`](../src/drawn.js) writes one from its cells), and `labels` up to 200
+`{ text, x, y, from, to }`: a few words, the cell they stand over, and the share of the line they
+are there for. `title` puts the reel's name over the top, for the scene a reel opens on. The last
+moment stays until the next scene, and is the one shown before Play and to anyone who has asked
+for less motion, so the whole answer must be in it.
+
+```js
+picture: { type: 'drawn', colours, moments: cells.map((now, i) => written(now, cells[i - 1])), labels: [{ text: 'Steam', x: 53, y: 20, from: 0.4 }] }
+```
+
 **stage**: something happening, not a sign for it. A `place`, up to six `things` standing in
 it, and up to six `moves` between them, each landing on the words the narrator says.
 
@@ -522,6 +537,7 @@ worked out from `t` moves in time with the narration and holds still when paused
 | --- | --- | --- |
 | `px.rect(colour, x, y, w, h)` | A filled rectangle. | `px.rect('#ffcc4d', 10, 10, 40, 20)` |
 | `px.sprite(rows, x, y, scale, flip, colours)` | Pixel art from rows of letters ([palette below](#sprite-letters)). `.` is see-through; `colours` adds letters of your own. | `px.sprite(['.hh.', 'hyyh'], 50, 50, 4, false, { h: '#6b3e2e' })` |
+| `px.grid(cells, cols, colours, x, y, size)` | A whole picture of square cells at once, each a place in `colours`, `cols` of them a row and `size` pixels a side. Give it the same `cells` while the picture is the same: they are painted once. | `px.grid(new Uint8Array([0, 1, 1, 0]), 2, ['#13203a', '#ffcc4d'], 100, 60, 40)` |
 | `px.text(str, x, y, size, colour, align, shadow)` | Text in the Orange Kid pixel font; `shadow` is a colour for a drop shadow. | `px.text('HELLO', 160, 20, 24, '#ffcc4d', 'center', '#1a1a1a')` |
 | `px.textW(str, size)` | How wide that text would be. | `const w = px.textW('HELLO', 24)` |
 | `px.ringed(text, x, y, size, colour, align, ring)` | Text with a dark line all round its letters, to be read on anything. | `px.ringed('Mum', 160, 150, 14, '#fdf6e3', 'center')` |
