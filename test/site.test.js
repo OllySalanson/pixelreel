@@ -707,6 +707,23 @@ describe('a page for each example reel', () => {
     }
   });
 
+  it('tells the example watched first as a story: somewhere, with somebody in it, and something that happens as it is said', () => {
+    // it was made before there was a stage: a word at a time on a dark screen, with a scene of empty cards, and eight made-up
+    // readers of eight would rather have watched the story (24 Dec 2026)
+    const { scenes } = JSON.parse(readFileSync(root(`reels/${FIRST_EXAMPLE}/reel.json`), 'utf8'));
+    const { clips } = JSON.parse(readFileSync(root(`reels/${FIRST_EXAMPLE}/audio/manifest.json`), 'utf8'));
+    for (const { title: scene, say, picture } of scenes) {
+      assert.equal(picture.type, 'stage', scene);
+      assert.ok(picture.things.some((thing) => thing.label === 'You' || thing.label === 'You, retired'), `${scene}: whose letter it is, is in it`);
+      assert.ok(picture.moves.length >= 2, `${scene}: things happen`);
+      const { seconds } = clips.find((clip) => clip.text === say);
+      // held still, what a thing was stands beside what it became: a crystal ball changed only for its label stood there twice
+      for (const move of picture.moves.filter(({ do: what }) => what === 'change')) assert.notEqual(move.what, picture.things.find(({ id }) => id === move.who).is, `${scene}: ${move.who} becomes something else`);
+      for (const move of picture.moves) assert.ok(say.includes(move.cue) && move.at >= 0 && move.at < seconds, `${scene}: "${move.cue}" is said, at ${move.at} of ${seconds}`);
+    }
+    assert.ok(new Set(scenes.map(({ picture }) => picture.place)).size >= 4, 'and it goes places');
+  });
+
   it('tells no example in words on a dark screen: somewhere, with things that happen as they are said', () => {
     // all six were made before there was a stage: lists and cards that stood empty for two seconds and more, and eight made-up
     // readers of eight would rather have watched each told as a story (24 Dec 2026)
