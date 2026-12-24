@@ -608,15 +608,17 @@ describe('the button that makes the reel, above a phone\'s keyboard', () => {
   });
   it('stands who to ring on the keyboard\'s edge while a danger is typed, as far as its number', () => {
     // two phones with their own keyboards, 24 Dec 2026: "my kitchen is on fire" was told nothing that showed on the smaller, as the button ended at 293 and the card began at 340 with 257 to see
-    const small = { top: 340, foot: 257, least: 72 }, big = { top: 370, foot: 471, least: 72 };
+    const small = { top: 340, foot: 257, line: 72 }, big = { top: 370, foot: 471, line: 72 };
     assert.equal(peekOf([102.4], 185), 111, 'three lines that end in "call 999", and a little air');
     assert.equal(riseOf({ ...small, peek: 111 }), 194, 'its number is whole above the keyboard');
     assert.equal(340 - 194 + 111, 257);
     assert.equal(riseOf({ ...big, peek: 111 }), 10, 'only as far as it must on a bigger one');
     assert.equal(riseOf({ ...big, top: 340, peek: 111 }), 0, 'and not at all where it shows already');
     assert.equal(peekOf([44, 96], 185), 104, 'Childline too, under "In danger now? Call 999"');
-    assert.equal(peekOf([44, 130], 185), 52, 'but not so that nothing is left of what they are writing');
-    assert.equal(riseOf({ top: 900, foot: 257, peek: 111, least: 700 }), 200, 'never over anything but the box it answers: a box further down the page keeps it');
+    assert.equal(peekOf([49, 120], 185), 128, 'on the smaller phone too');
+    assert.equal(peekOf([44, 140], 185), 52, 'but not so that nothing is left of what they are writing');
+    assert.equal(riseOf({ top: 300, foot: 130, peek: 80, line: 72 }), 250, 'on its side, with room for little else, the number still shows');
+    assert.equal(riseOf({ top: 900, foot: 257, peek: 111, line: 700 }), 0, 'never over anything but the box it answers: a box further down the page keeps it');
     assert.equal(riseOf({ ...small, peek: peekOf([], 185) }), 0, 'nobody to ring');
     assert.equal(riseOf(), 0);
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
@@ -923,7 +925,7 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     const parts = {}, heard = {};
     const part = (id) => ({
       id, value: '', placeholder: '', textContent: '', className: '', hidden: false, disabled: false, title: '', dataset: {}, style: {}, scrollTop: 0, scrollHeight: 40, offsetHeight: 40,
-      classList: { toggle() {} }, setAttribute() {}, hasAttribute: () => false, closest: () => null, querySelectorAll: () => [], getClientRects: () => [], ...holdsWords, append() {}, remove() {}, focus() { globalThis.document.activeElement = this; }, select() {}, scrollIntoView() {}, showModal() {}, close() {},
+      classList: { toggle() {} }, setAttribute() {}, hasAttribute: () => false, closest: () => null, querySelectorAll: () => [], getClientRects: () => [], getBoundingClientRect: () => ({ top: 0, bottom: 0, height: 0 }), ...holdsWords, append() {}, remove() {}, focus() { globalThis.document.activeElement = this; }, select() {}, scrollIntoView() {}, showModal() {}, close() {},
       addEventListener(type, fn) { (heard[`${id}:${type}`] ??= []).push(fn); }
     });
     for (const id of ['mynotes', 'mynotes-list', 'mynotes-add', 'mynotes-box', 'mynotes-mic', 'mynotes-make', 'mynotes-says', 'mynotes-file', 'mynotes-files', 'mynotes-check', 'account']) parts[id] = part(id);
@@ -935,7 +937,7 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     set('localStorage', storage());
     set('sessionStorage', globalThis.sessionStorage ?? storage());
     set('document', {
-      getElementById: (id) => parts[id] ?? (id.startsWith('account') ? (parts[id] = part(id)) : null), querySelectorAll: () => [], createElement: (tag) => part(tag),
+      getElementById: (id) => parts[id] ?? (id.startsWith('account') ? (parts[id] = part(id)) : null), querySelector: () => null, querySelectorAll: () => [], createElement: (tag) => part(tag),
       documentElement: { dataset: { door: '1x00000000000000000000AA' } }, addEventListener() {}, readyState: loaded ? 'complete' : 'interactive', body: parts.mynotes, activeElement: null,
       head: { append: () => setTimeout(() => { for (const fn of heard['script:error'] ?? []) fn(); }, 1) }   // Cloudflare's script, refused
     });
@@ -1574,7 +1576,7 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     // on the family's tablet it was all there for whoever opened Pixel Reel next (24 Dec 2026)
     const { startNotes } = await import('../site/js/notes.js'), page = doorHome();
     try {
-      const urgent = Object.assign(globalThis.document.createElement('p'), { hidden: true, getBoundingClientRect: () => ({ top: 0, bottom: 0 }) });   // over the box, for who to ring
+      const urgent = Object.assign(globalThis.document.createElement('p'), { hidden: true });   // over the box, for who to ring
       page.parts['mynotes-urgent'] = Object.assign(urgent, { ownerDocument: { ...globalThis.document, documentElement: { ...globalThis.document.documentElement, toggleAttribute() {} } } });
       startNotes('make', { first: true }).ready();
       const box = page.parts['mynotes-box'], type = async (words) => { box.value = words; for (const fn of page.heard['mynotes-box:input']) fn({}); await new Promise((done) => { setTimeout(done, 1700); }); };

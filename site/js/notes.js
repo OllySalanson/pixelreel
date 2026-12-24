@@ -769,13 +769,14 @@ export const clearOfKeyboard = ({ boxTop = 0, makeBottom = 0, viewTop = 0, viewH
  * How much of who to ring must show, from the top of its card: down to its first number, or to its second (Childline's, under "In danger now? Call 999") where that leaves the line being written
  * a good part of `room`. `feet` are how far down the card each number ends. 0 where it has none.
  */
-export const peekOf = ([first = 0, second = 0] = [], room = 0) => (first ? Math.ceil((second && second <= room * 0.6 ? second : first) + 8) : 0);
+export const peekOf = ([first = 0, second = 0] = [], room = 0) => (first ? Math.ceil((second && second <= room * 0.7 ? second : first) + 8) : 0);
 
 /**
  * How many pixels the card of who to ring comes up from its place under the button, so that its first `peek` pixels show over a phone's keyboard, or the foot of the screen (`foot`): 0 where they
- * do. `top` is where it stands by itself, and it never comes higher than `least`, the top of the line it answers. The rest of it stays behind the keyboard, and it goes back as the keyboard goes.
+ * do. `top` is where it stands by itself, and `line` the top of the line it answers: where that is further down the page than anybody can see, it stays with it. The rest of the card stays
+ * behind the keyboard, and it goes back as the keyboard goes. Nothing else holds it down: on a phone on its side there is hardly room for the number, and the number is what must show.
  */
-export const riseOf = ({ top = 0, peek = 0, foot = 0, least = 0 } = {}) => (peek ? Math.max(0, Math.min(Math.round(top + peek - foot), Math.round(top - least))) : 0);
+export const riseOf = ({ top = 0, peek = 0, foot = 0, line = 0 } = {}) => (peek && line < foot ? Math.max(0, Math.round(top + peek - foot)) : 0);
 
 /**
  * Whether what has the keyboard (`el`) takes typing or a paste itself, so the page leaves it
@@ -1088,17 +1089,17 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // from under the finger.
   let risen = 0, heldUntil = 0;
   const pane = box.closest?.('.mynotes');   // beside a reel on a laptop it is a column that scrolls by itself (site.css), and ends before the screen does
-  const footNow = () => Math.min(view ? view.offsetTop + view.height : innerHeight, pane && pane.scrollHeight > pane.clientHeight + 1 && getComputedStyle(pane).overflowY === 'auto' ? pane.getBoundingClientRect().bottom : Infinity);
+  const footNow = () => Math.min(view ? view.offsetTop + view.height : globalThis.innerHeight ?? Infinity, pane && pane.scrollHeight > pane.clientHeight + 1 && getComputedStyle(pane).overflowY === 'auto' ? pane.getBoundingClientRect().bottom : Infinity);
   /** The card as it stands by itself: its `top`, how much of it must show (`peek`), and the `foot` of what does show. Null while there is nobody to ring. */
   function cardNow() {
     if (!urgent || urgent.hidden) return null;
     const { top } = urgent.getBoundingClientRect(), foot = footNow();
-    return { top: top + risen, foot, peek: peekOf([...urgent.querySelectorAll('a[href^="tel:"]')].map((one) => one.getBoundingClientRect().bottom - top), foot - barFoot()) };
+    return { top: top + risen, foot, peek: peekOf([...urgent.querySelectorAll('.urgent-first a[href^="tel:"], .helplines > li:first-child a[href^="tel:"]')].map((one) => one.getBoundingClientRect().bottom - top), foot - barFoot()) };
   }
   function raise() {
     if (!urgent || Date.now() < heldUntil) return;
     const card = cardNow(), focused = document.activeElement;
-    let up = card ? riseOf({ ...card, least: Math.max(barFoot(), box.getBoundingClientRect().top) }) : 0;
+    let up = card ? riseOf({ ...card, line: box.getBoundingClientRect().top }) : 0;
     if (up && focused !== box && form.contains(focused) && focused.getBoundingClientRect().bottom > card.top - up) up = 0;   // never over what somebody has come to with Tab
     if (up === risen) return;
     risen = up;
