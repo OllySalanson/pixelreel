@@ -861,10 +861,11 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // the things to try, offered whatever is in the box, once a reel cannot be made of it (offerReady); and what the
   // visitor had in the box while one of them is picked over it, to come back when it is taken out again
   let offering = false, aside = left.length && below.length ? { ...keptAs(below, { first }), clipped: null } : null;
-  /** Puts what is in the box to one side, with anything there already; not a thing to try, which is on the page. */
-  const putAside = () => {
-    if (picked() || !(link || clipped || box.value.trim())) return;
-    aside = { ...keptAs([...given(), ...(aside ? notesOf(aside, { first }) : [])], { first }), clipped: clipped ?? aside?.clipped ?? null };
+  /** Puts what is in the box to one side, with anything there already, and the photo or PDF `clip` in it; not a thing to try, which is on the page. Words that show who to ring (`rang`) are kept nowhere there either (keep). */
+  const putAside = (clip = clipped) => {
+    if (picked() || !(link || clip || box.value.trim())) return;
+    lookNow();
+    aside = { ...keptAs([...given(), ...(aside ? notesOf(aside, { first }) : [])], { first }), clipped: clip ?? aside?.clipped ?? null, rang: ringing() || Boolean(aside?.rang) };
   };
   // once offering them, whether none of the things to try is kept for the visitor (offerOnly), and the service asked which are
   let noneReady = false, readyAsked = null;
@@ -897,9 +898,9 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // nor of what is typed under a reel that is on no list: no rule could know it for somebody's own trouble, as the reel over it does
   const film = document.querySelector?.('.watch-in'), unkept = () => ringing() || film?.dataset?.away !== undefined;
   const keep = () => {
-    const over = aside && !unkept() ? notesOf(aside, { first }) : [], tried = over.length && picked();
+    const over = aside && !aside.rang ? notesOf(aside, { first }) : [], tried = aside && picked();
     writeNotes(tab, id, unkept() ? [] : tried ? over : given());
-    writeNotes(tab, under, tried ? [] : over);
+    writeNotes(tab, under, unkept() || tried ? [] : over);
   };
   /**
    * The thing to try that was pressed, while it is all there is in the box: it stays where it was, ticked, and its words
@@ -1357,7 +1358,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       // what it was made from leaves the box, and is not there if this page is come back to; on the home page it waits
       // to one side until its reel is made, to come back if it is not (settleAsked)
       // (and what was put aside for a thing to try, which is the visitor's own: it is in the box when they come back)
-      const left = [...(aside ? notesOf(aside, { first }) : []), ...notesOf({ link, words: box.value }, { first })].filter((note) => !notes.includes(note)), leftClip = aside?.clipped ?? null;
+      const all = [...(aside ? notesOf(aside, { first }) : []), ...notesOf({ link, words: box.value }, { first })].filter((note) => !notes.includes(note)), leftClip = aside?.clipped ?? null;
+      const left = aside?.rang ? [] : all;   // what is kept of it, and is there if the page is come back to
       aside = null;
       writeNotes(tab, under, []);
       if (first) sentFirst(tab, answer.id, notes, left);
@@ -1365,8 +1367,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       // in sight until its reel's page is here, for nobody to type over: an empty box that said "One moment." looked as if the
       // question had been lost, straight after signing in to ask it (fresh eyes 10, 23 Dec 2026)
       box.readOnly = true;
-      const over = () => {
-        ({ link, words: box.value } = keptAs(left, { first }));
+      const over = (back) => {
+        ({ link, words: box.value } = keptAs(back, { first }));
         if (clip || leftClip) clipped = leftClip;
         box.readOnly = false;
         draw();
@@ -1376,8 +1378,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       if (joining) sayJoined(answer.id);
       try { askToPlay(sessionStorage, answer.id); } catch { /* a browser that keeps nothing: it waits for Play */ }   // Make it asked to see it: it plays as it comes (watch.js)
       // on the home page Reelie may have it, and chews while it is made (feed.js): the page stays, and the box is ready for something else
-      if (tellPage('boxbegun', answer)) { busy = false; says.textContent = ''; over(); return; }
-      addEventListener('pagehide', over, { once: true });
+      if (tellPage('boxbegun', answer)) { busy = false; says.textContent = ''; over(all); return; }
+      addEventListener('pagehide', () => over(left), { once: true });
       location.assign(answer.watch);
     } catch (err) {
       tellPage('boxunmade', err);
@@ -1524,6 +1526,13 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     }
     if (held.file) {
       const second = Boolean(clipped) && photos < 2;
+      if (andMake) {   // shared from a phone, it is a reel of its own: the words in the box wait to one side, as they do for a shared letter (makeFrom)
+        putAside(null);
+        link = null;
+        box.value = '';
+        keep();
+        grow();
+      }
       // what must be said of it, if anything must (`told`): said here, or by Reelie, where he has it (feed.js)
       const told = blurred.length ? [blurredSays(photos, blurred), ...(left.length ? [leftOutSays(left)] : [])].join(' ') : left.length ? leftOutSays(left) : second ? ONE_FILE_SAYS : '';
       clipped = { file: held.file, type: held.type, name: file.name ?? '', told, ...(photos > 1 ? { pages, photos } : { from: file, whole }), thumb: fileKindOf(held.type) === 'picture' ? await thumbOf(pages[0] ?? held.file) : null };
@@ -1540,8 +1549,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
         list.querySelector('.is-file')?.scrollIntoView({ block: 'nearest' });
         sightOf();   // and then what is said of it: on a phone that it was blurred, or that a letter's other side may go in too, was under the foot of the screen
       }
-      // something shared from a phone is a reel of its own: anything already in the box is not mixed into it. A blurred photo waits there
-      // instead, with what is said of it, so that no reel is spent on it unasked
+      // a blurred photo waits there instead, with what is said of it, so that no reel is spent on it unasked
       if (andMake && !blurred.length) makeFrom([], clipped, 'shared');
     } else {
       add(held.words, { andMake });

@@ -2362,7 +2362,7 @@ describe('something shared from a phone over other words in the box', () => {
     try {
       const { startNotes } = await import('../site/js/notes.js'), notes = startNotes('make', { first: true }), box = page.$('mynotes-box');
       notes.ready();
-      await work({ ...page, box, type: async (words) => { box.value = words; await box.tell('input'); }, share: async (words) => { notes.add(words, { andMake: true }); await settle(40); }, press: async () => { await page.$('mynotes-add').tell('submit'); await settle(40); } });
+      await work({ ...page, box, type: async (words) => { box.value = words; await box.tell('input'); }, share: async (words) => { notes.add(words, { andMake: true }); await settle(40); }, file: async (one) => { await notes.file(one, { andMake: true }); await settle(60); }, press: async () => { await page.$('mynotes-add').tell('submit'); await settle(40); } });
     } finally {
       for (const [name, was] of were) { if (was) Object.defineProperty(globalThis, name, was); else delete globalThis[name]; }
     }
@@ -2405,6 +2405,28 @@ describe('something shared from a phone over other words in the box', () => {
     });
   });
 
+  it('is so for a photo or a PDF too, whose words nobody typed', async () => {
+    const tab = {}, had = Object.getOwnPropertyDescriptor(globalThis, 'XMLHttpRequest'), bodies = [];
+    Object.defineProperty(globalThis, 'XMLHttpRequest', { configurable: true, writable: true, value: class { constructor() { this.upload = {}; } open() {} setRequestHeader() {} send(body) { bodies.push(JSON.parse(body)); this.onerror(); } } });
+    try {
+      await open(tab, lost, async ({ box, type, file, press }) => {
+        await type(OLD);
+        await file(new File([new TextEncoder().encode('%PDF-1.4\n')], 'knee.pdf', { type: 'application/pdf' }));
+        assert.equal(box.value, '');
+        await press();
+        assert.deepEqual(bodies.map(({ notes }) => notes ?? []), [[], []], 'the PDF alone, and pressed again it is still alone');
+      });
+      await open(tab, lost, async ({ box }) => { assert.equal(box.value, OLD, 'with the file gone from the tab, their words are in the box'); });
+      const told = {};
+      await open(told, lost, async ({ $, box, type, file }) => {
+        await type('my dad hits me');
+        await file(new File([new TextEncoder().encode('%PDF-1.4\n')], 'knee.pdf', { type: 'application/pdf' }));
+        assert.deepEqual([box.value, $('mynotes-urgent').hidden], ['', true]);
+      });
+      assert.doesNotMatch(JSON.stringify(told), /my dad/, 'words that show who to ring are kept nowhere, to one side too');
+    } finally { if (had) Object.defineProperty(globalThis, 'XMLHttpRequest', had); else delete globalThis.XMLHttpRequest; }
+  });
+
   // what was in the box was listened to, and not what was shared: a knee's reel was kept off their list for what somebody else had typed
   it('is what is listened to for who to ring, and not what was in the box', async () => {
     for (const [there, given, rings] of [[OLD, HURT, true], ['my dad hits me', LETTER, false]]) {
@@ -2413,6 +2435,9 @@ describe('something shared from a phone over other words in the box', () => {
         await share(given);
         assert.equal(!$('mynotes-urgent').hidden, rings, given);
       });
+      const tab = {};
+      await open(tab, made, async ({ type, share, tell, box }) => { await type(there); await share(given); tell('pagehide'); assert.equal(box.value, rings ? OLD : '', 'and none that shows who to ring is there to come back to'); });
+      assert.doesNotMatch(JSON.stringify(tab['pixelreel-notes:make'] ?? '') + JSON.stringify(tab['pixelreel-notes:make:under'] ?? ''), /my dad/i);
     }
   });
 });
