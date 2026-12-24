@@ -8,3 +8,13 @@ export const deviceStorage = () => reach('localStorage');
 
 /** This tab's, gone as it is closed, or null. */
 export const tabStorage = () => reach('sessionStorage');
+
+/** Where a device keeps which of the people whoever watches here said is them (looks.js): let go of as they sign out, with their words (unsent.js), as the next at a shared computer would be them. */
+export const YOU = 'pixelreel-you';
+
+/**
+ * As an account is signed out on a device, where it keeps a mark for each reel that was saved on it to play with no internet (letGoOf,
+ * kept.js); or whose the saved reels are that stay on it, as a phone's do (apart, together.js); and that they signed out on another
+ * device, for its pages to say so (sayElsewhere, door.js).
+ */
+export const KEPT_BEFORE = 'pixelreel-kept-before', STAYED = 'pixelreel-stayed', OUT_ELSEWHERE = 'pixelreel-out-elsewhere';

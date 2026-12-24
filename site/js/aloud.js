@@ -14,7 +14,7 @@ import { speechWatchdogMs } from '../../src/timing.js';
 /** What can be pressed to be read: the nearest of these round the press. */
 export const READABLE = 'h1, h2, h3, p, li, summary, dt, dd, figcaption';
 /** What is never read on a press: things that do something of their own when pressed, the players, and what is not for reading. */
-export const NOT_READ = 'a, button, input, textarea, select, label, canvas, .reel, dialog, .letter, [aria-hidden="true"]';
+export const NOT_READ = 'a, button, input, textarea, select, label, canvas, .reel, dialog, [aria-hidden="true"]';
 
 const BLOCKS = new Set(['H1', 'H2', 'H3', 'P', 'LI', 'DIV', 'SUMMARY', 'DT', 'DD', 'FIGCAPTION', 'UL', 'OL', 'DETAILS']);
 // what has no words to see, and what does something when pressed: a button's words are what it does, not something to read out with the words round it
@@ -120,12 +120,14 @@ export function voiceFor(voices, lang) {
  * it is `about`, and calls `onChange` as it comes to each, and `onSentence(about, n)` as
  * it begins sentence n of one (then `onSentence(null, -1)` at the end). The words go a sentence at a
  * time, since some browsers cut a long speech short, and all of them are handed over at
- * once, in the press that asked: a browser may refuse a voice that starts later.
- * `speech` is speechSynthesis, `Utterance` SpeechSynthesisUtterance, `rate()` the pace chosen.
+ * once, in the press that asked: a browser may refuse a voice that starts later. `repace()` is for when `rate()` may have changed.
+ * `speech` is speechSynthesis, `Utterance` SpeechSynthesisUtterance, `rate()` the pace chosen, and `lang()` the language of the page as
+ * it is pressed: a browser that translates the page changes it, and an English voice read out the Spanish (24 Dec 2026).
  */
-export function createAloud({ speech, Utterance, lang = 'en-GB', rate = () => 1, onChange = () => {}, onSentence = () => {}, timer = { set: (fn, ms) => setTimeout(fn, ms), clear: (id) => clearTimeout(id) } }) {
+export function createAloud({ speech, Utterance, lang = () => 'en-GB', rate = () => 1, onChange = () => {}, onSentence = () => {}, timer = { set: (fn, ms) => setTimeout(fn, ms), clear: (id) => clearTimeout(id) } }) {
   let turn = 0, about = null, watchdog = null;
   let saying = [];   // kept until they are said: a browser may throw away what nothing holds on to, and never say it has finished
+  let going = null;   // what it is saying: every line of it, which it has come to, the language, and the pace they were given at
   const over = (mine) => {
     if (mine !== turn || about === null) return;
     timer.clear(watchdog);
@@ -143,36 +145,46 @@ export function createAloud({ speech, Utterance, lang = 'en-GB', rate = () => 1,
     hushVoice();
     over(mine);
   };
-  const sayAll = (parts) => {
+  /** Hands the voice every one of `lines` from number `from` on, at the pace chosen now. */
+  const handOver = (lines, from, spoken) => {
+    const mine = ++turn, pace = rate(), voice = voiceFor(speech.getVoices?.() ?? [], spoken);
+    hushVoice();   // anything else the browser's voice was saying
+    going = { lines, at: from, spoken, pace };
+    saying = lines.slice(from).map(({ sentence, what, nth, first }, i, left) => {
+      const u = new Utterance(sentence);
+      if (voice) u.voice = voice;
+      u.lang = voice?.lang ?? spoken;
+      u.rate = 0.95 * pace;
+      // as the voice comes to the next part, that is what it is reading; and it says which sentence of it
+      u.onstart = () => {
+        if (mine !== turn || about === null) return;
+        going.at = from + i;
+        if (first && i > 0) { about = what; onChange(what); }
+        onSentence(what, nth);
+      };
+      u.onerror = () => over(mine);   // a voice that fails says no more
+      if (i === left.length - 1) u.onend = () => over(mine);
+      speech.speak(u);
+      return u;
+    });
+    // some browsers never say that the voice has finished: never leave it marked for ever
+    if (watchdog !== null) timer.clear(watchdog);
+    watchdog = timer.set(() => over(mine), speechWatchdogMs(lines.slice(from).map((line) => line.sentence).join(' ')) / pace);
+  };
+  const sayAll = (parts, spoken = lang()) => {
     stop();
-    const mine = ++turn, pace = rate(), voice = voiceFor(speech.getVoices?.() ?? [], lang);
     // each sentence, what it is part of, and whether it is the first of that part
     const lines = parts.flatMap(({ words, about: what }) => sentencesOf(words).map((sentence) => sentence.trim()).filter(Boolean).map((sentence, nth) => ({ sentence, what, nth, first: nth === 0 })));
     if (!lines.length) return;
     about = lines[0].what;
     onChange(about);
-    hushVoice();   // anything else the browser's voice was saying
-    saying = lines.map(({ sentence, what, nth, first }, i) => {
-      const u = new Utterance(sentence);
-      if (voice) u.voice = voice;
-      u.lang = voice?.lang ?? lang;
-      u.rate = 0.95 * pace;
-      // as the voice comes to the next part, that is what it is reading; and it says which sentence of it
-      u.onstart = () => {
-        if (mine !== turn || about === null) return;
-        if (first && i > 0) { about = what; onChange(what); }
-        onSentence(what, nth);
-      };
-      u.onerror = () => over(mine);   // a voice that fails says no more
-      if (i === lines.length - 1) u.onend = () => over(mine);
-      speech.speak(u);
-      return u;
-    });
-    // some browsers never say that the voice has finished: never leave it marked for ever
-    watchdog = timer.set(() => over(mine), speechWatchdogMs(lines.map((line) => line.sentence).join(' ')) / pace);
+    handOver(lines, 0, spoken);
   };
-  const say = (words, what) => sayAll([{ words, about: what }]);
-  return { say, sayAll, stop, get about() { return about; }, get sentences() { return saying.length; } };
+  // A pace chosen while it reads is taken up at once, as a player takes it up. A voice handed its words keeps the rate it was
+  // given with them, so the sentence it is in is said again from its start, and the rest of them after it, at the new one.
+  const repace = () => { if (about !== null && rate() !== going.pace) handOver(going.lines, going.at, going.spoken); };
+  const say = (words, what, spoken) => sayAll([{ words, about: what }], spoken);
+  return { say, sayAll, stop, repace, get about() { return about; }, get sentences() { return saying.length; } };
 }
 
 export function startAloud() {
@@ -203,7 +215,7 @@ export function startAloud() {
     marks.set('aloud', new window.Highlight(range));
   };
   const aloud = createAloud({
-    speech, Utterance, lang: root.lang || 'en-GB', rate: () => rateOf(root.dataset.pace), onSentence: mark,
+    speech, Utterance, lang: () => root.lang || 'en-GB', rate: () => rateOf(root.dataset.pace), onSentence: mark,
     onChange: (block) => {
       for (const was of document.querySelectorAll('.is-aloud')) was.classList.remove('is-aloud');
       if (block === null && wholePage) { wholePage = false; label(); }
@@ -235,11 +247,12 @@ export function startAloud() {
     aloud.say(found.words, found.block);
   });
   // Choosing it, in Easier reading or with a button on the page, says so aloud, so it is plain
-  // at once that it works; switching it off stops it. (A choice is always a press.)
+  // at once that it works; switching it off stops it. (A choice is always a press.) Any other choice stops nothing: with this
+  // one off, as it is for most, bigger letters or Slower chosen while the page was being read stopped it dead (24 Dec 2026)
   let was = on();
   addEventListener('comfort', () => {
     const now = on();
-    if (now && !was) { hush(); aloud.say('On. Press any words to hear them.', 'the choice'); } else if (!now) aloud.stop();
+    if (now && !was) { hush(); aloud.say('On. Press any words to hear them.', 'the choice', 'en-GB'); } else if (was && !now) aloud.stop(); else aloud.repace();
     was = now;
   });
   addEventListener('pagehide', () => speech.cancel());   // a voice left talking carries on into the next page

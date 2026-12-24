@@ -1,7 +1,7 @@
 // Make it right here: working out what someone has given the page to explain (typed,
 // pasted, dropped or chosen) and what to send the service for it. Nothing here touches the
 // page, so Node can test it, and the service reads its limits from here too (service/try.mjs).
-import { wordsOfDocument } from './pagewords.js';
+import { raisedIn, wordsOfDocument } from './pagewords.js';
 
 /** The most a visitor may type as a request: a link, or a few words. */
 export const ABOUT_MAX = 600;
@@ -22,13 +22,13 @@ export const CHAIN_MAX = 8;
  * What the box's line says while nothing is in it: for a first reel (the home page, and beside a
  * reel for whoever was sent it), anything at all; beside a reel for whoever made it, more about it.
  */
-export const BOX_ASKS = { first: 'A link, a question, anything', next: 'A question about it' };
+export const BOX_ASKS = { first: 'A question, a letter, a link', next: 'A question about it' };
 
 /**
- * What the tick-box under the home page's box says, before the name of the reel it would carry on, for a few minutes after a
- * reel made on this device was watched (moreAbout in notes.js; notesHtml in service/site.mjs).
+ * What the tick-box under the home page's box says for a few minutes after a reel made on this device was watched, and never which:
+ * the next to use the device would read it (moreAbout in notes.js; notesHtml in service/site.mjs).
  */
-export const MORE_SAYS = 'Ask more about';
+export const MORE_SAYS = 'Ask more about your last reel';
 
 /** The biggest PDF, in bytes. How much of it Claude will read is counted in the service (service/writer.mjs). A Word document may be as big, and its words are held to TEXT_MAX (service/try.mjs). */
 export const PDF_MAX = 10 * 1024 * 1024;
@@ -58,6 +58,27 @@ export function shrunkSize(width, height) {
   const long = Math.max(width, height), short = Math.min(width, height);
   const scale = long >= 2 * short ? Math.min(1, LONG_ACROSS / short, Math.sqrt(LONG_PIXELS / (width * height))) : Math.min(1, PICTURE_SIDE / long);
   return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)) };
+}
+
+/** The most photos read as one: the pages of a letter, both sides of two sheets. */
+export const PHOTOS_MOST = 4;
+
+/**
+ * How photos `sizes`, [{ width, height }], are laid one under the other to be read as one long picture (joinPictures in maker.js):
+ * { width, height, pages: [{ at, height }] }, every one as wide as the rest, no wider than a long picture is kept and no more
+ * pixels in all (LONG_ACROSS, LONG_PIXELS). The service cuts it into pieces to be read, as it does a phone's scroll capture.
+ */
+export function joinedSize(sizes) {
+  const across = Math.min(LONG_ACROSS, Math.max(...sizes.map((one) => one.width)));
+  const tall = sizes.reduce((sum, one) => sum + (one.height * across) / one.width, 0);
+  const width = Math.max(1, Math.floor(across * Math.min(1, Math.sqrt(LONG_PIXELS / (across * tall)))));
+  let at = 0;
+  const pages = sizes.map((one) => {
+    const page = { at, height: Math.max(1, Math.floor((one.height * width) / one.width)) };
+    at += page.height;
+    return page;
+  });
+  return { width, height: at, pages };
 }
 
 /** What is said of a box with nothing in it to explain: empty, or only marks with no letter, number or emoji in them ("???"). */
@@ -158,11 +179,32 @@ export const UNREAD_SAYS = [SAYS.video, SAYS.closed, SAYS.pdfLink];
 export const fewWords = (words) => String(words ?? '').trim().length <= ABOUT_MAX && !String(words ?? '').trim().includes('\n');
 
 /**
+ * `link` as it stood in a sentence, without the full stop, comma or bracket that is the sentence's own. A closing bracket the link opened itself
+ * stays: shared from a phone, Wikipedia's Mercury_(planet) lost its last letter, and its page would not load (24 Dec 2026).
+ */
+function linkAlone(link) {
+  const many = (one) => link.split(one).length - 1, over = { ')': many(')') - many('('), ']': many(']') - many('[') };   // how many close that never opened
+  let end = link.length;
+  for (; end > 0; end -= 1) {
+    const last = link[end - 1];
+    if (last in over ? (over[last] -= 1) < 0 : !/[.,;:!?'"]/.test(last)) break;
+  }
+  return link.slice(0, end);
+}
+
+const LINKS = /(https?:\/\/|\bwww\.)[^\s<>"]+/gi;
+
+/** The web addresses in some words, in the order they come. */
+export const linksAmong = (words) => (String(words ?? '').match(LINKS) ?? []).map(linkAlone);
+
+/** What is left of some words with the web addresses in them, and what stood round those, taken out. */
+export const besideLinks = (words) => String(words ?? '').replace(LINKS, (link) => ` ${link.slice(linkAlone(link).length)}`).replace(/\s+/g, ' ').trim();
+
+/**
  * What to say of the first web address in some words that Pixel Reel cannot read (linkSays),
  * or null: for a few words, every address in which is read.
  */
-export const linksSay = (words) => linkSays(words) ?? (String(words ?? '').match(/(https?:\/\/|\bwww\.)\S+/gi) ?? [])
-  .map((link) => linkSays(link.replace(/[.,;:!?)\]'"]+$/, ''))).find(Boolean) ?? null;
+export const linksSay = (words) => linkSays(words) ?? linksAmong(words).map((link) => linkSays(link)).find(Boolean) ?? null;
 
 /**
  * What the box says when everyone together has made as many reels as they may today (PIXELREEL_TRIES_PER_DAY, or a
@@ -267,6 +309,12 @@ export const RELOAD_SAYS = 'Pixel Reel has changed since this page was opened. R
 
 /** True for words that are a web address and nothing else. */
 export const isLink = (words) => /^(https?:\/\/|www\.)\S+$/i.test(words.trim());
+
+/** The most letters a link may be, given beside a reel: one out of a shop's or a newsletter's email has its tracking on the end, and stands in the box as one short line. */
+export const LINK_MAX = 2000;
+
+/** Whether `note` is no longer than one beside a reel may be: NOTE_MAX letters, or LINK_MAX for a link alone, which "600 letters at most" was said of with nothing there to shorten (24 Dec 2026). */
+export const noteFits = (note) => note.length <= NOTE_MAX || (note.length <= LINK_MAX && isLink(note));
 
 /** The most a headline may run to, for a link copied with its headline to be taken as the link alone. */
 export const TITLE_MAX = 200;
@@ -375,19 +423,25 @@ export function pageWords(html, parse = (page) => new DOMParser().parseFromStrin
   return words;
 }
 
+/** True for a file that says it is a picture. */
+export const isPhoto = (file) => /^image\//.test(file?.type ?? '');
+
 /**
  * What was dropped or pasted, from the browser's DataTransfer: { file }, { words } or null.
  * A file wins over words (a dragged picture brings both), unless `words` says otherwise: a
  * spreadsheet or a letter copied from its own program brings a picture of itself along with
- * its words, and the words are what was meant. A link wins over the words round it. A reel
- * takes one file: of several, the first is given, and `left` names the rest, to say they did
- * not go in (two pages of a letter dropped together, odd-data hunt F4, 18 Dec 2026).
+ * its words, and the words are what was meant. A link wins over the words round it. Photos given together are the pages of
+ * one thing (a letter's two sides): the first is `file`, and those after it `more`, up to PHOTOS_MOST in all. A reel takes
+ * one document, or those photos: the names of the rest are in `left`, to say they did not go in (odd-data hunt F4, 18 Dec 2026).
  */
 export function givenFrom(transfer, { words: wordsFirst = false } = {}) {
-  const [file, ...more] = transfer?.files ?? [];
+  const [file, ...rest] = transfer?.files ?? [], photos = Boolean(file) && [file, ...rest].every(isPhoto);
   const link = (transfer?.getData('text/uri-list') ?? '').split(/\r?\n/).find((line) => line && !line.startsWith('#'));
-  const words = (link || transfer?.getData('text/plain') || '').trim();
-  if (file && !(wordsFirst && words)) return more.length ? { file, left: more.map((one) => one.name ?? '') } : { file };
+  const words = link ? link.trim() : raisedIn((transfer?.getData('text/plain') ?? '').trim(), transfer?.getData('text/html') ?? '');
+  if (file && !(wordsFirst && words)) {
+    const more = photos ? rest.slice(0, PHOTOS_MOST - 1) : [], left = rest.slice(more.length).map((one) => one.name ?? '');
+    return { file, ...(more.length ? { more } : {}), ...(left.length ? { left } : {}) };
+  }
   return words ? { words } : null;
 }
 

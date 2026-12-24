@@ -73,13 +73,13 @@ describe('a reel in another website\'s frame', () => {
 
   it('holds only the player, with its buttons off till its script has the reel, and the way to Pixel Reel', () => {
     const html = embedPage('https://pixelreel.pro', { id: 'abcdefghijklmnopqrstuv', title: 'Fish & chips', lang: 'fr' });
-    assert.match(html, /<title>Fish &amp; chips - Pixel Reel<\/title>/);
+    assert.match(html, /<title>Pixel Reel<\/title>/);
     assert.match(html, /<main class="embed-in" id="embed" data-embed="abcdefghijklmnopqrstuv" data-at="\/r\/abcdefghijklmnopqrstuv">/);
     assert.match(html, /<p class="reel-title" lang="fr">Fish &amp; chips<\/p>/);
     assert.match(html, /<button class="reel-play" type="button" disabled>/);
     assert.match(html, /<a href="https:\/\/pixelreel\.pro\/" target="_blank" rel="noopener">/);
     assert.match(html, /<script type="module" src="\/v\/[\w-]{12}\/site\/js\/embed\.js"><\/script>/);
-    assert.match(html, /<link rel="modulepreload" href="\/v\/[\w-]{12}\/site\/js\/player\.js">/);
+    assert.match(html, /<link rel="ahead" href="\/v\/[\w-]{12}\/site\/js\/player\.js">/);
     assert.doesNotMatch(html, /\{\{|main\.js|bottle|data-count|top-nav|mynotes/, 'nothing else of the site: no bar, no box, no counting');
   });
 });
@@ -109,7 +109,7 @@ describe('the frame over HTTP', () => {
     assert.equal(framed.headers.get('x-robots-tag'), 'noindex, nofollow');
     const html = await framed.text();
     assert.match(html, new RegExp(`data-embed="${id}"`));
-    assert.match(html, /<title>Tea - Pixel Reel<\/title>/);
+    assert.match(html, /<title>Pixel Reel<\/title>/);
     assert.match(html, /href="https:\/\/reels\.example\/" target="_blank"/);
     assert.doesNotMatch(html, /data-count/, 'a visit to another website is not counted');
     const own = await fetch(`${at}/r/${id}`);
@@ -125,6 +125,16 @@ describe('the frame over HTTP', () => {
     assert.equal(gone.status, 404);
     assert.equal(gone.headers.get('content-security-policy'), EMBED_POLICY);
     assert.match(await gone.text(), /data-embed="AAAAAAAAAAAAAAAAAAAAAA"/);
+  });
+
+  it('has it in Send it\'s panel alone under a reel made of somebody\'s own letter, from the first, and under a question\'s or a page\'s as before', async () => {
+    const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
+    assert.match(css, /\n\.watch-in\[data-own-paper\] > \.watch-foot > \.row > button\[data-website\] \{ display: none !important; \}/);
+    for (const [what, own] of [['picture', true], ['document', true], ['writing', true], ['question', false], ['page', false], [null, false]]) {
+      const begun = await reels.begin('Your reel', what ? { from: { what } } : {}), html = await (await fetch(`${at}/r/${begun.id}`)).text();
+      assert.equal(/id="watch"[^>]* data-own-paper/.test(html), own, String(what));
+      assert.match(html, /<button type="button" data-send-by="website" hidden>/, 'the panel has it still');
+    }
   });
 
   it('keeps Put it on my website out of sight while the reel is made', async () => {

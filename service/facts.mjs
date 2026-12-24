@@ -11,7 +11,7 @@
 import { isDeepStrictEqual } from 'node:util';
 import Anthropic from '@anthropic-ai/sdk';
 import { REEL_FORMAT, reelFromData } from '../src/format.js';
-import { reworded, shownOn } from '../src/line.js';
+import { recued, reworded, shownOn } from '../src/line.js';
 import { ReelError } from '../src/reel.js';
 import { addedUsage, AN_HOUR, keptSays, keptToHand, tokensIn } from './cached.mjs';
 import { askWhole, cents4, centsOf } from './costs.mjs';
@@ -167,6 +167,45 @@ const THEIR_OWN = `
 
 The source is somebody's own words, for other people to be told: a notice, an offer, a policy, a note. Whoever watches takes the reel for their word, and they can be held to it. So in this reel a line is wrong as well where it adds what they did not write, however likely, true or kind: a reason, a promise, a condition or an exception, something to do, a reminder to ask somebody, how often a thing happens, which of it matters most, or that something is open or can be done now. Never for saying what they wrote more simply, more warmly, once more or in other words, for saying what a word means, or for a greeting. To mend it, take out only what was added and keep the rest word for word; where nothing would be left of the line, say in it what the source says of that.`;
 
+/**
+ * And of money that a paper only asks for: a school's letter asked for a voluntary £14, and its reel ended "return the form and pay by 1 June" (24 Dec 2026). "Voluntary"
+ * was said once, aloud, in the middle, so each line and caption is judged as it is met: by itself, and the last one most of all.
+ */
+const ONLY_ASKED = `So is any line, title or caption that has them pay, give, buy, join or send something back where the source only asks, invites, suggests or offers it (voluntary, optional, a suggested amount, "we would be grateful", "if you wish"), and does not say, there and then, that it is up to them. Judge each by itself, as a caption is read alone and the last scene is what gets done: that another scene says it is voluntary does not mend it, and a caption with only the amount and the day reads as a bill. To mend it, put in the fewest words that say they can choose. What the source says is owed (a bill, a fine, rent, tax, a fee for something they have taken) stays exactly as firm as it is, with its day.`;
+
+/**
+ * And whose "must" it is. A private parking firm's letter said "you must tell us who was driving", and the reel said it in its own voice, as if it were the law (24 Dec 2026): the law only
+ * has such a firm invite the keeper to say (Protection of Freedoms Act 2012, Schedule 4, paragraphs 8 and 9). A letter's reel is held to the letter, so nothing else here would find it.
+ */
+const WHOSE_MUST = `So is any line, title or caption that says as a plain fact, in the reel's own voice, what a private sender only demands, claims or threatens: a parking firm, a landlord or an agent, a debt collector, a solicitor writing for somebody, an employer, a shop, a club, a school or a company. "You must tell them who was driving" and "you have to be out by Friday" are its words, not the law's. To mend it, put in the fewest words that say whose they are ("They say you must tell them who was driving", "Your landlord wants you out by Friday"), and nothing of whether the money is owed. A sentence that says of such a threat that the law does not let the sender do it by itself ("a private debt collector can't make you let them in", "most renters can only be made to leave by a court"), or that sends them to Citizens Advice or Shelter, is not in the source and is right to be there: where it is so in law, it is not wrong, and is never taken out. What a court, the police, a council, HMRC, the DVLA or the benefits office requires, and a bill for something they have had, stay exactly as firm as they are.`;
+
+/**
+ * And who is speaking. The writer is told never to say "we" for whoever sent a letter (SENT_THEM in writer.mjs), and still a gym's letter became "we'll take one more payment", and a
+ * bank's "if you want to leave us" (24 Dec 2026). Somebody who has not read it takes "we" for the narrator, or for Pixel Reel.
+ */
+const NEVER_WE = `So is any line, title or caption that speaks as whoever sent it: "we", "us" or "our" for the sender ("we'll take one more payment", "our standard rate", "thank you for telling us"). The narrator is no part of the firm, the office or the school, and is telling a friend what its letter says. To mend it, say "they", "them" or "their", or the sender's name where nobody has said it yet, and change nothing else. Leave "we" for people in general, and words that a sign or a speech bubble in the picture says.`;
+
+/**
+ * And of a reel of a letter somebody was sent (`sent` in what it was given: writeChecked in writer.mjs), which is short, and acted on in place of the letter. A
+ * shorter one lost "if you have paid in the last few days, ignore this", and said a charge "goes up to" what it "may" go up to (24 Dec 2026), and
+ * neither look says a word of what is left out of any other reel.
+ */
+const SENT_THERE = `
+
+The source is a letter, a notice or a form that somebody was sent, and whoever watches will act on the reel in place of reading it. So in this reel two things more are wrong. One is a line that is surer than the source ("goes up" or "will" where it says "may", "can" or "could", "must" where it says "should"), or that has lost the "if", "unless", "only" or "up to" it hangs on. ${ONLY_ASKED} ${WHOSE_MUST} ${NEVER_WE} The other is something left out: something in the source that the reel says nowhere, in no line and no caption, and that they would be hurt by not knowing:
+- a day or a number of days they have to act by, what it is counted from, or that it has to have arrived by then, and how long the bank or the post takes;
+- an amount they may have to pay, with what is added to it, a lower one and when it ends, a higher one and when it comes;
+- who can ignore it, need not pay or do it, or answers it another way;
+- help for somebody who cannot pay or cannot come, who needs an interpreter, large print or help with the form, or who gets worse or cannot wait: who gives it, how to get it, and how soon to ask;
+- a right to question it, challenge it, refuse, appeal or be heard, and what paying does to it;
+- where each form or payment goes, what they must turn up to, and what spoils it (not signed, cash in the post);
+- what happens if they do nothing, the worst of it too.
+One that is only named ("the letter also covers urgent care") is left out all the same, as nobody could act on it. Look for these in the source first, one at a time, and only then in the reel.
+Give such a one the kind "missing", the scene it belongs in, nothing in "claim", and in "truth" what the source says. To mend it, add to that scene's line the fewest plain words that say it, as surely as the source does, and keep the rest of the line word for word. Nothing else that is left out is wrong: not ways to pay, opening hours, how a form is filled in, data protection or which law it is under. A line that reads out a phone number, a web address, an email, a postal address or a reference number is wrong too: say in its place that it is on the screen, and put it in that scene's caption. Give one entry a scene, with all that is mended in it.`;
+
+/** What both looks are told as well, for whose words the source is, or nothing. */
+const whoseSource = (given) => (given?.own ? THEIR_OWN : given?.sent ? SENT_THERE : '');
+
 /** A reel's words, as a check is given them: a scene a line, with the words on its picture (`shows`) for whoever may mend them. */
 const wordsOf = (raw, { shows = false } = {}) => `The reel, "${raw.title}":\n${raw.scenes.map((s, i) => JSON.stringify({ scene: i + 1, title: s.title, caption: s.caption, say: s.say, ...(shows && s.picture ? { shows: shownOn(s.picture) } : {}) })).join(',\n')}`;
 
@@ -185,9 +224,11 @@ function alike(a, b) {
  * out of the reply, the whole line with that sentence in the place of the one it is most like. A mend now and then came back so.
  * One that is only sentences the line had already takes the others out (until 23 Dec 2026 they were put back, and the voice went on saying them).
  * In a reel of somebody's `own` words whatever stays is kept word for word (THEIR_OWN), so one like none of them is the whole line, said anew.
+ * In one of a letter somebody was `sent`, words that are like none of the line are what it had left out (SENT_THERE), and go after it.
  */
-export function wholeLine(was, mended, own = false) {
+export function wholeLine(was, mended, { own = false, sent = false } = {}) {
   const before = sentences(was), after = sentences(mended);
+  if (sent && alike(was, mended) < 0.2) return `${was} ${mended}`;
   if (after.length >= before.length || plain(mended).length >= plain(was).length * 0.75) return mended;
   const had = before.map((sentence) => plain(sentence).join(' '));
   if (after.length && after.every((sentence) => had.includes(plain(sentence).join(' ')))) return mended;   // each was there already, word for word, so what it mended is the rest: that is taken out
@@ -206,14 +247,14 @@ export function wholeLine(was, mended, own = false) {
  * So does a caption or a title that now sends somebody there as its line does: one said "ring 111" where its line said to call 999, and could
  * not be put right, as "ring 111" was lost (23 Dec 2026).
  */
-export function mendsOf(raw, lines, { held = false, own = false, emergency = '' } = {}) {
+export function mendsOf(raw, lines, { held = false, own = false, sent = false, emergency = '' } = {}) {
   const words = [], refused = [], warnings = [];
   for (const line of lines) {
     const was = raw.scenes[line.scene - 1], mend = {};
     for (const part of ['title', 'caption', 'say']) {
       const given = typeof line[part] === 'string' ? line[part].replace(/\s+/g, ' ').replaceAll('\u2014', '-').trim() : '';
       if (!given || given === was[part]) continue;
-      const whole = part === 'say' ? wholeLine(was.say ?? was.caption ?? '', given, own) : given;
+      const whole = part === 'say' ? wholeLine(was.say ?? was.caption ?? '', given, { own, sent }) : given;
       if (whole && whole !== was[part]) mend[part] = whole;
     }
     const seen = shownOn(was.picture), shows = Object.entries(line.shows && typeof line.shows === 'object' ? line.shows : {}).filter(([old, now]) => seen.includes(old) && typeof now === 'string' && now !== old);
@@ -263,8 +304,8 @@ export const withWords = (raw, words) => ({
   scenes: raw.scenes.map((scene, i) => {
     const { shows = null, ...mend } = words.find((one) => one.scene === i + 1) ?? {};
     delete mend.scene;
-    const picture = shows && scene.picture ? { picture: reworded(scene.picture, (each) => (Object.hasOwn(shows, each) ? shows[each] || null : each)) } : {};
-    return { ...scene, ...mend, ...picture };
+    const picture = shows && scene.picture ? reworded(scene.picture, (each) => (Object.hasOwn(shows, each) ? shows[each] || null : each)) : scene.picture;
+    return { ...scene, ...mend, ...(picture ? { picture: mend.say ? recued(picture, scene.say ?? scene.caption ?? '', mend.say) : picture } : {}) };
   })
 });
 
@@ -333,12 +374,12 @@ export function createFactCheck({ client = new Anthropic({ timeout: 45_000, maxR
         if (!Array.isArray(reply.lines)) throw new Error('its reply had no lines');
         return { ...reply, lines: reply.lines.filter((line) => Number.isInteger(line?.scene) && line.scene >= 1 && line.scene <= raw.scenes.length) };
       };
-      const questioned = (await ask(model, effort, source ? SOURCE_FINDER : FINDER, wordsOf(raw), source && given.own ? THEIR_OWN : '')).lines.filter((line) => line.kind !== 'loose');
+      const questioned = (await ask(model, effort, source ? SOURCE_FINDER : FINDER, wordsOf(raw), source ? whoseSource(given) : '')).lines.filter((line) => line.kind !== 'loose');
       const reply = await ask(mender, menderEffort, source ? SOURCE_MENDER : MENDER, wordsOf(raw, { shows: true }), `\n\n${questioned.length
-        ? `The lines questioned:\n${questioned.map((line) => `- scene ${line.scene}: "${line.claim}". The checker says: ${line.truth}`).join('\n')}`
-        : 'The checker questioned nothing.'}${source && given.own ? THEIR_OWN : ''}${taught ? `\n\nIts end says, in one line, what it taught: "${taught}". Only where that line says something you mended, add "taught" to your reply: the same line, put right.` : ''}${language ? `\n\nThe reel is in ${language}: whatever you mend stays in ${language}.` : ''}`);
+        ? `The lines questioned:\n${questioned.map((line) => (line.kind === 'missing' ? `- scene ${line.scene}: the checker says this is left out: ${line.truth}` : `- scene ${line.scene}: "${line.claim}". The checker says: ${line.truth}`)).join('\n')}`
+        : 'The checker questioned nothing.'}${source ? whoseSource(given) : ''}${taught ? `\n\nIts end says, in one line, what it taught: "${taught}". Only where that line says something you mended, add "taught" to your reply: the same line, put right.` : ''}${language ? `\n\nThe reel is in ${language}: whatever you mend stays in ${language}.` : ''}`);
       const emergency = source ? '' : openingFrom(reply.emergency);
-      const { words: mends, refused, warnings } = mendsOf(raw, reply.lines.filter((line) => line.wrong === true), { held: Boolean(source), own: Boolean(source && given.own), emergency });
+      const { words: mends, refused, warnings } = mendsOf(raw, reply.lines.filter((line) => line.wrong === true), { held: Boolean(source), own: Boolean(source && given.own), sent: Boolean(source && given.sent), emergency });
       const words = emergency ? openingOn(emergency, raw, mends) : mends;
       log(`facts: ${id} ${source ? 'held to what it was made from, ' : ''}${emergency ? 'an emergency, ' : ''}${questioned.length} questioned, ${words.length} mended${words.length ? ` (scene ${words.map((one) => one.scene).join(', ')})` : ''}${refused.length ? `, and the mend of ${refused.length} would not do${warnings.length ? `, as ${warnings.length === 1 ? 'a warning' : `${warnings.length} warnings`} would have gone` : ''}, so it is not taken as checked` : ''}; ${((now() - began) / 1000).toFixed(1)} s, ${tokensIn(took)} tokens in, ${took.output_tokens} out (${model}, ${mender})${keptSays(took)}, ${cents.toFixed(2)} cents`);
       return { words, refused: refused.length, taught: words.length && typeof reply.taught === 'string' ? reply.taught : null, questioned: questioned.length, cents: cents4(cents) };

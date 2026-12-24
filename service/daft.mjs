@@ -29,7 +29,8 @@ ${flaps}
     </div>`;
 }
 
-const drawingOf = (shelf, name) => {
+/** A picture of the bank's by its name, as a page draws it, or null for one of the player's own. */
+export const drawingOf = (shelf, name) => {
   for (const { pictures } of shelf.groups) if (Object.hasOwn(pictures, name)) { const { rows, colours } = pictures[name]; return { rows, ...(colours ? { colours } : {}) }; }
   return null;   // the player's own
 };

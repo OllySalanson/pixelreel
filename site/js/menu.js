@@ -35,7 +35,7 @@ export function lineUpRows(list) {
   list.classList.remove('words-under');
   const under = (row) => {
     const [picture, words] = [row.firstElementChild, row.querySelector(':scope > span:last-child')];
-    if (!picture || !words || picture === words) return false;
+    if (row.hidden || !picture || !words || picture === words) return false;
     return words.getBoundingClientRect().top >= picture.getBoundingClientRect().bottom;   // measured as boxes: the picture is drawn (an svg), with no offsetTop
   };
   if ([...list.children].some(under)) list.classList.add('words-under');
@@ -51,20 +51,28 @@ export function lineUnderHead(dialog) {
   if (head) dialog.addEventListener('scroll', () => head.toggleAttribute('data-under', dialog.scrollTop > 0), { passive: true });
 }
 
+/** How far off the screen the page's own way to make one goes, in pixels, before the bar has one: more than a second row of the bar, which is what threw the page about. */
+const GAP = 96;
+
 /**
  * Make a reel, in the bar, there only while nothing on the screen says it already (`data-make` on <html>: site.css): not
  * while the page's box is in sight, nor a button of the page's own that leads to it. It joins as they go off the screen, and
- * goes as they come back. Until this has looked, the pages that begin with one (home and Your reels) have it out of sight.
+ * goes as they come back. Between the two is a gap (GAP), where it stays as it was, so that nothing that moves the page a little can
+ * turn it round and round (24 Dec 2026). Until this has looked, the pages that begin with one (home and Your reels) have it out of sight.
  */
 export function startMakeKey(page = document) {
   const root = page.documentElement, ways = page.querySelectorAll('main .mynotes, main .used-now, main a.btn[href="/#make"]');
   if (!ways.length || !globalThis.IntersectionObserver) { root.dataset.make = 'bar'; return; }
-  const seen = new Set(), bar = Math.round(page.querySelector('header.top')?.getBoundingClientRect().height ?? 0);
-  const look = new IntersectionObserver((all) => {
-    for (const { target, isIntersecting } of all) if (isIntersecting) seen.add(target); else seen.delete(target);
-    root.dataset.make = seen.size ? 'page' : 'bar';
-  }, { rootMargin: `-${bar}px 0px 0px` });
-  for (const way of ways) look.observe(way);
+  const seen = new Set(), near = new Set(), bar = Math.round(page.querySelector('header.top')?.getBoundingClientRect().height ?? 0);
+  const look = (which, rootMargin) => {
+    const watch = new IntersectionObserver((all) => {
+      for (const { target, isIntersecting } of all) if (isIntersecting) which.add(target); else which.delete(target);
+      if (seen.size) root.dataset.make = 'page'; else if (!near.size || !root.dataset.make) root.dataset.make = 'bar';
+    }, { rootMargin });
+    for (const way of ways) watch.observe(way);
+  };
+  look(near, `${GAP - bar}px 0px ${GAP}px`);
+  look(seen, `-${bar}px 0px 0px`);
 }
 
 /**

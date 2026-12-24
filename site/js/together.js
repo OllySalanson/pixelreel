@@ -3,7 +3,7 @@
 // taken off. door.js brings this in only for somebody signed in: with no account, the list never leaves the device.
 // The top half touches no page: the service puts two lists together by the same rule.
 import { MINE_KEPT, MINE_LEARNT, MINE_TOGETHER, MINE_WITH, readMine, readWith, tidyGone, tidyMine, trimMine, writeMine, WRITING_TITLE } from './mine.js';
-import { deviceStorage } from './stored.js';
+import { deviceStorage, KEPT_BEFORE, STAYED } from './stored.js';
 import { claimWords, forgetWords } from './unsent.js';
 
 /** The most reels somebody made that are kept with their account, the newest: the rest stay on the device they were made on. */
@@ -25,7 +25,7 @@ function asOne(a, b) {
   const [last, other] = lately(b) > lately(a) ? [b, a] : [a, b], named = (b.named ?? 0) > (a.named ?? 0) ? b : a;
   return tidyMine({
     id: a.id, title: last.title === WRITING_TITLE ? other.title : last.title, name: named.name || a.name || b.name, named: named.named,
-    key: a.key || b.key, made: Math.max(a.made, b.made), seen: Math.max(a.seen, b.seen)
+    key: a.key || b.key, made: Math.max(a.made, b.made), seen: Math.max(a.seen, b.seen), kept: Boolean(a.kept || b.kept)
   });
 }
 
@@ -52,10 +52,10 @@ export function newsFor(theirs, both) {
   return { reels: both.reels.filter((reel) => had.get(reel.id) !== JSON.stringify(reel)), gone: both.gone.filter(({ id, at }) => off.get(id) !== at) };
 }
 
-/** Whether the list here has anything the account has not been told, or it is time to ask it again. */
-export function dueTogether(storage, now = Date.now()) {
+/** Whether the list here has anything the account has not been told, it is time to ask it again, or it is another's than who is signed in, where that is known (`whose`, as GET /account says it). */
+export function dueTogether(storage, now = Date.now(), whose = null) {
   const { of, ids, gone, at } = readWith(storage);
-  if (!of || gone.length || now - at >= AGAIN_MS || at > now) return true;
+  if (!of || (whose && whose !== of) || gone.length || now - at >= AGAIN_MS || at > now) return true;
   return readMine(storage).some((reel) => !ids.includes(reel.id) || Math.max(lately(reel), reel.named ?? 0) > at);
 }
 
@@ -65,9 +65,10 @@ const keepWith = (storage, kept) => { try { storage.setItem(MINE_WITH, JSON.stri
  * Makes the list here and the one with the account signed in to the same, and says whether the one here changed. What was on
  * this device before anybody signed in joins their account; what an account signed in here before this one brought goes first.
  * Asked while anything changes here, that is not lost: the list is read again before it is written. Throws where the service
- * cannot be asked, with nothing changed: the next page asks again. `ask` is fetch, or a stand-in.
+ * cannot be asked, with nothing changed: the next page asks again. `ask` is fetch, or a stand-in, and `goes(id)` is told each reel
+ * that left the list here as another's, or as taken off on another device: any copy of it kept to play with no internet goes too.
  */
-export async function keepTogether(storage, { ask = globalThis.fetch, now = Date.now } = {}) {
+export async function keepTogether(storage, { ask = globalThis.fetch, now = Date.now, goes = () => {} } = {}) {
   const from = async (body = null) => {
     const res = await ask('/account/reels', body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' });
     if (!res.ok) throw new Error(`the account's reels: ${res.status}`);
@@ -75,10 +76,10 @@ export async function keepTogether(storage, { ask = globalThis.fetch, now = Date
   };
   const at = now();
   let theirs = await from();
-  const before = JSON.stringify(readMine(storage));
-  const kept = readWith(storage);
-  if (kept.of && kept.of !== theirs.of) { takeOff(storage, kept); forgetWords(storage, { theirs: true }); }
-  claimWords(storage);
+  const had = readMine(storage), before = JSON.stringify(had);
+  const kept = readWith(storage), last = kept.of ? kept : stayedHere(storage), another = Boolean(last.of && last.of !== theirs.of);
+  if (another) { takeOff(storage, last); forgetWords(storage, { theirs: true }); }
+  claimWords();
   const here = () => ({ reels: readMine(storage), gone: readWith(storage).gone });
   const news = newsFor(theirs, together(theirs, here()));
   while (news.reels.length || news.gone.length) theirs = await from({ reels: news.reels.splice(0, AT_A_TIME), gone: news.gone.splice(0, AT_A_TIME) });
@@ -87,6 +88,8 @@ export async function keepTogether(storage, { ask = globalThis.fetch, now = Date
   const mine = [...both.reels, ...now2.reels.filter((reel) => reel.key && !both.reels.some(({ id }) => id === reel.id) && !both.gone.some(({ id }) => id === reel.id))];
   if (JSON.stringify(mine) !== before) writeMine(storage, mine);
   keepWith(storage, { of: theirs.of, ids: theirs.reels.map(({ id }) => id).filter((id) => mine.some((reel) => reel.id === id)), gone: now2.gone.filter(({ id }) => !told.has(id)), at });
+  try { storage.removeItem(STAYED); } catch { /* nothing is kept here */ }
+  for (const { id } of had) if ((told.has(id) || (another && last.ids.includes(id))) && !mine.some((reel) => reel.id === id)) goes(id);
   const changed = JSON.stringify(readMine(storage)) !== before;
   if (changed) say();
   return changed;
@@ -98,6 +101,15 @@ const say = () => {
   globalThis.dispatchEvent?.(new Event(MINE_TOGETHER));
 };
 
+/** The saved reels that stayed here as their account was signed out somewhere else (apart): { of, ids }, or neither where there are none. */
+function stayedHere(storage) {
+  try {
+    const { of, ids } = JSON.parse(storage.getItem(STAYED) ?? '{}');
+    if (typeof of === 'string' && Array.isArray(ids)) return { of, ids };
+  } catch { /* as if there were none */ }
+  return { of: '', ids: [] };
+}
+
 /** Takes the reels `kept` with an account off the list here, and forgets whose they were. */
 function takeOff(storage, kept) {
   writeMine(storage, readMine(storage).filter((reel) => !kept.ids.includes(reel.id)));
@@ -107,13 +119,19 @@ function takeOff(storage, kept) {
 /**
  * As somebody signs out: the reels their account has leave this device, so the next person on it never sees them, and never has
  * them join an account of their own. Any the account has not got stay, as they are nowhere else. As an account is closed
- * (`closed`) they all stay, as it has them no longer. Gives back the ids of those that went.
+ * (`closed`) they all stay, as it has them no longer. On a phone signed out from somewhere else, those saved on it `stay`, to be found and
+ * played, but not deleted: a film saved for a flight was gone once its owner had signed out of a library's computer, which signs out every
+ * device (24 Dec 2026). They go as another account signs in (keepTogether). Gives back the ids of those that went.
  */
-export function apart(storage, { closed = false } = {}) {
+export function apart(storage, { closed = false, stay = [] } = {}) {
   const kept = readWith(storage), had = new Set(readMine(storage).map(({ id }) => id));
-  if (closed) { try { storage.removeItem(MINE_WITH); } catch { /* nothing is kept here */ } return []; }
-  takeOff(storage, kept);
-  const left = kept.ids.filter((id) => had.has(id));
+  if (closed) { try { storage.removeItem(MINE_WITH); storage.removeItem(KEPT_BEFORE); } catch { /* nothing is kept here */ } return []; }
+  const stays = kept.ids.filter((id) => had.has(id) && stay.includes(id)), left = kept.ids.filter((id) => had.has(id) && !stay.includes(id));
+  takeOff(storage, { ...kept, ids: left });
+  if (stays.length) {
+    writeMine(storage, readMine(storage).map((reel) => (stays.includes(reel.id) ? { ...reel, key: '' } : reel)));
+    try { storage.setItem(STAYED, JSON.stringify({ of: kept.of, ids: stays })); } catch { /* nothing is kept here */ }
+  }
   if (left.length) say();
   return left;
 }
@@ -126,31 +144,43 @@ const LAST_WORD_MS = 3000;
 
 let on = false, heard = false, asking = null, soon = 0;
 
+/** Lets go of the copy of a reel kept here (kept.js, which only a page can bring in, and the service reads this file too). */
+const goes = (id) => import('./kept.js').then(({ forgetReel }) => forgetReel(id)).catch(() => { /* none is kept here */ });
+
+let again = null;
+
+/** What was saved here to play with no internet, before the account signed in was signed out here, is saved here again (keepAgain, kept.js). */
+function savedAgain(storage) {
+  try { if (again || !storage.getItem(KEPT_BEFORE)) return; } catch { return; }
+  const { of, ids } = readWith(storage);
+  if (of) again = import('./kept.js').then(({ keepAgain }) => keepAgain({ of, ids }, { storage, still: () => readWith(storage).of === of })).catch(() => { /* on the next page */ }).finally(() => { again = null; });
+}
+
 /** Asks the account now, if there is anything to say or it is time to; one ask at a time. */
-function askNow(storage) {
+function askNow(storage, whose = null) {
   clearTimeout(soon);
-  if (!on || asking || !dueTogether(storage)) return asking ?? Promise.resolve(false);
-  asking = keepTogether(storage).catch(() => false).finally(() => { asking = null; });
+  if (!on || asking || !dueTogether(storage, Date.now(), whose)) return asking ?? Promise.resolve(false);
+  asking = keepTogether(storage, { goes }).catch(() => false).finally(() => { asking = null; });
   return asking;
 }
 
-/** From now on this page keeps the list here and the one with the account signed in to the same (door.js, as it learns somebody is signed in). */
-export function startTogether(storage = deviceStorage()) {
+/** From now on this page keeps the list here and the one with the account signed in to the same (door.js, as it learns somebody is signed in, and `whose` account it is). */
+export function startTogether(whose = null, storage = deviceStorage()) {
   if (!storage) return Promise.resolve(false);   // a browser that keeps nothing has no list
   on = true;
   if (!heard) {
     heard = true;
     document.addEventListener(MINE_KEPT, () => { clearTimeout(soon); if (on) soon = setTimeout(askNow, SOON_MS, storage); });
   }
-  return askNow(storage);
+  return askNow(storage, whose).then((changed) => { savedAgain(storage); return changed; });
 }
 
 /** Before somebody signs out: the account is told of anything it has not got, if it can be soon. */
 export const lastWord = (storage = deviceStorage()) => (storage ? Promise.race([askNow(storage), new Promise((done) => setTimeout(done, LAST_WORD_MS))]) : Promise.resolve());
 
-/** Somebody has signed out here, or closed their account (`closed`): apart, and nothing more is asked. Gives back the ids of the reels that left this device. */
-export function endTogether({ closed = false } = {}, storage = deviceStorage()) {
+/** Somebody has been signed out here, or closed their account (`closed`): apart, but for the reels that `stay`, and nothing more is asked. Gives back the ids of the reels that left this device. */
+export function endTogether({ closed = false, stay = [] } = {}, storage = deviceStorage()) {
   on = false;
   clearTimeout(soon);
-  return storage ? apart(storage, { closed }) : [];
+  return storage ? apart(storage, { closed, stay }) : [];
 }

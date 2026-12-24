@@ -6,7 +6,7 @@
 // own address, as only one that comes in by the front counts; and it ends it once the work is done. In the week to 23 December
 // 2026 the site was paid for for 123 hours, and had a request open for an hour and a quarter of them.
 //
-// Off unless PIXELREEL_KEEP_AWAKE=1, and then nothing here does anything. It makes no difference to a visitor, nor to a service
+// Off unless PIXELREEL_KEEP_AWAKE=1, and then all it does is tell a copy that has it on, and asks, that another has its place. It makes no difference to a visitor, nor to a service
 // whose processor is never stopped. It is for a service with one copy at most (docs/deploy.md): with more, the request may reach another.
 //
 // It never holds on for ever. Each request ends by itself within LONGEST_MS; a piece of work still going after MOST_MS
@@ -107,8 +107,10 @@ export class KeepAwake {
    * other request open, waits a moment to be sent until one of ours is: else the processor could stop before it had begun.
    */
   answer(req, res, answer) {
-    if (!this.on) return answer(req, res);
-    if (new URL(req.url, 'http://localhost').pathname === AWAKE_PATH) return this.#take(req, res);
+    const own = new URL(req.url, 'http://localhost').pathname === AWAKE_PATH;
+    // off, it holds nothing, but says to a copy of the release before that asks, which may have been on, that another has its place
+    if (!this.on) return own && req.headers['x-reel-awake-copy'] ? this.#take(req, res) : answer(req, res);
+    if (own) return this.#take(req, res);
     this.asked = this.now();
     this.answers.add(res);
     const end = res.end;

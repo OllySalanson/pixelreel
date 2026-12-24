@@ -31,9 +31,9 @@ const isSound = (path) => /^\/reels\/[a-z0-9-]+\/audio\/[A-Za-z0-9_-]+\.mp3$/.te
 /** Something of a made reel's: its page, what its player asks the service for, or a recording. Gives [, id, which]. */
 const reelFile = (path) => /^\/r\/([A-Za-z0-9_-]{16,64})(?:\/(play\.json|end\.png|audio\/[A-Za-z0-9_.-]{1,64}\.mp3))?$/.exec(path);
 
-/** One of the files a page loads: styles, scripts, fonts, pictures, and the reels the site plays. Not video, which is large. */
+/** One of the files a page loads: styles, scripts, fonts, pictures, the reels the site plays, and what the picture bank's page has shown. Not video, which is large. */
 const isFile = (path) => /^\/(?:site|src|fonts)\/[A-Za-z0-9._/-]+\.(?:css|js|woff2|png|jpg|webp|svg|ico|webmanifest|mp3)$/.test(path) || versionOf(path) ||
-  /^\/reels\/[a-z0-9-]+\/(?:reel|audio\/manifest)\.json$/.test(path) || path === '/favicon.ico';
+  /^\/reels\/[a-z0-9-]+\/(?:reel|audio\/manifest)\.json$/.test(path) || /^\/bank\/[a-z-]+\.json$/.test(path) || path === '/favicon.ico';
 
 /** The version in the address of a script or styles, `/v/<version>/site/js/main.js`, or null: what is there never changes. */
 const versionOf = (path) => /^\/v\/([A-Za-z0-9_-]{12})\/[A-Za-z0-9._/-]+\.(?:css|js)$/.exec(path)?.[1] ?? null;
@@ -120,7 +120,9 @@ async function file(event, path) {
 /** A page: fresh if it can be, the kept copy if not, and the "not online" page if it was never kept. */
 async function page(event, path) {
   // the browser may have started asking for the page while this was waking up
-  const asked = Promise.resolve(event.preloadResponse).then((early) => early ?? fetch(event.request));
+  const asked = Promise.resolve(event.preloadResponse).then((early) => early ?? fetch(event.request)), reel = reelFile(path)?.[1];
+  // a deleted reel's page says so, and never asks for its play.json: told "No reel here", its friend's phone kept it, and played it with no internet (24 Dec 2026)
+  if (reel) event.waitUntil(asked.then((res) => (res.status === 404 ? forgetReel(reel) : null), () => { /* not reached, so nothing is known of it */ }));
   try {
     const cache = await caches.open(PAGES), kept = await cache.match(path);
     // one from before scripts had a version in their address would have those of now from a slow service, so it is waited past, however slow
@@ -129,7 +131,7 @@ async function page(event, path) {
     const late = async () => { const now = await cache.match(path); if (now) await keepNamed(cache, await now.text()); };
     return await freshOrKept(event, path, asked, { wait, late });
   } catch {
-    const kept = reelFile(path) && (await keptReel(path));   // a reel that was kept still has its page
+    const kept = reel && (await keptReel(path));   // a reel that was kept still has its page
     return kept ?? (await (await caches.open(PAGES)).match(OFFLINE)) ?? Response.error();
   }
 }
@@ -243,12 +245,13 @@ async function keepPage(path, must = false) {
  */
 async function share(request) {
   const cache = await caches.open(SHARED);
-  await Promise.all([cache.delete('/shared/words'), cache.delete('/shared/file')]);   // one thing at a time: the newest
-  const form = await request.formData(), file = form.get('file');
+  for (const { url } of await cache.keys()) await cache.delete(new URL(url).pathname);   // one thing at a time: the newest
+  const form = await request.formData(), files = form.getAll('file').filter((file) => typeof file !== 'string' && file.size);
   const said = Object.fromEntries(['title', 'text', 'url'].map((name) => [name, typeof form.get(name) === 'string' ? form.get(name) : '']));
   await cache.put('/shared/words', new Response(JSON.stringify(said), { headers: { 'content-type': 'application/json' } }));
-  if (file && typeof file !== 'string' && file.size) {
-    await cache.put('/shared/file', new Response(file, { headers: { 'content-type': file.type || 'application/octet-stream', 'x-file-name': encodeURIComponent(file.name ?? '') } }));
+  // several photos shared together are the pages of one letter: /shared/file, then /shared/file-2 and on, in the order they came
+  for (const [i, file] of files.entries()) {
+    await cache.put(`/shared/file${i ? `-${i + 1}` : ''}`, new Response(file, { headers: { 'content-type': file.type || 'application/octet-stream', 'x-file-name': encodeURIComponent(file.name ?? '') } }));
   }
   return Response.redirect(new URL('/?shared#make', self.location.origin), 303);
 }

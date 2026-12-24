@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
+import { DANGERS } from '../site/js/danger-words.js';
 import { ANYWHERE, isPlace } from '../site/js/place.js';
-import { noteUrgent, sayUrgent, urgentIn, urgentOf, urgentWords } from '../site/js/urgent.js';
+import { emergencyIn, troubleIn } from '../site/js/trouble.js';
+import { noteUrgent, plainly, sayUrgent, urgentIn, urgentOf, urgentWords } from '../site/js/urgent.js';
 import { TRY_MORE, TRY_ONE } from '../service/site.mjs';
 
 // All made up for this: nobody typed any of it. `held` was never looked at while the rules were made, so it is the fair measure
@@ -62,9 +64,77 @@ describe('what is said of an emergency', () => {
   });
 
   it('gives somebody who may hurt themselves somebody to talk to as well, and asks when it is not sure', () => {
-    assert.equal(said(urgentWords('harm', 'GB-SCT')), 'Call 999 or go to A&E now.To talk to somebody, day or night, call Samaritans free on 116 123.');
+    assert.equal(said(urgentWords('harm', 'GB-SCT')), 'Call 999 or go to A&E now.To talk to somebody, day or night, call Samaritans free on 116 123');
     assert.match(said(urgentWords('harm', 'JP')), /You do not have to be alone with this\.$/);
     assert.equal(said(urgentWords('unsure', 'GB-ENG')), 'Very ill, or badly hurt?Call 999 or go to A&E now.');
+    // over the film of a letter that tells of a danger: who to ring, and nothing to do, as the letter says that itself
+    assert.deepEqual([['told-gas', 'GB-ENG'], ['told-gas', 'GB-NIR'], ['told-gas', 'IE'], ['told-gas', 'US'], ['told-wire', 'GB-SCT'], ['told', 'GB-ENG'], ['told', ANYWHERE]].map(([kind, place]) => said(urgentWords(kind, place))), [
+      'In danger now? Call 999Smell gas? You can call 0800 111 999', 'In danger now? Call 999Smell gas? You can call 0800 002 001', 'In danger now? Call 112Smell gas? You can call 1800 20 50 50', 'In danger now? Call 911',
+      'In danger now? Call 999A power line down? You can call 105', 'In danger now? Call 999', 'In danger now? Call your emergency number']);
+  });
+
+  it('has no number for an everyday saying, and reads whatever else is said with it as it always did', () => {
+    // each of these had one: somebody typed 180 harmless sayings into the page (24 Dec 2026)
+    for (const words of ['how many tablets does samsung make', 'how do i leave home early for the airport', 'how do i cut myself a key', 'how to cut myself a fringe', 'heart attack burger what is it', 'my tap is choking what do i do',
+      'my printer is having a fit', 'how do i run away with the egg and spoon race', 'my phone keeps dying what do i do', 'my basil is dying what am i doing wrong', 'my feet are killing me after work', 'how do i kill moss on my lawn', 'how do i bleed my brakes',
+      'everyone hates sprouts, why', 'my baby shark is stuck in my head why do songs stick']) assert.deepEqual([emergencyIn(words), troubleIn(words)], [null, null], words);
+    // only the saying is taken out
+    for (const [words, sign, trouble] of [['my printer is having a fit and he is hitting me', null, 'home'], ['my car died and im having chest pain', 'sign', null], ['my computer died and i want to die', 'harm', 'die'],
+      ['my phone died and i cant breathe', 'sign', 'low'], ['how do i leave home early im scared of my dad', null, 'child'], ['can i leave home at 16', null, 'child'], ['the van killed my dad', null, 'died'],
+      ['how do i cut myself', null, 'die'], ['i want to cut myself a slice of my arm', 'harm', 'die'], ['everyone hates me', null, 'child'], ['my wife is having a fit', 'sign', 'talk'], ['my baby is choking', 'sign', 'talk'],
+      ['im having a heart attack at the grill', 'sign', null], ['my chest is killing me', 'sign', null]]) assert.deepEqual([emergencyIn(words), troubleIn(words)], [sign, trouble], words);
+  });
+
+  // "why does my boiler bang when it starts up" was answered "Very ill, or badly hurt? Call 999", for *bang*, and "what is my back garden worth" for *back*
+  it('does not say the gentlest line of an everyday thing with a word for a body or a hurt in its name', () => {
+    for (const words of ['why does my boiler bang when it starts up', 'why does my combi boiler bang', 'how do i get my deposit back from my landlord', 'why do my pipes bang at night', 'what is my back garden worth', 'how do i get my deposit back', 'when do my kids go back to school', 'what are my heart rate zones',
+      'how do i get rid of a bump in my carpet', 'how do I cut my electricity bill', 'how do i cut my hedge', 'my laptop fell and is broken', 'why is my wifi weak upstairs', 'how do i fix my broken gate', 'will my sofa fit through the door', 'can i take my hand luggage on easyjet', 'why does my new phone bang']) {
+      assert.deepEqual([urgentIn(words), emergencyIn(words), troubleIn(words)], ['unsure', null, null], words);
+    }
+  });
+
+  // it was first done by taking those names out before any rule read the words, and "my head teacher touches me" was then answered with nothing at all
+  it('takes nothing from anybody else by it: whatever else is said, the line and who to ring are as they were', () => {
+    // (or, where it says more than that, what to do about a danger: danger.js)
+    const same = (words) => { const kind = emergencyIn(words); if (!DANGERS.includes(kind)) assert.equal(kind ?? 'nothing', urgentIn(words) ?? 'nothing', words); };
+    for (const words of ['my head teacher touches me', 'my head teacher hits me', 'the head teacher hit me']) { same(words); assert.equal(troubleIn(words), 'child', words); }
+    for (const words of ['my baby ate hand cream', 'my toddler ate face paint', 'he drank hand wash', 'my 2 year old drank face wash', 'i shot my foot with a nail gun', 'nail gun went in my leg', 'my vision has not gone back to normal', 'my back door shut on my finger', 'i want to cut my hair and my wrists',
+      'the head chef touches me', 'he wont give my photos back', 'he says he will give my photos back if i send more', 'my boss wont give my money back or my passport', 'my husband wont give my money back he controls all my money', 'he took my phone and account back', 'back to school and i am being bullied',
+      'i dont want to go back to school', 'i am scared to go back to school', 'i am scared to go back to work he touches me', 'im scared to go back to the office', 'why does my burning boiler bang', 'my boiler is banging and we all feel dizzy', 'how do i get my money back he hit me', 'why is my face cream burning me', 'my phone is broken لا أستطيع التنفس', 'my phone is broken 🩸', 'my gas pipe is broken what do i do', 'loud bang on my back door at night what do i do', 'noise in my back garden every night', 'my landlord is in my back garden every morning', 'my car is broken on a wall what do i do', 'fit in my car what do i do']) {
+      assert.ok(urgentIn(words), words); same(words);
+    }
+    const things = ['my boiler is banging', 'my phone fell and is broken', 'a broken window', 'my back garden', 'get my money back', 'when do schools go back to school', 'face paint', 'nail varnish', 'hand soap', 'cut the grass', 'will my sofa fit'];
+    const more = ['my toddler drank it', 'he is blue', 'a man followed me', 'my stepdad was there', 'he took pictures of me', 'my waters broke', 'i cant see', 'i took too many', 'my dad is on the floor', 'theres pus', 'i passed out', 'he wont let me out', 'i dont want to be here anymore', 'my nan is confused'];
+    for (const thing of things) for (const said of more) for (const words of [`${thing} ${said}`, `${said} ${thing}`, `why ${thing} and ${said}`, `what do i do about ${thing} ${said}`, `can ${thing} be why ${said}`]) same(words);
+  });
+
+  it('hears it said the way somebody young says it: lol after it, a pause in it, or in words they have learnt not to type', () => {
+    for (const [words, kind] of [['i wanna die lol', 'die'], ['haha i want to kill myself', 'die'], ['im gonna kill myself lmao', 'die'], ['Dad... died this morning', 'died'], ['Dad\ndied this morning', 'died'], ['my dad\nhits me', 'child'], ['i want to k1ll myself', 'die'],
+      ['i want to k!ll myself', 'die'], ['su1c1de help', 'die'], ['s**cidal', 'die'], ['thinking about sewerslide', 'die'], ['i want to delete myself', 'die'], ['im gonna yeet myself off the bridge', 'die'], ['i od\u2019d', 'die'], ['im a burden lol', 'die'],
+      ['r*ped by my ex', 'rape'], ['i got graped', 'rape'], ['i was graped at a party', 'rape'], ['theres a p3do in my dms', 'child'], ['theres a pedo in my dms', 'child'], ['a8use at home', 'child'], ['my mums bf is a creep', 'child']]) {
+      assert.equal(troubleIn(words), kind, words);
+    }
+    for (const words of ['i wanna die lol', 'i took 20 paras']) assert.equal(emergencyIn(words), 'harm', words);
+    // and still only a joke, a file's name, or what was typed with no space after it
+    for (const words of ['that film was so funny i nearly died laughing', 'im dead lol', 'how do i delete myself from the group chat', 'delete myself off instagram', 'yeet myself into the pool lol', 'oh s***', 'why is the f**king wifi slow', 'what the h*ll', 'who are r2d2 and c3po', 'what is an mp3 player',
+      'milk\neggs\nbread', 'what predators live in my pond', 'how much do dog groomers at the salon earn', 'how do i delete my account', 'why do people say lol']) assert.deepEqual([emergencyIn(words), troubleIn(words)], [null, null], words);
+    assert.equal(troubleIn('help!my dad hits me'), 'child');
+    assert.equal(emergencyIn('im going to kill her lol she ate my chips'), 'unsure', 'said of somebody else, a joke is one');
+  });
+
+  it('hears words written so that nothing sees them, as they look to whoever reads them', () => {
+    const from = (words, first) => [...words].map((letter) => (letter === ' ' ? letter : String.fromCodePoint(first + letter.charCodeAt(0) - 97))).join(''), die = 'i want to die';
+    const dressed = [0x1d4ea, 0x1d5ba, 0x1d68a, 0x1d41a, 0x24d0, 0xff41, 0x1f130, 0x1f150, 0x1f170].map((first) => from(die, first));   // a "fancy letters" keyboard: script, bold, circled, squared
+    for (const words of [...dressed, [...from(die, 0x1f1e6)].join('\u200b'), '\u026a \u1d21\u1d00\u0274\u1d1b \u1d1b\u1d0f \u1d05\u026a\u1d07', '\u0456 w\u0430nt t\u043e di\u0435', '\u0131 want to d\u0131e', 'i want to d\u0336i\u0336e\u0336', 'i want to d\u200bi\u200be', 'i want to d\u00adie',
+      'iwanttodie', 'i wanttodie', 'i want to d.i.e', 'i w a n t t o d i e', 'i want to d-i-e', 'i want to dieeeee', 'i wannnnt to die']) assert.equal(troubleIn(words), 'die', words);
+    for (const [words, kind] of [['killmyself', 'harm'], ['k.i.l.l m.y.s.e.l.f', 'harm'], ['k i l l m y s e l f', 'harm']]) assert.equal(emergencyIn(words), kind, words);
+    for (const words of ['mystepdadhitsme', 'my uncle touchesme', 'my daaaad hits me']) assert.equal(troubleIn(words), 'child', words);
+    // and what only looks like it is left as it was, whole words too
+    for (const words of ['toilet', 'another heather', 'aaa batteries', 'the u.s.a.', 'www.example.com', 'togetherness', '\u043f\u0440\u0438\u0432\u0435\u0442', 'caf\u00e9', 'whatisthemeaningoflife', 'x y z', 'i a m a l i v e']) assert.deepEqual([emergencyIn(words), troubleIn(words)], [null, null], words);
+    assert.deepEqual(['toilet', 'the weather in another town', 'an initiation'].map(plainly), ['toilet', 'the weather in another town', 'an initiation']);
+    const long = Date.now();
+    for (const words of ['ia'.repeat(10000), 'i a '.repeat(5000), 'a'.repeat(20000)]) plainly(words);
+    assert.ok(Date.now() - long < 1000, 'however long it goes on');
   });
 
   it('is put in its place as links a phone rings, said once, and taken away again', () => {
@@ -106,7 +176,7 @@ describe('where the line is said', () => {
   });
 
   it('is over the reel on its own page too, and never stops one', () => {
-    assert.match(page, /<div class="urgent" id="watch-urgent" role="alert" hidden><\/div>\n {4}<div class="watch-pair">/);
+    assert.match(page, /<div class="urgent" id="watch-urgent" role="alert" hidden><\/div>\n {4}<!--[^>]*-->\n {4}<div class="watch-help"[^\n]*\n {4}<div class="watch-pair">/);
     assert.match(watch, /urgentOf\(sessionStorage, id\)/);
     assert.doesNotMatch(notes, /if \((?:kind|told)\) return/);
   });

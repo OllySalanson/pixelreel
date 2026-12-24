@@ -1,288 +1,137 @@
 <!--
-title: How it works and questions - Pixel Reel
-description: What a pixel reel is, how one is made, who it is for, the voice that reads it, and the questions people ask most.
+title: How it works: your question becomes a cartoon - Pixel Reel
+description: Follow a letter down through the building where it is turned into a cartoon, and get a straight answer to each question people ask on the way.
 fetch: /reels/pension-letter/reel.json /reels/pension-letter/audio/manifest.json
 -->
-
-<!-- Everything about Pixel Reel for someone who would rather read about it first: the parts the home page had under its
-     first screen, until the box came back there alone (the site flow report's Direction A, 11 Dec 2026) -->
-<h1 class="sr-only">How Pixel Reel works</h1>
-
-<section class="section" id="how" aria-labelledby="how-title">
-  <div class="wrap">
-    <div class="head">
-      <p class="eyebrow">How it works</p>
-      <h2 id="how-title"><span class="whole">Three steps.</span> <span class="whole">One of them is pressing play.</span></h2>
-      <!-- the whole page, read by Peter in the theatre over it (theatre.js): its steps' reel, then site-how-more of the rest.
-           It was "Watch this whole page" on the old home page, until the box came back there alone (12 Dec 2026) -->
-      <button class="btn btn-reel" type="button" data-reels="{{howreels}}" data-kicker="This page, as a reel">Explain this page as a pixel reel</button>
-      <!-- the questions were a way of their own in the bar and the menu: one page now, so from its top they are a press away -->
-      <p class="home-all"><a href="#questions">Questions people ask <span aria-hidden="true">&gt;</span></a></p>
-    </div>
-    <!-- the steps, and the reel each picture is from, are howStepsHtml's in service/site.mjs: making one right here, where the service makes reels itself; adding it to Claude first, where it does not -->
-{{howsteps}}
-  </div>
-</section>
-
-<section class="section section-tint" id="what" aria-labelledby="what-title">
-  <div class="wrap">
-    <div class="head">
-      <p class="eyebrow">What is it?</p>
-      <h2 id="what-title">A short cartoon that explains one thing.</h2>
-      <p class="lead">That is a pixel reel. No waffle. No small print. Just the bits that matter.</p>
-    </div>
-    <div class="anatomy">
-      <figure class="specimen" aria-label="A scene from a pixel reel: a picture, a heading and a short caption.">
-        <canvas class="shot" data-reel="pixel-reel" data-scene="4" data-loop width="960" height="540" aria-hidden="true"></canvas>
-        <div class="specimen-cap" aria-hidden="true">
-          <p class="specimen-title">One thing at a time</p>
-          <p class="specimen-words">One idea. A few plain words. A picture.</p>
-        </div>
-      </figure>
-      <ul class="points">
-        <li class="point point-1">
-          {{icon:lightbulb:3}}
-          <div class="words">
-            <h3>One idea at a time</h3>
-            <p>Each scene says one thing. Then it moves on.</p>
-          </div>
-        </li>
-        <li class="point point-2">
-          {{icon:document:3}}
-          <div class="words">
-            <h3>Big, plain words</h3>
-            <p>Short captions you can take in at a glance.</p>
-          </div>
-        </li>
-        <li class="point point-3">
-          {{icon:heart:3}}
-          <div class="words">
-            <h3>A warm voice</h3>
-            <p>Our storyteller reads every word, so you don't have to.</p>
-          </div>
-        </li>
-        <li class="point point-4">
-          {{icon:tick:3}}
-          <div class="words">
-            <h3>You're in charge</h3>
-            <p>Pause. Go back. Watch it twice. Nobody's counting.</p>
-          </div>
-        </li>
-      </ul>
-    </div>
-  </div>
-</section>
-
-<section class="section ways" id="ways" aria-labelledby="ways-title">
-  <div class="wrap">
-    <div class="head">
-      <p class="eyebrow">The idea</p>
-      <h2 id="ways-title"><span class="whole">Same letter.</span> <span class="whole">Two ways to take it in.</span></h2>
-      <p class="lead">One of them takes 41 seconds, and comes with a piggy bank.</p>
-    </div>
-    <div class="two-ways">
-      <div class="way way-read">
-        <h3><span class="way-n">1</span> Read it</h3>
-        <p class="sr-only">An example of a long, dense pension letter, in small print.</p>
-        <div class="letter" aria-hidden="true">
-          <p class="letter-ref"><span class="whole">Ref: ABS/2026/00417729/DC</span> <span class="whole">&nbsp; Private and confidential</span></p>
+<link rel="stylesheet" href="/site/css/house.css">
+<!-- How it works is a building cut open: a letter goes in at the roof, a room does one job on it and answers one question, and it comes out as a
+     cartoon. Every answer is on the board at the top as well, so nobody has to walk down to find one (24 Dec 2026). The words that change with how
+     the service is set are houseSays's, in service/site.mjs; the rooms are drawn by scripts/house-art.mjs -->
+<section class="house-top" id="how" aria-labelledby="how-title">
+  <div class="house-in house-roof">
+    <div class="house-asks">
+      <h1 id="how-title"><span class="whole">In goes a letter.</span> <span class="whole">Out comes a cartoon.</span></h1>
+      <p class="house-lead">Or a question, or a link. It comes out short, plain, and read to you.</p>
+      <p class="house-lead">Follow this letter down: three pages about a pension. We made it up. Or <a href="#play">go straight to the cartoon</a>.</p>
+      <!-- the page itself, read by Peter in the theatre over it (theatre.js) -->
+      <button class="btn btn-reel" type="button" data-reel="site-house" data-kicker="This page, as a reel">Explain this page as a pixel reel</button>
+      <div class="house-post" aria-hidden="true">
+        <img class="house-px house-pigeon" src="/site/art/house-pigeon.png" width="30" height="16" alt="">
+        <div class="house-sheet">
           <p class="letter-title">ANNUAL BENEFIT STATEMENT FOR THE SCHEME YEAR ENDING 5 APRIL 2026</p>
-          <p>Dear Member,</p>
-          <p>We are writing to provide you with your Annual Benefit Statement for the above Scheme year, as required under the Occupational and Personal Pension Schemes (Disclosure of Information) Regulations 2013. This statement sets out the value of your accumulated fund as at the statement date, the contributions received during the Scheme year, and a Statutory Money Purchase Illustration of the benefits which may become payable to you at your Selected Retirement Age.</p>
-          <p>As at the statement date, the value of your accumulated fund, after the deduction of the annual management charge and any applicable transaction costs, was £18,204.37. During the Scheme year, member contributions of £1,512.00 and employer contributions of £1,134.00 were received and invested in accordance with your current investment instructions, or, where no instructions are held, in the default lifestyle arrangement.</p>
-          <p>The illustration overleaf is prepared in accordance with the relevant actuarial technical memorandum and is expressed in today's prices, on the assumption that contributions continue at their present level until your Selected Retirement Age and that future price inflation is 2.5% per annum. The illustration is not guaranteed. The benefits ultimately payable will depend upon the contributions actually paid, the investment returns achieved (which may be negative), the charges deducted, and the cost of securing an income at the point of retirement, and may therefore be higher or lower than the amounts shown.</p>
-          <p>Please check the personal details recorded in Section 1 and notify the Scheme Administrator in writing of any discrepancy, quoting the reference above. You are not required to take any further action in respect of this statement, which should be retained with your records. Further information regarding your options at retirement, including the availability of free and impartial guidance, is set out in Sections 4 to 7.</p>
-        </div>
-        <p class="way-note">Three pages of this. We made this one up, but you know the sort.</p>
-      </div>
-      <div class="way way-watch">
-        <h3><span class="way-n">2</span> Or watch it</h3>
-        {{player:pension-letter}}
-        <p class="way-note">The same letter, as a pixel reel. Press Play.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="section section-tint" id="who" aria-labelledby="who-title">
-  <div class="wrap">
-    <div class="head">
-      <p class="eyebrow">Who it's for</p>
-      <h2 id="who-title">For anyone who would rather watch.</h2>
-      <p class="lead even"><span class="whole">Which, let's be honest,</span> is most of us.</p>
-    </div>
-    <ul class="people">
-      <li class="person">
-        <span class="tile tile-gold">{{icon:document:4}}</span>
-        <div class="words">
-          <h3>Reading is hard work</h3>
-          <p>Dyslexia, or just tired eyes. Let the reel do the reading.</p>
-        </div>
-      </li>
-      <li class="person">
-        <span class="tile tile-teal">{{icon:lightbulb:4}}</span>
-        <div class="words">
-          <h3>Your mind wanders</h3>
-          <p>ADHD, or a busy head. Short scenes keep things moving.</p>
-        </div>
-      </li>
-      <li class="person">
-        <span class="tile tile-pink">{{icon:clock:4}}</span>
-        <div class="words">
-          <h3>You're short on time</h3>
-          <p>Most reels are done in two minutes. About one cup of tea.</p>
-        </div>
-      </li>
-      <li class="person">
-        <span class="tile tile-sky">{{icon:star:4}}</span>
-        <div class="words">
-          <h3>You've got children</h3>
-          <p>Volcanoes. Fractions. Why the sky is blue. Homework, but a cartoon.</p>
-        </div>
-      </li>
-      <li class="person">
-        <span class="tile tile-lilac">{{icon:letter:4}}</span>
-        <div class="words">
-          <h3>It's late, and it's long</h3>
-          <p>The letter can wait until morning. Or our storyteller can read it to you now.</p>
-        </div>
-      </li>
-      <li class="person">
-        <span class="tile tile-peach">{{icon:people:4}}</span>
-        <div class="words">
-          <h3>You're the one explaining</h3>
-          <p>Send a reel, not an essay. People will actually watch it.</p>
-        </div>
-      </li>
-    </ul>
-  </div>
-</section>
-
-<section class="section" id="peter" aria-labelledby="peter-title">
-  <div class="wrap duo">
-    <div class="head">
-      <p class="eyebrow">The voice</p>
-      <h2 id="peter-title">Meet Peter.</h2>
-      <p class="lead">{{peterreads}} He is warm. He is British. He is never in a rush.</p>
-      <p>He is a computer voice, built from old audiobook readings that belong to everyone. So he never gets tired. And he never sighs when you press Back.</p>
-      <div class="row">
-        <button class="btn btn-gold" type="button" data-hear="site-peter">Hear Peter say hello</button>
-      </div>
-    </div>
-    <div class="wireless" aria-hidden="true">
-      {{sprite:radio:8}}
-      <div class="waves"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    </div>
-  </div>
-  <!-- who else can read: a card each, where the service offers other narrators (narratorsHtml in service/site.mjs) -->
-{{voices}}
-</section>
-
-<section class="section section-tint" id="good" aria-labelledby="good-title">
-  <div class="wrap">
-    <div class="head">
-      <p class="eyebrow">Good to know</p>
-      <h2 id="good-title">{{freegood}}</h2>
-    </div>
-    <ul class="facts">
-      <li>{{icon:money:3}}<div class="words"><h3>{{freefact}}</h3><p>{{freemore}}</p></div></li>
-      <li>{{icon:person:3}}<div class="words"><h3>{{nosignup}}</h3><p>{{noaccount}}</p></div></li>
-      <li>{{icon:lock:3}}<div class="words"><h3>Your reel is private</h3><p>Only people with the link can watch.</p></div></li>
-      <li>{{icon:bin:3}}<div class="words"><h3>Kept until you delete it</h3><p>{{deletereel}}</p></div></li>
-      <li>{{icon:heart:3}}<div class="words"><h3>Who sees your words</h3><p>The companies that help make your reel. The <a href="/privacy">privacy page</a> names them.</p></div></li>
-      {{quietly}}
-    </ul>
-  </div>
-</section>
-
-<section class="section" id="questions" aria-labelledby="questions-title">
-  <div class="wrap">
-    <div class="head">
-      <p class="eyebrow">Questions</p>
-      <h2 id="questions-title">The ones people ask most.</h2>
-    </div>
-    <div class="faq">
-      <details>
-        <summary>Does it cost anything?</summary>
-        <p>{{freecosts}}</p>
-      </details>
-      <details>
-        <summary>Do I need Claude?</summary>
-        <p>{{needclaude}}</p>
-      </details>
-      <details>
-        <summary>How long does it take?</summary>
-        <p>{{howlong}}</p>
-      </details>
-      <details>
-        <summary>How long can a reel be?</summary>
-        <p>Up to twelve scenes, and under four minutes. Short is the whole point.</p>
-      </details>
-      <details>
-        <summary>Can it get things wrong?</summary>
-        <p>It can. The words come from an AI, and from what you give it. For money, health or the law, check with whoever sent you the original.</p>
-      </details>
-      <details>
-        <summary>Can I keep my reel?</summary>
-        <p>{{keepreel}}</p>
-      </details>
-      <details>
-        <summary>Is there an app?</summary>
-        <p>Yes, of a kind. Add Pixel Reel to your phone's home screen, and it opens like one. <a href="/app">Show me how</a>.</p>
-      </details>
-      <details>
-        <!-- of the voice that reads a reel aloud: "Can someone else read it?", answered Yes, read as whether others could see
-             what was given it, to someone about to give it a letter with their name on it (round 123, Lee) -->
-        <summary>Can another voice read it?</summary>
-        <p>{{whoreads}}</p>
-      </details>
-      <details>
-        <summary>Is the code open?</summary>
-        <p>Yes. The player and the tools are free to read and use for yourself. You may not run them as a competing product, and each version becomes MIT, an open licence, two years after it is released. <a href="https://github.com/OllySalanson/pixelreel">The code is on GitHub</a>.</p>
-      </details>
-    </div>
-    <p class="lead" id="ask">Something else? Write to <a href="mailto:hello@pixelreel.pro">hello@pixelreel.pro</a>.</p>
-  </div>
-</section>
-
-<!-- no use to someone who already has Pixel Reel on their home screen -->
-<section class="section section-tint" id="phone" aria-labelledby="phone-title" data-not-app>
-  <div class="wrap duo">
-    <div class="head">
-      <p class="eyebrow">On your phone</p>
-      <h2 id="phone-title">Keep it a press away.</h2>
-      <p class="lead">Add Pixel Reel to your home screen. It opens like any other app, with no app shop to visit. And a reel you save on it still plays with no&nbsp;internet.</p>
-      <div class="row">
-        <a class="btn btn-gold" href="/app" data-install>Add Pixel Reel to your phone</a>
-      </div>
-      <!-- for someone reading this on a computer (site.css shows it only where there is a mouse): no address to type -->
-      <div class="scan">
-        {{scan}}
-        <div class="words">
-          <h3>On a computer now?</h3>
-          <p>Point your phone's camera at this square. Pixel Reel opens there.</p>
+          <p>We are writing to provide you with your Annual Benefit Statement for the above Scheme year, as required under the Occupational and Personal Pension Schemes (Disclosure of Information) Regulations 2013. This statement sets out the value of your accumulated fund as at the statement date, the contributions received during the Scheme year, and a Statutory Money Purchase Illustration of the benefits which may become payable.</p>
         </div>
       </div>
     </div>
-    <figure class="handset" aria-label="A phone's home screen. Pixel Reel sits among the apps, with a gold edge.">
-      {{sprite:handset:6}}
-    </figure>
+    <nav class="house-board" id="questions" aria-label="Straight answers">
+      <ol>
+        <li><a href="#cost"><b aria-hidden="true">1</b><span class="board-q">What does it cost?</span> <strong>{{costs}}</strong></a></li>
+        <li><a href="#write"><b aria-hidden="true">2</b><span class="board-q">Who writes it?</span> <strong>{{writes}}</strong></a></li>
+        <li><a href="#check"><b aria-hidden="true">3</b><span class="board-q">Can it get things wrong?</span> <strong class="board-yes">Yes.</strong></a></li>
+        <li><a href="#peter"><b aria-hidden="true">4</b><span class="board-q">Who reads it out?</span> <strong>{{reader}}</strong></a></li>
+        <li><a href="#play"><b aria-hidden="true">5</b><span class="board-q">How long is the wait?</span> <strong>{{waits}}</strong></a></li>
+        <li><a href="#who"><b aria-hidden="true">6</b><span class="board-q">Who can watch it?</span> <strong>Only people with its link.</strong></a></li>
+        <li><a href="#sees"><b aria-hidden="true">7</b><span class="board-q">Who sees my letter?</span> <strong>{{sees}}</strong></a></li>
+        <li><a href="#keep"><b aria-hidden="true">8</b><span class="board-q">How long is my reel kept?</span> <strong>Until you delete it.</strong></a></li>
+      </ol>
+    </nav>
   </div>
 </section>
-
-<section class="section" id="open" aria-labelledby="open-title">
-  <div class="wrap duo">
-    <div class="head">
-      <p class="eyebrow">For the curious</p>
-      <h2 id="open-title">It is all open.</h2>
-      <p class="lead">The player, the pixel kit, the pictures, even this website. Have a look, or draw a reel of your own in code.</p>
-      <div class="row">
-        <a class="btn btn-paper" href="https://github.com/OllySalanson/pixelreel">See the code</a>
-        <a class="btn btn-paper" href="https://ollysalanson.github.io/pixelreel/">Watch the showreel</a>
-      </div>
+<div class="house-all">
+<div class="house">
+  <div class="house-shaft"><a class="house-car" href="#questions" title="Back up to all the answers"><img class="house-px" src="/site/art/house-lift.png" width="33" height="50" alt="Back up to all the answers"></a></div>
+  <section class="floor floor-office" id="cost" aria-labelledby="cost-title">
+    <div class="floor-words">
+      <p class="floor-n"><b>1</b> Tickets</p>
+      <h2 id="cost-title">What does it cost?</h2>
+      <p class="floor-answer">{{costs}}</p>
+      <p>{{costsmore}}</p>
     </div>
-    <figure class="open-shot" aria-label="A reel is a small file: a title and a list of scenes.">
-      <canvas class="shot" data-reel="site-open" data-scene="1" data-loop width="960" height="540" aria-hidden="true"></canvas>
-    </figure>
-  </div>
-</section>
+  </section>
+  <section class="floor floor-write" id="write" aria-labelledby="write-title">
+    <div class="floor-words">
+      <p class="floor-n"><b>2</b> Writing</p>
+      <h2 id="write-title">Who writes it?</h2>
+      <p class="floor-answer">{{writes}}</p>
+      <p>It reads all three pages of the letter, and keeps the bits that matter to you.</p>
+    </div>
+  </section>
+  <section class="floor floor-check" id="check" aria-labelledby="check-title">
+    <div class="floor-words">
+      <p class="floor-n"><b>3</b> Checking</p>
+      <h2 id="check-title">Can it get things wrong?</h2>
+      <p class="floor-answer">Yes.</p>
+      <p>{{checks}} For money, health or the law, check with whoever sent you the original.</p>
+    </div>
+  </section>
+  <!-- half a floor, as nobody asks this one -->
+  <section class="floor floor-props" id="pictures" aria-labelledby="pictures-title">
+    <div class="floor-words">
+      <p class="floor-n"><b>3&#189;</b> The cupboard</p>
+      <h2 id="pictures-title">{{bankdrawn}} little pictures.</h2>
+      <p>Drawn already, so nobody waits for one. This letter needed a piggy bank. <a href="/bank">Have a look round</a></p>
+    </div>
+  </section>
+  <section class="floor floor-voice" id="peter" aria-labelledby="peter-title">
+    <div class="floor-words">
+      <p class="floor-n"><b>4</b> Recording</p>
+      <h2 id="peter-title">Who reads it out?</h2>
+      <p class="floor-answer">{{reader}}</p>
+      <p>{{whoreads}}</p>
+      <div class="row"><button class="btn btn-teal" type="button" data-hear="pension-letter">Hear the first line</button></div>
+    </div>{{readers}}
+  </section>
+  <section class="floor floor-play" id="play" aria-labelledby="play-title">
+    <div class="floor-words">
+      <p class="floor-n"><b>5</b> The cinema</p>
+      <h2 id="play-title">How long is the wait?</h2>
+      <p class="floor-answer">{{waits}}</p>
+      <p>Then press Play. Three pages of letter, in 41 seconds.</p>
+    </div>
+    <div class="floor-screen">{{player:pension-letter}}</div>
+  </section>
+  <section class="floor floor-send" id="who" aria-labelledby="who-title">
+    <div class="floor-words">
+      <p class="floor-n"><b>6</b> The front door</p>
+      <h2 id="who-title">Who can watch it?</h2>
+      <p class="floor-answer">Only people with its link.</p>
+      <p>You choose who to send it to. They can send it on.{{sharing}}</p>
+    </div>
+  </section>
+  <section class="floor floor-vault" id="sees" aria-labelledby="sees-title">
+    <div class="house-ground" aria-hidden="true"></div>
+    <div class="floor-words">
+      <p class="floor-n"><b>7</b> The safe</p>
+      <h2 id="sees-title">Who sees my letter?</h2>
+      <p class="floor-answer">{{sees}}</p>
+{{companies}}
+      <p>{{nophotos}}Black out your name, address and account number first. {{pen}}The reel does not need them. <a href="/privacy">All of it, in plain words</a></p>
+    </div>
+  </section>
+  <section class="floor floor-keep" id="keep" aria-labelledby="keep-title">
+    <div class="floor-words">
+      <p class="floor-n"><b>8</b> The cellar</p>
+      <h2 id="keep-title">How long is my reel kept?</h2>
+      <p class="floor-answer">Until you delete it.</p>
+      <p>{{deletereel}}</p>
+    </div>
+  </section>
+  <section class="floor floor-more" id="more" aria-labelledby="more-title">
+    <h2 id="more-title">Other things people ask</h2>
+    <dl class="finds">
+      <div><dt>Do I need Claude?</dt><dd>{{needclaude}}</dd></div>
+      <div><dt>How long is a reel?</dt><dd>Most are a minute or two. None is over four. Short is the whole point.</dd></div>
+      <div><dt>Can I keep my reel?</dt><dd>{{keepreel}}</dd></div>
+      <div><dt>Is there an app?</dt><dd>Yes, of a kind. Add Pixel Reel to your phone's home screen, and it opens like one. <a href="/app">Show me how</a></dd></div>
+      <div><dt>Are there adverts?</dt><dd>{{quietly}}</dd></div>
+      <div><dt>Is the code open?</dt><dd>Yes. The player and the tools are free to read, and to use for yourself, but not to run as a rival. Each version becomes MIT, an open licence, two years after it is released. <a href="https://github.com/OllySalanson/pixelreel">The code is on GitHub</a></dd></div>
+      <div id="ask"><dt>Who runs it?</dt><dd>One person, in the UK{{whorunsit}}. Something else to ask? Write to <a href="mailto:hello@pixelreel.pro">hello@<wbr>pixelreel.pro</a></dd></div>
+    </dl>
+  </section>
+</div>
+<div class="house-in house-last">
+  <h2><span class="whole">We made that letter up.</span> <span class="whole">You know the sort.</span></h2>
+  <a class="btn btn-gold btn-big" href="/#make">Now put yours in</a>
+  <p>Or just ask it a question.</p>
+</div>
+</div>

@@ -1,7 +1,7 @@
 // What people write to hello@ the site's own name, passed on to the inbox of whoever looks after it (docs/service.md, "Email to
 // hello@"; docs/deploy.md says how to switch it on). Email to the site arrives at Resend, which tells this service of each one
 // (`email.received`), signed. That carries only who and what for, so the email itself is fetched from Resend and sent on whole:
-// its words, its files, and a reply that goes to whoever wrote. Where it goes on to is a secret: it is in no page, no log and
+// its words, its files, and a reply that goes to whoever wrote. So is a reply to the address the site's own emails are from. Where it goes on to is a secret: it is in no page, no log and
 // no error. Nor is who wrote, or a word of what they said.
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { readBody } from './body.mjs';
@@ -75,6 +75,15 @@ const sizeSays = (bytes) => `${Math.max(1, Math.round(bytes / 1_000_000))} MB`;
  */
 const sender = (address) => `passed-on${address.slice(address.indexOf('@'))}`;
 
+/**
+ * Whether an email with `headers` is an answer a mail program sent by itself, as for somebody away: RFC 3834's own word for one, or Outlook's, which
+ * is that of every email a program sends, so only as an answer to another. Each uses two of the day's emails, and nobody is asking anything.
+ */
+export function isAutomatic(headers) {
+  const said = Object.fromEntries(Object.entries(headers ?? {}).map(([name, words]) => [name.toLowerCase(), String(words).trim().toLowerCase()]));
+  return /^auto-replied\b/.test(said['auto-submitted'] ?? '') || (/^auto-generated\b/.test(said['auto-submitted'] ?? '') && Boolean(said['in-reply-to']));
+}
+
 /** Who wrote, as an inbox shows them, though the email now comes from the site: "Jo Bloggs (jo@shop.example)". */
 function nameOf(from, address) {
   const said = /^\s*"?([^"<]*?)"?\s*</.exec(String(from ?? '').slice(0, 500))?.[1] ?? '';
@@ -110,12 +119,13 @@ export function passedOn(mail, { address, to, files = [], left = [], last = 0 })
 }
 
 /**
- * Passes on what is written to `address`: { path, handle(req, res), settled() }, `handle` for a POST to HELLO_PATH. It answers 200 once
+ * Passes on what is written to `address`, or to `replies`, the address the site's own emails are from, as a reply to one goes there from a mail
+ * program that takes no notice of where it is to go, and to those sent before 24 Dec 2026, which did not say: { path, handle(req, res), settled() }, `handle` for a POST to HELLO_PATH. It answers 200 once
  * the email has gone, or was never to go; anything else has Resend tell of it again, for a day. An email is sent on once however
  * often it is told of. `counters` gives each count a place that outlasts a restart (tally.mjs), and `counted` is told of each email Resend
  * counts, for the day's budget, and `during` of each being passed on, so that the service stays awake until it has gone (keep-awake.mjs).
  */
-export function createHello({ key, hook, to, address, most = HELLO_MOST, counters = () => null, counted = async () => {}, fetch = globalThis.fetch, now = () => Date.now(), answerMs = ANSWER_MS, during = asItIs, log = () => {} }) {
+export function createHello({ key, hook, to, address, replies = null, most = HELLO_MOST, counters = () => null, counted = async () => {}, fetch = globalThis.fetch, now = () => Date.now(), answerMs = ANSWER_MS, during = asItIs, log = () => {} }) {
   const day = new DayCap({ perDay: most.day, counter: counters('hello'), now }), each = new EachDay({ perDay: most.each, counter: counters('hello-each'), now });
   const under = new Map();   // each email told of, by its id at Resend, and what is coming of it: told of again, it is not begun again
   const site = address.slice(address.indexOf('@'));
@@ -167,11 +177,12 @@ export function createHello({ key, hook, to, address, most = HELLO_MOST, counter
     const id = about.email_id, no = (why) => log(`hello: an email was not passed on: ${why}`);
     await tellCount();
     const for_ = listOf(about.received_for).length ? listOf(about.received_for) : [...listOf(about.to), ...listOf(about.cc), ...listOf(about.bcc)];
-    if (!for_.some((one) => addressIn(one) === address)) return no('it was for another address');
+    if (!for_.some((one) => [address, replies].includes(addressIn(one) ?? ''))) return no('it was for another address');
     const from = addressIn(about.from);
     if (from?.endsWith(site)) return no('it says it is from this site, so it would go round');
     const mail = await ask(`/emails/receiving/${id}?html_format=cid`);
     if (Object.keys(mail.headers ?? {}).some((name) => name.toLowerCase() === ROUND)) return no('it has been passed on once already');
+    if (isAutomatic(mail.headers)) return no('a mail program answered by itself, as for somebody away');
     const who = from ?? 'nobody';
     if (!letIn.has(id) && !each.take(who)) return no(`${most.each} from the same address today already`);
     if (!letIn.has(id) && !day.take()) {

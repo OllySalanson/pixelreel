@@ -21,10 +21,12 @@ export const ENDING_MOST = { name: 40, web: 60, width: 640, height: 320 };
 export const ENDING_SAYS = {
   longName: `That name is too long. ${ENDING_MOST.name} letters at most.`,
   oddName: 'Use plain letters, numbers and marks in the name.',
+  longWeb: `That web address is too long. ${ENDING_MOST.web} letters at most.`,
   web: 'Write the web address like yourshop.com.',
   logo: 'That logo could not be read. Try a PNG or a JPEG.',
   unfit: 'We cannot show that picture, as children watch reels too. Choose another.',
   unseen: 'We could not check that logo just now, so nothing is saved yet. Try again in a minute.',
+  today: 'That is the most logos you can try in a day, so nothing is saved yet. Try this one tomorrow.',
   plan: 'Your plan does not have this.'
 };
 
@@ -43,11 +45,25 @@ export function nameOf(given) {
   return name;
 }
 
-/** A web address as it is shown, without its https:// and the slash at its end; null for none. Throws an EndingError. */
+/**
+ * What an app or a page's own Share puts after an address, to count who came by it, and the page opens without: everything where the
+ * address before it is somebody's page whole, and these names anywhere else. What is left is part of the address, as the number in
+ * facebook.com/profile.php?id=1 is. Eventbrite's `aff` is taken off its own addresses alone (EVENT): on another shop's it can be who gets paid.
+ */
+const WHOLE = /^(?:[a-z0-9-]+\.)*(?:(?:instagram|tiktok|threads|twitter|x|etsy|linkedin|depop)\.[a-z.]+\/|linktr\.ee\/|gofundme\.com\/f\/|ebay\.[a-z.]+\/(?:str|usr|itm)\/)/i, COUNTS = /^(?:utm_\w+|fbclid|gclid|igshid?|mibextid|eav|paipv|srsltid|g_st|si|ref|hl)(?:=|$)/i;
+const EVENT = /^(?:[a-z0-9-]+\.)*eventbrite\.[a-z.]+\//i, EVENT_COUNTS = /^(?:aff|keep_tld)(?:=|$)/i;
+
+/**
+ * A web address as it is shown, without its https://, the slash or the full stop at its end, what a Share added (WHOLE, COUNTS) and the place on the
+ * page it was copied at; null for none. Throws an EndingError.
+ */
 export function webOf(given) {
-  const web = String(given ?? '').trim().replace(/^https?:\/\//i, '').replace(/\/$/, '');
+  const [before, ...after] = String(given ?? '').trim().replace(/^https?:\/\//i, '').replace(/#[\w-]*$/, '').replace(/[.,]+$/, '').split('?');
+  const asked = WHOLE.test(before) ? [] : after.join('?').split('&').filter((one) => one && !COUNTS.test(one) && !(EVENT.test(before) && EVENT_COUNTS.test(one)));
+  const web = asked.length ? `${before}?${asked.join('&')}` : before.replace(/\/$/, '');
   if (!web) return null;
-  if (web.length > ENDING_MOST.web || !/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}(?:\/[a-z0-9._~/-]*)?$/i.test(web)) throw new EndingError(ENDING_SAYS.web);
+  if (web.length > ENDING_MOST.web) throw new EndingError(ENDING_SAYS.longWeb);
+  if (!/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}(?:\/[a-z0-9._~/@-]*)?(?:\?[a-z0-9._~/@=&%+-]+)?$/i.test(web)) throw new EndingError(ENDING_SAYS.web);
   return web;
 }
 
@@ -94,8 +110,8 @@ function night(g, px, { width, height, picture, band }, scale, clear, whole = fa
   g.fillRect(0, 0, width, height);
   g.setTransform(scale, 0, 0, scale, 0, 0);
   g.imageSmoothingEnabled = false;
-  const down = whole ? height / scale : H;
-  for (let i = 0; i < (whole ? 90 : 60); i++) {
+  const down = (whole ? height : picture) / scale, many = Math.round((60 * down) / H);
+  for (let i = 0; i < many; i++) {
     const x = Math.floor(rand(i * 1.37 + 3) * W), y = Math.floor(rand(i * 2.71 + 8) * down);
     if (!clear(x, y)) px.rect(i % 4 ? COLOURS.star : COLOURS.faint, x, y, 1, 1);
   }
@@ -108,21 +124,30 @@ function night(g, px, { width, height, picture, band }, scale, clear, whole = fa
   g.fillRect(0, picture + edge, width, band);
 }
 
+/** How far down the end is drawn, so that it is in the middle of a picture's place that is taller than a picture, as on a phone held upright (scripts/upright.mjs). */
+export const downOf = ({ picture }, scale) => Math.round((picture - H * scale) / 2);
+
 /** The line between the picture and the band under it, and the middle of that band, down from the top. */
 const edgeOf = (width) => Math.max(2, Math.round((6 * width) / 1280));
 const bandMiddle = ({ width, picture, band }) => picture + edgeOf(width) + (band - edgeOf(width)) / 2;
 
+/** Where Reelie is on it, in the picture's own pixels: his left side and his feet. The reel is wound up there first (windup.js). */
+export const NAMED_BY = { x: (W - SPRITES.reelie.rows[0].length * 2) / 2, foot: 14 + SPRITES.reelie.rows.length * 2 };
+
 /**
  * The video's end: Reelie and "Made with Pixel Reel" where the picture was, and the address where the
- * caption was, as big as it goes. It stands still, so it adds next to nothing to the file.
+ * caption was, as big as it goes. It stands still, so it adds next to nothing to the file. `still` leaves out Reelie, who
+ * smiles: for a reel about somebody's own trouble (docs/service.md). `reelie` false leaves only him out, as while he is drawn with the film
+ * wound on to him (scripts/video.mjs).
  */
-export function drawName(g, px, layout, scale, language) {
+export function drawName(g, px, layout, scale, language, { still = false, reelie = !still } = {}) {
   night(g, px, layout, scale, (x) => x >= 52 && x <= 268);
-  g.setTransform(scale, 0, 0, scale, 0, 0);
+  g.setTransform(scale, 0, 0, scale, 0, downOf(layout, scale));
   const { rows, colours } = SPRITES.reelie, size = 2;
-  px.sprite(rows, (W - rows[0].length * size) / 2, 14, size, false, colours);
-  px.text(MADE_WITH[language] ?? MADE_WITH.english, W / 2, 78, 32, COLOURS.star, 'center');
-  px.text('Pixel Reel', W / 2, 106, 64, COLOURS.title, 'center');
+  if (reelie) px.sprite(rows, NAMED_BY.x, NAMED_BY.foot - rows.length * size, size, false, colours);
+  const down = still ? 30 : 0;   // in the middle, where nobody stands over them
+  px.text(MADE_WITH[language] ?? MADE_WITH.english, W / 2, 78 - down, 32, COLOURS.star, 'center');
+  px.text('Pixel Reel', W / 2, 106 - down, 64, COLOURS.title, 'center');
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.font = `${Math.round((264 * layout.width) / 1280)}px ${PICTURE_FONT}`;
   g.textAlign = 'center';
@@ -141,11 +166,11 @@ export function drawName(g, px, layout, scale, language) {
 export function drawEnding(g, px, layout, scale, end, logo = null) {
   const { width, height, picture } = layout, k = width / 1280, x = width / 2, room = width - 96 * k;
   const below = end.web ?? (logo ? end.name : null) ?? null, named = Boolean(end.name) && end.name !== below, whole = !below && !end.ours;
-  const middle = (whole ? height : picture) / 2, name = logo ? 560 * k : middle, most = (logo ? 160 : 264) * k;
+  const middle = (whole ? height : picture) / 2, down = downOf(layout, scale), name = logo ? 560 * k + down : middle, most = (logo ? 160 : 264) * k;
   night(g, px, layout, scale, (_x, y) => named && Math.abs(y * scale - name) < most / 2, whole);
   if (logo) {
     const size = Math.min((640 * k) / logo.width, ((named ? 320 : 400) * k) / logo.height);
-    const w = logo.width * size, h = logo.height * size, y = named ? 250 * k : middle, rim = 28 * k;
+    const w = logo.width * size, h = logo.height * size, y = named ? 250 * k + down : middle, rim = 28 * k;
     if (!end.light) { g.fillStyle = '#ffffff'; g.fillRect(x - w / 2 - rim, y - h / 2 - rim, w + 2 * rim, h + 2 * rim); }
     g.imageSmoothingEnabled = true;
     g.imageSmoothingQuality = 'high';

@@ -10,6 +10,11 @@
   const root = document.documentElement, before = { ...root.dataset }, found = [];
   const settle = () => new Promise((done) => setTimeout(done, 200));   // long enough for the scenes to be drawn again
 
+  // words kept for a screen reader alone, clipped to a pixel (as .sr-only is), are not seen, nor is anything inside them
+  const unseen = (el, stop = null) => {
+    for (; el && el !== stop; el = el.parentElement) if (el.offsetWidth <= 1 && getComputedStyle(el).overflow === 'hidden') return true;
+    return false;
+  };
   // every run of letters that sits on more than one line; a break after a hyphen or at a slash is fair.
   // In the page, or in one panel that is open over it (the page's own words leave the panels out).
   const cutWords = (panel = null) => {
@@ -17,7 +22,7 @@
     const texts = document.createTreeWalker(panel ?? document.body, NodeFilter.SHOW_TEXT);
     for (let text = texts.nextNode(); text; text = texts.nextNode()) {
       const el = text.parentElement;
-      if (!el?.offsetParent || el.closest(`${panel ? '' : 'dialog, '}script, style, noscript, [hidden]:not([data-styled])`)) continue;
+      if (!el?.offsetParent || el.closest(`${panel ? '' : 'dialog, '}script, style, noscript, [hidden]:not([data-styled])`) || unseen(el, panel)) continue;
       for (const word of text.data.matchAll(/[^\s]+/g)) {
         range.setStart(text, word.index);
         range.setEnd(text, word.index + word[0].length);
@@ -35,11 +40,6 @@
         const ground = getComputedStyle(el).backgroundColor;
         if (ground !== 'transparent' && !/, 0\)$/.test(ground)) return true;
       }
-      return false;
-    };
-    // words kept for a screen reader alone, clipped to a pixel (as .sr-only is), are not seen, nor is anything inside them
-    const unseen = (el, stop) => {
-      for (; el && el !== stop; el = el.parentElement) if (el.offsetWidth <= 1 && getComputedStyle(el).overflow === 'hidden') return true;
       return false;
     };
     for (const canvas of document.querySelectorAll('canvas.scene')) {

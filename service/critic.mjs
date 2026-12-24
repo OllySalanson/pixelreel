@@ -21,6 +21,7 @@ import { formatGuide } from './mcp.mjs';
 import { spokenWords } from './pacing.mjs';
 import { replyJson } from './try.mjs';
 import { DayCap } from './limits.mjs';
+import { STUCK } from './stuck.mjs';
 
 /** The smallest a label is drawn at, and roughly how wide a letter of it is, in picture pixels. */
 const LABEL_SIZE = 10, LETTER = 0.48;
@@ -149,8 +150,8 @@ export function freeChecks(raw, { widthOf = (text, size) => text.length * size *
       if (!bank || typeof th.label !== 'string' || typeof th.is !== 'string' || CAST.includes(th.is) || Object.hasOwn(PEOPLE, th.is)) continue;
       const other = bank.find(th.label);
       if (!other || other.name === th.is || kin(other.name, th.is)) continue;
-      const is = th.is.replace(/-/g, ' ');
-      found.push(`${where}: "${th.id}", drawn as ${is}, is labelled "${th.label}", and the picture bank has ${other.says} by that name ("${other.name}"). If what Peter says here means that, swap its name for "${other.name}"; leave it where the label means something else, or names what the ${is} holds, makes or stands for`);
+      const is = th.is.replace(/-/g, ' '), stuck = Object.hasOwn(STUCK, other.name) ? `, always ${STUCK[other.name]}` : '';
+      found.push(`${where}: "${th.id}", drawn as ${is}, is labelled "${th.label}", and the picture bank has ${other.says} by that name ("${other.name}"${stuck}). If what Peter says here means that${stuck ? ', and it is so in this scene' : ''}, swap its name for "${other.name}"; leave it where the label means something else, or names what the ${is} holds, makes or stands for`);
     }
     // the same person or thing, by its label, keeps its spot from scene to scene
     for (const th of p.things) {

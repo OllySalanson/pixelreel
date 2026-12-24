@@ -33,7 +33,7 @@ export default {
 | `title` | yes | The reel's name, shown above the player. |
 | `scenes` | yes | The list of scenes, in order. |
 | `intro` | no | Shown before anyone presses Play. |
-| `note` | no | Small print under the player: credits, a link. |
+| `note` | no | Small print under the player: credits, a link. Shown where a reel plays by itself (`src/main.js`), not on the website, so it is not offered to Claude in a chat. |
 | `transition` | no | How every scene enters, unless it says otherwise. Default `'cut'`. See [Transitions](#transitions). |
 | `captions` | no | `'plain'` (the default) or `'typewriter'`. See [Typewriter captions](#typewriter-captions). |
 | `language` | no | The language the reel's words are in: `'english'` (the default), `'french'`, `'german'`, `'spanish'`, `'italian'`, `'portuguese'` or `'dutch'` (in any case, or its code such as `'fr'`). The player's own buttons and words are then in it too, and a browser reads it aloud in a voice of that language. Leave it out for any other language. |
@@ -119,7 +119,8 @@ one after another and the place goes slowly by behind them, so it never looks st
 picture: { type: 'title', text: 'TEA', sub: 'From the bush to the cup' }
 ```
 
-**list**: items arriving one by one with a tick (or a number), `every` seconds from `start`. An
+**list**: items arriving one by one with a tick (or a number), `every` seconds from `start`, or each at its own of `times`
+(`times: [0.6, 1.5, 4.2]`, one for each item; so have icons, a flow, a compare and a table). An
 item that reports something was not done ("Tests not run") has a dash, not a tick. Advice ("Never share
 your PIN") is ticked as anything else is.
 
@@ -160,7 +161,8 @@ picture: { type: 'image', name: 'garden' }
 ```
 
 **icons**: one to four everyday icons dropping in one by one, each with a label underneath.
-Good for "what you need" or "who is involved". A `label` is optional.
+Good for "what you need" or "who is involved". A `label` is optional. An `icon` may also be one of the
+library's things or of the reel's own `drawings`, by its name, here and in a flow and a compare.
 
 ```js
 picture: { type: 'icons', heading: 'YOU NEED', items: [{ icon: 'letter', label: 'The letter' }, { icon: 'phone', label: 'Your phone' }] }
@@ -275,6 +277,21 @@ stray space or letter pushes the rest of that row sideways.
 picture: { type: 'sprite', label: 'MY CAT', colours: { h: '#6b3e2e' }, rows: ['.h....h.', 'hhh..hhh', 'hkhhhhkh', 'hhhyyhhh', '.hhhhhh.'] }
 ```
 
+**drawn**: one big picture that fills the frame and changes from moment to moment as its line is
+read, for an answer that no thing or place in the library shows. It is 107 cells by 61, three
+picture pixels to a cell, and every cell is given, so it is written by a program that draws
+rather than by hand. `colours` is what it is drawn in (up to 88), `moments` the picture at each
+moment, evenly over the line, each only what has changed since the one before (`written()` in
+[`src/drawn.js`](../src/drawn.js) writes one from its cells), and `labels` up to 200
+`{ text, x, y, from, to }`: a few words, the cell they stand over, and the share of the line they
+are there for. `title` puts the reel's name over the top, for the scene a reel opens on. The last
+moment stays until the next scene, and is the one shown before Play and to anyone who has asked
+for less motion, so the whole answer must be in it.
+
+```js
+picture: { type: 'drawn', colours, moments: cells.map((now, i) => written(now, cells[i - 1])), labels: [{ text: 'Steam', x: 53, y: 20, from: 0.4 }] }
+```
+
 **stage**: something happening, not a sign for it. A `place`, up to six `things` standing in
 it, and up to six `moves` between them, each landing on the words the narrator says.
 
@@ -285,7 +302,7 @@ it, and up to six `moves` between them, each landing on the words the narrator s
   person or a thing from the library (`src/library.js`; `npm run library -- sheet` draws
   them all on one page), or an icon; `spot` is `far-left`, `left`, `middle`, `right` or `far-right`, one thing to a spot
   on the ground and one in the air (`"up": true`, for a cloud or a plane). Optional: `label`
-  (three words at most, under it), `size` (`medium`, or `big`, which needs the spots either
+  (three words at most, under it; a `calendar` with a date for one, `10 January`, shows that day), `size` (`medium`, or `big`, which needs the spots either
   side clear and cannot stand at either end), `flip`, and a person's `skin`, `hair` and
   `wears`, which says what they do: `everyday`, `doctor-coat`, `nurse`, `scrubs`, `hi-vis`,
   `builder`, `suit`, `chef`, `apron`, `overalls`, `police`, `firefighter`, `postie`,
@@ -522,6 +539,7 @@ worked out from `t` moves in time with the narration and holds still when paused
 | --- | --- | --- |
 | `px.rect(colour, x, y, w, h)` | A filled rectangle. | `px.rect('#ffcc4d', 10, 10, 40, 20)` |
 | `px.sprite(rows, x, y, scale, flip, colours)` | Pixel art from rows of letters ([palette below](#sprite-letters)). `.` is see-through; `colours` adds letters of your own. | `px.sprite(['.hh.', 'hyyh'], 50, 50, 4, false, { h: '#6b3e2e' })` |
+| `px.grid(cells, cols, colours, x, y, size)` | A whole picture of square cells at once, each a place in `colours`, `cols` of them a row and `size` pixels a side. Give it the same `cells` while the picture is the same: they are painted once. | `px.grid(new Uint8Array([0, 1, 1, 0]), 2, ['#13203a', '#ffcc4d'], 100, 60, 40)` |
 | `px.text(str, x, y, size, colour, align, shadow)` | Text in the Orange Kid pixel font; `shadow` is a colour for a drop shadow. | `px.text('HELLO', 160, 20, 24, '#ffcc4d', 'center', '#1a1a1a')` |
 | `px.textW(str, size)` | How wide that text would be. | `const w = px.textW('HELLO', 24)` |
 | `px.ringed(text, x, y, size, colour, align, ring)` | Text with a dark line all round its letters, to be read on anything. | `px.ringed('Mum', 160, 150, 14, '#fdf6e3', 'center')` |

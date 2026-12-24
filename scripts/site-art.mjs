@@ -9,6 +9,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { readPictures } from '../service/bank.mjs';
 import { appManifest, spriteSvg } from '../service/site.mjs';
+import { TRY_PICTURES, TRY_SHEET, tryPixels } from '../service/tries.mjs';
 import { SCENES } from '../site/js/landscape.js';
 import { SPRITES } from '../site/js/sprites.js';
 import { reelFromData } from '../src/format.js';
@@ -158,6 +159,11 @@ async function main() {
   g.fillStyle = CREAM;
   g.fillText('Pixel Reel. Short cartoons with a warm voice.', 80, 396);
   save('share.png', share.canvas.toBuffer('image/png'));
+
+  // the pictures beside the home page's things to try, all on one sheet, one real pixel to one of theirs
+  const { wide, high, across } = TRY_SHEET, tries = createCanvas(wide * across, high * Math.ceil(Object.keys(TRY_PICTURES).length / across)), on = tries.getContext('2d');
+  for (const [colour, x, y] of tryPixels()) { on.fillStyle = colour; on.fillRect(x, y, 1, 1); }
+  save('tries.png', tries.toBuffer('image/png'));
 
   // the picture for a link to someone's reel, sent in a message: it says what it is, and nothing of what is in it
   const card = board(1200, 630, 4);

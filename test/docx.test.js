@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { DocxError, isZip, LIST_MAX, READ_MS, UNPACKED_MAX, wordsOfDocx, wordsOfXml } from '../service/docx.mjs';
+import { DocxError, isZip, LIST_MAX, PICTURE_HERE, READ_MS, UNPACKED_MAX, wordsOfDocx, wordsOfXml } from '../service/docx.mjs';
 import { doc, docx, para, RELS, TYPES, zipOf } from './word.js';
 
 // A letter saved by Word: python-docx's template (made in Word, with its styles, theme and
@@ -124,6 +124,45 @@ describe('a Word document', () => {
     assert.throws(() => wordsOfDocx(docx('<w:p>'.repeat(UNPACKED_MAX / 5 - 100))), (err) => err instanceof DocxError && err.why === 'big');
     const took = performance.now() - start;
     assert.ok(took < READ_MS * 3, `turned away in ${took.toFixed(0)} ms`);
+  });
+
+  // ten to the sixth was read as 106, a half as 12 and the root of 16 as 16, and a price crossed out as one that stood (24 Dec 2026)
+  it('is read as it is written: what is raised, a fraction, what is crossed out, a box that is ticked', () => {
+    const run = (words, how = '') => `<w:r>${how ? `<w:rPr>${how}</w:rPr>` : ''}<w:t xml:space="preserve">${words}</w:t></w:r>`, up = '<w:vertAlign w:val="superscript"/>', down = '<w:vertAlign w:val="subscript"/>';
+    const says = (body, words, why) => assert.equal(wordsOfXml(doc(`<w:p>${body}</w:p>`)), words, why);
+    says(`${run('There are 10')}${run('6', up)}${run(' of them, 10')}${run('-', up)}${run('3', up)}${run(' m across, in 25 m')}${run('2', up)}`, 'There are 10\u2076 of them, 10\u207b\u00b3 m across, in 25 m\u00b2');
+    says(`${run('Take 2')}${run('1', up)}${run('/')}${run('2', down)}${run(' tablets, then ')}${run('1', up)}${run('/')}${run('2', down)}${run(' a tablet')}`, 'Take 2 1/2 tablets, then 1/2 a tablet');
+    says(`${run('Now ')}${run('1', up)}${run('/2 price, x')}${run('2', up)}${run('/2')}`, 'Now 1/2 price, x\u00b2/2');
+    says(`${run('For 18')}${run('+', up)}${run(', 10')}${run('6 ', up)}${run('people at \u00a314')}${run('5', up)}${run('0', up)}${run(', H')}${run('2', down)}${run('O')}`, 'For 18+, 10\u2076 people at \u00a314.50, H2O');
+    says(`${run('The 4')}${run('th', up)}${run(' of May, H')}${run('2', down)}${run('O')}`, 'The 4th of May, H2O');
+    says(`${run('It is ')}${run('£70', '<w:strike/>')}${run(' £60', '<w:dstrike w:val="true"/>')}${run(' £50')}${run(' now', '<w:strike w:val="0"/>')}`, 'It is (crossed out: £70 £60) £50 now');
+    assert.equal(wordsOfXml(doc(`<w:p>${run('Gone', '<w:strike/>')}</w:p><w:p><w:pPr><w:rPr><w:strike/></w:rPr></w:pPr>${run('Here')}</w:p>`)), '(crossed out: Gone)\nHere');
+    says(`<w:r><w:sym w:font="Wingdings" w:char="F0FE"/></w:r>${run(' Yes ')}<w:r><w:sym w:font="Wingdings" w:char="F0A8"/></w:r>${run(' No')}<w:r><w:sym w:font="Symbol" w:char="F061"/></w:r>`, '\u2611 Yes \u2610 No');
+    // an equation, as Word's own editor writes one
+    const r = (words) => `<m:r><m:t>${words}</m:t></m:r>`, over = (a, b) => `<m:f><m:num>${a}</m:num><m:den>${b}</m:den></m:f>`, power = (a, b) => `<m:sSup><m:e>${a}</m:e><m:sup>${b}</m:sup></m:sSup>`;
+    const sum = (body, words) => says(`${run('It is ')}<m:oMath>${body}</m:oMath>${run('.')}`, `It is ${words}.`);
+    sum(over(r('1'), r('2')), '1/2');
+    sum(r('2') + over(r('1'), r('2')), '2 1/2');
+    sum(over(r('x') + r('+1'), r('10')), '(x+1)/10');
+    sum(power(r('10'), r('6')), '10\u2076');
+    sum(power(r('x'), r('n+1')), 'x^(n+1)');
+    sum(`<m:rad><m:radPr><m:degHide m:val="1"/></m:radPr><m:deg/><m:e>${r('16')}</m:e></m:rad>`, '\u221a16');
+    sum(`<m:rad><m:deg>${r('3')}</m:deg><m:e>${r('x+1')}</m:e></m:rad>`, '\u00b3\u221a(x+1)');
+  });
+
+  it('is read with what stands at the top and the foot of its pages, and its notes', () => {
+    const part = (words) => `<w:hdr>${words.map((one) => para(one)).join('')}</w:hdr>`;
+    const letter = docx(para('Pay by Friday.'), { 'word/header1.xml': part(['Acme Ltd', 'FINAL NOTICE']), 'word/header2.xml': part(['Acme Ltd', 'FINAL NOTICE']), 'word/header3.xml': part(['']), 'word/footer1.xml': part(['Call 01273 000000']), 'word/footnotes.xml': part(['Unless you have paid.']) });
+    assert.equal(wordsOfDocx(letter), '(At the top of its pages: Acme Ltd | FINAL NOTICE)\nPay by Friday.\n(At the foot of its pages: Call 01273 000000)\n(Its notes: Unless you have paid.)');
+    assert.equal(wordsOfDocx(docx('<w:p/>', { 'word/header1.xml': part(['Acme Ltd']) })), '', 'no words of its own');
+    assert.equal(wordsOfDocx(docx(para('Hello'), { 'word/header1.xml': ' '.repeat(LIST_MAX + 1), 'word/footer1.xml': '<w:p' })), 'Hello', 'one that cannot be read is left out, and the letter is read');
+  });
+
+  it('says where a picture stood that is big enough to have words in it, which are not read', () => {
+    const picture = (wide, high) => `<w:p><w:r><w:drawing><wp:inline><wp:extent cx="${wide * 360000}" cy="${high * 360000}"/><a:graphic><a:graphicData><pic:pic><pic:blipFill/></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
+    assert.equal(wordsOfDocx(docx(para('What does it say?') + picture(15, 20))), `What does it say?\n${PICTURE_HERE}`);
+    assert.equal(wordsOfDocx(docx(picture(5, 3) + para('Dear Sam'))), '\nDear Sam', 'a logo is not one');
+    assert.equal(wordsOfDocx(docx('<w:p><w:r><w:drawing><wp:inline><wp:extent cx="5400000" cy="7200000"/><c:chart/></wp:inline></w:drawing></w:r></w:p>')), '', 'nor is a chart');
   });
 
   it('has nothing to say for a document of pictures alone', () => {

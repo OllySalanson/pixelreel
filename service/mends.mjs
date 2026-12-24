@@ -1,0 +1,267 @@
+// Lines put right in reels kept ready (saved.mjs), each by the exact words it is said in place of. What is kept in the store is
+// never changed, as every reel handed out so far plays from it, in its own voice and words: a reel handed out from now on is said
+// as it is here, read once by each voice as anybody first asks for it in that voice, and that reading kept (Saved.hand). Its scene's
+// `title` and `caption` change with it where they are wrong too.
+// A line with a caption and no `say` has only the words under its picture put right, which nobody has to read: those are right in every reel.
+// Each fact was looked up before it was changed. A reel made again (npm run ready -- make) is in its writer's new words, so its
+// lines here do nothing then, and may go.
+import { createHash } from 'node:crypto';
+import { leftBehind, withLine } from '../src/line.js';
+
+export const MENDS = [
+  // what actually is a hiccup
+  { was: 'Fizzy drinks, laughing, or a sudden chill can set it off too. Usually the irritation fades, so the hiccups stop by themselves.',
+    caption: 'Fizz, laughter or a chill can set it off.' },
+
+  // how do you open a stuck jar: no air leaves a shut jar; what is left in it pushes less, and the air outside does the rest
+  { was: 'As food cools, air inside shrinks, leaving lower pressure than outside. That outside air presses the lid down tight.',
+    caption: 'As the food cools, outside air presses the lid tight.' },
+
+  // how do touchscreens feel your finger: glass lets no charge through, and a finger is felt by its pull on the charge beneath
+  { was: 'Your body carries electricity easily, unlike dry air, so it offers charge an easier way out. It inches closer.',
+    say: 'Your body carries electricity easily, unlike dry air. So as your finger comes close, the charge under the glass feels its pull.',
+    title: 'Getting close', caption: 'The charge feels your finger coming.' },
+  { was: 'On touching, a little charge flows into your finger, like a crowd edging through one open door. That spot dips slightly.',
+    say: 'Touch the glass, and your finger pulls hardest, straight through it, like a magnet through paper. The charge at that spot dips slightly.',
+    title: 'A tiny pull', caption: 'Your finger pulls on the charge through the glass.' },
+  { was: "That's why thick gloves fail, blocking your charge from the glass. A special stylus lets a little through instead.",
+    say: "Thick gloves don't work, because they hold your finger too far away to pull on the charge. A special stylus pulls just as a finger does.",
+    title: 'Gloves in the way', caption: 'Thick gloves hold your finger too far away.' },
+  { was: 'So every tap borrows a tiny charge through you at one spot. The screen simply reports where it went.',
+    say: 'So every tap pulls on a tiny charge at one spot. The screen simply reports where that was.',
+    caption: 'Every tap pulls on a tiny charge at one spot.' },
+
+  // how does a QR code still work when torn: it holds no copies, but numbers worked out from the message, from which lost ones are worked out again; and a third is what the toughest can lose, not what they carry over
+  { was: 'A torn QR code can still work because it hides spare copies inside. So a scanner can rebuild the bits that are missing.',
+    say: 'A torn QR code can still work because it hides spare clues inside. So a scanner can rebuild the bits that are missing.',
+    caption: 'Spare clues let a scanner rebuild the missing bits.' },
+  { was: 'The information isn\'t stored in just one place in that square. It\'s spread out, with safety copies tucked among the black and white blocks.',
+    say: 'The information isn\'t stored in just one place in that square. It\'s spread out, with spare clues tucked among the black and white blocks.',
+    title: 'Clues everywhere' },
+  { was: 'The spare copies let it work out the gaps, like guessing a word you half-heard across a noisy room. It fills in the missing bits.',
+    say: 'The spare clues let it work out the gaps, like guessing a word you half-heard across a noisy room. It fills in the missing bits.' },
+  { was: 'Some QR codes carry more spares than others, up to about a third extra. Those tougher ones survive a bigger tear, but look more crowded.',
+    say: 'Some QR codes carry more spares than others. The toughest can lose nearly a third of their pattern and still work, but they look more crowded.' },
+  { was: "But a tear can still beat it if too much data is gone. Rip off a corner block or half the square, and there's nothing left to rebuild from.",
+    say: 'But a tear can still beat the spares if too much is gone. Rip off half the square and a big corner goes too, leaving too little to rebuild from.' },
+
+  // what does a candle flame actually burn: its soot glows yellow, and a breath carries the vapour off
+  { was: 'The yellow glow mostly comes from tiny soot heated white-hot in the flame. Cover it, and that vapour escapes as smoke.',
+    say: 'The yellow glow mostly comes from tiny specks of soot, so hot that they shine. Snuff out the flame, and the last vapour drifts off as smoke.' },
+  { was: 'Blowing it out cuts off the vapour, so the flame dies and the wick smoulders. Relight it, and melted wax starts the flow again.',
+    say: 'Blowing sweeps the hot vapour away, so the flame dies and the wick smoulders. Relight it, and the heat gets the wax flowing again.',
+    caption: 'Blowing sweeps the vapour away, so the flame dies.' },
+
+  // why do bananas ripen everything near them: most of the gas comes as they start to ripen, and an avocado gets softer, not sweeter
+  { was: 'Bananas give off ethylene, a gas that tells nearby fruit to ripen. Riper bananas make even more of it.',
+    say: 'Bananas give off ethylene, a gas that tells nearby fruit to ripen. They make much more once they start ripening themselves.' },
+  { was: 'Apples, avocados and tomatoes listen out for that same gas. When it reaches them, they start softening and sweetening too.',
+    say: 'Apples, avocados and tomatoes listen out for that same gas. When it reaches them, they start softening and ripening too.' },
+
+  // why do flamingos stand on one leg: nothing locks; the bird's weight, above its bent knee, holds the leg as it is
+  { was: "It looks unsteady, but a flamingo's knee joints lock quite neatly. So standing on one straight leg is surprisingly stable.",
+    say: "It looks unsteady, but the flamingo's own weight settles its hip and knee in place. So standing on one leg takes hardly any effort.",
+    caption: 'Its own weight holds that one leg steady.' },
+
+  // why don't spiders stick to their own webs: the sticky spiral goes round the dry spokes, and glue does touch a leg, but slides off
+  { was: "Spiders don't stick because they mostly walk on the dry frame threads, not the sticky catching spiral in the middle.",
+    say: "Spiders don't stick because they mostly walk on the dry spokes of the web, not the sticky spiral wound round them." },
+  { was: 'Even crossing the sticky spiral, it steps between the glue droplets. Its raised, hairy legs touch as little as possible, so it slips free.',
+    say: 'If it must cross the sticky spiral, its hairy legs touch as little as possible. Any glue they meet slides to the hair tips and slips off.',
+    title: 'Glue Slides Off', caption: 'On the sticky spiral, its hairy legs barely touch the glue.' },
+
+  // why do plane windows have a tiny hole: the air goes through the middle pane, not to it, and that is what leaves the push to the outer one
+  { was: 'Planes have a tiny hole to let cabin pressure reach the middle window pane. It stops pressure building up there.',
+    say: 'The tiny hole lets cabin air through the middle pane, so only the outer pane takes the push. The middle one rests, as a spare.',
+    caption: 'The tiny hole lets the middle pane rest.' },
+  { was: 'Tiny hole sits in that middle pane. Air slips through it, so pressure on both sides stays almost the same.',
+    say: 'The tiny hole sits in that middle pane. Air slips through it, so pressure on both sides stays almost the same.' },
+
+  // why does cling film cling: it holds another layer, or a bowl; the two sides of one sheet do not hold each other through it
+  { was: 'When you pull it, the film stretches very thin. Its two smooth sides then sit close enough to hold each other.',
+    say: 'When you pull it, the film stretches very thin. Two smooth layers of it can then sit close enough to hold each other.' },
+
+  // how does a heavy ship float: no water lies on top of a ship to press it down; it is the water round and under it that holds it up, not the water that has gone
+  { was: 'A ship floats because the water it pushes aside weighs as much as it does. That water lifts it.',
+    say: 'A ship floats because it pushes aside as much water as it weighs. The water around it pushes back, and holds it up.',
+    caption: 'The water pushes back, and holds the ship up.' },
+  { was: 'Water underneath presses up harder than water on top presses down, because it is squeezed by all above it. So upward push wins.',
+    say: 'The deeper the water, the harder it presses. Under the ship it presses up hard enough to hold its whole weight.',
+    caption: 'Deeper water presses harder, and holds the ship up.' },
+
+  // how does non-stick stick to the pan: the pits are in the metal and stay there; it is the coats that melt into one, and hold on in the pits
+  { was: 'More coats are sprayed on and heated until they melt together. Primer, pits and top layers become one skin.',
+    say: 'More coats are sprayed on and heated until they melt together. Primer and top layers become one skin, locked into the pits.' },
+
+  // why do old books smell so good: most paper made now for books has had its lignin taken out; it is the paper of old books that was full of it
+  { was: 'Most paper starts as wood pulp, full of lignin. In new paper, that lignin stays locked tight inside.',
+    say: 'Much of the paper in old books was made from wood pulp, full of lignin. In new paper, that lignin stays locked tight inside.' },
+
+  // how do you keep cut flowers alive longer: most cut stems drink lukewarm water best, as growers and flower schools say; it is the room that should be cool
+  { was: 'Cut the stems under water, strip off any leaves that would sit below the water line, and put them straight into clean, cold water.',
+    say: 'Cut the stems under water, strip off any leaves that would sit below the water line, and put them straight into clean water.' },
+  { was: 'So wash the vase well first, fill it with fresh cold water, and add flower food if you have some.',
+    say: 'So wash the vase well first, fill it with fresh, lukewarm water, and add flower food if you have some.' },
+
+  // how does a whole song fit in a phone: it is a run of loudnesses that is written down, tens of thousands a second, and not a list for each note
+  { was: 'Those loudness notes become a long list of numbers. The phone stores each number as tiny switches, on or off.',
+    caption: 'The notes become a long list of numbers.' },
+
+  // why does mint taste cold: a slip of the pen; a bell the wind cannot press; and foam that is not cold
+  { was: 'Mint tastes cold because menthol ticks the cold sensors in your mouth. Your brain then reads that signal as cold.',
+    say: 'Mint tastes cold because menthol tricks the cold sensors in your mouth. Your brain then reads that signal as cold.' },
+  { was: "It's like a doorbell pressed by a visitor, not by wind. The bell still rings, and you go to answer.",
+    say: "It's like a cat leaning on your doorbell. There's no visitor, but the bell still rings, and you go to answer.",
+    caption: 'The bell rings, though no visitor came.' },
+  { was: "That's why mint feels even colder with ice, or in toothpaste foam. Cold and menthol both push those same sensors harder.",
+    say: "That's why cold water feels icy after a mint. The cold and the menthol push those same sensors together." },
+
+  // how does a toilet flush with no power: the flap drops as the tank empties, and does not wait for the air
+  { was: 'Air rushes in, breaks the siphon, and the flow stops. Then the flap drops shut, ready for the next flush.',
+    say: 'Air rushes in, breaks the siphon, and the flow stops. By now the flap has dropped shut, ready for the next flush.' },
+
+  // how does a fridge keep cold: past the tiny hole it is a cold spray, most of which dries into gas in the coils after that
+  { was: 'Through a tiny hole, the liquid spreads into cold gas. Evaporating, it soaks up heat, like water drying off skin.',
+    say: 'Through a tiny hole, the liquid sprays out and turns very cold. Then it soaks up heat and dries into gas, like water drying off skin.',
+    caption: 'The liquid sprays through a tiny hole and turns cold.' },
+
+  // how does a plane stay up: a hand out of a car window goes up because it turns the wind down, not because of fast air over it, and it is no thing to tell a child to do
+  { was: "That hurry matters, because fast-moving air presses less than slow air below it. It's like your hand out of a car window tilting up in the wind.",
+    say: 'That hurry matters, because fast air on top presses less than the slower air below. The tilt pushes air downwards too, and lifts like a kite.' },
+
+  // why do cut apples go brown: an apple's skin is no sealed coat, as it breathes a little through it; it stays pale as its cells are shut, and the skin lets little air in
+  { was: 'Inside the whole apple, the skin acts like a sealed coat. It keeps the air out, so the flesh stays pale and crisp.',
+    say: 'Inside a whole apple, every tiny cell is shut, and the skin keeps most of the air out. So the flesh stays pale and crisp.',
+    caption: 'Shut cells and skin keep it pale.' },
+
+  // why do onions make you cry: the knife lets the juices mix, and the enzymes then turn them into the gas
+  { was: 'Once broken, enzymes mix the juices and make a strong gas. It drifts up into the air.',
+    say: 'Once broken, the juices mix, and enzymes turn them into a strong gas. It drifts up into the air.' },
+
+  // why don't satellites fall down: calls across an ocean go by cables on its bed, nearly all of them; it is ships and far-off places that need a satellite
+  { was: "That's how weather cameras watch the same clouds, and phones talk across oceans. They're falling forever, and missing forever.",
+    say: "That's how weather cameras watch the same clouds, and ships far out at sea can phone home. They are always falling, and always missing." },
+
+  // why is the sea salty: the crust in a pan is salt only where the water was salty; most salt that leaves the sea does so in beds left where shallow seas dried up, and shells are built of other minerals; and rain does not taste sweet
+  { was: "Warmth lifts clean water from the surface as vapour, leaving dissolved salt behind. It's like white crust left in a pan when boiled water vanishes.",
+    say: "Warmth lifts clean water from the surface as vapour, leaving dissolved salt behind. It's like the white crust left in a pan when salty water boils away." },
+  { was: 'Some salt does leave, settling into seabed mud and the shells of sea creatures. Sea spray also carries tiny amounts onto the land.',
+    say: 'Some salt does leave, in thick beds where shallow seas dry up. Shells use up other minerals, and sea spray carries tiny amounts onto the land.',
+    caption: 'Some salt dries into beds, and some blows ashore.' },
+  { was: 'That evaporated water falls back as fresh rain, ready to dissolve more rock. So the sea stays salty, and the rain stays sweet.',
+    say: 'That evaporated water falls back as fresh rain, ready to dissolve more rock. So the sea stays salty, and the rain stays fresh.' },
+
+  // how does your phone know which way is up: it is the phone that feels the pull, not gravity that feels the phone
+  { was: 'Hold it upright and gravity pulls along the screen, toward its bottom edge. Lay it flat and the pull points through the screen.',
+    caption: 'Upright or flat, the phone feels a different pull.' },
+
+  // why do your feet get pins and needles: feeling comes back over a minute or so, some of the nerve sooner than the rest
+  { was: 'When you move and the pressure lifts, the nerve starts again all at once. Recovering nerves misfire, and your brain reads that as pricking.',
+    say: 'When you move and the pressure lifts, the nerve wakes up again, bit by bit. Recovering nerves misfire, and your brain reads that as pricking.' },
+
+  // why do eggs go hard when you boil them: it is the joined-up proteins that look white, not the water between them; and a yolk boiled in its shell hardly dries
+  { was: "That's why the clear white turns white and firm. Trapped water can't flow, so the whole thing slices like solid jelly.",
+    caption: 'Proteins joined up make the white firm and white.' },
+  { was: 'The yolk firms the same way, because it holds proteins too, mixed with fat. Cooked longer, it crumbles as it dries out.',
+    say: 'The yolk firms the same way, because it holds proteins too, mixed with fat. Cooked longer, it sets so firm that it crumbles.' },
+
+  // why does ice cream give you brain freeze: it is the vessels in the mouth and throat that tighten and spring open, as most who study it hold; the brain is not cold
+  { was: 'Brain freeze starts when sudden cold hits the back of your throat. Your brain then narrows its blood vessels to protect itself.',
+    say: 'Brain freeze starts when sudden cold hits the back of your mouth. Scientists think blood vessels there squeeze tight, then spring wide open.' },
+  { was: 'So your brain thinks it may be freezing. It squeezes the blood vessels, like turning a tap down, to keep warm blood safely in.',
+    say: "The cold makes small blood vessels there squeeze tight, like turning a tap down, to keep your body's warmth in.",
+    caption: 'Small blood vessels squeeze tight to keep warmth in.' },
+
+  // why don't microwaves heat the plate: it is not rubbing, but turning water molecules knocking into their neighbours and shaking them; and the mug's own heat never was why the food is ready first
+  { was: 'Each water molecule has two ends, positive and negative. The waves flip them back and forth, so billions spin and rub until hot.',
+    say: 'Each water molecule has two ends, positive and negative. The waves flip them back and forth, so billions twist and knock into each other until hot.',
+    title: 'Twisting molecules', caption: 'Twisting molecules knock together and heat up.' },
+  { was: 'And that tells you something useful. A hot mug may just have borrowed heat from its drink, which is why the food is ready before the plate.',
+    say: 'And that tells you something useful. A hot mug may just have borrowed heat from its drink. The drink heats first, and the mug follows.' },
+
+  // why does chilli feel hot: it builds up as the fruit grows and is at its most about when it is full size, then stays or falls as it ripens
+  { was: 'Most capsaicin sits in the pale ribs holding the seeds, not in the pepper\'s flesh. Ripe chillies make more of it.',
+    say: 'Most capsaicin sits in the pale ribs holding the seeds, not in the pepper\'s flesh. It builds up as the chilli grows.' },
+
+  // why do zebras have stripes: the coats were put on real horses, not on make-believe ones; that a running herd blurs is a guess with little behind it, and the flies decide where the stripes are boldest, not where zebras do well
+  { was: 'Scientists tested fake animals covered in cloth. Striped ones got far fewer flies than plain dark ones did.',
+    say: 'Scientists dressed horses in coats. Far fewer flies landed on the striped coats than on the plain dark ones.',
+    title: 'The coat test', caption: 'Striped coats got far fewer flies.' },
+  { was: 'When a herd runs, all those stripes blur together. It can be harder for a hunter to pick out one zebra.',
+    say: 'When a herd runs, all those stripes may blur together. That might make it harder for a hunter to pick out one zebra.',
+    caption: 'Moving stripes may blur together in a herd.' },
+  { was: 'That\'s why zebras thrive where biting flies are worst. Their coats aren\'t decoration. They\'re quiet, daily protection.',
+    say: 'That may be why stripes are boldest where biting flies are worst. Their coats aren\'t decoration. They\'re quiet, daily protection.' },
+
+  // what if you fell into a black hole: until the edge you could still call out, and into a very big hole you would cross it in one piece; it is after it that nothing comes back
+  { was: 'You\'d be stretched and squashed apart by gravity before you could ever escape or tell anyone.',
+    say: 'You\'d be stretched long and thin by gravity, and once past its edge you could never get out or tell anyone.' },
+
+  // why does the tower of Pisa lean: it began to lean only as the third floor went on, and the work stood still for wars, nearly a hundred years the first time
+  { was: 'Soon the south side began sinking into soft clay and sand. It\'s like a heavy wardrobe sinking slowly into a soggy lawn.',
+    say: 'As it grew, the south side began sinking into soft clay and sand. It\'s like a heavy wardrobe sinking slowly into a soggy lawn.' },
+  { was: 'Builders kept going for nearly two hundred years, trying to correct the tilt. That extra weight sadly made the soft ground settle more.',
+    say: 'Building stopped for wars and started again, for nearly two hundred years. Builders tried to correct the tilt, but each new floor made the soft ground settle more.' },
+
+  // how does a phone know it's your face: only some phones map it in depth, others use the plain camera; and it is a face's look that changes from day to day
+  { was: 'Your phone maps your face in depth, then checks it against the face you saved when you set it up.',
+    say: 'Some phones map your face in depth, then check it against the face you saved when you set them up.',
+    caption: 'Some phones map your face in depth.' },
+  { was: 'At setup, it spreads thousands of tiny infrared dots over your face. Together, they show your nose, eyes and chin in depth.',
+    say: 'At setup, the phone spreads thousands of tiny infrared dots over your face. Together, they show your nose, eyes and chin in depth.' },
+  { was: 'Your face moves a little every day, so the match need not be perfect. Glasses, a beard or a slight turn can still pass.',
+    say: 'Your face changes a little every day, so the match need not be perfect. Glasses, a beard or a slight turn can still pass.' },
+
+  // why do wheels spin backwards in films: the answer said it was only on film before it said what is true, that they turn forwards; and in time with the camera they look still
+  { was: 'They only look backwards on film. This happens because the camera quietly misses most of the real spin.',
+    say: 'They are really turning forwards. They look backwards because the camera quietly misses most of the spin.',
+    caption: 'The camera misses most of the spin.' },
+  { was: 'A little faster looks forwards, and exactly in time it can look still. Helicopter rotors do the same trick on film.',
+    caption: 'At some speeds it looks still.' },
+
+  // why do boomerangs come back: thrown upright, its arms push sideways, to their curved side, and that turns it round; and the ones made for hunting were never meant to come back
+  { was: 'Each arm is shaped like a small aeroplane wing, curved on top and flatter underneath. Air rushing over it pushes that arm upwards.',
+    say: 'Each arm is shaped like a small aeroplane wing, curved on top and flatter underneath. Air rushing over it pushes that arm towards its curved side.' },
+  { was: 'So the unequal lift tilts the boomerang\'s spinning plane a little. That tilt aims the lift sideways, curving the path right round.',
+    say: 'So the unequal lift keeps turning the boomerang to face a little further round. Its pull always points in towards the middle, curving the path right round.',
+    caption: 'The pull points inwards, so it goes round.' },
+  { was: 'Throw it upright, spinning fast, and it circles back to your feet. Throw it badly, and it just drops, which is why some boomerangs never return.',
+    say: 'Throw it upright, spinning fast, and it circles back to your feet. Throw it badly, and it just drops. And some boomerangs are made to fly straight on.' },
+
+  // how do pigeons find their way home: good memory for places is part of it
+  { was: 'Pigeons find home because they carry several compasses inside them. It really is built in, not just very good memory.',
+    say: 'Pigeons can tell direction in more than one way, as if they carried compasses inside them. And they learn the places around home.',
+    caption: 'Pigeons can tell direction in several ways.' }
+];
+
+const saidIn = (scene) => String(scene?.say ?? scene?.caption ?? '').trim();
+
+/** What puts lines right as `list` says. */
+export function mends(list = MENDS) {
+  const by = new Map(list.map((one) => [one.was, one]));
+  /** `raw` with each scene `to` gives another for, or `raw` itself where it gives none. */
+  const each = (raw, to) => {
+    let any = false;
+    const scenes = (Array.isArray(raw?.scenes) ? raw.scenes : []).map((scene) => {
+      const mend = by.get(saidIn(scene)), now = mend && to(scene, mend);
+      if (now) any = true;
+      return now || scene;
+    });
+    return any ? { ...raw, scenes } : raw;
+  };
+  return {
+    /** What `line` is now: itself, but where it is put right. */
+    now: (line) => by.get(line)?.say ?? line,
+    /** reel.json `raw` with the words put right that nobody has to read. */
+    captioned: (raw) => each(raw, (scene, { say, caption }) => (say === undefined && scene.caption !== caption ? { ...scene, caption } : null)),
+    /** reel.json `raw` as it is to be read afresh, each line put right and what the scene shows following it; `raw` itself where none is. */
+    respoken: (raw) => each(raw, (scene, { say, title, caption }) => (say === undefined ? null : { ...withLine(scene, say).scene, title: title ?? scene.title, caption: caption ?? scene.caption })),
+    /** What reel.json `raw`, as it was, is known to have taught (`taught`), or null where that is what a line put right said before. */
+    taught: (raw, taught) => (taught && (raw.scenes ?? []).some((scene) => { const say = by.get(saidIn(scene))?.say; return say && leftBehind(taught, saidIn(scene), say); }) ? null : taught),
+    /** A mark of the lines put right in `raw`, for a reading of it to be kept under: '' where none is. */
+    mark: (raw) => {
+      const lines = (raw?.scenes ?? []).map((scene) => by.get(saidIn(scene))).filter((one) => one?.say !== undefined);
+      return lines.length ? `-${createHash('sha256').update(JSON.stringify(lines.map(({ say, title = null, caption = null }) => [say, title, caption]))).digest('hex').slice(0, 8)}` : '';
+    }
+  };
+}

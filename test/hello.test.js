@@ -100,6 +100,23 @@ describe('email to hello@', () => {
     assert.deepEqual([sent, asked], [[], []]);
   });
 
+  it('is passed on too where it answers one of the site\'s own emails, which are sent from another address', async () => {
+    await start({ replies: 'signin@reels.example' });
+    await arrives({ to: ['Pixel Reel <signin@reels.example>'], subject: 'Re: Thank you. You paid £3', text: 'I changed my mind. Can I have it back?', headers: { 'in-reply-to': '<one@reels.example>' } });
+    assert.equal(sent.length, 1, said.join());
+    assert.deepEqual([sent[0].to, sent[0].reply_to, sent[0].subject, sent[0].text], [['keeper@inbox.example'], ['jo@shop.example'], 'Re: Thank you. You paid £3', 'I changed my mind. Can I have it back?']);
+    await arrives({ to: ['sales@reels.example'] });
+    assert.deepEqual([sent.length, said.at(-1)], [1, 'hello: an email was not passed on: it was for another address']);
+  });
+
+  it('is not passed on where a mail program sent it by itself, as for somebody away', async () => {
+    for (const headers of [{ 'Auto-Submitted': 'auto-replied' }, { 'auto-submitted': 'auto-replied (vacation)' }, { 'auto-submitted': 'auto-generated', 'in-reply-to': '<one@reels.example>' }]) await arrives({ subject: 'Automatic reply', headers });
+    assert.deepEqual([sent.length, said.at(-1)], [0, 'hello: an email was not passed on: a mail program answered by itself, as for somebody away']);
+    // what a program sent for somebody to read, and what a person wrote, are
+    for (const headers of [{ 'auto-submitted': 'auto-generated' }, { 'auto-submitted': 'no', 'in-reply-to': '<one@reels.example>' }, { 'in-reply-to': '<one@reels.example>' }]) await arrives({ from: 'sam@shop.example', headers });
+    assert.equal(sent.length, 3);
+  });
+
   it('goes round no more than once', async () => {
     await arrives();
     await arrives({ from: 'keeper@inbox.example', headers: { ...sent[0].headers, 'X-Passed-On-By': 'hello@reels.example' } });

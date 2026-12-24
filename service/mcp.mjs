@@ -51,6 +51,12 @@ const ID_INPUT = {
   properties: { id: { type: 'string', description: "The reel's id, as make_reel gave it, or the reel's link." } }
 };
 
+/**
+ * Where a reel can be deleted by whoever has not got its key to hand. The tool says so of itself, and not only when a wrong key is sent: asked in a new
+ * chat, a real Claude has no key, so it never calls the tool, and told the person to paste a key they had never heard of (24 Dec 2026).
+ */
+const NO_KEY = 'The key is only in the chat where the reel was made, and it can be deleted there. One made on the website is under Your reels there, on the device it was made on. Or whoever made it can write to hello@pixelreel.pro.';
+
 /** delete_reel's input: the reel, and the key make_reel gave whoever made it, without which nobody may delete it. */
 const DELETE_INPUT = {
   type: 'object',
@@ -62,10 +68,13 @@ const DELETE_INPUT = {
   }
 };
 
-/** A reel's id from what a person or Claude has to hand: the id itself, or the reel's link (https://.../r/<id>, with or without more after it). */
+/**
+ * A reel's id from what a person or Claude has to hand: the id itself, or the reel's link (https://.../r/<id>, with or without more after it,
+ * and the full stop or bracket of the sentence it was in: a reel that was there "may have been deleted", 24 Dec 2026).
+ */
 export function reelId(given) {
   const said = typeof given === 'string' ? given.trim() : '';
-  return /\/r\/([A-Za-z0-9_-]{22})(?:[/?#]|$)/.exec(said)?.[1] ?? said;
+  return /\/r\/([A-Za-z0-9_-]{22})(?![A-Za-z0-9_-])/.exec(said)?.[1] ?? /^[<("']*([A-Za-z0-9_-]{22})[>)"'.,;:!?]*$/.exec(said)?.[1] ?? said;
 }
 
 /**
@@ -74,7 +83,7 @@ export function reelId(given) {
  * a start for a new reel as any.
  */
 export function exampleOf(given) {
-  const name = /\/watch\/([a-z0-9-]+)\/?(?:[?#]|$)/.exec(typeof given === 'string' ? given.trim() : '')?.[1];
+  const name = /\/watch\/([a-z0-9-]+)(?![A-Za-z0-9_-])/.exec(typeof given === 'string' ? given.trim() : '')?.[1];
   return name && WATCH.includes(name) ? name : null;
 }
 
@@ -83,10 +92,23 @@ function exampleReel(name) {
   return JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8'));
 }
 
+/**
+ * `raw`, a reel sent to be made, with the pictures it names that only the website's own examples have: one begun from an example
+ * (get_reel gives its scenes) names them all, and what the bank has the bank hands over (Reels.pictured). Without this the rest
+ * were plain cards with a name on them: a volcano cut open, two twins and their ships (24 Dec 2026).
+ */
+async function withExamples(raw, bank) {
+  const named = new Set(JSON.stringify(Array.isArray(raw?.scenes) ? raw.scenes : []).match(/(?<="(?:is|what|on|place)":")[a-z0-9-]+(?=")/g)), lacked = {};
+  for (const [name, drawn] of Object.entries(Object.assign({}, ...WATCH.map((example) => exampleReel(example).drawings)))) {
+    if (named.has(name) && !(await bank?.find(name)) && !bank?.findPlace(name)) lacked[name] = drawn;
+  }
+  return Object.keys(lacked).length ? { ...raw, drawings: { ...lacked, ...raw.drawings } } : raw;
+}
+
 /** A kept reel as make_reel takes it: without the timings the service gave its pictures, or the pictures it handed it. */
 function asWritten(given) {
   const raw = { ...given };
-  delete raw.drawings;   // nor the pictures the service handed it: its stages name them, and they are handed over again (Reels.pictured)
+  delete raw.drawings;   // nor the pictures the service handed it: its stages name them, and they are handed over again (Reels.pictured, withExamples)
   return {
     ...raw,
     scenes: raw.scenes.map((scene) => {
@@ -113,8 +135,8 @@ const HAND_OVER = 'Many people who ask for a reel find reading hard work, so onc
  */
 export const PICTURE_MODES = ['stage', 'cards'];
 
-/** Pictures Claude is not told of: an image (no pictures from elsewhere, limits.mjs), and with cards, the stage and those that came after it. */
-const untold = (pictures) => (pictures === 'cards' ? ['image', ...SINCE_THE_CARDS] : ['image']);
+/** Pictures Claude is not told of: an image (no pictures from elsewhere, limits.mjs), a drawn answer (thousands of cells to a moment, for a program to give), and with cards, the stage and those that came after it. */
+const untold = (pictures) => (pictures === 'cards' ? ['image', ...SINCE_THE_CARDS] : ['image', 'drawn']);
 
 /** What the cards were told of a picture that has changed since: what it was said to be, and the fields it has now and had not then. */
 const AS_CARDS = { title: { says: 'A big title dropping in over a night sky, with a line typed underneath.', since: ['scene'] } };
@@ -123,7 +145,7 @@ const AS_CARDS = { title: { says: 'A big title dropping in over a night sky, wit
 const [AIM_SCENES, AIM_WORDS, AIM_SECONDS, AIM_SAY] = [AIM.scenes, AIM.words, AIM.seconds, AIM.say].map((range) => range.join(' to '));
 
 /** The timing fields, which a reel made here has no use for: the service times every picture to the voice (pacing.mjs). */
-const TIMING = ['every', 'start'];
+const TIMING = ['every', 'start', 'times'];
 
 /**
  * The reel.json format as make_reel's input: the format's own schema, without the fields the
@@ -140,6 +162,10 @@ function reelInput(languages = [], narrators = [], pictures = 'stage', usual = '
     : `${AIM_SCENES} scenes, one idea each, in the order a person needs them, ${AIM_WORDS} spoken words in all: about ${AIM_SECONDS} seconds. If the person asked for a number of scenes or a length, that. Fewer only where there is truly less to say.`;
   reel.properties.scenes.maxItems = LIMITS.scenes;
   const scene = reel.$defs.scene.properties;
+  if (pictures !== 'cards') {
+    delete reel.properties.note;   // small print that the reel's own page, and its video, never show
+    for (const fields of [reel.properties, scene]) fields.captions.description = 'plain shows each caption at once; typewriter types it out as the narrator speaks, in the chat and in the video. The reel\'s own page shows it at once either way, and marks the sentence being said.';
+  }
   scene.title.description = 'One to three words.';
   scene.caption.description = 'One short sentence on screen, 12 words at most. Not the same words as say.';
   scene.say.description = pictures === 'cards' ? 'What Peter, the narrator, says: one or two short sentences, 12 to 25 words, written to be said aloud. Leave it out to read the caption aloud.'
@@ -194,13 +220,13 @@ function reelInput(languages = [], narrators = [], pictures = 'stage', usual = '
     const all = [...new Set([usual, 'peter', ...narrators])], accents = byAccent(all);
     reel.properties.narrator = {
       enum: all,
-      description: `Who reads the reel aloud. Leave it out for ${languageName(usual)}; set it only when the person asks for another voice.${accents.length > 1 ? ` By accent: ${accents.map(([accent, names]) => `${accent}: ${names.join(', ')}`).join('; ')}.` : ''}`
+      description: `Who reads the reel aloud. Leave it out for ${languageName(usual)}; set it only when the person asks for another voice.${pictures === 'cards' ? '' : ' With "improves", left out, it is read by whoever read that reel.'}${accents.length > 1 ? ` By accent: ${accents.map(([accent, names]) => `${accent}: ${names.join(', ')}`).join('; ')}.` : ''}`
     };
   }
   if (pictures !== 'cards') Object.assign(reel.properties, { topic: TOPIC_INPUT });
   reel.properties.improves = {
     type: 'string',
-    description: 'To change a reel: the id of that reel, or its link. Send the whole reel again with the changes; the lines you leave word for word as they were keep their recordings, so it is ready sooner. If you do not have its scenes (it was made in another chat), get_reel gives them.'
+    description: 'To change a reel: the id of that reel, or its link. Send the whole reel again with the changes; the lines you leave word for word as they were keep their recordings, so it is ready sooner. If you do not have its scenes (it was made in another chat), get_reel gives them.' + (languages.length && pictures !== 'cards' ? ' Set "language" again if it is not in English.' : '')
   };
   return reel;
 }
@@ -279,7 +305,7 @@ export function toolList(languages = [], narrators = [], { pictures = 'stage', u
     {
       name: 'delete_reel',
       title: 'Delete a pixel reel',
-      description: 'Deletes a reel and its recordings and video. Its links stop working. Only whoever made it can, with the key make_reel gave them.',
+      description: `Deletes a reel and its recordings and video. Its links stop working. Only whoever made it can, with the key make_reel gave them. ${NO_KEY}`,
       inputSchema: DELETE_INPUT,
       annotations: { title: 'Delete a pixel reel', readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false }
     }
@@ -362,7 +388,7 @@ const TOPIC_INPUT = {
 };
 
 /** What Claude is told about the stage: the one question, the rules, and the library. Built from the library itself, so it never drifts. */
-function STAGE_GUIDE() {
+function STAGE_GUIDE(draws) {
   return [
     'Pictures: show what is happening, not a sign for it. For every scene ask one question: what is happening here? Then show it on a stage: a place, the people and things in it, and what passes between them. Most scenes are a stage.',
     '- Something travels: send it across (a letter flies from the bank to the house; money from you to the shop).',
@@ -378,7 +404,7 @@ function STAGE_GUIDE() {
     'Use a card only for what a card is for: a title picture to open; a table for what really is a table (a timetable, the lines of a bill, prices, dates); a list for steps in words that nothing can show; a big picture once at most, for the one number the reel turns on.',
     'Keep one cast and one place for the reel where you can: the same people in the same spots from scene to scene, so it reads as one story. Reelie, the film reel who presents Pixel Reel, can stand at the side (far-left or far-right) and say a word or two in some scenes; never let Reelie stand for anything else.',
     `Words on a stage are labels only: ${STAGE_MAX.label} words at most under a thing, ${STAGE_MAX.say} in a bubble. Never a sentence in a picture: Peter says the sentences.`,
-    'Use a thing only for what it really is: a house is a home, never a computer; a music note is music, never an answer. If the library has nothing that is the thing, name the thing itself: Pixel Reel has thousands more pictures by name, and draws any it lacks. Name it plainly, in one to three words, as a child would ("bee", "honey jar", "wind turbine"), and say what is special about it in its label ("Worker bee"). A label cannot show how a thing is: under a plain grey rock, "Wet stone" reads as a whetstone, and a clean rug labelled "Wine stain" has no wine on it: give the thing its "stain". Where it matters that a thing is wet, hot, broken, burning or lit, show that with a move too: rain falling from it (fall, what rain, on it), steam rising from it, or it breaks, burns or glows. Never a brand or a character, and never a person that way: people are below.',
+    'Use a thing only for what it really is: a house is a home, never a computer; a music note is music, never an answer. If the library has nothing that is the thing, name the thing itself: Pixel Reel has thousands more pictures by name, and ' + (draws ? 'draws any it lacks' : 'what it lacks is a plain card with its name') + '. Name it plainly, in one to three words, as a child would ("bee", "honey jar", "wind turbine"), and say what is special about it in its label ("Worker bee"). A label cannot show how a thing is: under a plain grey rock, "Wet stone" reads as a whetstone, and a clean rug labelled "Wine stain" has no wine on it: give the thing its "stain". Where it matters that a thing is wet, hot, broken, burning or lit, show that with a move too: rain falling from it (fall, what rain, on it), steam rising from it, or it breaks, burns or glows. Never a brand or a character, and never a person that way: people are below.',
     'Give every move a "cue": the words Peter says as it happens, copied from "say". The service times the move to them, so the letter flies as Peter says "sends a letter".',
     '',
     `A stage is { "type": "stage", "place", "things", "moves" }:`,
@@ -401,8 +427,8 @@ export const EXAMPLE_ANSWER = [
   'Your hand is warmer than the kitchen. So when you touch something, heat flows out of you and into it.',
   'Metal sends that heat racing off down the spoon, the way a crowd pours out of a hall with every door open. So your fingers cool quickly.',
   'Wood lets heat out through one narrow door. The bit you touch warms up and stays warm, so your fingers hardly cool.',
-  'That\'s why a saucepan is metal, but its handle is often wood. One hurries the heat along, the other keeps it from you.',
-  'And it\'s why a tiled floor feels icy underfoot, while the rug beside it feels fine.'
+  'So metal, which feels colder, melts an ice cube faster than wood does. It\'s just as quick to hand heat over.',
+  'Try it tonight with a baking tray and a chopping board. It\'s the ice on the tray that goes first.'
 ];
 
 /** A finished reel for the guide, with the stage: one cast and one place, each move on Peter's words. */
@@ -443,8 +469,12 @@ export const EXAMPLE_STAGE_REEL = {
   ]
 };
 
-/** The guide reel_format returns: built from the pictures themselves, so it never drifts. `languages` are the ones besides English that Peter can read here. */
-export function formatGuide(languages = [], narrators = [], { pictures: mode = 'stage', usual = 'peter' } = {}) {
+/**
+ * The guide reel_format returns: built from the pictures themselves, so it never drifts. `languages` are the ones besides English that Peter can read here.
+ * `draws` says that a picture the bank lacks is drawn while the reel is recorded, as only PIXELREEL_DRAW=1 has it be: a writer told so where nothing is drawn names
+ * things nobody has drawn, and gets plain cards (the website's was, from 16 to 24 Dec 2026).
+ */
+export function formatGuide(languages = [], narrators = [], { pictures: mode = 'stage', usual = 'peter', draws = false } = {}) {
   const UNTOLD = untold(mode), staged = mode !== 'cards';
   const pictures = Object.entries(PICTURES).filter(([type]) => !UNTOLD.includes(type) && type !== 'stage').map(([type, { fields }]) => {
     const then = staged ? null : AS_CARDS[type];
@@ -474,7 +504,7 @@ export function formatGuide(languages = [], narrators = [], { pictures: mode = '
     '',
     // what a question's reel says, as words alone: the finished reel below is a letter's, and models write what they are shown
     ...(staged ? ['What a reel that answers a question sounds like, its words alone ("Why does metal feel colder than wood?"). Write your own: never use its words or its comparison.', ...EXAMPLE_ANSWER.map((say, i) => `${i + 1}. ${say}`), ''] : []),
-    ...(staged ? STAGE_GUIDE() : []),
+    ...(staged ? STAGE_GUIDE(draws) : []),
     staged ? 'The cards, for what a card is for:' : 'Pictures (give every scene one, and mix them so the reel moves):',
     ...pictures,
     'Icons, by what they are about:',
@@ -519,8 +549,27 @@ const told = (words, data) => ({ ...text(words), structuredContent: { ...data, m
 /** "1 scene" or "6 scenes". */
 const scenesOf = (count) => `${count} ${count === 1 ? 'scene' : 'scenes'}`;
 
-/** A reel's status in plain words, with its links, as a tool result. */
-function describe(status, baseUrl) {
+/** What is said of the reel another is a change to, while it is there: as the new one is made, and again as that is deleted. */
+const stillUp = (earlier, baseUrl) => `The earlier reel, "${earlier.title}", is still at its own link, ${links(baseUrl, earlier.id).watch}. delete_reel removes it, with its own key, if the person no longer wants it.`;
+
+/** Names as a sentence has them, as somebody writes them: "nectar drop, moon base or wyvern". */
+const either = (names) => [names.slice(0, -1).join(', '), names.at(-1)].filter(Boolean).join(' or ').replaceAll('-', ' ');
+
+/**
+ * What is said of the things a reel names that there is no picture of (`lacks`, Reels.create), which are not drawn while anybody waits:
+ * the guide said they were, and a reel of a wyvern came back with a dragon in it, or a card, and nobody was told (24 Dec 2026).
+ */
+function lackSays({ cards, standIns, places }) {
+  return [
+    cards.length && `There is no picture of ${either(cards)} yet, so a plain card with its name stands ${cards.length > 1 ? 'for each' : 'there'}.`,
+    ...Object.entries(standIns).map(([name, picture]) => `In place of ${either([name])} is the nearest there is, ${either([picture])}.`),
+    places.length && `There is no place called ${either(places)}, so that stage is plain.`,
+    'Tell the person only if it matters to what the reel explains.'
+  ].filter(Boolean).join(' ');
+}
+
+/** A reel's status in plain words, with its links, as a tool result; and, as it is made, the `earlier` one it is a change to, and whatever `also` was asked and is not so. */
+function describe(status, baseUrl, { earlier = null, also = [] } = {}) {
   const { watch, video } = links(baseUrl, status.id);
   const about = `${scenesOf(status.scenes)}, about ${clockTime(status.seconds * 1000)}${status.language ? `, in ${languageName(status.language)}` : ''}`;
   // what is being done, which Claude passes on to the person, as their reel's page says it: its voice added, a narrator's
@@ -532,15 +581,18 @@ function describe(status, baseUrl) {
     writing: `"${status.title}" is still being written. It plays by itself at ${watch}, as soon as it is written and its first lines are recorded.`,
     queued: `"${status.title}" is made (${about}) and waiting its turn: another reel is being recorded first. ${plays}\n${HAND_OVER} There is no need to check on it.`,
     recording: `"${status.title}" is made (${about}) and ${voice} is being added now${status.lines ? ` (${status.recorded} of ${status.lines} lines done)` : ''}. ${plays}\n${HAND_OVER} There is no need to check on it.`,
-    ready: `"${status.title}" is ready: ${scenesOf(status.scenes)}, ${clockTime(status.seconds * 1000)}. Watch it at ${watch}\n${HAND_OVER}`,
+    ready: `"${status.title}" is ready: ${scenesOf(status.scenes)}, ${clockTime(status.seconds * 1000)}${status.language ? `, in ${languageName(status.language)}` : ''}${status.narrator ? `, read by ${languageName(status.narrator)}` : ''}. Watch it at ${watch}\n${HAND_OVER}`,
     failed: `"${status.title}" could not be made. ${whyNot(status) ?? ''}`.trim()
   }[status.state];
   const kept = status.kept && status.state !== 'ready' && status.state !== 'failed'
-    ? `\n${status.kept} of its lines keep their recordings from the earlier reel, so it will be ready sooner. The earlier reel is still at its own link: delete_reel removes it, if the person no longer wants it.` : '';
+    ? `\n${status.kept} of its lines keep their recordings from the earlier reel, so it will be ready sooner.` : '';
+  // said whatever was kept: a private letter's reel put in simpler words was deleted, "gone", and the first was still up (24 Dec 2026)
+  const before = earlier ? `\n${stillUp(earlier, baseUrl)}` : '';
   const extra = status.state === 'ready' && status.video === 'ready' ? ` The video is at ${video}` : '';
+  const others = [status.state === 'ready' && status.stoodFor && `${languageName(status.stoodFor)}'s voice could not be had when it was recorded, so Peter read it.`, ...also].filter(Boolean).map((line) => `\n${line}`).join('');
   // its delete key, only when it is made: nobody is ever told it again
   const key = status.key ? `; its delete key, for delete_reel, is ${status.key}` : '';
-  return told(said + kept + extra + `\n(reel id ${status.id}${key}; kept until whoever made it deletes it, and only people with the link can watch.)`,
+  return told(said + kept + before + extra + others + `\n(reel id ${status.id}${key}; kept until whoever made it deletes it, and only people with the link can watch.)`,
     { ...toldOf(status), watch, ...(status.video === 'ready' ? { video } : {}) });
 }
 
@@ -610,19 +662,27 @@ export function createMcpServer({ reels, baseUrl, client = 'local', limits = nul
     }
     return given && typeof given === 'object' && !Array.isArray(given) ? { ...given, ...rest } : args;
   }
+  /** The reel that the one of `status` is a change to, while it is still there. One that cannot be looked up is not named: what was asked for is done by then, and must never be said to have failed. */
+  const earlierOf = async (status) => (status?.earlier ? reels.status(status.earlier).catch(() => null) : null);
   async function callTool({ params }) {
     const args = params.arguments ?? {};
     const id = reelId(args.id);   // the tools that take a reel take its id or its link
     switch (params.name) {
       case 'reel_format':
-        return text(formatGuide(languages, narrators, { pictures, usual }));
+        return text(formatGuide(languages, narrators, { pictures, usual, draws: Boolean(reels.drawer) }));
       case 'make_reel': {
         const refused = limits?.reels.check(client);
         if (refused) return failure(`No more reels for now. ${refused}`);
-        // its voice and pictures are paid for, so what reading its words costs is held against the day's safety stop where there is one (money.mjs)
-        const held = money ? await money.hold(voiceHold(unwrapped(args).scenes)) : null;
-        if (held?.refused) return failure(held.refused === 'stop' ? dayFullSays(money.now()) : 'Pixel Reel is busy. Try again in a minute.');
+        // counted before anything is waited for, or thirty asked for at one moment all pass the check; and taken back where no reel is made
+        const counted = limits?.reels.count(client), back = () => limits?.reels.undo(counted);
+        let held = null;
         try {
+          // its voice and pictures are paid for, so what reading its words costs is held against the day's safety stop where there is one (money.mjs)
+          held = money ? await money.hold(voiceHold(unwrapped(args).scenes)) : null;
+          if (held?.refused) {
+            back();
+            return failure(held.refused === 'stop' ? dayFullSays(money.now()) : 'Pixel Reel is busy. Try again in a minute.');
+          }
           // every reel made here is in the one format, so one that does not say is not sent back for it
           // not part of the reel: which earlier reel this one is a change to, the language it is in, and who reads it
           const { improves, language, narrator, ...reel } = unwrapped(args);
@@ -631,12 +691,20 @@ export function createMcpServer({ reels, baseUrl, client = 'local', limits = nul
           const wishes = pictures === 'cards' ? null : reel.wishes, topic = pictures === 'cards' ? null : reel.topic;
           if (pictures !== 'cards') { delete reel.wishes; delete reel.topic; }
           const word = (value) => (typeof value === 'string' ? value : null);
-          const made = await reels.create(reel.format === undefined ? { format: REEL_FORMAT, ...reel } : reel,
-            { improves: word(improves) && reelId(improves), language: typeof language === 'string' ? languageNamed(language) : null, narrator: word(narrator)?.trim().toLowerCase(), wishes, topic: word(topic), owned: true });
-          limits?.reels.count(client);   // only a reel that is made counts: one sent back to be fixed does not
+          const from = word(improves) && reelId(improves), who = word(narrator)?.trim().toLowerCase();
+          const made = await reels.create(await withExamples(reel.format === undefined ? { format: REEL_FORMAT, ...reel } : reel, reels.bank),
+            { improves: from, language: typeof language === 'string' ? languageNamed(language) : null, narrator: who, wishes, topic: word(topic), owned: true });
           if (held) money.bind(held.ticket, made.id);
-          return describe(made, baseUrl);
+          // whatever was asked and is not so, said as it is made: nobody looks for what they were never told is missing
+          const earlier = await earlierOf(made), also = [
+            who && who !== 'peter' && !made.narrator && `${languageName(who)} reads English only, so Peter reads this one. Tell the person so.`,
+            earlier?.language && !made.language && `The earlier reel is in ${languageName(earlier.language)}, and this one names no language, so it is read as English. If it is in ${languageName(earlier.language)} too, send it again with "language" set.`,
+            from && !made.earlier && `The reel it was to change, ${from}, is not there, so this is a new one.`,
+            made.lacks && lackSays(made.lacks)
+          ].filter(Boolean);
+          return describe(made, baseUrl, { earlier, also });
         } catch (err) {
+          back();   // only a reel that is made counts: one sent back to be fixed does not
           if (held) money.end(held.ticket);
           if (err instanceof ReelError) return failure(`This reel has problems. Fix them all, then call make_reel again:\n- ${err.problems.join('\n- ')}`);
           if (err instanceof BusyError) return failure(err.message);
@@ -652,10 +720,13 @@ export function createMcpServer({ reels, baseUrl, client = 'local', limits = nul
         }
         const status = await reels.status(id);
         if (!status) return failure(`There is no reel with the id "${id}". It may have been deleted.`);
-        const result = describe(status, baseUrl), raw = status.scenes ? await reels.reel(id) : null;
+        const result = describe(status, baseUrl), raw = status.scenes ? await reels.written(id) : null;
         if (!raw) return result;
         // its scenes too, so a reel from another chat can be changed: Claude has only its link to go on there
-        const reel = asWritten(raw);
+        // with the language they are in and who reads them, which are not part of the reel and which its scenes alone do not say: sent
+        // again without, a French reel was read by an English voice (24 Dec 2026). Not the usual narrator, who reads unless one is named
+        const asked = status.stoodFor ?? status.narrator, reader = narrators.length && !status.language ? asked ?? 'peter' : asked;
+        const reel = { ...asWritten(raw), ...(status.language ? { language: status.language } : {}), ...(reader && reader !== usual && [...narrators, 'peter'].includes(reader) ? { narrator: reader } : {}) };
         const words = `${result.content[0].text}\nTo change it, send these scenes to make_reel with your changes and "improves": "${id}":\n${JSON.stringify(reel)}`;
         return told(words, { ...result.structuredContent, reel });
       }
@@ -672,6 +743,7 @@ export function createMcpServer({ reels, baseUrl, client = 'local', limits = nul
         if (status.state === 'failed') return failure(`"${status.title}" could not be made, so it has no video.`);
         if (status.state !== 'ready') return text(`"${status.title}" is still being recorded. Ask for the video once it is ready.`);
         if (status.video === 'ready') return told(`The video of "${status.title}" is ready: ${links(baseUrl, status.id).video}`, { id: status.id, video: links(baseUrl, status.id).video });
+        if (before.video === 'failed') return text(`The video of "${status.title}" could not be made last time, so it is being tried again. It takes about a minute; ask once more for the link, and if it still is not there, tell the person. The reel itself plays at ${links(baseUrl, status.id).watch}`);
         return text(`The video of "${status.title}" is being made. It takes about a minute; ask again for the link.`);
       }
       case 'delete_reel': {
@@ -679,12 +751,14 @@ export function createMcpServer({ reels, baseUrl, client = 'local', limits = nul
         if (example) return failure(`"${exampleReel(example).title}" is one of Pixel Reel's own examples, at ${baseUrl}/watch/${example}. It is part of the website, so it cannot be deleted.`);
         // having a reel's link is enough to watch it, never to delete it: only the key its maker was given will do
         if (await reels.owns(id, args.key)) {
+          const status = await reels.status(id);
           await reels.remove(id);
-          return text('Deleted. The reel, its recordings and its video are gone, and its links no longer work.');
+          const earlier = await earlierOf(status);
+          return text(`Deleted. Its links no longer work. Pixel Reel's last spare copy of it, its recordings and its video goes 7 days later.${earlier ? `\n${stillUp(earlier, baseUrl)}` : ''}`);
         }
         const status = await reels.status(id);
         if (!status) return failure(`There is no reel with the id "${id}".`);
-        return failure(`Only whoever made "${status.title}" can delete it, with the key make_reel gave them, and that is not it.`);
+        return failure(`Only whoever made "${status.title}" can delete it, with the key make_reel gave them, and that is not it. It has not been deleted. ${NO_KEY}`);
       }
       default:
         return failure(`There is no tool called ${params.name}.`);

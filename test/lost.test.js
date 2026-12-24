@@ -44,7 +44,7 @@ describe('an address somebody guessed', () => {
       const { part, html } = pageOf(meant, on);
       if (part) assert.ok(html.includes(`id="${part}"`), `${meant} is there`);
     }
-    assert.match(pageOf('/how#ask', on).html, /id="ask">[^<]*<a href="mailto:hello@pixelreel\.pro">/, 'and /contact says where to write');
+    assert.match(pageOf('/how#ask', on).html, /id="ask"><dt>Who runs it\?<\/dt><dd>One person, in the UK[^@]*? Write to <a href="mailto:hello@pixelreel\.pro">/, 'and /contact says where to write');
   });
 
   it('goes nowhere there is no page: prices with no till, an account with no door', () => {

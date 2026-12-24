@@ -15,7 +15,7 @@ describe('Send it', () => {
   it('hands a phone the video, with the reel\'s words and link, where the page has it, and the link where it has not', async () => {
     const handed = [];
     const share = async (what) => { handed.push(what); };
-    const file = { name: 'Tea.mp4' };
+    const file = { name: 'Pixel Reel.mp4' };
     assert.equal(await shareReel('Tea', URL_, { share, file }), 'video');
     assert.deepEqual(handed.pop(), { files: [file], title: 'Tea', text: `Tea, as a pixel reel. Press Play. ${URL_}` }, 'the link in the words, as a file\'s share has no other place for it everywhere');
     assert.equal(await shareReel('Why do cats purr?', URL_, { share }), 'shared');
@@ -98,8 +98,9 @@ describe('Send it', () => {
 
   describe('on a phone that sends files, its video had before Send it is pressed', () => {
     // A made reel's page on a phone, with nothing pressed on it: the reel plays by itself, and its video is made after
-    // its voice. `videoFrom` is the answer of play.json that first names the video.
-    function phone({ videoFrom }) {
+    // its voice. `videoFrom` is the answer of play.json that first names the video, and `uprightFrom` the one made for a phone held upright:
+    // with neither `agent` nor that it is a tablet, which is handed the wide one.
+    function phone({ videoFrom, uprightFrom = null, agent = '' }) {
       const was = { document: globalThis.document, navigator: Object.getOwnPropertyDescriptor(globalThis, 'navigator'), matchMedia: globalThis.matchMedia,
         fetch: globalThis.fetch, location: globalThis.location, addEventListener: globalThis.addEventListener };
       const win = new EventTarget(), page = new EventTarget(), shared = [], asked = [];
@@ -107,15 +108,20 @@ describe('Send it', () => {
       const panel = Object.assign(thing(), { querySelector: () => thing(), showModal() {} });
       const held = { send: panel, 'send-title': thing(), 'send-says': thing(), 'send-link': thing() };
       globalThis.document = Object.assign(page, { hidden: false, title: 'Tea', getElementById: (id) => held[id] ?? null });
-      Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { share: async (what) => { shared.push(what); }, canShare: () => true } });
+      Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { userAgent: agent, share: async (what) => { shared.push(what); }, canShare: () => true } });
       globalThis.matchMedia = () => ({ matches: true });
       globalThis.location = new URL('https://pixelreel.pro/r/AbCd');
       globalThis.addEventListener = win.addEventListener.bind(win);
       let plays = 0;
       globalThis.fetch = async (url, { method = 'GET' } = {}) => {
         asked.push(method === 'GET' ? url : `${method} ${url}`);
-        if (url === '/r/AbCd/play.json') return Response.json({ state: 'ready', ...(++plays >= videoFrom ? { video: 'https://pixelreel.pro/r/AbCd/video.mp4' } : { videoState: 'queued' }) });
+        if (url === '/r/AbCd/play.json') {
+          plays += 1;
+          const upright = uprightFrom === null ? {} : plays >= uprightFrom && (videoFrom === null || asked.includes('POST /r/AbCd/upright?ahead')) ? { upright: 'https://pixelreel.pro/r/AbCd/upright.mp4' } : { uprightState: videoFrom === null || asked.includes('POST /r/AbCd/upright?ahead') ? 'queued' : 'none' };
+          return Response.json({ state: 'ready', ...(videoFrom !== null && plays >= videoFrom ? { video: 'https://pixelreel.pro/r/AbCd/video.mp4' } : { videoState: videoFrom === null ? 'none' : 'queued' }), ...upright });
+        }
         if (url === '/r/AbCd/video.mp4') return new Response('an mp4');
+        if (url === '/r/AbCd/upright.mp4') return new Response('an upright mp4');
         return new Response('', { status: 404 });
       };
       const button = Object.assign(new EventTarget(), { dataset: { send: 'Tea' } });
@@ -126,6 +132,7 @@ describe('Send it', () => {
       return {
         wanted: () => asked.filter((url) => url === 'POST /r/AbCd/video').length,
         asked: () => asked.filter((url) => url.endsWith('play.json')).length,
+        every: () => asked.filter((url) => !url.endsWith('play.json')),
         tell: async (what) => { holder.dispatchEvent(new Event(what)); await settle(); await settle(); },
         wait: async (ms) => { for (let gone = 0; gone < ms; gone += 1000) { mock.timers.tick(1000); await settle(); await settle(); } },
         hide: async (hidden) => { page.hidden = hidden; page.dispatchEvent(new Event('visibilitychange')); await settle(); await settle(); },
@@ -150,7 +157,7 @@ describe('Send it', () => {
         assert.equal(page.asked(), 2, 'and asked again, by itself');
         const handed = await page.sendIt();
         assert.equal(handed.files?.length, 1, `the video, not only the link: ${JSON.stringify(handed)}`);
-        assert.deepEqual([handed.files[0].name, handed.files[0].type], ['Tea.mp4', 'video/mp4']);
+        assert.deepEqual([handed.files[0].name, handed.files[0].type], ['Pixel Reel.mp4', 'video/mp4']);
         await page.wait(60000);
         assert.equal(page.asked(), 2, 'once it is had, never again');
       } finally {
@@ -187,6 +194,60 @@ describe('Send it', () => {
         await page.wait(15000);
         assert.equal((await page.sendIt()).files?.length, 1, 'the video goes the next time');
         assert.equal(page.wanted(), 1, 'and is not asked for again');
+      } finally {
+        page.done();
+      }
+    });
+
+    const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 19_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/19.1 Mobile/15E148 Safari/604.1';
+
+    it('hands a phone the film made for one held upright, made with the voice of a reel begun on a phone', async () => {
+      const page = phone({ videoFrom: null, uprightFrom: 2, agent: IPHONE });
+      try {
+        await page.tell('reelplay');
+        await page.tell('reelready');
+        assert.deepEqual(page.every(), [], 'it is in line already, so nothing is asked for');
+        await page.wait(15000);
+        const handed = await page.sendIt();
+        assert.equal(await handed.files[0].text(), 'an upright mp4');
+        assert.deepEqual(page.every(), ['/r/AbCd/upright.mp4'], 'and the wide one is never fetched');
+        await page.wait(60000);
+        assert.equal(page.asked(), 2);
+      } finally {
+        page.done();
+      }
+    });
+
+    it('has one made as a phone first plays a reel made at a computer, before anybody presses Send it, once', async () => {
+      const page = phone({ videoFrom: 1, uprightFrom: 3, agent: IPHONE });
+      try {
+        await page.tell('reelready');
+        await page.wait(30000);
+        assert.deepEqual(page.every(), [], 'not for a page nobody plays');
+        await page.tell('reelplay');
+        assert.deepEqual(page.every(), ['POST /r/AbCd/upright?ahead'], 'nobody waits for it yet');
+        await page.wait(15000);
+        await page.wait(15000);
+        assert.deepEqual(page.every(), ['POST /r/AbCd/upright?ahead', '/r/AbCd/upright.mp4']);
+        assert.equal(await (await page.sendIt()).files[0].text(), 'an upright mp4');
+      } finally {
+        page.done();
+      }
+    });
+
+    it('sends the wide one where the reel ends before that is drawn, and the upright one as soon as it is', async () => {
+      const page = phone({ videoFrom: 1, uprightFrom: 4, agent: IPHONE });
+      try {
+        await page.tell('reelplay');
+        await page.tell('reelready');
+        await page.tell('reelend');
+        assert.equal(await (await page.sendIt()).files[0].text(), 'an mp4');
+        await page.wait(15000);
+        await page.wait(15000);
+        assert.equal(await (await page.sendIt()).files[0].text(), 'an upright mp4');
+        const got = page.asked();
+        await page.wait(60000);
+        assert.equal(page.asked(), got, 'and asks no more');
       } finally {
         page.done();
       }

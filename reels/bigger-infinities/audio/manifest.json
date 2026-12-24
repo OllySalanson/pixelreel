@@ -1,0 +1,41 @@
+{
+  "engine": "pocket",
+  "voice": "peter_yearsley",
+  "clips": [
+    {
+      "text": "Are some infinities bigger than others? Yes. And a hotel can show you. It's got a room one, a room two, a room three, and it never stops. And tonight, every room's full.",
+      "file": "3b21d43aec26e014.mp3",
+      "seconds": 12.08
+    },
+    {
+      "text": "Somebody turns up at the door. No problem. Everybody moves up one. One goes to two, two goes to three. There's no last room, so nobody falls off the end. And look, room one's free.",
+      "file": "c4462868ebd4f33f.mp3",
+      "seconds": 11.36
+    },
+    {
+      "text": "Then a coach turns up, with no back to it, and an endless lot get off. Still fine. Everybody goes to double their number. One to two, two to four, three to six. Now the odd rooms are free, and they never run out either.",
+      "file": "a7ffe8e4ba8ee5a0.mp3",
+      "seconds": 13.6
+    },
+    {
+      "text": "Then this lot turn up. Everybody's got a scarf that never ends, in red and white squares. And there's somebody for every pattern there could ever be. Can they have a room each? Let's see.",
+      "file": "375eb2132c9beda5.mp3",
+      "seconds": 10.96
+    },
+    {
+      "text": "Say you've filled every room. We can still make a scarf that nobody in there has got. Room one's starts with red. So ours starts with white. So it's not room one's. Room two's second square is white. So ours is red. Not room two's, either.",
+      "file": "b03022e9686c02ae.mp3",
+      "seconds": 14.24
+    },
+    {
+      "text": "Keep going. Next room, next square, and always the opposite. So it's different from every scarf in the hotel, by at least one square. But there's somebody for every pattern. So somebody out there's wearing this one, and they haven't got a room.",
+      "file": "23f54e6c5f20d4a7.mp3",
+      "seconds": 12.16
+    },
+    {
+      "text": "Couldn't you just move everybody up, and let them in? You could. But then do it again, and there's another scarf that's missing. However you fill the rooms, somebody's always left out. The coach, you could fit in. This lot, you never can. That's a bigger infinity.",
+      "file": "2e2b5773115f7f6b.mp3",
+      "seconds": 14.48
+    }
+  ]
+}

@@ -56,14 +56,15 @@ const groupWords = (group) => { const said = words(group); return said[0].toUppe
 /** Text as the search compares it: small letters and numbers, one space between words. */
 const plain = (text) => String(text ?? '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 
-/** What a search may mean: the word as typed, and as one of a thing (helmets, boxes, berries). */
+/** What a search may mean: the word as typed, and then what one of the thing may be called (bee, box, berry, knife), as the website's own has it (searchForms, site/js/bank.js). */
 function searchForms(query) {
-  const said = plain(query);
+  const said = plain(query), forms = [said], off = (letters, on = '') => forms.push(`${said.slice(0, -letters)}${on}`);
   if (!said) return [];
-  const forms = [said];
-  if (said.length > 3 && said.endsWith('ies')) forms.push(`${said.slice(0, -3)}y`);
-  if (said.length > 3 && said.endsWith('es')) forms.push(said.slice(0, -2));
-  if (said.length > 2 && said.endsWith('s') && !said.endsWith('ss')) forms.push(said.slice(0, -1));
+  if (said.length < 3 || !said.endsWith('s') || said.endsWith('ss')) return forms;
+  if (said.endsWith('ies')) off(3, 'y');
+  if (/(?:s|x|z|ch|sh|[^ ]{3}o)es$/.test(said)) off(2);
+  if (said.endsWith('ves')) { off(3, 'f'); off(3, 'fe'); }
+  off(1);
   return forms;
 }
 
@@ -122,7 +123,7 @@ function indexBank() {
 /** Whether a thing is among what the page is showing now. */
 function shown(thing, forms) {
   if (state.show === 'flagged' ? !thing.flagged : state.show !== 'all' && thing.state !== state.show) return false;
-  return !forms.length || forms.some((form) => thing.hay.includes(` ${form}`));
+  return !forms.length || forms.some((form, i) => thing.hay.includes(i ? ` ${form} ` : ` ${form}`));   // what was typed may be the start of a word, and the rest are whole words
 }
 
 /** A group's badge, drawn small, or an empty frame for a group with nothing drawn yet. */

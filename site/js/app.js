@@ -3,7 +3,7 @@
 // and works the buttons that add Pixel Reel to the home screen: anything with data-install.
 // Where the browser will do the adding itself (Chrome on Android, and on a computer), the
 // button does it in one press. Where it will not (an iPhone), the button is a plain link
-// to the page that shows how (/app), which opens at the steps for the phone in hand.
+// to the page that shows how (/app), which opens on the presses for the phone in hand (whichphone.js).
 // Nothing here touches the page until it is asked to, so Node can test it.
 
 /** The kind of device a browser says it is on: 'iphone' (or an iPad), 'android' or 'computer'. */
@@ -38,11 +38,6 @@ export function startApp() {
   const onHomeScreen = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   if (onHomeScreen()) root.dataset.app = 'on';
   const device = deviceOf(navigator);
-  // the page that shows how opens at the steps for this device, with them first
-  for (const steps of document.querySelectorAll(`details[data-device="${device}"]`)) {
-    steps.open = true;
-    steps.parentElement.prepend(steps);   // first, so nobody has to look for theirs
-  }
 
   // what is said only to someone on a phone or a tablet, and what is said only to someone who is not
   for (const part of document.querySelectorAll('[data-on-phone]')) part.hidden = device === 'computer';
@@ -75,12 +70,14 @@ export function startApp() {
   });
   addEventListener('appinstalled', () => {
     offer = null;
-    say('Done. Look for Reelie on your home screen.');
+    say(device === 'computer' ? 'Done. Look for Reelie among your apps.' : 'Done. Look for Reelie on your home screen.');
     keep(true);
   });
   document.addEventListener('click', async (e) => {
     const button = e.target instanceof Element && e.target.closest('[data-install]');
-    if (!button || !offer) return;   // with nothing to offer, the link leads to the page that shows how
+    if (!button) return;
+    // with nothing to offer, the link leads to how it is done, unless the page shows that where it was pressed (pocket.js)
+    if (!offer) { if (!document.dispatchEvent(new CustomEvent('pixelreel-by-hand', { cancelable: true }))) e.preventDefault(); return; }
     e.preventDefault();
     const asked = offer;
     offer = null;   // a browser lets its offer be made once

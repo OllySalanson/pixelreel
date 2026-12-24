@@ -159,14 +159,22 @@ wrong:
    page's things to try are kept ready (`/version`): after a deploy that changes the reel
    maker the ones kept before play on as they are, which is never a failure and needs nothing
    done. Never make them again as a part of a deploy: that is a job of its own, hours long, for
-   when a maintainer asks for it by name ([service.md](service.md#things-to-try-kept-ready)). The reels saved for questions people typed are never deleted by a deploy
+   when a maintainer asks for it by name ([service.md](service.md#things-to-try-kept-ready)). A note
+   too says where Google Analytics' script has a part nobody here has looked at ([service.md](service.md#counting-visits)). The reels saved for questions people typed are never deleted by a deploy
    unless the change marks them faulty
    ([service.md](service.md#when-the-reel-maker-changes)).
-7. It visits the live site in Safari's engine as it was in iOS 15.4 and in 17.4, on GitHub's machine
+7. It visits the live site in Safari's engine as it was in iOS 15.4, 17.4 and 18.0, on GitHub's machine
    (`scripts/visit-older-iphones.sh`, run by `scripts/visit.mjs`; about 3 minutes, free): Play plays a
-   reel, and Make it can be pressed. An iPhone 6s or 7 can go no further than iOS 15, and from 12 to 23
-   December 2026 one pattern in a script, which Safari only learned in 16.4, kept the whole site from
-   starting there, with every test green.
+   reel, Make it can be pressed, the name in the bar is clear of what stands beside it, Stop them stops
+   an email's emails, and the box can be ticked on the way to a dearer plan. The last two are answered
+   by the visit itself, so nobody's emails or plan are touched. An iPhone 6s or 7 can go no further than
+   iOS 15, and from 12 to 23 December 2026 one pattern in a script, which Safari only learned in 16.4,
+   kept the whole site from starting there, with every test green. Playwright's engine knows more than
+   an iPhone of the version it says: the one that says 15.4 had `AbortSignal.timeout`, which no iPhone
+   had before 16, so two keys that did nothing there passed (24 December 2026). What no such iPhone had,
+   by MDN's table of which Safari learned what, is taken away from it first (`scripts/iphone-lacks.mjs`).
+   Only scripts can be held to that: a style it should not know (`@container`, `(width < 40rem)`) it
+   still obeys if its engine does, so look at its pictures too.
 
 It ends with `DEPLOYED <commit> (<revision>)`, or says what needs a look. The live check can be
 run on its own at any time: `npm run live-check -- --commit <sha>` (`--commit none` skips the
@@ -280,6 +288,7 @@ the next begun five seconds in, and the last one ends a second after the work do
 - **It stays until the host stops it**, answering whoever is still sent there, and hands on what they begin before they are
   answered. It went at once at first, and in a trial that day the host started another copy of the same release, twice, in which a
   reel was begun and not finished. A late copy like that knows by its release's number that another has its place, and hands on too.
+- **A copy with it off says so as well** to one with it on, so that no reel is lost where both are switched back together (below).
 - **Where the traffic is sent back to a copy** that has not been stopped yet, it finds that out as somebody next begins something, and
   makes reels itself again.
 - **One of its requests lost on the way** changes nothing: those before it are open still, and it asks again a second later, or as soon
@@ -290,6 +299,13 @@ the next begun five seconds in, and the last one ends a second after the work do
 - **What somebody paid is theirs before Stripe has its answer**, so it never waits for the next visitor; the email that says so
   is work held for, as every email is. Where a page asks Stripe itself and is answered first, as Stripe was slow, the asking is
   finished all the same (`Till.fresh`).
+- **Its own heavy work leaves one processor free** (`service/one-free.mjs`): the videos it draws, the voice that reads here and the ears
+  are started with `taskset` on the first processor alone. The host shows five or six and gives two's worth of time (`--cpu 2`), so leaving
+  out only the last of those shown would free nothing; with more than two paid for, one would be too few.
+  Paid by the request, the host goes by how busy the processors are while one is open,
+  which with work in hand is always, and over 90 per cent it lets fewer visitors in each second. On a throwaway copy on 24 December 2026,
+  with two processors and a video begun every ten seconds, it turned away 18 of 100 visitors, and none of 200 with the work kept so. With the
+  setting off, and nothing held back, it turned away none. A video takes over twice as long to draw so (12 seconds became about 30), one after another as before.
 - **An email that goes by a clock is waited for**: word of new notes, ten quiet minutes after the last (`service/notes-told.mjs`),
   which keeps the service up for about 11 minutes for each lot of notes. The evening summary goes as a copy starts too, once a day.
 - Nothing that has to be right waits until after an answer: the number to sign in with has gone before the page says so, and a reel
@@ -516,11 +532,10 @@ each step changing nothing a visitor sees until the last:
    `pixelreel-door-secret`, 48 random letters that sign the cookies and seal the sign-in
    links (`openssl rand -base64 36 | tr -d '\n' > <file>`), each with `roles/secretmanager.secretAccessor` for the
    service's account.
-6. **The privacy page's reel**: the pages and reels that said there are no accounts, or nothing to sign up for, say
+6. **The privacy page's reel**: the pages and the reel that said there are no accounts, or nothing to sign up for, say
    otherwise while the door is on, as the door chooses (`doorWords` and `doorReel` in `service/site.mjs`: How it works,
-   Add to your phone, the press kit, and `reels/site-privacy-door`, `site-how-here-door`, `site-how-more-door`, played
-   instead of their reels). The privacy reel's copy tells who you are in the privacy page's own words (`privacyDoor`).
-   Nothing is left to do here.
+   Add to your phone, the press kit, and `reels/site-privacy-door`, played instead of its reel). The privacy reel's copy
+   tells who you are in the privacy page's own words (`privacyDoor`). Nothing is left to do here.
 7. **Switch it on**, with the amounts decided:
 
    ```sh
@@ -567,7 +582,8 @@ The till ([service.md](service.md#the-till)) is off. In this order, each step ch
    ```
 
    Sign in, and pay with Stripe's practice cards: 4242 4242 4242 4242 pays, 4000 0000 0000 0002 is refused, and 4000 0000 0000 0341
-   is taken as a new card but never pays, as a card that fails next month. Then stop, start again, take the dearer plan, and close
+   is taken as a new card but never pays, as a card that fails next month. 4000 0025 0000 3155 has a bank that asks first: on
+   Stripe's page as it is bought, and again on the way to a dearer plan. Then stop, start again, take the dearer plan, and close
    the account. Stripe's messages cannot reach your own computer, so what is seen there is seen without them.
 5. **The live key**: a restricted one (`rk_live_`: Create secret key, then permissions of your own), which may write Checkout Sessions, Customer portal, Subscriptions, Products,
    Prices and Invoices, and nothing else. Keep it in a file, and from there in Secret Manager as `pixelreel-stripe-key`, never

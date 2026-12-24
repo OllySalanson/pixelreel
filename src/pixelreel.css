@@ -35,7 +35,7 @@ body[data-opens="title"] .bigplay, body[data-opens="card"] .bigplay { top: 72%; 
 @keyframes pulse { 0%, 50% { opacity: 1; } 100% { opacity: 0; } }
 
 /* the progress bar: click or drag to move through the reel; the ticks are scene starts */
-.seek { position: relative; height: 16px; background: var(--track); border: solid var(--cream); border-width: 0 4px; cursor: pointer; touch-action: none; isolation: isolate; }
+.seek { position: relative; height: 16px; background: var(--track); border: solid var(--cream); border-width: 0 4px; cursor: pointer; touch-action: pan-y; isolation: isolate; }
 .seek[hidden] { display: none; }
 .seek:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .seek-fill { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--gold); }
@@ -46,6 +46,7 @@ body[data-opens="title"] .bigplay, body[data-opens="card"] .bigplay { top: 72%; 
   border-radius: 0 0 4px 4px; padding: 12px 20px 14px; font-size: 23px; line-height: 1.55; letter-spacing: 0.3px; }
 /* each line reads the way its own first letter does: in Arabic and Hebrew its full stop stood at its start */
 .caption .title, .caption .body { unicode-bidi: plaintext; }
+.caption { overflow-wrap: anywhere; }   /* an address to write to, longer than a phone's line, ran on out of the box (24 Dec 2026) */
 .caption .title { font: 34px 'Orange Kid', monospace; color: var(--gold); display: block; margin-bottom: 4px; }
 /* the running time sits on the caption's heading line, at the right */
 .caption .time { float: right; font: 26px 'Orange Kid', monospace; color: var(--muted); margin: 6px 0 0 16px; white-space: nowrap; }

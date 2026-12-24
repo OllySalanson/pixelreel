@@ -1,5 +1,5 @@
 // The theatre: "Make a pixel reel about this" opens it over the page and plays the reel
-// that was made earlier for that part of the page. Any <button data-reel="name"> opens it.
+// that was made earlier for that part of the page. Any <button data-reel="name"> opens it, or a link so marked.
 // Also "Hear Peter say hello", which plays one line.
 import { rateOf } from './pace.js';
 import { addTalker, hush, ReelPlayer } from './player.js';
@@ -59,10 +59,13 @@ export function startTheatre() {
     play(run, 0);
   }
 
-  const opener = (target) => target instanceof Element && target.closest('button[data-reel], button[data-reels]');
+  const opener = (target) => target instanceof Element && target.closest('button[data-reel], button[data-reels], a[data-reel]');
   document.addEventListener('click', (e) => {
     const button = opener(e.target);
-    if (button) open(button);
+    if (!button) return;
+    // a link to the reel's own page, for a page with no scripts: asked for in a new tab, it goes there still
+    if (button.localName === 'a') { if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; e.preventDefault(); }
+    open(button);
   });
   // fetch a reel as soon as its button is pointed at or reached, so it plays the moment it is pressed
   for (const kind of ['pointerenter', 'focusin']) {
@@ -92,11 +95,11 @@ export function startTheatre() {
 /** <button data-hear="reel-name">: plays that reel's first line, and stops it if pressed again. */
 export function startHearing() {
   for (const button of document.querySelectorAll('button[data-hear]')) {
-    const audio = new Audio(), label = [...button.childNodes], stage = button.closest('section')?.querySelector('.wireless');
-    const quiet = () => { button.replaceChildren(...label); button.style.minWidth = ''; stage?.classList.remove('playing'); };
+    const audio = new Audio(), label = [...button.childNodes];
+    const quiet = () => { button.replaceChildren(...label); button.style.minWidth = ''; };
     const talker = { pause() { audio.pause(); audio.currentTime = 0; quiet(); } };
     addTalker(talker);
-    audio.addEventListener('ended', quiet);
+    for (const over of ['ended', 'pause']) audio.addEventListener(over, quiet);   // paused by the phone too: a call, or the headphones pulled out
     button.addEventListener('click', async () => {
       if (!audio.paused) { talker.pause(); return; }
       hush(talker);
@@ -109,7 +112,6 @@ export function startHearing() {
         // (beside the radio, the button after it came up beside Stop, and all under them 40 pixels with it)
         button.style.minWidth = `${button.getBoundingClientRect().width}px`;
         button.textContent = 'Stop';
-        stage?.classList.add('playing');
       } catch {
         quiet();
       }

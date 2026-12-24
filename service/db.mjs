@@ -61,6 +61,55 @@ export class Rounds {
   }
 }
 
+/** How many times a change is tried again while another copy of the service keeps getting in before it (Records), and the most it waits before the next, more each time. */
+const CHANGE_TRIES = 8, CHANGE_WAIT_MS = 40;
+
+/**
+ * The docs of one `collection`, each changed by many at once: change(id, change) has doc `id` be what `change(data)` gives of what is in it now
+ * (null where there is none), or be let be where that gives null. It resolves to { data, changed }: the doc as it is with that done, and whether it did
+ * anything. `change` may be asked more than once, and changes nothing itself.
+ *
+ * What is asked of one doc while the database is answering is settled together, each on what the one before it left, in one write (Rounds); so only
+ * another copy of the service can get in between now, and then all of it is asked again after a short wait of any length. Each read and wrote by itself
+ * before, and began again if anybody had written between: a class of thirty on their teacher's account pressed Make it together, one of them got in at
+ * each turn, and 20 were told to sign in, who were; what the teacher paid meanwhile could not be written down either (24 Dec 2026).
+ */
+export class Records {
+  constructor({ db, collection }) {
+    Object.assign(this, { db, collection });
+    this.changing = new Map();   // the docs being changed now: { asked, rounds } each, gone once nothing more is asked of it
+  }
+
+  change(id, change) {
+    if (!this.changing.has(id)) this.changing.set(id, { asked: 0, rounds: new Rounds((changes) => this.#settle(`${this.collection}/${id}`, changes)) });
+    const one = this.changing.get(id);
+    one.asked++;
+    return one.rounds.ask(change)
+      .then(({ err, ...came }) => { if (err) throw err; return came; })
+      .finally(() => { if (!--one.asked) this.changing.delete(id); });
+  }
+
+  async #settle(doc, changes) {
+    for (let tries = 0; tries < CHANGE_TRIES; tries++) {
+      if (tries) await new Promise((done) => { setTimeout(done, Math.random() * CHANGE_WAIT_MS * tries); });
+      const found = await this.db.get(doc), was = found?.data ?? null;
+      let data = was;
+      const came = changes.map((change) => {
+        try {
+          const next = change(data);
+          if (next === null) return { data, changed: false };
+          data = next;
+          return { data, changed: true };
+        } catch (err) {
+          return { err };   // its own, and nobody else's
+        }
+      });
+      if (data === was || await (found ? this.db.put(doc, data, { version: found.version }) : this.db.create(doc, data))) return came;
+    }
+    throw new Error(`one of ${this.collection} kept changing while it was written`);
+  }
+}
+
 /** The database kept in memory: forgotten when the service stops. For this machine and the tests. */
 export class MemoryDb {
   constructor() {
@@ -217,7 +266,8 @@ export class FirestoreDb {
     const res = await this.#ask(`${this.root}/${checkDoc(doc)}${version ? `?currentDocument.updateTime=${encodeURIComponent(version)}` : ''}`, { method: 'PATCH', body: { fields: toFields(data) } });
     if (res.ok) return true;
     const err = await failed(res, `change one in ${doc.split('/')[0]}`);
-    if (version && (err.code === 'FAILED_PRECONDITION' || err.code === 'NOT_FOUND' || res.status === 412)) return false;
+    // or nothing was written, as too many were writing it at once (ABORTED): to be read and tried again all the same
+    if (version && (['FAILED_PRECONDITION', 'NOT_FOUND', 'ABORTED'].includes(err.code) || res.status === 412)) return false;
     throw err;
   }
 

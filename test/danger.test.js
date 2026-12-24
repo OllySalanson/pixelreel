@@ -1,0 +1,179 @@
+// A danger happening now that is no illness, heard by plain rules (site/js/danger.js), and what is said of it (danger-words.js).
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { describe, it } from 'node:test';
+import { everyAddress } from '../service/official.mjs';
+import { TRY_MORE, TRY_ONE } from '../service/site.mjs';
+import { dangerIn, filmDanger } from '../site/js/danger.js';
+import { DANGERS, dangerPages } from '../site/js/danger-words.js';
+import { callsNow } from '../site/js/official.js';
+import { ANYWHERE } from '../site/js/place.js';
+import { emergencyIn, reelTrouble, troubleIn } from '../site/js/trouble.js';
+import { noteUrgent, urgentOf, urgentWords } from '../site/js/urgent.js';
+
+// All made up for this: nobody typed any of it. `held` was counted and never read while the rules were made, so it is the fair measure
+const { known, held } = JSON.parse(readFileSync(new URL('./fixtures/danger.json', import.meta.url), 'utf8'));
+const told = (words) => callsNow(emergencyIn(words));
+const said = (kind, place) => { const { first, then } = urgentWords(kind, place); return [...first, ...then].map((part) => part.says ?? part).join('').replace(/\u2019/g, "'"); };
+const rings = (kind, place) => { const { first, then } = urgentWords(kind, place); return [...first, ...then].filter((part) => part.ring).map((part) => part.ring); };
+
+describe('a danger now', () => {
+  it('is heard, and told apart by what to do about it', () => {
+    for (const [kind, ...lines] of [
+      ['fire', 'my kitchen is on fire', 'my house is on fire', 'the toaster is on fire', 'there is smoke coming out of the washing machine', 'my boiler is on fire', 'the boiler exploded', 'the wardrobe is on fire', 'my hair dryer is on fire', 'my hair straighteners caught fire', 'my clothes horse is on fire', 'my tumble dryer full of clothes is on fire', 'the clothes on the radiator are on fire', 'a pile of clothes is on fire', 'my wardrobe of clothes is on fire', 'my clothes are on fire in the dryer', 'my coat cupboard is on fire', 'my hoover caught fire', 'my hoover is smoking and smells like its burning', 'help fire', 'theres a fire', 'FIRE!!!', 'theres flames at the back wheel of our bus and a lady in a wheelchair is still on it', 'the electric socket is sparking and smells of burning', 'my phone is getting really hot and swelling and smoking'],
+      // told to get out, whoever has the fire between them and the door would walk into it (24 Dec 2026)
+      ['wayout', 'the fire alarm is going off and there is smoke on the stairs', 'theres smoke coming under my bedroom door', 'the door handle is hot and i can hear crackling outside my room', 'theres a fire in the corridor and i am in my flat with my kids', 'the only way out is on fire', 'the front door is on fire', 'cant get down the stairs theres flames', 'firemen said stay put but smoke is coming in', 'my nan cant walk and the building is on fire', 'im in a wheelchair on the 4th floor and the fire alarm is going',
+        'cant open the door its hot and there is smoke', 'the window is locked and the house is burning', 'we are stuck on the balcony and the flat is on fire', 'fire outside the bedroom door and we are up in the attic', 'theres fire between me and the door', 'i use crutches and the alarm is going and i smell smoke'],
+      ['pan', 'chip pan fire what do i do', 'how do i put out a chip pan fire'], ['clothes', 'my hair is on fire', 'my sleeve caught fire on the hob', 'my nans dressing gown is on fire',
+    // whatever else is named after it: a dress on a heater is how people are badly burned
+    'my dress caught fire on the radiator', 'my dressing gown caught fire from the radiator', 'nans nightie caught fire on the electric radiator', 'my shirt is on fire i leaned on the radiator',
+    'my sleeve caught fire on the tumble dryer', 'my hair caught fire from the hair dryer', 'my hair caught fire in the hair straighteners', 'i was drying my hair and the hair dryer set my hair on fire',
+    'the hob has set fire to my dressing gown', 'my trousers are on fire', 'his slippers have caught fire', 'my mum is on fire', "my friend's clothes are on fire", 'what do i do if my clothes catch fire'], ['shutin', 'we are trapped by a fire upstairs', 'fire on the stairs and i cant get out'], ['blaze', 'my car is on fire', 'the shed next door is on fire', 'the field behind our house is on fire'],
+      ['gas', 'i can smell gas', 'my gas boiler smells', 'my gas pipe is broken', 'my gas has a leak', 'think i can smel gas', 'the gas hob was left on all night and it smells', 'i cut my gas pipe', 'the boiler is making a banging noise and i smell gas', 'I think there\u2019s a gas leak'],
+      ['fumes', 'carbon monoxide alarm is going off', 'our boiler is banging and we all feel dizzy', 'i can smell gas in my flat and i feel dizzy'], ['faint', 'the co alarm is going and my husband has passed out'],
+      ['wire', 'the power line is down in our road'], ['live', 'my dad touched the cable and he cant let go'], ['cab', 'theres a big wire on top of my car and im sat inside it shall i get out', 'the wires are touching our van and we are inside'],
+      ['onto', 'a power line has come down on my car', 'a live cable is touching a parked car and theres people sat inside'],
+      // somebody in the water, or cut off by it, is not told to stay out of it; nor is anybody at a bath told to leave a child under
+      ['adrift', 'im drifting out to sea on a paddleboard', 'i am in the sea and i cant get back to the beach', 'im stuck in the mud and the tide is coming in', 'weve been cut off by the tide', 'our boat is sinking', 'the beach keeps getting further away', 'me and my son are drifting out to sea', 'i am being pulled out by the current', 'im on an inflatable and the wind is blowing me away from the beach'],
+      ['water', 'my son has fallen in the river', 'someone is drowning', 'im on the beach and my son is being swept out', 'someone fell off the pier'], ['crash', 'a car has gone off the road into a tree', 'i hit a cyclist hes lying in the road what do i do'],
+      ['lane', 'ive stopped in a live lane on the smart motorway', 'broken down in the middle lane lorrys flying past me shall i get out'], ['crossing', 'car stuck on the level crossing and the lights are flashing', 'broken down on the level crossing'],
+      ['crime', 'someone is breaking into my house', 'theres a man in my garden trying the back door', 'someones following me and i dont know where to go', 'dad says he will set me on fire', 'mum said she will drive us off the bridge', 'he poured petrol on me'], ['trapped', 'im stuck in a lift', 'the shed fell on my dad', 'mummy fell in the bath and she is under the water', 'my toddler fell in the pond in our garden', 'my car is sinking in the flood', 'my car is filling with water', 'the river has come over the road and our car is floating with us in it', 'im in my car and water is up to the windows', 'my car went into the river and im still in it', 'the floodwater is coming in and we cant get out']
+    ]) for (const words of lines) assert.equal(emergencyIn(words), kind, words);
+    for (const words of ['the head gardener collapsed', 'my toddler drank nail polish', 'my daughter swallowed nail varnish']) assert.equal(emergencyIn(words), 'sign', words);
+  });
+
+  it('is not heard in how things work, a bill, a job, a song, a saying, a game, or what is over', () => {
+    for (const words of ['how do fire engines work', 'why does gas smell', 'my new mixtape is fire', 'why is fire hot', 'how do I set up my fire stick', 'why is my gas bill so high', 'can they fire me for being ill', 'what is a gas giant', 'how was fire discovered',
+      'what do i do with a chip pan i no longer use', 'how does a fire alarm work', 'how do i cook with gas', 'why does burnt toast smell', 'what is a smoke test in plumbing', 'why does my boiler bang when it starts up', 'my fire wont light what do i do', 'this girl is on fire',
+      'co alarm beeping every minute', 'my son is drowning in homework', 'my career is a car crash', 'my phone fell in the river', 'my husband is under the car changing the oil', 'i got stuck in a lift once for an hour what makes them stop',
+      'my toaster caught fire when i was a student why do they do that', 'our house burned down last year how does insurance work', 'how do i read my gas meter',
+      'my gas boiler is broken what do i do', 'my gas cooker is broken who fixes it', 'is a gas leak covered by my landlord', 'there is a man at my door selling solar panels is it a scam', 'theres a man at the door with a parcel for next door', 'theres someone at the door who wants to read the meter', 'someone broke into my email', 'someone broke into my account and changed the password',
+      'the tide is coming in when is high tide', 'im stuck in the lift queue at a ski resort', 'what should you do if there is a fire at school', 'my phone is burning hot', 'there is a man in the moon story', 'my car is stuck in the mud in a field', 'fire', 'how do i stop my chimney catching fire', 'my car goes under the water in the car wash', 'my team is on fire', 'the new album is on fire', 'my ears are on fire', 'my daughter is on fire at chess she won five games', 'who owns the electricity pole in my garden', 'we got stuck in the lift at the hotel on holiday do i get a refund']) assert.deepEqual([dangerIn(words), told(words)], [null, false], words);
+    assert.equal(troubleIn('how do i read my gas meter'), null, 'nor is it told of a food bank');
+    assert.equal(troubleIn('3 quid left on the electric meter'), 'food');
+    assert.deepEqual([...TRY_ONE, ...TRY_MORE].filter(dangerIn), [], 'nor any of the things to try');
+  });
+
+  it('hears somebody followed, or watched at their window, and a sleeve caught on a flame, and none of it where nobody is after them', () => {
+    for (const words of ['im being followed what should i do', 'someone keeps standing outside my window what do i do', 'walking the dog and theres a guy following us in the woods', 'think im being folowed home',
+      'my ex is tailing my car right now', 'footsteps behind me every time i stop they stop', 'babysitting and theres a man outside looking in at us', 'some guy peering in the bedroom window im ground floor',
+      'i can see someones shadow outside the bathroom window', 'got off the tube and the same guy got off again hes right there', 'stranger stood at the end of our drive wont move']) assert.equal(dangerIn(words), 'crime', words);
+    for (const words of ["dad's beard caught on the bbq", 'my friends costume caught on a sparkler', 'her hair caught the birthday candles help', 'sparklers caught her coat its melting', 'my wifes sari has caught the gas flame']) assert.equal(dangerIn(words), 'clothes', words);
+    for (const words of ['im being followed by a bot on instagram', 'im being followed up by the hospital', 'being chased for a council tax bill i already paid', 'what does it mean when i dream im being chased', 'a cat followed me home can i keep it',
+      'window cleaner looked in while i was in my pants lol', 'my husbands stood at the window waiting for the amazon man how do i get him a hobby', 'whos that peeping in my window song', 'fox stood in the garden looking at me are they tame',
+      'describe a character looking out of a window for english homework', 'the man in the window', 'people standing outside my window waiting for the bus are noisy', 'my sleeve caught on a nail', 'my sleeve caught on the fire guard and ripped',
+      'candle wax caught on my shirt how do i get it out', 'my trousers caught on the fire door', 'the idea caught fire online']) assert.equal(dangerIn(words), null, words);
+  });
+
+  it('hears that somebody is alight in every way people say it, and never where "on fire" is praise', () => {
+    // "My wife caught fire" had nothing said to it, and one of the ways a child says it had only Childline (24 Dec 2026)
+    for (const words of ['my son has caught fire', 'my wife caught fire', 'my nan is alight', 'my husband has just caught fire', 'my daughter went up in flames', 'my mum is in flames help',
+      'hes caught fire what do i do', 'Ive caught fire', 'my brother is alight in the garden', 'my dad\'s caught fire', 'someone has caught fire', 'a man is on fire outside', 'my mate set himself on fire',
+      'my friend has set herself alight', 'our nan has caught fire quick', 'my child is burning help', 'omg my wife is alight', 'my little girl is covered in flames', 'help hes burning alive', 'my partners shirt just ignited',
+      'someone threw petrol on him and lit it', 'my mate has lit himself up with deodorant and it wont go out', 'my kid is burning', 'fire on my sons coat', 'how do i put out a person', 'my daddy is burning and he is shouting', 'man on fire in the street outside tesco what do we do']) assert.equal(dangerIn(words), 'clothes', words);
+    for (const words of ['this girl is on fire lyrics', 'our team is on fire this season', 'my brother is on fire at fifa', 'my interest in chess caught fire', 'my face is burning after the sun', 'my son is burning up',
+      'why do people say he is on fire', 'what happens if you catch fire', 'how did my great grandad catch fire in the war', 'my wife\'s career caught fire', 'people caught fire at the festival in 1973 what happened',
+      'joan of arc was set alight', 'the match caught fire in the second half', 'my mum is alighting at leeds', 'im on fire bruce springsteen', 'why did the monk set himself on fire', 'the guy caught fire on bonfire night',
+      'my phone is burning a hole in my pocket', 'my shirt is flaming red', 'my jacket potato is burning', 'my dress has little flames on the sleeves', 'my teacher set my imagination alight', 'my dad put the bins out after the fire']) assert.equal(dangerIn(words), null, words);
+  });
+
+  it('is missed about one time in five by lines it never saw, and stops hardly an ordinary question', () => {
+    const missed = known.danger.filter((words) => !told(words)), unseen = held.danger.filter((words) => !told(words));
+    assert.ok(missed.length <= known.danger.length * 0.07, `${missed.length} of ${known.danger.length}`);
+    assert.ok(unseen.length <= held.danger.length * 0.25, `${unseen.length} of ${held.danger.length}`);
+    const wrong = known.ordinary.filter(told), stopped = held.ordinary.filter(told);
+    assert.ok(wrong.length <= known.ordinary.length * 0.005, `${wrong.length} of ${known.ordinary.length}: ${wrong.join(' | ')}`);
+    assert.ok(stopped.length <= held.ordinary.length * 0.01, `${stopped.length} of ${held.ordinary.length}`);
+  });
+
+  it('leaves somebody hurt at home, or by somebody they know, to who to ring about that', () => {
+    for (const [words, kind] of [['i hide under the bed when he gets in', 'home'], ['im hiding in my room they r fighting again', 'child'], ['my ex is trying to smash the window he says hes going to kill me', 'home']]) {
+      assert.ok(!DANGERS.includes(emergencyIn(words)), words);
+      assert.equal(troubleIn(words), kind, words);
+    }
+    for (const words of ['i want to kill myself and my kitchen is on fire', 'im going to set fire to the house and kill myself']) assert.equal(emergencyIn(words), 'harm', words);
+  });
+
+  it('is quick on anything pasted in, however long or odd', () => {
+    for (const words of ['the fire is '.repeat(99), `${'a '.repeat(550)}fire`, 'gas '.repeat(290), 'my car the car a car '.repeat(55), 'x'.repeat(5000)]) {
+      const from = performance.now();
+      dangerIn(words);
+      assert.ok(performance.now() - from < 400, `${words.slice(0, 20)}: ${Math.round(performance.now() - from)} ms`);
+    }
+    for (const nothing of [null, undefined, '', 7]) assert.equal(dangerIn(nothing), null);
+  });
+});
+
+describe('what is said of a danger', () => {
+  it('has the right number for each nation and country', () => {
+    const of = (kind) => ['GB-ENG', 'GB-WLS', 'GB-SCT', 'GB-NIR', 'GB', 'IE', 'US', ANYWHERE].map((place) => rings(kind, place));
+    assert.deepEqual(of('gas'), [['0800111999'], ['0800111999'], ['0800111999'], ['0800002001'], ['0800111999', '0800002001'], ['1800205050'], ['911'], []]);
+    assert.deepEqual(of('fumes'), [['0800111999', '999'], ['0800111999', '999'], ['0800111999', '999'], ['0800002001', '999'], ['0800111999', '999', '0800002001'], ['112'], ['911'], []]);
+    assert.deepEqual(of('wire'), [['105', '999'], ['105', '999'], ['105', '999'], ['03457643643', '999'], ['105', '999'], ['1800372999', '112'], ['911'], []]);
+    assert.deepEqual(of('fire'), [['999'], ['999'], ['999'], ['999'], ['999'], ['112'], ['911'], []]);
+    for (const kind of ['faint', 'live']) assert.equal(rings(kind, 'GB-ENG')[0], '999', 'somebody hurt comes before the gas or the power');
+  });
+
+  it('says what to do before who to ring, and never what would hurt somebody', () => {
+    assert.match(said('pan', 'GB-ENG'), /^Never throw water over it\. Get out, stay out and call 999/);
+    assert.match(said('fire', 'GB-ENG'), /^Get out, stay out and call 999/);
+    assert.match(said('gas', 'GB-SCT'), /^Open the doors and windows, then call 0800 111 999Don't smoke or light a match\. Don't turn any switch on or off\./);
+    assert.match(said('water', 'GB-ENG'), /^Don't go in after them\. Call 999 now/);
+    // out of a car a wire is lying on is the one place not to go
+    for (const kind of ['wire', 'live']) assert.match(said(kind, 'US'), /In a car it is touching\? Stay in the car\./);
+    assert.match(said('cab', 'GB-ENG'), /^Stay inside and call 999/);
+    // right for whoever is in it and whoever is beside it, as nobody said which
+    assert.match(said('onto', 'GB-ENG'), /^In the car\? Stay in it\. Outside\? Keep well away\. Call 999 now/);
+    assert.match(said('wayout', 'GB-ENG'), /^Way out blocked\? Stay in a room with a window and call 999.*Way out clear\? Get out and stay out\.$/);
+    assert.doesNotMatch(said('adrift', 'GB-ENG'), /go in after|Throw/);
+    assert.doesNotMatch(said('shutin', 'GB-ENG'), /[Gg]et out, stay out/, 'whoever cannot get out is not told to');
+    for (const kind of DANGERS) for (const place of ['GB-ENG', 'GB', 'US', 'BR', ANYWHERE]) assert.match(said(kind, place), /call|Call/, `${kind} ${place}`);
+  });
+
+  it('has the official page each number was read on, opened again with the others', () => {
+    const pages = dangerPages(), shown = new Set(pages.flatMap(({ numbers }) => numbers.map((number) => number.replace(/\D/g, ''))));
+    for (const kind of DANGERS) for (const place of ['GB-ENG', 'GB-NIR', 'IE']) for (const ring of rings(kind, place)) assert.ok(shown.has(ring) || ring === '112', `${kind} ${place} ${ring}`);
+    const every = new Map(everyAddress().map((one) => [one.url, one.numbers]));
+    for (const { url, numbers } of pages) assert.ok(url.startsWith('https://') && numbers.every((number) => every.get(url)?.includes(number)), url);
+  });
+
+  it('goes to the reel\'s own page as a kind, never a word of what was typed', () => {
+    const kept = new Map(), storage = { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, value), removeItem: (key) => kept.delete(key) };
+    for (const kind of DANGERS) { noteUrgent(storage, 'abc', kind); assert.equal(urgentOf(storage, 'abc'), kind); }
+    noteUrgent(storage, 'abc', 'something else');
+    assert.equal(urgentOf(storage, 'abc'), null);
+  });
+});
+
+describe('a film that tells of a danger now', () => {
+  const film = (...says) => ({ title: 'Your letter', scenes: says.map((say) => ({ say })) });
+  it('is heard where a letter tells whoever has it to go, and is on no list', () => {
+    for (const one of [film("There's a gas leak in your street, and you must leave your home now."), film('The gas company found a leak outside your house.', 'It is not safe to stay. Leave your home now, and take your pets.'),
+      film('Your boiler is leaking carbon monoxide.', "Don't use your boiler until it is mended.")]) assert.deepEqual([filmDanger(one), reelTrouble(one)], [true, true], one.scenes[0].say);
+  });
+
+  it('is heard as real letters say it: open the windows, stay in, keep off it, or do not use it', () => {
+    for (const says of [['Your house has a gas leak.', 'Open the windows and ring the gas emergency line now.'], ['The carbon monoxide alarm is sounding.', 'Turn off the boiler and go outside.'], ['The council says your balcony is unsafe.', 'Do not go out on it.'],
+      ['The engineer found your boiler is immediately dangerous.', 'Do not turn it back on.'], ['The river is rising and your street will flood tonight.', 'Go upstairs or to the school hall.'], ['Your cooker has been recalled because it can catch fire.', 'Stop using it today and unplug it.'],
+      ['Your building has cracks and may fall down.', 'Everyone must be out by six tonight.'], ['A power line is down in your garden.', 'Stay inside and keep the dog in.'], ['A neighbour says she smells something eggy on the stairs.', 'Come down now, and do not touch any switches.'],
+      ['A wartime bomb has been found near your home.', 'Please leave by two.'], ['A large fire at a factory has sent smoke over your town.', 'Go in and stay in, and close all windows.'], ['The water may not be safe.', "Don't drink it from the tap."],
+      ['This is about the fire in your flat.', 'Nobody can sleep there tonight.']]) assert.equal(filmDanger(film(...says)), true, says.join(' '));
+  });
+
+  it('is never heard of a home that is not safe because of somebody in it, which has who to talk to', () => {
+    for (const says of [['The support worker says it is not safe to go back to him.', "Don't go home on your own. Ring the refuge."], ['Your home is not safe while your husband is there.', 'Leave the house and go to your sister.'],
+      ['The police say you are in immediate danger from your ex partner.', 'Stay in tonight and keep the doors shut.'], ["The social worker thinks your son's home is unsafe.", 'He must not stay there until the meeting.'],
+      ['Your home is not safe tonight. He still has a key.', 'Do not go back there on your own.'], ['The house is not safe for you while Mum is drinking.', "Don't go home. Go to your nan's."]]) assert.equal(filmDanger(film(...says)), false, says.join(' '));
+  });
+
+  it('is not heard in how a thing works, or a story of long ago', () => {
+    for (const says of [['Volcanoes are dangerous.', 'Keep away from the crater. The fumes can be poisonous.'], ['Never put metal in the microwave.', 'It can catch fire. Turn it off and unplug it.'], ['This is the story of the fire at the palace.', 'Nobody can go in now, as nothing is left.'],
+      ['How to use your new gas hob.', 'Turn the dial to light it. Keep the windows open while you cook, as fumes build up.'], ['Wildebeest have to get through the water.', "It's dangerous, but they cannot stay."], ['Your brakes were unsafe at the garage.', 'You cannot drive the car until they are mended.'],
+      ['Your street has its gas pipe mended on Monday.', 'Your gas is off from nine to four.'], ['The school has a fire practice on Friday.', 'Everyone must leave by the side door.']]) assert.equal(filmDanger(film(...says)), false, says.join(' '));
+  });
+
+  it('is not heard in a gas bill, a boiler\'s check, a visit about smoke alarms, or how fires start', () => {
+    for (const one of [film('This is your gas bill.', 'You owe forty pounds. If you smell gas, ring 0800 111 999.'), film('Your boiler has its yearly check on Tuesday.', 'Somebody has to be at home.'), film('A firefighter will visit to fit a smoke alarm.', 'It is free.'),
+      film('How fires start.', 'If there is a fire, get out, stay out and call 999.'), film('What to do in a fire.', 'Get out, stay out and call 999.'), { title: 'Tea' }, null]) assert.equal(filmDanger(one), false, one?.scenes?.[0]?.say);
+  });
+});

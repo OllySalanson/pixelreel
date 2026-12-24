@@ -57,7 +57,7 @@ describe('the pictures switch', () => {
     }
     // a thing the library lacks is named, never drawn by whoever writes: the service hands the reel its picture (bank.mjs)
     for (const text of [guide, website]) {
-      assert.match(text, /name the thing itself: Pixel Reel has thousands more pictures by name, and draws any it lacks/);
+      assert.match(text, /name the thing itself: Pixel Reel has thousands more pictures by name, and what it lacks is a plain card with its name\./);
       assert.match(text, /- Anything else, by its plain name: "is": "bee"/);
       assert.ok(!text.includes('wishes'), 'nobody is asked what was missing: the service knows');
       assert.ok(!/instead of "is", "rows"/.test(text), 'nor told to draw a thing by hand');

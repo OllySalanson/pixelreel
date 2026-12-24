@@ -6,8 +6,9 @@
 import { count, reelName } from './count.js';
 import { lineUnderHead, lineUpRows } from './menu.js';
 import { unreached } from './mine.js';
+import { asker } from './older.js';
 import { copyText, countSent, phoneShare, sendWords } from './send.js';
-import { askForVideo, madeVideo, onThisPage, sharesFiles, videoName, videoWords } from './video.js';
+import { askForVideo, filmHere, madeVideo, onThisPage, sharesFiles, videoName, videoWords } from './video.js';
 
 const AGAIN_MS = 15000;   // how long before asking again for a video that was not made yet
 const TRIES = 40;         // and how many times to ask, at most: ten minutes of the page in view
@@ -56,39 +57,51 @@ export function startSendIt(holder, { leaveFull = () => {} } = {}) {
   const rows = panel.querySelector('.send-list'), video = panel.querySelector('[data-send-by="video"]'), printer = panel.querySelector('[data-send-by="print"]');
   // Put it on my website, as its own button under the reel does it (startWebsite, website.js), wherever there is one
   const site = panel.querySelector('[data-send-by="website"]'), onSite = holder.querySelector('button[data-website]');
-  const title = () => buttons[0].dataset.send || document.title;
+  const title = () => ('care' in holder.dataset ? '' : buttons[0].dataset.send) || 'Pixel Reel';   // not what somebody's own trouble is, in a message anybody may see come in
+  const fileName = () => videoName('ours' in holder.dataset ? title() : '');   // a file is seen by anybody who has the phone or the computer: only the site's own are named
   const url = () => location.origin + location.pathname;   // the reel's own address, never the key after it
   const counted = (method) => count('reel_shared', { method, reel: reelName(id) });
   const share = phoneShare();
-  let ready = holder.dataset.state === 'ready', file = null, busy = false, waits = false;   // waits: its video is in line to be made, with nobody known to want it
+  let ready = holder.dataset.state === 'ready', file = null, busy = false, waits = null;   // waits: which of its films is in line to be made, with nobody known to want it
 
   // The video, had before Send it is pressed: a phone opens its way of sending things only straight after a press, too
   // soon to fetch a file then. Only on a phone that can send one, and once its visitor is watching: has pressed something
   // on the page, or the reel has begun to play (a made reel plays by itself, with no press on its page). It is asked for
   // as soon as the reel is ready, again every AGAIN_MS while the page is in view until it is had (it is made after the
   // voice), and once more as the reel ends, where Send it is.
+  // On a phone it is the upright one that is had. A reel made at a computer has none until somebody asks, so one asks for it as the reel begins, for it
+  // to be there at the end; where it is not there by then, the wide one goes until it is.
   if (share && sharesFiles()) {
-    let watching = false, asking = false, tries = 0, asked = -Infinity, again = 0, line = 0;   // line: how many times whoever made it has changed a line of it here
+    const kind = filmHere(), inquire = asker();
+    let watching = false, asking = false, tries = 0, asked = -Infinity, again = 0, line = 0, whole = false, wanted = false;   // whole: the film it has is the one for this device; line: how many times whoever made it has changed a line of it here
     const fetchVideo = async (now = false) => {
-      if (!watching || !ready || file || asking || tries >= TRIES || (!now && Date.now() - asked < AGAIN_MS)) return;
+      if (!watching || !ready || whole || asking || tries >= TRIES || (!now && Date.now() - asked < AGAIN_MS)) return;
       clearTimeout(again);
       asking = true;
       asked = Date.now();
       tries += 1;
       const as = line;
       try {
-        const play = await (await fetch(`/r/${id}/play.json`, { cache: 'no-store' })).json();
-        if (play.video) {
-          const res = await fetch(onThisPage(play.video));
-          if (res.ok && as === line) file = new File([await res.blob()], videoName(title()), { type: 'video/mp4' });
+        const play = await inquire(`/r/${id}/play.json`, { cache: 'no-store' });
+        const own = play[kind], state = play[`${kind}State`], film = own ?? (now && !file ? play.video : null);
+        if (film) {
+          const res = await fetch(onThisPage(film));
+          if (res.ok && as === line) {
+            file = new File([await res.blob()], fileName(), { type: 'video/mp4' });
+            whole = film === own;
+          }
         }
-        waits = play.videoState === 'queued';
+        waits = state === 'queued' ? kind : null;
+        if (!own && state === 'none' && !wanted) {
+          wanted = true;
+          await askForVideo(id, { kind, ahead: true });
+        }
       } catch {
         // no internet for now: asked again, and the link goes until then
       } finally {
         asking = false;
       }
-      if (!file && tries < TRIES) again = setTimeout(() => { if (!document.hidden) fetchVideo(); }, AGAIN_MS);
+      if (!whole && tries < TRIES) again = setTimeout(() => { if (!document.hidden) fetchVideo(); }, AGAIN_MS);
     };
     const watch = () => { watching = true; fetchVideo(); };
     addEventListener('pointerdown', watch, { passive: true });
@@ -96,7 +109,7 @@ export function startSendIt(holder, { leaveFull = () => {} } = {}) {
     holder.addEventListener('reelready', () => { ready = true; fetchVideo(); });
     holder.addEventListener('reelend', () => { watching = true; fetchVideo(true); });
     // a line of it changed (line.js): the video had says the old one, so it is dropped, and the new one asked for as it is made
-    holder.addEventListener('reelline', () => { line += 1; file = null; tries = 0; clearTimeout(again); again = setTimeout(() => fetchVideo(true), AGAIN_MS); });
+    holder.addEventListener('reelline', () => { line += 1; file = null; whole = wanted = false; tries = 0; clearTimeout(again); again = setTimeout(() => fetchVideo(true), AGAIN_MS); });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) fetchVideo(); });   // asked for again when back
   } else {
     holder.addEventListener('reelready', () => { ready = true; });
@@ -120,7 +133,7 @@ export function startSendIt(holder, { leaveFull = () => {} } = {}) {
     button.addEventListener('click', async () => {
       if (share) {
         // the link goes this time: its video is made sooner, for whoever opens that link, and for the next press
-        if (waits && !file) { waits = false; askForVideo(id).catch(() => {}); }
+        if (waits && !file) { askForVideo(id, { kind: waits }).catch(() => {}); waits = null; }
         const how = await shareReel(title(), url(), { share, file });
         if (how === 'video') counted('video');
         else countSent(how, location.pathname);
@@ -156,7 +169,7 @@ export function startSendIt(holder, { leaveFull = () => {} } = {}) {
     video.setAttribute('aria-busy', 'true');
     try {
       const made = await madeVideo(id, { onState: (state, part) => { says.textContent = videoWords(state, part); } });
-      const link = Object.assign(document.createElement('a'), { href: made, download: videoName(title()) });
+      const link = Object.assign(document.createElement('a'), { href: made, download: fileName() });
       document.body.append(link);
       link.click();
       link.remove();

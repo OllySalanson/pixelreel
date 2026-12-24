@@ -11,8 +11,8 @@ Awards or Awwwards would choose. This skill says what that bar is, how to walk t
 against it as real kinds of visitor, how to score what they meet, and how to work through
 the scores.
 
-The current scores are in [scorecard.md](scorecard.md). Read it first, and update it in the
-same PR as every fix.
+The scores as last walked are in [scorecard.md](scorecard.md), and what has been done since in
+`docs/site/changes/` (`npm run changes`). Read both first.
 
 ## What such lists reward
 
@@ -187,10 +187,10 @@ layout before believing it.
 2. Pick the weakest step: the lowest mark. On a tie, the one more personas meet; then the
    earlier in the flow, as every visitor passes it.
 3. Fix its weakest cell in one small PR: one change a visitor would notice, with before and
-   after pictures in the PR and a design log entry in `docs/site/README.md` (with its picture
-   in `docs/site/log/`), as every site change has.
+   after pictures in the PR and a file of its own in `docs/site/changes/` (`npm run changes -- new
+   "<what changed>"`, with its picture in `docs/site/log/`), as every site change has.
 4. Walk that step again as every persona (a fix for one can hurt another), and the steps
-   either side of it. Update the scorecard in the same PR.
+   either side of it. Say how it went, and the mark before and after, under Walked in that file.
 5. Back to 2, until every step scores 5 for everyone.
 
 Run `scripts/site-fit.js` and `scripts/site-press.js` in the browser after changing the

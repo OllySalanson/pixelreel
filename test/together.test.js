@@ -3,7 +3,8 @@ import { describe, it } from 'node:test';
 import { accountIdOf, Accounts, emailOf } from '../service/accounts.mjs';
 import { MemoryDb } from '../service/db.mjs';
 import { AccountReels } from '../service/mine.mjs';
-import { forgetMine, MINE, MINE_WITH, openedMine, readMine, readWith, rememberMine, updateMine } from '../site/js/mine.js';
+import { forgetMine, keepAway, MINE, MINE_WITH, openedMine, putAway, readMine, readWith, rememberMine, updateMine, whoseMine } from '../site/js/mine.js';
+import { KEPT_BEFORE, STAYED } from '../site/js/stored.js';
 import { apart, AT_A_TIME, dueTogether, keepTogether, MOST_GONE, MOST_MADE, newsFor, together } from '../site/js/together.js';
 
 const T0 = Date.UTC(2026, 11, 23, 18);
@@ -29,6 +30,34 @@ function service(account = 'sam', db = new MemoryDb()) {
   };
   return { ask, asked, reels, db };
 }
+
+describe('a reel that showed who to ring', () => {
+  it('goes from the account it was made under, and from every other device, until its maker keeps it', async () => {
+    // made on the family's tablet, signed in as Dad: Dad's own phone named it on its first screen (24 Dec 2026)
+    const { ask, reels } = service(), tablet = device(), phone = device(), title = 'When someone keeps coming into your room';
+    rememberMine(tablet, { id: id(1), title: 'Your reel', key: 'k' }, T0);
+    await keepTogether(tablet, { ask, now: () => T0 + 10 });
+    await keepTogether(phone, { ask, now: () => T0 + 20 });
+    assert.equal(readMine(phone).length, 1, 'there for the second before Claude has said what it is, with no name');
+    putAway(tablet, id(1), T0 + 30);
+    await keepTogether(tablet, { ask, now: () => T0 + 40 });
+    await keepTogether(phone, { ask, now: () => T0 + 50 });
+    assert.deepEqual([(await reels.of('sam')).reels, readMine(phone), readMine(tablet)], [[], [], []]);
+    // and one the account had before this device was told of it does not come back
+    const late = device();
+    rememberMine(late, made(2), T0 + 60);
+    late.setItem(MINE_WITH, JSON.stringify({ of: (await reels.of('sam')).of, ids: [], gone: [], at: T0 }));
+    await reels.add('sam', { reels: [made(2)] });
+    putAway(late, id(2), T0 + 70);
+    await keepTogether(late, { ask, now: () => T0 + 80 });
+    assert.deepEqual([(await reels.of('sam')).reels, readMine(late)], [[], []]);
+    // kept, it is on both, and opening its page there does not take it off again
+    keepAway(tablet, { id: id(1), title }, T0 + 90);
+    await keepTogether(tablet, { ask, now: () => T0 + 100 });
+    await keepTogether(phone, { ask, now: () => T0 + 110 });
+    assert.deepEqual([readMine(phone).map((reel) => reel.title), putAway(phone, id(1), T0 + 120), readMine(phone).length], [[title], false, 1]);
+  });
+});
 
 describe('two lists of reels put together', () => {
   it('has every reel of both, newest first, whichever way round they are given', () => {
@@ -91,8 +120,12 @@ describe('an account\'s reels on every device', () => {
     assert.ok(dueTogether(laptop, T0 + 22), 'at once, not in a minute');
     await keepTogether(laptop, { ask, now: () => T0 + 22 });
     assert.deepEqual(readWith(laptop).gone, [], 'told, so no longer kept');
-    assert.equal(await keepTogether(phone, { ask, now: () => T0 + 23 }), true);
+    const gone = [], goes = (one) => gone.push(one);
+    assert.equal(await keepTogether(phone, { ask, now: () => T0 + 23, goes }), true);
     assert.deepEqual(readMine(phone).map(({ id: one, name }) => [one, name]), [[id(2), 'Tea']]);
+    assert.deepEqual(gone, [id(1)], 'and any copy of it kept there to play with no internet goes with it');
+    await keepTogether(phone, { ask, now: () => T0 + 24, goes });
+    assert.equal(gone.length, 1, 'once');
   });
 
   it('asks again only when something changed here, or after a minute', async () => {
@@ -106,6 +139,15 @@ describe('an account\'s reels on every device', () => {
     await keepTogether(phone, { ask, now: () => T0 + 9 });
     assert.equal(dueTogether(phone, T0 + 10), false);
     assert.ok(dueTogether(phone, T0 + 9 + 60_000));
+  });
+
+  // his daughter signed in over him within a minute of his last page, and his words were there two pages on (24 Dec 2026)
+  it('is asked for at once, however lately it was, as a page learns that somebody else has signed in', async () => {
+    const phone = device();
+    const answers = (of) => async () => Response.json({ of, reels: [], gone: [] });
+    await keepTogether(phone, { ask: answers('dad'), now: () => T0 });
+    assert.deepEqual([dueTogether(phone, T0 + 1000), dueTogether(phone, T0 + 1000, 'dad')], [false, false], 'nothing new, so nothing asked');
+    assert.equal(dueTogether(phone, T0 + 1000, 'ella'), true);
   });
 
   it('sends a long list a part at a time, and loses nothing made while it asks', async () => {
@@ -144,14 +186,41 @@ describe('an account\'s reels on every device', () => {
     assert.deepEqual(readMine(library).map((reel) => reel.id), [id(2), id(1)], 'and signing in brings them back');
   });
 
+  // 24 Dec 2026: a film saved on a phone for a flight was gone once its owner had signed out of a library's computer
+  it('leaves what is saved on a phone on its list as it is signed out from somewhere else, and only for the same account', async () => {
+    const db = new MemoryDb(), sam = service('sam', db), alex = service('alex', db);
+    const signedOut = async () => {
+      const phone = device();
+      rememberMine(phone, { id: id(1), title: 'For the flight', key: 'k' }, T0);
+      rememberMine(phone, { id: id(2), title: 'Tea', key: 'k' }, T0);
+      await keepTogether(phone, { ask: sam.ask, now: () => T0 + 5 });
+      assert.deepEqual(apart(phone, { stay: [id(1), id(3)] }), [id(2)]);
+      assert.deepEqual(readMine(phone).map((reel) => [reel.id, reel.key]), [[id(1), '']], 'to play, and not to delete');
+      openedMine(phone, { id: id(4), title: 'From a friend' }, T0 + 6);
+      assert.deepEqual(readMine(phone).map(whoseMine), ['Sent to you', 'Made by you']);
+      forgetMine(phone, id(4), T0 + 6);
+      assert.equal(phone.getItem(MINE_WITH), null);
+      return phone;
+    };
+    const back = await signedOut(), lent = await signedOut(), gone = [];
+    await keepTogether(back, { ask: sam.ask, now: () => T0 + 7, goes: (one) => gone.push(one) });
+    assert.deepEqual([readMine(back).map((reel) => reel.key), back.getItem(STAYED), gone], [['k', 'k'], null, []], 'in again, all of it is back');
+    await keepTogether(lent, { ask: alex.ask, now: () => T0 + 7, goes: (one) => gone.push(one) });
+    assert.deepEqual([readMine(lent), lent.getItem(STAYED), gone], [[], null, [id(1)]], 'and lent to Alex, nothing of Sam\'s is, nor any copy');
+    assert.deepEqual((await alex.reels.of('alex')).reels, []);
+  });
+
   it('never gives one account\'s reels to the next one signed in on the same device', async () => {
     const db = new MemoryDb(), sam = service('sam', db), alex = service('alex', db), shared = device();
     rememberMine(shared, { id: id(1), title: "Sam's", key: 'k' }, T0);
     await keepTogether(shared, { ask: sam.ask, now: () => T0 + 1 });
-    // Sam's sign-in ran out, with no press of Sign out
-    await keepTogether(shared, { ask: alex.ask, now: () => T0 + 2 });
-    assert.deepEqual(readMine(shared), []);
-    assert.deepEqual((await alex.reels.of('alex')).reels, []);
+    // Sam's sign-in ran out, with no press of Sign out. One was opened since, by nobody's account, so it is whoever comes next's
+    rememberMine(shared, { id: id(2), title: 'Tea', key: 'k' }, T0 + 1);
+    const gone = [];
+    await keepTogether(shared, { ask: alex.ask, now: () => T0 + 2, goes: (one) => gone.push(one) });
+    assert.deepEqual(gone, [id(1)], 'and any copy of Sam\'s kept to play with no internet goes too');
+    assert.deepEqual(readMine(shared).map((reel) => reel.id), [id(2)]);
+    assert.deepEqual((await alex.reels.of('alex')).reels.map((reel) => reel.id), [id(2)]);
     assert.notEqual((await alex.reels.of('alex')).of, (await sam.reels.of('sam')).of);
     assert.doesNotMatch((await sam.reels.of('sam')).of, /sam/, 'a mark, never who it is');
     assert.equal((await sam.reels.of('sam')).reels.length, 1);
@@ -161,7 +230,9 @@ describe('an account\'s reels on every device', () => {
     const { ask, reels, db } = service(), phone = device();
     rememberMine(phone, { id: id(1), title: 'Tea', key: 'k' }, T0);
     await keepTogether(phone, { ask, now: () => T0 + 1 });
+    phone.setItem(KEPT_BEFORE, '{}');
     assert.deepEqual(apart(phone, { closed: true }), []);
+    assert.equal(phone.getItem(KEPT_BEFORE), null);
     await reels.forget('sam');
     assert.equal(readMine(phone).length, 1);
     assert.equal(phone.getItem(MINE_WITH), null);
@@ -191,12 +262,19 @@ describe('an account\'s reels on every device', () => {
     assert.deepEqual(readMine(phone).map(({ id: one, key }) => [one, key]), [[id(2), 'key-2'], [id(1), 'key-1']], 'and the phone has both, each with its key');
   });
 
+  it('takes in the reels of a class of thirty at one moment, in two copies of the service', async () => {
+    const db = new MemoryDb(), on = () => new Promise((done) => { setTimeout(done, 1 + Math.random() * 2); }), all = [1, 2].map(() => new AccountReels({ db }));
+    for (const name of ['get', 'create', 'put']) { const does = db[name].bind(db); db[name] = async (...given) => { await on(); const said = await does(...given); await on(); return said; }; }
+    await Promise.all(Array.from({ length: 30 }, (_, i) => all[i % 2].add('sam', { reels: [made(i + 1)], gone: [] })));
+    assert.equal((await all[0].of('sam')).reels.length, 30);
+  });
+
   it('puts two devices\' word together when both write at once', async () => {
-    const db = new MemoryDb(), reels = new AccountReels({ db });
+    const db = new MemoryDb(), reels = new AccountReels({ db }), another = new AccountReels({ db });   // another copy of the service
     await reels.add('sam', { reels: [made(1)], gone: [] });
     const put = db.put.bind(db);
     let once = true;
-    db.put = async (...given) => { if (once) { once = false; await reels.add('sam', { reels: [made(2)], gone: [] }); } return put(...given); };
+    db.put = async (...given) => { if (once) { once = false; await another.add('sam', { reels: [made(2)], gone: [] }); } return put(...given); };
     assert.deepEqual(ids(await reels.add('sam', { reels: [made(3)], gone: [] })), [id(3), id(2), id(1)]);
   });
 });

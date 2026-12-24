@@ -1,7 +1,7 @@
 // What is left of the old make-one form, now that the box on the home page makes a reel
 // (notes.js): the words to give to Claude for something (askFor), the buttons that copy
 // words, and the photo made smaller before it is sent.
-import { isLink, linkWithTitle, PICTURE_MAX, shrunkSize } from './given.js';
+import { isLink, joinedSize, linkWithTitle, PICTURE_MAX, shrunkSize } from './given.js';
 import { copyText } from './send.js';
 
 const EXAMPLE = 'my gas bill';
@@ -30,27 +30,56 @@ export function startCopying() {
   }
 }
 
+/** A canvas `width` by `height`, white all over (a JPEG has no see-through: what was, is white paper), drawn on by `draw`, as a JPEG. */
+function asJpeg(width, height, draw) {
+  const canvas = Object.assign(document.createElement('canvas'), { width, height });
+  const g = canvas.getContext('2d');
+  g.fillStyle = '#ffffff';
+  g.fillRect(0, 0, width, height);
+  draw(g);
+  return new Promise((done) => canvas.toBlob(done, 'image/jpeg', 0.85));
+}
+
+/** What `make(scale)` makes, made smaller again, a few times at most, while it is bigger than can be sent. */
+async function smallEnough(make) {
+  let made = null;
+  for (let tries = 0, scale = 1; tries < 3; tries++, scale *= 0.8) {
+    made = await make(scale);
+    if (!made || made.size <= PICTURE_MAX) return made;
+  }
+  return made;
+}
+
+/** A picture `width` by `height` drawn by `draw(g)`, in those sizes, as a JPEG small enough to be sent. */
+export const redrawn = (width, height, draw) => smallEnough((scale) => asJpeg(Math.round(width * scale), Math.round(height * scale), (g) => { g.scale(scale, scale); draw(g); }));
+
 /**
  * A smaller copy of a picture, as a JPEG: an everyday one no more than PICTURE_SIDE pixels along its longest side, and a long
  * one (a scroll capture) kept as wide as its words can be read at (shrunkSize). One that still comes out bigger than can be
- * sent is made smaller again, a few times at most.
+ * sent is made smaller again.
  */
 export async function shrinkPicture(file) {
-  const picture = await createImageBitmap(file);
-  let { width, height } = shrunkSize(picture.width, picture.height), made = null;
+  const picture = await createImageBitmap(file), size = shrunkSize(picture.width, picture.height);
   try {
-    for (let tries = 0; tries < 3; tries++) {
-      const canvas = Object.assign(document.createElement('canvas'), { width, height });
-      const g = canvas.getContext('2d');
-      g.fillStyle = '#ffffff';   // a JPEG has no see-through: what was, is white paper
-      g.fillRect(0, 0, width, height);
-      g.drawImage(picture, 0, 0, width, height);
-      made = await new Promise((done) => canvas.toBlob(done, 'image/jpeg', 0.85));
-      if (!made || made.size <= PICTURE_MAX) return made;
-      [width, height] = [Math.round(width * 0.8), Math.round(height * 0.8)];
-    }
-    return made;
+    return await smallEnough((scale) => {
+      const width = Math.round(size.width * scale), height = Math.round(size.height * scale);
+      return asJpeg(width, height, (g) => g.drawImage(picture, 0, 0, width, height));
+    });
   } finally {
     picture.close();
+  }
+}
+
+/** Photos `files`, the pages of one letter, one under the other in the order given, as one JPEG (joinedSize). */
+export async function joinPictures(files) {
+  const pictures = [];
+  try {
+    for (const file of files) pictures.push(await createImageBitmap(file));
+    const size = joinedSize(pictures);
+    return await smallEnough((scale) => asJpeg(Math.round(size.width * scale), Math.round(size.height * scale), (g) => {
+      pictures.forEach((picture, i) => g.drawImage(picture, 0, Math.round(size.pages[i].at * scale), Math.round(size.width * scale), Math.round(size.pages[i].height * scale)));
+    }));
+  } finally {
+    for (const picture of pictures) picture.close();
   }
 }

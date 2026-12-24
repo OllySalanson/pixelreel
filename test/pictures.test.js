@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
+import { DRAWN } from '../src/drawn.js';
 import { createKit } from '../src/kit.js';
 import { WEARS } from '../src/library.js';
 import { PLACES } from '../src/stage.js';
 import { ICON_GROUPS, ICONS, ICON_SIZE } from '../src/icons.js';
 import { PALETTE } from '../src/palette.js';
-import { HAIRS, highlight, ICON_NAMES, noSignal, PERSON_ICONS, personLook, PICTURES, pictureProblems, SKINS, titleFoot } from '../src/pictures.js';
+import { drawPicture, HAIRS, highlight, ICON_NAMES, noSignal, PERSON_ICONS, personLook, PICTURES, pictureProblems, SKINS, titleFoot } from '../src/pictures.js';
 import { coverage, fakeContext } from './fake-canvas.js';
 
 const examples = {
@@ -26,7 +27,8 @@ const examples = {
   waves: { type: 'waves', heading: 'TWO NOTES', waves: [14, 16] },
   squeeze: { type: 'squeeze', label: 'Two lanes into one', hot: true },
   tosses: { type: 'tosses', tosses: ['uduuduudud'], from: 1, heading: 'HEADS AND TAILS' },
-  sprite: { type: 'sprite', label: 'MY CAT', colours: { h: '#6b3e2e' }, rows: ['.h....h.', 'hhh..hhh', 'hkhhhhkh', 'hhhyyhhh', '.hhhhhh.'] }
+  sprite: { type: 'sprite', label: 'MY CAT', colours: { h: '#6b3e2e' }, rows: ['.h....h.', 'hhh..hhh', 'hkhhhhkh', 'hhhyyhhh', '.hhhhhh.'] },
+  drawn: { type: 'drawn', title: 'Why does popcorn pop?', colours: ['#13203a', '#ffcc4d'], moments: [`A${DRAWN.cols * DRAWN.rows}`, '~400B20', ''], labels: [{ text: 'Steam', x: 50, y: 30, from: 0.4 }] }
 };
 
 describe('ready-made pictures', () => {
@@ -60,11 +62,30 @@ describe('ready-made pictures', () => {
     for (const item of ['Tests not run', 'Real services not tried', 'Report not sent.', 'Has not been checked', 'Nothing merged', 'Not live yet', 'Letter not yet answered']) assert.equal(ticks(item), 0, item);
   });
 
+  it('brings each thing in at its own moment where it is given one, and lights the newest', () => {
+    const words = ['Ant', 'Bee', 'Cow'], times = [0.5, 1, 6], icons = words.map((label) => ({ icon: 'tick', label }));
+    const seen = (p, t) => { const g = fakeContext(); createKit(g, {}).picture(p, t); return words.filter((word) => g.texts.some((x) => x.str === word)); };
+    const three = [{ type: 'list', items: words }, { type: 'icons', items: icons }, { type: 'flow', items: icons }, { type: 'table', rows: words.map((word) => [word, '1']) }];
+    for (const p of three) {
+      const timed = { ...p, times };
+      assert.deepEqual(pictureProblems(timed), [], p.type);
+      assert.deepEqual([0.4, 0.9, 5.9, 6.1].map((t) => seen(timed, t).length), [0, 1, 2, 3], p.type);
+      assert.deepEqual(pictureProblems({ ...p, times: [1, 2] }), ['picture.times has 2 moments for 3 things: give one for each'], p.type);
+      assert.match(pictureProblems({ ...p, times: [1, 3, 2] })[0], /^picture\.times must be a list of seconds, none before the one it follows/);
+    }
+    const two = { type: 'compare', bad: icons[0], good: icons[1], times: [0.5, 6] };
+    assert.deepEqual([pictureProblems(two), seen(two, 5.9), seen(two, 6.1)], [[], ['Ant'], ['Ant', 'Bee']]);
+    assert.equal(pictureProblems({ ...two, times }).length, 1);
+    // gold while it is the newest, then no longer
+    const gold = (t) => { const g = fakeContext(); createKit(g, {}).picture({ ...three[0], times }, t); return g.texts.filter((x) => x.c === PALETTE.y).map((x) => x.str); };
+    assert.deepEqual([gold(0.7), gold(1.2), gold(6.2), gold(20)], [['Ant'], ['Bee'], ['Cow'], []]);
+  });
+
   it('says exactly what is wrong with a picture', () => {
     assert.deepEqual(pictureProblems(null), ["picture must be an object such as { type: 'title', text: 'Hello' }"]);
-    assert.match(pictureProblems({ type: 'movie' })[0], /^picture.type must be one of: title, list, terminal, code, chat, big, image, icons, flow, compare, table, ways, waves, squeeze, tosses, sprite, stage$/);
+    assert.match(pictureProblems({ type: 'movie' })[0], /^picture.type must be one of: title, list, terminal, code, chat, big, image, icons, flow, compare, table, ways, waves, squeeze, tosses, sprite, stage, drawn$/);
     assert.deepEqual(pictureProblems({ type: 'list', itmes: ['a'] }), [
-      'picture: a list picture takes items, heading, numbered, every, start, not itmes',
+      'picture: a list picture takes items, heading, numbered, every, start, times, not itmes',
       'picture.items is needed for a list picture'
     ]);
     assert.deepEqual(pictureProblems({ type: 'list', items: [], numbered: 'yes', every: -1 }), [
@@ -101,6 +122,84 @@ describe('ready-made pictures', () => {
     for (const label of ['You ask', 'Scenes', 'You watch']) assert.ok(g.texts.some((x) => x.str === label), label);
     px.picture(examples.compare, 30);
     for (const label of ['A long letter', 'A pixel reel']) assert.ok(g.texts.some((x) => x.str === label), label);
+  });
+
+  it('draws a thing of the reel\'s own in a row of icons, a flow or a compare, each in its own room, standing on one line and in one size of pixel', () => {
+    const wellies = { rows: Array(10).fill('gggggggggggggggggggggggg') }, coat = { rows: Array(22).fill('yyyyyyyyyyyy') }, shades = { rows: ['kkkkkkkkkkkk', 'kkkkkkkkkkkk', 'kkkkkkkkkkkk', '.kkk....kkk.'] }, drawn = { wellies, coat, shades };
+    const dotsOf = (p) => {
+      const g = fakeContext(), dots = [], px = createKit(g, {}), sprite = px.sprite;
+      px.sprite = (rows, x, y, scale, ...more) => { dots.push({ rows, x0: x, x1: x + Math.max(...rows.map((row) => row.length)) * scale, foot: y + rows.length * scale, top: y, scale }); return sprite(rows, x, y, scale, ...more); };
+      drawPicture(p, 60, px, drawn);
+      return dots;
+    };
+    for (const type of ['icons', 'flow']) for (const names of [['wellies', 'coat', 'letter', 'wellies'], ['coat', 'letter', 'wellies'], ['wellies', 'letter']]) {
+      const p = { type, heading: 'BRING', items: names.map((icon) => ({ icon, label: 'Your thing' })) };
+      assert.deepEqual(pictureProblems(p, [], drawn), []);
+      const dots = dotsOf(p), slot = 320 / names.length;
+      assert.equal(dots.length, names.length);
+      assert.equal(new Set(dots.map(({ scale }) => scale)).size, 1, 'one size of pixel');
+      dots.forEach((dot, i) => assert.ok(dot.x0 >= i * slot && dot.x1 <= (i + 1) * slot && dot.top >= 34 && dot.foot <= 150 && Math.abs(dot.foot - dots[0].foot) <= 4, JSON.stringify({ type, names, i, ...dot, rows: 0 })));
+    }
+    // joined by arrows, as big as their neighbours leave them room to be, and never specks: at one dot to a pixel, four of the widest the bank has were 30 pixels across
+    const widest = { rows: Array(26).fill('b'.repeat(30)) }, small = { rows: Array(12).fill('b'.repeat(18)) };
+    for (const [names, scale] of [[['letter', 'widest', 'letter', 'widest'], 2], [['widest', 'widest', 'widest', 'widest'], 2], [['small', 'letter', 'small', 'letter'], 3]]) {
+      const g = fakeContext(), dots = [], px = createKit(g, {});
+      px.sprite = (rows, x, y, sc) => dots.push({ x0: x, x1: x + rows[0].length * sc, sc });
+      drawPicture({ type: 'flow', items: names.map((icon) => ({ icon, label: 'Next' })) }, 60, px, { widest, small });
+      assert.deepEqual(dots.map(({ sc }) => sc), names.map(() => scale), names.join());
+      dots.slice(1).forEach((dot, i) => assert.ok(dot.x0 - dots[i].x1 >= 14, `${names.join()}: ${dot.x0 - dots[i].x1} for an arrow`));
+    }
+    // what is nearly all black has a light edge on a card's dark blue
+    const [light, ...rest] = dotsOf({ type: 'icons', items: [{ icon: 'shades', label: 'Sunglasses' }] });
+    assert.ok(rest.length === 4 && /^w+$/.test(light.rows[0]) && rest.at(-1).rows === shades.rows);
+    const compare = { type: 'compare', bad: { icon: 'coat', label: 'A coat' }, good: { icon: 'wellies', label: 'Wellies' } };
+    assert.deepEqual(pictureProblems(compare, [], drawn), []);
+    for (const dot of dotsOf(compare).filter(({ rows }) => [coat.rows, wellies.rows].includes(rows))) assert.ok(dot.top >= 22 && dot.foot <= 160 && dot.x1 - dot.x0 <= 128, JSON.stringify({ ...dot, rows: 0 }));
+    // a name nobody draws, a place and a person are still said to be wrong
+    for (const icon of ['wellingtons', 'nurse', 'constructor']) assert.match(pictureProblems({ type: 'icons', items: [{ icon }] }, [], drawn).join(), /must be a list of 1 to 4/, icon);
+  });
+
+  /** Every run of words `p` has at rest, as { str, x0, x1, y0, y1 }: where its letters begin and end on the picture, by the pretend canvas's measure. */
+  const laid = (p) => {
+    const g = fakeContext(), write = g.fillText;
+    g.fillText = function (str, x, y) { write.call(this, str, x, y); const w = this.measureText(str).width, x0 = this.textAlign === 'center' ? x - w / 2 : this.textAlign === 'right' ? x - w : x; Object.assign(this.texts.at(-1), { x0, x1: x0 + w, y0: y, y1: y + parseFloat(this.font) }); };
+    createKit(g, {}).picture(p, 60);
+    return g.texts;
+  };
+  /** What is shown of `words`, whichever lines it is on: each run of them put back together, once where its shadow is drawn first. */
+  const shows = (texts, words) => texts.map((one) => one.str.trim()).filter((str, i, all) => str !== all[i - 1]).join(' ').replace(/\s+/g, ' ').includes(words.replace(/\s+/g, ' ').trim());
+
+  it('puts words too long for their room, at the smallest they are drawn, onto more lines: nothing runs off the picture or over what is beside it', () => {
+    // Claude, asked for a reel of an error or a command, gives the whole line: past 70 letters its end was off the picture, and the log's reason with it
+    const command = '$ git push origin fix/refresh-token-expiry --force-with-lease --set-upstream', error = 'Error: connect ECONNREFUSED 127.0.0.1:5432 at TCPConnectWrap.afterConnect [as oncomplete]';
+    const terminal = laid({ type: 'terminal', lines: ['$ npm test', command, error, 'Done'] });
+    for (const words of [command.slice(2), error, 'Done']) assert.ok(shows(terminal, words), words);
+    const long = '    const answer = await client.messages.create({ model, messages, max_tokens: 1024 });';
+    const code = laid({ type: 'code', lines: ['async function ask() {', long, '}'] });
+    assert.ok(shows(code.map((one) => ({ str: one.str })), 'answer') && code.some((one) => one.str === '1024'), 'the end of the line is there');
+    const [first, last] = ['const', '1024'].map((word) => code.find((one) => one.str.trim() === word));
+    assert.ok(last.y0 > first.y0 && code.filter((one) => one.y0 === last.y0 && one.str.trim() && !/^\d$/.test(one.str)).every((one) => one.x0 >= first.x0 - 0.01), 'under its own start, not back at the edge');
+    const items = ['Bring your passport, two photographs and a letter from your employer or your university', 'Book online'];
+    const list = laid({ type: 'list', items });
+    for (const item of items) assert.ok(shows(list, item), item);
+    for (const texts of [terminal, code, list]) for (const one of texts) assert.ok(one.x0 >= 0 && one.x1 <= 320 && one.y0 >= 0 && one.y1 <= 180, JSON.stringify(one));
+
+    // four pictures in a row, and two cards: each label under its own, and over none beside it
+    const labels = ['What happens if you do nothing', 'Ring the council', 'Ask for a payment plan in writing', 'Pay it'];
+    const icons = laid({ type: 'icons', items: labels.map((label) => ({ icon: 'letter', label })) });
+    labels.forEach((label, i) => {
+      assert.ok(shows(icons, label), label);
+      for (const one of icons.filter(({ str }) => label.includes(str))) assert.ok(one.x0 >= i * 80 && one.x1 <= (i + 1) * 80 && one.y1 <= 180, JSON.stringify(one));
+    });
+    // four short names go on two lines each before they are made smaller: at 10 they were specks on a phone, under a caption twice their size
+    const four = laid({ type: 'icons', heading: 'On the form', items: ['Medical details', 'Dietary needs', 'Contact numbers', 'Return it soon'].map((label) => ({ icon: 'letter', label })) });
+    for (const one of four.filter(({ str }) => str !== 'On the form')) assert.ok(parseFloat(one.font) >= 14, JSON.stringify(one));
+    const sides = ['Leaving the letter in a drawer and hoping', 'Ringing them'];
+    const compare = laid({ type: 'compare', bad: { icon: 'letter', label: sides[0] }, good: { icon: 'phone', label: sides[1] } });
+    for (const side of sides) assert.ok(shows(compare, side), side);
+    for (const one of compare) assert.ok((one.x1 <= 150 && one.x0 >= 22) || (one.x0 >= 170 && one.x1 <= 298), JSON.stringify(one));
+    // and words that fit are where they always were
+    assert.ok(laid({ type: 'icons', items: [{ icon: 'letter', label: 'The letter' }, { icon: 'phone', label: 'Ring up' }] }).some((one) => one.str === 'The letter' && one.font.startsWith('16px')));
   });
 
   it('shows a big word on a still paper card: nothing rushes about behind it', () => {

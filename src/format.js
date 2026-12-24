@@ -7,13 +7,14 @@ import { PALETTE } from './palette.js';
 import { PEOPLE, THINGS, WEARS } from './library.js';
 import { CAST, DRAWN_MAX, LINES, LIQUIDS, MARKS, MOVES, OWN_MAX, PLACE_SIZE, PLACES, SIZES, SPOTS, STAGE_MAX, STAINS, WEATHER } from './stage.js';
 import { GOES, TOSSES_MAX, WAVES_MAX } from './demos.js';
+import { DRAWN as ANSWER } from './drawn.js';
 import { CAPTION_STYLES, LANGUAGES, normalizeReel, ReelError } from './reel.js';
 import { TRANSITIONS } from './transitions.js';
 
 /** The format a reel.json names in its "format" field. A new number means a change old readers cannot play. */
 export const REEL_FORMAT = 'pixelreel/1';
 
-const REEL_KEYS = ['format', 'title', 'intro', 'note', 'transition', 'captions', 'language', 'images', 'drawings', 'scenes'];
+const REEL_KEYS = ['format', 'title', 'intro', 'note', 'transition', 'captions', 'language', 'tone', 'real', 'images', 'drawings', 'scenes'];
 const SCENE_KEYS = ['title', 'caption', 'say', 'picture', 'transition', 'captions'];
 
 /** What each ready-made picture shows, for people and agents choosing one. */
@@ -34,7 +35,8 @@ export const PICTURE_NOTES = {
   squeeze: 'A crowd of balls pushed through a tight place, three abreast and then one at a time, bumping the walls: a narrow pipe, a thin wire, two lanes into one. With hot, it heats up there until it glows; with back, they are pushed and pulled back, over and over, and get nowhere. label says what the tight place is.',
   tosses: 'One thing or the other, over and over: heads or tails, odd or even, a win or a loss. With from, up to 24 of them are tiles with a number on each, blue ones up and red ones down; with steps too, each stands where the last one left off, a step up or a step down, so they are seen to become the line. Without, up to 600 are a line that goes up a step or down a step for each, so it shows how far one gets ahead; two of them, with labels, set one against another, such as a real coin and something that only looks like one. With room, the part a fair coin nearly always keeps to is shaded behind each line, so one that is not chance is seen to break out of it.',
   sprite: 'Pixel art of your own from rows of palette letters, scaled up to fill the picture, with an optional label.',
-  stage: 'Something happening: a place, a few things standing in it, and moves between them (a letter flies, a barrier rises, coins pile up), each as the narrator says it.'
+  stage: 'Something happening: a place, a few things standing in it, and moves between them (a letter flies, a barrier rises, coins pile up), each as the narrator says it.',
+  drawn: 'One big picture that fills the frame and changes from moment to moment as its line is read, every cell of it given. Made by a program that draws, not written by hand.'
 };
 
 const isPlainObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -91,9 +93,9 @@ export function sameTwice(raw) {
 
 /**
  * Checks a reel.json (already parsed) and returns it ready to play, exactly as normalizeReel
- * does for a reel.js. Throws a ReelError listing every problem found, not just the first.
+ * does for a reel.js, with whoever is watching drawn as `you` has them, and each scene told as `as` says (moods in grave.js), where that is known. Throws a ReelError listing every problem found, not just the first.
  */
-export function reelFromData(raw, { base = '' } = {}) {
+export function reelFromData(raw, { base = '', you = null, as = null } = {}) {
   if (!isPlainObject(raw)) {
     throw new ReelError([`a reel.json must be one object, such as { "format": "${REEL_FORMAT}", "title": "Tea", "scenes": [ ... ] }`]);
   }
@@ -103,7 +105,7 @@ export function reelFromData(raw, { base = '' } = {}) {
     ? raw.scenes.map((s) => (isPlainObject(s) ? Object.fromEntries(SCENE_KEYS.filter((k) => k in s).map((k) => [k, s[k]])) : s))
     : raw.scenes;
   try {
-    const reel = normalizeReel({ ...raw, scenes }, { base });
+    const reel = normalizeReel({ ...raw, scenes }, { base, you, as });
     if (!problems.length) return reel;
   } catch (err) {
     if (!(err instanceof ReelError)) throw err;
@@ -138,6 +140,7 @@ const KIND_SCHEMAS = {
     items: { type: 'object', additionalProperties: false, required: ['from', 'text'], properties: { from: TEXT, text: TEXT } }
   },
   number: { type: 'number', minimum: 0, description: 'Seconds.' },
+  times: { type: 'array', minItems: 1, items: { type: 'number', minimum: 0 }, description: 'When each one arrives, in seconds into the scene, instead of one every so often; set from the voice when it is recorded.' },
   flag: { type: 'boolean' },
   image: { type: 'string', description: "The name of one of the reel's images." },
   item: {
@@ -176,6 +179,25 @@ const KIND_SCHEMAS = {
   },
   waves: { type: 'array', minItems: 1, maxItems: WAVES_MAX, items: { type: 'number', minimum: -120, maximum: 120 }, description: 'How many times each wave goes up and down across the picture, such as [4, 5]; one below nought is upside down.' },
   tosses: { type: 'array', minItems: 1, maxItems: 2, items: { type: 'string', pattern: `^[ud]{1,${TOSSES_MAX}}$` }, description: 'Each run of tosses as letters, u for up and blue, d for down and red, such as ["udduud"]. They must be the real ones, worked out, never made up to look right.' },
+  tones: { type: 'array', minItems: 1, maxItems: ANSWER.colours, items: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' }, description: 'The colours it is drawn in, each known in its moments by its place here.' },
+  moments: { type: 'array', minItems: 1, maxItems: ANSWER.moments, items: { type: 'string' }, description: `The picture at each moment, evenly over its line: ${ANSWER.cols} by ${ANSWER.rows} cells for the first, and for each after it what has changed. src/drawn.js says how they are written.` },
+  marks: {
+    type: 'array',
+    maxItems: ANSWER.labels,
+    description: 'The words that name what is in it, each beside the thing it names.',
+    items: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['text', 'x', 'y'],
+      properties: {
+        text: { ...TEXT, maxLength: ANSWER.letters },
+        x: { type: 'number', minimum: 0, exclusiveMaximum: ANSWER.cols, description: 'The cell its middle is over, from the left.' },
+        y: { type: 'number', minimum: 0, exclusiveMaximum: ANSWER.rows, description: 'And from the top.' },
+        from: { type: 'number', minimum: 0, maximum: 1, description: 'How far through the line it comes: 0 is the start, 1 the end.' },
+        to: { type: 'number', minimum: 0, maximum: 1, description: 'And how far through it goes.' }
+      }
+    }
+  },
   whole: { type: 'integer', minimum: 0, maximum: 999 },
   wholes: { type: 'array', minItems: 1, maxItems: 20, items: { type: 'integer', minimum: 0, maximum: 999 }, description: 'The numbers of the row whose windows are lit all along, for a wave to be set against, such as [5, 7, 11].' },
   heads: {

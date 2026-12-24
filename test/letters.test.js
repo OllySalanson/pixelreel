@@ -8,7 +8,7 @@ import { after, before, beforeEach, describe, it } from 'node:test';
 import { Accounts, emailOf, MailBudget, signInSender } from '../service/accounts.mjs';
 import { MemoryDb } from '../service/db.mjs';
 import { Door, doorSettings } from '../service/door.mjs';
-import { createLetters, EMAIL_PICTURES, Post, stopsOf, stopsWho } from '../service/letters.mjs';
+import { BEHIND, createLetters, EMAIL_PICTURES, Post, stopsOf, stopsWho } from '../service/letters.mjs';
 import { RateLimit } from '../service/limits.mjs';
 import { Reels } from '../service/reels.mjs';
 import { TURNSTILE_TEST } from '../service/robot.mjs';
@@ -21,6 +21,8 @@ import { onPage, settle } from './small-page.js';
 
 const BASE = 'https://reels.example', SECRET = 'a secret of the tests\' own, longer than thirty-two letters';
 const SELLER = { name: 'A Seller', email: 'help@example.org' }, FREE = { most: 2, period: 'month' };
+/** What is in an email for Outlook on Windows alone. */
+const FOR_WORD = /<!--\[if mso\]>(.*?)<!\[endif\]-->/g;
 const JAN = Date.parse('2027-01-20T10:00:00Z'), WHO = 'a'.repeat(32);
 
 describe('what each email says', () => {
@@ -30,7 +32,8 @@ describe('what each email says', () => {
     welcome: letters.welcome({ stops }),
     used: letters.used({ most: 2, back: Date.parse('2027-02-01T00:00:00Z'), plan: { reels: 10, price: '£1' }, stops }),
     paid: letters.paid({ plan: 'Small', taken: '£1', price: '£1', count: 10, next: Date.parse('2027-02-20T10:00:00Z'), refund: Date.parse('2027-02-03T10:00:00Z') }),
-    failed: letters.failed({ plan: 'Small', price: '£1', left: 1, count: 10 }),
+    failed: letters.failed({ plan: 'Small', price: '£1', left: 1, holds: JAN, count: 10 }),
+    asks: letters.failed({ plan: 'Small', price: '£1', left: 1, count: 10, asks: true }),
     stopped: letters.stopped({ until: Date.parse('2027-02-20T10:00:00Z') }),
     ended: letters.ended({ plan: 'Small', price: '£1' })
   };
@@ -44,11 +47,31 @@ describe('what each email says', () => {
       const [to] = /<a href="([^"]+)" style="display:inline-block/.exec(html).slice(1);
       assert.ok(text.includes(to.replace(/&amp;/g, '&')), `${name}: its button's address is in the plain words too`);
       assert.deepEqual([...html.matchAll(/<img src="([^"]+)"/g)].map(([, src]) => src), [`${BASE}/site/art/icon-128.png`, `${BASE}/site/art/email-${name.toLowerCase()}.png`], 'the same pictures in everybody\'s');
-      assert.doesNotMatch(html, /<script|<style|<link/);
+      assert.doesNotMatch(html.replace(FOR_WORD, ''), /<script|<style|<link/);
     }
     assert.match(all.signIn.html, /signin=abc&amp;by=facebook/);
-    assert.deepEqual(Object.values(all).map(({ tag }) => tag), ['signin', 'welcome', 'used', 'money', 'money', 'money', 'money']);
+    assert.deepEqual(Object.values(all).map(({ tag }) => tag), ['signin', 'welcome', 'used', 'money', 'money', 'money', 'money', 'money']);
     assert.ok(all.welcome.text.includes(`\n${BASE}/?mail=welcome#make\n`), 'its button says which email it was in, and nothing of whose');
+  });
+
+  it('can be read in a mailbox that darkens emails by itself, which turns dark words white, and what is behind them dark only where it is light enough', () => {
+    const light = (colour) => { const [r, g, b] = colour.match(/[0-9a-f]{2}/g).map((two) => Number.parseInt(two, 16)); return (r * 299 + g * 587 + b * 114) / 1000; };
+    for (const [name, { html }] of Object.entries(all)) {
+      const behind = new Set([...html.matchAll(/background:(#[0-9a-f]{6})/g)].map(([, colour]) => colour));
+      behind.delete('#141b2d');   // behind its picture, whose words are light
+      assert.deepEqual([...behind].sort(), Object.values(BEHIND).filter((colour) => colour !== BEHIND.gold || /border-bottom-width|<span/.test(html)).sort(), name);
+    }
+    for (const [what, colour] of Object.entries(BEHIND)) assert.ok(light(colour) > 206, `${what}: ${light(colour)} of 255`);
+  });
+
+  it('is as wide in Outlook on Windows as anywhere, with room round its button\'s words, and nobody else reads what is for that', () => {
+    for (const [name, { html, text }] of Object.entries(all)) {
+      const forWord = [...html.matchAll(FOR_WORD)].map(([, words]) => words).join(''), tags = (words, tag) => words.split(`<${tag}`).length - words.split(`</${tag}>`).length;
+      assert.match(forWord, /<table role="presentation" align="center" width="520"/, name);
+      assert.deepEqual(['table', 'tr', 'td'].map((tag) => tags(forWord, tag)), [0, 0, 0], `${name}: what it opens it shuts`);
+      assert.match(html, /border-bottom-width:8px;mso-padding-alt:13px 24px;"><a [^>]*padding:13px 24px;/, name);
+      assert.doesNotMatch(text, /mso|<!--/);
+    }
   });
 
   it('has a picture of its own at its top, drawn and there to fetch, with words for whoever does not see it', () => {
@@ -64,7 +87,7 @@ describe('what each email says', () => {
 
   it('says what the account has, as the service is set', () => {
     assert.match(all.welcome.text, /^You're in\. 2 reels to make\.\n\nAsk a question.*\n\nYou get 2 more every month, free\.\n/);
-    assert.match(all.used.text, /^All 2 made\.\n\n2 more come on 1\u00a0February, free\.\n\nWant more now\? 10 a month is\u00a0£1\.\n\nSee the plans:\nhttps:\/\/reels\.example\/plans\?mail=used\n/);
+    assert.match(all.used.text, /^All 2 made\.\n\n2 more come on 1\u00a0February, free\.\n\nWant more now\? 10 for\u00a0£1 a month\.\n\nSee the plans:\nhttps:\/\/reels\.example\/plans\?mail=used\n/);
     const open = createLetters({ baseUrl: BASE });
     assert.doesNotMatch(open.welcome({ stops }).text, /\d+ reels|every month/, 'no number where there is no limit');
     assert.match(open.used({ most: 2, back: JAN, stops }).text, /See your reels:\nhttps:\/\/reels\.example\/yours\?mail=used\n/, 'and no word of plans with none to buy');
@@ -73,12 +96,19 @@ describe('what each email says', () => {
 
   it('says what was paid, when next, how to stop and how to have it back, and who to ask', () => {
     assert.match(all.paid.text, /£1 paid\.\n\nSmall: 10 new reels a month\.\n\nThe next £1 is on 20\u00a0February\./);
-    assert.match(all.paid.text, /Changed your mind\? Email us by 3\u00a0February and you get it all back\./);
+    assert.match(all.paid.text, /Changed your mind\? Reply to this email by 3\u00a0February and you get it all back\./);
     assert.doesNotMatch(letters.paid({ plan: 'Small', taken: '£1', price: '£1', count: 10, next: JAN }).text, /Changed your mind/, 'the first time only');
     for (const name of ['paid', 'failed', 'stopped', 'ended']) assert.ok(all[name].text.includes('Sold by A Seller. Questions? help@example.org'), name);
-    assert.match(all.failed.text, /You can still make 1 new reel, for a few days\./);
+    assert.deepEqual(['paid', 'failed', 'asks', 'stopped', 'ended'].map((name) => /You (pay|paid) for Pixel Reel by the month/.exec(all[name].text)[1]), ['pay', 'pay', 'pay', 'paid', 'paid'], 'never that they pay, under "You have stopped" (24 Dec 2026)');
+    assert.match(all.failed.text, /You can still make 1 new reel until 20\u00a0January\./);
+    assert.match(all.asks.text, /You can still make 1 new reel\.\n/, 'and one that has waited since before the day was kept with it says none');
+    for (const name of ['failed', 'asks']) assert.match(all[name].text, /\n\nOr go to reels\.example yourself, and open Your account\.\n/, 'for whoever presses nothing in an email about money, as all eight said they would not (24 Dec 2026)');
+    const asked = letters.failed({ plan: 'Small', price: '£1', left: 0, count: 10, asks: true });
+    assert.equal(asked.subject, 'Your £1 for Pixel Reel has not gone through');
+    assert.match(asked.text, /Your bank wants to check it is you before we take £1 for Small\.\n\nSay yes, and you have 10 more to make\.\n/, 'and nobody is told to change a card that is right');
+    assert.deepEqual([false, true].map((asks) => letters.failed({ plan: 'Small', price: '£1', left: 0, count: 10, card: '4242', asks }).text.split('\n\n')[1]), ['We could not take £1 for Small from your card ending 4242.', 'Your bank wants to check it is you before we take £1 for Small from your card ending 4242.']);
     assert.match(letters.failed({ plan: 'Small', price: '£1', left: 0, count: 10 }).text, /for Small\.\n\nChange it, and you have 10 more to make\.\n/, 'never that they can still make reels, with none left');
-    assert.match(letters.stopped({ until: JAN, refund: Date.parse('2027-02-03T10:00:00Z') }).text, /Want your money back\? Email us by 3\u00a0February and you get it all\./, 'one who stops in the first days');
+    assert.match(letters.stopped({ until: JAN, refund: Date.parse('2027-02-03T10:00:00Z') }).text, /Want your money back\? Reply to this email by 3\u00a0February and you get it all\./, 'one who stops in the first days');
     assert.doesNotMatch(all.stopped.text, /money back/);
     assert.match(letters.stopped({ until: null }).text, /Nothing more will be taken\.\n\nYou have 2 free reels every month\.\n/);
   });
@@ -99,6 +129,10 @@ describe('what each email says', () => {
     assert.deepEqual(await send({ to: 'jo@example.org', ...all.welcome }), { id: 'one' });
     const { tag, ...welcome } = all.welcome;
     assert.deepEqual(asked, [['https://api.resend.com/emails', 'Bearer re_key', { from: 'Pixel Reel <in@reels.example>', to: ['jo@example.org'], ...welcome, tags: [{ name: 'kind', value: tag }] }]]);
+    // and a reply goes to the address it gives for questions, as nobody reads the one it is from (24 Dec 2026)
+    let body;
+    await signInSender({ key: 're_key', from: 'Pixel Reel <in@reels.example>', replyTo: 'hello@reels.example', fetch: async (url, init) => { body = JSON.parse(init.body); return Response.json({ id: 'two' }); } })({ to: 'jo@example.org', ...all.paid });
+    assert.deepEqual([body.from, body.reply_to], ['Pixel Reel <in@reels.example>', ['hello@reels.example']]);
     const refused = signInSender({ key: 're_key', from: 'a@reels.example', fetch: async () => Response.json({ message: 'no such domain' }, { status: 403 }) });
     await assert.rejects(refused({ to: 'jo@example.org', ...all.signIn }), (err) => err.unsent && /403 .*no such domain/.test(err.message) && !err.message.includes('123456'));
   });
@@ -125,6 +159,24 @@ describe('who is sent which', () => {
     assert.equal(sent.length, 1);
   });
 
+  // 24 Dec 2026: "We only email an address we have checked", said their account to somebody whose unchecked address had just been written to, and it may be a stranger's
+  it('is no welcome to an address a company only said was theirs, until they have proved it, and then one', async () => {
+    const joined = [], jo = { company: 'facebook', sub: '77', email: 'jo@example.org', checked: false };
+    post.tells = { joined: (one) => joined.push(one.id), mailed() {} };
+    const { account } = await accounts.signInBy(jo);
+    assert.deepEqual([account.new, account.unchecked, await post.welcome(account), sent.length], [true, true, false, 0]);
+    assert.equal(joined.length, 1, 'though they have joined');
+    const proved = await accounts.prove(account.id, emailOf('jo@example.org'), 'facebook');
+    assert.ok(await post.welcome(proved));
+    assert.deepEqual([sent.map(({ to }) => to), joined.length], [['jo@example.org'], 1], 'and they join once');
+    assert.equal(await post.welcome((await accounts.signInBy(jo)).account), false, 'nor the next time');
+    // proved to be the address of somebody who had an account already, who was told as they joined
+    const { account: other } = await accounts.signInBy({ ...jo, sub: '78', email: 'sam@example.org' });
+    await enter('sam@example.org');
+    assert.equal(await post.welcome(await accounts.prove(other.id, emailOf('sam@example.org'), 'facebook')), false);
+    assert.equal(sent.length, 1);
+  });
+
   it('is work that the service stays awake for, from the moment it is asked for until it has gone', async () => {
     const work = [], jo = await enter();
     post.during = (what, promise) => { work.push(what); promise.then(() => work.pop()); return promise; };
@@ -143,7 +195,7 @@ describe('who is sent which', () => {
     assert.equal(await post.used(id, FREE, '£1'), false, 'one is left');
     await make(id);
     assert.ok(await post.used(id, FREE, '£1'));
-    assert.match(sent[0].text, /2 more come on 1\u00a0February, free\.\n\nWant more now\? 10 a month is\u00a0£1\./);
+    assert.match(sent[0].text, /2 more come on 1\u00a0February, free\.\n\nWant more now\? 10 for\u00a0£1 a month\./);
     assert.equal(await post.used(id, FREE), false, 'said already');
     now = Date.parse('2027-02-03T10:00:00Z');
     assert.equal(await post.used(id, FREE), false, 'a new month, with none made');
@@ -153,6 +205,22 @@ describe('who is sent which', () => {
     assert.equal(await post.used(id, { most: 2, period: 'day' }), false, 'nothing for an allowance that is back tomorrow');
     assert.equal(await post.used(id, null), false, 'nor for no limit');
     assert.equal(await post.used(id, { most: 2, period: 'paid', from: 1, until: now - 1 }), false, 'nor while the next month is not paid for, which said more had come on a day gone by');
+  });
+
+  it('is something new once each, and a month\'s reels all made once, whichever came between them', async () => {
+    const { id } = await accounts.signIn(emailOf('jo@example.org'), 'email', { news: true }), news = { title: 'Reels now have music', lines: ['Pick a tune.'], button: { words: 'Hear one', to: `${BASE}/how` } };
+    await post.news('music', news, { gap: 0 });
+    await make(id, 2);
+    assert.ok(await post.used(id, FREE));
+    await post.news('music', news, { gap: 0 });   // gone on with, where the day's room ran out
+    await accounts.giveBack(id, FREE);
+    await make(id);
+    assert.equal(await post.used(id, FREE), false);
+    assert.equal(sent.length, 2, sent.map(({ subject }) => subject).join(', '));
+    // one marked as it was until 24 Dec 2026 has had it too
+    const { id: kim } = await accounts.signIn(emailOf('kim@example.org'), 'email', { news: true }), found = await db.get(`accounts/${kim}`);
+    await db.put(`accounts/${kim}`, { ...found.data, told: 'music' });
+    assert.deepEqual([(await accounts.wanting('music')).length, (await accounts.wanting('voices')).length], [0, 2]);
   });
 
   it('is nothing to whoever said no, or whose address nobody has checked', async () => {
@@ -166,7 +234,7 @@ describe('who is sent which', () => {
     assert.deepEqual(sent, []);
   });
 
-  it('is lost, and only that, where it cannot be sent: nobody waits, and one refused does not use up the day', async () => {
+  it('is lost, and only that, where a welcome cannot be sent: nobody waits, and one refused does not use up the day', async () => {
     const jo = await enter(), today = async () => (await db.get('days/2027-01-20'))?.data.mails ?? 0;
     fail = Object.assign(new Error('Resend would not send it: 500'), { unsent: true });
     assert.equal(await post.welcome(jo), false);
@@ -177,9 +245,74 @@ describe('who is sent which', () => {
     fail = null;
     while (await budget.take('money'));
     assert.equal(await post.money(jo, 'failed', { plan: 'Small', price: '£1' }), false);
-    assert.deepEqual(logged, ['post: a welcome could not be sent: Resend would not send it: 500', 'post: that a plan was not paid for could not be sent: Resend did not answer in 10 s', 'post: that a plan was not paid for was not sent: there is no room for it in today\'s emails']);
+    assert.deepEqual(logged.filter((line) => !/ waits, and goes /.test(line)), ['post: a welcome could not be sent: Resend would not send it: 500', 'post: that a plan was not paid for could not be sent: Resend did not answer in 10 s', 'post: that a plan was not paid for was not sent: there is no room for it in today\'s emails']);
     db.fail = new Error('out of reach');
     assert.equal(await post.used(jo.id, FREE), false, 'nor does a database out of reach break anything');
+    assert.equal(await post.money(jo, 'paid', { plan: 'Small', taken: '£1', price: '£1', count: 10, next: now }), false, 'nor for one that would wait');
+  });
+
+  // 24 Dec 2026: on a day of about 95 emails, whoever paid, stopped or had a card refused was sent nothing, then or later
+  it('about money waits where it cannot go, and goes once it can, once, from whichever copy of the service looks first', async () => {
+    const jo = await enter(), sam = await enter('sam@example.org'), owed = [], paid = { plan: 'Small', taken: '£1', price: '£1', count: 10, next: JAN + 30 * 86_400_000 };
+    post.tells = { to: 'owner@example.org', paid() {}, mailed() {}, trouble: (title) => owed.push(title) };
+    while (await budget.take('money'));
+    assert.deepEqual([await post.money(jo, 'paid', paid), await post.money(sam, 'paid', paid), await post.owner('owner@example.org', { title: 'A plan was ended', lines: ['Look in Stripe.'] }, { now: true })], [false, false, false]);
+    assert.deepEqual(owed, ['Emails about money wait'], 'and the owner is told, once a day');
+    const kept = await db.having('waiting', 'at', null);
+    assert.equal(kept.length, 3);
+    assert.doesNotMatch(JSON.stringify(kept), /@/, 'with nobody\'s address, which may be gone by then');
+    now += 11 * 60_000;
+    await post.look();
+    assert.deepEqual([sent, post.look()], [[], undefined], 'not that day, and not asked again at once');
+    now += 86_400_000;
+    const other = new Post({ letters: post.letters, accounts, budget: new MailBudget({ db, now: () => now }), secret: SECRET, mail: post.mail, now: () => now });
+    other.tells = post.tells;
+    await Promise.all([post.look(), other.look()]);
+    assert.deepEqual(sent.map(({ to, subject }) => `${to} ${subject}`).sort(), ['jo@example.org Thank you. You paid £1', 'owner@example.org A plan was ended', 'sam@example.org Thank you. You paid £1']);
+    assert.deepEqual(await db.having('waiting', 'at'), []);
+  });
+
+  it('about money that Resend would not take is tried again in ten minutes, and never says what is so no longer', async () => {
+    const jo = await enter(), stands = (state) => db.put(`accounts/${jo.id}`, { ...jo, pay: { state } });
+    fail = Object.assign(new Error('Resend would not send it: 500'), { unsent: true });
+    await stands('late');
+    await post.money(jo, 'failed', { plan: 'Small', price: '£1', left: 2, count: 10, card: '0002' });
+    assert.doesNotMatch(JSON.stringify((await db.having('waiting', 'at')).map(({ data }) => data.given)), /card|0002/, 'a card\'s numbers are kept nowhere, not till then either');
+    now += 5 * 60_000;
+    await post.look();
+    fail = null;
+    now += 10 * 60_000;
+    await post.look();
+    assert.deepEqual(sent.map(({ subject }) => subject), ['Your card did not pay']);
+    assert.match(sent[0].text, /We could not take £1 for Small\.\n/);
+    fail = new Error('Resend did not answer in 10 s');
+    await post.money(jo, 'failed', { plan: 'Small', price: '£1', left: 2, count: 10 });
+    await post.money(jo, 'stopped', { until: now });
+    await stands('on');   // a card that has paid since, or somebody who started again
+    fail = null;
+    now += 11 * 60_000;
+    await post.look();
+    assert.deepEqual([sent.length, await db.having('waiting', 'at')], [1, []]);
+    fail = new Error('Resend did not answer in 10 s');
+    await post.money(jo, 'ended', { plan: 'Small', price: '£1' });
+    await accounts.close(jo.id);
+    fail = null;
+    now += 11 * 60_000;
+    await post.look();
+    assert.deepEqual([sent.length, await db.having('waiting', 'at')], [1, []], 'nor to an account that has closed');
+  });
+
+  it('says a month\'s reels are made only of what they have now, and once in each month paid for', async () => {
+    const { id } = await enter(), month = { most: 2, period: 'paid', from: JAN, until: JAN + 30 * 86_400_000 };
+    await make(id, 2);
+    const pays = async (pay) => db.put(`accounts/${id}`, { ...(await db.get(`accounts/${id}`)).data, pay: { state: 'on', until: month.until, from: JAN, count: 0, ...pay } });
+    await pays({});
+    assert.equal(await post.used(id, FREE), false, 'four seconds after "Thank you. £1 paid."');
+    await pays({ count: 2 });
+    assert.deepEqual([await post.used(id, month), await post.used(id, month)], [true, false]);
+    await pays({ count: 2, from: JAN + 5 });
+    assert.deepEqual([await post.used(id, month), await post.used(id, { ...month, from: JAN + 5 })], [false, true], 'a dearer plan is a new month, in the same one of the calendar');
+    assert.equal(sent.length, 2);
   });
 });
 
@@ -198,8 +331,8 @@ describe('the emails, from joining to stopping them', () => {
     db, reels, baseUrl: BASE, mail: async (message) => { mails.push(message); }, robot: async () => ({ ok: true }), resolve: async () => [{ exchange: 'mx.example.org', priority: 10 }], now: () => JAN
   });
   const tea = { format: 'pixelreel/1', title: 'Tea', scenes: [{ title: 'Kettle', caption: 'Boil it.', say: 'Boil the kettle.', picture: { type: 'big', text: 'BOIL' } }] };
-  let breaks = false;
-  const server = createService({ reels, baseUrl: BASE, limits: { tries: new RateLimit({ perHour: 1000, perDay: 1000 }) }, writer: async () => (breaks ? { ...tea, scenes: [] } : tea), door, log: () => {} });
+  let breaks = false, slow = null;
+  const server = createService({ reels, baseUrl: BASE, limits: { tries: new RateLimit({ perHour: 1000, perDay: 1000 }) }, writer: async () => slow ?? (breaks ? { ...tea, scenes: [] } : tea), door, log: () => {} });
   let local;
   before(() => new Promise((ok) => { server.listen(0, '127.0.0.1', () => { local = `http://127.0.0.1:${server.address().port}`; ok(); }); }));
   after(() => { server.close(); server.closeAllConnections(); rmSync(tmp, { recursive: true, force: true }); });
@@ -223,6 +356,34 @@ describe('the emails, from joining to stopping them', () => {
     assert.equal(await make(cookie), 200);
     assert.deepEqual(subjects('jo@example.org').slice(2), ['You have made your 2 for this month']);
     assert.equal(await make(cookie), 429);
+  });
+
+  it('say a month\'s are all made only once none of theirs is still being made, as it may yet be given back', async (t) => {
+    // two at once: the first written, "All 2 made" went, and the second failed, so one was left; it never went again that month (24 Dec 2026)
+    const cookie = await signIn('two@example.org'), all = () => subjects('two@example.org').filter((one) => /^You have made/.test(one)).length;
+    let end = null;
+    t.after(() => end?.(tea));
+    const begin = async () => { slow = new Promise((ok) => { end = ok; }); const reel = await (await ask('/try', { about: 'tea' }, { cookie, 'x-reel-check': 'token' })).json(); slow = null; return { ...reel, end }; };
+    const second = await begin();
+    assert.equal((await ask('/try', { about: 'tea' }, { cookie, 'x-reel-check': 'token' })).status, 200);
+    for (let i = 0; i < 200 && ![...door.making.values()].some((one) => one.due); i++) await new Promise((ok) => { setTimeout(ok, 5); });   // until the first is written
+    await reels.idle();
+    assert.equal(all(), 0, 'one is still being made');
+    second.end({ ...tea, scenes: [] });
+    await server.written();
+    assert.equal(all(), 0, 'and it failed, so one is left');
+    // the next is written and cannot be heard, and the one after is stopped: both theirs again
+    const { record: usual } = reels;
+    reels.record = async () => { throw new Error('the voice broke'); };
+    await make(cookie);
+    reels.record = usual;
+    const third = await begin();
+    assert.equal((await fetch(`${local}/r/${third.id}`, { method: 'DELETE', headers: { origin: BASE, cookie, 'x-reel-key': third.key } })).status, 200);
+    third.end(tea);
+    await server.written();
+    assert.equal(all(), 0);
+    await make(cookie);
+    assert.deepEqual([all(), door.making.size], [1, 0], 'and the last that can be watched is the one');
   });
 
   it('stop at one press of what is in them, by whoever has it, and only that', async () => {
@@ -267,6 +428,21 @@ describe('the page an email\'s Stop these emails opens', () => {
       assert.deepEqual(asked, [['/account/stop?who=who.signed', null]]);
       assert.deepEqual([$('stop-title').textContent, $('stop-says').textContent, $('stop-go').hidden, $('stop-you').hidden, document.activeElement.id], [...STOP_SAYS.done, true, false, 'stop-you']);
     });
+  });
+
+  // an iPhone 6s, 7 or first SE, 24 Dec 2026: it said "Stopping your emails..." for ever, sent nothing, and a second press did nothing
+  it('stops them on an iPhone that can go no further than iOS 15', async () => {
+    const had = Object.getOwnPropertyDescriptor(AbortSignal, 'timeout');
+    delete AbortSignal.timeout;
+    try {
+      await onPage(html, { address: '/stop#who.signed', answer: () => Response.json({ stopped: true }) }, async ({ $, asked }) => {
+        await startStop();
+        await $('stop-go').press();
+        assert.deepEqual([asked.length, $('stop-title').textContent], [1, STOP_SAYS.done[0]]);
+      });
+    } finally {
+      Object.defineProperty(AbortSignal, 'timeout', had);
+    }
   });
 
   it('knows whose they are still, loaded again before the press', async () => {

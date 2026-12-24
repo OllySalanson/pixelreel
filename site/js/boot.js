@@ -7,6 +7,8 @@
   // the site's own address may ask. The service cannot tell, as its host takes the stop off (24 Dec 2026), so the page goes home itself.
   const { protocol, hostname, port, pathname, search, hash } = globalThis.location ?? {};
   if (hostname?.endsWith('.')) location.replace(`${protocol}//${hostname.replace(/\.+$/, '')}${port ? `:${port}` : ''}${pathname}${search}${hash}`);
+  // The page's scripts, all asked for now: a browser runs this once the styles before it are in, so they have the line to themselves (scriptsAhead in service/site.mjs)
+  for (const link of document.querySelectorAll('link[rel="ahead"]')) link.rel = 'modulepreload';
   // A page and its scripts are of one version, which is in each one's address (service/static.mjs), and a page is loaded anew where
   // they are not: one a browser kept from before pages said theirs (data-code); one of a version that is gone (pixelreelGone,
   // put before this by the service); and one whose script or styles did not come, lost on the way or asked of a copy of the
@@ -29,7 +31,7 @@
   // was not enough, says so, with a link that does the same (.reload, site.css). So does a page that is not awake by SLOW_MS.
   const SLOW_MS = 20_000, ASK_MS = 1500, REACH_MS = 4000;
   let lost = false;
-  const saySo = () => { root.dataset.lost = 'yes'; };
+  const saySo = () => { root.dataset.lost = 'yes'; rests?.(); };   // a key that says One moment. (below) has its own words again beside it
   // a copy of the page at somebody else's address, as Google's "Translate this page" makes, asks for the scripts from there and is
   // rightly refused, so nothing on it works, and loading it anew would only bring the copy again: it says so, and leads here
   const real = () => {
@@ -53,7 +55,7 @@
       if (navigator.onLine === false) addEventListener('online', reach, { once: true }); else setTimeout(reach, ASK_MS);
     }
   };
-  const didNotCome = () => { if (!lost) { lost = true; if (real()) sayCopy(); else reach(); } };
+  const didNotCome = () => { if (!lost) { lost = true; kept?.pixelreelPressed(); forget(); if (real()) sayCopy(); else reach(); } };   // no press will be heard now
   setTimeout(() => { if (!root.dataset.ready) saySo(); }, SLOW_MS);
   // its link by itself leaves out the end of the address, where the sign-in link in an email carries its key
   addEventListener('click', (e) => { if (!real() && e.target.closest?.('.reload a')) { e.preventDefault(); location.reload(); } });
@@ -62,6 +64,8 @@
     if ((target?.localName === 'script' && target.src.includes('/v/')) || (target?.rel === 'stylesheet' && target.href.includes('/v/'))) didNotCome();
   }, true);
   addEventListener('unhandledrejection', ({ reason }) => { if (reason instanceof TypeError && /module/i.test(reason.message)) didNotCome(); });
+  // and what went wrong in one that did is kept for came.js, which comes last of all and counts it: `push` is its own from then on
+  for (const wrong of ['error', 'unhandledrejection']) addEventListener(wrong, (e) => { const broke = (globalThis.pixelreelBroke ??= []); if (!(broke.length >= 20)) broke.push(e); });
   let left = null;   // how many new reels the account signed in here had left, as last seen (below)
   try {
     const saved = JSON.parse(localStorage.getItem('pixelreel-comfort') || '{}');
@@ -119,6 +123,19 @@
   } catch {
     // nothing kept: the sound is on
   }
+  // Turn sound off, pressed before the player's script has come, is done here, as toggleSound does it (player.js), which finds it so as it wakes. It
+  // was lost without a word: somebody in a waiting room pressed it, then Play, and the reel spoke out loud (24 Dec 2026).
+  addEventListener('click', (e) => {
+    const key = e.target?.closest?.('.reel-sound');
+    if (!key || key.disabled || key.closest('.reel').pixelreel) return;
+    const off = root.dataset.sound !== 'off';
+    if (off) root.dataset.sound = 'off'; else delete root.dataset.sound;
+    try {
+      if (off) localStorage.setItem('pixelreel-sound', 'off'); else localStorage.removeItem('pixelreel-sound');
+    } catch {
+      // it lasts as long as the page
+    }
+  });
   // Whether this device has reels of its own (Your reels, mine.js), so the
   // home page greets someone coming back with the way to them from the first moment, rather
   // than changing its words once the scripts have run.
@@ -128,15 +145,15 @@
     if (kept.length) root.dataset.mine = 'yes';
     // and whether there are so many that Your reels has a line to find one by (FIND_FROM, mine.js): there from the first too
     if (kept.length >= 7) root.dataset.many = 'yes';
-    // and whether any was made here, the newest of which is beside the home page's box for somebody signed in (startNewest, mine.js)
-    if (root.dataset.door && kept.some((reel) => reel.key)) root.dataset.newest = 'yes';
     // And whether the reel this page is for (/r/<id>) was made here: its maker has its key, kept,
     // or in the address the page was opened at, which its script keeps (takeKey, mine.js). From
     // the first moment, its page's box asks them more about it, with Make a simpler one and Make
     // a shorter one under it, where whoever they send it to is offered to make one of their own
     // (watch.js says so again once it wakes).
     const id = /^\/r\/([A-Za-z0-9_-]{22})$/.exec(globalThis.location?.pathname ?? '')?.[1];
-    if (id && (mine.some((reel) => reel?.id === id && reel.key) || new URLSearchParams(location.hash.slice(1)).has('key'))) root.dataset.made = 'yes';
+    // (or on no list, as it showed who to ring: AWAY, mine.js)
+    const away = JSON.parse(localStorage.getItem('pixelreel-mine-away') || '[]');
+    if (id && ([...mine, ...(Array.isArray(away) ? away : [])].some((reel) => reel?.id === id && reel.key) || new URLSearchParams(location.hash.slice(1)).has('key'))) root.dataset.made = 'yes';
   } catch {
     // nothing kept: a first visit
   }
@@ -170,6 +187,7 @@
       if (left?.none) root.dataset.left = 'none';
       if (left?.paid) root.dataset.paid = 'yes';
       if (left?.more) root.dataset.more = 'yes';   // there is more to buy, and they pay for nothing (markLeft, door.js)
+      if (left?.nomore) root.dataset.nomore = 'yes';   // or there is nothing more to buy, so nothing here offers it
       // nor has a device without an account any left until then (LAST): the page of a reel made here asks them to join beside it
       if (root.dataset.account === 'out' && Number(localStorage.getItem('pixelreel-last')) > Date.now()) root.dataset.last = 'yes';
     } catch {
@@ -193,10 +211,10 @@
   // down (round 108); without them, site.css keeps those out of sight.
   root.dataset.scripts = 'on';
   // And how the box's microphone can hear here, as notes.js will find (speechHere, and canRecord
-  // in hearing.js): the browser's own speech recognition, but in Brave, or by recording for the
+  // in hearing.js): the browser's own speech recognition, but in Brave and Firefox, or by recording for the
   // service to write down, where its page says the service can (data-mic, site.css). So the
   // microphone is in the line from the start, rather than coming once the scripts have run.
-  if (!globalThis.navigator?.brave && (globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition)) root.dataset.microphone = 'speech';
+  if (!globalThis.navigator?.brave && !/\bFirefox\//.test(globalThis.navigator?.userAgent) && (globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition)) root.dataset.microphone = 'speech';
   else if (globalThis.navigator?.mediaDevices?.getUserMedia && globalThis.AudioWorkletNode && globalThis.AudioContext) root.dataset.microphone = 'record';
 
   // The bar across the top. Bigger letters and wider typefaces need more room than a fixed
@@ -210,13 +228,23 @@
       const shown = [...bar.children].filter((el) => el.offsetWidth > 0);
       return shown.every((el) => el.offsetTop < shown[0].offsetTop + shown[0].offsetHeight);
     };
+    // The name let go of, and then put back as the bar is measured again (somebody's account is known, the letters change), went on being
+    // taken for no width at all in Safari 16.4 to 18.1, so all seemed to be on one row, and "Pixel Reel" was printed over "Examples" (24 Dec
+    // 2026). Out of the page and in again, it is measured afresh.
+    const afresh = (name) => { if (!name) return; name.style.display = 'none'; void name.offsetWidth; name.style.display = ''; };
+    // The bar keeps the height it has while the steps are tried: two rows for a moment, as they are, moved the page under it down by a row, and
+    // a phone's browser, which keeps the words being read where they are, went down with it and stayed. So on the home page's way up the box
+    // came in sight, went again, and Make a reel came and went in the bar as fast as a finger could drag: nobody got up (24 Dec 2026).
+    const head = bar.parentElement;
+    head.style.height = `${head.getBoundingClientRect().height}px`;
     for (let step = 0; step <= STEPS; step++) {
-      if (step) bar.dataset.tight = String(step); else delete bar.dataset.tight;
+      if (step) bar.dataset.tight = String(step); else { delete bar.dataset.tight; afresh(bar.querySelector?.('.logo span')); }
       if (oneRow()) break;
     }
+    head.style.height = '';
     // and how tall it is then, so that a part of the page a link leads to starts right under it (site.css, section[id]),
     // said before the browser takes a page opened at one of its parts there
-    root.style.setProperty('--bar', `${bar.parentElement.getBoundingClientRect().height}px`);
+    root.style.setProperty('--bar', `${head.getBoundingClientRect().height}px`);
   };
   // First as soon as the bar has been read, which is when what follows it is there. The
   // stylesheet is in by then: it comes before this script, which waits for it.
@@ -230,6 +258,32 @@
     fit();
   });
   read.observe(root, { childList: true, subtree: true });
+  // The prices are sent as the first country they are sold in pays them, with every other's (plansHtml, service/member.mjs). Put right as they are read,
+  // by the country chosen here, or the one this browser's time is of: in Ohio £1 became $2 as it was looked at, after 14 seconds of pounds on a slow
+  // phone (24 Dec 2026). Where that is none of them, none is shown until the service says (till.js), their room kept (site.css).
+  if (globalThis.location?.pathname === '/plans') {
+    let here = null;
+    const priced = new MutationObserver(() => {
+      const list = document.querySelector('[data-zones]');
+      if (!list) return;
+      if (here === null) {
+        here = '';
+        try {
+          const zones = JSON.parse(list.dataset.zones), zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+          let chosen = null;
+          try { chosen = localStorage.getItem('pixelreel-place'); } catch { /* nothing kept: by the time, then */ }
+          here = Object.keys(zones).find((country) => (chosen ? chosen.slice(0, 2) === country : zones[country].split(' ').includes(zone))) ?? '';
+        } catch { /* not to be known here */ }
+        if (!here) root.dataset.priced = 'wait';
+      }
+      for (const plan of here ? list.querySelectorAll('[data-prices]') : []) {
+        const says = plan.querySelector('[data-price]'), price = JSON.parse(plan.dataset.prices)[here];
+        if (says && says.textContent !== price) says.textContent = price;
+      }
+    });
+    priced.observe(root, { childList: true, subtree: true });
+    addEventListener('DOMContentLoaded', () => priced.disconnect());
+  }
   // A computer's screen too short for a reel's player one part under another: its picture went no narrower than 32rem,
   // the narrowest its four buttons share a row at, so under about 40rem of the letters chosen the buttons were under the
   // screen's foot (with the biggest letters at 1366 x 650, Back, Pause and Next 125 pixels under it while a reel played:
@@ -259,7 +313,11 @@
   // picture under the foot of the screen, until the page was opened again (round P9 on a phone).
   addEventListener('resize', () => { fit(); short(); });
   document.fonts?.addEventListener('loadingdone', fit);
-  new MutationObserver(() => { fit(); short(); }).observe(root, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space', 'data-account', 'data-mine', 'data-more', 'data-left', 'data-make'] });
+  // and once the letters it is set in are here, by asking for them, as Safari does not say when those named in the stylesheet come: a
+  // second look at the site had no Examples in the bar, though there was room, measured in the ones that stand in for ours (24 Dec 2026)
+  const fitInOurs = () => { if (document.fonts?.load) Promise.all((Object.hasOwn(LETTERS, root.dataset.font ?? '') ? LETTERS[root.dataset.font] : ['700 1em Lexend']).map((face) => document.fonts.load(face))).then(fit, () => {}); };
+  fitInOurs();
+  new MutationObserver(() => { fit(); short(); fitInOurs(); }).observe(root, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space', 'data-account', 'data-mine', 'data-more', 'data-left', 'data-make'] });
 
   // The Dark Reader add-on, which darkens every page somebody opens, turns words pale but cannot darken a sky that is a picture:
   // the first words on the site were pale grey on pale blue, and could hardly be read (24 Dec 2026). The site has a dark page of
@@ -277,6 +335,42 @@
   };
   darkening.observe(root, { attributes: true, attributeFilter: ['data-darkreader-mode', 'data-darkreader-scheme'] });
   letBe();
+
+  // Get 10, Join or sign in, or a key that opens a panel or puts a question in the box, pressed before the script that hears it has come. On a slow phone they are drawn twelve seconds before, and the press
+  // did nothing and said nothing (24 Dec 2026). The last one pressed is kept, says One moment. as `waits` has it, and is pressed as that script wakes
+  // (both in onepress.js). But the box's own for a photo opens the list of them at once, as a browser does that only in the press itself, and the box takes
+  // what was chosen as it wakes (notes.js). Speak is left as it is: nobody is listened to ten seconds after they pressed.
+  // Where the page says it may not be working, with Load it again (saySo), the key says One moment. no longer, as it went on doing for ever: that link is
+  // where to go, and has the keyboard. The press is still made if the page wakes after all, but not where its script is known to be lost.
+  let kept = null, rests = null;
+  const loadsAgain = () => document.querySelector('.reload a')?.focus();
+  addEventListener('click', (e) => {
+    const key = e.target?.closest?.('button[data-choose], button[data-open], #mynotes-file, #mynotes-turn, .mynotes-try-one, #munch-ask, #mynotes-make');
+    if (!key || key.pixelreel) return;
+    if (lost || (key === kept && root.dataset.lost)) { loadsAgain(); return; }
+    if (key === kept) return;
+    if (key.id === 'mynotes-make' && !document.getElementById('mynotes-box').value.trim() && !document.getElementById('mynotes-files').files?.length) { document.getElementById('mynotes-box').focus(); return; }   // nothing to make a reel of yet: here is where to write it
+    if (key.id === 'mynotes-file') { document.getElementById('mynotes-files').click(); return; }
+    kept?.pixelreelPressed();   // another one, pressed before: only one of them is meant
+    kept = key;
+    const says = document.getElementById(key.dataset.choose !== undefined ? 'plans-says' : key.dataset.open === 'account' ? 'you-out-says' : 'mynotes-try-says');
+    const own = [...key.childNodes], seen = !says?.classList.contains('sr-only');
+    key.pixelreelPressed = () => { kept = null; delete key.pixelreelPressed; rests?.(); };
+    if (root.dataset.lost) { loadsAgain(); return; }
+    if (key.matches('.btn')) {   // one that is a word or two among others blinks instead (site.css): there is no room for more
+      Object.assign(key.style, { width: `${key.offsetWidth}px`, height: `${key.offsetHeight}px` });
+      key.replaceChildren('One moment.');
+    }
+    key.classList.add('is-pressed');
+    if (says) { says.classList.add('sr-only'); says.textContent = 'One moment.'; }
+    rests = () => {
+      rests = null;
+      key.replaceChildren(...own);
+      key.classList.remove('is-pressed');
+      Object.assign(key.style, { width: '', height: '' });
+      if (says) { says.classList.toggle('sr-only', !seen); says.textContent = ''; }
+    };
+  });
 
   // Play pressed before the player's script has come. On a slow phone line it is drawn seconds before, and the press did
   // nothing and said nothing (23 Dec 2026). It is kept on its player, which plays as soon as its reel has come (playPressed,
@@ -304,6 +398,55 @@
   });
   // the scripts did not come: nothing is starting
   addEventListener('error', (e) => { if (e.target?.type === 'module') forget(); }, true);
+
+  // Watch the answer too, by a press or by Enter in the box. It is off in the page as it comes, for a browser that runs no scripts, and a question typed, or a
+  // photo given, and it pressed came to nothing until the box was awake, without a word (24 Dec 2026). It is on from the moment it is read.
+  const turnOn = () => { const make = document.querySelector('.mynotes[data-first] #mynotes-make'); if (make) make.disabled = false; return Boolean(make); };
+  if (!turnOn()) {
+    const comes = new MutationObserver(() => { if (turnOn()) comes.disconnect(); });
+    comes.observe(root, { childList: true, subtree: true });
+    addEventListener('DOMContentLoaded', () => comes.disconnect());
+  }
+  // What is typed before the box is awake was on the page and nowhere else, so the page loaded again, by Load it again, by the browser or by itself (loadAnew),
+  // came back with an empty box, twelve times in twelve (24 Dec 2026). It is kept in this tab alone as it is typed, for Safari says nothing as a page still
+  // coming is left, and put back as the box is read. The box lets go of it as it wakes, and keeps its own from then on (notes.js); before that it goes with
+  // the rest of what was typed here (TAB_WORDS_AT, unsent.js), as somebody signs out, or a day old. A photo is too big to keep: the box says so (droppedFile).
+  const DAY_MS = 24 * 3600_000;
+  const earlyBox = () => {
+    const box = document.getElementById('mynotes-box'), id = root.dataset.made ? globalThis.location.pathname.slice('/r/'.length) : 'make';   // whose box it is, as startNotes has it
+    return box && !document.getElementById('mynotes-make')?.pixelreel ? { box, words: `pixelreel-early:${id}`, file: `pixelreel-file:${id}`, type: document.getElementById('mynotes-files')?.files?.[0]?.type } : null;
+  };
+  const putBack = ({ box, words }) => {
+    try {
+      const was = JSON.parse(sessionStorage.getItem(words) ?? 'null');
+      const letGo = Number.parseInt(localStorage.getItem('pixelreel-forgotten'), 10) || 0;   // when this device last let go of what was typed on it (FORGOTTEN, unsent.js)
+      if (was && !box.value && was.at > letGo && Date.now() - was.at < DAY_MS) box.value = was.words[0];
+    } catch {
+      // nothing kept
+    }
+  };
+  const keepEarly = () => {
+    const early = earlyBox();
+    if (!early) return;
+    try {
+      if (early.box.value.trim()) sessionStorage.setItem(early.words, JSON.stringify({ at: Date.now(), words: [early.box.value], ...(root.dataset.account === 'in' ? { theirs: Date.now() } : {}) })); else sessionStorage.removeItem(early.words);
+      if (early.type) sessionStorage.setItem(early.file, /^image\//.test(early.type) ? 'picture' : /pdf$/.test(early.type) ? 'pdf' : 'docx');
+    } catch {
+      // nowhere to keep it
+    }
+  };
+  for (const typed of ['input', 'change']) addEventListener(typed, keepEarly);
+  const boxRead = new MutationObserver(() => { const early = earlyBox(); if (early) { boxRead.disconnect(); putBack(early); } });
+  boxRead.observe(root, { childList: true, subtree: true });
+  addEventListener('DOMContentLoaded', () => boxRead.disconnect());
+  addEventListener('submit', (e) => { if (e.target?.id === 'mynotes-add') e.preventDefault(); });   // which would load the page again
+  addEventListener('keydown', (e) => {
+    const box = e.target, make = box?.id === 'mynotes-box' && e.key === 'Enter' ? document.getElementById('mynotes-make') : null;
+    if (!make || make.pixelreel || make.disabled || e.shiftKey || e.altKey || e.isComposing) return;
+    if (!e.ctrlKey && !e.metaKey && /[:,]\s*$/.test(box.value.slice(0, box.selectionStart))) return;   // a new line, as goesOn has it (notes.js)
+    e.preventDefault();
+    if (!e.repeat) make.click();
+  });
 
   // Things to try on the home page (Try one, with the box) that this device has made a reel of
   // go to the end of the list, oldest first, which notes.js keeps: so someone coming back is

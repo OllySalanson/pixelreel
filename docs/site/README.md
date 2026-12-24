@@ -130,6 +130,11 @@ the search engines (`SEARCH_ROBOTS`) read reels and keeps every other robot from
 posts it (X, LinkedIn, Facebook and the rest: `PREVIEW_ROBOTS` in `service/site.mjs`) are let in
 by name, listed or not, as X shows a bare address for a page its robot may not read.
 
+**What a search and a shared link show** is a page's title and description, so they say what this is in the word people use for it: a cartoon. In a test of our own (24 Dec 2026)
+95 searches in 96 for the site, the day after, had that word in them, and no title did. A public reel's title says it by itself (`watchTitle` in `service/site.mjs`), but
+not where the reel is serious (`SERIOUS`): on a pension letter it read as a joke. A title is at most 600 pixels wide in Arial at 20, where a search on a laptop cuts it
+short, and says "cartoon" the once (`test/site.test.js`).
+
 ## On a phone's home screen
 
 Pixel Reel can be added to a phone's home screen, where it opens on a screen of its own like
@@ -162,17 +167,20 @@ any other app (an installable web app). Three things make it one:
 - **The page that shows how** (`/app`), and `site/js/app.js`, which starts the worker and
   works anything with `data-install`. Chrome on Android (and on a computer) will do the
   adding itself, so there the button does it in one press. An iPhone will not, so there the
-  button leads to the steps, and the page opens with the ones for the device in hand first.
+  page opens on that iPhone's own presses. `site/js/whichphone.js` says which device it is, and
+  which button opens the way in there, before anything is drawn; both change as phones do, so
+  read them off Apple's and Google's own pages (their addresses are in `test/pocket.test.js`).
 
 - **Reels kept to play with no internet** (`site/js/kept.js`). A made reel belongs to
   whoever has its link, so nothing of it is kept unless someone asks: with Save on its
-  page (which says "Saved in Your reels on this phone until 9 January"), or by having Pixel Reel on their home screen, where each reel they
+  page (which says "Saved. It plays here with no internet."), or by having Pixel Reel on their home screen, where each reel they
   open is kept for them. A kept reel is its page, its `play.json` and its recordings, in a
   store of its own (`KEPT` there, `REELS` in the worker: the same name). The worker still
   asks the service first, and answers from the kept copy only when the service cannot be
-  reached. The copy goes when the service's does: on the day `play.json` says the reel is
-  kept until, or at once if the service says the reel has gone. The page shown when there
-  is no internet lists the kept reels, as posters to press.
+  reached. The copy stays until it is taken off, or the service says the reel has gone. Once a day, whichever page is open, the
+  service is asked of every reel kept (`lookOver`), as whoever saved one may not open it again until they are on a train: it goes
+  where its maker has deleted it, and is kept afresh where they have changed a line of it (`putRight`). Home and Your reels, which ask of
+  the reels they show anyway, do the same there and then. The page shown when there is no internet lists the kept reels, as posters to press.
 - **Sharing to it** (`site/js/shared.js`). On Android, an app on the home screen is offered
   in the phone's Share menu. The manifest's `share_target` has the phone send what was shared
   to `/share`, where the worker puts it by, on the phone, and brings up the home page.
@@ -285,22 +293,25 @@ connector (ready-made pictures only) and recorded by Peter with `npm run voices`
 
 | Reel | Where |
 | --- | --- |
-| `pixel-reel` | "Start here", the first poster among the examples under a reel, and a picture on How it works. |
-| `site-how`, `site-how-here` | The pictures of How it works' three steps: `site-how-here` where the service makes reels itself (the first step is asking right here, not adding it to Claude), and the page's own words say the same (`howStepsHtml` in `service/site.mjs`). `site-how` is also "Make a pixel reel about this" on Add to Claude. |
-| `site-how-more` | The rest of How it works, after its steps: "Explain this page as a pixel reel" under its heading plays `site-how` or `site-how-here`, then this, one after the other in the theatre over the page (`howreels` in `service/site.mjs`). Change a part of that page, and change this reel to match. |
-| `site-peter` | Peter's hello on How it works ("Hear Peter say hello"). |
+| `pixel-reel` | "Start here", the first poster among the examples under a reel. |
+| `site-house` | How it works as a reel ("Explain this page as a pixel reel"): the same letter, down through the same rooms. Its places and most of its things are drawn by `npm run house-art`, from the page's own rooms. Change what a room says, and change its scene to match. |
+| `site-how` | "Make a pixel reel about this" on Add to Claude, and that page's pictures. |
+| `site-peter` | Peter's hello, among the voices in the recording room of How it works and beside the box. |
 | `site-phone` | "Make a pixel reel about this" on the phone page. |
-| `site-open` | The picture for "It is all open" on How it works, and the code typing out beside it. |
 | `voice-anna`, `voice-vera`, `voice-stuart`, `voice-charles`, `voice-paul` | Each narrator's hello, one line in their own voice, for "Hear Anna" and the rest ([Who reads](#who-reads)). |
 | `site-privacy`, `site-terms` | "Make a pixel reel about this" on the privacy and terms pages. A plain page gets the button by naming a reel in the comment at its top (`reel: site-privacy`). |
-| `gas-meter`, `pension-letter`, `volcano`, `cup-of-tea`, `offside-rule`, `blue-sky` | The examples. `pension-letter` is also the reel to watch first under the box on the home page (`FIRST_EXAMPLE` in `service/site.mjs`), and plays beside the letter in "Same letter, two ways" on How it works. |
-| `electric-wire`, `time-slows-down` | Hard questions, each with the one picture that answers it. They have a page of their own (`/watch/electric-wire`) and a poster among the examples on the other reels' pages, and none on the home page (`HARD` in `service/site.mjs`). |
+| `gas-meter`, `pension-letter`, `volcano`, `cup-of-tea`, `offside-rule`, `blue-sky` | The examples. `pension-letter` is also the reel to watch first under the box on the home page (`FIRST_EXAMPLE` in `service/site.mjs`), and is what comes out in the cinema on How it works, whose letter goes in at the top. |
+| `dracula-letter` | The letter beside the box on the home page, as a reel: Watch it, once Reelie has eaten it (`service/letter.mjs`). It says what that letter says and no more; its bridge is the picture from the letter's own film. |
+| `electric-wire`, `time-slows-down`, `the-big-bang`, `how-chatgpt-talks`, `dark-matter`, `butterfly-tornado`, `bigger-infinities`, `what-bitcoin-is` | Hard questions, each with the one picture that answers it. They have a page of their own (`/watch/electric-wire`) and a poster among the examples on the other reels' pages, and none on the home page (`HARD` in `service/site.mjs`), but for `how-chatgpt-talks`, last among the posters there for somebody new (`SPARE_EXAMPLE`). |
 
 Change a reel's words and it needs recording again (`npm run voices <name>`); a test fails
 until it is. Change what a part of the page says, and change its reel to match. A picture's
 `start` and `every` are set to when Peter says the words, so check them after re-recording.
 
 ## Design log
+
+**It goes on in [changes/](changes/README.md), a file for each change.** Add nothing at the end of this page: two who both did clashed every time.
+`npm run changes -- new "<what changed>"` makes yours, and `npm run changes` makes the page of them all.
 
 ### Before (22 November 2026)
 
@@ -8974,15 +8985,279 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 
 ### Version 436
 
-- **Your reels shows them all, small, with the day each was made, and the old ones are put away by month.** Every reel was one large card under another,
-  "Made by you" on each, with Rename and Delete under every one. With two hundred that was 90 phone screens, and a laptop showed three reels at once. Now a
-  laptop shows ten in two even rows and a phone the newest one large and the next ten in twos, each with its picture, its name and its day. Older ones wait
-  in months, one line each with how many are in it and the first few frames of them on a strip of film, which opens at a press. Finding one still looks in all of them.
-- **Rename and Delete come out when Edit is pressed.** On the page as it was, eight fresh readers were asked to delete the second reel: one of eight pressed
-  its Delete, as only the first one's was in sight and the second one's was under the foot of the screen. With Edit, eight of eight.
-- Eight fresh readers who were not told which was which chose it over the page before with nine reels and with two hundred, on a phone and on a laptop: 8, 7, 8
-  and 8 of 8. A version with the newest one giant on a laptop lost to even rows, 8 to 0.
+- **Who to ring, before a reel nobody has checked.** Over a reel about somebody's health, money, rights or safety, in the place of the line that says
+  what a reel is: what to do, then each number to ring, from the first second of the wait ([service.md](../service.md), "Who to ring"). Nothing more is
+  pressed: Play is one press, as before, and an ordinary question's page is as it was.
+- **A sentence, then each number as a key with its reason beside it.** It was first a sentence with the numbers in it, and on a phone "999 in danger,
+  101 if not" broke over three lines round its keys.
+- **A helpline that is shut says so, and when it opens.** National Debtline was shut from 12:30 on Christmas Eve until 4 January.
+- **Beside the red "Call 999 now" there is nothing.** Under it "Nobody has checked this reel yet." made people with a pain in the chest doubt the 999.
+- Shown to eight fresh readers each, at four in the morning on a phone, with today's page in the running and a pair the same as a trap. A child of four
+  lost: eight of eight chose it over today's, and over the numbers in a sentence. A letter about bailiffs: the same. A pain in the chest: the red box
+  alone. Asked what they would do next, all sixteen knew who to ring from this page, and none from today's; how sure they were, of 5, went from 1.0 to
+  4.9 for the child and from 2.0 to 4.0 for the letter.
+- On a phone 664 tall the small keys at the player's foot are under the screen's edge while the line is there. The big Play is on it, and a press on the
+  picture pauses.
 
-| Your reels with two hundred in it, on a phone and a laptop: before, then now |
+| On a phone, for a lost child, a letter about bailiffs and a pain in the chest. The cartoons are stand-ins, of other things. |
 | --- |
-| ![Two pictures each of a phone and a laptop. Before: one large card under another, or three side by side, each with Rename and Delete under it. Now: on the phone the newest large and the others in twos, on the laptop ten in two rows, each with its day, and Edit beside the name](log/v436-your-reels-in-sight.jpg) |
+| ![Six phone pictures, before and after. After: over the player, Ring the police now. Don't wait. Then two white keys, 999 in danger and 101 if not. Over a letter's reel: Ask National Debtline, free. 0808 808 4000 on a white key, Shut now. Opens 9am today, and Nobody has checked this reel yet. For a pain in the chest, the red box alone: Call 999 or go to A&E now](log/v436-who-to-ring-phone.jpg) |
+
+| On a laptop |
+| --- |
+| ![Two laptop pictures. Before: nothing over the player. After: Ask National Debtline, free, the number on a white key, and Shut now. Opens 9am today, in one row](log/v436-who-to-ring-laptop.jpg) |
+
+### Version 437
+
+- **"Which one is you?", asked while a reel is made.** Most reels have somebody in them called You, and it was an outline with no face, or a woman
+  nobody had asked for. Now, for the half minute there is nothing to do, thirty-six small people stand where three lines of words were. Press one and they
+  drop into the row beside Reelie; when the reel plays, You is them, in whatever each scene has them wear, and they take the bow at the end
+  (`site/js/looks.js`, `site/js/which.js`, `samePeople` in `src/pictures.js`). Nobody has to: the reel plays at the same moment either way.
+- **It is never asked at the wrong moment.** Not where a question is about illness, death, money trouble or being hurt (`site/js/gentle.js`), nor over a
+  photo, a paper or a link, nor where nothing is kept, and a reel like that never has them in it. It is kept on the one device, sent nowhere, not in the
+  link or the video, and forgotten as somebody signs out.
+- **Who is there matters more than how many.** Two ways were put beside the old one: these heads, and a crowd standing for a photo. Eight fresh readers chose
+  the heads five times, the crowd twice and the old one once. The two who had not chosen the heads for want of somebody like them, a wheelchair you can see
+  and a woman with no hair, were asked again once both were there, and both chose it: seven of eight, and changing a question no harder to do than before.
+- Wide of words on purpose: "None of them" became "Draw me plain", as somebody who has had a year of being none of them should not have to press it.
+- **All the way through** (mended the same day). They were You only where the word is under them. In 50 more places of the 265, in 15 of the kept reels, the scene
+  names nobody, or says what You are at ("Washing up"), and a peg stood there again. Now whoever a reel calls You anywhere is You everywhere (`samePeople`).
+
+| Waiting for a reel, then a scene of it, on a laptop, and the wait on a phone: before, then now |
+| --- |
+| ![Two rows of three pictures. Before: beside the reel being made, three lines that say it plays here when it is ready, send it to anybody, and it stays in Your reels; then the reel, where You is a gold outline beside a tub of popcorn. Now: Which one is you? Or just wait. Only this device knows, over six rows of six small faces of all kinds, two of them in wheelchairs; then the reel, where You is an older man with glasses and a stick beside the popcorn; and a phone, where somebody has just been chosen and stands at the end of the row beside Reelie.](log/v437-which-one-is-you.jpg) |
+
+| Four scenes that name nobody: before, then now, for somebody who chose the man in the turban |
+| --- |
+| ![Two rows of four scenes: a market stall and a loaf, a planet and a star, a lock and a key, a compass and a map. Before: in each a gold peg of a person with no face. Now: in each the same man, with a dark turban, a white beard and an open grey shirt](log/v437-you-all-through.jpg) |
+
+### Version 438
+
+- **The front page's four answers are drawn.** "Why does popcorn pop?" showed a saucepan, a dial and the words "Pressure builds". It shows a kernel cut
+  in half: the drops of water in it boil, steam fills it, and the shell splits. Each scene of the four is one big picture that shows its answer, cut open
+  where the answer is inside and moving where the answer is a movement, for whoever cannot read or has the sound off. The words, the voice and the length
+  are as they were. `drawn` is the new kind of picture (`docs/scenes.md`), and docs/service.md, "Drawn answers", says how one goes in.
+- Each was tried blind against the one before: a test of our own, not a survey of visitors. Eight readings of each pair, with the same words under both and
+  in a mixed order, asked which one tells the answer with the words covered and the sound off, and which is the better watch. All eight went to the drawn
+  one both times, for all four. Where a scene was called weak and could be made plainer it was drawn again: the car that starts a jam is now seen
+  slipping away over the hill.
+- **What a reel plays from is squeezed as it is sent**: a drawn one is 50 to 85 KB, not 140 to 300.
+- **It is painted once each time it changes**, eight times a second, and laid down whole in between. Painted box by box, it ran at 45 to 50 pictures a
+  second in Safari's engine, on a page with nothing else on it; now it keeps up with the screen there.
+
+| One scene of each of the four: before, then now |
+| --- |
+| ![Four pairs of pictures. Before: a saucepan beside a dial, a blue figure under a floating brain, a firefly between a flask and two red balls, and one blue car with a question mark. Now: a kernel of corn cut open and packed with steam over a flame, somebody walking a worn path with a tune going round in their head, two blue balls joined to a ring of orange ones in a bright glow, and a queue of braking cars while the yellow one that started it goes over the hill.](log/v438-drawn-answers.jpg) |
+
+- **The kernel was drawn again** the same day. Cut in half, it was a wedge with a brown edge and something yellow in it: a slice of pizza. It is a plump
+  golden grain now, broad at the top and narrowing to a pale tip, with its front cut away and the round of its shell left to see. A whole one lies beside
+  it in the pan and a cob of corn stands behind, and hot starch is a pale jelly, where it was the yellow of cheese.
+- Being the better of two had not shown that anybody could say what it was. So it was tried on readers who were told nothing, a test of our own and not a
+  survey of visitors: twelve looks at four moments, with no words on them. None of the twelve said a kernel: a slice of bread, a pie, a chicken drumstick.
+  Of the one that is here now, ten of twelve do.
+
+| The kernel as the answer opens, with its parts named, and full of steam: before, then now |
+| --- |
+| ![Three pictures in two columns. Before: a wedge with a brown edge like a crust, blue drops or pale bubbles on it. Now: a golden grain of corn cut open, the same drops or bubbles inside it, a small whole grain on its left and a cob of corn in green leaves on its right](log/v438-a-grain-of-corn.jpg) |
+
+- **Six more of the questions kept ready are drawn**: supermarkets, flamingos, tummy rumbles, tangled cables, the compass, and the sea in a shell. The
+  same test of our own, not a survey of visitors, gave all eight readings of each pair to the drawn one, both for telling the answer and for watching.
+- The scenes those readings called weakest were then mended. Heat leaving a flamingo's legs had been two-coloured squiggles that looked like small fish,
+  and is plain arrows; the fingers round the shell had looked like logs, and are a hand; the very quiet place goes dark and still; squeezes that grow
+  stronger have more lines beside them; the free tin has its own tag; and the bridge is seen pulling at the compass.
+
+| One scene of each of the six: before, then now |
+| --- |
+| ![Six pairs of pictures. Before: small shelves, a person and a milk bottle in a row; a tiny flamingo in a glow; a stomach, a gut and a yellow figure side by side; a person, a coil of cable and a table; a small Earth in a glow; a yellow figure and a shell. Now: a child reaching past a full trolley for milk at the far end of the shop; a flamingo cut away, one leg warm in its feathers and one cold in the water; a shirt lifted over a tummy with the food and air inside it; one red cable tied in a knot in a drawer; the Earth cut open with its glowing core and the lines of its pull; and somebody listening to a shell while a clock ticks and a cat sleeps](log/v438-six-drawn-answers.jpg) |
+
+- **Ten more are drawn**: twinkling stars, turning it off and on again, the holes in Swiss cheese, a stuck jar, a strong password, how bees make honey, the
+  hiccup, the touchscreen, what a candle flame burns, and why honey never goes off. The same test of our own, not a survey of visitors, gave every reading
+  of every pair to the drawn one, eight for each, both for telling the answer and for watching.
+- What those readings called weakest, or a check of the facts called wrong, was mended before they went in. The bacteria in the cheese have no mouths and nibble
+  nothing, since a child would think the holes were bitten out; what leaves drying honey is drops of water, where it had looked like steam from cooking; the hot road under the stars has lost a car that
+  had nothing to do with stars; the muscle behind a hiccup jerks a long way down, where it had hardly moved; and the piles under the locks say they are guesses;
+  and the grains that come in a jar of old honey are called sugar, where they had looked like something going bad.
+
+| One scene of each of the ten: before, then now |
+| --- |
+| ![Ten pairs of pictures. Before, in each: a few small things standing side by side, such as a gold figure, a hand and a phone. Now: a face looking up at a star whose light is bent by warm and cold air; somebody with a hand to their head behind a desk buried in paper, a key in the middle; two pink bacteria filling a bubble with gas; a spoon tapping a jar's bent lid while air slips in under it; a gloved hand holding a stolen 1234 that opens lock after lock; a bee cut away, nectar running from the flower to a stomach of its own; somebody cut away, the muscle under the lungs pulled down as the hic comes out; a finger on a screen that is cut open, the charge under it gathered up; one candle smoking and the other lit again by a match; and three germs pulling faces at sour honey](log/v438-ten-drawn-answers.jpg) |
+
+- **Five more are drawn**: the tiny hole in a plane window, why a kettle goes quiet, how a key knows its lock, why cling film clings, and why paper cuts hurt so
+  much. They were the plainest left: the kettle's was a red kettle and a yellow figure standing by it, in every scene after the title. The same test of our
+  own, not a survey of visitors, gave every reading of every pair to the drawn one, eight for each, both for telling the answer and for watching.
+- What those readings called weakest, or a stranger could not name, was mended before they went in. Charge on the film was red plus signs, taken for first aid, and is
+  a crackle of small bolts; film over a blue bowl looked like water in it, and the bowl is purple; a hand hid the hole in the key, which looked like a spanner; two wrong
+  pins say "too high" and "too low"; air streams through the hole in the window, where dots had only turned up on the far side; and the knife goes through a tomato,
+  never a finger, with the plaster on one finger of a whole hand.
+- **Three more lines are put right**, as below. The hole lets air through the middle pane, not to it, so that only the outer one takes the push; and one sheet of cling
+  film does not hold its own two sides together, two layers of it hold each other.
+
+| One scene of each of the five: before, then now |
+| --- |
+| ![Five pairs of pictures. Before: a purple figure called Cabin air, a hole in some grass and a pane of glass; a red kettle and a yellow figure; a figure, a key and a padlock in a row; a woman, a roll of film and a bowl; a figure, a hand and a sheet of paper. Now: cabin air streaming through the hole in the middle pane into the space behind it; a kettle cut open, its bubbles reaching the top with no sound; a lock cut open, each tooth of the key under its own pin; film sliding off the wet rim of a bowl of salad; and a hand with a plaster round one finger](log/v438-five-drawn-answers.jpg) |
+
+- **Fifteen lines in eight of them are put right.** A check of the drawings against the words had questioned the words. Each was looked up, and those that
+  were wrong now say what is so: no air leaves a jar as it cools, the air outside presses its lid; no charge goes through the glass of a phone, your finger
+  pulls on it from outside; a flamingo's knee does not lock, its own weight holds the leg; the toughest QR code can lose nearly a third of its pattern, which is
+  not how many spares it carries; the soot in a candle flame glows yellow, not white; an avocado softens but does not sweeten; and a spider does touch
+  its glue, which slides off the hairs of its legs. "Fiz" is "Fizz".
+- They are said as well as written, and so is the heading over a scene where that was wrong too. The next press that finds a voice free has it read afresh, once
+  for each voice, and it is there at once for everybody after. Until then it is handed out as it was. A reel somebody has already keeps the voice and the words
+  it had (docs/service.md, "A line put right").
+
+### Version 439
+
+- **Nine more of the questions kept ready have drawn answers**: toothpaste and orange juice, noise-cancelling, printing money, shaken cola, tickling
+  yourself, spiders and their webs, bananas, soap, and the torn QR code. Each scene is one big picture that shows its answer. "Why don't spiders stick to
+  their own webs?" showed a web, a square called "Glue" and a spider, side by side. It shows the spider's foot coming down between the drops.
+- Each was tried blind against the one before, eight readings of each, as in version 438 (a test of our own, not a survey of visitors). All eight went to
+  the drawn one, on both questions, for all nine.
+- Not put in: the stars. It did as well, but its main scene shows starlight as one thin beam that misses your eye, and starlight falls everywhere at once.
+
+| One scene of six of the nine: before, then now |
+| --- |
+| ![Six pairs of pictures. Before, each is a few small things standing in a row in a room or a field with their names under them. Now: a red wave of noise meeting a blue one and going flat beside an ear, gas drifting from bananas over an apple, a tomato and an avocado, a ball of grease with soap stuck in it all round, foam bursting from a can cut open to show the bubbles, a phone filling in the torn corner of a QR code, and a spider's feet on a thread between the drops of glue.](log/v439-nine-drawn-answers.jpg) |
+
+### Version 440
+
+- **Somebody sent a reel sees its picture first, and one Play, under it.** The big Play stood in the middle of the picture, on the cat's face, on the
+  price tag and half the shop, on the one thing that says "come and see". A second gold key, wider than Play on a phone, asked for the reel to be sent on
+  before it had been watched. Now the picture is clear. Play is the key under it, gold, as wide as Back, Pause and Next will be, and it says how long it
+  takes, as a person would: "57 seconds", "1 minute", "90 seconds". Back and Next come as it plays, in the same row, so nothing moves. Send it turns gold
+  once they have played it, and Put it on my website is left to whoever made it. Eight fresh readers of eight chose it over the page as it was, on a phone
+  and on a laptop, and every one of them pressed Play first on both. The sound key stays, for somebody on a train. Whoever made the reel sees their
+  page as before, and so does a full screen. Where the biggest letters would push the key under the foot of the screen, the big Play is over the picture
+  as it was.
+
+| A reel somebody was sent, on a laptop and a phone: before, then now |
+| --- |
+| ![Two pictures each of a laptop and a phone. Before: a gold Play over a price tag and a shop, and a gold Send it under the reel. Now: the whole picture, a wide gold Play, 1 minute, under it, and Send it in cream](log/v440-play-under-the-picture.jpg) |
+
+### Version 441
+
+- **A letter to feed to Reelie, beside the box.** An example used to play there by itself with no sound. Now there is a page of small print, a penalty
+  notice made out to Count Dracula, with a yellow note stuck over its heading: "Not yours. Phew." Reelie says "Feed me Dracula's letter". One press and he
+  eats it, chews, and out of the top of his head comes the film of what it says: Dracula must pay £2.50 within 14 days (`service/letter.mjs`,
+  `site/js/letter.js`). It is what Pixel Reel does, done by whoever came, in under five seconds, with nothing sent anywhere and no reel spent.
+- **Then two ways on.** "Watch it" is the letter as a reel, 37 seconds with its voice, over the page (`reels/dracula-letter`, with a page of its own to
+  send). "Now do mine", the one gold thing there, puts the cursor in the box and has it say "Paste yours, or add a photo". On a phone, where the box is just
+  under it, the letter is a strip and he eats it sideways.
+- **It must never be taken for theirs.** Eight fresh readers chose it over the example six to two, and over a letter that crumbles while you hold it eight to
+  none, but several thought they had been fined. So it is Dracula's, in the biggest letters on it; the button and the answer say so; how to pay and the
+  numbers to ring are off it; and the note covers "Penalty charge notice (PCN) - do not ignore". With that to be read, beside the note or under it, everybody
+  asked again still had a second of fright first, as crooks send messages that begin just so. With all of it done, seven of the eight choose it.
+- **Every word of it is on the page**, for a screen reader, with pictures kept still (straight to the answer) and with no scripts. By keyboard it is one key.
+- The letter is the government's own sample, under the Open Government Licence, and the credits page says what was changed. It crosses at a quarter to ten
+  at night, as the crossing is free after ten.
+
+| The first screen on a laptop and a phone: before, then now |
+| --- |
+| ![Four rows of a laptop beside a phone. Before: beside the box, and over it on a phone, a dark card with a drawing of a letter, Your pension letter, in plain words, An example, and a gold Play. Now: a page of small print to Count Dracula with a yellow note stuck over its heading, Not yours. Phew., and Reelie at its foot saying Feed me Dracula's letter; then the last of it going into his mouth; then a film out of the top of his head, What it said: Dracula must pay £2.50 within 14 days, with Watch it, Now do mine in gold, and Again; and the same on a phone, as a strip over the box.](log/v441-feed-me-the-letter.jpg) |
+
+### Version 442
+
+- **Both sides of a letter go in the box.** A second photo took the place of the first, so a reel of a letter was made from half of it, and nobody could give
+  the whole. Now up to four photos go in together, chosen at once or one after another, and are read as one letter, in that order. After the first the box
+  says "Photo added. More pages? Add them too.", and then "2 photos added, read together as pages 1 and 2." Its X takes them all out. A fifth is named as
+  not added, and a document still takes the place of whatever is there. So too for photos shared together from a phone's Share menu, where the second was
+  dropped without a word (docs/service.md, "Several photos").
+- **A reel made from one page of a letter says that there is more to read.**
+- **A blurred photo of a letter is said to be blurred, before a reel is spent on it.** "Photo added, but it is blurred. A date or an amount may be read
+  wrongly. Add a clearer one if you can." From such photos reels said £65.73 for £85.73, and the 8th for the 9th, as plain facts.
+
+| The two sides of a letter, put in one after the other, on a phone and a laptop: before, then now |
+| --- |
+| ![Two pictures each of a phone and a laptop. Before: a chip that says Photo, and under the box, One photo or document for a reel. This one took the place of the first. Now: a chip that says 2 photos, and 2 photos added, read together as pages 1 and 2](log/v442-both-sides.jpg) |
+
+### Version 443
+
+- **The big words are the box.** "Ask anything." now stands in the line to write in, as large as it was over it, and "Watch the answer" is the key. So
+  what somebody types is the page's big words: "Why do cats purr?" Before, the page said it twice, in big words and then in a small box called Make a
+  reel with a pale key, and after five seconds 10 fresh readers in 16 knew what to press. Now it is 15 in 16, and all 16 can say what the page is for
+  and find where to type, where a paper letter goes, what it costs and how to see it work first.
+- **Today's page was in every choice.** Eight fresh readers of eight chose this on a phone, and seven of eight on a laptop. A first go lost on a laptop, five to
+  three: its key hung under the box, as large as a heading, so it looked like a picture and not a key, and nothing said what the page does. So on a computer
+  that is said first, over the box, with "a short cartoon" marked in gold, and the key is in the box's own row. On a phone the box comes first and it is said
+  under the key. Reelie's letter goes under all that on a phone: over the box, all eight said it had lost them.
+- **What is typed steps down as it grows** (`fitIn` in `site/js/notes.js`): as large as the big words, then smaller three times, all in the room they had, so
+  nothing moves; then an ordinary line that grows as before. The things to try keep their room, so the hills no longer jump 165 pixels up the page at the first letter.
+- **What may go in is said in words**, "Type a question, paste a link, or add a photo of a letter", as five fresh readers in six, asked to show it a paper letter, had not been sure.
+  On a phone the paperclip is a camera. The voice key says "Read by Imogen" beside the other two, where a name alone made people ask who that was.
+- **Where it cannot be so it is as it was**: somebody signed in, a browser with no scripts, one too old for nested styles, and a page where no reels are
+  made. For a screen reader the line is called "Ask anything" and the page keeps its name.
+- The reel on How it works says "press the gold button", as the key's words are not the same for somebody signed in.
+
+| The first screen on a laptop and a phone: before, now, and once something is typed |
+| --- |
+| ![Three rows of a laptop beside a phone. Before: Ask anything, Watch the answer in big words, then a cream card called Make a reel with a thin line and a pale Make it. Now: what Pixel Reel does, then a white box with Ask anything in big grey letters, a camera or a paperclip, a microphone, Read by Imogen, and a wide gold key, Watch the answer. Then the same box with Why do cats purr? in its place, large and dark](log/v443-the-words-are-the-box.jpg) |
+
+### Version 444
+
+- **When a reel cannot be made, why is on the screen.** With a photo or a long question in the box, the line that said why (no internet, a busy
+  minute, a day when the reels are all made) was under the foot of the screen: Make it was pressed and nothing happened. The page now moves just far
+  enough to show it, and on a full day the reels that are ready under it. In eleven windows from 320 x 568 to 1920 x 1080, with the
+  biggest letters too, it was whole on the screen in 108 presses of 187, and now in 187.
+- **A letter put right after it was added still makes a reel.** Most browsers will not read a file that has changed since it was chosen, and the
+  box passed on their own words about it, "typically due to permission problems", at every press. It keeps a copy as the file is
+  added. The first press says the letter has changed or moved, and the next makes the reel from the copy. Firefox reads it as it is now, so there that is what goes.
+- **The words in Send it's panel are beside their pictures on a phone** from the first, not only once the reel has been watched to its end.
+
+| Make it pressed with no internet, on a phone and a laptop: before, then now |
+| --- |
+| ![Two pictures each of a phone and a laptop, with a long question in the box. Before: the box ends at Make it, at the foot of the screen, and nothing is said. Now: under Make it, You are not online. Check your internet, then try again](log/v444-why-it-could-not.jpg) |
+
+### Version 445
+
+- **The cast answer back.** A reel used to stop dead: what it taught in the sky, everybody back on for a bow, and nothing to do about them. Now each has
+  a mark over it, and whichever is pressed says something for itself, in the sky, in the voice of something its size. "Nobody ever thanks the pan. Ask me
+  how non-stick sticks." Then Watch it now plays that answer, a third of a second later, for nothing, as its reel is one kept ready. One with no question
+  grumbles about the show: "Four scenes, and not one cup of tea." Reelie always knows another (`site/js/cast.js`, `service/backchat.mjs`).
+- **Chosen six to two** over the reel read again in your own voice, and to none for the end as it was, by eight fresh readers. That one was built whole, from
+  the microphone to a film on a phone: to most, reading seven lines aloud was homework. What they asked for is in: bigger marks, nobody goes dark once
+  pressed, and Make another stays (but for the biggest letters on a phone, where there is room for one key).
+- **Every line is written by hand**, 120 of them for 104 questions, and has to be true of everything that might say it. Two strangers read them all
+  first, and on their own found the same mistakes: an anchor that said it floats, a golf ball with no dents.
+- **Nothing changes until it is pressed.** The marks walk on with whoever they are over. A keyboard goes from one to the next, a screen reader hears each line,
+  kept still a line is there whole, and with sound off nobody makes a noise. Where three keys do not fit, the keys give way, not the cast.
+- **It keeps quiet** after a reel about loss, illness, money trouble or the law, where the page says who to ring, and for whoever was only sent it.
+- **Back for their bow.** In a reel whose pictures are big drawn answers only Reelie came on at the end, as nobody else was in its pictures any more. Everybody does again.
+
+| The end of a reel you made, on a laptop and a phone: before, then as it ends, then once the pan is pressed |
+| --- |
+| ![Three rows of a laptop beside a phone. Before: Water inside turns to steam and bursts it, across a night sky, and Reelie alone on the stage over Make another. Now: with Reelie are a popcorn kernel, a heap of powder, a drop of water, a cooker, a saucepan and a gauge, each with a small white question mark or exclamation mark over it. Then: the sky says Nobody ever thanks the pan. Ask me how non-stick sticks., a gold arrow is over the saucepan, and beside Make another is a new key, Watch it now](log/v445-the-cast-answer-back.jpg) |
+
+### Version 446
+
+- **The microphone hears in Firefox again.** Since its version 160 (10 November 2026) Firefox on a computer says it has speech recognition of its own. It must be
+  downloaded first, and until it is, a page that starts it is told nothing, not even that it failed. So the box said "Listening" for as long as anybody
+  talked, and wrote nothing down. It is passed over now, as Brave's is, and the page sends what is said to Pixel Reel to be written down, as it did before.
+- **It turns itself off**, in every browser: when somebody turns to another tab or puts the phone away, and after half a minute with nothing new said. What was said until
+  then is in the box. In Brave it had gone on sending the room to be written down, 24 times in the 12 seconds somebody was in another tab.
+- **A busy second does not end it.** A piece of what was said that the service was too busy for is sent again, twice. Before, nothing after it was ever
+  heard, and the box still said it was listening. If it cannot be heard at all, that is said at once: "Pixel Reel stopped hearing you. Type the rest."
+  And no reel is made of half a question.
+- **Where the browser cannot begin**, as Firefox cannot on a computer with nothing to play sound through, that is said within four seconds.
+
+| A question asked out loud in Firefox: before, then now |
+| --- |
+| ![Two pictures of the front page on a laptop. Before: the box has a red edge and says Listening, with nothing written in it. Now: Why is my tomato plant yellow stands in the box in large letters](log/v446-heard-in-firefox.jpg) |
+
+### Version 447
+
+- **Somebody in trouble is met by who to ring, not by a cartoon.** A child who typed "my uncle keeps coming into my room" was asked "Which one is you?" over
+  thirty-six faces, watched a teapot walk about while it was made, was given nobody to ring, and then a bow. Of 74 such questions, 36 were met like that.
+- **Quiet, unless it is one of the site's own questions.** Over anything somebody types there are no faces to choose from, nothing walks about while it is made, and there
+  is no bow, no answering back and no "Your turn" at its end. Where who to ring is open there is not even Reelie: a still night sky, and its number again. Claude's word that a question is ordinary is not enough. Asked of
+  a hundred from somebody in trouble that sounded like idle curiosity ("do libraries let u stay after they close"), it called 11 ordinary.
+- **Who to ring waits for nobody to be sure.** Where the words plainly say it, in a child's own spelling, the numbers open as they are typed, stand first
+  over the reel, and the reel ends on one of them with a kind word and Play again. Under every other, one small line is always
+  there: "Something wrong, for you or somebody you know? Who to ring". It stands over the reel where Claude cannot tell, or is late.
+- **For whoever is sent it too**, and for reels made before today. They are told what the cartoon says, never what was typed: it may be about them.
+- **It is in no list.** Not the log, the counts, the day book, nor the questions kept for the next to ask. Each number, its hours and what it costs were
+  read today on its own page, Christmas hours too, and one that shuts early today says until when. Behind with the rent has Shelter and the council, not only food banks.
+- **Measured**: of 398 from somebody in trouble, who to ring stood open over 271, the calm line over 50 and the small one under 77. Of 248 ordinary ones, 9 had
+  who to ring over them.
+
+| "my uncle keeps coming into my room", on a phone, while it is made and at its end: before, then now |
+| --- |
+| ![Two pairs of pictures of a phone. Before, while it is made: Reelie and a volcano under the words of the question, and Which one is you over rows of cartoon faces; and at its end Reelie, a clock and a star take a bow over Make another. Now: In danger now? Call 999, Childline 0800 1111, Samaritans 116 123, NSPCC 0808 800 5000, It is not your fault, You can tell them anything, over a still night sky; and at its end the same with Childline's number again over Play again](log/v447-who-to-ring.jpg) |

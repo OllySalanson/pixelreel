@@ -14,12 +14,12 @@ Pixel Reel stands on the shoulders of some generous people.
   Rosanna's, Salvatore's, Leticia's, Thiago's, Madalena's, Gaspar's, Merel's, Wout's, Iga's,
   Kajetan's, Ebba's, Arvid's, Vasilisa's, Vladimir's, Aseel's, Ismail's, Zeynep's, Mustafa's,
   Tsumugi's, Saku's, Yunseul's, Doyun's, Thoa's, Trinh's, Mayumi's and Bayani's voices** are
-  [Speechify](https://speechify.ai/)'s own, recorded through its text-to-speech API under
+  computer voices, [Speechify](https://speechify.ai/)'s own, made with its text-to-speech API under
   Speechify's API terms.
 - **[Pocket TTS](https://github.com/kyutai-labs/pocket-tts)** by Kyutai is the speech model
-  that records Peter and the other narrators. Its code is released under the MIT licence, and its model
+  that speaks as Peter, Stuart, Anna, Vera, Charles and Paul. They are computer voices too. Its code is released under the MIT licence, and its model
   under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-- **Peter's voice and Stuart's**, `peter_yearsley` and `stuart_bell`, come from
+- **Peter's voice and Stuart's** are modelled on Peter Yearsley and Stuart Bell reading books aloud, from
   [Voice-Zero](https://github.com/OwenTyme/voice-zero)'s selection of public domain LibriVox
   readings (CC0).
 - **Anna's, Vera's, Charles's and Paul's voices** are modelled on recordings from the
@@ -40,7 +40,7 @@ Pixel Reel stands on the shoulders of some generous people.
 - **Orange Kid**, the pixel letters in the reels, is by Ray Larabie of
   [Typodermic Fonts](https://typodermicfonts.com/) (CC0).
 
-The first three are released under the
+Lexend, Atkinson Hyperlegible Next and OpenDyslexic are released under the
 [SIL Open Font License](https://openfontlicense.org/).
 
 ## The pictures
@@ -56,6 +56,18 @@ The first three are released under the
 
 The licences in full are in the picture bank's
 [notices](https://github.com/OllySalanson/pixelreel/blob/main/bank/notices.md).
+
+## The letter {#letter}
+
+The letter on the [home page](/), and in its cartoon, is the government's own sample of a
+[Dart Charge penalty charge notice](https://www.gov.uk/government/publications/dart-charge-penalty-charge-notice),
+as it was in 2022. We made it out to Count Dracula, gave it dates to match, and stuck a note over its
+heading, so that nobody could take it for theirs. We took out its badges, its photographs, the car's number plate
+and how to pay, and drew the cartoon ourselves. What a crossing costs has changed since. The
+government has nothing to do with Pixel Reel.
+
+Contains public sector information licensed under the
+[Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
 
 ## The code
 

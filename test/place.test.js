@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { ANYWHERE, chosenPlace, countryOf, currentPlace, guessPlace, isPlace, NATIONS, placeHeaders, placeList, placeLabel, placeMatches, placeName, placesFound, shortName } from '../site/js/place.js';
+import { ANYWHERE, chosenPlace, countryOf, currentPlace, guessPlace, isPlace, NATIONS, placeHeaders, placeList, placeLabel, placeMatches, placeName, placesFound, shortName, showCosts } from '../site/js/place.js';
 import { ZONES } from '../site/js/zones.js';
 
 /** A device's storage, as localStorage is. */
@@ -164,7 +164,7 @@ describe('the country at the foot, with the site open in two tabs', () => {
     const list = node({ querySelectorAll: () => list.children.map((li) => li.children[0]) });
     const dialog = node({ querySelector: (what) => ({ '.place-list': list, 'input[type="search"]': node({ value: '' }), '.place-none': node() })[what] });
     const name = node(), opener = node({ querySelector: () => name });
-    const was = ['document', 'localStorage', 'addEventListener'].map((one) => [one, Object.getOwnPropertyDescriptor(globalThis, one)]);
+    const told = [], was = ['document', 'localStorage', 'addEventListener', 'dispatchEvent'].map((one) => [one, Object.getOwnPropertyDescriptor(globalThis, one)]);
     const set = (one, value) => Object.defineProperty(globalThis, one, { value, configurable: true, writable: true });
     set('localStorage', storageOf(kept));
     set('document', {
@@ -172,6 +172,7 @@ describe('the country at the foot, with the site open in two tabs', () => {
       querySelectorAll: (what) => (what === '[data-open="place"]' ? [opener] : []), documentElement: { dataset: {} }
     });
     set('addEventListener', (type, fn) => { (heard[type] ??= []).push(fn); });
+    set('dispatchEvent', (event) => { told.push([event.type, name.textContent]); });
     try {
       startPlace();
       const pressed = () => list.children.map((li) => li.children[0]).filter((button) => button.attrs['aria-pressed'] === 'true').map((button) => button.dataset.pick);
@@ -187,8 +188,28 @@ describe('the country at the foot, with the site open in two tabs', () => {
       assert.equal(name.textContent, ': US', 'nothing else changes it');
       for (const fn of heard.pageshow ?? []) fn({ persisted: true });
       assert.equal(name.textContent, ': France', 'and one chosen while this tab was away, as Back brings it again');
+      assert.deepEqual(told, [['place', ': US'], ['place', ': France']], 'and the page is told, as what is sold there is another thing (till.js)');
     } finally {
       for (const [one, had] of was) { if (had) Object.defineProperty(globalThis, one, had); else delete globalThis[one]; }
     }
+  });
+});
+
+describe('what more reels cost, where the page says it', () => {
+  const line = () => {
+    const price = { textContent: '£3' };
+    return { dataset: { costs: JSON.stringify({ GB: '£3', US: '$5' }) }, hidden: false, price, querySelector: (what) => (what === '[data-cost]' ? price : null) };
+  };
+  const says = (place) => { const one = line(); showCosts(place, [one]); return one.hidden ? null : one.price.textContent; };
+
+  it('is in the money of whoever reads it, in any nation of the UK too, and unsaid where no plan is sold', () => {
+    assert.deepEqual(['GB', 'GB-SCT', 'US', 'FR', ANYWHERE].map(says), ['£3', '£3', '$5', null, null]);
+  });
+
+  it('comes back when somebody chooses a country it is sold in', () => {
+    const one = line();
+    showCosts('FR', [one]);
+    showCosts('US', [one]);
+    assert.deepEqual([one.hidden, one.price.textContent], [false, '$5']);
   });
 });

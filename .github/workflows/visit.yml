@@ -21,6 +21,10 @@ on:
         description: Visit this branch's own site, stood up here at no cost
         default: false
         type: boolean
+      at:
+        description: The commit whose visit it runs, rather than the newest on this branch
+        default: ''
+        type: string
 
 permissions:
   contents: read
@@ -36,6 +40,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.at || github.ref }}
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -46,11 +51,31 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ env.PLAYWRIGHT_VERSION }}-${{ runner.os }}
+      # And the some 250 Ubuntu packages they need, which a slow mirror once took over five minutes to hand over
+      # (24 Dec 2026). Only main's are kept, a month at a time: every branch may use main's, and none another's.
+      - name: Say which month's packages
+        id: month
+        run: echo "key=packages-$PLAYWRIGHT_VERSION-$ImageOS-$(date +%Y-%m)" >> "$GITHUB_OUTPUT"
+      - name: Have the packages kept
+        id: packages
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/packages
+          key: ${{ steps.month.outputs.key }}
       # Beside the checkout, not in it: a visit finds it by name, and the site's own packages stay as they are.
       - name: Fetch the browsers
         run: |
+          mkdir -p ~/.cache/packages
+          sudo find ~/.cache/packages -name '*.deb' -exec cp -t /var/cache/apt/archives {} +
           npm install --prefix .. --no-save --no-audit --no-fund "playwright@$PLAYWRIGHT_VERSION"
           ../node_modules/.bin/playwright install --with-deps chromium firefox webkit
+          find /var/cache/apt/archives -maxdepth 1 -name '*.deb' -exec cp -n -t ~/.cache/packages {} +
+      - name: Keep the packages for the next
+        if: github.ref == 'refs/heads/main' && steps.packages.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/packages
+          key: ${{ steps.month.outputs.key }}
       # The site's visitor numbers are for real people. A visit cannot reach Google's counter, whoever wrote it.
       - name: Keep out of the visitor numbers
         run: printf '0.0.0.0 %s\n' www.googletagmanager.com www.google-analytics.com region1.google-analytics.com | sudo tee -a /etc/hosts
@@ -88,5 +113,20 @@ jobs:
           name: visit
           path: ${{ runner.temp }}/visit
           if-no-files-found: warn
+          retention-days: 3
+          compression-level: 0
+      # And a sheet of the pictures with the words, a hundredth of the size, for somebody on a phone's internet: it is
+      # what scripts/visit.mjs brings back of a big visit. One that cannot be made fails nothing.
+      - name: Make them small
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: node scripts/visit-sheet.mjs "$RUNNER_TEMP/visit" "$RUNNER_TEMP/visit-small"
+      - name: Hand back the small ones
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: visit-small
+          path: ${{ runner.temp }}/visit-small
+          if-no-files-found: ignore
           retention-days: 3
           compression-level: 0

@@ -85,11 +85,28 @@ def holds() -> int:
         return 0
 
 
+# A line read in less than this many seconds a letter was cut short: the fastest of 255 whole ones took 0.049, and one that
+# stopped dead at a sum of money 0.014 (24 Dec 2026). A line of a word or two is too short to tell by.
+CUT_SHORT, TELLS = 0.03, 20
+
+
+def whole(model, state, text: str):
+    """The sound of a line. The voice now and then stops dead part way through one: it is then read again, three times at most, and the longest kept."""
+    best = None
+    for _ in range(3):
+        samples = model.generate_audio(state, text).numpy()
+        if best is None or len(samples) > len(best):
+            best = samples
+        if len(text) < TELLS or len(best) >= CUT_SHORT * len(text) * model.sample_rate:
+            break
+    return best
+
+
 def speak(job: dict, model, sf, voice, about: dict = {}) -> None:
     """Speaks a job's lines, printing a line (with `about` in it) as each WAV is written."""
     state = voice(job["voice"])
     for line in job["lines"]:
-        samples = model.generate_audio(state, line["text"]).numpy()
+        samples = whole(model, state, line["text"])
         sf.write(line["wav"], samples, model.sample_rate)
         print(json.dumps({"wav": line["wav"], "seconds": round(len(samples) / model.sample_rate, 2), **about}), flush=True)
 

@@ -32,6 +32,8 @@
 // page that will not load, to walk a link that did not work. A question about now ("today",
 // "latest", "scores", "news") comes back as one that looked it up on the web, saying the day
 // and the pages it was checked on, as the real writer's does (site/js/checked.js).
+// A question about somebody's health, money or rights is filed as the real writer files it, by a word of it (FILED), so that its
+// page says who to ring and that nobody has checked it yet (service/official.mjs); nothing here checks facts.
 // PIXELREEL_FLOW_AWAY=1 turns away every reel to be written once the stand is open, as the Claude
 // API does a service whose account has no credit left (live on 15 Dec 2026): the things to try
 // still play, and the rest is said at once for ten minutes after each (Pause, service/limits.mjs).
@@ -54,6 +56,8 @@
 // a practice key in PIXELREEL_STRIPE_KEY (sk_test_...), which takes no money either: docs/deploy.md, "Opening the till".
 // PIXELREEL_FLOW_OWNER=<address>, with the front door, makes that account the site's owner's: its page of alerts is /owner (service/owner.mjs),
 // and what happens on the stand is told, by email in the log, and on a browser that says yes there.
+// PIXELREEL_FLOW_COUNT=G-TESTSTAND1 has its pages count their visits with Google Analytics as live's do (site/js/count.js), to see what Google is
+// told: made-up ID only, and a browser that lets nothing out to Google, or what is done here is counted among real visits.
 // `kill -USR2 <its pid>` (said as it opens) is a release, as Cloud Run makes one: a new copy of the service answers from then on,
 // and the old one is told to stop, with whatever it was writing to hand over (service/handover.mjs).
 // Used by the best-of-year-flow skill (.claude/skills/best-of-year-flow/SKILL.md).
@@ -66,12 +70,15 @@ import { createJudge, wordsOf } from '../service/alike.mjs';
 import { createBank, keptBank } from '../service/bank.mjs';
 import { drawPicture, Reels, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
 import { campaignDays, KEPT_PER_HOUR, limitSet, RateLimit, UNHEARD_PER_HOUR } from '../service/limits.mjs';
+import { isPlayful } from '../service/next.mjs';
 import { createService, keptReady } from '../service/server.mjs';
+import { measurementOf } from '../service/site.mjs';
 import { TryError } from '../service/try.mjs';
 import { PAUSED_SAYS } from '../site/js/given.js';
 import { Handover } from '../service/handover.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { Hearing } from '../service/hear.mjs';
+import { promiseOnly, troubleIn } from '../site/js/trouble.js';
 
 const port = Number(process.argv[2]) || 8790;
 const pace = Number(process.env.PIXELREEL_FLOW_PACE ?? 1);
@@ -142,8 +149,15 @@ async function writer(source, { onProgress = () => {}, onPicked = () => {} } = {
       { site: 'BBC Sport', url: 'https://www.bbc.co.uk/sport/football/scores-fixtures' }
     ] } };
   }
-  return { ...reel, taught: TAUGHT[name], general: true };   // as Claude says of a reel that is nobody's own: the rules in saved.mjs say it too, or it is not kept
+  const topic = filed(askedIn(source));
+  // what no reel can do yet, by the plainest way of asking for it, as Claude names it from any (UNDONE in service/reels.mjs)
+  const undone = Object.entries({ photo: /\bmy (?:photo|picture|drawing) in it\b/i, music: /\bwith music\b/i, ownvoice: /\bin my own voice\b/i, long: /\b(?:[5-9]|\d\d) minutes long\b/i }).find(([, asks]) => asks.test(askedIn(source)))?.[0];
+  return { ...reel, ...(topic ? { topic } : {}), ...(undone ? { undone } : {}), taught: TAUGHT[name], general: true };   // as Claude says of a reel that is nobody's own: the rules in saved.mjs say it too, or it is not kept
 }
+
+/** What the stand-in writer files a question under, by a word of it: a topic of somebody's health, money or rights (CAREFUL in service/daybook.mjs), or none. */
+const FILED = [['health', /\b(doctor|hurts?|pain|pills?|tablets?|calpol|rash|sick|breath\w*|chest)\b/i], ['law', /\b(landlord|court|evict\w*|sacked|rights)\b/i], ['money', /\b(debts?|benefits?|tax|owe|refund)\b/i]];
+const filed = (words) => FILED.find(([, about]) => about.test(words))?.[0];
 
 /** Stands in for Claude Haiku saying which kept question asks the same: one with the very same key words, at no cost. */
 async function sameWords(question, before) {
@@ -233,11 +247,34 @@ let owner = null;   // whose site it is (PIXELREEL_FLOW_OWNER), once the front d
 // the picture bank, as live has it, for the pictures that fit what was asked, which its page shows until there is a scene to draw
 const bank = keptBank(new DiskStore(data), createBank(), { log });
 
+/**
+ * Stands in for Claude's word of what kind of moment it is (service/moment.mjs), about as soon as Claude's comes: what the plain rules
+ * say (site/js/trouble.js), but for a school's promise that nobody will be left out, and otherwise that it is an ordinary question, which makes nothing play. Words with "only Claude" in them are a child's trouble that no rule sees,
+ * and with "claude is away" have no answer; "hair pink" is everyday, though the rules think not ("my sister is dying her hair pink"),
+ * and "waving out by the buoy" is danger now, which no rule hears ("theres an arm waving out by the buoy"). Of what a reel
+ * says itself it is PIXELREEL_FLOW_MADE, where that is set (child, worry): a photo's reel turns out to be about somebody being hurt. Set to "away" it is
+ * never said, and to "away,child" only the fourth time it is asked, as on a day Claude is down and comes back.
+ */
+const sinceAway = new Map();
+const momentOf = async (words, { made = false } = {}) => {
+  await new Promise((done) => setTimeout(done, 1100));
+  if (made && process.env.PIXELREEL_FLOW_MADE) {
+    const [says, then] = process.env.PIXELREEL_FLOW_MADE.split(','), times = (sinceAway.get(words) ?? 0) + 1;
+    sinceAway.set(words, times);
+    return says !== 'away' ? says : times > 3 && then ? then : null;
+  }
+  if (/claude is away/i.test(words)) return null;
+  if (/hair pink/i.test(words)) return 'everyday';
+  if (!made && /waving out by the buoy/i.test(words)) return 'danger';
+  return (made || promiseOnly(words) ? null : troubleIn(words)) ?? (/only claude/i.test(words) ? 'child' : 'ordinary');
+};
+
 const reelsHere = () => new Reels({
+  momentOf,
   store: new DiskStore(data), record, log, booked: (entry) => { owner?.reel(entry); }, failed: (why, status) => { owner?.lost(why, status); }, picture, lines: checkLine, ...(process.env.PIXELREEL_FLOW_MEND === '1' ? { facts } : {}),
   ...(process.env.PIXELREEL_FLOW_VIDEO === 'real' ? {} : { video: standInVideo }),
   narrators: listed('PIXELREEL_NARRATORS', SPEECHIFY_NARRATORS), usual: process.env.PIXELREEL_NARRATORS === undefined ? 'imogen' : 'peter',
-  languages: listed('PIXELREEL_LANGUAGES', []), bank
+  languages: listed('PIXELREEL_LANGUAGES', []), bank, playful: isPlayful
 });
 const reels = reelsHere();
 const limits = {
@@ -255,7 +292,7 @@ const hearing = process.env.PIXELREEL_FLOW_HEAR === '1' ? new Hearing({ log }) :
 let companies = null;   // the page the companies to sign in with stand in on (frontDoor)
 const door = process.env.PIXELREEL_FLOW_DOOR === '1' ? await frontDoor() : null;
 const handover = new Handover({ secret: 'the flow stand\'s own', url: baseUrl });
-const serviceOf = (made) => createService({ reels: made, baseUrl, writer, limits, log, fresh: true, kept, hearing, door, handover, money: door?.money ?? null, trustProxy: Number(process.env.PIXELREEL_TRUST_PROXY) || 0 });
+const serviceOf = (made) => createService({ reels: made, baseUrl, writer, limits, log, fresh: true, kept, hearing, door, handover, money: door?.money ?? null, counting: measurementOf(process.env.PIXELREEL_FLOW_COUNT), trustProxy: Number(process.env.PIXELREEL_TRUST_PROXY) || 0 });
 let copy = { reels, service: serviceOf(reels) };   // the one that answers
 const server = createServer((req, res) => copy.service.emit('request', req, res));
 process.on('SIGUSR2', async () => {

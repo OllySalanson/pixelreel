@@ -14,18 +14,28 @@ export const PICTURE_AT = 2;
 /**
  * Each of the scenes the service has handed over (play.json's `pictures`: { scenes, drawings })
  * as something that draws its picture: draw(t, px). A scene that cannot be drawn, as one
- * naming a thing the player has no picture of, is its plain card, with its name.
+ * naming a thing the player has no picture of, is its plain card, with its name. `you` draws whoever is watching (reelFromData).
+ * Each is told as the reel will tell it (its `tone`), and whoever in it is real (`real`) as they are there: all of them together, as the reel has them, or each
+ * by itself where one of them cannot be drawn.
  */
-export function drawersOf(pictures) {
-  const drawings = pictures?.drawings ?? {};
-  return (pictures?.scenes ?? []).map((scene) => {
-    try {
-      return reelFromData({ format: REEL_FORMAT, title: 'A pixel reel', scenes: [scene], drawings }).scenes[0].draw;
-    } catch {
-      const title = typeof scene?.title === 'string' ? scene.title : '';
-      return (t, px) => defaultDraw(t, px, { title });
-    }
-  });
+export function drawersOf(pictures, you = null) {
+  const scenes = pictures?.scenes ?? [], whole = drawnAll(scenes, pictures?.drawings, you, pictures?.real);
+  return scenes.map((scene, i) => whole?.[i] ?? drawerOf(scene, pictures.drawings, you, pictures.real) ?? ((t, px) => defaultDraw(t, px, { title: typeof scene?.title === 'string' ? scene.title : '' })));
+}
+
+/** One of them, or null where it cannot be drawn. */
+export function drawerOf(scene, drawings, you = null, real = null) {
+  return drawnAll([scene], drawings, you, real)?.[0] ?? null;
+}
+
+/** All of `scenes` as one reel has them, or null where any cannot be drawn. */
+function drawnAll(scenes, drawings, you, real) {
+  try {
+    const seen = scenes.map(({ tone: _, ...scene }) => scene);
+    return reelFromData({ format: REEL_FORMAT, title: 'A pixel reel', ...(real?.length ? { real } : {}), scenes: seen, drawings: drawings ?? {} }, { you, as: scenes.map(({ tone }) => tone ?? null) }).scenes.map((scene) => scene.draw);
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -131,11 +141,13 @@ export function skyWords(px, words, w = SKY_ROOM[2], h = SKY_ROOM[3]) {
 const WORDS_A_SECOND = 4.2, READ_S = 3.5;
 /** How long Reelie takes to make room for the pictures, how long each takes to pop up, how far behind the last it is, and how often one hops once all are up. */
 const ROOM_S = 0.4, POP_S = 0.45, POP_EVERY = 0.4, HOP_EVERY = 1.1;
+/** How long Reelie takes to come up from behind the film, where it was not known at first that they might (quiet.js). */
+const COMES_S = 0.5;
 /** How long the words and the pictures take to go, as the big screen comes down. */
 const CHANGE_S = 0.45;
 /** Pictures are drawn two picture pixels to one, Reelie with them, this far apart, no wider in all than this. */
 const SCALE = 2, GAP = 6, ROW = 306;
-export const REELIE_W = 54;
+export const REELIE_W = 54, REELIE_H = 60;
 
 const smooth = (k) => { const c = Math.max(0, Math.min(1, k)); return c * c * (3 - 2 * c); };
 
@@ -171,8 +183,21 @@ export function rowOf(things, room = ROW) {
   return { row, wide };
 }
 
+/** How long, in seconds, whoever is watching takes to walk on, once they have said which one they are (which.js), and how high they hop when they are there. */
+const WALK_S = 1.1, HOP = 7;
+const arrived = (me, t, still) => (still ? 1 : smooth((t - me.at) / WALK_S));
+/** Where they stand: at the end, across from Reelie, with room beside the big screen. */
+const homeOf = (px, me) => px.W - 6 - Math.max(...me.rows.map((r) => r.length)) * SCALE;
+
+/** Whoever is watching, walking on along the film to their own place, where they stay to see their reel made. */
+function paintMe(px, me, t, still) {
+  const k = still ? 1 : Math.max(0, Math.min(1, (t - me.at) / WALK_S)), since = t - me.at - WALK_S, high = me.rows.length * SCALE;
+  const up = still ? 0 : k < 1 ? Math.round(2 * Math.abs(Math.sin(k * Math.PI * 5))) : since < 0.7 ? Math.round(HOP * Math.abs(Math.sin((since / 0.35) * Math.PI))) : 0;
+  px.sprite(me.rows, Math.round(px.lerp(px.W + 4, homeOf(px, me), k)), STRIP.y - high - up, SCALE, false, me.colours);
+}
+
 /** What was asked, across the sky, a gold light going along its words, and the pictures picked for it standing under it with Reelie; `gone` is how far it has made way for the first scene (0 to 1). */
-function paintAsked(px, { t, words, things, easel, still, gone }) {
+function paintAsked(px, { t, words, things, easel, still, gone, me, below }) {
   const { size, lines } = skyWords(px, words), [x0, y0, w, h] = SKY_ROOM, top = y0 + Math.round((h - lines.length * lineOf(size)) / 2) - Math.round(gone * 90);
   const count = lines.join(' ').split(' ').length, pace = Math.max(WORDS_A_SECOND, count / READ_S), at = still ? count : Math.floor(t * pace);
   let n = 0;
@@ -189,16 +214,18 @@ function paintAsked(px, { t, words, things, easel, still, gone }) {
   });
   // Reelie alone in the middle until there are pictures, then at the end of their row
   const { row, wide } = rowOf(things), since = row.length ? (still ? Infinity : easel.since('things', t)) : -1;
-  const alone = (px.W - REELIE_W) / 2, first = Math.round((px.W - wide) / 2), x = Math.round(px.lerp(alone, first, smooth(since / ROOM_S))), sink = Math.round(gone * 70);
+  // whoever is watching has the end of the row, and the rest close up to leave it to them
+  const room = me ? px.lerp(ROW, homeOf(px, me) - GAP - 7, arrived(me, t, still)) : ROW, close = Math.min(1, room / wide), span = wide * close, left = me ? px.lerp((px.W - span) / 2, 7 + (room - span) / 2, arrived(me, t, still)) : (px.W - span) / 2;
+  const alone = (px.W - REELIE_W) / 2, first = Math.round(left), x = Math.round(px.lerp(alone, first, smooth(since / ROOM_S))), sink = Math.round(gone * 70);
   const up = row.map((_, i) => (since - ROOM_S - i * POP_EVERY) / POP_S), coming = up.findIndex((k) => k > 0 && k < 1);
   // once they are all up, one of them hops now and then, in turn, and Reelie looks at it
   const rest = since - ROOM_S - (row.length - 1) * POP_EVERY - POP_S - 0.8, turn = Number.isFinite(rest) && rest > 0 ? Math.floor(rest / HOP_EVERY) % row.length : -1;
   const hop = turn < 0 ? 0 : Math.round(4 * Math.max(0, Math.sin(((rest % HOP_EVERY) / 0.35) * Math.PI)) * (rest % HOP_EVERY < 0.35 ? 1 : 0));
   px.clip([[0, 0, px.W, STRIP.y]], () => {
-    stand(px, x, STRIP.y + sink, t, { still, look: still ? null : coming >= 0 || hop ? [1, 0] : n > at ? [Math.floor(t * 1.4) % 3 - 1, -1] : [0, 0] });
+    if (below !== null) stand(px, x, STRIP.y + sink + below, t, { still, look: still ? null : coming >= 0 || hop ? [1, 0] : n > at ? [Math.floor(t * 1.4) % 3 - 1, -1] : [0, 0] });
     let along = first + REELIE_W + GAP;
     row.forEach((thing, i) => {
-      if (up[i] > 0) px.sprite(thing.rows, along, STRIP.y + sink - Math.round(thing.h * px.EASE.back(Math.min(1, up[i]))) - (i === turn ? hop : 0), SCALE, false, thing.colours ?? null);
+      if (up[i] > 0) px.sprite(thing.rows, Math.round(first + (along - first) * close), STRIP.y + sink - Math.round(thing.h * px.EASE.back(Math.min(1, up[i]))) - (i === turn ? hop : 0), SCALE, false, thing.colours ?? null);
       along += thing.w + GAP;
     });
   });
@@ -209,10 +236,13 @@ function paintAsked(px, { t, words, things, easel, still, gone }) {
  * (thingsOf), until there is a scene to draw; `draws` the scenes' pictures known so far (drawersOf), `written` how many
  * scenes Claude has written (more may be written than can be drawn yet), `step` (an index of STEPS), `recorded` how many
  * lines Peter has recorded, and `easel` the Easel that keeps the order they are drawn in. `still` holds it still, for anyone
- * who asked for less movement.
+ * who asked for less movement; `alone` leaves out Reelie, while nobody knows yet, or for good where it is told quietly. `me`, once whoever is watching has said which one they are, is how they are drawn and when they came ({ rows, colours, at }).
  */
-export function paintMaking(px, { t = 0, step = 0, words = '', things = [], draws = [], written = 0, recorded = 0, easel = new Easel(), still = false }) {
+export function paintMaking(px, { t = 0, step = 0, words = '', things = [], draws = [], written = 0, recorded = 0, easel = new Easel(), still = false, me = null, alone = false }) {
   const { W } = px;
+  // how far down behind the film Reelie still is: there from the start, or up from it once it is known that they may be
+  if (alone) easel.since('alone', t);
+  const below = alone ? null : still || easel.first.alone === undefined ? 0 : Math.round(REELIE_H * (1 - smooth(easel.since('reelie', t) / COMES_S)));
   px.sky('#0b1220', '#24476b');
   px.stars(still ? 3 : t);
   const now = easel.at(draws.length, t, { still });
@@ -234,10 +264,11 @@ export function paintMaking(px, { t = 0, step = 0, words = '', things = [], draw
 
   // what was asked, until there is a scene to draw: then it makes way, as the big screen comes down
   const change = draws.length && !still ? smooth(easel.since('drawing', t) / CHANGE_S) : draws.length ? 1 : 0;
-  if (change < 1) paintAsked(px, { t, words, things, easel, still, gone: change });
+  if (change < 1) paintAsked(px, { t, words, things, easel, still, gone: change, me, below });
+  if (me) paintMe(px, me, t, still);
   if (!draws.length) return;
 
-  const box = [SCREEN[0], Math.round(px.lerp(-SCREEN[3] - 8, SCREEN[1], change)), SCREEN[2], SCREEN[3]], [bx, by, bw, bh] = box;
+  const box = [alone ? Math.round((W - SCREEN[2]) / 2) : SCREEN[0], Math.round(px.lerp(-SCREEN[3] - 8, SCREEN[1], change)), SCREEN[2], SCREEN[3]], [bx, by, bw, bh] = box;
   px.rect(INK, bx - 4, by - 4, bw + 8, bh + 8);
   px.rect('#ebeac5', bx - 3, by - 3, bw + 6, bh + 6);
   px.rect(INK, bx - 1, by - 1, bw + 2, bh + 2);
@@ -260,7 +291,7 @@ export function paintMaking(px, { t = 0, step = 0, words = '', things = [], draw
     flying = to.map((end, j) => Math.round(px.lerp(box[j], end, k)));
   }
   // Reelie beside the big screen, looking at what is being drawn
-  if (change === 1) stand(px, 3, STRIP.y, t, { still, look: [1, tip && tip[1] > by + bh / 2 ? 0 : -1] });
+  if (change === 1 && below !== null) px.clip([[0, 0, W, STRIP.y]], () => stand(px, 3, STRIP.y + below, t, { still, look: [1, tip && tip[1] > by + bh / 2 ? 0 : -1] }));
   if (flying) shrunk(px, draws[now.i], flying);
   if (tip) pencil(px, tip[0], tip[1]);
 }

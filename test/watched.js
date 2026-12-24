@@ -17,11 +17,13 @@ const still = class { observe() {} disconnect() {} };
  * Runs `work(watch)` with the page of reel `id` open. `answer(path, body)` is what the service answers (a value, sent as JSON), and
  * `seconds(file)` how long a recording lasts, or null for one that is not there. The watch is { page, said, asked, pass }: its
  * player; [{ by, words, scene, title, under, draw }], where `by` is the recording's file, or 'THE DEVICE' with the `words` it was given;
- * what was asked of the service, [path, body]; and pass(ms), which lets time go by.
+ * what was asked of the service, [path, body]; and pass(ms), which lets time go by. `titled` is its name as the page was sent, and
+ * `kept` what this device has kept, by its key, and `tab` what this tab alone has. `out` is what the styles have out of the way, a plain selector. `browser` is what this one has that is not as below.
  */
-export async function watching({ id, answer, seconds = () => 4, state = 'recording' }, work) {
+export async function watching({ id, answer, seconds = () => 4, state = 'recording', titled = 'Tea', kept: has = {}, tab = {}, browser = {}, out = null }, work) {
   mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 1_000_000 });
-  const document = pageOf(sitePage('reel', 'https://reels.example', { values: { reelid: id, reelstate: state, reeltitle: 'Tea', reelwho: '', reellang: '' } })), said = [], asked = [];
+  const document = pageOf(sitePage('reel', 'https://reels.example', { values: { reelid: id, reelstate: state, reeltitle: titled, reelwho: '', reellang: '' } })), said = [], asked = [];
+  if (out) for (const part of document.querySelectorAll(out)) part.getClientRects = () => [];
   for (const canvas of document.querySelectorAll('canvas')) canvas.getContext = () => pen;
   const root = document.querySelector('.reel');
   const up = () => {
@@ -48,11 +50,11 @@ export async function watching({ id, answer, seconds = () => 4, state = 'recordi
     }
     pause() { this.at = this.currentTime; this.paused = true; clearTimeout(this.timer); clearTimeout(this.telling); }
   }
-  const kept = () => ({ getItem: () => null, setItem() {}, removeItem() {} });
+  const kept = (all = {}) => ({ getItem: (key) => all[key] ?? null, setItem() {}, removeItem() {} });
   const given = {
     document, performance: { now: () => Date.now() }, devicePixelRatio: 1, innerWidth: 1280, innerHeight: 800, navigator: { onLine: true },
     location: { pathname: `/r/${id}`, hash: '', search: '', href: `https://reels.example/r/${id}`, origin: 'https://reels.example', assign() {} }, history: { replaceState() {} },
-    localStorage: kept(), sessionStorage: kept(), Audio: Sound,
+    localStorage: kept(has), sessionStorage: kept(tab), Audio: Sound,
     speechSynthesis: { getVoices: () => [], cancel() {}, speak(line) { queueMicrotask(() => said.push({ by: 'THE DEVICE', words: line.text, ...up() })); setTimeout(() => line.onend?.(), 4000); } },
     SpeechSynthesisUtterance: class { constructor(text) { this.text = text; } },
     IntersectionObserver: still, ResizeObserver: still, MutationObserver: still,
@@ -60,6 +62,7 @@ export async function watching({ id, answer, seconds = () => 4, state = 'recordi
     matchMedia: () => ({ matches: false, addEventListener() {} }), getComputedStyle: () => ({ getPropertyValue: () => '' }),
     fetch: async (path, init) => { const body = init?.body ? JSON.parse(init.body) : null; asked.push([path, body]); const value = answer(path, body); return { ok: true, status: 200, json: async () => structuredClone(value) }; }
   };
+  Object.assign(given, browser);
   given.window = given;
   const were = Object.keys(given).map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
   for (const [name, value] of Object.entries(given)) Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });

@@ -6,7 +6,10 @@ import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
 import { frameLayout, MADE_WITH, NAME_MS, renderVideo } from '../scripts/video.mjs';
 import { findFfmpeg } from '../scripts/voices.mjs';
-import { VIDEO_SIZE, videoWith } from '../service/reels.mjs';
+import { UPRIGHT_SIZE, VIDEO_SIZE, videoWith } from '../service/reels.mjs';
+import { WINDUP_S } from '../site/js/windup.js';
+import { drawName } from '../site/js/ending.js';
+import { createKit } from '../src/kit.js';
 import { GAP_MS, MIN_SCENE_MS } from '../src/timing.js';
 import { LANGUAGES } from '../src/reel.js';
 
@@ -50,9 +53,8 @@ describe('npm run video', { skip }, () => {
   const lasts = (2 * MIN_SCENE_MS + 2 * GAP_MS) / 1000;   // both scenes are shorter than the shortest scene
 
   /** Every frame of a video, each as its grey dots. */
-  const framesOf = (file) => {
+  const framesOf = (file, size = 320 * 270) => {
     const run = spawnSync(ffmpeg, ['-loglevel', 'error', '-i', file, '-f', 'rawvideo', '-pix_fmt', 'gray', '-'], { maxBuffer: 1 << 28 });
-    const size = 320 * 270;
     return Array.from({ length: run.stdout.length / size }, (_, i) => run.stdout.subarray(i * size, (i + 1) * size));
   };
   /** How far apart two frames are: the mean difference of a dot, of 255. */
@@ -80,13 +82,33 @@ describe('npm run video', { skip }, () => {
     await assert.rejects(videoWith()(join(dir, 'nowhere'), out), /There is no reel|no reel/i, 'and why it could not be');
   });
 
+  it('is drawn for a phone held upright too, as long, and in the same program', async () => {
+    const out = join(dir, 'upright.mp4');
+    await videoWith()(reel, out, () => {}, { upright: true });
+    const info = probe(out), video = info.streams.find((s) => s.codec_type === 'video');
+    assert.deepEqual([video.codec_name, video.width, video.height, video.r_frame_rate], ['h264', UPRIGHT_SIZE.width, UPRIGHT_SIZE.height, '20/1']);
+    assert.ok(info.streams.some((s) => s.codec_type === 'audio'), 'with its recordings');
+    assert.ok(Math.abs(Number(info.format.duration) - lasts - NAME_MS / 1000) < 0.5);
+  });
+
+  // a chat shows the first frame of a film until it is pressed: that was an empty sky, as everything in a scene comes on (24 Dec 2026)
+  it('begins with its first scene as it ends, for the picture a chat shows of it, whichever way it is held', async () => {
+    for (const upright of [false, true]) {
+      const out = join(dir, `first-${upright}.mp4`);
+      await renderVideo(reel, out, { fps: 4, scale: 1, upright });
+      const frames = framesOf(out, 320 * (upright ? 568 : 270)), last = Math.floor((MIN_SCENE_MS / 1000) * 4) - 2;
+      assert.ok(apart(frames[0], frames[1]) > 0.5, 'then the scene begins as it did');
+      assert.ok(apart(frames[0], frames[last]) < apart(frames[1], frames[last]), `the first is as the scene ends: ${upright}`);
+    }
+  });
+
   it('says what made it after the reel, never over it, and not at all when told not to', async () => {
     const files = { named: join(dir, 'named.mp4'), plain: join(dir, 'plain.mp4'), french: join(dir, 'french.mp4') };
     await renderVideo(reel, files.named, { fps: 4, scale: 1 });
     const plain = await renderVideo(reel, files.plain, { fps: 4, scale: 1, named: false });
     await renderVideo(reel, files.french, { fps: 4, scale: 1, language: 'french' });
     assert.equal(plain.seconds, lasts, 'the reel alone');
-    const [named, bare, french] = [files.named, files.plain, files.french].map(framesOf), of = Math.ceil(lasts * 4);
+    const [named, bare, french] = [files.named, files.plain, files.french].map((file) => framesOf(file)), of = Math.ceil(lasts * 4);
     // ffmpeg may leave off the last frame or so, as it stops with the sound
     assert.ok(bare.length >= of - 1 && bare.length <= of, `${bare.length} frames of ${of}`);
     assert.ok(named.length > of + 4, 'over a second of its end');
@@ -97,6 +119,17 @@ describe('npm run video', { skip }, () => {
       assert.ok(apart(frame, end[0]) < 2, 'and stands still');
     }
     assert.ok(apart(french.at(-1), end.at(-1)) > 0.5, 'in the language the reel is in');
+  });
+
+  it('ends with nobody smiling, where the reel is about somebody\'s own trouble', async () => {
+    const drawn = (how) => {
+      const layout = frameLayout(320), canvas = createCanvas(320, layout.height), g = canvas.getContext('2d'), sprites = [], words = [];
+      const px = new Proxy(createKit(g, {}), { get: (kit, name) => (name === 'sprite' ? (...of) => sprites.push(of) : name === 'text' ? (word) => words.push(word) : typeof kit[name] === 'function' ? kit[name].bind(kit) : kit[name]) });
+      drawName(g, px, layout, 1, 'english', how);
+      return { sprites: sprites.length, words };
+    };
+    const { createCanvas } = await import('@napi-rs/canvas');
+    assert.deepEqual([drawn({}), drawn({ still: true })], [{ sprites: 1, words: [MADE_WITH.english, 'Pixel Reel'] }, { sprites: 0, words: [MADE_WITH.english, 'Pixel Reel'] }]);
   });
 
   it('ends with its maker\'s own name and logo in place of ours, through the service\'s own worker, or just ends where they gave none', async () => {
@@ -120,6 +153,20 @@ describe('npm run video', { skip }, () => {
     assert.ok(apart(b, c) > 5, 'and the reel\'s last scene is what one with nothing given ends on');
     const long = (file) => Number(probe(file).format.duration);
     assert.ok(Math.abs(long(ours) - long(theirs)) < 0.3 && long(ours) - long(nothing) > NAME_MS / 1000 - 0.5, 'as long as ours is, and no longer than the reel where nothing was given');
+  });
+
+  it('winds the story back on to its reel over its name, for one that may be played with, and never for a sad one', async () => {
+    const plain = join(dir, 'plain.mp4'), wound = join(dir, 'wound.mp4'), sorry = join(dir, 'sorry');
+    await renderVideo(reel, plain, { fps: 4, scale: 1 });
+    const { seconds } = await renderVideo(reel, wound, { fps: 4, scale: 1, wound: true });
+    assert.ok(Math.abs(seconds - lasts - WINDUP_S - NAME_MS / 1000) < 0.01, 'the name stands as long as it did, after');
+    const was = framesOf(plain), now = framesOf(wound), of = Math.ceil(lasts * 4), moving = now.slice(of, of + Math.floor(WINDUP_S * 4));
+    for (let i = 0; i < of; i++) assert.ok(apart(was[i], now[i]) < 1, `the reel itself is the same at ${i / 4} seconds`);
+    assert.ok(moving.slice(1).filter((frame, i) => apart(frame, moving[i]) > 0.5).length >= moving.length / 2, 'it moves');
+    assert.ok(apart(was.at(-1), now.at(-1)) < 1, 'and ends as it did');
+    mkdirSync(sorry);
+    writeFileSync(join(sorry, 'reel.json'), JSON.stringify({ format: 'pixelreel/1', title: 'When a pet dies', scenes: [{ title: 'Sorry', caption: 'It is sad.' }] }));
+    assert.equal((await renderVideo(sorry, join(dir, 'sorry.mp4'), { fps: 2, scale: 1, wound: true })).seconds, (await renderVideo(sorry, join(dir, 'sorry.mp4'), { fps: 2, scale: 1 })).seconds);
   });
 
   it('has the words for its end in every language a reel can be in', () => {

@@ -58,13 +58,14 @@ import { layoutInShort, laidOut } from './layout.mjs';
 import { voiceHold } from './money.mjs';
 import { countsFromNow, markFor, MARKS, needsReel, weakness, wontPlay } from './older.mjs';
 import { EVERYWHERE, reaches, spotOf } from './reach.mjs';
-import { BusyError, factsStand, HANDED, languageName, READING, readerOf } from './reels.mjs';
+import { troubleIn } from '../site/js/trouble.js';
+import { BusyError, factsStand, FILM_KINDS, FILMS, HANDED, languageName, READING, readerOf } from './reels.mjs';
 import { oneQuestion } from './try.mjs';
 
 const hex = (text) => createHash('sha256').update(text).digest('hex');
 
-/** A question as it is compared: capitals, spaces and the last question mark make no difference. */
-export const tidy = (question) => String(question ?? '').normalize('NFKC').toLowerCase().replace(/\s+/gu, ' ').trim().replace(/[\s?!.]+$/u, '');
+/** A question as it is compared: capitals, spaces and the last question mark make no difference. A raised number does: 2³ is 2^3, never 23, as the letters made plain would have it. */
+export const tidy = (question) => String(question ?? '').replace(/[\u207a\u207b]?[\u2070\u00b9\u00b2\u00b3\u2074-\u2079]+/gu, '^$&').normalize('NFKC').toLowerCase().replace(/\s+/gu, ' ').trim().replace(/[\s?!.]+$/u, '');
 
 /**
  * Where a question's kept reel is, under saved/: a hash, so the store never has the question for a name. One key, of two things:
@@ -96,6 +97,7 @@ const STEER = new RegExp(String.raw`(([,;:]|\s(and|then|also|but|plus))\s*(pleas
  */
 export function impersonal(question) {
   const words = tidy(question);
+  if (troubleIn(question)) return false;   // somebody's own trouble goes on no shelf, however it is put
   if (words.length < 8 || words.length > 120 || /[\n\r]/.test(String(question).trim())) return false;
   if (/[?!.]\s+[\p{L}\p{N}]/u.test(words) || STEER.test(words)) return false;
   if (/(^|[^\p{L}\p{N}])(i|i'm|i’m|i've|i’ve|i'd|i’d|i'll|i’ll|me|my|mine|myself)(?![\p{L}\p{N}])/u.test(words)) return false;
@@ -457,13 +459,13 @@ export class Saved {
    * so its status may say it is still to be recorded; unless they were not `chosen`, only who reads where nobody is, and it
    * cannot be read afresh this moment. With `judge: false` nobody is asked what means the same: only a question found
    * to before is known, for a visitor not yet let in to be given what costs nothing. `free`: the asker has no account,
-   * so what checking or reading it afresh costs comes out of the day's free pot (money.mjs). Never throws.
+   * so what checking or reading it afresh costs comes out of the day's free pot (money.mjs). `as` is its press (Reels.pressed): one whose answer was lost, sent again, is given the same reel. Never throws.
    */
-  async give(question, { notes = [question], place = null, made = null, narrator = this.reels.usual, chosen = true, onCheck = () => {}, judge = true, free = false, own = null } = {}) {
+  async give(question, { notes = [question], place = null, made = null, narrator = this.reels.usual, chosen = true, onCheck = () => {}, judge = true, free = false, own = null, as = null } = {}) {
     try {
       const mine = await this.found(question, place);
       if (mine) {
-        const given = await this.hand(mine.entry, mine.copy, narrator, { notes, owned: true, own, made, kept: { match: 'same words' } }, chosen, free);
+        const given = await this.hand(mine.entry, mine.copy, narrator, { notes, owned: true, own, as, made, kept: { match: 'same words' } }, chosen, free);
         if (given) this.improve(mine.entry, mine.copy.reel, narrator, question);
         return given;
       }
@@ -471,7 +473,7 @@ export class Saved {
       // as it is in the store now: a thing to try may have been made again since it was listed (build(), on another machine)
       const now = meant?.entry ? await this.entryAt(meant.entry.key) : null, same = now && this.givable(now, place, question) ? await this.sound(now) : null;
       if (meant?.entry && !now) this.unlist(meant.entry.key);
-      const given = same ? await this.hand(now, same, narrator, { notes, owned: true, own, made, kept: { match: 'same meaning', ...(meant.cents ? { cents: meant.cents } : {}) } }, chosen, free) : null;
+      const given = same ? await this.hand(now, same, narrator, { notes, owned: true, own, as, made, kept: { match: 'same meaning', ...(meant.cents ? { cents: meant.cents } : {}) } }, chosen, free) : null;
       if (given) {
         this.improve(now, same.reel, narrator, question);
         return given;
@@ -498,22 +500,27 @@ export class Saved {
    * While it is being read afresh in a voice, everyone else who asks for it in that voice is given that same reading as it
    * comes (alongside()), not one more paid for: a second press, or five people sent to it at once, once each cost a reading.
    * A reading for somebody without an account (`free`) is held against the free pot, and past it is handed out as it is.
+   *
+   * One with a line put right since it was kept (mends.mjs) is read afresh so in every voice, the one it was kept in too, just as
+   * it would be in another voice, and each reading kept under a mark of its new lines. The copy itself, which reels are played from, stays
+   * as it was, and so does a reading by `narrator` from before (`had`), which is what is handed out as it is while no new one can be made.
    */
   async hand(entry, copy, narrator, options, chosen = true, free = false) {
-    const at = `${SAVED}/${entry.key}/${entry.at}`, asIs = () => this.handOut(entry, at, entry, options);
-    const own = readerOf(copy.manifest);
-    if (narrator === own) return asIs();
-    const read = await this.json(`${at}.${narrator}/${READING}`);
-    const before = read ? await this.handOut(entry, `${at}.${narrator}`, read, options) : null;
+    const { mended } = this.reels, words = mended.respoken(copy.reel), anew = words === copy.reel ? null : words;
+    const copied = `${SAVED}/${entry.key}/${entry.at}`, had = anew ? await this.json(`${copied}.${narrator}/${READING}`) : null, at = had ? `${copied}.${narrator}` : copied;
+    const own = readerOf(copy.manifest), asIs = async () => (had && await this.handOut(entry, at, had, options)) || this.handOut(entry, copied, entry, options);
+    if (narrator === own && !anew) return asIs();
+    const under = `${copied}${mended.mark(copy.reel)}.${narrator}`, read = await this.json(`${under}/${READING}`);
+    const before = read ? await this.handOut(entry, under, read, options) : null;
     if (before) return before;
     const name = new RegExp(`\\b${languageName(own)}\\b`);
-    if (copy.reel.scenes.some((scene) => name.test(`${scene.title ?? ''} ${scene.caption ?? ''} ${scene.say ?? ''}`))) return chosen ? null : asIs();
+    if (narrator !== own && copy.reel.scenes.some((scene) => name.test(`${scene.title ?? ''} ${scene.caption ?? ''} ${scene.say ?? ''}`))) return chosen ? null : asIs();
     // one that chose the voice does not join a reading for somebody who did not, which may give way to the voice it was kept in
-    const under = `${at}.${narrator}`, reading = this.reading.get(under);
+    const reading = this.reading.get(under), how = { ...options, reader: narrator, ...(anew ? { words: anew } : {}) }, of = anew ? { ...entry, taught: mended.taught(copy.reel, entry.taught) } : entry;
     if (reading && (reading.chosen || !chosen)) {
       const leader = await reading.id;
       if (!leader) return this.hand(entry, copy, narrator, options, chosen, free);   // it could not be begun after all: asked afresh
-      const joined = await this.reels.adopt(at, entry, { ...options, reader: narrator, alongside: true });
+      const joined = await this.reels.adopt(at, of, { ...how, alongside: true });
       if (joined) this.alongside(joined.id, leader, at);
       return joined;
     }
@@ -523,8 +530,8 @@ export class Saved {
     this.reading.set(under, lead);
     let given = null;
     try {
-      given = await this.readAfresh(at, entry, copy, narrator, options, chosen, free);
-      if (given) this.keepReading(entry, narrator, given.id, lead);
+      given = await this.readAfresh(at, of, anew ?? copy.reel, how, chosen, free);
+      if (given) this.keepReading(entry, narrator, given.id, lead, under);
       return given ?? (await asIs());
     } finally {
       if (!given && this.reading.get(under) === lead) this.reading.delete(under);
@@ -534,25 +541,25 @@ export class Saved {
 
   /**
    * A reel from the copy or reading of kept `entry` at `at` just as it is, `of` being what is known of it (Reels.adopt). Where that
-   * has no video, as one kept from a reel that ends with its maker's own name has not, the one now made of this reel is kept with
+   * has no video for it (for a phone, no upright one), as one kept from a reel that ends with its maker's own name has not, the one now made of this reel is kept with
    * it, so that it is drawn once and not for everybody who asks.
    */
   async handOut(entry, at, of, options) {
     const given = await this.reels.adopt(at, of, options);
-    if (given?.video === 'queued' && !given.end) this.afterwards(() => this.addVideo(given.id, entry, at), "a kept reel's video could not be kept with it");
+    if (given && FILM_KINDS.some((kind) => given[kind] === 'queued') && !given.end) this.afterwards(() => this.addVideo(given.id, entry, at), "a kept reel's video could not be kept with it");
     return given;
   }
 
-  /** hand()'s reading afresh of kept `entry`, kept at `at` (`copy` is what sound() gave of it), by `narrator`: the reel being read, or null where it cannot be read now. */
-  async readAfresh(at, entry, copy, narrator, options, chosen, free) {
-    if (this.now() < this.away || (chosen ? this.reels.full(narrator) : !this.reels.freeNow(narrator))) return null;
+  /** hand()'s reading afresh of what is kept at `at`, `of` being what is known of it and `raw` the reel to be read, by `how.reader` (`how` goes to Reels.adopt): the reel being read, or null where it cannot be read now. */
+  async readAfresh(at, of, raw, how, chosen, free) {
+    if (this.now() < this.away || (chosen ? this.reels.full(how.reader) : !this.reels.freeNow(how.reader))) return null;
     if (!(await this.allowed('read', chosen ? this.readPerDay : Math.floor(this.readPerDay * UNASKED)))) return null;
     // its reading is paid for, so what it costs is held against the day's safety stop where there is one (money.mjs)
-    const held = this.money ? await this.money.hold(voiceHold(copy.reel.scenes), { free }) : null;
+    const held = this.money ? await this.money.hold(voiceHold(raw.scenes), { free }) : null;
     if (held?.refused) return null;
     let given;
     try {
-      given = await this.reels.adopt(at, entry, { ...options, reader: narrator, spare: !chosen });
+      given = await this.reels.adopt(at, of, { ...how, spare: !chosen });
     } catch (err) {
       if (held) this.money.end(held.ticket);
       if (!(err instanceof BusyError)) throw err;
@@ -588,12 +595,11 @@ export class Saved {
   }
 
   /**
-   * Keeps reel `id`, kept `entry` read afresh by `narrator` (hand()), for the next person who has that voice, once it is recorded.
+   * Keeps reel `id`, kept `entry` read afresh by `narrator` (hand()), under `under` for the next person who has that voice, once it is recorded.
    * Until then, anybody else who asks for it so is given this reading too (alongside()), as `lead` in `reading` says. After
    * returning, as later() does.
    */
-  keepReading(entry, narrator, id, lead) {
-    const under = `${SAVED}/${entry.key}/${entry.at}.${narrator}`;
+  keepReading(entry, narrator, id, lead, under) {
     this.afterwards(async () => {
       try {
         await this.keepRead(entry, narrator, id, under);
@@ -641,7 +647,7 @@ export class Saved {
         id = made.id;
         const status = await this.finished(id, { filmed: false });
         if (!status || status.paused || !factsStand(status)) return;   // it was nothing to do with this reel
-        const better = status.state === 'ready' ? await this.reels.reel(id) : null, still = better ? this.weak(better, source) : [];
+        const better = status.state === 'ready' ? await this.reels.written(id) : null, still = better ? this.weak(better, source) : [];
         const goes = better ? spotOf({ said: made.reach, question, reel: better, place }) : null;
         const asFar = goes?.place === EVERYWHERE || (spot.place !== EVERYWHERE && (goes?.whole || !spot.whole));
         const why = !better ? 'it could not be made' : !made.fit ? 'it is not one to share' : !asFar ? 'it is not for as many places' : still.join(', ');
@@ -763,9 +769,10 @@ export class Saved {
     const status = await this.reels.status(id);
     if (!factsStand(status)) { this.log(`saved: a reel is not kept, as its facts could not be checked (${status.facts})`); return null; }
     const key = example ? keyOf(question) : keyOf(question, place), at = String(this.now()), before = await this.entryAt(key);
+    const raw = await this.reels.written(id);   // read before it is lent: one whose maker has changed a line by then is not
     const of = await this.reels.lend(id, `${SAVED}/${key}/${at}`);
     if (!of) return null;
-    const cards = plainCards(await this.reels.reel(id));
+    const cards = plainCards(raw);
     // a thing to try is the site's own words; a typed question's are kept, tidied, for another that means the same to be
     // matched to it (alike()): it is nobody's own, by rule and by Claude, or it would not be kept at all
     const entry = { key, at, print: this.print, made: new Date(this.now()).toISOString(), ...(example ? { example: true, question } : { question: tidy(question), place, whole }), ...of, ...(cards.length ? { cards } : {}), ...(status?.facts ? { facts: status.facts } : {}) };
@@ -983,12 +990,21 @@ export class Saved {
   }
 
   /**
-   * Puts the video of reel `id` with the copy kept of it for `entry` (in `at`, the copy itself unless said), once it is made:
+   * Puts the video of reel `id`, and its upright one, whichever it has, with the copy kept of it for `entry` (in `at`, the copy itself unless said), once it is made:
    * the copy is handed out from the moment it can be played, as in a rush a video nobody is waiting for is made long after.
+   * In place of the one it has, where that is from before its scenes were drawn again (FILMED_WITH in reels.mjs).
    */
   async addVideo(id, entry, at = `${SAVED}/${entry.key}/${entry.at}`) {
-    const bytes = (await this.store.size(`${at}/video.mp4`)) === null ? await this.reels.lendVideo(id) : null;
-    if (bytes && (await this.entryAt(entry.key))?.at === entry.at) await this.store.put(`${at}/video.mp4`, bytes);   // not if another took its place meanwhile
+    const raw = await this.reels.written(id), drawn = raw && this.reels.drawnMark(raw);
+    for (const [kind, { file, mark }] of Object.entries(FILMS)) {
+      if (!(await this.reels.filmed(id, kind))) continue;
+      if ((await this.store.size(`${at}/${file}`)) !== null && (!drawn || String(await this.store.get(`${at}/${mark}`)) === drawn)) continue;
+      const bytes = await this.reels.lendVideo(id, kind);
+      if (!bytes) continue;
+      if ((await this.entryAt(entry.key))?.at !== entry.at) return;   // another took its place meanwhile
+      await this.store.put(`${at}/${file}`, bytes);
+      if (drawn) await this.store.put(`${at}/${mark}`, drawn);   // after the video: one without it is only made again
+    }
   }
 
   /** Reel `id` once it is recorded and, if `filmed`, its video is made, or has failed, or has gone: its status, or null. */

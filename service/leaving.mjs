@@ -18,10 +18,22 @@ const HAND_OVER_MS = 4_500;
  */
 export function leaving({ reels, server, keepAwake, handover = null, tally, log = () => {}, exit, writing = STOP_WRITING_MS, handing = HAND_OVER_MS, most = REPLACED_MS }) {
   let known = false, stopping = false;
-  /** Has the copy that takes over record, or film, reel `id`, whose words are kept. Where none takes it, its mark is there for the next copy to start. */
-  const passOn = async (id) => {
-    const taken = await handover?.give({ id, left: true }, Date.now() + handing);
-    log(taken ? `replaced: ${id} left to the copy that takes over` : `replaced: ${id} is left for the next copy that starts, as none took it`);
+  let next = null;   // the reels to be left in the next request, and that request
+  /**
+   * Has the copy that takes over record, or film, reel `id`, whose words are kept: all there are at one moment in one request, as forty at once
+   * took every place it had for its visitors (24 Dec 2026). Where none takes them, their marks are there for the next copy to start.
+   */
+  const passOn = (id) => {
+    if (!next) {
+      const ids = [];
+      next = { ids, asked: Promise.resolve().then(async () => {
+        next = null;
+        const taken = await handover?.give({ left: ids }, Date.now() + handing);
+        log(`replaced: ${ids.join(', ')} ${taken ? 'left to the copy that takes over' : 'left for the next copy that starts, as none took it'}`);
+      }) };
+    }
+    next.ids.push(id);
+    return next.asked;
   };
   const written = async (ms) => {
     const cut = await server.finish(ms, handing);

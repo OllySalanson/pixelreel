@@ -1,0 +1,31 @@
+{
+  "engine": "pocket",
+  "voice": "peter_yearsley",
+  "clips": [
+    {
+      "text": "Count Dracula has a letter. It is long, it is cross, and it says: do not ignore.",
+      "file": "6380ece843b8ca29.mp3",
+      "seconds": 6.32
+    },
+    {
+      "text": "One night he drove over the Dartford Crossing, and forgot to pay.",
+      "file": "95c174e82d4931f8.mp3",
+      "seconds": 3.52
+    },
+    {
+      "text": "If he pays two pounds fifty within fourteen days, the fine is cancelled.",
+      "file": "25e8420c1fcbc9ba.mp3",
+      "seconds": 4
+    },
+    {
+      "text": "After that, it is seventy two pounds fifty. And if he still does nothing, the fine can go up to a hundred and five pounds.",
+      "file": "baf3e0387cf281e0.mp3",
+      "seconds": 7.28
+    },
+    {
+      "text": "So: pay the two pounds fifty. Or, if the letter is wrong, he can challenge it. Now, back to bed, Count, before the sun comes up.",
+      "file": "497fcdb641a7c67c.mp3",
+      "seconds": 10
+    }
+  ]
+}

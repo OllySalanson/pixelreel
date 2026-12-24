@@ -4,14 +4,19 @@
 // kept in the browser and never sent anywhere, but to the account of somebody who signs in (together.js). A reel they made has the key the service gave
 // when it was begun, which is what lets its maker, and nobody else, delete it.
 // The top half touches no page, so Node can test it.
-import { forgetReel, reelPoster } from './kept.js';
+import { forgetReel, putRight, reelPoster } from './kept.js';
 import { reelie } from './landscape.js';
+import { restsOn, sameAgain } from './onepress.js';
 import { CANNOT_PLAY, haveReel, showOf, unreached, waitingFor } from './reels.js';
 import { startShots } from './shots.js';
 import { deviceStorage } from './stored.js';
+import { goesAway } from './trouble.js';
 import { createKit, H, W } from '../../src/kit.js';
 
 export { unreached };
+
+/** Claude's words for a question that is nobody's trouble (isFine in service/moment.mjs): one to wonder at, and one about somebody's own day. */
+export const FINE = ['ordinary', 'everyday'];
 
 /** Where the list is kept, in the browser's own storage. */
 export const MINE = 'pixelreel-mine';
@@ -94,7 +99,7 @@ export const foundWords = (found) => (found === 0 ? 'None of your reels is calle
 const isId = (id) => typeof id === 'string' && /^[A-Za-z0-9_-]{22}$/.test(id);
 const words = (value, most) => (typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, most) : '');
 
-/** One reel of the list, tidied, or null if it is not one: { id, title, name, key, made, seen }. `seen` is when it was last opened, and `named`, for one its maker has named, when they last did. */
+/** One reel of the list, tidied, or null if it is not one: { id, title, name, key, made, seen }. `seen` is when it was last opened, `named`, for one its maker has named, when they last did, and `kept`, for one that showed who to ring and that they asked to keep (keepAway). */
 export function tidyMine(reel) {
   if (!reel || !isId(reel.id)) return null;
   return {
@@ -104,7 +109,8 @@ export function tidyMine(reel) {
     key: typeof reel.key === 'string' ? reel.key.slice(0, 200) : '',
     made: Number.isFinite(reel.made) ? reel.made : 0,
     seen: Number.isFinite(reel.seen) ? reel.seen : 0,
-    ...(Number.isFinite(reel.named) && reel.named > 0 ? { named: reel.named } : {})
+    ...(Number.isFinite(reel.named) && reel.named > 0 ? { named: reel.named } : {}),
+    ...(reel.kept === true ? { kept: true } : {})
   };
 }
 
@@ -207,9 +213,9 @@ export function readWith(storage) {
 export const tidyGone = (gone) => (Array.isArray(gone) ? gone : []).filter((one) => isId(one?.id) && Number.isFinite(one.at)).map(({ id, at }) => ({ id, at }));
 
 /** Notes that `reel` was taken off here, for the account that has it to be told: never earlier than it was last opened, by a clock that is ahead of this one. */
-function goneMine(storage, reel, now) {
+function goneMine(storage, reel, now, { sure = false } = {}) {
   const kept = readWith(storage);
-  if (!kept.ids.includes(reel.id)) return;
+  if (!kept.ids.includes(reel.id) && !(sure && kept.of)) return;
   try {
     storage.setItem(MINE_WITH, JSON.stringify({ ...kept, ids: kept.ids.filter((id) => id !== reel.id), gone: [...kept.gone, { id: reel.id, at: Math.max(now, reel.made, reel.seen) }] }));
   } catch { /* it comes back from the account, to be taken off again */ }
@@ -225,6 +231,57 @@ export function forgetMine(storage, id, now = Date.now()) {
   return reels;
 }
 
+/**
+ * Where the reels made here that showed who to ring are kept, by their id and their key alone: on no list, here or with an account. A child asked
+ * about their uncle on the family's tablet, and whoever opened Pixel Reel there next saw it by its name, made by you (24 Dec 2026). The key is
+ * kept, so whoever made it may still delete it on its own page, or have it on their list (keepAway).
+ */
+export const AWAY = 'pixelreel-mine-away';
+export const readAway = (storage) => {
+  try { return JSON.parse(storage.getItem(AWAY) ?? '[]').filter((reel) => isId(reel?.id) && typeof reel.key === 'string' && reel.key).map(({ id, key, made }) => tidyMine({ id, key, made })); } catch { return []; }
+};
+export const writeAway = (storage, reels) => { try { storage.setItem(AWAY, JSON.stringify(reels.map(({ id, key, made }) => ({ id, key, made })))); } catch { /* nowhere to keep it: it is on no list either */ } };
+
+/** Reel `id` as it was made here, with its key, on a list or on none (AWAY), or null for one somebody was sent. */
+export const madeHere = (storage, id) => readMine(storage).find((reel) => reel.id === id && reel.key) ?? readAway(storage).find((reel) => reel.id === id) ?? null;
+
+/** Takes reel `id`, which showed who to ring, off every list, unless whoever made it has asked to keep it. Says whether it is on none. */
+export function putAway(storage, id, now = Date.now()) {
+  const reel = readMine(storage).find((one) => one.id === id);
+  if (reel?.kept) return false;
+  if (reel?.key) writeAway(storage, [reel, ...readAway(storage).filter((one) => one.id !== id)]);
+  if (reel) {
+    writeMine(storage, readMine(storage).filter((one) => one.id !== id));
+    goneMine(storage, reel, now, { sure: true });
+  }
+  return true;
+}
+
+/** Notes a reel just begun ({ id, title, key }) whose words plainly are somebody's own trouble: never on a list, not even for a moment. */
+export function awayMine(storage, reel, now = Date.now()) {
+  const added = tidyMine({ ...reel, made: now });
+  if (added?.key) writeAway(storage, [added, ...readAway(storage).filter((one) => one.id !== added.id)]);
+}
+
+/** The most of the reels on no list that are asked about as a list is drawn (freshTitles). */
+const MOST_BACK = 20;
+/** Puts `reel`, taken off the list and since found to be ordinary, back on it, when it was made still known. Says whether it is there. */
+function putBack(storage, reel, now) {
+  const back = tidyMine({ ...reel, seen: now });
+  if (!writeMine(storage, [back, ...readMine(storage).filter((one) => one.id !== reel.id)])) return false;
+  writeAway(storage, readAway(storage).filter((one) => one.id !== reel.id));
+  return true;
+}
+
+/** Puts reel `id`, on no list till now, on the list called `title`, as whoever made it asked. Says whether it is there. */
+export function keepAway(storage, { id, title }, now = Date.now()) {
+  const reel = readAway(storage).find((one) => one.id === id);
+  if (!reel) return false;
+  const kept = rememberMine(storage, { id, title, key: reel.key, kept: true }, now).some((one) => one.id === id) && readMine(storage).some((one) => one.id === id);
+  if (kept) writeAway(storage, readAway(storage).filter((one) => one.id !== id));
+  return kept;
+}
+
 /** What a reel made on this website is called while Claude writes it, before it has a title of its own (the service's too). */
 export const WRITING_TITLE = 'Your reel';
 
@@ -237,14 +294,27 @@ export const MINE_LEARNT = 'pixelreel-mine-learnt';
  * title, and the page hears MINE_LEARNT. `get` is fetch, or a stand-in. Resolves to whether any changed.
  */
 export async function freshTitles(storage, { get = fetch, now = Date.now() } = {}) {
+  const off = readAway(storage).slice(0, MOST_BACK);
   let changed = false;
   for (const reel of readMine(storage, now).filter((each) => each.title === WRITING_TITLE && !each.name)) {
     try {
-      const res = await get(`/r/${reel.id}/play.json`);
+      const res = await get(`/r/${reel.id}/play.json`, { headers: reel.key ? { 'x-reel-key': reel.key } : {} });
       if (!res.ok) continue;
-      const { title } = await res.json();
+      const { title, moment, unsaid, given } = await res.json();
+      // its page was closed before Claude had said that it is somebody's own trouble: it is on no list, and never named here
+      if (goesAway(moment, Boolean(given)) && putAway(storage, reel.id, now)) { changed = true; continue; }
+      if (unsaid) continue;   // nor is it known yet: it is asked again, and stays Your reel
       if (typeof title === 'string' && title.trim() && title !== WRITING_TITLE) { updateMine(storage, reel.id, { title }, now); changed = true; }
     } catch { /* not online, or the service is busy: it is asked again next time */ }
+  }
+  // and one taken off that turns out to be ordinary is put back, by its own name: the reels of a gas bill and a scan's appointment were off every list
+  // for the word `worry` alone (24 Dec 2026). Only what the service says goes on a list (`listed`), never what it cannot say
+  for (const reel of off) {
+    try {
+      const res = await get(`/r/${reel.id}/play.json`, { headers: { 'x-reel-key': reel.key } });
+      const play = res.ok ? await res.json() : null;
+      if (play?.listed === true && putBack(storage, { ...reel, title: play.title }, now)) changed = true;
+    } catch { /* the same */ }
   }
   if (changed) globalThis.document?.dispatchEvent(new Event(MINE_LEARNT));
   return changed;
@@ -255,9 +325,12 @@ export async function freshTitles(storage, { get = fetch, now = Date.now() } = {
  * they were sent. The service tells what was typed for a reel, and which reel it was made from, only where it is right (server.mjs).
  */
 export function keyHeaders(id, storage = mineStorage()) {
-  const { key } = readMine(storage).find((reel) => reel.id === id && reel.key) ?? {};
+  const { key } = madeHere(storage, id) ?? {};
   return key ? { 'x-reel-key': key } : {};
 }
+
+/** What is said of a reel its maker has just deleted, as it is so: its link leads nowhere from then on, and the store lets go of its files after 7 days (docs/deploy.md, "When something goes wrong"). */
+export const DELETED_SAYS = 'Its link no longer works. Our spare copy goes in 7 days.';
 
 /** What a reel is called in the list: the name its maker gave it, or else its own title. */
 export const calledMine = (reel) => reel.name || reel.title;
@@ -281,47 +354,101 @@ export const mineStorage = () => deviceStorage() ?? NOWHERE;
  * Deletes a reel for good: asks the service, with the key its maker was given, then takes it
  * off the list. Resolves to 'deleted', 'gone' (it had gone already: off the list it comes),
  * 'failed' (it is still there, and still listed) or 'unreached' (so is it: the service could
- * not be reached at all).
+ * not be reached at all). One stopped before it was written does not count as one of theirs: `told` is given what the service said
+ * of that ({ stopped, last }, Door.stopped).
  */
-export async function deleteMine(storage, reel, { ask = fetch } = {}) {
-  let status;
+export async function deleteMine(storage, reel, { ask = fetch, told = () => {} } = {}) {
+  let status, answer = null;
   try {
-    status = (await ask(`/r/${reel.id}`, { method: 'DELETE', headers: { 'x-reel-key': reel.key } })).status;
+    const res = await ask(`/r/${reel.id}`, { method: 'DELETE', headers: { 'x-reel-key': reel.key } });
+    status = res.status;
+    if (status === 200) answer = await res.json?.().catch(() => null);
   } catch {
     return 'unreached';
   }
   if (status !== 200 && status !== 404) return 'failed';
+  if (answer) told(answer);
   forgetMine(storage, reel.id);
+  writeAway(storage, readAway(storage).filter((one) => one.id !== reel.id));
   return status === 200 ? 'deleted' : 'gone';
 }
 
 /**
+ * The two keys under a reel that is on no list (AWAY), for whoever made it: Keep it puts it in Your reels, and Delete it is rid of it
+ * for good, once they say yes. The only Delete was on a reel's card in Your reels, so whoever was frightened had to keep it there to be
+ * rid of it (24 Dec 2026). `kept` says whether it could be put on the list; `gone` lets go of whatever else this browser has of it; and
+ * `leave` goes from its page, which would only say there is no reel. No stands where Delete it stood, so two quick taps delete nothing.
+ */
+export function startAway(line, { storage, reel, kept, gone, leave, ask = fetch }) {
+  const says = line.querySelector('[role=status]'), [keep, remove] = line.querySelectorAll('button'), was = says.textContent;
+  let sure = false;
+  const put = (words, yes, no) => { says.textContent = words; keep.textContent = yes; remove.textContent = no; };
+  keep.addEventListener('click', async () => {
+    if (!sure) {
+      if (!kept()) { says.textContent = 'This browser cannot keep it.'; return; }
+      says.textContent = 'It is in Your reels now.';
+      keep.hidden = remove.hidden = true;
+      return;
+    }
+    keep.disabled = remove.disabled = true;
+    const how = await deleteMine(storage, reel, { ask });
+    if (how === 'deleted' || how === 'gone') {
+      says.textContent = DELETED_SAYS;
+      keep.hidden = remove.hidden = true;
+      gone();
+      await forgetReel(reel.id).catch(() => { /* no copy is saved here to watch with no internet */ });
+      leave();
+      return;
+    }
+    keep.disabled = remove.disabled = sure = false;
+    put(how === 'failed' ? 'That did not work. It is still here. Try again in a minute.' : `It is still here. ${unreached(globalThis.navigator?.onLine)}`, 'Keep it', 'Delete it');
+  });
+  remove.addEventListener('click', () => {
+    sure = !sure;
+    if (sure) put('Delete it for good?', 'Yes, delete it', 'No');
+    else put(was, 'Keep it', 'Delete it');
+  });
+}
+
+/**
  * What the service says of a reel (its play.json), asked once for each in `plays` however often a list is drawn, once it is
- * settled: of one still being made, or not reached, the answer is let go, so the list drawn again asks afresh. A reel made in
- * another tab is listed here while it is written (elsewhere), and its page, once it is ready, moves it to the top of the list,
+ * settled: of one still being made, not reached, or that nobody can say anything of yet, the answer is let go, so the list drawn again asks afresh.
+ * A reel made in another tab is listed here while it is written (elsewhere), and its page, once it is ready, moves it to the top of the list,
  * which draws it again: its poster said WRITING until the page was reloaded.
  */
-function askPlay(plays, id) {
+export function askPlay(plays, id) {
   if (!plays.has(id)) {
-    const asked = fetch(`/r/${id}/play.json`).then((res) => (res.ok ? res.json() : res.status === 404 ? { state: 'gone' } : null)).catch(() => null);
+    const asked = fetch(`/r/${id}/play.json`, { headers: keyHeaders(id) }).then((res) => (res.ok ? res.json() : res.status === 404 ? { state: 'gone' } : null)).catch(() => null);
     plays.set(id, asked);
-    asked.then((play) => { if ((!play || MAKING.includes(play.state)) && plays.get(id) === asked) plays.delete(id); });
+    asked.then((play) => { if ((!play || play.unsaid || MAKING.includes(play.state)) && plays.get(id) === asked) plays.delete(id); });
+    asked.then((play) => putRight(id, play)).catch(() => { /* nothing is kept here, or it is put right the next time */ });
   }
   return plays.get(id);
+}
+
+/** How soon a list asks again about a reel nobody could say anything of till now: the service has just had Claude asked (judgeLate, service/reels.mjs). */
+export const SAID_MS = [3000, 9000];
+
+/** Has the list here learn the names it has not (freshTitles), each as the service says in `plays` (askPlay), and draws it (`draw`) where any came. */
+export async function learnNames(storage, plays, draw, waits = SAID_MS) {
+  let unsaid = false;
+  const get = async (url) => { const play = await askPlay(plays, url.split('/')[2]); unsaid ||= play?.unsaid === true; return { ok: Boolean(play), json: async () => play }; };
+  if (await freshTitles(storage, { get })) draw();
+  if (unsaid && waits.length) setTimeout(() => learnNames(storage, plays, draw, waits.slice(1)), waits[0]);
 }
 
 /** The states of a reel still being made. */
 const MAKING = ['writing', 'queued', 'recording'];
 
-/** How soon the newest reel beside the home page's box (startNext) is asked for again while it is made. */
-const NEXT_MS = 5000;
-
 /** Puts the picture of reel `id` in its poster (reelPoster), from what the service says of it (askPlay). */
 function drawPicture(poster, id, plays) {
   return askPlay(plays, id).then((play) => {
     const canvas = poster.querySelector('canvas');
+    // one nobody has said is an ordinary question yet has no name here (freshTitles), nor a picture, which says as much
+    const hushed = play?.unsaid === true && readMine(mineStorage()).some((reel) => reel.id === id && calledMine(reel) === WRITING_TITLE);
     try {
-      haveReel(showOf(id, play.reel, { clips: play.clips ?? [] }));
+      if (hushed) throw new TypeError('nobody has said what it is about');
+      haveReel(showOf(id, play.reel, { clips: play.clips ?? [] }, '', play.playful === true));
     } catch {
       // still being made, gone, made but not one the player can read, or out of reach with no copy kept here: Reelie stands
       // where its picture will be, with the sign its page has (watch.js), or none where nothing is known
@@ -331,7 +458,7 @@ function drawPicture(poster, id, plays) {
       px.sky('#0b1220', '#24476b');
       px.stars(3);
       px.zoom(3, W / 2, 64, () => reelie(px, W / 2 - 13, 50, 3, { still: true }));
-      const sign = !play ? null : play.state === 'gone' ? 'THIS REEL HAS GONE' : play.state === 'failed' ? 'NO REEL THIS TIME'
+      const sign = !play || (hushed && play.state === 'ready') ? null : play.state === 'gone' ? 'THIS REEL HAS GONE' : play.state === 'failed' ? 'NO REEL THIS TIME'
         : play.state === 'ready' ? CANNOT_PLAY.sign : MAKING.includes(play.state) ? waitingFor(play).sign : null;
       if (sign) px.sign(sign, W / 2, 136, 16, ['gone', 'failed', 'ready'].includes(play.state) ? '#ebeac5' : '#ffcc4d');
       return;
@@ -341,16 +468,17 @@ function drawPicture(poster, id, plays) {
   });
 }
 
-/** A reel's poster as the lists show it: its name, and whose it is. */
-const minePoster = (reel) => reelPoster(reel.id, calledMine(reel), reel.key ? 'Made by you' : 'Sent to you', '');
+/** Whose a reel in the list is, in words. One they made that stayed on a phone they are signed out of has no key there (apart, together.js), and is theirs all the same. */
+export const whoseMine = (reel) => (reel.key || reel.made ? 'Made by you' : 'Sent to you');
 /** And as Your reels does: when it came, and whose it is only where it is not theirs; and, on the newest, what it taught (site.css). */
 function shelfPoster(reel) {
-  const poster = reelPoster(reel.id, calledMine(reel), reel.key ? '' : 'Sent to you', whenWords(cameOf(reel)));
+  const poster = reelPoster(reel.id, calledMine(reel), reel.key || reel.made ? '' : whoseMine(reel), whenWords(cameOf(reel)));
   poster.append(Object.assign(document.createElement('span'), { className: 'poster-taught' }));
   return poster;
 }
 
-/** How many of someone's reels the home page shows, the newest: the rest, and what can be done with each, are on Your reels. */
+
+/** How many of someone's reels, the newest, the home page asks after, to take off those that have gone (dropGone). */
 export const HOME_MOST = 4;
 
 /**
@@ -377,86 +505,25 @@ export async function dropGone(storage, ask, now = Date.now(), most = HOME_MOST)
 }
 
 /**
- * Shows the newest of someone's reels on the home page, under the box (<section id="mine-here">), for whoever comes back:
- * the way to them from the first moment, as it was a page away (the site flow report, 11 Dec 2026). boot.js has shown the
- * section, and taken the reel to watch first away, before the page is drawn, where the device has reels of its own; with
- * none after all (boot.js counted one this list does not), both are put back as they were for someone new.
+ * Keeps the home page right for whoever has reels on this device: data-mine on <html>, as boot.js put it there before the page was
+ * drawn, for as long as there is one. By it the bar has Your reels, the one way to them here. The page never says what one is called,
+ * or shows its picture: the newest was named over the box and in it, and four stood under it, so the next to use a family's tablet, or
+ * whoever else was signed in to the account, read there what somebody had asked on their own (24 Dec 2026).
  */
 export function startMineHere() {
-  const list = document.getElementById('mine-here-list'), here = document.getElementById('mine-here');
-  if (!list) return;
+  if (!document.getElementById('make')) return;
   const storage = mineStorage(), plays = new Map(), { dataset } = document.documentElement;
-  const next = startNext(plays, { again: () => draw(), names: () => names() });
-  const draw = () => {
-    const all = readMine(storage), beside = dataset.account === 'in' ? next(all) : null;
-    const reels = all.filter((reel) => reel.id !== beside).slice(0, HOME_MOST);
-    if (all.length) dataset.mine = 'yes';   // the first, made in another tab (elsewhere)
+  const look = () => {
+    if (readMine(storage).length) dataset.mine = 'yes';   // the first, made in another tab (elsewhere)
     else delete dataset.mine;
-    if (here && (beside || here.hidden)) here.hidden = Boolean(beside) && !reels.length;   // their only one is beside the box
-    list.replaceChildren(...reels.map((reel) => {
-      const item = document.createElement('li'), poster = minePoster(reel);
-      item.className = 'mine-reel';
-      drawPicture(poster, reel.id, plays);
-      item.append(poster);
-      return item;
-    }));
   };
-  // reels the service says have gone come off the list, and the next ones take their places; with none left, the reel
-  // to watch first comes back as for someone new (draw)
-  const tidy = () => dropGone(storage, (id) => askPlay(plays, id)).then((dropped) => { if (dropped) draw(); });
-  draw();
+  // those the service says have gone come off the list
+  const tidy = () => dropGone(storage, (id) => askPlay(plays, id)).then((dropped) => { if (dropped) look(); });
+  look();
   tidy();
-  // reels whose page was left before Claude named them, from what the service said of them for their pictures
-  const asked = (url) => askPlay(plays, url.split('/')[2]).then((play) => ({ ok: Boolean(play), json: async () => play }));
-  const names = () => freshTitles(storage, { get: asked }).then((changed) => { if (changed) draw(); });
-  names();
-  // coming back with Back finds the reel just made, and asks afresh how each one is
-  addEventListener('pageshow', (e) => { if (e.persisted) { plays.clear(); draw(); tidy(); } });
-  // a reel made, renamed or taken off in another tab is here too (elsewhere)
-  addEventListener('storage', (e) => { if (elsewhere(e)) draw(); });
-  // signed in or out: the newest goes beside the box, or back among the rest
-  addEventListener('pixelreel-account', draw);
-  addEventListener(MINE_TOGETHER, () => { draw(); tidy(); names(); });
-}
-
-/**
- * The newest reel made on this device, beside the home page's box for somebody signed in, with Send it under it (front.mjs, where
- * the front door is on; boot.js keeps its place from the start, data-newest). Gives back what puts it there from the list (readMine)
- * and says its id, or null where none was made here or the page has no place for it. One that came to nothing is passed over (`again` draws).
- */
-function startNext(plays, { again, names }) {
-  const place = document.getElementById('next-poster'), send = document.getElementById('next-send'), watch = document.getElementById('next-watch'), { dataset } = document.documentElement;
-  if (!place || !send) return () => null;
-  const failed = new Set();
-  let shown = '', beside = null;
-  watch?.addEventListener('click', () => beside?.click());   // as pressing its poster does: its page comes, and it plays
-  // while it is made it is asked for again, so its picture, its name and Send it come as they do on its own page
-  const look = (poster, id) => {
-    drawPicture(poster, id, plays);
-    askPlay(plays, id).then((play) => {
-      if (beside !== poster) return;   // another is newest now
-      if (play?.state === 'failed') { failed.add(id); again(); return; }
-      send.disabled = ['queued', 'writing'].includes(play?.state);   // its link is good as soon as it is written
-      if (watch) watch.disabled = MAKING.includes(play?.state);
-      if (!MAKING.includes(play?.state)) return;
-      setTimeout(() => { if (beside === poster) look(poster, id); }, NEXT_MS);
-      if (!send.disabled) names();   // written, so it has a name
-    });
-  };
-  return (reels) => {
-    const reel = reels.find((one) => one.key && !failed.has(one.id));
-    if (!reel) { delete dataset.newest; return null; }
-    dataset.newest = 'yes';
-    const title = calledMine(reel), now = `${reel.id} ${title}`;
-    if (shown !== now || !plays.has(reel.id)) {
-      shown = now;
-      beside = reelPoster(reel.id, title, 'Your newest reel', '');
-      place.replaceChildren(beside);
-      Object.assign(send.dataset, { send: title, path: `/r/${reel.id}` });
-      look(beside, reel.id);
-    }
-    return reel.id;
-  };
+  addEventListener('pageshow', (e) => { if (e.persisted) { plays.clear(); look(); tidy(); } });
+  addEventListener('storage', (e) => { if (elsewhere(e)) look(); });   // a reel made or taken off in another tab
+  addEventListener(MINE_TOGETHER, () => { look(); tidy(); });
 }
 
 /**
@@ -514,10 +581,8 @@ export function startMine() {
   // the button that was pressed has the keyboard back, in its row drawn afresh, and the page stays where it is: the
   // reel's poster had it, and the browser scrolled the page up to the poster's top to show it, 150 pixels at the
   // biggest letters, so the reel jumped down under her (round 138, Maureen)
-  // (a key's own words, not the reel's name the screen reader is told after them, which a rename changes)
-  const seen = (key) => key.firstChild.textContent;
-  const backTo = (reel, pressed) => [...block.querySelector(`a[href="/r/${reel.id}"]`)?.closest('li')?.querySelectorAll('.mine-keys button') ?? []]
-    .find((key) => seen(key) === pressed)?.focus({ preventScroll: true });
+  // (known by what it does, never by its words, which a browser that translates the page changes)
+  const backTo = (reel, does) => block.querySelector(`a[href="/r/${reel.id}"]`)?.closest('li')?.querySelector(`[data-does="${does}"]`)?.focus({ preventScroll: true });
 
   // With many reels, one is found by its name: each letter written leaves in sight only the reels whose names have every word
   // of it, those whose names say it best first (findRank), out of whatever tin they are in; and with nothing written they are
@@ -529,8 +594,10 @@ export function startMine() {
     const many = reels.length >= FIND_FROM;
     if (many) document.documentElement.dataset.many = 'yes';
     else { delete document.documentElement.dataset.many; if (findBox) findBox.value = ''; }
-    const sought = findBox?.value.trim() ?? '', finds = sought ? reels.filter((item) => findsReel(item.called, sought)) : [];
-    if (sought) list.replaceChildren(...finds.map((item) => ({ item, rank: findRank(item.called, sought) })).sort((a, b) => a.rank - b.rank).map(({ item }) => item));
+    // by its name on the page too, which a browser that translates the page changes
+    const sought = findBox?.value.trim() ?? '', names = (item) => [item.called, item.querySelector('.poster-title')?.textContent ?? ''].filter((name) => findsReel(name, sought));
+    const finds = sought ? reels.filter((item) => names(item).length) : [];
+    if (sought) list.replaceChildren(...finds.map((item) => ({ item, rank: Math.min(...names(item).map((name) => findRank(name, sought))) })).sort((a, b) => a.rank - b.rank).map(({ item }) => item));
     else for (const { into, items } of shelves) into.replaceChildren(...items);
     for (const item of all) item.classList.toggle('mine-newest', !sought && item === all[0] && !item.classList.contains('mine-gone'));
     if (tins) tins.hidden = Boolean(sought) || shelves.length < 2;
@@ -570,6 +637,8 @@ export function startMine() {
       if (looked.has(reel.id)) picture(poster, reel.id);
       else near.observe(poster);
       const keys = el('span', 'mine-keys'), rename = button('Rename'), remove = button(reel.key ? 'Delete' : 'Take off my list');
+      rename.dataset.does = 'rename';
+      remove.dataset.does = 'remove';
       // which reel each is for, to a screen reader, as the narrators' Choose is: "Rename" alone, in a list of buttons, said
       // nothing of which reel (round 139, Lee, with a screen reader)
       for (const key of [rename, remove]) key.append(el('span', 'sr-only', ` ${calledMine(reel)}`));
@@ -594,7 +663,7 @@ export function startMine() {
         const done = (words) => {
           tell(reel, words);
           draw();
-          backTo(reel, seen(rename));
+          backTo(reel, 'rename');
         };
         form.addEventListener('submit', (e) => {
           e.preventDefault();
@@ -608,9 +677,18 @@ export function startMine() {
       });
 
       // delete it for good: asked twice, since it cannot be put back
-      remove.addEventListener('click', () => {
+      remove.addEventListener('click', (first) => {
         tell(reel, '');
-        const keep = () => { draw(); backTo(reel, seen(remove)); };
+        const keep = () => { draw(); backTo(reel, 'remove'); };
+        // The keyboard goes to the question, never to its Yes: Enter pressed twice on Delete deleted the reel for good (24 Dec 2026)
+        const ask = (words, does, then) => {
+          const sure = el('span', 'mine-sure'), says = el('span', null, words), yes = button(does, 'btn btn-gold btn-small'), no = button('No, keep it'), asked = performance.now();
+          sure.append(says, yes, no);
+          keys.replaceWith(sure);
+          restsOn(says);
+          no.addEventListener('click', keep);
+          yes.addEventListener('click', (e) => { if (!sameAgain(e, first, performance.now() - asked)) then(yes, no); });
+        };
         // a reel that has gone leaves its place, which is given the keyboard and says so
         const goneFrom = (words) => {
           tell(reel, words, at);
@@ -618,27 +696,18 @@ export function startMine() {
           block.querySelector('.mine-gone > p')?.focus({ preventScroll: true });
         };
         if (!reel.key) {
-          const sure = el('span', 'mine-sure'), yes = button('Yes, remove it', 'btn btn-paper btn-small'), no = button('No, keep it');
-          sure.append(el('span', null, 'Take it off your list?'), yes, no);
-          keys.replaceWith(sure);
-          yes.focus();
-          no.addEventListener('click', keep);
-          yes.addEventListener('click', () => {
+          ask('Take it off your list?', 'Yes, remove it', () => {
             forgetMine(storage, reel.id);
+            forgetReel(reel.id).catch(() => {});   // and the copy Save to Your reels kept here, which whoever lost the internet on this device was shown (24 Dec 2026)
             goneFrom(`Removed: ${calledMine(reel)}.`);
           });
           return;
         }
-        const sure = el('span', 'mine-sure'), yes = button('Yes, delete it', 'btn btn-paper btn-small'), no = button('No, keep it');
-        sure.append(el('span', null, 'Delete it for good?'), yes, no);
-        keys.replaceWith(sure);
-        yes.focus();
-        no.addEventListener('click', keep);
-        yes.addEventListener('click', async () => {
+        ask('Delete it for good?', 'Yes, delete it', async (yes, no) => {
           yes.disabled = no.disabled = true;
-          const how = await deleteMine(storage, reel);
+          const how = await deleteMine(storage, reel, { told: (said) => { import('./door.js').then(({ keepLast }) => keepLast(said)).catch(() => {}); } });
           if (how === 'deleted' || how === 'gone') await forgetReel(reel.id).catch(() => {});   // and any copy kept here to play with no internet
-          if (how === 'deleted' || how === 'gone') { goneFrom(`Deleted: ${calledMine(reel)}. It is gone for good.`); return; }
+          if (how === 'deleted' || how === 'gone') { goneFrom(`Deleted: ${calledMine(reel)}. ${DELETED_SAYS}`); return; }
           tell(reel, how === 'failed' ? 'That did not work. It is still there. Try again in a minute.' : `It is still there. ${unreached(navigator.onLine)}`);
           keep();
         });
@@ -669,8 +738,7 @@ export function startMine() {
   }
   draw();
   // reels whose page was left before Claude named them, from what the service said of them for their pictures
-  const asked = (url) => playOf(url.split('/')[2]).then((play) => ({ ok: Boolean(play), json: async () => play }));
-  const names = () => freshTitles(storage, { get: asked }).then((changed) => { if (changed) redraw(); });
+  const names = () => learnNames(storage, plays, () => redraw());
   names();
   addEventListener(MINE_TOGETHER, () => { redraw(); names(); });
   // coming back to this page with Back finds the reel just made in the list, and asks afresh how each one is
@@ -686,7 +754,7 @@ export function startMine() {
     draw();
     const item = href ? block.querySelector(`a[href="${href}"]`)?.closest('li') : null;
     if (!item) return;
-    const again = was.matches('a') ? item.querySelector('a') : [...item.querySelectorAll('.mine-keys button')].find((key) => seen(key) === seen(was));
+    const again = was.matches('a') ? item.querySelector('a') : item.querySelector(`[data-does="${was.dataset.does}"]`);
     again?.focus({ preventScroll: true });
   }
 }

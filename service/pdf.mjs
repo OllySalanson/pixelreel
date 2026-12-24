@@ -10,6 +10,7 @@
 // A PDF is a stranger's file: it is read in a thread of its own (pdf-worker.mjs), with a limit on its time and its
 // memory, and nothing it names is fetched or run. Nothing of it is kept, and the log says only why one was not read.
 import { Worker } from 'node:worker_threads';
+import { fractions, LOOKED_AT, loweredAfter, raisedAfter } from '../site/js/pagewords.js';
 
 /** The longest reading one may take, in ms: the visitor is waiting for a first scene (FIRST_SCENE_MS in writer.mjs). */
 export const PDF_MS = 5_000;
@@ -39,18 +40,43 @@ export class PdfError extends Error {
   }
 }
 
+/** The most pieces beginning or ending at one place across a page that are looked at for a small one's neighbour. */
+const BESIDE_MOST = 300;
+/**
+ * The bigger piece each small one among `items` stands against, just after it or just before, where there is one: a raised 6 against its 10, and
+ * the two figures of a fraction against its stroke. A Map of the small piece to the other.
+ */
+function besides(items) {
+  const ends = new Map(), starts = new Map(), file = (places, x, item) => { const at = Math.round(x / 4), there = places.get(at); if (there) there.push(item); else places.set(at, [item]); };
+  for (const item of items) { file(ends, item.x + item.wide, item); file(starts, item.x, item); }
+  const near = (places, x, small, edge) => {
+    for (const at of [0, -1, 1]) {
+      const found = places.get(Math.round(x / 4) + at)?.slice(0, BESIDE_MOST).find((big) => big.high > small.high * 1.2 && Math.abs(edge(big) - x) < big.high * 0.25 && small.y > big.y - big.high * 0.8 && small.y < big.y + big.high * 0.4);
+      if (found) return found;
+    }
+    return null;
+  };
+  const beside = new Map();
+  for (const small of items) {
+    const big = near(ends, small.x, small, (one) => one.x + one.wide) ?? near(starts, small.x + small.wide, small, (one) => one.x);
+    if (big) beside.set(small, big);
+  }
+  return beside;
+}
+
 /**
  * A page's words as they stand on it: each line across the page is a line, its pieces from left to right, and a wide
  * space between two is a wide space still, so a table keeps its rows and its columns. Words that are not level (up the
  * side of the page, or across it) come last, a line each.
  */
 export function pageLines({ items, width }) {
-  const level = items.filter((item) => item.level).sort((a, b) => a.y - b.y), rows = [];
+  const upright = items.filter((item) => item.level), beside = besides(upright), footOf = (item) => (beside.get(item) ?? item).y;
+  const level = upright.sort((a, b) => footOf(a) - footOf(b)), rows = [];
   for (const item of level) {
-    const row = rows.at(-1);
+    const row = rows.at(-1), y = footOf(item), high = (beside.get(item) ?? item).high;
     // the same line: their feet within a third of a letter of each other, so a small "th" or "p" stays with its number
-    if (row && Math.abs(item.y - row.y) <= Math.min(item.high, row.high) * 0.4) row.items.push(item);
-    else rows.push({ y: item.y, high: item.high, items: [item] });
+    if (row && Math.abs(y - row.y) <= Math.min(high, row.high) * 0.4) row.items.push(item);
+    else rows.push({ y, high, items: [item] });
   }
   const lines = [];
   let last = null;
@@ -63,11 +89,14 @@ export function pageLines({ items, width }) {
         if (gap > row.high * 1.5) line = `${line}   `.padEnd(Math.min(ACROSS, Math.round((item.x / width) * ACROSS * 0.6)));
         else if (gap > row.high * 0.15 && !line.endsWith(' ')) line += ' ';
       }
-      line += item.text;
+      const big = beside.get(item), before = line.slice(-LOOKED_AT);
+      if (!big) line += item.text;
+      else if (item.y < big.y - big.high * 0.15) line += raisedAfter(before, item.text);
+      else line = line.slice(0, -LOOKED_AT) + loweredAfter(before, item.text);
       end = item.x + item.wide;
     }
     if (last && row.y - last.y > Math.max(row.high, last.high) * 1.9) lines.push('');   // a gap down the page is a new paragraph
-    lines.push(line.trimEnd());
+    lines.push(fractions(line.trimEnd()));
     last = row;
   }
   const turned = items.filter((item) => !item.level).map((item) => item.text.trim());

@@ -3,27 +3,39 @@
 import { reelFromData } from '../../src/format.js';
 import { checkedOf } from './checked.js';
 import { sentencesOf } from './follow.js';
+import { sad } from './gentle.js';
+import { readYou, youAs } from './looks.js';
+import { deviceStorage } from './stored.js';
+import { reelTrouble } from './trouble.js';
 import { clipLookup, openingOf } from '../../src/reel.js';
 import { narrationMs, timeline } from '../../src/timing.js';
 
 const loading = new Map();
 
+/** What draws whoever is watching in reel `raw`: them, where they have said which one they are (which.js), unless its name or its first
+ * line says it is no moment to play (gentle.js; never a later line, which comes while it plays), or it is not known to be an ordinary
+ * question (`plays` false: a made reel's `playful` in play.json). Else null. */
+export const youIn = (raw, plays = true) => (!plays || sad(`${raw?.title ?? ''} ${raw?.scenes?.[0]?.say ?? ''}`) || reelTrouble(raw) ? null : youAs(readYou(deviceStorage())));
+
+/** Reel `raw` as whoever is watching has it: the person it calls You is them. Every reel the site plays is read by this. */
+export const readReel = (raw, plays = true) => reelFromData(raw, { you: youIn(raw, plays) });
+
 /**
  * A reel ready to play: { name, reel, clipFor, durations, line, opens }. `source` is the
  * reel's JSON, as text or already read; `manifest` its recordings ({ clips: [...] } or null),
- * whose files are found under `audioBase`. What a page knows of a made reel besides its scenes
+ * whose files are found under `audioBase`; `plays` false keeps whoever is watching out of its pictures (youIn). What a page knows of a made reel besides its scenes
  * (its topic, and the drawings it was missing) may be put in `about`, for counting (count.js).
  */
-export function showOf(name, source, manifest, audioBase = '') {
+export function showOf(name, source, manifest, audioBase = '', plays = true) {
   const raw = typeof source === 'string' ? JSON.parse(source) : source;
-  const reel = reelFromData(raw);
+  const reel = readReel(raw, plays);
   const clipFor = clipLookup(manifest, audioBase);
   const durations = reel.scenes.map((s) => narrationMs(s, clipFor(s)));
   // the kind of picture the reel opens on, so the Play button can keep off a title's words
   const opens = raw.scenes[0]?.picture?.type ?? 'card';
   // and the title itself, so the player can stand Play under where its words end
   const opening = openingOf(raw);
-  return { name, reel, clipFor, durations, line: timeline(durations), opens, opening };
+  return { name, reel, clipFor, durations, line: timeline(durations), opens, opening, plays };
 }
 
 /**
@@ -98,6 +110,16 @@ export function lengthWords(ms) {
 }
 
 /**
+ * How long a reel is as somebody says it, for the key that plays it (player.js): "57 seconds", "1 minute", "90 seconds". Its clock
+ * beside that key gives the length to the second, and "Play 1 minute 3" read as if something were missing (24 Dec 2026).
+ */
+export function lengthSaid(ms) {
+  const s = Math.floor(ms / 1000), minutes = Math.round(s / 60);
+  if (s >= 75 && s < 105) return '90 seconds';
+  return s < 60 ? lengthWords(ms) : `${minutes} minute${minutes > 1 ? 's' : ''}`;
+}
+
+/**
  * Words that go on one line together, joined by no-break spaces, so a line of the wait never starts
  * with "it:" nor ends on "It", "12" or "Pixel" (round P2 on a phone: "Claude is writing / it: 3
  * scenes so far."). Two short words, 13 letters at most, as many as a line holds at the biggest
@@ -162,6 +184,19 @@ export function steadyReady(kept, readyIn, at) {
   const left = kept ? kept.seconds - (at - kept.at) / 1000 : Infinity;
   if (readyIn > 0 && readyIn < left) return { kept: { at, seconds: readyIn }, readyIn };
   return { kept, readyIn: kept && left > 0 ? Math.ceil(left) : 0 };
+}
+
+/**
+ * How long, in ms, before a reel's page asks again how far it has got: it has been in `state` for `waited` ms, and there is nothing of
+ * it to show yet where `bare`. Every second or two at first, as a reel is made in under a minute; then less and less often, though never
+ * not at all. A page left open on one that was long in coming asked every second for as long as it took, and with 47 in line each of
+ * their pages asked 900 times (24 Dec 2026). One being recorded may be playing already, and its next line must not come late.
+ */
+export function askAgainIn(state, waited = 0, bare = false) {
+  const minutes = waited / 60_000;
+  if (state === 'recording') return minutes < 10 ? 2000 : 5000;
+  if (minutes < 2) return state === 'unreachable' ? 4000 : state === 'writing' && bare ? 1000 : 2000;
+  return minutes < 10 ? 5000 : 15_000;
 }
 
 export function waitingFor(play, waited = 0, shown = 0) {
@@ -293,6 +328,15 @@ export const SOUND_KEPT = 'pixelreel-sound';
 
 /** What a reel says before Play while the sound is off, in place of the words that promise sound (INTRO): as long, so it takes the same room. */
 export const HUSHED = 'The sound is off. Use Next and Back any time.';
+
+/**
+ * Words before Play that end on what Next and Back do, in two: what comes first, and that. On the page of a reel somebody was
+ * sent, those two keys are not there until it plays (site.css), nor is that sentence. Others come whole, with nothing after them.
+ */
+export function beforeKeys(line) {
+  const at = line.search(/ Use[ \u00a0]Next and Back/);
+  return at < 0 ? [line, ''] : [line.slice(0, at), line.slice(at)];
+}
 
 /** Whether the sound was switched off, the last time it was switched. */
 export function soundKeptOff(storage) {

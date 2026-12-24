@@ -128,11 +128,11 @@ export async function reelMakers(env, { store, log = () => {}, client = null, fe
       const { createWriter, eitherWriter } = await import('./writer.mjs');
       const searches = searchesPerDay ? new SearchAllowance({ perDay: searchesPerDay, counter: counter('searches') }) : null;
       const hints = banked ? await writerHints(env, { bank: banked, asks, spend, counter, log }) : null;
-      writer = createWriter({ ...asks('writer'), model: env.PIXELREEL_TRY_MODEL || undefined, effort: env.PIXELREEL_TRY_EFFORT || undefined, pictures, log, searches, hints, onKept: (told) => refresh?.used(told) });
+      writer = createWriter({ ...asks('writer'), model: env.PIXELREEL_TRY_MODEL || undefined, effort: env.PIXELREEL_TRY_EFFORT || undefined, pictures, draws: Boolean(drawer), log, searches, hints, onKept: (told) => refresh?.used(told) });
       const claude = writer;
       // PIXELREEL_WRITER=openrouter:<model> has another writer, through OpenRouter, write what it may, and Claude the rest
       // and whatever it gives up (eitherWriter): only with PIXELREEL_OPENROUTER_KEY. Unset (or "claude"), Claude writes all.
-      const other = await otherWriter(env, { createWriter, pictures, log, fetch, searches, hints });
+      const other = await otherWriter(env, { createWriter, pictures, draws: Boolean(drawer), log, fetch, searches, hints });
       // PIXELREEL_FIRST=claude turns that round: Claude writes first, and the other what Claude gives up, a reel gone wrong
       const first = env.PIXELREEL_FIRST || null;
       if (first && first !== 'claude') log(`PIXELREEL_FIRST: "${first}" is not claude, so it does nothing`);
@@ -221,7 +221,7 @@ export async function writerHints(env, { bank, asks = () => ({}), spend = () => 
  * ones Claude's come out of (SearchAllowance), or none where nothing may be searched; `hints` the pictures Claude is told
  * fit a reel (writerHints), the same for a reel it hands over, which are not chosen again.
  */
-export async function otherWriter(env, { createWriter, pictures, log, fetch, searches = null, hints = null }) {
+export async function otherWriter(env, { createWriter, pictures, draws = false, log, fetch, searches = null, hints = null }) {
   const { openRouterClient, writerModel } = await import('./openrouter.mjs');
   let model;
   try {
@@ -254,5 +254,5 @@ export async function otherWriter(env, { createWriter, pictures, log, fetch, sea
   if (files) log(`photos and documents go to ${model}, a PDF as its words, read here (pdf.mjs), and to Claude where that cannot be done (PIXELREEL_FILES=claude gives them all to Claude)`);
   else log('Claude reads and writes every photo and document (PIXELREEL_FILES=claude)');
   const { readPdf } = files ? await import('./pdf.mjs') : {};
-  return createWriter({ client, model, effort: env.PIXELREEL_WRITER_EFFORT || undefined, pictures, log, handsOver: true, leaves: leaves.filter((topic) => TOPICS.includes(topic)), readPage, readPdf, searches, lookUp, hints });
+  return createWriter({ client, model, effort: env.PIXELREEL_WRITER_EFFORT || undefined, pictures, draws, log, handsOver: true, leaves: leaves.filter((topic) => TOPICS.includes(topic)), readPage, readPdf, searches, lookUp, hints });
 }

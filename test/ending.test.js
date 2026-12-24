@@ -20,7 +20,7 @@ import { privacyDoor, sitePage, tillWords } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { payOf, plansOf, Till, tillSettings } from '../service/till.mjs';
 import { ENDING_SAYS, lightOf, nameOf, webOf } from '../site/js/ending.js';
-import { factsOf, OWN_FACTS } from '../site/js/till.js';
+import { OWN_FACTS, payingSays, TILL_SAYS } from '../site/js/till.js';
 
 const BASE = 'https://reels.example';
 const DOOR = {
@@ -53,8 +53,32 @@ describe('what an ending may be', () => {
   it('a web address is shown bare, and only one that looks like one', () => {
     assert.equal(webOf(' https://Shop.example/ '), 'Shop.example');
     assert.equal(webOf('shop.example.org/our-bikes'), 'shop.example.org/our-bikes');
+    // as Instagram's, TikTok's, Etsy's and Facebook's own Share give them: refused, all of them, until 24 Dec 2026
+    for (const [shared, shown] of [
+      ['https://www.instagram.com/yourshop?igsh=MWx3ZmR5&utm_source=qr', 'www.instagram.com/yourshop'],
+      ['https://www.ebay.co.uk/str/yourshop?mkcid=16&mkevt=1&mkrid=711-127632-2357-0&ssspo=abc&sssrc=3418065&ssuid=abc&widget_ver=artemis&media=COPY', 'www.ebay.co.uk/str/yourshop'],
+      ['https://www.ebay.co.uk/sch/i.html?_nkw=teapot', 'www.ebay.co.uk/sch/i.html?_nkw=teapot'],
+      ['https://maps.app.goo.gl/AbCdEf123?g_st=ic', 'maps.app.goo.gl/AbCdEf123'],
+      ['https://linktr.ee/yourshop?ltsid=0a1b', 'linktr.ee/yourshop'],
+      ['https://www.depop.com/yourshop/?moduleOrigin=meet_the_seller', 'www.depop.com/yourshop'],
+      ['https://www.facebook.com/profile.php?id=100064&eav=AfZ1&paipv=0', 'www.facebook.com/profile.php?id=100064'],
+      ['https://www.gofundme.com/f/help-our-hall?attribution_id=sl:0a1b2c3d-4e5f&lang=en_GB&ts=1766580000&utm_campaign=man_sharesheet_dash&utm_medium=customer&utm_source=copy_link', 'www.gofundme.com/f/help-our-hall'],
+      ['https://www.eventbrite.co.uk/e/craft-fair-tickets-1234567890?aff=oddtdtcreator', 'www.eventbrite.co.uk/e/craft-fair-tickets-1234567890'],
+      ['https://www.eventbrite.com/e/fair-tickets-1234567890?discount=EARLY&aff=oddtdtcreator', 'www.eventbrite.com/e/fair-tickets-1234567890?discount=EARLY'],
+      ['yourshop.example/?aff=jo', 'yourshop.example/?aff=jo'],
+      ['yourshop.co.uk.', 'yourshop.co.uk'],
+      ['https://www.instagram.com/yourshop/?hl=en', 'www.instagram.com/yourshop'],
+      ['https://www.tiktok.com/@yourshop?_t=ZN-8&_r=1', 'www.tiktok.com/@yourshop'],
+      ['https://youtube.com/@yourshop?si=Ab_C-d', 'youtube.com/@yourshop'],
+      ['https://www.etsy.com/uk/shop/YourShop?ref=shop-header-name&listing_id=1', 'www.etsy.com/uk/shop/YourShop'],
+      ['https://www.facebook.com/profile.php?id=100012345678901&mibextid=ZbWKwL', 'www.facebook.com/profile.php?id=100012345678901'],
+      ['yourshop.example/?utm_source=ig&utm_medium=social', 'yourshop.example'],
+      ['yourshop.example/bikes#new', 'yourshop.example/bikes'],
+      ['yourshop.example/?p=12&fbclid=Iw', 'yourshop.example/?p=12']
+    ]) assert.deepEqual([webOf(shared), webOf(shown)], [shown, shown], 'and read once more, as it is kept, it is the same');
     assert.equal(webOf(''), null);
-    for (const odd of ['shop', 'javascript:alert(1)', 'a b.example', 'shop.example/<b>', `${'a'.repeat(60)}.example`, '-a.example']) assert.throws(() => webOf(odd), { message: ENDING_SAYS.web }, odd);
+    for (const odd of ['shop', 'javascript:alert(1)', 'a b.example', 'shop.example/<b>', 'shop.example/?a=<b>', 'shop.example/#/a', '?igsh=1', '-a.example']) assert.throws(() => webOf(odd), { message: ENDING_SAYS.web }, odd);
+    assert.throws(() => webOf(`${'a'.repeat(60)}.example`), { message: ENDING_SAYS.longWeb }, 'and one that is only too long is told so');
   });
 
   it('a logo is a small PNG, drawn afresh, so nothing hidden in it is kept, and known if it was made for the dark', async () => {
@@ -102,7 +126,9 @@ describe('what an ending may be', () => {
       await assert.rejects(look({ logo: LOGO }, 'a'));
     }
     reply = '{"fit": true}';
-    await assert.rejects(look({ logo: LOGO }, 'a'), /4 logos looked at today for one account already/);
+    await assert.rejects(look({ logo: LOGO }, 'a'), { message: ENDING_SAYS.today });
+    // and that is what they are told, not to try again in a minute, till midnight (24 Dec 2026)
+    await assert.rejects(new Endings({ db: new MemoryDb(), fit: look }).set('a', { name: 'Mill Lane', logo: LOGO }), { message: ENDING_SAYS.today });
     assert.equal(await look({ logo: LOGO }, 'b'), true, 'and one account uses up nobody else\'s');
     assert.equal(spent.length, 5);
     assert.equal(said[1], 'logo: looked at, not fit to show, so not taken; 1000 tokens in, 10 out (claude-haiku-5-5)');
@@ -150,20 +176,20 @@ describe('the plan that gives it', () => {
     assert.equal(till().ownOf({ pay: { plan: 'big' } }), true, 'and one sold before it was given');
     assert.equal(till().ownOf({ pay: { plan: 'small' } }), false);
     assert.deepEqual([till().page.own, till('big: Big, 20, £2, $3').page.own], [true, undefined]);
-    assert.deepEqual(factsOf({ reels: 20, price: '£2', own: true }).slice(1, 3), OWN_FACTS);
-    assert.ok(!factsOf({ reels: 20, price: '£2' }).some((line) => OWN_FACTS.includes(line)));
+    assert.deepEqual(payingSays({ reels: 20, price: '£2', own: true }).lines.slice(1, 3), OWN_FACTS);
+    assert.ok(!payingSays({ reels: 20, price: '£2' }).lines.some((line) => OWN_FACTS.includes(line)));
   });
 
   it('is on no page unless a plan has it', () => {
     const on = { sitekey: 'k', ways: [], signUp: true, free: null, till: { seller: { name: 'A Seller', email: 'help@example.org' }, from: ['£1'], plans: [{ id: 'small', name: 'Small', reels: 3, price: '£1', own: false }] } }, own = { ...on, till: { ...on.till, own: true } };
     const page = (name, door) => sitePage(name, BASE, { values: { here: 'on' }, door });
-    for (const door of [null, on, own]) assert.doesNotMatch(page('home', door), /own-end|Your ending|\{\{/);
-    assert.doesNotMatch(page('you', on), /own-end|Your ending|\{\{/);
+    for (const door of [null, on, own]) assert.doesNotMatch(page('home', door), /own-end|Your name and logo|\{\{/);
+    assert.doesNotMatch(page('you', on), /own-end|Your name and logo|\{\{/);
     assert.match(page('you', own), /id="own-end-key"/);   // on their account's own page
     assert.doesNotMatch(page('you', own), /\{\{/);
     assert.doesNotMatch(privacyDoor(on).nobody + tillWords(on.till).payterms, /own ending|own name/);
-    assert.match(privacyDoor(own).nobody, /its name, web address and logo, until you take them off or close your account/);
-    assert.match(tillWords(own.till).payterms, /Only give a name and a logo that are yours to use/);
+    assert.match(privacyDoor(own).nobody, /its name, web address and logo, until you take them off or delete your account/);
+    assert.match(tillWords(own.till).payterms, /If your reels end with your own name, only give a name and a logo that are yours to use/);
   });
 });
 
@@ -249,8 +275,9 @@ describe('a member\'s reels, on the website', () => {
   const MINE = { name: 'Mill Lane Bikes', web: 'https://mill.example/', logo: LOGO };
 
   it('are given only to whoever pays for them', async () => {
-    for (const who of [await person({ signedIn: false }), await person()]) {
-      assert.deepEqual([(await who.end()).status, (await who.end(MINE)).status], [403, 403]);
+    // signed out on another device, somebody who pays for it was told "Your plan does not have this." (24 Dec 2026)
+    for (const [who, status, error] of [[await person({ signedIn: false }), 401, TILL_SAYS.out], [await person(), 403, ENDING_SAYS.plan]]) {
+      for (const answer of [await who.end(), await who.end(MINE)]) assert.deepEqual([answer.status, answer.error], [status, error]);
       const { id } = await who.make('How do kettles work?');
       const { end, first } = await reels.status(id);
       assert.deepEqual([end, first], [undefined, undefined]);
@@ -264,6 +291,28 @@ describe('a member\'s reels, on the website', () => {
     fits = true;
     assert.deepEqual([refused.status, refused.error, (await jo.end()).name], [422, ENDING_SAYS.unfit, null]);
     assert.equal((await jo.end({ name: 'x', logo: 'A'.repeat(1_100_000) })).status, 413);
+  });
+
+  it('are still theirs to see and to take off once the plan has ended, and on no new reel', async () => {
+    const jo = await person({ member: true });
+    await jo.end(MINE);
+    members.delete(jo.id);
+    const kept = await jo.end();
+    assert.deepEqual([kept.status, kept.name, kept.web, Boolean(kept.logo), kept.over], [200, 'Mill Lane Bikes', 'mill.example', true, true]);
+    const { id } = await jo.make('How do kettles work?');
+    assert.equal(await filmOf(id), 'ends with Pixel Reel');
+    // to take off, all at once, and not to change
+    for (const given of [{ name: 'Another', web: '', logo: null }, { name: '', web: '' }, { name: '', web: '', logo: LOGO }]) assert.deepEqual([(await jo.end(given)).error, (await jo.end()).name], [ENDING_SAYS.plan, 'Mill Lane Bikes']);
+    const gone = await jo.end({ name: '', web: '', logo: null });
+    assert.deepEqual([gone.status, gone.name, gone.web, gone.logo, gone.over], [200, null, null, null, true]);
+    assert.equal(await door.db.get(`endings/${jo.id}`), null, 'nothing of it is kept');
+    assert.equal((await jo.end()).status, 403, 'and there is nothing to see');
+  });
+
+  it('are not said to be no part of their plan to somebody signed out on another device since', async () => {
+    const jo = await person({ member: true });
+    await door.accounts.signOut(jo.id);
+    assert.deepEqual([await jo.end(), await jo.end(MINE)], Array(2).fill({ status: 401, error: 'Sign in first.' }));
   });
 
   it('end with their name, address and logo, in the video, on the reel\'s page and on another website', async () => {
@@ -340,9 +389,9 @@ describe('a member\'s reels, on the website', () => {
     members.clear();
     const after = await jo.make('What is a spout for?');
     assert.equal(await filmOf(after.id), 'ends with Pixel Reel');
-    assert.equal((await jo.end()).status, 403);
     members.add(jo.id);
-    assert.equal((await jo.end()).name, 'Mill Lane Bikes', 'and it is there still if they come back');
+    const { name, over } = await jo.end();
+    assert.deepEqual([name, over], ['Mill Lane Bikes', undefined], 'and it is there still if they come back');
   });
 
   it('may have ours small under theirs, where the setting says so', async () => {

@@ -6,6 +6,7 @@
 // service/writer.mjs), and reads the same code on its side to check it (isPlace) and to guess for a request that says
 // nothing (guessPlace). Nothing here touches the page until it is asked, so Node can load it.
 import { ASK_FIRST, countedOff, mayCount } from './count.js';
+import { hears } from './onepress.js';
 import { deviceStorage } from './stored.js';
 import { ZONES } from './zones.js';
 
@@ -106,8 +107,27 @@ export function placeList() {
 /** Letters as they are compared when looking for a place: no capitals, no accents. */
 const plain = (words) => words.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
-/** Words as they are compared, a name's and what was typed alike: plain letters, "&" as "and", and one space for each run of anything else. */
-const tidyWords = (words) => plain(words).replaceAll('&', ' and ').replace(/[^a-z]+/g, ' ').trim();
+/** Words as they are compared, a name's and what was typed alike: plain letters of any alphabet, "&" as "and", and one space for each run of anything else. */
+const tidyWords = (words) => plain(words).replaceAll('&', ' and ').replace(/[^\p{L}]+/gu, ' ').trim();
+
+/** Every name a place is looked for by: its own, the one the list shows now (`shown`: a browser that translates the page changes it), and those in the visitor's languages (`own`, namesIn). */
+const namesOf = ({ name, shown = name, own = [] }) => [...new Set([name, shown, ...own])];
+
+/**
+ * What a place is called in each of `languages`, as a browser gives them, but for English, which the list is in: somebody
+ * who looks for Deutschland finds Germany (24 Dec 2026).
+ */
+export function namesIn(place, languages) {
+  if (!ZONES[place]) return [];
+  return [...new Set(languages.filter((language) => !/^en\b/i.test(language)).flatMap((language) => {
+    try { return [ownNames(language).of(place)]; } catch { return []; }
+  }))];
+}
+const inLanguage = new Map();
+const ownNames = (language) => {
+  if (!inLanguage.has(language)) inLanguage.set(language, new Intl.DisplayNames([language], { type: 'region' }));
+  return inLanguage.get(language);
+};
 
 /**
  * The ways a place may be typed: its name, code and other words, with an apostrophe as a gap ("d ivoire") or as nothing
@@ -115,9 +135,11 @@ const tidyWords = (words) => plain(words).replaceAll('&', ' and ').replace(/[^a-
  * "Côte d’Ivoire", as the list shows them, find their place: typed, their marks were looked for among names that had lost
  * theirs, and found nothing (odd-data hunt F5, 18 Dec 2026).
  */
-function waysOf({ place, name }) {
-  const words = `${name} ${place.replace('-', ' ')} ${(ALSO[place] ?? []).join(' ')}`;
-  const ways = [words.replace(/[’‘'`]/g, ' '), words.replace(/[’‘'`]/g, '')].map(tidyWords);
+function waysOf(one) {
+  const { place } = one, ways = namesOf(one).flatMap((name) => {
+    const words = `${name} ${place.replace('-', ' ')} ${(ALSO[place] ?? []).join(' ')}`;
+    return [words.replace(/[’‘'`]/g, ' '), words.replace(/[’‘'`]/g, '')].map(tidyWords);
+  });
   for (const way of [...ways]) if (/(^| )st( |$)/.test(way)) ways.push(way.replace(/(^| )st(?= |$)/g, '$1saint'));
   return ways;
 }
@@ -140,8 +162,8 @@ export function placeRank(one, typed) {
   if (!placeMatches(one, typed)) return 0;
   const looked = tidyWords(typed);
   if (!looked) return 1;
-  if ([one.place.replace('-', ' '), one.name, ...(ALSO[one.place] ?? [])].some((way) => tidyWords(way) === looked)) return 3;
-  return waysOf({ place: one.place, name: one.name }).some((way) => way.startsWith(looked)) ? 2 : 1;
+  if ([one.place.replace('-', ' '), ...namesOf(one), ...(ALSO[one.place] ?? [])].some((way) => tidyWords(way) === looked)) return 3;
+  return waysOf(one).some((way) => way.startsWith(looked)) ? 2 : 1;
 }
 
 /** The places of `list` (placeList) that match what was typed, the best first (placeRank), and those as good in the list's own order. */
@@ -160,8 +182,21 @@ export function placeLabel(place) {
   return `Your country: ${short}${name === short ? '' : `, ${name}`}. Change it`;
 }
 
-/** Shows where reels are made for on every button that opens the list (data-open="place"), and on the page (data-place). */
+/**
+ * What more reels cost, in the money of whoever is in `place`, wherever the page says it: each `[data-costs]` holds its prices by country
+ * (costSays, service/site.mjs) and is drawn at the first of them. Somewhere no plan is sold, only what is free is said.
+ */
+export function showCosts(place, said = document.querySelectorAll('[data-costs]')) {
+  for (const more of said) {
+    const price = JSON.parse(more.dataset.costs)[countryOf(place)];
+    more.hidden = !price;
+    if (price) more.querySelector('[data-cost]').textContent = price;
+  }
+}
+
+/** Shows where reels are made for on every button that opens the list (data-open="place"), on the page (data-place), and in what it says more reels cost. */
 function show(place) {
+  showCosts(place);
   const short = place === ANYWHERE ? 'Anywhere' : shortName(place);
   document.documentElement.dataset.place = place;
   for (const opener of document.querySelectorAll('[data-open="place"]')) {
@@ -187,6 +222,7 @@ export function startPlace() {
     shown = now;
     show(shown);
     mark();
+    dispatchEvent(new Event('place'));
   };
   addEventListener('storage', (e) => { if (e.key === PLACE || e.key === null) look(); });
   addEventListener('pageshow', (e) => { if (e.persisted) look(); });
@@ -207,6 +243,10 @@ export function startPlace() {
   // what matches is shown, the best first (placesFound), and the rest hidden where they stand; with nothing typed, every place in
   // the order of their names, Anywhere at the top
   const filter = () => {
+    for (const one of rows) {
+      one.shown = one.li.textContent;
+      if (find.value) one.own ??= namesIn(one.place, globalThis.navigator?.languages ?? []);
+    }
     const found = placesFound(rows, find.value), hits = new Set(found);
     for (const one of rows) one.li.hidden = !hits.has(one);
     const order = [...found, ...rows.filter((one) => !hits.has(one))].map((one) => one.li);
@@ -218,7 +258,7 @@ export function startPlace() {
     try { localStorage.setItem(PLACE, place); } catch { /* it lasts until the page is closed */ }
     show(place);
     mark();
-    dispatchEvent(new Event('place'));   // who reads may be somebody nearer there (voice.js)
+    dispatchEvent(new Event('place'));   // who reads may be somebody nearer there (voice.js), and what is sold there is another thing (till.js)
     dialog.close();
   };
   list.addEventListener('click', (e) => {
@@ -236,7 +276,7 @@ export function startPlace() {
   // a press on the dimmed page beside the panel closes it
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
   for (const opener of document.querySelectorAll('[data-open="place"]')) {
-    opener.addEventListener('click', () => {
+    hears(opener, () => {
       find.value = '';
       filter();
       mark();

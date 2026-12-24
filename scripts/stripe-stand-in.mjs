@@ -20,12 +20,16 @@ const TAKES = {
   'GET checkout/sessions/:id': ['expand*'],
   'GET subscriptions/:id': ['expand*'],
   'POST subscriptions/:id': [
-    'cancel_at_period_end', 'proration_behavior', 'payment_behavior', 'billing_cycle_anchor[type]', 'metadata*', 'items[0][id]', 'items[0][quantity]',
-    ...['currency', 'unit_amount', 'tax_behavior', 'product'].map((name) => `items[0][price_data][${name}]`), 'items[0][price_data][recurring][interval]'
+    'expand*', 'cancel_at_period_end', 'proration_behavior', 'payment_behavior', 'billing_cycle_anchor[type]', 'metadata*', 'items[0][id]', 'items[0][quantity]',
+    ...['currency', 'unit_amount', 'tax_behavior', 'product'].map((name) => `items[0][price_data][${name}]`), 'items[0][price_data][recurring][interval]',
+    'add_invoice_items[0][quantity]', ...['currency', 'unit_amount', 'tax_behavior', 'product'].map((name) => `add_invoice_items[0][price_data][${name}]`)
   ],
   'DELETE subscriptions/:id': [],
   'POST billing_portal/sessions': ['customer', 'return_url', 'flow_data[type]', 'flow_data[after_completion][type]', 'flow_data[after_completion][redirect][return_url]'],
-  'POST invoices/:id/pay': []
+  'GET invoices': ['subscription', 'status'],
+  'GET invoices/:id': ['expand*'],
+  'POST invoices/:id/pay': [],
+  'POST invoices/:id/void': []
 };
 
 const refusal = (status, type, code, message, more = {}) => ({ status, body: { error: { type, code, message, ...more } } });
@@ -41,6 +45,7 @@ const id = (kind) => `${kind}_${randomBytes(9).toString('hex')}`;
 export function pretendStripe({ secret = 'whsec_pretend', now = () => Date.now(), hook = null, host = 'http://localhost:0' } = {}) {
   const it = { switches: { adaptive: true, link: true }, sessions: new Map(), subs: new Map(), invoices: new Map(), customers: new Map(), products: new Map(), charges: [], asked: [], sent: [], fail: () => null, hook, host };
   const kept = new Map();   // what each Idempotency-Key was answered, and what was asked with it
+  const waiting = new Map();   // what paying an open invoice of a move does (yes)
   const seconds = () => Math.floor(now() / 1000);
 
   /** The same day next month, or its last day: as Stripe bills a month. */
@@ -61,22 +66,35 @@ export function pretendStripe({ secret = 'whsec_pretend', now = () => Date.now()
   }
   it.tell = tell;
 
-  /** Asks `customer`'s card for `amount`: whether it paid. A card is 'pays' or 'refused'. */
+  /** Asks `customer`'s card for `amount`: whether it paid. A card is 'pays', 'refused', 'asks', whose bank has its owner say yes first, where Stripe can ask them, or 'always', whose bank asks that of every month too. */
   function charge(customer, amount, currency, what) {
-    if (it.customers.get(customer).card !== 'pays') return false;
+    const { card } = it.customers.get(customer);
+    if (card === 'refused' || card === 'always' && what !== 'subscription_create') return false;   // bought on Stripe's own page, it asked there
     if (amount > 0) it.charges.push({ customer, amount, currency, what });
     return true;
   }
 
   const invoiceOf = (sub, amount, status, reason) => {
     const invoice = { id: id('in'), object: 'invoice', status, amount_due: amount, amount_paid: status === 'paid' ? amount : 0, currency: sub.currency, billing_reason: reason, customer: sub.customer, livemode: false, parent: { type: 'subscription_details', subscription_details: { subscription: sub.id, metadata: sub.metadata } } };
+    invoice.hosted_invoice_url = `${it.host}/bill/${invoice.id}`;
     it.invoices.set(invoice.id, invoice);
     sub.latest_invoice = invoice.id;
     return invoice;
   };
   const priceOf = (data) => ({ id: id('price'), object: 'price', currency: data.currency, unit_amount: Number(data.unit_amount), product: data.product, recurring: { interval: data.recurring.interval, interval_count: 1 } });
-  const shown = (sub, expand = []) => ({ ...structuredClone(sub), latest_invoice: Object.values(expand).includes('latest_invoice') ? structuredClone(it.invoices.get(sub.latest_invoice)) : sub.latest_invoice });
-
+  const LAST = { pays: '4242', refused: '0002', asks: '3155', always: '3184' };   // as Stripe's own practice cards end
+  const cardOf = (customer) => { const { card } = it.customers.get(customer); return { id: `pm_${card}`, object: 'payment_method', type: 'card', card: { brand: 'visa', last4: LAST[card] } }; };
+  const shown = (sub, expand = []) => {
+    const all = Object.values(expand), said = structuredClone(sub);
+    if (all.includes('latest_invoice')) said.latest_invoice = structuredClone(it.invoices.get(sub.latest_invoice));
+    if (all.includes('default_payment_method')) said.default_payment_method = cardOf(sub.customer);
+    return said;
+  };
+  /** A move waiting on a yes is let go of, and its invoice with it: as another is asked for, or its plan is stopped or ended (seen on Stripe's practice side, 24 Dec 2026). */
+  const letGo = (sub) => {
+    if (sub.pending_update) it.invoices.get(sub.latest_invoice).status = 'void';
+    sub.pending_update = null;
+  };
   /** What a request does, once its fields are known to be right: { status, body }. */
   function answer(what, about, given) {
     if (what === 'POST products') {
@@ -98,6 +116,7 @@ export function pretendStripe({ secret = 'whsec_pretend', now = () => Date.now()
       if (!it.customers.has(given.customer)) return refusal(400, 'invalid_request_error', 'resource_missing', 'No such customer');
       return { status: 200, body: { id: id('bps'), object: 'billing_portal.session', url: `${it.host}/portal/${given.customer}?back=${encodeURIComponent(given.return_url)}`, return_url: given.return_url, flow: given.flow_data ?? null } };
     }
+    if (what === 'GET invoices') return { status: 200, body: { object: 'list', has_more: false, data: [...it.invoices.values()].filter((one) => one.status === given.status && one.parent.subscription_details.subscription === given.subscription) } };
     const found = { checkout: it.sessions, subscriptions: it.subs, invoices: it.invoices }[what.split(/[ /]/)[1]].get(about);
     if (!found) return refusal(404, 'invalid_request_error', 'resource_missing', `No such ${what.split(/[ /]/)[1]}: '${about}'`);
     if (what.endsWith('sessions/:id')) {
@@ -108,17 +127,35 @@ export function pretendStripe({ secret = 'whsec_pretend', now = () => Date.now()
       if (found.status !== 'open') return refusal(400, 'invalid_request_error', null, `Only Checkout Sessions with a status in ["open"] can be expired. This Checkout Session has a status of ${found.status}.`);
       return { status: 200, body: Object.assign(found, { status: 'expired', url: null }) };
     }
+    if (what === 'GET invoices/:id') {
+      // why it was not paid, as its payment has it: a bank that asks first, or a card refused
+      const asks = ['asks', 'always'].includes(it.customers.get(found.customer).card), payment = { id: 'pi_of_it', object: 'payment_intent', ...(found.status === 'paid' ? { status: 'succeeded' } : asks ? { status: 'requires_action', payment_method: cardOf(found.customer).id } : { status: 'requires_payment_method', last_payment_error: { code: 'card_declined', payment_method: cardOf(found.customer) } }) };
+      return { status: 200, body: { ...found, payments: { object: 'list', data: [{ status: found.status, payment: { type: 'payment_intent', payment_intent: payment } }] } } };
+    }
     if (what.startsWith('GET subscriptions')) return { status: 200, body: shown(found, given.expand) };
     if (what.startsWith('DELETE')) {
       if (found.status === 'canceled') return refusal(404, 'invalid_request_error', 'resource_missing', `No such subscription: '${about}'`);
+      letGo(found);
       Object.assign(found, { status: 'canceled', ended_at: seconds(), canceled_at: seconds(), cancellation_details: { reason: 'cancellation_requested' } });
       later(() => tell('customer.subscription.deleted', shown(found)));
       return { status: 200, body: shown(found) };
     }
+    if (what.endsWith('/void')) {
+      if (found.status !== 'open') return refusal(400, 'invalid_request_error', null, 'You can only pass in open invoices. This invoice isn\'t open.');
+      found.status = 'void';
+      const sub = it.subs.get(found.parent.subscription_details.subscription);
+      if (waiting.delete(found.id)) sub.pending_update = null;
+      else if (sub.status === 'past_due') { sub.status = 'active'; later(() => tell('customer.subscription.updated', shown(sub))); }   // nothing is owed any more, as Stripe has it
+      return { status: 200, body: found };
+    }
     if (what.endsWith('/pay')) {
+      if (found.status === 'void') return refusal(400, 'invalid_request_error', null, 'Voided invoices cannot be paid.');
       if (found.status === 'paid') return refusal(400, 'invalid_request_error', 'invoice_already_paid', 'Invoice is already paid');
       const sub = it.subs.get(found.parent.subscription_details.subscription);
-      if (!charge(found.customer, found.amount_due, found.currency, found.billing_reason)) return refusal(402, 'card_error', 'card_declined', 'Your card was declined.', { decline_code: 'generic_decline' });
+      if (!charge(found.customer, found.amount_due, found.currency, found.billing_reason)) {
+        return it.customers.get(found.customer).card === 'always' ? refusal(402, 'card_error', 'invoice_payment_intent_requires_action', 'The invoice payment requires additional action.')
+          : refusal(402, 'card_error', 'card_declined', 'Your card was declined.', { decline_code: 'generic_decline' });
+      }
       Object.assign(found, { status: 'paid', amount_paid: found.amount_due });
       sub.status = 'active';
       later(() => tell('invoice.paid', found));
@@ -130,15 +167,32 @@ export function pretendStripe({ secret = 'whsec_pretend', now = () => Date.now()
       const item = found.items.data[0], price = priceOf(given.items[0].price_data);
       if (given.items[0].id !== item.id) return refusal(400, 'invalid_request_error', 'resource_missing', 'No such subscription item');
       if (price.currency !== found.currency) return refusal(400, 'invalid_request_error', null, 'The price\'s currency does not match the subscription\'s.');
-      // what is left of the month paid for is taken off the new one, which begins now
-      const left = Math.max(0, item.current_period_end - seconds()) / (item.current_period_end - item.current_period_start);
-      const due = price.unit_amount - Math.round(item.price.unit_amount * left);
-      if (!charge(found.customer, due, found.currency, 'subscription_update')) return refusal(402, 'card_error', 'card_declined', 'Your card was declined.', { decline_code: 'generic_decline' });
-      Object.assign(item, { price, current_period_start: seconds(), current_period_end: monthOn(seconds()) });
-      const invoice = invoiceOf(found, due, 'paid', 'subscription_update');
-      later(() => tell('invoice.paid', invoice));
+      // a new month from now at the new price, and the lines asked for beside it: what is left of the old one is ours to take off
+      if (given.proration_behavior !== 'none' || given.billing_cycle_anchor?.type !== 'now') return refusal(400, 'invalid_request_error', null, 'The stand-in moves a price only from now, with nothing worked out for it.');
+      const due = price.unit_amount + Object.values(given.add_invoice_items ?? {}).reduce((sum, line) => sum + Number(line.price_data.unit_amount) * Number(line.quantity), 0);
+      letGo(found);
+      const moves = (invoice) => {
+        Object.assign(item, { price, current_period_start: seconds(), current_period_end: monthOn(seconds()) });
+        Object.assign(found, { pending_update: null, cancel_at_period_end: given.cancel_at_period_end === 'true' });
+        Object.assign(found.metadata, given.metadata);
+        later(() => tell('invoice.paid', invoice));
+        later(() => tell('customer.subscription.updated', shown(found)));
+      };
+      const asks = ['asks', 'always'].includes(it.customers.get(found.customer).card);
+      if (asks && given.payment_behavior === 'error_if_incomplete') return refusal(402, 'card_error', 'subscription_payment_intent_requires_action', 'Payment for this subscription requires additional user action, but the requested payment behavior doesn\'t save the invoice or PaymentIntent.');
+      if (asks || !charge(found.customer, due, found.currency, 'subscription_update')) {
+        if (given.payment_behavior !== 'pending_if_incomplete') return refusal(402, 'card_error', 'card_declined', 'Your card was declined.', { decline_code: 'generic_decline' });
+        // the move waits, whole, until its invoice is paid on a page of its own (yes)
+        const invoice = invoiceOf(found, due, 'open', 'subscription_update');
+        found.pending_update = { expires_at: seconds() + 23 * 3600 };
+        waiting.set(invoice.id, () => moves(invoice));
+        return { status: 200, body: shown(found, given.expand) };
+      }
+      moves(invoiceOf(found, due, 'paid', 'subscription_update'));
+      return { status: 200, body: shown(found, given.expand) };
     }
     if (given.metadata) Object.assign(found.metadata, given.metadata);
+    if (given.cancel_at_period_end === 'true') letGo(found);
     if (given.cancel_at_period_end !== undefined) found.cancel_at_period_end = given.cancel_at_period_end === 'true';
     later(() => tell('customer.subscription.updated', shown(found)));
     return { status: 200, body: shown(found) };
@@ -201,6 +255,21 @@ export function pretendStripe({ secret = 'whsec_pretend', now = () => Date.now()
     return sub;
   };
 
+  /** On the page of open invoice `id`, its owner's bank asks, and they say yes: it is paid, and the move, or the month, it is for is theirs. Whether it could be. */
+  it.yes = (id) => {
+    const invoice = it.invoices.get(id);
+    if (invoice?.status !== 'open') return false;
+    it.charges.push({ customer: invoice.customer, amount: invoice.amount_due, currency: invoice.currency, what: invoice.billing_reason });
+    Object.assign(invoice, { status: 'paid', amount_paid: invoice.amount_due });
+    if (waiting.has(id)) waiting.get(id)();
+    else {
+      const sub = it.subs.get(invoice.parent.subscription_details.subscription);
+      later(() => tell('invoice.paid', invoice));
+      if (sub.status !== 'canceled') { sub.status = 'active'; later(() => tell('customer.subscription.updated', shown(sub))); }   // one that has ended is not begun again by it
+    }
+    return true;
+  };
+
   /** A month of `sub` ends: Stripe moves it on to the next with its invoice a draft, for an hour. Stopped, it is over. */
   it.monthEnds = async (sub) => {
     const item = sub.items.data[0];
@@ -229,7 +298,7 @@ export function pretendStripe({ secret = 'whsec_pretend', now = () => Date.now()
   return it;
 }
 
-/** Pretend Stripe `it`'s own pages, for a browser, on `port`: to pay on, with a card that pays or is refused, and to change the card on. */
+/** Pretend Stripe `it`'s own pages, for a browser, on `port`: to pay on, with a card that pays, is refused or whose bank asks, to say yes to that bank on, and to change the card on. */
 export function stripePages(it, port) {
   it.host = `http://localhost:${port}`;
   const page = (res, title, body) => res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(`<!doctype html><meta name="viewport" content="width=device-width"><title>${title}</title><body style="font:1.2rem sans-serif;margin:2rem;line-height:2"><h1 style="font-size:1.5rem">${title}</h1>${body}`);
@@ -240,14 +309,19 @@ export function stripePages(it, port) {
       const session = it.sessions.get(id), { price_data: data } = session.given.line_items[0];
       if (session.status !== 'open') { page(res, 'Stripe (stand-in)', '<p>This page is out of time, or paid.</p>'); return; }
       if (card && await it.pay(id, card)) { go(session.given.success_url.replace('{CHECKOUT_SESSION_ID}', id)); return; }
-      page(res, 'Stripe (stand-in)', `<p>${it.products.get(data.product).name}: ${(data.unit_amount / 100).toFixed(2)} ${data.currency} a month. No money is taken here.</p>${card ? '<p id="refused">Your card was declined.</p>' : ''}${link('pays', '?card=pays', 'Pay with a card that pays')}${link('refused-card', '?card=refused', 'Pay with a card that is refused')}${link('back', session.given.cancel_url, 'Back')}`);
+      page(res, 'Stripe (stand-in)', `<p>${it.products.get(data.product).name}: ${(data.unit_amount / 100).toFixed(2)} ${data.currency} a month. No money is taken here.</p>${card ? '<p id="refused">Your card was declined.</p>' : ''}${link('pays', '?card=pays', 'Pay with a card that pays')}${link('refused-card', '?card=refused', 'Pay with a card that is refused')}${link('asks', '?card=asks', 'Pay with a card whose bank asks first')}${link('back', session.given.cancel_url, 'Back')}`);
       return;
     }
     if (kind === 'portal' && it.customers.has(id)) {
       const customer = it.customers.get(id), back = asked.searchParams.get('back');
       if (card) { customer.card = card; go(back); return; }
       const same = `?back=${encodeURIComponent(back)}`;
-      page(res, 'Stripe (stand-in): your card', `<p>The card here ${customer.card === 'pays' ? 'pays' : 'is refused'}.</p>${link('pays', `${same}&card=pays`, 'Use a card that pays')}${link('refused-card', `${same}&card=refused`, 'Use a card that is refused')}${link('back', back, 'Back')}`);
+      page(res, 'Stripe (stand-in): your card', `<p>The card here ${{ pays: 'pays', refused: 'is refused', asks: 'has a bank that asks first', always: 'has a bank that asks every time' }[customer.card]}.</p>${link('pays', `${same}&card=pays`, 'Use a card that pays')}${link('refused-card', `${same}&card=refused`, 'Use a card that is refused')}${link('always', `${same}&card=always`, 'Use a card whose bank asks every time')}${link('back', back, 'Back')}`);
+      return;
+    }
+    if (kind === 'bill' && it.invoices.has(id)) {
+      const said = asked.searchParams.has('yes') && it.yes(id), bill = it.invoices.get(id);
+      page(res, 'Stripe (stand-in)', bill.status === 'open' ? `<p>Confirm ${(bill.amount_due / 100).toFixed(2)} ${bill.currency}. Your bank asks if it is you. No money is taken here.</p>${link('yes', '?yes=1', 'Confirm payment')}` : `<p id="bill">${said || bill.status === 'paid' ? 'Paid.' : 'This page is out of time.'}</p>`);
       return;
     }
     if (kind === 'month') {

@@ -78,13 +78,13 @@ describe('a link to a cartoon', () => {
     assert.match(page, /<meta property="og:image" content="https:\/\/reels\.example\/bank\/cartoon\/granny\.fights\.xylophone\.courtroom\.png">/);
     assert.match(page, /data-cartoon="granny\.fights\.xylophone\.courtroom"/);
     const plain = await (await fetch(`${at}/bank`)).text();
-    assert.match(plain, /<title>Picture bank - Pixel Reel<\/title>/, 'and the bank is as it was for whoever comes next');
+    assert.match(plain, /<title>Picture bank: mix up a silly cartoon - Pixel Reel<\/title>/, 'and the bank is as it was for whoever comes next');
     assert.match(plain, /data-cartoon="penguin\./);
   });
 
   it('opens the bank as usual where the address says nothing it knows, with none of it on the page', async () => {
     const page = await (await fetch(`${at}/bank?cartoon=${encodeURIComponent('<script>.eats.x.y')}`)).text();
-    assert.match(page, /<title>Picture bank - Pixel Reel<\/title>/);
+    assert.match(page, /<title>Picture bank: mix up a silly cartoon - Pixel Reel<\/title>/);
     assert.ok(!page.includes('.eats.x.y'));
   });
 

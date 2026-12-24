@@ -92,14 +92,27 @@ describe('the picture bank\'s page', () => {
     for (const query of ['honey', 'Honey jars', 'pot', 'jar of', 'HONEY-POTS']) assert.ok(found(hay, searchForms(query)), query);
     for (const query of ['oney', 'bee']) assert.equal(found(hay, searchForms(query)), false, query);
     assert.equal(found(hay, searchForms('  ')), true, 'nothing typed finds everything');
-    assert.deepEqual(searchForms('berries'), ['berries', 'berry', 'berri', 'berrie']);
+    assert.deepEqual(searchForms('berries'), ['berries', 'berry', 'berrie']);
     assert.equal(nameWords('honey-jar'), 'Honey jar');
+  });
+
+  it('finds one of what was asked for by its whole name, and never everything that begins as it does', () => {
+    // "bees" found 507 pictures, beagles and bears among them, and "bee" 40: the "be" of it was looked for at the start of every word (24 Dec 2026)
+    const things = [['bee', 'a honey bee', []], ['beagle', 'a beagle', ['a dog to be walked']], ['bear', 'a bear', []], ['beehive', 'a hive', ['where bees live']], ['toe', 'a big toe', []], ['toad', 'a toad', ['good to hold']], ['bus', 'a red bus', []], ['butter', 'a pat of butter', []], ['business-card', 'a business card', []], ['knife', 'a knife', []], ['potato', 'a potato', []], ['box', 'a box', []], ['pie', 'a pie', []], ['pig', 'a pig', []], ['glass', 'a glass', []]];
+    const finds = (query) => things.filter((thing) => found(hayOf(thing), searchForms(query))).map(([name]) => name);
+    assert.deepEqual(Object.fromEntries(['bees', 'bee', 'be', 'toes', 'bus', 'buses', 'knives', 'potatoes', 'boxes', 'pies', 'glasses'].map((query) => [query, finds(query).join(' ')])), {
+      bees: 'bee beehive', bee: 'bee beehive', be: 'bee beagle bear beehive', toes: 'toe', bus: 'bus business-card', buses: 'bus', knives: 'knife', potatoes: 'potato', boxes: 'box', pies: 'pie', glasses: 'glass'
+    });
+    // and in the bank itself, whatever is drawn next
+    const bank = readShelf().groups.flatMap((group) => group.things).map((thing) => [thing[0], hayOf(thing)]), count = (query) => { const forms = searchForms(query); return bank.filter(([, hay]) => found(hay, forms)).length; };
+    for (const [many, single] of [['bees', 'bee'], ['toes', 'toe'], ['pies', 'pie'], ['shoes', 'shoe'], ['trees', 'tree']]) assert.ok(count(many) > 0 && count(many) <= count(single), `${many}: ${count(many)}, ${single}: ${count(single)}`);
   });
 
   it('gives what a search is called first: a cat before a cat flap, and both before what only mentions one', () => {
     const things = [['black-cat', 'a black cat', []], ['caterpillar', 'a caterpillar', []], ['cat-flap', 'a cat flap', []], ['mouse', 'a mouse', ['what a cat chases']], ['cat', 'a cat', ['kitty']], ['dog', 'a dog', []]];
-    const forms = searchForms('cats'), order = things.map((thing) => [thing[0], fits(thing[0], hayOf(thing), forms)]).filter(([, fit]) => fit !== null).sort((a, b) => a[1] - b[1]).map(([name]) => name);
-    assert.deepEqual(order, ['cat', 'black-cat', 'cat-flap', 'caterpillar', 'mouse']);
+    const orderOf = (query) => { const forms = searchForms(query); return things.map((thing) => [thing[0], fits(thing[0], hayOf(thing), forms)]).filter(([, fit]) => fit !== null).sort((a, b) => a[1] - b[1]).map(([name]) => name); };
+    assert.deepEqual(orderOf('cat'), ['cat', 'black-cat', 'cat-flap', 'caterpillar', 'mouse']);
+    assert.deepEqual(orderOf('cats'), ['cat', 'black-cat', 'cat-flap', 'mouse']);
   });
 
   it('carries its own script and style, and no other page does', () => {

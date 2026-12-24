@@ -950,7 +950,7 @@ const PART = {
   veil(b) {
     if (b.faceLetters === 'F') return;   // round an outline's pale head, it is only a fringe of black and white
     for (const i of range(b.top, b.firstTop + 4)) {
-      const [l, r] = span(b.rows[i], 'SkRHCFw');
+      const [l, r] = span(b.rows[i], 'SkRHCFwXx');   // X and x: what somebody has on their head already (site/js/looks.js)
       put(b, i, l - 1, 'w', '.'); put(b, i, r + 1, 'w', '.');
     }
   },
@@ -3719,12 +3719,12 @@ const ROOM = 2;
 
 const dressedRows = new Map();
 
-/** A person's rows as they look in what they wear: the clothes added, and their hat on. Kept once made. */
-export function personRows(name, wears = null) {
-  const key = `${name} ${wears}`;
+/** A person's rows as they look in what they wear: the clothes added, and their hat on, over their own rows or `bare` ones as big. Kept once made. */
+export function personRows(name, wears = null, bare = PEOPLE[name].rows) {
+  const key = `${name} ${wears}${bare === PEOPLE[name].rows ? '' : ` ${bare.join()}`}`;
   if (dressedRows.has(key)) return dressedRows.get(key);
   const outfit = outfitOn(name, wears);
-  const own = PEOPLE[name].rows, wide = own[0].length + 2 * ROOM;
+  const own = bare, wide = own[0].length + 2 * ROOM;
   let rows = [...Array.from({ length: ROOM }, () => '.'.repeat(wide)), ...own.map((r) => '.'.repeat(ROOM) + r + '.'.repeat(ROOM))].map((r) => [...r]);
   const b = { ...bodyOf(rows), o: outfit };
   for (const part of PARTS) if (outfit?.add?.includes(part)) PART[part](b, outfit);

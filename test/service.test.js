@@ -1,20 +1,22 @@
 import assert from 'node:assert/strict';
+import { request } from 'node:http';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
+import { Linter } from 'eslint';
 import { createBank, keptBank, shrunk, STAND_IN } from '../service/bank.mjs';
 import { campaignDays, CLAUDE_ADDRESSES, dayFullSays, inRanges, LIMITS, limitProblems, limitSet, peterMs, RateLimit, reelMs, SearchAllowance, slipProblems } from '../service/limits.mjs';
 import { ONLY } from '../src/library.js';
 import { createMcpServer, EXAMPLE_REEL, EXAMPLE_STAGE_REEL, formatGuide, playerHtml, reelId, toolList } from '../service/mcp.mjs';
 import { promptList, promptMessages } from '../service/prompts.mjs';
-import { BusyError, byAccent, CRITIC_WAIT, isId, languageName, NARRATORS, newId, Reels, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
+import { BusyError, byAccent, CRITIC_WAIT, GOING, GOING_AGAIN_MS, isId, languageName, NARRATORS, newId, Reels, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
 import { reelFromData } from '../src/format.js';
 import { ICON_NAMES } from '../src/pictures.js';
 import { DRAWN_MAX, PLACE_SIZE, PLACES } from '../src/stage.js';
-import { markdownHtml, robotsTxt, SITE_PAGES, SITE_POLICY } from '../service/site.mjs';
-import { bareCss, codeVersion, staticFile } from '../service/static.mjs';
+import { markdownHtml, robotsTxt, SITE_PAGES, SITE_POLICY, WATCH } from '../service/site.mjs';
+import { bareCss, bareJs, codeVersion, staticFile } from '../service/static.mjs';
 import { checkKey, DiskStore, S3Store, signRequest } from '../service/store.mjs';
 import { fakeS3 } from './fake-s3.js';
 import { INTRO, QUIET_INTRO, ReelError } from '../src/reel.js';
@@ -68,7 +70,7 @@ const thriftyRecord = (recorded = []) => async (dir) => {
  * them over: the recording is in the folder, then onLine is told of it. `hold()` in the
  * returned pair resolves when it is waiting; `letGo()` lets it record the next line (or finish).
  */
-function steppedRecord(seconds = 6) {
+function steppedRecord(seconds = 6, saidIn = () => null) {
   const held = [];
   let arrived = () => {};
   const hold = () => new Promise((ok) => { held.push(ok); arrived(); });
@@ -82,7 +84,7 @@ function steppedRecord(seconds = 6) {
     const clips = [];
     for (const [i, scene] of reel.scenes.entries()) {
       await hold();
-      const clip = { text: scene.say ?? scene.caption, file: `${createHash('sha256').update(scene.say ?? scene.caption).digest('hex').slice(0, 16)}.mp3`, seconds };
+      const clip = { text: scene.say ?? scene.caption, file: `${createHash('sha256').update(scene.say ?? scene.caption).digest('hex').slice(0, 16)}.mp3`, seconds, ...(saidIn(scene.say) ? { said: saidIn(scene.say) } : {}) };
       writeFileSync(join(dir, 'audio', clip.file), `said: ${clip.text}`);
       clips.push(clip);
       onLine(i + 1, reel.scenes.length, clip);
@@ -474,6 +476,20 @@ describe('the reels service', () => {
     assert.equal(new Reels({ store, record, video: fakeVideo }).firstLineIn({ state: 'recording', since: clock }), null, 'with none gone before, none is said');
   });
 
+  it('times each picture by when its words are said, where the voice says so, from the first line played', async () => {
+    const say = 'Warm the pot, then the cups, and milk.', said = [0, 0.3, 0.5, 2.9, 3.2, 3.4, 5.1, 5.3];   // "cups" at 3.4: they linger over the pot
+    const { record, letGo } = steppedRecord(8, (line) => (line === say ? said : null)), reels = new Reels({ store: freshStore(), record, video: fakeVideo });
+    const { id } = await reels.create({ ...tea, scenes: [{ title: 'Pot', caption: 'Warm it.', say, picture: { type: 'list', items: ['The pot', 'The cups', 'The milk'] } }, tea.scenes[1]] });
+    await letGo();
+    while ((await reels.status(id)).recorded !== 1) await new Promise((ok) => setImmediate(ok));
+    const times = ({ picture: p }) => p.items.map((_, i) => p.times?.[i] ?? p.start + i * p.every), wanted = [0.3, 3.2, 5.1];
+    const near = (scene, when) => times(scene).forEach((t, i) => assert.ok(Math.abs(t - wanted[i]) < 0.11, `${when}: ${times(scene)}`));
+    near((await reels.early(id)).reel.scenes[0], 'while the rest is read');
+    await letGo(); await letGo();
+    await reels.idle();
+    near((await reels.reel(id)).scenes[0], 'once it is ready');
+  });
+
   it('has each line ready to play as soon as it is recorded, and says when a player may start', async () => {
     let clock = Date.parse('2026-11-22T10:00:00Z');
     const { record, letGo } = steppedRecord(6), store = freshStore();
@@ -529,6 +545,63 @@ describe('the reels service', () => {
     for (let i = 0; i < 2; i++) await letGo();
     await reels.idle();
     assert.deepEqual(await store.list(`reels/${id}`), [], 'the lines recorded after it was deleted are not kept');
+  });
+
+  describe('a reel deleted during a deploy, through the new copy of the service, while the old one is at work on it', () => {
+    /** Two copies on one store: the old one's video, or its next line, is held until `letGo`. */
+    const during = async (held) => {
+      const store = freshStore(), stepped = steppedRecord();
+      let drawn, begun;
+      const drawing = new Promise((ok) => { begun = ok; }), hold = new Promise((ok) => { drawn = ok; });
+      const old = new Reels({ store, record: held === 'video' ? fakeRecord : stepped.record, video: async (...all) => { begun(); await hold; return fakeVideo(...all); } });
+      const fresh = new Reels({ store, record: fakeRecord, video: fakeVideo });
+      const { id } = await old.create(tea);
+      if (held === 'video') await drawing;
+      else {
+        await stepped.letGo();
+        while (!(await old.status(id))?.recorded) await new Promise((ok) => setImmediate(ok));
+      }
+      const letGo = async () => {
+        drawn();
+        if (held !== 'video') for (let i = 0; i < 2; i++) await stepped.letGo();
+        await old.idle();
+      };
+      return { store, old, fresh, id, letGo };
+    };
+
+    for (const held of ['video', 'line']) {
+      it(`leaves nothing of it in the store, where its ${held} was in hand`, async () => {
+        const { store, fresh, id, letGo } = await during(held);
+        assert.equal(await fresh.remove(id), true);
+        await letGo();
+        assert.deepEqual(await store.list(`reels/${id}`), [], 'its maker was told that it had gone');
+        assert.deepEqual(await store.list(`making/${id}`), []);
+      });
+    }
+
+    it('takes away a status the old copy was writing at that very moment, once that copy has gone', async () => {
+      const { store, old, fresh, id, letGo } = await during('video');
+      let gone;
+      const waking = fresh.wake(new Promise((ok) => { gone = ok; })), status = await old.status(id);
+      await fresh.remove(id);
+      await old.save(status);   // read before the delete, and written after it
+      await letGo();
+      gone();
+      assert.deepEqual(await waking, { queued: 0, failed: 0 });
+      assert.deepEqual([await store.list(`reels/${id}`), await store.list(`making/${id}`)], [[], []]);
+    });
+
+    it('leaves every other reel as it is, and the old copy finishes one that nobody deleted', async () => {
+      const { store, fresh, id, letGo } = await during('video');
+      const other = await fresh.create(tea);
+      await fresh.idle();
+      await fresh.remove(other.id);
+      await letGo();
+      await fresh.wake(0);
+      assert.equal((await fresh.status(id)).video, 'ready');
+      assert.ok(await store.get(`reels/${id}/video.mp4`));
+      assert.deepEqual(await store.list(`reels/${other.id}`), []);
+    });
   });
 
   it('records a reel in another language when that language is switched on, and only then', async () => {
@@ -588,10 +661,14 @@ describe('the reels service', () => {
     };
     const reels = new Reels({ store: freshStore(), record, video: fakeVideo, narrators: SPEECHIFY_NARRATORS, usual: 'imogen', languages: ['french'] });
     assert.equal(reels.usual, 'imogen');
+    // each is recorded before the next is asked for: side by side, they reach the recorder in any order
     const usual = await reels.create(tea);
+    await reels.idle();
     assert.equal(usual.narrator, 'imogen', 'Imogen reads when nobody chooses, and the reel says so');
     assert.equal((await reels.create(tea, { narrator: 'benjamin' })).narrator, 'benjamin');
+    await reels.idle();
     assert.equal((await reels.create(tea, { narrator: 'peter' })).narrator, undefined, 'Peter, chosen by name');
+    await reels.idle();
     assert.equal((await reels.create(tea, { language: 'french' })).narrator, undefined, 'Speechify reads English here: Peter reads French');
     await assert.rejects(reels.create(tea, { narrator: 'anna' }),
       (err) => err instanceof ReelError && err.problems[0] === 'narrator: the narrators here are Imogen, Peter, Hugh, Benjamin, Beatrice, Edmund, Wren, Harper, Dominic, Lexi, Wyatt, Claudette, Catriona, Hamish, Senga, Linda, Kim, Mihika, Rohit, Elijah, Isabelle, Augustin, Katharina, Benedikt, Ines, Unai, Gabi, Fidel, Rosanna, Salvatore, Leticia, Thiago, Madalena, Gaspar, Merel, Wout, Iga, Kajetan, Ebba, Arvid, Vasilisa, Vladimir, Aseel, Ismail, Zeynep, Mustafa, Tsumugi, Saku, Yunseul, Doyun, Thoa, Trinh, Mayumi, Bayani, not "anna". Leave it out for Imogen.');
@@ -774,6 +851,56 @@ describe('the reels service', () => {
     reels.picture = async () => { assert.equal(await reels.remove(ready.id), true); return new Uint8Array([1]); };
     await reels.card(ready.id);
     assert.deepEqual(await store.list(`reels/${ready.id}`), []);
+  });
+
+  it('deletes all of a reel, even when the store will not give one file up just then, or the service stops half way', async (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    const store = freshStore(), said = [], remove = store.remove.bind(store);
+    let stuck = '';
+    store.remove = async (key) => {
+      if (stuck && key.startsWith('reels/') && !key.endsWith(stuck)) {   // all but one of its files go, as a bucket's do
+        for (const each of await store.list(key)) if (!each.endsWith(stuck)) await remove(each);
+        if ((await store.list(key)).length) throw new Error('slow down');
+        return;
+      }
+      if (stuck && key.endsWith(stuck)) throw new Error('slow down');
+      await remove(key);
+    };
+    const reels = new Reels({ store, record: fakeRecord, video: fakeVideo, log: (l) => said.push(l) });
+    const make = async () => { const { id } = await reels.create(tea); await reels.idle(); await store.put(`reels/${id}/video.mp4`, 'x'); return id; };
+
+    // one file will not go: the reel is gone for everybody at once all the same, and that file when it is asked for again
+    const id = await make();
+    stuck = 'video.mp4';
+    assert.equal(await reels.remove(id), true);
+    assert.equal(await reels.status(id), null, 'nobody can open it');
+    assert.deepEqual(await store.list(`reels/${id}`), [`reels/${id}/video.mp4`]);
+    assert.deepEqual(await store.list(GOING), [`${GOING}/${id}`], 'and the store itself says there is more to do');
+    assert.ok(said.some((l) => l.startsWith(`${id}: deleted, but not all of it`)));
+    stuck = '';
+    t.mock.timers.tick(GOING_AGAIN_MS);
+    while ((await store.list(GOING)).length) await new Promise((ok) => setImmediate(ok));
+    assert.deepEqual(await store.list(`reels/${id}`), [], 'nothing of it is left');
+
+    // the service stops before that: the next copy finishes it, its status too, if that was what would not go
+    for (const file of ['video.mp4', 'status.json']) {
+      const next = await make();
+      stuck = file;
+      assert.equal(await reels.remove(next), true);
+      stuck = '';
+      const after = new Reels({ store, record: fakeRecord, video: fakeVideo });
+      await after.wake(Promise.resolve());
+      assert.deepEqual([await store.list(`reels/${next}`), await store.list(GOING), await after.status(next)], [[], [], null], file);
+    }
+
+    // where not even its mark can be put, nothing is begun, and whoever asked may ask again
+    const last = await make(), put = store.put.bind(store);
+    store.put = async (key, bytes) => { if (key.startsWith(GOING)) throw new Error('slow down'); await put(key, bytes); };
+    await assert.rejects(reels.remove(last), /slow down/);
+    assert.equal((await reels.status(last)).state, 'ready');
+    store.put = put;
+    assert.equal(await reels.remove(last), true);
+    assert.deepEqual(await store.list(`reels/${last}`), []);
   });
 
   it('carries on after a restart with the jobs that were waiting', async () => {
@@ -1382,7 +1509,9 @@ describe('a reel\'s pictures from the picture bank', () => {
     const scene = (await both.reel(first.id)).scenes[0].picture;
     assert.deepEqual([scene.things[0].is, scene.place, seen, ids], ['kettle', 'kitchen', ['kettle'], [first.id]], 'the critic looks at the reel as it will play');
 
-    for (const others of [{ critic: () => new Promise(() => {}), wait: () => Promise.resolve() }, { critic: async () => { throw new Error('no answer'); } }, {}]) {
+    // the wait is a short one, not none: with none, on a busy machine, it was over before the picture had been put right
+    const soon = () => new Promise((ok) => setTimeout(ok, 200));
+    for (const others of [{ critic: () => new Promise(() => {}), wait: soon }, { critic: async () => { throw new Error('no answer'); } }, {}]) {
       const { reels } = service({ 'tea-bag': teaBag }, { swapper, ...others }), made = await reels.create(honey);
       await reels.idle();
       assert.equal((await reels.reel(made.id)).scenes[0].picture.things[0].is, 'kettle', Object.keys(others).join());
@@ -1911,6 +2040,7 @@ describe('the service over HTTP', async () => {
       assert.ok(t.name.length <= 64);
     }
     assert.equal(tools.find((t) => t.name === 'delete_reel').annotations.destructiveHint, true);
+    assert.match(tools.find((t) => t.name === 'delete_reel').description, /only in the chat where the reel was made, and it can be deleted there\./, 'a Claude with no key never calls it, so it says where to go before it is called');
     const guide = words(await client.callTool({ name: 'reel_format', arguments: {} }));
     assert.match(guide, /Icons, by what they are about:\n- Paperwork and money: letter, document, money, card, bank/);
     for (const name of ICON_NAMES) assert.match(guide, new RegExp(`[ ,]${name}[,.]`), `the guide offers ${name}`);
@@ -2016,8 +2146,10 @@ describe('the service over HTTP', async () => {
     assert.deepEqual(limitProblems(reelFromData(timetable), timetable), [], 'and a reel with one is within the limits here');
   });
 
-  it('makes a reel, shows it, makes its video and deletes it', async () => {
+  it('makes a reel, shows it, makes its video and deletes it', async (t) => {
     const client = await connect();
+    reels.momentOf = async () => 'ordinary';   // nobody's trouble, so its link is drawn with its own name and picture (mayName, moment.mjs)
+    t.after(() => { reels.momentOf = null; });
     const made = await client.callTool({ name: 'make_reel', arguments: tea });
     assert.equal(made.isError, undefined);
     const { id, watch } = made.structuredContent;
@@ -2040,7 +2172,7 @@ describe('the service over HTTP', async () => {
     assert.equal(page.status, 200);
     assert.equal(page.headers.get('content-security-policy'), SITE_POLICY, "a reel's page loads only the service's own files");
     assert.equal(page.headers.get('cache-control'), 'no-store');
-    assert.match(html, /<title>Tea - Pixel Reel<\/title>/);
+    assert.match(html, /<title>Pixel Reel<\/title>/);
     assert.match(html, new RegExp(`<div class="wrap watch-in" id="watch" data-watch="${id}" data-state="ready" data-here="off" data-mic="off">`), 'the player on the page asks the service for this reel, and the page says it is made, so it keeps no room for the words of one still being made');
     assert.match(waitingHtml, /id="watch" data-watch="[A-Za-z0-9_-]{22}" data-state="(writing|queued|recording)"/, 'which one still being made does');
     assert.match(html, new RegExp(`<meta property="og:image" content="https://reels\\.example/r/${id}/card\\.png">`), 'a link sent in a message shows the reel\'s own picture');
@@ -2075,7 +2207,7 @@ describe('the service over HTTP', async () => {
     for (const wrong of [undefined, '', 'x'.repeat(32)]) {
       const refused = await client.callTool({ name: 'delete_reel', arguments: { id, key: wrong } });
       assert.equal(refused.isError, true);
-      assert.match(words(refused), /^Only whoever made "Tea" can delete it, with the key make_reel gave them, and that is not it\.$/);
+      assert.match(words(refused), /^Only whoever made "Tea" can delete it, with the key make_reel gave them, and that is not it\. It has not been deleted\. The key is only in the chat where the reel was made, .* Your reels .* hello@pixelreel\.pro\.$/);
     }
     assert.equal((await fetch(`${local}/r/${id}`)).status, 200, 'and it is still there');
     assert.match(words(await client.callTool({ name: 'delete_reel', arguments: { id, key } })), /^Deleted\./);
@@ -2090,7 +2222,7 @@ describe('the service over HTTP', async () => {
     const html = await page.text();
     assert.equal(page.status, 200);
     assert.equal(page.headers.get('content-security-policy'), SITE_POLICY);
-    assert.match(html, /<title>How to read your gas meter - Pixel Reel<\/title>/);
+    assert.match(html, /<title>How to read your gas meter: a short cartoon - Pixel Reel<\/title>/);
     assert.match(html, /<meta property="og:image" content="https:\/\/reels\.example\/watch\/gas-meter\/card\.png">/);
     assert.equal((await fetch(`${local}/watch/gas-meter`, { headers: { 'if-none-match': page.headers.get('etag') } })).status, 304);
     const card = await fetch(`${local}/watch/gas-meter/card.png`);
@@ -2173,8 +2305,7 @@ describe('the service over HTTP', async () => {
     assert.match(words(got), /^"How a volcano works" is one of Pixel Reel's own examples, at https:\/\/reels\.example\/watch\/volcano\. It cannot be changed, but its scenes can start a new reel: send them to make_reel with your changes \(without "improves"\):\n\{/);
     assert.equal(got.structuredContent.example, 'volcano', 'by which the player in the chat finds it');
     assert.equal(got.structuredContent.reel.scenes.length, JSON.parse(readFileSync(new URL('../reels/volcano/reel.json', import.meta.url), 'utf8')).scenes.length);
-    const made = await client.callTool({ name: 'make_reel', arguments: got.structuredContent.reel });
-    assert.equal(made.isError, undefined, 'and they make a reel as they are');
+    assert.equal((await client.callTool({ name: 'get_reel', arguments: { id: '(https://reels.example/watch/volcano).' } })).structuredContent.example, 'volcano', 'as it stands in a sentence');
     assert.equal((await client.callTool({ name: 'get_reel', arguments: { id: 'https://reels.example/watch/nothing-here' } })).isError, true, 'a page that is not an example is no reel');
     const video = await client.callTool({ name: 'get_reel_video', arguments: { id: 'https://reels.example/watch/volcano' } });
     assert.equal(video.isError, true);
@@ -2194,6 +2325,48 @@ describe('the service over HTTP', async () => {
     await client.close();
   });
 
+  it('makes a reel of every example as it gives it to Claude, with every picture in it: six of them were plain cards, as only an example had them (24 Dec 2026)', async () => {
+    const store = freshStore(), bank = createBank(), mine = new Reels({ store, record: fakeRecord, video: fakeVideo, picture: fakePicture, bank: keptBank(store, bank), maxQueue: 100 });
+    const other = createService({ reels: mine, baseUrl: 'https://reels.example', limits });
+    await new Promise((ok) => other.listen(0, '127.0.0.1', ok));
+    const client = new Client({ name: 'test', version: '1' });
+    try {
+      await client.connect(new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${other.address().port}/mcp`)));
+      for (const name of WATCH) {
+        const got = await client.callTool({ name: 'get_reel', arguments: { id: `https://reels.example/watch/${name}` } });
+        assert.equal(got.structuredContent.reel.drawings, undefined, 'the pictures it carries are not what Claude writes');
+        if (JSON.stringify(got.structuredContent.reel).length > MAX_BODY * 0.9) continue;   // each scene drawn whole, as the hard ones are: more than anybody can send
+        const made = await client.callTool({ name: 'make_reel', arguments: got.structuredContent.reel });
+        assert.equal(made.isError, undefined, `${name}: ${words(made)}`);
+        const { drawings = {} } = await mine.written(made.structuredContent.id), own = JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8')).drawings ?? {};
+        for (const [drawn, { rows }] of Object.entries(drawings)) assert.notDeepEqual(rows, STAND_IN.rows, `${name}: ${drawn} has a picture, not a plain card`);
+        const said = JSON.stringify(got.structuredContent.reel.scenes);
+        for (const drawn of Object.keys(own).filter((one) => said.includes(`:"${one}"`) && !bank.find(one) && !bank.findPlace(one))) assert.deepEqual(drawings[drawn]?.rows, own[drawn].rows, `${name}: ${drawn} is the example's own`);
+      }
+      await mine.idle();
+    } finally {
+      await client.close();
+      other.close();
+      other.closeAllConnections();
+    }
+  });
+
+  it('makes no more for one caller than its limit, however they are asked for: thirty at one moment were all made (24 Dec 2026)', async () => {
+    const mine = new Reels({ store: freshStore(), record: fakeRecord, video: fakeVideo, picture: fakePicture, maxQueue: 100 }), limit = new RateLimit({ perHour: 10, perDay: 300 });
+    const other = createService({ reels: mine, baseUrl: 'https://reels.example', limits: { reels: limit, videos: new RateLimit({ perHour: 10, perDay: 300 }) } });
+    await new Promise((ok) => other.listen(0, '127.0.0.1', ok));
+    try {
+      const ask = async (scenes, i) => { const res = await fetch(`http://127.0.0.1:${other.address().port}/mcp`, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' }, body: JSON.stringify({ jsonrpc: '2.0', id: i, method: 'tools/call', params: { name: 'make_reel', arguments: { ...tea, title: `Tea ${i}`, scenes } } }) }); return !(await res.text()).includes('"isError":true'); };
+      assert.deepEqual(await Promise.all([1, 2, 3].map((i) => ask([], i))), [false, false, false], 'one sent back to be fixed does not count');
+      const made = await Promise.all(Array.from({ length: 30 }, (_, i) => ask(tea.scenes, i)));
+      assert.equal(made.filter(Boolean).length, 10);
+      await mine.idle();
+    } finally {
+      other.close();
+      other.closeAllConnections();
+    }
+  });
+
   it('lets Claude change a reel it made, keeping the lines it leaves alone', async () => {
     const mine = new Reels({ store: freshStore(), record: thriftyRecord(), video: fakeVideo, picture: fakePicture });
     const other = createService({ reels: mine, baseUrl: 'https://reels.example' });
@@ -2210,11 +2383,25 @@ describe('the service over HTTP', async () => {
       const second = await client.callTool({ name: 'make_reel', arguments: { ...tea, title: 'Tea, again', improves: first.structuredContent.id } });
       assert.equal(second.isError, undefined, 'improves is not taken for part of the reel');
       assert.equal(second.structuredContent.kept, 2);
-      assert.match(words(second), /\n2 of its lines keep their recordings from the earlier reel, so it will be ready sooner\. The earlier reel is still at its own link: delete_reel removes it/);
+      assert.match(words(second), /\n2 of its lines keep their recordings from the earlier reel, so it will be ready sooner\.\nThe earlier reel, "Tea", is still at its own link, https:\/\/reels\.example\/r\/[\w-]{22}\. delete_reel removes it/);
       await mine.idle();
       assert.equal((await mine.reel(second.structuredContent.id)).improves, undefined, 'and is not kept in it');
       assert.doesNotMatch(words(await client.callTool({ name: 'get_reel', arguments: { id: second.structuredContent.id } })), /keep their recordings/, 'once it is ready there is no more to say about it');
+      // every line of it said another way: a private letter's first reel was still up when Claude said the letter's reel was gone (24 Dec 2026)
+      const simpler = await client.callTool({ name: 'make_reel', arguments: { ...tea, scenes: tea.scenes.map((scene) => ({ ...scene, say: `Now, ${scene.say}` })), improves: `https://reels.example/r/${first.structuredContent.id}.` } });
+      assert.equal(simpler.structuredContent.kept, undefined);
+      assert.match(words(simpler), /\nThe earlier reel, "Tea", is still at its own link/);
+      assert.equal(JSON.stringify({ ...simpler.structuredContent, message: '' }).includes(first.structuredContent.id), false);
+      await mine.idle();
+      // and it is said again as that one is deleted, to whoever has its key and nobody else, until the first has gone too
+      const link = await client.callTool({ name: 'get_reel', arguments: { id: simpler.structuredContent.id } }), page = await (await fetch(`http://127.0.0.1:${other.address().port}/r/${simpler.structuredContent.id}/play.json`)).text();
+      for (const told of [JSON.stringify(link), page]) assert.equal(told.includes(first.structuredContent.id), false, 'a link never tells which reel it was made from');
+      const gone = async ({ id, key }) => words(await client.callTool({ name: 'delete_reel', arguments: { id, key } }));
+      assert.match(await gone(simpler.structuredContent), new RegExp(`^Deleted\\. .*\\nThe earlier reel, "Tea", is still at its own link, https://reels\\.example/r/${first.structuredContent.id}\\.`));
+      assert.match(await gone(first.structuredContent), /no longer work\. Pixel Reel's last spare copy of it, its recordings and its video goes 7 days later\.$/);
+      assert.match(await gone(second.structuredContent), /goes 7 days later\.$/, 'the first has gone, so there is nothing more to say');
       const lost = await client.callTool({ name: 'make_reel', arguments: { ...tea, improves: 'no-such-reel' } });
+      assert.doesNotMatch(words(lost), /The earlier reel/);
       assert.equal(lost.isError, undefined, 'an earlier reel that has gone does not stop the new one');
       assert.equal(lost.structuredContent.kept, undefined);
       await mine.idle();
@@ -2312,6 +2499,8 @@ describe('the service over HTTP', async () => {
     for (const given of [id, `https://reels.example/r/${id}`, `  https://pixelreel.pro/r/${id}/video.mp4 `, `http://localhost:8787/r/${id}?x=1`, `/r/${id}#top`]) {
       assert.equal(reelId(given), id, given);
     }
+    // as it stands in a sentence: a reel that was there "may have been deleted" (24 Dec 2026)
+    for (const given of [`https://reels.example/r/${id}.`, `(https://reels.example/r/${id})`, `<https://reels.example/r/${id}>`, `"https://reels.example/r/${id}",`, `${id}.`]) assert.equal(reelId(given), id, given);
     assert.equal(reelId(`https://reels.example/r/${id}x`), `https://reels.example/r/${id}x`, 'something that only looks like a link is left as it is, to be found not to be a reel');
     assert.equal(reelId(undefined), '');
 
@@ -2406,7 +2595,7 @@ describe('the service over HTTP', async () => {
       return messages[0].content.text;
     };
     assert.equal(await text('reel_about', { about: '  how a mortgage\n works ' }), 'Make me a pixel reel about this: how a mortgage works');
-    assert.equal((await text('reel_about', { about: 'x'.repeat(5000) })).length, 'Make me a pixel reel about this: '.length + 600, 'what is typed is kept to a sensible length');
+    assert.equal((await text('reel_about', { about: 'x'.repeat(5000) })).length, 'Make me a pixel reel about this: '.length + 5000, 'whole, however long: it goes to their own Claude, and costs nothing here');
     await assert.rejects(client.getPrompt({ name: 'reel_about', arguments: {} }), /needs about/);
     const letter = await text('reel_of_a_letter');
     assert.match(letter, /what I have to do, if anything; by when; what happens if I do not/);
@@ -2743,7 +2932,7 @@ describe('the service over HTTP', async () => {
     await reels.idle();
     const html = await (await fetch(`${local}/r/${id}`)).text();
     assert.match(html, /<h1 class="sr-only" id="watch-title">Tea &amp; &lt;b&gt;cake&lt;\/b&gt; &quot;now&quot;<\/h1>/);
-    assert.match(html, /<title>Tea &amp; &lt;b&gt;cake&lt;\/b&gt; &quot;now&quot; - Pixel Reel<\/title>/);
+    assert.match(html, /<title>Pixel Reel<\/title>/);   // and none of it in the tab or the history, whatever it is
     assert.doesNotMatch(html, /<b>cake/);
   });
 
@@ -2757,7 +2946,7 @@ describe('the service over HTTP', async () => {
       const lost = await fetch(`${local}${path}`);
       assert.equal(lost.status, 404, path);
       assert.equal(lost.headers.get('x-robots-tag'), 'noindex, nofollow', path);
-      assert.match(await lost.text(), /<h1 id="lost-title">No reel here<\/h1>\s*<p class="lead">This link is not quite right, or its reel was deleted\. Ask whoever sent it to send it again\.<\/p>/, path);
+      assert.match(await lost.text(), /<h1 id="lost-title">No reel here<\/h1>\s*<p class="lead"><span class="whole">Wrong link, or it was deleted\.<\/span> <span class="whole">Ask your friend to send it again\.<\/span><\/p>/, path);
     }
     assert.match(await (await fetch(`${local}/nothing-like-this`)).text(), /<title>Nothing here - Pixel Reel<\/title>/, 'anything else is still just not there');
   });
@@ -2782,6 +2971,11 @@ describe('the service over HTTP', async () => {
     }
     const sent = await fetch(`${local}/Claude`, { redirect: 'manual' });
     assert.deepEqual([sent.headers.get('cache-control'), sent.headers.get('x-robots-tag')], ['no-store', 'noindex, nofollow'], 'the answer is not kept, or listed');
+    // and one joined up with a slash too many, which was read as another site's address: "//" was an error, and "//how" the home page
+    for (const [typed, meant] of [['//', '/'], ['//how', '/how'], [`//r/${id}?from=a-letter`, `/r/${id}?from=a-letter`], ['///claude', '/claude'], ['//elsewhere.example', '/elsewhere.example'], ['/\\\\elsewhere.example', '/elsewhere.example']]) {
+      const sent = await new Promise((done, failed) => { request({ host: '127.0.0.1', port: new URL(local).port, path: typed }, (res) => { res.resume(); done([res.statusCode, res.headers.location]); }).on('error', failed).end(); });
+      assert.deepEqual(sent, [302, meant], `${typed}: and only ever to this site`);
+    }
     // nothing is guessed at: these are still not there
     for (const path of ['/claud', '/claude/x', '/added', '/watch/nope/', `/r/${id}x`, `/r/${id}/play.json.`]) assert.equal((await to(path))[0], 404, path);
     // a link the right shape for a reel that is not there is tidied all the same, and then says so
@@ -2887,6 +3081,28 @@ describe('the service over HTTP', async () => {
     assert.equal(bareCss('.a/* x */.b { }'), '.a .b { }', 'a note between two words leaves them two');
     assert.equal(bareCss('.a { content: "/* not a note */"; } .b::after { content: \'it\\\'s /* still */\'; }'), '.a { content: "/* not a note */"; } .b::after { content: \'it\\\'s /* still */\'; }', 'quoted words are left as they are');
     assert.equal(bareCss('a { b: c; } /* never closed'), 'a { b: c; }');
+  });
+
+  it("sends the site's scripts without their notes, each line where it was", () => {
+    assert.equal(bareJs('const a = 1;   // one\n/** What it\n * does. */\nlet b;\n  // two\n'), 'const a = 1;\n\n\nlet b;\n\n');
+    assert.equal(bareJs('return/* x */a'), 'return a', 'a note between two words leaves them two');
+    assert.equal(bareJs('return /* over\nlines */ a'), 'return\n a', 'and between two lines, two');
+    for (const kept of ["const a = '// not a note', b = \"it's /* still */\";", 'const at = /https?:\\/\\/[/*"]+/g.exec(b);', 'const half = (a + b) / 2, c = d[0] / e / 3;', 'x = y ? /a\\/\\/b/ : z;',
+      'const s = `// ${a ? `/* ${{ b: "}" }.b} */   \n   \n` : c / 2} // ${d}`;', 'if (a) return /[/]/.test(b);', 'yield { clock: n++ / fps };   a--/2']) assert.equal(bareJs(kept), kept);
+    assert.equal(bareJs('a(); // never ended'), 'a();');
+    assert.equal(bareJs('a(); /* never closed'), 'a();');
+  });
+
+  it('sends every script it serves as the very same program, word for word', () => {
+    const linter = new Linter(), read = (js) => { linter.verify(js, []); return linter.getSourceCode().ast; }, said = ({ type, value, loc }) => `${loc.start.line} ${type} ${value}`;
+    let all = 0;
+    for (const folder of ['site/js', 'src']) for (const name of readdirSync(new URL(`../${folder}/`, import.meta.url)).filter((name) => name.endsWith('.js'))) {
+      const file = staticFile(`/${folder}/${name}`), whole = readFileSync(new URL(`../${folder}/${name}`, import.meta.url), 'utf8'), sent = file.bytes.toString('utf8');
+      const was = read(whole), is = read(sent);
+      assert.deepEqual([is.tokens.map(said), is.comments.length], [was.tokens.map(said), 0], `${folder}/${name}: bareJs (service/static.mjs) took a / for the wrong thing`);
+      all++;
+    }
+    assert.ok(all > 90, `${all} scripts`);
   });
 
   it("serves the site's files, and nothing else in the project", async () => {

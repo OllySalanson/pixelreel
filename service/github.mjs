@@ -124,7 +124,8 @@ export async function readRepo(repo, { get = globalThis.fetch, log = () => {}, t
     topics: Array.isArray(about?.topics) ? about.topics.filter((topic) => typeof topic === 'string') : [],
     website: about?.homepage?.trim() || null,
     language: about?.language ?? null,
-    readme: readme === null ? null : readme.trim().slice(0, README_MOST)
+    readme: readme === null ? null : readme.trim().slice(0, README_MOST),
+    more: (readme?.trim().length ?? 0) > README_MOST
   };
 }
 
@@ -136,6 +137,7 @@ export function repoText(read) {
     read.topics.length && `Topics: ${read.topics.join(', ')}`,
     read.website && `Website: ${read.website}`,
     read.language && `Written mostly in: ${read.language}`,
-    read.readme ? `README:\n${read.readme}` : 'It has no README.'
+    read.readme ? `README:\n${read.readme}` : 'It has no README.',
+    read.more && '(The README goes on. This is its first part.)'
   ].filter(Boolean).join('\n');
 }

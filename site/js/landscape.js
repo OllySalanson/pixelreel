@@ -3,6 +3,7 @@
 // itself. scenery.js puts them on the page; scripts/site-art.mjs draws the share picture.
 import { SPRITES } from './sprites.js';
 import { rand } from '../../src/kit.js';
+import { seats } from './seats.js';
 
 const NIGHT = '#0b1220', STAR = '#fdf6e3', FAINT = '#8fa3c4', GOLD = '#ffcc4d', INK = '#1a1a1a', PAPER = '#faf3e1';
 /** The morning's sky, plain behind the words: the same as --sky in site.css, which stands behind it until it is drawn. */
@@ -164,6 +165,18 @@ export const lookAt = (cx, cy, px, py) => [px - cx, py - cy].map((d) => (Math.ab
 const CORNER = 58;
 export const clearOfCorner = (w, part) => Math.max(w < 240 ? 12 : CORNER, w * part);
 
+/**
+ * How far down a scene `h` deep Reelie's top row is on the home page's hills, where the ground is `usual` and the window ends at `fold` (null: nobody knows, or
+ * a phone's, which comes and goes with its bars). Never cut in two by that: where there is room for all of it between the words (`foot`, their last row) and the
+ * window's edge, it stands there, on a knoll; where there is not, it is whole under the edge, for whoever goes on down (24 Dec 2026).
+ */
+export function wholeAt(usual, { fold = null, foot = 0, h }) {
+  if (fold === null || usual + REELIE.h <= fold) return usual;
+  const up = Math.floor(fold) - 1 - REELIE.h;
+  if (up >= foot + 2) return up;
+  return usual >= fold ? usual : Math.min(Math.ceil(fold), h - REELIE.h);
+}
+
 /** How far off the ground Reelie is `s` seconds after it is pressed: one hop, of about half a second. */
 export const hopHeight = (s) => (s >= 0 && s < 0.5 ? Math.round(7 * Math.sin((Math.PI * s) / 0.5)) : 0);
 
@@ -232,7 +245,8 @@ const underWords = (quiet, x, y) => amongWords(quiet, x, y + ROOM, 60) || amongW
  * page's colour, `still` holds it calm, and `met` is how many seconds ago its foot first
  * came into view (null: not yet). `pointer` is where the pointer is, in the scene's pixels;
  * `poked` how many seconds ago Reelie was last pressed, and `pokes` how many times so far.
- * A scene with Reelie in it gives back where: { reelie: [x, y, w, h] }.
+ * `nobody` that the page says who to ring, and nobody is to be on it; `fold` how far down it the window ends, with the page at its top, and
+ * `letter` where the letter is (letter.js), under the questions on a tablet: nobody stands behind it. A scene with Reelie in it gives back where: { reelie: [x, y, w, h] }.
  */
 /**
  * How far round the words a scene is kept plain, in its own pixels: scenery.js makes each
@@ -253,9 +267,12 @@ const WAKE_S = 4;         // how long sleeping Reelie stays awake when pressed
 const FILM = 11;          // how far in from the top and the foot of the cinema its strips of film reach (.cinema in site.css)
 
 export const SCENES = {
+  // Your reels, while there are none: the seats, seen from the screen
+  seats: (px, w, h, t, how) => seats(px, w, h, t, { ...how, reelie, lookAt }),
+
   // the top of the home page: a morning, the page itself the nearest hill; on Dark paper (`day` false) night, with dawn
   // on its way
-  hero(px, w, h, t, { quiet = [], words: said = quiet, paper = PAPER, still = false, met = null, pointer = null, poked = null, pokes = 0, day = false, stands = null } = {}) {
+  hero(px, w, h, t, { quiet = [], words: said = quiet, paper = PAPER, still = false, met = null, pointer = null, poked = null, pokes = 0, day = false, stands = null, nobody = false, fold = null, letter = [] } = {}) {
     // the sky is plain behind the words (and round the player), and glows (or, on a morning, pales) only below the
     // words, low down behind the hills
     const horizon = h - 32, words = Math.max(0, ...said.map(([, y, , qh]) => y + qh));
@@ -282,13 +299,16 @@ export const SCENES = {
     // a bubble beside it), its chimney on the screen
     // (`stands`: where Reelie is to be instead, in a picture where it says nothing: scripts/site-art.mjs)
     const usual = Math.round(Math.min(w - 40, clearOfCorner(w, 0.06))), at = stands ?? usual, widest = Math.max(...SAYINGS.map((one) => px.textW(one, 12))) + 10;
-    const home = Math.min(w - 13, Math.max(Math.round(w * 0.36), stands === null ? usual + widest + 2 : 0));
+    const front = ridge(w, h - 2, 12, 6), usualTop = front[at + 13] - 27, under = [...quiet, ...letter], foot = Math.max(0, ...under.filter(([x, , qw]) => x + ROOM < at + REELIE.w && x + qw - ROOM > at).map(([, y, , qh]) => y + qh - ROOM));
+    const top = w < 240 ? usualTop : wholeAt(usualTop, { fold, foot, h }), raised = Math.max(0, usualTop - top);
+    // on a knoll there is no room over its head, so what it says is beside it, and the cottage is past that
+    const home = Math.min(w - 13, Math.max(Math.round(w * 0.36), stands === null ? usual + widest + 2 + (raised ? REELIE.w + 2 : 0) : 0));
     cottage(px, home, mid[home + 7] + 2, t, hills.house, still, quiet);
+    if (raised) for (let x = 0; x < w; x++) { const off = Math.max(0, Math.abs(x - at - 13) - 13) / 17; near[x] = Math.min(near[x], Math.round(near[x] + (top + REELIE.h - 2 - near[x]) * Math.exp(-off * off))); }
     ground(px, near, hills.near, h);
     pines(px, near, hills.near, 8, 37);
-    const front = ridge(w, h - 2, 12, 6);
     ground(px, front, paper, h);
-    const top = front[at + 13] - 27;
+    if (nobody) return {};
     // Reelie watches the pointer, and hops when it is pressed; held still, it does neither
     const hop = still ? 0 : hopHeight(poked ?? -1);
     reelie(px, at, top, t, { still, hop, look: still || !pointer ? null : lookAt(at + 13, top + 12, ...pointer) });
@@ -297,7 +317,7 @@ export const SCENES = {
     // never when pictures are held still (the bubble has a ground of its own, so it may
     // stand in the room round the words, but not on them)
     const pressed = poked !== null && poked < SAY_S, hello = met !== null && met > HELLO[0] && met < HELLO[1];
-    if (!still && (pressed || hello)) says(px, pressed ? SAYINGS[pokes % SAYINGS.length] : SAYINGS[0], at, top - hop, quiet);
+    if (!still && (pressed || hello)) says(px, pressed ? SAYINGS[pokes % SAYINGS.length] : SAYINGS[0], at, top - hop, under);
     return { reelie: [at, top, REELIE.w, REELIE.h] };
   },
 
@@ -318,7 +338,7 @@ export const SCENES = {
   },
 
   // the foot of the page: hills, the moon, and Reelie fast asleep
-  footer(px, w, h, t, { quiet = [], still = false, poked = null } = {}) {
+  footer(px, w, h, t, { quiet = [], still = false, poked = null, nobody = false } = {}) {
     px.rect(NIGHT, 0, 0, w, h);
     stars(px, w, h - 30, t, 21, quiet);
     moon(px, w - Math.max(14, Math.round(w * 0.08)), 6, 5);   // small, above the footer's rule (3.25rem down, one of these pixels under the moon), so the line never touches it
@@ -327,6 +347,7 @@ export const SCENES = {
     pines(px, far, '#17294a', 3);
     ground(px, near, '#0d1930', h);
     const at = Math.round(Math.min(w - 44, clearOfCorner(w, 0.07))), top = near[at + 13] - 27;
+    if (nobody) return {};
     // pressed, Reelie wakes for a moment, says goodnight, and goes back to sleep
     const woken = !still && poked !== null && poked < WAKE_S;
     reelie(px, at, top, t, { asleep: !woken, still, quiet });

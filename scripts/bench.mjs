@@ -100,11 +100,11 @@ export function benchProblems(raw) {
 
 /**
  * A reel the writer gave, apart from what it says beside it, as the service takes them apart (Reels.write): the things
- * it wished for, the topic it files the reel under, whether it is general, how far its answer holds, what it checked on the web, what it taught,
+ * it wished for, the topic it files the reel under, whether it is general, how far its answer holds, what it checked on the web, what it taught, what it could not do,
  * and an "improves" that is not its to say. Left in, "general" and "taught" were a problem in every reel, so the bench
  * asked for every reel twice where the service asks once.
  */
-export const apart = ({ wishes = [], topic = null, improves: _connectors, general: _general, reach: _reach, checked: _checked, taught: _taught, ...reel }) => ({ reel, wishes, filed: topic });
+export const apart = ({ wishes = [], topic = null, improves: _connectors, general: _general, reach: _reach, checked: _checked, taught: _taught, undone: _undone, ...reel }) => ({ reel, wishes, filed: topic });
 
 /**
  * A topic as the website would hand it to the writer: a document is writing a visitor gave,

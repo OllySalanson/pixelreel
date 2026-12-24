@@ -810,6 +810,11 @@ into the page before any script runs, and draws the card its link shows
 (`/bank/cartoon/<address>.png`, `service/daft.mjs`), only ever one on the lists. The pictures
 the lists can use come in one file, `/bank/cartoon.json`.
 
+**Who turns up on Your reels.** With no reels in it, that page is a picture house with nothing on: Reelie asleep in the front row, and
+the longer it is looked at the more of the bank's pictures come in and sit down (`site/js/seats.js`, a scene of `site/js/scenery.js`). Who
+sits where is `SITS` there, by the bank's names, and their pictures come in one small file, `/bank/seats.json`; `test/seats.test.js` holds
+every one to be drawn. It is the same for everybody, and knows nothing of what anybody made: a seat could tell on a reel that is on no list.
+
 Under it is every picture drawn so far, on shelves, one a group, slid along sideways or opened
 out, under names a visitor reads ("Birds,
 bugs and sea life" is `animals-air-water`: `GROUP_TITLES` in `service/shelf.mjs`, which a test

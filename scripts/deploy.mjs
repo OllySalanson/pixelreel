@@ -19,7 +19,7 @@
 //    runs the live check (scripts/live-check.mjs): the site, the commit served, a reel made end
 //    to end, and the log;
 // 7. visits the live site in the Safari of older iPhones, on GitHub's machine (scripts/visit-older-iphones.sh,
-//    about 3 minutes): Play plays, and Make it can be pressed. Where any of it needs a look, it names the
+//    about 3 minutes): Play plays, and the keys that matter can be pressed. Where any of it needs a look, it names the
 //    revision that served before, for npm run rollback (scripts/rollback.mjs), which refuses one too old
 //    for the store.
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
@@ -179,10 +179,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   out(`Live revision: ${revision}`);
   if (!(await liveCheck({ commit, since, out }))) ok = false;
 
-  // 7. the live site on older iPhones, which no test here can be: main's own visit, whatever has been merged meanwhile
+  // 7. the live site on older iPhones, which no test here can be: the visit as it is in the commit released, not as main
+  // has it by now, or a look merged while a release was on its way is put to a site that has not got what it looks for (24 Dec 2026)
   const seen = mkdtempSync(join(tmpdir(), 'pixelreel-older-iphones-'));
-  if (spawnSync('node', ['scripts/visit.mjs', 'scripts/visit-older-iphones.sh', seen, '--on=main'], { cwd: ROOT, stdio: 'inherit' }).status === 0) out('It plays, and can be used, on older iPhones.');
-  else { ok = false; out(`WRONG  older iPhones: the visit above failed, or could not be made. Its pictures are in ${seen}. To visit again: node scripts/visit.mjs scripts/visit-older-iphones.sh <an empty folder> --on=main`); }
+  if (spawnSync('node', ['scripts/visit.mjs', 'scripts/visit-older-iphones.sh', seen, '--on=main', `--at=${commit}`], { cwd: ROOT, stdio: 'inherit' }).status === 0) out('It plays, and can be used, on older iPhones.');
+  else { ok = false; out(`WRONG  older iPhones: the visit above failed, or could not be made. Its pictures are in ${seen}. To visit again: node scripts/visit.mjs scripts/visit-older-iphones.sh <an empty folder> --on=main --at=${commit}`); }
   out(ok ? `DEPLOYED ${commit} (${revision})` : `DEPLOY OF ${commit} NEEDS A LOOK: see above.`);
   if (!ok && serving?.revisionName && serving.revisionName !== revision) out(`To put back the revision that served before: npm run rollback -- ${serving.revisionName}`);
   process.exit(ok ? 0 : 1);

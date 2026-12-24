@@ -8,6 +8,7 @@ import { createFactCheck, mendsOf, shownOn, sourceParts, SOURCE_MOST, wholeLine,
 import { FACTS_WAIT, factsStand, Reels } from '../service/reels.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { warningsIn, warningsLost } from '../service/warnings.mjs';
+import { reelFromData } from '../src/format.js';
 import { ReelError } from '../src/reel.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-facts-'));
@@ -92,6 +93,33 @@ describe('the fact check', () => {
     for (const { words } of own) assert.match(words, /The source is somebody's own words, for other people to be told: .*a line is wrong as well where it adds what they did not write, however likely, true or kind: .*take out only what was added/s);
     for (const { words } of [...letter, ...question]) assert.doesNotMatch(words, /somebody's own words/, 'a letter may be explained, and a question answered');
     assert.deepEqual(own.map((one) => one.always), letter.map((one) => one.always), 'said with the reel, so what each is always told is still kept to hand');
+  });
+
+  // a two-page bus lane fine, told short, lost "if you have paid, ignore this" and said a charge that "may" go up "will" (24 Dec 2026)
+  it('puts into the reel of a letter somebody was sent what they would be hurt by not knowing, and asks it of no other reel', async () => {
+    const broken = salty();
+    broken.scenes[1].say = 'The council says you owe one hundred and sixty eight pounds.';
+    const missing = 'If you have paid in the last few days, you can ignore this.', given = { content: 'If you have paid in the last few days, ignore this.', sent: true };
+    const client = fakeClient([
+      reply({ lines: [{ scene: 2, kind: 'missing', claim: '', truth: 'If you have paid in the last few days, ignore this.' }] }),
+      reply({ lines: [{ scene: 2, wrong: true, why: 'left out', say: missing }] })
+    ]);
+    const found = await createFactCheck({ client })(broken, { id: 'r1', given });
+    assert.deepEqual(found.words, [{ scene: 2, say: `${broken.scenes[1].say} ${missing}` }], 'given back alone, it goes after the line, and takes nothing out of it');
+    const [finder, mender] = client.asked.map((params) => params.messages[0].content.map((part) => part.text).join(''));
+    for (const told of [finder, mender]) {
+      assert.match(told, /somebody was sent, and whoever watches will act on the reel in place of reading it\. .*a line that is surer than the source .*something left out: .*who can ignore it.*what happens if they do nothing/s);
+      assert.match(told, /A line that reads out a phone number, a web address, an email, a postal address or a reference number is wrong too/);
+      assert.match(told, /where the source only asks, invites, suggests or offers it .*and does not say, there and then, that it is up to them.*What the source says is owed .*stays exactly as firm as it is, with its day/, 'a voluntary £14 is no order to pay, and a bill is one (24 Dec 2026)');
+      assert.match(told, /says as a plain fact, in the reel's own voice, what a private sender only demands, claims or threatens: .*"They say you must tell them who was driving".*nothing of whether the money is owed\. .*"a private debt collector can't make you let them in".*is never taken out\. What a court, the police, a council, HMRC, .* stay exactly as firm as they are\./, 'its "you must" is not the law\'s (24 Dec 2026)');
+      assert.match(told, /speaks as whoever sent it: "we", "us" or "our" for the sender .*say "they", "them" or "their", or the sender's name .*Leave "we" for people in general/, 'a gym\'s "we\'ll take one more payment" is not the narrator\'s (24 Dec 2026)');
+    }
+    assert.match(mender, /- scene 2: the checker says this is left out: If you have paid in the last few days, ignore this\./);
+    for (const other of [null, { content: 'A letter from the council.' }, { content: 'No refunds on sale items.', own: true }]) {
+      const asks = fakeClient([reply({ lines: [] }), reply({ lines: [] })]);
+      await createFactCheck({ client: asks })(salty(), { id: 'r1', given: other });
+      for (const params of asks.asked) assert.doesNotMatch(params.messages[0].content.map((part) => part.text).join(''), /something left out/);
+    }
   });
 
   // versus F4, 23 Dec 2026: "A rushed, defensive reply stays visible and does harm than the review" was read aloud, and kept
@@ -255,8 +283,8 @@ describe('the fact check', () => {
     assert.equal(wholeLine('One is long here. Two is long here. Three is long here.', 'One is long here. Three is long here.'), 'One is long here. Three is long here.');
     // of somebody's own words, one like nothing in the line is the line said anew: "Be sure first. If it is faulty, ask the shop." has nothing of theirs in it
     const notice = "So be sure you want it before you pay. If it turns out to be faulty, that's different, so ask the shop.";
-    assert.equal(wholeLine(notice, 'No refunds on sale items.', true), 'No refunds on sale items.');
-    assert.equal(wholeLine('Meet at four on Tuesday by the big gate. Bring a mug and a coat.', 'Meet at four on Tuesday.', true), 'Meet at four on Tuesday. Bring a mug and a coat.', 'and one that is like one of them is still that one');
+    assert.equal(wholeLine(notice, 'No refunds on sale items.', { own: true }), 'No refunds on sale items.');
+    assert.equal(wholeLine('Meet at four on Tuesday by the big gate. Bring a mug and a coat.', 'Meet at four on Tuesday.', { own: true }), 'Meet at four on Tuesday. Bring a mug and a coat.', 'and one that is like one of them is still that one');
     const { words, refused } = mendsOf(raw, [
       { scene: 2, say: LINES[1] },                         // no change
       { scene: 3, say: 'The sun warms the sea \u2014 slowly.', title: 'Part 3' },
@@ -268,6 +296,21 @@ describe('the fact check', () => {
     const mended = withWords(raw, words);
     assert.deepEqual([mended.scenes[0].caption, mended.scenes[0].picture.text, mended.scenes[2].say, mended.scenes[1]], ['Rocks.', 'ROCKS', 'The sun warms the sea - slowly.', raw.scenes[1]]);
     assert.deepEqual(shownOn({ type: 'icons', items: [{ icon: 'cup', label: 'Tea' }], title: 'Drinks' }), ['Tea', 'Drinks']);
+  });
+
+  // the mender was never told of a number the picture counts up to, so it could not put it right: a line said £90 over a picture counting to £70 (24 Dec 2026)
+  it('puts right a number the picture counts up to, and has its moves come at the words of the line as it is now', () => {
+    const say = 'It is dearer from Monday, as the fine goes up to £70.', now = 'It is dearer from Friday, as the fine goes up to £90.', things = [{ id: 'fine', is: 'letter', spot: 'middle', label: 'The fine' }];
+    const reel = (moves) => ({ format: 'pixelreel/1', title: 'The fine', scenes: [{ title: 'The fine', caption: say, say, picture: { type: 'stage', place: 'street', things, moves } }] });
+    const count = { do: 'count', on: 'fine', to: 70, before: '£', cue: '£70' }, grows = { do: 'grow', who: 'fine', cue: 'Monday' }, raw = reel([grows, count]);
+    assert.deepEqual(shownOn(raw.scenes[0].picture), ['The fine', '£70'], 'it is told of it');
+    const { words } = mendsOf(raw, [{ scene: 1, wrong: true, say: now, caption: now, shows: { '£70': '£90' } }]);
+    const [mended] = withWords(raw, words).scenes;
+    assert.deepEqual(mended.picture.moves, [{ ...grows, cue: 'Friday' }, { ...count, to: 90, cue: '£90' }]);
+    const without = (moves) => withWords(reel(moves), [{ scene: 1, shows: { '£70': '' } }]).scenes[0].picture.moves;
+    assert.deepEqual(without([grows, count]), [grows], 'and left out where it says so');
+    assert.deepEqual(without([count]), [count], 'but never the only thing that happens there, as a picture with none will not play');
+    for (const each of [reel([grows, count]), withWords(raw, words)]) reelFromData(each);
   });
 
   it('gives a check what the writer was given, cut short past so much', () => {

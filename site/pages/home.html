@@ -1,6 +1,6 @@
 <!--
-title: Pixel Reel - Ask anything. Watch the answer.
-description: Pixel Reel turns anything wordy into a short cartoon, read to you in a warm voice. {{freehome}} anyone who would rather watch than read.
+title: Pixel Reel - Ask anything. Watch the answer as a short cartoon.
+description: Ask a question, or show it a letter, and get a short pixel cartoon read in a warm voice. {{freehome}} anyone who would rather watch than read.
 fetch: /reels/pension-letter/reel.json /reels/pension-letter/audio/manifest.json
 -->
 
@@ -13,13 +13,15 @@ fetch: /reels/pension-letter/reel.json /reels/pension-letter/audio/manifest.json
   <div class="wrap hero-in" id="make" data-here="{{here}}" data-mic="{{mic}}">
     <div class="hero-words" data-quiet>
       <h1 id="hero-title">{{herotitle}}</h1>
-      <p class="hero-lead">Pixel Reel turns anything wordy into a short cartoon, read to you in a warm voice.</p>
+      <p class="hero-lead">Pixel Reel turns anything wordy into <mark>a short cartoon</mark>, read to you in a warm voice.</p>
     </div>{{heropaid}}
     {{mynotes:first}}
     <p class="make-elsewhere" id="make-elsewhere"><a class="btn btn-gold btn-big" href="/claude">Add Pixel Reel to Claude</a></p>
-    <!-- the reel to watch first, playing once with no sound, to show what comes back: on a computer beside the box, on a
-         phone over it, smaller (site.css); pressed, it plays with its sound over the page -->
-    {{peek:pension-letter}}{{herosignedin}}
+    <!-- what Pixel Reel does, done to a real letter by whoever presses it (service/letter.mjs, letter.js): on a computer beside
+         the box, on a phone a strip over it (letter.css) -->
+    <link rel="stylesheet" href="/site/css/letter.css">
+    {{letter}}
+    <script type="module" src="/site/js/letter.js"></script>{{herosignedin}}
     <!-- on paper, where there is nothing to type in: where to make one -->
     <div class="on-paper">
       <h2>Make a pixel reel</h2>
@@ -38,18 +40,6 @@ fetch: /reels/pension-letter/reel.json /reels/pension-letter/audio/manifest.json
 <!-- who reads, from the box's voice key (voicePanelHtml in service/site.mjs), where there is more than one to choose from -->
 {{voicepanel}}
 
-<!-- Someone coming back: the newest reels made or opened on this device, the way to them from the first moment.
-     boot.js says there are some before the page is drawn, and mine.js puts them in from the browser's own storage. -->
-<section class="section home-mine" id="mine-here" aria-labelledby="mine-here-title">
-  <div class="wrap">
-    <div class="head">
-      <h2 id="mine-here-title">Your reels</h2>
-    </div>
-    <ul class="posters mine-list" id="mine-here-list" aria-labelledby="mine-here-title"></ul>
-    <p class="home-all"><a href="/yours">See all your reels <span aria-hidden="true">&gt;</span></a></p>
-  </div>
-</section>
-
 <!-- Someone new: one reel to watch first, of a letter of the sort that comes through the door. Nothing plays until it is
      pressed. As it ends, it hands over to the box. -->
 <section class="section home-first" id="first" aria-labelledby="first-title">
@@ -60,10 +50,9 @@ fetch: /reels/pension-letter/reel.json /reels/pension-letter/audio/manifest.json
     </div>
     <div class="first-reel">
       {{player:pension-letter}}
-      <div class="reel-end" hidden>
-        <p>Now you.</p>
-        <a class="btn btn-gold" href="/#make">Make your own</a>
-        <button class="btn btn-paper" type="button" data-again>Play again</button>
+      <div class="reel-turn" role="group" aria-label="What next" hidden>
+        <button type="button" data-again>Again</button>
+        <a class="btn btn-gold" href="/#make">Now make your own</a>
       </div>
     </div>
   </div>
@@ -79,6 +68,6 @@ fetch: /reels/pension-letter/reel.json /reels/pension-letter/audio/manifest.json
     <ul class="posters">
 {{posters}}
     </ul>
-    <p class="home-all" data-quiet><a href="/how">How it works and questions <span aria-hidden="true">&gt;</span></a></p>
+    <p class="home-all" data-quiet><a href="/how">How it works and questions<span aria-hidden="true">&gt;</span></a></p>
   </div>
 </section>

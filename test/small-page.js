@@ -4,7 +4,7 @@
 
 import { fakeContext } from './fake-canvas.js';
 
-const VOID = new Set(['meta', 'link', 'input', 'img', 'br', 'hr', 'source', 'path', 'rect']);
+const VOID = new Set(['meta', 'link', 'input', 'img', 'br', 'hr', 'source', 'path', 'rect', 'image']);
 const camel = (name) => name.replace(/-(\w)/g, (all, letter) => letter.toUpperCase());
 const ENTITIES = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': '\'' };
 const plain = (text) => text.replace(/&(?:amp|lt|gt|quot|#39);/g, (one) => ENTITIES[one]);
@@ -22,11 +22,14 @@ class Part {
   }
 
   get id() { return this.attributes.id ?? ''; }
+  set id(name) { this.attributes.id = name; }
   get href() { return this.attributes.href; }
   set href(to) { this.attributes.href = to; }
+  get className() { return [...this.classes].join(' '); }
   set className(names) { this.classes = new Set(names.split(' ')); }
   get content() { return this; }   // a template's
   get childNodes() { return this.nodes; }
+  get firstChild() { return this.nodes[0] ?? null; }
   get children() { return this.nodes.filter((node) => node instanceof Part); }
   get firstElementChild() { return this.children[0] ?? null; }
   get ownerDocument() { return this.doc; }
@@ -40,8 +43,10 @@ class Part {
   /** Its words as somebody reads them: nothing hidden among them. */
   get read() { return this.hidden ? '' : this.nodes.map((node) => (node instanceof Part ? ` ${node.read} ` : node)).join('').replace(/\s+/g, ' ').replace(/ (?=[.,:])/g, '').trim(); }
 
-  append(...nodes) { for (const node of nodes) { if (node instanceof Part) node.parent = this; this.nodes.push(node); } }
+  append(...nodes) { for (const node of nodes) { if (node instanceof Part) { if (node.parent) node.parent.nodes = node.parent.nodes.filter((one) => one !== node); node.parent = this; } this.nodes.push(node); } }   // moved, where it was somewhere already
+  prepend(...nodes) { const after = this.nodes.filter((node) => !nodes.includes(node)); this.append(...nodes); this.nodes = [...nodes, ...after]; }
   replaceChildren(...nodes) { this.nodes = []; this.append(...nodes); }
+  cloneNode() { return this.doc.importNode(this); }
   appendChild(node) { this.append(node); return node; }
   after(...nodes) { const beside = this.parent.nodes; for (const node of nodes) node.parent = this.parent; beside.splice(beside.indexOf(this) + 1, 0, ...nodes); }
   remove() { if (this.parent) this.parent.nodes = this.parent.nodes.filter((node) => node !== this); this.parent = null; }
@@ -49,7 +54,7 @@ class Part {
   hasAttribute(name) { return name in this.attributes; }
   getAttribute(name) { return this.attributes[name] ?? null; }
   matches(selector) { return this.is(selector); }
-  closest(selector) { for (let one = this; one instanceof Part; one = one.parent) if (one.is(selector)) return one; return null; }
+  closest(selector) { for (let one = this; one instanceof Part; one = one.parent) if (selector.split(', ').some((each) => one.is(each))) return one; return null; }
   contains(other) { for (let one = other; one; one = one.parent) if (one === this) return true; return false; }
   /** An event it sends itself, as a script does: heard by it and by all it is in. */
   dispatchEvent(event) { for (let one = this; one; one = one.parent) for (const handler of one.heard[event.type] ?? []) handler(event); return true; }
@@ -59,6 +64,7 @@ class Part {
   getClientRects() { return this.hidden ? [] : [{}]; }
   addEventListener(type, handler) { (this.heard[type] ??= []).push(handler); }
   focus() { this.doc.activeElement = this; }
+  scrollIntoView() {}
   select() {}
   getContext() { return this.drawn ??= fakeContext(); }
   showModal() { this.open = true; }
@@ -75,12 +81,17 @@ class Part {
     await new Promise((done) => { setTimeout(done, 15); });
   }
 
+  /** The same, as a script presses it. */
+  click() { if (!this.disabled) this.tell('click'); }
+
   get all() { return this.children.flatMap((child) => [child, ...(child.tag === 'template' ? [] : child.all)]); }
+  /** What a script has put in its dataset under an attribute's name. */
+  kept(attribute) { return attribute.startsWith('data-') ? this.dataset[camel(attribute.slice(5))] : undefined; }
   is(selector) {
     const nots = [...selector.matchAll(/:not\(([^()]*)\)/g)].map(([, one]) => one), [, tag, rest] = /^([a-z0-9]*)(.*)$/.exec(selector.replace(/:not\([^()]*\)/g, ''));
     if (nots.some((one) => this.is(one))) return false;
     if (tag && this.tag !== tag) return false;
-    return [...rest.matchAll(/#([\w-]+)|\.([\w-]+)|\[([\w-]+)(?:="([^"]*)")?\]/g)].every(([, id, name, attribute, value]) => (id ? this.id === id : name ? this.classes.has(name) : value === undefined ? attribute in this.attributes : this.attributes[attribute] === value));
+    return [...rest.matchAll(/#([\w-]+)|\.([\w-]+)|\[([\w-]+)(?:="([^"]*)")?\]/g)].every(([, id, name, attribute, value]) => (id ? this.id === id : name ? this.classes.has(name) : value === undefined ? attribute in this.attributes || this.kept(attribute) !== undefined : this.attributes[attribute] === value || this.kept(attribute) === value));
   }
   /** By one or more plain selectors: tags, #ids, .classes and [attributes], one within another. */
   querySelectorAll(selectors) {
@@ -118,7 +129,7 @@ export function pageOf(html) {
 /**
  * Runs `work(page)` with `html` as the page the browser is on, at `address`: `answer(path, body)` answers what it asks for (a
  * Response, or throwing as a fetch with no signal does), `stored` and `session` are what the device and the tab keep. The page is
- * { $, asked, fired, went, tell }: $(id), what was asked for ([path, body]), its own events, where it was sent, and tell(type).
+ * { $, asked, fired, went, tell }: $(id), what was asked for ([path, body]), its own events, where it was sent, and tell(type, detail, more).
  */
 export async function onPage(html, { address = '/', answer, stored = {}, session = {}, online = true }, work) {
   const document = pageOf(html), heard = {}, asked = [], fired = [], went = [], { pathname, hash } = new URL(address, 'https://reels.example');
@@ -127,6 +138,7 @@ export async function onPage(html, { address = '/', answer, stored = {}, session
     document, navigator: { onLine: online }, localStorage: store(stored), sessionStorage: store(session),
     location: { pathname, hash, search: '', assign: (to) => went.push(to) },
     history: { state: null, replaceState: (state, title, to) => { given.history.state = state; given.location.hash = new URL(to, 'https://reels.example').hash; } },
+    matchMedia: () => ({ matches: false, addEventListener() {} }),   // no special wishes: Node has none, and a page asks it whether to glide or jump
     addEventListener: (type, handler) => { (heard[type] ??= []).push(handler); },
     dispatchEvent: (event) => { fired.push([event.type, event.detail]); for (const handler of heard[event.type] ?? []) handler(event); return true; },
     fetch: async (path, init) => { const body = init?.body ? JSON.parse(init.body) : null; asked.push([path, body]); return answer(path, body, init); }
@@ -134,11 +146,20 @@ export async function onPage(html, { address = '/', answer, stored = {}, session
   const were = Object.keys(given).map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
   for (const [name, value] of Object.entries(given)) Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
   try {
-    await work({ $: document.getElementById, document, asked, fired, went, stored, session, tell: (type, detail) => given.dispatchEvent(Object.assign(new Event(type), { detail })) });
+    await work({ $: document.getElementById, document, asked, fired, went, stored, session, tell: (type, detail, more = {}) => given.dispatchEvent(Object.assign(new Event(type), { detail, ...more })) });
   } finally {
     for (const [name, was] of were) { if (was) Object.defineProperty(globalThis, name, was); else delete globalThis[name]; }
   }
 }
+
+/**
+ * What a stand-in for a line on the page does as something is put in it: reads as its words, and gives back the part that says what it
+ * is (sayIn, notes.js) until something else is said there. Spread into the stand-in.
+ */
+export const holdsWords = {
+  replaceChildren(...kids) { this.textContent = this.wrote = kids.map((kid) => (typeof kid === 'string' ? kid : kid.textContent ?? '')).join(''); this.kids = kids; },
+  querySelector(what) { return what === '[data-says]' && this.kids && this.textContent === this.wrote ? this.kids.find((kid) => kid.dataset?.says) ?? null : null; }
+};
 
 /** Long enough for what a page set going to be done. */
 export const settle = (ms = 20) => new Promise((done) => { setTimeout(done, ms); });

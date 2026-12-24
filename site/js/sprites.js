@@ -362,67 +362,6 @@ export const SPRITES = {
       '..................................'
     ]
   },
-  // a phone's home screen with Pixel Reel among the apps, edged in gold, for the page that shows how to put it there
-  handset: {
-    colours: { D: '#13203a' },
-    rows: [
-      '..kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk..',
-      '.kkkkkkkkkkkkkkeeeeeeeekkkkkkkkkkkkkk.',
-      'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk',
-      'kkkDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDkkk',
-      'kkkDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDkkk',
-      'kkkDDwwwwwDDDDDDDDDDDDDDDDDDDggggDDkkk',
-      'kkkDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDkkk',
-      'kkkDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDkkk',
-      'kkkDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDkkk',
-      'kkkDDttttttttDDrrrrrrrrDDbbbbbbbbDDkkk',
-      'kkkDDttttttttDDrrrrrrrrDDbbbbbbbbDDkkk',
-      'kkkDDttwwwwttDDrrwwwwrrDDbbwwwwbbDDkkk',
-      'kkkDDttttttttDDrrrrrrrrDDbbbbbbbbDDkkk',
-      'kkkDDttwwwtttDDrrwwwrrrDDbbwwwbbbDDkkk',
-      'kkkDDttttttttDDrrrrrrrrDDbbbbbbbbDDkkk',
-      'kkkDDttttttttDDrrrrrrrrDDbbbbbbbbDDkkk',
-      'kkkDDttttttttDDrrrrrrrrDDbbbbbbbbDDkkk',
-      'kkkDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDkkk',
-      'kkkDDDDDDDDDDDyyyyyyyyyyDDDDDDDDDDDkkk',
-      'kkkDDooooooooDyeeeeeeeeyDppppppppDDkkk',
-      'kkkDDooooooooDyeeyyyyeeyDppppppppDDkkk',
-      'kkkDDooyyyyooDyeykyykyeyDppwwwwppDDkkk',
-      'kkkDDooooooooDyeyyyyyyeyDppppppppDDkkk',
-      'kkkDDooyyyoooDyeykyykyeyDppwwwpppDDkkk',
-      'kkkDDooooooooDyeyykkyyeyDppppppppDDkkk',
-      'kkkDDooooooooDyeeyyyyeeyDppppppppDDkkk',
-      'kkkDDooooooooDyeeeeeeeeyDppppppppDDkkk',
-      'kkkDDDDDDDDDDDyyyyyyyyyyDDDDDDDDDDDkkk',
-      'kkkDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDkkk',
-      'kkkDDggggggggDDbbbbbbbbDDrrrrrrrrDDkkk',
-      'kkkDDggggggggDDbbbbbbbbDDrrrrrrrrDDkkk',
-      'kkkDDggwwwwggDDbbccccbbDDrroooorrDDkkk',
-      'kkkDDggggggggDDbbbbbbbbDDrrrrrrrrDDkkk',
-      'kkkDDggwwwgggDDbbcccbbbDDrrooorrrDDkkk',
-      'kkkDDggggggggDDbbbbbbbbDDrrrrrrrrDDkkk',
-      'kkkDDggggggggDDbbbbbbbbDDrrrrrrrrDDkkk',
-      'kkkDDggggggggDDbbbbbbbbDDrrrrrrrrDDkkk',
-      'kkkDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDkkk',
-      'kkkDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDkkk',
-      'kkkDDppppppppDDyyyyyyyyDDttttttttDDkkk',
-      'kkkDDppppppppDDyyyyyyyyDDttttttttDDkkk',
-      'kkkDDppttttppDDyywwwwyyDDttBBBBttDDkkk',
-      'kkkDDppppppppDDyyyyyyyyDDttttttttDDkkk',
-      'kkkDDpptttpppDDyywwwyyyDDttBBBtttDDkkk',
-      'kkkDDppppppppDDyyyyyyyyDDttttttttDDkkk',
-      'kkkDDppppppppDDyyyyyyyyDDttttttttDDkkk',
-      'kkkDDppppppppDDyyyyyyyyDDttttttttDDkkk',
-      'kkkDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDkkk',
-      'kkkDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDkkk',
-      'kkkDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDkkk',
-      'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk',
-      'kkkkkkkkkkkkkkkkeeeeeekkkkkkkkkkkkkkkk',
-      'kkkkkkkkkkkkkkkkeeeeeekkkkkkkkkkkkkkkk',
-      '.kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.',
-      '..kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk..'
-    ]
-  },
   // what to press to add Pixel Reel to a home screen: an iPhone's Share, "Add to Home Screen", and Chrome's three dots
   share: {
     rows: [
@@ -481,6 +420,47 @@ export const SPRITES = {
       '......kkkk......',
       '................',
       '................',
+      '................'
+    ]
+  },
+  // the same three dots lying down, as Safari 26 has them, and the three lines of Safari 27's Page Menu
+  dotsacross: {
+    rows: [
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '.kkk..kkk..kkk..',
+      '.kkk..kkk..kkk..',
+      '.kkk..kkk..kkk..',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................'
+    ]
+  },
+  pagemenu: {
+    rows: [
+      '................',
+      '................',
+      '................',
+      '.kkkkkkkkkkkkkk.',
+      '.kkkkkkkkkkkkkk.',
+      '................',
+      '................',
+      '................',
+      '.kkkkkkkkkkkkkk.',
+      '.kkkkkkkkkkkkkk.',
+      '................',
+      '................',
+      '................',
+      '.kkkkkkkkk......',
+      '.kkkkkkkkk......',
       '................'
     ]
   },

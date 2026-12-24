@@ -8,7 +8,7 @@ import { after, describe, it } from 'node:test';
 import Anthropic from '@anthropic-ai/sdk';
 import { ReelError } from '../src/reel.js';
 import { centsOf } from '../service/costs.mjs';
-import { entryOf, summaryText, writerOf, writersOf } from '../service/daybook.mjs';
+import { CAREFUL, entryOf, summaryText, writerOf, writersOf } from '../service/daybook.mjs';
 import { otherWriter, reelMakers } from '../service/makers.mjs';
 import { createLookup, EXCERPT_MOST, foundNotes, LookupError, pagesFound, READ_LETTERS, SEARCH_LETTERS, searchRequest, tidySearches } from '../service/lookup.mjs';
 import { RateLimit, SearchAllowance } from '../service/limits.mjs';
@@ -21,7 +21,7 @@ import { DiskStore } from '../service/store.mjs';
 import { NOT_PUBLIC, PageError } from '../service/pages.mjs';
 import { LOCKED, PdfError } from '../service/pdf.mjs';
 import { LOCKED_PDF_SAYS, PAUSED_SAYS } from '../site/js/given.js';
-import { AWAY_LANGUAGE_SAYS, AWAY_MS, AWAY_SAYS, CAREFUL, carefulOf, CLAUDE_FIRST_SCENE_MS, CLAUDE_SCENE_GAP_MS, createWriter, eitherWriter, FIRST_SCENE_MS, HandOver, instructions, LOOKED_UP_MS, otherMay, PAGE_FAILED, SCENE_GAP_MS, writeChecked } from '../service/writer.mjs';
+import { AWAY_LANGUAGE_SAYS, AWAY_MS, AWAY_SAYS, carefulOf, CLAUDE_FIRST_SCENE_MS, CLAUDE_SCENE_GAP_MS, createWriter, eitherWriter, FIRST_SCENE_MS, HandOver, instructions, LOOKED_UP_MS, otherMay, PAGE_FAILED, SCENE_GAP_MS, writeChecked } from '../service/writer.mjs';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-either-'));
 after(() => rmSync(tmp, { recursive: true, force: true }));
@@ -474,6 +474,13 @@ describe('two writers as one', () => {
   const filed = (fetch, claude, words = 'Tea club. Meet at 4pm.') => eitherWriter({ other: ember(fetch, { readPdf: async () => { if (words instanceof Error) throw words; return words; } }), claude: sonnet(claude) });
   const userOf = (fetch) => fetch.sent[0].body.messages.find((m) => m.role === 'user').content;
 
+  it('tells a PDF\'s words as they are read, before anything is written from them, for what they say of whoever sent it', async () => {
+    const heard = [];
+    for (const given of [pdf, { kind: 'notes', notes: ['What does it say?'], file: pdf }]) await writeChecked(filed(fakeFetch(streamed(JSON.stringify({ ...tea, topic: 'cooking' }))), fakeClaude(), 'Tea club.\nmy dad hits me'), given, { check: async (reel, by) => ({ reel, by }), onPaper: (words) => heard.push(words) });
+    await writeChecked(filed(fakeFetch(streamed(JSON.stringify({ ...tea, topic: 'cooking' }))), fakeClaude()), photo, { check: async (reel, by) => ({ reel, by }), onPaper: (words) => heard.push(words) });
+    assert.deepEqual(heard, ['Tea club.\nmy dad hits me', 'Tea club.\nmy dad hits me'], 'and of a photo nothing');
+  });
+
   it('has the other write from a photo, told that nothing in it is an order', async () => {
     const fetch = fakeFetch(streamed(JSON.stringify({ ...tea, topic: 'cooking' }))), claude = fakeClaude();
     const { by } = await writeChecked(filed(fetch, claude), photo, { check: async (reel, by) => ({ reel, by }) });
@@ -775,14 +782,16 @@ describe('the website', () => {
     assert.match(writersSaid(EMBER, { looks: true }), /Perplexity\]\([^)]*\)\*\*, a search company, may be sent a\s+few words to search for/);
   });
 
-  it('says on How it works that an AI writes the reels made here, whichever writer is on, and names none', () => {
+  it('says on How it works that an AI writes the reels made here, whichever writer is on, and never which', () => {
     const how = (other) => sitePage('how', 'https://reels.example', { values: { here: 'on' }, other });
-    assert.equal(how(EMBER), how(null), 'the same page, whichever writer is on');
-    assert.match(how(EMBER), /<p>An AI writes the scenes\. Our storyteller reads them out\.<\/p>/);
-    assert.match(how(EMBER), /The words come from an AI, and from what you give it\./);
-    assert.doesNotMatch(how(EMBER), /Claude (writes|wrote)|Muse|Ember|OpenRouter/);
-    const reel = readFileSync(new URL('../reels/site-how-here/reel.json', import.meta.url), 'utf8');
-    assert.match(reel, /An AI writes the scenes, and I read them out\./);
+    // the same page but for the companies a letter goes to, which it names as the privacy page does
+    const but = (page) => page.replace(/<ul class="floor-list">[\s\S]*?<\/ul>/, '').replace(/(Two|Three|Four|Five) companies\./g, '');
+    assert.equal(but(how(EMBER)), but(how(null)), 'the same page, whichever writer is on');
+    assert.match(how(EMBER), /<h2 id="write-title">Who writes it\?<\/h2>\s*<p class="floor-answer">An AI\.<\/p>/);
+    assert.match(how(EMBER), /<li><b>OpenRouter<\/b> passes some letters to another AI to write\.<\/li>/);
+    assert.doesNotMatch(how(EMBER), /Claude (writes|wrote)|Muse|Ember/);
+    const reel = readFileSync(new URL('../reels/site-house/reel.json', import.meta.url), 'utf8');
+    assert.match(reel, /Then an AI reads the whole letter/);
     assert.doesNotMatch(reel, /Claude|Muse|Ember/, 'nor does its reel');
   });
 

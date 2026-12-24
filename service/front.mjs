@@ -1,7 +1,7 @@
 // The home page's first screen for somebody signed in (site/pages/home.html), where the front door is on: the box asks what to
 // make next, with how many new reels are left beside Make it (notesHtml, site.mjs), and beside it their newest reel, or four ways
 // to begin where they have made none here yet; and once their new reels are all made, when more come, and some to watch. All of it
-// is on the page of everybody the front door is on for, and site.css shows it by data-account, data-newest and data-left on <html>,
+// is on the page of everybody the front door is on for, and site.css shows it by data-account and data-left on <html>,
 // which boot.js sets before the page is drawn, so nothing jumps. With the front door off, none of it is there.
 // What is not so of everybody says `hidden data-styled`: hidden by the page itself, and site.css's to show. A page whose styles were
 // lost on the way told somebody who had paid for nothing "Paid. Thank you. Your receipt is on its way" (24 Dec 2026).
@@ -14,13 +14,14 @@
 export const frontTitleHtml = (out, { till = false } = {}) => `<span class="for-out">${out}</span><span class="for-in" hidden data-styled>What shall we make?</span><span class="for-used" data-refilled hidden data-styled></span>${till ? '<span class="for-paid" hidden data-styled>Paid. Thank you.</span>' : ''}`;
 
 /**
- * Straight under those words after paying, once: what was taken, what they have and until when, then what is paid next (startThanks,
- * till.js, says both), how to stop, and that a receipt is coming (`paid` in letters.mjs). Said small and last, under the box, nobody
- * could say what they had bought, or whether more would be taken (four fresh readers, 23 Dec 2026).
+ * Straight under those words after paying, once: the two leaves off a calendar that they paid under, what was taken today and what is
+ * taken next (startThanks, till.js), with room kept for them (`data-leaves`), then how long today's reels last, how to stop, and that a
+ * receipt is coming (`paid` in letters.mjs). Said small and last, under the box, nobody could say what they had bought (23 Dec 2026);
+ * said in a sentence, none of eight could say when they pay again (24 Dec 2026).
  */
-export const justPaidHtml = () => `<div class="just-paid" data-quiet hidden data-styled>
-      <p class="just-paid-has" id="just-paid-has" role="status"></p>
-      <p><span id="just-paid-next"></span> Stop any time in <a href="/you">your account</a>. Your receipt is on its way by email.</p>
+export const justPaidHtml = () => `<div class="just-paid" id="just-paid" data-leaves hidden data-styled>
+      <div class="just-paid-what" id="just-paid-has" data-quiet role="status"></div>
+      <p data-quiet><span id="just-paid-next"></span> Stop any time in <a href="/you">your&nbsp;account</a>. Your receipt comes by email.</p>
     </div>`;
 
 /**
@@ -38,22 +39,14 @@ const cardHtml = (attributes, reel, scene, words) => `
       <li><button class="starter" type="button" ${attributes}><canvas class="shot" data-reel="${reel}" data-scene="${scene}" data-loop width="960" height="540" aria-hidden="true"></canvas><span>${words}</span></button></li>`;
 
 /**
- * What stands beside the box: the newest reel made on this device (startNext, mine.js, puts it in), one card with its two
- * keys, Watch and Send, or the ways to begin. With no
- * new reels left, in the box's place, a way to more where there is a till (`till`), before that reel, or `watch` ({ name, scene,
- * title }) to play where none was made here.
+ * What stands beside the box: the ways to begin. With no new reels left, in the box's place, a way to more where there is a till
+ * (`till`) and more to be had, or else to the reels they made (`data-nomore`, markLeft in site/js/door.js), and `watch` ({ name, scene, title }) to play. Their own newest reel stood there, by name, for whoever else was signed in
+ * to the account to read (24 Dec 2026): how many they have is over the box, and they are on Your reels.
  */
-export const frontSideHtml = (watch, { till = false, picture }) => `<div class="used-now" hidden data-styled>
+export const frontSideHtml = (watch, { till = false }) => `<div class="used-now" hidden data-styled>
       <p data-used data-quiet></p>${till ? `
-      <a class="btn btn-gold btn-big" href="/plans">Get more now</a>` : ''}
-    </div>
-    <div class="next-reel" id="next-reel" hidden data-styled>
-      <div id="next-poster"></div>
-      <div class="next-keys">
-        <button class="btn btn-paper" type="button" id="next-watch">Watch</button>
-        <button class="btn btn-paper" type="button" id="next-send" data-send="" data-path="" data-says="#next-says" disabled>${picture('letter')}<span>Send</span></button>
-      </div>
-      <p class="next-says" id="next-says" role="status" data-quiet></p>
+      <a class="btn btn-gold btn-big used-more" href="/plans">Get more now</a>
+      <a class="btn btn-paper btn-big used-reels" href="/yours">See your reels</a>` : ''}
     </div>
     <ul class="starters front-start" role="list" aria-label="Start with">${STARTERS.map(([words, asks], i) => cardHtml(`data-starter="${asks}"`, 'starters', i + 1, words)).join('')}
     </ul>

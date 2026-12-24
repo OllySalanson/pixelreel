@@ -86,8 +86,8 @@
     },
     {
       "title": "Deleting",
-      "caption": "Delete it, and it is gone at once.",
-      "say": "A reel is kept until whoever made it deletes it. Delete it, and it is gone at once. Only a short note about it, and any copy kept to share, stay.",
+      "caption": "Its link stops at once. Our spare copy goes 7 days later.",
+      "say": "A reel is kept until whoever made it deletes it. Delete it, and its link stops working at once. Our last spare copy goes seven days later. Only a short note about it, and any copy kept to share, stay.",
       "picture": {
         "type": "icons",
         "items": [
@@ -96,8 +96,12 @@
             "label": "Kept"
           },
           {
+            "icon": "cross",
+            "label": "Link stops"
+          },
+          {
             "icon": "bin",
-            "label": "Gone at once"
+            "label": "7 days later"
           }
         ],
         "start": 0.6,

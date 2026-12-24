@@ -20,8 +20,11 @@
     "page": "node scripts/page.mjs",
     "service": "node service/main.mjs",
     "skill": "node scripts/skill.mjs",
+    "answers": "node scripts/answers.mjs",
+    "drawn-reels": "node scripts/drawn-reels.mjs",
     "extension": "node scripts/extension.mjs",
     "site-art": "node scripts/site-art.mjs",
+    "house-art": "node scripts/house-art.mjs",
     "video": "node scripts/video.mjs",
     "film": "node scripts/film.mjs",
     "test": "node --test --test-concurrency=2 \"test/*.test.js\"",
@@ -41,9 +44,11 @@
     "ready": "node scripts/ready.mjs",
     "reels": "node scripts/reels.mjs",
     "news": "node scripts/news.mjs",
+    "changes": "node scripts/changes.mjs",
     "numbers": "node scripts/numbers.mjs",
     "zones": "node scripts/zones.mjs",
     "flags": "node scripts/flags.mjs",
+    "official": "node scripts/official.mjs",
     "throwaway": "node scripts/throwaway.mjs"
   },
   "devDependencies": {

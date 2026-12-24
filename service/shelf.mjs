@@ -6,7 +6,8 @@
 // (every group and every picture's name) at once, the words that find each picture besides its
 // name once a visitor goes to search, and each group's pictures as the page comes to them.
 import { BANK_DIR, PLACE_GROUP, readNames, readPictures } from './bank.mjs';
-import { daftPictures } from './daft.mjs';
+import { daftPictures, drawingOf } from './daft.mjs';
+import { EVERYBODY } from '../site/js/seats.js';
 
 /**
  * What each group of the bank is called on the page, in the order its shelves stand: what people come to look at first, and
@@ -99,8 +100,11 @@ export function shelfGroup(shelf, group) {
   return found ? { group, pictures: found.pictures } : null;
 }
 
-/** The files the page asks for that are not a group's pictures, by their names, which no group may have (/bank/<name>.json). */
-export const SHELF_FILES = { names: shelfNames, words: shelfWords, cartoon: daftPictures };
+/** Everybody who turns up on Your reels while there is nothing on it (site/js/seats.js): { pictures }. */
+export const seatPictures = (shelf) => ({ pictures: Object.fromEntries(EVERYBODY.map((name) => [name, drawingOf(shelf, name)]).filter(([, drawing]) => drawing)) });
 
-/** What /bank/<name>.json sends: the names, the words, the cartoon machine's pictures, or a group's pictures. Null for a group the bank has no picture in. */
+/** The files the page asks for that are not a group's pictures, by their names, which no group may have (/bank/<name>.json). */
+export const SHELF_FILES = { names: shelfNames, words: shelfWords, cartoon: daftPictures, seats: seatPictures };
+
+/** What /bank/<name>.json sends: the names, the words, the cartoon machine's pictures, whoever comes to the picture house, or a group's pictures. Null for a group the bank has no picture in. */
 export const shelfFile = (shelf, name) => (Object.hasOwn(SHELF_FILES, name) ? SHELF_FILES[name](shelf) : shelfGroup(shelf, name));

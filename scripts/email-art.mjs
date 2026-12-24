@@ -91,6 +91,17 @@ export const EMAIL_SCENES = {
       for (let i = 0; i < 9; i++) for (const x of [71 + i, 79 - i]) k.box(colour, x + dx, 7 + i, w, h);
     }
   },
+  asks(k) {
+    k.night('#13203a', '#1b2d50', '#22304d');
+    k.pool('#3a4d74', 60);
+    k.middle('bank-building', 37);
+    // and what it asks, beside its roof
+    k.box(INK, 77, 3, 18, 16);
+    k.box('#f3efe0', 78, 4, 16, 14);
+    k.box(INK, 77, 19, 5, 2);
+    k.box('#f3efe0', 78, 17, 3, 3);
+    for (const [x, y, w, h] of [[84, 6, 4, 2], [83, 7, 2, 2], [87, 7, 2, 3], [86, 10, 2, 2], [85, 11, 2, 2], [85, 15, 2, 2]]) k.box('#1f4ea8', x, y, w, h);
+  },
   stopped(k) {
     k.night('#13203a', '#1b2d50', '#22304d');
     k.put('crescent-moon', 58, 9);

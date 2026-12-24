@@ -4,17 +4,21 @@
 import { after, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { createHmac } from 'node:crypto';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer, request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import { setTimeout as wait } from 'node:timers/promises';
+import { HELLO_PATH } from '../service/hello.mjs';
 import { asItIs, AWAKE_PATH, KeepAwake } from '../service/keep-awake.mjs';
+import { oneFree } from '../service/one-free.mjs';
 import { TURNSTILE_TEST } from '../service/robot.mjs';
 import { Reels } from '../service/reels.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { pretendStripe } from '../scripts/stripe-stand-in.mjs';
+import { freePort } from './free-port.js';
 import { fakePicture, fakeRecord } from './ready-fakes.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-awake-')), ends = [];
@@ -26,7 +30,6 @@ const within = async (most, look) => { for (const by = Date.now() + most; Date.n
  * processes run here, and one with much else to do failed two or three of them each time (24 Dec 2026). It is as quick as ever when it comes.
  */
 const until = (look, most = 8000) => within(5 * most, look);
-const freePort = () => new Promise((ok) => { const spare = createServer(); spare.listen(0, '127.0.0.1', () => { const { port } = spare.address(); spare.close(() => ok(port)); }); });
 
 /** The host: one address, whichever copy has the traffic, and each copy's processor stopped `idle` ms after its last request ends. */
 async function host({ idle = 40 } = {}) {
@@ -50,14 +53,14 @@ async function host({ idle = 40 } = {}) {
   ends.push(async () => { for (const copy of front.copies) copy.kill(); server.close(); server.closeAllConnections(); });
 
   /** Starts a copy, `file` with `env`, that has a processor until it `answers`, and has the traffic from then on. */
-  front.start = async (file, env, { answers = 'answering', args = [], release = front.copies.length + 1, traffic = true } = {}) => {
+  front.start = async (file, env, { answers = 'answering', args = [], release = front.copies.length + 1, traffic = true, always = false } = {}) => {
     const port = await freePort(), kept = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(PIXELREEL|ANTHROPIC|NODE_TEST)/.test(name)));
     const child = spawn(process.execPath, [...args, file], { cwd: new URL('..', import.meta.url), detached: true, env: { ...kept, ...env, COPY_PORT: String(port), PORT: String(port), COPY_URL: front.url, PIXELREEL_URL: front.url, K_REVISION: `copy-${String(release).padStart(5, '0')}-abc` } });
     const signal = (name) => { try { process.kill(-child.pid, name); } catch { /* gone */ } };   // its own children too, such as the voice
     const copy = {
       port, open: 0, stopped: false, over: false, said: [], stops: 0,
       goOn() { copy.stopped = false; signal('SIGCONT'); },
-      rest() { if (!copy.open && !copy.ending) copy.stopping = setTimeout(() => { copy.stopped = true; copy.stops++; signal('SIGSTOP'); copy.onStop?.(); }, idle); },
+      rest() { if (!copy.open && !copy.ending && !always) copy.stopping = setTimeout(() => { copy.stopped = true; copy.stops++; signal('SIGSTOP'); copy.onStop?.(); }, idle); },
       kill() { clearTimeout(copy.stopping); copy.ending = true; signal('SIGCONT'); signal('SIGKILL'); },
       /** As a release does once another copy has the traffic: it is told to stop when its last request is over, and given a processor for ten seconds. */
       replaced: async () => {
@@ -221,6 +224,24 @@ describe('a service whose processor stops between requests', { concurrency: true
     assert.ok(await next.heard('left: {"queued":0,"failed":0}'), 'with nothing cut short');
   });
 
+  it('leaves all it has waiting to the copy that takes over in one request, not one for each', async () => {
+    const front = await host(), old = await front.copy({ READS: '3000', RENEW: '500', LONGEST: '3000', STOP_WRITING: '300', STOP: '500' });
+    const ids = [];
+    for (let i = 0; i < 6; i++) ids.push(await front.give());
+    await front.copy({ WAKES: '60000', READS: '50' });
+    for (const id of ids) assert.ok(await until(async () => (await front.status(id)).video === 'ready', 10_000), `${JSON.stringify(await front.status(id))}\n${old.said.join('')}`);
+    const asked = front.passed.filter(({ path }) => path === '/handed-over').length;
+    assert.ok(asked <= 3, `${asked} requests`);
+  });
+
+  it('hands over to a copy that has the setting off, whose processor never stops, as where it is put back as it was', async () => {
+    const front = await host(), old = await front.copy({ WRITES: '20000', RENEW: '500', LONGEST: '3000', STOP_WRITING: '300' }), id = await front.ask();
+    await old.heard('writes');
+    await front.copy({ KEEP: '0', WAKES: '60000' }, { always: true });
+    assert.ok(await old.heard('keep awake: a newer copy has taken over', 3000), old.said.join(''));
+    assert.ok(await until(async () => (await front.status(id)).video === 'ready', 10_000), `the reel is made: ${JSON.stringify(await front.status(id))}`);
+  });
+
   it('leaves what it is reading aloud to the copy that takes over, where that is not done in time', async () => {
     const front = await host(), old = await front.copy({ WRITES: '10', READS: '20000', RENEW: '500', LONGEST: '3000', STOP_WRITING: '300', STOP: '1500' });
     const id = await front.ask();
@@ -303,9 +324,9 @@ describe('a service whose processor stops between requests', { concurrency: true
   });
 
   it('goes on though one of its requests is lost on the way, as one was at the host on 24 December 2026 with no release near', async () => {
-    const front = await host(), copy = await front.copy({ WRITES: '2500', RENEW: '500', LONGEST: '1700' }), slept = copy.stops;
+    const front = await host(), copy = await front.copy({ WRITES: '2500', RENEW: '500', LONGEST: '1700' }), slept = copy.stops, before = front.held();   // on a slow computer it has asked itself a few times as it starts
     let lost = 0;
-    front.lost = (req) => req.url === AWAKE_PATH && front.held() === 3 && ++lost === 1;
+    front.lost = (req) => req.url === AWAKE_PATH && front.held() === before + 3 && ++lost === 1;
     const id = await front.ask();
     assert.ok(await until(async () => (await front.status(id)).video === 'ready', 10_000), `the reel is made: ${JSON.stringify(await front.status(id))}`);
     assert.equal(lost, 1);
@@ -356,6 +377,24 @@ describe('a reel left part read to the copy that takes over', () => {
   });
 });
 
+describe('a reel whose voice is done as another copy takes over', () => {
+  it('is left to that one once it is written down that its video is due, however slow that is', async () => {
+    const store = new DiskStore(join(tmp, 'slow')), scenes = ['Boil the kettle.', 'Pour it over the tea.'].map((say) => ({ title: 'Tea', caption: say, say, picture: { type: 'big', text: 'TEA' } }));
+    let read, reading;
+    const told = new Promise((ok) => { read = ok; }), begun = new Promise((ok) => { reading = ok; });
+    const slow = Object.assign(new DiskStore(join(tmp, 'slow')), { put: async (key, bytes) => { await wait(200); return store.put(key, bytes); } }), video = async (_dir, out) => writeFileSync(out, 'an mp4');
+    const first = new Reels({ store: slow, picture: fakePicture, record: async (...given) => { reading(); await told; await fakeRecord(...given); }, video }), second = new Reels({ store, picture: fakePicture, record: fakeRecord, video });
+    const { id } = await first.create({ format: 'pixelreel/1', title: 'Tea', scenes });
+    await begun;
+    const done = first.stop((left) => second.pickUp(left));
+    read();
+    await done;
+    await first.passed();
+    await second.idle();
+    assert.equal((await second.status(id)).video, 'ready');
+  });
+});
+
 describe('which copy has the place of which', () => {
   it('is said by when each began, and by its release where a late one of an earlier release asks', async () => {
     const at = 1_000_000_000, minute = 60_000;
@@ -393,16 +432,39 @@ describe('the service itself, started as it is', () => {
     assert.ok(await copy.heard('after the copy before stopped', 6000), copy.said.join(''));
     assert.ok(await until(() => copy.stopped, 5000));
   });
+
+  it('keeps its voice and its videos off one processor, which is left for visitors, and only where it keeps itself awake', { skip: !oneFree().length }, async () => {
+    const voice = join(tmp, 'quick-voice.sh');
+    writeFileSync(voice, `#!/bin/sh\nexec "${process.execPath}" test/fake-voice.js "$@"\n`, { mode: 0o755 });
+    // says what it starts, which begins as it would
+    const tells = `data:text/javascript,${encodeURIComponent(`
+      import child from 'node:child_process';
+      import { syncBuiltinESMExports } from 'node:module';
+      const { spawn, fork } = child;
+      child.spawn = (program, args, ...rest) => { console.log('starts: ' + [program, ...args].join(' ')); return spawn(program, args, ...rest); };
+      child.fork = (file, ...rest) => { console.log('starts: ' + file); return fork(file, ...rest); };
+      syncBuiltinESMExports();`)}`;
+    const started = async (keep) => {
+      const front = await host(), copy = await front.start('service/main.mjs', { PIXELREEL_DATA: front.store, PIXELREEL_PYTHON: voice, FAKE_VOICE: 'silence', ...(keep ? { PIXELREEL_KEEP_AWAKE: '1' } : {}) }, { answers: '; answering ', args: ['--import', tells], always: true });
+      await front.give();
+      assert.ok(await until(() => /starts: .*video-worker/.test(copy.said.join(''))), copy.said.join(''));
+      const all = copy.said.join('').split('\n').filter((line) => line.startsWith('starts: '));
+      copy.kill();
+      return ['--serve', 'video-worker'].map((what) => all.find((line) => line.includes(what)).startsWith(`starts: ${oneFree().join(' ')} `));
+    };
+    assert.deepEqual(await Promise.all([started(true), started(false)]), [[true, true], [false, false]]);
+  });
 });
 
-/** What the service asks of others, kept here: Stripe (the pretend one), which takes `slow` ms to answer, and Resend, which takes 600. Its database, in memory, takes 100 a call. */
+/** What the service asks of others, kept here: Stripe (the pretend one), which takes `slow` ms to answer, and Resend, which takes 600, and keeps what is `received` there, by id. Its database, in memory, takes 100 a call. */
 async function outside(slow) {
-  const mails = [], stripe = pretendStripe(), it = { mails, stripe, slow };
+  const mails = [], received = new Map(), stripe = pretendStripe(), it = { mails, received, stripe, slow };
   const server = createServer(async (req, res) => {
     const [, to, rest] = /^\/(stripe|resend)(\/.*)$/.exec(req.url), body = await new Response(Readable.toWeb(req)).text();
     await wait(to === 'stripe' ? it.slow : 600);
-    if (to === 'resend') mails.push(JSON.parse(body));
-    const answer = to === 'resend' ? Response.json({ id: 'm' }) : await stripe.fetch(`https://api.stripe.com${rest}`, { method: req.method, headers: req.headers, body });
+    const [, asked] = /^\/emails\/receiving\/([\w-]+)/.exec(rest ?? '') ?? [];
+    if (to === 'resend' && !asked) mails.push(JSON.parse(body));
+    const answer = to === 'resend' ? Response.json(asked ? received.get(asked) : { id: 'm' }) : await stripe.fetch(`https://api.stripe.com${rest}`, { method: req.method, headers: req.headers, body });
     res.writeHead(answer.status, { 'content-type': 'application/json' }).end(await answer.text());
   });
   await new Promise((ok) => { server.listen(0, '127.0.0.1', ok); });
@@ -433,14 +495,14 @@ async function outside(slow) {
 
 describe('what the service does once it has answered, with sign-in and payments on', { concurrency: true }, () => {
   /** The service itself (main.mjs) behind the host, and Jo, not signed in yet. */
-  async function shop({ keep = true, slow = 80 } = {}) {
+  async function shop({ keep = true, slow = 80, more = {} } = {}) {
     const front = await host(), others = await outside(slow), jo = { address: 'jo@example.org' };
     const copy = await front.start('service/main.mjs', {
       PIXELREEL_DATA: front.store, PIXELREEL_WARM_VOICE: '0', PIXELREEL_TRY: '1', ANTHROPIC_API_KEY: 'none', ANTHROPIC_BASE_URL: 'http://127.0.0.1:9', ...(keep ? { PIXELREEL_KEEP_AWAKE: '1' } : {}),
       PIXELREEL_RESEND_KEY: 're_pretend', PIXELREEL_SIGN_IN_FROM: 'Pixel Reel <in@example.org>', PIXELREEL_BOTTLE_MAIL_FROM: 'Pixel Reel <notes@example.org>', PIXELREEL_BOTTLE_REPLY_TO: 'owner@example.org',
       PIXELREEL_DOOR: '1', PIXELREEL_DOOR_DB: 'memory', PIXELREEL_DOOR_SECRET: 's'.repeat(40), PIXELREEL_TURNSTILE_SITEKEY: TURNSTILE_TEST.passes, PIXELREEL_TURNSTILE_SECRET: 'the site\'s own',
       PIXELREEL_REELS_WITHOUT_ACCOUNT: '1/day', PIXELREEL_REELS_PLAN_FREE: '2/month', PIXELREEL_STOP: '50',
-      PIXELREEL_TILL: '1', PIXELREEL_STRIPE_KEY: 'sk_test_pretend', PIXELREEL_STRIPE_HOOK: 'whsec_pretend', PIXELREEL_PLANS: 'small: Small, 3, £1, $2; big: Big, 9, £4, $6', PIXELREEL_SELLER: 'A Seller', PIXELREEL_SELLER_EMAIL: 'seller@example.org'
+      PIXELREEL_TILL: '1', PIXELREEL_STRIPE_KEY: 'sk_test_pretend', PIXELREEL_STRIPE_HOOK: 'whsec_pretend', PIXELREEL_PLANS: 'small: Small, 3, £1, $2; big: Big, 9, £4, $6', PIXELREEL_SELLER: 'A Seller', PIXELREEL_SELLER_EMAIL: 'seller@example.org', ...more
     }, { answers: '; answering ', args: ['--import', others.preload] });
     const ask = (path, { body = null, headers = {} } = {}) => fetch(`${front.url}${path}`, {
       method: body === null ? 'GET' : 'POST', redirect: 'manual', ...(body === null ? {} : { body: typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body) }),
@@ -510,7 +572,30 @@ describe('what the service does once it has answered, with sign-in and payments 
     await stripe.tell('customer.subscription.created', stray);
     assert.ok(await owner(/may want its money back/), copy.said.join(''));
     assert.ok(await asleep());
+    // whoever answers one of them is heard: each says a reply goes to the address it gives for questions, and not to the one it is from
+    const theirs = mails.filter((mail) => mail.to[0] === 'jo@example.org');
+    assert.ok(theirs.length >= 4 && theirs.every(({ reply_to: reply }) => String(reply) === 'seller@example.org'), JSON.stringify(theirs.map(({ subject, from, reply_to: reply }) => [subject, from, reply])));
     assert.equal((await (await ask('/account')).json()).signedIn, true);
+  });
+
+  it('has somebody who answers the email that says they paid be heard: it is in the inbox that is read, and an answer to it goes to them', async () => {
+    const hook = `whsec_${Buffer.from('a secret made up for these tests').toString('base64')}`;
+    const { signIn, pay, email, mails, received, ask, copy } = await shop({ more: { PIXELREEL_HELLO_KEY: 're_reads', PIXELREEL_HELLO_HOOK: hook, PIXELREEL_HELLO_TO: 'keeper@inbox.example', PIXELREEL_SELLER_EMAIL: 'hello@127.0.0.1' } });
+    await signIn();
+    await pay();
+    const theirs = await email(/You paid/);
+    assert.deepEqual([theirs.from, theirs.reply_to], ['Pixel Reel <in@example.org>', ['hello@127.0.0.1']], copy.said.join(''));
+    // as mail programs send it, to where it says a reply goes, or as one did that was sent before it said so, to whom it is from
+    for (const to of [...theirs.reply_to, theirs.from]) {
+      const id = `reply-${received.size}`, text = `I changed my mind. May I have it back? (${id})`, subject = `Re: ${theirs.subject}`, at = String(Math.floor(Date.now() / 1000));
+      received.set(id, { id, from: 'jo@example.org', to: [to], subject, text, html: null, headers: { from: 'Jo <jo@example.org>', 'in-reply-to': '<theirs@example.org>' }, attachments: [] });
+      const body = JSON.stringify({ type: 'email.received', data: { email_id: id, from: 'jo@example.org', to: [to], subject } });
+      const signed = createHmac('sha256', Buffer.from(hook.slice(6), 'base64')).update(`${id}.${at}.${body}`).digest('base64');
+      assert.equal((await ask(HELLO_PATH, { body, headers: { 'svix-id': id, 'svix-timestamp': at, 'svix-signature': `v1,${signed}` } })).status, 200);
+      const read = await until(() => mails.find((mail) => mail.to[0] === 'keeper@inbox.example' && mail.text.includes(id)));
+      assert.ok(read, `what was written to ${to} was read by nobody: ${copy.said.join('')}`);
+      assert.deepEqual([read.subject, read.text, read.reply_to], [subject, text, ['jo@example.org']]);
+    }
   });
 
   it('finishes asking Stripe what somebody paid though their page was answered first, as Stripe was slow', async () => {

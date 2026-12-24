@@ -7,9 +7,11 @@
 // taken off, or when the service says its own copy has been deleted.
 // The top half touches no page, so Node can test it.
 import { deviceName } from './app.js';
-import { askToPlay, haveReel, lengthWords, posterName, showOf } from './reels.js';
+import { calledMine, readMine } from './mine.js';
+import { askToPlay, haveReel, lengthWords, posterName, showOf, unreached } from './reels.js';
 import { startShots } from './shots.js';
 import { sayInRow } from './send.js';
+import { deviceStorage, KEPT_BEFORE } from './stored.js';
 
 /** The store kept reels are in: the same name as REELS in sw.js. */
 export const KEPT = 'pixelreel-reels-1';
@@ -44,12 +46,13 @@ export function opensOffline(worker = globalThis.navigator?.serviceWorker, ms = 
  * and in them the reel opened on the browser's own page for no internet (bug hunt on phones,
  * 18 Dec 2026). A reel kept before is kept afresh, as it is now, and
  * what the older copy alone had is let go. Resolves to { id, title }; throws if
- * the reel is not ready yet, or cannot all be fetched, leaving any older copy as it was.
+ * the reel is not ready yet, or cannot all be fetched, leaving any older copy as it was. What it
+ * throws is `gone` where the service has the reel no longer, and `room` where the device has none left for it.
  */
 export async function keepReel(id, { store = caches, get = fetch, opens = true } = {}) {
   const asked = await get(`/r/${id}/play.json`, { cache: 'no-store' });
   const play = await asked.clone().json();
-  if (asked.status !== 200 || play.state !== 'ready') throw new Error('this reel is not ready to be kept');
+  if (asked.status !== 200 || play.state !== 'ready') throw Object.assign(new Error('this reel is not ready to be kept'), { gone: asked.status === 404 });
   const files = [`/r/${id}`, ...play.clips.map((clip) => pathOf(clip.file)), ...(play.logo ? [pathOf(play.logo)] : [])];
   const got = await Promise.all(files.map(async (file) => {
     const res = await get(file);
@@ -61,20 +64,126 @@ export async function keepReel(id, { store = caches, get = fetch, opens = true }
   const named = [...(await got[0][1].clone().text()).matchAll(/ (?:href|src)="(\/v\/[^"?#]+)"/g)].map(([, file]) => file);
   await Promise.all([...new Set(named)].map(async (file) => { if ((await get(file)).status !== 200) throw new Error(`${file} could not be fetched`); }));
   if (!(await opens)) throw new Error('nothing on this device can open it with no internet yet');
-  await forgetReel(id, { store });
-  const cache = await store.open(KEPT);
-  for (const [file, res] of got) await cache.put(file, res);
-  await cache.put(`/r/${id}/play.json`, asked);   // last, as it is what says the reel is kept
+  const cache = await store.open(KEPT), had = await partsOf(cache, id), now = new Set([...files, `/r/${id}/play.json`]);
+  try {
+    for (const [file, res] of got) await cache.put(file, res);
+    await cache.put(`/r/${id}/play.json`, asked);   // last, as it is what says the reel is kept
+  } catch (err) {
+    // no room for all of it: what was put by of it goes, but for what an older copy has too, which is left to play
+    const older = new Set(had.map(({ url }) => pathOf(url)));
+    for (const file of now) if (!older.has(file)) await cache.delete(file).catch(() => {});
+    throw Object.assign(err, { room: noRoom(err) });
+  }
+  // and only then does what the older copy alone had go: a page left at any moment leaves one of the two whole
+  for (const request of had) if (!now.has(pathOf(request.url))) await cache.delete(request);
   return { id, title: play.title };
 }
 
-/** Forgets reel `id`: everything of it that was kept on this device. */
+/** Whether something could not be kept for want of room (each browser's own name for it). */
+const noRoom = (err) => /quota/i.test(`${err?.name} ${err?.message}`);
+
+/** All that is kept of reel `id`, by what it is kept under. */
+const partsOf = async (cache, id) => (await cache.keys()).filter(({ url }) => pathOf(url) === `/r/${id}` || pathOf(url).startsWith(`/r/${id}/`));
+
+/** Forgets reel `id`: everything of it that was kept on this device. Resolves to whether it was. */
 export async function forgetReel(id, { store = caches } = {}) {
-  const cache = await store.open(KEPT);
-  for (const request of await cache.keys()) {
-    const path = pathOf(request.url);
-    if (path === `/r/${id}` || path.startsWith(`/r/${id}/`)) await cache.delete(request);
+  const cache = await store.open(KEPT), had = await partsOf(cache, id);
+  for (const request of had) await cache.delete(request);
+  return had.some(({ url }) => pathOf(url) === `/r/${id}/play.json`);
+}
+
+/** A mark for reel `id` of the account `of` that says which it is only to somebody who has its id already: an id is a reel's link. */
+async function markOf(of, id) {
+  const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${of} ${id}`)));
+  return Array.from(bytes.slice(0, 16), (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+/** The marks kept here (letGoOf): { of, marks }, or null where there are none. */
+function marksHere(storage) {
+  try {
+    const kept = JSON.parse(storage.getItem(KEPT_BEFORE) ?? 'null');
+    return typeof kept?.of === 'string' && Array.isArray(kept.marks) ? kept : null;
+  } catch { return null; }
+}
+
+const keepMarks = (storage, of, marks) => {
+  try { if (marks.length) storage.setItem(KEPT_BEFORE, JSON.stringify({ of, marks })); else storage.removeItem(KEPT_BEFORE); } catch { /* they are saved again by hand */ }
+};
+
+/**
+ * Forgets the reels `ids` of the account `of`, as it is signed out here, and leaves a mark for each that was kept, by which they are kept
+ * again if the same account signs in here (keepAgain).
+ */
+export async function letGoOf(ids, of, { store = caches, storage = null } = {}) {
+  const was = await Promise.all(ids.map((id) => forgetReel(id, { store })));   // first, all of them: the page may be left at any moment
+  const marks = await Promise.all(ids.filter((id, i) => was[i]).map((id) => markOf(of, id)));
+  const before = marksHere(storage);   // another tab may be letting go of them too
+  if (marks.length) keepMarks(storage, of, [...new Set([...(before?.of === of ? before.marks : []), ...marks])]);
+}
+
+/**
+ * Keeps again, of the reels `ids`, each that was kept here before the account `of` was signed out, now that it is signed in again; for any
+ * other account, the marks go. One that cannot be fetched now is tried again on the next page. `still` says whether they are signed in
+ * yet: a reel that comes after they have signed out again is not left behind. Resolves to the ids of those kept.
+ */
+export async function keepAgain({ of, ids }, { storage, still = () => true, store = caches, get = fetch, opens = opensOffline() } = {}) {
+  const before = marksHere(storage), again = [], later = [];
+  if (!before || !of) return again;
+  for (const id of before.of === of ? ids : []) {
+    const mark = await markOf(of, id);
+    if (!before.marks.includes(mark)) continue;
+    try {
+      await keepReel(id, { store, get, opens });
+      if (!still()) { await letGoOf([id], of, { store, storage }); return again; }
+      again.push(id);
+    } catch (err) {
+      if (!err.gone) later.push(mark);
+    }
   }
+  if (still()) keepMarks(storage, of, later);
+  return again;
+}
+
+/**
+ * Puts the copy kept here of reel `id` right by what the service has just said of it (`play`, its play.json, or { state: 'gone' }), where
+ * one is: it goes with a deleted reel, and one whose maker has changed a line of it since is kept afresh. A friend who had saved a reel
+ * went on hearing the wrong time, or the private number, that its maker had put right (24 Dec 2026).
+ */
+export async function putRight(id, play, { store = caches, get = fetch } = {}) {
+  const kept = play && (await (await store.open(KEPT)).match(`/r/${id}/play.json`));
+  if (!kept) return;
+  if (play.state === 'gone') await forgetReel(id, { store });
+  else if (play.state === 'ready' && (play.changed ?? 0) !== ((await kept.json()).changed ?? 0)) await keepReel(id, { store, get });
+}
+
+/** Where a device keeps when it last looked over the reels kept on it (lookOver), how long until it does again, and how long where one of them could not be asked about. */
+export const LOOKED = 'pixelreel-kept-looked', LOOK_MS = 24 * 3600_000, LOOK_SOON_MS = 3600_000;
+
+/** How many reels are asked about at once. */
+const LOOKS_AT_ONCE = 4;
+
+/**
+ * Once a day, whichever page is open: asks the service of every reel kept here, and puts each copy right (putRight). It was only ever put
+ * right by opening the reel itself, and whoever has saved one opens it on a train.
+ */
+export async function lookOver(storage, { store = caches, get = fetch, now = Date.now() } = {}) {
+  let last = 0;
+  try { last = Number(storage.getItem(LOOKED)) || 0; } catch { /* nothing is kept here */ }
+  if (last <= now && now - last < LOOK_MS) return;
+  const ids = (await keptReels({ store })).map(({ id }) => id);
+  if (!ids.length) return;
+  let all = true;
+  const look = async () => {
+    for (let id = ids.shift(); id; id = ids.shift()) {
+      try {
+        const res = await get(`/r/${id}/play.json`, { cache: 'no-store' });
+        if (res.status !== 200 && res.status !== 404) throw new Error(`${id}: ${res.status}`);
+        await putRight(id, res.status === 404 ? { state: 'gone' } : await res.json(), { store, get });
+      } catch { all = false; }
+    }
+  };
+  await Promise.all(Array.from({ length: LOOKS_AT_ONCE }, look));
+  try { storage.setItem(LOOKED, String(all ? now : now - LOOK_MS + LOOK_SOON_MS)); } catch { /* the next page looks */ }
 }
 
 /** Whether reel `id` is kept on this device. */
@@ -141,7 +250,7 @@ function startKeeping(holder) {
     try {
       kept = await isKept(id);
       // kept before, or Pixel Reel is on the home screen: kept now, afresh, as a reel can be changed after it is made
-      if (kept || document.documentElement.dataset.app === 'on') await keep();
+      if (kept || (document.documentElement.dataset.app === 'on' && !('away' in holder.dataset))) await keep();   // but one that is on no list only where its maker says
     } catch {
       // it could not be kept just now: an older copy is still there, and so is the button, to try again
     }
@@ -164,8 +273,9 @@ function startKeeping(holder) {
         sayInRow(says, 'Saving it. One moment.');
         await keep();
       }
-    } catch {
-      sayInRow(says, 'That did not work. Check your internet, then try again.');
+    } catch (err) {
+      // a full phone was told to check its internet, which was working, for ever (24 Dec 2026)
+      sayInRow(says, err.gone ? 'This reel has gone. Whoever made it has deleted it.' : err.room ? `There is no room left on ${here}. Make some, then try again.` : unreached(navigator.onLine));
     }
     busy = false;
     show();
@@ -204,15 +314,16 @@ export function reelPoster(id, title, kind, words) {
 async function fillShelf(list) {
   const reels = await keptReels().catch(() => []);
   if (!reels.length) return;
+  const mine = new Map(readMine(deviceStorage()).map((reel) => [reel.id, calledMine(reel)]));   // the name its maker gave it, which only the list here has
   for (const { id, title, play } of reels) {
     let show;
     try {
-      show = showOf(id, play.reel, { clips: play.clips.map((clip) => ({ ...clip, file: pathOf(clip.file) })) });
+      show = showOf(id, play.reel, { clips: play.clips.map((clip) => ({ ...clip, file: pathOf(clip.file) })) }, '', play.playful === true);
     } catch {
       continue;   // kept by an older version of the site, in a shape this one cannot play
     }
     haveReel(show);
-    const item = document.createElement('li'), poster = reelPoster(id, title, 'Yours', keptWords(show.line.total));
+    const item = document.createElement('li'), poster = reelPoster(id, mine.get(id) || title, 'Yours', keptWords(show.line.total));
     poster.querySelector('canvas').dataset.reel = id;
     item.append(poster);
     list.append(item);
@@ -229,4 +340,7 @@ export function startKept() {
   const holder = document.getElementById('watch');
   if (holder?.dataset.watch) startKeeping(holder);
   for (const list of document.querySelectorAll('ul[data-kept]')) fillShelf(list);
+  // once the page has all it needs, and is no slower for it
+  const look = () => { if (navigator.onLine !== false) setTimeout(() => { lookOver(deviceStorage()).catch(() => {}); }, 2000); };
+  if (document.readyState === 'complete') look(); else addEventListener('load', look, { once: true });
 }

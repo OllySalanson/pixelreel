@@ -24,6 +24,7 @@ import { senseIn } from './bank.mjs';
 import { AN_HOUR, keptSays, keptToHand } from './cached.mjs';
 import { centsOf } from './costs.mjs';
 import { DayCap } from './limits.mjs';
+import { STUCK } from './stuck.mjs';
 
 /** The most pictures named to the writer for one reel. */
 export const HINTS_MOST = 30;
@@ -43,21 +44,27 @@ const ROUND = 12;
 /** A flag is named only where its own name or words are said ("the French flag"): what a flag shows (its colours, its stars) matches far too much. */
 const isFlag = (name) => name.startsWith('flag-');
 
+/** What is said of any of `names` with something stuck to it (STUCK): '' where none has. */
+const stuckLine = (names) => {
+  const some = names.filter((name) => Object.hasOwn(STUCK, name));
+  return some.length ? ` Some are always drawn in the middle of something: ${some.map((name) => `${name} is ${STUCK[name]}`).join('; ')}. Where that would make a scene untrue, name something else there.` : '';
+};
+
 /**
  * What a writer is told of the pictures that fit (`names`), after what it is asked: '' for none. A
  * name is a thing to put on a stage by itself, so that a courthouse is named courthouse, not a town
  * hall labelled "Court".
  */
-export const hintLine = (names) => (names.length ? `Pixel Reel has pictures of these, among others: ${names.join(', ')}. Where one of them is a thing you show, name it by that name, rather than another thing labelled as it. Use only those that fit.` : '');
+export const hintLine = (names) => (names.length ? `Pixel Reel has pictures of these, among others: ${names.join(', ')}. Where one of them is a thing you show, name it by that name, rather than another thing labelled as it. Use only those that fit.${stuckLine(names)}` : '');
 
 /**
  * The words the visitor gave for a reel (`source`, as sourceOf in try.mjs makes it), to choose its
  * pictures from: what they typed, said or pasted, the words of a document or of a page read for the
  * writer (`pages`, as readPage in pages.mjs gives them), the questions of the reels before it in a
  * chain, a reel's own words to be written again. A PDF or a picture shown to Claude as it is has none.
- * A link is the words of its path. At most WORDS_MOST letters.
+ * A link is the words of its path. At most `most` letters.
  */
-export function wordsGiven(source, { pages = [] } = {}) {
+export function wordsGiven(source, { pages = [], most = WORDS_MOST } = {}) {
   const file = source.file?.kind === 'words' || source.file?.kind === 'docx' ? [source.file.text] : [];
   const parts = {
     words: () => [source.about],
@@ -67,7 +74,7 @@ export function wordsGiven(source, { pages = [] } = {}) {
     next: () => [...source.notes, ...file, ...source.chain.flatMap((reel) => [...(reel.notes ?? []), reel.title])],
     reel: () => [source.reel?.title, ...(source.reel?.scenes ?? []).map((scene) => scene.say)]
   }[source.kind]?.() ?? [];
-  return [...parts, ...pages.flatMap((page) => [page.title, page.text])].filter((part) => typeof part === 'string' && part.trim()).map((part) => linkWords(part.slice(0, WORDS_MOST))).join('\n').slice(0, WORDS_MOST);
+  return [...parts, ...pages.flatMap((page) => [page.title, page.text])].filter((part) => typeof part === 'string' && part.trim()).map((part) => linkWords(part.slice(0, most))).join('\n').slice(0, most);
 }
 
 /**

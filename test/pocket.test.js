@@ -1,0 +1,123 @@
+// The app page (site/pages/app.html): it opens on the presses for the device in hand, beside a drawn phone to try them on.
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+import { deviceOf } from '../site/js/app.js';
+import { PESTER, PRESSES, pressOf, stepTo } from '../site/js/pocket.js';
+import { APPS, FIRST } from '../service/pocket.mjs';
+import { sitePage } from '../service/site.mjs';
+
+const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+const page = sitePage('app', 'https://reels.example'), css = read('site/css/pocket.css');
+const apple = (version, more = '') => ({ userAgent: `Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/${version} Mobile/15E148 Safari/604.1${more}` });
+/** What whichphone.js says of a browser, on a pretend page. */
+const which = (navigator) => {
+  const root = { dataset: {} };
+  runInNewContext(read('site/js/whichphone.js'), { document: { documentElement: root }, navigator });
+  return { ...root.dataset };
+};
+
+describe('which button opens the way in, on the device in hand', () => {
+  it('is the three lines on the newest iPhones, the three dots on the ones before, and Share itself on older ones', () => {
+    // Apple's own page, "Turn a website into an app in Safari", as it stood for iOS 27 and for iOS 26 on 24 December 2026:
+    // https://support.apple.com/en-gb/guide/iphone/iphea86e5236/ios (/26.0/ios/26.0 on its end for the one before). Chrome's is
+    // https://support.google.com/chrome/answer/9658361
+    assert.deepEqual(which(apple('27.0')), { phone: 'iphone', way: 'lines' });
+    assert.deepEqual(which(apple('28.1')), { phone: 'iphone', way: 'lines' }, 'one newer than the page knows of has what the newest it knows has');
+    assert.deepEqual(which(apple('26.2')), { phone: 'iphone', way: 'dots' });
+    assert.deepEqual(which(apple('18.6')), { phone: 'iphone', way: 'square' });
+    assert.deepEqual(which({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/147.0.0.0 Mobile/15E148 Safari/604.1' }), { phone: 'iphone', way: 'square' }, 'Chrome on an iPhone');
+  });
+
+  it('is Safari first, from inside somebody else\'s app, which cannot add anything', () => {
+    assert.deepEqual(which({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [FBAN/FBIOS]' }), { phone: 'iphone', way: 'lines', inside: 'yes' });
+  });
+
+  it('is Chrome first on Android, from inside Facebook, Instagram or any app that shows a page in itself, and only there', () => {
+    const android = (rest) => which({ userAgent: `Mozilla/5.0 (Linux; Android 16; Pixel 9${rest}` });
+    for (const rest of ['; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/147.0.0.0 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/540.0.0.0;]', ') AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/147.0.0.0 Mobile Safari/537.36 Instagram 400.0.0.0 Android', '; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/147.0.0.0 Mobile Safari/537.36']) assert.deepEqual(android(rest), { phone: 'android', way: 'more', inside: 'yes' }, rest);
+    assert.deepEqual(android(') AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Mobile Safari/537.36'), { phone: 'android', way: 'more' });
+    // Firefox makes no offer and has presses of its own: one of Chrome's three is not on it at all (24 Dec 2026)
+    assert.deepEqual(which({ userAgent: 'Mozilla/5.0 (Android 16; Mobile; rv:149.0) Gecko/149.0 Firefox/149.0' }), { phone: 'android', way: 'fox' });
+    assert.match(css, /html\[data-way="fox"\] \.pocket-android \{ display: none; \}/, 'nor is there a big button there, which could do nothing');
+    assert.match(css, /html\[data-way="more"\]\[data-inside\] :is\(\.pocket-android, \.in-safari, \.tap-more, /, 'the big button, which can do nothing there, is not shown');
+    assert.match(read('site/pages/app.html'), /<b class="in-safari">Safari<\/b><b class="in-chrome">Chrome<\/b> first/);
+  });
+
+  it('tells the devices apart as the rest of the site does', () => {
+    for (const navigator of [apple('27.0'), apple('18.6'), {}, { userAgent: 'Mozilla/5.0 (Linux; Android 16; Pixel 9) AppleWebKit/537.36 Chrome/147.0.0.0 Mobile Safari/537.36' }, { userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/147.0.0.0 Safari/537.36', platform: 'Win32' },
+      ...[0, 5].map((maxTouchPoints) => ({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/27.0 Safari/605.1.15', platform: 'MacIntel', maxTouchPoints }))]) {
+      assert.equal(which(navigator).phone, deviceOf(navigator), JSON.stringify(navigator));
+    }
+  });
+
+  it('is known before anything is drawn, so nothing on the page moves', () => {
+    assert.ok(page.indexOf('js/whichphone.js') < page.indexOf('id="pocket-title"'));
+    assert.match(page, /<script src="[^"]*\/site\/js\/whichphone\.js"><\/script>/, 'a plain script, which the page waits for');
+  });
+});
+
+describe('the presses', () => {
+  const shown = (way) => [...css.matchAll(/([^{}]+)\{ display: grid; \}/g)].flatMap(([, rule]) => rule.split(',\n').flatMap((part) => part.split(/, (?=html)/)))
+    .filter((one) => one.includes(`[data-way="${way}"]`) && !one.includes('[data-inside]')).flatMap((one) => [...one.matchAll(/\.(tap-[a-z]+)/g)].map(([, name]) => name));
+
+  it('are shown on each phone as that phone has them, each with its button', () => {
+    assert.deepEqual(['lines', 'dots', 'square', 'more', 'fox'].map((way) => shown(way).sort()), [
+      ['tap-add', 'tap-home', 'tap-lines', 'tap-share'], ['tap-add', 'tap-dots', 'tap-home', 'tap-share'], ['tap-add', 'tap-home', 'tap-share'], ['tap-install', 'tap-more', 'tap-shortcut'], ['tap-add', 'tap-app', 'tap-fox', 'tap-further']
+    ]);
+    for (const [, name, inside] of page.matchAll(/<li class="(tap-[a-z]+)"><span class="tap-key[^>]*>(<svg|[A-Z][a-z]+)/g)) assert.ok(inside, name);
+    assert.match(css, /html:not\(\[data-phone="iphone"\], \[data-way="fox"\], \[data-by-hand\], \[data-inside\]\) :is\(\.taps, \.taps \+ \.pocket-try\) \{ display: none; \}/, 'an Android phone has one button, and these only where its browser makes no offer');
+  });
+
+  it('can be tried on the drawn phone, which says each, with something there to press', () => {
+    for (const [way, presses] of Object.entries(PRESSES)) {
+      presses.forEach((press, n) => {
+        const step = pressOf(way, n);
+        assert.equal(step.count, `${n + 1} of ${presses.length}`);
+        assert.ok(step.says, `${way} ${press}`);
+        assert.ok(page.includes(`data-press="${press}"`), `${press}: a button on the phone`);
+        assert.match(page, new RegExp(`data-at="(?:[a-z]+ )*${step.screen}(?: [a-z]+)*"`), `${press}: a screen of its own`);
+      });
+    }
+    assert.equal(pressOf('more', 2).says, 'Press Install.', 'the last press has the word that phone has on it');
+    assert.equal(pressOf('lines', 3).says, 'Press Add.');
+  });
+
+  it('are written down for every phone, for whoever has another, no scripts, or a sheet of paper', () => {
+    const written = page.slice(page.indexOf('id="how"'));
+    for (const words of ['iPhone or iPad, in Safari', 'Add to Home Screen', 'Android phone, in Chrome', 'Install and create shortcut', 'Android phone, in Firefox', 'Add app to Home screen', 'Computer, in Chrome or Edge']) assert.ok(written.includes(words), words);
+    assert.match(css, /html:not\(\[data-phone\]\) \.pocket-way \{ display: none; \}/, 'with no scripts nothing says which phone it is, so these are all there is');
+  });
+});
+
+describe('the phone that pesters', () => {
+  it('has the bank\'s picture on every app, and a gap between the weather and the bank, as the page says', () => {
+    const names = APPS.map(([, name]) => name), at = names.indexOf('Pixel Reel');
+    assert.deepEqual([names[at - 1], names[at + 1]], ['Weather', 'Bank']);
+    assert.match(page, /between the weather and the bank/);
+    assert.equal(at % 3, 1, 'all three in one row');
+    assert.equal((page.match(/<li(?: class="home-gap")?><button class="home-app"[^>]*><span class="home-tile"><svg /g) ?? []).length, 12);
+    assert.match(page, /<p class="fone-says" aria-hidden="true"><b>Gym<\/b><span>You last opened this on 2 January\.<\/span><\/p>/);
+    assert.equal(APPS[FIRST][1], 'Gym');
+  });
+
+  it('has each pester in turn, Pixel Reel only to say that it does not', () => {
+    assert.deepEqual([...new Set(PESTER)].sort((a, b) => a - b), APPS.map((_, i) => i), 'everybody has a go');
+    PESTER.forEach((one, i) => assert.notEqual(one, PESTER[(i + 1) % PESTER.length], 'nobody twice running'));
+    assert.match(APPS.find(([, name]) => name === 'Pixel Reel')[2], /I never send these\./);
+  });
+
+  it('is one stop for Tab, and the arrow keys go round it', () => {
+    const buttons = [...page.matchAll(/<button class="home-app"[^>]*>/g)].map(([button]) => button);
+    assert.equal(buttons.filter((button) => !button.includes('tabindex="-1"')).length, 1);
+    assert.deepEqual([stepTo('ArrowRight', 1, 12), stepTo('ArrowDown', 1, 12), stepTo('ArrowUp', 1, 12), stepTo('ArrowRight', 11, 12), stepTo('Enter', 4, 12)], [2, 4, 1, 11, 4]);
+  });
+
+  it('says nothing by itself to whoever listens, and keeps still where stillness is asked for', () => {
+    const script = read('site/js/pocket.js');
+    assert.match(script, /if \(asked\) aloud\.textContent = /);
+    assert.match(script, /setInterval\(\(\) => \{ if \(seen && !trying && !document\.hidden && !calm\(\) && /);
+    assert.match(css, /html\[data-motion="off"\] \.fone \* \{ animation: none; \}\n@media \(prefers-reduced-motion: reduce\) \{ \.fone \* \{ animation: none; \} \}/);
+  });
+});

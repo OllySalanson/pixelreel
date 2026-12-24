@@ -2,108 +2,95 @@
 // site/pages/plans.html), where there is a till behind it as well (pagesAt, site.mjs). Each is drawn whole here, and its script
 // (site/js/you.js, till.js) puts in what is somebody's own. How many reels are left, and the plan they have, are put in before
 // the page is first drawn, from what this device saw last (leftHere in site/js/door.js, boot.js), so nothing jumps.
-// `picture(name, scale)` is spriteSvg of an everyday icon, and `escape` escapeHtml (site.mjs), which this may not ask for
-// itself, as site.mjs asks for this.
-import { OWN_FACTS, WHO_AT, WHO_SAYS } from '../site/js/till.js';
+// `escape` is escapeHtml (site.mjs), which this may not ask for itself, as site.mjs asks for this.
+import { LATE_SAYS, WHO_AT, WHO_SAYS } from '../site/js/till.js';
+import { ZONES } from '../site/js/zones.js';
 import { WHY } from './numbers.mjs';
-
-/** The plan somebody signed in has, in one line, `most` new reels every `period`: Free as it is drawn, or as leftHere says. */
-const planNow = ({ most, period }) => `<span data-plan-most>${most}</span> new reels every <span data-plan-period>${period}</span>.`;
 
 const tick = (id, words) => `<label class="mynotes-more"><input type="checkbox" id="${id}"><span class="mynotes-more-box" aria-hidden="true"></span><span>${words}</span></label>`;
 
-/** Where a plan gives whoever pays for it an ending of their own (ending.mjs), the key to it, and its step (site/js/ownend.js): how their reels will end, drawn as the video draws it, and what to give for it. */
-const OWN_END_KEY = `
-          <button class="btn btn-paper btn-small" type="button" id="own-end-key" hidden>Your ending</button>`;
+/** Where a plan gives whoever pays for it an ending of their own (ending.mjs), its step (site/js/ownend.js): how their reels will end, drawn as the video draws it, and what to give for it. Its lines take more than may be kept (ENDING_MOST), so that what is too long is said and not cut. */
 const OWN_END = `
-    <div class="you-card own-end" id="own-end" hidden>
-      <h2 id="own-end-title" tabindex="-1">Your ending</h2>
+    <div class="own-end" id="own-end" hidden>
+      <h1 id="own-end-title" tabindex="-1">How your reels end</h1>
+      <canvas id="own-end-look" role="img" aria-label="The last picture of your reels"></canvas>
       <form class="account-form" id="own-end-form">
-        <label for="own-end-name">Name</label>
-        <input class="account-field" id="own-end-name" name="name" maxlength="40" autocomplete="organization" spellcheck="false">
-        <label for="own-end-web">Web address</label>
-        <input class="account-field" id="own-end-web" name="web" maxlength="80" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false">
-        <div class="account-buttons">
+        <label for="own-end-name" data-own-give>Name</label>
+        <input data-own-give class="account-field" id="own-end-name" name="name" maxlength="200" autocomplete="organization" spellcheck="false">
+        <label for="own-end-web" data-own-give>Web address</label>
+        <input data-own-give class="account-field" id="own-end-web" name="web" maxlength="400" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false">
+        <div class="account-buttons" data-own-give>
           <button class="btn btn-paper" type="button" id="own-end-pick">Choose a logo</button>
           <button class="btn btn-paper" type="button" id="own-end-off" hidden>Take the logo off</button>
         </div>
         <input type="file" id="own-end-file" accept="image/*" aria-label="Logo" hidden>
-        <canvas id="own-end-look" role="img" aria-label="How your reels will end" hidden></canvas>
-        <p class="you-small">For the reels you make from now on. Only use a name and a logo that are yours.</p>
         <p class="account-says" id="own-end-says" role="status"></p>
-        <div class="account-buttons">
-          <button class="btn btn-gold" type="submit">Save</button>
+        <div class="account-buttons own-end-keys">
+          <button class="btn btn-gold" type="submit" id="own-end-save">Save</button>
           <button class="btn btn-paper" type="button" id="own-end-back">Back</button>
         </div>
+        <p class="you-small" id="own-end-small">For the reels you make from now on. Only use a name and a logo that are yours.</p>
       </form>
     </div>`;
 
-/**
- * Their plan, first on the account page: how many new reels are left, when more come, and, for somebody who pays for nothing, what
- * more would cost and the way to it, shown only where they could buy it (`data-more` on the root: leftHere in site/js/door.js).
- * Whoever pays has how that stands and the keys to it instead (`data-plan`; startPlan in till.js), and is offered nothing.
- */
-const bandHtml = ({ free, till, counts }, { reelie }) => `<section class="you-band" aria-labelledby="you-band-title">
-        <div class="you-band-words">
-          <h2 id="you-band-title"${free ? ' data-left-says></h2>' : '>As many new reels as you like</h2>'}
-          <p id="you-when" data-left-more></p>${till ? `
-          <p id="you-plan" hidden></p>
-          <p class="account-says" id="till-says" role="status"></p>
-          <div class="you-offer" id="you-offer">
-            <p><span class="whole" data-plan-more></span> <span class="whole">Stop any time, in one press.</span></p>
-            <a class="btn btn-gold btn-big" href="/plans">Get more reels</a>
-          </div>
-          <div class="account-buttons you-pays" id="till">${till.own ? OWN_END_KEY : ''}
-            <button class="btn btn-paper btn-small" type="button" id="till-card">Card and receipts</button>
-            <a class="btn btn-paper btn-small" id="till-plans" href="/plans" hidden>Change plan</a>
-            <button class="btn btn-paper btn-small" type="button" id="till-stop">Stop paying</button>
-            <button class="btn btn-paper btn-small" type="button" id="till-keep" hidden>Start paying again</button>
-          </div>${counts ? `
-          <div class="you-why" id="till-why" role="group" aria-labelledby="till-why-title" hidden>
-            <p id="till-why-title">Why did you stop? Press one, if you like.</p>
-            <div class="account-buttons">${Object.entries(WHY).map(([why, words]) => `<button class="btn btn-paper btn-small" type="button" data-why="${why}">${words}</button>`).join('')}</div>
-          </div>` : ''}` : ''}
-        </div>
-        ${heapSvg(reelie, { from: 60, to: 180 })}
-      </section>`;
+/** One line of the account page: what it is and what it says, and at its end the key to it. `id` names its words for the key, and `told` what describes them; `more` is said of the line itself. */
+const line = ({ id, title, told = '', says = '', end = '', more = '', beside = '' }) => `
+        <li${more}>
+          <div><h2${id ? ` id="${id}"` : ''}${told ? ` aria-describedby="${told}"` : ''}>${title}</h2>${says}</div>${end && `
+          <div class="you-ends">${end}</div>`}${beside}
+        </li>`;
+const key = (id, words, about, more = '') => `<button class="btn btn-paper btn-small" type="button" id="${id}"${about ? ` aria-describedby="${about}"` : ''}${more}>${words}</button>`;
 
-/** What the account page shows somebody signed in (`door`, Door.page): their plan, then their emails, reels and way in, each a card. `reelie` is Reelie as an svg. */
-export function youHtml(door, { picture, reelie }) {
+/**
+ * What Stop paying, Start paying again and the big words over them are described by: how what they pay stands. The big words have the keyboard once
+ * either is pressed (restsOn in site/js/onepress.js), and this is read out after them: a screen reader read "Start paying again", and never that they
+ * had stopped (24 Dec 2026).
+ */
+const TOLD = 'you-plan';
+
+/**
+ * What the account page shows somebody signed in (`door`, Door.page), one list, a line for each thing with the key to it at its end. First how
+ * many new reels are left and when more come, with, for somebody who pays for nothing, what more would cost and the way to it, shown only where
+ * they could buy it (`data-more` on the root: leftHere in site/js/door.js). Whoever pays has how that stands instead, with the keys to change or
+ * stop it, which two of eight saw where they were the fifth line down (24 Dec 2026), and lines
+ * of their own (`data-paid`; startPlan in till.js), and is offered nothing. `reelie` is Reelie as an svg.
+ */
+export function youHtml(door, { reelie }) {
+  const { free, till, counts } = door;
   return `<p class="account-says" id="you-lost" role="status"></p>
     <div id="you-cards">
-      ${bandHtml(door, { reelie })}
-      <div class="you-cards">
-      <section class="you-card" aria-labelledby="you-emails-title">
-        <h2 id="you-emails-title">Emails</h2>
-        <div id="you-emails">
-          ${tick('mail-used', 'When my reels run out')}
-          ${tick('mail-news', 'New things')}
-        </div>
-        <div id="you-unchecked" hidden>
-          <p>We only email an address we have checked.</p>
-          <button class="btn btn-gold btn-small" type="button" id="you-check">Check mine</button>
-        </div>
-        <p class="account-says" id="mail-says" role="status"></p>
-      </section>
-      <section class="you-card" aria-labelledby="you-reels-title">
-        <h2 id="you-reels-title">Your reels</h2>
-        <ul class="you-reels" id="you-reels" role="list"></ul>
-        <template id="you-reel"><li><a>${picture('book', 2)}<span></span></a></li></template>
-        <p id="you-none" hidden>No reels yet.</p>
-        <a class="btn btn-paper btn-small" id="you-all" href="/yours">See them all</a>
-      </section>
-      <section class="you-card" aria-labelledby="you-in-title">
-        <h2 id="you-in-title">Signed in</h2>
-        <p class="you-who"><strong id="you-email"></strong><span id="you-way"></span></p>
-        <p class="account-says" id="you-says" role="status"></p>
-        <div class="account-buttons">
-          <button class="btn btn-paper btn-small" type="button" id="you-out">Sign out</button>
-          <button class="btn btn-paper btn-small" type="button" id="you-close">Close account</button>
-          <button class="btn btn-paper btn-small" type="button" id="you-keep" hidden>Keep it</button>
-        </div>
-      </section>
-      </div>${whoHtml(door.till)}
-    </div>${door.till?.own ? OWN_END : ''}`;
+      <ul class="you-list" role="list"${till ? ' id="till"' : ''}>${line({
+    more: ' class="you-top"', id: 'you-band-title', told: till ? TOLD : '', title: `${till ? `<span id="you-stands" hidden>${LATE_SAYS}</span>` : ''}${free ? '<span data-left-says></span>' : '<span>As many new reels as you like</span>'}`,
+    says: `<p id="you-when" data-left-more></p>${till ? '<p id="you-plan" hidden></p><p class="you-offer"><span class="whole" data-plan-more></span> <span class="whole">Stop any time, in one press.</span></p><p class="account-says" id="till-says" role="status"></p>' : ''}`,
+    end: till ? `<a class="btn btn-gold you-offer" id="you-offer" href="/plans">Get more reels</a>${key('till-keep', 'Start paying again', TOLD, ' hidden')}<a class="btn btn-paper btn-small" id="till-plans" href="/plans" hidden>Change plan</a>${key('till-stop', 'Stop paying', TOLD, ' hidden')}` : '',
+    beside: `\n          ${heapSvg(reelie, { from: 60, to: 180 })}`
+  })}${till && counts ? `
+        <li id="till-why" hidden>
+          <div><h2 id="till-why-title">Why did you stop?</h2><p>Press one, if you like.</p></div>
+          <div class="you-whys" role="group" aria-labelledby="till-why-title">${Object.entries(WHY).map(([why, words]) => `<button class="btn btn-paper btn-small" type="button" data-why="${why}">${words}</button>`).join('')}</div>
+        </li>` : ''}${till?.own ? line({
+    more: ' id="own-end-line" hidden', id: 'own-end-line-title', title: 'Your name and logo', says: '<p id="own-end-line-says">At the end of your reels.</p>', end: key('own-end-key', 'Set it up', 'own-end-line-title', ' hidden')
+  }) : ''}${line({
+    id: 'you-reels-title', title: 'Your reels', says: '<ul class="you-reels" id="you-reels" role="list"></ul><p id="you-none" hidden>No reels yet.</p>',
+    end: '<a class="btn btn-paper btn-small" id="you-all" href="/yours">See them all</a><a class="btn btn-paper btn-small" id="you-first" href="/#make" hidden>Make one</a>'
+  })}${till ? line({ more: ' class="you-pays" id="till-card-line"', id: 'till-card-title', title: 'Card and receipts', end: key('till-card', 'Open', 'till-card-title') }) : ''}
+        <li id="you-mail-line">
+          <h2 id="you-emails-title">Emails</h2>
+          <div id="you-emails">
+            ${tick('mail-used', 'When my reels run out')}
+            ${tick('mail-news', 'New things')}
+          </div>
+          <div id="you-unchecked" hidden>
+            <p>We only email an address we have checked.</p>
+            <button class="btn btn-gold btn-small" type="button" id="you-check">Check mine</button>
+          </div>
+          <p class="account-says" id="mail-says" role="status"></p>
+        </li>${line({
+    more: ' id="you-in-line"', id: 'you-email', title: '', says: '<p>You signed in <span id="you-way"></span>.</p><p class="account-says" id="you-says" role="status"></p>',
+    end: `${key('you-out', 'Sign out')}<a class="plain-btn" id="you-delete" href="/account/delete">Delete account</a>`
+  })}
+      </ul>${whoHtml(till)}
+    </div>${till?.own ? OWN_END : ''}`;
 }
 
 /** The quiet way to who sells, at the end of the terms, where those say (`who`, Till.page): never the name and address themselves. */
@@ -118,42 +105,46 @@ function heapSvg(reelie, { from = 0, to = 240 } = {}) {
 }
 
 /**
- * The plans page's own part (`door`, Door.page): what they have now, the plans on sale side by side, and the step before paying.
- * Each plan is drawn at its first price (Till.page) for the script to put right where its visitor pays another, or may not buy it.
- * `reelie` is Reelie as an svg.
+ * The plans page's own part (`door`, Door.page): for somebody signed out, the free ones first, on their own, as the way in; then one list of what they have now and the plans on sale, each line its own key, how many reels that is
+ * beside it, and the step before paying. Each plan is drawn at its first price (Till.page), with its price in every country it is sold in
+ * (`data-prices`) and the time zones of each (`data-zones`), so that boot.js puts it right before the page is first drawn: in Ohio £1 became $2
+ * as it was looked at (24 Dec 2026). till.js has the last word, once it has asked.
  */
-export function plansHtml({ free, till }, { picture, escape, reelie }) {
-  const card = ({ id, name, reels, price, own }) => `
-      <li class="plan" data-plan="${escape(id)}">
-        <div class="plan-picture">${own ? '<div class="plan-ending" aria-hidden="true"><p>Your name</p><p>yourshop.com</p></div>' : heapSvg(reelie)}</div>
-        <div class="plan-top">
-          <h2 class="plan-name">${escape(name)}</h2>
-          <p class="plan-price"><strong data-price>${escape(price)}</strong> a month</p>
-        </div>
-        <p class="plan-count"><strong>${reels}</strong> <span>new reels every month</span></p>
-        <p class="plan-instead">In place of your <span data-plan-most>${free.most}</span> a <span data-plan-period>${free.period}</span>.</p>
-        <ul class="plan-gives" role="list">${(own ? OWN_FACTS : ['The same reels, just more.']).map((line) => `<li>${picture('tick', 1)}<span>${line}</span></li>`).join('')}</ul>
-        <button class="btn btn-gold" type="button" data-choose>Choose ${escape(name)}</button>
-      </li>`;
+export function plansHtml({ free, till }, { escape }) {
+  const line = ({ reels, period, price, more = '', end = '' }) => `<b>${reels}</b><p>new reels a ${period} <strong>${price}</strong>${more && ` <small>${more}</small>`}</p>${end}`;
+  const offer = ({ id, reels, price, prices, own }) => `
+        <li class="plan" data-plan="${escape(id)}"${prices ? ` data-prices="${escape(JSON.stringify(prices))}"` : ''}>${line({ reels, period: 'month', price: `<span data-price>${escape(price)}</span> a month`, more: own ? 'Your name and logo at the end. Made first when it is busy.' : '', end: `<button class="btn btn-gold" type="button" data-choose>Get ${reels}</button>` })}</li>`;
   return `<div id="plans-pick">
-      <p class="plan-now for-out"><strong>Free</strong> is ${free.most} new reels every ${free.period}.</p>
-      <p class="plan-now for-in" id="plans-now" hidden data-styled>You have <strong data-plan-name>Free</strong> now: ${planNow(free)}</p>
       <p class="account-says" id="plans-says" role="status"></p>
+      <div>
+      <div class="plans-free for-out"><h2>${free.most} free a ${free.period}</h2><p>No card needed.</p><a class="btn btn-gold" href="/#make">Start free</a></div>
+      <div class="plans-more"><h2 class="for-out" id="plans-more">Want more?</h2><p>Stop any time.</p></div>
+      <ul class="plans" id="plans-list" role="list"${till.plans[0]?.prices ? ` data-zones="${escape(JSON.stringify(Object.fromEntries(Object.keys(till.plans[0].prices).map((country) => [country, ZONES[country]]))))}"` : ''}>
+        <li class="plan for-in" id="plans-now" hidden data-styled>${line({ reels: `<span data-plan-most>${free.most}</span>`, period: `<span data-plan-period>${free.period}</span>`, more: 'You have this now.', price: '<span data-plan-name>Free</span>' })}</li>${till.plans.map(offer).join('')}
+      </ul>
       <div class="account-buttons">
         <button class="btn btn-gold" type="button" id="plans-card" hidden>Change card</button>
         <a class="btn btn-paper" id="plans-you" href="/you" hidden>Your account</a>
       </div>
-      <ul class="plans" id="plans-list" role="list">${till.plans.map(card).join('')}
-      </ul>${whoHtml(till)}
+      </div>
     </div>
-    <div class="you-card till-pay" id="till-pay" hidden>
-      <h2 id="till-title" tabindex="-1"></h2>
-      <ul id="till-facts" role="list"></ul>${whoHtml(till) || '\n      <p class="you-small" id="till-seller" data-nosnippet></p>'}
+    <div class="till-pay" id="till-pay" hidden>
+      <h1 id="till-title" tabindex="-1"></h1>
+      <ul class="till-days" id="till-days" role="list"></ul>
+      <div class="till-more till-first">
+        <p class="till-any">Stop any time, in one press.</p>
+        <div class="till-more" id="till-facts"></div>
+      </div>
+      <label class="mynotes-more till-move" id="till-move" hidden><input type="checkbox" id="till-sure"><span class="mynotes-more-box" aria-hidden="true"></span><span><span id="till-sure-says"></span> <span class="you-small" id="till-sure-card"></span></span></label>
       <p class="account-says" id="till-says" role="status"></p>
       <div class="account-buttons">
         <button class="btn btn-gold" type="button" id="till-go">Pay</button>
         <button class="btn btn-gold" type="button" id="till-change" hidden>Change card</button>
+        <a class="btn btn-gold" id="till-bank" target="_blank" rel="noopener" hidden>Go to the check</a>
         <button class="btn btn-paper" type="button" id="till-back">Back</button>
+      </div>
+      <div class="till-more">
+        <p id="till-by"></p>${whoHtml(till) || '\n        <p class="you-small" id="till-seller" data-nosnippet></p>'}
       </div>
     </div>`;
 }

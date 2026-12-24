@@ -3,20 +3,51 @@
 // say Tuesday too. The reel's page does it as the words are typed (site/js/line.js), so the picture is right before
 // anything is asked, and the service does it again, the same way, when they are sent (service/line.mjs). Pure: no page,
 // no files, no model.
+import { countSays } from './stage.js';
 
 /** The fields of a picture whose words are seen on it (src/pictures.js, src/stage.js): the rest name things, spots and moves. */
-const SEEN = ['label', 'text', 'sub', 'heading', 'title', 'items', 'lines', 'columns'];
+const SEEN = ['label', 'text', 'sub', 'heading', 'title', 'items', 'lines', 'columns', 'labels'];
+
+/**
+ * The number written as `words` (12,570 or 12.570, 14.50, 6.875), where it stood for `was`, shown as `shown`, with `after` behind it. One mark with three
+ * figures after it marks thousands, but where the number it stands for had a part of one after the same mark, a point has a % behind it, or
+ * nothing but 0 stands before it: 6.125% put right to 6.875% was drawn as 6,875% (24 Dec 2026).
+ */
+function numberIn(words, { was, shown, after = '' }) {
+  const point = Number.isInteger(was) ? null : /[.,](?=\d+\D*$)/.exec(shown)?.[0], [, one, mark, three] = /^(\d{1,3})([.,])(\d{3})$/.exec(words) ?? [];
+  if (mark && (mark === point || Number(one) === 0 || (mark === '.' && /^\s*%/.test(after)))) return Number(`${one}.${three}`);
+  const [, whole, part = '0'] = /^(\d{1,3}(?:[.,'\u2019\u00a0\u202f ]\d{3})+(?!\d)|\d+)(?:[.,](\d+))?/.exec(words);
+  return Number(`${whole.replace(/\D/g, '')}.${part}`);
+}
+
+/**
+ * A move that counts up to a number (`to`), with what it shows ("£70") as `change` gives it back: the number is no words of the picture's, so
+ * a line put right to £90 was heard over a picture that went on counting to £70 (24 Dec 2026). Null where no number is left to count to.
+ */
+function recounted(move, change) {
+  const shows = countSays(move), now = change(shows);
+  if (now === shows) return move;
+  const [, before, number, after] = /^(\D*)(\d(?:[\d.,'\u2019\u00a0\u202f ]*\d)?)(\D.*)?$/su.exec(now ?? '') ?? [];
+  if (number === undefined) return null;
+  const counts = { ...move, before, to: numberIn(number, { was: move.to, shown: shows, after }), after: after ?? '' };
+  for (const key of ['before', 'after']) if (!counts[key]) delete counts[key];
+  return counts;
+}
 
 /** Picture `at` with each of its words that are seen as `change(words)` gives them back; one given back as null goes, where it may (a thing's label). */
 export function reworded(at, change, seen = false) {
   if (typeof at === 'string') return seen ? change(at) ?? at : at;
-  if (Array.isArray(at)) return at.map((each) => reworded(each, change, seen));
+  if (Array.isArray(at)) return at.map((each) => reworded(each, change, seen)).filter((each, i) => each !== null || at[i] === null);
   if (!at || typeof at !== 'object') return at;
+  if (at.do === 'count' && typeof at.to === 'number') return recounted(at, change);
   const out = {};
   for (const [key, value] of Object.entries(at)) {
     const cells = key === 'rows' && at.type === 'table';
     if (key === 'label' && typeof value === 'string' && at.id && change(value) === null) continue;
-    out[key] = reworded(value, change, SEEN.includes(key) || cells);
+    // whoever sends a chat's message is named over it; a move's `from` is a thing's own name, for the player alone
+    const sender = key === 'from' && typeof at.text === 'string' && !at.do;
+    out[key] = reworded(value, change, SEEN.includes(key) || cells || sender);
+    if (key === 'moves' && value.length && !out[key].length) out[key] = value;   // a picture where nothing happens will not play
   }
   return out;
 }
@@ -26,6 +57,15 @@ export function shownOn(picture) {
   const words = new Set();
   reworded(picture, (each) => { words.add(each); return each; });
   return [...words];
+}
+
+/**
+ * Picture `at` with the words that each of its moves waits for as line `now` has them, where line `was` had others: a move that waits for a word no
+ * longer said came at a moment of its own, out of step with the voice.
+ */
+export function recued(at, was, now) {
+  const swaps = Array.isArray(at?.moves) ? swapsIn(was, now) : [];
+  return swaps.length ? { ...at, moves: at.moves.map((move) => (typeof move.cue === 'string' ? { ...move, cue: swapped(move.cue, swaps) } : move)) } : at;
 }
 
 /** A line as it is kept: one space between words, and a plain dash for a long one. */
@@ -97,12 +137,14 @@ export function swapped(text, swaps) {
 
 /**
  * Whether `text`, shown while a line is heard, says what the line said before (`was`) and not what it says `now`: half or more of the words it
- * had from it are gone. A line written anew has no words to swap, and its voice said "Come in at the side door" over "Here is your first morning".
+ * had from it are gone. A line written anew has no words to swap, and its voice said "Come in at the side door" over "Here is your first morning";
+ * and there any one of them gone is enough, as nothing put the others right: "Use the back door, at seven" was heard over "Use the side door, at seven."
  */
 export function leftBehind(text, was, now) {
   const wordsOf = (line) => new Set(tidyLine(line).split(' ').map((word) => bare(word).toLowerCase()).filter((word) => word && !SMALL.has(word)));
   const before = wordsOf(was), after = wordsOf(now), had = [...wordsOf(text)].filter((word) => before.has(word));
-  return had.length > 0 && had.filter((word) => !after.has(word)).length * 2 >= had.length;
+  const gone = had.filter((word) => !after.has(word)).length;
+  return gone > 0 && (gone * 2 >= had.length || !swapsIn(was, now).length);
 }
 
 /**
@@ -119,7 +161,8 @@ export function withLine(scene, say) {
   }
   if (scene.picture) {
     const picture = reworded(scene.picture, (words) => swapped(words, swaps));
-    if (JSON.stringify(picture) !== JSON.stringify(scene.picture)) { now.picture = picture; moved.push('picture'); }
+    if (JSON.stringify(picture) !== JSON.stringify(scene.picture)) moved.push('picture');
+    now.picture = recued(picture, scene.say ?? scene.caption ?? '', say);
   }
   return { scene: now, moved };
 }

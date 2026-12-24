@@ -1,5 +1,5 @@
 // The page of whoever owns the site (/owner): their numbers (numbers.mjs), and the alerts it sends them: a new account, a reel made, a payment, a plan stopped
-// or a card refused, a new note, and what needs them. They go to their phone or computer from the site itself (push.mjs), and by
+// or a card refused, a new note, what needs them, and on Mondays their week in six lines (week.mjs). They go to their phone or computer from the site itself (push.mjs), and by
 // email too for the kinds they pick. Each kind is told each time, once a day in the evening, or never, and nothing is told in
 // their quiet hours. A kind that comes thick and fast gathers itself: past a few in an hour, the rest are one alert an hour on.
 //
@@ -16,6 +16,7 @@ import { asItIs } from './keep-awake.mjs';
 import { RateLimit } from './limits.mjs';
 import { broughtBy, Numbers, TOLD_HOUR } from './numbers.mjs';
 import { deviceOf, push, pushKeys } from './push.mjs';
+import { weekSays } from './week.mjs';
 
 export const OWNER_PATH = '/owner';
 /** Where a page tells that somebody came, for their numbers (site/js/came.js). */
@@ -25,7 +26,7 @@ const HOUR = 3600_000, count = (n, one, more = `${one}s`) => `${n} ${n === 1 ? o
 
 /**
  * What the owner can be told of, in the order the page has them: its name there, how many are told one by one in an hour before the
- * rest wait and are told together, and `many`, what several are called.
+ * rest wait and are told together, and `many`, what several are called. The week is no thing that happens: it is told once, on a Monday, or not at all.
  */
 export const KINDS = {
   accounts: { name: 'New accounts', few: 20, many: (n) => count(n, 'new account') },
@@ -33,18 +34,19 @@ export const KINDS = {
   payments: { name: 'Payments', few: 20, many: (n) => count(n, 'payment') },
   stops: { name: 'Stopped paying, or card refused', few: 20, many: (n) => `${n} stopped or refused` },
   notes: { name: 'New notes', few: 10, many: (n) => count(n, 'new note') },
-  trouble: { name: 'Something needs you', few: 10, many: (n) => count(n, 'thing to look at', 'things to look at') }
+  trouble: { name: 'Something needs you', few: 10, many: (n) => count(n, 'thing to look at', 'things to look at') },
+  week: { name: 'Your week in six lines', weekly: true }
 };
 
-/** When a kind is told. */
-const WHEN = ['each', 'day', 'off'];
+/** When kind `kind` may be told: each time, once a day, or never; and the week each Monday or never. */
+export const whenOf = (kind) => (KINDS[kind].weekly ? ['each', 'off'] : ['each', 'day', 'off']);
 
 /** The owner's clock, and the hour of the evening that what is told once a day is told. */
 const ZONE = 'Europe/London';
 export const EVENING = 19;
 
-/** How it is until they change it: each time, by email too only for what needs them, and quiet at night. */
-const USUAL = { kinds: Object.fromEntries(Object.keys(KINDS).map((kind) => [kind, { when: 'each', email: kind === 'trouble' }])), quiet: { on: true, from: 22, to: 8 } };
+/** How it is until they change it: each time, by email too only for what needs them and for their week, and quiet at night. */
+const USUAL = { kinds: Object.fromEntries(Object.keys(KINDS).map((kind) => [kind, { when: 'each', email: ['trouble', 'week'].includes(kind) }])), quiet: { on: true, from: 22, to: 8 } };
 
 /** How many devices are kept: the oldest goes to make room. */
 const DEVICES = 10;
@@ -79,6 +81,15 @@ export function quietUntil({ on, from, to }, at) {
 /** The last time at or before `at` that it was the EVENING. */
 const lastEvening = (at) => { let then = at - clock(at).into; while (clock(then).hour !== EVENING) then -= HOUR; return then; };
 
+/** `then`, a Monday at about half past nine, at just that by the owner's clock, whichever way the clocks have been changed since the time it was reckoned from. */
+const atHalfNine = (then) => then + (9 - clock(then).hour) * HOUR;
+
+/** The last time at or before `at` that it was Monday, half past nine: when their week is told. */
+export function lastMonday(at) {
+  const { day, hour, into } = clock(at), then = atHalfNine(at - into - (hour - 9.5) * HOUR - (new Date(day).getUTCDay() + 6) % 7 * 24 * HOUR);
+  return then > at ? lastMonday(then - 24 * HOUR) : then;
+}
+
 const list = (words) => (words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`);
 const topicsSay = (topics) => Object.entries(topics).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 4).map(([topic, n]) => `${topic} ${n}`).join(', ');
 /** Whether a topic says anything (TOPICS, daybook.mjs). */
@@ -106,7 +117,7 @@ function whole(set) {
 function changed(set, given) {
   for (const [kind, how] of Object.entries(given?.kinds ?? {})) {
     if (!Object.hasOwn(KINDS, kind)) continue;
-    if (WHEN.includes(how?.when)) set.kinds[kind].when = how.when;
+    if (whenOf(kind).includes(how?.when)) set.kinds[kind].when = how.when;
     if (typeof how?.email === 'boolean') set.kinds[kind].email = how.email;
   }
   const { on, from, to } = given?.quiet ?? {}, hour = (h) => Number.isInteger(h) && h >= 0 && h < 24;
@@ -214,7 +225,7 @@ export class Owner {
     else this.numbers.plan(which);
     return this.#tell(which === 'paid' ? 'payments' : 'stops', async () => {
       const pays = (await this.db.having('accounts', 'pay')).filter(({ id, data }) => id !== this.id && ['on', 'late'].includes(data.pay.state)).length;
-      const title = { paid: `A payment: ${given.taken}`, stopped: 'Somebody stopped paying', failed: 'A card was refused', ended: 'A plan ended, as its card never paid' }[which];
+      const title = { paid: `A payment: ${given.taken}`, stopped: 'Somebody stopped paying', failed: given.asks ? 'A bank wants a yes from somebody who pays' : 'A card was refused', ended: 'A plan ended, as its card never paid' }[which];
       return () => ({ title, body: `${pays === 1 ? '1 person pays' : `${pays} people pay`} now.` });
     });
   }
@@ -285,10 +296,10 @@ export class Owner {
   // One round: what is asked is put with what waits, whatever is due is taken out, and it is kept; then those are sent.
   async #decide(asks) {
     for (let tries = 0; tries < 8; tries++) {
-      const [found, set] = await Promise.all([this.db.get('owner/told'), this.settings()]), now = this.now(), told = { kinds: {}, daily: {}, today: { day: '', n: {} }, evening: now, ...found?.data }, was = JSON.stringify(told);
+      const [found, set] = await Promise.all([this.db.get('owner/told'), this.settings()]), now = this.now(), told = { kinds: {}, daily: {}, today: { day: '', n: {} }, evening: now, week: now, ...found?.data }, was = JSON.stringify(told);
       const alerts = [...asks.filter((ask) => ask.kind).map((ask) => this.#take(told, set, ask, now)).filter(Boolean), ...this.#due(told, set, now)];
-      if ((!found || JSON.stringify(told) !== was) && !(await (found ? this.db.put('owner/told', told, { version: found.version }) : this.db.create('owner/told', told)))) continue;
-      this.#wait(told, now);
+      if ((!found?.data.week || JSON.stringify(told) !== was) && !(await (found ? this.db.put('owner/told', told, { version: found.version }) : this.db.create('owner/told', told)))) continue;
+      this.#wait(told, set, now);
       if (alerts.length) await this.#send(alerts, set);
       return asks.map(() => null);
     }
@@ -333,12 +344,19 @@ export class Owner {
       if (day.length) alerts.push({ how: 'day', parts: day, from: told.evening, to: evening });
       Object.assign(told, { evening, daily: {} });
     }
+    // their week, once: whichever copy of the service is the first to keep that it is told tells it
+    if (told.week < lastMonday(now)) {
+      told.week = now;
+      const { when, email } = set.kinds.week;
+      if (when !== 'off' && (email || set.devices.length)) alerts.push({ how: 'week', parts: [{ kind: 'week' }] });
+    }
     return alerts;
   }
 
   /** Looks again when the first of what waits is due, by the clock while it runs, or with the first request after. */
-  #wait(told, now) {
-    const dues = Object.values(told.kinds).map(({ held }) => held?.due ?? Infinity);
+  #wait(told, set, now) {
+    const dues = Object.values(told.kinds).map(({ held }) => held?.due ?? Infinity), monday = atHalfNine(lastMonday(told.week) + 7 * 24 * HOUR);
+    if (set.kinds.week.when !== 'off') dues.push(quietUntil(set.quiet, Math.max(monday, now)) || monday);
     const due = Math.min(Object.keys(told.daily).length ? next(EVENING, now) : Infinity, ...dues);
     this.next = Math.min(due, now + HOUR / 4);   // and now and then whatever waits, as another copy may have left something waiting
     clearTimeout(this.timer);
@@ -351,6 +369,7 @@ export class Owner {
   async #send(alerts, set) {
     for (const { parts, how, from, to } of alerts) {
       try {
+        if (how === 'week') { await this.#week(set); continue; }
         if (set.devices.length) await this.#push(set.devices, { ...alertSays(parts, how, this.now()), tag: how === 'each' ? `${parts[0].kind}-${this.now()}` : `${how}-${parts[0].kind}` });
         const mailed = parts.filter(({ kind }) => set.kinds[kind].email);
         if (!mailed.length) continue;
@@ -360,6 +379,13 @@ export class Owner {
         this.log(`owner: ${parts.map(({ kind }) => KINDS[kind].name.toLowerCase()).join(', ')} could not be told: ${err.message}`);
       }
     }
+  }
+
+  /** Tells them their week in six lines (weekSays): to every device, and by email where they are told it so. */
+  async #week(set) {
+    const { title, lines } = weekSays(await this.numbers.week().catch(() => this.numbers.week()));   // read once more where the database stumbled, as it is told only once
+    if (set.devices.length) await this.#push(set.devices, { title, body: lines.join('\n'), tag: 'week' });
+    if (set.kinds.week.email) await this.post?.owner(this.to, { title, lines, numbers: true });
   }
 
   /** The day book's summary of the reels made between `from` and `to`, a line each: how well they went, and what they cost to write. */
@@ -415,9 +441,15 @@ export class Owner {
     if (reading && !what) { page(); return true; }
     if (reading && what === 'now') { json(res, 200, await this.#shown()); return true; }
     if (reading && what === 'numbers') { json(res, 200, await this.numbers.show()); return true; }
-    if (req.method !== 'POST' || !['alerts', 'device', 'try'].includes(what)) return false;
+    if (req.method !== 'POST' || !['alerts', 'device', 'try', 'link'].includes(what)) return false;
     if (!door.own(req)) { req.resume(); json(res, 403, { error: 'Ask from the Pixel Reel website.' }); return true; }
     const given = await door.body(req);
+    if (what === 'link') {
+      const made = this.numbers.made(given?.link);
+      await made;
+      json(res, made ? 200 : 422, made ? await this.numbers.show() : { error: 'A link needs a name.' });
+      return true;
+    }
     if (what === 'alerts') await this.#change((set) => changed(set, given));
     const device = deviceOf(given?.device);
     if (what !== 'alerts' && !device) { json(res, 422, { error: 'This browser cannot be sent alerts.' }); return true; }

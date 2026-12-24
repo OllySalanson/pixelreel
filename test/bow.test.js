@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { fakeContext } from './fake-canvas.js';
 import { BOW_LASTS, castOf, LOW_STAGE, paintBow, STAGE } from '../site/js/bow.js';
+import { youAs } from '../site/js/looks.js';
 import { rowOf } from '../site/js/making.js';
 import { createKit } from '../src/kit.js';
 
@@ -20,6 +22,15 @@ describe('the end of a reel', () => {
     assert.deepEqual(cast.map(({ scenes }) => scenes), [2, 2, 1]);
     assert.ok(cast[1].colours.S && cast[1].colours.H, 'Mum with her own skin and hair');
     assert.ok(cast.every(({ rows }) => /[^.]/.test(rows[0]) && /[^.]/.test(rows.at(-1))), 'each stands on the stage, with nothing empty under it');
+  });
+
+  it('brings back whoever is watching with the rest, once they have said which one they are', () => {
+    const reel = { scenes: [scene([thing('house'), thing('person', { id: 'you', label: 'You' })]), scene([thing('person', { id: 'you', label: 'You', wears: 'chef' })])] };
+    assert.equal(castOf({ scenes: reel.scenes.slice(0, 1) }, youAs('nobody')).length, 1, 'an outline of nobody does not');
+    const [, you] = castOf(reel, youAs('raj'));
+    assert.equal(you.scenes, 2, 'once, though they changed');
+    assert.deepEqual(you.colours, youAs('raj')(null).colours);
+    assert.ok(you.rows.every((row) => youAs('raj')(null).rows.some((whole) => whole.includes(row))), 'as they were first seen');
   });
 
   it('draws a reel\'s own drawings, and the icons of a plain card', () => {
@@ -51,5 +62,13 @@ describe('the end of a reel', () => {
     assert.ok(on(drawn(BOW_LASTS)).length > 20);
     assert.deepEqual(on(drawn(BOW_LASTS)), on(drawn(0, { still: true })), 'the same picture');
     assert.ok(on(drawn(0.5)).length < on(drawn(BOW_LASTS)).length, 'they walk on');
+  });
+
+  it('has nobody back on at the end of any reel but one of the site\'s own questions, unchanged: its page says it plainly, as before there was a bow', () => {
+    const watch = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
+    assert.match(watch, /\n {4}const theirs = !moment\.plays \|\| play\.changed \|\| root\.querySelector\('\.reel-end \.reel-by'\)/);
+    assert.match(watch, /\n {4}const after = theirs \? undefined : windUpThen\(bow, \{/, 'and without this the player shows no picture of its own there (player.js)');
+    assert.match(watch, /\n {4}if \(taught && !theirs\) end\.over = /, 'and what it taught is said in words, not hidden for a picture that is not there');
+    assert.equal(watch.split('paintBow(').length, 2, 'drawn nowhere else');
   });
 });

@@ -5,6 +5,7 @@
 // Nothing else of the site's wakes here: no counting, no app, no box. Easier reading is as chosen on Pixel Reel's own pages,
 // where the browser lets a frame know (boot.js).
 import { reelie } from './landscape.js';
+import { asker } from './older.js';
 import { fitCanvas, ReelPlayer } from './player.js';
 import { CANNOT_PLAY, readable, showOf, tellUnheard } from './reels.js';
 import { createKit, H, W } from '../../src/kit.js';
@@ -31,6 +32,7 @@ export function startEmbed() {
   if (!holder) return;
   const { embed: id, at = `/r/${encodeURIComponent(id)}` } = holder.dataset, root = holder.querySelector('.reel');
   const player = new ReelPlayer(root);
+  if (!('ours' in holder.dataset)) player.hush();   // the phone's lock screen is told nothing of a reel somebody asked for
   player.takePageKeys();   // the frame is this reel's: Space plays it, once the frame has been pressed
   const canvas = root.querySelector('canvas'), g = canvas.getContext('2d'), px = createKit(g);
   const words = root.querySelector('.reel-words p'), keys = root.querySelectorAll('.reel-keys button, .reel-full');
@@ -74,14 +76,15 @@ export function startEmbed() {
     const clips = said.clips.map((clip) => ({ ...clip, file: new URL(clip.file, location.href).pathname }));
     const lang = LANG_CODES[said.language ?? said.reel?.language] ?? null;   // for the browser's own voice, where a line has no recording
     if (lang) root.querySelector('.reel-title')?.setAttribute('lang', lang);
-    player.open(Object.assign(showOf(id, said.reel, { clips }), { about: said.about ?? {}, lang }));
+    player.open(Object.assign(showOf(id, said.reel, { clips }, '', said.playful === true), { about: said.about ?? {}, lang }));
   };
 
+  const inquire = asker();
   const look = async () => {
     tries += 1;
     let said;
     try {
-      said = await (await fetch(`${at}/play.json`, { cache: 'no-store' })).json();
+      said = await inquire(`${at}/play.json`, { cache: 'no-store' });
     } catch {
       said = { state: 'unreachable' };
     }

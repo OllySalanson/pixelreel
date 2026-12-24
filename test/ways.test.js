@@ -54,6 +54,33 @@ describe('every company\'s way in', () => {
     }
   });
 
+  // 24 Dec 2026: one trip was kept for a browser, so the second tab to go there wrote over the first, whose coming back ended the second's too
+  it('signs in from whichever tab comes back, each on the page it was left from, in any order', async () => {
+    const at = DAY, sessions = new Sessions({ secret: SECRET, now: () => at }), way = createFacebook({ appId: 'client', appSecret: 'secret', baseUrl: BASE, sessions, fetch: async (url) => facebook()(new URL(url)), now: () => at });
+    const NAME = tripCookie('facebook');
+    for (const order of [[0, 1, 2], [2, 1, 0], [1, 2, 0]]) {
+      let jar = '';
+      const req = () => ({ headers: { cookie: jar } }), keep = (line) => { jar = /Max-Age=0;/.test(line) ? '' : line.split(';')[0]; };
+      const go = (back) => { const { location, cookie } = way.start(back, { req: req() }); keep(cookie); return new URL(location).searchParams.get('state'); };
+      const come = async (state, more = {}) => { const query = new URLSearchParams({ state, code: 'c', ...more }), before = req(); keep(way.done(before, query)); return way.finish(before, query); };
+      const tabs = ['/plans', '/you', '/r/abc'], states = tabs.map(go);
+      assert.ok(jar.length < 4096, 'as much as a browser keeps');
+      for (const i of order) assert.equal((await come(states[i])).back, tabs[i], order.join(' '));
+      assert.equal(jar, '', 'and nothing of them is left');
+      await assert.rejects(come(states[0]), WayError, 'nor does one work twice');
+      // called off in one tab, the other goes on
+      const [one, two] = ['/plans', '/you'].map(go);
+      await assert.rejects(come(one, { code: '', error: 'access_denied' }), (err) => err.cancelled && err.back === '/plans');
+      assert.equal((await come(two)).back, '/you');
+      // and gone to over and over, never more than a few, the newest of them
+      const many = Array.from({ length: 30 }, () => go(`/r/${'x'.repeat(290)}`));
+      assert.ok(jar.length < 4096, `${jar.length}`);
+      await assert.rejects(come(many[0]), WayError);
+      assert.ok(await come(many.at(-1)));
+      assert.ok(jar.startsWith(`${NAME}=`));
+    }
+  });
+
   it('says when somebody pressed Cancel there, and which page they left', async () => {
     for (const company of Object.keys(COMPANIES)) {
       const { finish, asked } = gone(company, answers[company]);

@@ -248,6 +248,11 @@ describe('one thing or the other, tossed over and over', () => {
     assert.ok(step > 10);
     tiles.slice(1).forEach((r, i) => assert.equal(r.y - tiles[i].y, r.c === BLUE ? -step : step, `tile ${i + 1}`));
     for (const long of ['u'.repeat(24), 'd'.repeat(24), 'u']) assert.ok(painted({ ...picture, tosses: [long] }, 30).rects.every((r) => r.x >= 0 && r.x + r.w <= 320 && r.y >= 0 && r.y + r.h <= 180), long);
+    // the middle line goes behind the tiles: drawn after them, it went through the number of any that stood on it (24 Dec 2026)
+    for (const [some, colour] of [[{ ...picture, tosses: ['uddu'] }, '#5b6d8f'], [{ type: 'tosses', tosses: [run], from: 2 }, '#2a3d5e']]) {
+      const { rects } = painted(some, 30), middle = rects.map((r, i) => (r.c === colour && r.h === 1 ? i : -1)).filter((i) => i >= 0), tile = rects.findIndex((r) => (r.c === BLUE || r.c === RED) && r.h > 6);
+      assert.ok(middle.length > 0 && middle.at(-1) < tile, `${colour}: ${middle.length} parts, the last ${middle.at(-1)}, and the first tile ${tile}`);
+    }
     // forty up and then forty down: blue going up and red coming down, though it is above where it began all the way
     const line = painted({ type: 'tosses', tosses: ['u'.repeat(40) + 'd'.repeat(40)] }, 30).rects.filter((r) => (r.c === BLUE || r.c === RED) && r.w === 3);
     assert.ok(line.filter((r) => r.x < 155).every((r) => r.c === BLUE) && line.filter((r) => r.x > 165).every((r) => r.c === RED));

@@ -2,7 +2,7 @@
 // Visits the site in real browsers on GitHub's machine instead of this one
 // (.github/workflows/visit.yml), and puts the films and pictures in the folder asked for:
 //
-//   node scripts/visit.mjs <visit .mjs or .sh> <folder> [--stand] [--page=<address or file>] [--on=<branch>]
+//   node scripts/visit.mjs <visit .mjs or .sh> <folder> [--stand] [--page=<address or file>] [--on=<branch>] [--at=<commit>] [--all]
 //
 // A visit is a script of your own, committed and pushed on a branch of your own; it never
 // needs merging. It is given the address to visit and the folder to put things in, and has
@@ -24,13 +24,21 @@
 // the second they would wait for its answer.
 //
 // It visits https://pixelreel.pro unless told otherwise: --stand visits this branch's own site,
-// stood up there with scripts/flow-stand.mjs, where a reel costs nothing; --page= any other
-// address, or a page on the branch by its path, such as a draft. For stills of a page at a
-// phone's width and a laptop's there is one written already:
+// stood up there with scripts/flow-stand.mjs, where a reel costs nothing, and is the one to choose
+// unless it is the live site itself you want to see: a new browser asks that for about 105 files
+// to open one page, and visits have been most of what it answered in a day. A visit that opens
+// several there takes `const browser = keeps(await chromium.launch());` from scripts/once.mjs, and
+// asks for each once. --page= is any other address, or a page on the branch by its path, such as a
+// draft. For stills of a page at a phone's width and a laptop's there is one written already:
 // node scripts/visit.mjs scripts/visit-look.mjs <folder> --page=draft.html
 //
-// --on=main runs a visit that is on main already, as it is there, whatever is checked out here: npm run
-// deploy ends with one, scripts/visit-older-iphones.sh.
+// --on=main runs a visit that is on main already, as it is there, whatever is checked out here, and --at= as
+// it was in that commit: npm run deploy ends with one, scripts/visit-older-iphones.sh, as it is in what it released.
+//
+// Whoever asked may be on a phone's internet, so where a visit made more than 3 MB, what comes back is a sheet of its
+// pictures, its words, and a list of every file (scripts/visit-sheet.mjs). --all brings everything, as does the line it
+// prints, for the three days GitHub keeps them. It asks GitHub how it is going once a minute: an account may ask
+// so many times an hour, and ten visits asking every ten seconds had it turned away (24 Dec 2026).
 //
 // It needs nothing but Node and the GitHub command line, signed in. The repository is public:
 // put no key, no real person's name or address and nothing private in a visit, its log or its pictures.
@@ -38,7 +46,8 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync } from 'node:fs';
 import { relative, resolve } from 'node:path';
 
-const LOOK_EVERY_MS = 10_000;
+const LOOK_EVERY_MS = 60_000;
+const SMALL_BYTES = 3_000_000;
 const GIVE_UP_MS = 45 * 60_000;
 const LOG_LINES = 60;
 
@@ -54,8 +63,9 @@ const args = process.argv.slice(2);
 const [script, out] = args.filter((arg) => !arg.startsWith('--'));
 const page = args.find((arg) => arg.startsWith('--page='))?.slice('--page='.length);
 const on = args.find((arg) => arg.startsWith('--on='))?.slice('--on='.length);
-const stand = args.includes('--stand');
-if (!script || !out) stop('usage: node scripts/visit.mjs <visit .mjs or .sh> <folder> [--stand] [--page=<address or file>] [--on=<branch>]');
+const at = args.find((arg) => arg.startsWith('--at='))?.slice('--at='.length);
+const stand = args.includes('--stand'), all = args.includes('--all');
+if (!script || !out) stop('usage: node scripts/visit.mjs <visit .mjs or .sh> <folder> [--stand] [--page=<address or file>] [--on=<branch>] [--at=<commit>] [--all]');
 if (stand && page) stop('Choose one: --stand visits this branch\'s own site, --page= somewhere else.');
 if (existsSync(out) && readdirSync(out).length > 0) stop(`${out} has something in it already. Name an empty folder, so two visits cannot be mixed.`);
 
@@ -85,7 +95,7 @@ if (!on) {
 // GitHub answers with the run it started, so nobody else's can be taken for it.
 const { workflow_run_id: id, html_url: address } = JSON.parse(
   run('gh', ['api', 'repos/{owner}/{repo}/actions/workflows/visit.yml/dispatches', '--method', 'POST', '--input', '-'], {
-    input: JSON.stringify({ ref: branch, return_run_details: true, inputs: { script: files[0], stand: String(stand), ...(page ? { page: files[1] ?? page } : {}) } })
+    input: JSON.stringify({ ref: branch, return_run_details: true, inputs: { script: files[0], stand: String(stand), ...(page ? { page: files[1] ?? page } : {}), ...(at ? { at } : {}) } })
   })
 );
 console.log(`Visiting: ${address}`);
@@ -101,8 +111,11 @@ for (let finished = false; !finished; ) {
   }
 }
 
-if (api(`actions/runs/${id}/artifacts`).artifacts.some(({ name }) => name === 'visit')) {
-  run('gh', ['run', 'download', String(id), '--name', 'visit', '--dir', out]);
+const { artifacts } = api(`actions/runs/${id}/artifacts`), whole = artifacts.find(({ name }) => name === 'visit');
+if (whole) {
+  const small = !all && whole.size_in_bytes > SMALL_BYTES && artifacts.some(({ name }) => name === 'visit-small');
+  run('gh', ['run', 'download', String(id), '--name', small ? 'visit-small' : 'visit', '--dir', out]);
+  if (small) console.log(`A sheet and the words: all of it is ${(whole.size_in_bytes / 1e6).toFixed(0)} MB, and all.txt lists it. To have it: gh run download ${id} --name visit --dir ${out}/all`);
   console.log(`${readdirSync(out, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile()).length} files in ${out}`);
 }
 const [job] = api(`actions/runs/${id}/jobs`).jobs;

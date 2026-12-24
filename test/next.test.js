@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { TOPICS } from '../service/daybook.mjs';
-import { nextQuestions, SUBJECTS, subjectOf } from '../service/next.mjs';
+import { isOurs, lightFor, nextQuestions, SUBJECTS, subjectOf } from '../service/next.mjs';
 import { sitePage, TRY_KEPT, TRY_MORE, TRY_ONE } from '../service/site.mjs';
 import { rememberTried, triedHere } from '../site/js/notes.js';
 import { NEXT_SAYS, nextOf } from '../site/js/watch.js';
@@ -116,7 +116,7 @@ describe('what the end of a reel somebody was sent offers next', () => {
     assert.match(own, /if \(!offers\.length\) return;/, 'none to offer: it ends as it did');
     assert.match(own, /\|\| end\.querySelector\('\.reel-by'\)\) return;/, 'nor on an end with its maker\'s own name or logo');
     assert.match(own, /if \(err\.answer\?\.full\) location\.assign\(readyHref\(err\.answer\)\);/, 'never a dead end: the ones that are ready');
-    assert.match(own, /const sayFree = \(words\) => \{ free\.textContent = words; player\.markEndOver\(\); \};/, 'a line more, and what it then lies over is hidden, not cut through');
+    assert.match(own, /const sayFree = \(words\) => \{\n {6}free\.textContent = words;\n {6}if \(holding && words !== freeSaid\) player\.show\.after\.signs = 0;\n {6}player\.markEndOver\(\);/, 'why there is none is said on the plain card, which has room for it, and what that then lies over is hidden, not cut through');
     assert.deepEqual(NEXT_SAYS, { title: 'Your turn.', own: 'Ask my own' });
   });
 
@@ -127,5 +127,17 @@ describe('what the end of a reel somebody was sent offers next', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(css, /\n\.reel-end-next\[hidden\] \{ display: none; \}/);
     assert.match(css, /\n\.reel-end \.reel-end-next \.btn \{ width: calc\(100% - var\(--u\) \* 2\); \}/, 'as wide as each other, on a phone too');
+  });
+
+  it('knows one of the site\'s own questions by every word of it, and nothing else as one, as a reel of one is played with', () => {
+    for (const question of [...OFFERED, ...TRY_KEPT]) {
+      assert.ok(isOurs(question), question);
+      assert.ok(isOurs(` ${question.toLowerCase().replace(/\?$/, '').replaceAll("'", '\u2019')}  `), `${question}, as a phone types it`);
+      for (const more of [`${question} he does it to her`, `he does it to her ${question}`, `${question} \u{1F62D}\u{1F62D}`]) assert.ok(!isOurs(more), more);
+    }
+    // these had the words of "Why do you walk in and forget why?" that say what it is about, as he, she, who and is were left out of them
+    const theirs = ['he walks in and forgets who she is', 'she walked in and he forgets her', 'Why does popcorn pop? he makes her do things', '', '?', `Why does popcorn pop?${' '.repeat(5000)}he`];
+    for (const words of theirs) assert.ok(!isOurs(words), words.slice(0, 60));
+    assert.ok(!lightFor({ asked: 'Why does popcorn pop? he is dying', title: 'When he is dying' }), 'nor are they let past the words of loss');
   });
 });

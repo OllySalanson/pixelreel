@@ -10,29 +10,38 @@ import { PALETTE } from '../../src/palette.js';
 import { calm } from './calm.js';
 import { startDaft } from './daft.js';
 import { LISTS } from './daft-list.js';
+import { unreached } from './reels.js';
 
 /** A picture's name as words, with a capital: honey-jar is "Honey jar". */
 export const nameWords = (name) => { const said = String(name).replace(/-/g, ' '); return said ? said[0].toUpperCase() + said.slice(1) : said; };
 
-/** Text as the search compares it: small letters and numbers, one space between words. */
-export const plain = (text) => String(text ?? '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/['\u2019]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+/**
+ * Text as the search compares it: small letters and numbers, of any alphabet, one space between words. With only ours kept, a word
+ * in Arabic was no search at all, and every picture was shown for it (24 Dec 2026).
+ */
+export const plain = (text) => String(text ?? '').toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '').replace(/['\u2019]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
-/** What a search may mean: the words as typed, and as one of a thing (helmets, boxes, berries). */
+/**
+ * What a search may mean: the words as typed, which find the start of a word too, as more of it may be on its way, and then what one
+ * of the thing may be called (bee, box, berry, knife), which finds only whole words. As the start of one, the "be" of "bees" found
+ * beagles and bears, 507 pictures where "bee" finds 40, the "to" of "toes" 742, and the "bu" of "bus" 538 (24 Dec 2026).
+ */
 export function searchForms(query) {
-  const said = plain(query);
+  const said = plain(query), forms = [said], off = (letters, on = '') => forms.push(`${said.slice(0, -letters)}${on}`);
   if (!said) return [];
-  const forms = [said];
-  if (said.length > 3 && said.endsWith('ies')) forms.push(`${said.slice(0, -3)}y`);
-  if (said.length > 3 && said.endsWith('es')) forms.push(said.slice(0, -2));
-  if (said.length > 2 && said.endsWith('s') && !said.endsWith('ss')) forms.push(said.slice(0, -1));
+  if (said.length < 3 || !said.endsWith('s') || said.endsWith('ss')) return forms;
+  if (said.endsWith('ies')) off(3, 'y');
+  if (/(?:s|x|z|ch|sh|[^ ]{3}o)es$/.test(said)) off(2);   // buses, boxes, dishes, potatoes: and never toes
+  if (said.endsWith('ves')) { off(3, 'f'); off(3, 'fe'); }
+  off(1);
   return forms;
 }
 
 /** Everything that finds a picture, as one line the search looks in: its name, what it is, and its other words. */
 export const hayOf = ([name, says, words]) => ` ${plain([name.replace(/-/g, ' '), says, ...words].join(' '))} `;
 
-/** Whether a picture's words (hayOf) hold one of the search's forms at the start of a word. */
-export const found = (hay, forms) => !forms.length || forms.some((form) => hay.includes(` ${form}`));
+/** Whether a picture's words (hayOf) hold what was typed at the start of a word, or one of the search's other forms as a word. */
+export const found = (hay, [typed, ...others]) => typed === undefined || hay.includes(` ${typed}`) || others.some((form) => hay.includes(` ${form} `));
 
 /**
  * How well a picture fits a search, the best lowest, or null where it does not: called just that; called that and more, by
@@ -43,8 +52,9 @@ export const found = (hay, forms) => !forms.length || forms.some((form) => hay.i
 export function fits(name, hay, forms) {
   if (!found(hay, forms)) return null;
   const said = plain(name.replace(/-/g, ' ')), named = ` ${said} `;
-  const ways = [(form) => said === form, (form) => named.endsWith(` ${form} `), (form) => said.startsWith(`${form} `), (form) => named.includes(` ${form} `), (form) => said.startsWith(form), (form) => named.includes(` ${form}`), (form) => hay.includes(` ${form} `)];
-  const way = ways.findIndex((is) => forms.some(is));
+  const [typed] = forms, any = (is) => () => forms.some(is);   // only what was typed may be the start of a word (found)
+  const ways = [any((form) => said === form), any((form) => named.endsWith(` ${form} `)), any((form) => said.startsWith(`${form} `)), any((form) => named.includes(` ${form} `)), () => said.startsWith(typed), () => named.includes(` ${typed}`), any((form) => hay.includes(` ${form} `))];
+  const way = ways.findIndex((is) => is());
   return way < 0 ? ways.length : way;
 }
 
@@ -95,6 +105,9 @@ const el = (tag, className, text) => {
   return node;
 };
 
+/** How long after somebody last moved the page it notes where they are. Safari takes 100 such notes in half a minute, and no more. */
+const RESTS_MS = 400;
+
 /** How many pictures a shelf, or what a search found, is given at a time. */
 const LOT = 24;
 
@@ -108,7 +121,7 @@ export function startBank() {
   const rows = new Map();     // a row of pictures (<ul>): { names, given }, what is to go on it and how many are there
   const number = (n) => n.toLocaleString('en-GB');
   const machine = startDaft();
-  let finding = null, sought = false;   // the words that find each picture, as a promise, and whether they have come (or could not)
+  let finding = null, sought = false, missed = false;   // the words that find each picture, as a promise, whether they have come (or could not), and whether they could not
 
   /** A group's pictures, asked for once. */
   const picturesOf = (group) => {
@@ -161,7 +174,7 @@ export function startBank() {
 
   // a shelf's pictures are asked for when it is a screen or so away, so they are there as it comes into sight
   const near = new IntersectionObserver((entries) => {
-    for (const { isIntersecting, target } of entries) if (isIntersecting) { near.unobserve(target); more(target); fillUp(target); }
+    for (const { isIntersecting, target } of entries) if (isIntersecting) { near.unobserve(target); if (!rows.get(target).given) more(target); fillUp(target); }
   }, { rootMargin: '100% 0px' });
   let filling = 0;
   addEventListener('scroll', () => { cancelAnimationFrame(filling); filling = requestAnimationFrame(() => { for (const row of document.querySelectorAll('.bank-row.is-open')) if (rows.get(row)?.given) fillUp(row); }); }, { passive: true });
@@ -252,11 +265,15 @@ export function startBank() {
         key.addEventListener('click', () => row.scrollBy({ left: (way === 'after' ? 0.8 : -0.8) * row.clientWidth, behavior: calm() ? 'auto' : 'smooth' }));
         return key;
       };
-      all.addEventListener('click', () => {
+      rows.get(row).open = () => {
         const open = row.classList.toggle('is-open');
         all.setAttribute('aria-expanded', String(open));
         all.textContent = open ? 'Close this shelf' : `See all ${number(names.length)}`;
         all.setAttribute('aria-label', open ? `Close the ${title} shelf` : `See all ${number(names.length)} in ${title}`);
+        return open;
+      };
+      all.addEventListener('click', () => {
+        const open = rows.get(row).open();
         if (!open) { row.scrollLeft = 0; if (section.getBoundingClientRect().top < 0) section.scrollIntoView({ block: 'start', behavior: 'instant' }); }
         fillUp(row);
       });
@@ -281,7 +298,7 @@ export function startBank() {
         const thing = things.get(name);
         if (thing) thing.hay = hayOf([name, said, []]);
       }
-    }).catch(() => { finding = null; }).finally(() => {
+    }).then(() => { missed = false; }, () => { finding = null; missed = true; }).finally(() => {
       sought = true;
       if ($('bank-q').value.trim()) filter();
     });
@@ -292,6 +309,11 @@ export function startBank() {
   const results = $('bank-results');
   const filter = () => {
     const query = $('bank-q').value.trim(), forms = searchForms(query);
+    // a picture is found by the name on the page too: a browser that translates the page has written another there
+    for (const tile of album.querySelectorAll('.bank-tile')) {
+      const thing = things.get(tile.dataset.name), shown = plain(tile.textContent);
+      if (!thing.hay.includes(` ${shown} `)) thing.hay += `${shown} `;
+    }
     const hits = forms.length ? [...things].map(([name, { hay }]) => ({ name, fit: fits(name, hay, forms) })).filter(({ fit }) => fit !== null)
       .sort((a, b) => a.fit - b.fit || a.name.length - b.name.length || (a.name < b.name ? -1 : 1)).map(({ name }) => name) : [];
     const looking = forms.length > 0 && !hits.length && !sought;   // none by its name, and the other words are still coming
@@ -299,7 +321,8 @@ export function startBank() {
     results.hidden = !hits.length;
     $('bank-found').textContent = hits.length ? (hits.length === 1 ? '1 picture' : `${number(hits.length)} pictures`) : looking ? 'Looking' : '';
     $('bank-none').hidden = !forms.length || hits.length > 0 || looking;
-    if (forms.length && !hits.length) $('bank-none-says').textContent = `Nobody has drawn "${query}" yet.`;
+    // with the other words not come, it is not known that nobody has drawn it: "drone bee" finds the bee (24 Dec 2026)
+    if (forms.length && !hits.length) $('bank-none-says').textContent = missed ? unreached(navigator.onLine) : `Nobody has drawn "${query}" yet.`;
     results.replaceChildren();
     if (!hits.length) return;
     rows.set(results, { names: hits, given: 0 });
@@ -307,9 +330,56 @@ export function startBank() {
     fillUp(results);
   };
 
+  /**
+   * Where somebody is on the page, kept with this visit in the tab's history: how far down, the shelves they opened or slid along, and
+   * what they looked for. A phone lets go of a page to save memory, and the browser put them back while the page was still a fifth of its
+   * height, as its shelves had not come: at its foot, or 3,000 pixels from what they were looking at (24 Dec 2026).
+   */
+  const was = history.state?.bank ?? null;
+  let built = false, back = !was, moved = false;   // built: the names are here, and the search can begin; back: they are where they were; moved: by their own hand, since it opened
+  const keepPlace = () => {
+    if (!built || !back) return;   // half put back, it would keep half
+    const shelves = [...album.querySelectorAll('.bank-row')].map((row) => [row.closest('.bank-group').id, row.classList.contains('is-open'), rows.get(row).given, Math.round(row.scrollLeft)]).filter(([, open, , left]) => open || left > 8);
+    history.replaceState({ ...history.state, bank: { y: Math.round(scrollY), tall: album.offsetHeight, shelves, sought: $('bank-q').value.trim(), given: rows.get(results).given } }, '');
+  };
+  addEventListener('pagehide', keepPlace);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) keepPlace(); });
+  // and as they rest on the way: loading the page again, Chrome and Firefox have read this before the page is told it is leaving
+  let resting = 0;
+  const keepSoon = () => { clearTimeout(resting); resting = setTimeout(keepPlace, RESTS_MS); };
+  for (const by of ['scroll', 'click', 'input']) addEventListener(by, keepSoon, { passive: true, capture: true });   // a shelf slid along is a scroll of its own
+  const giveTo = (row, given) => { while (rows.get(row).given < Math.min(given, rows.get(row).names.length)) more(row); };
+  const toPlace = () => { if (!moved) scrollTo({ top: was.y, behavior: 'instant' }); };
+  if (was && !was.sought) {
+    album.style.minHeight = `${was.tall}px`;   // as tall as it was, until its shelves are here
+    toPlace();
+  }
+  if (was) for (const by of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(by, () => { moved = true; }, { once: true, passive: true });
+  const putBack = async () => {
+    for (const [id, open, given, left] of was.shelves) {
+      const row = document.getElementById(id)?.querySelector('.bank-row');
+      if (!row) continue;
+      if (open) rows.get(row).open();
+      giveTo(row, given);
+      row.scrollLeft = left;
+    }
+    album.style.minHeight = '';
+    const q = $('bank-q');
+    if (was.sought && !q.value) q.value = was.sought;   // on the way Back the browser has often put it there itself, and searched for nothing
+    if (q.value.trim()) {
+      const again = () => { if (q.value.trim() !== was.sought) return; giveTo(results, was.given); toPlace(); };
+      filter();   // by the names alone, at once
+      again();
+      await wordsOf();   // which looks again, now by every word
+      again();
+      return;
+    }
+    toPlace();
+  };
+
   $('bank-find').addEventListener('submit', (event) => { event.preventDefault(); $('bank-q').blur(); });
   const box = $('bank-q');
-  let typing = 0, built = false;   // built: the names are here, and the search can begin
+  let typing = 0;
   box.addEventListener('focus', () => { if (built) wordsOf(); });
   box.addEventListener('input', () => {
     if (!built) return;
@@ -326,12 +396,14 @@ export function startBank() {
   }).then((index) => {
     build(index);
     built = true;
+    if (was) { putBack().finally(() => { back = true; }); return; }
     if (location.hash.startsWith('#group-')) document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: 'start', behavior: 'instant' });
     if (box.value || document.activeElement === box) wordsOf();
     if (box.value) filter();   // words the browser kept in the box from before, or typed while the names came
   }).catch(() => {
-    $('bank-loading').textContent = 'The pictures could not be fetched. Try again in a while.';
+    $('bank-loading').textContent = navigator.onLine === false ? unreached(false) : 'The pictures could not be fetched. Try again in a while.';
   });
+  addEventListener('online', () => { if (missed && box.value.trim()) wordsOf(); });
 }
 
 if (globalThis.document?.getElementById('bank-album')) startBank();

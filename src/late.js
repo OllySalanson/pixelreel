@@ -5,10 +5,10 @@
 // a reel in another (Olly, 23 December 2026). So its words, its picture and its recording are taken together, here.
 import { reelFromData } from './format.js';
 
-/** The scenes of reel `raw` (play.json's `reel`) as a player has them, or null where it cannot be read or has not the `count` scenes it began with. */
-export function scenesOf(raw, count) {
+/** The scenes of reel `raw` (play.json's `reel`) as a player has them, or null where it cannot be read or has not the `count` scenes it began with. `read` is how that player reads a reel. */
+export function scenesOf(raw, count, read = reelFromData) {
   try {
-    const { scenes } = reelFromData(raw);
+    const { scenes } = read(raw);
     return scenes.length === count ? scenes : null;
   } catch {
     return null;

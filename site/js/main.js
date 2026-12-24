@@ -12,6 +12,7 @@ import { holdPart, lineUnderHead, startMakeKey } from './menu.js';
 import { startMine, startMineHere } from './mine.js';
 import { startOnePress } from './onepress.js';
 import { startPlace } from './place.js';
+import { startPocket } from './pocket.js';
 import { startMaking } from './notes.js';
 import { ReelPlayer } from './player.js';
 import { startPosterMeta } from './posters.js';
@@ -40,6 +41,7 @@ wake(startMakeKey);
 wake(holdPart);
 for (const panel of ['comfort', 'place', 'account']) wake(lineUnderHead, document.getElementById(panel));
 wake(startApp);
+wake(startPocket);   // after it, as it says whether Pixel Reel is on the home screen already
 wake(startRuler);
 wake(startAloud);
 wake(startScenes);

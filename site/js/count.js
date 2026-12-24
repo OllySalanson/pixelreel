@@ -31,6 +31,15 @@ const isReelId = (name) => typeof name === 'string' && /^[A-Za-z0-9_-]{22}$/.tes
  */
 export const ASK_FIRST = ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'IS', 'LI', 'NO', 'CH'];
 
+/**
+ * The parts of Google's script that may not run here, by its own names for them. They count by themselves what nobody here asked for, as
+ * the settings of the Google account say, and tell more than this site may: whoever typed in the box beside a made reel, or changed
+ * Easier reading there, had the reel's own address told to Google, as where the form leads; and words after "?q=" went as a search
+ * (seen in what the script sent, 24 Dec 2026). It has a list of what may run too, and pays it no heed. What is left is a page and an
+ * event as they are counted here, and how far down a page somebody went.
+ */
+export const GOOGLE_NOT = ['ccd_em_form', 'ccd_em_page_view', 'ccd_em_site_search', 'ccd_em_outbound_click', 'ccd_em_download', 'ccd_em_video', 'ogt_1p_data_v2'];
+
 /** The campaign words a link may carry (utm_source and the rest): the only part after "?" that is kept. */
 const CAMPAIGN = /^utm_(?:source|medium|campaign|term|content|id)$/;
 
@@ -78,7 +87,7 @@ export function whereOf(el) {
   if (el.closest('.person-menu')) return 'menu';
   if (el.closest('header.top')) return 'bar';
   if (el.closest('footer')) return 'foot';
-  if (el.closest('.reel-end')) return 'reel end';
+  if (el.closest('.reel-end, .reel-turn')) return 'reel end';
   return 'page';
 }
 
@@ -150,6 +159,11 @@ export function firstTime(id) {
   }
 }
 
+/** Reel `id` was deleted: nothing on this device names it any more. */
+export function forgetCounted(id) {
+  try { localStorage.setItem('pixelreel-counted', JSON.stringify(JSON.parse(localStorage.getItem('pixelreel-counted') ?? '[]').filter((one) => one !== id))); } catch { /* nothing is kept here */ }
+}
+
 const ours = () => { try { return Boolean(localStorage.getItem(OURS)); } catch { return false; } };
 
 /** Counts that somebody made an account today, once on this device: `now` is GET /account's answer. Nothing of who they are goes with it. The owner's is never counted, nor their device from then on. */
@@ -162,6 +176,15 @@ export function countJoined(now) {
 export function countPaid(till) {
   const { name, amount, currency } = till?.pay ?? {};
   if (amount > 0 && currency && !ours()) count('purchase', { value: amount / 100, currency: currency.toUpperCase(), items: [{ item_name: name, price: amount / 100, quantity: 1 }] });
+}
+
+/** The names of the cookies Google counts with, among a page's `cookies`. */
+export const googles = (cookies) => cookies.split(/; */).map((one) => one.split('=')[0]).filter((name) => /^_ga(_|$)/.test(name));
+
+/** Takes Google's cookies off this device, as somebody who has said no is to have none. It keeps them for the site's whole domain, and for the page's own where that has no more to it. */
+function forget() {
+  const parts = location.hostname.split('.'), domains = ['', ...parts.map((part, i) => `; domain=${parts.slice(i).join('.')}`)];
+  for (const name of googles(document.cookie)) for (const domain of domains) document.cookie = `${name}=; path=/; max-age=0${domain}`;
 }
 
 /** The switch in Easier reading: shown only where visits are counted, by Google (`id`) or the site itself (came.js), and it is the visitor's to keep. */
@@ -177,7 +200,7 @@ function startSwitch(id) {
     try { if (off) localStorage.setItem(COUNT_OFF, 'off'); else localStorage.removeItem(COUNT_OFF); } catch { /* it lasts until the page is closed */ }
     if (!id) return;
     window[`ga-disable-${id}`] = off;
-    if (off) counting = null;
+    if (off) { counting = null; forget(); }
     else if (!counting) begin(id);
   });
 }
@@ -186,6 +209,7 @@ function startSwitch(id) {
 function begin(id) {
   counting = { id };
   window[`ga-disable-${id}`] = false;
+  (window.dataLayer = window.dataLayer || []).push({ 'gtm.blocklist': GOOGLE_NOT });
   const no = { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' };
   gtag('consent', 'default', { ...no, analytics_storage: 'denied', region: ASK_FIRST });
   gtag('consent', 'default', { ...no, analytics_storage: 'granted' });
@@ -208,7 +232,7 @@ export function startCounting() {
   if (!mayCount({ gpc: navigator.globalPrivacyControl === true, dnt: navigator.doNotTrack ?? window.doNotTrack })) return;
   startSwitch(id);
   if (!id) return;
-  if (!countedOff()) begin(id);
+  if (countedOff()) forget(); else begin(id);
   const page = document.body.className.replace(/^page-/, '').split(' ')[0];
   document.addEventListener('reelplay', (e) => count('reel_played', { ...aboutReel(e.detail), page }));
   document.addEventListener('reelend', (e) => count('reel_completed', { ...aboutReel(e.detail), page }));

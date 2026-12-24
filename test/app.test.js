@@ -6,10 +6,11 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { appManifest, robotsTxt, SITE_PAGES, sitemapXml, sitePage } from '../service/site.mjs';
-import { staticFile } from '../service/static.mjs';
+import { bareJs, staticFile } from '../service/static.mjs';
 import { deviceName, deviceOf, pagesAmong } from '../site/js/app.js';
-import { forgetReel, isKept, KEEP_WORDS, KEPT, keepReel, keptReels, KEPT_HERE_SAYS, keptWords, OPENS_MS, opensOffline, reelPoster } from '../site/js/kept.js';
+import { forgetReel, isKept, keepAgain, KEEP_WORDS, KEPT, keepReel, keptReels, KEPT_HERE_SAYS, keptWords, letGoOf, LOOK_MS, LOOK_SOON_MS, LOOKED, lookOver, OPENS_MS, opensOffline, reelPoster } from '../site/js/kept.js';
 import { SHARED, sharedWords, takeShared } from '../site/js/shared.js';
+import { KEPT_BEFORE } from '../site/js/stored.js';
 
 const root = (path) => new URL(`../${path}`, import.meta.url);
 const ORIGIN = 'https://reels.example';
@@ -300,10 +301,12 @@ describe('the service worker', () => {
   });
 
   it('keeps the files a page loads, and gives the kept ones with no internet', async () => {
-    const { world, ask } = worker({ '/reels/volcano/reel.json': '{"title":"Volcano"}', '/src/kit.js': 'kit()', '/favicon.ico': 'icon' });
-    for (const path of ['/reels/volcano/reel.json', '/src/kit.js', '/favicon.ico', '/site/css/site.css']) assert.equal((await ask(path)).status, 200, path);
+    // the picture bank too, which had been opened before and opened empty (24 Dec 2026)
+    const { world, ask } = worker({ '/reels/volcano/reel.json': '{"title":"Volcano"}', '/src/kit.js': 'kit()', '/favicon.ico': 'icon', '/bank/names.json': '{"drawn":1}', '/bank/pets-and-farm.json': '{"group":1}' });
+    for (const path of ['/reels/volcano/reel.json', '/src/kit.js', '/favicon.ico', '/site/css/site.css', '/bank/names.json', '/bank/pets-and-farm.json']) assert.equal((await ask(path)).status, 200, path);
     world.online = false;
     assert.equal(await (await ask('/reels/volcano/reel.json')).text(), '{"title":"Volcano"}');
+    for (const path of ['/bank/names.json', '/bank/pets-and-farm.json']) assert.equal((await ask(path))?.status, 200, path);
     assert.equal(await (await ask('/src/kit.js')).text(), 'kit()');
     await assert.rejects(ask('/site/js/never-seen.js'), 'a file never kept fails as it would have without the worker');
   });
@@ -455,6 +458,23 @@ describe('a reel kept on the device', () => {
     }
   });
 
+  // told to check their internet, which was working, for ever; and what was written of it stayed, taking up room (24 Dec 2026)
+  it('is not kept at all on a device with no room left for it, which is said, and leaves an older copy to play', async () => {
+    const { world, caches, hands } = withReel(), full = (most) => ({ ...caches, open: async (name) => { const cache = await caches.open(name); let put = 0; return { ...cache, put: async (...given) => { if (++put > most) throw new DOMException('Quota exceeded.', 'QuotaExceededError'); return cache.put(...given); } }; } });
+    for (const most of [0, 1, 3]) {
+      await assert.rejects(keepReel(ID, { ...hands, store: full(most) }), { room: true });
+      assert.deepEqual(caches.paths(KEPT), [], 'nothing of it takes up room');
+    }
+    await keepReel(ID, hands);
+    const changed = JSON.parse(world.site[`/r/${ID}/play.json`].body);
+    changed.clips = [changed.clips[0], { text: 'three', file: `${ORIGIN}/r/${ID}/audio/three.mp3`, seconds: 2 }];
+    Object.assign(world.site, { [`/r/${ID}/play.json`]: { ...world.site[`/r/${ID}/play.json`], body: JSON.stringify(changed) }, [`/r/${ID}/audio/three.mp3`]: { body: 'THREE', headers: { 'content-type': 'audio/mpeg' } } });
+    await assert.rejects(keepReel(ID, { ...hands, store: full(3) }), { room: true });
+    assert.deepEqual(caches.paths(KEPT).sort(), [`/r/${ID}`, `/r/${ID}/audio/one.mp3`, `/r/${ID}/audio/two.mp3`, `/r/${ID}/play.json`], 'the older copy, whole');
+    world.online = false;
+    await assert.rejects(keepReel(ID, hands), (err) => !err.room, 'and no internet is not that');
+  });
+
   it('is kept afresh when kept again, as a reel can be changed after it is made', async () => {
     const { world, caches, hands } = withReel();
     await keepReel(ID, hands);
@@ -470,6 +490,48 @@ describe('a reel kept on the device', () => {
     assert.equal((await keptReels(hands))[0].title, 'Your gas bill, shorter', 'and a copy that cannot be freshened is left as it was');
   });
 
+  // 24 Dec 2026: whoever had saved a reel went on hearing the wrong time its maker had put right, or a reel deleted since, unless they opened it with internet
+  it('is put right once a day, whichever page is open: let go of where its maker has deleted it, and kept afresh where they have changed a line', async () => {
+    const third = '0123456789abcdefghijkl', { world, caches, hands } = withReel({ ...reelOnService(OTHER, { title: 'The offside rule' }), ...reelOnService(third, { title: 'Tea' }) });
+    const had = new Map(), device = { getItem: (key) => had.get(key) ?? null, setItem: (key, value) => had.set(key, value) }, asked = [];
+    const get = (path, ...more) => { asked.push(path); return hands.get(path, ...more); }, look = (now) => lookOver(device, { ...hands, get, now });
+    await look(LOOK_MS);
+    assert.deepEqual([asked, had.size], [[], 0], 'with none kept, nothing is asked');
+    for (const id of [ID, OTHER, third]) await keepReel(id, hands);
+    const play = JSON.parse(world.site[`/r/${ID}/play.json`].body);
+    world.site[`/r/${ID}/play.json`].body = JSON.stringify({ ...play, changed: 1, clips: [play.clips[0], { text: 'three', file: `${ORIGIN}/r/${ID}/audio/three.mp3`, seconds: 2 }] });
+    world.site[`/r/${ID}/audio/three.mp3`] = { body: 'THREE', headers: { 'content-type': 'audio/mpeg' } };
+    world.site[`/r/${OTHER}/play.json`] = { status: 404, body: '{"state":"gone"}' };
+    const before = asked.length;
+    await look(LOOK_MS);
+    assert.deepEqual(caches.paths(KEPT).filter((path) => path.startsWith(`/r/${ID}`)).sort(), [`/r/${ID}`, `/r/${ID}/audio/one.mp3`, `/r/${ID}/audio/three.mp3`, `/r/${ID}/play.json`]);
+    assert.deepEqual([await isKept(OTHER, hands), await isKept(third, hands)], [false, true]);
+    assert.equal(asked.slice(before).filter((path) => path.startsWith(`/r/${third}`)).length, 1, 'one that is as it was is asked about, and no more');
+    const after = asked.length;
+    await look(LOOK_MS * 2 - 1);
+    assert.equal(asked.length, after, 'not twice in a day');
+    world.site[`/r/${third}/play.json`] = { status: 503, body: 'busy' };
+    await look(LOOK_MS * 2);
+    assert.ok(await isKept(third, hands), 'nothing is known of it, so it stays');
+    assert.equal(Number(had.get(LOOKED)), LOOK_MS + LOOK_SOON_MS, 'and it is asked again within the hour');
+  });
+
+  it('is whole, the older copy or the newer, wherever the page is left while it is kept afresh', async () => {
+    const { world, caches, hands } = withReel();
+    await keepReel(ID, hands);
+    const play = JSON.parse(world.site[`/r/${ID}/play.json`].body);
+    world.site[`/r/${ID}/play.json`].body = JSON.stringify({ ...play, changed: 1, clips: [play.clips[0], { text: 'three', file: `${ORIGIN}/r/${ID}/audio/three.mp3`, seconds: 2 }] });
+    world.site[`/r/${ID}/audio/three.mp3`] = { body: 'THREE', headers: { 'content-type': 'audio/mpeg' } };
+    for (let left = 0; left < 5; left += 1) {
+      let steps = 0;
+      const step = (cache, how) => async (...given) => { if (steps++ >= left) throw new Error('the page was left'); return cache[how](...given); };
+      const store = { open: async (name) => { const cache = await caches.open(name); return { ...cache, put: step(cache, 'put'), delete: step(cache, 'delete') }; } };
+      await keepReel(ID, { ...hands, store }).catch(() => {});
+      const [{ play: kept }] = await keptReels(hands), paths = caches.paths(KEPT);
+      assert.ok([`/r/${ID}`, ...kept.clips.map(({ file }) => pathOf(file))].every((path) => paths.includes(path)), `left after ${left}`);
+    }
+  });
+
   it('is forgotten when asked, and only that reel', async () => {
     const { caches, hands } = withReel(reelOnService(OTHER, { title: 'The offside rule' }));
     await keepReel(ID, hands);
@@ -477,6 +539,56 @@ describe('a reel kept on the device', () => {
     await forgetReel(ID, hands);
     assert.ok(!(await isKept(ID, hands)));
     assert.deepEqual(caches.paths(KEPT).sort(), [`/r/${OTHER}`, `/r/${OTHER}/audio/one.mp3`, `/r/${OTHER}/audio/two.mp3`, `/r/${OTHER}/play.json`]);
+  });
+
+  // 24 Dec 2026: signing out of a library's computer signs out every device, and a film saved on a phone for a flight went with it
+  describe('and its account signed out here', () => {
+    const device = () => { const had = new Map(); return { had, getItem: (key) => had.get(key) ?? null, setItem: (key, value) => had.set(key, String(value)), removeItem: (key) => had.delete(key) }; };
+    /** Two reels saved, and the account signed out, with neither left behind. */
+    const signedOut = async () => {
+      const here = withReel(reelOnService(OTHER, { title: 'The offside rule' })), storage = device();
+      await keepReel(ID, here.hands);
+      await keepReel(OTHER, here.hands);
+      await letGoOf([ID, OTHER, '0123456789abcdefghijkl'], 'sam', { ...here.hands, storage });
+      assert.deepEqual(here.caches.paths(KEPT), []);
+      return { ...here, storage, hands: { ...here.hands, storage, opens: true } };
+    };
+
+    it('is saved again once the same account is back, and leaves nothing that says which reel it was', async () => {
+      const { storage, hands } = await signedOut();
+      const left = storage.getItem(KEPT_BEFORE);
+      assert.equal(JSON.parse(left).marks.length, 2, 'and none for a reel that was never saved');
+      for (const id of [ID, OTHER]) assert.ok(!left.includes(id), 'a reel is opened by its id, so the next person here is not told it');
+      assert.deepEqual(await keepAgain({ of: 'sam', ids: [ID, 'another-of-their-reels', OTHER] }, hands), [ID, OTHER]);
+      assert.ok((await isKept(ID, hands)) && (await isKept(OTHER, hands)));
+      assert.equal(storage.getItem(KEPT_BEFORE), null);
+    });
+
+    it('is not for anybody else who signs in here', async () => {
+      const { caches, storage, hands } = await signedOut();
+      assert.deepEqual(await keepAgain({ of: '', ids: [] }, hands), [], 'nobody known yet');
+      assert.ok(storage.getItem(KEPT_BEFORE));
+      assert.deepEqual(await keepAgain({ of: 'alex', ids: [ID] }, hands), []);
+      assert.deepEqual([caches.paths(KEPT), storage.getItem(KEPT_BEFORE)], [[], null]);
+    });
+
+    it('is tried again on the next page where it could not be fetched, but not where its maker has deleted it', async () => {
+      const { world, storage, hands } = await signedOut();
+      world.site[`/r/${ID}/play.json`] = { status: 404, body: '{"state":"gone"}' };
+      world.site[`/r/${OTHER}/audio/two.mp3`] = { status: 503, body: 'busy' };
+      assert.deepEqual(await keepAgain({ of: 'sam', ids: [ID, OTHER] }, hands), []);
+      assert.equal(JSON.parse(storage.getItem(KEPT_BEFORE)).marks.length, 1);
+      Object.assign(world.site, reelOnService(OTHER, { title: 'The offside rule' }));
+      assert.deepEqual(await keepAgain({ of: 'sam', ids: [ID, OTHER] }, hands), [OTHER]);
+      assert.equal(storage.getItem(KEPT_BEFORE), null);
+    });
+
+    it('is not left behind where they have signed out again before it came', async () => {
+      const { caches, storage, hands } = await signedOut();
+      assert.deepEqual(await keepAgain({ of: 'sam', ids: [ID, OTHER] }, { ...hands, still: () => false }), []);
+      assert.deepEqual(caches.paths(KEPT), []);
+      assert.equal(JSON.parse(storage.getItem(KEPT_BEFORE)).marks.length, 2, 'and it is saved the next time');
+    });
   });
 
   it('is listed with the others, the newest first, however old, even one kept when reels went after 30 days', async () => {
@@ -536,6 +648,31 @@ describe('a reel kept on the device', () => {
     assert.ok(!(await isKept(ID, hands)), 'deleted from the service is deleted from here');
     world.online = false;
     await assert.rejects(ask(`/r/${ID}/play.json`), 'so there is nothing to play it from, with no internet');
+  });
+
+  it('is forgotten as its page says there is no reel here, and only then', async () => {
+    const { world, tell, visit, hands } = withReel();
+    await tell('install');
+    await keepReel(ID, hands);
+    for (const status of [200, 500, 503]) {
+      world.site[`/r/${ID}`] = { status, body: PAGE('Your gas bill'), headers: { 'cache-control': 'no-store' } };
+      const seen = visit(`/r/${ID}`);
+      await seen;
+      await seen.settled();
+      assert.ok(await isKept(ID, hands), `${status} is not a reel deleted`);
+    }
+    world.online = false;
+    assert.equal(await titleOf(await visit(`/r/${ID}`)), 'Your gas bill');
+    assert.ok(await isKept(ID, hands), 'nor is no internet');
+    world.online = true;
+    // its maker deleted it: a deleted reel's page never asks for its play.json
+    world.site[`/r/${ID}`] = { status: 404, body: PAGE('No reel here'), headers: { 'cache-control': 'no-store' } };
+    const told = visit(`/r/${ID}`);
+    assert.equal(await titleOf(await told), 'No reel here');
+    await told.settled();
+    assert.ok(!(await isKept(ID, hands)));
+    world.online = false;
+    assert.equal(await titleOf(await visit(`/r/${ID}`)), 'Not online');
   });
 
   it('still plays with no internet once the day its play.json names has passed, as reels no longer go after 30 days', async () => {
@@ -660,10 +797,10 @@ describe('Your reels, each with its picture', () => {
     assert.match(yours, /<ul class="posters mine-list" id="mine-list" aria-labelledby="mine-title"><\/ul>/);
     assert.match(css, /\n\.posters\.mine-list \{ grid-template-columns: repeat\(auto-fill, minmax\(min\(100%, 17rem\), 1fr\)\);/);
     assert.match(css, /\n\.mine-reel \{ grid-row: span 2; grid-template-rows: subgrid; \}/, 'posters in a row as tall as each other, however tall what is under one of them grows');
-    assert.match(mine, /reelPoster\(reel\.id, calledMine\(reel\), reel\.key \? 'Made by you' : 'Sent to you', /);
+    assert.match(mine, /reelPoster\(reel\.id, calledMine\(reel\), reel\.key \|\| reel\.made \? '' : whoseMine\(reel\), whenWords\(cameOf\(reel\)\)\)/);
     assert.match(mine, /item\.append\(poster, keys\);/);
     assert.match(mine, /keys\.replaceWith\(form\);/, 'renaming leaves the poster where it is');
-    assert.match(mine, /freshTitles\(storage, \{ get: asked \}\)/, 'the titles of reels left before they were named come from the same answer as their pictures');
+    assert.match(mine, /const names = \(\) => learnNames\(storage, plays, \(\) => redraw\(\)\);/, 'the titles of reels left before they were named come from the same answer as their pictures');
     // a reel with nothing to draw yet has Reelie, and the sign its own page has
     assert.match(mine, /play\.state === 'gone' \? 'THIS REEL HAS GONE' : play\.state === 'failed' \? 'NO REEL THIS TIME'\s*: play\.state === 'ready' \? CANNOT_PLAY\.sign : MAKING\.includes\(play\.state\) \? waitingFor\(play\)\.sign : null;/, 'and one made that the player cannot read, as its page');
     assert.match(mine, /\nconst MAKING = \['writing', 'queued', 'recording'\];\n/);
@@ -672,10 +809,10 @@ describe('Your reels, each with its picture', () => {
 
 describe('something shared to Pixel Reel from a phone', () => {
   /** What a phone sends to /share: the words it has, and a file if one was shared. */
-  const sharing = (fields, file = null) => {
+  const sharing = (fields, ...files) => {
     const form = new FormData();
     for (const [name, value] of Object.entries(fields)) form.set(name, value);
-    if (file) form.set('file', file);
+    for (const file of files) form.append('file', file);
     return new Request(`${ORIGIN}/share`, { method: 'POST', body: form });
   };
 
@@ -685,7 +822,7 @@ describe('something shared to Pixel Reel from a phone', () => {
     assert.deepEqual([res.status, res.headers.get('location')], [303, `${ORIGIN}/?shared#make`]);
     assert.deepEqual(caches.paths(SHARED), ['/shared/words']);
     assert.deepEqual(asked, [], 'nothing of it is sent to the service');
-    assert.deepEqual(await takeShared({ store: caches }), { words: 'https://example.org/council-tax', file: null });
+    assert.deepEqual(await takeShared({ store: caches }), { words: 'Worth a read https://example.org/council-tax', file: null });
     assert.equal(await takeShared({ store: caches }), null, 'and it is handed over once');
   });
 
@@ -694,7 +831,29 @@ describe('something shared to Pixel Reel from a phone', () => {
     await ask('/share', { request: sharing({ title: 'Scan' }, new File(['%PDF-1.7 a letter'], 'my pension letter.pdf', { type: 'application/pdf' })) });
     assert.deepEqual(caches.paths(SHARED).sort(), ['/shared/file', '/shared/words']);
     const { words, file } = await takeShared({ store: caches });
-    assert.deepEqual([words, file.name, file.type, await file.text()], ['Scan', 'my pension letter.pdf', 'application/pdf', '%PDF-1.7 a letter']);
+    assert.deepEqual([words, file.name, file.type, await file.text()], ['', 'my pension letter.pdf', 'application/pdf', '%PDF-1.7 a letter'], 'what the phone calls it is nothing they said');
+    // and what was written with it, which was thrown away until 24 Dec 2026; a link alone is where the picture came from
+    for (const [said, kept] of [[{ title: 'IMG_2041', text: 'What does this mean for my mum?' }, 'What does this mean for my mum?'], [{ text: 'https://example.org/a-page' }, ''], [{ text: 'Is this right? https://example.org/a-page' }, 'Is this right? https://example.org/a-page'], [{ text: '???' }, '']]) {
+      await ask('/share', { request: sharing(said, new File(['%PDF-1.7'], 'a.pdf', { type: 'application/pdf' })) });
+      assert.equal((await takeShared({ store: caches })).words, kept, said.text);
+    }
+  });
+
+  // both sides of a letter, picked in the phone's photos and shared at once: the second was dropped without a word until 24 Dec 2026
+  it('brings every photo shared together, as the pages of one letter, and names those there is no room for', async () => {
+    const { caches, ask } = worker(), photo = (n) => new File([`page ${n}`], `page ${n}.jpg`, { type: 'image/jpeg' });
+    await ask('/share', { request: sharing({}, ...[1, 2, 3, 4, 5].map(photo)) });
+    const { file, more, left } = await takeShared({ store: caches });
+    assert.deepEqual([file, ...more].map((one) => one.name), ['page 1.jpg', 'page 2.jpg', 'page 3.jpg', 'page 4.jpg'], 'in the order they came');
+    assert.equal(await more[2].text(), 'page 4');
+    assert.deepEqual(left, ['page 5.jpg']);
+    assert.deepEqual(caches.paths(SHARED), [], 'and handed over once');
+    // one shared after them leaves none of theirs behind it
+    await ask('/share', { request: sharing({}, ...[1, 2, 3].map(photo)) });
+    await ask('/share', { request: sharing({}, photo(9)) });
+    assert.deepEqual(caches.paths(SHARED).sort(), ['/shared/file', '/shared/words']);
+    const alone = await takeShared({ store: caches });
+    assert.deepEqual([alone.file.name, alone.more, alone.left], ['page 9.jpg', undefined, undefined]);
   });
 
   it('keeps only the newest thing shared', async () => {
@@ -728,7 +887,14 @@ describe('something shared to Pixel Reel from a phone', () => {
 
   it('goes in the box as its link, if it has one, or else as its words', () => {
     assert.equal(sharedWords({ title: 'Council tax', text: '', url: 'https://example.org/council-tax' }), 'https://example.org/council-tax');
-    assert.equal(sharedWords({ title: 'Council tax', text: 'Worth a read: https://example.org/council-tax. Honest', url: '' }), 'https://example.org/council-tax', 'a browser shares a page as words with its link in among them, and a full stop after it is not part of it');
+    // as a browser gives it: the link as the words, or its title and its link together
+    for (const text of ['https://example.org/council-tax', 'Council tax https://example.org/council-tax', 'Council  tax\nhttps://example.org/council-tax']) assert.equal(sharedWords({ title: 'Council tax', text }), 'https://example.org/council-tax');
+    // with anything more it is all handed over, however short: a letter lost its words to the address at its foot (24 Dec 2026)
+    for (const text of ['Worth a read: https://example.org/council-tax. Honest', 'Mr Hill: fracture clinic, Tue 4 Feb, 9:30am. To change it go to https://example.org/x1', 'Dear Mr Hill,\nYour operation is on 4 February.\nOur privacy notice is at https://example.org/privacy.', 'Two of them: https://example.org/a https://example.org/b']) assert.equal(sharedWords({ title: 'Council tax', text }), text);
+    assert.equal(sharedWords({ text: 'Your operation is on 4 February.', url: 'https://example.org/privacy' }), 'Your operation is on 4 February.\nhttps://example.org/privacy', 'a link given beside a message');
+    // Wikipedia's own bracket is the link's
+    const planet = 'https://en.wikipedia.org/wiki/Mercury_(planet)';
+    for (const shared of [{ url: planet }, { text: planet }, { title: 'Mercury', text: `Mercury ${planet}` }]) assert.equal(sharedWords(shared), planet);
     assert.equal(sharedWords({ title: 'A note', text: '  why is the sky blue  ' }), 'why is the sky blue');
     assert.equal(sharedWords({ title: 'How a mortgage works' }), 'How a mortgage works');
     assert.equal(sharedWords({}), '');
@@ -794,7 +960,7 @@ describe('what a phone is told about Pixel Reel', () => {
     const served = staticFile('/sw.js');
     assert.ok(served);
     assert.equal(served.type, 'text/javascript; charset=utf-8');
-    assert.deepEqual(served.bytes, readFileSync(root('site/js/sw.js')));
+    assert.equal(served.bytes.toString('utf8'), bareJs(readFileSync(root('site/js/sw.js'), 'utf8')), 'without its notes, as every script is sent');
     assert.match(readFileSync(root('site/js/app.js'), 'utf8'), /serviceWorker\.register\('\/sw\.js'\)/);
   });
 });
@@ -811,14 +977,9 @@ describe('adding Pixel Reel to a phone', () => {
     assert.equal(deviceOf(), 'computer');
   });
 
-  it('shows what to press for each of them, a picture and a few words to each step', () => {
-    const devices = [...app.matchAll(/<details data-device="([a-z]+)">/g)].map(([, device]) => device);
-    assert.deepEqual(devices, ['iphone', 'android', 'computer'], 'one for each device it can tell apart');
-    assert.equal([...app.matchAll(/<span class="tile [^"]+"><svg class="px"/g)].length, 6, 'two presses each, each with its picture');
-  });
-
-  it('has one big button, which leads to the steps when the browser will not do the adding itself', () => {
-    assert.match(app, /<a class="btn btn-gold btn-big" href="#how" data-install>Add Pixel Reel to your phone<\/a>/);
+  it('has one big button on an Android phone, whose browser does it, and leads to the presses where it will not', () => {
+    // what each device is shown first is test/pocket.test.js's
+    assert.match(app, /<div class="pocket-android">\s*<a class="btn btn-gold btn-big" href="#how" data-install>Add Pixel Reel to your phone<\/a>/);
     assert.match(app, /<section class="section section-tint" id="how"/);
     assert.match(app, /<p class="said" role="status" data-install-says><\/p>/, 'somewhere to say it is done');
   });
@@ -828,7 +989,8 @@ describe('adding Pixel Reel to a phone', () => {
   });
 
   it('lets someone on a computer copy its address, to send to their phone', () => {
-    assert.match(app, /<button class="btn btn-paper btn-small" type="button" data-send="Add Pixel Reel to your phone" data-says="#app-sent">Or copy the link to send to it<\/button>\s*<p class="said" id="app-sent" role="status"><\/p>/);
+    assert.match(app, /<button class="pocket-try" type="button" data-send="Add Pixel Reel to your phone" data-says="#app-sent">Or copy the link to send to it<\/button>/);
+    assert.match(app, /<p class="said" id="app-sent" role="status"><\/p>/);
   });
 
   it('can be reached from the foot of every page, but on the home screen, where it is there already', () => {

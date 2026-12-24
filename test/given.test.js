@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { Parser } from 'htmlparser2';
-import { ABOUT_MAX, backSays, backWhen, base64Of, canTake, dayEnds, DOCX_TYPE, EMPTY_FILE_SAYS, FULL_SAYS, fileGiven, fileKind, GivenError, givenFrom, givenFromClipboard, isLink, isVideoLink, languageFor, linkSays, linksSay, linkWithTitle, monthEnds, nameOf, periodEnds, PDF_MAX, PICTURE_MAX, reelLinkIn, refusalSays, requestFor, SHRINK_OVER, shrunkSize, TEXT_MAX } from '../site/js/given.js';
+import { ABOUT_MAX, backSays, backWhen, base64Of, besideLinks, canTake, dayEnds, DOCX_TYPE, EMPTY_FILE_SAYS, FULL_SAYS, fileGiven, fileKind, GivenError, givenFrom, givenFromClipboard, isLink, isVideoLink, joinedSize, languageFor, linksAmong, linkSays, linksSay, linkWithTitle, monthEnds, nameOf, periodEnds, PDF_MAX, PHOTOS_MOST, PICTURE_MAX, reelLinkIn, refusalSays, requestFor, SHRINK_OVER, shrunkSize, TEXT_MAX } from '../site/js/given.js';
 import { docx, para } from './word.js';
 
 const PDF = Buffer.from('%PDF-1.7\n1 0 obj\n');
@@ -94,6 +94,13 @@ describe('what someone gives the page', () => {
     assert.match(linksSay('youtu.be/x'), /cannot watch a video/);
   });
 
+  it('finds the web addresses in some words, each with its own bracket and without the sentence\'s', () => {
+    const planet = 'https://en.wikipedia.org/wiki/Mercury_(planet)';
+    for (const [said, link, beside] of [[`what does ${planet} say`, planet, 'what does say'], [`It is hot (see ${planet}).`, planet, 'It is hot (see ).'], ['(www.example.org/a)', 'www.example.org/a', '( )'],
+      ['Read https://a.example/x, please', 'https://a.example/x', 'Read , please'], ['https://a.example/[z]]!', 'https://a.example/[z]', ']!'], ['"https://a.example/x"', 'https://a.example/x', '" "']]) assert.deepEqual([linksAmong(said), besideLinks(said)], [[link], beside], said);
+    assert.deepEqual([linksAmong('https://a.example/1 and www.b.example/2.'), linksAmong('no link'), linksAmong(null), besideLinks()], [['https://a.example/1', 'www.b.example/2'], [], [], '']);
+  });
+
   it('knows a PDF and a picture by how they begin', () => {
     assert.equal(fileKind(PDF), 'application/pdf');
     assert.equal(fileKind(JPEG), 'image/jpeg');
@@ -110,13 +117,40 @@ describe('what someone gives the page', () => {
     assert.deepEqual(givenFrom(transfer({ 'text/plain': '  Dear Sam,\nPay up.  ' })), { words: 'Dear Sam,\nPay up.' });
     assert.equal(givenFrom(transfer({ 'text/html': '<b>x</b>' })), null);
     assert.equal(givenFrom(null), null);
+    // ten to the sixth, copied from a page or from Word, is 106 in its plain words, and no more than that is known of it without its markup (24 Dec 2026)
+    const copied6 = (html, plain) => givenFrom(transfer({ 'text/html': `<html><body><!--StartFragment-->${html}<!--EndFragment--></body></html>`, 'text/plain': plain }), { words: true })?.words;
+    assert.equal(copied6('<p>All 106 of us saw 10<sup class="x">6</sup> stars, 10<sup><span>\u22123</span></sup> m across.</p>', 'All 106 of us saw 106 stars, 10\u22123 m across.'), 'All 106 of us saw 10\u2076 stars, 10\u207b\u00b3 m across.');
+    assert.equal(copied6('<p>It is 25&nbsp;m<sup>2</sup> &amp; more</p>', 'It is 25\u00a0m2 & more'), 'It is 25\u00a0m\u00b2 & more');
+    assert.equal(copied6('<span>Solve x</span><span style="font-size:0.6em;vertical-align: super">2</span><span> = 9</span>', 'Solve x2 = 9'), 'Solve x\u00b2 = 9', 'as Google Docs marks one');
+    // as Chrome copies a page: a new paragraph is only a tag there, and every tag holds its whole style
+    const style = ` style="${'font-family: serif; orphans: 2; '.repeat(30)}"`;
+    assert.equal(copied6(`<p${style}>Seen from the sky.</p><p${style}>The 4<sup${style}>th</sup> of May, 25&nbsp;m<sup${style}>2</sup><span${style}> of it, y</span><sup>3</sup></p>`, 'Seen from the sky.\n\nThe 4th of May, 25\u00a0m2 of it, y3'), 'Seen from the sky.\n\nThe 4th of May, 25\u00a0m\u00b2 of it, y\u00b3');
+    assert.equal(copied6('<table><tr><td>Area</td><td>9 m<sup>2</sup></td></tr></table>', 'Area\t9 m2'), 'Area\t9 m\u00b2');
+    // a dose, a price and an age, as in a page or a file that is read (raisedAfter and loweredAfter in pagewords.js)
+    assert.equal(copied6('<p>Take 2<sup>1</sup>/<sub>2</sub> tablets, then <sup>1</sup>&frasl;<sub>2</sub>, at 4<sup>1/2</sup>%</p>', 'Take 21/2 tablets, then 1\u20442, at 41/2%'), 'Take 2 1/2 tablets, then 1\u20442, at 4 1/2%');
+    assert.equal(copied6('Take 2<span style="vertical-align:super"><b>1</b></span>/<span style="font-size:.6em;vertical-align:sub">2</span>, x<sup>2</sup>/2', 'Take 21/2, x2/2'), 'Take 2 1/2, x\u00b2/2');
+    assert.equal(copied6('Only \u00a314<sup>50</sup> for 18<sup>+</sup>, 10<sup>6 </sup>of them', 'Only \u00a31450 for 18+, 106 of them'), 'Only \u00a314.50 for 18+, 10\u2076 of them');
+    assert.equal(copied6('Over 18<sup>+</sup> only, 10<sup>-3</sup> g, up 10<sup>+3</sup>', 'Over 18+ only, 10-3 g, up 10+3'), 'Over 18+ only, 10\u207b\u00b3 g, up 10\u207a\u00b3', 'an ordinary minus, and a plus');
+    assert.equal(copied6('<p>Now <sup>1</sup>/2 price, or 2<sup>1</sup>/2 of x<sup>2</sup>/2</p>', 'Now 1/2 price, or 21/2 of x2/2'), 'Now 1/2 price, or 2 1/2 of x\u00b2/2');
+    // whatever stands round a number where it was copied, its words come in as they are at the least
+    for (const sign of '!"#$%&\'()*+,-./:;=?@[\\]^_`{|}~\u00a3\u20ac') assert.equal(copied6(`a${sign}10<sup>-6</sup>${sign}b`.replace('a&', 'a&amp;').replace('&b', '&amp;b'), `a${sign}10-6${sign}b`), `a${sign}10\u207b\u2076${sign}b`, sign);
+    assert.equal(copied6('<sup>2</sup>H is heavy', '2H is heavy'), '\u00b2H is heavy');
+    for (const [html, plain] of [['The 4<sup>th</sup> of May', 'The 4th of May'], ['<p>Saw 10<sup>6</sup></p>', 'Something else, 106'], ['It is <sup>', 'It is'], ['', 'In 106 days'], [`x<sup>${'9'.repeat(500)}`, 'x9']]) assert.equal(copied6(html, plain), plain, html.slice(0, 40));
+    const from = process.cpuUsage();
+    copied6('<sup>'.repeat(200_000), '6'.repeat(2_000));
+    copied6('a<sup>6</sup> '.repeat(20_000), 'b6 '.repeat(20_000));
+    const { user, system } = process.cpuUsage(from);
+    assert.ok(user + system < 1_000_000, `and a copied page made to be slow is not: ${(user + system) / 1000} ms`);
     // copied from a spreadsheet: its words, and a picture of them
     const sheet = transfer({ 'text/plain': 'Gas\t£41' }, [file('image.png', 'image/png', PNG)]);
     assert.deepEqual(givenFrom(sheet, { words: true }), { words: 'Gas\t£41' }, 'pasted words win over a picture of the same words');
     assert.deepEqual(givenFrom(transfer({}, [letter]), { words: true }), { file: letter });
-    // a letter's two pages dropped together: the first is given, and the second named as left out (odd-data hunt F4)
-    const second = file('letter page 2.jpg', 'image/jpeg', PNG);
-    assert.deepEqual(givenFrom(transfer({}, [letter, second])), { file: letter, left: ['letter page 2.jpg'] });
+    // photos given together are the pages of one letter, up to four; a document goes in alone, and the rest are named as left out (odd-data hunt F4)
+    const page = (n) => file(`page ${n}.jpg`, 'image/jpeg', PNG), pages = [1, 2, 3, 4, 5, 6].map(page);
+    assert.deepEqual(givenFrom(transfer({}, pages.slice(0, 2))), { file: pages[0], more: [pages[1]] });
+    assert.deepEqual(givenFrom(transfer({}, pages)), { file: pages[0], more: pages.slice(1, PHOTOS_MOST), left: ['page 5.jpg', 'page 6.jpg'] });
+    assert.deepEqual(givenFrom(transfer({}, [letter, pages[0]])), { file: letter, left: ['page 1.jpg'] });
+    assert.deepEqual(givenFrom(transfer({}, [pages[0], letter])), { file: pages[0], left: ['letter.pdf'] });
   });
 
   it('knows what can be dropped on it', () => {
@@ -232,6 +266,11 @@ describe('a file, as it will be sent', () => {
     assert.deepEqual(shrunkSize(4032, 3024), { width: 2000, height: 1500 });
     assert.deepEqual(shrunkSize(3024, 4032), { width: 1500, height: 2000 });
     assert.deepEqual(shrunkSize(800, 600), { width: 800, height: 600 }, 'never bigger than it was');
+    // the pages of a letter, laid one under the other: as wide as each other, and as a long picture is kept
+    assert.deepEqual(joinedSize([{ width: 1500, height: 2000 }, { width: 2000, height: 1500 }]), { width: 1400, height: 2916, pages: [{ at: 0, height: 1866 }, { at: 1866, height: 1050 }] });
+    assert.deepEqual(joinedSize([{ width: 600, height: 800 }, { width: 500, height: 900 }]), { width: 600, height: 1880, pages: [{ at: 0, height: 800 }, { at: 800, height: 1080 }] }, 'the narrower as wide as the wider');
+    const four = joinedSize(Array.from({ length: PHOTOS_MOST }, () => ({ width: 1125, height: 2000 })));
+    assert.ok(four.width * four.height <= 12_000_000 && four.width === 1125, 'four of a tall phone\'s photos are still wide enough to read');
   });
 
   it('is written as base64 to go inside JSON, however big it is', async () => {
