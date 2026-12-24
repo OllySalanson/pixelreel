@@ -1686,7 +1686,7 @@ describe('the box with the front door on, on a phone\'s signal', () => {
   it('makes nothing yet of what a phone shared where not all of it went in, and says so with the rest in the box, ready to make', async () => {
     const { cutShort, leftOutSays, startNotes } = await import('../site/js/notes.js'), asked = [];
     for (const had of ['', 'My own question']) {
-      const page = doorHome({ fetch: (to) => { if (String(to) === '/try') asked.push(to); return new Promise(() => {}); } }), { document } = globalThis, make = document.createElement, was = Object.getOwnPropertyDescriptor(globalThis, 'createImageBitmap');
+      const page = doorHome({ fetch: (to) => { if (String(to) === '/try') asked.push(to); return /reader/.test(to) ? Promise.resolve({ ok: false }) : new Promise(() => {}); } }), { document } = globalThis, make = document.createElement, was = Object.getOwnPropertyDescriptor(globalThis, 'createImageBitmap');   // the pen has no reader here, and leaves the photos as they are
       const XHR = Object.getOwnPropertyDescriptor(globalThis, 'XMLHttpRequest'), clear = printed(), jpg = (name) => new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1]), new Uint8Array(2_000)], name, { type: 'image/jpeg' });
       Object.defineProperty(globalThis, 'XMLHttpRequest', { configurable: true, writable: true, value: class { constructor() { this.upload = {}; asked.push('sent'); } open() { /* nowhere */ } setRequestHeader() { /* none needed */ } send() { /* never answered */ } } });
       Object.defineProperty(globalThis, 'createImageBitmap', { configurable: true, value: async (file) => ({ name: file.name, width: 1100, height: 1500, close() {} }) });
