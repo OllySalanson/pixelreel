@@ -1256,7 +1256,7 @@ describe('waiting for a reel that is being made', () => {
     assert.ok(2 * longest <= ROOM.length, 'a line free under the longest of them, in the room a scene\'s longest caption keeps');
     const siteCss = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(siteCss, /\n\.reel-stop \{ grid-column: 1 \/ -1; justify-self: start; max-width: 100%; margin-top: calc\(var\(--u\) \* 3 - 1\.375rem \* 1\.45\);/, 'tucked into the last line of the words\' room');
-    assert.match(siteCss, /\nhtml\[data-scripts\]\[data-made\] #watch\[data-state="writing"\] \.reel-stop\[hidden\] \{ display: block !important; visibility: hidden; \}/);
+    assert.match(siteCss, /\nhtml\[data-scripts\]\[data-made\] #watch\[data-state="writing"\] \.reel:not\(\.is-full\) \.reel-stop\[hidden\] \{ display: block !important; visibility: hidden; \}/);
     assert.match(siteCss, /\n\.reel-words \{ grid-column: 1 \/ -1; display: grid; margin-top: 0\.3rem; font-size: 1\.375rem; line-height: 1\.45; \}/, 'the line Stop tucks into');
     // a name on two lines, come while it is written, keeps more room under it: over Stop, so the key is not a line lower as somebody goes to press it (24 December 2026)
     assert.match(siteCss, /\n\.reel\.is-waiting \.reel-cap:has\(> \.reel-stop\) \{ grid-template-rows: auto 1fr auto; \}/);
@@ -2574,7 +2574,7 @@ describe('a reel that fills the screen', () => {
   it('gives the picture all the room its words and buttons leave, and puts the words beside the buttons on a phone on its side', () => {
     assert.match(css, /:root \.reel\.is-full \{ display: grid; grid-template-rows: minmax\(0, 1fr\) auto auto auto;/);
     assert.match(css, /\.reel\.is-full canvas \{ width: min\(100cqw, 100cqh \* 16 \/ 9\); \}/);
-    const side = /@media \(max-height: 34rem\) and \(orientation: landscape\) \{([^@]*?)\n\}/.exec(css)?.[1] ?? '';
+    const side = /@media \(max-height: 34rem\) and \(min-width: 35rem\) and \(orientation: landscape\) \{([^@]*?)\n\}/.exec(css)?.[1] ?? '';
     assert.match(side, /\n {2}:root \.reel\.is-full \{ grid-template-columns: minmax\(30%, 1fr\) auto;/);
   });
 
@@ -2589,27 +2589,46 @@ describe('a reel that fills the screen', () => {
     assert.deepEqual([{ w: 1920, h: 1080 }, { w: 1280, h: 720 }, { w: 1024, h: 768 }, { w: 1024, h: 768, rem: 20.8 }].map((screen) => px(words, screen)), [48, 32, 26, 29], 'a board, a laptop, an old board, and the biggest letters on that');
     assert.equal(px(whole, { w: 1920, h: 1080 }), 33, 'all of a scene\'s words by less');
     // a phone's own sizes are its page's, which a rule of the full screen's outside this would outweigh: 19 became 22 while this was being made
-    assert.equal(css.replace(wide, '').match(/\.reel\.is-full[^{]*\.reel-words \{[^}]*font-size/g).length, 1, 'only a phone on its side has another');
+    assert.equal(css.replace(wide, '').match(/\.reel\.is-full[^{]*\.reel-words \{[^}]*font-size/g).length, 2, 'only half a phone\'s screen and a phone on its side have others');
+  });
+
+  it('gives the picture the room in half a phone\'s screen too, with a map in the other half: its words over its keys, and no room kept for Stop', () => {
+    // 24 December 2026: at 390 x 360 the picture was 115 pixels tall beside keys two by two, and 12 where the reel had been waited for
+    const half = /@media \(max-height: 34rem\) and \(max-width: 34\.99rem\) \{([^@]*?)\n\}/.exec(css)?.[1] ?? '';
+    assert.match(half, /^\n {2}:root \.reel\.is-full \{ grid-template-columns: minmax\(0, 1fr\); \}/, 'one part under another, as a phone upright has them, none wider than the screen');
+    assert.match(half, /\n {2}\.reel\.is-full \.reel-title, \.reel\.is-full \.reel-time \{ display: none; \}/);
+    assert.match(half, /\n {2}\.reel\.is-full \.reel-keys button \{ min-height: 2\.75rem;/, 'still 44 pixels for a finger');
+    const both = /@media \(max-height: 34rem\) \{\n( {2}\.reel\.is-full \.reel-keys\.paired [^@]*?)\n\}/.exec(css)?.[1] ?? '';
+    assert.match(both, /^ {2}\.reel\.is-full \.reel-keys\.paired \{ display: flex; flex-wrap: nowrap;/, 'and one row of them in the biggest letters too, there and on a phone on its side');
+    assert.match(both, /\n {2}\.reel\.is-full \.reel-keys\.paired \.reel-sound > span \{ font-size: 0; \}/, 'the sound\'s words unseen, and still said by a screen reader');
+    assert.match(css, /#watch\[data-state="writing"\] \.reel:not\(\.is-full\) \.reel-stop\[hidden\] \{ display: block !important;/, 'Stop\'s room is the page\'s, not a full screen\'s');
+  });
+
+  it('keeps every rule a browser with no :has() can read, as Firefox 115 is, the last for Windows 7', () => {
+    // it throws the whole of a list away for one selector it does not know: with the reel's own width went its picture (24 December 2026)
+    const plain = css.replace(/\/\*[\s\S]*?\*\//g, ''), commas = (list) => { const parts = ['']; let deep = 0; for (const c of list) { deep += c === '(' ? 1 : c === ')' ? -1 : 0; if (c === ',' && !deep) parts.push(''); else parts[parts.length - 1] += c; } return parts; };
+    const mixed = [...plain.matchAll(/([^{};]+)\{/g)].map(([, list]) => list.trim()).filter((list) => !list.startsWith('@') && list.includes(':has(') && !commas(list).every((one) => one.includes(':has(')));
+    assert.deepEqual(mixed, [], 'a list where some have :has() and some have not is two rules');
   });
 
   it('leaves the words beside the keys, on a phone on its side, at least 30 in every 100 of the width, the keys two by two where four do not fit what is left', () => {
     // round P11 on a phone, Maureen: in the biggest OpenDyslexic spaced widest, four keys in a row took 593 of 740 pixels, and
     // left the words 106, out of which a word ran into Back (33 at 667 x 375), and the picture 184 x 103
-    const side = /@media \(max-height: 34rem\) and \(orientation: landscape\) \{([^@]*?)\n\}/.exec(css)?.[1] ?? '';
+    const side = /@media \(max-height: 34rem\) and \(min-width: 35rem\) and \(orientation: landscape\) \{([^@]*?)\n\}/.exec(css)?.[1] ?? '';
     assert.match(side, /\n {2}:root \.reel\.is-full \{ grid-template-columns: minmax\(30%, 1fr\) auto; grid-template-rows: minmax\(0, 1fr\) auto auto; \}/);
     assert.match(side, /\.reel\.is-full \.reel-keys \{ width: auto; margin: 0; flex-wrap: wrap;/, 'a row they can leave, so pairKeys sees four that do not fit and pairs them');
     assert.doesNotMatch(side, /flex-wrap: nowrap/);
   });
 
   it('keeps its keys, on a phone on its side, clear of the bar and of the screen\'s foot, and the key out of full screen in line with them', () => {
-    const side = /@media \(max-height: 34rem\) and \(orientation: landscape\) \{([^@]*?)\n\}/.exec(css)?.[1] ?? '';
+    const side = /@media \(max-height: 34rem\) and \(min-width: 35rem\) and \(orientation: landscape\) \{([^@]*?)\n\}/.exec(css)?.[1] ?? '';
     assert.match(side, /\.reel\.is-full \.reel-keys \{[^}]*padding: calc\(var\(--u\) \* 4\) calc\(var\(--u\) \* 3\) calc\(var\(--u\) \+ max\(calc\(var\(--u\) \* 3\), env\(safe-area-inset-bottom, 0px\)\)\); \}/, '12 px clear above and below their frames, more over a home bar');
     assert.match(side, /\.reel\.is-full \.reel-full \{ bottom: calc\(var\(--u\) \* 4\); right: calc\(var\(--u\) \* 3\); \}/, '12 px above the bar, its right edge on the keys\' right edge');
   });
 
   it('sets a line of words, on a phone on its side, level with the keys beside it', () => {
     // round P5 on a phone: a scene's one line stood at the top of the room kept for two, 12 px over the keys' middle
-    const side = /@media \(max-height: 34rem\) and \(orientation: landscape\) \{([^@]*?)\n\}/.exec(css)?.[1] ?? '';
+    const side = /@media \(max-height: 34rem\) and \(min-width: 35rem\) and \(orientation: landscape\) \{([^@]*?)\n\}/.exec(css)?.[1] ?? '';
     assert.match(side, /\n {2}\.reel\.is-full \.reel-words > p \{ align-self: center; \}/);
     assert.match(side, /\.reel\.is-full \.reel-cap \{[^}]*align-content: center; \}/, 'in the room kept, itself in the middle of the band');
   });
@@ -3472,7 +3491,7 @@ describe('before the page is drawn', () => {
     assert.match(css, /\n:root\[data-mine\] \.mine\[hidden\] \{ display: block; \}\n:root\[data-mine\] \.mine-none \{ display: none; \}\n:root\[data-mine\] \.mine \.mine-list:empty \{ min-height: 100svh; \}\n/);
     // and what is under it is out of sight until it is drawn, so it is not seen to move up into its place either; only on Your
     // reels, not the home page's few under the box, whose foot is far below
-    assert.match(css, /\n:root\[data-mine\] \.mine \.mine-list:empty ~ \.btn, :root\[data-mine\]:has\(\.mine \.mine-list:empty\) \.foot \{ visibility: hidden; \}\n/);
+    assert.match(css, /\n:root\[data-mine\] \.mine \.mine-list:empty ~ \.btn \{ visibility: hidden; \}\n:root\[data-mine\]:has\(\.mine \.mine-list:empty\) \.foot \{ visibility: hidden; \}\n/);
     // and where the list turns out to have none, the mark goes, so No reels yet is shown after all
     assert.match(mine, /block\.hidden = reels\.length === 0 && !gone;\n[^\n]*\n[^\n]*\n {4}if \(block\.hidden\) delete document\.documentElement\.dataset\.mine;\n {4}const none = document\.getElementById\('mine-none'\);\n {4}if \(none\) none\.hidden = !block\.hidden;/);
   });

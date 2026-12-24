@@ -602,7 +602,7 @@ html[data-asked] .watch .reel-big { visibility: hidden; }   /* its poster was pr
 @media (hover: hover) { .reel-stop:hover { background: #2f5d8a; } }
 .reel-stop:disabled { opacity: 0.6; cursor: default; }
 .reel-stop[hidden], html:not([data-scripts]) .reel-stop { display: none; }
-html[data-scripts][data-made] #watch[data-state="writing"] .reel-stop[hidden] { display: block !important; visibility: hidden; }   /* its room: over the page's [hidden] */
+html[data-scripts][data-made] #watch[data-state="writing"] .reel:not(.is-full) .reel-stop[hidden] { display: block !important; visibility: hidden; }   /* its room: over the page's [hidden] */
 /* a finger drawn across the picture moves a scene (player.js): sideways is the reel's, up and down still moves the page */
 .reel canvas { touch-action: pan-y; }
 /* A press on the picture that pauses the reel, or plays it on, shows which in its middle for a moment (player.js,
@@ -659,8 +659,19 @@ html.reel-filling { overflow: hidden; }
   .reel.is-full .reel-words { font-size: max(1.375rem, min(4.44vh, 2.5vw)); line-height: 1.35; }
   .reel.is-full.all-words .reel-words { font-size: max(1.1875rem, min(3.1vh, 1.75vw)); }
 }
+/* half a phone's screen, with a map or a chat in the other half, has little height and little width: the picture gets what there is,
+   the words a line of the whole width, and the buttons one row under it. The words stood beside the buttons there, two by two, as on a
+   phone on its side: the picture was 115 pixels tall of 360, and 12 on the page its reel was made on (24 December 2026) */
+@media (max-height: 34rem) and (max-width: 34.99rem) {
+  :root .reel.is-full { grid-template-columns: minmax(0, 1fr); }
+  .reel.is-full .reel-cap { padding: 0.4rem 1rem 0; }
+  .reel.is-full .reel-title, .reel.is-full .reel-time { display: none; }
+  .reel.is-full .reel-words { margin-top: 0; font-size: 1.0625rem; line-height: 1.35; }
+  .reel.is-full .reel-keys { padding: calc(var(--u) * 3) calc(var(--u) * 3) calc(var(--u) + max(calc(var(--u) * 3), env(safe-area-inset-bottom, 0px))); }
+  .reel.is-full .reel-keys button { min-height: 2.75rem; padding: 0.2rem 0.5rem; font-size: 0.9375rem; line-height: 1.15; }
+}
 /* a phone on its side has little height: the picture gets it, and the words go beside the buttons */
-@media (max-height: 34rem) and (orientation: landscape) {
+@media (max-height: 34rem) and (min-width: 35rem) and (orientation: landscape) {
   /* the words have at least 30 in every 100 of the width, and the keys go two by two where four do not fit what is left
      (pairKeys, player.js): in the biggest OpenDyslexic spaced widest, four in a row took 593 of 740 pixels and left the words
      106, out of which a word ran into Back, and the picture 184 x 103; 33 at 667 x 375 (round P11 on a phone, Maureen). With
@@ -679,6 +690,16 @@ html.reel-filling { overflow: hidden; }
   .reel.is-full .reel-keys { width: auto; margin: 0; flex-wrap: wrap; align-items: center; padding: calc(var(--u) * 4) calc(var(--u) * 3) calc(var(--u) + max(calc(var(--u) * 3), env(safe-area-inset-bottom, 0px))); }
   .reel.is-full .reel-full { bottom: calc(var(--u) * 4); right: calc(var(--u) * 3); }
   .reel.is-full .reel-keys button { min-height: 2.75rem; padding: 0.3rem 0.6rem; font-size: 0.9375rem; white-space: nowrap; }
+}
+/* and on both, in letters too big for four keys on one row (pairKeys), still one row, their letters no wider apart than they need, the
+   sound's key its picture alone with its words there for a screen reader: two by two, the biggest OpenDyslexic spaced widest left
+   the picture 28 pixels of a half screen's 360, and 59 of a phone's 375 on its side */
+@media (max-height: 34rem) {
+  .reel.is-full .reel-keys.paired { display: flex; flex-wrap: nowrap; gap: calc(var(--u) * 2.5); padding-inline: calc(var(--u) * 2.5); }
+  .reel.is-full .reel-keys.paired button { min-width: 0; min-height: 2.75rem; padding: 0.2rem 0.25rem; font-size: min(0.9375rem, 4.6vw); letter-spacing: 0.02em; white-space: nowrap; }
+  .reel.is-full .reel-keys.paired .reel-sound { flex: 0 0 2.75rem; }
+  .reel.is-full .reel-keys.paired .reel-sound > span { font-size: 0; }
+  .reel.is-full .reel-keys.paired .reel-sound .ico { width: 1.5rem; height: 1.5rem; margin: 0; }
 }
 /* a reel that is still being made: its buttons are there, switched off, and its words have room for two lines, kept on
    its page once it plays, so a reel whose words take one line does not pull everything under it up when it can be played */
@@ -1119,7 +1140,8 @@ html[data-paper="night"] .letter-title { color: #25272c; }
 :root[data-mine] .mine[hidden] { display: block; }
 :root[data-mine] .mine-none { display: none; }
 :root[data-mine] .mine .mine-list:empty { min-height: 100svh; }
-:root[data-mine] .mine .mine-list:empty ~ .btn, :root[data-mine]:has(.mine .mine-list:empty) .foot { visibility: hidden; }
+:root[data-mine] .mine .mine-list:empty ~ .btn { visibility: hidden; }
+:root[data-mine]:has(.mine .mine-list:empty) .foot { visibility: hidden; }
 /* one across on a phone, where what can be done under each needs the room; each reel two rows of the list's grid, so the
    posters in a row are as tall as each other, and a box to rename one grows only the row under them */
 .posters.mine-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 0 clamp(1.5rem, 3vw, 2.5rem); margin-top: 1.25rem; }
@@ -1355,7 +1377,10 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
    reel under what is under it, in a frame of its own, as on a phone (under "For whoever was sent a reel"); a column taller than its picture even so
    (OpenDyslexic, the biggest and roomiest, on a narrow laptop) leaves the picture in the middle of its side, on the night,
    as a full screen does. Not on a full screen, which has its own way to fit (.is-full) */
-html[data-short] .watch-in, html[data-short] .watch-in:has(> .watch-pair > .mynotes:not([hidden])) { --over: 15rem; width: min(100% - 2 * var(--gutter), var(--page)); }
+/* (twice, not as one list: a browser with no :has(), as Firefox 115 is, the last for Windows 7, throws a whole list away for one, and with it went
+   the picture's room, so a reel played with its words, its buttons and no picture) */
+html[data-short] .watch-in { --over: 15rem; width: min(100% - 2 * var(--gutter), var(--page)); }
+html[data-short] .watch-in:has(> .watch-pair > .mynotes:not([hidden])) { --over: 15rem; width: min(100% - 2 * var(--gutter), var(--page)); }
 html[data-short] .watch .reel:not(.is-full) { display: grid; grid-template-columns: minmax(0, max(12rem, (100svh - var(--over) - var(--fit, 0px)) * 16 / 9)) minmax(calc(23rem - var(--u) * 4), 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
 html[data-short] .watch .reel:not(.is-full) > .reel-screen { display: grid; align-content: center; grid-area: 1 / 1 / 3 / 2; background: var(--night); }
 html[data-short] .watch .reel:not(.is-full) > .reel-seek { grid-area: 3 / 1; }
@@ -1846,13 +1871,12 @@ html[data-made] .watch-pair:has(> .reel.is-waiting:not(.is-sorry)) > .mynotes:ha
 @media screen and (width < 62rem) { html[data-made]:not([data-short]) .watch-in:has(> .watch-pair > .reel.is-waiting:not(.is-sorry)):has(.mynotes-wait) > .watch-foot { display: none; } }
 /* And beside the last reel a device may make without an account (askHtml, service/joining.mjs; boot.js says it is), once there is
    something to play: joining, and the ways in to press, in place of the box, which could make nothing until they have joined */
-.mynotes-ask { display: none; }
+.mynotes-ask { display: none; grid-template-columns: minmax(0, 1fr); }   /* no wider than its box, however large the reader's letters: "3 free reels every mont" (24 December 2026) */
 html[data-made][data-last]:not([data-account="in"]) .watch-pair:has(> .reel:not(.is-waiting)) > .mynotes > .mynotes-ask { display: grid; align-content: start; gap: 0.6rem; }
 html[data-made][data-last]:not([data-account="in"]) .watch-pair:has(> .reel:not(.is-waiting)) > .mynotes:has(> .mynotes-ask) > :not(.mynotes-ask) { display: none; }
 .mynotes-ask-says { margin: 0; max-width: none; font-size: 1.375rem; font-weight: 800; }
 .mynotes-ask-says:empty { display: none; }
 .mynotes-ask .btn.join-way { width: auto; gap: 0.7rem; padding-inline: 0.8rem; }
-.mynotes-ask .join-way > span { white-space: nowrap; }
 .mynotes-ask .join-way > .px { flex: none; width: 1.5rem; height: auto; }
 .mynotes-ask .join-small { margin: 0; }
 @media (min-width: 62rem) {
@@ -2546,7 +2570,8 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
      where the keyboard is, and that it is listening, in the highlight colour (its red is gone) */
   .mynotes-add, .theatre { border: 2px solid CanvasText; }
   .mynotes-box { border-color: Canvas; }   /* its room above and below its words, unseen as it is in the site's own colours */
-  .mynotes-add:has(.mynotes-box:focus-visible), :root .mynotes.is-listening .mynotes-add { border-color: Highlight; outline: 2px solid Highlight; }
+  .mynotes-add:has(.mynotes-box:focus-visible) { border-color: Highlight; outline: 2px solid Highlight; }
+  :root .mynotes.is-listening .mynotes-add { border-color: Highlight; outline: 2px solid Highlight; }
   .mynotes-mic.on .ico { forced-color-adjust: none; fill: HighlightText; background: Highlight; }
   .mynotes-more-box { forced-color-adjust: none; box-shadow: inset 0 0 0 var(--u) ButtonText; background: Canvas; }
   .mynotes-more input:checked + .mynotes-more-box { background: Highlight; }
