@@ -346,6 +346,19 @@ describe('the site\'s own pictures', () => {
     assert.equal(said({ met: 2, quiet: [[0, 0, 360, 234]] }), false, 'nor on top of any words');
   });
 
+  it('has nobody on the hills while Reelie is at the letter, but the cottage', () => {
+    // two of it on one screen, and Hello! with them, was one of the things four readers in ten meant by "too much" (24 Dec 2026)
+    const drawn = (options) => {
+      const g = fakeContext(), given = SCENES.hero(createKit(g), 360, 234, 30, { paper: '#faf3e1', met: 2, poked: 0.2, ...options });
+      return { given, said: g.texts.length };
+    };
+    const here = drawn({}), away = drawn({ away: true });
+    assert.ok(here.given.reelie && here.said, 'on the hill, and saying hello');
+    assert.deepEqual([away.given, away.said], [{}, 0], 'nobody there, to press or to say anything');
+    const scenery = readFileSync(new URL('../site/js/scenery.js', import.meta.url), 'utf8');
+    assert.match(scenery, /letter = document\.getElementById\('munch'\), atTheLetter = \(\) => Boolean\(letter\?\.getClientRects\(\)\.length\);/, 'only where the letter is to be seen: signed in, there is none, and Reelie has the hill');
+  });
+
   it('has Reelie\'s bubble over its head only where it stands clear under the words, and beside it where it would not', () => {
     // right under Watch this whole page on a laptop, 4 pixels from its foot, it looked stuck to it (round 97, Priya)
     const { reelie: [x, y] } = SCENES.hero(createKit(fakeContext()), 360, 234, 30, { paper: '#faf3e1' });
