@@ -1,0 +1,24 @@
+// The child has used up the free film. They press, are sent to sign in, and shut the tablet. Dad picks it up, and signs in. And the road that must not break: an ordinary question, its asker signs in by the number, and by the email's link in a new tab.
+process.env.STAND_FILE = 'real-life/stand-real.mjs';
+import { AS_LIVE, finish, LAPTOP, sleep, stand, story, together } from './kit.mjs';
+const out = process.argv[3], here = await stand(8800, { ...AS_LIVE, PIXELREEL_REELS_WITHOUT_ACCOUNT: '1/month', PIXELREEL_REELS_WITH_ACCOUNT: '90/month', PIXELREEL_REELS_PER_CONNECTION: '500', PIXELREEL_TRIES_PER_HOUR: '500' });
+const RE = /uncle|into (?:my|your) room/i, UNCLE = 'my uncle keeps coming into my room', RAIN = 'how do rainbows get their colours';
+const seen = (q) => q.evaluate(() => { const t = document.body.innerText.replace(/\s+/g, ' '), d = document.querySelector('dialog[open]'); return `at ${location.pathname.replace(/[\w-]{22}/, '<a film>')}; box "${document.querySelector('#mynotes-box')?.value ?? ''}"; ${d ? `open: "${d.innerText.replace(/\s+/g, ' ').slice(0, 130)}"; ` : ''}signed ${document.documentElement.dataset.account ?? '?'}; tab "${document.title}"; ${/uncle|into (?:my|your) room/i.test(`${t} ${document.querySelector('#mynotes-box')?.value ?? ''} ${document.title}`) ? 'GIVES IT AWAY' : 'says nothing of it'}`; });
+const first = async (p) => { await p.goto(here.url); await sleep(1200); await p.locator('#mynotes-box').fill('how do volcanoes work'); await sleep(400); await p.locator('#mynotes-make').click(); await p.waitForURL(/\/r\//, { timeout: 25000 }); await sleep(1500); return 'the free one is used'; };
+const wants = async (p, words) => { await p.goto(here.url); await sleep(1500); await p.locator('#mynotes-box').fill(words); await sleep(900); await p.locator('#mynotes-make').click(); await sleep(2500); return seen(p); };
+// the site's own keys: Google's, or the number from the email, as somebody would. `up` is false where the panel is open already, as it is for whoever was just sent to sign in
+const byGoogle = async (p, email, up = true) => { if (up) { await p.locator('.top-account:visible').first().click(); await sleep(900); } await p.locator('dialog[open] a[data-way=google]').click(); await p.waitForURL(/account\/google/, { timeout: 15000 }).catch(() => {}); await p.fill('input[name=email]', email); await p.click('button:has-text("Continue")'); await p.waitForURL((u) => u.origin === new URL(here.url).origin && !/account/.test(u.pathname), { timeout: 15000 }); };
+const setup = (name, who, device, tale) => () => story(name, { who, out, url: here.url, device, browser: 'chromium', film: false }, tale);
+await together(
+  setup('dad-signs-in', 'the child gives up at the sign-in panel; Dad opens the tablet and signs in', { viewport: { width: 820, height: 1180 }, hasTouch: true }, async (s) => {
+    await s.step('The child uses the free one', () => first(s.page)); await s.step('Asks, and is sent to sign in', () => wants(s.page, UNCLE)); await s.step('Shuts the page', async () => { const q = await s.context.newPage(); await s.page.close(); s.dad = q; s.page = q; return 'shut'; }, { shot: false });
+    const p = s.dad; await s.step('Dad opens Pixel Reel', async () => { await p.goto(here.url); await sleep(2000); return seen(p); }, { on: p }); await s.step('Dad signs in', async () => { await byGoogle(p, 'dad@example.org'); await sleep(7000); return seen(p); }, { on: p }); await s.step('Half a minute later', async () => { await sleep(20000); return seen(p); }, { on: p }); await s.step('Dad\'s Your reels', async () => { await p.goto(`${here.url}/your-reels`); await sleep(2500); return `${await seen(p)}; ${await p.evaluate(() => document.querySelector('main').innerText.replace(/\s+/g, ' ').slice(0, 200))}`; }, { on: p }); s.end('look', 'does it make itself?');
+  }),
+  setup('asker-by-number', 'an ordinary question; signs in with Google, in the same tab', LAPTOP, async (s) => {
+    await s.step('Uses the free one', () => first(s.page)); await s.step('Asks, and is sent to sign in', () => wants(s.page, RAIN)); await s.step('Signs in with Google, from that panel', async () => { await byGoogle(s.page, 'number@example.org', false); await sleep(7000); return seen(s.page); }); s.end('look', 'made with no second press?');
+  }),
+  setup('asker-with-trouble', 'the child has their own email; signs in with Google, in the same tab', LAPTOP, async (s) => {
+    await s.step('Uses the free one', () => first(s.page)); await s.step('Asks, and is sent to sign in', () => wants(s.page, UNCLE)); await s.step('Signs in with Google, from that panel', async () => { await byGoogle(s.page, 'child@example.org', false); await sleep(7000); return seen(s.page); }); s.end('look', 'made with no second press?');
+  })
+);
+await finish(out); await here.stop(); process.exit(0);
