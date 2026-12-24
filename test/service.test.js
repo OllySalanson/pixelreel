@@ -3207,10 +3207,12 @@ describe('the service over HTTP', async () => {
     assert.equal(bareJs('a(); /* never closed'), 'a();');
   });
 
-  it('sends every script it serves as the very same program, word for word', () => {
+  // it reads for six seconds on a slow machine, and with no breath between the files a line the service had shut after five was still taken for open by the next ask
+  it('sends every script it serves as the very same program, word for word', async () => {
     const linter = new Linter(), read = (js) => { linter.verify(js, []); return linter.getSourceCode().ast; }, said = ({ type, value, loc }) => `${loc.start.line} ${type} ${value}`;
     let all = 0;
     for (const folder of ['site/js', 'src']) for (const name of readdirSync(new URL(`../${folder}/`, import.meta.url)).filter((name) => name.endsWith('.js'))) {
+      await new Promise(setImmediate);
       const file = staticFile(`/${folder}/${name}`), whole = readFileSync(new URL(`../${folder}/${name}`, import.meta.url), 'utf8'), sent = file.bytes.toString('utf8');
       const was = read(whole), is = read(sent);
       assert.deepEqual([is.tokens.map(said), is.comments.length], [was.tokens.map(said), 0], `${folder}/${name}: bareJs (service/static.mjs) took a / for the wrong thing`);
