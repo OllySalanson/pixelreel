@@ -1754,9 +1754,9 @@ export class Reels {
    * It shows too the pictures it was made wanting that the bank has since (shown()), and each scene in the weather it is about (inWeather());
    * and words under a picture that were put right since are right in it (mends.mjs).
    */
-  async written(id) {
-    const bytes = await this.file(id, 'reel.json');
-    return bytes ? laidOut(this.inWeather(id, await this.shown(id, this.mended.captioned(JSON.parse(bytes))))).raw : null;
+  async written(id, status = undefined) {
+    const bytes = await this.file(id, 'reel.json', status);
+    return bytes ? laidOut(this.inWeather(id, await this.shown(id, this.mended.captioned(JSON.parse(bytes)), status))).raw : null;
   }
 
   /** The mark of the drawn answers that reel.json `raw` is watched with (answers.mjs), or null where it has none. */
@@ -1770,8 +1770,12 @@ export class Reels {
    */
   async reel(id) {
     const raw = await this.written(id);
+    return this.#drawnOver(id, raw, () => this.manifest(id));
+  }
+
+  async #drawnOver(id, raw, manifest) {
     try {
-      return raw && this.drawnMark(raw) !== null ? this.answers.over(raw, await this.manifest(id)) : raw;
+      return raw && this.drawnMark(raw) !== null ? this.answers.over(raw, await manifest()) : raw;
     } catch (err) {
       this.log(`${id}: its drawn answers could not be put in: ${err.message}`);
       return raw;
@@ -1779,11 +1783,23 @@ export class Reels {
   }
 
   /**
+   * All that whoever watches reel `id` is sent of it, `status` its own: `raw`, as written() has it; `reel`, as reel() does; its `manifest`, and its `cast`.
+   * Each file is asked of the store once, and both together: one after another, and some twice, a reel that was ready took thirteen asks to begin (24 Dec 2026).
+   */
+  async watched(id, status) {
+    const [raw, manifest] = await Promise.all([this.written(id, status), this.manifest(id, status)]);
+    return { raw, manifest, reel: await this.#drawnOver(id, raw, () => manifest), cast: this.#castOf(raw) };
+  }
+
+  /**
    * Who and what was in reel `id` before its scenes were drawn again, for the bow at its end (bow.js): a drawn answer is one big picture, with
    * nobody in it to come back on. Null for a reel with none, whose own scenes say so.
    */
-  async cast(id) {
-    const raw = await this.written(id);
+  async cast(id, status = undefined) {
+    return this.#castOf(await this.written(id, status));
+  }
+
+  #castOf(raw) {
     if (!raw || this.drawnMark(raw) === null) return null;
     return { scenes: raw.scenes.map(({ say, caption, picture }) => ({ say, caption, picture })), ...(raw.drawings ? { drawings: raw.drawings } : {}) };
   }
@@ -1808,7 +1824,7 @@ export class Reels {
    * reel made before the service handed reels the bank's pictures has, a person labelled "Bee". A card for somebody ("police") shows
    * them, as a reel written now does. A country's flag is the bank's own of today (flagsNow). Where anything fails, the rest as it is.
    */
-  async shown(id, made) {
+  async shown(id, made, status = undefined) {
     if (!this.bank?.find || this.pictures === 'cards') return made;
     let raw = made;
     try {
@@ -1819,7 +1835,7 @@ export class Reels {
       for (const scene of Array.isArray(raw?.scenes) ? raw.scenes : []) {
         for (const th of scene?.picture?.type === 'stage' && Array.isArray(scene.picture.things) ? scene.picture.things : []) if (typeof th?.label === 'string') labels.push(th.label, th.label.trim().split(/\s+/).at(-1));   // a label names a thing by its last word too (wishedFor)
       }
-      const wished = labels.length ? (await this.status(id))?.missing ?? [] : [];
+      const wished = labels.length ? (status === undefined ? await this.status(id) : status)?.missing ?? [] : [];
       if (!cards.length && !wished.length) return raw;
       const found = new Map();
       for (const text of new Set([...cards, ...labels, ...wished].filter((text) => typeof text === 'string'))) found.set(text, await this.bank.find(text));
@@ -1842,10 +1858,13 @@ export class Reels {
    */
   async file(id, name, status = undefined) {
     if (!isId(id) || this.removed.has(id)) return null;
-    const own = await this.store.get(`reels/${id}/${name}`);
-    if (own) return own;
-    const copy = (status === undefined ? await this.status(id) : status)?.copy;
-    return fromCopy(copy, name) ? this.store.get(`${copy.from}/${name}`) : null;
+    const its = this.store.get(`reels/${id}/${name}`);
+    // the copy's is asked for beside it where it is known to have one: a reel handed out from a copy has few files of its own, so each was waited for twice
+    const copied = async (of) => (fromCopy(of?.copy, name) ? this.store.get(`${of.copy.from}/${name}`) : null);
+    if (status === undefined) return (await its) ?? copied(await this.status(id));
+    const theirs = copied(status);
+    theirs.catch(() => {});   // it matters only where there is none of its own
+    return (await its) ?? theirs;
   }
 
   /** Every file reel `id` plays from, by name, with the key it is kept under: its own, and those of the copy it was handed out from that it has none of its own of (file()). */
