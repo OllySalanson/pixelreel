@@ -22,6 +22,7 @@ import { startLines } from './line.js';
 import { BOW_LASTS, castOf, paintBow, reelieHome } from './bow.js';
 import { windUpThen } from './windup.js';
 import { askFirst } from './guess.js';
+import { pictureFor } from './nextup.js';
 import { startCast } from './cast.js';
 import { drawersOf, Easel, paintMaking, thingsOf } from './making.js';
 import { drawnAs, NOBODY, readYou, youAs } from './looks.js';
@@ -40,6 +41,7 @@ const AGAIN_MS = 2000;   // how often to ask how far the reel has got
 
 const DONE_MS = 1400;    // how long the bar under the picture shows the making done, filled to its end, before it goes
 const GOING_MS = 600;    // and how long it takes to go (site.css)
+const SKIM_MS = 1200;    // how long the end has to have been there before Next goes on from it
 
 /**
  * How far the making has got, in gold along the bar under the picture: a layer over the player's
@@ -481,17 +483,25 @@ export function startWatching() {
     const own = end?.querySelector('[data-own]');
     if (!list || !free || !own || end.querySelector('.reel-by')) return;   // nor under its maker's own name or logo (reelBy, service/site.mjs): that end is theirs
     const freeSaid = free.textContent;
-    let asking = false, offers = null, going = null;
-    const starting = (button, on) => { for (const [i, words] of [...button.children].entries()) words.classList.toggle('on', i === (on ? 1 : 0)); };
-    // why one could not be had may take a line more, and the end then reaches further over what is under the picture
-    const sayFree = (words) => { free.textContent = words; player.markEndOver(); };
+    let asking = false, offers = null, stars = {}, going = null;
+    const starting = (button, on) => { for (const [i, words] of [...button.querySelectorAll('span')].entries()) words.classList.toggle('on', i === (on ? 1 : 0)); };
+    // why one could not be had may take a line more, and the end then reaches further over what is under the picture; it is said on the plain card, which has room for it
+    const sayFree = (words) => {
+      free.textContent = words;
+      if (holding && words !== freeSaid) player.show.after.signs = 0;
+      player.markEndOver();
+    };
     const put = () => {
       if (!offers || !end.hidden) return;
       root.removeEventListener('reelplay', ask);
       if (!offers.length) return;
       list.replaceChildren(...offers.map(({ on, question }) => {
         const button = Object.assign(document.createElement('button'), { className: 'btn btn-paper btn-two', type: 'button' });
-        button.append(Object.assign(document.createElement('span'), { className: 'on', textContent: question }), Object.assign(document.createElement('span'), { textContent: PRESSED.button }));
+        const picture = pictureFor(stars[question]);
+        if (picture) button.append(picture);
+        const asks = Object.assign(document.createElement('span'), { className: 'on', textContent: question });
+        asks.prepend(Object.assign(document.createElement('b'), { className: 'next-says', textContent: 'Next: ' }));
+        button.append(asks, Object.assign(document.createElement('span'), { textContent: PRESSED.button }));
         button.addEventListener('click', () => press(button, on, question));
         const item = document.createElement('li');
         item.append(button);
@@ -500,6 +510,19 @@ export function startWatching() {
       end.querySelector('p').textContent = NEXT_SAYS.title;
       own.textContent = NEXT_SAYS.own;
       list.hidden = free.hidden = false;
+      // and in the picture everybody takes their bow under the answer, with what was made of a guess, if there was one, over the first of them, which is
+      // what Next plays too: it stood grey beside them, and half of those shown it asked for one Next that worked (24 Dec 2026)
+      if (!opened) return;
+      holding = offers[0];
+      player.takeEnd(endFor(opened, player.show, player.show.end?.label));
+    };
+    const first = () => (holding && player.root.classList.contains('has-after') ? list.querySelector('.btn') : null);
+    player.hasPast = () => Boolean(first());
+    player.onPast = () => {
+      // on the last scene Next is the end of it, as ever, and whoever is tapping through the scenes stops there: the answer is not gone past
+      const here = player.player.ended && performance.now() - (player.endedAt ?? Infinity) > SKIM_MS, key = here ? first() : null;
+      if (key) press(key, holding.on, holding.question);
+      return Boolean(key);
     };
     const press = async (button, on, question) => {
       if (going) return;
@@ -526,7 +549,7 @@ export function startWatching() {
       asking = true;
       try {
         const res = await fetch(`/r/${id}/next.json`, { cache: 'no-store', headers: placeHeaders() });
-        if (res.ok) offers = nextOf((await res.json()).next, triedHere(mine));
+        if (res.ok) { const sent = await res.json(); offers = nextOf(sent.next, triedHere(mine)); stars = sent.stars ?? {}; }
       } catch { /* not reached: asked for again the next time it plays */ }
       asking = false;
       put();
@@ -793,6 +816,7 @@ export function startWatching() {
   // the player as they come (as the player in a chat does: service/app-bridge.js).
   let started = false;
   let opened = null;   // the reel as play.json gave it, and as it is by now (endAs)
+  let holding = null;   // for whoever was sent it, the question to watch next, once there is one: it stands in the picture at the end (startNext)
   const local = (clips) => clips.map((clip) => ({ ...clip, file: new URL(clip.file, location.href).pathname }));   // from this address, wherever the service says it lives
   const begin = (play, coming) => {
     waiting = false;
@@ -853,12 +877,14 @@ export function startWatching() {
     endAs(now);
   };
   // what the end of `show` shows: { end, after }, as the player takes them
-  function endFor(play, show) {
+  function endFor(play, show, label = null) {
     // and at its end, under its last picture, what it taught and what it was made from, where its page knows (endOf)
     const end = endOf(play, maker), cast = castOf(play.cast ?? play.reel, youIn(play.reel, moment.plays)), taught = end?.taught ?? '';
     // and in the picture, that again, large, over everybody who was in it, back on for a bow (bow.js); where a reel says nothing of
     // what it taught, as those from before it did, what its page says over its buttons is over them instead
-    root.dataset.after = taught ? 'answer' : 'cast';
+    root.dataset.after = holding && taught ? 'next' : taught ? 'answer' : 'cast';
+    const sky = holding && taught && label && label !== end.label ? `${label} ${taught}` : taught;   // "Not the oil. Water inside turns to steam and bursts it."
+    if (end && label) end.label = label;
     // Where its maker has an ending of their own (ending.mjs) that is all there is, on plain dark, as at the end of its video. And on any
     // that is not known to be an ordinary question the end is plain too: nobody takes a bow, and nobody answers back.
     const theirs = !moment.plays || play.changed || root.querySelector('.reel-end .reel-by'), holdsCast = holder.querySelector('#cast');
@@ -866,10 +892,11 @@ export function startWatching() {
     talks = !theirs && maker && taught && holdsCast && !urgent && !helped && helpBox?.hidden !== false && !sad(`${play.reel.title} ${taught}`)
       ? startCast({ player, holder: holdsCast, key: holder.querySelector('[data-cast-watch]'), says: document.getElementById('cast-says'), cast, ask: askCast, watch: playCast, pressed: () => count('make_step', { step: 'cast_pressed' }) }) : null;
     // and while they are on their way the story is wound back on to its reel (windup.js), unless it is no moment to play, or the page says who to ring
-    const bow = { get lasts() { return talks?.lasts ?? BOW_LASTS; }, room: taught ? 0.28 : 0.34, draw: (t, px, still, how) => paintBow(px, { t, cast, words: taught, still, talk: talks?.at() ?? null, ...how }) };
+    const bow = { get lasts() { return talks?.lasts ?? BOW_LASTS; }, room: taught ? 0.28 : 0.34, signs: holding && taught ? 0.285 : 0, draw: (t, px, still, how) => paintBow(px, { t, cast, words: sky, still, talk: talks?.at() ?? null, ...how }) };
     const winds = () => moment.plays && !urgent && !helped && helpBox?.hidden !== false && !sad(`${play.reel.title} ${taught}`) && !talks?.at()?.now;
     const after = theirs ? undefined : windUpThen(bow, { player, show, home: reelieHome(cast, taught), winds, language: play.language ?? play.reel.language });
-    if (taught && !theirs) end.over = maker ? 'That is your reel.' : 'The end.';
+    if (taught && !theirs) end.over = holding ? `. ${document.getElementById('watch-next-says').textContent}` : maker ? 'That is your reel.' : 'The end.';
+    if (end?.over && holding) end.own = { says: 'Ask your own', press: () => holder.querySelector('.reel-end [data-own]')?.click() };   // said before it, to press
     return { end, after };
   }
 

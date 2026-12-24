@@ -32,7 +32,7 @@ import { DAFT_FIRST, daftReel } from './daft.mjs';
 import { GROUP_NAME, readShelf, shelfFile } from './shelf.mjs';
 import { sendBytes, sendSqueezed, sendStatic, squeezed, squeezedNow, tagOf } from './static.mjs';
 import { backchatFor } from './backchat.mjs';
-import { guessFor } from './guess.mjs';
+import { guessFor, starsFor } from './guess.mjs';
 import { isOurOwn, isPlayful, nextQuestions } from './next.mjs';
 import { untilTold } from './notes-told.mjs';
 import { againTitle, called, cannotDo, CHAIN_MAX, languageOf, MAX_JSON_BODY, narratorOf, oneQuestion, OWN_NAMES, PDF_MAX, sourceOf, TryError, whereOf } from './try.mjs';
@@ -276,7 +276,8 @@ async function handleReel(req, res, id, rest, context) {
     // its page as it is played (watch.js), so opening a link waits for none of it. Nothing where there is nothing to offer, nor on a reel not
     // known to be an ordinary one: "Your turn. Why does popcorn pop?" stood at the end of a frightened child's (24 Dec 2026)
     await reels.judged.get(id);   // one being asked about since its page opened
-    sendJson(res, 200, { next: await isPlayful(reels, id, await reels.status(id) ?? status) ? await nextFor(context, id, status, whereOf(req.headers).place) : [] }, UNLISTED);
+    const next = await isPlayful(reels, id, await reels.status(id) ?? status) ? await nextFor(context, id, status, whereOf(req.headers).place) : [];
+    sendJson(res, 200, { next, stars: starsFor(next.flatMap(({ questions }) => questions)) }, UNLISTED);
     return;
   }
   if (rest === 'cast.json') {
