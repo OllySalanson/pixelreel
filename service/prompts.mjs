@@ -100,14 +100,15 @@ export function promptList(offered) {
 
 /**
  * What choosing the prompt `name` asks, as prompts/get answers: one message from the person.
- * What they typed is kept to one line of a sensible length. Null if there is no such prompt;
+ * What they typed is kept to one line, and whole: cut at 600 letters, a long link led nowhere and a pasted letter lost its end, and
+ * nobody was told (24 Dec 2026). A voice or a language is a name, and is kept short. Null if there is no such prompt;
  * throws if something it needs was not given. `offered` as for promptList: a voice or a
  * language that was asked for is added to the words, for Claude to set on the reel.
  */
 export function promptMessages(name, given = {}, offered = {}) {
   const prompt = PROMPTS.find((p) => p.name === name);
   if (!prompt) return null;
-  const tidy = (key, most = 600) => String(given?.[key] ?? '').replace(/\s+/g, ' ').trim().slice(0, most);
+  const tidy = (key, most = Infinity) => String(given?.[key] ?? '').replace(/\s+/g, ' ').trim().slice(0, most);
   const args = {};
   for (const { name: key, required } of prompt.arguments) {
     args[key] = tidy(key);
