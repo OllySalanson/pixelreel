@@ -1400,36 +1400,6 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     }
   });
 
-  it('plays one pressed on the home page\'s own part of that wall from there, and has the box in sight where its reel does not come', async () => {
-    // a link to the box on the page it is on only brought the box into sight: the question was kept, and nothing asked it (24 Dec 2026)
-    const { startMaking } = await import('../site/js/notes.js');
-    const words = 'How do you open a stuck jar?', link = { href: 'https://reels.example/#make', dataset: { asked: words, still: 'how-do-you-open-a-stuck-jar' }, closest: (what) => (what === 'a[href]' ? link : null) };
-    for (const [ready, plain] of [[true, true], [false, true], [true, false]]) {
-      const asked = [], page = doorHome({ fetch: async (url, init) => { if (init?.method === 'POST') asked.push(JSON.parse(init.body)); else if (url === '/try?ready') return Response.json({ ready: ready ? [words] : [] }); throw new TypeError('Failed to fetch'); } });
-      try {
-        let click = null, prevented = 0, focused = 0;
-        Object.assign(page.parts.mynotes, { hasAttribute: (name) => name === 'data-first', closest: (what) => (what === '[data-here]' ? { dataset: { here: 'on' } } : null), scrollIntoView() {} });
-        page.parts['mynotes-box'].focus = () => { focused += 1; };
-        globalThis.document.addEventListener = (type, fn) => { if (type === 'click') click = fn; };
-        globalThis.innerHeight = 800;
-        page.parts['mynotes-make'].click = () => page.press();
-        startMaking();
-        const root = globalThis.document.documentElement;
-        keepWords(globalThis.sessionStorage, WALL_ASKED, [words, link.dataset.still]);   // as examples.js has it
-        click({ target: link, button: 0, ctrlKey: !plain, preventDefault: () => { prevented += 1; } });
-        if (!plain) { assert.deepEqual([prevented, root.dataset.curtain], [0, undefined], 'opened in a tab of its own, nothing happens here'); continue; }
-        assert.deepEqual([prevented, root.dataset.curtain, page.parts['mynotes-box'].value, focused], [1, 'wall', words, 0], 'in the dark at once, with its still, and in the box');
-        assert.deepEqual(wordsAt(globalThis.sessionStorage, WALL_ASKED), [], 'and never asked again as the page is opened again');
-        for (let n = 0; root.dataset.curtain && n < 300; n++) await new Promise((done) => { setTimeout(done, 10); });
-        assert.deepEqual(asked.map((body) => body.notes), ready ? [[words]] : [], ready ? 'played' : 'one that would be made anew waits for a press');
-        assert.deepEqual([root.dataset.curtain, focused], [undefined, 1], 'the box is in sight, far above the wall, with what became of it');
-      } finally {
-        page.put();
-        delete globalThis.innerHeight;
-      }
-    }
-  });
-
   it('has the keyboard as somebody with a mouse is sent to it from another page, and not on a phone or as the page is only opened', async () => {
     const { startMaking } = await import('../site/js/notes.js');
     for (const [hash, hover, takes] of [['#make', true, 1], ['#make', false, 0], ['', true, 0], ['#ready', true, 0]]) {

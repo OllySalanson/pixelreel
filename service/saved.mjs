@@ -835,6 +835,23 @@ export class Saved {
   }
 
   /**
+   * Where the voice of thing to try `question` is, for its lasting page (lasting.mjs), which has the pictures and the words itself: { at, clips }, the
+   * folder in the store and its recordings, as each is in a manifest. The first of `narrators` who has read every one of `lines` just as it is now,
+   * else whoever it was kept in; null where none has, as with a line put right that nobody has asked to hear yet (hand()). It only reads: nothing is
+   * recorded, handed out or counted.
+   */
+  async voiceOf(question, lines, narrators = [this.reels.usual]) {
+    const entry = await this.offering(question, UK);
+    if (!entry) return null;
+    const copy = `${SAVED}/${entry.key}/${entry.at}`, raw = await this.json(`${copy}/reel.json`), mark = raw ? this.reels.mended.mark(raw) : '';
+    for (const at of [...new Set([...narrators.filter(Boolean), '']).values()].map((who) => (who ? `${copy}${mark}.${who}` : copy))) {
+      const clips = (await this.json(`${at}/audio/manifest.json`))?.clips ?? [], mine = lines.map((line) => clips.find(({ text }) => text === line));
+      if (mine.length && mine.every(Boolean)) return { at, clips: mine };
+    }
+    return null;
+  }
+
+  /**
    * The things to try with none kept, or one made by the reel maker as it was, or kept only as
    * somebody's typed question (later()): [{ question, entry }], entry null where none is kept.
    */

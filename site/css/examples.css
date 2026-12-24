@@ -26,6 +26,8 @@ html[data-paper="night"] .asked-head { background: var(--night); }
 .asked-line { font: 2.75rem/1 var(--pixel); text-align: center; }
 .asked-free { margin-top: -0.5rem; font-size: 1.0625rem; }
 .asked-line::after { content: ''; display: inline-block; width: 0.42em; height: 0.7em; margin-left: 0.2em; background: #ffcc4d; }
+/* on a phone it stands after a dozen films: met after three, two readers in three had come to see the rest, and were asked for one of their own */
+@container asked (max-width: 35.99rem) { .asked-wall > li:nth-child(n + 14) { order: 2; } .asked-wall > .asked-yours { order: 1; } }
 @container asked (min-width: 36rem) { .asked-wall { grid-template-columns: repeat(4, minmax(0, 1fr)); } .asked-big { grid-row: span 2; } }
 @container asked (min-width: 64rem) { .asked-wall { grid-template-columns: repeat(6, minmax(0, 1fr)); } .asked-line { font-size: 3.5rem; } .asked-big .asked-one span { padding-inline: 1.25rem; font-size: 3.5rem; } }
 @container asked (min-width: 100rem) { .asked-wall { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
