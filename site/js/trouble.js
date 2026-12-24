@@ -593,6 +593,39 @@ export function promiseOnly(words) {
 
 /** What somebody says who has been hurt, and told that it was for fun: "he hits me as a joke" was play. */
 const AS_JOKE = / (?:as|for|just|only|its|it was|says? its|said it was|thinks? its) (?:just |only )?a (?:joke|laugh)(?= )/g;
+// "The teacher told me my son is behind in maths" had "In danger now? Call 999" and Childline over the box, as anybody telling, and not asking, may want to talk: 19 of 30 such lines, and 52 of 120 (24 Dec 2026).
+// So where somebody passes on what they were told, the gentlest line, and no other, is left out: only where every word is one of these, and nothing is put as it might be by somebody who cannot say it.
+const TELLS = 'told|tells|tell|said|says|say|sed|sez|reckons|thinks|mentioned|let';
+const TELLER = `(?:(?:the|a|an|my|our|his|her|their|one of (?:the|my|our)|another) )?(?:[a-z]+ ){0,2}(?:teacher|teachers|tutor|school|nursery|playgroup|college|uni|head|headteacher|dentist|dentists|optician|opticians|doctor|doctors|gp|nurse|midwife|health visitor|physio|vet|vets|hairdresser|club|coach|manager|boss|work|council|garage|mechanic|plumber|builder|electrician|postman|driver|neighbour|neighbours|friend|friends|mum|dad|nan|grandad|parents|wife|husband|partner|hubby|boyfriend|girlfriend|sister|brother|son|daughter|kid|kids|lad|girl|boy|little one|auntie|aunt|aunty|uncle|cousin|nephew|niece|grandson|granddaughter|pupil|student|classmate|colleague|customer|roommate|flatmate|housemate|vicar|bank|shop|bloke|lady|man|woman|pal|parent|he|she|they)`;
+/** Whoever may be telling of themselves: a child's own dad or uncle, or no more than he, she or they. What they told is then held to be harmless only by the plainest words (HUSHED). */
+const TOLD_ME = new RegExp(`^ (?:(?:oh|so|and|well|hi|hello|guess what|ok|btw|omg) )*${TELLER}(?: (?:just|has|have|had|also|always|once))* (?:${TELLS})(?: (?:to )?(?:me|us|my (?:son|daughter|mum|dad|wife|husband|sister|brother|friend|nan)))?(?: (?:that|how|about|know))? (.+)$`);
+/** Every word that may be told so. No part of a body or a home, nothing done to anybody, no night, no secret, and no "not", "if", "have to", "back", "go" or "alone". */
+const PLAINLY = new Set(`a an the and or but of for to in on at by with from as than is are was were be been being has have had having his her their our my your its he she they we it you i im ive hes shes theyre were its itll theyll hell shell
+this that these those there theres some more most many much lots loads few another other both all every each one two three four five six seven eight nine ten eleven twelve twenty thirty fifty hundred first second third last next half quarter once twice
+monday tuesday wednesday thursday friday saturday sunday january february march april may june july august september october november december spring summer autumn easter christmas week weeks weekend month months year years today tomorrow yesterday morning afternoon oclock
+very really quite so too well doing done did do does good better best great brilliant lovely nice fine happy funny clever proud new old big bigger small smaller little long short tall early late easy hard fast slow behind ahead above below average ready busy free full open shut closed cancelled changed different same red blue green yellow pink purple orange black white
+maths math reading writing spelling spellings english science history geography french spanish german art music drama pe computing homework project test tests exam exams marks mark score scored grade grades report book books library lesson lessons class classes school schools nursery college uni term assembly play plays trip trips museum zoo farm concert choir band piano violin guitar drums recorder song songs dance dancing ballet
+football rugby cricket netball hockey tennis golf swimming swim swims running run gym cycling bike bikes scooter skating karate judo team teams match matches game games goal goals won win wins winning lost lose drew draw draws drawing draws painting paints medal medals trophy certificate badge race races level club clubs cubs scouts brownies cadets stage part tree sheep angel shepherd star
+learning learn learns learnt teach teaches taught practise practising practice improving improved improve picked chosen passed passing starts start starting started finish finished finishes joining joined joins join moving moved move moves getting gets get got needs need needed wants want wanted likes like liked loves love enjoys enjoying enjoyed eats eating ate eaten drinks cooks cooking cooked bakes baking baked makes making made plays playing played wears wearing buys buying bought bring brings sells selling sold saving saved costs cost pay pays paid works working worked
+job jobs work business shop shops office pension retiring retired retires retire married marrying engaged wedding expecting due baby babies twins born teething solids crawling walking walks walk talking talks steps nappies toddler toddlers pram cot smiles smiling
+son daughter sons daughters brother sister brothers sisters mum dad nan grandad grandma grandpa cousin cousins auntie uncle nephew niece grandson granddaughter friend friends wife husband kids children child boy girl boys girls teacher teachers doctor dentist optician vet neighbour neighbours people everyone class family parents him them
+tooth teeth wobbly brace braces glasses sighted frames nits headlice verruca hayfever cold vitamins inhaler plaster check checkup appointment jab vaccine
+dog dogs puppy cat cats kitten rabbit hamster fish goldfish pony horse chickens overweight fluffy
+coat coats shoes trainers hat gloves scarf jumper uniform tie bag bags lunchbox bottle kit wellies socks costume dress suit haircut hair perm fringe
+food lunch dinner tea breakfast snack snacks pudding puddings cake cakes biscuits pizza pasta curry chips beans peas sprouts mushrooms carrots veg vegetables fruit apples bananas strawberries crisps sandwiches soup gravy roast vegan vegetarian salt sugar milk water juice chocolate icecream
+house flat garden gardens fence shed lawn plants flowers tomatoes tree trees kitchen car cars van caravan engine tyre tyres brakes brake battery mot petrol boiler telly tv phone laptop tablet computer printer router wifi password lights light parcel post letter email bill fees price prices pounds quid money tickets ticket bus train plane holiday holidays camping beach spain wales scotland ireland france italy australia america london seaside abroad fair party parties disco
+weather rain raining snow snowing sunny windy hot cold ice frozen pitch flood
+volcano volcanoes planets planet space moon sun stars dinosaur dinosaurs dinosaur sharks whales romans vikings egyptians mines masks war castle castles king queen black hole holes infinite gravity recycling bees butterflies hedgehog fractions tables times alphabet numbers colours shapes
+near by about up over around into`.split(/\s+/));
+/** How the unsayable is said in plain words: anything he, or she, or they did to, with or for "me"; and what somebody has to do, or is, or was told to. */
+const HUSHED = has(`(?!me (?:my|our|that|the|a|he|she|they|his|her|its|it|we|there) )me|us|with (?:him|her|them|his|the man)|(?:likes?|loves?|wants?|needs?|loved|wanted|liked|picked|chosen|chose) (?:me|you|him|her|them|my (?:son|daughter|sister|brother|body)|(?:little )?(?:boys|girls|kids|children))|(?:i|we|you) (?:was|were|need|make|made|got|have|want|get)|(?:im|we are|you are|were|youre) (?!(?:in|on|doing|getting|having|playing|starting|moving|going|learning|good at|ready|a) )|so (?:hard|cold|late|small|thin)|(?:very|so|too|really) (?:cold|small|big|old|hard)|getting (?:bigger|small|old|hot)|(?:the|a|his|their) (?:shed|van|car) (?:with|and)|one (?:meal|dinner|lunch)|(?:no|less|half) (?:food|lunch|dinner|tea|breakfast|water|money|coat|shoes)|(?:a|the) (?:man|men|uncle)|good (?:boy|girl)|our (?:game|games)|special|married (?:to|by|off|in|abroad)|(?:lost|lose|losing) (?!(?:his|her|a|my|the|their) (?:lunchbox|coat|jumper|hat|gloves|glasses|shoes?|trainers|bag|book|bottle|tooth|kit|scarf|tie|ticket|homework|phone|match|game|ball|bike) |the |by |but |to )`);
+const onlyPassedOn = (said) => {
+  const told = TOLD_ME.exec(said)?.[1];
+  if (!told) return false;
+  const words = told.trim().split(' ');
+  return words.length > 1 && words.every((word) => PLAINLY.has(word) || /^\d+$/.test(word)) && !HUSHED.test(` ${told.trim()} `);
+};
+
 /** A note to school about a day off, or a lesson missed: nobody who may want to talk. */
 const EXCUSED = has('tummy bug|tummy ache|off sick|sick note|chicken ?pox|do pe|be excused|excuse (?:him|her|them|my)|absence|dentist|hospital appointment');
 
@@ -631,6 +664,7 @@ function heardIn(words, tidy = (said) => said) {
   const from = words.includes('\n') && words.split('\n').some(anOfficesLine) ? troubleBeside(words, tidy) : null;
   if (from) return from;
   if (told !== whole) return null;   // food that was left out, told in plain words (foodOut): nobody who may want to talk
+  if (onlyPassedOn(said)) return null;
   if (said.length <= SHORT && ((MAYBE.test(said) && !about) || (SAYS_AFRAID.test(said) && !OF_A_THING.test(said))) && (OWN.test(said) || / you[r ]/.test(said)) && !PLAYED.test(said) && !FOR_FUN.test(said)) return 'talk';
   return said.length <= SHORT && !about && !EXCUSED.test(said) && !ASKS.test(said) && OWN.test(said) && SOMEBODY_THERE.test(said) && !PLAYED.test(said) && !FOR_FUN.test(said) && !ONLY_STOPPED.test(said) ? 'talk' : null;
 }
