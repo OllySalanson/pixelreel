@@ -9,7 +9,7 @@
   fire" was told to stop, drop and roll.
 - The power company's page that says 105 has moved, and is read at its new address.
 
-| Before and now, on a phone 360 wide and one 320 wide, with the keyboard up |
+| Before, then now three times, on a phone 360 wide with its keyboard up |
 | --- |
 | ![Four phones with a grey keyboard over their lower half. Before, "smoke is filling the landing and the baby is with me" shows only the box and the tops of its keys. Now "Way out blocked? Stay in a room with a window and call 999" stands on the keyboard, under the words typed; "my kitchen is on fire" has "Get out, stay out and call 999"; and "my uncle keeps coming into my room" has "In danger now? Call 999" and Childline, 0800 1111](../../log/2026-12-24-call-999-stands-over-a-phones-keyboard-5507.jpg) |
 
@@ -18,4 +18,4 @@
 - **Step**: 3. Make
 - **Who and where**: somebody frightened, typing on a phone; 412, 360 and 320 wide and on its side, with 471, 257, 236 and 130 pixels to see, in Chromium and WebKit, usual letters and the biggest
 - **Before**: nothing said that showed
-- **After**: AFTER
+- **After**: the first number is whole and can be pressed every time, and the press lands as the keyboard goes; shut and opened again, the card goes home and comes back. On its side there is room for little else, and the number has it
