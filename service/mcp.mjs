@@ -389,12 +389,14 @@ const TOPIC_INPUT = {
 /** How to tell of what people argue over, fairly: from what readers on each side, a complaints editor and a teacher marked down (24 Dec 2026). */
 const ARGUED_ADVICE = [
   'What people argue over (two peoples, a war, faith, politics, what is right):',
-  '- Say what is settled plainly, with no other side to it (the Holocaust, a warming climate, an election that was counted). Then say what the argument turns on, and leave the verdict on right and wrong to whoever watches.',
-  '- Whoever refused, objected or voted against something had a reason: say who they are and what it was, in words their own people would nod at. Each side gets as much room as the other.',
-  '- Count alike. If the dead or the homeless of one side have a number, so have the other\'s, each with who counted it; if one side\'s are said to be civilians or children, so are the other\'s where it is so.',
+  '- Say what is settled plainly, with no other side to it (the Holocaust, a warming climate, an election that was counted, what the top court has ruled where whoever asks lives). Then say what the argument turns on, and leave the verdict on right and wrong to whoever watches.',
+  '- Give each side the reason it would give first itself, in words its own people would nod at, and its answer to the other\'s best point: as much room, as many reasons and as vivid an example for one as for the other. Whoever refused, objected or voted against something had a reason too: say who they are and what it was.',
+  '- Where two sides claim a place, say in a line what history each claim rests on.',
+  '- Count alike. If the dead or the homeless of one side have a number, so have the other\'s, each with who counted it; if one side\'s are said to be civilians or children, so are the other\'s where it is so. A number, a vote or a date stands by itself, with no word that makes it large or small.',
   '- Name who did a thing: a government, an army, an armed group, never a whole people or faith, nor an armed group as if it spoke for its people.',
   '- Say how it stands now, not only how it began: who holds the land, who governs, what still goes on.',
-  '- Show them alike too: people for both, never people for one and a sign or a building for the other. Nobody begs, sulks or is proved wrong in a bubble, and nobody has a tick or a cross.'
+  '- Show them alike too: people for both, never people for one and a sign or a building for the other. Stand them on a plain backdrop, or in the place itself as it is or its map, never in sunshine, somewhere cosy, or a scene that says what their people are like. Nobody begs, sulks or is proved wrong in a bubble, and nobody has a tick or a cross.',
+  '- No title says who wins it, and the last line asks the same of both sides: never one side\'s own question by itself, nor what whoever watches will conclude.'
 ];
 
 /** What Claude is told about the stage: the one question, the rules, and the library. Built from the library itself, so it never drifts. */
