@@ -34,7 +34,7 @@ does a video that somebody saved. If you change a line, the old one is kept unti
 
 Anyone with its link, and they can send it on. So leave out anything private.
 
-## Who else is involved {#who}
+## Who else is involved
 
 These companies handle your words, only to make and store your reel. If you give a link, Pixel
 Reel or Anthropic opens the page. That website is not told who you are.

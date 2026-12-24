@@ -13,7 +13,7 @@ const page = (given = {}) => sitePage('privacy', AT, { values: { here: 'on' }, .
 describe('the privacy page', () => {
   it('keeps every word of the whole of it under the shredder, with its reel and its reading aloud', () => {
     const all = page({ door, other: EMBER, looks: true, narrators: ['imogen'], counting: 'G-ABC123' }), full = words(all.slice(all.indexOf('id="all"')));
-    for (const heading of readFileSync(new URL('../site/pages/privacy.md', import.meta.url), 'utf8').match(/^## .+$/gm)) assert.ok(full.includes(heading.slice(3).replace(/\{#[a-z]+\}/, '').trim()), heading);
+    for (const heading of readFileSync(new URL('../site/pages/privacy.md', import.meta.url), 'utf8').match(/^## .+$/gm)) assert.ok(full.includes(heading.slice(3).trim()), heading);
     for (const said of ['OpenRouter', 'Speechify', 'Perplexity', 'Google Cloud', 'Resend', 'Cloudflare', 'ICO', 'The note stays after the reel is gone.']) assert.ok(full.includes(said), said);
     assert.match(all, /data-reel="site-privacy-door"/);
     assert.match(all, /data-read-page/);
