@@ -512,7 +512,7 @@ describe('the home page straight after paying', () => {
     await back(() => Response.json(paying('on', { left: 10, taken: '£1' })), '/#paid=yes', async ({ $, paying: mark }) => {
       // and 24 Dec 2026, on a phone: said in a sentence, none of eight could say when they pay again; on the two leaves, six could
       const days = [...$('just-paid-has').querySelectorAll('li')].map((day) => [...day.children].map((part) => part.textContent));
-      assert.deepEqual(days, [['Today', '£1 paid', '10 new reels'], ['23\u00a0January', '£1', '10 fresh ones']]);
+      assert.deepEqual(days, [['Today', '10 reels', '£1 paid'], ['23\u00a0January', '£1 again', '10 fresh ones']]);
       assert.equal($('just-paid').hasAttribute('data-leaves'), true);
       assert.equal($('just-paid-next').textContent, 'It is £1 a month. Your 10 last until 23\u00a0January.');
       assert.equal($('mynotes-says').textContent, '', 'and not again under the box');
@@ -548,7 +548,7 @@ describe('the home page straight after paying', () => {
   it('says what was taken of a plan changed part way, and nothing of the next month to somebody who has stopped', () => {
     const { pay } = paying('on', { reels: 20, left: 17, price: '£4', taken: '£3.10' });
     const day = '23\u00a0January';
-    assert.deepEqual(thanksSays(pay), { days: [{ on: 'Today', price: '£3.10 paid', gets: '17 new reels' }, { on: day, price: '£4', gets: '20 fresh ones' }], has: `You paid £3.10. You have 17 new reels, to use any time until ${day}.`, next: `It is £4 a month. Your 17 last until ${day}.` });
+    assert.deepEqual(thanksSays(pay), { days: [{ on: 'Today', big: '17 reels', small: '£3.10 paid' }, { on: day, big: '£4', small: '20 fresh ones' }], has: `You paid £3.10. You have 17 new reels, to use any time until ${day}.`, next: `It is £4 a month. Your 17 last until ${day}.` });
     assert.equal(thanksSays({ ...pay, left: 1 }).next, `It is £4 a month. Your 1 lasts until ${day}.`);
     assert.deepEqual(thanksSays({ ...pay, taken: undefined, left: 1, state: 'ends' }), { days: [], has: `You have 1 new reel, to use any time until ${day}.`, next: '' });
     assert.deepEqual(thanksSays({ ...pay, until: null }), { days: [], has: 'You paid £3.10. You have 17 new reels.', next: '' });

@@ -134,22 +134,23 @@ export function paidNow() {
   return PAID_SAYS[paid];
 }
 
-/** Leaves off a calendar, one a day: which day it is `on`, the `price` taken then, and what it `gets`. */
-const leaves = (days) => days.map(({ on, price, gets }) => {
+/** Leaves off a calendar, one a day: which day it is `on`, and what is said of it, `big` and `small`. */
+const leaves = (days) => days.map(({ on, big, small }) => {
   const day = document.createElement('li');
-  for (const [tag, textContent] of [['span', on], ['strong', price], ['p', gets]]) day.append(Object.assign(document.createElement(tag), { textContent }));
+  for (const [tag, textContent] of [['span', on], ['strong', big], ['p', small]]) day.append(Object.assign(document.createElement(tag), { textContent }));
   return day;
 });
 
 /**
  * What the home page says to somebody who has just paid (`pay`, Till.shown), under "Paid. Thank you." (justPaidHtml, front.mjs): the two
- * leaves they paid under (`days`), today's paid, and `next`, that it is each month and how long today's reels last. Where nothing more
+ * leaves they paid under (`days`), each with its own news big, what they have today and what is taken again (£2 big on both was "another
+ * £2 box, dunno why", 24 Dec 2026), and `next`, that it is each month and how long today's reels last. Where nothing more
  * is taken, or its day is not known yet, no leaves, and what they have in words (`has`).
  */
 export function thanksSays(pay, { zone = pay.zone } = {}) {
   const day = pay.until ? daySays(pay.until, zone).replace(' ', '\u00a0') : '';
   return {
-    days: pay.state === 'on' && day ? [{ on: 'Today', price: pay.taken ? `${pay.taken} paid` : 'Paid', gets: reelsSay(pay.left) }, { on: day, price: pay.price, gets: `${pay.reels} fresh ones` }] : [],
+    days: pay.state === 'on' && day ? [{ on: 'Today', big: `${pay.left} ${pay.left === 1 ? 'reel' : 'reels'}`, small: pay.taken ? `${pay.taken} paid` : 'Paid' }, { on: day, big: pay.taken === pay.price ? `${pay.price} again` : pay.price, small: `${pay.reels} fresh ones` }] : [],
     has: `${pay.taken ? `You paid ${pay.taken}. ` : ''}You have ${reelsSay(pay.left)}${day ? `, to use any time until ${day}` : ''}.`,
     next: pay.state === 'on' && day ? `It is ${pay.price} a month. Your ${pay.left} ${pay.left === 1 ? 'lasts' : 'last'} until ${day}.` : ''
   };
@@ -354,7 +355,7 @@ export function startPlans(door) {
   const paintStep = (plan, today = null) => {
     const { title, days, lines } = payingSays(plan, paysNow(), { today }), a = (tag, textContent) => Object.assign(document.createElement(tag), { textContent });
     $('till-title').textContent = title;
-    $('till-days').replaceChildren(...leaves(days));
+    $('till-days').replaceChildren(...leaves(days.map(({ on, price, gets }) => ({ on, big: price, small: gets }))));
     $('till-facts').replaceChildren(...lines.map((line) => a('p', line)));
   };
 
