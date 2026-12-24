@@ -27,9 +27,6 @@ imagealt: A pixel reel for you. Press Play. Reelie the film reel stands under a 
            whoever was sent it, a question to tap, make one of their own, or play it again (watch.js keeps one or the other) -->
       <div class="reel-end" hidden>
         <p>The end.</p>{{reelby}}
-        <!-- for whoever was sent it: two questions whose reels are ready, which play at one tap, one on the same subject and
-             one not (service/next.mjs). watch.js puts them in as the reel plays, where there are any, and shows what is free -->
-        <ul class="reel-end-next" id="watch-next" aria-label="Watch another" hidden></ul>
         <div class="reel-end-do">
           <!-- a phone's own way of sending things, with the reel as a video; on a computer, the link copied and the panel below (sendit.js) -->
           <button class="btn btn-gold" type="button" data-send-it data-send="{{reeltitle}}">Send it</button>
@@ -41,8 +38,17 @@ imagealt: A pixel reel for you. Press Play. Reelie the film reel stands under a 
         </div>
         <!-- and everybody who took the bow, to press: each says something for itself (cast.js, service/backchat.mjs) -->
         <div class="cast" id="cast" role="group" aria-label="The cast" hidden></div>
-        <p class="reel-end-says" id="watch-next-says" role="status" hidden>{{freepromise}}. {{nosignup}}.</p>
         <button class="btn btn-paper" type="button" data-again>Play again</button>
+      </div>
+      <!-- for whoever was sent it, under its last picture, in the place of its words and its keys: two questions whose reels are ready, which
+           play at one tap, one on the same subject and one not (service/next.mjs). watch.js puts them in as the reel plays, where there are
+           any, and the player keeps the panel for its end (takeTurn). Make your own now is here only where it does not fit over the picture -->
+      <div class="reel-turn" id="watch-turn" role="group" aria-labelledby="watch-turn-title" hidden>
+        <p id="watch-turn-title">Your turn.</p>
+        <button type="button" data-again>Again</button>
+        <ul id="watch-next" aria-label="Watch another"></ul>
+        <a class="btn btn-gold" href="{{ownhref}}" data-own>{{ownnow}}</a>
+        <p class="turn-says" id="watch-next-says" role="status">{{freepromise}}. {{nosignup}}.</p>
       </div>
       <!-- The box, beside the reel where the service can write a reel itself (notes.js wakes it): for whoever made it, a
            question about it, for the next reel to answer, and the same reel made simpler or shorter; for whoever was sent

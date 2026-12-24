@@ -304,14 +304,10 @@ export class ReelPlayer {
       find('reel-screen').append(this.end);
       this.end.querySelector('[data-again]')?.addEventListener('click', () => this.start());
     }
-    // Or, where it offers none, a .reel-then it writes there: a way to make one's own, under
-    // Play again on the last picture (the theatre's), as its offer under the player is left out
-    // of a full screen. Pressed there, it leaves the full screen as it goes (placeThen).
-    this.then = !this.end && root.nextElementSibling?.matches('.reel-then') ? root.nextElementSibling : null;
-    if (this.then) {
-      this.big.after(this.then);   // next after Play again, for the keyboard
-      this.then.addEventListener('click', () => this.leaveFull());
-    }
+    // Or a .reel-turn, which goes under the last picture and never over it: Again and the way to one's own, in the place of
+    // the keys, under the last words said (takeTurn). Count Dracula's letter ended with him tucked up in his coffin, and
+    // Play again and Make your own now lay on top of him (24 Dec 2026).
+    if (root.nextElementSibling?.matches('.reel-turn')) this.takeTurn(root.nextElementSibling);
     talkers.add(this);
     if (soundKeptOff(deviceStorage())) this.showSound(true);   // switched off on an earlier reel: its key says so before the reel has come
     root.pixelreel = this;     // a small window into the player, for automated checks and the curious
@@ -324,11 +320,11 @@ export class ReelPlayer {
     // frame after any change of its size: done as it is told of one, the change it makes would be told of in the same frame
     let fitting = 0;
     const fitSoon = () => { cancelAnimationFrame(fitting); fitting = requestAnimationFrame(() => { if (!this.locked) this.fitScreen(); }); };   // locked: the box a line is typed in is there, and is measured as it goes (close, line.js), so nothing round it moves
-    new ResizeObserver(() => { fitCanvas(this.canvas); this.paint(performance.now()); this.pairKeys(); this.holdCaption(); this.standPlay(); this.markEndOver(); this.placeThen(); fitSoon(); }).observe(this.canvas);
+    new ResizeObserver(() => { fitCanvas(this.canvas); this.paint(performance.now()); this.pairKeys(); this.holdCaption(); this.standPlay(); this.markEndOver(); fitSoon(); }).observe(this.canvas);
     new ResizeObserver(fitSoon).observe(root);   // a name or words under the picture that take another line
     // letters changed, the words over the end may reach further, or less far, though the picture is as it was
-    document.fonts?.addEventListener('loadingdone', () => { this.pairKeys(); this.holdCaption(); this.standPlay(); this.markEndOver(); this.placeThen(); this.fitScreen(); this.wake(); });   // a still picture is drawn again in its own letters
-    new MutationObserver(() => { this.pairKeys(); this.holdCaption(); this.standPlay(); this.markEndOver(); this.placeThen(); this.fitScreen(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space'] });
+    document.fonts?.addEventListener('loadingdone', () => { this.pairKeys(); this.holdCaption(); this.standPlay(); this.markEndOver(); this.fitScreen(); this.wake(); });   // a still picture is drawn again in its own letters
+    new MutationObserver(() => { this.pairKeys(); this.holdCaption(); this.standPlay(); this.markEndOver(); this.fitScreen(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space'] });
     onComfortChange(() => {
       this.setPace();
       if (this.player) this.changed(this.player.state);   // the words under the picture may have been asked for in full
@@ -832,7 +828,8 @@ export class ReelPlayer {
    * Which of the lines under the picture shows: the reel's opening words, the scene's, or STILL
    * while a scene waits for Peter's line. At the end, what the end says where the page knows it
    * (show.end), or none: the last scene's words stayed under a picture that had given way to the
-   * end (round 65, Priya). They keep their room all the same.
+   * end (round 65, Priya). They keep their room all the same. Where the picture has not given way (a .reel-turn
+   * that is a row), they stay with it: they are the reel's answer.
    */
   showWords(state = this.player.state) {
     this.still = Boolean(state.playing && this.narrator.lastSource === 'waiting');
@@ -840,7 +837,7 @@ export class ReelPlayer {
     this.unreached = waitsForInternet(state, this.narrator);
     if (this.unreached && !this.live.textContent.includes(UNREACHED)) this.live.textContent = `${this.live.textContent} ${UNREACHED}`.trim();
     const waits = this.unreached ? this.lines.indexOf(this.unreachedLine) : this.still && this.show.coming ? this.lines.length - 1 : null;
-    const ended = state.ended ? (this.endLine ? this.lines.indexOf(this.endLine) : -1) : null;
+    const ended = state.ended && !this.turn?.matches('.is-row') ? (this.endLine ? this.lines.indexOf(this.endLine) : -1) : null;
     const on = this.intro ? 0 : ended ?? waits ?? state.index + 1;
     this.lines.forEach((p, i) => p.classList.toggle('on', i === on));
   }
@@ -1012,18 +1009,17 @@ export class ReelPlayer {
     // at the end Next rests, as it does nothing there; still where the keyboard is, it says so rather than going
     if (this.nextRests(state)) this.nextKey.setAttribute('aria-disabled', 'true');
     else this.nextKey.removeAttribute('aria-disabled');
-    const big = this.intro || (state.ended && !this.end);   // at the end, the page's own offer stands in for "Play again"
+    const big = this.intro || (state.ended && !this.end && !this.turn);   // at the end, the page's own offer stands in for "Play again"
+    // while the page's own offer is over the last picture: its gold (Send it, Make your own, the next one) is the one
+    // to press, and a gold Again under it had Mia ask "which one?" and read as "make again" (flow rounds 1216f and 1216g)
+    // Before the focus is moved, as it is what shows the keys, or hides them under the end's questions (takeTurn)
+    this.root.classList.toggle('end-shown', Boolean(this.end ?? this.turn) && state.ended);
     this.keepKeys(big, state.ended);
     this.big.hidden = !big;
     this.root.classList.toggle('big-shown', !this.big.hidden);   // the Play key under the picture is plain then: one gold Play at a time
     this.big.lastElementChild.textContent = state.ended ? 'Play again' : 'Play';
     if (this.end) this.end.hidden = !state.ended;
-    // and while the page's own offer is over the last picture: its gold (Send it, Make your own, the next one) is the one
-    // to press, and a gold Again under it had Mia ask "which one?" and read as "make again" (flow rounds 1216f and 1216g)
-    this.root.classList.toggle('end-shown', Boolean(this.end) && state.ended);
-    if (this.then) this.then.hidden = !(big && state.ended);
     this.markEndOver();
-    this.placeThen();
     this.root.classList.toggle('is-playing', state.playing);
     if (this.fullKey && this.goes !== state.playing) { this.goes = state.playing; this.stir(); }
     const scene = scenes[state.index];
@@ -1058,6 +1054,7 @@ export class ReelPlayer {
       this.live.textContent = this.endLine?.textContent ? `The end. ${this.endLine.textContent}` : 'The end.';
       this.played = false;   // played again, it is counted again
       this.tell('reelend');
+      this.showTurn();
       this.onEnd();
     }
     this.wasEnded = state.ended;
@@ -1077,30 +1074,37 @@ export class ReelPlayer {
    */
   keepKeys(bigStays, endStays) {
     const at = document.activeElement, going = (el, stays) => !stays && el?.contains(at);
-    if (going(this.big, bigStays) || going(this.end, endStays) || going(this.then, endStays)) this.playKey.focus({ preventScroll: true });
+    if (going(this.big, bigStays) || going(this.end, endStays) || going(this.turn, endStays)) this.playKey.focus({ preventScroll: true });
+    // and the other way, as the end's questions take the keys' place: to the one that does what the key did
+    if (endStays && this.turn && this.playKey.parentElement.contains(at)) this.turn.querySelector('[data-again]').focus({ preventScroll: true });
   }
 
   /**
-   * Stands Play again and the .reel-then under it together in the middle of the last picture,
-   * as one: Play again where it always stands left too little room under it on a phone. Where
-   * the two will not fit in the picture (the biggest letters on a small phone, beside the
-   * player and not filling the screen) the .reel-then is not shown, and Play again stands
-   * where it always does: the page's own offer is there under the player.
+   * Has `turn` (.reel-turn) stand under the last picture while the end is shown, in the place of the words and the keys, and in
+   * their room: what whoever was sent the reel is asked, under everybody in it back on for a bow (watch.js). Or, as a row
+   * (.is-row, the site's own reels), in the place of the keys alone, under the last words said, as the last picture is still there.
    */
-  placeThen() {
-    if (!this.then) return;
-    this.big.style.top = this.then.style.top = '';
-    this.root.classList.remove('then-shown');
-    if (this.then.hidden) return;
-    const screen = this.big.parentElement, room = screen.clientHeight;
-    const u = parseFloat(getComputedStyle(this.root).getPropertyValue('--u')) || 4;
-    // each button's dark edge and lip lie outside its box, a u above and two below: 12 pixels of the picture between them
-    const big = this.big.offsetHeight, then = this.then.offsetHeight, gap = u * 6;
-    if (big + gap + then + u * 3 > room || this.then.offsetWidth > screen.clientWidth - u * 2) return;
-    this.root.classList.add('then-shown');
-    const top = Math.max(u, (room - (big + gap + then)) / 2);
-    this.big.style.top = `${top}px`;
-    this.then.style.top = `${top + big + gap}px`;
+  takeTurn(turn) {
+    this.turn = turn;
+    this.playKey.parentElement.after(turn);
+    this.root.classList.add('has-turn');
+    this.root.classList.toggle('turn-row', turn.matches('.is-row'));
+    turn.hidden = false;
+    turn.querySelector('[data-again]').addEventListener('click', () => this.start());
+    turn.querySelector('a.btn')?.addEventListener('click', () => this.leaveFull());   // pressed in a full screen, it leaves it as it goes
+    this.markEndOver();
+  }
+
+  /**
+   * Brings what is under the last picture (takeTurn) up onto the screen as the reel ends, where a small phone has its foot
+   * below the screen's and the whole picture has the room to go up with it: nobody looks for keys they have never seen. A page
+   * read on past the reel stays where it is.
+   */
+  showTurn() {
+    if (!this.turn || this.locked) return;
+    const under = this.turn.getBoundingClientRect().bottom - innerHeight, bar = document.querySelector('.top')?.getBoundingClientRect().bottom ?? 0;
+    const room = this.canvas.getBoundingClientRect().top - (this.root.closest('dialog') ? 0 : Math.max(0, bar));
+    if (under > 0 && under + 16 <= room) this.turn.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' });
   }
 
   /**
@@ -1111,6 +1115,9 @@ export class ReelPlayer {
    *
    * Its Play again is there only where it lies over the buttons ("keys-under"): elsewhere
    * the button that played the reel says Again just under it, and the two did the same.
+   *
+   * With questions of its own under the picture (takeTurn), nothing lies over them: what does not fit over the picture goes in with
+   * them ("end-below"), and everybody in it has the picture to themselves.
    */
   markEndOver() {
     if (!this.end) return;
@@ -1124,7 +1131,7 @@ export class ReelPlayer {
       if (over) end.style.minHeight = `${this.seek.getBoundingClientRect().bottom - screen.getBoundingClientRect().top}px`;
       return over ? end.getBoundingClientRect().bottom : -Infinity;
     };
-    for (const mark of ['keys-under', 'end-over', 'end-plain']) this.root.classList.toggle(mark, false);
+    for (const mark of ['keys-under', 'end-over', 'end-plain', 'end-below']) this.root.classList.toggle(mark, false);
     end.style.minHeight = '';   // as tall as it was made for more keys, its row would be measured lower than it is
     // buttons too tall for the room its picture has for them (show.after.room), as with the biggest letters on a phone, or
     // reaching the full screen key: a plain card, as with no picture of its own
@@ -1134,6 +1141,10 @@ export class ReelPlayer {
       this.root.classList.toggle('end-plain', row.offsetHeight > picture * this.show.after.room || [...row.children].some((button) => touches(button.getBoundingClientRect())));
     }
     let reach = measure();
+    if (this.turn && ['end-over', 'end-plain'].some((mark) => this.root.classList.contains(mark))) {
+      for (const [mark, on] of [['end-over', false], ['end-plain', false], ['end-below', true]]) this.root.classList.toggle(mark, on);
+      reach = -Infinity;
+    }
     // only what is under the picture: on a short screen the words and the buttons are beside it (site.css, data-short)
     const right = screen.getBoundingClientRect().right;
     const under = (part) => { const box = part.getBoundingClientRect(); return box.top < reach && box.left < right - 1; };

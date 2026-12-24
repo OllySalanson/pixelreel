@@ -5,7 +5,7 @@ import { TOPICS } from '../service/daybook.mjs';
 import { nextQuestions, SUBJECTS, subjectOf } from '../service/next.mjs';
 import { sitePage, TRY_KEPT, TRY_MORE, TRY_ONE } from '../service/site.mjs';
 import { rememberTried, triedHere } from '../site/js/notes.js';
-import { NEXT_SAYS, nextOf } from '../site/js/watch.js';
+import { nextOf } from '../site/js/watch.js';
 
 const root = (path) => new URL(`../${path}`, import.meta.url);
 const OFFERED = [...TRY_ONE, ...TRY_MORE];
@@ -115,17 +115,17 @@ describe('what the end of a reel somebody was sent offers next', () => {
     assert.match(own, /if \(!offers \|\| !end\.hidden\) return;/, 'nothing on it moves under a finger');
     assert.match(own, /if \(!offers\.length\) return;/, 'none to offer: it ends as it did');
     assert.match(own, /\|\| end\.querySelector\('\.reel-by'\)\) return;/, 'nor on an end with its maker\'s own name or logo');
+    assert.match(own, /player\.takeTurn\(turn\);/, 'under its picture, which everybody in it takes a bow in');
     assert.match(own, /if \(err\.answer\?\.full\) location\.assign\(readyHref\(err\.answer\)\);/, 'never a dead end: the ones that are ready');
-    assert.match(own, /const sayFree = \(words\) => \{ free\.textContent = words; player\.markEndOver\(\); \};/, 'a line more, and what it then lies over is hidden, not cut through');
-    assert.deepEqual(NEXT_SAYS, { title: 'Your turn.', own: 'Ask my own' });
   });
 
   it('has its places on a reel\'s page, unseen, and says what is free as the rest of the site does', () => {
     const page = (door = null) => sitePage('reel', 'https://reels.example', { values: { reelid: 'abc', reeltitle: 'Tea', reelstate: 'ready', here: 'on' }, ...(door ? { door } : {}) });
-    assert.match(page(), /<p>The end\.<\/p>\s*<ul class="reel-end-next" id="watch-next" aria-label="Watch another" hidden><\/ul>\s*<div class="reel-end-do">/);
-    assert.match(page(), /<p class="reel-end-says" id="watch-next-says" role="status" hidden>Free\. No sign-up\.<\/p>/);
+    assert.match(page(), /<div class="reel-turn" id="watch-turn" role="group" aria-labelledby="watch-turn-title" hidden>\s*<p id="watch-turn-title">Your turn\.<\/p>\s*<button type="button" data-again>Again<\/button>\s*<ul id="watch-next" aria-label="Watch another"><\/ul>/);
+    assert.match(page(), /<p class="turn-says" id="watch-next-says" role="status">Free\. No sign-up\.<\/p>/);
     const css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(css, /\n\.reel-end-next\[hidden\] \{ display: none; \}/);
-    assert.match(css, /\n\.reel-end \.reel-end-next \.btn \{ width: calc\(100% - var\(--u\) \* 2\); \}/, 'as wide as each other, on a phone too');
+    assert.match(css, /\n\.reel-turn \{ display: none; scroll-margin-bottom: [^}]*\}/, 'nothing of it before the end');
+    assert.match(css, /\n\.reel\.has-turn\.end-shown > :is\(\.reel-cap, \.reel-keys\) \{ visibility: hidden; \}/, 'the words and the keys it stands for keep their room, so nothing moves as the reel ends');
+    assert.match(css, /\n\.reel-turn \.btn \{ width: calc\(100% - var\(--u\) \* 2\);/, 'as wide as each other, on a phone too');
   });
 });

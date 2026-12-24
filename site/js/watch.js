@@ -107,9 +107,6 @@ export function nextOf(next, tried = []) {
   return picked;
 }
 
-/** What the end of a reel somebody was sent says over its questions to tap, and its way to the box under them. */
-export const NEXT_SAYS = { title: 'Your turn.', own: 'Ask my own' };
-
 /**
  * Whether the end of a reel may leave Send it to the one under the reel (`box`, where it is on a screen `width` by `height`):
  * only on a phone (narrower than 40rem, as site.css has it), out of a full screen (`full`, which covers it, or it is not
@@ -219,7 +216,7 @@ export function startWatching() {
   // ask about it; for whoever was sent it, one of their own, which the end's Make your own leads to, here
   const notes = holder.dataset.here !== 'on' ? null : maker ? startNotes(id) : startOwn();
   if (notes && !maker) {
-    holder.querySelector('.reel-end [data-own]')?.addEventListener('click', (e) => {
+    for (const own of holder.querySelectorAll('[data-own]')) own.addEventListener('click', (e) => {
       e.preventDefault();
       player.leaveFull().then(() => notes.focus());
     });
@@ -404,20 +401,19 @@ export function startWatching() {
     return answer;
   }
 
-  // At the end of a reel somebody was sent, two questions to tap, each with its reel ready: one on the same subject, one not
-  // (service/next.mjs). Ending on "The end." and Make your own now, none of ten made-up friends watched another, having nothing
-  // they wanted to make; with two to tap 6 and then 7 of them did (23 Dec 2026). They are asked for once it plays, so a link
-  // opens as fast as it did, and put in while the end is out of sight, so nothing on it moves under a finger. With none to
-  // offer, or none that could be asked for, it ends as it did
+  // As a reel somebody was sent ends, the panel under its last picture asks them two questions to tap ("Your turn."), each with its reel
+  // ready: one on the same subject, one not (service/next.mjs). Ending on "The end." and Make your own now, none of ten made-up friends
+  // watched another, having nothing they wanted to make; with two to tap 6 and then 7 of them did (23 Dec 2026). They were in a dark box
+  // over the picture until 24 Dec 2026, so nobody who was sent a reel saw everybody in it back on for a bow. They are asked for once it
+  // plays, so a link opens as fast as it did, and put in while the end is out of sight, so nothing on it moves under a finger. With none
+  // to offer, or none that could be asked for, its words and its keys stay under its picture, as at the end of any other reel
   function startNext() {
-    const end = holder.querySelector('.reel-end'), list = document.getElementById('watch-next'), free = document.getElementById('watch-next-says');
-    const own = end?.querySelector('[data-own]');
-    if (!list || !free || !own || end.querySelector('.reel-by')) return;   // nor under its maker's own name or logo (reelBy, service/site.mjs): that end is theirs
-    const freeSaid = free.textContent;
+    const end = holder.querySelector('.reel-end'), turn = document.getElementById('watch-turn');
+    if (!end || !turn || end.querySelector('.reel-by')) return;   // nor under its maker's own name or logo (reelBy, service/site.mjs): that end is theirs
+    const list = document.getElementById('watch-next'), free = document.getElementById('watch-next-says'), freeSaid = free.textContent;
     let asking = false, offers = null, going = null;
     const starting = (button, on) => { for (const [i, words] of [...button.children].entries()) words.classList.toggle('on', i === (on ? 1 : 0)); };
-    // why one could not be had may take a line more, and the end then reaches further over what is under the picture
-    const sayFree = (words) => { free.textContent = words; player.markEndOver(); };
+    const sayFree = (words) => { free.textContent = words; free.classList.toggle('is-why', words !== freeSaid); };
     const put = () => {
       if (!offers || !end.hidden) return;
       root.removeEventListener('reelplay', ask);
@@ -430,9 +426,7 @@ export function startWatching() {
         item.append(button);
         return item;
       }));
-      end.querySelector('p').textContent = NEXT_SAYS.title;
-      own.textContent = NEXT_SAYS.own;
-      list.hidden = free.hidden = false;
+      player.takeTurn(turn);
     };
     const press = async (button, on, question) => {
       if (going) return;

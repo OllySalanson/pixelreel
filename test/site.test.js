@@ -694,13 +694,13 @@ describe('a page for each example reel', () => {
 });
 
 describe('when a reel ends', () => {
-  // the player takes what follows it on the page, if it is a .reel-end, and shows it over the last picture
-  const offer = (page) => /<\/noscript>\s*<\/div>\s*<div class="reel-end" hidden>([\s\S]*?<button class="btn btn-paper" type="button" data-again>[^<]*<\/button>)\s*<\/div>/.exec(page)?.[1];   // each ends with Play again
+  // the player takes what follows it on the page: a .reel-end over the last picture, or a .reel-turn under it (24 Dec 2026)
+  const offer = (page) => /<\/noscript>\s*<\/div>\s*(?:<!--[^>]*-->\s*)?<div class="reel-(?:end" hidden|turn is-row"[^>]* hidden)>([\s\S]*?)\n {4,6}<\/div>/.exec(page)?.[1];
 
   it('offers something to do next, straight after the player, out of sight until then', () => {
-    for (const [name, wants] of [['home', /<a class="btn btn-gold" href="\/#make">Make your own<\/a>/], ['reel', /<button class="btn btn-gold" type="button" data-send-it data-send="Tea">Send it<\/button>/]]) {
+    for (const [name, wants] of [['home', /<a class="btn btn-gold" href="\/#make">Now make your own<\/a>/], ['reel', /<button class="btn btn-gold" type="button" data-send-it data-send="Tea">Send it<\/button>/]]) {
       assert.match(offer(html[name]) ?? '', wants, name);
-      assert.match(offer(html[name]), /<button class="btn btn-paper" type="button" data-again>Play again<\/button>/, name);
+      assert.match(offer(html[name]), /<button[^>]* type="button" data-again>(?:Play again|Again)<\/button>/, name);
     }
   });
 
@@ -709,8 +709,45 @@ describe('when a reel ends', () => {
     WATCH.forEach((name, i) => {
       const next = WATCH[(i + 1) % WATCH.length];
       assert.notEqual(next, name);
-      assert.ok((offer(watchPage(name, 'https://reels.example')) ?? '').includes(`<a class="btn btn-gold" href="/watch/${next}">${title(next)}</a>`), `${name} leads on to ${next}`);
+      assert.ok((offer(watchPage(name, 'https://reels.example')) ?? '').includes(`<a class="btn btn-gold" href="/watch/${next}">Next: ${title(next)}</a>`), `${name} leads on to ${next}`);
     });
+  });
+
+  it('brings what is under the last picture onto the screen as it ends, where the picture has room to go up with it', () => {
+    // at 320 x 568 the pop-up player's Again and Make your own now came up 117 pixels under the foot of the screen (24 Dec 2026)
+    const had = ['innerHeight', 'document', 'matchMedia'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]), moved = [];
+    const box = (top, bottom) => ({ getBoundingClientRect: () => ({ top, bottom }) });
+    const ends = (picture, foot, { bar = null, over = true, locked = false, turn = true } = {}) => {
+      moved.length = 0;
+      Object.assign(globalThis, { innerHeight: 568, matchMedia: () => ({ matches: false }), document: { documentElement: { dataset: { motion: 'off' } }, querySelector: () => (bar === null ? null : box(0, bar)) } });
+      ReelPlayer.prototype.showTurn.call({ locked, canvas: box(picture, picture + 140), root: { closest: () => over }, turn: turn ? { ...box(foot - 122, foot), scrollIntoView: (how) => moved.push(how) } : undefined });
+      return moved.length;
+    };
+    try {
+      assert.equal(ends(179, 685), 1);
+      assert.deepEqual(moved, [{ block: 'nearest', behavior: 'auto' }], 'no further than it must, and at once for whoever holds movement still');
+      assert.equal(ends(100, 685), 0, 'the picture would go off the top');
+      assert.equal(ends(179, 560), 0, 'on the screen already');
+      assert.equal(ends(-400, 60), 0, 'read on past the reel, the page stays where it is');
+      assert.equal(ends(179, 685, { over: null, bar: 76 }), 0, 'nor under the bar on a page');
+      assert.equal(ends(230, 685, { over: null, bar: 76 }), 1);
+      assert.equal(ends(179, 685, { locked: true }), 0, 'nor while a line is being typed in');
+      assert.equal(ends(179, 685, { turn: false }), 0);
+    } finally {
+      for (const [name, was] of had) { if (was) Object.defineProperty(globalThis, name, was); else delete globalThis[name]; }
+    }
+    assert.match(readFileSync(root('site/js/player.js'), 'utf8'), /\n {6}this\.tell\('reelend'\);\n {6}this\.showTurn\(\);\n/);
+  });
+
+  it('covers nobody in the last picture of the site\'s own reels: what is next is under it, beside the last words said', () => {
+    // Count Dracula's letter ended with him tucked up in his coffin, and Play again and Make your own now lay on top of him (24 Dec 2026)
+    for (const page of [html.home, watchPage('dracula-letter', 'https://reels.example')]) assert.doesNotMatch(page, /reel-then|class="reel-end"/);
+    const player = readFileSync(root('site/js/player.js'), 'utf8'), css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(player, /\n {4}if \(root\.nextElementSibling\?\.matches\('\.reel-turn'\)\) this\.takeTurn\(root\.nextElementSibling\);/);
+    assert.match(player, /const big = this\.intro \|\| \(state\.ended && !this\.end && !this\.turn\);/, 'no Play again over it');
+    assert.match(player, /const ended = state\.ended && !this\.turn\?\.matches\('\.is-row'\) \? /, 'the last words stay with the last picture');
+    assert.match(css, /\n\.reel\.turn-row\.end-shown > \.reel-cap \{ visibility: visible; \}/);
+    assert.match(css, /\n\.theatre-in:has\(\.reel\.end-shown\) > \.theatre-foot > \.btn-gold:not\(:focus\) \{ visibility: hidden; \}/, 'one way to one\'s own at a time');
   });
 });
 
@@ -801,7 +838,7 @@ describe('making a reel starts on the home page', () => {
     const html = readFileSync(root('site/pages/reel.html'), 'utf8'), watch = readFileSync(root('site/js/watch.js'), 'utf8');
     const end = /<div class="reel-end" hidden>([\s\S]*?)\n {6}<\/div>/.exec(html)[1];
     assert.match(end, /<div class="reel-end-do">\s*(?:<!--[\s\S]*?-->\s*)?<button class="btn btn-gold" type="button" data-send-it data-send="\{\{reeltitle\}\}">Send it<\/button>\s*<a class="btn btn-paper" href="\/#make" data-another>Make another<\/a>\s*(?:<!--[\s\S]*?-->\s*)?<button class="btn btn-paper btn-two" type="button" data-cast-watch hidden>[\s\S]*?<\/button>\s*(?:<!--[\s\S]*?-->\s*)?<a class="btn btn-gold" href="\{\{ownhref\}\}" data-own>\{\{ownnow\}\}<\/a>\s*<\/div>/, 'side by side, the first gold');
-    assert.match(end, /<\/div>\s*<p class="reel-end-says" id="watch-next-says" role="status" hidden>[^<]*<\/p>\s*<button class="btn btn-paper" type="button" data-again>Play again<\/button>$/, 'Play again under them, and under what is free, said with the questions to tap (test/next.test.js): Send it says what it did in its panel (sendit.js)');
+    assert.match(end, /<\/div>\s*<button class="btn btn-paper" type="button" data-again>Play again<\/button>$/, 'Play again under them, and no questions to tap, which have a panel of their own (test/next.test.js): Send it says what it did in its panel (sendit.js)');
     assert.match(watch, /const maker = readMine\(mine\)\.some\(\(reel\) => reel\.id === id && reel\.key\);\n {2}if \(maker\) document\.getElementById\('own'\)\?\.setAttribute\('hidden', ''\);\n {2}for \(const offer of holder\.querySelectorAll\(maker \? '\.reel-end \[data-own\]' : '\.reel-end :is\(\[data-send\], \[data-another\], \[data-cast-watch\], #cast\)'\)\) offer\.remove\(\);/, 'one or the other, never both');
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(css, /\n\.reel-end-do \{ display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0\.75rem; \}/);
@@ -869,7 +906,7 @@ describe('making a reel starts on the home page', () => {
     // whoever was sent it makes one of their own there, as on the home page, and the end's Make your own now leads to it
     const watch = readFileSync(root('site/js/watch.js'), 'utf8'), notes = readFileSync(root('site/js/notes.js'), 'utf8');
     assert.match(watch, /const notes = holder\.dataset\.here !== 'on' \? null : maker \? startNotes\(id\) : startOwn\(\);/);
-    assert.match(watch, /holder\.querySelector\('\.reel-end \[data-own\]'\)\?\.addEventListener\('click', \(e\) => \{\n {6}e\.preventDefault\(\);\n {6}player\.leaveFull\(\)\.then\(\(\) => notes\.focus\(\)\);/, 'out of a full screen first, which the browser leaves in its own time');
+    assert.match(watch, /for \(const own of holder\.querySelectorAll\('\[data-own\]'\)\) own\.addEventListener\('click', \(e\) => \{\n {6}e\.preventDefault\(\);\n {6}player\.leaveFull\(\)\.then\(\(\) => notes\.focus\(\)\);/, 'out of a full screen first, which the browser leaves in its own time; and from under the picture too, in letters it does not fit over it in');
     const own = /\nexport function startOwn\(\) \{([\s\S]*?)\n\}/.exec(notes)[1];
     assert.match(own, /box\.placeholder = BOX_ASKS\.first;\n {2}box\.maxLength = TEXT_MAX;\n {2}const notes = startNotes\('make', \{ first: true, from: 'own' \}\);/, 'the home page\'s box, counted apart');
     assert.match(notes, /if \(panel\.hasAttribute\('data-first'\)\) \{\n {4}document\.addEventListener\('keydown'/, 'beside a reel the keys stay the player\'s, for whoever is looking');
@@ -945,7 +982,7 @@ describe('making a reel starts on the home page', () => {
     const watch = readFileSync(root('site/js/watch.js'), 'utf8');
     assert.match(watch, /\n {2}if \(maker\) holder\.querySelector\('\.reel-end > p:first-child'\)\?\.replaceChildren\('That is your reel\.'\);/);
     assert.match(readFileSync(root('site/pages/reel.html'), 'utf8'), /<div class="reel-end" hidden>\s*<p>The end\.<\/p>/, 'to whoever was sent it, the end');
-    assert.match(readFileSync(root('site/pages/home.html'), 'utf8'), /<div class="reel-end" hidden>\s*<p>Now you\.<\/p>\s*<a class="btn btn-gold" href="\/#make">Make your own<\/a>/);
+    assert.match(readFileSync(root('site/pages/home.html'), 'utf8'), /<button type="button" data-again>Again<\/button>\s*<a class="btn btn-gold" href="\/#make">Now make your own<\/a>/);
   });
 
   it('says what Pixel Reel is straight after a reel, before its scenes', () => {
@@ -974,15 +1011,12 @@ describe('making a reel starts on the home page', () => {
     for (const page of [reel('on'), reel('off'), html.home]) assert.doesNotMatch(page, /\{\{own/, 'nothing left unfilled');
   });
 
-  it('has the theatre say Make your own now under Play again as its reel ends, where its foot is left out of a full screen', () => {
-    // straight after its player, for the player to move under its Play again (11 December 2026)
-    const then = (page) => /<\/noscript>\n<\/div>\s*<a class="btn btn-gold reel-then" href="([^"]*)" hidden>([^<]*)<\/a>\s*<div class="theatre-foot">/.exec(page)?.slice(1);
-    assert.deepEqual(then(sitePage('home', 'https://reels.example', { values: { here: 'on' } })), ['/#make', 'Make your own now']);
-    assert.deepEqual(then(html.home), ['/claude', 'Add Pixel Reel to Claude'], 'and where reels are made only in Claude, the way to that');
-    const player = readFileSync(root('site/js/player.js'), 'utf8');
-    assert.match(player, /this\.then = !this\.end && root\.nextElementSibling\?\.matches\('\.reel-then'\)/, 'only where the page offers nothing of its own at the end');
-    assert.match(player, /if \(this\.then\) this\.then\.hidden = !\(big && state\.ended\);/, 'shown with Play again, and only at the end');
-    assert.match(player, /this\.then\.addEventListener\('click', \(\) => this\.leaveFull\(\)\);/, 'pressed in a full screen, it leaves it');
+  it('has the theatre say Make your own now under its last picture, where its foot is left out of a full screen', () => {
+    // straight after its player, for the player to take in (11 December 2026)
+    const next = (page) => /<\/noscript>\n<\/div>\s*(?:<!--[^>]*-->\s*)?<div class="reel-turn is-row"[^>]* hidden>\s*<button type="button" data-again>Again<\/button>\s*<a class="btn btn-gold" href="([^"]*)">([^<]*)<\/a>\s*<\/div>\s*<div class="theatre-foot">/.exec(page)?.slice(1);
+    assert.deepEqual(next(sitePage('home', 'https://reels.example', { values: { here: 'on' } })), ['/#make', 'Make your own now']);
+    assert.deepEqual(next(html.home), ['/claude', 'Add Pixel Reel to Claude'], 'and where reels are made only in Claude, the way to that');
+    assert.match(readFileSync(root('site/js/player.js'), 'utf8'), /turn\.querySelector\('a\.btn'\)\?\.addEventListener\('click', \(\) => this\.leaveFull\(\)\);/, 'pressed in a full screen, it leaves it');
   });
 
   it('brings the box into sight with the keyboard in it from a link to it on the home page, closing whatever lies over the page', () => {
@@ -1851,7 +1885,7 @@ describe("Peter's pace", () => {
 
 describe('what a reel offers at its end, taller than its picture', () => {
   // a picture from 100 to 246 on a 320 phone, the bar under it to 290, the reel's title under that
-  const at = (top, bottom = top + 20, left = 0) => { const classes = new Set(); return { classes, classList: { toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)) }, getBoundingClientRect: () => ({ top, bottom, left }) }; };
+  const at = (top, bottom = top + 20, left = 0) => { const classes = new Set(); return { classes, classList: { toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)), contains: (c) => classes.has(c) }, getBoundingClientRect: () => ({ top, bottom, left }) }; };
   const reel = (natural, hidden = false) => {
     const screen = { offsetHeight: 146, getBoundingClientRect: () => ({ top: 100, bottom: 246, left: 0, right: 260 }) };
     const end = { hidden, style: { minHeight: '' }, parentElement: screen,
@@ -1890,6 +1924,19 @@ describe('what a reel offers at its end, taller than its picture', () => {
     assert.ok(!r.root.classes.has('end-over') && !r.seek.classes.has('is-under'));
   });
 
+  it('lies over nothing where the picture has questions under it: what does not fit goes in with them, and the picture is the bow\'s', () => {
+    for (const [natural, below] of [[140, false], [167, true], [300, true]]) {
+      const r = mark({ ...reel(natural), turn: {} });
+      assert.equal(r.root.classes.has('end-below'), below, `${natural} tall in 146`);
+      assert.ok(!r.root.classes.has('end-over') && !r.root.classes.has('keys-under'));
+      for (const part of [r.seek, r.title, r.words, r.playKey.parentElement]) assert.ok(!part.classes.has('is-under'));
+    }
+    const gone = mark({ ...reel(300, true), turn: {} });
+    assert.ok(!gone.root.classes.has('end-below'), 'and none of it before the end');
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\n\.reel\.end-below \.reel-end \{ display: none; \}\n\.reel\.end-below > \.reel-turn > \.btn \{ display: inline-grid; \}/);
+  });
+
   it('offers Watch it again only where it lies over the buttons, whose Again says the same', () => {
     assert.ok(!mark(reel(140)).root.classes.has('keys-under'), 'in the picture, the buttons are in sight under it');
     assert.ok(!mark(reel(243)).root.classes.has('keys-under'), 'over the words but short of the buttons');
@@ -1900,8 +1947,8 @@ describe('what a reel offers at its end, taller than its picture', () => {
     assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\n\.reel:not\(\.keys-under\) \.reel-end \[data-again\] \{ display: none; \}/);
     // measured again when the letters change, as the words over the end take more room or less in a picture as it was
     const player = readFileSync(root('site/js/player.js'), 'utf8');
-    assert.match(player, /new MutationObserver\(\(\) => \{ this\.pairKeys\(\); this\.holdCaption\(\); this\.standPlay\(\); this\.markEndOver\(\); this\.placeThen\(\); this\.fitScreen\(\); \}\)/);
-    assert.match(player, /addEventListener\('loadingdone', \(\) => \{ this\.pairKeys\(\); this\.holdCaption\(\); this\.standPlay\(\); this\.markEndOver\(\); this\.placeThen\(\); this\.fitScreen\(\); this\.wake\(\); \}\)/);
+    assert.match(player, /new MutationObserver\(\(\) => \{ this\.pairKeys\(\); this\.holdCaption\(\); this\.standPlay\(\); this\.markEndOver\(\); this\.fitScreen\(\); \}\)/);
+    assert.match(player, /addEventListener\('loadingdone', \(\) => \{ this\.pairKeys\(\); this\.holdCaption\(\); this\.standPlay\(\); this\.markEndOver\(\); this\.fitScreen\(\); this\.wake\(\); \}\)/);
   });
 
   it('leaves the words and the buttons where they stand beside the picture, on a computer\'s short screen (data-short)', () => {
@@ -2177,7 +2224,7 @@ describe('the end of a reel, under its picture', () => {
     // end says where its page knows it, or nothing
     const player = readFileSync(root('site/js/player.js'), 'utf8');
     assert.match(player, /\n {4}this\.title\.textContent = this\.intro \|\| state\.ended \? reel\.title : `\$\{state\.index \+ 1\}\. \$\{scene\.title\}`;/);
-    assert.match(player, /\n {4}const ended = state\.ended \? \(this\.endLine \? this\.lines\.indexOf\(this\.endLine\) : -1\) : null;\n {4}const on = this\.intro \? 0 : ended \?\? /);
+    assert.match(player, /\n {4}const ended = state\.ended && !this\.turn\?\.matches\('\.is-row'\) \? \(this\.endLine \? this\.lines\.indexOf\(this\.endLine\) : -1\) : null;\n {4}const on = this\.intro \? 0 : ended \?\? /);
     // every line of words is in the one place, and only the one shown is seen, so the room stays the tallest's
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(css, /\n\.reel-words > p \{ grid-area: 1 \/ 1; max-width: none; color: var\(--cream\); visibility: hidden; text-wrap: balance; \}\n\.reel-words > p\.on \{ visibility: visible; \}/);
@@ -2303,8 +2350,8 @@ describe('the names under a reel\'s picture', () => {
     assert.equal(hold(none).cap.style.minHeight, '');
     assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\n\.reel-cap \{ display: grid; grid-template-columns: 1fr auto; align-content: start;/, 'what is spare goes after the words');
     const code = readFileSync(root('site/js/player.js'), 'utf8');
-    assert.match(code, /this\.pairKeys\(\); this\.holdCaption\(\); this\.standPlay\(\); this\.markEndOver\(\); this\.placeThen\(\); fitSoon\(\); \}\)\.observe\(this\.canvas\);/, 'measured again when the player changes size, before the end\'s reach is');
-    assert.match(code, /new MutationObserver\(\(\) => \{ this\.pairKeys\(\); this\.holdCaption\(\); this\.standPlay\(\); this\.markEndOver\(\); this\.placeThen\(\); this\.fitScreen\(\); \}\)/, 'or the letters do');
+    assert.match(code, /this\.pairKeys\(\); this\.holdCaption\(\); this\.standPlay\(\); this\.markEndOver\(\); fitSoon\(\); \}\)\.observe\(this\.canvas\);/, 'measured again when the player changes size, before the end\'s reach is');
+    assert.match(code, /new MutationObserver\(\(\) => \{ this\.pairKeys\(\); this\.holdCaption\(\); this\.standPlay\(\); this\.markEndOver\(\); this\.fitScreen\(\); \}\)/, 'or the letters do');
   });
 });
 
@@ -2364,7 +2411,7 @@ describe('Next on the last scene of a reel', () => {
     assert.ok(css.indexOf('.reel:is(.big-shown, .end-shown) .reel-keys .reel-play {') > css.indexOf('.reel-keys .reel-play:hover {'), 'after its own gold');
     // and at the end, while the page's own offer is over the picture, its gold is the one: a gold Again under Send it
     // had Mia ask "which one?" (flow round 1216f), and Zoe and Gareth met the two again (flow round 1216g)
-    assert.match(code, /if \(this\.end\) this\.end\.hidden = !state\.ended;\n(?: {4}\/\/[^\n]*\n)* {4}this\.root\.classList\.toggle\('end-shown', Boolean\(this\.end\) && state\.ended\);/);
+    assert.match(code, /\n {4}this\.root\.classList\.toggle\('end-shown', Boolean\(this\.end \?\? this\.turn\) && state\.ended\);\n/);
   });
 
   it('goes on to the next reel instead, where the page plays one after another', () => {
@@ -3829,8 +3876,8 @@ describe('before the page is drawn', () => {
     // again after any change of its size, in the next frame (told of a change it made itself in the same frame, it would be
     // told of it again), and at once when the letters change
     assert.match(player, /const fitSoon = \(\) => \{ cancelAnimationFrame\(fitting\); fitting = requestAnimationFrame\(\(\) => \{ if \(!this\.locked\) this\.fitScreen\(\); \}\); \};/, 'but not round a line that is being typed');
-    assert.match(player, /this\.placeThen\(\); fitSoon\(\); \}\)\.observe\(this\.canvas\);\n {4}new ResizeObserver\(fitSoon\)\.observe\(root\);/);
-    assert.match(player, /this\.placeThen\(\); this\.fitScreen\(\); \}\)\.observe\(document\.documentElement, \{ attributes: true, attributeFilter: \['data-font', 'data-size', 'data-space'\] \}\);/);
+    assert.match(player, /this\.markEndOver\(\); fitSoon\(\); \}\)\.observe\(this\.canvas\);\n {4}new ResizeObserver\(fitSoon\)\.observe\(root\);/);
+    assert.match(player, /this\.markEndOver\(\); this\.fitScreen\(\); \}\)\.observe\(document\.documentElement, \{ attributes: true, attributeFilter: \['data-font', 'data-size', 'data-space'\] \}\);/);
   });
 
   it('has a rule in the stylesheet for every step, and the stylesheet in before it measures', () => {
@@ -3902,7 +3949,7 @@ describe('getting the site onto a phone with no address to type', () => {
     assert.equal(depth, 0, 'every block closed');
     assert.deepEqual(outside, [], 'all for a mouse');
     assert.ok(within.length >= 16, `${within.length}: the buttons, the reel's keys, the posters, the menu, the box and the links`);
-    for (const one of ['.btn:hover', '.reel-keys button:hover', '.poster:hover', '.menu-list > *:hover', '.mynotes-try-one:hover']) assert.ok(within.includes(one), one);
+    for (const one of ['.btn:hover', '.reel-keys button:hover', '.reel-turn > button:hover', '.poster:hover', '.menu-list > *:hover', '.mynotes-try-one:hover']) assert.ok(within.includes(one), one);
     // still lifted and lit when come to by keyboard, and the page someone is on still underlined in the foot, on a phone too
     assert.match(css, /\n\.poster:focus-visible \{ transform: translateY/);
     assert.match(css, /\n\.foot-nav a\[aria-current="page"\] \{ text-decoration: underline;/);
@@ -4428,7 +4475,7 @@ describe('what the box says', () => {
     // as thick as the frame, with 4 of dark between the rows (round P9 on a phone)
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(css, /\n\.reel-keys \{ display: flex; flex-wrap: wrap; gap: calc\(var\(--u\) \* 3\);/);
-    assert.match(css, /\n\.reel-keys button \{[^}]*box-shadow: 0 calc\(var\(--u\) \* -1\) 0 0 var\(--frame\), 0 var\(--u\) 0 0 var\(--frame\), calc\(var\(--u\) \* -1\) 0 0 0 var\(--frame\), var\(--u\) 0 0 0 var\(--frame\); \}/);
+    assert.match(css, /\n\.reel-keys button, \.reel-turn > button \{[^}]*box-shadow: 0 calc\(var\(--u\) \* -1\) 0 0 var\(--frame\), 0 var\(--u\) 0 0 var\(--frame\), calc\(var\(--u\) \* -1\) 0 0 0 var\(--frame\), var\(--u\) 0 0 0 var\(--frame\); \}/);
     const phone = /\n@media \(max-width: 40rem\) \{\n([\s\S]*?)\n\}/.exec(css)[1];
     assert.match(phone, /\n {2}\.reel-keys \{ padding: var\(--u\) calc\(0\.9rem \+ var\(--u\)\) calc\(0\.9rem \+ var\(--u\)\); \}/);
     assert.doesNotMatch(phone, /\.reel-keys(\.paired)? \{[^}]*gap/, 'no gap of its own');
@@ -4558,8 +4605,23 @@ describe('the keyboard on a reel', () => {
     assert.equal(press(again, false, true), null, 'and on the end, while it stays');
     assert.equal(press(elsewhere, false, false), null, 'the keyboard anywhere else is left where it is');
     assert.equal(press(elsewhere, false, false, null), null, 'a page with no end of its own');
+    // the questions at the end of a reel somebody was sent stand where the keys do (takeTurn): from a key to Again as they come, as the
+    // key under them can no longer be seen, and back to Play as they go
+    const key = {}, asked = {}, turn = { ...box(asked), querySelector: (what) => (what === '[data-again]' ? { focus: () => { went = 'again'; } } : null) };
+    let went = null;
+    const swap = (at, ended) => {
+      went = null;
+      globalThis.document = { activeElement: at };
+      const keys = box(key), play = { parentElement: keys, focus: () => { went = 'play'; } };
+      try { ReelPlayer.prototype.keepKeys.call({ big, end, turn, playKey: play }, false, ended); } finally { globalThis.document = was; }
+      return went;
+    };
+    assert.equal(swap(key, true), 'again');
+    assert.equal(swap(asked, false), 'play');
+    assert.equal(swap(asked, true), null, 'and stays on a question while they are there');
+    assert.equal(swap(elsewhere, true), null);
     const player = readFileSync(root('site/js/player.js'), 'utf8');
-    assert.match(player, /this\.keepKeys\(big, state\.ended\);\n {4}this\.big\.hidden = !big;/, 'before either goes');
+    assert.match(player, /this\.root\.classList\.toggle\('end-shown', [^\n]*\n(?: {4}const big = [^\n]*\n)? {4}this\.keepKeys\(big, state\.ended\);\n {4}this\.big\.hidden = !big;/, 'before either goes, and once the keys or the questions can be moved to');
   });
 });
 
@@ -5795,7 +5857,7 @@ describe('a reel\'s next voice', () => {
         shown: -1, intro: true, played: false, wasEnded: false, warmed: new Set(), allWords: false, held: [], lastT: 0, scrubbing: false,
         live: { textContent: '' }, playKey: { children: [] }, nextKey: { setAttribute: quiet, removeAttribute: quiet }, big: { hidden: false, lastElementChild: {} },
         root: { classList: { toggle: quiet } }, title: {}, end: null, then: null,
-        tell: quiet, tellScene: quiet, showSound: quiet, nextRests: () => false, keepKeys: quiet, markEndOver: quiet, placeThen: quiet,
+        tell: quiet, tellScene: quiet, showTurn: quiet, showSound: quiet, nextRests: () => false, keepKeys: quiet, markEndOver: quiet,
         showWords: quiet, tellPhone: quiet, keepAwake: quiet, paintProgress: quiet, wake: quiet, onEnd: quiet,
       });
       const at = (index, started) => r.changed({ index, started, playing: started, ended: false, muted: false });

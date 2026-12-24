@@ -589,10 +589,10 @@ html[data-paper="night"] :is(.hero-lead, .mynotes-get) > mark { padding: 0; colo
 .reel-end { position: absolute; inset: 0 0 auto; z-index: 2; min-height: 100%; display: grid; align-content: center; justify-items: center; gap: 0.25rem; padding: 0.75rem 1rem; text-align: center; background: rgb(11, 18, 32); }
 /* over a picture of its own (show.after: bow.js), which shows through it: the words over the sky and the buttons over the dark
    stage under everybody's feet, 52 of the picture's 180 lines. Taller than the picture, or with more to offer, it is plain again */
-.reel.has-after:not(.end-over, .end-plain) .reel-end:not(:has(> .reel-end-next:not([hidden]))) { background: none; align-content: start; }
+.reel.has-after:not(.end-over, .end-plain) .reel-end { background: none; align-content: start; }
 /* as large as the picture and in its middle, where the screen round it is larger, its second row the stage under their feet */
-.reel.has-after[data-after="answer"]:not(.end-over, .end-plain) .reel-end:not(:has(> .reel-end-next:not([hidden]))) { inset: 0; margin-block: auto; min-height: 0; height: min(100%, 56.25cqw); grid-template-rows: minmax(0, 1fr) 28.9%; gap: 0; padding: 0; }
-.reel.has-after[data-after="answer"]:not(.end-over, .end-plain) .reel-end:not(:has(> .reel-end-next:not([hidden]))) > p:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.reel.has-after[data-after="answer"]:not(.end-over, .end-plain) .reel-end { inset: 0; margin-block: auto; min-height: 0; height: min(100%, 56.25cqw); grid-template-rows: minmax(0, 1fr) 28.9%; gap: 0; padding: 0; }
+.reel.has-after[data-after="answer"]:not(.end-over, .end-plain) .reel-end > p:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .reel.has-after[data-after="answer"]:not(.end-over, .end-plain) .reel-end-do { grid-row: 2; align-self: center; gap: 0.4rem 0.75rem; padding: 0 1rem 2px; }
 .reel.has-after[data-after="answer"]:not(.end-over, .end-plain) .reel-end-do .btn { position: relative; margin-block: 0; min-height: 2.75rem; padding-block: 0.3rem; }
 /* on a phone the stage is not as tall as a button with room round it: a slimmer one, still 44 pixels to a finger. As tall as the
@@ -607,6 +607,8 @@ html[data-paper="night"] :is(.hero-lead, .mynotes-get) > mark { padding: 0; colo
 @container (max-width: 21rem) { .reel.has-after[data-after="answer"]:not(.end-over, .end-plain).is-full .reel-end-do { translate: -0.6rem; } .reel.has-after[data-after="answer"]:not(.end-over, .end-plain).is-full .reel-end-do .btn { min-height: 1.75rem; padding-inline: 0.6rem; font-size: 0.9375rem; } }
 /* one gold Send it at a time: while the end has one, the one under the reel is as plain as the keys beside it */
 .watch-in:has(.reel.end-shown:not(.send-under) .reel-end [data-send-it]) > .watch-foot [data-send-it] { --bg: #fffcf2; --lip: #c9c4a3; }
+.watch-in:has(.reel.turn-row.end-shown) > .watch-foot .btn-gold { --bg: #fffcf2; --lip: #c9c4a3; }
+.theatre-in:has(.reel.end-shown) > .theatre-foot > .btn-gold:not(:focus) { visibility: hidden; }   /* the way to one's own is just over it then */
 .end-over-says { display: none; }
 .reel.has-after:not(.end-over, .end-plain) .reel-words > p[data-end]:has(> .end-over-says) > :not(.end-over-says) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .reel.has-after:not(.end-over, .end-plain) .end-over-says { display: inline; }
@@ -628,26 +630,42 @@ html[data-paper="night"] :is(.hero-lead, .mynotes-get) > mark { padding: 0; colo
 .reel-by span { font-size: 1.0625rem; }
 /* what to do next side by side, the first gold, where they fit; Play again under them */
 .reel-end-do { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.75rem; }
-/* over them, for whoever was sent it, two questions whose reels are ready, one under the other and as wide as each other, each
-   whole and on two lines at most; and under them all what is free, in plain letters, or why one could not be had (startNext, watch.js) */
-.reel-end-next { display: grid; width: min(100%, 25rem); margin: 0; padding: 0; list-style: none; }
-.reel-end-next[hidden] { display: none; }
-.reel-end .reel-end-next .btn { width: calc(100% - var(--u) * 2); }
-.reel-end .reel-end-says { margin: 0; font: 500 1rem/1.4 var(--font); color: var(--cream); text-wrap: balance; }
-/* all of it over a small laptop's picture, 32rem wide, with both questions on two lines: taller, it covered the bar and the words under it */
-.reel-end:has(> .reel-end-next:not([hidden])) { gap: 0; padding: 0.5rem 0.75rem; }
-.reel-end:has(> .reel-end-next:not([hidden])) > p:first-child { margin-bottom: 0.15rem; font-size: 1.75rem; }
-.reel-end:has(> .reel-end-next:not([hidden])) .btn { min-height: 2.75rem; padding: 0.3rem 0.9rem; font-size: 1.0625rem; line-height: 1.25; }
+/* for whoever was sent it, as it ends: two questions whose reels are ready, in the place of the reel's words and its keys, and in their room,
+   so nothing under the player moves unless the letters are so large that they need more (takeTurn, player.js). Eight fresh readers of
+   eight on a laptop, and seven on a phone, would rather have them here, under everybody in the reel taking a bow, than in the dark box
+   that lay over it (24 December 2026) */
+.reel-turn { display: none; scroll-margin-bottom: calc(var(--u) * 4); }
+.reel.has-turn.end-shown { display: grid; }
+.reel.has-turn.end-shown:not(.is-full) { grid-template-columns: minmax(0, 1fr); }
+.reel.has-turn.end-shown > .reel-keys, .reel.has-turn.end-shown > .reel-keys *, .reel.has-turn.end-shown:not(.turn-row) > .reel-cap, .reel.has-turn.end-shown:not(.turn-row) > .reel-cap * { visibility: hidden !important; }   /* and all in them: the last line said, and Turn sound on, are each made visible by name, and showed through what stands over them */
+:where(.reel.has-turn.end-shown) > .reel-cap { grid-area: 3 / 1; }   /* each where it was: placed by the browser, both would go under what stands over them */
+:where(.reel.has-turn.end-shown) > .reel-keys { grid-area: 4 / 1; }
+.reel.has-turn.end-shown > .reel-turn { grid-area: 3 / 1 / 5 / -1; display: flex; flex-wrap: wrap; align-items: center; align-content: space-evenly; justify-content: space-between; gap: 0.15rem 1rem; min-width: 0; padding: 0.3rem 1.25rem 0.3rem; }
+.reel-turn > p { max-width: none; margin: 0; }
+.reel .reel-turn > button { flex-grow: 0; min-height: 2.75rem; margin: var(--u); padding: 0.3rem 0.9rem; font-size: 1.0625rem; }
+.reel-turn > p:first-child { font: 2.125rem/1.1 var(--pixel); color: var(--gold); }
+.reel-turn > ul { flex: 1 0 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr)); gap: 0 1rem; margin: 0; padding: 0; list-style: none; }
+.reel-turn .btn { width: calc(100% - var(--u) * 2); height: calc(100% - var(--u) * 3); min-height: 2.75rem; margin: var(--u) var(--u) calc(var(--u) * 2); padding: 0.05rem 0.7rem; font-size: 1.0625rem; line-height: 1.2; }
+.reel-turn > .btn { display: none; height: auto; }   /* over the picture, but where it does not fit there */
+.reel-turn > .turn-says { flex: 1 0 100%; font: 500 1rem/1.4 var(--font); color: var(--mist); }
+.reel-turn > .turn-says.is-why { font-weight: 600; color: var(--cream); }
+.reel.end-below .reel-end { display: none; }
+.reel.end-below > .reel-turn > .btn { display: inline-grid; }
+@container (min-width: 30rem) { .reel-turn > ul .btn { min-height: 3.75rem; font-size: 1.1875rem; } }
+@container (max-width: 27rem) {   /* on a phone, two questions in the room of the words and the keys, so that Send it does not move under a thumb */
+  .reel.has-turn.end-shown:not(.turn-row) > .reel-turn { row-gap: 0; padding-block: 0.2rem 0.15rem; }
+  .reel:not(.turn-row) > .reel-turn > button { margin-block: 0.1875rem; }
+  .reel-turn > ul .btn { height: calc(100% - var(--u) * 2); margin-bottom: var(--u); }
+  .reel-turn > .turn-says { line-height: 1.25; }
+}
+/* or, at the end of the site's own reels, a row in the place of the keys alone, under the last words said, which stay with the last picture */
+.reel.turn-row.end-shown > .reel-turn { grid-area: 4 / 1 / 5 / -1; gap: calc(var(--u) * 3); justify-content: flex-start; align-items: stretch; padding: var(--u) calc(1.25rem + var(--u)) calc(1.25rem - var(--snug, 0px) / 2); }
+.reel.turn-row > .reel-turn > :is(button, .btn) { display: inline-grid; align-items: center; width: auto; height: auto; min-height: 3rem; margin: 0 0 var(--u); padding: 0.3rem 0.6rem; font-size: 1.125rem; line-height: 1.15; }
+.reel.turn-row > .reel-turn > button { flex: 1 0 auto; }
+.reel.turn-row > .reel-turn > .btn { flex: 3 1 7em; }   /* beside Again on a phone too, in two lines, as Turn sound off is */
 /* and no Send it of its own where the big gold one under the reel is on a phone's screen as it ends (sendInSight, watch.js) */
 .reel.send-under .reel-end [data-send-it] { display: none; }
 /* what Send did, under it: in plain letters, in room kept for it where it will be said (send.js) */
-/* Or, where the page writes no .reel-end, a .reel-then under Play again: a way to make one's own (the theatre's). The two
-   stand together in the middle of the picture, where the player puts them (placeThen); it is centred by its margins, as a
-   transform of its own would undo the sink a button takes when pressed. Where they will not fit in the picture it is not seen */
-.reel.then-shown .reel-screen .reel-big { bottom: auto; transform: translateX(-50%); }
-.reel-then { position: absolute; left: 0; right: 0; z-index: 1; width: max-content; margin: 0 auto; white-space: nowrap; }
-.reel-then[hidden] { display: none; }
-.reel:not(.then-shown) .reel-then { visibility: hidden; }
 @media (hover: hover) { .reel-big:hover { filter: brightness(1.06); } }
 /* pressed before its reel had come (keepPress, player.js, and boot.js): it says Starting, its mark going out and in, one step each way */
 .reel.is-pressed .reel-big { cursor: progress; }
@@ -750,6 +768,8 @@ html.reel-filling { overflow: hidden; }
   .reel.is-full .reel-title, .reel.is-full .reel-time { display: none; }
   .reel.is-full .reel-words { margin-top: 0; font-size: 1.0625rem; line-height: 1.35; }
   .reel.is-full .reel-keys { padding: calc(var(--u) * 3) calc(var(--u) * 3) calc(var(--u) + max(calc(var(--u) * 3), env(safe-area-inset-bottom, 0px))); }
+  .reel.turn-row.end-shown.is-full > .reel-turn { padding: calc(var(--u) * 3) calc(var(--u) * 3) max(calc(var(--u) * 3), env(safe-area-inset-bottom, 0px)); }
+  .reel.turn-row.is-full > .reel-turn > :is(button, .btn) { min-height: 2.75rem; }
   .reel.is-full .reel-keys button { min-height: 2.75rem; padding: 0.2rem 0.5rem; font-size: 0.9375rem; line-height: 1.15; }
 }
 /* a phone on its side has little height: the picture gets it, and the words go beside the buttons */
@@ -782,6 +802,21 @@ html.reel-filling { overflow: hidden; }
   .reel.is-full .reel-keys.paired .reel-sound { flex: 0 0 2.75rem; }
   .reel.is-full .reel-keys.paired .reel-sound > span { font-size: 0; }
   .reel.is-full .reel-keys.paired .reel-sound .ico { width: 1.5rem; height: 1.5rem; margin: 0; }
+}
+/* the questions at the end of a reel somebody was sent, as wide there as the words and the keys they stand for; on a phone on its side in one row */
+.reel.is-full > .reel-turn { width: min(100%, 60rem); margin-inline: auto; }
+@media (max-height: 34rem) {
+  .reel.is-full > .reel-turn { width: 100%; padding: 0.4rem 0.75rem max(0.4rem, env(safe-area-inset-bottom, 0px)); }
+  .reel.is-full > .reel-turn > p:first-child { font-size: 1.75rem; }
+  .reel.is-full > .reel-turn .btn { min-height: 2.75rem; font-size: 1rem; }
+  .reel.is-full > .reel-turn > .turn-says:not(.is-why) { display: none; }
+  .reel.is-full > .reel-turn > ul { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); gap: 0 0.5rem; }   /* side by side, or half a phone's screen had 3 pixels left for the picture */
+}
+@media (max-height: 34rem) and (min-width: 35rem) and (orientation: landscape) {
+  .reel.has-turn.end-shown.is-full > .reel-turn { grid-row: 3 / 4; }
+  .reel.has-turn.end-shown.is-full > .reel-keys { grid-area: 3 / 2; }
+  .reel.is-full > .reel-turn > button { flex-grow: 0; }
+  .reel.is-full > .reel-turn > ul { flex: 1 1 60%; }
 }
 /* a reel that is still being made: its buttons are there, switched off, and its words have room for two lines, kept on
    its page once it plays, so a reel whose words take one line does not pull everything under it up when it can be played */
@@ -874,9 +909,9 @@ html[data-made] .watch .reel:not(.is-full, .is-sorry) > .reel-cap:not(:has(> .re
    two where they cannot share one (player.js marks that), or (with large letters in a narrow player) on three. Their
    sides are a little slimmer than other buttons', so that Turn sound off, with its picture, still shares one row with the
    others beside the box at 1280 x 720 */
-.reel-keys button { flex: 1 0 auto; display: inline-grid; justify-items: center; align-items: center; min-height: 3rem; padding: 0.4rem 0.6rem; font-weight: 700; font-size: 1.125rem; line-height: 1.2; color: var(--cream); background: var(--dusk); border: 0; cursor: pointer;
+.reel-keys button, .reel-turn > button { flex: 1 0 auto; display: inline-grid; justify-items: center; align-items: center; min-height: 3rem; padding: 0.4rem 0.6rem; font-weight: 700; font-size: 1.125rem; line-height: 1.2; color: var(--cream); background: var(--dusk); border: 0; cursor: pointer;
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--frame), 0 var(--u) 0 0 var(--frame), calc(var(--u) * -1) 0 0 0 var(--frame), var(--u) 0 0 0 var(--frame); }
-@media (hover: hover) { .reel-keys button:hover { background: #2f5d8a; } }
+@media (hover: hover) { .reel-keys button:hover, .reel-turn > button:hover { background: #2f5d8a; } }
 /* two columns of one width, however wide a button's words: in columns of 1fr, Sound on unbroken in the biggest OpenDyslexic
    spaced widest took 171 pixels to Back's 81 at 360 and stood 16 into the row's room at its right (round P11 on a phone,
    Maureen). Too wide for its half, a button's words take two lines (pairKeys, player.js) */
@@ -1492,6 +1527,8 @@ html[data-short] .watch .reel:not(.is-full) > .reel-seek { grid-area: 3 / 1; }
 html[data-short] .watch .reel:not(.is-full) > :is(.reel-cap, .reel-keys) { grid-column: 2; border-left: var(--u) solid var(--frame); }
 html[data-short] .watch .reel:not(.is-full) > .reel-keys { grid-row: 2 / 4; align-content: end; }
 /* with nothing to play there are no buttons (.is-sorry), and the line beside the picture, theirs, stopped under the words */
+html[data-short] .watch .reel:not(.is-full) > .reel-cap { grid-row: 1; }
+html[data-short] .watch .reel:not(.is-full) > .reel-turn { grid-area: 1 / 2 / 4 / 3; border-left: var(--u) solid var(--frame); }
 html[data-short] .watch .reel.is-sorry:not(.is-full) > .reel-cap { grid-row: 1 / 4; }
 html[data-short] .watch-pair.watch-pair:has(> .mynotes:not([hidden])) { display: block; }
 html[data-short] .watch-pair.watch-pair > .mynotes { contain: none; border: 0; border-top: var(--u) solid var(--frame); }
@@ -2616,6 +2653,8 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
      from inside each, so all four still share one row at 360 */
   .reel-keys { padding: var(--u) calc(0.9rem + var(--u)) calc(0.9rem + var(--u)); }
   .reel-keys button { padding: 0.3rem 0.25rem; font-size: 0.9375rem; min-height: 2.75rem; white-space: nowrap; }
+  .reel.turn-row.end-shown > .reel-turn { padding: var(--u) calc(0.9rem + var(--u)) 0.9rem; }
+  .reel.turn-row > .reel-turn > :is(button, .btn) { min-height: 2.75rem; padding: 0.2rem 0.5rem; font-size: 1rem; }
   .reel-keys .reel-play { min-width: 3.75rem; }
   .reel-big { font-size: 1.375rem; --big-h: 3.5rem; padding: 0.5rem 1.25rem 0.5rem 1.1rem; }
   .reel-end { padding: 0.5rem 0.75rem; }
