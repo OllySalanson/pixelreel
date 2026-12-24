@@ -6,7 +6,7 @@
 - **Now each gives up in 20 seconds, or 45 where the service has work to do first**, says so in the words it had already for no internet, and can be pressed again. A reel half saved is
   put by not at all, and an older copy of it stays. A line that may have gone through is looked for, as before.
 - What was said into the microphone is not sent twice more after such a wait, as it is where the service was only busy: they have waited long enough.
-- `test/waits.test.js` presses each before a service that takes the ask and never answers. A new key that asks something goes there too.
+- `test/dead-line.test.js` presses each before a service that takes the ask and never answers. A new key that asks something goes there too.
 
 ## Walked
 
