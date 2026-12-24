@@ -646,8 +646,14 @@ const cutBeside = ({ reels }, id, leader, joins) => ({
 async function takeOver(req, res, context) {
   const { reels, writer, handover, money, saved, log } = context;
   if (context.stopping) { req.resume(); res.writeHead(503, SAFE).end(); return; }   // stopping too: asked again, the next copy answers
-  const given = writer ? await handover.take(req) : (req.resume(), null);
-  if (!given || !isId(given.id)) { res.writeHead(404, SAFE).end(); return; }
+  const given = await handover.take(req);
+  if (!given || !isId(given.id) || !(writer || given.left)) { res.writeHead(404, SAFE).end(); return; }
+  if (given.left) {   // written, and to be read aloud or filmed (leaving.mjs)
+    const taken = await reels.pickUp(given.id);
+    res.writeHead(200, SAFE).end();
+    if (taken) log(`${given.id}: taken over from a copy that has been replaced`);
+    return;
+  }
   const { id, source = null, matched = 0, admitted = null, joins = null, beside = null } = given;
   const status = await reels.takeOn(id, { beside, reader: reels.reader(source?.narrator ?? null, source?.language ?? null) });
   res.writeHead(200, SAFE).end();
@@ -1274,7 +1280,7 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
       context.money?.end(one.id);   // the other holds what it may cost now
       return true;
     };
-    const kept = await Promise.all([...context.writing].map(async ([job, one]) => {
+    const kept = await Promise.all([...context.writing].filter(([, one]) => !reels.handed.has(one.id)).map(async ([job, one]) => {
       if (await handOver(one, job).catch((err) => { reels.handOn(one.id, true); log(`stopping: ${one.id} could not be handed over: ${err.stack ?? err}`); return false; })) return reels.handed.has(one.id) ? 'handed' : 'written';
       await one.fail().catch((err) => log(`stopping: a reel being written could not be marked as failed: ${err.stack ?? err}`));
       return 'failed';
@@ -1283,6 +1289,8 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
     if (handed) log(`stopping: ${handed} reel${handed === 1 ? '' : 's'} still being written handed to the copy that takes over`);
     return kept.filter((how) => how === 'failed').length;
   };
+  /** It is not stopping after all (leaving.mjs). */
+  server.goOn = () => { context.stopping = false; };
   /** Resolves once every typed question's reel that is to be kept is kept, or not (Saved.later). */
   server.kept = async () => { await server.written(); await context.saved?.settled(); };
   /**
