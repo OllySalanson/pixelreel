@@ -1,8 +1,8 @@
 # Reelie's film of an ordinary letter starts while the rest is written
 
-- **Fed a letter with nothing worrying in it, Reelie starts his film about five seconds sooner.** On a copy of the site it could begin at 26.7 seconds, and
-  at 33.0 with the same reel called a worry. Nothing of a letter's reel may be shown until somebody has judged whether it is their own trouble, and that was asked only once
-  all of it was written. It is asked of the first three scenes now, while the rest are.
+- **Fed a letter with nothing worrying in it, Reelie starts his film about five seconds sooner.** On a copy of the site, with a stand-in for the writer:
+  25.1 seconds in and not 29.7 in one run, 26.7 and not 33.0 in another. Nothing of a letter's reel may be shown until somebody has judged whether it
+  is their own trouble, and that was asked only once all of it was written. It is asked of the first three scenes now, while the rest are.
 - **It starts early only where Claude calls those scenes ordinary or everyday, and no plain, heavy word is in them** (`noSignYet` and `weighsHeavy`,
   `service/moment.mjs`). A worry waits, a parking fine's too, exactly as long as it did. One heavy word in a later scene stops the film there.
 - **The first way of it failed.** It let a worry through, and of fifteen made-up letters about somebody's own trouble it would have shown five before
