@@ -1,0 +1,16 @@
+// Prices is slow, so it is opened again in another tab. Both tabs reach the card page, and both are paid. How much was taken, how many plans run, and what does each tab say?
+// sheet: 420 wide, 12 of them
+process.env.STAND_FILE = 'real-life/stand-pay.mjs'; process.env.KIT_BRAKE_MS = '360000';
+import { AS_LIVE, finish, LAPTOP, signIn, sleep, stand, story, together } from './kit.mjs';
+const out = process.argv[3], here = await stand(8800, { ...AS_LIVE, PIXELREEL_REELS_PER_CONNECTION: '500', PIXELREEL_TRIES_PER_HOUR: '500' });
+const took = async (mail) => JSON.stringify(await (await fetch(`http://localhost:8803/?for=${encodeURIComponent(mail)}`)).json());
+const says = (x) => x.evaluate(() => `${location.host.slice(-4)}${location.pathname.slice(0, 22)}: ${(document.querySelector('dialog[open]')?.innerText ?? document.querySelector('main')?.innerText ?? document.body.innerText).replace(/\s+/g, ' ').trim().slice(0, 170)}`).catch(() => 'gone');
+const card = async (x, n) => { await x.goto(`${here.url}/plans`); await sleep(1500); await x.locator('[data-choose]:visible').nth(n).click(); await sleep(1200); await x.locator('#till-go').click({ timeout: 8000 }); await x.waitForSelector('#pays', { timeout: 12000 }); };
+const two = (name, who, how) => () => story(name, { who, out, url: here.url, device: LAPTOP, film: false }, async (s) => { const mail = `${name}@example.org`, p = s.page; await p.goto(here.url); await signIn(s, mail); const q = await s.context.newPage(); let end = '';
+  await s.step('Tab one: the card page', async () => { await card(p, 0); return says(p); }); await s.step(`Tab two: the card page${how.other ? ', for the dearer plan' : ''}`, async () => { await card(q, how.other ? 1 : 0).catch((e) => { end = `tab two never got there: ${e.message.split('\n')[0].slice(0, 80)}; `; }); return says(q); });
+  await s.step('Pays in both', async () => { const pay = (x) => x.locator('#pays').click({ timeout: 5000 }).catch((e) => { end += `no Pay to press: ${e.message.split('\n')[0].slice(0, 60)}; `; }); if (how.together) await Promise.all([pay(p), pay(q)]); else { await pay(how.last ? q : p); await sleep(4000); await pay(how.last ? p : q); } await sleep(6000); return `ONE ${await says(p)} || TWO ${await says(q)}`; });
+  const money = await s.step('Taken', () => took(mail), { shot: false }); await s.step('The account page', async () => { await p.goto(`${here.url}/you`); await sleep(2500); return says(p); }); const m = JSON.parse(money), run = m.subs.filter((x) => x[0] === 'active').length, sum = m.charges.reduce((a, x) => a + x[0], 0); s.end(run === 1 && m.charges.length === 1 ? 'fine' : 'lost', `${end}${run} plan(s) running, ${m.charges.length} payment(s), ${sum} pence in all: ${money}`); });
+await together(two('same-plan', 'The same plan in two tabs, one paid after the other', {}), two('same-at-once', 'The same plan in two tabs, paid at the same moment', { together: true }));
+await together(two('other-plan', 'Ten a month in one tab, the dearer in the other: ten is paid, then the dearer', { other: true }), two('other-first', 'The dearer is paid first, then ten in the old tab', { other: true, last: true }));
+await two('other-at-once', 'Both plans paid at the same moment', { other: true, together: true })();
+await finish(out); await here.stop(); process.exit(0);
