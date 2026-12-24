@@ -1425,6 +1425,7 @@ html[data-short] .watch .reel:not(.is-full) > .reel-screen { display: grid; alig
 html[data-short] .watch .reel:not(.is-full) > .reel-seek { grid-area: 3 / 1; }
 html[data-short] .watch .reel:not(.is-full) > :is(.reel-cap, .reel-keys, .reel-turn) { grid-column: 2; border-left: var(--u) solid var(--frame); }
 html[data-short] .watch .reel:not(.is-full) > :is(.reel-keys, .reel-turn) { grid-row: 2 / 4; align-content: end; }
+html[data-short] .watch .reel.has-turn:not(.is-full) > .reel-cap { grid-row: 1; }   /* where it is before the end */
 /* with nothing to play there are no buttons (.is-sorry), and the line beside the picture, theirs, stopped under the words */
 html[data-short] .watch .reel.is-sorry:not(.is-full) > .reel-cap { grid-row: 1 / 4; }
 html[data-short] .watch-pair.watch-pair:has(> .mynotes:not([hidden])) { display: block; }
