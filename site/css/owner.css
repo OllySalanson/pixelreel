@@ -103,4 +103,5 @@
   .owner-way small { grid-column: auto; grid-row: auto; }
   .owner-table { max-width: 42rem; table-layout: fixed; }
   .owner-table thead th:not(:first-child) { width: 7rem; }
+  #owner-waits thead th:not(:first-child) { width: 8.5rem; }
 }
