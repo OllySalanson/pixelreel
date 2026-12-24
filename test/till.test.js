@@ -741,6 +741,8 @@ describe('the pages, with the till off and on', () => {
     const others = [...PAGES, 'you', 'plans'].filter((one) => one !== 'terms');
     for (const name of others) assert.doesNotMatch(page(name, sold), /Quiet Lane|Jo Example/, name);
     assert.deepEqual(others.filter((name) => page(name, sold).includes('<a href="/terms#who">Who you buy from</a>')), ['you', 'plans'], 'a quiet way there');
+    assert.match(page('privacy', sold), /is run by one person in the UK \(<a href="\/terms#who">who that is<\/a>\)\. Write to/, 'and from who has what it keeps');
+    assert.doesNotMatch(page('privacy', on), /terms#who/);
     const letters = createLetters({ baseUrl: BASE, seller: sold.till.seller, who: Boolean(who) });
     assert.match(letters.ended({ plan: 'Small', price: '£1' }).text, /Sold by A Seller\. Questions\? help@example\.org\nWho you buy from: \S+\/terms#who/);
   });
