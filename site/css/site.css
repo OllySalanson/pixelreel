@@ -1827,7 +1827,7 @@ html[data-paper="night"] .mynotes { --box: var(--navy); --box-ink: var(--cream);
 /* its picture, by what is in the question (service/tries.mjs), in place of the arrow, which was the same by every one: its own square of
    the sheet, two pixels to one as the box's pictures are. Where the list is narrow, the arrow in its small room; pressed, the tick */
 @container (min-width: 16.51rem) {
-  .mynotes-try-one[data-x] { gap: 0.5rem; padding-block: 0; padding-inline-start: calc(var(--u) * 1.5); }
+  .mynotes-try-one[data-x] { gap: 0.5rem; padding-block: calc(var(--u) / 2); padding-inline-start: calc(var(--u) * 1.5); }
   .mynotes-try-one[data-x]::before { min-inline-size: 60px; min-block-size: 52px; }
   .mynotes-try-one[data-x]:not([aria-pressed='true'])::before { align-self: center; --cut: none; -webkit-mask: var(--cut); mask: var(--cut); image-rendering: pixelated;
     background: url("/site/art/tries.png") calc(var(--x, 0) * -60px) calc(var(--y, 0) * -52px) / 600px auto no-repeat; }
