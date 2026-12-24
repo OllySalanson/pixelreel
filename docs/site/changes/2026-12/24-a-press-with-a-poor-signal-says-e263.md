@@ -2,7 +2,8 @@
 
 - **"One moment." could stand there for ever.** At the edge of a mast what is sent gets there, its answer never comes back, and nothing tells the phone so. Now it says "Still trying. Nothing is
   lost." after ten seconds, and sends the same press again after twenty. One press is one reel however often it is sent, so nobody has two made or counted. If no answer ever comes, it says so
-  after a minute, with the words still in the box. A photo is given longer, and one that is still going is never cut off.
+  after a minute, with the words still in the box. A photo is asked about instead of sent
+  again, and is given as long as a very slow line needs.
 - **The first press after the signal came back kept somebody waiting 28 seconds, then failed.** The robot check asked for with no signal went nowhere, and the next press waited for that same one.
   It is asked for afresh now.
 - **A ready question pressed twice was two reels**, and the first was in nobody's Your reels. It is one now.

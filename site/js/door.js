@@ -442,23 +442,41 @@ export function startLookingIn() {
   look();
 }
 
-/** How long a press hears nothing before it says so (STILL_SAYS), and before it is taken as lost and sent again: a photo's last piece may be a long time going once the browser has let go of it. */
-export const ANSWER_SLOW_MS = 10_000, ANSWER_LOST_MS = 20_000, PHOTO_LOST_MS = 60_000;
+/** How long a press hears nothing before it says so (STILL_SAYS), and before it is taken as lost and sent again. */
+export const ANSWER_SLOW_MS = 10_000, ANSWER_LOST_MS = 20_000;
 const SENDS_MOST = 3;
 export const STILL_SAYS = 'Still trying. Nothing is lost.';
 
 /**
+ * How long what is sent with a photo or a document, `size` letters in all, may go with nothing heard and none of it moving. The browser lets go of the last piece (`gone`) long before
+ * the line has carried it: at 4 KB a second a photo was a minute and a half behind, and sent again from nothing it never got there (24 Dec 2026). So then it has a second more for every 2 KB.
+ */
+export const photoLost = (size) => (gone) => 60_000 + (gone ? size / 2 : 0);
+
+/**
  * Sends what `send(headers, { signal, moved })` sends, and waits for its answer: { res, answer }. At the edge of a mast a press gets there and its answer never comes back, and nothing
  * tells the phone so: the box said "One moment." for as long as anybody looked (24 Dec 2026). So `still` is told once nothing has been heard for a while, and past that it is sent again,
- * SENDS_MOST times in all, where it says which press it is (`again`), as the service then gives the one reel for it. `moved` starts the wait afresh, as each piece of a photo goes. In the
- * end it throws as a browser does that could not reach the site. `stop` is the visitor's own, who has thought better of it.
+ * SENDS_MOST times in all, where it says which press it is (`again`), as the service then gives the one reel for it. `moved(gone)` starts the wait afresh, as each piece of a photo goes, and
+ * `lost` may be what says how long that wait is (photoLost). `found()`, where there is one, asks every `look` ms of quiet what became of the press, as { res, answer } or null: a reel begun
+ * is given at once, and what is still on its way is left to come. In the end it throws as a browser does that could not reach the site. `stop` is the visitor's own, who has thought better of it.
  */
-export async function answerTo(send, headers, { again = false, still = null, stop = null, slow = ANSWER_SLOW_MS, lost = ANSWER_LOST_MS } = {}) {
+export async function answerTo(send, headers, { again = false, still = null, stop = null, slow = ANSWER_SLOW_MS, lost = ANSWER_LOST_MS, found = null, look = ANSWER_LOST_MS } = {}) {
   for (let left = again ? SENDS_MOST : 1; ; left--) {
     const go = new AbortController(), stopped = () => go.abort();
-    let quiet = false, says = null, ends = null;
-    const settled = () => { clearTimeout(says); clearTimeout(ends); };
-    const moved = () => { settled(); says = setTimeout(() => still?.(), slow); ends = setTimeout(() => { quiet = true; go.abort(); }, lost); };
+    let quiet = false, was = null, says = null, ends = null, looks = null;
+    const settled = () => { clearTimeout(says); clearTimeout(ends); clearTimeout(looks); };
+    const ask = async () => {
+      const its = await found().catch(() => null);
+      if (go.signal.aborted) return;
+      if (its) { was = its; go.abort(); } else looks = setTimeout(ask, look);
+    };
+    const moved = (gone = false) => {
+      if (go.signal.aborted) return;
+      settled();
+      says = setTimeout(() => still?.(), slow);
+      ends = setTimeout(() => { quiet = true; go.abort(); }, typeof lost === 'function' ? lost(gone) : lost);
+      if (found) looks = setTimeout(ask, look);
+    };
     if (stop?.aborted) stopped();
     stop?.addEventListener('abort', stopped, { once: true });
     moved();
@@ -466,9 +484,11 @@ export async function answerTo(send, headers, { again = false, still = null, sto
       const res = await send(headers, { signal: go.signal, moved });
       return { res, answer: await res.json().catch((err) => { if (quiet) throw err; return {}; }) };
     } catch (err) {
+      if (was) return was;
       if (!quiet) throw err;
       if (left <= 1) throw new TypeError('No answer came.', { cause: err });
     } finally {
+      go.abort();   // what is still being asked about it means nothing now
       settled();
       stop?.removeEventListener('abort', stopped);
     }
@@ -483,12 +503,19 @@ export async function answerTo(send, headers, { again = false, still = null, sto
  * one kept and free too (outside hunt, 18 Dec 2026). Turned away for the check in the end, the answer is `full` and
  * `robot`, so the box offers the reels that are ready instead, as for a full day, and says why in ROBOT_SAYS.
  * `wanted` is told true while the check waits for a tick, and false once it has it (RobotCheck).
+ * `size` is how many letters go with a photo or a document, which is given longer (photoLost), and asked about meanwhile.
  * `asked` is what is sent (before it is made a string, where it has notes: alike), for it to say which press it is (pressOf), so that one whose answer is lost is not made twice.
  */
-export async function throughDoor(send, { check = null, kept = false, asked = null, wanted = null, still = null, stop = null, lost = ANSWER_LOST_MS } = {}) {
+export async function throughDoor(send, { check = null, kept = false, asked = null, wanted = null, still = null, stop = null, size = 0 } = {}) {
   const press = asked ? await pressOf(`${placeHeaders()['x-reel-place']} ${alike(asked)}`) : null;
+  // a photo is long on its way, and a press that got there can be asked about in a moment
+  const found = async () => {
+    const { ok, status, answer } = await reach('/try?pressed', { cache: 'no-store', headers: { ...placeHeaders(), 'x-reel-press': press.word } });
+    return ok && answer?.watch ? { res: { ok, status }, answer } : null;
+  };
+  const waits = { again: Boolean(press), still, stop, ...(size ? { lost: photoLost(size), ...(press ? { found } : {}) } : {}) };
   const ask = async (headers) => {
-    const { res, answer } = await answerTo(send, press ? { ...headers, 'x-reel-press': press.word } : headers, { again: Boolean(press), still, stop, lost }).catch((err) => {
+    const { res, answer } = await answerTo(send, press ? { ...headers, 'x-reel-press': press.word } : headers, waits).catch((err) => {
       if (err instanceof TypeError) check?.again?.({ sure: true });   // it never got out: nor did the check that was asked for beside it
       throw err;
     });

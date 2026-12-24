@@ -1865,9 +1865,10 @@ time and a button under them, Make my reel (Make my next reel beside a reel).
   browser button sends no such word, so its presses are each a reel, as before. A reel kept ready is one reel for one press too (`as` in `Reels.adopt`): it was a copy more each time, and one
   whose answer was lost was in nobody's Your reels.
 - **When no answer comes** (24 Dec 2026). At the edge of a mast what is sent gets there, its answer never comes back, and nothing tells the phone so: "One
-  moment." stood for as long as anybody looked. So a press that has heard nothing for ten seconds says "Still trying. Nothing is lost.", and after twenty (a
-  photo a minute, as its last piece may be long on its way) it is sent again, three times in all, as the same press; then it says that Pixel Reel could not be
-  reached (`answerTo` in `site/js/door.js`). A robot check asked for with no signal goes nowhere, and Cloudflare waits half a minute to say so, which the next
+  moment." stood for as long as anybody looked. So a press that has heard nothing for ten seconds says "Still trying. Nothing is lost.", and after twenty
+  it is sent again, three times in all, as the same press; then it says that Pixel Reel could not be reached (`answerTo` in `site/js/door.js`). A photo is
+  asked about every twenty seconds instead (`GET /try?pressed`), so one whose answer was lost gives its reel without being sent again; and it is only sent again once nothing has moved for
+  a minute, and a second more for every 2 KB of it once the browser has let go of the last piece, as a slow line is long carrying what the browser has let go of (`photoLost`). A robot check asked for with no signal goes nowhere, and Cloudflare waits half a minute to say so, which the next
   press then waited for with full signal back. It is asked for afresh as the browser says it is online, at the next press, and after a press that never got out (`RobotCheck.again`).
 - **How much drawing.** Nobody chooses, and nothing is drawn while a visitor waits
   (docs/bank.md, "When the bank has no picture"). Drawing: Low, Medium

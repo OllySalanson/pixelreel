@@ -27,7 +27,7 @@ import { createFacebook, PENDING_COOKIE, tripCookie } from '../service/ways.mjs'
 import { doorReel, privacyDoor, SITE_PAGES, SITE_POLICY, sitePage, sitePolicy } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { STARTERS } from '../service/front.mjs';
-import { answerTo, ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, DOOR_LOST_SAYS, ELSEWHERE_SAYS, keepLast, LAST, leftHere, numberIn, offerSays, panelSays, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, sayPlans, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor } from '../site/js/door.js';
+import { answerTo, ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, DOOR_LOST_SAYS, ELSEWHERE_SAYS, keepLast, LAST, leftHere, numberIn, offerSays, panelSays, photoLost, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, sayPlans, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor } from '../site/js/door.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 import { KEPT_BEFORE, OUT_ELSEWHERE } from '../site/js/stored.js';
 import { FORGOTTEN, TAB_WORDS_AT, WORDS_FORGOTTEN } from '../site/js/unsent.js';
@@ -2171,6 +2171,28 @@ describe('a page asking through the front door', () => {
     const stop = new AbortController(), waits = (headers, { signal }) => new Promise((done, failed) => { signal.addEventListener('abort', () => failed(new DOMException('stopped', 'AbortError'))); });
     setTimeout(() => stop.abort(), 10);
     await assert.rejects(answerTo(waits, {}, { again: true, lost: 5000, stop: stop.signal }), { name: 'AbortError' });
+  });
+
+  // at 4 KB a second the browser had let go of a photo's last piece a minute and a half before the line had carried it: cut off, and sent again from nothing, it never got there (24 Dec 2026)
+  it('gives a photo as long as a slow line needs, and asks what became of it meanwhile', async () => {
+    assert.deepEqual([photoLost(500_000)(false), photoLost(500_000)(true)], [60_000, 310_000], 'a minute with nothing moving, and a second more for each 2 KB once the browser has let go of it all');
+    const later = (ms, give) => (headers, { signal, moved }) => new Promise((done, failed) => {
+      signal.addEventListener('abort', () => failed(new DOMException('stopped', 'AbortError')));
+      moved(true);
+      setTimeout(() => done(give()), ms);
+    });
+    let goes = 0, looked = 0;
+    const answer = () => Response.json({ watch: '/r/c' }), given = { again: true, slow: 5, look: 15, lost: (gone) => (gone ? 400 : 5) };
+    const send = (ms) => (...all) => { goes += 1; return later(ms, answer)(...all); };
+    assert.deepEqual((await answerTo(send(80), {}, { ...given, found: async () => { looked += 1; return null; } })).answer, { watch: '/r/c' });
+    assert.equal(goes, 1, 'not begun yet, it is left to come');
+    assert.ok(looked >= 2, `asked about ${looked} times`);
+    goes = 0;
+    const began = Date.now(), its = await answerTo(send(5000), {}, { ...given, found: async () => ({ res: { ok: true, status: 200 }, answer: { watch: '/r/d' } }) });
+    assert.deepEqual([its.answer, its.res.ok, goes], [{ watch: '/r/d' }, true, 1], 'its answer lost, its reel is given and nothing is sent again');
+    assert.ok(Date.now() - began < 1000);
+    await assert.rejects(answerTo((headers, { signal }) => new Promise((done, failed) => { signal.addEventListener('abort', () => failed(new DOMException('stopped', 'AbortError'))); }), {},
+      { ...given, found: async () => { throw new TypeError('no line'); } }), (err) => err instanceof TypeError, 'and with nothing moving at all, it says so');
   });
 
   // told to check the internet and try again, somebody did, with full signal, and waited 27 seconds to be told that it did not work (24 Dec 2026)
