@@ -8974,6 +8974,30 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 
 ### Version 436
 
+- **Who to ring, before a reel nobody has checked.** Over a reel about somebody's health, money, rights or safety, in the place of the line that says
+  what a reel is: what to do, then each number to ring, from the first second of the wait ([service.md](../service.md), "Who to ring"). Nothing more is
+  pressed: Play is one press, as before, and an ordinary question's page is as it was.
+- **A sentence, then each number as a key with its reason beside it.** It was first a sentence with the numbers in it, and on a phone "999 in danger,
+  101 if not" broke over three lines round its keys.
+- **A helpline that is shut says so, and when it opens.** National Debtline was shut from 12:30 on Christmas Eve until 4 January.
+- **Beside the red "Call 999 now" there is nothing.** Under it "Nobody has checked this reel yet." made people with a pain in the chest doubt the 999.
+- Shown to eight fresh readers each, at four in the morning on a phone, with today's page in the running and a pair the same as a trap. A child of four
+  lost: eight of eight chose it over today's, and over the numbers in a sentence. A letter about bailiffs: the same. A pain in the chest: the red box
+  alone. Asked what they would do next, all sixteen knew who to ring from this page, and none from today's; how sure they were, of 5, went from 1.0 to
+  4.9 for the child and from 2.0 to 4.0 for the letter.
+- On a phone 664 tall the small keys at the player's foot are under the screen's edge while the line is there. The big Play is on it, and a press on the
+  picture pauses.
+
+| On a phone, for a lost child, a letter about bailiffs and a pain in the chest. The cartoons are stand-ins, of other things. |
+| --- |
+| ![Six phone pictures, before and after. After: over the player, Ring the police now. Don't wait. Then two white keys, 999 in danger and 101 if not. Over a letter's reel: Ask National Debtline, free. 0808 808 4000 on a white key, Shut now. Opens 9am today, and Nobody has checked this reel yet. For a pain in the chest, the red box alone: Call 999 or go to A&E now](log/v436-who-to-ring-phone.jpg) |
+
+| On a laptop |
+| --- |
+| ![Two laptop pictures. Before: nothing over the player. After: Ask National Debtline, free, the number on a white key, and Shut now. Opens 9am today, in one row](log/v436-who-to-ring-laptop.jpg) |
+
+### Version 437
+
 - **Both sides of a letter go in the box.** A second photo took the place of the first, so a reel of a letter was made from half of it, and nobody could give
   the whole. Now up to four photos go in together, chosen at once or one after another, and are read as one letter, in that order. After the first the box
   says "Photo added. More pages? Add them too.", and then "2 photos added, read together as pages 1 and 2." Its X takes them all out. A fifth is named as
@@ -8982,4 +9006,4 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 
 | The two sides of a letter, put in one after the other, on a phone and a laptop: before, then now |
 | --- |
-| ![Two pictures each of a phone and a laptop. Before: a chip that says Photo, and under the box, One photo or document for a reel. This one took the place of the first. Now: a chip that says 2 photos, and 2 photos added, read together as pages 1 and 2](log/v436-both-sides.jpg) |
+| ![Two pictures each of a phone and a laptop. Before: a chip that says Photo, and under the box, One photo or document for a reel. This one took the place of the first. Now: a chip that says 2 photos, and 2 photos added, read together as pages 1 and 2](log/v437-both-sides.jpg) |

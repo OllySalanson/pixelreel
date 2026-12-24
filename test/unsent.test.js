@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { beforeEach, describe, it } from 'node:test';
-import { askedHere, keepFileKind, keepSaid, keepWanted, readNotes, saidFor, sentFirst, settleAsked, writeNotes } from '../site/js/notes.js';
+import { askedHere, helpHere, keepFileKind, keepHelp, keepSaid, keepWanted, readNotes, saidFor, sentFirst, settleAsked, writeNotes } from '../site/js/notes.js';
 import { keepTogether } from '../site/js/together.js';
 import { claimWords, dropOldWords, FORGOTTEN, forgetWords, keepWords, onForgotten, TAB_WORDS_AT, WORDS_AT, WORDS_FORGOTTEN, WORDS_KEEP_MS, wordsAt } from '../site/js/unsent.js';
 
@@ -66,6 +66,17 @@ describe('words typed and never sent', () => {
     assert.deepEqual([readNotes(device, 'make'), askedHere(device, 'other'), saidFor(tab, device, 'other')], [[], false, '']);
   });
 
+  it('take who to ring about them too, which was kept for their reel in its own tab', () => {
+    const help = { says: 'Ask National Debtline, free. {0808 808 4000}', page: null, unchecked: true };
+    keepHelp(tab, 'mine', help);
+    assert.deepEqual([helpHere(tab, 'mine'), helpHere(tab, 'other'), helpHere(null, 'mine')], [help, null, null]);
+    forgetWords(device, { tab, now: NOW });
+    assert.equal(helpHere(tab, 'mine'), null);
+    keepHelp(tab, 'mine', help);
+    keepHelp(tab, 'next', undefined);
+    assert.equal(helpHere(tab, 'mine'), null, 'nor kept once the next is asked for');
+  });
+
   it('go with the account they were typed under, as another signs in over it, and a question typed before signing in is still there to make', async () => {
     const answers = (of) => async () => Response.json({ of, reels: [], gone: [] });
     writeNotes(device, 'make', [SECRET]);
@@ -117,6 +128,7 @@ describe('words typed and never sent', () => {
     }
     assert.match(readFileSync(new URL('door.js', at), 'utf8'), /mark\(false\);\n\s+forgetWords\(\);/, 'signing out, and closing the account');
     assert.match(readFileSync(new URL('../service/site.mjs', import.meta.url), 'utf8'), /<textarea class="mynotes-box" id="mynotes-box" rows="1" autocomplete="off"/, 'a page gone back to had them in the box again');
+    assert.match(readFileSync(new URL('../service/site.mjs', import.meta.url), 'utf8'), /<form class="mynotes-add" id="mynotes-add" autocomplete="off">/, 'and in Safari, which looks only at the form');
   });
 
   it('never stop a page in a browser that keeps nothing', () => {

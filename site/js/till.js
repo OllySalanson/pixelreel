@@ -17,6 +17,8 @@ export const TILL_SAYS = {
   late: 'Change your card first.',
   changed: 'That price has changed. This is the new one.',
   refused: 'Your bank said no to that card. Nothing was taken.',
+  sure: 'Tick the box first. No box? Load this page again.',
+  old: 'That sum was from a while ago. Here is today\'s.',
   none: 'You are not paying for anything.',
   lost: 'Sorry, that did not work. Try again in a minute.'
 };
@@ -67,11 +69,45 @@ export function factsOf(plan, pay = null, { now = Date.now(), zone = pay?.zone }
   return [
     `${reelsSay(plan.reels)} every month.`,
     ...(plan.own ? OWN_FACTS : []),
-    pay ? `${plan.price} today, less what is left of this month's ${pay.price}. Then ${plan.price} a month.` : `${plan.price} today. Then ${plan.price} a month, from ${daySays(monthOn(now), zone)}.`,
-    pay ? 'It is taken from the card you pay with now.' : 'You pay on the next page, with Stripe.',
+    pay ? `You pay ${plan.price} today, less what is left of this month's ${pay.price}.` : `${plan.price} today. Then ${plan.price} a month, from ${daySays(monthOn(now), zone)}.`,
+    ...(pay ? [] : ['You pay on the next page, with Stripe.']),   // moving up is paid there and then: its tick says from which card (sureSays)
     'Stop any time, in one press. You keep the month you paid for.',
     'Changed your mind? Email us in the first 14 days and you get it all back.'
   ];
+}
+
+/**
+ * What the tick on the step to a dearer `plan` says yes to: [the words, the card]. `today` is what is taken now, where that is not a whole
+ * month's price, and `card` the last four numbers of the card it is taken from, which may not be known (Till.sum).
+ */
+export const sureSays = (plan, { today = null, card = null } = {}) => [
+  today && today !== plan.price ? `Yes, move me to ${plan.name}: ${today} today, then ${plan.price} a month` : `Yes, move me to ${plan.name}, ${plan.price} a month`,
+  card ? `From your card ending ${card}` : 'From the card you pay with now'
+];
+
+/** How long the step to a dearer plan waits to hear what today takes, and what it says when it does not come. */
+const SUM_MS = 10_000, UNSUMMED = 'Today\'s sum did not come. Press Pay to ask for it again.';
+
+/** How many presses on nothing are too many, and how long with no press at all before they are forgotten. */
+const LOST = 3, QUIET_MS = 10_000;
+
+/**
+ * Tells somebody who means their presses from a small hand, or a pocket, pressing all over: `press(nothing)` is each press, on
+ * `nothing` or on a key, and `says()` why the tick cannot be ticked now, '' where it can. Three on nothing, and it rests for ten seconds with
+ * no press at all; the second time, until the page is loaded again. A tick alone was not enough: a child of two moved her mother up a
+ * plan in two taps, and a hand like hers finds a tick, and then Pay, within half an hour. With this it did in none of 5000 goes of an hour each, and
+ * a hand that stops and starts, the worst there is, in 5 of 1000 (24 Dec 2026).
+ */
+export function restless(now = () => Date.now()) {
+  let lost = 0, last = 0, times = 0;
+  return {
+    press(nothing) {
+      if (now() - last >= QUIET_MS) lost = 0;
+      if (nothing && ++lost === LOST) times++;
+      last = now();
+    },
+    says: () => (times > 1 ? 'Load this page again, then tick the box.' : lost >= LOST && now() - last < QUIET_MS ? 'Wait 10 seconds, then tick the box.' : '')
+  };
 }
 
 /** What a visitor may pay for, and what they do pay (Till.shown): null where it could not be asked. */
@@ -211,8 +247,8 @@ const CHOSEN = 'pixelreel-plan', CHOSEN_MS = 30 * 60_000;
 /** Wakes the plans page (plansHtml, service/member.mjs). `door` is the front door (startDoor, door.js), for somebody who has to sign in first. */
 export function startPlans(door) {
   const $ = (id) => document.getElementById(id), pick = $('plans-pick'), says = $('plans-says'), step = $('till-pay'), go = $('till-go'), change = $('till-change'), account = $('plans-you'), card = $('plans-card');
-  const cards = [...pick.querySelectorAll('[data-plan]')];
-  let shown = null, chosen = null, from = null;
+  const cards = [...pick.querySelectorAll('[data-plan]')], move = $('till-move'), sure = $('till-sure'), hand = restless();
+  let shown = null, chosen = null, from = null, sum = {};
 
   const paint = (now) => {
     shown = now;
@@ -243,6 +279,34 @@ export function startPlans(door) {
   /** Has the step's gold key be Pay, or, where the card they pay with was `refused`, Change card. */
   const payable = (refused = false) => { go.classList.toggle('btn-gold', !refused); go.classList.toggle('btn-paper', refused); change.hidden = !refused; };
 
+  /** What they pay now, which a dearer plan takes the place of: null for a first plan, or one after another has ended. */
+  const paysNow = () => (shown.pay && shown.pay.state !== 'over' ? shown.pay : null);
+
+  /** Has Pay wait for the tick, on the step that has one. It can still be pressed, and says what it waits for. */
+  const waits = () => go.setAttribute('aria-disabled', String(!move.hidden && !sure.checked));
+
+  /**
+   * On the step to a dearer plan, asks for the tick Pay waits for, with what is taken today and from which card once the service has
+   * asked (Till.sum): nothing can be ticked before that is there, and with no sum there is no paying. The first plan has none, as Stripe's page comes between.
+   */
+  const askSure = async (plan) => {
+    sum = {};
+    sure.checked = false;
+    sure.disabled = true;
+    move.hidden = !(plan && paysNow());
+    waits();
+    if (move.hidden) return;
+    [$('till-sure-says').textContent] = sureSays(plan);
+    $('till-sure-card').textContent = 'One moment.';
+    const said = await fetch('/account/plan/sum', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders() }, body: JSON.stringify({ plan: plan.id }), signal: AbortSignal.timeout(SUM_MS) })
+      .then((res) => (res.ok ? res.json() : {}), () => ({}));
+    if (chosen !== plan) return;
+    sum = said;
+    if (!sum.today) { $('till-sure-card').textContent = UNSUMMED; return; }
+    [$('till-sure-says').textContent, $('till-sure-card').textContent] = sureSays(plan, sum);
+    sure.disabled = false;
+  };
+
   /** Shows the step before paying for `plan`, or, for none, the plans again. */
   const choose = (plan) => {
     chosen = plan;
@@ -250,11 +314,12 @@ export function startPlans(door) {
     pick.hidden = Boolean(plan);
     step.hidden = !plan;
     $('till-says').textContent = '';
-    if (!plan) { from?.focus(); return; }
+    if (!plan) { askSure(null); from?.focus(); return; }
     $('till-title').textContent = `${plan.name}: ${plan.price} a month`;
-    $('till-facts').replaceChildren(...factsOf(plan, shown.pay ?? null).map((line) => Object.assign(document.createElement('li'), { textContent: line })));
+    $('till-facts').replaceChildren(...factsOf(plan, paysNow()).map((line) => Object.assign(document.createElement('li'), { textContent: line })));
     if ($('till-seller')) $('till-seller').textContent = `Sold by ${shown.seller.name}. ${shown.seller.email}`;   // else the way to who that is, in the terms
     go.textContent = `Pay ${plan.price} a month`;
+    askSure(plan);
     $('till-title').focus();   // for a screen reader to begin at, and the keyboard to go on from
   };
   // signed in, or their address checked, since: on with the plan they chose
@@ -289,10 +354,28 @@ export function startPlans(door) {
     choose(plan ?? null);
     (plan ? $('till-says') : says).textContent = answer.error;
   });
-  go.addEventListener('click', () => press('start', { plan: chosen.id, amount: chosen.amount, currency: chosen.currency }, (answer) => {
-    if (answer.go) mention('shop', { step: 'stripe' });
-    location.assign(answer.go ?? '/#paid=yes');
-  }));
+  document.addEventListener('pointerup', (e) => {
+    hand.press(!e.target.closest?.('a, button, input, label, summary'));
+    if (hand.says() && sure.checked) { sure.checked = false; waits(); }
+  });
+  sure.addEventListener('change', () => {
+    const says = sure.checked ? hand.says() : '';
+    if (says) sure.checked = false;
+    $('till-says').textContent = says;
+    waits();
+  });
+  go.addEventListener('click', () => {
+    if (!move.hidden && !sure.checked) {
+      if ($('till-sure-card').textContent === UNSUMMED) { askSure(chosen); return; }
+      $('till-says').textContent = 'Tick the box first.';
+      sure.focus();
+      return;
+    }
+    press('start', { plan: chosen.id, amount: chosen.amount, currency: chosen.currency, ...(move.hidden ? {} : { sure: true, at: sum.at }) }, (answer) => {
+      if (answer.go) mention('shop', { step: 'stripe' });
+      location.assign(answer.go ?? '/#paid=yes');
+    });
+  });
   change.addEventListener('click', () => press('card', { change: true }, (answer) => location.assign(answer.go)));
   const pressOver = tillKeys(pick, says);
   card.addEventListener('click', () => pressOver('card', {}, (answer) => location.assign(answer.go)));

@@ -8,18 +8,21 @@ import { AT_A_TIME, together } from '../site/js/together.js';
 /** The longest message read with reels in it (AT_A_TIME of them, each with the longest title, name and key there may be). */
 export const REELS_BYTES = 64 * 1024;
 
+/** A mark that says only whether two lists, or a list and somebody signed in, are one account's. */
+export const whoseMark = (id) => createHash('sha256').update(`reels ${id}`).digest('hex').slice(0, 16);
+
 export class AccountReels {
   constructor({ db }) {
     this.db = db;
   }
 
-  /** Account `id`'s reels, as its devices are told them: { of, reels, gone }, `of` a mark that says only whether two are one account's. */
+  /** Account `id`'s reels, as its devices are told them: { of, reels, gone }, `of` whose they are (whoseMark). */
   async of(id) {
     return this.#said(id, (await this.db.get(`reels/${id}`))?.data);
   }
 
   #said(id, data) {
-    return { of: createHash('sha256').update(`reels ${id}`).digest('hex').slice(0, 16), reels: data?.reels ?? [], gone: data?.gone ?? [] };
+    return { of: whoseMark(id), reels: data?.reels ?? [], gone: data?.gone ?? [] };
   }
 
   /** Has account `id`'s list take in what a device `given` knows: { reels, gone }. Gives it as it then is. */

@@ -21,7 +21,8 @@ const TAKES = {
   'GET subscriptions/:id': ['expand*'],
   'POST subscriptions/:id': [
     'cancel_at_period_end', 'proration_behavior', 'payment_behavior', 'billing_cycle_anchor[type]', 'metadata*', 'items[0][id]', 'items[0][quantity]',
-    ...['currency', 'unit_amount', 'tax_behavior', 'product'].map((name) => `items[0][price_data][${name}]`), 'items[0][price_data][recurring][interval]'
+    ...['currency', 'unit_amount', 'tax_behavior', 'product'].map((name) => `items[0][price_data][${name}]`), 'items[0][price_data][recurring][interval]',
+    'add_invoice_items[0][quantity]', ...['currency', 'unit_amount', 'tax_behavior', 'product'].map((name) => `add_invoice_items[0][price_data][${name}]`)
   ],
   'DELETE subscriptions/:id': [],
   'POST billing_portal/sessions': ['customer', 'return_url', 'flow_data[type]', 'flow_data[after_completion][type]', 'flow_data[after_completion][redirect][return_url]'],
@@ -75,8 +76,14 @@ export function pretendStripe({ secret = 'whsec_pretend', now = () => Date.now()
     return invoice;
   };
   const priceOf = (data) => ({ id: id('price'), object: 'price', currency: data.currency, unit_amount: Number(data.unit_amount), product: data.product, recurring: { interval: data.recurring.interval, interval_count: 1 } });
-  const shown = (sub, expand = []) => ({ ...structuredClone(sub), latest_invoice: Object.values(expand).includes('latest_invoice') ? structuredClone(it.invoices.get(sub.latest_invoice)) : sub.latest_invoice });
-
+  const LAST = { pays: '4242', refused: '0002' };   // as Stripe's own practice cards end
+  const cardOf = (customer) => { const { card } = it.customers.get(customer); return { id: `pm_${card}`, object: 'payment_method', type: 'card', card: { brand: 'visa', last4: LAST[card] } }; };
+  const shown = (sub, expand = []) => {
+    const all = Object.values(expand), said = structuredClone(sub);
+    if (all.includes('latest_invoice')) said.latest_invoice = structuredClone(it.invoices.get(sub.latest_invoice));
+    if (all.includes('default_payment_method')) said.default_payment_method = cardOf(sub.customer);
+    return said;
+  };
   /** What a request does, once its fields are known to be right: { status, body }. */
   function answer(what, about, given) {
     if (what === 'POST products') {
@@ -130,9 +137,9 @@ export function pretendStripe({ secret = 'whsec_pretend', now = () => Date.now()
       const item = found.items.data[0], price = priceOf(given.items[0].price_data);
       if (given.items[0].id !== item.id) return refusal(400, 'invalid_request_error', 'resource_missing', 'No such subscription item');
       if (price.currency !== found.currency) return refusal(400, 'invalid_request_error', null, 'The price\'s currency does not match the subscription\'s.');
-      // what is left of the month paid for is taken off the new one, which begins now
-      const left = Math.max(0, item.current_period_end - seconds()) / (item.current_period_end - item.current_period_start);
-      const due = price.unit_amount - Math.round(item.price.unit_amount * left);
+      // a new month from now at the new price, and the lines asked for beside it: what is left of the old one is ours to take off
+      if (given.proration_behavior !== 'none' || given.billing_cycle_anchor?.type !== 'now') return refusal(400, 'invalid_request_error', null, 'The stand-in moves a price only from now, with nothing worked out for it.');
+      const due = price.unit_amount + Object.values(given.add_invoice_items ?? {}).reduce((sum, line) => sum + Number(line.price_data.unit_amount) * Number(line.quantity), 0);
       if (!charge(found.customer, due, found.currency, 'subscription_update')) return refusal(402, 'card_error', 'card_declined', 'Your card was declined.', { decline_code: 'generic_decline' });
       Object.assign(item, { price, current_period_start: seconds(), current_period_end: monthOn(seconds()) });
       const invoice = invoiceOf(found, due, 'paid', 'subscription_update');

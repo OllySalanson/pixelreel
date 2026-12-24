@@ -175,6 +175,19 @@ export function keepSaid(tab, id, notes) {
   try { tab.setItem(SAID, JSON.stringify({ id, notes })); } catch { /* a browser that keeps nothing: the panel says it without them */ }
 }
 
+/** And who to ring about it, as the service answered the press (`help`, helpOf in service/official.mjs; or none): its page says so from its first moment. */
+export function keepHelp(tab, id, help) {
+  try { if (help) tab.setItem(TAB_WORDS_AT.help, JSON.stringify({ id, help })); else tab.removeItem(TAB_WORDS_AT.help); } catch { /* the page is told in a moment */ }
+}
+
+/** What keepHelp kept for reel `id` in this tab, or null. */
+export function helpHere(tab, id) {
+  try {
+    const kept = JSON.parse(tab?.getItem(TAB_WORDS_AT.help) ?? 'null');
+    return kept?.id === id && kept.help ? kept.help : null;
+  } catch { return null; }
+}
+
 /** What reel `id` was asked, for the panel beside it while it is made: from this tab, else as the home page's box kept it; or '' as askedFor is. */
 export function saidFor(tab, storage, id) {
   let said;
@@ -1171,6 +1184,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       if (trying) rememberTried(storage, notes, [...trying.querySelectorAll('button[data-try-note]')].map(asks));
       noteUrgent(tab, answer.id, kind);
       keepSaid(tab, answer.id, notes);
+      keepHelp(tab, answer.id, answer.help);
       // what it was made from leaves the box, and is not there if this page is come back to; on the home page it waits
       // to one side until its reel is made, to come back if it is not (settleAsked)
       // (and what was put aside for a thing to try, which is the visitor's own: it is in the box when they come back)
