@@ -1127,6 +1127,7 @@ html[data-paper="night"] .letter-title { color: #25272c; }
 .yours .poster { --foot: 0.6rem; --side: 0.7rem; }
 .yours .poster-title { margin-top: 0.6rem; font-size: 1.0625rem; }
 .yours .poster-meta { padding-top: 0.35rem; }
+.yours .poster-kind:empty { display: none; }
 /* the newest, across the whole shelf: on a phone its picture as big as its own page's, and where there is room its name and what it taught beside it */
 .yours .mine-newest { grid-column: 1 / -1; }
 .yours .mine-newest .poster { --foot: 1.1rem; --side: 1.25rem; }
@@ -1140,7 +1141,7 @@ html[data-paper="night"] .letter-title { color: #25272c; }
   .yours .mine-newest .poster-taught { grid-area: 2 / 2; display: block; padding: 0.5rem var(--side) 0; font-size: 1.1875rem; line-height: 1.4; color: var(--cream); text-wrap: balance; }
   .yours .mine-newest .poster-meta { grid-area: 3 / 2; align-self: end; margin-bottom: 1.4rem; }
 }
-/* Rename or delete, on the line of the page's name where there is room, and under it where there is not */
+/* Edit, on the line of the page's name: it shows Rename and Delete under every reel */
 .mine-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1rem; }
 :root:not([data-mine]) .mine-edit { display: none; }
 .yours .mine-keys { margin-top: calc(var(--u) * 1.5); margin-bottom: 1rem; }

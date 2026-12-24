@@ -207,7 +207,7 @@ describe('Your reels', () => {
   it('asks the service only of the reels near the screen, and of the rest as they are come to', async () => {
     // with every reel listed, a page of hundreds would ask of them all and draw each one's picture before one was looked at
     const asked = [];
-    const page = minePage(['mine', 'mine-list', 'mine-said', 'mine-none'], {
+    const page = minePage(['mine', 'mine-list', 'mine-tins', 'mine-said', 'mine-none'], {
       answer: (path) => {
         const reel = path.split('/')[2];
         asked.push(reel);
@@ -221,14 +221,15 @@ describe('Your reels', () => {
       page.near = (poster) => list.querySelectorAll('a').indexOf(poster) < 6;
       startMine();
       await settle();
-      assert.equal(page.shown(list).length, 40, 'every one is listed');
+      const tins = page.elements.get('mine-tins');
+      assert.deepEqual([page.shown(list).length, page.shown(tins).length], [13, 27], 'every one is listed, the newest out and the rest put by');
       assert.deepEqual(asked, [40, 39, 38, 37, 36, 35].map(id), 'and the first few asked about');
       page.near = () => true;
       page.scrolled();
       await settle();
       assert.deepEqual([asked.length, new Set(asked).size], [40, 40], 'each once, as it is come to');
-      assert.equal(page.shown(list).length, 39);
-      assert.ok(!page.shown(list).includes('Reel 20'), 'and one the service says has gone comes off the list then');
+      assert.deepEqual([page.shown(list).length, page.shown(tins).length], [13, 26]);
+      assert.ok(!page.shown(tins).includes('Reel 20'), 'and one the service says has gone comes off the list then');
     } finally {
       page.put();
     }
@@ -281,7 +282,10 @@ function minePage(ids, { answer = null } = {}) {
       get firstChild() { return this.childNodes[0] ?? null; },
       get textContent() { return this.childNodes.map((one) => one.textContent).join(''); },
       set textContent(words) { this.childNodes = words ? [text(words)] : []; },
-      get classList() { return { contains: (cls) => node.className.split(/\s+/).includes(cls) }; },
+      get classList() {
+        const all = () => node.className.split(/\s+/).filter(Boolean);
+        return { contains: (cls) => all().includes(cls), toggle: (cls, on = !all().includes(cls)) => { node.className = [...all().filter((one) => one !== cls), ...(on ? [cls] : [])].join(' '); return on; } };
+      },
       append(...nodes) { for (const one of nodes) { const child = typeof one === 'string' ? text(one) : one; child.parent?.childNodes.splice(child.parent.childNodes.indexOf(child), 1); child.parent = this; this.childNodes.push(child); } },
       replaceChildren(...nodes) { for (const one of this.childNodes) one.parent = null; this.childNodes = []; this.append(...nodes); },
       replaceWith(other) { const at = this.parent.childNodes.indexOf(this); other.parent?.childNodes.splice(other.parent.childNodes.indexOf(other), 1); this.parent.childNodes[at] = other; other.parent = this.parent; this.parent = null; },

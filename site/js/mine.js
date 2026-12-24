@@ -342,7 +342,7 @@ const minePoster = (reel) => reelPoster(reel.id, calledMine(reel), reel.key ? 'M
 /** And as Your reels does: when it came, and whose it is only where it is not theirs; and, on the newest, what it taught (site.css). */
 function shelfPoster(reel) {
   const poster = reelPoster(reel.id, calledMine(reel), reel.key ? '' : 'Sent to you', whenWords(cameOf(reel)));
-  poster.querySelector('.poster-meta').before(Object.assign(document.createElement('span'), { className: 'poster-taught' }));
+  poster.append(Object.assign(document.createElement('span'), { className: 'poster-taught' }));
   return poster;
 }
 
@@ -521,23 +521,23 @@ export function startMine() {
   // a screen reader.
   let shelves = [];   // each list on the page and the reels in it, in order: the shelf, then every tin
   function narrow(tells = false) {
-    if (!finder) return;
     const all = shelves.flatMap(({ items }) => items), reels = all.filter((item) => !item.classList.contains('mine-gone'));
-    if (reels.length >= FIND_FROM) document.documentElement.dataset.many = 'yes';
-    else { delete document.documentElement.dataset.many; findBox.value = ''; }
-    const sought = findBox.value.trim(), finds = sought ? reels.filter((item) => findsReel(item.called, sought)) : [];
+    const many = reels.length >= FIND_FROM;
+    if (many) document.documentElement.dataset.many = 'yes';
+    else { delete document.documentElement.dataset.many; if (findBox) findBox.value = ''; }
+    const sought = findBox?.value.trim() ?? '', finds = sought ? reels.filter((item) => findsReel(item.called, sought)) : [];
     if (sought) list.replaceChildren(...finds.map((item) => ({ item, rank: findRank(item.called, sought) })).sort((a, b) => a.rank - b.rank).map(({ item }) => item));
     else for (const { into, items } of shelves) into.replaceChildren(...items);
     for (const item of all) item.classList.toggle('mine-newest', !sought && item === all[0] && !item.classList.contains('mine-gone'));
     if (tins) tins.hidden = Boolean(sought) || shelves.length < 2;
-    found.hidden = !sought || finds.length > 0;
+    if (found) found.hidden = !sought || finds.length > 0;
     if (tells) said.textContent = sought ? foundWords(finds.length) : '';
   }
   // Rename and Delete stand under every reel once they are asked for, and until they are done with
   edit?.addEventListener('click', () => {
     const on = block.toggleAttribute('data-edit');
     edit.setAttribute('aria-pressed', String(on));
-    edit.textContent = on ? 'Done' : 'Rename or delete';
+    edit.textContent = on ? 'Done' : 'Edit';
   });
   findBox?.addEventListener('input', () => narrow(true));
   finder?.addEventListener('submit', (e) => { e.preventDefault(); list.querySelector('.mine-reel a')?.focus(); });   // Enter goes to the first one found
