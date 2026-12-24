@@ -279,16 +279,16 @@
         "type": "stage",
         "place": "football-ground",
         "things": [
-          {"id": "mate", "is": "woman", "spot": "left", "label": "Team mate", "skin": "deep", "hair": "black", "wears": "sports-kit"},
-          {"id": "you", "is": "man", "spot": "middle", "label": "You", "skin": "light", "hair": "brown", "wears": "sports-kit"}
+          {"id": "mate", "is": "woman", "spot": "far-left", "label": "Team mate", "skin": "deep", "hair": "black", "wears": "sports-kit"},
+          {"id": "you", "is": "man", "spot": "middle", "label": "When it's passed", "skin": "light", "hair": "brown", "wears": "sports-kit"},
+          {"id": "late", "is": "man", "spot": "far-right", "label": "When it lands", "skin": "light", "hair": "brown", "wears": "sports-kit"}
         ],
         "moves": [
-          {"do": "say", "who": "mate", "text": "When it's passed", "cue": "where you are when", "at": 1.1},
           {"do": "mark", "on": "you", "with": "tick", "cue": "when the ball is played", "at": 2.1},
-          {"do": "send", "what": "football", "from": "mate", "to": "you", "cue": "ball is played", "at": 2.3},
-          {"do": "walk", "who": "you", "to": "far-right", "cue": "Not where you are", "at": 3.2},
-          {"do": "say", "who": "you", "text": "Not when it lands", "cue": "when you get it", "at": 4.3},
-          {"do": "mark", "on": "you", "with": "cross", "cue": "you get it", "at": 5.4}
+          {"do": "arrive", "who": "late", "cue": "Not where you are", "at": 3.2},
+          {"do": "send", "what": "football", "from": "mate", "to": "late", "cue": "when you get it", "at": 3.9},
+          {"do": "mark", "on": "late", "with": "cross", "cue": "you get it", "at": 4.6},
+          {"do": "cheer", "who": "mate", "cue": "explain it", "at": 5.3}
         ]
       }
     }
