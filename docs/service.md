@@ -2208,7 +2208,7 @@ plays its reel at once, from the ones kept ready, so it costs nothing (`site/js/
   be true of every one of them. A question new to `TRY_MORE` needs a line there (`test/backchat.test.js`).
 - Only a reel of one of the site's own questions, word for word, is played with (24 Dec 2026): "Which one is you?" while it is made, the bow at
   its end, what the cast say, and two more questions to tap (`isPlayful` in `service/next.mjs`; "Somebody's own trouble", below). Without that the
-  page shows none of them, nor on one with a line changed.
+  page shows none of them, nor on one with a line changed. The bow alone comes back for an ordinary question somebody typed ("The bow, for a question somebody typed", below).
 - **A thing with no question of its own**, or none ready where the visitor is, grumbles about the show instead (`GRUMBLES`),
   from the reel itself: how long it was on, and who was on more. Its mark is "!", not "?". Reelie always has a question, and another when pressed again.
 - **Never a person, and never after a reel about loss, illness, money trouble or the law** (`lightFor` in `service/next.mjs`),
@@ -3996,8 +3996,22 @@ was under the other 77; none was played with and none had nothing. The rules alo
 touch, 9 had who to ring open over them, and the rest the small line. The rules were mended on 298 of the 398; of the last hundred, not read until
 they were done, 44, 14 and 42.
 
-Before Claude's `ordinary` may bring the faces and the bow back to a typed question, have it say so of none of 200 from somebody in trouble that it
+Before Claude's `ordinary` may bring the faces back to a typed question, have it say so of none of 200 from somebody in trouble that it
 has never been tried on, written by somebody else.
+
+**The bow, for a question somebody typed** (`mayBow` in `service/next.mjs`, 24 Dec 2026; `play.bows`). "Why is the sky blue on a clear day" ended on plain
+dark, as everything typed did. Now everybody in it comes back on under the answer, and whoever is sent it has two more questions to tap. That and nothing more:
+no faces, no jokes, nobody answering back. No one word brings it. All of these must say so, and any one of them says no:
+
+- it was typed, alone, short, and *asked* (`ASKED`), with nobody in it at all (`ANYBODY`), none of what is asked of one's own life (`OF_LIFE`: is it normal, does it hurt,
+  how do I leave), and no word that is ever asked in the dark (`DARK`, `HOW_MUCH`: bridges, knives, how deep, how long anybody lasts);
+- it names something known to be light (`LIGHT_THINGS`: an animal, a food, the sky, a game). This is a list of what may, not of what may not: a list of what troubled people say
+  let 9 in 60 of the next list through, and a longer one would only have learnt those nine;
+- its writer filed it under something people wonder about (`WONDERS`), and nothing the reel says is heavy, sad, dangerous or about anybody real (`isLight`);
+- Claude said both what was asked and what the reel says are `ordinary`.
+
+By the plain rules alone, put to lines from somebody in trouble that were written by somebody else and not read here: 0 of 60, then 1 of 60, then 2 of 40 of the hardest kind there is.
+Of 80 ordinary questions 32 have their bow. The rest end plainly, as they did, which loses nobody anything. Count it again on lines nobody here has read before letting any more through.
 
 To change the rules, or what Claude is told, try them on both kinds, trouble and ordinary, and on questions you have not read.
 `PIXELREEL_TRY=1` with a Claude key turns it on; without one, or past 3,000 a day, only the rules look.
