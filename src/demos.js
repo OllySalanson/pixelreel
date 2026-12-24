@@ -249,14 +249,15 @@ export function tosses(t, px, p) {
     const walk = [0]; for (const way of p.tosses[0]) walk.push(walk.at(-1) + (way === 'u' ? 1 : -1));
     // with steps, each tile stands at the height it has come to, so one that goes up is above the one before it, whichever way that went
     const h = Math.min(30, Math.round(each * 1.1)), high = Math.max(...walk), range = high - Math.min(...walk), step = Math.min(30, Math.floor((H - top - 8 - h) / range)), begun = Math.round(top + (H - top - step * range) / 2) + step * high;
+    // the middle first, so it goes behind the tiles and never through a number
+    if (p.steps) for (let x = 8; x < W - 8; x += 6) px.rect(MUTED, x, begun, 3, 1);
+    else for (let r = 0; r < rows; r++) px.rect(EDGE, 8, Math.round(top + tall * (r + 0.5)), W - 16, 1);
     [...p.tosses[0]].slice(0, shown).forEach((way, i) => {
       const x = Math.round(W / 2 - (side * each) / 2 + (i % side) * each), mid = Math.round(top + tall * (Math.floor(i / side) + 0.5)), up = way === 'u', y = p.steps ? begun - step * walk[i + 1] - Math.round(h / 2) : up ? mid - h : mid + 2;
       const str = String(p.from + i);
       px.rect(INK, x + 1, y, each - 2, h); px.rect(up ? BLUE : RED, x + 2, y + 1, each - 4, h - 2); px.rect(up ? '#9fd0f5' : '#e87a72', x + 2, y + 1, each - 4, 2);
       const size = fit(px, str, 16, each - 5, 8); px.text(str, x + each / 2, y + Math.round((h - size) / 2), size, up ? INK : LIGHT, 'center');
     });
-    if (p.steps) for (let x = 8; x < W - 8; x += 6) px.rect(MUTED, x, begun, 3, 1);
-    else for (let r = 0; r < rows; r++) px.rect(EDGE, 8, Math.round(top + tall * (r + 0.5)), W - 16, 1);
   } else {
     const walks = p.tosses.map((s) => { let at = 0; return [...s].map((way) => (at += way === 'u' ? 1 : -1)); }), far = Math.max(4, p.room ? roomAfter(n) : 0, ...walks.flat().map(Math.abs)), each = (H - top) / walks.length;
     walks.forEach((walk, k) => {
