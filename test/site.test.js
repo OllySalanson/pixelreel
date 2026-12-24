@@ -2257,7 +2257,7 @@ describe('the end of a reel, under its picture', () => {
     assert.match(player, /\n {4}const ended = state\.ended \? \(this\.endLine \? this\.lines\.indexOf\(this\.endLine\) : -1\) : null;\n {4}const on = this\.intro \? 0 : ended \?\? /);
     // every line of words is in the one place, and only the one shown is seen, so the room stays the tallest's
     const css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(css, /\n\.reel-words > p \{ grid-area: 1 \/ 1; max-width: none; color: var\(--cream\); visibility: hidden; text-wrap: balance; \}\n\.reel-words > p\.on \{ visibility: visible; \}/);
+    assert.match(css, /\n\.reel-words > p \{ grid-area: 1 \/ 1; max-width: none; color: var\(--cream\); visibility: hidden; text-wrap: balance; overflow-wrap: anywhere; \}\n\.reel-words > p\.on \{ visibility: visible; \}/);
     // balanced, which never adds a line, so that room still holds: "or so." stood alone on a 360 phone (round P1 on a phone);
     // every word Peter says is a paragraph, and wraps as one
     assert.match(css, /\n\.reel\.all-words \.reel-words > p \{ text-wrap: pretty; \}/);

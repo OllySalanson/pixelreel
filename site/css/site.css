@@ -824,8 +824,9 @@ html.reel-filling { overflow: hidden; }
 /* a caption's lines balanced, as a heading's are: a browser's "pretty" keeps only one word off a line of its own, and "or so."
    stood alone under Press Play and Peter will explain. It takes a minute on a 360 phone (round P1 on a phone). Balancing
    never adds a line, so the room kept for the tallest caption still holds. Every word Peter says is a paragraph, not a
-   caption, so it wraps as one */
-.reel-words > p { grid-area: 1 / 1; max-width: none; color: var(--cream); visibility: hidden; text-wrap: balance; }
+   caption, so it wraps as one. They share a cell, so one address too long for its line had every line of the reel off the side
+   of a phone (24 Dec 2026): it breaks where it must, anywhere */
+.reel-words > p { grid-area: 1 / 1; max-width: none; color: var(--cream); visibility: hidden; text-wrap: balance; overflow-wrap: anywhere; }
 .reel-words > p.on { visibility: visible; }
 .reel.all-words .reel-words { font-size: 1.1875rem; line-height: 1.5; }   /* every word Peter says: more of them, so a little smaller */
 .reel.all-words .reel-words > p { text-wrap: pretty; }
@@ -2586,6 +2587,10 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
     .voice { grid-row: span 4; grid-template-rows: subgrid; }
   }
   .voice-kind { font-size: 0.9375rem; }
+  /* no wider than its card, whatever is in it; and the longest name, Claudette, whole in it at the biggest letters spaced widest,
+     where it ran 24 pixels past the edge at 360 and 64 at 320 (24 Dec 2026) */
+  .voice { grid-template-columns: minmax(0, 1fr); }
+  html[data-space="3"] .voice-name { font-size: min(1.5rem, 6.5vw); }
   .voice .btn, .voice-pick { margin-top: 0.6rem; }
   .voice .btn { padding-inline: 0.25rem; font-size: 1rem; }
   .facts { gap: 1.5rem; }
