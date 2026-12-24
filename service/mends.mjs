@@ -60,7 +60,18 @@ export const MENDS = [
     say: "Spiders don't stick because they mostly walk on the dry spokes of the web, not the sticky spiral wound round them." },
   { was: 'Even crossing the sticky spiral, it steps between the glue droplets. Its raised, hairy legs touch as little as possible, so it slips free.',
     say: 'If it must cross the sticky spiral, its hairy legs touch as little as possible. Any glue they meet slides to the hair tips and slips off.',
-    title: 'Glue Slides Off', caption: 'On the sticky spiral, its hairy legs barely touch the glue.' }
+    title: 'Glue Slides Off', caption: 'On the sticky spiral, its hairy legs barely touch the glue.' },
+
+  // why do plane windows have a tiny hole: the air goes through the middle pane, not to it, and that is what leaves the push to the outer one
+  { was: 'Planes have a tiny hole to let cabin pressure reach the middle window pane. It stops pressure building up there.',
+    say: 'The tiny hole lets cabin air through the middle pane, so only the outer pane takes the push. The middle one rests, as a spare.',
+    caption: 'The tiny hole lets the middle pane rest.' },
+  { was: 'Tiny hole sits in that middle pane. Air slips through it, so pressure on both sides stays almost the same.',
+    say: 'The tiny hole sits in that middle pane. Air slips through it, so pressure on both sides stays almost the same.' },
+
+  // why does cling film cling: it holds another layer, or a bowl; the two sides of one sheet do not hold each other through it
+  { was: 'When you pull it, the film stretches very thin. Its two smooth sides then sit close enough to hold each other.',
+    say: 'When you pull it, the film stretches very thin. Two smooth layers of it can then sit close enough to hold each other.' }
 ];
 
 const saidIn = (scene) => String(scene?.say ?? scene?.caption ?? '').trim();

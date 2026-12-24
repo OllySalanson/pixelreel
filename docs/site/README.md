@@ -9089,6 +9089,19 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
   for each voice, and it is there at once for everybody after. Until then it is handed out as it was. A reel somebody has already keeps the voice and the words
   it had (docs/service.md, "A line put right").
 
+- **Five more are drawn**: the tiny hole in a plane window, why a kettle goes quiet, how a key knows its lock, why cling film clings, and why paper cuts hurt so
+  much. They were the plainest left: the kettle's was a red kettle and a yellow figure standing by it, in every scene after the title. The same test of our own, not a
+  survey of visitors, gave every reading of every pair to the drawn one, eight for each, both for telling the answer and for watching.
+- What those readings called weakest was mended before they went in. The knife that sliced a tomato had gone by the time anybody looked, and lies beside it,
+  under "clean cut"; charge on the film was red plus signs, taken for first aid, and is a crackle of small bolts; two wrong pins say "too high" and "too low";
+  air streams through the hole in the window, where dots had only turned up on the far side; and a bubble is seen to swell on the hot base before it climbs.
+- **Three more lines are put right**, as above. The hole lets air through the middle pane, not to it, so that only the outer one takes the push; and one sheet of cling
+  film does not hold its own two sides together, two layers of it hold each other.
+
+| One scene of each of the five: before, then now |
+| --- |
+| ![Five pairs of pictures. ALT](log/v438-five-drawn-answers.jpg) |
+
 ### Version 439
 
 - **Nine more of the questions kept ready have drawn answers**: toothpaste and orange juice, noise-cancelling, printing money, shaken cola, tickling

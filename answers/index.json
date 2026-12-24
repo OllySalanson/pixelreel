@@ -93,6 +93,18 @@
    "That's why compasses misbehave near steel bridges, power lines and iron, and wander off near the pole. Use one away from metal, with a map."
   ]
  },
+ "how-does-a-key-know-its-own-lock": {
+  "from": "401e2dfc435a5ae3",
+  "says": [
+   "It doesn't know at all. A key works because its cuts lift the inside pins to exactly the right height.",
+   "Inside the lock are springy pins stacked in a row. Pushed down, they jam across the cylinder, so it can't turn.",
+   "Slide the right key in, and each tooth lifts its pin, like steps rising to form one flat path for turning.",
+   "When every pin stack lines up level, nothing sticks across the join. Then the cylinder is free to turn.",
+   "A wrong key lifts some pins too high, others too low. One still blocks the join, so it won't turn.",
+   "Each lock is made for one pattern of pin lengths. That pattern is cut into its key, tooth by tooth.",
+   "So a copy must match those heights exactly, not just look similar. That close fit is the whole secret."
+  ]
+ },
  "how-does-a-qr-code-still-work-when-torn": {
   "from": "1245c79128a7a619",
   "says": [
@@ -225,6 +237,40 @@
    "Next time you see a flock at dawn, look for the swapped legs. That steady swapping is the clue they are saving heat."
   ]
  },
+ "why-do-kettles-go-quiet-before-they-boil": {
+  "from": "728ca6e16e3bb38c",
+  "says": [
+   "Kettles go quiet just before boiling because bubbles stop collapsing as they rise. They survive and reach the top.",
+   "At first, only water near the hot base makes bubbles. The water above is cooler, so those bubbles shrink and collapse.",
+   "Each collapse makes a tiny shock in the water, like a little tap. Millions together sound like singing, then rumbling.",
+   "As more water warms, bubbles rise farther before collapsing. Soon almost all the water is near 100 Celsius, or 212 Fahrenheit.",
+   "Then a bubble can rise all the way without collapsing. With far fewer collapses, the noise suddenly drops.",
+   "At a rolling boil, big bubbles burst at the surface and steam escapes. So it gets noisy again, just not in the same way."
+  ]
+ },
+ "why-do-paper-cuts-hurt-so-much": {
+  "from": "16456434960043e3",
+  "says": [
+   "Paper cuts hurt so much because paper tears your skin, rather than slicing it cleanly, and your fingertips are full of nerves.",
+   "Your fingers feel touch especially well. They pack in far more nerve endings than your back or your legs do.",
+   "A knife slides through softly. Paper drags and frays skin, like a tiny saw through a ripe tomato, leaving a ragged tear.",
+   "That ragged tear stays open and exposes the nerves underneath. So even a small movement, or dry air, brushes straight against them.",
+   "And because the cut is shallow, it does not bleed much or seal itself quickly. You keep bending the finger, so it keeps reopening.",
+   "That is why they sting for so long. Press it closed, keep it clean, and let the skin heal without bending it."
+  ]
+ },
+ "why-do-plane-windows-have-a-tiny-hole": {
+  "from": "71dc49b995be282c",
+  "says": [
+   "The tiny hole lets cabin air through the middle pane, so only the outer pane takes the push. The middle one rests, as a spare.",
+   "Each window is really three panes stacked together, with a strong outer pane, a middle pane and an inner pane.",
+   "The tiny hole sits in that middle pane. Air slips through it, so pressure on both sides stays almost the same.",
+   "Outside, the air is thin and pushes weakly. Inside, cabin air pushes hard outward, trying to force the window out.",
+   "So the outer pane takes most of that push. The middle pane waits as a spare if the outer pane cracks.",
+   "The pane nearest you barely holds pressure at all. It is just there to stop the middle pane getting scratched.",
+   "So that dot at the bottom of the window is not damage. It is a vent keeping the panes balanced."
+  ]
+ },
  "why-do-songs-get-stuck-in-your-head": {
   "from": "6f407275db57410e",
   "says": [
@@ -258,6 +304,18 @@
    "That means the jam itself creeps backwards down the road, even though every car in it is heading forwards.",
    "So when you reach it, the driver who braked is long gone, and there's nothing to see.",
    "You can help by leaving a good gap. Then you can ease off gently, and the braking needn't spread."
+  ]
+ },
+ "why-does-cling-film-cling": {
+  "from": "6f867e506e87c2de",
+  "says": [
+   "Cling film clings because tiny electric attractions pull its smooth plastic tight against itself. It's not glue at all.",
+   "When you pull it, the film stretches very thin. Two smooth layers of it can then sit close enough to hold each other.",
+   "All plastic has tiny parts that attract nearby things. When film touches itself, countless tiny pulls add up together.",
+   "Stretching can also leave the surface electrically charged. That charge helps it stick to a clean bowl, or to itself.",
+   "Water, grease or crumbs block those tiny pulls. So on wet or rough surfaces, it soon slips off.",
+   "Because it stretches tight, it follows every curve of the bowl. Pressed down well, it seals air out quite nicely.",
+   "So keep rims clean and dry, and press edges firmly down. Smooth dry contact gives tiny pulls their best chance."
   ]
  },
  "why-does-honey-never-go-off": {
