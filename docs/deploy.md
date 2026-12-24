@@ -275,8 +275,10 @@ processor stops between requests, so a reel begun by somebody who then shut the 
 
 `PIXELREEL_KEEP_AWAKE=1` is what makes that safe (`service/keep-awake.mjs`). While there is work that nobody waits for, the
 service keeps a request open to itself, at `PIXELREEL_URL`: a reel being written, read aloud or filmed, one being kept for the next
-to ask, the voice loading as it starts, what the copy before left, counts to save, any email on its way. Each such request lasts at most 17 seconds, with
-the next begun five seconds in, and the last one ends a second after the work does. So:
+to ask, the voice loading as it starts, what the copy before left, counts to save, any email on its way. The next
+such request is begun five seconds in, and as it comes the one before it ends, so there is one open and no more: each takes the
+place of a visitor, of which the host allows a copy fewer while its processor is busy. Where the next does not come, one lasts 17
+seconds, and the last ends a second after the work does. So:
 
 - **An answer that leaves work behind it** is sent once that request is open, a few hundredths of a second later, and after a
   second at the most whatever happens.
@@ -291,7 +293,7 @@ the next begun five seconds in, and the last one ends a second after the work do
 - **A copy with it off says so as well** to one with it on, so that no reel is lost where both are switched back together (below).
 - **Where the traffic is sent back to a copy** that has not been stopped yet, it finds that out as somebody next begins something, and
   makes reels itself again.
-- **One of its requests lost on the way** changes nothing: those before it are open still, and it asks again a second later, or as soon
+- **One of its requests lost on the way** changes nothing: the one before it is open still, and it asks again a second later, or as soon
   as somebody's request reaches it: a new copy's first may come before the traffic does.
 - **Nothing is held for ever.** Work still going after 20 minutes is let go of, and so is everything 20 minutes after
   anybody last asked the site for anything. The log says so (`keep awake: let go of ...`). It goes on whenever somebody next asks.
