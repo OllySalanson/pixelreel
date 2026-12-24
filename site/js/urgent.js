@@ -8,7 +8,7 @@
 // frightens somebody with a cold, and one too narrow leaves them to the writer, so try any change on both kinds (test/urgent.test.js).
 //
 // It only ever says a line over the box, or over the reel: no reel is stopped or put off by it. Nothing typed is kept, sent or counted for it.
-import { DANGERS, dangerWords } from './danger-words.js';
+import { DANGERS, dangerWords, toldWords } from './danger-words.js';
 import { ANYWHERE, countryOf } from './place.js';
 
 /** The most of what was typed that is looked at: anything longer is something pasted in, to be explained, not somebody telling what is happening. */
@@ -213,6 +213,7 @@ export function urgentWords(kind, place = ANYWHERE) {
   const hospital = HOSPITALS[country] ?? 'the nearest hospital';
   const go = number ? [{ ring: number, says: `Call ${number}` }, ` or go to ${hospital} now.`] : [`Call your emergency number now, or go to ${hospital}.`];
   if (DANGERS.includes(kind)) return dangerWords(kind, place, number);
+  if (/^told/.test(kind)) return toldWords(kind, place, number);
   if (kind === 'unsure') return { first: ['Very ill, or badly hurt?'], then: go };
   if (kind === 'harm') {
     // (no full stop after a number: on a phone it stood on a line of its own)
@@ -234,7 +235,7 @@ export function sayUrgent(holder, kind, place = ANYWHERE) {
   };
   holder.dataset.kind = kind;
   holder.hidden = false;
-  holder.replaceChildren(line(first, 'urgent-first'), line(then, 'urgent-then'));
+  holder.replaceChildren(line(first, 'urgent-first'), ...(then.length ? [line(then, 'urgent-then')] : []));
 }
 
 /** Where a tab keeps, for the page of the reel just asked for, that the line goes over it too: the reel's id and the kind, never a word of what was typed. */

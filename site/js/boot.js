@@ -315,6 +315,32 @@
   darkening.observe(root, { attributes: true, attributeFilter: ['data-darkreader-mode', 'data-darkreader-scheme'] });
   letBe();
 
+  // Get 10, or Join or sign in, pressed before the script that hears it has come. On a slow phone they are drawn twelve seconds before, and the press
+  // did nothing and said nothing (24 Dec 2026). The last one pressed is kept, says One moment. as `waits` has it, and is pressed as that script wakes
+  // (both in onepress.js).
+  let kept = null;
+  addEventListener('click', (e) => {
+    const key = e.target?.closest?.('button[data-choose], button[data-open="account"]');
+    if (!key || key === kept || key.pixelreel) return;
+    kept?.pixelreelPressed();   // another one, pressed before: only one of them is meant
+    kept = key;
+    const says = document.getElementById(key.dataset.choose === undefined ? 'you-out-says' : 'plans-says'), own = [...key.childNodes];
+    if (key.matches('.btn')) {   // one that is a word or two among others blinks instead (site.css): there is no room for more
+      Object.assign(key.style, { width: `${key.offsetWidth}px`, height: `${key.offsetHeight}px` });
+      key.replaceChildren('One moment.');
+    }
+    key.classList.add('is-pressed');
+    if (says) { says.classList.add('sr-only'); says.textContent = 'One moment.'; }
+    key.pixelreelPressed = () => {
+      kept = null;
+      delete key.pixelreelPressed;
+      key.replaceChildren(...own);
+      key.classList.remove('is-pressed');
+      Object.assign(key.style, { width: '', height: '' });
+      if (says) { says.classList.remove('sr-only'); says.textContent = ''; }
+    };
+  });
+
   // Play pressed before the player's script has come. On a slow phone line it is drawn seconds before, and the press did
   // nothing and said nothing (23 Dec 2026). It is kept on its player, which plays as soon as its reel has come (playPressed,
   // player.js), and its big Play says so meanwhile (PRESSED, player.js). The sound is started here, silently, in the press
