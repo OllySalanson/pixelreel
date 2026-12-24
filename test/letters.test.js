@@ -32,7 +32,7 @@ describe('what each email says', () => {
     welcome: letters.welcome({ stops }),
     used: letters.used({ most: 2, back: Date.parse('2027-02-01T00:00:00Z'), plan: { reels: 10, price: '£1' }, stops }),
     paid: letters.paid({ plan: 'Small', taken: '£1', price: '£1', count: 10, next: Date.parse('2027-02-20T10:00:00Z'), refund: Date.parse('2027-02-03T10:00:00Z') }),
-    failed: letters.failed({ plan: 'Small', price: '£1', left: 1, count: 10 }),
+    failed: letters.failed({ plan: 'Small', price: '£1', left: 1, holds: JAN, count: 10 }),
     asks: letters.failed({ plan: 'Small', price: '£1', left: 1, count: 10, asks: true }),
     stopped: letters.stopped({ until: Date.parse('2027-02-20T10:00:00Z') }),
     ended: letters.ended({ plan: 'Small', price: '£1' })
@@ -99,7 +99,8 @@ describe('what each email says', () => {
     assert.match(all.paid.text, /Changed your mind\? Reply to this email by 3\u00a0February and you get it all back\./);
     assert.doesNotMatch(letters.paid({ plan: 'Small', taken: '£1', price: '£1', count: 10, next: JAN }).text, /Changed your mind/, 'the first time only');
     for (const name of ['paid', 'failed', 'stopped', 'ended']) assert.ok(all[name].text.includes('Sold by A Seller. Questions? help@example.org'), name);
-    assert.match(all.failed.text, /You can still make 1 new reel, for a few days\./);
+    assert.match(all.failed.text, /You can still make 1 new reel until 20\u00a0January\./);
+    assert.match(all.asks.text, /You can still make 1 new reel\.\n/, 'and one that has waited since before the day was kept with it says none');
     const asked = letters.failed({ plan: 'Small', price: '£1', left: 0, count: 10, asks: true });
     assert.equal(asked.subject, 'Your bank wants to check it is you');
     assert.match(asked.text, /It has not let us take £1 for Small yet\.\n\nSay yes, and you have 10 more to make\.\n/, 'and nobody is told to change a card that is right');
