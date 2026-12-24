@@ -85,6 +85,19 @@ describe('a wish typed in the box', () => {
       assert.deepEqual(wish(note), {}, note);
   });
 
+  it('is heard with why, or who it is for, after it', () => {
+    // "explain council tax in Arabic please, my mum does not read English" came in English, and said nothing of Arabic (24 Dec 2026)
+    for (const note of ['explain council tax in Arabic please, my mum does not read English', 'Explain council tax in Urdu for my dad', 'can you explain this bill in Polish please as my nan cannot read English', 'tell me about the bin rules in Arabic, she does not speak English']) assert.deepEqual(wish(note), { cannot: 'language' }, note);
+    for (const note of ['explain council tax in French please, my mum does not read English', 'Explain council tax in French for my mum', 'explain council tax in French so my mum can follow it']) assert.deepEqual(wish(note), { language: 'french' }, note);
+    for (const note of ['In French, please help', 'my mum got a letter in French please, she does not read it', 'explain the verbs in French please, my teacher is off', 'explain how to order food in French for my holiday', 'Why do people queue in France for bread']) assert.deepEqual(wish(note), {}, note);
+  });
+
+  it('that nobody may have made says nothing where it could not be met', () => {
+    const only = (note) => wishIn({ kind: 'notes', notes: [note] }, { languages: [], narrators });
+    for (const note of ['how do planes fly in french', 'How do planes fly (French)']) assert.deepEqual(only(note), {}, note);
+    assert.deepEqual(only('Explain my letter in French please'), { cannot: 'language' }, 'plainly asked for');
+  });
+
   it('is never looked for in a letter or a link', () => {
     assert.deepEqual(wish('https://example.com/how-to-ask-in-french'), {});
     assert.deepEqual(wish('Dear Sir,\nPlease reply in French.\nYours, the Mairie'), {});
