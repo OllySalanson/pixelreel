@@ -4014,6 +4014,12 @@ Christmas hours, and now and then besides. A page that turns scripts away cannot
    that is. A first scene that says to ring 999 makes the page say so too. It may make what is said
    more urgent, never less.
 
+**Never a page that is about something else.** "Why do prices end in 99?" had Citizens Advice's page on debt under it as the official one, since its
+writer had filed it under money. So a whole subject's page (`GENERAL`) stands only where it can be about what was asked: never under a question asked out of
+wonder, nor under one that is only filed under money. A word that means two things names nobody till the rest says which: a tablet with a screen
+is no medicine, and a parcel that has not come is no missing person. And an entry named by a word said in passing goes, once the reel is filed under what costs nobody anything
+and says none of it (`passing`). A new word goes past `test/official.test.js` first, with an ordinary question that has it.
+
 What it is about is kept in the reel's status, twice (`helpKept`), as what somebody typed is theirs: `help`, by what was typed and by the
 reel, for whoever made it, and `reads`, by the reel alone, for anybody else. A friend sent a reel about boiled eggs is never told that its
 asker's husband hits them. `helpOf` and `helpSent` make of the two what the page says ({ `says`, `page`, `unchecked` }), for the place the
