@@ -1,14 +1,20 @@
 # Somebody followed, or next door to a child being hit, is heard
 
-- **What changed, in a line.** Then why: what somebody met before, and how it was seen.
+- **"Being followed by a car what do i do" and "the child next door is always screaming and being hit" have who to ring over them.** Neither had anything. A child was a child to the plain rules only where they were mine, or in my class, and somebody was followed only where they said who by.
+- **Next door is heard by three things, in any order:** somebody near by, or what whoever is typing says they hear or see; a child, somebody old or anybody else; and a sign of being hurt or left. A child there has Childline and the NSPCC, somebody old Hourglass, and anybody else the domestic abuse line.
+- **So is somebody not known who keeps coming near,** though nobody says that they follow: "white van keeps going round the block and slowing down by me".
 
-| What the picture shows: before, then now |
-| --- |
-| ![What is in it, for somebody who cannot see it](../../log/2026-12-24-somebody-followed-or-next-door-to-a-db70.jpg) |
+| Lines typed by people who spell badly | Before | Now |
+| --- | --- | --- |
+| forty written with the mend, heard | 19 | 40 |
+| of 7,200 lines from every list kept: help lost | - | 0 |
+
+The rules hear lines like those they were mended on better than any others. The first of these mends was tried once on sixty lines nobody had read: 44 had been heard, and 46
+were. So it was mended again on what is seen and heard, not on names, and what the rules still miss is Claude's to hear as it reads the line.
 
 ## Walked
 
 - **Step**: 3. Make
-- **Who and where**:
-- **Before**:
-- **After**:
+- **Who and where**: a child walking home, and somebody who hears a child being hit through the wall
+- **Before**: nothing over the box
+- **After**: 999 first for the one, and who to tell for the other

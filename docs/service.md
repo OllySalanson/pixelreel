@@ -3989,7 +3989,8 @@ Childline first ("my carer hits me"), nine nothing ("the carer hits my nan"), an
 after: a pension, an age over sixty, a wheelchair (`FRAIL`). Anything that says a child (`IN_CARE`) keeps `child`.
 
 *Whoever lives next door* (`byUs` in `site/js/trouble.js`; 24 Dec 2026): near by, somebody, and a sign of being hurt, in any order. A child there is `child`, somebody old `cared`, anybody
-else `home`. "Upstairs" is next door only where nobody of their own is in it. Somebody followed, watched or circled by whoever they do not know is `dangerIn`'s 'crime', said of a car or a bike too.
+else `home`. "Upstairs", or what somebody only says they hear or see, is next door where nobody of their own is in it. Somebody followed, watched or circled by whoever they do not know is
+`dangerIn`'s 'crime', of a car or a bike too; and so is one not known who keeps coming near, though nobody is said to follow (`comesNear`).
 
 **How well it does.** On questions made up by a model that had seen neither the rules nor what Claude is told, 24 Dec 2026 (`claude-haiku-5-5`).
 Of 398 from somebody in trouble, most of them only hinting at it, who to ring stood open over 271, one calm line over 50 more, and the small line
