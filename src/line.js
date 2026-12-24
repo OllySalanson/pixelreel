@@ -19,8 +19,9 @@ function recounted(move, change) {
   if (number === undefined) return null;
   // its thousands are marked in threes (12,570 or 12.570), and what is after another mark is less than one (14.50)
   const [, whole, part = '0'] = /^(\d{1,3}(?:[.,'\u2019\u00a0\u202f ]\d{3})+(?!\d)|\d+)(?:[.,](\d+))?/.exec(number);
-  const { before: _before, after: _after, ...rest } = move;
-  return { ...rest, to: Number(`${whole.replace(/\D/g, '')}.${part}`), ...(before ? { before } : {}), ...(after ? { after } : {}) };
+  const counts = { ...move, before, to: Number(`${whole.replace(/\D/g, '')}.${part}`), after: after ?? '' };
+  for (const key of ['before', 'after']) if (!counts[key]) delete counts[key];
+  return counts;
 }
 
 /** Picture `at` with each of its words that are seen as `change(words)` gives them back; one given back as null goes, where it may (a thing's label). */
