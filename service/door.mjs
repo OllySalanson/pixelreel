@@ -334,13 +334,30 @@ export class Door {
     if (admitted.ticket) this.money.end(admitted.ticket);
   }
 
-  /** Gives back what `admitted` counted against the visitor: its reel was begun, but failed through no doing of theirs. A device's cookie leaves it out by itself (givenBack, Reels.fail). */
-  giveBack(admitted) {
-    if (!admitted) return;
-    if (admitted.taken) this.accounts.giveBack(admitted.account, admitted.taken).catch((err) => this.log(`door: a reel could not be given back to its account: ${err.message}`));
-    if (admitted.connection) this.connections.remove(admitted.connection);
+  /** Gives back what `admitted` counted against the visitor: its reel was begun, but failed through no doing of theirs. A device's cookie leaves it out by itself (givenBack, Reels.fail). Resolves to whether it could be. */
+  async giveBack(admitted) {
+    if (!admitted) return true;
+    const { account, taken, connection } = admitted;
     admitted.taken = null;
     admitted.connection = null;
+    if (connection) this.connections.remove(connection);
+    if (!taken) return true;
+    try {
+      await this.accounts.giveBack(account, taken);
+      return true;
+    } catch (err) {
+      this.log(`door: a reel could not be given back to its account: ${err.message}`);
+      return false;
+    }
+  }
+
+  /**
+   * What `admitted` counted against the visitor, to be kept with its reel until it can be watched (Reels.begin): what giveBack() takes,
+   * in this copy of the service or the next. Null where nothing was counted. A connection is only the number it shares with thousands (tally.mjs).
+   */
+  countedOf({ account, taken, connection }) {
+    if (taken) return { account, taken: { period: taken.period, ...(taken.from ? { from: taken.from } : {}) } };
+    return connection ? { connection } : null;
   }
 
   /**

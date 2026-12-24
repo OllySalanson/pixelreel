@@ -287,14 +287,18 @@ export const READY_TITLE = 'Ready to watch';
  */
 export const KEPT_SAYS = 'Your words are kept for later.';
 
+/** Said after it where a reel that could not be made was given back: told only to try again, nobody could know (24 Dec 2026). */
+export const GIVEN_BACK_SAYS = 'It did not use up one of your reels.';
+
 /**
  * What the page of a reel that could not be made says: `error` is why, from the service. Where no reel could be made for
  * anyone (`paused`), that says sorry itself (PAUSED_SAYS), and `kept` says the words asked with went back in the box.
+ * `givenBack`: it was not counted as one of theirs.
  */
-export const failedSays = (error, { paused = false, kept = false } = {}) => {
+export const failedSays = (error, { paused = false, kept = false, givenBack = false } = {}) => {
   const why = String(error ?? '').trim();
   if (paused && /^Sorry\b/.test(why)) return kept ? `${why} ${KEPT_SAYS}` : why;
-  return `Sorry, this reel could not be made. ${why}`.trim();
+  return `Sorry, this reel could not be made. ${why}${givenBack ? ` ${GIVEN_BACK_SAYS}` : ''}`.trim();
 };
 /**
  * What the box beside a reel still being made says when Enter is pressed in it: Make it is out of sight until the reel can

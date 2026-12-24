@@ -210,9 +210,11 @@ describe('the box', () => {
     assert.equal(failedSays('Claude could not write that reel. Try again, or try other words.', { kept: true }), 'Sorry, this reel could not be made. Claude could not write that reel. Try again, or try other words.');
     assert.equal(failedSays('Pixel Reel cannot make new reels just now.', { paused: true, kept: true }), 'Sorry, this reel could not be made. Pixel Reel cannot make new reels just now.');
     assert.equal(failedSays(undefined), 'Sorry, this reel could not be made.');
+    assert.equal(failedSays('The voice could not be recorded. Try again in a while.', { givenBack: true }), 'Sorry, this reel could not be made. The voice could not be recorded. Try again in a while. It did not use up one of your reels.');
+    assert.equal(failedSays(PAUSED_SAYS, { paused: true, kept: true, givenBack: true }), 'Sorry, Pixel Reel cannot make new reels just now. Your words are kept for later.', 'said once, in as few words as can be');
     const watch = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
     assert.match(watch, /const back = settled \? settleAsked\(mine, id, play\.state === 'ready', \{ paused: play\.paused === true \}\) : \[\];/);
-    assert.match(watch, /failedSays\(play\.error, \{ paused: play\.paused === true, kept: back\.length > 0 \}\)/);
+    assert.match(watch, /failedSays\(play\.error, \{ paused: play\.paused === true, kept: back\.length > 0, givenBack: play\.givenBack === true \}\)/);
     // the box: the line says the words wait, only when there are some of the visitor's own, and Make it is not gold for them,
     // but is for a thing to try picked over them, which still plays; what the things to try are called does not say "now"
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
