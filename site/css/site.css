@@ -926,7 +926,7 @@ html[data-made] .watch .reel:not(.is-full, .is-sorry) > .reel-cap:not(:has(> .re
   .slips[data-at="words"] > p { margin-top: calc(var(--said, 0px) + 0.6rem); }
   .slips[data-at="words"] > .slip { padding: 0.35rem 0.6rem 0.65rem; font-size: 1rem; line-height: 1.35; }
   .slips[data-at="words"] .slip-says { display: inline; }
-  .slips[data-at="words"] .slip-says::after { content: ':'; }
+  .slips[data-at="words"] .slip-says::after { content: ':'; content: ':' / ''; }
   .has-slips > .reel-cap:not(.time-under) > .reel-change-row:not(.is-told) { grid-area: 2 / 1 / 3 / -1; justify-self: end; align-self: start; margin: 0 -0.75rem 0 0; }
   .has-slips > .reel-cap:not(.time-under) > .reel-change-row:not(.is-told) > .reel-change { justify-content: center; min-width: 2.75rem; min-height: 2.75rem; margin: 0; }
   .has-slips > .reel-cap:not(.time-under) > .reel-change-row:not(.is-told) > .reel-change > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
