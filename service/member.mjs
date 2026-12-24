@@ -92,7 +92,8 @@ export function youHtml(door, { reelie }) {
           <div class="you-card" role="group" aria-labelledby="you-closing-title">
             <h2 id="you-closing-title" tabindex="-1">Close your account?</h2>
             <p class="you-small" data-you-email></p>
-            <div class="you-goes" id="you-goes"></div>
+            <div class="you-goes"><div><h3 id="you-goes-title">What goes</h3><ul id="you-goes" role="list" aria-labelledby="you-goes-title"></ul></div><div><h3 id="you-stays-title">What stays</h3><ul id="you-stays" role="list" aria-labelledby="you-stays-title"></ul></div></div>
+            <p id="you-closing-back"></p>
             <div class="account-buttons">${key('you-yes', 'Yes, close it')}<button class="btn btn-gold btn-small" type="button" id="you-keep">Keep it</button></div>
             <p class="account-says" id="you-closing-says" role="status"></p>
           </div>

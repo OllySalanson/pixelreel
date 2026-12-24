@@ -34,7 +34,7 @@ export const PAID_SAYS = { yes: 'Thank you. That is paid.', wait: 'Your payment 
 const lateKey = ({ asks }) => (asks ? 'Go to the check' : 'Change card');
 
 /** What closing an account does to what they pay, by how that stands (`pay.state`), said first as the account page asks whether to close it. */
-export const CLOSING_SAYS = { on: 'This stops what you pay, and ends the month you paid for.', late: 'This stops what you pay.', ends: 'This ends the month you paid for.' };
+export const CLOSING_SAYS = { on: ['Your plan. Nothing more will be taken.', 'The month you paid for'], late: ['Your plan. Nothing more will be taken.'], ends: ['The month you paid for'] };
 
 /**
  * What the step before Pay says where nobody can have a new reel made just now (`none`, Door.noneNow). Told "That is all the new reels for today", somebody
@@ -249,7 +249,7 @@ function tillKeys(area, says, stale = () => {}) {
 
 /**
  * Wakes the plan on the account page (youHtml, service/member.mjs). Gives { show(), closing() }: asks how it stands, and what closing
- * the account ends of it (a line each, none where they pay nothing). `changed()` is told as they stop, or start again, for what the page says of the reels left.
+ * the account ends of it ({ goes, back }, null where they pay nothing). `changed()` is told as they stop, or start again, for what the page says of the reels left.
  */
 export function startPlan({ changed = () => {} } = {}) {
   const $ = (id) => document.getElementById(id), area = $('till'), says = $('till-says');
@@ -320,7 +320,7 @@ export function startPlan({ changed = () => {} } = {}) {
   addEventListener('pageshow', (e) => { if (e.persisted && shown?.pay?.asks) show(); });
   return {
     show,
-    closing: () => (shown?.pay ? [CLOSING_SAYS[shown.pay.state], backSays(shown.pay).trim()].filter(Boolean) : [])
+    closing: () => (shown?.pay ? { goes: CLOSING_SAYS[shown.pay.state] ?? [], back: backSays(shown.pay).trim() } : null)
   };
 }
 
