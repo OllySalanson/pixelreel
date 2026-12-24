@@ -3082,7 +3082,7 @@ taken today and what is taken next, then how to stop in big words of its own (ev
 found it), and how to have it back, all before Pay; under Pay, who sells, and nothing else. Somebody moving up from one plan to another is told so in words too ("From 40 to 100 reels a month"), under the ticket, which has only what they are moving to. Somebody not signed in is asked to first, and goes on with the plan they chose; an address nobody has checked is checked
 first, and `start` refuses it until it is. Every Get more now, and Get more reels, leads there, by a link, never by a panel that opens
 itself, and so do Prices at the foot of every page and the question of what it costs on How it works. Where nobody can have a new reel made just
-now, with the day's money spent or while none can be written, the step says so by Pay (`Door.noneNow`, `NONE_SAYS` in `site/js/till.js`). Paid, they land on the home
+now, with the day's money spent, its number of reels made, or while none can be written, the step says so by Pay (`Door.noneNow`, `noneSays` in `site/js/till.js`), and nobody is asked to sign in for one. Paid, they land on the home
 page, at the box they wanted more reels from, which says so (`#paid=yes`), with the question they were told no to beside a reel in
 it (`broughtOn`, `site/js/notes.js`). What is sold is asked for again as another country is chosen (the page's `place` event, `site/js/place.js`),
 on the step before Pay too. A press whose answer never came may have been paid all the same: the next one is told so, thanks them, and names
