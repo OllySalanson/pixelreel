@@ -111,7 +111,8 @@ plain data, so a script or an AI agent can write a whole reel of them. A kit hel
 `px.picture(spec, t)`, draws one inside your own `draw` too.
 
 **title**: a big title dropping in over a night sky, with a line typed underneath. The one a reel opens on is drawn over the
-reel's own first place instead, with who and what stands there, so a reel and its link show what it is about. They come on
+reel's own first place instead (or that of the scene whose number `scene` gives, where another shows it better), with who and
+what stands there, so a reel and its link show what it is about. They come on
 one after another and the place goes slowly by behind them, so it never looks stuck; it holds still for whoever asks for less motion.
 
 ```js
@@ -188,6 +189,55 @@ over two cells or rows.
 
 ```js
 picture: { type: 'table', heading: 'SUNDAY BUSES', columns: ['Stop', '1st bus', '2nd bus'], rows: [['High Street', '9:05', '9:35'], ['Station', '9:20', '9:50']] }
+```
+
+Three pictures are the idea itself, moving, for when watching it happen explains more than a
+thing standing for it could. They are drawn in `src/demos.js`.
+
+**ways**: a ball goes up and down between two plates (`go: 'bounce'`), or up and down inside
+something that is moving along (`go: 'zigzag'`, in the thing named by `on`), leaving its track
+behind it. Two of them go at one speed, one above the other, so the one with further to go
+falls behind. `count` counts each time up and down, and `beat` is a thing that beats in time
+with it (`beats` times for each, if not once). The other two ways, `away` and `chase`, are off and
+away from what is standing still, and from what is going after it: both leave at the one speed.
+
+```js
+picture: { type: 'ways', ways: [{ go: 'bounce', label: 'Standing still' }, { go: 'zigzag', label: 'On the bus', on: 'bus' }], count: true, beat: 'heart' }
+```
+
+`between` puts a thing, such as an atom, in place of the two mirrors.
+
+**waves**: waves added to one another, the newest above and all of them together below. (Or, with `taps`
+and no waves, a tap at each number of the row that is `lit`, one after the next: a rhythm, drawn as a sound.)
+`waves` is one to forty numbers: how many times each goes up and down across the picture, and
+a minus number is upside down, so `[6, -6]` is silence. `from` and `to` put numbered windows
+underneath, each lit where the waves together stand high, or name the ones that are lit all
+along with `lit`, to set a wave against them; `level` stands the first few
+side by side with a dot on the top of each, all on one line; `loud` keeps that row of dots above
+and has one wave grow taller than the rest and drown them out. With `stretch` they are the waves behind the prime numbers.
+`bars` shows how tall each wave is as a stereo's bars do, jumping about to music; with `level` they
+settle, all at one height, and with `loud` one of them grows until it is over the rest.
+
+```js
+picture: { type: 'waves', waves: [14, 16], heading: 'TWO NOTES TOGETHER' }
+```
+
+**squeeze**: a crowd of balls pushed through a tight place, three abreast and then one at a
+time, bumping the walls as they go. `hot` heats the walls until they glow, `back` pushes the
+crowd and pulls it back, over and over, so it gets nowhere, and `label` says what the tight place is.
+
+```js
+picture: { type: 'squeeze', label: 'Two lanes into one' }
+```
+
+**tosses**: one thing or the other, over and over: heads or tails, odd or even, a win or a loss.
+Each run is written as letters, `u` for up and blue, `d` for down and red. With `from`, one run of
+up to 24 lands as tiles, blue ones up and red ones down, each with its number, counting from there.
+Without it, one or two runs of up to 600 are lines that go a step up or a step down for each, so they
+show how far one gets ahead of the other. Two share a scale, and `labels` names them.
+
+```js
+picture: { type: 'tosses', tosses: ['uduuduudud'], from: 1, heading: 'HEADS AND TAILS' }
 ```
 
 The icons, by what they are about:
@@ -292,6 +342,9 @@ it, and up to six `moves` between them, each landing on the words the narrator s
   a scene calls them, by their label or their `id` (`samePeople` in `src/pictures.js`): so give one
   person one `id` that says who they are (`son`, not `a`), and two people two. Skin and hair said
   in one scene hold in all of them, and an outline who is a woman in another scene is her there too.
+  And an outline who `wears` something for a job in any scene is a woman or a man all through the reel, with a
+  face, skin and hair of their own: all one colour, a nurse had a blue head and no eyes (24 Dec 2026). They are who
+  the lines call them ("she", "his"), or as often a woman as a man, by their label.
 - `moves`: each `{ "do", ... }`, in the order they happen. `arrive` (`who`) drops a thing in;
   `send` (`what`, `from`, `to`, `again?`) flies something small across, and bounces it back
   off a `block` (`from`, `to`), a barrier that rises between two things; `flow` (`from`, `to`)
@@ -349,6 +402,10 @@ it, and up to six `moves` between them, each landing on the words the narrator s
   `to`, `what?`): a `cable`, or `leads` (jump leads: two, red and black, each to its own
   terminal, or under a car's bonnet), a `rope`, a `chain`, a `pipe` or a `hose` runs from one to
   the other and stays, behind anything between them; what flows between the two then runs along it.
+- `push` (`from`, `to`): a pipe full of marbles runs from one to the other. One goes in at the
+  near end, all of them move along by one, and one comes out at the far end, almost at once: how
+  a push goes all the way while nothing in it goes far. One marble is gold, to be watched. With
+  `again` it goes on and on, and one each way with `again` rocks to and fro.
 - A thing may have a `stain` (`wine`, `coffee`, `mud`, `mould` and so on: `STAINS`): a patch of
   it on the thing from the start. What is poured on something that soaks it up (a rug, a sofa, a
   shirt) stains it as it lands; anything else it runs down and off, as before.

@@ -52,6 +52,8 @@
 // up unless PIXELREEL_PLANS says others, the big one with an ending of its payer's own, and the day's stop £20. Its /month
 // ends the month of everybody who pays, and asks their cards for the next. PIXELREEL_FLOW_TILL=stripe asks Stripe itself, with
 // a practice key in PIXELREEL_STRIPE_KEY (sk_test_...), which takes no money either: docs/deploy.md, "Opening the till".
+// PIXELREEL_FLOW_OWNER=<address>, with the front door, makes that account the site's owner's: its page of alerts is /owner (service/owner.mjs),
+// and what happens on the stand is told, by email in the log, and on a browser that says yes there.
 // `kill -USR2 <its pid>` (said as it opens) is a release, as Cloud Run makes one: a new copy of the service answers from then on,
 // and the old one is told to stop, with whatever it was writing to hand over (service/handover.mjs).
 // Used by the best-of-year-flow skill (.claude/skills/best-of-year-flow/SKILL.md).
@@ -215,8 +217,9 @@ const picture = (raw) => {
   return drawn.get(key);
 };
 
+let owner = null;   // whose site it is (PIXELREEL_FLOW_OWNER), once the front door is made
 const reelsHere = () => new Reels({
-  store: new DiskStore(data), record, log, picture, lines: checkLine, ...(process.env.PIXELREEL_FLOW_MEND === '1' ? { facts } : {}),
+  store: new DiskStore(data), record, log, booked: (entry) => { owner?.reel(entry); }, failed: (why, status) => { owner?.lost(why, status); }, picture, lines: checkLine, ...(process.env.PIXELREEL_FLOW_MEND === '1' ? { facts } : {}),
   ...(process.env.PIXELREEL_FLOW_VIDEO === 'real' ? {} : { video: standInVideo }),
   narrators: listed('PIXELREEL_NARRATORS', SPEECHIFY_NARRATORS), usual: process.env.PIXELREEL_NARRATORS === undefined ? 'imogen' : 'peter',
   languages: listed('PIXELREEL_LANGUAGES', [])
@@ -300,7 +303,11 @@ async function frontDoor() {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(`<!doctype html><meta name="viewport" content="width=device-width"><title>${COMPANIES[company]} (stand-in)</title><form action="${baseUrl}/account/${company}/back"><h1>${COMPANIES[company]}, standing in</h1>${hidden('back')}${hidden('news')}<p><label>Your email address there, or none <input name="email" type="email" autofocus></label></p>${company === 'facebook' ? '<p>Facebook never says an address is checked.</p>' : '<p><label><input type="checkbox" name="checked" checked> The company has checked it</label></p>'}<button>Continue</button> <button name="cancel" value="1" formnovalidate>Cancel</button></form>`);
   }).listen(waysPort);
   const mail = async (message) => { log(`door: ${/^\d{6} is your/.test(message.subject) ? 'the sign-in' : 'an'} email to ${message.to}:\n${message.text}`); return { id: 'log' }; };
-  const made = new Door({ settings, db, money, reels, baseUrl, ...Object.fromEntries(Object.keys(COMPANIES).map((company) => [company, standIn(company)])), budget: new MailBudget({ db, log }), log, mail, fit: async () => true, till: ['1', 'stripe'].includes(process.env.PIXELREEL_FLOW_TILL) ? await pretendTill({ settings, db }) : null });
+  if (process.env.PIXELREEL_FLOW_OWNER) {
+    const { Owner } = await import('../service/owner.mjs');
+    owner = new Owner({ email: process.env.PIXELREEL_FLOW_OWNER, db, store: new DiskStore(data), baseUrl, log });
+  }
+  const made = new Door({ settings, db, money, reels, baseUrl, owner, ...Object.fromEntries(Object.keys(COMPANIES).map((company) => [company, standIn(company)])), budget: new MailBudget({ db, log }), log, mail, fit: async () => true, till: ['1', 'stripe'].includes(process.env.PIXELREEL_FLOW_TILL) ? await pretendTill({ settings, db }) : null });
   log(`the front door is on: Cloudflare's ${process.env.PIXELREEL_FLOW_DOOR_KEY ?? 'unseen'} test key, ${settings.without ? `${settings.without.most} a ${settings.without.period}` : 'no limit'} without an account, ${settings.plans.free ? `${settings.plans.free.most} a ${settings.plans.free.period}` : 'no limit'} with one; Google, Facebook and Microsoft stand in at http://localhost:${waysPort}`);
   return made;
 }

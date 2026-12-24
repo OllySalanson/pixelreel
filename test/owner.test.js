@@ -1,0 +1,369 @@
+// The owner's page and what it tells them (service/owner.mjs, service/owner-page.mjs, site/js/owner.js): who may open it, what is
+// told, when, how it gathers itself, and that an alert never says anything of anybody. Every person and price is made up.
+import assert from 'node:assert/strict';
+import { createDecipheriv, createECDH, createHmac, randomBytes } from 'node:crypto';
+import { after, before, describe, it } from 'node:test';
+import { emailOf } from '../service/accounts.mjs';
+import { CHECK_TITLE, entryOf, isOurs, madeOf } from '../service/daybook.mjs';
+import { MemoryDb } from '../service/db.mjs';
+import { Door, doorSettings } from '../service/door.mjs';
+import { createLetters, Post } from '../service/letters.mjs';
+import { KINDS, Owner, quietUntil } from '../service/owner.mjs';
+import { createService } from '../service/server.mjs';
+import { pagesAt, sitemapXml, sitePage } from '../service/site.mjs';
+import { HERE_SAYS, OUT_SAYS, SLOW_SAYS, startOwner, TRIED_SAYS } from '../site/js/owner.js';
+import { onPage, settle } from './small-page.js';
+
+const BASE = 'https://reels.example', OWNER = 'the.owner@example.org', HOUR = 3600_000;
+const at = (time, day = '2026-12-24') => Date.parse(`${day}T${time}:00Z`);   // winter, so London's clock too
+
+/** A phone that said yes: `given` as its browser says it, and open(body), what was sent to it. */
+function phone(name = 'one') {
+  const pair = createECDH('prime256v1'), auth = randomBytes(16), hmac = (key, ...parts) => parts.reduce((h, part) => h.update(part), createHmac('sha256', key)).digest();
+  pair.generateKeys();
+  const open = (body) => {
+    const theirs = body.subarray(21, 86), rest = body.subarray(86), last = Buffer.from([1]);
+    const made = hmac(body.subarray(0, 16), hmac(hmac(auth, pair.computeSecret(theirs)), 'WebPush: info\0', pair.getPublicKey(), theirs, last));
+    const opener = createDecipheriv('aes-128-gcm', hmac(made, 'Content-Encoding: aes128gcm\0', last).subarray(0, 16), hmac(made, 'Content-Encoding: nonce\0', last).subarray(0, 12));
+    opener.setAuthTag(rest.subarray(-16));
+    return JSON.parse(Buffer.concat([opener.update(rest.subarray(0, -16)), opener.final()]).subarray(0, -1));
+  };
+  return { open, given: { endpoint: `https://fcm.googleapis.com/send/${name}`, keys: { p256dh: pair.getPublicKey('base64url'), auth: auth.toString('base64url') } } };
+}
+
+/** The owner at `now`, with a phone that said yes (unless `joined` is false), and what came to it and by email: [title, body] each. */
+async function owned({ now = at('12:00'), joined = true, db = new MemoryDb(), store = null } = {}) {
+  const one = phone(), alerts = [], emails = [], world = { now, answers: 201, gone: 0 };
+  const fetch = async (url, { body }) => { if (world.gone-- > 0) return new Response(null, { status: 410 }); if (world.answers < 300) { const { title, body: says } = one.open(body); alerts.push([title, says]); } return new Response(null, { status: world.answers }); };
+  const owner = new Owner({ email: OWNER, db, store, baseUrl: BASE, fetch, now: () => world.now, wait: async (ms) => { world.now += ms; } });
+  owner.post = new Post({ letters: createLetters({ baseUrl: BASE }), mail: async (message) => { emails.push(message); }, budget: { take: async () => true }, secret: 's'.repeat(40), owner });
+  const door = { who: async () => ({ id: owner.id }), own: () => true, body: async (req) => req.given };
+  const press = async (path, given) => { let answer; await owner.handle({ method: given ? 'POST' : 'GET', given }, {}, path, { door, page: () => { answer = 'page'; }, json: (res, status, value) => { answer = { status, ...value }; } }); return answer; };
+  if (joined) await press('/owner/device', { device: one.given });
+  const later = async (ms) => { world.now += ms; await owner.look(); };
+  return { owner, one, alerts, emails, world, press, later, db };
+}
+const reel = (topic = 'cooking', more = {}) => entryOf({ title: 'Something somebody typed', scenes: [] }, { how: 'website', topic, made: { way: 'website', place: 'GB', ...more } });
+
+describe('what the owner is told', () => {
+  it('is what happened and the number it makes, each time, and never who, nor a word of what they wrote', async () => {
+    const { owner, alerts, emails, db } = await owned();
+    for (const [id, data] of Object.entries({ a: {}, b: {}, moved: { to: 'a' }, gone: { closed: 'x' }, [owner.id]: {} })) await db.create(`accounts/${id}`, { joined: '2026-12-24', ...data });
+    await db.create('accounts/c', { joined: '2026-12-24', email: 'jo@example.com', pay: { state: 'on' } });
+    await owner.post.welcome({ id: 'c', new: true, email: 'jo@example.com' });
+    await owner.reel(reel());
+    await owner.reel(reel('health'));
+    await owner.reel(reel('other'));
+    owner.post.money({ id: 'c', email: 'jo@example.com' }, 'paid', { plan: 'Small', taken: '£1', price: '£1', count: 10, next: null });
+    await settle();
+    await owner.paid({ id: 'c' }, 'failed', {});
+    await owner.paid({ id: 'c' }, 'stopped', {});
+    await owner.trouble('Pixel Reel: three quarters of the day\'s money is spent', '£3 of the day\'s £4 safety stop is spent.');
+    assert.deepEqual(alerts, [
+      ['A new account', 'That makes 3.'], ['A reel about cooking', '1 today.'], ['A reel about health', '2 today.'], ['A reel', '3 today.'], ['A payment: £1', '1 person pays now.'],
+      ['A card was refused', '1 person pays now.'], ['Somebody stopped paying', '1 person pays now.'],
+      ['Three quarters of the day\'s money is spent', '£3 of the day\'s £4 safety stop is spent.']
+    ]);
+    // by email only what needs them, to begin with, but for the welcome and thanks that go to whoever they are for
+    assert.deepEqual(emails.filter(({ to }) => to === OWNER).map(({ subject }) => subject), ['Three quarters of the day\'s money is spent']);
+    assert.doesNotMatch(JSON.stringify(alerts), /jo@|Something|typed/);
+  });
+
+  it('leaves out what is the site\'s own, and the owner\'s', async () => {
+    const { owner, alerts } = await owned();
+    for (const entry of [reel('cooking', { ours: true }), reel('cooking', { way: 'examples' }), reel('cooking', { way: 'saved' }), entryOf({ title: CHECK_TITLE, scenes: [] }, { made: { way: 'connector' } })]) {
+      assert.ok(isOurs(entry));
+      await owner.reel(entry);
+    }
+    await owner.joined({ id: owner.id });
+    await owner.paid({ id: owner.id }, 'paid', { taken: '£1' });
+    assert.deepEqual(alerts, []);
+    assert.equal(isOurs(reel()), false);
+    assert.deepEqual(madeOf({ way: 'website', place: 'GB' }), { way: 'website', place: 'GB' }, 'nobody else\'s says a word more');
+  });
+
+  it('gathers itself when reels come thick and fast, and goes back to each time when they slow', async () => {
+    const { owner, alerts, later } = await owned();
+    for (let i = 0; i < 17; i++) await owner.reel(reel(i % 3 ? 'health' : 'cooking'));
+    assert.equal(alerts.length, KINDS.reels.few, 'the first few, one by one');
+    await later(HOUR);
+    assert.deepEqual(alerts.splice(0).at(-1), ['12 reels in the last hour', 'Reels about: health 8, cooking 4.']);
+    await owner.reel(reel());
+    assert.deepEqual(alerts, [], 'as busy as that, the next hour\'s are gathered too');
+    await later(HOUR);
+    assert.deepEqual(alerts.splice(0), [['A reel about cooking', '18 today.']], 'one alone is said as itself');
+    await owner.reel(reel());
+    assert.deepEqual(alerts, [['A reel about cooking', '19 today.']]);
+  });
+
+  it('waits in the quiet hours, and is one alert when they are over, though nobody came till later', async () => {
+    const { owner, alerts, world, later } = await owned({ now: at('23:30') });
+    await owner.reel(reel());
+    await owner.reel(reel('health'));
+    await owner.joined({ id: 'a' });
+    await later(8 * HOUR);
+    assert.deepEqual(alerts, [], 'half past seven');
+    await later(HOUR + 60_000);
+    assert.deepEqual(alerts, [['1 new account and 2 reels', 'In your quiet hours. Reels about: cooking 1, health 1.']]);
+    assert.equal(quietUntil({ on: true, from: 22, to: 8 }, at('23:30')), at('08:00', '2026-12-25'));
+    assert.equal(quietUntil({ on: true, from: 22, to: 8 }, at('07:10')), at('08:00'));
+    assert.equal(quietUntil({ on: true, from: 13, to: 15 }, at('14:00')), at('15:00'));
+    for (const quiet of [{ on: false, from: 22, to: 8 }, { on: true, from: 8, to: 8 }]) assert.equal(quietUntil(quiet, at('23:30')), 0);
+    assert.equal(quietUntil({ on: true, from: 22, to: 8 }, Date.parse('2026-07-01T21:30:00Z')), Date.parse('2026-07-02T07:00:00Z'), 'by the clock on their wall, in summer too');
+    world.now = 0;
+  });
+
+  it('can be once a day, in the evening, with the day book\'s summary by email, or not at all', async () => {
+    const days = { '2026-12-24': [{ ...reel(), at: '2026-12-24T15:00:00Z' }, { ...reel('health', { ours: true }), at: '2026-12-24T15:10:00Z' }, { ...reel(), at: '2026-12-24T09:00:00Z' }] };
+    const store = { list: async (folder) => (days[folder.split('/')[1]] ?? []).map((one, i) => `${folder}/${i}.json`), get: async (key) => JSON.stringify(days[key.split('/')[1]][Number(key.split('/')[2][0])]) };
+    const { owner, alerts, emails, press, later } = await owned({ store });
+    await press('/owner/alerts', { kinds: { reels: { when: 'day', email: true }, notes: { when: 'off' }, accounts: { when: 'day' } } });
+    await owner.reel(reel());
+    await owner.joined({ id: 'a' });
+    const kept = owner.watching({ put: async () => {} }, 'me');
+    await kept.put('bottles/n1/note.json', JSON.stringify({ at: new Date(at('12:00')).toISOString(), person: 'jo' }));
+    await settle();
+    assert.deepEqual(alerts, []);
+    await later(7 * HOUR);
+    assert.deepEqual(alerts, [['Your day: 1 new account and 1 reel', 'Reels about: cooking 1.']]);
+    assert.equal(emails.length, 1);
+    assert.deepEqual([emails[0].to, emails[0].subject], [OWNER, 'Your day: 1 reel']);
+    assert.match(emails[0].text, /1 of 1 had the right drawings\./, 'of the reels since the evening before, and none of ours');
+    assert.doesNotMatch(emails[0].text, /typed/);
+    await later(24 * HOUR);
+    assert.equal(alerts.length, 1, 'a day with nothing in it says nothing');
+  });
+
+  it('is told of a new note as it is kept, once, and of none of the owner\'s own', async () => {
+    const { owner, alerts } = await owned(), files = [], kept = owner.watching({ put: async (file) => { files.push(file); }, get: async () => 'got' }, 'me');
+    const note = (id, person) => kept.put(`bottles/${id}/note.json`, JSON.stringify({ id, person, at: new Date(at('12:00')).toISOString(), text: 'a secret' }));
+    await note('n1', 'jo');
+    await note('n1', 'jo');
+    await note('n2', 'me');
+    await kept.put('bottles/n3/note.json', JSON.stringify({ at: '2026-12-20T00:00:00Z', person: 'jo' }));   // an old one, changed
+    await kept.put('bottles/n4/shot.jpg', 'picture');
+    await settle();
+    assert.deepEqual(alerts, [['A new note', '1 today.']]);
+    assert.equal(files.length, 5);
+    assert.equal(await kept.get(), 'got');
+  });
+
+  it('is kept for later by nobody who is told nothing, and says so by email when the last phone has gone', async () => {
+    const nobody = await owned({ joined: false });
+    await nobody.owner.reel(reel());
+    await nobody.press('/owner/device', { device: nobody.one.given });
+    await nobody.later(HOUR);
+    assert.deepEqual(nobody.alerts, []);
+    const { owner, world, emails, press } = await owned();
+    world.now += HOUR;
+    world.answers = 410;
+    await owner.reel(reel());
+    assert.deepEqual(emails.map(({ to, subject }) => [to, subject]), [[OWNER, 'Your alerts have stopped']]);
+    assert.deepEqual((await press('/owner/now')).devices, []);
+  });
+
+  // Google's says a device that said yes a moment ago has gone, for up to 3 seconds, then takes what is sent to it: the first Try it failed, and
+  // the phone was forgotten for good (measured in Chrome, 24 Dec 2026)
+  it('waits for a push service to know a device that has only just said yes', async () => {
+    const { alerts, world, emails, press, one } = await owned();
+    world.gone = 4;
+    assert.equal((await press('/owner/try', { device: one.given })).status, 200);
+    assert.deepEqual([alerts, emails], [[['This is an alert', 'It works. This is how they look.']], []]);
+    assert.equal((await press('/owner/now')).devices.length, 1);
+    world.now += HOUR;
+    world.gone = 1;
+    const answer = await press('/owner/try', { device: one.given });
+    assert.deepEqual([answer.status, answer.devices], [502, []], 'one that has had them for longer has gone, and the page is told so');
+    assert.equal((await press('/owner/try', { device: one.given })).status, 502, 'nor is one sent to that is not among them');
+    assert.equal(alerts.length, 1);
+  });
+
+  it('is told once, though a push service or the database stumbles', async () => {
+    const { owner, alerts, world, db } = await owned();
+    const { put } = db;
+    let missed = 2;
+    db.put = async (...given) => (missed-- > 0 ? false : put.apply(db, given));   // another copy of the service came between
+    await owner.reel(reel());
+    assert.deepEqual(alerts, [['A reel about cooking', '1 today.']]);
+    world.answers = 500;
+    await owner.reel(reel());
+    world.answers = 201;
+    await owner.reel(reel());
+    assert.deepEqual(alerts.at(-1), ['A reel about cooking', '3 today.']);
+  });
+});
+
+describe('the owner\'s page', () => {
+  const settings = doorSettings({ PIXELREEL_DOOR: '1', PIXELREEL_DOOR_SECRET: 'x'.repeat(40), PIXELREEL_TURNSTILE_SITEKEY: 'k', PIXELREEL_TURNSTILE_SECRET: 's', PIXELREEL_DOOR_DB: 'memory' });
+  const notes = [], reels = { store: { put: async (file) => { notes.push(file); }, get: async () => null, list: async () => [] }, languages: [], narrators: [], usual: 'peter' };
+  const db = new MemoryDb(), owner = new Owner({ email: 'the.owner+site@example.org', db, baseUrl: BASE }), door = new Door({ settings, db, reels, baseUrl: BASE, mail: async () => {}, owner });
+  const listening = async (given) => { const server = createService({ reels, baseUrl: BASE, writer: async () => ({}), ...given }); await new Promise((ok) => { server.listen(0, '127.0.0.1', ok); }); return server; };
+  const cookies = {};
+  let servers = [];
+  before(async () => {
+    servers = [await listening({ door }), await listening({})];
+    for (const who of ['the.owner@example.org', 'jo@example.com']) { const { id } = await door.accounts.signIn(emailOf(who), 'email'); cookies[who] = door.sessions.cookie(id, 0).split(';')[0]; }
+  });
+  after(() => { for (const server of servers) server.close(); });
+  const ask = (path, who = null, { server = servers[0], ...more } = {}) => fetch(`http://127.0.0.1:${server.address().port}${path}`, { redirect: 'manual', ...more, headers: { ...(who ? { cookie: cookies[who] } : {}), ...more.headers } });
+
+  it('is sent to their account alone: to anybody else there is nothing at its address, just as at any other', async () => {
+    const mine = await ask('/owner', 'the.owner@example.org');
+    assert.equal(mine.status, 200);
+    assert.match(mine.headers.get('cache-control'), /no-store/, 'kept on no device');
+    const html = await mine.text();
+    assert.match(html, /<h1 id="owner-title">Your numbers<\/h1>[^]*Your alerts/);
+    assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
+    assert.doesNotMatch(html, /\{\{|data-count=|data-came/);
+    for (const who of [null, 'jo@example.com']) {
+      const nothing = await ask('/nothing-here', who), theirs = await ask('/owner', who), same = async (res) => [res.status, res.headers.get('cache-control'), res.headers.get('etag'), await res.text()];
+      assert.deepEqual(await same(theirs), await same(nothing));
+      assert.equal(theirs.status, 404);
+      for (const path of ['/owner/now', '/owner/numbers', '/owner/alerts', '/owner/device']) assert.equal((await ask(path, who, { method: /now|numbers/.test(path) ? 'GET' : 'POST', headers: { origin: BASE } })).status, 404);
+    }
+    assert.equal((await ask('/Owner', 'jo@example.com')).status, 404, 'nor does an address nearly right lead to it');
+    assert.ok(!Object.values(pagesAt(door.page)).includes('owner') && !sitemapXml(BASE, door.page).includes('owner'), 'and it is in no list');
+  });
+
+  it('shows who came, as the site\'s own pages tell it', async () => {
+    assert.match(await (await ask('/')).text(), /<html[^>]* data-came/);
+    const came = (origin, given = { step: 'came', gap: 30, from: 'google' }) => ask('/came', null, { method: 'POST', headers: { 'content-type': 'application/json', ...(origin ? { origin } : {}) }, body: JSON.stringify(given) });
+    assert.deepEqual([(await came(BASE)).status, (await came(BASE, 'rubbish')).status, (await came('https://elsewhere.example')).status, (await came(null)).status], [204, 204, 403, 403]);
+    await settle();
+    const { ranges } = await (await ask('/owner/numbers', 'the.owner@example.org')).json();
+    assert.deepEqual([ranges[1].came, ranges[1].from], [1, [{ name: 'Google', many: 1 }]]);
+  });
+
+  it('counts what kept somebody from a reel, and never the owner\'s own, nor an allowance used up', async () => {
+    const wanted = (who = null) => ask('/try', who, { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE, 'x-reel-check': 'token', 'x-reel-place': 'anywhere' }, body: JSON.stringify({ about: 'tea' }) });
+    door.robot = async () => ({ ok: false, why: 'failed' });
+    assert.equal((await wanted()).status, 403);
+    door.robot = async () => ({ ok: true });
+    door.money = { hold: async () => ({ refused: 'busy' }), spend() {} };
+    try {
+      assert.equal((await wanted('jo@example.com')).status, 503);
+      assert.equal((await wanted('the.owner@example.org')).status, 503);
+    } finally { door.money = null; }
+    owner.lost('voice', { title: 'Tea', made: { way: 'website', ours: true } });
+    owner.lost('writing', { title: 'Tea', made: { way: 'website' } });
+    owner.lost(null);
+    await settle();
+    assert.deepEqual((await owner.numbers.show()).ranges[1].failed.map(({ name, many }) => [name, many]).sort(), [['The reel could not be written', 1], ['The robot check said no', 1], ['Too many at once', 1]]);
+  });
+
+  it('is not there without the front door, or with nobody named', async () => {
+    assert.equal((await ask('/owner', 'the.owner@example.org', { server: servers[1] })).status, 404);
+    assert.equal((await ask('/came', null, { server: servers[1], method: 'POST', headers: { origin: BASE }, body: '{}' })).status, 404);
+    assert.doesNotMatch(await (await ask('/', null, { server: servers[1] })).text(), /data-came/);
+  });
+
+  it('keeps what they choose, from the site itself only', async () => {
+    const who = 'the.owner@example.org', post = (path, body, origin = BASE) => ask(path, who, { method: 'POST', headers: { origin, 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    const first = await (await ask('/owner/now', who)).json();
+    assert.deepEqual(first.kinds.map(({ id, when, email }) => [id, when, email]), [['accounts', 'each', false], ['reels', 'each', false], ['payments', 'each', false], ['stops', 'each', false], ['notes', 'each', false], ['trouble', 'each', true]]);
+    assert.equal((await post('/owner/alerts', { quiet: { on: false } }, 'https://elsewhere.example')).status, 403);
+    const then = await (await post('/owner/alerts', { kinds: { reels: { when: 'day', email: true }, notes: { when: 'often' }, constructor: { when: 'off' } }, quiet: { from: 23, to: 99 } })).json();
+    assert.deepEqual(then.kinds.slice(1, 2), [{ id: 'reels', name: 'Reels made', when: 'day', email: true }]);
+    assert.deepEqual([then.kinds[4].when, then.quiet], ['each', { on: true, from: 23, to: 8 }]);
+    assert.equal((await post('/owner/device', { device: { endpoint: 'https://127.0.0.1/', keys: phone().given.keys } })).status, 422);
+    const { given } = phone('two');
+    assert.deepEqual((await (await post('/owner/device', { device: given })).json()).devices, [given.endpoint]);
+    assert.deepEqual((await (await post('/owner/device', { device: given, off: true })).json()).devices, []);
+    assert.equal(first.key, (await (await ask('/owner/now', who)).json()).key, 'its key is made once');
+    assert.equal((await (await ask('/account', who)).json()).owner, true);
+    assert.equal('owner' in (await (await ask('/account', 'jo@example.com')).json()), false);
+  });
+});
+
+describe('the owner\'s page on a phone', () => {
+  const html = sitePage('owner', BASE, { door: { sitekey: 'k', ways: [], signUp: true, free: null }, values: { here: 'on' } });
+  const kinds = Object.entries(KINDS).map(([id, { name }]) => ({ id, name, when: 'each', email: id === 'trouble' }));
+  /** A service that keeps what it is told, and a browser that may be sent alerts (`allows`). */
+  function world({ allows = true, permission = 'default', fails = false } = {}) {
+    const now = { key: 'AAAA', email: OWNER, evening: 19, quiet: { on: true, from: 22, to: 8 }, kinds, devices: [] }, mine = { endpoint: 'https://fcm.googleapis.com/send/me', toJSON: () => ({ endpoint: mine.endpoint }), unsubscribe: async () => { had = null; } };
+    let had = null;
+    const notes = { permission, requestPermission: async () => { notes.permission = allows ? 'granted' : 'denied'; return notes.permission; } };
+    const pushManager = { getSubscription: async () => had, subscribe: async (how) => { if (fails === 'never') return new Promise(() => {}); if (fails) throw new DOMException('Registration failed - push service error', 'AbortError'); assert.ok(how.userVisibleOnly && how.applicationServerKey.length === 3); had = mine; return mine; } };
+    const answer = async (path, body) => {
+      if (path === '/owner/device') now.devices = body.off ? [] : [body.device.endpoint];
+      for (const [id, how] of Object.entries(body?.kinds ?? {})) now.kinds = now.kinds.map((one) => (one.id === id ? { ...one, ...how } : one));
+      Object.assign(now.quiet, body?.quiet);
+      return Response.json(now);
+    };
+    return { now, answer, browser: { notes, canPush: true, worker: { ready: Promise.resolve({ pushManager }) } } };
+  }
+
+  it('joins this device in one press, tries it, and lets it go', async () => {
+    const { answer, browser } = world();
+    await onPage(html, { address: '/owner', answer }, async ({ $, asked }) => {
+      await startOwner(browser);
+      assert.equal($('owner-here').textContent, HERE_SAYS.off('computer'));
+      assert.deepEqual(['owner-on', 'owner-try', 'owner-off', 'owner-app'].map((id) => $(id).hidden), [false, true, true, true]);
+      await $('owner-on').press();
+      assert.equal($('owner-here').textContent, HERE_SAYS.on());
+      assert.deepEqual(asked.at(-1), ['/owner/device', { device: { endpoint: 'https://fcm.googleapis.com/send/me' } }]);
+      await $('owner-try').press();
+      assert.equal($('owner-says').textContent, TRIED_SAYS);
+      await $('owner-off').press();
+      assert.equal($('owner-here').textContent, HERE_SAYS.off('computer'));
+    });
+  });
+
+  it('says what to do where alerts cannot come', async () => {
+    const no = world({ allows: false });
+    await onPage(html, { address: '/owner', answer: no.answer }, async ({ $ }) => {
+      await startOwner(no.browser);
+      await $('owner-on').press();
+      assert.equal($('owner-here').textContent, HERE_SAYS.blocked('computer'));
+      assert.ok($('owner-on').hidden);
+    });
+    await onPage(html, { address: '/owner', answer: no.answer }, async ({ $ }) => {
+      Object.assign(navigator, { userAgent: 'iPhone' });
+      await startOwner({ ...no.browser, canPush: false, notes: undefined });
+      assert.equal($('owner-here').textContent, HERE_SAYS.home());
+      assert.equal($('owner-app').hidden, false);
+    });
+    const lost = world({ fails: true });   // as Brave does until its own setting lets alerts in (24 Dec 2026)
+    for (const [brave, said] of [[true, HERE_SAYS.brave()], [false, 'That did not work. Try again. (AbortError)']]) {
+      await onPage(html, { address: '/owner', answer: lost.answer }, async ({ $ }) => {
+        await startOwner({ ...lost.browser, brave });
+        await $('owner-on').press();
+        assert.deepEqual([$('owner-says').textContent, $('owner-on').hidden, $('owner-on').disabled], [said, false, false]);
+      });
+    }
+    const never = world({ fails: 'never' });   // as Chrome does now and then
+    await onPage(html, { address: '/owner', answer: never.answer }, async ({ $ }) => {
+      await startOwner({ ...never.browser, wait: 5 });
+      await $('owner-on').press();
+      assert.deepEqual([$('owner-says').textContent, $('owner-on').hidden, $('owner-on').disabled], [SLOW_SAYS, false, false]);
+    });
+    await onPage(html, { address: '/owner', answer: async () => new Response('nothing', { status: 404 }) }, async ({ $ }) => {
+      await startOwner(no.browser);
+      assert.deepEqual([$('owner-lost').textContent, $('owner-all').hidden], [OUT_SAYS, true]);
+    });
+  });
+
+  it('keeps each choice as it is pressed, and puts it back where it could not', async () => {
+    const { answer, browser } = world();
+    let fails = false;
+    await onPage(html, { address: '/owner', answer: async (...given) => { if (fails) throw new TypeError('no signal'); return answer(...given); } }, async ({ $, asked, document }) => {
+      await startOwner(browser);
+      const choice = (when) => document.querySelectorAll('input[name="when-reels"]').find(({ value }) => value === when);
+      assert.ok(choice('each').checked);
+      await choice('day').tell('change');
+      assert.deepEqual(asked.at(-1), ['/owner/alerts', { kinds: { reels: { when: 'day' } } }]);
+      assert.equal($('owner-kinds-says').textContent, 'Saved.');
+      await $('email-reels').press();
+      assert.deepEqual(asked.at(-1)[1], { kinds: { reels: { email: true } } });
+      await choice('off').tell('change');
+      assert.ok($('email-reels').disabled, 'off is off by email too');
+      $('quiet-from').value = '21';
+      await $('quiet-from').tell('change');
+      assert.deepEqual(asked.at(-1)[1], { quiet: { from: 21 } });
+      fails = true;
+      await $('quiet-on').press();
+      assert.ok($('quiet-on').checked, 'as it is kept');
+      assert.notEqual($('owner-quiet-says').textContent, 'Saved.');
+    });
+  });
+});

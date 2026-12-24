@@ -722,7 +722,7 @@ describe('making a reel starts on the home page', () => {
 
   it('is the box, alone at the top of the home page under its words, as in a chat', () => {
     // the site flow report's Direction A, chosen on 11 December 2026: the box is the first screen
-    assert.match(html.home, /<section class="hero sky" aria-labelledby="hero-title">\s*<canvas class="scene" data-scene="hero" aria-hidden="true"><\/canvas>\s*<div class="wrap hero-in" id="make" data-here="off" data-mic="off">\s*<div class="hero-words" data-quiet>\s*<h1 id="hero-title">Watch it\. <span>Don't read it\.<\/span><\/h1>\s*<p class="hero-lead">[^<]{20,}<\/p>\s*<\/div>\s*<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" data-first hidden>/, 'hidden until the script wakes it');
+    assert.match(html.home, /<section class="hero sky" aria-labelledby="hero-title">\s*<canvas class="scene" data-scene="hero" aria-hidden="true"><\/canvas>\s*<div class="wrap hero-in" id="make" data-here="off" data-mic="off">\s*<div class="hero-words" data-quiet>\s*<h1 id="hero-title">Ask anything\. <span>Watch the answer\.<\/span><\/h1>\s*<p class="hero-lead">[^<]{20,}<\/p>\s*<\/div>\s*<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" data-first hidden>/, 'hidden until the script wakes it');
     assert.match(html.home, /<textarea class="mynotes-box" id="mynotes-box" rows="1" maxlength="60000"/, 'one line, with room for a pasted transcript');
     assert.match(html.home, /<input id="mynotes-files" type="file" accept="application\/pdf,image\/\*,application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document,\.docx" hidden>/);
     assert.equal((html.home.match(/<aside class="mynotes"/g) ?? []).length, 1, 'one box on the page');
@@ -3609,7 +3609,7 @@ describe('before the page is drawn', () => {
     // and Easier reading at the foot, Aa with the words of the dialog it opens: alone, all three markers of the flow round
     // took Aa for a font picker or nothing at all (15 Dec 2026), and Comfy alone meant nothing; Easier reading said what it
     // was for, 5 of 5, over Reading help (3), 16 Dec 2026
-    assert.match(layout, /<p>Watch it\. Don't read it\.<\/p>\n(\s*<!--[^\n]*-->\n)*\s*<div class="foot-keys">\s*<button class="foot-key" type="button" data-open="comfort" aria-haspopup="dialog"><span class="aa" aria-hidden="true">Aa<\/span><span>Easier reading<\/span><\/button>/, 'Aa and its words, under the site\'s own');
+    assert.match(layout, /<p><span class="whole">Ask anything\.<\/span> <span class="whole">Watch the answer\.<\/span><\/p>\n(\s*<!--[^\n]*-->\n)*\s*<div class="foot-keys">\s*<button class="foot-key" type="button" data-open="comfort" aria-haspopup="dialog"><span class="aa" aria-hidden="true">Aa<\/span><span>Easier reading<\/span><\/button>/, 'Aa and its words, under the site\'s own');
     assert.match(layout, /<h2 id="comfort-title"><span>Easier reading<\/span><\/h2>/, 'the same words as the dialog it opens');
     assert.doesNotMatch(readFileSync(root('site/layout.html'), 'utf8').replace(/<!--[\s\S]*?-->/g, ''), /comfy/i, 'and nothing on the page still calls it by its old name');
   });
@@ -4110,7 +4110,7 @@ describe('no choice of how much is drawn', () => {
     assert.doesNotMatch(css, /mynotes-draw|data-draw\]|data-draw=|--box-on|--box-set/);
     assert.doesNotMatch(readFileSync(root('service/server.mjs'), 'utf8'), /draws: |effortOf/);
     // a reel made again from its page asks for nothing but how
-    assert.match(readFileSync(root('site/js/watch.js'), 'utf8'), /body: JSON\.stringify\(\{ again: id, how: button\.dataset\.remake \}\)/);
+    assert.match(readFileSync(root('site/js/watch.js'), 'utf8'), /asked = JSON\.stringify\(\{ again: id, how: button\.dataset\.remake \}\);\n[^\n]*body: asked \}\), \{ check, asked \}\)/);
   });
 });
 
@@ -4963,7 +4963,10 @@ describe('on Dark paper, which is chosen so that nothing dazzles', () => {
     assert.doesNotMatch(box, /var\(--(?:navy|cream|mist|dusk|night)\)|#1d3050/);
     // a line for each light paper's tint, round the things to try
     for (const paper of ['blue', 'peach', 'mint', 'rose', 'lilac']) assert.match(css, new RegExp(`\\nhtml\\[data-paper="${paper}"\\] \\{ [^}]*--tint-line: #[0-9a-f]{6}; \\}`), paper);
-    // Don't read it. marked in gold on the morning, and gold words at night
+    // Watch the answer. marked in gold on the morning, and gold words at night
+    // (and each half on a line of its own, never answer. alone on a third: on a phone, and with OpenDyslexic's wide letters)
+    assert.match(css, /\n {2}\.hero h1 \{ font-size: min\(2\.6rem, 9vw\); \}/);
+    assert.match(css, /html\[data-font="opendyslexic"\] \.hero h1 \{ font-size: min\(max\(2\.6rem, 3\.6vw \+ 1rem\), 3\.4rem, 6\.6vw\); \}/);
     assert.match(css, /\n\.hero h1 span \{ [^}]*color: var\(--ink\); background: var\(--gold\); box-shadow: 0 var\(--u\) 0 0 var\(--gold-lip\); \}/);
     assert.match(css, /\nhtml\[data-paper="night"\] \.hero h1 span \{ [^}]*color: var\(--gold\); background: none; box-shadow: none; \}/);
   });
@@ -5954,7 +5957,7 @@ describe('the home page on a phone on its side', () => {
     // top of the home page put Make it 50 pixels under it at 844 x 390, and now ends 11 pixels clear of it at 740 x 360
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     const side = /@media \(orientation: landscape\) and \(max-height: 500px\) \{([^@]*?)\n\}/.exec(css)?.[1] ?? '';
-    for (const rule of ['.hero-in { padding-top: 0.5rem; row-gap: 0.625rem; }', '.hero h1 { font-size: 2.25rem; }', '.hero h1 span { display: inline; }', '.hero-lead { margin-top: 0.25rem; font-size: 1.125rem; }']) {
+    for (const rule of ['.hero-in { padding-top: 0.5rem; row-gap: 0.625rem; }', '.hero .hero-in h1 { font-size: clamp(1.75rem, 5.5vw, 2.25rem); }', '.hero h1 span { display: inline; }', '.hero-lead { margin-top: 0.25rem; font-size: 1.125rem; }']) {
       assert.ok(side.includes(`\n  ${rule}`), rule);
     }
   });

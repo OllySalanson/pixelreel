@@ -82,7 +82,8 @@ const brings = (p, body) => [...p.things.map((th) => th.is), ...p.moves.filter((
  * seconds was taken for one that had stuck (10 reels of 12, 23 Dec 2026).
  */
 export function openingStage(scenes) {
-  const stage = scenes.map((s) => s.picture).find((p) => p?.type === 'stage' && p.place !== 'plain');
+  const pictures = scenes.map((s) => s.picture), said = pictures[(pictures[0]?.scene ?? 0) - 1];
+  const stage = said?.type === 'stage' ? said : pictures.find((p) => p?.type === 'stage' && p.place !== 'plain');
   if (!stage) return null;
   const later = new Set(stage.moves.filter((m) => BRINGS.has(m.do)).map((m) => m.who));
   const things = stage.things.filter((th) => !th.up && !later.has(th.id)), there = (id) => things.some((th) => th.id === id);
@@ -100,8 +101,11 @@ const OVERLAP = 6;
 /** And how far whatever eats may, with what it eats: its nose is in the grass, or on the mouse. */
 const AT_TABLE = 20;
 
-/** How big a thing is drawn: picture pixels to one of its drawing's. One size of pixel throughout, and a big thing a little bigger. */
-export const SIZES = { medium: 3, big: 4 };
+/**
+ * How big a thing is drawn: picture pixels to one of its drawing's. One size of pixel throughout, and a big thing a little bigger. What fits
+ * in a hand is small beside a person, where the service brings it on (service/swap.mjs); no writer is told of it (format.js).
+ */
+export const SIZES = { small: 2, medium: 3, big: 4 };
 
 /** The cast who come back in every reel: Reelie, the film reel who presents. The people are in the library (woman, man, ...). */
 export const CAST = ['reelie'];
@@ -142,6 +146,7 @@ export const MOVES = {
   eat: { says: '`who` eats `what` in bites, until it is gone: a person eating bread, a cow eating grass (what: a thing on the stage by its id, which goes to its mouth, or any food by name; again: true eats one after another)', needs: ['who', 'what'] },
   pour: { says: 'a thing is tipped up over another and a stream runs from it, filling it up or running down it: tea from a pot into a cup, a watering can over a plant (a tap just runs; a person pours from a jug); with `what` when it is not water, such as milk, tea or sand', needs: ['from', 'to'] },
   orbit: { says: 'a thing goes round and round another until the scene ends, behind it and then in front: the Moon round the Earth, an electron round a nucleus', needs: ['who', 'to'] },
+  push: { says: 'a pipe already full of marbles runs from one thing to another, and pushing one in at this end drops one out at the other at once: a full pipe, a queue, the push in an electric wire. The pipe is there from the start, before the push; again: true pushes one after another, and a push each way, both again: true, rocks them to and fro', needs: ['from', 'to'] },
   put: { says: '`what` is put on another thing and stays there: a cloth on a stain, a plaster on a knee, a lid on a pan, somebody into bed (what: a thing or a person on the stage by its id, or any thing by name)', needs: ['what', 'on'] },
   join: { says: 'a lead, a rope or a pipe runs from one thing to another and stays: a battery wired to a bulb, a boat tied to a post (what: cable, leads, red-lead, black-lead, rope, chain, pipe or hose)', needs: ['from', 'to'] }
 };
@@ -976,7 +981,7 @@ function landings(p, times) {
 }
 
 /** What goes on and on once it has begun, by itself or `again`, and how long it does so at the least. Not a fire or the rain, which are there until they are put out or stop, nor what two things do to each other. */
-const GOES_ON = new Set(['pulse', 'wave', 'flow', 'glow', 'rise', 'spin', 'beat', 'cheer']), AGAIN = new Set(['send', 'shake', 'burst', 'eat']), SEEN = 1.2;
+const GOES_ON = new Set(['pulse', 'wave', 'flow', 'glow', 'rise', 'spin', 'beat', 'cheer']), AGAIN = new Set(['send', 'shake', 'burst', 'eat', 'push']), SEEN = 1.2;
 /**
  * How many seconds after it began move `i`, one that goes on and on, rests: once something else happens, so what moves is what is
  * being spoken of. It finishes the round it is in, or stands as it is. Never, for the last of them and for any other move.
@@ -2220,6 +2225,49 @@ function drawJoin(t, px, a, b, m, since, behind, flows, drawn) {
   });
 }
 
+/** A pipe of marbles: how thick it is, how much of it each takes, how far short of somebody it stops, and how long a push takes and rests before the next, in seconds. */
+const MARBLES = { thick: 21, each: 16, short: 15, takes: 0.4, rest: 1 };
+
+/**
+ * Draws the pipe that every push between two things goes along, full of marbles from the start of the scene. A push moves them all by
+ * one at the same moment: one goes in at this end and one is out at the other. One is gold, so it is seen how little any one has gone.
+ * Somebody at an end holds the marble that goes in, or has the one that came out; anything else has the pipe run into it.
+ */
+function drawMarbles(t, px, p, times, things, still) {
+  const { thick, each, short, takes, rest } = MARBLES, drawnFor = new Set();
+  for (const m of p.moves.filter((o) => o.do === 'push')) {
+    const same = (o) => o.do === 'push' && [o.from, o.to].includes(m.from) && [o.from, o.to].includes(m.to), key = [m.from, m.to].sort().join(' ');
+    const [a, b] = [things.get(m.from), things.get(m.to)].sort((c, d) => c.x - d.x);
+    if (drawnFor.has(key)) continue;
+    drawnFor.add(key);
+    const x0 = Math.round(a.x + a.w / 2 + (isSomeone(a) ? short : -4)), x1 = Math.round(b.x - b.w / 2 - (isSomeone(b) ? short : -4)), y = GROUND - 34, mid = y + (thick - 1) / 2;
+    const pushes = p.moves.map((o, j) => ({ ...o, at: times[j], way: things.get(o.from) === a ? 1 : -1, rests: restsAt(p, times, j) })).filter(same), begun = pushes.filter((o) => t >= o.at);
+    const one = (x, level, colour, lit) => { px.circle(INK, x, level, 7); px.circle(lit && colour !== GOLD ? '#b8f2e4' : colour, x, level, 6); px.rect(LIGHT, Math.round(x) - 3, Math.round(level) - 3, 2, 2); };
+    // how many marbles along every push so far has moved them; one each way, again and again, rocks them to and fro
+    const rocking = [1, -1].every((way) => begun.some((o) => o.again && o.way === way)), last = begun.at(-1), every = takes + rest;
+    let along = 0, moving = 0;
+    if (rocking) along = 0.3 * (still ? 1 : Math.sin(Math.min(t - last.at, Math.ceil(last.rests / Math.PI * 8) * Math.PI / 8) * 8));
+    else for (const o of begun) {
+      const since = still ? takes : t - o.at, round = o.again ? Math.min(Math.floor(since / every), Math.ceil(o.rests / every) - 1) : 0, k = clamp01((since - round * every) / takes);
+      along += o.way * (round + easeOut(k));
+      if (k < 1) moving = o.way;
+    }
+    const shift = along * each, n = Math.floor((x1 - x0) / each), slack = (x1 - x0 - n * each) / 2, gold = Math.floor(n / 2);
+    px.rect(INK, x0 - 1, y - 1, x1 - x0 + 2, thick + 2); px.rect('#1d2c47', x0, y, x1 - x0, thick);
+    const part = ((shift % each) + each) % each, gone = Math.round((shift - part) / each);
+    for (let k = -1; k <= n; k++) {
+      const x = x0 + slack + each * (k + 0.5) + part;
+      if (x >= x0 + 5 && x <= x1 - 5) one(x, mid, k - gone === gold ? GOLD : TEAL, moving);
+    }
+    px.rect('#b9d6f2', x0, y + 1, x1 - x0, 1);
+    if (rocking) continue;
+    // in the hand of whoever pushes, until it goes in; and of whoever is at the other end, once one has come out
+    const first = pushes[0], [from, to] = first.way === 1 ? [a, b] : [b, a], [near, far] = first.way === 1 ? [x0, x1] : [x1, x0];
+    if (isSomeone(from) && !(last && !moving && !last.again)) one(near - first.way * (moving ? 3 : 9), mid, TEAL, false);
+    if (isSomeone(to) && begun.length) { const k = clamp01((still ? 1 : t - first.at) / takes); if (k > 0.4) one(far + first.way * Math.round(9 * k), mid + Math.round(3 * k), TEAL, k < 1); }
+  }
+}
+
 /** The things in the order they are drawn, each over the one before: as they are listed, but one going round another just behind it or just in front, two that fight over what stands between them, and one tipped over another last. */
 function inDepth(things) {
   const others = things.filter((th) => !th.orbits?.path && !th.pours?.pose), order = [...others.filter((th) => !th.pose.goes), ...others.filter((th) => th.pose.goes)];
@@ -2445,6 +2493,7 @@ export function drawStage(t, px, stage, look = () => null, drawn = {}) {
     }
   });
 
+  drawMarbles(t, px, p, times, things, still);
   // behind the things: a glow, puffs rising, a launch's smoke
   drawEvents(t, px, p, times, things, true, drawn, still);
   drawDeeds(t, px, p, times, things, true, { look, drawn, still });
