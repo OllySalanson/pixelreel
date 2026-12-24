@@ -79,6 +79,19 @@ describe('somebody\'s own trouble, told by plain rules (trouble.js)', () => {
   });
 });
 
+describe('somebody who says that they are afraid, or alone with it', () => {
+  it('is heard whatever they ask in the same breath, though they name nobody', () => {
+    // "im so scared what do i do" was a question of anybody's, and nothing was said to it (24 Dec 2026)
+    for (const words of ['im so scared what do i do', 'im scared who can help', 'I am frightened and I don\u2019t know what to do', 'i dont know who else to ask im so scared', 'i dont feel safe since this came', 'we dont feel safe here', 'im not allowed to open my own post', 'he says im not allowed any money',
+      'i am all on my own with this', 'im on my own and i cant do it', 'i dont have anybody', 'i am too ashamed to tell anyone', 'im embarrassed to tell anyone', 'i dont want anyone to know what he does', 'theres no point in me', 'im pointless']) assert.ok(troubleIn(words), words);
+  });
+
+  it('and not of a thing that anybody may be afraid of, or not allowed', () => {
+    for (const words of ['im scared of spiders how do i get over it', 'why am i scared of heights', 'im scared of the dentist what can i do', 'theres no point in me going if its raining', 'is there any point in me applying', 'nobody knows how magnets work', 'i have no one to play chess with', 'im not allowed to eat gluten what can i have',
+      'i dont feel safe driving in snow', 'am i too scared to do a skydive quiz', 'my dog doesnt feel safe in the car', 'he is not allowed to leave the pitch in rugby', 'who can help me with my tax return', 'i dont want people to know its a surprise']) assert.equal(troubleIn(words), null, words);
+  });
+});
+
 describe('somebody\'s own line, beside something longer that they pasted', () => {
   // past 3,000 letters the rules said nothing at all, and over or under a letter of any length "i am scared" was lost (24 Dec 2026)
   const letter = ['Dear parents and carers,', 'Year 3 will visit the museum on Tuesday 14 April. The coach leaves at 9.15 and is back by 3. The cost is seven pounds. Children need a packed lunch and a coat. Please return the slip to the office.', 'Yours sincerely,', 'Mrs Shah', 'Head teacher'].join('\n');
