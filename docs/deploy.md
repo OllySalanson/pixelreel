@@ -566,7 +566,8 @@ The till ([service.md](service.md#the-till)) is off. In this order, each step ch
    is taken as a new card but never pays, as a card that fails next month. Then stop, start again, take the dearer plan, and close
    the account. Stripe's messages cannot reach your own computer, so what is seen there is seen without them.
 5. **The live key**: a restricted one (`rk_live_`: Create secret key, then permissions of your own), which may write Checkout Sessions, Customer portal, Subscriptions, Products,
-   Prices and Invoices, and nothing else. Keep it in a file, and from there in Secret Manager as `pixelreel-stripe-key`, never
+   Prices and Invoices, read Customers and Payment Methods, and nothing else. The two it reads are for the last four numbers of the
+   card somebody moves up a plan with: without them the step says "the card you pay with now", and the log says why. Keep it in a file, and from there in Secret Manager as `pixelreel-stripe-key`, never
    typed or shown (as above).
 6. **The webhook**: Workbench, Webhooks, Create an event destination, for your own account, with the payload **Snapshot** (not
    Thin), to `https://pixelreel.pro/account/stripe`, for `checkout.session.completed`, `customer.subscription.created`,

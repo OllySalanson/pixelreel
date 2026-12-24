@@ -292,7 +292,7 @@ describe('the page of plans', () => {
 
   it('rests twice as long each time a hand presses all over the page, and never for somebody who does not', () => {
     let now = 1e12;
-    const hand = restless(() => now), lost = (times) => { for (let i = 0; i < times; i++) { now += 500; hand.lost(); } };
+    const hand = restless(() => now), lost = (times, nothing = true) => { for (let i = 0; i < times; i++) { now += 500; hand.press(nothing); } };
     lost(2);
     assert.equal(hand.rests(), 0);
     now += 10_000; lost(2);
@@ -301,8 +301,12 @@ describe('the page of plans', () => {
     assert.equal(hand.rests(), 10_000);
     now += 9000; lost(1);
     assert.equal(hand.rests(), 10_000, 'ten seconds from the last');
+    now += 9000; lost(1, false);
+    assert.equal(hand.rests(), 10_000, 'and a press on a key is no quiet either');
     now += 10_000;
     assert.equal(hand.rests(), 0);
+    lost(5, false);
+    assert.equal(hand.rests(), 0, 'keys pressed one after another are somebody getting on with it');
     lost(3);
     assert.equal(hand.rests(), 20_000);
   });

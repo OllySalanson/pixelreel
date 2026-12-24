@@ -94,17 +94,17 @@ const SUM_MS = 6000;
 const inSeconds = (ms) => { const seconds = Math.ceil(ms / 1000); return seconds === 1 ? '1 second' : `${seconds} seconds`; };
 
 /**
- * Tells somebody who means their presses from a small hand, or a pocket, pressing all over: `lost()` is a press on nothing, and
- * `rests()` how many milliseconds more the tick is out of reach, 0 for none. Three on nothing, each soon after the last, and it rests until
- * ten seconds go by with none; twice as long each time that happens again. A tick alone was not enough: a child of two moved her
- * mother up a plan in two taps, and a hand like hers finds a tick and then Pay within half an hour (24 Dec 2026).
+ * Tells somebody who means their presses from a small hand, or a pocket, pressing all over: `press(nothing)` is each press, on `nothing` or on a
+ * key, and `rests()` how many milliseconds more the tick is out of reach, 0 for none. Three on nothing without ten quiet seconds between, and it
+ * rests until ten seconds go by with no press at all; twice as long each time that happens again. A tick alone was not enough: a child of two
+ * moved her mother up a plan in two taps, and a hand like hers finds a tick and then Pay within half an hour (24 Dec 2026).
  */
 export function restless(now = () => Date.now()) {
   let lost = 0, last = 0, rest = REST_MS;
   return {
-    lost() {
+    press(nothing) {
       if (now() - last >= rest) { if (lost >= LOST) rest *= 2; lost = 0; }
-      lost++;
+      if (nothing) lost++;
       last = now();
     },
     rests: () => (lost < LOST ? 0 : Math.max(0, last + rest - now()))
@@ -346,8 +346,7 @@ export function startPlans(door) {
     (plan ? $('till-says') : says).textContent = answer.error;
   });
   document.addEventListener('pointerup', (e) => {
-    if (e.target.closest?.('a, button, input, label, summary')) return;
-    hand.lost();
+    hand.press(!e.target.closest?.('a, button, input, label, summary'));
     if (hand.rests() && sure.checked) { sure.checked = false; waits(); }
   });
   sure.addEventListener('change', () => {
