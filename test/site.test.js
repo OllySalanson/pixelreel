@@ -1355,6 +1355,14 @@ describe('waiting for a reel that is being made', () => {
     assert.equal(keepStarts('One. Two three. Four five six.'), 'One. Two\u00a0three. Four\u00a0five six.', 'a sentence of two words ends where the next starts');
     assert.equal(keepStarts('It costs 2.5 pounds. Then "Utilisez Suivant."'), 'It costs 2.5 pounds. Then "Utilisez Suivant."', 'a number goes on, and two words too long to share any line are left');
     assert.match(readFileSync(root('site/js/player.js'), 'utf8'), /else p\.textContent = i \? text : keepStarts\(text\);/, 'the player writes it so');
+    // in the biggest or the widest letters a phone's line does not hold thirteen: "When pressure" was one word too long for it, and "pressure" was cut in two (24 Dec 2026)
+    const had = Object.getOwnPropertyDescriptor(globalThis, 'document'), line = 'Your foot goes numb. When pressure lifts, it wakes.';
+    try {
+      for (const [dataset, says] of [[{}, 'When\u00a0pressure'], [{ font: 'lexend', size: '2', space: '2' }, 'When\u00a0pressure'], [{ font: 'opendyslexic' }, 'When pressure'], [{ size: '3' }, 'When pressure'], [{ space: '3' }, 'When pressure']]) {
+        Object.defineProperty(globalThis, 'document', { configurable: true, writable: true, value: { documentElement: { dataset } } });
+        assert.ok(keepStarts(line).includes(says), JSON.stringify(dataset));
+      }
+    } finally { if (had) Object.defineProperty(globalThis, 'document', had); else delete globalThis.document; }
     assert.match(readFileSync(root('service/site.mjs'), 'utf8'), /const own = waiting \? null : reel\?\.intro \?\? INTRO;\n {2}const intro = waiting \? wholeHtml\(waitingFor\(\{ state: waiting\.state, narrator: waiting\.who \}\)\.words\) : escapeHtml\(keepStarts\(own\)\);/, 'and the page before it');
     assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\n\.reel-title \{[^}]*text-wrap: balance; \}/);
     for (const page of ['reel', 'watch']) {
@@ -4943,6 +4951,12 @@ describe('high contrast (colours forced by the system)', () => {
     // and what the line is for came back over it, as its colour is not ours to take away: "Ask anything.letter, a link"
     assert.match(css, /\n {2}& \.mynotes-box::placeholder \{ color: transparent; opacity: 0; \}/);
     assert.match(css, /\.mynotes-box\.is-long\)::placeholder \{ color: var\(--box-soft\); opacity: 1; \}/);
+  });
+  it('keeps the black pen\'s mark on its key, and the tails of a heading\'s letters clear of the line under them', () => {
+    assert.match(css, /\n\.pen-mark \{ --line: linear-gradient\(currentColor, currentColor\);/, 'drawn as a background, which the system puts out: there was a gap before Black out more');
+    assert.match(block, /\n {2}\.pen-mark \{ forced-color-adjust: none; color: ButtonText; \}/);
+    // the system puts words on a plate as tall as the font, 1.25 of its size: at 1.04 the second line's covered the foot of the first ("In goes a letter.", /how)
+    assert.match(block, /\n {2}:root:root :is\(h1, h2, #hero-title, #plans-title, \.floor-answer, \.drop-over-title, \.asked-one span, \.asked-line, \.strip-yours span\) \{ line-height: 1\.25; \}/);
   });
   it('keeps the reel\'s mark on the buttons that make or play a reel, in the buttons\' words\' colour', () => {
     assert.match(css, /\n\.btn-reel::before \{[^}]*background: currentColor;/, 'a background, which the system puts out');
