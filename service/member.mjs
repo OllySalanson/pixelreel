@@ -56,12 +56,12 @@ export function youHtml(door, { reelie }) {
     end: till ? '<a class="btn btn-gold you-offer" id="you-offer" href="/plans">Get more reels</a><a class="btn btn-paper btn-small" id="till-plans" href="/plans" hidden>Change plan</a>' : '',
     beside: `\n          ${heapSvg(reelie, { from: 60, to: 180 })}`
   })}${till?.own ? line({
-    more: ' class="you-pays" id="own-end-line" hidden', id: 'own-end-line-title', title: 'Your ending', says: '<p>Your own name and logo at the end of your reels.</p>', end: key('own-end-key', 'Set it up', 'own-end-line-title', ' hidden')
+    more: ' class="you-pays" id="own-end-line" hidden', id: 'own-end-line-title', title: 'Your ending', says: '<p>Your name and logo on your reels.</p>', end: key('own-end-key', 'Set it up', 'own-end-line-title', ' hidden')
   }) : ''}${line({
     id: 'you-reels-title', title: 'Your reels', says: '<ul class="you-reels" id="you-reels" role="list"></ul><p id="you-none" hidden>No reels yet.</p>',
-    end: '<a class="btn btn-paper btn-small" id="you-all" href="/yours" >See them all</a><a class="btn btn-paper btn-small" id="you-first" href="/#make" hidden>Make one</a>'
+    end: '<a class="btn btn-paper btn-small" id="you-all" href="/yours">See them all</a><a class="btn btn-paper btn-small" id="you-first" href="/#make" hidden>Make one</a>'
   })}${till ? line({ more: ' class="you-pays" id="till-card-line"', id: 'till-card-title', title: 'Card and receipts', end: key('till-card', 'Open', 'till-card-title') }) : ''}
-        <li>
+        <li id="you-mail-line">
           <h2 id="you-emails-title">Emails</h2>
           <div id="you-emails">
             ${tick('mail-used', 'When my reels run out')}

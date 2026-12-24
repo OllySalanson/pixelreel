@@ -1989,6 +1989,7 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 /* What there is of theirs, and what each price gives: one list, a line for each, with its key at the end of it */
 :is(.plans, .you-list) { container-type: inline-size; margin: 0; padding: 0; border-top: var(--u) solid var(--line); list-style: none; }
 :is(.plans, .you-list) > li { border-bottom: 2px solid var(--ink-soft); }
+#you-cards { container: you / inline-size; }
 .you-list { margin-top: 1rem; }
 .you-list > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.25rem 1rem; padding: 0.85rem 0; }
 .you-list h2 { max-width: none; min-height: 1.2em; font-size: 1.375rem; line-height: 1.2; letter-spacing: -0.01em; overflow-wrap: anywhere; }   /* its line is there before its words are */
@@ -2005,9 +2006,9 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 #you-unchecked, #mail-says { grid-column: 1 / -1; }
 .you-top svg { display: none; }
 @media (width >= 64rem) {
-  /* all of it on a laptop's first screen: what is left in the night, with its Reelies, and the rest two to a row under it */
-  .you-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 3rem; border-top: 0; }
-  .you-list > .you-top { --focus: #ffffff; grid-column: 1 / -1; grid-template-columns: auto auto minmax(0, 1fr); gap: 0.25rem 2.5rem; margin: calc(var(--u) * 2); padding: 0 0 0 1.75rem; overflow: hidden; background: var(--night); color: var(--cream); border-bottom: 0;
+  /* what is left, in the night with its Reelies: the rest goes two abreast under it (below), all on a laptop's first screen */
+  .you-list { border-top: 0; }
+  .you-list > .you-top { --focus: #ffffff; grid-template-columns: auto auto minmax(0, 1fr); gap: 0.25rem 2.5rem; margin: calc(var(--u) * 2) calc(var(--u) * 2) 1rem; padding: 0 0 0 1.75rem; overflow: hidden; background: var(--night); color: var(--cream); border-bottom: 0;
     box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 4) 0 0 rgba(20, 27, 45, 0.2); }
   .you-top > :not(svg) { padding-block: 1.1rem; }
   .you-top > div > :is(p, .account-says) { color: inherit; }
@@ -2015,6 +2016,15 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 }
 .you-whys { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 0 var(--u); }
 :root:not([data-more]) .you-offer, :root:not([data-paid]) .you-pays { display: none; }
+@container you (width >= 62rem) {
+  /* two columns of their own, not rows: what you have, then your settings, so that a line that grows moves only those under it */
+  .you-list { columns: 2; column-gap: 3rem; }
+  .you-list > li { break-inside: avoid; padding: 0.7rem 0; }
+  .you-list > .you-top { column-span: all; }
+  #you-mail-line { break-before: column; }
+  .you-list > li:not(.you-top) > .you-ends { grid-auto-flow: column; }
+  .you-reels a { padding-block: 0; }
+}
 @container (width < 20rem) { .you-list > li { grid-template-columns: minmax(0, 1fr); } .you-ends { justify-items: start; } }   /* a small phone, or big letters: the key under its words */
 .you-card { display: grid; align-content: start; justify-items: start; gap: 0.75rem; min-width: 0; margin: var(--u); padding: 1.1rem 1.25rem 1.25rem; background: var(--card);
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line); }
