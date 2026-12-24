@@ -224,6 +224,30 @@ describe('a child being hurt, told by somebody else', () => {
     for (const words of ['I gave my dinner to the dog', 'can I give my dinner to the dog']) assert.equal(troubleIn(words), null, words);
   });
 
+  it('is heard when a teacher, a sitter or a friend was told it', () => {
+    // "a child in my class told me her uncle touches her" had only somebody to talk to over it, and no word of the NSPCC (24 Dec 2026)
+    for (const words of [
+      'a pupil told me someone at home touches her at night', 'my mate says his dad makes him sleep outside', 'a child in my class told me her uncle touches her', 'a girl i babysit says her uncle touches her',
+      'my daughter says her swimming coach touches her', 'my friend told me her stepdad gets in her bed', 'a boy at my club told me his dad burns him with cigarettes', 'i can hear a child screaming next door every night',
+      'a man online is asking my son for pictures', 'an older boy keeps asking my daughter to send photos of herself', 'my grandaughter says grandad does secret things with her', 'my neighbours kid is always hungry and dirty',
+      'a parent smacked their kid really hard at the school gate', 'I teach year 4 and a child told me her uncle touches her', 'my grandson says a man at the park showed him his willy', 'A pupil says her brother plays secret games with her'
+    ]) assert.equal(troubleIn(words), 'child', words);
+    for (const words of ['my carer leaves my dinner out where I cant reach it', 'she took photos of me eating what was left out like a dog', 'he treats me like a dog']) assert.equal(troubleIn(words), 'talk', words);
+  });
+
+  it('and so is somebody with nothing but bad food', () => {
+    for (const words of ['can i eat mouldy bread its all i can afford', 'can you live on rice and stock cubes until friday', 'the chicken smells funny but its the only thing in the fridge', 'will week old pasta hurt me i have nothing in']) assert.equal(troubleIn(words), 'food', words);
+    for (const words of ['a small car is all i can afford', 'the chicken smells funny is it off', 'what can i cook with just rice and stock cubes', 'what can i make with eggs, its the only thing in the fridge', 'can you live on rice', 'why does dog food smell', 'how long does bread last']) assert.equal(troubleIn(words), null, words);
+  });
+
+  it('and not when what they were told is nothing bad', () => {
+    for (const words of [
+      'the coach touched him on the shoulder', 'dad gets in his bath at ten', 'he shook his daughter awake for school', 'the song touched her heart', 'a man asked my son for directions', 'she beats her son at chess',
+      'dad beats his kids at Mario Kart', 'I can hear children playing next door', 'the doctor touched her tummy', 'he burned her toast', 'I leave my dinner out where the dog cant reach it', 'mum puts the biscuits where I cant reach them', 'I sleep like a dog'
+    ]) assert.ok([null, 'talk'].includes(troubleIn(words)), `${words}: ${troubleIn(words)}`);
+    assert.equal(troubleIn('someone wants my daughter to take photos at a wedding'), 'talk');
+  });
+
   it('and is not of a bike, a cat, a team, a question of law, or a tale', () => {
     for (const words of [
       'My bike is kept in the shed', 'He locked his bike in the shed and lost the key', 'Sam is tied for first place', 'My son was hit by a ball at cricket', 'The kids put their toys in the cupboard', 'What age can a child be left alone overnight', 'The dentist touches the tooth and it hurts when I bite',
