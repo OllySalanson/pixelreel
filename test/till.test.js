@@ -1093,7 +1093,7 @@ describe('the till\'s words', () => {
     assert.equal(paySays({ ...pay, state: 'on' }, when), 'Small, £1 a month. 3 more on 1 February.');
     assert.equal(paySays({ ...pay, state: 'ends' }, when), 'You have stopped. Nothing more will be taken. 1 reel left, until 1 February.');
     assert.equal(paySays({ ...pay, state: 'ends', refund: at + 2 * DAY, seller: 'help@example.org' }, when), 'You have stopped. Nothing more will be taken. 1 reel left, until 1 February. Want your money back? Email help@example.org by 2 February.', 'said as they stop in the first days, not only as they pay');
-    assert.equal(paySays({ ...pay, state: 'ends', left: 0 }, { ...when, headed: true }), 'Nothing more will be taken. What you paid for lasts until 1 February.', 'under the big words, You have stopped');
+    assert.equal(paySays({ ...pay, state: 'ends', left: 0 }, { ...when, headed: true }), 'Nothing more will be taken.', 'under the big words, which say that they have stopped and what is left');
     assert.equal(paySays({ ...pay, state: 'late' }, when), 'We could not take this month\'s £1. Change your card, or you go back to free. You can still make 1 new reel, for a few days.');
     assert.equal(paySays({ ...pay, state: 'late', left: 0 }, when), 'We could not take this month\'s £1. Change your card, or you go back to free.');
     assert.equal(paySays({ ...pay, state: 'on', until: at - 1 }, when), 'Small, £1 a month. This month\'s payment is on its way.');

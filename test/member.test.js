@@ -180,11 +180,11 @@ describe('an account\'s own page', () => {
       assert.deepEqual(shown(), ['own-end-key', 'till-card', 'till-stop'], 'nothing dearer to buy, so no way to the plans');
       await $('till-stop').press();
       assert.deepEqual([asked.at(-1)[0], shown(), document.activeElement.id], ['/account/plan/stop', ['till-card', 'till-keep'], 'you-band-title'], 'never on the key that starts it again: another Enter, 0.8 seconds later, did (24 Dec 2026)');
-      assert.deepEqual([$('you-stands').hidden, $('you-stands').textContent, $('you-stands').previousElementSibling.hidden], [false, 'You have stopped', true], 'the big words, first: eight of eight chose it over how many reels are left (24 Dec 2026)');
-      assert.deepEqual([$('you-plan').querySelectorAll('strong').map((one) => one.textContent), $('you-plan').hidden, $('till-says').closest('li').className], [['Nothing more will be taken.', '9 reels left, until 23 January.'], false, 'you-top'], 'said over the key they pressed');
+      assert.deepEqual([$('you-stands').hidden, $('you-stands').textContent, $('you-stands').nextElementSibling.hidden], [false, 'You have stopped.', false], 'the big words, first, over how many reels are left, as big');
+      assert.deepEqual([$('you-plan').querySelectorAll('strong').map((one) => one.textContent), $('you-plan').hidden, $('till-says').closest('li').className], [['Nothing more will be taken.'], false, 'you-top'], 'said over the key they pressed');
       // somebody who could not see it heard "One moment." and "Start paying again", and never that they had stopped (24 Dec 2026)
       const heard = () => [...document.activeElement.children.filter((one) => !one.hidden), $(document.activeElement.getAttribute('aria-describedby'))].map((one) => one.textContent).join('. ');
-      assert.match(heard(), /^You have stopped\. Nothing more will be taken\. /, 'and read out, as it has the keyboard');
+      assert.match(heard(), /^You have stopped\..*Nothing more will be taken\./, 'and read out, as it has the keyboard');
       assert.equal($('till-keep').getAttribute('aria-describedby'), 'you-plan', 'and again with the way back');
       await $('till-keep').press();
       assert.deepEqual([shown(), document.activeElement.id, told], [['till-card', 'till-stop'], 'you-band-title', 2], 'and the page asks again how many are left, which said a month more would come until it was reloaded');
@@ -296,7 +296,7 @@ describe('an account\'s own page', () => {
       await settle();
       assert.deepEqual([$('till-card').textContent, $('till-card').classList.contains('btn-gold'), $('till-plans').hidden], ['Change card', true, true]);
       assert.equal($('till-card').nextElementSibling, $('till-keep'), 'before stopping');
-      assert.deepEqual([$('you-stands').hidden, $('you-stands').textContent, $('you-stands').previousElementSibling.hidden], [false, LATE_SAYS, true], 'the big words are of the card, not the reels left');
+      assert.deepEqual([$('you-stands').hidden, $('you-stands').textContent, $('you-stands').nextElementSibling.hidden], [false, LATE_SAYS, true], 'the big words are of the card, not the reels left');
       await $('till-card').press();
       assert.deepEqual([went, $('till-card').disabled], [['https://stripe.example/card'], true], 'a second press has nothing to press');
     });

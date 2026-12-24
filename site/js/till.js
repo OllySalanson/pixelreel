@@ -69,11 +69,11 @@ const lateSays = ({ asks }) => (asks ? ASKS_SAYS : LATE_SAYS);
 /** Until when somebody who has stopped may go on, and with how much. */
 const lastsSay = ({ left, until, zone }) => `${left > 0 ? `${left} reel${left === 1 ? '' : 's'} left,` : 'What you paid for lasts'} until ${daySays(until, zone)}.`;
 
-/** How what somebody pays stands (`pay`, Till.shown), in words; `headed` where STOPPED is over them, big, as on their account. */
+/** How what somebody pays stands (`pay`, Till.shown), in words; `headed` where that they have stopped, and how many reels are left, is over them, big, as on their account. */
 export function paySays(pay, { now = Date.now(), zone = pay?.zone, headed = false } = {}) {
   if (!pay) return '';
   const day = pay.until ? daySays(pay.until, zone) : '';
-  if (pay.state === 'ends') return `${headed ? '' : `${STOPPED}. `}${NO_MORE} ${lastsSay({ ...pay, zone })}${backSays({ ...pay, zone }, now)}`;
+  if (pay.state === 'ends') return `${headed ? NO_MORE : `${STOPPED_SAYS} ${lastsSay({ ...pay, zone })}`}${backSays({ ...pay, zone }, now)}`;
   if (pay.state === 'over') return `${STOPPED_SAYS}${pay.until > now ? ` What you paid for lasts until ${day}.` : ''}`;
   if (pay.state === 'late') return `We could not take this month's ${pay.price}. ${pay.asks ? 'Say yes to your bank' : 'Change your card'}, or you go back to free.${pay.left ? ` You can still make ${reelsSay(pay.left)}, for a few days.` : ''}`;
   return `${pay.name}, ${pay.price} a month. ${pay.until > now ? `${pay.reels} more on ${day}.` : 'This month\'s payment is on its way.'}`;
@@ -269,15 +269,14 @@ export function startPlan({ changed = () => {} } = {}) {
     const { pay = null } = now;
     const late = pay?.state === 'late', ends = pay?.state === 'ends';
     const big = $('you-stands');
-    if (late || ends) big.textContent = late ? lateSays(pay) : STOPPED;
-    big.hidden = !late && !ends;   // in the place of how many reels are left, which door.js writes, whenever it likes
-    big.previousElementSibling.hidden = !big.hidden;
+    if (late || ends) big.textContent = late ? lateSays(pay) : `${STOPPED}.`;
+    big.hidden = !late && !ends;   // over how many reels are left, which door.js writes, whenever it likes, or, where a card did not pay, in its place
+    big.nextElementSibling.hidden = late;
     plan.textContent = paySays(pay, { headed: true });
     if (ends) {
-      // the two things they want to know, each a line of its own: in one block with the rest, nobody of eight read either (24 Dec 2026)
-      const facts = [NO_MORE, lastsSay(pay)], rest = plan.textContent.slice(facts.join(' ').length).trim();
-      const said = (tag, words) => Object.assign(document.createElement(tag), { textContent: words });
-      plan.replaceChildren(...facts.flatMap((words) => [said('strong', words), ' ']), ...(rest ? [said('span', rest)] : []));
+      // that nothing more is taken, on a line of its own: with the rest in one block, nobody of eight read it (24 Dec 2026)
+      const said = (tag, words) => Object.assign(document.createElement(tag), { textContent: words }), rest = plan.textContent.slice(NO_MORE.length).trim();
+      plan.replaceChildren(said('strong', NO_MORE), ...(rest ? [' ', said('span', rest)] : []));
     }
     plan.hidden = !pay;
     $('you-when').hidden = ['on', 'late'].includes(pay?.state);   // when more come, said with what they cost instead
