@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createMoment, EVERYDAY, isFine, momentAsk, MOMENT_WORDS, ORDINARY } from '../service/moment.mjs';
+import { createMoment, EVERYDAY, isFine, mayPlay, momentAsk, MOMENT_WORDS, ORDINARY } from '../service/moment.mjs';
 import { Reels } from '../service/reels.mjs';
 import { YOU } from '../site/js/looks.js';
 import { showOf, youIn } from '../site/js/reels.js';
@@ -33,7 +33,6 @@ describe('what kind of moment it is, as Claude says (moment.mjs)', () => {
     for (const said of ['no idea', { moment: 'fun' }, {}, new Error('away')]) assert.equal(await createMoment({ client: claude(said) })('hello'), null);
     const asked = [];
     assert.equal(await createMoment({ client: claude({ moment: ORDINARY }, asked) })('   '), null);
-    assert.ok(isFine(EVERYDAY) && isFine(ORDINARY) && !isFine('child') && !isFine('unsure') && !isFine(undefined));
     assert.equal(asked.length, 0);
   });
 
@@ -42,6 +41,18 @@ describe('what kind of moment it is, as Claude says (moment.mjs)', () => {
     assert.deepEqual(await Promise.all(['a', 'b'].map((words) => momentOf(words))), [ORDINARY, ORDINARY]);
     assert.equal(await momentOf('c'), null);
     assert.equal(asked.length, 2);
+  });
+});
+
+describe('whose word it is that a reel may play', () => {
+  it('is never Claude\'s alone: not over somebody its asker knows, something they want to do, or what the plain rules think is trouble', async () => {
+    const reels = new Reels({ store: null, momentOf: async () => ORDINARY }), heard = async (by, words) => { let said; reels.tellMoment = async (_id, _by, kind) => { said = kind; }; await reels.judge('a', by, words); return said; };
+    for (const words of ['how do fireflies glow', 'why does my cat stare at me', 'why do my fingers go wrinkly in the bath', 'why do i yawn when my cat yawns', 'how does wifi get through walls']) assert.equal(await heard('asked', words), ORDINARY, words);
+    for (const words of ['my brother says a tomato is a fruit is he right', 'she always locks it why', 'why does my dad snore', 'my sister is dying her hair pink', 'can i tell u a secret',
+      'how do you wash a sleeping bag at night without waking anyone up', 'could you tell me how to work a washing machine', 'can i cancel a pram thats already been dispatched', 'anywhere warm open on Boxing Day']) assert.equal(await heard('asked', words), EVERYDAY, words);
+    assert.equal(await heard('made', 'Dad makes tea.'), ORDINARY, 'a cartoon has people of its own in it');
+    assert.ok(isFine(EVERYDAY) && isFine(ORDINARY) && !isFine('child') && !isFine('unsure') && !isFine(undefined));
+    assert.ok(!mayPlay({ asked: EVERYDAY, made: ORDINARY }, { written: true }), 'and what is only about somebody\'s day does not play');
   });
 });
 
@@ -57,10 +68,30 @@ describe('what the log says of a reel about somebody\'s own trouble', () => {
   });
 });
 
+describe('whether a reel may play (mayPlay in moment.mjs)', () => {
+  it('does only where what was typed, and what the reel says once it is written, are both clearly ordinary', () => {
+    assert.ok(mayPlay({ asked: ORDINARY }, { typed: true }));
+    assert.ok(!mayPlay({ asked: ORDINARY }, { typed: true, written: true }), 'not until its own words are known');
+    assert.ok(mayPlay({ asked: ORDINARY, made: ORDINARY }, { typed: true, written: true }));
+    for (const said of [undefined, 'unsure', 'worry', 'child', 'died']) {
+      assert.ok(!mayPlay({ asked: said }, { typed: true }), String(said));
+      assert.ok(!mayPlay({ asked: said, made: ORDINARY }, { typed: true, written: true }), String(said));
+      assert.ok(!mayPlay({ asked: ORDINARY, made: said }, { typed: true, written: true }), String(said));
+    }
+  });
+
+  it('goes by its own words alone where nothing was typed: a photo, a paper, or one made in Claude', () => {
+    assert.ok(mayPlay({ made: ORDINARY }, { typed: false, written: true }));
+    assert.ok(!mayPlay({}, { typed: false, written: true }));
+    assert.ok(!mayPlay({}, { typed: false }));
+    assert.ok(!mayPlay({ asked: 'child', made: ORDINARY }, { typed: false, written: true }), 'unless something was, beside it');
+  });
+});
+
 describe('what a reel that may not play is without, wherever it is watched', () => {
   const raw = { format: 'pixelreel/1', title: 'Rain', scenes: [{ title: 'Rain', caption: 'It rains.', say: 'It rains.', picture: { type: 'big', text: 'RAIN' } }] };
 
-  it('is whoever is watching: their face is drawn in the pictures of the site\'s own questions alone', () => {
+  it('is whoever is watching: their face is drawn in the pictures of an ordinary question alone', () => {
     const was = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
     Object.defineProperty(globalThis, 'localStorage', { value: { getItem: (key) => (key === YOU ? 'jay' : null) }, configurable: true, writable: true });
     try {

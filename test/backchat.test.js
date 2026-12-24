@@ -106,7 +106,7 @@ describe('the cast answer back at the end of a reel (site/js/cast.js)', () => {
     assert.ok(noises.every(({ at, hz }) => at >= 0 && at < saidFor(line) && hz > 90 && hz < 800));
   });
 
-  it('is never there but on one of the site\'s own questions, unchanged, whatever it is called', () => {
+  it('is never there but on a reel known to be an ordinary one, unchanged, whatever it is called', () => {
     const watch = readFileSync(root('site/js/watch.js'), 'utf8'), server = readFileSync(root('service/server.mjs'), 'utf8');
     assert.match(watch, /const theirs = !moment\.plays \|\| play\.changed \|\| [^\n]*\n[^\n]*\n {4}talks = !theirs && maker && /, 'nobody to press');
     assert.match(server, /if \(rest === 'cast\.json'\) \{[^}]*?\|\| !await isPlayful\(reels, id, status\) \? null/, 'and nothing for them to say, should a page of an older kind ask (test/saved.test.js asks it)');
