@@ -369,6 +369,9 @@ its sending domain) and `PIXELREEL_BOTTLE_REPLY_TO`, the owner's address. None o
 26 Nov 2026, so until then `/day` is fetched by hand each evening and passed on. The service
 sleeps when nobody uses it, so a schedule calling `POST /day/send` is surer than its own clock.
 
+Where the owner has a page of their own (`PIXELREEL_OWNER`), that decides: the summary is part of what they are told once a day by
+email, and this one is not sent ([service.md](service.md#the-owners-page)).
+
 ## Every week: the sheet
 
 1. `npm run library -- wanted` lists what the reels wished for over the last week.
