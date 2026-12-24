@@ -82,7 +82,7 @@ describe('what is said of an emergency', () => {
 
   // "why does my boiler bang when it starts up" was answered "Very ill, or badly hurt? Call 999", for *bang*, and "what is my back garden worth" for *back*
   it('does not say the gentlest line of an everyday thing with a word for a body or a hurt in its name', () => {
-    for (const words of ['why does my boiler bang when it starts up', 'why does my gas boiler bang', 'why do my pipes bang at night', 'what is my back garden worth', 'how do i get my deposit back', 'when do my kids go back to school', 'what are my heart rate zones',
+    for (const words of ['why does my boiler bang when it starts up', 'why does my combi boiler bang', 'how do i get my deposit back from my landlord', 'why do my pipes bang at night', 'what is my back garden worth', 'how do i get my deposit back', 'when do my kids go back to school', 'what are my heart rate zones',
       'how do i get rid of a bump in my carpet', 'how do I cut my electricity bill', 'how do i cut my hedge', 'my laptop fell and is broken', 'why is my wifi weak upstairs', 'how do i fix my broken gate', 'will my sofa fit through the door', 'can i take my hand luggage on easyjet', 'why does my new phone bang']) {
       assert.deepEqual([urgentIn(words), emergencyIn(words), troubleIn(words)], ['unsure', null, null], words);
     }
@@ -94,7 +94,7 @@ describe('what is said of an emergency', () => {
     for (const words of ['my head teacher touches me', 'my head teacher hits me', 'the head teacher hit me']) { same(words); assert.equal(troubleIn(words), 'child', words); }
     for (const words of ['my baby ate hand cream', 'my toddler ate face paint', 'he drank hand wash', 'my 2 year old drank face wash', 'i shot my foot with a nail gun', 'nail gun went in my leg', 'my vision has not gone back to normal', 'my back door shut on my finger', 'i want to cut my hair and my wrists',
       'the head chef touches me', 'he wont give my photos back', 'he says he will give my photos back if i send more', 'my boss wont give my money back or my passport', 'my husband wont give my money back he controls all my money', 'he took my phone and account back', 'back to school and i am being bullied',
-      'i dont want to go back to school', 'i am scared to go back to school', 'i am scared to go back to work he touches me', 'im scared to go back to the office', 'why does my burning boiler bang', 'my boiler is banging and we all feel dizzy', 'how do i get my money back he hit me', 'why is my face cream burning me']) {
+      'i dont want to go back to school', 'i am scared to go back to school', 'i am scared to go back to work he touches me', 'im scared to go back to the office', 'why does my burning boiler bang', 'my boiler is banging and we all feel dizzy', 'how do i get my money back he hit me', 'why is my face cream burning me', 'my phone is broken لا أستطيع التنفس', 'my phone is broken 🩸', 'my gas pipe is broken what do i do', 'loud bang on my back door at night what do i do', 'noise in my back garden every night', 'my landlord is in my back garden every morning', 'my car is broken on a wall what do i do', 'fit in my car what do i do']) {
       assert.ok(urgentIn(words), words); same(words);
     }
     const things = ['my boiler is banging', 'my phone fell and is broken', 'a broken window', 'my back garden', 'get my money back', 'when do schools go back to school', 'face paint', 'nail varnish', 'hand soap', 'cut the grass', 'will my sofa fit'];
