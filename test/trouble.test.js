@@ -117,6 +117,16 @@ describe('who to ring about it (trouble-lines.js)', () => {
     assert.deepEqual(troubleWords('child', 'FR', NOON).lines.map(({ find }) => find), ['https://findahelpline.com/'], 'and where no number is known, never one that would not answer them');
   });
 
+  it('gives a child their own line first in every country that has one, and never only the line for suicide', () => {
+    // "my uncle keeps coming into my room" from America had 988 and nobody else (24 Dec 2026)
+    for (const [place, ring] of [['GB-ENG', '0800 1111'], ['GB-SCT', '0800 1111'], ['GB-WLS', '0800 1111'], ['GB-NIR', '0800 1111'], ['GB', '0800 1111'], ['IE', '1800 66 66 66'], ['US', '1-800-422-4453'], ['CA', '1-800-668-6868'], ['AU', '1800 55 1800'], ['NZ', '0800 376 633']]) {
+      for (const time of [NOON, NIGHT]) assert.equal(troubleWords('child', place, time).lines[0].ring, ring, place);
+      for (const kind of ['home', 'rape']) assert.ok(troubleWords(kind, place, NOON).lines.some((line) => line.ring === ring), `${kind} in ${place}`);
+    }
+    assert.equal(troubleWords('child', 'US', NOON).lines[0].about, 'About a child being hurt. Day and night.');
+    assert.deepEqual(['die', 'low', 'talk'].map((kind) => troubleWords(kind, 'US', NOON).lines[0].ring), ['988', '988', '988'], 'which is for that alone');
+  });
+
   it('puts whoever answers now before a line that is shut, and says when that opens', () => {
     const late = troubleWords('died', 'GB-ENG', NIGHT).lines, noon = troubleWords('died', 'GB-ENG', NOON).lines;
     assert.equal(noon[0].who, 'Cruse');
