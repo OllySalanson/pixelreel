@@ -167,11 +167,15 @@ async function keptReel(path) {
  * What a reel's player asks the service for: the service's answer if it can be had, as it
  * says how far a reel has got, and whether it is still there. If the service says the reel
  * has gone, however late, the kept copy goes too. Where there is one, it answers when the
- * service cannot be reached, is in trouble, or is too slow to wait for, as with a page.
+ * service cannot be reached, is in trouble, or is too slow to wait for, as with a page;
+ * but never where whoever asks must know what the service itself says (FRESH in older.js):
+ * a reel its maker had deleted would have been taken as there still for another day, and
+ * one saved again after a line of it was changed as it had been (24 Dec 2026).
  */
 async function reelPlay(event, path, id) {
   const asked = fetch(event.request);
   event.waitUntil(asked.then((res) => (res.status === 404 ? forgetReel(id) : null), () => { /* not reached, so nothing is known of it */ }));
+  if (event.request.headers.has('x-reel-fresh')) return asked;
   const wait = shownKept.delete(id) ? 0 : WAIT_MS;
   return freshOrKept(event, path, asked, { wait, saved: await keptReel(path) });
 }

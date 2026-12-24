@@ -10,7 +10,7 @@ import { deviceName } from './app.js';
 import { calledMine, readMine, updateMine } from './mine.js';
 import { askToPlay, haveReel, lengthWords, posterName, showOf, unreached } from './reels.js';
 import { startShots } from './shots.js';
-import { whileItComes } from './older.js';
+import { FRESH, whileItComes } from './older.js';
 import { sayInRow } from './send.js';
 import { deviceStorage, KEPT_BEFORE } from './stored.js';
 
@@ -52,7 +52,7 @@ export function opensOffline(worker = globalThis.navigator?.serviceWorker, ms = 
  * through never said so, and Save said Saving for good (whileItComes).
  */
 export async function keepReel(id, { store = caches, get: ask = fetch, opens = true } = {}) {
-  const get = whileItComes(ask), asked = await get(`/r/${id}/play.json`, { cache: 'no-store' });
+  const get = whileItComes(ask), asked = await get(`/r/${id}/play.json`, { cache: 'no-store', headers: FRESH });
   const play = await asked.clone().json();
   if (asked.status !== 200 || play.state !== 'ready') throw Object.assign(new Error('this reel is not ready to be kept'), { gone: asked.status === 404 });
   const files = [`/r/${id}`, ...play.clips.map((clip) => pathOf(clip.file)), ...(play.logo ? [pathOf(play.logo)] : [])];
@@ -178,7 +178,7 @@ export async function lookOver(storage, { store = caches, get = fetch, now = Dat
   const look = async () => {
     for (let id = ids.shift(); id; id = ids.shift()) {
       try {
-        const res = await get(`/r/${id}/play.json`, { cache: 'no-store' });
+        const res = await get(`/r/${id}/play.json`, { cache: 'no-store', headers: FRESH });
         if (res.status !== 200 && res.status !== 404) throw new Error(`${id}: ${res.status}`);
         await putRight(id, res.status === 404 ? { state: 'gone' } : await res.json(), { store, get });
         if (res.status === 200) updateMine(storage, id, { saved: true });   // one saved before the list was told of it (trimMine)

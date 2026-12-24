@@ -6,7 +6,7 @@ import { tidyLine, withLine } from '../../src/line.js';
 import { calm } from './calm.js';
 import { unreached } from './mine.js';
 import { clearOfKeyboard, KEYBOARD_LEAST } from './notes.js';
-import { ANSWER_MS, reach, submit, within } from './older.js';
+import { ANSWER_MS, FRESH, reach, submit, within } from './older.js';
 import { readReel } from './reels.js';
 import { tabStorage } from './stored.js';
 import { keepWords, TAB_WORDS_AT, wordsAt } from './unsent.js';
@@ -266,7 +266,7 @@ export function startLines({ player, id, key, raw, local, were = {}, onSay = () 
   /** After a change whose answer never came: if it went through all the same, the page says so, and shows what everybody with the link has. */
   async function asItIs(at, before) {
     try {
-      const { answer: now } = await reach(`/r/${id}/play.json`, { cache: 'no-store', headers: { 'x-reel-key': key } });
+      const { answer: now } = await reach(`/r/${id}/play.json`, { cache: 'no-store', headers: { 'x-reel-key': key, ...FRESH } });
       if (!open && now.reel && tidyLine(lineOf(now.reel.scenes[at])) !== tidyLine(before)) { take(at, before, now, LOST_SAYS); onChange(now); mark(); }
     } catch { /* still not reached: it is as it was the next time the page is opened */ }
   }
