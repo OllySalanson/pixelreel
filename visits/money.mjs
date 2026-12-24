@@ -34,7 +34,7 @@ const payer = async (size) => {
   await step('07-account-paying', () => page.goto(`${site}/you`));
   await step('08-moving-up', () => buy(page, 'big'));
   await step('09-stopped', async () => { await page.goto(`${site}/you`); await page.click('#till-stop'); await page.waitForSelector('#till-keep:visible'); });
-  await step('10-closing', async () => { await page.goto(`${site}/you`); await page.click('#you-close'); await wait(500); });
+  await step('10-deleting', async () => { await page.goto(`${site}/you`); await page.click('#you-delete'); await page.waitForSelector('#leave-in[data-ready]'); await wait(500); });
   await context.close();
 };
 const late = async (size) => {
