@@ -3633,14 +3633,15 @@ question**, never the other way round, and who to ring does not wait for anybody
 "Is this happening to you, or somebody you know?" It stands over the reel where Claude has not said within two and a half seconds
 (`MAYBE_MS`), or says it cannot tell, and a smaller one is always under it, whatever Claude said, as it is sometimes wrong.
 
-**What a reel about it is like.** Who to ring first; the night sky, still, with nobody in it, while it is made; and at its end who to ring again, over
-the last picture, with only Play again (`quieten` in `site/js/watch.js`). No bow, no cast, no more questions to tap, no Send it over its end, and
-nothing gold. The same for whoever is sent it. Where only the rules thought so and Claude clearly says not ("my sister is dying her hair pink"), who to
+**What a reel about it is like.** Who to ring first; the night sky, still, with nobody in it, while it is made; and at its end, over
+the last picture, the first number again with a kind word, and Play again (`quieten` in `site/js/watch.js`). No bow, no cast, no more questions to
+tap, no Send it over its end, and nothing gold. Whoever is watching is not drawn in its pictures as the face they once chose (`youIn` in
+`site/js/reels.js`), and Reelie does not smile at the end of its video (`still` in `scripts/video.mjs`). The same for whoever is sent it. Where only the rules thought so and Claude clearly says not ("my sister is dying her hair pink"), who to
 ring stays over it, nothing plays, and it ends as a plain reel does. A sad reel that is nobody's own trouble, how the Titanic sank, ends as any other does.
 
 **Kept out of every list.** Its question is never kept for the next to ask (`impersonal`), nor joined; its line in the day book says that a reel was
-made and nothing of what about; what it lacked is not wanted of the picture bank; and the log says of it only that something happened. What
-Claude said is kept in the reel's own status (`momentAsked`, `momentMade`), never logged or counted.
+made and nothing of what about; what it lacked is not wanted of the picture bank; and the log says of it only that something happened, whoever
+writes the line (`Reels.hushed`). What Claude said is kept in the reel's own status (`momentAsked`, `momentMade`), never logged or counted.
 
 **The numbers** are in `site/js/trouble-lines.js`, by kind and place, each with the page it was read on, when it is open, what it costs and who it is
 for. `npm run official` opens every page again ("Who to ring", below). A line that is shut comes after one that is open, and says when it opens.

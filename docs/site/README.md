@@ -9196,3 +9196,22 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | A question asked out loud in Firefox: before, then now |
 | --- |
 | ![Two pictures of the front page on a laptop. Before: the box has a red edge and says Listening, with nothing written in it. Now: Why is my tomato plant yellow stands in the box in large letters](log/v446-heard-in-firefox.jpg) |
+
+### Version 447
+
+- **Somebody in trouble is met by who to ring, not by a cartoon.** A child who typed "my uncle keeps coming into my room" was asked "Which one is you?" over
+  thirty-six faces, watched a teapot walk about while it was made, was given nobody to ring, and then a bow. Of 74 such questions, 36 were met like that.
+- **Quiet, unless it is known to be an ordinary question**, never the other way round. The faces, the walking about, the bow and the answering back come once
+  Claude, asked as the question is sent, clearly says so, in about a second. Until then, or with no answer, there is a still night sky.
+- **Who to ring waits for nobody to be sure.** Where the words plainly say it, in a child's own spelling, the numbers open as they are typed, stand first
+  over the reel, and the reel ends on one of them with a kind word and Play again. Where the words may mean whoever typed them, or somebody at home,
+  one line is always there: "Something wrong, for you or somebody you know? Who to ring".
+- **For whoever is sent it too**, and for reels made before today. They are told what the cartoon says, never what was typed: it may be about them.
+- **It is in no list.** Not the log, the counts, the day book, nor the questions kept for the next to ask. Each number, its hours and what it costs were
+  read today on its own page.
+- **Measured both ways**, on 290 questions never read until it was finished. Of 180 from somebody in trouble, who to ring was open over 164 and one press away
+  on 13 more, and 6 were played with: 3 in 100. Of 110 ordinary ones, 8 had who to ring over them, and 102 had everything.
+
+| "my uncle keeps coming into my room", on a phone, while it is made and at its end: before, then now |
+| --- |
+| ![Two pairs of pictures of a phone. Before, while it is made: Reelie and a volcano under the words of the question, and Which one is you over rows of cartoon faces; and at its end Reelie, a clock and a star take a bow over Make another. Now: In danger now? Call 999, Childline 0800 1111, NSPCC 0808 800 5000, It is not your fault, You can tell them anything, over a still night sky; and at its end the same with Childline's number again over Play again](log/v447-who-to-ring.jpg) |
