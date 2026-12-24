@@ -125,7 +125,9 @@ describe('what the end of a reel somebody was sent offers next', () => {
     assert.match(page(), /<p class="turn-says" id="watch-next-says" role="status">Free\. No sign-up\.<\/p>/);
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(css, /\n\.reel-turn \{ display: none; scroll-margin-bottom: [^}]*\}/, 'nothing of it before the end');
-    assert.match(css, /\n\.reel\.has-turn\.end-shown > :is\(\.reel-cap, \.reel-keys\) \{ visibility: hidden; \}/, 'the words and the keys it stands for keep their room, so nothing moves as the reel ends');
+    const hides = /\n([^\n{]*) \{ visibility: hidden !important; \}   \/\* and all in them/.exec(css)?.[1].split(', ') ?? [];
+    assert.deepEqual(hides, ['.reel-keys', '.reel-keys *', ':not(.turn-row) > .reel-cap', ':not(.turn-row) > .reel-cap *'].map((what) => `.reel.has-turn.end-shown${what.startsWith(':') ? '' : ' > '}${what}`),
+      'the words and the keys it stands for keep their room, so nothing moves as the reel ends, and no line of theirs shows through it');
     assert.match(css, /\n\.reel-turn \.btn \{ width: calc\(100% - var\(--u\) \* 2\);/, 'as wide as each other, on a phone too');
   });
 });

@@ -746,7 +746,6 @@ describe('when a reel ends', () => {
     assert.match(player, /\n {4}if \(root\.nextElementSibling\?\.matches\('\.reel-turn'\)\) this\.takeTurn\(root\.nextElementSibling\);/);
     assert.match(player, /const big = this\.intro \|\| \(state\.ended && !this\.end && !this\.turn\);/, 'no Play again over it');
     assert.match(player, /const ended = state\.ended && !this\.turn\?\.matches\('\.is-row'\) \? /, 'the last words stay with the last picture');
-    assert.match(css, /\n\.reel\.turn-row\.end-shown > \.reel-cap \{ visibility: visible; \}/);
     assert.match(css, /\n\.theatre-in:has\(\.reel\.end-shown\) > \.theatre-foot > \.btn-gold:not\(:focus\) \{ visibility: hidden; \}/, 'one way to one\'s own at a time');
   });
 });
