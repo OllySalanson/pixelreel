@@ -1003,7 +1003,8 @@ export function notesHtml(first = false, { shown = false, again = ' hidden', voi
 
 /**
  * What the panel beside a reel shows whoever asked for it while there is nothing to play yet: their question (waitSide in
- * notes.js) and what the reel will do for them. It held only the box that asks more about it, before there was anything to
+ * notes.js) and what the reel will do for them, or in its place, over a question that is a moment to play, everyday people to find
+ * themselves among, who are then the You of it (which.js). It held only the box that asks more about it, before there was anything to
  * ask about, and the rest of it was empty (23 Dec 2026).
  */
 const WAIT_SIDE = [['star', 'It plays here when it is ready'], ['letter', 'Then send it to anybody'], ['book', 'It stays in Your reels']];
@@ -1014,6 +1015,8 @@ const waitSideHtml = () => `
     <ul role="list">
       ${WAIT_SIDE.map(([icon, words]) => `<li>${spriteSvg(ICONS[icon], { scale: 2 })}<span>${words}</span></li>`).join('\n      ')}
     </ul>
+    <link rel="stylesheet" href="/site/css/which.css">
+    <div class="which"></div>
   </div>`;
 
 /** The picture for {{icon:name:scale}} (an everyday icon) or {{sprite:name:scale}} (one of the site's own). */

@@ -3,10 +3,20 @@
 import { reelFromData } from '../../src/format.js';
 import { checkedOf } from './checked.js';
 import { sentencesOf } from './follow.js';
+import { sad } from './gentle.js';
+import { readYou, youAs } from './looks.js';
+import { deviceStorage } from './stored.js';
 import { clipLookup, openingOf } from '../../src/reel.js';
 import { narrationMs, timeline } from '../../src/timing.js';
 
 const loading = new Map();
+
+/** What draws whoever is watching in reel `raw`: them, where they have said which one they are (which.js), unless its name or its first
+ * line says it is no moment to play (gentle.js; never a later line, which comes while it plays). Else null. */
+export const youIn = (raw) => (sad(`${raw?.title ?? ''} ${raw?.scenes?.[0]?.say ?? ''}`) ? null : youAs(readYou(deviceStorage())));
+
+/** Reel `raw` as whoever is watching has it: the person it calls You is them. Every reel the site plays is read by this. */
+export const readReel = (raw) => reelFromData(raw, { you: youIn(raw) });
 
 /**
  * A reel ready to play: { name, reel, clipFor, durations, line, opens }. `source` is the
@@ -16,7 +26,7 @@ const loading = new Map();
  */
 export function showOf(name, source, manifest, audioBase = '') {
   const raw = typeof source === 'string' ? JSON.parse(source) : source;
-  const reel = reelFromData(raw);
+  const reel = readReel(raw);
   const clipFor = clipLookup(manifest, audioBase);
   const durations = reel.scenes.map((s) => narrationMs(s, clipFor(s)));
   // the kind of picture the reel opens on, so the Play button can keep off a title's words

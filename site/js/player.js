@@ -6,7 +6,7 @@ import { screenKeeper } from './awake.js';
 import { calm, onComfortChange } from './calm.js';
 import { sentenceAt, sentencesOf } from './follow.js';
 import { pacedClock, rateOf } from './pace.js';
-import { HUSHED, keepSound, keepStarts, loadReel, ROOM, soundKeptOff, STILL, unreached, UNREACHED } from './reels.js';
+import { HUSHED, keepSound, keepStarts, loadReel, readReel, ROOM, soundKeptOff, STILL, unreached, UNREACHED } from './reels.js';
 import { deviceStorage } from './stored.js';
 import { createKit, H, W } from '../../src/kit.js';
 import { createNarrator } from '../../src/narrator.js';
@@ -668,7 +668,7 @@ export class ReelPlayer {
    */
   takeReel(raw, clips, more, guesses) {
     if (!this.player) return;
-    this.now = scenesOf(raw, this.show.reel.scenes.length) ?? this.now;
+    this.now = scenesOf(raw, this.show.reel.scenes.length, readReel) ?? this.now;
     this.catchUp({ held: [saidNow(this.player, this.narrator), this.fade?.from], shown: this.player.index });
     this.takeClips(clips, more, guesses);
   }

@@ -8995,3 +8995,21 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | On a laptop |
 | --- |
 | ![Two laptop pictures. Before: nothing over the player. After: Ask National Debtline, free, the number on a white key, and Shut now. Opens 9am today, in one row](log/v436-who-to-ring-laptop.jpg) |
+
+### Version 437
+
+- **"Which one is you?", asked while a reel is made.** Most reels have somebody in them called You, and it was an outline with no face, or a woman
+  nobody had asked for. Now, for the half minute there is nothing to do, thirty-six small people stand where three lines of words were. Press one and they
+  drop into the row beside Reelie; when the reel plays, You is them, in whatever each scene has them wear, and they take the bow at the end
+  (`site/js/looks.js`, `site/js/which.js`, `samePeople` in `src/pictures.js`). Nobody has to: the reel plays at the same moment either way.
+- **It is never asked at the wrong moment.** Not where a question is about illness, death, money trouble or being hurt (`site/js/gentle.js`), nor over a
+  photo, a paper or a link, nor where nothing is kept, and a reel like that never has them in it. It is kept on the one device, sent nowhere, not in the
+  link or the video, and forgotten as somebody signs out.
+- **Who is there matters more than how many.** Two ways were put beside the old one: these heads, and a crowd standing for a photo. Eight fresh readers chose
+  the heads five times, the crowd twice and the old one once. The two who had not chosen the heads for want of somebody like them, a wheelchair you can see
+  and a woman with no hair, were asked again once both were there, and both chose it: seven of eight, and changing a question no harder to do than before.
+- Wide of words on purpose: "None of them" became "Draw me plain", as somebody who has had a year of being none of them should not have to press it.
+
+| Waiting for a reel, then a scene of it, on a laptop, and the wait on a phone: before, then now |
+| --- |
+| ![Two rows of three pictures. Before: beside the reel being made, three lines that say it plays here when it is ready, send it to anybody, and it stays in Your reels; then the reel, where You is a gold outline beside a tub of popcorn. Now: Which one is you? Or just wait. Only this device knows, over six rows of six small faces of all kinds, two of them in wheelchairs; then the reel, where You is an older man with glasses and a stick beside the popcorn; and a phone, where somebody has just been chosen and stands at the end of the row beside Reelie.](log/v437-which-one-is-you.jpg) |

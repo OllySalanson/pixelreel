@@ -8,3 +8,6 @@ export const deviceStorage = () => reach('localStorage');
 
 /** This tab's, gone as it is closed, or null. */
 export const tabStorage = () => reach('sessionStorage');
+
+/** Where a device keeps which of the people whoever watches here said is them (looks.js): let go of as they sign out, with their words (unsent.js), as the next at a shared computer would be them. */
+export const YOU = 'pixelreel-you';

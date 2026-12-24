@@ -30,8 +30,9 @@ function trimmed(rows) {
   return full.map((row) => row.slice(left, right));
 }
 
-/** What one of them is drawn from: a person as they were, in what they wore, a drawing of the reel's own, or the library's. */
+/** What one of them is drawn from: whoever is watching as they said they look, a person as they were, in what they wore, a drawing of the reel's own, or the library's. */
 function dressed(thing, drawn) {
+  if (thing.known?.you) return { rows: trimmed(thing.known.you.rows), colours: thing.known.you.colours };
   if (Object.hasOwn(PEOPLE, thing.is)) return { rows: trimmed(personRows(thing.is, thing.wears ?? null)), colours: { ...PEOPLE[thing.is].colours, ...stageLook(thing) } };
   const drawing = drawingOf(thing.is, drawn);
   return Array.isArray(drawing?.rows) ? { rows: drawing.rows, colours: drawing.colours ?? (Object.hasOwn(drawn, thing.is) ? null : personLook({ icon: thing.is, label: thing.label ?? thing.id })) } : null;
@@ -40,13 +41,13 @@ function dressed(thing, drawn) {
 /**
  * Who and what was in a reel (`raw`, as play.json has it), each as it was drawn there: { rows, colours }, in the order they
  * came on, those in the most scenes where there is not room for all. Not Reelie, who is there anyway, nor an outline of
- * nobody in particular ("You").
+ * nobody in particular ("You"), unless whoever is watching has said who they are (`you`, as reelFromData has it): then they bow with the rest.
  */
-export function castOf(raw) {
+export function castOf(raw, you = null) {
   const drawn = raw?.drawings ?? {}, scenes = raw?.scenes ?? [], cast = new Map();
-  samePeople(scenes.map((scene) => scene.picture), scenes.map((scene) => scene.say ?? scene.caption)).forEach((picture) => {
+  samePeople(scenes.map((scene) => scene.picture), scenes.map((scene) => scene.say ?? scene.caption), you).forEach((picture) => {
     for (const thing of thingsIn(picture)) {
-      if (!thing?.is || ['reelie', 'person', ...SIGNS].includes(thing.is)) continue;
+      if (!thing?.is || (['reelie', 'person', ...SIGNS].includes(thing.is) && !thing.known?.you)) continue;
       const who = thing.known ? `someone ${thing.known.as}` : thing.is, known = cast.get(who);
       if (known) { known.scenes++; continue; }
       const drawing = dressed(thing, drawn);
