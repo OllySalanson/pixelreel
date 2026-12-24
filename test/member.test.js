@@ -322,17 +322,17 @@ describe('the page of plans', () => {
         MutationObserver: class { observe() {} disconnect() {} } });
       return async (key) => { await key.press(); for (const run of clicks) run({ target: key, preventDefault() {} }); };
     };
-    const lit = (document) => document.querySelectorAll('.is-pressed').map((key) => key.textContent);
+    const lit = (document) => document.querySelectorAll('.is-pressed').map((key) => `${key.closest('[data-plan]')?.dataset.plan ?? 'join'}: ${key.textContent}`);
     await open({ signedIn: true, plans: [small, big], seller: SELLER }, async ({ $, document }) => {
       const click = boots(document), says = $('plans-says');
       await click(choose(document, 'small'));
-      assert.deepEqual([says.textContent, lit(document)], ['One moment.', ['Get 10']], 'said at once');
+      assert.deepEqual([says.textContent, lit(document)], ['One moment.', ['small: One moment.']], 'said at once');
       await click(choose(document, 'big'));
       await click(choose(document, 'big'));
-      assert.deepEqual([says.textContent, lit(document)], ['One moment.', ['Get 20']], 'the last one is what they mean');
+      assert.deepEqual([says.textContent, lit(document)], ['One moment.', ['big: One moment.']], 'the last one is what they mean');
       startPlans(doorWith(JO));
       await settle();
-      assert.deepEqual([$('till-pay').hidden, $('till-title').textContent, says.textContent, lit(document)], [false, '20 new reels a month', '', []], 'and there it is, without another press');
+      assert.deepEqual([$('till-pay').hidden, $('till-title').textContent, says.textContent, lit(document), document.querySelectorAll('[data-choose]').map((key) => key.textContent)], [false, '20 new reels a month', '', [], ['Get 10', 'Get 20']], 'and there it is, without another press');
       await $('till-back').press();
       await click(choose(document, 'small'));
       assert.deepEqual([$('till-title').textContent, lit(document)], ['10 new reels a month', []], 'awake, a press is a press, and is kept no more');
@@ -346,10 +346,11 @@ describe('the page of plans', () => {
     await onPage(page('you'), { address: '/you', answer: () => Response.json({ signedIn: false }) }, async ({ $, document }) => {
       const click = boots(document), key = document.querySelector('.you-out [data-open="account"]'), pressed = [];
       await click(key);
-      assert.deepEqual([$('you-out-says').textContent, lit(document)], ['One moment.', ['Join or sign in']]);
-      hears(key, () => pressed.push('open'));
+      assert.deepEqual([$('you-out-says').textContent, lit(document)], ['One moment.', ['join: One moment.']]);
+      assert.ok($('you-out-says').classList.contains('sr-only'), 'on the key itself, and to a screen reader: nothing on the page moves');
+      hears(key, () => { pressed.push('open'); });
       await settle();
-      assert.deepEqual([pressed, $('you-out-says').textContent, lit(document)], [['open'], '', []], 'once, and as the door wakes');
+      assert.deepEqual([pressed, $('you-out-says').textContent, $('you-out-says').classList.contains('sr-only'), lit(document), key.textContent], [['open'], '', false, [], 'Join or sign in'], 'once, and as the door wakes');
     });
   });
 

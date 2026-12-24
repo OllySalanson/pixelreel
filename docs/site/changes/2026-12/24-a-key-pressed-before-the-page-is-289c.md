@@ -2,8 +2,8 @@
 
 - **Get 10, and Join or sign in, do what they say however soon they are pressed.** On a slow phone the page is drawn seconds before the script that hears a press has come. A press
   between the two did nothing, and nothing said so.
-- **Now it says "One moment." at once, the key stays down, and the press is made as the script wakes.** With two pressed, the last one is meant. If the script never comes, the page
-  already says so, with a link to load it again.
+- **Now the key itself says "One moment." at once, and the press is made as the script wakes.** Nothing on the page moves, so a second tap lands on the same key. With two pressed,
+  the last one is meant. If the script never comes, the page already says so, with a link to load it again.
 
 ## Walked
 

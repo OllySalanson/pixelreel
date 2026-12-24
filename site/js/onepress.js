@@ -31,11 +31,35 @@ export function startOnePress(target = globalThis) {
   }, true);
 }
 
-/** Has `key` do `press` when it is clicked: at once, too, where it was clicked before this script had come, on a slow line (boot.js keeps that press). */
-export function hears(key, press) {
-  key.addEventListener('click', press);
+/**
+ * Has `key` say One moment. in its own place, at its own size, so that nothing on the page moves under the finger; `says`, the page's line, says it to a
+ * screen reader. Gives what puts both back as they were, but for what was said there meanwhile. (boot.js has the same for a key pressed before this has come.)
+ */
+export function waits(key, says = null) {
+  const own = [...key.childNodes], words = 'One moment.';
+  Object.assign(key.style, { width: `${key.offsetWidth}px`, height: `${key.offsetHeight}px` });
+  key.classList.add('is-pressed');
+  key.replaceChildren(words);
+  if (says) { says.classList.add('sr-only'); says.textContent = words; }
+  return () => {
+    key.replaceChildren(...own);
+    key.classList.remove('is-pressed');
+    Object.assign(key.style, { width: '', height: '' });
+    says?.classList.remove('sr-only');
+    if (says?.textContent === words) says.textContent = '';
+  };
+}
+
+/**
+ * Has `key` do `press` when it is clicked, and wait (waits) for as long as what that gives is not done: a second press does nothing meanwhile. One clicked
+ * before this script had come, on a slow line, is pressed now: boot.js kept it.
+ */
+export function hears(key, press, says = null) {
+  key.addEventListener('click', (e) => {
+    if (key.classList.contains('is-pressed')) return null;
+    const doing = press(e), rest = typeof doing?.then === 'function' ? waits(key, says) : null;
+    return rest && doing.finally(rest);
+  });
   key.pixelreel = true;   // awake: boot.js keeps no more of them
-  if (!key.pixelreelPressed) return;
-  key.pixelreelPressed();
-  queueMicrotask(() => key.click());   // once the rest of the page's script is awake too
+  if (key.pixelreelPressed) queueMicrotask(() => { key.pixelreelPressed(); key.click(); });   // once the rest of the page's script is awake too
 }
