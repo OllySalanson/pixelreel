@@ -4,6 +4,7 @@
 // kept nowhere on the device. door.js brings this in, and gives it `door` (startDoor).
 import { COMPANIES, DOOR_LOST_SAYS, ELSEWHERE_SAYS } from './door.js';
 import { MINE_TOGETHER, mineStorage, readMine, unreached } from './mine.js';
+import { reach } from './older.js';
 
 /** An email address to put on the page: too long for its line, it breaks after its @, and before a dot where that is not enough, not in the middle of a word. */
 function addressBits(email) {
@@ -88,7 +89,7 @@ export function startYou(door) {
   for (const [what, tick] of Object.entries(ticks)) tick.addEventListener('change', async () => {
     tick.disabled = true;
     mailSays.textContent = '';
-    const done = await fetch('/account/emails', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ [what]: tick.checked }) }).catch(() => null);
+    const done = await reach('/account/emails', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ [what]: tick.checked }) }).catch(() => null);
     tick.disabled = false;
     if (!done?.ok) tick.checked = !tick.checked;
     if (done?.status === 401 && await gone()) return;

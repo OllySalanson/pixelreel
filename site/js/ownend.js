@@ -4,6 +4,7 @@
 import { drawEnding, ENDING_MOST, ENDING_SAYS, frameLayout, lightOf, nameOf, PICTURE_FONT, webOf } from './ending.js';
 import { placeHeaders } from './place.js';
 import { unreached } from './mine.js';
+import { reach } from './older.js';
 import { createKit } from '../../src/kit.js';
 
 /** What stands in the picture until something of theirs does, as it does on the prices. */
@@ -85,10 +86,9 @@ export function startOwnEnd({ says, opened }) {
     paint();
   };
   const ask = async (body) => {
-    const res = await fetch('/account/end', { cache: 'no-store', headers: { ...placeHeaders(), ...(body ? { 'content-type': 'application/json' } : {}) }, ...(body ? { method: 'POST', body: JSON.stringify(body) } : {}) });
-    const answer = await res.json().catch(() => ({}));
-    if (!res.ok) throw Object.assign(new Error('no'), { said: answer.error || OWN_END_SAYS.lost });
-    return answer;
+    const { ok, answer } = await reach('/account/end', { cache: 'no-store', headers: { ...placeHeaders(), ...(body ? { 'content-type': 'application/json' } : {}) }, ...(body ? { method: 'POST', body: JSON.stringify(body) } : {}) });
+    if (!ok) throw Object.assign(new Error('no'), { said: answer?.error || OWN_END_SAYS.lost });
+    return answer ?? {};
   };
   /** Does `what` with every key of the step off, and says what went wrong if it did. */
   const doing = async (what) => {
