@@ -725,9 +725,18 @@ export function startWatching() {
   new MutationObserver(rung).observe(document.documentElement, { attributeFilter: ['data-ring'] });
   rung();
   // what the service says of whose moment it is, each time it is asked after the reel; and where it has not said in a moment, the calm line
+  let counts = true;
   const heed = (play) => {
+    // it showed who to ring, and so is on no list and was given back (Door.unlisted, service/door.mjs): how many are left says nothing of it either
+    if (play.notCounted && counts) { counts = false; oneMore(); }
     if (moment.hear(play)) { sayAbove(false); if (waiting) requestAnimationFrame(draw); }
     askWho();
+  };
+  // this one does not count: they have one more than this page was drawn with, and nobody without an account is asked to join for it
+  const oneMore = () => {
+    keepLast({ last: null });
+    delete document.documentElement.dataset.last;
+    startDoor()?.now({ fresh: true });
   };
   if (!moment.known) setTimeout(() => { moment.late(); sayAbove(false); }, MAYBE_MS);
   onComfortChange(() => { if (waiting || sorry) requestAnimationFrame(draw); });
@@ -1007,11 +1016,7 @@ export function startWatching() {
       sayAbove(true);
       if (stage) tab(play.state === 'failed' ? 'Not made: ' : '');
       nothingToPlay(play.state === 'gone' ? 'THIS REEL HAS GONE' : 'NO REEL THIS TIME', play.state === 'gone' ? 'This reel has gone: whoever made it has deleted it.' : failedSays(play.error, { paused: play.paused === true, kept: back.length > 0, givenBack: play.givenBack === true }));
-      if (play.givenBack) {   // so they have one more than this page was drawn with, and nobody without an account is asked to join for it
-        keepLast({ last: null });
-        delete document.documentElement.dataset.last;
-        startDoor()?.now({ fresh: true });
-      }
+      if (play.givenBack) oneMore();
       if (play.state === 'failed') {
         // no reel could be made for anyone just then (no credit left): something else would fail too. Where a reel kept
         // ready is about what was asked, it is named, to play here and now (playInstead); where none is, the page says the
