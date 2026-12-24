@@ -4,6 +4,7 @@
 // The top half touches no page: the service puts two lists together by the same rule.
 import { MINE_KEPT, MINE_LEARNT, MINE_TOGETHER, MINE_WITH, readMine, readWith, tidyGone, tidyMine, trimMine, writeMine, WRITING_TITLE } from './mine.js';
 import { deviceStorage } from './stored.js';
+import { claimWords, forgetWords } from './unsent.js';
 
 /** The most reels somebody made that are kept with their account, the newest: the rest stay on the device they were made on. */
 export const MOST_MADE = 1000;
@@ -76,7 +77,8 @@ export async function keepTogether(storage, { ask = globalThis.fetch, now = Date
   let theirs = await from();
   const before = JSON.stringify(readMine(storage));
   const kept = readWith(storage);
-  if (kept.of && kept.of !== theirs.of) takeOff(storage, kept);
+  if (kept.of && kept.of !== theirs.of) { takeOff(storage, kept); forgetWords(storage, { theirs: true }); }
+  claimWords(storage);
   const here = () => ({ reels: readMine(storage), gone: readWith(storage).gone });
   const news = newsFor(theirs, together(theirs, here()));
   while (news.reels.length || news.gone.length) theirs = await from({ reels: news.reels.splice(0, AT_A_TIME), gone: news.gone.splice(0, AT_A_TIME) });

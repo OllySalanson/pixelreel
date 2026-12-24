@@ -30,6 +30,7 @@ import { DiskStore } from '../service/store.mjs';
 import { STARTERS } from '../service/front.mjs';
 import { ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, DOOR_LOST_SAYS, keepLast, LAST, leftHere, offerSays, panelSays, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor } from '../site/js/door.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, RELOAD_SAYS } from '../site/js/given.js';
+import { FORGOTTEN, WORDS_AT, WORDS_FORGOTTEN } from '../site/js/unsent.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-door-'));
 after(() => rmSync(tmp, { recursive: true, force: true }));
@@ -1192,9 +1193,9 @@ describe('the website with the front door on', () => {
     // a check loaded answers at once with a token
     let settings = null;
     set('turnstile', cloudflare ? { render: (container, given) => { settings = given; return 1; }, reset() {}, execute() { settings.callback('token'); } } : undefined);
-    set('dispatchEvent', (event) => { fired.push(event.detail); return true; });
+    set('dispatchEvent', (event) => { if (event.type !== WORDS_FORGOTTEN) fired.push(event.detail); return true; });
     set('addEventListener', (type, handler) => { handlers.set(`window ${type}`, handler); });
-    set('localStorage', { getItem: (key) => stored.get(key) ?? null, setItem: (key, value) => stored.set(key, String(value)), removeItem: (key) => stored.delete(key) });
+    set('localStorage', { getItem: (key) => stored.get(key) ?? null, setItem: (key, value) => stored.set(key, String(value)), removeItem: (key) => stored.delete(key), key: (i) => [...stored.keys()][i] ?? null, get length() { return stored.size; } });
     // this tab's own, which a reload keeps: give the same `session` to the page reloaded
     set('sessionStorage', { getItem: (key) => session.get(key) ?? null, setItem: (key, value) => session.set(key, String(value)), removeItem: (key) => session.delete(key) });
     set('navigator', { onLine: online });
@@ -1438,7 +1439,9 @@ describe('the website with the front door on', () => {
         let reached = false;
         const page = accountPage((asked) => (asked === '/account' ? signedInAnswer(asked) : (reached = true, answer())), { online, seen: 'in' });
         try {
+          globalThis.localStorage.setItem(`${WORDS_AT.box}make`, 'what they typed');
           assert.deepEqual(await startDoor().leave({ closing }), { out: false, said: `${first} ${line}` });
+          assert.equal(globalThis.localStorage.getItem(`${WORDS_AT.box}make`), 'what they typed', 'signed in still, their words are theirs');
           assert.ok(reached, `${path} was asked`);
           assert.equal(page.shownIn(), 'in');
           assert.deepEqual(page.fired, [], 'and the page is not told it is signed out');
@@ -1450,7 +1453,11 @@ describe('the website with the front door on', () => {
     it(`says so, signed out, when ${what} is done`, async () => {
       const page = accountPage((asked) => (asked === '/account' ? signedInAnswer(asked) : Response.json({ signedIn: false })), { seen: 'in' });
       try {
+        // a father's question, typed and not sent, was all there for the next person to open the laptop (24 Dec 2026)
+        globalThis.localStorage.setItem(`${WORDS_AT.box}make`, 'what they typed');
         assert.deepEqual(await startDoor().leave({ closing }), { out: true, said: closing ? 'Account closed. Your email address is deleted.' : 'Signed out.' });
+        assert.equal(globalThis.localStorage.getItem(`${WORDS_AT.box}make`), null);
+        assert.ok(globalThis.localStorage.getItem(FORGOTTEN), 'and every other tab hears of it');
         assert.equal(page.shownIn(), 'out');
         assert.deepEqual(page.fired, [{ signedIn: false }]);
       } finally {
