@@ -340,6 +340,65 @@ describe('counts that outlast the service', () => {
     b.tally.close();
   });
 
+  it('counts once what is made on an old copy after a long quiet, as a new one takes its place, in the new one and in the one after', async () => {
+    const store = new Shelf(), now = { at: T };
+    const limits = ({ tally }) => new RateLimit({ perHour: 50, perDay: 30, tally, name: 'tries', now: () => now.at });
+    let alone = false;
+    const old = await start(store, now, { copy: 'old', lookMs: 5, alone: () => alone }), was = limits(old);
+    for (const who of ['one', 'two', 'three', 'four', 'five']) was.hit(who);
+    await old.tally.flush();
+    alone = true;            // nobody there, so it says nothing of itself, for an hour
+    now.at += 60 * 60_000;
+    const next = await start(store, now, { copy: 'next', lookMs: 5 }), is = limits(next);
+    assert.equal(is.made(), 5);
+    assert.ok(!store.files.has('counts/old.json'), 'the new copy has taken the old one\'s file in');
+    alone = false;           // and somebody comes to the old one, in the seconds before the traffic moves
+    was.hit('six');
+    now.at += 1000;
+    was.hit('seven');
+    await old.tally.flush();
+    is.hit('eight');
+    await next.tally.flush();
+    await new Promise((ok) => setTimeout(ok, 40));
+    assert.equal(is.made(), 8, 'the new copy counts all eight');
+    assert.equal(was.made(), 8, 'and so does the old one, five of them from the new one\'s file');
+    assert.ok(!store.files.has('counts/old.json'), 'the file that was taken in is not written again');
+    await old.tally.stop();
+    await next.tally.stop();
+    now.at += 60 * 60_000;
+    const after = await start(store, now, { copy: 'after' });
+    assert.equal(limits(after).made(), 8, 'each is there once for the copy after it too');
+    assert.deepEqual([...store.files.keys()].filter((file) => file.endsWith('.json')), ['counts/after.json']);
+    after.tally.close();
+  });
+
+  it('leaves its file for good after a long quiet, though nobody has taken it, and counts what is in it beside the new one until it is a day old', async () => {
+    const store = new Shelf(), now = { at: T };
+    const { tally } = await start(store, now, { copy: 'one', lookMs: 60_000 });
+    const tries = new RateLimit({ perHour: 50, perDay: 30, tally, name: 'tries', now: () => now.at });
+    tries.hit('a');
+    await tally.flush();
+    const first = String(store.files.get('counts/one.json'));
+    now.at += 13 * 60_000;
+    tries.hit('b');
+    await tally.flush();
+    assert.deepEqual([...store.files.keys()].filter((file) => file.endsWith('.json')), ['counts/one.json'], 'not so long, and the file is still its own');
+    const second = String(store.files.get('counts/one.json'));
+    assert.notEqual(second, first);
+    now.at += 40 * 60_000;
+    tries.hit('c');
+    await tally.flush();
+    assert.equal(String(store.files.get('counts/one.json')), second, 'as it was');
+    assert.equal(Object.values(JSON.parse(store.files.get('counts/one-1.json')).counts['tries-day']).flat().length, 1, 'only what it has counted since');
+    assert.equal(tries.made(), 3);
+    now.at += DAY + 60_000;
+    tries.hit('d');
+    await tally.flush();
+    assert.deepEqual([...store.files.keys()].filter((file) => file.endsWith('.json')), ['counts/one-2.json'], 'a day later there is nothing in them to count, and they are gone');
+    assert.equal(tries.made(), 1);
+    tally.close();
+  });
+
   it('looks at the others\' counts without keeping the service awake for it, and not at all while nobody is there', async () => {
     const store = new Shelf(), now = { at: T }, held = [];
     let alone = false, lists = 0;

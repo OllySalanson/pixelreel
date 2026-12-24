@@ -3285,7 +3285,9 @@ counts in `service/tally.mjs`, kept in the reels' store under `counts/`:
 - Each copy of the service writes only its own file, `counts/<copy>.json`, two seconds after a change, and when it
   stops. No two copies write the same file, so none can undo another's counts. A starting copy reads them all before
   it answers anybody (at most five seconds): one still running is counted beside its own and read again every minute;
-  one quiet for 15 minutes is taken into its own counts and its file deleted, so there are seldom more than two.
+  one quiet for 15 minutes is taken into its own counts and its file deleted, so there are seldom more than two. So a
+  copy that has written nothing for nearly that long never writes that file again, as another may have taken it in: it
+  goes on in a new one, with only what it has counted since (24 Dec 2026).
 - Read only every minute, two copies at once (a deploy) could each let in the whole day's reels. So where the front
   door's database is on, each new website reel is also counted in the day's record every copy shares, as the money's
   holds are (`days/<day>`, field `tries`; `RateLimit.claim` in `service/limits.mjs`, each copy's claims decided in rounds
