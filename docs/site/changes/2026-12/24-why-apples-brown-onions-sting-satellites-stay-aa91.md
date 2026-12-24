@@ -18,4 +18,4 @@
 - **Who and where**: somebody who asks each of the five on the front page and watches to the end, on a 1280 by 800 laptop, an iPhone 13 in Safari's engine and a phone
   360 wide, with reels read by a pretend voice
 - **Before**: a row of small signs a scene, and with the sound off no answer
-- **After**: VISITED
+- **After**: watched to the very end in real browsers, asked from the front page and opened again by somebody it was sent to: the apple and the Wi-Fi on a laptop, the onion and the sea on an iPhone in Safari's engine, the satellites on a phone 360 wide. All five reached the end with every scene in order, no old line said and nothing off the side. The Wi-Fi plays in a second; the other four, each with a line read afresh, in 4 to 5 seconds the first time anybody asks and about 1 after that.
