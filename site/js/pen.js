@@ -50,7 +50,7 @@ export function penKey(press) {
 function panel() {
   const dialog = el('dialog', 'pen'), title = el('h2', null, 'Black out your name'), says = el('p', 'pen-says', 'Rub over your name, address and account number. Look after "Dear" too.');
   dialog.setAttribute('aria-labelledby', title.id = 'pen-title');
-  says.setAttribute('role', 'status');
+  says.setAttribute('role', 'status'); says.tabIndex = -1;
   const undo = el('button', 'btn btn-paper btn-small', 'Undo'), done = el('button', 'btn btn-gold btn-small', 'Done');
   const canvas = el('canvas', 'pen-photo'); canvas.tabIndex = 0;
   canvas.setAttribute('role', 'application'); canvas.setAttribute('aria-label', 'Your photo. The arrow keys move the pen. Press Space to put it down, and again to lift it.');
@@ -148,7 +148,7 @@ export async function blackOut(files, { letGo, keep }) {
     const { page, squares } = rubs.pop(), [, y] = squares.values().next().value, at = y * square(page), here = (part) => part.page === page && at >= part.top - square(page) * TIP.h && at < part.top + part.height;
     lift();
     if (here(parts[n])) draw(); else { n = Math.max(0, parts.findIndex(here)); show(); }   // it is seen to go, whichever page it was on
-    if (undo.disabled) done.focus();
+    if (undo.disabled) says.focus();   // never on Done: another Enter, however much later, sent it with the name on it (24 Dec 2026)
   });
   before.addEventListener('click', () => { n -= 1; show(); });
 
