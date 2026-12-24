@@ -1833,7 +1833,10 @@ time and a button under them, Make my reel (Make my next reel beside a reel).
   Enter or Make it then makes the reel. Two ways of hearing, one key:
   - **The browser's own speech recognition** where it works: Chrome, Edge and Safari, on a
     computer and a phone. It hears in the speaker's own English (`navigator.language`, so
-    en-IE for someone in Ireland).
+    en-IE for someone in Ireland). A phone stops listening by itself after five seconds of quiet, so whoever is slow to begin is
+    listened for again, for the same half a minute as on a computer. Chrome on Android before 157, and every browser made from one, hands each half-heard
+    piece over as final when it is asked to go on listening ("mymy unclemy uncle keeps"), so there it is not asked to (`piecesAreFinal`), and
+    `heardWords` lets each piece take the place of the one before. Hearing nothing at all is said (`NOTHING_HEARD`). 24 Dec 2026.
   - **The service's own** everywhere else, with `PIXELREEL_HEAR=1` (see
     [Hearing what is said](#hearing-what-is-said)): Brave, which has the browser's name for
     speech recognition with nothing behind it (every go ends in a network error), and
