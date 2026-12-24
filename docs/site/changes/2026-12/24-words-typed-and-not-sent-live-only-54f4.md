@@ -5,7 +5,7 @@ A child types "my uncle keeps coming into my room" on the family's tablet, think
 - **What is typed stays in the tab it was typed in**, and goes as that is closed. It was kept on the device for a day, so it stood in the box, under the page's big
   words, for whoever opened Pixel Reel there next. The page loaded again, Prices and Back, and signing in still have it: that is what it was kept for.
 - **Where who to ring stands over it, it is kept nowhere.** It goes as the page is left, and the box is empty for whoever presses Back.
-- **Nor is anything typed under a reel that is on no list**, whatever the words are: "he does it when mum is at work" is an ordinary line to anybody who does not know the reel over it.
+- **Nor is anything typed under a reel that is on no list**, whatever the words are: they may read as ordinary ones to anybody who does not know the reel over them.
 - **Such a reel can be deleted from its own page.** "This reel is not put in Your reels, where others may see it." had one key, Keep it. The only Delete was in Your reels, so somebody frightened had
   to keep it there to be rid of it. Now Delete it stands beside Keep it, and asks once. Then the reel, the words it was asked with and any copy saved here are gone, and Back does not open it.
 - **Make it, pressed by somebody who must sign in first**, still makes their reel in the tab their email's link opens. For that alone what they pressed it for waits on the

@@ -861,8 +861,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // while a thing to try is picked over what the visitor had, what is kept is still theirs; and where who to ring shows nothing is kept, so
   // a child's words are in no box as the page is opened again, by them or by whoever has the tablet next (24 Dec 2026)
   const ringing = () => Boolean(urgent && !urgent.hidden);
-  // nor of what is typed under a reel that is on no list, though these words are ordinary ones to anybody else: "he does it when mum is at work" was
-  // under the film about it for whoever opened that from the history
+  // nor of what is typed under a reel that is on no list: no rule could know it for somebody's own trouble, as the reel over it does
   const film = document.querySelector?.('.watch-in'), unkept = () => ringing() || film?.dataset?.away !== undefined;
   const keep = () => writeNotes(tab, id, unkept() ? [] : aside && picked() ? notesOf(aside, { first }) : given());
   /**
