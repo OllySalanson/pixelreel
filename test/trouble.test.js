@@ -352,6 +352,17 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
     assert.ok(!photo.lined, 'not while its film is made');
     photo.nobodySaid();
     assert.ok(photo.lined && !photo.unsure && !photo.away && !photo.cares, 'one small line under it, and nothing over it');
+    // and of one that tells of a danger, as Claude read it: who to ring over it, and nobody to talk to
+    const leak = (says, said = 'can you read this for me') => { const one = new Moment({ said }); one.hear({ given: 'picture', moment: 'danger', reel: { title: 'Your letter', scenes: [{ say: says }] } }); one.late(); return one; };
+    assert.deepEqual(['Your street has a gas leak. Leave now.', 'Power line down. Keep ten metres away.', 'Your building may fall. Be out by six.'].map((says) => leak(says).danger), ['told-gas', 'told-wire', 'told']);
+    const one = leak('Your street has a gas leak.');
+    assert.deepEqual([one.trouble, one.unsure, one.away, one.cares, one.plays, one.named], [null, false, false, false, false, false]);
+    const sent = new Moment({});
+    sent.hear({ moment: 'danger', reel: { title: 'Your letter', scenes: [{ say: 'Your street has a gas leak.' }] } });
+    assert.equal(sent.danger, 'told-gas', 'told to whoever was sent it too: it is nobody\'s secret');
+    const both = new Moment({ said: 'my dad hits me', rule: 'child' });
+    both.hear({ given: 'picture', moment: 'danger', reel: { title: 'Your letter', scenes: [{ say: 'Your street has a gas leak.' }] } });
+    assert.deepEqual([both.trouble, both.danger], ['child', null], 'but never in place of who to talk to');
     const theirs = new Moment({});
     theirs.hear({});
     theirs.nobodySaid();

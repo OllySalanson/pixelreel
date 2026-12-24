@@ -290,3 +290,10 @@ export const filmDanger = (raw) => {
   const says = (some) => now.some((words) => some.some((one) => one.test(words))), any = (one) => lines.some(([, words]) => one.test(words));
   return says([TOLD_TO_GO]) && (says(DANGEROUS) || (says(UNSAFE) && !any(SOMEBODY)) || (any(RECALL) && any(RISK)));
 };
+
+/** Whose line a film of a danger is about, for who to ring under it (toldWords, danger-words.js): the gas emergency line, who mends a power line, or nobody's but 999. */
+const OF_GAS = has('gas|carbon monoxide'), OF_WIRE = near('power|electricity|overhead', 'lines?|cables?|wires?', 3);
+export const filmLine = (raw) => {
+  const said = [raw?.title, ...(raw?.scenes ?? []).map((scene) => scene?.say)].filter((one) => typeof one === 'string').map((one) => tidied(one));
+  return said.some((line) => OF_GAS.test(line)) ? 'told-gas' : said.some((line) => OF_WIRE.test(line)) ? 'told-wire' : 'told';
+};

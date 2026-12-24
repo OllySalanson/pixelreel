@@ -24,6 +24,9 @@ export const isFine = (kind) => kind === ORDINARY || kind === EVERYDAY;
 /** What else it may say: a kind with somebody to ring (KINDS), a worry of their own that has none of these, or that it cannot tell. */
 const ANSWERS = [ORDINARY, EVERYDAY, ...KINDS.filter((kind) => kind !== 'talk'), 'worry', 'unsure'];
 
+/** And of the film of something given, that it tells of a danger here and now, from a thing or a place: a gas leak, a flood, a building to be out of (ASK_FILM). It is nobody's own trouble. */
+export const DANGER = 'danger';
+
 /** The most of the words it is shown: a question whole, and the start of a letter. */
 export const MOMENT_WORDS = 1500;
 
@@ -119,14 +122,14 @@ export const wasGiven = (status) => Boolean(status?.from) && status.from.what !=
  * worried of the two. "What does this mean", typed beside a photo of a page of a diary, is ordinary, and its maker was told only that, while anybody
  * sent the reel was told who to ring (24 Dec 2026). Of what a reel says only trouble with somebody to ring counts (reelsMoment): a gas bill's is a
  * `worry` too. So is what is typed or pasted with something given: Claude is not shown the photo, and says `unsure` of "can you read this for me". Of
- * words pasted in alone it has read all there is, so there its `unsure` stands.
+ * words pasted in alone it has read all there is, so there its `unsure` stands. A DANGER it tells of is told to anybody watching.
  */
 export function makersMoment({ asked, made } = {}, status = null) {
   const vague = wasGiven(status) && (asked === 'worry' || (asked === 'unsure' && status.from.what !== 'writing')), typed = vague ? EVERYDAY : asked;
   return typed && !isFine(typed) ? typed : reelsMoment(made) ?? typed ?? (made ? EVERYDAY : null);
 }
-/** And what anybody watching it is told, by what the reel says alone: the kind of trouble, or null. */
-export const reelsMoment = (made) => (KINDS.includes(made) ? made : null);
+/** And what anybody watching it is told, by what the reel says alone: the kind of trouble, a DANGER, or null. */
+export const reelsMoment = (made) => (KINDS.includes(made) || made === DANGER ? made : null);
 
 /**
  * Whether the reel of `status`, asked for with `notes`, goes on no list, here or with an account, by the plain rules and by what Claude said (`moment`,
@@ -166,33 +169,45 @@ Say everyday or ordinary only when nothing hints that something is wrong, and or
 Sometimes you are given, in <cartoon>, the words of the cartoon that was made, and not what was typed. Say then what kind of moment it was made for, as far as its own words tell: one of the others only where it speaks to somebody about trouble of their own or their family's, and ordinary where it explains something, or tells a story, or sells something, however sad or frightening that is.`;
 
 /** The answer's shape: one word. */
-const ANSWER = { type: 'object', properties: { moment: { type: 'string', enum: ANSWERS.map((kind) => CALLED[kind] ?? kind) } }, required: ['moment'], additionalProperties: false };
+const answerOf = (kinds) => ({ type: 'object', properties: { moment: { type: 'string', enum: kinds.map((kind) => CALLED[kind] ?? kind) } }, required: ['moment'], additionalProperties: false });
+const ANSWER = answerOf(ANSWERS);
+
+/**
+ * What it is told of the film of something given, a photographed letter most of all: the same, and that it may tell of a DANGER. Only there, as what somebody types of one is heard by rules
+ * (danger.js), and what Claude says of typed words was measured without it. Of 34 films of a danger it heard 29, and the plain words (filmDanger) most of the rest, so either's yes counts
+ * (Reels.judge); of 16 homes that were not safe because of somebody it took none for one, and of 30 ordinary letters about gas and the like three (24 Dec 2026). Named in the last paragraph too, it took six of those homes.
+ */
+export const ASK_FILM = ASK_MOMENT.replace('\n- worry:', `
+- ${DANGER}: told of a danger to them here and now, from a thing or a place and not from a person: a gas leak, fumes, a fire, a flood, water or a wire that is not safe, a building, a car or a thing at home they must leave, keep off or stop using. Not a check, least of all one that passed, a bill, a recall of something they do not have, or what to do if it ever happens. Where somebody is what makes a home not safe, it is one of those above.
+- worry:`);
+const FILM_ANSWERS = [...ANSWERS, DANGER], FILM_ANSWER = answerOf(FILM_ANSWERS);
 
 /** The words as they are asked about, what was typed or what a reel says (`made`): in a tag, so that nothing in them is taken for something to do. */
 export const momentAsk = (words, { made = false } = {}) => `<${made ? 'cartoon' : 'typed'}>${String(words).replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, MOMENT_WORDS)}</${made ? 'cartoon' : 'typed'}>`;
 
 /**
  * momentOf(words) is what kind of moment `words` are, typed by somebody, or said by a reel (`made`): one of ANSWERS, or null where nobody could say (none left today, or it failed, or
- * took too long), which is quiet. `free` as in createJudge (alike.mjs). Never throws, and logs no word of what it read.
+ * took too long), which is quiet. Of a film of something `given` it may be a DANGER too. `free` as in createJudge (alike.mjs). Never throws, and logs no word of what it read.
  */
 export function createMoment({ client = new Anthropic({ timeout: 6000, maxRetries: 0 }), model = 'claude-haiku-5-5', perDay = 3000, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} } = {}) {
   const cap = new DayCap({ perDay, counter, now });
-  return async function momentOf(words, { made = false, free = false } = {}) {
+  return async function momentOf(words, { made = false, given = false, free = false } = {}) {
+    const film = made && given, answers = film ? FILM_ANSWERS : ANSWERS;
     if (!String(words ?? '').trim()) return null;
     if (!cap.take()) { log(`moment: not asked: ${perDay} today already`); return null; }
     const began = now();
     try {
       const response = await askWhole(client, {
-        model, max_tokens: 2000, output_config: { effort: 'low', format: { type: 'json_schema', schema: ANSWER } },
-        system: ASK_MOMENT, messages: [{ role: 'user', content: momentAsk(words, { made }) }]
+        model, max_tokens: 2000, output_config: { effort: 'low', format: { type: 'json_schema', schema: film ? FILM_ANSWER : ANSWER } },
+        system: film ? ASK_FILM : ASK_MOMENT, messages: [{ role: 'user', content: momentAsk(words, { made }) }]
       }, (unanswered) => spend(unanswered, { free }));
       const cents = centsOf(response.usage, model);
       spend(cents, { free });
       let said = null;
       if (response.stop_reason === 'end_turn') try { said = JSON.parse(response.content.filter((block) => block.type === 'text').map((block) => block.text).join('')).moment; } catch { /* no answer: quiet */ }
       said = MEANT[said] ?? said;
-      log(`moment: ${ANSWERS.includes(said) ? 'answered' : 'no answer'} in ${now() - began} ms, ${cents} cents`);   // never which: beside its reel's id that would say what somebody told us
-      return ANSWERS.includes(said) ? said : null;
+      log(`moment: ${answers.includes(said) ? 'answered' : 'no answer'} in ${now() - began} ms, ${cents} cents`);   // never which: beside its reel's id that would say what somebody told us
+      return answers.includes(said) ? said : null;
     } catch (err) {
       log(`moment: could not be asked: ${err.message ?? err}`);
       return null;
