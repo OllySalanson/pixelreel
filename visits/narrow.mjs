@@ -11,7 +11,7 @@ await Promise.all([0, 1, 2].map(async (n) => { for (const [engine, width, height
   try {
     await go('/plans'); await page.waitForSelector('[data-plan=small]'); await look('01-prices'); await page.click('[data-plan=small] [data-choose]'); await look('02-join');
     await go(`/account/google/back?${new URLSearchParams({ email: `narrow${n}${width}${engine}@example.org`, checked: 'on', back: '/plans' })}`); await page.waitForSelector('html[data-account=in]'); await look('03-prices-in');
-    await page.click('[data-plan=small] [data-choose]'); await look('04-before-paying'); await page.click('#till-go'); await page.click('#pays'); await page.waitForFunction(() => location.pathname === '/'); await look('05-just-paid');
+    if (!(await page.locator('#till-go').isVisible())) await page.click('[data-plan=small] [data-choose]'); await look('04-before-paying'); await page.click('#till-go'); await page.click('#pays'); await page.waitForFunction(() => location.pathname === '/'); await look('05-just-paid');
     await go('/you'); await page.waitForSelector('[data-settled]'); await look('06-account'); await go('/plans'); await page.waitForSelector('[data-plan=big] [data-choose]:visible'); await look('07-prices-paying'); await page.click('[data-plan=big] [data-choose]'); await wait(500); await look('08-moving-up');
     await go('/you'); await page.waitForSelector('[data-settled]'); await page.click('#till-stop'); await page.waitForSelector('#till-keep:visible'); await look('09-stopped');
     await go('/account/delete'); await page.waitForSelector('#leave-in[data-ready]'); await look('10-delete'); await page.click('#leave-go'); await look('11-delete-asks');
