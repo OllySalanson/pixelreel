@@ -573,6 +573,10 @@ describe('the till, as a visitor pays at it', () => {
     assert.equal(sub.status, 'canceled');
     await settled();
     assert.match(mails.at(-1).text, /^You have stopped\./, 'and is said to be stopped, not to have ended for want of a card');
+    // their school asks for the receipts in the spring: they had gone with the plan (24 Dec 2026)
+    const { pay, receipts } = await jo.plans(), page = await jo.post('card');
+    assert.deepEqual([pay, receipts, page.go.includes(`/portal/${sub.customer}`)], [undefined, true, true], 'what they paid is theirs to see still, on Stripe\'s page');
+    assert.equal(await jo.back('card=1'), '/you#paid=seen', 'and nothing is tried again by it');
   });
 
   it('says that the name they gave their reels is kept still, once the plan for it has ended, whatever they pay for since', async () => {

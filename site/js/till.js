@@ -285,9 +285,11 @@ export function startPlan({ changed = () => {} } = {}) {
     plan.hidden = !pay;
     $('you-when').hidden = ['on', 'late'].includes(pay?.state);   // when more come, said with what they cost instead
     $('till-plans').hidden = !pay || late || !now.plans.length;
-    keys.card.hidden = !pay;
+    keys.card.hidden = !pay && !now.receipts;
     if (late) $('you-offer').after(keys.card); else cardAt.append(keys.card);   // on the first line, as nothing else there matters until it pays
-    $('till-card-line').hidden = !pay || late;
+    // whoever has paid keeps the way to their receipts, and to take their card away, once the plan has ended (24 Dec 2026)
+    $('till-card-line').hidden = late || keys.card.hidden;
+    $('till-card-line').classList.toggle('you-pays', !now.receipts);
     keys.card.textContent = late ? lateKey(pay) : 'Open';
     keys.card.classList.toggle('btn-gold', late);   // the one thing to press, then
     keys.card.classList.toggle('btn-paper', !late);
