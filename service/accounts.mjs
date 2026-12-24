@@ -12,7 +12,7 @@ import { Records } from './db.mjs';
 /** The plan an account starts on. */
 export const FIRST_PLAN = 'free';
 
-/** How long a sign-in link and its number work, and how many tries the number has. */
+/** How long a sign-in link and its number work, and how many wrong tries each number has. */
 export const SIGN_IN_MS = 30 * 60_000, NUMBER_TRIES = 5;
 
 /** How many sign-in emails one address may be sent: in an hour, and in a day; and how soon after the last. */
@@ -74,23 +74,32 @@ export const didYouMean = (right) => `Did you mean ${right}?`;
  */
 export const noMoreToday = (said, company) => `${said} ${company ? `Continue with ${company}, or come back tomorrow.` : 'Come back tomorrow.'}`;
 
+/** A wait of `ms`, never shorter than it is: "1 minute", "57 minutes", "20 hours". */
+const waitOf = (ms) => {
+  const minutes = Math.ceil(ms / 60_000), hours = minutes > 120;
+  return `${hours ? Math.ceil(minutes / 60) : minutes} ${hours ? 'hours' : minutes === 1 ? 'minute' : 'minutes'}`;
+};
+
 /** What the box says when an address cannot be used: one label each (door.js shows them). */
 export const EMAIL_SAYS = {
   bad: 'That is not an email address.',
   throwaway: 'Use your own email address.',
   nowhere: 'That address cannot get email.',
   often: 'Sent already. Wait a minute.',
-  // the hour's and the day's: an hour's three said "today", so somebody who pays was sent away until tomorrow by a wait of minutes (24 Dec 2026).
-  // `newest` while the last one sent still works
-  hour: (minutes, newest) => `We sent ${EMAILS_AN_HOUR} emails. ${newest ? 'Use the newest, or try' : 'Try'} again in ${minutes} ${minutes === 1 ? 'minute' : 'minutes'}.`,
-  many: (newest) => `Too many emails to that address today.${newest ? ' Use the newest.' : ''}`,
+  // the hour's and the day's, with when the next can be sent: an hour's three said "today", so somebody who pays was sent away until tomorrow by a wait of
+  // minutes (24 Dec 2026). `still` is what of the last one sent still works: its 'number', only its 'button', as the number's tries are used up, or nothing
+  many: (emails, wait, still = '') => `We sent ${emails} emails. ${{ number: 'Use the newest, or try', button: 'Press the button in the newest, or try' }[still] ?? 'Try'} again in ${waitOf(wait)}.`,
   fromHere: 'Sign-in emails from here have run out for today.',
   full: 'Sign-in emails have run out for today.',
   number: 'That number is not right.',
   gone: 'That link has run out. Send another.',
   numberGone: 'That number has run out. Send another.',
   used: 'That email was used to sign in already. Send another to sign in here.',
-  tries: 'Too many tries. Send another.'
+  // an earlier email's number, its tries used up, where a newer one's are not; then where no number has any left, and another may be sent, or may not yet
+  older: 'Too many tries. Use the number in the newest email.',
+  tries: 'Too many tries. Send another.',
+  held: (wait) => `Too many tries. Press the button in the newest email, or try again in ${waitOf(wait)}.`,
+  busy: 'Please try again.'
 };
 
 const EMAIL = /^[^\s@"(),:;<>[\]\\]{1,64}@[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/;
@@ -499,6 +508,11 @@ const sealKey = (secret) => createHash('sha256').update(`sign-in links:${secret}
  * 18 Dec 2026). Only hashes of each link's code and number are kept (`live`), under a hash of the address: the address
  * itself is sealed in the link (with `secret`), or typed again with the number, so nothing asked for and never used
  * leaves an address behind. Each address is sent no more than EMAILS_AN_HOUR in an hour and EMAILS_A_DAY in a day.
+ *
+ * Each number has NUMBER_TRIES wrong tries of its own, the oldest's used first, so the newest, typed rightly, works. They were
+ * the address's, begun again only by another email: with an hour's three sent and five slips made, the box said to use the
+ * newest, and refused it (24 Dec 2026). So whoever guesses has at most NUMBER_TRIES for every email sent, as before: 15 in an
+ * hour, and 30 in a day.
  */
 export class SignIns {
   constructor({ db, secret, now = () => Date.now() }) {
@@ -514,14 +528,13 @@ export class SignIns {
     const id = accountIdOf(email.key), at = this.now(), doc = `signins/${id}`;
     const found = await this.db.get(doc);
     const sent = (found?.data.sent ?? []).filter((time) => time > at - 86_400_000);
-    const newest = this.#live(found).length > 0, enough = (words, good = newest) => Object.assign(new AccountError(words), good ? { sent: true } : {});
+    const still = this.#still(found), enough = (words, good = still === 'number') => Object.assign(new AccountError(words), good ? { sent: true } : {});
     if (sent.length && sent.at(-1) > at - EMAIL_GAP_MS) throw enough(EMAIL_SAYS.often, true);
-    if (sent.length >= EMAILS_A_DAY) throw enough(EMAIL_SAYS.many(newest));
-    const hour = sent.filter((time) => time > at - 3_600_000);
-    if (hour.length >= EMAILS_AN_HOUR) throw enough(EMAIL_SAYS.hour(Math.ceil((hour.at(-EMAILS_AN_HOUR) + 3_600_000 - at) / 60_000), newest));
+    const { most, wait } = this.#wait(sent);
+    if (wait) throw enough(EMAIL_SAYS.many(most, wait, still));
     const code = randomBytes(24).toString('base64url'), number = String(randomInt(0, 1_000_000)).padStart(6, '0');
-    const live = [...this.#live(found), { link: hashOf(code), number: hashOf(`${id}:${number}`), until: at + SIGN_IN_MS }];
-    const data = { live, spent: this.#live(found, 'spent'), tries: 0, sent: [...sent, at] };
+    const live = [...this.#live(found), { link: hashOf(code), number: hashOf(`${id}:${number}`), until: at + SIGN_IN_MS, tries: 0 }];
+    const data = { live, spent: this.#live(found, 'spent'), sent: [...sent, at] };
     if (!(await this.db.put(doc, data, found ? { version: found.version } : {}))) throw enough(EMAIL_SAYS.often, true);
     return { code: `${id}.${code}.${seal(this.secret, email.to)}`, number };
   }
@@ -529,11 +542,11 @@ export class SignIns {
   /** Takes back the last link asked for `email`: its email could not be sent, so it does not count. */
   async unask(email) {
     const doc = `signins/${accountIdOf(email.key)}`, found = await this.db.get(doc);
-    if (found) await this.db.put(doc, { sent: found.data.sent.slice(0, -1), tries: found.data.tries ?? 0, live: this.#live(found).slice(0, -1), spent: this.#live(found, 'spent') }, { version: found.version });
+    if (found) await this.db.put(doc, { sent: found.data.sent.slice(0, -1), live: this.#live(found).slice(0, -1), spent: this.#live(found, 'spent') }, { version: found.version });
   }
 
   /**
-   * The links of a sign-in record (`found`, as db.get gave it) that have not run out: [{ link, number, until }], oldest
+   * The links of a sign-in record (`found`, as db.get gave it) that have not run out: [{ link, number, until, tries }], oldest
    * first; with `which` 'spent', those used up by a sign-in that would not have run out yet, so a link or number of
    * theirs says it was used, not that it ran out (tabs hunt F2, 18 Dec 2026).
    */
@@ -541,7 +554,21 @@ export class SignIns {
     const at = this.now(), data = found?.data ?? {};
     // a record from before several were kept held one, as link, number and until
     const kept = Array.isArray(data[which]) ? data[which] : which === 'live' && data.link ? [{ link: data.link, number: data.number, until: data.until }] : [];
-    return kept.filter((one) => one && one.until >= at && one.link && one.number);
+    // and one from before each number had tries of its own held them for all
+    return kept.filter((one) => one && one.until >= at && one.link && one.number).map((one) => ({ ...one, tries: one.tries ?? data.tries ?? 0 }));
+  }
+
+  /** What still signs somebody in, of the newest email in `found`: its 'number', only its 'button', with that number's tries used up, or '' once it has run out. */
+  #still(found) {
+    const newest = this.#live(found).at(-1);
+    return !newest ? '' : newest.tries < NUMBER_TRIES ? 'number' : 'button';
+  }
+
+  /** How long until an address that was sent emails at each of `sent` may be sent another, and how many (`most`) it had when it reached its limit: { most, wait }, with a `wait` of 0 where it may be now. */
+  #wait(sent) {
+    const at = this.now(), until = (most, ms) => ({ most, wait: Math.max(0, (sent.at(-most) ?? -Infinity) + ms - at) });
+    const day = until(EMAILS_A_DAY, 86_400_000);
+    return day.wait ? day : until(EMAILS_AN_HOUR, 3_600_000);
   }
 
   /**
@@ -563,31 +590,41 @@ export class SignIns {
   }
 
   /**
-   * The same for the `number` in the email sent to `email` (emailOf), with NUMBER_TRIES tries in all: null if it is wrong.
-   * Throws an AccountError that says so where it has run out, was used, or its tries are used up: told it was wrong,
-   * somebody who typed the right one 40 minutes on checked it and typed it again (time hunt, 18 Dec 2026).
+   * The same for the `number` in the email sent to `email` (emailOf): null if it is wrong, which is one of the tries of the
+   * oldest number that has any left. Throws an AccountError that says so where it has run out, was used, or its tries are used
+   * up: told it was wrong, somebody who typed the right one 40 minutes on checked it and typed it again (time hunt, 18 Dec 2026).
+   * A try is written down before it is answered: where another got there first, the record is read again and this one counts too.
    */
-  async byNumber(email, number, again = true) {
-    const id = accountIdOf(email.key), doc = `signins/${id}`;
-    const found = await this.db.get(doc);
-    if (!found) return null;
-    const live = this.#live(found), typed = String(number ?? '').replace(/\s/g, ''), hashed = hashOf(`${id}:${typed}`);
-    const of = (links) => links.some((one) => sameHash(one.number, hashed));
-    if (!of(live) && of(this.#live(found, 'spent'))) throw new AccountError(EMAIL_SAYS.used);
-    if (!live.length) throw new AccountError(EMAIL_SAYS.numberGone);
-    if (found.data.tries >= NUMBER_TRIES) throw new AccountError(EMAIL_SAYS.tries);
-    if (!/^\d{6}$/.test(typed) || !live.some((one) => sameHash(one.number, hashed))) {
-      await this.db.put(doc, { ...found.data, tries: found.data.tries + 1 }, { version: found.version });
+  async byNumber(email, number) {
+    const id = accountIdOf(email.key), doc = `signins/${id}`, typed = String(number ?? '').replace(/\s/g, ''), hashed = hashOf(`${id}:${typed}`);
+    for (let again = 0; again < 5; again++) {
+      const found = await this.db.get(doc);
+      if (!found) return null;
+      const live = this.#live(found), of = (links) => links.find((one) => sameHash(one.number, hashed));
+      const right = of(live), counts = live.find((one) => one.tries < NUMBER_TRIES);
+      if (!right && of(this.#live(found, 'spent'))) throw new AccountError(EMAIL_SAYS.used);
+      if (!live.length) throw new AccountError(EMAIL_SAYS.numberGone);
+      if (!counts) {
+        const { wait } = this.#wait(found.data.sent ?? []);
+        throw new AccountError(wait ? EMAIL_SAYS.held(wait) : EMAIL_SAYS.tries);
+      }
+      if (!/^\d{6}$/.test(typed)) return null;   // no number is like it, so it guesses at none
+      if (right?.tries < NUMBER_TRIES) {
+        if (await this.#use(id, found)) return email.to;
+        continue;
+      }
+      counts.tries++;
+      if (!(await this.db.put(doc, { ...found.data, live }, { version: found.version }))) continue;
+      if (right) throw new AccountError(EMAIL_SAYS.older);
       return null;
     }
-    if (await this.#use(id, found)) return email.to;
-    return again ? this.byNumber(email, number, false) : null;
+    throw new AccountError(EMAIL_SAYS.busy);
   }
 
   /** Uses up every link of account `id` (codes and numbers), keeping them as spent: true if this did, false if another got there first. */
   #use(id, found) {
     const spent = [...this.#live(found, 'spent'), ...this.#live(found)];
-    return this.db.put(`signins/${id}`, { sent: found.data.sent ?? [], tries: found.data.tries ?? 0, live: [], spent }, { version: found.version });
+    return this.db.put(`signins/${id}`, { sent: found.data.sent ?? [], live: [], spent }, { version: found.version });
   }
 }
 
