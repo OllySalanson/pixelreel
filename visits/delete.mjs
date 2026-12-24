@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync } from 'node:fs';
 import * as engines from 'playwright';
 const [out, port, log] = process.argv.slice(2), site = `http://localhost:${port}`, wait = (ms) => new Promise((done) => { setTimeout(done, ms); });
 const SIZES = { 390: [390, 844, 2], '390-big': [390, 844, 2, '3'], 320: [320, 640, 2], 820: [820, 1180, 1], 1366: [1366, 650, 1], '1366-big': [1366, 650, 1, '3'], '390-night': [390, 844, 2, null, 'dark'] };
-const jobs = [...Object.keys(SIZES).flatMap((size) => ['pays', 'free'].map((who) => ['chromium', size, who])), ...['firefox', 'webkit'].flatMap((engine) => [[engine, '390', 'pays'], [engine, '390', 'free']])];
+const jobs = [...(process.argv[5]?.split(',') ?? Object.keys(SIZES)).flatMap((size) => ['pays', 'free'].map((who) => ['chromium', size, who])), ...(process.argv[5] ? [] : ['firefox', 'webkit']).flatMap((engine) => [[engine, '390', 'pays'], [engine, '390', 'free']])];
 const open = {}; let people = 0; mkdirSync(out, { recursive: true });
 const one = async ([engine, size, who]) => {
   const [width, height, scale, big, night] = SIZES[size], name = `${who}-${size}${engine === 'chromium' ? '' : `-${engine}`}`, email = `delete${++people}@example.org`, dir = `${out}/${name}`; mkdirSync(dir, { recursive: true });
@@ -33,7 +33,7 @@ const one = async ([engine, size, who]) => {
     said.push(`${still ? 'right' : 'WRONG'} | taps 30 and 72 px off: ${still ? 'still theirs' : 'DELETED'} | Yes opens ${near} px from the finger, ${Math.round(over)} square px of it where the key was | ${at} | ${first}`);
     if (still) {
       if (!(await page.locator('#leave-ask').isVisible())) { await key.click(); await wait(900); }
-      const pay = (await page.locator('#leave-ask').innerText()).replace(/\s+/g, ' '); await page.click('#leave-no'); if (who === 'pays') await page.locator('label:has(#leave-too)').click(); await key.click(); await wait(100);
+      const pay = (await page.locator('#leave-ask').innerText()).replace(/\s+/g, ' '); await page.click('#leave-no'); if (who === 'pays') await page.locator('label:has(#leave-too)').click(); await key.click(); await wait(800);
       await page.locator('#leave-yes').click(); await page.waitForSelector('#leaving[data-gone]'); await wait(900); await page.screenshot({ path: `${dir}/gone.png` });
       const lead = (await page.locator('#leave-lead').innerText()).replace(/\s+/g, ' '), after = await page.evaluate(async () => (await (await fetch('/account')).json()).signedIn), mail = readFileSync(log, 'utf8').split(/(?=door: (?:the sign-in|an) email to )/).filter((one) => one.startsWith(`door: an email to ${email}:\nYour account is deleted.`));
       said.push(`${!after && mail.length === (who === 'pays' ? 1 : 0) ? 'right' : 'WRONG'} | asks: ${pay} | after: ${lead} | ${mail.length} email: ${(mail[0] ?? '').replace(/\s+/g, ' ').slice(0, 330)}`);
