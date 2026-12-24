@@ -8,7 +8,7 @@ const draw = () => {
   const mine = document.querySelector('.you-top'), top = mine.cloneNode(true); mine.replaceWith(top); document.getElementById('you-email').textContent = 'sam@example.org';
   for (const one of [top.querySelector('[data-left-says]'), ...top.querySelectorAll('#you-plan strong')]) if (one) one.textContent = one.textContent.replace(/\b20\b/, '14');
 };
-const jobs = Object.keys(SIZES).flatMap((size) => ['built'].map((way) => [size, way, 'stopped']));
+const jobs = Object.keys(SIZES).flatMap((size) => (['390', '1366', '390-big'].includes(size) ? ['built', 'ring'] : ['built']).map((way) => [size, way, 'stopped']));
 let people = 0; await Promise.all(Array.from({ length: 5 }, async () => { for (let job; (job = jobs.shift());) {
   const [size, way, who] = job, [width, height, scale, big, paper] = SIZES[size], context = await browser.newContext({ bypassCSP: true, viewport: { width, height }, deviceScaleFactor: scale, ...(scale > 1 ? { isMobile: true, hasTouch: true } : {}), locale: 'en-GB', timezoneId: 'Europe/London' });
   await context.route(/google-analytics|googletagmanager/, (route) => route.abort()); await context.addInitScript(([size, paper]) => { localStorage.setItem('pixelreel-count', 'off'); if (size || paper) localStorage.setItem('pixelreel-comfort', JSON.stringify({ ...(size ? { size } : {}), ...(paper ? { paper } : {}) })); }, [big, paper]);
@@ -17,8 +17,8 @@ let people = 0; await Promise.all(Array.from({ length: 5 }, async () => { for (l
     await page.goto(`${site}/account/google/back?${new URLSearchParams({ email: `left${++people}@example.org`, checked: 'on', back: '/plans' })}`); await page.waitForSelector('html[data-account=in]'); await wait(400);
     const art = await page.evaluate(() => (document.querySelector('.plans-wall image, .plan-films image, svg image[href*="plan-wall"]')?.getAttribute('href')));
     if (who !== 'free') { await page.click(`[data-plan=${who === 'big' ? 'big' : 'small'}] [data-choose]`); await page.click('#till-go'); await page.click('#pays'); await page.waitForFunction(() => location.pathname === '/'); await wait(400); }
-    await page.goto(`${site}/you`); await page.waitForSelector('[data-settled]'); await wait(300); if (who === 'stopped') { await page.click('#till-stop'); await page.waitForSelector('#till-keep:visible'); await wait(300); }
-    await page.evaluate(draw, way); await page.evaluate(() => { scrollTo(0, 0); document.activeElement.blur(); }); await wait(700);
+    await page.goto(`${site}/you`); await page.waitForSelector('[data-settled]'); await wait(300); if (who === 'stopped') { if (way === 'ring') { await page.locator('#till-stop').focus(); await page.keyboard.press('Enter'); } else await page.click('#till-stop'); await page.waitForSelector('#till-keep:visible'); await wait(300); }
+    if (way !== 'ring') await page.evaluate(draw, way); await page.evaluate((ring) => { scrollTo(0, 0); if (!ring) document.activeElement.blur(); }, way === 'ring'); await wait(700);
     await page.screenshot({ path: `${dir}/page.png` }); writeFileSync(`${dir}/page.json`, JSON.stringify({ ...await page.evaluate(find), scale, from: 'stopped' }, null, 1));
     console.log(`${way} ${who} ${size}: "${(await page.locator('.you-top h2').innerText()).replace(/\s+/g, ' ')}" ${await page.evaluate(() => { const top = document.querySelector('.you-top').getBoundingClientRect(), last = document.querySelector('#you-in-line').getBoundingClientRect(); return `band ${Math.round(top.height)} high, the last line ends ${Math.round(last.bottom)} of ${innerHeight}${document.documentElement.scrollWidth > innerWidth ? ' WIDER' : ''}`; })}`);
   } catch (err) { console.log(`STUCK ${way} ${who} ${size}: ${err.message.split('\n')[0].slice(0, 160)} at ${page.url()}`); }
