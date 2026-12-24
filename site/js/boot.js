@@ -31,7 +31,7 @@
   // was not enough, says so, with a link that does the same (.reload, site.css). So does a page that is not awake by SLOW_MS.
   const SLOW_MS = 20_000, ASK_MS = 1500, REACH_MS = 4000;
   let lost = false;
-  const saySo = () => { root.dataset.lost = 'yes'; };
+  const saySo = () => { root.dataset.lost = 'yes'; rests?.(); };   // a key that says One moment. (below) has its own words again beside it
   // a copy of the page at somebody else's address, as Google's "Translate this page" makes, asks for the scripts from there and is
   // rightly refused, so nothing on it works, and loading it anew would only bring the copy again: it says so, and leads here
   const real = () => {
@@ -55,7 +55,7 @@
       if (navigator.onLine === false) addEventListener('online', reach, { once: true }); else setTimeout(reach, ASK_MS);
     }
   };
-  const didNotCome = () => { if (!lost) { lost = true; if (real()) sayCopy(); else reach(); } };
+  const didNotCome = () => { if (!lost) { lost = true; kept?.pixelreelPressed(); forget(); if (real()) sayCopy(); else reach(); } };   // no press will be heard now
   setTimeout(() => { if (!root.dataset.ready) saySo(); }, SLOW_MS);
   // its link by itself leaves out the end of the address, where the sign-in link in an email carries its key
   addEventListener('click', (e) => { if (!real() && e.target.closest?.('.reload a')) { e.preventDefault(); location.reload(); } });
@@ -340,25 +340,31 @@
   // did nothing and said nothing (24 Dec 2026). The last one pressed is kept, says One moment. as `waits` has it, and is pressed as that script wakes
   // (both in onepress.js). But the box's own for a photo opens the list of them at once, as a browser does that only in the press itself, and the box takes
   // what was chosen as it wakes (notes.js). Speak is left as it is: nobody is listened to ten seconds after they pressed.
-  let kept = null;
+  // Where the page says it may not be working, with Load it again (saySo), the key says One moment. no longer, as it went on doing for ever: that link is
+  // where to go, and has the keyboard. The press is still made if the page wakes after all, but not where its script is known to be lost.
+  let kept = null, rests = null;
+  const loadsAgain = () => document.querySelector('.reload a')?.focus();
   addEventListener('click', (e) => {
     const key = e.target?.closest?.('button[data-choose], button[data-open], #mynotes-file, #mynotes-turn, .mynotes-try-one, #munch-ask, #mynotes-make');
-    if (!key || key === kept || key.pixelreel) return;
+    if (!key || key.pixelreel) return;
+    if (lost || (key === kept && root.dataset.lost)) { loadsAgain(); return; }
+    if (key === kept) return;
     if (key.id === 'mynotes-make' && !document.getElementById('mynotes-box').value.trim() && !document.getElementById('mynotes-files').files?.length) { document.getElementById('mynotes-box').focus(); return; }   // nothing to make a reel of yet: here is where to write it
     if (key.id === 'mynotes-file') { document.getElementById('mynotes-files').click(); return; }
     kept?.pixelreelPressed();   // another one, pressed before: only one of them is meant
     kept = key;
     const says = document.getElementById(key.dataset.choose !== undefined ? 'plans-says' : key.dataset.open === 'account' ? 'you-out-says' : 'mynotes-try-says');
     const own = [...key.childNodes], seen = !says?.classList.contains('sr-only');
+    key.pixelreelPressed = () => { kept = null; delete key.pixelreelPressed; rests?.(); };
+    if (root.dataset.lost) { loadsAgain(); return; }
     if (key.matches('.btn')) {   // one that is a word or two among others blinks instead (site.css): there is no room for more
       Object.assign(key.style, { width: `${key.offsetWidth}px`, height: `${key.offsetHeight}px` });
       key.replaceChildren('One moment.');
     }
     key.classList.add('is-pressed');
     if (says) { says.classList.add('sr-only'); says.textContent = 'One moment.'; }
-    key.pixelreelPressed = () => {
-      kept = null;
-      delete key.pixelreelPressed;
+    rests = () => {
+      rests = null;
       key.replaceChildren(...own);
       key.classList.remove('is-pressed');
       Object.assign(key.style, { width: '', height: '' });
@@ -401,6 +407,50 @@
     comes.observe(root, { childList: true, subtree: true });
     addEventListener('DOMContentLoaded', () => comes.disconnect());
   }
+  // What is typed before the box is awake is on the page and nowhere else, so the page loaded again, by Load it again, by the browser or by itself (loadAnew),
+  // came back with an empty box, twelve times in twelve (24 Dec 2026). It is kept in this tab alone as the page is left, or as the phone goes to another app
+  // and may shut it, and put back as the box is read, which lets go of it here. An awake box keeps its own (notes.js), and what is kept here is let go of
+  // with that (TAB_WORDS_AT, unsent.js): as somebody signs out, or a day old. A photo is too big to keep: the box says so as it wakes (droppedFile).
+  const DAY_MS = 24 * 3600_000;
+  const earlyBox = () => {
+    const box = document.getElementById('mynotes-box'), id = root.dataset.made ? globalThis.location.pathname.slice('/r/'.length) : 'make';   // whose box it is, as startNotes has it
+    return box && { box, words: `pixelreel-early:${id}`, file: `pixelreel-file:${id}`, files: document.getElementById('mynotes-files')?.files, asleep: !document.getElementById('mynotes-make')?.pixelreel };
+  };
+  const putBack = () => {
+    const early = earlyBox();
+    try {
+      const kept = early && JSON.parse(sessionStorage.getItem(early.words) ?? 'null');
+      if (!kept) return;
+      sessionStorage.removeItem(early.words);
+      const letGo = Number.parseInt(localStorage.getItem('pixelreel-forgotten'), 10) || 0;   // when this device last let go of what was typed on it (FORGOTTEN, unsent.js)
+      if (!early.box.value && kept.at > letGo && Date.now() - kept.at < DAY_MS) early.box.value = kept.words[0];
+    } catch {
+      // nothing kept
+    }
+  };
+  const keepEarly = () => {
+    const early = earlyBox();
+    if (!early?.asleep) return;
+    const type = early.files?.[0]?.type;
+    try {
+      if (early.box.value.trim()) sessionStorage.setItem(early.words, JSON.stringify({ at: Date.now(), words: [early.box.value] }));
+      if (type) sessionStorage.setItem(early.file, /^image\//.test(type) ? 'picture' : /pdf$/.test(type) ? 'pdf' : 'docx');
+    } catch {
+      // nowhere to keep it
+    }
+  };
+  // here still, or come back to by the Back button: they are on the page
+  const hereStill = () => {
+    const early = earlyBox();
+    if (!early) return;
+    try { sessionStorage.removeItem(early.words); if (early.asleep && early.files?.length) sessionStorage.removeItem(early.file); } catch { /* nothing kept */ }
+  };
+  addEventListener('pagehide', keepEarly);
+  addEventListener('pageshow', (e) => { if (e.persisted) hereStill(); });
+  document.addEventListener?.('visibilitychange', () => { if (document.hidden) keepEarly(); else hereStill(); });
+  const boxRead = new MutationObserver(() => { if (document.getElementById('mynotes-box')) { boxRead.disconnect(); putBack(); } });
+  boxRead.observe(root, { childList: true, subtree: true });
+  addEventListener('DOMContentLoaded', () => boxRead.disconnect());
   addEventListener('submit', (e) => { if (e.target?.id === 'mynotes-add') e.preventDefault(); });   // which would load the page again
   addEventListener('keydown', (e) => {
     const box = e.target, make = box?.id === 'mynotes-box' && e.key === 'Enter' ? document.getElementById('mynotes-make') : null;
