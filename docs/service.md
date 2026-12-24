@@ -1744,7 +1744,12 @@ time and a button under them, Make my reel (Make my next reel beside a reel).
   reel's id, and the key to delete it with, from that word (`Reels.pressed`), so it has nothing more to keep, and the copy a
   release brings knows the press too. If that reel is begun already it is given, before the robot check and with nothing
   counted (`letIn` in `service/server.mjs`), and a device without an account is given again the cookie that lists it
-  (`Door.again`); one that failed is made anew. The same word sent twice at once waits its turn (`inTurn`). Before (24
+  (`Door.again`); one that failed is made anew. The same word sent twice at once waits its turn (`inTurn`). A question changed only
+  in its spaces, its capitals or its full stops is the same press (`alike`), as people change those and press again. Somebody who
+  gave up instead, and came back that night, had one reel fewer and none in Your reels (24 Dec 2026). So a page asks, as it opens and as
+  the internet comes back, what became of each press it never heard about (`lookIn`, which asks `GET /try?pressed`), puts the reel in Your reels and
+  says so by the box; and a reel counted against an account is put on that account's list by the service itself as it is begun
+  (`Door.listed`), whatever became of the page. Signing out forgets the presses, as it does the account's reels. Before (24
   Dec 2026), a phone that lost its signal just after Make it was told to try again, and the second press made a second reel: the
   first was counted and never shown. Make a simpler one, Make a shorter one and the questions at a reel's end do the same. The
   browser button sends no such word, so its presses are each a reel, as before.
