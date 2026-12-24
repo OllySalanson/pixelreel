@@ -810,7 +810,7 @@ export function privacyDoor(door) {
     nobody: `**An account, only if you make one:** your email address, how you sign in, the days you joined\n  and last came, how many reels you made in the day or month, which emails you want,${door.counts ? ' the last day\n  you made one, whether you made one a week and four weeks after you joined, one word\n  for where you first came from, such as Google, the name of the link of ours you pressed,' : ''} and\n  a list of your reels, so they are on every device you sign in on. [Close it any\n  time](/account/delete), under Your account at the top of the page: the address and the list go at once.${door.till ? ' If you pay: which plan, until when, and\n  your time zone, so our emails name the right day.' : ''}${door.till?.own ? " If your reels have your own ending:\n  its name, web address and logo, until you take them off or close your account. A reel you\n  made keeps its own until you delete it." : ''}`,
     counted: '**A count, to stop misuse:** your internet address is counted for up to a day. It is never\n  written down. Reels made without an account are counted on your device too.',
     doorwho: `- **[Cloudflare](https://www.cloudflare.com/privacypolicy/)** checks that a person, not a robot,\n  asks for a new reel. It sees your internet address and your browser, not your words.\n${(door.ways ?? []).map(companySaid).join('')}- **[Resend](https://resend.com/legal/privacy-policy)** sends our emails: the number to sign\n  in with, a welcome, and a note if your reels run out${door.till ? ' or you pay' : ''}. It sees your email address,\n  and tells us whether an email arrived. We count how many, never whose.\n${door.till ? '- **[Stripe](https://stripe.com/privacy)**, only if you pay, takes your payment on its own page. It sees\n  your email address and your card. Pixel Reel never sees your\n  whole card number. If you change plan we show you its last four numbers, and do not keep them.\n' : ''}`,
-    cookies: '- Two small cookies: one keeps you signed in, and one counts the reels this device made without\n  an account. Neither follows you to other websites.\n' + (door.ways?.length ? '- One more while you sign in with a company, gone within half an hour.\n' : ''),
+    cookies: '- Three small cookies: one keeps you signed in, one counts the reels this device made without\n  an account, and one keeps the keys to them, so that you can still delete them if your browser\n  forgets your list. Pixel Reel only hands those keys back. None follows you to other websites.\n' + (door.ways?.length ? '- One more while you sign in with a company, gone within half an hour.\n' : ''),
     deletehere: 'was made on or any you sign in on'
   };
 }
@@ -818,8 +818,11 @@ export function privacyDoor(door) {
 /** On Your reels with none on this device, for somebody signed out: theirs may be with their account (site/js/together.js). */
 const REELS_WITH_ACCOUNT = '\n      <p class="for-out"><span data-out-says="Have an account?">Have an account?</span> <button class="plain-btn" type="button" data-open="account" aria-haspopup="dialog">Sign in to see your reels</button></p>';
 
-/** And over the list, where what is saved on a phone stayed as they signed out somewhere else (sayElsewhere, site/js/door.js): why there is no more of it. */
-const REELS_STAYED = '\n      <p class="for-out" data-out-why hidden>You signed out on another device. <button class="plain-btn" type="button" data-open="account" aria-haspopup="dialog">Sign in to see all your reels</button></p>';
+/**
+ * And over the list: that an account keeps it for good, as a browser may forget it (keys.mjs brings back only what was made here); or, where what
+ * is saved on a phone stayed as they signed out somewhere else (sayElsewhere, site/js/door.js), why there is no more of it.
+ */
+const REELS_STAYED = '\n      <p class="for-out" data-out-keep>These are kept on this device. <button class="plain-btn" type="button" data-open="account" aria-haspopup="dialog">Sign in to keep them for good</button></p>\n      <p class="for-out" data-out-why hidden>You signed out on another device. <button class="plain-btn" type="button" data-open="account" aria-haspopup="dialog">Sign in to see all your reels</button></p>';
 
 /** What the privacy page says of a company somebody may sign in with: its own page, and all it tells Pixel Reel. */
 const companySaid = (way) => `- **[${COMPANIES[way]}](${COMPANY_PRIVACY[way]})**, if you continue with it, tells Pixel Reel your email\n  address and a number of its own for you, and nothing else.\n`;

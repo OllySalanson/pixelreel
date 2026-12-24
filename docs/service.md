@@ -2698,6 +2698,15 @@ another device." once in the box and on Your reels until somebody is in again (`
 was everywhere. Closing an account forgets its list and leaves the
 reels on the device it was closed on. With no account, the list never leaves the device, and the script that does all this is never fetched.
 
+**What was made without an account can still be deleted after a week away** (`service/keys.mjs`, `site/js/keys.js`, 24 Dec 2026). Safari,
+on an iPhone, an iPad or a Mac, lets go of all that a page's scripts keep once somebody has not come for seven days: their list was empty,
+and with it went the only key to a reel of their own letter. It leaves a cookie that the service sets, so the keys are in one too,
+`pixelreel_keys`: for that and nothing else, sent only to `/account`, read by no script, and in no database. The page says what its
+list holds as that changes (`POST /account/keys`), leaving out what an account has, and a browser that has forgotten is told it back in
+`GET /account` (`made`), as it asks who is signed in. What is brought back is each reel and its key: its title is asked for
+again, and a name given here is not kept. One that showed who to ring comes back to no list, as it was. Sixty go in it, the newest;
+Your reels says that signing in keeps them all for good. To try it, have a page clear `localStorage` and leave the cookies.
+
 **Straight back to what they were doing.** Somebody asked to sign in had already pressed Make it, so once they are in, their
 reel is made with no second press, whichever way they came: a number in the panel, a company and back, or the email's link in
 another tab (`WANTED` in `site/js/notes.js`; Make a simpler one and Make a shorter one the same, in `watch.js`). Its page says

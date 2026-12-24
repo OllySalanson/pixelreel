@@ -192,10 +192,10 @@ export function forgetMine(storage, id, now = Date.now()) {
  * kept, so whoever made it may still delete it on its own page, or have it on their list (keepAway).
  */
 export const AWAY = 'pixelreel-mine-away';
-const readAway = (storage) => {
+export const readAway = (storage) => {
   try { return JSON.parse(storage.getItem(AWAY) ?? '[]').filter((reel) => isId(reel?.id) && typeof reel.key === 'string' && reel.key).map(({ id, key, made }) => tidyMine({ id, key, made })); } catch { return []; }
 };
-const writeAway = (storage, reels) => { try { storage.setItem(AWAY, JSON.stringify(reels.map(({ id, key, made }) => ({ id, key, made })))); } catch { /* nowhere to keep it: it is on no list either */ } };
+export const writeAway = (storage, reels) => { try { storage.setItem(AWAY, JSON.stringify(reels.map(({ id, key, made }) => ({ id, key, made })))); } catch { /* nowhere to keep it: it is on no list either */ } };
 
 /** Reel `id` as it was made here, with its key, on a list or on none (AWAY), or null for one somebody was sent. */
 export const madeHere = (storage, id) => readMine(storage).find((reel) => reel.id === id && reel.key) ?? readAway(storage).find((reel) => reel.id === id) ?? null;

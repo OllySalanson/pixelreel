@@ -9,8 +9,9 @@ import { deviceName } from './app.js';
 import { countJoined, mention } from './count.js';
 import { backWhen, zoneHere } from './given.js';
 import { keptReels, letGoOf } from './kept.js';
+import { bringBack, keepKeys } from './keys.js';
 import { startPerson } from './menu.js';
-import { MINE_LEARNT, MINE_TOGETHER, mineStorage, readMine, readWith, rememberMine, unreached } from './mine.js';
+import { MINE_KEPT, MINE_LEARNT, MINE_TOGETHER, mineStorage, readMine, readWith, rememberMine, unreached } from './mine.js';
 import { placeHeaders, uncounted } from './place.js';
 import { deviceStorage, OUT_ELSEWHERE, tabStorage } from './stored.js';
 import { forgetWords } from './unsent.js';
@@ -569,6 +570,7 @@ export function startDoor() {
   const sayElsewhere = (elsewhere) => {
     for (const el of document.querySelectorAll('[data-out-says]')) el.textContent = elsewhere ? ELSEWHERE_SAYS.out : el.dataset.outSays;
     for (const el of document.querySelectorAll('[data-out-why]')) el.hidden = !elsewhere;
+    for (const el of document.querySelectorAll('[data-out-keep]')) el.hidden = elsewhere;
   };
   // each is written as a link to the account's page, and is one once signed in: until then it opens the panel, and says so. The
   // bar's opens the menu under it then (startPerson, menu.js)
@@ -591,6 +593,7 @@ export function startDoor() {
     const had = hasTheirs();   // before it is asked: whoever signs in meanwhile, in another tab, keeps what they bring
     return accountNow().then(async (now) => {
       if (!now) return now;
+      bringBack(mineStorage(), now.made);   // before an account's list is put with it: it joins that
       mark(now.signedIn);
       showLeft(now);
       if (now.signedIn) together(now.of);
@@ -660,6 +663,11 @@ export function startDoor() {
   // and said to the page, as signing in here is (signedIn), for what it was in the middle of; `here`, as it was in this tab, and not
   // heard of from another
   const first = look();
+  // the keys to what is made here are kept in the service's cookie too, as they are now and whenever the list changes, one after another
+  let keeping = first;
+  const keysToo = () => { keeping = keeping.then(() => keepKeys(mineStorage())); };
+  keysToo();
+  document.addEventListener(MINE_KEPT, keysToo);
   first.then((now) => { if (now?.signedIn && (arrived || before !== 'in')) dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: true, here: arrived } })); });
   // to a company, and back to this page, at the box on the home page, with the box ticked or not
   const companyKeys = [...document.querySelectorAll('a[data-way]')];   // in the panel, and beside a reel (askHtml, service/joining.mjs)

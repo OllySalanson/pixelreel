@@ -1,130 +1,121 @@
+// The keys to the reels made on a device without an account, kept in the service's own cookie as Safari lets go of all that scripts
+// keep once somebody has not come for a week: service/keys.mjs, and the page's half of it, site/js/keys.js.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { BLIND, look, LOOK_AGAIN, PAID, refusals, SAY_AGAIN, watch } from '../scripts/keys.mjs';
+import { cookiesOf } from '../service/accounts.mjs';
+import { keepKeys as cookieFor, KEYS_COOKIE, keysOf } from '../service/keys.mjs';
+import { bringBack, keepKeys, keysHere, KEYS_AGAIN_MS, KEYS_TOLD, MOST_KEYS } from '../site/js/keys.js';
+import { awayMine, forgetMine, madeHere, MINE_WITH, openedMine, readAway, readMine, rememberMine, updateMine, WRITING_TITLE } from '../site/js/mine.js';
 
-const NOW = Date.parse('2026-12-22T14:00:00Z'), HOUR = 3600_000, KEY = 'sk-not-a-real-key-0123456789';
-
-/** Stand-ins for gcloud and the services: `status` by a service's name (200 unless said, or an Error), `log` the live log's lines, `body` what OpenRouter says of its key. */
-function world({ status = {}, log = [], body = { data: { limit_remaining: 20 } }, secrets = true } = {}) {
-  const asked = { gcloud: 0, urls: [] };
-  return {
-    asked,
-    run: (args) => {
-      asked.gcloud++;
-      if (args[0] === 'secrets') { if (!secrets) throw new Error(`no way in with ${KEY}`); return `${KEY}\n`; }
-      if (log instanceof Error) throw log;
-      return JSON.stringify(log.map((textPayload, i) => ({ textPayload, timestamp: new Date(NOW - (i + 1) * 60_000).toISOString() })));
-    },
-    fetch: async (url) => {
-      asked.urls.push(url);
-      const paid = PAID.find((one) => one.url === url), so = status[paid.name] ?? 200;
-      if (so instanceof Error) throw so;
-      return new Response(JSON.stringify(so === 200 ? body : { error: `${KEY} is not a key` }), { status: so });
-    }
-  };
+const DAY = 86_400_000, NOW = Date.parse('2026-12-24T12:00:00Z');
+const idOf = (n) => String(n).padStart(22, 'r'), keyOf = (n) => String(n).padStart(32, 'k');
+function store(kept = new Map()) {
+  return { getItem: (name) => kept.get(name) ?? null, setItem: (name, value) => { kept.set(name, String(value)); }, removeItem: (name) => { kept.delete(name); }, clear: () => kept.clear() };
 }
-const since = new Date(NOW - HOUR).toISOString();
 
-describe('npm run keys', () => {
-  it('says each service that takes its key, and the one that refuses it, and never a key', async () => {
-    const all = await look({ ...world({ status: { Claude: 401 } }), since, now: NOW });
-    assert.deepEqual(all.map((one) => one.bad), [true, false, false]);
-    assert.match(all[0].line, /^Claude REFUSES our key \(401\): .*It wants a new key$/);
-    assert.equal(all[1].line, 'OpenRouter takes our key');
-    assert.doesNotMatch(JSON.stringify(all), new RegExp(KEY));
+/** A browser: what its scripts keep (`device`), and the service's cookie, which only the service sets. `asked` is each thing the page told it. */
+function browser() {
+  const device = store(), asked = [];
+  let jar = '';
+  const req = () => ({ headers: { cookie: jar } });
+  const ask = async (path, { body }) => {
+    assert.equal(path, '/account/keys');
+    const said = JSON.parse(body), { reels, cookie } = cookieFor(req(), said);
+    asked.push(said);
+    jar = /Max-Age=0\b/.test(cookie) ? '' : cookie.split(';')[0];
+    return Response.json({ made: reels });
+  };
+  return { device, asked, cookie: () => jar, told: () => keysOf(req()), page: async (now = NOW) => { bringBack(device, keysOf(req())); await keepKeys(device, { ask, now }); }, ask };
+}
+
+describe('the keys to the reels made here', () => {
+  it('come back to a browser that has let go of its list, each to be deleted again, and one on no list to none', async () => {
+    const { device, page, told, asked } = browser();
+    await page();
+    assert.equal(asked.length, 0, 'somebody who has made nothing is asked nothing of');
+    rememberMine(device, { id: idOf(1), title: 'My hospital letter', key: keyOf(1) }, NOW);
+    rememberMine(device, { id: idOf(2), title: 'Why is the sky blue?', key: keyOf(2) }, NOW + 60_000);
+    openedMine(device, { id: idOf(3), title: 'Sent by a friend' }, NOW + 90_000);
+    awayMine(device, { id: idOf(4), title: 'x', key: keyOf(4) }, NOW + 120_000);
+    await page();
+    assert.deepEqual(told(), [{ id: idOf(4), key: keyOf(4), made: NOW + 120_000, away: true }, { id: idOf(2), key: keyOf(2), made: NOW + 60_000 }, { id: idOf(1), key: keyOf(1), made: NOW }]);
+
+    device.clear();   // a week without a visit, in Safari
+    openedMine(device, { id: idOf(1), title: 'My hospital letter' }, NOW + 8 * DAY);   // by its link, before the list is back
+    await page(NOW + 8 * DAY);
+    assert.deepEqual(readMine(device).map(({ id, key, title, made }) => [id, key, title, made]), [[idOf(1), keyOf(1), 'My hospital letter', NOW], [idOf(2), keyOf(2), WRITING_TITLE, NOW + 60_000]], 'titles come from the service (freshTitles)');
+    assert.deepEqual(readAway(device).map(({ id, key }) => [id, key]), [[idOf(4), keyOf(4)]]);
+    assert.equal(madeHere(device, idOf(4)).key, keyOf(4));
+    assert.equal(told().length, 3);
   });
 
-  it('finds in the live log what a good key can still be refused for: no credit, a spending limit', async () => {
-    const log = ['critic: abc could not look: 400 Your credit balance is too low to access the Anthropic API', 'try: OpenRouter turned the key away (402), so Claude writes every reel for 15 minutes', 'try: OpenRouter turned the key away (402), so ...', 'try: abc handed from one to another'];
-    const all = await look({ ...world({ log }), since, now: NOW });
-    assert.match(all[0].line, /^Claude takes our key, and turned the live site away 1 time since 2026-12-22 13:00 UTC, the last at 2026-12-22 13:59: look at its credit/);
-    assert.match(all[1].line, /^OpenRouter takes our key, and turned the live site away 2 times/);
-    assert.equal(all[2].bad, false);
-    assert.deepEqual(refusals({ since, run: () => JSON.stringify([{ textPayload: 'abc: Speechify could not read it (Speechify answered 402), so Peter reads it' }, { textPayload: 'abc: Speechify could not read it (no answer in 6 s), so Peter reads it' }]) }), { Speechify: { times: 1, last: null } }, 'a slow answer is no refusal');
+  it('are told as the list changes and not otherwise, and one taken off stays off', async () => {
+    const { device, page, told, asked, cookie } = browser();
+    rememberMine(device, { id: idOf(1), key: keyOf(1) }, NOW);
+    rememberMine(device, { id: idOf(2), key: keyOf(2) }, NOW);
+    await page();
+    updateMine(device, idOf(1), { name: 'Mine' }, NOW);
+    await page();
+    await page(NOW + KEYS_AGAIN_MS - 1);
+    assert.equal(asked.length, 1);
+    await page(NOW + KEYS_AGAIN_MS);
+    assert.equal(asked.length, 2, 'told again in time, so that it never runs out for somebody who comes');
+    forgetMine(device, idOf(1), NOW);
+    bringBack(device, told());
+    assert.equal(madeHere(device, idOf(1)), null);
+    await page();
+    assert.deepEqual(told().map(({ id }) => id), [idOf(2)]);
+    forgetMine(device, idOf(2), NOW);
+    await page();
+    assert.equal(cookie(), '', 'and the cookie goes with the last of them');
   });
 
-  it('asks Google\'s log with nothing it cannot read', () => {
-    for (const paid of PAID) assert.doesNotMatch(paid.logged.source, /\\|"/, `${paid.name}: a backslash or a quote in the filter is refused`);
+  it('lose none to a reel made before a browser that forgot was told what it had', async () => {
+    const { device, page, told, ask } = browser();
+    rememberMine(device, { id: idOf(1), key: keyOf(1) }, NOW);
+    await page();
+    device.clear();
+    rememberMine(device, { id: idOf(2), key: keyOf(2) }, NOW + 9 * DAY);
+    await keepKeys(device, { ask, now: NOW + 9 * DAY });
+    assert.deepEqual([told(), readMine(device)].map((all) => all.map(({ id }) => id)), [[idOf(2), idOf(1)], [idOf(2), idOf(1)]]);
   });
 
-  it('warns of a key that is nearly spent or near its last day', async () => {
-    const line = async (data) => (await look({ ...world({ body: { data } }), since, now: NOW }))[1].line;
-    assert.equal(await line({ limit_remaining: 1.2 }), 'OpenRouter takes our key, but has $1.20 left to spend');
-    assert.equal(await line({ limit_remaining: null, expires_at: '2026-12-26T00:00:00Z' }), "OpenRouter takes our key, but its key's last day is 2026-12-26");
-    assert.equal(await line({ limit_remaining: 9, expires_at: '2027-01-15T00:00:00Z' }), 'OpenRouter takes our key');
+  it('are not those an account has, which are kept with it', async () => {
+    const { device, page, told } = browser();
+    rememberMine(device, { id: idOf(1), key: keyOf(1) }, NOW);
+    await page();
+    rememberMine(device, { id: idOf(2), key: keyOf(2) }, NOW);
+    device.setItem(MINE_WITH, JSON.stringify({ of: 'a', ids: [idOf(1)], gone: [], at: NOW }));
+    assert.deepEqual(keysHere(device).map(({ id }) => id), [idOf(2)]);
+    await page();
+    assert.deepEqual(told().map(({ id }) => id), [idOf(2)]);
   });
 
-  it('costs nothing: it asks each service once, for a list or for its own key', async () => {
-    const w = world();
-    await look({ ...w, since, now: NOW });
-    assert.deepEqual(w.asked.urls, PAID.map((paid) => paid.url));
-    for (const { url } of PAID) assert.match(url, /\/(models\?limit=1|key|voices\?limit=1)$/);
-  });
-});
-
-describe('npm run keys -- --watch', () => {
-  it('is silent while all is well, and asks nothing again within the hour, however often it is run', async () => {
-    const w = world();
-    const first = await watch(null, { ...w, now: NOW });
-    assert.deepEqual(first.lines, []);
-    const asked = w.asked.gcloud;
-    for (let minute = 1; minute < 55; minute++) assert.deepEqual(await watch(first.kept, { ...w, now: NOW + minute * 60_000 }), { lines: [], kept: first.kept });
-    assert.equal(w.asked.gcloud, asked, 'the brake holds');
-    await watch(first.kept, { ...w, now: NOW + LOOK_AGAIN });
-    assert.ok(w.asked.gcloud > asked);
+  it('are told on the next page where the service was not reached, and by nobody whose browser keeps nothing', async () => {
+    const { device, page, told } = browser();
+    rememberMine(device, { id: idOf(1), key: keyOf(1) }, NOW);
+    for (const ask of [async () => { throw new TypeError('no internet'); }, async () => new Response('', { status: 503 })]) await keepKeys(device, { ask, now: NOW });
+    assert.equal(device.getItem(KEYS_TOLD), null);
+    await page();
+    assert.equal(told().length, 1);
+    await keepKeys(null);
+    assert.equal(bringBack(null, told()), false);
   });
 
-  it('says a refused key within the hour, though no visitor came and the log is empty; then every six hours, and once when it is put right', async () => {
-    let { kept } = await watch(null, { ...world(), now: NOW });
-    const bad = world({ status: { Claude: 401 } }), said = [];
-    let at = NOW;
-    for (let hour = 1; hour <= 13; hour++) {
-      at += HOUR;
-      const so = await watch(kept, { ...bad, now: at });
-      kept = so.kept;
-      if (so.lines.length) said.push([hour, so.lines[0].slice(0, 31)]);
-    }
-    assert.deepEqual(said, [[1, 'Claude REFUSES our key (401): r'], [7, 'Claude REFUSES our key (401): r'], [13, 'Claude REFUSES our key (401): r']]);
-    const right = await watch(kept, { ...world(), now: at + HOUR });
-    assert.deepEqual(right.lines, ['Claude takes our key again']);
-    assert.deepEqual((await watch(right.kept, { ...world(), now: at + 2 * HOUR })).lines, []);
-    assert.equal(SAY_AGAIN, 6 * HOUR);
+  it('go in one cookie, the newest of a great many, which no script can read and no page is sent with', () => {
+    const many = Array.from({ length: 200 }, (_, n) => ({ id: idOf(n), key: 'k'.repeat(29) + String(n).padStart(3, '0'), made: NOW + n * 1000, away: true }));
+    const { reels, cookie } = cookieFor({ headers: {} }, { reels: many });
+    assert.deepEqual([reels.length, reels[0].id], [MOST_KEYS, idOf(199)]);
+    assert.ok(cookie.length <= 4096, `${cookie.length} letters`);
+    for (const said of ['Path=/account;', 'HttpOnly', 'SameSite=Lax', 'Secure', 'Max-Age=34560000']) assert.ok(cookie.includes(said), said);
+    assert.deepEqual(keysOf({ headers: { cookie: cookie.split(';')[0] } }), reels);
   });
 
-  it('never calls it put right that the live site has gone quiet, after a refusal only the log knew of', async () => {
-    const spent = world({ log: ['critic: abc could not look: 400 Your credit balance is too low to access the Anthropic API'] });
-    const first = await watch(null, { ...spent, now: NOW });
-    let { kept } = first;
-    assert.match(first.lines[0], /^Claude takes our key, and turned the live site away 1 time/);
-    // nobody makes a reel for the next hours: the key is taken, the log is empty, and the credit is still spent
-    for (let hour = 1; hour <= 7; hour++) {
-      const so = await watch(kept, { ...world(), now: NOW + hour * HOUR });
-      assert.deepEqual(so.lines, [], `hour ${hour}`);
-      kept = so.kept;
-    }
-    assert.match((await watch(kept, { ...spent, now: NOW + 8 * HOUR })).lines[0], /turned the live site away/, 'and it is said again when it is seen again');
-  });
-
-  it('says nothing of an hour with no internet, nor calls a silence well, and speaks up once it has been blind for three', async () => {
-    let { kept } = await watch(null, { ...world({ status: { Claude: 401 } }), now: NOW });
-    const dark = world({ secrets: false, log: new Error('no internet') });
-    const said = [];
-    for (let hour = 1; hour <= 4; hour++) {
-      const so = await watch(kept, { ...dark, now: NOW + hour * HOUR });
-      kept = so.kept;
-      said.push(so.lines.length);
-      assert.doesNotMatch(so.lines.join(), new RegExp(`again|${KEY}`));
-    }
-    assert.deepEqual(said, [0, 0, 1, 0]);
-    assert.equal(BLIND, 3 * HOUR);
-  });
-
-  it('looks back over the log to when it could last read it, so nothing falls between two looks', async () => {
-    let filter;
-    const w = world(), run = (args) => { if (args[0] === 'logging') filter = args[2]; return w.run(args); };
-    await watch({ looked: NOW - HOUR, saw: NOW - 2 * HOUR, told: {} }, { ...w, run, now: NOW });
-    assert.match(filter, /timestamp>="2026-12-22T11:55:00/);
-    await watch({ looked: NOW - 90 * HOUR, told: {} }, { ...w, run, now: NOW });
-    assert.match(filter, /timestamp>="2026-12-21T14:00:00/, 'a day at most');
+  it('are nothing that is not one, whatever the cookie or the page says', () => {
+    const bad = [null, 7, {}, { id: 'x', key: keyOf(1) }, { id: idOf(1), key: 'short' }, { id: idOf(1), key: `${keyOf(1)}; Path=/` }, { id: `${idOf(1)}.`, key: keyOf(1) }];
+    for (const reels of [bad, null, 'x', undefined]) assert.deepEqual(cookieFor({ headers: {} }, { reels }).reels, []);
+    for (const cookie of ['', `${KEYS_COOKIE}=`, `${KEYS_COOKIE}=~~..~x.y.z`, `${KEYS_COOKIE}=%E0%A4%A`]) assert.deepEqual(keysOf({ headers: { cookie } }), [], cookie);
+    assert.deepEqual(keysOf({ headers: { cookie: `${KEYS_COOKIE}=${idOf(1)}.${keyOf(1)}.nonsense!` } }), [{ id: idOf(1), key: keyOf(1), made: 0 }]);
+    assert.equal(cookiesOf({ headers: {} })[KEYS_COOKIE], undefined);
   });
 });
