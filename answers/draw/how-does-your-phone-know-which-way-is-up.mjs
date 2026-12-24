@@ -16,7 +16,7 @@ export function draw(scene, t, px) {
   const K = '#1a1a24', R = Math.round, E = (a, b) => px.ease(a, b), sec = px.seconds || 0, P = Math.PI / 2;
   const BG = '#f3dfae', BG1 = '#e6cd92', FLOOR = '#b98a55', FLOOR1 = '#cfa06a';
   const BODY = '#3a4152', BODY1 = '#66718a', SKY = '#8fd0ee', GRASS = '#62b257', GRASS1 = '#4a9444', ROOF = '#d9483b', WALL = '#fff3dc', DOOR = '#7a4a2a', SUN = '#ffd23e';
-  const W = '#9a5fe0', W1 = '#c9a2f7', W2 = '#6b3aa8', SP = '#5b6775', GOLD = '#e0a52e', GOLD1 = '#ffd878', IN = '#fdf6e3', ARR = '#f0642f';
+  const W = '#9a5fe0', W1 = '#c9a2f7', W2 = '#6b3aa8', SP = '#5b6775', GOLD = '#e0a52e', GOLD1 = '#ffd878', IN = '#fdf6e3', ARR = '#f0642f', TOPC = '#3f7fd6', TOPD = '#8fbcf5';
 
   // the picture on every phone: a house on the grass under the sun, so that anybody sees which way up it is
   function house(u, v) {
@@ -45,7 +45,7 @@ export function draw(scene, t, px) {
     const c = Math.cos(a), s = Math.sin(a), at = (u, v) => [x + u * c - v * s, y + u * s + v * c], dx = o.dx || 0, dy = o.dx === undefined ? sag : o.dy, w = Math.max(2, R(h * 0.4)), r = h - 2;
     const each = (f) => { const far = Math.ceil(h * 1.5); for (let j = -far; j <= far; j++) for (let i = -far; i <= far; i++) { const u = i * c + j * s, v = -i * s + j * c; if (Math.abs(u) <= h && Math.abs(v) <= h) f(R(x + i), R(y + j), u, v); } };
     px.outlined(() => each((X, Y) => px.set(X, Y, GOLD)));
-    each((X, Y, u, v) => px.set(X, Y, Math.abs(u) <= r && Math.abs(v) <= r ? IN : v < -r || u < -r ? GOLD1 : GOLD));
+    each((X, Y, u, v) => px.set(X, Y, Math.abs(u) <= r && Math.abs(v) <= r ? IN : v < -r + 0.4 ? (v < -h + 1 ? TOPD : TOPC) : u < -r ? GOLD1 : GOLD));
     const du = dx * c + dy * s, dv = -dx * s + dy * c;   // where it has sunk to, as the frame sees it
     for (const [fu, fv, tu, tv] of [[-r, 0, du - w, dv], [r, 0, du + w, dv], [0, -r, du, dv - w], [0, r, du, dv + w]]) {
       const n = 6, across = Math.abs(fu) > 0; let last = at(fu, fv);
@@ -77,59 +77,53 @@ export function draw(scene, t, px) {
     const c = Math.cos(a), s = Math.sin(a), each = (f) => { for (let j = -27; j <= 27; j++) for (let i = -27; i <= 27; i++) { const u = i * c + j * s, v = -i * s + j * c; if (Math.abs(u) <= 13 && Math.abs(v) <= 22) f(X + i, 29 + j, u, v); } };
     px.outlined(() => each((x, y) => px.set(x, y, '#c98f52'))); each((x, y, u) => { if (u < -11.5) px.set(x, y, '#e6b67c'); else if (Math.abs(((u + 40) % 9) - 4) < 0.6) px.set(x, y, '#a9713a'); });
     const nx = R(X + 17 * s), ny = R(29 - 17 * c); px.line(nx, ny, nx, ny + 22, '#ffffff'); px.outlined(() => px.ellipse(nx, ny, 1, 1, '#aab5c2'));
-    px.outlined(() => px.poly([[nx - 4, ny + 21], [nx + 4, ny + 21], [nx + 4, ny + 26], [nx, ny + 32], [nx - 4, ny + 26]], GOLD)); px.rect(nx - 3, ny + 22, 2, 4, GOLD1);
+    px.outlined(() => { px.rect(nx - 1, ny + 17, 3, 3, GOLD); px.poly([[nx - 4, ny + 20], [nx + 4, ny + 20], [nx + 3, ny + 25], [nx, ny + 34], [nx - 3, ny + 25]], GOLD); }); px.rect(nx - 3, ny + 21, 2, 4, GOLD1);
     down(52, 14, 53, 2);
     px.label('gravity', 52, 6);
     return;
   }
   if (scene === 2) {
-    px.rect(0, 0, 107, 61, BG); const a = 0.95 * E(0.14, 0.55), sx = Math.sin(a), sy = Math.cos(a);
-    px.poly([[15, 26], [37, 3], [37, 47]], BG1);
-    phone(14, 26, 8, 15, a, () => '#27324a'); px.outlined(() => px.ellipse(14, 26, 2, 2, W));
-    // the frame, as the phone sees it, and the weight pulled across it
-    px.outlined(() => px.rect(36, 3, 46, 44, GOLD)); px.rect(36, 3, 46, 1, GOLD1); px.rect(36, 3, 1, 44, GOLD1); px.rect(39, 6, 40, 38, IN);
-    const x = 59 + R(8 * sx), y = 25 + R(8 * sy), w = 8, zig = (x0, y0, x1, y1, up) => { let l = [x0, y0]; for (let k = 1; k <= 7; k++) { const f = k / 7, z = k === 7 ? 0 : k % 2 ? 3 : -3, p = [x0 + (x1 - x0) * f + (up ? z : 0), y0 + (y1 - y0) * f + (up ? 0 : z)]; px.line(R(l[0]), R(l[1]), R(p[0]), R(p[1]), SP); l = p; } };
-    zig(39, 25, x - w, y, 0); zig(78, 25, x + w, y, 0); zig(59, 6, x, y - w, 1); zig(59, 43, x, y + w, 1);
-    px.outlined(() => px.rect(x - w, y - w, 2 * w + 1, 2 * w + 1, W)); px.rect(x - w, y - w, 2 * w + 1, 2, W1); px.rect(x - w, y - w, 2, 2 * w + 1, W1); px.rect(x - w, y + w - 1, 2 * w + 1, 2, W2);
-    // how much of the pull goes each way
-    const gauge = (gx, gy, gw, gh, k, up) => { px.outlined(() => px.rect(gx, gy, gw, gh, '#ffffff')); const n = R((up ? gh : gw) * k); if (n > 0) px.rect(gx, gy, up ? gw : n, up ? n : gh, ARR); for (let i = 1; i < 6; i++) up ? px.rect(gx + gw - 2, gy + R(gh * i / 6), 2, 1, K) : px.rect(gx + R(gw * i / 6), gy + gh - 2, 1, 2, K); };
-    gauge(89, 4, 7, 42, sy * 0.96, true); gauge(37, 51, 44, 7, sx * 0.96, false);
-    px.label('down', 93, 53); px.label('sideways', 18, 54);
+    px.rect(0, 0, 107, 61, BG); const a = 0.95 * E(0.14, 0.55); px.poly([[14, 30], [48, 6], [48, 54]], BG1);
+    phone(14, 30, 7, 13, a, () => '#27324a'); px.outlined(() => px.ellipse(14, 30, 2, 2, W));
+    bubble(55, 30, 26); weight(55, 30, 16, a, 5); down(55, 41, 55);
+    // how much of the pull goes along the phone, and how much across it
+    const gauge = (gx, k, along) => { px.outlined(() => px.rect(gx, 5, 7, 34, '#ffffff')); const n = R(34 * k); if (n > 0) px.rect(gx, 39 - n, 7, n, ARR); for (let i = 1; i < 6; i++) px.rect(gx + 5, 5 + R(34 * i / 6), 2, 1, K);
+      px.outlined(() => px.rect(gx - 1, 44, 9, 15, BODY)); px.rect(gx, 46, 7, 11, '#c8dcf5'); if (along) { px.rect(gx + 3, 47, 1, 9, ARR); px.rect(gx + 2, 48, 3, 1, ARR); px.rect(gx + 2, 54, 3, 1, ARR); } else { px.rect(gx, 51, 7, 1, ARR); px.rect(gx + 1, 50, 1, 3, ARR); px.rect(gx + 5, 50, 1, 3, ARR); } };
+    gauge(85, Math.cos(a) * 0.96, true); gauge(97, Math.sin(a) * 0.96, false);
     return;
   }
   if (scene === 3) {
     px.rect(0, 0, 107, 61, BG); px.rect(53, 0, 54, 61, '#cfe3d2'); px.rect(52, 0, 1, 61, K);
     phone(26, 30, 15, 26, 0, () => '#27324a'); weight(26, 25, 10, 0, 4); down(26, 38, 55);
-    // the same phone, up and then laid flat on a table with its screen uppermost: its corners go from one place to the other
-    const lay = E(0.46, 0.66), mix = (p, q) => [p[0] + (q[0] - p[0]) * lay, p[1] + (q[1] - p[1]) * lay], TL = mix([65, 4], [70, 30]), TR = mix([95, 4], [103, 30]), BL = mix([65, 56], [57, 48]), BR = mix([95, 56], [94, 48]);
-    if (lay > 0.05) { const y = R(61 - 36 * lay); px.rect(53, y, 54, 61 - y, FLOOR); px.rect(53, y, 54, 1, FLOOR1); }
-    const pull = E(0.68, 0.84), thick = R(5 * lay), put = (f) => { for (let k = 0; k <= 70; k++) { const g = k / 70, a = [TL[0] + (BL[0] - TL[0]) * g, TL[1] + (BL[1] - TL[1]) * g], b = [TR[0] + (BR[0] - TR[0]) * g, TR[1] + (BR[1] - TR[1]) * g]; for (let m = 0; m <= 60; m++) { const h = m / 60; f(R(a[0] + (b[0] - a[0]) * h), R(a[1] + (b[1] - a[1]) * h), h * 30 - 15, g * 52 - 26); } } };
-    if (pull > 0.5) down(80, 48, 60, 1);
+    // the same phone, upright and then laid flat, its screen uppermost: its corners go from one place to the other
+    const lay = E(0.42, 0.62), mix = (p, q) => [p[0] + (q[0] - p[0]) * lay, p[1] + (q[1] - p[1]) * lay];
+    if (lay < 0.02) { phone(80, 30, 15, 26, 0, () => '#27324a'); weight(80, 25, 10, 0, 4); down(80, 38, 55); return; }
+    const TL = mix([65, 4], [70, 13]), TR = mix([95, 4], [103, 13]), BL = mix([65, 56], [57, 33]), BR = mix([95, 56], [94, 33]), pull = E(0.64, 0.8), thick = R(5 * lay), put = (f) => { for (let k = 0; k <= 70; k++) { const g = k / 70, a = [TL[0] + (BL[0] - TL[0]) * g, TL[1] + (BL[1] - TL[1]) * g], b = [TR[0] + (BR[0] - TR[0]) * g, TR[1] + (BR[1] - TR[1]) * g]; for (let m = 0; m <= 60; m++) { const h = m / 60; f(R(a[0] + (b[0] - a[0]) * h), R(a[1] + (b[1] - a[1]) * h), h * 30 - 15, g * 52 - 26); } } };
+    if (pull > 0) down(79, 30, 30 + R(28 * pull), 1);
     px.outlined(() => put((x, y) => px.rect(x, y, 1, 1 + thick, BODY)));
-    const sunk = 4 * (1 - lay), half = 4.4 - 0.9 * lay;
-    put((x, y, u, v) => { const w = v + 5; px.set(x, y, Math.abs(u) > 13 || Math.abs(v) > 22 ? (Math.abs(u) > 14 || Math.abs(v) > 25 ? BODY1 : BODY) : Math.abs(u) <= half && Math.abs(w - sunk) <= half ? (u + w - sunk < -4 ? W1 : u + w - sunk > 4 ? W2 : W) : Math.abs(u) <= half + 1 && Math.abs(w - sunk) <= half + 1.2 ? K : Math.abs(u) <= 8 && Math.abs(w) <= 8 ? (Math.abs(u) < 0.8 || Math.abs(w - sunk) < 0.8 ? SP : IN) : Math.abs(u) <= 10 && Math.abs(w) <= 10 ? GOLD : Math.abs(u) <= 11 && Math.abs(w) <= 11 ? K : '#27324a'); });
-    if (pull > 0) { const y1 = R(5 + 32 * Math.min(1, pull * 1.6)); px.outlined(() => px.rect(79, 5, 3, y1 - 5, ARR)); }
+    const sunk = 4 * (1 - lay), half = 4;
+    put((x, y, u, v) => { const w = v + 5; px.set(x, y, Math.abs(u) > 13 || Math.abs(v) > 22 ? (Math.abs(u) > 14 || Math.abs(v) > 25 ? BODY1 : BODY) : Math.abs(u) <= half && Math.abs(w - sunk) <= half ? (u + w - sunk < -4 ? W1 : u + w - sunk > 4 ? W2 : W) : Math.abs(u) <= half + 1 && Math.abs(w - sunk) <= half + 1.2 ? K : Math.abs(u) <= 8 && Math.abs(w) <= 8 ? (Math.abs(u) < 0.8 || Math.abs(w - sunk) < 0.8 ? SP : IN) : Math.abs(u) <= 10 && Math.abs(w) <= 10 ? (w < -8 ? TOPC : GOLD) : Math.abs(u) <= 11 && Math.abs(w) <= 11 ? K : '#27324a'); });
     return;
   }
   if (scene === 4) {
-    room(); const a = P * E(0.08, 0.34), b = -P * E(0.5, 0.68);
+    px.rect(0, 0, 107, 61, BG); const a = P * E(0.08, 0.34), b = -P * E(0.5, 0.68);
     phone(60, 29, 20, 27, a, hi, b);
     bubble(14, 40, 13); weight(14, 39, 7, a, 2);
     return;
   }
   if (scene === 5) {
-    room(); const q = t < 0.12 ? 0 : t < 0.5 ? 0.9 * Math.sin((t - 0.12) / 0.38 * Math.PI * 2) : 0, still = t >= 0.52, a = q + P * E(0.42, 0.5) * 0;
-    phone(29, 29, 13, 23, a, house);
-    if (!still && t > 0.12) for (const k of [0, 1]) for (const r of [27, 30]) for (let i = -5; i <= 5; i++) { const an = (k ? P : -P) + i * 0.06 * (r === 27 ? 1 : 0.7); px.rect(R(29 + r * Math.sin(an)), R(29 - r * Math.cos(an)), 1, 2, ARR); }
-    bubble(83, 13, 12, !still && t > 0.12); bubble(83, 47, 12, still);
+    px.rect(0, 0, 107, 61, BG); const q = t < 0.12 ? 0 : t < 0.5 ? 0.9 * Math.sin((t - 0.12) / 0.38 * Math.PI * 2) : 0, still = t >= 0.52, a = q + P * E(0.42, 0.5) * 0;
+    phone(34, 30, 13, 23, a, house);
+    if (!still && t > 0.12) for (const k of [0, 1]) for (const r of [27, 30]) for (let i = -5; i <= 5; i++) { const an = (k ? P : -P) + i * 0.06 * (r === 27 ? 1 : 0.7); px.rect(R(34 + r * Math.sin(an)), R(30 - r * Math.cos(an)), 1, 2, ARR); }
+    bubble(88, 12, 10, !still && t > 0.12); bubble(88, 48, 10, still);
     // the gyroscope: a little weight kept shaking from side to side, that a turn throws off its line
-    { const sh = R(3 * Math.sin(sec * 9)), off = R(q * 6), gx = 83 + sh, gy = 13 + off, zig = (x0, x1) => { let l = [x0, 13]; for (let k = 1; k <= 5; k++) { const f = k / 5, p = [x0 + (x1 - x0) * f, 13 + off * f + (k === 5 ? 0 : k % 2 ? 1.5 : -1.5)]; px.line(R(l[0]), R(l[1]), R(p[0]), R(p[1]), SP); l = p; } }; zig(73, gx - 4); zig(93, gx + 4); px.outlined(() => px.ellipse(gx, gy, 4, 4, '#2fa89a')); px.rect(gx - 2, gy - 3, 2, 2, '#9be8dc'); }
-    weight(83, 46, 6, a, 2);
-    px.label('gyroscope', 83, 30);
+    { const sh = R(2 * Math.sin(sec * 9)), off = R(q * 5), gx = 88 + sh, gy = 12 + off, zig = (x0, x1) => { let l = [x0, 12]; for (let k = 1; k <= 5; k++) { const f = k / 5, p = [x0 + (x1 - x0) * f, 12 + off * f + (k === 5 ? 0 : k % 2 ? 1.5 : -1.5)]; px.line(R(l[0]), R(l[1]), R(p[0]), R(p[1]), SP); l = p; } }; zig(79, gx - 4); zig(97, gx + 4); px.outlined(() => px.ellipse(gx, gy, 4, 4, '#2fa89a')); px.rect(gx - 2, gy - 3, 2, 2, '#9be8dc'); }
+    weight(88, 47, 6, a, 2);
+    px.label('gyroscope', 88, 28);
     return;
   }
   px.rect(0, 0, 107, 61, BG); const a = P * E(0.1, 0.32), b = -P * E(0.4, 0.52), lock = E(0.6, 0.7);
-  phone(27, 25, 15, 24, a, house, b); phone(80, 25, 15, 24, a, house, 0);
-  if (t > 0.38) { const n = R(20 * E(0.38, 0.54)); px.outlined(() => { for (let i = 0; i <= n; i++) { const an = -2.2 + i * 0.22; px.rect(R(27 + 6 * Math.sin(an)), R(51 - 6 * Math.cos(an)), 2, 2, ARR); } const an = -2.2 + n * 0.22, x = 27 + 6 * Math.sin(an), y = 51 - 6 * Math.cos(an); if (n > 16) px.poly([[R(x) - 3, R(y) - 1], [R(x) + 4, R(y) - 2], [R(x) + 1, R(y) + 4]], ARR); }); }
-  if (lock > 0) { const y = R(48 + 16 * (1 - lock)); px.outlined(() => { px.rect(76, y - 6, 2, 6, '#aab5c2'); px.rect(83, y - 6, 2, 6, '#aab5c2'); px.rect(77, y - 8, 7, 2, '#aab5c2'); px.rect(73, y, 15, 10, GOLD); }); px.rect(73, y, 15, 1, GOLD1); px.rect(80, y + 3, 1, 4, K); px.rect(79, y + 3, 3, 2, K); }
+  phone(27, 24, 15, 24, a, house, b); phone(80, 24, 15, 24, a, house, 0);
+  if (t > 0.38) { const n = R(20 * E(0.38, 0.54)); px.outlined(() => { for (let i = 0; i <= n; i++) { const an = 2.2 - i * 0.22; px.rect(R(27 + 6 * Math.sin(an)) - 1, R(52 - 6 * Math.cos(an)), 2, 2, ARR); } const an = 2.2 - n * 0.22, x = 27 + 6 * Math.sin(an), y = 52 - 6 * Math.cos(an); if (n > 16) px.poly([[R(x) + 3, R(y) - 1], [R(x) - 4, R(y) - 2], [R(x) - 1, R(y) + 4]], ARR); }); }
+  if (lock > 0) { const y = R(50 + 14 * (1 - lock)); px.outlined(() => { px.rect(76, y - 6, 2, 6, '#aab5c2'); px.rect(83, y - 6, 2, 6, '#aab5c2'); px.rect(77, y - 8, 7, 2, '#aab5c2'); px.rect(73, y, 15, 9, GOLD); }); px.rect(73, y, 15, 1, GOLD1); px.rect(80, y + 3, 1, 4, K); px.rect(79, y + 3, 3, 2, K); }
 }

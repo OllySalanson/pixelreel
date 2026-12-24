@@ -71,7 +71,18 @@ export const MENDS = [
 
   // why does cling film cling: it holds another layer, or a bowl; the two sides of one sheet do not hold each other through it
   { was: 'When you pull it, the film stretches very thin. Its two smooth sides then sit close enough to hold each other.',
-    say: 'When you pull it, the film stretches very thin. Two smooth layers of it can then sit close enough to hold each other.' }
+    say: 'When you pull it, the film stretches very thin. Two smooth layers of it can then sit close enough to hold each other.' },
+
+  // how does your phone know which way is up: it is the phone that feels the pull, not gravity that feels the phone
+  { was: 'Hold it upright and gravity pulls along the screen, toward its bottom edge. Lay it flat and the pull points through the screen.',
+    caption: 'Upright or flat, the phone feels a different pull.' },
+
+  // why does ice cream give you brain freeze: it is the vessels in the mouth and throat that tighten and spring open, as most who study it hold; the brain is not cold
+  { was: 'Brain freeze starts when sudden cold hits the back of your throat. Your brain then narrows its blood vessels to protect itself.',
+    say: 'Brain freeze starts when sudden cold hits the back of your mouth. Scientists think blood vessels there squeeze tight, then spring wide open.' },
+  { was: 'So your brain thinks it may be freezing. It squeezes the blood vessels, like turning a tap down, to keep warm blood safely in.',
+    say: "The cold makes small blood vessels there squeeze tight, like turning a tap down, to keep your body's warmth in.",
+    caption: 'Small blood vessels squeeze tight to keep warmth in.' }
 ];
 
 const saidIn = (scene) => String(scene?.say ?? scene?.caption ?? '').trim();
