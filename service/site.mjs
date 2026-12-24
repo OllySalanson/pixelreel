@@ -805,10 +805,11 @@ const ownCount = ({ till }) => `- It keeps a count of its own too: how many peop
   opened one they were sent, used their last free one or pressed the button in an email of ours${till ? `, how many looked at the prices and went to pay,
   why people say they stopped paying` : ''}, and
   which website they came from, such as Google. And how far into reels people watch, and how many are sent
-  or made again, by what they are about, how long they are and who reads them. Never which reel. Your device
-  keeps the last day it did each, which reels it played, sent and made again, where you first came from, and
-  which link of ours you pressed. Nothing in the count says who you are. In Europe outside the UK, your
-  device keeps nothing for this, and you are not counted.
+  or made again, by what they are about, how long they are and who reads them. Never which reel. And how long
+  people wait for one, and where a page of ours broke, on a phone or a computer. Your device
+  keeps the last day it did each, which reels it played, sent and made again, where you first came from, when
+  you asked for a reel, until it comes, and which link of ours you pressed. Nothing in the count says who you
+  are. In Europe outside the UK, your device keeps nothing for this, and you are not counted.
 `;
 
 /**
