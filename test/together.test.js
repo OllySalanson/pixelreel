@@ -4,6 +4,7 @@ import { accountIdOf, Accounts, emailOf } from '../service/accounts.mjs';
 import { MemoryDb } from '../service/db.mjs';
 import { AccountReels } from '../service/mine.mjs';
 import { forgetMine, MINE, MINE_WITH, openedMine, readMine, readWith, rememberMine, updateMine } from '../site/js/mine.js';
+import { KEPT_BEFORE } from '../site/js/stored.js';
 import { apart, AT_A_TIME, dueTogether, keepTogether, MOST_GONE, MOST_MADE, newsFor, together } from '../site/js/together.js';
 
 const T0 = Date.UTC(2026, 11, 23, 18);
@@ -177,7 +178,9 @@ describe('an account\'s reels on every device', () => {
     const { ask, reels, db } = service(), phone = device();
     rememberMine(phone, { id: id(1), title: 'Tea', key: 'k' }, T0);
     await keepTogether(phone, { ask, now: () => T0 + 1 });
+    phone.setItem(KEPT_BEFORE, '{}');
     assert.deepEqual(apart(phone, { closed: true }), []);
+    assert.equal(phone.getItem(KEPT_BEFORE), null);
     await reels.forget('sam');
     assert.equal(readMine(phone).length, 1);
     assert.equal(phone.getItem(MINE_WITH), null);

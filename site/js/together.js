@@ -3,7 +3,7 @@
 // taken off. door.js brings this in only for somebody signed in: with no account, the list never leaves the device.
 // The top half touches no page: the service puts two lists together by the same rule.
 import { MINE_KEPT, MINE_LEARNT, MINE_TOGETHER, MINE_WITH, readMine, readWith, tidyGone, tidyMine, trimMine, writeMine, WRITING_TITLE } from './mine.js';
-import { deviceStorage } from './stored.js';
+import { deviceStorage, KEPT_BEFORE } from './stored.js';
 import { claimWords, forgetWords } from './unsent.js';
 
 /** The most reels somebody made that are kept with their account, the newest: the rest stay on the device they were made on. */
@@ -113,7 +113,7 @@ function takeOff(storage, kept) {
  */
 export function apart(storage, { closed = false } = {}) {
   const kept = readWith(storage), had = new Set(readMine(storage).map(({ id }) => id));
-  if (closed) { try { storage.removeItem(MINE_WITH); } catch { /* nothing is kept here */ } return []; }
+  if (closed) { try { storage.removeItem(MINE_WITH); storage.removeItem(KEPT_BEFORE); } catch { /* nothing is kept here */ } return []; }
   takeOff(storage, kept);
   const left = kept.ids.filter((id) => had.has(id));
   if (left.length) say();
@@ -131,6 +131,15 @@ let on = false, heard = false, asking = null, soon = 0;
 /** Lets go of the copy of a reel kept here (kept.js, which only a page can bring in, and the service reads this file too). */
 const goes = (id) => import('./kept.js').then(({ forgetReel }) => forgetReel(id)).catch(() => { /* none is kept here */ });
 
+let again = null;
+
+/** What was saved here to play with no internet, before the account signed in was signed out here, is saved here again (keepAgain, kept.js). */
+function savedAgain(storage) {
+  try { if (again || !storage.getItem(KEPT_BEFORE)) return; } catch { return; }
+  const { of, ids } = readWith(storage);
+  if (of) again = import('./kept.js').then(({ keepAgain }) => keepAgain({ of, ids }, { storage, still: () => readWith(storage).of === of })).catch(() => { /* on the next page */ }).finally(() => { again = null; });
+}
+
 /** Asks the account now, if there is anything to say or it is time to; one ask at a time. */
 function askNow(storage, whose = null) {
   clearTimeout(soon);
@@ -147,7 +156,7 @@ export function startTogether(whose = null, storage = deviceStorage()) {
     heard = true;
     document.addEventListener(MINE_KEPT, () => { clearTimeout(soon); if (on) soon = setTimeout(askNow, SOON_MS, storage); });
   }
-  return askNow(storage, whose);
+  return askNow(storage, whose).then((changed) => { savedAgain(storage); return changed; });
 }
 
 /** Before somebody signs out: the account is told of anything it has not got, if it can be soon. */

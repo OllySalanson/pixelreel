@@ -812,7 +812,7 @@ export function privacyDoor(door) {
 }
 
 /** On Your reels with none on this device, for somebody signed out: theirs may be with their account (site/js/together.js). */
-const REELS_WITH_ACCOUNT = '\n      <p class="for-out">Have an account? <button class="plain-btn" type="button" data-open="account" aria-haspopup="dialog">Sign in to see your reels</button></p>';
+const REELS_WITH_ACCOUNT = '\n      <p class="for-out"><span data-out-says="Have an account?">Have an account?</span> <button class="plain-btn" type="button" data-open="account" aria-haspopup="dialog">Sign in to see your reels</button></p>';
 
 /** What the privacy page says of a company somebody may sign in with: its own page, and all it tells Pixel Reel. */
 const companySaid = (way) => `- **[${COMPANIES[way]}](${COMPANY_PRIVACY[way]})**, if you continue with it, tells Pixel Reel your email\n  address and a number of its own for you, and nothing else.\n`;

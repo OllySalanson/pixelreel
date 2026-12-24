@@ -10,6 +10,7 @@ import { deviceName } from './app.js';
 import { askToPlay, haveReel, lengthWords, posterName, showOf } from './reels.js';
 import { startShots } from './shots.js';
 import { sayInRow } from './send.js';
+import { KEPT_BEFORE } from './stored.js';
 
 /** The store kept reels are in: the same name as REELS in sw.js. */
 export const KEPT = 'pixelreel-reels-1';
@@ -49,7 +50,7 @@ export function opensOffline(worker = globalThis.navigator?.serviceWorker, ms = 
 export async function keepReel(id, { store = caches, get = fetch, opens = true } = {}) {
   const asked = await get(`/r/${id}/play.json`, { cache: 'no-store' });
   const play = await asked.clone().json();
-  if (asked.status !== 200 || play.state !== 'ready') throw new Error('this reel is not ready to be kept');
+  if (asked.status !== 200 || play.state !== 'ready') throw Object.assign(new Error('this reel is not ready to be kept'), { gone: asked.status === 404 });
   const files = [`/r/${id}`, ...play.clips.map((clip) => pathOf(clip.file)), ...(play.logo ? [pathOf(play.logo)] : [])];
   const got = await Promise.all(files.map(async (file) => {
     const res = await get(file);
@@ -68,13 +69,72 @@ export async function keepReel(id, { store = caches, get = fetch, opens = true }
   return { id, title: play.title };
 }
 
-/** Forgets reel `id`: everything of it that was kept on this device. */
+/** Forgets reel `id`: everything of it that was kept on this device. Resolves to whether it was. */
 export async function forgetReel(id, { store = caches } = {}) {
   const cache = await store.open(KEPT);
+  let was = false;
   for (const request of await cache.keys()) {
     const path = pathOf(request.url);
-    if (path === `/r/${id}` || path.startsWith(`/r/${id}/`)) await cache.delete(request);
+    if (path !== `/r/${id}` && !path.startsWith(`/r/${id}/`)) continue;
+    was ||= path === `/r/${id}/play.json`;
+    await cache.delete(request);
   }
+  return was;
+}
+
+/** A mark for reel `id` of the account `of` that says which it is only to somebody who has its id already: an id is a reel's link. */
+async function markOf(of, id) {
+  const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${of} ${id}`)));
+  return Array.from(bytes.slice(0, 16), (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+/** The marks kept here (letGoOf): { of, marks, stay }, or null where there are none. */
+function marksHere(storage) {
+  try {
+    const kept = JSON.parse(storage.getItem(KEPT_BEFORE) ?? 'null');
+    return typeof kept?.of === 'string' && Array.isArray(kept.marks) ? kept : null;
+  } catch { return null; }
+}
+
+const keepMarks = (storage, kept = null) => {
+  try { if (kept?.marks.length) storage.setItem(KEPT_BEFORE, JSON.stringify(kept)); else storage.removeItem(KEPT_BEFORE); } catch { /* they are saved again by hand */ }
+};
+
+/**
+ * What becomes of the reels `ids` of the account `of` that are kept here, as it is signed out: they are forgotten, or with `stay` they
+ * stay, as on a phone whose owner signed out somewhere else. A film saved on one for a flight was gone once its owner had signed out of a
+ * library's computer, which signs out every device (24 Dec 2026). Either way a mark is left for each that was kept, for keepAgain.
+ */
+export async function letGoOf(ids, of, { store = caches, storage = null, stay = false } = {}) {
+  const was = await Promise.all(ids.map((id) => (stay ? isKept(id, { store }) : forgetReel(id, { store }))));   // first, all of them: the page may be left at any moment
+  const marks = await Promise.all(ids.filter((id, i) => was[i]).map((id) => markOf(of, id)));
+  const before = marksHere(storage);   // another tab may be letting go of them too
+  if (marks.length) keepMarks(storage, { of, marks: [...new Set([...(before?.of === of ? before.marks : []), ...marks])], ...(stay ? { stay } : {}) });
+}
+
+/**
+ * As the account `of` is signed in here, with the reels `ids`. Where it is the one that was signed out here (letGoOf), what it had saved is
+ * kept again, and what cannot be fetched now is tried again on the next page. Where it is another, whatever stayed of the last one's goes.
+ * `still` says whether they are signed in yet: a reel that comes after they have signed out again is not left behind. Resolves to the ids
+ * of those kept again.
+ */
+export async function keepAgain({ of, ids }, { storage, still = () => true, store = caches, get = fetch, opens = opensOffline() } = {}) {
+  const before = marksHere(storage), again = [], later = [];
+  if (!before || !of) return again;
+  if (before.of !== of) for (const { id } of await keptReels({ store })) if (before.marks.includes(await markOf(before.of, id))) await forgetReel(id, { store });
+  for (const id of before.of === of && !before.stay ? ids : []) {
+    const mark = await markOf(of, id);
+    if (!before.marks.includes(mark)) continue;
+    try {
+      await keepReel(id, { store, get, opens });
+      if (!still()) { await letGoOf([id], of, { store, storage }); return again; }
+      again.push(id);
+    } catch (err) {
+      if (!err.gone) later.push(mark);
+    }
+  }
+  if (still()) keepMarks(storage, { of, marks: later });
+  return again;
 }
 
 /** Whether reel `id` is kept on this device. */

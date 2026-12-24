@@ -11,7 +11,7 @@ import { calledMine, keyHeaders, mineStorage, readMine, rememberMine, MINE, MINE
 import { ABOUT_MAX, backSays, base64Of, BOX_ASKS, BUSY_SAYS, dayEnds, DOCX_TYPE, fileGiven, FULL_SAYS, GivenError, givenFrom, HOUR_SAYS, isLink, linkSays, linkWithTitle, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, PHOTOS_MOST, PICTURE_MAX, reelLinkIn, refusalSays, saysSomething, TEXT_MAX, UNREAD_SAYS } from './given.js';
 import { isBlurred } from './blur.js';
 import { joinPictures, shrinkPicture } from './maker.js';
-import { COMPANIES, FOUND, keepLast, sayJoined, sayPlans, SIGN_IN_KEEP_MS, SIGN_UP_SAYS, startDoor, throughDoor, TICK_SAYS } from './door.js';
+import { COMPANIES, ELSEWHERE_SAYS, FOUND, keepLast, sayJoined, sayPlans, SIGN_IN_KEEP_MS, SIGN_UP_SAYS, startDoor, throughDoor, TICK_SAYS } from './door.js';
 import { canRecord, recordForService, wakeHearing } from './hearing.js';
 import { submit } from './older.js';
 import { currentPlace, placeHeaders } from './place.js';
@@ -773,9 +773,10 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   if (check) for (const started of ['input', 'change']) panel.addEventListener(started, () => check.warm());
   // signed in after the box asked for it: what it said is done with, and Make it is there for the next press
   addEventListener('pixelreel-account', (e) => {
+    if (e.detail?.elsewhere) says.textContent = ELSEWHERE_SAYS.box;
     if (!e.detail?.signedIn) return;
     if (panel.getAttribute('aria-labelledby') === 'mynotes-ask-title') panel.setAttribute('aria-labelledby', 'mynotes-title');   // the box is there again
-    if (Object.values(SIGN_UP_SAYS).includes(says.textContent)) says.textContent = '';
+    if ([...Object.values(SIGN_UP_SAYS), ELSEWHERE_SAYS.box].includes(says.textContent)) says.textContent = '';
     // and where Make it was what sent them to sign in, their reel is made now, with no second press (WANTED)
     if (busy || !takeWanted(storage, id, { file: Boolean(clipped), words: given().join('\n'), own: tab, here: e.detail.here })) return;
     joining = true;

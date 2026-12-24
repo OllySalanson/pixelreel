@@ -11,3 +11,9 @@ export const tabStorage = () => reach('sessionStorage');
 
 /** Where a device keeps which of the people whoever watches here said is them (looks.js): let go of as they sign out, with their words (unsent.js), as the next at a shared computer would be them. */
 export const YOU = 'pixelreel-you';
+
+/**
+ * Where a device keeps a mark for each reel that was saved on it to play with no internet, as its account was signed out here (letGoOf,
+ * kept.js), and that they signed out on another device, for its pages to say so (outElsewhere, door.js).
+ */
+export const KEPT_BEFORE = 'pixelreel-kept-before', OUT_ELSEWHERE = 'pixelreel-out-elsewhere';
