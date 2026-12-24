@@ -8,8 +8,10 @@ import { describe, it } from 'node:test';
 import { Reels } from '../service/reels.mjs';
 import { figuresIn, isLetter, quotesFor, sentencesOf, WORDS_MOST } from '../service/slips.mjs';
 import { DiskStore } from '../service/store.mjs';
+import { MINE } from '../site/js/mine.js';
 import { keepSlips, keptSlips, slipParts, slipPlace, slipsOf } from '../site/js/slip.js';
 import { dropOldWords, forgetWords, TAB_WORDS_AT, WORDS_KEEP_MS } from '../site/js/unsent.js';
+import { watching } from './watched.js';
 
 const LETTER = `Dear Ms Ashdown,
 
@@ -151,4 +153,37 @@ describe('the slip on the page', () => {
     assert.match(read('site/js/sheet.js'), /slipElement\(slip, 'sheet-slip'\)/);
     assert.match(read('site/js/slip.js'), /holder\.setAttribute\('aria-hidden', 'true'\);/);
   });
+
+  // the page of somebody's own reel, its real script and its real player (watched.js)
+  const id = 'abcdefghijklmnopqrstuv', FIRST = [scene('You owe £100.', 'They want a hundred pounds.', 'The penalty'), scene('It was late.', 'Your tax return was late.', 'Why')].map((one) => ({ ...one, picture: { type: 'big', text: 'HI' } }));
+  const play = (state, more) => ({ state, title: 'Tax', reel: { format: 'pixelreel/1', title: 'Tax', scenes: FIRST }, clips: [], ...(state === 'recording' ? { playable: true, lines: 2, recorded: 2, guesses: [] } : {}), ...more });
+  const shown = (page) => page.root.querySelectorAll('.slip.on').map((one) => one.textContent);
+  const mine = { kept: { [MINE]: JSON.stringify([{ id, key: 'k'.repeat(32), title: 'Tax', made: 1 }]) } };
+
+  it('is beside its scene as that is said, and not beside one that has none; and goes when the line is put another way', async () => {
+    let now = play('recording', { slips: [{ ...slip, letter: true }, null] });
+    await watching({ id, answer: () => now, ...mine }, async ({ page, pass }) => {
+      page.start();
+      await pass(500);
+      assert.deepEqual(shown(page), [`Your letter says ${slip.said}`]);
+      page.player.goTo(1);
+      await pass(100);
+      assert.deepEqual(shown(page), []);
+      page.player.goTo(0);
+      now = play('ready', { slips: [{ said: 'Pay £100 now.', marks: ['£100'] }, null] });
+      await pass(6000);
+      page.player.goTo(0);
+      await pass(100);
+      assert.deepEqual(shown(page), ['What it says Pay £100 now.'], 'put right as its facts were checked');
+      page.root.dispatchEvent(new CustomEvent('reelline', { detail: { at: 0 } }));
+      assert.deepEqual(shown(page), []);
+    });
+  });
+
+  it('leaves the page of a reel with none as it was', () => watching({ id, answer: () => play('ready'), ...mine }, async ({ page, pass }) => {
+    page.start();
+    await pass(500);
+    assert.equal(page.root.querySelectorAll('.slips').length, 0);
+    assert.equal(page.player.index, 0);
+  }));
 });

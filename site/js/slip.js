@@ -107,7 +107,7 @@ export function startSlips({ player, id, tab = tabStorage(), box = document.getE
     keepSlips(tab, id, slips);
     draw();
   });
-  if (globalThis.ResizeObserver) { const sized = new ResizeObserver(level); sized.observe(player.words); sized.observe(player.screen); }   // other letters, another width, or a line that says something else
+  if (globalThis.ResizeObserver) { const sized = new ResizeObserver(level); sized.observe(player.words); sized.observe(root.querySelector('.reel-screen')); }   // other letters, another width, or a line that says something else
   wide.addEventListener?.('change', stand);
   new MutationObserver(stand).observe(document.documentElement, { attributes: true, attributeFilter: ['data-short'] });
   if (box) new MutationObserver(stand).observe(box, { attributes: true, attributeFilter: ['hidden'] });
