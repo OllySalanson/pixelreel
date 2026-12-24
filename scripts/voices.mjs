@@ -17,6 +17,7 @@ import { createInterface } from 'node:readline';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { REEL_NAME } from '../src/reel.js';
+import { asRead } from './as-read.mjs';
 import { readReel, REEL_FILES, reelFile } from './reel-file.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -40,8 +41,11 @@ export function clipFile(text, { engine, voice, speed, lang, model }) {
   // Kokoro and --command clips keep the names they had before there was a choice of engine
   // (and Pocket TTS's English clips the names they had before it spoke anything else)
   const narrator = engine === 'pocket' ? `pocket|${voice}${lang ? `|${lang}` : ''}` : engine === 'speechify' ? `speechify|${voice}|${model}` : `${voice}|${speed}|${lang}`;
-  return createHash('sha256').update(`${narrator}|${text}`).digest('hex').slice(0, 16) + '.mp3';
+  return createHash('sha256').update(`${narrator}|${readsEnglish({ lang }) ? asRead(text) : text}`).digest('hex').slice(0, 16) + '.mp3';
 }
+
+/** Whether the voice of `settings` reads English, whose figures are put in words for it (asRead). */
+const readsEnglish = ({ lang }) => !lang || /^en/i.test(lang);
 
 /** The narrator a manifest says its clips were recorded with, or null when it was --command or unknown. */
 function recordedWith(manifest) {
@@ -443,7 +447,7 @@ export async function main(args = process.argv.slice(2), { log = console.log, on
     const ffmpeg = findFfmpeg();
     const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-'));
     const byWav = new Map(todo.map((c, i) => [join(tmp, `${i}.wav`), c]));
-    const lines = [...byWav].map(([wav, c]) => ({ text: c.text, wav }));
+    const lines = [...byWav].map(([wav, c]) => ({ text: readsEnglish(settings) ? asRead(c.text) : c.text, wav }));
     let done = 0;
     const encodeOne = async (wav, seconds, { characters = 0 } = {}) => {
       billed += characters;
