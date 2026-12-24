@@ -2086,8 +2086,9 @@ answer: a popcorn kernel cut open, the drop of water in it turning to steam unti
 - **Its video and its picture for a link.** A kept copy says which drawn answers its video was
   filmed with (`FILMED_WITH` in `service/reels.mjs`). The first reel handed out after a change has
   its own video made, and that takes the old one's place; a link's picture is drawn when it is asked for.
-- **What goes in.** Only one that fresh readers, who do not know which is which, choose over the
-  pictures the reel has, and whose facts have been read by somebody who did not draw it.
+- **What goes in.** Only one that wins a blind test against the pictures the reel has (at least six
+  readings of eight, on both questions: which tells the answer, and which is the better watch), and
+  whose facts have been read over apart from the drawing of it.
 
 ### A question somebody typed
 
