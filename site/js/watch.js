@@ -7,14 +7,14 @@ import { calm, onComfortChange } from './calm.js';
 import { checkedOf, checkedParts } from './checked.js';
 import { callsNow, helpLines, helpSaid, OFFICIAL_SAYS, officialName, ringHref } from './official.js';
 import { reelie } from './landscape.js';
-import { aboutReel, count, firstTime, mention } from './count.js';
-import { deleteMine, forgetMine, keepAway, keyHeaders, madeHere, MINE_TOGETHER, mineStorage, openedMine, putAway, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
-import { askedFor, askedHere, failedSays, helpHere, keepHelp, keepWanted, PAUSED_HREF, pausedLink, readyHref, rememberTried, saidFor, sayWithReady, settleAsked, startNotes, startOwn, stopAsked, takeWanted, triedHere, waitSide } from './notes.js';
+import { aboutReel, count, firstTime, forgetCounted, mention } from './count.js';
+import { deleteMine, forgetMine, keepAway, keyHeaders, madeHere, MINE_TOGETHER, mineStorage, openedMine, putAway, rememberMine, startAway, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
+import { askedFor, askedHere, failedSays, forgetAsked, helpHere, keepHelp, keepWanted, PAUSED_HREF, pausedLink, readyHref, rememberTried, saidFor, sayWithReady, settleAsked, startNotes, startOwn, stopAsked, takeWanted, triedHere, waitSide } from './notes.js';
 import { keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, throughDoor, TICK_SAYS } from './door.js';
 import { startSendIt } from './sendit.js';
 import { currentPlace, placeHeaders } from './place.js';
 import { saidIn, sayIn } from './says.js';
-import { deviceStorage } from './stored.js';
+import { deviceStorage, tabStorage } from './stored.js';
 import { noteUrgent, sayUrgent, urgentOf } from './urgent.js';
 import { refusalSays } from './given.js';
 import { startWebsite } from './website.js';
@@ -40,6 +40,9 @@ import { LANG_CODES } from '../../src/words.js';
 const AGAIN_MS = 2000;   // how often to ask how far the reel has got
 
 const DONE_MS = 1400;    // how long the bar under the picture shows the making done, filled to its end, before it goes
+/** Who can watch a reel and how long it stays, as whoever made it is told; anybody else reads what reel.html says. */
+const MINE_KEPT = ['Only people you send its link to can watch.', 'It stays until you delete it.'];
+const GONE_MS = 1500;    // how long a reel's page says it is deleted before it gives way to the front one
 const GOING_MS = 600;    // and how long it takes to go (site.css)
 const SKIM_MS = 1200;    // how long the end has to have been there before Next goes on from it
 
@@ -211,8 +214,8 @@ export function startWatching() {
   for (const offer of holder.querySelectorAll(maker ? '.reel-end [data-own]' : '.reel-end :is([data-send], [data-another], [data-cast-watch], #cast)')) offer.remove();
   // what was asked in this tab sounds like an emergency (urgent.js): 999 over the reel, while it is made and after. What the rules
   // were not sure of is said only once there will be no reel, as its writer judges that better (sayAbove)
-  let urgent = null, said = '';   // `said`: what it was asked, for the panel beside it while there is nothing to play
-  try { said = saidFor(sessionStorage, mine, id); } catch { /* a browser that keeps nothing: the panel says what the reel will do */ }
+  let urgent = null;
+  const said = saidFor(tabStorage(), id);   // what it was asked, for the panel beside it while there is nothing to play
   try { urgent = urgentOf(sessionStorage, id); } catch { /* a browser that keeps nothing: the reel says it itself */ }
   // and where it is somebody's own trouble, who to ring stands there instead, first and from the first moment, and nothing on the page
   // plays: not until it is known to be an ordinary question (quiet.js)
@@ -220,6 +223,9 @@ export function startWatching() {
   const rule = urgent?.startsWith('own-') ? urgent.slice(4) : urgent === 'harm' ? 'die' : own999 ? null : troubleIn(said);
   if (urgent?.startsWith('own-')) urgent = null;
   const moment = new Moment({ said, rule, urgent: own999, playful: 'playful' in holder.dataset });
+  // its end says whose it is, as the home page's reel ends "That is Pixel Reel." (round 57: at the end of the first reel Jo made, nothing said it was
+  // theirs), and what it is, where it is an ordinary question
+  const yours = () => (moment.named ? 'That is your pixel reel.' : 'That is your reel.');
   const sayAbove = (unmade) => {
     if (own999 || (unmade && urgent && !moment.trouble)) sayUrgent(above, urgent, currentPlace());
     else if (moment.trouble && !moment.quietly) sayTrouble(above, moment.trouble, currentPlace(), Date.now(), { also: moment.also });
@@ -231,6 +237,7 @@ export function startWatching() {
     if (maybe && above.hidden && moment.lined && !maybe.firstChild) sayMaybe(maybe, currentPlace(), MAYBE_UNDER);
     if (maybe) maybe.hidden = !above.hidden || !maybe.firstChild;
     quieten(moment.cares);
+    if (maker) holder.querySelector('.reel-end > p:first-child')?.replaceChildren(yours());
     // the lock screen is told nothing of what somebody asked, and lets go of it once it is paused where it is their own trouble, or may be
     if (!('ours' in holder.dataset)) player.hush({ letGo: moment.cares || moment.unsure || own999 });
     if (moment.away) onNoList();
@@ -244,19 +251,32 @@ export function startWatching() {
   function onNoList() {
     if (globalThis.navigator?.onLine === false || !putAway(mine, id)) return;
     holder.dataset.away = '';
+    startNoList();
     if (noList) noList.hidden = !madeHere(mine, id);   // as it is known by now, which may be since the page began (below)
-    if (wordsRead) settleAsked(mine, id, true);
+    if (wordsRead) forgetAsked(tabStorage(), id);
   }
-  noList?.querySelector('button').addEventListener('click', (e) => {
-    const says = document.getElementById('watch-away-says');
-    if (!keepAway(mine, { id, title: named === asked ? WRITING_TITLE : named })) { says.textContent = 'This browser cannot keep it.'; return; }
-    delete holder.dataset.away;
-    says.textContent = 'It is in Your reels now.';
-    e.currentTarget.hidden = true;
-  });
+  /** The two keys under it, from the first moment this browser knows it made the reel: as the page opens, or later (below). */
+  let keysStarted = false;
+  function startNoList() {
+    const reel = madeHere(mine, id);
+    if (!noList || !reel || keysStarted) return;
+    keysStarted = true;
+    startAway(noList, {
+      storage: mine, reel,
+      kept: () => {
+        if (!keepAway(mine, { id, title: named === asked ? WRITING_TITLE : named })) return false;
+        delete holder.dataset.away;
+        return true;
+      },
+      gone: () => { forgetAsked(tabStorage(), id); noteUrgent(tabStorage(), id, null); forgetCounted(id); },   // the words it was asked with, that they were somebody's own trouble, and its number
+      // and its page gives way to the front one, so Back does not open it
+      leave: () => setTimeout(() => location.replace('/'), GONE_MS)
+    });
+  }
+  startNoList();
   // A browser that had forgotten it made this reel (Safari does, after a week: keys.js), or that somebody signed in on since they made it (together.js),
   // is told so a moment after the page opens. All of the page goes by who made it, from before it was drawn (boot.js), so it opens once more, once.
-  // Where somebody has touched it already nothing jumps, and only Keep it comes: the one way to a reel on no list, to have it or to delete it
+  // Where somebody has touched it already nothing jumps, and only Keep it and Delete it come (startNoList): the one way to a reel on no list
   if (!maker) addEventListener(MINE_TOGETHER, () => {
     if (!madeHere(mine, id)) return;
     if (touched === cameAt && performance.getEntriesByType?.('navigation')[0]?.type !== 'reload') location.reload();
@@ -281,9 +301,8 @@ export function startWatching() {
   // as boot.js said before the page was drawn, for site.css to name the box and show the remakes for who is looking: said again, as it knows
   if (maker) document.documentElement.dataset.made = 'yes';
   else delete document.documentElement.dataset.made;
-  // and its end says whose it is, as the home page's reel ends "That is Pixel Reel." (round 57: at the end of the first reel
-  // Jo made, nothing said it was theirs)
-  if (maker) holder.querySelector('.reel-end > p:first-child')?.replaceChildren('That is your reel.');
+  // and the small print under it is said to them: "this link" was no link anybody could see, and "whoever made it" was whoever was reading (24 Dec 2026)
+  if (maker) MINE_KEPT.forEach((words, at) => document.getElementById('watch-kept')?.children[at]?.replaceChildren(words));
   // the box, beside the reel, where the service can write a reel itself: for whoever made it, the next reel, from what they
   // ask about it; for whoever was sent it, one of their own, which the end's Make your own leads to, here
   const notes = holder.dataset.here !== 'on' ? null : maker ? startNotes(id) : startOwn();
@@ -433,7 +452,7 @@ export function startWatching() {
   // N1, 12 Dec 2026, Maureen)
   const stop = root.querySelector('.reel-stop'), own = madeHere(mine, id);
   const owned = keyHeaders(id, mine);   // with every ask after this reel, for what only its maker is told; kept, as one that fails comes off their list
-  const stoppable = Boolean(stop && own && askedHere(mine, id));
+  const stoppable = Boolean(stop && own && askedHere(tabStorage(), id));
   let stopSays = '';   // why Stop did not work, said in the wait's words until it is pressed again
   const stopShown = (state) => {
     if (!stop) return;
@@ -449,7 +468,7 @@ export function startWatching() {
     let stopped = null;   // whether it counted, and how many are left, for the box to say
     const done = await deleteMine(mine, own, { told: (said) => { stopped = said.stopped; keepLast(said); } });
     if (done === 'deleted' || done === 'gone') {
-      stopAsked(mine, id, stopped);
+      stopAsked(tabStorage(), id, stopped);
       await count('make_step', { step: 'make_stopped' });
       location.assign('/#make');
       return;
@@ -625,7 +644,7 @@ export function startWatching() {
   // name two, and everything under them moved down 31 pixels when it came (round 45). Of the names Claude gave on the
   // test bench, one takes more room than LONG_NAME: three lines at 320
   if (heading.textContent === WRITING_TITLE) player.keepNameRoom(LONG_NAME);
-  const asked = heading.textContent === WRITING_TITLE ? askedFor(mine, id) : '';
+  const asked = heading.textContent === WRITING_TITLE ? askedFor(tabStorage(), id) : '';
   if (asked) {
     heading.textContent = asked;
     name.textContent = MAKING;   // what was asked is written across the picture (paintMaking), and beside it: a third time was once too many
@@ -633,7 +652,7 @@ export function startWatching() {
   name.removeAttribute('data-naming');   // its name, or what was asked for, is in place: the service drew it out of sight till now
   if (asked || stage) tab();
   wordsRead = true;
-  if ('away' in holder.dataset) settleAsked(mine, id, true);
+  if ('away' in holder.dataset) forgetAsked(tabStorage(), id);
   let named = heading.textContent;   // as this page wrote it, not as it reads: a browser that translates the page changes that, and it was written afresh every time the service was asked
   const called = (title) => {
     if (!title || (asked && title === WRITING_TITLE)) return;
@@ -905,7 +924,7 @@ export function startWatching() {
     const bow = { get lasts() { return talks?.lasts ?? BOW_LASTS; }, room: taught ? 0.28 : 0.34, signs: holding && taught ? 0.285 : 0, draw: (t, px, still, how) => paintBow(px, { t, cast, words: sky, still, talk: talks?.at() ?? null, ...how }) };
     const winds = () => moment.plays && !urgent && !helped && helpBox?.hidden !== false && !sad(`${play.reel.title} ${taught}`) && !talks?.at()?.now;
     const after = theirs ? undefined : windUpThen(bow, { player, show, home: reelieHome(cast, taught), winds, language: play.language ?? play.reel.language });
-    if (taught && !theirs) end.over = holding ? `. ${document.getElementById('watch-next-says').textContent}` : maker ? 'That is your reel.' : 'The end.';
+    if (taught && !theirs) end.over = holding ? `. ${document.getElementById('watch-next-says').textContent}` : maker ? yours() : 'The end.';
     if (end?.over && holding) end.own = { says: 'Ask your own', press: () => holder.querySelector('.reel-end [data-own]')?.click() };   // said before it, to press
     return { end, after };
   }
@@ -979,7 +998,7 @@ export function startWatching() {
     if (play.state === 'failed' || play.state === 'gone') forgetMine(mine, id);
     // the notes it was asked for with on the home page are done with once it is made, and go back there if it was not
     const settled = play.state === 'ready' || play.state === 'failed' || play.state === 'gone';
-    const back = settled ? settleAsked(mine, id, play.state === 'ready', { paused: play.paused === true }) : [];
+    const back = settled ? settleAsked(tabStorage(), id, play.state === 'ready', { paused: play.paused === true }) : [];
     if (!settled && play.state !== 'unreachable' && play.state !== 'writing' && !play.unsaid) updateMine(mine, id, { title: play.title });   // by name only once it is known to be nobody's trouble
     // a reel made here, counted once it is written, by whoever made it: what it is about, never what it says. One that was
     // kept ready (a thing to try) is written the moment it is asked for, so its page never sees it being recorded.

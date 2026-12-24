@@ -30,7 +30,7 @@ import { STARTERS } from '../service/front.mjs';
 import { ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, DOOR_LOST_SAYS, ELSEWHERE_SAYS, keepLast, LAST, leftHere, numberIn, offerSays, panelSays, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, sayPlans, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor } from '../site/js/door.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 import { KEPT_BEFORE, OUT_ELSEWHERE } from '../site/js/stored.js';
-import { FORGOTTEN, WORDS_AT, WORDS_FORGOTTEN } from '../site/js/unsent.js';
+import { FORGOTTEN, TAB_WORDS_AT, WORDS_FORGOTTEN } from '../site/js/unsent.js';
 import { freePort } from './free-port.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-door-'));
@@ -1298,7 +1298,7 @@ describe('the website with the front door on', () => {
     set('addEventListener', (type, handler) => { handlers.set(`window ${type}`, handler); });
     set('localStorage', { getItem: (key) => stored.get(key) ?? null, setItem: (key, value) => stored.set(key, String(value)), removeItem: (key) => stored.delete(key), key: (i) => [...stored.keys()][i] ?? null, get length() { return stored.size; } });
     // this tab's own, which a reload keeps: give the same `session` to the page reloaded
-    set('sessionStorage', { getItem: (key) => session.get(key) ?? null, setItem: (key, value) => session.set(key, String(value)), removeItem: (key) => session.delete(key) });
+    set('sessionStorage', { getItem: (key) => session.get(key) ?? null, setItem: (key, value) => session.set(key, String(value)), removeItem: (key) => session.delete(key), key: (i) => [...session.keys()][i] ?? null, get length() { return session.size; } });
     set('navigator', { onLine: online, userAgent });
     const bodies = [];
     set('fetch', async (path, init) => {
@@ -1332,14 +1332,14 @@ describe('the website with the front door on', () => {
 
   // his daughter signed in over him within a minute, and what he had typed was in the box still (24 Dec 2026)
   it('lets go of what somebody else signed in here typed, as soon as it knows whose account it is', async () => {
-    const page = accountPage((path) => (path === '/account' ? Response.json({ signedIn: true, email: 'jo@example.org', of: 'jo', left: 4, period: 'month' }) : signedInAnswer(path)), { seen: 'in' });
+    const session = new Map(), page = accountPage((path) => (path === '/account' ? Response.json({ signedIn: true, email: 'jo@example.org', of: 'jo', left: 4, period: 'month' }) : signedInAnswer(path)), { seen: 'in', session });
     try {
       const now = Date.now(), box = 'pixelreel-notes:make', words = (more) => JSON.stringify({ at: now, words: ['How do I tell my daughter?'], ...more });
       page.stored.set('pixelreel-mine-with', JSON.stringify({ of: 'dad', ids: [], gone: [], at: now }));
-      page.stored.set(box, words({ theirs: true }));
+      session.set(box, words({ theirs: now }));
       startDoor();
       await new Promise((done) => setTimeout(done, 60));
-      assert.equal(page.stored.has(box), false);
+      assert.equal(session.has(box), false);
       assert.equal(JSON.parse(page.stored.get('pixelreel-mine-with')).of, 'jo');
     } finally {
       page.put();
@@ -1580,10 +1580,10 @@ describe('the website with the front door on', () => {
   describe('somebody who signed out on another device', () => {
     const soon = () => new Promise((done) => { setTimeout(done, 60); });
     const reel = (id, more) => ({ id, title: 'Why the sky is blue', name: '', key: 'its-key', made: Date.now(), seen: 0, ...more });
-    const theirs = reel('abcdefghijklmnopqrstuv'), only = reel('bcdefghijklmnopqrstuvw', { made: theirs.made - 1000 }), box = `${WORDS_AT.box}make`;   // the older of the two, however fast this goes: the list is newest first
+    const theirs = reel('abcdefghijklmnopqrstuv'), only = reel('bcdefghijklmnopqrstuvw', { made: theirs.made - 1000 }), box = `${TAB_WORDS_AT.box}make`;   // the older of the two, however fast this goes: the list is newest first
     /** Opens the page on a device with theirs on it, and one reel their account has not got, and says what is there after `work`. */
     const after = async (answer, { work = async () => {}, ...given } = {}) => {
-      const page = accountPage(answer, { seen: 'in', ...given }), had = Object.getOwnPropertyDescriptor(globalThis, 'caches');
+      const session = new Map(), page = accountPage(answer, { seen: 'in', session, ...given }), had = Object.getOwnPropertyDescriptor(globalThis, 'caches');
       const files = new Set([theirs, only].flatMap(({ id }) => [`/r/${id}`, `/r/${id}/play.json`]));
       Object.defineProperty(globalThis, 'caches', { configurable: true, value: { open: async () => ({
         match: async () => Response.json({ title: 'Why the sky is blue' }), keys: async () => [...files].map((path) => ({ url: `https://reels.example${path}` })), delete: async ({ url }) => files.delete(new URL(url).pathname)
@@ -1591,14 +1591,14 @@ describe('the website with the front door on', () => {
       try {
         page.stored.set('pixelreel-mine', JSON.stringify([theirs, only]));
         page.stored.set('pixelreel-mine-with', JSON.stringify({ of: 'jo', ids: [theirs.id], gone: [], at: Date.now() }));
-        page.stored.set(box, JSON.stringify({ at: Date.now(), words: ['How do I tell my daughter?'], theirs: true }));
+        session.set(box, JSON.stringify({ at: Date.now(), words: ['How do I tell my daughter?'], theirs: Date.now() }));
         page.stored.set(PRESSES, JSON.stringify([{ print: 'p', word: 'w', at: Date.now() }]));
         const front = startDoor();
         await work(front);
         await soon();
         return {
           shown: page.shownIn(), listed: JSON.parse(page.stored.get('pixelreel-mine')).map(({ id }) => id), whose: page.stored.has('pixelreel-mine-with'),
-          typed: page.stored.has(box), presses: JSON.parse(page.stored.get(PRESSES)).length, kept: [...files].filter((path) => path.endsWith('play.json')).map((path) => path.split('/')[2]), fired: page.fired.filter(Boolean)   // the list drawn again says nothing
+          typed: session.has(box), presses: JSON.parse(page.stored.get(PRESSES)).length, kept: [...files].filter((path) => path.endsWith('play.json')).map((path) => path.split('/')[2]), fired: page.fired.filter(Boolean)   // the list drawn again says nothing
         };
       } finally {
         page.put();
@@ -1659,9 +1659,9 @@ describe('the website with the front door on', () => {
         let reached = false;
         const page = accountPage((asked) => (asked === '/account' ? signedInAnswer(asked) : (reached = true, answer())), { online, seen: 'in' });
         try {
-          globalThis.localStorage.setItem(`${WORDS_AT.box}make`, 'what they typed');
+          globalThis.sessionStorage.setItem(`${TAB_WORDS_AT.box}make`, 'what they typed');
           assert.deepEqual(await startDoor().leave({ closing }), { out: false, said: `${first} ${line}` });
-          assert.equal(globalThis.localStorage.getItem(`${WORDS_AT.box}make`), 'what they typed', 'signed in still, their words are theirs');
+          assert.equal(globalThis.sessionStorage.getItem(`${TAB_WORDS_AT.box}make`), 'what they typed', 'signed in still, their words are theirs');
           assert.ok(reached, `${path} was asked`);
           assert.equal(page.shownIn(), 'in');
           assert.deepEqual(page.fired, [], 'and the page is not told it is signed out');
@@ -1674,9 +1674,9 @@ describe('the website with the front door on', () => {
       const page = accountPage((asked) => (asked === '/account' ? signedInAnswer(asked) : Response.json({ signedIn: false })), { seen: 'in' });
       try {
         // a father's question, typed and not sent, was all there for the next person to open the laptop (24 Dec 2026)
-        globalThis.localStorage.setItem(`${WORDS_AT.box}make`, 'what they typed');
+        globalThis.sessionStorage.setItem(`${TAB_WORDS_AT.box}make`, 'what they typed');
         assert.deepEqual(await startDoor().leave({ closing }), { out: true, said: closing ? 'Account closed. Your email address is deleted.' : 'Signed out, here and on your other devices.' });
-        assert.equal(globalThis.localStorage.getItem(`${WORDS_AT.box}make`), null);
+        assert.equal(globalThis.sessionStorage.getItem(`${TAB_WORDS_AT.box}make`), null);
         assert.ok(globalThis.localStorage.getItem(FORGOTTEN), 'and every other tab hears of it');
         assert.equal(page.shownIn(), 'out');
         assert.deepEqual(page.fired, [{ signedIn: false, here: true }]);

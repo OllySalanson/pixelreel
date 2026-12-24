@@ -153,6 +153,22 @@ describe('a reel\'s own page, the first opened by a browser that has forgotten w
     assert.deepEqual([keep(), loads], [true, []]);
   }));
 
+  // the two were made apart: whoever learnt it late was shown Delete it, and a press of it did nothing
+  it('has Delete it do as it says, and Keep it, for whoever learns it late', async () => {
+    for (const [key, said] of [[1, 'Delete it for good?'], [0, 'It is in Your reels now.']]) {
+      await opened(async ({ device, heard, pass }) => {
+        const says = () => globalThis.document.getElementById('watch-away-says').textContent, keys = globalThis.document.getElementById('watch-away').querySelectorAll('button');
+        await pass(500);
+        heard('pointerdown');
+        bringBack(device, [reel]);
+        keys[key].press();
+        await pass(10);
+        assert.equal(says(), said);
+        assert.deepEqual([readMine(device).map((one) => one.id), readAway(device).map((one) => one.id)], key ? [[], [id]] : [[id], []], 'once, and nothing is deleted till they say yes');
+      });
+    }
+  });
+
   it('opens again no more than once', () => opened(async ({ device, loads, keep }) => {
     bringBack(device, [reel]);
     assert.deepEqual([keep(), loads], [true, []]);
