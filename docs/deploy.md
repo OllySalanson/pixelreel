@@ -273,11 +273,15 @@ the next begun five seconds in, and the last one ends a second after the work do
 - **An answer that leaves work behind it** is sent once that request is open, a few hundredths of a second later, and after a
   second at the most whatever happens.
 - **At a release** its next request reaches the copy that takes over, which says it is the newer (by `K_REVISION`). So the old one
-  hands on what it has in hand and goes, within ten seconds, without waiting to be told: the request before is open still, so it
+  hands on what it has in hand, within ten seconds, without waiting to be told: the request before is open still, so it
   has its processor meanwhile. The host is not always quick to say so. On a throwaway copy on 24 December 2026 it took ten
   seconds at two releases and five minutes at two, when a copy with no request open had no processor, and the other fails a reel
-  half written once 30 seconds are up. Whoever it is still answering has another ten seconds. One who begins a reel there just as
-  the traffic moves is answered once that reel is handed over, a few seconds later.
+  half written once 30 seconds are up. A reel whose words are written is handed on as well, to be read aloud there (`service/leaving.mjs`).
+- **It stays until the host stops it**, answering whoever is still sent there, and hands on what they begin before they are
+  answered. It went at once at first, and in a trial that day the host started another copy of the same release, twice, in which a
+  reel was begun and not finished. A late copy like that knows by its release's number that another has its place, and hands on too.
+- **Where the traffic is sent back to a copy** that has not been stopped yet, it finds that out as somebody next begins something, and
+  makes reels itself again.
 - **One of its requests lost on the way** changes nothing: those before it are open still, and it asks again a second later, or as soon
   as somebody's request reaches it: a new copy's first may come before the traffic does.
 - **Nothing is held for ever.** Work still going after 20 minutes is let go of, and so is everything 20 minutes after
