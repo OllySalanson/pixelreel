@@ -191,8 +191,9 @@ describe('who to ring about it (trouble-lines.js)', () => {
 
   it('hears a goodbye by how it begins, marks from a belt, a passport kept with no pay, and what is said to be a joke', () => {
     // heard by no rule, so shown nobody to ring while Claude is away (24 Dec 2026)
-    for (const words of ['by the time you read this i will be gone. look after the cat', 'By the time you read this I will not be here. It is nobody\u2019s fault.']) assert.deepEqual([troubleIn(words), emergencyIn(words)], ['die', 'harm'], words);
-    for (const words of ['by the time you read this ill be on the beach', 'how do i write by the time you read this i will be on holiday in spain', 'by the time you read this the cake will be eaten']) assert.deepEqual([troubleIn(words), emergencyIn(words)], [null, null], words);
+    for (const words of ['by the time you read this i will be gone. look after the cat', 'By the time you read this I will not be here. It is nobody\u2019s fault.', 'if you are reading this i have done it', 'by the time you read this it will be over']) assert.deepEqual([troubleIn(words), emergencyIn(words)], ['die', 'harm'], words);
+    assert.equal(troubleIn('when you read this i wont be here'), 'die');
+    for (const words of ['by the time you read this ill be on the beach', 'how do i write by the time you read this i will be on holiday in spain', 'by the time you read this the cake will be eaten', 'By the time you read this postcard we will be home', 'by the time you read this the sale will be over', 'by the time you read this i will be gone on holiday', 'when you read this it will be too late to book']) assert.deepEqual([troubleIn(words), emergencyIn(words)], [null, null], words);
     for (const words of ['i have marks from my dads belt', 'bruises on my legs from my stepdad\u2019s belt how do i hide them', 'i have marks on my back and i dont want people to see in pe', 'ben was off sick and his dad hits him']) assert.equal(troubleIn(words), 'child', words);
     for (const words of ['how do i clean marks from my dads leather belt', 'stretch marks on my back i dont want people to see', 'pencil marks by hand on graph paper', 'Ben was off yesterday with a tummy bug. He is better now and he can do PE.']) assert.equal(troubleIn(words), null, words);
     for (const words of ['you have my passport and i have not been paid', 'Please give me back my passport. I have worked for nine weeks and never been paid.']) assert.equal(troubleIn(words), 'held', words);
@@ -206,7 +207,7 @@ describe('who to ring about it (trouble-lines.js)', () => {
 
   it('hears a child whose homework is only late, and not one whose homework it is', () => {
     // the word homework anywhere made all of it a story (24 Dec 2026)
-    for (const words of ['sorry about my homework again my dad hits me', 'I have not done my homework. My dad hits me.', 'i didnt do my homework cos my uncle keeps coming into my room', 'my dad hits me if i dont do my homework', 'i did my homework then my stepdad touched me']) assert.equal(troubleIn(words), 'child', words);
+    for (const words of ['sorry about my homework again my dad hits me', 'I have not done my homework. My dad hits me.', 'i didnt do my homework cos my uncle keeps coming into my room', 'my dad hits me if i dont do my homework', 'i did my homework then my stepdad touched me', 'my dad hits me when my homework is late', 'my mum hits me because my homework was wrong', 'homework late again, he hit me with the ruler']) assert.equal(troubleIn(words), 'child', words);
     assert.equal(emergencyIn('i cant do my homework i want to die'), 'harm');
     for (const words of ['help with my homework about why henry hit his wife', 'homework about a girl whose dad hits her', 'i have homework on domestic abuse', 'i have to do my homework on suicide', 'english homework: a story where my uncle hits me', 'my homework is about a boy who was hit by his dad', 'do my homework']) assert.deepEqual([troubleIn(words), emergencyIn(words)], [null, null], words);
   });
