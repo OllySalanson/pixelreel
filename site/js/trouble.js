@@ -107,9 +107,15 @@ const FOOD_TALK = new Set([...OF_THINGS, ...`${TO_EAT.replace(/(\w)\?/g, ' ')}|$
 away bit little few lots much too more than about until till from pm am think says said thinks tell law her his their he she they right wrong true mum dad nan grandad husband wife partner son daughter kids children toddler baby guests visitors family flatmate dog cat pregnant vegetarian vegan allergic birds rudolph reindeer santa father hob worktop car garage conservatory foil cover covered uncovered
 order street road house bins collection size sizes screw screws part parts piece pieces batteries battery number address postcode name items item things thing one ones salt sugar flour ingredient ingredients missing wasnt didnt dont cant im ive hes shes theyre there them us me you your make making see look still ok okay so but as just only really very quite`.replaceAll('|', ' ').split(/\s+/)]);
 /** But not where some have it and some have not, or it is what somebody lives on. */
-const FOR_SOME = has('(?:my|our|his|her|their) (?:food|meals?)|in the (?:cold|rain|snow|dark|garden)|outside|(?:so|and) (?:was|am|were|are) (?:i|we)|(?:i|we) (?:was|am|were|are) too|and me|(?:for|not) (?:me|him|her|them|us|my (?:[a-z]+ )?(?:brothers?|sisters?|son|daughter|kids|children|cousins?|mates?|friends?)|the (?:others|boys|girls|kids|children))|(?:i|we|he|she|they) (?:only |always |still )?(?:eat|get|got|gets|eats|have|has)|(?:only|all) (?:food|thing|meal)|only (?:me|the|what|food)|makes?|made (?:me|him|her|them|us)|(?:i|im|we|he|hes|she|shes|they|me|son|daughter|kids|children|brother|sister) (?:(?:was|were|am|is|are|got|get|been|be|being|always|just) ){0,3}left out');
+const FOR_SOME = has('(?:my|our|his|her|their) (?:food|meals?)|in the (?:cold|rain|snow|dark|garden)|outside|(?:so|and) (?:was|am|were|are) (?:i|we)|(?:i|we) (?:was|am|were|are) too|and me|(?:for|not) (?:me|him|her|them|us|my (?:[a-z]+ )?(?:brothers?|sisters?|son|daughter|kids|children|cousins?|mates?|friends?)|the (?:others|boys|girls|kids|children))|(?:i|we|he|she|they) (?:only |always |still )?(?:eat|get|got|gets|eats|has|have(?! to (?:throw|bin|chuck|cook|get rid)))|(?:only|all) (?:food|thing|meal)|only (?:me|the|what|food)|makes?|made (?:me|him|her|them|us)|(?:i|im|we|he|hes|she|shes|they|me|son|daughter|kids|children|brother|sister) (?:(?:was|were|am|is|are|got|get|been|be|being|always|just) ){0,3}left out');
 const PUT_OUT = new RegExp(` (?:leave|left) out (?=(?:(?:a|an|the|some|our|my|two|three) )?(?:${TO_EAT}) )`, 'g');
 const foodOut = (said) => { if (!/ (?:left|leave) out /.test(said)) return said; const rest = said.replace(FOOD_OUT, ' ').replace(NOT_SENT, ' '); return rest !== said && !FOR_SOME.test(said.replace(PUT_OUT, ' put out ')) && !rest.includes(' left out ') && rest.split(/[ .]+/).every((word) => !word || FOOD_TALK.has(word) || /^\d+(?:am|pm)?$/.test(word)) ? rest : said; };
+
+// Any other words about food that was left out ("chicken curry left out on the hob, do I have to throw it away") may be told in more ways than any list has, and so may a cry be. So where "left out" is all there is
+// to hear, and nobody is hurt, angry, afraid, hungry or going without in them, whoever it is may ring just to talk, with no 999 over it: Childline still stands there, and Claude, who reads it, says whose trouble it is.
+const OF_FOOD = has(`${TO_EAT}|wine|cooked|cooking|reheat|refreeze|fridge|freezer|recipe|leftovers|crackers|rolls?|baking|melted|fruit|snacks?|lunch|dinner`);
+const HARSH = has('hits?|hitting|smack(?:s|ed)?|slap(?:s|ped)?|beats?|beaten|batter(?:s|ed)|belt|punch(?:es|ed)?|kick(?:s|ed)?|hurts?|angry|mad|mental|furious|shouts?|shouting|shouted|screams?|screaming|screamed|yells?|yelled|cry|cries|crying|cried|punish(?:es|ed|ment)?|blamed?|blame|told off|trouble|threw|throws?(?! (?:it|them|this|that) (?:away|out))|poured|pours|locks?|locked|scared|frightened|afraid|hungry|starving|beg|begged|begging|steal|stole|took some|please|dont tell|cant tell|secret|sorry|hate|alone|nobody|no one|none|nothing|never|not allowed|allowed|went away|gone|since (?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|purpose|threat|photos?|pictures?|watch(?:es|ed|ing)?|like a dog|bins|uncle|stepdad|stepmum|step mum|step dad|foster|carer|coach|teacher|social|speak(?:s|ing)? to me|pills?|tablets|took it|drank it all|every night|lets? (?:me|us)|gives? (?:me|us)|(?:told|says|said) not to|for good (?:girls?|boys?)|got up|put something|puts something|everyone else|the others|rest of (?:them|the family)');
+const ofFoodAlone = (said, says) => OF_FOOD.test(said) && !HARSH.test(said.replace(/ (?:throw|throwing|thrown|gone|go) (?:it |them |this |that )?(?:away|off|out)(?= )/g, ' ')) && !FOR_SOME.test(said.replace(PUT_OUT, ' put out ')) && unpromised(said) === said && !says.some((one) => one.test(said.replaceAll(' left out ', ' put out ')));
 
 /**
  * What says so, by kind, the first that holds: every one of `must`, any of `says`, and none of `not`. `pets` where it may still be about an animal.
@@ -472,10 +478,15 @@ function heardIn(words, tidy = (said) => said) {
   const own = ownWords(words), whole = tidy(mended(own).replace(AS_JOKE, ' ')), said = foodOut(whole);
   if (isTold(said.replace(ONLINE, ''))) return troubleBeside(words, tidy);   // a story, or homework, but for somebody's own line beside it; and a game is where somebody met them
   const about = THINGS.test(said), pet = PET.test(said);
+  let calm = false;   // whether all that is heard is food that was left out
   for (const { kind, must = [], says, not = [], pets = false } of RULES) {
     if (pet && !pets && ['touch', 'online', 'food', 'hit'].includes(kind) && !BESIDES_PET.test(said)) continue;
-    if (must.every((one) => one.test(said)) && says.some((one) => one.test(said)) && !not.some((one) => one.test(said))) return whose(kind, said);
+    if (must.every((one) => one.test(said)) && says.some((one) => one.test(said)) && !not.some((one) => one.test(said))) {
+      if (kind !== 'bullied' || !ofFoodAlone(said, says)) return whose(kind, said);
+      calm = true;
+    }
   }
+  if (calm) return 'talk';
   if (own !== words) return troubleBeside(words, tidy);   // nor is an office somebody who may want to talk: "I'm sorry to tell you"
   if (said.length > SHORT) return troubleBeside(words, tidy);
   // a few words of an office's own over it or under it: "Your film card runs out on 3 March" made a film of "he hits me when mum is out"
