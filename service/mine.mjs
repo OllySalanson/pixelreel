@@ -2,6 +2,7 @@
 // front door's database too, so that it is on every device they sign in on (site/js/together.js, whose rule puts two lists
 // together). A reel somebody made has the key that deletes it, as it has on their device. Forgotten as the account closes.
 import { createHash } from 'node:crypto';
+import { Records } from './db.mjs';
 import { tidyGone } from '../site/js/mine.js';
 import { AT_A_TIME, together } from '../site/js/together.js';
 
@@ -13,7 +14,7 @@ export const whoseMark = (id) => createHash('sha256').update(`reels ${id}`).dige
 
 export class AccountReels {
   constructor({ db }) {
-    this.db = db;
+    Object.assign(this, { db, records: new Records({ db, collection: 'reels' }) });
   }
 
   /** Account `id`'s reels, as its devices are told them: { of, reels, gone }, `of` whose they are (whoseMark). */
@@ -37,11 +38,7 @@ export class AccountReels {
   }
 
   async #join(id, some) {
-    for (let tries = 0; tries < 5; tries++) {
-      const found = await this.db.get(`reels/${id}`), next = together(found?.data ?? { reels: [], gone: [] }, some);
-      if (found ? await this.db.put(`reels/${id}`, next, { version: found.version }) : await this.db.create(`reels/${id}`, next)) return this.#said(id, next);
-    }
-    throw new Error('the list of reels kept changing while it was written');
+    return this.#said(id, (await this.records.change(id, (kept) => together(kept ?? { reels: [], gone: [] }, some))).data);
   }
 
   /** Forgets account `id`'s list, as it closes: the reels themselves, and the lists on its devices, stay as they are. */

@@ -10,7 +10,7 @@ import { after, before, describe, it } from 'node:test';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { accountIdOf, Accounts, AccountError, EMAIL_SAYS, emailOf, mailable, MailBudget, meantBy, Sessions, SignIns, signInSender, THROWAWAY, wayIdOf } from '../service/accounts.mjs';
-import { FirestoreDb, fromFields, MemoryDb, toFields } from '../service/db.mjs';
+import { FirestoreDb, fromFields, MemoryDb, Records, toFields } from '../service/db.mjs';
 import { ACCOUNTS_PER_CONNECTION, allowanceOf, connectionOf, Door, doorSettings, MADE_COOKIE, madeOn, poundsOf } from '../service/door.mjs';
 import { backOf, createGoogle, GOOGLE_COOKIE } from '../service/google.mjs';
 import { Handover } from '../service/handover.mjs';
@@ -162,6 +162,17 @@ describe('an email address for an account', () => {
   });
 });
 
+/** `db`, answering after a few milliseconds, there and back, as one over a network does, and counting what is written (`writes`). */
+function slowly(db) {
+  const on = () => new Promise((done) => { setTimeout(done, 1 + Math.random() * 2); });
+  db.writes = 0;
+  for (const name of ['get', 'create', 'put']) {
+    const does = db[name].bind(db);
+    db[name] = async (...given) => { await on(); const said = await does(...given); await on(); if (name !== 'get') db.writes++; return said; };
+  }
+  return db;
+}
+
 describe('accounts', () => {
   it('are one small record, with a plan, made the first time somebody signs in', async () => {
     const db = new MemoryDb(), accounts = new Accounts({ db, now: () => DAY });
@@ -223,6 +234,39 @@ describe('accounts', () => {
     const { id } = await accounts.signIn(emailOf('jo@example.org'), 'email');
     const said = await Promise.all(Array.from({ length: 6 }, () => accounts.take(id, { most: 4, period: 'month' })));
     assert.equal(said.filter(Boolean).length, 4);
+  });
+
+  // 24 Dec 2026: a class on their teacher's account pressed Make it together, with 35 left, and 20 of the 30 were told to sign in, who were: each
+  // read the account, added one, and began again if anybody had written between, eight times over
+  it('count every reel of a class of thirty that press Make it at one moment, over a database that takes its time, in one copy of the service and in two', async () => {
+    for (const copies of [1, 2]) {
+      const db = slowly(new MemoryDb()), all = Array.from({ length: copies }, () => new Accounts({ db, now: () => DAY })), month = { most: 35, period: 'month' };
+      const { id } = await all[0].signIn(emailOf('teacher@example.org'), 'email'), each = (n, ask) => Promise.all(Array.from({ length: n }, (_, i) => ask(all[i % copies])));
+      const made = async () => all[0].made(await all[0].find(id), month), writes = db.writes;
+      assert.deepEqual(await each(30, (accounts) => accounts.take(id, month)), Array(30).fill(true));
+      assert.equal(await made(), 30);
+      assert.ok(db.writes - writes <= 16, `${db.writes - writes} writes of the one record, which the database slows down for where there are many`);
+      // the rest of the class, one more tablet signing in by another way, and three whose reels failed, all together
+      const [taken, given, came] = await Promise.all([each(8, (accounts) => accounts.take(id, month)), each(3, (accounts) => accounts.giveBack(id, month)), all.at(-1).signIn(emailOf('teacher@example.org'), 'google')]);
+      assert.deepEqual([came.id, came.new, given], [id, undefined, [true, true, true]]);
+      assert.equal(await made(), 30 + taken.filter(Boolean).length - 3);
+      assert.ok(await made() <= 35);
+      const closed = await each(4, (accounts) => accounts.close(id));
+      assert.deepEqual([closed, await all[0].find(id)], [[null, null, null, null], null]);
+      assert.ok(all.every(({ records }) => records.changing.size === 0), 'and nothing is remembered of it once it is done');
+    }
+  });
+
+  it('has what goes wrong with one change be its own, and writes nothing where nothing changes', async () => {
+    const db = slowly(new MemoryDb()), records = new Records({ db, collection: 'accounts' }), add = (kept) => ({ n: (kept?.n ?? 0) + 1 });
+    const [one, wrong, two, none] = await Promise.allSettled([records.change('a', add), records.change('a', () => { throw new Error('mine alone'); }), records.change('a', add), records.change('a', () => null)]);
+    assert.deepEqual([one.value, wrong.reason.message, two.value, none.value], [{ data: { n: 1 }, changed: true }, 'mine alone', { data: { n: 2 }, changed: true }, { data: { n: 2 }, changed: false }]);
+    assert.equal(db.writes, 1, 'all of it in one');
+    assert.deepEqual([await records.change('a', () => null), await records.change('b', () => null), db.writes], [{ data: { n: 2 }, changed: false }, { data: null, changed: false }, 1]);
+    db.fail = new Error('the database is away');
+    await assert.rejects(records.change('a', add), /is away/);
+    db.fail = null;
+    assert.equal((await records.change('a', add)).data.n, 3, 'and it is asked again the next time');
   });
 
   it('close at once, keeping only the count, so closing makes no new room', async () => {
@@ -937,6 +981,10 @@ describe('Firestore, by its web address', () => {
     assert.equal(await db.put('accounts/abc', { plan: 'free' }, { version: '2026-12-18T12:00:00.000001Z' }), false);
     assert.equal(calls.at(-1).url, `${root}/accounts/abc?currentDocument.updateTime=2026-12-18T12%3A00%3A00.000001Z`);
     assert.equal(calls.at(-1).method, 'PATCH');
+    // too many writing one record at once: Firestore writes nothing, and it is to be read and tried again, as one that changed meanwhile is
+    answers.push(new Response('{"error":{"status":"ABORTED"}}', { status: 409 }), new Response('{"error":{"status":"ABORTED"}}', { status: 409 }));
+    assert.equal(await db.put('accounts/abc', { plan: 'free' }, { version: '2026-12-18T12:00:00.000001Z' }), false);
+    await assert.rejects(db.put('accounts/abc', { plan: 'free' }), /ABORTED/, 'but one written whatever was there is said not to have been');
   });
 
   it('finds every record that has something, and reads no more of each than it is asked for', async () => {
