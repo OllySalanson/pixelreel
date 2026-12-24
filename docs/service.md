@@ -2827,6 +2827,11 @@ watched their reel, made an account, paid), with the step most stop at marked; a
   - **Where somebody first came from** is one word kept on their device (`first`). As they make an account it is told once more, and that
     account keeps it (`from`, and `sent` where a reel brought them: `Accounts.cameBy`), so that what they pay is known by what brought them. It goes with
     the account when that is closed. A sign-in link opened on another device says nothing of it.
+- **Do people watch to the end?** Of reels made on the website or in Claude, never the site's own: how many were played, and how many of those got a quarter in, half way, three quarters in
+  and to the end, with where the most leave marked; and by what they are about, how long they are (under 45 seconds, 45 to 75, over 75) and who reads them, how many were played,
+  watched to the end, sent, and made again (the maker had another made from it). Each is told once for a reel by each device, which keeps the ids of the reels it played (`seen`)
+  and made again (`again`), and tells only which of `DID` it was and three words of the reel, each one that is known (`REELS_BY`): never which reel it was. Counted in `watched/<day>`,
+  each of the three by itself, so nobody can say which topic went with which voice. A scene moved past counts as got to. Google Analytics is told the same steps (`site_step`, `reel_played` to `reel_ended`, `reel_again`).
 - **Which place brings people who pay?** Each place new people came from (`FROM`), with how many of them made an account and paid, and the same for each of **the
   owner's own links**: one whose address ends in a name, `?utm_campaign=reddit-post`, has a line of its own. A place is where somebody first came from; a link
   is the last with a name that their device came by before they made their account (`links`, `link`), and everybody who came by it is counted, new or not.

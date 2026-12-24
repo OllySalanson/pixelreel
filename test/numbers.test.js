@@ -9,10 +9,10 @@ import { RateLimit } from '../service/limits.mjs';
 import { broughtBy, FAILED, FROM, GAP_MOST, LINKS_DAY, Numbers, STEPS, TOLD_DAY } from '../service/numbers.mjs';
 import { numbersHtml, rangeHtml } from '../service/owner-page.mjs';
 import { quietOf } from '../service/site.mjs';
-import { CAME, fromOf, gapOf, linkOf, startCame } from '../site/js/came.js';
+import { CAME, factsOf, fromOf, gapOf, linkOf, startCame, WATCHED } from '../site/js/came.js';
 import { count, countJoined, countPaid, mention, onCounted, OURS } from '../site/js/count.js';
 import { MINE } from '../site/js/mine.js';
-import { lastingSays, lettersSays, mailsSays, moneySays, sentSays, sentWay, shareSays, shopSays, startNumbers, usedSays, wayOf, waysSays, weeksSays } from '../site/js/numbers.js';
+import { lastingSays, lettersSays, mailsSays, moneySays, sentSays, sentWay, shareSays, shopSays, startNumbers, usedSays, watchedSays, wayOf, waysSays, weeksSays } from '../site/js/numbers.js';
 import { onPage, settle } from './small-page.js';
 
 const DAY = 24 * 3600_000, NOON = Date.parse('2027-02-14T12:00:00Z'), dayOf = (at) => new Date(at).toISOString().slice(0, 10);
@@ -102,6 +102,32 @@ describe('who came', () => {
     assert.equal(numbers.came({ step: 'link', link: 'made_up_1' }), true);
     await settle();
     assert.equal(Object.keys((await db.get(`links/${dayOf(NOON)}`)).data).length, LINKS_DAY + 1);
+  });
+
+  it('says how far into reels people watch, which are sent and made again, by topic, length and voice, and never which reel', async () => {
+    const { numbers, db, on } = counted(), reel = (did, topic = 'cooking', length = 'usual', voice = 'imogen') => numbers.came({ step: 'reel', did, topic, length, voice });
+    on(8); reel(WATCHED); await settle();
+    on(1);
+    // three people play one about cooking: one to the end, one half way, one leaves at once; it is sent, and made again
+    reel(['played']); reel(WATCHED.slice(1)); reel(WATCHED.slice(0, 3)); reel(['played']); reel(['sent']); reel(['again']);
+    reel(['played', 'quarter'], 'letters and forms', 'short', 'peter');
+    await settle(); on(0);
+    const { 1: today, 7: week, 30: month } = (await numbers.show()).ranges;
+    assert.deepEqual(week.reeled, {
+      all: { played: 4, quarter: 3, half: 2, three: 1, ended: 1, sent: 1, again: 1 },
+      topic: [{ name: 'cooking', played: 3, ended: 1, sent: 1, again: 1 }, { name: 'letters and forms', played: 1, ended: 0, sent: 0, again: 0 }],
+      length: [{ name: 'Under 45 seconds', played: 1, ended: 0, sent: 0, again: 0 }, { name: '45 to 75 seconds', played: 3, ended: 1, sent: 1, again: 1 }],
+      voice: [{ name: 'Imogen', played: 3, ended: 1, sent: 1, again: 1 }, { name: 'Peter', played: 1, ended: 0, sent: 0, again: 0 }]
+    });
+    assert.deepEqual([today.reeled.topic, month.reeled.all.ended], [[], 2]);
+    // only words it knows, each once, whatever a page sends
+    for (const given of [{ did: [] }, { did: 'played' }, { did: ['played', 'played'] }, { did: ['read'] }, { topic: 'my bank letter' }, { length: 61 }, { voice: 'constructor' }, { voice: ['peter'] }])
+      assert.equal(numbers.came({ step: 'reel', did: ['played'], topic: 'work', length: 'short', voice: 'peter', ...given }), false, JSON.stringify(given));
+    await settle();
+    assert.ok(Object.keys((await db.get(`watched/${dayOf(NOON - DAY)}`)).data).every((name) => /^(day|(all|topic|length|voice)_[a-z_]+)$/.test(name)));
+    assert.equal(await db.get(`watched/${dayOf(NOON)}`), null);
+    assert.deepEqual([{ played: 0 }, { played: 1, ended: 0, sent: 0, again: 0 }, { played: 96, ended: 40, sent: 1, again: 2 }].map(watchedSays),
+      ['Nobody has played a reel yet.', '1 played. None was watched to the end. None was sent, and none made again.', '96 played. 40 were watched to the end, 4 in 10. 1 was sent, and 2 made again.']);
   });
 
   it('says how far people get in the shop, each once in any run of days, and what those did who had no free reel left', async () => {
@@ -286,6 +312,32 @@ describe('a visitor\'s own device', () => {
     await there(({ told, press }) => { press('pointerdown'); send('copy'); countJoined({ signedIn: true, joined: true }); assert.deepEqual(steps(told), ['opened', 'came']); }, { link: true });
   });
 
+  it('tells how far into a made reel somebody watched, once for each reel, in three words of it, and whether it is sent or made again', async () => {
+    const reel = 'aaaaaaaaaaaaaaaaaaaaaa', mine = { [MINE]: JSON.stringify([{ id: reel, title: 'Tea', key: 'k', made: 1, seen: 1 }]) }, about = { name: reel, topic: 'cooking', scenes: 7, seconds: 58, narrator: 'imogen' };
+    const words = { step: 'reel', topic: 'cooking', length: 'usual', voice: 'imogen' }, tells = (what, more = {}) => globalThis.document.dispatchEvent(new CustomEvent(what, { detail: { ...about, ...more } })), only = (told) => told.filter(({ step }) => step === 'reel');
+    const kept = { ...mine };
+    await there(({ told }) => {
+      mention('reel_here', about);
+      tells('reelplay'); tells('reelquarter', { quarter: 1 }); tells('reelplay'); tells('reelquarter', { quarter: 1 }); tells('reelquarter', { quarter: 3 });
+      assert.deepEqual(only(told), [{ ...words, did: ['played'] }, { ...words, did: ['quarter'] }, { ...words, did: ['half', 'three'] }], 'played again it says no more, and what it was moved past is said');
+      count('reel_shared', { method: 'copy', reel: 'made' }); count('reel_shared', { method: 'copy', reel: 'made' });
+      count('make_step', { step: 'reel_begun', from: 'notes' }); count('make_step', { step: 'reel_begun', from: 'again' });
+      assert.deepEqual(only(told).slice(3), [{ ...words, did: ['sent'] }, { ...words, did: ['again'] }]);
+    }, { reel, kept });
+    await there(({ told }) => {
+      mention('reel_here', about);
+      tells('reelplay'); tells('reelend');
+      assert.deepEqual(only(told), [{ ...words, did: ['ended'] }], 'another day, only what is new');
+      for (const name of ['voice-imogen', undefined]) tells('reelplay', { name });
+      assert.equal(only(told).length, 1, 'the site\'s own reels are not counted');
+      assert.ok(!JSON.stringify(told).includes(reel), 'which reel it was is never told');
+    }, { reel, kept });
+    assert.deepEqual([JSON.parse(kept[CAME]).seen, JSON.parse(kept[CAME]).again], [[[reel, 5]], [reel]], 'and is kept only on the device');
+    // whoever was sent it makes one of their own: that is not it made again
+    await there(({ told }) => { mention('reel_here', about); count('make_step', { step: 'reel_begun', from: 'own' }); assert.deepEqual(only(told), []); }, { reel });
+    assert.deepEqual([factsOf({}), factsOf({ topic: 'law', seconds: 44, narrator: 'Hugh' }), factsOf({ seconds: 45 }).length, factsOf({ seconds: 75 }).length, factsOf({ seconds: 76 }).length], [{ topic: 'other', length: 'usual', voice: 'peter' }, { topic: 'law', length: 'short', voice: 'hugh' }, 'usual', 'usual', 'long']);
+  });
+
   it('tells of a link with a name once, and of the last of them with the account', async () => {
     const kept = {}, by = (name) => ({ kept, by: `?utm_source=reddit&utm_campaign=${name}` }), join = () => countJoined({ signedIn: true, joined: true });
     await there(({ told, press }) => { press('pointerdown'); assert.deepEqual(told.at(-1), { step: 'link', link: 'reddit_post_28_december' }); }, by('Reddit%20post,%2028%20December'));
@@ -384,7 +436,7 @@ describe('the numbers on the page', () => {
   it('are put in for 7 days, then for any other pressed, and say so where they cannot come', async () => {
     const { numbers, device, on } = counted();
     on(9); device()('came'); await settle();
-    on(0); const one = device(); for (const step of STEPS) one(step, { from: 'google' }); numbers.paid(300, 'gbp', true, { from: 'google' }); numbers.came({ step: 'link', link: 'reddit_post' }); numbers.failed('voice'); await settle();
+    on(0); const one = device(); for (const step of STEPS) one(step, { from: 'google' }); numbers.paid(300, 'gbp', true, { from: 'google' }); numbers.came({ step: 'link', link: 'reddit_post' }); numbers.failed('voice'); numbers.came({ step: 'reel', did: ['played', 'quarter'], topic: 'tech help', length: 'short', voice: 'peter' }); await settle();
     const shown = await numbers.show(), html = `<html><body>${rangeHtml()}${numbersHtml()}</body></html>`;
     await onPage(html, { address: '/owner' }, async ({ $, document }) => {
       await startNumbers({ ask: async () => Response.json(shown) });
@@ -393,6 +445,8 @@ describe('the numbers on the page', () => {
       assert.match($('most-failed').textContent, /It could not be read aloud1/);
       assert.deepEqual(['owner-ways', 'owner-links'].map((id) => $(id).querySelector('tbody').textContent), ['Google101', 'Reddit post100']);
       assert.deepEqual([$('sent-says').textContent, $('owner-sent').children.length], ['0 reels sent, 0 new people.', 6].with(0, sentSays(shown.ranges[7].sent)));
+      assert.deepEqual(['topic', 'length', 'voice'].map((by) => $(`owner-by-${by}`).querySelector('tbody').textContent), ['Tech help1000', 'Under 45 seconds1000', 'Peter1000']);
+      assert.deepEqual([...$('owner-watched').children].map((row) => row.querySelector('b').textContent), ['1', '1', '0', '0', '0']);
       const month = [...document.querySelectorAll('input[name="range"]')].at(-1);
       for (const each of document.querySelectorAll('input[name="range"]')) each.checked = each === month;
       await month.tell('change');

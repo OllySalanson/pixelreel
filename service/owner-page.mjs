@@ -55,6 +55,13 @@ export const numbersHtml = () => `<p class="account-says" id="numbers-lost" role
       <ol id="owner-sent"></ol>
       <p class="you-small">Your own reels are left out. So are reels made in Claude: there, whoever made one looks the same as whoever was sent it.</p>
     </section>
+    <section class="you-card owner-way" aria-labelledby="owner-watched-title">
+      <h2 id="owner-watched-title">Do people watch to the end?</h2>
+      <p class="owner-answer" id="watched-says"></p>
+      <ol id="owner-watched"></ol>
+      ${[['topic', 'About'], ['length', 'How long'], ['voice', 'Read by']].map(([by, name]) => tableHtml(`owner-by-${by}`, [name, 'Played', 'To the end', 'Sent', 'Made again'])).join('\n      ')}
+      <p class="you-small">Each reel once for each phone or computer, by whoever made it or was sent it.</p>
+    </section>
     <section class="you-card" aria-labelledby="owner-ways-title">
       <h2 id="owner-ways-title">Which place brings people who pay?</h2>
       <p class="owner-answer" id="ways-says"></p>

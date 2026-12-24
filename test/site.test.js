@@ -1367,7 +1367,7 @@ describe('waiting for a reel that is being made', () => {
     assert.ok(ROOM.length >= 66 && ROOM.split(' ').length > 12, 'as long as the longest a scene is given (12 words at most; the longest of the reels here, 68 letters)');
     const player = readFileSync(root('site/js/player.js'), 'utf8'), watch = readFileSync(root('site/js/watch.js'), 'utf8');
     assert.match(player, /const kept = this\.show\.waited \? \[ROOM, STILL\] : this\.show\.coming \? \[STILL\] : \[\];\n {6}const own = \[reel\.intro, \.\.\.scenes\.map\(\(s, i\) => \(all \|\| this\.unsaid\.has\(i\) \? s\.say \?\? s\.caption : s\.caption\)\)\];\n[^\n]*\n {6}const ending = this\.show\.end \? \[''\] : \[\];\n {6}this\.setWords\(\[\.\.\.own, \.\.\.ending, \.\.\.this\.held, UNREACHED, \.\.\.kept\], 0, all\);/, 'and a reel it waited for keeps that room once it opens, even if Peter has finished; STILL last, where showWords looks for it');
-    assert.match(watch, /player\.open\(Object\.assign\(show, \{ about: play\.about \?\? \{\}, lang: spoken, coming, waited, end, after \}\)\);/);
+    assert.match(watch, /player\.open\(Object\.assign\(show, \{ about: \{ \.\.\.play\.about, narrator: play\.narrator \}, lang: spoken, coming, waited, end, after \}\)\);/);
     for (const kept of [/name\.textContent = heading\.textContent;\n {2}player\.keepNameRoom\(name\.textContent\);/, /heading\.textContent = name\.textContent = title;\n {4}player\.keepNameRoom\(title\);/]) assert.match(watch, kept, 'every name it is given while it is made');
   });
 
@@ -2270,6 +2270,20 @@ describe('the names under a reel\'s picture', () => {
     assert.equal(paint(), '0:47', 'at the end');
     r.player.ended = false;
     assert.equal(paint(), '0:47 / 0:47', 'and played on from there, where it is again');
+  });
+
+  it('tell the page each quarter of the way once, with what the reel is about, how long it is and who reads it', () => {
+    const told = [], reel = { scenes: [{ title: 'Offside' }, { title: 'Onside' }] };
+    const r = Object.assign(Object.create(ReelPlayer.prototype), {
+      follow() {}, showWords() {}, show: { name: 'a-reel', about: { topic: 'sport', narrator: 'Imogen' }, coming: false, line: { total: 47400 }, reel }, intro: false, played: true, quarter: 0,
+      player: { positionMs: 0, index: 0 }, narrator: {}, fill: { style: {} }, time: {}, seek: { setAttribute() {} }, root: { dispatchEvent: (event) => told.push([event.type, event.detail]) }
+    });
+    for (const at of [0, 11_000, 12_000, 13_000, 2000, 12_000]) { r.player.positionMs = at; r.paintProgress(); }
+    r.show.line = { total: 44_000 };   // its last lines are recorded, and it is a little shorter
+    for (const at of [36_000, 44_000]) { r.player.positionMs = at; r.paintProgress(); }
+    assert.deepEqual(told.map(([what, { quarter }]) => [what, quarter]), [['reelquarter', 1], ['reelquarter', 3]], 'gone back and played again, or moved past, it is told once');
+    assert.deepEqual(told[0][1], { topic: 'sport', narrator: 'Imogen', name: 'a-reel', scenes: 2, seconds: 47, quarter: 1 });
+    assert.equal(told[1][1].seconds, 47, 'the same reel is never told of as two lengths');
   });
 
   it('keep the room the tallest needs, so nothing under the player moves up when it begins', () => {

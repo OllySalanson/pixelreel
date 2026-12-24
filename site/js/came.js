@@ -1,7 +1,9 @@
 // The site's own count of people, for its owner's page (service/numbers.mjs, /owner): how many came, pressed Make it, and watched what
 // they made; whether a reel somebody sends brings anybody: how many are sent, who opens one, and what those who were never here
-// before do then; how far people get in the shop; and what they do once their free reels are used up. On only where the service has an owner to tell (<html data-came>). A device keeps the last day it did each thing, and tells
-// the service only how many days ago that was, so nobody is counted twice and nothing says who anybody is. Nobody who asks not to be
+// before do then; how far into a reel people watch, and whether it is sent or made again, by what it is about, how long it is and who
+// reads it, never which reel; how far people get in the shop; and what they do once their free reels are used up. On only where the
+// service has an owner to tell (<html data-came>). A device keeps the last day it did each thing, and tells the service only how many
+// days ago that was, so nobody is counted twice and nothing says who anybody is. Nobody who asks not to be
 // tracked is counted, nor who chose Off in Easier reading (count.js), nor a browser a program works, nor the owner's own.
 //
 // A robot opens a page and does nothing, so somebody came once they moved, scrolled, pressed or typed, or stayed ten seconds with
@@ -19,8 +21,8 @@ import { currentPlace } from './place.js';
 
 /**
  * Where a device keeps the last day it did each thing, by its name (STEPS and ONCE, service/numbers.mjs), such as { opened, came, pressed }; `first`, where whoever
- * has it first came from: { from, sent }, `sent` where that was a reel somebody sent them; `sent`, the reels sent from it, by their ids; and
- * `links`, the names of the links they came by, the last of them last.
+ * has it first came from: { from, sent }, `sent` where that was a reel somebody sent them; `sent`, the reels sent from it, by their ids; `seen`, the reels
+ * played on it, each [id, how much of WATCHED has been told of it]; `again`, those made again; and `links`, the names of the links they came by, the last of them last.
  */
 export const CAME = 'pixelreel-came';
 
@@ -28,7 +30,7 @@ export const CAME = 'pixelreel-came';
 const MOST = 30;
 /** How long somebody is there, with the page in front, before staying says that they are a person. */
 const STAYED_MS = 10_000;
-/** The most reels sent that a device remembers, the latest: one older, sent again, is counted again. */
+/** The most reels sent that a device remembers, the latest: one older, sent again, is counted again. So it is of those played, and made again. */
 const SENT_MOST = 200;
 /** And the most names of links. */
 const LINKS_MOST = 30;
@@ -69,6 +71,15 @@ export function fromOf({ referrer = '', href }) {
 /** The ways a reel is sent that have its link in them (count's `method` of reel_shared): not printed, saved as a video, or put on a website. */
 const SENDS = ['share', 'video', 'copy', 'whatsapp', 'email'];
 
+/** How far into a reel somebody watched, as it is told: each once for a reel, on each device. */
+export const WATCHED = ['played', 'quarter', 'half', 'three', 'ended'];
+
+/** What is told of a reel (Player.facts, player.js), each in one word: its topic, whether it is as long as reels are (45 to 75 seconds), and who reads it. Never which reel it is, nor its name. */
+export const factsOf = ({ topic, seconds, narrator } = {}) => ({ topic: topic || 'other', length: seconds < 45 ? 'short' : seconds > 75 ? 'long' : 'usual', voice: String(narrator || 'Peter').toLowerCase() });
+
+/** A reel somebody made, by its id (service/reels.mjs): the site's own go by a name. */
+const isMade = (name) => /^[A-Za-z0-9_-]{22}$/.test(name ?? '');
+
 /** The name of the link a page was opened by, as it is counted: its utm_campaign in small letters and numbers, "Reddit post, 28 December" as "reddit_post_28_december"; or null. */
 export function linkOf(href) {
   const name = (new URL(href).searchParams.get('utm_campaign') ?? '').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '_').slice(0, 40).replace(/^_|_$/g, '');
@@ -96,7 +107,7 @@ export function startCame({ storage = mineStorage(), now = () => Date.now(), lin
   const say = (kept, given) => {
     if (!write(storage, kept)) return;
     send(given);
-    if (given.step !== 'opened') count('site_step', { step: given.step });
+    if (given.step !== 'opened') for (const step of given.did ? given.did.map((one) => `reel_${one}`) : [given.step]) count('site_step', { step });
   };
   const did = (step) => {
     const kept = read(storage), today = dayAt(now()), gap = gapOf(kept[step], today);
@@ -120,7 +131,20 @@ export function startCame({ storage = mineStorage(), now = () => Date.now(), lin
   /** This page's reel went to somebody, or was copied for them: once for each reel. */
   const sentOne = () => {
     const kept = read(storage), sent = Array.isArray(kept.sent) ? kept.sent : [];
-    if (reel && !sent.includes(reel) && !quiet()) say({ ...kept, sent: [...sent, reel].slice(-SENT_MOST) }, { step: 'sent' });
+    if (!reel || sent.includes(reel) || quiet()) return;
+    say({ ...kept, sent: [...sent, reel].slice(-SENT_MOST) }, { step: 'sent' });
+    if (facts) send({ step: 'reel', did: ['sent'], ...facts });
+  };
+  let facts = null;   // of this page's reel, once it is here
+  /** Reel `id` was watched as far as `far` (WATCHED): whatever of it their device has not told of yet. */
+  const watching = (id, far, about) => {
+    const kept = read(storage), seen = Array.isArray(kept.seen) ? kept.seen : [], told = seen.find(([one]) => one === id)?.[1] ?? 0, did = WATCHED.slice(told, WATCHED.indexOf(far) + 1);
+    if (isMade(id) && did.length && !quiet()) say({ ...kept, seen: [...seen.filter(([one]) => one !== id), [id, told + did.length]].slice(-SENT_MOST) }, { step: 'reel', did, ...factsOf(about) });
+  };
+  /** Whoever made this page's reel had another made from it: once for each reel. */
+  const madeAgain = () => {
+    const kept = read(storage), again = Array.isArray(kept.again) ? kept.again : [];
+    if (reel && facts && !again.includes(reel) && !quiet()) say({ ...kept, again: [...again, reel].slice(-SENT_MOST) }, { step: 'reel', did: ['again'], ...facts });
   };
   /** Tells of `step` the first time only, and only of whoever `is(kept)`, by what their device keeps. */
   const once = (step, is) => {
@@ -168,7 +192,9 @@ export function startCame({ storage = mineStorage(), now = () => Date.now(), lin
   // what they press and watch, as the rest of the page says it (count, count.js) and the player does
   onCounted((name, params) => {
     if (name === 'make_step' && params.step === 'make_pressed') { did('came'); did('pressed'); }
+    if (name === 'reel_here') facts = factsOf(params);
     if (name === 'reel_shared' && SENDS.includes(params.method)) sentOne();
+    if (name === 'make_step' && params.step === 'reel_begun' && reel && madeHere(reel)) madeAgain();
     if (name === 'reel_made') once('made', ({ first }) => first?.sent);   // whom a reel brought
     if (name === 'shop') { did('came'); did(params.step); }
     if (name === 'last_free') did('used');
@@ -181,5 +207,7 @@ export function startCame({ storage = mineStorage(), now = () => Date.now(), lin
       once('then_joined', usedUp);
     }
   });
-  document.addEventListener('reelend', ({ detail }) => { if (readMine(mineStorage()).some((reel) => reel.id === detail.name && reel.key)) { did('came'); did('watched'); } });
+  document.addEventListener('reelplay', ({ detail }) => watching(detail.name, 'played', detail));
+  document.addEventListener('reelquarter', ({ detail }) => watching(detail.name, WATCHED[detail.quarter], detail));
+  document.addEventListener('reelend', ({ detail }) => { watching(detail.name, 'ended', detail); if (readMine(mineStorage()).some((reel) => reel.id === detail.name && reel.key)) { did('came'); did('watched'); } });
 }
