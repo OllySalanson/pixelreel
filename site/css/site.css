@@ -48,6 +48,12 @@ html[data-paper="lilac"] { --paper: #efe9f9; --tint: #e2d9f3; --card: #f9f6fd; -
 html[data-paper="night"] { --paper: #101a2e; --tint: #0b1322; --card: #19263f; --ink: #f4f1dc; --ink-soft: #b9c3d8; --line: #ebeac5; --focus: #ffcc4d; color-scheme: dark; }
 
 *, *::before, *::after { box-sizing: border-box; }
+/* Safari 17.5 to 18.6 adds up the space between words (word-spacing) wrongly where it shares lines out evenly (text-wrap: balance), and we put a
+   little there on every page: "Watch the / answer" with room for all of it, and six pieces of text in ten a line longer than they need (24 Dec
+   2026). There, lines break where they must. Those are told by knowing balance and not pretty, which came with the cure in 26, and by
+   -webkit-nbsp-mode, which only Safari knows, as Firefox has balance without pretty too and shares its lines out well. text-wrap-style is how
+   lines are shared out and no more: with text-wrap, all that must not break would */
+@supports (text-wrap-style: balance) and (not (text-wrap-style: pretty)) and (-webkit-nbsp-mode: space) { * { text-wrap-style: auto !important; } }
 html { font-size: calc(100% * var(--size)); scroll-behavior: smooth; scroll-padding-top: 6rem; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* The page's own scrollbar: a square bar, set in from its edges, never the browser's light grey strip and pill (round 97,
    Priya). In the paper's colours, as the page mostly is, with the bar across the top on the morning's sky: in the night's,
