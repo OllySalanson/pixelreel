@@ -103,6 +103,26 @@ describe('a wish typed in the box', () => {
       assert.deepEqual(wish(note), {}, note);
   });
 
+  it('is heard however simple the language is to be, and whoever it is for', () => {
+    // "in simple Polish" and "can it be in French" came in English with no word of why (24 Dec 2026)
+    for (const note of ['Explain how volcanoes work in simple Polish', 'Explain how volcanoes work in Mandarin Chinese please', 'explain the bins in plain Urdu please', 'Explain my bill in Polish for my mum']) assert.deepEqual(wish(note), { cannot: 'language' }, note);
+    for (const note of ['Why is the sky blue, in very simple French please', 'Make a reel about tea in French for my French neighbour', 'explain the bins in easy French for my dad’s new carer', 'Please can it be in French', 'Can it be in French please', 'could the reel be in French', 'please can the video be in French for my nan']) assert.deepEqual(wish(note), { language: 'french' }, note);
+    assert.deepEqual(wish('Explain tides in Brazilian Portuguese'), { language: 'portuguese' });
+    // which may be the paper they gave: made in English, and its page says how to have the other
+    for (const note of ['Can it be in French?', 'Explain my gas bill in easy French']) assert.deepEqual(wish(note), { perhaps: 'french' }, note);
+    for (const note of ['Explain the word order in simple French', 'How do I write a simple French letter', 'What is easy French', 'Tell me about books in simple French for my homework', 'My letter is in Mandarin Chinese, please explain it', 'explain how to order food in simple French for my holiday',
+      'can it be hard to live in French Guiana', 'Why must it be in French', 'Can a will be in French', 'tell me about islands in French Polynesia for my dad']) assert.deepEqual(wish(note), {}, note);
+  });
+
+  it('for somebody famous, or a kind of voice, says where to choose, with a comma before it or none', () => {
+    // everybody famous has two names, and the reel came in the usual voice with nothing said (24 Dec 2026)
+    for (const note of ['Why do cats purr? Read by David Attenborough', 'why do cats purr, read by Morgan Freeman', 'read by morgan freeman please: why do cats purr', 'why do cats purr read by David Attenborough', 'Tell me about tides, narrated by Sir David Attenborough', "Explain tides in David Attenborough's voice",
+      'Why do cats purr? Female voice please', 'Why do cats purr with a female voice', 'Why do cats purr? With a female voice', "a woman's voice please: how do boilers work"]) assert.deepEqual(wish(note), { cannot: 'voice' }, note);
+    for (const note of ['why do cats purr read by hugh', "Why do cats purr in Hugh's voice", 'Why do cats purr? Hugh please', 'Why do cats purr? Make it read by Hugh.', 'I would like it read by Hugh']) assert.deepEqual(wish(note), { narrator: 'hugh' }, note);
+    for (const note of ['Tell me about the poem read by Maya Angelou', 'Why was the speech read by David Attenborough', 'The speech, read by Martin Luther King, moved me', 'a poem, read by Seamus Heaney, about digging', 'My meter, read by British Gas, is wrong', 'I had a letter read by the court clerk', 'Tell me about tides, read by heart', 'why do robots have a female voice', 'why does every sat nav talk with a female voice',
+      'Which animals sing with a female voice', 'how do I speak with a clear voice', 'how do I get a job with a Scottish accent', 'explain why Siri speaks with a female voice', 'why do children like books read by their mum', 'My son Hugh please help him', 'Hugh please call me', 'What does a voice coach do', 'why do I cry when it is read by my dad']) assert.deepEqual(wish(note), {}, note);
+  });
+
   it('that nobody may have made says nothing where it could not be met', () => {
     const only = (note) => wishIn({ kind: 'notes', notes: [note] }, { languages: [], narrators });
     for (const note of ['how do planes fly in french', 'How do planes fly (French)']) assert.deepEqual(only(note), {}, note);

@@ -2,7 +2,8 @@
 // and credits. Everything it shows lives in site/: one layout (site/layout.html) that every
 // page shares, and a page each in site/pages/, written as HTML or, for the plain ones, as
 // Markdown. This puts a page together; service/static.mjs serves the files a page loads.
-import { cutHtml, onWall, wallHtml } from './examples.mjs';
+import { cutHtml, moreAsked, onWall, wallHtml } from './examples.mjs';
+import { LASTING, lastingOf, lastingReel, overStill } from './lasting.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { checkedOf, checkedParts } from '../site/js/checked.js';
@@ -510,8 +511,7 @@ const PLAY_ICON = '<svg class="ico" viewBox="0 0 7 8" shape-rendering="crispEdge
  */
 export const STOP_WORDS = 'Stop and change my question';
 
-export function playerHtml(name = null, { titleHtml = null, waiting = null, held = [], off = Boolean(waiting) } = {}) {
-  const reel = name ? JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8')) : null;
+export function playerHtml(name = null, { titleHtml = null, waiting = null, held = [], off = Boolean(waiting), reel = name ? JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8')) : null } = {}) {
   const title = titleHtml ?? escapeHtml(reel?.title ?? 'A pixel reel');
   const own = waiting ? null : reel?.intro ?? INTRO;
   const intro = waiting ? wholeHtml(waitingFor({ state: waiting.state, narrator: waiting.who }).words) : escapeHtml(keepStarts(own));
@@ -1105,12 +1105,23 @@ export const officialHtml = (help) => (help?.page ? officialLink(help.page) : ''
 
 const dropComments = (html) => html.replace(/<!--[\s\S]*?-->\n?/g, '');
 
+/** The lists siteModules has read, by the script each begins from, and the version of the code they are of. */
+let modulesOf = { version: null, lists: null };
+
 /**
  * Every script the site's pages load, as addresses: site/js/main.js and all it imports, and
  * all they import. A page names them all (scriptsAhead), so a browser does not have to
- * fetch one to learn about the next.
+ * fetch one to learn about the next. Read once, until a script changes (codeVersion): a made reel's page is put together for
+ * everybody who opens it, and reading 97 files again for each was two thirds of that work, on the one thread all share (24 Dec 2026).
  */
 export function siteModules(entry = '/site/js/main.js') {
+  const version = codeVersion();
+  if (modulesOf.version !== version) modulesOf = { version, lists: new Map() };
+  if (!modulesOf.lists.has(entry)) modulesOf.lists.set(entry, modulesFrom(entry));
+  return modulesOf.lists.get(entry);
+}
+
+function modulesFrom(entry) {
   const found = new Set();
   const visit = (path) => {
     if (found.has(path)) return;
@@ -1509,8 +1520,8 @@ export function robotsTxt(baseUrl, listed = false) {
 }
 
 /** The pages a search engine may list, once the site is listed. */
-export function sitemapXml(baseUrl, door = null) {
-  const pages = [...Object.keys(pagesAt(door)).filter((path) => !isUnlisted(path, door)), ...WATCH.map((name) => `/watch/${name}`)].map((path) => `  <url><loc>${escapeHtml(`${baseUrl}${path}`)}</loc></url>`);
+export function sitemapXml(baseUrl, door = null, { lasting = false } = {}) {
+  const pages = [...Object.keys(pagesAt(door)).filter((path) => !isUnlisted(path, door)), ...[...WATCH, ...(lasting ? LASTING : [])].map((name) => `/watch/${name}`)].map((path) => `  <url><loc>${escapeHtml(`${baseUrl}${path}`)}</loc></url>`);
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.join('\n')}\n</urlset>\n`;
 }
 
@@ -1570,6 +1581,37 @@ export function watchPage(name, baseUrl, { listed = false, here = false, countin
       reeltitle: escapeHtml(title), theplayer: playerHtml(name), others: postersHtml({ links: true, except: name }), sheetsteps: sheetStepsHtml(name),
       // when it ends it offers the next one round: after the last example, the reel that explains Pixel Reel
       nextname: next, nexttitle: escapeHtml(reelTitle(next))
+    }
+  });
+}
+
+/**
+ * The lasting page of drawn answer `name` (lasting.mjs): its cartoon, one press to play, then every word of it as a comic strip whose last picture is
+ * empty, for whoever is reading, and more of the questions. `lasts` is how many seconds each question's reel is (Saved.lengths).
+ */
+export function lastingPage(name, baseUrl, { listed = false, counting = null, door = null, lasts = null } = {}) {
+  const { question, search, scenes, from } = lastingOf(name), pictures = lastingReel(name).scenes.map(({ picture }) => picture), seconds = lasts?.get(question) ?? null, says = scenes[0].say;
+  const player = playerHtml(name, { reel: { title: question, intro: says, scenes } })
+    .replace('<canvas', `<img class="reel-still" src="/watch/${name}/1.png" width="856" height="488" alt="" fetchpriority="high"><canvas`)
+    .replace(`<p class="reel-title">${escapeHtml(question)}</p>`, `<h1 class="reel-title" id="watch-title">${escapeHtml(question)}</h1>`);
+  return sitePage('answer', baseUrl, {
+    listed,
+    counting,
+    door,
+    path: `/watch/${name}`,
+    title: `${search} A short cartoon - Pixel Reel`,
+    shared: question,
+    description: says,
+    image: `${baseUrl}/watch/${name}/card.png`,
+    imagealt: scenes[0].caption,
+    fetch: `/reels/${name}/reel.json /reels/${name}/audio/manifest.json`,
+    values: {
+      here: 'on',
+      reeltitle: escapeHtml(question), theplayer: player, long: seconds ? `A ${seconds}-second cartoon` : 'A short cartoon',
+      strip: scenes.map(({ caption, say }, i) => `<li><div class="strip-shows"><img src="/watch/${name}/${i + 1}.png" width="856" height="488" loading="lazy" decoding="async" alt="${escapeHtml(caption)}">${overStill(pictures[i])}</div><p>${escapeHtml(say)}</p></li>`).join('\n      '),
+      asks: escapeHtml(question[0].toLowerCase() + question.slice(1)),
+      from: from.length ? `<p class="strip-from">See for yourself: ${from.map(({ name: who, url }) => `<a href="${escapeHtml(url)}">${escapeHtml(who)}</a>`).join('; ')}.</p>` : '',
+      others: moreAsked(question, { lasts })
     }
   });
 }

@@ -27,7 +27,7 @@ export const letterKeyHtml = (picture) => `<button class="mynotes-try-one has-fi
  * own: ten verdicts of a magazine's editors put the page higher with it, or left it where it was, and none lower (24 Dec 2026).
  */
 export const letterHtml = () => `<div class="hero-peek munch" id="munch">
-      <img class="munch-page" src="/site/art/letter.webp" data-answer="/site/art/letter-answer.png" width="704" height="985" decoding="async" fetchpriority="low" alt="Count Dracula\u2019s letter. A yellow note stuck over its heading says: Not yours. Phew. The rest is a page of small print about a fine.">
+      <img class="munch-page" src="/site/art/letter.webp" data-answer="/site/art/letter-answer.png" width="704" height="985" decoding="async" fetchpriority="low" loading="lazy" alt="Count Dracula\u2019s letter. A yellow note stuck over its heading says: Not yours. Phew. The rest is a page of small print about a fine.">
       <button class="munch-press" type="button"><span class="munch-key"><span class="munch-feed"><span class="sr-only">Reelie says: </span>Feed me <span>Dracula\u2019s letter</span></span><span class="munch-again">Again</span></span></button>
       <button class="munch-watch" type="button" data-reel="dracula-letter" data-fed-only hidden><span class="munch-play"><span>Watch it<span class="sr-only">, read aloud</span></span></span></button>
       <div role="status">

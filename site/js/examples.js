@@ -1,9 +1,11 @@
 // The examples page (service/examples.mjs): a film on the wall plays, with no sound, while it is pointed at or has the keyboard, and stands still
-// again after; the big ones play once as they come to the middle of the screen. Pressed, its question goes to the box on the home page, which plays its reel (notes.js): no reel is made or played here.
+// again after; the big ones play once as they come to the middle of the screen. Pressed, it opens its own page, which plays it at once (answer.js); one with no
+// page yet goes to the box on the home page, which plays its reel (notes.js): no reel is made or played here.
 import { calm, onComfortChange } from './calm.js';
 import { FILM, momentOf, paintFilm, startFilms } from './films.js';
 import { lookAt } from './landscape.js';
 import { paintReelie } from './letter.js';
+import { askToPlay } from './reels.js';
 import { tabStorage } from './stored.js';
 import { keepWords, WALL_ASKED } from './unsent.js';
 
@@ -44,7 +46,7 @@ export function startWall(wall) {
   wall.addEventListener('focusin', (e) => { const one = oneOf(e); if (one?.matches(':focus-visible')) play(one); });
   wall.addEventListener('focusout', stop);
   // opened in a tab or a window of its own (Ctrl, Cmd, Shift), it is not asked for here: kept, it went into the box by itself the next time this tab came home (24 Dec 2026)
-  wall.addEventListener('click', (e) => { const one = e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey ? null : oneOf(e); if (one) keepWords(tabStorage(), WALL_ASKED, [one.dataset.asked, one.dataset.still]); });
+  wall.addEventListener('click', (e) => { const one = e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey ? null : oneOf(e); if (one?.pathname.startsWith('/watch/')) askToPlay(tabStorage(), one.dataset.still); else if (one) keepWords(tabStorage(), WALL_ASKED, [one.dataset.asked, one.dataset.still]); });
 
   // Nobody can point on a phone, and nobody knows to on a laptop. So each big one plays by itself, once, as it first comes to the middle of the screen: one
   // at a time, the popcorn as the page opens. Never where movement or data is to be kept down

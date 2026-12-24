@@ -42,6 +42,12 @@ describe('a film of long ago', () => {
     for (const say of ['The Titanic sank in 1912.', 'A ship is mostly empty space.', 'In 1838 a steamship crossed in fifteen days.', 'It can carry 1500 people.', 'Today it is a port.', 'On D-Day, in 1944, they crossed the sea.']) assert.deepEqual(shown(film(scene(say, 'harbour-quay', 'ship'))), [['harbour-quay', 'ship']], say);
   });
 
+  it('is not one of now that says how much or how many', () => {
+    // a number was a year, so what is owed this month sent an office back to a library, and the Titanic became a sailing ship (24 Dec 2026)
+    for (const [say, place, ...things] of [['You must pay £1200 by Friday.', 'office', 'mug'], ['Rent here is £1800 a month.', 'london-street', 'house'], ['It can carry 1500 containers.', 'harbour-quay', 'container-ship'], ['Ring 1300 555 018 if you are stuck.', 'home-study', 'mug']]) assert.deepEqual(shown(film(scene(say, place, ...things)))[0], [place, ...things], say);
+    assert.deepEqual(shown(film(scene('The Titanic sank in 1912.', 'open-ocean', 'ship'), scene('About 1500 died that night.', 'open-ocean', 'ship')))[1], ['open-ocean', 'ship']);
+  });
+
   it('leaves a picture the reel brought itself', () => {
     const own = { ...film(scene('In 1620 the Mayflower sailed.', 'plain', 'ship-of-mine')), drawings: { 'ship-of-mine': { rows: ['kkkkkkkk', 'kbbbbbbk', 'kbbbbbbk', 'kbbbbbbk', 'kbbbbbbk', 'kbbbbbbk', 'kbbbbbbk', 'kkkkkkkk'] } } };
     assert.equal(fill(own, bank).raw.scenes[0].picture.things[0].is, 'ship-of-mine');

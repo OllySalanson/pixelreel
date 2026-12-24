@@ -5,7 +5,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { bustOf } from '../src/busts.js';
 import { reelFromData } from '../src/format.js';
-import { FIGURE, QUIET, calmPicture, graveScenes, moods, mourned, namesOf, nobodyIn, offBack, quietPicture, stillKept, tidySaid } from '../src/grave.js';
+import { FIGURE, QUIET, calmPicture, graveScenes, moods, mourned, namesOf, nobodyIn, offBack, quietPicture, stillKept, tidySaid, yearsIn } from '../src/grave.js';
 import { ICONS } from '../src/icons.js';
 import { createKit } from '../src/kit.js';
 import { THINGS } from '../src/library.js';
@@ -318,6 +318,30 @@ describe('the still things of a dark scene', () => {
     const bright = { ...before, title: 'A gate', scenes: [scene('One', 'Here is a gate.', stage([{ id: 'a', is: 'gate' }]))] }, bus = structuredClone(bright);
     bus.scenes[0].picture.things[0].is = 'bus';
     assert.equal(stillKept(bright, bus), bus, 'and any other reel is no business of this');
+  });
+});
+
+describe('a number that is no year', () => {
+  const said = (title, ...lines) => moods(reel(title, ...lines.map((say, i) => scene(`Scene ${i + 1}`, say, { type: 'title', text: 'A' }))));
+
+  it('is how many died, and not when: a disaster of this week is no old history', () => {
+    // "It killed 1500" was the year 1500, and nobody's death: the film ticked and cheered, where "It killed 1,500 people" was grave (24 Dec 2026)
+    for (const many of ['It killed 1500.', 'It killed 1,500 people.', 'It killed more than 1500 in one night.', 'It killed 43 and hurt 1200.']) {
+      assert.deepEqual(said('The earthquake', 'It struck the city on Tuesday night.', many, 'Tents went up in the park.'), ['grave', 'grave', 'grave'], many);
+    }
+    assert.deepEqual(said('The Titanic', 'The Titanic sank in 1912.', 'About 1500 died that night.'), ['calm', 'calm'], 'and what is old history still is');
+  });
+
+  it('is nobody\'s death where it is germs, a goal or money', () => {
+    for (const say of ['It kills 99.9% of germs.', 'It kills 99 in every hundred.', 'You claimed 1200 in tax.', 'My best move won 3 pieces.']) assert.deepEqual(said('Something light', say, 'And that is that.'), [null, null], say);
+  });
+
+  it('is not counted as one: money, a helpline, pi, a time, how far or how many', () => {
+    for (const say of ['Rent is £1800 a month.', 'Pay £1200 by Friday.', 'Ring 1300 555 018.', 'Or 1800-555-0190.', 'Pi is about 3.1416.', 'The meeting is at 1400.', 'It is 1200 metres deep.', 'In 1500 metres, turn left.', 'It can carry 1500 containers.', 'It lasted 1100 years.', 'It uses 1500 watts.', 'She walked 1900 miles.']) assert.deepEqual(yearsIn(say), [], say);
+  });
+
+  it('is one where it says when', () => {
+    for (const [say, ...years] of [['On 4 July 1776 it was signed.', 1776], ['It lasted from 1914 to 1918.', 1914, 1918], ['The 1919 treaty ended it.', 1919], ['The 1500s were cold.', 1500], ['1759: he died.', 1759], ['About 1850 it was built.', 1850], ['In 1918 more people died of flu.', 1918], ['In 1864 children worked here.', 1864], ['By 1912 it had sunk.', 1912], ['It opens in 2027.', 2027]]) assert.deepEqual(yearsIn(say), years, say);
   });
 });
 

@@ -19,8 +19,12 @@ import { Reels } from '../service/reels.mjs';
 import { createService } from '../service/server.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { pretendStripe } from '../scripts/stripe-stand-in.mjs';
+import { findFfmpeg } from '../scripts/voices.mjs';
 import { freePort } from './free-port.js';
 import { fakePicture, fakeRecord } from './ready-fakes.js';
+
+let ffmpeg = null;
+try { ffmpeg = findFfmpeg(); } catch { /* the one test that makes a video skips */ }
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-awake-')), ends = [];
 after(async () => { for (const end of ends) await end(); rmSync(tmp, { recursive: true, force: true }); });
@@ -434,7 +438,7 @@ describe('the service itself, started as it is', () => {
     assert.ok(await until(() => copy.stopped, 5000));
   });
 
-  it('keeps its voice and its videos off one processor, which is left for visitors, and only where it keeps itself awake', { skip: !oneFree().length }, async () => {
+  it('keeps its voice and its videos off one processor, which is left for visitors, and only where it keeps itself awake', { skip: (!oneFree().length && 'needs taskset') || (!ffmpeg && 'needs ffmpeg') }, async () => {
     const voice = join(tmp, 'quick-voice.sh');
     writeFileSync(voice, `#!/bin/sh\nexec "${process.execPath}" test/fake-voice.js "$@"\n`, { mode: 0o755 });
     // says what it starts, which begins as it would
@@ -778,6 +782,20 @@ describe('KeepAwake', () => {
     assert.ok(await until(() => Boolean(awake.holding), 1000), 'and goes on with it when they do');
     going = false;
     await more;
+  });
+
+  it('takes a timer that only asks whether it is up for nobody', async () => {
+    const { awake, asked, url } = await site({ most: 300 });
+    assert.equal(awake.alone, false);
+    for (let n = 0; n < 8; n++) { await (await fetch(`${url}/health`)).text(); await wait(60); }
+    assert.equal(awake.alone, true, 'however often it asks');
+    const before = asked.length;
+    await awake.during('a look now and then', wait(60));
+    assert.equal(asked.length, before, 'and nothing is held for');
+    await (await fetch(url)).text();
+    assert.equal(awake.alone, false, 'until somebody comes');
+    await awake.during('work', wait(60));
+    assert.ok(asked.length > before);
   });
 
   it('lets go at once as the service stops', async () => {
