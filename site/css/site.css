@@ -2225,7 +2225,7 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .till-days strong { display: block; margin-top: 0.5rem; font-size: 3.5rem; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em; }
 .till-days s { font-size: 0.62em; font-weight: 700; opacity: 0.7; text-decoration-thickness: 0.12em; }
 .till-days p { max-width: none; padding-inline: 0.5rem; font-size: 1.125rem; line-height: 1.35; }
-.till-head { display: grid; gap: 1rem; }
+.till-head { display: grid; gap: 0.6rem; }
 .till-any { max-width: none; font-size: 1.5rem; line-height: 1.25; font-weight: 800; text-wrap: balance; }
 .till-more { display: grid; gap: 0.75rem; font-size: 1.125rem; }
 /* The plans (/plans: plansHtml, service/member.mjs): a cat, somebody who cannot sleep and a four-year-old on one long sofa, and each seat is a price.
@@ -2357,7 +2357,7 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
 .till-pay .who-from { margin-top: 0; }
 @media (min-width: 64rem) {
   .till-pay { grid-template: auto auto auto auto auto 1fr / auto minmax(0, 1fr); }
-  #till-ticket { grid-column: 1 / -1; }
+  .till-head { grid-column: 1 / -1; }
   .till-days { grid-template-columns: repeat(2, 15rem); max-width: none; }
   .till-pay > :is(.till-move, .account-says, .who-from, #till-seller) { max-width: 33rem; }   /* no line of theirs widens the leaves' column, and squeezes the one beside it */
   .till-first { grid-area: 2 / 2 / span 5; }   /* beside the leaves and Pay, which stay together */
