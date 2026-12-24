@@ -1,11 +1,12 @@
 // The hundred films on the prices page's wall (site/js/wall.js): npm run wall, after an answer is drawn (npm run answers) or another
 // scene is chosen (service/wall.mjs). Each is one scene of a drawn answer, a pixel to a cell of the drawing and no words on it, some
-// moments of it one under another: the first three, which are the biggest at any price, have more of them.
-import { readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+// moments of it one under another: the first three, which are the biggest at any price, have more of them. They go in three packs
+// (site/art/wall-<n>.films, `unpack` in wall.js), so that a page asks for three files and not a hundred, and what it plays first is here first.
+import { readFileSync, writeFileSync } from 'node:fs';
 import { crc32, deflateSync } from 'node:zlib';
 import { drawn, DRAWN } from '../src/drawn.js';
-import { FILM } from '../site/js/wall.js';
-import { momentsOf, stripName, WALL } from '../service/wall.mjs';
+import { FILM, PACKS } from '../site/js/wall.js';
+import { momentsOf, WALL } from '../service/wall.mjs';
 
 const ROOT = new URL('../', import.meta.url), { wide, high } = FILM;
 
@@ -32,13 +33,16 @@ export function pngOf({ cells, colours }) {
   return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', head), chunk('PLTE', Buffer.from(colours.map((c) => c.slice(1)).join(''), 'hex')), chunk('IDAT', deflateSync(rows, { level: 9, memLevel: 9 })), chunk('IEND', Buffer.alloc(0))]);
 }
 
-const art = new URL('site/art/', ROOT), made = new Set();
-let all = 0;
-for (const [i, film] of WALL.entries()) {
-  const picture = JSON.parse(readFileSync(new URL(`answers/${film.name}.json`, ROOT), 'utf8')).scenes[film.scene], file = `${stripName(film)}.png`;
-  const png = pngOf(stripOf(picture, momentsOf(i)));
-  writeFileSync(new URL(file, art), png); made.add(file);
-  all += png.length;
+/** A pack of films ([{ words, png }]), as `unpack` (site/js/wall.js) takes it apart. */
+export function packed(films) {
+  const list = Buffer.from(JSON.stringify(films.map(({ words, png }) => [words, png.length]))), long = Buffer.alloc(4);
+  long.writeUInt32BE(list.length);
+  return Buffer.concat([long, list, ...films.map(({ png }) => png)]);
 }
-for (const file of readdirSync(art)) if (/^wall-/.test(file) && !made.has(file)) unlinkSync(new URL(file, art));
-console.log(`${WALL.length} strips, ${Math.round(all / 1024)} KB in all`);
+
+const films = WALL.map(({ words, name, scene }, i) => ({ words, png: pngOf(stripOf(JSON.parse(readFileSync(new URL(`answers/${name}.json`, ROOT), 'utf8')).scenes[scene], momentsOf(i))) }));
+for (const [k, last] of PACKS.entries()) {
+  const pack = packed(films.slice(PACKS[k - 1] ?? 0, last));
+  writeFileSync(new URL(`site/art/wall-${last}.films`, ROOT), pack);
+  console.log(`wall-${last}.films: ${Math.round(pack.length / 1024)} KB`);
+}

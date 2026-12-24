@@ -114,6 +114,3 @@ export const WALL = FILMS.map(([words, scene]) => ({ words, name: nameOf(words),
 
 /** How many moments film `i` of the wall has: the three that are there for nothing are big, and move as smoothly as a reel does. */
 export const momentsOf = (i) => (i < 3 ? 24 : 10);
-
-/** The name of a film's strip in site/art/. */
-export const stripName = ({ name, scene }) => `wall-${name}-${scene}`;

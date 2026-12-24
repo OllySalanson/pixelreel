@@ -358,7 +358,7 @@ export function startPlans(door) {
     card.hidden = !late;   // the one thing to press, then: Get more now leads here, and there was nothing to press for it (23 Dec 2026)
     $('plans-now').hidden = Boolean(pay) && pay.state !== 'on';   // what they have for good, said only of a plan that goes on
     delete $('plans-now').dataset.styled;   // the script says now, and not the styles: with this left on it, hidden hides nothing
-    $('plans-list').hidden = cards.every((one) => one.hidden) && (!now.signedIn || $('plans-now').hidden);
+    $('plans-list').hidden = cards.every((one) => one.hidden) && now.signedIn && $('plans-now').hidden;   // to somebody signed out what is free is always there
     // nothing for sale where they are, or nothing dearer than what they have: said, never left out without a word, and gone once it is so no longer
     const line = now.sold ? `Paid plans are only in ${new Intl.ListFormat('en-GB').format(now.sold.map((place) => (/^United /.test(place) ? `the ${place}` : place)))} for now.`
       : pay && pay.state !== 'on' ? paySays(pay)

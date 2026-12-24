@@ -11,6 +11,16 @@ export const FILM = { wide: 107, high: 61 }, SHAPE = FILM.wide / FILM.high;
 /** How far apart two films stand on the wall, in the page's pixels. */
 export const GAP = 3;
 
+/** The films come in three packs (site/art/wall-<n>.films, scripts/wall.mjs), each up to its `n`th: what 3 plays is here first, and what 100 does last. */
+export const PACKS = [3, 40, 100];
+
+/** The films in a pack: [{ words, png }]. It is how long its list is (four bytes, the biggest first), the list ([[words, how long its picture is]]), and then the pictures. */
+export function unpack(bytes) {
+  const from = 4 + new DataView(bytes.buffer, bytes.byteOffset).getUint32(0);
+  let at = from;
+  return JSON.parse(new TextDecoder().decode(bytes.subarray(4, from))).map(([words, long]) => ({ words, png: bytes.subarray(at, at += long) }));
+}
+
 /** A run of numbers from 0 to 1, always the same for one `seed`: every visit has the same wall. */
 const dice = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 
@@ -26,15 +36,45 @@ export function gridOf(count, w, h) {
   for (let rows = 1; rows <= 24; rows++) for (let cols = 1; cols <= 36; cols++) {
     const spare = cols * rows - count, big = spare < 0 ? null : biggerOf(spare, count);
     if (!big || big.threes * 9 + big.twos * 4 > cols * rows * 0.7) continue;
-    const off = Math.abs(Math.log(w / cols / (h / rows) / SHAPE)), wants = count <= 3 ? 0 : Math.abs(cols * rows / count - 1.42);
-    const score = off * 3 + wants + (count > 3 && !big.threes ? 0.5 : 0);
+    const off = Math.abs(Math.log(w / cols / (h / rows) / SHAPE)), wants = Math.abs(cols * rows / count - 1.42);
+    const score = off * 3 + wants + (big.threes ? 0 : 0.5);
     if (!best || score < best.score) best = { cols, rows, ...big, score };
   }
   return best;
 }
 
-/** Where each of `count` films stands on a wall `w` by `h`: [{ x, y, w, h }], the first the biggest, and always the same for one size. */
-export function placesOf(count, w, h, gap = GAP) {
+/**
+ * Where up to three films stand, each of them whole with its question under it, which `under(i, wide)` says how high it stands: whichever way fills the wall
+ * most of a big one with the rest beside it, under it, or one over another beside it. The wall round them is as dark as a room.
+ */
+function wholeOf(count, w, h, gap, under) {
+  const rest = Array.from({ length: count - 1 }, (_, k) => k + 1), high = (i, wide) => wide / SHAPE + under(i, wide), most = (wide) => Math.max(0, ...rest.map((i) => high(i, wide)));
+  let best = null;
+  const keep = (W, V, places) => { const area = W * W + rest.length * V * V; if (!best || area > best.area) best = { area, places }; };
+  for (let W = Math.floor(w); W >= 40; W -= Math.max(1, Math.floor(w / 200))) {
+    const first = high(0, W);
+    if (first > h) continue;
+    let V = Math.min(W, (w - W - gap * rest.length) / (rest.length || 1));
+    while (V > 20 && most(V) > h) V -= 2;
+    if (V > 20 || !rest.length) {
+      const room = (w - W - rest.length * V) / (count + 1), side = !rest.length ? (w - W) / 2 : room > gap ? room : 0;
+      keep(W, V, [{ x: side, y: (h - first) / 2, w: W, h: first }, ...rest.map((i, k) => ({ x: side + W + Math.max(room, gap) + k * (V + Math.max(room, gap)), y: (h - most(V)) / 2, w: V, h: high(i, V) }))]);
+    }
+    if (!rest.length) continue;
+    V = (W - gap * (rest.length - 1)) / rest.length;
+    const all = first + gap + most(V), top = (h - all) / 2;
+    if (all <= h) keep(W, V, [{ x: (w - W) / 2, y: top, w: W, h: first }, ...rest.map((i, k) => ({ x: (w - W) / 2 + k * (V + gap), y: top + first + gap, w: V, h: high(i, V) }))]);
+    V = Math.min(W, w - W - gap);
+    const stack = (wide) => rest.reduce((sum, i) => sum + high(i, wide), gap * (rest.length - 1));
+    while (V > 20 && stack(V) > h) V -= 2;
+    if (V > 20) { let y = (h - stack(V)) / 2; const x = (w - W - V - gap) / 2; keep(W, V, [{ x, y: (h - first) / 2, w: W, h: first }, ...rest.map((i) => { const at = { x: x + W + gap, y, w: V, h: high(i, V) }; y += at.h + gap; return at; })]); }
+  }
+  return best.places;
+}
+
+/** Where each of `count` films stands on a wall `w` by `h`: [{ x, y, w, h }], the first the biggest, and always the same for one size. Up to three are shown whole (wholeOf). */
+export function placesOf(count, w, h, { gap = GAP, under = () => 0 } = {}) {
+  if (count <= 3) return wholeOf(count, w, h, gap, under);
   const { cols, rows, threes, twos } = gridOf(count, w, h), wide = (w + gap) / cols, high = (h + gap) / rows;
   const sizes = [...Array(threes).fill(3), ...Array(twos).fill(2)];
   for (let seed = 1; ; seed++) {
@@ -46,8 +86,8 @@ export function placesOf(count, w, h, gap = GAP) {
       let put = false;
       // the first by the middle, so that the wall pulls back from it, and the others wherever there is room
       for (let go = 0; go < 90 && !put; go++) {
-        const x = i === 0 && count > 3 ? Math.round((cols - n) * (0.3 + 0.2 * roll())) : Math.floor(roll() * (cols - n + 1)), y = i === 0 && count > 3 ? Math.round((rows - n) / 2) : Math.floor(roll() * (rows - n + 1));
-        if (count <= 3) { if (free(0, 0, n)) { take(0, 0, n); put = true; } } else if (free(x, y, n)) { take(x, y, n); put = true; }
+        const x = i === 0 ? Math.round((cols - n) * (0.3 + 0.2 * roll())) : Math.floor(roll() * (cols - n + 1)), y = i === 0 ? Math.round((rows - n) / 2) : Math.floor(roll() * (rows - n + 1));
+        if (free(x, y, n)) { take(x, y, n); put = true; }
       }
       if (!put) { all = false; break; }
     }
@@ -55,7 +95,7 @@ export function placesOf(count, w, h, gap = GAP) {
     const small = [];
     for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (free(x, y, 1)) small.push([x, y, 1]);
     // the small ones are dealt out all over, so that two pictures of one reel are not side by side
-    if (count > 3) for (let i = small.length - 1; i > 0; i--) { const j = Math.floor(roll() * (i + 1)); [small[i], small[j]] = [small[j], small[i]]; }
+    for (let i = small.length - 1; i > 0; i--) { const j = Math.floor(roll() * (i + 1)); [small[i], small[j]] = [small[j], small[i]]; }
     return [...at, ...small].map(([x, y, n]) => ({ x: x * wide, y: y * high, w: n * wide - gap, h: n * high - gap }));
   }
 }
@@ -125,7 +165,7 @@ export function paintWall(g, { w, h, sharp = 1, films, places, now = 0, still = 
     }
     if (!film?.strip) { g.fillStyle = '#16233c'; g.fillRect(left, y, across, high); continue; }
     // its question along the foot of it, where it is big enough to read, and over that as much of the film as fills what is left, from its middle
-    const whole = high, caption = said > 0 && shown === 1 ? captionOf(g, film.words, { w: wide, h: high }) : null;
+    const whole = high, caption = said > 0 && shown === 1 && film.words ? captionOf(g, film.words, { w: wide, h: high }) : null;
     if (caption) high = on(high - caption.high * said);
     const shape = wide / high, sw = shape > SHAPE ? FILM.wide : FILM.high * shape, sh = shape > SHAPE ? FILM.wide / shape : FILM.high;
     const moment = still ? film.frames - 1 : momentOf(i, now, film.frames, places.length), sx = (FILM.wide - sw) / 2, sy = moment * FILM.high + (FILM.high - sh) / 2, scale = (wide * sharp) / sw;
@@ -169,6 +209,17 @@ export function writeCaption(g, { lines, size, pad, line, high }, { x, y, w, h }
   g.restore();
 }
 
+/**
+ * Where a film pointed at comes forward to, on a wall `w` by `h`, from its own `place`: big enough to be seen and its question read, over its neighbours
+ * and all on the wall. `under(wide)` is how high its question stands at a width. Null where it is as big as that already.
+ */
+export function forwardOf(place, w, h, under) {
+  const wide = Math.round(Math.min(w * 0.72, 330, (h - under(330)) * SHAPE)), high = Math.round(wide / SHAPE + under(wide));
+  if (place.w >= wide * 0.8) return null;
+  const into = (v, most) => Math.round(Math.max(0, Math.min(most, v)));
+  return { x: into(place.x + place.w / 2 - wide / 2, w - wide), y: into(place.y + place.h / 2 - high / 2, h - high), w: wide, h: high };
+}
+
 /** A star, a pixel to a letter: somebody's logo, before it is theirs. */
 const STAR = ['......oo......', '......oo......', '.....oooo.....', '.....oooo.....', 'oooooooooooooo', '.oooooooooooo.', '..oooooooooo..', '...oooooooo...', '...oooooooo...', '..oooooooooo..', '..oooo..oooo..', '.ooo......ooo.', '.oo........oo.'];
 
@@ -189,7 +240,7 @@ export function paintName(canvas, w, h, sharp = 1) {
 
 /** How long the screen takes to pull back, and what it shows by itself, once, to somebody who has touched nothing yet: which price, and for how long (ms). */
 const PULLS_MS = 1100, TOUR = [[0, 2200], [1, 3400], [2, 6400], [1, 0]];
-const LOOKS_MS = 2600, SAYS_MS = 260;
+const LOOKS_MS = 2600, SAYS_MS = 260, ART = '/site/art/';
 
 /**
  * Wakes the wall (`wall`, plansHtml in service/member.mjs) and has the prices in `list` work it: the one pointed at, come to with the keyboard, or
@@ -197,32 +248,54 @@ const LOOKS_MS = 2600, SAYS_MS = 260;
  * there have changed.
  */
 export function startWall(wall, list) {
-  const [canvas, small] = wall.querySelectorAll('canvas'), g = canvas.getContext('2d'), scratch = document.createElement('canvas'), named = document.createElement('canvas');
+  const [canvas, front, small] = wall.querySelectorAll('canvas'), g = canvas.getContext('2d'), scratch = document.createElement('canvas'), named = document.createElement('canvas');
   scratch.width = FILM.wide * 5; scratch.height = FILM.high * 5;
-  const films = JSON.parse(wall.dataset.films).map(([words, src, frames]) => ({ words, src, frames, strip: null })), sizes = () => [...list.children].filter((one) => one.checkVisibility()), reelsOf = (one) => Math.min(films.length, Number(one?.querySelector('b').textContent) || 3);
+  const films = Array.from({ length: PACKS.at(-1) }, () => ({ words: '', frames: 1, strip: null })), asked = new Set(), sizes = () => [...list.children].filter((one) => one.checkVisibility()), reelsOf = (one) => Math.min(films.length, Number(one?.querySelector('b').textContent) || 3);
   let lit = null, count = 0, from = [], to = [], began = 0, stood = 0, drew = 0, seen = [], size = [0, 0, 1], frame = 0, shown = true, tour = null, pointed = null, look = null, forget = 0;
 
-  const load = (most) => {
-    const some = films.slice(0, most).filter((film) => !film.asked);
-    return Promise.all(some.map((film) => { film.asked = new Image(); film.asked.src = film.src; return film.asked.decode().then(() => { film.strip = film.asked; seen = []; wake(); }, () => {}); }));
+  /** Fetches the packs the first `most` films are in, one after another. One that does not come is asked for again when it is next wanted. */
+  const load = async (most) => {
+    for (const [k, last] of PACKS.entries()) {
+      const first = PACKS[k - 1] ?? 0;
+      if (first >= most) return;
+      if (asked.has(last)) continue;
+      asked.add(last);
+      try {
+        const got = unpack(new Uint8Array(await (await fetch(`${ART}wall-${last}.films`)).arrayBuffer()));
+        await Promise.all(got.map(async ({ words, png }, i) => {
+          const strip = new Image();
+          strip.src = `data:image/png;base64,${btoa(String.fromCharCode(...png))}`;
+          await strip.decode();
+          Object.assign(films[first + i], { words, strip, frames: strip.naturalHeight / FILM.high });
+        }));
+        if (k === 0 && count <= 3) size = [0, 0, 1];   // their questions are known now, and the room they want
+        seen = []; wake();
+      } catch { asked.delete(last); }
+    }
   };
   const own = () => lit?.dataset.own !== undefined;
+  const standing = (many) => placesOf(many, size[0], size[1], { under: (i, wide) => captionOf(g, films[i].words, { w: wide, h: 1e4 })?.high ?? 0 });
   const fit = () => {
-    const w = wall.clientWidth, h = wall.clientHeight, sharp = Math.min(3, devicePixelRatio || 1);
+    // fewer of the screen's own dots while it moves, when nobody can count them, so that a slow phone keeps up
+    const w = canvas.clientWidth, h = canvas.clientHeight, sharp = Math.min(began && !calm() ? 1.5 : 3, devicePixelRatio || 1);
     if (!w || (size[0] === w && size[1] === h && size[2] === sharp)) return;
+    const same = size[0] === w && size[1] === h;
     size = [w, h, sharp]; canvas.width = Math.round(w * sharp); canvas.height = Math.round(h * sharp);
-    named.width = 0;
-    to = from = placesOf(reelsOf(lit), w, h); began = 0;
     seen = [];
+    if (same) return;
+    named.width = 0;
+    to = from = standing(reelsOf(lit)); began = 0;
   };
   const paint = (now) => {
     frame = 0;
     fit();
-    const [w, h, sharp] = size, still = calm(), t = began ? (now - began) / PULLS_MS : 1, moving = t < 1 && !still;
-    if (!moving && began) { began = 0; from = to; stood = now; seen = []; if (own() && !named.width) paintName(named, w, h, sharp); }
+    const still = calm(), t = began ? (now - began) / PULLS_MS : 1, moving = t < 1 && !still;
+    if (!moving && began) { began = 0; from = to; stood = now; seen = []; fit(); }
+    if (!moving && own() && !named.width) paintName(named, ...size);
     if (moving || !seen.length || now - drew > 60) {
+      const [w, h, sharp] = size;
       drew = now;
-      const said = still ? 1 : moving ? 0 : eased((now - stood) / SAYS_MS), places = moving ? placesAt(from, to, t) : to, turned = own() && !moving && !still && named.width ? (along) => turnedAt(along, now - stood) : () => 0;
+      const said = still ? 1 : moving ? clamp(1 - t * 6) : eased((now - stood) / SAYS_MS), places = moving ? placesAt(from, to, t) : to, turned = own() && !moving && !still && named.width ? (along) => turnedAt(along, now - stood) : () => 0;
       const stateOf = (i) => { const p = places[i], along = ((p.x + p.w / 2) / w + (p.y + p.h / 2) / h) / 2; return `${still ? 'end' : momentOf(i, now, films[i].frames, to.length)} ${turned(along)} ${Boolean(films[i].strip)}`; };
       const next = moving ? [] : to.map((_, i) => stateOf(i));
       paintWall(g, { w, h, sharp, films, places, now, still, scratch, quick: moving, name: named.width ? named : null, turned, said, only: moving || !seen.length ? null : (i) => next[i] !== seen[i] });
@@ -235,19 +308,46 @@ export function startWall(wall, list) {
   /** Lights a price and has its films play; with none on the page, as where a card did not pay, three play and nothing is lit. */
   const show = (one = null) => {
     if (one === lit && count === reelsOf(one)) return;
+    forward(null);
     const t = began ? (performance.now() - began) / PULLS_MS : 1, here = t < 1 ? placesAt(from, to, t) : to;
     lit?.removeAttribute('data-lit');
     lit = one; one?.setAttribute('data-lit', '');
     count = reelsOf(one);
     fit();
     if (!size[0]) return;
-    from = here.length ? here.slice(0, Math.max(here.length, count)) : placesOf(count, size[0], size[1]);
-    to = placesOf(count, size[0], size[1]);
-    began = performance.now(); seen = [];
-    load(count).then(() => load(films.length));
+    to = standing(count); from = here.length ? here : to;
+    began = here.length ? performance.now() : 0; seen = []; stood = performance.now();
+    load(navigator.connection?.saveData ? count : films.length);
     if (!calm() && here.length) small.animate?.([{ transform: 'none' }, { transform: 'translateY(-14px)', offset: 0.35 }, { transform: 'none' }], { duration: 320, easing: 'ease-out' });
     wake(); face();
   };
+
+  // the film pointed at, or tapped, comes forward with its question, and plays from its start
+  let ahead = null, back = 0;
+  const p = front.getContext('2d');
+  const forward = (i) => {
+    const film = films[i], [w, h, sharp] = size, place = to[i];
+    const at = film?.strip && !began && !(own() && turnedAt(((place.x + place.w / 2) / w + (place.y + place.h / 2) / h) / 2, performance.now() - stood)) ? forwardOf(place, w, h, (wide) => captionOf(p, film.words, { w: wide, h })?.high ?? 0) : null;
+    if (i === ahead?.i || (!at && !ahead)) return;
+    front.hidden = !at;
+    ahead = at && { i, at, since: performance.now() };
+    if (!at) return;
+    front.width = Math.round(at.w * sharp); front.height = Math.round(at.h * sharp);
+    Object.assign(front.style, { left: `${at.x}px`, top: `${at.y}px`, width: `${at.w}px`, height: `${at.h}px` });
+    if (!calm()) front.animate?.([{ transform: `translate(${place.x + place.w / 2 - at.x - at.w / 2}px, ${place.y + place.h / 2 - at.y - at.h / 2}px) scale(${place.w / at.w})` }, { transform: 'none' }], { duration: 170, easing: 'ease-out' });
+    play();
+  };
+  const play = () => {
+    if (!ahead) return;
+    const { i, at, since } = ahead, gone = performance.now() - since;
+    p.imageSmoothingEnabled = false;
+    paintWall(p, { w: at.w, h: at.h, sharp: size[2], films: [films[i]], places: [{ x: 0, y: 0, w: at.w, h: at.h }], now: Math.min(gone, 4100), still: calm(), said: 1 });
+    if (!calm() && gone < 4200) setTimeout(play, 90);
+  };
+  const filmAt = ({ clientX, clientY }) => { const box = canvas.getBoundingClientRect(), x = clientX - box.left, y = clientY - box.top; return to.findIndex((at) => x >= at.x && x < at.x + at.w + GAP && y >= at.y && y < at.y + at.h + GAP); };
+  wall.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') forward(filmAt(e)); });
+  wall.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') forward(null); });
+  wall.addEventListener('click', (e) => { over(); const i = filmAt(e), again = i === ahead?.i && matchMedia('(hover: none)').matches; forward(again ? null : i); clearTimeout(back); if (matchMedia('(hover: none)').matches) back = setTimeout(forward, 6000, null); });
 
   // Reelie, on top of it: his eyes go where the mouse or a finger goes, and to the price that is lit once that is still
   const f = small.getContext('2d');
@@ -272,7 +372,7 @@ export function startWall(wall, list) {
   new IntersectionObserver(([{ isIntersecting }]) => { shown = isIntersecting; if (shown) wake(); }).observe(wall);
   document.addEventListener('visibilitychange', () => wake());
   onComfortChange(() => { seen = []; wake(); face(); });
-  document.fonts?.load(`20px ${FONT}`).then(() => { named.width = 0; if (own() && size[0]) paintName(named, ...size); seen = []; wake(); }, () => {});
+  document.fonts?.load(`20px ${FONT}`).then(() => { size = [0, 0, 1]; seen = []; wake(); }, () => {});
   const rest = () => { const all = sizes(); show(all[Math.min(1, all.length - 1)]); };
   if (calm()) rest(); else go(0);
   // the prices changed under it, as who is looking became known: what is lit is one of those there, and plays as many as it says now
