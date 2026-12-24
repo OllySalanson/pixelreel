@@ -1258,7 +1258,7 @@ describe('the website with the front door on', () => {
     const panel = (free) => /<dialog class="comfort account" id="account"[^>]*>/.exec(sitePage('home', 'https://reels.example', { door: { ...door, free }, values: { here: 'on' } }))[0];
     assert.match(panel({ most: 40, period: 'month' }), / data-offer="40 free reels every month\."/);
     // access hunt F3, 18 Dec 2026: the line was written before the panel opened, so a screen reader heard only "Free account, dialog"
-    assert.match(panel(null), / aria-labelledby="account-title" aria-describedby="account-says"/, 'and a screen reader says that line as it opens');
+    assert.match(panel(null), / aria-labelledby="account-title" aria-describedby="account-top"/, 'and a screen reader says that line as it opens');
     assert.doesNotMatch(panel(null), /data-offer/);
   });
 
@@ -1277,10 +1277,12 @@ describe('the website with the front door on', () => {
       addEventListener(type, handler) { handlers.set(`${id} ${type}`, handler); },
       focus() { globalThis.document.activeElement = this; }, select() {}, showModal() { this.open = true; }, scrollIntoView() { brought.push(id); },
       close() { this.open = false; handlers.get(`${id} close`)?.(); },
-      querySelector: () => element(`${id} button`)
+      querySelector: () => element(`${id} button`),
+      classList: { on: new Set(), toggle(name, is) { this.on[is ? 'add' : 'delete'](name); }, contains(name) { return this.on.has(name); } }, children: [], replaceChildren(...given) { this.children = given; }
     });
     const ids = [...html.matchAll(/ id="(account[a-z-]*)"/g)].map(([, id]) => id);
     const elements = new Map(ids.map((id) => [id, element(id)]));
+    elements.get('account-says').parentElement = elements.get('account-top');
     elements.get('account').dataset.offer = /data-offer="([^"]*)"/.exec(dialogTag)[1];
     const asked = [], fired = [], body = { id: 'body' };
     // the keys to the panel, in the bar and the menu, and what this device remembers of being signed in (`seen`)
@@ -1378,6 +1380,24 @@ describe('the website with the front door on', () => {
       } finally {
         page.put();
       }
+    }
+  });
+
+  // 24 Dec 2026: having pressed Get 80, people read "Then you can get 80 new films a month. No card." and wondered whether they had pressed the right key
+  it('says what they are signing in to buy, over the ways in, until the number is on its way', async () => {
+    const page = accountPage((path) => (path === '/account' ? Response.json({ signedIn: false }) : path === '/account/email' ? Response.json({ sent: true, to: 'jo@example.org' }) : Response.json({}, { status: 404 })));
+    const films = { cloneNode: () => 'the pictures' }, top = page.elements.get('account-top'), shown = () => [top.classList.contains('account-ticket'), ...top.children.map((one) => one.textContent ?? one)];
+    try {
+      globalThis.document.createElement = () => ({});
+      const front = startDoor(), said = 'Sign in first. Nothing is paid yet.';
+      front.signUp('', { said, to: { name: '80 new films a month, £6', films } });
+      assert.deepEqual(shown(), [true, '80 new films a month, £6', 'the pictures', said]);
+      front.signUp('', { said, to: { name: '300 new films a month, £9', films: null } });
+      assert.deepEqual(shown(), [true, '300 new films a month, £9', said], 'one with too many to draw has its words');
+      front.signUp(SIGN_UP_SAYS.more);
+      assert.deepEqual(shown(), [false, 'Sign in to make more: 5 free reels every month.'], 'nobody buying anything has none');
+    } finally {
+      page.put();
     }
   });
 

@@ -2111,6 +2111,14 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .account-buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 .account-says { margin: 0; max-width: none; font-weight: 700; color: var(--box-mark); overflow-wrap: anywhere; }   /* their address is in it: a long one held the panel wider than a small phone, with Close off the edge */
 .account-says:empty { display: none; }
+.account-top:not(.account-ticket) { display: contents; }
+/* what they are signing in to buy, carried with them from the plans page, its pictures too: in words alone they were not sure they had pressed the right key */
+.account-ticket { display: grid; gap: 0.5rem; margin: calc(var(--u) * 2); padding: 0.8rem 1rem 0.9rem; color: var(--cream); background: var(--night); box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep); }
+.account-ticket > p { margin: 0; max-width: none; line-height: 1.35; color: inherit; }
+.account-ticket > p:first-child { font-weight: 800; font-size: 1.25rem; }
+.account-ticket > .account-says { font-weight: 500; font-size: 1.125rem; }
+.account-ticket > svg { display: block; width: min(100%, 278px); height: auto; image-rendering: pixelated; }
+.account:has(.account-ticket) .join-no-card { display: none; }
 .account .account-form .account-says { padding-inline-start: 0.75rem; box-shadow: inset var(--u) 0 0 var(--red); }   /* what is wrong, beside the box it is typed in */
 /* The account's own page (/you: youHtml, service/member.mjs): their plan on a band of night, the way to more on it where there is
    more to buy, then a card each for their emails, reels and way in, side by side where there is room. The step before paying
