@@ -601,7 +601,7 @@ html[data-asked] .watch .reel-big { visibility: hidden; }   /* its poster was pr
 @media (hover: hover) { .reel-stop:hover { background: #2f5d8a; } }
 .reel-stop:disabled { opacity: 0.6; cursor: default; }
 .reel-stop[hidden], html:not([data-scripts]) .reel-stop { display: none; }
-html[data-scripts][data-made] #watch[data-state="writing"] .reel-stop[hidden] { display: block !important; visibility: hidden; }   /* its room: over the page's [hidden] */
+html[data-scripts][data-made] #watch[data-state="writing"] .reel:not(.is-full) .reel-stop[hidden] { display: block !important; visibility: hidden; }   /* its room: over the page's [hidden] */
 /* a finger drawn across the picture moves a scene (player.js): sideways is the reel's, up and down still moves the page */
 .reel canvas { touch-action: pan-y; }
 /* A press on the picture that pauses the reel, or plays it on, shows which in its middle for a moment (player.js,
@@ -658,8 +658,18 @@ html.reel-filling { overflow: hidden; }
   .reel.is-full .reel-words { font-size: max(1.375rem, min(4.44vh, 2.5vw)); line-height: 1.35; }
   .reel.is-full.all-words .reel-words { font-size: max(1.1875rem, min(3.1vh, 1.75vw)); }
 }
+/* half a phone's screen, with a map or a chat in the other half, has little height and little width: the picture gets what there is,
+   the words a line of the whole width, and the buttons one row under it. The words stood beside the buttons there, two by two, as on a
+   phone on its side: the picture was 115 pixels tall of 360, and 12 on the page its reel was made on (24 December 2026) */
+@media (max-height: 34rem) and (max-width: 34.99rem) {
+  .reel.is-full .reel-cap { padding: 0.4rem 1rem 0; }
+  .reel.is-full .reel-title, .reel.is-full .reel-time { display: none; }
+  .reel.is-full .reel-words { margin-top: 0; font-size: 1.0625rem; line-height: 1.35; }
+  .reel.is-full .reel-keys { padding: calc(var(--u) * 3) calc(var(--u) * 3) calc(var(--u) + max(calc(var(--u) * 3), env(safe-area-inset-bottom, 0px))); }
+  .reel.is-full .reel-keys button { min-height: 2.75rem; padding: 0.2rem 0.5rem; font-size: 0.9375rem; line-height: 1.15; }
+}
 /* a phone on its side has little height: the picture gets it, and the words go beside the buttons */
-@media (max-height: 34rem) and (orientation: landscape) {
+@media (max-height: 34rem) and (min-width: 35rem) and (orientation: landscape) {
   /* the words have at least 30 in every 100 of the width, and the keys go two by two where four do not fit what is left
      (pairKeys, player.js): in the biggest OpenDyslexic spaced widest, four in a row took 593 of 740 pixels and left the words
      106, out of which a word ran into Back, and the picture 184 x 103; 33 at 667 x 375 (round P11 on a phone, Maureen). With
@@ -1845,13 +1855,12 @@ html[data-made] .watch-pair:has(> .reel.is-waiting:not(.is-sorry)) > .mynotes:ha
 @media screen and (width < 62rem) { html[data-made]:not([data-short]) .watch-in:has(> .watch-pair > .reel.is-waiting:not(.is-sorry)):has(.mynotes-wait) > .watch-foot { display: none; } }
 /* And beside the last reel a device may make without an account (askHtml, service/joining.mjs; boot.js says it is), once there is
    something to play: joining, and the ways in to press, in place of the box, which could make nothing until they have joined */
-.mynotes-ask { display: none; }
+.mynotes-ask { display: none; grid-template-columns: minmax(0, 1fr); }   /* no wider than its box, however large the reader's letters: "3 free reels every mont" (24 December 2026) */
 html[data-made][data-last]:not([data-account="in"]) .watch-pair:has(> .reel:not(.is-waiting)) > .mynotes > .mynotes-ask { display: grid; align-content: start; gap: 0.6rem; }
 html[data-made][data-last]:not([data-account="in"]) .watch-pair:has(> .reel:not(.is-waiting)) > .mynotes:has(> .mynotes-ask) > :not(.mynotes-ask) { display: none; }
 .mynotes-ask-says { margin: 0; max-width: none; font-size: 1.375rem; font-weight: 800; }
 .mynotes-ask-says:empty { display: none; }
 .mynotes-ask .btn.join-way { width: auto; gap: 0.7rem; padding-inline: 0.8rem; }
-.mynotes-ask .join-way > span { white-space: nowrap; }
 .mynotes-ask .join-way > .px { flex: none; width: 1.5rem; height: auto; }
 .mynotes-ask .join-small { margin: 0; }
 @media (min-width: 62rem) {
