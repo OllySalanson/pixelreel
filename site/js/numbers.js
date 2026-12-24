@@ -54,6 +54,12 @@ export function lastingSays({ people: who, payments, taken }, paying) {
   return `${people(paying)} ${paying === 1 ? 'pays' : 'pay'} now. So far each payer has paid ${moneySays(Math.round(taken / who))}, in ${times} ${times === '1' ? 'payment' : 'payments'}.`;
 }
 
+/** How many of the day's emails have gone, and the most that did in a day before it. `mails` and `days` are Numbers.show's. */
+export function mailsSays({ most, days: each }, days) {
+  const before = each.slice(0, -1), busiest = Math.max(...before);
+  return `${manySays(each.at(-1))} of today's ${most} emails ${each.at(-1) === 1 ? 'has' : 'have'} gone.${busiest ? ` The busiest day was ${daySays(days[before.lastIndexOf(busiest)])}, with ${manySays(busiest)}.` : ''}`;
+}
+
 /** Whether those who joined made a reel the week after, in a line: of every week that can be told of. `weeks` are Numbers.show's. */
 export function weeksSays(weeks) {
   const told = weeks.filter(({ after: [next] }) => typeof next === 'number'), joined = told.reduce((all, one) => all + one.joined, 0), back = told.reduce((all, one) => all + one.after[0], 0), share = back && shareSays(back, joined);
@@ -88,9 +94,9 @@ export function startNumbers({ ask = () => fetch('/owner/numbers', { cache: 'no-
   const make = (tag, given = {}, ...parts) => { const one = Object.assign(document.createElement(tag), given); one.append(...parts); return one; };
   let got = null, asked = 0;
 
-  /** A line of the last 30 days, a bar each, those being looked at in ink. */
-  const line = (id, values, many, says = manySays) => {
-    const most = Math.max(1, ...values);
+  /** A line of the last 30 days, a bar each, those being looked at in ink; `full` is what a whole one stands for, else the most there was. */
+  const line = (id, values, many, says = manySays, full = 1) => {
+    const most = Math.max(full, ...values);
     $(`line-${id}`)?.replaceChildren(...values.map((value, i) => {
       const bar = make('i', { title: `${daySays(got.days[i])}: ${says(value)}`, className: i >= values.length - many ? 'on' : '' });
       bar.style.setProperty('--tall', String(value > 0 ? Math.max(0.08, value / most) : 0));
@@ -147,6 +153,8 @@ export function startNumbers({ ask = () => fetch('/owner/numbers', { cache: 'no-
     $('lasting-says').textContent = lastingSays(got.worth, got.paying);
     table('owner-months', got.months.map(({ month, taken, fresh, stopped, failed }) => [inShort(`${month}-01`, { month: 'short' }), moneySays(taken), fresh, stopped, failed]));
     table('owner-why', got.why.map(({ name, many: n }) => [name, n]));
+    $('mails-says').textContent = mailsSays(got.mails, got.days);
+    line('mails', got.mails.days, got.days.length, manySays, got.mails.most);
     most('from', range.from, 'Nobody new yet.');
     most('topics', range.topics, 'No reels yet.');
     most('failed', range.failed, 'Nothing.');

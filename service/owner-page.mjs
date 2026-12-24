@@ -2,6 +2,7 @@
 // are told of, and how. Its script (site/js/owner.js) puts in what they chose, and joins this phone or computer. `picture(name, scale)` is spriteSvg of an everyday
 // icon, as member.mjs is given it.
 import { EVENING, KINDS } from './owner.mjs';
+import { MAILS_A_DAY, MAILS_NEAR } from './accounts.mjs';
 import { GAP_MOST } from './numbers.mjs';
 
 const WHEN = { each: 'Each time', day: 'Once a day', off: 'Off' };
@@ -87,6 +88,12 @@ export const numbersHtml = () => `<p class="account-says" id="numbers-lost" role
       ${tableHtml('owner-months', ['Month', 'Money in', 'New', 'Stopped', 'Card failed'])}
       ${tableHtml('owner-why', ['Why they stopped', 'People'])}
       <p class="you-small">Before Stripe's fees. Money you give back is not taken off.</p>
+    </section>
+    <section class="you-card owner-mails" aria-labelledby="owner-mails-title">
+      <h2 id="owner-mails-title">Are there enough emails?</h2>
+      <p class="owner-answer" id="mails-says"></p>
+      <span class="owner-line" id="line-mails" aria-hidden="true"></span>
+      <p class="you-small">The last ${GAP_MOST} days. Emails that come to you count too. Once ${MAILS_A_DAY} have gone, new people can only join with Google until the next day. You get an alert at ${MAILS_NEAR.join(' and at ')}: if those come often, it is time for the bigger email plan.</p>
     </section>
     <p class="you-small" id="numbers-small"></p>
     </div>`;

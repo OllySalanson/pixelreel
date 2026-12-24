@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { createDecipheriv, createECDH, createHmac, randomBytes } from 'node:crypto';
 import { after, before, describe, it } from 'node:test';
-import { emailOf } from '../service/accounts.mjs';
+import { emailOf, MailBudget } from '../service/accounts.mjs';
 import { CHECK_TITLE, entryOf, isOurs, madeOf } from '../service/daybook.mjs';
 import { MemoryDb } from '../service/db.mjs';
 import { Door, doorSettings } from '../service/door.mjs';
@@ -72,6 +72,19 @@ describe('what the owner is told', () => {
     // by email only what needs them, to begin with, but for the welcome and thanks that go to whoever they are for
     assert.deepEqual(emails.filter(({ to }) => to === OWNER).map(({ subject }) => subject), ['Three quarters of the day\'s money is spent']);
     assert.doesNotMatch(JSON.stringify(alerts), /jo@|Something|typed/);
+  });
+
+  it('is told as the day\'s emails run out, and by email too, though most emails have stopped', async () => {
+    const { owner, alerts, emails, db } = await owned();
+    const near = new MailBudget({ db, now: () => owner.numbers.now(), near: (many) => owner.mails(many) });
+    owner.post.budget = near;
+    for (let i = 0; i < 90; i++) await near.take('sign-in');
+    await settle(); await settle();
+    assert.deepEqual(alerts, [
+      ['60 of today\'s 100 emails have gone', 'Once they all have, new people can only join with Google, until tomorrow.'],
+      ['90 of today\'s 100 emails have gone', 'Soon new people can only join with Google, until tomorrow. If this comes often, it is time for the bigger email plan.']
+    ]);
+    assert.equal(emails.filter(({ to }) => to === OWNER).length, 2);
   });
 
   it('leaves out what is the site\'s own, and the owner\'s', async () => {

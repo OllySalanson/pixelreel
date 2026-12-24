@@ -12,7 +12,7 @@ import { quietOf } from '../service/site.mjs';
 import { CAME, fromOf, gapOf, linkOf, startCame } from '../site/js/came.js';
 import { count, countJoined, countPaid, mention, onCounted, OURS } from '../site/js/count.js';
 import { MINE } from '../site/js/mine.js';
-import { lastingSays, moneySays, sentSays, sentWay, shareSays, shopSays, startNumbers, usedSays, wayOf, waysSays, weeksSays } from '../site/js/numbers.js';
+import { lastingSays, mailsSays, moneySays, sentSays, sentWay, shareSays, shopSays, startNumbers, usedSays, wayOf, waysSays, weeksSays } from '../site/js/numbers.js';
 import { onPage, settle } from './small-page.js';
 
 const DAY = 24 * 3600_000, NOON = Date.parse('2027-02-14T12:00:00Z'), dayOf = (at) => new Date(at).toISOString().slice(0, 10);
@@ -146,6 +146,15 @@ describe('who came', () => {
     assert.deepEqual([worth, why], [{ people: 3, payments: 5, taken: 2100 }, [{ name: 'I have what I needed', many: 2 }, { name: 'It costs too much', many: 1 }]]);
     assert.deepEqual([lastingSays(worth, 1), lastingSays({ people: 2, payments: 2, taken: 600 }, 2), lastingSays({ people: 0, payments: 0, taken: 0 }, 0)],
       ['1 person pays now. So far each payer has paid £7.00, in 1.7 payments.', '2 people pay now. So far each payer has paid £3.00, in 1 payment.', 'Nobody has paid yet.']);
+  });
+
+  it('says how many of the day\'s emails have gone, and the most in a day before it', async () => {
+    const { numbers, db } = counted();
+    await db.create(`days/${dayOf(NOON)}`, { mails: 23 }); await db.create(`days/${dayOf(NOON - 3 * DAY)}`, { mails: 71, spent: 5 });
+    const { mails, days } = await numbers.show();
+    assert.deepEqual([mails.most, mails.days.length, mails.days.slice(-4)], [100, 30, [71, 0, 0, 23]]);
+    assert.equal(mailsSays(mails, days), '23 of today\'s 100 emails have gone. The busiest day was 11 February, with 71.');
+    assert.equal(mailsSays({ most: 100, days: [0, 1] }, days), '1 of today\'s 100 emails has gone.');
   });
 
   it('takes only what it knows, and has a brake for one connection and for everybody', async () => {

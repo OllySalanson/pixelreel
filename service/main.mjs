@@ -207,7 +207,7 @@ else if (resendKey || mailFrom) log(`Message in a Bottle sends no email: ${resen
 if (bottle.key || bottle.reader) log(`Message in a Bottle is on${bottle.reader ? '' : ', but only the owner can read the notes: PIXELREEL_BOTTLE_READER is not set'}, ${bottle.mail ? 'sending email through Resend' : 'keeping its emails in the outbox'}`);
 // where the front door is on, every email counts against Resend's free day (MailBudget), and sign-in links come first: the
 // rest may use 60 of the 100, so at least 40 are always left for people signing in
-const mailBudget = doorSet ? new MailBudget({ db: doorDb, log }) : null;
+const mailBudget = doorSet ? new MailBudget({ db: doorDb, near: (many) => owner?.mails(many), log }) : null;
 if (mailBudget && bottle.mail) bottle.mail = mailBudget.wrap(bottle.mail, 'other');
 if (bottle.mail && replyTo && !owner) tellOwner = (subject, text) => during('the owner being told', bottle.mail({ to: replyTo, subject, text }));
 // The day's summary for the admin (service/daybook.mjs): a page at /day for whoever holds the admin
@@ -278,7 +278,7 @@ if (doorSet && writer) {
 let hello = null;
 try {
   const set = helloSettings(process.env, baseUrl);
-  if (set) hello = createHello({ ...set, counters: (name) => tally.counter(name, DAY), counted: async () => { await mailBudget?.take('other'); }, during, log });
+  if (set) hello = createHello({ ...set, counters: (name) => tally.counter(name, DAY), counted: async () => { await mailBudget?.arrived(); }, during, log });
   if (hello) log(`what is written to ${set.address} is passed on, at most ${HELLO_MOST.day} a day`);
 } catch (err) {
   log(`what is written to hello@ is not passed on: ${err.message}`);

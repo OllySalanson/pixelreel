@@ -1987,7 +1987,7 @@ dialog { color: var(--ink); }
 html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cream); --box-mark: var(--gold); --box-well: var(--night); --box-lit: var(--dusk); }
 .account .comfort-in { gap: 1rem; }
 .account-ways { display: grid; gap: 1rem; }
-:is(.account-ways, .account-form, .account-check, .account-companies, .account-joining)[hidden] { display: none; }
+:is(.account-ways, .account-form, .account-check, .account-companies, .account-joining, .join-or)[hidden] { display: none; }
 #account-title:focus { outline: none; }   /* only for a screen reader to begin at */
 .account-companies { display: grid; gap: 0.35rem; }
 .btn.join-way { --bg: #ffffff; --lip: #c9c4a3; --fg: #1f1f1f; justify-content: flex-start; gap: min(0.9rem, 4.3cqi); min-height: 3.25rem; padding-inline: min(1.1rem, 5.3cqi); margin-bottom: calc(var(--u) * 2.5); font-size: min(1.125rem, 8cqi); text-align: left; }   /* Microsoft on one line, however big the letters and small the phone */

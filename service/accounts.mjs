@@ -71,7 +71,7 @@ export const didYouMean = (right) => `Did you mean ${right}?`;
  * What follows EMAIL_SAYS.fromHere and .full, where no email will be sent today: to Google's button, only where there is one
  * (launch hunt F8, 23 Dec 2026: the 101st to sign up on a day was sent to a button that was not there), else to the next day.
  */
-export const noMoreToday = (said, company) => `${said} ${company ? `Continue with ${company}.` : 'Come back tomorrow.'}`;
+export const noMoreToday = (said, company) => `${said} ${company ? `Continue with ${company}, or come back tomorrow.` : 'Come back tomorrow.'}`;
 
 /** What the box says when an address cannot be used: one label each (door.js shows them). */
 export const EMAIL_SAYS = {
@@ -80,8 +80,8 @@ export const EMAIL_SAYS = {
   nowhere: 'That address cannot get email.',
   often: 'Sent already. Wait a minute.',
   many: 'Too many emails to that address today.',
-  fromHere: 'Too many sign-in emails from here today.',
-  full: 'No more sign-in emails today.',
+  fromHere: 'Sign-in emails from here have run out for today.',
+  full: 'Sign-in emails have run out for today.',
   number: 'That number is not right.',
   gone: 'That link has run out. Send another.',
   numberGone: 'That number has run out. Send another.',
@@ -574,6 +574,9 @@ export function cookiesOf(req) {
 /** A Set-Cookie line: only the site's own pages can read or send it (HttpOnly, SameSite=Lax), kept for `days` (0 takes it away). */
 export const cookieLine = (name, value, { days, secure = true, path = '/' }) => `${name}=${encodeURIComponent(value)}; Path=${path}; Max-Age=${Math.round(days * 86400)}; HttpOnly; SameSite=Lax${secure ? '; Secure' : ''}`;
 
+/** How many emails Resend's free plan sends in a UTC day, those that arrive counted too, and how many of them have gone when the site's owner is told (MailBudget's `near`). */
+export const MAILS_A_DAY = 100, MAILS_NEAR = [60, 90];
+
 /** How much of a day's emails may have gone before each kind stops: what matters most goes on longest, and signing in to the last, but for the many who ask from one connection (`crowd`, EMAILS_ALWAYS in door.mjs). */
 const ROOM = { 'sign-in': 1, money: 0.95, welcome: 0.8, crowd: 0.6, other: 0.6 };
 
@@ -582,11 +585,12 @@ const ROOM = { 'sign-in': 1, money: 0.95, welcome: 0.8, crowd: 0.6, other: 0.6 }
  * Resend's free plan counts them: at most `perDay` (100) in a UTC day. Each kind may go only while fewer than its part of them
  * have (ROOM): so on a busy day the news and notes stop first, then welcomes, then those about money, and the last are kept
  * for signing in, which nobody can do without. take(kind) counts one and says if it may go. Each day's are kept in `db`
- * (days/<day>: mails), so a restart does not forget them.
+ * (days/<day>: mails), so a restart does not forget them. `near(many)` is told as a day first reaches each of MAILS_NEAR, once a
+ * day by whichever copy of the service marks it first; of two reached at once, only the last.
  */
 export class MailBudget {
-  constructor({ db = null, perDay = 100, now = () => Date.now(), log = () => {} }) {
-    Object.assign(this, { db, perDay, now, log });
+  constructor({ db = null, perDay = MAILS_A_DAY, near = () => {}, now = () => Date.now(), log = () => {} }) {
+    Object.assign(this, { db, perDay, near, now, log });
     this.days = new Map();
   }
 
@@ -608,9 +612,43 @@ export class MailBudget {
   async take(kind = 'other') {
     const { day, counts } = await this.#today();
     if (counts.mails >= this.perDay * ROOM[kind]) return false;
-    counts.mails++;
-    await this.db?.add(`days/${day}`, { mails: 1 }).catch((err) => this.log(`door: the day's emails could not be counted in the database: ${err.message}`));
+    await this.#add(day, counts, 1);
     return { day, kind };
+  }
+
+  /** Counts one email that arrived, which Resend counts as it does one sent, however many have gone. */
+  async arrived() {
+    const { day, counts } = await this.#today();
+    await this.#add(day, counts, 1);
+  }
+
+  /** `by` more of `day`'s emails, whose count so far is `counts`: what every copy of the service has counted, where the database says so. */
+  async #add(day, counts, by) {
+    counts.mails += by;
+    try {
+      const all = await this.db?.add(`days/${day}`, { mails: by });
+      if (all?.mails > counts.mails) counts.mails = all.mails;
+    } catch (err) { this.log(`door: the day's emails could not be counted in the database: ${err.message}`); }
+    this.#tellNear(day, counts).catch((err) => this.log(`door: that the day's emails are running out could not be told: ${err.message}`));
+  }
+
+  async #tellNear(day, counts) {
+    const many = MAILS_NEAR.findLast((one) => counts.mails >= one);
+    if (!many || counts.told >= many) return;
+    counts.told = many;
+    // marked by adding one, so of any that mark it at once only one is told it came to one
+    const marked = await this.db?.add(`days/${day}`, { [`mails_${many}`]: 1 });
+    if (!(marked?.[`mails_${many}`] > 1)) await this.near(many);
+  }
+
+  /**
+   * What becomes of the one take() counted (`taken`) once its mail() has thrown `err`: one surely not sent is taken back, and where
+   * Resend says the day's emails have all gone, though fewer were counted here, they have, for everybody who asks after.
+   */
+  async refused(taken, err) {
+    if (!err?.full) { if (err?.unsent) await this.giveBack(taken); return; }
+    const { day, counts } = await this.#today();
+    if (counts.mails < this.perDay) await this.#add(day, counts, this.perDay - counts.mails);
   }
 
   /**
@@ -644,24 +682,29 @@ export const MAIL_MS = 10_000;
  * `key` of the account whose sending domain `from` is on: each is given up on after `ms`, and
  * carries an Idempotency-Key made from it, so Resend never sends the same email twice. What it throws says whether the
  * email surely did not go (`unsent`: Resend answered, and not with a yes), or may have (no answer, a line that dropped, or
- * a gateway that gave up waiting on Resend: MAYBE_TAKEN), when its number and link must stay good, as it may yet arrive.
+ * a gateway that gave up waiting on Resend: MAYBE_TAKEN), when its number and link must stay good, as it may yet arrive; and
+ * whether the emails of the day, or the month, have all gone (`full`), by Resend's own count.
  * Resend's own faults (500) are taken as not sent: an hour of them counted as sent would leave a school no email.
  */
 export function signInSender({ key, from, fetch = globalThis.fetch, ms = MAIL_MS }) {
   return async ({ to, subject, text, html, headers }) => {
     const body = JSON.stringify({ from, to: [to], subject, text, ...(html ? { html } : {}), ...(headers ? { headers } : {}) });
-    let answered = null;
+    let answered = null, full = false;
     try {
       const res = await fetch('https://api.resend.com/emails', {
         method: 'POST', body, signal: AbortSignal.timeout(ms),
         headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json', 'idempotency-key': createHash('sha256').update(body).digest('base64url') }
       });
       answered = res.status;
-      if (!res.ok) throw new Error(`Resend would not send it: ${res.status} ${(await res.text().catch(() => '')).slice(0, 300)}`);   // never its subject, which may have the number in it
+      if (!res.ok) {
+        const why = await res.text().catch(() => '');
+        full = answered === 429 && /"(daily|monthly)_quota_exceeded"/.test(why);
+        throw new Error(`Resend would not send it: ${res.status} ${why.slice(0, 300)}`);   // never its subject, which may have the number in it
+      }
       return { id: (await res.json().catch(() => null))?.id ?? null };
     } catch (err) {
       const said = err?.name === 'TimeoutError' || err?.cause?.name === 'TimeoutError' ? `Resend did not answer in ${ms / 1000} s` : err?.message ?? String(err);
-      throw Object.assign(new Error(said, { cause: err }), { unsent: answered !== null && !MAYBE_TAKEN.includes(answered) });
+      throw Object.assign(new Error(said, { cause: err }), { unsent: answered !== null && !MAYBE_TAKEN.includes(answered), full });
     }
   };
 }

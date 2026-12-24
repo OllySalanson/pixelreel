@@ -137,7 +137,7 @@ export class Post {
       await this.mail({ to, ...message });
       return true;
     } catch (err) {
-      if (taken && err.unsent) await this.budget.giveBack(taken).catch(() => {});
+      if (taken) await this.budget.refused(taken, err).catch(() => {});
       this.log(`post: ${what} could not be sent: ${err.message}`);
       return false;
     }
@@ -191,9 +191,9 @@ export class Post {
     return this.#send(to, this.letters.news({ ...given, stops: 'nobody' }), 'other', 'a trial of something new');
   }
 
-  /** To the site's owner, at `to`: what they asked to be told (`given`, what letters.owner says). */
-  owner(to, given) {
-    return this.#send(to, this.letters.owner(given), 'other', 'what the owner asked to be told');
+  /** To the site's owner, at `to`: what they asked to be told (`given`, what letters.owner says). What needs them (`now`) goes on while most emails have stopped, as it may be of that. */
+  owner(to, given, { now = false } = {}) {
+    return this.#send(to, this.letters.owner(given), now ? 'money' : 'other', 'what the owner asked to be told');
   }
 
   /** Whoever pays had stopped, and started again (Till.keep): no email, as the page said so as they pressed. */

@@ -2429,7 +2429,9 @@ address can use up everybody's day; one email address is sent three an hour and 
 email is given up on after ten seconds and carries an Idempotency-Key (`signInSender`): one Resend refused (any answer but
 a yes, bar a gateway that gave up waiting) counts against nothing, while one that may have gone (no answer, a dropped
 line) keeps its number and link, and the panel says to send another if no email comes (`MAYBE_SENT_SAYS`). Once the day's emails
-have gone, or a connection's, the panel sends people to a company's button only where there is one, else to come back tomorrow (`noMoreToday`).
+have gone, or a connection's, the panel shows a company's button alone, with nothing under it that cannot work, only where there is one, else says to come
+back tomorrow (`noMoreToday`, `instead`). So it does where Resend itself says the day's have gone (`daily_quota_exceeded`), though fewer were counted here. Those
+that arrive count too (`arrived`), and the site's owner is told as a day first reaches 60, and 90 (`MAILS_NEAR`).
 
 **Signing in with a company** (`service/ways.mjs`, with Google's own part in `service/google.mjs`; its button is on the panel
 only where its settings are, `Door.page`'s `ways`). Each is a trip to the company and back in a signed cookie, finished only in
@@ -2762,6 +2764,7 @@ watched their reel, made an account, paid), with the step most stop at marked; a
   with the money in, who was new, who stopped (one who closed their account while they paid is one; one who started again is taken off) and whose card did not pay (`lasting`).
   Under it, why: once somebody has stopped, and only then, the account page asks one question with five answers to press (`WHY`, `#till-why`). Nothing waits on it, it is there only
   for somebody whose answer is counted, and the answer goes alone, with nothing of who pressed it.
+- **Are there enough emails?** How many of the day's 100 have gone, the busiest day before it, and a line of the last 30 days, a whole bar being all 100 (`days/<day>`'s `mails`).
 - **Of fewer than thirty people no share is said**, only how many (`ENOUGH`, `site/js/numbers.js`).
 - **It has a brake**: a connection may tell of 60 things in an hour, and everybody of 20,000 in a day (`TOLD_HOUR`, `TOLD_DAY`). Past that nothing is counted.
 - Google Analytics' own figures are not on it: reading them needs a key of its own, and its people are not only people.

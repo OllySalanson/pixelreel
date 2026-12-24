@@ -10,7 +10,7 @@
 //
 // Only people: a page opened is counted apart (`opened`) from one where somebody moved, scrolled, pressed or stayed ten seconds
 // (`came`). Google Analytics had 162 "people" in 28 days, 124 of them from the United States for 3 seconds each (24 Dec 2026).
-import { AGAIN, weekOf } from './accounts.mjs';
+import { AGAIN, MAILS_A_DAY, weekOf } from './accounts.mjs';
 import { entriesFor, isOurs, topicsOf } from './daybook.mjs';
 import { Rounds } from './db.mjs';
 import { asItIs } from './keep-awake.mjs';
@@ -182,13 +182,14 @@ export class Numbers {
 
   /**
    * What the page shows: { days, since, unread, accounts, paying, ranges, lines }: `days` the last 30, the oldest first, `since` the first day people were
-   * counted, `months`, `worth` and `why` how the money lasts (lasting), `weeks` whether those who joined in each of the last weeks came back (again), `each` the reels of 30 days by whoever made them, free and paying, `unread` how many days' reels could not be read just now, how many accounts there are and how many pay now, `ranges` each number for 1, 7 and 30 days (rangeOf), and `lines` some of them for each day.
+   * counted, `mails` how many emails went and came on each day, of the `most` there may be, `months`, `worth` and `why` how the money lasts (lasting), `weeks` whether those who joined in each of the last weeks came back (again), `each` the reels of 30 days by whoever made them, free and paying, `unread` how many days' reels could not be read just now, how many accounts there are and how many pay now, `ranges` each number for 1, 7 and 30 days (rangeOf), and `lines` some of them for each day.
    */
   async show() {
     const now = this.now(), days = Array.from({ length: GAP_MOST }, (nothing, i) => dayAt(now - (GAP_MOST - 1 - i) * DAY));
-    const [counted, spent, accounts, { books, unread }, linked] = await Promise.all([
+    const [counted, spent, mails, accounts, { books, unread }, linked] = await Promise.all([
       this.db.having('numbers', 'day', null).then((all) => new Map(all.map(({ id, data }) => [id, data]))),
       this.db.having('days', 'spent').then((all) => new Map(all.map(({ id, data }) => [id, data.spent / 100]))),
+      this.db.having('days', 'mails').then((all) => new Map(all.map(({ id, data }) => [id, data.mails]))),
       this.db.having('accounts', 'joined', ['to', 'closed', 'pay', 'from', 'sent', 'link', 'again', 'uncounted']).then((all) => all.filter(({ id, data }) => id !== this.ours && !data.to && !data.closed)),
       this.#books(days),
       Promise.all(days.map((day) => this.#links(day)))
@@ -200,6 +201,7 @@ export class Numbers {
     return {
       days, since: [...counted.keys()].sort()[0] ?? null, unread, accounts: accounts.length, paying,
       ...lasting(counted),
+      mails: { most: MAILS_A_DAY, days: days.map((day) => mails.get(day) ?? 0) },
       weeks: again(accounts.map(({ data }) => data), counted, dayAt(now)),
       each: Object.fromEntries(['free', 'payer'].map((kind) => [kind, { people: stepped(each, kind), reels: sum(each.map((one) => one.counted[`${kind}_reels`] ?? 0)) }])),
       ranges: Object.fromEntries([1, 7, GAP_MOST].map((many) => [many, rangeOf(each, many)])),

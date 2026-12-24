@@ -9,7 +9,7 @@
 // Off unless PIXELREEL_OWNER is the owner's address, behind the front door (main.mjs). Only that account opens the page, and
 // everybody else is given the page any address that leads nowhere gives. What is told, and to which devices, is in the front
 // door's database under owner/: nothing here is about a visitor.
-import { accountIdOf, emailOf } from './accounts.mjs';
+import { accountIdOf, emailOf, MAILS_A_DAY, MAILS_NEAR } from './accounts.mjs';
 import { dayOf, entriesFor, isOurs, summaryLines, summaryOf } from './daybook.mjs';
 import { Rounds } from './db.mjs';
 import { asItIs } from './keep-awake.mjs';
@@ -219,6 +219,13 @@ export class Owner {
     });
   }
 
+  /** `many` of the day's emails have gone (MailBudget's `near`). */
+  mails(many) {
+    return this.trouble(`${many} of today's ${MAILS_A_DAY} emails have gone`, many < MAILS_NEAR.at(-1)
+      ? 'Once they all have, new people can only join with Google, until tomorrow.'
+      : 'Soon new people can only join with Google, until tomorrow. If this comes often, it is time for the bigger email plan.');
+  }
+
   /** What the site needs its owner for: the day's money nearly spent, or a plan to put right by hand (money.mjs, till.mjs). */
   trouble(title, body) {
     return this.#tell('trouble', async () => () => ({ title: title.replace(/^Pixel Reel: /, '').replace(/^./, (ch) => ch.toUpperCase()), body }));
@@ -343,7 +350,7 @@ export class Owner {
         const mailed = parts.filter(({ kind }) => set.kinds[kind].email);
         if (!mailed.length) continue;
         const { title, body } = alertSays(mailed, how, this.now());
-        await this.post?.owner(this.to, { title, lines: [body, ...(how === 'day' && mailed.some(({ kind }) => kind === 'reels') ? await this.#summary(from, to) : [])].filter(Boolean) });
+        await this.post?.owner(this.to, { title, lines: [body, ...(how === 'day' && mailed.some(({ kind }) => kind === 'reels') ? await this.#summary(from, to) : [])].filter(Boolean) }, { now: mailed.some(({ kind }) => kind === 'trouble') });
       } catch (err) {
         this.log(`owner: ${parts.map(({ kind }) => KINDS[kind].name.toLowerCase()).join(', ')} could not be told: ${err.message}`);
       }

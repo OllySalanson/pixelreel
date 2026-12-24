@@ -582,9 +582,10 @@ export class Door {
     json(res, 200, { company: account.via, to: account.email }, { 'set-cookie': this.pending.cookie({ company: account.via, id: account.id }) });
   }
 
-  /** What an email that cannot be sent today says to do instead: the first company's button, where there is one. */
-  get #instead() {
-    return COMPANIES[[...this.ways.keys()][0]] ?? '';
+  /** Somebody whose sign-in email there is no room for today, as `said` has it: sent on to the first company's button, where there is one (`instead`, its way), which the panel then shows alone. */
+  #noRoom(said) {
+    const [instead = null] = this.ways.keys();
+    return Object.assign(new AccountError(noMoreToday(said, COMPANIES[instead])), { instead });
   }
 
   /** Sends a sign-in email, once the robot check is passed and the address is one an account may have. */
@@ -600,12 +601,12 @@ export class Door {
       if (!(await mailable(email.domain, this.resolve ? { resolve: this.resolve } : {}))) throw new AccountError(EMAIL_SAYS.nowhere);
       // a connection's limit says so, not that the address has had too many (outside hunt, 18 Dec 2026)
       const asked = this.emailsBy.count(caller), kind = asked < EMAILS_ALWAYS ? 'sign-in' : 'crowd';
-      if (asked >= EMAILS_PER_CONNECTION) throw new AccountError(noMoreToday(EMAIL_SAYS.fromHere, this.#instead));
+      if (asked >= EMAILS_PER_CONNECTION) throw this.#noRoom(EMAIL_SAYS.fromHere);
       const { code, number } = await this.signIns.ask(email);
       const taken = await this.budget.take(kind);
       if (!taken) {
         await this.signIns.unask(email);
-        throw new AccountError(noMoreToday(kind === 'crowd' ? EMAIL_SAYS.fromHere : EMAIL_SAYS.full, this.#instead));
+        throw this.#noRoom(kind === 'crowd' ? EMAIL_SAYS.fromHere : EMAIL_SAYS.full);
       }
       const counted = this.emailsBy.add(caller);
       try {
@@ -623,8 +624,9 @@ export class Door {
         // surely not sent: nothing of it counts, the day's emails, the connection's and the address's
         this.log(`door: a sign-in email could not be sent: ${err.message}`);
         this.emailsBy.remove(counted);
-        await this.budget.giveBack(taken);
+        await this.budget.refused(taken, err);
         await this.signIns.unask(email);
+        if (err.full) throw this.#noRoom(EMAIL_SAYS.full);
         json(res, 503, { error: DOOR_LOST_SAYS });
         return;
       }
@@ -633,7 +635,7 @@ export class Door {
       // sent a moment ago: its number is waited for, so the page asks for it (tabs hunt F3, 18 Dec 2026: a tab reloaded
       // while the visitor read the email had nowhere to type it, and asking again only said to wait)
       if (meant && [didYouMean(meant), EMAIL_SAYS.throwaway, EMAIL_SAYS.nowhere].includes(err.message)) { json(res, 422, { error: didYouMean(meant), meant }); return; }
-      json(res, 422, { error: err.message, ...(err.message === EMAIL_SAYS.often && email ? { sent: true, to: email.to } : {}) });
+      json(res, 422, { error: err.message, ...(err.message === EMAIL_SAYS.often && email ? { sent: true, to: email.to } : {}), ...(err.instead ? { instead: err.instead } : {}) });
       return;
     }
     json(res, 200, { sent: true, to: email.to });
