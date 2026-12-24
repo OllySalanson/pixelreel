@@ -1355,7 +1355,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   const clipOn = (file, more) => { clipping = clipping.then(() => clip(file, more)); return clipping; };   // one after another: a second page waits for the first
   filer.addEventListener('click', () => files.click());
   files.addEventListener('change', () => {
-    const chosen = givenFrom({ files: [...files.files] });
+    const chosen = givenFrom({ files: [...files.files], getData: () => '' });
     files.value = '';   // so the same file can be chosen again
     if (chosen) clipOn(chosen.file, chosen);
   });

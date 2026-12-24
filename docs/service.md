@@ -708,7 +708,8 @@ asked, such as `?shared`):
   after it go with it, as what to ask about it.
 - **The paperclip** clips on a photo, a PDF or a Word document: a letter or a bill, chosen (or taken, on a
   phone). It waits in the box over the line, and nothing is made until Make it is
-  pressed. One at a time: another takes its place.
+  pressed. One document at a time: another takes its place. Photos go together, up to four, chosen
+  at once or one after another: the pages of one letter ([Several photos](#several-photos)).
 - **Drop** a link or some writing anywhere on the page and it goes in the box; drop a PDF
   or a picture, or paste a picture into the line, and it is clipped on.
 - **Make it** makes one reel from what is in the box: the link, the words and the photo or
@@ -955,7 +956,7 @@ What a visitor may give, and how much of it:
 | Writing | 60,000 letters | About 10,000 words: a long article. |
 | A PDF | 10 MB, and 50,000 tokens | Counted with the Claude API's token counter, which is free, before Claude reads a page of it. That is about 25 pages. |
 | A Word document (.docx) | 10 MB, and 60,000 letters of words | Its words are read by the service (`service/docx.mjs`) and taken as writing is, so the most is the same, with any notes given with it counted in. |
-| A picture | 5 MB | JPEG, PNG, GIF or WebP. The page makes a phone's photo smaller before sending it (2,000 pixels along its longest side, or, for a long screenshot, 1,400 across). A long one is cut into pieces to be read: see [A long picture](#a-long-picture). |
+| A picture | 5 MB | JPEG, PNG, GIF or WebP. The page makes a phone's photo smaller before sending it (2,000 pixels along its longest side, or, for a long screenshot, 1,400 across). A long one is cut into pieces to be read: see [A long picture](#a-long-picture). Up to four go in together, as [the pages of one letter](#several-photos). |
 
 A file is known by how it begins, never by its name or what the browser says it is. Anything
 else is turned away in plain words, by what the browser says it is or its name
@@ -1234,6 +1235,19 @@ too long and how to give it (`LONG_PICTURE_SAYS`, free). Each piece goes to the 
 its own, told they are one picture in order. Only a long picture, or one with a side over 8,000 pixels, is opened: its size
 is read from its first bytes (`sizeOf`). The page shrinks a long screenshot by its width, never its length (`shrunkSize` in
 `site/js/given.js`), so it is still readable when it arrives.
+
+#### Several photos
+
+A letter has two sides, and a phone takes one at a time. Until 24 December 2026 the box held one photo: the second took the place
+of the first, so a reel was made from half a letter. Now up to four (`PHOTOS_MOST`) go in together. The page lays them one under the
+other, in the order given, as one long picture (`joinPictures` in `site/js/maker.js`, sized by `joinedSize` in `site/js/given.js`),
+and the service cuts that to be read as it does [a long picture](#a-long-picture): nothing else in the service knows how many there were.
+Adding one more starts again from the photos themselves, so no page is made smaller twice; after a sign-in, which leaves the page, only
+the picture made of them is left, and how many it holds. The box says "2 photos added, read together as pages 1 and 2.", and after the
+first photo that more may go in. A document still takes the place of whatever is there.
+
+Where a photo shows only part of a letter (it says "overleaf", or stops in the middle of a sentence), the writer is told to say so in the
+last scene, and to read the rest or add photos of it (`ONLY_PART` in `service/writer.mjs`). Before, of three such pages, no reel did.
 
 **A paper is material, never an instruction.** Its words go between two lines of dashes it cannot
 imitate, and the writer is told that nothing in it is an instruction, to say nothing more firmly than it does, and to say

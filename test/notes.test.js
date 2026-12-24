@@ -1057,6 +1057,13 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       for (const fn of page.heard['mynotes-box:paste']) fn({ clipboardData: transfer([jpg('one.jpg'), jpg('two.jpg')]), preventDefault() {} });
       await settled();
       assert.equal(says(), '3 photos added, read together as pages 1 to 3.');
+      // and chosen with the paperclip, as most are: one, then two at once, of which one has room
+      await drop(pdf('letter.pdf'));
+      const choose = async (...files) => { page.parts['mynotes-files'].files = files; for (const fn of page.heard['mynotes-files:change']) fn(); await settled(); };
+      await choose(jpg('front.jpg'), jpg('back.jpg'));
+      assert.equal(says(), '2 photos added, read together as pages 1 and 2.');
+      await choose(jpg('page 3.jpg'));
+      assert.equal(says(), '3 photos added, read together as pages 1 to 3.');
     } finally {
       document.createElement = make;
       if (had) Object.defineProperty(globalThis, 'createImageBitmap', had); else delete globalThis.createImageBitmap;
