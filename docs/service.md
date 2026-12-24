@@ -2986,9 +2986,11 @@ long sofa, whose seats are what is free (or what they have now) and each plan at
 them asked plays with its question under it, one of our own reels (`service/wall.mjs`), thrown there by Reelie. Point at one, tap them or come to their key, and as many
 come out as their price is for, true to the number, and pile up on everybody; press one of those and it plays big. Whoever has no price to press
 is asleep: all but the one who pays, while a card has not paid, and all but the cat where nothing is sold. Whatever there is to say (`plans-says`) Reelie says, in the place of the screen. With less
-movement asked for, nothing moves and everything is there. Then, in the place of all that, two leaves off a calendar (`payingSays`): what is
+movement asked for, nothing moves and everything is there. Press a key and a ticket tears off out of it (`site/js/ticket.js`), in the words of the seat it is the
+front of, and lands at the head of what comes next: the way in, or the step before paying. That is there and can be pressed while the ticket is still in the air. In the
+place of the sofa, then, that ticket and two leaves off a calendar (`payingSays`): what is
 taken today and what is taken next, then how to stop in big words of its own (everybody asks that first, and in a paragraph nobody
-found it), and how to have it back, all before Pay; under Pay, that the card is given to Stripe, and who sells. Somebody not signed in is asked to first, and goes on with the plan they chose; an address nobody has checked is checked
+found it), and how to have it back, all before Pay; under Pay, who sells, and nothing else. Somebody moving up from one plan to another is told so in words too ("From 40 to 100 reels a month"), under the ticket, which has only what they are moving to. Somebody not signed in is asked to first, and goes on with the plan they chose; an address nobody has checked is checked
 first, and `start` refuses it until it is. Every Get more now, and Get more reels, leads there, by a link, never by a panel that opens
 itself, and so do Prices at the foot of every page and the question of what it costs on How it works. Where nobody can have a new reel made just
 now, with the day's money spent or while none can be written, the step says so by Pay (`Door.noneNow`, `NONE_SAYS` in `site/js/till.js`). Paid, they land on the home
