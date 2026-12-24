@@ -48,11 +48,11 @@ export function slipElement(slip, className) {
 }
 
 /**
- * Where the slip stands: 'box', in the box beside the player, level with the words, in room that is empty there; 'words', under them, where the
- * page is short and they are beside the picture, or there is no box; 'under', coming out of the player's foot, on anything narrower: over its keys
- * there it put Play under the foot of a phone's screen.
+ * Where the slip stands: 'box', in the box beside the player, level with the words, in room that is empty there; or 'words', under them, where the page is
+ * short and they are beside the picture, on anything narrower, and where there is no box. Coming out of the player's foot on a phone, under its keys, it
+ * was left for one that is seen without scrolling by 7 of 8 (24 Dec 2026), so it stands over them, and gives them back the room it takes (site.css).
  */
-export const slipPlace = ({ wide, short, box }) => (!wide ? 'under' : short || !box ? 'words' : 'box');
+export const slipPlace = ({ wide, short, box }) => (wide && !short && box ? 'box' : 'words');
 
 /**
  * Shows reel `id`'s slips beside its `player` as each scene is, and hands them to the scenes under it (sheet.js, by `player.slips`). take(slips) is told
@@ -71,10 +71,11 @@ export function startSlips({ player, id, tab = tabStorage(), box = document.getE
     if (slips) holder.style.setProperty('--level', `${root.offsetHeight - cap.offsetTop}px`);   // beside the player, it begins where the words do
     const at = slips ? slipPlace({ wide: wide.matches, short: document.documentElement.dataset.short !== undefined, box: Boolean(box && !box.hidden) }) : null;
     if (at === (holder.isConnected ? holder.dataset.at : null)) return;
+    root.classList.toggle('has-slips', at === 'words');
     if (!at) { holder.remove(); return; }
     holder.dataset.at = at;
-    if (at === 'box') box.append(holder);
-    else (at === 'words' ? root.querySelector('.reel-words') : root).after(holder);
+    if (at === 'box') box.append(holder); else root.querySelector('.reel-words').after(holder);
+    player.fitScreen();
   };
   const draw = () => {
     player.slips = slips;

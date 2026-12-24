@@ -135,11 +135,9 @@ describe('the slip on the page', () => {
     assert.equal([...Array(device.length)].some((nothing, i) => device.getItem(device.key(i)).includes('penalty')), false);
   });
 
-  it('stands where there is room for it, never over the keys of a phone', () => {
-    assert.equal(slipPlace({ wide: false, short: false, box: true }), 'under');
+  it('stands beside the words: in the box where it is beside the player, else under them', () => {
     assert.equal(slipPlace({ wide: true, short: false, box: true }), 'box');
-    assert.equal(slipPlace({ wide: true, short: true, box: true }), 'words');
-    assert.equal(slipPlace({ wide: true, short: false, box: false }), 'words');
+    for (const at of [{ wide: false, short: false, box: true }, { wide: true, short: true, box: true }, { wide: true, short: false, box: false }]) assert.equal(slipPlace(at), 'words');
   });
 
   it('is woken for whoever made the reel alone, and is plain words in the scenes under it', () => {
