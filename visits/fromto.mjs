@@ -7,7 +7,7 @@ const draw = (way) => {
   const [one, two] = document.querySelectorAll('#till-days > li'), title = document.getElementById('till-title'), sure = document.getElementById('till-sure-says'), small = (li) => li.lastElementChild;
   const css = document.createElement('style'); css.textContent = 'html:not([data-paper=night]) .top .top-make{--bg:#fff!important;--fg:var(--ink)!important;--lip:var(--edge)!important}'; document.head.append(css);
   if (way === 'line') { const p = document.createElement('p'); p.textContent = 'In place of your 20 for £2 a month.'; p.style.cssText = 'margin:0 0 .25rem;font-size:1.25rem;font-weight:700'; title.after(p); small(one).textContent = '£6, less what is left of your £2'; small(two).textContent = '80 more. No £2 as well.'; sure.textContent = 'Yes, move me up: £4 today, then £6 a month'; return; }
-  title.textContent = 'From 20 to 80 new reels a month'; small(one).textContent = '£6, less what is left of your £2'; small(two).textContent = '80 more';
+  title.textContent = 'From 20 to 80 reels a month'; small(one).textContent = '£6, less what is left of your £2'; small(two).textContent = '80 more';
   const big = two.querySelector('strong, b') ?? two.children[1], old = document.createElement('s'); old.textContent = '£2'; old.style.cssText = 'font-size:.62em;font-weight:700;opacity:.7;margin-right:.35em;text-decoration-thickness:.12em'; big.prepend(old);
 };
 const jobs = Object.keys(SIZES).flatMap((size) => ['today', 'line', 'fromto'].map((way) => [size, way]));
