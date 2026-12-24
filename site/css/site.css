@@ -2524,6 +2524,7 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .sheet-line { display: block !important; min-height: 0; padding: 0; }   /* a scene's words are a button to whoever made the reel (line.js), and words on their paper too */
   .sheet-line .reel-pencil { display: none; }
   .sheet-line span { text-decoration: none; }
+  .sheet-slip { display: none; }   /* the letter's own lines are for whoever made the reel (slip.js), and the paper goes to others; and they made two sheets of a reel that is "On one page" */
   .watch-pair { display: none !important; }   /* the frame round the player and the notes, with nothing left in it */
   :root:root { --paper: #fff; --tint: #fff; --card: #fff; --ink: #000; --ink-soft: #222; --line: #000; color-scheme: light; }
   html { font-size: calc(75% * var(--size)); }   /* the reader's own size on paper too: at the biggest letters a reel's sheet printed as small as anyone's (round 147) */

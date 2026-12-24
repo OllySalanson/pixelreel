@@ -1991,7 +1991,7 @@ sentence of it that says so, with the sum, the day or the number marked (`servic
 - **Nothing of it is kept.** The words are held in the service's memory while the reel is made and for a minute after it is handed over (`Reels.letter`), and never in the store, as the privacy page
   says. The page keeps the slips in its own tab (`TAB_WORDS_AT.slip`), so they go with it, or in a day.
 - It is "Your letter says" over a letter and "What it says" over anything else (`isLetter`). A line changed by whoever made the reel loses its slip. On a computer it stands in the box beside the
-  player, level with the words, where nothing was; on a phone under the words, over the keys, which stay on the first screen. It is in the scenes under the reel too, and on their paper.
+  player, level with the words, where nothing was; on a phone under the words, over the keys, which stay on the first screen. It is in the scenes under the reel too, but not on their paper, which others see and which stays one sheet.
 - A photo has no slip, as its words are only ever read by the writer.
 
 ### Hearing what is said

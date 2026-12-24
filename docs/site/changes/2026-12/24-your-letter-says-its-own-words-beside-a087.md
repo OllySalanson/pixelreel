@@ -4,7 +4,7 @@
   and nobody could see where the £100 came from without finding the letter again.
 - The line is cut out of the letter by plain rules and never written, so it costs nothing, holds nothing up, and cannot be made up. A sum that is not in the letter gets no slip.
 - It is for whoever made the reel, and nobody they send it to. We keep none of it: it stays in that tab, and goes with it.
-- On a computer it stands in the box beside the player, where nothing was. On a phone it is under the words. It is under each scene on the page below too, and on the paper that prints.
+- On a computer it stands in the box beside the player, where nothing was. On a phone it is under the words. It is under each scene on the page below too, but not on the paper that prints, which others see and which stays one sheet.
 
 | A penalty from the tax office, on a computer and on a phone: before, then now |
 | --- |

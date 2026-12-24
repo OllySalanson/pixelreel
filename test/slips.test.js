@@ -151,6 +151,7 @@ describe('the slip on the page', () => {
     const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
     assert.match(read('site/js/watch.js'), /const slips = own\?\.key \? startSlips\(\{ player, id \}\) : null;/);
     assert.match(read('site/js/sheet.js'), /slipElement\(slip, 'sheet-slip'\)/);
+    assert.match(read('site/css/site.css'), /\n@media print \{(?:(?!\n\}).|\n(?!\}))*\n {2}\.sheet-slip \{ display: none; \}/, 'and is not on the paper, which others see');
     assert.match(read('site/js/slip.js'), /holder\.setAttribute\('aria-hidden', 'true'\);/);
   });
 
