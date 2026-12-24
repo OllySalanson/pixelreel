@@ -255,7 +255,8 @@ describe('your reels, kept on this device', () => {
     assert.equal(await deleteMine(storage, reel, { ask: async () => { throw new TypeError('offline'); } }), 'unreached');
     assert.equal(readMine(storage).length, 1, 'it is still there, so it is still listed');
     assert.equal(await deleteMine(storage, reel, { ask: answering(200) }), 'deleted');
-    assert.deepEqual(asked.at(-1), [`/r/${id(1)}`, { method: 'DELETE', headers: { 'x-reel-key': 'key-one' } }]);
+    const [at, { signal, ...how }] = asked.at(-1);
+    assert.deepEqual([at, how, signal.aborted], [`/r/${id(1)}`, { method: 'DELETE', headers: { 'x-reel-key': 'key-one' } }, false], 'and only so long (ANSWER_MS)');
     assert.deepEqual(readMine(storage), []);
     rememberMine(storage, { id: id(2), title: 'Gone', key: 'k' }, Date.now());
     assert.equal(await deleteMine(storage, readMine(storage)[0], { ask: answering(404) }), 'gone');

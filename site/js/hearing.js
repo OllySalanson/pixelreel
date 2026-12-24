@@ -6,6 +6,7 @@
 // they keep up with the speaker as well as the service
 // can. Only the Listener and downsample() are needed by Node, which tests them; the rest runs
 // in a page.
+import { reach } from './older.js';
 
 /** Samples a second the service takes: mono, 16-bit. */
 export const RATE = 16_000;
@@ -150,10 +151,10 @@ export class Listener {
     return this.busy;
   }
 
-  /** The words of `piece`, asked for again where the service was too busy for it. */
+  /** The words of `piece`, asked for again where the service was too busy for it; not where its answer never came (`late`), as they have waited long enough. */
   async hear(piece) {
     for (const ms of this.again) {
-      try { return await this.send(piece); } catch { await new Promise((ok) => { setTimeout(ok, ms); }); }
+      try { return await this.send(piece); } catch (err) { if (err?.late) throw err; await new Promise((ok) => { setTimeout(ok, ms); }); }
     }
     return this.send(piece);
   }
@@ -223,9 +224,10 @@ export async function recordForService({ onText, onLost = () => {}, endpoint = '
   const listener = new Listener({
     onText,
     send: async (pcm) => {
-      const res = await fetch(endpoint, { method: 'POST', headers: { 'content-type': 'application/octet-stream' }, body: pcm });
-      if (!res.ok) throw new Error('not heard');
-      return (await res.json()).text ?? '';
+      // a piece that never comes back is one not heard, and the box says so: somebody who had finished speaking was left before "One moment." (24 Dec 2026)
+      const { ok, answer } = await reach(endpoint, { method: 'POST', headers: { 'content-type': 'application/octet-stream' }, body: pcm });
+      if (!ok || !answer) throw new Error('not heard');
+      return answer.text ?? '';
     }
   });
   const node = new AudioWorkletNode(context, 'pixelreel-hear');
