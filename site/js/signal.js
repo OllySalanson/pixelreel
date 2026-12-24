@@ -14,7 +14,7 @@ const GREYS = ['#10182b', '#1b2740', '#2c3a57', '#4b5a78', '#7e8ba3', '#c9cfd6']
 const GOLDS = ['#7a5a16', '#ffcb4d', '#ffe9a6'], RISE = [0, 1, 2, 1, 0];
 /** How much of an old telly's fuzz was the glow of the Big Bang: about one speck in every hundred. */
 export const GLOW = 0.01;
-const LIVES = 3.2, TOLD = 4.5, SAYS = ['This one is 13.8 billion years old', 'So is this one', 'And this one'];
+const LIVES = 3.2, TOLD = 4.5, QUIET = 3, SAYS = ['This one is 13.8 billion years old', 'So is this one', 'And this one'];
 
 /**
  * What is on the screen `t` seconds in: a place in GREYS or GOLDS for each of its cells. Each grey speck changes twice a second or so, and
@@ -38,7 +38,7 @@ export function fuzz(t) {
   return { cells, told };
 }
 
-/** An old set, its aerial up, with the fuzz on it (fuzz), `t` seconds in, on the kit `px`. Round it the page shows through: on `dark` paper a dark aerial could not be seen. */
+/** An old set, its aerial up, with the fuzz on it (fuzz), `t` seconds in, on the kit `px`; for its first QUIET it says only that there is no signal, as that is what somebody sent here has to know. Round it the page shows through: on `dark` paper a dark aerial could not be seen. */
 export function telly(t, px, dark = false) {
   const box = (colour, x, y, w, h) => px.rect(colour, x * CELL, y * CELL, w * CELL, h * CELL);
   const LINE = '#141b2d', AERIAL = dark ? '#c9cfd6' : LINE, WOOD = '#a4683f', LIT = '#c98f56', SHADE = '#7a4a2c', CREAM = '#f3e6cf';
@@ -62,6 +62,7 @@ export function telly(t, px, dark = false) {
     box(LINE, 86 + turned[0], y + turned[1], 1, 3);
   }
   for (let y = 42; y < 51; y += 2) box(SHADE, 83, y, 17, 1);
+  if (t < QUIET) return;
   // the speck that is spoken of, in a ring, and what is said of it
   const x = SCREEN.x + told.x, y = SCREEN.y + told.y;
   box(GREYS[0], x - 1, y - 1, 3, 3); box(GOLDS[1], x, y, 1, 1);
@@ -79,8 +80,8 @@ export function startSignal() {
     fitCanvas(canvas);
     g.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
     g.imageSmoothingEnabled = false;
-    const t = calm() ? 0 : (now - born) / 1000;
-    if (canvas.dataset.signal === 'fuzz') { g.clearRect(0, 0, W, H); telly(t, px, document.documentElement.dataset.paper === 'night'); } else noSignal(t, px);
+    const fuzzy = canvas.dataset.signal === 'fuzz', t = calm() ? (fuzzy ? QUIET : 0) : (now - born) / 1000;
+    if (fuzzy) { g.clearRect(0, 0, W, H); telly(t, px, document.documentElement.dataset.paper === 'night'); } else noSignal(t, px);
   };
   const frame = (now) => {
     if (calm() || document.hidden) { ticking = false; paint(now); return; }
