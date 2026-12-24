@@ -539,7 +539,6 @@ export function startMine() {
   // Rename and Delete stand under every reel once they are asked for, and until they are done with
   edit?.addEventListener('click', () => {
     const on = block.toggleAttribute('data-edit');
-    edit.setAttribute('aria-pressed', String(on));
     edit.textContent = on ? 'Done' : 'Edit';
   });
   findBox?.addEventListener('input', () => narrow(true));
