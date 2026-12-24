@@ -5,7 +5,7 @@ import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { changedSettings, settingsOf } from '../scripts/deploy.mjs';
+import { askGitHub, changedSettings, settingsOf } from '../scripts/deploy.mjs';
 import { main as rollback, numberOf, tooOld } from '../scripts/rollback.mjs';
 import { keptNote, liveCheck, openPage, steady, wwwFault } from '../scripts/live-check.mjs';
 import { createService, properHome } from '../service/server.mjs';
@@ -24,6 +24,38 @@ const service = ({ env = [], version = '582.0.0', memory = '4Gi' } = {}) => ({
       }
     }
   }
+});
+
+describe('asking GitHub whether main is green', () => {
+  /** GitHub's command line, turned away `times` times with `stderr` before it answers; and what was waited and said. */
+  const asked = async (times, stderr) => {
+    const waits = [], said = []; let asks = 0;
+    const ask = () => { asks++; if (asks <= times) throw Object.assign(new Error('Command failed: gh api'), { stderr }); return 'answered\n'; };
+    const answer = await askGitHub(['api', 'x'], { ask, wait: async (ms) => { waits.push(ms); }, say: (line) => said.push(line) }).catch((err) => err);
+    return { answer, asks, waited: waits.reduce((a, b) => a + b, 0), said };
+  };
+  const AWAY = 'gh: API rate limit exceeded for user ID 1. If you reach out to GitHub Support for help, please include the request ID A:1 (HTTP 403)';
+
+  it('asks again once a minute while GitHub turns us away, says so once, and goes on as it answers', async () => {
+    assert.deepEqual(await asked(0, AWAY), { answer: 'answered', asks: 1, waited: 0, said: [] });
+    const later = await asked(7, AWAY);
+    assert.equal(later.answer, 'answered');
+    assert.equal(later.waited, 7 * 60_000);
+    assert.equal(later.said.length, 1);
+    for (const lost of ['error connecting to api.github.com', 'gh: Bad Gateway (HTTP 502)', 'read tcp: i/o timeout', 'connection reset by peer']) assert.equal((await asked(1, lost)).answer, 'answered', lost);
+  });
+  it('gives up after 15 minutes', async () => {
+    const { answer, waited } = await asked(1000, AWAY);
+    assert.match(answer.stderr, /rate limit/);
+    assert.equal(waited, 15 * 60_000);
+  });
+  it('asks only once where asking again can change nothing', async () => {
+    for (const no of ['gh: Not Found (HTTP 404)', 'gh: Resource not accessible by integration (HTTP 403)', 'To get started with GitHub CLI, please run:  gh auth login']) {
+      const { answer, asks } = await asked(1000, no);
+      assert.equal(answer.stderr, no);
+      assert.equal(asks, 1, no);
+    }
+  });
 });
 
 describe('deploying keeps every setting', () => {

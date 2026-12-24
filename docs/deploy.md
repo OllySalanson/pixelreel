@@ -138,7 +138,8 @@ npm run deploy                      # or: npm run deploy -- --update-env-vars X=
 wrong:
 
 1. The checkout must be clean and exactly `origin/main`, and main's CI (`test`) must have
-   passed on that commit (it waits up to 20 minutes for CI still running). An unmerged or red
+   passed on that commit (it waits up to 20 minutes for CI still running, and up to 15 while
+   GitHub turns us away for asking too often). An unmerged or red
    commit is never deployed.
 2. It waits for any other build of the service to finish, so two deploys never overlap.
 3. It starts building the site's image ("The image, in two", below). While that builds it backs up
