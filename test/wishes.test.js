@@ -8,9 +8,12 @@ const wish = (...notes) => wishIn({ kind: 'notes', notes }, { languages, narrato
 
 describe('a wish typed in the box', () => {
   it('that cannot be met is said on the reel\'s page, in words of its own', async () => {
-    const { CANNOT_SAYS } = await import('../site/js/watch.js');
-    for (const cannot of ['language', 'voice']) assert.match(CANNOT_SAYS[cannot] ?? '', /^We cannot .*you asked for/, cannot);
-    assert.equal(CANNOT_SAYS.logo, undefined, 'the page comes with that one');
+    const { cannotSays } = await import('../site/js/watch.js');
+    for (const cannot of ['language', 'voice']) assert.match(cannotSays(cannot) ?? '', /^We cannot .*you asked for/, cannot);
+    assert.equal(cannotSays('logo'), null, 'the page comes with that one');
+    const how = cannotSays('german');
+    assert.equal(how, 'For this reel in German, type "in German please" in the box on this page.');
+    assert.deepEqual(wish('in German please'), { language: 'german' }, 'and that does it');
   });
 
   it('for a language is one the reel is made in', () => {
@@ -33,9 +36,16 @@ describe('a wish typed in the box', () => {
   it('is not read into what they were sent, which is in a language they may not know', () => {
     // each would have been explained in the very language they could not read, or been told that it could not be
     for (const note of ['My letter is in French, please explain it', 'I got a letter in German please tell me what to do', 'The form is in Spanish please', 'My son is moving to a school where lessons are in French. Please explain what that means for him',
-      'My son is moving to a school where lessons are in French please explain it to him', 'Can you explain my letter in Polish please', 'Explain this letter in German', 'please explain this email from the bank in Italian', 'Explain the instructions on this form in Dutch please', 'I was sent a contract, in French', 'I saw a video in French about pizza', 'Why is this video in French'])
+      'My son is moving to a school where lessons are in French please explain it to him', 'I was sent a contract, in French', 'I saw a video in French about pizza', 'Why is this video in French'])
       assert.deepEqual(wish(note), {}, note);
     for (const note of ['Explain my letter, in French please', 'My letter is long. Explain it in French please', 'Explain this in French', 'I want a reel in French about pizza', 'make me a short video in French about tides', 'A reel in French: tides', 'Can I have this in French?']) assert.deepEqual(wish(note), { language: 'french' }, note);
+  });
+
+  it('that can be read both ways is made in English, and the page says how to have the other', () => {
+    // a letter that is in German, or a letter explained in German: nobody can tell, and silence is what was wrong
+    for (const note of ['Explain this letter in German', 'can you explain my letter in German please', 'please explain this email from the bank in German']) assert.deepEqual(wish(note), { perhaps: 'german' }, note);
+    assert.deepEqual(wish('Can you explain my letter in Polish please'), { cannot: 'language' });
+    assert.deepEqual(wish('Explain this letter in English please'), {}, 'which it will be');
   });
 
   it('is not read into help with a language, which a film in that language is no help with', () => {

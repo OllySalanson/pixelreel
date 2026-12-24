@@ -1837,6 +1837,8 @@ describe('make it right here, over HTTP', () => {
     assert.deepEqual(await box('Explain mortgages in Welsh'), { language: null, narrator: null, spoken: null, cannot: 'language' });
     assert.deepEqual(await box('Explain mortgages, read by a man'), { language: null, narrator: null, spoken: null, cannot: 'voice' });
     assert.deepEqual(await box('How do I say hello in French?'), { language: null, narrator: null, spoken: null, cannot: undefined }, 'about French, in English');
+    assert.deepEqual(await box('Explain this letter in French'), { language: null, narrator: null, spoken: null, cannot: 'french' }, 'a letter in French, or a reel in French: its page says how to have the other');
+    assert.equal((await box('Explain this letter in French', { 'accept-language': 'fr' })).cannot, undefined, 'it is in French already');
     // and so does the reel that follows one
     const { id } = await outcome(await give('application/json', JSON.stringify({ notes: ['Explain mortgages'] })));
     const next = await give('application/json', JSON.stringify({ next: id, notes: ['Now in Spanish please'] }));
