@@ -45,7 +45,9 @@ privacy policy. If you give a link, Pixel Reel or Anthropic opens the page. That
 who you are.
 
 - **[Anthropic](https://www.anthropic.com/legal/privacy)** runs Claude, the AI that writes and
-  checks reels. It also says whether a question sounds like somebody in trouble, so that who
+  checks reels. It never trains an AI on what Pixel Reel sends it, and deletes it
+  [within 30 days](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data),
+  unless it breaks Anthropic's rules or the law says to keep it. Claude also says whether a question sounds like somebody in trouble, so that who
   to ring can come first. That is kept only with your reel. If you ask about something in the
   news, a few words may go to the search company it uses.
 {{writers}}{{voice}}{{doorwho}}- **[Google Cloud](https://cloud.google.com/terms/cloud-privacy-notice)** runs the computers
