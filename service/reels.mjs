@@ -159,6 +159,11 @@ const ownFilm = (status) => (status?.tall ? 'upright' : 'video');
 /** The logo at the end of a reel that has an ending of its maker's own (`end` in its status, ending.mjs): never part of a copy kept for anybody else. */
 export const LOGO = 'end.png';
 
+/** What a reel's own picture for a link is kept as, and what it was kept as until 24 Dec 2026, when it was another picture: nobody is shown that one again, and a build older than this one draws its own. */
+const CARD = 'link.png', OLD_CARD = 'card.png', CARDS = [CARD, OLD_CARD];
+/** How many pictures of reels still being recorded are kept to hand, so that a crowd sent one has it drawn once. */
+const EARLY_KEPT = 20;
+
 /**
  * True if a reel played from kept copy `copy` (`{ from, voice }` in its status) plays `name` from it, where it has none of its own:
  * any of a reel's files the copy has; but where `voice` is false, as for the copy's scenes read afresh by another, none of its voice;
@@ -167,9 +172,9 @@ export const LOGO = 'end.png';
  * not its picture for a link; and where a line of it was `changed` by whoever made this one, none of those, which say the old one.
  */
 const fromCopy = (copy, name) => typeof copy?.from === 'string' && name !== READING && name !== HANDED && !FILM_MARKS.includes(name) && (copy.voice === true || !(name.startsWith('audio/') || FILM_FILES.includes(name))) &&
-  !(copy.film === false && name === FILMS.video.file) && !(copy.upright !== true && name === FILMS.upright.file) && !(copy.card === false && name === 'card.png') && !(copy.changed && SAYS_IT_ALL.includes(name));
+  !(copy.film === false && name === FILMS.video.file) && !(copy.upright !== true && name === FILMS.upright.file) && !(copy.card === false && CARDS.includes(name)) && !(copy.changed && SAYS_IT_ALL.includes(name));
 /** What of a reel is drawn from every one of its lines: made afresh once one is changed (change()). */
-const SAYS_IT_ALL = [...FILM_FILES, 'card.png'];
+const SAYS_IT_ALL = [...FILM_FILES, ...CARDS];
 /** Beside a reel whose maker has changed a line of it: what each line changed said and showed before, and its recording, to put it back with (change()). */
 const LINES = 'lines.json';
 /** How many of them are kept: more than anybody changes at a sitting. */
@@ -392,10 +397,16 @@ export const SPEECHIFY_NARRATORS = Object.keys(NARRATORS).filter((narrator) => N
 /** A language's name, or a narrator's, as it is written in a sentence: french is French, anna is Anna. */
 export const languageName = (language) => language[0].toUpperCase() + language.slice(1);
 
-/** Draws a reel's own picture for link previews, from its reel.json, parsed. Resolves to a PNG. */
-export async function drawPicture(raw) {
+/** Draws a reel's own picture for link previews, from its reel.json, parsed, and `about` it (drawCard in card.mjs). Resolves to a PNG. */
+export async function drawPicture(raw, about = {}) {
   const { drawCard } = await import('./card.mjs');
-  return drawCard(raw);
+  return drawCard(raw, about);
+}
+
+/** How many seconds the reel in reel.json `raw` lasts, with its recordings (`manifest`). */
+export function lengthOf(raw, manifest) {
+  const clipFor = clipLookup(manifest);
+  return Math.round(timeline(reelFromData(raw).scenes.map((scene) => narrationMs(scene, clipFor(scene)))).total / 1000);
 }
 
 /** How big a reel's MP4 is drawn: four times the picture's size, the caption under it (1280 x 1080). */
@@ -648,6 +659,7 @@ export class Reels {
     // back (put()). It knows of those deleted through this copy of the service alone: during a deploy another is at work as
     // well, and what that puts back is taken away as its job ends (afterDeleted) and once it has gone (wake). Ids are never used twice.
     this.removed = new Set();
+    this.earlyCards = new Map();   // the pictures of reels still being recorded (card)
     // how many seconds each of the last few reels waited for its first line once its voice began: what the wait says
     // before a reel has a line of its own to go by (firstLineIn)
     this.firstLines = [];
@@ -971,7 +983,7 @@ export class Reels {
     await this.card(id);   // its picture for a link, drawn now if nobody has asked for it yet
     const copied = new Map();
     for (const [name, key] of await this.files(id, status)) {
-      if (name === 'status.json' || name === OWNER || name === NOTES || name === LOGO || name === LINES || FILM_KINDS.some((kind) => name === FILMS[kind].file && (status[kind] !== 'ready' || status.end))) continue;   // a video that ends with somebody's own name is theirs
+      if (name === 'status.json' || name === OWNER || name === NOTES || name === LOGO || name === LINES || name === OLD_CARD || FILM_KINDS.some((kind) => name === FILMS[kind].file && (status[kind] !== 'ready' || status.end))) continue;   // a video that ends with somebody's own name is theirs
       const bytes = await this.store.get(key);
       if (!bytes) continue;
       await this.store.put(`${to}/${name}`, bytes);
@@ -1083,7 +1095,7 @@ export class Reels {
   async #playedFrom(from, raw, has, end) {
     const drawn = this.drawnMark(raw), films = {};
     for (const [kind, { file, mark }] of Object.entries(FILMS)) films[kind] = !end && has(file) && (drawn === null || String(await this.store.get(`${from}/${mark}`)) === drawn);
-    return { copy: { ...(end || (has(FILMS.video.file) && !films.video) ? { film: false } : {}), ...(films.upright ? { upright: true } : {}), ...(drawn === null ? {} : { card: false }) }, films };
+    return { copy: { ...(end || (has(FILMS.video.file) && !films.video) ? { film: false } : {}), ...(films.upright ? { upright: true } : {}) }, films };
   }
 
   /**
@@ -1797,19 +1809,24 @@ export class Reels {
 
   /**
    * A reel's own picture for a link sent in a message, as a PNG: drawn the first time it is
-   * asked for, which can be before the voice is recorded, and kept with the reel. Null if
-   * there is no such reel, or its picture cannot be drawn.
+   * asked for and kept with the reel. A link can be sent before its voice is recorded: then nobody knows how long it lasts, so it is
+   * drawn without that, and not kept. It is drawn from the reel as it was written, whose things are what it shows, and not from the big
+   * pictures of its drawn answer (answers.mjs). Null if there is no such reel, or its picture cannot be drawn.
    */
   async card(id) {
     const status = await this.status(id);
     if (!status || status.state === 'writing') return null;   // nothing to draw until it is written
-    const kept = await this.file(id, 'card.png', status);
+    const kept = await this.file(id, CARD, status);
     if (kept) return kept;
-    const raw = await this.reel(id);
+    const ready = status.state === 'ready';
+    if (!ready && this.earlyCards.has(id)) return this.earlyCards.get(id);
+    const raw = await this.written(id);
     if (!raw) return null;   // one that could not be written has nothing to draw either
     try {
-      const png = Buffer.from(await this.picture(raw));
-      await this.put(id, 'card.png', png);   // not if it was deleted meanwhile
+      const png = Buffer.from(await this.picture(raw, { seconds: ready ? status.seconds : null, bank: this.bank?.committed }));
+      if (ready) await this.put(id, CARD, png);   // not if it was deleted meanwhile
+      else this.earlyCards.set(id, png);
+      if (ready || this.earlyCards.size > EARLY_KEPT) this.earlyCards.delete(ready ? id : this.earlyCards.keys().next().value);
       return png;
     } catch (err) {
       this.log(`${id}: its picture could not be drawn: ${err.stack ?? err}`);
@@ -2421,7 +2438,7 @@ export class Reels {
   async checkOut(id) {
     const dir = await mkdtemp(join(tmpdir(), 'pixelreel-job-'));
     for (const [name, key] of await this.files(id)) {
-      if (name === 'status.json' || FILM_FILES.includes(name) || name === 'card.png' || name === OWNER) continue;
+      if (name === 'status.json' || FILM_FILES.includes(name) || CARDS.includes(name) || name === OWNER) continue;
       await mkdir(join(dir, name, '..'), { recursive: true });
       // its words as they are read (reel()): mended where they need it, for the video to play what the page does
       const raw = name === 'reel.json' ? await this.reel(id) : null;
