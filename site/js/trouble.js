@@ -181,7 +181,15 @@ const CARED_BY_KIN = [
 /** Somebody who looks after them, and what else they do. "The lady who looks after me pinches me" is how a child says it, so of whoever typed it only beside a sign that they are old or ill. */
 const LOOKED_AFTER = has('(?:looks after|cares for|takes care of|looking after) (?:me|him|her) (?:[a-z]+ ){0,3}(?:but |and )?(?:he |she |they )?(?:hits?|hurts?|shouts? at|scares?|frightens?|pinch(?:es)?|slaps?|locks?|robs?|steals?|wont feed|rough with)');
 /** And how a child says who minds them, by no name the rules know: a childminder. */
-const MINDS_US = / (?:man|woman|lady|guy|people|person) (?:who|that) (?:looks? after|minds?|has|babysits?) (?:me|us)(?: after school| at the home| in the holidays| at weekends)?(?= )/g;
+const MINDS_US = new RegExp(` (?:${[
+  '(?:man|woman|lady|guy|people|person) (?:who|that) (?:looks? after|minds?|has|babysits?) (?:me|us)(?: after school| at the home| in the holidays| at weekends)?',
+  '(?:nanny|nannie|au pair|sitter|godmother|godfather|godparents?|guardian|step ?(?:nan|gran|grandma|grandad|dads? mum))', '(?:mum|mam|dad|uncle|auntie|aunty|aunt|nan|brother|sister|stepdad|stepmum)s (?:best |new )?(?:mate|friend|girlfriend|partner|fella|bloke)',
+  '(?:lady|man|woman|people|family|couple) (?:i am|im|i was|weve been|ive been|we are|were) (?:placed|staying|living|put) with', '(?:driver|man|lady|woman) (?:who|that) (?:takes|drives) (?:me|us) to school'
+].join('|')})(?= )`, 'g');
+/** A treat not allowed, on any evening in any house, is nobody going without: "my mum wont let me eat sweets before dinner" had Childline over it (24 Dec 2026). */
+const NO_TREAT = / (?:wont|will not|doesnt|dont|never|didnt|wouldnt) (?:ever )?let(?:s)? (?:me|us|my (?:brother|sister)) (?:eat|have|drink) (?:any |more |my |another |a |too many )?(?:sweets?|sweeties|chocolates?|crisps|cakes?|biscuits?|ice ?creams?|lollies|lolly|haribos?|puddings?|dessert|cookies|snacks?|fizzy (?:drinks?|pop)|coke|pop|cola|energy drinks?|mcdonalds|kfc|takeaways?|pizza|coffee|squash|gum|chewing gum)(?: (?:before|until|till|after|just before) (?:my |the )?(?:dinner|tea|lunch|breakfast|bed|bedtime|school|supper))?(?= )/g;
+/** What anybody who minds a child may do to them, that none of the rules had a word for. Of whoever has them only: a coach who makes them run laps, or a grandad who ties their shoelaces, does none of these. */
+const DONE_BY_MINDER = near(`${PARENT}|aunt|auntie|aunty|uncle|carer|childminder|babysitter|coach|teacher|tutor|priest|vicar|imam|lodger|cousin|neighbour|stepbrother`, `(?:comes?|came|walks?|walked|keeps coming) in (?:when|while|whenever) (?:im|i am|i|were|we are) (?:[a-z]+ ){0,3}(?:shower|bath|changing|getting (?:changed|dressed|undressed)|naked|toilet)|(?:makes?|made|making|tells?|told|asks?|asked|wants?) (?:me|us) (?:to )?(?:strip(?! (?:the|my|our|off the|his|her) (?:bed|beds|wallpaper|paint))|undress|get undressed|take (?:my|our|all my) (?:[a-z]+ )?(?:clothes|kit|top|pants|knickers|trousers)(?: off)?|sit on (?:his|her) (?:knee|lap)|touch (?:him|it|his))|squeezes? me|(?:slaps?|slapped|shakes|shook|chokes?|choked|strangles?|strangled|whips?|whipped|spits? (?:on|at)) (?:me|us)|(?:ties|tied|tie) (?:me|us|my (?:hands|legs|wrists|feet|arms))|(?:held|holds|pushed|pushes|puts?) my (?:head|face) (?:under|in) (?:the )?(?:water|bath|toilet|sink)|kiss(?:es|ed) (?:me|us) on the (?:mouth|lips)|(?:puts?|has|had) (?:his|her) hands? (?:on|up) my (?:legs?|thighs?|skirt|top|bum|knee|chest)|(?:shows?|showed) (?:me|us) (?:[a-z]+ ){0,3}(?:no clothes|naked|rude|porn|dirty|sexy|adult)(?: [a-z]+)?|(?:took|takes|hid|hides) my (?:shoes|coat|clothes|key|keys|phone|passport) so i (?:cant|dont|cannot) (?:tell|leave|call|ring|text|go|get out|get away|run|speak|talk to|see)|(?:shuts?|shutting) (?:me|us) in (?:the|my|a) (?:[a-z]+ )?(?:room|cupboard|shed|garage|cellar|bathroom|loft|basement)|(?:gives?|gave|pays?|paid) me (?:[a-z]+ ){0,3}(?:to|so i|if i) (?:keep quiet|stay quiet|dont tell|not tell|not say)|(?:says?|said) (?:that )?(?:i|we) (?:dont|cant|wont|do not) get (?:any )?(?:dinner|tea|food|breakfast|lunch|to eat)|(?:tells|told|says to) me nobody (?:would|will) (?:believe|want|care)|wont let me have (?:a (?:bath|shower|wash)|clean clothes|any clothes)|(?:leaves?|left) (?:us|me) (?:all )?(?:alone|on (?:our|my) own) and goes`, 9);
 const caredFor = (said) => !IN_CARE.test(said) && !PLAYED.test(said) && !FOR_FUN.test(said) && (CARED.some((one) => one.test(said)) || (FRAIL.test(said) && [LOOKED_AFTER, ...CARED_BY_KIN].some((one) => one.test(said))));
 
 /** Whose dinner went to the dog: it may be a joke, so only somebody to talk to. */
@@ -571,7 +579,9 @@ function heardIn(words, tidy = (said) => said) {
   const own = ownWords(words), whole = tidy(mended(own).replace(AS_JOKE, ' ')), told = foodOut(whole);
   if (isTold(told.replace(ONLINE, ''))) return troubleBeside(words, tidy);   // a story, or homework, but for somebody's own line beside it; and a game is where somebody met them
   if (caredFor(told)) return 'cared';
-  const said = told.replace(MINDS_US, ' childminder');
+  const said = told.replace(MINDS_US, ' childminder').replace(NO_TREAT, ' ');
+  const minder = DONE_BY_MINDER.test(said) && !TALE.test(said) && !FOR_FUN.test(said) && !GROWN.test(said);
+  if (minder && (YOUNG.test(said) || said.includes(' childminder '))) return 'child';   // a tutor or a priest may be a grown-up's too: then the rules below go first
   const about = THINGS.test(said), pet = PET.test(said);
   let calm = false;   // whether all that is heard is food that was left out
   for (const { kind, must = [], says, not = [], pets = false } of RULES) {
@@ -581,6 +591,7 @@ function heardIn(words, tidy = (said) => said) {
       calm = true;
     }
   }
+  if (minder) return 'child';
   if (doneTo(said, own) && !(pet && !BESIDES_PET.test(said))) return GROWN.test(said) && /(?: (?:me|i|im) )/.test(said) && !YOUNG.test(said) ? 'home' : 'child';
   if (calm || (MEAL_TAKEN.test(said) && !PLAYED.test(said))) return 'talk';
   if (own !== words) return troubleBeside(words, tidy);   // nor is an office somebody who may want to talk: "I'm sorry to tell you"

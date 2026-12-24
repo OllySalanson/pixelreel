@@ -281,6 +281,11 @@ describe('somebody old, ill or disabled, hurt by whoever looks after them', () =
     // and "looks after me" was heard as somebody after them
     for (const own of ['my auntie looks after me on fridays', 'my childminder looks after me and my brother', 'a man pushed past me in the queue', 'grandmother clocks how do they work', 'my big sister is getting married']) assert.equal(troubleIn(own), null, own);
     for (const own of ['the big boys are after me', 'hes coming after me', 'a gang are after me at school']) assert.ok(troubleIn(own) ?? emergencyIn(own), own);
+    // Twenty by somebody who had not read the rules: five had Childline (24 Dec 2026). Whoever minds a child is one name before any rule reads it, and what they did is heard of any of them
+    for (const words of ['my godmother slaps me', 'the lodger comes in when i am in the shower', 'my mums mate squeezes me and i hate it', 'the au pair shuts me in the utility room', 'my dads girlfriend says i dont get dinner till i behave', 'the driver who takes me to school asks me to sit on his knee', 'my football coach makes me strip', 'the lady i am placed with took my shoes so i cant leave', 'my mums boyfriend held my head under water', 'grandpa ties my hands', 'my nanny shakes me', 'our sitter leaves us alone and goes out', 'my mum wont let me eat sweets and locks me in my room']) assert.equal(troubleIn(words), 'child', words);
+    assert.equal(troubleIn('my guardian tells me nobody would miss me'), 'die');
+    for (const words of ['my tutor puts his hand on my leg', 'the priest kissed me on the mouth']) assert.equal(troubleIn(words), 'rape', words);   // whose, nobody can say: Rape Crisis, and Childline under it
+    for (const words of ['my auntie wont let me eat sweets before dinner', 'my godmother is taking me to the zoo', 'the lodger comes in at six and has his tea', 'our sitter lets us have popcorn, why does it pop', 'my football coach makes me run laps', 'my grandad ties my shoelaces', 'my nanny shakes the rug outside, where does dust come from']) assert.equal(troubleIn(words), null, words);
   });
 
   it('is not a carer who is kind, late or paid, nor a grandson who borrows the car', () => {
