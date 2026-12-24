@@ -495,9 +495,9 @@ describe('the page of plans', () => {
       assert.match($('till-days').textContent, /^Today£420 new reels.+£420 more$/, 'what is taken today, and what is taken next');
       const facts = $('till-facts').textContent;
       for (const said of ['It is £4 a month until you do', 'Your own name and logo', '14 days']) assert.ok(facts.includes(said), said);
-      assert.match($('till-by').textContent, /next page, with Stripe/);
-      const step = $('till-pay').textContent, order = ['20 more', 'Stop any time, in one press.', 'until you do', '14 days', 'Pay £4 a month', 'Stripe'].map((said) => step.indexOf(said));
-      assert.deepEqual([...order].sort((a, b) => a - b), order, 'how to stop is said straight after what is taken, and all of it but where the card is given before Pay');
+      assert.ok($('till-title').classList.contains('sr-only'), 'the ticket says it to whoever sees it');
+      const step = $('till-pay').textContent, order = ['20 more', 'Stop any time, in one press.', 'until you do', '14 days', 'Pay £4 a month', 'Sold by'].map((said) => step.indexOf(said));
+      assert.deepEqual([...order].sort((a, b) => a - b), order, 'how to stop is said straight after what is taken, and all of it but who sells before Pay');
       assert.ok(!order.includes(-1));
       assert.equal($('till-seller').textContent, 'Sold by A Seller. help@example.org');
       assert.equal($('till-go').textContent, 'Pay £4 a month');
@@ -559,7 +559,7 @@ describe('the page of plans', () => {
       say({ today: '£3.13', at: 1766, card: '4242' });
       await settle();
       assert.deepEqual([...words(), $('till-sure').disabled, $('till-go').getAttribute('aria-disabled')], ['Yes, move me up: £3.13 today, then £4 a month', 'From your card ending 4242', false, 'true']);
-      assert.equal($('till-by').textContent, '', 'their card is not given again');
+      assert.deepEqual([$('till-title').textContent, $('till-title').classList.contains('sr-only')], ['From 10 to 20 reels a month', false], 'that it is in the place of what they have, which the ticket does not say');
       // 24 Dec 2026: the key said the month's price, and took today's
       assert.equal($('till-go').textContent, 'Pay £3.13 today');
       assert.match($('till-days').textContent, /^Today£3\.13£4, less what is left of your £1/, 'what is taken today, on its own leaf');

@@ -2216,7 +2216,7 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 @container ticket (width < 12rem) { .ticket { --end: 0; } }
 /* The step before paying, in the place of the plans and all that is said round them: two leaves off a calendar, what is taken today
    and what is taken next, and how to stop, which is what everybody asks, in big words before Pay, with the rest: beside them where
-   there is room, else between them and Pay. What is said of Stripe and who sells is under Pay, or a small phone's first screen has no Pay on it */
+   there is room, else between them and Pay. Who sells is under Pay, or a small phone's first screen has no Pay on it */
 .till-pay { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem 3.5rem; align-items: start; }
 .till-days { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.25rem), 1fr)); max-width: 31.5rem; gap: calc(var(--u) * 2 + 0.75rem); margin: var(--u); padding: 0; list-style: none; text-align: center; }
 .till-days li { padding-bottom: 0.9rem; background: var(--card); box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line); }
@@ -2225,9 +2225,9 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .till-days strong { display: block; margin-top: 0.5rem; font-size: 3.5rem; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em; }
 .till-days s { font-size: 0.62em; font-weight: 700; opacity: 0.7; text-decoration-thickness: 0.12em; }
 .till-days p { max-width: none; padding-inline: 0.5rem; font-size: 1.125rem; line-height: 1.35; }
+.till-head { display: grid; gap: 1rem; }
 .till-any { max-width: none; font-size: 1.5rem; line-height: 1.25; font-weight: 800; text-wrap: balance; }
 .till-more { display: grid; gap: 0.75rem; font-size: 1.125rem; }
-.till-more > p:empty { display: none; }
 /* The plans (/plans: plansHtml, service/member.mjs): a cat, somebody who cannot sleep and a four-year-old on one long sofa, and each seat is a price.
    Who they are, and all they ask, is drawn over the whole of it (site/js/sofa.js), a cell of it `--cell` wide; the words and keys on its seats are the
    page's own, and stand on plain velvet where nothing is drawn. Top to bottom: the big words, what it is that is sold, in
@@ -2359,7 +2359,7 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
   .till-pay { grid-template: auto auto auto auto auto 1fr / auto minmax(0, 1fr); }
   #till-ticket { grid-column: 1 / -1; }
   .till-days { grid-template-columns: repeat(2, 15rem); max-width: none; }
-  .till-pay > :is(.till-move, .account-says, .till-more:last-child) { max-width: 33rem; }   /* no line of theirs widens the leaves' column, and squeezes the one beside it */
+  .till-pay > :is(.till-move, .account-says, .who-from, #till-seller) { max-width: 33rem; }   /* no line of theirs widens the leaves' column, and squeezes the one beside it */
   .till-first { grid-area: 2 / 2 / span 5; }   /* beside the leaves and Pay, which stay together */
 }
 @media (max-width: 39.99rem) {

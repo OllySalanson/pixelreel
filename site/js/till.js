@@ -93,7 +93,7 @@ export const OWN_FACTS = ['Your own name and logo at the end of your reels.', 'W
 /**
  * What a press of Pay for `plan` will do, before it is pressed: `pay` is what they pay already, if anything. What they get
  * (`title`), what is taken on each of the first two days (`days`, { on, price, gets }, and `was`, what would have been), the rest a line each (`lines`), read
- * straight after "Stop any time, in one press.", and, under Pay, where the card is given (`by`, '' where it is not given again).
+ * straight after "Stop any time, in one press."
  * `today` is the sum taken today from somebody moving up, once it is known (Till.sum).
  */
 export function payingSays(plan, pay = null, { now = Date.now(), zone = pay?.zone, today = null } = {}) {
@@ -109,8 +109,7 @@ export function payingSays(plan, pay = null, { now = Date.now(), zone = pay?.zon
       `It is ${plan.price} a month until you do, and you keep the month you paid for.`,
       ...(plan.own ? OWN_FACTS : []),
       'Changed your mind? Email us in the first 14 days and you get it all back.'
-    ],
-    by: pay ? '' : 'You pay on the next page, with Stripe. We never see your whole card number.'   // moving up is paid there and then: its tick says from which card (sureSays)
+    ]
   };
 }
 
@@ -437,12 +436,12 @@ export function startPlans(door) {
   const seatOf = (plan) => cards.find((one) => one.dataset.plan === plan.id);
   let ticketed = '';
   const paintStep = (plan, today = null) => {
-    const { title, days, lines, by } = payingSays(plan, paysNow(), { today }), a = (tag, textContent) => Object.assign(document.createElement(tag), { textContent });
+    const { title, days, lines } = payingSays(plan, paysNow(), { today }), a = (tag, textContent) => Object.assign(document.createElement(tag), { textContent });
     $('till-title').textContent = title;
+    $('till-title').classList.toggle('sr-only', !paysNow());   // the ticket says it, all but that it is in the place of what they have
     if (ticketed !== plan.id + plan.price) { ticketed = plan.id + plan.price; $('till-ticket').replaceChildren(ticketOf(seatOf(plan))); }
     $('till-days').replaceChildren(...leaves(days.map(({ on, price, gets, was }) => ({ on, big: price, small: gets, was }))));
     $('till-facts').replaceChildren(...lines.map((line) => a('p', line)));
-    $('till-by').textContent = by;
     go.textContent = today && today !== plan.price ? `Pay ${today} today` : `Pay ${plan.price} a month`;   // what the press takes: the month's price is in the words beside its tick
   };
 

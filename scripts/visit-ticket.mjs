@@ -24,6 +24,14 @@ const one = async ([name, engine, how, kept, signed]) => {
     await page.evaluate(() => globalThis.flight?.finish()); await page.waitForTimeout(230); await page.screenshot({ path: `${out}/${me}-hop.png` }); await page.waitForTimeout(700); await page.screenshot({ path: `${out}/${me}.png` });
     console.log(me, JSON.stringify(await page.evaluate(() => { const t = document.querySelector('.ticket'), r = t.getBoundingClientRect(); return { ticket: [r.left, r.top, r.width, r.height].map(Math.round), seen: getComputedStyle(t).visibility, left: document.querySelectorAll('.ticket').length, wide: document.documentElement.scrollWidth - innerWidth, focus: document.activeElement.id, words: [...t.querySelectorAll('p')].map((p) => [p.textContent, p.scrollWidth > p.clientWidth]) }; })));
     if (signed && ['laptop', 'phone'].includes(name)) { await page.locator('#till-back').click(); await page.waitForTimeout(300); console.log(me, 'back to', await page.evaluate(() => document.activeElement.textContent)); await page.screenshot({ path: `${out}/${me}-back.png` }); }
+    if (signed && ['laptop', 'phone', 'small'].includes(name)) {
+      // pays for the small one, and moves up
+      const fresh = await c.newPage(); await fresh.goto(`/account/google/back?email=${name}@example.org&checked=on&back=/plans`, { waitUntil: 'load' }); await fresh.waitForTimeout(1500);
+      await fresh.locator('[data-choose]:visible').first().click(); await fresh.locator('#till-go').click(); await fresh.waitForURL((u) => u.port !== String(port), { timeout: 15000 }); console.log(me, 'the pretend card page:', (await fresh.locator('a').allTextContents()).join(' | '));
+      await fresh.locator('a').first().click(); await fresh.waitForURL((u) => u.port === String(port), { timeout: 15000 }); await fresh.waitForTimeout(1500); await fresh.goto('/plans', { waitUntil: 'load' }); await fresh.waitForTimeout(1500);
+      await fresh.locator('[data-choose]:visible').first().click(); await fresh.waitForTimeout(2200); await fresh.screenshot({ path: `${out}/${me}-up.png` });
+      console.log(me, 'moving up:', JSON.stringify(await fresh.evaluate(() => ({ says: document.getElementById('till-title').innerText, box: document.getElementById('till-title').getBoundingClientRect().toJSON(), tick: document.getElementById('till-move').innerText, go: document.getElementById('till-go').innerText, foot: Math.round(document.getElementById('till-go').getBoundingClientRect().bottom), wide: document.documentElement.scrollWidth - innerWidth }))));
+    }
   } catch (e) { console.log(me, 'FAILED', e.message.slice(0, 300)); } finally { await browser.close(); }
 };
 await Promise.all([0, 1, 2, 3].map(async () => { while (all.length) await one(all.shift()); }));   // four at a time
