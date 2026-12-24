@@ -10,21 +10,17 @@
 // biggest thing on it. The button and the answer say whose it is too: "Feed me this letter" had them wondering which, and "Pay
 // £2.50" over a gold button was taken for a price. He crossed in the evening, before ten: a crossing costs nothing after that.
 
-/** His key for somebody's own letter (site/js/feed.js), which stands beside the one for Dracula's wherever that does. */
+/** His key for somebody's own letter (site/js/feed.js). */
 const YOURS = `<button class="btn btn-gold munch-yours" type="button"><span class="sr-only">Reelie says: </span>Feed me yours<span class="sr-only">: a photo or a PDF of a letter</span></button>`;
 
 /**
- * On a phone, Reelie himself over the things to try, hungry, with both his keys beside him: the letter stood under them all, 745 pixels down where an
- * iPhone shows 660, so nobody saw it, and over the box it lost all eight who read it there. It waits out of sight, and comes where this row was once
- * it is asked for (letter.js), as somebody's own does.
+ * On a phone, the letter as the first of the things to try, with an envelope (`envelope`, a picture) where the others have an arrow. The
+ * letter itself stood under them all, 745 pixels down where an iPhone shows 660, so nobody saw it; and over the box it lost all eight who
+ * read it there. So it waits out of sight, and comes where this was once it is pressed, for Reelie to eat (letter.js). Said as a question,
+ * as the rest are, and with nobody's name on it: "Feed me Dracula's letter" lost seven to one there, and whoever chose popcorn over "Dracula
+ * got a letter" was puzzled by him. Whose it is, the letter says itself, in yellow, as it comes.
  */
-export const letterKeyHtml = () => `<div class="munch-row" id="munch-row">
-      <canvas class="munch-face" width="31" height="33" aria-hidden="true"></canvas>
-      <div class="munch-keys">
-        ${YOURS}
-        <button class="munch-ask" id="munch-ask" type="button"><span class="sr-only">Feed me </span>Dracula\u2019s letter</button>
-      </div>
-    </div>`;
+export const letterKeyHtml = (envelope) => `<button class="mynotes-try-one munch-ask" id="munch-ask" type="button">${envelope}<span>What does this letter want?</span></button>`;
 
 /**
  * The letter, its button, and what it said, for {{letter}} on the home page: whole with no scripts, where nobody eats it. Beside it, his key for their

@@ -91,9 +91,9 @@ function pictureOf(draw) {
 
 /**
  * Reelie, for somebody's own letter: { hold(clip) }, given what is in the box (notes.js). `holder` is where he stands, `canvas` and `x` what he is drawn on and
- * `small` he himself (letter.js), `bring` puts him in the place of his keys on a phone, and `leave` puts them back.
+ * `small` he himself (letter.js), and `leave` has him as he was before it.
  */
-export function startFeed({ holder, canvas, x, small, bring, leave }) {
+export function startFeed({ holder, canvas, x, small, leave }) {
   const hero = document.getElementById('make'), make = document.getElementById('mynotes-make'), filer = document.getElementById('mynotes-file');
   const own = el('div', 'munch-own'), says = el('p', 'munch-bubble', '', { id: 'munch-bubble', role: 'status' }), asks = el('span'), reads = el('small', '', FILE_SAYS.join(' '));
   const go = el('button', 'btn btn-gold munch-go', 'Feed me this', { type: 'button' }), more = el('button', 'btn btn-paper munch-more', 'Add another page', { type: 'button' });
@@ -128,6 +128,9 @@ export function startFeed({ holder, canvas, x, small, bring, leave }) {
     if (!at) return;
     keeper.keep(false);
     own.remove(); answer.remove(); not.remove();
+    [sheet, reel, pictures, lines, play, ready] = [null, null, [], [], null, null];
+    write(null);
+    canvas.width = 0;   // and nothing of it is left on the film (sized, letter.js)
     now(null);
     leave();
   };
@@ -184,6 +187,7 @@ export function startFeed({ holder, canvas, x, small, bring, leave }) {
   /** Asks the service how the reel is getting on, until it can be played. */
   async function look() {
     if (at !== 'chewing') return;
+    const eaten = reel;
     try {
       const res = await fetch(`/r/${reel.id}/play.json?seen=${encodeURIComponent(seen)}`, { cache: 'no-store', headers: { ...placeHeaders(), ...keyHeaders(reel.id) }, signal: AbortSignal.timeout?.(10_000) });
       play = await res.json();
@@ -194,7 +198,10 @@ export function startFeed({ holder, canvas, x, small, bring, leave }) {
       setTimeout(look, ASK_MS * 2);
       return;
     }
+    if (reel !== eaten) return;   // put down while the service was asked
     if (ownPageFirst(play)) { open(); return; }
+    // nothing out of it is shown until it is known to be nobody's trouble (`unsaid`): a letter about being hurt is not for the rest of the room to see
+    if (play.unsaid) { if (play.state === 'ready') open(); else setTimeout(look, ASK_MS); return; }
     if (play.pictures?.scenes) {
       const frames = shownOf(play.pictures);
       if (!pictures.length && frames.length) { first = turned = performance.now(); holder.toggleAttribute('data-film', true); answer.hidden = false; }
@@ -265,6 +272,9 @@ export function startFeed({ holder, canvas, x, small, bring, leave }) {
     now('held'); say(question); go.focus({ preventScroll: true });
   });
 
+  // a page left is kept whole by the browser for Back, on a computer others use too: what he ate goes as they leave, as it does from the box (notes.js)
+  addEventListener('pagehide', () => { if (at && at !== 'going') away(); });
+
   /** All of him on the screen, under the bar. */
   const sight = () => {
     const { top, bottom } = holder.getBoundingClientRect();
@@ -282,7 +292,6 @@ export function startFeed({ holder, canvas, x, small, bring, leave }) {
       if (at && at !== 'out' && at !== 'held') return;   // his mouth is full
       sheet = await sheetOf(clip, face);
       holder.append(answer, own, not);
-      bring();
       now('held');
       fits(clip);
       go.focus({ preventScroll: true });

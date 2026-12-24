@@ -381,7 +381,7 @@ describe('the site\'s own pictures', () => {
     const scenery = readFileSync(new URL('../site/js/scenery.js', import.meta.url), 'utf8');
     assert.match(scenery, /away: atTheLetter\(\), nobody: rings\(\) \}/);
     assert.match(scenery, /new MutationObserver\(again\)\.observe\(document\.documentElement, \{ attributeFilter: \['data-ring'\] \}\);/, 'at once, pictures kept still or not');
-    assert.match(scenery, /letter = \[document\.getElementById\('munch'\), document\.getElementById\('munch-row'\)\], atTheLetter = \(\) => letter\.some\(\(at\) => at\?\.getClientRects\(\)\.length\);/, 'only where the letter is to be seen: signed in, there is none, and Reelie has the hill');
+    assert.match(scenery, /letter = document\.getElementById\('munch'\), atTheLetter = \(\) => Boolean\(letter\?\.getClientRects\(\)\.length\);/, 'only where the letter is to be seen: signed in, there is none, and Reelie has the hill');
   });
 
   it('has Reelie\'s bubble over its head only where it stands clear under the words, and beside it where it would not', () => {
@@ -1155,7 +1155,7 @@ describe('making a reel starts on the home page', () => {
     // what it said is the page's own words, for a screen reader, still pictures and no scripts
     assert.match(peek, /<div role="status">\s*<div class="munch-answer" data-fed-only hidden>[\s\S]*?Dracula must pay<\/span>[^.]*\u00a32\.50 within 14 days\.[\s\S]*?After that, \u00a372\.50 or more\./);
     assert.match(peek, /<noscript><p class="munch-told">It said: Dracula must pay \u00a32\.50 within 14 days, or \u00a372\.50 or more after that\.<\/p><\/noscript>/);
-    assert.match(peek, /<a class="btn btn-gold munch-mine" data-fed-only hidden href="#mynotes" data-starter="[^"]+">Now do mine<\/a>/, 'and on to their own, in the box');
+    assert.match(peek, /<button class="btn btn-gold munch-yours" type="button"><span class="sr-only">Reelie says: <\/span>Feed me yours<span class="sr-only">: a photo or a PDF of a letter<\/span><\/button>$/, 'and theirs, beside it');
     assert.match(peek, /<a href="\/credits#letter">/, 'where it is from');
     assert.match(html.credits, /<h2 id="letter">The letter<\/h2>[\s\S]*?Contains public sector information licensed under the\s+<a href="https:\/\/www\.nationalarchives\.gov\.uk\/doc\/open-government-licence\/version\/3\/">Open Government Licence v3\.0<\/a>/, 'in the words its licence asks for');
     assert.ok(html.home.indexOf('class="hero-peek munch"') > html.home.indexOf('<aside class="mynotes"') && html.home.indexOf('class="hero-peek munch"') < html.home.indexOf('</section>'), 'in the first screen, after the box for a screen reader and the keyboard');
@@ -4473,7 +4473,7 @@ describe('a reel being made', () => {
   it('plays by itself once it can, when it was asked for and the browser lets it make a sound', () => {
     const watch = readFileSync(root('site/js/watch.js'), 'utf8'), notes = readFileSync(root('site/js/notes.js'), 'utf8');
     // Make it, on the home page or beside a reel, asks for it as it goes to its page, as Simpler and Shorter do
-    assert.match(notes, /try \{ askToPlay\(sessionStorage, answer\.id\); \} catch \{[^}]*\}[^\n]*\n {6}location\.assign\(answer\.watch\);/);
+    assert.match(notes, /try \{ askToPlay\(sessionStorage, answer\.id\); \} catch \{[^}]*\}[^\n]*\n(?:[^\n]*\n){1,4}? {6}location\.assign\(answer\.watch\);/);
     assert.match(watch, /try \{ askToPlay\(sessionStorage, answer\.id\); \} catch \{[^}]*\}[^\n]*\n {8}location\.assign\(answer\.watch\);/);
     // where the press on the page before does not carry over (Safari), a press on this one while it is made lets it, only for a reel asked for
     assert.match(watch, /const woken = \(\) => \{\n {4}if \(!waiting \|\| !pressed \|\| may\) return;\n {4}player\.unlock\(\);\n {4}may = true;\n {2}\};/);
@@ -4870,7 +4870,7 @@ describe('the box', () => {
       // On the home page the big words are the line itself, with what may go in it under them (24 Dec 2026)
       // (and on the home page Ask more about, out of sight but for a few minutes after a reel made there)
       assert.equal(box.replace(/<template[\s\S]*?<\/template>/g, '').replace(/<label class="mynotes-more"[\s\S]*?<\/label>/, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(), first
-        ? 'Make a reel Ask anything. Type it, paste a link, or add a photo of a letter (never kept). Watch the answer You get back a short cartoon , read to you in a warm voice.' : `${called} Make it`, name);
+        ? 'Make a reel Ask anything. Type it, paste a link, or add a photo of a letter (never kept). Watch the answer Pixel Reel turns anything wordy into a short cartoon .' : `${called} Make it`, name);
       // the pictures the script puts in it: a PDF's, a link's, and the X
       assert.match(box, /<template id="mynotes-paper"><svg class="px"[\s\S]*?<\/svg><\/template>\s*<template id="mynotes-link"><svg class="px"[\s\S]*?<\/svg><\/template>\s*<template id="mynotes-cross"><svg class="ico"[^>]*><path d="[^"]+"\/><\/svg><\/template>/, name);
     }

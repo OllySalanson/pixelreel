@@ -175,22 +175,11 @@ export function startLetter(holder = document.getElementById('munch')) {
     again();
   };
   press.addEventListener('click', feed);
-  // on a phone he stands in a row of his own over the things to try, with both his keys (letterKeyHtml), and the letter comes there in place
-  // of it: Dracula's with the keyboard on it, to be eaten as soon as it is in hand
-  const row = document.getElementById('munch-row'), hero = holder.parentElement;
-  const bring = () => { if (row?.getClientRects().length) row.replaceWith(holder); };
-  const leave = () => { if (!row || row.isConnected || !holder.isConnected) return; holder.replaceWith(row); hero.append(holder); };
-  // hungry as the page opens, and now and then after that: nothing else on a phone's first screen moved until it was pressed (24 Dec 2026)
-  const face = row?.querySelector('.munch-face').getContext('2d'), opened = performance.now();
-  const hunger = (at) => {
-    if (!row.isConnected) return;
-    const t = (at - opened) / 1000, bite = t < 4 ? t : t % 7, chomps = !calm() && bite < (t < 4 ? 4 : 1.2);
-    if (row.getClientRects().length) paintReelie(face, { open: calm() ? 0.6 : chomps ? 0.55 + 0.45 * Math.sin(bite * Math.PI * 2.5) : 0.55, shut: !chomps && !calm() && t % 3.7 > 3.55 });
-    if (chomps) requestAnimationFrame(hunger); else setTimeout(() => requestAnimationFrame(hunger), 120);
-  };
-  if (face) requestAnimationFrame(hunger);
-  document.getElementById('munch-ask')?.addEventListener('click', () => {
-    bring();
+  // on a phone, where it is the first of the things to try (letterKeyHtml): the letter comes there in place of its key, with the keyboard
+  // on it, and he eats it as soon as it is in hand
+  const ask = document.getElementById('munch-ask'), hero = holder.parentElement;
+  ask?.addEventListener('click', () => {
+    ask.replaceWith(holder);
     ready.then(() => {
       press.focus({ preventScroll: true });
       holder.scrollIntoView({ block: 'nearest', behavior: calm() ? 'instant' : 'smooth' });
@@ -203,7 +192,7 @@ export function startLetter(holder = document.getElementById('munch')) {
   const files = document.getElementById('mynotes-files');
   const arm = () => {
     count('letter_yours');
-    feeder ??= import('./feed.js').then(({ startFeed }) => startFeed({ holder, canvas, x, small, bring, leave: () => { leave(); again(); } }));
+    feeder ??= import('./feed.js').then(({ startFeed }) => startFeed({ holder, canvas, x, small, leave: again }));
     armed?.abort();
     armed = new AbortController();
     const arrived = new Promise((done) => { document.addEventListener('boxfile', (e) => {

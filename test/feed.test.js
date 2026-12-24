@@ -16,7 +16,7 @@ const file = (more = {}) => ({ file: { size: 9 }, type: 'image/jpeg', name: 'IMG
 
 /** The page as feed.js sees it, with a clock of its own: what is done to it in `did`, what the service says next in `plays`. */
 async function onThePage({ calm = false, plays = [] } = {}) {
-  const did = [], frames = [], asked = [], page = new EventTarget();
+  const did = [], frames = [], asked = [], leaves = [], page = new EventTarget();
   let clock = 0;
   const node = (name) => {
     const heard = new Map(), marks = new Set(), kids = [];
@@ -32,7 +32,7 @@ async function onThePage({ calm = false, plays = [] } = {}) {
   const parts = Object.fromEntries(['make', 'mynotes-make', 'mynotes-file', 'mynotes', 'mynotes-cross'].map((id) => [id, node(id)])), yours = node('Feed me yours'), theirs = node('their X'), made = [];
   parts['mynotes-cross'].content = { firstElementChild: node('cross') };
   const holder = node('Reelie'), canvas = Object.assign(node('canvas'), { getBoundingClientRect: () => ({ width: 240, height: 420 }) });
-  const names = ['document', 'location', 'fetch', 'requestAnimationFrame', 'cancelAnimationFrame', 'getComputedStyle', 'matchMedia', 'devicePixelRatio', 'innerHeight', 'createImageBitmap', 'performance', 'localStorage', 'sessionStorage'];
+  const names = ['document', 'location', 'fetch', 'requestAnimationFrame', 'cancelAnimationFrame', 'getComputedStyle', 'matchMedia', 'devicePixelRatio', 'innerHeight', 'createImageBitmap', 'performance', 'localStorage', 'sessionStorage', 'addEventListener'];
   const was = names.map((one) => [one, Object.getOwnPropertyDescriptor(globalThis, one)]), set = (one, value) => Object.defineProperty(globalThis, one, { value, configurable: true, writable: true });
   const store = { getItem: () => null, setItem() {}, removeItem() {} };
   for (const [one, value] of Object.entries({
@@ -43,14 +43,15 @@ async function onThePage({ calm = false, plays = [] } = {}) {
     location: { assign: (to) => { did.push(`to ${to}`); } }, fetch: async (url) => { asked.push(url); return { json: async () => plays.shift() ?? { state: 'writing' } }; },
     requestAnimationFrame: (fn) => frames.push(fn), cancelAnimationFrame: () => { frames.length = 0; }, getComputedStyle: () => ({ fontFamily: 'Lexend', getPropertyValue: () => 'Pixel' }),
     matchMedia: () => ({ matches: calm, addEventListener() {} }), devicePixelRatio: 1, innerHeight: 800, createImageBitmap: async () => ({ width: 900, height: 1200, close() {} }),
-    performance: { now: () => clock }, localStorage: store, sessionStorage: store
+    performance: { now: () => clock }, localStorage: store, sessionStorage: store, addEventListener: (type, fn) => { if (type === 'pagehide') leaves.push(fn); }
   })) set(one, value);
   mock.timers.enable({ apis: ['setTimeout'] });
   const { startFeed } = await import('../site/js/feed.js');
-  const feed = startFeed({ holder, canvas, x: canvasOf(), small: canvas, bring: () => { did.push('stands there'); }, leave: () => { did.push('as he was'); } });
+  const feed = startFeed({ holder, canvas, x: canvasOf(), small: canvas, leave: () => { did.push('as he was'); } });
   const settled = async () => { for (let i = 0; i < 20; i++) await new Promise(setImmediate); };
   const by = (className) => made.find((one) => one.className?.split(' ').includes(className));
   return {
+    goes: () => { for (const each of leaves) each(); },
     did, asked, parts, holder, feed, by, settled, theirs,
     tell: (type, detail) => !page.dispatchEvent(new CustomEvent(type, { detail, cancelable: true })),
     /** `ms` go by, a frame drawn in every hundred of them. */
@@ -172,6 +173,34 @@ describe('a letter of their own, fed to Reelie', () => {
     }
   });
 
+  it('shows nothing out of it until it is known to be nobody\'s trouble', async () => {
+    const drawn = { state: 'writing', pictures: { mark: 'a', scenes: SCENES } };
+    const page = await onThePage({ plays: [{ ...drawn, unsaid: true }, { ...drawn, unsaid: true }, drawn] });
+    try {
+      await page.feed.hold(file());
+      page.tell('boxsending', 1);
+      page.tell('boxbegun', { id: 'r1', watch: '/r/r1' });
+      await page.pass(EATS_MS + ASK_MS + 200);
+      const answer = page.by('munch-own-answer');
+      assert.deepEqual([page.asked.length, answer.hidden, answer[1].textContent], [2, true, ''], 'a letter about being hurt stood on the family\'s screen for a second or two');
+      await page.pass(ASK_MS);
+      assert.deepEqual([answer.hidden, answer[1].textContent], [false, 'Year 4 is off to the zoo.']);
+    } finally { page.back(); }
+  });
+
+  it('is gone from the page once they have left it, for whoever presses Back on it', async () => {
+    const page = await onThePage({ plays: [{ state: 'ready', title: 'Zoo', reel: { scenes: SCENES } }] });
+    try {
+      await page.feed.hold(file());
+      page.tell('boxsending', 1);
+      page.tell('boxbegun', { id: 'r1', watch: '/r/r1' });
+      await page.pass(EATS_MS + 300);
+      assert.equal(page.holder.dataset.own, 'out');
+      page.goes();
+      assert.deepEqual([page.holder.dataset.own, page.by('munch-own-answer')[1].textContent, page.did.at(-1)], [undefined, '', 'as he was']);
+    } finally { page.back(); }
+  });
+
   it('is all there at once for whoever asked for no movement', async () => {
     const page = await onThePage({ calm: true, plays: [{ state: 'ready', title: 'Zoo', reel: { scenes: SCENES } }] });
     try {
@@ -193,6 +222,5 @@ describe('the box, while Reelie has the letter', () => {
   });
   it('asks for no letter where no reel can be had of one, nor under who to ring', () => {
     assert.match(css, /\n#make:not\(\[data-here="on"\]\) \.munch-yours, \.mynotes\[data-closed\] ~ \.munch > \.munch-yours \{ display: none; \}/);
-    assert.match(css, /:not\(\[data-ring\]\) #make\[data-here="on"\] > \.mynotes:not\(\[data-closed\]\) \.munch-row \{ display: grid; \}/);
   });
 });

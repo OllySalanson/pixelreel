@@ -47,8 +47,8 @@ export function startScenes() {
     const [x, y] = inScene(scene, e.clientX, e.clientY), [left, top, w, h] = scene.spot;
     return x >= left - 2 && x < left + w + 2 && y >= top - 2 && y < top + h + 2;
   }) ?? null);
-  // on the home page of somebody new, Reelie is at the letter, or on a phone by its two keys (letter.js), and so not on the hills too; signed in, there is no letter there
-  const letter = [document.getElementById('munch'), document.getElementById('munch-row')], atTheLetter = () => letter.some((at) => at?.getClientRects().length);
+  // on the home page of somebody new, Reelie is at the letter (letter.js), and so not on the hills too; signed in, there is no letter there
+  const letter = document.getElementById('munch'), atTheLetter = () => Boolean(letter?.getClientRects().length);
   const rings = () => document.documentElement.hasAttribute('data-ring');   // the page says who to ring (notes.js): nobody grins under that
   const paint = (scene, now) => {
     if (!scene.w) return;
