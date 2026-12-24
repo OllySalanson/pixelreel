@@ -2120,8 +2120,8 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
   .you-list > .you-top { --focus: #ffffff; grid-template-columns: auto auto minmax(0, 1fr); gap: 0.25rem 2.5rem; margin: calc(var(--u) * 2) calc(var(--u) * 2) 1rem; padding: 0 0 0 1.75rem; overflow: hidden; background: var(--night); color: var(--cream); border-bottom: 0;
     box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 4) 0 0 rgba(20, 27, 45, 0.2); }
   .you-top > :not(svg) { padding-block: 1.1rem; }
-  .you-top > div > :is(p, .account-says) { max-width: 30rem; color: inherit; }
-  .you-top svg { display: block; justify-self: end; align-self: end; width: 22.5rem; max-width: 100%; height: auto; }
+  .you-top > div > :is(p, .account-says) { max-width: 34rem; color: inherit; }
+  .you-top svg { display: block; justify-self: end; align-self: end; width: min(22.5rem, 100%, max(0px, (100% - 8rem) * 999)); height: auto; }   /* none at all where they would be too small to be anything */
 }
 .you-whys { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 0 var(--u); }
 :root:not([data-more]) .you-offer, :root:not([data-paid]) .you-pays { display: none; }
@@ -2228,7 +2228,7 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
   .section:is(.you, .plans-page) { padding-top: 1rem; }
   .you-list > li { gap: 0.25rem 0.6rem; padding: 0.65rem 0; }
   .you-list > :is(.you-top, li:has(#you-keep:not([hidden]))) { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }   /* much to say: its key under it */
-  .you-top > .you-ends { display: flex; flex-wrap: wrap; gap: 0.75rem; }   /* two abreast where their words have the room */
+  .you-top > .you-ends { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.35rem; }   /* two abreast where their words have the room */
   .you-top > .you-ends .btn { flex: 1 1 auto; min-width: max-content; }
   .you-list h2 { font-size: 1.25rem; }
   .you-reels { font-size: 1.0625rem; }
