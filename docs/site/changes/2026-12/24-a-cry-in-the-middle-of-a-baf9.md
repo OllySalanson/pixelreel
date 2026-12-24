@@ -12,4 +12,6 @@
 | Shown whole | 3 of the 11 tried again |
 | Shown whole, and told to look for the one line that matters | none of the 12, asked once each |
 
+Six of them again in pages of 11,000 letters: all six heard. Of six such pages with nothing frightening in them, five were called everyday, and over one a calm line would stand.
+
 One look at the longest costs about a twentieth of a US cent, inside the same day's limit as before. A short question costs what it did.
