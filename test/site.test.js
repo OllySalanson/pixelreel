@@ -3882,7 +3882,7 @@ describe('before the page is drawn', () => {
     assert.match(css, /\n\.mine-told \{ flex-basis: 100%; font-weight: 700; \}/);
     // a reel deleted or taken off: in its place, which is given the keyboard (no longer lost to the top of the page)
     assert.match(mine, /const place = el\('li', 'mine-reel mine-gone'\), words = Object\.assign\(el\('p', null, gone\.words\), \{ tabIndex: -1 \}\);/);
-    assert.match(mine, /items\.splice\(Math\.min\(gone\.at, items\.length\), 0, place\);/);
+    assert.match(mine, /shelves\[nth\]\.items\.splice\(gone\.at - before, 0, place\);/);
     assert.match(mine, /block\.querySelector\('\.mine-gone > p'\)\?\.focus\(\{ preventScroll: true \}\);/);
     assert.match(mine, /block\.hidden = reels\.length === 0 && !gone;/, 'the last one gone still says so, with Make another reel under it');
     assert.match(mine, /said\.textContent = told\?\.gone \? '' : words;/, 'said once: a place given the keyboard is read out');
@@ -6065,7 +6065,7 @@ describe('Find a reel, on Your reels', () => {
 
   it('moves the posters without drawing them again, and narrows a list drawn again (a rename, a delete) too', () => {
     assert.match(mine, /names = \(item\) => \[item\.called, item\.querySelector\('\.poster-title'\)\?\.textContent \?\? ''\]\.filter\(\(name\) => findsReel\(name, sought\)\);\n {4}const finds = sought \? reels\.filter\(\(item\) => names\(item\)\.length\) : \[\];/, 'by its name on the page too, which a browser that translates it changes');
-    assert.match(mine, /if \(sought\) list\.replaceChildren\(\.\.\.finds\.map/);
+    assert.match(mine, /const best = finds\.map\([^\n]+\n {6}if \(place\) best\.splice\(told\.found, 0, place\);\n {6}list\.replaceChildren\(\.\.\.best\);/);
     assert.match(mine, /\n {4}narrow\(\);\n {2}\}\n {2}draw\(\);/);
   });
 
