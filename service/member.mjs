@@ -128,8 +128,8 @@ export function plansHtml({ free, till }, { escape }) {
     more: own ? 'Your logo at the end' : 'Stop any time', tear: `<button class="ticket-tear" type="button" data-choose>Get ${reels}</button>` });
   return `<div id="plans-pick">
       <p class="account-says" id="plans-says" role="status"></p>
-      <ul class="tickets" id="plans-list" role="list"${till.plans[0]?.prices ? ` data-zones="${escape(JSON.stringify(Object.fromEntries(Object.keys(till.plans[0].prices).map((country) => [country, ZONES[country]]))))}"` : ''}>${ticket({ is: ' data-free', reels: free.most, price: 'Free <span class="whole">every month</span>', more: 'No card', tear: '<a class="ticket-tear" href="/#make">Start free</a>' }).replace('class="ticket"', 'class="ticket for-out"')}${
-        ticket({ is: ' id="plans-now" hidden data-styled', reels: free.most, many: `<span data-plan-most>${free.most}</span>`, price: '<span id="plans-now-price">Free</span> <span class="whole">every month</span>', more: 'You have this now', tear: '' }).replace('class="ticket"', 'class="ticket for-in"')}${till.plans.map(offer).join('')}
+      <ul class="tickets" id="plans-list" role="list"${till.plans[0]?.prices ? ` data-zones="${escape(JSON.stringify(Object.fromEntries(Object.keys(till.plans[0].prices).map((country) => [country, ZONES[country]]))))}"` : ''}>${ticket({ is: ' data-free', reels: free.most, price: `Free <span class="whole">every ${free.period ?? 'month'}</span>`, more: 'No card', tear: '<a class="ticket-tear" href="/#make">Start free</a>' }).replace('class="ticket"', 'class="ticket for-out"')}${
+        ticket({ is: ' id="plans-now" hidden data-styled', reels: free.most, many: `<span data-plan-most>${free.most}</span>`, price: `<span id="plans-now-price">Free</span> <span class="whole">every ${free.period ?? 'month'}</span>`, more: 'You have this now', tear: '' }).replace('class="ticket"', 'class="ticket for-in"')}${till.plans.map(offer).join('')}
       </ul>
       <div class="account-buttons">
         <button class="btn btn-gold" type="button" id="plans-card" hidden>Change card</button>
