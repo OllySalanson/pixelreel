@@ -8770,3 +8770,24 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | The bar for somebody signed in, on a laptop and a phone: before, then now with the menu open. |
 | --- |
 | ![Two pictures each of a laptop and a phone. Before: How it works, Examples, Questions, Your reels, a globe with UK, and a person; on the phone Menu, the globe and the person. Now: Your reels, a gold Get more reels, and the person with a menu open under it: 3 free reels left this month, 3 more on 1 January, then Your reels, Your plan, How it works and questions, Easier reading and Sign out.](log/v422-one-bar.jpg) |
+
+### Version 423
+
+- **Straight after paying, the first thing on the page is that it worked.** "Paid. Thank you." is the page's big words, once, and under them what was
+  taken, how many new reels there are and by which day, what a month costs from then, where to stop, and that a receipt is coming. It was one small
+  line under the box, "Thank you. That is paid.", which four fresh readers took five seconds to find, and none of them could then say what they had
+  bought, until when, or whether more would be taken.
+- **One screen for everybody signed in**: just paid, paying and back another day, and free. The box and what is beside it start and end on one line,
+  and are as wide together as the bar. Two things to try, not four, where they stand one over another.
+- **Make it is gold from the first**, and the line to write in is framed in ink. Gold round the line and white on the key, the key looked switched off.
+- **"10 reels left", in words.** "10 left" in a box of its own looked like a key, and did not say of what.
+- **The newest reel is one card with two keys in it, Watch and Send**, one size. Send it hung under the card, narrower than it, and Play was a small
+  square in its corner. Pressed on a computer, Send copies the link and says so under the keys, and the page moves up just far enough to show it: on
+  a laptop the words were under the bottom of the window, and the key looked dead.
+- **The things to try are their questions alone**, with a tick on the one put in: the arrow up said nothing to anybody. **Read by Imogen** says what the
+  name is.
+- **The round fellow on the hill stands clear of the key in the window's corner**, at the top of the page and at its foot.
+
+| Straight after paying, on a laptop and a phone: before, then now. The plan and its price are made up. |
+| --- |
+| ![Two pictures each of a laptop and a phone. Before: What shall we make?, a box framed in gold with a white Make it, Thank you, that is paid, small under it, and a reel beside it that starts higher and ends sooner, with Send it hanging under it. Now: Paid. Thank you, then You paid 1 pound, you have 10 new reels to make by 24 January, and what it is a month from then; under it a box with a gold Make it, and level with it the newest reel in one card with Watch and Send.](log/v423-just-paid.jpg) |
