@@ -29,7 +29,7 @@ export function embedState(play) {
 export function startEmbed() {
   const holder = document.getElementById('embed');
   if (!holder) return;
-  const id = holder.dataset.embed, root = holder.querySelector('.reel');
+  const { embed: id, at = `/r/${encodeURIComponent(id)}` } = holder.dataset, root = holder.querySelector('.reel');
   const player = new ReelPlayer(root);
   player.takePageKeys();   // the frame is this reel's: Space plays it, once the frame has been pressed
   const canvas = root.querySelector('canvas'), g = canvas.getContext('2d'), px = createKit(g);
@@ -81,7 +81,7 @@ export function startEmbed() {
     tries += 1;
     let said;
     try {
-      said = await (await fetch(`/r/${encodeURIComponent(id)}/play.json`, { cache: 'no-store' })).json();
+      said = await (await fetch(`${at}/play.json`, { cache: 'no-store' })).json();
     } catch {
       said = { state: 'unreachable' };
     }

@@ -74,7 +74,7 @@ describe('a reel in another website\'s frame', () => {
   it('holds only the player, with its buttons off till its script has the reel, and the way to Pixel Reel', () => {
     const html = embedPage('https://pixelreel.pro', { id: 'abcdefghijklmnopqrstuv', title: 'Fish & chips', lang: 'fr' });
     assert.match(html, /<title>Fish &amp; chips - Pixel Reel<\/title>/);
-    assert.match(html, /<main class="embed-in" id="embed" data-embed="abcdefghijklmnopqrstuv">/);
+    assert.match(html, /<main class="embed-in" id="embed" data-embed="abcdefghijklmnopqrstuv" data-at="\/r\/abcdefghijklmnopqrstuv">/);
     assert.match(html, /<p class="reel-title" lang="fr">Fish &amp; chips<\/p>/);
     assert.match(html, /<button class="reel-play" type="button" disabled>/);
     assert.match(html, /<a href="https:\/\/pixelreel\.pro\/" target="_blank" rel="noopener">/);

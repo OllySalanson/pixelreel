@@ -1071,7 +1071,7 @@ describe('the website with the front door on', () => {
     assert.match(off.how, /Type a question, or paste a link or a whole letter\. Nothing to sign up for\.<\/p>/);
     assert.match(off.how, /data-reels="site-how-here site-how-more"/);
     assert.match(off.app, /No app shop, no sign-up, and it is still free\./);
-    assert.match(off.press, /<dd>No accounts\. Only people/);
+    assert.match(off.press, /data-take="What you need">[^<]* No accounts\.<\/p>/);
     assert.match(off.privacy, /data-reel="site-privacy"/);
     assert.match(off.privacy, /It uses no cookies, no trackers and no adverts, and loads nothing from anywhere else\./);
     assert.match(off.how, /<h3>A quiet website<\/h3><p>No cookies\. No trackers\. No adverts\.<\/p>/);

@@ -428,8 +428,10 @@ looked like the old site.
 ### Version 7
 
 - **A film for the press kit.** The reel at the top of the home page, drawn frame by frame
-  into an MP4 with `npm run video pixel-reel -- --scale 3`, words on screen, to drop into a
-  post or a piece (`site/art/what-is-pixel-reel.mp4`; make it again if that reel changes).
+  into an MP4 with `npm run film`, words on screen, to drop into a post or a piece
+  (`site/art/what-is-pixel-reel.mp4`). It is made from `reels/pixel-reel-till`, as the live
+  site plays, and carries that reel's print: `test/press.test.js` fails until it is made
+  again after the reel changes.
 
 ### Version 8
 
@@ -8840,3 +8842,24 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | A reel being made, three seconds after Make it, on a laptop and a phone: before, then now. |
 | --- |
 | ![Two pictures each of a laptop and a phone. Before: Reelie beside a small board with grey lines on it, over an empty film strip. Now: why has my gas bill gone up in large letters across a night sky, and under it Reelie, a gas meter, a house, a boiler and a washing machine stand in a row on the film strip.](log/v426-the-wait.jpg) |
+
+### Version 427
+
+- **The press page is a newspaper, The Daily Pixel.** It had the logos and no picture of a reel, sent a writer with a question to a website for
+  programmers, and its first screen was half empty. Now its first screen has the line to copy, the address to write to, a film, and everything to use
+  in one file (`service/press.mjs` puts it together from the page itself, so nothing on the page can be missing from it).
+- **Seven pictures to print**, each a scene from a reel anybody can watch, 1920 by 1080, with Save under each in gold (`npm run site-art` draws them).
+- **The film says what is so.** It told writers "It's free" and "just ask Claude", as neither is any more. The reel it is made from is written and read
+  again (`reels/pixel-reel-till`), and the site plays that one too.
+- **The film goes in anybody's own page** with one line of code, as a made reel does (`/watch/pixel-reel/embed`).
+- **The small ads are where the logos, the colours and how to spell it went.** Lost: page three of a pension letter. Nobody has noticed.
+- **An email address breaks after its @**, and only where it has a line to itself and still does not fit: at the biggest letters on a phone the one on
+  the terms was cut in the middle of a word.
+- **On the terms, the address to write to for your money back can be pressed.** It was plain words, and broke in the middle of one.
+- Tried beside it: a plain page with every picture along the top. Eight fresh readers, each somebody different, were asked to find a picture they may
+  print and an address to write to, on that, this and the old page, with no names on them. The first time five chose this one, so what the plain one did
+  better (Save on every picture, the pictures before the facts) went into it; the second time seven did. The job went from hard (4.1 of 5) to easy (1.1).
+
+| The press page on a laptop and a phone: before, then now. |
+| --- |
+| ![Two pictures each of a laptop and a phone. Before: Pixel Reel, in brief, over two columns of words. Now: a newspaper's front page, The Daily Pixel, with Boring letters turned into cartoons over a large picture, a film beside it, and a gold Save it all in one file.](log/v427-daily-pixel.jpg) |

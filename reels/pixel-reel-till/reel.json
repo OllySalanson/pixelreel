@@ -3,6 +3,78 @@
   "title": "What is Pixel Reel?",
   "intro": "Press Play and Peter will explain. It takes a minute or so.",
   "transition": "dissolve",
+  "drawings": {
+    "doormat": {
+      "rows": [
+        "....kkkkkkkkkkkkkkkkkkkk.",
+        "...knnnnnnnnnnnnnnnnnnnnk",
+        "..knnddddddddddddddddnnk.",
+        "..knnddSSnSSSnSSSnSddnnk.",
+        ".knnddSnSSSnSSSnSSddnnk..",
+        ".knnddnSSSnSSSnSSSddnnk..",
+        "knnddddddddddddddddnnk...",
+        "knnnnnnnnnnnnnnnnnnnnk...",
+        "kNNNNNNNNNNNNNNNNNNNNk...",
+        ".kkkkkkkkkkkkkkkkkkkk...."
+      ]
+    },
+    "volcano": {
+      "rows": [
+        "..........eee..ee.......",
+        ".........eeeeeeee.......",
+        "..........eeeee.........",
+        "...........o.y..........",
+        ".........oryyoro........",
+        ".......kkoyyyyokk.......",
+        ".......kroyyyoorNk......",
+        ".......knroonrrnNk......",
+        "......knnnrnnronNNk.....",
+        ".....knnnnrnnnrnNNNk....",
+        "....knnnnnnnnnrnnNNNk...",
+        "...knnnnnnnnnnnnnNNNNk..",
+        "..knnnnnnnnnnnnnnnNNNNk.",
+        ".knnnnnnnnnnnnnnnnnNNNNk",
+        "kkkkkkkkkkkkkkkkkkkkkkkk"
+      ]
+    },
+    "sandwich": {
+      "rows": [
+        "..kkkkkkkkkkkkkk..",
+        ".kSSSSSSSSSSSSSSk.",
+        "kSSyyyyyyyyyyyySSk",
+        "kkkkkkkkkkkkkkkkkk",
+        "kgGggGggGggGggGggk",
+        "krrrrrrrrrrrrrrrrk",
+        "kyyyyyyyyyyyyyyyyk",
+        "kkkkkkkkkkkkkkkkkk",
+        "kSyyyyyyyyyyyyyySk",
+        "kSSSSSSSSSSSSSSSSk",
+        "kkkkkkkkkkkkkkkkkk"
+      ]
+    },
+    "cartoon": {
+      "rows": [
+        "kkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+        "kddddddddddddddddddddddddddk",
+        "kdccccccccccccccccccccccccdk",
+        "kdccccccccccccccccccccyyccdk",
+        "kdccwwwcccccccccccccccyyccdk",
+        "kdcwwwwwccccccccccccccccccdk",
+        "kdccccccccccccrrccccccccccdk",
+        "kdcccccccccccrrrrcccggccccdk",
+        "kdccccccccccrrrrrrcggggcccdk",
+        "kdccccccccccwwwwwwcggggcccdk",
+        "kdccggggccccwbwwnwccggccccdk",
+        "kdggggggggggwwwwnwggnngggcdk",
+        "kdggggggggggggggggggggggggdk",
+        "kdggggggggggggggggggggggggdk",
+        "kddddddddddddddddddddddddddk",
+        "kkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+        "............kkkk............",
+        "..........kkkkkkkk.........."
+      ]
+    }
+  },
   "scenes": [
     {
       "title": "Hello",
@@ -11,90 +83,186 @@
       "picture": {
         "type": "title",
         "text": "PIXEL REEL",
-        "sub": "Watch it. Don't read it."
+        "sub": "Ask anything. Watch the answer."
       }
     },
     {
       "title": "The trouble",
-      "caption": "Some things are just too long to read.",
-      "say": "You know the feeling. A long letter lands on the mat. Or someone sends a link you really must read. And your heart sinks a bit.",
+      "caption": "Some letters are just too long to read.",
+      "say": "You know the feeling. A letter lands on the mat. It's three pages long. And your heart sinks a bit.",
       "picture": {
-        "type": "sprite",
-        "label": "OH NO",
-        "rows": [
-          "...kkkkkkkkkkkkkkkkkkkkkkkk...",
-          "...kwwwwwwwwwwwwwwwwwwwwwwk...",
-          "...kwwwwwwwwwwwwwwwwwwwwwwk...",
-          "...kwwrrrrrrwwBBBBBBBBBBwwk...",
-          "...kwwrrrrrrwwwwwwwwwwwwwwk...",
-          "...kwwrrrrrrwwBBBBBBBwwwwwk...",
-          "...kwwwwwwwwwwwwwwwwwwwwwwk...",
-          "...kwwwwwwwwwwwwwwwwwwwwwwk...",
-          "...kwwwwwwwwwwwwwwwwwwwwwwk...",
-          "...kwweeeeeeeeeeeeeeeeeewwk...",
-          "...kwwwwwwwwwwwwwwwwwwwwwwk...",
-          "...kwweeeeeeeeeeeeewwwwwwwk...",
-          "...kwwwwwwwwwwwwwwwwwwwwwwk...",
-          "...kwweeeeeeeeeeeeeeewwwwwk...",
-          "...kwwwwwwwwwwwwwwwwwwwwwwk...",
-          "...kwweeeeeeeeeeeeeeeeewwwk...",
-          "...kwwwwwwwwwwwwwwwwwwwwwwk...",
-          "...kwwwwwwwwwwwwwwwwwwwwwwk...",
-          "...kwwwwwwwwwwwwwwwwwwwwwwk...",
-          "...kwweeeeeeeeeeeeeewwwwwwk...",
-          "...kwwwwwwwwwwwwwwwwwwwwwwk...",
-          "...kwweeeeeeeeeeeeeeeewwwwk...",
-          "...kwwwwwwwwwwwwwwwwwwwwwwk...",
-          "...kwweeeeeeeeeeeeeeeeeewwk...",
-          "...kwwwwwwwwwwwwwwwwwwwwwwk...",
-          "...kwweeeeeeeeeeeeewwwwwwwk...",
-          "...kwwwwwwwwwwwwwwwwwwwwwwk...",
-          "...kwwwwwwwwwwwwwwwwwwwwwwk...",
-          "...kwwwwwwwwwwwwwwwwwwwwwwk...",
-          "...kwweeeeeeeeeeeeeeeeewwwk...",
-          "...kwwwwwwwwwwwwwwwwwwwwwwk...",
-          "...kwweeeeeeeeeeeewwwwwwwwk...",
-          "...kwwwwwwwwwwwwwwwwwwwwwwk...",
-          "...kwwwwwwwwwwwwwwwwwwwwwwk...",
-          "..kkkkkkkkkkkkkkkkkkkkkkkkkk..",
-          "..kcccccccccccccccccccccccck..",
-          "..keeeeeeeeeeeeeeeeeeeeeeeek..",
-          "..kkkkkkkkkkkkkkkkkkkkkkkkkk.."
+        "type": "stage",
+        "place": "home",
+        "things": [
+          {
+            "id": "you",
+            "is": "woman",
+            "spot": "left",
+            "skin": "medium",
+            "hair": "brown"
+          },
+          {
+            "id": "mat",
+            "is": "doormat",
+            "spot": "right"
+          }
+        ],
+        "moves": [
+          {
+            "do": "put",
+            "what": "letter",
+            "on": "mat",
+            "cue": "lands on the mat",
+            "at": 1.6
+          },
+          {
+            "do": "say",
+            "who": "you",
+            "text": "Oh no.",
+            "cue": "heart sinks",
+            "at": 4.6
+          }
         ]
       }
     },
     {
       "title": "The idea",
-      "caption": "So don't read it. Watch it.",
-      "say": "So don't read it. Watch it instead. A pixel reel takes the bits that matter, and turns them into a little film.",
+      "caption": "A letter goes in. A cartoon comes out.",
+      "say": "So don't read it. Put the letter in here, and out comes a little cartoon.",
       "picture": {
-        "type": "compare",
-        "bad": {
-          "icon": "document",
-          "label": "A wall of words"
-        },
-        "good": {
-          "icon": "computer",
-          "label": "A pixel reel"
-        },
-        "start": 0.3,
-        "every": 1.1
+        "type": "stage",
+        "place": "home",
+        "things": [
+          {
+            "id": "you",
+            "is": "woman",
+            "spot": "left",
+            "skin": "medium",
+            "hair": "brown"
+          },
+          {
+            "id": "letter",
+            "is": "letter",
+            "spot": "right",
+            "size": "big"
+          }
+        ],
+        "moves": [
+          {
+            "do": "change",
+            "who": "letter",
+            "what": "cartoon",
+            "label": "A pixel reel",
+            "cue": "out comes",
+            "at": 2.9
+          },
+          {
+            "do": "cheer",
+            "who": "you",
+            "cue": "cartoon",
+            "at": 3.7
+          }
+        ]
       }
     },
     {
-      "title": "One thing at a time",
-      "caption": "One idea. A few plain words. A picture.",
-      "say": "Each scene has one idea. A few big, plain words. And a picture to go with them. That's all there is to take in.",
+      "title": "Or just ask",
+      "caption": "Ask anything. Watch the answer.",
+      "say": "Or ask anything, and watch the answer. Why do cats purr? What is inside a volcano? Who invented the sandwich?",
       "picture": {
-        "type": "list",
-        "heading": "EVERY SCENE HAS",
-        "items": [
-          "One idea",
-          "A few plain words",
-          "A picture"
+        "type": "stage",
+        "place": "outside",
+        "things": [
+          {
+            "id": "cat",
+            "is": "cat",
+            "spot": "far-left"
+          },
+          {
+            "id": "volcano",
+            "is": "volcano",
+            "spot": "middle",
+            "size": "big"
+          },
+          {
+            "id": "sandwich",
+            "is": "sandwich",
+            "spot": "far-right"
+          }
         ],
-        "every": 1.7,
-        "start": 1
+        "moves": [
+          {
+            "do": "mark",
+            "on": "cat",
+            "with": "heart",
+            "cue": "cats purr",
+            "at": 2.9
+          },
+          {
+            "do": "burst",
+            "on": "volcano",
+            "cue": "volcano",
+            "at": 4.8
+          },
+          {
+            "do": "arrive",
+            "who": "sandwich",
+            "cue": "sandwich",
+            "at": 6.7
+          }
+        ]
+      }
+    },
+    {
+      "title": "How it is made",
+      "caption": "An AI writes it. A storyteller reads it.",
+      "say": "An AI writes the scenes. A storyteller like me reads them out. And about half a minute later, you press play.",
+      "picture": {
+        "type": "stage",
+        "place": "night",
+        "things": [
+          {
+            "id": "ai",
+            "is": "computer",
+            "spot": "far-left",
+            "label": "Writes it"
+          },
+          {
+            "id": "voice",
+            "is": "microphone",
+            "spot": "middle",
+            "label": "Reads it"
+          },
+          {
+            "id": "play",
+            "is": "tv",
+            "spot": "far-right",
+            "label": "Plays it"
+          }
+        ],
+        "moves": [
+          {
+            "do": "send",
+            "what": "document",
+            "from": "ai",
+            "to": "voice",
+            "cue": "writes the scenes",
+            "at": 0.3
+          },
+          {
+            "do": "wave",
+            "from": "voice",
+            "to": "play",
+            "cue": "reads them out",
+            "at": 2.3
+          },
+          {
+            "do": "glow",
+            "on": "play",
+            "cue": "press play",
+            "at": 5.1
+          }
+        ]
       }
     },
     {
@@ -126,59 +294,6 @@
       }
     },
     {
-      "title": "How to get one",
-      "caption": "Ask Claude. That's it.",
-      "say": "To get one, just ask Claude. Say what you want explained. Claude writes the scenes, and I do the talking.",
-      "picture": {
-        "type": "chat",
-        "title": "Claude",
-        "every": 1.9,
-        "messages": [
-          {
-            "from": "Claude",
-            "text": "What shall I explain?"
-          },
-          {
-            "from": "You",
-            "text": "My gas bill, as a pixel reel."
-          },
-          {
-            "from": "Claude",
-            "text": "Ready. Press play."
-          }
-        ],
-        "start": 1
-      }
-    },
-    {
-      "title": "Good for",
-      "caption": "Letters. Bills. Plans. Homework.",
-      "say": "It's good for letters and bills. For plans, and how things work. Even homework. Anything you would rather watch than read.",
-      "picture": {
-        "type": "icons",
-        "items": [
-          {
-            "icon": "letter",
-            "label": "Letters"
-          },
-          {
-            "icon": "money",
-            "label": "Bills"
-          },
-          {
-            "icon": "calendar",
-            "label": "Plans"
-          },
-          {
-            "icon": "star",
-            "label": "Homework"
-          }
-        ],
-        "every": 0.95,
-        "start": 0.7
-      }
-    },
-    {
       "title": "The small print",
       "caption": "Free to try. Private. Yours to delete.",
       "say": "Now for the small print. There isn't much. It's free to try. Only people with your link can watch. And your reel is kept until you delete it.",
@@ -195,10 +310,34 @@
       }
     },
     {
+      "title": "Check the big things",
+      "caption": "For money, health or the law, ask a person.",
+      "say": "It can get things wrong, though. So for money, health or the law, check with a real person.",
+      "picture": {
+        "type": "icons",
+        "items": [
+          {
+            "icon": "money",
+            "label": "Money"
+          },
+          {
+            "icon": "heart",
+            "label": "Health"
+          },
+          {
+            "icon": "letter",
+            "label": "The law"
+          }
+        ],
+        "every": 0.5,
+        "start": 1.7
+      }
+    },
+    {
       "title": "Your turn",
-      "caption": "Add Pixel Reel to Claude, and ask away.",
+      "caption": "What would you like explained?",
       "transition": "iris",
-      "say": "So. Your turn. Add Pixel Reel to Claude, and ask for a reel about anything you like. Thanks for watching.",
+      "say": "So. Your turn. What would you like explained?",
       "picture": {
         "type": "sprite",
         "label": "YOUR TURN",
