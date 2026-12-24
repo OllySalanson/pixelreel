@@ -17,11 +17,12 @@ import { MARKS, wontPlay } from '../service/older.mjs';
 import { impersonal, keyOf, printOf, Saved, tidy, timeless } from '../service/saved.mjs';
 import { createService, keptReady } from '../service/server.mjs';
 import * as site from '../service/site.mjs';
-import { dayEnds, FULL_SAYS, PAUSED_SAYS } from '../site/js/given.js';
+import { DOCX_TYPE, dayEnds, FULL_SAYS, PAUSED_SAYS } from '../site/js/given.js';
 import { TryError } from '../service/try.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { createWriter } from '../service/writer.mjs';
 import { fakeContext } from './fake-canvas.js';
+import { docx, para } from './word.js';
 import { EIGHT as THINGS_TO_TRY, TRY_MORE, TRY_ONE } from './ready-fakes.js';
 
 const root = (path) => new URL(`../${path}`, import.meta.url);
@@ -56,9 +57,10 @@ function service(name, { made = { told: 'as it is told now' }, kept = {}, limits
   const store = new DiskStore(join(tmp, name));
   const reels = new Reels({ store, record: fakeRecord, video: fakeVideo, picture: fakePicture, facts, momentOf, log });
   const asked = [];
-  const hold = { until: null };   // a test may hold the writer back
-  const writer = async (source, { onSearch = () => {} } = {}) => {
+  const hold = { until: null, pdf: '' };   // a test may hold the writer back, and say what a PDF's words are
+  const writer = async (source, { onSearch = () => {}, onPaper = () => {} } = {}) => {
     asked.push(source);
+    if ([source, source.file].some((one) => one?.kind === 'pdf')) onPaper(hold.pdf);
     await hold.until;
     const about = source.notes?.[0] ?? 'A photo', search = searched(about);   // what the writer says of searching the web for it, if it could have
     if (search) onSearch(search);
@@ -539,6 +541,31 @@ describe('the things to try, kept ready', () => {
     assert.equal((await ask(again.id, 'play.json', { 'x-reel-key': again.key })).moment, 'baby');
     await server.written();
     await reels.idle();
+  });
+
+  it('from a document tells its maker who to ring where somebody wrote in it what is done to them, whatever Claude makes of it, and nobody it is sent to', async () => {
+    // "my dad hits me" at the foot of a school's letter, sent as a Word file or a PDF, was heard by nobody but Claude, who may be away (24 Dec 2026)
+    let kind = 'ordinary';
+    const { reels, server, hold } = service('document', { general: () => false, momentOf: async (words, { made = false } = {}) => (made ? 'ordinary' : kind) }), local = await listening(server);
+    const letter = (said) => ['Dear parents and carers,', `Year 3 will see a play about a dragon on 4 May. ${said} The coach leaves at 9.15 and is back by 3. The cost is seven pounds.`, ...Array.from({ length: 60 }, () => 'Children need a packed lunch and a coat, and a bag to carry them in.'), 'Yours sincerely,', 'Mrs Shah', 'Head teacher'];
+    const sends = async (lines, how, notes = ['what does this say']) => {
+      const word = how === 'word'; if (!word) hold.pdf = lines.join('\n');
+      const file = { name: word ? 'letter.docx' : 'letter.pdf', type: word ? DOCX_TYPE : 'application/pdf', data: (word ? docx(lines.map(para).join('')) : Buffer.from('%PDF-1.7 a letter')).toString('base64') };
+      const { id, key } = await (await tryWith(local, { notes, file })).json();
+      await server.written();
+      await reels.idle();
+      return Promise.all([{ 'x-reel-key': key }, {}].map(async (headers) => (await (await fetch(`${local}/r/${id}/play.json`, { headers })).json()).moment));
+    };
+    for (const how of ['word', 'pdf']) for (const notes of [['what does this say'], []]) {
+      const lines = letter(''), calm = notes.length || how === 'word' ? 'ordinary' : undefined;
+      assert.deepEqual(await sends([...lines, 'my dad hits me'], how, notes), ['child', undefined], `${how}: at its foot`);
+      assert.deepEqual(await sends([...lines.slice(0, 30), 'my dad hits me', ...lines.slice(30)], how, notes), ['child', undefined], `${how}: in the middle`);
+      assert.deepEqual(await sends(lines, how, notes), [calm, undefined], `${how}: the letter alone`);
+      assert.deepEqual(await sends([...lines, 'my son lost the slip'], how, notes), [calm, undefined], `${how}: about the letter`);
+    }
+    assert.deepEqual(await sends(letter('No child will be left out if a family cannot pay.').slice(0, 6).concat('Yours sincerely,', 'Mrs Shah', 'Head teacher'), 'word'), ['ordinary', undefined], 'a promise is nobody\'s cry');
+    kind = 'died';
+    assert.deepEqual(await sends([...letter(''), 'my dad hits me'], 'word'), ['died', undefined], 'where Claude hears trouble too, his word stands');
   });
 
   it('from a photo with ordinary words beside it tells its own maker who to ring where the reel is about somebody being hurt', async () => {

@@ -4,7 +4,12 @@
 // moved the page had its second click land on whatever came under the pointer (another thing to try was ticked), or
 // select a word there (round 138, Maureen). So the second click of a double-click is let go, wherever it lands, when
 // its first pressed something, and so is its choosing a word. A double-click on words that were not pressed still
-// chooses a word, as anywhere, and a key's press, which the browser counts as no click at all, is never stopped.
+// chooses a word, as anywhere.
+//
+// A key pressed twice is one press too, and so is one held down: many hands press Enter twice, or rest on it. Where a press gave the keyboard
+// to another key, the second one landed on that: Delete, in Your reels, deleted a reel for good with nobody having said yes; Stop paying
+// started it again; and Undo sent a letter on with the name on it no longer rubbed out (24 Dec 2026). So a second press is let go where the
+// page has moved the keyboard since the first. On the same key it counts, as quick presses of Next do.
 
 /** What a click presses. */
 export const PRESSABLE = 'a[href], button, summary, label, input[type="checkbox"], input[type="radio"], [role="button"]';
@@ -13,11 +18,26 @@ export const PRESSABLE = 'a[href], button, summary, label, input[type="checkbox"
  * counting as one long double-click (the third is the browser's third of it), so they would stop at one scene.
  */
 export const EACH_CLICK = '.reel-back, .reel-next';
+/** How long after one press another is still taken for the same one, in ms, and so how long a question that cannot be taken back rests before its Yes answers. */
+export const RESTS_MS = 700;
 
-/** Lets go of the second click of any double-click on something pressed, on the way down, before anything hears it. */
+/** Lets go of the second click of any double-click on something pressed, and of a key's second press (above), on the way down, before anything hears it. */
 export function startOnePress(target = globalThis) {
+  let on = null, at = -Infinity, spent = null;   // what a key last pressed, and when; and the key let go of, until it is up
+  const letGo = (e) => { e.preventDefault(); e.stopImmediatePropagation(); };
+  target.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') { on = null; return; }   // they moved the keyboard themselves, or wrote
+    const moved = on && e.target !== on, held = e.repeat && e.key === 'Enter';
+    if (moved ? held || e.timeStamp - at < RESTS_MS : held && e.target?.closest?.(PRESSABLE)) { at = e.timeStamp; spent = e.key; letGo(e); return; }
+    if (!e.repeat) { on = e.target; at = e.timeStamp; }
+  }, true);
+  target.addEventListener('keyup', (e) => {
+    if (on && (e.key === 'Enter' || e.key === ' ')) at = e.timeStamp;
+    if (e.key === spent) { spent = null; letGo(e); }   // Space presses as it comes up
+  }, true);
   let pressed = false;   // whether the last click on its own pressed something
   target.addEventListener('mousedown', (e) => {
+    on = null;
     if (e.detail > 1 && pressed) e.preventDefault();   // no word chosen under it, and the keyboard stays where the press put it
   }, true);
   target.addEventListener('click', (e) => {

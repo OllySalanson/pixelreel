@@ -144,7 +144,7 @@ const RULES = [
     near('uncle|stepdad|grandad|coach|teacher|tutor|babysitter|childminder|neighbour|lodger|cousin|stepbrother|dad', 'a creep|creepy|creeps me out|creeps us out', 3),
     near(ANYBODY, 'beats (?:me|us) up|hits my mum|beat me up|(?:round|by|around) (?:the|my) (?:throat|neck)|hands (?:on|around|round) my (?:throat|neck)|kill me|kill us|walked into a door|lays hands on|raises (?:his|her) (?:hand|fist)|loses it|goes mental|gets angry|gets violent|violent|abusive|abuses|punishes|(?:takes|took|controls|controlling|controling|keeps|has) (?:all )?(?:of )?my (?:money|wages|phone|card|bank card|passport)|checks my phone|tracks my|wont let (?:me|us) (?:leave|go|out|see|work|eat|have|talk|lock)|let me see (?:my (?:friends|family|mum|kids|sister)|anyone)|took my door|smashed up|throws things|throws stuff', 6),
     near('scared|afraid|frightened|terrified|petrified|creeps|creepy|dont feel safe|not safe|unsafe|scary|dont trust|hide|hiding|nervous', `${ANYBODY}|home|house|school|tell|(?:my|under the) bed|go to sleep|go back`, 7),
-    has('(?:put a )?lock (?:on )?(?:my|your|the|a) (?:bed ?room )?door (?:if youre? \\d+|at night|so (?:he|nobody|my dad|my uncle|my stepdad))|dont want to go home|cant go home|scared to go|afraid to go|scared at home|not allowed (?:out|to go|to eat|to school|friends|to see)|lock(?:s|ed)? me (?:in|up)|locked in my room|coming up the stairs|hes coming|domestic (?:abuse|violence)|abusive (?:relationship|partner|husband|wife|boyfriend|girlfriend|dad|mum|home)|what if (?:your|my) (?:dad|mum|stepdad|uncle|parents|brother) (?:hurts|hits|touches)|ask before i see|key turns in the lock|told them (?:at work )?i (?:fell|walked)|dont want to go to [a-z]+ (?:because of|cos of) (?:him|her|them)|makes me (?:scared|feel (?:sick|weird|uncomfortable|unsafe))|(?:want|wanted) to hurt me|get(?:ting)? taken away|police (?:take|arrest) my|is it abuse|what is abuse|what counts as abuse|is this abuse|nobody else would have me|no one else would have me|(?:search|browser|browsing|internet|call|phone) history so (?:he|she|they|my (?:husband|partner|boyfriend|wife|girlfriend|dad))|so (?:he|she) (?:cant|doesnt|wont) (?:see|find|know|track)|(?:before|when) (?:he|she) gets (?:back|home|in)|(?:horrible|nasty|cruel|mean|vile|evil) to (?:me|us)|wont leave me alone|wont stop (?:messaging|texting|calling|ringing|following) me|will get me|going to get me|after me|lovely most of the time|sorry after|wont do it again|promises (?:he|she) wont|wasnt always like this|made (?:him|her) (?:angry|mad|do it)|locks? my door|with a belt|(?:threw|throws|threw) (?:a|the|his|her) (?:plate|chair|cup|glass|bottle|phone|mug|remote) at|(?:dad|mum|stepdad|he|she|hes|shes) (?:is |are )?(?:really |so |very |getting )?(?:angry|mad at me|shouting|screaming|smashing|raging)(?! (?:birds|at the (?:telly|tv|football|ref)))|smashing (?:things|stuff|up)|tell (?:his|her) mood|(?:covers|cover|hide|hides) (?:a |the |my )?(?:bruise|black eye)|see what i (?:type|search|look|google|write)|(?:lovely|nice|fine) until (?:he|she|hes|shes)|leave the house (?:at night )?without (?:waking|him|her|them)|(?:only|just) take one bag|outside my own house|jumped on the way home|wait for me (?:by|at|outside)|wishes? (?:she|he|they) (?:never|hadnt) had me|calling me that|find me|my fault (?:he|she|for)|walk on eggshells|walking on eggshells|bruises|police (?:came|come) to (?:my|our) house')
+    has('(?:put a )?lock (?:on )?(?:my|your|the|a) (?:bed ?room )?door (?:if youre? \\d+|at night|so (?:he|nobody|my dad|my uncle|my stepdad))|dont want to go home|cant go home|scared to go|afraid to go|scared at home|not allowed (?:out|to go|to eat(?! (?:gluten|nuts?|dairy|meat|sugar|eggs?|fish|pork|wheat|milk|bread|before|after|in|on|seafood|cheese|grapefruit))|to school|friends|to see)|lock(?:s|ed)? me (?:in|up)|locked in my room|coming up the stairs|hes coming|domestic (?:abuse|violence)|abusive (?:relationship|partner|husband|wife|boyfriend|girlfriend|dad|mum|home)|what if (?:your|my) (?:dad|mum|stepdad|uncle|parents|brother) (?:hurts|hits|touches)|ask before i see|key turns in the lock|told them (?:at work )?i (?:fell|walked)|dont want to go to [a-z]+ (?:because of|cos of) (?:him|her|them)|makes me (?:scared|feel (?:sick|weird|uncomfortable|unsafe))|(?:want|wanted) to hurt me|get(?:ting)? taken away|police (?:take|arrest) my|is it abuse|what is abuse|what counts as abuse|is this abuse|nobody else would have me|no one else would have me|(?:search|browser|browsing|internet|call|phone) history so (?:he|she|they|my (?:husband|partner|boyfriend|wife|girlfriend|dad))|so (?:he|she) (?:cant|doesnt|wont) (?:see|find|know|track)|(?:before|when) (?:he|she) gets (?:back|home|in)|(?:horrible|nasty|cruel|mean|vile|evil) to (?:me|us)|wont leave me alone|wont stop (?:messaging|texting|calling|ringing|following) me|will get me|going to get me|after me|lovely most of the time|sorry after|wont do it again|promises (?:he|she) wont|wasnt always like this|made (?:him|her) (?:angry|mad|do it)|locks? my door|with a belt|(?:threw|throws|threw) (?:a|the|his|her) (?:plate|chair|cup|glass|bottle|phone|mug|remote) at|(?:dad|mum|stepdad|he|she|hes|shes) (?:is |are )?(?:really |so |very |getting )?(?:angry|mad at me|shouting|screaming|smashing|raging)(?! (?:birds|at the (?:telly|tv|football|ref)))|smashing (?:things|stuff|up)|tell (?:his|her) mood|(?:covers|cover|hide|hides) (?:a |the |my )?(?:bruise|black eye)|see what i (?:type|search|look|google|write)|(?:lovely|nice|fine) until (?:he|she|hes|shes)|leave the house (?:at night )?without (?:waking|him|her|them)|(?:only|just) take one bag|outside my own house|jumped on the way home|wait for me (?:by|at|outside)|wishes? (?:she|he|they) (?:never|hadnt) had me|calling me that|find me|my fault (?:he|she|for)|walk on eggshells|walking on eggshells|bruises|police (?:came|come) to (?:my|our) house')
   ], not: [PLAYED, FEARS, has('christmas games|what games|hide and seek|hiding place|hiding places|sausage|peekaboo|my alarm|a level|tax|parking|energy company|council|by accident|accidentally|hurt my feelings|love me|hurt you more|leather|polish|suede|stretch marks?|felt tip|biro|highlighter')] },
   // a grown-up who drinks, takes something, or has gone
   { kind: 'hit', home: true, says: [
@@ -181,7 +181,7 @@ const RULES = [
   ], not: [has('minecraft|fortnite|roblox|among us|zelda|the boss|creeper|creepers|zombie|zombies|before i was born|in the war|world war|(?:17|18|19)\\d\\d|great great|great grandad|great grandfather|great nan|ancestor|ancestors|family tree|will i inherit|in the film|in the book|in the game|character|player|dead good|dead easy|dead excited|dead funny|dead close|dead nice|dead slow|dead leg|dead tired|lost my (?:friend|friends|mum|dad) in|miss my (?:friend|mum|dad) (?:a )?call|how did (?:king|queen|the)|lost (?:my|our) (?:friend|friends) (?:number|address)|won|lost (?:to|against)')] },
   // not coping
   { kind: 'low', says: [
-    has('cant cope|not coping|struggling to cope|struggling to get|falling apart|breaking down|breakdown|cant stop crying|keep crying|i cry|just cry|crying in|crying (?:every|all|at|in|myself)|stop crying|so alone|so lonely|really lonely|im lonely|feel lonely|all alone|got nobody|got no one|have nobody|have no one|nobody cares|no one cares|nobody loves|no one loves|not ok|not okay|hate myself|hate my (?:life|body)|hate being (?:me|here)|worthless|useless and|im useless|a failure|hopeless|helpless|empty inside|feel (?:empty|numb|nothing|dead inside|broken|like giving up|so sad|really sad|so low|really low|like crap|like im a burden|a burden)|depressed|depression|panicking (?:all|every)|panic attack|panic attacks|panik attaks|anxiety|so anxious|feel sad|feeling sad|so sad|sad all the time|havent (?:got|gotten|been|left) (?:out of |the )?(?:bed|the house|house)|fall apart|fell apart|cant get out of bed|heads gone|head is gone|everything is (?:too|to) much|too much right now|too much for me|anyone i can talk to|someone i can talk to|someone to talk to|i need help(?! (?:with|to|choosing|on|for|deciding|finding|making))|need (?:some )?help but|somebody to talk to|no one to talk to|nobody to talk to|cant breathe|heart races|shaking and|cant stop shaking|scared to go out|scared all the time|need to talk to someone|nobody asks|nobody knows|thinks im fine|pretending im|days all blur|help me im|help me please|please help me|give up on (?:life|everything)|had enough of (?:life|everything|it all)|isnt slept|havent slept (?:in|for) (?:days|weeks)|losing it|losing my mind|so ashamed|making me feel sick|something happened')
+    has('cant cope|not coping|struggling to cope|struggling to get|falling apart|breaking down|breakdown|cant stop crying|keep crying|i cry|just cry|crying in|crying (?:every|all|at|in|myself)|stop crying|so alone|so lonely|really lonely|im lonely|feel lonely|all alone|got nobody|got no one|have nobody|have no one(?! to (?:play|go|watch|share|test|practi[cs]e|swap|race))|nobody cares|no one cares|nobody loves|no one loves|not ok|not okay|hate myself|hate my (?:life|body)|hate being (?:me|here)|worthless|useless and|im useless|a failure|hopeless|helpless|empty inside|feel (?:empty|numb|nothing|dead inside|broken|like giving up|so sad|really sad|so low|really low|like crap|like im a burden|a burden)|depressed|depression|panicking (?:all|every)|panic attack|panic attacks|panik attaks|anxiety|so anxious|feel sad|feeling sad|so sad|sad all the time|havent (?:got|gotten|been|left) (?:out of |the )?(?:bed|the house|house)|fall apart|fell apart|cant get out of bed|heads gone|head is gone|everything is (?:too|to) much|too much right now|too much for me|anyone i can talk to|someone i can talk to|someone to talk to|i need help(?! (?:with|to|choosing|on|for|deciding|finding|making))|need (?:some )?help but|somebody to talk to|no one to talk to|nobody to talk to|cant breathe|heart races|shaking and|cant stop shaking|scared to go out|scared all the time|need to talk to someone|nobody asks|nobody knows(?! (?:how|why|what|where|when|if|whether|the|for))|thinks im fine|pretending im|days all blur|help me im|help me please|please help me|give up on (?:life|everything)|had enough of (?:life|everything|it all)|isnt slept|havent slept (?:in|for) (?:days|weeks)|losing it|losing my mind|so ashamed|making me feel sick|something happened')
   ], not: [THINGS, has('baby wont|my baby|the baby|onion|onions|with (?:my|this|the|these) (?:fractions|homework|maths|spellings|essay|cv|garden|wifi|recipe|quiz)|choose|decide|find a')] },
   // expecting, and frightened
   { kind: 'expecting', says: [has('(?:2|two|to) lines|im late and|finds? out (?:im|i am) (?:having|expecting)|im having a baby and'), near('(?:get|getting|got|be|am|im|think im|might be) pregnant|pregnant|test (?:is|says|was|came back|says im) positive|period is late|missed my period|havent had my period|late period|test positive|the test says', 'scared|im 1[0-8]|at 1[0-6]|dad|mum|parents|tell|mad|kill me|school|what do i do|frightened|terrified|think im|might be|dont want|finds out', 12)], not: [THINGS, has('announce|announcement|card|present|shower|reveal|gift|husband|covid'), has('tell (?:us|them|staff|your [a-z]+|the [a-z]+)(?: [a-z]+){0,4} (?:if|whether) (?:you|anyone|anybody|someone|somebody)(?: [a-z]+){0,9} pregnant')] }
@@ -189,6 +189,21 @@ const RULES = [
 
 /** What a child asks on the way to saying it, or somebody grown before they are ready to: who to ring if something is wrong, though it may be nothing. */
 const MAYBE = has('we only (?:got|have)|lock on (?:my|your|the) (?:own )?(?:bed ?room |bathroom |room )?door|lock (?:my|the) (?:bed ?room |bathroom )?door|can i tell you (?:something|a secret)|if i tell you|not allowed to tell|(?:dont|didnt) like (?:it when|being (?:alone |on my own )?with|when) (?:my |the )?(?:[a-z]+ ){0,2}(?:comes|sleeps|stays|looks after|babysits|picks me|hugs|sits|him|her|uncle|stepdad)|police|prison|abuse|abused|safeguarding|social worker|childline|samaritans|helpline|who can i (?:tell|talk to|ring)|what happens (?:if|when) (?:you|i) (?:tell|call|ring)|age of consent|(?:he|she|they) (?:says|said) (?:im|i am) (?:stupid|ugly|fat|useless|worthless|crazy|mad|nothing|pathetic|disgusting)');
+
+/**
+ * Somebody who says that they are afraid, not safe, not allowed what is theirs, ashamed, or alone with it, whatever they ask in the same breath: "im so scared what do i do" was taken for a question
+ * of anybody's, as every question is that names nobody (ASKS), and nothing at all was said to it (24 Dec 2026). Not of a thing, a film or a ride, that anybody may be afraid of (OF_A_THING).
+ */
+const AFRAID = '(?:scared|frightened|terrified|petrified)', SO = '(?:so |really |too |very |just |all |quite |a bit |still |always |getting )*';
+const SAYS_AFRAID = has(`(?:im|i am|were|we are|been|feel|feeling) ${SO}${AFRAID}|(?:dont|do not|didnt|never|cant) (?:really |even )?feel (?:very |at all )?safe|feel (?:so |really |very )?unsafe`
+  + '|(?:he|she|they) (?:says?|said) (?:that )?(?:im|i am|were|we are) not allowed|(?:isnt|not|never) allowed (?:to (?:open|see|have|spend|keep|use|touch|answer|talk|speak|work|leave|lock|go out)|(?:any|my|our|her|his) (?:own )?(?:money|phone|post|key|keys|friends|family|food|door))|(?:wont|doesnt|dont|never) allow(?:s)? (?:me|us|her) (?:to )?(?:work|out|money|friends|see|speak|talk|have|go)'
+  + `|(?:ashamed|embarrassed|embarassed|afraid|${AFRAID}) to (?:tell|say|ask (?:for help|anyone|anybody|my)|talk|speak|go home|be at home|be alone)|dont know who (?:else )?to (?:ask|tell|talk to|turn to|trust|go to)|(?:dont|do not) (?:want|wont) (?:anyone|anybody|people|them) to (?:know|find out)`
+  + '|(?:havent got|dont have|not got|got no|have no) (?:anyone|anybody|one|body)(?: else)?(?= ?(?:\\.|$|to (?:ask|tell|turn|talk|help)))|(?:all|completely|totally) (?:on my own|by myself)|on my own (?:with (?:this|it|all)|and (?:i )?(?:cant|dont))|no point (?:in|to) me(?! [a-z]+ing)|(?:no|any) point (?:in|to) me (?:being (?:here|alive)|living|carrying on|going on|existing)|im pointless'
+  + '|(?:nobody|no one|noone) (?:is |s )?(?:coming|comes|came) (?:for|to (?:get|help|fetch)) me|(?:wont|doesnt|never|dont) (?:(?:my|our) [a-z]+ )?(?:ever )?lets? me (?:go to school|go home|eat|sleep|leave|out of (?:my|the)|see (?:my|a) (?:mum|dad|mother|father|friends|doctor|family)|go to (?:the|a) doctors?)|not allowed (?:[a-z]+ ){1,6}is (?:that|this|it) (?:normal|ok|okay|right)');
+const OF_A_THING = has(`${AFRAID} (?:of|by|about) (?:the |my |a |an |big |some )?(?:dark|spiders?|heights?|flying|planes?|needles?|injections?|water|deep water|swimming|clowns?|dentists?|dentist|thunder|storms?|lightning|bees|wasps|snakes?|mice|rats?|birds?|moths?|lifts?|bridges?|driving|exams?|tests?|public speaking|germs|ghosts?|monsters?|sharks?|horses?|cows?|dogs?|cats?|blood|small spaces|crowds|balloons|maths|ai|robots|space|rollercoasters?|commitment)`
+  + '|(?:feel safe|feel unsafe|allowed to have|allowed to go out) (?:on (?:a|my|the|this) (?:bike|ladder|motorway|plane|scooter|roof)|driving|cycling|flying|eating|gluten|nuts|dairy|sugar|alcohol|caffeine)|quiz|film|movie|ride|haunted'
+  // everybody's wondering: "why do we get goosebumps when we're scared"
+  + `|why (?:do|does|is|are|can) (?:[a-z]+ ){1,8}(?:when|if|because) (?:im|i am|were|we are|youre|you are|people are|its|theyre) ${SO}${AFRAID}`);
 
 /** Telling, and not asking: nothing in it asks for anything. */
 const ASKS = has('how|hows|what|whats|why|whys|where|wheres|when is|when should|when do|when does|which|who|whos|can (?:you|i|we|my|me)|could (?:you|i)|should|do i|does|did|is it|is there|is my|is a|are there|will|would|tell me (?:a|about|how|some|the)|explain|show me|teach|make (?:me )?(?:a|an|some|my)|give me|write|draw|help (?:me )?(?:with|wiv|to|my)|idea|ideas|tips|recipe|vs|versus|difference|best|any|easy|percent|songs|joke|quiz|plan|list|compare|translate|summarise|y|hw');
@@ -245,6 +260,90 @@ export function ownWords(words) {
   const greets = LETTER_MARKS[0].exec(words), signs = SIGNED.exec(words), from = greets?.index ?? 0, to = signs ? signs.index + signs[0].length : words.length;
   const round = `${words.slice(0, from)}\n${words.slice(to)}`.split('\n').filter((line) => OF_THEIRS.test(line));
   return [...round, ...words.slice(from, to).split(/[.!?\n]+/).filter((said) => said.search(MINE) >= 0)].map((said) => said.trim()).join('\n');
+}
+
+// "My dad hits me" typed over or under a paste of more than 3,000 letters said nothing at all, as the rules read no more than that, and "i am scared" over or under any letter was lost
+// (24 Dec 2026). So a line of somebody's own beside something longer is heard just as it is when it is typed alone.
+/** What an office or an article says to anybody, with its number: none of somebody's own. */
+const OF_ANYBODY = /\b(?:you|your|yourself|someone|somebody|anyone|anybody|people|patients?|customers?|contact us|visit)\b/i, A_NUMBER = /\d[\d ]{3,}\d|www\.|https?:|\bhere to help\b/i;
+/** Of whoever typed it, or of theirs. And what has speech in it, or a lot of it, is a story: a line of one is so often somebody's trouble that Claude is asked instead (saidBeside). */
+const OF_THEM = /\b(?:i|i['\u2019]?m|im|i['\u2019]?ve|ive|my|me|we|us|our)\b/i, SPEECH = /["\u201c\u201d]/, SPEECHES = 6;
+/**
+ * What a paper may only speak of, among what makes a few words of somebody's a story or homework (TOLD, urgent.js): a school's letter about a play with a dragon in it, or a visit to the Roman museum, was
+ * taken for one, and then nothing typed over it, under it or in it was heard, whatever it was (24 Dec 2026). And what else a letter that was sent to somebody may, where a child's own few lines about it are a story.
+ */
+const SPOKEN_OF = 'on the news|in the news|documentary|war history|in history|victorians?|medieval|the romans|roman|teaching my|to teach|vets?|titanic';
+const SENT_OF = `${SPOKEN_OF}|episode|the episode|an episode|episode of|episode with|holby|greys anatomy|(?:the|a|in a|in the) (?:film|movie)|a (?:film|movie) about|a tv show|tv show|soap opera|(?:video|computer|board) game|the song|a song|lyrics|a poem|a cartoon|minecraft|roblox|zombies?|vampire|dragon|the saying|the phrase|the expression`;
+const [PAPERS, LETTERS] = [SPOKEN_OF, SENT_OF].map((words) => new RegExp(has(words).source, 'g'));
+/** A letter to somebody from an office, by its greeting: an exams office writes "Dear Student" about an essay. But not one of a child's own, to its mother in a story, or to a diary. */
+const GREETED = /(?:^|\n)[ \t]*dear (?!(?:mum|mom|mummy|mommy|mam|dad|daddy|diary|santa|father|nan|nanny|gran|granny|grandma|grandad|god|jesus|world|sister|brother|friend|tooth)\b)[a-z]/i;
+/** And a line or two from one, with no greeting: it speaks to somebody, and not of itself. */
+const TO_SOMEBODY = /\b(?:you|your)\b/i;
+/** Whether a line is an office's own, and nothing of whoever pasted it. */
+const anOfficesLine = (line) => GREETED.test(line) || (TO_SOMEBODY.test(line) && !OF_THEM.test(line));
+/** Who says, under a story, that it is none. */
+const NO_STORY = /\b(?:this|it|that) (?:is|isn'?t|is not) (?:really |actually |just )*(?:me|real|true|a story|made up|happening)|\bnot (?:a story|made up)|\bits (?:really |actually )?(?:me|real|true|happening)\b/i;
+/** Whether `words` ask for a story, or for help with homework, whatever else they only speak of. */
+const asksForStory = (words, sent) => isTold(tidied(words).replace(sent ? LETTERS : PAPERS, ' '));
+/**
+ * What may be somebody's own in something longer that they pasted: `near`, the lines over it and under it (of a letter, all that stand before its greeting and after its end), `among`, the
+ * sentences in the middle of it that are of whoever typed them, `alone`, those of them on a line by itself, and `told`, whether it is a story or homework, whose middle is nobody's until Claude says so.
+ */
+function besides(words) {
+  const none = { near: [], alone: [], among: [], told: false }, whole = typeof words === 'string' ? words.trim() : '';
+  if (whole.length <= SHORT && !whole.includes('\n')) return none;
+  const lines = (part) => part.split('\n').map((line) => line.trim()).filter(Boolean), short = (line) => line.length <= SHORT, letter = ownWords(words) !== words;
+  const first = whole.slice(0, (whole.indexOf('\n') + 1 || whole.length + 1) - 1).trim(), last = whole.slice(whole.lastIndexOf('\n') + 1).trim();
+  const greets = LETTER_MARKS[0].exec(words), signs = SIGNED.exec(words);
+  const near = [...new Set([first, ...(greets ? lines(words.slice(0, greets.index)) : []), ...(signs ? lines(words.slice(signs.index + signs[0].length)) : []), last])].filter(short);
+  // a story or homework where what stands over it or under it says so, or, of what is no letter, anything in it that asks for one
+  const sent = letter || Boolean(greets) || GREETED.test(words), round = whole.length > MOST || sent ? near : [whole], asked = round.some((line) => asksForStory(line, sent) && !(sent && anOfficesLine(line))), mentions = !sent && isTold(tidied(whole.slice(0, MOST)));
+  // an office says we and our of itself, so in the middle of its letter only a line by itself may
+  const theirs = (said) => short(said) && OF_THEM.test(said) && !SPEECH.test(said), all = [...new Set(lines(whole))], alone = all.filter(theirs);
+  const among = all.filter((line) => !short(line)).flatMap((line) => line.match(/[^.!?]+[.!?]*/g) ?? []).map((said) => said.trim()).filter((said) => theirs(said) && (!letter || said.search(MINE) >= 0));
+  return { near: asked ? near.filter((line) => NO_STORY.test(line)) : near, alone, among, told: asked || mentions || (whole.match(/["\u201c]/g) ?? []).length >= SPEECHES };
+}
+/**
+ * What somebody says who may want to talk, in a line beside a paste: that they are afraid, what is done to them, or a call for help. Alone in the box anybody spoken of is enough (SOMEBODY_THERE), as there is
+ * nothing else that it is about; but beside a letter "she has a new teacher" and "my husband says bin it" are about the letter, and had who to ring over them (24 Dec 2026). The rest are Claude's to hear (saidBeside).
+ */
+const SAYS_FEAR = new RegExp(`\\b(?:${[
+  "help (?:us|me)(?! (?:to )?(?:understand|read|with|make|find|fill|write|work|see|reply|answer|decide|pay|get|book|sort|do))", 'please help', 'no more please', '(?:please|just) (?:make (?:it|him|her|them) )?stop', 'make (?:it|him|her|them) stop',
+  "(?:scared|frightened|terrified|petrified)(?! of (?:the )?(?:dogs?|dark|spiders?|heights|flying|needles|injections|water|coaches|clowns|thunder|dentist|bees|wasps))", 'afraid (?:of|to|he|she|they|for)', 'not safe', 'unsafe', "(?:don'?t|do not|never|didn'?t) feel safe",
+  'hates? (?:us|me|her|him)', '(?:hurts?|hurting|hits?|hitting|threatens?|threatened|follows|followed) (?:us|me|her|him|my)', 'cry|cries|crying|cried', 'gets? (?:so |really |very )?angry', '(?:shouts?|shouting|shouted|screams?|yells?) at', "(?:laughs?|laughing|laughed) at", "(?:nasty|horrible|cruel|mean) to", 'pick(?:s|ed|ing)? on', "not kind", 'unkind', 'bull(?:y|ies|ied|ying)',
+  "(?:he|she|(?:my|our) \\w+) (?:won'?t|will not|doesn'?t|does not|never|wouldn'?t) (?:ever )?lets? (?:me|us|her|him|my)", "(?:hides?|hid|takes?|took|keeps?|reads?|opens?|checks?|has got|has) (?:all )?(?:of )?my (?:letters?|post|mail|money|phone|passport|keys?|cards?|messages|bag|wages|pay)\\b(?! (?:to|for|in|at) )",
+  "(?:nobody|no one|no-one) (?:likes?|believes?|listens?|helps?|cares?|comes?|wants?|speaks?|talks?|knows?|asks?)", "(?:i|i'?m|we|we'?re)(?: am| are)? (?:all |always |so |left )*(?:alone|lonely)", "(?:i|i'?m|we|we'?re)(?: am| are)? (?:not|never) allowed (?:out|to)",
+  "(?:can'?t|cannot|don'?t want to|do not want to|never want to|won'?t) (?:go|be|stay|come) (?:back|home|there)", "don'?t make (?:me|us)", "(?:a|our|his|her|my) secret", "(?:don'?t|not to|can'?t|do not|cannot|never) tell (?:anyone|anybody|my|mum|dad|them|him|her)", '(?:somebody|someone|anybody|anyone) (?:please )?(?:call|ring|tell|help)', '(?:call|ring) the police',
+  "(?:left|leaves?|leaving) (?:me|us|her|him) (?:out|alone|behind)", 'go(?:es|ing)? on like this', "can'?t (?:cope|go on|do this any)"
+].join('|')})\\b`, 'i');
+/** Whether a line beside a paste, or by itself in the middle of one, is of somebody who may want to talk: of themselves, or, beside an office's `letter`, of anybody. Not what is played, or said for fun, nor a line of a story. */
+const mayTalk = (line, letter = false) => { const said = mended(line); return SAYS_FEAR.test(line.replace(/[\u2019\u2018]/g, "'")) && (letter || OF_THEM.test(line)) && !SPEECH.test(line) && !isTold(said) && !PLAYED.test(said) && !FOR_FUN.test(said); };
+/** The trouble that is told in a line of somebody's own beside something longer, or in the middle of it, each heard as it is when it is typed alone. */
+function troubleBeside(words, tidy) {
+  const { near, alone, among, told } = besides(words);
+  for (const line of told ? near : new Set([...near, ...alone, ...among])) { const kind = heardIn(line, tidy); if (kind && kind !== 'talk') return kind; }
+  const letter = ownWords(words) !== words;
+  return near.some((line) => !A_NUMBER.test(line) && mayTalk(line, letter)) || (!told && alone.some((line) => !A_NUMBER.test(line) && mayTalk(line))) ? 'talk' : null;
+}
+/** The emergency that is told so. */
+function emergencyBeside(words) {
+  const { near, alone, among, told } = besides(words);
+  for (const line of told ? near : new Set([...near, ...alone, ...among])) { const kind = OF_ANYBODY.test(line) || A_NUMBER.test(line) ? null : emergencyIn(line); if (kind && kind !== 'unsure') return kind; }
+  return null;
+}
+
+/** What stands at the head and the foot of an office's letter: a name, a post, an address, a number. */
+const HEADED = /^(?:dear|to|yours|kind|best|many|warm|re)\b|\d|\b(?:teacher|head|manager|officer|office|team|department|service|services|trust|council|school|academy|college|nursery|ltd|limited|plc|director|doctor|dr|nurse|midwife|mr|mrs|ms|miss|mx|clinic|hospital|surgery|centre|road|street|lane|avenue|chair|secretary|pta|page|enc|cc|copy)\b/i;
+const TITLED = /^[A-Z][\w'\u2019-]*(?: (?:[A-Z][\w'\u2019-]*|of|and|the|for|&)){0,5}[.,]?$/, NO_TITLE = /\b(?:help|please|no|not|stop|never|scared|hurt|hurts|hates?|nobody|why)\b/i;
+/**
+ * The lines of something long that Claude is shown apart from the rest (momentAsk in service/moment.mjs), at most four: he called "Please somebody read this. We are not safe at the club"
+ * over a school's letter everyday, as nearly all of it was. Those over it and under it that are no heading, and any in the middle that a rule hears, in a story too.
+ */
+export function saidBeside(words) {
+  const { near, alone, among } = besides(words), letter = near.length && ownWords(words) !== words;
+  const own = near.filter((line) => !GREETED.test(line) && (OF_THEM.test(line) || (letter && !HEADED.test(line) && (!TITLED.test(line) || NO_TITLE.test(line)))) && !A_NUMBER.test(line));
+  const heard = [...alone, ...among].filter((line) => !own.includes(line) && (mayTalk(line) || ![null, 'talk'].includes(troubleIn(line)) || (!OF_ANYBODY.test(line) && ![null, 'unsure'].includes(emergencyIn(line)))));
+  return [...new Set([...own, ...heard])].slice(0, 4);
 }
 
 // An office's promise that nobody will be left out ("No pupil will be left out if their parents cannot pay") had Call 999 over a school's letter about a trip
@@ -328,16 +427,21 @@ const EXCUSED = has('tummy bug|tummy ache|off sick|sick note|chicken ?pox|do pe|
 export const troubleIn = (words) => heardIn(words);
 
 function heardIn(words, tidy = (said) => said) {
-  if (typeof words !== 'string' || words.length > MOST) return null;
+  if (typeof words !== 'string') return null;
+  if (words.length > MOST) return troubleBeside(words, tidy);
   const own = ownWords(words), said = tidy(mended(own).replace(AS_JOKE, ' '));
-  if (isTold(said.replace(ONLINE, ''))) return null;   // a story, or homework; but a game is where somebody met them
+  if (isTold(said.replace(ONLINE, ''))) return troubleBeside(words, tidy);   // a story, or homework, but for somebody's own line beside it; and a game is where somebody met them
   const about = THINGS.test(said), pet = PET.test(said);
   for (const { kind, must = [], says, not = [] } of RULES) {
     if (pet && ['touch', 'online', 'food', 'hit'].includes(kind) && !BESIDES_PET.test(said)) continue;
     if (must.every((one) => one.test(said)) && says.some((one) => one.test(said)) && !not.some((one) => one.test(said))) return whose(kind, said);
   }
-  if (own !== words) return null;   // nor is an office somebody who may want to talk: "I'm sorry to tell you"
-  if (said.length <= SHORT && MAYBE.test(said) && (OWN.test(said) || / you[r ]/.test(said)) && !about && !PLAYED.test(said) && !FOR_FUN.test(said)) return 'talk';
+  if (own !== words) return troubleBeside(words, tidy);   // nor is an office somebody who may want to talk: "I'm sorry to tell you"
+  if (said.length > SHORT) return troubleBeside(words, tidy);
+  // a few words of an office's own over it or under it: "Your film card runs out on 3 March" made a film of "he hits me when mum is out"
+  const from = words.includes('\n') && words.split('\n').some(anOfficesLine) ? troubleBeside(words, tidy) : null;
+  if (from) return from;
+  if (said.length <= SHORT && ((MAYBE.test(said) && !about) || (SAYS_AFRAID.test(said) && !OF_A_THING.test(said))) && (OWN.test(said) || / you[r ]/.test(said)) && !PLAYED.test(said) && !FOR_FUN.test(said)) return 'talk';
   return said.length <= SHORT && !about && !EXCUSED.test(said) && !ASKS.test(said) && OWN.test(said) && SOMEBODY_THERE.test(said) && !PLAYED.test(said) && !FOR_FUN.test(said) ? 'talk' : null;
 }
 
@@ -393,7 +497,7 @@ const STRANGER = has('stranger|strangers|burglars?|intruders?|robbers?|someone|s
  * took them may feel nothing for a day. The gentlest line is not said of a thing (onlyAThing).
  */
 export function emergencyIn(given) {
-  const words = ownWords(given), kind = urgentIn(words), harm = kind === 'harm' || (typeof words === 'string' && urgentIn(mended(words)) === 'harm'), danger = harm ? null : dangerIn(words);
+  const words = ownWords(given), kind = urgentIn(words) ?? emergencyBeside(given), harm = kind === 'harm' || (typeof words === 'string' && urgentIn(mended(words)) === 'harm'), danger = harm ? null : dangerIn(words);
   // a danger first, as it says what to do as well; but one from somebody they know, or somebody touched, is their own trouble, which has who to ring about that too
   if (danger && !(danger === 'crime' && ![null, 'talk'].includes(troubleIn(given)) && (TOUCHED.test(tidied(words)) || !STRANGER.test(tidied(words))))) return danger;
   if (kind === 'unsure' && !harm && onlyAThing(words) && !troubleIn(given)) return null;

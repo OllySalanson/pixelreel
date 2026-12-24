@@ -39,7 +39,7 @@ import { checkedLine, checkedOf } from '../site/js/checked.js';
 import { sentencesOf } from '../site/js/follow.js';
 import { NOTE_MAX, noteFits } from '../site/js/given.js';
 import { filmDanger } from '../site/js/danger.js';
-import { goesAway, KINDS, reelTrouble, troubleIn } from '../site/js/trouble.js';
+import { goesAway, KINDS, promiseOnly, reelTrouble, troubleIn } from '../site/js/trouble.js';
 import { frameLayout } from '../scripts/video.mjs';
 
 /** The pictures there were not yet when the cards were all there was (PIXELREEL_PICTURES=cards): the stage, and those that came after it. */
@@ -588,6 +588,7 @@ export class Reels {
     this.judging = new Map();   // what Claude is being asked this moment, by reel and by what of it ('asked' or 'made'), each with its asking: askOnce()
     this.log = (line) => log(this.hushed(line));
     this.uncounted = new Set();   // those of them that showed who to ring, and so are not counted: uncount()
+    this.papers = new Map(); // what the plain rules heard in a document each reel under way is made from: hearPaper()
     this.moments = new Map(); // what kind of moment each reel under way is, by what was asked and by its own words: judge()
     this.queue = [];          // the jobs waiting, in the order they are to be done: enqueue()
     this.active = new Set();  // and those under way: start()
@@ -1289,8 +1290,9 @@ export class Reels {
 
   /** Notes what judge() was told of reel `id`. While it is written it is kept to hand, and goes in its status with the rest (write()). */
   async tellMoment(id, by, said) {
-    this.moments.set(id, { ...this.moments.get(id), [by]: said });
-    if (KINDS.includes(said)) this.private.add(id);
+    const told = by === 'asked' && !KINDS.includes(said) ? this.papers.get(id) ?? said : said;   // hearPaper
+    this.moments.set(id, { ...this.moments.get(id), [by]: told });
+    if (KINDS.includes(told)) this.private.add(id);
     for (let n = 0; n < 100 && this.landing.has(id); n++) await this.wait(50);   // its scenes are being saved this moment
     if ((await this.status(id))?.state !== 'writing') await this.update(id, momentKept(this.moments.get(id)));
   }
@@ -1337,6 +1339,18 @@ export class Reels {
   async judgedOnce(id) {
     await this.judging.get(`${id} made`);
     return this.moment(await this.status(id) ?? { id });
+  }
+
+  /**
+   * Hears the `words` of a document that reel `id` is being made from (a Word document's, or a PDF's once its writer has read it) by the plain rules, as the box hears a paste
+   * before it is sent: "my dad hits me", typed at the foot of a school's letter and sent as a file, was told to nobody but Claude, who may be away, or see only the letter (24 Dec 2026).
+   * What is heard is told to its maker as what was asked, whatever is typed beside it, and to nobody who is sent it. Asks nothing of Claude, so it costs nothing. Never throws.
+   */
+  hearPaper(id, words) {
+    const kind = troubleIn(words);
+    if (!kind || kind === 'talk' || promiseOnly(words)) return Promise.resolve();
+    this.papers.set(id, kind);
+    return this.tellMoment(id, 'asked', this.moments.get(id)?.asked ?? null).catch(() => {});
   }
 
   /** What is known of the moment reel `status` is: { asked, made }, each what judge() was told, or undefined. */
@@ -2568,7 +2582,8 @@ export class Reels {
           }
         };
         const keepVoice = async () => {
-          for (const name of await readdir(join(dir, 'audio'))) {
+          // the list of them last: a recording is there before anybody is told of it
+          for (const name of (await readdir(join(dir, 'audio'))).sort((a, b) => (a === 'manifest.json') - (b === 'manifest.json'))) {
             await this.put(id, `audio/${name}`, await readFile(join(dir, 'audio', name)));
           }
         };

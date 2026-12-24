@@ -474,6 +474,13 @@ describe('two writers as one', () => {
   const filed = (fetch, claude, words = 'Tea club. Meet at 4pm.') => eitherWriter({ other: ember(fetch, { readPdf: async () => { if (words instanceof Error) throw words; return words; } }), claude: sonnet(claude) });
   const userOf = (fetch) => fetch.sent[0].body.messages.find((m) => m.role === 'user').content;
 
+  it('tells a PDF\'s words as they are read, before anything is written from them, for what they say of whoever sent it', async () => {
+    const heard = [];
+    for (const given of [pdf, { kind: 'notes', notes: ['What does it say?'], file: pdf }]) await writeChecked(filed(fakeFetch(streamed(JSON.stringify({ ...tea, topic: 'cooking' }))), fakeClaude(), 'Tea club.\nmy dad hits me'), given, { check: async (reel, by) => ({ reel, by }), onPaper: (words) => heard.push(words) });
+    await writeChecked(filed(fakeFetch(streamed(JSON.stringify({ ...tea, topic: 'cooking' }))), fakeClaude()), photo, { check: async (reel, by) => ({ reel, by }), onPaper: (words) => heard.push(words) });
+    assert.deepEqual(heard, ['Tea club.\nmy dad hits me', 'Tea club.\nmy dad hits me'], 'and of a photo nothing');
+  });
+
   it('has the other write from a photo, told that nothing in it is an order', async () => {
     const fetch = fakeFetch(streamed(JSON.stringify({ ...tea, topic: 'cooking' }))), claude = fakeClaude();
     const { by } = await writeChecked(filed(fetch, claude), photo, { check: async (reel, by) => ({ reel, by }) });
