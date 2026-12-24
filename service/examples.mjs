@@ -5,14 +5,26 @@ import { filmOf } from './tries.mjs';
 
 const escapeHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-/** The questions on the wall, each once, in the order they stand, and which of them are twice as big. */
-export const ASKED = [...new Set(WALL.map(({ words }) => words))].filter(filmOf);
-const BIG = new Set([0, 4, 12, 19, 27, 34, 43, 50]);
-/** The empty frame stands after this many of them. */
+/**
+ * The questions on the wall, each once, in the order they stand, and how many of them are twice as wide and as high. The empty frame is as big as
+ * those, so `n` questions with `big` of them big fill n + 3 * big + 4 small places: a number that goes into rows of 4, 6 and 8 (and of 2 on a phone,
+ * where a big one is a row of its own) with none over, so the last row is never short. One or two too many wait until there are more.
+ */
+export function fullWall(all) {
+  const n = all.length - ((all.length - 2) % 3), over = (8 - (((n + 4) / 3) % 8)) % 8;
+  let big = over;
+  while (big + 8 <= n / 5) big += 8;
+  return { asked: all.slice(0, n), big };
+}
+
+const DRAWN = [...new Set(WALL.map(({ words }) => words))].filter(filmOf);
+
+/** The empty frame stands after this many of them, on the first screen of a laptop and of a phone. */
 const YOURS_AFTER = 3;
 
-export function wallHtml() {
-  const films = ASKED.map((words, i) => `        <li${BIG.has(i) ? ' class="asked-big"' : ''}><button class="asked-one" type="button" data-asked="${escapeHtml(words)}"><img src="/site/art/film-${filmOf(words).name}.png" width="107" height="61" alt=""${i > 23 ? ' loading="lazy"' : ''}><span>${escapeHtml(words)}</span></button></li>`);
-  films.splice(YOURS_AFTER, 0, `        <li class="asked-big asked-yours"><a href="/#make"><span class="asked-line">What about you?</span><strong class="btn btn-gold">Ask your own</strong></a></li>`);
-  return `<ul class="asked-wall">\n${films.join('\n')}\n      </ul>`;
+export function wallHtml({ ask = '/#make' } = {}) {
+  const { asked, big } = fullWall(DRAWN), every = (asked.length - 8) / big, isBig = new Set(Array.from({ length: big }, (_, k) => Math.round(k * every)));
+  const films = asked.map((words, i) => `<li${isBig.has(i) ? ' class="asked-big"' : ''}><a class="asked-one" href="${ask}" data-asked="${escapeHtml(words)}"><img src="/site/art/film-${filmOf(words).name}.png" width="107" height="61" alt=""${i > 23 ? ' loading="lazy"' : ''}><span>${escapeHtml(words)}</span></a></li>`);
+  films.splice(YOURS_AFTER, 0, `<li class="asked-big asked-yours"><a href="${ask}"><span class="asked-line">What about you?</span><strong class="btn btn-gold">Ask your own</strong></a></li>`);
+  return `<ul class="asked-wall">\n    ${films.join('\n    ')}\n  </ul>`;
 }

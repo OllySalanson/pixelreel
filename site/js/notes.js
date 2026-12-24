@@ -21,7 +21,7 @@ import { currentPlace, placeHeaders } from './place.js';
 import { addTalker, hush } from './player.js';
 import { saidAs, saidIn, sayIn } from './says.js';
 import { deviceStorage, tabStorage } from './stored.js';
-import { keepWords, onForgotten, SIGN_IN_KEEP_MS, TAB_WORDS_AT, WANTED, wordsAt } from './unsent.js';
+import { keepWords, onForgotten, SIGN_IN_KEEP_MS, TAB_WORDS_AT, WALL_ASKED, WANTED, wordsAt } from './unsent.js';
 import { callsNow } from './official.js';
 import { emergencyIn, goesAway, KINDS as TROUBLES, PROMISED, promiseOnly, troubleIn } from './trouble.js';
 import { sayMaybe, sayTrouble } from './trouble-lines.js';
@@ -1922,6 +1922,22 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       });
     });
   }
+  /** One of the site's own questions, pressed on the wall of them (examples.js): in the box, and played as one pressed here is, where it is kept ready. */
+  async function play(words) {
+    putAside();
+    link = null;
+    clipped = null;
+    box.value = tidyNote(words, { first });
+    says.textContent = '';
+    draw();
+    grow();
+    keep();
+    const ready = await readyNow();
+    if (busy || box.value.trim() !== words || !ready.includes(words)) return;
+    pressedBy = 'tried';
+    make.click();
+    pressedBy = 'button';
+  }
   // the arrow round at the end of Try one's row: the ones on the screen go to the end of the list, and the next come up in
   // their place (othersFirst), said to a screen reader; the arrow goes round once, and each new one comes up lit and settles,
   // one after another, its words there from the first, unless the page is to be still. One
@@ -2071,6 +2087,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     },
     /** Says `line` in the box and offers the reels that are ready instead (offerReady). */
     offer: offerReady,
+    play,
     gone() { stopListening(); panel.hidden = true; },
     /** Puts the link `page` in the box, in place of any link there: the one just asked for. Nothing is made of it until Make it is pressed. */
     hand(page) { link = page; stepOnce('note_added', { how: 'link' }); draw(); keep(); },
@@ -2110,6 +2127,11 @@ export function startMaking() {
   if (panel.closest('[data-here]')?.dataset.here !== 'on') return null;
   const notes = startNotes('make', { first: true });
   notes.ready();
+  const tab = tabStorage(), [pressed] = wordsAt(tab, WALL_ASKED);   // on the wall of them (examples.js)
+  if (pressed) {
+    keepWords(tab, WALL_ASKED, []);
+    notes.play(pressed);
+  }
   // sent here for the reels that are ready (readyHref), from a page that has none, as the day's are all made, as the
   // visitor's hour is used up, as too much was waiting to be made, or as no reel can be made just now
   // Said once, as the visitor is sent here: the way to it leaves the address, as a sign-in link's does (door.js). Kept there,
