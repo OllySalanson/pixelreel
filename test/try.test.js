@@ -1595,7 +1595,7 @@ describe('make it right here, over HTTP', () => {
     const plain = await outcome(await ask('how is tea made'));
     assert.equal((await playOf(plain.id)).help, undefined);
     const same = await page(plain.id);
-    assert.match(same, /<p class="watch-what" id="watch-what" data-quiet><span/);
+    assert.match(same, /<p class="watch-what" id="watch-what" data-quiet>A short cartoon, read aloud\./);
     assert.match(same, /<div class="watch-help" id="watch-help" data-quiet hidden><\/div>/);
     assert.match(same, /<p class="watch-official" id="watch-official" hidden><\/p>/);
   });
