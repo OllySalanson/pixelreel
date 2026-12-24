@@ -72,7 +72,7 @@ export function paySays(pay, { now = Date.now(), zone = pay?.zone, headed = fals
   const day = pay.until ? daySays(pay.until, zone) : '';
   if (pay.state === 'ends') return `${STOPPED_SAYS}${headed ? '' : ` What you paid for lasts until ${day}.`}${backSays({ ...pay, zone }, now)}`;
   if (pay.state === 'over') return `${STOPPED_SAYS}${pay.until > now ? ` What you paid for lasts until ${day}.` : ''}`;
-  if (pay.state === 'late') return `We could not take this month's ${pay.price}. ${pay.asks ? 'Say yes to your bank' : 'Change your card'}, or you go back to free.${pay.left ? ` You can still make ${reelsSay(pay.left)}, for a few days.` : ''}`;
+  if (pay.state === 'late') return `We could not take this month's ${pay.price}. ${pay.asks ? 'Say yes to your bank' : 'Change your card'}, or you go back to free.${pay.left ? ` You can still make ${reelsSay(pay.left)}${pay.holds ? ` until ${daySays(pay.holds, zone)}` : ''}.` : ''}`;
   return `${pay.name}, ${pay.price} a month. ${pay.until > now ? `${pay.reels} more on ${day}.` : 'This month\'s payment is on its way.'}`;
 }
 

@@ -2920,7 +2920,7 @@ still does: whoever's month is over has Stripe asked as they come (`Till.fresh`,
 whoever was sent to a page to pay on, and paid on another device or shut it before they were sent back, has that page looked up
 as they look again (once in 20 seconds, until it is paid or out of time). Stripe moves a subscription on to its new
 month about an hour before it asks the card, so a new month's reels begin only once its invoice is paid; until then what was
-left still works, for a week at most (`LATE_MS`). A plan whose settings now give more reels gives them to those who have it.
+left still works, for a week at most (`LATE_MS`), and until which day is said (`Accounts.holds`). A plan whose settings now give more reels gives them to those who have it.
 
 **A day about money has one name everywhere.** Stripe takes each month at one moment: the same day a month on in Greenwich, or that
 month's last, at the same time of day (`monthOn` in `site/js/till.js` says that moment before they pay). Which day that is depends on

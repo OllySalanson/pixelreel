@@ -541,8 +541,9 @@ describe('the till, as a visitor pays at it', () => {
     await stripe.monthEnds(sub);
     now += 3_600_000;
     await stripe.monthPaid(sub);
-    assert.equal(await jo.left(), 2, 'two still to make, for a few days');
+    assert.equal(await jo.left(), 2, 'two still to make, for a week');
     const { pay, plans } = await jo.plans();
+    assert.equal(pay.holds, pay.until + LATE_MS, 'and until which day is said, on their account and in the email');
     assert.deepEqual([pay.state, plans.length > 0], ['late', true]);
     assert.equal((await jo.big()).error, TILL_SAYS.late);
     // they look at Stripe's page and change nothing: still late, and nothing taken
@@ -602,6 +603,8 @@ describe('the till, as a visitor pays at it', () => {
     await stripe.monthEnds(sub); await stripe.monthPaid(sub); await stripe.tell('customer.subscription.updated', sub); await settled();
     assert.deepEqual(sentTo(jo).slice(2), ['Your card did not pay']);
     assert.match(mails.at(-1).text, /We could not take £1 for Small\..*\n\nChange card:\nhttps:\/\/reels\.example\/you\?mail=money\n/s);
+    assert.match(mails.at(-1).text, /You can still make \d+ new reels? until 25\u00a0February\./);
+    assert.match(paySays((await jo.plans()).pay, { now }), /until 25 February\.$/, 'and their account says the same day');
     Object.assign(sub, { status: 'canceled', ended_at: now / 1000, cancellation_details: { reason: null } });   // whatever Stripe says of why, but that they asked
     await stripe.tell('customer.subscription.deleted', sub); await settled();
     assert.deepEqual(sentTo(jo).slice(3), ['Your plan has ended']);
@@ -1093,7 +1096,8 @@ describe('the till\'s words', () => {
     assert.equal(paySays({ ...pay, state: 'on' }, when), 'Small, £1 a month. 3 more on 1 February.');
     assert.equal(paySays({ ...pay, state: 'ends' }, when), 'You have stopped. No more will be taken. What you paid for lasts until 1 February.');
     assert.equal(paySays({ ...pay, state: 'ends', refund: at + 2 * DAY, seller: 'help@example.org' }, when), 'You have stopped. No more will be taken. What you paid for lasts until 1 February. Want your money back? Email help@example.org by 2 February.', 'said as they stop in the first days, not only as they pay');
-    assert.equal(paySays({ ...pay, state: 'late' }, when), 'We could not take this month\'s £1. Change your card, or you go back to free. You can still make 1 new reel, for a few days.');
+    assert.equal(paySays({ ...pay, state: 'late', holds: at + 8 * DAY }, when), 'We could not take this month\'s £1. Change your card, or you go back to free. You can still make 1 new reel until 8 February.');
+    assert.equal(paySays({ ...pay, state: 'late' }, when), 'We could not take this month\'s £1. Change your card, or you go back to free. You can still make 1 new reel.', 'and never today\'s date where an older copy of the service says none');
     assert.equal(paySays({ ...pay, state: 'late', left: 0 }, when), 'We could not take this month\'s £1. Change your card, or you go back to free.');
     assert.equal(paySays({ ...pay, state: 'on', until: at - 1 }, when), 'Small, £1 a month. This month\'s payment is on its way.');
     assert.equal(paySays(null), '');
