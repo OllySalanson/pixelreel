@@ -39,6 +39,7 @@ import { LANG_CODES } from '../../src/words.js';
 
 const AGAIN_MS = 2000;   // how often to ask how far the reel has got
 
+const HEARS_MS = [2500, 9000, 20_000, 30_000, 45_000, 60_000, 90_000];   // and, while a film plays that nobody has said yet what it is about, when to ask again
 const DONE_MS = 1400;    // how long the bar under the picture shows the making done, filled to its end, before it goes
 /** Who can watch a reel and how long it stays, as whoever made it is told; anybody else reads what reel.html says. */
 const MINE_KEPT = ['Only people you send its link to can watch.', 'It stays until you delete it.'];
@@ -878,7 +879,7 @@ export function startWatching() {
     // one nobody has said anything of yet, as every reel from before anybody was asked, or not of the reel itself, where that is what tells
     // (`unsaid`): asked again while it plays, so its end is right
     unsaid = play.unsaid === true;
-    if (!moment.known || unsaid) for (const ms of [2500, 9000]) setTimeout(() => hearAgain(), ms);
+    if (!moment.known || unsaid) for (const ms of HEARS_MS) setTimeout(() => hearAgain(), ms);
   };
   let unsaid = false;
   const hearAgain = async () => {
@@ -887,6 +888,7 @@ export function startWatching() {
       const play = await (await fetch(`/r/${id}/play.json`, { cache: 'no-store', headers: owned })).json();
       heed(play);
       unsaid = play.unsaid === true;
+      if (unsaid) { moment.nobodySaid(); sayAbove(false); }   // Claude is away: the small line under it leads to who to ring, till somebody has said
       if (!unsaid && !moment.away) updateMine(mine, id, { title: play.title });   // and by its name on the list, now
       if (moment.known && play.reel) player.takeEnd(endFor(play, player.show));
     } catch { /* no internet for now: it ends quietly */ }

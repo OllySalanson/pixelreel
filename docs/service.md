@@ -3809,16 +3809,18 @@ site's own questions**, word for word (`isPlayful` in `service/next.mjs`), and w
    a page of a diary, is ordinary, and its reel is not. Of what the reel says only trouble with somebody to ring counts, for its maker and for
    whoever is sent it (`reelsMoment`): a gas bill's or a council tax reminder's is a `worry` too. Of one made from something given,
    the plain rules are heard too, but for what ordinary films say (`INNOCENT` in `service/moment.mjs`: a bill's "due date", "if you're pregnant, tell the surgery"), and so is what it says outright of
-   whoever is watching ("after your miscarriage"), never by who it says to ring (`filmTrouble`). Where Claude is late or away, this is all there is. A reel from before this is asked about once as it is watched (`judgeLate`), and its page hears in time for its end.
-   Of each, what was typed and what the reel says, one question is under way for a reel at a time (`askOnce`): whoever opens its page meanwhile is given that one, and
-   where it comes to nothing the next page asks once more.
+   whoever is watching ("after your miscarriage"), never by who it says to ring (`filmTrouble`). Where Claude is late or away, this is all there is.
+   A reel from before this, or that Claude could not be asked about, is asked about as it is watched (`judgeLate`), and its page hears in time for its end; while Claude is away it is asked again as the page looks in
+   (`HEARS_MS` in `site/js/watch.js`), after 5 seconds and then twice as long each time, until it has answered. Of each, what was typed and what the reel says, one question is under way for a reel at a time (`askOnce`): whoever
+   opens its page meanwhile is given that one, and none of their own.
 
 **What a film says, measured** (24 Dec 2026). The rules for what somebody types hear hints, as all that a person types is theirs, and nearly all of a film is explaining. Of 2,156 different
 films, nearly all ordinary, they called 157 trouble, and 115 of those came off their maker's own list: a Council Tax reminder was a baby lost, for its "due date". With what is `INNOCENT` taken out,
 and hunger, a home lost, a death and feeling low heard only near whoever is watching, 55 are, and 31 come off it: most of the rest are about rent, eviction or suicide. A film is also read as whoever
 it is about would type it ("your uncle" as "my uncle", `asTyped`), for somebody hurt by somebody and for a death. Of 54 films written to be of real trouble, 45 are heard, where 28 were. **Nothing the rules hear
 may be lost but on purpose.** A list of only what counts was tried first: it called no ordinary film trouble, and heard three in fourteen of a tester's films of real trouble, where the rules heard nine, as a film says "when someone keeps coming into your
-room", and seldom "your dad hits you". So a change is tried on films of both kinds, beside the version before it.
+room", and seldom "your dad hits you". So a change is tried on films of both kinds, beside the version before it. And on films nobody
+has read: longer lists, written while reading 24 films, heard 23 of those, and 3 of 10 new ones, as many as without them.
 
 **Where nobody is sure.** Over words that may mean whoever typed them, or somebody at home (`personal`), one calm line leads to who to ring:
 "Is this happening to you, or somebody you know?" It stands over the reel where Claude has not said within two and a half seconds
@@ -3842,7 +3844,8 @@ though the tab was shut, once the reel itself has been read (`Door.unlisted`).
 Only what has
 been said takes it off, by the rules or by Claude (`away` in `site/js/quiet.js`), never an answer that is late, nor one that never comes: on a day Claude is down nobody's
 reels are to be lost. Till one comes `play.json` says `unsaid` to its maker, and their device lists it as Your reel, with no name and no picture, and learns both by itself
-(`freshTitles`), asking with the reel's key, as nobody else is told. Its maker may press Keep it, under it (`keepAway`; `kept` on the list's own line of it, so no other
+(`freshTitles`), asking with the reel's key, as nobody else is told. Under a reel made from a photo or a paper stands one small line meanwhile that leads to who to ring (`lined` in `site/js/quiet.js`), as nothing need have been typed beside it to
+show it by. Its maker may press Keep it, under it (`keepAway`; `kept` on the list's own line of it, so no other
 device takes it off again). Delete it stands beside that and asks once (`startAway`): the only other Delete is on a reel's card in Your reels, and nobody frightened keeps a
 reel there to be rid of it.
 
