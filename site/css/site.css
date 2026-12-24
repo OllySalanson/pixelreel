@@ -378,7 +378,8 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
 .next-reel .poster .poster-meta { font: 400 1.0625rem/1.3 var(--font); }
 .next-reel .poster:has(> .shot[data-reel]) > .poster-meta { margin-right: var(--side); min-height: 0; }
 .next-reel .poster-meta > :empty { display: none; }
-.next-reel .poster:is(:hover, :focus-visible) { transform: none; box-shadow: none; }
+.next-reel .poster:focus-visible { transform: none; box-shadow: none; }
+@media (hover: hover) { .next-reel .poster:hover { transform: none; box-shadow: none; } }
 .next-reel .poster:focus-visible { outline: var(--u) solid var(--gold); outline-offset: calc(var(--u) * -1); }
 /* its two keys, one size: Send was as wide as the card and Play a small square, and all four wanted to watch it first */
 .next-keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.75rem, 1fr)); align-self: end; gap: 0.5rem 0.75rem; margin: 0 1rem 0.75rem; }
