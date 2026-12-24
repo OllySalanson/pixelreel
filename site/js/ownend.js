@@ -4,6 +4,7 @@
 import { drawEnding, ENDING_MOST, ENDING_SAYS, frameLayout, lightOf, nameOf, PICTURE_FONT, webOf } from './ending.js';
 import { placeHeaders } from './place.js';
 import { unreached } from './mine.js';
+import { reach } from './older.js';
 import { createKit } from '../../src/kit.js';
 
 /** What stands in the picture until something of theirs does, as it does on the prices. */
@@ -22,6 +23,8 @@ const SAYS = {
 
 /** What `read` makes of what is typed, or null while it will not do yet, as half an address does not. */
 const soFar = (read, typed) => { try { return read(typed); } catch { return null; } };
+/** What to say of it as it is typed: only that it is too long, as the rest may yet come right. */
+const tooLong = (read, typed) => { try { read(typed); } catch (err) { if ([ENDING_SAYS.longName, ENDING_SAYS.longWeb].includes(err.message)) return err.message; } return ''; };
 
 const pictureFrom = (src) => new Promise((ok, fail) => {
   const picture = new Image();
@@ -85,10 +88,9 @@ export function startOwnEnd({ says, opened }) {
     paint();
   };
   const ask = async (body) => {
-    const res = await fetch('/account/end', { cache: 'no-store', headers: { ...placeHeaders(), ...(body ? { 'content-type': 'application/json' } : {}) }, ...(body ? { method: 'POST', body: JSON.stringify(body) } : {}) });
-    const answer = await res.json().catch(() => ({}));
-    if (!res.ok) throw Object.assign(new Error('no'), { said: answer.error || OWN_END_SAYS.lost });
-    return answer;
+    const { ok, answer } = await reach('/account/end', { cache: 'no-store', headers: { ...placeHeaders(), ...(body ? { 'content-type': 'application/json' } : {}) }, ...(body ? { method: 'POST', body: JSON.stringify(body) } : {}) });
+    if (!ok) throw Object.assign(new Error('no'), { said: answer?.error || OWN_END_SAYS.lost });
+    return answer ?? {};
   };
   /** Does `what` with every key of the step off, and says what went wrong if it did. */
   const doing = async (what) => {
@@ -117,7 +119,7 @@ export function startOwnEnd({ says, opened }) {
     await show(kept);
     opened(true);
   }).then(() => { if (!step.hidden) $('-title').focus(); }));
-  for (const line of [name, web]) line.addEventListener('input', paint);
+  for (const line of [name, web]) line.addEventListener('input', () => { own.textContent = tooLong(nameOf, name.value) || tooLong(webOf, web.value); paint(); });
   pick.addEventListener('click', () => file.click());
   off.addEventListener('click', () => { picture = fresh = null; light = false; paint(); pick.focus(); });
   file.addEventListener('change', () => {

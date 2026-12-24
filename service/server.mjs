@@ -720,10 +720,10 @@ async function letIn(req, res, context, { source, button, press }) {
  * written (Reels.write). A reel made again has the moment of the one it is made from (Reels.begin). `shows(id)`, beside it, is whether the
  * page of that reel shows who to ring.
  */
-function askedMoment({ reels, during, log }, source, { free = false } = {}) {
+function askedMoment({ reels, during }, source, { free = false } = {}) {
   const words = reels.momentOf && source.kind !== 'reel' ? wordsGiven(source) : '';
   const said = words ? reels.momentOf(words, { free }) : Promise.resolve(null);
-  const note = (id) => during('what kind of moment a reel is', said.then((moment) => (moment ? reels.tellMoment(id, 'asked', moment) : null)).catch((err) => log(`${id}: what kind of moment it is could not be noted: ${err.message}`)));
+  const note = (id) => (words ? during('what kind of moment a reel is', reels.askOnce(id, 'asked', async () => { const moment = await said; if (moment) await reels.tellMoment(id, 'asked', moment); })) : null);
   // and whether it goes on no list: one made again as the reel it was made from does, and a copy as the reel it is of
   const away = async (id) => { if (putsAway(wordsGiven(source), {}, await reels.status(id))) return true; const asked = await said.catch(() => null), status = await reels.status(id) ?? { id }; return putsAway(wordsGiven(source), { ...reels.moment(status), ...(asked ? { asked } : {}) }, status); };
   return Object.assign(note, { away });
@@ -846,11 +846,13 @@ async function handleForget(req, res, id, { reels, door, writing, baseUrl, log }
   if (req.headers.origin !== new URL(baseUrl).origin) { sendJson(res, 403, { error: 'Ask from the Pixel Reel website.' }); return; }
   if (!(await reels.status(id))) { sendJson(res, 404, { error: 'That reel has gone already.' }); return; }
   if (!(await reels.owns(id, req.headers['x-reel-key']))) { sendJson(res, 403, { error: 'Only whoever made a reel can delete it.' }); return; }
-  // stopped before it was written (Stop, on its page): it is given back (Door.stopped), once, whatever its writer still says of it
+  // stopped before it was written (Stop, on its page): it is given back (Door.stopped), once, whatever its writer still says of it. Any press
+  // marks it, so that its writer leaves that to them, and the one press that deletes it gives it back: of two at once the first had marked it,
+  // the second deleted it, each left it to the other, and nobody was given it back (24 Dec 2026)
   const status = await reels.status(id), admitted = [...writing.values()].find((one) => one.id === id)?.admitted;
-  let counted = status?.state === 'writing' && !admitted?.back ? status.counted : null;
-  if (counted && admitted) Object.assign(admitted, { taken: null, connection: null, back: true });
-  if (!(await reels.remove(id)) && !admitted) counted = null;   // another press has it; but pressed twice here, it is of the press that took it, whichever of them deletes the reel
+  const stopped = status?.state === 'writing' && (!admitted?.back || admitted.stopping) ? status.counted : null;
+  if (stopped && admitted) Object.assign(admitted, { taken: null, connection: null, back: true, stopping: true });
+  const counted = (await reels.remove(id)) ? stopped : null;
   log(`${id}: deleted by whoever made it${counted ? ', before it was written' : ''}`);
   const { headers = {}, told = {} } = (await door?.stopped(req, id, counted, { notCounted: reels.isUncounted(status) })) ?? {};
   door?.over(id);
