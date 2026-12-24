@@ -176,7 +176,7 @@
   // where its reel cannot be played at once; so does this, in case that script never comes.
   try {
     const asked = globalThis.location?.pathname === '/' && JSON.parse(sessionStorage.getItem('pixelreel-asked:wall') || 'null');
-    if (asked && Date.now() - asked.at < 15000 && /^[a-z0-9-]+$/.test(asked.words[1])) {
+    if (asked && Date.now() - asked.at < 15000 && /^[a-z0-9-]+$/.test(asked.words[1] ?? '')) {
       root.dataset.way = 'wall';
       root.style.setProperty('--way-film', `url("/site/art/film-${asked.words[1]}.png")`);
       root.style.setProperty('--way-words', JSON.stringify(asked.words[0]));
