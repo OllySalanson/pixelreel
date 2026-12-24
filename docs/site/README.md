@@ -9205,3 +9205,14 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | The first screen on a laptop and a phone: before, then now |
 | --- |
 | ![A laptop beside a phone, twice. Before: Try one stands straight under the box, and under the things to try, Free to try, No sign-up to start and Delete any time. Now: straight under the box, a present with 3 free a month, or 40 for £3, and a person with No card or sign-up to start, and in the box, add a photo of a letter (never kept)](log/v447-what-it-costs.jpg) |
+
+### Version 448
+
+- **One Reelie at a time on the front page.** He stood at Dracula's letter with his mouth open, and again on the hills under it, saying hello. Four readers of
+  ten said there was too much on the first screen. While the letter is there he is at it, and the hills have the cottage and nobody else. Shown both, all eight
+  chose the one Reelie on a phone, and six of eight on a laptop: "one is enough for me".
+- **He keeps the hill where there is no letter**, as there is none for somebody signed in.
+
+| The first screen on a laptop and a phone: before, then now |
+| --- |
+| ![A laptop beside a phone, twice. Before: Reelie at the letter, and a second Reelie on the green hills under it saying Hello. Now: Reelie at the letter alone, and only a cottage on the hills](log/v448-one-reelie.jpg) |
