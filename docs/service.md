@@ -1106,9 +1106,8 @@ but may keep words its safety checks flag for up to 90 days to look into abuse, 
 on them. Meta's own host for it is not zero data retention, so it is never used. Where Google
 will not take a request, it fails, and Claude writes the reel. Where the setting is
 on, the privacy page names the companies (OpenRouter and Google) and the 90 days, not the model
-(`writersSaid` in `service/site.mjs`). How it works names each company
-and what it does with a letter, in the safe (`houseSays`, whose tests hold it to the privacy page),
-and like the examples' own pages says only that "an AI" writes a reel, which is true whoever writes it.
+(`writersSaid` in `service/site.mjs`). How it works,
+like the examples' own pages, says only that "an AI" writes a reel, which is true whoever writes it.
 
 **Who writes which reel** (`otherMay`, `eitherWriter` and `writeChecked` in `service/writer.mjs`):
 

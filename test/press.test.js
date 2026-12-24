@@ -36,7 +36,7 @@ describe('the press page', () => {
     for (const name of ['Read me first.txt', ...offered(page).map((one) => one.name)]) assert.ok(names.includes(`Pixel Reel/${name}`), name);
     const words = wordsOf(page, 'https://reels.example');
     assert.match(words, /^Pixel Reel\nhttps:\/\/reels\.example\n\nIn one line\nPixel Reel turns anything wordy into a short cartoon, read to you in a warm voice\.\n/);
-    for (const name of ['In a paragraph', 'Is it AI?', 'What it costs', 'The voice']) assert.ok(words.includes(`\n${name}\n`), name);
+    for (const name of ['In a paragraph', 'Is it AI?', 'Who it is for', 'What it costs']) assert.ok(words.includes(`\n${name}\n`), name);
     assert.ok(words.endsWith('\nWrite to us\nhello@pixelreel.pro\n'));
     assert.doesNotMatch(words, /[<>{}]|&\w+;/, 'plain words');
   });

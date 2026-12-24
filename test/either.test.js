@@ -784,15 +784,9 @@ describe('the website', () => {
 
   it('says on How it works that an AI writes the reels made here, whichever writer is on, and never which', () => {
     const how = (other) => sitePage('how', 'https://reels.example', { values: { here: 'on' }, other });
-    // the same page but for the companies a letter goes to, which it names as the privacy page does
-    const but = (page) => page.replace(/<ul class="floor-list">[\s\S]*?<\/ul>/, '').replace(/(Two|Three|Four|Five) companies\./g, '');
-    assert.equal(but(how(EMBER)), but(how(null)), 'the same page, whichever writer is on');
-    assert.match(how(EMBER), /<h2 id="write-title">Who writes it\?<\/h2>\s*<p class="floor-answer">An AI\.<\/p>/);
-    assert.match(how(EMBER), /<li><b>OpenRouter<\/b> passes some letters to another AI to write\.<\/li>/);
+    assert.equal(how(EMBER), how(null), 'the same page, whichever writer is on');
+    assert.match(how(EMBER), /<p class="floor-answer">Yes\.<\/p>\s*<p>An AI writes it\./);
     assert.doesNotMatch(how(EMBER), /Claude (writes|wrote)|Muse|Ember/);
-    const reel = readFileSync(new URL('../reels/site-house/reel.json', import.meta.url), 'utf8');
-    assert.match(reel, /Then an AI reads the whole letter/);
-    assert.doesNotMatch(reel, /Claude|Muse|Ember/, 'nor does its reel');
   });
 
   it('names the voice company on its privacy page only where its voices read', () => {

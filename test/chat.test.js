@@ -27,11 +27,10 @@ describe('the chat on Add to Claude', () => {
     assert.match(page, /<script type="module" src="[^"]*\/chat\.js"><\/script>/);
   });
 
-  it('is never an empty box: a wall of words stands where the reel will be, and goes only where things may move', () => {
-    assert.equal((page.match(/<div class="chat-reel">\s*<button class="poster"[\s\S]*?<\/button>\s*<span class="chat-wall" aria-hidden="true">(?:<i><\/i>)+<\/span><span class="chat-ball" aria-hidden="true"><svg /g) ?? []).length, ASKED.length);
-    const css = read('site/css/claude.css');
-    assert.match(css, /\.chat-wall, \.chat-ball \{ display: none;/, 'with nothing moving there is the reel, and only that');
-    assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{\s*html:not\(\[data-motion="off"\]\) \.chat-wall \{ display: flex;/);
+  it('has the cartoon in it from the first moment, with nothing laid over it', () => {
+    // it opened on a wall of grey bars that a reel then rolled over: on a phone, all that four strangers in four saw of it (24 Dec 2026)
+    assert.equal((page.match(/<div class="chat-reel">\s*<button class="poster"[\s\S]*?<\/button>\s*<\/div>/g) ?? []).length, ASKED.length);
+    assert.doesNotMatch(read('site/css/claude.css'), /chat-wall|chat-ball/);
   });
 
   it('asks the next with each press, then leaves the box to the reader', () => {
@@ -45,7 +44,7 @@ describe('the presses on Add to Claude', () => {
   it('are the ones Claude has, after what it is for, and promise only what is so', () => {
     const words = page.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
     assert.ok(page.indexOf('data-chat>') < page.indexOf('id="presses-title"'), 'what you get comes before what you press');
-    assert.match(words, /Open Claude .*It may ask you to sign in to Claude, as it always does\..* press Continue \. .* press Add \. You only do this once\. Pixel Reel asks for no password and no card\./);
+    assert.match(words, /Open Claude .*Pixel Reel filled in\..* Press Continue \. .* Press Add \. You only do this once\./);
     assert.doesNotMatch(words, /nothing to sign in to/, 'and never both');
   });
 

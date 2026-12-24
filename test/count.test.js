@@ -133,8 +133,6 @@ describe('a page that counts', () => {
     assert.match(plain, /No cookies\. No trackers\. Nothing loaded from anywhere else\./);
     assert.doesNotMatch(counted, /No trackers/, 'it would not be true');
     assert.doesNotMatch(counted, /foot-small|Visits are counted/, 'its foot says nothing of counting');
-    assert.match(sitePage('how', AT, { counting: ID }), /<dt>Are there adverts\?<\/dt><dd>No\. Visits are counted, to see what is used\. To leave yours out, choose Off under Count my visits, in Easier reading\.<\/dd>/);
-    assert.match(sitePage('how', AT), /<dt>Are there adverts\?<\/dt><dd>No\. No cookies and no trackers either\.<\/dd>/);
     assert.match(counted, /<legend>Count my visits<\/legend>/);
     const privacy = sitePage('privacy', AT, { counting: ID });
     assert.match(privacy, /It counts its visits with Google Analytics/);
