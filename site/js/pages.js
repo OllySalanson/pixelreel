@@ -4,7 +4,7 @@
 import { PHOTOS_MOST, PICTURE_SIDE } from './given.js';
 import { redrawn } from './maker.js';
 
-/** Where the site serves it, with its version, the very one installed (test/pages.test.js): a browser keeps it for good. */
+/** Where the site serves it, with its version, the very one installed (test/letter-pdf.test.js): a browser keeps it for good. */
 export const READER = '/site/pdf/6.5.438/';
 
 /** The longest anybody waits for a PDF to be drawn, in ms. */
