@@ -2400,7 +2400,9 @@ have gone, or a connection's, the panel sends people to a company's button only 
 **Signing in with a company** (`service/ways.mjs`, with Google's own part in `service/google.mjs`; its button is on the panel
 only where its settings are, `Door.page`'s `ways`). Each is a trip to the company and back in a signed cookie, finished only in
 the browser that began it, within ten minutes, and the service swaps the code itself, so none of a company's scripts run
-here. Each is asked for the email address and nothing else. One that is down, slow or turned down lands back on the page they
+here. Each is asked for the email address and nothing else. Signed in, they are back on the page they left with `#in=<company>`
+in its address, which `door.js` takes out again: the page is told, rather than left to go by what the device had last seen,
+which another open tab may have written before they were in. One that is down, slow or turned down lands back on the page they
 left, in plain words, with the other ways under them (`WayError`; `#signed=<how>&by=<company>`, whose words are
 `SIGNED_SAYS` in `site/js/door.js`: turned down, it says only that they are not signed in, as somebody who changed their mind
 did nothing wrong). The panel (`companiesHtml` and `joiningHtml` in `service/joining.mjs`) has the companies first, then the

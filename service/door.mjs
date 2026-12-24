@@ -494,10 +494,11 @@ export class Door {
   }
 
   /**
-   * Somebody back from `company` (its way's finish(), ways.mjs): signed in, on the page they left, or on that page with the panel
-   * open (#signed=, read by door.js) saying what happened (SIGNED_SAYS): `off` where they pressed Cancel there, `no` where it did
-   * not work, `many` where too many accounts were made here today, and `ask` where they have an address to prove (`to`, or none
-   * where it gave none). Never a dead end, nor a line of code: the panel has the other ways in it.
+   * Somebody back from `company` (its way's finish(), ways.mjs): signed in, on the page they left, which is told so in its address
+   * (#in=, read by door.js: what a device had last seen may be out of date), or on that page with the panel open (#signed=, read
+   * by door.js) saying what happened (SIGNED_SAYS): `off` where they pressed Cancel there, `no` where it did not work, `many`
+   * where too many accounts were made here today, and `ask` where they have an address to prove (`to`, or none where it gave
+   * none). Never a dead end, nor a line of code: the panel has the other ways in it.
    */
   async #back(req, res, company, query, caller) {
     const page = (back, how, more = {}) => `${back.split('#')[0]}#${new URLSearchParams({ signed: how, by: company, ...more })}`;
@@ -509,7 +510,7 @@ export class Door {
       const { account, ask, full } = await this.accounts.signInBy(who, () => this.#room(caller));
       if (account) {
         cookies.push(...this.#signed(account, company, caller).cookies);
-        to = back;
+        to = `${back.split('#')[0]}#in=${company}`;
       } else if (full) to = page(back, 'many');
       else if (ask) {
         cookies.push(this.pending.cookie({ company, id: ask.id, address: ask.address, news: who.news }));

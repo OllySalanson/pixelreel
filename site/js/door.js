@@ -437,10 +437,20 @@ export function startDoor() {
   if (dialog.dataset.till !== undefined && location.pathname === '/' && /^#paid=/.test(location.hash)) import('./till.js').then(({ startThanks }) => startThanks());
   // another country chosen: what more costs is said for there
   addEventListener('place', () => { if (root.dataset.account === 'in') asked(); });
-  // back from a company, signed in there: said to the page, as signing in here is (signedIn), for what it was in the middle of
-  const before = seen();
+  // what the address was opened with for this script alone (a link from an email, or how a company's sign-in went), taken out of it at once
+  const hash = new URLSearchParams(location.hash.slice(1));
+  const taken = () => history.replaceState(null, '', location.pathname + location.search + (location.pathname === '/' ? '#make' : ''));
+  // back from a company, signed in there (#in=, Door.#back in service/door.mjs): the service says so, whatever this device had last seen.
+  // The button used to have what was seen forgotten, so that the page would ask as it came back; but any other tab, open or
+  // opened meanwhile, asked first, before they were in, and this one then said Sign in over somebody signed in (24 Dec 2026)
+  const arrived = hash.has('in'), before = seen();
+  if (arrived) {
+    taken();
+    try { localStorage.setItem(ACCOUNT_SEEN, 'in'); } catch { /* nothing seen, so the service is asked */ }
+  }
+  // and said to the page, as signing in here is (signedIn), for what it was in the middle of
   const first = look();
-  first.then((now) => { if (now?.signedIn && before !== 'in') dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: true } })); });
+  first.then((now) => { if (now?.signedIn && (arrived || before !== 'in')) dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: true } })); });
   // to a company, and back to this page, at the box on the home page, with the box ticked or not
   const companyKeys = [...document.querySelectorAll('a[data-way]')];   // in the panel, and beside a reel (askHtml, service/joining.mjs)
   const aim = () => {
@@ -449,7 +459,6 @@ export function startDoor() {
   };
   aim();
   news?.addEventListener('change', aim);
-  for (const key of companyKeys) key.addEventListener('click', () => { try { localStorage.removeItem(ACCOUNT_SEEN); } catch { /* asked as the page comes back all the same */ } });
 
   let step = null;
   const show = (state) => {
@@ -640,12 +649,11 @@ export function startDoor() {
     back = null;
   });
 
-  // opened from the email's link (#signin=<code>), or back from a company: the code is taken out of the address at once, and used only by a press, so a mail scanner that opens the link uses nothing
-  const hash = new URLSearchParams(location.hash.slice(1));
+  // opened from the email's link (#signin=<code>), or back from a company not signed in: the code is taken out of the address at once, and used only by a press, so a mail scanner that opens the link uses nothing
   if (hash.has('signin') || hash.has('signed')) {
     code = hash.get('signin');
     const how = hash.get('signed'), by = Object.hasOwn(COMPANIES, hash.get('by') ?? '') ? hash.get('by') : null;
-    history.replaceState(null, '', location.pathname + location.search + (location.pathname === '/' ? '#make' : ''));
+    taken();
     if (code) {
       if (news && hash.get('news') === '1') news.checked = true;
       cameBy = by;
