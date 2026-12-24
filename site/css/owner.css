@@ -51,6 +51,13 @@
 .owner-way small { grid-column: 1 / -1; grid-row: 3; font-size: 0.9375rem; color: var(--ink-soft); }
 .owner-way [data-stop] small { justify-self: start; padding-inline: 0.4rem; font-weight: 700; color: var(--ink); box-shadow: inset var(--u) 0 0 var(--red); padding-inline-start: 0.75rem; }
 .owner-answer { font-size: 1.375rem; line-height: 1.3; font-weight: 800; }
+.owner-numbers .you-card h3 { font-size: 1.125rem; margin: 0.75rem 0 0; }
+.owner-table { width: 100%; border-collapse: collapse; font-size: 1.0625rem; line-height: 1.35; }
+.owner-table[hidden] { display: none; }
+.owner-table th, .owner-table td { padding: 0.3rem 0 0.3rem 0.75rem; text-align: end; vertical-align: top; font-variant-numeric: tabular-nums; }
+.owner-table td { font-weight: 700; }
+.owner-table th:first-child { padding-inline-start: 0; text-align: start; font-weight: inherit; overflow-wrap: anywhere; }
+.owner-table thead th { font-size: 0.9375rem; font-weight: 700; color: var(--ink-soft); border-bottom: 2px solid var(--line); }
 .owner-most li { display: flex; justify-content: space-between; gap: 1rem; }
 .owner-most span { min-width: 0; overflow-wrap: anywhere; }
 .owner-most .owner-none { color: var(--ink-soft); }
