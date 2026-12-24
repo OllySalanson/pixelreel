@@ -1,0 +1,56 @@
+// When a helpline is open, so that nobody is sent to ring one that is shut: National Debtline shut at 12:30 on 24 December 2026 until
+// 4 January, and a page that said only "Ring National Debtline" would have had somebody with a debt letter ring nobody for eleven days.
+// The hours are official.mjs's, read off each helpline's own page; `npm run official` reads those pages and these holidays again.
+
+/** The days a helpline is shut on that is shut on bank holidays, by nation: from GOV.UK (HOLIDAYS_AT), and Ireland's from Citizens Information. */
+export const HOLIDAYS = {
+  'england-and-wales': '2026-12-25 2026-12-28 2027-01-01 2027-03-26 2027-03-29 2027-05-03 2027-05-31 2027-08-30 2027-12-27 2027-12-28 2028-01-03 2028-04-14 2028-04-17 2028-05-01 2028-05-29 2028-08-28 2028-12-25 2028-12-26'.split(' '),
+  scotland: '2026-12-25 2026-12-28 2027-01-01 2027-01-04 2027-03-26 2027-05-03 2027-05-31 2027-08-02 2027-11-30 2027-12-27 2027-12-28 2028-01-03 2028-01-04 2028-04-14 2028-05-01 2028-05-29 2028-08-07 2028-11-30 2028-12-25 2028-12-26'.split(' '),
+  ireland: '2026-12-25 2026-12-26 2027-01-01 2027-02-01 2027-03-17 2027-03-29 2027-05-03 2027-06-07 2027-08-02 2027-10-25 2027-12-25 2027-12-26'.split(' ')
+};
+export const HOLIDAYS_AT = 'https://www.gov.uk/bank-holidays.json';
+
+const CLOCK = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+/** What a clock on the wall in Britain or Ireland says at `ms`: '2026-12-24T12:30', which sorts as time does. */
+const wall = (ms) => { const { year, month, day, hour, minute } = Object.fromEntries(CLOCK.formatToParts(ms).map(({ type, value }) => [type, value])); return `${year}-${month}-${day}T${hour}:${minute}`; };
+
+const dayOn = (date, more) => { const day = new Date(`${date}T12:00:00Z`); day.setUTCDate(day.getUTCDate() + more); return day.toISOString().slice(0, 10); };
+const weekday = (date) => new Date(`${date}T12:00:00Z`).getUTCDay() || 7;
+const said = (date, how) => new Date(`${date}T12:00:00Z`).toLocaleDateString('en-GB', { timeZone: 'UTC', ...how });
+/** '09:00' is 9am, '09:30' 9:30am, '12:00' midday. */
+const timeSaid = (time) => { const [hour, minute] = time.split(':').map(Number); return time === '12:00' ? 'midday' : `${hour % 12 || 12}${minute ? `:${String(minute).padStart(2, '0')}` : ''}${hour < 12 ? 'am' : 'pm'}`; };
+
+/** How far on a line's next opening is looked for: longer than any Christmas. */
+const LOOK_DAYS = 21;
+
+/**
+ * When a line is next open, from `now`: { open: true } as it is now, or as it never says when it is; else { open: false, at }, at on the
+ * wall. Its `open` is its week, [first day, last day, from, to] each, Monday 1 to Sunday 7; `off` whose holidays it is shut on
+ * (HOLIDAYS); `shut` the times its own page says it is shut besides, [from, to] each.
+ */
+export function nextOpen({ open, off = null, shut = [] }, now = Date.now()) {
+  if (!open) return { open: true };
+  const at = wall(now), today = at.slice(0, 10);
+  for (let on = 0; on <= LOOK_DAYS; on++) {
+    const date = dayOn(today, on);
+    if (HOLIDAYS[off]?.includes(date)) continue;
+    for (const [first, last, from, to] of open) {
+      if (weekday(date) < first || weekday(date) > last) continue;
+      let start = `${date}T${from}` > at ? `${date}T${from}` : at;
+      for (const [since, until] of shut) if (start >= since && start < until) start = until;
+      if (start < `${date}T${to}`) return start === at ? { open: true } : { open: false, at: start };
+    }
+  }
+  return { open: false, at: null };
+}
+
+/** What to say after the number of a line that is shut: "Shut now. Opens 9am on Monday 4 January."; or '' for one that is open. */
+export function shutSays(line, now = Date.now()) {
+  const next = nextOpen(line, now);
+  if (next.open) return '';
+  if (!next.at) return 'Shut now.';
+  const today = wall(now).slice(0, 10), [date, time] = next.at.split('T'), opens = `Shut now. Opens ${timeSaid(time)}`;
+  if (date === today) return `${opens} today.`;
+  if (date === dayOn(today, 1)) return `${opens} tomorrow.`;
+  return `${opens} on ${said(date, date < dayOn(today, 7) ? { weekday: 'long' } : { weekday: 'long', day: 'numeric', month: 'long' })}.`;
+}

@@ -5,10 +5,11 @@
 // is at the page (otherwise it waits with its Play, and a soft chime).
 import { calm, onComfortChange } from './calm.js';
 import { checkedOf, checkedParts } from './checked.js';
+import { callsNow, helpLines, helpSaid, OFFICIAL_SAYS, officialName, ringHref } from './official.js';
 import { reelie } from './landscape.js';
 import { aboutReel, count, firstTime } from './count.js';
 import { deleteMine, forgetMine, keyHeaders, mineStorage, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
-import { askedFor, askedHere, failedSays, keepWanted, PAUSED_HREF, pausedLink, readyHref, rememberTried, saidFor, sayWithReady, settleAsked, startNotes, startOwn, stopAsked, takeWanted, triedHere, waitSide } from './notes.js';
+import { askedFor, askedHere, failedSays, helpHere, keepHelp, keepWanted, PAUSED_HREF, pausedLink, readyHref, rememberTried, saidFor, sayWithReady, settleAsked, startNotes, startOwn, stopAsked, takeWanted, triedHere, waitSide } from './notes.js';
 import { keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, throughDoor, TICK_SAYS } from './door.js';
 import { startSendIt } from './sendit.js';
 import { currentPlace, placeHeaders } from './place.js';
@@ -275,6 +276,52 @@ export function startWatching() {
     if (end) checkedLine.append(end);
     checkedLine.hidden = false;
   };
+  // a reel about somebody's health, money, rights or safety: who to ring over its player, or the official page, and that nobody
+  // has checked it yet, in the place of the line that says what a reel is; and the official page under it (helpHtml and
+  // officialHtml in service/site.mjs say the same on a page opened once it was known). What was typed may say it at once, to whoever typed it, and
+  // its first scene, written, may say it is more urgent than that. Once its facts are checked that line goes, and keeps its
+  // room, so nothing under it moves
+  const helpBox = document.getElementById('watch-help'), official = document.getElementById('watch-official');
+  // the red line says who to ring: nothing milder is said beside it, nor that nobody has checked the reel, which made people with a
+  // pain in the chest doubt the 999 over it
+  if (callsNow(urgent) && helpBox) { helpBox.hidden = true; helpBox.replaceChildren(); }
+  const linkTo = (href, words) => Object.assign(document.createElement('a'), { href, textContent: words });
+  const officialParts = (page) => {
+    const link = linkTo(page.url, officialName(page));
+    link.rel = 'noopener noreferrer';
+    return [`${OFFICIAL_SAYS} `, link, '.'];
+  };
+  let helped = '';
+  const sayHelp = (help) => {
+    if (!help || !helpBox) return;
+    const now = JSON.stringify(help);
+    if (now === helped) return;
+    helped = now;
+    if (help.page) {
+      official.replaceChildren(...officialParts(help.page));
+      official.hidden = false;
+    }
+    if (callsNow(urgent)) return;
+    const unchecked = helpBox.querySelector('.watch-unchecked');
+    if (!help.unchecked) { unchecked?.classList.add('is-done'); return; }
+    const part = ({ text, ring, why, page }) => {
+      const words = Object.assign(document.createElement('span'), ring ? { className: 'ring-key' } : {});
+      words.append(...(ring ? [linkTo(ringHref(ring), ring), why ? ` ${why}` : ''] : page ? officialParts(page) : [text]));
+      return words;
+    };
+    const lines = helpLines(help).map(({ name, parts }) => {
+      const line = Object.assign(document.createElement('p'), { className: name });
+      parts.forEach((one, i) => line.append(...(i ? [' '] : []), part(one)));
+      return line;
+    });
+    if (!helpBox.hidden && helpBox.textContent === lines.map((line) => line.textContent).join('')) return;   // as the page was drawn
+    helpBox.replaceChildren(...lines);
+    helpBox.hidden = false;
+    document.getElementById('watch-help-says').textContent = helpSaid(help);   // come while the page was open, so said aloud
+    document.getElementById('watch-what').hidden = true;
+  };
+  // asked for in this tab: said from the page's first moment, as the service answered the press
+  try { sayHelp(helpHere(sessionStorage, id)); } catch { /* a browser that keeps nothing: said in a moment (play.help) */ }
   // a reel in another language: its own words on the page say so, so that a screen reader, or the browser reading the
   // page aloud, reads them in a voice of that language, and so does the browser's own voice for a line not recorded
   let spoken;
@@ -572,10 +619,11 @@ export function startWatching() {
       count('make_step', { step: 'make_pressed', from: 'again', how: button.dataset.remake });
       try {
         const asked = JSON.stringify({ again: id, how: button.dataset.remake });
-        const { res, answer } = await throughDoor((headers) => fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...headers }, body: asked }), { check, asked, wanted: (on) => { remakeSays.textContent = on ? TICK_SAYS : 'One moment.'; } });
+        const { res, answer } = await throughDoor((headers) => fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...owned, ...headers }, body: asked }), { check, asked, wanted: (on) => { remakeSays.textContent = on ? TICK_SAYS : 'One moment.'; } });
         if (!res.ok || !answer.watch) throw Object.assign(new Error(refusalSays(answer, 'That did not work. Try again in a minute.')), { full: answer.full === true, hour: answer.hour === true, paused: answer.paused === true, busy: answer.busy === true, account: answer.account === true, signUp: answer.signup === true });
         rememberMine(mine, answer);
         keepLast(answer);
+        try { keepHelp(sessionStorage, answer.id, answer.help); } catch { /* a browser that keeps nothing */ }
         try { noteUrgent(sessionStorage, answer.id, urgent); } catch { /* a browser that keeps nothing */ }   // the same thing asked, made simpler or shorter
         await count('make_step', { step: 'reel_begun', from: 'again', how: button.dataset.remake });
         if (joining) sayJoined(answer.id);
@@ -691,6 +739,7 @@ export function startWatching() {
     called(play.title);
     leadBack(play.follows);
     sayChecked(play.checked);
+    sayHelp(play.help);
     if (maker && play.cannot) {
       const line = document.getElementById('watch-logo');
       if (play.cannot === 'addlogo') line.textContent = ADD_LOGO;
