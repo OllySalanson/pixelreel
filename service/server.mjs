@@ -852,6 +852,7 @@ async function writeReel(context, id, source, tried, matched = 0, admitted = nul
       named, onProgress, onSearch, onCost: (cents) => money?.spend(cents, { reel: id }),   // what writing it cost, for the front door's money (money.mjs)
       check: (reel, by, given) => reels.write(id, reel, { language: source.language, narrator: source.narrator, searches, matched, writer: by, asked: askedWith(source), place: source.where?.place, given, chosen, careful: (topic) => carefulOf(given?.own ? { ...source, own: true } : source, { by, topic }) }),
       onChosen: (so) => { chosen = so; },
+      onPicked: (names) => reels.pick(id, names),   // its page shows the first of them until there is a scene to draw
       onThin: (lacks) => log(`try: ${id} sent back to go deeper: ${problemsInShort(lacks, 1)}`),
       onPadded: (padded) => log(`try: ${id} sent back for time it wastes, or a day it tells wrong: ${problemsInShort(padded)}`),
       onAgain: (problems) => log(`try: ${id} written again: ${problemsInShort(problems)}`),   // which checks the writer keeps failing, so what it is told can be mended

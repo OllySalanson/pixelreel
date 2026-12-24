@@ -1458,6 +1458,40 @@ describe('a reel\'s pictures from the picture bank', () => {
     assert.equal(await reels.sketches(begun.id, 'ready'), null, 'and none once it is made: it plays');
   });
 
+  it('gives a reel being written the pictures Claude chose for what was asked, for its page to show until there is a scene to draw', async () => {
+    const lines = [], { reels } = service(null, { log: (line) => lines.push(line) });
+    const begun = await reels.begin('Tea'), beside = await reels.begin('Tea', { beside: begun.id });
+    await reels.pick(begun.id, ['kettle', 'bee', 'electric-kettle', 'zorblax', 'woman', 'house', 'sun', 'moon', 'car', 'tree']);
+    const picks = await reels.sketches(begun.id, 'writing');
+    assert.deepEqual(picks.things, ['kettle', 'bee', 'house', 'sun', 'moon', 'car'], 'the first six: none that shares a word with one before it, none there is no picture of, and nobody');
+    assert.deepEqual(picks.drawings, { bee: { rows: BEE, colours: { W: '#dff3ff' } } }, "and the drawing of the bank's: the player has its own");
+    assert.deepEqual(picks.scenes, []);
+    assert.match(picks.mark, /^[\w-]{12}$/);
+    assert.equal((await reels.sketches(beside.id, 'writing')).mark, picks.mark, 'one begun beside it, for the same question, shows them too');
+    // another writer starting again keeps them, and the first scene takes their place
+    reels.unnote(begun.id);
+    assert.equal((await reels.sketches(begun.id, 'writing')).mark, picks.mark);
+    const reel = bees([{ id: 'k', is: 'kettle', spot: 'right' }]);
+    reels.note(begun.id, { title: 'Tea', scenes: 1, done: reel.scenes });
+    await new Promise((done) => setTimeout(done, 20));
+    const sketch = await reels.sketches(begun.id, 'writing');
+    assert.deepEqual([sketch.things, sketch.scenes.length], [undefined, reel.scenes.length]);
+    assert.notEqual(sketch.mark, picks.mark);
+    await reels.write(begun.id, reel);
+    await reels.idle();
+    assert.equal(reels.picks.size, 0, 'and none is kept once it is written');
+    // chosen too late, for none, or not to be found: never a fault
+    await reels.pick(begun.id, ['kettle']);
+    const next = await reels.begin('Tea');
+    await reels.pick(next.id, []);
+    await reels.pick(next.id, ['zorblax']);
+    assert.deepEqual([reels.picks.size, await reels.sketches(next.id, 'writing')], [0, null]);
+    reels.bank.find = async () => { throw new Error('the store is away'); };
+    await reels.pick(next.id, ['bee']);
+    assert.match(lines.at(-1), /the pictures that fit it could not be found for its page: the store is away/);
+    await reels.remove(next.id);
+  });
+
   it('gives the drawing place of a thing that turns out to be a person to the next thing in line, and tells each how wide it may be', async () => {
     // the castle of run e7 in the effort lab of 15 Dec 2026, as its writer wrote it but for its archer, whom the player draws by
     // that name now, so a beadle stands in their place: eight things the bank lacked, and six drawing places. The beadle is a person, never drawn, and used up a place: the trebuchet and
