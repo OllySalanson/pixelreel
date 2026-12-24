@@ -10,6 +10,7 @@ import { leadsHere } from '../site/js/menu.js';
 import { WRITING_TITLE } from '../site/js/mine.js';
 import { NEARER } from '../site/js/nearer.js';
 import { qrSvg } from '../site/js/qr.js';
+import { embedCode } from '../site/js/website.js';
 import { HUSHED, keepStarts, posterName, READY, ROOM, STEPS, STILL, stepOf, waitingFor, waitingWords, wholeSentences } from '../site/js/reels.js';
 import { SPRITES } from '../site/js/sprites.js';
 import { ICONS } from '../src/icons.js';
@@ -762,12 +763,12 @@ export function quietOf(counting, door) {
   if (!door) return quiet;
   if (counting) {
     const website = quiet.website.replace('- Apart from Google Analytics, it loads nothing', "- Apart from Google Analytics and Cloudflare's robot check, it loads nothing");
-    return { ...quiet, website: website.replace('- Google is never sent', `${joinedSaid(door)}${door.counts ? OWN_COUNT : ''}- Google is never sent`) };
+    return { ...quiet, website: website.replace('- Google is never sent', `${joinedSaid(door)}${door.counts ? ownCount(door) : ''}- Google is never sent`) };
   }
   return {
     quiet: '<p class="foot-small">No trackers. No adverts.</p>',
     quietly: () => `<li>${art('icon', 'computer', 3)}<div class="words"><h3>A quiet website</h3><p>No trackers. No adverts.</p></div></li>`,
-    website: `- It uses no trackers and no adverts. Apart from Cloudflare's robot check, it loads nothing from\n  anywhere else.${door.counts ? `\n${OWN_COUNT.trimEnd()} To stop it, choose Off under Count my\n  visits, in Easier reading.` : ''}`
+    website: `- It uses no trackers and no adverts. Apart from Cloudflare's robot check, it loads nothing from\n  anywhere else.${door.counts ? `\n${ownCount(door).trimEnd()} To stop it, choose Off under Count my\n  visits, in Easier reading.` : ''}`
   };
 }
 
@@ -775,9 +776,10 @@ export function quietOf(counting, door) {
 const joinedSaid = ({ till }) => `- It counts that an account was made${till ? ', or a plan paid for, with its name and price' : ''}. Never whose.\n`;
 
 /** And of the site's own count (site/js/came.js, service/numbers.mjs). */
-const OWN_COUNT = `- It keeps a count of its own too: how many people came, pressed Make it, watched their reel, sent one or
-  opened one they were sent, and which website they came from, such as Google. Your device keeps the last
-  day it did each, which reels it sent, and where you first came from. Nothing in the count says who you
+const ownCount = ({ till }) => `- It keeps a count of its own too: how many people came, pressed Make it, watched their reel, sent one,
+  opened one they were sent or used their last free one${till ? ', how many looked at the prices and went to pay' : ''}, and
+  which website they came from, such as Google. Your device keeps the last day it did each, which reels it
+  sent, where you first came from, and which link of ours you pressed. Nothing in the count says who you
   are. In Europe outside the UK, your device keeps nothing for this, and you are not counted.
 `;
 
@@ -796,7 +798,7 @@ export function privacyDoor(door) {
     };
   }
   return {
-    nobody: `**An account, only if you make one:** your email address, how you sign in, the days you joined\n  and last came, how many reels you made in the day or month, which emails you want,${door.counts ? ' one word\n  for where you first came from, such as Google,' : ''} and\n  a list of your reels, so they are on every device you sign in on. [Close it any\n  time](/account/delete), under Your account at the top of the page: the address and the list go at once.${door.till ? ' If you pay: which plan, until when, and\n  your time zone, so our emails name the right day.' : ''}${door.till?.own ? " If your reels have your own ending:\n  its name, web address and logo, until you take them off or close your account. A reel you\n  made keeps its own until you delete it." : ''}`,
+    nobody: `**An account, only if you make one:** your email address, how you sign in, the days you joined\n  and last came, how many reels you made in the day or month, which emails you want,${door.counts ? ' one word\n  for where you first came from, such as Google, the name of the link of ours you pressed,' : ''} and\n  a list of your reels, so they are on every device you sign in on. [Close it any\n  time](/account/delete), under Your account at the top of the page: the address and the list go at once.${door.till ? ' If you pay: which plan, until when, and\n  your time zone, so our emails name the right day.' : ''}${door.till?.own ? " If your reels have your own ending:\n  its name, web address and logo, until you take them off or close your account. A reel you\n  made keeps its own until you delete it." : ''}`,
     counted: '**A count, to stop misuse:** your internet address is counted for up to a day. It is never\n  written down. Reels made without an account are counted on your device too.',
     doorwho: `- **[Cloudflare](https://www.cloudflare.com/privacypolicy/)** checks that a person, not a robot,\n  asks for a new reel. It sees your internet address and your browser, not your words.\n${(door.ways ?? []).map(companySaid).join('')}- **[Resend](https://resend.com/legal/privacy-policy)** sends our emails: the number to sign\n  in with, a welcome, and a note if your reels run out${door.till ? ' or you pay' : ''}. It sees your email address.\n${door.till ? '- **[Stripe](https://stripe.com/privacy)**, only if you pay, takes your payment on its own page. It sees\n  your email address and your card. Pixel Reel never sees your card number.\n' : ''}`,
     cookies: '- Two small cookies: one keeps you signed in, and one counts the reels this device made without\n  an account. Neither follows you to other websites.\n' + (door.ways?.length ? '- One more while you sign in with a company, gone within half an hour.\n' : ''),
@@ -894,7 +896,7 @@ const payTerms = (till) => `
 - **If you pay.** You pay by the month, for a number of new reels each month, and it goes on until
   you stop it. Stop any time, in one press, on [your account](/you). You keep the month
   you paid for. Reels you do not make are not carried over. If you change your mind, email
-  ${till.seller.email} in the first 14 days, and you get it all back. You pay
+  [${till.seller.email}](mailto:${till.seller.email}) in the first 14 days, and you get it all back. You pay
   [[${till.seller.name}]], through [Stripe](https://stripe.com).${till.own ? `
 - **If your reels end with your own name.** Only give a name and a logo that are yours to use.` : ''}`;
 
@@ -1250,7 +1252,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   const doorValues = doorOn
     ? { door: ` data-door="${escapeHtml(door.sitekey)}"`, doorsignup: door.signUp ? 'on' : 'off', doorpanel: `${accountPanelHtml(door)}\n`, doorbar: personHtml(path), herotitle: frontTitleHtml(HERO_TITLE, { till: Boolean(door.till) }), heropaid: door.till ? `\n    ${justPaidHtml()}` : '', herosignedin: `\n    ${frontSideHtml(WATCH_WHILE.map((name) => ({ ...EXAMPLES.find((reel) => reel.name === name), title: escapeHtml(reelTitle(name)) })), { till: Boolean(door.till), picture })}`, justjoined: `\n    ${justJoinedHtml({ picture })}`, doorask: door.signUp ? askHtml(door, { picture }) : '', doorreels: REELS_WITH_ACCOUNT, ...(name === 'you' ? { youcards: youHtml(door, { picture: iconSvg, reelie: spriteSvg(SPRITES.reelie.rows, { colours: SPRITES.reelie.colours, scale: 1 }) }) } : {}), ...(name === 'plans' ? { plans: plansHtml(door, { picture: iconSvg, escape: escapeHtml, reelie: spriteSvg(SPRITES.reelie.rows, { colours: SPRITES.reelie.colours, scale: 1 }) }) } : {}) }
     : { door: '', doorsignup: 'off', doorpanel: '', doorbar: '', herotitle: HERO_TITLE, heropaid: '', herosignedin: '', justjoined: '', doorask: '', doorreels: '' };
-  const links = { ...doorValues, url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', languages: '', reellang: '', reelstate: '', reelchecked: '', reelby: reelBy(end, values.reelid), posters: postersHtml(), voices: narratorsHtml(narrators, usual), voicekey: voiceKeyHtml(narrators, usual), voicepanel: values.here === 'on' ? voicePanelHtml(narrators, usual) : '', who: whoChoices(narrators), whoreads: whoReads(narrators, usual), pressvoice: pressVoice(narrators, usual), peterreads: peterReads(narrators, usual), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), ...bankValues(body), ...quiet, quietly: quietly(), ...values };
+  const links = { ...doorValues, url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', languages: '', reellang: '', reelstate: '', reelchecked: '', reelby: reelBy(end, values.reelid), posters: postersHtml(), voices: narratorsHtml(narrators, usual), voicekey: voiceKeyHtml(narrators, usual), voicepanel: values.here === 'on' ? voicePanelHtml(narrators, usual) : '', who: whoChoices(narrators), whoreads: whoReads(narrators, usual), pressvoice: pressVoice(narrators, usual), pressframe: escapeHtml(embedCode(baseUrl, 'pixel-reel', 'What is Pixel Reel?', '/watch/pixel-reel')), peterreads: peterReads(narrators, usual), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), ...bankValues(body), ...quiet, quietly: quietly(), ...values };
   // "Want one of your own?" (under a reel, and in the theatre) leads to the form where the service makes reels itself,
   // which needs no Claude and no account. Where it does not, it leads to adding Pixel Reel to Claude, the only way to make one.
   // (ownnow is its words under Play again as the theatre's reel ends: 11 Dec 2026)
@@ -1278,9 +1280,10 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   // a plain page that has a reel of itself offers it straight under its heading
   // and every plain page offers to be read out, in full (aloud.js shows the button where the browser has a voice)
   const watch = `\n<p class="doc-reel">${facts.reel ? `<button class="btn btn-reel" type="button" data-reel="${escapeHtml(doorReel(facts.reel, doorOn))}">Make a pixel reel about this</button>` : ''}<button class="btn btn-paper" type="button" data-read-page data-needs-speech>Read this page to me</button></p>`;
-  const main = markdown
+  // an email address has no spaces either: it breaks after its @, never mid-word (the terms' was cut in two on a phone at the biggest letters, 24 Dec 2026)
+  const main = (markdown
     ? `<article class="doc">\n${markdownHtml(fill(body, { url: baseUrl, mcp: `${baseUrl}/mcp`, website: quiet.website, writers: writersSaid(links.here === 'on' ? other : null, { looks }), voice: voiceSaid(narrators), ...privacyDoor(doorOn), ...costs })).replace('</h1>', () => `</h1>${watch}`)}\n</article>`
-    : fill(dropComments(body), links);
+    : fill(dropComments(body), links)).replace(/(>[\w.]+@)([\w.]+<\/a>)/g, '$1<wbr>$2');
   const ahead = [
     ...[...new Set([...siteModules(), ...(facts.module ? siteModules(facts.module) : [])])].map((module) => `<link rel="modulepreload" href="${module}">`),   // and those of the page's own script
     ...(fetch ?? facts.fetch ?? '').split(/\s+/).filter(Boolean).map((file) => `<link rel="preload" as="fetch" crossorigin href="${escapeHtml(file)}">`)
@@ -1329,12 +1332,13 @@ const EMBED_FROM = '<p class="embed-from"><a href="{{home}}" target="_blank" rel
  * named `title` (its words in `lang`, when it is not English, as a code such as "fr"), and a line that leads to Pixel Reel.
  * Its player is drawn with its buttons off, and its script wakes them once it has the reel.
  */
-export function embedPage(baseUrl, { id, title, lang = null, end = null }) {
+export function embedPage(baseUrl, { id, title, lang = null, end = null, at = `/r/${id}` }) {
   const named = escapeHtml(title), by = reelBy(end, id), code = codeVersion();
   return ofVersion(fill(dropComments(readFileSync(siteFile('embed.html'), 'utf8')), {
     code,
     title: `${named} - Pixel Reel`,
-    canonical: escapeHtml(`${baseUrl}/r/${id}`),
+    canonical: escapeHtml(`${baseUrl}${at}`),
+    at: escapeHtml(at),
     // an ending of its maker's own (ending.mjs) is over the last picture, and there is no line of ours under it unless it has ours too
     reelend: by && `\n<div class="reel-end" hidden>${by}\n  <button class="btn btn-paper" type="button" data-again>Play again</button>\n</div>`,
     from: end && !end.ours ? '' : fill(EMBED_FROM, { home: `${escapeHtml(baseUrl)}/` }),

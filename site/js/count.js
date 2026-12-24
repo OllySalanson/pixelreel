@@ -118,14 +118,19 @@ export function onCounted(heard) {
   for (const [name, params] of said) heard(name, params);
 }
 
+/** Tells whoever hears (onCounted) that `name` happened here, and not Google. */
+export function mention(name, params = {}) {
+  onThisPage();
+  if (said.length < 100) said.push([name, params]);
+  for (const heard of hears) heard(name, params);
+}
+
 /**
  * Counts `name` with `params`, if this page is counted. Resolves once Google has it, or after
  * a second whatever happens: wait for it before leaving the page, or the count is lost.
  */
 export function count(name, params = {}) {
-  onThisPage();
-  if (said.length < 100) said.push([name, params]);
-  for (const heard of hears) heard(name, params);
+  mention(name, params);
   if (!counting) return Promise.resolve();
   return new Promise((resolve) => {
     const timer = setTimeout(resolve, 1000);

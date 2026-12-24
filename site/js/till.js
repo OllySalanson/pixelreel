@@ -4,7 +4,7 @@
 // is loaded here. Only those two pages bring this in (door.js, you.js), so with the till off none does. The words here are the
 // service's too.
 
-import { countPaid } from './count.js';
+import { countPaid, mention } from './count.js';
 import { zoneHere } from './given.js';
 import { placeHeaders } from './place.js';
 import { unreached } from './mine.js';
@@ -264,6 +264,7 @@ export function startPlans(door) {
     await loaded;
     const plan = (shown ?? await load())?.plans.find(({ id }) => id === one.dataset.plan);
     if (!plan) { says.textContent = shown ? TILL_SAYS.lost : unreached(navigator.onLine); return; }
+    mention('shop', { step: 'plan' });
     if (shown.signedIn && !shown.unchecked) { choose(plan); return; }
     keep(plan);
     if (shown.signedIn) says.textContent = await door.prove({ from });
@@ -279,11 +280,15 @@ export function startPlans(door) {
     choose(plan ?? null);
     (plan ? $('till-says') : says).textContent = answer.error;
   });
-  go.addEventListener('click', () => press('start', { plan: chosen.id, amount: chosen.amount, currency: chosen.currency }, (answer) => location.assign(answer.go ?? '/#paid=yes')));
+  go.addEventListener('click', () => press('start', { plan: chosen.id, amount: chosen.amount, currency: chosen.currency }, (answer) => {
+    if (answer.go) mention('shop', { step: 'stripe' });
+    location.assign(answer.go ?? '/#paid=yes');
+  }));
   change.addEventListener('click', () => press('card', { change: true }, (answer) => location.assign(answer.go)));
   const pressOver = tillKeys(pick, says);
   card.addEventListener('click', () => pressOver('card', {}, (answer) => location.assign(answer.go)));
   $('till-back').addEventListener('click', () => choose(null));
   const back = paidNow();
+  if (back === PAID_SAYS.no) mention('shop', { step: 'unpaid' });
   if (back) loaded.then(() => { says.textContent = back; });
 }
