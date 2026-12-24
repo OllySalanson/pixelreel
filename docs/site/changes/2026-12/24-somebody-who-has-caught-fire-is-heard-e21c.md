@@ -9,6 +9,7 @@
 ## Walked
 
 - **Step**: 1. Land
-- **Who and where**: 34 lines somebody in that room might type, 31 that only sound like it, and the 31,788 ordinary lines kept from before, through the page's own rules
-- **Before**: 9 of the 34 heard
-- **After**: 34 of 34; and of the 31,788, not one is answered differently
+- **Who and where**: two lists of forty lines each somebody in that room might type, written by somebody who had not seen the rules, with 140 that only sound like it, and the 31,788 ordinary
+  lines kept from before, all through the page's own rules
+- **Before**: 999 for 56 of the 80, and wrongly for 23 of the 140
+- **After**: before the rules were mended to them, 61 of the 80; since, 72, and 22 of the 140. Of the 31,788 one is answered otherwise: trousers that petrol caught, now told as clothes
