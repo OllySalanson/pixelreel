@@ -72,6 +72,8 @@ export async function spotsOn(files, look = whoseOn) {
   return each.flat();
 }
 const whoseOn = lookers();
+/** What looks for the name on a photo is there by the time one is chosen. */
+export const penReady = () => whoseOn.ready();
 
 /** How long the pen takes over a line it goes over by itself, and before the first, for the letter to be seen for what it is, in ms. */
 export const STROKE_MS = 260, FIRST_MS = 450;

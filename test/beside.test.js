@@ -36,6 +36,17 @@ describe('looking for whose letter it is, beside the page', () => {
     assert.equal(await again, 'four');
   });
 
+  it('has one there as somebody goes to choose a photo, and starts no other for it', async () => {
+    const { all, made } = beside(), look = lookers({ made, can: true, here: () => assert.fail('nothing is done in the page') });
+    look.ready(); look.ready();
+    await settle();
+    assert.equal(all.length, 1);
+    const said = look(async () => photo(5));
+    await settle();
+    all[0].answer('five');
+    assert.deepEqual([await said, all.length, all[0].stopped], ['five', 1, true]);
+  });
+
   it('is done in the page itself, one photo after another, where a browser has nothing to run beside it or it does not start', async () => {
     for (const how of [{ can: false, made: () => assert.fail('none is made') }, { can: true, made: beside({ starts: false }).made }]) {
       const seen = [], look = lookers({ ...how, here: async ({ data }) => { seen.push(`${data[0]} in`); await settle(); seen.push(`${data[0]} out`); return data[0]; } });

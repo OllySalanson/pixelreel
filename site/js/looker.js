@@ -9,4 +9,5 @@ self.addEventListener('message', async ({ data: photo }) => {
     self.postMessage({ whose: read ? await whoseLetter(photo, read) : null });
   } catch { self.postMessage({ whose: null }); }
 });
+letterReader();
 self.postMessage({ up: true });

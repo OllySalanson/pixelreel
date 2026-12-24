@@ -14,8 +14,7 @@ import { hears, wakes } from './onepress.js';
 import { joinPictures, shrinkPicture } from './maker.js';
 import { raisedIn } from './pagewords.js';
 import { pagesOf } from './pages.js';
-import { letterReader } from './reader.js';
-import { blackOut, penKey, spotsOn } from './pen.js';
+import { blackOut, penKey, penReady, spotsOn } from './pen.js';
 import { COMPANIES, ELSEWHERE_SAYS, FOUND, keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, STILL_SAYS, throughDoor, TICK_SAYS } from './door.js';
 import { canRecord, recordForService, wakeHearing } from './hearing.js';
 import { submit } from './older.js';
@@ -1867,7 +1866,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   }
   /** Clips `file` on, and has the button that makes the reel wait until it is. */
   const clipOn = (file, more) => { clipping = clipping.then(() => clip(file, more)); return clipping; };   // one after another: a second page waits for the first
-  hears(filer, () => { letterReader(); files.click(); });   // what looks for the name on a photo comes while they choose it
+  hears(filer, () => { penReady(); files.click(); });   // what looks for the name on a photo comes while they choose it
   const chose = () => {
     const chosen = givenFrom({ files: [...files.files], getData: () => '' });
     files.value = '';   // so the same file can be chosen again

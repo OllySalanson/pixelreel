@@ -13,7 +13,7 @@ const start = () => new Worker(new URL('./looker.js', import.meta.url), { type: 
 /** What looks at photos, `made` by whatever starts one beside the page: look(pixels) gives what whoseLetter does, `pixels` giving the photo ({ data, width, height }) as it is its turn, and again where it has to be done here. */
 export function lookers({ made = start, can = typeof Worker === 'function', here = async (photo) => { const read = await letterReader(); return read ? whoseLetter(photo, read) : null; } } = {}) {
   const waiting = [];
-  let running = 0, last = Promise.resolve();
+  let running = 0, last = Promise.resolve(), early = null;
   const one = () => {
     const worker = made(), answers = { ok: null, no: null };
     const next = () => new Promise((ok, no) => { Object.assign(answers, { ok, no }); });
@@ -24,12 +24,15 @@ export function lookers({ made = start, can = typeof Worker === 'function', here
     return { up, ask: (photo) => { const said = next(); worker.postMessage(photo, [photo.data.buffer]); return said; }, stop: () => worker.terminate() };
   };
   const turn = () => {
+    if (early) { const its = early; early = null; return its; }
     if (running < AT_ONCE) { running++; return one(); }
     return new Promise((ok) => { waiting.push(ok); });
   };
   /** One is done with a photo: it goes to whoever waits for it, or away, and a phone has its room back. */
   const done = (its) => { if (waiting.length) waiting.shift()(its); else { its.stop(); running--; } };
-  return async function look(pixels) {
+  /** Has one there before there is a photo, as somebody goes to choose it. */
+  const ready = () => { if (!can) letterReader(); else if (!early && running < AT_ONCE) { running++; early = one(); early.up.catch(() => {}); } };
+  return Object.assign(async function look(pixels) {
     const its = can ? await turn() : null;
     if (its) {
       let photo = null;
@@ -50,5 +53,5 @@ export function lookers({ made = start, can = typeof Worker === 'function', here
     const mine = last.then(async () => here(await pixels()));
     last = mine.catch(() => {});
     return mine;
-  };
+  }, { ready });
 }
