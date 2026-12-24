@@ -40,10 +40,12 @@ server.listen(Number(env.COPY_PORT), '127.0.0.1', () => { log('answering'); keep
 during('what the copy before left', reels.wake(ms('WAKES'))).then((again) => log(`left: ${JSON.stringify(again)}`));
 const stop = (most) => {
   log('stopping');
-  if (most) setTimeout(() => process.exit(0), most); else keepAwake.stop();
+  if (!most) keepAwake.stop();
   server.close();
   const jobs = reels.stop();
-  server.finish(ms('STOP_WRITING'), 1000).then(() => jobs).then(() => tally.stop()).then(() => { log('gone'); process.exit(0); });
+  const handed = server.finish(ms('STOP_WRITING'), 1000), done = handed.then(() => jobs).then(() => tally.stop());
+  (most ? Promise.race([done, after(most)]).then(() => keepAwake.answered(most)) : done).then(() => { log('gone'); process.exit(0); });
+  return handed;
 };
 process.on('SIGTERM', () => stop());
 keepAwake.replaced = () => stop(ms('STOP') || 2000);

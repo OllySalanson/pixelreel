@@ -25,9 +25,10 @@ const freePort = () => new Promise((ok) => { const spare = createServer(); spare
 async function host({ idle = 40 } = {}) {
   const front = { copies: [], now: null, passed: [] };
   const server = createServer((req, res) => {
-    const copy = front.now;
-    copy.open++;
+    const copy = front.late?.(req) ?? front.now;   // a release does not move every door at once: one may still send somebody to the copy before
     front.passed.push({ path: req.url, copy, at: Date.now() });
+    if (front.lost?.(req)) { res.writeHead(503).end(); return; }   // it never reaches a copy
+    copy.open++;
     clearTimeout(copy.stopping);
     copy.goOn();
     let over = false;
@@ -187,8 +188,8 @@ describe('a service whose processor stops between requests', { concurrency: true
   });
 
   it('hands over by itself at a release where the host is minutes in telling it to stop, and then goes', async () => {
-    // 24 Dec 2026, on a throwaway copy at the host: of four busy copies replaced, three were told to stop within ten seconds and one after three
-    // minutes. It had no processor meanwhile, so the reel it was writing would have been failed under it by the copy that took over
+    // 24 Dec 2026, on a throwaway copy at the host: of four busy copies replaced, two were told to stop within ten seconds and two after five
+    // minutes. They had no processor meanwhile, so a reel being written would have been failed by the copy that took over
     const front = await host(), old = await front.copy({ WRITES: '20000', RENEW: '500', LONGEST: '3000', STOP_WRITING: '300' });
     const id = await front.ask();
     await old.heard('writes');
@@ -210,6 +211,50 @@ describe('a service whose processor stops between requests', { concurrency: true
     assert.ok(await until(async () => (await front.status(id)).video === 'ready', 10_000), 'and the reel is made');
   });
 
+  it('answers whoever it is still answering before it goes', async () => {
+    const front = await host(), old = await front.copy({ WRITES: '20000', RENEW: '500', LONGEST: '3000', STOP_WRITING: '300' });
+    await front.ask();
+    await old.heard('writes');
+    // somebody on a slow line, half of whose question is here as the release comes
+    let send;
+    const slow = new Promise((ok, no) => {
+      const words = JSON.stringify({ about: 'How do I make toast?' });
+      const req = request(`${front.url}/try`, { method: 'POST', headers: { 'content-type': 'application/json', 'content-length': words.length, origin: front.url, 'x-reel-place': 'anywhere', connection: 'close' } }, (res) => { res.resume(); res.on('end', () => ok(res.statusCode)); });
+      req.on('error', no);
+      req.write(words.slice(0, 9));
+      send = () => req.end(words.slice(9));
+    });
+    slow.catch(() => {});
+    await until(() => front.passed.filter(({ path }) => path === '/try').length === 2);
+    await front.copy({ WAKES: '4000' });
+    assert.ok(await old.heard('stopping', 3000), old.said.join(''));
+    await wait(1200);
+    assert.equal(old.over, false, 'its own work is handed on, and it waits for them');
+    send();
+    assert.ok(await slow >= 200, 'they have an answer');
+    assert.ok(await until(() => old.over, 1000), 'and then it goes');
+  });
+
+  it('hands over a reel begun just as the release came, before whoever asked for it is answered', async () => {
+    const front = await host(), old = await front.copy({ WRITES: '20000', RENEW: '500', LONGEST: '3000', STOP_WRITING: '1500', STOP: '4000' });
+    await until(() => old.stopped);
+    await front.copy({ WAKES: '6000' });
+    front.late = (req) => (req.url === '/try' ? old : null);   // nothing of its own is open there, and nothing of its own will reach it
+    const id = await front.ask();
+    assert.ok(await until(async () => (await front.status(id)).video === 'ready', 10_000), `the reel is made: ${JSON.stringify(await front.status(id))}`);
+    assert.ok(await until(() => old.over, 2000), old.said.join(''));
+  });
+
+  it('goes on though one of its requests is lost on the way, as one was at the host on 24 December 2026 with no release near', async () => {
+    const front = await host(), copy = await front.copy({ WRITES: '2500', RENEW: '500', LONGEST: '1700' }), slept = copy.stops;
+    let lost = 0;
+    front.lost = (req) => req.url === AWAKE_PATH && front.held() === 3 && ++lost === 1;
+    const id = await front.ask();
+    assert.ok(await until(async () => (await front.status(id)).video === 'ready', 10_000), `the reel is made: ${JSON.stringify(await front.status(id))}`);
+    assert.equal(lost, 1);
+    assert.ok(copy.stops <= slept + 1, 'and its processor never stopped before it was');
+  });
+
   it('lets go of work that hangs, and says so', async () => {
     const front = await host(), copy = await front.copy({ WRITES: 'never', MOST: '1500', RENEW: '300' });
     await front.ask();
@@ -226,15 +271,15 @@ describe('a service whose processor stops between requests', { concurrency: true
 describe('the service itself, started as it is', () => {
   it('loads its voice, and picks up what the copy before left, with nobody there, and then sleeps', async () => {
     const front = await host(), voice = join(tmp, 'voice.sh');
-    writeFileSync(voice, `#!/bin/sh\nsleep 1\nexec "${process.execPath}" test/fake-voice.js "$@"\n`, { mode: 0o755 });
+    writeFileSync(voice, `#!/bin/sh\nsleep 3\nexec "${process.execPath}" test/fake-voice.js "$@"\n`, { mode: 0o755 });
     // the half minute it leaves the copy before is made a second, so that the test is not half a minute long
     const hurry = 'const real = globalThis.setTimeout; globalThis.setTimeout = Object.assign((run, ms, ...rest) => real(run, ms === 30000 ? 1000 : ms, ...rest), real);';
     const start = (keep) => front.start('service/main.mjs', { PIXELREEL_DATA: front.store, PIXELREEL_PYTHON: voice, ...(keep ? { PIXELREEL_KEEP_AWAKE: '1' } : {}) }, { answers: '; answering ', args: ['--import', `data:text/javascript,${encodeURIComponent(hurry)}`] });
-    const without = await start(false);
-    assert.equal(await without.heard('is loaded and ready', 2500), null);
+    const without = await start(false);   // the voice takes three seconds, so that on a busy computer it is not loaded before the processor stops
+    assert.equal(await without.heard('is loaded and ready', 4500), null);
     assert.equal(front.held(), 0);
     const copy = await start(true);
-    assert.ok(await copy.heard('is loaded and ready', 6000), copy.said.join(''));
+    assert.ok(await copy.heard('is loaded and ready', 9000), copy.said.join(''));
     assert.ok(await copy.heard('after the copy before stopped', 6000), copy.said.join(''));
     assert.ok(await until(() => copy.stopped, 5000));
   });

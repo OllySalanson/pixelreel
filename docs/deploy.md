@@ -267,13 +267,18 @@ processor stops between requests, so a reel begun by somebody who then shut the 
 
 `PIXELREEL_KEEP_AWAKE=1` is what makes that safe (`service/keep-awake.mjs`). While there is work that nobody waits for, the
 service keeps a request open to itself, at `PIXELREEL_URL`: a reel being written, read aloud or filmed, one being kept for the next
-to ask, the voice loading as it starts, what the copy before left, counts to save, any email on its way. Each such request lasts at most eight seconds, with
-the next begun before it ends, and the last one ends a second after the work does. So:
+to ask, the voice loading as it starts, what the copy before left, counts to save, any email on its way. Each such request lasts at most 17 seconds, with
+the next begun five seconds in, and the last one ends a second after the work does. So:
 
 - **An answer that leaves work behind it** is sent once that request is open, a few hundredths of a second later, and after a
   second at the most whatever happens.
-- **At a release** its next request reaches the copy that takes over, so it knows it has been replaced and lets go, to be told
-  to stop as before, well before the other picks up what it left.
+- **At a release** its next request reaches the copy that takes over, which says it is the newer (by `K_REVISION`). So the old one
+  hands on what it has in hand and goes, within ten seconds, without waiting to be told: the request before is open still, so it
+  has its processor meanwhile. The host is not always quick to say so. On a throwaway copy on 24 December 2026 it took ten
+  seconds at two releases and five minutes at two, when a copy with no request open had no processor, and the other fails a reel
+  half written once 30 seconds are up. Whoever it is still answering has another ten seconds. One who begins a reel there just as
+  the traffic moves is answered once that reel is handed over, a few seconds later.
+- **One of its requests lost on the way** changes nothing: those before it are open still, and it asks again a second later.
 - **Nothing is held for ever.** Work still going after 20 minutes is let go of, and so is everything 20 minutes after
   anybody last asked the site for anything. The log says so (`keep awake: let go of ...`). It goes on whenever somebody next asks.
 - **One copy at most** (`--max-instances 1`): with more, its request might reach another.

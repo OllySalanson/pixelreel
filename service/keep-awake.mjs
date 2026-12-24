@@ -19,14 +19,14 @@ export const AWAKE_PATH = '/keep-awake';
 
 /**
  * How long a copy that has been replaced has, in ms, to hand on what it has in hand and go: what the host gives one it tells to
- * stop. It does not wait to be told. Most are within ten seconds, but on 24 December 2026 one was after three minutes, and with
- * no request open it had no processor till then, while the copy that took over failed the reel it was writing (HANDOVER_MS in reels.mjs).
+ * stop. It does not wait to be told: on 24 December 2026 two of four were told within ten seconds, and two after five minutes. With no
+ * request open they had no processor till then, while the copy that takes over fails a reel half written after 30 seconds (HANDOVER_MS in reels.mjs).
  */
 export const REPLACED_MS = 10_000;
 
 /** How long after one request is begun the next is, in ms: a release sends it to the copy that takes over, which is how this one knows. */
 const RENEW_MS = 5_000;
-/** The longest any one request is held, in ms: so long that one of those before is open still for as long as going takes. */
+/** The longest any one request is held, in ms: so long that one of those before is open still for as long as going takes, or while one lost on the way is asked again. */
 const LONGEST_MS = RENEW_MS + REPLACED_MS + 2_000;
 
 /** The longest a piece of work is held for, and the longest anything is after the last request from outside, in ms. */
@@ -51,6 +51,7 @@ export class KeepAwake {
     this.id = randomUUID();        // this copy's: a request that reaches another copy, or that anybody else sends, holds nothing
     this.work = new Map();         // each piece of work going on: { what, at }
     this.answers = new Set();      // the visitors' requests not yet answered: while there is one, nothing need be held
+    this.visits = new Set();       // and those whose answer is not all sent yet
     this.open = new Set();         // our own requests, open here now
     this.taken = 0;                // and how many have come in
     this.asked = now();            // when anybody outside last asked for anything
@@ -58,6 +59,7 @@ export class KeepAwake {
     this.wakes = new Set();        // what waits for something to change: see #until
     this.began = now();
     this.replaced = null;          // what hands on the work in hand, and goes, once a newer release has this copy's place: main.mjs says
+    this.going = null;             // resolves once it has handed on the reels being written, from when it does
     this.stopped = false;
     this.started = false;
     this.during = this.during.bind(this);
@@ -98,6 +100,7 @@ export class KeepAwake {
     if (new URL(req.url, 'http://localhost').pathname === AWAKE_PATH) return this.#take(req, res);
     this.asked = this.now();
     this.answers.add(res);
+    this.visits.add(res);
     const end = res.end;
     res.end = (...given) => {
       res.end = end;
@@ -109,6 +112,8 @@ export class KeepAwake {
     const answered = Promise.resolve(answer(req, res));
     res.once('close', () => {
       this.answers.delete(res);
+      this.visits.delete(res);
+      this.#changed();
       // whoever asked has gone: what they asked for is finished all the same
       if (!res.writableEnded) this.during('an answer nobody waited for', answered).catch(() => {});
       this.#look();
@@ -146,11 +151,18 @@ export class KeepAwake {
     this.#hold();
   }
 
-  /** Resolves once one of our own requests is open here, or after ANSWER_MS. */
+  /** Resolves once every visitor has all of their answer, or after `most` ms. */
+  async answered(most) {
+    const by = Date.now() + most;
+    while (this.visits.size && Date.now() < by) await this.#until(by - Date.now());
+  }
+
+  /** Resolves once one of our own requests is open here, or after ANSWER_MS; or, where this copy finds only now that it is replaced and none ever will be, once it has handed on what it was writing. */
   async #opened() {
     this.#hold();
     const by = Date.now() + ANSWER_MS;
-    while (!this.open.size && this.holding && Date.now() < by) await this.#until(by - Date.now());
+    while (!this.open.size && this.holding && !this.going && Date.now() < by) await this.#until(by - Date.now());
+    if (!this.open.size) await this.going;
   }
 
   /** Holds a request open, one after another, until the work is done. */
@@ -175,11 +187,11 @@ export class KeepAwake {
         if (how.newer && this.replaced) {
           // it has the processor while one of those before is open still: so none is let go of, and no more are asked for
           this.log('keep awake: a newer copy has taken over, so this one hands on what it has in hand, and goes');
-          this.replaced();
+          this.going = this.replaced();
+          this.#changed();
           return;
         }
-        // another copy answers at the site's address, or nothing does. Replaced, it lets go of what it has open, to be told to stop
-        this.#letGo();
+        // lost on the way, or something else answers at the site's address. What is open is kept, as it is all that keeps the processor going
         if (!missed) this.log('keep awake: its request did not reach it, so it tries again until it does');
         missed = true;
         await this.#until(this.again, true);
