@@ -8,5 +8,5 @@
 
 - **Step**: 6. Watch their own
 - **Who and where**: somebody scrolling past a reel with a thumb, on phones 320, 360 and 390 wide and with the biggest letters, and in the player a chat shows, by real touches in Chromium
-- **Before**: WAS
-- **After**: NOW
+- **Before**: the page not moved at all, and the reel gone from 1 second to 21, or in a chat to 89
+- **After**: the page moved 115 pixels with the thumb, the reel still at 1 second; drawn along, both go to the same moment as before
