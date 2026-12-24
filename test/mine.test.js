@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { fakeContext } from './fake-canvas.js';
-import { calledMine, newName, deleteMine, dropGone, HOME_MOST, forgetMine, freshTitles, keyHeaders, MINE, MOST, openedMine, readMine, rememberMine, startMine, startMineHere, takeKey, unreached, updateMine, WRITING_TITLE, FIND_FROM, findsReel, foundWords } from '../site/js/mine.js';
+import { AWAY, awayMine, calledMine, keepAway, madeHere, newName, deleteMine, dropGone, HOME_MOST, forgetMine, freshTitles, keyHeaders, MINE, MOST, openedMine, putAway, readMine, rememberMine, startMine, startMineHere, takeKey, unreached, updateMine, WRITING_TITLE, FIND_FROM, findsReel, foundWords } from '../site/js/mine.js';
 
 /** Stands in for the browser's localStorage. */
 const fakeStorage = (kept = {}) => ({
@@ -42,6 +42,42 @@ describe('your reels, kept on this device', () => {
     assert.equal(rememberMine(storage, { id: id(1), title: 'Again', key: 'key-one' }, NOW + 3000)[0].id, id(1), 'one remembered twice is listed once, at the top');
     assert.equal(readMine(storage, NOW + 4000).length, 2);
     assert.deepEqual(rememberMine(storage, { id: 'not an id', title: 'x' }, NOW).map((reel) => reel.id), [id(1), id(2)], 'what is not a reel is not listed');
+  });
+
+  it('has no reel that showed who to ring, by its name or without, until whoever made it asks to keep it; and they may still delete it', async () => {
+    // a child asked about their uncle on the family's tablet: whoever opened Pixel Reel there next saw "When someone keeps coming into your room" (24 Dec 2026)
+    const storage = fakeStorage(), title = 'When someone keeps coming into your room', kept = () => JSON.stringify(storage.kept);
+    rememberMine(storage, { id: id(1), title, key: 'key-one' }, NOW);
+    rememberMine(storage, { id: id(2), title: 'Tea', key: 'key-two' }, NOW);
+    assert.equal(putAway(storage, id(1), NOW), true);
+    assert.deepEqual(readMine(storage).map((reel) => reel.id), [id(2)]);
+    assert.ok(!kept().includes('room'), 'its name is nowhere on the device');
+    assert.deepEqual(JSON.parse(storage.kept[AWAY]), [{ id: id(1), key: 'key-one', made: NOW }]);
+    assert.deepEqual([keyHeaders(id(1), storage), madeHere(storage, id(1)).key, madeHere(storage, id(3))], [{ 'x-reel-key': 'key-one' }, 'key-one', null], 'its own page knows whose it is');
+    // one whose words plainly say so is never on the list, not for a moment, and one somebody was sent goes too, with no key to keep
+    awayMine(storage, { id: id(4), title: 'Your reel', key: 'key-four' }, NOW);
+    openedMine(storage, { id: id(5), title: 'Sent to me' }, NOW);
+    assert.equal(putAway(storage, id(5), NOW), true);
+    assert.deepEqual([readMine(storage).length, madeHere(storage, id(4)).key, madeHere(storage, id(5))], [1, 'key-four', null]);
+    // Keep it: on the list, by its name, and it stays there when its page is opened again
+    assert.equal(keepAway(storage, { id: id(1), title }, NOW + 5), true);
+    assert.deepEqual(readMine(storage).map(calledMine), [title, 'Tea']);
+    assert.equal(putAway(storage, id(1), NOW + 6), false);
+    assert.equal(readMine(storage).length, 2);
+    assert.equal(keepAway(storage, { id: id(3), title: 'Not made here' }, NOW), false);
+    // deleted, it is nowhere
+    assert.equal(await deleteMine(storage, madeHere(storage, id(4)), { ask: async () => ({ status: 200 }) }), 'deleted');
+    assert.equal(madeHere(storage, id(4)), null);
+    assert.deepEqual(JSON.parse(storage.kept[AWAY]), []);
+  });
+
+  it('never learns the name of one whose page was closed before Claude said it was somebody\'s own trouble', async () => {
+    const storage = fakeStorage(), asked = [];
+    rememberMine(storage, { id: id(1), title: 'Your reel', key: 'k' }, NOW);
+    rememberMine(storage, { id: id(2), title: 'Your reel', key: 'k2' }, NOW);
+    const get = async (url, { headers }) => { asked.push(headers['x-reel-key']); return { ok: true, json: async () => (url.includes(id(1)) ? { title: 'The scan room', moment: 'baby' } : { title: 'Tea', moment: 'everyday' }) }; };
+    assert.equal(await freshTitles(storage, { get, now: NOW + 20 }), true);
+    assert.deepEqual([readMine(storage).map(calledMine), asked.sort(), madeHere(storage, id(1)).key], [['Tea'], ['k', 'k2'], 'k']);
   });
 
   it('learns a reel\'s name once it is written, and keeps the name its maker gives it', () => {

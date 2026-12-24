@@ -27,9 +27,9 @@ export async function copyText(text) {
 /**
  * The words that go with a reel sent from a phone: "Your gas bill, as a pixel reel. Press
  * Play.", or for a title that ends a sentence itself, as a question does, "Why do cats purr?
- * A pixel reel. Press Play.", not "purr?, as".
+ * A pixel reel. Press Play.", not "purr?, as". One that is not to be named is "A pixel reel. Press Play."
  */
-export const sendWords = (title) => (/[.?!…]["'”’)]?$/.test(String(title).trim()) ? `${String(title).trim()} A pixel reel. Press Play.` : `${title}, as a pixel reel. Press Play.`);
+export const sendWords = (title) => (title === 'Pixel Reel' ? 'A pixel reel. Press Play.' : /[.?!…]["'”’)]?$/.test(String(title).trim()) ? `${String(title).trim()} A pixel reel. Press Play.` : `${title}, as a pixel reel. Press Play.`);
 
 /**
  * Passes a reel on. With `share` (a phone's own way of sending things) it opens that, with

@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { accountIdOf, Accounts, emailOf } from '../service/accounts.mjs';
 import { MemoryDb } from '../service/db.mjs';
 import { AccountReels } from '../service/mine.mjs';
-import { forgetMine, MINE, MINE_WITH, openedMine, readMine, readWith, rememberMine, updateMine, whoseMine } from '../site/js/mine.js';
+import { forgetMine, keepAway, MINE, MINE_WITH, openedMine, putAway, readMine, readWith, rememberMine, updateMine, whoseMine } from '../site/js/mine.js';
 import { KEPT_BEFORE, STAYED } from '../site/js/stored.js';
 import { apart, AT_A_TIME, dueTogether, keepTogether, MOST_GONE, MOST_MADE, newsFor, together } from '../site/js/together.js';
 
@@ -30,6 +30,34 @@ function service(account = 'sam', db = new MemoryDb()) {
   };
   return { ask, asked, reels, db };
 }
+
+describe('a reel that showed who to ring', () => {
+  it('goes from the account it was made under, and from every other device, until its maker keeps it', async () => {
+    // made on the family's tablet, signed in as Dad: Dad's own phone named it on its first screen (24 Dec 2026)
+    const { ask, reels } = service(), tablet = device(), phone = device(), title = 'When someone keeps coming into your room';
+    rememberMine(tablet, { id: id(1), title: 'Your reel', key: 'k' }, T0);
+    await keepTogether(tablet, { ask, now: () => T0 + 10 });
+    await keepTogether(phone, { ask, now: () => T0 + 20 });
+    assert.equal(readMine(phone).length, 1, 'there for the second before Claude has said what it is, with no name');
+    putAway(tablet, id(1), T0 + 30);
+    await keepTogether(tablet, { ask, now: () => T0 + 40 });
+    await keepTogether(phone, { ask, now: () => T0 + 50 });
+    assert.deepEqual([(await reels.of('sam')).reels, readMine(phone), readMine(tablet)], [[], [], []]);
+    // and one the account had before this device was told of it does not come back
+    const late = device();
+    rememberMine(late, made(2), T0 + 60);
+    late.setItem(MINE_WITH, JSON.stringify({ of: (await reels.of('sam')).of, ids: [], gone: [], at: T0 }));
+    await reels.add('sam', { reels: [made(2)] });
+    putAway(late, id(2), T0 + 70);
+    await keepTogether(late, { ask, now: () => T0 + 80 });
+    assert.deepEqual([(await reels.of('sam')).reels, readMine(late)], [[], []]);
+    // kept, it is on both, and opening its page there does not take it off again
+    keepAway(tablet, { id: id(1), title }, T0 + 90);
+    await keepTogether(tablet, { ask, now: () => T0 + 100 });
+    await keepTogether(phone, { ask, now: () => T0 + 110 });
+    assert.deepEqual([readMine(phone).map((reel) => reel.title), putAway(phone, id(1), T0 + 120), readMine(phone).length], [[title], false, 1]);
+  });
+});
 
 describe('two lists of reels put together', () => {
   it('has every reel of both, newest first, whichever way round they are given', () => {
