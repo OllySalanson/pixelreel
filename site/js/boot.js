@@ -3,6 +3,10 @@
 // and keeps the bar across the top on one row.
 {
   const root = document.documentElement;
+  // Typed with the full stop that ended the sentence it was in ("pixelreel.pro."), the page looks right and nothing on it works, as only
+  // the site's own address may ask. The service cannot tell, as its host takes the stop off (24 Dec 2026), so the page goes home itself.
+  const { protocol, hostname, port, pathname, search, hash } = globalThis.location ?? {};
+  if (hostname?.endsWith('.')) location.replace(`${protocol}//${hostname.replace(/\.+$/, '')}${port ? `:${port}` : ''}${pathname}${search}${hash}`);
   // A page and its scripts are of one version, which is in each one's address (service/static.mjs), and a page is loaded anew where
   // they are not: one a browser kept from before pages said theirs (data-code); one of a version that is gone (pixelreelGone,
   // put before this by the service); and one whose script or styles did not come, lost on the way or asked of a copy of the
