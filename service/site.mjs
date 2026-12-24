@@ -1332,7 +1332,7 @@ export function houseSays({ here = false, door = null, narrators = [], usual = '
     keepreel: here ? 'Yes. Under your reel, press Save to Your reels, and it plays with no internet.' : 'Yes. Ask Claude for the video. You get a file you can save, or send on WhatsApp.',
     pen: here ? 'There is a pen for it under your photo. ' : '',
     sharing: here ? ' If you ask something like "Why is the sky blue?", the next person to ask may get the same cartoon. Never who asked, and never one made from your letter.' : '',
-    deletereel: here ? 'Delete it any time, under Your reels, and it is gone at once. Only a short note of what it was about stays. A photo or a file of a letter is never kept at all.' : 'Ask Claude to delete it any time, in the chat where it was made.',
+    deletereel: here ? 'Delete it any time, under Your reels. Its link stops working at once, and our last spare copy goes 7 days later. Only a short note of what it was about stays. A photo or a file of a letter is never kept at all.' : 'Ask Claude to delete it any time, in the chat where it was made.',
     whorunsit: till?.who ? ` <span class="unbroken">(<a href="${WHO_AT}">who that is</a>)</span>` : ''
   };
 }
