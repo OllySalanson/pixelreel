@@ -14,7 +14,8 @@ import { Reels } from '../service/reels.mjs';
 import { Saved } from '../service/saved.mjs';
 import { createService } from '../service/server.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { leftBehind, swapped, swapsIn, tidyLine, withLine } from '../src/line.js';
+import { leftBehind, shownOn, swapped, swapsIn, tidyLine, withLine } from '../src/line.js';
+import { spokenAt } from '../src/said.js';
 import { onPage } from './small-page.js';
 
 const CAFE = {
@@ -43,6 +44,39 @@ describe('the words that changed', () => {
     assert.deepEqual(scene.picture.items, CAFE.scenes[1].picture.items);
     assert.deepEqual(moved, ['caption', 'picture']);
     assert.equal(CAFE.scenes[1].caption, 'Clean fridge two every Monday.', 'the scene it was is left as it was');
+  });
+
+  // "The fine goes up to £70" put right to £90: its voice and its caption said £90, and its picture went on counting up to £70 (24 Dec 2026)
+  it('are changed in a number the picture counts up to, however it is written there', () => {
+    const counts = (say, now, move) => {
+      const scene = { title: 'The fine', caption: say, say, picture: { type: 'stage', place: 'street', things: [{ id: 'fine', is: 'coins' }], moves: [{ do: 'arrives', who: 'fine' }, { do: 'count', on: 'fine', ...move }] } };
+      const { moves } = withLine(scene, now).scene.picture;
+      return moves.length === 2 ? Object.fromEntries(Object.entries(moves[1]).filter(([key]) => !['do', 'on', 'cue'].includes(key))) : null;
+    };
+    for (const [say, now, was, is] of [
+      ['Wait, and the fine is £70.', 'Wait, and the fine is £90.', { to: 70, before: '£' }, { to: 90, before: '£' }],
+      ['A year of it costs £1,250 or so.', 'A year of it costs £12,400 or so.', { to: 1250, before: '£' }, { to: 12400, before: '£' }],
+      ['A cup is £14.50 there now.', 'A cup is £3.05 there now.', { to: 14.5, before: '£' }, { to: 3.05, before: '£' }],
+      ['It began in 1863, in the rain.', 'It began in 1871, in the rain.', { to: 1863 }, { to: 1871 }],
+      ['You have 14 days to tell them.', 'You have 3 weeks to tell them.', { to: 14, after: ' days' }, { to: 3, after: ' weeks' }],
+      ['Das kostet 12.570 Euro im Jahr.', 'Das kostet 13.200 Euro im Jahr.', { to: 12570, after: ' Euro', cue: '12.570 Euro' }, { to: 13200, after: ' Euro' }],
+      ['Wait, and the fine is £70.', 'Wait, and the fine is still £70.', { to: 70, before: '£' }, { to: 70, before: '£' }],
+      ['Wait, and the fine is 70 pounds.', 'Wait, and the fine is nothing pounds.', { to: 70, after: ' pounds' }, null]   // no number to count to: none is shown
+    ]) assert.deepEqual(counts(say, now, was), is, now);
+  });
+
+  it('are changed in the words a move of the picture waits for, so that it still comes as they are said', () => {
+    const say = 'Put the bins out early, as the lorry comes on Monday, and take them in.', now = 'Put the bins out early, as the lorry comes on Friday, and take them in.';
+    const scene = { title: 'Bins', caption: 'Out by seven.', say, picture: { type: 'stage', place: 'street', things: [{ id: 'bin', is: 'bin' }], moves: [{ do: 'arrives', who: 'bin', cue: 'bins' }, { do: 'shake', who: 'bin', cue: 'comes on Monday' }] } };
+    const { scene: after, moved } = withLine(scene, now), cues = after.picture.moves.map((move) => move.cue);
+    assert.deepEqual(cues, ['bins', 'comes on Friday']);
+    assert.ok(!spokenAt(cues, now, 6, { inOrder: false }).includes(null), 'each is found in the line');
+    assert.deepEqual(moved, [], 'and nothing that is seen has changed');
+  });
+
+  it('are told to the check with a number that is counted to, as it is shown, for it to change where the line says it in words', () => {
+    const picture = { type: 'stage', place: 'street', things: [{ id: 'fine', is: 'coins', label: 'The fine' }], moves: [{ do: 'count', on: 'fine', to: 1250, before: '£' }] };
+    assert.deepEqual(shownOn(picture), ['The fine', '£1,250']);
   });
 
   it('open a sentence with a capital, and stand in the middle of one without', () => {
