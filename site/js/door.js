@@ -12,6 +12,7 @@ import { keptReels, letGoOf } from './kept.js';
 import { bringBack, keepKeys } from './keys.js';
 import { startPerson } from './menu.js';
 import { MINE_KEPT, MINE_LEARNT, MINE_TOGETHER, mineStorage, readMine, readWith, rememberMine, unreached } from './mine.js';
+import { ANSWER_MS, reach } from './older.js';
 import { placeHeaders, uncounted } from './place.js';
 import { deviceStorage, OUT_ELSEWHERE, tabStorage } from './stored.js';
 import { forgetWords, SIGN_IN_KEEP_MS } from './unsent.js';
@@ -457,10 +458,10 @@ export async function throughDoor(send, { check = null, kept = false, asked = nu
 }
 
 /** What GET /account says: { signedIn, email, via, called, emails, left, most, period, back }, or null where it could not be asked. */
-export async function accountNow(ask = globalThis.fetch) {
+export async function accountNow() {
   try {
-    const res = await ask('/account', { cache: 'no-store', headers: placeHeaders() });   // what more costs is said for where they are
-    const now = res.ok ? await res.json() : null;
+    const { ok, answer } = await reach('/account', { cache: 'no-store', headers: placeHeaders() });   // what more costs is said for where they are
+    const now = ok ? answer : null;
     countJoined(now);
     return now;
   } catch {
@@ -473,10 +474,9 @@ export async function accountNow(ask = globalThis.fetch) {
  * read: a school's filter answers in its place with a page of its own and calls that well, which said "Sent to undefined", and would have
  * said they were signed in, or out (24 Dec 2026).
  */
-async function post(path, body = {}) {
-  const res = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json', ...(uncounted() ? { 'x-reel-count': 'off' } : {}) }, body: JSON.stringify(body) });
-  const answer = await res.json().catch(() => null);
-  return { ok: res.ok && Boolean(answer), status: res.status, answer: answer ?? {} };
+async function post(path, body = {}, ms = ANSWER_MS.page) {
+  const { ok, status, answer } = await reach(path, { method: 'POST', headers: { 'content-type': 'application/json', ...(uncounted() ? { 'x-reel-count': 'off' } : {}) }, body: JSON.stringify(body) }, ms);
+  return { ok: ok && Boolean(answer), status, answer: answer ?? {} };
 }
 
 /**
@@ -565,7 +565,7 @@ export function startDoor() {
   // why this device is signed out, where somebody comes to look for their reels: a phone let go of all of them as its owner signed out of a
   // library's computer, and nothing said why (24 Dec 2026)
   const sayElsewhere = (elsewhere) => {
-    for (const el of document.querySelectorAll('[data-out-says]')) el.textContent = elsewhere ? ELSEWHERE_SAYS.out : el.dataset.outSays;
+    for (const el of document.querySelectorAll('[data-out-says]')) el.textContent = elsewhere ? el.dataset.outElsewhere ?? ELSEWHERE_SAYS.out : el.dataset.outSays;
     for (const el of document.querySelectorAll('[data-out-why]')) el.hidden = !elsewhere;
     for (const el of document.querySelectorAll('[data-out-keep]')) el.hidden = elsewhere;
   };
@@ -853,7 +853,7 @@ export function startDoor() {
   const leave = async ({ closing = false } = {}) => {
     const path = closing ? '/account/close' : '/account/out', reels = await import('./together.js').catch(() => null);
     if (!closing) await reels?.lastWord();
-    const done = await post(path).catch(() => null);
+    const done = await post(path, {}, ANSWER_MS[closing ? 'money' : 'page']).catch(() => null);   // to close one that pays, the service asks Stripe
     // nobody signed in here, as they signed out elsewhere: said, with the way to sign in, and the account is left as it is
     const gone = done?.status === 401 && done.answer.signedIn === false;
     if (!done?.ok && !gone) return { out: false, said: notDoneSays(done ? 'failed' : navigator.onLine === false ? 'offline' : 'unreached', { closing }) };

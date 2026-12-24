@@ -237,6 +237,32 @@
     fit();
   });
   read.observe(root, { childList: true, subtree: true });
+  // The prices are sent as the first country they are sold in pays them, with every other's (plansHtml, service/member.mjs). Put right as they are read,
+  // by the country chosen here, or the one this browser's time is of: in Ohio £1 became $2 as it was looked at, after 14 seconds of pounds on a slow
+  // phone (24 Dec 2026). Where that is none of them, none is shown until the service says (till.js), their room kept (site.css).
+  if (globalThis.location?.pathname === '/plans') {
+    let here = null;
+    const priced = new MutationObserver(() => {
+      const list = document.querySelector('[data-zones]');
+      if (!list) return;
+      if (here === null) {
+        here = '';
+        try {
+          const zones = JSON.parse(list.dataset.zones), zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+          let chosen = null;
+          try { chosen = localStorage.getItem('pixelreel-place'); } catch { /* nothing kept: by the time, then */ }
+          here = Object.keys(zones).find((country) => (chosen ? chosen.slice(0, 2) === country : zones[country].split(' ').includes(zone))) ?? '';
+        } catch { /* not to be known here */ }
+        if (!here) root.dataset.priced = 'wait';
+      }
+      for (const plan of here ? list.querySelectorAll('[data-prices]') : []) {
+        const says = plan.querySelector('[data-price]'), price = JSON.parse(plan.dataset.prices)[here];
+        if (says && says.textContent !== price) says.textContent = price;
+      }
+    });
+    priced.observe(root, { childList: true, subtree: true });
+    addEventListener('DOMContentLoaded', () => priced.disconnect());
+  }
   // A computer's screen too short for a reel's player one part under another: its picture went no narrower than 32rem,
   // the narrowest its four buttons share a row at, so under about 40rem of the letters chosen the buttons were under the
   // screen's foot (with the biggest letters at 1366 x 650, Back, Pause and Next 125 pixels under it while a reel played:

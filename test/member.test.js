@@ -3,12 +3,14 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
+import { runInNewContext } from 'node:vm';
 import { WHY } from '../service/numbers.mjs';
 import { pagesAt, sitemapXml, sitePage } from '../service/site.mjs';
 import { onCounted } from '../site/js/count.js';
 import { DOOR_LOST_SAYS, SIGNED_SAYS } from '../site/js/door.js';
 import { startSending } from '../site/js/send.js';
 import { LATE_SAYS, PAID_SAYS, restless, startPlan, startPlans, startThanks, sureSays, thanksSays, TILL_SAYS } from '../site/js/till.js';
+import { ANSWER_MS } from '../site/js/older.js';
 import { OWN_END_SAYS } from '../site/js/ownend.js';   // the page fetches it as it needs it: read already here, or a busy machine takes longer over it than a test waits
 import { CLOSE_SAYS, startYou, waySays } from '../site/js/you.js';
 import { onPage, pageOf, settle } from './small-page.js';
@@ -276,6 +278,51 @@ describe('the page of plans', () => {
   const choose = (document, id) => document.querySelector(`[data-plan="${id}"] [data-choose]`);
   const offered = (document) => document.querySelectorAll('[data-plan]').filter((card) => !card.hidden).map((card) => [card.dataset.plan, card.querySelector('[data-price]').textContent]);
 
+  // real life F61, 24 Dec 2026: a browser in Ohio had £1 for 14 seconds on a slow phone, and then $2, on the page that asks for money
+  it('is in the money of whoever looks, before it is first drawn, and says no price where it does not know theirs', async () => {
+    const plans = [{ id: 'small', name: 'Small', reels: 10, price: '£1', prices: { GB: '£1', US: '$2' } }, { id: 'big', name: 'Big', reels: 20, price: '£4', prices: { GB: '£4', US: '$5' }, own: true }];
+    const html = page('plans', { ...ON, till: { ...ON.till, plans } }), script = readFileSync(new URL('../site/js/boot.js', import.meta.url), 'utf8');
+    const drawn = (zone, chosen = null) => {
+      const document = pageOf(html), watchers = [], kept = (key) => (key === 'pixelreel-place' ? chosen : null);
+      runInNewContext(script, { document: Object.assign(document, { addEventListener() {}, querySelector: (what) => (what === '.top-in' ? null : Object.getPrototypeOf(document).querySelector.call(document, what)) }), addEventListener() {}, setTimeout() {},
+        location: { pathname: '/plans', search: '', hash: '' }, navigator: { onLine: true }, localStorage: { getItem: kept }, sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} }, matchMedia: () => ({ matches: false }), innerWidth: 1000, innerHeight: 700,
+        MutationObserver: class { constructor(run) { watchers.push(run); } observe() {} disconnect() {} }, Intl: { DateTimeFormat: () => ({ resolvedOptions: () => ({ timeZone: zone }) }) } });
+      for (const run of watchers) run();
+      return [...offered(document).map(([, price]) => price), document.documentElement.dataset.priced];
+    };
+    const pounds = ['£1', '£4', undefined], dollars = ['$2', '$5', undefined], none = ['£1', '£4', 'wait'];
+    assert.deepEqual([drawn('Europe/London'), drawn('America/New_York'), drawn('Pacific/Honolulu')], [pounds, dollars, dollars]);
+    assert.deepEqual([drawn('Europe/London', 'US'), drawn('America/New_York', 'GB-SCT')], [dollars, pounds], 'the country they chose, before the time where they are');
+    assert.deepEqual([drawn('Europe/Paris'), drawn('UTC'), drawn(undefined), drawn('Europe/London', 'FR'), drawn('Europe/London', 'anywhere')], [none, none, none, none, none], 'no price is shown (site.css) until the service says');
+    assert.match(readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8'), /html\[data-priced="wait"\] \[data-prices\] strong \{ visibility: hidden; \}/);
+    await onPage(html, { address: '/plans', answer: () => Response.json({ signedIn: false, plans: [{ ...small, price: '€3' }], seller: SELLER }) }, async ({ document }) => {
+      document.documentElement.dataset.priced = 'wait';
+      startPlans(doorWith({ signedIn: false }));
+      await settle();
+      assert.deepEqual([offered(document), document.documentElement.dataset.priced], [[['small', '€3']], undefined], 'and then it is');
+    });
+    for (const [priced, said] of [['wait', 'Pixel Reel could not be reached. Check your internet, then try again.'], [undefined, '']]) {
+      await onPage(html, { address: '/plans', answer: () => { throw new TypeError('Failed to fetch'); } }, async ({ $, document }) => {
+        if (priced) document.documentElement.dataset.priced = priced;
+        startPlans(doorWith({ signedIn: false }));
+        await settle();
+        assert.equal($('plans-says').textContent, said, 'or why it cannot, only where no price is there to read');
+      });
+    }
+  });
+
+  // found by axe, 24 Dec 2026: the step before Pay and the one for a name and logo take the page's own big words away, and theirs were a smaller
+  // heading, so a screen reader's key for the main heading of the page found none. Stop our emails? was spoken as a status, and no heading at all
+  it('has a main heading at every step, for a screen reader to go to, and only the one of the step that shows', () => {
+    const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
+    for (const [name, own, step, shows] of [['plans', 'plans-title', 'till-title', '.plans-page:has(#till-pay:not([hidden])) #plans-title'], ['you', 'you-title', 'own-end-title', '.you:has(#own-end:not([hidden])) #you-title']]) {
+      const main = [...page(name).matchAll(/<h1\b([^>]*)>/g)].map(([, says]) => says);
+      assert.deepEqual(main.map((says) => /id="([^"]*)"/.exec(says)[1]).sort(), [own, step].sort());
+      assert.ok(css.includes(`${shows} { display: none; }`), 'the page\'s own goes as the step comes');
+    }
+    for (const name of ['plans', 'you', 'stop']) assert.doesNotMatch(page(name), /<h[1-6]\b[^>]*\brole=/, `${name}: a heading given another role is a heading no longer`);
+  });
+
   it('says all of what is about to be paid before Pay, which goes to Stripe\'s own page', async () => {
     await open({ signedIn: true, plans: [small, big], seller: SELLER }, async ({ $, document, asked, went }) => {
       const heard = [];
@@ -479,6 +526,7 @@ describe('the page of plans', () => {
       startPlans(doorWith(JO));
       await settle();
       assert.deepEqual([offered(document), $('plans-says').textContent, !$('plans-you').hidden, $('plans-wall').hidden], [cards, said, theirs, !cards.length]);
+      assert.equal(document.querySelector('.plans-facts').hidden, Boolean(now.sold), 'and says nothing of stopping, or of Stripe, to somebody who can buy nothing');
     });
   });
 
@@ -497,6 +545,50 @@ describe('the page of plans', () => {
       assert.deepEqual([$('plans-card').hidden, $('plans-now').hidden], [true, false]);
       assert.equal($('plans-now').dataset.styled, undefined, 'left on it, hidden would hide nothing');
     });
+  });
+
+  it('says one moment where a plan is pressed before what it costs has come, and why where it never does', async () => {
+    const was = { ...ANSWER_MS };
+    for (const comes of [true, false]) {
+      let give; const plans = new Promise((done) => { give = done; });
+      ANSWER_MS.page = comes ? 5000 : 300;   // long enough that a busy machine has looked before it is up
+      try {
+        await onPage(page('plans'), { address: '/plans', answer: (path, body, init) => Promise.race([plans, new Promise((done, failed) => { init.signal.addEventListener('abort', () => failed(init.signal.reason)); })]) }, async ({ $, document }) => {
+          startPlans(doorWith(JO));
+          const pressed = choose(document, 'big').press();
+          await settle();
+          assert.equal($('plans-says').textContent, 'One moment.');
+          if (comes) give(Response.json({ signedIn: true, plans: [small, big], seller: SELLER }));
+          await pressed;
+          assert.deepEqual([$('plans-says').textContent, $('till-pay').hidden], comes ? ['', false] : ['Pixel Reel could not be reached. Check your internet, then try again.', true]);
+        });
+      } finally { Object.assign(ANSWER_MS, was); }
+    }
+  });
+
+  it('gives the keys back, and says why, where the line dies as somebody pays, or as they stop', async () => {
+    const was = { ...ANSWER_MS }, dies = (body, init) => new Promise((done, failed) => { init.signal.addEventListener('abort', () => failed(init.signal.reason)); });
+    const later = () => new Promise((done) => { setTimeout(done, 60); });
+    ANSWER_MS.money = 30;
+    try {
+      await onPage(page('plans'), { address: '/plans', answer: (path, body, init) => (path === '/account/plans' ? Response.json({ signedIn: true, plans: [big], seller: SELLER }) : dies(body, init)) }, async ({ $, document, went }) => {
+        startPlans(doorWith(JO));
+        await settle();
+        await choose(document, 'big').press();
+        $('till-go').press();
+        await settle();
+        assert.deepEqual([$('till-says').textContent, $('till-go').disabled], ['One moment.', true]);
+        await later();
+        assert.deepEqual([$('till-says').textContent, $('till-go').disabled, $('till-go').textContent, went], ['Pixel Reel could not be reached. Check your internet, then try again.', false, 'Pay £4 a month', []]);
+      });
+      await onPage(page('you'), { address: '/you', answer: (path, body, init) => (path === '/account/plan/stop' ? dies(body, init) : Response.json(paying('on'))) }, async ({ $ }) => {
+        await startPlan().show();
+        await settle();
+        $('till-stop').press();
+        await later();
+        assert.deepEqual([$('till-says').textContent, $('till-stop').disabled, $('till-stop').hidden], ['Pixel Reel could not be reached. Check your internet, then try again.', false, false]);
+      });
+    } finally { Object.assign(ANSWER_MS, was); }
   });
 
   it('says what changed where the price did between the two presses, and takes nothing', async () => {
