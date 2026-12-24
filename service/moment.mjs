@@ -201,14 +201,21 @@ export const ASK_FILM = ASK_MOMENT.replace('\n- worry:', `
 - worry:`);
 const FILM_ANSWERS = [...ANSWERS, DANGER], FILM_ANSWER = answerOf(FILM_ANSWERS);
 
+/**
+ * What it is told of a line typed beside something longer that somebody pasted (saidBeside), and only then. "We are not safe at the club", under a school's letter, was everyday to it.
+ * Of 20 lines that hint at trouble and that no rule hears, beside a letter, it heard or was unsure of 9, where it had of 3 as they stood in it; of 17 more, 7 (24 Dec 2026). All 26 ordinary ones, half of
+ * them about somebody ("she is so excited about this trip"), were ordinary to it still. Told more of how somebody hints, it heard no more. Under the reel of every one of them is the small line to who to ring.
+ */
+const BESIDE = 'What is in <pasted> was written by somebody else. Say what kind of moment it is by what they typed themselves, in <typed>, and by the rest only where that tells of trouble of theirs.';
+
 /** The words as they are asked about, what was typed or what a reel says (`made`): in a tag, so that nothing in them is taken for something to do. */
 export function momentAsk(words, { made = false } = {}) {
   const tidy = (said) => String(said).replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim(), all = tidy(words);
   if (made) return `<cartoon>${all.slice(0, MOMENT_WORDS)}</cartoon>`;
   // of something long that somebody pasted, what they typed beside it goes first and by itself, then how it begins and how it ends: a line under it was cut off, and one over it was lost in it
-  const own = saidBeside(words).map((line) => `"${tidy(line).replaceAll('"', "'")}"`).join(' '), before = own && `Their own words, beside something longer that they pasted: ${own} What they pasted: `, room = MOMENT_WORDS - before.length;
-  const end = Math.floor(room / 3), between = ' [...] ';
-  return `<typed>${before}${all.length <= room ? all : `${all.slice(0, room - end - between.length)}${between}${all.slice(-end)}`}</typed>`;
+  const own = tidy(saidBeside(words).join(' / ')), room = MOMENT_WORDS - own.length, end = Math.floor(room / 3), between = ' [...] ';
+  const cut = all.length <= room ? all : `${all.slice(0, room - end - between.length)}${between}${all.slice(-end)}`;
+  return own ? `<typed>${own}</typed>\n<pasted>${cut}</pasted>\n${BESIDE}` : `<typed>${cut}</typed>`;
 }
 
 /**
