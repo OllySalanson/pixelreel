@@ -2807,7 +2807,9 @@ first, and `start` refuses it until it is. Every Get more now, and Get more reel
 itself, and so do Prices at the foot of every page and the question of what it costs on How it works. Where nobody can have a new reel made just
 now, with the day's money spent or while none can be written, the step says so by Pay (`Door.noneNow`, `NONE_SAYS` in `site/js/till.js`). Paid, they land on the home
 page, at the box they wanted more reels from, which says so (`#paid=yes`), with the question they were told no to beside a reel in
-it (`broughtOn`, `site/js/notes.js`).
+it (`broughtOn`, `site/js/notes.js`). What is sold is asked for again as another country is chosen (the page's `place` event, `site/js/place.js`),
+on the step before Pay too. A press whose answer never came may have been paid all the same: the next one is told so, thanks them, and names
+the plan they have now.
 
 **On the account's own page**, `/you`, on the band its reels are counted on (`bandHtml` in `service/member.mjs`). Somebody who pays
 for nothing has what more costs, "Get 10 a month for £1." with plans set so, and *Get more reels*, which leads to the plans: the cheapest plan that

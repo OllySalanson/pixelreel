@@ -458,6 +458,67 @@ describe('the page of plans', () => {
     });
   });
 
+  it('sells what is sold in another country as soon as it is chosen, in its money, and says nothing any longer that is not so', async () => {
+    const [none, home, away] = [{ signedIn: true, plans: [], sold: ['United Kingdom', 'United States'], seller: SELLER }, { signedIn: true, plans: [small, big], seller: SELLER }, { signedIn: true, plans: [{ ...small, currency: 'usd', price: '$2' }, { ...big, currency: 'usd', price: '$6' }], seller: SELLER }];
+    let now = none;
+    await open(() => now, async ({ $, document, tell }) => {
+      const at = async (place) => { now = place; tell('place'); await settle(); return [offered(document), $('plans-says').textContent]; };
+      startPlans(doorWith(JO));
+      await settle();
+      assert.deepEqual([offered(document), $('plans-says').textContent], [[], 'Paid plans are only in the United Kingdom and the United States for now.']);
+      assert.deepEqual(await at(home), [[['small', '£1'], ['big', '£4']], ''], 'taken to be abroad, and put right');
+      assert.deepEqual(await at(away), [[['small', '$2'], ['big', '$6']], '']);
+      // and on the step before Pay
+      await choose(document, 'big').press();
+      await at(home);
+      assert.deepEqual([$('till-pay').hidden, $('till-go').textContent], [false, 'Pay £4 a month']);
+      assert.deepEqual(await at(none), [[], 'Paid plans are only in the United Kingdom and the United States for now.']);
+      assert.deepEqual([$('till-pay').hidden, $('plans-pick').hidden], [true, false], 'nothing to pay for there');
+    });
+  });
+
+  it('shows the country chosen last, though what is sold in the one before is heard of after it', async () => {
+    const says = [];
+    await onPage(page('plans'), { address: '/plans', answer: () => new Promise((said) => { says.push((now) => said(Response.json(now))); }) }, async ({ document, tell }) => {
+      startPlans(doorWith(JO));
+      says[0]({ signedIn: true, plans: [], sold: ['United Kingdom'], seller: SELLER });
+      await settle();
+      tell('place');
+      tell('place');
+      says[2]({ signedIn: true, plans: [small, big], seller: SELLER });
+      await settle();
+      says[1]({ signedIn: true, plans: [{ ...small, price: '$2' }], seller: SELLER });
+      await settle();
+      assert.deepEqual(offered(document), [['small', '£1'], ['big', '£4']]);
+    });
+  });
+
+  it('thanks somebody whose plan was paid for though the answer never came, and says that plan is the one they have', async () => {
+    for (const [lost, said, counts] of [[true, PAID_SAYS.yes, 1], [false, TILL_SAYS.have, 0]]) {
+      let now = { ...paying('on'), plans: [big] }, presses = 0;
+      const door = doorWith(JO), heard = [];
+      await onPage(page('plans'), { address: '/plans', answer: (path) => {
+        if (path === '/account/plans') return Response.json(now);
+        if (path.endsWith('/sum')) return Response.json({ today: '£3.13', at: 1766, card: '4242' });
+        now = { ...paying('on', { name: 'Big', price: '£4', amount: 400, currency: 'gbp', reels: 20 }), plans: [] };
+        if (lost && !presses++) throw new TypeError('Failed to fetch');
+        return Response.json({ error: TILL_SAYS.have, have: true }, { status: 409 });
+      } }, async ({ $, document }) => {
+        onCounted((name) => heard.push(name));
+        startPlans(door);
+        await settle();
+        await choose(document, 'big').press();
+        await $('till-sure').press();
+        await $('till-go').press();
+        if (lost) { assert.equal($('till-pay').hidden, false); await $('till-go').press(); }
+        await settle();
+        assert.deepEqual([$('till-pay').hidden, $('plans-says').textContent, door.asked.at(-1)], [true, said, ['now', { fresh: true }]], 'what they have now is asked for again');
+        assert.equal(document.activeElement, $('plans-you'), 'and not on a plan that is there no longer');
+        assert.equal(heard.filter((name) => name === 'purchase').length, counts);
+      });
+    }
+  });
+
   it('says nothing was taken to somebody who came back without paying', async () => {
     await open({ signedIn: true, plans: [small, big], seller: SELLER }, async ({ $ }) => {
       startPlans(doorWith(JO));
