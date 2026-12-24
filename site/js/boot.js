@@ -311,7 +311,7 @@
   // Then whenever the room or the letters change, or the space between them, or what the bar holds (somebody signs in or out, has
   // reels here, could buy more or pays, or Make a reel joins it: menu.js): Roomy in Easier reading left Aa on a second row, and held sideways at 844 x 390 the reel's
   // picture under the foot of the screen, until the page was opened again (round P9 on a phone).
-  addEventListener('resize', () => { fit(); short(); });
+  addEventListener('resize', () => { fit(); short(); keepsPlace(); });
   document.fonts?.addEventListener('loadingdone', fit);
   // and once the letters it is set in are here, by asking for them, as Safari does not say when those named in the stylesheet come: a
   // second look at the site had no Examples in the bar, though there was room, measured in the ones that stand in for ours (24 Dec 2026)
@@ -333,13 +333,13 @@
     spot = box?.height ? { one, part: Math.min(1, Math.max(0, (line - box.top) / box.height)), gap: Math.max(0, box.top - line), wide: innerWidth } : null;
   };
   addEventListener('scrollend', stops);
-  addEventListener('resize', () => {
+  const keepsPlace = () => {   // the bar is fitted first, as it may take a second row
     if (!spot || spot.wide === innerWidth || document.fullscreenElement || !spot.one.isConnected) return;
     spot.wide = innerWidth;
     const box = spot.one.getBoundingClientRect();
     if (box.height) scrollBy({ top: box.top + spot.part * box.height - spot.gap - edge(), behavior: 'instant' });
     put = scrollY;
-  });
+  };
 
   // The Dark Reader add-on, which darkens every page somebody opens, turns words pale but cannot darken a sky that is a picture:
   // the first words on the site were pale grey on pale blue, and could hardly be read (24 Dec 2026). The site has a dark page of
