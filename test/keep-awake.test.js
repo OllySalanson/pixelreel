@@ -18,7 +18,12 @@ import { pretendStripe } from '../scripts/stripe-stand-in.mjs';
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-awake-')), ends = [];
 after(async () => { for (const end of ends) await end(); rmSync(tmp, { recursive: true, force: true }); });
 /** Resolves with what `look` gives, once it gives anything, looked at every 25 ms for at most `most`; else null. */
-const until = async (look, most = 8000) => { for (const by = Date.now() + most; Date.now() < by; await wait(25)) { const seen = await look(); if (seen) return seen; } return null; };
+const within = async (most, look) => { for (const by = Date.now() + most; Date.now() < by; await wait(25)) { const seen = await look(); if (seen) return seen; } return null; };
+/**
+ * As `within`, for what should come: `most` is long enough on a computer with nothing else to do, and it is given five times as long, as real
+ * processes run here, and one with much else to do failed two or three of them each time (24 Dec 2026). It is as quick as ever when it comes.
+ */
+const until = (look, most = 8000) => within(5 * most, look);
 const freePort = () => new Promise((ok) => { const spare = createServer(); spare.listen(0, '127.0.0.1', () => { const { port } = spare.address(); spare.close(() => ok(port)); }); });
 
 /** The host: one address, whichever copy has the traffic, and each copy's processor stopped `idle` ms after its last request ends. */
@@ -64,7 +69,9 @@ async function host({ idle = 40 } = {}) {
         signal('SIGKILL');
         await copy.gone;
       },
-      heard: (what, most) => until(() => copy.said.join('').includes(what), most)
+      heard: (what, most) => until(() => copy.said.join('').includes(what), most),
+      /** Whether it has not said `what` in `ms`. */
+      silent: async (what, ms) => !(await within(ms, () => copy.said.join('').includes(what)))
     };
     copy.gone = new Promise((ok) => { child.on('exit', () => { copy.over = true; ok(); }); });
     for (const out of [child.stdout, child.stderr]) out.on('data', (words) => copy.said.push(String(words)));
@@ -127,7 +134,7 @@ describe('a service whose processor stops between requests', { concurrency: true
   it('finishes loading its voice though whoever woke it has gone', async () => {
     const front = await host();
     const without = await front.copy({ KEEP: '0', LOADS: '900' });
-    assert.equal(await without.heard('the voice is loaded', 2500), null, 'as it was, the next to ask would wait for all of it');
+    assert.ok(await without.silent('the voice is loaded', 2500), 'as it was, the next to ask would wait for all of it');
     const copy = await front.copy({ LOADS: '900' });
     assert.ok(await copy.heard('the voice is loaded', 4000));
     assert.ok(await until(() => copy.stopped, 3000), 'and then it sleeps');
@@ -160,7 +167,7 @@ describe('a service whose processor stops between requests', { concurrency: true
     };
     const front = await host(), without = await front.copy({ KEEP: '0', QUIET: '700' });
     await (await laura(front))('The heading is too big on a phone.');
-    assert.equal(await without.heard('emails: ', 2500), null, 'as it was, it waits for the next visitor');
+    assert.ok(await without.silent('emails: ', 2500), 'as it was, it waits for the next visitor');
     without.kill();
     const next = await front.copy({ QUIET: '700' });   // which finds it waiting still
     assert.ok(await next.heard('emails: ', 4000), next.said.join(''));
@@ -276,7 +283,7 @@ describe('the service itself, started as it is', () => {
     const hurry = 'const real = globalThis.setTimeout; globalThis.setTimeout = Object.assign((run, ms, ...rest) => real(run, ms === 30000 ? 1000 : ms, ...rest), real);';
     const start = (keep) => front.start('service/main.mjs', { PIXELREEL_DATA: front.store, PIXELREEL_PYTHON: voice, ...(keep ? { PIXELREEL_KEEP_AWAKE: '1' } : {}) }, { answers: '; answering ', args: ['--import', `data:text/javascript,${encodeURIComponent(hurry)}`] });
     const without = await start(false);   // the voice takes three seconds, so that on a busy computer it is not loaded before the processor stops
-    assert.equal(await without.heard('is loaded and ready', 4500), null);
+    assert.ok(await without.silent('is loaded and ready', 4500));
     assert.equal(front.held(), 0);
     const copy = await start(true);
     assert.ok(await copy.heard('is loaded and ready', 9000), copy.said.join(''));
@@ -357,9 +364,10 @@ describe('what the service does once it has answered, with sign-in and payments 
   }
 
   it('leaves the welcome email unsent once they have their answer, as it was', async () => {
-    const { signIn, email } = await shop({ keep: false });
+    const { signIn, mails } = await shop({ keep: false });
     await signIn();
-    assert.equal(await email(/^You're in/, 2500), null);
+    await wait(2500);
+    assert.ok(!mails.some(({ subject }) => /^You're in/.test(subject)));
   });
 
   it('sends the number to sign in with before it says so, and the welcome after, and then sleeps', async () => {
@@ -411,10 +419,10 @@ describe('what the service does once it has answered, with sign-in and payments 
       others.slow = 1300;
       assert.equal((await ask('/account')).status, 200);
       assert.doesNotMatch(copy.said.join(''), /small is on/, 'they are answered before Stripe has said it all');
-      return { on: await copy.heard('till: small is on', 5000), email: keep && await email(/paid|receipt|yours/i), asleep: await asleep() };
+      return { on: keep ? await copy.heard('till: small is on', 5000) : !(await copy.silent('till: small is on', 5000)), email: keep && await email(/paid|receipt|yours/i), asleep: await asleep() };
     };
     const [without, held] = await Promise.all([paid(false), paid(true)]);
-    assert.equal(without.on, null, 'as it was, what they paid for waits for the next visitor');
+    assert.equal(without.on, false, 'as it was, what they paid for waits for the next visitor');
     assert.ok(held.on && held.email && held.asleep);
   });
 });
@@ -479,6 +487,19 @@ describe('KeepAwake', () => {
     assert.equal(await (await fetch(url)).text(), 'hello');
     assert.equal(open, 1, 'its own request is open before they have their answer');
     assert.ok(Date.now() - began < 700, 'which they hardly wait for');
+    await work;
+  });
+
+  it('and where that has no answer yet, as the copy before is busy or has no processor: else it slept a second later, with a reel begun', async () => {
+    let asked = 0, open = null;
+    const { awake, url } = await site({ fetch: (to, how) => (++asked === 1 ? new Promise(() => {}) : fetch(to, how)) });
+    const work = awake.during('the voice loading', wait(1500));
+    await until(() => asked === 1);
+    const end = awake.answers.delete.bind(awake.answers);
+    awake.answers.delete = (res) => { open ??= awake.open.size; return end(res); };
+    assert.equal(await (await fetch(url)).text(), 'hello');
+    assert.equal(open, 1, 'its own request is open before they have their answer');
+    assert.equal(asked, 2);
     await work;
   });
 
