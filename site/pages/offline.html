@@ -10,10 +10,14 @@ fetch: /reels/site-offline/reel.json
 <section class="section offline" aria-labelledby="lost-title">
   <div class="wrap">
     <div class="offline-says">
-      <h1 id="lost-title">The internet has gone. <span>This cartoon hasn't.</span></h1>
-      <p class="lead">It has been waiting here, just in case.</p>
+      <h1 id="lost-title">No signal.</h1>
+      <p class="lead"><span data-hunt-ask>There is one cartoon out there. Move the aerial until you find it.</span></p>
     </div>
-    <div class="offline-reel">
+    <div class="offline-reel hunt" data-hunt>
+      <!-- the aerial walks along the top of the picture with the slider under it, and the fuzz over the picture thins as it comes nearer (aerial.js) -->
+      <canvas class="hunt-aerial" width="960" height="240" aria-hidden="true"></canvas>
+      <canvas class="hunt-fuzz" width="960" height="540" aria-hidden="true"></canvas>
+      <input class="hunt-dial" type="range" min="0" max="100" step="1" value="8" aria-label="Move the aerial" aria-valuetext="No signal">
       <button class="poster" type="button" data-reel="site-offline" data-kicker="No internet needed" aria-label="{{offlineposter}}">
         <canvas class="shot" data-reel="site-offline" data-scene="5" data-whole width="960" height="540" aria-hidden="true"></canvas>
         <span class="poster-title">{{offlinetitle}}</span>
@@ -43,3 +47,4 @@ fetch: /reels/site-offline/reel.json
     <ul class="posters" data-kept></ul>
   </div>
 </section>
+<script type="module" src="/site/js/aerial.js"></script>

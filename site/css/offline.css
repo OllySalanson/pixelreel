@@ -19,3 +19,19 @@
   .offline-reel { grid-area: auto; margin-top: 1rem; }
   .offline h1 { max-width: none; }
 }
+
+/* the hunt: the aerial over the picture, the fuzz on it, and the slider in place of its name until it is found */
+.hunt { position: relative; }
+.hunt-aerial { display: block; width: 100%; height: auto; aspect-ratio: 4 / 1; image-rendering: pixelated; margin-bottom: calc(var(--u) * -3); position: relative; z-index: 1; pointer-events: none; }
+.hunt-fuzz { position: absolute; z-index: 1; left: calc(var(--u) * 2); top: 25cqw; width: calc(100% - var(--u) * 4); image-rendering: pixelated; touch-action: none; cursor: ew-resize; }
+.hunt { container-type: inline-size; touch-action: pan-y; }
+.hunt.is-found :is(.hunt-fuzz, .hunt-dial) { display: none; }
+.hunt:not(.is-found) .poster { pointer-events: none; }
+.hunt:not(.is-found) .poster::before, .hunt:not(.is-found) .poster::after, .hunt:not(.is-found) .poster > span { visibility: hidden; }
+.hunt-dial { position: absolute; z-index: 1; left: 6%; bottom: calc(var(--u) * 4 + 1.6rem); width: 88%; margin: 0; height: 2.75rem; accent-color: var(--gold); cursor: ew-resize; appearance: none; background: transparent; }
+.hunt-dial::-webkit-slider-runnable-track { height: 12px; background: #05080f; box-shadow: 0 0 0 var(--u) #46566e; }
+.hunt-dial::-moz-range-track { height: 12px; background: #05080f; box-shadow: 0 0 0 var(--u) #46566e; }
+.hunt-dial::-webkit-slider-thumb { appearance: none; width: 2.5rem; height: 2.5rem; margin-top: calc(6px - 1.25rem); border-radius: 0; background: var(--gold); box-shadow: 0 0 0 var(--u) #05080f, inset 0 -6px 0 var(--gold-lip); }
+.hunt-dial::-moz-range-thumb { width: 2.5rem; height: 2.5rem; border: 0; border-radius: 0; background: var(--gold); box-shadow: 0 0 0 var(--u) #05080f, inset 0 -6px 0 var(--gold-lip); }
+.hunt-dial:focus-visible { outline: var(--u) solid var(--gold); outline-offset: 6px; }
+html:not([data-scripts]) :is(.hunt-aerial, .hunt-fuzz, .hunt-dial) { display: none; }
