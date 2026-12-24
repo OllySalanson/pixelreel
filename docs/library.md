@@ -51,7 +51,13 @@ Since 24 Dec 2026, in every reel however it was made (the website, Claude, the s
 - **The Prophet Muhammad is never drawn**, not even as an outline: a reel that tells of him keeps its places and things (Mecca, a
   camel, a cave) with nobody in them, nor a statue, nor anything the reel drew for itself (`drawsNobody`, `nobodyIn`).
 
-`test/grave.test.js` holds both to these, and holds the site's own reels to not being touched by them.
+- **What stands round it is as quiet** (`toldAs`). While a grave reel is made its page shows the night sky and what was asked, and
+  nobody; a calm one's pictures are drawn with no Reelie beside them (`Moment.waits` in `site/js/quiet.js`). Reelie comes up only once it is
+  known that nothing in a reel is told quietly, and so is never there and then taken away. The page is not given a reel's words while it is
+  made, so the service says how each scene is told and who in it is real (`sketchOf`, `service/reels.mjs`). Neither kind's film ends on
+  Reelie, nor is its story wound back on to its reel (`told`, `scripts/video.mjs`).
+
+`test/grave.test.js` and `test/waits.test.js` hold reels to these, and hold the site's own reels to not being touched by them.
 
 ## What people wear
 
