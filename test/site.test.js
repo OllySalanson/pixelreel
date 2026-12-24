@@ -103,10 +103,12 @@ describe('putting a page together', () => {
     assert.match(html.press, /<link rel="canonical" href="https:\/\/reels\.example\/press">/);
   });
 
-  it('asks for every script at once, and the first reel with them', () => {
+  it('names every script for boot.js to ask for at once, before it and after the styles, and asks for the first reel', () => {
     const modules = siteModules();
     assert.ok(modules.includes('/site/js/main.js') && modules.includes('/site/js/player.js') && modules.includes('/src/kit.js') && modules.includes('/src/icons.js'));
-    for (const path of modules) assert.ok(html.home.includes(`<link rel="modulepreload" href="/v/${codeVersion()}${path}">`), path);
+    for (const path of modules) assert.ok(html.home.includes(`<link rel="ahead" href="/v/${codeVersion()}${path}">`), path);
+    assert.doesNotMatch(html.home, /modulepreload/, 'none is asked for beside the styles: the page took 3 seconds longer to show on a slow phone');
+    assert.match(html.home, /site\.css">\n(?:<link rel="ahead" href="[^"]+">\n)+<script src="[^"]+\/site\/js\/boot\.js">/);
     assert.match(html.home, /<link rel="preload" as="fetch" crossorigin href="\/reels\/pension-letter\/reel\.json">/, 'the reel someone new watches first');
     assert.doesNotMatch(html.press, /rel="preload" as="fetch"/, 'a page with no player fetches no reel ahead');
   });
@@ -3351,7 +3353,7 @@ describe('before the page is drawn', () => {
       location: { reload: () => { page.loads++; }, search: '', hash: '' }, navigator: { onLine: online }, fetch: (path, how) => { page.asked = [path, how.cache]; return reach(); }, setTimeout: (run, ms) => timers.push([run, ms]),
       localStorage: { getItem: () => null }, MutationObserver: class { observe() {} disconnect() {} }, matchMedia: () => ({ matches: false }), addEventListener: (name, run) => { const before = heard[name]; heard[name] = (event) => { before?.(event); run(event); }; }, TypeError,
       sessionStorage: { getItem: (key) => kept[key] ?? null, setItem: (key, value) => { if (forgets) throw new Error('nowhere to keep it'); kept[key] = value; }, removeItem() {} },
-      document: { documentElement: page.html, querySelector: () => null, getElementById: () => null, addEventListener() {} }
+      document: { documentElement: page.html, querySelector: () => null, querySelectorAll: () => [], getElementById: () => null, addEventListener() {} }
     });
     if (gone) page.pixelreelGone = true;
     runInNewContext(readFileSync(root('site/js/boot.js'), 'utf8'), page);

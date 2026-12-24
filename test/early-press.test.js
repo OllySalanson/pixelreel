@@ -23,6 +23,18 @@ function boots(document) {
   return Object.assign(async (key) => { await key.press(); for (const run of clicks) run({ target: key, preventDefault() {} }); }, { heard });
 }
 
+describe('the scripts of a page', () => {
+  it('are all asked for by boot.js, which a browser runs once the styles before it are in', async () => {
+    await onPage(home, { address: '/' }, async ({ document }) => {
+      const named = () => [...document.querySelectorAll('link')].filter((link) => /\/(?:site\/js|src)\//.test(link.getAttribute('href'))).map((link) => link.rel ?? link.getAttribute('rel'));
+      const before = named();
+      assert.ok(before.length > 80 && before.every((rel) => rel === 'ahead'), 'none before');
+      boots(document);
+      assert.deepEqual(named(), before.map(() => 'modulepreload'));
+    });
+  });
+});
+
 describe('a key of the front page, pressed before its script has come', () => {
   const KEYS = ['.mynotes-comfort', '.mynotes-voice', '#mynotes-turn', '.foot-key', '.mynotes-try-one'];
 
