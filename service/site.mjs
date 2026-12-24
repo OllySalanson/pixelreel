@@ -511,8 +511,8 @@ const PLAY_ICON = '<svg class="ico" viewBox="0 0 7 8" shape-rendering="crispEdge
  * ready (READY, STILL), and words as long as a scene's longest (ROOM), so the words keep room
  * for the longest and none of it moves what is under them, then or the moment it can be played.
  * `first`, the address of the picture it stands on until it is played, is shown from the start, under where the player will draw the same:
- * a slow phone had a plain dark box there for the three seconds its scripts took to come (24 Dec 2026). In an SVG, as an <img> that has not come is
- * drawn as a torn picture, and here the plain box is better.
+ * a slow phone had a plain dark box there for the three seconds its scripts took to come (24 Dec 2026). One that does not come is
+ * taken out (boot.js), as a browser draws a torn picture in its place.
  * It is drawn as its script will leave it (site/js/watch.js): no Play, its buttons off (`off`:
  * so too one that could not be made), and the name it has while Claude writes it out of sight,
  * for the script to put what was asked for in its place (round 108: for a moment as the page
@@ -540,7 +540,7 @@ export function playerHtml(name = null, { titleHtml = null, waiting = null, held
   // with the big Play over its picture, the key under it plain (big-shown, player.js): it was gold too till the script woke
   return `<div class="reel${off ? ' is-waiting' : ' big-shown'}"${name ? ` data-reel="${escapeHtml(name)}"` : ''}>
   <div class="reel-screen">${first ? `
-    <svg class="reel-first" viewBox="0 0 960 540" aria-hidden="true"><image href="${escapeHtml(first)}" width="960" height="540"/></svg>` : ''}
+    <img class="reel-first" src="${escapeHtml(first)}" alt="">` : ''}
     <canvas width="960" height="540" role="img" aria-label="Pictures for: ${title}"></canvas>
     <button class="reel-big" type="button"${off ? ' hidden' : ''}>${PLAY_ICON}<span>Play</span></button>
     <button class="reel-full" type="button" aria-label="Fill the screen" aria-pressed="false"${keyOff}>${FULL_ICONS}</button>

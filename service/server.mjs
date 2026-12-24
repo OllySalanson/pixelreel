@@ -308,12 +308,12 @@ async function handleReel(req, res, id, rest, context) {
   }
   if (rest === 'first.png') {
     // the picture it stands on until it is played, for its page (playerHtml). None where its page has something else there, for whoever was sent it to
-    // guess at first (guess.mjs): the page holds nothing of that, so what it asked for is not there, which is no fault for a browser to write down
+    // guess at first (guess.mjs): the page holds nothing of that, so it is sent a clear one, as a browser draws a torn picture where one is missing
     const raw = status.state === 'ready' ? await reels.reel(id) : null;
     const guesses = raw && !status.language && await isPlayful(reels, id, status) && guessFor((await reels.notesOf(id)).join('\n'), raw);
     const png = raw && !guesses ? await firstPicture(`r/${id}${asChanged(status)}`, async () => [raw, await reels.manifest(id)], context) : null;
     if (png) sendBytes(req, res, png, { ...SAFE, ...UNLISTED, 'content-type': 'image/png', 'cache-control': 'private, max-age=3600' });
-    else res.writeHead(204, { ...SAFE, ...UNLISTED, 'cache-control': 'no-store' }).end();
+    else sendBytes(req, res, CLEAR, { ...SAFE, ...UNLISTED, 'content-type': 'image/gif', 'cache-control': 'no-store' });
     return;
   }
   if (rest === LOGO && status.end?.logo) {
@@ -1224,6 +1224,8 @@ function sendPressPack(req, res, context) {
   sendBytes(req, res, context.pressPack, { ...SAFE, ...UNLISTED, 'content-type': 'application/zip', 'content-disposition': 'attachment; filename="pixel-reel-press-pack.zip"', 'cache-control': fresh ? 'no-cache' : 'public, max-age=3600' });
 }
 
+/** A picture with nothing in it: one clear dot. */
+const CLEAR = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
 /** How many reels' first pictures are remembered, the last asked for: a couple of megabytes. */
 const FIRSTS_KEPT = 200;
 
@@ -1261,7 +1263,7 @@ async function sendWatchFirst(req, res, name, context) {
   const read = (file) => JSON.parse(readFileSync(new URL(`../reels/${name}/${file}`, import.meta.url), 'utf8'));
   const png = await firstPicture(name, () => [read('reel.json'), read('audio/manifest.json')], context);
   if (png) sendBytes(req, res, png, { ...SAFE, 'content-type': 'image/png', 'cache-control': context.fresh ? 'no-cache' : 'public, max-age=3600' });
-  else res.writeHead(204, { ...SAFE, 'cache-control': 'no-store' }).end();
+  else sendBytes(req, res, CLEAR, { ...SAFE, 'content-type': 'image/gif', 'cache-control': 'no-store' });
 }
 
 /**

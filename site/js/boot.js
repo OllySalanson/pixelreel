@@ -380,6 +380,8 @@
     if (early && !early.pixelreel) { startsSoon(early, false); delete early.pixelreelPressed; }
     early = null;
   };
+  // the picture a reel stands on until its player comes (playerHtml), if it cannot be had: the plain box is better than a torn picture
+  addEventListener('error', (e) => { if (e.target.matches?.('.reel-first')) e.target.remove(); }, true);
   addEventListener('click', (e) => {
     const reel = e.target?.closest?.('.reel-big, .reel-play, .reel-screen canvas')?.closest('main .reel');
     if (!reel || reel === early || reel.pixelreel || reel.matches('.is-waiting, .is-sorry')) return;
