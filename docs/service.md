@@ -2836,6 +2836,15 @@ something that needs them (the day's money nearly spent, a plan to put right by 
 or never, by email too where they tick it, and nothing is sent in their quiet hours: that waits, and comes as one alert after them. It
 begins with each time for all of them, email for the last alone, and quiet from ten at night to eight.
 
+**Their week in six lines** (`service/week.mjs`) comes on Mondays at half past nine by their clock, to their devices and by email, unless they turn it off: the one
+thing to look at, then who came, reels made, new accounts, money in and what reels cost, and who pays, for the Monday to the Sunday before, each beside the week before that.
+
+- **The one thing to look at** (`lookAt`) is the first of these there is: more people who stopped paying than started, three cards that did not pay, one in ten who wanted a reel and got none,
+  something that broke for three people, one email in ten that came back, a slowest tenth who waited over a minute, half as many people as the week before, and with none of them the step that most people stop before.
+- **It is told once.** That it has been is kept in the database before it is sent, so neither a second copy of the service nor a release tells it again, and a
+  week that nobody was told of (it was off, or the service was not there) is not made up for later.
+- **It counts nothing new.** It reads what their page does (`Numbers.week`), and has counts and no shares, as a week has too few people for one.
+
 - **It never becomes a pest.** Past a few of a kind in an hour (`few` in `KINDS`: five reels, twenty accounts), the rest are one
   alert an hour later ("12 reels in the last hour"), and the hours after go on so until it slows.
 - **An alert says what happened and the number it makes**, and of a reel its topic (`TOPICS`, `service/daybook.mjs`): never a name, an address,
@@ -2850,7 +2859,7 @@ begins with each time for all of them, email for the last alone, and quiet from 
 - **Once a day, by email** has the day book's summary in it, in place of the one of its own that goes in the evening
   ([library.md](library.md#every-day-the-day-book)): never two.
 - **Where the service sleeps** ([deploy.md](deploy.md#paid-for-only-while-it-works)), what is told as it happens is work it stays awake for. What waits (for quiet hours to
-  end, for the evening, for the hour to be up) goes on time while anybody is on the site, and with the first visit after it otherwise.
+  end, for the evening, for Monday, for the hour to be up) goes on time while anybody is on the site, and with the first visit after it otherwise.
 
 **Their numbers** (`service/numbers.mjs`, `site/js/numbers.js`; `test/numbers.test.js`), for today, 7 days or 30: people who came, reels
 made, new accounts, how many pay now, money in, what the reels cost and what is left; how far people got (came, pressed Make it,
