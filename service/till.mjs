@@ -276,8 +276,8 @@ export class Till {
   }
 
   /**
-   * Lets go of every bill of subscription `id` not paid yet, so that none ever can be: Stripe goes on trying the card for one, and it can be paid
-   * on its own page, where Stripe's emails lead and a bank asks its yes (card), long after its plan has ended. Tried on its practice side, 24 Dec 2026.
+   * Lets go of every bill of subscription `id` not paid yet, so that none ever can be. Once its plan has ended Stripe tries the card for one no more, but
+   * leaves it open, to be paid on its own page, where Stripe's emails lead and a bank asks its yes (card). Tried on its practice side, 24 Dec 2026.
    */
   async #letGo(id) {
     try {

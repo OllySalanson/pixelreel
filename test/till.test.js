@@ -847,7 +847,7 @@ describe('the till, as a visitor pays at it', () => {
     }
   });
 
-  // told "No more will be taken", and the late month's bill stayed open at Stripe, to be tried again or paid on its own page: tried on Stripe's practice side, 24 Dec 2026
+  // told "No more will be taken", and the late month's bill stayed open at Stripe, to be paid on its own page: tried on Stripe's practice side, 24 Dec 2026
   it('lets go of a late month\'s bill as its plan ends, however that is, so that nothing can be taken for it afterwards', async () => {
     const late = async () => {
       const { jo, sub } = await member();
