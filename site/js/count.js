@@ -87,7 +87,7 @@ export function whereOf(el) {
   if (el.closest('.person-menu')) return 'menu';
   if (el.closest('header.top')) return 'bar';
   if (el.closest('footer')) return 'foot';
-  if (el.closest('.reel-end')) return 'reel end';
+  if (el.closest('.reel-end, .reel-turn')) return 'reel end';
   return 'page';
 }
 
