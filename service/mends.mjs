@@ -374,7 +374,7 @@ export const MENDS = [
 
   // why does ice cream give you brain freeze: the line says the roof of the mouth, not the throat
   { was: 'Eating slower usually stops it happening. If it starts, pressing your warm tongue to the roof of your mouth helps the vessels settle.',
-    caption: 'Slow down, or press your tongue to the roof of your mouth.' }
+    caption: 'Slow down, or press your tongue to the roof of your mouth.' },
   // what is the cloud: in the old drawings the computers stood outside the cloud, joined to it; the cloud was for the part nobody needed to see
   { was: 'Early diagrams drew the internet as a cloud, with computers inside. The name stuck, even though the machines are firmly on the ground.',
     say: 'Early diagrams drew the internet as a cloud, because what went on inside it didn\'t matter. The name stuck, even though the machines are firmly on the ground.' },
