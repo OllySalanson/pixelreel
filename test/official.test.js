@@ -7,7 +7,7 @@ import { everyAddress, helpAsked, helpFor, helpOf, helpWritten, LIST } from '../
 import { Reels } from '../service/reels.mjs';
 import { helpHtml, officialHtml, TRY_MORE, TRY_ONE } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { callsNow, helpLines, officialName, ringHref, ringParts, UNCHECKED_SAYS } from '../site/js/official.js';
+import { callsNow, officialName, ringHref, ringParts, UNCHECKED_SAYS } from '../site/js/official.js';
 import { urgentIn } from '../site/js/urgent.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-official-'));
@@ -149,9 +149,8 @@ describe('who to ring, beside the red line that says to call 999 now (urgent.js)
     const milder = asked.filter((words) => callsNow(urgentIn(words)) && /pharmacist|\{111\|/.test(says(words)?.says ?? ''));
     assert.ok(milder.length > 20, `both speak up, and differ, for ${milder.length} of these questions`);
     const page = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
-    assert.match(page, /if \(callsNow\(urgent\)\) helpBox\?\.querySelector\('\.watch-ring'\)\?\.remove\(\);/, 'taken off the page as it was drawn');
-    assert.match(page, /helpLines\(help, \{ calling: callsNow\(urgent\) \}\)/, 'and not put back as its reel is written');
-    assert.deepEqual(helpLines(says('can i give my child calpol and ibuprofen'), { calling: true }).map(({ name }) => name), ['watch-unchecked']);
+    assert.match(page, /if \(callsNow\(urgent\) && helpBox\) \{ helpBox\.hidden = true; helpBox\.replaceChildren\(\); \}/, 'taken off the page as it was drawn');
+    assert.match(page, /if \(callsNow\(urgent\)\) return;\n {4}const unchecked = /, 'and not put back as its reel is written');
   });
 
   it('stays where the rules only wonder, or nothing was typed here', () => {

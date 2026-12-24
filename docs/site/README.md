@@ -8932,3 +8932,31 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | A reel's own link put in the box, on a phone and a laptop: before, then now |
 | --- |
 | ![Two pictures each of a phone and a laptop. Before: another reel being made, called by the letters of the link. Now: the box with the link in it, and under it That is a reel already, Watch it](log/v432-its-own-link.jpg) |
+
+### Version 433
+
+- **A link with nothing at it opens lost property.** "Are these your teeth? Found in an apple." Not mine puts them back on their shelf and brings out the
+  next thing, and the thirteenth is a film reel who has been waiting for you (`service/lost.mjs`). It was a test card that said No signal twice.
+- **What has happened is the biggest thing on it**, then the way back, then a cartoon to watch. The joke was the headline at first: six of eight fresh
+  readers chose it, but all eight said it shouted over what had gone wrong, so that one was not put in.
+- **Addresses people guess go where they meant**: `/faq`, `/help`, `/contact`, `/pricing`, `/login` and others like them.
+- Tried beside it: a television with nothing on this channel, whose next channels were real cartoons. Eight fresh readers who had tapped a friend's link
+  chose lost property, eight of eight, and found it easier than the test card to know what had happened and what to press (1.1 of 5, where 5 is hard; the
+  test card 2.1).
+
+| A link with nothing at it, on a laptop and a phone: before, then now. |
+| --- |
+| ![Two pictures each of a laptop and a phone. Before: There is no page at this address, beside a television test card that says No signal. Now: There is no page here, The link may not be quite right, Back to the start in gold, Or watch one of our cartoons, and beside them a hatch signed Lost property, with shelves of odd things and a set of giant false teeth on its counter, labelled Are these your teeth? Found in an apple.](log/v433-lost-property.jpg) |
+
+### Version 434
+
+- **Everybody comes back on at the end of a reel, under its answer.** The end was a black box with "That is your reel." in it. Now what the reel taught
+  goes across the night sky in large letters, and everybody and everything that was in it walks on again, Reelie first, and takes a bow, with Send it and
+  Make another on the dark stage under their feet (`site/js/bow.js`). It takes four seconds and rests; with movement off they are simply there. Three
+  ends were shown to eight fresh readers, side by side, twice each and in both orders: this one was chosen over the black box by all eight, on a phone and
+  on a laptop, over the same cast without the answer by all eight, and no press was harder to find. Of the black box they said that it looked switched off.
+  A maker's own ending is still all theirs, and in the biggest letters, where the buttons need the whole picture, it is plain as before.
+
+| The end of a reel on a laptop and a phone: before, then now |
+| --- |
+| ![Two pictures each of a laptop and a phone. Before: a black box that says That is your reel. Now: the answer, such as Tiny germs blow gas bubbles in the cheese, across a night sky, over Reelie and everything from the reel standing in a row on a stage](log/v434-everybody-back-on.jpg) |

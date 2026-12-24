@@ -33,12 +33,11 @@ export function ringParts(says) {
 
 /**
  * What the page says over the player of a reel nobody has checked (`help`, helpOf in official.mjs), as lines, each { name, parts }: the
- * class it has, and its parts in order, each { text } or { ring, why } or { page }. `calling` is whether the red line over it says to call
- * 999 now (callsNow), where nothing milder is said.
+ * class it has, and its parts in order, each { text } or { ring, why } or { page }.
  */
-export function helpLines(help, { calling = false } = {}) {
+export function helpLines(help) {
   if (!help?.unchecked) return [];
   const { first, rings, then } = help.says ? ringParts(help.says) : { first: '', rings: [], then: '' };
-  const who = [...(first ? [{ text: first }] : []), ...rings, ...(then ? [{ text: then }] : [])];
-  return [...(calling ? [] : who.length ? [{ name: 'watch-ring', parts: who }] : help.page ? [{ name: 'watch-ring', parts: [{ page: help.page }] }] : []), { name: 'watch-unchecked', parts: [{ text: UNCHECKED_SAYS }] }];
+  const who = [...(first ? [{ text: first }] : []), ...rings, ...(then ? [{ text: then }] : []), ...(!help.says && help.page ? [{ page: help.page }] : [])];
+  return [...(who.length ? [{ name: 'watch-ring', parts: who }] : []), { name: 'watch-unchecked', parts: [{ text: UNCHECKED_SAYS }] }];
 }

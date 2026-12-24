@@ -2101,7 +2101,7 @@ describe('the service over HTTP', async () => {
     assert.equal(card.status, 200);
     assert.equal(card.headers.get('content-type'), 'image/png');
     assert.equal(await card.text(), 'picture of How to read your gas meter');
-    for (const path of ['/watch/site-what', '/watch/nothing', '/watch/gas-meter/x', '/watch/gas-meter/card.png/', '/watch/../reels']) {
+    for (const path of ['/watch/site-what', '/watch/nothing', '/watch/gas-meter/x', '/watch/gas-meter/card.png/', '/watch/../service']) {
       assert.equal((await fetch(`${local}${path}`)).status, 404, `${path} is not a page`);
     }
     const slashed = await fetch(`${local}/watch/gas-meter/`);
@@ -2869,7 +2869,7 @@ describe('the service over HTTP', async () => {
     const res = await fetch(`${local}/no-such-page`);
     assert.equal(res.status, 404);
     assert.equal(res.headers.get('cache-control'), 'no-store');
-    assert.match(await res.text(), /<h1 id="lost-title">Nothing on this channel<\/h1>/);
+    assert.match(await res.text(), /<h1 id="lost-title">There is no page here\.<\/h1>/);
   });
 
   it("sends the site's styles without their notes, and nothing else changed", () => {
