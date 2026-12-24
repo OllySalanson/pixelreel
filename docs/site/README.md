@@ -8805,3 +8805,16 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | The front page on a laptop and a phone: before, then now. |
 | --- |
 | ![Two pictures each of a laptop and a phone. Before: Watch it, then Don't read it marked in gold, over the box to make a reel. Now the same page says Ask anything, then Watch the answer marked in gold.](log/v424-ask-anything.jpg) |
+
+### Version 425
+
+- **One line, everywhere.** "Ask anything. Watch the answer." is now in the browser's tab and a search's result, at the foot of every page, in the app's
+  own words and in the picture a shared link shows. The reel that explains Pixel Reel still says the old one, as its words are recorded.
+- **Reelie can be seen in the picture for a shared link.** A chat's small square shows only the middle of it, where there was nobody, and X lays
+  the page's name over its bottom left, where Reelie stood: Reelie stands right of the middle now, seen in both. A morning, as the home page
+  has, was tried too: five fresh readers of eight liked it better, which is not enough to say so, and the night stays.
+- **At the foot each sentence keeps to a line of its own** where there is no room for both, not "Ask anything. Watch / the answer."
+
+| The picture a shared link shows, whole and as a chat's small square: before, then now. |
+| --- |
+| ![Before: Watch it, Don't read it under a night sky, and a small round fellow in the bottom left corner, who is not in the small square. Now: Ask anything, Watch the answer, and the round fellow stands right of the middle, in the small square too.](log/v425-link-picture.jpg) |

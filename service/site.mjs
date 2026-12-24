@@ -1076,7 +1076,7 @@ export function appManifest({ files = false } = {}) {
   return {
     name: 'Pixel Reel',
     short_name: 'Pixel Reel',
-    description: "Short cartoons with a warm voice, each explaining one thing. Watch it. Don't read it.",
+    description: 'Short cartoons with a warm voice, each explaining one thing. Ask anything. Watch the answer.',
     id: '/',
     start_url: '/',
     scope: '/',
@@ -1285,7 +1285,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
     title: escapeHtml(title),
     description: escapeHtml(description ?? (facts.description && fill(facts.description, costs)) ?? `Pixel Reel turns anything wordy into a short cartoon, read to you in a warm voice. ${costs.freehome} anyone who would rather watch than read.`),
     image: escapeHtml(image ?? `${baseUrl}/site/art/${facts.image ?? 'share.png'}`),
-    imagealt: escapeHtml(imagealt ?? facts.imagealt ?? "Pixel Reel. Watch it. Don't read it. A pixel-art film reel with a smiling face stands under a night sky."),
+    imagealt: escapeHtml(imagealt ?? facts.imagealt ?? 'Pixel Reel. Ask anything. Watch the answer. A pixel-art film reel with a smiling face stands under a night sky.'),
     ogtype: video ? 'video.other' : 'website',
     ogvideo: ogVideo(video),
     page: escapeHtml(name),
