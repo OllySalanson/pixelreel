@@ -174,6 +174,15 @@ describe('the words of a page', () => {
     // a sum on Wikipedia is a picture of it, with what it says written for whoever cannot see it
     assert.equal(read('<p>It grows to <span><span style="display: none"><math alttext="{\\displaystyle P(1+r)^{2}}"><mi>P</mi></math></span><img aria-hidden="true" alt="{\\displaystyle P(1+r)^{2}}"></span> in two years.</p>'), 'It grows to P(1+r)^{2} in two years.');
     assert.equal(read('<p>A photo <img alt="of a cat"> here</p>'), 'A photo here');
+    // and a sum written as one, as Wikipedia writes them now
+    const sum = (inside) => read(`<p>It is <math><mrow><mstyle>${inside}</mstyle></mrow><annotation encoding="application/x-tex">\\frac</annotation></math>.</p>`);
+    const [one, two, r] = ['<mn>1</mn>', '<mn>2</mn>', '<mi>r</mi>'], more = `<mrow><mo>(</mo>${one}<mo>+</mo><mfrac>${r}<mn>12</mn></mfrac><mo>)</mo></mrow>`;
+    assert.equal(sum(`<mfrac>${one}${two}</mfrac>`), 'It is 1/2.');
+    assert.equal(sum(`${two}<mfrac>${one}${two}</mfrac>`), 'It is 2 1/2.');
+    assert.equal(sum(`<mi>A</mi><mo> = </mo><mi>P</mi><mo>\u2062</mo><msup>${more}<mrow><mn>12</mn><mi>t</mi></mrow></msup>`), 'It is A=P(1+r/12)^12t.');
+    assert.equal(sum(`<msup><mn>10</mn><mrow><mo>\u2212</mo><mn>6</mn></mrow></msup><mo>+</mo><msub><mi>N</mi><mi>A</mi></msub><mo>+</mo><msqrt>${one}<mo>+</mo>${r}</msqrt><mo>+</mo><mroot><mn>27</mn><mn>3</mn></mroot>`), 'It is 10\u207b\u2076+N_A+\u221a(1+r)+\u00b3\u221a27.');
+    assert.equal(sum(`<mfrac><mrow>${one}<mo>+</mo>${r}</mrow>${two}</mfrac>`), 'It is (1+r)/2.');
+    assert.equal(read('<p>So <math aria-hidden="true"><mn>9</mn></math>it is</p>'), 'So it is');
   });
 
   it('are all of a page with no main part, or next to nothing in it, without its menus of links', () => {
@@ -189,6 +198,8 @@ describe('the words of a page', () => {
     wordsOfPage('<b x><p>'.repeat(450) + '</i>'.repeat(200_000));
     wordsOfPage(`<table><tr>${'<td> '.repeat(400_000)}`);
     wordsOfPage(`<p>${'<sup>2</sup>x'.repeat(200_000)}`);
+    wordsOfPage(`<p><math>${'<mfrac>'.repeat(900)}${'<mn>1</mn>'.repeat(200_000)}`);
+    wordsOfPage(`<p>${'<math><mfrac><mn>1</mn><mn>2</mn></mfrac></math>'.repeat(60_000)}`);
     wordsOfPage(`<p>${'<s>'.repeat(900)}${'<p>x'.repeat(200_000)}`);
     assert.ok(Date.now() - started < 3000);
   });
