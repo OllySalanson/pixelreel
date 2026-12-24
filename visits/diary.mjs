@@ -6,13 +6,13 @@ const browser = await chromium.launch(), SIZES = { 390: [390, 844, 2], 1366: [13
 const draw = ([way, plan]) => {
   const $ = (id) => document.getElementById(id), step = $('till-pay'), css = document.createElement('style'), facts = [...$('till-facts').children], mind = facts.at(-1), price = plan === 'big' ? '£2' : '£1', n = plan === 'big' ? 20 : 10, days = $('till-days');
   const says = (words) => Object.assign(document.createElement('p'), { textContent: words });
-  if (way === 'today') { facts[0].after(says('Unused reels do not carry over.')); return; }
+  if (way === 'today') return;
   document.head.append(css);
   const day = mind.textContent.match(/by (.*?) and/)[1], leaf = document.createElement('li'); leaf.innerHTML = '<span></span><strong></strong><p></p>';
-  leaf.children[0].textContent = `Until ${day}`; leaf.children[1].textContent = `${price} back`; leaf.children[2].textContent = 'if you change your mind and email us';
+  leaf.children[0].textContent = `Until ${day}`; leaf.children[1].textContent = `${price} back`; leaf.children[2].textContent = 'if you change your mind. Email help@example.org';
   days.children[0].after(leaf); days.children[2].children[2].textContent = `${n} new ones. Unused ones do not carry over.`;
-  for (const p of facts) if (p === mind || p === facts[0]) p.remove();
-  step.querySelector('.till-any').textContent = 'Stop any time, in one press. You keep the month you paid for.';
+  for (const p of facts) if (p === mind || p === facts[0] || /^Unused/.test(p.textContent)) p.remove();
+  [...step.querySelectorAll('.till-any')].find((p) => /^Stop any time/.test(p.textContent)).textContent = 'Stop any time in your account. You keep the month you paid for.';
   css.textContent = '.till-days li:nth-child(2) span{background:var(--gold);color:#141b2d}@media(min-width:40.01rem){.till-days{grid-template-columns:repeat(3,minmax(0,14rem))!important;max-width:none}.till-days strong{white-space:nowrap;font-size:2.6rem;line-height:1.2}.till-days p{text-wrap:balance}}@media(max-width:40rem){.till-days{grid-template-columns:minmax(0,1fr)!important;max-width:none;gap:calc(var(--u)*2.5)}.till-days li{display:grid;grid-template-columns:7rem auto minmax(0,1fr);align-items:center;gap:0 .75rem;padding:0 .75rem 0 0;text-align:left}.till-days li span{align-self:stretch;display:grid;place-items:center;text-align:center;padding:.6rem .3rem;margin:0;border:0}.till-days strong{font-size:1.75rem;line-height:1;white-space:nowrap}.till-days p{margin:0;font-size:1.0625rem;line-height:1.25;text-align:left}}';
 };
 const jobs = Object.keys(SIZES).flatMap((size) => ['today', 'leaf'].flatMap((way) => [[size, way, 'small'], [size, way, 'big']]));
@@ -22,7 +22,7 @@ let people = 0; await Promise.all(Array.from({ length: 5 }, async () => { for (l
   const page = await context.newPage(), dir = `${out}/${way}-${plan}-${size}`; mkdirSync(dir, { recursive: true }); page.setDefaultTimeout(12_000); page.on('pageerror', (err) => console.log(`THREW ${dir}: ${err.message.slice(0, 160)}`));
   try {
     await page.goto(`${site}/account/google/back?${new URLSearchParams({ email: `leaf${++people}@example.org`, checked: 'on', back: '/plans' })}`); await page.waitForSelector('html[data-account=in]'); await wait(400);
-    await page.click(`[data-plan=${plan}] [data-choose]`); await page.waitForSelector('#till-go:visible'); await wait(500); await page.evaluate(draw, [way, plan]); await page.evaluate(() => { scrollTo(0, 0); document.activeElement.blur(); }); await wait(300);
+    await page.click(`[data-plan=${plan}] [data-choose]`); await page.waitForSelector('#till-go:visible'); await wait(1800); await page.evaluate(draw, [way, plan]); await page.evaluate(() => { scrollTo(0, 0); document.activeElement.blur(); }); await wait(300);
     await page.screenshot({ path: `${dir}/page.png` }); await page.screenshot({ path: `${dir}/whole.png`, fullPage: true }); writeFileSync(`${dir}/page.json`, JSON.stringify({ ...await page.evaluate(find), scale, from: 'step' }, null, 1));
     console.log(`${way} ${plan} ${size}: ${await page.evaluate(() => { const at = (id) => { const b = document.querySelector(id).getBoundingClientRect(); return `${id} ${Math.round(b.top)} to ${Math.round(b.bottom)}`; }; return `${at('#till-go')}, ${at('#till-back')} of ${innerHeight}, ${document.querySelector('#till-pay').innerText.trim().split(/\s+/).length} words${document.documentElement.scrollWidth > innerWidth ? ' WIDER' : ''}`; })}`);
   } catch (err) { console.log(`STUCK ${way} ${plan} ${size}: ${err.message.split('\n')[0].slice(0, 160)}`); }
