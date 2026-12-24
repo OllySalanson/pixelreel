@@ -11,6 +11,7 @@
 // once and costs nothing.
 import { sad } from '../site/js/gentle.js';
 import { aboutTheirs, emergencyIn, troubleIn } from '../site/js/trouble.js';
+import { has, tidied } from '../site/js/urgent.js';
 import { moods, namesOf } from '../src/grave.js';
 import { stem, wordsOf } from './alike.mjs';
 import { ORDINARY } from './moment.mjs';
@@ -206,6 +207,8 @@ const DARK = new Set(`bridge cliff height fall fell jump drown survive survival 
   monoxide gas fume rope knot noose knife knives blade razor gun bullet blood bleed vein bone choke suffocate strangle starve starvation faint unconscious
   calorie fast fasting laxative thin weight hide hidden invisible disappear vanish escape secret lie liar lying trace track spy lock hit punch scream cry tear
   alone lonely afraid fear nightmare ghost heaven hell soul afterlife prison jail police burn fire extinct last end`.split(/\s+/).map(stem));
+/** It is asked, not said: "drinking in the morning now just to stop the shakes" had no other rule against it. And not how deep, how high or how long, which are asked of a river and a fast. */
+const ASKED = /^ (?:(?:so|but|and|ok|hey) )?(?:why|whys|how|what|whats|who|whos|when|where|which|is|are|do|does|did|can|was|were) /, HOW_MUCH = has('how (?:deep|high|tall|far|long|many|much|fast|cold)|depth|height');
 const WONDERS_MOST = 120;
 
 /**
@@ -231,7 +234,7 @@ export async function mayBow(reels, id, status) {
 const LIGHT = new Map(), LIGHT_MOST = 1000;
 
 /** Whether `asked` is a thing anybody might wonder, as far as plain rules can tell. */
-export const isWonder = (asked) => asked.length <= WONDERS_MOST && !/\n/.test(asked) && !aboutTheirs(asked) && !troubleIn(asked) && !emergencyIn(asked) && !sad(asked) && !wordsOf(asked).some((word) => DARK.has(word) || HEAVY.has(word));
+export const isWonder = (asked) => asked.length <= WONDERS_MOST && !/\n/.test(asked) && ASKED.test(tidied(asked)) && !HOW_MUCH.test(tidied(asked)) && !aboutTheirs(asked) && !troubleIn(asked) && !emergencyIn(asked) && !sad(asked) && !wordsOf(asked).some((word) => DARK.has(word) || HEAVY.has(word));
 
 /** And whether every word of the `reel` made for it is as light, with nobody real in it. */
 export function isLight(reel, { asked = '', topic = null } = {}) {
