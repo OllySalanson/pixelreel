@@ -14,13 +14,14 @@
 export const frontTitleHtml = (out, { till = false } = {}) => `<span class="for-out">${out}</span><span class="for-in" hidden data-styled>What shall we make?</span><span class="for-used" data-refilled hidden data-styled></span>${till ? '<span class="for-paid" hidden data-styled>Paid. Thank you.</span>' : ''}`;
 
 /**
- * Straight under those words after paying, once: what was taken, what they have and until when, then what is paid next (startThanks,
- * till.js, says both), how to stop, and that a receipt is coming (`paid` in letters.mjs). Said small and last, under the box, nobody
- * could say what they had bought, or whether more would be taken (four fresh readers, 23 Dec 2026).
+ * Straight under those words after paying, once: the two leaves off a calendar that they paid under, what was taken today and what is
+ * taken next (startThanks, till.js), with room kept for them (`data-leaves`), then how long today's reels last, how to stop, and that a
+ * receipt is coming (`paid` in letters.mjs). Said small and last, under the box, nobody could say what they had bought (23 Dec 2026);
+ * said in a sentence, none of eight could say when they pay again (24 Dec 2026).
  */
-export const justPaidHtml = () => `<div class="just-paid" data-quiet hidden data-styled>
-      <p class="just-paid-has" id="just-paid-has" role="status"></p>
-      <p><span id="just-paid-next"></span> Stop any time in <a href="/you">your account</a>. Your receipt is on its way by email.</p>
+export const justPaidHtml = () => `<div class="just-paid" id="just-paid" data-leaves hidden data-styled>
+      <div class="just-paid-what" id="just-paid-has" data-quiet role="status"></div>
+      <p data-quiet><span id="just-paid-next"></span> Stop any time in <a href="/you">your account</a>. Your receipt is on its way by email.</p>
     </div>`;
 
 /**
