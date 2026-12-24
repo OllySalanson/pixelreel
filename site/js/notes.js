@@ -660,6 +660,9 @@ export function speechHere(scope = globalThis) {
   return scope.SpeechRecognition ?? scope.webkitSpeechRecognition ?? null;
 }
 
+/** Tells the rest of the page how it goes with what is in the box, for Reelie to act out (feed.js). True where he has taken it on himself. */
+const tellPage = (type, detail = null) => document.dispatchEvent?.(new CustomEvent(type, { detail, cancelable: true })) === false;
+
 /** A small square picture of a photo, to show it in the box, or null if this browser cannot draw it. */
 async function thumbOf(file) {
   try {
@@ -949,7 +952,9 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // given a link, a photo or a PDF, the line is for what to ask about it, as beside a reel; while the microphone listens,
   // it says so where the words will be written
   const hintNow = () => (listening && !finishing ? LISTENING_HINT : link || clipped ? ABOUT_HINT : hint);
+  let shown = null, taken = false;   // the file the rest of the page was last told of, and whether Reelie has it in his hands (feed.js)
   function draw() {
+    if (clipped !== shown) { shown = clipped; taken = tellPage('boxfile', clipped); }
     list.replaceChildren(...(link ? [linkItem()] : []), ...(clipped ? [clipItem()] : []));
     box.placeholder = hintNow();
     const file = clipped ?? aside?.clipped;   // the visitor's own, while a thing to try is picked over it
@@ -1266,7 +1271,9 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     settle();
     const kind = lookNow();
     if (told) urgent.scrollIntoView({ block: 'nearest', behavior: 'auto' });
-    says.textContent = 'One moment.';
+    if (clip) tellPage('boxsending', 0);
+    const quiet = clip && taken;   // he shows how it goes, and says it
+    says.textContent = quiet ? '' : 'One moment.';
     // asked more about the reel just watched (Ask more about, ticked), unless it is a letter too long for a question about
     // it (NOTE_MAX, as the box beside a reel takes): a reel of its own then, as the service would turn it away
     const follows = more && notes.every((note) => note.length <= NOTE_MAX) ? more : null;
@@ -1277,13 +1284,14 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       const asked = follows ? noteRequest(follows.id, notes, { data, narrator: readerHere() }) : noteRequest(id, notes, { first, storage, data });
       // a file is sent saying how much of it has gone, as it can take minutes on a phone's signal; words alone go at once
       const sent = (share) => {
+        tellPage('boxsending', share);
         const now = share === 1 ? 'One moment.' : sendingSays(fileKindOf(clip.type), share);
-        if (says.textContent !== now) says.textContent = now;
+        if (!quiet && says.textContent !== now) says.textContent = now;
       };
       const owned = asked.next ? keyHeaders(asked.next) : {};   // the reel it follows is theirs, so its writer may be told what they typed for it
       const send = (init) => (clip ? sendWatched('/try', { ...init, signal: stop.signal, onSent: sent }) : fetch('/try', init));
       const body = JSON.stringify(asked);
-      const wanted = (on) => { says.textContent = on ? TICK_SAYS : 'One moment.'; };
+      const wanted = (on) => { says.textContent = on ? TICK_SAYS : quiet ? '' : 'One moment.'; };
       // a thing to try is kept ready, and needs no robot check: if it is not, the service asks for one, and it is fetched then
       const { res, answer } = await throughDoor((headers) => send({ method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...owned, ...headers }, body }), { check, kept: Boolean(picked()), asked, wanted });
       if (!res.ok || !answer.watch) throw Object.assign(new GivenError(refusalSays(answer, FAILED_SAYS)), { full: answer.full === true, hour: answer.hour === true, paused: answer.paused === true, busy: answer.busy === true, robot: answer.robot === true, signUp: answer.signup === true, account: answer.account === true, ready: answer.ready });
@@ -1304,18 +1312,22 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       // in sight until its reel's page is here, for nobody to type over: an empty box that said "One moment." looked as if the
       // question had been lost, straight after signing in to ask it (fresh eyes 10, 23 Dec 2026)
       box.readOnly = true;
-      addEventListener('pagehide', () => {
+      const over = () => {
         ({ link, words: box.value } = keptAs(left, { first }));
         if (clip) clipped = null;
         box.readOnly = false;
         draw();
         grow();
-      }, { once: true });
+      };
       await step('reel_begun');   // before the page is left, or it is lost
       if (joining) sayJoined(answer.id);
       try { askToPlay(sessionStorage, answer.id); } catch { /* a browser that keeps nothing: it waits for Play */ }   // Make it asked to see it: it plays as it comes (watch.js)
+      // on the home page Reelie may have it, and chews while it is made (feed.js): the page stays, and the box is ready for something else
+      if (tellPage('boxbegun', answer)) { busy = false; says.textContent = ''; over(); return; }
+      addEventListener('pagehide', over, { once: true });
       location.assign(answer.watch);
     } catch (err) {
+      tellPage('boxunmade');
       if (err?.name === 'AbortError') { busy = false; settle(); return; }   // its X was pressed, which says so
       step('make_failed', err.full ? { why: err.paused ? 'paused' : err.hour ? 'hour' : err.busy ? 'busy' : err.robot ? 'robot' : 'full' } : err.signUp ? { why: 'sign_up' } : {});
       busy = false;
@@ -1477,9 +1489,9 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       else if (second) says.textContent = ONE_FILE_SAYS;
       // and the first is said as it comes, as its X says it went: shown only as a chip, a screen reader heard nothing, and
       // somebody who cannot see it could not tell whether their letter went in (access hunt F5, 18 Dec 2026)
-      else says.textContent = addedSays(fileKindOf(held.type), clipped.name, photos);
-      list.querySelector('.is-file')?.scrollIntoView({ block: 'nearest' });
-      sightOf();   // and then what is said of it: on a phone that it was blurred, or that a letter's other side may go in too, was under the foot of the screen
+      else if (!taken) says.textContent = addedSays(fileKindOf(held.type), clipped.name, photos);
+      if (!taken) list.querySelector('.is-file')?.scrollIntoView({ block: 'nearest' });
+      if (!taken || blurred.length || left.length) sightOf();   // and then what is said of it: on a phone that it was blurred, or that a letter's other side may go in too, was under the foot of the screen
       // something shared from a phone is a reel of its own: anything already in the box is not mixed into it. A blurred photo waits there
       // instead, with what is said of it, so that no reel is spent on it unasked
       if (andMake && !blurred.length) makeFrom([], clipped, 'shared');

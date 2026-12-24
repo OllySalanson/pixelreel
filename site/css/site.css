@@ -376,7 +376,7 @@ html[data-paper="night"] :is(.hero-lead, .mynotes-get) > mark { padding: 0; colo
   & .mynotes-big::after { content: ''; display: inline-block; width: calc(var(--u) * 1.5); height: 0.95em; margin-inline-start: 0.06em; vertical-align: -0.16em; background: var(--focus); }
   & .mynotes-box:focus + .mynotes-hint .mynotes-big::after { visibility: hidden; }   /* the browser's own is there */
   & .mynotes-box:not(:placeholder-shown) + .mynotes-hint, & > .mynotes.is-listening .mynotes-hint { visibility: hidden; }
-  & .mynotes-list:not(:empty) ~ .mynotes-hint { display: none; }   /* with a photo or a link, the line is an ordinary one, for what to ask about it */
+  &:not([data-feeding]) .mynotes-list:not(:empty) ~ .mynotes-hint { display: none; }   /* with a photo or a link, the line is an ordinary one, for what to ask about it */
   & .mynotes-keys { grid-row: 3; gap: 0.75rem 0; padding: 0 1rem 1.1rem 0.6rem; }
   & .mynotes-voice.in-row { display: flex; gap: calc(0.3em + var(--wording)); margin-inline-end: auto; padding: 0 0.6rem; background: none; box-shadow: none; }
   & .mynotes-make { min-height: 0; margin: var(--u) var(--u) calc(var(--u) * 2) auto; padding: 0.35em 0.75em 0.4em; font-weight: 800; font-size: 1.75rem; line-height: 1.2; letter-spacing: -0.02em; }
