@@ -2,7 +2,7 @@
 // they cannot ask anybody. A father typed how to tell his daughter he had lost his job, thought better of it and signed out, and it was
 // all in the box when she opened the laptop (24 Dec 2026). So it is let go of as somebody signs out, closes their account or signs in
 // over somebody else, in every tab, and in any case a day after it was last changed.
-import { deviceStorage, tabStorage } from './stored.js';
+import { deviceStorage, tabStorage, YOU } from './stored.js';
 
 /** How long words nobody has sent are kept, from when they were last changed. */
 export const WORDS_KEEP_MS = 24 * 3600_000;
@@ -75,6 +75,7 @@ export function forgetWords(storage = deviceStorage(), { theirs = false, tab = t
       if (theirs && !(boxed(key) && JSON.parse(storage.getItem(key))?.theirs)) continue;
       storage.removeItem(key);
     }
+    storage.removeItem(YOU);
     storage.setItem(FORGOTTEN, `${now}${theirs ? ' theirs' : ''}`);
   } catch { /* nothing is kept here */ }
   if (!theirs) forgetInTab(tab);

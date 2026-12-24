@@ -2126,6 +2126,32 @@ npm run ready -- make --weekly 0.99   # goes on to 99% of the login's week, not 
 could find no picture for and nobody could draw is named in the log when it is kept ("with a
 plain card for ..."), which is the cue to draw it for the bank.
 
+### Drawn answers
+
+Some of the reels kept ready have their scenes drawn again, each as one big picture that shows its
+answer: a popcorn kernel cut open, the drop of water in it turning to steam until the shell splits
+(24 Dec 2026). Somebody who cannot read, with the sound off, should get the answer from it.
+
+- **Where they are.** `answers/draw/<name>.mjs` is the program that draws one: `draw(scene, t, px)`,
+  asked eight times a second of each line on a grid of 107 cells by 61
+  ([`answers/grid.mjs`](../answers/grid.mjs)). `npm run answers` writes each as data,
+  `answers/<name>.json`, which is a [`drawn` picture](scenes.md#ready-made-pictures) a scene.
+  Change the program and run that again, never the written file; `test/answers.test.js` asks.
+- **Where they go in.** As a reel is read to be watched (`Reels.reel`), scene by scene, by the exact
+  words said over it (`service/answers.mjs`), each timed to its recording, whoever reads it.
+  A scene said in other words, or in another language, keeps the picture it was made with. Nothing
+  in the store is changed, so taking an answer out of `answers/` puts the pictures before it back.
+  Whatever works on a reel's own scenes (made again simpler, a line changed, `get_reel`) has them
+  as they were written (`Reels.written`).
+- **What it weighs.** 50 to 85 KB a reel, where one of stages is 2, so what a page plays from (`play.json`) is
+  squeezed as it is sent, quickly (`squeezedNow` in `service/static.mjs`: 5 ms, as everybody else waits on it).
+- **Its video and its picture for a link.** A kept copy says which drawn answers its video was
+  filmed with (`FILMED_WITH` in `service/reels.mjs`). The first reel handed out after a change has
+  its own video made, and that takes the old one's place; a link's picture is drawn when it is asked for.
+- **What goes in.** Only one that wins a blind test against the pictures the reel has (at least six
+  readings of eight, on both questions: which tells the answer, and which is the better watch), and
+  whose facts have been read over apart from the drawing of it.
+
 ### A question somebody typed
 
 Where `PIXELREEL_READY=1`, a visitor's own question is kept the same way once its reel is
@@ -2714,9 +2740,10 @@ is asked for it and asked for with a key that gives the same page each time. Pre
 that page; another plan's page is closed first; and an account that pays is told so. If two were ever paid all the same, the
 second is ended and the owner emailed to give it back.
 
-**On the plans page**, `/plans` (`service/member.mjs`, `startPlans` in `site/js/till.js`), there only while the till is on: each plan
-at its price where its visitor is, for anybody to read; then what is about to be paid, when again, how to stop, and who is paid, before
-Pay. Somebody not signed in is asked to first, and goes on with the plan they chose; an address nobody has checked is checked
+**On the plans page**, `/plans` (`service/member.mjs`, `startPlans` in `site/js/till.js`), there only while the till is on: one
+list, what is free (or what they have now) and each plan at its price where its visitor is, with a key at the end of each line, for anybody to read. Beside it a wall with a
+small picture for each reel, all in one drawing (`site/art/plan-wall.png`, from `scripts/plan-wall.mjs`: up to 200 reels a month, and no wall past that); then, in the place of all that, two leaves off a calendar (`payingSays`): what is
+taken today and what is taken next, with how to stop, how to have it back and who is paid beside them, before Pay. Somebody not signed in is asked to first, and goes on with the plan they chose; an address nobody has checked is checked
 first, and `start` refuses it until it is. Every Get more now, and Get more reels, leads there, by a link, never by a panel that opens
 itself, and so do Prices at the foot of every page and the question of what it costs on How it works. Paid, they land on the home
 page, at the box they wanted more reels from, which says so (`#paid=yes`), with the question they were told no to beside a reel in
@@ -2824,11 +2851,17 @@ watched their reel, made an account, paid), with the step most stop at marked; a
   - **Where somebody first came from** is one word kept on their device (`first`). As they make an account it is told once more, and that
     account keeps it (`from`, and `sent` where a reel brought them: `Accounts.cameBy`), so that what they pay is known by what brought them. It goes with
     the account when that is closed. A sign-in link opened on another device says nothing of it.
+- **Do people watch to the end?** Of reels made on the website or in Claude, never the site's own: how many were played, and how many of those got a quarter in, half way, three quarters in
+  and to the end, with where the most leave marked; and by what they are about, how long they are (under 45 seconds, 45 to 75, over 75) and who reads them, how many were played,
+  watched to the end, sent, and made again (the maker had another made from it). Each is told once for a reel by each device, which keeps the ids of the reels it played (`seen`)
+  and made again (`again`), and tells only which of `DID` it was and three words of the reel, each one that is known (`REELS_BY`): never which reel it was. Counted in `watched/<day>`,
+  each of the three by itself, so nobody can say which topic went with which voice. A scene moved past counts as got to. Google Analytics is told the same steps (`site_step`, `reel_played` to `reel_ended`, `reel_again`).
 - **Which place brings people who pay?** Each place new people came from (`FROM`), with how many of them made an account and paid, and the same for each of **the
   owner's own links**: one whose address ends in a name, `?utm_campaign=reddit-post`, has a line of its own. A place is where somebody first came from; a link
   is the last with a name that their device came by before they made their account (`links`, `link`), and everybody who came by it is counted, new or not.
   Names are kept as small letters and numbers (`linkOf`, `site/js/came.js`), counted in `links/<day>`, and at most 60 different ones a day (`LINKS_DAY`), as
-  anybody can write one. An account made before this was kept, or by somebody who is not counted, is "Not known". Who paid is counted the first time they pay.
+  anybody can write one. The page makes them (`linkFor`): "Reddit post, 28 December" comes back as an address to copy, with the place named in it as its `utm_source` too, since
+  many an app says nothing of where a link was pressed, and has its line at once, at nought (`POST /owner/link`). An account made before this was kept, or by somebody who is not counted, is "Not known". Who paid is counted the first time they pay.
 - **How far do people get in the shop?** Who saw the prices (`/plans`), chose a plan, went to Stripe's page, and paid for the first time; and how many came back from Stripe
   without paying. Each is counted once in any run of days, as people are.
 - **What do people do after their last free reel?** How many had none left, signed in or not, and how many of them ever came back another day, saw the
@@ -2837,6 +2870,12 @@ watched their reel, made an account, paid), with the step most stop at marked; a
   week is not over, and "Not known" where it began before this was counted. And how many reels each made in 30 days, free and paying. An account keeps the last day it made a reel
   of each kind, and which of those two weeks it made one in (`Accounts.reeled`), for nothing else. A page whose visitor is not to be counted says so as it asks for a reel (`x-reel-count`,
   `placeHeaders`): their account then keeps that alone, and is in none of these.
+- **How long do people wait for a reel?** From pressing Make it until it can be played, for whoever waited with the page in front of them: the middle wait and the slowest tenth, on a phone (or
+  tablet) and on a computer. A device keeps when it asked (`asked`) until the reel comes, then tells the seconds and nothing else. One ready already, and one whose page was left for
+  another meanwhile, are not in it: a phone put away stops the page, and the wait is then not the reel's. Counted in `pages/<day>`, to the second for a minute, then to five (`waitOf`).
+- **What broke:** each line of the site's own scripts that threw an error on somebody's page, with the page it was on, told once a day by each device (`brokeAt`, `site/js/came.js`): a script's name and a line,
+  never what the error said, which may have a visitor's words in it. `boot.js` keeps what goes wrong before `came.js` has come. A browser's own extensions, and the internet going, are left out, and a script that never came at
+  all is not known of here. At most 60 different ones a day are counted (`WRONG_DAY`), as anybody can write one. A line is that of the scripts as they were served that day.
 - **Is the money lasting?** Of all that was ever counted: how many pay now, and what each payer has paid so far, in how many payments; then the last six months there is anything of,
   with the money in, who was new, who stopped (one who closed their account while they paid is one; one who started again is taken off) and whose card did not pay (`lasting`).
   Under it, why: once somebody has stopped, and only then, the account page asks one question with five answers to press (`WHY`, `#till-why`). Nothing waits on it, it is there only

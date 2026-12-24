@@ -294,6 +294,7 @@ connector (ready-made pictures only) and recorded by Peter with `npm run voices`
 | `voice-anna`, `voice-vera`, `voice-stuart`, `voice-charles`, `voice-paul` | Each narrator's hello, one line in their own voice, for "Hear Anna" and the rest ([Who reads](#who-reads)). |
 | `site-privacy`, `site-terms` | "Make a pixel reel about this" on the privacy and terms pages. A plain page gets the button by naming a reel in the comment at its top (`reel: site-privacy`). |
 | `gas-meter`, `pension-letter`, `volcano`, `cup-of-tea`, `offside-rule`, `blue-sky` | The examples. `pension-letter` is also the reel to watch first under the box on the home page (`FIRST_EXAMPLE` in `service/site.mjs`), and plays beside the letter in "Same letter, two ways" on How it works. |
+| `dracula-letter` | The letter beside the box on the home page, as a reel: Watch it, once Reelie has eaten it (`service/letter.mjs`). It says what that letter says and no more; its bridge is the picture from the letter's own film. |
 | `electric-wire`, `time-slows-down` | Hard questions, each with the one picture that answers it. They have a page of their own (`/watch/electric-wire`) and a poster among the examples on the other reels' pages, and none on the home page (`HARD` in `service/site.mjs`). |
 
 Change a reel's words and it needs recording again (`npm run voices <name>`); a test fails
@@ -8998,6 +8999,91 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 
 ### Version 437
 
+- **"Which one is you?", asked while a reel is made.** Most reels have somebody in them called You, and it was an outline with no face, or a woman
+  nobody had asked for. Now, for the half minute there is nothing to do, thirty-six small people stand where three lines of words were. Press one and they
+  drop into the row beside Reelie; when the reel plays, You is them, in whatever each scene has them wear, and they take the bow at the end
+  (`site/js/looks.js`, `site/js/which.js`, `samePeople` in `src/pictures.js`). Nobody has to: the reel plays at the same moment either way.
+- **It is never asked at the wrong moment.** Not where a question is about illness, death, money trouble or being hurt (`site/js/gentle.js`), nor over a
+  photo, a paper or a link, nor where nothing is kept, and a reel like that never has them in it. It is kept on the one device, sent nowhere, not in the
+  link or the video, and forgotten as somebody signs out.
+- **Who is there matters more than how many.** Two ways were put beside the old one: these heads, and a crowd standing for a photo. Eight fresh readers chose
+  the heads five times, the crowd twice and the old one once. The two who had not chosen the heads for want of somebody like them, a wheelchair you can see
+  and a woman with no hair, were asked again once both were there, and both chose it: seven of eight, and changing a question no harder to do than before.
+- Wide of words on purpose: "None of them" became "Draw me plain", as somebody who has had a year of being none of them should not have to press it.
+
+| Waiting for a reel, then a scene of it, on a laptop, and the wait on a phone: before, then now |
+| --- |
+| ![Two rows of three pictures. Before: beside the reel being made, three lines that say it plays here when it is ready, send it to anybody, and it stays in Your reels; then the reel, where You is a gold outline beside a tub of popcorn. Now: Which one is you? Or just wait. Only this device knows, over six rows of six small faces of all kinds, two of them in wheelchairs; then the reel, where You is an older man with glasses and a stick beside the popcorn; and a phone, where somebody has just been chosen and stands at the end of the row beside Reelie.](log/v437-which-one-is-you.jpg) |
+
+### Version 438
+
+- **The front page's four answers are drawn.** "Why does popcorn pop?" showed a saucepan, a dial and the words "Pressure builds". It shows a kernel cut
+  in half: the drops of water in it boil, steam fills it, and the shell splits. Each scene of the four is one big picture that shows its answer, cut open
+  where the answer is inside and moving where the answer is a movement, for whoever cannot read or has the sound off. The words, the voice and the length
+  are as they were. `drawn` is the new kind of picture (`docs/scenes.md`), and docs/service.md, "Drawn answers", says how one goes in.
+- Each was tried blind against the one before: a test of our own, not a survey of visitors. Eight readings of each pair, with the same words under both and
+  in a mixed order, asked which one tells the answer with the words covered and the sound off, and which is the better watch. All eight went to the drawn
+  one both times, for all four. Where a scene was called weak and could be made plainer it was drawn again: the car that starts a jam is now seen
+  slipping away over the hill.
+- **What a reel plays from is squeezed as it is sent**: a drawn one is 50 to 85 KB, not 140 to 300.
+- **It is painted once each time it changes**, eight times a second, and laid down whole in between. Painted box by box, it ran at 45 to 50 pictures a
+  second in Safari's engine, on a page with nothing else on it; now it keeps up with the screen there.
+
+| One scene of each of the four: before, then now |
+| --- |
+| ![Four pairs of pictures. Before: a saucepan beside a dial, a blue figure under a floating brain, a firefly between a flask and two red balls, and one blue car with a question mark. Now: a kernel of corn cut open and packed with steam over a flame, somebody walking a worn path with a tune going round in their head, two blue balls joined to a ring of orange ones in a bright glow, and a queue of braking cars while the yellow one that started it goes over the hill.](log/v438-drawn-answers.jpg) |
+
+### Version 439
+
+- **Nine more of the questions kept ready have drawn answers**: toothpaste and orange juice, noise-cancelling, printing money, shaken cola, tickling
+  yourself, spiders and their webs, bananas, soap, and the torn QR code. Each scene is one big picture that shows its answer. "Why don't spiders stick to
+  their own webs?" showed a web, a square called "Glue" and a spider, side by side. It shows the spider's foot coming down between the drops.
+- Each was tried blind against the one before, eight readings of each, as in version 438 (a test of our own, not a survey of visitors). All eight went to
+  the drawn one, on both questions, for all nine.
+- Not put in: the stars. It did as well, but its main scene shows starlight as one thin beam that misses your eye, and starlight falls everywhere at once.
+
+| One scene of six of the nine: before, then now |
+| --- |
+| ![Six pairs of pictures. Before, each is a few small things standing in a row in a room or a field with their names under them. Now: a red wave of noise meeting a blue one and going flat beside an ear, gas drifting from bananas over an apple, a tomato and an avocado, a ball of grease with soap stuck in it all round, foam bursting from a can cut open to show the bubbles, a phone filling in the torn corner of a QR code, and a spider's feet on a thread between the drops of glue.](log/v439-nine-drawn-answers.jpg) |
+
+### Version 440
+
+- **Somebody sent a reel sees its picture first, and one Play, under it.** The big Play stood in the middle of the picture, on the cat's face, on the
+  price tag and half the shop, on the one thing that says "come and see". A second gold key, wider than Play on a phone, asked for the reel to be sent on
+  before it had been watched. Now the picture is clear. Play is the key under it, gold, as wide as Back, Pause and Next will be, and it says how long it
+  takes, as a person would: "57 seconds", "1 minute", "90 seconds". Back and Next come as it plays, in the same row, so nothing moves. Send it turns gold
+  once they have played it, and Put it on my website is left to whoever made it. Eight fresh readers of eight chose it over the page as it was, on a phone
+  and on a laptop, and every one of them pressed Play first on both. The sound key stays, for somebody on a train. Whoever made the reel sees their
+  page as before, and so does a full screen. Where the biggest letters would push the key under the foot of the screen, the big Play is over the picture
+  as it was.
+
+| A reel somebody was sent, on a laptop and a phone: before, then now |
+| --- |
+| ![Two pictures each of a laptop and a phone. Before: a gold Play over a price tag and a shop, and a gold Send it under the reel. Now: the whole picture, a wide gold Play, 1 minute, under it, and Send it in cream](log/v440-play-under-the-picture.jpg) |
+
+### Version 441
+
+- **A letter to feed to Reelie, beside the box.** An example used to play there by itself with no sound. Now there is a page of small print, a penalty
+  notice made out to Count Dracula, with a yellow note stuck over its heading: "Not yours. Phew." Reelie says "Feed me Dracula's letter". One press and he
+  eats it, chews, and out of the top of his head comes the film of what it says: Dracula must pay £2.50 within 14 days (`service/letter.mjs`,
+  `site/js/letter.js`). It is what Pixel Reel does, done by whoever came, in under five seconds, with nothing sent anywhere and no reel spent.
+- **Then two ways on.** "Watch it" is the letter as a reel, 37 seconds with its voice, over the page (`reels/dracula-letter`, with a page of its own to
+  send). "Now do mine", the one gold thing there, puts the cursor in the box and has it say "Paste yours, or add a photo". On a phone, where the box is just
+  under it, the letter is a strip and he eats it sideways.
+- **It must never be taken for theirs.** Eight fresh readers chose it over the example six to two, and over a letter that crumbles while you hold it eight to
+  none, but several thought they had been fined. So it is Dracula's, in the biggest letters on it; the button and the answer say so; how to pay and the
+  numbers to ring are off it; and the note covers "Penalty charge notice (PCN) - do not ignore". With that to be read, beside the note or under it, everybody
+  asked again still had a second of fright first, as crooks send messages that begin just so. With all of it done, seven of the eight choose it.
+- **Every word of it is on the page**, for a screen reader, with pictures kept still (straight to the answer) and with no scripts. By keyboard it is one key.
+- The letter is the government's own sample, under the Open Government Licence, and the credits page says what was changed. It crosses at a quarter to ten
+  at night, as the crossing is free after ten.
+
+| The first screen on a laptop and a phone: before, then now |
+| --- |
+| ![Four rows of a laptop beside a phone. Before: beside the box, and over it on a phone, a dark card with a drawing of a letter, Your pension letter, in plain words, An example, and a gold Play. Now: a page of small print to Count Dracula with a yellow note stuck over its heading, Not yours. Phew., and Reelie at its foot saying Feed me Dracula's letter; then the last of it going into his mouth; then a film out of the top of his head, What it said: Dracula must pay £2.50 within 14 days, with Watch it, Now do mine in gold, and Again; and the same on a phone, as a strip over the box.](log/v441-feed-me-the-letter.jpg) |
+
+### Version 442
+
 - **Both sides of a letter go in the box.** A second photo took the place of the first, so a reel of a letter was made from half of it, and nobody could give
   the whole. Now up to four photos go in together, chosen at once or one after another, and are read as one letter, in that order. After the first the box
   says "Photo added. More pages? Add them too.", and then "2 photos added, read together as pages 1 and 2." Its X takes them all out. A fifth is named as
@@ -9009,4 +9095,4 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 
 | The two sides of a letter, put in one after the other, on a phone and a laptop: before, then now |
 | --- |
-| ![Two pictures each of a phone and a laptop. Before: a chip that says Photo, and under the box, One photo or document for a reel. This one took the place of the first. Now: a chip that says 2 photos, and 2 photos added, read together as pages 1 and 2](log/v437-both-sides.jpg) |
+| ![Two pictures each of a phone and a laptop. Before: a chip that says Photo, and under the box, One photo or document for a reel. This one took the place of the first. Now: a chip that says 2 photos, and 2 photos added, read together as pages 1 and 2](log/v442-both-sides.jpg) |

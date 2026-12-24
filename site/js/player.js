@@ -6,7 +6,7 @@ import { screenKeeper } from './awake.js';
 import { calm, onComfortChange } from './calm.js';
 import { sentenceAt, sentencesOf } from './follow.js';
 import { pacedClock, rateOf } from './pace.js';
-import { HUSHED, keepSound, keepStarts, loadReel, ROOM, soundKeptOff, STILL, unreached, UNREACHED } from './reels.js';
+import { beforeKeys, HUSHED, keepSound, keepStarts, lengthSaid, loadReel, readReel, ROOM, soundKeptOff, STILL, unreached, UNREACHED } from './reels.js';
 import { deviceStorage } from './stored.js';
 import { createKit, H, W } from '../../src/kit.js';
 import { createNarrator } from '../../src/narrator.js';
@@ -79,6 +79,17 @@ const pacedUtterance = (clock) => window.SpeechSynthesisUtterance && class exten
  * they wrap as they will.
  */
 function pairKeys(keys) {
+  keys.classList.add('as-four');   // as they stand once it plays: on a page somebody was sent a reel, only two show before (site.css)
+  setKeys(keys);
+  const { height } = keys.getBoundingClientRect?.() ?? {};
+  if (height) keys.style.setProperty('--four', `${height}px`);   // and their room, which is kept from the first
+  keys.classList.remove('as-four', 'no-long');
+  // the one Play says how long the reel is, but where the reader's letters leave no room for it
+  const play = keys.querySelector(':scope > .reel-play'), said = play?.querySelector?.(':scope > .on');
+  if (said && said.getBoundingClientRect().width > insideOf(play) + 0.5) keys.classList.add('no-long');
+}
+
+function setKeys(keys) {
   fitSteps(keys.querySelector(':scope > .reel-steps'));
   keys.classList.remove('stacked', 'paired', 'wordy');
   const shown = [...keys.children].filter((button) => button.tagName === 'BUTTON' && button.offsetWidth);   // not the steps over them while a reel is made (watch.js)
@@ -96,6 +107,12 @@ function pairKeys(keys) {
   if (!fits(false)) keys.classList.remove('paired', 'wordy');
 }
 
+/** The room inside a button's padding, in pixels: 0 where its look cannot be read. */
+function insideOf(button) {
+  const look = globalThis.getComputedStyle?.(button);
+  return look ? button.clientWidth - parseFloat(look.paddingLeft) - parseFloat(look.paddingRight) : 0;
+}
+
 /**
  * Whether every word `button` may say stands inside its padding: Sound on and Sound off share
  * its room, as Play, Pause and Again do. Its scrollWidth leaves out the padding after them, and
@@ -104,9 +121,8 @@ function pairKeys(keys) {
  * cannot be measured, its scrollWidth.
  */
 function wordsIn(button) {
-  const look = globalThis.getComputedStyle?.(button), range = globalThis.document?.createRange?.();
-  if (!look || !range) return button.scrollWidth <= button.clientWidth + 1;
-  const room = button.clientWidth - parseFloat(look.paddingLeft) - parseFloat(look.paddingRight);
+  const room = insideOf(button), range = globalThis.document?.createRange?.();
+  if (!room || !range) return button.scrollWidth <= button.clientWidth + 1;
   return (button.children?.length ? [...button.children] : [button]).every((part) => {
     range.selectNodeContents(part);
     return range.getBoundingClientRect().width <= room + 0.5;
@@ -308,11 +324,11 @@ export class ReelPlayer {
     // frame after any change of its size: done as it is told of one, the change it makes would be told of in the same frame
     let fitting = 0;
     const fitSoon = () => { cancelAnimationFrame(fitting); fitting = requestAnimationFrame(() => { if (!this.locked) this.fitScreen(); }); };   // locked: the box a line is typed in is there, and is measured as it goes (close, line.js), so nothing round it moves
-    new ResizeObserver(() => { fitCanvas(this.canvas); this.paint(performance.now()); this.pairKeys(); this.holdCaption(); this.markEndOver(); this.placeThen(); fitSoon(); }).observe(this.canvas);
+    new ResizeObserver(() => { fitCanvas(this.canvas); this.paint(performance.now()); this.pairKeys(); this.holdCaption(); this.standPlay(); this.markEndOver(); this.placeThen(); fitSoon(); }).observe(this.canvas);
     new ResizeObserver(fitSoon).observe(root);   // a name or words under the picture that take another line
     // letters changed, the words over the end may reach further, or less far, though the picture is as it was
-    document.fonts?.addEventListener('loadingdone', () => { this.pairKeys(); this.holdCaption(); this.markEndOver(); this.placeThen(); this.fitScreen(); this.wake(); });   // a still picture is drawn again in its own letters
-    new MutationObserver(() => { this.pairKeys(); this.holdCaption(); this.markEndOver(); this.placeThen(); this.fitScreen(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space'] });
+    document.fonts?.addEventListener('loadingdone', () => { this.pairKeys(); this.holdCaption(); this.standPlay(); this.markEndOver(); this.placeThen(); this.fitScreen(); this.wake(); });   // a still picture is drawn again in its own letters
+    new MutationObserver(() => { this.pairKeys(); this.holdCaption(); this.standPlay(); this.markEndOver(); this.placeThen(); this.fitScreen(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space'] });
     onComfortChange(() => {
       this.setPace();
       if (this.player) this.changed(this.player.state);   // the words under the picture may have been asked for in full
@@ -586,14 +602,18 @@ export class ReelPlayer {
     if (this.loading === name) this.open(show);   // unless another reel was asked for while this one loaded
   }
 
+  /** What may be told of this reel, for counting: what the page knew of it (`about`, see showOf), its name, how many scenes, and about how many seconds it runs, as first told, though it changes by a few as its last lines are recorded. Never its words. */
+  facts() {
+    const { name, reel, about, line } = this.show, seconds = this.show.seconds ??= Math.round(line.total / 1000);
+    return { ...about, name, scenes: reel.scenes.length, seconds };
+  }
+
   /**
-   * Tells the page that this reel has begun to play ('reelplay') or has played to its end
-   * ('reelend'), for counting (count.js): its name, how many scenes, and what the page knew
-   * of it (`about`, see showOf), never its words.
+   * Tells the page that this reel has begun to play ('reelplay'), has played a quarter of the way, half or three quarters
+   * ('reelquarter', with `quarter` 1 to 3) or to its end ('reelend'), for counting (count.js, came.js), with its facts().
    */
-  tell(what) {
-    const { name, reel, about } = this.show;
-    this.root.dispatchEvent(new CustomEvent(what, { bubbles: true, detail: { ...about, name, scenes: reel.scenes.length } }));
+  tell(what, more = {}) {
+    this.root.dispatchEvent(new CustomEvent(what, { bubbles: true, detail: { ...this.facts(), ...more } }));
   }
 
   /**
@@ -643,6 +663,8 @@ export class ReelPlayer {
     this.markScenes();
     fitCanvas(this.canvas);
     this.changed(this.player.state);
+    this.pairKeys();   // the Play key says how long the reel is by now
+    this.standPlay();
     this.wake();
     this.root.dispatchEvent(new CustomEvent('reelopen', { bubbles: true }));   // for anything on the page that waits for a reel to play (sheet.js)
     if (!this.coming) this.root.dispatchEvent(new CustomEvent('reelready', { bubbles: true }));   // and for its last line (kept.js)
@@ -652,6 +674,8 @@ export class ReelPlayer {
   markScenes() {
     const { line } = this.show;
     this.seek.setAttribute('aria-valuemax', String(Math.round(line.total / 1000)));
+    // and on the Play key, how long a press on it takes, where that key is the one Play (site.css). Not a guess, of a reel still being read
+    if (this.coming) delete this.playKey.firstElementChild.dataset.long; else this.playKey.firstElementChild.dataset.long = lengthSaid(line.total);
     for (const tick of this.seek.querySelectorAll('.tick')) tick.remove();
     for (const at of line.starts.slice(1)) {
       const tick = document.createElement('div');
@@ -668,7 +692,7 @@ export class ReelPlayer {
    */
   takeReel(raw, clips, more, guesses) {
     if (!this.player) return;
-    this.now = scenesOf(raw, this.show.reel.scenes.length) ?? this.now;
+    this.now = scenesOf(raw, this.show.reel.scenes.length, readReel) ?? this.now;
     this.catchUp({ held: [saidNow(this.player, this.narrator), this.fade?.from], shown: this.player.index });
     this.takeClips(clips, more, guesses);
   }
@@ -776,7 +800,10 @@ export class ReelPlayer {
     if (first && list[0] === INTRO) {
       first.setAttribute('data-loud', '');
       const quiet = document.createElement('p');
-      quiet.textContent = keepStarts(HUSHED);
+      for (const [p, line] of [[first, INTRO], [quiet, HUSHED]]) {
+        const [said, keys] = beforeKeys(keepStarts(line));
+        p.replaceChildren(said, Object.assign(document.createElement('span'), { className: 'by-keys', textContent: keys }));
+      }
       quiet.setAttribute('data-hush', '');
       this.words.append(quiet);
     }
@@ -976,7 +1003,7 @@ export class ReelPlayer {
     const next = scenes[state.index + 1], clip = next && clipFor(next);
     if (clip && state.started && !this.warmed.has(clip.url)) { this.warmed.add(clip.url); new Audio().src = clip.url; }
     if (state.started && state.playing) this.intro = false;
-    if (state.playing && !this.played) { this.played = true; this.tell('reelplay'); }
+    if (state.playing && !this.played) { this.played = true; this.quarter = 0; this.tell('reelplay'); }
     // Play, Pause and Again, by their places in the key (playerHtml, service/site.mjs), never by what they say: a browser that
     // translates the page changes that, and the key went blank as the reel played (24 Dec 2026)
     const word = state.playing ? 1 : state.ended ? 2 : 0;
@@ -1196,6 +1223,16 @@ export class ReelPlayer {
   pairKeys() { if (this.keys) pairKeys(this.keys); }
 
   /**
+   * On a page somebody was sent a reel, Play is the key under the picture until it plays (site.css). Where that key would be
+   * under the foot of the screen (the biggest letters on a phone, a very short window), the big one is over the picture, as
+   * on every other page (`play-low`): a Play is on the first screen, whatever the letters.
+   */
+  standPlay() {
+    const key = this.playKey.getBoundingClientRect?.();
+    if (key?.height && this.intro) this.root.classList.toggle('play-low', key.bottom + scrollY > innerHeight);
+  }
+
+  /**
    * On a reel's own page on a computer, the picture as big as leaves the whole player on the screen: its frame, or where
    * nothing can, its buttons. The stylesheet's rooms for all that is not the picture (--room, and --over where its words
    * and buttons stand beside it) are guesses, and the letters' own heights, the space between their lines and a reel's
@@ -1292,6 +1329,8 @@ export class ReelPlayer {
     else if (waitsForInternet(this.player, this.narrator) !== Boolean(this.unreached)) this.showWords();   // the internet has gone, or come back
     const { line, reel } = this.show, at = this.intro ? 0 : this.player.positionMs;
     this.fill.style.width = `${(100 * at) / line.total}%`;
+    const quarter = Math.min(3, Math.floor((4 * at) / line.total));
+    if (this.played && quarter > this.quarter) { this.quarter = quarter; this.tell('reelquarter', { quarter }); }
     // before Play and at the end the reel's own name shows, and its length beside it: "0:47 / 0:47" there took the
     // name a line more than "0:47" before Play, and everything under the picture moved down 31 to 37 pixels as each
     // reel ended (round 112)

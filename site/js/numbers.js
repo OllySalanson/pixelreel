@@ -1,6 +1,8 @@
 // The numbers at the top of the owner's page (/owner; service/numbers.mjs, numbersHtml in service/owner-page.mjs): who came, what they
 // made, what it earned and cost, and where they stopped on the way, for today, 7 days or 30, as the service gives them (/owner/numbers).
+import { linkFor } from './came.js';
 import { placeName } from './place.js';
+import { copyText } from './send.js';
 
 /** Pence as money: "£1.50", "-40p" as "-£0.40", and no pence from a thousand pounds. */
 export function moneySays(pence) {
@@ -39,6 +41,26 @@ const people = (n) => `${manySays(n)} ${n === 1 ? 'person' : 'people'}`;
 export function shopSays({ prices, paid, unpaid }) {
   if (!prices && !paid) return 'Nobody has looked at the prices yet.';
   return `${people(prices)} looked at the prices. ${paid ? manySays(paid) : 'Nobody'} paid.${unpaid ? ` ${manySays(unpaid)} went to pay and came back without.` : ''}`;
+}
+
+/** Seconds, as somebody says them: "14 seconds", "1 minute 20", and "over 5 minutes" for the longest that is counted. */
+export function secondsSays(secs) {
+  const minutes = Math.floor(secs / 60), rest = secs % 60;
+  return secs > 300 ? 'over 5 minutes' : minutes ? `${minutes} ${minutes === 1 ? 'minute' : 'minutes'}${rest ? ` ${rest}` : ''}` : `${secs} ${secs === 1 ? 'second' : 'seconds'}`;
+}
+
+/** How long people waited for a reel, in a line. `all` is Numbers.show's `waits.all`. */
+export function waitsSays({ many, middle, slow, longest }) {
+  if (!many) return 'Nobody has waited for a reel yet.';
+  if (many < ENOUGH) return many === 1 ? `1 person waited, ${secondsSays(longest)}.` : `${manySays(many)} waits. The middle one was ${secondsSays(middle)}, the longest ${secondsSays(longest)}.`;
+  return `Half waited ${secondsSays(middle)} or less. The slowest tenth waited ${secondsSays(slow)}${slow > 300 ? '' : ' or longer'}.`;
+}
+
+/** Whether reels are watched to the end, in a line. `all` is Numbers.show's `reeled.all`. */
+export function watchedSays({ played, ended, sent, again }) {
+  if (!played) return 'Nobody has played a reel yet.';
+  const share = ended && shareSays(ended, played), reels = (n) => `${manySays(n)} ${n === 1 ? 'was' : 'were'}`;
+  return `${manySays(played)} played. ${ended ? reels(ended) : 'None was'} watched to the end${share ? `, ${share}` : ''}. ${sent ? reels(sent) : 'None was'} sent, and ${again ? manySays(again) : 'none'} made again.`;
 }
 
 /** And what those did who had used up their free reels. `range` is its `used`. */
@@ -97,7 +119,12 @@ export function waysSays(ways) {
   return `${who} ${paid === 1 ? 'They' : all ? 'All' : manySays(best.paid)} came ${by}.`;
 }
 
-export function startNumbers({ ask = () => fetch('/owner/numbers', { cache: 'no-store' }) } = {}) {
+/** What the page says of a link just made: whether its line is there yet, and whether anybody has come by that name before. `line` is its own of Numbers.show's `links`. */
+export const linkSays = (line) => (!line ? 'It works. Its line comes once somebody uses it.' : line.came ? `You have used this name before. Its line is above: ${people(line.came)} so far.` : 'It works. Its line is above.');
+
+const makeLink = (link) => fetch('/owner/link', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ link }) });
+
+export function startNumbers({ ask = () => fetch('/owner/numbers', { cache: 'no-store' }), make: tell = makeLink, copy = copyText } = {}) {
   const $ = (id) => document.getElementById(id), all = $('numbers'), lost = $('numbers-lost');
   const make = (tag, given = {}, ...parts) => { const one = Object.assign(document.createElement(tag), given); one.append(...parts); return one; };
   let got = null, asked = 0;
@@ -147,9 +174,17 @@ export function startNumbers({ ask = () => fetch('/owner/numbers', { cache: 'no-
     way('owner-way', wayOf({ Came: range.came, 'Pressed Make it': range.pressed, 'Watched their reel': range.watched, 'Made an account': range.joined, Paid: range.buyers }));
     $('sent-says').textContent = sentSays(range.sent);
     way('owner-sent', sentWay(range.sent));
+    const { all: did, ...by } = range.reeled;
+    $('watched-says').textContent = watchedSays(did);
+    way('owner-watched', did.played ? wayOf({ Played: did.played, 'A quarter in': did.quarter, 'Half way': did.half, 'Three quarters in': did.three, 'To the end': did.ended }) : []);
+    for (const [name, list] of Object.entries(by)) table(`owner-by-${name}`, list.map((one) => [one.name, one.played, one.ended, one.sent, one.again]));
     $('ways-says').textContent = waysSays(range.ways);
     brought('owner-ways', range.ways);
     brought('owner-links', range.links);
+    $('waits-says').textContent = waitsSays(range.waits.all);
+    table('owner-waits', [['Phone or tablet', range.waits.phone], ['Computer', range.waits.computer]].filter(([, one]) => one.many).map(([name, one]) => [name, one.many, secondsSays(one.middle), one.many < ENOUGH ? '-' : secondsSays(one.slow)]));
+    $('wrong-says').textContent = range.wrong.length ? '' : 'Nothing, that we know of.';
+    table('owner-wrong', range.wrong.map(({ name, phone, computer }) => [name, phone, computer]));
     const { shop, used } = range;
     $('shop-says').textContent = shopSays(shop);
     way('owner-shop', wayOf({ 'Saw the prices': shop.prices, 'Chose a plan': shop.plan, 'Went to pay': shop.stripe, Paid: shop.paid }));
@@ -186,6 +221,21 @@ export function startNumbers({ ask = () => fetch('/owner/numbers', { cache: 'no-
     all.hidden = false;
     paint();
   };
+  // a link of their own, there to copy at once: it works whether or not the service has heard of it, which only gives it its line
+  $('link-make').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const made = linkFor($('link-name').value.trim(), location.origin), says = $('link-says');
+    $('link-made').hidden = !made;
+    if (!made) { says.textContent = 'Give it a name first.'; $('link-name').focus(); return; }
+    $('link-is').textContent = made.href;
+    $('link-copy').textContent = 'Copy';
+    says.textContent = '';
+    $('link-copy').focus();
+    const then = await tell(made.link).then((res) => (res.ok ? res.json() : null)).catch(() => null);
+    if (then) { got = then; paint(); }
+    if ($('link-is').textContent === made.href) says.textContent = linkSays(then?.ranges[then.days.length].links.find(({ name }) => name === made.link.replaceAll('_', ' ')));
+  });
+  $('link-copy').addEventListener('click', async () => { $('link-copy').textContent = (await copy($('link-is').textContent)) ? 'Copied' : 'Press and hold the link to copy it'; });
   for (const one of document.querySelectorAll('input[name="range"]')) one.addEventListener('change', () => { if (got) paint(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - asked > 60_000) look(); });
   return look();
