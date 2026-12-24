@@ -28,7 +28,7 @@ const WAYS = {
     if (stopped) { says.innerHTML = '<strong>You have stopped.</strong> '; says.append($('till-stop-says').textContent.replace(/ What you paid for lasts until [^.]*\./, '')); ends.prepend($('till-keep')); }
     else { says.textContent = 'Small, £1 a month. 10 more on 24 January.'; ends.append($('till-stop')); }
     $('you-band-title').after(says); line.remove();
-    const css = new CSSStyleSheet(); css.replaceSync(`.way-says { display: block !important; } .you-top .you-ends .btn { white-space: nowrap; } @media (max-width: 39.99rem) { .you-top > .you-ends { display: flex; flex-wrap: wrap; gap: 0.75rem; } .you-top > .you-ends .btn { flex: 1 1 8rem; width: auto; } }`); document.adoptedStyleSheets.push(css);
+    const css = new CSSStyleSheet(); css.replaceSync(`.way-says { display: block !important; } .you-top .you-ends .btn { white-space: nowrap; } @media (max-width: 39.99rem) { .you-top > .you-ends { display: flex; flex-wrap: wrap; gap: 0.75rem; } .you-top > .you-ends .btn { flex: 1 1 auto; width: auto; min-width: max-content; } }`); document.adoptedStyleSheets.push(css);
   }
 };
 const told = (err) => console.log(`STOPPED ${err.message.slice(0, 200)}`);
@@ -41,5 +41,5 @@ const three = async (size) => {
   }
   await context.close();
 };
-for (const some of [['390', '1366'], ['320', '390-big']]) await Promise.all(some.map((size) => three(size).catch(told)));
+for (const some of [['390', '1366', '320', '390-big']]) await Promise.all(some.map((size) => three(size).catch(told)));
 await browser.close();
