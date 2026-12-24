@@ -12,6 +12,7 @@ import { createDrawer } from '../service/drawer.mjs';
 import { EachDay, KEPT_PER_HOUR, Pause, RateLimit } from '../service/limits.mjs';
 import { Money } from '../service/money.mjs';
 import { BusyError, HANDED, NARRATORS, readerOf, Reels, SPARE_WAIT, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
+import { mends } from '../service/mends.mjs';
 import { MARKS, wontPlay } from '../service/older.mjs';
 import { impersonal, keyOf, printOf, Saved, tidy, timeless } from '../service/saved.mjs';
 import { createService, keptReady } from '../service/server.mjs';
@@ -1694,6 +1695,64 @@ describe('a kept reel in another voice', () => {
     assert.equal(said.filter((line) => /kept in Hugh's voice/.test(line)).length, 1, 'and kept once');
     assert.equal((await saved.give(question, { narrator: 'hugh' })).state, 'ready', 'and given at once after');
     assert.equal(read.length, 2);
+  });
+
+  describe('with a line put right since it was kept', () => {
+    const mended = mends([{ was: 'And then the rest.', say: 'And then the rest of it.', caption: 'Then more.' }]);
+    const says = async (reels, id) => (await reels.reel(id)).scenes.map((scene) => scene.say)[1];
+
+    it('is read afresh so, once for each voice, the one it was kept in too, and what was handed out before stays as it was', async () => {
+      const { store, reels, read, looked, ask, at } = await keeping('put-right');
+      const before = await ask('imogen'), hugh = await ask('hugh');
+      assert.deepEqual(read, ['imogen', 'hugh']);
+      reels.mended = mended;
+
+      const first = await ask('imogen');
+      assert.deepEqual([first.state, first.narrator], ['queued', 'imogen'], 'read afresh by whoever it was kept in the voice of');
+      const now = await reels.reel(first.id), clips = (await reels.manifest(first.id)).clips.map(({ text }) => text);
+      assert.deepEqual(now.scenes.map(({ say, caption }) => [say, caption]), [['Why is the sky blue? First of all.', 'First.'], ['And then the rest of it.', 'Then more.']]);
+      assert.deepEqual(clips, now.scenes.map(({ say }) => say), 'and heard as it is written');
+      const next = await ask('imogen');
+      assert.deepEqual([next.state, next.video, await says(reels, next.id)], ['ready', 'ready', 'And then the rest of it.'], 'the next has it at once');
+      assert.deepEqual([read, looked.length], [['imogen', 'hugh', 'imogen'], 1], 'one reading is all it cost');
+
+      const other = await ask('hugh');
+      assert.deepEqual([other.state, await says(reels, other.id)], ['queued', 'And then the rest of it.'], 'nor is an old reading in another voice given');
+      assert.equal((await ask('hugh')).state, 'ready');
+      assert.equal(read.length, 4);
+
+      for (const { id } of [before, hugh]) {
+        assert.equal(await says(reels, id), 'And then the rest.');
+        assert.ok((await reels.manifest(id)).clips.some(({ text }) => text === 'And then the rest.'), 'what somebody has already is said as it was, and heard so');
+      }
+      assert.equal(JSON.parse(await store.get(`${at}/reel.json`)).scenes[1].say, 'And then the rest.', 'nothing kept is changed');
+    });
+
+    it('is handed out as it was, in the voice asked for where it has been read in it, while it cannot be read', async () => {
+      const { reels, saved, read, how, ask } = await keeping('put-right-away');
+      await ask('hugh');
+      reels.mended = mended;
+      const asItWas = async (given, narrator) => {
+        const now = await reels.status(given.id);
+        assert.deepEqual([now.state, now.narrator, await says(reels, given.id)], ['ready', narrator, 'And then the rest.']);
+        assert.ok((await reels.manifest(given.id)).clips.some(({ text }) => text === 'And then the rest.'), 'heard as it is written');
+      };
+      how.away = true;   // Speechify can read nothing: somebody who chose nobody never waits for Peter instead
+      await asItWas(await ask('hugh', { chosen: false }), 'hugh');
+      saved.away = Infinity;   // nor, once that is known, does anybody
+      for (const narrator of ['hugh', 'imogen']) await asItWas(await ask(narrator), narrator);
+      assert.deepEqual(read, ['imogen', 'hugh'], 'and nothing more is read');
+    });
+
+    it('is read once however many ask at once, each with the new line', async () => {
+      const { reels, saved, read } = await keeping('put-right-at-once');
+      reels.mended = mended;
+      const given = await Promise.all([1, 2, 3].map(() => saved.give(question, { narrator: 'imogen' })));
+      await reels.idle();
+      await saved.settled();
+      assert.deepEqual(read, ['imogen', 'imogen']);
+      for (const { id } of given) assert.deepEqual([(await reels.status(id)).state, await says(reels, id)], ['ready', 'And then the rest of it.']);
+    });
   });
 
   it('is given in the voice it was kept in to everyone who joined a reading that went', async () => {

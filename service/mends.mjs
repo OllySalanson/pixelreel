@@ -1,0 +1,95 @@
+// Lines put right in reels kept ready (saved.mjs), each by the exact words it is said in place of. What is kept in the store is
+// never changed, as every reel handed out so far plays from it, in its own voice and words: a reel handed out from now on is said
+// as it is here, read once by each voice as anybody first asks for it in that voice, and that reading kept (Saved.hand).
+// A line with a caption and no `say` has only the words under its picture put right, which nobody has to read: those are right in every reel.
+// Each fact was looked up before it was changed. A reel made again (npm run ready -- make) is in its writer's new words, so its
+// lines here do nothing then, and may go.
+import { createHash } from 'node:crypto';
+import { leftBehind, withLine } from '../src/line.js';
+
+export const MENDS = [
+  // what actually is a hiccup
+  { was: 'Fizzy drinks, laughing, or a sudden chill can set it off too. Usually the irritation fades, so the hiccups stop by themselves.',
+    caption: 'Fizz, laughter or a chill can set it off.' },
+
+  // how do you open a stuck jar: no air leaves a shut jar; what is left in it pushes less, and the air outside does the rest
+  { was: 'As food cools, air inside shrinks, leaving lower pressure than outside. That outside air presses the lid down tight.',
+    caption: 'As the food cools, outside air presses the lid tight.' },
+
+  // how do touchscreens feel your finger: glass lets no charge through, and a finger is felt by its pull on the charge beneath
+  { was: 'Your body carries electricity easily, unlike dry air, so it offers charge an easier way out. It inches closer.',
+    say: 'Your body carries electricity easily, unlike dry air. So as your finger comes close, the charge under the glass feels its pull.',
+    caption: 'The charge feels your finger coming.' },
+  { was: 'On touching, a little charge flows into your finger, like a crowd edging through one open door. That spot dips slightly.',
+    say: 'Touch the glass, and your finger pulls hardest, straight through it, like a magnet through paper. The charge at that spot dips slightly.',
+    caption: 'Your finger pulls on the charge through the glass.' },
+  { was: "That's why thick gloves fail, blocking your charge from the glass. A special stylus lets a little through instead.",
+    say: "Thick gloves don't work, because they hold your finger too far away to pull on the charge. A special stylus pulls just as a finger does.",
+    caption: 'Thick gloves hold your finger too far away.' },
+  { was: 'So every tap borrows a tiny charge through you at one spot. The screen simply reports where it went.',
+    say: 'So every tap pulls on a tiny charge at one spot. The screen simply reports where that was.',
+    caption: 'Every tap pulls on a tiny charge at one spot.' },
+
+  // how does a QR code still work when torn: a third is what the toughest can lose, not what they carry over
+  { was: 'Some QR codes carry more spares than others, up to about a third extra. Those tougher ones survive a bigger tear, but look more crowded.',
+    say: 'Some QR codes carry more spares than others. The toughest can lose nearly a third of their pattern and still work, but they look more crowded.' },
+  { was: "But a tear can still beat it if too much data is gone. Rip off a corner block or half the square, and there's nothing left to rebuild from.",
+    say: 'But a tear can still beat the spares if too much is gone. Rip off half the square and a big corner goes too, leaving too little to rebuild from.' },
+
+  // what does a candle flame actually burn: its soot glows yellow, and a breath carries the vapour off
+  { was: 'The yellow glow mostly comes from tiny soot heated white-hot in the flame. Cover it, and that vapour escapes as smoke.',
+    say: 'The yellow glow mostly comes from tiny specks of soot, so hot that they shine. Snuff out the flame, and the last vapour drifts off as smoke.' },
+  { was: 'Blowing it out cuts off the vapour, so the flame dies and the wick smoulders. Relight it, and melted wax starts the flow again.',
+    say: 'Blowing sweeps the hot vapour away, so the flame dies and the wick smoulders. Relight it, and the heat gets the wax flowing again.',
+    caption: 'Blowing sweeps the vapour away, so the flame dies.' },
+
+  // why do bananas ripen everything near them: most of the gas comes as they start to ripen, and an avocado gets softer, not sweeter
+  { was: 'Bananas give off ethylene, a gas that tells nearby fruit to ripen. Riper bananas make even more of it.',
+    say: 'Bananas give off ethylene, a gas that tells nearby fruit to ripen. They make much more once they start ripening themselves.' },
+  { was: 'Apples, avocados and tomatoes listen out for that same gas. When it reaches them, they start softening and sweetening too.',
+    say: 'Apples, avocados and tomatoes listen out for that same gas. When it reaches them, they start softening and ripening too.' },
+
+  // why do flamingos stand on one leg: nothing locks; the bird's weight, above its bent knee, holds the leg as it is
+  { was: "It looks unsteady, but a flamingo's knee joints lock quite neatly. So standing on one straight leg is surprisingly stable.",
+    say: "It looks unsteady, but the flamingo's own weight settles its hip and knee in place. So standing on one leg takes hardly any effort.",
+    caption: 'Its own weight holds that one leg steady.' },
+
+  // why don't spiders stick to their own webs: the sticky spiral goes round the dry spokes, and glue does touch a leg, but slides off
+  { was: "Spiders don't stick because they mostly walk on the dry frame threads, not the sticky catching spiral in the middle.",
+    say: "Spiders don't stick because they mostly walk on the dry spokes of the web, not the sticky spiral wound round them." },
+  { was: 'Even crossing the sticky spiral, it steps between the glue droplets. Its raised, hairy legs touch as little as possible, so it slips free.',
+    say: 'If it must cross the sticky spiral, its hairy legs touch as little as possible. Any glue they meet slides to the hair tips and slips off.',
+    caption: 'On the sticky spiral, its hairy legs barely touch the glue.' }
+];
+
+const saidIn = (scene) => String(scene?.say ?? scene?.caption ?? '').trim();
+
+/** What puts lines right as `list` says. */
+export function mends(list = MENDS) {
+  const by = new Map(list.map((one) => [one.was, one]));
+  /** `raw` with each scene `to` gives another for, or `raw` itself where it gives none. */
+  const each = (raw, to) => {
+    let any = false;
+    const scenes = (Array.isArray(raw?.scenes) ? raw.scenes : []).map((scene) => {
+      const mend = by.get(saidIn(scene)), now = mend && to(scene, mend);
+      if (now) any = true;
+      return now || scene;
+    });
+    return any ? { ...raw, scenes } : raw;
+  };
+  return {
+    /** What `line` is now: itself, but where it is put right. */
+    now: (line) => by.get(line)?.say ?? line,
+    /** reel.json `raw` with the words put right that nobody has to read. */
+    captioned: (raw) => each(raw, (scene, { say, caption }) => (say === undefined && scene.caption !== caption ? { ...scene, caption } : null)),
+    /** reel.json `raw` as it is to be read afresh, each line put right and what the scene shows following it; `raw` itself where none is. */
+    respoken: (raw) => each(raw, (scene, { say, caption }) => (say === undefined ? null : { ...withLine(scene, say).scene, caption: caption ?? scene.caption })),
+    /** What reel.json `raw`, as it was, is known to have taught (`taught`), or null where that is what a line put right said before. */
+    taught: (raw, taught) => (taught && (raw.scenes ?? []).some((scene) => { const say = by.get(saidIn(scene))?.say; return say && leftBehind(taught, saidIn(scene), say); }) ? null : taught),
+    /** A mark of the lines put right in `raw`, for a reading of it to be kept under: '' where none is. */
+    mark: (raw) => {
+      const lines = (raw?.scenes ?? []).map((scene) => by.get(saidIn(scene))).filter((one) => one?.say !== undefined);
+      return lines.length ? `-${createHash('sha256').update(JSON.stringify(lines.map(({ say, caption = null }) => [say, caption]))).digest('hex').slice(0, 8)}` : '';
+    }
+  };
+}

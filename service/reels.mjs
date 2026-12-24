@@ -29,6 +29,7 @@ import { LIMITS, limitProblems, peterMs, reelMs, slipProblems } from './limits.m
 import { SPEECHIFY_CENTS } from './money.mjs';
 import { captionOf, LineError, NOT_NOW, TURNED_AWAY } from './line.mjs';
 import { drawnAnswers } from './answers.mjs';
+import { mends } from './mends.mjs';
 import { pacePicture, paceReel, unpacedPicture } from './pacing.mjs';
 import { DAYBOOK, dayOf, entryOf, gapsOf, madeOf, plainName } from './daybook.mjs';
 import { repeats } from './depth.mjs';
@@ -536,11 +537,11 @@ export class Reels {
    *   story wound back on to its reel (isPlayful in next.mjs): none may, unless this says so
    * @param {string} [options.pictures]   'stage', or 'cards' to take only the cards, as before the stage (PIXELREEL_PICTURES; PICTURE_MODES in mcp.mjs)
    */
-  constructor({ store, record = recordWith(), video = videoWith(), picture = drawPicture, now = () => Date.now(), maxQueue = 20, languages = [], narrators = [], usual = 'peter', pictures = 'stage', critic = null, facts = null, lines = null, bank = null, drawer = null, swapper = null, matcher = null, picker = null, wanted = null, wait = waitFor, videoAfterVoice = true, answers = drawnAnswers(), momentOf = null, atOnce = {}, playful = async () => false, spend = () => {}, ended = () => {}, booked = () => {}, failed = () => {}, during = asItIs, log = () => {} }) {
+  constructor({ store, record = recordWith(), video = videoWith(), picture = drawPicture, now = () => Date.now(), maxQueue = 20, languages = [], narrators = [], usual = 'peter', pictures = 'stage', critic = null, facts = null, lines = null, bank = null, drawer = null, swapper = null, matcher = null, picker = null, wanted = null, wait = waitFor, videoAfterVoice = true, answers = drawnAnswers(), mended = mends(), momentOf = null, atOnce = {}, playful = async () => false, spend = () => {}, ended = () => {}, booked = () => {}, failed = () => {}, during = asItIs, log = () => {} }) {
     // `spend(cents, { reel })` is told what a reel's voice cost, where Speechify read it, and `ended(id)` when a reel is
     // ready, has failed or is deleted: the front door's money counts them (money.mjs), where it is on. `booked(entry)` is told of each reel
     // made, as its line in the day book has it, and `failed(why, status)` of each that failed ('voice' or 'writing'), for the site's owner (owner.mjs)
-    Object.assign(this, { store, record, video, picture, now, maxQueue, languages, narrators, usual: narrators.includes(usual) ? usual : 'peter', pictures, critic, facts, lines, bank, drawer, swapper, matcher, picker, wait, videoAfterVoice, answers, momentOf, atOnce: { ...AT_ONCE, ...atOnce }, playful, spend, ended, booked, failed, log, during });
+    Object.assign(this, { store, record, video, picture, now, maxQueue, languages, narrators, usual: narrators.includes(usual) ? usual : 'peter', pictures, critic, facts, lines, bank, drawer, swapper, matcher, picker, wait, videoAfterVoice, answers, mended, momentOf, atOnce: { ...AT_ONCE, ...atOnce }, playful, spend, ended, booked, failed, log, during });
     this.wanted = wanted ?? wantedList(store, { now, log });
     this.private = new Set();   // those about somebody's own trouble, of which nothing is said in any list: hushed(), noted()
     this.judged = new Map();   // and those asked about as they were watched, each with its asking: judgeLate()
@@ -926,8 +927,9 @@ export class Reels {
    * `own` is what its maker's plan gives it, as for begin().
    * With `alongside`, the same scenes are being read by that reader for another reel already: this one is not lined up to be
    * read, costs nothing and keeps nobody out, and is given that reading as it comes (follow()).
+   * With `words`, the copy's reel.json with lines of it put right (mends.mjs), it is that that is read, and is its own.
    */
-  async adopt(from, of, { notes = null, owned = false, kept = null, made = null, reader = null, spare = false, alongside = false, own = null } = {}) {
+  async adopt(from, of, { notes = null, owned = false, kept = null, made = null, reader = null, spare = false, alongside = false, words = null, own = null } = {}) {
     if (reader && !alongside) this.mayWait(reader, own?.first === true);
     const there = (await this.store.list(from)).map((key) => key.slice(from.length + 1));
     if (!there.includes('reel.json') || !there.includes('audio/manifest.json')) return null;
@@ -937,7 +939,7 @@ export class Reels {
     try {
       const [reel, manifest] = await Promise.all([this.store.get(`${from}/reel.json`), reader ? null : this.store.get(`${from}/audio/manifest.json`)]);
       if (!reel || (!reader && !manifest)) throw new Error('part of it has gone');   // the copy was being taken away: nothing of it is handed out
-      raw = JSON.parse(reel);
+      raw = words ?? JSON.parse(reel);
       if (manifest) who = readerOf(JSON.parse(manifest));
       // kept for good from now on, as this reel is played from it
       if (!there.includes(HANDED)) await this.store.put(`${from}/${HANDED}`, JSON.stringify({ since: new Date(this.now()).toISOString() }));
@@ -947,7 +949,8 @@ export class Reels {
     }
     await this.#theirs(status, own);
     const played = await this.#playedFrom(from, raw, there.includes('video.mp4'), Boolean(status.end));
-    status.copy = { from, voice: !reader, ...played.copy };
+    status.copy = { from, voice: !reader, ...played.copy, ...(words ? { card: false } : {}) };
+    if (words) await this.put(id, 'reel.json', JSON.stringify(words));
     if (!reader && played.filmed) status.video = 'ready';
     else if (!reader && this.videoAfterVoice) status.video = 'queued';   // kept before its video was made (Saved.later): this one has its own
     if (who !== 'peter') status.narrator = who;   // so that the reel after it is read by them too
@@ -1475,11 +1478,12 @@ export class Reels {
    * The reel.json a reel was made from, parsed, or null. A slip in where the things of its stages stand is mended as it is read
    * (laidOut), as one written now is mended when it is written: a reel made before the service mended them, or before the
    * player held a stage to a rule it holds now, plays where it can, its page, picture and video alike, and nothing is written.
-   * It shows too the pictures it was made wanting that the bank has since (shown()), and each scene in the weather it is about (inWeather()).
+   * It shows too the pictures it was made wanting that the bank has since (shown()), and each scene in the weather it is about (inWeather());
+   * and words under a picture that were put right since are right in it (mends.mjs).
    */
   async written(id) {
     const bytes = await this.file(id, 'reel.json');
-    return bytes ? laidOut(this.inWeather(id, await this.shown(id, JSON.parse(bytes)))).raw : null;
+    return bytes ? laidOut(this.inWeather(id, await this.shown(id, this.mended.captioned(JSON.parse(bytes))))).raw : null;
   }
 
   /** The mark of the drawn answers that reel.json `raw` is watched with (answers.mjs), or null where it has none. */

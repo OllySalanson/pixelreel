@@ -6,11 +6,11 @@ export const says = [
   'A flamingo\'s legs are bare, with no warm feathers on them. So heat leaves through those legs much faster than through its body.',
   'With both legs in the water, even more heat would be lost. Tucking one leg into its warm feathers cuts that loss in half.',
   'Think of standing in a cold puddle with your bare feet in it. Pulling one foot out lets it warm up under your coat.',
-  'It looks unsteady, but a flamingo\'s knee joints lock quite neatly. So standing on one straight leg is surprisingly stable.',
+  "It looks unsteady, but the flamingo's own weight settles its hip and knee in place. So standing on one leg takes hardly any effort.",
   'The tucked leg rests and warms up under the feathers. Flamingos swap legs now and then, sharing the work and the chill.',
   'Next time you see a flock at dawn, look for the swapped legs. That steady swapping is the clue they are saving heat.'
 ];
-export const seconds = [6.9, 6.9, 6.9, 6.4, 7.5, 6.8, 6.7];
+export const seconds = [6.9, 6.9, 6.9, 6.4, 8.1, 6.8, 6.7];
 
 export function draw(scene, t, px) {
   const K = "#1a1a24";

@@ -9079,6 +9079,14 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | --- |
 | ![Ten pairs of pictures. Before, in each: a few small things standing side by side, such as a gold figure, a hand and a phone. Now: a face looking up at a star whose light is bent by warm and cold air; somebody with a hand to their head behind a desk buried in paper, a key in the middle; two pink bacteria filling a bubble with gas; a spoon tapping a jar's bent lid while air slips in under it; a gloved hand holding a stolen 1234 that opens lock after lock; a bee cut away, nectar running from the flower to a stomach of its own; somebody cut away, the muscle under the lungs pulled down as the hic comes out; a finger on a screen that is cut open, the charge under it gathered up; one candle smoking and the other lit again by a match; and three germs pulling faces at sour honey](log/v438-ten-drawn-answers.jpg) |
 
+- **Fifteen lines in eight of them are put right.** A check of the drawings against the words had questioned the words. Each was looked up, and those that
+  were wrong now say what is so: no air leaves a jar as it cools, the air outside presses its lid; no charge goes through the glass of a phone, your finger
+  pulls on it from outside; a flamingo's knee does not lock, its own weight holds the leg; the toughest QR code can lose nearly a third of its pattern, which is
+  not how many spares it carries; the soot in a candle flame glows yellow, not white; an avocado softens but does not sweeten; and a spider does touch
+  its glue, which slides off the hairs of its legs. "Fiz" is "Fizz".
+- They are said as well as written. Whoever presses one next has it read afresh, once for each voice, and it is there at once for the next. A reel somebody has
+  already keeps the voice and the words it had (docs/service.md, "A line put right").
+
 ### Version 439
 
 - **Nine more of the questions kept ready have drawn answers**: toothpaste and orange juice, noise-cancelling, printing money, shaken cola, tickling
