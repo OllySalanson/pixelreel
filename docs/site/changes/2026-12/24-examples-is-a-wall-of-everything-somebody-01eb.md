@@ -10,7 +10,9 @@
 - **The films play where they hang.** The popcorn pops once as the page opens. Each big one after it plays once as it comes to the middle of the
   screen, and whatever is pointed at goes round and round. A phone has 22 KB of films to begin with, and the rest only as somebody goes
   down the page. With movement held still, or a phone told to save data, nothing plays.
-- **A press plays the reel,** as a press on the home page does, and Back from it is the wall again, where it was left.
+- **A press is one move, not three pages.** What was pressed fills the screen from edge to edge in the dark, its question under it, until its
+  reel is there and begins. The way there goes through the home page, which used to flash by with its big words and its letter. Back from the reel is
+  the wall again, where it was left.
 - **The wall is always full.** It takes questions three at a time, so that the last row is never short at 4, 6 or 8 across. One or two over wait
   for the next.
 - **A link to it shows the wall,** not the picture every other page has.

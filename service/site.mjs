@@ -92,6 +92,7 @@ export const WATCH = [...[EXPLAINER, ...EXAMPLES, ...HARD].map((reel) => reel.na
  * look for a link to it, and each of these said "Nothing on this channel" (24 Dec 2026). Only where that page is there.
  */
 const GUESSED = Object.assign(Object.create(null), {
+  '/example': '/examples', '/gallery': '/examples',
   '/faq': '/how#questions', '/faqs': '/how#questions', '/help': '/how#questions', '/questions': '/how#questions', '/support': '/how#ask', '/contact': '/how#ask', '/contact-us': '/how#ask', '/email': '/how#ask',
   '/about': '/how', '/about-us': '/how', '/how-it-works': '/how', '/new': '/#make', '/create': '/#make',
   '/pricing': '/plans', '/price': '/plans', '/prices': '/plans', '/upgrade': '/plans', '/login': '/you', '/log-in': '/you', '/signin': '/you', '/sign-in': '/you', '/signup': '/you', '/sign-up': '/you', '/account': '/you', '/my-account': '/you',

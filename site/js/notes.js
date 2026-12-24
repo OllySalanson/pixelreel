@@ -1633,8 +1633,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       addEventListener('pagehide', () => over(left), { once: true });
       location[offWall ? 'replace' : 'assign'](answer.watch);
     } catch (err) {
-      offWay();
       tellPage('boxunmade', err);
+      offWay();
       if (err?.name === 'AbortError') {   // its X was pressed, which says so
         busy = false;
         const told = says.textContent;

@@ -39,7 +39,7 @@ describe('an address somebody guessed', () => {
 
   it('goes to the page that has what they are after, at the part that does', () => {
     const on = { ...door, till };
-    for (const [typed, meant] of [['/faq', '/how#questions'], ['/help', '/how#questions'], ['/contact', '/how#ask'], ['/Pricing', '/plans'], ['/login/', '/you'], ['/tos', '/terms'], ['/press-kit', '/press'], ['/android', '/app'], ['/delete-account', '/account/delete'], ['/examples', '/#examples']]) {
+    for (const [typed, meant] of [['/faq', '/how#questions'], ['/help', '/how#questions'], ['/contact', '/how#ask'], ['/Pricing', '/plans'], ['/login/', '/you'], ['/tos', '/terms'], ['/press-kit', '/press'], ['/android', '/app'], ['/delete-account', '/account/delete'], ['/Example', '/examples'], ['/Examples/', '/examples'], ['/gallery', '/examples']]) {
       assert.equal(addressMeant(typed, () => false, on), meant, typed);
       const { part, html } = pageOf(meant, on);
       if (part) assert.ok(html.includes(`id="${part}"`), `${meant} is there`);
