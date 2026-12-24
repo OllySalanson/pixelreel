@@ -425,7 +425,12 @@ describe('the box', () => {
     for (const path of ['../site/js/notes.js', '../site/js/boot.js', '../site/js/watch.js', '../site/js/given.js']) {
       assert.doesNotMatch(read(path), /effort|EFFORT|pixelreel-draw|dataset\.draw|mynotes-draw/, path);
     }
-    assert.match(read('../site/js/notes.js'), /: noteRequest\(id, notes, \{ first, storage, data \}\);\n[\s\S]{0,800}?\n\s+const \{ res, answer \} = await throughDoor\(\(headers\) => send\(\{ method: 'POST', headers: \{ 'content-type': 'application\/json', \.\.\.placeHeaders\(\), \.\.\.headers \}, body \}\), \{ check, kept: Boolean\(picked\(\)\), asked, wanted \}\);/);
+    assert.match(read('../site/js/notes.js'), /: noteRequest\(id, notes, \{ first, storage, data \}\);\n[\s\S]{0,1000}?\n\s+const \{ res, answer \} = await throughDoor\(\(headers\) => send\(\{ method: 'POST', headers: \{ 'content-type': 'application\/json', \.\.\.placeHeaders\(\), \.\.\.owned, \.\.\.headers \}, body \}\), \{ check, kept: Boolean\(picked\(\)\), asked, wanted \}\);/);
+  });
+
+  it('brings the reel\'s key with a question about it, so that its writer may be told what was typed for it, and none with a first reel', () => {
+    const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
+    assert.match(notes, /\n {6}const owned = asked\.next \? keyHeaders\(asked\.next\) : \{\};/, 'of the reel it follows, which on the home page is not the box\'s own');
   });
 
   it('hears what is said through the browser\'s own speech recognition, but not in Brave, where it never works', () => {
