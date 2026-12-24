@@ -23,6 +23,9 @@ const WAYS = {
   both: () => {
     const [, then] = document.querySelectorAll('#just-paid-has li'); then.lastElementChild.textContent = 'unless you stop';
     document.getElementById('just-paid-next').textContent = 'It is £1 a month for 10 fresh reels. These last until 24\u00a0January.';
+    then.lastElementChild.style.textWrap = 'balance';
+    for (const n of document.querySelector('#just-paid p:not(li p)').childNodes) if (n.nodeType === 3) n.data = n.data.replace('is on its way by email', 'comes by email');
+    console.log(document.getElementById('just-paid-next').parentElement.innerText);
   }
 };
 const told = (err) => console.log(`STOPPED ${err.message.slice(0, 200)}`);
