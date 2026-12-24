@@ -5,9 +5,12 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { bustOf } from '../src/busts.js';
 import { reelFromData } from '../src/format.js';
-import { FIGURE, calmPicture, graveScenes, moods, mourned, namesOf, nobodyIn, tidySaid } from '../src/grave.js';
+import { FIGURE, QUIET, calmPicture, graveScenes, moods, mourned, namesOf, nobodyIn, stillKept, tidySaid } from '../src/grave.js';
+import { ICONS } from '../src/icons.js';
 import { createKit } from '../src/kit.js';
+import { THINGS } from '../src/library.js';
 import { SKINS } from '../src/pictures.js';
+import { createBank, STAND_IN } from '../service/bank.mjs';
 import { fakeContext } from './fake-canvas.js';
 
 const FORMAT = 'pixelreel/1';
@@ -56,6 +59,16 @@ describe('a grave subject', () => {
     assert.ok(drawn(HOLOCAUST, 1).colours.has(FIGURE), 'a grey figure');
     assert.ok(drawn(HOLOCAUST, 1).words.includes('Hitler'), 'with his name');
     assert.deepEqual(drawn(HOLOCAUST, 2).words, ['Taken away', 'Death camp'], 'no train through sunny hills: the words alone');
+  });
+
+  it('has the words alone for a map or a wreath nobody has a picture of, never an empty white card', () => {
+    const aberfan = { ...reel('What happened at Aberfan?', scene('Aberfan', 'In 1966 a coal tip slid onto a school at Aberfan, and 144 people were killed.', stage([{ id: 'map', is: 'map-of-wales', spot: 'left', label: 'South Wales' }, { id: 'c', is: 'person', spot: 'right', label: '144 people' }]))), drawings: { 'map-of-wales': STAND_IN } };
+    const seen = drawn(aberfan, 0), drawnMap = drawn({ ...aberfan, drawings: { 'map-of-wales': { rows: ['.kkkk.', 'kggggk', '.kggk.', '..kk..'] } } }, 0);
+    assert.deepEqual(graveScenes(aberfan), [true]);
+    assert.deepEqual(seen.words, ['South Wales', '144 people']);
+    const nothing = drawn({ ...aberfan, scenes: [{ ...aberfan.scenes[0], picture: { ...aberfan.scenes[0].picture, things: [{ ...aberfan.scenes[0].picture.things[0], is: 'bus' }, aberfan.scenes[0].picture.things[1]] } }] }, 0);
+    assert.equal(seen.all, nothing.all, 'as a bus is: its words and no more');
+    assert.notEqual(drawnMap.all, nothing.all, 'a map that is drawn is shown');
   });
 
   it('keeps every word that is said', () => {
@@ -266,6 +279,29 @@ describe('the Prophet Muhammad', () => {
   it('is told from anybody else of that name', () => {
     assert.deepEqual(graveScenes(reel('Who was Muhammad Ali?', scene('One', 'Muhammad Ali was a boxer.'), scene('Two', 'He changed his name when he joined the Nation of Islam.'))), [false, false]);
     assert.deepEqual(graveScenes(reel('A birthday', scene('One', 'Mohammed is six today.'))), [false]);
+  });
+});
+
+describe('the still things of a dark scene', () => {
+  it('have a place in them for every faith, and only things there is a picture of', () => {
+    for (const each of [['star-of-david', 'synagogue', 'torah-scroll'], ['crucifix', 'church', 'bible'], ['crescent-and-star', 'mosque', 'quran'], ['hindu-temple'], ['gurdwara'], ['pagoda']]) for (const name of each) assert.ok(QUIET.has(name), name);
+    const bank = createBank();
+    for (const name of QUIET) assert.ok(name === 'candle' || Object.hasOwn(THINGS, name) || Object.hasOwn(ICONS, name) || bank.find(name)?.name === name, `${name} is drawn`);
+  });
+
+  it('are given back where a later look at the pictures lost one', () => {
+    const said = 'Thousands of people were murdered in the war.', drawing = { rows: ['kkkkkk', 'kwwwwk', 'kwwwwk', 'kwwwwk', 'kwwwwk', 'kkkkkk'] };
+    const before = { ...reel('The massacre', scene('One', said, stage([{ id: 'a', is: 'gate', label: 'No way back' }, { id: 'b', is: 'person', label: 'Refugee' }])), scene('Two', said, stage([{ id: 'c', is: 'candle', label: 'Remembered' }]))), drawings: { gate: drawing } };
+    const changed = (...things) => { const after = structuredClone(before); after.scenes[0].picture.things = things; delete after.drawings; return after; }, person = before.scenes[0].picture.things[1];
+    const back = stillKept(before, changed({ id: 'a', is: 'bus', label: 'No way back' }, person));
+    assert.deepEqual([back.scenes[0].picture, back.drawings], [before.scenes[0].picture, before.drawings], 'with its drawing');
+    assert.deepEqual(stillKept(before, changed(before.scenes[0].picture.things[0], person, { id: 'x', is: 'bus', label: 'Bus' })).scenes[0].picture, before.scenes[0].picture, 'nor are bare words added');
+    const house = changed({ id: 'a', is: 'house', label: 'Home' }, person);
+    assert.equal(stillKept(before, house), house, 'another still thing is as good');
+    assert.equal(stillKept(before, before), before);
+    const bright = { ...before, title: 'A gate', scenes: [scene('One', 'Here is a gate.', stage([{ id: 'a', is: 'gate' }]))] }, bus = structuredClone(bright);
+    bus.scenes[0].picture.things[0].is = 'bus';
+    assert.equal(stillKept(bright, bus), bus, 'and any other reel is no business of this');
   });
 });
 

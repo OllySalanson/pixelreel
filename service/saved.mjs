@@ -227,7 +227,7 @@ export class Saved {
     this.unwritten = new Map();   // and those the file of them (INDEX) is yet to be told of: key to entry, or null (note())
     this.noting = null;       // the file being written, the last change after the others (note())
     this.meant = new Map();   // a question, tidied, that was found to mean the same as a kept one: that one's key
-    this.offers = new Map();  // the things to try kept for each place, as last read: { at, list } (offered())
+    this.offers = new Map();  // the things to try kept for each place, as last read: { at, list, kept } (offered(), lengths())
   }
 
   /**
@@ -806,21 +806,29 @@ export class Saved {
     const at = this.now(), memo = this.offers.get(place);
     if (memo && at - memo.at < OFFERED_MS) return memo.list;
     if (this.offers.size >= 300) this.offers.clear();   // one for each place there is, at most
-    const list = readEach(this.examples, async (question) => ((await this.offering(question, place)) ? question : null))
+    const kept = readEach(this.examples, async (question) => { const entry = await this.offering(question, place); return entry ? [question, entry.seconds] : null; })
       .then((all) => all.filter(Boolean))
       .catch((err) => {
         this.log(`saved: the things to try that are kept could not be read: ${err.stack ?? err}`);
         this.offers.delete(place);
         return null;
       });
-    this.offers.set(place, { at, list });
+    const list = kept.then((all) => all?.map(([question]) => question) ?? null);
+    this.offers.set(place, { at, list, kept });
     return list;
   }
 
-  /** True if a thing to try, `question`, is kept for `place` (offered()): as found() would look, the reel itself aside. */
+  /** How long each of those is, in seconds, by its question (a Map), as its picture on the examples' wall says; null if they could not be read. */
+  async lengths(place = null) {
+    await this.offered(place);
+    const all = await this.offers.get(place)?.kept;
+    return all ? new Map(all) : null;
+  }
+
+  /** What is kept of a thing to try, `question`, for `place` (offered()), or null: as found() would look, the reel itself aside. */
   async offering(question, place) {
     const entries = await Promise.all([...new Set([place, UK, EVERYWHERE])].map((where) => this.kept(question, where)));
-    return entries.some((entry) => entry && isFor(entry, place, question) && !this.faultOf(entry));
+    return entries.find((entry) => entry && isFor(entry, place, question) && !this.faultOf(entry)) ?? null;
   }
 
   /**

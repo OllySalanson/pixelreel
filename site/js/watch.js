@@ -16,10 +16,11 @@ import { currentPlace, placeHeaders } from './place.js';
 import { saidIn, sayIn } from './says.js';
 import { asker } from './older.js';
 import { deviceStorage, tabStorage } from './stored.js';
-import { noteUrgent, sayUrgent, urgentOf } from './urgent.js';
+import { grownOf, noteUrgent, sayUrgent, urgentOf } from './urgent.js';
 import { refusalSays } from './given.js';
 import { startWebsite } from './website.js';
 import { startLines } from './line.js';
+import { startSlips } from './slip.js';
 import { BOW_LASTS, castOf, paintBow, reelieHome } from './bow.js';
 import { windUpThen } from './windup.js';
 import { askFirst } from './guess.js';
@@ -244,7 +245,8 @@ export function startWatching() {
   const above = document.getElementById('watch-urgent'), maybe = document.getElementById('watch-maybe'), own999 = callsNow(urgent);
   const promised = urgent === PROMISED || (!urgent && promiseOnly(said));   // a school's letter that promises nobody will be left out: the tab says, as `said` is not all of it
   const rule = promised ? 'child' : urgent?.startsWith('own-') ? urgent.slice(4) : urgent === 'harm' ? 'die' : own999 ? null : troubleIn(said);
-  const grown = grownUpTells(said);   // a teacher or a grandparent who tells of a child, by their own words in this tab: who to ring is for them
+  // a teacher or a grandparent who tells of a child: who to ring is for them. By their own words, and as the tab was told, as those are let go of once there is something to play
+  const grown = grownOf(tabStorage(), id) || grownUpTells(said);
   if (urgent?.startsWith('own-')) urgent = null;
   const moment = new Moment({ said, rule, urgent: own999, playful: 'playful' in holder.dataset, promised });
   // its end says whose it is, as the home page's reel ends "That is Pixel Reel." (round 57: at the end of the first reel Jo made, nothing said it was
@@ -852,7 +854,7 @@ export function startWatching() {
         rememberMine(mine, answer);
         keepLast(answer);
         try { keepHelp(sessionStorage, answer.id, answer.help); } catch { /* a browser that keeps nothing */ }
-        try { noteUrgent(sessionStorage, answer.id, urgent ?? (moment.urgent ? 'danger' : moment.trouble ? `own-${moment.trouble}` : null)); } catch { /* a browser that keeps nothing */ }   // the same thing asked, made simpler or shorter
+        try { noteUrgent(sessionStorage, answer.id, urgent ?? (moment.urgent ? 'danger' : moment.trouble ? `own-${moment.trouble}` : null), { grown }); } catch { /* a browser that keeps nothing */ }   // the same thing asked, made simpler or shorter
         await count('make_step', { step: 'reel_begun', from: 'again', how: button.dataset.remake });
         if (joining) sayJoined(answer.id);
         try { askToPlay(sessionStorage, answer.id); } catch { /* it waits for Play */ }   // pressed to see it: it plays as it comes
@@ -1013,6 +1015,7 @@ export function startWatching() {
   });
   root.addEventListener('reelline', (e) => { if (e.detail.changes) changes = e.detail.changes; });
 
+  const slips = own?.key ? startSlips({ player, id }) : null;   // for whoever made it of a letter they were sent: where the letter says each thing
   let news = { state: '', since: 0 };   // what the service last said of it, and since when
   const inquire = asker();
   async function look() {
@@ -1022,6 +1025,7 @@ export function startWatching() {
     } catch {
       play = { state: 'unreachable' };
     }
+    slips?.take(play.slips);
     if (play.pictures?.scenes) { scenes = play.pictures; draws = drawersOf(scenes, moment.plays ? youAs(readYou(deviceStorage())) : null); }
     if (play.pictures?.things) things = thingsOf(play.pictures);
     if (play.pictures?.mark) seen = play.pictures.mark;

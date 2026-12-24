@@ -22,6 +22,7 @@ import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { PALETTE } from '../src/palette.js';
 import { BANK_DIR, readPictures } from '../service/bank.mjs';
 import { bankFaults, listNames, readTray, take } from './bank.mjs';
+import { EMBLEMS, withEmblem } from './flag-emblems.mjs';
 
 /** The group of the bank the flags are in. */
 export const FLAG_GROUP = 'country-flags';
@@ -281,7 +282,8 @@ export const SIMPLER = {
   // the five blue stars on the white
   hn: (field) => dotted(field, '#0d3b99', [[6, 6], [12, 6], [6, 8], [12, 8], [9, 7]]),
   // the star of David, its lines too thin for any pixel to be mostly line: it came out as crumbs
-  il: (field) => laid(field, '#0038b8', 6, 4, ['...##...', '########', '.#....#.', '..#..#..', '.#....#.', '########', '...##...'])
+  il: (field) => laid(field, '#0038b8', 6, 4, ['...##...', '########', '.#....#.', '..#..#..', '.#....#.', '########', '...##...']),
+  ...Object.fromEntries(Object.entries(EMBLEMS).map(([code, emblem]) => [code, (field) => withEmblem(field, emblem)]))
 };
 
 const require = createRequire(import.meta.url);
@@ -290,7 +292,7 @@ const require = createRequire(import.meta.url);
 const flagsDir = () => join(dirname(require.resolve('flag-icons/package.json')), 'flags', '4x3');
 
 /** The colours a flag's picture is drawn in, from the picture itself: every #rgb, #rrggbb and colour's name in it, and black, which a shape with no fill is. */
-function coloursOf(svg) {
+export function coloursOf(svg) {
   const found = new Set(['#000000']);
   for (const [, hex] of svg.matchAll(/#([0-9a-f]{6}|[0-9a-f]{3})\b/gi)) {
     found.add(`#${(hex.length === 3 ? [...hex].map((c) => c + c).join('') : hex).toLowerCase()}`);

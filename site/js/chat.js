@@ -28,13 +28,6 @@ function startChat(chat) {
   // from here on what waits is out of sight but takes its room, so nothing moves as it comes (claude.css)
   ones.slice(1).forEach((one) => { one.classList.add('is-off'); one.hidden = false; });
   chat.querySelector('[data-chat-foot]').hidden = false;
-  // lower down than the first screen, as on a phone, the first answer waits to be seen before Reelie rolls over it
-  const first = chat.querySelector('.chat-reel');
-  if (first && typeof IntersectionObserver === 'function' && first.getBoundingClientRect().top > innerHeight) {
-    chat.classList.add('is-early');
-    const seen = new IntersectionObserver((all) => { if (all.some((one) => one.isIntersecting)) { chat.classList.remove('is-early'); seen.disconnect(); } }, { threshold: 0.5 });
-    seen.observe(first);
-  }
   box();
 }
 

@@ -12,7 +12,7 @@ import { REEL_FORMAT, reelFromData } from '../src/format.js';
 import { PEOPLE } from '../src/library.js';
 import { PICTURES } from '../src/pictures.js';
 import { clipLookup, ReelError } from '../src/reel.js';
-import { drawsNobody, moods, nobodyIn, realIn } from '../src/grave.js';
+import { drawsNobody, moods, nobodyIn, realIn, stillKept } from '../src/grave.js';
 import { drawingOf } from '../src/stage.js';
 import { secondsToStart, staysAhead } from './ahead.mjs';
 import { flagsNow, plainCards, weathered, wishedFor, withPicturesThatFit } from './bank.mjs';
@@ -22,10 +22,11 @@ import { laidOut, layoutInShort, roomFor, stepInWords } from './layout.mjs';
 import { DRAW } from './drawer.mjs';
 import { withWords } from './facts.mjs';
 import { helpAsked, helpKept } from './official.mjs';
-import { DANGER, filmPromise, filmTrouble, isFine, makersMoment, noSignYet, tellsOfThem, wasGiven, weighsHeavy } from './moment.mjs';
+import { DANGER, filmPromise, filmTrouble, isFine, makersMoment, noSignYet, ownPage, tellsOfThem, wasGiven, weighsHeavy } from './moment.mjs';
 import { WONT_SAYS } from './try.mjs';
 import { matchedIn } from './match.mjs';
 import { REACHES } from './reach.mjs';
+import { isLetter, quotesFor } from './slips.mjs';
 import { wantedList } from './wanted.mjs';
 import { LIMITS, limitProblems, peterMs, reelMs, slipProblems } from './limits.mjs';
 import { SPEECHIFY_CENTS } from './money.mjs';
@@ -177,6 +178,8 @@ const fromCopy = (copy, name) => typeof copy?.from === 'string' && name !== READ
 const SAYS_IT_ALL = [...FILM_FILES, ...CARDS];
 /** Beside a reel whose maker has changed a line of it: what each line changed said and showed before, and its recording, to put it back with (change()). */
 const LINES = 'lines.json';
+/** How long the words of a letter are held at the most, from when its reel is written, and once its reel is handed over ready: Reels.letter(). */
+const LETTER_MS = 30 * 60_000, HANDED_MS = 60_000;
 /** How many of them are kept: more than anybody changes at a sitting. */
 const LINES_KEPT = 60;
 /** A note as far as a reel after it is told it: NOTE_MAX letters, and "..." where it goes on; a link whole (noteFits), as a part of one leads nowhere. */
@@ -628,6 +631,7 @@ export class Reels {
     this.judging = new Map();   // what Claude is being asked this moment, by reel and by what of it ('asked' or 'made'), each with its asking: askOnce()
     this.log = (line) => log(this.hushed(line));
     this.uncounted = new Set();   // those of them that showed who to ring, and so are not counted: uncount()
+    this.letters = new Map(); // the words of a letter somebody was sent, while its reel is made and no longer: letter()
     this.papers = new Map(); // what the plain rules heard in a document each reel under way is made from: hearPaper()
     this.moments = new Map(); // what kind of moment each reel under way is, by what was asked and by its own words: judge()
     this.queue = [];          // the jobs waiting, in the order they are to be done: enqueue()
@@ -1187,7 +1191,7 @@ export class Reels {
    * the day, and the pages its search gave it, which go in its status for its page, and in place of its last caption.
    * `careful(topic)` says whether it is a careful paper's (carefulOf in writer.mjs), kept in its status as `careful` for the reels made from it.
    */
-  async write(id, given, { language = null, narrator = null, searches = 0, matched = 0, writer = null, asked = '', place = null, given: from = null, chosen = null, careful = null } = {}) {
+  async write(id, given, { language = null, narrator = null, searches = 0, matched = 0, writer = null, asked = '', place = null, given: from = null, chosen = null, careful = null, letter = null } = {}) {
     // with the stage, the things the writer wished the library had come with the reel, and are kept apart from it
     // and what it is about (TOPICS in daybook.mjs), which is not part of the reel either
     // nor "general", which is the website writer's word that nothing in the reel is anybody's own (saved.mjs): kept in its status
@@ -1252,6 +1256,7 @@ export class Reels {
     if (reelTrouble(raw)) this.private.add(id);
     Object.assign(written, momentKept(this.moments.get(id)));
     if (this.uncounted.has(id)) { written.notCounted = true; delete written.counted; }
+    this.letter(id, letter);
     this.website.set(id, { chosen, unread: Boolean(from?.unread) });
     await this.put(id, 'reel.json', JSON.stringify(raw));
     const noted = this.noted(written, raw, { how: 'website', wishes: this.pictures === 'cards' ? null : [...missing, ...Object.keys(stoodIn), ...unplaced, ...(Array.isArray(wishes) ? wishes : [])], topic, searches, kept: matched ? { cents: matched } : null, writer });
@@ -1407,13 +1412,38 @@ export class Reels {
   /**
    * Hears the `words` of a document that reel `id` is being made from (a Word document's, or a PDF's once its writer has read it) by the plain rules, as the box hears a paste
    * before it is sent: "my dad hits me", typed at the foot of a school's letter and sent as a file, was told to nobody but Claude, who may be away, or see only the letter (24 Dec 2026).
-   * What is heard is told to its maker as what was asked, whatever is typed beside it, and to nobody who is sent it. Asks nothing of Claude, so it costs nothing. Never throws.
+   * What is heard is told to its maker as what was asked, whatever is typed beside it, and to nobody who is sent it. Where the rules hear nothing in a page of somebody's own that Claude has not been shown
+   * (`unread`: a PDF's, as a Word document's words go to it with what was typed), it is asked, once: the rules hear half of what is only hinted at. `free` as in judge(). Never throws.
    */
-  hearPaper(id, words) {
-    const kind = troubleIn(words);
-    if (!kind || kind === 'talk' || promiseOnly(words)) return Promise.resolve();
-    this.papers.set(id, kind);
-    return this.tellMoment(id, 'asked', this.moments.get(id)?.asked ?? null).catch(() => {});
+  async hearPaper(id, words, { unread = false, free = false } = {}) {
+    const rule = troubleIn(words), ask = unread && this.momentOf && ownPage(words);
+    try {
+      const kind = rule && rule !== 'talk' && !promiseOnly(words) ? rule : ask ? await this.momentOf(words, { free }) : null;
+      if (!tellsOfThem(kind)) return;
+      this.papers.set(id, kind);
+      await this.tellMoment(id, 'asked', this.moments.get(id)?.asked ?? null);
+    } catch { /* nobody is told by this, and its film is still read */ }
+  }
+
+  /**
+   * Holds `words`, a letter somebody was sent, to show beside each scene of reel `id` where the letter says it (slipsOf). Nothing of a letter is kept
+   * (the privacy page): it is held here, in no store, until a minute after its reel is handed over ready (`handed`), and never for longer than LETTER_MS.
+   */
+  letter(id, words, { handed = false } = {}) {
+    const held = this.letters.get(id);
+    if (handed ? !held || held.handed : !words) return;
+    if (!handed) this.letters.set(id, { words, scenes: null, slips: null, handed: false });
+    else held.handed = true;
+    setTimeout(() => this.letters.delete(id), handed ? HANDED_MS : LETTER_MS).unref?.();
+  }
+
+  /** Where that letter says what each of the `scenes` of reel `id` does, a slip or null for each, or null with no letter: for whoever made it alone, and never of somebody's own trouble. */
+  slipsOf(id, scenes) {
+    const held = this.private.has(id) ? null : this.letters.get(id);
+    if (!held) return null;
+    const as = JSON.stringify(scenes.map(({ title, caption, say }) => [title, caption, say]));
+    if (held.scenes !== as) Object.assign(held, { scenes: as, slips: quotesFor(scenes, held.words).map((slip) => slip && { ...slip, ...(isLetter(held.words) ? { letter: true } : {}) }) });   // asked every second or two, and put right as its facts are checked
+    return held.slips;   // none by now is said too, so that a page takes away what it had
   }
 
   /** What is known of the moment reel `status` is: { asked, made }, each what judge() was told, or undefined. */
@@ -2057,6 +2087,7 @@ export class Reels {
     await this.store.put(`${GOING}/${id}`, '1').catch((err) => { this.removed.delete(id); throw err; });
     this.writing.delete(id);
     this.beside.delete(id);
+    this.letters.delete(id);
     this.website.delete(id);
     this.ended(id);
     for (const job of this.queue.filter((each) => each.id === id)) job.end();
@@ -2610,11 +2641,13 @@ export class Reels {
           ? drawn.inTime.then(async () => {
             const written = await this.written(id);
             if (!written) return null;
-            const { raw } = this.swapper ? await this.swapper(written, { id }) : { raw: written };
+            const raw = this.swapper ? stillKept(written, (await this.swapper(written, { id })).raw) : written;   // a dark scene shows only still things
             righted = { written, looked: { raw } };
             // shown at once: whoever plays it while it is recorded has each from the next scene on (takePictures in site/js/reels.js)
             if (raw !== written) inTurn(() => (dropped ? null : keepPictures(raw)), 'put its pictures right');
-            return this.critic ? { written, looked: await this.critic(raw, { id }) } : righted;
+            if (!this.critic) return righted;
+            const looked = await this.critic(raw, { id });
+            return { written, looked: { ...looked, raw: stillKept(raw, looked.raw) } };
           }).catch((err) => { this.log(`${id}: its pictures could not be looked at: ${err.message}`); return righted; })
           : null;
         let begun;
