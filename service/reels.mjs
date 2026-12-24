@@ -1279,17 +1279,19 @@ export class Reels {
    * As a reel nobody was asked about is watched, one from before Claude was, or that it could not be asked about: asks now, by what was typed for
    * it and by what it says itself. Its page hears of it while it plays (hearAgain in watch.js). `status` may have been read before the answer was kept,
    * so what is known goes by what is to hand too (moment()). Where Claude is away still, it is asked again as the page asks, until it has answered:
-   * never while an asking is under way, and each time only after twice as long (LATE_MS), however often its page asks.
+   * never while an asking is under way, and each time only after twice as long (LATE_MS), however often its page asks. So it is where only what the reel
+   * says is known: a question typed while Claude was down was "Your reel" on its maker's list for good (24 Dec 2026).
    */
   judgeLate(status) {
     const known = this.moment(status), late = this.unanswered.get(status.id);
-    if (!this.momentOf || known.made || this.judging.has(`${status.id} made`) || (this.judged.has(status.id) && !(late && this.now() >= late.from))) return;
+    if (!this.momentOf || (known.made && known.asked) || this.judging.has(`${status.id} made`) || (this.judged.has(status.id) && !(late && this.now() >= late.from))) return;
     this.unanswered.delete(status.id);
     const look = async () => {
-      const [notes, reel] = await Promise.all([known.asked ? [] : this.notesOf(status.id), this.written(status.id)]);
+      const [notes, reel] = await Promise.all([known.asked ? [] : this.notesOf(status.id), known.made ? null : this.written(status.id)]);
       if (notes.length) await this.judge(status.id, 'asked', notes.at(-1), { free: true });
       if (reel) await this.judge(status.id, 'made', wordsOfReel(reel), { free: true, given: wasGiven(status) });
-      if (this.moments.get(status.id)?.made) return;
+      const said = this.moment(status);
+      if (said.made && (said.asked || !notes.length)) return;
       const times = (late?.times ?? 0) + 1;
       this.unanswered.set(status.id, { times, from: this.now() + LATE_MS * 2 ** (times - 1) });
     };
