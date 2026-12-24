@@ -157,12 +157,12 @@
   } catch {
     // nothing kept: a first visit
   }
-  // Whether this page's reel (/r/<id>) had its poster pressed a moment ago, to play it (askToPlay,
+  // Whether this page's reel (/r/<id>, or a question's own, /watch/<name>) had its poster pressed a moment ago, to play it (askToPlay,
   // reels.js): its big Play is kept out of sight from the first, rather than drawn for a third of
   // a second and gone as the reel starts. watch.js takes the mark off as soon as the reel starts,
   // or cannot start by itself; so does this, in case that script never comes.
   try {
-    const id = /^\/r\/([A-Za-z0-9_-]{22})$/.exec(globalThis.location?.pathname ?? '')?.[1];
+    const id = /^\/(?:r|watch)\/([A-Za-z0-9_-]+)$/.exec(globalThis.location?.pathname ?? '')?.[1];
     const asked = JSON.parse(sessionStorage.getItem('pixelreel-play') || 'null');
     if (id && asked?.id === id && Date.now() - asked.at < 15000) {
       root.dataset.asked = 'play';
@@ -325,13 +325,35 @@
   // Then whenever the room or the letters change, or the space between them, or what the bar holds (somebody signs in or out, has
   // reels here, could buy more or pays, or Make a reel joins it: menu.js): Roomy in Easier reading left Aa on a second row, and held sideways at 844 x 390 the reel's
   // picture under the foot of the screen, until the page was opened again (round P9 on a phone).
-  addEventListener('resize', () => { fit(); short(); });
+  addEventListener('resize', () => { fit(); short(); keepsPlace(); });
   document.fonts?.addEventListener('loadingdone', fit);
   // and once the letters it is set in are here, by asking for them, as Safari does not say when those named in the stylesheet come: a
   // second look at the site had no Examples in the bar, though there was room, measured in the ones that stand in for ours (24 Dec 2026)
   const fitInOurs = () => { if (document.fonts?.load) Promise.all((Object.hasOwn(LETTERS, root.dataset.font ?? '') ? LETTERS[root.dataset.font] : ['700 1em Lexend']).map((face) => document.fonts.load(face))).then(fit, () => {}); };
   fitInOurs();
   new MutationObserver(() => { fit(); short(); fitInOurs(); }).observe(root, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space', 'data-account', 'data-mine', 'data-more', 'data-left', 'data-make'] });
+
+  // A phone turned on its side went to the top of the page, on every page of the site (a real Android, 24 Dec 2026): Chrome keeps its place by whatever stands at
+  // the top of the screen, which here is always the bar. So what is being read, under the bar, is remembered as the page comes to rest, and how far down it the
+  // line at the bar's edge is; and it is put back there when the page is laid out to another width. A window made narrower keeps its place too.
+  let spot = null, put = -1;
+  const edge = () => (document.querySelector('.top')?.getBoundingClientRect().bottom ?? 0) + 8;
+  const stops = () => {
+    if (scrollY === put) return;   // only where it was put back: turned upright again, it is the same words that count
+    const line = edge(), under = (one) => { const box = one.getBoundingClientRect(); return box.height > 0 && box.bottom > line; };
+    let one = scrollY > 0 && !document.fullscreenElement ? document.elementFromPoint(innerWidth / 2, line) : null;
+    while (one?.getBoundingClientRect().height > innerHeight / 2) { const next = [...one.children].find(under); if (!next) break; one = next; }
+    const box = one?.getBoundingClientRect();
+    spot = box?.height ? { one, part: Math.min(1, Math.max(0, (line - box.top) / box.height)), gap: Math.max(0, box.top - line), wide: innerWidth } : null;
+  };
+  addEventListener('scrollend', stops);
+  const keepsPlace = () => {   // the bar is fitted first, as it may take a second row
+    if (!spot || spot.wide === innerWidth || document.fullscreenElement || !spot.one.isConnected) return;
+    spot.wide = innerWidth;
+    const box = spot.one.getBoundingClientRect();
+    if (box.height) scrollBy({ top: box.top + spot.part * box.height - spot.gap - edge(), behavior: 'instant' });
+    put = scrollY;
+  };
 
   // The Dark Reader add-on, which darkens every page somebody opens, turns words pale but cannot darken a sky that is a picture:
   // the first words on the site were pale grey on pale blue, and could hardly be read (24 Dec 2026). The site has a dark page of

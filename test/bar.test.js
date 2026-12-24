@@ -42,12 +42,12 @@ describe('the bar across the top', () => {
     ]) assert.ok(css.includes(`\n${rule}\n`), rule);
     // one gold thing in it: Make is white beside Get more reels, where a reel has gone and the page's own key is gold, and over a reel, where gold it was the brightest thing on the screen
     // while one was made ("Did it not work? Do I press that?", the usability test of 12 Dec 2026, Kayla)
-    const quiet = 'body:is(:root[data-account="in"][data-more] > *, .page-reel, .page-watch, .page-reel-gone, .page-examples, .page-plans:has(#till-pay:not([hidden]))) .top .top-make';
+    const quiet = 'body:is(:root[data-account="in"][data-more] > *, .page-reel, .page-watch, .page-answer, .page-reel-gone, .page-examples, .page-plans:has(#till-pay:not([hidden]))) .top .top-make';
     assert.ok(css.includes(`\n${quiet} { --bg: #ffffff; --fg: var(--ink); --lip: var(--edge); }\n`));
     assert.ok(css.includes(`\nhtml[data-paper="night"] ${quiet} { --bg: var(--navy); --fg: var(--gold); }\n`), 'and navy, framed in gold, on Dark paper');
-    // by its name, each page over which a sky is drawn: a rule that looked for one in the page made every changed word on the front page cost twelve times what it does (24 Dec 2026)
+    // by its name, each page over which a sky is drawn: a rule that looked for one in the page made every changed word on the front page cost three times what it does (24 Dec 2026)
     const skies = readdirSync(new URL('../site/pages/', import.meta.url)).filter((file) => /class="[^"]*\bsky\b/.test(readFileSync(new URL(`../site/pages/${file}`, import.meta.url), 'utf8'))).map((file) => file.replace('.html', ''));
-    assert.deepEqual(skies.sort(), ['home', 'reel', 'watch'], 'one more is named in that rule, or left out of it as the home page is');
+    assert.deepEqual(skies.sort(), ['answer', 'home', 'reel', 'watch'], 'one more is named in that rule, or left out of it as the home page is');
     for (const [rule] of css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/[^{};]*:has\([^{]*\{/g)) assert.doesNotMatch(rule, /(?:^|[\s,(])(?:body|html|:root)(?::is\(|:where\()?[^\s,]*:has\([^{]*\) \*/, rule);
     // that frame inside it, where its gold is on every other page: as its edge, outside it, it stood 4 pixels larger on every side (round 124)
     const at = css.indexOf(`\nhtml[data-paper="night"] ${quiet}::before { content: ''; position: absolute; inset: var(--u);`);

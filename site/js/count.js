@@ -66,7 +66,7 @@ export function referrerOf(referrer, origin) {
 export const mayCount = ({ off = false, gpc = false, dnt = null } = {}) => !off && !gpc && dnt !== '1' && dnt !== 'yes';
 
 /** What a reel is called to Google: one of the site's own by its name, a made one only as "made". */
-export const reelName = (name) => (isReelId(name) ? 'made' : /^[a-z0-9-]{1,40}$/.test(name ?? '') ? name : 'other');
+export const reelName = (name) => (isReelId(name) ? 'made' : /^[a-z0-9-]{1,60}$/.test(name ?? '') ? name : 'other');
 
 /**
  * What Google is told of a reel being played or made: { reel, topic, scenes, missing }, from

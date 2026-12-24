@@ -7,9 +7,9 @@
 // site's own questions do (isPlayful in next.mjs).
 //
 // One is a few hundred tokens of the cheapest model, under a hundredth of a cent (centsOf). The words are never logged, counted or kept for it.
-import Anthropic from '@anthropic-ai/sdk';
 import { centsOf } from './alike.mjs';
 import { askWhole } from './costs.mjs';
+import { claudeClient } from './libraries.mjs';
 import { DayCap } from './limits.mjs';
 import { callsFirst } from '../site/js/trouble-lines.js';
 import { emergencyIn, goesAway, KINDS, ofNobody, ownWords, personal, promiseOnly, readBeside, saidBeside, troubleIn, withoutPromise } from '../site/js/trouble.js';
@@ -302,7 +302,7 @@ export function momentAsk(words, { made = false, beside = made ? [] : saidBeside
  * momentOf(words) is what kind of moment `words` are, typed by somebody, or said by a reel (`made`): one of ANSWERS, or null where nobody could say (none left today, or it failed, or
  * took too long), which is quiet. Of what was typed, and of a film of something `given`, it may be a DANGER too. `free` as in createJudge (alike.mjs). Never throws, and logs no word of what it read.
  */
-export function createMoment({ client = new Anthropic({ timeout: 6000, maxRetries: 0 }), model = 'claude-haiku-5-5', perDay = 3000, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} } = {}) {
+export function createMoment({ client = claudeClient({ timeout: 6000, maxRetries: 0 }), model = 'claude-haiku-5-5', perDay = 3000, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} } = {}) {
   const cap = new DayCap({ perDay, counter, now });
   return async function momentOf(words, { made = false, given = false, free = false } = {}) {
     const system = !made ? ASK_TYPED : given ? ASK_FILM : ASK_MOMENT, all = system !== ASK_MOMENT, answers = all ? WITH_DANGER : ANSWERS;
