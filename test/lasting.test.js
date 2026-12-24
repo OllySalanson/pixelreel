@@ -308,6 +308,7 @@ describe('the lasting pages, served', () => {
     assert.equal(read.length, had, 'nothing is read for somebody who only looks');
 
     assert.equal((await press('https://elsewhere.example')).status, 403, 'nor for another website');
+    server.saved.readPerDay = 0;   // visitors have had all the day's readings: these are not of them
     gates.push(async () => {}, shut);
     assert.deepEqual((await Promise.all([press(), press(), press()])).map(({ status }) => status), [202, 202, 202]);
     await until(async () => (await texts())[0].length === said.length - 1 && open);

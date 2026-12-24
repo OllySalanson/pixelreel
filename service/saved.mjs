@@ -134,6 +134,8 @@ export const shareable = (source) => oneQuestion(source) && impersonal(source.no
 const SAVED = 'saved';
 /** The most readings of kept reels in other voices made in one day: each is paid for by the letter where Speechify reads (about a US cent, some 650 letters), out of a month's allowance that new reels need too. */
 const READ_PER_DAY = 60;
+/** And how many of the answers' own pages may have the lines they lack read in one (readRest()): a line or two each, once, and never out of the readings above, which are visitors' own. */
+const PAGES_PER_DAY = 200;
 /** How much of a day's readings may go to those who chose no voice (hand()): the rest are kept for those who did. */
 const UNASKED = 0.75;
 /** The most better reels made in one day to take the place of weak ones (improve()): each costs what a visitor's does, and is one of the day's. */
@@ -570,7 +572,7 @@ export class Saved {
   /** beginReading()'s reading afresh of what is kept of `entry` at `at`, `of` being what is known of it and `raw` the reel to be read, by `how.reader` (`how` goes to Reels.adopt): the reel being read, or null where it cannot be read now. */
   async readAfresh(entry, at, of, raw, how, chosen, free) {
     if (this.now() < this.away || (chosen ? this.reels.full(how.reader) : !this.reels.freeNow(how.reader))) return null;
-    if (!(await this.allowed('read', chosen ? this.readPerDay : Math.floor(this.readPerDay * UNASKED)))) return null;
+    if (!(await (how.lasting ? this.allowed('pages', PAGES_PER_DAY) : this.allowed('read', chosen ? this.readPerDay : Math.floor(this.readPerDay * UNASKED))))) return null;
     // its reading is paid for, so what it costs is held against the day's safety stop where there is one (money.mjs)
     const [had = null] = rested(await this.readings(entry), raw.scenes.map(({ say }) => say), [how.reader]);
     const held = this.money ? await this.money.hold(voiceHold(raw.scenes.filter((_, i) => !had?.clips[i])), { free }) : null;
