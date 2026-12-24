@@ -125,7 +125,8 @@ and anything else under `/r/` gets "No reel here", which says the link may not b
 Search engines are asked to keep out (`noindex`, and `/robots.txt`) until it is chosen to
 have the website listed. `PIXELREEL_LISTED=1` lets them list it, and is on at pixelreel.pro (24 Dec 2026). Reels are never
 listed: every `/r/` answer says `noindex`, which a search engine obeys only on a page it may read, so `/robots.txt` lets
-the search engines (`SEARCH_ROBOTS`) read reels and keeps every other robot from them. The robots that draw a link's picture where somebody
+the search engines (`SEARCH_ROBOTS`) read reels and keeps every other robot from them. The pages about somebody's own account
+(`UNLISTED_PAGES`) and an address with nothing there say `noindex` too. The robots that draw a link's picture where somebody
 posts it (X, LinkedIn, Facebook and the rest: `PREVIEW_ROBOTS` in `service/site.mjs`) are let in
 by name, listed or not, as X shows a bare address for a page its robot may not read.
 

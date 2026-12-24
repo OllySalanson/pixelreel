@@ -322,7 +322,9 @@ describe('the page of plans', () => {
 describe('the page that says how to delete an account', () => {
   it('is at the address the companies people sign in with are given, only with accounts, in the words the account page uses', () => {
     assert.deepEqual([pagesAt(null)['/account/delete'], pagesAt(OFF)['/account/delete']], [undefined, 'delete']);
-    assert.ok(sitemapXml('https://reels.example', OFF).includes('/account/delete<'), 'for anybody to find');
+    // open to anybody with the address, and kept out of search as every page about an account is (24 Dec 2026)
+    assert.ok(!sitemapXml('https://reels.example', OFF).includes('/account/delete<'));
+    assert.match(sitePage('delete', 'https://reels.example', { listed: true, values: { here: 'on' }, door: OFF }), /<meta name="robots" content="noindex, nofollow">/);
     const html = page('delete', OFF), you = page('you', OFF);
     assert.doesNotMatch(html, /\{\{|undefined/);
     assert.match(html, /<strong>Close account<\/strong>/);

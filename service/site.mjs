@@ -27,8 +27,11 @@ import { codeVersion, ofVersion } from './static.mjs';
 /** Each address the site answers, and the page in site/pages/ it shows. */
 export const SITE_PAGES = { '/': 'home', '/how': 'how', '/yours': 'yours', '/claude': 'claude', '/app': 'app', '/press': 'press', '/privacy': 'privacy', '/terms': 'terms', '/credits': 'credits', '/bank': 'bank', '/offline': 'offline' };
 
-/** Pages that are no use to a search engine: the one shown when there is no internet (see site/js/sw.js). */
-const UNLISTED_PAGES = new Set(['/offline', '/you', '/stop']);
+/** Pages that are no use to a search engine: the one shown when there is no internet (see site/js/sw.js), and those about somebody's own account. */
+const UNLISTED_PAGES = new Set(['/offline', '/you', '/stop', '/account/delete']);
+
+/** The pages that say there is nothing at an address, whatever the address: sent with a 404, and never to be listed. */
+const NOTHING_THERE = new Set(['not-found', 'reel-gone']);
 
 /** Whether search engines are kept from the page at `path`: those, and the terms from the moment they give the seller's address (payTerms), which is for whoever buys. */
 const isUnlisted = (path, door) => UNLISTED_PAGES.has(path) || (path === '/terms' && Boolean(door?.till));
@@ -1283,7 +1286,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
     page: escapeHtml(name),
     watchable: WATCH.join(' '),
     canonical: escapeHtml(`${baseUrl}${path}`),
-    robots: listed && !isUnlisted(path, doorOn) ? 'index, follow' : 'noindex, nofollow',
+    robots: listed && !NOTHING_THERE.has(name) && !isUnlisted(path, doorOn) ? 'index, follow' : 'noindex, nofollow',
     main
   }), code);
 }
