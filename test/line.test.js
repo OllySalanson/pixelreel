@@ -365,6 +365,34 @@ describe('a line of a reel changed by whoever made it', () => {
     });
   }
 
+  // the new line is in reel.json before the status says any was changed, and whatever copied the reel between the two had it (24 Dec 2026)
+  it('is given to nobody in the moment it is being changed, by any way a reel is copied to somebody else', async () => {
+    const { id, key } = await made();
+    const nobody = async () => {
+      assert.equal(await reels.lend(id, 'kept/one'), null, 'not into a copy that is kept');
+      assert.deepEqual(await store.list('kept/one'), [], 'and nothing of it is left there');
+      assert.equal(await reels.lendVideo(id), null);
+      const beside = await reels.begin('What the fridge is', { beside: id });
+      assert.equal(await reels.took(beside.id, id), null, 'nor to one asked for beside it');
+      assert.equal(await reels.asKept(beside.id, `reels/${id}`), false, 'nor with its voice');
+      assert.equal(await store.get(`reels/${beside.id}/reel.json`), null);
+      await reels.remove(beside.id);
+    };
+    const put = store.put.bind(store), done = new Promise((ok, no) => {
+      store.put = async (at, bytes) => {
+        if (at === `reels/${id}/status.json` && JSON.parse(bytes).changed) {
+          store.put = put;
+          assert.match(String(await store.get(`reels/${id}/reel.json`)), /every Tuesday/, 'the new line is there to be copied');
+          await nobody().then(ok, no);
+        }
+        return put(at, bytes);
+      };
+    });
+    assert.equal((await change(id, key, { scene: 2, say: TUESDAY, was: MONDAY })).status, 200);
+    await done;
+    await nobody();
+  });
+
   it('goes whole when the reel is deleted, the line it was too', async () => {
     const { id, key } = await made();
     await change(id, key, { scene: 2, say: TUESDAY, was: MONDAY });
