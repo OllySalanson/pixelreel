@@ -14,9 +14,9 @@ html[data-paper="night"] .asked-head { background: var(--night); }
 .asked-plays { position: absolute; top: 0; left: 0; display: block; width: 100%; height: auto; aspect-ratio: 107 / 61; }
 .asked-one:is(:hover, :focus-visible) { z-index: 1; outline: 4px solid #ffcc4d; outline-offset: 0; }
 /* the small ones' words are for reading, in the letters the reader chose: in the pixel font ten readers in twelve found them hard going on a laptop */
-.asked-one span { padding: 0.45rem var(--in) 0.8rem; font: 500 min(1.0625rem, (100cqi / var(--across) - 2 * var(--in) - 0.2rem) / (var(--word) + var(--airy)))/1.25 var(--font); text-wrap: pretty; overflow-wrap: anywhere; }
-/* never so big that a word is cut in two: --word is how long "supermarkets" is in the reader's letters, in their own size, and --airy what the room between them adds
-   (test/examples.test.js measures it). In OpenDyslexic "touchscreens" was "touchscree" and "ns" on a phone, and at some widths on a laptop */
+.asked-one span { padding: 0.45rem var(--in) 0.8rem; font: 500 min(1.0625rem, (100cqi / var(--across) - 2 * var(--in) - 0.2rem) / (var(--word) + var(--airy)))/1.25 var(--font); letter-spacing: var(--tracking); text-wrap: pretty; overflow-wrap: anywhere; }
+/* never so big that a word is cut in two: --word is how long "supermarkets" is in the reader's letters, in their own size, and --airy what the room between them adds,
+   which goes by these letters and not by the page's bigger ones: handed down from the page it was half as much again, and eight settings in 297 still cut a word (test/examples.test.js measures it). In OpenDyslexic "touchscreens" was "touchscree" and "ns" on a phone, and at some widths on a laptop */
 .asked-wall { --word: 7; --airy: 0; --in: 0.75rem; }
 :root[data-font="opendyslexic"] .asked-wall { --word: 9; --in: 0.5rem; }
 :root[data-space="2"] .asked-wall { --airy: 0.6; }
@@ -27,7 +27,7 @@ html[data-paper="night"] .asked-head { background: var(--night); }
 .asked-big .asked-lasts { height: 2.125rem; margin-top: -2.125rem; padding: 0 0.7rem; font-size: 1.625rem; }
 .asked-big .asked-lasts::before { width: 12px; height: 21px; }
 /* a big one's words fill the room under its film, as a poster's do */
-.asked-big .asked-one span { flex: 1; display: grid; align-content: center; padding: 0.4rem 1rem 0.7rem; font: min(2.875rem, 11.5cqi)/0.95 var(--pixel); text-wrap: balance; }
+.asked-big .asked-one span { flex: 1; display: grid; align-content: center; padding: 0.4rem 1rem 0.7rem; font: min(2.875rem, 11.5cqi)/0.95 var(--pixel); letter-spacing: inherit; text-wrap: balance; }
 .asked-yours > a { align-items: center; justify-content: center; gap: 1.25rem; padding: 1.5rem; box-shadow: inset 0 0 0 4px #ffcc4d; }
 .asked-line { font: 2.75rem/1 var(--pixel); text-align: center; }
 .asked-free { margin-top: -0.5rem; font-size: 1.0625rem; }

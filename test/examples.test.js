@@ -142,6 +142,8 @@ describe('a question on the wall', () => {
       for (const word of words) assert.ok(g.measureText(word).width / 100 + (file.startsWith('open') ? 0 : 0.012 * word.length) <= room, `"${word}" is longer than ${room} in ${file}: say so in --word`);
     }
     for (const [space, tracking] of [[2, 0.05], [3, 0.09]]) assert.ok(tracking * letters <= said(by(`space="${space}"`), '--airy') + 1e-9, `the room between ${letters} letters, at ${space}`);
+    const small = /\n\.asked-one span \{([^}]*)\}/.exec(css)[1];
+    assert.match(small, /letter-spacing: var\(--tracking\);/, 'in its own letters: handed down, the room between them is that of the page, in bigger ones, and a word at the widest was still cut');
     // and the letters are no bigger than lets the longest be in one piece, by how many there are in a row
     assert.match(css, /min\(1\.0625rem, \(100cqi \/ var\(--across\) - 2 \* var\(--in\) - 0\.2rem\) \/ \(var\(--word\) \+ var\(--airy\)\)\)/);
     assert.doesNotMatch(css.replace('repeat(var(--across), minmax(0, 1fr))', ''), /asked-wall \{ grid-template-columns/, 'how many is said in --across alone');
