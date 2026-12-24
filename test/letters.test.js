@@ -104,9 +104,9 @@ describe('what each email says', () => {
     assert.match(all.asks.text, /You can still make 1 new reel\.\n/, 'and one that has waited since before the day was kept with it says none');
     for (const name of ['failed', 'asks']) assert.match(all[name].text, /\n\nOr go to reels\.example yourself, and open Your account\.\n/, 'for whoever presses nothing in an email about money, as all eight said they would not (24 Dec 2026)');
     const asked = letters.failed({ plan: 'Small', price: '£1', left: 0, count: 10, asks: true });
-    assert.equal(asked.subject, 'Your bank wants to check it is you');
-    assert.match(asked.text, /It has not let us take £1 for Small yet\.\n\nSay yes, and you have 10 more to make\.\n/, 'and nobody is told to change a card that is right');
-    assert.deepEqual([false, true].map((asks) => letters.failed({ plan: 'Small', price: '£1', left: 0, count: 10, card: '4242', asks }).text.split('\n\n')[1]), ['We could not take £1 for Small from your card ending 4242.', 'It has not let us take £1 for Small from your card ending 4242 yet.']);
+    assert.equal(asked.subject, 'Your £1 for Pixel Reel has not gone through');
+    assert.match(asked.text, /Your bank wants to check it is you before we take £1 for Small\.\n\nSay yes, and you have 10 more to make\.\n/, 'and nobody is told to change a card that is right');
+    assert.deepEqual([false, true].map((asks) => letters.failed({ plan: 'Small', price: '£1', left: 0, count: 10, card: '4242', asks }).text.split('\n\n')[1]), ['We could not take £1 for Small from your card ending 4242.', 'Your bank wants to check it is you before we take £1 for Small from your card ending 4242.']);
     assert.match(letters.failed({ plan: 'Small', price: '£1', left: 0, count: 10 }).text, /for Small\.\n\nChange it, and you have 10 more to make\.\n/, 'never that they can still make reels, with none left');
     assert.match(letters.stopped({ until: JAN, refund: Date.parse('2027-02-03T10:00:00Z') }).text, /Want your money back\? Reply to this email by 3\u00a0February and you get it all\./, 'one who stops in the first days');
     assert.doesNotMatch(all.stopped.text, /money back/);

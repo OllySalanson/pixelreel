@@ -105,10 +105,11 @@ export function createLetters({ baseUrl, free = null, seller = null, who = false
       after: ['Stop any time, in one press, in your account.', ...(refund ? [`Changed your mind? Reply to this email by ${kept(dayOf(refund, zone))} and you get it all back.`] : [])], why: pays, who, tag: 'money'
     }),
     /** A card that did not pay for the next month, whose payer has `left` of the last one's reels to make until `holds`, and `count` once it pays; or a bank that `asks` first whether it is them, when there is no card to change.
-     * It says which `card` that was (its last four numbers), and that they can go there themselves: with neither, nobody of eight took it for real (24 Dec 2026). */
+     * It says which `card` that was (its last four numbers), and that they can go there themselves: with neither, nobody of eight took it for real, nor any that began with
+     * "Your bank wants to check it is you", as tricks do (24 Dec 2026). */
     failed: ({ plan, price, left, holds = null, count, asks = false, card = null, zone = null }) => letter(baseUrl, {
-      ...(asks ? { subject: 'Your bank wants to check it is you', before: 'Say yes to keep your plan.', picture: 'asks', title: 'Your bank wants to check it is you.' } : { subject: 'Your card did not pay', before: 'Change it to keep your plan.', picture: 'failed', title: 'Your card did not pay.' }),
-      lines: [asks ? `It has not let us take ${price} for ${plan}${from(card)} yet.` : `We could not take ${price} for ${plan}${from(card)}.`, left ? `You can still make ${reels(left)}${holds ? ` until ${kept(dayOf(holds, zone))}` : ''}.` : `${asks ? 'Say yes' : 'Change it'}, and you have ${count} more to make.`],
+      ...(asks ? { subject: `Your ${price} for Pixel Reel has not gone through`, before: 'Say yes to your bank to keep your plan.', picture: 'asks', title: `Your ${price} has not gone through.` } : { subject: 'Your card did not pay', before: 'Change it to keep your plan.', picture: 'failed', title: 'Your card did not pay.' }),
+      lines: [asks ? `Your bank wants to check it is you before we take ${price} for ${plan}${from(card)}.` : `We could not take ${price} for ${plan}${from(card)}.`, left ? `You can still make ${reels(left)}${holds ? ` until ${kept(dayOf(holds, zone))}` : ''}.` : `${asks ? 'Say yes' : 'Change it'}, and you have ${count} more to make.`],
       button: { words: asks ? 'Go to the check' : 'Change card', to: account },
       after: [`Or go to ${new URL(baseUrl).host} yourself, and open Your account.`, 'If you do nothing, your plan ends and you go back to free.'], why: pays, who, tag: 'money'
     }),

@@ -899,8 +899,8 @@ describe('the till, as a visitor pays at it', () => {
     stripe.customers.get(sub.customer).card = 'always';
     await month();
     assert.deepEqual([(await jo.plans()).pay.state, (await jo.plans()).pay.asks], ['late', true]);
-    assert.equal(sentTo(jo).at(-1), 'Your bank wants to check it is you');
-    assert.match(mails.at(-1).text, /It has not let us take £1 for Small from your card ending 3184 yet\./, 'the very card, as its payment names it');
+    assert.equal(sentTo(jo).at(-1), 'Your £1 for Pixel Reel has not gone through');
+    assert.match(mails.at(-1).text, /Your bank wants to check it is you before we take £1 for Small from your card ending 3184\./, 'the very card, as its payment names it');
     now += 3 * 24 * 3600_000;
     assert.equal((await jo.plans()).pay.asks, true, 'and days later, as nothing else will do');
     const { go } = await jo.post('card'), taken = stripe.charges.length;
