@@ -44,11 +44,35 @@ const ROUND = 12;
 const isFlag = (name) => name.startsWith('flag-');
 
 /**
+ * What some pictures always have drawn with them, which their names do not say: whoever writes a reel is told a picture's name and never sees it, so an electric
+ * car drove down the motorway with its charging post attached, four times in four (24 Dec 2026). A picture drawn again without it comes off this list.
+ */
+export const STUCK = {
+  'electric-car': 'plugged in to a charging post', 'space-capsule': 'coming down into the sea under open parachutes',
+  'blue-light-ray': 'coming out of the sun', 'red-light-ray': 'coming out of the sun', 'iron-filing': 'pulled up by a big magnet',
+  'conveyor-belt': 'carrying two cardboard boxes', shredder: 'shredding paper', 'lightning-strike': 'setting a tree on fire', flood: 'round a house',
+  dragon: 'breathing fire', bomb: 'with its fuse burning', 'alarm-bell': 'ringing', matchstick: 'alight', lighter: 'alight',
+  champagne: 'with its cork flying, beside two glasses', 'magic-lamp': 'smoking', 'pen-torch': 'switched on',
+  cream: 'being poured', custard: 'being poured', 'chocolate-sauce': 'being poured', hairspray: 'spraying, beside a comb', 'air-freshener': 'spraying',
+  cauldron: 'bubbling over a fire', 'missile-launcher-lorry': 'with its missile raised to fire', 'bomber-plane': 'dropping bombs',
+  fireboat: 'spraying water', 'jet-ski': 'going fast over waves', bobsleigh: 'going fast down the ice', 'model-volcano': 'erupting',
+  'party-popper': 'going off', 'confetti-ball': 'bursting open', 'bubble-wand': 'blowing bubbles', 'balloon-pump': 'blowing up a balloon',
+  'pea-shooter': 'shooting a pea', 'dice-cup': 'with three dice falling out', 'snake-egg': 'hatching', 'alien-egg': 'hatching',
+  'display-case': 'with a crown in it', 'food-bag': 'with a burger in it', wedge: 'splitting a log'
+};
+
+/** What is said of any of `names` with something stuck to it (STUCK): '' where none has. */
+const stuckLine = (names) => {
+  const some = names.filter((name) => Object.hasOwn(STUCK, name));
+  return some.length ? ` Some are always drawn in the middle of something: ${some.map((name) => `${name} is ${STUCK[name]}`).join('; ')}. Where that would make a scene untrue, name something else there.` : '';
+};
+
+/**
  * What a writer is told of the pictures that fit (`names`), after what it is asked: '' for none. A
  * name is a thing to put on a stage by itself, so that a courthouse is named courthouse, not a town
  * hall labelled "Court".
  */
-export const hintLine = (names) => (names.length ? `Pixel Reel has pictures of these, among others: ${names.join(', ')}. Where one of them is a thing you show, name it by that name, rather than another thing labelled as it. Use only those that fit.` : '');
+export const hintLine = (names) => (names.length ? `Pixel Reel has pictures of these, among others: ${names.join(', ')}. Where one of them is a thing you show, name it by that name, rather than another thing labelled as it. Use only those that fit.${stuckLine(names)}` : '');
 
 /**
  * The words the visitor gave for a reel (`source`, as sourceOf in try.mjs makes it), to choose its
