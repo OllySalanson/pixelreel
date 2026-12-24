@@ -6,7 +6,7 @@
 // fails), the writer (each reel costs --cost pence), the voice and the email, so nothing is paid for or sent. Each
 // attack starts from a fresh day, its counts kept as the service keeps them (tally.mjs), so one restarts the service halfway.
 // The settings are those suggested for the switch on (docs/deploy.md), each one can be
-// given: --without 1/day --free 3/day --connection 5 --pot 2 --stop 10 --cost 1.
+// given: --without 1/day --free 3/day --connection 40 --pot 2 --stop 10 --cost 1.
 // docs/service.md, "The front door", has what it said.
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -23,7 +23,7 @@ import { createService } from '../service/server.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { Tally } from '../service/tally.mjs';
 
-const USUAL = { without: '1/day', free: '3/day', connection: '5', pot: '2', stop: '10', cost: '1' };
+const USUAL = { without: '1/day', free: '3/day', connection: '40', pot: '2', stop: '10', cost: '1' };
 const { values } = parseArgs({ options: Object.fromEntries(Object.keys(USUAL).map((name) => [name, { type: 'string' }])) });
 const of = { ...USUAL, ...Object.fromEntries(Object.entries(values).filter(([, value]) => value !== undefined)) };
 const BASE = 'https://reels.example', BUTTON = 'abcdefghijklmnopabcdefghijklmnop';
@@ -78,7 +78,7 @@ async function freshDay(n, { db = new MemoryDb(), counts = new DiskStore(join(di
     robot: createRobotCheck({ secret: 'live-secret', hostname: 'reels.example', fetch: siteverify, now: () => day }), google: anyGoogle(),
     resolve: async () => [{ exchange: 'mx.example.org', priority: 10 }], tally, now: () => day
   });
-  // the live service's five new reels an hour for each visitor (an account's own hour, signed in); its limit for everyone
+  // the live service's five new reels an hour for each account, and for the browser's button; its limit for everyone
   // together in a day (PIXELREEL_TRIES_PER_DAY, 30) is left out, to show what the front door holds by itself
   const limits = { tries: new RateLimit({ perHour: 5, perDay: Infinity, tally, name: 'tries', now: () => day }) };
   const server = createService({ reels, baseUrl: BASE, limits, writer, trustProxy: true, extensions: [BUTTON], door, money, log: (line) => logged.push(line) });
@@ -186,7 +186,7 @@ await attack('Sign-up emails without a robot check: 100', async ({ post }) => {
 await attack('A burst of sign-ups from one connection: 200 addresses, every check solved', async ({ post, solve }) => {
   await Promise.all(Array.from({ length: 200 }, (_, i) => post('/account/email', { email: `person${i}@example.org`, check: solve('email') })));
   return 200;
-}, () => '20 emails (a connection\'s day), nothing spent: Resend\'s free plan');
+}, () => '40 emails (a connection\'s day), nothing spent: Resend\'s free plan');
 
 await attack('A burst of sign-ups from 500 connections, every check solved', async ({ post, solve }) => {
   for (let i = 0; i < 500; i++) await post('/account/email', { email: `person${i}@example.org`, check: solve('email') }, { 'x-forwarded-for': `10.2.${i >> 8}.${i & 255}` });
