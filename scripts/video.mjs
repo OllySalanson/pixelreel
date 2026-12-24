@@ -12,7 +12,9 @@ import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
-import { COLOURS, drawEnding, drawName, frameLayout, PICTURE_FONT } from '../site/js/ending.js';
+import { COLOURS, drawEnding, drawName, frameLayout, NAMED_BY, PICTURE_FONT } from '../site/js/ending.js';
+import { sad } from '../site/js/gentle.js';
+import { filmOf, paintWindUp, WINDUP_S } from '../site/js/windup.js';
 import { createKit, H, W } from '../src/kit.js';
 import { clipLookup } from '../src/reel.js';
 import { clockTime, GAP_MS, locate, narrationMs, timeline, typedLength } from '../src/timing.js';
@@ -114,9 +116,10 @@ function soundtrack(ffmpeg, clips, starts, totalMs, tmp) {
  * end is in, where the reel does not name its own. `end` is an ending of its maker's own in its place (drawEnding), its logo
  * `end.png` in the folder: one with nothing in it leaves the video to end as the reel does.
  * `still` leaves Reelie out of the end that says what made it (drawName).
+ * `wound`, for a reel that may be played with (isPlayful in service/next.mjs), has its story wound back on to its reel before our name.
  * `progress` is told how much of it is drawn (0 to 1) after every two seconds of the reel.
  */
-export async function renderVideo(dir, out, { fps = 20, scale = 4, named = true, still = false, language = null, end: theirs = null, log = () => {}, progress = () => {} } = {}) {
+export async function renderVideo(dir, out, { fps = 20, scale = 4, named = true, still = false, language = null, end: theirs = null, wound = false, log = () => {}, progress = () => {} } = {}) {
   const canvasLib = await import('@napi-rs/canvas').catch(() => null);
   if (!canvasLib) throw new Error('npm run video needs @napi-rs/canvas: run npm install first.');
   const { createCanvas, GlobalFonts, loadImage } = canvasLib;
@@ -135,7 +138,9 @@ export async function renderVideo(dir, out, { fps = 20, scale = 4, named = true,
   const durations = reel.scenes.map((s, i) => narrationMs(s, clips[i]));
   const line = timeline(durations, GAP_MS);
   const ending = theirs ? Boolean(theirs.name || theirs.web || theirs.logo) : named;
-  const total = line.total + (ending ? NAME_MS : 0);
+  // before ours, the story is wound back on to its reel, as at the end of its page (site/js/windup.js), unless it is no moment to play
+  const winds = wound && named && !theirs && !sad(reel.title) ? Math.round(WINDUP_S * 1000) : 0;
+  const total = line.total + winds + (ending ? NAME_MS : 0);
   const silent = clips.map((c, i) => (c ? null : i + 1)).filter(Boolean);
 
   const images = {};
@@ -177,11 +182,25 @@ export async function renderVideo(dir, out, { fps = 20, scale = 4, named = true,
     const write = (buf) => new Promise((ok, fail) => encoder.stdin.write(buf, (err) => (err ? fail(err) : ok())));
 
     let end = null;   // the end stands still, so it is drawn once
+    // its own title on the end of the film, as our name is under it
+    const film = { n: reel.scenes.length, picture: filmOf(g, { reel, durations, blank: createCanvas, sharp: () => scale, images }), home: NAMED_BY, words: reel.title, sizes: [24, 20, 18, 16, 14] };
 
     for (let n = 0; n < frames; n++) {
       if (n % (fps * 10) === 0) log(`  ${Math.round((100 * n) / frames)}%`);
       if (n % (fps * 2) === 0) progress(n / frames);
       const at = (n * 1000) / fps;
+      if (winds && at >= line.total && at < line.total + winds) {
+        drawName(g, px, layout, scale, reel.language ?? language, { reelie: false });
+        g.setTransform(scale, 0, 0, scale, 0, 0);
+        g.save();
+        g.beginPath();
+        g.rect(0, 0, W, H);   // never over the name or the address under it
+        g.clip();
+        paintWindUp(px, { t: (at - line.total) / 1000, ...film });
+        g.restore();
+        await write(canvas.data());
+        continue;
+      }
       if (ending && at >= line.total) {
         if (!end) {
           if (theirs) drawEnding(g, px, layout, scale, theirs, logo); else drawName(g, px, layout, scale, reel.language ?? language, { still });
