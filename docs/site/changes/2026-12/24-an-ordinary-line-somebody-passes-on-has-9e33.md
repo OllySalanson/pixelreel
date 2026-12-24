@@ -9,7 +9,7 @@
 | --- |
 | ![Two pictures of a phone, for a line about a hat trick. Before, a card of three helplines and 999 fills the screen and the reel is under it. Now the reel is first, and under it is one small line: Something wrong, for you or somebody you know? Who to ring.](../../log/2026-12-24-an-ordinary-line-somebody-passes-on-has-9e33.jpg) |
 
-Lines nobody had read before, written by people playing people who spell badly, each read by Claude twice:
+Lines nobody had read before, written by fresh Claudes that had seen none of the rules, as people who spell badly, each then read twice by the Claude the site asks:
 
 | | The rules alone | With Claude's reading |
 | --- | --- | --- |
