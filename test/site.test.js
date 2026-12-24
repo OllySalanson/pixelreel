@@ -3292,6 +3292,41 @@ describe('before the page is drawn', () => {
     assert.deepEqual(boot({ saved: 'not json' }).page.html.dataset, { scripts: 'on' });
   });
 
+  it('gives somebody whose Dark Reader add-on has darkened the page Dark paper, and asks the add-on to leave it be', () => {
+    // 24 Dec 2026: it turned the words over the sky pale, and cannot darken a sky that is a picture, so the first words on the
+    // site were pale grey on pale blue
+    const opens = (options, marks = { darkreaderMode: 'dynamic', darkreaderScheme: 'dark' }) => {
+      const added = [], bar = { content: '#8bcff5', setAttribute(name, value) { this[name] = value; } }, { page } = boot({ toolbar: bar, ...options }), { dataset } = page.html;
+      page.document.head = { append: (el) => added.push(el) };
+      page.document.createElement = (tag) => ({ tag });
+      const watcher = page.watchers.find(({ options: { attributeFilter } }) => attributeFilter?.includes('data-darkreader-mode'));
+      assert.deepEqual([...watcher.options.attributeFilter], ['data-darkreader-mode', 'data-darkreader-scheme'], 'the marks it leaves on a page');
+      assert.deepEqual(added, [], 'nothing is asked of a page it has not touched');
+      const before = dataset.paper;
+      Object.assign(dataset, marks);
+      watcher.run();
+      return { before, paper: dataset.paper, from: dataset.paperFrom, added, bar, page };
+    };
+    const theirs = opens({});
+    assert.equal(theirs.before, undefined);
+    assert.equal(theirs.paper, 'night', 'the site\'s own dark page');
+    assert.equal(theirs.from, 'phone', 'never kept as chosen in Easier reading');
+    assert.deepEqual(theirs.added.map((el) => ({ ...el })), [{ tag: 'meta', name: 'darkreader-lock' }], 'the add-on\'s own way to be asked');
+    assert.equal(theirs.bar.content, '#0b1220', 'and the phone\'s bar over it is as dark');
+    theirs.bar.content = '#8bcff5';   // as the add-on leaves it, when it goes and once more a moment later
+    theirs.page.watchers.at(-1).run();
+    assert.equal(theirs.bar.content, '#0b1220', 'and stays so');
+    theirs.page.heard.comfort();
+    assert.equal(theirs.page.html.dataset.paper, 'night', 'it stays so when something else is chosen in Easier reading');
+    const chosen = opens({ saved: '{"paper":"cream"}' });
+    assert.equal(chosen.paper, 'cream', 'a paper chosen here always wins');
+    assert.equal(chosen.added.length, 1, 'and its words can be read, as the add-on leaves it be');
+    for (const marks of [{ darkreaderMode: 'filter' }, { darkreaderMode: 'static' }, { darkreaderMode: 'dynamic', darkreaderScheme: 'dimmed' }]) {
+      const other = opens({}, marks);
+      assert.deepEqual([other.paper, other.added], [undefined, []], `left as it is: ${JSON.stringify(marks)}`);
+    }
+  });
+
   it('gives a phone set to dark Dark paper while no paper is chosen, and follows it as it changes', () => {
     // round P21 on a phone: left cream, the page was the brightest thing on a dark phone, and a browser that darkens pages itself
     // turned the gold buttons' letters pale and the pictures' colours inside out
@@ -4541,7 +4576,7 @@ describe('the box', () => {
     assert.ok(tries, 'the home page has them');
     assert.match(tries, /^\s*<div class="mynotes-try-head">\s*<p class="mynotes-try-title" id="mynotes-try-title">Try one<\/p>\s*<button class="mynotes-key mynotes-turn" id="mynotes-turn" type="button" title="Show others"><svg class="ico" [^>]*aria-hidden="true"[^>]*><path d="[^"]+"\/><\/svg><\/button>\s*<button class="mynotes-comfort"[^>]*>(?:(?!<\/button>)[\s\S])*<\/button>\s*<\/div>\s*<ul class="mynotes-try-list" aria-labelledby="mynotes-try-title">/, 'Try one, and beside the arrow round, named and with no words beside it');
     assert.match(tries, /<\/ul>\s*<p class="sr-only" id="mynotes-try-says" role="status"><\/p>$/, 'what it shows is said to a screen reader, out of sight');
-    const ones = [...tries.matchAll(/<li><button class="mynotes-try-one" type="button" data-try-note>([^<]+)<\/button><\/li>/g)].map(([, words]) => words);
+    const ones = [...tries.matchAll(/<li><button class="mynotes-try-one" type="button" data-try-note="[^"]+">([^<]+)<\/button><\/li>/g)].map(([, words]) => words);
     assert.deepEqual(ones, [...TRY_ONE, ...TRY_MORE], 'each is a button of its own, the words it puts in');
     assert.ok(ones.length >= 90, `ninety or more, so the arrow round keeps bringing up others: ${ones.length}`);
     assert.equal(new Set(ones.map((words) => keyOf(words))).size, ones.length, 'no two the same question');
@@ -4566,9 +4601,9 @@ describe('the box', () => {
     const notes = readFileSync(root('site/js/notes.js'), 'utf8');
     const press = /\n {2}for \(const one of tries\) \{[\s\S]*?\n {2}\}/.exec(notes)?.[0] ?? '';
     assert.match(press, /if \(busy \|\| trying\.hidden\) return;/, 'never from a list given way to something of the visitor\'s own');
-    assert.match(press, /const again = picked\(\) === one;\s*if \(again\) \{\s*\(\{ link, words: box\.value, clipped \} = aside \?\? \{ link: null, words: '', clipped: null \}\);\s*aside = null;\s*\} else \{\s*if \(!aside && !picked\(\) && \(link \|\| clipped \|\| box\.value\.trim\(\)\)\) aside = \{ link, words: box\.value, clipped \};\s*link = null;\s*clipped = null;\s*box\.value = tidyNote\(one\.textContent, \{ first \}\);/, 'another press puts that one in instead, the same one again takes it out, and puts back what it was picked over (offered in place of a reel that cannot be made)');
+    assert.match(press, /const again = picked\(\) === one;\s*if \(again\) \{\s*\(\{ link, words: box\.value, clipped \} = aside \?\? \{ link: null, words: '', clipped: null \}\);\s*aside = null;\s*\} else \{\s*if \(!aside && !picked\(\) && \(link \|\| clipped \|\| box\.value\.trim\(\)\)\) aside = \{ link, words: box\.value, clipped \};\s*link = null;\s*clipped = null;\s*box\.value = tidyNote\(asks\(one\), \{ first \}\);/, 'another press puts that one in instead, the same one again takes it out, and puts back what it was picked over (offered in place of a reel that cannot be made)');
     assert.match(press, /if \(again\) return;(\s*\/\/[^\n]*)*\s*make\.focus\(\{ preventScroll: true \}\);\s*make\.scrollIntoView\(\{ block: 'nearest' \}\);/, 'and the button that makes it is brought into sight, no further (put in the middle, it took the page up 320 pixels)');
-    assert.match(press, /const ready = await readyNow\(\);\s*if \(busy \|\| picked\(\) !== one \|\| !ready\.includes\(one\.textContent\.trim\(\)\)\) return;[^\n]*\n\s*pressedBy = 'tried';\s*make\.click\(\);\s*pressedBy = 'button';/, 'pressed for them only where its reel is ready');
+    assert.match(press, /const ready = await readyNow\(\);\s*if \(busy \|\| picked\(\) !== one \|\| !ready\.includes\(asks\(one\)\)\) return;[^\n]*\n\s*pressedBy = 'tried';\s*make\.click\(\);\s*pressedBy = 'button';/, 'pressed for them only where its reel is ready');
     assert.equal(press.match(/makeFrom|make\.click/g).length, 1, 'and nowhere else');
     // the arrow round shows the next ones, takes a ticked one out of the box as it goes out of sight, and asks the service nothing (12 Dec 2026)
     const turned = /\n {2}turn\?\.addEventListener\('click', \(\) => \{[\s\S]*?\n {2}\}\);/.exec(notes)?.[0] ?? '';
@@ -4580,7 +4615,7 @@ describe('the box', () => {
     assert.doesNotMatch(turned, /makeFrom|make\.click|fetch|count\(|step/);
     assert.match(notes, /\n {6}if \(turn\) turn\.disabled = busy;/);
     // the one pressed stays where it was, ticked, while its words are all there is in the box
-    assert.match(notes, /const picked = \(\) => \(!link && !clipped \? tries\.find\(\(one\) => box\.value\.trim\(\) && one\.textContent\.trim\(\) === box\.value\.trim\(\) && inSight\(one\)\) \?\? null : null\);/, 'only one this screen shows');
+    assert.match(notes, /const picked = \(\) => \(!link && !clipped \? tries\.find\(\(one\) => box\.value\.trim\(\) && asks\(one\) === box\.value\.trim\(\) && inSight\(one\)\) \?\? null : null\);/, 'only one this screen shows');
     assert.match(notes, /const inSight = \(one\) => one\.getClientRects\(\)\.length > 0 && getComputedStyle\(one\)\.visibility !== 'hidden';/);
     assert.match(notes, /const ticked = picked\(\);(\s*\/\/[^\n]*)*\s*trying\.hidden = offering \? noneReady : !ticked && \(words \|\| Boolean\(link\) \|\| Boolean\(clipped\)\);\s*for \(const one of tries\) \{\s*one\.disabled = busy;\s*one\.setAttribute\('aria-pressed', String\(one === ticked\)\);/, 'and they go once something of the visitor\'s own is in it, unless they are offered in its place (where none is kept for the visitor, they go then too: offerOnly)');
     const css = readFileSync(root('site/css/site.css'), 'utf8');

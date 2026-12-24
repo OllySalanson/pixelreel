@@ -9,7 +9,7 @@ import { countJoined } from './count.js';
 import { backWhen, zoneHere } from './given.js';
 import { forgetReel } from './kept.js';
 import { startPerson } from './menu.js';
-import { deviceStorage, unreached } from './mine.js';
+import { deviceStorage, MINE_LEARNT, MINE_TOGETHER, mineStorage, readMine, rememberMine, unreached } from './mine.js';
 import { placeHeaders } from './place.js';
 
 /**
@@ -278,7 +278,9 @@ export class RobotCheck {
 export const PRESSES = 'pixelreel-presses';
 /** How long a press nobody heard back from is still the same press: past it, the same words are asked afresh, as "today" may be another day. */
 export const PRESS_KEEP_MS = 6 * 60 * 60_000;
-const PRESSES_MOST = 10;
+const PRESSES_MOST = 30;
+/** What a page hears, on its window, when a reel this device never heard back about has been found and is in Your reels (lookIn): `detail` is that reel. */
+export const FOUND = 'pixelreel-found';
 let presses = [];   // this page's own copy, all there is in a browser that keeps nothing
 
 function readPresses() {
@@ -286,12 +288,25 @@ function readPresses() {
     const kept = JSON.parse(deviceStorage().getItem(PRESSES));
     if (Array.isArray(kept)) presses = kept;
   } catch { /* nothing kept, or nothing that can be read: this page's own */ }
-  return presses.filter((one) => one?.print && one.word && Date.now() - one.at < PRESS_KEEP_MS && one.at <= Date.now());
+  return presses.filter((one) => one?.print && one.word && Number.isFinite(one.at));
 }
+
+/** Whether press `one` is still the same press if made again: not once its reel, found since (lookIn), has been opened, as somebody who has seen it wants another. */
+const isFresh = (one) => Date.now() - one.at < PRESS_KEEP_MS && one.at <= Date.now() && !(one.id && readMine(mineStorage()).some((reel) => reel.id === one.id && reel.seen));
 
 function writePresses(now) {
   presses = now.slice(-PRESSES_MOST);
   try { deviceStorage().setItem(PRESSES, JSON.stringify(presses)); } catch { /* this page remembers */ }
+}
+
+/**
+ * What is sent (`asked`, or the words of it) for telling one press from another: its notes without their capitals, spaces and full stops, which people change when
+ * something has not worked, and then press again (24 Dec 2026: two reels were counted). A link's capitals count, as they may lead elsewhere.
+ */
+function alike(asked) {
+  const plain = (word) => { const bare = word.replace(/[.!?]+$/, ''); return /[/.]\w/.test(bare) ? bare : bare.toLowerCase(); };
+  const same = (notes) => notes.join(' ').split(/\s+/).map(plain).filter(Boolean).join(' ');
+  return typeof asked === 'string' ? asked : JSON.stringify(asked, (name, value) => (name === 'notes' && Array.isArray(value) ? same(value) : value));
 }
 
 /**
@@ -300,19 +315,55 @@ function writePresses(now) {
  * sends it again (Reels.pressed), so a press whose answer was lost, in a lift or a tunnel, is made and counted once: told to try
  * again, somebody with ten reels paid for had eight after seeing one (24 Dec 2026). So the word stays the same, in every tab and
  * on a page loaded again, for as long as the same thing is asked and no reel has come of it: answered() lets it go. Anything
- * changed in what is asked is another press. Only a print of what was asked is kept, never the words.
+ * changed in what is asked is another press, but for what `alike` lets by. Only a print of what was asked is kept, never the words.
  */
 export async function pressOf(asked) {
   try {
     const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(asked)));
     const hex = (all) => Array.from(all, (one) => one.toString(16).padStart(2, '0')).join('');
     const print = hex(bytes.subarray(0, 16)), known = readPresses();
-    const word = known.find((one) => one.print === print)?.word ?? hex(crypto.getRandomValues(new Uint8Array(24)));
+    const word = known.find((one) => one.print === print && isFresh(one))?.word ?? hex(crypto.getRandomValues(new Uint8Array(24)));
     if (!known.some((one) => one.word === word)) writePresses([...known, { print, word, at: Date.now() }]);
     return { word, answered: () => writePresses(readPresses().filter((one) => one.word !== word)) };
   } catch {
     return null;   // an address with no lock, or a very old browser: it asks as pages always have
   }
+}
+
+/**
+ * Asks what became of every press this device never heard back about, and puts each reel begun for one in Your reels, with its key. Somebody who gave up when
+ * the signal went, and came back that night, had one reel fewer and nothing to show for it (24 Dec 2026). What it finds stays the same press, should
+ * it be made again, until that reel is opened. Not reached, it is asked again as the next page opens. `ask` is fetch, or a stand-in. Resolves to the newest reel found, or null.
+ */
+export async function lookIn(ask = globalThis.fetch) {
+  let found = null;
+  for (const { word, at } of readPresses().filter((one) => !one.id)) {
+    const res = await ask('/try?pressed', { cache: 'no-store', headers: { ...placeHeaders(), 'x-reel-press': word } }).catch(() => null);
+    const reel = res?.ok ? await res.json().catch(() => null) : null;
+    if (!reel) break;
+    const mine = mineStorage(), others = () => readPresses().filter((one) => one.word !== word), its = readPresses().find((one) => one.word === word);
+    if (!its) continue;   // answered meanwhile
+    if (!reel.id) { if (Date.now() - at >= PRESS_KEEP_MS) writePresses(others()); continue; }   // it never got there
+    writePresses([...others(), { ...its, id: reel.id }]);
+    if (readMine(mine).some((one) => one.id === reel.id && one.key)) continue;
+    rememberMine(mine, reel);
+    found = reel;
+  }
+  if (!found) return null;
+  globalThis.document?.dispatchEvent?.(new Event(MINE_LEARNT));
+  globalThis.dispatchEvent?.(new Event(MINE_TOGETHER));
+  globalThis.dispatchEvent?.(new CustomEvent(FOUND, { detail: found }));
+  return found;
+}
+
+/** Looks in as the page opens, and whenever it is come back to or the internet is: a phone keeps a page for days without loading it again. */
+export function startLookingIn() {
+  let looking = null;
+  const look = () => { looking ??= lookIn().catch(() => null).finally(() => { looking = null; }); };
+  addEventListener('online', look);
+  addEventListener('pageshow', (e) => { if (e.persisted) look(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') look(); });
+  look();
 }
 
 /**
@@ -322,10 +373,10 @@ export async function pressOf(asked) {
  * check, as a reel kept for the words asked needs none: a network that blocks Cloudflare had every question refused,
  * one kept and free too (outside hunt, 18 Dec 2026). Turned away for the check in the end, the answer is `full` and
  * `robot`, so the box offers the reels that are ready instead, as for a full day, and says why in ROBOT_SAYS.
- * `asked` is what is sent, for it to say which press it is (pressOf), so that one whose answer is lost is not made twice.
+ * `asked` is what is sent (before it is made a string, where it has notes: alike), for it to say which press it is (pressOf), so that one whose answer is lost is not made twice.
  */
 export async function throughDoor(send, { check = null, kept = false, asked = null } = {}) {
-  const press = asked ? await pressOf(`${placeHeaders()['x-reel-place']} ${asked}`) : null;
+  const press = asked ? await pressOf(`${placeHeaders()['x-reel-place']} ${alike(asked)}`) : null;
   const ask = async (headers) => {
     const res = await send(press ? { ...headers, 'x-reel-press': press.word } : headers);
     const answer = await res.json().catch(() => ({}));
@@ -471,6 +522,7 @@ export function startDoor() {
   const asked = () => accountNow().then((now) => { if (now) { mark(now.signedIn); showLeft(now); if (now.signedIn) together(); } return now; });
   // their reels are kept with their account too, on every device: brought in only for somebody signed in (together.js)
   const together = () => import('./together.js').then(({ startTogether }) => startTogether()).catch(() => { /* asked again on the next page */ });
+  addEventListener(FOUND, () => { if (seen() !== 'out') asked(); });   // a reel found was counted, so there is one fewer left than this page says
   // how many new reels are left, wherever this page says so, and kept for the next one to be drawn with
   const showLeft = (now) => {
     const here = now.signedIn ? leftHere(now) : null;
@@ -683,6 +735,7 @@ export function startDoor() {
     mark(false);
     // the reels their account has leave this device with them, and any copy of one kept here to play with no internet
     const left = gone ? [] : reels?.endTogether({ closed: closing }) ?? [];
+    if (!gone && !closing) writePresses([]);   // what became of a press of theirs is on their account's list, not for whoever is next here
     for (const id of left) forgetReel(id).catch(() => {});
     dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: false } }));
     return { out: true, said: gone ? done.answer.error || CLOSE_NOT_IN_SAYS : OUT_SAYS[closing ? 'close' : left.length ? 'reels' : 'out'] };
