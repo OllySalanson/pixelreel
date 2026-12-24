@@ -31,8 +31,8 @@ const RANGES = { 1: 'Today', 7: '7 days', [GAP_MOST]: `${GAP_MOST} days` };
 /** How many days the numbers are for. */
 export const rangeHtml = () => `<fieldset class="pick owner-range"><legend class="sr-only">How long</legend>${Object.entries(RANGES).map(([days, words]) => `<label><input type="radio" name="range" value="${days}"${days === '7' ? ' checked' : ''}><span>${words}</span></label>`).join('')}</fieldset>`;
 
-/** A table with a line for each thing: `heads` say what it is of, then what its figures are. */
-const tableHtml = (id, heads) => `<table class="owner-table" id="${id}"><thead><tr>${heads.map((head) => `<th scope="col">${head}</th>`).join('')}</tr></thead><tbody></tbody></table>`;
+/** A table with a line for each thing: `heads` say what it is of, then what its figures are. One too wide for a phone, in big letters, moves sideways by itself (`owner-wide`). */
+const tableHtml = (id, heads) => `<div class="owner-wide"><table class="owner-table" id="${id}"><thead><tr>${heads.map((head) => `<th scope="col">${head}</th>`).join('')}</tr></thead><tbody></tbody></table></div>`;
 
 /** Who came, what they made, what it earned and cost, where they stopped on the way, what was behind it, whether a sent reel brings anybody, which place and which link brings people who pay, how far they get in the shop, and whether they come back: for today, 7 days or 30. */
 export const numbersHtml = () => `<p class="account-says" id="numbers-lost" role="status"></p>

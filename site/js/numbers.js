@@ -9,7 +9,7 @@ export function moneySays(pence) {
 }
 
 const manySays = (n) => n.toLocaleString('en-GB');
-const inShort = (day, how = { day: 'numeric' }) => new Intl.DateTimeFormat('en-GB', { ...how, month: 'short', timeZone: 'UTC' }).format(Date.parse(day)).replace('Sept', 'Sep');
+const inShort = (day, how = { day: 'numeric', month: 'short' }) => new Intl.DateTimeFormat('en-GB', { ...how, timeZone: 'UTC' }).format(Date.parse(day)).replace('Sept', 'Sep');
 const daySays = (day) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(Date.parse(day));
 
 /** How many people there must be before a share of them says anything: of fewer, only how many is said. */
@@ -145,7 +145,7 @@ export function startNumbers({ ask = () => fetch('/owner/numbers', { cache: 'no-
     table('owner-weeks', got.weeks.map(({ week, joined, after }) => [inShort(week), joined, ...after.map((many) => ({ later: 'Not yet', unknown: 'Not known' })[many] ?? many)]));
     table('owner-each', [['Free', got.each.free], ['Paying', got.each.payer]].map(([name, { people: who, reels }]) => [name, who, reels, who ? (reels / who).toLocaleString('en-GB', { maximumFractionDigits: 1 }) : '-']));
     $('lasting-says').textContent = lastingSays(got.worth, got.paying);
-    table('owner-months', got.months.map(({ month, taken, fresh, stopped, failed }) => [inShort(`${month}-01`, { year: 'numeric' }), moneySays(taken), fresh, stopped, failed]));
+    table('owner-months', got.months.map(({ month, taken, fresh, stopped, failed }) => [inShort(`${month}-01`, { month: 'short' }), moneySays(taken), fresh, stopped, failed]));
     table('owner-why', got.why.map(({ name, many: n }) => [name, n]));
     most('from', range.from, 'Nobody new yet.');
     most('topics', range.topics, 'No reels yet.');
