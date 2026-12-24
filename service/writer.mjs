@@ -382,12 +382,45 @@ const ITS_RULES = 'Unless the visitor asks only about part of it, its rules are 
  */
 const NOTHING_ADDED = 'Whoever watches takes the reel for the word of whoever wrote it, so give no reason, cause, choice, promise, example, part, step or sum that is not in it, however likely or kind, neither aloud, nor in the words of a picture, nor in "taught": where it says a safety check is free, do not say what is checked, and where it gives no reason, give none. Nor say which of it matters most, unless it does. Plain and warm is no addition, though, and it must be both. Where it uses a word that whoever it is for may not know, say what it means in that word\'s place, and leave the word out: not "503 errors" but that the checkout could not answer, not "pods" but copies of it, not "retries without backoff" but trying again at once, with no pause. Talk to whoever it is for, as "you", and put what belongs together in one scene and one breath, each following from the last, as one person tells another: never a list read out. A few plain lines make a short reel: two or three scenes will do. Never fill one, and never say again what an earlier scene has said: the second goes on from the first.';
 
+/**
+ * Whose words a paper is, which decides how it is told, and is said by its writer ("sent": writeChecked), as no rule can tell. ITS_RULES is right for a
+ * firm's own rules and wrong for a letter somebody was sent: a council's bus lane penalty of two pages came out as ten scenes and nearly
+ * three minutes, its P.O. box and phone number read aloud (24 Dec 2026). In doubt it is their own, so that nothing is lost.
+ */
+const WHOSE = 'Decide first whose words it is, from all of it and from anything the visitor says round it, as it is told one way or the other. It was sent to them where somebody else wrote it to them, about their own money, home, health, child, work, car or case: a letter, a bill, a reminder, a fine, a summons, a decision, an appointment, an invitation or a form to send back, from a council, a tax office, a hospital, a court, a bank, a landlord, a school, the police or a firm. It is their own where they, or their firm, club or school, tell it to others: rules, a policy, a procedure, terms, prices, opening hours, a notice, a message going out. What the visitor says round it settles it, whatever it looks like: "explain this to our tenants", "for our staff" or "we are sending this out" makes a letter their own, and "I got this" or "what do I have to do?" makes it one sent to them. A letter given with nothing said was sent to them. Where it is neither, or you cannot tell, it is told as their own is. Add "sent" to the reel, right after "general": true where it was sent to them, and false where it was not. Never leave "sent" out.';
+
+/**
+ * And how one that was sent to them is told: what somebody who has put off opening it needs, and nothing else. What it never leaves out is what
+ * shorter reels lost when this was tried: "if you have paid in the last few days, ignore this", a "may" that became a "will", that court staff can
+ * help with the forms, that a missed mediation can lose the case. Held to seven scenes and a minute, sixteen letters lost 22 such things (24 Dec 2026).
+ */
+const SENT_THEM = `Where it was sent to them, they are worried, have put off reading it, and will do what you say without reading it themselves. Be the friend who has read it for them: "the council says", "your landlord wants", "you", and never "we". Tell them, in this order, what it is (a fine, a reminder, a date at the hospital: said plainly, with the name printed on it), who it is from and why it came to them, with the day and the place it is about where it gives them; whether they have to do anything, and what; by when; how much; and what happens if they do not, the worst of it said as plainly as the rest ("a court can decide you have to leave").
+A letter of a page or two takes six or seven scenes, most of them one or two short sentences, and about a minute. One with several ways to answer it, such as court papers, a long form or a notice about their home, takes what it needs, nine scenes at most: short is worth nothing if they are caught out by what was not said.
+Never left out, each as sure as it is there, and with whatever it hangs on:
+- every day, or number of days, they have to act by, what it is counted from, and whether it has to have arrived by then: a bank payment or the post that takes days needs them said;
+- every amount they may have to pay, with what is added to it (fees, costs, interest): a lower one with the day it ends, a higher one with when it comes;
+- every way out: who can ignore it or answer another way (somebody who has paid already, who has sold the car, whom it is not for), a discount, another day, another way to do it, and the one that costs nothing where another may cost;
+- every right to say no, to question it, challenge it, appeal or be heard, by when, what it does if they are right ("then it is cancelled"), and what paying does to it. Of a long list of reasons give the two or three most people would have, say there are more in the letter, and whether any other reason is looked at;
+- every help it offers: for somebody who cannot pay or cannot come, who needs an interpreter, large print or somebody to go through the form with them, or who gets worse or cannot wait. Say who it is for, who gives it, by its name, what to do to get it, and how soon to ask;
+- where each form or payment goes, where there is more than one, and what spoils it: not signed, late, without what it asks for, cash in the post; what they must turn up to, what they must not do, and what happens if they do nothing.
+To name one of these is not to tell it: "the letter also mentions Council Tax support" helps nobody, and "you may be able to get help with your Council Tax, so ask them" does.
+"May", "can", "could" and "up to" stay as they are: a charge that may go up to £90 never "goes up", nor "will". So do "must" and "should", and no "if", "unless" or "only" is dropped: where a fine comes only if a court finds against them, say so.
+Say each of these once, in the scene it belongs to, and in no more words than it needs: a scene of more than thirty words nearly always has some that can go, though never an "if", a day or who to ask. What nobody would be hurt by not knowing gets no words at all, however much room it has there: a smoking ban, text reminders, why the rules changed, what the sender is proud of, thanks, adverts, how each box is filled in, what each way to pay is like, opening hours, data protection, which law it is under and notes for whoever sent it. Where they may need some of that, the last scene says, in a few words, what else is in it. Put its hard words in plain ones: not "representations" but telling the council why you should not have to pay, not "contravention" but driving in the bus lane.
+The narrator never reads out a phone number, a web address, an email, a postal address or a reference number. Where they need one to act, the narrator says it is on the screen, and that scene's caption gives it exactly as it is there, one or two at most ("To pay or challenge it: example.gov.uk/pcn or 01632 960123"): one that the sender gives everybody to use points at nobody, so it is not left out.
+Show what it is about (the car and the camera, the home, the money, the day on a calendar), not only a letter. Add no reason, cause, promise, advice or step that it does not give.`;
+
 /** What a paper the visitor gave is called, for the rule about it (materialRule): a careful paper's reel made again, or followed on from, is its reel, or its reels. */
 const givenAs = (source) => (source.file ? called(source.file) : source.kind === 'picture' ? 'picture' : source.kind === 'pdf' || source.word ? 'document'
   : source.kind === 'reel' ? 'reel' : source.kind === 'next' ? 'reels so far' : 'writing');
 
-/** What every writer is told after it is asked about a paper (paperIn): that it is only material to explain (ONLY_MATERIAL), that none of its rules is left out (ITS_RULES), and of its days (ITS_DAYS). */
-const materialRule = (source) => `Of the ${givenAs(source)}: ${ONLY_MATERIAL} ${source.file || !['reel', 'next'].includes(source.kind) ? `${NOTHING_ADDED} ${ITS_RULES} ` : ''}${ITS_DAYS}`;
+/** Whether a paper is there itself, to be told as whose it is (WHOSE), and not a reel made from one, to be made again or followed on from. */
+const givenItself = (source) => Boolean(source.file) || !['reel', 'next'].includes(source.kind);
+
+/**
+ * What every writer is told after it is asked about a paper (paperIn): that it is only material to explain (ONLY_MATERIAL), whose words it is (WHOSE), what one
+ * sent to somebody is for (SENT_THEM), that none of somebody's own rules is left out (ITS_RULES), and of its days (ITS_DAYS).
+ */
+const materialRule = (source) => `Of the ${givenAs(source)}: ${ONLY_MATERIAL} ${givenItself(source) ? `${WHOSE}\n${SENT_THEM}\nWhere it is their own, or you cannot tell: ${NOTHING_ADDED} ${ITS_RULES}\nWhoever wrote it: ` : ''}${ITS_DAYS}`;
 
 /**
  * How a question begins, or what is asked as one with no question mark: "why is the sky blue", "how to tie a tie". Fewer words than `asks` takes,
@@ -888,6 +921,8 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
     delete reel.checked;
     // whether these are somebody's own words is asked only where it could be (mayBeOwn), and kept only where they are
     if (reel.own !== true || looked || !mayBeOwn(source)) delete reel.own;
+    // nor whether a paper is one somebody was sent (WHOSE), which was asked only of a paper itself, and not again of a reel sent back to be put right
+    if (reel.sent !== true || !paperIn(source) || !givenItself(source) || (before && typeof before === 'object')) delete reel.sent;
     // nor is whether the paper it is of is about somebody's health, money or rights (CAREFUL_SAID), which is kept beside it (writeChecked)
     if (first && reel.careful !== true) delete reel.careful;
     // one left without a name, as Muse Ember now and then leaves it, is called what its opening scene is, rather than written again for it
@@ -1190,6 +1225,9 @@ export async function writeChecked(writer, source, { check, named = (reel) => re
     }
     if (reel.careful === true) careful = true;
     delete reel.careful;
+    // a letter its writer says somebody was sent is held to it as one is (SENT_THERE in facts.mjs): no surer than it is, and nothing left out that they would be hurt by
+    if (reel.sent === true) given = { ...given, sent: true };
+    delete reel.sent;
     // words its writer says are somebody's own are a paper from here on: held to what they say (facts.mjs), never sent back to go deeper, and nobody else's
     if (reel.own === true || source.own) {
       delete reel.own;

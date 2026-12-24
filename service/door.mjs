@@ -19,7 +19,7 @@ import { createGoogle, GOOGLE_UNCHECKED } from './google.mjs';
 import { asItIs } from './keep-awake.mjs';
 import { createLetters, Post, stopsWho } from './letters.mjs';
 import { connectionOf } from './limits.mjs';
-import { AccountReels, REELS_BYTES } from './mine.mjs';
+import { AccountReels, REELS_BYTES, whoseMark } from './mine.mjs';
 import { HOLD } from './money.mjs';
 import { createRobotCheck, isTestSecret, isTestSiteKey } from './robot.mjs';
 import { counterOf, DAY, dayStart } from './tally.mjs';
@@ -476,7 +476,7 @@ export class Door {
       const account = await this.who(req), allowance = account && this.allowanceOf(account);
       const more = allowance && this.till?.offer(account, allowance.most, whereOf(req.headers).place);   // what they could buy, and for how much where they are
       json(res, 200, account
-        ? { signedIn: true, email: account.email, ...(this.owner?.is(account) ? { owner: true } : {}), via: account.via, ...(account.joined === periodOf(this.now()) ? { joined: true } : {}), plan: account.plan, called: this.till && this.accounts.paid(account) ? account.pay.name : 'Free', ...(account.unchecked ? { unchecked: true } : { emails: { used: !account.quiet, news: Boolean(account.news) } }), ...(allowance ? { left: Math.max(0, allowance.most - this.accounts.made(account, allowance)), period: allowance.period, most: allowance.most, back: this.#refilled(allowance), ...(allowance.zone ? { zone: allowance.zone } : {}), ...(allowance.then ? { then: allowance.then } : {}) } : {}), ...(more ? { more } : {}) }
+        ? { signedIn: true, email: account.email, of: whoseMark(account.id), ...(this.owner?.is(account) ? { owner: true } : {}), via: account.via, ...(account.joined === periodOf(this.now()) ? { joined: true } : {}), plan: account.plan, called: this.till && this.accounts.paid(account) ? account.pay.name : 'Free', ...(account.unchecked ? { unchecked: true } : { emails: { used: !account.quiet, news: Boolean(account.news) } }), ...(allowance ? { left: Math.max(0, allowance.most - this.accounts.made(account, allowance)), period: allowance.period, most: allowance.most, back: this.#refilled(allowance), ...(allowance.zone ? { zone: allowance.zone } : {}), ...(allowance.then ? { then: allowance.then } : {}) } : {}), ...(more ? { more } : {}) }
         : { signedIn: false, ways: [...this.ways.keys()] });
       return;
     }

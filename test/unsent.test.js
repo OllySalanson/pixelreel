@@ -128,6 +128,7 @@ describe('words typed and never sent', () => {
     }
     assert.match(readFileSync(new URL('door.js', at), 'utf8'), /mark\(false\);\n\s+forgetWords\(\);/, 'signing out, and closing the account');
     assert.match(readFileSync(new URL('../service/site.mjs', import.meta.url), 'utf8'), /<textarea class="mynotes-box" id="mynotes-box" rows="1" autocomplete="off"/, 'a page gone back to had them in the box again');
+    assert.match(readFileSync(new URL('../service/site.mjs', import.meta.url), 'utf8'), /<form class="mynotes-add" id="mynotes-add" autocomplete="off">/, 'and in Safari, which looks only at the form');
   });
 
   it('never stop a page in a browser that keeps nothing', () => {

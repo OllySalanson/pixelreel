@@ -4660,7 +4660,7 @@ describe('the box', () => {
     // (beside a reel, for whoever made it and for whoever was sent it: site.css shows the one for who is looking)
     for (const [name, page, most, called, hint] of [['the home page', html.home, 60000, 'Make a reel', 'A link, a question, anything'], ['a reel\'s page', html.reel, 600, 'Ask more about it Make your own', 'A question about it']]) {
       // the home page's things to try, there only while nothing of the visitor's own is in it, the remakes beside a reel, and the promises under the box, are their own tests
-      const box = panel(page).replace(/\n {2}<div class="mynotes-(?:try|again)" id="(?:mynotes-try|watch-again)"[^>]*>[\s\S]*?\n {2}<\/div>/, '').replace(/\n {2}<ul class="promises[^"]*"[^>]*>[\s\S]*?\n {2}<\/ul>/, ''), form = /<form class="mynotes-add" id="mynotes-add">([\s\S]*?)<\/form>/.exec(box)[1];
+      const box = panel(page).replace(/\n {2}<div class="mynotes-(?:try|again)" id="(?:mynotes-try|watch-again)"[^>]*>[\s\S]*?\n {2}<\/div>/, '').replace(/\n {2}<ul class="promises[^"]*"[^>]*>[\s\S]*?\n {2}<\/ul>/, ''), form = /<form class="mynotes-add" id="mynotes-add" autocomplete="off">([\s\S]*?)<\/form>/.exec(box)[1];
       // in the order they are seen: what was given with it, the line, then the paperclip, the microphone and the one button
       assert.deepEqual([...form.matchAll(/<(?:ul|button|textarea|input)[^>]* id="([a-z-]+)"/g)].map(([, id]) => id), ['mynotes-list', 'mynotes-box', 'mynotes-file', 'mynotes-mic', 'mynotes-make', 'mynotes-files'], name);
       assert.match(form, new RegExp(`<textarea class="mynotes-box" id="mynotes-box" rows="1" autocomplete="off" maxlength="${most}" enterkeyhint="send" aria-labelledby="mynotes-title" placeholder="${hint}"></textarea>`), name);

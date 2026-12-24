@@ -1181,7 +1181,7 @@ describe('the website with the front door on', () => {
     const kept = Object.fromEntries(['document', 'location', 'history', 'turnstile', 'fetch', 'dispatchEvent', 'addEventListener', 'localStorage', 'sessionStorage', 'navigator'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]));
     const set = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
     set('document', {
-      documentElement: { dataset: { door: door.sitekey } }, getElementById: (id) => elements.get(id) ?? null, body, activeElement: body,
+      documentElement: { dataset: { door: door.sitekey } }, getElementById: (id) => elements.get(id) ?? null, body, activeElement: body, addEventListener() {}, dispatchEvent() {},
       querySelectorAll: (selector) => (selector === '[data-open="account"]' ? keys : selector === 'a[data-way]' ? companies : []),
       // Cloudflare's script, where it is not loaded yet (`cloudflare` false), is refused, as with no signal
       createElement: () => { const heard = {}; return { addEventListener: (type, handler) => { heard[type] = handler; }, remove() {}, heard }; },
@@ -1228,6 +1228,44 @@ describe('the website with the front door on', () => {
     if (path === '/account') return Response.json({ signedIn: true, email: 'jo@example.org', plan: 'free', left: 4, period: 'month' });
     return Response.json({}, { status: 404 });
   };
+
+  // his daughter signed in over him within a minute, and what he had typed was in the box still (24 Dec 2026)
+  it('lets go of what somebody else signed in here typed, as soon as it knows whose account it is', async () => {
+    const page = accountPage((path) => (path === '/account' ? Response.json({ signedIn: true, email: 'jo@example.org', of: 'jo', left: 4, period: 'month' }) : signedInAnswer(path)), { seen: 'in' });
+    try {
+      const now = Date.now(), box = 'pixelreel-notes:make', words = (more) => JSON.stringify({ at: now, words: ['How do I tell my daughter?'], ...more });
+      page.stored.set('pixelreel-mine-with', JSON.stringify({ of: 'dad', ids: [], gone: [], at: now }));
+      page.stored.set(box, words({ theirs: true }));
+      startDoor();
+      await new Promise((done) => setTimeout(done, 60));
+      assert.equal(page.stored.has(box), false);
+      assert.equal(JSON.parse(page.stored.get('pixelreel-mine-with')).of, 'jo');
+    } finally {
+      page.put();
+    }
+  });
+
+  // a school's filter answers in the site's place with a page of its own, and says that all is well: it said "Sent to undefined"
+  // over a box for a number that never came (24 Dec 2026)
+  it('takes no answer but the service\'s own for a yes: a filter\'s page, half an answer, or none', async () => {
+    const page200 = '<!doctype html><title>Blocked</title>', wrong = [page200, '', '{"sent":true,"to":"jo@exa'];
+    for (const body of wrong) {
+      const page = accountPage((path) => (path === '/account' ? Response.json({ signedIn: false }) : new Response(body, { status: 200 })));
+      try {
+        startDoor().signUp(SIGN_UP_SAYS.more);
+        page.elements.get('account-address').value = 'jo@example.org';
+        await page.press('account-email', 'submit');
+        assert.doesNotMatch(page.says.textContent, /undefined|Sent/);
+        assert.equal(page.elements.get('account-address-says').textContent, ROBOT_SAYS.check);
+        assert.equal(page.elements.get('account-number').hidden, true, 'no box for a number that will never come');
+        page.elements.get('account-digits').value = '123456';
+        await page.press('account-number', 'submit');
+        assert.deepEqual([page.fired, page.elements.get('account-digits-says').textContent], [[], ROBOT_SAYS.unreached], 'nor signed in by it');
+      } finally {
+        page.put();
+      }
+    }
+  });
 
   it('opens its panel from the box with that line, and goes once they are signed in, when its keys lead to their account', async () => {
     const page = accountPage((path) => (path === '/account' && !page.asked.includes('/account/in') ? Response.json({ signedIn: false }) : signedInAnswer(path)));
@@ -2418,7 +2456,8 @@ describe('a new reel through the front door', () => {
     const signed = await post('/account/in', { code }, at);
     const account = cookieOf(signed, 'pixelreel_account');
     const me = await (await fetch(`${local}/account`, { headers: { cookie: account } })).json();
-    assert.deepEqual(me, { signedIn: true, joined: true, email: 'sam@example.org', via: 'email', plan: 'free', called: 'Free', emails: { used: true, news: false }, left: 3, period: 'day', most: 3, back: dayEnds(now) });
+    assert.match(me.of, /^[0-9a-f]{16}$/, 'and a mark of whose reels these are, which says nothing of who');
+    assert.deepEqual(me, { signedIn: true, joined: true, email: 'sam@example.org', of: me.of, via: 'email', plan: 'free', called: 'Free', emails: { used: true, news: false }, left: 3, period: 'day', most: 3, back: dayEnds(now) });
     const said = [];
     for (let i = 0; i < 4; i++) said.push((await ask({ ...at, cookie: account, 'x-reel-check': token() })).status);
     assert.deepEqual(said, [200, 200, 200, 429]);
@@ -2595,6 +2634,7 @@ describe('a new reel through the front door', () => {
     const cookie = cookieOf(await post('/account/in', { code: /#signin=([\w.-]+)/.exec(mails[0].text)[1] }, at), 'pixelreel_account');
     const [, none, kept] = await list(cookie);
     assert.deepEqual([none.reels, none.gone, kept], [[], [], 'no-store']);
+    assert.equal((await (await fetch(`${local}/account`, { headers: { cookie } })).json()).of, none.of, 'by the same mark as the page is told somebody is signed in by, so it knows another account\'s from theirs');
     const told = await post('/account/reels', { reels: [reel, { id: 'not one' }], gone: [] }, { ...at, cookie });
     assert.deepEqual((await told.json()).reels, [reel]);
     assert.deepEqual((await list(cookie))[1].reels, [reel]);
