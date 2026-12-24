@@ -116,9 +116,9 @@ export const LOST_SAYS = 'Your link has the new words. Undo puts the old ones ba
 /**
  * Lets whoever made reel `id` (`key`) change its lines on its page, where `player` plays it: they press the words, under the picture or on a
  * scene under the reel (sheet.js), and type over them. `raw` is the reel as play.json gave it, and `were` what the lines changed before said, by
- * scene; `local` gives a recording's address on this page's own, and `onChange` is told how the reel is now, as the service answers.
+ * scene; `local` gives a recording's address on this page's own, `onSay` is told each line as it is sent, and `onChange` how the reel is now, as the service answers.
  */
-export function startLines({ player, id, key, raw, local, were = {}, onChange = () => {} }) {
+export function startLines({ player, id, key, raw, local, were = {}, onSay = () => {}, onChange = () => {} }) {
   const { root } = player, cap = root.querySelector('.reel-cap'), list = document.getElementById('sheet-list');
   // what each scene said before it was changed, here or on a visit before, to put it back; and where words being typed are kept, for a phone that drops the page while the right number is looked up
   const was = new Map(Object.entries(were).map(([scene, words]) => [scene - 1, words])), draft = `${TAB_WORDS_AT.line}${id}`, tab = tabStorage();
@@ -152,6 +152,7 @@ export function startLines({ player, id, key, raw, local, were = {}, onChange = 
   async function change(at, say, words = DONE_SAYS) {
     const before = lineOf(reel.scenes[at]);
     player.unlock();   // in the press itself, or a phone would not let the new line be heard when it comes
+    onSay(say);   // what it may say of whoever wrote it, though it be turned away, or never get there (watch.js)
     const now = await sendLine({ id, key }, { scene: at + 1, say, was: before });
     take(at, before, now, words);
     player.hearScene(at);
