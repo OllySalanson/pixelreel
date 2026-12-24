@@ -3,14 +3,15 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { createLetters } from '../../new/service/letters.mjs';
 const [out, port] = process.argv.slice(2), site = `http://localhost:${port}`, day = 86_400_000, now = Date.now();
-const letters = createLetters({ baseUrl: site, free: { most: 5, period: 'month' }, seller: { name: 'The Flow Stand', email: 'help@example.org' }, who: true });
+const letters = createLetters({ baseUrl: site, free: { most: 5, period: 'month' }, seller: { name: 'The Flow Stand', email: 'hello@pixelreel.pro' }, who: true });
 const all = {
   signin: letters.signIn({ number: '482913', link: `${site}/you#in` }), paid: letters.paid({ plan: 'Small', taken: '£2', price: '£2', count: 20, next: now + 31 * day, refund: now + 14 * day, zone: 'Europe/London' }),
   failed: letters.failed({ plan: 'Small', price: '£2', left: 3, holds: now + 7 * day, count: 20, zone: 'Europe/London' }), asks: letters.failed({ plan: 'Small', price: '£2', left: 3, holds: now + 7 * day, count: 20, asks: true, zone: 'Europe/London' }),
   stopped: letters.stopped({ until: now + 31 * day, refund: now + 14 * day, zone: 'Europe/London' }), ended: letters.ended({ plan: 'Small', price: '£2' })
 };
 const P = (words) => `<p style="margin:0 0 14px;font-family:Verdana,Arial,sans-serif;font-size:16px;line-height:1.5;color:#454f68;">${words}</p>`, end = /(<\/td><\/tr><\/table>)(\s*<p style="margin:0 0 14px;)/;
-const more = { today: (html) => html, yourself: (html) => html.replace(end, `$1${P('Or go to pixelreel.pro yourself, and open Your account.')}$2`), known: (html) => html.replace(end, `$1${P('You have made 17 of your 20 reels this month.')}$2`) };
+const site_ = 'Or go to pixelreel.pro yourself, and open Your account.', card = (html) => html.replace('We could not take £2 for Small.', 'We could not take £2 for Small from your card ending 4242.').replace('It has not let us take £2 for Small yet.', 'It has not let us take £2 for Small from your card ending 4242 yet.');
+const more = { today: (html) => html, yourself: (html) => html.replace(end, `$1${P(site_)}$2`), card, both: (html) => card(html).replace(end, `$1${P(site_)}$2`) };
 const browser = await chromium.launch(), escape = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 for (const [name, mail] of Object.entries(all)) for (const way of ['failed', 'asks'].includes(name) ? Object.keys(more) : ['today']) {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }), dir = `${out}/${way}-${name}`; mkdirSync(dir, { recursive: true });
