@@ -228,6 +228,7 @@ export class Saved {
     this.noting = null;       // the file being written, the last change after the others (note())
     this.meant = new Map();   // a question, tidied, that was found to mean the same as a kept one: that one's key
     this.offers = new Map();  // the things to try kept for each place, as last read: { at, list, kept } (offered(), lengths())
+    this.long = new Map();    // and how long each was then, by place: lengths()
   }
 
   /**
@@ -818,11 +819,13 @@ export class Saved {
     return list;
   }
 
-  /** How long each of those is, in seconds, by its question (a Map), as its picture on the examples' wall says; null if they could not be read. */
+  /**
+   * How long each of those is, in seconds, by its question (a Map), as its picture on the examples' wall says; null if they could not be read. As last read, at once, while they are read afresh
+   * behind it: the front page waited for 351 looks at the store for whoever came more than a minute after the last, up to a second before its first word (24 Dec 2026).
+   */
   async lengths(place = null) {
-    await this.offered(place);
-    const all = await this.offers.get(place)?.kept;
-    return all ? new Map(all) : null;
+    const now = this.offered(place).then(() => this.offers.get(place)?.kept).then((all) => { if (all) this.long.set(place, new Map(all)); return all ? this.long.get(place) : null; });
+    return this.long.get(place) ?? now;
   }
 
   /** What is kept of a thing to try, `question`, for `place` (offered()), or null: as found() would look, the reel itself aside. */
