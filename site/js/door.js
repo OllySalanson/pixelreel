@@ -13,7 +13,7 @@ import { startPerson } from './menu.js';
 import { MINE_LEARNT, MINE_TOGETHER, mineStorage, readMine, readWith, rememberMine, unreached } from './mine.js';
 import { placeHeaders, uncounted } from './place.js';
 import { deviceStorage, OUT_ELSEWHERE, tabStorage } from './stored.js';
-import { forgetWords } from './unsent.js';
+import { forgetWords, SIGN_IN_KEEP_MS } from './unsent.js';
 
 /**
  * What the box says when the robot check did not pass, or could not be made: `blocked` where the page could not reach
@@ -167,9 +167,6 @@ export const ELSEWHERE_SAYS = { box: 'You signed out on another device. Sign in 
  * reload lost both: the number had nowhere to be typed, and asking again only said "Sent already" (tabs hunt F3, 18 Dec 2026).
  */
 export const SIGN_IN_KEPT = 'pixelreel-sign-in';
-
-/** How long a sign-in under way is kept: as long as its email works (SIGN_IN_MS in service/accounts.mjs). */
-export const SIGN_IN_KEEP_MS = 30 * 60_000;
 
 /**
  * What Close account is answered with where the browser is not signed in (signed out in another tab, or on another device):
