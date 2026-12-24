@@ -1121,7 +1121,11 @@ describe('making a reel starts on the home page', () => {
       const { rooms, room } = building(more), named = [...room('sees').matchAll(/<li><b>([^<]+)<\/b> [^<]+\.<\/li>/g)].map(([, name]) => name);
       const privacy = sitePage('privacy', 'https://reels.example', more), who = privacy.slice(privacy.indexOf('Who else is involved'), privacy.indexOf('If you use Pixel Reel in Claude'));
       assert.deepEqual(named.toSorted(), [...who.matchAll(/<li><strong><a [^>]*>([^<]+)<\/a><\/strong>/g)].map(([, name]) => name).toSorted());
-      assert.equal(rooms.find(({ id }) => id === 'sees').says, `${['Two', 'Three', 'Four', 'Five'][named.length - 2]} companies.`);
+      // and never how many there are, as if each of them got it: a voice company is sent only the words of the reel, a search company a few to look up
+      assert.equal(rooms.find(({ id }) => id === 'sees').says, more.values ? 'The AI that reads it.' : 'Claude does.');
+      const [gets, never = ''] = room('sees').split('never get');
+      for (const name of named) (['Speechify', 'Perplexity'].includes(name) ? assert.doesNotMatch : assert.match)(gets, new RegExp(`<b>${name}</b>`));
+      assert.equal(never !== '', named.some((name) => ['Speechify', 'Perplexity'].includes(name)));
       assert.match(room('sees'), /Cover or cut your name, address and account number first\./, 'and what to do with a letter that is all private');
     }
   });
