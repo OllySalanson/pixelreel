@@ -1,0 +1,41 @@
+// The lasting pages: one for each drawn answer, at /watch/<its name>, for whoever searches for the question, is sent it, or presses it on the wall
+// (examples.mjs). Its cartoon first, then every word of it written out under the pictures it is said over, as a comic strip.
+//
+// Everything on one comes from this repository: the drawings (answers/<name>.json) and the words (answers/words.json). A question is in that file, and
+// so has a page, only once somebody who neither wrote nor drew it has read every word there: a line changed since is read again before it goes in.
+// Only the voice is the store's, the one its kept reel is read in (Saved.voiceOf).
+import { readFileSync } from 'node:fs';
+import { drawnAnswers } from './answers.mjs';
+import { stillOf } from './still.mjs';
+
+const FOLDER = new URL('../answers/', import.meta.url), WORDS = JSON.parse(readFileSync(new URL('words.json', FOLDER), 'utf8'));
+
+/** The questions with a page of their own, by the name in its address. */
+export const LASTING = Object.keys(WORDS);
+
+/** Page `name`'s question and its scenes, each { title, caption, say }; or null where there is no such page. */
+export function lastingOf(name) {
+  if (!Object.hasOwn(WORDS, name)) return null;
+  const { question, scenes } = WORDS[name];
+  return { question, scenes: scenes.map(([title, caption, say]) => ({ title, caption, say })) };
+}
+
+const byQuestion = new Map(LASTING.map((name) => [WORDS[name].question, name]));
+/** The address of the page of `question`, or null where it has none. */
+export const lastingAt = (question) => (byQuestion.has(question) ? `/watch/${byQuestion.get(question)}` : null);
+
+let answers = null;
+/** Page `name`'s reel (reel.json), its pictures timed to the recordings in `manifest` where there are some. */
+export function lastingReel(name, manifest = null) {
+  answers ??= drawnAnswers();
+  const { question, scenes } = lastingOf(name);
+  return answers.over({ format: 'pixelreel/1', title: question, scenes: scenes.map((scene) => ({ ...scene, picture: { type: 'title', text: question } })) }, manifest);
+}
+
+/** How many pixels each cell of a drawing is in a still of it on its page: 856 by 488, big enough for a search to show. */
+const STILL = 8;
+/** The still of scene `n` (from 1) of page `name`, as a PNG, or null where it has no such scene. */
+export function lastingStill(name, n) {
+  const picture = lastingReel(name).scenes[n - 1]?.picture;
+  return picture?.type === 'drawn' ? stillOf(picture, STILL) : null;
+}

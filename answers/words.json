@@ -286,7 +286,7 @@
   ["The gas", "Bananas release gas that ripens nearby fruit.", "Bananas give off ethylene, a gas that tells nearby fruit to ripen. They make much more once they start ripening themselves."],
   ["A natural signal", "Fruit makes ethylene to ripen itself.", "Ethylene is fruit's own ripening signal, made inside it as it grows. It switches on softening, sweetening and colour change."],
   ["It speeds up", "Ripening makes more gas, which causes more ripening.", "Ripening makes more ethylene, which makes more ripening, so it speeds itself up. Bananas are good at giving it off."],
-  ["Neighbours listen", "Nearby fruit pick up the gas and respond.", "Apples, avocados and tomatoes listen out for that same gas. When it reaches them, they start softening and ripening too."],
+  ["Neighbours listen", "Nearby fruit picks up the gas and responds.", "Apples, avocados and tomatoes listen out for that same gas. When it reaches them, they start softening and ripening too."],
   ["Trapped together", "A bag traps the gas around fruit.", "Trapped in a bowl or paper bag, the gas hangs around the fruit instead of drifting away. So those all ripen faster together, though grapes and strawberries don't."],
   ["Keep them apart", "Separate bananas, or use one to hurry ripening.", "Keep bananas apart from other fruit if you want them to last longer. Put a ripe one in a bag to hurry that fruit instead."],
   ["Not touch", "It's gas in the air, not touch.", "That's why one soft banana can hurry the bunch beside it along. It's not touch spreading ripeness, it's gas in the air."]
@@ -346,7 +346,7 @@
  ] },
  "why-do-old-books-smell-so-good": { "question": "Why do old books smell so good?", "scenes": [
   ["Sweet old paper", "Old paper breaks down and smells sweet.", "Old books smell sweet because their paper is slowly breaking down. That breakdown lets off warm, vanilla-like scents."],
-  ["Paper from wood", "Most of the lignin is taken out of new book paper.", "Much of the paper in old books was made from wood pulp, full of lignin. A lot of today's book paper has had most of that taken out."],
+  ["Paper from wood", "Old paper is often full of lignin, from wood.", "Much of the paper in old books was made from wood pulp, full of lignin. A lot of today's book paper has had most of that taken out."],
   ["Time loosens it", "Air, light and warmth loosen old fibres.", "Over years, air, light and warmth loosen the paper fibres. The lignin falls apart into smaller, scented pieces."],
   ["Scent escapes", "Vanilla-like scents drift up from pages.", "Among them are vanillin, like real vanilla, and sweet-smelling furfural from the sugars in paper. They drift up from the page."],
   ["The whole mixture", "Ink, glue and leather add their notes.", "Ink, glue and old leather covers add their own notes too. Together they make that dusty, cosy smell people love."],
@@ -359,7 +359,7 @@
   ["Gas is made", "Broken juices mix and make a strong gas.", "Once broken, the juices mix, and enzymes turn them into a strong gas. It drifts up into the air."],
   ["It reaches your eyes", "The gas irritates the wet surface of your eyes.", "The gas reaches your wet eyes and irritates them. It sets off warning nerves, like spray drifting from a pan."],
   ["Tears flood in", "Your brain orders tears to wash your eyes clean.", "Your brain thinks something harmful is in your eyes. So it tells the tear glands to flood them clean."],
-  ["Tears wash it away", "Sweet onions still sting, even if they taste milder.", "Those tears do the job and carry the irritant away. Sweet onions still sting because they still make some gas, though they taste milder."],
+  ["Tears wash it away", "Tears carry the gas away. Sweet onions sting too.", "Those tears do the job and carry the irritant away. Sweet onions still sting because they still make some gas, though they taste milder."],
   ["Less sting", "Chill it first and keep your face back.", "Chilling the onion slows the enzymes down. A sharp knife and a rinse help too, so keep your face back."]
  ] },
  "why-do-paper-cuts-hurt-so-much": { "question": "Why do paper cuts hurt so much?", "scenes": [
@@ -441,7 +441,7 @@
   ["Pain, not heat", "Regular eaters cope better.", "Eating chillies often makes those alarms tire, which is why keen eaters cope better. Chilli heat is pain, not real heat."]
  ] },
  "why-does-cling-film-cling": { "question": "Why does cling film cling?", "scenes": [
-  ["Tiny pulls", "Tiny attractions pull it tight.", "Cling film clings because tiny electric attractions pull its smooth plastic tight against itself. Many kinds have a little something sticky mixed in to help."],
+  ["Why it clings", "Tiny pulls hold smooth plastic to itself.", "Cling film clings because tiny electric attractions pull its smooth plastic tight against itself. Many kinds have a little something sticky mixed in to help."],
   ["Stretched thin", "Stretching makes it very thin and smooth.", "When you pull it, the film stretches very thin. Two smooth layers of it can then sit close enough to hold each other."],
   ["Tiny pulls", "Countless tiny pulls add up together.", "All plastic has tiny parts that attract nearby things. When film touches itself, countless tiny pulls add up together."],
   ["A little charge", "Stretching can leave a helpful charge.", "Stretching can also leave the surface electrically charged. That charge helps it stick to a clean bowl, or to itself."],
@@ -465,7 +465,7 @@
   ["They reopen fast", "Then the vessels open wide again, very quickly.", "Then the cold passes, and the vessels spring open again. Warm blood rushes back in, just as fast as it was held back."],
   ["That rush hurts", "That sudden rush is the sharp ache you feel.", "That sudden rush stretches pain sensors around the vessels. Your brain reads it as a sharp ache across your forehead, even though your brain itself is fine."],
   ["Why some foods", "Big, fast, very cold gulps are the worst.", "That is why milkshakes and slush drinks hurt most. They reach the back of your throat in one big, fast, very cold gulp."],
-  ["Warm it gently", "Slow down, or warm your throat a little.", "Eating slower usually stops it happening. If it starts, pressing your warm tongue to the roof of your mouth helps the vessels settle."]
+  ["Warm it gently", "Slow down, or press your tongue to the roof of your mouth.", "Eating slower usually stops it happening. If it starts, pressing your warm tongue to the roof of your mouth helps the vessels settle."]
  ] },
  "why-does-mint-taste-cold": { "question": "Why does mint taste cold?", "scenes": [
   ["Mint tastes cold", "Menthol triggers your mouth's cold sensors.", "Mint tastes cold because menthol tricks the cold sensors in your mouth. Your brain then reads that signal as cold."],
@@ -538,21 +538,21 @@
  ] },
  "why-dont-satellites-fall-down": { "question": "Why don't satellites fall down?", "scenes": [
   ["Falling round Earth", "They fall, but keep missing Earth.", "Satellites do fall, constantly, but they race sideways so fast they keep missing the ground. That's why they stay up."],
-  ["Gravity never stops", "Gravity pulls them toward Earth always.", "Gravity pulls on everything, just as it pulls a stone you throw. A satellite is pulled toward Earth all the time."],
+  ["Gravity never stops", "Gravity is always pulling them towards Earth.", "Gravity pulls on everything, just as it pulls a stone you throw. A satellite is pulled toward Earth all the time."],
   ["Pushed sideways fast", "A rocket gives them sideways speed.", "A rocket first lifts it high above the air, then speeds it sideways. That sideways speed is the important bit, really."],
   ["Ground curves away", "As it falls, Earth curves away.", "As it falls, the ground curves away beneath it, like a ball thrown hard round a hill still curving down. So it never lands."],
   ["A falling loop", "Falling and racing make a circle.", "The falling and the racing happen together, all the time. Each time it drops a bit, it has moved on too."],
-  ["Speed keeps it looping", "Too slow means spirals down and burns.", "Go too slowly and it spirals down and burns up. Go fast enough, and the same loop keeps repeating for years."],
+  ["Speed keeps it looping", "Too slow, and it spirals down and burns.", "Go too slowly and it spirals down and burns up. Go fast enough, and the same loop keeps repeating for years."],
   ["Useful falling", "That loop lets cameras watch Earth.", "That's how weather cameras watch the same clouds, and ships far out at sea can phone home. They are always falling, and always missing."]
  ] },
  "why-dont-spiders-stick-to-their-own-webs": { "question": "Why don't spiders stick to their own webs?", "scenes": [
-  ["Dry Threads", "They walk on dry threads, not the sticky spiral.", "Spiders don't stick because they mostly walk on the dry spokes of the web, not the sticky spiral wound round them."],
-  ["Feeling Threads", "It feels its way around using vibrations in the threads.", "A spider knows its web by touch through its legs. Each vibration tells it where something has landed or moved."],
-  ["Two Thread Jobs", "Dry threads hold the web up; gluey threads catch prey.", "The web has two sorts of threads, doing different jobs. Dry threads hold it up, while the spiral carries glue."],
-  ["Special Feet", "Claws and fine hairs grip dry threads cleanly.", "Its feet have claws and fine hairs that grip dry threads. They lift cleanly away, without catching on the glue."],
-  ["Careful Steps", "It steps carefully, like stepping stones over mud.", "It places each foot carefully, like stepping stones over mud. It grips a dry thread, lifts, and steps again without touching glue."],
-  ["Glue Slides Off", "On the sticky spiral, its hairy legs barely touch the glue.", "If it must cross the sticky spiral, its hairy legs touch as little as possible. Any glue they meet slides to the hair tips and slips off."],
-  ["Safe For Dinner", "The fly is trapped; the spider reaches it safely.", "So a fly gets trapped in glue meant for it, while the spider runs safely across. The trap was made only for its dinner."]
+  ["Dry threads", "They walk on dry threads, not the sticky spiral.", "Spiders don't stick because they mostly walk on the dry spokes of the web, not the sticky spiral wound round them."],
+  ["Feeling the threads", "It feels its way around using vibrations in the threads.", "A spider knows its web by touch through its legs. Each vibration tells it where something has landed or moved."],
+  ["Two kinds of thread", "Dry threads hold the web up; gluey threads catch prey.", "The web has two sorts of threads, doing different jobs. Dry threads hold it up, while the spiral carries glue."],
+  ["Special feet", "Claws and fine hairs grip dry threads cleanly.", "Its feet have claws and fine hairs that grip dry threads. They lift cleanly away, without catching on the glue."],
+  ["Careful steps", "It steps carefully, like stepping stones over mud.", "It places each foot carefully, like stepping stones over mud. It grips a dry thread, lifts, and steps again without touching glue."],
+  ["Glue slides off", "On the sticky spiral, its hairy legs barely touch the glue.", "If it must cross the sticky spiral, its hairy legs touch as little as possible. Any glue they meet slides to the hair tips and slips off."],
+  ["Safe for dinner", "The fly is trapped; the spider reaches it safely.", "So a fly gets trapped in glue meant for it, while the spider runs safely across. The trap was made only for its dinner."]
  ] },
  "why-is-the-sea-salty": { "question": "Why is the sea salty?", "scenes": [
   ["Why the sea is salty", "Rivers bring salt in; the sun takes water away.", "The sea is salty because rivers keep bringing salt in. The sun, though, only takes the fresh water away."],
