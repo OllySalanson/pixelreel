@@ -31,6 +31,12 @@ export class AccountReels {
     return this.#join(id, { reels: (Array.isArray(given.reels) ? given.reels : []).slice(0, AT_A_TIME), gone: tidyGone(given.gone).slice(0, AT_A_TIME) });
   }
 
+  /** Takes reel `reel` off account `id`'s list, and so off its devices' as each next asks, unless its maker has asked to keep it there. */
+  async takeOff(id, reel, now) {
+    const has = (await this.db.get(`reels/${id}`))?.data.reels.find((one) => one.id === reel);
+    if (!has?.kept) await this.#join(id, { reels: [], gone: [{ id: reel, at: Math.max(now, has?.made ?? 0, has?.seen ?? 0) }] });
+  }
+
   /** Has account `to`'s list take in the whole of account `from`'s, as one account goes into another (Accounts.prove). */
   async copy(from, to) {
     const found = await this.db.get(`reels/${from}`);

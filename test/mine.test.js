@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { fakeContext } from './fake-canvas.js';
+import { together } from '../site/js/together.js';
 import { askPlay, AWAY, awayMine, calledMine, keepAway, madeHere, newName, deleteMine, dropGone, HOME_MOST, forgetMine, freshTitles, keyHeaders, MINE, MOST, openedMine, putAway, readMine, rememberMine, startMine, startMineHere, takeKey, unreached, updateMine, WRITING_TITLE, FIND_FROM, findsReel, foundWords } from '../site/js/mine.js';
 
 /** Stands in for the browser's localStorage. */
@@ -78,6 +79,22 @@ describe('your reels, kept on this device', () => {
     const get = async (url, { headers }) => { asked.push(headers['x-reel-key']); return { ok: true, json: async () => (url.includes(id(1)) ? { title: 'The scan room', moment: 'baby' } : { title: 'Tea', moment: 'everyday' }) }; };
     assert.equal(await freshTitles(storage, { get, now: NOW + 20 }), true);
     assert.deepEqual([readMine(storage).map(calledMine), asked.sort(), madeHere(storage, id(1)).key], [['Tea'], ['k', 'k2'], 'k']);
+  });
+
+  it('puts back one that was taken off and is ordinary after all, by its name, as a list is drawn; and no other', async () => {
+    // a photo of a gas bill was a `worry`, and its reel was off every list for good, with its maker told nothing (24 Dec 2026)
+    const storage = fakeStorage(), says = { [id(1)]: { title: 'Your gas bill', moment: 'everyday', given: 'picture', listed: true }, [id(2)]: { title: 'The scan room', moment: 'baby' }, [id(3)]: { title: 'A letter', given: 'picture', unsaid: true } };
+    for (const n of [1, 2, 3]) rememberMine(storage, { id: id(n), title: says[id(n)].title, key: `k${n}` }, NOW + n);
+    for (const n of [1, 2, 3]) putAway(storage, id(n), NOW + 5);
+    assert.deepEqual(readMine(storage), []);
+    const get = async (url, { headers }) => ({ ok: headers['x-reel-key'].startsWith('k'), json: async () => says[url.split('/')[2]] });
+    assert.equal(await freshTitles(storage, { get, now: NOW + 20 }), true);
+    assert.deepEqual(readMine(storage).map((reel) => [reel.id, calledMine(reel), reel.key, reel.made, reel.kept]), [[id(1), 'Your gas bill', 'k1', NOW + 1, undefined]]);
+    assert.deepEqual(JSON.parse(storage.kept[AWAY]).map((reel) => reel.id).sort(), [id(2), id(3)]);
+    // and with an account too, which had been told that it was taken off
+    const list = together({ reels: [], gone: [{ id: id(1), at: NOW + 5 }] }, { reels: readMine(storage), gone: [] });
+    assert.deepEqual([list.reels.map((reel) => reel.id), list.gone], [[id(1)], []]);
+    assert.equal(await freshTitles(storage, { get: async () => { throw new Error('no internet'); }, now: NOW + 30 }), false);
   });
 
   it('lists one nobody has said anything of yet with no name, asked with its key, and names it, or puts it away, once somebody has', async () => {
