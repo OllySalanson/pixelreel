@@ -10,7 +10,7 @@
 
 | One scene of each: before, then now |
 | --- |
-| ![Two columns of five pictures. Before, small signs in a row. Now, one big drawing each: a cool plate the waves go through beside food they heat, a finger that has hit W where E was meant, purple keys along the pale rib of a cut chilli, a horse in a dark coat covered in flies beside one in a striped coat with one, and an astronaut pulled long with a small arrow at the head and a big one at the feet.](../../log/2026-12-24-why-chilli-burns-zebras-have-stripes-plates-b59a.jpg) |
+| ![Two columns of five pictures. Before, small signs in a row. Now, one big drawing each: a baked potato lending its heat to the plate under it, a hand that has hit W where E was meant, a hot face reaching for water with an alarm ringing, a horse in a dark coat covered in flies beside one in a striped coat with one, and two torches, one outside a black hole whose light gets away and one inside whose light cannot.](../../log/2026-12-24-why-chilli-burns-zebras-have-stripes-plates-b59a.jpg) |
 
 ## Walked
 
