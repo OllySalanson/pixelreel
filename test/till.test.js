@@ -905,7 +905,11 @@ describe('the pages, with the till off and on', () => {
     assert.deepEqual(said({ ...sold, free: { most: 1, period: 'day' } }), ['1 free a day, or 9 a month for £3', 'No card or sign-up to start'], 'never as if both were for a day');
     assert.deepEqual(said({ ...sold, signUp: false }), ['2 free a month, or 9 for £3', 'No sign-up'], 'where nobody signs up at all');
     // and Add to your phone, which said it was free and no more (24 Dec 2026)
-    const phone = (door) => /No app shop,[^.<]*\./.exec(page('app', door))[0];
+    const phone = (door) => {
+      const all = page('app', door).match(/No app shop,[^.<]*\./g);
+      assert.ok(all.length >= 3 && all.every((one) => one === all[0]), 'on the page, and what a search and a link shared say of it');
+      return all[0];
+    };
     assert.deepEqual([phone(sold), phone({ ...sold, signUp: false }), phone(off)], ['No app shop, and it is still free to try.', 'No app shop, no sign-up, and it is still free to try.', 'No app shop, and it is still free.']);
     // the terms' own reel counts their rules aloud, "There are six", and a plan that ends its reels with its payer's name had made a seventh (24 Dec 2026)
     const terms = page('terms', { ...sold, till: { ...sold.till, own: true } }), told = JSON.parse(readFileSync(new URL('../reels/site-terms-till/reel.json', import.meta.url), 'utf8')).scenes[0].say;

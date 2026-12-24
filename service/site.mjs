@@ -1366,7 +1366,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
     ahead: ahead.join('\n'),
     title: escapeHtml(title),
     shared: escapeHtml(shared ?? title),
-    description: escapeHtml(description ?? (facts.description && fill(facts.description, costs)) ?? `Pixel Reel turns anything wordy into a short cartoon, read to you in a warm voice. ${costs.freehome} anyone who would rather watch than read.`),
+    description: escapeHtml(description ?? (facts.description && fill(facts.description, { ...said, ...costs })) ?? `Pixel Reel turns anything wordy into a short cartoon, read to you in a warm voice. ${costs.freehome} anyone who would rather watch than read.`),
     image: escapeHtml(image ?? `${baseUrl}/site/art/${facts.image ?? 'share.png'}`),
     imagealt: escapeHtml(imagealt ?? facts.imagealt ?? 'Pixel Reel. Ask anything. Watch the answer. A pixel-art film reel with a smiling face stands under a night sky.'),
     ogtype: video ? 'video.other' : 'website',
