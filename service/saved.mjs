@@ -58,7 +58,7 @@ import { layoutInShort, laidOut } from './layout.mjs';
 import { voiceHold } from './money.mjs';
 import { countsFromNow, markFor, MARKS, needsReel, weakness, wontPlay } from './older.mjs';
 import { EVERYWHERE, reaches, spotOf } from './reach.mjs';
-import { BusyError, factsStand, HANDED, languageName, READING, readerOf } from './reels.mjs';
+import { BusyError, factsStand, FILMED_WITH, HANDED, languageName, READING, readerOf } from './reels.mjs';
 import { oneQuestion } from './try.mjs';
 
 const hex = (text) => createHash('sha256').update(text).digest('hex');
@@ -641,7 +641,7 @@ export class Saved {
         id = made.id;
         const status = await this.finished(id, { filmed: false });
         if (!status || status.paused || !factsStand(status)) return;   // it was nothing to do with this reel
-        const better = status.state === 'ready' ? await this.reels.reel(id) : null, still = better ? this.weak(better, source) : [];
+        const better = status.state === 'ready' ? await this.reels.written(id) : null, still = better ? this.weak(better, source) : [];
         const goes = better ? spotOf({ said: made.reach, question, reel: better, place }) : null;
         const asFar = goes?.place === EVERYWHERE || (spot.place !== EVERYWHERE && (goes?.whole || !spot.whole));
         const why = !better ? 'it could not be made' : !made.fit ? 'it is not one to share' : !asFar ? 'it is not for as many places' : still.join(', ');
@@ -765,7 +765,7 @@ export class Saved {
     const key = example ? keyOf(question) : keyOf(question, place), at = String(this.now()), before = await this.entryAt(key);
     const of = await this.reels.lend(id, `${SAVED}/${key}/${at}`);
     if (!of) return null;
-    const cards = plainCards(await this.reels.reel(id));
+    const cards = plainCards(await this.reels.written(id));
     // a thing to try is the site's own words; a typed question's are kept, tidied, for another that means the same to be
     // matched to it (alike()): it is nobody's own, by rule and by Claude, or it would not be kept at all
     const entry = { key, at, print: this.print, made: new Date(this.now()).toISOString(), ...(example ? { example: true, question } : { question: tidy(question), place, whole }), ...of, ...(cards.length ? { cards } : {}), ...(status?.facts ? { facts: status.facts } : {}) };
@@ -985,10 +985,15 @@ export class Saved {
   /**
    * Puts the video of reel `id` with the copy kept of it for `entry` (in `at`, the copy itself unless said), once it is made:
    * the copy is handed out from the moment it can be played, as in a rush a video nobody is waiting for is made long after.
+   * In place of the one it has, where that is from before its scenes were drawn again (FILMED_WITH in reels.mjs).
    */
   async addVideo(id, entry, at = `${SAVED}/${entry.key}/${entry.at}`) {
-    const bytes = (await this.store.size(`${at}/video.mp4`)) === null ? await this.reels.lendVideo(id) : null;
-    if (bytes && (await this.entryAt(entry.key))?.at === entry.at) await this.store.put(`${at}/video.mp4`, bytes);   // not if another took its place meanwhile
+    const raw = await this.reels.written(id), drawn = raw && this.reels.drawnMark(raw), has = (await this.store.size(`${at}/video.mp4`)) !== null;
+    if (has && (!drawn || String(await this.store.get(`${at}/${FILMED_WITH}`)) === drawn)) return;
+    const bytes = await this.reels.lendVideo(id);
+    if (!bytes || (await this.entryAt(entry.key))?.at !== entry.at) return;   // another took its place meanwhile
+    await this.store.put(`${at}/video.mp4`, bytes);
+    if (drawn) await this.store.put(`${at}/${FILMED_WITH}`, drawn);   // after the video: one without it is only made again
   }
 
   /** Reel `id` once it is recorded and, if `filmed`, its video is made, or has failed, or has gone: its status, or null. */

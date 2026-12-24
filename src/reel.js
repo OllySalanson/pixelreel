@@ -100,12 +100,12 @@ export function normalizeReel(raw, { base = '' } = {}) {
   }
 
   if (problems.length) throw new ReelError(problems);
-  const opening = openingOf(raw);
+  const opening = openingOf(raw), over = opening?.type === 'title' ? opening.over : null;
   // the place the title is drawn over is a scene like any other to the one after it: whoever is in bed in it is in bed still
   const [first, ...rest] = samePeople(raw.scenes.map((s) => s.picture), raw.scenes.map((s) => s.say ?? s.caption));
-  const told = arrivals([first, ...stillSo([opening?.over ?? first, ...rest]).slice(1)], opening?.over).map((p, i) => withNames(p, scenes[i].say));
+  const told = arrivals([first, ...stillSo([over ?? first, ...rest]).slice(1)], over ?? undefined).map((p, i) => withNames(p, scenes[i].say));
   shown.push(...carriedOn(told, told.map((p, i) => seenFor(p, scenes[i].say)), drawn));
-  if (opening?.over) scenes[0].draw = (t, px) => drawPicture(opening, t, px, drawn);
+  if (over) scenes[0].draw = (t, px) => drawPicture(opening, t, px, drawn);
   return {
     title: raw.title.trim(),
     intro: raw.intro ?? INTRO,
@@ -116,13 +116,17 @@ export function normalizeReel(raw, { base = '' } = {}) {
     scenes,
     ...(language ? { language } : {}),   // only a reel that says: the player then speaks it too
     // the kind of picture it opens on, so the big Play button can keep off a title's words
-    opens: raw.scenes[0].picture?.type ?? (typeof raw.scenes[0].draw === 'function' ? 'drawing' : 'card')
+    opens: opening ? 'title' : raw.scenes[0].picture?.type ?? (typeof raw.scenes[0].draw === 'function' ? 'drawing' : 'card')
   };
 }
 
-/** The title a reel (one with nothing wrong with it) opens on, with the place it is drawn over if it has one (openingStage, stage.js), or null if it opens on something else. */
+/**
+ * The title a reel (one with nothing wrong with it) opens on, with the place it is drawn over if it has one (openingStage, stage.js),
+ * or null if it opens on something else. A drawn answer with a title on it (drawn.js) is `over` its own picture.
+ */
 export function openingOf(raw) {
   const picture = raw.scenes[0]?.picture;
+  if (picture?.type === 'drawn' && picture.title) return { ...picture, text: picture.title, over: true };
   if (picture?.type !== 'title') return null;
   const over = openingStage(raw.scenes);
   return over ? { ...picture, over } : picture;

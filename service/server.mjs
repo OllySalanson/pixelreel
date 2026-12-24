@@ -409,7 +409,7 @@ async function letIn(req, res, context, { source, button, press }) {
   if (source.kind === 'again') {
     // A reel to write again, simpler or shorter: Claude is given the reel itself, as it was
     // written (what it was made from was never kept), without the timings its recording gave it.
-    const first = await reels.status(source.id), reel = first?.state === 'ready' ? await reels.reel(source.id) : null;
+    const first = await reels.status(source.id), reel = first?.state === 'ready' ? await reels.written(source.id) : null;
     if (!reel) { sendJson(res, 404, { error: 'That reel has gone, so it cannot be made again.' }); return; }
     from = first.from ?? null;
     source = {

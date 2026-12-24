@@ -136,6 +136,7 @@ export function paceStage(picture, say, seconds) {
 /** A picture with its items timed to the `seconds` the narrator takes over `say`. Pictures with nothing to time come back as they are. */
 export function pacePicture(picture, say, seconds) {
   if (picture?.type === 'stage' && Array.isArray(picture.moves) && seconds > 0) return paceStage(picture, say, seconds);
+  if (picture?.type === 'drawn' && seconds > 0) return { ...picture, seconds };   // its moments go by over the whole of the line
   if (['ways', 'waves', 'squeeze', 'tosses'].includes(picture?.type) && seconds > 0) {
     // neither has names to come in on: it begins once the line has, and goes on for as long as it does, but not too slowly to follow, or too fast to see
     const steps = stepsOf(picture), start = picture.start ?? (picture.type === 'waves' ? 0.4 : round(Math.min(2, Math.max(0.6, seconds * 0.2))));
@@ -154,7 +155,7 @@ export function pacePicture(picture, say, seconds) {
 }
 
 /** A picture as it was written, before a recording timed it: a list's or a row's own timings are the recording's, not the picture's. */
-export const unpacedPicture = (picture) => Object.fromEntries(Object.entries(picture).filter(([key]) => key !== 'every' && key !== 'start'));
+export const unpacedPicture = (picture) => Object.fromEntries(Object.entries(picture).filter(([key]) => key !== 'every' && key !== 'start' && key !== 'seconds'));
 
 /**
  * A reel (reel.json, parsed) with every picture timed to its recording. `manifest` is the

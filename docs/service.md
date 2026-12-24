@@ -2053,6 +2053,29 @@ npm run ready -- make --weekly 0.99   # goes on to 99% of the login's week, not 
 could find no picture for and nobody could draw is named in the log when it is kept ("with a
 plain card for ..."), which is the cue to draw it for the bank.
 
+### Drawn answers
+
+Some of the reels kept ready have their scenes drawn again, each as one big picture that shows its
+answer: a popcorn kernel cut open, the drop of water in it turning to steam until the shell splits
+(24 Dec 2026). Somebody who cannot read, with the sound off, should get the answer from it.
+
+- **Where they are.** `answers/draw/<name>.mjs` is the program that draws one: `draw(scene, t, px)`,
+  asked eight times a second of each line on a grid of 107 cells by 61
+  ([`answers/grid.mjs`](../answers/grid.mjs)). `npm run answers` writes each as data,
+  `answers/<name>.json`, which is a [`drawn` picture](scenes.md#ready-made-pictures) a scene.
+  Change the program and run that again, never the written file; `test/answers.test.js` asks.
+- **Where they go in.** As a reel is read to be watched (`Reels.reel`), scene by scene, by the exact
+  words said over it (`service/answers.mjs`), each timed to its recording, whoever reads it.
+  A scene said in other words, or in another language, keeps the picture it was made with. Nothing
+  in the store is changed, so taking an answer out of `answers/` puts the pictures before it back.
+  Whatever works on a reel's own scenes (made again simpler, a line changed, `get_reel`) has them
+  as they were written (`Reels.written`).
+- **Its video and its picture for a link.** A kept copy says which drawn answers its video was
+  filmed with (`FILMED_WITH` in `service/reels.mjs`). The first reel handed out after a change has
+  its own video made, and that takes the old one's place; a link's picture is drawn when it is asked for.
+- **What goes in.** Only one that fresh readers, who do not know which is which, choose over the
+  pictures the reel has, and whose facts have been read by somebody who did not draw it.
+
 ### A question somebody typed
 
 Where `PIXELREEL_READY=1`, a visitor's own question is kept the same way once its reel is

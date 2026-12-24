@@ -275,6 +275,21 @@ stray space or letter pushes the rest of that row sideways.
 picture: { type: 'sprite', label: 'MY CAT', colours: { h: '#6b3e2e' }, rows: ['.h....h.', 'hhh..hhh', 'hkhhhhkh', 'hhhyyhhh', '.hhhhhh.'] }
 ```
 
+**drawn**: one big picture that fills the frame and changes from moment to moment as its line is
+read, for an answer that no thing or place in the library shows. It is 107 cells by 61, three
+picture pixels to a cell, and every cell is given, so it is written by a program that draws
+rather than by hand. `colours` is what it is drawn in (up to 88), `moments` the picture at each
+moment, evenly over the line, each only what has changed since the one before (`written()` in
+[`src/drawn.js`](../src/drawn.js) writes one from its cells), and `labels` up to six
+`{ text, x, y, from, to }`: a few words, the cell they stand over, and the share of the line they
+are there for. `title` puts the reel's name over the top, for the scene a reel opens on. The last
+moment stays until the next scene, and is the one shown before Play and to anyone who has asked
+for less motion, so the whole answer must be in it.
+
+```js
+picture: { type: 'drawn', colours, moments: cells.map((now, i) => written(now, cells[i - 1])), labels: [{ text: 'Steam', x: 53, y: 20, from: 0.4 }] }
+```
+
 **stage**: something happening, not a sign for it. A `place`, up to six `things` standing in
 it, and up to six `moves` between them, each landing on the words the narrator says.
 
