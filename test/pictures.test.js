@@ -162,7 +162,7 @@ describe('ready-made pictures', () => {
   /** Every run of words `p` has at rest, as { str, x0, x1, y0, y1 }: where its letters begin and end on the picture, by the pretend canvas's measure. */
   const laid = (p) => {
     const g = fakeContext(), write = g.fillText;
-    g.fillText = function (str, x, y) { write.call(this, str, x, y); const w = this.measureText(str).width, x0 = this.textAlign === 'center' ? x - w / 2 : this.textAlign === 'right' ? x - w : x; Object.assign(this.texts.at(-1), { x0, x1: x0 + w, y0: y, y1: y + parseFloat(this.font) }); };
+    g.fillText = function (str, x, y) { write.call(this, str, x, y); const w = this.measureText(str).width, x0 = this.textAlign === 'center' ? x - w / 2 : this.textAlign === 'right' ? x - w : x; const { y: top } = this.texts.at(-1); Object.assign(this.texts.at(-1), { x0, x1: x0 + w, y0: top, y1: top + parseFloat(this.font) }); };
     createKit(g, {}).picture(p, 60);
     return g.texts;
   };

@@ -8,7 +8,7 @@ export const says = [
   'When you look at it, the phone flashes those dots again and reads your shape from how they land. It works in the dark too.',
   'Your face changes a little every day, so the match need not be perfect. Glasses, a beard or a slight turn can still pass.',
   'A flat photo fails because the dots land evenly, with no nose or eye sockets to measure. That depth is what makes copying hard.',
-  'If it cannot match you, perhaps in bright sun or with your face covered, it stays locked. Then your PIN is the backup, and that is why it\'s there.'
+  'If it cannot match you, perhaps because your face is covered, it stays locked. Then your PIN is the backup, and that is why it\'s there.'
 ];
 export const seconds = [6.5, 8.7, 7.8, 6.9, 8.1, 7.8, 8.3];
 

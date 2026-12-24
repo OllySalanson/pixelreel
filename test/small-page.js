@@ -122,6 +122,7 @@ export function pageOf(html) {
     documentElement: root, body: doc.querySelector('body'), activeElement: doc.querySelector('body'),
     getElementById: (id) => doc.all.find((one) => one.id === id) ?? null,
     createElement: (tag) => new Part(tag, {}, doc),
+    createElementNS: (space, tag) => new Part(tag, {}, doc),
     importNode: (part) => { const copy = (one) => { const made = new Part(one.tag, { ...one.attributes }, doc); made.append(...one.nodes.map((node) => (node instanceof Part ? copy(node) : node))); return made; }; return copy(part); }
   });
 }

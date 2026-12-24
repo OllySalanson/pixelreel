@@ -39,6 +39,26 @@ const git = (...args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8'
 /** gcloud, run from a folder of no consequence (the Windows gcloud resets the one it is run from). */
 const gcloud = (...args) => execFileSync('gcloud', [...args, `--project=${PROJECT}`], { encoding: 'utf8', cwd: tmpdir(), stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 16 * 1024 * 1024 }).replace(/\r/g, '').trim();
 const pause = (ms) => new Promise((ok) => setTimeout(ok, ms));
+
+/** How GitHub says that it is turning everybody on this account away for a while, or that it could not be reached: worth asking again. */
+const AWAY = /rate limit|HTTP (?:429|5\d\d)|error connecting|connection (?:reset|refused)|timed? ?out|unexpected EOF/i;
+/** How often GitHub is asked anything, and for how long it is asked again while it turns us away. */
+const ASK_EVERY_MS = 60_000, ASK_FOR_MS = 15 * 60_000;
+
+/**
+ * What GitHub's command line answers to `args`, asked again once a minute for up to 15 minutes while GitHub turns us away: its asks are shared
+ * by everybody on the account, and a release that could not see whether main was green stopped for want of a minute's patience (24 Dec 2026).
+ * Any other failure is thrown at once.
+ */
+export async function askGitHub(args, { ask = (a) => execFileSync('gh', a, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }), wait = pause, say = out } = {}) {
+  for (let waited = 0; ; waited += ASK_EVERY_MS) {
+    try { return ask(args).trim(); } catch (err) {
+      if (!AWAY.test(`${err.stderr ?? ''} ${err.message}`) || waited >= ASK_FOR_MS) throw err;
+      if (!waited) say('GitHub is turning us away for now. Asking again once a minute, for up to 15 minutes...');
+      await wait(ASK_EVERY_MS);
+    }
+  }
+}
 const whole = process.argv.includes('--whole'), more = process.argv.slice(2).filter((arg) => arg !== '--whole');
 /** Where `gcloud run deploy --source` keeps what it is given to build, so what is sent here goes there too. */
 const SENT = 'gs://run-sources-pixelreel-515501-europe-west1/site';
@@ -111,15 +131,16 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   git('fetch', '--quiet', 'origin', 'main');
   const commit = git('rev-parse', 'HEAD'), main = git('rev-parse', 'origin/main');
   if (commit !== main) stop(`this checkout is at ${commit}, not main (${main}). Deploy from main only: git checkout --detach origin/main`);
-  const repo = execFileSync('gh', ['repo', 'view', '--json', 'nameWithOwner', '--jq', '.nameWithOwner'], { cwd: ROOT, encoding: 'utf8' }).trim();
+  const github = (args) => askGitHub(args).catch((err) => stop(`GitHub would not say whether main is green: ${String(err.stderr || err.message).trim()}`));
+  const repo = await github(['repo', 'view', '--json', 'nameWithOwner', '--jq', '.nameWithOwner']);
   for (let tries = 0; ; tries++) {
-    const runs = JSON.parse(execFileSync('gh', ['api', `repos/${repo}/commits/${commit}/check-runs`, '--jq', '[.check_runs[] | {name, status, conclusion}]'], { cwd: ROOT, encoding: 'utf8' }));
+    const runs = JSON.parse(await github(['api', `repos/${repo}/commits/${commit}/check-runs`, '--jq', '[.check_runs[] | {name, status, conclusion}]']));
     const test = runs.find((run) => run.name === 'test');
     if (test?.conclusion === 'success') { out(`Main is ${commit}, and its CI passed.`); break; }
     if (test?.status === 'completed') stop(`main's CI did not pass (${test.conclusion}) for ${commit}.`);
-    if (tries >= 40) stop(`main's CI has not finished for ${commit} after 20 minutes.`);
+    if (tries >= 20) stop(`main's CI has not finished for ${commit} after 20 minutes.`);
     if (tries === 0) out(`Waiting for main's CI to finish for ${commit}...`);
-    await pause(30_000);
+    await pause(ASK_EVERY_MS);
   }
 
   // 2. one deploy at a time

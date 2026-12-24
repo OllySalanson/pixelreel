@@ -116,6 +116,21 @@ export const JOINED = 'pixelreel-joined';
  */
 export const numberIn = (words) => (String(words).match(/\p{Nd}/gu) ?? []).map(digitOf).join('').slice(0, 6);
 
+/**
+ * The email address in what was typed or pasted, with the slips a thumb and a keyboard make taken out: the space a phone puts after a word it offered,
+ * a comma for a dot, a full stop at the end, the name and arrows a contact is copied with, "at" and "dot" as they are spoken. The browser stops each before
+ * this site hears of it, and an iPhone says only "Enter an email address" to somebody who just has (24 Dec 2026). What is still no address is left as it was typed.
+ */
+export function addressIn(words) {
+  let one = String(words).replace(/[\u200b-\u200d\u2060\ufeff]/g, '').trim();
+  one = (/<([^<>]+)>/.exec(one)?.[1] ?? one).trim().replace(/^mailto:/i, '').replace(/^["'\u2018\u201c]+|["'\u2019\u201d.,;:]+$/g, '').trim();
+  if (!one.includes('@')) one = one.replace(/ at /i, '@').replace(/ dot /gi, '.');
+  const [name, ...rest] = one.split(/ ?@+ ?/);
+  if (rest.length !== 1) return words;
+  one = `${name.replace(/ ?\. ?/g, '.')}@${rest[0].replace(/ ?[.,] ?/g, '.')}`;
+  return /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*$/.test(one) ? one : words;
+}
+
 /** Which of 0 to 9 a digit of any script is: each script's ten are in order and side by side, so it is how many come straight before it, less any whole tens. */
 function digitOf(digit) {
   let before = 0;
@@ -829,11 +844,11 @@ export function startDoor() {
       dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: now.signedIn, here: false } }));
     });
   });
-  /** What they are signing in to buy, over the ways in: its name and price. None, and it is as ever. */
+  /** What they are signing in to buy, over the ways in: the ticket for it (ticket.js). None, and it is as ever. */
   const ticket = (to = null) => {
     const top = says.parentElement;
     top.classList.toggle('account-ticket', Boolean(to));
-    top.replaceChildren(...(to ? [Object.assign(document.createElement('p'), { textContent: to.name })] : []), says);
+    top.replaceChildren(...(to ? [to] : []), says);
   };
   const open = ({ state = 'email', said = state === 'email' ? offer : '', opener = null, to = null } = {}) => {
     if (navigator.cookieEnabled === false || !deviceStorage()) { state = 'refused'; said = COOKIES_SAYS; }   // a Chrome that refuses them all can say they are on
@@ -926,6 +941,9 @@ export function startDoor() {
       button.textContent = words;
     }
   };
+  // tidied as the key is pressed (Return in the box presses it too), as the browser looks at what is there before any submit
+  const tidyAddress = () => { const tidied = addressIn(address.value); if (tidied !== address.value) address.value = tidied; };
+  for (const [on, type] of [[address, 'change'], [emailForm.querySelector('button[type="submit"]'), 'click']]) on?.addEventListener?.(type, tidyAddress);
   emailForm.addEventListener('submit', (e) => { e.preventDefault(); return send(emailForm.querySelector('button[type="submit"]')); });
   const again = $('account-again');
   again.addEventListener('click', () => send(again, true));

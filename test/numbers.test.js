@@ -509,12 +509,12 @@ describe('a visitor\'s own device', () => {
   it('is told all of this on the privacy page, where it is done, and nothing where it is not', () => {
     const door = { sitekey: 'x', ways: [] };
     for (const counting of ['G-ABCD1234', null]) {
-      assert.match(quietOf(counting, { ...door, counts: true }).website, /a count of its own.*pressed Make it[^]*opened one they were sent, used their last free one or pressed the button in an email of ours, and[^]*where you first came from[^]*which link of ours you pressed\.\s+Nothing in the count says who you\s+are[^]*Europe outside the UK/);
+      assert.match(quietOf(counting, { ...door, counts: true }).website, /a count of its own[^]*pressed\s+Make it, watched, sent or opened a reel, used their last free one, or pressed the button in an email of ours;[^]*nothing that says who you are\.[^]*where you first came from[^]*which link of ours you pressed\. In Europe outside the UK/);
       assert.match(quietOf(counting, { ...door, counts: true }).website, /choose Off under Count my\s+visits/);
       assert.doesNotMatch(quietOf(counting, door).website, /count of its own/);
     }
     assert.match(quietOf('G-ABCD1234', { ...door, till: {} }).website, /an account was made, or a plan paid for, with its name and price, and why\s+people say they stopped paying\. Never whose/);
-      assert.match(quietOf('G-ABCD1234', { ...door, counts: true, till: {} }).website, /used their last free one or pressed the button in an email of ours, how many looked at the prices and went to pay,\s+why people say they stopped paying, and/);
+      assert.match(quietOf('G-ABCD1234', { ...door, counts: true, till: {} }).website, /pressed the button in an email of ours; how many looked at the prices and\s+went to pay, and why people say they stopped paying;/);
   });
 });
 
