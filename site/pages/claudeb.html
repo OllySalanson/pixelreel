@@ -1,0 +1,68 @@
+<!--
+title: Add Pixel Reel to Claude
+description: How to add Pixel Reel to Claude. It takes about a minute and works on every Claude plan. On a Team or Enterprise plan, whoever runs Claude for your firm adds it for everyone.
+module: /site/js/chat.js
+-->
+<link rel="stylesheet" href="/site/css/claude.css">
+<link rel="stylesheet" href="/site/css/claude-b.css">
+<div class="talk">
+  <div class="talk-in">
+    <h1 id="claude-title"><span class="whole">Ask Claude.</span> <span class="whole">Watch the answer.</span></h1>
+
+    <h2 class="talk-you"><span class="sr-only">You ask: </span>Why is the sky blue? Make it a pixel reel.</h2>
+    <div class="talk-it talk-reel">
+      <p>Here it is. Press play.</p>
+      <button class="poster" type="button" data-reel="blue-sky" data-kicker="In a chat with Claude" aria-label="Why the sky is blue. About a minute">
+        <canvas class="shot" data-reel="blue-sky" data-scene="2" data-whole width="960" height="540" aria-hidden="true"></canvas>
+        <span class="poster-title">Why the sky is blue</span>
+        <span class="poster-meta"><span data-length="blue-sky">About a minute</span></span>
+      </button>
+    </div>
+
+    <h2 class="talk-you">How do I get that?</h2>
+    <div class="talk-it">
+      <p>Three presses. You only do this once.</p>
+      <ol class="talk-keys">
+        <li><a class="btn btn-gold" href="{{add}}" target="_blank" rel="noopener">Open Claude</a></li>
+        <li><b class="cue-key">Continue</b></li>
+        <li><b class="cue-key">Add</b></li>
+      </ol>
+      <p>Then ask me anything, and say <strong>pixel reel</strong>.</p>
+      <div class="add-phone" data-on-phone hidden>
+        <p><strong>On a phone?</strong> Add it on a computer. Then it works in the Claude app on your phone too.</p>
+        <button class="btn btn-paper btn-small" type="button" data-send="Add Pixel Reel to Claude" data-words="How to add Pixel Reel to Claude. It takes about a minute." data-says="#claude-sent">Send it to my computer</button>
+        <p class="said" id="claude-sent" role="status"></p>
+      </div>
+    </div>
+
+    <h2 class="talk-you">What does it cost?</h2>
+    <div class="talk-it"><p>Nothing. It is free on every Claude plan.</p></div>
+
+    <h2 class="talk-you" id="at-work">I use Claude at work.</h2>
+    <div class="talk-it">
+      <p>On a Team or Enterprise plan, whoever runs Claude for your firm has to add it. Then you press <strong>Connect</strong> beside it in Claude's connectors.</p>
+      <p><button class="btn btn-paper btn-small" type="button" data-send="Add Pixel Reel to Claude" data-words="Please could you add Pixel Reel to our Claude? It answers with a short cartoon, read out loud. This page says how." data-says="#work-sent">Send them this page</button> <span class="said" id="work-sent" role="status"></span></p>
+    </div>
+
+    <h2 class="talk-you" id="claude-code">I use Claude Code.</h2>
+    <div class="talk-it">
+      <p>Type this in your terminal, not in Claude:</p>
+      <p class="address-row"><code class="address" id="code-line">claude mcp add --transport http --scope user pixelreel {{mcp}}</code>
+        <button class="btn btn-paper btn-small" type="button" data-copy="#code-line" data-says="#code-said" data-copied="Copied. Now paste it into your terminal.">Copy the line</button>
+        <span class="said" id="code-said" role="status"></span></p>
+    </div>
+
+    <h2 class="talk-you">It did not work.</h2>
+    <div class="talk-it">
+      <p>Add it by hand. In Claude, open <strong>Customize</strong>, then <strong>Connectors</strong>. Press <strong>Add</strong>, then <strong>Add custom connector</strong>. Name it <strong>Pixel Reel</strong>, and paste in this:</p>
+      <p class="address-row"><code class="address" id="address">{{mcp}}</code>
+        <button class="btn btn-paper btn-small" type="button" data-copy="#address" data-says="#address-said" data-copied="Copied.">Copy the address</button>
+        <span class="said" id="address-said" role="status"></span></p>
+      <p>On the free Claude plan you can have one at a time.</p>
+    </div>
+
+    <h2 class="talk-you">I have never used Claude.</h2>
+    <div class="talk-it"><p>You do not need to. <a href="/#make">Make a reel right here</a>.</p></div>
+  </div>
+  <div class="talk-foot"><div class="talk-box"><span>Add Pixel Reel to Claude</span><a class="btn btn-gold" href="{{add}}" target="_blank" rel="noopener">Add it</a></div></div>
+</div>
