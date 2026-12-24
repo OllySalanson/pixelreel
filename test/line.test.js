@@ -447,11 +447,36 @@ describe('a line of a reel changed by whoever made it', () => {
       const plain = await (await change(id, key, { scene: 2, say: 'My dad hits me.', was: MONDAY })).json();
       assert.deepEqual([plain.moment, (await play(id)).moment, asks], ['child', 'child', []], 'by the plain rules, though Claude be away');
       const next = await (await change(id, key, { scene: 3, say: 'Then put the kettle on.', was: CAFE.scenes[2].say })).json();
-      assert.deepEqual([next.moment, asks], ['child', []], 'and it stays, whatever another line is changed to');
+      assert.deepEqual([next.moment, asks], ['child', [['Then put the kettle on.', false]]], 'and it stays, whatever another line is changed to, which is asked about by itself');
       const back = await (await change(id, key, { scene: 2, say: MONDAY, was: 'My dad hits me.' })).json();
       assert.deepEqual([back.moment, (await play(id)).moment], [undefined, undefined], 'and it goes as the line does');
       const hinted = await (await change(id, key, { scene: 2, say: 'Then he goes upstairs again.', was: MONDAY })).json();
-      assert.deepEqual([hinted.moment, asks.at(-1)[1], /upstairs/.test(asks.at(-1)[0])], ['child', true, true], 'or by Claude, of all that it now says');
+      assert.deepEqual([hinted.moment, asks.slice(-2).map(([words, told]) => [/^Then he goes upstairs again\.$/.test(words), told])], ['child', [[false, true], [true, false]]], 'or by Claude, of all that it now says and of the line by itself');
+    } finally { reels.momentOf = null; }
+  });
+
+  it('takes who to ring away only as the line that brought it is changed, or put back, and never for what the reel told of as it was made', async () => {
+    let says = () => 'ordinary';
+    reels.momentOf = async (words, how) => says(words, how);
+    const [, , THIRD] = CAFE.scenes.map((scene) => scene.say), KETTLE = 'Then put the kettle on.', SOCKS = 'I wear long socks so that games does not see.';
+    try {
+      // heard only by itself, and ordinary to Claude in a reel about a cafe
+      says = (words, { made: told }) => (!told && /socks/.test(words) ? 'child' : 'ordinary');
+      const { id, key } = await made();
+      await reels.judgedOnce(id);
+      const said = async (scene, say, was) => [(await (await change(id, key, { scene, say, was })).json()).moment, (await play(id)).moment];
+      assert.deepEqual(await said(2, SOCKS, MONDAY), ['child', 'child'], 'by itself');
+      assert.deepEqual(await said(3, KETTLE, THIRD), ['child', 'child'], 'and an ordinary change in another scene leaves it');
+      says = () => null;
+      assert.deepEqual(await said(2, 'I wear long ones so games does not see.', SOCKS), ['child', 'child'], 'and so does one that nobody can say of');
+      assert.deepEqual(await said(2, MONDAY, 'I wear long ones so games does not see.'), [undefined, undefined], 'and it goes with the line, whoever is away');
+      // and what the reel told of before any of it was theirs
+      says = (words, { made: told }) => (told ? 'child' : 'ordinary');
+      const sad = await made();
+      await reels.judgedOnce(sad.id);
+      says = () => 'ordinary';
+      assert.equal((await (await change(sad.id, sad.key, { scene: 3, say: KETTLE, was: THIRD })).json()).moment, 'child');
+      assert.equal((await play(sad.id)).moment, 'child');
     } finally { reels.momentOf = null; }
   });
 

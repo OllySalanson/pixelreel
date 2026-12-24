@@ -5,11 +5,12 @@
   turned away or the signal lost.
 - **And the reel is read again as it now is**, by Claude too, while the new line is being read aloud, so nobody waits for it. Whoever has its link is told who to ring as well, as with any
   reel that tells of somebody being hurt, and it comes off the lists of its maker's devices.
-- Put back as it was, it is an ordinary reel again.
+- **The numbers go only with the line that brought them**: once that very line is changed again or put back. Changing another scene to something ordinary never takes them away, and
+  nothing takes away what the reel told of as it was made. Each line is heard by itself as well as with the rest, as a hint in a film about tea can pass for part of its story.
 
 ## Walked
 
 - **Step**: 5. Watch
-- **Who and where**: the service and the page, in the tests; not yet in a browser
+- **Who and where**: the service and the page, in the tests, and in a browser on a phone and a laptop
 - **Before**: a reel saying "My dad hits me." with no number on its page, for its maker or for whoever was sent it
 - **After**: Childline over it as Save is pressed, and for whoever opens its link

@@ -22,7 +22,7 @@ import { laidOut, layoutInShort, roomFor, stepInWords } from './layout.mjs';
 import { DRAW } from './drawer.mjs';
 import { withWords } from './facts.mjs';
 import { helpAsked, helpKept } from './official.mjs';
-import { DANGER, filmPromise, filmTrouble, isFine, makersMoment, noSignYet, ownPage, tellsOfThem, wasGiven, weighsHeavy } from './moment.mjs';
+import { DANGER, filmPromise, filmTrouble, gravest, isFine, makersMoment, noSignYet, ownPage, tellsOfThem, wasGiven, weighsHeavy } from './moment.mjs';
 import { WONT_SAYS } from './try.mjs';
 import { matchedIn } from './match.mjs';
 import { REACHES } from './reach.mjs';
@@ -1939,8 +1939,9 @@ export class Reels {
     const kept = JSON.parse((await this.store.get(`reels/${id}/${LINES}`)) ?? '[]'), back = kept.findLast((one) => one.scene === number && tidyLine(one.was.say ?? one.was.caption) === say);
     let after, clip;
     const as = kept.find((one) => one.made)?.made.says;   // each line that is not as it was made is its maker's own, this one and those before it
-    const lines = raw.scenes.map((scene, i) => (i === at ? say : lineIn(scene))), theirs = lines.filter((line, i) => (as ? line !== as[i] : i === at && !back));
-    const heard = this.#heardAfresh(status, raw, lines, theirs);   // while the line is read aloud, so that nobody waits for it
+    const lines = raw.scenes.map((scene, i) => (i === at ? say : lineIn(scene))), theirs = lines.flatMap((line, i) => ((as ? line !== as[i] : i === at && !back) ? [i + 1] : []));
+    await this.judging.get(`${id} made`);   // what is being asked of it as it was made, first
+    const heard = this.#heardAfresh(status, raw, lines, { theirs, now: number });   // while the line is read aloud, so that nobody waits for it
     if (back && (await this.file(id, `audio/${back.clip.file}`, status))) ({ was: after, clip } = back);
     else {
       after = await this.#checkedLine(id, raw, at, { said, say });
@@ -1978,17 +1979,33 @@ export class Reels {
     });
     for (const kind of films) this.enqueue({ id, kind });   // one being drawn as it was is drawn again after (work())
     this.log(`${id}: scene ${number} was ${back ? 'put back as it was' : 'changed'} by whoever made it`);
-    const kind = await heard;
-    if (kind) await this.tellMoment(id, 'made', kind);
+    const momentLines = await heard, kind = gravest([momentLines.film, ...Object.values(momentLines.lines)]) ?? undefined;
+    this.moments.set(id, { ...this.moments.get(id), made: kind });
+    if (tellsOfThem(kind)) this.private.add(id);
+    await this.update(id, { momentLines, momentMade: kind });
     const moment = makersMoment(this.moment(await this.status(id) ?? { id }), status);
     return now(next, clips, { changed, taught, checked, moment: tellsOfThem(moment) ? moment : null });
   }
 
-  /** What kind of moment `raw`, the reel of `status`, tells of once its scenes say `lines`: by the plain rules in those its maker wrote, `theirs`, or by Claude in all of it. Null where nobody can say. Never throws. */
-  async #heardAfresh(status, raw, lines, theirs) {
-    const plain = theirs.map((line) => troubleIn(line)).find((kind) => kind && kind !== 'talk');
-    if (plain) return plain;
-    return this.kindOf(wordsOfReel({ ...raw, scenes: lines.map((say) => ({ say })) }), { made: true, given: wasGiven(status) }).catch(() => null);
+  /**
+   * What is heard in `raw`, the reel of `status`, once its scenes say `lines`, those of `theirs` (their numbers) written by its maker and `now` the one changed: { film, lines: { [scene]: kind } }.
+   * What it told of as it was made nothing takes back, and what a line of theirs told of goes only as that very line is changed again or put back: heard afresh in the whole of it, who to
+   * ring went off the page as another scene was changed to something ordinary (24 Dec 2026). A line is heard by the plain rules, else by Claude, by itself, as something typed ("I wear long
+   * socks so that games does not see" is a story to it in a reel about tea), and with all the rest where nothing else there tells of trouble. Where nobody can say, what was known stays. Never throws.
+   */
+  async #heardAfresh(status, raw, lines, { theirs, now }) {
+    const made = this.moment(status).made ?? null, had = status.momentLines ?? { film: made, lines: {} }, film = had.film ?? (made === gravest(Object.values(had.lines)) ? null : made);
+    const ask = (words, how) => this.kindOf(words, how).catch(() => null), plainly = (n) => [troubleIn(lines[n - 1])].find((kind) => kind && kind !== 'talk');
+    const heard = Object.fromEntries(theirs.map((n) => [n, plainly(n) ?? (n === now ? null : had.lines[n])]).filter(([, kind]) => kind));
+    const alone = theirs.filter((n) => !heard[n]), last = theirs.includes(now) ? now : theirs.at(-1), whole = last && ![film, ...Object.values(heard)].some(tellsOfThem);
+    const [all, ...each] = await Promise.all([
+      whole ? ask(wordsOfReel({ ...raw, scenes: lines.map((say) => ({ say })) }), { made: true, given: wasGiven(status) }) : null,
+      ...alone.map((n) => ask(lines[n - 1], { made: false }))
+    ]);
+    // a reel is watched after, so "there is smoke in the kitchen" in one is no danger as it is typed; whoever types it is told of 999 by its page (onSay in site/js/line.js)
+    alone.forEach((n, i) => { const kind = (each[i] === DANGER ? 'unsure' : each[i]) ?? had.lines[n]; if (kind) heard[n] = kind; });
+    if (all) heard[last] = gravest([heard[last], all]);
+    return { film, lines: heard };
   }
 
   /**

@@ -11,6 +11,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { centsOf } from './alike.mjs';
 import { askWhole } from './costs.mjs';
 import { DayCap } from './limits.mjs';
+import { callsFirst } from '../site/js/trouble-lines.js';
 import { emergencyIn, goesAway, KINDS, ofNobody, ownWords, personal, promiseOnly, readBeside, saidBeside, troubleIn, withoutPromise } from '../site/js/trouble.js';
 import { callsNow } from '../site/js/official.js';
 import { has, near, tidied } from '../site/js/urgent.js';
@@ -129,6 +130,10 @@ export const filmPromise = (words) => filmTrouble(words) === 'child' && ofNobody
 
 /** Whether the reel of `status` was made of something given (a photo, a paper, a page, a letter pasted in), and not of a question alone. */
 export const wasGiven = (status) => Boolean(status?.from) && status.from.what !== 'question';
+
+/** The gravest of `kinds` of moment, or null where none is known: one whose card opens with 999 first, then a danger, then the rest that have somebody to ring. */
+const GRAVEST = [...KINDS.filter(callsFirst), DANGER, ...KINDS.filter((kind) => !callsFirst(kind)), 'worry', 'unsure', EVERYDAY, ORDINARY];
+export const gravest = (kinds) => GRAVEST.find((kind) => kinds.includes(kind)) ?? null;
 
 /** Whether `kind` tells of somebody: a kind of trouble with somebody to ring, or danger now. Nothing of its reel is said in the log, and it is kept for nobody else. */
 export const tellsOfThem = (kind) => kind === DANGER || KINDS.includes(kind);
