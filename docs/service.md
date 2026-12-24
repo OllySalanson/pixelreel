@@ -2736,6 +2736,10 @@ our page is the price paid and no switch in Stripe's settings can undo either.
 It needs the day's safety stop (`PIXELREEL_STOP`) and a free account's allowance (`PIXELREEL_REELS_PLAN_FREE`) to be set.
 The stop is above everything: a paid reel is held and counted against it as any other, so no number of plans sold can pass it.
 
+Under the home page's box is what is free and what the cheapest plan on sale costs, both from these settings: "3 free a month, or 40 for £3"
+(`costSays` in `service/site.mjs`), in the money of the visitor's own country (`showCosts` in `site/js/place.js`), and what is free alone where no
+plan is sold. Turn a plan off, or change a price, and it says so at the next start.
+
 **What an account paid for** is `pay` in its record: the plan as it was sold, the month last paid for (`from`, `until`), and
 how many of its reels are made (`count`). The month is from the day it was paid, not the calendar's. It is only ever written
 by `Till.apply`, which asks Stripe how the subscription stands and writes that, unless somebody else wrote meanwhile. The way

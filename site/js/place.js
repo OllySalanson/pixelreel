@@ -160,8 +160,21 @@ export function placeLabel(place) {
   return `Your country: ${short}${name === short ? '' : `, ${name}`}. Change it`;
 }
 
-/** Shows where reels are made for on every button that opens the list (data-open="place"), and on the page (data-place). */
+/**
+ * What more reels cost, in the money of whoever is in `place`, wherever the page says it: each `[data-costs]` holds its prices by country
+ * (costSays, service/site.mjs) and is drawn at the first of them. Somewhere no plan is sold, only what is free is said.
+ */
+export function showCosts(place, said = document.querySelectorAll('[data-costs]')) {
+  for (const more of said) {
+    const price = JSON.parse(more.dataset.costs)[countryOf(place)];
+    more.hidden = !price;
+    if (price) more.querySelector('[data-cost]').textContent = price;
+  }
+}
+
+/** Shows where reels are made for on every button that opens the list (data-open="place"), on the page (data-place), and in what it says more reels cost. */
 function show(place) {
+  showCosts(place);
   const short = place === ANYWHERE ? 'Anywhere' : shortName(place);
   document.documentElement.dataset.place = place;
   for (const opener of document.querySelectorAll('[data-open="place"]')) {
