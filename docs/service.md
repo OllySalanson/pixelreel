@@ -200,6 +200,12 @@ more to say. It gives the answer, then why, step by step, each step making the n
 everyday comparison inside the step it explains, and what follows from it (`QUESTION` in `service/prompts.mjs`). The guide shows
 the words of one such reel (`EXAMPLE_ANSWER` in `service/mcp.mjs`). A letter or a page runs no longer.
 
+**What is still there the next day** (24 Dec 2026). A plain step is gone by morning: what people carry home is the answer, what surprised
+them, what is like something they know, and what they can do. So the writer looks first for the one true thing about a question that
+makes a grown-up say "really?", which must be part of the answer, and ends on something to do that shows it. Over 24 questions, written both
+ways and asked about the next day, 42% would tell somebody and not 27%. Anything quoted in those words is copied: one that said "odd" three
+times had 21 cartoons of 24 say "Here's the odd part", so after changing them count the openings a batch of reels shares before anything else.
+
 Until 18 December 2026 the guide asked for 5 to 7 scenes and 12 to 25 words in each, and said
 nothing of what an answer holds. Muse Ember mostly wrote the least that allows: of 20 ordinary questions, 14 came out
 at five scenes and under 71 words, half a minute of facts with nothing joining them.
@@ -752,6 +758,10 @@ asked, such as `?shared`):
   a reel at once, since sharing it was the asking. A page comes as its link, with or without
   its title, and goes as the link alone; anything more is somebody's words, and all of them
   go, the link among them too (`sharedWords`): a letter with an address at its foot is a letter.
+  Shared words go in the box, so they are there to press Make it on where their reel cannot be begun, and they are what is
+  listened to for who to ring. Whatever was in the box waits to one side meanwhile (`putAside` in `site/js/notes.js`), in its
+  tab as well, and is back in it once that reel is begun: the two are never made into one unasked. Where the reel could not be begun the page says that it is kept,
+  with a key that puts it back (`ASIDE_SAYS`): in place of what was shared, or beside a photo or a PDF, which it may be a question about.
 - **Typing anywhere** on the home page starts the words in the box, and pasting anywhere
   puts them there; a link to the box from the page itself ("Make your own" as the reel to
   watch first ends, "Make your own now" as a reel over the page does) closes what is over
@@ -2584,6 +2594,8 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
    link with a six-figure number beside it (`SignIns` in `service/accounts.mjs`: 30 minutes, once, five wrong numbers and
    it is spent; every email of the last 30 minutes works until one is used, which spends them all, so a slow email
    asked for again still works when it comes; the link only shows a Sign in button, so a mail scanner opening it signs nobody in).
+   Where the number is typed, *Send it again* sends another to the same address (`send` in `site/js/door.js`): it says "Sent again to" and where, or
+   "Sent already. Wait a minute.", or what went wrong, over the number, as the address is out of sight there. *Change address* goes back to it.
    A link or number used up says so for the rest of its 30 minutes ("That email was used to sign in already."), never that it
    ran out; where the browser is signed in to that account all the same, as when its link was used in another tab, the
    page asks `GET /account` before saying anything and shows the visitor signed in (tabs hunt, 18 Dec 2026). A tab keeps
@@ -2931,7 +2943,7 @@ the plan they have now.
 for nothing has what more costs, "Get 10 a month for £1." with plans set so, and *Get more reels*, which leads to the plans: the cheapest plan that
 gives more than they have, at its price where they are, which comes with their account (`more` in `GET /account`: `Till.offer`) and
 so is never written in the page. Where nothing can be bought, or the till is off, there is no price and no such key. Whoever pays is
-sold nothing: how it stands ("Small: 10 more on 23 January, for £1."), and the keys to it. Whoever has stopped is told until when
+sold nothing: how it stands ("Small, £1 a month. 10 more on 23 January."), and the keys to it. Whoever has stopped is told until when
 their reels are there, and then what a free account gets (`then`, `Door.allowanceOf`). *Stop paying* is one press: no more is taken, the month paid for is kept, and an email says so, both with
 until when they may have it all back while they still may (`refund`: 14 days from when they first paid). *Start
 paying again* takes that back. A dearer plan begins at once, less what is left of the month; a cheaper one is had by stopping,
@@ -2947,7 +2959,7 @@ Stripe's page for a new one; Stripe sends them back as it is in (`after_completi
 successfully", with the month still unpaid), and coming back tries it. A card refused for a dearer plan has *Change card* there too. A bank that would have its customer say
 yes first has said no to nothing: the step says so, and *Go to the check* opens Stripe's page for that one payment beside it (`Till.#toBank`, a pending update of Stripe's), where the bank
 can ask. Until they say yes nothing is taken and the plan is as it was; back on the step, they are thanked as soon as it is paid. Left alone, Stripe forgets it in a day.
-A bank that asks every month is found out as they come back from *Change card* and the month is tried again (`Till.back`): for a day after, that key is *Go to the check*, to Stripe's page of that
+A bank that asks every month is found out from the bill's own payment as it comes to nothing (`Till.#waitsOnBank`), or, where the key may not read that, as they come back from *Change card* and the month is tried again (`Till.back`): the email and the page say so, and the key is *Go to the check*, to Stripe's page of that
 month's bill, on the account and the prices (`asks` in `GET /account/plans`). A bill not paid is voided before its plan is ended (`#letGo`), as Stripe leaves it open, and it could still be paid on its own page. Closing an account ends what it pays first, and if Stripe cannot be reached the account stays open.
 
 **An ending of their own**, for a plan with `own` (`service/ending.mjs`; `test/ending.test.js`). *Your name and logo* on the account's
@@ -3262,6 +3274,9 @@ and Speechify's accounts allow. What a bigger machine costs is in
 - A mark under `making/` for each reel not finished (its id alone), taken away once it is done
   ([deploy.md](deploy.md)), and one file of the kept questions,
   `saved/index.json` ([A question somebody typed](#a-question-somebody-typed)).
+- A mark under `going/` for each reel being deleted (its id alone), from before the first of it goes until all of it has
+  (`Reels.clear`): what the bucket will not give up just then is asked for again every ten minutes, and by the next copy
+  of the service, so no file of a deleted reel is ever left behind.
 - Each reel has a random 22-character id, so only people with its link can watch it.
 - A reel is kept until whoever made it deletes it: with `delete_reel` in Claude, or under Your
   reels on the website (`DELETE /r/<id>` with its key). Nothing deletes reels by time. Until
@@ -3876,7 +3891,9 @@ though the tab was shut, once the reel itself has been read (`Door.unlisted`).
 Only what has
 been said takes it off, by the rules or by Claude (`away` in `site/js/quiet.js`), never an answer that is late, nor one that never comes: on a day Claude is down nobody's
 reels are to be lost. Till one comes `play.json` says `unsaid` to its maker, and their device lists it as Your reel, with no name and no picture, and learns both by itself
-(`freshTitles`), asking with the reel's key, as nobody else is told. The small line that leads to who to ring (`lined` in `site/js/quiet.js`) stands under a reel made from a photo or a paper too, with nothing typed beside it, meanwhile and after. Its maker may press Keep it, under it (`keepAway`; `kept` on the list's own line of it, so no other
+(`freshTitles`), asking with the reel's key, as nobody else is told. The small line that leads to who to ring (`lined` in `site/js/quiet.js`) stands under a reel made from a photo or a paper too, with nothing typed beside it, meanwhile and after. A school's letter that promises
+nobody will be left out has one calm line in the box, and who to ring under its reel, not over it, until Claude has read it (`promiseOnly` in `site/js/trouble.js`, `promised` in
+`site/js/quiet.js`; of a photographed one's film, `filmPromise` in `service/moment.mjs`): nothing the rules hear is silenced by it. Its maker may press Keep it, under it (`keepAway`; `kept` on the list's own line of it, so no other
 device takes it off again). Delete it stands beside that and asks once (`startAway`): the only other Delete is on a reel's card in Your reels, and nobody frightened keeps a
 reel there to be rid of it.
 
