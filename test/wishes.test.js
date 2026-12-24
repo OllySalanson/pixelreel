@@ -30,6 +30,14 @@ describe('a wish typed in the box', () => {
       assert.deepEqual(wish(note), {}, note);
   });
 
+  it('is not read into what they were sent, which is in a language they may not know', () => {
+    // each would have been explained in the very language they could not read, or been told that it could not be
+    for (const note of ['My letter is in French, please explain it', 'I got a letter in German please tell me what to do', 'The form is in Spanish please', 'My son is moving to a school where lessons are in French. Please explain what that means for him',
+      'My son is moving to a school where lessons are in French please explain it to him', 'Can you explain my letter in Polish please', 'Explain this letter in German', 'please explain this email from the bank in Italian', 'Explain the instructions on this form in Dutch please', 'I was sent a contract, in French'])
+      assert.deepEqual(wish(note), {}, note);
+    for (const note of ['Explain my letter, in French please', 'My letter is long. Explain it in French please', 'Explain this in French']) assert.deepEqual(wish(note), { language: 'french' }, note);
+  });
+
   it('for a language nobody here speaks says so', () => {
     for (const note of ['Explain mortgages in Welsh', 'why is the sky blue, in Polish please']) assert.deepEqual(wish(note), { cannot: 'language' }, note);
     assert.deepEqual(wishIn({ kind: 'notes', notes: ['Explain mortgages in French'] }, { languages: [], narrators }), { cannot: 'language' }, 'nor French, where only English is read');
