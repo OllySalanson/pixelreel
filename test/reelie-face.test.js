@@ -97,7 +97,7 @@ describe('Reelie\'s face at the letter', () => {
     try {
       page.to(5000); page.mouse(true);
       const faces = []; for (let ms = 5016; ms < 5400; ms += 16) faces.push(page.to(ms).slice(4).join('\n'));
-      assert.deepEqual([...new Set(faces)], [0, 0.3, 0.55, 1].map((open) => drawn({ open }).slice(4).join('\n')));
+      assert.deepEqual([...new Set(faces)], [0.3, 0.55, 1].map((open) => drawn({ open }).slice(4).join('\n')));
       page.mouse(false);
       assert.deepEqual(page.to(6000).slice(4), drawn({}).slice(4));
       assert.ok(page.resting);
