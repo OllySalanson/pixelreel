@@ -11,7 +11,7 @@ import { DOOR_LOST_SAYS, SIGNED_SAYS } from '../site/js/door.js';
 import { startSending } from '../site/js/send.js';
 import { ASKS_SAYS, CLOSING_SAYS, LATE_SAYS, LOOK_MS, PAID_SAYS, restless, startPlan, startPlans, startThanks, sureSays, thanksSays, TILL_SAYS } from '../site/js/till.js';
 import { ANSWER_MS } from '../site/js/older.js';
-import { hears, RESTS_MS } from '../site/js/onepress.js';
+import { hears } from '../site/js/onepress.js';
 import { OWN_END_SAYS } from '../site/js/ownend.js';   // the page fetches it as it needs it: read already here, or a busy machine takes longer over it than a test waits
 import { CLOSE_SAYS, startYou, waySays } from '../site/js/you.js';
 import { onPage, pageOf, settle } from './small-page.js';
@@ -95,7 +95,7 @@ describe('an account\'s own page', () => {
         await $('mail-news').press();
         await settle();
         assert.deepEqual([$('you-out-says').textContent, $('mail-says').textContent, $('mail-news').checked], [said, '', false]);
-        assert.equal(document.activeElement.dataset.open, 'account', 'and the keyboard is on the way in');
+        assert.equal(document.activeElement.id, 'you-out-says', 'and the keyboard is on what it says');
       });
     }
     // where who is signed in cannot be asked either, or it was something else, it is as it was
@@ -125,7 +125,7 @@ describe('an account\'s own page', () => {
   it('signs out at one press and closes the account at two, says which was done, and what stays', async () => {
     for (const closing of [false, true]) await onPage(page('you', OFF), { address: '/you', answer: () => Response.json({}) }, async ({ $, document }) => {
       const door = doorWith(JO);
-      const shownFrom = [];
+      const shownFrom = [], tap = (key, clientX, clientY) => key.dispatchEvent({ type: 'click', target: key, detail: 1, clientX, clientY, preventDefault() {} });
       $('you-title').scrollIntoView = () => { shownFrom.push('you-title'); };
       startYou(door);
       await settle();
@@ -135,20 +135,21 @@ describe('an account\'s own page', () => {
         await settle();
         assert.deepEqual(said(), [true, false, CLOSE_SAYS, 'you-closing-title'], 'the question, in the place of its line');
         // pressed twice, as many hands do, the second press answered the question, and the account was gone (24 Dec 2026)
-        await $('you-yes').press();
-        assert.equal(door.asked.length, 1, 'nothing is closed by the second press of a double tap');
+        tap($('you-close'), 300, 500);
+        await settle();
+        tap($('you-yes'), 306, 496);
+        assert.equal(door.asked.length, 1, 'nothing is closed by the second tap of a double tap, which lands in the same place');
         await $('you-keep').press();
         await settle();
         assert.deepEqual([said().slice(0, 2), said()[3], door.asked.length], [[false, true], 'you-close', 1], 'thought better of it');
-        await $('you-close').press();
+        tap($('you-close'), 300, 500);
         await settle();
-        await new Promise((done) => { setTimeout(done, RESTS_MS + 20); });
-        await $('you-yes').press();
+        tap($('you-yes'), 120, 560);   // at once, by whoever knows what they want: it did nothing for 0.7 seconds
         await settle();
       } else await $('you-out').press();
       assert.deepEqual(door.asked.at(-1), ['leave', { closing }]);
       assert.equal($('you-out-says').textContent, 'Signed out.');
-      assert.equal(document.activeElement, document.querySelector('.you-out [data-open="account"]'), 'the keyboard on the way back in');
+      assert.deepEqual([document.activeElement.id, document.activeElement.tabIndex], ['you-out-says', -1], 'the keyboard on the words, and not on the way in, which another Enter opened over them');
       assert.deepEqual(shownFrom, ['you-title'], 'and the page from its title, so that all of what was done is in sight on a small phone');
     });
   });
@@ -178,13 +179,14 @@ describe('an account\'s own page', () => {
       assert.equal($('you-plan').textContent, 'Small, £1 a month. 10 more on 23 January.');
       assert.deepEqual(shown(), ['own-end-key', 'till-card', 'till-stop'], 'nothing dearer to buy, so no way to the plans');
       await $('till-stop').press();
-      assert.deepEqual([asked.at(-1)[0], shown(), document.activeElement.id], ['/account/plan/stop', ['till-card', 'till-keep'], 'till-keep']);
+      assert.deepEqual([asked.at(-1)[0], shown(), document.activeElement.id], ['/account/plan/stop', ['till-card', 'till-keep'], 'you-plan'], 'never on the key that starts it again: another Enter, 0.8 seconds later, did (24 Dec 2026)');
       assert.deepEqual([$('you-plan').querySelector('strong')?.textContent, $('you-plan').hidden, $('till-says').closest('li').className], ['You have stopped.', false, 'you-top'], 'said over the key they pressed');
       // somebody who could not see it heard "One moment." and "Start paying again", and never that they had stopped (24 Dec 2026)
-      const heard = () => document.activeElement.getAttribute('aria-describedby').split(' ').map((id) => $(id).textContent).join('. ');
-      assert.match(heard(), /^You have stopped\. No more will be taken\./, 'and read out with the key that has the keyboard');
+      const heard = () => document.activeElement.textContent;
+      assert.match(heard(), /^You have stopped\. No more will be taken\./, 'and read out, as it has the keyboard');
+      assert.equal($('till-keep').getAttribute('aria-describedby'), 'you-plan', 'and again with the way back');
       await $('till-keep').press();
-      assert.deepEqual([shown(), document.activeElement.id, told], [['till-card', 'till-stop'], 'till-stop', 2], 'and the page asks again how many are left, which said a month more would come until it was reloaded');
+      assert.deepEqual([shown(), document.activeElement.id, told], [['till-card', 'till-stop'], 'you-plan', 2], 'and the page asks again how many are left, which said a month more would come until it was reloaded');
       assert.match(heard(), /^Small, £1 a month\. /, 'and so is what they pay again');
       assert.equal(plan.closing()[0], CLOSING_SAYS.on);
       await $('till-stop').press();
@@ -249,14 +251,14 @@ describe('an account\'s own page', () => {
     await stopping({}, async ({ $, document, heard, asked }) => {
       assert.equal($('till-why').hidden, true, 'nobody is asked before they stop');
       await $('till-stop').press();
-      assert.deepEqual([$('till-why').hidden, $('till-keep').hidden, document.activeElement.id], [false, false, 'till-keep'], 'stopped already, with the way back where it was');
+      assert.deepEqual([$('till-why').hidden, $('till-keep').hidden, document.activeElement.id], [false, false, 'you-plan'], 'stopped already, with the way back where it was');
       await $('till-keep').press();
       assert.equal($('till-why').hidden, true, 'not of one who started again');
       await $('till-stop').press();
       const many = asked.length, keys = $('till-why').querySelectorAll('[data-why]');
       assert.deepEqual(keys.map((key) => [key.dataset.why, key.textContent]), Object.entries(WHY));
       await keys[1].press();
-      assert.deepEqual([heard, asked.length, $('till-why').hidden, $('till-says').textContent, document.activeElement.id], [[['why_stopped', { why: 'done' }]], many, true, 'Thank you.', 'till-keep']);
+      assert.deepEqual([heard, asked.length, $('till-why').hidden, $('till-says').textContent, document.activeElement.id], [[['why_stopped', { why: 'done' }]], many, true, 'Thank you.', 'till-says'], 'and the keyboard is on the thanks, not on Start paying again');
     });
     for (const stored of [{ 'pixelreel-count': 'off' }, { 'pixelreel-place': 'FR' }]) await stopping(stored, async ({ $ }) => { await $('till-stop').press(); assert.equal($('till-why').hidden, true); });
     await stopping({}, async ({ $ }) => { await $('till-stop').press(); assert.deepEqual([$('till-why'), $('till-keep').hidden], [null, false], 'nor where nothing is counted'); }, page('you'));
@@ -334,7 +336,7 @@ describe('an account\'s own page', () => {
       await $('till-stop').press();
       await settle();
       assert.deepEqual([$('till-says').textContent, $('you-plan').hidden], ['You have stopped. No more will be taken.', true]);
-      assert.equal(document.activeElement, $('you-offer'), 'and the keyboard is on the way back');
+      assert.equal(document.activeElement, $('till-says'), 'and the keyboard is on that');
     });
   });
 

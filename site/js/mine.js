@@ -6,7 +6,7 @@
 // The top half touches no page, so Node can test it.
 import { forgetReel, putRight, reelPoster } from './kept.js';
 import { reelie } from './landscape.js';
-import { RESTS_MS } from './onepress.js';
+import { restsOn, sameAgain } from './onepress.js';
 import { CANNOT_PLAY, haveReel, showOf, unreached, waitingFor } from './reels.js';
 import { startShots } from './shots.js';
 import { deviceStorage } from './stored.js';
@@ -605,18 +605,17 @@ export function startMine() {
       });
 
       // delete it for good: asked twice, since it cannot be put back
-      remove.addEventListener('click', () => {
+      remove.addEventListener('click', (first) => {
         tell(reel, '');
         const keep = () => { draw(); backTo(reel, 'remove'); };
-        // The keyboard goes to the question, never to its Yes, and Yes answers only once the question has been there a moment: Enter pressed
-        // twice on Delete deleted the reel for good (24 Dec 2026)
+        // The keyboard goes to the question, never to its Yes: Enter pressed twice on Delete deleted the reel for good (24 Dec 2026)
         const ask = (words, does, then) => {
-          const sure = el('span', 'mine-sure'), says = Object.assign(el('span', null, words), { tabIndex: -1 }), yes = button(does, 'btn btn-gold btn-small'), no = button('No, keep it'), asked = performance.now();
+          const sure = el('span', 'mine-sure'), says = el('span', null, words), yes = button(does, 'btn btn-gold btn-small'), no = button('No, keep it'), asked = performance.now();
           sure.append(says, yes, no);
           keys.replaceWith(sure);
-          says.focus();
+          restsOn(says);
           no.addEventListener('click', keep);
-          yes.addEventListener('click', () => { if (performance.now() - asked > RESTS_MS) then(yes, no); });
+          yes.addEventListener('click', (e) => { if (!sameAgain(e, first, performance.now() - asked)) then(yes, no); });
         };
         // a reel that has gone leaves its place, which is given the keyboard and says so
         const goneFrom = (words) => {

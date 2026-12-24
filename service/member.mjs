@@ -42,8 +42,8 @@ const line = ({ id, title, says = '', end = '', more = '', beside = '' }) => `
 const key = (id, words, about, more = '') => `<button class="btn btn-paper btn-small" type="button" id="${id}"${about ? ` aria-describedby="${about}"` : ''}${more}>${words}</button>`;
 
 /**
- * What Stop paying and Start paying again are described by: how what they pay stands, over them. Each press gives the keyboard to the
- * other key, so a screen reader reads out what it did: it read "Start paying again", and never that they had stopped (24 Dec 2026).
+ * What Stop paying and Start paying again are described by: how what they pay stands, over them, which has the keyboard once either is pressed
+ * (restsOn in site/js/onepress.js): a screen reader read "Start paying again", and never that they had stopped (24 Dec 2026).
  */
 const TOLD = 'you-plan';
 
