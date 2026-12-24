@@ -1105,12 +1105,23 @@ export const officialHtml = (help) => (help?.page ? officialLink(help.page) : ''
 
 const dropComments = (html) => html.replace(/<!--[\s\S]*?-->\n?/g, '');
 
+/** The lists siteModules has read, by the script each begins from, and the version of the code they are of. */
+let modulesOf = { version: null, lists: null };
+
 /**
  * Every script the site's pages load, as addresses: site/js/main.js and all it imports, and
  * all they import. A page names them all (scriptsAhead), so a browser does not have to
- * fetch one to learn about the next.
+ * fetch one to learn about the next. Read once, until a script changes (codeVersion): a made reel's page is put together for
+ * everybody who opens it, and reading 97 files again for each was two thirds of that work, on the one thread all share (24 Dec 2026).
  */
 export function siteModules(entry = '/site/js/main.js') {
+  const version = codeVersion();
+  if (modulesOf.version !== version) modulesOf = { version, lists: new Map() };
+  if (!modulesOf.lists.has(entry)) modulesOf.lists.set(entry, modulesFrom(entry));
+  return modulesOf.lists.get(entry);
+}
+
+function modulesFrom(entry) {
   const found = new Set();
   const visit = (path) => {
     if (found.has(path)) return;
