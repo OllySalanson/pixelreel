@@ -53,6 +53,9 @@ export const nowPlaying = (reel, index, hushed = false) => ({
  */
 export const onItsSide = ({ width, height, mouse = false }) => !mouse && width > height && height <= 500;
 
+/** Whether the screen itself is on its side, which it says as it is turned, before the page is laid out again; an iPhone before iOS 16.4 has only the window's word for it. */
+const sideways = () => (globalThis.screen?.orientation?.type ? screen.orientation.type.startsWith('landscape') : Math.abs(globalThis.orientation ?? 0) === 90);
+
 /** Quietens everything on the page that is talking, except `keep`. */
 export function hush(keep = null) {
   for (const talker of talkers) if (talker !== keep) talker.pause();
@@ -436,6 +439,10 @@ export class ReelPlayer {
       this.fullKey.onclick = (e) => this.pressedFull(e);
       this.root.addEventListener('pointermove', () => this.stir());
       this.root.addEventListener('fullscreenchange', () => this.filled(document.fullscreenElement === this.root));
+      // the screen's own event, in which a browser will fill the screen with no press
+      const turned = () => this.turned();
+      if (globalThis.screen?.orientation?.addEventListener) screen.orientation.addEventListener('change', turned);
+      else globalThis.addEventListener?.('orientationchange', turned);
     }
     this.root.addEventListener('keydown', (e) => {
       if (e.repeat && e.key === 'Enter' && e.target.closest('button')) e.preventDefault();   // held, it presses the button once
@@ -530,10 +537,11 @@ export class ReelPlayer {
   stayInSight() {
     let wide = innerWidth, tall = innerHeight, seen = false, left = -Infinity;   // when it was last seen to go: Safari says so before it says that the phone was turned
     new IntersectionObserver(([entry]) => { if (seen) left = performance.now(); seen = entry.intersectionRatio >= 0.6; }, { threshold: 0.6 }).observe(this.canvas);
+    this.watched = () => Boolean(this.player?.playing) && (seen || performance.now() - left < 500) && !document.activeElement?.matches('input, textarea');
     addEventListener('resize', () => {
       const turned = innerWidth !== wide || tall - innerHeight > 120;
       if (turned || innerHeight > tall) [wide, tall] = [innerWidth, innerHeight];
-      if (!turned || !(seen || performance.now() - left < 500) || !this.player?.playing || document.activeElement?.matches('input, textarea')) return;
+      if (!turned || !this.watched()) return;
       // two frames on, once the picture has the size it is to have there (fitScreen)
       requestAnimationFrame(() => requestAnimationFrame(() => {
         const { top, bottom, height } = this.canvas.getBoundingClientRect(), shown = Math.min(bottom, innerHeight) - Math.max(top, 0);
@@ -545,14 +553,14 @@ export class ReelPlayer {
   /**
    * Fills the whole screen with the reel, or puts it back. The browser does it where it can
    * (Escape, or its own button, puts it back); where it cannot, as on an iPhone, the reel is
-   * laid over the whole page instead, which looks the same.
+   * laid over the whole page instead, which looks the same. With `lock`, a phone is held on its side while it does.
    */
-  toggleFull() {
+  async toggleFull({ lock = true } = {}) {
     if (document.fullscreenElement === this.root || this.root.classList.contains('is-filling')) { this.leaveFull(); return; }
     const over = () => this.filled(true, true);
     if (!this.root.requestFullscreen) { over(); return; }
     // a reel is wider than it is tall: a phone that will turn its screen on its side for it, does
-    this.root.requestFullscreen().then(() => screen.orientation?.lock?.('landscape')?.catch(() => {}), over);
+    await this.root.requestFullscreen().then(() => (lock ? screen.orientation?.lock?.('landscape')?.catch(() => {}) : null), over);
   }
 
   /**
@@ -587,14 +595,32 @@ export class ReelPlayer {
   /**
    * On a phone held on its side there is no room for a reel with its words under it, so the
    * press that plays it also fills the screen with it, as the button in the corner would.
-   * Call it in that press: a browser fills the screen only when asked by one.
+   * Call it in that press: a browser fills the screen only when asked by one. Turned upright, the phone gets its page back (turned).
    */
   fillOnItsSide() {
-    if (this.fullKey && !this.root.classList.contains('is-full') && onItsSide({ width: innerWidth, height: innerHeight, mouse: matchMedia('(pointer: fine)').matches })) this.toggleFull();
+    if (!this.fullKey || this.root.classList.contains('is-full') || !onItsSide({ width: innerWidth, height: innerHeight, mouse: matchMedia('(pointer: fine)').matches })) return;
+    this.byTurning = true;
+    this.toggleFull({ lock: false });
+  }
+
+  /**
+   * The phone was turned. While a reel is being watched that asks for a bigger picture, as with any video: it fills the screen, where its words and its
+   * buttons were under the foot of it (24 Dec 2026), and turned upright it gives the page back. One filled by its button stays as it is. The size is the
+   * screen's, as the page has not been laid out again yet.
+   */
+  async turned() {
+    if (!sideways()) { if (this.byTurning) this.leaveFull(); return; }
+    if (this.root.classList.contains('is-full') || this.root.closest('.embed-in') || !this.watched()) return;   // on somebody else's page the screen is not ours to take
+    const sizes = [screen.width, screen.height];
+    if (!onItsSide({ width: Math.max(...sizes), height: Math.min(...sizes), mouse: matchMedia('(pointer: fine)').matches })) return;
+    this.byTurning = true;
+    await this.toggleFull({ lock: false });
+    if (!sideways()) this.leaveFull();   // turned back before the browser had filled it
   }
 
   /** Marks the reel as filling the screen or not: `over` when it is laid over the page because the browser would not do it. */
   filled(on, over = false) {
+    if (!on) this.byTurning = false;
     this.root.classList.toggle('is-full', on);
     this.root.classList.toggle('is-filling', on && over);
     document.documentElement.classList.toggle('reel-filling', on && over);   // the page under it holds still

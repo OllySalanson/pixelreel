@@ -34,3 +34,61 @@ test('the page is never moved under somebody who did not lose the film', () => {
   assert.equal(phone({ focus: true })(412, 380, 280, 220), 0, 'the phone put its keyboard up');
   assert.equal(phone()(412, 744, 700, 220), 0, 'only the address bar came back');
 });
+
+// Turned on its side while a film plays, a phone asks for a bigger picture, as with any video: the film fills the screen, with its words and its keys,
+// which were under the foot of it in every browser (24 Dec 2026). Turned upright, it gives the page back.
+const turning = ({ refuses = false, watched = true, framed = false, full = false, phone = { width: 390, height: 844 } } = {}) => {
+  const was = { screen: globalThis.screen, matchMedia: globalThis.matchMedia, document: globalThis.document, innerWidth: globalThis.innerWidth, innerHeight: globalThis.innerHeight }, classes = new Set(full ? ['is-full'] : []), asked = [], on = { type: 'portrait-primary', lock: async () => { asked.push('held on its side'); } };
+  const page = { fullscreenElement: null, documentElement: { classList: { toggle() {} } }, exitFullscreen: async () => { page.fullscreenElement = null; player.filled(false); } };
+  const root = {
+    closest: (at) => (framed && at === '.embed-in' ? {} : null),
+    classList: { contains: (name) => classes.has(name), toggle: (name, yes) => { if (yes) classes.add(name); else classes.delete(name); } },
+    requestFullscreen: async () => { asked.push('fills'); if (refuses) throw new TypeError('Permissions check failed'); page.fullscreenElement = root; player.filled(true); }
+  };
+  const player = Object.assign(Object.create(ReelPlayer.prototype), { root, fullKey: { children: [], setAttribute() {} }, wake() {}, watched: () => watched });
+  Object.assign(globalThis, { screen: { ...phone, orientation: on }, matchMedia: () => ({ matches: false }), document: page });   // an iPhone's screen keeps its upright size, on its side too
+  return { player, asked, full: () => [...classes].join(' '), turn: async (type) => { on.type = type; const [short, long] = [phone.width, phone.height]; [globalThis.innerWidth, globalThis.innerHeight] = type.startsWith('landscape') ? [long, short] : [short, long]; await player.turned(); await null; }, done: () => { for (const [name, value] of Object.entries(was)) { if (value === undefined) delete globalThis[name]; else Object.defineProperty(globalThis, name, { configurable: true, writable: true, value }); } } };
+};
+
+test('a film that plays fills the screen as the phone is turned, and gives the page back as it is turned upright', async () => {
+  for (const [refuses, filled] of [[false, 'is-full'], [true, 'is-full is-filling']]) {
+    const it = turning({ refuses });
+    try {
+      await it.turn('landscape-primary');
+      assert.equal(it.full(), filled, refuses ? 'laid over the page where the browser says no, as on an iPhone' : 'by the browser itself');
+      assert.deepEqual(it.asked, ['fills'], 'and never held on its side, or it could not be turned back');
+      await it.turn('landscape-secondary');
+      assert.equal(it.full(), filled, 'over on its other side, it goes on');
+      await it.turn('portrait-primary');
+      assert.equal(it.full(), '');
+    } finally { it.done(); }
+  }
+});
+
+test('a phone turned back before the browser has filled the screen has its page', async () => {
+  const it = turning(), fills = it.player.root.requestFullscreen;
+  it.player.root.requestFullscreen = async () => { globalThis.screen.orientation.type = 'portrait-primary'; await fills(); };
+  try { await it.turn('landscape-primary'); assert.equal(it.full(), ''); } finally { it.done(); }
+});
+
+test('one played on a phone already on its side is let go of as it is turned upright, and one filled by its button is not', async () => {
+  const played = turning({ refuses: true });
+  try {
+    [globalThis.innerWidth, globalThis.innerHeight] = [844, 340];
+    played.player.fillOnItsSide();
+    await new Promise(setImmediate);
+    assert.equal(played.full(), 'is-full is-filling');
+    await played.turn('portrait-primary');
+    assert.equal(played.full(), '');
+    await played.player.toggleFull();
+    await played.turn('portrait-primary');
+    assert.equal(played.full(), 'is-full is-filling', 'they asked for it');
+  } finally { played.done(); }
+});
+
+test('nothing fills the screen that nobody is watching, on somebody else\'s page, or on a tablet', async () => {
+  for (const [why, given] of Object.entries({ 'it is paused, scrolled past, or they are typing': { watched: false }, 'somebody else\'s page': { framed: true }, 'it fills it already': { full: true }, 'a tablet has the room': { phone: { width: 820, height: 1180 } } })) {
+    const it = turning(given);
+    try { await it.turn('landscape-primary'); assert.deepEqual(it.asked, [], why); } finally { it.done(); }
+  }
+});
