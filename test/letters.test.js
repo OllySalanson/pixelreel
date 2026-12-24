@@ -269,6 +269,21 @@ describe('the page an email\'s Stop these emails opens', () => {
     });
   });
 
+  // an iPhone 6s, 7 or first SE, 24 Dec 2026: it said "Stopping your emails..." for ever, sent nothing, and a second press did nothing
+  it('stops them on an iPhone that can go no further than iOS 15', async () => {
+    const had = Object.getOwnPropertyDescriptor(AbortSignal, 'timeout');
+    delete AbortSignal.timeout;
+    try {
+      await onPage(html, { address: '/stop#who.signed', answer: () => Response.json({ stopped: true }) }, async ({ $, asked }) => {
+        await startStop();
+        await $('stop-go').press();
+        assert.deepEqual([asked.length, $('stop-title').textContent], [1, STOP_SAYS.done[0]]);
+      });
+    } finally {
+      Object.defineProperty(AbortSignal, 'timeout', had);
+    }
+  });
+
   it('knows whose they are still, loaded again before the press', async () => {
     await onPage(html, { address: '/stop#who.signed', answer: () => Response.json({ stopped: true }) }, async ({ $, asked }) => {
       await startStop();

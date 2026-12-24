@@ -1463,6 +1463,53 @@ describe('the website with the front door on', () => {
     }
   });
 
+  // 24 Dec 2026: signed in on a library's computer, and signed out on a phone to put that right. The computer said Sign in, and still
+  // listed every reel, with Delete, for whoever sat down at it next. Some were left so before this was mended: seen as signed out already
+  describe('somebody who signed out on another device', () => {
+    const soon = () => new Promise((done) => { setTimeout(done, 60); });
+    const reel = (id, more) => ({ id, title: 'Why the sky is blue', name: '', key: 'its-key', made: Date.now(), seen: 0, ...more });
+    const theirs = reel('abcdefghijklmnopqrstuv'), only = reel('bcdefghijklmnopqrstuvw'), box = `${WORDS_AT.box}make`;
+    /** Opens the page on a device with theirs on it, and one reel their account has not got, and says what is there after `work`. */
+    const after = async (answer, { work = async () => {}, ...given } = {}) => {
+      const page = accountPage(answer, { seen: 'in', ...given }), had = Object.getOwnPropertyDescriptor(globalThis, 'caches');
+      const files = new Set([theirs, only].flatMap(({ id }) => [`/r/${id}`, `/r/${id}/play.json`]));
+      Object.defineProperty(globalThis, 'caches', { configurable: true, value: { open: async () => ({
+        keys: async () => [...files].map((path) => ({ url: `https://reels.example${path}` })), delete: async ({ url }) => files.delete(new URL(url).pathname)
+      }) } });
+      try {
+        page.stored.set('pixelreel-mine', JSON.stringify([theirs, only]));
+        page.stored.set('pixelreel-mine-with', JSON.stringify({ of: 'jo', ids: [theirs.id], gone: [], at: Date.now() }));
+        page.stored.set(box, JSON.stringify({ at: Date.now(), words: ['How do I tell my daughter?'], theirs: true }));
+        page.stored.set(PRESSES, JSON.stringify([{ print: 'p', word: 'w', at: Date.now() }]));
+        const front = startDoor();
+        await work(front);
+        await soon();
+        return {
+          shown: page.shownIn(), listed: JSON.parse(page.stored.get('pixelreel-mine')).map(({ id }) => id), whose: page.stored.has('pixelreel-mine-with'),
+          typed: page.stored.has(box), presses: JSON.parse(page.stored.get(PRESSES)).length, kept: [...files].filter((path) => path.endsWith('play.json')).map((path) => path.split('/')[2]), fired: page.fired.filter(Boolean)   // the list drawn again says nothing
+        };
+      } finally {
+        page.put();
+        if (had) Object.defineProperty(globalThis, 'caches', had); else delete globalThis.caches;
+      }
+    };
+    const out = () => Response.json({ signedIn: false });
+    const gone = { shown: 'out', listed: [only.id], whose: false, typed: false, presses: 0, kept: [only.id], fired: [{ signedIn: false, here: false }] };
+
+    it('has nothing of theirs left on this one, as Sign out here leaves it, but a reel their account has not got', async () => {
+      assert.deepEqual(await after(out), gone, 'found out as the page opened');
+      assert.deepEqual(await after(out, { seen: 'out' }), gone, 'shown as signed out here already, with theirs still on it');
+      const later = (path) => (path === '/account/close' ? Response.json({ error: CLOSE_NOT_IN_SAYS, signedIn: false }, { status: 401 }) : signedInAnswer(path));
+      assert.deepEqual(await after(later, { reels: [theirs], work: async (front) => { await soon(); await front.leave({ closing: true }); } }), { ...gone, fired: [{ signedIn: false, here: true }] }, 'found out as they pressed Close account');
+    });
+
+    it('is not taken to have done so where the service could not be asked, or said nothing that can be read', async () => {
+      const all = { listed: [theirs.id, only.id], whose: true, typed: true, presses: 1, kept: [theirs.id, only.id], fired: [] };
+      for (const answer of [() => { throw new TypeError('Failed to fetch'); }, () => Response.json({ error: DOOR_LOST_SAYS }, { status: 503 }), () => new Response('<p>Blocked</p>')]) assert.deepEqual(await after(answer), { shown: 'in', ...all });
+      assert.deepEqual(await after(out, { hash: '#signin=a-code' }), { shown: 'out', ...all }, 'nor lets go of what they asked for as the link in their email signs them in again');
+    });
+  });
+
   // phones hunt F2, 18 Dec 2026: Sign out pressed with no signal said nothing went wrong, and the account stayed signed in on
   // that phone for the next person to use. Close account was the same. Both are on the account's own page now (you.js)
   for (const [closing, path, line] of [[false, '/account/out', 'You are still signed in.'], [true, '/account/close', 'Your account is still open.']]) {
@@ -1496,7 +1543,7 @@ describe('the website with the front door on', () => {
         assert.equal(globalThis.localStorage.getItem(`${WORDS_AT.box}make`), null);
         assert.ok(globalThis.localStorage.getItem(FORGOTTEN), 'and every other tab hears of it');
         assert.equal(page.shownIn(), 'out');
-        assert.deepEqual(page.fired, [{ signedIn: false }]);
+        assert.deepEqual(page.fired, [{ signedIn: false, here: true }]);
       } finally {
         page.put();
       }
@@ -1509,7 +1556,7 @@ describe('the website with the front door on', () => {
     const page = accountPage((path) => (path === '/account/close' ? Response.json({ error: CLOSE_NOT_IN_SAYS, signedIn: false }, { status: 401 }) : signedInAnswer(path)), { seen: 'in' });
     try {
       assert.deepEqual(await startDoor().leave({ closing: true }), { out: true, said: 'You are not signed in. Sign in to close your account.' });
-      assert.deepEqual([page.shownIn(), page.fired], ['out', [{ signedIn: false }]]);
+      assert.deepEqual([page.shownIn(), page.fired], ['out', [{ signedIn: false, here: true }]]);
     } finally {
       page.put();
     }

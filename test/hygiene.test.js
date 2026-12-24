@@ -51,4 +51,18 @@ describe('house style', () => {
     const offenders = loaded.flatMap((f) => { const words = readFileSync(f, 'utf8'); return TOO_NEW.filter(([sign]) => sign.test(words)).map(([, what]) => `${f.slice(ROOT.length)}: ${what}`); });
     assert.deepEqual(offenders, []);
   });
+
+  it('calls nothing by name that an older iPhone never got, in any script of the site, but where it is made for one (older.js)', () => {
+    // It can read these, so nothing looks wrong until somebody presses the key: Stop them, a bigger plan, and the reel somebody
+    // signed in to make each did nothing on an iPhone 7 (24 Dec 2026). Asked for with ?.( it may be missing, and is let be.
+    const LATER = [
+      [/\bAbortSignal\.(?:timeout|any)\(/, 'within(), site/js/older.js'], [/\.requestSubmit\(/, 'submit(), site/js/older.js'],
+      [/\.(?:toSorted|toReversed|toSpliced|showPicker|checkVisibility|showPopover|roundRect|createConicGradient)\(/, 'what it is made of'],
+      [/\b(?:Array\.fromAsync|(?:Object|Map)\.groupBy|Promise\.(?:withResolvers|try)|URL\.(?:canParse|parse)|RegExp\.escape)\(/, 'what it is made of'],
+      [/(?:\.(?:values|keys|entries)\(\)|\.matchAll\([^()]*\))\.(?:map|filter|some|every|find|reduce|forEach|flatMap|take|drop|toArray)\(/, 'a list, [...them], and then that']
+    ];
+    const loaded = ['site/js', 'src'].flatMap((dir) => [...textFiles(join(ROOT, dir))].filter((f) => /[.]m?js$/.test(f) && !/older[.]js$/.test(f)));
+    const offenders = loaded.flatMap((f) => { const words = readFileSync(f, 'utf8'); return LATER.flatMap(([sign, use]) => (sign.test(words) ? [`${f.slice(ROOT.length)}: ${sign.exec(words)[0]} (use ${use})`] : [])); });
+    assert.deepEqual(offenders, []);
+  });
 });
