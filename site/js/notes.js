@@ -11,6 +11,7 @@ import { awayMine, calledMine, keyHeaders, mineStorage, readMine, rememberMine, 
 import { ABOUT_MAX, backSays, base64Of, BOX_ASKS, BUSY_SAYS, dayEnds, DOCX_TYPE, fewWords, fileGiven, FULL_SAYS, GivenError, givenFrom, HOUR_SAYS, isLink, linkSays, linkWithTitle, NOTE_MAX, noteFits, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, PHOTOS_MOST, PICTURE_MAX, reelLinkIn, refusalSays, saysSomething, TEXT_MAX, UNREAD_SAYS } from './given.js';
 import { isBlurred } from './blur.js';
 import { joinPictures, shrinkPicture } from './maker.js';
+import { blackOut, penKey } from './pen.js';
 import { COMPANIES, ELSEWHERE_SAYS, FOUND, keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, throughDoor, TICK_SAYS } from './door.js';
 import { canRecord, recordForService, wakeHearing } from './hearing.js';
 import { submit } from './older.js';
@@ -606,6 +607,17 @@ export async function sentFile(clip) {
   throw new GivenError(changedSays(fileKindOf(clip.type)));
 }
 
+/** What the box says where this browser cannot open the pen (pen.js). */
+const PEN_SAYS = 'The pen did not work here. Put a thumb or some paper over your name, and take the photo again.';
+/** And once some of a photo is blacked out. */
+export const BLACKED_SAYS = 'Blacked out, for good. Only this copy is sent.';
+
+/**
+ * What is clipped on once some of it is blacked out: `photos` as they are now, `file` all of them as one, and `thumb` the first of them small.
+ * It has no way back to what they were (`from`, `whole`): sentFile reads that again as it sends, and the name would go after all.
+ */
+export const blackedOut = ({ name, photos: many }, { photos, file, thumb = null }) => ({ file, type: 'image/jpeg', name, told: BLACKED_SAYS, ...(many ? { photos: many } : {}), ...(photos.length > 1 ? { pages: photos } : {}), thumb });
+
 /** The page's own copy of a file given to it, `{ file, type }`, which can be read whatever happens to the one on the device (sentFile). */
 const ownCopy = async ({ file, type }, name = '') => new File([await file.arrayBuffer()], name, { type });
 
@@ -967,7 +979,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     const [reads, keeps] = clipped.photos > 1 ? FILES_SAY : FILE_SAYS;
     told.append(el('span', 'whole', reads), ' ', el('span', 'whole', keeps));
     const remove = cross(`Remove ${clipped.photos > 1 ? 'these' : 'this'} ${kind === 'pdf' ? 'PDF' : what.toLowerCase()}`);
-    item.append(clipped.thumb ?? paper.content.firstElementChild.cloneNode(true), words, told, remove);   // read in that order: what it is, what happens to it, its X
+    // read in this order: what it is, what happens to it, the pen to black out what is private on a photo, and its X
+    item.append(clipped.thumb ?? paper.content.firstElementChild.cloneNode(true), words, told, ...(kind === 'picture' ? [penKey(rubOut)] : []), remove);
     remove.addEventListener('click', () => {
       sending?.abort();   // taken out while it is being sent, it is not sent, and no reel is made of it
       clipped = null;
@@ -976,6 +989,22 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       box.focus();
     });
     return item;
+  }
+
+  /** The black pen, over the photos in the box: what is rubbed out there takes their place here. */
+  async function rubOut() {
+    const was = clipped;
+    try {
+      const photos = await blackOut(was.pages ?? [was.file]);
+      if (photos && clipped === was) {
+        clipped = blackedOut(was, { photos, file: photos.length > 1 ? await joinPictures(photos) : photos[0], thumb: await thumbOf(photos[0]) });
+        draw();
+        if (!taken) says.textContent = clipped.told;   // or he says it
+      }
+    } catch {
+      tell(PEN_SAYS);
+    }
+    list.querySelector('.mynotes-pen')?.focus();
   }
 
   let hint = box.placeholder;   // what the line is for, while nothing is given with it
