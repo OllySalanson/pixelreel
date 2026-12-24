@@ -4,7 +4,6 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { request } from 'node:http';
-import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
@@ -32,6 +31,7 @@ import { STARTERS } from '../service/front.mjs';
 import { ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, DOOR_LOST_SAYS, keepLast, LAST, leftHere, offerSays, panelSays, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor } from '../site/js/door.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 import { FORGOTTEN, WORDS_AT, WORDS_FORGOTTEN } from '../site/js/unsent.js';
+import { freePort } from './free-port.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-door-'));
 after(() => rmSync(tmp, { recursive: true, force: true }));
@@ -2828,11 +2828,6 @@ describe('a new reel through the front door', () => {
 });
 
 describe('the service as it starts', () => {
-  /** A port nobody is on: the service says the address it is known by, not the one it listens on. */
-  const freePort = () => new Promise((ok) => {
-    const server = createServer().listen(0, '127.0.0.1', () => { const { port } = server.address(); server.close(() => ok(port)); });
-  });
-
   /**
    * The real service (service/main.mjs) started with `env` on a store of its own: what its log says by the time it answers,
    * and, with `press`, what each of two visitors who press Make it is told ({ said, told }).

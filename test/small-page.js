@@ -59,6 +59,7 @@ class Part {
   getClientRects() { return this.hidden ? [] : [{}]; }
   addEventListener(type, handler) { (this.heard[type] ??= []).push(handler); }
   focus() { this.doc.activeElement = this; }
+  scrollIntoView() {}
   select() {}
   getContext() { return this.drawn ??= fakeContext(); }
   showModal() { this.open = true; }
@@ -127,6 +128,7 @@ export async function onPage(html, { address = '/', answer, stored = {}, session
     document, navigator: { onLine: online }, localStorage: store(stored), sessionStorage: store(session),
     location: { pathname, hash, search: '', assign: (to) => went.push(to) },
     history: { state: null, replaceState: (state, title, to) => { given.history.state = state; given.location.hash = new URL(to, 'https://reels.example').hash; } },
+    matchMedia: () => ({ matches: false, addEventListener() {} }),   // no special wishes: Node has none, and a page asks it whether to glide or jump
     addEventListener: (type, handler) => { (heard[type] ??= []).push(handler); },
     dispatchEvent: (event) => { fired.push([event.type, event.detail]); for (const handler of heard[event.type] ?? []) handler(event); return true; },
     fetch: async (path, init) => { const body = init?.body ? JSON.parse(init.body) : null; asked.push([path, body]); return answer(path, body, init); }

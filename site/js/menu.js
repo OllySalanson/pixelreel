@@ -35,7 +35,7 @@ export function lineUpRows(list) {
   list.classList.remove('words-under');
   const under = (row) => {
     const [picture, words] = [row.firstElementChild, row.querySelector(':scope > span:last-child')];
-    if (!picture || !words || picture === words) return false;
+    if (row.hidden || !picture || !words || picture === words) return false;
     return words.getBoundingClientRect().top >= picture.getBoundingClientRect().bottom;   // measured as boxes: the picture is drawn (an svg), with no offsetTop
   };
   if ([...list.children].some(under)) list.classList.add('words-under');
