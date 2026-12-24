@@ -40,13 +40,15 @@ const WEEKDAYS = (from, to) => [[1, 5, from, to]], EW = 'england-and-wales';
  * is who to ring while it is shut. One whose page does not say when it is open says nothing of it here.
  */
 export const LINES = {
-  acas: { says: 'Ask Acas about work. {0300 123 1100}', seen: 'https://www.gov.uk/pay-and-work-rights', open: WEEKDAYS('08:00', '18:00'), off: EW, hours: 'Monday to Friday, 8am to 6pm' },
+  acas: { says: 'Ask Acas about work. {0300 123 1100}', seen: 'https://www.gov.uk/pay-and-work-rights', open: WEEKDAYS('08:00', '18:00'), off: EW, hours: 'Monday to Friday, 8am to 6pm',
+    days: { '2026-12-24': ['08:00', '16:00'], '2026-12-29': ['08:00', '17:00'], '2026-12-30': ['08:00', '17:00'], '2026-12-31': ['08:00', '16:00'] } },   // read at https://www.acas.org.uk/contact/get-advice
   shelter: { says: 'Ask Shelter, free. {0808 800 4444}', seen: 'https://england.shelter.org.uk/get_help/helpline', open: WEEKDAYS('08:00', '17:00'), off: EW, hours: 'Mon to Fri, 8am to 5pm' },
   england: { says: 'Ask Citizens Advice, free. {0800 144 8848}', seen: 'https://www.citizensadvice.org.uk/about-us/contact-us/', open: WEEKDAYS('09:00', '17:00'), off: EW, hours: '9am to 5pm, Monday to Friday' },
   wales: { says: 'Ask Citizens Advice, free. {0800 702 2020}', seen: 'https://www.citizensadvice.org.uk/wales/about-us/contact-us/', open: [[1, 5, '08:00', '19:00'], [6, 6, '09:00', '13:00']], off: EW, hours: '8am to 7pm, Monday to Friday and 9am to 1pm on Saturdays' },
   scotland: { says: 'Ask Citizens Advice, free. {0800 028 1456}', seen: 'https://www.citizensadvice.org.uk/scotland/about-us/contact-us/' },
   northernIreland: { says: 'Ask Advice NI, free. {0800 915 4604}', seen: 'https://www.adviceni.net/' },
-  ireland: { says: 'Ask Citizens Information. {0818 07 4000}', seen: 'https://www.citizensinformation.ie/en/', open: WEEKDAYS('09:00', '20:00'), off: 'ireland', hours: 'Monday to Friday, 9am to 8pm' },
+  ireland: { says: 'Ask Citizens Information. {0818 07 4000}', seen: 'https://www.citizensinformation.ie/en/', open: WEEKDAYS('09:00', '20:00'), off: 'ireland', hours: 'Monday to Friday, 9am to 8pm',
+    days: Object.fromEntries(['2026-12-24', '2026-12-30', '2026-12-31'].map((day) => [day, ['09:00', '17:00']])), shut: [['2026-12-28T00:00', '2026-12-30T00:00']] },   // read at https://www.citizensinformation.ie/en/whats-new/citizens-information-opening-hours-over-christmas-2026-and-new-year/
   consumer: { says: 'Ask Citizens Advice, free. {0808 223 1133}', seen: 'https://www.citizensadvice.org.uk/consumer/get-more-help/if-you-need-more-help-about-a-consumer-issue/', open: WEEKDAYS('09:00', '17:00'), off: EW, hours: 'Monday to Friday, 9am to 5pm' },
   consumerScotland: { says: 'Ask Advice Direct Scotland, free. {0808 164 6000}', seen: 'https://www.consumeradvice.scot/contact-us/', open: WEEKDAYS('09:00', '17:00'), off: 'scotland', hours: 'Monday - Friday: 9am - 5pm',
     shut: [['2026-12-24T12:00', '2026-12-25T00:00'], ['2026-12-31T12:00', '2027-01-01T00:00']] },
@@ -61,7 +63,7 @@ export const LINES = {
   gasIreland: { says: 'Go outside. Then ring, free. {1800 20 50 50}', seen: 'https://www.gasnetworks.ie/gas-safety/do-you-smell-gas' },
   missing: { says: 'Ring the police now. Don’t wait. {999|in danger} {101|if not}', seen: 'https://www.gov.uk/contact-police' },
   samaritans: { says: 'Talk to somebody now, free. {116 123|day or night} {999|in danger}', seen: 'https://www.samaritans.org/how-we-can-help/contact-samaritan/' },
-  samaritansIreland: { says: 'Talk to somebody now, free. {116 123|day or night} {112|in danger}', seen: 'https://www.samaritans.org/samaritans-ireland/' },
+  samaritansIreland: { says: 'Talk to somebody now, free. {116 123|day or night, but not from a hidden number} {112|in danger}', seen: 'https://www.samaritans.org/samaritans-ireland/' },
   maternity: { says: 'Ring your midwife or maternity unit now.', seen: 'https://www.nhs.uk/pregnancy/keeping-well/your-babys-movements/' },
   lifeline: { says: 'Talk to somebody now, free. {988|day or night} {911|in danger}', seen: 'https://988lifeline.org/' },
   abuse: { says: 'You can ring, free. {999|in danger} {0808 2000 247|to talk}', seen: 'https://www.nationaldahelpline.org.uk/' },
