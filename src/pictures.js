@@ -9,7 +9,7 @@ import { drawingOf, drawStage, stageProblems } from './stage.js';
 import { drawn as drawnAnswer, drawnProblems, DRAWN } from './drawn.js';
 import { GOES, leaves, squeeze, tosses, TOSSES_MAX, tossesShape, waves, WAVES_MAX, ways } from './demos.js';
 
-const INK = '#1a1a1a', NIGHT = '#0b1220', NAVY = '#13203a', CREAM = '#ebeac5', LIGHT = '#fdf6e3', GOLD = '#ffcc4d';
+const SLATE = '#3d4a66', INK = '#1a1a1a', NIGHT = '#0b1220', NAVY = '#13203a', CREAM = '#ebeac5', LIGHT = '#fdf6e3', GOLD = '#ffcc4d';
 const TEAL = '#55d6be', BLUE = '#24476b', GREY = '#9fb3c8', PINK = '#ff7eb6', MUTED = '#6f87a3';
 
 /** Shrinks `size` (in steps of 2) until `str` fits in `maxW`. */
@@ -166,6 +166,8 @@ function list(t, px, p) {
     if (p.numbered) {
       px.circle(GOLD, x + 6, y + 6, 7);
       px.text(String(i + 1), x + 6, y, 12, INK, 'center');
+    } else if (p.calm) {   // nothing to tick off in what is told quietly (calmPicture, grave.js)
+      px.circle(GOLD, x + 6, y + 6, 2);
     } else {
       px.window(x, y, 13, 13, LIGHT);
       if (t >= at + 0.3) { if (NOT_DONE.test(item)) px.rect(INK, x + 3, y + 6, 7, 2); else px.sprite(TICK, x + 2, y + 3); }
@@ -426,7 +428,7 @@ function compare(t, px, p) {
   if (p.heading) px.sign(p.heading, W / 2, 9, fit(px, p.heading, 16, W - 40), GOLD);
   const w = 128, h = H - top - 10, every = p.every ?? 2, start = p.start ?? 0.6;
   const labelSize = memo(p, 'labelSize', () => Math.min(fit(px, p.bad.label, 16, w - 12), fit(px, p.good.label, 16, w - 12)));
-  [[p.bad, 'cross', '#d63a3a', 0], [p.good, 'tick', '#3fa34d', 1]].forEach(([side, mark, colour, i]) => {
+  [[p.bad, 'cross', p.calm ? SLATE : '#d63a3a', 0], [p.good, 'tick', p.calm ? SLATE : '#3fa34d', 1]].forEach(([side, mark, colour, i]) => {
     const at = start + i * every;
     if (t < at) return;
     const x = i ? W - 22 - w : 22, y = top + Math.round(px.tween(t, at, 0.5, H, 0, 'back'));
@@ -434,8 +436,10 @@ function compare(t, px, p) {
     px.window(x, y, w, h, LIGHT);
     px.rect(colour, x + 1, y + 1, w - 2, 20);
     px.rect(INK, x + 1, y + 21, w - 2, 1);
-    px.window(x + w / 2 - 10, y + 2, 20, 18, LIGHT);
-    px.sprite(ICONS[mark], x + w / 2 - 8, y + 3, 1);
+    if (!p.calm) {   // neither is the right one, where it is told quietly (calmPicture, grave.js)
+      px.window(x + w / 2 - 10, y + 2, 20, 18, LIGHT);
+      px.sprite(ICONS[mark], x + w / 2 - 8, y + 3, 1);
+    }
     const sc = 4, size = ICON_SIZE * sc, lines = inLines(px, side.label, labelSize, w - 12), room = h - 22 - (labelSize * lines.length + 10);
     const iy = y + 22 + Math.max(2, Math.round((room - size) / 2));
     px.sprite(ICONS[side.icon], x + w / 2 - size / 2, iy + (t > at + 0.5 ? px.bob(t + i * 2, 2, 1) : 0), sc, false, personLook(side, i));

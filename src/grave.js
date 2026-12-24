@@ -17,6 +17,9 @@ const wordsOf = (scene) => [scene?.say, scene?.caption, scene?.title].filter((te
 
 // ---------- who is a real person ----------
 
+/** Whether a thing by this name is somebody. */
+const isSomebody = (name) => Object.hasOwn(PEOPLE, name) || ['people', 'children'].includes(name);
+
 /** Words a label has for somebody who is nobody by name: what they do, whose they are, how they are. Not the outfits' own words (WEARS): Gandhi, Napoleon and Cleopatra are among those. */
 const ANYBODY = new Set([
   ...Object.keys(PEOPLE).flatMap((name) => name.split('-')),
@@ -29,7 +32,8 @@ const ANYBODY = new Set([
   police officer officers constable detective judge jury lawyer solicitor barrister witness suspect thief burglar scammer fraudster hacker criminal prisoner guard firefighter soldier soldiers sailor sailors captain farmer fisherman miner baker cook chef waiter waitress cleaner gardener postman postwoman postie courier delivery
   king queen prince princess emperor pharaoh knight monk nun priest vicar bishop pope peasant servant lord lady viking vikings roman romans greek greeks egyptian egyptians victorian victorians tudor tudors norman normans saxon saxons celt celts aztec aztecs babylonian babylonians caveman cavewoman hunter gatherer trader merchant pirate explorer inventor
   academic archaeologist archer architect athlete ballerina barber beekeeper blacksmith bouncer boxer bride butcher butler caretaker clown conductor cowboy cowgirl cricketer decorator detective diver dj fairy fireman firewoman florist footballer forester gamer giant gladiator golfer guide guitarist hairdresser handyman hero hiker housekeeper inmate instructor janitor jester jockey journalist judo juggler librarian lifeguard lumberjack magician maid mermaid monarch musician ninja nutritionist pianist piper policeman policewoman politician porter potter presenter printer professor programmer ranger rapper reporter robber rower samurai scout sculptor security shepherd sheriff showman spy stall steward surfer superhero sweep swimmer tailor tenor trekker umpire usher vampire warden warrior weaver welder witch wizard zookeeper alien angel ghost robot
-  shop bank school court government council hospital knocker-upper knocker upper iceman milkman lamplighter town crier supplier referee umpire goalkeeper goalie striker defender batter bowler runner swimmer climber skater diver astronaut winner loser leader voter mp minister mayor president councillor clerk official inspector spokesman spokeswoman spokesperson historian expert researcher volunteer crowd sender receiver receives maker campaigner campaigners protester protesters marcher marchers supporter supporters emigrant emigrants immigrant immigrants landowner refugee refugees survivor survivors
+  bidder enemy critic critics astronomer rival rivals ally allies opponent ancestor ancestors follower followers
+  shop bank school office court government council hospital knocker-upper knocker upper iceman milkman lamplighter town crier supplier referee umpire goalkeeper goalie striker defender batter bowler runner swimmer climber skater diver astronaut winner loser leader voter mp minister mayor president councillor clerk official inspector spokesman spokeswoman spokesperson historian expert researcher volunteer crowd sender receiver receives maker campaigner campaigners protester protesters marcher marchers supporter supporters emigrant emigrants immigrant immigrants landowner refugee refugees survivor survivors
   young old older younger tall short big small little strong tired sleepy asleep awake happy sad angry worried scared calm busy hungry thirsty full hot cold warm wet dry ill poorly sick well better fine safe rich poor new first second third last next right left near far early late fast slow still moving waiting watching listening looking talking reading working sleeping resting settled retired injured shouting guesser watcher
   the a an and or of in on at to for from with without by as is are was not no yes who what when where now then today tomorrow yesterday before after later soon ever never always one two three four five six seven eight nine ten both all any some every each more less most same`.split(/\s+/)
 ]);
@@ -56,6 +60,9 @@ export function namesOf(raw) {
   return (label) => {
     const text = String(label ?? '').trim();
     if (!text || OURS.has(text.toLowerCase()) || THEIRS.test(text)) return false;
+    const [first, ...rest] = words(text);
+    // "Chilly crew" and "School office" only begin with a capital, as any label does
+    if (rest.length && rest.every((word) => /^\p{Ll}/u.test(word)) && ANYBODY.has(plain(rest.at(-1))) && !said.has(plain(first))) return false;
     return words(text).some((word) => /^\p{Lu}./u.test(word) && !known(plain(word)));
   };
 }
@@ -65,24 +72,43 @@ export function greyItem(item, named) {
   return ['woman', 'man', 'girl', 'boy', 'baby', 'person'].includes(item?.icon) && named(item.label) && !(item.skin && item.hair) ? { icon: 'person', label: item.label, grey: true } : item;
 }
 
-// ---------- what is grave ----------
+// ---------- what is grave, and what is only calm ----------
 
 /** Words that make a whole reel grave wherever they are said. */
-const ALWAYS = /\b(?:genocid|holocaust|shoah|pogrom|ethnic cleansing|(?:concentration|death|extermination) camp|gas chamber|massacre|mass (?:murder|grave|shooting|killing)|lynch(?:ed|ing)|atrocit|war crime|war dead|terroris|terror attack|suicid|(?:took|take|taking|taken|ended|end|ending) (?:his|her|their|your|my) own (?:life|lives)|killed (?:himself|herself|themselves)|child abuse|sexual abuse|stillb(?:orn|irth)|miscarr|génocid|völkermord|genocidio|genocídio|olocausto|suizid|selbstmord)/i;
-/** Words that make the scene they are in grave, and the reel where its name or its first scene has one, or two scenes do. */
-const DEATHS = new RegExp([
-  "\\b(?:enslav\\w*|slavery|slaves?|esclav\\w*|sklaver\\w*|murder\\w*|assassinat\\w*|behead\\w*|guillotin\\w*|hanged|tortur\\w*|raped?|rapists?|deported|deportations?|famines?|starved|starvation|black death|bubonic plague|great plague|nazis?|hitler|auschwitz|hiroshima|nagasaki|atom(?:ic)? bombs?|apartheid|ku klux klan|aberfan|hillsborough|grenfell|chernobyl|windrush scandal|titanic|lusitania|pompeii|9/11|september 11|funerals?|death toll|bereave\\w*|grie(?:f|ving))\\b",
-  '\\b(?:was|were|been|be|being) (?:\\w+ly )?(?:executed|killed|shot|stabbed|drowned|burned alive|buried alive)\\b',
-  "\\b(?:people|men|women|children|child|babies|soldiers|sailors|troops|passengers|crew|civilians|prisoners|patients|victims|workers|miners|villagers|pupils|lives|thousands|millions?|hundreds|dozens|\\d{2,}|\\d[\\d,]*,\\d{3})\\b[^.!?]{0,60}\\b(?:died|die|killed|drowned|perished|dead|deaths?|lost their lives|starv\\w*)\\b",
-  '\\b(?:killed|killing|claimed|deaths? of|cost)\\b[^.!?]{0,40}\\b(?:people|men|women|children|soldiers|civilians|passengers|lives|thousands|millions?|hundreds)\\b',
-  '\\b(?:most|many|more|some|few|half|all) (?:of (?:them|us|those) |people [^.!?]{0,20})?died\\b',
+const ALWAYS = /\b(?:genocid|holocaust|shoah|pogrom|ethnic cleansing|(?:concentration|death|extermination) camp|gas chamber|mass (?:murder|grave|shooting|killing)|lynch(?:ed|ing)|child abuse|sexual abuse|stillb(?:orn|irth)|miscarr|génocid|völkermord|genocidio|genocídio|olocausto)/i;
+/** What is grave however long ago it was. */
+const ATROCITY = /\b(?:enslav\w*|slavery|slaves?|esclav\w*|sklaver\w*|massacres?|massacred|atrocit\w*|war crimes?|war dead|terrorists?|terrorism|terror attacks?|famines?|starvation|starved|ku klux klan|auschwitz|hiroshima|nagasaki|aberfan|hillsborough|grenfell|chernobyl|9\/11|september 11|raped?|rapists?|bereave\w*|grie(?:f|ving))\b/i;
+/** Somebody's own death, or somebody put to death. */
+const DEATH = new RegExp([
+  "\\b(?:murder\\w*|assassinat\\w*|behead\\w*|guillotin\\w*|hanged|tortur\\w*|funerals?|death toll|suicid\\w*|suizid\\w*|selbstmord\\w*)\\b",
+  '\\b(?:took|take|taking|taken|ended|end|ending) (?:his|her|their|your|my) own (?:life|lives)\\b|\\bkill(?:s|ed|ing)? (?:himself|herself|themselves)\\b',
+  '\\b(?:was|been|be|being) (?:\\w+ly )?(?:executed|killed|shot|stabbed|drowned|burned alive|buried alive)\\b',
+  '\\b(?:he|she)\\b[^.!?]{0,80}\\bdied (?:in|on|at|aged|from|of)\\b',
   '\\b(?:his|her|their) (?:own )?(?:death|execution|murder|killing)\\b',
   '\\b(?:he|she|son|daughter|wife|husband|mother|father|mum|dad|king|queen|baby|brother|sister|friend)\\s+(?:(?:later|soon|then|finally|sadly|also|both|had|has|was|were|been|and|\\w+ly)\\s+){0,3}(?:died|dead|dying|drowned|perished)\\b'
 ].join('|'), 'i');
 /** A name before a death: "Mary Seacole died", never "The battery died" or "Phones died". */
 const NAMED_DEATH = /(?:^|[^.!?\s]\s+)\p{Lu}\p{L}+\s+(?:\p{Ll}+ly\s+)?(?:died|was (?:killed|shot|hanged|executed|murdered))\b/u;
+/** Many people's deaths, as a number of them or as something that kills. */
+const DEATHS = new RegExp([
+  '\\b(?:black death|bubonic plague|great plague|titanic|lusitania|pompeii)\\b',
+  "\\b(?:people|men|women|children|child|babies|soldiers|sailors|troops|passengers|crew|civilians|prisoners|patients|victims|workers|miners|villagers|pupils|lives|thousands|millions?|hundreds|dozens|\\d{2,}|\\d[\\d,]*,\\d{3})\\b[^.!?]{0,60}\\b(?:died|die|killed|drowned|perished|dead|deaths?|lost their lives)\\b",
+  '\\b(?:killed|killing|claimed|deaths? of|cost)\\b[^.!?]{0,40}\\b(?:people|men|women|children|soldiers|civilians|passengers|lives|thousands|millions?|hundreds)\\b',
+  '\\bwere (?:\\w+ly )?(?:executed|killed|shot|stabbed|drowned|burned alive|buried alive)\\b',
+  '\\b(?:most|many|more|some|few|half|all) (?:of (?:them|us|those) |people [^.!?]{0,20})?died\\b'
+].join('|'), 'i');
+/** What asks for calm pictures without anybody's death being told. */
+const SOMBRE = /\b(?:apartheid|nazis?|hitler|atom(?:ic)? bombs?|deported|deportations?|windrush scandal|blitz|aids (?:crisis|epidemic))\b/i;
+/** Long ago by name, whatever year is said beside it; and the wars whose dead are not long ago yet. */
+const HISTORY = /\b(?:titanic|lusitania|pompeii|black death|bubonic plague|great plague)\b/i, WARS = /\b(?:world wars?|somme|passchendaele|gallipoli|verdun|ypres|d-day|dunkirk)\b/i;
+const LONG_AGO = /\b(?:medieval|middle ages|ancient|romans?|vikings?|tudors?|victorians?|pharaohs?|aztecs?|behead\w*|guillotin\w*|1?\d(?:st|nd|rd|th)[ -]centur(?:y|ies))\b/i, BEFORE_CHRIST = /\b\d+ ?(?:BC|BCE|AD)\b|\bAD ?\d/, REGNAL = /\b(?:Henry|Edward|Richard|Charles|James|George|Louis|William|Catherine|Philip|Rameses) (?:I|II|III|IV|V|VI|VII|VIII|IX|X|XIV|XVI)\b/;
+/** The ancient world, whose slaves are part of its history, as those of the Atlantic trade never are. */
+const ANCIENT = /\b(?:ancient|romans?|rome|egypt\w*|pharaohs?|pyramids?|greeks?|sparta\w*|vikings?|aztecs?|babylon\w*|gladiators?)\b/i, SLAVES = /\b(?:enslav\w*|slavery|slaves?)\b/gi, TRADE = /\b(?:atlantic|transatlantic|plantations?|abolish\w*|abolition\w*)\b/i;
+/** The first year still in somebody's memory, or their mother's. */
+const REMEMBERED = 1930;
+const yearsIn = (text) => [...text.matchAll(/\b(1\d{3}|20[0-2]\d)s?\b(?! (?:people|men|women|children|soldiers|passengers|lives|of ))/g)].map((m) => Number(m[1]));
 /** The same words said of nothing grave, taken out before anything is looked for. */
-const HARMLESS = /\b(?:(?:after|since|until|before) (?:his|her|their) death|murder of crows|killer whales?|slave to|bath bombs?|dead (?:sea|end|ends|skin|batter(?:y|ies)|heat|weight|leaves|leaf|cells?|wood|stars?|pixels?|links?)|death (?:valley|star|cap)|execut\w+ (?:an? |the |your )?(?:code|programs?|commands?|scripts?|files?|orders?|plan)|(?:kill|kills|killed|killing) (?:the |off |any |most |all )?(?:germs?|bacteria|bugs?|weeds?|mould|yeast|viruses|time|pain)|drown(?:ed|ing) (?:out|in))\b/gi;
+const HARMLESS = /\b(?:(?:after|since|until|before) (?:his|her|their) death|murder of crows|killer whales?|slave to|bath bombs?|slave names?|starved of (?:oxygen|light|sleep|water|air|cash|money|attention)|dead (?:sea|end|ends|skin|batter(?:y|ies)|heat|weight|leaves|leaf|cells?|wood|stars?|pixels?|links?)|death (?:valley|star|cap)|execut\w+ (?:an? |the |your )?(?:code|programs?|commands?|scripts?|files?|orders?|plan)|(?:kill|kills|killed|killing) (?:the |off |any |most |all )?(?:germs?|bacteria|bugs?|weeds?|mould|yeast|viruses|time|pain)|drown(?:ed|ing) (?:out|in))\b/gi;
 
 /** The Prophet Muhammad, in any spelling, and what tells him from anybody else of that name (a boxer, a friend). */
 const PROPHET = 'm[ou]hamm?[ae]d', FAITH = "prophet|islam\\w*|muslims?|allah|q[ou]r['\u2019]?an|koran|mecca|makkah|medina";
@@ -94,13 +120,59 @@ export function drawsNobody(raw) {
 }
 
 const told = (text) => text.replace(HARMLESS, ' ');
-const tellsDeaths = (text) => DEATHS.test(text) || NAMED_DEATH.test(text);
 
-/** Which scenes of reel `raw` are grave, in order: every one, where the reel is about it, or only those that tell of it. */
-export function graveScenes(raw) {
-  const scenes = (raw?.scenes ?? []).map((scene) => told(wordsOf(scene))), name = told(String(raw?.title ?? '')), hits = scenes.map(tellsDeaths);
-  const whole = drawsNobody(raw) || [name, ...scenes].some((text) => ALWAYS.test(text)) || tellsDeaths(name) || hits[0] === true || hits.filter(Boolean).length > 1;
-  return hits.map((hit) => whole || hit);
+/** Whether reel `raw` is the story of real people, not of slavery itself: some are on the stage in three scenes or more, one of them named as it opens. */
+function isLife(raw) {
+  const named = namesOf(raw), title = String(raw?.title ?? ''), opens = `${title} ${wordsOf(raw?.scenes?.[0])}`;
+  const met = (raw?.scenes ?? []).map((scene) => (scene?.picture?.things ?? []).filter((th) => isSomebody(th?.is) && named(th.label)).map((th) => words(th.label).at(-1))).filter((all) => all.length);
+  return title.search(SLAVES) < 0 && met.length > 2 && met.flat().some((name) => opens.includes(name));
+}
+
+/**
+ * How each scene of reel `raw` is to be shown, in order: 'grave' (quiet pictures: quietPicture), 'calm' (its own pictures, with nothing ticked, crossed,
+ * cheered or joked in them: calmPicture) or null (as it is). A death within living memory is grave and an atrocity always is; older history is calm, so that
+ * Henry VIII, the Black Death and Nelson Mandela are the school questions they are. Both hold for the whole reel where its name, its first scene or two scenes tell of it.
+ */
+export function moods(raw) {
+  const scenes = (raw?.scenes ?? []).map((scene) => told(wordsOf(scene))), name = told(String(raw?.title ?? '')), all = [name, ...scenes].join('. ');
+  if (drawsNobody(raw) || ALWAYS.test(all)) return scenes.map(() => 'grave');
+  const years = yearsIn(all), war = WARS.test(all), history = HISTORY.test(all),
+    part = isLife(raw) || (ANCIENT.test(all) && !TRADE.test(all));   // slavery, where it is part of somebody's story, or of the ancient world's
+  const longAgo = years.length ? years.filter((year) => year < REMEMBERED).length > years.length / 2 : LONG_AGO.test(all) || BEFORE_CHRIST.test(all) || REGNAL.test(all);
+  /** What `text` tells of: 'grave', 'calm', 'deaths' (many people's, of today, and nothing more: grave only where the reel is about them), or null. */
+  const tells = (text) => {
+    if (ATROCITY.test(part ? text.replace(SLAVES, ' ') : text)) return 'grave';
+    const one = DEATH.test(text) || NAMED_DEATH.test(text);
+    if (!one && !DEATHS.test(text)) return SOMBRE.test(text) || ATROCITY.test(text) ? 'calm' : null;
+    const here = yearsIn(text), past = history || (!war && (here.length ? here.every((year) => year < REMEMBERED) : longAgo));
+    return past ? 'calm' : one ? 'grave' : 'deaths';
+  };
+  const found = scenes.map(tells), first = [tells(name), found[0]], heavy = (mood) => mood === 'grave' || mood === 'deaths';
+  if (first.some(heavy) || found.filter(heavy).length > 1) return scenes.map(() => 'grave');
+  const calm = first.some(Boolean) || found.filter(Boolean).length > 1;
+  return found.map((mood) => (mood === 'grave' ? 'grave' : mood || calm ? 'calm' : null));
+}
+
+/** Which scenes of reel `raw` are grave, in order. */
+export const graveScenes = (raw) => moods(raw).map((mood) => mood === 'grave');
+
+// ---------- the calm pictures ----------
+
+/** Marks that judge, which nothing in a calm scene has. */
+const JUDGES = new Set(['tick', 'cross']);
+/** Things that do erupt, where that is what happened. */
+const ERUPTS = /volcano|geyser|mountain/;
+
+/** Picture `p` with nothing ticked or crossed, nobody cheering, no confetti, no Reelie and nothing bursting but a volcano: for a calm scene. */
+export function calmPicture(p) {
+  if (!p || typeof p !== 'object') return p;
+  if (p.type === 'list' || p.type === 'compare') return { ...p, calm: true };
+  if (p.type !== 'stage' || !Array.isArray(p.things)) return p;
+  const things = p.things.some((th) => th.is !== 'reelie') ? p.things.filter((th) => th.is !== 'reelie') : p.things, gone = new Set(p.things.filter((th) => !things.includes(th)).map((th) => th.id));
+  const is = (id) => p.things.find((th) => th.id === id)?.is ?? '';
+  const stays = (m) => m.do !== 'cheer' && !(m.do === 'mark' && JUDGES.has(m.with)) && !(m.do === 'burst' && !ERUPTS.test(is(m.who))) && !(m.do === 'fall' && m.what === 'confetti')
+    && !['who', 'on', 'from', 'to', 'what'].some((key) => gone.has(m[key]));
+  return { ...p, things, moves: (p.moves ?? []).filter(stays) };
 }
 
 // ---------- the quiet pictures ----------
@@ -110,7 +182,6 @@ const BACK = '#10141d', INKY = '#05070b', PALE = '#d9d6cc', SOFT = '#9aa1ad';
 const QUIET = new Set(['candle', 'map', 'globe', 'railway-track', 'barbed-wire', 'gate', 'fence', 'gravestone', 'war-memorial', 'poppy', 'flower', 'wreath', 'star-of-david', 'letter', 'document', 'scroll', 'book', 'newspaper', 'photo', 'picture-frame', 'suitcase', 'shoe', 'statue', 'ocean-liner', 'church']);
 const isQuiet = (name) => QUIET.has(name) || /^map-of-|-map$/.test(name ?? '');
 const CHILD = new Set(['girl', 'boy', 'baby', 'children']);
-const isSomebody = (name) => Object.hasOwn(PEOPLE, name) || ['people', 'children'].includes(name);
 /** A candle, lit: the one thing every grave reel has to hand. */
 const CANDLE = {
   rows: ['......k......', '.....kok.....', '....koook....', '...kooyook...', '...koyyyok...', '...koyyyok...', '...kooyook...', '....koook....', '.....kkk.....', '..kkkkkkkk...', '.kcccccccck..', '.kwcwwcwcck..', '.kwcwwcwcck..', '.kwcwwcwcck..', '.kwcwwcwcck..', '.kwwwwcwcck..', '.kwwwwwwcck..', '.kwwwwwwcck..', 'kkwwwwwwcckk.', 'kyyyyyyyyyyk.', '.kSSSSSSSSk..', '..kkkkkkkk...'],
@@ -122,6 +193,14 @@ const channels = (hex) => { const h = hex.length === 4 ? [...hex.slice(1)].map((
 const mixed = (a, b, k) => { const [x, y] = [channels(a), channels(b)]; return `#${x.map((v, i) => Math.round(v + (y[i] - v) * k).toString(16).padStart(2, '0')).join('')}`; };
 /** A colour with most of its brightness of colour gone, as an old photograph is. */
 const faded = (hex) => { const [r, g, b] = channels(hex), v = Math.round(r * 0.3 + g * 0.59 + b * 0.11).toString(16).padStart(2, '0'); return mixed(mixed(hex, `#${v}${v}${v}`, 0.72), PALE, 0.12); };
+
+/** Whose death scene `scene` of reel `raw` tells of, where it is one real person's: the name on them, or the one named most, or null. */
+export function mourned(raw, scene) {
+  if (!DEATH.test(told(wordsOf(scene))) && !NAMED_DEATH.test(told(wordsOf(scene)))) return null;
+  const named = namesOf(raw), on = (one) => (one?.picture?.things ?? []).filter((th) => isSomebody(th?.is) && named(th.label)).map((th) => th.label.trim());
+  const [here] = on(scene), all = (raw?.scenes ?? []).flatMap(on), often = (label) => all.filter((one) => one === label).length;
+  return here ?? all.sort((a, b) => often(b) - often(a))[0] ?? null;
+}
 
 /** What stands in a grave scene for `thing` ({ is, label }): somebody as a grey figure, a quiet thing as it is with its colours faded, anything else as its words alone, or null. */
 function quietThing({ is, label }, drawn, people) {
@@ -138,9 +217,11 @@ function quietThing({ is, label }, drawn, people) {
 
 /**
  * The quiet picture for a scene: what its own picture says in words (a title, a name on a list, a line of a table), or up to three still things and people from
- * it, or else the year it says and its name; without `people`, their names alone (drawsNobody). { big, sub, lines, row, candle }, for quiet() to draw.
+ * it, or else the year it says and its name; without `people`, their names alone (drawsNobody). Where it tells of one real person's death in a reel of
+ * something else (`who`: mourned), it is always them and a candle. { big, sub, lines, row, candle }, for quiet() to draw.
  */
-export function quietPicture(scene, drawn = {}, people = true) {
+export function quietPicture(scene, drawn = {}, people = true, who = null) {
+  if (who && people) return { row: [quietThing({ is: 'person', label: who }, drawn, people), { ...CANDLE }] };
   const p = scene?.picture ?? {}, text = (value) => (typeof value === 'string' && value.trim() ? value.trim() : undefined);
   const year = wordsOf(scene).match(/\b1\d{3}\b|\b20[0-2]\d\b/)?.[0], name = text(scene?.title) ?? text(scene?.caption) ?? '';
   if (p.type === 'title') return { big: text(p.text) ?? name, sub: text(p.sub), candle: people };

@@ -26,12 +26,17 @@ Since 24 Dec 2026, in every reel however it was made (the website, Claude, the s
   name when it is no word for anybody at all (`ANYBODY`: a shopkeeper, your daughter) and is nowhere in the reel in small
   letters; a country or a firm on a person counts too. Everybody else in that reel is grey with them, but You. Somebody whose
   skin **and** hair are both told is drawn so. A role that comes out grey wants its word in `ANYBODY`.
-- **What tells of people's deaths is told quietly**: one dark backdrop, still pictures that only fade in (a candle, names, a
-  date, a map, a railway line: `QUIET`), people as grey figures, anything else as its words alone. No ticks, no crosses, no
-  cheering, no Reelie. Every word said stays as it is. Some words make the whole reel so wherever they are said (`ALWAYS`: a
-  genocide, a massacre, terror, a suicide); others (`DEATHS`) only their own scene, or the reel where its name, its first
-  scene or two scenes have one. `HARMLESS` is what sounds so and is not (a flame dies, soap kills germs): plain is safer than
-  wrong, so add to it only what was seen to go wrong.
+- **A reel is grave, calm or as it is** (`moods`), scene by scene, by what its words tell of and how long ago it was:
+  - **Grave** is an atrocity whenever it was (genocide, slavery, a massacre, a famine, terror) and a death since 1930
+    (`REMEMBERED`), the dead of the world wars too. It has one dark backdrop and still pictures that only fade in (a candle,
+    names, a date, a map, a railway line: `QUIET`), people as grey figures, anything else as its words alone. Where a reel
+    about something else tells of one real person's death, that scene is their name beside a candle (`mourned`).
+  - **Calm** is older history (Henry VIII, the Black Death, the Titanic), and Nelson Mandela and the Blitz: its own scenery and
+    drawings, with nothing ticked or crossed, nobody cheering, no confetti, no Reelie, and nothing bursting but a volcano
+    (`calmPicture`). Slavery is calm where it is part of somebody's life story, or of the ancient world's.
+  - The whole reel is so where its name, its first scene or two scenes tell of it; else only the scene that does. Every word
+    said stays as it is. `HARMLESS` is what sounds so and is not (a flame dies, soap kills germs): add to it only what was
+    seen to go wrong.
 - **The Prophet Muhammad is never drawn**, not even as an outline: a reel that tells of him has nobody in it, only words and
   things (`drawsNobody`).
 

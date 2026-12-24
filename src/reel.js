@@ -1,6 +1,6 @@
 // Checks a reel (the object a reel.js file exports) and fills in its defaults.
 // Pure: no DOM, so the same checks run in the browser, in the tools and in the tests.
-import { drawsNobody, graveScenes, greyItem, namesOf, quiet, quietPicture } from './grave.js';
+import { calmPicture, drawsNobody, greyItem, moods, mourned, namesOf, quiet, quietPicture } from './grave.js';
 import { drawPicture, pictureProblems, samePeople } from './pictures.js';
 import { seenFor, withNames } from './said.js';
 import { arrivals, carriedOn, drawingsProblems, openingStage, stillSo } from './stage.js';
@@ -103,15 +103,15 @@ export function normalizeReel(raw, { base = '', you = null } = {}) {
 
   if (problems.length) throw new ReelError(problems);
   // what tells of people's deaths is told with quiet pictures, which come and go in a slow fade (grave.js); a scene drawn by hand is left as it is
-  const grave = graveScenes(raw).map((is, i) => is && raw.scenes[i].draw === undefined);
+  const mood = moods(raw).map((is, i) => (raw.scenes[i].draw === undefined ? is : null)), grave = mood.map((is) => is === 'grave'), whole = grave.every(Boolean);
   grave.forEach((is, i) => {
     if (!is) return;
-    const q = quietPicture(raw.scenes[i], drawn, !drawsNobody(raw));
+    const q = quietPicture(raw.scenes[i], drawn, !drawsNobody(raw), whole ? null : mourned(raw, raw.scenes[i]));
     Object.assign(scenes[i], { draw: (t, px) => quiet(t, px, q), transition: 'fade', captions: 'plain' });
   });
   const opening = openingOf(raw), over = opening?.type === 'title' ? opening.over : null;
   // the place the title is drawn over is a scene like any other to the one after it: whoever is in bed in it is in bed still
-  const [first, ...rest] = samePeople(picturesOf(raw, grave), raw.scenes.map((s) => s.say ?? s.caption), you, namesOf(raw));
+  const [first, ...rest] = samePeople(picturesOf(raw, mood), raw.scenes.map((s) => s.say ?? s.caption), you, namesOf(raw));
   const told = arrivals([first, ...stillSo([over ?? first, ...rest]).slice(1)], over ?? undefined).map((p, i) => withNames(p, scenes[i].say));
   const ends = told.map((p, i) => seenFor(p, scenes[i].say));
   // and each stage told how long it is seen, which stage it follows in the same place, and whether it is cut to from there, so how close that was is seen to become how close this is (stage.js)
@@ -134,11 +134,13 @@ export function normalizeReel(raw, { base = '', you = null } = {}) {
   };
 }
 
-/** Each scene's picture as its people are to be drawn in it, but for the grave ones, which have quiet pictures of their own: nobody real has a look by chance (grave.js). */
-function picturesOf(raw, grave) {
+/** Each scene's picture as it and its people are to be drawn, by its mood (moods in grave.js), but for the grave ones, which have quiet pictures of their own: nobody real has a look by chance. */
+function picturesOf(raw, mood) {
   const named = namesOf(raw);
-  return raw.scenes.map(({ picture: p }, i) => {
-    if (grave[i] || !p || typeof p !== 'object') return grave[i] ? undefined : p;
+  return raw.scenes.map(({ picture }, i) => {
+    if (mood[i] === 'grave') return undefined;
+    const p = mood[i] ? calmPicture(picture) : picture;
+    if (!p || typeof p !== 'object') return p;
     if (Array.isArray(p.items) && p.items.some((item) => item?.icon)) return { ...p, items: p.items.map((item) => greyItem(item, named)) };
     return p.bad && p.good ? { ...p, bad: greyItem(p.bad, named), good: greyItem(p.good, named) } : p;
   });
@@ -149,13 +151,13 @@ function picturesOf(raw, grave) {
  * or null if it opens on something else. A drawn answer with a title on it (drawn.js) is `over` its own picture.
  */
 export function openingOf(raw) {
-  const grave = graveScenes(raw);
-  if (grave[0]) return null;   // it opens on a quiet picture (grave.js)
+  const mood = moods(raw);
+  if (mood[0] === 'grave') return null;   // it opens on a quiet picture (grave.js)
   const picture = raw.scenes[0]?.picture;
   if (picture?.type === 'drawn' && picture.title) return { ...picture, text: picture.title, over: true };
   if (picture?.type !== 'title') return null;
   // everybody in it as they are all through the reel: whoever is dressed for a job has a face from the first (samePeople)
-  const seen = samePeople(picturesOf(raw, grave), raw.scenes.map((s) => s.say ?? s.caption), null, namesOf(raw));
+  const seen = samePeople(picturesOf(raw, mood), raw.scenes.map((s) => s.say ?? s.caption), null, namesOf(raw));
   const over = openingStage(raw.scenes.map((s, i) => ({ ...s, picture: seen[i] })));
   return over ? { ...picture, over } : picture;
 }
