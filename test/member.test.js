@@ -703,7 +703,7 @@ describe('the page of plans', () => {
     ]) await open(now, async ({ $, document }) => {
       startPlans(doorWith(JO));
       await settle();
-      assert.deepEqual([offered(document), $('plans-says').textContent, !$('plans-you').hidden, $('plans-wall').hidden], [cards, said, theirs, !cards.length]);
+      assert.deepEqual([offered(document), $('plans-says').textContent, !$('plans-you').hidden], [cards, said, theirs]);
       assert.equal(document.querySelector('.plans-facts').hidden, Boolean(now.sold), 'and says nothing of stopping, or of Stripe, to somebody who can buy nothing');
     });
   });
