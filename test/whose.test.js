@@ -37,6 +37,17 @@ describe('whose letter it is', () => {
     }
   });
 
+  it('finds them in the shadow of a hand, across a crease, and on a page seen from one side', async () => {
+    // sixteen letters photographed badly, 24 Dec 2026: a shadow was taken for the table, a crease for a line that ran through the print, and letters that leaned over were read as others
+    for (const way of [{ shadow: [150, 260] }, { crease: 236 }, { slant: 0.3 }, { slant: -0.25 }]) {
+      const { photo, where } = photographed(LETTER, 0.03, 1, way), found = await whoseLetter(photo, read), said = JSON.stringify(way);
+      assert.ok(found, said);
+      const bars = [...found.address, ...found.dear], covered = (x, y) => bars.some((bar) => inside(where(x, y), bar));
+      for (const [x, y] of [[74, 197], [190, 197], [74, 216], [160, 216], [100, 235], [74, 254], [115, 254], [130, 337], [200, 337]]) assert.ok(covered(x, y), `${x}, ${y} is the name or the address (${said})`);
+      for (const [x, y] of [[640, 65], [500, 207], [100, 375], [100, 417], [400, 520]]) assert.ok(!covered(x, y), `${x}, ${y} is neither (${said})`);
+    }
+  });
+
   it('is of nobody on a page that is no letter to somebody: a recipe, or a photo with no print on it', async () => {
     assert.equal(await whoseLetter(photographed([{ at: [70, 60], lines: ['Lentil soup'], size: 34 }, { at: [70, 130], lines: ['200g red lentils', '1 onion', '2 carrots', '1 litre stock'] }, { at: [70, 260], lines: ['Method'], size: 18 }, body(300), body(400), body(500)]).photo, read), null);
     assert.equal(await whoseLetter(photographed([]).photo, read), null);
@@ -59,6 +70,25 @@ describe('whose letter it is', () => {
     assert.deepEqual(blacked(...under(70, 100, 'The Owner/Occupier', '31 Pinfold Crescent', 'EL7 4WN'), [70, 300, 'Dear Sir or Madam']), ['The Owner/Occupier', '31 Pinfold Crescent', 'EL7 4WN']);
     assert.deepEqual(blacked(...under(70, 100, 'Mr T Ng', '3 Mill Lane', 'Harrowdene'), [70, 300, 'Dear Mr Ng,']), ['Mr T Ng', '3 Mill Lane', 'Harrowdene', 'Mr Ng,'], 'with no postcode');
     assert.deepEqual(blacked(...under(70, 100, ...office), [70, 300, 'Your bill'], [70, 330, 'What you owe us']), []);
+  });
+
+  it('knows an address on one line, in the middle of the page, in America, and with its last line torn', () => {
+    assert.deepEqual(blacked(...under(70, 100, 'Dear Ms Raman,'), [70, 700, 'Ms P Raman, 8 Tannery Row, Nettlebridge NB2 9HD']), ['Ms Raman,', 'Ms P Raman, 8 Tannery Row, Nettlebridge NB2 9HD']);
+    assert.deepEqual(blacked([70, 100, 'Nettlebridge Eye Clinic, 8 Tannery Row, Nettlebridge NB2 9HD'], [70, 300, 'Dear Ms Raman,']), ['Ms Raman,'], 'and not the clinic\'s own');
+    assert.deepEqual(blacked([285, 100, 'Ms Bea Castellano'], [280, 126, '5 Copperfield Mews'], [270, 152, 'Nettlebridge NB3 6PP']), ['Ms Bea Castellano', '5 Copperfield Mews', 'Nettlebridge NB3 6PP']);
+    assert.deepEqual(blacked(...under(70, 100, 'Ted Kowalczyk', '1187 Maple Street Apt 6', 'Cedar Falls, OH 44017'), [70, 300, 'Dear Mr. Kowalczykc']), ['Ted Kowalczyk', '1187 Maple Street Apt 6', 'Cedar Falls, OH 44017', 'Mr. Kowalczykc'], 'a colon read as one letter more');
+    const whose = whoseOf([['Ms Bea Castellano', 100, 170, 9], ['5 Copperfield Mews', 126, 180, 9], ['Mcttl', 152, 60, 2]].map(([text, y, wide, sure]) => ({ left: 70, right: 70 + wide, top: y - 15, bottom: y, em: 20, text, sure })));
+    assert.deepEqual(whose.address.map(({ right, bottom }) => [right, bottom]), [[245, 106], [255, 132], [255, 158]], 'as wide as the line over it, where only a part of it could be read');
+  });
+
+  it('goes over the name in a letter that goes straight on after it, and over the whole of a name with a small word in it', () => {
+    const long = (y, text) => ({ left: 70, right: 70 + text.length * 10, top: y - 15, bottom: y, em: 20, text, long: true, at: [...text].flatMap((one, i) => (one === ' ' ? [] : [70 + i * 10])) });
+    for (const [text, who] of [['Dear Sam, your price is', 'Sam,'], ['Dear Mrs. Okafor, thank', 'Mrs. Okafor,'], ['Hi Tomasz your free trial', 'Tomasz'], ['Dear Mr ap Dafydd we are', 'Mr ap Dafydd']]) {
+      const { dear: [bar] } = whoseOf([long(300, text)]), from = 70 + text.indexOf(who) * 10;
+      assert.ok(Math.abs(bar.left - from) < 8 && Math.abs(bar.right - from - who.length * 10) < 12, `${text}: ${bar.left} to ${bar.right}`);
+    }
+    assert.equal(whoseOf([long(300, 'Dear Customer, your price'), long(400, 'Hello and welcome to our')]), null);
+    assert.deepEqual(blacked(...under(70, 100, 'Mr Rhodri ap Dafydd', '2 Heol y Bryn', 'GB7 2TT'), [70, 300, 'Annwyl Mr ap Dafydd'], [70, 900, 'I: Mr ap Dafydd']), ['Mr Rhodri ap Dafydd', '2 Heol y Bryn', 'GB7 2TT', 'Mr ap Dafydd', 'Mr ap Dafydd']);
   });
 
   it('leaves a sender who is a person alone, and a place people are asked to, and a dean', () => {
