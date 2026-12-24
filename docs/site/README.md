@@ -8967,9 +8967,10 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
   in half: the drops of water in it boil, steam fills it, and the shell splits. Each scene of the four is one big picture that shows its answer, cut open
   where the answer is inside and moving where the answer is a movement, for whoever cannot read or has the sound off. The words, the voice and the length
   are as they were. `drawn` is the new kind of picture (`docs/scenes.md`), and docs/service.md, "Drawn answers", says how one goes in.
-- Eight fresh readers, each somebody different, were shown each reel both ways with the same words under it, in a mixed order, and asked which one tells
-  the answer with the words covered and the sound off, and which they would sooner watch. All eight chose the drawn one both times, for all four. What they
-  called the weakest scenes were drawn again where that made them plainer: the car that starts a jam is now seen slipping away over the hill.
+- Each was tried blind against the one before: a test of our own, not a survey of visitors. Eight readings of each pair, with the same words under both and
+  in a mixed order, asked which one tells the answer with the words covered and the sound off, and which is the better watch. All eight went to the drawn
+  one both times, for all four. Where a scene was called weak and could be made plainer it was drawn again: the car that starts a jam is now seen
+  slipping away over the hill.
 - **What a reel plays from is squeezed as it is sent**: a drawn one is 50 to 85 KB, not 140 to 300.
 - **It is painted once each time it changes**, eight times a second, and laid down whole in between. Painted box by box, it ran at 45 to 50 pictures a
   second in Safari's engine, on a page with nothing else on it; now it keeps up with the screen there.
