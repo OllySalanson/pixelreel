@@ -2,7 +2,7 @@
 // never changed, as every reel handed out so far plays from it, in its own voice and words: a reel handed out from now on is said
 // as it is here, read once by each voice as anybody first asks for it in that voice, and that reading kept (Saved.hand). Its scene's
 // `title` and `caption` change with it where they are wrong too.
-// A line with a caption and no `say` has only the words under its picture put right, which nobody has to read: those are right in every reel.
+// A line with a caption or a title and no `say` has only the words over or under its picture put right, which nobody has to read: those are right in every reel.
 // Each fact was looked up before it was changed. A reel made again (npm run ready -- make) is in its writer's new words, so its
 // lines here do nothing then, and may go.
 import { createHash } from 'node:crypto';
@@ -56,7 +56,7 @@ export const MENDS = [
   { was: 'Bananas give off ethylene, a gas that tells nearby fruit to ripen. Riper bananas make even more of it.',
     say: 'Bananas give off ethylene, a gas that tells nearby fruit to ripen. They make much more once they start ripening themselves.' },
   { was: 'Apples, avocados and tomatoes listen out for that same gas. When it reaches them, they start softening and sweetening too.',
-    say: 'Apples, avocados and tomatoes listen out for that same gas. When it reaches them, they start softening and ripening too.' },
+    say: 'Apples, avocados and tomatoes listen out for that same gas. When it reaches them, they start softening and ripening too.', caption: 'Nearby fruit picks up the gas and responds.' },
 
   // why do flamingos stand on one leg: nothing locks; the bird's weight, above its bent knee, holds the leg as it is
   { was: "It looks unsteady, but a flamingo's knee joints lock quite neatly. So standing on one straight leg is surprisingly stable.",
@@ -96,10 +96,10 @@ export const MENDS = [
 
   // why don't spiders stick to their own webs: the sticky spiral goes round the dry spokes, and glue does touch a leg, but slides off
   { was: "Spiders don't stick because they mostly walk on the dry frame threads, not the sticky catching spiral in the middle.",
-    say: "Spiders don't stick because they mostly walk on the dry spokes of the web, not the sticky spiral wound round them." },
+    say: "Spiders don't stick because they mostly walk on the dry spokes of the web, not the sticky spiral wound round them.", title: 'Dry threads' },
   { was: 'Even crossing the sticky spiral, it steps between the glue droplets. Its raised, hairy legs touch as little as possible, so it slips free.',
     say: 'If it must cross the sticky spiral, its hairy legs touch as little as possible. Any glue they meet slides to the hair tips and slips off.',
-    title: 'Glue Slides Off', caption: 'On the sticky spiral, its hairy legs barely touch the glue.' },
+    title: 'Glue slides off', caption: 'On the sticky spiral, its hairy legs barely touch the glue.' },
 
   // why do plane windows have a tiny hole: the air goes through the middle pane, not to it, and that is what leaves the push to the outer one
   { was: 'Planes have a tiny hole to let cabin pressure reach the middle window pane. It stops pressure building up there.',
@@ -127,7 +127,7 @@ export const MENDS = [
   // why do old books smell so good: most paper made now for books has had its lignin taken out; it is the paper of old books that was full of it
   { was: 'Most paper starts as wood pulp, full of lignin. In new paper, that lignin stays locked tight inside.',
     say: 'Much of the paper in old books was made from wood pulp, full of lignin. A lot of today\'s book paper has had most of that taken out.',
-    caption: 'Most of the lignin is taken out of new book paper.' },
+    caption: 'Old paper is often full of lignin, from wood.' },
 
   // how do you keep cut flowers alive longer: most cut stems drink lukewarm water best, as growers and flower schools say; it is the room that should be cool
   { was: 'Cut the stems under water, strip off any leaves that would sit below the water line, and put them straight into clean, cold water.',
@@ -269,7 +269,7 @@ export const MENDS = [
   // how do pigeons find their way home: smell has the best evidence, and how they know where they are is still argued about
   { was: 'So a pigeon heading home is using sun, magnetism and landmarks together. They have a map sense, and compasses built in.',
     say: 'So a pigeon heading home uses the Sun, magnetism, smell and landmarks together. Just how it knows where it started from, scientists still argue about.',
-    caption: 'Sun, magnetism, smell and landmarks, together.' },
+    title: 'All of them together', caption: 'Sun, magnetism, smell and landmarks.' },
 
   // how do supermarkets get you to buy more: the cold store is at the back too
   { was: 'Milk sits at the far end, so you walk past everything else to reach it. Plenty else catches your eye on the way.',
@@ -304,7 +304,7 @@ export const MENDS = [
     title: 'Hard to predict', caption: 'Tickling needs a touch you cannot predict.' },
   { was: 'Delay your own touch with a machine, even briefly, and it feels strange. Then you can tickle yourself, because timing seems wrong.',
     say: 'Let a machine delay your own touch, even briefly, and it starts to feel tickly. The longer the delay, the more it tickles, because the timing seems wrong.',
-    caption: 'A small delay makes your own touch tickle.' },
+    title: 'Delay makes it tickle', caption: 'A small delay makes your own touch tickle.' },
   { was: 'Your ribs and feet have especially sensitive skin, full of nerves. Even there, tickling needs surprise before it sets you off.',
     say: 'Your sides, armpits and feet are the most ticklish places, and nobody is quite sure why. Even there, tickling needs surprise before it sets you off.',
     title: 'The ticklish places', caption: 'Even ticklish places need the surprise.' },
@@ -324,7 +324,7 @@ export const MENDS = [
   // why does cling film cling: many kinds have a sticky helper mixed in
   { was: 'Cling film clings because tiny electric attractions pull its smooth plastic tight against itself. It\'s not glue at all.',
     say: 'Cling film clings because tiny electric attractions pull its smooth plastic tight against itself. Many kinds have a little something sticky mixed in to help.',
-    title: 'Tiny pulls', caption: 'Tiny attractions pull it tight.' },
+    title: 'Why it clings', caption: 'Tiny pulls hold smooth plastic to itself.' },
 
   // why does honey never go off: about 17 parts water in 100, little of it free for germs; nobody has a record of the tomb honey, or of anyone tasting it; and it is never for a baby under one (NHS: infant botulism)
   { was: 'Honey hardly ever goes off because it has almost no water. Without water, germs can\'t grow, and that\'s what spoils food.',
@@ -342,6 +342,39 @@ export const MENDS = [
     say: 'So give it a little while after brushing, and the juice tastes right again. If you have your juice first, wait an hour before you brush, as its acid softens your teeth.',
     title: 'Wait a while', caption: 'Juice first? Wait an hour before you brush.' },
 
+  // how does a whole song fit in a phone: it is the chip that has billions of switches; a song is a few million bytes
+  { was: 'The squeezed file sits in a flash chip, with billions of tiny switches and no moving parts. That is why it is so small and sturdy.',
+    caption: 'A chip of tiny switches holds the song.' },
+
+  // why can you hear the sea in a shell: its heading was no sentence
+  { was: 'The shell favours low sounds, much as a hollow cup does. Bigger shells sound lower, smaller ones sound higher.',
+    title: 'Low sounds win' },
+
+  // why don't spiders stick to their own webs: its headings had a capital on every word, as no other reel has
+  { was: 'A spider knows its web by touch through its legs. Each vibration tells it where something has landed or moved.',
+    title: 'Feeling the threads' },
+  { was: 'The web has two sorts of threads, doing different jobs. Dry threads hold it up, while the spiral carries glue.',
+    title: 'Two kinds of thread' },
+  { was: 'Its feet have claws and fine hairs that grip dry threads. They lift cleanly away, without catching on the glue.',
+    title: 'Special feet' },
+  { was: 'It places each foot carefully, like stepping stones over mud. It grips a dry thread, lifts, and steps again without touching glue.',
+    title: 'Careful steps' },
+  { was: 'So a fly gets trapped in glue meant for it, while the spider runs safely across. The trap was made only for its dinner.',
+    title: 'Safe for dinner' },
+
+  // why don't satellites fall down: two captions that were no sentences
+  { was: 'Go too slowly and it spirals down and burns up. Go fast enough, and the same loop keeps repeating for years.',
+    caption: 'Too slow, and it spirals down and burns.' },
+  { was: 'Gravity pulls on everything, just as it pulls a stone you throw. A satellite is pulled toward Earth all the time.',
+    caption: 'Gravity is always pulling them towards Earth.' },
+
+  // why do onions make you cry: the words under it were not about its heading
+  { was: 'Those tears do the job and carry the irritant away. Sweet onions still sting because they still make some gas, though they taste milder.',
+    caption: 'Tears carry the gas away. Sweet onions sting too.' },
+
+  // why does ice cream give you brain freeze: the line says the roof of the mouth, not the throat
+  { was: 'Eating slower usually stops it happening. If it starts, pressing your warm tongue to the roof of your mouth helps the vessels settle.',
+    caption: 'Slow down, or press your tongue to the roof of your mouth.' },
   // what is the cloud: in the old drawings the computers stood outside the cloud, joined to it; the cloud was for the part nobody needed to see
   { was: 'Early diagrams drew the internet as a cloud, with computers inside. The name stuck, even though the machines are firmly on the ground.',
     say: 'Early diagrams drew the internet as a cloud, because what went on inside it didn\'t matter. The name stuck, even though the machines are firmly on the ground.' },
@@ -392,7 +425,7 @@ export function mends(list = MENDS) {
     /** What `line` is now: itself, but where it is put right. */
     now: (line) => by.get(line)?.say ?? line,
     /** reel.json `raw` with the words put right that nobody has to read. */
-    captioned: (raw) => each(raw, (scene, { say, caption }) => (say === undefined && scene.caption !== caption ? { ...scene, caption } : null)),
+    captioned: (raw) => each(raw, (scene, { say, title = scene.title, caption = scene.caption }) => (say === undefined && (scene.caption !== caption || scene.title !== title) ? { ...scene, title, caption } : null)),
     /** reel.json `raw` as it is to be read afresh, each line put right and what the scene shows following it; `raw` itself where none is. */
     respoken: (raw) => each(raw, (scene, { say, title, caption }) => (say === undefined ? null : { ...withLine(scene, say).scene, title: title ?? scene.title, caption: caption ?? scene.caption })),
     /** What reel.json `raw`, as it was, is known to have taught (`taught`), or null where that is what a line put right said before. */

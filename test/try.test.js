@@ -639,6 +639,13 @@ describe('the writer', () => {
     assert.equal(againTitle('Tea: Simpler', 'simpler', { remade: true }), 'Tea: Simpler', 'and never twice');
     assert.equal(againTitle('Tea: Simpler and shorter', 'shorter', { remade: true }), 'Tea: Simpler and shorter');
     assert.equal(againTitle('Why days get Shorter', 'simpler'), 'Why days get Shorter: Simpler', 'a first reel\'s own words are its own');
+    // a name as long as one may be: made simpler it was refused for its length, however often it was pressed, and the page said to try other words
+    const long = 'What the letter from the council about your parking permit renewal really says', once = againTitle(long, 'simpler');
+    assert.equal(once, 'What the letter from the council about your parking permit renewal... Simpler');
+    assert.equal(againTitle(once, 'shorter', { remade: true }), 'What the letter from the council about your parking... Simpler and shorter');
+    for (const name of [long, 'x'.repeat(80), `${'word '.repeat(15)}what?`, 'Ein Donaudampfschifffahrtsgesellschaftskapitaenswitwenrentenbescheid, kurz erklaert']) {
+      for (const how of ['simpler', 'shorter']) assert.ok(againTitle(name, how).length <= LIMITS.titleChars, againTitle(name, how));
+    }
   });
 
   it('writes a reel again, simpler or shorter, from the reel itself', async () => {
