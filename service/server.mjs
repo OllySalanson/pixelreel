@@ -11,7 +11,7 @@ import { createBottle } from 'message-in-a-bottle';
 import { HANDOVER_PATH } from './handover.mjs';
 import { HEAR_MAX_BYTES, HearError } from './hear.mjs';
 import { asItIs } from './keep-awake.mjs';
-import { dayEnds, FULL_SAYS, HOUR_SAYS, languageFor, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
+import { dayEnds, FULL_SAYS, HOUR_SAYS, languageFor, PAUSED_SAYS, reelLinkIn, RELOAD_SAYS } from '../site/js/given.js';
 import { connectionOf, dayFullSays, Pause } from './limits.mjs';
 import { nearerHome } from '../site/js/nearer.js';
 import { LineError, NOT_NOW } from './line.mjs';
@@ -345,6 +345,10 @@ async function handleTry(req, res, context) {
     sendJson(res, 400, { error: err.message });
     return;
   }
+  // A link to a reel that is there already is answered with that reel: nothing is made, checked or counted. The box opens it
+  // itself (openThere in site/js/notes.js), so this is for the toolbar button pressed on a reel's own page, and older pages.
+  const there = source.file ? null : reelLinkIn(source.notes?.join('\n') ?? source.about, new URL(baseUrl).host);
+  if (there?.startsWith('/r/')) { sendJson(res, 200, { watch: there }); return; }
   // The website's own page always says where its visitor is (x-reel-place, placeHeaders in site/js/place.js; "anywhere"
   // for Anywhere). One that says nothing runs scripts from before Your country: a tab left open across that deploy, or one
   // a browser kept. Guessed from its browser, as for the toolbar button (whereOf), the reel answered for the UK although

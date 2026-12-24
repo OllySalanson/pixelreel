@@ -8,7 +8,7 @@ import { calm } from './calm.js';
 import { count } from './count.js';
 import { askToPlay, endAtWord } from './reels.js';
 import { calledMine, deviceStorage, mineStorage, readMine, rememberMine, MINE, MINE_LEARNT, unreached, WRITING_TITLE } from './mine.js';
-import { ABOUT_MAX, backSays, base64Of, BOX_ASKS, BUSY_SAYS, dayEnds, DOCX_TYPE, fileGiven, FULL_SAYS, GivenError, givenFrom, HOUR_SAYS, isLink, linkSays, linkWithTitle, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, refusalSays, saysSomething, TEXT_MAX, UNREAD_SAYS } from './given.js';
+import { ABOUT_MAX, backSays, base64Of, BOX_ASKS, BUSY_SAYS, dayEnds, DOCX_TYPE, fileGiven, FULL_SAYS, GivenError, givenFrom, HOUR_SAYS, isLink, linkSays, linkWithTitle, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, reelLinkIn, refusalSays, saysSomething, TEXT_MAX, UNREAD_SAYS } from './given.js';
 import { shrinkPicture } from './maker.js';
 import { COMPANIES, FOUND, keepLast, sayJoined, sayPlans, SIGN_IN_KEEP_MS, SIGN_UP_SAYS, startDoor, throughDoor } from './door.js';
 import { canRecord, recordForService, wakeHearing } from './hearing.js';
@@ -412,6 +412,9 @@ export const FILE_SAYS = ['An AI reads it to write your reel.', 'Pixel Reel does
 /** What the box says when a reel it was told nothing about was made all the same, and the way to it. */
 export const FOUND_SAYS = { made: 'Your reel was made after all.', watch: 'Watch it' };
 
+/** What the box says of a link to a reel that is there already (reelLinkIn), before the way to it (FOUND_SAYS.watch). Make it opens it too, and nothing is made. */
+export const MADE_SAYS = 'That is a reel already.';
+
 /** What the box says as a photo, PDF or Word document goes in: a photo as its chip names it, the others by their file's `name`. */
 export const addedSays = (kind, name = '') => `${kind === 'picture' ? 'Photo' : name || { pdf: 'PDF', docx: 'Document' }[kind] || 'Document'} added.`;
 
@@ -795,6 +798,10 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     const refused = words && cannotRead(box.value);
     if (refused) says.textContent = refused;
     else if (UNREAD_SAYS.includes(says.textContent) || (says.textContent === NOTHING_SAYS && saysSomething(box.value))) says.textContent = '';
+    // a link to a reel that is there already is said to be one, with the way to it, before a press; Make it opens it too
+    const there = clipped || busy ? null : reelLinkIn(given().join('\n'), globalThis.location?.host);
+    if (there && says.querySelector?.('a')?.getAttribute('href') !== there) says.replaceChildren(MADE_SAYS, ' ', Object.assign(document.createElement('a'), { className: 'mynotes-ready', textContent: FOUND_SAYS.watch, href: there }));
+    else if (!there && says.textContent.startsWith(MADE_SAYS)) says.textContent = '';
     // With nothing to make a reel from yet, the button is not gold, but it can still be pressed: that
     // puts the cursor in the line, which is what is wanted next.
     make.disabled = busy || !followable;
@@ -1114,8 +1121,23 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     else listenInBrowser();
   });
 
+  /** Opens the reel a link in the box leads to (`page`, reelLinkIn): asked for, it is there already. The link leaves the box with it, as what a reel is made from does. */
+  function openThere(page, notes) {
+    addEventListener('pagehide', () => {
+      if (notes.join('\n') !== given().join('\n')) return;   // sent from a phone, with something else in the box
+      link = null;
+      box.value = '';
+      keep();
+      draw();
+      grow();
+    }, { once: true });
+    location.assign(page);
+  }
+
   // the reel: made from what is in the box, and the photo or PDF with it, with the chain that led here (on the home page, the visitor's first)
   async function makeFrom(notes, clip = null, how = 'button') {
+    const there = clip ? null : reelLinkIn(notes.join('\n'), globalThis.location?.host);
+    if (there) { openThere(there, notes); return; }
     busy = true;
     settle();
     const kind = lookNow();
