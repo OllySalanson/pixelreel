@@ -4,7 +4,7 @@
  "transition": "dissolve",
  "scenes": [
   {
-   "title": "Scene 1",
+   "title": "Night in the park",
    "caption": "You can't see who's holding on. Somebody is.",
    "say": "It's night, in the park. A light-up ball is whizzing round and round. You can't see a string. You can't see anybody. But somebody's there, holding on.",
    "picture": {
@@ -121,7 +121,7 @@
    }
   },
   {
-   "title": "Scene 2",
+   "title": "Let go",
    "caption": "Let go, and off it shoots.",
    "say": "Because a ball can't go round and round by itself. Let go of it, and it shoots off in a straight line, into the bushes. Fetch!",
    "picture": {
@@ -222,7 +222,7 @@
    }
   },
   {
-   "title": "Scene 3",
+   "title": "Now look up",
    "caption": "Stars go round too. Gravity holds them in.",
    "say": "Now look up. A galaxy is billions of stars, going round the middle. What holds them in is gravity, the pull of everything that's there.",
    "picture": {
@@ -316,7 +316,7 @@
    }
   },
   {
-   "title": "Scene 4",
+   "title": "Much too quick",
    "caption": "Too fast. They ought to shoot off.",
    "say": "In the 1970s, Vera Rubin clocked the stars out near the edge. They were going far too fast. Everything we can see hasn't got the pull to hold them. They ought to shoot off.",
    "picture": {
@@ -440,7 +440,7 @@
    }
   },
   {
-   "title": "Scene 5",
+   "title": "Like fog",
    "caption": "So something unseen must have hold of them.",
    "say": "But they don't. So something we can't see must have hold of them. There's far more of it than everything we can see, all through the galaxy and beyond, like fog. And it's got weight, so it pulls, the same as everything else does.",
    "picture": {
@@ -587,7 +587,7 @@
    }
   },
   {
-   "title": "Scene 6",
+   "title": "Light goes through",
    "caption": "It doesn't shine, and it casts no shadow.",
    "say": "It doesn't shine. It doesn't cast a shadow. Light goes right through it. We call it dark matter.",
    "picture": {
@@ -702,7 +702,7 @@
    }
   },
   {
-   "title": "Scene 7",
+   "title": "Still looking",
    "caption": "What is it? Nobody knows yet.",
    "say": "And what is it? Nobody knows. We can see the ball, going round and round. We're still looking for whoever's got the string.",
    "picture": {

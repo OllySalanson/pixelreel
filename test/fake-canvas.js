@@ -14,6 +14,7 @@ export function fakeContext() {
     restore() { this.depth--; },
     translate(x, y) { this.transforms.push(['translate', x, y]); },
     scale(x, y) { this.transforms.push(['scale', x, y]); },
+    setTransform(...to) { this.transforms.push(['set', ...to]); },
     beginPath() { this._path = []; },
     rect(x, y, w, h) { this._path.push([x, y, w, h]); },
     clip() { this.clips.push(this._path); },

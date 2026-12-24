@@ -5,20 +5,21 @@
 // made into a reel, and either way the reel is started at once.
 // Nothing that was shared leaves the device unless the box sends it.
 
-import { givenFrom } from './given.js';
+import { besideLinks, givenFrom, linksAmong } from './given.js';
 
 /** Where the service worker puts what was shared: the same name as SHARED in sw.js. */
 export const SHARED = 'pixelreel-shared-1';
 
 /**
- * What to put in the box for what a phone shared ({ title, text, url }): its link,
- * if it has one, as a page shared from a browser comes as a title and a link, and the link
- * is often in among the words; or else its words.
+ * What to put in the box for what a phone shared ({ title, text, url }): the link alone for a page, which comes as its link with at
+ * most its title beside it; or else all the words, any link among them read too (linksIn in service/writer.mjs). A letter shared
+ * from a hospital, with the address of its privacy notice at the foot, was thrown away for a reel of the notice (24 Dec 2026). A
+ * message that says when to come may be shorter than many a headline, so how many words there are never decides it.
  */
 export function sharedWords({ title = '', text = '', url = '' } = {}) {
-  // a link in the middle of a sentence may have the sentence's full stop or bracket on its end
-  const link = [url, text].map((words) => /https?:\/\/[^\s<>"']+/i.exec(String(words))?.[0].replace(/[.,;:!?)\]]+$/, '')).find(Boolean);
-  return link ?? (String(text).trim() || String(title).trim());
+  const [called, words, address] = [title, text, url].map((one) => String(one ?? '').trim()), all = words.includes(address) ? words : [words, address].filter(Boolean).join('\n');
+  const links = linksAmong(all), beside = besideLinks(all);
+  return links.length === 1 && (!beside || beside === called.replace(/\s+/g, ' ')) ? links[0] : all || called;
 }
 
 /**
