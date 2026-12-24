@@ -29,16 +29,20 @@ const talkers = new Set();                    // everything on the page that can
 const waitsForInternet = (state, narrator) => Boolean(state.playing && narrator?.lastSource === 'offline');
 
 let onPhone = null;   // the player whose reel the phone shows on its lock screen: the one that played last
+/** Gives the phone's own buttons (`phone`, its mediaSession) what each does, by name, or nothing (null). */
+function phoneKeys(phone, keys) {
+  for (const [name, press] of Object.entries(keys)) try { phone.setActionHandler(name, press); } catch { /* this phone has no such button */ }
+}
+globalThis.addEventListener?.('pagehide', () => onPhone?.leavePhone());   // and none of it stays there once its page is left
 let awake = null, awakeFor = null;   // what keeps the phone's screen on (awake.js), and the player it is kept on for: the one playing
 
 /**
  * What a phone shows on its lock screen, and a car or a watch beside it, while scene `index`
- * of `reel` plays: the scene, the reel it is from, and Reelie.
+ * of `reel` plays: the scene, the reel it is from, and Reelie. Of one that somebody asked for (`hushed`), only that it is Pixel Reel:
+ * anybody may pick the phone up, and need not unlock it (hush).
  */
-export const nowPlaying = (reel, index) => ({
-  title: `${index + 1}. ${reel.scenes[index].title}`,
-  artist: reel.title,
-  album: 'Pixel Reel',
+export const nowPlaying = (reel, index, hushed = false) => ({
+  ...(hushed ? { title: 'Pixel Reel', artist: '', album: '' } : { title: `${index + 1}. ${reel.scenes[index].title}`, artist: reel.title, album: 'Pixel Reel' }),
   artwork: [192, 512].map((size) => ({ src: `/site/art/icon-${size}.png`, sizes: `${size}x${size}`, type: 'image/png' }))
 });
 
@@ -1314,29 +1318,48 @@ export class ReelPlayer {
   }
 
   /**
+   * Has the phone told nothing of what this reel is: a child who asked about their uncle put the phone down, and its lock screen said "When
+   * someone keeps coming into your room", for anybody to read (24 Dec 2026). With `letGo`, for somebody's own trouble, it leaves the lock
+   * screen as soon as it is paused, too, so nobody can play it from there.
+   */
+  hush({ letGo = false } = {}) {
+    if (this.hushed && this.letGo === letGo) return;
+    Object.assign(this, { hushed: true, letGo, told: null });
+    if (onPhone === this) this.tellPhone(this.player);
+  }
+
+  /**
    * Tells the phone what is playing, for its lock screen and for the buttons on headphones:
    * the reel and the scene, and what Play, Pause, Next and Back do. A phone shows one thing
-   * at a time, so it is the player that played last. A browser with no such thing is left alone.
+   * at a time, so it is the player that played last, until its reel has ended or its page is left: it said the last scene's
+   * name for as long as the page was open. A browser with no such thing is left alone.
    */
   tellPhone(state) {
     const phone = navigator.mediaSession;
     if (!phone || !window.MediaMetadata) return;
+    if (state.ended || (this.letGo && !state.playing)) { this.leavePhone(); return; }
     if (state.playing && onPhone !== this) {
       onPhone = this;
       this.told = null;
-      const button = (name, press) => { try { phone.setActionHandler(name, press); } catch { /* this phone has no such button */ } };
-      button('play', () => this.start());
-      button('pause', () => this.pause());
-      button('previoustrack', () => this.backward());
-      button('nexttrack', () => this.onward());
+      phoneKeys(phone, { play: () => this.start(), pause: () => this.pause(), previoustrack: () => this.backward(), nexttrack: () => this.onward() });
     }
     if (onPhone !== this) return;
     const scene = `${this.show.name} ${state.index}`;
     if (scene !== this.told) {
       this.told = scene;
-      phone.metadata = new window.MediaMetadata(nowPlaying(this.show.reel, state.index));
+      phone.metadata = new window.MediaMetadata(nowPlaying(this.show.reel, state.index, this.hushed));
     }
     phone.playbackState = state.playing ? 'playing' : 'paused';
+  }
+
+  /** Takes this reel off the phone's lock screen, and its buttons with it. */
+  leavePhone() {
+    if (onPhone !== this) return;
+    onPhone = null;
+    const phone = navigator.mediaSession;
+    phoneKeys(phone, { play: null, pause: null, previoustrack: null, nexttrack: null });
+    phone.metadata = null;
+    phone.playbackState = 'none';
   }
 
   paintProgress() {
