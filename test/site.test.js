@@ -4845,9 +4845,19 @@ describe('your country', () => {
       const asks = code.match(/(fetch\('\/try', |send\()\{ method: 'POST'[^\n]*/g) ?? [];
       assert.ok(asks.length, file);
       // and the front door's robot check, where it is on (door.js)
-      for (const ask of asks) assert.match(ask, /headers: \{ 'content-type': 'application\/json', \.\.\.placeHeaders\(\), \.\.\.headers \}/, file);
+      for (const ask of asks) assert.match(ask, /headers: \{ 'content-type': 'application\/json', \.\.\.placeHeaders\(\), (?:\.\.\.owned, )?\.\.\.headers \}/, file);
     }
-    assert.match(readFileSync(root('site/js/watch.js'), 'utf8'), /fetch\(`\/r\/\$\{id\}\/play\.json\?seen=\$\{encodeURIComponent\(seen\)\}`, \{ cache: 'no-store', headers: placeHeaders\(\) \}\)/);
+    assert.match(readFileSync(root('site/js/watch.js'), 'utf8'), /fetch\(`\/r\/\$\{id\}\/play\.json\?seen=\$\{encodeURIComponent\(seen\)\}`, \{ cache: 'no-store', headers: \{ \.\.\.placeHeaders\(\), \.\.\.owned \} \}\)/);
+  });
+
+  it('brings the key of a reel made here with every look at it, for what only its maker is told, and none for one they were sent', () => {
+    const watch = readFileSync(root('site/js/watch.js'), 'utf8'), looks = watch.match(/fetch\(`\/r\/\$\{id\}\/play\.json[^\n]*/g);
+    assert.equal(looks.length, 3);
+    for (const look of looks) assert.match(look, /headers: (?:owned|\{ \.\.\.placeHeaders\(\), \.\.\.owned \}) \}/);
+    assert.match(watch, /\n {2}const owned = keyHeaders\(id, mine\);/, 'read as the page opens: a reel that fails comes off their list');
+    // the reel before it is shown from what the service says, and from nothing else
+    assert.equal(watch.match(/leadBack\(/g).length, 1);
+    assert.match(watch, /\n {4}leadBack\(play\.follows\);/);
   });
 });
 

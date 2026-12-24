@@ -21,7 +21,7 @@ import { unpacedPicture } from './pacing.mjs';
 import { WRITING_TITLE } from '../site/js/mine.js';   // what a reel is called while Claude writes it: the same on the page of your reels
 import { readBody, readBytes } from './body.mjs';
 import { createMcpServer } from './mcp.mjs';
-import { BusyError, isId, languageName, LOGO, RESTARTED_SAYS, VIDEO_SIZE } from './reels.mjs';
+import { BusyError, isId, languageName, LOGO, RESTARTED_SAYS, VIDEO_SIZE, whyNot } from './reels.mjs';
 import { printOf, Saved } from './saved.mjs';
 import { addressMeant, addToClaudeLink, appManifest, checkedHtml, EMBED_POLICY, embedPage, reelPictureAlt, pagesAt, robotsTxt, sitemapXml, sitePage, sitePolicy, tillFile, TRY_KEPT, TRY_MORE, TRY_ONE, WATCH, watchPage } from './site.mjs';
 import { PRESS_PACK, pressPack } from './press.mjs';
@@ -187,10 +187,14 @@ async function handleReel(req, res, id, rest, context) {
     // chat, from another origin (the chat's frame)
     const play = { state: status.state, title: status.title, watch: `${baseUrl}/r/${id}` };
     const clipAt = clipsOf(baseUrl, id);
+    // A reel's link lets anybody watch it, and nobody hear what was typed to make it, nor of the reel it was made from: what says
+    // anything of either is given only to an ask that brings the key its maker was given, as their page does (real-life F34 and F35, 24 Dec 2026)
+    const before = status.follows ?? status.again ?? null;
+    const mine = (before || status.cannot || ['writing', 'failed'].includes(status.state)) && await reels.owns(id, req.headers['x-reel-key']);
     // `paused`: no reel could be made for anyone just then (Pause, limits.mjs), so its page offers the reels that are ready
-    if (status.state === 'failed') Object.assign(play, { error: status.error }, status.paused ? { paused: true } : {});
+    if (status.state === 'failed') Object.assign(play, { error: whyNot(status, mine) }, status.paused ? { paused: true } : {});
     // and the reel kept ready nearest to what it was asked with, for its page to play at once instead (saved.mjs)
-    if (status.state === 'failed' && status.paused) {
+    if (mine && status.state === 'failed' && status.paused) {
       const instead = await context.saved?.nearest((await reels.notesOf(id)).join(' '), { place: whereOf(req.headers).place });
       if (instead) play.instead = instead;
     }
@@ -200,7 +204,7 @@ async function handleReel(req, res, id, rest, context) {
     // a reel that looked something up on the web: the day, and the pages it took its facts from, for its page to say (watch.js)
     if (status.checked) play.checked = status.checked;
     if (status.changed) play.changed = status.changed;   // how many times whoever made it has changed a line of it
-    if (status.cannot) play.cannot = status.cannot;   // what it was asked for that no reel can do (cannotDo in try.mjs), for whoever made it
+    if (mine && status.cannot) play.cannot = status.cannot;   // what it was asked for that no reel can do (cannotDo in try.mjs), for whoever made it
     if (status.state !== 'writing' && status.state !== 'failed') play.about = { topic: status.topic ?? null, scenes: status.scenes ?? null, missing: status.missing ?? [] };
     // once it is written, for its end to say: what it taught, as the website's writer put it, and what it was made from (endOf, site/js/reels.js)
     if (status.state !== 'writing' && status.state !== 'failed') Object.assign(play, status.taught ? { taught: status.taught } : {}, status.from ? { from: status.from } : {});
@@ -218,11 +222,11 @@ async function handleReel(req, res, id, rest, context) {
     // and for the reel's own page, which says which it has drawn (?seen=, the mark of the pictures it has, or nothing): the
     // pictures of its scenes, as far as they are known, to draw while it waits; only their mark if it has them already
     const seen = new URL(req.url, baseUrl).searchParams.get('seen');
-    const pictures = seen === null ? null : await reels.sketches(id, status.state);
+    const pictures = seen === null ? null : await reels.sketches(id, status.state, { mine });
     if (pictures) play.pictures = pictures.mark === seen ? { mark: pictures.mark } : pictures;
     // a reel made from the notes left on another, or made again from another: the one before it, while it is there to go back to
-    const before = status.follows || status.again ? await reels.status(status.follows ?? status.again) : null;
-    if (before) play.follows = { id: before.id, title: before.title, watch: `${baseUrl}/r/${before.id}` };
+    const first = mine && before ? await reels.status(before) : null;
+    if (first) play.follows = { id: first.id, title: first.title, watch: `${baseUrl}/r/${first.id}` };
     if (status.state === 'ready') {
       play.reel = await reels.reel(id);
       play.clips = ((await reels.manifest(id))?.clips ?? []).map(clipAt);
@@ -411,7 +415,7 @@ async function letIn(req, res, context, { source, button, press }) {
     return;
   }
   // what it is made from, for its end to say: a reel made again is from what the first was
-  let from = null;
+  let from = null, sameMaker = false;   // `sameMaker`: whoever asks holds the key of the reel this one follows (Reels.begin)
   if (source.kind === 'again') {
     // A reel to write again, simpler or shorter: Claude is given the reel itself, as it was
     // written (what it was made from was never kept), without the timings its recording gave it.
@@ -433,7 +437,10 @@ async function letIn(req, res, context, { source, button, press }) {
   if (source.kind === 'follow') {
     // The next reel, from the notes left on this one: Claude is told the whole chain that led
     // here (each reel's script, and the notes each was made from), so it answers them in context.
-    const first = await reels.status(source.id), chain = first?.state === 'ready' ? await reels.chain(source.id, CHAIN_MAX) : [];
+    // What was typed for it, and the reels before it, go with it only where whoever asks holds its key: anybody with its link may ask.
+    const first = await reels.status(source.id);
+    sameMaker = await reels.owns(source.id, req.headers['x-reel-key']);
+    const chain = first?.state === 'ready' ? await reels.chain(source.id, CHAIN_MAX, { mine: sameMaker }) : [];
     if (!chain.length) { sendJson(res, 404, { error: 'That reel has gone, so it cannot be followed.' }); return; }
     source = {
       kind: 'next', follows: source.id, chain, notes: source.notes, ...(source.file ? { file: source.file } : {}),
@@ -595,7 +602,7 @@ async function letIn(req, res, context, { source, button, press }) {
     source = await readableSource(source, { log: context.log });
     await writer.fits?.(source);   // too long to read is said here and now, while what was given is still in front of them
     begun = await reels.begin(source.kind === 'reel' ? source.title : WRITING_TITLE, {   // one made again has its name from the first, while it waits too
-      as: asPressed, owned: true, own, from, made, language: source.language, narrator: source.narrator, cannot: cannotOf(cannotDo(source), own), ...(source.kind === 'next' ? { follows: source.follows, notes: keptNotes(source) } : source.kind === 'notes' ? { notes: keptNotes(source) } : source.kind === 'reel' ? { again: source.again } : {})
+      as: asPressed, owned: true, own, from, made, language: source.language, narrator: source.narrator, cannot: cannotOf(cannotDo(source), own), ...(source.kind === 'next' ? { follows: source.follows, sameMaker, notes: keptNotes(source) } : source.kind === 'notes' ? { notes: keptNotes(source) } : source.kind === 'reel' ? { again: source.again } : {})
     });
   } catch (err) {
     notWritten?.();
@@ -972,7 +979,7 @@ async function writeReel(context, id, source, tried, matched = 0, admitted = nul
     const paused = err instanceof TryError && err.paused;
     if (paused) pauseFor({ pause, log });
     // its page offers the reels that are ready, not the box again, when no reel can be made just now (watch.js)
-    await reels.fail(id, why, { paused, givenBack: Boolean(admitted) && givenBack }).catch((failure) => log(`try: ${id} could not be marked as failed: ${failure.stack ?? failure}`));
+    await reels.fail(id, why, { paused, givenBack: Boolean(admitted) && givenBack, plain: !(err instanceof TryError && err.wont) }).catch((failure) => log(`try: ${id} could not be marked as failed: ${failure.stack ?? failure}`));
   }
 }
 
@@ -994,7 +1001,7 @@ async function writeBeside({ reels, saved, log }, id, leader, joins) {
         leader = next;
         continue;
       }
-      await reels.fail(id, how.failed ?? BESIDE_SAYS, { paused: how.paused === true });
+      await reels.fail(id, how.failed ?? BESIDE_SAYS, { paused: how.paused === true, plain: how.failed ? how.plain === true : true });
       return;
     }
   } catch (err) {

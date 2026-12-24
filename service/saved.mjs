@@ -921,15 +921,15 @@ export class Saved {
   /**
    * Waits while reel `leader` is written, and gives reel `id`, begun beside it (Reels.begin with `beside`), its scenes once
    * they are (Reels.took), and its reading as it comes (alongside()). Says how that went: 'written'; 'gone', `id` was
-   * deleted or given up meanwhile; or { failed, paused } where leader was never written, with what its page said (null where
-   * it went without a word, deleted by whoever asked for it) and whether no reel can be made just now.
+   * deleted or given up meanwhile; or { failed, plain, paused } where leader was never written, with what its page said (null where
+   * it went without a word, deleted by whoever asked for it), whether anybody may be told that (Reels.fail) and whether no reel can be made just now.
    */
   async besides(id, leader) {
     for (;;) {
       const mine = await this.reels.status(id);
       if (mine?.state !== 'writing') return 'gone';
       const theirs = await this.reels.status(leader);
-      if (theirs?.state === 'failed' || !theirs) return { failed: theirs?.error ?? null, paused: theirs?.paused === true };
+      if (theirs?.state === 'failed' || !theirs) return { failed: theirs?.error ?? null, plain: !theirs || theirs.plain === true, paused: theirs?.paused === true };
       if (theirs.state !== 'writing') break;
       await this.wait(this.every);
     }
