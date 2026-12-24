@@ -30,6 +30,7 @@ import { DiskStore } from '../service/store.mjs';
 import { STARTERS } from '../service/front.mjs';
 import { ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, DOOR_LOST_SAYS, keepLast, LAST, leftHere, offerSays, panelSays, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor } from '../site/js/door.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, RELOAD_SAYS } from '../site/js/given.js';
+import { FORGOTTEN, WORDS_AT, WORDS_FORGOTTEN } from '../site/js/unsent.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-door-'));
 after(() => rmSync(tmp, { recursive: true, force: true }));
@@ -1192,9 +1193,9 @@ describe('the website with the front door on', () => {
     // a check loaded answers at once with a token
     let settings = null;
     set('turnstile', cloudflare ? { render: (container, given) => { settings = given; return 1; }, reset() {}, execute() { settings.callback('token'); } } : undefined);
-    set('dispatchEvent', (event) => { fired.push(event.detail); return true; });
+    set('dispatchEvent', (event) => { if (event.type !== WORDS_FORGOTTEN) fired.push(event.detail); return true; });
     set('addEventListener', (type, handler) => { handlers.set(`window ${type}`, handler); });
-    set('localStorage', { getItem: (key) => stored.get(key) ?? null, setItem: (key, value) => stored.set(key, String(value)), removeItem: (key) => stored.delete(key) });
+    set('localStorage', { getItem: (key) => stored.get(key) ?? null, setItem: (key, value) => stored.set(key, String(value)), removeItem: (key) => stored.delete(key), key: (i) => [...stored.keys()][i] ?? null, get length() { return stored.size; } });
     // this tab's own, which a reload keeps: give the same `session` to the page reloaded
     set('sessionStorage', { getItem: (key) => session.get(key) ?? null, setItem: (key, value) => session.set(key, String(value)), removeItem: (key) => session.delete(key) });
     set('navigator', { onLine: online });
@@ -1438,7 +1439,9 @@ describe('the website with the front door on', () => {
         let reached = false;
         const page = accountPage((asked) => (asked === '/account' ? signedInAnswer(asked) : (reached = true, answer())), { online, seen: 'in' });
         try {
+          globalThis.localStorage.setItem(`${WORDS_AT.box}make`, 'what they typed');
           assert.deepEqual(await startDoor().leave({ closing }), { out: false, said: `${first} ${line}` });
+          assert.equal(globalThis.localStorage.getItem(`${WORDS_AT.box}make`), 'what they typed', 'signed in still, their words are theirs');
           assert.ok(reached, `${path} was asked`);
           assert.equal(page.shownIn(), 'in');
           assert.deepEqual(page.fired, [], 'and the page is not told it is signed out');
@@ -1450,7 +1453,11 @@ describe('the website with the front door on', () => {
     it(`says so, signed out, when ${what} is done`, async () => {
       const page = accountPage((asked) => (asked === '/account' ? signedInAnswer(asked) : Response.json({ signedIn: false })), { seen: 'in' });
       try {
+        // a father's question, typed and not sent, was all there for the next person to open the laptop (24 Dec 2026)
+        globalThis.localStorage.setItem(`${WORDS_AT.box}make`, 'what they typed');
         assert.deepEqual(await startDoor().leave({ closing }), { out: true, said: closing ? 'Account closed. Your email address is deleted.' : 'Signed out.' });
+        assert.equal(globalThis.localStorage.getItem(`${WORDS_AT.box}make`), null);
+        assert.ok(globalThis.localStorage.getItem(FORGOTTEN), 'and every other tab hears of it');
         assert.equal(page.shownIn(), 'out');
         assert.deepEqual(page.fired, [{ signedIn: false }]);
       } finally {
@@ -1930,6 +1937,68 @@ describe('a page asking through the front door', () => {
       if (kept) Object.defineProperty(globalThis, 'turnstile', kept); else delete globalThis.turnstile;
       if (documentWas) Object.defineProperty(globalThis, 'document', documentWas); else delete globalThis.document;
     }
+  });
+
+  /** Cloudflare as it is when it is not sure of somebody: it wants a tick, which `ticks.give()` makes. `was` puts the page back. */
+  const wantsTick = () => {
+    const kept = ['turnstile', 'document'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]), ticks = {};
+    const put = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+    put('turnstile', { render: (container, given) => { ticks.settings = given; return 1; }, reset() {}, execute() { ticks.settings['before-interactive-callback'](); } });
+    put('document', { documentElement: { dataset: {} } });
+    ticks.give = () => { ticks.settings['after-interactive-callback'](); ticks.settings.callback('ticked'); };
+    ticks.was = () => { for (const [name, had] of kept) { if (had) Object.defineProperty(globalThis, name, had); else delete globalThis[name]; } };
+    return ticks;
+  };
+  const turn = () => new Promise((done) => { setTimeout(done, 0); });
+
+  it('brings the tick it wants into sight, and tells the press that waits on it, which goes on once it is given', async () => {
+    const ticks = wantsTick(), did = [];
+    try {
+      const container = { hidden: true, scrollIntoView: (how) => did.push(`${container.hidden ? 'hidden' : 'shown'}, ${how.block}`) };
+      const token = new RobotCheck(container, 'key', 'make', { wait: 20 }).token({ wanted: (on) => did.push(on) });
+      await turn();
+      assert.deepEqual(did, [true, 'shown, center'], 'said first, as the words may move it');
+      ticks.give();
+      assert.equal(await token, 'ticked');
+      assert.deepEqual(did, [true, 'shown, center', false]);
+      assert.equal(container.hidden, true);
+    } finally { ticks.was(); }
+  });
+
+  it('has Cloudflare draw its narrow tick box where the wide one would run off a small phone', async () => {
+    const ticks = wantsTick(), sizes = [];
+    try {
+      for (const room of [240, 299, 300, 672, 0]) {
+        const container = { hidden: true, get clientWidth() { return this.hidden ? 0 : room; } };
+        new RobotCheck(container, 'key', 'make').warm();
+        await turn();
+        sizes.push(ticks.settings.size);
+        ticks.give();
+      }
+      assert.deepEqual(sizes, ['compact', 'compact', 'flexible', 'flexible', 'flexible']);
+    } finally { ticks.was(); }
+  });
+
+  it('moves nothing while somebody is still typing, and brings the tick into sight once they press', async () => {
+    const ticks = wantsTick(), did = [];
+    try {
+      const container = { hidden: true, scrollIntoView: () => did.push('in sight') }, check = new RobotCheck(container, 'key', 'make', { wait: 20 });
+      check.warm();
+      await turn();
+      assert.equal(container.hidden, false, 'it can be ticked already');
+      assert.deepEqual(did, []);
+      const token = check.token({ wanted: (on) => did.push(on) });
+      await turn();
+      assert.deepEqual(did, [true, 'in sight']);
+      ticks.give();
+      assert.equal(await token, 'ticked');
+      // given up on by Cloudflare, or gone wrong: the next press is told afresh
+      const next = check.token({ wanted: (on) => did.push(on) });
+      await turn();
+      ticks.settings['timeout-callback']();
+      await assert.rejects(next, { message: 'check' });
+      assert.deepEqual(did, [true, 'in sight', false, true, 'in sight', false]);
+    } finally { ticks.was(); }
   });
 
   it('says a check Cloudflare would not pass as before, and keeps the service\'s own words when it could not reach Cloudflare', async () => {

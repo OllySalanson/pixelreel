@@ -2064,6 +2064,22 @@ describe('make it right here, over HTTP', () => {
     assert.equal(calls.length, before, 'and none of them reaches Claude');
   });
 
+  it('answers a link to a reel that is there already with that reel, and makes, checks and counts nothing', async () => {
+    const before = calls.length, reel = '/r/abcdefghijklmnopqrstuv', was = limits.tries;
+    limits.tries = new RateLimit({ perHour: 1, perDay: 1 });
+    try {
+      const from = { 'x-forwarded-for': '203.0.113.77' }, send = (body) => fetch(`${local}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://reels.example', 'x-reel-place': 'anywhere', ...from }, body: JSON.stringify(body) });
+      for (const body of [{ about: `https://reels.example${reel}` }, { notes: [`reels.example${reel}`] }, { notes: [`Look at this https://www.reels.example${reel}`] }, { next: 'b'.repeat(22), notes: [`https://reels.example${reel}`] }]) {
+        const res = await send(body);
+        assert.deepEqual([res.status, await res.json()], [200, { watch: reel }], JSON.stringify(body));
+      }
+      assert.equal(calls.length, before, 'Claude is asked nothing');
+      assert.equal((await ask('tea', from)).status, 200, 'the one they may make is still theirs');
+    } finally {
+      limits.tries = was;
+    }
+  });
+
   it('lets each visitor make only a few', async () => {
     limits.tries = new RateLimit({ perHour: 1, perDay: 100 });
     assert.equal((await ask('tea', { 'x-forwarded-for': '203.0.113.9' })).status, 200);

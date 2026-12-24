@@ -9,7 +9,7 @@ import { reelie } from './landscape.js';
 import { aboutReel, count, firstTime } from './count.js';
 import { deleteMine, forgetMine, mineStorage, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
 import { askedFor, askedHere, failedSays, keepWanted, PAUSED_HREF, pausedLink, readyHref, rememberTried, saidFor, sayWithReady, settleAsked, startNotes, startOwn, stopAsked, takeWanted, triedHere, waitSide } from './notes.js';
-import { keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, throughDoor } from './door.js';
+import { keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, throughDoor, TICK_SAYS } from './door.js';
 import { startSendIt } from './sendit.js';
 import { currentPlace, placeHeaders } from './place.js';
 import { deviceStorage } from './stored.js';
@@ -17,6 +17,7 @@ import { noteUrgent, sayUrgent, urgentOf } from './urgent.js';
 import { refusalSays } from './given.js';
 import { startWebsite } from './website.js';
 import { startLines } from './line.js';
+import { BOW_LASTS, castOf, paintBow } from './bow.js';
 import { drawersOf, Easel, paintMaking, thingsOf } from './making.js';
 import { fitCanvas, PRESSED, ReelPlayer } from './player.js';
 import { askedToPlay, askToPlay, CANNOT_PLAY, endOf, LONG_NAME, readable, readyWords, showOf, steadyReady, stepOf, tellUnheard, waitingFor, wholeSentences } from './reels.js';
@@ -343,7 +344,7 @@ export function startWatching() {
   async function givenReady(question) {
     // kept ready, it needs no robot check: should it not be after all, the front door asks for one and it is fetched then
     const door = startDoor(), asked = JSON.stringify({ notes: [question] });
-    const { res, answer } = await throughDoor((headers) => fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...headers }, body: asked }), { check: door?.check(document.getElementById('mynotes-check')) ?? null, kept: true, asked });
+    const { res, answer } = await throughDoor((headers) => fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...headers }, body: asked }), { check: door?.check(document.getElementById('mynotes-check')) ?? null, kept: true, asked, wanted: (on) => (on ? player.leaveFull() : null) });
     if (!res.ok || !answer.watch) throw Object.assign(new Error(refusalSays(answer, 'That did not work. Try again in a minute.')), { answer });
     rememberMine(mine, answer);
     keepLast(answer);
@@ -570,7 +571,7 @@ export function startWatching() {
       count('make_step', { step: 'make_pressed', from: 'again', how: button.dataset.remake });
       try {
         const asked = JSON.stringify({ again: id, how: button.dataset.remake });
-        const { res, answer } = await throughDoor((headers) => fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...headers }, body: asked }), { check, asked });
+        const { res, answer } = await throughDoor((headers) => fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...headers }, body: asked }), { check, asked, wanted: (on) => { remakeSays.textContent = on ? TICK_SAYS : 'One moment.'; } });
         if (!res.ok || !answer.watch) throw Object.assign(new Error(refusalSays(answer, 'That did not work. Try again in a minute.')), { full: answer.full === true, hour: answer.hour === true, paused: answer.paused === true, busy: answer.busy === true, account: answer.account === true, signUp: answer.signup === true });
         rememberMine(mine, answer);
         keepLast(answer);
@@ -617,7 +618,14 @@ export function startWatching() {
     const clips = local(play.clips), show = showOf(id, play.reel, { clips });
     if (waited && !itself && show.reel.intro === INTRO) show.reel.intro = readySaid;   // a reel's own words before Play are its own
     // and at its end, under its last picture, what it taught and what it was made from, where its page knows (endOf)
-    player.open(Object.assign(show, { about: play.about ?? {}, lang: spoken, coming, waited, end: endOf(play, maker) }));
+    const end = endOf(play, maker), cast = castOf(play.reel), taught = end?.taught ?? '';
+    // and in the picture, that again, large, over everybody who was in it, back on for a bow (bow.js); where a reel says nothing of
+    // what it taught, as those from before it did, what its page says over its buttons is over them instead
+    root.dataset.after = taught ? 'answer' : 'cast';
+    // Where its maker has an ending of their own (ending.mjs) that is all there is, on plain dark, as at the end of its video.
+    const theirs = root.querySelector('.reel-end .reel-by'), after = theirs ? undefined : { lasts: BOW_LASTS, room: taught ? 0.28 : 0.34, draw: (t, px, still) => paintBow(px, { t, cast, words: taught, still }) };
+    if (taught && !theirs) end.over = maker ? 'That is your reel.' : 'The end.';
+    player.open(Object.assign(show, { about: play.about ?? {}, lang: spoken, coming, waited, end, after }));
     if (coming) player.takeClips(clips, true, play.guesses);
     const go = () => { if (player.intro && !player.player?.playing) player.start(); };
     if (player.pressed) player.playPressed();   // Play pressed before it had come

@@ -42,6 +42,7 @@
     "ready": "node scripts/ready.mjs",
     "reels": "node scripts/reels.mjs",
     "news": "node scripts/news.mjs",
+    "numbers": "node scripts/numbers.mjs",
     "zones": "node scripts/zones.mjs",
     "flags": "node scripts/flags.mjs",
     "throwaway": "node scripts/throwaway.mjs"

@@ -94,6 +94,10 @@ export const numbersHtml = () => `<p class="account-says" id="numbers-lost" role
       <p class="owner-answer" id="mails-says"></p>
       <span class="owner-line" id="line-mails" aria-hidden="true"></span>
       <p class="you-small">The last ${GAP_MOST} days. Emails that come to you count too. Once ${MAILS_A_DAY} have gone, new people can only join with Google until the next day. You get an alert at ${MAILS_NEAR.join(' and at ')}: if those come often, it is time for the bigger email plan.</p>
+      <h3 id="owner-letters-title">What became of them</h3>
+      <p class="owner-answer" id="letters-says"></p>
+      ${tableHtml('owner-letters', ['Email', 'Sent', 'Arrived', 'Came back', 'Used'])}
+      <p class="you-small">Used: its button was pressed, or its number typed.</p>
     </section>
     <p class="you-small" id="numbers-small"></p>
     </div>`;

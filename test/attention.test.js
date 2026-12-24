@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { reelFromData } from '../src/format.js';
-import { createKit } from '../src/kit.js';
+import { createKit, H } from '../src/kit.js';
 import { drawPicture, pictureProblems } from '../src/pictures.js';
 import { seenFor, withNames } from '../src/said.js';
 import { arrivals, carriedOn, GROUND } from '../src/stage.js';
@@ -54,7 +54,8 @@ describe('what the title is drawn over', () => {
     const night = { type: 'stage', place: 'bedroom', things, moves: [{ do: 'put', what: 'you', on: 'bed', at: 0.5 }, { do: 'mark', on: 'clock', with: 'star', at: 3 }] };
     const scenes = [{ type: 'title', text: 'NIGHT' }, night].map((picture, i) => ({ title: `S${i}`, say: 'You sleep.', caption: 'Sleep.', picture }));
     const { draw } = reelFromData({ format: 'pixelreel/1', title: 'Night', scenes }).scenes[1];
-    const seen = [0, 0.6, 1, 2.5].map((t) => { const g = fakeContext(); draw(t, createKit(g)); return JSON.stringify(g.rects); });
+    // all but the foot of the floor, which goes on down as the picture comes closer than the title's was
+    const seen = [0, 0.6, 1, 2.5].map((t) => { const g = fakeContext(); draw(t, createKit(g)); return JSON.stringify(g.rects.filter((r) => r.y + r.h < H)); });
     assert.equal(new Set(seen).size, 1, 'nothing moves until something new is said');
   });
 });

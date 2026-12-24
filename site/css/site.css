@@ -318,8 +318,8 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
 .hero { container: hero / inline-size; }
 .hero-peek { display: none; }
 @container hero (min-width: 72rem) {
-  .hero-in:has(> .hero-peek) { grid-template-columns: minmax(0, 46rem) minmax(15rem, 1fr); column-gap: clamp(2rem, 3vw, 3.5rem); width: min(100% - 2 * var(--gutter), var(--page)); }
-  .hero-in:has(> .hero-peek) > * { grid-column: 1; }
+  .hero > .hero-in { grid-template-columns: minmax(0, 46rem) minmax(15rem, 1fr); column-gap: clamp(2rem, 3vw, 3.5rem); width: min(100% - 2 * var(--gutter), var(--page)); }
+  .hero > .hero-in > * { grid-column: 1; }   /* no :has() in these two: Firefox 115, the last for Windows 7, has containers and not that, and drew the big words down the page a letter to a line */
   .hero-in > .hero-peek { display: block; grid-column: 2; grid-row: 2; align-self: start; justify-self: end; width: min(100%, 22rem); }
   .hero-in:has(> .make-newest) > .hero-peek { grid-row: 3; }   /* beside the box, not the way to the newest reel over it */
   .hero-peek .poster { --cast: inherit; }   /* the sky's shadow, as the box casts: the night's, cast on the morning, was a black slab */
@@ -536,6 +536,29 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
    after the player, which the player moves here. It is as tall as the picture, or as its
    own words need with large letters. */
 .reel-end { position: absolute; inset: 0 0 auto; z-index: 2; min-height: 100%; display: grid; align-content: center; justify-items: center; gap: 0.25rem; padding: 0.75rem 1rem; text-align: center; background: rgb(11, 18, 32); }
+/* over a picture of its own (show.after: bow.js), which shows through it: the words over the sky and the buttons over the dark
+   stage under everybody's feet, 52 of the picture's 180 lines. Taller than the picture, or with more to offer, it is plain again */
+.reel.has-after:not(.end-over, .end-plain) .reel-end:not(:has(> .reel-end-next:not([hidden]))) { background: none; align-content: start; }
+/* as large as the picture and in its middle, where the screen round it is larger, its second row the stage under their feet */
+.reel.has-after[data-after="answer"]:not(.end-over, .end-plain) .reel-end:not(:has(> .reel-end-next:not([hidden]))) { inset: 0; margin-block: auto; min-height: 0; height: min(100%, 56.25cqw); grid-template-rows: minmax(0, 1fr) 28.9%; gap: 0; padding: 0; }
+.reel.has-after[data-after="answer"]:not(.end-over, .end-plain) .reel-end:not(:has(> .reel-end-next:not([hidden]))) > p:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.reel.has-after[data-after="answer"]:not(.end-over, .end-plain) .reel-end-do { grid-row: 2; align-self: center; gap: 0.4rem 0.75rem; padding: 0 1rem 2px; }
+.reel.has-after[data-after="answer"]:not(.end-over, .end-plain) .reel-end-do .btn { position: relative; margin-block: 0; min-height: 2.75rem; padding-block: 0.3rem; }
+/* on a phone the stage is not as tall as a button with room round it: a slimmer one, still 44 pixels to a finger. As tall as the
+   stage, Make another looked "plonked on the edge" (six of eight fresh readers, 24 December 2026) */
+@container (max-width: 24rem) {
+  .reel.has-after[data-after="answer"]:not(.end-over, .end-plain) .reel-end-do { padding-inline: 0; }
+  .reel.has-after[data-after="answer"]:not(.end-over, .end-plain) .reel-end-do .btn { min-height: 2.1rem; padding: 0.1rem 0.9rem; font-size: 1rem; }
+  .reel.has-after[data-after="answer"]:not(.end-over, .end-plain) .reel-end-do .btn::after { content: ''; position: absolute; inset: -0.5rem -0.25rem -0.4rem; }
+}
+@container (max-width: 19rem) { .reel.has-after[data-after="answer"]:not(.end-over, .end-plain) .reel-end-do .btn { min-height: 1.75rem; padding-inline: 0.7rem; font-size: 0.9375rem; } }
+/* and clear of the key out of a full screen, on the narrowest */
+@container (max-width: 21rem) { .reel.has-after[data-after="answer"]:not(.end-over, .end-plain).is-full .reel-end-do { translate: -0.6rem; } .reel.has-after[data-after="answer"]:not(.end-over, .end-plain).is-full .reel-end-do .btn { min-height: 1.75rem; padding-inline: 0.6rem; font-size: 0.9375rem; } }
+/* one gold Send it at a time: while the end has one, the one under the reel is as plain as the keys beside it */
+.watch-in:has(.reel.end-shown:not(.send-under) .reel-end [data-send-it]) > .watch-foot [data-send-it] { --bg: #fffcf2; --lip: #c9c4a3; }
+.end-over-says { display: none; }
+.reel.has-after:not(.end-over, .end-plain) .reel-words > p[data-end]:has(> .end-over-says) > :not(.end-over-says) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.reel.has-after:not(.end-over, .end-plain) .end-over-says { display: inline; }
 /* taller than the picture, it lies over the words and the buttons under it: those go, rather
    than be cut through by its edge, and it stands over the button that fills the screen, except
    on a full screen, where that button is the way back */
@@ -1565,6 +1588,10 @@ html[data-paper="night"] .mynotes { --box: var(--navy); --box-ink: var(--cream);
      "Delete any time" under its line (odd-data hunt F8, 18 Dec 2026) */
   .watch-pair > .mynotes { contain: size; overflow-y: auto; border: 0; border-left: var(--u) solid var(--frame); }
 }
+/* a browser with no :has() (Firefox 115) has the box under the player at every width, in a frame of its own: beside nothing, it was a slot 36 pixels high */
+@supports not selector(:has(*)) {
+  .watch-pair > .mynotes { contain: none; overflow-y: visible; margin: calc(1.25rem + var(--u) * 2) calc(var(--u) * 2) calc(var(--u) * 4); border: 0; box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 4) 0 0 var(--cast); }
+}
 /* Where the box goes under the player rather than beside it, what is under the reel (Send it, Save and the small print)
    stands between them, and the box in a frame of its own under that. For whoever was sent a reel: under the box, the big
    gold Send it sat straight under its gold Make it, and someone sent a reel who had written a question asked "Which one
@@ -1693,12 +1720,12 @@ html[data-paper="night"] .mynotes { --box: var(--navy); --box-ink: var(--cream);
   background: var(--box-chip); border: 0; border-radius: 0; box-shadow: inset 0 0 0 calc(var(--u) / 2) var(--box-chip-line); cursor: pointer; -webkit-tap-highlight-color: transparent;
   text-wrap: balance; }   /* a question on two lines as two halves: "up?" stood alone under How does a plane stay on a 360 phone (round P1) */
 .mynotes-try-one::before { content: ''; flex: none; align-self: stretch; min-inline-size: 2.75rem; background: var(--box-mark);
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 9' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h2v1h-2zM2 1h4v1h-4zM1 2h6v1h-6zM0 3h8v1h-8zM3 4h2v5h-2z'/%3E%3C/svg%3E") center / calc(var(--u) * 4) calc(var(--u) * 4.5) no-repeat; }
+  --cut: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 9' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h2v1h-2zM2 1h4v1h-4zM1 2h6v1h-6zM0 3h8v1h-8zM3 4h2v5h-2z'/%3E%3C/svg%3E") center / calc(var(--u) * 4) calc(var(--u) * 4.5) no-repeat; -webkit-mask: var(--cut); mask: var(--cut); }   /* by both its names: a Chrome before 120 drew a solid square */
 /* the one put in: a tick in place of its arrow, drawn as the keys are (two pixels to one of the tick in
    src/pictures.js), and a frame in the colour of the arrow in place of its own, so it is no bigger than the rest */
 .mynotes-try-one[aria-pressed='true'] { box-shadow: inset 0 0 0 calc(var(--u) / 2) var(--box-mark); }
 .mynotes-try-one[aria-pressed='true']::before {
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 7' shape-rendering='crispEdges'%3E%3Cpath d='M9 0h1v1h-1zM8 1h2v1h-2zM0 2h1v1h-1zM7 2h2v1h-2zM0 3h2v1h-2zM6 3h2v1h-2zM1 4h2v1h-2zM5 4h2v1h-2zM2 5h4v1h-4zM3 6h2v1h-2z'/%3E%3C/svg%3E") center / calc(var(--u) * 5) calc(var(--u) * 3.5) no-repeat; }
+  --cut: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 7' shape-rendering='crispEdges'%3E%3Cpath d='M9 0h1v1h-1zM8 1h2v1h-2zM0 2h1v1h-1zM7 2h2v1h-2zM0 3h2v1h-2zM6 3h2v1h-2zM1 4h2v1h-2zM5 4h2v1h-2zM2 5h4v1h-4zM3 6h2v1h-2z'/%3E%3C/svg%3E") center / calc(var(--u) * 5) calc(var(--u) * 3.5) no-repeat; -webkit-mask: var(--cut); mask: var(--cut); }   /* by both its names: a Chrome before 120 drew a solid square */
 .mynotes-try-one:focus-visible { outline-offset: calc(var(--u) * -1); }
 .mynotes-try-one:disabled { opacity: 0.6; cursor: progress; }
 @media (max-width: 61.99rem) { .mynotes-try-list > li:nth-child(n + 3) { visibility: hidden; } }
@@ -1750,7 +1777,7 @@ html:not([data-microphone]) .mynotes-mic, html[data-microphone='record'] .mynote
 .mynotes-more-box { flex: none; width: calc(var(--u) * 9); height: calc(var(--u) * 9); background: var(--box-well); box-shadow: inset 0 0 0 var(--u) var(--box-mark); }
 .mynotes-more input:checked + .mynotes-more-box { background: var(--box-mark); }
 .mynotes-more input:checked + .mynotes-more-box::after { content: ''; display: block; width: 100%; height: 100%; background: var(--box-well);
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 7' shape-rendering='crispEdges'%3E%3Cpath d='M9 0h1v1h-1zM8 1h2v1h-2zM0 2h1v1h-1zM7 2h2v1h-2zM0 3h2v1h-2zM6 3h2v1h-2zM1 4h2v1h-2zM5 4h2v1h-2zM2 5h4v1h-4zM3 6h2v1h-2z'/%3E%3C/svg%3E") center / calc(var(--u) * 5) calc(var(--u) * 3.5) no-repeat; }
+  --cut: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 7' shape-rendering='crispEdges'%3E%3Cpath d='M9 0h1v1h-1zM8 1h2v1h-2zM0 2h1v1h-1zM7 2h2v1h-2zM0 3h2v1h-2zM6 3h2v1h-2zM1 4h2v1h-2zM5 4h2v1h-2zM2 5h4v1h-4zM3 6h2v1h-2z'/%3E%3C/svg%3E") center / calc(var(--u) * 5) calc(var(--u) * 3.5) no-repeat; -webkit-mask: var(--cut); mask: var(--cut); }   /* by both its names: a Chrome before 120 drew a solid square */
 .mynotes-more input:focus-visible + .mynotes-more-box { outline: var(--u) solid var(--focus); outline-offset: calc(var(--u) / 2); }
 @media (hover: hover) { .mynotes-more:hover .mynotes-more-box { background: var(--box-lit); } .mynotes-more:hover input:checked + .mynotes-more-box { background: var(--box-mark); } }
 /* in the room of the box's promises (Free, No sign-up, Delete any time), which whoever has just watched a reel of their own
@@ -1919,7 +1946,7 @@ dialog { color: var(--ink); }
    screen, on a phone, there is no page beside it and no line: the line stood down the screen's left edge, a 4 pixel dark
    strip, and its words 4 pixels further from that edge than from the other (round P1 on a phone, Sam). The line goes
    where the screen is no wider than the panel, measured in the page's own letters, as the panel is */
-.comfort { position: fixed; width: min(28rem, 100vw); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 0; border: 0; border-left: clamp(0px, (100vw - 28rem) * 100, var(--u)) solid var(--line); background: var(--card); overflow: auto; }
+.comfort { position: fixed; width: min(28rem, 100vw); max-width: none; height: 100vh; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 0; border: 0; border-left: clamp(0px, (100vw - 28rem) * 100, var(--u)) solid var(--line); background: var(--card); overflow: auto; }
 .comfort::backdrop { background: rgba(4, 7, 14, 0.55); }
 .comfort-in { --pad: 1.5rem; padding: var(--pad); display: grid; gap: 1.5rem; container-type: inline-size; }   /* its room, for "OpenDyslexic" to fit (below) */
 /* the panel's name takes two lines before Done (or Close) leaves its row, which it does only where not even the name's
@@ -2156,7 +2183,7 @@ html:has(> .page-embed) { scroll-behavior: auto; }
 
 /* ---------------------------------------------------------------- a list of big rows */
 /* The ways to send a reel (sendit.js): a picture and a few words each, in a panel like Easier reading's. */
-.send { position: fixed; width: min(26rem, 100vw); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 0; border: 0; border-left: clamp(0px, (100vw - 26rem) * 100, var(--u)) solid var(--line); background: var(--card); color: var(--ink); overflow: auto; }
+.send { position: fixed; width: min(26rem, 100vw); max-width: none; height: 100vh; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 0; border: 0; border-left: clamp(0px, (100vw - 26rem) * 100, var(--u)) solid var(--line); background: var(--card); color: var(--ink); overflow: auto; }
 .send::backdrop { background: rgba(4, 7, 14, 0.55); }
 .send-in { --pad: 1.5rem; display: grid; gap: 1.25rem; padding: var(--pad); }
 /* Send it's panel: what it could not do, said under its

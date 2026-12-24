@@ -151,6 +151,8 @@ export function fitEnd(line, words, end, lang = null) {
       if (parts.length) parts.push(' ');
       parts.push(Object.assign(document.createElement('span'), { className, textContent: text }, className === 'end-taught' && lang ? { lang } : {}));
     }
+    // what it taught is in the picture too, large (show.after): under it, where that shows, this stands in its place (site.css)
+    if (end.over) parts.push(' ', Object.assign(document.createElement('span'), { className: 'end-over-says', textContent: end.over }));
     line.replaceChildren(...parts);
   };
   if (!words.offsetWidth) { write(ways[0]); return; }   // not to be seen (a full screen has no words under its picture): fitted when it is
@@ -630,6 +632,8 @@ export class ReelPlayer {
     this.intro = true;
     this.played = false;
     this.wasEnded = false;
+    this.endedAt = null;   // when what comes after its last picture began to be drawn (after)
+    this.root.classList.toggle('has-after', Boolean(show.after));
     this.shown = -1;
     this.fade = null;
     this.lastT = 0;
@@ -1093,7 +1097,14 @@ export class ReelPlayer {
       if (over) end.style.minHeight = `${this.seek.getBoundingClientRect().bottom - screen.getBoundingClientRect().top}px`;
       return over ? end.getBoundingClientRect().bottom : -Infinity;
     };
-    this.root.classList.toggle('keys-under', false);
+    for (const mark of ['keys-under', 'end-over', 'end-plain']) this.root.classList.toggle(mark, false);
+    // buttons too tall for the room its picture has for them (show.after.room), as with the biggest letters on a phone, or
+    // reaching the full screen key: a plain card, as with no picture of its own
+    if (this.show?.after) {
+      const picture = Math.min(screen.offsetHeight, screen.offsetWidth * 9 / 16), row = end.querySelector('.reel-end-do'), key = this.fullKey?.getBoundingClientRect();
+      const touches = (box) => key?.width > 0 && box.left < key.right + 4 && box.right > key.left - 4 && box.top < key.bottom + 4 && box.bottom > key.top - 4;
+      this.root.classList.toggle('end-plain', row.offsetHeight > picture * this.show.after.room || [...row.children].some((button) => touches(button.getBoundingClientRect())));
+    }
     let reach = measure();
     // only what is under the picture: on a short screen the words and the buttons are beside it (site.css, data-short)
     const right = screen.getBoundingClientRect().right;
@@ -1323,6 +1334,8 @@ export class ReelPlayer {
     g.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
     g.imageSmoothingEnabled = false;
     g.clearRect(0, 0, W, H);
+    // once it has ended, what its page has to show after the last picture (show.after: bow.js), under what the page offers next
+    if (this.after(now)) return;
     const i = this.player.index, t = this.sceneTime(), still = this.holds();
     if (this.fade && now - this.fade.start >= this.fade.ms) this.fade = null;
     if (this.fade) {
@@ -1335,9 +1348,19 @@ export class ReelPlayer {
     this.lastStill = still;
   }
 
-  /** Whether the picture is moving: only while the reel plays, or changes from one scene to another. */
+  /** Draws what comes after the last picture, where its page has something (show.after: { lasts, draw(t, px, still) }) and the reel has ended. Says whether it did. */
+  after(now) {
+    const { after } = this.show, ended = Boolean(after) && this.player.ended && !this.intro;
+    if (!ended) { this.endedAt = null; return false; }
+    this.endedAt ??= now;
+    after.draw((now - this.endedAt) / 1000, this.px, calm());
+    return true;
+  }
+
+  /** Whether the picture is moving: only while the reel plays, or changes from one scene to another, or as what comes after its last one comes on. */
   get moving() {
-    return this.player && (this.player.playing || this.fade);
+    const after = this.show?.after;
+    return this.player && (this.player.playing || this.fade || (after && this.player.ended && !calm() && (this.endedAt === null || performance.now() - this.endedAt < after.lasts * 1000)));
   }
 
   /** Starts the drawing loop if there is anything to draw, and one is not already running. */

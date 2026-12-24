@@ -12,7 +12,7 @@ import { quietOf } from '../service/site.mjs';
 import { CAME, fromOf, gapOf, linkOf, startCame } from '../site/js/came.js';
 import { count, countJoined, countPaid, mention, onCounted, OURS } from '../site/js/count.js';
 import { MINE } from '../site/js/mine.js';
-import { lastingSays, mailsSays, moneySays, sentSays, sentWay, shareSays, shopSays, startNumbers, usedSays, wayOf, waysSays, weeksSays } from '../site/js/numbers.js';
+import { lastingSays, lettersSays, mailsSays, moneySays, sentSays, sentWay, shareSays, shopSays, startNumbers, usedSays, wayOf, waysSays, weeksSays } from '../site/js/numbers.js';
 import { onPage, settle } from './small-page.js';
 
 const DAY = 24 * 3600_000, NOON = Date.parse('2027-02-14T12:00:00Z'), dayOf = (at) => new Date(at).toISOString().slice(0, 10);
@@ -157,9 +157,21 @@ describe('who came', () => {
     assert.equal(mailsSays({ most: 100, days: [0, 1] }, days), '1 of today\'s 100 emails has gone.');
   });
 
+  it('says what became of the emails of each kind, and of none it does not know', async () => {
+    const { numbers, on, db } = counted();
+    on(3); for (const became of ['sent', 'sent', 'here', 'back', 'spam', 'opened']) numbers.mailed('signin', became);
+    for (const kind of [undefined, null, 'owner', 'toString']) assert.equal(numbers.mailed(kind, 'sent'), null);
+    await settle(); on(0); numbers.mailed('welcome', 'sent'); await settle();
+    assert.equal(numbers.came({ step: 'mail', mail: 'welcome' }), true); await settle();
+    const { 1: today, 7: week } = (await numbers.show()).ranges, welcome = { name: 'Welcome', sent: 1, here: 0, back: 0, spam: 0, used: 1 };
+    assert.deepEqual([today.letters, week.letters], [[welcome], [{ name: 'To sign in', sent: 2, here: 1, back: 1, spam: 1, used: 0 }, welcome]]);
+    assert.deepEqual([[], today.letters, week.letters].map(lettersSays), ['None sent yet.', '1 sent. Whether it arrived is not known yet.', '3 sent. 1 arrived and 1 came back. 1 person marked one as spam.']);
+    assert.ok(!JSON.stringify((await db.get(`numbers/${dayOf(NOON)}`)).data).includes('@'));
+  });
+
   it('takes only what it knows, and has a brake for one connection and for everybody', async () => {
     const { numbers, db, world } = counted();
-    for (const bad of [null, {}, { step: 'came' }, { step: 'paid', gap: 1 }, { step: 'came', gap: 0 }, { step: 'came', gap: 31 }, { step: 'came', gap: 1.5 }, { step: '__proto__', gap: 1 }, { step: 'joined' }, { step: 'why', why: 'toString' }, { step: 'why' }, { step: 'joined', from: 'https://somewhere.example' }, { step: 'link' }, { step: 'link', link: 'Not One!' }, { step: 'link', link: 'a'.repeat(41) }]) assert.equal(numbers.came(bad), false);
+    for (const bad of [null, {}, { step: 'came' }, { step: 'paid', gap: 1 }, { step: 'came', gap: 0 }, { step: 'came', gap: 31 }, { step: 'came', gap: 1.5 }, { step: '__proto__', gap: 1 }, { step: 'joined' }, { step: 'why', why: 'toString' }, { step: 'why' }, { step: 'mail', mail: 'owner' }, { step: 'joined', from: 'https://somewhere.example' }, { step: 'link' }, { step: 'link', link: 'Not One!' }, { step: 'link', link: 'a'.repeat(41) }]) assert.equal(numbers.came(bad), false);
     assert.equal(numbers.came({ step: 'came', gap: 30, from: 'https://somewhere.example/?q=their+words' }), true);
     await settle();
     assert.deepEqual((await db.get(`numbers/${dayOf(NOON)}`)).data, { day: 0, came30: 1 }, 'a place it does not know is not kept');
@@ -282,6 +294,18 @@ describe('a visitor\'s own device', () => {
     assert.deepEqual(['?utm_campaign=', '?utm_campaign=%F0%9F%8E%84', '?utm_campaign=Caf%C3%A9%20', `?utm_campaign=${'a'.repeat(60)}`, ''].map((search) => linkOf(`https://reels.example/${search}`)), [null, null, 'cafe', 'a'.repeat(40), null]);
   });
 
+  it('tells of the button pressed in an email of ours once a day for each kind, and that is what brought somebody new', async () => {
+    const kept = {}, mails = (told) => told.filter(({ step }) => step === 'mail');
+    await there(({ told, press }) => {
+      assert.deepEqual(mails(told), [], 'a program that opens links to look at them is nobody');
+      press('pointerdown');
+      assert.deepEqual([told.find(({ step }) => step === 'came').from, mails(told)], ['email', [{ step: 'mail', mail: 'welcome' }]]);
+    }, { kept, by: '/?mail=welcome#make' });
+    await there(({ told, press }) => { press('pointerdown'); assert.deepEqual(mails(told), []); }, { kept, by: '/?mail=welcome#make' });
+    await there(({ told, press }) => { press('pointerdown'); assert.deepEqual(mails(told), [{ step: 'mail', mail: 'money' }]); }, { kept, by: '/?mail=money' });
+    await there(({ told, press }) => { press('pointerdown'); assert.deepEqual(mails(told), []); }, { kept, by: '/?mail=%3Cb%3E' });
+  });
+
   it('tells of the shop, and of what somebody does once their free reels are used up, each once', async () => {
     const kept = {}, steps = (told) => told.map(({ step }) => step), paid = { pay: { name: 'Small', amount: 100, currency: 'gbp' } };
     await there(({ told, press }) => { press('pointerdown'); mention('shop', { step: 'plan' }); mention('shop', { step: 'plan' }); assert.deepEqual(steps(told), ['opened', 'came', 'prices', 'plan']); }, { kept, path: '/plans' });
@@ -328,12 +352,12 @@ describe('a visitor\'s own device', () => {
   it('is told all of this on the privacy page, where it is done, and nothing where it is not', () => {
     const door = { sitekey: 'x', ways: [] };
     for (const counting of ['G-ABCD1234', null]) {
-      assert.match(quietOf(counting, { ...door, counts: true }).website, /a count of its own.*pressed Make it[^]*opened one they were sent or used their last free one, and[^]*where you first came from[^]*which link of ours you pressed\.\s+Nothing in the count says who you\s+are[^]*Europe outside the UK/);
+      assert.match(quietOf(counting, { ...door, counts: true }).website, /a count of its own.*pressed Make it[^]*opened one they were sent, used their last free one or pressed the button in an email of ours, and[^]*where you first came from[^]*which link of ours you pressed\.\s+Nothing in the count says who you\s+are[^]*Europe outside the UK/);
       assert.match(quietOf(counting, { ...door, counts: true }).website, /choose Off under Count my\s+visits/);
       assert.doesNotMatch(quietOf(counting, door).website, /count of its own/);
     }
     assert.match(quietOf('G-ABCD1234', { ...door, till: {} }).website, /an account was made, or a plan paid for, with its name and price, and why\s+people say they stopped paying\. Never whose/);
-      assert.match(quietOf('G-ABCD1234', { ...door, counts: true, till: {} }).website, /used their last free one, how many looked at the prices and went to pay,\s+why people say they stopped paying, and/);
+      assert.match(quietOf('G-ABCD1234', { ...door, counts: true, till: {} }).website, /used their last free one or pressed the button in an email of ours, how many looked at the prices and went to pay,\s+why people say they stopped paying, and/);
   });
 });
 

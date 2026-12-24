@@ -477,6 +477,15 @@ it, and up to six `moves` between them, each landing on the words the narrator s
   itself clearly for half a second and then settles back; the scenes after it in the same place
   start calm, and so does every scene for anybody who asks for less motion.
 
+- What is on a stage is drawn as close as the scene lets it be, up to twice its size, by itself:
+  there is nothing to ask for. The player looks at all that happens in the scene first, so
+  nothing that stands there, moves, speaks, has a name or is counted ever leaves the picture,
+  and then holds that size all scene long. The place behind keeps its own size, whole. In the
+  next scene in the same place it stays as it was where it can, or, where that scene is cut to,
+  goes there over 0.7 seconds, and at once for anybody who asks for less motion
+  (`src/camera.js`). So put in a scene only what it is about: fewer things, closer together, are
+  seen bigger.
+
 ```js
 picture: { type: 'stage', place: 'street',
   things: [{ id: 'home', is: 'house', spot: 'left', label: 'Your home' }, { id: 'bank', is: 'bank', spot: 'right', label: 'The bank' }],
@@ -531,6 +540,7 @@ worked out from `t` moves in time with the narration and holds still when paused
 | `px.grid(cells, cols, colours, x, y, size)` | A whole picture of square cells at once, each a place in `colours`, `cols` of them a row and `size` pixels a side. Give it the same `cells` while the picture is the same: they are painted once. | `px.grid(new Uint8Array([0, 1, 1, 0]), 2, ['#13203a', '#ffcc4d'], 100, 60, 40)` |
 | `px.text(str, x, y, size, colour, align, shadow)` | Text in the Orange Kid pixel font; `shadow` is a colour for a drop shadow. | `px.text('HELLO', 160, 20, 24, '#ffcc4d', 'center', '#1a1a1a')` |
 | `px.textW(str, size)` | How wide that text would be. | `const w = px.textW('HELLO', 24)` |
+| `px.ringed(text, x, y, size, colour, align, ring)` | Text with a dark line all round its letters, to be read on anything. | `px.ringed('Mum', 160, 150, 14, '#fdf6e3', 'center')` |
 | `px.wrap(str, maxW, size)` | The text broken into lines that fit. | `px.wrap(longText, 200, 12).forEach((l, i) => px.text(l, 10, 10 + i * 13))` |
 | `px.window(x, y, w, h, fill)` | A framed panel. | `px.window(20, 20, 100, 60)` |
 | `px.sign(str, cx, y, size, bg, fg)` | A label in a panel, centred on `cx`. | `px.sign('PICKING', 160, 10, 16, '#ffcc4d')` |
@@ -580,6 +590,7 @@ worked out from `t` moves in time with the narration and holds still when paused
 | `px.shake(t, start, dur, amp)` | `[dx, dy]` for a shake that dies away. | `const [dx, dy] = px.shake(t, 2, 0.5, 4)` |
 | `px.shift(dx, dy, fn)` | Draws whatever `fn()` draws moved by `dx, dy`: a camera. | `px.shift(...px.shake(t, 2), () => drawCity(t))` |
 | `px.zoom(k, cx, cy, fn)` | Draws whatever `fn()` draws magnified around `cx, cy`. Whole numbers keep pixels square. | `px.zoom(2, 160, 90, () => px.sprite(HERO, 150, 80))` |
+| `px.view({ k, x, y }, fn)` | Draws whatever `fn()` draws `k` times as big and then moved by `x, y`, with every edge on a whole pixel of the screen whatever `k` is. | `px.view({ k: 1.5, x: -80, y: -60 }, () => drawCity(t))` |
 | `px.clip(rects, fn)` | Draws whatever `fn()` draws only inside a list of `[x, y, w, h]`. | `px.clip([[20, 20, 100, 60]], () => px.stars(t))` |
 | `px.transition(kind, p, drawOld, drawNew, box)` | Frame `p` (0 to 1) of a [transition](#transitions), inside your own picture. | `px.transition('iris', t % 1, () => dayTime(), () => nightTime(), { x: 20, y: 20, w: 120, h: 70 })` |
 | `px.picture(spec, t, drawings)` | A [ready-made picture](#ready-made-pictures), inside your own `draw`. `drawings` is for a stage that names drawings of your own. | `px.picture({ type: 'big', text: 'WOW' }, t)` |

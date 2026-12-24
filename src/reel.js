@@ -104,7 +104,12 @@ export function normalizeReel(raw, { base = '' } = {}) {
   // the place the title is drawn over is a scene like any other to the one after it: whoever is in bed in it is in bed still
   const [first, ...rest] = samePeople(raw.scenes.map((s) => s.picture), raw.scenes.map((s) => s.say ?? s.caption));
   const told = arrivals([first, ...stillSo([over ?? first, ...rest]).slice(1)], over ?? undefined).map((p, i) => withNames(p, scenes[i].say));
-  shown.push(...carriedOn(told, told.map((p, i) => seenFor(p, scenes[i].say)), drawn));
+  const ends = told.map((p, i) => seenFor(p, scenes[i].say));
+  // and each stage told how long it is seen, which stage it follows in the same place, and whether it is cut to from there, so how close that was is seen to become how close this is (stage.js)
+  for (const [i, p] of carriedOn(told, ends, drawn).entries()) {
+    const after = p?.type === 'stage' && !p.arrives ? shown[i - 1]?.type === 'stage' ? shown[i - 1] : over : null;
+    shown.push(p?.type === 'stage' ? { ...p, lasts: ends[i], ...(after ? { after, glides: scenes[i].transition === 'cut' } : {}) } : p);
+  }
   if (over) scenes[0].draw = (t, px) => drawPicture(opening, t, px, drawn);
   return {
     title: raw.title.trim(),
@@ -128,7 +133,9 @@ export function openingOf(raw) {
   const picture = raw.scenes[0]?.picture;
   if (picture?.type === 'drawn' && picture.title) return { ...picture, text: picture.title, over: true };
   if (picture?.type !== 'title') return null;
-  const over = openingStage(raw.scenes);
+  // everybody in it as they are all through the reel: whoever is dressed for a job has a face from the first (samePeople)
+  const seen = samePeople(raw.scenes.map((s) => s.picture), raw.scenes.map((s) => s.say ?? s.caption));
+  const over = openingStage(raw.scenes.map((s, i) => ({ ...s, picture: seen[i] })));
   return over ? { ...picture, over } : picture;
 }
 
