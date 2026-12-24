@@ -58,6 +58,7 @@ import { layoutInShort, laidOut } from './layout.mjs';
 import { voiceHold } from './money.mjs';
 import { countsFromNow, markFor, MARKS, needsReel, weakness, wontPlay } from './older.mjs';
 import { EVERYWHERE, reaches, spotOf } from './reach.mjs';
+import { troubleIn } from '../site/js/trouble.js';
 import { BusyError, factsStand, FILMED_WITH, HANDED, languageName, READING, readerOf } from './reels.mjs';
 import { oneQuestion } from './try.mjs';
 
@@ -96,6 +97,7 @@ const STEER = new RegExp(String.raw`(([,;:]|\s(and|then|also|but|plus))\s*(pleas
  */
 export function impersonal(question) {
   const words = tidy(question);
+  if (troubleIn(question)) return false;   // somebody's own trouble goes on no shelf, however it is put
   if (words.length < 8 || words.length > 120 || /[\n\r]/.test(String(question).trim())) return false;
   if (/[?!.]\s+[\p{L}\p{N}]/u.test(words) || STEER.test(words)) return false;
   if (/(^|[^\p{L}\p{N}])(i|i'm|i’m|i've|i’ve|i'd|i’d|i'll|i’ll|me|my|mine|myself)(?![\p{L}\p{N}])/u.test(words)) return false;

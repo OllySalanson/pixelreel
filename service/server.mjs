@@ -22,6 +22,9 @@ import { WRITING_TITLE } from '../site/js/mine.js';   // what a reel is called w
 import { readBody, readBytes } from './body.mjs';
 import { createMcpServer } from './mcp.mjs';
 import { BusyError, isId, languageName, LOGO, RESTARTED_SAYS, VIDEO_SIZE, whyNot } from './reels.mjs';
+import { wordsGiven } from './hints.mjs';
+import { isFine } from './moment.mjs';
+import { KINDS } from '../site/js/trouble.js';
 import { printOf, Saved } from './saved.mjs';
 import { addressMeant, addToClaudeLink, appManifest, checkedHtml, EMBED_POLICY, embedPage, helpHtml, officialHtml, reelPictureAlt, pagesAt, robotsTxt, sitemapXml, sitePage, sitePolicy, tillFile, TRY_KEPT, TRY_MORE, TRY_ONE, WATCH, watchPage } from './site.mjs';
 import { PRESS_PACK, pressPack } from './press.mjs';
@@ -29,7 +32,7 @@ import { DAFT_FIRST, daftReel } from './daft.mjs';
 import { GROUP_NAME, readShelf, shelfFile } from './shelf.mjs';
 import { sendBytes, sendSqueezed, sendStatic, squeezed, squeezedNow, tagOf } from './static.mjs';
 import { backchatFor } from './backchat.mjs';
-import { isOurs, nextQuestions } from './next.mjs';
+import { isPlayful, nextQuestions } from './next.mjs';
 import { untilTold } from './notes-told.mjs';
 import { againTitle, called, cannotDo, CHAIN_MAX, languageOf, MAX_JSON_BODY, narratorOf, oneQuestion, OWN_NAMES, PDF_MAX, sourceOf, TryError, whereOf } from './try.mjs';
 import { cannotOf } from './ending.mjs';
@@ -171,7 +174,7 @@ async function handleReel(req, res, id, rest, context) {
     // its own picture, so a link sent in a message shows what it is, but holds none of its words.
     const help = helpSent(status, reels.draftOf(id));   // its maker's page asks with their key (play.json), and has said it by then from what /try answered
     const page = sitePage('reel', baseUrl, {
-      values: { reelid: id, reelstate: escapeHtml(status.state ?? ''), reelplayful: await isPlayful(context, id, status) ? ' data-playful' : '', reeltitle: escapeHtml(status.title), reelwho: status.narrator ? languageName(status.narrator) : '', reellang: LANG_CODES[status.language] && status.language !== 'english' ? ` lang="${LANG_CODES[status.language]}"` : '', here: context.writer ? 'on' : 'off', mic: context.hearing ? 'on' : 'off', reelchecked: checkedHtml(status.checked), reelhelp: helpHtml(help), reelofficial: officialHtml(help) }, title: `${status.title} - Pixel Reel`, path: `/r/${id}`, counting: context.counting, door: context.door?.page ?? null,
+      values: { reelid: id, reelstate: escapeHtml(status.state ?? ''), reelplayful: await isPlayful(reels, id, status) ? ' data-playful' : '', reeltitle: escapeHtml(status.title), reelwho: status.narrator ? languageName(status.narrator) : '', reellang: LANG_CODES[status.language] && status.language !== 'english' ? ` lang="${LANG_CODES[status.language]}"` : '', here: context.writer ? 'on' : 'off', mic: context.hearing ? 'on' : 'off', reelchecked: checkedHtml(status.checked), reelhelp: helpHtml(help), reelofficial: officialHtml(help) }, title: `${status.title} - Pixel Reel`, path: `/r/${id}`, counting: context.counting, door: context.door?.page ?? null,
       // a visitor made it here, so somebody with no key to it was sent it (came.js). Whoever made one in Claude has none either, and the owner's own are not counted
       theirs: ['website', 'browser button'].includes(status.made?.way) && !status.made.ours,
       end: status.end ?? null,
@@ -193,7 +196,7 @@ async function handleReel(req, res, id, rest, context) {
     // A reel's link lets anybody watch it, and nobody hear what was typed to make it, nor of the reel it was made from: what says
     // anything of either is given only to an ask that brings the key its maker was given, as their page does (real-life F34 and F35, 24 Dec 2026)
     const before = status.follows ?? status.again ?? null;
-    const mine = (before || status.cannot || status.help || ['writing', 'failed'].includes(status.state)) && await reels.owns(id, req.headers['x-reel-key']);
+    const mine = (before || status.cannot || status.help || reels.moment(status).asked || ['writing', 'failed'].includes(status.state)) && await reels.owns(id, req.headers['x-reel-key']);
     // `paused`: no reel could be made for anyone just then (Pause, limits.mjs), so its page offers the reels that are ready
     if (status.state === 'failed') Object.assign(play, { error: whyNot(status, mine) }, status.paused ? { paused: true } : {});
     // and the reel kept ready nearest to what it was asked with, for its page to play at once instead (saved.mjs)
@@ -210,6 +213,13 @@ async function handleReel(req, res, id, rest, context) {
     // and one about somebody's health, money, rights or safety: who to ring, the official page, and whether its facts are checked yet
     const help = (mine ? helpOf : helpSent)(status, reels.draftOf(id));
     if (help) play.help = help;
+    // whether it is a moment to play (moment.mjs): said only where it clearly is, so that a page told nothing is quiet. What kind of
+    // trouble it is, by what was typed, is said to nobody but its maker; by what the reel says itself, to anybody watching it
+    if (status.state === 'ready') reels.judgeLate(status);   // one from before anybody was asked: its page asks again while it plays
+    const moment = reels.moment(status);
+    if (await isPlayful(reels, id, status)) play.playful = true;
+    if (mine && moment.asked) play.moment = moment.asked;
+    else if (moment.made && !isFine(moment.made)) play.moment = moment.made;
     if (mine && status.cannot) play.cannot = status.cannot;   // what it was asked for that no reel can do (cannotDo in try.mjs), for whoever made it
     if (status.state !== 'writing' && status.state !== 'failed') play.about = { topic: status.topic ?? null, scenes: status.scenes ?? null, missing: status.missing ?? [] };
     // once it is written, for its end to say: what it taught, as the website's writer put it, and what it was made from (endOf, site/js/reels.js)
@@ -248,14 +258,16 @@ async function handleReel(req, res, id, rest, context) {
   }
   if (rest === 'next.json') {
     // what to offer whoever was sent it at its end: questions whose reels are ready where they are (next.mjs). Asked for by
-    // its page as it is played (watch.js), so opening a link waits for none of it. Nothing where there is nothing to offer
-    sendJson(res, 200, { next: await nextFor(context, id, status, whereOf(req.headers).place) }, UNLISTED);
+    // its page as it is played (watch.js), so opening a link waits for none of it. Nothing where there is nothing to offer, nor on a reel not
+    // known to be an ordinary one: "Your turn. Why does popcorn pop?" stood at the end of a frightened child's (24 Dec 2026)
+    await reels.judged.get(id);   // one being asked about since its page opened
+    sendJson(res, 200, { next: await isPlayful(reels, id, await reels.status(id) ?? status) ? await nextFor(context, id, status, whereOf(req.headers).place) : [] }, UNLISTED);
     return;
   }
   if (rest === 'cast.json') {
     // what everybody in it says for themselves at its end, pressed (backchat.mjs), asked for by its maker's page as it is played. Nothing where
     // a joke has no place, nor on one that says who to ring
-    const about = helpSent(status, reels.draftOf(id)) || !await isPlayful(context, id, status) ? null : await aboutReel(context, id, status);
+    const about = helpSent(status, reels.draftOf(id)) || !await isPlayful(reels, id, status) ? null : await aboutReel(context, id, status);
     const [ready, manifest] = about ? await Promise.all([context.saved?.offered(whereOf(req.headers).place), reels.manifest(id)]) : [];
     sendJson(res, 200, { says: about ? backchatFor(about.reel, { id, about, ready: ready ?? [], seconds: secondsOf(about.reel, manifest) }) : {} }, UNLISTED);
     return;
@@ -295,17 +307,6 @@ const sendJson = (res, status, value, extra = {}) => res.writeHead(status, { ...
 async function nextFor({ reels, saved }, id, status, place) {
   const [about, ready] = await Promise.all([saved ? aboutReel({ reels }, id, status) : null, saved?.offered(place)]);
   return about ? nextQuestions({ ...about, id }, ready ?? []) : [];
-}
-
-/**
- * Whether reel `id` may be played with: it was asked for with one of the site's own questions, word for word, not as more about another reel, and
- * not a line of it has been changed since. Only then does its page ask "Which one is you?", bring everybody back on for a bow, or have them answer back (watch.js). What
- * somebody types, pastes or photographs may be the worst thing that ever happened to them, and no list of sad words knows them all: a frightened
- * child's own words had thirty-six cartoon faces under them, and a bow at the end (24 Dec 2026). So a reel is quiet, unless it is known to be light.
- * Its page says so to anybody with the link, and tells them nothing else of what was typed.
- */
-async function isPlayful({ reels }, id, status) {
-  return status.from?.what === 'question' && !status.changed && !status.follows && isOurs((await reels.notesOf(id)).join('\n'));
 }
 
 /** What a reel in English is about, once it is written (it can be watched before its last line is recorded), for whoever chooses what goes at its end (next.mjs, backchat.mjs), with the reel itself; null for any other. */
@@ -540,7 +541,7 @@ async function letIn(req, res, context, { source, button, press }) {
   if (keepable) {
     const { tooMany, kept } = await giveKept(false);
     if (tooMany) { sendJson(res, 429, { error: `${HOUR_SAYS} ${tooMany}` }); return; }
-    if (kept) { sendKept(kept); return; }
+    if (kept) { sendKept(kept); askedMoment(context, source, { free })(kept.id); return; }
   }
   // None kept, a question that would be is written once however many ask it at once (Saved.lead): one being written for it
   // here, in their voice, is joined, and the visitor given a reel of their own beside it, which plays its reading as it
@@ -554,6 +555,7 @@ async function letIn(req, res, context, { source, button, press }) {
       const tooMany = limits?.kept?.hit(caller, { daily: false });
       if (tooMany) { sendJson(res, 429, { error: `${HOUR_SAYS} ${tooMany}` }); return; }
       const beside = await reels.begin(WRITING_TITLE, { owned: true, from, made, language: source.language, narrator: source.narrator, notes: keptNotes(source), beside: leader, own });
+      askedMoment(context, source, { free })(beside.id);
       sendJson(res, 200, { id: beside.id, watch: `/r/${beside.id}`, title: beside.title, key: beside.key, ...helpTold(beside) });
       const job = context.during('a reel being written', writeBeside(context, beside.id, leader, joins).finally(() => context.writing.delete(job)));
       context.writing.set(job, cutBeside(context, beside.id, leader, joins));
@@ -628,6 +630,7 @@ async function letIn(req, res, context, { source, button, press }) {
   // The pictures that fit it are begun now, for its writer (hints.mjs), so that choosing them takes its time while this is
   // decided; and stopped if it is not written after all, so that nothing more is paid for them.
   const notWritten = writer.ahead?.(source);
+  const moment = askedMoment(context, source, { free: admitted ? !admitted.account : free });   // and what kind of moment it is for them, before anything plays (moment.mjs)
   if (keepable) {
     const { kept } = await giveKept(true);
     if (kept) {
@@ -636,6 +639,7 @@ async function letIn(req, res, context, { source, button, press }) {
       limits?.tries.undo(tried);
       context.door?.release(admitted);
       sendKept(kept);
+      moment(kept.id);
       return;
     }
   }
@@ -668,10 +672,22 @@ async function letIn(req, res, context, { source, button, press }) {
   // watch. Claude writes the scenes after this request has been answered.
   // `key` is theirs alone, to delete the reel with: the page keeps it on their device, with the list of their reels.
   led?.(begun.id);
+  moment(begun.id);
   sendJson(res, 200, { id: begun.id, watch: `/r/${begun.id}`, title: begun.title, key: begun.key, ...helpTold(begun), ...(admitted ? context.door.told(admitted) : {}) }, admitted ? context.door.begun(admitted, begun.id) : {});
   if (admitted) context.during('a reel listed with its account', context.door.listed(admitted, begun));
   const job = context.during('a reel being written', writeReel(context, begun.id, source, tried, matched, admitted).finally(() => context.writing.delete(job)));
   context.writing.set(job, cutOff(context, begun.id, { source, matched, joins, admitted }, tried));
+}
+
+/**
+ * Has Claude say what kind of moment it is for whoever asked for a reel of `source` (moment.mjs), begun now, as they are let in; and what
+ * it gives back notes the answer of the reel it turns out to be for. A photo or a PDF has no words here: its reel's own say, once it is
+ * written (Reels.write). A reel made again has the moment of the one it is made from (Reels.begin).
+ */
+function askedMoment({ reels, during, log }, source, { free = false } = {}) {
+  const words = reels.momentOf && source.kind !== 'reel' ? wordsGiven(source) : '';
+  const said = words ? reels.momentOf(words, { free }) : Promise.resolve(null);
+  return (id) => during('what kind of moment a reel is', said.then((moment) => (moment ? reels.tellMoment(id, 'asked', moment) : null)).catch((err) => log(`${id}: what kind of moment it is could not be noted: ${err.message}`)));
 }
 
 /**
@@ -995,7 +1011,7 @@ async function writeReel(context, id, source, tried, matched = 0, admitted = nul
     });
     if (written) door?.written(admitted, { ...source.where, counted: !source.uncounted });
     // one typed question that is nobody's own, by the rule and by Claude's word: its reel is kept for the next to ask it (saved.mjs)
-    if (written && oneQuestion(source)) saved?.later(source.notes[0], id, { general: written.general === true && !dated, reach: written.reach ?? null, place: source.where?.place ?? null });
+    if (written && oneQuestion(source)) saved?.later(source.notes[0], id, { general: written.general === true && !dated && !KINDS.includes(reels.moment?.(written)?.asked), reach: written.reach ?? null, place: source.where?.place ?? null });
     else saved?.unlead?.(id);   // deleted while it was written: anybody who asks it now has it written for them (Saved.lead)
   } catch (err) {
     if (err?.away && source.guessed) {
