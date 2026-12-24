@@ -9081,3 +9081,18 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | The first screen on a laptop and a phone: before, then now |
 | --- |
 | ![Four rows of a laptop beside a phone. Before: beside the box, and over it on a phone, a dark card with a drawing of a letter, Your pension letter, in plain words, An example, and a gold Play. Now: a page of small print to Count Dracula with a yellow note stuck over its heading, Not yours. Phew., and Reelie at its foot saying Feed me Dracula's letter; then the last of it going into his mouth; then a film out of the top of his head, What it said: Dracula must pay £2.50 within 14 days, with Watch it, Now do mine in gold, and Again; and the same on a phone, as a strip over the box.](log/v441-feed-me-the-letter.jpg) |
+
+### Version 442
+
+- **When a reel cannot be made, why is on the screen.** With a photo or a long question in the box, the line that said why (no internet, a busy
+  minute, a day when the reels are all made) was under the foot of the screen: Make it was pressed and nothing happened. The page now moves just far
+  enough to show it, and on a full day the reels that are ready under it. In eleven windows from 320 x 568 to 1920 x 1080, with the
+  biggest letters too, it was whole on the screen in 108 presses of 187, and now in 187.
+- **A letter put right after it was added still makes a reel.** Most browsers will not read a file that has changed since it was chosen, and the
+  box passed on their own words about it, "typically due to permission problems", at every press. It keeps a copy as the file is
+  added. The first press says the letter has changed or moved, and the next makes the reel from the copy. Firefox reads it as it is now, so there that is what goes.
+- **The words in Send it's panel are beside their pictures on a phone** from the first, not only once the reel has been watched to its end.
+
+| Make it pressed with no internet, on a phone and a laptop: before, then now |
+| --- |
+| ![Two pictures each of a phone and a laptop, with a long question in the box. Before: the box ends at Make it, at the foot of the screen, and nothing is said. Now: under Make it, You are not online. Check your internet, then try again](log/v442-why-it-could-not.jpg) |

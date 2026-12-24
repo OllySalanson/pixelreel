@@ -2,12 +2,15 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { sitePage } from '../service/site.mjs';
 import { describe, it, mock } from 'node:test';
-import { HOUR_SAYS, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, TEXT_MAX } from '../site/js/given.js';
+import { DOCX_TYPE, GivenError, HOUR_SAYS, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, TEXT_MAX } from '../site/js/given.js';
 import { freshTitles, rememberMine } from '../site/js/mine.js';
 import { SIGN_IN_KEEP_MS } from '../site/js/door.js';
 import { INSTEAD_LINK } from '../site/js/watch.js';
-import { ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, failedSays, KEPT_SAYS, READY_TITLE, FILE_SAYS, grownTo, keepNewest, keptAs, linkCameIn, linkLook, linkName, loneLink, MORE_MS, moreAbout, MOST_LINES, NEWEST_MS, newestMade, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, PAUSED_HREF, pausedLink, READY_LINK, readyHref, readNotes, rememberPassed, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn, dropWanted, keepWanted, takeWanted, WANTED, broughtOn, keepShort } from '../site/js/notes.js';
+import { sentFile, ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, failedSays, KEPT_SAYS, READY_TITLE, FILE_SAYS, grownTo, keepNewest, keptAs, linkCameIn, linkLook, linkName, loneLink, MORE_MS, moreAbout, MOST_LINES, NEWEST_MS, newestMade, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, PAUSED_HREF, pausedLink, READY_LINK, readyHref, readNotes, rememberPassed, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn, dropWanted, keepWanted, takeWanted, WANTED, broughtOn, keepShort } from '../site/js/notes.js';
 import { FORGOTTEN } from '../site/js/unsent.js';
+
+globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {} });   // Node has none, and the box asks it whether to glide or jump
+
 
 /** A stand-in for the browser's own storage. */
 const storage = () => {
@@ -237,11 +240,12 @@ describe('the box', () => {
     assert.match(css, /\n\.mynotes\[data-closed\] > \.promises \{ display: none; \}/);
     // brought into sight with the box's top just under the bar, only where they are not in sight already: only as far as
     // they needed ('nearest') stopped the page anywhere, a line of words cut in two
-    assert.match(offer, /const show = \(\) => \{ if \(trying\.getBoundingClientRect\(\)\.bottom > innerHeight\) panel\.scrollIntoView\(\{ block: 'start', behavior: calm\(\) \? 'auto' : 'smooth' \}\); \};/);
+    // (and the line that says why before either: 24 Dec 2026, under a photo on a small phone it was left past the foot of the screen)
+    assert.match(offer, /if \(trying\.hidden\) sightOf\(\);[^\n]*\n\s+else if \(long\) sightOf\('start'\);\n\s+else if \(trying\.getBoundingClientRect\(\)\.bottom > innerHeight\) panel\.scrollIntoView\(\{ block: 'start', behavior: calm\(\) \? 'auto' : 'smooth' \}\);/);
     assert.doesNotMatch(offer, /trying\.scrollIntoView/);
-    assert.match(css, /\n\.mynotes \{ scroll-margin-top: calc\(var\(--bar, 6rem - var\(--u\)\) \+ var\(--u\) - 6rem \+ 0\.75rem\); \}/);
+    assert.match(css, /\n\.mynotes, \.mynotes-says \{ scroll-margin-top: calc\(var\(--bar, 6rem - var\(--u\)\) \+ var\(--u\) - 6rem \+ 0\.75rem\); \}/);
     // where the bar goes up with the page (a phone on its side), as the parts of the page a link leads to have
-    assert.match(css, /\n {2}section\[id\] \{ scroll-margin-top: 0; \}\n {2}\.mynotes \{ scroll-margin-top: 0; \}/);
+    assert.match(css, /\n {2}section\[id\] \{ scroll-margin-top: 0; \}\n {2}\.mynotes, \.mynotes-says \{ scroll-margin-top: 0; \}/);
   });
 
   it('puts a link back in the home page\'s box as it was, saying nothing of it, when no reel could be made for anyone', () => {
@@ -803,7 +807,7 @@ describe('a link in the line that cannot be read (a video, a site that turns the
     assert.match(js, /const refused = words && cannotRead\(box\.value\);\n {4}if \(refused\) says\.textContent = refused;\n {4}else if \(UNREAD_SAYS\.includes\(says\.textContent\) \|\| \(says\.textContent === NOTHING_SAYS && saysSomething\(box\.value\)\)\) says\.textContent = '';/);
     assert.match(js, /make\.setAttribute\('aria-disabled', String\(!canMake\(\{ link: Boolean\(link\), clipped: Boolean\(clipped\), words: words && !refused && saysSomething\(box\.value\) \}\) \|\| \(paused && !\(trying && picked\(\)\)\) \|\| lacksFile\(\)\)\);/);
     assert.equal(canMake({ link: true, words: false }), true, 'a link given before it still makes a reel');
-    assert.match(js, /const refused = cannotRead\(box\.value\);\n {4}if \(refused\) \{ says\.textContent = refused; box\.select\(\); return; \}/, 'and pressed, it makes nothing');
+    assert.match(js, /const refused = cannotRead\(box\.value\);\n {4}if \(refused\) \{ tell\(refused\); box\.select\(\); return; \}/, 'and pressed, it makes nothing');
     assert.match(js, /if \(cannotRead\(note\) \|\| !saysSomething\(note\)\) \{ put\(words\); return; \}/, 'and shared from a phone, it waits in the line to be said');
   });
 });
@@ -840,6 +844,35 @@ describe('words typed before the page\'s scripts arrive', () => {
         else delete globalThis[name];
       }
     }
+  });
+});
+
+describe('a photo or a document changed on the device after it went in the box', () => {
+  // real life test, 24 Dec 2026: a letter put right in Word before Make it was pressed was answered "The requested file could not be
+  // read, typically due to permission problems", at every press, as the browser had kept only where the file was
+  const refuses = { size: 15, arrayBuffer: async () => { throw new DOMException('A browser\'s own words about it.', 'NotReadableError'); } };
+  const own = new File(['as it was added'], 'letter.docx');
+
+  it('is said to have changed or moved, once, and the next press takes the copy kept as it was added', async () => {
+    for (const [type, called] of [['application/pdf', 'PDF'], [DOCX_TYPE, 'document'], ['image/jpeg', 'photo']]) {
+      const clip = { file: own, from: refuses, whole: true, type };
+      await assert.rejects(sentFile(clip), (err) => err instanceof GivenError && err.message === `Your ${called} has changed or moved since you added it. Add it again, or press Make it to use it as it was.`);
+      assert.equal(await sentFile(clip), own);
+    }
+  });
+
+  it('is sent as it is now where the browser reads it so, as Firefox does, and as it was where it came with the page', async () => {
+    const now = await sentFile({ file: own, from: new File(['put right in Word'], 'letter.docx'), whole: true, name: 'letter.docx', type: DOCX_TYPE });
+    assert.deepEqual([await now.text(), now.name, now.type], ['put right in Word', 'letter.docx', DOCX_TYPE]);
+    assert.equal(await sentFile({ file: own, type: DOCX_TYPE }), own);
+  });
+
+  it('is sent as the smaller copy where it is a big photo nobody has touched, and said to have changed where it is cropped', async () => {
+    const small = new File(['smaller'], 'cat.jpg'), big = new File(['a big photo as it is'], 'cat.jpg');
+    assert.equal(await sentFile({ file: small, from: big, whole: false, type: 'image/jpeg' }), small);
+    const cropped = { size: big.size, arrayBuffer: () => new File(['cropped'], 'cat.jpg').arrayBuffer() }, clip = { file: small, from: cropped, whole: false, type: 'image/jpeg' };
+    await assert.rejects(sentFile(clip), /Your photo has changed or moved/);
+    assert.equal(await sentFile(clip), small);
   });
 });
 
@@ -907,6 +940,30 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       assert.deepEqual([said.textContent, sent], ['One moment.', 1]);
     } finally {
       page.put();
+    }
+  });
+
+  // real life test, 24 Dec 2026: with a photo or a long letter in the box, the line under it was under the foot of the screen at 11
+  // presses of 36, so Make it seemed to do nothing; and a browser's own words about a file were shown as they came
+  it('brings into sight why Make it could not be done, and never says it in a browser\'s own words', async () => {
+    const { FAILED_SAYS, startNotes } = await import('../site/js/notes.js'), { unreached } = await import('../site/js/mine.js');
+    const refusal = { status: 503, body: { error: 'Pixel Reel is busy. Try again in a minute.', busy: true } };
+    for (const [online, fetch, line] of [
+      [false, async () => { throw new TypeError('Failed to fetch'); }, unreached(false)],
+      [true, async () => new Response(JSON.stringify(refusal.body), { status: refusal.status }), refusal.body.error],
+      [true, async () => new Response('<h1>Bad gateway</h1>', { status: 502 }), FAILED_SAYS],
+      [true, async () => { throw new DOMException('The operation is insecure.', 'SecurityError'); }, FAILED_SAYS]
+    ]) {
+      const page = doorHome({ words: 'How do bees make honey?', online, fetch }), said = page.parts['mynotes-says'], seen = [];
+      said.scrollIntoView = (how) => seen.push([how.block, said.textContent]);
+      try {
+        startNotes('make', { first: true }).ready();
+        await page.press();
+        await until(() => seen.length);
+        assert.deepEqual(seen, [['nearest', line]]);
+      } finally {
+        page.put();
+      }
     }
   });
 
