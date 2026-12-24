@@ -3292,6 +3292,41 @@ describe('before the page is drawn', () => {
     assert.deepEqual(boot({ saved: 'not json' }).page.html.dataset, { scripts: 'on' });
   });
 
+  it('gives somebody whose Dark Reader add-on has darkened the page Dark paper, and asks the add-on to leave it be', () => {
+    // 24 Dec 2026: it turned the words over the sky pale, and cannot darken a sky that is a picture, so the first words on the
+    // site were pale grey on pale blue
+    const opens = (options, marks = { darkreaderMode: 'dynamic', darkreaderScheme: 'dark' }) => {
+      const added = [], bar = { content: '#8bcff5', setAttribute(name, value) { this[name] = value; } }, { page } = boot({ toolbar: bar, ...options }), { dataset } = page.html;
+      page.document.head = { append: (el) => added.push(el) };
+      page.document.createElement = (tag) => ({ tag });
+      const watcher = page.watchers.find(({ options: { attributeFilter } }) => attributeFilter?.includes('data-darkreader-mode'));
+      assert.deepEqual([...watcher.options.attributeFilter], ['data-darkreader-mode', 'data-darkreader-scheme'], 'the marks it leaves on a page');
+      assert.deepEqual(added, [], 'nothing is asked of a page it has not touched');
+      const before = dataset.paper;
+      Object.assign(dataset, marks);
+      watcher.run();
+      return { before, paper: dataset.paper, from: dataset.paperFrom, added, bar, page };
+    };
+    const theirs = opens({});
+    assert.equal(theirs.before, undefined);
+    assert.equal(theirs.paper, 'night', 'the site\'s own dark page');
+    assert.equal(theirs.from, 'phone', 'never kept as chosen in Easier reading');
+    assert.deepEqual(theirs.added.map((el) => ({ ...el })), [{ tag: 'meta', name: 'darkreader-lock' }], 'the add-on\'s own way to be asked');
+    assert.equal(theirs.bar.content, '#0b1220', 'and the phone\'s bar over it is as dark');
+    theirs.bar.content = '#8bcff5';   // as the add-on leaves it, when it goes and once more a moment later
+    theirs.page.watchers.at(-1).run();
+    assert.equal(theirs.bar.content, '#0b1220', 'and stays so');
+    theirs.page.heard.comfort();
+    assert.equal(theirs.page.html.dataset.paper, 'night', 'it stays so when something else is chosen in Easier reading');
+    const chosen = opens({ saved: '{"paper":"cream"}' });
+    assert.equal(chosen.paper, 'cream', 'a paper chosen here always wins');
+    assert.equal(chosen.added.length, 1, 'and its words can be read, as the add-on leaves it be');
+    for (const marks of [{ darkreaderMode: 'filter' }, { darkreaderMode: 'static' }, { darkreaderMode: 'dynamic', darkreaderScheme: 'dimmed' }]) {
+      const other = opens({}, marks);
+      assert.deepEqual([other.paper, other.added], [undefined, []], `left as it is: ${JSON.stringify(marks)}`);
+    }
+  });
+
   it('gives a phone set to dark Dark paper while no paper is chosen, and follows it as it changes', () => {
     // round P21 on a phone: left cream, the page was the brightest thing on a dark phone, and a browser that darkens pages itself
     // turned the gold buttons' letters pale and the pictures' colours inside out
