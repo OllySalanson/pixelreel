@@ -19,7 +19,7 @@ import { heldKeys, holdBar, PULSE_ICONS, PULSE_MS, pulseFor, swipeAsks } from '.
 import { transitionMs } from '../../src/transitions.js';
 
 /** Said under the picture while a scene waits for its line, in a reel that plays while Peter records it (as the player in a chat says: src/words.js). */
-const FRAME_MS = 50;                          // about 20 frames a second, as in the player itself
+const FRAME_MS = 44;                          // about 20 frames a second, as in the player itself: 50 less a little, or a screen's third picture, at 49.9 ms, was let go by (test/beat.test.js)
 const SILENCE = '/site/art/silence.mp3';
 /** What the big Play says, and a screen reader is told, once it is pressed before its reel has come: boot.js says the same for a press before this script has. */
 export const PRESSED = { button: 'Starting', told: 'Starting. It plays as soon as it is here.' };
