@@ -995,7 +995,7 @@ export function notesHtml(first = false, { shown = false, again = ' hidden', voi
     <div class="mynotes-try-head" data-quiet>
       <p class="mynotes-try-title" id="mynotes-try-title">Try one</p>
       <button class="mynotes-key mynotes-turn" id="mynotes-turn" type="button" title="Show others">${keyIcon(NOTE_KEYS.turn)}</button>
-      <button class="mynotes-comfort" type="button" data-open="comfort" aria-haspopup="dialog"><span class="aa" aria-hidden="true">Aa</span><span>Easier reading</span></button>
+      <button class="mynotes-comfort" type="button" data-open="comfort" aria-haspopup="dialog"><span class="aa" aria-hidden="true" translate="no">Aa</span><span>Easier reading</span></button>
     </div>
     ${letterKeyHtml(spriteSvg(ICONS.letter, { scale: 2 }))}
     <ul class="mynotes-try-list" aria-labelledby="mynotes-try-title">

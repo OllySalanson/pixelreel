@@ -3978,7 +3978,7 @@ describe('before the page is drawn', () => {
     // and Easier reading at the foot, Aa with the words of the dialog it opens: alone, all three markers of the flow round
     // took Aa for a font picker or nothing at all (15 Dec 2026), and Comfy alone meant nothing; Easier reading said what it
     // was for, 5 of 5, over Reading help (3), 16 Dec 2026
-    assert.match(layout, /<p><span class="whole">Ask anything\.<\/span> <span class="whole">Watch the answer\.<\/span><\/p>\n(\s*<!--[^\n]*-->\n)*\s*<div class="foot-keys">\s*<button class="foot-key" type="button" data-open="comfort" aria-haspopup="dialog"><span class="aa" aria-hidden="true">Aa<\/span><span>Easier reading<\/span><\/button>/, 'Aa and its words, under the site\'s own');
+    assert.match(layout, /<p><span class="whole">Ask anything\.<\/span> <span class="whole">Watch the answer\.<\/span><\/p>\n(\s*<!--[^\n]*-->\n)*\s*<div class="foot-keys">\s*<button class="foot-key" type="button" data-open="comfort" aria-haspopup="dialog"><span class="aa" aria-hidden="true" translate="no">Aa<\/span><span>Easier reading<\/span><\/button>/, 'Aa and its words, under the site\'s own');
     assert.match(layout, /<h2 id="comfort-title"><span>Easier reading<\/span><\/h2>/, 'the same words as the dialog it opens');
     assert.doesNotMatch(readFileSync(root('site/layout.html'), 'utf8').replace(/<!--[\s\S]*?-->/g, ''), /comfy/i, 'and nothing on the page still calls it by its old name');
   });
@@ -5011,11 +5011,11 @@ describe('the box', () => {
 describe('Easier reading', () => {
   it('is opened by Aa at the foot of every page, and by the box at the top of the home page, the part of it that tried it having gone (11 December 2026)', () => {
     for (const name of pages) {
-      assert.match(html[name], /<button class="foot-key" type="button" data-open="comfort" aria-haspopup="dialog"><span class="aa" aria-hidden="true">Aa<\/span><span>Easier reading<\/span><\/button>/, name);
+      assert.match(html[name], /<button class="foot-key" type="button" data-open="comfort" aria-haspopup="dialog"><span class="aa" aria-hidden="true" translate="no">Aa<\/span><span>Easier reading<\/span><\/button>/, name);
       assert.doesNotMatch(html[name], /data-comfy|comfy-try/, name);
     }
     // somebody new has just met all the words of the box, and the menu that has it is only for somebody signed in (23 Dec 2026)
-    assert.match(sitePage('home', 'https://reels.example', { values: { here: 'on' } }), /<button class="mynotes-comfort" type="button" data-open="comfort" aria-haspopup="dialog"><span class="aa" aria-hidden="true">Aa<\/span><span>Easier reading<\/span><\/button>/, 'at the end of the first row under the box');
+    assert.match(sitePage('home', 'https://reels.example', { values: { here: 'on' } }), /<button class="mynotes-comfort" type="button" data-open="comfort" aria-haspopup="dialog"><span class="aa" aria-hidden="true" translate="no">Aa<\/span><span>Easier reading<\/span><\/button>/, 'at the end of the first row under the box');
     assert.doesNotMatch(readFileSync(root('site/js/comfort.js'), 'utf8'), /data-comfy/);
     assert.doesNotMatch(readFileSync(root('site/css/site.css'), 'utf8'), /\.comfy-(try|list|say|more|words|on|glyph|rule)\b/, 'nor any rule for it');
   });
