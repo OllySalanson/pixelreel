@@ -278,7 +278,7 @@ function drawPicture(poster, id, plays) {
   return askPlay(plays, id).then((play) => {
     const canvas = poster.querySelector('canvas');
     try {
-      haveReel(showOf(id, play.reel, { clips: play.clips ?? [] }));
+      haveReel(showOf(id, play.reel, { clips: play.clips ?? [] }, '', play.playful === true));
     } catch {
       // still being made, gone, made but not one the player can read, or out of reach with no copy kept here: Reelie stands
       // where its picture will be, with the sign its page has (watch.js), or none where nothing is known

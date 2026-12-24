@@ -113,9 +113,10 @@ function soundtrack(ffmpeg, clips, starts, totalMs, tmp) {
  * `named` false leaves off the end that says what made it (drawName); `language` is the one that
  * end is in, where the reel does not name its own. `end` is an ending of its maker's own in its place (drawEnding), its logo
  * `end.png` in the folder: one with nothing in it leaves the video to end as the reel does.
+ * `still` leaves Reelie out of the end that says what made it (drawName).
  * `progress` is told how much of it is drawn (0 to 1) after every two seconds of the reel.
  */
-export async function renderVideo(dir, out, { fps = 20, scale = 4, named = true, language = null, end: theirs = null, log = () => {}, progress = () => {} } = {}) {
+export async function renderVideo(dir, out, { fps = 20, scale = 4, named = true, still = false, language = null, end: theirs = null, log = () => {}, progress = () => {} } = {}) {
   const canvasLib = await import('@napi-rs/canvas').catch(() => null);
   if (!canvasLib) throw new Error('npm run video needs @napi-rs/canvas: run npm install first.');
   const { createCanvas, GlobalFonts, loadImage } = canvasLib;
@@ -183,7 +184,7 @@ export async function renderVideo(dir, out, { fps = 20, scale = 4, named = true,
       const at = (n * 1000) / fps;
       if (ending && at >= line.total) {
         if (!end) {
-          if (theirs) drawEnding(g, px, layout, scale, theirs, logo); else drawName(g, px, layout, scale, reel.language ?? language);
+          if (theirs) drawEnding(g, px, layout, scale, theirs, logo); else drawName(g, px, layout, scale, reel.language ?? language, { still });
           end = canvas.data();
         }
         await write(end);
