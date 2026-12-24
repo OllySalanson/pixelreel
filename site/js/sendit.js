@@ -56,7 +56,8 @@ export function startSendIt(holder, { leaveFull = () => {} } = {}) {
   const rows = panel.querySelector('.send-list'), video = panel.querySelector('[data-send-by="video"]'), printer = panel.querySelector('[data-send-by="print"]');
   // Put it on my website, as its own button under the reel does it (startWebsite, website.js), wherever there is one
   const site = panel.querySelector('[data-send-by="website"]'), onSite = holder.querySelector('button[data-website]');
-  const title = () => buttons[0].dataset.send || document.title;
+  const title = () => ('care' in holder.dataset ? '' : buttons[0].dataset.send) || 'Pixel Reel';   // not what somebody's own trouble is, in a message anybody may see come in
+  const fileName = () => videoName('ours' in holder.dataset ? title() : '');   // a file is seen by anybody who has the phone or the computer: only the site's own are named
   const url = () => location.origin + location.pathname;   // the reel's own address, never the key after it
   const counted = (method) => count('reel_shared', { method, reel: reelName(id) });
   const share = phoneShare();
@@ -80,7 +81,7 @@ export function startSendIt(holder, { leaveFull = () => {} } = {}) {
         const play = await (await fetch(`/r/${id}/play.json`, { cache: 'no-store' })).json();
         if (play.video) {
           const res = await fetch(onThisPage(play.video));
-          if (res.ok && as === line) file = new File([await res.blob()], videoName(title()), { type: 'video/mp4' });
+          if (res.ok && as === line) file = new File([await res.blob()], fileName(), { type: 'video/mp4' });
         }
         waits = play.videoState === 'queued';
       } catch {
@@ -156,7 +157,7 @@ export function startSendIt(holder, { leaveFull = () => {} } = {}) {
     video.setAttribute('aria-busy', 'true');
     try {
       const made = await madeVideo(id, { onState: (state, part) => { says.textContent = videoWords(state, part); } });
-      const link = Object.assign(document.createElement('a'), { href: made, download: videoName(title()) });
+      const link = Object.assign(document.createElement('a'), { href: made, download: fileName() });
       document.body.append(link);
       link.click();
       link.remove();

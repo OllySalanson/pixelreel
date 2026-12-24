@@ -58,14 +58,16 @@ your chat, your files, or what Claude remembers about you.
 
 {{website}}
 - These stay on your own device: your list of reels, which things to try you have seen,
-  what is in the box (until you send it, sign out, or a day goes by), how you like the site to
-  look and sound, which of the people is you, and anything saved to work with no internet.
+  how you like the site to look and sound, which of the people is you, and anything saved to
+  work with no internet.
+- What you type in the box stays in the tab you typed it in. It goes when you send it, close
+  the tab or sign out, or in a day. If the page says who to ring, it goes as you leave the page.
 - When you make a reel, your country, time zone, and choice of voice and language go with it.
   The time zone is not kept.
 - When you press Speak, your browser may send your voice to the company that makes it (Google,
   Microsoft or Apple) to turn it into writing. If your browser cannot do that, Pixel Reel does
   it, and does not keep the recording.
-{{cookies}}
+{{cookies}}{{keyscookie}}
 ## The Pixel Reel button for your browser
 
 The button sees only the address of the page you press it on, and only when you press it. It

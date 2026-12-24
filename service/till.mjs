@@ -11,6 +11,7 @@
 // Nobody pays twice for one press: an account has at most one page of Stripe's open to pay on (`buy`), which can be paid once,
 // asked for with a key that gives the same page however often it is asked for; and an account that pays already never gets one.
 import { randomUUID } from 'node:crypto';
+import { isDeepStrictEqual } from 'node:util';
 import { countryOf, placeName } from '../site/js/place.js';
 import { TILL_SAYS } from '../site/js/till.js';
 import { asItIs } from './keep-awake.mjs';
@@ -122,6 +123,9 @@ class Refused extends Error {
   }
 }
 
+/** What Stripe's answer decides of what an account pays (`pay`, payOf): all of it but what the site keeps there of its own. While two are the same, no newer answer was written between. */
+const saidOf = (pay) => (pay ? { ...pay, count: null, tries: null, fixing: null, zone: null } : null);
+
 /** Whether a subscription of Stripe's may still take money. */
 const isLive = (sub) => !['canceled', 'incomplete_expired'].includes(sub.status);
 const idOf = (thing) => (typeof thing === 'string' ? thing : thing?.id ?? null);
@@ -199,6 +203,11 @@ export class Till {
     return this.accounts.paid(account) || this.#paying(account) ? null : this.more(account, most, place);
   }
 
+  /** Whether the plans page has nothing for `account`, whose plan gives it `most` reels: none that gives more, where they are, and no card of theirs to put right there. */
+  nothingMore(account, most, place) {
+    return !this.more(account, most, place) && account.pay?.state !== 'late';
+  }
+
   /** The plans `account` (null for nobody signed in) may buy from `place`, cheapest first: [{ id, name, reels, amount, currency, own }]. One who pays already, only a dearer one, in the currency they pay in. */
   #offers(account, place) {
     const pay = this.#paying(account) ? account.pay : null;
@@ -240,14 +249,19 @@ export class Till {
 
   /** Writes what `change(account)` gives (null for nothing to write) to account `id`: the account as it then is, or null if there is none or it is closed. */
   async #write(id, change) {
-    for (let tries = 0; tries < 8; tries++) {
-      const found = await this.db.get(`accounts/${id}`);
-      if (!found || found.data.closed) return null;
-      const next = change(found.data);
-      if (next === null) return found.data;
-      if (await this.db.put(`accounts/${id}`, next, { version: found.version })) return next;
-    }
-    throw new Error('the account kept changing while the till wrote to it');
+    const { data } = await this.accounts.records.change(id, (account) => (!account || account.closed ? null : change(account)));
+    return data && !data.closed ? data : null;
+  }
+
+  /**
+   * Writes what `change(account)` gives to account `id`, but only while its money stands as in `read`, what was read of it before Stripe was asked: the
+   * account as it then is, or null where somebody has written a newer answer, opened a page to pay on or closed it since, and it is all to be read again.
+   * A reel counted meanwhile is no reason to: a class pressing Make it had what their teacher paid begin again each time, and turned away after the eighth (24 Dec 2026).
+   */
+  async #writeSince(read, id, change) {
+    const same = (now) => now && !now.closed && !now.to && isDeepStrictEqual([saidOf(now.pay), now.buy ?? null], [saidOf(read.pay), read.buy ?? null]);
+    const { data, changed } = await this.accounts.records.change(id, (now) => (same(now) ? change(now) : null));
+    return changed ? data : null;
   }
 
   #subscription(id) {
@@ -265,7 +279,7 @@ export class Till {
 
   /**
    * Has the account of subscription `subscription` stand as Stripe says it does: that account, or null if it is not ours, or
-   * its account has gone. Read from Stripe only after the account is, and written only if nobody wrote between, so an older
+   * its account has gone. Read from Stripe only after the account is, and written only if its money stands as it did (#writeSince), so an older
    * answer never goes over a newer one. One that would take money for an account that is closed, or pays for another already,
    * is ended there and then, and the owner told, as it may want its money back.
    */
@@ -286,11 +300,14 @@ export class Till {
         }
         if (!isLive(sub)) return found && !found.data.closed ? found.data : null;   // an old one's last word
       }
-      const zone = was?.sub === sub.id && was.zone ? was.zone : found.data.buy?.zone ?? was?.zone, pay = { ...payOf(sub, was), ...(zone ? { zone } : {}) }, next = { ...found.data, pay, ...(isLive(sub) ? { buy: null } : {}) };
-      if (!(await this.db.put(`accounts/${id}`, next, { version: found.version }))) continue;
-      const before = was?.sub === pay.sub ? was.state : null;
+      const next = await this.#writeSince(found.data, id, (now) => {
+        const zone = now.pay?.sub === sub.id && now.pay.zone ? now.pay.zone : now.buy?.zone ?? now.pay?.zone;
+        return { ...now, pay: { ...payOf(sub, now.pay), ...(zone ? { zone } : {}) }, ...(isLive(sub) ? { buy: null } : {}) };
+      });
+      if (!next) continue;
+      const { pay } = next, before = was?.sub === pay.sub ? was.state : null;
       if (pay.state !== before) this.log(`till: ${pay.plan} is ${pay.state}${before ? `, and was ${before}` : ''}`);
-      this.#tell(next, was, pay, sub);
+      this.#tell({ id, ...next }, was, pay, sub);
       return next;
     }
     throw new Error('the account kept changing while what it pays was written');
@@ -416,7 +433,7 @@ export class Till {
       }
       // one asked for whose answer never came is asked for again, by the same key, whichever plan it is for: were it left, it could still be paid
       const mine = buy && !buy.session ? buy : { ...offer, once: randomUUID(), customer: account.pay?.customer ?? null, email: account.email, ...(zone ? { zone } : {}) };
-      if (mine !== buy && !(await this.db.put(`accounts/${id}`, { ...account, buy: mine }, { version: found.version }))) continue;
+      if (mine !== buy && !(await this.#writeSince(account, id, (now) => ({ ...now, buy: mine })))) continue;
       const of = (now) => now.buy?.once === mine.once;
       let page;
       try {
@@ -531,10 +548,15 @@ export class Till {
     return (await this.apply(pay.sub))?.pay.state === 'late' ? 'card' : 'yes';
   }
 
-  /** Before `account` is closed: what it pays is ended, and its page to pay on closed, or it would go on paying with nobody to stop it. */
+  /**
+   * Before `account` is closed: what it pays is ended, and its page to pay on closed, or it would go on paying with nobody to stop it. Gives what
+   * whoever paid is told once it is (closed): { refund, seller } while they may have it all back, or {}; null where there was nothing to end.
+   */
   async close(account) {
-    if (this.#paying(account)) await this.#end(account.pay.sub);
+    const paying = this.#paying(account);
+    if (paying) await this.#end(account.pay.sub);
     if (account.buy?.session) await this.stripe('POST', `checkout/sessions/${account.buy.session}/expire`).catch((err) => { if (err.unanswered) throw err; });
+    return paying ? { ...(account.pay.zone ? { zone: account.pay.zone } : {}), ...this.#refund(account.pay) } : null;
   }
 
   /**
@@ -593,7 +615,10 @@ export class Till {
       if (press) account = await this[press](account);
       // one bought before its zone was kept: the first page that asks says it, and their emails say the same day from then on
       if (zone && account?.pay && !account.pay.zone && this.#paying(account)) account = { id: account.id, ...await this.#write(account.id, (now) => (now.pay && !now.pay.zone ? { ...now, pay: { ...now.pay, zone } } : null)) ?? account };
-      json(res, 200, this.shown(account, place));
+      // what they gave to end their reels with outlives the plan it was for: the page has the way to it still, to take it off (`ending`; Door.#ending)
+      const ending = Boolean(account?.pay) && !this.ownOf(account) && await door.endings.kept(account.id);
+      const none = press ? null : await door.noneNow();
+      json(res, 200, { ...this.shown(account, place), ...(ending ? { ending } : {}), ...(none ? { none } : {}) });
     } catch (err) {
       if (!(err instanceof Refused || err instanceof StripeError)) throw err;
       if (err instanceof StripeError) this.log(`till: ${press ?? 'plans'}: ${err.message}`);

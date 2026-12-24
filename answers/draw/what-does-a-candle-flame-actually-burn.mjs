@@ -7,10 +7,10 @@ export const says = [
   'Liquid wax climbs the wick through tiny spaces, like water up a sponge. Near the flame, heat turns it to vapour.',
   'The vapour mixes with oxygen in the air and burns. It gives out heat and light, plus water and carbon dioxide.',
   'The gas burns round the edges, where it meets the air. Down near the wick, that\'s the faint blue bit.',
-  'The yellow glow mostly comes from tiny soot heated white-hot in the flame. Cover it, and that vapour escapes as smoke.',
-  'Blowing it out cuts off the vapour, so the flame dies and the wick smoulders. Relight it, and melted wax starts the flow again.'
+  'The yellow glow mostly comes from tiny specks of soot, so hot that they shine. Snuff out the flame, and the last vapour drifts off as smoke.',
+  'Blowing sweeps the hot vapour away, so the flame dies and the wick smoulders. Relight it, and the heat gets the wax flowing again.'
 ];
-export const seconds = [6.8, 6.3, 7.3, 7.5, 6.2, 6.7, 8.2];
+export const seconds = [6.8, 6.3, 7.3, 7.5, 6.2, 7.6, 8.2];
 
 export function draw(scene, t, px) {
   const sec = px.seconds || 0;

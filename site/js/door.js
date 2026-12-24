@@ -5,14 +5,16 @@
 // sign in with, or a link sent by email with a number to type. Signed in, what is theirs is on a page of its own (/you, you.js).
 // The words here are the service's too.
 
+import { deviceName } from './app.js';
 import { countJoined, mention } from './count.js';
 import { backWhen, zoneHere } from './given.js';
-import { forgetReel } from './kept.js';
+import { keptReels, letGoOf } from './kept.js';
+import { bringBack, keepKeys } from './keys.js';
 import { startPerson } from './menu.js';
-import { MINE_LEARNT, MINE_TOGETHER, mineStorage, readMine, readWith, rememberMine, unreached } from './mine.js';
+import { MINE_KEPT, MINE_LEARNT, MINE_TOGETHER, mineStorage, readMine, readWith, rememberMine, unreached } from './mine.js';
 import { placeHeaders, uncounted } from './place.js';
-import { deviceStorage, tabStorage } from './stored.js';
-import { forgetWords } from './unsent.js';
+import { deviceStorage, OUT_ELSEWHERE, tabStorage } from './stored.js';
+import { forgetWords, SIGN_IN_KEEP_MS } from './unsent.js';
 
 /**
  * What the box says when the robot check did not pass, or could not be made: `blocked` where the page could not reach
@@ -56,7 +58,7 @@ export function panelSays(why = '', offer = '') {
  * How many new reels an account has left (`now`, GET /account's answer), as the pages say it to somebody signed in, each in the
  * places marked with its name (data-reels-left beside Make it; data-refilled and data-used on the home page with none left; the
  * others on the account page and the plans, member.mjs); with `none`, `paid` for a month paid for, `more` where they could buy more
- * (what the cheapest plan gives and costs where they are, Till.offer), and `until` when it holds good no longer; null for an account
+ * (what the cheapest plan gives and costs where they are, Till.offer), `nomore` where the plans page has nothing for them (Till.nothingMore), and `until` when it holds good no longer; null for an account
  * with no allowance. One who has stopped paying is told when what they paid for ends, and then (`then`) what a free account gets
  * (fresh eyes 6, 23 Dec 2026: it said a hundred more came).
  */
@@ -65,7 +67,7 @@ export function leftHere(now, at = {}) {
   const { left, most, back, period, called = 'Free', more = null } = now, when = backWhen(back, { ...at, kept: now.zone }), today = period === 'day', stopped = Number.isInteger(now.then), next = stopped ? now.then : most;
   const lasts = stopped && left > 0 && when ? `, until ${new Intl.DateTimeFormat('en-GB', { timeZone: zoneHere(now.zone) ?? at.zone, day: 'numeric', month: 'long' }).format(back)}` : '';
   return {
-    none: left === 0, paid: period === 'paid', more: Boolean(more),
+    none: left === 0, paid: period === 'paid', more: Boolean(more), ...(now.nomore ? { nomore: true } : {}),
     until: Number.isFinite(back) ? back : (at.now ?? Date.now()) + LEFT_KEEP_MS,
     says: {
       'reels-left': `${left} reel${left === 1 ? '' : 's'} left`, refilled: when ? `${next} more ${when}` : 'No new reels left', used: `You made all ${most} ${today ? 'today' : 'this month'}.`,
@@ -83,9 +85,9 @@ const LEFT_UNSAID = { 'reels-left': '', refilled: '', used: '', 'left-says': '',
 /** How long that is kept where there is no saying when more come (a month paid for whose card has failed). */
 const LEFT_KEEP_MS = 24 * 60 * 60_000;
 
-/** The root's marks of it, for site.css, as boot.js puts them there before the page is drawn: `data-left` none, `data-plan` paid, and `data-more` where they pay for nothing and could buy more. */
+/** The root's marks of it, for site.css, as boot.js puts them there before the page is drawn: `data-left` none, `data-plan` paid, `data-more` where they pay for nothing and could buy more, and `data-nomore` where there is nothing more to buy: on the biggest plan, or where none is sold. */
 export function markLeft(root, here) {
-  for (const [name, value] of [['left', here?.none && 'none'], ['paid', here?.paid && 'yes'], ['more', here?.more && 'yes']]) if (value) root.dataset[name] = value; else delete root.dataset[name];
+  for (const [name, value] of [['left', here?.none && 'none'], ['paid', here?.paid && 'yes'], ['more', here?.more && 'yes'], ['nomore', here?.nomore && 'yes']]) if (value) root.dataset[name] = value; else delete root.dataset[name];
 }
 
 /** Where this device keeps it (leftHere), for the next page to be drawn with it from the first (boot.js): never who the account is. */
@@ -107,9 +109,18 @@ export const JOINED = 'pixelreel-joined';
 
 /**
  * The number from the email in what was typed or pasted: its digits alone, six at most. The box took six letters of whatever was
- * pasted, so a space in front cost the number its last digit, and it was called wrong (fresh eyes 8, 23 Dec 2026).
+ * pasted, so a space in front cost the number its last digit, and it was called wrong (fresh eyes 8, 23 Dec 2026). A digit is one in
+ * any script: typed on an Arabic, Persian or Hindi keyboard, each went as it was typed, with no word why (24 Dec 2026).
  */
-export const numberIn = (words) => String(words).replace(/\D/g, '').slice(0, 6);
+export const numberIn = (words) => (String(words).match(/\p{Nd}/gu) ?? []).map(digitOf).join('').slice(0, 6);
+
+/** Which of 0 to 9 a digit of any script is: each script's ten are in order and side by side, so it is how many come straight before it, less any whole tens. */
+function digitOf(digit) {
+  let before = 0;
+  while (/\p{Nd}/u.test(String.fromCodePoint(digit.codePointAt(0) - before - 1))) before += 1;
+  return before % 10;
+}
+
 export function sayJoined(id, tab = tabStorage()) {
   try { tab.setItem(JOINED, id); } catch { /* not said */ }
 }
@@ -120,9 +131,9 @@ export const ACCOUNT_FULL_SAYS = { day: 'That is all your new reels for today.',
 /** The way to the plans, in words, where more may be paid for. */
 export const PLANS_SAYS = 'Get more now';
 
-/** After what `says` says to somebody whose account's new reels are all made, the way to more, where there is a till (`data-till`, accountPanelHtml in service/site.mjs). A link and no more: nothing opens by itself, as an emergency may be said over the box. */
+/** After what `says` says to somebody whose account's new reels are all made, the way to more, where there is a till (`data-till`, accountPanelHtml in service/site.mjs) and more to be had (markLeft). A link and no more: nothing opens by itself, as an emergency may be said over the box. */
 export function sayPlans(says, doc = globalThis.document) {
-  if (doc.getElementById('account')?.dataset.till === undefined) return;
+  if (doc.getElementById('account')?.dataset.till === undefined || doc.documentElement.dataset.nomore) return;
   says.append(' ', Object.assign(doc.createElement('a'), { className: 'mynotes-ready', textContent: PLANS_SAYS, href: '/plans' }));
 }
 
@@ -146,7 +157,10 @@ export const ACCOUNT_SEEN = 'pixelreel-account';
  * What the account page says once signing out, or closing the account, is done. It stays to say it, with the way to sign
  * in under it: the panel these were in closed without a word, and nobody could tell whether their address had gone (access hunt F4, 18 Dec 2026).
  */
-export const OUT_SAYS = { out: 'Signed out.', reels: 'Signed out. Your reels are with your account.', close: 'Account closed. Your email address is deleted.' };
+export const OUT_SAYS = { out: 'Signed out, here and on your other devices.', reels: 'Signed out, here and on your other devices. Your reels are with your account.', close: 'Account closed. Your email address is deleted.' };
+
+/** What a device says that was signed out as its owner signed out on another: `box`, once, where what they had typed was, and `out` where they come to look for their reels. */
+export const ELSEWHERE_SAYS = { box: 'You signed out on another device. Sign in to see your reels.', out: 'You signed out on another device.' };
 
 /**
  * Where this tab keeps a sign-in under way (sessionStorage): { to, code, at, open }, the address an email went to, the
@@ -154,9 +168,6 @@ export const OUT_SAYS = { out: 'Signed out.', reels: 'Signed out. Your reels are
  * reload lost both: the number had nowhere to be typed, and asking again only said "Sent already" (tabs hunt F3, 18 Dec 2026).
  */
 export const SIGN_IN_KEPT = 'pixelreel-sign-in';
-
-/** How long a sign-in under way is kept: as long as its email works (SIGN_IN_MS in service/accounts.mjs). */
-export const SIGN_IN_KEEP_MS = 30 * 60_000;
 
 /**
  * What Close account is answered with where the browser is not signed in (signed out in another tab, or on another device):
@@ -549,7 +560,14 @@ export function startDoor() {
     root.dataset.account = signedIn ? 'in' : 'out';
     name();
     if (!signedIn) showLeft({ signedIn });
-    try { localStorage.setItem(ACCOUNT_SEEN, signedIn ? 'in' : 'out'); } catch { /* shown on this page all the same */ }
+    try { localStorage.setItem(ACCOUNT_SEEN, signedIn ? 'in' : 'out'); if (signedIn) localStorage.removeItem(OUT_ELSEWHERE); } catch { /* shown on this page all the same */ }
+  };
+  // why this device is signed out, where somebody comes to look for their reels: a phone let go of all of them as its owner signed out of a
+  // library's computer, and nothing said why (24 Dec 2026)
+  const sayElsewhere = (elsewhere) => {
+    for (const el of document.querySelectorAll('[data-out-says]')) el.textContent = elsewhere ? ELSEWHERE_SAYS.out : el.dataset.outSays;
+    for (const el of document.querySelectorAll('[data-out-why]')) el.hidden = !elsewhere;
+    for (const el of document.querySelectorAll('[data-out-keep]')) el.hidden = elsewhere;
   };
   // each is written as a link to the account's page, and is one once signed in: until then it opens the panel, and says so. The
   // bar's opens the menu under it then (startPerson, menu.js)
@@ -558,6 +576,7 @@ export function startDoor() {
     for (const key of openers.filter((one) => one.href && one !== person?.key)) for (const [what, how] of [['role', 'button'], ['aria-haspopup', 'dialog']]) if (root.dataset.account === 'in') key.removeAttribute(what); else key.setAttribute(what, how);
   };
   const seen = () => { try { return localStorage.getItem(ACCOUNT_SEEN); } catch { return null; } };
+  try { sayElsewhere(seen() === 'out' && localStorage.getItem(OUT_ELSEWHERE) !== null); } catch { /* not said */ }
   // what it learnt: GET /account's answer, signed out where it was signed out here last, or null where it could not be asked
   const look = () => {
     const last = seen();
@@ -571,10 +590,11 @@ export function startDoor() {
     const had = hasTheirs();   // before it is asked: whoever signs in meanwhile, in another tab, keeps what they bring
     return accountNow().then(async (now) => {
       if (!now) return now;
+      bringBack(mineStorage(), now.made);   // before an account's list is put with it: it joins that
       mark(now.signedIn);
       showLeft(now);
       if (now.signedIn) together(now.of);
-      else if (had && now.signedIn === false) await theyLeft();
+      else if (had && now.signedIn === false) await theyLeft(now);
       return now;
     });
   };
@@ -582,21 +602,33 @@ export function startDoor() {
   // computer they had left signed in, and it still listed all their reels, to play and to delete (24 Dec 2026): it lets go of them as it finds out
   const hasTheirs = () => Boolean(readWith(mineStorage()).of);
   // but not under somebody part way through signing in by email, who may be the very one: what they asked for is made once they are in
-  const theyLeft = () => (hash.has('signin') || waiting() ? Promise.resolve() : import('./together.js').then((reels) => { letGo(reels, { here: false }); }, () => { /* the next page lets go of them */ }));
+  const theyLeft = async ({ elsewhere = false } = {}) => {
+    if (hash.has('signin') || waiting()) return;
+    const reels = await import('./together.js').catch(() => null);
+    if (!reels) return;   // the next page lets go of them
+    // what they saved to play with no internet stays on a phone or a tablet, or where Pixel Reel is an app, as each is somebody's own; not on a
+    // computer, which may be the very one they are signing out from afar
+    const own = deviceName(navigator) !== 'computer' || root.dataset.app === 'on';
+    letGo(reels, { here: false, elsewhere, stay: own ? await keptReels().then((all) => all.map(({ id }) => id), () => []) : [] });
+  };
   /**
    * Nobody is signed in here any more: lets go of what this device has of whoever was. What they typed and did not send goes, and the
    * reels their account has, with any copy of one kept here to play with no internet, and what became of a press of theirs, which is on
    * their account's list and not for whoever is next here. With `closing`, as they close the account here, the reels stay: they are
-   * nowhere else. `reels` is together.js, and the page is told whether it was done `here`. Gives back the ids of the reels that went.
+   * nowhere else. `reels` is together.js, and the page is told whether it was done `here`, or is known to have been done on another
+   * device (`elsewhere`); the reels `stay` are left on it. Gives back the ids of the reels that went.
    */
-  const letGo = (reels, { closing = false, here = true } = {}) => {
+  const letGo = (reels, { closing = false, here = true, elsewhere = false, stay = [] } = {}) => {
     if (step === 'in') step = null;
-    const left = reels?.endTogether({ closed: closing }) ?? [];   // first: another tab that hears of it (mark) lets go of what is still here
+    const { of } = readWith(mineStorage());
+    const left = reels?.endTogether({ closed: closing, stay }) ?? [];   // first: another tab that hears of it (mark) lets go of what is still here
     mark(false);
     forgetWords();
     if (!closing) writePresses([]);
-    for (const id of left) forgetReel(id).catch(() => {});
-    dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: false, here } }));
+    letGoOf(left, of, { storage: mineStorage() }).catch(() => {});
+    if (elsewhere) { try { localStorage.setItem(OUT_ELSEWHERE, 'yes'); } catch { /* said on this page all the same */ } }
+    sayElsewhere(elsewhere);
+    dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: false, here, ...(elsewhere ? { elsewhere } : {}) } }));
     return left;
   };
   // their reels are kept with their account too, on every device: brought in only for somebody signed in (together.js)
@@ -628,6 +660,11 @@ export function startDoor() {
   // and said to the page, as signing in here is (signedIn), for what it was in the middle of; `here`, as it was in this tab, and not
   // heard of from another
   const first = look();
+  // the keys to what is made here are kept in the service's cookie too, as they are now and whenever the list changes, one after another
+  let keeping = first;
+  const keysToo = () => { keeping = keeping.then(() => keepKeys(mineStorage())); };
+  keysToo();
+  document.addEventListener(MINE_KEPT, keysToo);
   first.then((now) => { if (now?.signedIn && (arrived || before !== 'in')) dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: true, here: arrived } })); });
   // to a company, and back to this page, at the box on the home page, with the box ticked or not
   const companyKeys = [...document.querySelectorAll('a[data-way]')];   // in the panel, and beside a reel (askHtml, service/joining.mjs)
@@ -753,7 +790,7 @@ export function startDoor() {
       // no room for it today: the company's button is there to press, with nothing under it that cannot work
       const instead = sent.answer.instead && $(`account-${sent.answer.instead}`);
       if (instead) { says.textContent = sent.answer.error; show('company'); instead.focus(); return; }
-      // sent a moment ago (sent: "Sent already. Wait a minute."): its number is asked for all the same
+      // sent a moment ago (sent: "Sent already. Wait a minute."), or as many as may be, the last still good: its number is asked for all the same
       if (!sent.ok && !sent.answer.sent) {
         addressSays.textContent = sent.answer.error || ROBOT_SAYS.check;
         questioned = sent.answer.meant ? address.value : null;
@@ -821,7 +858,8 @@ export function startDoor() {
     const gone = done?.status === 401 && done.answer.signedIn === false;
     if (!done?.ok && !gone) return { out: false, said: notDoneSays(done ? 'failed' : navigator.onLine === false ? 'offline' : 'unreached', { closing }) };
     const left = letGo(reels, { closing: closing && !gone });
-    return { out: true, said: gone ? done.answer.error || CLOSE_NOT_IN_SAYS : OUT_SAYS[closing ? 'close' : left.length ? 'reels' : 'out'] };
+    const ended = closing && !gone && done.answer.ended, closed = ended && await import('./till.js').then(({ closedSays }) => closedSays(ended), () => null);
+    return { out: true, said: gone ? done.answer.error || CLOSE_NOT_IN_SAYS : closed || OUT_SAYS[closing ? 'close' : left.length ? 'reels' : 'out'] };
   };
   dialog.addEventListener('close', () => {
     if (waiting()) keep({ open: false });   // closed: a reload leaves it closed, and opening it again comes back to the step

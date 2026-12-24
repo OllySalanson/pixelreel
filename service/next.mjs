@@ -134,7 +134,7 @@ const EACH = 6;
 
 const OFFERED = [...TRY_ONE, ...TRY_MORE];
 /** `asked` as one question is told from another by every word of it: only its capitals, its spaces, its kind of apostrophe and the marks at its end are nothing. */
-const asWritten = (asked) => asked.toLowerCase().replaceAll('\u2019', "'").replace(/\s+/g, ' ').trim().replace(/[?!. ]{1,9}$/, '');
+export const asWritten = (asked) => asked.toLowerCase().replaceAll('\u2019', "'").replace(/\s+/g, ' ').trim().replace(/[?!. ]{1,9}$/, '');
 const LISTED = new Set([...OFFERED, ...TRY_KEPT].map(asWritten));
 /** Longer than this is none of them, and is not looked at. */
 const LISTED_MOST = 200;
@@ -175,7 +175,14 @@ export const isOurs = (asked) => asked.length <= LISTED_MOST && LISTED.has(asWri
  * child's own words had thirty-six cartoon faces under them, and a bow at the end (24 Dec 2026). So a reel is quiet, unless it is known to be light,
  * and Claude's word that it is ordinary is not enough (moment.mjs). Its page says so to anybody with the link, and tells them nothing else of what was typed.
  */
-export async function isPlayful(reels, id, status) {
+export const isPlayful = (reels, id, status) => isOurOwn(reels, id, status);
+
+/**
+ * Whether reel `id` is one of the site's own questions, word for word, and unchanged since. Only then is it called by its name outside its page,
+ * where anybody may read it with nobody's leave: a phone's lock screen, the browser's tabs and history, a file saved. A child who asked about
+ * their uncle put the phone down, and its lock screen said "When someone keeps coming into your room" (24 Dec 2026). Every other is "Pixel Reel" there.
+ */
+export async function isOurOwn(reels, id, status) {
   if (status.changed || reels.private.has(id)) return false;
   return status.from?.what === 'question' && !status.follows && isOurs((await reels.notesOf(id)).join('\n'));
 }

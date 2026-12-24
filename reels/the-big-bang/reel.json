@@ -4,7 +4,7 @@
  "transition": "dissolve",
  "scenes": [
   {
-   "title": "Scene 1",
+   "title": "Right here",
    "caption": "It happened right where you're sitting.",
    "say": "The Big Bang happened right where you're sitting. And on the Moon. And everywhere else there is.",
    "picture": {
@@ -92,7 +92,7 @@
    }
   },
   {
-   "title": "Scene 2",
+   "title": "Not a firework",
    "caption": "Not a firework, going off in one spot.",
    "say": "Most of us picture a firework. One spot in the dark, and everything flying out of it. It wasn't like that.",
    "picture": {
@@ -176,7 +176,7 @@
    }
   },
   {
-   "title": "Scene 3",
+   "title": "Raisin dough",
    "caption": "The dough swells, and the raisins drift apart.",
    "say": "Picture dough, full of raisins. No tin and no crust, just dough, on and on, whichever way you look. Now it rises. The raisins aren't crawling anywhere. The dough between them swells, and they drift apart.",
    "picture": {
@@ -300,7 +300,7 @@
    }
   },
   {
-   "title": "Scene 4",
+   "title": "Be a raisin",
    "caption": "Every raisin thinks it's the middle.",
    "say": "Now be a raisin. Every other raisin is moving away from you, the far ones fastest. You'd swear you were the middle. So would every other raisin.",
    "picture": {
@@ -392,7 +392,7 @@
    }
   },
   {
-   "title": "Scene 5",
+   "title": "Now the real thing",
    "caption": "Galaxies are the raisins. Space is the dough.",
    "say": "Swap the raisins for galaxies, and the dough for space. That's us. The galaxies aren't flying out from anywhere. Space itself is swelling, and it carries them apart.",
    "picture": {
@@ -513,7 +513,7 @@
    }
   },
   {
-   "title": "Scene 6",
+   "title": "Run it backwards",
    "caption": "Run it back: packed tight and hot, everywhere.",
    "say": "Now run it backwards, slowly. The gaps close up, here and everywhere at once. But there's no one spot they rush to. However far we look, and whichever way, it was packed just as tight, and just as hot. That was the Big Bang.",
    "picture": {
@@ -661,7 +661,7 @@
    }
   },
   {
-   "title": "Scene 7",
+   "title": "On an old telly",
    "caption": "A little of that fuzz was the Big Bang's glow.",
    "say": "Its afterglow still reaches us, from every side of the sky, because it happened everywhere. On an old telly, a little of the fuzz between channels was the glow of the Big Bang.",
    "picture": {

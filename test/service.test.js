@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { request } from 'node:http';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -1917,6 +1918,7 @@ describe('the service over HTTP', async () => {
       assert.ok(t.name.length <= 64);
     }
     assert.equal(tools.find((t) => t.name === 'delete_reel').annotations.destructiveHint, true);
+    assert.match(tools.find((t) => t.name === 'delete_reel').description, /only in the chat where the reel was made, and it can be deleted there\./, 'a Claude with no key never calls it, so it says where to go before it is called');
     const guide = words(await client.callTool({ name: 'reel_format', arguments: {} }));
     assert.match(guide, /Icons, by what they are about:\n- Paperwork and money: letter, document, money, card, bank/);
     for (const name of ICON_NAMES) assert.match(guide, new RegExp(`[ ,]${name}[,.]`), `the guide offers ${name}`);
@@ -2022,8 +2024,10 @@ describe('the service over HTTP', async () => {
     assert.deepEqual(limitProblems(reelFromData(timetable), timetable), [], 'and a reel with one is within the limits here');
   });
 
-  it('makes a reel, shows it, makes its video and deletes it', async () => {
+  it('makes a reel, shows it, makes its video and deletes it', async (t) => {
     const client = await connect();
+    reels.momentOf = async () => 'ordinary';   // nobody's trouble, so its link is drawn with its own name and picture (mayName, moment.mjs)
+    t.after(() => { reels.momentOf = null; });
     const made = await client.callTool({ name: 'make_reel', arguments: tea });
     assert.equal(made.isError, undefined);
     const { id, watch } = made.structuredContent;
@@ -2046,7 +2050,7 @@ describe('the service over HTTP', async () => {
     assert.equal(page.status, 200);
     assert.equal(page.headers.get('content-security-policy'), SITE_POLICY, "a reel's page loads only the service's own files");
     assert.equal(page.headers.get('cache-control'), 'no-store');
-    assert.match(html, /<title>Tea - Pixel Reel<\/title>/);
+    assert.match(html, /<title>Pixel Reel<\/title>/);
     assert.match(html, new RegExp(`<div class="wrap watch-in" id="watch" data-watch="${id}" data-state="ready" data-here="off" data-mic="off">`), 'the player on the page asks the service for this reel, and the page says it is made, so it keeps no room for the words of one still being made');
     assert.match(waitingHtml, /id="watch" data-watch="[A-Za-z0-9_-]{22}" data-state="(writing|queued|recording)"/, 'which one still being made does');
     assert.match(html, new RegExp(`<meta property="og:image" content="https://reels\\.example/r/${id}/card\\.png">`), 'a link sent in a message shows the reel\'s own picture');
@@ -2081,7 +2085,7 @@ describe('the service over HTTP', async () => {
     for (const wrong of [undefined, '', 'x'.repeat(32)]) {
       const refused = await client.callTool({ name: 'delete_reel', arguments: { id, key: wrong } });
       assert.equal(refused.isError, true);
-      assert.match(words(refused), /^Only whoever made "Tea" can delete it, with the key make_reel gave them, and that is not it\.$/);
+      assert.match(words(refused), /^Only whoever made "Tea" can delete it, with the key make_reel gave them, and that is not it\. It has not been deleted\. The key is only in the chat where the reel was made, .* Your reels .* hello@pixelreel\.pro\.$/);
     }
     assert.equal((await fetch(`${local}/r/${id}`)).status, 200, 'and it is still there');
     assert.match(words(await client.callTool({ name: 'delete_reel', arguments: { id, key } })), /^Deleted\./);
@@ -2181,6 +2185,7 @@ describe('the service over HTTP', async () => {
     assert.equal(got.structuredContent.reel.scenes.length, JSON.parse(readFileSync(new URL('../reels/volcano/reel.json', import.meta.url), 'utf8')).scenes.length);
     const made = await client.callTool({ name: 'make_reel', arguments: got.structuredContent.reel });
     assert.equal(made.isError, undefined, 'and they make a reel as they are');
+    assert.equal((await client.callTool({ name: 'get_reel', arguments: { id: '(https://reels.example/watch/volcano).' } })).structuredContent.example, 'volcano', 'as it stands in a sentence');
     assert.equal((await client.callTool({ name: 'get_reel', arguments: { id: 'https://reels.example/watch/nothing-here' } })).isError, true, 'a page that is not an example is no reel');
     const video = await client.callTool({ name: 'get_reel_video', arguments: { id: 'https://reels.example/watch/volcano' } });
     assert.equal(video.isError, true);
@@ -2200,6 +2205,22 @@ describe('the service over HTTP', async () => {
     await client.close();
   });
 
+  it('makes no more for one caller than its limit, however they are asked for: thirty at one moment were all made (24 Dec 2026)', async () => {
+    const mine = new Reels({ store: freshStore(), record: fakeRecord, video: fakeVideo, picture: fakePicture, maxQueue: 100 }), limit = new RateLimit({ perHour: 10, perDay: 300 });
+    const other = createService({ reels: mine, baseUrl: 'https://reels.example', limits: { reels: limit, videos: new RateLimit({ perHour: 10, perDay: 300 }) } });
+    await new Promise((ok) => other.listen(0, '127.0.0.1', ok));
+    try {
+      const ask = async (scenes, i) => { const res = await fetch(`http://127.0.0.1:${other.address().port}/mcp`, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' }, body: JSON.stringify({ jsonrpc: '2.0', id: i, method: 'tools/call', params: { name: 'make_reel', arguments: { ...tea, title: `Tea ${i}`, scenes } } }) }); return !(await res.text()).includes('"isError":true'); };
+      assert.deepEqual(await Promise.all([1, 2, 3].map((i) => ask([], i))), [false, false, false], 'one sent back to be fixed does not count');
+      const made = await Promise.all(Array.from({ length: 30 }, (_, i) => ask(tea.scenes, i)));
+      assert.equal(made.filter(Boolean).length, 10);
+      await mine.idle();
+    } finally {
+      other.close();
+      other.closeAllConnections();
+    }
+  });
+
   it('lets Claude change a reel it made, keeping the lines it leaves alone', async () => {
     const mine = new Reels({ store: freshStore(), record: thriftyRecord(), video: fakeVideo, picture: fakePicture });
     const other = createService({ reels: mine, baseUrl: 'https://reels.example' });
@@ -2216,11 +2237,25 @@ describe('the service over HTTP', async () => {
       const second = await client.callTool({ name: 'make_reel', arguments: { ...tea, title: 'Tea, again', improves: first.structuredContent.id } });
       assert.equal(second.isError, undefined, 'improves is not taken for part of the reel');
       assert.equal(second.structuredContent.kept, 2);
-      assert.match(words(second), /\n2 of its lines keep their recordings from the earlier reel, so it will be ready sooner\. The earlier reel is still at its own link: delete_reel removes it/);
+      assert.match(words(second), /\n2 of its lines keep their recordings from the earlier reel, so it will be ready sooner\.\nThe earlier reel, "Tea", is still at its own link, https:\/\/reels\.example\/r\/[\w-]{22}\. delete_reel removes it/);
       await mine.idle();
       assert.equal((await mine.reel(second.structuredContent.id)).improves, undefined, 'and is not kept in it');
       assert.doesNotMatch(words(await client.callTool({ name: 'get_reel', arguments: { id: second.structuredContent.id } })), /keep their recordings/, 'once it is ready there is no more to say about it');
+      // every line of it said another way: a private letter's first reel was still up when Claude said the letter's reel was gone (24 Dec 2026)
+      const simpler = await client.callTool({ name: 'make_reel', arguments: { ...tea, scenes: tea.scenes.map((scene) => ({ ...scene, say: `Now, ${scene.say}` })), improves: `https://reels.example/r/${first.structuredContent.id}.` } });
+      assert.equal(simpler.structuredContent.kept, undefined);
+      assert.match(words(simpler), /\nThe earlier reel, "Tea", is still at its own link/);
+      assert.equal(JSON.stringify({ ...simpler.structuredContent, message: '' }).includes(first.structuredContent.id), false);
+      await mine.idle();
+      // and it is said again as that one is deleted, to whoever has its key and nobody else, until the first has gone too
+      const link = await client.callTool({ name: 'get_reel', arguments: { id: simpler.structuredContent.id } }), page = await (await fetch(`http://127.0.0.1:${other.address().port}/r/${simpler.structuredContent.id}/play.json`)).text();
+      for (const told of [JSON.stringify(link), page]) assert.equal(told.includes(first.structuredContent.id), false, 'a link never tells which reel it was made from');
+      const gone = async ({ id, key }) => words(await client.callTool({ name: 'delete_reel', arguments: { id, key } }));
+      assert.match(await gone(simpler.structuredContent), new RegExp(`^Deleted\\. .*\\nThe earlier reel, "Tea", is still at its own link, https://reels\\.example/r/${first.structuredContent.id}\\.`));
+      assert.match(await gone(first.structuredContent), /no longer work\.$/);
+      assert.match(await gone(second.structuredContent), /no longer work\.$/, 'the first has gone, so there is nothing more to say');
       const lost = await client.callTool({ name: 'make_reel', arguments: { ...tea, improves: 'no-such-reel' } });
+      assert.doesNotMatch(words(lost), /The earlier reel/);
       assert.equal(lost.isError, undefined, 'an earlier reel that has gone does not stop the new one');
       assert.equal(lost.structuredContent.kept, undefined);
       await mine.idle();
@@ -2318,6 +2353,8 @@ describe('the service over HTTP', async () => {
     for (const given of [id, `https://reels.example/r/${id}`, `  https://pixelreel.pro/r/${id}/video.mp4 `, `http://localhost:8787/r/${id}?x=1`, `/r/${id}#top`]) {
       assert.equal(reelId(given), id, given);
     }
+    // as it stands in a sentence: a reel that was there "may have been deleted" (24 Dec 2026)
+    for (const given of [`https://reels.example/r/${id}.`, `(https://reels.example/r/${id})`, `<https://reels.example/r/${id}>`, `"https://reels.example/r/${id}",`, `${id}.`]) assert.equal(reelId(given), id, given);
     assert.equal(reelId(`https://reels.example/r/${id}x`), `https://reels.example/r/${id}x`, 'something that only looks like a link is left as it is, to be found not to be a reel');
     assert.equal(reelId(undefined), '');
 
@@ -2749,7 +2786,7 @@ describe('the service over HTTP', async () => {
     await reels.idle();
     const html = await (await fetch(`${local}/r/${id}`)).text();
     assert.match(html, /<h1 class="sr-only" id="watch-title">Tea &amp; &lt;b&gt;cake&lt;\/b&gt; &quot;now&quot;<\/h1>/);
-    assert.match(html, /<title>Tea &amp; &lt;b&gt;cake&lt;\/b&gt; &quot;now&quot; - Pixel Reel<\/title>/);
+    assert.match(html, /<title>Pixel Reel<\/title>/);   // and none of it in the tab or the history, whatever it is
     assert.doesNotMatch(html, /<b>cake/);
   });
 
@@ -2788,6 +2825,11 @@ describe('the service over HTTP', async () => {
     }
     const sent = await fetch(`${local}/Claude`, { redirect: 'manual' });
     assert.deepEqual([sent.headers.get('cache-control'), sent.headers.get('x-robots-tag')], ['no-store', 'noindex, nofollow'], 'the answer is not kept, or listed');
+    // and one joined up with a slash too many, which was read as another site's address: "//" was an error, and "//how" the home page
+    for (const [typed, meant] of [['//', '/'], ['//how', '/how'], [`//r/${id}?from=a-letter`, `/r/${id}?from=a-letter`], ['///claude', '/claude'], ['//elsewhere.example', '/elsewhere.example'], ['/\\\\elsewhere.example', '/elsewhere.example']]) {
+      const sent = await new Promise((done, failed) => { request({ host: '127.0.0.1', port: new URL(local).port, path: typed }, (res) => { res.resume(); done([res.statusCode, res.headers.location]); }).on('error', failed).end(); });
+      assert.deepEqual(sent, [302, meant], `${typed}: and only ever to this site`);
+    }
     // nothing is guessed at: these are still not there
     for (const path of ['/claud', '/claude/x', '/added', '/watch/nope/', `/r/${id}x`, `/r/${id}/play.json.`]) assert.equal((await to(path))[0], 404, path);
     // a link the right shape for a reel that is not there is tidied all the same, and then says so

@@ -6,13 +6,16 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, beforeEach, describe, it } from 'node:test';
 import { reelFromData } from '../src/format.js';
-import { LATE_MS, lineOf, meantBy, pressedIn, sceneWith, sendLine, wordAt, wordsOf } from '../site/js/line.js';
+import { BACK_SAYS, DONE_SAYS, LATE_MS, LOST_SAYS, lineOf, meantBy, pressedIn, sceneWith, sendLine, startLines, wordAt, wordsOf } from '../site/js/line.js';
+import { TAB_WORDS_AT } from '../site/js/unsent.js';
 import { captionOf, createLineCheck, NOT_NOW, TURNED_AWAY } from '../service/line.mjs';
 import { RateLimit } from '../service/limits.mjs';
 import { Reels } from '../service/reels.mjs';
+import { Saved } from '../service/saved.mjs';
 import { createService } from '../service/server.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { leftBehind, swapped, swapsIn, tidyLine, withLine } from '../src/line.js';
+import { onPage } from './small-page.js';
 
 const CAFE = {
   format: 'pixelreel/1', title: 'Your first morning',
@@ -188,7 +191,11 @@ describe('a line of a reel changed by whoever made it', () => {
     assert.equal(Buffer.from(await res.arrayBuffer()).toString(), `ID3 ${MONDAY}`);
   });
 
-  it('has its video and its picture for a link made again, with the new line', async () => {
+  it('has its video and its picture for a link made again, with the new line', async (t) => {
+    const shown = async (id) => (await (await fetch(`${local}/r/${id}`)).text()).match(/<meta property="og:image" content="([^"]+)"/)[1];
+    assert.equal(await shown((await made()).id), 'https://reels.example/site/art/reel-card.png', 'one nobody has judged is shown before it is opened as Pixel Reel\'s own (mayName, moment.mjs)');
+    reels.momentOf = async () => 'ordinary';   // nobody's trouble
+    t.after(() => { reels.momentOf = null; });
     const { id, key } = await made();
     await reels.card(id);
     assert.equal((await play(id)).video, `https://reels.example/r/${id}/video.mp4`);
@@ -197,8 +204,7 @@ describe('a line of a reel changed by whoever made it', () => {
     assert.equal(videos.length, 1);
     assert.equal(videos[0].scenes[1].say, TUESDAY);
     assert.equal((await play(id)).video, `https://reels.example/r/${id}/video.mp4?changed=1`, 'at another address, as a phone keeps what it had at the old one');
-    const page = await (await fetch(`${local}/r/${id}`)).text();
-    assert.match(page, new RegExp(`/r/${id}/card\\.png\\?changed=1"`));
+    assert.equal(await shown(id), `https://reels.example/r/${id}/card.png?changed=1`);
     assert.equal((await fetch(`${local}/r/${id}/video.mp4?changed=1`)).status, 200);
   });
 
@@ -237,6 +243,52 @@ describe('a line of a reel changed by whoever made it', () => {
     const now = await play(id);
     assert.deepEqual(now.reel, was.reel);
     assert.deepEqual(now.clips.find((c) => c.text === MONDAY), was.clips.find((c) => c.text === MONDAY));
+  });
+
+  // a line that stops in places: the change got there, and its answer was lost on the way back (24 Dec 2026)
+  it('is done, not refused, where it is asked for again because its answer never came', async () => {
+    const { id, key } = await made(), body = { scene: 2, say: TUESDAY, was: MONDAY };
+    const first = await (await change(id, key, body)).json(), again = await change(id, key, body);
+    assert.equal(again.status, 200);
+    assert.deepEqual(await again.json(), first, 'the same reel, as it is now');
+    assert.equal(spoken.length, 1, 'read once');
+    assert.equal((await play(id)).changed, 1);
+    assert.equal((await change(id, key, { ...body, say: 'We shut on Friday.' })).status, 409, 'and any other line is still refused, where theirs is not what it says');
+  });
+
+  // Undo went as the page was opened again, though the privacy page says the line can be put back (24 Dec 2026)
+  it('is told to whoever made it as it was, whenever they come back, and to nobody else', async () => {
+    const { id, key } = await made(), theirs = async () => (await fetch(`${local}/r/${id}/play.json`, { headers: { 'x-reel-key': key } })).json();
+    assert.equal((await theirs()).were, undefined);
+    await change(id, key, { scene: 2, say: TUESDAY, was: MONDAY });
+    await change(id, key, { scene: 2, say: 'We clean the fridge every Friday.', was: TUESDAY });
+    assert.deepEqual((await theirs()).were, { 2: MONDAY }, 'as it was made, not as it was a moment ago');
+    assert.equal((await play(id)).were, undefined, 'whoever has only the link hears nothing of it');
+    assert.equal((await (await fetch(`${local}/r/${id}/play.json`, { headers: { 'x-reel-key': 'another' } })).json()).were, undefined);
+    await change(id, key, { scene: 2, say: MONDAY, was: 'We clean the fridge every Friday.' });
+    assert.deepEqual((await theirs()).were, {}, 'nothing left to put back');
+    // however often it is changed: only so many of its old lines are kept
+    let was = MONDAY;
+    for (let i = 0; i < 65; i += 1) { const say = `We clean fridge number ${i} every Friday.`; await reels.change(id, { scene: 2, say, was }); was = say; }
+    assert.deepEqual((await theirs()).were, { 2: MONDAY });
+  });
+
+  it('is what it was checked on again, and teaches what it did, once every line of it is back, and not before', async () => {
+    const { id } = await reels.begin('Your reel', { notes: ['when is it'] }), checked = { on: '2026-12-12', from: [{ site: 'nhs.uk', url: 'https://nhs.uk/x' }] };
+    await reels.write(id, { ...CAFE, checked, taught: 'The fridge, every Monday.' });
+    await reels.idle();
+    const was = await play(id), [one, , three] = was.reel.scenes.map(({ say }) => say), go = (scene, say, before) => reels.change(id, { scene, say, was: before });
+    const answer = await go(2, TUESDAY, MONDAY);
+    assert.deepEqual([answer.taught, answer.checked], [(await play(id)).taught, null], 'its page is told what its end says now');
+    assert.match(answer.taught, /Tuesday/);
+    await go(1, 'Hello to the cafe.', one);
+    await go(2, MONDAY, TUESDAY);
+    assert.equal((await play(id)).checked, undefined, 'one line is still theirs');
+    const back = await go(1, one, 'Hello to the cafe.'), now = await play(id);
+    assert.deepEqual([back.checked, now.checked, now.taught], [was.checked, was.checked, was.taught]);
+    assert.deepEqual(now.reel, was.reel, 'to the letter, its last words too');
+    await go(3, 'Ask somebody else.', three);
+    assert.equal((await play(id)).checked, undefined, 'and gone again with the next');
   });
 
   it('never says a line that was turned away, or could not be read for harm', async () => {
@@ -334,6 +386,64 @@ describe('a line of a reel changed by whoever made it', () => {
     assert.equal(await reels.lendVideo(id), null);
   });
 
+  // 24 Dec 2026: a copy kept to share was made before its video was, and given the video once it was drawn, with the line its maker had
+  // changed meanwhile: whoever asked the same question had the words as they were on the page, and somebody else's own in the video
+  for (const [when, order] of [['before its video is drawn', 'queued'], ['while its video is drawn', 'drawing'], ['once its video is drawn, and not yet put with the copy', 'drawn']]) {
+    it(`gives a copy kept of it before no video with the line changed, ${when}`, async () => {
+      const holds = [], drawn = [], hold = () => new Promise((ok) => { holds.push(ok); }), until = async (is) => { while (!(await is())) await new Promise((ok) => { setTimeout(ok, 5); }); };
+      let held = true;
+      const its = new Reels({ store, record, picture: async () => Buffer.from('png'), lines: async () => ({ ok: true, kind: '', mend: {} }), log: () => {}, videoAfterVoice: true,
+        video: async (at, out) => { const says = readFileSync(join(at, 'reel.json'), 'utf8'); drawn.push(says); if (held) await hold(); writeFileSync(out, says); } });
+      if (order === 'queued') { await its.create({ ...CAFE, title: 'The one before it' }); await until(() => holds.length); }   // it keeps the one place a video is drawn at
+      const { id } = await its.create(CAFE, { owned: true });
+      await until(async () => (await its.status(id)).state === 'ready' && (order === 'queued' || drawn.length));
+      const key = `share-${order}`, from = `saved/${key}/1`, entry = { key, at: '1', question: 'when is the fridge cleaned', ...await its.lend(id, from) };
+      await store.put(`saved/${key}/entry.json`, JSON.stringify(entry));
+      const saved = new Saved({ reels: its }), added = order === 'drawn' ? null : saved.addVideo(id, entry);   // it waits for the video, as the service does
+      const go = () => { held = false; for (const ok of holds.splice(0)) ok(); };
+      if (order === 'drawn') { go(); await its.idle(); }
+      await its.change(id, { scene: 2, say: TUESDAY, was: MONDAY });
+      go();
+      await its.idle();
+      await (added ?? saved.addVideo(id, entry));
+      assert.match(String(await its.file(id, 'video.mp4')), /every Tuesday/, 'their own video says it');
+      assert.equal(await store.get(`${from}/video.mp4`), null, 'the copy is given none');
+      const other = await its.adopt(from, entry);
+      await its.idle();
+      const theirs = String(await its.file(other.id, 'video.mp4'));
+      assert.match(theirs, /every Monday/, 'whoever asks the same has one of their own, of the words as they were');
+      assert.doesNotMatch(theirs, /Tuesday/);
+    });
+  }
+
+  // the new line is in reel.json before the status says any was changed, and whatever copied the reel between the two had it (24 Dec 2026)
+  it('is given to nobody in the moment it is being changed, by any way a reel is copied to somebody else', async () => {
+    const { id, key } = await made();
+    const nobody = async () => {
+      assert.equal(await reels.lend(id, 'kept/one'), null, 'not into a copy that is kept');
+      assert.deepEqual(await store.list('kept/one'), [], 'and nothing of it is left there');
+      assert.equal(await reels.lendVideo(id), null);
+      const beside = await reels.begin('What the fridge is', { beside: id });
+      assert.equal(await reels.took(beside.id, id), null, 'nor to one asked for beside it');
+      assert.equal(await reels.asKept(beside.id, `reels/${id}`), false, 'nor with its voice');
+      assert.equal(await store.get(`reels/${beside.id}/reel.json`), null);
+      await reels.remove(beside.id);
+    };
+    const put = store.put.bind(store), done = new Promise((ok, no) => {
+      store.put = async (at, bytes) => {
+        if (at === `reels/${id}/status.json` && JSON.parse(bytes).changed) {
+          store.put = put;
+          assert.match(String(await store.get(`reels/${id}/reel.json`)), /every Tuesday/, 'the new line is there to be copied');
+          await nobody().then(ok, no);
+        }
+        return put(at, bytes);
+      };
+    });
+    assert.equal((await change(id, key, { scene: 2, say: TUESDAY, was: MONDAY })).status, 200);
+    await done;
+    await nobody();
+  });
+
   it('goes whole when the reel is deleted, the line it was too', async () => {
     const { id, key } = await made();
     await change(id, key, { scene: 2, say: TUESDAY, was: MONDAY });
@@ -423,6 +533,101 @@ describe('the page a line is changed on', () => {
   });
 });
 
+// 24 Dec 2026: whoever changed a line and came back to it had no Undo, a phone that dropped the page lost what was half typed, and one who used
+// the keyboard, or listened, was left with nothing. The page as it is sent, with a player that only goes where it is told
+describe('the page a line is changed on, as somebody uses it', () => {
+  const ID = 'abcdefghijklmnopqrstuv', wait = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
+  const says = (say) => ({ ...CAFE, scenes: CAFE.scenes.map((scene, i) => (i === 1 ? { ...scene, say, caption: say } : scene)) });
+  /** The cafe reel open at its second scene, `were` and `session` as the service and the tab have them; `answer` answers what the page asks. */
+  const open = ({ raw = CAFE, were, session = {}, started = true, intro = false, answer = () => { throw new TypeError('no signal'); } }, work) => onPage('<html><body><main><div class="reel"><div class="reel-screen"></div><div class="reel-cap"><div class="reel-words"></div></div></div></main></body></html>',
+    { address: `/r/${ID}`, session, answer }, async (page) => {
+      const { document } = page, make = document.createElement, root = document.querySelector('.reel'), told = [];
+      const part = (tag) => Object.assign(make(tag), { setSelectionRange() {}, dispatchEvent() { return true; } });
+      Object.assign(document, { createElement: part, createElementNS: (_, tag) => part(tag) });
+      const state = { index: 1, started, ended: false, playing: false };
+      const player = {
+        root, words: document.querySelector('.reel-words'), intro, show: { plays: false }, player: { state, elapsedMs: 5000, goTo(at) { state.index = at; } },
+        lock() {}, unlock() {}, pause() {}, fitScreen() {}, tryScene() {}, hearScene() {}, takeScenes() {}
+      };
+      root.dispatchEvent = () => true;
+      startLines({ player, id: ID, key: 'the key', raw, were, local: (clips) => clips, onChange: (now) => told.push(now) });
+      const box = () => document.querySelector('.line-box'), type = async (words) => { box().value = words; await box().tell('input'); };
+      await work({ ...page, box, type, told, state, undo: document.querySelector('.reel-putback'), into: document.querySelector('.reel-change'), says: document.querySelector('.reel-change-says'),
+        form: () => document.querySelector('.line-form'), wrong: () => document.querySelector('.line-says').textContent });
+    });
+  const answers = (reel, more = {}) => new Response(JSON.stringify({ reel, clips: [], changed: 1, scene: 2, taught: null, checked: null, ...more }));
+
+  it('has Undo where a line was changed on a visit before, and puts it back', async () => {
+    // a key turned off lets go of the keyboard, as browsers have it
+    const answer = () => { Object.assign(globalThis.document, { activeElement: globalThis.document.body }); return answers(CAFE); };
+    await open({ raw: says(TUESDAY), were: { 2: MONDAY }, answer }, async ({ undo, asked, told, says: status, document, into }) => {
+      assert.equal(undo.hidden, false);
+      await undo.press();
+      assert.deepEqual(asked, [[`/r/${ID}/line`, { scene: 2, say: MONDAY, was: TUESDAY }]]);
+      assert.equal(told.length, 1, 'and the page is told how the reel is, for its end and what it was checked on');
+      assert.equal(undo.hidden, true, 'nothing left to undo');
+      assert.equal(status.textContent, BACK_SAYS);
+      assert.equal(document.activeElement, into, 'the keyboard is on the key beside it, never on nothing');
+    });
+    await open({ were: {} }, async ({ undo }) => { assert.equal(undo.hidden, true); });
+    // the page opened again, and its scene gone to by the arrow or the list under it, with nothing played
+    await open({ raw: says(TUESDAY), were: { 2: MONDAY }, started: false }, async ({ undo }) => { assert.equal(undo.hidden, false); });
+    await open({ raw: says(TUESDAY), were: { 2: MONDAY }, started: false, intro: true }, async ({ undo }) => { assert.equal(undo.hidden, true, 'not while it waits for its first Play'); });
+  });
+
+  it('keeps what is half typed for a page that goes away, and lets go of it once it is sent, or left', async () => {
+    const session = {}, kept = () => session[`${TAB_WORDS_AT.line}${ID}`], half = 'Fridge two gets cleaned every Tue';
+    await open({ session }, async ({ into, type }) => { await into.press(); await type(half); });
+    assert.match(kept(), /every Tue"/);
+    await open({ session, answer: () => answers(says(half)) }, async ({ box, form }) => {
+      assert.equal(box().value, half, 'its box is open again, with the words in it');
+      await form().tell('submit');
+      assert.equal(kept(), undefined);
+    });
+    await open({ session }, async ({ into, type, box, document }) => {
+      await into.press(); await type(half);
+      await document.querySelector('.line-leave').press();
+      assert.equal(kept(), undefined);
+      assert.equal(box(), null);
+    });
+    // it had been sent after all, as the page went
+    session[`${TAB_WORDS_AT.line}${ID}`] = JSON.stringify({ at: Date.now(), words: ['1', TUESDAY] });
+    await open({ raw: says(TUESDAY), session }, async ({ box }) => { assert.equal(box(), null); });
+    assert.equal(kept(), undefined);
+  });
+
+  it('says so where a screen reader hears it: in a line that never goes, not in the row that is away while a line is typed', async () => {
+    await open({ answer: () => answers(says(TUESDAY)) }, async ({ into, type, form, says: status, document }) => {
+      const heard = document.querySelector('.reel-cap').children.find((one) => one.getAttribute('role') === 'status');
+      assert.equal(heard.closest('.reel-change-row'), null);
+      assert.equal(status.getAttribute('aria-hidden'), 'true', 'said once');
+      await into.press(); await type(TUESDAY); await form().tell('submit');
+      assert.deepEqual([status.textContent, heard.textContent], [DONE_SAYS, DONE_SAYS]);
+    });
+  });
+
+  it('shows what everybody has, where a change got there and its answer did not, and they leave it', async () => {
+    let lost = true;
+    await open({ answer: (path) => { if (/line$/.test(path) && lost) throw new TypeError('cut off'); return answers(says(TUESDAY)); } }, async ({ into, type, form, wrong, document, undo, says: status }) => {
+      await into.press(); await type(TUESDAY);
+      await form().tell('submit');
+      assert.match(wrong(), /could not be reached/);
+      await document.querySelector('.line-leave').press();
+      await wait(20);
+      assert.equal(status.textContent, LOST_SAYS);
+      assert.equal(undo.hidden, false);
+      lost = false;
+    });
+    // and nothing is said where it never went
+    await open({ answer: (path) => { if (/line$/.test(path)) throw new TypeError('cut off'); return answers(CAFE); } }, async ({ into, type, form, document, undo, says: status }) => {
+      await into.press(); await type(TUESDAY); await form().tell('submit');
+      await document.querySelector('.line-leave').press();
+      await wait(20);
+      assert.deepEqual([status.textContent, undo.hidden], ['', true]);
+    });
+  });
+});
+
 describe('the words shown while a line is heard', () => {
   it('are the old line\'s where half or more of what they had from it is gone', () => {
     const was = 'Fridge two gets cleaned every Monday, before the milk comes.';
@@ -432,6 +637,16 @@ describe('the words shown while a line is heard', () => {
     assert.equal(leftBehind('Clean fridge two every Monday.', was, `${was} Wipe it down.`), false, 'something added');
     assert.equal(leftBehind('Colette', was, 'The bins go out on Thursday night.'), false, 'what the line never said');
     assert.equal(leftBehind(undefined, was, 'Bins.'), false);
+  });
+
+  it('are the old line\'s, for any word of it gone, where the line was written so afresh that nothing was put right for it', () => {
+    const was = 'Come in by the side door, at seven. The front stays locked until eight.', now = 'Use the back door, at seven.';
+    assert.deepEqual(swapsIn(was, now), []);
+    assert.ok(leftBehind('Use the side door, at seven.', was, now), 'heard over "Use the back door, at seven." (24 Dec 2026)');
+    assert.ok(!leftBehind('A door, at seven.', was, now), 'nothing it says is gone');
+    assert.ok(!leftBehind('Use the back door, at seven.', was, now));
+    // with the word itself put right, the rest may stay
+    assert.ok(!leftBehind('Come by the back door, at seven, until eight.', was, was.replace('side', 'back')));
   });
 
   it('are the new line\'s own, as much of it as is short', () => {

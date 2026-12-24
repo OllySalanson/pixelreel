@@ -7,7 +7,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { Handover } from '../service/handover.mjs';
 import { LIMITS, Pause, RateLimit, SearchAllowance } from '../service/limits.mjs';
 import { REACH_ASK } from '../service/reach.mjs';
-import { EMPTY_FILE_SAYS, LOCKED_PDF_SAYS, LONG_PICTURE_SAYS, NOTHING_SAYS, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
+import { EMPTY_FILE_SAYS, LINK_MAX, LOCKED_PDF_SAYS, LONG_PICTURE_SAYS, NOTHING_SAYS, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 import { CHECKED_WORDS, checkedLine, checkedOf, SITE_MOST } from '../site/js/checked.js';
 import { Reels } from '../service/reels.mjs';
 import { ReelError } from '../src/reel.js';
@@ -130,6 +130,10 @@ describe('what a visitor asks for', () => {
     assert.deepEqual(tidyNotes(Array(NOTES_MAX).fill('a')), Array(NOTES_MAX).fill('a'));
     assert.throws(() => tidyNotes(Array(NOTES_MAX + 1).fill('a')), /too many notes/);
     assert.throws(() => tidyNotes(['x'.repeat(NOTE_MAX + 1)]), new RegExp(`${NOTE_MAX} letters at most`));
+    // but a link alone, with a newsletter's tracking on its end, is one short line in the box, and there is nothing there to shorten (24 Dec 2026)
+    const link = (length) => 'https://shop.example/spring?utm_content='.padEnd(length, 'a1B2');
+    assert.deepEqual(tidyNotes([link(LINK_MAX), 'what is the offer']), [link(LINK_MAX), 'what is the offer']);
+    for (const long of [link(LINK_MAX + 1), `${link(NOTE_MAX)} and why`]) assert.throws(() => tidyNotes([long]), new RegExp(`${NOTE_MAX} letters at most`));
     for (const bad of [undefined, 'why?', [], ['  '], [7]]) assert.throws(() => tidyNotes(bad), /Say what you want explained/);
     for (const bad of [{ next: '../etc', notes: ['a'] }, { next: 7, notes: ['a'] }]) {
       assert.throws(() => sourceOf('application/json', json(bad)), /cannot be followed/);
@@ -481,7 +485,7 @@ describe('the writer', () => {
   const reader = (pages) => [{ type: PAGE_READER, name: 'web_fetch', max_uses: pages, max_content_tokens: pageTokens(pages) }];
 
   it('lets Claude read every page the visitor names, up to three, so that "compare these two" reads both (gap 11, 12 Dec 2026)', async () => {
-    const client = fakeClient(...Array(7).fill(0).map(() => reply(JSON.stringify(tea))));
+    const client = fakeClient(...Array(8).fill(0).map(() => reply(JSON.stringify(tea))));
     const write = createWriter({ client });
     const A = 'https://www.gov.uk/apply-first-provisional-driving-licence', B = 'https://www.gov.uk/renew-driving-licence';
     // as the home page's box sends them: one link held as a link, the other pasted into the line with words (notesOf in site/js/notes.js)
@@ -503,6 +507,8 @@ describe('the writer', () => {
     await write({ kind: 'notes', notes: ['https://a.example/1', 'https://b.example/2'], file: { kind: 'picture', type: 'image/png', data: 'iVBORw0=' } });
     assert.equal(client.asked[6].tools, undefined, 'no page at all with a file');
     assert.doesNotMatch(client.asked[6].messages[0].content[1].text, /web addresses/);
+    await write(words('are https://en.wikipedia.org/wiki/Mercury_(planet) and https://en.wikipedia.org/wiki/Mercury_(element) alike?'));
+    assert.deepEqual(client.asked[7].tools, reader(2), 'and Wikipedia\'s own brackets are left on its addresses');
   });
 
   it('reads less of each page the more there are, so a reel of links never costs more than one of a long PDF', () => {

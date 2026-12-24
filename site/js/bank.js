@@ -10,29 +10,38 @@ import { PALETTE } from '../../src/palette.js';
 import { calm } from './calm.js';
 import { startDaft } from './daft.js';
 import { LISTS } from './daft-list.js';
+import { unreached } from './reels.js';
 
 /** A picture's name as words, with a capital: honey-jar is "Honey jar". */
 export const nameWords = (name) => { const said = String(name).replace(/-/g, ' '); return said ? said[0].toUpperCase() + said.slice(1) : said; };
 
-/** Text as the search compares it: small letters and numbers, one space between words. */
-export const plain = (text) => String(text ?? '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/['\u2019]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+/**
+ * Text as the search compares it: small letters and numbers, of any alphabet, one space between words. With only ours kept, a word
+ * in Arabic was no search at all, and every picture was shown for it (24 Dec 2026).
+ */
+export const plain = (text) => String(text ?? '').toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '').replace(/['\u2019]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
-/** What a search may mean: the words as typed, and as one of a thing (helmets, boxes, berries). */
+/**
+ * What a search may mean: the words as typed, which find the start of a word too, as more of it may be on its way, and then what one
+ * of the thing may be called (bee, box, berry, knife), which finds only whole words. As the start of one, the "be" of "bees" found
+ * beagles and bears, 507 pictures where "bee" finds 40, the "to" of "toes" 742, and the "bu" of "bus" 538 (24 Dec 2026).
+ */
 export function searchForms(query) {
-  const said = plain(query);
+  const said = plain(query), forms = [said], off = (letters, on = '') => forms.push(`${said.slice(0, -letters)}${on}`);
   if (!said) return [];
-  const forms = [said];
-  if (said.length > 3 && said.endsWith('ies')) forms.push(`${said.slice(0, -3)}y`);
-  if (said.length > 3 && said.endsWith('es')) forms.push(said.slice(0, -2));
-  if (said.length > 2 && said.endsWith('s') && !said.endsWith('ss')) forms.push(said.slice(0, -1));
+  if (said.length < 3 || !said.endsWith('s') || said.endsWith('ss')) return forms;
+  if (said.endsWith('ies')) off(3, 'y');
+  if (/(?:s|x|z|ch|sh|[^ ]{3}o)es$/.test(said)) off(2);   // buses, boxes, dishes, potatoes: and never toes
+  if (said.endsWith('ves')) { off(3, 'f'); off(3, 'fe'); }
+  off(1);
   return forms;
 }
 
 /** Everything that finds a picture, as one line the search looks in: its name, what it is, and its other words. */
 export const hayOf = ([name, says, words]) => ` ${plain([name.replace(/-/g, ' '), says, ...words].join(' '))} `;
 
-/** Whether a picture's words (hayOf) hold one of the search's forms at the start of a word. */
-export const found = (hay, forms) => !forms.length || forms.some((form) => hay.includes(` ${form}`));
+/** Whether a picture's words (hayOf) hold what was typed at the start of a word, or one of the search's other forms as a word. */
+export const found = (hay, [typed, ...others]) => typed === undefined || hay.includes(` ${typed}`) || others.some((form) => hay.includes(` ${form} `));
 
 /**
  * How well a picture fits a search, the best lowest, or null where it does not: called just that; called that and more, by
@@ -43,8 +52,9 @@ export const found = (hay, forms) => !forms.length || forms.some((form) => hay.i
 export function fits(name, hay, forms) {
   if (!found(hay, forms)) return null;
   const said = plain(name.replace(/-/g, ' ')), named = ` ${said} `;
-  const ways = [(form) => said === form, (form) => named.endsWith(` ${form} `), (form) => said.startsWith(`${form} `), (form) => named.includes(` ${form} `), (form) => said.startsWith(form), (form) => named.includes(` ${form}`), (form) => hay.includes(` ${form} `)];
-  const way = ways.findIndex((is) => forms.some(is));
+  const [typed] = forms, any = (is) => () => forms.some(is);   // only what was typed may be the start of a word (found)
+  const ways = [any((form) => said === form), any((form) => named.endsWith(` ${form} `)), any((form) => said.startsWith(`${form} `)), any((form) => named.includes(` ${form} `)), () => said.startsWith(typed), () => named.includes(` ${typed}`), any((form) => hay.includes(` ${form} `))];
+  const way = ways.findIndex((is) => is());
   return way < 0 ? ways.length : way;
 }
 
@@ -108,7 +118,7 @@ export function startBank() {
   const rows = new Map();     // a row of pictures (<ul>): { names, given }, what is to go on it and how many are there
   const number = (n) => n.toLocaleString('en-GB');
   const machine = startDaft();
-  let finding = null, sought = false;   // the words that find each picture, as a promise, and whether they have come (or could not)
+  let finding = null, sought = false, missed = false;   // the words that find each picture, as a promise, whether they have come (or could not), and whether they could not
 
   /** A group's pictures, asked for once. */
   const picturesOf = (group) => {
@@ -281,7 +291,7 @@ export function startBank() {
         const thing = things.get(name);
         if (thing) thing.hay = hayOf([name, said, []]);
       }
-    }).catch(() => { finding = null; }).finally(() => {
+    }).then(() => { missed = false; }, () => { finding = null; missed = true; }).finally(() => {
       sought = true;
       if ($('bank-q').value.trim()) filter();
     });
@@ -292,6 +302,11 @@ export function startBank() {
   const results = $('bank-results');
   const filter = () => {
     const query = $('bank-q').value.trim(), forms = searchForms(query);
+    // a picture is found by the name on the page too: a browser that translates the page has written another there
+    for (const tile of album.querySelectorAll('.bank-tile')) {
+      const thing = things.get(tile.dataset.name), shown = plain(tile.textContent);
+      if (!thing.hay.includes(` ${shown} `)) thing.hay += `${shown} `;
+    }
     const hits = forms.length ? [...things].map(([name, { hay }]) => ({ name, fit: fits(name, hay, forms) })).filter(({ fit }) => fit !== null)
       .sort((a, b) => a.fit - b.fit || a.name.length - b.name.length || (a.name < b.name ? -1 : 1)).map(({ name }) => name) : [];
     const looking = forms.length > 0 && !hits.length && !sought;   // none by its name, and the other words are still coming
@@ -299,7 +314,8 @@ export function startBank() {
     results.hidden = !hits.length;
     $('bank-found').textContent = hits.length ? (hits.length === 1 ? '1 picture' : `${number(hits.length)} pictures`) : looking ? 'Looking' : '';
     $('bank-none').hidden = !forms.length || hits.length > 0 || looking;
-    if (forms.length && !hits.length) $('bank-none-says').textContent = `Nobody has drawn "${query}" yet.`;
+    // with the other words not come, it is not known that nobody has drawn it: "drone bee" finds the bee (24 Dec 2026)
+    if (forms.length && !hits.length) $('bank-none-says').textContent = missed ? unreached(navigator.onLine) : `Nobody has drawn "${query}" yet.`;
     results.replaceChildren();
     if (!hits.length) return;
     rows.set(results, { names: hits, given: 0 });
@@ -330,8 +346,9 @@ export function startBank() {
     if (box.value || document.activeElement === box) wordsOf();
     if (box.value) filter();   // words the browser kept in the box from before, or typed while the names came
   }).catch(() => {
-    $('bank-loading').textContent = 'The pictures could not be fetched. Try again in a while.';
+    $('bank-loading').textContent = navigator.onLine === false ? unreached(false) : 'The pictures could not be fetched. Try again in a while.';
   });
+  addEventListener('online', () => { if (missed && box.value.trim()) wordsOf(); });
 }
 
 if (globalThis.document?.getElementById('bank-album')) startBank();

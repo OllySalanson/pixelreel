@@ -125,6 +125,24 @@ describe('who is sent which', () => {
     assert.equal(sent.length, 1);
   });
 
+  // 24 Dec 2026: "We only email an address we have checked", said their account to somebody whose unchecked address had just been written to, and it may be a stranger's
+  it('is no welcome to an address a company only said was theirs, until they have proved it, and then one', async () => {
+    const joined = [], jo = { company: 'facebook', sub: '77', email: 'jo@example.org', checked: false };
+    post.tells = { joined: (one) => joined.push(one.id), mailed() {} };
+    const { account } = await accounts.signInBy(jo);
+    assert.deepEqual([account.new, account.unchecked, await post.welcome(account), sent.length], [true, true, false, 0]);
+    assert.equal(joined.length, 1, 'though they have joined');
+    const proved = await accounts.prove(account.id, emailOf('jo@example.org'), 'facebook');
+    assert.ok(await post.welcome(proved));
+    assert.deepEqual([sent.map(({ to }) => to), joined.length], [['jo@example.org'], 1], 'and they join once');
+    assert.equal(await post.welcome((await accounts.signInBy(jo)).account), false, 'nor the next time');
+    // proved to be the address of somebody who had an account already, who was told as they joined
+    const { account: other } = await accounts.signInBy({ ...jo, sub: '78', email: 'sam@example.org' });
+    await enter('sam@example.org');
+    assert.equal(await post.welcome(await accounts.prove(other.id, emailOf('sam@example.org'), 'facebook')), false);
+    assert.equal(sent.length, 1);
+  });
+
   it('is work that the service stays awake for, from the moment it is asked for until it has gone', async () => {
     const work = [], jo = await enter();
     post.during = (what, promise) => { work.push(what); promise.then(() => work.pop()); return promise; };
@@ -155,6 +173,22 @@ describe('who is sent which', () => {
     assert.equal(await post.used(id, { most: 2, period: 'paid', from: 1, until: now - 1 }), false, 'nor while the next month is not paid for, which said more had come on a day gone by');
   });
 
+  it('is something new once each, and a month\'s reels all made once, whichever came between them', async () => {
+    const { id } = await accounts.signIn(emailOf('jo@example.org'), 'email', { news: true }), news = { title: 'Reels now have music', lines: ['Pick a tune.'], button: { words: 'Hear one', to: `${BASE}/how` } };
+    await post.news('music', news, { gap: 0 });
+    await make(id, 2);
+    assert.ok(await post.used(id, FREE));
+    await post.news('music', news, { gap: 0 });   // gone on with, where the day's room ran out
+    await accounts.giveBack(id, FREE);
+    await make(id);
+    assert.equal(await post.used(id, FREE), false);
+    assert.equal(sent.length, 2, sent.map(({ subject }) => subject).join(', '));
+    // one marked as it was until 24 Dec 2026 has had it too
+    const { id: kim } = await accounts.signIn(emailOf('kim@example.org'), 'email', { news: true }), found = await db.get(`accounts/${kim}`);
+    await db.put(`accounts/${kim}`, { ...found.data, told: 'music' });
+    assert.deepEqual([(await accounts.wanting('music')).length, (await accounts.wanting('voices')).length], [0, 2]);
+  });
+
   it('is nothing to whoever said no, or whose address nobody has checked', async () => {
     const { id } = await enter();
     await make(id, 2);
@@ -166,7 +200,7 @@ describe('who is sent which', () => {
     assert.deepEqual(sent, []);
   });
 
-  it('is lost, and only that, where it cannot be sent: nobody waits, and one refused does not use up the day', async () => {
+  it('is lost, and only that, where a welcome cannot be sent: nobody waits, and one refused does not use up the day', async () => {
     const jo = await enter(), today = async () => (await db.get('days/2027-01-20'))?.data.mails ?? 0;
     fail = Object.assign(new Error('Resend would not send it: 500'), { unsent: true });
     assert.equal(await post.welcome(jo), false);
@@ -177,9 +211,72 @@ describe('who is sent which', () => {
     fail = null;
     while (await budget.take('money'));
     assert.equal(await post.money(jo, 'failed', { plan: 'Small', price: '£1' }), false);
-    assert.deepEqual(logged, ['post: a welcome could not be sent: Resend would not send it: 500', 'post: that a plan was not paid for could not be sent: Resend did not answer in 10 s', 'post: that a plan was not paid for was not sent: there is no room for it in today\'s emails']);
+    assert.deepEqual(logged.filter((line) => !/ waits, and goes /.test(line)), ['post: a welcome could not be sent: Resend would not send it: 500', 'post: that a plan was not paid for could not be sent: Resend did not answer in 10 s', 'post: that a plan was not paid for was not sent: there is no room for it in today\'s emails']);
     db.fail = new Error('out of reach');
     assert.equal(await post.used(jo.id, FREE), false, 'nor does a database out of reach break anything');
+    assert.equal(await post.money(jo, 'paid', { plan: 'Small', taken: '£1', price: '£1', count: 10, next: now }), false, 'nor for one that would wait');
+  });
+
+  // 24 Dec 2026: on a day of about 95 emails, whoever paid, stopped or had a card refused was sent nothing, then or later
+  it('about money waits where it cannot go, and goes once it can, once, from whichever copy of the service looks first', async () => {
+    const jo = await enter(), sam = await enter('sam@example.org'), owed = [], paid = { plan: 'Small', taken: '£1', price: '£1', count: 10, next: JAN + 30 * 86_400_000 };
+    post.tells = { to: 'owner@example.org', paid() {}, mailed() {}, trouble: (title) => owed.push(title) };
+    while (await budget.take('money'));
+    assert.deepEqual([await post.money(jo, 'paid', paid), await post.money(sam, 'paid', paid), await post.owner('owner@example.org', { title: 'A plan was ended', lines: ['Look in Stripe.'] }, { now: true })], [false, false, false]);
+    assert.deepEqual(owed, ['Emails about money wait'], 'and the owner is told, once a day');
+    const kept = await db.having('waiting', 'at', null);
+    assert.equal(kept.length, 3);
+    assert.doesNotMatch(JSON.stringify(kept), /@/, 'with nobody\'s address, which may be gone by then');
+    now += 11 * 60_000;
+    await post.look();
+    assert.deepEqual([sent, post.look()], [[], undefined], 'not that day, and not asked again at once');
+    now += 86_400_000;
+    const other = new Post({ letters: post.letters, accounts, budget: new MailBudget({ db, now: () => now }), secret: SECRET, mail: post.mail, now: () => now });
+    other.tells = post.tells;
+    await Promise.all([post.look(), other.look()]);
+    assert.deepEqual(sent.map(({ to, subject }) => `${to} ${subject}`).sort(), ['jo@example.org Thank you. You paid £1', 'owner@example.org A plan was ended', 'sam@example.org Thank you. You paid £1']);
+    assert.deepEqual(await db.having('waiting', 'at'), []);
+  });
+
+  it('about money that Resend would not take is tried again in ten minutes, and never says what is so no longer', async () => {
+    const jo = await enter(), stands = (state) => db.put(`accounts/${jo.id}`, { ...jo, pay: { state } });
+    fail = Object.assign(new Error('Resend would not send it: 500'), { unsent: true });
+    await stands('late');
+    await post.money(jo, 'failed', { plan: 'Small', price: '£1', left: 2, count: 10 });
+    now += 5 * 60_000;
+    await post.look();
+    fail = null;
+    now += 10 * 60_000;
+    await post.look();
+    assert.deepEqual(sent.map(({ subject }) => subject), ['Your card did not pay']);
+    fail = new Error('Resend did not answer in 10 s');
+    await post.money(jo, 'failed', { plan: 'Small', price: '£1', left: 2, count: 10 });
+    await post.money(jo, 'stopped', { until: now });
+    await stands('on');   // a card that has paid since, or somebody who started again
+    fail = null;
+    now += 11 * 60_000;
+    await post.look();
+    assert.deepEqual([sent.length, await db.having('waiting', 'at')], [1, []]);
+    fail = new Error('Resend did not answer in 10 s');
+    await post.money(jo, 'ended', { plan: 'Small', price: '£1' });
+    await accounts.close(jo.id);
+    fail = null;
+    now += 11 * 60_000;
+    await post.look();
+    assert.deepEqual([sent.length, await db.having('waiting', 'at')], [1, []], 'nor to an account that has closed');
+  });
+
+  it('says a month\'s reels are made only of what they have now, and once in each month paid for', async () => {
+    const { id } = await enter(), month = { most: 2, period: 'paid', from: JAN, until: JAN + 30 * 86_400_000 };
+    await make(id, 2);
+    const pays = async (pay) => db.put(`accounts/${id}`, { ...(await db.get(`accounts/${id}`)).data, pay: { state: 'on', until: month.until, from: JAN, count: 0, ...pay } });
+    await pays({});
+    assert.equal(await post.used(id, FREE), false, 'four seconds after "Thank you. £1 paid."');
+    await pays({ count: 2 });
+    assert.deepEqual([await post.used(id, month), await post.used(id, month)], [true, false]);
+    await pays({ count: 2, from: JAN + 5 });
+    assert.deepEqual([await post.used(id, month), await post.used(id, { ...month, from: JAN + 5 })], [false, true], 'a dearer plan is a new month, in the same one of the calendar');
+    assert.equal(sent.length, 2);
   });
 });
 
@@ -198,8 +295,8 @@ describe('the emails, from joining to stopping them', () => {
     db, reels, baseUrl: BASE, mail: async (message) => { mails.push(message); }, robot: async () => ({ ok: true }), resolve: async () => [{ exchange: 'mx.example.org', priority: 10 }], now: () => JAN
   });
   const tea = { format: 'pixelreel/1', title: 'Tea', scenes: [{ title: 'Kettle', caption: 'Boil it.', say: 'Boil the kettle.', picture: { type: 'big', text: 'BOIL' } }] };
-  let breaks = false;
-  const server = createService({ reels, baseUrl: BASE, limits: { tries: new RateLimit({ perHour: 1000, perDay: 1000 }) }, writer: async () => (breaks ? { ...tea, scenes: [] } : tea), door, log: () => {} });
+  let breaks = false, slow = null;
+  const server = createService({ reels, baseUrl: BASE, limits: { tries: new RateLimit({ perHour: 1000, perDay: 1000 }) }, writer: async () => slow ?? (breaks ? { ...tea, scenes: [] } : tea), door, log: () => {} });
   let local;
   before(() => new Promise((ok) => { server.listen(0, '127.0.0.1', () => { local = `http://127.0.0.1:${server.address().port}`; ok(); }); }));
   after(() => { server.close(); server.closeAllConnections(); rmSync(tmp, { recursive: true, force: true }); });
@@ -223,6 +320,34 @@ describe('the emails, from joining to stopping them', () => {
     assert.equal(await make(cookie), 200);
     assert.deepEqual(subjects('jo@example.org').slice(2), ['You have made your 2 for this month']);
     assert.equal(await make(cookie), 429);
+  });
+
+  it('say a month\'s are all made only once none of theirs is still being made, as it may yet be given back', async (t) => {
+    // two at once: the first written, "All 2 made" went, and the second failed, so one was left; it never went again that month (24 Dec 2026)
+    const cookie = await signIn('two@example.org'), all = () => subjects('two@example.org').filter((one) => /^You have made/.test(one)).length;
+    let end = null;
+    t.after(() => end?.(tea));
+    const begin = async () => { slow = new Promise((ok) => { end = ok; }); const reel = await (await ask('/try', { about: 'tea' }, { cookie, 'x-reel-check': 'token' })).json(); slow = null; return { ...reel, end }; };
+    const second = await begin();
+    assert.equal((await ask('/try', { about: 'tea' }, { cookie, 'x-reel-check': 'token' })).status, 200);
+    for (let i = 0; i < 200 && ![...door.making.values()].some((one) => one.due); i++) await new Promise((ok) => { setTimeout(ok, 5); });   // until the first is written
+    await reels.idle();
+    assert.equal(all(), 0, 'one is still being made');
+    second.end({ ...tea, scenes: [] });
+    await server.written();
+    assert.equal(all(), 0, 'and it failed, so one is left');
+    // the next is written and cannot be heard, and the one after is stopped: both theirs again
+    const { record: usual } = reels;
+    reels.record = async () => { throw new Error('the voice broke'); };
+    await make(cookie);
+    reels.record = usual;
+    const third = await begin();
+    assert.equal((await fetch(`${local}/r/${third.id}`, { method: 'DELETE', headers: { origin: BASE, cookie, 'x-reel-key': third.key } })).status, 200);
+    third.end(tea);
+    await server.written();
+    assert.equal(all(), 0);
+    await make(cookie);
+    assert.deepEqual([all(), door.making.size], [1, 0], 'and the last that can be watched is the one');
   });
 
   it('stop at one press of what is in them, by whoever has it, and only that', async () => {

@@ -2,7 +2,7 @@
 // or not it has been given a writer to write one (service/writer.mjs, which needs the Claude
 // API and so is only loaded when the feature is switched on). A visitor gives one thing to
 // explain: a link or a few words, some writing, a PDF, a Word document or a picture.
-import { ABOUT_MAX, CHAIN_MAX, EMPTY_FILE_SAYS, fewWords, fileKind, linkSays, linksSay, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PDF_MAX, PICTURE_MAX, saysSomething, TEXT_MAX } from '../site/js/given.js';
+import { ABOUT_MAX, CHAIN_MAX, EMPTY_FILE_SAYS, fewWords, fileKind, linkSays, linksSay, LINK_MAX, NOTE_MAX, NOTES_MAX, noteFits, NOTHING_SAYS, PDF_MAX, PICTURE_MAX, saysSomething, TEXT_MAX } from '../site/js/given.js';
 import { ANYWHERE, guessPlace, isPlace } from '../site/js/place.js';
 import { DocxError, wordsOfDocx } from './docx.mjs';
 
@@ -101,16 +101,16 @@ function refuseLinks(notes, { inWords = false } = {}) {
 
 /**
  * What someone gave in the box beside a reel (a link, their words), tidied, each to one line, or a TryError
- * saying why they will not do: at least one, at most NOTES_MAX, none longer than NOTE_MAX.
+ * saying why they will not do: at least one, at most NOTES_MAX, none longer than it may be (noteFits).
  * With `orNone` there may be none: a file was given with them, and is enough by itself.
  */
 export function tidyNotes(notes, { orNone = false } = {}) {
   if (orNone && notes === undefined) return [];
   if (!Array.isArray(notes)) throw new TryError(NOTHING_SAYS);
   if (notes.length > NOTES_MAX) throw new TryError(`That is too many notes for one reel: ${NOTES_MAX} at most.`);
-  if (notes.some((note) => typeof note === 'string' && farTooLong(note.length, NOTE_MAX))) throw new TryError(`A note can be ${NOTE_MAX} letters at most.`);
+  if (notes.some((note) => typeof note === 'string' && farTooLong(note.length, LINK_MAX))) throw new TryError(`A note can be ${NOTE_MAX} letters at most.`);
   const tidied = notes.map((note) => (typeof note === 'string' ? plain(note).replace(/\s+/g, ' ').trim() : ''));
-  if (tidied.some((note) => note.length > NOTE_MAX)) throw new TryError(`A note can be ${NOTE_MAX} letters at most.`);
+  if (!tidied.every(noteFits)) throw new TryError(`A note can be ${NOTE_MAX} letters at most.`);
   // a note of only marks ("???") says nothing, and is left out: with nothing else, it is turned away for free (saysSomething)
   const kept = tidied.filter(saysSomething);
   if (!kept.length && !orNone) throw new TryError(NOTHING_SAYS);

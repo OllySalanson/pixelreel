@@ -14,21 +14,21 @@ const OWN_END = `
       <h2 id="own-end-title" tabindex="-1">How your reels end</h2>
       <canvas id="own-end-look" role="img" aria-label="The last picture of your reels"></canvas>
       <form class="account-form" id="own-end-form">
-        <label for="own-end-name">Name</label>
-        <input class="account-field" id="own-end-name" name="name" maxlength="40" autocomplete="organization" spellcheck="false">
-        <label for="own-end-web">Web address</label>
-        <input class="account-field" id="own-end-web" name="web" maxlength="80" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false">
-        <div class="account-buttons">
+        <label for="own-end-name" data-own-give>Name</label>
+        <input data-own-give class="account-field" id="own-end-name" name="name" maxlength="40" autocomplete="organization" spellcheck="false">
+        <label for="own-end-web" data-own-give>Web address</label>
+        <input data-own-give class="account-field" id="own-end-web" name="web" maxlength="80" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false">
+        <div class="account-buttons" data-own-give>
           <button class="btn btn-paper" type="button" id="own-end-pick">Choose a logo</button>
           <button class="btn btn-paper" type="button" id="own-end-off" hidden>Take the logo off</button>
         </div>
         <input type="file" id="own-end-file" accept="image/*" aria-label="Logo" hidden>
         <p class="account-says" id="own-end-says" role="status"></p>
         <div class="account-buttons own-end-keys">
-          <button class="btn btn-gold" type="submit">Save</button>
+          <button class="btn btn-gold" type="submit" id="own-end-save">Save</button>
           <button class="btn btn-paper" type="button" id="own-end-back">Back</button>
         </div>
-        <p class="you-small">For the reels you make from now on. Only use a name and a logo that are yours.</p>
+        <p class="you-small" id="own-end-small">For the reels you make from now on. Only use a name and a logo that are yours.</p>
       </form>
     </div>`;
 
@@ -62,7 +62,7 @@ export function youHtml(door, { reelie }) {
     end: till ? '<a class="btn btn-gold you-offer" id="you-offer" href="/plans">Get more reels</a><a class="btn btn-paper btn-small" id="till-plans" href="/plans" hidden>Change plan</a>' : '',
     beside: `\n          ${heapSvg(reelie, { from: 60, to: 180 })}`
   })}${till?.own ? line({
-    more: ' class="you-pays" id="own-end-line" hidden', id: 'own-end-line-title', title: 'Your name and logo', says: '<p>At the end of your reels.</p>', end: key('own-end-key', 'Set it up', 'own-end-line-title', ' hidden')
+    more: ' id="own-end-line" hidden', id: 'own-end-line-title', title: 'Your name and logo', says: '<p id="own-end-line-says">At the end of your reels.</p>', end: key('own-end-key', 'Set it up', 'own-end-line-title', ' hidden')
   }) : ''}${line({
     id: 'you-reels-title', title: 'Your reels', says: '<ul class="you-reels" id="you-reels" role="list"></ul><p id="you-none" hidden>No reels yet.</p>',
     end: '<a class="btn btn-paper btn-small" id="you-all" href="/yours">See them all</a><a class="btn btn-paper btn-small" id="you-first" href="/#make" hidden>Make one</a>'
@@ -165,8 +165,9 @@ export function plansHtml({ free, till }, { escape }) {
     <div class="till-pay" id="till-pay" hidden>
       <h2 id="till-title" tabindex="-1"></h2>
       <ul class="till-days" id="till-days" role="list"></ul>
-      <div class="till-more">
-        <div id="till-facts"></div>${whoHtml(till) || '\n        <p class="you-small" id="till-seller" data-nosnippet></p>'}
+      <div class="till-more till-first">
+        <p class="till-any">Stop any time, in one press.</p>
+        <div class="till-more" id="till-facts"></div>
       </div>
       <label class="mynotes-more till-move" id="till-move" hidden><input type="checkbox" id="till-sure"><span class="mynotes-more-box" aria-hidden="true"></span><span><span id="till-sure-says"></span> <span class="you-small" id="till-sure-card"></span></span></label>
       <p class="account-says" id="till-says" role="status"></p>
@@ -174,6 +175,9 @@ export function plansHtml({ free, till }, { escape }) {
         <button class="btn btn-gold" type="button" id="till-go">Pay</button>
         <button class="btn btn-gold" type="button" id="till-change" hidden>Change card</button>
         <button class="btn btn-paper" type="button" id="till-back">Back</button>
+      </div>
+      <div class="till-more">
+        <p id="till-by"></p>${whoHtml(till) || '\n        <p class="you-small" id="till-seller" data-nosnippet></p>'}
       </div>
     </div>`;
 }

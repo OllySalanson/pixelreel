@@ -20,7 +20,7 @@ import { privacyDoor, sitePage, tillWords } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { payOf, plansOf, Till, tillSettings } from '../service/till.mjs';
 import { ENDING_SAYS, lightOf, nameOf, webOf } from '../site/js/ending.js';
-import { OWN_FACTS, payingSays } from '../site/js/till.js';
+import { OWN_FACTS, payingSays, TILL_SAYS } from '../site/js/till.js';
 
 const BASE = 'https://reels.example';
 const DOOR = {
@@ -150,7 +150,7 @@ describe('the plan that gives it', () => {
     assert.equal(till().ownOf({ pay: { plan: 'big' } }), true, 'and one sold before it was given');
     assert.equal(till().ownOf({ pay: { plan: 'small' } }), false);
     assert.deepEqual([till().page.own, till('big: Big, 20, £2, $3').page.own], [true, undefined]);
-    assert.deepEqual(payingSays({ reels: 20, price: '£2', own: true }).lines.slice(0, 2), OWN_FACTS);
+    assert.deepEqual(payingSays({ reels: 20, price: '£2', own: true }).lines.slice(1, 3), OWN_FACTS);
     assert.ok(!payingSays({ reels: 20, price: '£2' }).lines.some((line) => OWN_FACTS.includes(line)));
   });
 
@@ -163,7 +163,7 @@ describe('the plan that gives it', () => {
     assert.doesNotMatch(page('you', own), /\{\{/);
     assert.doesNotMatch(privacyDoor(on).nobody + tillWords(on.till).payterms, /own ending|own name/);
     assert.match(privacyDoor(own).nobody, /its name, web address and logo, until you take them off or close your account/);
-    assert.match(tillWords(own.till).payterms, /Only give a name and a logo that are yours to use/);
+    assert.match(tillWords(own.till).payterms, /If your reels end with your own name, only give a name and a logo that are yours to use/);
   });
 });
 
@@ -249,8 +249,9 @@ describe('a member\'s reels, on the website', () => {
   const MINE = { name: 'Mill Lane Bikes', web: 'https://mill.example/', logo: LOGO };
 
   it('are given only to whoever pays for them', async () => {
-    for (const who of [await person({ signedIn: false }), await person()]) {
-      assert.deepEqual([(await who.end()).status, (await who.end(MINE)).status], [403, 403]);
+    // signed out on another device, somebody who pays for it was told "Your plan does not have this." (24 Dec 2026)
+    for (const [who, status, error] of [[await person({ signedIn: false }), 401, TILL_SAYS.out], [await person(), 403, ENDING_SAYS.plan]]) {
+      for (const answer of [await who.end(), await who.end(MINE)]) assert.deepEqual([answer.status, answer.error], [status, error]);
       const { id } = await who.make('How do kettles work?');
       const { end, first } = await reels.status(id);
       assert.deepEqual([end, first], [undefined, undefined]);
@@ -264,6 +265,28 @@ describe('a member\'s reels, on the website', () => {
     fits = true;
     assert.deepEqual([refused.status, refused.error, (await jo.end()).name], [422, ENDING_SAYS.unfit, null]);
     assert.equal((await jo.end({ name: 'x', logo: 'A'.repeat(1_100_000) })).status, 413);
+  });
+
+  it('are still theirs to see and to take off once the plan has ended, and on no new reel', async () => {
+    const jo = await person({ member: true });
+    await jo.end(MINE);
+    members.delete(jo.id);
+    const kept = await jo.end();
+    assert.deepEqual([kept.status, kept.name, kept.web, Boolean(kept.logo), kept.over], [200, 'Mill Lane Bikes', 'mill.example', true, true]);
+    const { id } = await jo.make('How do kettles work?');
+    assert.equal(await filmOf(id), 'ends with Pixel Reel');
+    // to take off, all at once, and not to change
+    for (const given of [{ name: 'Another', web: '', logo: null }, { name: '', web: '' }, { name: '', web: '', logo: LOGO }]) assert.deepEqual([(await jo.end(given)).error, (await jo.end()).name], [ENDING_SAYS.plan, 'Mill Lane Bikes']);
+    const gone = await jo.end({ name: '', web: '', logo: null });
+    assert.deepEqual([gone.status, gone.name, gone.web, gone.logo, gone.over], [200, null, null, null, true]);
+    assert.equal(await door.db.get(`endings/${jo.id}`), null, 'nothing of it is kept');
+    assert.equal((await jo.end()).status, 403, 'and there is nothing to see');
+  });
+
+  it('are not said to be no part of their plan to somebody signed out on another device since', async () => {
+    const jo = await person({ member: true });
+    await door.accounts.signOut(jo.id);
+    assert.deepEqual([await jo.end(), await jo.end(MINE)], Array(2).fill({ status: 401, error: 'Sign in first.' }));
   });
 
   it('end with their name, address and logo, in the video, on the reel\'s page and on another website', async () => {
@@ -340,9 +363,9 @@ describe('a member\'s reels, on the website', () => {
     members.clear();
     const after = await jo.make('What is a spout for?');
     assert.equal(await filmOf(after.id), 'ends with Pixel Reel');
-    assert.equal((await jo.end()).status, 403);
     members.add(jo.id);
-    assert.equal((await jo.end()).name, 'Mill Lane Bikes', 'and it is there still if they come back');
+    const { name, over } = await jo.end();
+    assert.deepEqual([name, over], ['Mill Lane Bikes', undefined], 'and it is there still if they come back');
   });
 
   it('may have ours small under theirs, where the setting says so', async () => {

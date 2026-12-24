@@ -25,10 +25,10 @@ export const CHAIN_MAX = 8;
 export const BOX_ASKS = { first: 'A question, a letter, a link', next: 'A question about it' };
 
 /**
- * What the tick-box under the home page's box says, before the name of the reel it would carry on, for a few minutes after a
- * reel made on this device was watched (moreAbout in notes.js; notesHtml in service/site.mjs).
+ * What the tick-box under the home page's box says for a few minutes after a reel made on this device was watched, and never which:
+ * the next to use the device would read it (moreAbout in notes.js; notesHtml in service/site.mjs).
  */
-export const MORE_SAYS = 'Ask more about';
+export const MORE_SAYS = 'Ask more about your last reel';
 
 /** The biggest PDF, in bytes. How much of it Claude will read is counted in the service (service/writer.mjs). A Word document may be as big, and its words are held to TEXT_MAX (service/try.mjs). */
 export const PDF_MAX = 10 * 1024 * 1024;
@@ -179,11 +179,32 @@ export const UNREAD_SAYS = [SAYS.video, SAYS.closed, SAYS.pdfLink];
 export const fewWords = (words) => String(words ?? '').trim().length <= ABOUT_MAX && !String(words ?? '').trim().includes('\n');
 
 /**
+ * `link` as it stood in a sentence, without the full stop, comma or bracket that is the sentence's own. A closing bracket the link opened itself
+ * stays: shared from a phone, Wikipedia's Mercury_(planet) lost its last letter, and its page would not load (24 Dec 2026).
+ */
+function linkAlone(link) {
+  const many = (one) => link.split(one).length - 1, over = { ')': many(')') - many('('), ']': many(']') - many('[') };   // how many close that never opened
+  let end = link.length;
+  for (; end > 0; end -= 1) {
+    const last = link[end - 1];
+    if (last in over ? (over[last] -= 1) < 0 : !/[.,;:!?'"]/.test(last)) break;
+  }
+  return link.slice(0, end);
+}
+
+const LINKS = /(https?:\/\/|\bwww\.)[^\s<>"]+/gi;
+
+/** The web addresses in some words, in the order they come. */
+export const linksAmong = (words) => (String(words ?? '').match(LINKS) ?? []).map(linkAlone);
+
+/** What is left of some words with the web addresses in them, and what stood round those, taken out. */
+export const besideLinks = (words) => String(words ?? '').replace(LINKS, (link) => ` ${link.slice(linkAlone(link).length)}`).replace(/\s+/g, ' ').trim();
+
+/**
  * What to say of the first web address in some words that Pixel Reel cannot read (linkSays),
  * or null: for a few words, every address in which is read.
  */
-export const linksSay = (words) => linkSays(words) ?? (String(words ?? '').match(/(https?:\/\/|\bwww\.)\S+/gi) ?? [])
-  .map((link) => linkSays(link.replace(/[.,;:!?)\]'"]+$/, ''))).find(Boolean) ?? null;
+export const linksSay = (words) => linkSays(words) ?? linksAmong(words).map((link) => linkSays(link)).find(Boolean) ?? null;
 
 /**
  * What the box says when everyone together has made as many reels as they may today (PIXELREEL_TRIES_PER_DAY, or a
@@ -288,6 +309,12 @@ export const RELOAD_SAYS = 'Pixel Reel has changed since this page was opened. R
 
 /** True for words that are a web address and nothing else. */
 export const isLink = (words) => /^(https?:\/\/|www\.)\S+$/i.test(words.trim());
+
+/** The most letters a link may be, given beside a reel: one out of a shop's or a newsletter's email has its tracking on the end, and stands in the box as one short line. */
+export const LINK_MAX = 2000;
+
+/** Whether `note` is no longer than one beside a reel may be: NOTE_MAX letters, or LINK_MAX for a link alone, which "600 letters at most" was said of with nothing there to shorten (24 Dec 2026). */
+export const noteFits = (note) => note.length <= NOTE_MAX || (note.length <= LINK_MAX && isLink(note));
 
 /** The most a headline may run to, for a link copied with its headline to be taken as the link alone. */
 export const TITLE_MAX = 200;
