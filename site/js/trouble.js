@@ -272,6 +272,14 @@ const OF_THEM = /\b(?:i|i['\u2019]?m|im|i['\u2019]?ve|ive|my|me|we|us|our)\b/i, 
 const SPOKEN_OF = 'on the news|in the news|documentary|war history|in history|victorians?|medieval|the romans|roman|teaching my|to teach|vets?|titanic';
 const SENT_OF = `${SPOKEN_OF}|episode|the episode|an episode|episode of|episode with|holby|greys anatomy|(?:the|a|in a|in the) (?:film|movie)|a (?:film|movie) about|a tv show|tv show|soap opera|(?:video|computer|board) game|the song|a song|lyrics|a poem|a cartoon|minecraft|roblox|zombies?|vampire|dragon|the saying|the phrase|the expression`;
 const [PAPERS, LETTERS] = [SPOKEN_OF, SENT_OF].map((words) => new RegExp(has(words).source, 'g'));
+/** A letter to somebody from an office, by its greeting: an exams office writes "Dear Student" about an essay. But not one of a child's own, to its mother in a story, or to a diary. */
+const GREETED = /(?:^|\n)[ \t]*dear (?!(?:mum|mom|mummy|mommy|mam|dad|daddy|diary|santa|father|nan|nanny|gran|granny|grandma|grandad|god|jesus|world|sister|brother|friend|tooth)\b)[a-z]/i;
+/** And a line or two from one, with no greeting: it speaks to somebody, and not of itself. */
+const TO_SOMEBODY = /\b(?:you|your)\b/i;
+/** Whether a line is an office's own, and nothing of whoever pasted it. */
+const anOfficesLine = (line) => GREETED.test(line) || (TO_SOMEBODY.test(line) && !OF_THEM.test(line));
+/** Who says, under a story, that it is none. */
+const NO_STORY = /\b(?:this|it|that) (?:is|isn'?t|is not) (?:really |actually |just )*(?:me|real|true|a story|made up|happening)|\bnot (?:a story|made up)|\bits (?:really |actually )?(?:me|real|true|happening)\b/i;
 /** Whether `words` ask for a story, or for help with homework, whatever else they only speak of. */
 const asksForStory = (words, sent) => isTold(tidied(words).replace(sent ? LETTERS : PAPERS, ' '));
 /**
@@ -286,11 +294,11 @@ function besides(words) {
   const greets = LETTER_MARKS[0].exec(words), signs = SIGNED.exec(words);
   const near = [...new Set([first, ...(greets ? lines(words.slice(0, greets.index)) : []), ...(signs ? lines(words.slice(signs.index + signs[0].length)) : []), last])].filter(short);
   // a story or homework where what stands over it or under it says so, or, of what is no letter, anything in it that asks for one
-  const sent = letter || Boolean(greets), round = whole.length > MOST || sent ? near : [whole], asked = round.some((line) => asksForStory(line, sent)), mentions = !sent && isTold(tidied(whole.slice(0, MOST)));
+  const sent = letter || Boolean(greets) || GREETED.test(words), round = whole.length > MOST || sent ? near : [whole], asked = round.some((line) => asksForStory(line, sent) && !(sent && anOfficesLine(line))), mentions = !sent && isTold(tidied(whole.slice(0, MOST)));
   // an office says we and our of itself, so in the middle of its letter only a line by itself may
   const theirs = (said) => short(said) && OF_THEM.test(said) && !SPEECH.test(said), all = [...new Set(lines(whole))], alone = all.filter(theirs);
   const among = all.filter((line) => !short(line)).flatMap((line) => line.match(/[^.!?]+[.!?]*/g) ?? []).map((said) => said.trim()).filter((said) => theirs(said) && (!letter || said.search(MINE) >= 0));
-  return { near: asked ? [] : near, alone, among, told: asked || mentions || (whole.match(/["\u201c]/g) ?? []).length >= SPEECHES };
+  return { near: asked ? near.filter((line) => NO_STORY.test(line)) : near, alone, among, told: asked || mentions || (whole.match(/["\u201c]/g) ?? []).length >= SPEECHES };
 }
 /**
  * What somebody says who may want to talk, in a line beside a paste: that they are afraid, what is done to them, or a call for help. Alone in the box anybody spoken of is enough (SOMEBODY_THERE), as there is
@@ -330,7 +338,7 @@ const TITLED = /^[A-Z][\w'\u2019-]*(?: (?:[A-Z][\w'\u2019-]*|of|and|the|for|&)){
  */
 export function saidBeside(words) {
   const { near, alone, among } = besides(words), letter = near.length && ownWords(words) !== words;
-  const own = near.filter((line) => (OF_THEM.test(line) || (letter && !HEADED.test(line) && (!TITLED.test(line) || NO_TITLE.test(line)))) && !A_NUMBER.test(line));
+  const own = near.filter((line) => !GREETED.test(line) && (OF_THEM.test(line) || (letter && !HEADED.test(line) && (!TITLED.test(line) || NO_TITLE.test(line)))) && !A_NUMBER.test(line));
   const heard = [...alone, ...among].filter((line) => !own.includes(line) && (mayTalk(line) || ![null, 'talk'].includes(troubleIn(line)) || (!OF_ANYBODY.test(line) && ![null, 'unsure'].includes(emergencyIn(line)))));
   return [...new Set([...own, ...heard])].slice(0, 4);
 }
@@ -427,6 +435,9 @@ function heardIn(words, tidy = (said) => said) {
   }
   if (own !== words) return troubleBeside(words, tidy);   // nor is an office somebody who may want to talk: "I'm sorry to tell you"
   if (said.length > SHORT) return troubleBeside(words, tidy);
+  // a few words of an office's own over it or under it: "Your film card runs out on 3 March" made a film of "he hits me when mum is out"
+  const from = words.includes('\n') && words.split('\n').some(anOfficesLine) ? troubleBeside(words, tidy) : null;
+  if (from) return from;
   if (said.length <= SHORT && (MAYBE.test(said) || (SAYS_AFRAID.test(said) && !OF_A_THING.test(said))) && (OWN.test(said) || / you[r ]/.test(said)) && !about && !PLAYED.test(said) && !FOR_FUN.test(said)) return 'talk';
   return said.length <= SHORT && !about && !EXCUSED.test(said) && !ASKS.test(said) && OWN.test(said) && SOMEBODY_THERE.test(said) && !PLAYED.test(said) && !FOR_FUN.test(said) ? 'talk' : null;
 }
