@@ -288,7 +288,11 @@ export const MENDS = [
     say: 'A phone made for this has a coil too. Each time the field changes, it pushes electricity round that coil, one way and then the other.' },
   { was: 'That\'s why wireless pads work through a case, but are usually slower than a cable. No worn socket, just a weaker, wider link.',
     say: 'That\'s why a wireless pad works through a thin case, but is usually slower than a cable. Some of the power is lost on the way, as heat.',
-    caption: 'Through a thin case, but slower than a cable.' }
+    caption: 'Through a thin case, but slower than a cable.' },
+
+  // how does a small debt grow so big: whoever cannot pay is not to be told to pay more, and help is free (StepChange, National Debtline)
+  { was: 'Pay more than the minimum, pay on time, and ask early for help. Then the balance falls instead of growing.',
+    say: 'If you can, pay more than the minimum, and on time. If you can\'t, a debt charity will help you for free, and the sooner you ask, the easier it is.', caption: 'Can\'t pay? A debt charity helps for free.' }
 ];
 
 const saidIn = (scene) => String(scene?.say ?? scene?.caption ?? '').trim();
