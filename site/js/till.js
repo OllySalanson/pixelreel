@@ -9,6 +9,7 @@ import { zoneHere } from './given.js';
 import { placeHeaders, uncounted } from './place.js';
 import { unreached } from './mine.js';
 import { ANSWER_MS, reach, within } from './older.js';
+import { hears } from './onepress.js';
 import { saidIn, sayIn } from './says.js';
 
 /** What the page says when a press of the till's was not done. None says nothing was taken where that is not known: pressing again never pays twice. */
@@ -411,9 +412,9 @@ export function startPlans(door) {
     else if (document.documentElement.dataset.priced) says.textContent = unreached(navigator.onLine);   // no price is shown, so why is (boot.js)
   });
 
-  for (const one of cards) one.querySelector('[data-choose]').addEventListener('click', async (e) => {
+  for (const one of cards) hears(one.querySelector('[data-choose]'), async (e) => {
     from = e.currentTarget;
-    if (shown) says.textContent = ''; else sayIn(says, 'One moment.');   // on a slow line what they cost is not here yet, and the press said nothing. Gone as it comes (paint)
+    says.textContent = '';
     const first = asking;   // asked for as the page opened, and waited for with this press: with no answer it is said, and not asked for all over again
     await loaded;
     const plan = (shown ?? (first ? null : await load()))?.plans.find(({ id }) => id === one.dataset.plan);
@@ -423,7 +424,7 @@ export function startPlans(door) {
     keep(plan);
     if (shown.signedIn) says.textContent = await door.prove({ from });
     else door.signUp('', { from, said: `Sign in first. Then you can get ${plan.reels} new films a month. We call them reels.` });
-  });
+  }, says);   // on a slow line what they cost is not here yet, and the press said nothing: the key says One moment. until it is
   addEventListener('pixelreel-account', () => { load().then((now) => { if (now) on(); }); });
   // their country put right, or another chosen: what is sold there, in its money, on the step before Pay too. Somebody taken to be abroad put it
   // right and was still told nothing is sold there, until they loaded the page again (24 Dec 2026)
