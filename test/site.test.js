@@ -4644,7 +4644,7 @@ describe('a reel being made', () => {
   it('plays by itself once it can, when it was asked for and the browser lets it make a sound', () => {
     const watch = readFileSync(root('site/js/watch.js'), 'utf8'), notes = readFileSync(root('site/js/notes.js'), 'utf8');
     // Make it, on the home page or beside a reel, asks for it as it goes to its page, as Simpler and Shorter do
-    assert.match(notes, /try \{ askToPlay\(sessionStorage, answer\.id\); \} catch \{[^}]*\}[^\n]*\n(?:[^\n]*\n){1,4}? {6}location\.assign\(answer\.watch\);/);
+    assert.match(notes, /try \{ askToPlay\(sessionStorage, answer\.id\); \} catch \{[^}]*\}[^\n]*\n(?:[^\n]*\n){1,4}? {6}location\[offWall \? 'replace' : 'assign'\]\(answer\.watch\);/);
     assert.match(watch, /try \{ askToPlay\(sessionStorage, answer\.id\); \} catch \{[^}]*\}[^\n]*\n {8}location\.assign\(answer\.watch\);/);
     // where the press on the page before does not carry over (Safari), a press on this one while it is made lets it, only for a reel asked for
     assert.match(watch, /const woken = \(\) => \{\n {4}if \(!waiting \|\| !pressed \|\| may\) return;\n {4}player\.unlock\(\);\n {4}may = true;\n {2}\};/);

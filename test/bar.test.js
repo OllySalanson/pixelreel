@@ -18,15 +18,15 @@ const ways = (html) => [...html.matchAll(/<(a|button)\b([^>]*)>([\s\S]*?)<\/\1>/
 
 describe('the bar across the top', () => {
   it('has the same few ways on every page: Examples, Your reels and Make a reel, and no more where there are no accounts', () => {
-    for (const name of NAMES) assert.deepEqual(ways(barOf(page(name))).slice(1), [['/#examples', 'Examples'], ['/yours', 'Your reels'], ['/#make', 'Make a reel']], name);
+    for (const name of NAMES) assert.deepEqual(ways(barOf(page(name))).slice(1), [['/examples', 'Examples'], ['/yours', 'Your reels'], ['/#make', 'Make a reel']], name);
   });
 
   it('has Sign in as well where there are accounts, in words, and Prices and Get more reels only where there is something to buy', () => {
     for (const name of NAMES) {
       const free = barOf(page(name, OFF)), sold = barOf(page(name, ON));
-      assert.deepEqual(ways(free.split('<div class="person-menu"')[0]).slice(1), [['/#examples', 'Examples'], ['/yours', 'Your reels'], ['/#make', 'Make a reel'], ['/you', 'Sign inYour account: signed in']], name);
+      assert.deepEqual(ways(free.split('<div class="person-menu"')[0]).slice(1), [['/examples', 'Examples'], ['/yours', 'Your reels'], ['/#make', 'Make a reel'], ['/you', 'Sign inYour account: signed in']], name);
       assert.doesNotMatch(free, /Prices|Get more|\/plans|£/, `${name}: nothing to buy, so nothing of it`);
-      assert.deepEqual(ways(sold.split('<div class="person-menu"')[0]).slice(1), [['/#examples', 'Examples'], ['/yours', 'Your reels'], ['/plans', 'Prices'], ['/#make', 'Make a reel'], ['/plans', 'Get more reels'], ['/you', 'Sign inYour account: signed in']], name);
+      assert.deepEqual(ways(sold.split('<div class="person-menu"')[0]).slice(1), [['/examples', 'Examples'], ['/yours', 'Your reels'], ['/plans', 'Prices'], ['/#make', 'Make a reel'], ['/plans', 'Get more reels'], ['/you', 'Sign inYour account: signed in']], name);
       assert.doesNotMatch(sold, /£\d/, `${name}: a price is said on the plans' page and the account's, never in the bar`);
     }
   });
