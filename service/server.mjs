@@ -273,7 +273,7 @@ const whyAway = (status, body) => (status === 403 ? 'robot' : body.busy ? 'busy'
  * strictly than the connector.
  */
 async function handleTry(req, res, context) {
-  const { reels, writer, limits, trustProxy, baseUrl } = context;
+  const { writer, baseUrl } = context;
   if (!writer) { sendSitePage(req, res, 404, 'not-found', context); return; }
   // The Pixel Reel button in a browser's toolbar (extension/) asks from its own address, which
   // no web page can claim: only the buttons in `extensions` may, and the browser lets them read the answer.
@@ -323,6 +323,36 @@ async function handleTry(req, res, context) {
   // a browser kept. Guessed from its browser, as for the toolbar button (whereOf), the reel answered for the UK although
   // the visitor had chosen Spain in the bar (16 Dec 2026), so such a page is asked to reload, which sends the choice.
   if (!button && req.headers['x-reel-place'] === undefined) { sendJson(res, 409, { error: RELOAD_SAYS }); return; }
+  const press = PRESS_WORD.test(req.headers['x-reel-press'] ?? '') ? req.headers['x-reel-press'] : null;
+  await inTurn(context.presses, press, () => letIn(req, res, context, { source, button, press }));
+}
+
+/** The word a page makes up for one press of Make it (pressOf in site/js/door.js): long enough that nobody can guess another's. */
+const PRESS_WORD = /^[0-9a-f]{48}$/;
+
+/** Does `work`, after whatever is being done for the same `word` now (`turns` holds them), so that one press sent twice at once is never begun twice. */
+async function inTurn(turns, word, work) {
+  if (!word) return work();
+  const before = turns.get(word), mine = (async () => { await before?.catch(() => {}); return work(); })();
+  turns.set(word, mine);
+  try { return await mine; } finally { if (turns.get(word) === mine) turns.delete(word); }
+}
+
+/**
+ * handleTry, once it is known what is asked for (`source`, sourceOf in service/try.mjs) and by whom: `button`, the headers for the
+ * browser button, or null for the website's own page; and `press`, the word of the press it came from, or null.
+ */
+async function letIn(req, res, context, { source, button, press }) {
+  const { reels, writer, limits, trustProxy } = context;
+  // Asked before, its answer lost on the way (a lift, a tunnel, a page loaded again, another tab): the reel begun then is the one
+  // they are given, with its key, before any robot check, and nothing is counted. Each press again had made another, and counted it:
+  // of ten reels paid for eight were left after one was seen (24 Dec 2026).
+  const asPressed = press ? await reels.pressed(press) : null;
+  if (asPressed?.status) {
+    const { id, key, status } = asPressed, { headers, told } = context.door && !button ? await context.door.again(req, id) : {};
+    sendJson(res, 200, { id, watch: `/r/${id}`, title: status.title, key, ...told }, headers);
+    return;
+  }
   try {
     // the language and the narrator asked for come in the JSON, or beside a file; a reel written again keeps its own
     source.language = languageOf(source.language ?? req.headers['x-reel-language'], reels.languages);
@@ -524,14 +554,17 @@ async function handleTry(req, res, context) {
     source = await readableSource(source, { log: context.log });
     await writer.fits?.(source);   // too long to read is said here and now, while what was given is still in front of them
     begun = await reels.begin(source.kind === 'reel' ? source.title : WRITING_TITLE, {   // one made again has its name from the first, while it waits too
-      owned: true, own, from, made, language: source.language, narrator: source.narrator, cannot: cannotOf(cannotDo(source), own), ...(source.kind === 'next' ? { follows: source.follows, notes: keptNotes(source) } : source.kind === 'notes' ? { notes: keptNotes(source) } : source.kind === 'reel' ? { again: source.again } : {})
+      as: asPressed, owned: true, own, from, made, language: source.language, narrator: source.narrator, cannot: cannotOf(cannotDo(source), own), ...(source.kind === 'next' ? { follows: source.follows, notes: keptNotes(source) } : source.kind === 'notes' ? { notes: keptNotes(source) } : source.kind === 'reel' ? { again: source.again } : {})
     });
   } catch (err) {
     notWritten?.();
     led?.(null);
     limits?.tries.undo(tried);   // nothing has reached Claude yet
     context.door?.release(admitted);
-    if (!(err instanceof TryError || err instanceof BusyError)) throw err;
+    if (!(err instanceof TryError || err instanceof BusyError)) {
+      if (asPressed) await reels.fail(asPressed.id, RESTARTED_SAYS).catch(() => {});   // half begun, nobody is writing it: the same press must not be given it
+      throw err;
+    }
     if (!made.ours) context.owner?.lost(err.paused ? 'full' : err instanceof BusyError ? 'busy' : 'given');
     if (err.paused) { pauseFor(context); sendJson(res, 503, await withReady({ error: err.message, full: true, paused: true })); return; }
     // too much waiting to be recorded is said as a full day is, with the reels that are ready offered instead, which still
@@ -1043,7 +1076,7 @@ const DEPLOYED = (() => {
 export function createService({ reels, baseUrl, log = () => {}, limits = null, trustProxy = false, listed = false, fresh = false, writer = null, hearing = null, hearFor = [], bottle = {}, counting = null, extensions = [], kept = {}, pause = new Pause(), door = null, money = null, hello = null, handover = null, refresh = null, keepAwake = null }) {
   const during = keepAwake?.during ?? asItIs;
   const context = {
-    reels, baseUrl: baseUrl.replace(/\/$/, ''), log, limits, listed, fresh, writer, hearing, counting, pause, door: writer ? door : null, money, handover, during, stopping: false, pages: new Map(), cards: new Map(), writing: new Map(),
+    reels, baseUrl: baseUrl.replace(/\/$/, ''), log, limits, listed, fresh, writer, hearing, counting, pause, door: writer ? door : null, money, handover, during, stopping: false, presses: new Map(), pages: new Map(), cards: new Map(), writing: new Map(),
     extensions: new Set(extensions.map((id) => `chrome-extension://${id}`)),
     owner: (writer && door?.owner) || null,
     trustProxy: trustProxy === true ? 1 : Math.max(0, Math.floor(Number(trustProxy)) || 0), fewestForwarded: Infinity

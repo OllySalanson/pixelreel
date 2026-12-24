@@ -1727,6 +1727,17 @@ time and a button under them, Make my reel (Make my next reel beside a reel).
   (`pixelreel-notes:<id>`, and `pixelreel-notes:make` on the home page) as it is written,
   so a page left and come back to still has it, until Make it sends it. Nothing in it is
   sent before then.
+- **One press, one reel, however bad the line.** The page makes up a word for each press of Make it (24 random bytes,
+  `pressOf` in `site/js/door.js`) and sends it as `x-reel-press`. It keeps that word, beside a print of what was asked and
+  never the words themselves (`pixelreel-presses`, for every tab of the browser), until a reel has come back, for six hours at
+  most: the same thing asked again meanwhile is the same press, and anything changed in it is another. The service takes the
+  reel's id, and the key to delete it with, from that word (`Reels.pressed`), so it has nothing more to keep, and the copy a
+  release brings knows the press too. If that reel is begun already it is given, before the robot check and with nothing
+  counted (`letIn` in `service/server.mjs`), and a device without an account is given again the cookie that lists it
+  (`Door.again`); one that failed is made anew. The same word sent twice at once waits its turn (`inTurn`). Before (24
+  Dec 2026), a phone that lost its signal just after Make it was told to try again, and the second press made a second reel: the
+  first was counted and never shown. Make a simpler one, Make a shorter one and the questions at a reel's end do the same. The
+  browser button sends no such word, so its presses are each a reel, as before.
 - **How much drawing.** Nobody chooses, and nothing is drawn while a visitor waits
   (docs/bank.md, "When the bank has no picture"). Drawing: Low, Medium
   or High under the box beside a reel was taken away on 16 Dec 2026. An `effort` still sent

@@ -9,7 +9,7 @@ import { countJoined } from './count.js';
 import { backWhen } from './given.js';
 import { forgetReel } from './kept.js';
 import { startPerson } from './menu.js';
-import { unreached } from './mine.js';
+import { deviceStorage, unreached } from './mine.js';
 import { placeHeaders } from './place.js';
 
 /**
@@ -274,6 +274,47 @@ export class RobotCheck {
   }
 }
 
+/** Where the presses no answer has come to are kept, for every tab of this browser. */
+export const PRESSES = 'pixelreel-presses';
+/** How long a press nobody heard back from is still the same press: past it, the same words are asked afresh, as "today" may be another day. */
+export const PRESS_KEEP_MS = 6 * 60 * 60_000;
+const PRESSES_MOST = 10;
+let presses = [];   // this page's own copy, all there is in a browser that keeps nothing
+
+function readPresses() {
+  try {
+    const kept = JSON.parse(deviceStorage().getItem(PRESSES));
+    if (Array.isArray(kept)) presses = kept;
+  } catch { /* nothing kept, or nothing that can be read: this page's own */ }
+  return presses.filter((one) => one?.print && one.word && Date.now() - one.at < PRESS_KEEP_MS && one.at <= Date.now());
+}
+
+function writePresses(now) {
+  presses = now.slice(-PRESSES_MOST);
+  try { deviceStorage().setItem(PRESSES, JSON.stringify(presses)); } catch { /* this page remembers */ }
+}
+
+/**
+ * Which press of Make it this is, for `asked`, all that is sent: { word, answered }, or null in a browser that cannot make one up.
+ * The word is made up here for that press, and nobody else knows it. The service gives the reel it began for a word to whoever
+ * sends it again (Reels.pressed), so a press whose answer was lost, in a lift or a tunnel, is made and counted once: told to try
+ * again, somebody with ten reels paid for had eight after seeing one (24 Dec 2026). So the word stays the same, in every tab and
+ * on a page loaded again, for as long as the same thing is asked and no reel has come of it: answered() lets it go. Anything
+ * changed in what is asked is another press. Only a print of what was asked is kept, never the words.
+ */
+export async function pressOf(asked) {
+  try {
+    const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(asked)));
+    const hex = (all) => Array.from(all, (one) => one.toString(16).padStart(2, '0')).join('');
+    const print = hex(bytes.subarray(0, 16)), known = readPresses();
+    const word = known.find((one) => one.print === print)?.word ?? hex(crypto.getRandomValues(new Uint8Array(24)));
+    if (!known.some((one) => one.word === word)) writePresses([...known, { print, word, at: Date.now() }]);
+    return { word, answered: () => writePresses(readPresses().filter((one) => one.word !== word)) };
+  } catch {
+    return null;   // an address with no lock, or a very old browser: it asks as pages always have
+  }
+}
+
 /**
  * Asks for a new reel through the front door: `send(headers)` makes the request with those headers too. With a `check`,
  * it carries a token, unless `kept` (a thing to try, kept ready, which needs none); turned away for the check, it asks
@@ -281,11 +322,15 @@ export class RobotCheck {
  * check, as a reel kept for the words asked needs none: a network that blocks Cloudflare had every question refused,
  * one kept and free too (outside hunt, 18 Dec 2026). Turned away for the check in the end, the answer is `full` and
  * `robot`, so the box offers the reels that are ready instead, as for a full day, and says why in ROBOT_SAYS.
+ * `asked` is what is sent, for it to say which press it is (pressOf), so that one whose answer is lost is not made twice.
  */
-export async function throughDoor(send, { check = null, kept = false } = {}) {
+export async function throughDoor(send, { check = null, kept = false, asked = null } = {}) {
+  const press = asked ? await pressOf(`${placeHeaders()['x-reel-place']} ${asked}`) : null;
   const ask = async (headers) => {
-    const res = await send(headers);
-    return { res, answer: await res.json().catch(() => ({})) };
+    const res = await send(press ? { ...headers, 'x-reel-press': press.word } : headers);
+    const answer = await res.json().catch(() => ({}));
+    if (res.ok && answer.watch) press?.answered();   // and only then: turned away, or cut off part of the way, nothing was heard of a reel
+    return { res, answer };
   };
   // a token's header, or none to be had: then an empty check, never none, as a request with none is from a page opened while the door was off (Door.admit)
   const token = async (fresh) => {

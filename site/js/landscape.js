@@ -255,7 +255,7 @@ const FILM = 11;          // how far in from the top and the foot of the cinema 
 export const SCENES = {
   // the top of the home page: a morning, the page itself the nearest hill; on Dark paper (`day` false) night, with dawn
   // on its way
-  hero(px, w, h, t, { quiet = [], words: said = quiet, paper = PAPER, still = false, met = null, pointer = null, poked = null, pokes = 0, day = false } = {}) {
+  hero(px, w, h, t, { quiet = [], words: said = quiet, paper = PAPER, still = false, met = null, pointer = null, poked = null, pokes = 0, day = false, stands = null } = {}) {
     // the sky is plain behind the words (and round the player), and glows (or, on a morning, pales) only below the
     // words, low down behind the hills
     const horizon = h - 32, words = Math.max(0, ...said.map(([, y, , qh]) => y + qh));
@@ -280,8 +280,9 @@ export const SCENES = {
     pines(px, mid, hills.mid, 5);
     // the cottage stands clear of Reelie and of the widest thing it says over its head (a narrow screen has no room for
     // a bubble beside it), its chimney on the screen
-    const at = Math.round(Math.min(w - 40, clearOfCorner(w, 0.06))), widest = Math.max(...SAYINGS.map((one) => px.textW(one, 12))) + 10;
-    const home = Math.min(w - 13, Math.max(Math.round(w * 0.36), at + widest + 2));
+    // (`stands`: where Reelie is to be instead, in a picture where it says nothing: scripts/site-art.mjs)
+    const usual = Math.round(Math.min(w - 40, clearOfCorner(w, 0.06))), at = stands ?? usual, widest = Math.max(...SAYINGS.map((one) => px.textW(one, 12))) + 10;
+    const home = Math.min(w - 13, Math.max(Math.round(w * 0.36), stands === null ? usual + widest + 2 : 0));
     cottage(px, home, mid[home + 7] + 2, t, hills.house, still, quiet);
     ground(px, near, hills.near, h);
     pines(px, near, hills.near, 8, 37);

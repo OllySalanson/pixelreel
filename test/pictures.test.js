@@ -25,6 +25,7 @@ const examples = {
   ways: { type: 'ways', ways: [{ go: 'bounce', label: 'At home' }, { go: 'zigzag', label: 'On the train', on: 'train' }], count: true },
   waves: { type: 'waves', heading: 'TWO NOTES', waves: [14, 16] },
   squeeze: { type: 'squeeze', label: 'Two lanes into one', hot: true },
+  tosses: { type: 'tosses', tosses: ['uduuduudud'], from: 1, heading: 'HEADS AND TAILS' },
   sprite: { type: 'sprite', label: 'MY CAT', colours: { h: '#6b3e2e' }, rows: ['.h....h.', 'hhh..hhh', 'hkhhhhkh', 'hhhyyhhh', '.hhhhhh.'] }
 };
 
@@ -61,7 +62,7 @@ describe('ready-made pictures', () => {
 
   it('says exactly what is wrong with a picture', () => {
     assert.deepEqual(pictureProblems(null), ["picture must be an object such as { type: 'title', text: 'Hello' }"]);
-    assert.match(pictureProblems({ type: 'movie' })[0], /^picture.type must be one of: title, list, terminal, code, chat, big, image, icons, flow, compare, table, ways, waves, squeeze, sprite, stage$/);
+    assert.match(pictureProblems({ type: 'movie' })[0], /^picture.type must be one of: title, list, terminal, code, chat, big, image, icons, flow, compare, table, ways, waves, squeeze, tosses, sprite, stage$/);
     assert.deepEqual(pictureProblems({ type: 'list', itmes: ['a'] }), [
       'picture: a list picture takes items, heading, numbered, every, start, not itmes',
       'picture.items is needed for a list picture'

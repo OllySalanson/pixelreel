@@ -1,7 +1,7 @@
 {
   "name": "Pixel Reel",
   "short_name": "Pixel Reel",
-  "description": "Short cartoons with a warm voice, each explaining one thing. Watch it. Don't read it.",
+  "description": "Short cartoons with a warm voice, each explaining one thing. Ask anything. Watch the answer.",
   "id": "/",
   "start_url": "/",
   "scope": "/",
