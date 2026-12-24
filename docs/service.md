@@ -2887,6 +2887,11 @@ a photo clipped on is only ever sent by the tab that has it. Every open tab hear
 pressed Make it in: only that one makes the reel, or the tab the email's link opened, with the same words in its box. Somebody who had asked for nothing is left where they were, with a
 tick on the person in the bar.
 
+A computer may have more than one person at it, so what waits is made only for a sign-in that is its own (24 Dec 2026). Each tab has a word of its own, made up there
+(`tabWord` in `site/js/unsent.js`): it is kept with what waits, and goes in the link of any sign-in email asked for in that tab (`#signin=...&asker=...`). As
+somebody signs in, that is looked at first, before any tab hears of it (`claimWanted`): signed in in the tab Make it was pressed in, or by a link with its word,
+their reel is made. Any other sign-in throws away what waited, as one person's question was made into a reel for whoever signed in there next, and opened in front of them.
+
 **The front page of somebody signed in** (`service/front.mjs`, 23 Dec 2026) is the home page's address, and its box, with
 everything meant for a stranger left out: it asks "What shall we make?", says how many new reels are left beside Make it, and has
 four ways to begin beside it (small
