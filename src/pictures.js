@@ -17,6 +17,28 @@ function fit(px, str, size, maxW, min = 10) {
   return size;
 }
 
+/** `str` on one line at `size` where that fits `maxW`, or on as many as it takes: at the smallest words are drawn, a long label ran on over the one beside it (24 Dec 2026). */
+const inLines = (px, str, size, maxW) => (px.textW(str, size) > maxW ? px.wrap(str, maxW, size) : [str]);
+
+/**
+ * A line of a terminal, or of code, as the rows it is shown on, none wider than `maxW` at `size`: broken after a space where it
+ * can be, and anywhere where it cannot, as a long address. Its spaces are kept, and the spaces at its front are at the front of
+ * every row. Past the edge of the picture, the end of an error, which says what went wrong, was never seen (24 Dec 2026).
+ */
+function inRows(px, line, size, maxW) {
+  const rows = [], front = /^\s*/.exec(line)[0], lead = px.textW(front, size) < maxW / 2 ? front : '';
+  let left = line;
+  while (px.textW(left, size) > maxW) {
+    let n = left.length - 1;
+    while (n > lead.length + 1 && px.textW(left.slice(0, n), size) > maxW) n--;
+    const space = left.slice(0, n).trimEnd().lastIndexOf(' ') + 1;
+    if (space > lead.length) n = space;
+    rows.push(left.slice(0, n));
+    left = lead + left.slice(n);
+  }
+  return [...rows, left];
+}
+
 /** A panel with its corners knocked off, the way pixel art rounds things. */
 function roundBox(px, x, y, w, h, fill, edge = INK) {
   px.rect(edge, x + 1, y, w - 2, h);
@@ -147,8 +169,9 @@ function list(t, px, p) {
       px.window(x, y, 13, 13, LIGHT);
       if (t >= at + 0.3) { if (NOT_DONE.test(item)) px.rect(INK, x + 3, y + 6, 7, 2); else px.sprite(TICK, x + 2, y + 3); }
     }
-    const s = fit(px, item, size, W - x - 30);
-    px.text(item, x + 20, y + 7 - Math.round(s * 0.55), s, i === latest && t < at + every + 1 ? GOLD : CREAM, 'left', INK);
+    const s = fit(px, item, size, W - 56), lines = inLines(px, item, s, W - 56), most = Math.max(1, Math.floor(rowH / s));
+    if (lines.length > most) lines.splice(most - 1, Infinity, lines.slice(most - 1).join(' '));   // never into the row under it
+    lines.forEach((line, n) => px.text(line, x + 20, y + 7 - Math.round(s * 0.55 + ((lines.length - 1) * s) / 2) + n * s, s, i === latest && t < at + every + 1 ? GOLD : CREAM, 'left', INK));
   });
 }
 
@@ -170,8 +193,13 @@ function terminal(t, px, p) {
   const { W, H } = px;
   px.rect(NIGHT, 0, 0, W, H);
   const box = frame(px, 14, 10, W - 28, H - 20, p.title ?? 'terminal', '#0d1117');
-  const plan = terminalPlan(p.lines);
   const size = memo(p, 'size', () => fitLines(px, p.lines.map((l) => '  ' + l), [16, 14, 12], box.w - 16, (s) => Math.floor((box.h - 8) / (s + 1)), p.lines.length + 1));
+  const plan = memo(p, 'plan', () => terminalPlan(p.lines).flatMap((l) => {
+    const rows = inRows(px, l.text, size, box.w - 15 - px.textW('  ', size));   // a pixel more than was asked of its size, as each width is rounded up
+    // a command on two rows is typed along the first and then the second
+    let at = l.start;
+    return rows.map((text, i) => { const start = at, end = l.cmd ? start + text.length / CMD_CPS : l.end; at = end; return { ...l, text, start, end, more: i > 0 }; });
+  }));
   const rowH = size + 1, rows = Math.floor((box.h - 8) / rowH), indent = Math.round(size * 0.75), caret = Math.round(size * 0.75);
   const done = plan.length && t >= plan.at(-1).end + 0.4;
   const shown = plan.filter((l) => t >= l.start);
@@ -179,7 +207,7 @@ function terminal(t, px, p) {
   visible.forEach((l, i) => {
     const y = box.y + 5 + i * rowH;
     if (!l.cmd) { px.text(l.text, box.x + 6, y, size, GREY); return; }
-    px.text('$', box.x + 6, y, size, TEAL);
+    if (!l.more) px.text('$', box.x + 6, y, size, TEAL);
     const typing = t < l.end;
     const text = typing ? px.typed(l.text, t, l.start, CMD_CPS) : l.text;
     px.text(text, box.x + 6 + indent, y, size, LIGHT);
@@ -220,10 +248,12 @@ function code(t, px, p) {
   const box = frame(px, 14, 10, W - 28, H - 20, p.title ?? 'reel.js', '#101a2c');
   const gutter = 22;
   const size = memo(p, 'size', () => fitLines(px, p.lines, [14, 12, 10], box.w - gutter - 12, (s) => Math.floor((box.h - 6) / s), p.lines.length));
+  // each line as the rows it is on, the first with its number
+  const { lines, numbers } = memo(p, 'rows', () => { const rows = p.lines.map((line) => inRows(px, line, size, box.w - gutter - 12)); return { lines: rows.flat(), numbers: rows.flatMap((of, i) => of.map((_, n) => (n ? null : i + 1))) }; });
   const rowH = size, rows = Math.floor((box.h - 6) / rowH);
   px.rect('#0c1424', box.x, box.y, gutter, box.h);
   let budget = Math.floor((t - 0.5) * CODE_CPS), started = 0;
-  const shown = p.lines.map((line) => {
+  const shown = lines.map((line) => {
     if (budget >= 0) started++;
     const part = line.slice(0, Math.max(0, budget));
     budget -= line.length + 4;   // a beat at the end of each line
@@ -232,10 +262,10 @@ function code(t, px, p) {
   const first = Math.max(0, started - rows);
   for (let i = first; i < Math.min(started, first + rows); i++) {
     const y = box.y + 4 + (i - first) * rowH;
-    px.text(String(i + 1), box.x + gutter - 4, y, Math.min(size, 12), MUTED, 'right');
+    if (numbers[i]) px.text(String(numbers[i]), box.x + gutter - 4, y, Math.min(size, 12), MUTED, 'right');
     let x = box.x + gutter + 6;
     for (const [piece, c] of highlight(shown[i])) { px.text(piece, x, y, size, c); x += px.textW(piece, size); }
-    if (shown[i].length < p.lines[i].length && i === started - 1) px.rect(LIGHT, x + 1, y + 2, Math.round(size / 3), Math.round(size * 0.75));
+    if (shown[i].length < lines[i].length && i === started - 1) px.rect(LIGHT, x + 1, y + 2, Math.round(size / 3), Math.round(size * 0.75));
   }
 }
 
@@ -365,7 +395,8 @@ function iconRow(t, px, p, arrows) {
   const sc = n <= 2 ? 5 : n === 3 ? 4 : 3, size = ICON_SIZE * sc;
   const labelled = p.items.some((it) => it.label);
   const labelSize = memo(p, 'labelSize', () => Math.min(16, ...p.items.map((it) => (it.label ? fit(px, it.label, 16, slot - 10) : 16))));
-  const y0 = top + Math.round((H - top - 6 - size - (labelled ? 8 + labelSize : 0)) / 2);
+  const labels = memo(p, 'labels', () => p.items.map((it) => (it.label ? inLines(px, it.label, labelSize, slot - 10) : [])));
+  const y0 = top + Math.round((H - top - 6 - size - (labelled ? 8 + labelSize * Math.max(...labels.map((lines) => lines.length)) : 0)) / 2);
   const every = p.every ?? 1.4, start = p.start ?? 0.6;
   const latest = Math.floor((t - start) / every);
   p.items.forEach((item, i) => {
@@ -378,7 +409,7 @@ function iconRow(t, px, p, arrows) {
     if (t < at) return;
     const drop = Math.round(px.tween(t, at, 0.6, -size - y0, 0, 'bounce'));
     px.sprite(ICONS[item.icon], cx - size / 2, y0 + drop + (t > at + 0.6 ? px.bob(t + i, 2, 1) : 0), sc, false, personLook(item, i));
-    if (item.label) px.text(item.label, cx, y0 + size + 8, labelSize, i === latest && t < at + every + 1 ? GOLD : CREAM, 'center', INK);
+    labels[i].forEach((line, n) => px.text(line, cx, y0 + size + 8 + n * labelSize, labelSize, i === latest && t < at + every + 1 ? GOLD : CREAM, 'center', INK));
   });
 }
 
@@ -403,10 +434,10 @@ function compare(t, px, p) {
     px.rect(INK, x + 1, y + 21, w - 2, 1);
     px.window(x + w / 2 - 10, y + 2, 20, 18, LIGHT);
     px.sprite(ICONS[mark], x + w / 2 - 8, y + 3, 1);
-    const sc = 4, size = ICON_SIZE * sc, room = h - 22 - (side.label ? labelSize + 10 : 0);
+    const sc = 4, size = ICON_SIZE * sc, lines = inLines(px, side.label, labelSize, w - 12), room = h - 22 - (labelSize * lines.length + 10);
     const iy = y + 22 + Math.max(2, Math.round((room - size) / 2));
     px.sprite(ICONS[side.icon], x + w / 2 - size / 2, iy + (t > at + 0.5 ? px.bob(t + i * 2, 2, 1) : 0), sc, false, personLook(side, i));
-    if (side.label) px.text(side.label, x + w / 2, y + h - labelSize - 8, labelSize, INK, 'center');
+    lines.forEach((line, n) => px.text(line, x + w / 2, y + h - labelSize * (lines.length - n) - 8, labelSize, INK, 'center'));
   });
 }
 

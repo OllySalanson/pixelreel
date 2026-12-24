@@ -16,6 +16,7 @@ import { COMPANIES, ELSEWHERE_SAYS, FOUND, keepLast, sayJoined, sayPlans, SIGN_U
 import { canRecord, recordForService, wakeHearing } from './hearing.js';
 import { submit } from './older.js';
 import { currentPlace, placeHeaders } from './place.js';
+import { addTalker, hush } from './player.js';
 import { saidAs, saidIn, sayIn } from './says.js';
 import { deviceStorage, tabStorage } from './stored.js';
 import { keepWords, onForgotten, SIGN_IN_KEEP_MS, TAB_WORDS_AT, WANTED, wordsAt } from './unsent.js';
@@ -422,6 +423,13 @@ export function noteRequest(id, notes, { first = false, storage = null, data = n
 }
 
 /**
+ * What to send for `question`, one whose reel is kept ready, tapped at the end of a reel or on a page with none to play: read by
+ * whoever was chosen in `storage`, as the voice panel says of every reel they make. It went without them, and somebody else
+ * read it (24 Dec 2026).
+ */
+export const readyRequest = (question, storage = null) => ({ notes: [question], ...(storage && readNarrator(storage) ? { narrator: readNarrator(storage) } : {}) });
+
+/**
  * What a photo or a PDF in the box says of itself, under its name: what happens to it, as the
  * privacy page says, at the moment it is given, which is when someone wary of handing over
  * a letter with their account on it wants to know (round P10 on a phone, Lee). Its two sentences
@@ -798,6 +806,9 @@ export function writtenIn(value, words, { start = value.length, end = start, mos
 export const cutShort = (first = false) => (first
   ? `That is more than ${TEXT_MAX.toLocaleString('en-GB')} letters, so only the start of it went in.`
   : `Here it can be ${NOTE_MAX} letters, so only the start of that went in. To make a reel of all of it, paste it in the box on the home page.`);
+
+/** And what it says when more is said into the microphone than its `most` letters: it has stopped listening. */
+export const fullSays = (most) => `The box is full, at ${most.toLocaleString('en-GB')} letters. The last of what you said is not in it.`;
 
 /**
  * Wakes the box on a reel's page, for reel `id` (`make` on the home page, with `first`). Gives back
@@ -1194,11 +1205,14 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   };
   const show = (said) => {
     if (!finishing) wentQuiet();
-    box.value = `${before} ${said}`.trim().slice(0, most);
+    const words = `${before} ${said}`.trim();
+    box.value = words.slice(0, most);
     grow();
     box.scrollTop = box.scrollHeight;
     settle();   // with words heard, there is something to make a reel from
     keep();
+    // more than it holds: it listened on, and wrote none of it. Half of what was asked makes no reel by itself either (handOver)
+    if (words.length > most) { handOver(); tell(fullSays(most)); }
   };
   function stopListening({ thenMake = false } = {}) {
     makeAfter = makeAfter || thenMake;
@@ -1335,8 +1349,13 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   box.addEventListener('keydown', (e) => { if (!LEAVES_IT_LISTENING.has(e.key)) handOver(); });   // where it had the keyboard already
   box.addEventListener('beforeinput', handOver);   // pasted, dropped, or a phone keyboard's own words
 
+  // only one thing on a page talks or listens at a time: a reel still playing was written into the box as what was asked, so Speak
+  // quiets it, and whatever starts to talk while this listens stops it, with what was said until then in the line (24 Dec 2026)
+  const listener = { pause: () => stopListening() };
+  addTalker(listener);
   mic.addEventListener('click', () => {
     if (listening) { stopListening(); return; }
+    hush(listener);
     before = box.value.trim();
     if (useService) listenWithService();
     else listenInBrowser();
@@ -1544,7 +1563,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // or pasted into the line: it waits in the box until the reel is made. One document at a time:
   // another takes its place. Photos go together, up to PHOTOS_MOST of them, the pages of one letter, and are read as one
   // (joinPictures). A file of plain writing is its words, so it goes in the line.
-  async function clip(file, { andMake = false, more = [], left = [] } = {}) {
+  async function clip(file, { andMake = false, more = [], left = [], words = '' } = {}) {
     says.textContent = '';
     let held, whole, pages = [], photos = 0, blurred = [];
     try {
@@ -1590,7 +1609,10 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       }
       // something shared from a phone is a reel of its own: anything already in the box is not mixed into it. A blurred photo waits there
       // instead, with what is said of it, so that no reel is spent on it unasked
-      if (andMake && !blurred.length) makeFrom([], clipped, 'shared');
+      // nor are the words that came with it lost: they go with it, and are in the box with it, if that is empty, till it has gone
+      const beside = andMake ? notesOf({ words }, { first }) : [];
+      if (beside.length && (blurred.length || !box.value.trim())) put(beside[0]);
+      if (andMake && !blurred.length) makeFrom(beside, clipped, 'shared');
     } else {
       add(held.words, { andMake });
       if (left.length) tell(leftOutSays(left));
@@ -1861,7 +1883,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       panel.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' });
     },
     add,
-    /** Clips a photo or a PDF to the box; with `andMake`, makes the reel at once (something shared from a phone). */
+    /** Clips a photo or a PDF to the box; with `andMake`, makes the reel at once (something shared from a phone), of it and the `words` that came with it. */
     file: clipOn
   };
 }
