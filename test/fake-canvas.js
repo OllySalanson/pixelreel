@@ -5,7 +5,7 @@ export function fakeContext() {
   const g = {
     fillStyle: '#000', strokeStyle: '#000', lineWidth: 1, font: '12px x', textAlign: 'left', textBaseline: 'top',
     imageSmoothingEnabled: false, imageSmoothingQuality: 'low',
-    rects: [], texts: [], clips: [], depth: 0, transforms: [],
+    rects: [], texts: [], clips: [], shapes: [], depth: 0, transforms: [],
     fillRect(x, y, w, h) { this.rects.push({ x, y, w, h, c: this.fillStyle }); },
     strokeRect() {},
     fillText(str, x, y) { this.texts.push({ str: String(str), x, y, c: this.fillStyle, font: this.font }); },
@@ -18,6 +18,10 @@ export function fakeContext() {
     beginPath() { this._path = []; },
     rect(x, y, w, h) { this._path.push([x, y, w, h]); },
     clip() { this.clips.push(this._path); },
+    moveTo(x, y) { this._path.push([x, y]); },
+    lineTo(x, y) { this._path.push([x, y]); },
+    closePath() {},
+    fill() { this.shapes.push({ path: this._path, c: this.fillStyle }); },
     drawImage() {}
   };
   return g;

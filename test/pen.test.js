@@ -2,9 +2,10 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { partSays, partsOf, rubbed, TURNED_MS } from '../site/js/pen.js';
-import { BLACKED_SAYS, blackedOut, penned, sentFile, startNotes, UNBLACKED_SAYS } from '../site/js/notes.js';
+import { FIRST_MS, partSays, partsOf, rubbed, STROKE_MS, strokes, TURNED_MS } from '../site/js/pen.js';
+import { BLACKED_SAYS, blackedOut, penFirst, penned, sentFile, startNotes, UNBLACKED_SAYS } from '../site/js/notes.js';
 import { fakeContext } from './fake-canvas.js';
+import { LETTER, photographed } from './letter-photo.js';
 import { settle } from './small-page.js';
 
 /** Waits for the thing itself, however slow the machine is: a time by the clock was too short on a busy one. */
@@ -69,7 +70,7 @@ describe('the black pen', () => {
 
   describe('in the box, with the very pen and the very Make it', () => {
     /** Runs `work` with a page just big enough for the box and the pen: `copy(done, make)` is how a picture comes of a canvas, and `sent` every photo asked for. */
-    async function boxed(copy, work) {
+    async function boxed(copy, work, { photo = null, still = false } = {}) {
       const kept = {}, heard = new Map(), all = [], sent = [];
       const part = (tag, id = '') => {
         const one = {
@@ -77,7 +78,7 @@ describe('the black pen', () => {
           style: { setProperty() {} }, classList: { toggle() {}, add() {}, remove() {}, contains: () => false }, setAttribute() {}, removeAttribute() {}, hasAttribute: () => false, getAttribute: () => null, closest: () => null,
           append(...kids) { one.kids.push(...kids); }, prepend() {}, remove() { one.gone = true; }, replaceChildren(...kids) { one.kids = kids; one.textContent = kids.map((kid) => kid.textContent ?? kid).join(''); },
           cloneNode: () => part(tag), focus() {}, select() {}, scrollIntoView() {}, showModal() { one.open = true; }, close() { one.fire('close'); }, setPointerCapture() {}, hasPointerCapture: () => true, getClientRects: () => [],
-          getBoundingClientRect: () => ({ left: 0, top: 0, bottom: 0, width: 960, height: 1280 }), getContext: () => { const g = fakeContext(); g.photo = null; g.drawImage = (picture) => { one.of = picture.of; }; return g; },
+          getBoundingClientRect: () => ({ left: 0, top: 0, bottom: 0, width: 960, height: 1280 }), getContext: () => { const g = fakeContext(); if (photo) g.getImageData = () => photo; g.drawImage = (picture) => { one.of = picture.of; }; return g; },
           toBlob(done) { copy(done, () => new File([`black over ${one.of}`], 'copy.jpg', { type: 'image/jpeg' })); },
           addEventListener(type, fn) { heard.set(one, { ...heard.get(one), [type]: [...(heard.get(one)?.[type] ?? []), fn] }); },
           fire(type, more = {}) { let kept = true; for (const fn of heard.get(one)?.[type] ?? []) fn({ type, button: 0, pointerId: 1, clientX: 100, clientY: 100, preventDefault() { kept = false; }, ...more }); return kept; },
@@ -92,7 +93,7 @@ describe('the black pen', () => {
       const given = {
         document: { getElementById: (id) => parts[id] ?? null, querySelector: () => null, querySelectorAll: () => [], createElement: (tag) => part(tag), addEventListener() {}, dispatchEvent: () => true, documentElement: { dataset: {} }, readyState: 'complete', body: part('body'), activeElement: null },
         createImageBitmap: async (file) => ({ of: await file.text(), width: 960, height: 1280, close() {} }), getComputedStyle: () => ({ visibility: 'visible' }), addEventListener() {}, MutationObserver: class { observe() {} },
-        matchMedia: () => ({ matches: false, addEventListener() {} }), location: { hash: '', pathname: '/', search: '' }, navigator: { onLine: true, languages: ['en-GB'] }, localStorage: undefined, sessionStorage: undefined,
+        requestAnimationFrame: (fn) => setTimeout(fn, 5), matchMedia: () => ({ matches: still, addEventListener() {} }), location: { hash: '', pathname: '/', search: '' }, navigator: { onLine: true, languages: ['en-GB'] }, localStorage: undefined, sessionStorage: undefined,
         XMLHttpRequest: class { upload = {}; open() {} setRequestHeader() {} send(body) { sent.push(Buffer.from(JSON.parse(body).file.data, 'base64').toString()); this.onerror?.(); } addEventListener(type, fn) { if (type === 'error') this.onerror = fn; } abort() {} }
       };
       for (const [name, value] of Object.entries(given)) { kept[name] = Object.getOwnPropertyDescriptor(globalThis, name); Object.defineProperty(globalThis, name, { value, configurable: true, writable: true }); }
@@ -103,7 +104,8 @@ describe('the black pen', () => {
         const box = {
           sent, pen, key, says: () => parts['mynotes-says'].textContent, item: () => parts['mynotes-list'].kids.find((one) => (one.className ?? '').includes('is-file')),
           make: () => { for (const fn of heard.get(parts['mynotes-add']).submit) fn({ preventDefault() {} }); },
-          clip: async (...names) => { parts['mynotes-files'].files = names.map(jpg); parts['mynotes-files'].fire('change'); await until(() => box.item()?.find((one) => (one.className ?? '').includes('mynotes-pen')) && (names.length < 2 || /2 photos added/.test(box.says()))); },
+          choose: (...names) => { parts['mynotes-files'].files = names.map(jpg); parts['mynotes-files'].fire('change'); },
+          clip: async (...names) => { box.choose(...names); await until(() => box.item()?.find((one) => (one.className ?? '').includes('mynotes-pen')) && (names.length < 2 || /2 photos added/.test(box.says()))); },
           open: async () => { box.item().find((one) => (one.className ?? '').includes('mynotes-pen')).fire('click'); await until(() => pen()?.open && pen().find((one) => one.tag === 'canvas').of); },
           rub: () => { const photo = pen().find((one) => one.tag === 'canvas'); for (const type of ['pointerdown', 'pointermove', 'pointerup']) photo.fire(type, { clientX: type === 'pointerdown' ? 100 : 400 }); }
         };
@@ -205,6 +207,24 @@ describe('the black pen', () => {
       });
     });
 
+    it('is over the name and address of a letter by itself, before the photo is in the box or anything can be sent', async () => {
+      for (const still of [false, true]) {
+        await boxed((done, make) => done(make()), async (box) => {
+          box.choose('letter.jpg');
+          await until(() => box.pen()?.open);
+          assert.equal(box.item(), undefined, 'nothing is in the box yet');
+          assert.match(box.pen().find((one) => one.tag === 'h2').textContent, /^Is that your name gone\?$/);
+          assert.equal(box.key('Undo').disabled, false, 'and what it did can be taken back');
+          box.make();
+          await settle(30);
+          assert.deepEqual(box.sent, [], 'a reel asked for already waits for it');
+          box.key('Done').fire('click');
+          await until(() => box.sent.length);
+          assert.deepEqual([named(box.sent), box.sent[0].startsWith('black over')], [[], true]);
+        }, { photo: photographed(LETTER).photo, still });
+      }
+    });
+
     it('takes the photo out where no black copy comes, and sends nothing', async () => {
       let broken = false;
       await boxed((done, make) => done(broken ? null : make()), async (box) => {
@@ -233,6 +253,25 @@ describe('the black pen', () => {
         assert.equal(named(box.sent).length, 1, 'nothing was blacked out, so it is the photo they gave');
       });
     });
+  });
+
+  it('goes over the lines one after another, once the letter has been seen for what it is', () => {
+    assert.deepEqual(strokes(3, FIRST_MS), [0, 0, 0]);
+    assert.deepEqual(strokes(3, FIRST_MS + STROKE_MS * 1.5), [1, 0.5, 0]);
+    assert.deepEqual(strokes(3, FIRST_MS + STROKE_MS * 3), [1, 1, 1]);
+  });
+
+  it('comes by itself only for a letter to somebody, on the pages that are new, and keeps what else is said of the photo', async () => {
+    const one = new File(['1'], '1.jpg'), two = new File(['2'], '2.jpg'), black = new File(['black'], 'black.jpg'), seen = [];
+    const how = { thumb: async () => null, join: async () => black, open: async (files, { spots, letGo, keep }) => { seen.push(spots); letGo(); await keep([files[0], black]); return true; } };
+    const plain = { file: one, type: 'image/jpeg', name: '1.jpg', told: '' };
+    assert.equal(await penFirst(plain, { ...how, look: async () => [] }), true);
+    assert.deepEqual([seen, plain.file], [[], one], 'a photo of a cat goes in as it always did');
+    const clip = { file: one, pages: [one, two], photos: 2, type: 'image/jpeg', name: '', told: 'Photo 2 looks blurred.' };
+    assert.equal(await penFirst(clip, { ...how, first: 1, look: async (files) => { assert.deepEqual(files, [two]); return [{ page: 0, bars: [] }]; } }), true);
+    assert.deepEqual([seen, clip.file, clip.told], [[[{ page: 1, bars: [] }]], black, 'Photo 2 looks blurred.']);
+    assert.equal(await penFirst({ file: one, told: '' }, { ...how, look: async () => { throw new Error('no canvas here'); } }), true, 'a browser that cannot look');
+    assert.equal(await penFirst({ file: one, told: '' }, { ...how, look: async () => [{ page: 0, bars: [] }], open: async (files, { letGo }) => { letGo(); throw new Error('no black copy'); } }), false, 'and one whose black copy cannot be made is not put in');
   });
 
   it('draws the black into the new picture itself, after the photo, and gives back the very file where nothing was rubbed out', () => {
