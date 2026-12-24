@@ -1,7 +1,7 @@
 # Get 40 tears off a ticket
 
 - **Press Get 40, and a ticket tears off out of the key and lands at the top of whatever comes next.** That is the step before paying, or the way in for somebody not signed in. It is
-  green like the seat it came off, says the same 40 reels at the same £3 a month, and Reelie is on the end of it in a ticket taker's red cap. It was a line of big words, and nothing
+  green like the seat it came off, says the same 40 reels at the same price, and Reelie is on the end of it in a ticket taker's red cap. It was a line of big words, and nothing
   on the step looked like the thing they had just pressed.
 - **It holds nobody up.** The next step is there before the ticket has landed, and Pay and every way in can be pressed while it is still in the air. For somebody who asks for less
   movement it is simply there. On a phone at 200% Reelie gives his room to the words.
@@ -12,7 +12,7 @@
 
 | The step before paying: before, then now |
 | --- |
-| ![Left, before: the words 40 new reels a month in big letters over two leaves off a calendar. Right, now: a green ticket with a torn edge, 40 reels, £3 a month, with Reelie in a red cap on its gold end, over the same two leaves. Between them, the ticket tilted in the air over the way in, on its way from the key to its place](../../log/2026-12-24-get-40-tears-off-a-ticket-12cc.jpg) |
+| ![Left, before: the words 40 new reels a month in big letters over two leaves off a calendar. Right, now: a green ticket with a torn edge, with 40 reels and what they cost a month, with Reelie in a red cap on its gold end, over the same two leaves. Between them, the ticket tilted in the air over the way in, on its way from the key to its place](../../log/2026-12-24-get-40-tears-off-a-ticket-12cc.jpg) |
 
 ## Walked
 

@@ -14,7 +14,7 @@
 
 | Before, then now |
 | --- |
-| ![Left, before: a list headed Want more?, with rows of tiny pictures beside 40 and 100. Right, now: under the words Who's asking? a cat, somebody with cartoon eyes and a mug, and a four-year-old in a dinosaur suit sit on a long green sofa, whose three seats say 3 reels, free every month; 40 reels, £3 a month; and 100 reels, £8 a month. On the wall over the cat a cartoon of popcorn plays, thrown there by Reelie, over the words Why does popcorn pop?](../../log/2026-12-24-the-prices-page-asks-whos-asking-267c.jpg) |
+| ![Left, before: a list headed Want more?, with rows of tiny pictures beside 40 and 100. Right, now: under the words Who's asking? a cat, somebody with cartoon eyes and a mug, and a four-year-old in a dinosaur suit sit on a long green sofa, whose three seats say 3 reels, free every month; 40 reels; and 100 reels, each with its price a month. On the wall over the cat a cartoon of popcorn plays, thrown there by Reelie, over the words Why does popcorn pop?](../../log/2026-12-24-the-prices-page-asks-whos-asking-267c.jpg) |
 
 ## Walked
 
