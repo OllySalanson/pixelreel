@@ -238,12 +238,12 @@ html[data-paper="night"] .top { --focus: #ffffff; --bar: var(--night); --bar-ink
    inside it, with the notched corners of every button: as its edge, outside it, it stood 4 pixels larger on every side (round 124).
    The pages are named, and not found by what is in them: with body:has(.sky) here, every word that changed on any page (a caption, the clock, a letter typed) had Chrome read the style of all of it
    again: 3.1 thousandths of a second for each on the front page of a phone slowed four times, and 0.9 without (24 Dec 2026) */
-body:is(:root[data-account="in"][data-more] > *, .page-reel, .page-watch, .page-reel-gone, .page-examples, .page-plans:has(#till-pay:not([hidden]))) .top .top-make { --bg: #ffffff; --fg: var(--ink); --lip: var(--edge); }
-html[data-paper="night"] body:is(:root[data-account="in"][data-more] > *, .page-reel, .page-watch, .page-reel-gone, .page-examples, .page-plans:has(#till-pay:not([hidden]))) .top .top-make { --bg: var(--navy); --fg: var(--gold); }
-html[data-paper="night"] body:is(:root[data-account="in"][data-more] > *, .page-reel, .page-watch, .page-reel-gone, .page-examples, .page-plans:has(#till-pay:not([hidden]))) .top .top-make::before { content: ''; position: absolute; inset: var(--u); pointer-events: none;
+body:is(:root[data-account="in"][data-more] > *, .page-reel, .page-watch, .page-answer, .page-reel-gone, .page-examples, .page-plans:has(#till-pay:not([hidden]))) .top .top-make { --bg: #ffffff; --fg: var(--ink); --lip: var(--edge); }
+html[data-paper="night"] body:is(:root[data-account="in"][data-more] > *, .page-reel, .page-watch, .page-answer, .page-reel-gone, .page-examples, .page-plans:has(#till-pay:not([hidden]))) .top .top-make { --bg: var(--navy); --fg: var(--gold); }
+html[data-paper="night"] body:is(:root[data-account="in"][data-more] > *, .page-reel, .page-watch, .page-answer, .page-reel-gone, .page-examples, .page-plans:has(#till-pay:not([hidden]))) .top .top-make::before { content: ''; position: absolute; inset: var(--u); pointer-events: none;
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--gold), calc(var(--u) * -1) 0 0 0 var(--gold), var(--u) 0 0 0 var(--gold), 0 var(--u) 0 0 var(--gold),
     calc(var(--u) * -1) var(--u) 0 0 var(--gold), var(--u) var(--u) 0 0 var(--gold), 0 calc(var(--u) * 2) 0 0 var(--gold); }
-html[data-paper="night"] body:is(:root[data-account="in"][data-more] > *, .page-reel, .page-watch, .page-reel-gone, .page-examples, .page-plans:has(#till-pay:not([hidden]))) .top .top-make:active::before {
+html[data-paper="night"] body:is(:root[data-account="in"][data-more] > *, .page-reel, .page-watch, .page-answer, .page-reel-gone, .page-examples, .page-plans:has(#till-pay:not([hidden]))) .top .top-make:active::before {
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--gold), calc(var(--u) * -1) 0 0 0 var(--gold), var(--u) 0 0 0 var(--gold), 0 var(--u) 0 0 var(--gold); }
 /* The account: Sign in, in words, or a little person with a tick on their shoulder, whose key opens the menu under it */
 /* how tall the bar is (boot.js), said here as well, as in the bar itself --bar is its colour */
@@ -850,6 +850,12 @@ html.reel-filling { overflow: hidden; }
   .reel.is-full .reel-keys.paired .reel-sound { flex: 0 0 2.75rem; }
   .reel.is-full .reel-keys.paired .reel-sound > span { font-size: 0; }
   .reel.is-full .reel-keys.paired .reel-sound .ico { width: 1.5rem; height: 1.5rem; margin: 0; }
+}
+/* and at the end, in bigger or wider letters, Again and Next stand in the room the keys had, on one row, and ask for no more: as wide as their own words on one line, they left the last words
+   30 in every 100 of a phone on its side, a tall thin column over which the picture was 60 pixels wide of 667, and the key out of full screen off the top of it (24 December 2026) */
+@media (max-height: 34rem) {
+  html:is([data-size="2"], [data-size="3"], [data-space="2"], [data-space="3"], [data-font="opendyslexic"]) .reel.has-turn.is-full > .reel-turn { width: 0; min-width: 100%; flex-wrap: nowrap; gap: calc(var(--u) * 2.5); }
+  html:is([data-size="2"], [data-size="3"], [data-space="2"], [data-space="3"], [data-font="opendyslexic"]) .reel.is-full > .reel-turn > :is(button, .btn) { min-width: 0; padding: 0.2rem 0.4rem; font-size: min(0.9375rem, 4.6vw); letter-spacing: 0.02em; word-spacing: normal; }
 }
 /* a reel that is still being made: its buttons are there, switched off, and its words have room for two lines, kept on
    its page once it plays, so a reel whose words take one line does not pull everything under it up when it can be played */

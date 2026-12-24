@@ -9,7 +9,10 @@
 // two copies ever write the same file and none can undo another's counts, which a bucket without conditional writes
 // could not otherwise promise. A copy reads every other copy's file when it starts: one still running (it wrote within
 // LIVE_MS) is read again every LOOK_MS and counted beside its own; one gone quiet is taken into its own counts, and its
-// file deleted once those are written, so there are seldom more than two files.
+// file deleted once those are written, so there are seldom more than two files. So a copy that finds it has written
+// nothing for so long that another may have taken it for gone, as one whose processor was stopped may, never writes that
+// file again: what it counts from then on goes in a new one (`#afresh`). Written again, it was missed by the copy that had
+// taken it in, and counted twice by the one after (24 Dec 2026).
 //
 // A visitor's address (or anything else counted for somebody) is never written: what is written is a number of
 // NAME_BITS bits it falls in with about 4,000 other IPv4 addresses, keyed with counts/key so that nobody outside can
@@ -36,6 +39,7 @@ const NAME_BITS = 20;
 const WRITE_MS = 2000;
 const LOOK_MS = 60_000;
 const LIVE_MS = 15 * 60_000;
+const OWN_MS = LIVE_MS - 60_000;   // how long after it was last written a copy's file is still surely its own: a minute less, for the write itself and two clocks that differ
 const READ_MS = 5000;
 const RETRY_MS = 30_000;
 
@@ -124,6 +128,15 @@ export class Counter {
     for (const [name, times] of Object.entries(names ?? {})) this.mine.set(name, [...(this.mine.get(name) ?? []), ...times].sort((a, b) => a - b));
   }
 
+  /** Counts `names` no more: what it wrote in a file that is no longer its own. What it has counted since stays. */
+  leave(names) {
+    for (const [name, times] of Object.entries(names)) {
+      const left = [...(this.mine.get(name) ?? [])];
+      for (const time of times) { const i = left.indexOf(time); if (i >= 0) left.splice(i, 1); }
+      if (left.length) this.mine.set(name, left); else this.mine.delete(name);
+    }
+  }
+
   prune(at = this.now()) {
     for (const [name, times] of this.mine) {
       const kept = times.filter((t) => t > at - this.keep);
@@ -146,15 +159,17 @@ export const counterOf = (tally, name, keep, now = () => Date.now()) => (tally ?
 
 /**
  * The counts of every copy of the service, kept in `store` under counts/ (see the top of this file). `during(what, promise)` is told of
- * what is still to be written, so that the service stays awake until it is (keep-awake.mjs).
+ * what is still to be written, so that the service stays awake until it is (keep-awake.mjs); a look at the other copies' counts is no such thing.
+ * While `alone()`, with nobody there to count, it does not look at all.
  */
 export class Tally {
-  constructor({ store, now = () => Date.now(), log = () => {}, copy = null, writeMs = WRITE_MS, lookMs = LOOK_MS, readMs = READ_MS, retryMs = RETRY_MS, during = asItIs }) {
-    Object.assign(this, { store, now, log, writeMs, lookMs, readMs, retryMs, during });
+  constructor({ store, now = () => Date.now(), log = () => {}, copy = null, writeMs = WRITE_MS, lookMs = LOOK_MS, readMs = READ_MS, retryMs = RETRY_MS, during = asItIs, alone = () => false }) {
+    Object.assign(this, { store, now, log, writeMs, lookMs, readMs, retryMs, during, alone });
     this.copy = copy ?? `${now().toString(36)}-${randomBytes(4).toString('hex')}`;
     this.file = `${FOLDER}/${this.copy}.json`;
     this.counters = new Map();
-    this.others = new Map();     // a copy still running: its file to { at, counts }
+    this.others = new Map();     // a copy still running, or an older file of this one's own (`past`): its file to { at, counts }
+    this.past = new Set();       // files of this copy's own that it writes no more, as another may have taken them in
     this.folded = new Map();     // a quiet copy's file, taken into this one's counts: the `at` it had then
     this.key = randomBytes(32);  // until counts/key is read
     this.keyRead = false;
@@ -162,7 +177,7 @@ export class Tally {
     this.dirty = false;
     this.failing = false;
     this.written = 0;
-    this.taken = false;          // whether another copy has taken this one's file into its own counts
+    this.last = null;            // what it last wrote in `file`, as it was written
     this.timer = null;
     this.looking = null;
     this.flushing = Promise.resolve();
@@ -203,7 +218,7 @@ export class Tally {
     } catch (err) {
       if (!this.closed) {
         this.log(`counts: the counts so far could not be read, so each day's allowance lets through a quarter of itself until they are: ${err.message}`);
-        this.#later(() => this.load(), this.retryMs);
+        this.#later(() => this.during('the counts so far being read', this.load()), this.retryMs);
       }
       return false;
     }
@@ -217,7 +232,6 @@ export class Tally {
 
   async #read() {
     const files = await this.store.list(FOLDER);
-    this.taken = this.written > 0 && !files.includes(this.file);
     if (!this.keyRead) {
       const saved = await this.store.get(KEY_FILE);
       if (saved?.length === 32) this.key = Buffer.from(saved); else await this.store.put(KEY_FILE, this.key);
@@ -225,11 +239,9 @@ export class Tally {
     }
     const at = this.now();
     await Promise.all(files.map(async (file) => {
-      const copy = COPY_FILE.exec(file)?.[1];
-      if (!copy || copy === this.copy) return;
+      if (!COPY_FILE.test(file) || file === this.file || this.past.has(file)) return;   // its own older files it knows, and leaves for another to take in
       const known = this.others.get(file);
-      // taken in already, and its file goes once this copy's is written. A copy that went quiet for LIVE_MS and then counted
-      // again would be missed until this one starts again: with at most one copy running (docs/deploy.md), none does.
+      // taken in already, and its file goes once this copy's is written: whoever wrote it never writes it again
       if (!known && this.folded.has(file)) return;
       const doc = docOf(await this.store.get(file));
       if (!doc) return;
@@ -242,7 +254,7 @@ export class Tally {
       this.dirty = true;
     }));
     for (const file of this.others.keys()) if (!files.includes(file)) this.others.delete(file);
-    if (this.dirty) await this.flush();
+    if (this.dirty) await this.during('counts to save', this.flush());
   }
 
   /** Reads the other copies' counts again, and says that this one is still running, if it has not for a while. */
@@ -250,7 +262,7 @@ export class Tally {
     this.looking = null;
     if (this.closed) return;
     const quiet = () => this.now() - this.written > LIVE_MS / 3;
-    await (quiet() ? this.during('counts to save', this.#lookNow(quiet)) : this.#lookNow(quiet));
+    if (!this.alone()) await (quiet() ? this.during('counts to save', this.#lookNow(quiet)) : this.#lookNow(quiet));
     this.#later(() => this.#look(), this.lookMs);
   }
 
@@ -260,9 +272,7 @@ export class Tally {
     } catch {
       // what was known stays counted, and the next look tries again
     }
-    // still running, for the others to see; unless one took it for gone, and its counts for its own, as it may one whose processor
-    // was stopped for a while (keep-awake.mjs): written again, each count would be there twice
-    if (quiet() && !this.taken) { this.dirty = true; await this.flush(); }
+    if (quiet()) { this.dirty = true; await this.flush(); }   // still running, for the others to see
   }
 
   #later(job, ms) {
@@ -288,37 +298,51 @@ export class Tally {
     return this.flushing;
   }
 
+  /** Leaves its file, which another may have taken into its own counts by now, as it is, and goes on in a new one, with only what it has counted since. */
+  #afresh() {
+    const were = docOf(this.last);
+    for (const [name, names] of Object.entries(were.counts)) this.counters.get(name)?.leave(names);
+    this.others.set(this.file, were);   // counted beside its own until another has taken it in, whose file then has it
+    this.past.add(this.file);
+    this.file = `${FOLDER}/${this.copy}-${this.past.size}.json`;
+    this.last = null;
+  }
+
   async #write() {
     if (!this.dirty) return;
     this.dirty = false;
     const at = this.now(), counts = {};
+    if (this.last && at - this.written > OWN_MS) this.#afresh();
     for (const [name, counter] of this.counters) {
       const kept = counter.kept(at);
       if (Object.keys(kept).length) counts[name] = kept;
     }
+    const doc = JSON.stringify({ at, counts });
     try {
-      await this.store.put(this.file, JSON.stringify({ at, counts }));
-      this.written = at;
+      await this.store.put(this.file, doc);
+      Object.assign(this, { written: at, last: doc });
       if (this.failing) { this.failing = false; this.log('counts: written again'); }
     } catch (err) {
       this.dirty = true;
       if (!this.failing) this.log(`counts: could not be written, and are tried again every ${this.retryMs / 1000} s: ${err.message}`);
       this.failing = true;
       if (!this.timer && !this.closed) {
-        this.timer = setTimeout(() => { this.timer = null; this.flush(); }, this.retryMs);
+        this.timer = setTimeout(() => { this.timer = null; this.during('counts to save', this.flush()); }, this.retryMs);
         this.timer.unref?.();
       }
       return;
     }
-    for (const [file, was] of this.folded) {
-      if (was === null) continue;
+    // an older file of its own with nothing in it that is still counted, where no other copy has come to take it in, goes too
+    for (const file of this.past) if (this.others.get(file)?.at < at - DAY) { this.others.delete(file); this.folded.set(file, at); }
+    await Promise.all([...this.folded].map(async ([file, was]) => {
+      if (was === null) return;
       try {
         await this.store.remove(file);
         this.folded.set(file, null);   // gone: kept by name, so that it is never taken in twice
       } catch {
         // tried again after the next write
       }
-    }
+    }));
   }
 
   /** Writes what is left and stops: for the service as it stops. */

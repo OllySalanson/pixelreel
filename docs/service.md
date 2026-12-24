@@ -783,7 +783,7 @@ asked, such as `?shared`):
   what was asked back (`sentFirst` and `settleAsked` in `site/js/notes.js`), ready for Try
   something else. A link by itself, or in a few words (one line, 600 letters at most), is
   read (by Claude's page reader, or [by the service](#a-link-read-by-the-service) for another writer); a link inside some writing is not, and no page is read
-  when a file is clipped on. With a link in the box, a second one pasted into the line
+  when a file is clipped on, which the box says of a link beside one (`unopenedSays` in `site/js/notes.js`). With a link in the box, a second one pasted into the line
   goes in with the words, so "compare these two" reads both: see
   [Several links](#several-links).
 - **Try one**: under the empty box, four things to try, two by two (two on a phone). A
@@ -830,6 +830,8 @@ too, and leads to adding Pixel Reel to Claude, which is then the only way to mak
 Many apps copy a link with its headline over it ("Share", then "Copy"). The page takes
 that as the link (`linkWithTitle` in `site/js/given.js`), so that the page is read:
 sent as it came it would be a few lines of writing, and the reel would explain the headline.
+What was over it goes in the line (`besideLink` in `site/js/notes.js`), as no rule tells every
+question from a headline.
 
 The visitor is taken to the reel's own page straight away, and waits there with something to
 watch. The service asks Claude to write the scenes through the Claude API after it has
@@ -2088,8 +2090,8 @@ address: the link they sent plays the new line from then on.
 - **It is heard for trouble**, as what is typed in the box is (24 Dec 2026): "My dad hits me.", written into a reel about a cup of tea, brought nobody
   to ring. By the plain rules the numbers come as it is sent, though the line be turned away or never arrive (`lineSent` in `site/js/watch.js`); and the service has
   the reel judged again as it now is (`#heardAfresh` in `service/reels.mjs`), by the plain rules, else by Claude: the line
-  by itself, as something typed, and all of it with the line in. What each line of theirs told of is kept (`momentLines` in its status), beside what the reel told of as it was made. Who to
-  ring goes only as the very line that brought it is changed again or put back, and never for what the reel told of before: judged afresh as a whole, one ordinary change
+  by itself, as something typed, and all of it with the line in. What each line of theirs told of is kept (`momentLines` in its status), beside what the reel told of as it was made. A danger Claude hears
+  in a line counts as one, whatever the reel is about. Who to ring goes only as the very line that brought it is changed again or put back, and never for what the reel told of before: judged afresh as a whole, one ordinary change
   in another scene could take the number away.
 - **Only that line is read aloud**, by whoever read the rest. Where they cannot read it just then, nothing is changed: it is never
   read in another voice.
@@ -2347,6 +2349,25 @@ answer: a popcorn kernel cut open, the drop of water in it turning to steam unti
   reels that play there (`service/wall.mjs`, then `npm run wall`). Choose one big thing that says the question by itself,
   with nobody's head off the edge. The wall takes them three at a time, so that its last row is always full: one or two
   over wait. A press keeps the question in the tab, and the box on the home page plays its reel (`WALL_ASKED`).
+
+### A page for each answer
+
+Every drawn answer whose words have been read again has a page that lasts, at `/watch/<its name>`, such as `/watch/why-does-popcorn-pop`: for whoever
+searches for the question, is sent it, or presses it on the examples' wall. Its cartoon comes first, with one Play; then every word of it, written out
+under the pictures it is said over as a page of a comic, whose last frame is empty for whoever is reading; then eight more of the questions. It is in the
+sitemap, called by its question, described by its first line, and shown by its own picture where a link to it is sent (`service/lasting.mjs`,
+`lastingPage` in `service/site.mjs`, `site/pages/answer.html`).
+
+- **The words are `service/lasting.json`**, a list of its own: a question goes in only once somebody who neither wrote nor drew it has read every
+  heading, caption and line of it. They have to be the words said over the drawings, so a line put right later (`service/mends.mjs`) fails
+  `test/lasting.test.js` until it is read again and changed there too. A question that is drawn and not in it has no page.
+- **The voice is the kept reel's** (`Saved.voiceOf`), only ever read: a page records nothing, hands out nothing and costs nothing however often it
+  is watched. Where a line was put right and nobody has had it read since, Play asks for the question on the home page, as the wall did before; that
+  reads it, and the page has the new reading from then on (`site/js/answer.js`).
+- **The stills are drawn from the answers' own cells** (`service/still.mjs`), the labels over them written in the page, so they stay sharp and are
+  translated with it. Only a service that makes reels itself has these pages, as the voices are in its store.
+- On the flow stand they play in borrowed recordings of about the right length (`borrowed` in `scripts/flow-stand.mjs`), so what is heard there is not
+  what is written.
 
 ### A line put right
 
@@ -3285,7 +3306,9 @@ counts in `service/tally.mjs`, kept in the reels' store under `counts/`:
 - Each copy of the service writes only its own file, `counts/<copy>.json`, two seconds after a change, and when it
   stops. No two copies write the same file, so none can undo another's counts. A starting copy reads them all before
   it answers anybody (at most five seconds): one still running is counted beside its own and read again every minute;
-  one quiet for 15 minutes is taken into its own counts and its file deleted, so there are seldom more than two.
+  one quiet for 15 minutes is taken into its own counts and its file deleted, so there are seldom more than two. So a
+  copy that has written nothing for nearly that long never writes that file again, as another may have taken it in: it
+  goes on in a new one, with only what it has counted since (24 Dec 2026).
 - Read only every minute, two copies at once (a deploy) could each let in the whole day's reels. So where the front
   door's database is on, each new website reel is also counted in the day's record every copy shares, as the money's
   holds are (`days/<day>`, field `tries`; `RateLimit.claim` in `service/limits.mjs`, each copy's claims decided in rounds

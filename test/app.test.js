@@ -8,9 +8,10 @@ import { runInNewContext } from 'node:vm';
 import { appManifest, robotsTxt, SITE_PAGES, sitemapXml, sitePage } from '../service/site.mjs';
 import { bareJs, staticFile } from '../service/static.mjs';
 import { deviceName, deviceOf, pagesAmong } from '../site/js/app.js';
-import { forgetReel, isKept, keepAgain, KEEP_WORDS, KEPT, keepReel, keptReels, KEPT_HERE_SAYS, keptWords, letGoOf, LOOK_MS, LOOK_SOON_MS, LOOKED, lookOver, OPENS_MS, opensOffline, reelPoster } from '../site/js/kept.js';
+import { forgetReel, isKept, keepAgain, KEEP_WORDS, KEPT, keepReel, keptReels, KEPT_HERE_SAYS, keptWords, letGoOf, LOOK_MS, LOOK_SOON_MS, LOOKED, lookOver, OPENS_MS, opensOffline, reelPoster, startKept } from '../site/js/kept.js';
 import { SHARED, sharedWords, takeShared } from '../site/js/shared.js';
 import { KEPT_BEFORE } from '../site/js/stored.js';
+import { onPage, settle } from './small-page.js';
 
 const root = (path) => new URL(`../${path}`, import.meta.url);
 const ORIGIN = 'https://reels.example';
@@ -516,6 +517,26 @@ describe('a reel kept on the device', () => {
     assert.equal(Number(had.get(LOOKED)), LOOK_MS + LOOK_SOON_MS, 'and it is asked again within the hour');
   });
 
+  it('is put right by what the service itself says, never by the copy saved here, which the worker hands to whoever waits', async () => {
+    // asked through the worker, as every page asks: busy for a moment, the service was taken to have said that a deleted reel was there still, for another
+    // day; and on a slow line one saved again after its maker had changed a line was saved as it had been (24 Dec 2026)
+    const w = withReel(), { world, hands, timers } = w, had = new Map(), device = { getItem: (key) => had.get(key) ?? null, setItem: (key, value) => had.set(key, value) };
+    await keepReel(ID, hands);
+    const get = (path, options = {}) => w.ask(path, { mode: 'cors', headers: options.headers }) ?? hands.get(path, options), file = `/r/${ID}/play.json`, was = world.site[file];
+    world.site[file] = { status: 503, body: 'busy' };
+    await lookOver(device, { ...hands, get, now: LOOK_MS });
+    assert.equal(Number(had.get(LOOKED)), LOOK_SOON_MS, 'nothing is known of it, so it is asked again within the hour');
+    world.site[file] = { ...was, body: JSON.stringify({ ...JSON.parse(was.body), changed: 1, title: 'Put right' }) };
+    world.slow.add(file);
+    const again = keepReel(ID, { ...hands, get });
+    await settle(5);
+    for (const timer of timers.splice(0)) timer.run();   // four seconds go by, and nothing has come
+    await settle(5);
+    w.release();
+    assert.equal((await again).title, 'Put right');
+    assert.equal((await keptReels(hands))[0].title, 'Put right');
+  });
+
   it('is whole, the older copy or the newer, wherever the page is left while it is kept afresh', async () => {
     const { world, caches, hands } = withReel();
     await keepReel(ID, hands);
@@ -638,6 +659,42 @@ describe('a reel kept on the device', () => {
     assert.equal((await (await ask(`/r/${ID}/play.json`)).json()).state, 'ready', 'unless the service is in trouble');
   });
 
+  it('opens on a line that lets nothing through, and while the service is in trouble, as a page nobody saved does', async () => {
+    // a classroom's wifi, joined, with thirty tablets on it: the lesson saved for it never came, and /plans opened in four seconds (24 Dec 2026)
+    const own = `<!doctype html><html data-code="${'a'.repeat(12)}"><title>Your gas bill</title>`;
+    const { world, timers, ask, visit, hands } = withReel({ [`/r/${ID}`]: { body: own, headers: { 'cache-control': 'no-store' } } });
+    await keepReel(ID, hands);
+    for (const [path, go] of [[`/r/${ID}/play.json`, ask], [`/r/${ID}`, visit]]) {
+      world.slow.add(path);
+      timers.length = 0;
+      const answer = go(path);
+      for (let turn = 0; turn < 60 && !timers.length; turn++) await new Promise((soon) => setImmediate(soon));
+      assert.equal(timers[0]?.ms, 4000, `${path} is waited for only so long`);
+      timers[0].run();
+      assert.match(await (await answer).text(), /Your gas bill/);
+      world.slow.delete(path);
+      world.site[path] = { status: 503, body: 'starting up' };
+      assert.match(await (await go(path)).text(), /Your gas bill/, `${path}, with the service in trouble`);
+    }
+  });
+
+  it('waits once for a line that lets nothing through, not once for the page and again for what it plays', async () => {
+    const { world, timers, ask, visit, hands } = withReel({ [`/r/${ID}`]: { body: `<!doctype html><html data-code="${'a'.repeat(12)}"><title>Your gas bill</title>`, headers: { 'cache-control': 'no-store' } } });
+    await keepReel(ID, hands);
+    const waited = async (go, path) => {
+      timers.length = 0;
+      const answer = go(path);
+      for (let turn = 0; turn < 60 && !timers.length; turn++) await new Promise((soon) => setImmediate(soon));
+      const [{ ms, run }] = timers;
+      run();
+      assert.equal((await answer).status, 200);
+      return ms;
+    };
+    for (const path of [`/r/${ID}`, `/r/${ID}/play.json`]) world.slow.add(path);
+    assert.deepEqual([await waited(visit, `/r/${ID}`), await waited(ask, `/r/${ID}/play.json`)], [4000, 0]);
+    assert.equal(await waited(ask, `/r/${ID}/play.json`), 4000, 'and asked again later, the service has its time');
+  });
+
   it('is forgotten the moment the service says the reel has gone', async () => {
     const { world, ask, hands } = withReel();
     await keepReel(ID, hands);
@@ -705,6 +762,35 @@ describe('a reel kept on the device', () => {
     assert.equal(KEEP_WORDS, 'Save to Your reels');
     // what it says keeps its room from the first, as tall as the longest it says (KEPT_HERE_SAYS, below)
     assert.match(page, /<div class="foot-says" data-room="Saved\. It plays here with no internet\.">\s*<p class="watch-sent" id="watch-keep-says" role="status"><\/p>/);
+  });
+
+  it('is said to be saved at once, on wifi that lets nothing through too, and taken off there it stays off', async () => {
+    // its page opened from the copy saved here, and its key said Save to Your reels until a fresh one had come: a press took it off (24 Dec 2026)
+    const { hands, caches } = withReel();
+    await keepReel(ID, hands);
+    const had = ['caches', 'window'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]), set = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+    let come;
+    const line = new Promise((done) => { come = done; });
+    try {
+      await onPage(`<body><div id="watch" data-watch="${ID}"></div><button id="watch-keep"><span class="on">${KEEP_WORDS}</span><span>Take it off</span></button><p id="watch-keep-says"></p></body>`,
+        { address: `/r/${ID}`, answer: async (path, body, init) => { await line; return hands.get(path, init); } }, async ({ $, document }) => {
+          set('caches', caches); set('window', globalThis);
+          Object.assign(navigator, { userAgent: '', serviceWorker: { ready: Promise.resolve() } });
+          startKept();
+          const says = () => [$('watch-keep').children.find((one) => one.classList.contains('on')).textContent, $('watch-keep-says').textContent];
+          document.getElementById('watch').dispatchEvent(new Event('reelready'));
+          await settle();
+          assert.deepEqual(says(), ['Take it off', KEPT_HERE_SAYS]);
+          $('watch-keep').dispatchEvent(new Event('click'));
+          await settle();
+          assert.deepEqual(says(), [KEEP_WORDS, 'Taken off this computer.']);
+          come();   // and only now does the fresh copy come
+          await settle();
+          assert.deepEqual([says(), await isKept(ID, hands)], [[KEEP_WORDS, 'Taken off this computer.'], false]);
+        });
+    } finally {
+      for (const [name, was] of had) { if (was) Object.defineProperty(globalThis, name, was); else delete globalThis[name]; }
+    }
   });
 
   it('keeps one width as it changes from Save to Take it off: both are in it, the one not said unseen', () => {
