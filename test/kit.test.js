@@ -183,6 +183,15 @@ describe('the pixel kit: shapes and scenery', () => {
 });
 
 describe('the pixel kit: words read from right to left', () => {
+  it('stands letters by their foot, as each browser has its own idea of where their top is', () => {
+    const g = fakeContext(), at = [], write = g.fillText;
+    g.fillText = function (...args) { at.push([this.textBaseline, Math.round(args[2] * 100) / 100]); write.apply(this, args); };
+    createKit(g).text('Tea', 10, 20.4, 40, '#fff', 'left', '#000');
+    // 0.7296 of the way down, which is where Chrome's 'top' has it, and so where every reel was drawn to have it
+    assert.deepEqual(at, [['alphabetic', 50.18], ['alphabetic', 49.18]]);
+    assert.deepEqual(g.texts.map(({ x, y }) => [x, y]), [[11, 21], [10, 20]]);
+  });
+
   it('are drawn that way, by their first letter, so what ends a line stands at its end', () => {
     for (const str of ['ما أجمل السماء!', 'למה השמיים כחולים?', '1. السماء', '"שלום"', '2 اثنان']) assert.equal(directionOf(str), 'rtl', str);
     for (const str of ['What is the sky?', '1969', '', '£100', 'Ça va?', '日本。', 'He says "שלום"', 'Привет!']) assert.equal(directionOf(str), 'ltr', str);

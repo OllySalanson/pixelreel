@@ -1,7 +1,7 @@
 // The front page's own keys, pressed before the scripts that hear them have come (site/js/boot.js, site/js/onepress.js). On a slow phone they are drawn 4 seconds
 // in, and heard nothing until 16: Easier reading, the voice, a photo, a question to try, each press was lost without a word (24 Dec 2026).
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { droppedFile } from '../site/js/notes.js';
@@ -15,17 +15,17 @@ const home = sitePage('home', 'https://reels.example', { values: { here: 'on' },
 const settle = () => new Promise((done) => { setImmediate(done); });
 
 /** Runs boot.js on `document` as a page is read, and gives a press of one of its keys before anything else has come. */
-function boots(document, { tab = {}, device = {}, path = '/' } = {}) {
+function boots(document, { tab = {}, device = {}, path = '/', page = {} } = {}) {
   const clicks = [], heard = {}, all = {}, timers = [], watchers = [], still = () => ({ matches: false, addEventListener() {} });
   const store = (kept) => ({ getItem: (key) => kept[key] ?? null, setItem: (key, value) => { kept[key] = value; }, removeItem: (key) => { delete kept[key]; } });
   const listens = (type, run) => { if (type === 'click') clicks.push(run); else heard[type] = run; (all[type] ??= []).push(run); };
-  runInNewContext(read('site/js/boot.js'), {
-    document: Object.assign(document, { addEventListener: listens }), addEventListener: listens, fetch: async () => {}, TypeError,
+  runInNewContext(read('site/js/boot.js'), Object.assign(page, {
+    document: Object.assign(document, { addEventListener: listens }), addEventListener: listens, fetch: async () => {}, TypeError, PointerEvent: class { constructor(type, more) { Object.assign(this, { type, ...more }); } },
     location: { pathname: path, host: 'reels.example', search: '', hash: '', reload() {} }, navigator: { onLine: true }, localStorage: store(device), sessionStorage: store(tab), matchMedia: still,
     setTimeout: (run, ms) => { timers.push({ run, ms }); }, URL, URLSearchParams, MutationObserver: class { constructor(run) { watchers.push(run); } observe() {} disconnect() {} }
-  });
+  }));
   return Object.assign(async (key) => { await key.press(); for (const run of clicks) run({ target: key, preventDefault() {} }); }, {
-    heard, timers, isRead: () => { for (const run of watchers) run([]); }, hears: (type, event = {}) => { for (const run of all[type] ?? []) run(event); }
+    all, heard, timers, isRead: () => { for (const run of watchers) run([]); }, hears: (type, event = {}) => { for (const run of all[type] ?? []) run(event); }
   });
 }
 
@@ -38,6 +38,62 @@ describe('the scripts of a page', () => {
       boots(document);
       assert.deepEqual(named(), before.map(() => 'modulepreload'));
     });
+  });
+});
+
+describe('a key held as a lift\'s is, by a finger', () => {
+  it('is pressed as the finger leaves it, once, where a phone makes a long press of it', async () => {
+    await onPage(home, { address: '/' }, async ({ document }) => {
+      const { all } = boots(document), said = (type, e) => { let kept = true, on = true; for (const run of all[type]) if (on) run({ preventDefault() { kept = false; }, stopImmediatePropagation() { on = false; }, ...e }); return kept; };
+      const pressed = [], key = { closest: (which) => (/summary/.test(which) ? key : null), contains: (one) => one === key, dispatchEvent: (e) => { pressed.push([e.type, e.detail]); } };
+      const hold = (target, { under = target, pointerType = 'touch', menu = true } = {}) => {
+        document.elementFromPoint = () => under;
+        said('pointerdown', { target, pointerType });
+        const kept = menu ? said('contextmenu', { target }) : true;
+        said('pointerup', { target, clientX: 5, clientY: 5, timeStamp: 3000 });
+        return kept;
+      };
+      assert.equal(hold(key), false, 'and the phone offers to copy nothing');
+      assert.deepEqual(pressed, [['click', 1]]);
+      assert.equal(said('click', { target: key, isTrusted: true, timeStamp: 3010 }), false, 'the browser\'s own press after it is the same one');
+      assert.equal(said('click', { target: key, isTrusted: true, timeStamp: 3400 }), true, 'and the next is another');
+      hold(key, { menu: false });
+      hold(key, { under: {} });
+      assert.equal(hold(key, { pointerType: 'mouse' }), true, 'a mouse\'s right button has its menu');
+      assert.equal(hold({ closest: () => null }), true, 'and so has a link, or words');
+      const label = (type) => { const it = { closest: () => it, control: { type }, contains: () => true, dispatchEvent: () => pressed.push(type) }; return it; };
+      hold(label('checkbox'));
+      assert.equal(hold(label('email')), true, 'and the words over a box to type in');
+      assert.equal(pressed.pop(), 'checkbox', 'a tick is a key too');
+      assert.equal(pressed.length, 1, 'a short press is the browser\'s, and a finger that slides off presses nothing');
+    });
+  });
+});
+
+describe('a question pressed on the examples wall', () => {
+  const kept = (words, ago = 0) => ({ [`${TAB_WORDS_AT.asked}wall`]: JSON.stringify({ at: Date.now() - ago, words }) });
+
+  it('is in sight, big, from the first moment of the home page to its reel, and never for long, nor on another page, nor for one pressed a while ago', async () => {
+    for (const [tab, path, shown] of [[kept(["Why can't you tickle yourself?", 'why-cant-you-tickle-yourself']), '/', true], [kept(['Why?', 'why'], 20_000), '/', false], [kept(['Why?', 'why']), '/how', false], [kept(['Why?', 'x");']), '/', false], [kept(['Why?']), '/', false], [{}, '/', false]]) {
+      await onPage(home, { address: path }, async ({ document }) => {
+        const root = document.documentElement, said = {};
+        root.style = { setProperty: (name, value) => { said[name] = value; } };
+        const { timers } = boots(document, { tab, path });
+        assert.equal(root.dataset.curtain, shown ? 'wall' : undefined, JSON.stringify([tab, path]));
+        assert.deepEqual(said['--way-film'], shown ? 'url("/site/art/film-why-cant-you-tickle-yourself.png")' : undefined);
+        if (!shown) return;
+        assert.equal(said['--way-words'], `"Why can't you tickle yourself?"`);
+        timers.find(({ ms }) => ms === 8000).run();
+        assert.equal(root.dataset.curtain, undefined, 'and the page is there, whatever became of its scripts');
+      });
+    }
+  });
+
+  it('has a mark of its own for that dark, which no other page or script has for anything', () => {
+    // it was `data-way`, which /app has for the kind of phone held (whichphone.js): a cover nobody could see lay over the whole of that page, for good, and nothing on it could be pressed (24 Dec 2026)
+    const over = [...read('site/css/site.css').matchAll(/:root\[data-([a-z-]+)\] body::(?:before|after) \{[^}]*position: fixed/g)].map(([, name]) => name);
+    assert.deepEqual(over, ['curtain', 'curtain']);
+    for (const folder of ['site/js', 'site/pages', 'service']) for (const file of readdirSync(new URL(`../${folder}`, import.meta.url)).filter((one) => /\.(?:m?js|html)$/.test(one) && one !== 'boot.js' && one !== 'notes.js')) assert.doesNotMatch(read(`${folder}/${file}`), /dataset\.curtain|data-curtain/, `${folder}/${file}`);
   });
 });
 
@@ -211,5 +267,34 @@ describe('a page whose scripts do not come', () => {
       assert.deepEqual([Object.keys(tab), droppedFile({ getItem: (key) => tab[key] ?? null }, 'make')], [['pixelreel-file:make'], 'picture']);
     });
     assert.match(read('site/js/notes.js'), /const dropped = cameWith \|\| files\.files\?\.length \? null : droppedFile\(tab, id\);/, 'and not where it is there still');
+  });
+});
+
+describe('a phone turned on its side', () => {
+  it('has what was being read back under the bar, and one made taller or shorter alone is left as it is', async () => {
+    await onPage(home, { address: '/' }, async ({ document }) => {
+      const page = { innerWidth: 412, innerHeight: 783, scrollY: 0 }, moved = [];
+      const words = { isConnected: true, children: [], at: { top: 40, height: 200 }, getBoundingClientRect() { return { ...this.at, bottom: this.at.top + this.at.height }; } };
+      const whole = { isConnected: true, children: [{ children: [], getBoundingClientRect: () => ({ top: -900, height: 400, bottom: -500 }) }, words], getBoundingClientRect: () => ({ top: -900, height: 5000, bottom: 4100 }) };
+      const bar = document.querySelector('.top'), asks = [];
+      bar.getBoundingClientRect = () => ({ top: 0, height: 72, bottom: 72 });
+      document.elementFromPoint = (x, y) => { asks.push([x, y]); return whole; };
+      const { hears: tells } = boots(document, { page: Object.assign(page, { scrollBy: (to) => moved.push(to) }) });
+      tells('scrollend'); page.innerWidth = 863; tells('resize');
+      assert.deepEqual([asks, moved], [[], []], 'at the top of the page there is no place to keep');
+      page.innerWidth = 412; page.scrollY = 3000; tells('scrollend');
+      page.innerHeight = 420; tells('resize');
+      assert.deepEqual([asks, moved], [[[206, 80]], []], 'the keyboard up, or the address bar gone, is no turn');
+      Object.assign(page, { innerWidth: 863, innerHeight: 364, scrollY: 0 }); words.at = { top: 2000, height: 100 }; tells('resize');
+      assert.deepEqual(moved.map(({ top, behavior }) => [Math.round(top), behavior]), [[1940, 'instant']], 'a fifth of the way down the words that were there, not the whole they are in');
+      tells('resize');
+      assert.equal(moved.length, 1, 'once for each turn');
+      page.scrollY = 0; tells('scrollend');
+      Object.assign(page, { innerWidth: 412, innerHeight: 783 }); words.at = { top: 500, height: 200 }; tells('resize');
+      assert.deepEqual([asks.length, Math.round(moved[1].top)], [1, 460], 'upright again, by the words he was reading, and not by what the turn had put there');
+      document.fullscreenElement = {}; page.innerWidth = 863; tells('resize');
+      assert.equal(moved.length, 2, 'and a film that fills the screen is no page to be read');
+      delete document.fullscreenElement;
+    });
   });
 });

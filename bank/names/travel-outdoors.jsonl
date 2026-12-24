@@ -161,7 +161,6 @@
 {"name":"map-of-nigeria","says":"the shape of Nigeria on a map","words":["nigeria map","nigeria outline","outline of nigeria","shape of nigeria","nigeria shape","nigeria silhouette","nigeria country map"]}
 {"name":"map-of-kenya","says":"the shape of Kenya on a map","words":["kenya map","kenya outline","outline of kenya","shape of kenya","kenya shape","kenya silhouette","kenya country map"]}
 {"name":"map-of-south-africa","says":"the shape of South Africa on a map","words":["south africa map","south africa outline","outline of south africa","shape of south africa","south africa shape","south africa silhouette","south africa country map"]}
-{"name":"map-of-israel","says":"the shape of Israel on a map","words":["israel map"]}
 {"name":"map-of-saudi-arabia","says":"the shape of Saudi Arabia on a map","words":["saudi arabia map","saudi arabia outline","outline of saudi arabia","shape of saudi arabia","saudi arabia shape","saudi arabia silhouette","saudi map"]}
 {"name":"map-of-iran","says":"the shape of Iran on a map","words":["iran map","iran outline","outline of iran","shape of iran","iran shape","iran silhouette","iran country map"]}
 {"name":"map-of-india","says":"the shape of India on a map","words":["india map","india outline","outline of india","shape of india","india shape","india silhouette","india country map","indian map"]}
@@ -187,3 +186,10 @@
 {"name":"road-trench","says":"a road dug open in a trench with a pipe showing at the bottom","words":["roadworks trench","dug up road","utility trench","road excavation","trench in road","street excavation","trench in the road","excavated road"]}
 {"name":"bedouin-tent","says":"a long low tent of dark cloth in the desert","words":["desert tent","nomad tent","black tent"]}
 {"name":"fishing-line","says":"a thin strong string with a hook on the end","words":["fishing string","line and hook"]}
+{"name":"map-of-wales","says":"the shape of Wales on a map","words":["wales map","wales outline","outline of wales","shape of wales"]}
+{"name":"map-of-scotland","says":"the shape of Scotland on a map","words":["scotland map","scotland outline","outline of scotland","shape of scotland"]}
+{"name":"map-of-england","says":"the shape of England on a map","words":["england map","england outline","outline of england","shape of england"]}
+{"name":"map-of-northern-ireland","says":"the shape of Northern Ireland on a map","words":["northern ireland map","northern ireland outline","outline of northern ireland"]}
+{"name":"map-of-israel-and-palestine","says":"Israel, the West Bank and Gaza on a map","words":["map of israel","israel map","map of palestine","palestine map","israel palestine map","map of palestinian territories"]}
+{"name":"map-of-gaza","says":"the Gaza Strip on a map, between Israel, Egypt and the sea","words":["gaza map","gaza strip","gaza strip map","map of gaza strip"]}
+{"name":"map-of-the-west-bank","says":"the West Bank on a map, between Israel and Jordan","words":["west bank map","map of west bank"]}

@@ -27,7 +27,7 @@ import { createFacebook, PENDING_COOKIE, tripCookie } from '../service/ways.mjs'
 import { doorReel, privacyDoor, SITE_PAGES, SITE_POLICY, sitePage, sitePolicy } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { STARTERS } from '../service/front.mjs';
-import { answerTo, ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, DOOR_LOST_SAYS, ELSEWHERE_SAYS, keepLast, LAST, leftHere, numberIn, offerSays, panelSays, photoLost, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, sayPlans, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor } from '../site/js/door.js';
+import { addressIn, answerTo, ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, DOOR_LOST_SAYS, ELSEWHERE_SAYS, keepLast, LAST, leftHere, numberIn, offerSays, panelSays, photoLost, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, sayPlans, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor } from '../site/js/door.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 import { KEPT_BEFORE, OUT_ELSEWHERE } from '../site/js/stored.js';
 import { FORGOTTEN, TAB_WORDS_AT, tabWord, WANTED, WORDS_FORGOTTEN } from '../site/js/unsent.js';
@@ -554,6 +554,17 @@ describe('Resend\'s free hundred emails a day', () => {
     for (let i = 0; i < 95; i++) assert.ok(await budget.take('sign-in'));
     assert.deepEqual([await budget.take('sign-in'), await budget.room('money'), Boolean(await budget.take('money'))], [false, true, true]);
   });
+});
+
+describe('an email address, as it is typed', () => {
+  it('has the slips of a thumb and a keyboard taken out', () => {
+    for (const typed of ['jo.hill @example.com', 'jo.hill@ example.com', 'jo. hill@example. com', 'jo.hill@example,com', 'jo.hill@example.com.', ' jo.hill@example.com, ', 'jo.hill@@example.com', 'Jo Hill <jo.hill@example.com>', '"jo.hill@example.com"', 'mailto:jo.hill@example.com', 'jo.hill at example.com', 'jo dot hill at example dot com', 'jo.hill@exam\u200bple.com']) assert.equal(addressIn(typed), 'jo.hill@example.com', typed);
+  });
+  it('is left as it was where it is an address already, or none yet', () => {
+    for (const typed of ['jo+reels@example.co.uk', "o'hara@example.com", 'Jo@Example.com', 'jo_hill-2@mail.example.org', '', 'jo', 'jo@', '@example.com', 'jo hill@example.com', 'jo.example.com', 'jo@example.com, ann@example.com', 'meet me at home', 'jo@exam ple.com']) assert.equal(addressIn(typed), typed, typed);
+    assert.equal(addressIn(`${' '.repeat(126)}@${' '.repeat(127)}`), `${' '.repeat(126)}@${' '.repeat(127)}`);
+  });
+  it('and a big mail company with its ending left off is asked about', () => { assert.deepEqual(['gmail', 'hotmail', 'gmail.com', 'example.com'].map(meantBy), ['gmail.com', 'hotmail.com', null, null]); });
 });
 
 describe('the number from the email, as it is typed', () => {
@@ -1215,7 +1226,7 @@ describe('the website with the front door on', () => {
   it('asks whoever has just made their last reel without an account to join, beside it, with the ways in to press there', () => {
     const page = (more = {}, name = 'reel') => sitePage(name, 'https://reels.example', { door: { ...door, free: { most: 5, period: 'month' }, ...more }, values: { here: 'on', reelid: 'abcdefghijklmnopqrstuv', reeltitle: 'Tea' } });
     const ask = /<div class="mynotes-ask" id="mynotes-ask">[\s\S]*?\n {2}<\/div>/.exec(page())[0];
-    assert.deepEqual([...ask.matchAll(/<(?:h2|p|span)[^>]*>([^<]+)</g)].map(([, words]) => words), ['Make another?', '5 free reels every month.', 'Continue with Google', 'Continue with Facebook', 'Continue with Microsoft', 'Use my email', 'No password, and no card. We only ask for your email address.']);
+    assert.deepEqual([...ask.matchAll(/<(?:h2|p|span)[^>]*>([^<]+)</g)].map(([, words]) => words), ['Make another?', '5 free reels every month.', 'Continue with Google', 'Continue with Facebook', 'Continue with Microsoft', 'Use my email', 'No password, and no card.']);
     assert.match(ask, /<button class="btn join-way" type="button" data-open="account"/);
     assert.doesNotMatch(ask, / id="account-/, 'the panel has those names');
     // no wider than its box, however large the reader's own letters: at 125% on a phone it read "3 free reels every mont" (24 December 2026)
@@ -1270,7 +1281,6 @@ describe('the website with the front door on', () => {
       }
       for (const reel of reels) assert.doesNotMatch(reelWords(reel), on.signUp ? untrue : /\bno accounts?\b|no email/i, `${reel}, played with the door on`);
       assert.ok(reels.has('site-privacy-door') && !reels.has('site-privacy'), 'the privacy page plays its copy for the door');
-      assert.ok(reels.has('site-house'), 'How it works plays the one reel it has, which says nothing of accounts');
     }
     // nor that it keeps no cookies or loads nothing from anywhere else, as the door keeps two and loads Cloudflare's check
     for (const counting of [null, 'G-ABC123']) {
@@ -1283,11 +1293,9 @@ describe('the website with the front door on', () => {
     // and with it off, each says what it said before, and plays the reels it played
     const off = Object.fromEntries(['how', 'app', 'press', 'privacy'].map((name) => [name, sitePage(name, 'https://reels.example', { values: { here: 'on' } })]));
     assert.match(off.how, /<p>No card needed\. No account\. No name\. No email\.<\/p>/);
-    assert.match(off.app, /No app shop, no sign-up, and it is still free\./);
-    assert.match(off.press, /data-take="What you need">[^<]* No accounts\.<\/p>/);
+    assert.match(off.app, /<meta name="description" content="[^"]*No app shop, no sign-up, and it is still free\."/);
     assert.match(off.privacy, /data-reel="site-privacy"/);
     assert.match(off.privacy, /It uses no cookies, no trackers and no adverts, and loads nothing from anywhere else\./);
-    assert.match(off.how, /<dt>Are there adverts\?<\/dt><dd>No\. No cookies and no trackers either\.<\/dd>/);
     assert.match(off.how, /<p class="foot-small">No cookies\. No trackers\. Nothing loaded from anywhere else\.<\/p>/);
     assert.match(sitePage('privacy', 'https://reels.example', { counting: 'G-ABC123', values: { here: 'on' } }), /Apart from Google Analytics, it loads nothing from anywhere else\./);
   });
@@ -1445,12 +1453,11 @@ describe('the website with the front door on', () => {
   // 24 Dec 2026: having pressed Get 80, people read "Then you can get 80 new films a month. No card." and wondered whether they had pressed the right key
   it('says what they are signing in to buy, over the ways in, until the number is on its way', async () => {
     const page = accountPage((path) => (path === '/account' ? Response.json({ signedIn: false }) : path === '/account/email' ? Response.json({ sent: true, to: 'jo@example.org' }) : Response.json({}, { status: 404 })));
-    const top = page.elements.get('account-top'), shown = () => [top.classList.contains('account-ticket'), ...top.children.map((one) => one.textContent ?? one)];
+    const ticket = { textContent: '80 reels £6 a month' }, top = page.elements.get('account-top'), shown = () => [top.classList.contains('account-ticket'), ...top.children.map((one) => one.textContent ?? one)];
     try {
-      globalThis.document.createElement = () => ({});
       const front = startDoor(), said = 'Sign in first. Nothing is paid yet.';
-      front.signUp('', { said, to: { name: '80 new reels a month, £6' } });
-      assert.deepEqual(shown(), [true, '80 new reels a month, £6', said]);
+      front.signUp('', { said, to: ticket });
+      assert.deepEqual(shown(), [true, ticket.textContent, said]);
       front.signUp(SIGN_UP_SAYS.more);
       assert.deepEqual(shown(), [false, 'Sign in to make more: 5 free reels every month.'], 'nobody buying anything has none');
     } finally {

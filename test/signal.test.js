@@ -51,6 +51,6 @@ describe('the fuzz on the page of a reel that has gone', () => {
   it('gives a friend something to watch, with scripts or without', () => {
     assert.match(page, /<a class="btn btn-gold btn-big" href="\/watch\/the-big-bang" data-reel="the-big-bang"/);
     assert.equal((page.match(/btn-gold/g) ?? []).length, 1, 'one thing to press');
-    assert.match(readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8'), /:root:not\(\[data-scripts\]\) :is\(\.telly, \.fuzz-ours\) \{ display: none; \}/, 'no hole where the telly would be');
+    assert.match(readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8'), /:root:not\(\[data-scripts\]\) \.telly \{ display: none; \}/, 'no hole where the telly would be');
   });
 });
