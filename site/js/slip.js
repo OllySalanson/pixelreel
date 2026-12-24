@@ -67,11 +67,16 @@ export function startSlips({ player, id, tab = tabStorage(), box = document.getE
     [...holder.children].forEach((one, i) => one.classList.toggle('on', i === at));
     if (player.words.firstElementChild !== lines) level();   // its words were written again
   };
-  const cap = root.querySelector('.reel-cap');
+  const cap = root.querySelector('.reel-cap'), sized = globalThis.ResizeObserver ? new ResizeObserver(() => level()) : null;
   /** Beside the player the slips begin where its words do; under the words, each straight under its own scene's, so that the room kept is for the tallest of them together. */
   const level = () => {
     if (!holder.isConnected) return;
-    lines = player.words.firstElementChild;
+    if (lines !== player.words.firstElementChild) {
+      lines = player.words.firstElementChild;
+      // each line by itself: as its own letters came one grew by a row, no taller than the tallest, and its slip lay over that row
+      sized?.disconnect();
+      for (const part of [root.querySelector('.reel-screen'), ...player.words.children]) sized?.observe(part);
+    }
     holder.style.setProperty('--level', `${root.offsetHeight - cap.offsetTop}px`);
     [...holder.children].forEach((one, i) => one.style.setProperty('--said', `${player.words.children[i]?.offsetHeight ?? 0}px`));
   };
@@ -107,7 +112,6 @@ export function startSlips({ player, id, tab = tabStorage(), box = document.getE
     keepSlips(tab, id, slips);
     draw();
   });
-  if (globalThis.ResizeObserver) { const sized = new ResizeObserver(level); sized.observe(player.words); sized.observe(root.querySelector('.reel-screen')); }   // other letters, another width, or a line that says something else
   wide.addEventListener?.('change', stand);
   new MutationObserver(stand).observe(document.documentElement, { attributes: true, attributeFilter: ['data-short'] });
   if (box) new MutationObserver(stand).observe(box, { attributes: true, attributeFilter: ['hidden'] });

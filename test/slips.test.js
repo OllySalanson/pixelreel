@@ -180,6 +180,20 @@ describe('the slip on the page', () => {
     });
   });
 
+  it('goes down with its own line as that grows by a row, though a longer line of the reel keeps the room as it was', () => {
+    const all = [];
+    class Sized { constructor(work) { Object.assign(this, { work, on: new Set() }); all.push(this); } observe(part) { this.on.add(part); } disconnect() { this.on.clear(); } }
+    return watching({ id, answer: () => play('ready', { slips: [slip, { ...slip }] }), ...mine, browser: { ResizeObserver: Sized } }, async ({ page, pass }) => {
+      page.start();
+      await pass(500);
+      const [first, second] = page.words.children, holder = page.root.querySelector('.slips');
+      Object.assign(first, { offsetHeight: 60 });
+      Object.assign(second, { offsetHeight: 90 });
+      for (const one of all) if (one.on.has(first)) one.work();
+      assert.deepEqual([...holder.children].slice(0, 2).map((one) => one.style['--said']), ['60px', '90px']);
+    });
+  });
+
   it('is never laid over the words it stands under: the two share a row that lines its parts up by their first line of text, and neither may', () => {
     const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
     assert.match(css, /\n\.reel-cap \{[^}]*align-items: baseline;/);
