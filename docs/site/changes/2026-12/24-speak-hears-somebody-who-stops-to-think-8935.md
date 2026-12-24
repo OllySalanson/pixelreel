@@ -16,4 +16,4 @@
 - **Step**: 3. Make
 - **Who and where**: somebody saying it rather than typing, slowly, on a phone 390 wide, its hearing acted as Chrome 124 on Android does it
 - **Before**: nothing written, or every word many times
-- **After**: AFTER
+- **After**: written once, each time, however slowly it was said; a tester found the first fault on a real Android system, and the others in Chrome's own rules for it

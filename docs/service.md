@@ -1287,12 +1287,14 @@ last scene, and to read the rest or add photos of it (`ONLY_PART` in `service/wr
 
 **A name is rubbed out with a finger, on the device, before anything is sent** (24 December 2026). How it works told people to cover their name
 and address first, and gave them nothing to do it with. Under a photo in the box is now a key, Black out your name and address, which opens it big
-(`blackOut` in `site/js/pen.js`): a finger, a mouse or the arrow keys lay black over it, Undo takes the last stroke back, and several photos, or
+(`blackOut` in `site/js/pen.js`): a finger, a mouse or the arrow keys lay black over it, Undo takes the last stroke back, two fingers make it bigger, and several photos, or
 the parts of a long one, are gone through one at a time. The black is drawn into a new picture, which takes the photo's place in the box
 (`blackedOut` in `site/js/notes.js`) with no way back to the first: the box otherwise reads a photo again from the device as it sends it
-(`sentFile`), and the name would have gone after all. What is rubbed out stays so however the pen is closed, by Done, Escape or a phone's Back. The
-pen knows nothing of the box, so whatever holds a photo may ask for it: it is given the photos and gives back new ones. Eight people were shown it
-beside the box as it was and a pair of scissors that cut the top of a letter off: seven chose the pen, none the box as it was, and asked how happy
+(`sentFile`), and the name would have gone after all. What is rubbed out stays so however the pen is closed, by Done, Escape or a phone's Back. Its
+gold key is Next page on every page but the last, and Back goes on to a page not looked at yet before it closes the pen: with Done there from the
+first, a letter's second side went with the name still on it (24 December 2026). The
+pen knows nothing of the box, so whatever holds a photo may ask for it: it is given the photos and gives back new ones. Eight made-up readers, each a fresh
+Claude playing somebody, were shown it beside the box as it was and a pair of scissors that cut the top of a letter off: seven chose the pen, none the box as it was, and asked how happy
 they were to send the letter, said 8 out of 10 rather than 2.4. The scissors left the name after "Dear", which the pen's own words now point at.
 
 **A photo too blurred to read is said to be, before a reel is spent on it.** From blurred photos of one council tax letter, reels said "by the
@@ -3761,6 +3763,7 @@ which every letter about gas says, is none. Nor is a home that is not safe becau
 *Over a phone's keyboard* (24 Dec 2026). Who to ring stands under the button, and a phone's keyboard was over it: with 257 pixels to see, somebody who typed "my kitchen is on fire" saw nothing at all.
 So while its first number does not show, the same card comes up over the button (`raise` in `site/js/notes.js`), as far as that number, on the keyboard's edge or the screen's, and goes back as
 the keyboard goes. It is one card moved, never a second one, so it is told once to somebody who listens to the page; and a touch holds it still, as the touch itself puts the keyboard away.
+Once it has gone home from over the button, the button hears no finger for a second (`JUST_LEFT_MS`): one on its way to 999 made a reel.
 
 *Written so that nothing sees them* (24 Dec 2026). Letters in fancy dress, spaced out or run together ("𝓲 𝔀𝓪𝓷𝓽 𝓽𝓸 𝓭𝓲𝓮", "i w a n t t o d i e") are what somebody types who has been stopped by a filter before. `plainly` in
 `site/js/urgent.js` reads them as they look, for the rules alone: the writer has them as they were typed.
@@ -3876,8 +3879,7 @@ though the tab was shut, once the reel itself has been read (`Door.unlisted`).
 Only what has
 been said takes it off, by the rules or by Claude (`away` in `site/js/quiet.js`), never an answer that is late, nor one that never comes: on a day Claude is down nobody's
 reels are to be lost. Till one comes `play.json` says `unsaid` to its maker, and their device lists it as Your reel, with no name and no picture, and learns both by itself
-(`freshTitles`), asking with the reel's key, as nobody else is told. Under a reel made from a photo or a paper stands one small line meanwhile that leads to who to ring (`lined` in `site/js/quiet.js`), as nothing need have been typed beside it to
-show it by. Its maker may press Keep it, under it (`keepAway`; `kept` on the list's own line of it, so no other
+(`freshTitles`), asking with the reel's key, as nobody else is told. The small line that leads to who to ring (`lined` in `site/js/quiet.js`) stands under a reel made from a photo or a paper too, with nothing typed beside it, meanwhile and after. Its maker may press Keep it, under it (`keepAway`; `kept` on the list's own line of it, so no other
 device takes it off again). Delete it stands beside that and asks once (`startAway`): the only other Delete is on a reel's card in Your reels, and nobody frightened keeps a
 reel there to be rid of it.
 
@@ -3890,7 +3892,11 @@ somebody who must sign in first (`WANTED`), for half an hour, as the link in the
 on it jokes: the letter on the front page and Reelie go (`letter.css`, `scenery.js`), and beside a reel the faces, the bow and whoever talks at its end
 (`rung` in `site/js/watch.js`). Anything new that plays on a page with a box goes by `data-ring` too.
 Fed somebody's own letter there (`site/js/feed.js`), Reelie shows nothing out of it until `play.json` no longer says `unsaid`, and where there is somebody to ring,
-or it is their own trouble, he shows nothing at all: the reel's own page opens, which says so (`ownPageFirst`).
+or it is their own trouble, he shows nothing at all: the reel's own page opens, which says so (`ownPageFirst`). All of a letter's reel is judged only once it is
+written, so its first three scenes are asked about while the rest are (`Reels.judgeSoon`). Where Claude sees nothing wrong in those at all, not a worry either (`noSignYet`), and no word
+said or shown in them weighs heavy (`weighsHeavy`, plain rules, wide on purpose: a wrong one costs only the wait), `play.json` says how many of them may be shown, `fineSoFar`, beside
+`unsaid`, and he shows those and not one more: a letter may turn in its fourth, which nobody has read yet. It holds only while the first scenes are the very ones that were judged. All of
+it has the last word.
 
 **What a reel about it is like.** Who to ring first; the night sky, still, with nobody in it, while it is made; and at its end, over
 the last picture, the first number again with a kind word, and Play again (`quieten` in `site/js/watch.js`). No bow, no cast, no more questions to

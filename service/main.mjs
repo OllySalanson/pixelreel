@@ -68,6 +68,7 @@ import { HANDOVER_MS, NARRATORS, recordWith, Reels, SPEECHIFY_NARRATORS, videosA
 import { createService } from './server.mjs';
 import { Money, moneySaid } from './money.mjs';
 import { isPlayful } from './next.mjs';
+import { oneFree } from './one-free.mjs';
 import { Owner } from './owner.mjs';
 import { measurementOf } from './site.mjs';
 import { DiskStore, S3Store } from './store.mjs';
@@ -86,6 +87,9 @@ const log = (line) => console.log(`${new Date().toISOString()} ${reels?.hushed(l
 // everybody has been answered keeps a request open to itself until it is done (keep-awake.mjs): off, and nothing here, unless PIXELREEL_KEEP_AWAKE=1
 const keepAwake = new KeepAwake({ url: baseUrl, on: process.env.PIXELREEL_KEEP_AWAKE === '1', log }), { during } = keepAwake;
 if (keepAwake.on) log('it keeps itself awake while it has work, and lets the processor stop once it has none');
+// and what is heavy of it leaves one processor free, as such a host turns visitors away while they are all busy (one-free.mjs)
+const before = keepAwake.on ? oneFree() : [];
+if (before.length) log(`its videos, its own voice and its ears keep to these processors: ${before.at(-1)}`);
 const store = keepAwake.over('something being kept', process.env.PIXELREEL_S3_BUCKET ? S3Store.fromEnv(process.env) : new DiskStore(data));
 // Every cap's count is kept in the store, so a restart goes on where the last copy left off (tally.mjs): read while the rest
 // starts, and waited for (at most a few seconds) before the service answers.
@@ -95,7 +99,7 @@ const tallied = tally.load();
 // a reel's scenes, Peter is ready to read them. PIXELREEL_WARM_VOICE=0 loads it for each reel instead.
 // Another language's model is loaded the first time a reel is in it, and kept for the next:
 // PIXELREEL_KEEP_LANGUAGES says how many are held at once (2 unless told; each is about 220 MB to hold).
-const voice = process.env.PIXELREEL_WARM_VOICE === '0' ? null : new WarmVoice({ log, keep: Number(process.env.PIXELREEL_KEEP_LANGUAGES) || 2 });
+const voice = process.env.PIXELREEL_WARM_VOICE === '0' ? null : new WarmVoice({ log, before, keep: Number(process.env.PIXELREEL_KEEP_LANGUAGES) || 2 });
 if (voice) during('the voice loading', voice.start());
 // Peter reads English. PIXELREEL_LANGUAGES names the other languages he may read here (french, german,
 // spanish, italian, portuguese, dutch): only ones whose voice models are to hand (docs/deploy.md).
@@ -151,7 +155,7 @@ if (process.env.PIXELREEL_TRY === '1' && process.env.ANTHROPIC_API_KEY) {
   const { createMoment } = await import('./moment.mjs');
   momentOf = createMoment({ spend, counter: tally.counter('moment', DAY), log });
 }
-reels = new Reels({ momentOf, store, during, log, languages, narrators, usual, pictures, critic, facts, lines, bank, swapper, matcher, picker, drawer, playful: isPlayful, spend, ended: (id) => money?.end(id), booked: (entry) => { owner?.reel(entry); }, failed: (why, status) => { owner?.lost(why, status); }, atOnce: { video: videosAtOnce() }, record: recordWith(voice ? (...job) => voice.speak(...job) : null), video: videoWith({ named: process.env.PIXELREEL_VIDEO_NAME !== '0' }) });
+reels = new Reels({ momentOf, store, during, log, languages, narrators, usual, pictures, critic, facts, lines, bank, swapper, matcher, picker, drawer, playful: isPlayful, spend, ended: (id) => money?.end(id), booked: (entry) => { owner?.reel(entry); }, failed: (why, status) => { owner?.lost(why, status); }, atOnce: { video: videosAtOnce() }, record: recordWith(voice ? (...job) => voice.speak(...job) : null), video: videoWith({ named: process.env.PIXELREEL_VIDEO_NAME !== '0', before }) });
 
 const setting = (name, usual) => limitSet(process.env, name, usual, log);   // 0 is none
 // everyone using Claude calls from a few addresses of Anthropic's, so they share one, bigger, allowance
@@ -196,7 +200,7 @@ else if (writer) log(`Make it right here is on: ${Number.isFinite(limits.tries.p
 // write it into (Make it right here), and only with PIXELREEL_HEAR=1, as it needs faster-whisper
 // and its model (about 150 MB; the image has them). PIXELREEL_HEAR_MODEL chooses another.
 const hearing = writer && process.env.PIXELREEL_HEAR === '1'
-  ? new Hearing({ model: process.env.PIXELREEL_HEAR_MODEL || undefined, threads: Number(process.env.THREADS) || 2, log })
+  ? new Hearing({ model: process.env.PIXELREEL_HEAR_MODEL || undefined, threads: Number(process.env.THREADS) || 2, before, log })
   : null;
 if (hearing) log(`The box can hear in every browser, with ${hearing.model}`);
 // other sites whose pages may use /hear too (a Message in a Bottle service of their own's sites), comma-separated origins

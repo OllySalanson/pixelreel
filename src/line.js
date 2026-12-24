@@ -9,6 +9,18 @@ import { countSays } from './stage.js';
 const SEEN = ['label', 'text', 'sub', 'heading', 'title', 'items', 'lines', 'columns', 'labels'];
 
 /**
+ * The number written as `words` (12,570 or 12.570, 14.50, 6.875), where it stood for `was`, shown as `shown`, with `after` behind it. One mark with three
+ * figures after it marks thousands, but where the number it stands for had a part of one after the same mark, a point has a % behind it, or
+ * nothing but 0 stands before it: 6.125% put right to 6.875% was drawn as 6,875% (24 Dec 2026).
+ */
+function numberIn(words, { was, shown, after = '' }) {
+  const point = Number.isInteger(was) ? null : /[.,](?=\d+\D*$)/.exec(shown)?.[0], [, one, mark, three] = /^(\d{1,3})([.,])(\d{3})$/.exec(words) ?? [];
+  if (mark && (mark === point || Number(one) === 0 || (mark === '.' && /^\s*%/.test(after)))) return Number(`${one}.${three}`);
+  const [, whole, part = '0'] = /^(\d{1,3}(?:[.,'\u2019\u00a0\u202f ]\d{3})+(?!\d)|\d+)(?:[.,](\d+))?/.exec(words);
+  return Number(`${whole.replace(/\D/g, '')}.${part}`);
+}
+
+/**
  * A move that counts up to a number (`to`), with what it shows ("£70") as `change` gives it back: the number is no words of the picture's, so
  * a line put right to £90 was heard over a picture that went on counting to £70 (24 Dec 2026). Null where no number is left to count to.
  */
@@ -17,9 +29,7 @@ function recounted(move, change) {
   if (now === shows) return move;
   const [, before, number, after] = /^(\D*)(\d(?:[\d.,'\u2019\u00a0\u202f ]*\d)?)(\D.*)?$/su.exec(now ?? '') ?? [];
   if (number === undefined) return null;
-  // its thousands are marked in threes (12,570 or 12.570), and what is after another mark is less than one (14.50)
-  const [, whole, part = '0'] = /^(\d{1,3}(?:[.,'\u2019\u00a0\u202f ]\d{3})+(?!\d)|\d+)(?:[.,](\d+))?/.exec(number);
-  const counts = { ...move, before, to: Number(`${whole.replace(/\D/g, '')}.${part}`), after: after ?? '' };
+  const counts = { ...move, before, to: numberIn(number, { was: move.to, shown: shows, after }), after: after ?? '' };
   for (const key of ['before', 'after']) if (!counts[key]) delete counts[key];
   return counts;
 }

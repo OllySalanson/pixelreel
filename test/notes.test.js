@@ -5,7 +5,7 @@ import { describe, it, mock } from 'node:test';
 import { DOCX_TYPE, GivenError, HOUR_SAYS, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, TEXT_MAX } from '../site/js/given.js';
 import { keepWords, SIGN_IN_KEEP_MS, WANTED } from '../site/js/unsent.js';
 import { INSTEAD_LINK } from '../site/js/watch.js';
-import { peekOf, riseOf, FINISH_MOST, NOTHING_HEARD, QUIET_MOST, heardWords, piecesAreFinal, sentFile, ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, failedSays, KEPT_SAYS, READY_TITLE, FILE_SAYS, fitIn, FILES_SAY, grownTo, keptAs, linkCameIn, linkLook, linkName, loneLink, MORE_MS, moreAbout, MOST_LINES, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, PAUSED_HREF, pausedLink, READY_LINK, readyHref, readNotes, rememberPassed, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn, dropWanted, keepWanted, takeWanted, broughtOn, keepShort } from '../site/js/notes.js';
+import { peekOf, riseOf, standsOver, FINISH_MOST, QUIET_MOST, sentFile, ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, failedSays, KEPT_SAYS, READY_TITLE, FILE_SAYS, fitIn, FILES_SAY, grownTo, keptAs, linkCameIn, linkLook, linkName, loneLink, MORE_MS, moreAbout, MOST_LINES, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, PAUSED_HREF, pausedLink, READY_LINK, readyHref, readNotes, rememberPassed, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn, dropWanted, keepWanted, takeWanted, broughtOn, keepShort, NOTHING_HEARD, heardWords, piecesAreFinal } from '../site/js/notes.js';
 import { MORE_SAYS } from '../site/js/given.js';
 import { FORGOTTEN } from '../site/js/unsent.js';
 import { printed } from './printed.js';
@@ -624,6 +624,10 @@ describe('the button that makes the reel, above a phone\'s keyboard', () => {
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
     assert.match(notes, /if \(told !== before\) \{ raise\(\); if \(told\) makeInSight\(\{ grew: true \}\); \}/, 'as soon as it is said, and not again with each letter');
     assert.match(notes, /if \(!urgent \|\| Date\.now\(\) < heldUntil\) return;/, 'a press on it holds it still');
+    // the keyboard put away first, 999 has gone home and the gold button is under the finger: their reel was made (24 Dec 2026, a real phone)
+    assert.equal(standsOver({ top: 146, bottom: 400 }, { top: 208, bottom: 256 }), true);
+    assert.equal(standsOver({ top: 342, bottom: 777 }, { top: 271, bottom: 326 }), false, 'on a bigger phone it stands under the button, which goes on working');
+    assert.match(notes, /if \(e\.detail && Date\.now\(\) - leftKey < JUST_LEFT_MS\)/, 'a finger\'s press, never Enter\'s');
   });
   it('keeps the button in sight on a computer when a pasted paragraph grows the line past the foot of the screen', () => {
     // flow round of 16 Dec 2026, Aisha: a shop's paragraph pasted in at 1366 by 650 left Make it at 643 to 687
@@ -779,7 +783,7 @@ describe('the big words, which are the line itself', () => {
 
   it('are what the line is called, for a screen reader and for somebody who says what to press, with what may go in it', () => {
     const home = sitePage('home', 'https://reels.example');
-    assert.match(home, /<textarea class="mynotes-box"[^>]* aria-labelledby="mynotes-say"[^>]* aria-describedby="mynotes-hint"><\/textarea>\s*<p class="mynotes-hint" id="mynotes-big"><span class="mynotes-big" id="mynotes-say" aria-hidden="true">Ask anything\.<\/span><span id="mynotes-hint">Type it, paste a link, or add a photo of a letter \(never kept\)\.<\/span><\/p>/);
+    assert.match(home, /<textarea class="mynotes-box"[^>]* aria-labelledby="mynotes-say"[^>]* aria-describedby="mynotes-hint"><\/textarea>\s*<p class="mynotes-hint" id="mynotes-big"><span class="mynotes-big" id="mynotes-say" aria-hidden="true">Ask anything\.<\/span><span id="mynotes-hint">Type it, paste a link, or attach a photo or file\.<\/span><\/p>/);
   });
 
   it('has what it costs straight under the box, before the things to try, where the wary look for it', () => {
@@ -1163,6 +1167,18 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       assert.equal(says(), '2 photos added, read together as pages 1 and 2.');
       await choose(jpg('page 3.jpg'));
       assert.equal(says(), '3 photos added, read together as pages 1 to 3.');
+      // words pasted into the line are the browser's to put in, but for a number that stood raised where it was copied, which came as 106 (24 Dec 2026)
+      const box = page.parts['mynotes-box'], paste = (html, plain) => {
+        let stopped = false;
+        for (const fn of page.heard['mynotes-box:paste']) fn({ clipboardData: { files: [], getData: (kind) => ({ 'text/html': html, 'text/plain': plain }[kind] ?? '') }, preventDefault() { stopped = true; } });
+        return stopped;
+      };
+      box.value = 'What is ';
+      box.selectionStart = box.selectionEnd = 8;
+      assert.equal(paste('<b>106</b> people', '106 people'), false);
+      assert.equal(box.value, 'What is ', 'left to the browser');
+      assert.equal(paste('10<sup>6</sup> people', '106 people'), true);
+      assert.equal(box.value, 'What is 10\u2076 people');
     } finally {
       document.createElement = make;
       if (had) Object.defineProperty(globalThis, 'createImageBitmap', had); else delete globalThis.createImageBitmap;

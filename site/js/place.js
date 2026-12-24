@@ -6,6 +6,7 @@
 // service/writer.mjs), and reads the same code on its side to check it (isPlace) and to guess for a request that says
 // nothing (guessPlace). Nothing here touches the page until it is asked, so Node can load it.
 import { ASK_FIRST, countedOff, mayCount } from './count.js';
+import { hears } from './onepress.js';
 import { deviceStorage } from './stored.js';
 import { ZONES } from './zones.js';
 
@@ -275,7 +276,7 @@ export function startPlace() {
   // a press on the dimmed page beside the panel closes it
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
   for (const opener of document.querySelectorAll('[data-open="place"]')) {
-    opener.addEventListener('click', () => {
+    hears(opener, () => {
       find.value = '';
       filter();
       mark();

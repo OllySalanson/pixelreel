@@ -2,9 +2,10 @@
 // laptop's, the first screen and the whole of it, and what the page complained of.
 /* global document */
 import { chromium } from 'playwright';
+import { keeps } from './once.mjs';
 
 const [address, out] = process.argv.slice(2);
-const browser = await chromium.launch();
+const browser = keeps(await chromium.launch());
 for (const [name, look] of Object.entries({
   'phone-390': { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
   'laptop-1366': { viewport: { width: 1366, height: 650 } }
