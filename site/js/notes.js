@@ -514,8 +514,35 @@ export function broughtOn(storage, to, now = Date.now()) {
   } catch { return null; }
 }
 
+/** What the box says when Make it did not work, and nothing better is known of why. */
+export const FAILED_SAYS = 'That did not work. Try again in a minute.';
+
+/** What a photo, PDF or Word document is called in a line about it. */
+const calledFile = (kind) => ({ pdf: 'PDF', docx: 'document' }[kind] ?? 'photo');
+
 /** What the box says as the page opens without the file that was in it (droppedFile). */
-export const droppedSays = (kind) => `Your ${{ pdf: 'PDF', docx: 'document' }[kind] ?? 'photo'} was not kept. Add it again.`;
+export const droppedSays = (kind) => `Your ${calledFile(kind)} was not kept. Add it again.`;
+
+/** What the box says at the first press of Make it where the file in it has been changed on the device since (sentFile): that press again takes it as it was. */
+export const changedSays = (kind) => `Your ${calledFile(kind)} has changed since you added it. Add it again, or press Make it to use it as it was.`;
+
+/**
+ * The file to send of what is clipped on: { file, type, from, old }, where `file` is the page's own copy of it, taken as it was added, and
+ * `from` the one on the device. A browser will not read a file that has changed since it was chosen, and only that one was kept: whoever saw a slip
+ * in their letter, put it right in Word and pressed Make it was told "The requested file could not be read, typically due to
+ * permission problems", at every press, with no reel (24 Dec 2026). One changed is said once (changedSays), as a reel of the letter with
+ * its slip is not what they asked for, and a press after that sends the copy, as does one of a file no longer there at all.
+ */
+export async function sentFile(clip) {
+  if (!clip.from || clip.old) return clip.file;
+  try {
+    await clip.from.slice(0, 1).arrayBuffer();
+  } catch (err) {
+    clip.old = true;
+    if (err?.name !== 'NotFoundError') throw new GivenError(changedSays(fileKindOf(clip.type)));
+  }
+  return clip.file;
+}
 
 /** What kind of file is clipped on, from the type it is sent as (fileGiven in given.js): 'pdf', 'docx' or 'picture', as it is counted too. */
 export const fileKindOf = (type) => (type === 'application/pdf' ? 'pdf' : type === DOCX_TYPE ? 'docx' : 'picture');
@@ -717,6 +744,10 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   if (check && document.readyState === 'complete') warmIfGiven();
   else if (check) addEventListener('load', warmIfGiven, { once: true });
   if (check) for (const near of ['pointerenter', 'focus']) make.addEventListener(near, () => check.warm());
+  // What stops a reel is said under the box, which with a photo or a long letter in it is under the foot of the screen: a file turned
+  // away, or no internet, looked as if the button did nothing (looks round, 18 Dec 2026, 320 to 390 wide; 24 Dec 2026, 11 presses of 36)
+  const sightOf = () => says.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' });
+  const tell = (words) => { says.textContent = words; sightOf(); };
   let followable = false, busy = false;
   let joining = false;   // while the reel being asked for is the one they signed in to make
   let clipped = cameWith && { ...cameWith, thumb: null };   // the photo or PDF given with it: { file, type, name, thumb }
@@ -1140,7 +1171,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     step('make_pressed', { how, notes: notes.length, file: clip ? fileKindOf(clip.type) : 'none', ...(follows ? { more: true } : {}) });
     const stop = clip ? (sending = new AbortController()) : null;
     try {
-      const data = clip ? await base64Of(clip.file) : null;
+      const data = clip ? await base64Of(await sentFile(clip)) : null;
       const asked = follows ? noteRequest(follows.id, notes, { data, narrator: readerHere() }) : noteRequest(id, notes, { first, storage, data });
       // a file is sent saying how much of it has gone, as it can take minutes on a phone's signal; words alone go at once
       const sent = (share) => {
@@ -1152,7 +1183,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       const wanted = (on) => { says.textContent = on ? TICK_SAYS : 'One moment.'; };
       // a thing to try is kept ready, and needs no robot check: if it is not, the service asks for one, and it is fetched then
       const { res, answer } = await throughDoor((headers) => send({ method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...headers }, body }), { check, kept: Boolean(picked()), asked, wanted });
-      if (!res.ok || !answer.watch) throw Object.assign(new Error(refusalSays(answer, 'That did not work. Try again in a minute.')), { full: answer.full === true, hour: answer.hour === true, paused: answer.paused === true, busy: answer.busy === true, robot: answer.robot === true, signUp: answer.signup === true, account: answer.account === true, ready: answer.ready });
+      if (!res.ok || !answer.watch) throw Object.assign(new GivenError(refusalSays(answer, FAILED_SAYS)), { full: answer.full === true, hour: answer.hour === true, paused: answer.paused === true, busy: answer.busy === true, robot: answer.robot === true, signUp: answer.signup === true, account: answer.account === true, ready: answer.ready });
       keepLast(answer);
       rememberMine(mineStorage(), answer);
       if (trying) rememberTried(storage, notes, [...trying.querySelectorAll('button[data-try-note]')].map(asks));
@@ -1192,7 +1223,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       }
       lookNow();
       if (err.full) offerReady(err.message, err);
-      else says.textContent = err instanceof TypeError ? unreached(navigator.onLine) : err.message;
+      else says.textContent = err instanceof TypeError ? unreached(navigator.onLine) : err instanceof GivenError ? err.message : FAILED_SAYS;   // never a browser's own words, which are in computer talk
       if (err.account) {
         sayPlans(says);
         if (!first) keepShort(storage, id);
@@ -1209,6 +1240,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       // Make it was off while it was busy, so the page itself had the keyboard: it is put back on Make it, ready for the next
       // press, where the panel did not open to take it (access hunt F2, 18 Dec 2026)
       if (!covered && (!document.activeElement || document.activeElement === document.body)) make.focus({ preventScroll: true });
+      if (!covered && !offering) sightOf();   // the ready ones bring the box up themselves (offerReady)
     } finally {
       if (sending === stop) sending = null;
       joining = false;
@@ -1279,13 +1311,13 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     await clipping;
     // pressed while it is being said: the last words are written down first, then the reel is made
     if (listening) { stopListening({ thenMake: true }); return; }
-    if (lacksFile()) { says.textContent = droppedSays(dropped); bereft = null; settle(); filer.focus(); return; }
+    if (lacksFile()) { tell(droppedSays(dropped)); bereft = null; settle(); filer.focus(); return; }
     const notes = given();
     // a link that cannot be read is said so at once, and stays in the line, rather than cost a reel that cannot be made
     const refused = cannotRead(box.value);
-    if (refused) { says.textContent = refused; box.select(); return; }
+    if (refused) { tell(refused); box.select(); return; }
     // only marks in the line ("???"), with nothing else given: said at once, for nothing, as the service would turn it away (saysSomething)
-    if (!link && !clipped && box.value.trim() && !saysSomething(box.value)) { says.textContent = NOTHING_SAYS; box.select(); return; }
+    if (!link && !clipped && box.value.trim() && !saysSomething(box.value)) { tell(NOTHING_SAYS); box.select(); return; }
     if (canMake({ link: Boolean(link), clipped: Boolean(clipped), words: notes.length > (link ? 1 : 0) })) makeFrom(notes, clipped, how);
     else box.focus();   // nothing to make a reel from yet: here is where to write it
   });
@@ -1298,17 +1330,14 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     let held;
     try {
       held = await fileGiven(file, { shrink: shrinkPicture });
+      if (held.file) held.file = new File([await held.file.arrayBuffer()], file.name ?? '', { type: held.type });   // the page's own copy (sentFile)
     } catch (err) {
-      says.textContent = err instanceof GivenError ? err.message : 'That could not be read. Try another.';
-      // what it says is under the box, which on a small phone is under the foot of the screen: a photo from an iPhone
-      // (HEIC) or an old Word file turned away there looked as if the paperclip did nothing, as a good one's chip is
-      // brought into sight and this was not (looks round of 18 Dec 2026, 320 to 390 wide)
-      says.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' });
+      tell(err instanceof GivenError ? err.message : 'That could not be read. Try another.');
       return;
     }
     if (held.file) {
       const second = Boolean(clipped);
-      clipped = { file: held.file, type: held.type, name: file.name ?? '', thumb: fileKindOf(held.type) === 'picture' ? await thumbOf(held.file) : null };
+      clipped = { file: held.file, from: file, type: held.type, name: file.name ?? '', thumb: fileKindOf(held.type) === 'picture' ? await thumbOf(held.file) : null };
       stepOnce('file_added', { file: fileKindOf(held.type) });
       draw();
       // A second one took the first one's place without a word: a letter's second page, photographed after its first,
