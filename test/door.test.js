@@ -1390,10 +1390,10 @@ describe('the website with the front door on', () => {
     try {
       globalThis.document.createElement = () => ({});
       const front = startDoor(), said = 'Sign in first. Nothing is paid yet.';
-      front.signUp('', { said, to: { name: '80 new films a month, £6', films } });
-      assert.deepEqual(shown(), [true, '80 new films a month, £6', 'the pictures', said]);
-      front.signUp('', { said, to: { name: '300 new films a month, £9', films: null } });
-      assert.deepEqual(shown(), [true, '300 new films a month, £9', said], 'one with too many to draw has its words');
+      front.signUp('', { said, to: { name: '80 new reels a month, £6', films } });
+      assert.deepEqual(shown(), [true, '80 new reels a month, £6', 'the pictures', said]);
+      front.signUp('', { said, to: { name: '300 new reels a month, £9', films: null } });
+      assert.deepEqual(shown(), [true, '300 new reels a month, £9', said], 'one with too many to draw has its words');
       front.signUp(SIGN_UP_SAYS.more);
       assert.deepEqual(shown(), [false, 'Sign in to make more: 5 free reels every month.'], 'nobody buying anything has none');
     } finally {
