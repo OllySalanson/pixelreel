@@ -22,7 +22,7 @@ import { laidOut, layoutInShort, roomFor, stepInWords } from './layout.mjs';
 import { DRAW } from './drawer.mjs';
 import { withWords } from './facts.mjs';
 import { helpAsked, helpKept } from './official.mjs';
-import { DANGER, filmPromise, filmTrouble, gravest, isFine, makersMoment, noSignYet, ownPage, tellsOfThem, wasGiven, weighsHeavy } from './moment.mjs';
+import { DANGER, filmPromise, filmTrouble, gravest, isFine, makersMoment, noSignYet, ofNobodysOwn, ownPage, tellsOfThem, wasGiven, weighsHeavy } from './moment.mjs';
 import { WONT_SAYS } from './try.mjs';
 import { matchedIn } from './match.mjs';
 import { REACHES } from './reach.mjs';
@@ -1413,12 +1413,15 @@ export class Reels {
    * Hears the `words` of a document that reel `id` is being made from (a Word document's, or a PDF's once its writer has read it) by the plain rules, as the box hears a paste
    * before it is sent: "my dad hits me", typed at the foot of a school's letter and sent as a file, was told to nobody but Claude, who may be away, or see only the letter (24 Dec 2026).
    * What is heard is told to its maker as what was asked, whatever is typed beside it, and to nobody who is sent it. Where the rules hear nothing in a page of somebody's own that Claude has not been shown
-   * (`unread`: a PDF's, as a Word document's words go to it with what was typed), it is asked, once: the rules hear half of what is only hinted at. `free` as in judge(). Never throws.
+   * (`unread`: a PDF's, as a Word document's words go to it with what was typed), it is asked, once: the rules hear half of what is only hinted at.
+   * And where they hear something in a paper that says I, me or my nowhere, it is asked before they are believed: "No food after midnight", in a clinic's leaflet, was somebody with nothing to eat. They stand
+   * unless it is sure that nothing is wrong, so where it is late, away or not sure who to ring is there. `free` as in judge(). Never throws.
    */
   async hearPaper(id, words, { unread = false, free = false } = {}) {
-    const rule = troubleIn(words), ask = unread && this.momentOf && ownPage(words);
+    const rule = troubleIn(words), heard = rule && rule !== 'talk' && !promiseOnly(words) ? rule : null;
     try {
-      const kind = rule && rule !== 'talk' && !promiseOnly(words) ? rule : ask ? await this.momentOf(words, { free }) : null;
+      const ask = this.momentOf && (heard ? ofNobodysOwn(words) : unread && ownPage(words)), said = ask ? await this.momentOf(words, { free }) : null;
+      const kind = heard && !isFine(said) ? heard : said;
       if (!tellsOfThem(kind)) return;
       this.papers.set(id, kind);
       await this.tellMoment(id, 'asked', this.moments.get(id)?.asked ?? null);
