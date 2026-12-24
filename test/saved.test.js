@@ -62,7 +62,7 @@ function service(name, { made = { told: 'as it is told now' }, kept = {}, limits
     const search = searched(source.notes[0]);   // what the writer says of searching the web for it, if it could have
     if (search) onSearch(search);
     const says = general(source.notes[0]);
-    return { ...written(source.notes[0]), ...(says === undefined ? {} : { general: says }), ...(reach ? { reach } : {}) };
+    return { ...written(source.notes[0] ?? 'A photo'), ...(says === undefined ? {} : { general: says }), ...(reach ? { reach } : {}) };
   };
   writer.made = made;
   const server = createService({ reels, baseUrl: 'https://reels.example', writer, limits, trustProxy, log, pause, kept: { examples: THINGS_TO_TRY, every: 2, patience: 5000, ...kept } });
@@ -525,7 +525,7 @@ describe('the things to try, kept ready', () => {
     let made = null, asks = 0;
     const answer = { until: null }, { reels, server } = service('photo', { general: () => false, momentOf: async (words, about = {}) => { asks++; if (!about.made) return 'ordinary'; await answer.until; return made; } }), local = await listening(server);
     const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13]).toString('base64');
-    const press = async (words, photo) => (await tryWith(local, { notes: [words], ...(photo ? { file: { name: 'page.png', type: 'image/png', data: png } } : {}) })).json();
+    const press = async (words, photo) => (await tryWith(local, { notes: words ? [words] : [], ...(photo ? { file: { name: 'page.png', type: 'image/png', data: png } } : {}) })).json();
     const says = async ({ id, key }, own = true) => { const { moment, unsaid } = await (await fetch(`${local}/r/${id}/play.json`, { headers: own ? { 'x-reel-key': key } : {} })).json(); return [moment, unsaid]; };
     let known;
     answer.until = new Promise((done) => { known = done; });
@@ -539,16 +539,17 @@ describe('the things to try, kept ready', () => {
     assert.deepEqual([await says(diary), await says(diary, false)], [['child', undefined], ['child', undefined]], 'then its maker is told, as whoever is sent it is');
     answer.until = null;
     for (const [words, photo, kind, own] of [
-      ['what does this mean', true, 'ordinary', 'ordinary'], ['what does this say', true, 'worry', 'worry'],   // an ordinary photo's reel is named and stays
-      ['why does he do that', false, 'child', 'child'], ['how do vets become vets', false, 'worry', 'ordinary']   // and of a question alone, only where there is somebody to ring
+      ['what does this mean', true, 'ordinary', 'ordinary'], ['why does he do that', false, 'child', 'child'],
+      // a gas bill's reel is a worry, as Claude reads it, and nobody's trouble: it is named, stays on the list, and has nobody to ring over it
+      ['what does this say', true, 'worry', 'ordinary'], ['what is this', true, 'unsure', 'ordinary'], ['how do vets become vets', false, 'worry', 'ordinary'], ['', true, 'worry', undefined], ['', true, 'unsure', undefined], ['', true, 'child', 'child']
     ]) {
       made = kind;
       const one = await press(words, photo);
       await server.written();
       await reels.idle();
-      assert.deepEqual(await says(one), [own, undefined], `${words}: ${kind}`);
+      assert.deepEqual([await says(one), await says(one, false)], [[own, undefined], [own === 'child' ? 'child' : undefined, undefined]], `${words}: ${kind}`);
     }
-    assert.equal(asks, 10, 'each asked about once, by what was typed and by what the reel says');
+    assert.equal(asks, 15, 'each asked about once, by what was typed and by what the reel says');
   });
 
   it('that somebody was sent, and nothing was typed for, goes by what it says itself; and one from before Claude was asked is asked about once', async () => {

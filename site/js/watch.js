@@ -219,8 +219,10 @@ export function startWatching() {
   const moment = new Moment({ said, rule, urgent: own999, playful: 'playful' in holder.dataset });
   const sayAbove = (unmade) => {
     if (own999 || (unmade && urgent && !moment.trouble)) sayUrgent(above, urgent, currentPlace());
-    else if (moment.trouble) sayTrouble(above, moment.trouble, currentPlace(), Date.now(), { also: moment.also });
+    else if (moment.trouble && !moment.quietly) sayTrouble(above, moment.trouble, currentPlace(), Date.now(), { also: moment.also });
     else if (moment.unsure) sayMaybe(above, currentPlace());
+    else if (moment.given) sayTrouble(above, null);   // an ordinary letter has nothing over it, whatever stood there while nobody had said
+    if (moment.quietly) sayTrouble(maybe, moment.trouble, currentPlace());
     // and under any reel whose asker may mean themselves, or somebody at home, one small line that leads to who to ring, whatever anybody
     // thinks it is: nobody has to be sure for it to be there. Said once: not where the same stands over it
     if (maybe && above.hidden && moment.lined && !maybe.firstChild) sayMaybe(maybe, currentPlace(), MAYBE_UNDER);
@@ -228,7 +230,7 @@ export function startWatching() {
     quieten(moment.cares);
     // the lock screen is told nothing of what somebody asked, and lets go of it once it is paused where it is their own trouble, or may be
     if (!('ours' in holder.dataset)) player.hush({ letGo: moment.cares || moment.unsure || own999 });
-    if (moment.told || own999) onNoList();
+    if (moment.away) onNoList();
   };
   // A reel that showed who to ring is on no list, here or with an account, so nobody who opens Pixel Reel next comes across it: not until whoever
   // made it presses Keep it, under it. Only where the rules or Claude have said so, never while nobody has yet: "How do I stop my bike from squeaking"
@@ -343,7 +345,7 @@ export function startWatching() {
   const helpBox = document.getElementById('watch-help'), official = document.getElementById('watch-official');
   // the red line says who to ring: nothing milder is said beside it, nor that nobody has checked the reel, which made people with a
   // pain in the chest doubt the 999 over it
-  const ringsAbove = () => own999 || Boolean(moment.trouble);
+  const ringsAbove = () => own999 || Boolean(moment.trouble && !moment.quietly);
   if (ringsAbove() && helpBox) { helpBox.hidden = true; helpBox.replaceChildren(); }
   const linkTo = (href, words) => Object.assign(document.createElement('a'), { href, textContent: words });
   const officialParts = (page) => {
@@ -818,7 +820,7 @@ export function startWatching() {
       const play = await (await fetch(`/r/${id}/play.json`, { cache: 'no-store', headers: owned })).json();
       heed(play);
       unsaid = play.unsaid === true;
-      if (!unsaid && !moment.told) updateMine(mine, id, { title: play.title });   // and by its name on the list, now
+      if (!unsaid && !moment.away) updateMine(mine, id, { title: play.title });   // and by its name on the list, now
       if (moment.known && play.reel) player.takeEnd(endFor(play, player.show));
     } catch { /* no internet for now: it ends quietly */ }
   };
