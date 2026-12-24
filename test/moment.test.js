@@ -87,8 +87,8 @@ describe('what a reel\'s moment says of where it may be seen', () => {
     for (const words of ['my uncle keeps coming into my room', 'i wanna die lol', 'my baby is not breathing']) assert.ok(showsWho(words, ORDINARY), words);
     assert.ok(showsWho('the scan room went very quiet', 'baby') && showsWho('he says it is our game', 'unsure') && showsWho('what does this letter mean', 'worry'));
     assert.ok(!showsWho('how do trams work', ORDINARY) && !showsWho('how do i bleed a radiator', EVERYDAY));
-    // Claude could not say: one that may mean its asker is on none, as its page shows the calm line; where nobody is ever asked, the rules say
-    assert.deepEqual([showsWho('why does he do it', null), showsWho('how do trams work', null), showsWho('why does he do it', null, { asked: false })], [true, false, false]);
+    // Claude could not say: by the rules alone, or nobody's reel would be kept on a day it is down (24 Dec 2026)
+    assert.deepEqual([showsWho('How do I stop my bike from squeaking', null), showsWho('my uncle keeps coming into my room', null)], [false, true]);
   });
 
   it('has a link name it in a message only where nothing says it is anybody\'s trouble', () => {

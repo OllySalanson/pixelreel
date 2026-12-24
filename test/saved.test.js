@@ -493,6 +493,7 @@ describe('the things to try, kept ready', () => {
       assert.deepEqual([own.playful, sent.playful], [undefined, undefined], words);
       assert.equal(own.moment, told[words] ?? undefined, `${words}: its maker's page is told which`);
       assert.equal(sent.moment, undefined, `${words}: whoever was sent it is told nothing of what was typed`);
+      assert.deepEqual([own.unsaid, sent.unsaid], [told[words] === null ? true : undefined, undefined], `${words}: and that nobody could say, so their list does not name it`);
       // outside the page it is only Pixel Reel: its tab, the browser's history and another website's frame, whatever it is about. A link to it
       // that somebody sends has its name and its picture only where nothing says that it is anybody's trouble
       const page = async (at = '') => (await fetch(`${local}/r/${one.id}${at}`)).text(), html = await page(), fine = ['ordinary', 'everyday'].includes(told[words]), { title } = await reels.status(one.id);
