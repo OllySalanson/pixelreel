@@ -226,22 +226,6 @@ describe('the till, as a visitor pays at it', () => {
     assert.equal(await more(jo), undefined, 'nor while their card is refused');
   });
 
-  it('says when there is nothing dearer to buy, so that Get more now is never the way to a page with nothing on it', async () => {
-    // on the biggest plan, the month's twenty all made, it was the big gold button in the place of the box (24 Dec 2026)
-    const top = async (one) => (await one.get('/account').then((res) => res.json())).top;
-    assert.deepEqual([await top(await person('GB')), await top(await person('FR'))], [undefined, true], 'nor where no plan is sold');
-    const { jo, sub } = await member();
-    assert.equal(await top(jo), undefined, 'the plan over it is there to be had');
-    assert.equal((await jo.big()).status, 200);
-    sub.items.data[0].price.unit_amount = 400;
-    assert.equal((await jo.plans()).plans.length, 0);
-    assert.equal(await top(jo), true);
-    Object.assign(sub, { status: 'past_due' });
-    await stripe.tell('customer.subscription.updated', sub);
-    now += 40 * DAY;
-    assert.equal(await top(jo), undefined, 'but a card that did not pay is put right on the plans page');
-  });
-
   it('takes no money from an account whose address nobody has checked, and says what to do first', async () => {
     const jo = await person();
     await db.put(`accounts/${jo.id}`, { ...(await db.get(`accounts/${jo.id}`)).data, unchecked: true });

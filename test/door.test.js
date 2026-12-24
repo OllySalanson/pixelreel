@@ -27,7 +27,7 @@ import { createFacebook, PENDING_COOKIE, tripCookie } from '../service/ways.mjs'
 import { doorReel, privacyDoor, SITE_PAGES, SITE_POLICY, sitePage, sitePolicy } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { STARTERS } from '../service/front.mjs';
-import { ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, DOOR_LOST_SAYS, ELSEWHERE_SAYS, keepLast, LAST, leftHere, numberIn, offerSays, panelSays, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor, markLeft, sayPlans, PLANS_SAYS } from '../site/js/door.js';
+import { ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, DOOR_LOST_SAYS, ELSEWHERE_SAYS, keepLast, LAST, leftHere, numberIn, offerSays, panelSays, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor } from '../site/js/door.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 import { KEPT_BEFORE, OUT_ELSEWHERE } from '../site/js/stored.js';
 import { FORGOTTEN, WORDS_AT, WORDS_FORGOTTEN } from '../site/js/unsent.js';
@@ -1123,7 +1123,6 @@ describe('the website with the front door on', () => {
     const off = Object.fromEntries(['how', 'app', 'press', 'privacy'].map((name) => [name, sitePage(name, 'https://reels.example', { values: { here: 'on' } })]));
     assert.match(off.how, /<p>No card needed\. No account\. No name\. No email\.<\/p>/);
     assert.match(off.app, /No app shop, no sign-up, and it is still free\./);
-    assert.match(sitePage('app', 'https://reels.example', { door, values: { here: 'on' } }), /No app shop, and it is still free\./);
     assert.match(off.press, /data-take="What you need">[^<]* No accounts\.<\/p>/);
     assert.match(off.privacy, /data-reel="site-privacy"/);
     assert.match(off.privacy, /It uses no cookies, no trackers and no adverts, and loads nothing from anywhere else\./);
@@ -1373,7 +1372,7 @@ describe('the website with the front door on', () => {
 
   it('says how many reels are left beside Make it, and with none when more come', () => {
     const now = Date.parse('2026-12-20T10:00:00Z'), back = Date.parse('2027-01-01T00:00:00Z'), at = { now, zone: 'Europe/London' };
-    assert.deepEqual(leftHere({ left: 2, most: 3, period: 'month', back }, at), { none: false, paid: false, more: false, top: false, until: back, says: {
+    assert.deepEqual(leftHere({ left: 2, most: 3, period: 'month', back }, at), { none: false, paid: false, more: false, until: back, says: {
       'reels-left': '2 reels left', refilled: '3 more on 1 January', used: 'You made all 3 this month.',
       'left-says': '2 reels left this month', 'left-more': '3 more on 1 January.', 'plan-more': '', 'plan-name': 'Free', 'plan-most': '3', 'plan-period': 'month'
     } });
@@ -1393,19 +1392,6 @@ describe('the website with the front door on', () => {
     assert.deepEqual([late.says.refilled, late.until > now], ['No new reels left', true]);
     assert.equal(leftHere({ signedIn: true, email: 'jo@example.org' }), null, 'no allowance, so nothing to say');
     assert.equal(leftHere(null), null);
-  });
-
-  it('offers Get more now only where there is something dearer to get', () => {
-    // on the biggest plan, or in a country where none is sold, it led to a page with nothing on it (24 Dec 2026)
-    const { top } = leftHere({ left: 0, most: 20, period: 'paid', called: 'Big', top: true }), root = { dataset: {} };
-    markLeft(root, { none: true, paid: true, top });
-    assert.deepEqual(root.dataset, { left: 'none', paid: 'yes', top: 'yes' });
-    const said = (till, marks) => { const parts = []; sayPlans({ append: (...more) => parts.push(...more) }, { documentElement: { dataset: marks }, getElementById: () => ({ dataset: till ? { till: '' } : {} }), createElement: (tag) => ({ tag }) }); return parts.map((part) => part.textContent ?? part); };
-    assert.deepEqual([said(true, { left: 'none' }), said(true, root.dataset), said(false, {})], [[' ', PLANS_SAYS], [], []]);
-    markLeft(root, { none: true });
-    assert.equal(root.dataset.top, undefined, 'and no longer once there is');
-    assert.match(readFileSync(new URL('../site/js/boot.js', import.meta.url), 'utf8'), /\n {6}if \(left\?\.top\) root\.dataset\.top = 'yes';/, 'from before the page is drawn');
-    assert.match(readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8'), /\n:root\[data-top\] \.used-now > \.btn \{ display: none; \}/);
   });
 
   // access hunt F1, 18 Dec 2026: a computer showed no way to the account at all, and nothing said whether it was signed in

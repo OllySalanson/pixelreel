@@ -2,7 +2,7 @@
 // where there is a till), which emails they are sent, their newest reels, and signing out or closing the account. What it says of
 // the numbers is on it before it is first drawn (leftHere in door.js, boot.js); who is signed in is asked for as it opens, and
 // kept nowhere on the device. door.js brings this in, and gives it `door` (startDoor).
-import { COMPANIES, DOOR_LOST_SAYS, ELSEWHERE_SAYS } from './door.js';
+import { COMPANIES, DOOR_LOST_SAYS } from './door.js';
 import { MINE_TOGETHER, mineStorage, readMine, unreached } from './mine.js';
 
 /** An email address to put on the page: too long for its line, it breaks after its @, and before a dot where that is not enough, not in the middle of a word. */
@@ -18,9 +18,6 @@ export const waySays = (via) => (Object.hasOwn(COMPANIES, via) ? `with ${COMPANI
 
 /** What Close account says before it is pressed again: what goes, and what does not. */
 export const CLOSE_SAYS = 'Your email address goes, and the list of your reels.\nThe reels on this device stay on it.';
-
-/** What it says as it turns back into the way in, somebody having been signed out of it meanwhile, where they did not do it on another device. */
-export const NOT_IN_SAYS = 'You are not signed in.';
 
 /** How many of their newest reels it names: a phone shows only the first (site.css). */
 export const NEWEST = 3;
@@ -78,16 +75,6 @@ export function startYou(door) {
     const done = await fetch('/account/emails', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ [what]: tick.checked }) }).catch(() => null);
     tick.disabled = false;
     if (!done?.ok) tick.checked = !tick.checked;
-    // nobody is signed in here any more, as they signed out on their phone: "Try again in a minute" was said of it for ever (24 Dec 2026)
-    if (done?.status === 401) {
-      const now = await door.now({ fresh: true });
-      paint(now);
-      if (now && !now.signedIn) {   // the page is the way in again (door.js), as when they leave it here
-        $('you-out-says').textContent = now.elsewhere ? ELSEWHERE_SAYS.out : NOT_IN_SAYS;
-        page.previousElementSibling.querySelector('[data-open="account"]').focus();
-        return;
-      }
-    }
     mailSays.textContent = done?.ok ? 'Saved.' : done ? DOOR_LOST_SAYS : unreached(navigator.onLine);
     tick.focus();
   });

@@ -858,14 +858,15 @@ export function doorWords(door) {
       appsignup: 'No app shop, no sign-up, and it is still free.', pressaccounts: 'No accounts.'
     };
   }
+  const free = door.till?.from ? 'free to try' : 'free';   // where more is sold, as every other page says it (tillWords)
   return door.signUp
     ? {
         nosignup: NO_SIGN_UP_YET, noaccount: 'More need a free account: just an email.',
-        appsignup: `No app shop, and it is still ${door.till?.from ? 'free to try' : 'free'}.`, pressaccounts: 'No sign-up to start. An account is just an email address.'
+        appsignup: `No app shop, and it is still ${free}.`, pressaccounts: 'No sign-up to start. An account is just an email address.'
       }
     : {
         nosignup: 'No sign-up', noaccount: 'An account only if you want one.',
-        appsignup: `No app shop, no sign-up, and it is still ${door.till?.from ? 'free to try' : 'free'}.`, pressaccounts: 'Nobody needs an account. One is just an email address.'
+        appsignup: `No app shop, no sign-up, and it is still ${free}.`, pressaccounts: 'Nobody needs an account. One is just an email address.'
       };
 }
 
