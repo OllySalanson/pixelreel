@@ -374,7 +374,67 @@ export const MENDS = [
 
   // why does ice cream give you brain freeze: the line says the roof of the mouth, not the throat
   { was: 'Eating slower usually stops it happening. If it starts, pressing your warm tongue to the roof of your mouth helps the vessels settle.',
-    caption: 'Slow down, or press your tongue to the roof of your mouth.' }
+    caption: 'Slow down, or press your tongue to the roof of your mouth.' },
+
+  // what is the cloud: in the old drawings the computers stood outside the cloud, joined to it; the cloud was for the part nobody needed to see
+  { was: 'Early diagrams drew the internet as a cloud, with computers inside. The name stuck, even though the machines are firmly on the ground.',
+    say: 'Early diagrams drew the internet as a cloud, because what went on inside it didn\'t matter. The name stuck, even though the machines are firmly on the ground.' },
+
+  // how does insurance make any money: what is left has to pay its running costs first; claiming is rare in a year, not for ever, and only with some kinds of cover; and a premium buys a promise, not a slice of the pot
+  { was: 'Insurance makes money because it collects more in premiums than it pays out in claims. The difference is its profit.',
+    say: 'Insurance mostly makes money by collecting more in premiums than it pays out in claims. After its running costs, what is left is profit.' },
+  { was: 'In any year, most people never make a claim at all. So the pot grows faster than it shrinks.',
+    say: 'In any year, most people with home or car insurance make no claim at all. So in most years, more goes into the pot than comes out.',
+    caption: 'Most people make no claim in a year.' },
+  { was: 'When somebody crashes a car or floods a kitchen, the company pays their bill from that shared pot. Everyone helped pay.',
+    caption: 'Claims are paid from the pot.' },
+  { was: 'Insurers also invest premiums while they wait, and charge riskier people more. That extra helps top up the pot further.',
+    say: 'Insurers also invest the pot while they wait, which tops it up. And people who are more likely to claim pay more to begin with.' },
+  { was: 'So your premium is not saving for your claim alone. It buys your share of everyone\'s pot, in case.',
+    say: 'So your premium is not money saved up for you. It buys a promise: if something it covers goes wrong, everyone\'s pot will help you.',
+    title: 'A promise',
+    caption: 'Your premium buys a promise of help.' },
+
+  // how does a phone charge with no wire: water turns a wheel one way, and this goes back and forth; and the link is not wider than a cable, it loses more on the way
+  { was: 'Your phone has a coil too. The changing field, washing over it like water over a wheel, pushes electricity round it.',
+    say: 'A phone made for this has a coil too. Each time the field changes, it pushes electricity round that coil, one way and then the other.' },
+  { was: 'That\'s why wireless pads work through a case, but are usually slower than a cable. No worn socket, just a weaker, wider link.',
+    say: 'That\'s why a wireless pad works through a thin case, but is usually slower than a cable. Some of the power is lost on the way, as heat.',
+    caption: 'Through a thin case, but slower than a cable.' },
+
+  // how do you spot a fake email: hurry is one of five signs; and what to do after a click is to change the password too, and to report it (NCSC, Citizens Advice)
+  { was: 'A fake email rushes you before you check who sent it. That rush is the biggest warning sign.',
+    say: 'A fake email rushes you before you check who sent it. That rush is one of the surest warning signs.' },
+  { was: 'If you already clicked or paid, contact your bank or card provider straight away. Otherwise, delete it, and warn anyone it pretended to be.',
+    say: 'If you already clicked or paid, ring your bank straight away, and change any password you typed. If not, report it, then delete it.',
+    caption: 'Clicked or paid? Ring your bank straight away.' },
+
+  // why do you walk in and forget why: most people, now and then; whoever keeps having trouble with their memory is told whom to ask (NHS)
+  { was: 'It\'s normal, and it happens to everyone every day. If you need the errand, say it aloud, or carry something as a cue.',
+    say: 'Most people do it now and then. Saying your errand aloud can help. If you keep having trouble with your memory, talk to your doctor.',
+    title: 'Most people do it', caption: 'Saying your errand aloud can help.' },
+
+  // why does time speed up as you get older: one idea of several, and none is settled
+  { was: 'Time feels faster as each year becomes a smaller part of your life. At ten it\'s a tenth; at fifty, a fiftieth.',
+    say: 'Nobody is certain why. One idea is that each year becomes a smaller part of your life. At ten it\'s a tenth; at fifty, a fiftieth.',
+    caption: 'One idea: each year is a smaller part of your life.' },
+  // and its doorway is one idea, which a later study hardly found; going back did not bring it back when the people who found it tested that (the British Psychological Society)
+  { was: 'That\'s why walking back makes it rush back at once. The old room brings the old place, and its story, back with it.',
+    say: 'You can walk back to where you were, and look at what you were doing. But when scientists tested that, going back did not bring it back.', title: 'Walk back?', caption: 'Going back may jog it, but it did not in one test.' },
+  { was: 'You forget because a doorway tells your brain one event is ending. The errand belonged back there, not in this new room.',
+    say: 'One idea is that a doorway tells your brain one event is ending. The errand belonged back there, not in this new room.', title: 'The doorway', caption: 'A doorway may close the last errand.' },
+  { was: 'Your short memory can only hold a few things. So a cup of tea, a noise, or a step can push it out.',
+    title: 'Short memory', caption: 'Short-term memory holds only a few things.' },
+  // why do you jolt awake as you fall asleep: it comes as you drift off, and nobody says "ignorable"
+  { was: 'You jolt awake because your brain may think you\'re falling as you drift off, and orders your muscles to catch you.',
+    caption: 'Your brain may think you are falling as you drift off.' },
+  { was: 'Once you\'re properly asleep, that checking goes quiet, which is why jerks strike only at the edge, not through the night.',
+    title: 'Only at the edge' },
+  { was: 'An occasional jerk is harmless, so knowing it\'s a false alarm, you can relax and drift back to sleep.',
+    title: 'Nothing to worry about', caption: 'A jolt now and then is harmless.' },
+  // why is space dark: there is a little dust
+  { was: 'In space there\'s next to no air, and no dust hanging about either. So sunlight just travels straight, instead of spreading out.',
+    say: 'In space there\'s next to no air, and hardly any dust either. So sunlight just travels straight, instead of spreading out.' }
 ];
 
 const saidIn = (scene) => String(scene?.say ?? scene?.caption ?? '').trim();
