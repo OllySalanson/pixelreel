@@ -1308,7 +1308,7 @@ html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-l
 /* on a laptop's short window the set gives way, never its key: a third of that was under the edge (1366 by 650) */
 @media (min-width: 60.01rem) {
   .lost-reel { padding-top: clamp(2.5rem, 9vh, 8.5rem); }
-  .lost-reel .telly { width: min(100%, max(20rem, (100svh - 23rem) * 16 / 9)); }
+  .lost-reel .telly { --words: 23rem; width: min(100%, max(20rem, (100svh - var(--words)) * 16 / 9)); }
 }
 
 /* ---------------------------------------------------------------- adding it to a phone */
