@@ -1,11 +1,13 @@
 // Drawn answers (answers/): kept reels whose scenes are drawn again, each as one big picture that shows the answer (src/drawn.js).
 // They are put in as a kept reel is read (Reels.reel), scene by scene, by the words that are said over them: a scene said in other
-// words, or in another language, keeps the picture it was made with, and nothing in the store is changed. `npm run answers`
+// words, or in another language, keeps the picture it was made with, and nothing in the store is changed. One said as it was before
+// its line was put right (mends.mjs) has the picture of the line as it is now. `npm run answers`
 // (scripts/answers.mjs) writes them from the programs that draw them.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { clipLookup } from '../src/reel.js';
+import { mends } from './mends.mjs';
 import { pacePicture } from './pacing.mjs';
 
 const FOLDER = join(fileURLToPath(new URL('.', import.meta.url)), '..', 'answers');
@@ -15,7 +17,7 @@ const HELD = 16;
 const saidIn = (scene) => String(scene?.say ?? scene?.caption ?? '').trim();
 
 /** The drawn answers in `folder`: `over(raw, manifest)` gives reel.json `raw` with each scene there is one for drawn so, or `raw` itself where there is none. */
-export function drawnAnswers(folder = FOLDER) {
+export function drawnAnswers(folder = FOLDER, { now } = mends()) {
   let lines = null;   // each line said over a drawn answer, and where that is: [file, scene, the mark of what it is drawn from]
   const held = new Map();
   const find = (say) => {
@@ -23,7 +25,7 @@ export function drawnAnswers(folder = FOLDER) {
       lines = new Map();
       for (const [name, { from, says }] of Object.entries(JSON.parse(readFileSync(join(folder, 'index.json'), 'utf8')))) says.forEach((line, i) => { if (line) lines.set(line, [name, i, from]); });
     }
-    return lines.get(say);
+    return lines.get(say) ?? lines.get(now(say));
   };
   const read = (name) => {
     const scenes = held.get(name) ?? JSON.parse(readFileSync(join(folder, `${name}.json`), 'utf8')).scenes;
