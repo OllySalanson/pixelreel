@@ -45,7 +45,7 @@ describe('the bar across the top', () => {
     const quiet = 'body:is(:root[data-account="in"][data-more] > *, .page-reel, .page-watch, .page-reel-gone, .page-plans:has(#till-pay:not([hidden]))) .top .top-make';
     assert.ok(css.includes(`\n${quiet} { --bg: #ffffff; --fg: var(--ink); --lip: var(--edge); }\n`));
     assert.ok(css.includes(`\nhtml[data-paper="night"] ${quiet} { --bg: var(--navy); --fg: var(--gold); }\n`), 'and navy, framed in gold, on Dark paper');
-    // by its name, each page over which a sky is drawn: a rule that looked for one in the page made every changed word on the front page cost twelve times what it does (24 Dec 2026)
+    // by its name, each page over which a sky is drawn: a rule that looked for one in the page made every changed word on the front page cost three times what it does (24 Dec 2026)
     const skies = readdirSync(new URL('../site/pages/', import.meta.url)).filter((file) => /class="[^"]*\bsky\b/.test(readFileSync(new URL(`../site/pages/${file}`, import.meta.url), 'utf8'))).map((file) => file.replace('.html', ''));
     assert.deepEqual(skies.sort(), ['home', 'reel', 'watch'], 'one more is named in that rule, or left out of it as the home page is');
     for (const [rule] of css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/[^{};]*:has\([^{]*\{/g)) assert.doesNotMatch(rule, /(?:^|[\s,(])(?:body|html|:root)(?::is\(|:where\()?[^\s,]*:has\([^{]*\) \*/, rule);

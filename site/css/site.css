@@ -234,7 +234,7 @@ html[data-paper="night"] .top { --focus: #ffffff; --bar: var(--night); --bar-ink
    five of eight would have pressed it (24 Dec 2026). On Dark paper it is navy then, with gold words and a gold frame (Version 157), drawn
    inside it, with the notched corners of every button: as its edge, outside it, it stood 4 pixels larger on every side (round 124).
    The pages are named, and not found by what is in them: with body:has(.sky) here, every word that changed on any page (a caption, the clock, a letter typed) had Chrome read the style of all of it
-   again: 17 thousandths of a second for each on the front page of a phone slowed four times, and 1.4 without (24 Dec 2026) */
+   again: 3.1 thousandths of a second for each on the front page of a phone slowed four times, and 0.9 without (24 Dec 2026) */
 body:is(:root[data-account="in"][data-more] > *, .page-reel, .page-watch, .page-reel-gone, .page-plans:has(#till-pay:not([hidden]))) .top .top-make { --bg: #ffffff; --fg: var(--ink); --lip: var(--edge); }
 html[data-paper="night"] body:is(:root[data-account="in"][data-more] > *, .page-reel, .page-watch, .page-reel-gone, .page-plans:has(#till-pay:not([hidden]))) .top .top-make { --bg: var(--navy); --fg: var(--gold); }
 html[data-paper="night"] body:is(:root[data-account="in"][data-more] > *, .page-reel, .page-watch, .page-reel-gone, .page-plans:has(#till-pay:not([hidden]))) .top .top-make::before { content: ''; position: absolute; inset: var(--u); pointer-events: none;
