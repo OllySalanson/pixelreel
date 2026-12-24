@@ -9,8 +9,9 @@ import { countJoined } from './count.js';
 import { backWhen, zoneHere } from './given.js';
 import { forgetReel } from './kept.js';
 import { startPerson } from './menu.js';
-import { deviceStorage, MINE_LEARNT, MINE_TOGETHER, mineStorage, readMine, rememberMine, unreached } from './mine.js';
+import { MINE_LEARNT, MINE_TOGETHER, mineStorage, readMine, rememberMine, unreached } from './mine.js';
 import { placeHeaders } from './place.js';
+import { deviceStorage, tabStorage } from './stored.js';
 
 /**
  * What the box says when the robot check did not pass, or could not be made: `blocked` where the page could not reach
@@ -27,6 +28,9 @@ export const COMPANIES = { google: 'Google', facebook: 'Facebook', microsoft: 'M
 
 /** What the account panel is called, and the way to it; and the account's own page (/you), where that way leads once signed in. */
 export const PANEL_SAYS = { out: 'Join or sign in', in: 'Your account' };
+
+/** What it says, and all it does, where the browser is set to refuse cookies: being signed in is one, so no way in could work. */
+export const COOKIES_SAYS = 'Signing in needs one small cookie, and your browser is set to refuse them. Allow cookies for this site, then load this page again. Reels play without one.';
 
 /**
  * What a free account gives, in words for its panel: "5 free reels every month." `free` is its plan's allowance as the
@@ -91,7 +95,7 @@ export const REELS_LEFT = 'pixelreel-left';
  * the page of a reel made here ask them to join beside it (`data-last`). `told` is what the service said as one was begun (Door.told).
  */
 export const LAST = 'pixelreel-last';
-export function keepLast(told, storage = globalThis.localStorage) {
+export function keepLast(told, storage = deviceStorage()) {
   if (!('last' in told)) return;
   try { if (told.last) storage.setItem(LAST, String(told.last)); else storage.removeItem(LAST); } catch { /* not asked, until they press Make it */ }
 }
@@ -104,7 +108,7 @@ export const JOINED = 'pixelreel-joined';
  * pasted, so a space in front cost the number its last digit, and it was called wrong (fresh eyes 8, 23 Dec 2026).
  */
 export const numberIn = (words) => String(words).replace(/\D/g, '').slice(0, 6);
-export function sayJoined(id, tab = globalThis.sessionStorage) {
+export function sayJoined(id, tab = tabStorage()) {
   try { tab.setItem(JOINED, id); } catch { /* not said */ }
 }
 
@@ -560,7 +564,7 @@ export function startDoor() {
   let step = null;
   const show = (state) => {
     // which way in: any of them ('email'), an address to prove for the company they came from ('ask'), a number to type, or a
-    // link to use; or signed in ('in'), when the panel goes
+    // link to use; none of them, where the browser refuses cookies ('refused'); or signed in ('in'), when the panel goes
     step = state;
     addressSays.textContent = digitsSays.textContent = '';
     for (const part of [$('account-companies'), $('account-joining')]) if (part) part.hidden = state !== 'email';
@@ -605,6 +609,7 @@ export function startDoor() {
     });
   });
   const open = ({ state = 'email', said = state === 'email' ? offer : '', opener = null } = {}) => {
+    if (navigator.cookieEnabled === false || !deviceStorage()) { state = 'refused'; said = COOKIES_SAYS; }   // a Chrome that refuses them all can say they are on
     says.textContent = said;
     back = opener;
     if (state === 'email') cameBy = null;
@@ -613,6 +618,7 @@ export function startDoor() {
     if (!dialog.open) dialog.showModal();
     if (['email', 'ask'].includes(state)) emailCheck.warm();
     // with buttons to press first, never in the line under them: on a phone that brought up the keyboard, over the buttons
+    if (state === 'refused') title.focus();
     if (state === 'email') (companies.length ? title : address).focus();
     if (state === 'ask') (address.value ? emailForm.querySelector('button[type="submit"]') : address).focus();
     if (state === 'number') digits.focus();

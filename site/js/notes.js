@@ -7,12 +7,13 @@
 import { calm } from './calm.js';
 import { count } from './count.js';
 import { askToPlay, endAtWord } from './reels.js';
-import { calledMine, deviceStorage, mineStorage, readMine, rememberMine, MINE, MINE_LEARNT, unreached, WRITING_TITLE } from './mine.js';
+import { calledMine, mineStorage, readMine, rememberMine, MINE, MINE_LEARNT, unreached, WRITING_TITLE } from './mine.js';
 import { ABOUT_MAX, backSays, base64Of, BOX_ASKS, BUSY_SAYS, dayEnds, DOCX_TYPE, fileGiven, FULL_SAYS, GivenError, givenFrom, HOUR_SAYS, isLink, linkSays, linkWithTitle, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, refusalSays, saysSomething, TEXT_MAX, UNREAD_SAYS } from './given.js';
 import { shrinkPicture } from './maker.js';
 import { COMPANIES, FOUND, keepLast, sayJoined, sayPlans, SIGN_IN_KEEP_MS, SIGN_UP_SAYS, startDoor, throughDoor } from './door.js';
 import { canRecord, recordForService, wakeHearing } from './hearing.js';
 import { currentPlace, placeHeaders } from './place.js';
+import { deviceStorage, tabStorage } from './stored.js';
 import { noteUrgent, sayUrgent, urgentIn } from './urgent.js';
 import { readerHere, readNarrator } from './voice.js';
 
@@ -691,8 +692,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   const turn = document.getElementById('mynotes-turn'), turnSays = document.getElementById('mynotes-try-says');   // other things to try
   const paper = document.getElementById('mynotes-paper'), globe = document.getElementById('mynotes-link'), crossed = document.getElementById('mynotes-cross');
   const storage = deviceStorage();
-  let tab = null;   // this tab's own storage (sessionStorage): what kind of file is in the box (droppedFile)
-  try { tab = globalThis.sessionStorage ?? null; } catch { /* a browser that keeps nothing */ }
+  const tab = tabStorage();   // what kind of file is in the box (droppedFile)
   const cameWith = fileBack(tab, id);   // back from Google, with the photo that was in the box
   const dropped = cameWith ? null : droppedFile(tab, id);   // read before the box is first drawn, which keeps what it has now
   // where the service has the front door on, a reel made here carries a robot check (door.js): fetched as somebody starts

@@ -8,6 +8,7 @@ import { forgetReel, reelPoster } from './kept.js';
 import { reelie } from './landscape.js';
 import { CANNOT_PLAY, haveReel, showOf, unreached, waitingFor } from './reels.js';
 import { startShots } from './shots.js';
+import { deviceStorage } from './stored.js';
 import { createKit, H, W } from '../../src/kit.js';
 
 export { unreached };
@@ -217,15 +218,6 @@ export const calledMine = (reel) => reel.name || reel.title;
 export function newName(reel, typed) {
   const name = words(typed, 80);
   return name && name !== calledMine(reel) ? name : null;
-}
-
-/** The browser's own storage, or a stand-in that keeps nothing, where a browser will not let a page keep things. */
-export function deviceStorage() {
-  try {
-    return globalThis.localStorage ?? null;
-  } catch {
-    return null;
-  }
 }
 
 const NOWHERE = { getItem: () => null, setItem: () => { throw new Error('nowhere to keep it'); } };

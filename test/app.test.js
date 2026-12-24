@@ -734,7 +734,7 @@ describe('something shared to Pixel Reel from a phone', () => {
 
   it('is handed to the box on the home page, once it is woken', () => {
     const main = readFileSync(root('site/js/main.js'), 'utf8');
-    assert.match(main, /startShared\(startMaking\(\)\);/, 'the notes must be listening first');
+    assert.match(main, /wake\(startShared, wake\(startMaking\)\);/, 'the notes must be listening first');
     assert.match(sitePage('home', ORIGIN), /<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" data-first hidden>/);
   });
 });
