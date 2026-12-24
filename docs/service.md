@@ -3949,6 +3949,10 @@ has never been tried on, written by somebody else.
 
 To change the rules, or what Claude is told, try them on both kinds, trouble and ordinary, and on questions you have not read.
 `PIXELREEL_TRY=1` with a Claude key turns it on; without one, or past 3,000 a day, only the rules look.
+
+What somebody types beside something long that they pasted (`besides`, `site/js/trouble.js`) is heard as it is when it is typed alone: the lines over it and under it, and any line or sentence in the
+middle that is of whoever typed it. Past 3,000 letters the rules once read nothing at all (24 Dec 2026). Claude is shown those lines first (`saidBeside`, `momentAsk`), then
+how the paste begins and ends, marked as somebody else's writing. The middle of a story, told by the speech in it, is his alone to judge.
 One look costs about a hundredth of a US cent.
 
 ## Who to ring

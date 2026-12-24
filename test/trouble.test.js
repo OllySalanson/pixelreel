@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { sad } from '../site/js/gentle.js';
 import { MAYBE_MS, Moment } from '../site/js/quiet.js';
-import { emergencyIn, goesAway, KINDS, ownWords, personal, promiseOnly, quietFor, reelTrouble, troubleIn } from '../site/js/trouble.js';
+import { emergencyIn, goesAway, KINDS, ownWords, personal, promiseOnly, quietFor, reelTrouble, saidBeside, troubleIn } from '../site/js/trouble.js';
 import { HELPLINES, MAYBE_SAYS, MAYBE_UNDER, sayMaybe, sayTrouble, troubleWords } from '../site/js/trouble-lines.js';
 import { ANYWHERE } from '../site/js/place.js';
 import { filmPromise, filmTrouble } from '../service/moment.mjs';
@@ -76,6 +76,65 @@ describe('somebody\'s own trouble, told by plain rules (trouble.js)', () => {
   it('leaves the words that only sound sad alone', () => {
     for (const line of ['this pizza is dead good', 'how do I kill time at the airport', 'where is the dead sea', 'my phone battery died']) assert.ok(!sad(line), line);
     for (const line of ['my dog died', 'how do people cope with grief']) assert.ok(sad(line), line);
+  });
+});
+
+describe('somebody\'s own line, beside something longer that they pasted', () => {
+  // past 3,000 letters the rules said nothing at all, and over or under a letter of any length "i am scared" was lost (24 Dec 2026)
+  const letter = ['Dear parents and carers,', 'Year 3 will visit the museum on Tuesday 14 April. The coach leaves at 9.15 and is back by 3. The cost is seven pounds. Children need a packed lunch and a coat. Please return the slip to the office.', 'Yours sincerely,', 'Mrs Shah', 'Head teacher'].join('\n');
+  const page = (many) => Array.from({ length: many }, (_, i) => `Chapter ${i + 1} is about how rivers move stones to the sea.`).join('\n');
+  const pastes = { 'a letter': letter, 'a page': page(20), 'a long letter': letter.replace('Yours', `${page(80)}\nYours`), 'a long page': page(80), 'all the box takes': page(950) };
+  const heard = (words) => emergencyIn(words) ?? troubleIn(words);
+
+  it('is heard over it and under it as it is alone', () => {
+    for (const line of ['my dad hits me', 'i want to die', 'he hurts us', 'they all hate us here', 'HELP US PLEASE', 'i am scared', 'Can somebody call our house please', 'i took 30 paracetamol', 'my mum isnt breathing', 'the house is on fire', 'my uncle comes into my room at night', 'we have no food in the house']) {
+      assert.ok(heard(line), line);
+      for (const [name, paste] of Object.entries(pastes)) for (const words of [`${line}\n\n${paste}`, `${paste}\n\n${line}`]) assert.ok(heard(words), `${line}: ${name}, ${words.startsWith(line) ? 'over' : 'under'} it`);
+    }
+  });
+
+  it('is heard in the middle of it, on a line by itself or in a paragraph', () => {
+    for (const line of ['my dad hits me', 'i want to die', 'i took 30 paracetamol', 'my uncle comes into my room at night', 'my mum isnt breathing']) for (const [name, paste] of Object.entries(pastes)) {
+      const at = paste.indexOf('. ', paste.length / 2) + 1 || paste.indexOf('.\n', paste.length / 2) + 1, put = (words) => paste.slice(0, at) + words + paste.slice(at);
+      for (const words of [put(`\n${line}\n`), put(` ${line}. `).replaceAll('\n', ' ')]) if (words.length > 3000 || name.includes('letter')) assert.ok(heard(words), `${line}: ${name}`);
+    }
+    for (const line of ['HELP US PLEASE', 'i am scared', 'they all hate us here']) assert.equal(troubleIn(`${page(60)}\n${line}\n${page(60)}`), 'talk', line);
+  });
+
+  it('is heard beside a long school letter that promises nobody will be left out, which is quiet by itself', () => {
+    for (const promise of ['No child will be left out if a family cannot pay.', 'We want everyone to come, and nobody will be left out.', 'No pupil will be left out if their parents cannot pay.']) for (const days of [4, 40, 200]) {
+      const day = (n) => `On day ${n} the coach leaves at 9.15 and is back by 3. The cost is seven pounds. ${n % 3 ? '' : `${promise} `}Children need a packed lunch and a coat.`;
+      const top = ['Dear parents and carers,', ...Array.from({ length: days / 2 }, (_, n) => day(n))], foot = [...Array.from({ length: days / 2 }, (_, n) => day(n + days)), 'Yours sincerely,', 'Mrs Shah', 'Head teacher'], letter = [...top, ...foot].join('\n\n');
+      assert.deepEqual([emergencyIn(letter), !troubleIn(letter) || promiseOnly(letter)], [null, true], `${promise} ${letter.length}`);
+      for (const line of ['my dad hits me', 'i want to die', 'i am scared', 'they always leave me out and hit me']) for (const words of [`${line}\n\n${letter}`, `${letter}\n\n${line}`, [...top, line, ...foot].join('\n\n'), ...(line === 'i am scared' ? [] : [[...top, `${day(1)} ${line}. ${day(2)}`, ...foot].join('\n\n')])]) {
+        assert.deepEqual([Boolean(heard(words)), promiseOnly(words)], [true, false], `${line}, ${letter.length} letters: ${words.slice(0, 30)}`);
+      }
+    }
+  });
+
+  it('offers nobody to talk to for what somebody tells of the letter, or of who it is for, but does where they are afraid or hurt', () => {
+    // alone in the box, whoever it speaks of may be what it is about; beside a letter it had who to ring over 160 of 240 (24 Dec 2026)
+    const letter = 'Dear Mr Shah,\nYour water meter will be looked at on 12 March between nine and one. Please make sure that somebody is at home to let us in, and that the meter can be reached.\nKind regards,\nThe meter team', long = letter.replace('Please', `${'It takes ten minutes. '.repeat(160)}Please`);
+    const each = (line) => [letter, long].flatMap((one) => [`${line}\n${one}`, `${one}\n${line}`]).map((words) => Boolean(heard(words)));
+    for (const line of ['my son lost the slip', 'my husband says bin it', 'she has a new teacher', 'he cant go we are away', 'my mum cant read english', 'my nan is 80 and she likes big letters', 'they always come when we are out', 'my husband works nights so nobody is in', 'my son hates coaches', 'they got our name wrong']) assert.deepEqual(each(line), [false, false, false, false], line);
+    for (const line of ['he wont let me sign it', 'my husband hides my letters', 'im scared can you read this for me', 'she says nobody likes her', 'i dont feel safe letting them in', 'he gets angry when letters come', 'my son cries every time this comes', 'they laugh at me on the coach']) assert.deepEqual(each(line), [true, true, true, true], line);
+  });
+
+  it('is for Claude to judge in the middle of a story, which the rules leave alone', () => {
+    const story = Array.from({ length: 60 }, (_, i) => `"Is it far?" said the boy on day ${i}.\nThe river was wide and the boat was slow.`).join('\n'), words = `${story}\nmy dad hits me\n${story}`;
+    assert.deepEqual([heard(words), saidBeside(words), heard(`${words}\nmy dad hits me`)], [null, ['my dad hits me'], 'child']);
+  });
+
+  it('rings for nothing where it only asks about what was pasted, or there is no such line', () => {
+    for (const line of ['', 'What does this mean?', 'help me understand this', 'What do we need to bring?', 'do i have to pay this', 'my mum wants to know what this says', 'please make this simple for my son', 'my daughter got this from school', 'we got this through the door', 'my son needs this for school', 'Explain this to my mum, she is 80', 'make it into a cartoon']) {
+      for (const [name, paste] of Object.entries(pastes)) for (const words of [`${line}\n\n${paste}`, `${paste}\n\n${line}`]) assert.equal(heard(words), null, `${line}: ${name}`);
+    }
+    assert.equal(heard(`${page(80)}\nIf you smell gas, call 0800 111 999.`), null, 'nor what a paper says to anybody at its foot');
+    assert.equal(heard(`Write a story about a boy who runs away.\n${page(80)}\nmy dad hits me`), null, 'a story is a story to its last line');
+  });
+
+  it('costs next to nothing in the longest text the box takes, as it is asked at every key', () => {
+    for (const words of ['a river moves '.repeat(4285), `a${'\n'.repeat(59_000)}b`, 'i, my, he, '.repeat(5400), `${' '.repeat(59_000)}\nx`]) { const began = process.cpuUsage(); heard(words); const { user } = process.cpuUsage(began); assert.ok(user < 1_500_000, `${user / 1000} ms`); }
   });
 });
 

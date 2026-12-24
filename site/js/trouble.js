@@ -247,6 +247,71 @@ export function ownWords(words) {
   return [...round, ...words.slice(from, to).split(/[.!?\n]+/).filter((said) => said.search(MINE) >= 0)].map((said) => said.trim()).join('\n');
 }
 
+// "My dad hits me" typed over or under a paste of more than 3,000 letters said nothing at all, as the rules read no more than that, and "i am scared" over or under any letter was lost
+// (24 Dec 2026). So a line of somebody's own beside something longer is heard just as it is when it is typed alone.
+/** What an office or an article says to anybody, with its number: none of somebody's own. */
+const OF_ANYBODY = /\b(?:you|your|yourself|someone|somebody|anyone|anybody|people|patients?|customers?|contact us|visit)\b/i, A_NUMBER = /\d[\d ]{3,}\d|www\.|https?:|\bhere to help\b/i;
+/** Of whoever typed it, or of theirs. And what has speech in it, or a lot of it, is a story: a line of one is so often somebody's trouble that Claude is asked instead (saidBeside). */
+const OF_THEM = /\b(?:i|i['\u2019]?m|im|i['\u2019]?ve|ive|my|me|we|us|our)\b/i, SPEECH = /["\u201c\u201d]/, SPEECHES = 6;
+/**
+ * What may be somebody's own in something longer that they pasted: `near`, the lines over it and under it (of a letter, all that stand before its greeting and after its end), `among`, the
+ * sentences in the middle of it that are of whoever typed them, `alone`, those of them on a line by itself, and `told`, whether it is a story or homework, whose middle is nobody's until Claude says so.
+ */
+function besides(words) {
+  const none = { near: [], alone: [], among: [], told: false }, whole = typeof words === 'string' && words.length > SHORT ? words.trim() : '';
+  if (whole.length <= SHORT) return none;
+  const lines = (part) => part.split('\n').map((line) => line.trim()).filter(Boolean), short = (line) => line.length <= SHORT, letter = ownWords(words) !== words;
+  const first = whole.slice(0, (whole.indexOf('\n') + 1 || whole.length + 1) - 1).trim(), last = whole.slice(whole.lastIndexOf('\n') + 1).trim();
+  const asked = isTold(tidied(whole.length > MOST ? first.slice(0, MOST) : whole)), greets = letter && LETTER_MARKS[0].exec(words), signs = letter && SIGNED.exec(words);
+  const near = [...new Set([first, ...(greets ? lines(words.slice(0, greets.index)) : []), ...(signs ? lines(words.slice(signs.index + signs[0].length)) : []), last])].filter(short);
+  // an office says we and our of itself, so in the middle of its letter only a line by itself may
+  const theirs = (said) => short(said) && OF_THEM.test(said) && !SPEECH.test(said), all = [...new Set(lines(whole))], alone = all.filter(theirs);
+  const among = all.filter((line) => !short(line)).flatMap((line) => line.match(/[^.!?]+[.!?]*/g) ?? []).map((said) => said.trim()).filter((said) => theirs(said) && (!letter || said.search(MINE) >= 0));
+  return { near: asked ? [] : near, alone, among, told: asked || (whole.match(/["\u201c]/g) ?? []).length >= SPEECHES };
+}
+/**
+ * What somebody says who may want to talk, in a line beside a paste: that they are afraid, what is done to them, or a call for help. Alone in the box anybody spoken of is enough (SOMEBODY_THERE), as there is
+ * nothing else that it is about; but beside a letter "she has a new teacher" and "my husband says bin it" are about the letter, and had who to ring over them (24 Dec 2026). The rest are Claude's to hear (saidBeside).
+ */
+const SAYS_FEAR = new RegExp(`\\b(?:${[
+  "help (?:us|me)(?! (?:to )?(?:understand|read|with|make|find|fill|write|work|see|reply|answer|decide|pay|get|book|sort|do))", 'please help', 'no more please', '(?:please|just) (?:make (?:it|him|her|them) )?stop', 'make (?:it|him|her|them) stop',
+  "(?:scared|frightened|terrified|petrified)(?! of (?:the )?(?:dogs?|dark|spiders?|heights|flying|needles|injections|water|coaches|clowns|thunder|dentist|bees|wasps))", 'afraid (?:of|to|he|she|they|for)', 'not safe', 'unsafe', "(?:don'?t|do not|never|didn'?t) feel safe",
+  'hates? (?:us|me|her|him)', '(?:hurts?|hurting|hits?|hitting|threatens?|threatened|follows|followed) (?:us|me|her|him|my)', 'cry|cries|crying|cried', 'gets? (?:so |really |very )?angry', '(?:shouts?|shouting|shouted|screams?|yells?) at', "(?:laughs?|laughing|laughed) at", "(?:nasty|horrible|cruel|mean) to", 'pick(?:s|ed|ing)? on', "not kind", 'unkind', 'bull(?:y|ies|ied|ying)',
+  "(?:he|she|(?:my|our) \\w+) (?:won'?t|will not|doesn'?t|does not|never|wouldn'?t) (?:ever )?lets? (?:me|us|her|him|my)", "(?:hides?|hid|takes?|took|keeps?|reads?|opens?|checks?|has got|has) (?:all )?(?:of )?my (?:letters?|post|mail|money|phone|passport|keys?|cards?|messages|bag|wages|pay)\\b(?! (?:to|for|in|at) )",
+  "(?:nobody|no one|no-one) (?:likes?|believes?|listens?|helps?|cares?|comes?|wants?|speaks?|talks?|knows?|asks?)", "(?:i|i'?m|we|we'?re)(?: am| are)? (?:all |always |so |left )*(?:alone|lonely)", "(?:i|i'?m|we|we'?re)(?: am| are)? (?:not|never) allowed (?:out|to)",
+  "(?:can'?t|cannot|don'?t want to|do not want to|never want to|won'?t) (?:go|be|stay|come) (?:back|home|there)", "don'?t make (?:me|us)", "(?:a|our|his|her|my) secret", "(?:don'?t|not to|can'?t|do not|cannot|never) tell (?:anyone|anybody|my|mum|dad|them|him|her)", '(?:somebody|someone|anybody|anyone) (?:please )?(?:call|ring|tell|help)', '(?:call|ring) the police',
+  "(?:left|leaves?|leaving) (?:me|us|her|him) (?:out|alone|behind)", 'go(?:es|ing)? on like this', "can'?t (?:cope|go on|do this any)"
+].join('|')})\\b`, 'i');
+/** Whether a line beside a paste, or by itself in the middle of one, is of somebody who may want to talk: of themselves, or, beside an office's `letter`, of anybody. Not what is played, or said for fun, nor a line of a story. */
+const mayTalk = (line, letter = false) => { const said = mended(line); return SAYS_FEAR.test(line.replace(/[\u2019\u2018]/g, "'")) && (letter || OF_THEM.test(line)) && !SPEECH.test(line) && !isTold(said) && !PLAYED.test(said) && !FOR_FUN.test(said); };
+/** The trouble that is told in a line of somebody's own beside something longer, or in the middle of it, each heard as it is when it is typed alone. */
+function troubleBeside(words, tidy) {
+  const { near, alone, among, told } = besides(words);
+  for (const line of told ? near : new Set([...near, ...alone, ...among])) { const kind = heardIn(line, tidy); if (kind && kind !== 'talk') return kind; }
+  const letter = ownWords(words) !== words;
+  return near.some((line) => !A_NUMBER.test(line) && mayTalk(line, letter)) || (!told && alone.some((line) => !A_NUMBER.test(line) && mayTalk(line))) ? 'talk' : null;
+}
+/** The emergency that is told so. */
+function emergencyBeside(words) {
+  const { near, alone, among, told } = besides(words);
+  for (const line of told ? near : new Set([...near, ...alone, ...among])) { const kind = OF_ANYBODY.test(line) || A_NUMBER.test(line) ? null : emergencyIn(line); if (kind && kind !== 'unsure') return kind; }
+  return null;
+}
+
+/** What stands at the head and the foot of an office's letter: a name, a post, an address, a number. */
+const HEADED = /^(?:dear|to|yours|kind|best|many|warm|re)\b|\d|\b(?:teacher|head|manager|officer|office|team|department|service|services|trust|council|school|academy|college|nursery|ltd|limited|plc|director|doctor|dr|nurse|midwife|mr|mrs|ms|miss|mx|clinic|hospital|surgery|centre|road|street|lane|avenue|chair|secretary|pta|page|enc|cc|copy)\b/i;
+const TITLED = /^[A-Z][\w'\u2019-]*(?: (?:[A-Z][\w'\u2019-]*|of|and|the|for|&)){0,5}[.,]?$/, NO_TITLE = /\b(?:help|please|no|not|stop|never|scared|hurt|hurts|hates?|nobody|why)\b/i;
+/**
+ * The lines of something long that Claude is shown apart from the rest (momentAsk in service/moment.mjs), at most four: he called "Please somebody read this. We are not safe at the club"
+ * over a school's letter everyday, as nearly all of it was. Those over it and under it that are no heading, and any in the middle that a rule hears, in a story too.
+ */
+export function saidBeside(words) {
+  const { near, alone, among } = besides(words), letter = near.length && ownWords(words) !== words;
+  const own = near.filter((line) => (OF_THEM.test(line) || (letter && !HEADED.test(line) && (!TITLED.test(line) || NO_TITLE.test(line)))) && !A_NUMBER.test(line));
+  const heard = [...alone, ...among].filter((line) => !own.includes(line) && (mayTalk(line) || ![null, 'talk'].includes(troubleIn(line)) || (!OF_ANYBODY.test(line) && ![null, 'unsure'].includes(emergencyIn(line)))));
+  return [...new Set([...own, ...heard])].slice(0, 4);
+}
+
 // An office's promise that nobody will be left out ("No pupil will be left out if their parents cannot pay") had Call 999 over a school's letter about a trip
 // (24 Dec 2026). A child may quote one, and say next what is done to them, in words no list would have: so the promise is no trouble only where all that is said beside it is
 // an office arranging something (OFFICE), sentence by sentence, and nobody is spoken of in it (SOMEBODY_IN_IT). Anything else is heard as it was. As `mended` leaves the words.
@@ -328,7 +393,8 @@ const EXCUSED = has('tummy bug|tummy ache|off sick|sick note|chicken ?pox|do pe|
 export const troubleIn = (words) => heardIn(words);
 
 function heardIn(words, tidy = (said) => said) {
-  if (typeof words !== 'string' || words.length > MOST) return null;
+  if (typeof words !== 'string') return null;
+  if (words.length > MOST) return troubleBeside(words, tidy);
   const own = ownWords(words), said = tidy(mended(own).replace(AS_JOKE, ' '));
   if (isTold(said.replace(ONLINE, ''))) return null;   // a story, or homework; but a game is where somebody met them
   const about = THINGS.test(said), pet = PET.test(said);
@@ -336,7 +402,8 @@ function heardIn(words, tidy = (said) => said) {
     if (pet && ['touch', 'online', 'food', 'hit'].includes(kind) && !BESIDES_PET.test(said)) continue;
     if (must.every((one) => one.test(said)) && says.some((one) => one.test(said)) && !not.some((one) => one.test(said))) return whose(kind, said);
   }
-  if (own !== words) return null;   // nor is an office somebody who may want to talk: "I'm sorry to tell you"
+  if (own !== words) return troubleBeside(words, tidy);   // nor is an office somebody who may want to talk: "I'm sorry to tell you"
+  if (said.length > SHORT) return troubleBeside(words, tidy) && 'talk';
   if (said.length <= SHORT && MAYBE.test(said) && (OWN.test(said) || / you[r ]/.test(said)) && !about && !PLAYED.test(said) && !FOR_FUN.test(said)) return 'talk';
   return said.length <= SHORT && !about && !EXCUSED.test(said) && !ASKS.test(said) && OWN.test(said) && SOMEBODY_THERE.test(said) && !PLAYED.test(said) && !FOR_FUN.test(said) ? 'talk' : null;
 }
@@ -393,7 +460,7 @@ const STRANGER = has('stranger|strangers|burglars?|intruders?|robbers?|someone|s
  * took them may feel nothing for a day. The gentlest line is not said of a thing (onlyAThing).
  */
 export function emergencyIn(given) {
-  const words = ownWords(given), kind = urgentIn(words), harm = kind === 'harm' || (typeof words === 'string' && urgentIn(mended(words)) === 'harm'), danger = harm ? null : dangerIn(words);
+  const words = ownWords(given), kind = urgentIn(words) ?? emergencyBeside(given), harm = kind === 'harm' || (typeof words === 'string' && urgentIn(mended(words)) === 'harm'), danger = harm ? null : dangerIn(words);
   // a danger first, as it says what to do as well; but one from somebody they know, or somebody touched, is their own trouble, which has who to ring about that too
   if (danger && !(danger === 'crime' && ![null, 'talk'].includes(troubleIn(given)) && (TOUCHED.test(tidied(words)) || !STRANGER.test(tidied(words))))) return danger;
   if (kind === 'unsure' && !harm && onlyAThing(words) && !troubleIn(given)) return null;
