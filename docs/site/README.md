@@ -9201,8 +9201,8 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 
 - **Somebody in trouble is met by who to ring, not by a cartoon.** A child who typed "my uncle keeps coming into my room" was asked "Which one is you?" over
   thirty-six faces, watched a teapot walk about while it was made, was given nobody to ring, and then a bow. Of 74 such questions, 36 were met like that.
-- **Quiet, unless it is one of the site's own questions.** Over anything somebody types there are no faces to choose from, nobody walks about, and there is no
-  bow, no answering back and no "Your turn" at its end: a still night sky, and a plain end. Claude's word that a question is ordinary is not enough. Asked of
+- **Quiet, unless it is one of the site's own questions.** Over anything somebody types there are no faces to choose from, nothing walks about while it is made, and there
+  is no bow, no answering back and no "Your turn" at its end. Where who to ring is open there is not even Reelie: a still night sky, and its number again. Claude's word that a question is ordinary is not enough. Asked of
   a hundred from somebody in trouble that sounded like idle curiosity ("do libraries let u stay after they close"), it called 11 ordinary.
 - **Who to ring waits for nobody to be sure.** Where the words plainly say it, in a child's own spelling, the numbers open as they are typed, stand first
   over the reel, and the reel ends on one of them with a kind word and Play again. Under every other, one small line is always
@@ -9215,4 +9215,4 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 
 | "my uncle keeps coming into my room", on a phone, while it is made and at its end: before, then now |
 | --- |
-| ![Two pairs of pictures of a phone. Before, while it is made: Reelie and a volcano under the words of the question, and Which one is you over rows of cartoon faces; and at its end Reelie, a clock and a star take a bow over Make another. Now: In danger now? Call 999, Childline 0800 1111, NSPCC 0808 800 5000, It is not your fault, You can tell them anything, over a still night sky; and at its end the same with Childline's number again over Play again](log/v447-who-to-ring.jpg) |
+| ![Two pairs of pictures of a phone. Before, while it is made: Reelie and a volcano under the words of the question, and Which one is you over rows of cartoon faces; and at its end Reelie, a clock and a star take a bow over Make another. Now: In danger now? Call 999, Childline 0800 1111, Samaritans 116 123, NSPCC 0808 800 5000, It is not your fault, You can tell them anything, over a still night sky; and at its end the same with Childline's number again over Play again](log/v447-who-to-ring.jpg) |
