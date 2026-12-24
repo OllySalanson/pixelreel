@@ -11,7 +11,7 @@ await Promise.all(Object.entries({ chromium, firefox, webkit }).map(async ([name
     await context.route(/google-analytics|googletagmanager/, (route) => route.abort());
     await context.addInitScript(() => { try { localStorage.setItem('pixelreel-count', 'off'); } catch { /* none */ } });
     const page = await context.newPage(), box = () => page.evaluate(() => document.querySelector('#mynotes-box')?.value ?? 'no box');
-    page.on('pageerror', (fault) => console.log(`BACK ${name}: FAULT ${fault.message.slice(0, 160)}`));
+    page.on('pageerror', (fault) => console.log(`BACK ${name}: FAULT at ${page.url()} ${fault.name} "${fault.message.slice(0, 160)}" ${String(fault.stack).slice(0, 200).replace(/\n/g, ' ')}`));
     await page.goto(`${base}/`, { waitUntil: 'load' }); await wait(1500);
     await page.locator('#mynotes-box').fill(WORDS); await wait(700);
     const typed = await box(), own = await page.evaluate(() => document.querySelector('#mynotes-box').closest('form')?.getAttribute('autocomplete') ?? 'not said');
