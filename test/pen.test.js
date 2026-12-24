@@ -311,6 +311,6 @@ describe('the black pen', () => {
     const code = read('site/js/pen.js');
     assert.match(code, /on\.drawImage\(photo, 0, 0\);\s*on\.fillStyle = BLACK;\s*for \(const \{ bars = \[\] \} of own\) for \(const bar of bars\) barOn\(on, bar, 1\);/);
     assert.match(code, /if \(!own\.length\) return file;/);
-    assert.doesNotMatch(code, /fetch\(|from '\.\/(?!maker\.js|whose\.js|reader\.js|calm\.js)/, 'it sends nothing, and knows nothing of the box');
+    assert.doesNotMatch(code, /fetch\(|from '\.\/(?!maker\.js|whose\.js|beside\.js|calm\.js)/, 'it sends nothing, and knows nothing of the box');
   });
 });

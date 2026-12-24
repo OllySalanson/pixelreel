@@ -5,9 +5,9 @@
 // Of 24 people who had not seen the site 17 asked, before they would give it a letter, who sees it. So on a photo of a letter it is out by itself: it finds
 // the name and address there, on the device too (whose.js), and goes over them as they watch, before anything is asked of them.
 import { calm } from './calm.js';
+import { lookers } from './beside.js';
 import { redrawn } from './maker.js';
-import { letterReader } from './reader.js';
-import { LOOKED_AT, whoseLetter } from './whose.js';
+import { LOOKED_AT } from './whose.js';
 
 /** How many of the pen's own squares go across a photo, and how big its tip is, in squares: a line of a letter's words is about two of them tall. */
 const ACROSS = 96, TIP = { w: 3, h: 4 };
@@ -53,22 +53,25 @@ export const partSays = (n, all) => (all < 2 ? '' : `${n + 1} of ${all}`);
  * Where each of photos `files` has the name and address of whoever its letter was sent to: [{ page, bars }], one for the address and one for the name after
  * "Dear", as Undo takes them back, `bars` the corners of each line in shares of the photo's width and height. None where none is a letter to somebody, or this browser cannot look.
  */
-export async function spotsOn(files) {
-  const spots = [], read = await letterReader();
-  if (!read) return spots;
-  for (const [page, file] of files.entries()) {
-    const photo = await createImageBitmap(file).catch(() => null);
-    if (!photo) continue;
-    try {
-      const scale = Math.min(1, LOOKED_AT / Math.max(photo.width, photo.height)), width = Math.round(photo.width * scale), height = Math.round(photo.height * scale);
-      const g = Object.assign(document.createElement('canvas'), { width, height }).getContext('2d', { willReadFrequently: true });
-      g.drawImage(photo, 0, 0, width, height);
-      const { address = [], dear = [] } = await whoseLetter(g.getImageData(0, 0, width, height), read) ?? {};
-      for (const bars of [address, dear]) if (bars.length) spots.push({ page, bars: bars.map((bar) => bar.map(([x, y]) => [x / width, y / height])) });
-    } catch { /* it is theirs to do, as ever */ } finally { photo.close(); }
-  }
-  return spots;
+export async function spotsOn(files, look = whoseOn) {
+  const each = await Promise.all(files.map(async (file, page) => {
+    let size = null;
+    const pixels = async () => {
+      const photo = await createImageBitmap(file);
+      try {
+        const scale = Math.min(1, LOOKED_AT / Math.max(photo.width, photo.height)), width = Math.round(photo.width * scale), height = Math.round(photo.height * scale);
+        const g = Object.assign(document.createElement('canvas'), { width, height }).getContext('2d', { willReadFrequently: true });
+        g.drawImage(photo, 0, 0, width, height);
+        size = [width, height];
+        return g.getImageData(0, 0, width, height);
+      } finally { photo.close(); }
+    };
+    const { address = [], dear = [] } = await look(pixels).catch(() => null) ?? {};   // where it cannot, it is theirs to do, as ever
+    return [address, dear].filter((bars) => bars.length).map((bars) => ({ page, bars: bars.map((bar) => bar.map(([x, y]) => [x / size[0], y / size[1]])) }));
+  }));
+  return each.flat();
 }
+const whoseOn = lookers();
 
 /** How long the pen takes over a line it goes over by itself, and before the first, for the letter to be seen for what it is, in ms. */
 export const STROKE_MS = 260, FIRST_MS = 450;
@@ -121,7 +124,7 @@ function panel(found) {
  * Done, Escape or a phone's own Back: thrown away unsaid, a name would go after all. What is black is black in the new picture's own pixels, at
  * the size it is sent, with nothing of what was there under it. Once something is, Escape
  * and Back go on to the next page nobody has looked at yet, before they close it. What is at `spots` (spotsOn) it goes over by itself, as they watch.
- * Pages it has not looked at yet are in `later`, { page, find }, `find` giving their spots: it looks while they watch the first one, and no page is gone past before it has.
+ * Pages still being looked at are in `later`, { page, found }, `found` their spots to come: they watch the first one meanwhile, and no page is gone past before it has been.
  */
 export async function blackOut(files, { letGo, keep, spots = [], later = [] }) {
   const photos = [];
@@ -194,13 +197,12 @@ export async function blackOut(files, { letGo, keep, spots = [], later = [] }) {
   }
   /** What it says over the page that is showing: that it is still being looked at, or what is left for them to do. */
   const asks = () => { const { page } = parts[n]; says.textContent = waits.has(page) ? 'One moment.' : rubs.some((one) => one.bars && one.page === page) ? ELSE_SAYS : 'Is your name on this page too? Rub it out here as well.'; };
-  /** Looks at the other pages, one at a time, once the pen has been over the one they are watching, or they have gone on. */
+  /** Has the pen go over each of the other pages as it is known where. */
   async function looksOn() {
-    for (const { page, find } of later) {
-      while (going && parts[n].page === going.page) await new Promise((on) => { setTimeout(on, 50); });
-      const found = await find().catch(() => []);
+    for (const { page, found } of later) {
+      const spots = await found;
       waits.delete(page);
-      rubs.push(...found.map(its));
+      rubs.push(...spots.map(its));
       if (parts[n].page !== page || !dialog.open) continue;
       done.disabled = false;
       asks(); goesOver(page); draw();

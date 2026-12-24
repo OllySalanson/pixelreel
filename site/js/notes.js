@@ -673,10 +673,10 @@ export async function penFirst(clip, { first = 0, look = spotsOn, open = blackOu
   const { told } = clip, pdf = clip.type === 'application/pdf';
   try {
     const pages = pdf ? await drawn(clip.file) : clip.pages ?? [clip.file];
-    // it opens over the first page with a name on it, and looks at the rest while they watch: two photos kept a slow phone seven seconds (24 Dec 2026)
-    const later = (pages ?? []).map((file, page) => ({ page, find: async () => (await look([file])).map((one) => ({ ...one, page })) })).slice(first);
+    // it opens over the first page with a name on it, and the rest are looked at while they watch: two photos kept a slow phone seven seconds (24 Dec 2026)
+    const later = (pages ?? []).slice(first).map((file, i) => ({ page: first + i, found: look([file]).then((found) => found.map((one) => ({ ...one, page: first + i })), () => []) }));
     let spots = [];
-    while (later.length && !spots.length) spots = await later.shift().find();
+    while (later.length && !spots.length) spots = await later.shift().found;
     if (!spots.length) return true;
     const sent = pdf ? { ...clip, pages, ...(pages.length > 1 ? { photos: pages.length } : {}) } : clip;   // the PDF itself still, unless something is blacked out on its pages
     try {
