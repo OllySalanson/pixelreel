@@ -555,7 +555,8 @@ describe('the till, as a visitor pays at it', () => {
       assert.equal(daySays(sub.items.data[0].current_period_end * 1000, zone), next, 'the moment Stripe takes it, where they are');
       // each as a page opened anywhere says it, with no zone of its own given: a phone taken abroad, or the family's computer
       const { pay } = await jo.plans();
-      assert.equal(quiet(thanksSays(pay).next), `From ${next}, £1 a month for 3 fresh ones.`);
+      assert.equal(quiet(thanksSays(pay).next), `It is £1 a month. Your 3 last until ${next}.`);
+      assert.deepEqual(thanksSays(pay).days.map((day) => quiet(day.on)), ['Today', next], 'the same two leaves as before they paid');
       assert.equal(paySays(pay, { now }), `Small: 3 more on ${next}, for £1.`);
       assert.ok(last().includes(`The next £1 is on ${next}.`) && last().includes(`Email us by ${back} and`), last());
       for (let i = 0; i < 3; i++) { assert.equal((await jo.make()).status, 200); await written(); }
