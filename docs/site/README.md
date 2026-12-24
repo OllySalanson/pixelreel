@@ -9033,6 +9033,17 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | --- |
 | ![Four pairs of pictures. Before: a saucepan beside a dial, a blue figure under a floating brain, a firefly between a flask and two red balls, and one blue car with a question mark. Now: a kernel of corn cut open and packed with steam over a flame, somebody walking a worn path with a tune going round in their head, two blue balls joined to a ring of orange ones in a bright glow, and a queue of braking cars while the yellow one that started it goes over the hill.](log/v438-drawn-answers.jpg) |
 
+- **The kernel was drawn again** the same day. Cut in half, it was a wedge with a brown edge and something yellow in it: a slice of pizza. It is a plump
+  golden grain now, broad at the top and narrowing to a pale tip, with its front cut away and the round of its shell left to see. A whole one lies beside
+  it in the pan and a cob of corn stands behind, and hot starch is a pale jelly, where it was the yellow of cheese.
+- Being the better of two had not shown that anybody could say what it was. So it was tried on readers who were told nothing, a test of our own and not a
+  survey of visitors: twelve looks at four moments, with no words on them. None of the twelve said a kernel: a slice of bread, a pie, a chicken drumstick.
+  Of the one that is here now, ten of twelve do.
+
+| The kernel as the answer opens, with its parts named, and full of steam: before, then now |
+| --- |
+| ![Three pictures in two columns. Before: a wedge with a brown edge like a crust, blue drops or pale bubbles on it. Now: a golden grain of corn cut open, the same drops or bubbles inside it, a small whole grain on its left and a cob of corn in green leaves on its right](log/v438-a-grain-of-corn.jpg) |
+
 ### Version 439
 
 - **Nine more of the questions kept ready have drawn answers**: toothpaste and orange juice, noise-cancelling, printing money, shaken cola, tickling
@@ -9097,15 +9108,24 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | --- |
 | ![Two pictures each of a phone and a laptop. Before: a chip that says Photo, and under the box, One photo or document for a reel. This one took the place of the first. Now: a chip that says 2 photos, and 2 photos added, read together as pages 1 and 2](log/v442-both-sides.jpg) |
 
-### Version 444
+### Version 443
 
-- **The popcorn answer shows a grain of corn.** Cut in half, the kernel in "Why does popcorn pop?" was a wedge with a brown edge and something yellow in it:
-  a slice of pizza. It is a plump golden grain now, broad at the top and narrowing to a pale tip, with its front cut away and the round of its shell left
-  to see. A whole one lies beside it in the pan and a cob of corn stands behind, so there is no guessing where it is from. Hot starch is a pale jelly, where
-  it was the yellow of cheese. The words, the voice and the length are as they were.
-- Tried on readers who were told nothing, a test of our own and not a survey of visitors: twelve looks at four moments with no words on them. As it was,
-  none of the twelve said a kernel: a slice of bread, a pie, a chicken drumstick. Now ten of twelve do.
+- **The big words are the box.** "Ask anything." now stands in the line to write in, as large as it was over it, and "Watch the answer" is the key. So
+  what somebody types is the page's big words: "Why do cats purr?" Before, the page said it twice, in big words and then in a small box called Make a
+  reel with a pale key, and after five seconds 10 fresh readers in 16 knew what to press. Now it is 15 in 16, and all 16 can say what the page is for
+  and find where to type, where a paper letter goes, what it costs and how to see it work first.
+- **Today's page was in every choice.** Eight fresh readers of eight chose this on a phone, and seven of eight on a laptop. A first go lost on a laptop, five to
+  three: its key hung under the box, as large as a heading, so it looked like a picture and not a key, and nothing said what the page does. So on a computer
+  that is said first, over the box, with "a short cartoon" marked in gold, and the key is in the box's own row. On a phone the box comes first and it is said
+  under the key. Reelie's letter goes under all that on a phone: over the box, all eight said it had lost them.
+- **What is typed steps down as it grows** (`fitIn` in `site/js/notes.js`): as large as the big words, then smaller three times, all in the room they had, so
+  nothing moves; then an ordinary line that grows as before. The things to try keep their room, so the hills no longer jump 165 pixels up the page at the first letter.
+- **What may go in is said in words**, "Type a question, paste a link, or add a photo of a letter", as five fresh readers in six, asked to show it a paper letter, had not been sure.
+  On a phone the paperclip is a camera. The voice key says "Read by Imogen" beside the other two, where a name alone made people ask who that was.
+- **Where it cannot be so it is as it was**: somebody signed in, a browser with no scripts, one too old for nested styles, and a page where no reels are
+  made. For a screen reader the line is called "Ask anything" and the page keeps its name.
+- The reel on How it works says "press the gold button", as the key's words are not the same for somebody signed in.
 
-| The kernel as the answer opens, with its parts named, and full of steam: before, then now |
+| The first screen on a laptop and a phone: before, now, and once something is typed |
 | --- |
-| ![Three pictures in two columns. Before: a wedge with a brown edge like a crust, blue drops or pale bubbles on it. Now: a golden grain of corn cut open, the same drops or bubbles inside it, a small whole grain on its left and a cob of corn in green leaves on its right](log/v444-a-grain-of-corn.jpg) |
+| ![Three rows of a laptop beside a phone. Before: Ask anything, Watch the answer in big words, then a cream card called Make a reel with a thin line and a pale Make it. Now: what Pixel Reel does, then a white box with Ask anything in big grey letters, a camera or a paperclip, a microphone, Read by Imogen, and a wide gold key, Watch the answer. Then the same box with Why do cats purr? in its place, large and dark](log/v443-the-words-are-the-box.jpg) |

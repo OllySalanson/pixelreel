@@ -34,6 +34,11 @@ export function grownTo(tall, { lineHeight, paddingTop, paddingBottom, borderTop
   return Math.min(lines, MOST_LINES) * line + under + edges;
 }
 
+/** How large what is typed may be, beside the big words whose place it takes. */
+const FITS = [1, 0.8, 0.64, 0.5];
+/** The largest of them at which it stands in `room` pixels, `tallAt` a size being how tall it is; null when it does at none. */
+export const fitIn = (room, tallAt) => FITS.find((fit) => tallAt(fit) <= room) ?? null;
+
 /** What is kept in reel `id`'s box: a list of strings (a link first, if one was given, then the words). Nothing kept, or nowhere to keep it, is an empty list. */
 export const readNotes = (storage, id) => wordsAt(storage, keyOf(id)).slice(0, NOTES_MAX);
 
@@ -906,6 +911,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     start.addEventListener('click', () => {
       hint = start.dataset.starter;
       box.placeholder = hintNow();
+      if (big) document.getElementById('mynotes-hint').textContent = hint;   // where it stands under the big words instead
       box.focus();
     });
   }
@@ -957,11 +963,23 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // its words is a border, which does not scroll (site.css). Empty, it is as tall as the words
   // that say what it is for, which take two lines on a small phone with the biggest letters
   // (a browser does not count those words, so they are put in to be measured).
+  // Where the page's big words are the line itself (site.css), what is typed is as large as they were, then smaller a step at a
+  // time (FITS), as long as it stands in the room they had: so nothing under it moves for a question. Longer than that, it is an
+  // ordinary line, which grows as any other does.
+  const big = document.getElementById('mynotes-big');
   function grow() {
-    const empty = !box.value;
+    const empty = !box.value, room = big?.offsetHeight || 0;   // 0 where they are over the box instead, and with a photo or a link, when it is an ordinary line
+    box.classList.toggle('is-long', !room);
+    if (room) {
+      const at = getComputedStyle(box), edges = parseFloat(at.borderTopWidth) + parseFloat(at.borderBottomWidth);
+      box.style.height = '0';
+      if (empty) box.style.removeProperty('--fit');
+      if (empty || fitIn(room, (fit) => { box.style.setProperty('--fit', fit); return box.scrollHeight + edges; })) { box.style.height = `${room}px`; return; }
+      box.classList.add('is-long');
+    }
     if (empty) box.value = box.placeholder;
     box.style.height = 'auto';
-    box.style.height = `${grownTo(box.scrollHeight, getComputedStyle(box))}px`;
+    box.style.height = `${Math.max(room, grownTo(box.scrollHeight, getComputedStyle(box)))}px`;
     if (empty) box.value = '';
   }
   // writing at the end of its words, it is at its end: a browser brings only the caret into sight, which is shorter than
