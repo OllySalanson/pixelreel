@@ -382,6 +382,20 @@ export function whereOf(headers = {}) {
 const LOGO = /\b(?:use|put|add|include|show|insert|place|feature|with|want|like|end\s+(?:it\s+)?(?:on|with))\b[^.?!\n]{0,40}?\b(?:(?:my|our|this|their)\s+(?:[\w'&-]+\s+){0,3}|the\s+(?:attached\s+)?)logos?\b|\b(?:my|our)\s+(?:[\w'&-]+\s+){0,3}logos?\s+(?:at|in|on)\b/i;
 const ASKS_ABOUT = /^\W*(?:why|how|what|who|when|where|which|is|are|was|does|do|did|should)\b|\bhow\s+to\b/i;
 
+/** "Logo at the end please", set apart from what was asked; and a title that only sounds as if it asks, "What our cafe sells with our logo". */
+const LOGO_THERE = /^\W*(?:and\s+|with\s+)?(?:an?\s+|the\s+)?logos?\s+at\s+the\s+(?:end|start|beginning|top|bottom)\b/i;
+const TITLED = /^\W*(?:what|how|why|who|where|when)\s+(?:my|our|we|you)\b.*\bwith\s+(?:my|our|the)\s+(?:[\w'&-]+\s+){0,3}logos?(?:\s+(?:at|on|in)\s+(?:it|the\s+\w+))?[\s,]*(?:please\b)?[\s.!?)]*$/i;
+
+/**
+ * Whether a sentence of what was typed asks for a logo in the reel. Of one that asks something, only what is set apart from the question can: "What our cafe
+ * sells, with our logo" was taken to ask about a logo, and nobody was told that it was left out (24 Dec 2026). Never where the question is about one.
+ */
+function wantsLogo(words) {
+  if (!ASKS_ABOUT.test(words)) return LOGO.test(words) || LOGO_THERE.test(words);
+  const parts = words.split(/[,;:(]|\s[-\u2013\u2014]\s/), at = parts.findIndex((part) => /\blogos?\b/i.test(part));
+  return at > 0 ? !ASKS_ABOUT.test(parts[at]) && (LOGO.test(parts[at]) || LOGO_THERE.test(parts[at])) : TITLED.test(words);
+}
+
 /**
  * What the notes of `source` ask for that no reel can do yet, for its page to say to whoever made it: 'logo', their own logo in it,
  * or null. A picture is read and never shown, so a shop's reel came back with no logo and no word of it, and its owner pressed again,
@@ -389,7 +403,7 @@ const ASKS_ABOUT = /^\W*(?:why|how|what|who|when|where|which|is|are|was|does|do|
  */
 export function cannotDo(source) {
   const asked = (source.notes ?? []).filter((note) => fewWords(note)).flatMap((note) => note.split(/(?<=[.?!])\s+|\n/));
-  return asked.some((words) => LOGO.test(words) && !ASKS_ABOUT.test(words)) ? 'logo' : null;
+  return asked.some(wantsLogo) ? 'logo' : null;
 }
 
 /** True if what a visitor gave is one note and nothing else, to be read in English: all that a kept reel can answer (saved.mjs). */
