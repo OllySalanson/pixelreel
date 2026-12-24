@@ -87,13 +87,30 @@ describe('a lasting page', () => {
       assert.equal(unescaped(frames[i].match(/alt="([^"]+)"/)[1]), caption);
       assert.ok(frames[i].includes(`src="/watch/${NAME}/${i + 1}.png"`));
     });
-    assert.match(frames.at(-1), /href="\/#make"><span>What about you\?<\/span>/);
+    assert.match(frames.at(-1), /href="\/#make"><span>What have you always wondered\?<\/span>/);
   });
 
   it('is one sheet of a comic on paper, called by its question, with a line to write another on and the way back to it', () => {
     assert.match(html, /<h2 id="strip-title"><span class="on-screen">Or read it\.<\/span><span class="on-paper">Why does popcorn pop\?<\/span><\/h2>/);
     assert.match(html, /<button class="btn btn-paper" type="button" id="strip-print">Print it<\/button>/);
-    assert.match(html, /<div class="on-paper strip-paper"><p>What about you\?<\/p><p class="strip-line"><\/p>[\s\S]*?<svg/);
+    assert.match(html, /<div class="on-paper strip-paper"><p>In your own words: why does popcorn pop\?<\/p><p class="strip-line"><\/p>[\s\S]*?<p>What would you ask next\?<\/p><p class="strip-line"><\/p>[\s\S]*?<svg/);
+  });
+
+  it('has the answer itself in writing under the question, before anybody presses Play', () => {
+    // eight in eight who had searched for a question wanted a sentence, and met "Sound will start." and a film (24 Dec 2026)
+    const first = lastingOf('why-does-popcorn-pop').scenes[0].say;
+    assert.ok(html.includes(`<div class="reel-words" aria-hidden="true"><p class="on">${first}</p>`), 'before any script');
+    assert.equal(lastingReel('why-does-popcorn-pop').intro, first, 'and as the player has it');
+  });
+
+  it('says where its facts can be looked up, on the page and on paper', () => {
+    const flamingos = lastingPage('why-do-flamingos-stand-on-one-leg', 'https://reels.example');
+    assert.match(flamingos, /<p class="strip-from">See for yourself: <a href="https:\/\/[^"]+">[^<]+<\/a>; <a href="https:\/\/[^"]+">[^<]+<\/a>\.<\/p>/);
+    for (const name of LASTING) assert.ok([1, 2].includes(lastingOf(name).from.length), name);
+    for (const name of LASTING) for (const { name: who, url } of lastingOf(name).from) {
+      assert.match(url, /^https:\/\/[a-z0-9.-]+\.[a-z]+\/\S*$/, `${name}: ${url}`);
+      assert.ok(who.length > 2 && who.length < 70 && !/https?:|www\./.test(who), `${name}: ${who}, as a person would say it`);
+    }
   });
 
   it('has over each still what the player writes there by the end of its line, as letters: the still itself has none', () => {

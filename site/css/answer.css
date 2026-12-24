@@ -32,6 +32,8 @@
 /* printed, it is a page of a comic on one sheet: the question over it, three to a row, and room in the last for whoever reads it to write their own */
 .strip-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; margin-bottom: 1.25rem; }
 .strip-head h2 { margin: 0; }
+/* where its facts come from: five strangers in eight said that it told nobody was the worst thing on the page */
+.strip-from { margin: 1rem 0 0; font-size: 1.0625rem; }
 html:not([data-scripts]) #strip-print { display: none; }
 @media (max-width: 40rem) { #strip-print { display: none; } }   /* on a phone it was a key as wide as the page between somebody and the comic */
 @media print {
@@ -40,14 +42,18 @@ html:not([data-scripts]) #strip-print { display: none; }
   .strip-head { margin-bottom: 0.75rem; }
   .strip { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .strip > li:nth-child(n) { grid-column: auto; border-width: 2px; background: none; break-inside: avoid; }
-  .strip > .strip-yours:nth-child(n) { grid-column-end: span 2; }
-  .strip > .strip-yours:nth-child(7) { grid-column-end: span 3; }
+  /* the empty one takes whatever is left of its row, or a row of its own */
+  .strip > li.strip-yours:last-child:nth-child(3n + 1) { grid-column: span 3; }
+  .strip > li.strip-yours:last-child:nth-child(3n + 2) { grid-column: span 2; }
+  .strip > li.strip-yours:last-child:nth-child(3n) { grid-column: auto; }
   .strip-shows { border-width: 2px; }
   .strip p { padding: 0.5rem 0.6rem 0.6rem; font-size: 1.0625rem; line-height: 1.35; }
   .strip > li > .strip-paper { display: grid; flex: 1; grid-template-columns: minmax(0, 1fr) auto; align-content: space-between; gap: 0.5rem 1rem; padding: 0.75rem; }
   .strip-paper p { padding: 0; }
-  .strip-paper p:first-child { grid-column: 1 / -1; font: 2rem/1 var(--pixel); }
-  .strip-paper .strip-line { grid-column: 1 / -1; height: 3rem; border-bottom: 2px solid #000; }
+  .strip-paper p:not(.strip-scan) { grid-column: 1 / -1; font-weight: 700; }
+  .strip-paper .strip-line { height: 2.1rem; border-bottom: 1px solid #000; }
+  .strip-who { flex: 0 1 16rem; margin: 0; border-bottom: 1px solid #000; font-size: 1.0625rem; }
+  .strip-from { margin-top: 0.6rem; font-size: 0.9375rem; }
   .strip-paper svg { width: 5.5rem; height: auto; order: 1; }
   .strip-paper .strip-scan { align-self: end; }
 }

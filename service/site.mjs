@@ -1579,8 +1579,8 @@ export function watchPage(name, baseUrl, { listed = false, here = false, countin
  * empty, for whoever is reading, and more of the questions. `lasts` is how many seconds each question's reel is (Saved.lengths).
  */
 export function lastingPage(name, baseUrl, { listed = false, counting = null, door = null, lasts = null } = {}) {
-  const { question, scenes } = lastingOf(name), pictures = lastingReel(name).scenes.map(({ picture }) => picture), seconds = lasts?.get(question) ?? null, says = scenes[0].say;
-  const player = playerHtml(name, { reel: { title: question, scenes } })
+  const { question, scenes, from } = lastingOf(name), pictures = lastingReel(name).scenes.map(({ picture }) => picture), seconds = lasts?.get(question) ?? null, says = scenes[0].say;
+  const player = playerHtml(name, { reel: { title: question, intro: says, scenes } })
     .replace('<canvas', `<img class="reel-still" src="/watch/${name}/1.png" width="856" height="488" alt="" fetchpriority="high"><canvas`)
     .replace(`<p class="reel-title">${escapeHtml(question)}</p>`, `<h1 class="reel-title" id="watch-title">${escapeHtml(question)}</h1>`);
   return sitePage('answer', baseUrl, {
@@ -1598,6 +1598,8 @@ export function lastingPage(name, baseUrl, { listed = false, counting = null, do
       here: 'on',
       reeltitle: escapeHtml(question), theplayer: player, long: seconds ? `A ${seconds}-second cartoon` : 'A short cartoon',
       strip: scenes.map(({ caption, say }, i) => `<li><div class="strip-shows"><img src="/watch/${name}/${i + 1}.png" width="856" height="488" loading="lazy" decoding="async" alt="${escapeHtml(caption)}">${overStill(pictures[i])}</div><p>${escapeHtml(say)}</p></li>`).join('\n      '),
+      asks: escapeHtml(question[0].toLowerCase() + question.slice(1)),
+      from: from.length ? `<p class="strip-from">See for yourself: ${from.map(({ name: who, url }) => `<a href="${escapeHtml(url)}">${escapeHtml(who)}</a>`).join('; ')}.</p>` : '',
       others: moreAsked(question, { lasts })
     }
   });

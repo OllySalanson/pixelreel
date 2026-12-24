@@ -49,7 +49,7 @@ export const onWall = () => fullWall(DRAWN).asked.length;
 /** How long a reel is, as its picture says it: a play arrow (examples.css) and "0:41". Nothing where none is ready to be played at a press. */
 const lastsHtml = (seconds) => (seconds > 0 ? `<time class="asked-lasts" datetime="PT${seconds}S">${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}</time>` : '');
 
-/** The empty frame stands after this many of them, on the first screen of a laptop and of a phone. */
+/** The empty frame stands after this many of them, on the first screen of a laptop; on a phone, after a dozen (examples.css). */
 const YOURS_AFTER = 3;
 
 /** One question on a wall: its still, how long its reel is, and its words. It leads to its lasting page (lasting.mjs), where it has one. */

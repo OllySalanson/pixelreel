@@ -28,14 +28,16 @@ description: A question somebody asked, answered in a short cartoon.
   <div class="wrap">
     <div class="strip-head">
       <h2 id="strip-title"><span class="on-screen">Or read it.</span><span class="on-paper">{{reeltitle}}</span></h2>
+      <p class="on-paper strip-who">Name</p>
       <button class="btn btn-paper" type="button" id="strip-print">Print it</button>
     </div>
     <ol class="strip">
       {{strip}}
-      <li class="strip-yours"><a href="/#make"><span>What about you?</span><strong class="btn btn-gold">Ask your own</strong></a>
-        <!-- on paper this frame is as wide as there is room for, with a line to write on, and the way back to the cartoon and its voice -->
-        <div class="on-paper strip-paper"><p>What about you?</p><p class="strip-line"></p>{{scanthis}}<p class="strip-scan">Point a phone's camera here to watch it.</p></div></li>
+      <li class="strip-yours"><a href="/#make"><span>What have you always wondered?</span><strong class="btn btn-gold">Ask your own</strong></a>
+        <!-- on paper this frame is as wide as there is room for, with two lines for a class to write on, and the way back to the cartoon and its voice -->
+        <div class="on-paper strip-paper"><p>In your own words: {{asks}}</p><p class="strip-line"></p><p class="strip-line"></p><p>What would you ask next?</p><p class="strip-line"></p>{{scanthis}}<p class="strip-scan">Point a phone's camera here to watch it.</p></div></li>
     </ol>
+    {{from}}
   </div>
 </section>
 
