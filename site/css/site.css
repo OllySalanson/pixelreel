@@ -1528,6 +1528,10 @@ html:not([data-made]) .watch-foot > .row > button[data-website] { display: none 
 /* what comes under a reel once it is made, on the page of one still being made: there, out of sight, keeping its room until
    it comes (reelFoot in service/site.mjs, watch.js, kept.js), so nothing under it moves when it does (round 126, Priya) */
 .watch-foot [data-coming], #watch-again[data-coming] { visibility: hidden; }   /* and the remakes, under the box beside it */
+/* a reel that showed who to ring is on no list until its maker says so: one quiet line, with its key, in the place of Save to Your reels (AWAY, mine.js) */
+.watch-away:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+.watch-away > span { flex: 0 1 auto; min-width: 0; }
+.watch-in[data-away] #watch-keep { display: none; }
 /* a reel made from the notes left on another: the way back to that one, over the player */
 .watch-before { max-width: none; margin: 0 0 0.75rem calc(var(--u) * 2); font-weight: 700; color: inherit; }
 /* what a reel is, over its player on its own page, for whoever was sent its link and knows nothing else (round P8 on a

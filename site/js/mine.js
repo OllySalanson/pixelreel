@@ -13,6 +13,9 @@ import { createKit, H, W } from '../../src/kit.js';
 
 export { unreached };
 
+/** Claude's words for a question that is nobody's trouble (isFine in service/moment.mjs): one to wonder at, and one about somebody's own day. */
+export const FINE = ['ordinary', 'everyday'];
+
 /** Where the list is kept, in the browser's own storage. */
 export const MINE = 'pixelreel-mine';
 
@@ -51,7 +54,7 @@ export const foundWords = (found) => (found === 0 ? 'None of your reels is calle
 const isId = (id) => typeof id === 'string' && /^[A-Za-z0-9_-]{22}$/.test(id);
 const words = (value, most) => (typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, most) : '');
 
-/** One reel of the list, tidied, or null if it is not one: { id, title, name, key, made, seen }. `seen` is when it was last opened, and `named`, for one its maker has named, when they last did. */
+/** One reel of the list, tidied, or null if it is not one: { id, title, name, key, made, seen }. `seen` is when it was last opened, `named`, for one its maker has named, when they last did, and `kept`, for one that showed who to ring and that they asked to keep (keepAway). */
 export function tidyMine(reel) {
   if (!reel || !isId(reel.id)) return null;
   return {
@@ -61,7 +64,8 @@ export function tidyMine(reel) {
     key: typeof reel.key === 'string' ? reel.key.slice(0, 200) : '',
     made: Number.isFinite(reel.made) ? reel.made : 0,
     seen: Number.isFinite(reel.seen) ? reel.seen : 0,
-    ...(Number.isFinite(reel.named) && reel.named > 0 ? { named: reel.named } : {})
+    ...(Number.isFinite(reel.named) && reel.named > 0 ? { named: reel.named } : {}),
+    ...(reel.kept === true ? { kept: true } : {})
   };
 }
 
@@ -164,9 +168,9 @@ export function readWith(storage) {
 export const tidyGone = (gone) => (Array.isArray(gone) ? gone : []).filter((one) => isId(one?.id) && Number.isFinite(one.at)).map(({ id, at }) => ({ id, at }));
 
 /** Notes that `reel` was taken off here, for the account that has it to be told: never earlier than it was last opened, by a clock that is ahead of this one. */
-function goneMine(storage, reel, now) {
+function goneMine(storage, reel, now, { sure = false } = {}) {
   const kept = readWith(storage);
-  if (!kept.ids.includes(reel.id)) return;
+  if (!kept.ids.includes(reel.id) && !(sure && kept.of)) return;
   try {
     storage.setItem(MINE_WITH, JSON.stringify({ ...kept, ids: kept.ids.filter((id) => id !== reel.id), gone: [...kept.gone, { id: reel.id, at: Math.max(now, reel.made, reel.seen) }] }));
   } catch { /* it comes back from the account, to be taken off again */ }
@@ -180,6 +184,47 @@ export function forgetMine(storage, id, now = Date.now()) {
     goneMine(storage, before.find((reel) => reel.id === id), now);
   }
   return reels;
+}
+
+/**
+ * Where the reels made here that showed who to ring are kept, by their id and their key alone: on no list, here or with an account. A child asked
+ * about their uncle on the family's tablet, and whoever opened Pixel Reel there next saw it by its name, made by you (24 Dec 2026). The key is
+ * kept, so whoever made it may still delete it on its own page, or have it on their list (keepAway).
+ */
+export const AWAY = 'pixelreel-mine-away';
+const readAway = (storage) => {
+  try { return JSON.parse(storage.getItem(AWAY) ?? '[]').filter((reel) => isId(reel?.id) && typeof reel.key === 'string' && reel.key).map(({ id, key, made }) => tidyMine({ id, key, made })); } catch { return []; }
+};
+const writeAway = (storage, reels) => { try { storage.setItem(AWAY, JSON.stringify(reels.map(({ id, key, made }) => ({ id, key, made })))); } catch { /* nowhere to keep it: it is on no list either */ } };
+
+/** Reel `id` as it was made here, with its key, on a list or on none (AWAY), or null for one somebody was sent. */
+export const madeHere = (storage, id) => readMine(storage).find((reel) => reel.id === id && reel.key) ?? readAway(storage).find((reel) => reel.id === id) ?? null;
+
+/** Takes reel `id`, which showed who to ring, off every list, unless whoever made it has asked to keep it. Says whether it is on none. */
+export function putAway(storage, id, now = Date.now()) {
+  const reel = readMine(storage).find((one) => one.id === id);
+  if (reel?.kept) return false;
+  if (reel?.key) writeAway(storage, [reel, ...readAway(storage).filter((one) => one.id !== id)]);
+  if (reel) {
+    writeMine(storage, readMine(storage).filter((one) => one.id !== id));
+    goneMine(storage, reel, now, { sure: true });
+  }
+  return true;
+}
+
+/** Notes a reel just begun ({ id, title, key }) whose words plainly are somebody's own trouble: never on a list, not even for a moment. */
+export function awayMine(storage, reel, now = Date.now()) {
+  const added = tidyMine({ ...reel, made: now });
+  if (added?.key) writeAway(storage, [added, ...readAway(storage).filter((one) => one.id !== added.id)]);
+}
+
+/** Puts reel `id`, on no list till now, on the list called `title`, as whoever made it asked. Says whether it is there. */
+export function keepAway(storage, { id, title }, now = Date.now()) {
+  const reel = readAway(storage).find((one) => one.id === id);
+  if (!reel) return false;
+  const kept = rememberMine(storage, { id, title, key: reel.key, kept: true }, now).some((one) => one.id === id) && readMine(storage).some((one) => one.id === id);
+  if (kept) writeAway(storage, readAway(storage).filter((one) => one.id !== id));
+  return kept;
 }
 
 /** What a reel made on this website is called while Claude writes it, before it has a title of its own (the service's too). */
@@ -197,9 +242,11 @@ export async function freshTitles(storage, { get = fetch, now = Date.now() } = {
   let changed = false;
   for (const reel of readMine(storage, now).filter((each) => each.title === WRITING_TITLE && !each.name)) {
     try {
-      const res = await get(`/r/${reel.id}/play.json`);
+      const res = await get(`/r/${reel.id}/play.json`, { headers: reel.key ? { 'x-reel-key': reel.key } : {} });
       if (!res.ok) continue;
-      const { title } = await res.json();
+      const { title, moment } = await res.json();
+      // its page was closed before Claude had said that it is somebody's own trouble: it is on no list, and never named here
+      if (moment && !FINE.includes(moment) && putAway(storage, reel.id, now)) { changed = true; continue; }
       if (typeof title === 'string' && title.trim() && title !== WRITING_TITLE) { updateMine(storage, reel.id, { title }, now); changed = true; }
     } catch { /* not online, or the service is busy: it is asked again next time */ }
   }
@@ -212,7 +259,7 @@ export async function freshTitles(storage, { get = fetch, now = Date.now() } = {
  * they were sent. The service tells what was typed for a reel, and which reel it was made from, only where it is right (server.mjs).
  */
 export function keyHeaders(id, storage = mineStorage()) {
-  const { key } = readMine(storage).find((reel) => reel.id === id && reel.key) ?? {};
+  const { key } = madeHere(storage, id) ?? {};
   return key ? { 'x-reel-key': key } : {};
 }
 
@@ -249,6 +296,7 @@ export async function deleteMine(storage, reel, { ask = fetch } = {}) {
   }
   if (status !== 200 && status !== 404) return 'failed';
   forgetMine(storage, reel.id);
+  writeAway(storage, readAway(storage).filter((one) => one.id !== reel.id));
   return status === 200 ? 'deleted' : 'gone';
 }
 
