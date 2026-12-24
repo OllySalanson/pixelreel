@@ -43,7 +43,7 @@ describe('the libraries the service uses', () => {
     const events = [{ type: 'message_start', message }, { type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } }, { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: 'Hello' } }, { type: 'content_block_stop', index: 0 }, { type: 'message_delta', delta: { stop_reason: 'end_turn' }, usage }, { type: 'message_stop' }];
     const api = createServer(async (req, res) => {
       const body = JSON.parse(await new Response(Readable.toWeb(req)).text());
-      asked.push([req.url, req.headers['x-api-key'], Boolean(body.stream)]);
+      asked.push([req.url, req.headers.authorization, Boolean(body.stream)]);
       if (body.stream) res.writeHead(200, { 'content-type': 'text/event-stream' }).end(events.map((event) => `event: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`).join(''));
       else res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ ...message, content: [{ type: 'text', text: 'Hello' }], stop_reason: 'end_turn' }));
     });
@@ -52,7 +52,7 @@ describe('the libraries the service uses', () => {
       const client = claudeClient({ apiKey: 'stand-in', baseURL: `http://127.0.0.1:${api.address().port}`, maxRetries: 0 }), request = { model: 'claude-haiku-5-5', max_tokens: 9, messages: [{ role: 'user', content: 'Hello?' }] };
       assert.equal((await client.messages.create(request)).content[0].text, 'Hello');
       assert.equal((await client.messages.stream(request).finalMessage()).content[0].text, 'Hello');
-      assert.deepEqual(asked, [['/v1/messages', 'stand-in', false], ['/v1/messages', 'stand-in', true]]);
+      assert.deepEqual(asked, [['/v1/messages', 'Bearer stand-in', false], ['/v1/messages', 'Bearer stand-in', true]]);
     } finally { api.closeAllConnections(); api.close(); }
   });
 

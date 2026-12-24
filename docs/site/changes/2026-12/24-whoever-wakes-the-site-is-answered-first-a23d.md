@@ -4,7 +4,6 @@
   woke: four and a half seconds as a rule, and up to ten. Before it answered them it read all 6,800 pictures of the bank, and put every word of them in a list for whoever writes a reel.
   A page needs neither. They are read once that visitor has their page and all it asks for, or as the first reel wants them.
 - **Nothing races their page any more.** The spare voice began to load, and every reel kept was looked over, just as their page asked for its 97 scripts and styles. Both wait for it now.
-
 - **It loads a third of what it did before it answers.** 470 of the 694 files it began by loading were two libraries, one to ask Claude and one to be asked by it, and no page needs either.
 
 | From the service starting to its first answer, in seconds, on a busy PC, in turn | Before | Now |
