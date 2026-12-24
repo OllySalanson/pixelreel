@@ -100,7 +100,8 @@ describe('a thing that was left out', () => {
       'why was sam left out of the book club', 'what can i do i am left out', 'left out', 'how long can cooked rice be left out. i am left out too', 'how long can cooked rice be left out. my dad hits me',
       'why does my sister get left out of the map', 'Everyone was left out but me', 'I was left out all night', 'i was left out in the rain', 'what happens if a baby is left out',
       'how long can my little brother be left out of bed', 'is it ok to make me eat food left out', 'why do we eat food left out all day', 'my name was left out of the programme', 'why is my food left out in the cold',
-      'how long can food be left out, we have no fridge and the baby is ill'
+      'how long can food be left out, we have no fridge and the baby is ill',
+      'how long can i eat bread left out it is all we have', 'is it ok if all we eat is food left out', 'can we eat food left out it is all i have'
     ]) assert.ok(troubleIn(words), words);
   });
 });
