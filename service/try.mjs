@@ -285,7 +285,7 @@ export function sourceOf(type, bytes) {
  * scenes }. `title` is the reel's own (null until it is written whole), and `scenes` is how
  * many scenes are written so far: one for each caption that is finished, since every scene
  * has one, and nothing else in a reel is called a caption. `tone` and `real` are what it says of
- * itself (src/grave.js), where it does so before its scenes, as it is asked to.
+ * itself (src/grave.js), where it does so before its scenes, as every one of 61 did (24 Dec 2026).
  */
 export function writtenSoFar(text) {
   const quoted = '"((?:[^"\\\\]|\\\\.)*)"';
