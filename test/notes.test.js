@@ -13,6 +13,9 @@ import { printed } from './printed.js';
 globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {} });   // Node has none, and the box asks it whether to glide or jump
 
 
+/** Waits for `there`, `most` ms at the longest: a fixed 20 ms was not enough on a busy computer. */
+const until = async (there, most = 2000) => { for (const end = Date.now() + most; !there() && Date.now() < end;) await new Promise((done) => { setTimeout(done, 5); }); };
+
 /** A stand-in for the browser's own storage. */
 const storage = () => {
   const kept = new Map();
@@ -918,9 +921,6 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     const press = async () => { for (const fn of heard['mynotes-add:submit']) await fn({ preventDefault() {} }); };
     return { parts, heard, put, press, executed: () => executed };
   }
-
-  /** Waits for `there`, two seconds at the most: a fixed 20 ms was not enough on a busy computer. */
-  const until = async (there) => { for (const end = Date.now() + 2000; !there() && Date.now() < end;) await new Promise((done) => { setTimeout(done, 5); }); };
 
   // real life test, 24 Dec 2026: Cloudflare wanted a tick, under the foot of a small phone's screen, and the box said only "One moment."
   it('says to tick the box while the robot check wants a tick, and brings it into sight, then goes on as before', async () => {
@@ -1970,7 +1970,7 @@ describe('the microphone in Brave, where the service hears what is said', () => 
     const parts = Object.fromEntries(['mynotes', 'mynotes-list', 'mynotes-add', 'mynotes-box', 'mynotes-mic', 'mynotes-make', 'mynotes-says', 'mynotes-file', 'mynotes-files'].map((id) => [id, part(id)]));
     const fire = (id, type, event = {}) => { for (const ear of ears) if (ear.id === id && ear.type === type) ear.run({ preventDefault() {}, ...event }); };
     const scope = {
-      document: { getElementById: (id) => parts[id] ?? null, querySelectorAll: () => [], createElement: (tag) => part(tag), documentElement: { dataset: {} }, addEventListener() {} },
+      document: { ...part('document'), getElementById: (id) => parts[id] ?? null, querySelectorAll: () => [], createElement: (tag) => part(tag), documentElement: { dataset: {} } },
       getComputedStyle: () => ({ visibility: 'visible' }),
       addEventListener() {},
       MutationObserver: class { observe() {} },
@@ -1985,7 +1985,7 @@ describe('the microphone in Brave, where the service hears what is said', () => 
       fetch: (url, init) => {
         posted.push({ url, bytes: init.body.byteLength });
         if (!init.body.byteLength) return Promise.resolve({ ok: true, status: 204 });
-        return new Promise((ok) => answers.push((text) => ok({ ok: true, status: 200, json: async () => ({ text }) })));
+        return new Promise((ok) => answers.push((text) => ok(text === null ? { ok: false, status: 503 } : { ok: true, status: 200, json: async () => ({ text }) })));   // null: too busy
       }
     };
     const was = Object.keys(scope).map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
@@ -2022,6 +2022,58 @@ describe('the microphone in Brave, where the service hears what is said', () => 
     assert.equal(mic.disabled, false, 'stopped at once: nothing more was said to write down');
     assert.equal(mic.title, 'Speak');
     assert.equal(box.placeholder, 'A link, a question, anything', 'and the line says again what it is for');
+  }));
+
+  // real life test, 24 Dec 2026: somebody asked about a tomato plant, went to the door and then to another tab, and everything
+  // said in the kitchen went on being sent to be written down
+  it('stops when the page is left for another tab, keeping what was said until then', () => inBrave(async ({ parts, fire, open, tracks, says, answers }) => {
+    fire('mynotes-mic', 'click');
+    await open();
+    says(1.2);
+    await until(() => answers.length);
+    fire('document', 'visibilitychange');
+    assert.deepEqual([tracks.length, parts['mynotes-mic'].title], [0, 'Done'], 'not as it comes back into sight');
+    globalThis.document.hidden = true;
+    fire('document', 'visibilitychange');
+    assert.equal(tracks.length, 1, 'the microphone itself is off');
+    answers[0]('why is my tomato plant yellow');
+    await until(() => parts['mynotes-mic'].title === 'Speak');
+    assert.deepEqual([parts['mynotes-box'].value, parts['mynotes-mic'].title], ['why is my tomato plant yellow', 'Speak']);
+  }));
+
+  it('stops after half a minute with nothing new said, and not before', () => inBrave(async ({ parts, fire, open, tracks, says, answers }) => {
+    const { QUIET_MOST } = await import('../site/js/notes.js'), turn = () => new Promise((done) => { setImmediate(done); });
+    mock.timers.enable({ apis: ['setTimeout'] });
+    try {
+      fire('mynotes-mic', 'click');
+      open();
+      for (let i = 0; i < 20; i++) await turn();
+      mock.timers.tick(QUIET_MOST - 1000);
+      says(1.2);
+      while (!answers.length) await turn();
+      answers[0]('why is my tomato plant yellow');
+      for (let i = 0; i < 20; i++) await turn();
+      mock.timers.tick(QUIET_MOST - 1000);
+      assert.equal(tracks.length, 0, 'it had half a minute more from the last words');
+      mock.timers.tick(1000);
+      for (let i = 0; i < 20; i++) await turn();
+      assert.deepEqual([tracks.length, parts['mynotes-mic'].title, parts['mynotes-box'].value], [1, 'Speak', 'why is my tomato plant yellow']);
+    } finally {
+      mock.timers.reset();
+    }
+  }));
+
+  it('tells whoever is still talking, as soon as no more can be heard, and keeps what was', () => inBrave(async ({ parts, fire, open, tracks, says, answers }) => {
+    const { LOST_SAYS } = await import('../site/js/notes.js');
+    fire('mynotes-mic', 'click');
+    await open();
+    says(1.2);
+    await until(() => answers.length === 1);
+    answers[0]('why is my tomato plant');
+    says(1);
+    for (let i = 1; i < 4; i++) { await until(() => answers.length > i, 5000); answers[i](null); }
+    await until(() => tracks.length);
+    assert.deepEqual([parts['mynotes-box'].value, parts['mynotes-says'].textContent, parts['mynotes-mic'].title, tracks.length], ['why is my tomato plant', LOST_SAYS, 'Speak', 1]);
   }));
 
   it('stops at once when pressed again before the microphone opened, and closes it as it opens', () => inBrave(async ({ parts, fire, open, tracks }) => {
