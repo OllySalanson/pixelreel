@@ -541,6 +541,7 @@ export class Reels {
     // ready, has failed or is deleted: the front door's money counts them (money.mjs), where it is on. `booked(entry)` is told of each reel
     // made, as its line in the day book has it, and `failed(why, status)` of each that failed ('voice' or 'writing'), for the site's owner (owner.mjs)
     Object.assign(this, { store, record, video, picture, now, maxQueue, languages, narrators, usual: narrators.includes(usual) ? usual : 'peter', pictures, critic, facts, lines, bank, drawer, swapper, matcher, picker, wait, videoAfterVoice, answers, momentOf, atOnce: { ...AT_ONCE, ...atOnce }, playful, spend, ended, booked, failed, log, during });
+    this.settled = () => {};   // told of each reel as it can be watched, or has failed: the front door's too (Door.over)
     this.giveBack = async () => false;   // gives back what a reel was counted against (`counted`, begin()): true once it is. The front door's, where there is one (createService)
     this.wanted = wanted ?? wantedList(store, { now, log });
     this.private = new Set();   // those about somebody's own trouble, of which nothing is said in any list: hushed(), noted()
@@ -1799,7 +1800,7 @@ export class Reels {
 
   /** Deletes a reel now. True if there was one. */
   async remove(id) {
-    if (!isId(id) || this.removed.has(id) || !(await this.store.get(`reels/${id}/status.json`))) return false;
+    if (!isId(id) || !(await this.store.get(`reels/${id}/status.json`)) || this.removed.has(id)) return false;   // looked at last, so that two at once are one
     this.removed.add(id);
     this.writing.delete(id);
     this.beside.delete(id);
@@ -1984,7 +1985,7 @@ export class Reels {
       const status = { ...JSON.parse(bytes), ...changes };
       if (changes.state === 'ready' || changes.state === 'failed') delete status.counted;   // it is theirs to keep, or given back
       await this.save(status);
-      if (changes.state === 'ready' || changes.state === 'failed') this.ended(id);
+      if (changes.state === 'ready' || changes.state === 'failed') { this.ended(id); this.settled(id); }
       if (changes.state === 'failed') this.failed(changes.error === VOICE_FAILED.error ? 'voice' : 'writing', status);
       return status;
     });

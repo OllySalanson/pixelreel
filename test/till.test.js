@@ -11,7 +11,7 @@ import { emailOf, LATE_MS, MailBudget } from '../service/accounts.mjs';
 import { MemoryDb } from '../service/db.mjs';
 import { Door, doorSettings } from '../service/door.mjs';
 import { RateLimit } from '../service/limits.mjs';
-import { Money } from '../service/money.mjs';
+import { HOLD, Money } from '../service/money.mjs';
 import { Reels } from '../service/reels.mjs';
 import { createRobotCheck, TURNSTILE_TEST } from '../service/robot.mjs';
 import { createService } from '../service/server.mjs';
@@ -25,7 +25,7 @@ import { ACCOUNT_FULL_SAYS, offerSays } from '../site/js/door.js';
 import { FULL_SAYS } from '../site/js/given.js';
 import { leftHere } from '../site/js/door.js';
 import { PLAN_WALL } from '../service/member.mjs';
-import { daySays, monthOn, payingSays, paySays, thanksSays, TILL_SAYS } from '../site/js/till.js';
+import { closedSays, daySays, monthOn, NONE_SAYS, payingSays, paySays, thanksSays, TILL_SAYS } from '../site/js/till.js';
 
 const BASE = 'https://reels.example', SECRET = 'a door secret of more than thirty-two letters', DAY = 86_400_000;
 const START = Date.parse('2026-12-18T12:00:00Z');
@@ -626,6 +626,53 @@ describe('the till, as a visitor pays at it', () => {
     assert.equal(sentTo(jo).length, 2);
     assert.match(mails.at(-1).subject, /^Thank you\. You paid £[\d.]+$/);
     assert.match(mails.at(-1).text, /^Thank you\. £[\d.]+ paid\.\n\nBig: \d+ new reels a month\.\n\nThe next £4 is on /);
+  });
+
+  // 24 Dec 2026: the emails for plans bought after about 95 had gone in a day were never sent
+  it('says by email that somebody paid the day after, where the day had no emails left', async () => {
+    while (await door.budget.take('money'));
+    const { jo } = await member();
+    assert.deepEqual(sentTo(jo), []);
+    now += 86_400_000;
+    await jo.plans();   // anybody's visit
+    await settled(); await settled();
+    assert.deepEqual(sentTo(jo), ['Thank you. You paid £1']);
+    assert.match(mails.at(-1).text, /The next £1 is on 18\u00a0January\./);
+    now += 86_400_000;
+    await jo.plans(); await settled();
+    assert.equal(sentTo(jo).length, 1);
+  });
+
+  // Closing is how many people cancel: they were told nothing by email, nor that they could have their money back (24 Dec 2026)
+  it('is ended as its account is closed, which says so by email and on the page, with until when the money can be had back', async () => {
+    const { jo, sub } = await member();
+    const page = () => fetch(`${local}/account/close`, { method: 'POST', headers: { origin: BASE, cookie: door.sessions.cookie(jo.id, 0).split(';')[0] } }).then((res) => res.json());
+    const { ended } = await page();
+    await settled();
+    assert.equal(sub.status, 'canceled');
+    assert.equal(closedSays(ended, now), 'Account closed. Nothing more will be taken, and your email address is deleted. Want your money back? Email help@example.org by 1 January.');
+    assert.deepEqual(sentTo(jo), ['Thank you. You paid £1', 'Your account is closed'], 'and not twice, though Stripe says so too');
+    assert.match(mails.at(-1).text, /Nothing more will be taken\.\n\nWant your money back\? Email us by 1\u00a0January and you get it all\./);
+    assert.doesNotMatch(JSON.stringify([...db.docs]), new RegExp(jo.email), 'and the address is nowhere');
+    const free = await person();
+    await free.close(); await settled();
+    assert.deepEqual(sentTo(free), [], 'nothing to somebody who never paid');
+    const { jo: old } = await member();
+    now += 20 * 86_400_000;
+    await old.close(); await settled();
+    assert.doesNotMatch(mails.at(-1).text, /money back/, 'nor of money that cannot be');
+  });
+
+  it('says before Pay when nobody can have a new reel made just now', async () => {
+    const jo = await person(), none = async () => (await jo.plans()).none;
+    assert.equal(await none(), undefined);
+    door.paused = () => true;
+    assert.equal(await none(), 'paused');
+    door.paused = () => false;
+    money.stop = 5;
+    assert.equal(await none(), 'stop');
+    for (const why of ['stop', 'paused']) assert.ok(NONE_SAYS[why]);
+    assert.equal(await money.hold(HOLD.question).then(({ refused }) => refused), 'stop', 'as the door would');
   });
 
   it('is stopped in one press, keeps the month paid for, says so by email, and can be taken back', async () => {

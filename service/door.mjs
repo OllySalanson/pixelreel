@@ -12,7 +12,7 @@
 //   4. The money (money.mjs): the free pot that reels for people without an account come out of (past it, they too are
 //      asked to make an account), and the day's safety stop in pounds that nothing passes, whoever pays (till.mjs).
 // docs/service.md, "The front door", says what each setting does, and docs/deploy.md how to switch it on.
-import { AccountError, accountIdOf, Accounts, cookieLine, cookiesOf, didYouMean, EMAIL_SAYS, emailOf, mailable, MailBudget, meantBy, noMoreToday, periodOf, Sessions, SignIns } from './accounts.mjs';
+import { AccountError, accountIdOf, Accounts, cookieLine, cookiesOf, didYouMean, EMAIL_SAYS, emailOf, mailable, MailBudget, meantBy, noMoreToday, periodOf, Sessions, SignIns, STOPS_A_DAY } from './accounts.mjs';
 import { readBody } from './body.mjs';
 import { endFor, ENDING_BYTES, Endings } from './ending.mjs';
 import { createGoogle, GOOGLE_UNCHECKED } from './google.mjs';
@@ -163,7 +163,9 @@ export class Door {
     const post = new Post({ accounts: this.accounts, mail, budget, secret: settings.secret, plan: (...who) => this.till?.more(...who) ?? null, owner, during, now, log });
     this.till = till?.(this.accounts, post) ?? null;
     post.letters = createLetters({ baseUrl: this.baseUrl, free: settings.plans.free, seller: this.till?.page.seller ?? null, who: Boolean(this.till?.page.who) });
+    this.making = new Map();   // the reels of each account still being made here, and the email that waits for the last of them (under, over)
     this.post = post;
+    this.paused = () => false;   // whether no reel can be written just now, which the service knows (createService)
     if (owner) owner.post = post;
     this.endings = new Endings({ db, fit, log });   // what members whose plan gives it have at the end of their reels
     this.signIns = new SignIns({ db, secret: settings.secret, now });
@@ -256,11 +258,12 @@ export class Door {
       if (!button) account = await this.who(req).catch((err) => { this.log(`door: an account could not be read, so its visitor is counted as one without: ${err.message}`); return null; });
       const allowance = account ? this.allowanceOf(account) : null;
       if (account && allowance) {
-        const taken = await this.accounts.take(account.id, allowance).catch((err) => { this.log(`door: an account's reels could not be counted, so its visitor is counted as one without: ${err.message}`); return null; });
+        const counting = { ...allowance, at: this.now() };   // when, so that it is given back to the month it was counted in
+        const taken = await this.accounts.take(account.id, counting).catch((err) => { this.log(`door: an account's reels could not be counted, so its visitor is counted as one without: ${err.message}`); return null; });
         if (taken === false) {
           return refuse(429, { error: ACCOUNT_FULL_SAYS[allowance.period], full: true, account: true, back: this.#refilled(allowance) });
         }
-        if (taken) admitted.taken = allowance; else account = null;
+        if (taken) admitted.taken = counting; else account = null;
       }
       if (account) {
         admitted.account = account.id;
@@ -294,13 +297,23 @@ export class Door {
     }
   }
 
+  /** Why nobody can have a new reel made just now, whatever they pay: 'stop' with the day's money spent, 'paused' while none can be written, or null. The step before Pay says it. */
+  async noneNow() {
+    if (this.paused()) return 'paused';
+    return (await this.money?.full(HOLD.question).catch(() => false)) ? 'stop' : null;
+  }
+
   /** The reel `admitted` was let in for is begun, as `id`: the headers to answer with (the device's cookie, with it listed). */
   begun(admitted, id) {
     if (admitted.ticket) this.money.bind(admitted.ticket, id);
     if (!admitted.device) return {};
     const { ids, period } = admitted.device;
-    const list = [periodOf(this.now(), period), ...ids.slice(-40), id].join('.');
-    return { 'set-cookie': cookieLine(MADE_COOKIE, list, { days: period === 'month' ? 32 : 2, secure: this.secure }) };
+    return this.#lists([...ids.slice(-40), id], period);
+  }
+
+  /** The header that has a device's cookie list `ids` as the reels made on it in this `period`. */
+  #lists(ids, period) {
+    return { 'set-cookie': cookieLine(MADE_COOKIE, [periodOf(this.now(), period), ...ids].join('.'), { days: period === 'month' ? 32 : 2, secure: this.secure }) };
   }
 
   /**
@@ -351,8 +364,7 @@ export class Door {
   async giveBack(admitted) {
     if (!admitted) return true;
     const { account, taken, connection } = admitted;
-    admitted.taken = null;
-    admitted.connection = null;
+    Object.assign(admitted, { taken: null, connection: null, back: true });
     if (connection) this.connections.remove(connection);
     if (!taken) return true;
     try {
@@ -369,17 +381,67 @@ export class Door {
    * in this copy of the service or the next. Null where nothing was counted. A connection is only the number it shares with thousands (tally.mjs).
    */
   countedOf({ account, taken, connection }) {
-    if (taken) return { account, taken: { period: taken.period, ...(taken.from ? { from: taken.from } : {}) } };
+    if (taken) return { account, taken: { period: taken.period, at: taken.at, ...(taken.from ? { from: taken.from } : {}) } };
     return connection ? { connection } : null;
   }
 
   /**
-   * The reel `admitted` was let in for is written, asked for from `place`, in time zone `zone` (whereOf): the last of a month's is said by email
-   * (Post.used), and the owner's numbers count it, unless whoever asked is not to be `counted`.
+   * Reel `id` was stopped by whoever asked for it (request `req`), before it was written: gives back what it was `counted` against
+   * (countedOf), as "Stop and change my question" left nobody a reel to ask the changed question with, and said nothing of it (four of four
+   * testers, 24 Dec 2026). { headers, told } to answer with: `told.stopped` is { back } if it was given back, else { back: false, most } where
+   * they have stopped `most` today, each with how many are `left` where that can be said, and `last` as told() says it. Without an account it
+   * stays counted against the connection, which so says how often it can be done; an account's stops are counted (Accounts.stopped).
    */
-  written(admitted, { place = null, zone = null, counted = true } = {}) {
+  async stopped(req, id, counted) {
+    const nothing = { headers: {}, told: {} };
+    if (!counted) return nothing;
+    try {
+      const account = counted.account ? null : await this.who(req);
+      if (counted.account) {
+        const how = await this.accounts.stopped(counted.account, counted.taken);
+        if (!how) return nothing;
+        const now = await this.who(req), allowance = now?.id === counted.account ? this.allowanceOf(now) : null;
+        const left = allowance ? { left: Math.max(0, allowance.most - this.accounts.made(now, allowance)) } : {};
+        return { headers: {}, told: { stopped: how === 'back' ? { back: true, ...left } : { back: false, most: STOPS_A_DAY, ...left } } };
+      }
+      if (!this.settings.without) return nothing;
+      const { most, period } = this.settings.without, { ids, counted: made } = await this.#device(req, period), listed = ids.includes(id);
+      const left = most - made + (listed ? 1 : 0);
+      return {
+        headers: listed ? this.#lists(ids.filter((one) => one !== id), period) : {},
+        told: { stopped: { back: true, ...(account ? {} : { left: Math.max(0, left) }) }, ...(left > 0 ? { last: null } : {}) }
+      };
+    } catch (err) {
+      this.log(`door: a reel that was stopped could not be given back: ${err.message}`);
+      return nothing;
+    }
+  }
+
+  /** Reel `id`, counted against the account `admitted` names, is being made: nobody is told they have made all of a month's until it can be watched, or has failed (over). */
+  under(admitted, id) {
+    if (!admitted?.account || !admitted.taken) return;
+    if (!this.making.has(admitted.account)) this.making.set(admitted.account, { ids: new Set(), due: null });
+    this.making.get(admitted.account).ids.add(id);
+  }
+
+  /** Reel `id` can be watched, has failed, or is deleted: the email that waited for the last of its account's goes, if they are all made still (written). */
+  over(id) {
+    for (const [account, { ids, due }] of this.making) {
+      if (!ids.delete(id) || ids.size) continue;
+      this.making.delete(account);
+      due?.();
+    }
+  }
+
+  /**
+   * The reel `admitted` was let in for, `id`, is written, asked for from `place`, in time zone `zone` (whereOf): the last of a month's is said by
+   * email (Post.used), once none of theirs is still being made (over): sent as one was written, "All 2 made" went to somebody whose
+   * other one then failed, and so had one left (24 Dec 2026). The owner's numbers count it, unless whoever asked is not to be `counted`.
+   */
+  written(admitted, { id = null, place = null, zone = null, counted = true } = {}) {
     if (!admitted?.taken || !admitted.account) return;
-    this.post.used(admitted.account, admitted.taken, place, zone);
+    const { account, taken } = admitted, making = this.making.get(account), say = () => this.post.used(account, taken, place, zone);
+    if (making?.ids.has(id)) making.due = say; else say();
     this.owner?.reeled(this.accounts, admitted.account, { paid: admitted.taken.period === 'paid', counted });
   }
 
@@ -551,12 +613,15 @@ export class Door {
         return;
       }
       if (account && path === '/account/close') {
-        await this.till?.close(account);   // what it pays ends first: if it cannot be, the account stays open, and says so
+        const ended = await this.till?.close(account);   // what it pays ends first: if it cannot be, the account stays open, and says so
         await this.endings.forget(account.id);
         await this.lists.forget(account.id);
         const paid = await this.accounts.close(account.id);
         this.owner?.closed(account.id, paid);
+        if (ended && !account.unchecked) this.post.closed(account, ended);
         this.log('door: an account closed');
+        json(res, 200, { signedIn: false, ...(ended ? { ended } : {}) }, { 'set-cookie': this.sessions.out() });
+        return;
       } else if (account) await this.accounts.signOut(account.id);
       json(res, 200, { signedIn: false }, { 'set-cookie': this.sessions.out() });
       return;
