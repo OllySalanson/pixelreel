@@ -53,8 +53,8 @@ export const nowPlaying = (reel, index, hushed = false) => ({
  */
 export const onItsSide = ({ width, height, mouse = false }) => !mouse && width > height && height <= 500;
 
-/** How long after a full screen is asked to go the page looks for itself whether it has. */
-const SETTLED_MS = 700;
+/** How often the page looks for itself whether a full screen that was asked to go has gone. */
+const LOOKS_MS = 500;
 
 /** Whether the screen itself is on its side, which it says as it is turned, before the page is laid out again; an iPhone before iOS 16.4 has only the window's word for it. */
 const sideways = () => (globalThis.screen?.orientation?.type ? screen.orientation.type.startsWith('landscape') : Math.abs(globalThis.orientation ?? 0) === 90);
@@ -575,10 +575,12 @@ export class ReelPlayer {
    */
   leaveFull() {
     if (document.fullscreenElement === this.root) {
-      if (!this.leaving) {
-        const late = setTimeout(() => this.settle(), SETTLED_MS);
-        this.leaving = document.exitFullscreen().catch(() => {}).then(() => { clearTimeout(late); this.leaving = null; this.settle(); });
-      }
+      this.leaving ??= new Promise((done) => {
+        let left = false;
+        const gone = () => { if (left) return; left = true; clearInterval(looks); this.leaving = null; this.settle(); done(); };
+        const looks = setInterval(() => { if (document.fullscreenElement !== this.root) gone(); }, LOOKS_MS);
+        document.exitFullscreen().catch(() => {}).then(gone);
+      });
       return this.leaving;
     }
     if (this.root.classList.contains('is-filling')) this.filled(false);
@@ -626,8 +628,8 @@ export class ReelPlayer {
   }
 
   /**
-   * Puts right a page that has not been told what the browser did with its full screen: on a phone turned upright, still working hard, the browser had
-   * left it and 3.5 seconds later had not said so, and the film lay over the page with nothing in it (24 Dec 2026).
+   * Puts right a page that has not been told what the browser did with its full screen. On a real Android phone turned upright, five times of five, Chrome
+   * left it between 1.8 and 83 seconds later and never said so, and the film lay over the page with nothing in it (24 Dec 2026).
    */
   settle() {
     const { classList } = this.root, full = document.fullscreenElement === this.root;

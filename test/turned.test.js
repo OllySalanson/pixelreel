@@ -83,6 +83,13 @@ test('a page never told that the browser left its full screen finds it out, as t
     await it.turn('portrait-primary');
     assert.equal(it.full(), '', 'as the leaving ends');
     await it.turn('landscape-primary');
+    page.exitFullscreen = () => { setTimeout(() => { page.fullscreenElement = null; }, 600); return new Promise(() => {}); };   // nor does the leaving ever end
+    await it.turn('portrait-primary');
+    assert.equal(it.full(), 'is-full', 'the browser has it still');
+    await new Promise((on) => { setTimeout(on, 1300); });
+    assert.equal(it.full(), '', 'it had gone when the page looked');
+    assert.equal(it.player.leaving, null);
+    await it.turn('landscape-primary');
     page.fullscreenElement = null;   // left by the browser itself
     it.player.settle();
     assert.equal(it.full(), '', 'as the size of the page changes');
