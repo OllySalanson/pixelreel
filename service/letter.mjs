@@ -11,11 +11,12 @@
 // £2.50" over a gold button was taken for a price. He crossed in the evening, before ten: a crossing costs nothing after that.
 
 /**
- * On a phone, Reelie (`face`) asking for the letter, first of the things to try. The letter itself stood under them all, 745 pixels down
- * where an iPhone shows 660, so nobody saw it; and over the box it lost all eight who read it there. So it waits out of sight, and is put
- * where he asked, once he is pressed, to be eaten (letter.js): one of him, in one place. Shown on a phone alone (letter.css).
+ * On a phone, the letter as the first of the things to try, with an envelope (`envelope`, a picture) where the others have an arrow. The
+ * letter itself stood under them all, 745 pixels down where an iPhone shows 660, so nobody saw it; and over the box it lost all eight who
+ * read it there. So it waits out of sight, and comes where this was once it is pressed, for Reelie to eat (letter.js). Said as a question,
+ * as the rest are: "Feed me Dracula's letter" puzzled seven of eight there, with nothing yet to feed him and nobody to do it to.
  */
-export const letterKeyHtml = (face) => `<button class="munch-ask" id="munch-ask" type="button">${face}<span><span class="sr-only">Reelie says: </span>Feed me <span class="whole">Dracula\u2019s letter</span></span></button>`;
+export const letterKeyHtml = (envelope) => `<button class="mynotes-try-one munch-ask" id="munch-ask" type="button">${envelope}<span>Dracula got a letter. What does it say?</span></button>`;
 
 /** The letter, its button, and what it said, for {{letter}} on the home page: whole with no scripts, where nobody eats it. */
 export const letterHtml = () => `<div class="hero-peek munch" id="munch">

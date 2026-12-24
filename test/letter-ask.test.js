@@ -1,4 +1,4 @@
-// On a phone, Reelie asks for the letter first of the things to try, and a press puts it there to be eaten (site/js/letter.js).
+// On a phone, Count Dracula's letter is the first of the things to try, and a press brings it there to be eaten (site/js/letter.js).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
@@ -7,7 +7,7 @@ import { fakeContext } from './fake-canvas.js';
 
 const css = readFileSync(new URL('../site/css/letter.css', import.meta.url), 'utf8');
 
-/** The page as letter.js sees it: the letter, Reelie asking for it, and whatever it is told to do, in `did`. */
+/** The page as letter.js sees it: the letter, its key among the things to try, and whatever is done to them, in `did`. */
 async function onThePage({ calm = false } = {}) {
   const did = [], frames = [], heard = new Map(), marks = new Set();
   const node = (name) => ({
@@ -36,23 +36,23 @@ async function onThePage({ calm = false } = {}) {
   return { did, holder, press: (name) => heard.get(`${name} click`)(), back: () => { for (const [one, had] of was) { if (had) Object.defineProperty(globalThis, one, had); else delete globalThis[one]; } } };
 }
 
-describe('Reelie asking for the letter on a phone', () => {
-  it('is first of the things to try, over the questions, and says whose letter it is', () => {
+describe('the letter among the things to try, on a phone', () => {
+  it('is first of them, a question as they are, and says whose letter it is', () => {
     const home = sitePage('home', 'https://reels.example', { values: { here: 'on' } });
     const [, between] = /<div class="mynotes-try" id="mynotes-try">[\s\S]*?Easier reading<\/span><\/button>\s*<\/div>([\s\S]*?)<ul class="mynotes-try-list"/.exec(home);
-    assert.match(between, /^\s*<button class="munch-ask" id="munch-ask" type="button"><svg class="px"[\s\S]*?<\/svg><span><span class="sr-only">Reelie says: <\/span>Feed me <span class="whole">Dracula\u2019s letter<\/span><\/span><\/button>\s*$/);
+    assert.match(between, /^\s*<button class="mynotes-try-one munch-ask" id="munch-ask" type="button"><svg class="px"[^>]*aria-hidden="true"[\s\S]*?<\/svg><span>Dracula got a letter\. What does it say\?<\/span><\/button>\s*$/);
     assert.equal(home.split('id="munch-ask"').length, 2);
   });
 
-  it('is on a phone alone, where the letter itself waits out of sight, so there is one of him', () => {
-    assert.match(css, /\n\.munch-ask \{ display: none; \}/);
+  it('is on a phone alone, where the letter itself waits out of sight', () => {
+    assert.match(css, /\n\.mynotes-try-one\.munch-ask \{ display: none; \}/);
     const phone = css.split('@container hero not (min-width: 34rem) {\n')[1].split('\n}')[0];
     assert.match(phone, /> \.mynotes:not\(\[data-closed\]\) ~ \.munch \{ display: none; \}/);
     assert.match(phone, /> \.mynotes:not\(\[data-closed\]\) \.munch-ask \{ display: flex;/);
     assert.equal(phone.split(':root[data-scripts]:not([data-account="in"]) #make[data-here="on"]').length, 3, 'neither with no scripts, nor signed in, nor where no reels are made');
   });
 
-  it('pressed, has the letter come to him there, with the keyboard on it, and eats it', async () => {
+  it('pressed, has the letter come there in its place, with the keyboard on it, to be eaten at once', async () => {
     const page = await onThePage();
     try {
       page.press('ask');

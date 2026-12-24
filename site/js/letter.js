@@ -153,8 +153,8 @@ export function startLetter(holder = document.getElementById('munch')) {
     again();
   };
   press.addEventListener('click', feed);
-  // on a phone, where he asks for it among the things to try (letterKeyHtml): the letter is put there in his place, with the keyboard on
-  // it, and eaten as soon as it is in hand
+  // on a phone, where it is the first of the things to try (letterKeyHtml): the letter comes there in place of its key, with the keyboard
+  // on it, and he eats it as soon as it is in hand
   const ask = document.getElementById('munch-ask');
   ask?.addEventListener('click', () => {
     ask.replaceWith(holder);
