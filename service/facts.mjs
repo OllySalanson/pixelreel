@@ -16,6 +16,7 @@ import { ReelError } from '../src/reel.js';
 import { addedUsage, AN_HOUR, keptSays, keptToHand, tokensIn } from './cached.mjs';
 import { askWhole, cents4, centsOf } from './costs.mjs';
 import { EMERGENCY_JUDGED, openingFrom, sendsThere } from './emergency.mjs';
+import { askedOf, chosenIn, ordersToPay } from './owed.mjs';
 import { RULE_ASKED, RULE_JUDGED, rulesJudged } from './rules.mjs';
 import { replyJson } from './try.mjs';
 import { DayCap } from './limits.mjs';
@@ -168,13 +169,19 @@ const THEIR_OWN = `
 The source is somebody's own words, for other people to be told: a notice, an offer, a policy, a note. Whoever watches takes the reel for their word, and they can be held to it. So in this reel a line is wrong as well where it adds what they did not write, however likely, true or kind: a reason, a promise, a condition or an exception, something to do, a reminder to ask somebody, how often a thing happens, which of it matters most, or that something is open or can be done now. Never for saying what they wrote more simply, more warmly, once more or in other words, for saying what a word means, or for a greeting. To mend it, take out only what was added and keep the rest word for word; where nothing would be left of the line, say in it what the source says of that.`;
 
 /**
+ * And of money that a paper only asks for: a school's letter asked for a voluntary £14, and its reel ended "return the form and pay by 1 June" (24 Dec 2026). "Voluntary"
+ * was said once, aloud, in the middle, so each line and caption is judged as it is met: by itself, and the last one most of all.
+ */
+const ONLY_ASKED = `So is any line, title or caption that has them pay, give, buy, join or send something back where the source only asks, invites, suggests or offers it (voluntary, optional, a suggested amount, "we would be grateful", "if you wish"), and does not say, there and then, that it is up to them. Judge each by itself, as a caption is read alone and the last scene is what gets done: that another scene says it is voluntary does not mend it, and a caption with only the amount and the day reads as a bill. To mend it, put in the fewest words that say they can choose. What the source says is owed (a bill, a fine, rent, tax, a fee for something they have taken) stays exactly as firm as it is, with its day.`;
+
+/**
  * And of a reel of a letter somebody was sent (`sent` in what it was given: writeChecked in writer.mjs), which is short, and acted on in place of the letter. A
  * shorter one lost "if you have paid in the last few days, ignore this", and said a charge "goes up to" what it "may" go up to (24 Dec 2026), and
  * neither look says a word of what is left out of any other reel.
  */
 const SENT_THERE = `
 
-The source is a letter, a notice or a form that somebody was sent, and whoever watches will act on the reel in place of reading it. So in this reel two things more are wrong. One is a line that is surer than the source ("goes up" or "will" where it says "may", "can" or "could", "must" where it says "should"), or that has lost the "if", "unless", "only" or "up to" it hangs on. The other is something left out: something in the source that the reel says nowhere, in no line and no caption, and that they would be hurt by not knowing:
+The source is a letter, a notice or a form that somebody was sent, and whoever watches will act on the reel in place of reading it. So in this reel two things more are wrong. One is a line that is surer than the source ("goes up" or "will" where it says "may", "can" or "could", "must" where it says "should"), or that has lost the "if", "unless", "only" or "up to" it hangs on. ${ONLY_ASKED} The other is something left out: something in the source that the reel says nowhere, in no line and no caption, and that they would be hurt by not knowing:
 - a day or a number of days they have to act by, what it is counted from, or that it has to have arrived by then, and how long the bank or the post takes;
 - an amount they may have to pay, with what is added to it, a lower one and when it ends, a higher one and when it comes;
 - who can ignore it, need not pay or do it, or answers it another way;
@@ -357,13 +364,24 @@ export function createFactCheck({ client = new Anthropic({ timeout: 45_000, maxR
         return { ...reply, lines: reply.lines.filter((line) => Number.isInteger(line?.scene) && line.scene >= 1 && line.scene <= raw.scenes.length) };
       };
       const questioned = (await ask(model, effort, source ? SOURCE_FINDER : FINDER, wordsOf(raw), source ? whoseSource(given) : '')).lines.filter((line) => line.kind !== 'loose');
+      // and what the plain rules see: an order to pay what the paper only asks for (owed.mjs)
+      const paper = source && !language ? source.parts.map((part) => part.text ?? '').join('') : null, orders = paper === null ? [] : ordersToPay(raw, paper);
+      questioned.push(...askedOf(orders));
       const reply = await ask(mender, menderEffort, source ? SOURCE_MENDER : MENDER, wordsOf(raw, { shows: true }), `\n\n${questioned.length
         ? `The lines questioned:\n${questioned.map((line) => (line.kind === 'missing' ? `- scene ${line.scene}: the checker says this is left out: ${line.truth}` : `- scene ${line.scene}: "${line.claim}". The checker says: ${line.truth}`)).join('\n')}`
         : 'The checker questioned nothing.'}${source ? whoseSource(given) : ''}${taught ? `\n\nIts end says, in one line, what it taught: "${taught}". Only where that line says something you mended, add "taught" to your reply: the same line, put right.` : ''}${language ? `\n\nThe reel is in ${language}: whatever you mend stays in ${language}.` : ''}`);
       const emergency = source ? '' : openingFrom(reply.emergency);
       const { words: mends, refused, warnings } = mendsOf(raw, reply.lines.filter((line) => line.wrong === true), { held: Boolean(source), own: Boolean(source && given.own), sent: Boolean(source && given.sent), emergency });
       const words = emergency ? openingOn(emergency, raw, mends) : mends;
-      log(`facts: ${id} ${source ? 'held to what it was made from, ' : ''}${emergency ? 'an emergency, ' : ''}${questioned.length} questioned, ${words.length} mended${words.length ? ` (scene ${words.map((one) => one.scene).join(', ')})` : ''}${refused.length ? `, and the mend of ${refused.length} would not do${warnings.length ? `, as ${warnings.length === 1 ? 'a warning' : `${warnings.length} warnings`} would have gone` : ''}, so it is not taken as checked` : ''}; ${((now() - began) / 1000).toFixed(1)} s, ${tokensIn(took)} tokens in, ${took.output_tokens} out (${model}, ${mender})${keptSays(took)}, ${cents.toFixed(2)} cents`);
+      // still an order, where the paper says in so many words that it is voluntary: it is made to say so
+      const choices = paper === null ? [] : chosenIn(withWords(raw, words), paper);
+      for (const { scene, ...more } of choices) {
+        const had = words.find((one) => one.scene === scene), now = withWords(raw, words).scenes[scene - 1];
+        if (!plays({ title: now.title, caption: now.caption, say: now.say, ...more })) refused.push(scene);
+        else if (had) Object.assign(had, more);
+        else words.push({ scene, ...more });
+      }
+      log(`facts: ${id} ${source ? 'held to what it was made from, ' : ''}${emergency ? 'an emergency, ' : ''}${questioned.length} questioned${orders.length ? ` (${orders.length} as told to pay what is only asked for${choices.length ? `, ${choices.length === 1 ? '1 scene' : `${choices.length} scenes`} still so once mended` : ''})` : ''}, ${words.length} mended${words.length ? ` (scene ${words.map((one) => one.scene).join(', ')})` : ''}${refused.length ? `, and the mend of ${refused.length} would not do${warnings.length ? `, as ${warnings.length === 1 ? 'a warning' : `${warnings.length} warnings`} would have gone` : ''}, so it is not taken as checked` : ''}; ${((now() - began) / 1000).toFixed(1)} s, ${tokensIn(took)} tokens in, ${took.output_tokens} out (${model}, ${mender})${keptSays(took)}, ${cents.toFixed(2)} cents`);
       return { words, refused: refused.length, taught: words.length && typeof reply.taught === 'string' ? reply.taught : null, questioned: questioned.length, cents: cents4(cents) };
     } catch (err) {
       log(`facts: ${id} could not be checked: ${err.message}`);
