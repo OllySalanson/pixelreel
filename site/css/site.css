@@ -821,7 +821,7 @@ html.reel-filling { overflow: hidden; }
    stood alone under Press Play and Peter will explain. It takes a minute on a 360 phone (round P1 on a phone). Balancing
    never adds a line, so the room kept for the tallest caption still holds. Every word Peter says is a paragraph, not a
    caption, so it wraps as one */
-.reel-words > p { grid-area: 1 / 1; max-width: none; color: var(--cream); visibility: hidden; text-wrap: balance; }
+.reel-words > p { grid-area: 1 / 1; max-width: none; color: var(--cream); visibility: hidden; text-wrap: balance; overflow-wrap: anywhere; }   /* anywhere: they share a cell, so one address to write to had every line of the reel off the side of a phone */
 .reel-words > p.on { visibility: visible; }
 .reel.all-words .reel-words { font-size: 1.1875rem; line-height: 1.5; }   /* every word Peter says: more of them, so a little smaller */
 .reel.all-words .reel-words > p { text-wrap: pretty; }
