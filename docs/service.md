@@ -2783,7 +2783,7 @@ that needs them waits the same way. Until 24 Dec 2026 whoever paid, stopped or h
 | The number to sign in with, and a link that does the same | They ask for it | Them, at once |
 | Welcome | They join | Everybody, once: not one closed and opened again, and where a company only said the address was theirs, as they prove it |
 | That a month's reels are all made | The last can be watched, and none of theirs is still being made, so one that failed or was stopped is not it (`Door.written`, `Door.over`) | Whoever has *When my reels run out* ticked and an address that is checked, once a calendar month, or once in each month paid for; never for an allowance by the day, nor of one they have no longer, as they paid for more while the last was made |
-| Paid; the card did not pay; stopped; ended as the card never paid | `Till.apply` writes it, so once for each | Whoever pays |
+| Paid; the card did not pay, with that card's last four numbers and that they can go to the site themselves; stopped; ended as the card never paid | `Till.apply` writes it, so once for each | Whoever pays |
 | Deleted, with until when the money can be had back | They delete an account that pays (`Post.closed`), as its address goes, so this one is not kept to go later; the page says all of it too (`closedSays`, `site/js/till.js`) | Whoever paid |
 | Something new | A maintainer sends it: `npm run news` | Whoever has *New things* ticked and an address that is checked, once each |
 
@@ -2989,7 +2989,7 @@ Stripe's page for a new one; Stripe sends them back as it is in (`after_completi
 successfully", with the month still unpaid), and coming back tries it. A card refused for a dearer plan has *Change card* there too. A bank that would have its customer say
 yes first has said no to nothing: the step says so, and *Go to the check* opens Stripe's page for that one payment beside it (`Till.#toBank`, a pending update of Stripe's), where the bank
 can ask. Until they say yes nothing is taken and the plan is as it was; back on the step, they are thanked as soon as it is paid. Left alone, Stripe forgets it in a day.
-A bank that asks every month is found out from the bill's own payment as it comes to nothing (`Till.#waitsOnBank`), or, where the key may not read that, as they come back from *Change card* and the month is tried again (`Till.back`): the email and the page say so, and the key is *Go to the check*, to Stripe's page of that
+A bank that asks every month is found out from the bill's own payment as it comes to nothing (`Till.#unpaid`, which also gives the last four numbers of the very card that was tried, for the email and kept nowhere), or, where the key may not read that, as they come back from *Change card* and the month is tried again (`Till.back`): the email and the page say so, and the key is *Go to the check*, to Stripe's page of that
 month's bill, on the account and the prices (`asks` in `GET /account/plans`). A bill not paid is voided before its plan is ended (`#letGo`), as Stripe leaves it open, and it could still be paid on its own page. Closing an account ends what it pays first, and if Stripe cannot be reached the account stays open.
 
 **An ending of their own**, for a plan with `own` (`service/ending.mjs`; `test/ending.test.js`). *Your name and logo* on the account's

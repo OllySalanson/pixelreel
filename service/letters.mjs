@@ -75,6 +75,7 @@ export const MIND_DAYS = 14;
 export function createLetters({ baseUrl, free = null, seller = null, who = false }) {
   const make = `${baseUrl}/#make`, account = `${baseUrl}/you`, joined = 'You have a Pixel Reel account.';
   const pays = `You pay for Pixel Reel by the month.${seller ? ` Sold by ${seller.name}. Questions? ${seller.email}` : ''}`;
+  const from = (card) => (card ? ` from your card ending ${card}` : '');
   const afterwards = free ? `Then you have ${free.most} free reel${free.most === 1 ? '' : 's'} ${every(free)}.` : 'Then your account is free again.';
   return {
     /** The number to sign in with, and the link that does the same. */
@@ -103,12 +104,13 @@ export function createLetters({ baseUrl, free = null, seller = null, who = false
       lines: [`${plan}: ${reels(count)} a month.`, ...(next ? [`The next ${price} is on ${kept(dayOf(next, zone))}.`] : [])], button: { words: 'Make a reel', to: make },
       after: ['Stop any time, in one press, in your account.', ...(refund ? [`Changed your mind? Reply to this email by ${kept(dayOf(refund, zone))} and you get it all back.`] : [])], why: pays, who, tag: 'money'
     }),
-    /** A card that did not pay for the next month, whose payer has `left` of the last one's reels to make until `holds`, and `count` once it pays; or a bank that `asks` first whether it is them, when there is no card to change. */
-    failed: ({ plan, price, left, holds = null, count, asks = false, zone = null }) => letter(baseUrl, {
+    /** A card that did not pay for the next month, whose payer has `left` of the last one's reels to make until `holds`, and `count` once it pays; or a bank that `asks` first whether it is them, when there is no card to change.
+     * It says which `card` that was (its last four numbers), and that they can go there themselves: with neither, nobody of eight took it for real (24 Dec 2026). */
+    failed: ({ plan, price, left, holds = null, count, asks = false, card = null, zone = null }) => letter(baseUrl, {
       ...(asks ? { subject: 'Your bank wants to check it is you', before: 'Say yes to keep your plan.', picture: 'asks', title: 'Your bank wants to check it is you.' } : { subject: 'Your card did not pay', before: 'Change it to keep your plan.', picture: 'failed', title: 'Your card did not pay.' }),
-      lines: [asks ? `It has not let us take ${price} for ${plan} yet.` : `We could not take ${price} for ${plan}.`, left ? `You can still make ${reels(left)}${holds ? ` until ${kept(dayOf(holds, zone))}` : ''}.` : `${asks ? 'Say yes' : 'Change it'}, and you have ${count} more to make.`],
+      lines: [asks ? `It has not let us take ${price} for ${plan}${from(card)} yet.` : `We could not take ${price} for ${plan}${from(card)}.`, left ? `You can still make ${reels(left)}${holds ? ` until ${kept(dayOf(holds, zone))}` : ''}.` : `${asks ? 'Say yes' : 'Change it'}, and you have ${count} more to make.`],
       button: { words: asks ? 'Go to the check' : 'Change card', to: account },
-      after: ['If you do nothing, your plan ends and you go back to free.'], why: pays, who, tag: 'money'
+      after: [`Or go to ${new URL(baseUrl).host} yourself, and open Your account.`, 'If you do nothing, your plan ends and you go back to free.'], why: pays, who, tag: 'money'
     }),
     /** Stopped, by them: what they paid for is theirs `until` then, or, where it was over already (null), nothing is; and until when they may have it all back (`refund`), if they still may. */
     stopped: ({ until, refund = null, zone = null }) => letter(baseUrl, {
@@ -267,7 +269,7 @@ export class Post {
     return this.during('an email being sent', this.#sent(one.to, this.letters[one.which](one.given), 'money', SURELY[one.which]).then((went) => went || this.#keep(one)));
   }
 
-  async #keep({ account = null, which, given }) {
+  async #keep({ account = null, which, given: { card: _card, ...given } }) {   // a card's numbers are kept nowhere: one that goes later does without
     try {
       const now = this.now();
       await this.accounts.db.create(`waiting/${randomUUID()}`, { at: now, account, which, given, held: now + AGAIN_MS });

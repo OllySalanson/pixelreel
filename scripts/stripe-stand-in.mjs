@@ -129,7 +129,7 @@ export function pretendStripe({ secret = 'whsec_pretend', now = () => Date.now()
     }
     if (what === 'GET invoices/:id') {
       // why it was not paid, as its payment has it: a bank that asks first, or a card refused
-      const asks = ['asks', 'always'].includes(it.customers.get(found.customer).card), payment = { id: 'pi_of_it', object: 'payment_intent', ...(found.status === 'paid' ? { status: 'succeeded' } : asks ? { status: 'requires_action' } : { status: 'requires_payment_method', last_payment_error: { code: 'card_declined' } }) };
+      const asks = ['asks', 'always'].includes(it.customers.get(found.customer).card), payment = { id: 'pi_of_it', object: 'payment_intent', ...(found.status === 'paid' ? { status: 'succeeded' } : asks ? { status: 'requires_action', payment_method: cardOf(found.customer).id } : { status: 'requires_payment_method', last_payment_error: { code: 'card_declined', payment_method: cardOf(found.customer) } }) };
       return { status: 200, body: { ...found, payments: { object: 'list', data: [{ status: found.status, payment: { type: 'payment_intent', payment_intent: payment } }] } } };
     }
     if (what.startsWith('GET subscriptions')) return { status: 200, body: shown(found, given.expand) };

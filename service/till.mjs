@@ -39,6 +39,8 @@ const leftOf = (sub, at) => {
 
 /** What Stripe says of a payment whose bank would have its customer say yes to it first, where it was asked in a way that cannot ask them; and how long its page for that lasts. */
 const BANK_ASKS = ['subscription_payment_intent_requires_action', 'invoice_payment_intent_requires_action', 'authentication_required'], ASKING_MS = 24 * 3600_000;
+/** The last four numbers of `way`, a way to pay as Stripe has it, or null for one with no card. */
+const lastFour = (way) => /^\d{4}$/.exec(way?.card?.last4)?.[0] ?? null;
 
 /** How long after its card was seen to on Stripe's page an unpaid month is tried again, once, as its owner comes back. */
 const FIXING_MS = 60 * 60_000;
@@ -152,7 +154,7 @@ export function payOf(sub, was = null) {
     amount: item.price.unit_amount, ...(taken > 0 ? { taken } : {}), currency: sub.currency, began: kept?.began ?? from, from, until, count: kept && kept.from === from ? kept.count : 0, state, tries: kept?.tries ?? 0,
     // when its owner went to Stripe's page to see to their card (Till.card): a message about that same card may come before they are back
     ...(kept?.fixing ? { fixing: kept.fixing } : {}),
-    // when their bank was last left to ask them, on a page of Stripe's, about a dearer plan (Till.#toBank), or this month was first seen to wait on it (Till.#waitsOnBank), until that is paid or given up
+    // when their bank was last left to ask them, on a page of Stripe's, about a dearer plan (Till.#toBank), or this month was first seen to wait on it (Till.#unpaid), until that is paid or given up
     ...(kept?.asking && kept.plan === sub.metadata.plan && kept.state === state ? { asking: kept.asking } : {}),
     // the time zone it was bought in, which every day about it is said in
     ...(kept?.zone ? { zone: kept.zone } : {})
@@ -300,18 +302,25 @@ export class Till {
   }
 
   /**
-   * Whether the bill of `sub`, for a month not paid, waits only for its payer's yes to their bank: its payment says so from the first, and there is no
-   * card to change then (tried on Stripe's practice side, 24 Dec 2026). Null where it is not read, which stops nothing.
+   * Why the bill of `sub`, for a month not paid, was not: { waits, card }. `waits` is whether it is only for its payer's yes to their bank: its payment
+   * says so from the first, and there is no card to change then (tried on Stripe's practice side, 24 Dec 2026). Null where it is not read, which stops
+   * nothing. `card`, asked for only `first`, is the last four numbers of the very card that was tried, which are never kept, or null where that is not sure.
    */
-  async #waitsOnBank(sub) {
-    if (sub.status !== 'past_due' || sub.latest_invoice?.status !== 'open') return null;
+  async #unpaid(sub, first) {
+    if (sub.status !== 'past_due' || sub.latest_invoice?.status !== 'open') return { waits: null, card: null };
     try {
-      const { payments } = await this.stripe('GET', `invoices/${sub.latest_invoice.id}`, { expand: ['payments.data.payment.payment_intent'] });
-      return payments.data.some(({ payment: { payment_intent: one } }) => one?.status === 'requires_action' || BANK_ASKS.includes(one?.last_payment_error?.code));
+      const { payments } = await this.stripe('GET', `invoices/${sub.latest_invoice.id}`, { expand: ['payments.data.payment.payment_intent'] }), tries = payments.data.map(({ payment }) => payment.payment_intent).filter(Boolean);
+      const last = tries.length === 1 ? tries[0] : null, refused = last?.last_payment_error?.payment_method, plans = first && last?.payment_method && !refused ? await this.#cardOf(sub.id) : null;
+      return { waits: tries.some((one) => one.status === 'requires_action' || BANK_ASKS.includes(one.last_payment_error?.code)), card: !first ? null : refused ? lastFour(refused) : plans?.id === last?.payment_method ? lastFour(plans) : null };
     } catch (err) {
       this.log(`till: why a month was not paid could not be read: ${err.message}`);
-      return null;
+      return { waits: null, card: null };
     }
+  }
+
+  /** The card that subscription `id` is paid from, as Stripe has it, or null: asked for by itself, so that a key which may not look at cards still has the rest. No customer is asked for: ours may not be read. */
+  #cardOf(id) {
+    return this.stripe('GET', `subscriptions/${id}`, { expand: ['default_payment_method'] }).then((sub) => sub.default_payment_method ?? null, (err) => { this.log(`till: which card is paid with was not said: ${err.message}`); return null; });
   }
 
   /**
@@ -338,7 +347,7 @@ export class Till {
         }
         if (!isLive(sub)) return found && !found.data.closed ? found.data : null;   // an old one's last word
       }
-      const waits = await this.#waitsOnBank(sub);
+      const { waits, card } = await this.#unpaid(sub, was?.sub === sub.id && was.state === 'on');
       const next = await this.#writeSince(found.data, id, (now) => {
         const zone = now.pay?.sub === sub.id && now.pay.zone ? now.pay.zone : now.buy?.zone ?? now.pay?.zone, { asking, ...pay } = payOf(sub, now.pay);
         const asked = waits === null ? asking : waits && (asking ?? this.now());
@@ -347,7 +356,7 @@ export class Till {
       if (!next) continue;
       const { pay } = next, before = was?.sub === pay.sub ? was.state : null;
       if (pay.state !== before) this.log(`till: ${pay.plan} is ${pay.state}${before ? `, and was ${before}` : ''}`);
-      this.#tell({ id, ...next }, was, pay, sub);
+      this.#tell({ id, ...next }, was, pay, sub, card);
       return next;
     }
     throw new Error('the account kept changing while what it pays was written');
@@ -388,14 +397,14 @@ export class Till {
   /**
    * Emails account `id` about its money, as what it pays goes from `was` to `pay`, by `sub`, Stripe's own: a month paid for, a
    * card that did not pay, a plan they stopped, or one that ended as its card never paid (late, and nobody asked for it to end:
-   * Stripe is not seen to say why, 23 Dec 2026). Each once, as only the one that wrote it tells of it.
+   * Stripe is not seen to say why, 23 Dec 2026). Each once, as only the one that wrote it tells of it. `card` is the last four numbers of one that did not pay.
    */
-  #tell(account, was, pay, sub) {
+  #tell(account, was, pay, sub, card) {
     const before = was?.sub === pay.sub ? was : null, price = priceSays(pay.amount, pay.currency), invoice = sub.latest_invoice;
     const tell = (which, given) => { this.post?.money(account, which, given); };
     if (pay.state === 'on' && invoice?.status === 'paid' && invoice.amount_paid > 0 && (pay.from !== before?.from || pay.plan !== before.plan)) {
       tell('paid', { plan: pay.name, taken: priceSays(invoice.amount_paid, pay.currency), amount: invoice.amount_paid, currency: pay.currency, price, count: pay.reels, next: pay.until, first: !before, ...(before ? {} : this.#refund(pay)) });
-    } else if (pay.state === 'late' && before?.state === 'on') tell('failed', { plan: pay.name, price, left: this.accounts.paid(account) ? this.#left(account) : 0, holds: this.accounts.holds(account), count: pay.reels, asks: this.#asks(pay) });
+    } else if (pay.state === 'late' && before?.state === 'on') tell('failed', { plan: pay.name, price, left: this.accounts.paid(account) ? this.#left(account) : 0, holds: this.accounts.holds(account), count: pay.reels, asks: this.#asks(pay), card });
     else if (pay.state === 'over' && before?.state === 'late' && sub.cancellation_details?.reason !== 'cancellation_requested') tell('ended', { plan: pay.name, price });
     else if (before?.state === 'ends' && pay.state === 'on') this.post?.kept(account);
     else if (before?.state !== pay.state && ['on', 'late'].includes(before?.state)) tell('stopped', { until: pay.until > this.now() ? pay.until : null, ...(pay.state === 'ends' ? this.#refund(pay) : {}) });
@@ -499,11 +508,9 @@ export class Till {
   async sum(account, asked) {
     const pay = this.#paying(account) ? account.pay : null, offer = pay && this.#offers(account).find((plan) => plan.id === asked.plan);
     if (!offer) return { today: null, at: null, card: null };
-    // the card is asked for by itself, so that a key which may not look at cards still has the sum. No customer is asked for: ours may not be read
-    const card = this.stripe('GET', `subscriptions/${pay.sub}`, { expand: ['default_payment_method'] }).then((sub) => /^\d{4}$/.exec(sub.default_payment_method?.card?.last4)?.[0] ?? null,
-      (err) => { this.log(`till: which card is paid with was not said: ${err.message}`); return null; });
+    const card = this.#cardOf(pay.sub);
     const sub = await this.#subscription(pay.sub), at = Math.floor(this.now() / 1000);
-    return { today: priceSays(offer.amount - leftOf(sub, at), offer.currency), at, card: await card };
+    return { today: priceSays(offer.amount - leftOf(sub, at), offer.currency), at, card: lastFour(await card) };
   }
 
   /**
@@ -573,7 +580,7 @@ export class Till {
     return this.apply(account.pay.sub);
   }
 
-  /** Whether what stands between `pay` and its month is a yes to their bank, which it asks for on Stripe's page of that month's bill (#waitsOnBank, back, card). */
+  /** Whether what stands between `pay` and its month is a yes to their bank, which it asks for on Stripe's page of that month's bill (#unpaid, back, card). */
   #asks(pay) {
     return pay.state === 'late' && Boolean(pay.asking);
   }
