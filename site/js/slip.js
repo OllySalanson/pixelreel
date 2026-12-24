@@ -42,22 +42,36 @@ export function slipElement(slip, className) {
 }
 
 /**
- * Shows reel `id`'s slips in its `player` as each scene is, and hands them to the scenes under it (sheet.js, by `player.slips`). take(slips) is told
+ * Where the slip stands: 'box', in the box beside the player, level with the words, in room that is empty there; 'words', under them, where the
+ * page is short and they are beside the picture, or there is no box; 'under', coming out of the player's foot, on anything narrower: over its keys
+ * there it put Play under the foot of a phone's screen.
+ */
+export const slipPlace = ({ wide, short, box }) => (!wide ? 'under' : short || !box ? 'words' : 'box');
+
+/**
+ * Shows reel `id`'s slips beside its `player` as each scene is, and hands them to the scenes under it (sheet.js, by `player.slips`). take(slips) is told
  * of them as the service gives them, and what a scene says being changed by whoever made it takes its slip away: it may say something else now.
  */
-export function startSlips({ player, id, tab = tabStorage() }) {
-  const { root } = player, holder = Object.assign(document.createElement('div'), { className: 'reel-slips' });
-  holder.setAttribute('aria-hidden', 'true');   // as the words over it are: a screen reader has both in the scenes under the reel
+export function startSlips({ player, id, tab = tabStorage(), box = document.getElementById('mynotes') }) {
+  const { root } = player, holder = Object.assign(document.createElement('div'), { className: 'slips' }), wide = matchMedia('(min-width: 62rem)');
+  holder.setAttribute('aria-hidden', 'true');   // as the words of a scene are: a screen reader has both in the scenes under the reel
   let slips = null;
   const show = () => {
     const { index, ended } = player.player?.state ?? {}, at = player.player && !player.intro && !ended ? index : -1;
     [...holder.children].forEach((one, i) => one.classList.toggle('on', i === at));
   };
+  const stand = () => {
+    const at = slips ? slipPlace({ wide: wide.matches, short: document.documentElement.dataset.short !== undefined, box: Boolean(box && !box.hidden) }) : null;
+    if (at === (holder.isConnected ? holder.dataset.at : null)) return;
+    if (!at) { holder.remove(); return; }
+    holder.dataset.at = at;
+    if (at === 'box') box.append(holder);
+    else (at === 'words' ? root.querySelector('.reel-words') : root).after(holder);
+  };
   const draw = () => {
     player.slips = slips;
     holder.replaceChildren(...(slips ?? []).map((slip) => (slip ? slipElement(slip, 'slip') : Object.assign(document.createElement('p'), { className: 'slip-none' }))));
-    if (slips && !holder.isConnected) root.querySelector('.reel-words').after(holder);
-    if (!slips) holder.remove();
+    stand();
     show();
     document.dispatchEvent(new CustomEvent('reelslips'));
   };
@@ -75,6 +89,9 @@ export function startSlips({ player, id, tab = tabStorage() }) {
     keepSlips(tab, id, slips);
     draw();
   });
+  wide.addEventListener?.('change', stand);
+  new MutationObserver(stand).observe(document.documentElement, { attributes: true, attributeFilter: ['data-short'] });
+  if (box) new MutationObserver(stand).observe(box, { attributes: true, attributeFilter: ['hidden'] });
   onForgotten(({ theirs }) => { if (!theirs) { slips = null; draw(); } });
   take(keptSlips(tab, id));
   return { take };
