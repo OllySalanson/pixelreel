@@ -48,27 +48,30 @@ export function gridOf(count, w, h) {
  * most of a big one with the rest beside it, under it, or one over another beside it. The wall round them is as dark as a room.
  */
 function wholeOf(count, w, h, gap, under) {
-  const rest = Array.from({ length: count - 1 }, (_, k) => k + 1), high = (i, wide) => wide / SHAPE + under(i, wide), most = (wide) => Math.max(0, ...rest.map((i) => high(i, wide)));
+  const rest = Array.from({ length: count - 1 }, (_, k) => k + 1), known = new Map();
+  const high = (i, wide) => { const key = `${i} ${Math.floor(wide)}`; if (!known.has(key)) known.set(key, under(i, Math.floor(wide))); return wide / SHAPE + known.get(key); };
+  /** The widest up to `most` at which `tall(wide)` is no taller than the wall. */
+  const widest = (most, tall) => { if (tall(most) <= h) return most; let [on, off] = [0, most]; while (off - on > 1) { const mid = (on + off) / 2; if (tall(mid) <= h) on = mid; else off = mid; } return on; };
+  const tallest = (wide) => Math.max(0, ...rest.map((i) => high(i, wide))), piled = (wide) => rest.reduce((sum, i) => sum + high(i, wide), gap * (rest.length - 1));
+  const big = widest(w, (wide) => high(0, wide)), stood = (wide) => high(0, wide) + gap + tallest((wide - gap * (rest.length - 1)) / rest.length);
+  if (!rest.length) return [{ x: (w - big) / 2, y: (h - high(0, big)) / 2, w: big, h: high(0, big) }];
   let best = null;
-  const keep = (W, V, places) => { const area = W * W + rest.length * V * V; if (!best || area > best.area) best = { area, places }; };
-  for (let W = Math.floor(w); W >= 40; W -= Math.max(1, Math.floor(w / 200))) {
-    const first = high(0, W);
-    if (first > h) continue;
-    let V = Math.min(W, (w - W - gap * rest.length) / (rest.length || 1));
-    while (V > 20 && most(V) > h) V -= 2;
-    if (V > 20 || !rest.length) {
-      const room = (w - W - rest.length * V) / (count + 1), side = !rest.length ? (w - W) / 2 : room > gap ? room : 0;
-      keep(W, V, [{ x: side, y: (h - first) / 2, w: W, h: first }, ...rest.map((i, k) => ({ x: side + W + Math.max(room, gap) + k * (V + Math.max(room, gap)), y: (h - most(V)) / 2, w: V, h: high(i, V) }))]);
+  // the rest no less than this much of the first, or they are stamps beside it
+  const keep = (W, V, places) => { const area = W * W + rest.length * V * V; if (V >= W * 0.4 && (!best || area > best.area)) best = { area, places }; };
+  for (let k = 0; k <= 48; k++) {
+    const W = big * (1 - k / 64), first = high(0, W), beside = Math.min(W, (w - W - gap * rest.length) / rest.length), over = Math.min(W, w - W - gap);
+    if (beside > 20) {
+      const V = widest(beside, tallest), room = (w - W - rest.length * V) / (count + 1), side = room > gap ? room : 0, apart = Math.max(room, gap);
+      keep(W, V, [{ x: side, y: (h - first) / 2, w: W, h: first }, ...rest.map((i, n) => ({ x: side + W + apart + n * (V + apart), y: (h - tallest(V)) / 2, w: V, h: high(i, V) }))]);
     }
-    if (!rest.length) continue;
-    V = (W - gap * (rest.length - 1)) / rest.length;
-    const all = first + gap + most(V), top = (h - all) / 2;
-    if (all <= h) keep(W, V, [{ x: (w - W) / 2, y: top, w: W, h: first }, ...rest.map((i, k) => ({ x: (w - W) / 2 + k * (V + gap), y: top + first + gap, w: V, h: high(i, V) }))]);
-    V = Math.min(W, w - W - gap);
-    const stack = (wide) => rest.reduce((sum, i) => sum + high(i, wide), gap * (rest.length - 1));
-    while (V > 20 && stack(V) > h) V -= 2;
-    if (V > 20) { let y = (h - stack(V)) / 2; const x = (w - W - V - gap) / 2; keep(W, V, [{ x, y: (h - first) / 2, w: W, h: first }, ...rest.map((i) => { const at = { x: x + W + gap, y, w: V, h: high(i, V) }; y += at.h + gap; return at; })]); }
+    if (over > 20) {
+      const V = widest(over, piled), x = (w - W - V - gap) / 2;
+      let y = (h - piled(V)) / 2;
+      keep(W, V, [{ x, y: (h - first) / 2, w: W, h: first }, ...rest.map((i) => { const at = { x: x + W + gap, y, w: V, h: high(i, V) }; y += at.h + gap; return at; })]);
+    }
   }
+  const W = widest(w, stood), V = (W - gap * (rest.length - 1)) / rest.length, first = high(0, W), x = (w - W) / 2, y = (h - stood(W)) / 2;
+  keep(W, V, [{ x, y, w: W, h: first }, ...rest.map((i, n) => ({ x: x + n * (V + gap), y: y + first + gap, w: V, h: high(i, V) }))]);
   return best.places;
 }
 
@@ -250,7 +253,7 @@ const LOOKS_MS = 2600, SAYS_MS = 260, ART = '/site/art/';
 export function startWall(wall, list) {
   const [canvas, front, small] = wall.querySelectorAll('canvas'), g = canvas.getContext('2d'), scratch = document.createElement('canvas'), named = document.createElement('canvas');
   scratch.width = FILM.wide * 5; scratch.height = FILM.high * 5;
-  const films = Array.from({ length: PACKS.at(-1) }, () => ({ words: '', frames: 1, strip: null })), asked = new Set(), sizes = () => [...list.children].filter((one) => one.checkVisibility()), reelsOf = (one) => Math.min(films.length, Number(one?.querySelector('b').textContent) || 3);
+  const films = Array.from({ length: PACKS.at(-1) }, () => ({ words: '', frames: 1, strip: null })), asked = new Set(), sizes = () => [...list.children].filter((one) => one.offsetParent), reelsOf = (one) => Math.min(films.length, Number(one?.querySelector('b').textContent) || 3);
   let lit = null, count = 0, from = [], to = [], began = 0, stood = 0, drew = 0, seen = [], size = [0, 0, 1], frame = 0, shown = true, tour = null, pointed = null, look = null, forget = 0;
 
   /** Fetches the packs the first `most` films are in, one after another. One that does not come is asked for again when it is next wanted. */
