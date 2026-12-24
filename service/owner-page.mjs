@@ -1,7 +1,7 @@
 // The owner's page as it is sent (/owner, owner.mjs; site/pages/owner.html): their numbers, which site/js/numbers.js puts in, then what they
 // are told of, and how. Its script (site/js/owner.js) puts in what they chose, and joins this phone or computer. `picture(name, scale)` is spriteSvg of an everyday
 // icon, as member.mjs is given it.
-import { EVENING, KINDS } from './owner.mjs';
+import { EVENING, KINDS, whenOf } from './owner.mjs';
 import { MAILS_A_DAY, MAILS_NEAR } from './accounts.mjs';
 import { GAP_MOST } from './numbers.mjs';
 
@@ -12,11 +12,11 @@ const hourSays = (hour) => (hour === 0 ? 'midnight' : hour === 12 ? 'midday' : `
 
 const tick = (id, words, more = '') => `<label class="mynotes-more"><input type="checkbox" id="${id}"${more}><span class="mynotes-more-box" aria-hidden="true"></span><span>${words}</span></label>`;
 
-const kindHtml = (kind, { name }) => `
+const kindHtml = (kind, { name, weekly = false }) => `
       <div class="owner-kind" data-kind="${kind}">
         <fieldset class="pick" aria-labelledby="owner-${kind}">
           <h3 id="owner-${kind}">${name}</h3>
-          ${Object.entries(WHEN).map(([when, words]) => `<label><input type="radio" name="when-${kind}" value="${when}"><span>${words}</span></label>`).join('\n          ')}
+          ${whenOf(kind).map((when) => `<label><input type="radio" name="when-${kind}" value="${when}"><span>${weekly && when === 'each' ? 'Mondays' : WHEN[when]}</span></label>`).join('\n          ')}
         </fieldset>
         ${tick(`email-${kind}`, `<span class="sr-only">${name}: </span>Email too`)}
       </div>`;
@@ -142,7 +142,7 @@ export const ownerHtml = () => `<p class="account-says" id="owner-lost" role="st
     </section>
     <section class="you-card owner-kinds" aria-labelledby="owner-kinds-title">
       <h2 id="owner-kinds-title">Tell me about</h2>${Object.entries(KINDS).map(([kind, one]) => kindHtml(kind, one)).join('')}
-      <p class="you-small">Once a day is at ${hourSays(EVENING)}. Lots at once come as one alert.</p>
+      <p class="you-small">Once a day is at ${hourSays(EVENING)}. Your week comes on Mondays, at half past nine. Lots at once come as one alert.</p>
       <p class="account-says" id="owner-kinds-says" role="status"></p>
     </section>
     <section class="you-card" aria-labelledby="owner-quiet-title">
