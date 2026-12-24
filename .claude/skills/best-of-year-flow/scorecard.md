@@ -2,7 +2,8 @@
 
 The flow as it stands, scored against [the bar](SKILL.md): 1 to 5 for each of the seven
 things, the lowest of the four visitors in each cell, and a step's mark is its lowest cell.
-Update it with every fix, and say what was walked.
+What each fix did, how it was walked and the mark before and after go in the change's own file
+([docs/site/changes/](../../../docs/site/changes/README.md)); change the marks here when every step is walked again.
 
 ## Now
 
@@ -1474,6 +1475,9 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 
 ## History
 
+It goes on in [docs/site/changes/](../../../docs/site/changes/README.md), under Walked in each change's own file. Add no row here: two who both did
+clashed every time.
+
 | Date | Step | Change | Mark before | Mark after |
 | --- | --- | --- | --- | --- |
 | 6 Dec 2026 | - | First walk | - | - |
@@ -1762,3 +1766,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 24 Dec 2026 | Make it pressed when no reel could be made, for seven reasons, with a few words, a photo or a long question in the box, in eleven windows (320 x 568 to 1920 x 1080, and the biggest letters), on the flow stand: 3. Make | The line that says why is brought into sight, with the reels that are ready on a full day; and a file changed since it was added is said so in words, then sent as it was (Version 437) | Whole on the screen in 108 presses of 187, none of it in 56: 2 | 4: whole in 187 of 187; a changed letter makes its reel in Chrome's, Safari's and Firefox's engines |
 | 24 Dec 2026 | Eight fresh readers, among them a newspaper editor, a teacher and a retired man wary of anything with AI in it, on a laptop (1280 x 800) and a phone (390 x 844), on the flow stand: 5. Watch, 7. Come back | The cast answer back (Version 445): press anything that took the bow and it says something for itself, and leaves a question whose reel plays at one press. Three versions side by side, not told which was new | "Nothing much, just stops dead": 2.9 of 5 for how much somebody seemed to care | Chosen by 6 of 8; 4.9 for care. Sending it and making another were 2.0 of 5 for hard, from 1.0, as Make another went once somebody was pressed; built, it stays |
 | 24 Dec 2026 | A question asked out loud in real Firefox 162 and in Chrome told it is Brave, with another tab turned to, nothing said for half a minute, one busy moment and a busy day, on the flow stand: 3. Make | Firefox's own hearing passed over; the microphone turns itself off; a piece the service was too busy for is sent again; what could not be heard is said at once (Version 446) | 0 in Firefox, where nothing said was ever written down; 2 in Brave, where one busy moment ended it and another tab did not | 5: heard in both, off within a second of another tab, and past a busy moment |
+| 24 Dec 2026 | 646 made-up questions, 398 from somebody in trouble and 248 ordinary; and the whole way from the box to the end, as whoever made it and whoever is sent it, in six windows (320 x 568 to 1366 x 650, and the biggest letters), on the flow stand: 1. Land, 4. Wait, 5. Watch | Quiet unless it is one of the site's own questions, and who to ring first (Version 447): plain rules in the box, then Claude's word, then the cartoon's own | 36 of 74 questions from somebody in trouble were met with cartoon faces, a bow and nobody to ring: 0 | 4: who to ring open over 271 of 398, one press away on the rest, and none played with; 9 ordinary ones of 248 had who to ring over them |

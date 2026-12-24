@@ -8,3 +8,4 @@ chat-stand-in.html
 bench/runs/*.png
 .extension/
 deployed.json
+docs/site/changes/all.md

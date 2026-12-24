@@ -1097,7 +1097,7 @@ describe('the website with the front door on', () => {
       }
       for (const reel of reels) assert.doesNotMatch(reelWords(reel), on.signUp ? untrue : /\bno accounts?\b|no email/i, `${reel}, played with the door on`);
       assert.ok(reels.has('site-privacy-door') && !reels.has('site-privacy'), 'the privacy page plays its copy for the door');
-      assert.equal(reels.has('site-how-here-door'), on.signUp, 'How it works plays its copies where somebody may be asked to sign in');
+      assert.ok(reels.has('site-house'), 'How it works plays the one reel it has, which says nothing of accounts');
     }
     // nor that it keeps no cookies or loads nothing from anywhere else, as the door keeps two and loads Cloudflare's check
     for (const counting of [null, 'G-ABC123']) {
@@ -1109,21 +1109,19 @@ describe('the website with the front door on', () => {
     assert.match(sitePage('privacy', 'https://reels.example', { door, counting: 'G-ABC123', values: { here: 'on' } }), /Apart from Google Analytics and Cloudflare's robot check, it loads nothing from anywhere else\./);
     // and with it off, each says what it said before, and plays the reels it played
     const off = Object.fromEntries(['how', 'app', 'press', 'privacy'].map((name) => [name, sitePage(name, 'https://reels.example', { values: { here: 'on' } })]));
-    assert.match(off.how, /<h3>No sign-up<\/h3><p>No account\. No name\. No email\.<\/p>/);
-    assert.match(off.how, /Type a question, or paste a link or a whole letter\. Nothing to sign up for\.<\/p>/);
-    assert.match(off.how, /data-reels="site-how-here site-how-more"/);
+    assert.match(off.how, /<p>No card needed\. No account\. No name\. No email\.<\/p>/);
     assert.match(off.app, /No app shop, no sign-up, and it is still free\./);
     assert.match(off.press, /data-take="What you need">[^<]* No accounts\.<\/p>/);
     assert.match(off.privacy, /data-reel="site-privacy"/);
     assert.match(off.privacy, /It uses no cookies, no trackers and no adverts, and loads nothing from anywhere else\./);
-    assert.match(off.how, /<h3>A quiet website<\/h3><p>No cookies\. No trackers\. No adverts\.<\/p>/);
+    assert.match(off.how, /<dt>Are there adverts\?<\/dt><dd>No\. No cookies and no trackers either\.<\/dd>/);
     assert.match(off.how, /<p class="foot-small">No cookies\. No trackers\. Nothing loaded from anywhere else\.<\/p>/);
     assert.match(sitePage('privacy', 'https://reels.example', { counting: 'G-ABC123', values: { here: 'on' } }), /Apart from Google Analytics, it loads nothing from anywhere else\./);
   });
 
   it('has a copy of each reel it plays with the door on that differs from the reel only where the door changes it', () => {
     const read = (name) => JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8'));
-    for (const name of ['site-privacy', 'site-how-here', 'site-how-more']) {
+    for (const name of ['site-privacy']) {
       const reel = read(name), copy = read(doorReel(name, door));
       assert.notEqual(doorReel(name, door), name);
       assert.equal(doorReel(name, null), name, 'the reel itself while the door is off');
@@ -1465,6 +1463,53 @@ describe('the website with the front door on', () => {
     }
   });
 
+  // 24 Dec 2026: signed in on a library's computer, and signed out on a phone to put that right. The computer said Sign in, and still
+  // listed every reel, with Delete, for whoever sat down at it next. Some were left so before this was mended: seen as signed out already
+  describe('somebody who signed out on another device', () => {
+    const soon = () => new Promise((done) => { setTimeout(done, 60); });
+    const reel = (id, more) => ({ id, title: 'Why the sky is blue', name: '', key: 'its-key', made: Date.now(), seen: 0, ...more });
+    const theirs = reel('abcdefghijklmnopqrstuv'), only = reel('bcdefghijklmnopqrstuvw'), box = `${WORDS_AT.box}make`;
+    /** Opens the page on a device with theirs on it, and one reel their account has not got, and says what is there after `work`. */
+    const after = async (answer, { work = async () => {}, ...given } = {}) => {
+      const page = accountPage(answer, { seen: 'in', ...given }), had = Object.getOwnPropertyDescriptor(globalThis, 'caches');
+      const files = new Set([theirs, only].flatMap(({ id }) => [`/r/${id}`, `/r/${id}/play.json`]));
+      Object.defineProperty(globalThis, 'caches', { configurable: true, value: { open: async () => ({
+        keys: async () => [...files].map((path) => ({ url: `https://reels.example${path}` })), delete: async ({ url }) => files.delete(new URL(url).pathname)
+      }) } });
+      try {
+        page.stored.set('pixelreel-mine', JSON.stringify([theirs, only]));
+        page.stored.set('pixelreel-mine-with', JSON.stringify({ of: 'jo', ids: [theirs.id], gone: [], at: Date.now() }));
+        page.stored.set(box, JSON.stringify({ at: Date.now(), words: ['How do I tell my daughter?'], theirs: true }));
+        page.stored.set(PRESSES, JSON.stringify([{ print: 'p', word: 'w', at: Date.now() }]));
+        const front = startDoor();
+        await work(front);
+        await soon();
+        return {
+          shown: page.shownIn(), listed: JSON.parse(page.stored.get('pixelreel-mine')).map(({ id }) => id), whose: page.stored.has('pixelreel-mine-with'),
+          typed: page.stored.has(box), presses: JSON.parse(page.stored.get(PRESSES)).length, kept: [...files].filter((path) => path.endsWith('play.json')).map((path) => path.split('/')[2]), fired: page.fired.filter(Boolean)   // the list drawn again says nothing
+        };
+      } finally {
+        page.put();
+        if (had) Object.defineProperty(globalThis, 'caches', had); else delete globalThis.caches;
+      }
+    };
+    const out = () => Response.json({ signedIn: false });
+    const gone = { shown: 'out', listed: [only.id], whose: false, typed: false, presses: 0, kept: [only.id], fired: [{ signedIn: false, here: false }] };
+
+    it('has nothing of theirs left on this one, as Sign out here leaves it, but a reel their account has not got', async () => {
+      assert.deepEqual(await after(out), gone, 'found out as the page opened');
+      assert.deepEqual(await after(out, { seen: 'out' }), gone, 'shown as signed out here already, with theirs still on it');
+      const later = (path) => (path === '/account/close' ? Response.json({ error: CLOSE_NOT_IN_SAYS, signedIn: false }, { status: 401 }) : signedInAnswer(path));
+      assert.deepEqual(await after(later, { reels: [theirs], work: async (front) => { await soon(); await front.leave({ closing: true }); } }), { ...gone, fired: [{ signedIn: false, here: true }] }, 'found out as they pressed Close account');
+    });
+
+    it('is not taken to have done so where the service could not be asked, or said nothing that can be read', async () => {
+      const all = { listed: [theirs.id, only.id], whose: true, typed: true, presses: 1, kept: [theirs.id, only.id], fired: [] };
+      for (const answer of [() => { throw new TypeError('Failed to fetch'); }, () => Response.json({ error: DOOR_LOST_SAYS }, { status: 503 }), () => new Response('<p>Blocked</p>')]) assert.deepEqual(await after(answer), { shown: 'in', ...all });
+      assert.deepEqual(await after(out, { hash: '#signin=a-code' }), { shown: 'out', ...all }, 'nor lets go of what they asked for as the link in their email signs them in again');
+    });
+  });
+
   // phones hunt F2, 18 Dec 2026: Sign out pressed with no signal said nothing went wrong, and the account stayed signed in on
   // that phone for the next person to use. Close account was the same. Both are on the account's own page now (you.js)
   for (const [closing, path, line] of [[false, '/account/out', 'You are still signed in.'], [true, '/account/close', 'Your account is still open.']]) {
@@ -1498,7 +1543,7 @@ describe('the website with the front door on', () => {
         assert.equal(globalThis.localStorage.getItem(`${WORDS_AT.box}make`), null);
         assert.ok(globalThis.localStorage.getItem(FORGOTTEN), 'and every other tab hears of it');
         assert.equal(page.shownIn(), 'out');
-        assert.deepEqual(page.fired, [{ signedIn: false }]);
+        assert.deepEqual(page.fired, [{ signedIn: false, here: true }]);
       } finally {
         page.put();
       }
@@ -1511,7 +1556,7 @@ describe('the website with the front door on', () => {
     const page = accountPage((path) => (path === '/account/close' ? Response.json({ error: CLOSE_NOT_IN_SAYS, signedIn: false }, { status: 401 }) : signedInAnswer(path)), { seen: 'in' });
     try {
       assert.deepEqual(await startDoor().leave({ closing: true }), { out: true, said: 'You are not signed in. Sign in to close your account.' });
-      assert.deepEqual([page.shownIn(), page.fired], ['out', [{ signedIn: false }]]);
+      assert.deepEqual([page.shownIn(), page.fired], ['out', [{ signedIn: false, here: true }]]);
     } finally {
       page.put();
     }

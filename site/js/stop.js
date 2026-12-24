@@ -4,6 +4,7 @@
 // after the # (stopsOf, service/letters.mjs), so they are in no log, and are taken out of the address at once, and kept with this
 // page for a reload before the press. door.js brings this in.
 import { unreached } from './mine.js';
+import { within } from './older.js';
 
 export const STOP_SAYS = {
   done: ['Emails stopped.', 'You will still get a number when you sign in, and a note if you pay. Want the others back? Tick them in your account.'],
@@ -31,7 +32,7 @@ export async function startStop() {
     if (asking) return;
     asking = true;
     $('stop-title').textContent = STOP_SAYS.now;
-    const res = await fetch(`/account/stop?who=${encodeURIComponent(who)}`, { method: 'POST', signal: AbortSignal.timeout(15_000) }).catch(() => null);
+    const res = await within(15_000, (signal) => fetch(`/account/stop?who=${encodeURIComponent(who)}`, { method: 'POST', signal })).catch(() => null);
     asking = false;
     if (res?.ok) say(STOP_SAYS.done);
     else if (res?.status === 404) say(STOP_SAYS.gone);

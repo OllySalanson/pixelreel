@@ -692,7 +692,7 @@ export class ReelPlayer {
    */
   takeReel(raw, clips, more, guesses) {
     if (!this.player) return;
-    this.now = scenesOf(raw, this.show.reel.scenes.length, readReel) ?? this.now;
+    this.now = scenesOf(raw, this.show.reel.scenes.length, (each) => readReel(each, this.show.plays)) ?? this.now;
     this.catchUp({ held: [saidNow(this.player, this.narrator), this.fade?.from], shown: this.player.index });
     this.takeClips(clips, more, guesses);
   }
@@ -1101,6 +1101,14 @@ export class ReelPlayer {
     const top = Math.max(u, (room - (big + gap + then)) / 2);
     this.big.style.top = `${top}px`;
     this.then.style.top = `${top + big + gap}px`;
+  }
+
+  /** What its page has for the end of the reel (`end` and `after`, as open() has them), known only once it was playing (watch.js): taken unless it has ended by now, which nothing changes under anybody's eyes. */
+  takeEnd({ end, after }) {
+    if (!this.show || this.player.ended) return;
+    Object.assign(this.show, { end, after });
+    this.root.classList.toggle('has-after', Boolean(after));
+    fitEnd(this.endLine, this.words, end, this.show.lang);
   }
 
   /**

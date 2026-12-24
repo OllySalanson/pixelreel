@@ -1,0 +1,67 @@
+// Whose moment a reel is, on its page. Nothing plays, not the faces to choose from, the bow, or the cast that answers back, but on
+// one of the site's own questions; and who to ring stands first where it is somebody's own trouble. A child who typed "my uncle keeps coming
+// into my room" was asked which of thirty-six faces was them, and at the end the uncle took a bow (24 Dec 2026).
+//
+// Three things say which it is, the soonest first: the plain rules, on this page, before anything is drawn (trouble.js); Claude, about a
+// second after it was asked for (`moment` in play.json: service/moment.mjs); and what the reel itself says, once it is made.
+// Any of them may say trouble, and then who to ring stays and nothing plays, whatever another says.
+import { sad } from './gentle.js';
+import { KINDS, personal, reelTrouble } from './trouble.js';
+
+/** Claude's words for a question that is nobody's trouble (isFine in service/moment.mjs): one to wonder at, and one about somebody's own day. */
+const FINE = ['ordinary', 'everyday'];
+/** How long Claude is waited for before a question that may be somebody's own has the calm line over it. */
+export const MAYBE_MS = 2500;
+
+/**
+ * What is known, and what follows from it. `said` is what was asked, on the page of whoever asked it; `rule` the kind of trouble its words
+ * plainly are, or null; `urgent` whether the page says to call 999; `playful` whether it is one of the site's own questions. Then hear() is
+ * told each answer of the service's (play.json), and late() that none came in time.
+ */
+export class Moment {
+  constructor({ said = '', rule = null, urgent = false, playful = false } = {}) {
+    Object.assign(this, { said, urgent, playful, rule, trouble: rule, also: null, heard: null, waited: false });
+  }
+
+  /** Takes what the service says of it. True where that changed anything. */
+  hear(play) {
+    const was = this.mark();
+    if (play?.moment) this.heard = play.moment;
+    if (play?.playful === true) this.playful = true;
+    // Claude's kind and its lines come first once it has named one, and then the rules' where theirs is another: a parent whose son was scared
+    // of somebody was given only the line for a frightened wife. Nobody loses a line by it, and wanting to die is never second
+    if (KINDS.includes(play?.moment)) {
+      const [first, then] = this.rule === 'die' ? ['die', play.moment] : [play.moment, this.rule];
+      Object.assign(this, { trouble: first, also: then && then !== first && then !== 'talk' ? then : null });
+    } else if (play?.moment === 'worry' && this.trouble === 'talk') this.trouble = 'low';   // a pet hurt on the road is no business of the domestic abuse line
+    // a reel from before anybody was asked, or that Claude could not be asked about: by what it says itself
+    else if (play?.reel && !this.playful && !this.heard && reelTrouble(play.reel)) this.trouble ??= 'talk';
+    return this.mark() !== was;
+  }
+
+  late() { this.waited = true; }
+
+  /** Whether anything is known yet. */
+  get known() { return Boolean(this.trouble || this.playful || this.heard); }
+  /**
+   * Whether all of the page is about it, the wait's picture and the end too (quieten in watch.js). Not where only the rules said so and
+   * Claude has clearly said that it is not: "my sister is dying her hair pink" keeps its who to ring, quietly, and ends as a plain reel does.
+   */
+  get cares() { return Boolean(this.trouble) && !(this.trouble === this.rule && FINE.includes(this.heard)); }
+  /** Whether it is a moment to play. */
+  get plays() { return this.playful && !this.trouble && !this.urgent; }
+  /** And one to ask "Which one is you?" over: never over what sounds sad, though it is nobody's own. */
+  get asksWho() { return this.plays && Boolean(this.said) && !sad(this.said); }
+  /** Whether it may be somebody's own trouble, and nobody can say: the calm line stands over it. Where Claude is unsure, or says it is a worry, whatever the words are. */
+  get unsure() { return !this.trouble && !this.urgent && !this.playful && Boolean(this.said) && (this.heard ? !FINE.includes(this.heard) : this.waited && personal(this.said)); }
+  /** Whether one small line under the reel leads to who to ring: under any but one of the site's own questions, and under one of those too that may mean whoever asked, or somebody at home. */
+  get lined() { return Boolean(this.said) && !this.urgent && (personal(this.said) || ((Boolean(this.heard) || this.waited) && !this.playful)); }
+
+  mark() { return [this.trouble, this.also, this.playful, this.heard].join(); }
+}
+
+/** The picture over a reel about somebody's own trouble while it is made: the night sky, held still, and nobody in it. */
+export function paintQuiet(px) {
+  px.sky('#0b1220', '#24476b');
+  px.stars(3);
+}

@@ -13,10 +13,14 @@ import { isBlurred } from './blur.js';
 import { joinPictures, shrinkPicture } from './maker.js';
 import { COMPANIES, FOUND, keepLast, sayJoined, sayPlans, SIGN_IN_KEEP_MS, SIGN_UP_SAYS, startDoor, throughDoor, TICK_SAYS } from './door.js';
 import { canRecord, recordForService, wakeHearing } from './hearing.js';
+import { submit } from './older.js';
 import { currentPlace, placeHeaders } from './place.js';
 import { deviceStorage, tabStorage } from './stored.js';
 import { keepWords, onForgotten, TAB_WORDS_AT, WORDS_AT, wordsAt } from './unsent.js';
-import { noteUrgent, sayUrgent, urgentIn } from './urgent.js';
+import { callsNow } from './official.js';
+import { emergencyIn, troubleIn } from './trouble.js';
+import { sayTrouble } from './trouble-lines.js';
+import { noteUrgent, sayUrgent } from './urgent.js';
 import { readerHere, readNarrator } from './voice.js';
 
 /** Where what is in a reel's box is kept (`make` for the home page's), for a day at most (unsent.js). */
@@ -775,7 +779,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     // and where Make it was what sent them to sign in, their reel is made now, with no second press (WANTED)
     if (busy || !takeWanted(storage, id, { file: Boolean(clipped), words: given().join('\n'), own: tab, here: e.detail.here })) return;
     joining = true;
-    form.requestSubmit();
+    submit(form);
   });
   // the panel closed with nobody signed in, and no email on its way: they thought better of it
   if (door) document.getElementById('account')?.addEventListener('close', () => { if (document.documentElement.dataset.account !== 'in' && !door.waiting()) dropWanted(storage); });
@@ -811,10 +815,11 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   function lookNow() {
     clearTimeout(looking);
     looking = null;
-    const kind = urgentIn(box.value);
-    told = kind === 'unsure' && !unmade && !paused ? null : kind;
-    sayUrgent(urgent, told, currentPlace(storage));
-    return kind;
+    const kind = emergencyIn(box.value), own = callsNow(kind) ? null : troubleIn(box.value);   // or it is their own trouble, and there is somebody to ring (trouble.js)
+    told = own ? `own-${own}` : kind === 'unsure' && !unmade && !paused ? null : kind;
+    if (own) sayTrouble(urgent, own, currentPlace(storage));
+    else sayUrgent(urgent, told, currentPlace(storage));
+    return own ? told : kind;
   }
   let sending = null;     // while it is on its way with a reel asked for: stopped by its X (an AbortController)
   let listening = null;   // the microphone, while it is on

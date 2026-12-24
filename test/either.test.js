@@ -775,14 +775,16 @@ describe('the website', () => {
     assert.match(writersSaid(EMBER, { looks: true }), /Perplexity\]\([^)]*\)\*\*, a search company, may be sent a\s+few words to search for/);
   });
 
-  it('says on How it works that an AI writes the reels made here, whichever writer is on, and names none', () => {
+  it('says on How it works that an AI writes the reels made here, whichever writer is on, and never which', () => {
     const how = (other) => sitePage('how', 'https://reels.example', { values: { here: 'on' }, other });
-    assert.equal(how(EMBER), how(null), 'the same page, whichever writer is on');
-    assert.match(how(EMBER), /<p>An AI writes the scenes\. Our storyteller reads them out\.<\/p>/);
-    assert.match(how(EMBER), /The words come from an AI, and from what you give it\./);
-    assert.doesNotMatch(how(EMBER), /Claude (writes|wrote)|Muse|Ember|OpenRouter/);
-    const reel = readFileSync(new URL('../reels/site-how-here/reel.json', import.meta.url), 'utf8');
-    assert.match(reel, /An AI writes the scenes, and I read them out\./);
+    // the same page but for the companies a letter goes to, which it names as the privacy page does
+    const but = (page) => page.replace(/<ul class="floor-list">[\s\S]*?<\/ul>/, '').replace(/(Two|Three|Four|Five) companies\./g, '');
+    assert.equal(but(how(EMBER)), but(how(null)), 'the same page, whichever writer is on');
+    assert.match(how(EMBER), /<h2 id="write-title">Who writes it\?<\/h2>\s*<p class="floor-answer">An AI\.<\/p>/);
+    assert.match(how(EMBER), /<li><b>OpenRouter<\/b> passes some letters to another AI to write\.<\/li>/);
+    assert.doesNotMatch(how(EMBER), /Claude (writes|wrote)|Muse|Ember/);
+    const reel = readFileSync(new URL('../reels/site-house/reel.json', import.meta.url), 'utf8');
+    assert.match(reel, /Then an AI reads the whole letter/);
     assert.doesNotMatch(reel, /Claude|Muse|Ember/, 'nor does its reel');
   });
 

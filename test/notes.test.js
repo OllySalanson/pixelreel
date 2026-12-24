@@ -747,7 +747,18 @@ describe('the big words, which are the line itself', () => {
 
   it('are what the line is called, for a screen reader and for somebody who says what to press, with what may go in it', () => {
     const home = sitePage('home', 'https://reels.example');
-    assert.match(home, /<textarea class="mynotes-box"[^>]* aria-labelledby="mynotes-say"[^>]* aria-describedby="mynotes-hint"><\/textarea>\s*<p class="mynotes-hint" id="mynotes-big"><span class="mynotes-big" id="mynotes-say" aria-hidden="true">Ask anything\.<\/span><span id="mynotes-hint">Type a question, paste a link, or add a photo of a letter\.<\/span><\/p>/);
+    assert.match(home, /<textarea class="mynotes-box"[^>]* aria-labelledby="mynotes-say"[^>]* aria-describedby="mynotes-hint"><\/textarea>\s*<p class="mynotes-hint" id="mynotes-big"><span class="mynotes-big" id="mynotes-say" aria-hidden="true">Ask anything\.<\/span><span id="mynotes-hint">Type it, paste a link, or add a photo of a letter \(never kept\)\.<\/span><\/p>/);
+  });
+
+  it('has what it costs straight under the box, before the things to try, where the wary look for it', () => {
+    const block = /\n:root\[data-scripts\]:not\(\[data-account="in"\]\) #make\[data-here="on"\] \{\n([\s\S]*?)\n\}/.exec(css)[1];
+    assert.match(block, /& \.promises \{ order: 1;/);
+    assert.match(block, /& \.mynotes-try \{ order: 2;/);
+    const phone = css.split('@container hero not (min-width: 34rem) {')[1].split('\n}')[0];
+    assert.match(css, /\n\.urgent:not\(\[hidden\]\) ~ \.promises \{ display: none; \}/, 'but never under Call 999');
+    assert.match(css, /\n:root\[data-scripts\]:not\(\[data-place\]\) \[data-costs\] \{ visibility: hidden; \}/, 'nor in another country\'s money for as long as the page does not know whose to say');
+    assert.match(phone, /& \.mynotes-get \{ display: block; order: 0;/, 'on a phone, under what you get back: what it is, then what it costs');
+    assert.doesNotMatch(phone, /& \.promises \{/);
   });
 
   it('lets "a short cartoon" take two lines where it is wider than a phone in one', () => {
@@ -1757,7 +1768,7 @@ describe('the box beside a reel still being made', () => {
     assert.equal(saidFor(tab, storage, 'r6'), 'Check if you need tax return, on gov.uk', 'a link by its page, never its address');
     assert.equal(saidFor(null, null, 'r1'), '', 'a browser that keeps nothing');
     // and it is that which is written across its picture (paintMaking), in letters anybody near could read: so never a letter's words there either
-    assert.match(readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8'), /paintMaking\(px, \{[^\n]*words: said \|\| heading\.textContent, things,/);
+    assert.match(readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8'), /paintMaking\(px, \{[^\n]*words: said \|\| heading\.textContent, things: moment\.plays \? things : \[\],/);
   });
 
   it('puts the question in the panel beside a reel being made, which is called by it until the reel plays', async () => {

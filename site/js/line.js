@@ -6,6 +6,7 @@ import { tidyLine, withLine } from '../../src/line.js';
 import { calm } from './calm.js';
 import { unreached } from './mine.js';
 import { clearOfKeyboard, KEYBOARD_LEAST } from './notes.js';
+import { submit } from './older.js';
 import { readReel } from './reels.js';
 
 /** For how long into a line a press to change the words is still for the one before it. */
@@ -24,10 +25,10 @@ export const meantBy = ({ at, playing, elapsed, hand }) => (at > 0 && playing &&
 export const lineOf = (scene) => String(scene?.say ?? scene?.caption ?? '');
 
 /** Scene `at` (from 0) of reel `raw` as it would look with `say` said in it, drawn and all: the player's own, or null while what is typed cannot be shown. */
-export function sceneWith(raw, at, say) {
+export function sceneWith(raw, at, say, plays = true) {
   const { scene } = withLine(raw.scenes[at], say);
   try {
-    return readReel({ ...raw, scenes: raw.scenes.map((each, i) => (i === at ? scene : each)) }).scenes[at];
+    return readReel({ ...raw, scenes: raw.scenes.map((each, i) => (i === at ? scene : each)) }, plays).scenes[at];
   } catch {
     return null;   // a word too long for its place on the picture, say: the service finds it another, and the picture waits
   }
@@ -146,7 +147,7 @@ export function startLines({ player, id, key, raw, local }) {
     reel = answer.reel;
     told = { at, words };
     document.getElementById('watch-checked')?.setAttribute('hidden', '');   // the pages it was checked against never said the new words
-    player.takeScenes(readReel(reel).scenes, local(answer.clips));
+    player.takeScenes(readReel(reel, player.show.plays).scenes, local(answer.clips));
     player.hearScene(at);
     // for the scenes under the reel (sheet.js), its copy kept here (kept.js) and its video to send (sendit.js), each of which says every line
     root.dispatchEvent(new CustomEvent('reelline', { bubbles: true, detail: { at, changes: answer.changed } }));
@@ -184,7 +185,7 @@ export function startLines({ player, id, key, raw, local }) {
     form.append(box, wrong, el('div', { className: 'line-keys' }, go, leave));
 
     const fit = () => { box.style.height = 'auto'; box.style.height = `${box.scrollHeight}px`; };
-    const look = () => { const scene = sceneWith(reel, at, box.value || said); if (scene) player.tryScene(at, scene); };
+    const look = () => { const scene = sceneWith(reel, at, box.value || said, player.show.plays); if (scene) player.tryScene(at, scene); };
     box.addEventListener('input', () => { wrong.textContent = ''; fit(); look(); });
     // a finger's tap on a word picks up all of it, to be typed over; another on the same word puts the caret where it was tapped
     let touch = false, picked = '';
@@ -197,10 +198,10 @@ export function startLines({ player, id, key, raw, local }) {
     // one line, so Enter is done, as the key on a phone's keyboard says; and Escape leaves it as it was
     box.addEventListener('keydown', (e) => {
       e.stopPropagation();   // the player's keys are the page's: Space is a space here
-      if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); form.requestSubmit(); }
+      if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); submit(form); }
       if (e.key === 'Escape') leave.click();
     });
-    leave.addEventListener('click', () => { if (go.disabled) return; const scene = sceneWith(reel, at, said); if (scene) player.tryScene(at, scene); close(); });
+    leave.addEventListener('click', () => { if (go.disabled) return; const scene = sceneWith(reel, at, said, player.show.plays); if (scene) player.tryScene(at, scene); close(); });
     const going = (on) => {
       go.disabled = box.readOnly = on;
       form.classList.toggle('is-going', on);

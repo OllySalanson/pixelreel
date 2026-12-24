@@ -278,7 +278,7 @@ function drawPicture(poster, id, plays) {
   return askPlay(plays, id).then((play) => {
     const canvas = poster.querySelector('canvas');
     try {
-      haveReel(showOf(id, play.reel, { clips: play.clips ?? [] }));
+      haveReel(showOf(id, play.reel, { clips: play.clips ?? [] }, '', play.playful === true));
     } catch {
       // still being made, gone, made but not one the player can read, or out of reach with no copy kept here: Reelie stands
       // where its picture will be, with the sign its page has (watch.js), or none where nothing is known
@@ -563,6 +563,7 @@ export function startMine() {
           no.addEventListener('click', keep);
           yes.addEventListener('click', () => {
             forgetMine(storage, reel.id);
+            forgetReel(reel.id).catch(() => {});   // and the copy Save to Your reels kept here, which whoever lost the internet on this device was shown (24 Dec 2026)
             goneFrom(`Removed: ${calledMine(reel)}.`);
           });
           return;

@@ -1,4 +1,15 @@
 {
+ "how-do-bees-make-honey": {
+  "from": "aebd82a882015dd3",
+  "says": [
+   "Bees make honey from flower nectar. They dry the sugary liquid until it stays sweet for months.",
+   "A worker bee sips nectar into a special stomach. She flies home carrying that sweet load for the hive.",
+   "Inside, other bees pass it mouth to mouth. Their bodies add parts that break the sugar into simpler bits.",
+   "Then they spread it thin and fan with their wings. That air carries water away, like a fan over washing.",
+   "When thick enough, they seal it in wax cells. Little water left means germs struggle, so it won't go bad.",
+   "The colony eats that stored food through cold months. So summer flowers still feed bees long after petals have gone."
+  ]
+ },
  "how-do-fireflies-glow": {
   "from": "f51063a9007378ad",
   "says": [
@@ -21,6 +32,53 @@
    "Big trolleys make your shopping look small, so you keep adding things. It is like taking a big bag out for one loaf.",
    "Buy one, get one free and other deals make another pack seem sensible. Soon your cupboard holds things nobody asked for.",
    "So take a list, use a small basket, and stay out of the treat aisles. You will buy supper, not the whole shop."
+  ]
+ },
+ "how-do-the-holes-get-into-swiss-cheese": {
+  "from": "e6857b972b80d7a7",
+  "says": [
+   "The holes are bubbles of gas made by friendly bacteria inside ageing cheese. Nobody drills or pokes them in afterwards.",
+   "When cheese is made, soft curds are pressed into a big wheel. Tiny bacteria are already mixed through the milk.",
+   "Bacteria feed on the cheese as it rests, giving off carbon dioxide gas. That gas has nowhere to go.",
+   "Small pockets of gas form, like bubbles rising in bread dough. Inside the firm wheel, they cannot drift away.",
+   "The wheels rest in a warm room for weeks. The gas pockets swell, and each becomes a round hole.",
+   "Big bubbles make big holes, while many tiny ones stay small. So one piece can look much holier than another.",
+   "Those bacteria also give Swiss cheese its nutty taste. So the holes show flavour being made inside, not just gaps."
+  ]
+ },
+ "how-do-touchscreens-feel-your-finger": {
+  "from": "6cb340a4eb39d4fe",
+  "says": [
+   "Touchscreens feel your finger because your body completes a tiny electric circuit. The screen notices where that circuit changes.",
+   "Just under the glass, a layer holds a faint charge spread evenly across the screen. Nothing moves until you arrive.",
+   "Your body carries electricity easily, unlike dry air, so it offers charge an easier way out. It inches closer.",
+   "On touching, a little charge flows into your finger, like a crowd edging through one open door. That spot dips slightly.",
+   "Tiny wires read that dip across the layer and pinpoint the spot. So the phone knows exactly where you touched.",
+   "That's why thick gloves fail, blocking your charge from the glass. A special stylus lets a little through instead.",
+   "So every tap borrows a tiny charge through you at one spot. The screen simply reports where it went."
+  ]
+ },
+ "how-do-you-make-a-strong-password": {
+  "from": "0acb13f3b5b0fc68",
+  "says": [
+   "Make it long and random, and different everywhere, so a password manager remembers four odd words joined together.",
+   "Fast computers now try billions of guesses each second, testing common passwords first, so short or predictable choices fall almost immediately.",
+   "Random words beat clever patterns, because guessing means knowing which words, in which order, not your birthday or pet's name.",
+   "Each added character multiplies the trials, like another dial on a safe lock, far beyond what eight chosen letters can offer.",
+   "Never reuse it, because after one site leaks it, criminals try that same password on your email, bank, and everywhere else.",
+   "Turn on two-step checks too, so a stolen password still isn't enough without your phone or security key confirming you.",
+   "That's why a leaked password from a forgotten old forum can still explain a break-in months later, unless yours was unique there."
+  ]
+ },
+ "how-do-you-open-a-stuck-jar": {
+  "from": "717e51a262530709",
+  "says": [
+   "Tap the lid edge, towel grip it, then twist. Warm water or a spoon lift helps air in.",
+   "As food cools, air inside shrinks, leaving lower pressure than outside. That outside air presses the lid down tight.",
+   "Tap the lid rim round with a spoon. That cracks the seal, like a suction cup peeling off glass, letting air in.",
+   "Wrap a tea towel round the lid and hold the jar steady. Twist the lid, not the jar, and your grip won't slip.",
+   "Still tight? Warm the lid with warm water, then lift one edge gently with a spoon. Air hisses in and pressure equalises.",
+   "Once it pops, opening is easy, because pressure is equal inside and out. Never force a bulging lid; throw that jar away safely."
   ]
  },
  "how-does-a-compass-know-where-north-is": {
@@ -69,6 +127,30 @@
    "That little ball rolls easily through water instead of sticking fast. Rinsing carries it, dirt and all, down the sink.",
    "Rubbing helps those tails reach into the grease and loosen it from the surface. Without rubbing, much dirt would stay behind.",
    "That's why water alone shifts dust, but a greasy pan needs soap. Soap gives grease a way to leave with the water."
+  ]
+ },
+ "what-actually-is-a-hiccup": {
+  "from": "f9faba4a8bf569e6",
+  "says": [
+   "A hiccup is a sudden spasm of your diaphragm, under your lungs. Air rushes in, then your voice box snaps shut.",
+   "Something irritates the nerves running to your diaphragm. It might be a stretched stomach after eating too fast.",
+   "That irritation sends a signal up your vagus nerve to your brain. The brain sends it straight back, no thinking needed.",
+   "Your diaphragm pulls down hard, like a piston yanking down, so air rushes into your lungs. That's the gulp you feel.",
+   "At the same moment, your vocal cords snap shut like a door slamming. The air hits them and makes that hic sound.",
+   "Fizzy drinks, laughing, or a sudden chill can set it off too. Usually the irritation fades, so the hiccups stop by themselves.",
+   "If hiccups last over two days, or keep coming back, see a doctor. For ordinary ones, just wait, they soon pass."
+  ]
+ },
+ "what-does-a-candle-flame-actually-burn": {
+  "from": "a225e2609da4bf8d",
+  "says": [
+   "It burns wax vapour, not the wick or the solid candle itself. Heat turns some wax into an invisible gas.",
+   "The flame's heat melts the wax near the top. That makes a little pool of liquid wax around the wick.",
+   "Liquid wax climbs the wick through tiny spaces, like water up a sponge. Near the flame, heat turns it to vapour.",
+   "The vapour mixes with oxygen in the air and burns. It gives out heat and light, plus water and carbon dioxide.",
+   "The gas burns round the edges, where it meets the air. Down near the wick, that's the faint blue bit.",
+   "The yellow glow mostly comes from tiny soot heated white-hot in the flame. Cover it, and that vapour escapes as smoke.",
+   "Blowing it out cuts off the vapour, so the flame dies and the wick smoulders. Relight it, and melted wax starts the flow again."
   ]
  },
  "why-can-you-hear-the-sea-in-a-shell": {
@@ -154,6 +236,18 @@
    "To shift it, give your mind another job, like a puzzle or a good chat with a friend."
   ]
  },
+ "why-do-stars-twinkle": {
+  "from": "3b439019277db5e3",
+  "says": [
+   "Stars twinkle because moving air above us bends their light this way and that. The star itself stays steady.",
+   "The light travels a huge distance to reach us, arriving as a neat, straight beam. We see the star as just a tiny point.",
+   "Above us the air is never still, with warm and cold patches always moving and mixing. It works like heat shimmer rising off a hot road on a summer day.",
+   "Those patches are thinner or thicker than the air beside them, so they bend the light a little differently. Each patch acts like a tiny lens in a rippling stream.",
+   "So the beam seems to wiggle as it comes down, sometimes landing full on your eye and sometimes missing. That is the twinkle, bright then dim, bright then dim again.",
+   "Planets look steadier because they are much closer, so they appear as small discs, not points. The wobbling averages out across the whole disc.",
+   "From space there is no moving air to bend the light at all. So telescopes up there see stars shining perfectly steady."
+  ]
+ },
  "why-do-traffic-jams-come-from-nowhere": {
   "from": "7b28b81d44b1b226",
   "says": [
@@ -164,6 +258,18 @@
    "That means the jam itself creeps backwards down the road, even though every car in it is heading forwards.",
    "So when you reach it, the driver who braked is long gone, and there's nothing to see.",
    "You can help by leaving a good gap. Then you can ease off gently, and the braking needn't spread."
+  ]
+ },
+ "why-does-honey-never-go-off": {
+  "from": "1b248bb2c67a6c3d",
+  "says": [
+   "Honey hardly ever goes off because it has almost no water. Without water, germs can't grow, and that's what spoils food.",
+   "Bees do the drying themselves. They fan their wings over nectar until most water leaves, then seal thick honey in wax comb.",
+   "The sugar helps too, because sugar loves water and holds tight to what's left. So even that water is locked away, like water soaked into a dry sponge.",
+   "Honey is also slightly sour, and germs dislike that acidity. It's another reason mould and bacteria struggle to get started in the jar.",
+   "Kept sealed, no damp air gets in to feed germs. If honey turns cloudy or grainy, that's just sugar crystallising, not going off.",
+   "That's why honey found in old Egyptian tombs had not rotted. Thousands of years old, and still too dry for germs to use.",
+   "So keep the lid tight and use a dry spoon. Do that, and your honey will stay good long after you will."
   ]
  },
  "why-does-popcorn-pop": {
@@ -198,6 +304,18 @@
    "Orange juice has acid and bitterness, but sugar normally balances them. Without sweetness, the sour, bitter tastes take over.",
    "Saliva rinses it away, so sweet taste returns in minutes. The juice hasn't changed, but your tongue has changed back.",
    "So drink your juice before cleaning your teeth, or wait a while after. Sweetness works again, and the juice tastes right."
+  ]
+ },
+ "why-does-turning-it-off-and-on-again-work": {
+  "from": "1972075ee4e7fbb7",
+  "says": [
+   "Turning it off and on again clears the stuck state. Everything starts fresh, like a first switch-on.",
+   "As you use a device, programs leave bits in its temporary memory. Bits clash, settings drift, and it slows or freezes.",
+   "Think of that memory as a desk never cleared for weeks. Papers pile up, useful things get buried, and nothing's easy to find.",
+   "Switching off cuts the power, so that temporary memory empties at once. When it starts again, programs rebuild it from scratch, cleanly.",
+   "Your saved photos and documents live on proper storage, not that temporary memory. So restarting wipes the mess without wiping your files away.",
+   "It also reloads the bits that talk to the screen, sound and network. Timers reset, connections remake, and a fresh start often unfreezes things.",
+   "That's why it's worth trying first, after saving your work. If the same fault returns, it may need an update or a repair."
   ]
  },
  "why-does-your-tummy-rumble": {
