@@ -3928,7 +3928,7 @@ for. `npm run official` opens every page again ("Who to ring", below). A line th
 of holidays, so on one the page says its week and "It may be shut on holidays" (`perhaps`, `mayBeShut`), never that it is shut or when it opens. An overdose in a child's spelling
 has 999 over it (`emergencyIn`), as whoever took it may feel nothing for a day.
 
-*Somebody old, ill or disabled, hurt by whoever looks after them* (`cared`, `caredFor` in `site/js/trouble.js`; Claude is told `vulnerable`; 24 Dec 2026) has Hourglass first,
+*Somebody old, ill or disabled, hurt by whoever looks after them* (`cared`, `caredFor` in `site/js/trouble.js`; Claude is told `mistreated`; 24 Dec 2026) has Hourglass first,
 which answers all of the UK day and night, and then Childline, as a child in care says "my carer" too, Samaritans, and how to tell the council. Of forty such lines eleven had had
 Childline first ("my carer hits me"), nine nothing ("the carer hits my nan"), and none a line for older people. A son or a lodger counts only beside something that says whoever he hurts needs looking
 after: a pension, an age over sixty, a wheelchair (`FRAIL`). Anything that says a child (`IN_CARE`) keeps `child`.

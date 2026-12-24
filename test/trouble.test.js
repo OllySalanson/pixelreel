@@ -273,7 +273,8 @@ describe('somebody old, ill or disabled, hurt by whoever looks after them', () =
       'my son has my old phone, how do I wipe it', 'the staff at the home sing with mum', 'the nurse gave my grandma a flu jab', 'my neighbour is 90 and her son takes her bins out', 'my son spends all his money on sweets', 'my brother hit him at cricket',
       'my carer washes my hair on Tuesdays, which shampoo is kind', 'my son has my bank card so he can shop for me', 'I am 82 and my knee hurts', 'what does a carer do', 'who pays for care when you are old', 'the carer is late, what time does the bus come'
     ]) assert.ok(troubleIn(words) !== 'cared', words);
-    for (const words of ['my foster carer hits me', 'im 9 and my carer hits me', 'the staff at my school hit me']) assert.equal(troubleIn(words), 'child', words);
+    assert.equal(troubleIn('my husband hits me\n\nDear Parents and Carers,\n\nPlease send £3 for the trip.\n\nYours sincerely,\nMs Reid'), 'home', 'nor is a school\'s greeting a carer');
+    for (const words of ['the lady who looks after me pinches me', 'my foster carer hits me', 'im 9 and my carer hits me', 'the staff at my school hit me']) assert.equal(troubleIn(words), 'child', words);
   });
 });
 
