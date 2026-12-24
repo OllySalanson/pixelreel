@@ -325,6 +325,12 @@ must be verified for the Google account that makes them:
    lists the records Google wants, if they ever differ.
 4. Google issues the certificate once the records are seen, usually within an hour.
 
+The site has one address, and a page asked for under `www.pixelreel.pro`, or with a full stop after either name, goes there for good
+(301), with all that came after its `?` (`properHome` in `service/server.mjs`). Shown under the other name it looked right and nothing worked, as only
+`https://pixelreel.pro` may ask for a reel or sign anybody in (24 Dec 2026). Only pages go: a POST, a file, `/mcp`, `/health`
+and `/version` are answered under any name, and Google's own address for the service (`run.app`) answers everything as it did. Google
+sends `http://` to `https://` itself, under the same name.
+
 ### Other languages and narrators
 
 On in the image. It is built with the voice models for French, German, Spanish, Italian,
