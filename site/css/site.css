@@ -575,8 +575,8 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
 .reel-asks li + li::after { left: auto; right: 2.5rem; clip-path: polygon(0 0, 100% 0, 100% 100%, 75% 100%, 75% 75%, 50% 75%, 50% 50%, 25% 50%, 25% 25%, 0 25%); }
 @container (min-width: 30rem) { .reel-asks .btn { font-size: 1.3125rem; padding: 0.6rem 1.2rem; min-height: 3.5rem; } }
 @container (max-width: 19rem) { .turn-title { font-size: 1.75rem; } .reel-turn { padding-inline: 0.9rem; } .turn-ask .reel-turn .btn, .turn-again { padding-inline: 0.7rem; font-size: 1rem; } .reel-asks li { max-width: 90%; } .reel-asks li + li { max-width: 84%; } .reel-asks .btn { font-size: 0.9375rem; padding: 0.25rem 0.7rem; line-height: 1.2; } }
-html:not([data-motion="off"]) .reel.asking .reel-asks li { animation: ask-pop 0.28s steps(4) both; transform-origin: 2rem 100%; }
-html:not([data-motion="off"]) .reel.asking .reel-asks li + li { animation-delay: 0.7s; transform-origin: calc(100% - 3rem) 100%; }
+html:not([data-motion="off"]) .reel.asking .reel-asks li { animation: var(--grow, ask-pop 0.28s steps(4) both); transform-origin: 2rem 100%; }
+html:not([data-motion="off"]) .reel.asking .reel-asks li + li { animation: var(--grow, ask-pop 0.28s steps(4) 0.7s both); transform-origin: calc(100% - 3rem) 100%; }
 @keyframes ask-pop { from { transform: scale(0); } to { transform: none; } }
 
 /* one gold Send it at a time: while the end has one, the one under the reel is as plain as the keys beside it */

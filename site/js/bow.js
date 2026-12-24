@@ -78,11 +78,13 @@ export function paintBow(px, { t = 0, cast = [], words = '', still = false, ask 
   const bow = clamp((at - all) / BOW_S, 0, 1), dip = Math.round(5 * Math.sin(bow * Math.PI));
   const hop = (i, k) => (k > 0 && k < 1 ? Math.abs(Math.round(3 * Math.sin(k * Math.PI * 3 + i))) : 0);
   let along = Math.round((W - wide) / 2);
-  const over = Math.round(part * (ASK_RIGHT - (along + wide)));
+  // each to its place on the other side, as far right as there is room; whoever has none walks off
+  let place = Math.max(ASK_LEFT + REELIE_W + 6, ASK_RIGHT - (wide - REELIE_W - 6));
   stand(px, Math.round(px.lerp(px.lerp(W + 10, along, come(0)), ASK_LEFT, part)), stage - hop(0, come(0)) + Math.round(dip / 2), at, { still: still || bow > 0, look: bow > 0 && bow < 1 ? [0, 1] : [0, 0] });
   along += REELIE_W + 6;
   row.forEach((thing, i) => {
-    const k = come(i + 1), x = Math.round(px.lerp(W + 10, along, k)) + over;
+    const k = come(i + 1), to = place + thing.w > ASK_RIGHT + 4 ? W + 10 : place, x = Math.round(px.lerp(px.lerp(W + 10, along, k), to, part));
+    place += thing.w + 6;
     if (k > 0) {
       // a bow: everything above its feet comes down, a pixel of its own at a time, as deep as it is tall
       const cut = Math.min(dip >> 1, Math.floor(thing.rows.length / 4)), rows = cut ? [...thing.rows.slice(0, thing.rows.length >> 1), ...thing.rows.slice((thing.rows.length >> 1) + cut)] : thing.rows;
@@ -96,5 +98,5 @@ export function paintBow(px, { t = 0, cast = [], words = '', still = false, ask 
 /** Where, from the left of the picture (0 to 1), the middle of whoever asks the second question is: the first after Reelie, or Reelie. */
 export function secondAsks(cast) {
   const { row, wide } = rowOf(cast);
-  return row.length ? (ASK_RIGHT - wide + REELIE_W + 6 + row[0].w / 2) / 320 : null;
+  return row.length ? (Math.max(ASK_LEFT + REELIE_W + 6, ASK_RIGHT - (wide - REELIE_W - 6)) + row[0].w / 2) / 320 : null;
 }

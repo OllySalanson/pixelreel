@@ -381,7 +381,7 @@ export function startWatching() {
     root.querySelector('.reel-screen').append(list);
     const at = cast2 && secondAsks(cast2);
     if (at) list.style.setProperty('--second', at);
-    root.addEventListener('reelend', () => { asks = setTimeout(() => { root.classList.add('asking'); for (const b of list.querySelectorAll('.btn')) { b.style.width = ''; const r = document.createRange(); r.selectNodeContents(b.firstElementChild); const look = getComputedStyle(b); b.style.width = `${Math.ceil(r.getBoundingClientRect().width + parseFloat(look.paddingLeft) + parseFloat(look.paddingRight)) + 1}px`; } }, calm() ? 0 : (BOW_LASTS + PART_S * 0.6) * 1000); });
+    root.addEventListener('reelend', () => { asks = setTimeout(() => { list.style.setProperty('--grow', 'none'); root.classList.add('asking'); for (const b of list.querySelectorAll('.btn')) { b.style.width = ''; const r = document.createRange(); r.selectNodeContents(b.firstElementChild); const look = getComputedStyle(b); b.style.width = `${Math.ceil(r.getBoundingClientRect().width + parseFloat(look.paddingLeft) + parseFloat(look.paddingRight)) + 1}px`; } list.style.removeProperty('--grow'); }, calm() ? 0 : (BOW_LASTS + PART_S * 0.6) * 1000); });
     root.addEventListener('reelplay', () => { clearTimeout(asks); root.classList.remove('asking'); });
   }
 
