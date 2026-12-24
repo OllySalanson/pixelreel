@@ -143,6 +143,9 @@ button { font: inherit; letter-spacing: inherit; word-spacing: inherit; color: i
 /* Two quick presses on a key (Next, Next) are two presses, never a phone's "tap twice to zoom in": the page jumped to
    twice its size under a child's finger. Two fingers still make the page bigger, and one still moves it. */
 button, .btn, summary, label, input, select, textarea { touch-action: manipulation; }
+/* and a key held is a key pressed (boot.js), never a word of it picked out to be copied */
+button, summary { -webkit-user-select: none; user-select: none; }
+label:has([type="checkbox"], [type="radio"]) { -webkit-user-select: none; user-select: none; }
 /* A phone shades grey whatever it takes a press to be for. Pressing Reelie, who is only painted, that was the whole band of the page, a flash at every
    press (24 Dec 2026). So nothing is shaded but a link or a key with no pressed look of its own, whose only sign it is that the press was heard. */
 html { -webkit-tap-highlight-color: transparent; }
