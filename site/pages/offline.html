@@ -1,25 +1,35 @@
 <!--
 title: Not online - Pixel Reel
 description: There is no internet just now. Pages of this site you have opened before still work, and any reel you kept.
+fetch: /reels/site-offline/reel.json
 -->
 
-<!-- shown by the service worker (site/js/sw.js) in place of a page it has no copy of, when there is no internet -->
-<section class="section lost" aria-labelledby="lost-title">
-  <div class="wrap duo">
-    <div class="head">
-      <h1 id="lost-title">You are not online</h1>
-      <p class="lead">Pages you have opened before still work. So does a reel you saved to Your reels.</p>
+<!-- shown by the service worker (site/js/sw.js) in place of a page it has no copy of, when there is no internet. It keeps the cartoon here
+     on the device too, for just this (reels/site-offline) -->
+<link rel="stylesheet" href="/site/css/offline.css">
+<section class="section offline" aria-labelledby="lost-title">
+  <div class="wrap">
+    <div class="offline-says">
+      <h1 id="lost-title">The internet has gone. <span>This cartoon hasn't.</span></h1>
+      <p class="lead">It knows how to get the internet back.</p>
+    </div>
+    <div class="offline-reel">
+      <button class="poster" type="button" data-reel="site-offline" data-kicker="No internet needed" aria-label="{{offlineposter}}">
+        <canvas class="shot" data-reel="site-offline" data-scene="5" data-whole width="960" height="540" aria-hidden="true"></canvas>
+        <span class="poster-title">{{offlinetitle}}</span>
+        <span class="poster-meta"><span class="poster-length" data-length="site-offline">Under a minute</span></span>
+      </button>
+    </div>
+    <div class="offline-ways">
       <div class="row">
         <!-- a link to nowhere new asks for this same page again -->
         <a class="btn btn-gold btn-big" href="">Try again</a>
-        <!-- shown by kept.js when a reel is kept here: on a phone the reels kept are more than a screen down, under the test card -->
+        <!-- shown by kept.js when a reel is kept here: on a phone the reels kept are more than a screen down -->
         <a class="btn btn-paper btn-big" href="#kept" data-to-kept hidden>Your kept reels</a>
         <a class="btn btn-paper btn-big" href="/">Back to the start</a>
       </div>
+      <p>This page opens by itself once the internet is back. Pages you have opened before still work. So does a reel you saved to Your reels.</p>
     </div>
-    <figure class="signal" aria-label="A television test card that says: no signal.">
-      <canvas data-signal width="960" height="540" aria-hidden="true"></canvas>
-    </figure>
   </div>
 </section>
 

@@ -1,0 +1,21 @@
+/* The page for when there is no internet (site/pages/offline.html), and no other page asks for this. */
+
+/* What has happened and what is still here on one side, the cartoon as big as there is room for on the other, and what else to press under
+   the words. On a phone they stand one under another, the cartoon before the keys. */
+.offline { padding-block: clamp(1.25rem, 4vw, 4rem) clamp(2.5rem, 6vw, 5rem); }
+.offline > .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, min(42rem, 54%)); grid-template-rows: auto 1fr; gap: 0 clamp(2rem, 5vw, 4.5rem); }
+.offline h1 { max-width: 9em; font-size: min(clamp(2.5rem, 5vw, 4.75rem), 12vw); line-height: 1.06; }
+.offline h1 span { display: block; }
+.offline .lead { margin-top: 1rem; }
+.offline-reel { grid-area: 1 / 2 / span 2; align-self: center; }
+.offline-reel .poster { --cast: rgba(20, 27, 45, 0.16); }
+.offline-reel .poster-title { font-size: clamp(1.25rem, 2vw, 1.625rem); }
+.offline-ways .row { margin-top: 1.75rem; }
+.offline-ways > p { margin-top: 1.25rem; max-width: 26em; color: var(--ink-soft); }
+/* on a laptop's short window the picture gives way, never its Play key */
+@media (min-width: 60.01rem) { .offline-reel { width: min(100%, max(20rem, (100svh - 17rem) * 16 / 9)); justify-self: end; } }
+@media (max-width: 60rem) {
+  .offline > .wrap { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .offline-reel { grid-area: auto; margin-top: 1rem; }
+  .offline h1 { max-width: none; }
+}

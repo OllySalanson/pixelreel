@@ -2,7 +2,7 @@
 // when there is no internet (site/js/sw.js, run here with stand-ins for the browser's
 // parts), what a phone is told about it (the manifest), and the page that shows how to add it.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { appManifest, robotsTxt, SITE_PAGES, sitemapXml, sitePage } from '../service/site.mjs';
@@ -66,7 +66,7 @@ function worker(site = {}, { browser = 'Mozilla/5.0 (X11; Linux x86_64) AppleWeb
       '/site/css/site.css': 'body {}', '/site/js/main.js': 'main()', '/site/fonts/lexend.woff2': 'letters',
       ...site
     },
-    online: true, slow: new Set(), claimed: false, skipped: false, preloading
+    online: true, slow: new Set(), claimed: false, skipped: false, preloading, navigator: { userAgent: browser }
   };
   const fetch = async (what, options = {}) => {
     const path = pathOf(what);
@@ -84,7 +84,7 @@ function worker(site = {}, { browser = 'Mozilla/5.0 (X11; Linux x86_64) AppleWeb
     location: { origin: ORIGIN },
     addEventListener: (name, run) => { handlers[name] = run; },
     skipWaiting: async () => { world.skipped = true; },
-    navigator: { userAgent: browser },
+    navigator: world.navigator,
     registration: { navigationPreload: { enable: async () => { world.preloading = true; }, disable: async () => { world.preloading = false; } } },
     clients: { claim: async () => { world.claimed = true; } }
   };
@@ -368,6 +368,43 @@ describe('the service worker', () => {
     await tell('message', { data: 'keep everything' });
     await tell('message', { data: { keep: Array.from({ length: 500 }, (_, i) => `/page-${i}`) } });
     assert.equal(asked.length, 40, 'and only so many at a time');
+  });
+
+  it('keeps the voice of the cartoon for when there is no internet, its list only once every recording is here', async () => {
+    const at = '/reels/site-offline/audio/', list = `${at}manifest.json`, clips = ['a.mp3', 'b.mp3'].map((file) => at + file);
+    const all = { [list]: JSON.stringify({ clips: [{ file: 'a.mp3' }, { file: 'b.mp3' }] }), [clips[0]]: 'one', '/how': PAGE('How it works') };
+    const { world, caches, asked, tell, ask } = worker(all);
+    await tell('install');
+    assert.ok(!asked.some((path) => path.startsWith(at)), 'not while the page is still coming');
+    await tell('message', { data: { keep: ['/how'] } });
+    assert.ok(!caches.paths('pixelreel-pages-1').includes(list), 'one of them would not come: with no list its scenes are read by the device, and never wait for the internet');
+    world.site[clips[1]] = 'two';
+    await tell('message', { data: { keep: ['/how'] } });
+    assert.deepEqual(caches.paths('pixelreel-sound-1').sort(), clips);
+    assert.ok(caches.paths('pixelreel-pages-1').includes(list));
+    assert.equal(asked.filter((path) => path === clips[0]).length, 1, 'and none is fetched twice');
+    asked.length = 0;
+    await tell('message', { data: { keep: ['/how'] } });
+    assert.deepEqual(asked, [], 'once it is all here nothing more is asked for');
+    world.online = false;
+    assert.equal(await (await ask(clips[1])).text(), 'two');
+    assert.equal((await (await ask(list)).json()).clips.length, 2);
+  });
+
+  it('leaves the cartoon\'s voice to somebody who saves data, and never lets it go to make room', async () => {
+    const at = '/reels/site-offline/audio/', site = { [`${at}manifest.json`]: '{"clips":[{"file":"a.mp3"}]}', [`${at}a.mp3`]: 'one' };
+    const saving = worker(site);
+    saving.world.navigator.connection = { saveData: true };
+    await saving.tell('install');
+    await saving.tell('message', { data: { keep: ['/'] } });
+    assert.deepEqual(saving.caches.paths('pixelreel-sound-1'), []);
+    const clips = Array.from({ length: 402 }, (_, i) => `/reels/volcano/audio/clip${i}.mp3`);
+    const { caches, tell, ask } = worker({ ...site, ...Object.fromEntries(clips.map((clip) => [clip, 'la'])) });
+    await tell('install');
+    await tell('message', { data: { keep: ['/'] } });
+    for (const clip of clips) await ask(clip);
+    assert.ok(caches.paths('pixelreel-sound-1').includes(`${at}a.mp3`), 'the oldest there, and still there');
+    assert.ok(!caches.paths('pixelreel-sound-1').includes(clips[0]));
   });
 
   it('gets out of the way if anything goes wrong inside it', async () => {
@@ -1014,5 +1051,13 @@ describe('adding Pixel Reel to a phone', () => {
     assert.match(offline, /<a class="btn btn-gold btn-big" href="">Try again<\/a>/);
     assert.match(offline, /<a class="btn btn-paper btn-big" href="\/">Back to the start<\/a>/);
     assert.match(offline, /<body class="page-offline">/, 'which app.js looks for, to try again by itself when the internet comes back');
+  });
+
+  it('has a cartoon there to watch, whose words and pictures are kept with the page, and which needs nothing from anywhere', () => {
+    assert.match(offline, /<button class="poster" type="button" data-reel="site-offline" data-kicker="No internet needed" aria-label="[^"]+">/);
+    assert.match(offline, /<link rel="preload" as="fetch" crossorigin href="\/reels\/site-offline\/reel\.json">/, 'named by the page, so the service worker keeps it as it does all the page names');
+    const reel = JSON.parse(readFileSync(root('reels/site-offline/reel.json'), 'utf8'));
+    assert.doesNotMatch(JSON.stringify(reel), /https?:/);
+    assert.ok(existsSync(root('reels/site-offline/audio/manifest.json')), 'recorded');
   });
 });
