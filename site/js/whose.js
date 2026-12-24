@@ -10,10 +10,16 @@ const TILE = 24, INK = 0.76;
 
 const middle = (list, at = 0.5) => (list.length ? [...list].sort((a, b) => a - b)[Math.min(list.length - 1, Math.floor(list.length * at))] : 0);
 
-/** Each pixel of a picture ({ data, width, height }) that is ink, as 1: darker than the paper round it, however the light falls on it. */
-export function inkOf({ data, width, height }) {
-  const grey = new Uint8Array(width * height), across = Math.ceil(width / TILE), down = Math.ceil(height / TILE), paper = new Float32Array(across * down);
+/** How light each pixel of a picture ({ data, width, height }) is, 0 to 255. */
+export function greyOf({ data, width, height }) {
+  const grey = new Uint8Array(width * height);
   for (let i = 0; i < grey.length; i++) grey[i] = 0.3 * data[i * 4] + 0.59 * data[i * 4 + 1] + 0.11 * data[i * 4 + 2];
+  return grey;
+}
+
+/** Each pixel of a picture, `grey` (greyOf), that is ink, as 1: darker than the paper round it, however the light falls on it. */
+export function inkOf(grey, width, height) {
+  const across = Math.ceil(width / TILE), down = Math.ceil(height / TILE), paper = new Float32Array(across * down);
   const counts = new Uint16Array(256);
   for (let ty = 0; ty < down; ty++) for (let tx = 0; tx < across; tx++) {
     counts.fill(0);
@@ -112,6 +118,33 @@ export function linesIn(marks) {
     return { left: own[0].left, right: Math.max(...own.map(({ right }) => right)), top: middle(full.map(({ top }) => top), 0.1), bottom: middle(full.map(({ bottom }) => bottom), 0.8), em, words, n: full.length };
   }).filter(Boolean).sort((a, b) => a.top - b.top);
   return { lines, turned };
+}
+
+/** How many rows a line is made to be read, and how much of them is over and under a capital that stands on its line: 1.25 capitals from the line up, 0.45 down. */
+export const ROWS = 24;
+const UP = 1.25, DOWN = 0.45;
+
+/**
+ * A line of print (linesIn, on a page `turned` so far) cut out of the photo's `grey` and put straight, ROWS tall: { width, cells }, each cell how dark it is, 0 to 255, a column at a time
+ * as wide as a row is tall. Straight along its own letters, as a page seen from one side has no two lines quite level.
+ */
+export function stripOf(line, grey, width, height, turned) {
+  const all = line.words.flatMap(({ letters }) => letters), cap = line.em * 0.74, feet = all.filter(({ h }) => h > cap * 0.45).map(({ left, right, bottom }) => [(left + right) / 2, bottom]), leans = [];
+  for (let i = 0; i < feet.length; i++) for (let j = i + 1; j < feet.length; j++) if (feet[j][0] - feet[i][0] > line.em * 2) leans.push((feet[j][1] - feet[i][1]) / (feet[j][0] - feet[i][0]));
+  const lean = Math.max(-0.05, Math.min(0.05, middle(leans))), foot = middle(feet.map(([u, v]) => v - lean * u)), step = ((UP + DOWN) * cap) / ROWS, from = line.left - cap * 0.4;
+  const across = Math.max(8, Math.min(900, Math.round((line.right - line.left + cap * 0.8) / step))), cells = new Uint8Array(across * ROWS), seen = new Float32Array(across * ROWS), cos = Math.cos(turned), sin = Math.sin(turned), much = Math.max(1, Math.min(4, Math.round(step)));
+  for (let c = 0; c < across; c++) for (let r = 0; r < ROWS; r++) {
+    let sum = 0;
+    for (let a = 0; a < much; a++) for (let b = 0; b < much; b++) {
+      const u = from + (c + (a + 0.5) / much) * step, v = foot + lean * u + ((r + (b + 0.5) / much) / ROWS) * (UP + DOWN) * cap - UP * cap;
+      const x = Math.max(0, Math.min(width - 1.01, u * cos - v * sin - 0.5)), y = Math.max(0, Math.min(height - 1.01, u * sin + v * cos - 0.5)), i = Math.floor(x), j = Math.floor(y), dx = x - i, dy = y - j, at = j * width + i;
+      sum += (grey[at] * (1 - dx) + grey[at + 1] * dx) * (1 - dy) + (grey[at + width] * (1 - dx) + grey[at + width + 1] * dx) * dy;
+    }
+    seen[c * ROWS + r] = sum / (much * much);
+  }
+  const sorted = Float32Array.from(seen).sort(), paper = sorted[Math.floor(sorted.length * 0.85)], ink = sorted[Math.floor(sorted.length * 0.02)];
+  for (let i = 0; i < cells.length; i++) cells[i] = Math.max(0, Math.min(255, Math.round((255 * (paper - seen[i])) / Math.max(20, paper - ink))));
+  return { width: across, cells };
 }
 
 const level = (letters) => { const tall = letters.map(({ h }) => h), most = Math.max(...tall); return Math.min(...tall) > most * 0.8 && Math.max(...letters.map(({ bottom }) => bottom)) - Math.min(...letters.map(({ bottom }) => bottom)) < most * 0.25; };
@@ -220,7 +253,7 @@ export function whoseOf(lines, like = () => 0) {
 
 /** Where to black out a photo ({ data, width, height }): { address, dear }, each a list of bars of four corners, [[x, y], ...], in its own pixels; or null where it is no letter to somebody. */
 export function whoseLetter(photo) {
-  const ink = inkOf(photo), { lines, turned } = linesIn(marksIn(ink, photo.width, photo.height)), whose = whoseOf(lines, (line) => dearness(line, ink, photo.width, turned)), cos = Math.cos(turned), sin = Math.sin(turned);
+  const { width, height } = photo, ink = inkOf(greyOf(photo), width, height), { lines, turned } = linesIn(marksIn(ink, photo.width, photo.height)), whose = whoseOf(lines, (line) => dearness(line, ink, photo.width, turned)), cos = Math.cos(turned), sin = Math.sin(turned);
   if (!whose) return null;
   const corners = ({ left, right, top, bottom }) => [[left, top], [right, top], [right, bottom], [left, bottom]].map(([u, v]) => [u * cos - v * sin, u * sin + v * cos]);
   return { address: whose.address.map(corners), dear: whose.dear.map(corners) };
