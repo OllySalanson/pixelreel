@@ -6,11 +6,12 @@ const GOOD = { 'cache-control': 'public, max-age=31536000, immutable', 'content-
 
 /** A browser as Playwright's looks from outside, on a site that says `answers[path]` and counts what it is asked. */
 function standIn(answers) {
-  const reached = [], said = [];
+  const reached = [], said = [], workers = [];
   const newContext = async () => {
-    const told = {}; let route = null;
+    const told = {}, at = workers.push('comes') - 1; let route = null;
     return {
       route: async (which, hand) => { route = { which, hand }; },
+      addInitScript: async (run) => { workers[at] = `${run}`.includes('serviceWorker.register = ') ? 'never comes' : 'comes'; },
       on: (what, fn) => { told[what] = fn; },
       /** Opens `path`, and gives back what its page got. */
       get: (path, method = 'GET') => new Promise((ok) => {
@@ -26,7 +27,7 @@ function standIn(answers) {
       })
     };
   };
-  return { reached, said, browser: keeps({ newContext, close: async () => 'shut' }, { out: (line) => said.push(line) }) };
+  return { reached, said, workers, browser: keeps({ newContext, close: async () => 'shut' }, { out: (line) => said.push(line) }) };
 }
 
 test('a file that never changes is asked for once, by however many browsers, and comes as it did', async () => {
@@ -60,4 +61,10 @@ test('what is sent is always sent, and a browser given twice is counted once', a
   await one.get('/v/a1/site/js/app.js');
   await one.get('/v/a1/site/js/app.js', 'POST');
   assert.deepEqual(reached, ['GET /v/a1/site/js/app.js', 'POST /v/a1/site/js/app.js']);
+});
+
+test('the first browser of a visit has the site\'s service worker, which fetches every file again, and later ones go without', async () => {
+  const { workers, browser } = standIn({});
+  for (let n = 0; n < 3; n += 1) await browser.newContext();
+  assert.deepEqual(workers, ['comes', 'never comes', 'never comes']);
 });
