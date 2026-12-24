@@ -9,19 +9,21 @@
 @font-face { font-family: 'OpenDyslexic'; src: url('/site/fonts/opendyslexic-bold.woff2') format('woff2'); font-weight: 600 900; font-display: swap; }
 @font-face { font-family: 'Orange Kid'; src: url('/fonts/orange-kid.woff2') format('woff2'); font-display: swap; }
 /* What stands in for Lexend until it comes, a second or two on a slow phone, is made as wide and as tall as it: Verdana where there is one (Apple's and
-   Windows), Roboto on Android. Lexend is 17 per cent wider than Roboto in a heading, so as it came a heading took another line, and everything under it
-   went down: 66 pixels on the prices, on a real phone (24 Dec 2026). Each size is the width of these pages' own words in Lexend over theirs, for each weight we use, as Lexend grows wider
-   as it grows heavier; 600 and 700 are a little under it, as the bar's own words are, or the bar let go of Pixel Reel beside Reelie until Lexend came */
-@font-face { font-family: 'Lexend by Verdana'; src: local('Verdana'); font-weight: 100 400; size-adjust: 95.4%; ascent-override: 104.8%; descent-override: 26.2%; line-gap-override: 0%; }
-@font-face { font-family: 'Lexend by Verdana'; src: local('Verdana'); font-weight: 500; size-adjust: 97.4%; ascent-override: 102.7%; descent-override: 25.7%; line-gap-override: 0%; }
-@font-face { font-family: 'Lexend by Verdana'; src: local('Verdana Bold'), local('Verdana-Bold'); font-weight: 600; size-adjust: 88.5%; ascent-override: 113%; descent-override: 28.2%; line-gap-override: 0%; }
-@font-face { font-family: 'Lexend by Verdana'; src: local('Verdana Bold'), local('Verdana-Bold'); font-weight: 700; size-adjust: 90%; ascent-override: 111.1%; descent-override: 27.8%; line-gap-override: 0%; }
-@font-face { font-family: 'Lexend by Verdana'; src: local('Verdana Bold'), local('Verdana-Bold'); font-weight: 800 900; size-adjust: 93%; ascent-override: 107.5%; descent-override: 26.9%; line-gap-override: 0%; }
-@font-face { font-family: 'Lexend by Roboto'; src: local('Roboto'), local('Roboto-Regular'); font-weight: 100 400; size-adjust: 110%; ascent-override: 90.9%; descent-override: 22.7%; line-gap-override: 0%; }
-@font-face { font-family: 'Lexend by Roboto'; src: local('Roboto'), local('Roboto-Regular'); font-weight: 500; size-adjust: 112.3%; ascent-override: 89%; descent-override: 22.3%; line-gap-override: 0%; }
-@font-face { font-family: 'Lexend by Roboto'; src: local('Roboto Bold'), local('Roboto-Bold'), local('Roboto'); font-weight: 600; size-adjust: 111%; ascent-override: 90.1%; descent-override: 22.5%; line-gap-override: 0%; }
-@font-face { font-family: 'Lexend by Roboto'; src: local('Roboto Bold'), local('Roboto-Bold'), local('Roboto'); font-weight: 700; size-adjust: 113%; ascent-override: 88.5%; descent-override: 22.1%; line-gap-override: 0%; }
-@font-face { font-family: 'Lexend by Roboto'; src: local('Roboto Bold'), local('Roboto-Bold'), local('Roboto'); font-weight: 800 900; size-adjust: 117.3%; ascent-override: 85.3%; descent-override: 21.3%; line-gap-override: 0%; }
+   Windows), Roboto on Android. Lexend is 19 per cent wider than Roboto in a heading, so as it came a heading took another line, and everything under it
+   went down: 66 pixels on the prices, on a real phone (24 Dec 2026). Each size is the width of these pages' own words in Lexend over theirs, for each
+   weight we use, as Lexend grows wider as it grows heavier. Android's Chrome finds no bold Roboto by name, and thickens the plain one only where its face
+   says it is lighter than 600: so there is one for all the heavy words, 599, as wide as lets the bar keep Pixel Reel beside Reelie, as with Lexend.
+   The pixel letters, a third narrower than any, have theirs too: a reel's name took three lines, then two. Only for the letters they have themselves. */
+@font-face { font-family: 'Lexend by Verdana'; src: local('Verdana'); font-weight: 100 400; size-adjust: 94.8%; ascent-override: 105.5%; descent-override: 26.4%; line-gap-override: 0%; }
+@font-face { font-family: 'Lexend by Verdana'; src: local('Verdana'); font-weight: 500; size-adjust: 96.8%; ascent-override: 103.3%; descent-override: 25.8%; line-gap-override: 0%; }
+@font-face { font-family: 'Lexend by Verdana'; src: local('Verdana Bold'), local('Verdana-Bold'); font-weight: 600; size-adjust: 88%; ascent-override: 113.6%; descent-override: 28.4%; line-gap-override: 0%; }
+@font-face { font-family: 'Lexend by Verdana'; src: local('Verdana Bold'), local('Verdana-Bold'); font-weight: 700; size-adjust: 89.5%; ascent-override: 111.7%; descent-override: 27.9%; line-gap-override: 0%; }
+@font-face { font-family: 'Lexend by Verdana'; src: local('Verdana Bold'), local('Verdana-Bold'); font-weight: 800 900; size-adjust: 92.4%; ascent-override: 108.2%; descent-override: 27.1%; line-gap-override: 0%; }
+@font-face { font-family: 'Lexend by Roboto'; src: local('Roboto'), local('Roboto-Regular'); font-weight: 100 400; size-adjust: 109.5%; ascent-override: 91.3%; descent-override: 22.8%; line-gap-override: 0%; }
+@font-face { font-family: 'Lexend by Roboto'; src: local('Roboto'), local('Roboto-Regular'); font-weight: 500; size-adjust: 111.8%; ascent-override: 89.4%; descent-override: 22.4%; line-gap-override: 0%; }
+@font-face { font-family: 'Lexend by Roboto'; src: local('Roboto'), local('Roboto-Regular'); font-weight: 599; size-adjust: 115.5%; ascent-override: 86.6%; descent-override: 21.6%; line-gap-override: 0%; }
+@font-face { font-family: 'Orange Kid by Verdana'; src: local('Verdana'); size-adjust: 63.7%; ascent-override: 153.5%; descent-override: 34.9%; line-gap-override: 0%; unicode-range: U+0020-007E, U+00A0-00AC, U+00AE-00B4, U+00B6-00FF, U+2013-2014, U+2018-201A, U+201C-201E, U+2026; }
+@font-face { font-family: 'Orange Kid by Roboto'; src: local('Roboto'), local('Roboto-Regular'); size-adjust: 73.3%; ascent-override: 133.4%; descent-override: 30.3%; line-gap-override: 0%; unicode-range: U+0020-007E, U+00A0-00AC, U+00AE-00B4, U+00B6-00FF, U+2013-2014, U+2018-201A, U+201C-201E, U+2026; }
 
 :root {
   --u: 4px;
@@ -32,7 +34,7 @@
   --gold: #ffcc4d; --gold-lip: #c98a12; --teal: #55d6be; --teal-lip: #23917c;
   --red: #d63a3a; --focus: #1f4e9c;
   --font: 'Lexend', 'Lexend by Verdana', 'Lexend by Roboto', Verdana, Tahoma, sans-serif;
-  --pixel: 'Orange Kid', 'Lexend', monospace;
+  --pixel: 'Orange Kid', 'Orange Kid by Verdana', 'Orange Kid by Roboto', 'Lexend', monospace;
   --size: 1; --leading: 1.6; --tracking: 0.012em; --wording: 0.06em;
   --gutter: clamp(1.25rem, 4vw, 3rem);
   /* the page's one width: the bar, the top of the home page and every part under it start and end on the same line. The
