@@ -248,6 +248,18 @@ describe('the page of plans', () => {
   const choose = (document, id) => document.querySelector(`[data-plan="${id}"] [data-choose]`);
   const offered = (document) => document.querySelectorAll('[data-plan]').filter((card) => !card.hidden).map((card) => [card.dataset.plan, card.querySelector('[data-price]').textContent]);
 
+  // found by axe, 24 Dec 2026: the step before Pay and the one for a name and logo take the page's own big words away, and theirs were a smaller
+  // heading, so a screen reader's key for the main heading of the page found none. Stop our emails? was spoken as a status, and no heading at all
+  it('has a main heading at every step, for a screen reader to go to, and only the one of the step that shows', () => {
+    const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
+    for (const [name, own, step, shows] of [['plans', 'plans-title', 'till-title', '.plans-page:has(#till-pay:not([hidden])) #plans-title'], ['you', 'you-title', 'own-end-title', '.you:has(#own-end:not([hidden])) #you-title']]) {
+      const main = [...page(name).matchAll(/<h1\b([^>]*)>/g)].map(([, says]) => says);
+      assert.deepEqual(main.map((says) => /id="([^"]*)"/.exec(says)[1]).sort(), [own, step].sort());
+      assert.ok(css.includes(`${shows} { display: none; }`), 'the page\'s own goes as the step comes');
+    }
+    for (const name of ['plans', 'you', 'stop']) assert.doesNotMatch(page(name), /<h[1-6]\b[^>]*\brole=/, `${name}: a heading given another role is a heading no longer`);
+  });
+
   it('says all of what is about to be paid before Pay, which goes to Stripe\'s own page', async () => {
     await open({ signedIn: true, plans: [small, big], seller: SELLER }, async ({ $, document, asked, went }) => {
       const heard = [];

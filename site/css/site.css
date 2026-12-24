@@ -2132,9 +2132,9 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 #you-unchecked { display: grid; justify-items: start; gap: 0.5rem; }
 :is(.you-card, .till-pay, .own-end) .you-small { font-size: 1rem; color: var(--ink-soft); overflow-wrap: anywhere; }
 .own-end { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem 2.5rem; align-items: start; }
-.you:has(#own-end:not([hidden])) h1 { display: none; }   /* the step has big words of its own, as the one before paying does */
-.own-end h2 { max-width: none; font-size: clamp(2.6rem, 4.2vw + 1rem, 4.75rem); line-height: 1.06; letter-spacing: -0.025em; }
-:is(.own-end, .till-pay) h2:focus { outline: none; }   /* only for a screen reader to begin at */
+.you:has(#own-end:not([hidden])) #you-title { display: none; }   /* the step has big words of its own, as the one before paying does */
+.own-end h1 { max-width: none; font-size: clamp(2.6rem, 4.2vw + 1rem, 4.75rem); line-height: 1.06; letter-spacing: -0.025em; }
+:is(.own-end, .till-pay) h1:focus { outline: none; }   /* only for a screen reader to begin at */
 .till-pay .btn[aria-disabled="true"] { opacity: 0.6; cursor: default; }   /* until its tick is ticked (askSure, till.js) */
 .till-move { padding: 0.5rem 0; }
 .till-move input:disabled { cursor: progress; }
@@ -2144,7 +2144,7 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
    there is room, else between them and Pay. What is said of Stripe and who sells is under Pay, or a small phone's first screen has no Pay on it */
 .plans-page:has(#till-pay:not([hidden])) #plans-title { display: none; }
 .till-pay { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem 3.5rem; align-items: start; }
-.till-pay h2 { font-size: clamp(2.6rem, 4.2vw + 1rem, 4.75rem); line-height: 1.06; letter-spacing: -0.025em; }
+.till-pay h1 { max-width: none; font-size: clamp(2.6rem, 4.2vw + 1rem, 4.75rem); line-height: 1.06; letter-spacing: -0.025em; }
 .till-days { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.25rem), 1fr)); max-width: 31.5rem; gap: calc(var(--u) * 2 + 0.75rem); margin: var(--u); padding: 0; list-style: none; text-align: center; }
 .till-days li { padding-bottom: 0.9rem; background: var(--card); box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line); }
 .till-days span { display: block; padding: 0.35rem 0.25rem; background: var(--dusk); color: #ffffff; font: 1.75rem/1.2 var(--pixel); }
@@ -2200,7 +2200,7 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .till-pay .who-from { margin-top: 0; }
 @media (min-width: 64rem) {
   .till-pay { grid-template: auto auto auto auto auto 1fr / auto minmax(0, 1fr); }
-  .till-pay h2 { grid-column: 1 / -1; }
+  .till-pay h1 { grid-column: 1 / -1; }
   .till-days { grid-template-columns: repeat(2, 15rem); max-width: none; }
   .till-pay > :is(.till-move, .till-more:last-child) { max-width: 33rem; }
   .till-first { grid-area: 2 / 2 / span 5; }   /* beside the leaves and Pay, which stay together */
@@ -2247,12 +2247,12 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .own-end canvas { display: block; width: calc(100% - var(--u) * 4); height: auto; margin: calc(var(--u) * 2); box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep); }
 @media (min-width: 60rem) {
   .own-end { grid-template-columns: auto minmax(0, 1fr); }
-  .own-end h2 { grid-column: 1 / -1; }
+  .own-end h1 { grid-column: 1 / -1; }
   .own-end canvas { width: auto; max-width: min(56vw, 44rem); height: auto; max-height: max(20rem, 100svh - 16rem); }   /* all of it, on a laptop's first screen */
 }
 @media (max-width: 39.99rem) {
   .own-end { gap: 0.75rem; }
-  .own-end h2 { font-size: 2.25rem; }
+  .own-end h1 { font-size: 2.25rem; }
   .own-end canvas { justify-self: center; width: auto; max-width: calc(100% - var(--u) * 4); max-height: 30svh; }
   .own-end .account-form { gap: 0.5rem; }
   .own-end-keys { display: grid; grid-template-columns: 1fr 1fr; }

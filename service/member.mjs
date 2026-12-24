@@ -11,7 +11,7 @@ const tick = (id, words) => `<label class="mynotes-more"><input type="checkbox" 
 /** Where a plan gives whoever pays for it an ending of their own (ending.mjs), its step (site/js/ownend.js): how their reels will end, drawn as the video draws it, and what to give for it. */
 const OWN_END = `
     <div class="own-end" id="own-end" hidden>
-      <h2 id="own-end-title" tabindex="-1">How your reels end</h2>
+      <h1 id="own-end-title" tabindex="-1">How your reels end</h1>
       <canvas id="own-end-look" role="img" aria-label="The last picture of your reels"></canvas>
       <form class="account-form" id="own-end-form">
         <label for="own-end-name" data-own-give>Name</label>
@@ -163,7 +163,7 @@ export function plansHtml({ free, till }, { escape }) {
       <p class="plans-facts">Stop any time, in one press. Changed your mind? Email us in the first 14 days and you get it all back. You pay with Stripe, so we never see your whole card number.${till.who ? ` <a href="${WHO_AT}">${WHO_SAYS}</a>` : ''}</p>
     </div>
     <div class="till-pay" id="till-pay" hidden>
-      <h2 id="till-title" tabindex="-1"></h2>
+      <h1 id="till-title" tabindex="-1"></h1>
       <ul class="till-days" id="till-days" role="list"></ul>
       <div class="till-more till-first">
         <p class="till-any">Stop any time, in one press.</p>
