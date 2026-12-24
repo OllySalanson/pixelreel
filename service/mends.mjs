@@ -2,7 +2,7 @@
 // never changed, as every reel handed out so far plays from it, in its own voice and words: a reel handed out from now on is said
 // as it is here, read once by each voice as anybody first asks for it in that voice, and that reading kept (Saved.hand). Its scene's
 // `title` and `caption` change with it where they are wrong too.
-// A line with a caption and no `say` has only the words under its picture put right, which nobody has to read: those are right in every reel.
+// A line with a caption or a title and no `say` has only the words over or under its picture put right, which nobody has to read: those are right in every reel.
 // Each fact was looked up before it was changed. A reel made again (npm run ready -- make) is in its writer's new words, so its
 // lines here do nothing then, and may go.
 import { createHash } from 'node:crypto';
@@ -269,7 +269,7 @@ export const MENDS = [
   // how do pigeons find their way home: smell has the best evidence, and how they know where they are is still argued about
   { was: 'So a pigeon heading home is using sun, magnetism and landmarks together. They have a map sense, and compasses built in.',
     say: 'So a pigeon heading home uses the Sun, magnetism, smell and landmarks together. Just how it knows where it started from, scientists still argue about.',
-    caption: 'Sun, magnetism, smell and landmarks, together.' },
+    title: 'All of them together', caption: 'Sun, magnetism, smell and landmarks.' },
 
   // how do supermarkets get you to buy more: the cold store is at the back too
   { was: 'Milk sits at the far end, so you walk past everything else to reach it. Plenty else catches your eye on the way.',
@@ -304,7 +304,7 @@ export const MENDS = [
     title: 'Hard to predict', caption: 'Tickling needs a touch you cannot predict.' },
   { was: 'Delay your own touch with a machine, even briefly, and it feels strange. Then you can tickle yourself, because timing seems wrong.',
     say: 'Let a machine delay your own touch, even briefly, and it starts to feel tickly. The longer the delay, the more it tickles, because the timing seems wrong.',
-    caption: 'A small delay makes your own touch tickle.' },
+    title: 'Delay makes it tickle', caption: 'A small delay makes your own touch tickle.' },
   { was: 'Your ribs and feet have especially sensitive skin, full of nerves. Even there, tickling needs surprise before it sets you off.',
     say: 'Your sides, armpits and feet are the most ticklish places, and nobody is quite sure why. Even there, tickling needs surprise before it sets you off.',
     title: 'The ticklish places', caption: 'Even ticklish places need the surprise.' },
@@ -340,7 +340,15 @@ export const MENDS = [
   // why does toothpaste ruin orange juice: juice softens teeth, and brushing straight after wears them: wait an hour (Oral Health Foundation)
   { was: 'So drink your juice before cleaning your teeth, or wait a while after. Sweetness works again, and the juice tastes right.',
     say: 'So give it a little while after brushing, and the juice tastes right again. If you have your juice first, wait an hour before you brush, as its acid softens your teeth.',
-    title: 'Wait a while', caption: 'Juice first? Wait an hour before you brush.' }
+    title: 'Wait a while', caption: 'Juice first? Wait an hour before you brush.' },
+
+  // how does a whole song fit in a phone: it is the chip that has billions of switches; a song is a few million bytes
+  { was: 'The squeezed file sits in a flash chip, with billions of tiny switches and no moving parts. That is why it is so small and sturdy.',
+    caption: 'A chip of tiny switches holds the song.' },
+
+  // why can you hear the sea in a shell: its heading was no sentence
+  { was: 'The shell favours low sounds, much as a hollow cup does. Bigger shells sound lower, smaller ones sound higher.',
+    title: 'Low sounds win' }
 ];
 
 const saidIn = (scene) => String(scene?.say ?? scene?.caption ?? '').trim();
@@ -362,7 +370,7 @@ export function mends(list = MENDS) {
     /** What `line` is now: itself, but where it is put right. */
     now: (line) => by.get(line)?.say ?? line,
     /** reel.json `raw` with the words put right that nobody has to read. */
-    captioned: (raw) => each(raw, (scene, { say, caption }) => (say === undefined && scene.caption !== caption ? { ...scene, caption } : null)),
+    captioned: (raw) => each(raw, (scene, { say, title = scene.title, caption = scene.caption }) => (say === undefined && (scene.caption !== caption || scene.title !== title) ? { ...scene, title, caption } : null)),
     /** reel.json `raw` as it is to be read afresh, each line put right and what the scene shows following it; `raw` itself where none is. */
     respoken: (raw) => each(raw, (scene, { say, title, caption }) => (say === undefined ? null : { ...withLine(scene, say).scene, title: title ?? scene.title, caption: caption ?? scene.caption })),
     /** What reel.json `raw`, as it was, is known to have taught (`taught`), or null where that is what a line put right said before. */

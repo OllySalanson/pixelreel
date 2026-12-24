@@ -23,7 +23,7 @@
   ["Familiar landmarks", "Rivers, roads and fields show the way home.", "They learn rivers, roads and fields below from earlier flights. When those landmarks look familiar, they know which way home lies."],
   ["Smells on wind", "Young birds learn smells carried home by wind.", "Young birds learn smells carried home on the wind. Together, sun, magnetism and sight mean they rarely rely on just one."],
   ["Carried far away", "Released miles away, they still turned for home.", "That's why birds carried miles away in baskets still turned straight for home. Messages were even tied to them in wartime."],
-  ["Compasses together", "Sun, magnetism, smell and landmarks, together.", "So a pigeon heading home uses the Sun, magnetism, smell and landmarks together. Just how it knows where it started from, scientists still argue about."]
+  ["All of them together", "Sun, magnetism, smell and landmarks.", "So a pigeon heading home uses the Sun, magnetism, smell and landmarks together. Just how it knows where it started from, scientists still argue about."]
  ] },
  "how-do-supermarkets-get-you-to-buy-more": { "question": "How do supermarkets get you to buy more?", "scenes": [
   ["The short answer", "They lead you past treats to the basics.", "They lead you past treats on your way to the basics, so you grab more than you meant to buy."],
@@ -162,7 +162,7 @@
   ["Listening very fast", "A microphone samples sound thousands of times a second.", "When a song is recorded, a microphone listens thousands of times every second. Each time, it notes how loud the sound is then."],
   ["Numbers on and off", "The notes become a long list of numbers.", "Those loudness notes become a long list of numbers. The phone stores each number as tiny switches, on or off."],
   ["Squeezed smaller", "Compression drops sounds you hardly hear.", "Then the file is squeezed, dropping repeats and sounds your ears barely notice, rather like rolling clothes to pack a suitcase tight. That shrinks it a lot."],
-  ["Stored in a chip", "Billions of tiny switches hold the song.", "The squeezed file sits in a flash chip, with billions of tiny switches and no moving parts. That is why it is so small and sturdy."],
+  ["Stored in a chip", "A chip of tiny switches holds the song.", "The squeezed file sits in a flash chip, with billions of tiny switches and no moving parts. That is why it is so small and sturdy."],
   ["Press play", "Play un-squeezes the numbers back into sound.", "When you press play, the phone unsqueezes the numbers and turns them back into changing loudness. A tiny speaker vibrates the air, and you hear the song."],
   ["Thousands of songs", "Small files mean thousands of songs fit.", "So a three-minute song may take only a few million bytes. Thousands can fit inside, and each still sounds whole to your ears."]
  ] },
@@ -259,7 +259,7 @@
   ["Not the sea", "The sea noise comes from the room.", "You are not hearing the sea. You are hearing the room around you, made louder and deeper by the shell."],
   ["A hollow cup", "Sound bounces and builds inside it.", "Isn't a shell like a tiny room with no windows? Sound bounces inside it again and again, instead of escaping."],
   ["Faint sound everywhere", "Even quiet rooms are full of sound.", "Even this quiet room is full of faint sound. Your ears miss most of it, because it is so weak."],
-  ["Low sounds favour", "Bigger shells sound lower, smaller higher.", "The shell favours low sounds, much as a hollow cup does. Bigger shells sound lower, smaller ones sound higher."],
+  ["Low sounds win", "Bigger shells sound lower, smaller higher.", "The shell favours low sounds, much as a hollow cup does. Bigger shells sound lower, smaller ones sound higher."],
   ["One ear covered", "One amplified ear makes it seem loud.", "Hold one to your ear, the other ear open. You get the amplified hum, so it seems to roar."],
   ["Try it yourself", "Quiet kills it; cupped hands reveal it.", "In a very quiet place, it almost disappears. Cup your hands round your ears anywhere, and you'll hear it too."],
   ["Listen again", "You hear your room, made strange.", "So next time you try it, listen for the room itself. You are hearing home, with the sea far away."]
@@ -279,7 +279,7 @@
   ["Hard to predict", "Tickling needs a touch you cannot predict.", "Tickling needs a touch your body cannot quite predict. That small surprise is what makes you squirm and laugh."],
   ["Expected feeling cancelled", "Your brain subtracts the expected feeling.", "Your brain subtracts the expected feeling, like hearing your own voice as you speak and scarcely noticing it. Little gets through."],
   ["Another person surprises", "Another person cannot be predicted.", "Another person's fingers wobble and wander in ways you cannot forecast. The mismatch slips past that filter, so it feels new."],
-  ["Delay makes it strange", "A small delay makes your own touch tickle.", "Let a machine delay your own touch, even briefly, and it starts to feel tickly. The longer the delay, the more it tickles, because the timing seems wrong."],
+  ["Delay makes it tickle", "A small delay makes your own touch tickle.", "Let a machine delay your own touch, even briefly, and it starts to feel tickly. The longer the delay, the more it tickles, because the timing seems wrong."],
   ["The ticklish places", "Even ticklish places need the surprise.", "Your sides, armpits and feet are the most ticklish places, and nobody is quite sure why. Even there, tickling needs surprise before it sets you off."]
  ] },
  "why-do-bananas-ripen-everything-near-them": { "question": "Why do bananas ripen everything near them?", "scenes": [
