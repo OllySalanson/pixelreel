@@ -44,7 +44,7 @@ export const HOSTS = { 'meta/muse-ember-1.1': ['google-vertex'] };
  * privacy page; HOSTS). A model not here is named by its own id, as run by other companies.
  */
 export const PLAINLY = {
-  'meta/muse-ember-1.1': { name: 'Muse Ember', runs: "[Google](https://policies.google.com/privacy)'s computers", keeps: 'Google may keep words its safety checks flag for up to 90 days' }
+  'meta/muse-ember-1.1': { name: 'Muse Ember', whose: 'Google', runs: "[Google](https://policies.google.com/privacy)'s computers", keeps: 'Google may keep words its safety checks flag for up to 90 days' }
 };
 
 /** What every request asks of OpenRouter's routing: only hosts that keep nothing and train on nothing, and no other if they fail. */

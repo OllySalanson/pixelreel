@@ -3,6 +3,7 @@
 // page shares, and a page each in site/pages/, written as HTML or, for the plain ones, as
 // Markdown. This puts a page together; service/static.mjs serves the files a page loads.
 import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { checkedOf, checkedParts } from '../site/js/checked.js';
 import { helpLines, OFFICIAL_SAYS, officialName, ringHref } from '../site/js/official.js';
 import { COMPANIES, offerSays, PANEL_SAYS } from '../site/js/door.js';
@@ -17,6 +18,7 @@ import { SPRITES } from '../site/js/sprites.js';
 import { ICONS } from '../src/icons.js';
 import { INTRO } from '../src/reel.js';
 import { PALETTE } from '../src/palette.js';
+import { BANK_DIR } from './bank.mjs';
 import { PLAINLY } from './openrouter.mjs';
 import { byAccent } from './reels.mjs';
 import { frontSideHtml, frontTitleHtml, justJoinedHtml, justPaidHtml } from './front.mjs';
@@ -28,6 +30,7 @@ import { askHtml, companiesHtml, joiningHtml } from './joining.mjs';
 import { lostHtml } from './lost.mjs';
 import { letterHtml, letterKeyHtml } from './letter.mjs';
 import { tryPlace } from './tries.mjs';
+import { crowdHtml } from './crowd.mjs';
 import { APPS, FIRST, homeScreen } from './pocket.mjs';
 import { readShelf } from './shelf.mjs';
 import { codeVersion, ofVersion } from './static.mjs';
@@ -1036,6 +1039,7 @@ function art(kind, name, scale, values = {}) {
   const made = name === 'named' && values.reelstate === 'ready';
   if (kind === 'player') return name === 'empty' || name === 'named' ? playerHtml(null, { titleHtml: name === 'named' ? values.reeltitle ?? null : null, waiting, off: name === 'named' && !made, held: made ? [ROOM] : [] }) : playerHtml(name);
   if (kind === 'mynotes') return notesHtml(name === 'first', { shown: values.here === 'on', again: values.againshown, voice: values.voicekey, door: Boolean(values.door), signUp: values.doorsignup === 'on', free: values.freepromise, cost: name === 'first' ? values.doorcost : '', ask: values.doorask, waiting: ['queued', 'writing', 'recording'].includes(values.reelstate) });
+  if (kind === 'banked') return spriteSvg(banked(name).rows, { colours: banked(name).colours, scale: Number(scale) || 4 });
   const sprite = kind === 'icon' ? ICONS[name] && { rows: ICONS[name] } : SPRITES[name];
   if (!sprite) throw new Error(`the site has no ${kind} called "${name}"`);
   return spriteSvg(sprite.rows, { colours: sprite.colours, scale: Number(scale) || 4 });
@@ -1270,6 +1274,29 @@ export const voiceSaid = (narrators = []) => (narrators.some((narrator) => NARRA
   : '');
 
 /**
+ * The bank's pictures a page itself shows (`{{banked:<name>:<how big>}}`), and the group each is in: only that group's file is read, and once,
+ * as reading the whole bank holds every visitor up for a second or two.
+ */
+const BANKED = { photo: 'school-art', 'cassette-tape': 'music-stage', 'film-reel': 'music-stage', 'sticky-note': 'money-work', rainbow: 'weather-earth', letterbox: 'home' };
+const bankedRead = new Map();
+const banked = (name) => {
+  if (!bankedRead.has(name)) {
+    const line = readFileSync(join(BANK_DIR, 'pictures', `${BANKED[name]}.jsonl`), 'utf8').split('\n').find((one) => one.includes(`"name":"${name}"`));
+    bankedRead.set(name, JSON.parse(line));
+  }
+  return bankedRead.get(name);
+};
+
+/**
+ * What the privacy page's shredder and shelf say (site/pages/privacy.html) that is not the same on every service: whose AI reads a letter (`other`,
+ * as writersSaid has it), and the email address an account is kept with (`door`, Door.page or null).
+ */
+export const shredSays = ({ door = null, other = null } = {}) => ({
+  airuns: `Anthropic${other ? ` or ${PLAINLY[other]?.whose ?? 'another company'}` : ''} runs that AI, and deletes its copy within 30 days.`,
+  keepsemail: door ? `\n      <li><span class="keeps-pic">${spriteSvg(banked('letterbox').rows, { colours: banked('letterbox').colours, scale: 4 })}</span><h3>Your email</h3><p>Only if you make an account, with your list of reels. <strong>Close it, and they go at once.</strong></p></li>` : ''
+});
+
+/**
  * What the rooms of How it works say (site/pages/how.html) that is not the same on every service: whether it makes reels itself (`here`), the
  * front door and its till (`door`, Door.page or null), who reads (`narrators`, `usual`) and whose computers a letter goes to (`other`, `looks`,
  * as writersSaid has them). An answer of a few words is said big in its room and on the board over them all, so it is never a sentence.
@@ -1303,7 +1330,9 @@ export function houseSays({ here = false, door = null, narrators = [], usual = '
     companies: `${listed(gets)}${never.length ? `\n      <p class="floor-never">${never.length > 1 ? 'Two more help, and never get your letter:' : 'One more helps, and never gets your letter:'}</p>\n${listed(never)}` : ''}`,
     needclaude: `${here ? 'No. You can make one right here. Claude is an AI you can chat to, and if you use it, you can ask it for a reel too.' : 'Yes. Claude is an AI you can chat to, and it writes the scenes. Its free plan works.'} <a href="/claude">Show me how</a>`,
     keepreel: here ? 'Yes. Under your reel, press Save to Your reels, and it plays with no internet.' : 'Yes. Ask Claude for the video. You get a file you can save, or send on WhatsApp.',
-    deletereel: here ? 'Delete it any time, under Your reels. A photo or a file of a letter is never kept at all.' : 'Ask Claude to delete it any time, in the chat where it was made.',
+    pen: here ? 'There is a pen for it under your photo. ' : '',
+    sharing: here ? ' If you ask something like "Why is the sky blue?", the next person to ask may get the same cartoon. Never who asked, and never one made from your letter.' : '',
+    deletereel: here ? 'Delete it any time, under Your reels. Its link stops working at once, and our last spare copy goes 7 days later. Only a short note of what it was about stays. A photo or a file of a letter is never kept at all.' : 'Ask Claude to delete it any time, in the chat where it was made.',
     whorunsit: till?.who ? ` <span class="unbroken">(<a href="${WHO_AT}">who that is</a>)</span>` : ''
   };
 }
@@ -1331,7 +1360,8 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   const quiet = quietOf(counting, doorOn);
   const pages = pagesAt(doorOn);
   path ??= name === 'owner' ? '/owner' : Object.keys(pages).find((p) => pages[p] === name) ?? '/';   // the owner's page is in no list of them (owner.mjs)
-  const markdown = !existsSync(siteFile(`pages/${name}.html`));
+  // the privacy page is a shredder with all its words under it (privacy.html), and only those words (privacy.md) where no letter is ever sent here
+  const markdown = !existsSync(siteFile(`pages/${name}.html`)) || (name === 'privacy' && values.here !== 'on');
   const { facts, body } = pageFacts(readFileSync(siteFile(`pages/${name}.${markdown ? 'md' : 'html'}`), 'utf8'));
   // the connector's address is long and has no spaces: <wbr> lets a narrow screen break it before "/mcp", not mid-word
   const doorValues = doorOn
@@ -1352,7 +1382,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   Object.assign(links, links.here === 'on'
     ? { pressabout: `${costs.freeabout} Give it a letter, an article or a plan, on its website or by asking Claude, and ${reelIs}`, pressneed: 'A web browser. Or Claude, on any plan, the free one included.' }
     : { pressabout: `Pixel Reel is a free add-on for Claude. Ask Claude to explain something, such as a letter, an article or a plan, and ${reelIs}`, pressneed: 'Claude. Any plan, the free one included.' });
-  if (name === 'how') Object.assign(links, houseSays({ here: links.here === 'on', door: doorOn, narrators, usual, other, looks }));
+  if (name === 'how' || name === 'privacy') Object.assign(links, houseSays({ here: links.here === 'on', door: doorOn, narrators, usual, other, looks }));
   // how long one takes: what the wait itself says (reels.js), here; in a chat, about what the reel runs for
   links.howlong = links.here === 'on' ? 'About half a minute.' : 'About as long as the reel itself. So, a minute or two.';
   const heading = /^# (.+)$/m.exec(body)?.[1];
@@ -1361,8 +1391,11 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   // and every plain page offers to be read out, in full (aloud.js shows the button where the browser has a voice)
   const watch = `\n<p class="doc-reel">${facts.reel ? `<button class="btn btn-reel" type="button" data-reel="${escapeHtml(doorReel(facts.reel, doorOn))}">Make a pixel reel about this</button>` : ''}<button class="btn btn-paper" type="button" data-read-page data-needs-speech>Read this page to me</button></p>`;
   // an email address has no spaces either: it breaks after its @, never mid-word (the terms' was cut in two on a phone at the biggest letters, 24 Dec 2026)
+  const inWords = (words) => markdownHtml(fill(words, { url: baseUrl, mcp: `${baseUrl}/mcp`, website: quiet.website, writers: writersSaid(links.here === 'on' ? other : null, { looks }), voice: voiceSaid(narrators), ...privacyDoor(doorOn), ...costs }));
+  if (name === 'privacy' && !markdown) Object.assign(links, shredSays({ door: doorOn, other }), { docreel: watch, inwords: inWords(pageFacts(readFileSync(siteFile('pages/privacy.md'), 'utf8')).body.replace(/^# .+$/m, '')) });
+  if (name === 'credits') Object.assign(links, { crowd: crowdHtml(NARRATORS, links.here === 'on' ? readers(narrators, usual) : [], spriteSvg), docreel: watch, inwords: inWords(pageFacts(readFileSync(siteFile('pages/credits.md'), 'utf8')).body.replace(/^# .+$/m, '')) });
   const main = (markdown
-    ? `<article class="doc">\n${markdownHtml(fill(body, { url: baseUrl, mcp: `${baseUrl}/mcp`, website: quiet.website, writers: writersSaid(links.here === 'on' ? other : null, { looks }), voice: voiceSaid(narrators), ...privacyDoor(doorOn), ...costs })).replace('</h1>', () => `</h1>${watch}`)}\n</article>`
+    ? `<article class="doc">\n${inWords(body).replace('</h1>', () => `</h1>${watch}`)}\n</article>`
     : fill(dropComments(body), links)).replace(/(>[\w.]+@)([\w.]+<\/a>)/g, '$1<wbr>$2');
   const ahead = [
     ...[...new Set([...siteModules(), ...(facts.module ? siteModules(facts.module) : [])])].map((module) => `<link rel="modulepreload" href="${module}">`),   // and those of the page's own script

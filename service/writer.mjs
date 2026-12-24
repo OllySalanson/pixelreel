@@ -15,6 +15,7 @@ import { brokenOffCents, cents4, centsOf } from './costs.mjs';
 import { CAREFUL, TOPICS, topicOf } from './daybook.mjs';
 import { datesIn, goneTooSoon, NO_YEAR } from './dates.mjs';
 import { DEEPER, padding, spokenWords, thinness } from './depth.mjs';
+import { PICTURE_HERE } from './docx.mjs';
 import { readRepo, repoOf, repoText } from './github.mjs';
 import { hintLine, wordsGiven } from './hints.mjs';
 import { foundNotes, LookupError, tidySearches } from './lookup.mjs';
@@ -83,7 +84,8 @@ ${formatGuide(language ? [language] : [], [], { pictures })}
 How to answer:
 - Reply with one JSON object and nothing else: the reel. No words before or after it, and no code fence.${pictures === 'cards' ? '' : `\n- Add "topic" to the reel: what it is about, broadly, as the one of these that fits best: ${TOPICS.map((t) => `"${t}"`).join(', ')}.
 - Add "general" to the reel: true only if anybody at all could have asked for this reel and been shown it, at any time, because what the visitor gave and what the reel says are general knowledge, nothing in either is about the visitor, their own things or plans, or any private person, home or small business, and nothing it says depends on what day it is. If you are not sure, false.
-- Add "taught" to the reel: the one thing it teaches, as one plain sentence of at most six short words that the visitor could repeat to a friend, such as "Cold slows a battery down." It is shown when the reel ends, in the reel's language, on a phone's narrow screen.`}
+- Add "taught" to the reel: the one thing it teaches, as one plain sentence of at most six short words that the visitor could repeat to a friend, such as "Cold slows a battery down." It is shown when the reel ends, in the reel's language, on a phone's narrow screen.
+- Four things no reel has: a photo, picture or drawing of the visitor's own shown in it ("photo"), music, a song or a rap in it ("music"), their own voice, or that of somebody they know, reading it ("ownvoice"), and more than four minutes ("long"). Only where the visitor plainly asks for one of those of the reel itself, add "undone" to the reel, with its name as given here. Make the reel of the rest of what they ask, and never speak of it there: Pixel Reel tells them.`}
 ${language
     ? `- The visitor has asked for this reel in ${languageName(language)}, whatever language what they gave is in. Write every word of it in ${languageName(language)}: the titles, the captions, what Peter says and the words in the pictures. Write it as someone who speaks ${languageName(language)} would say it, not as a translation, and set "language" to "${language}".`
     : `- Write the reel in English, whatever language what the visitor gave is in. Use British spelling${pictures === 'cards' ? '.' : ' and words, unless the request asks for American English.'}`}
@@ -502,14 +504,17 @@ const MAY_BE = 'it may be a photo of a letter or a bill, or of several of its pa
  */
 const ONLY_PART = `If the picture shows only part of something longer (it says "overleaf", "page 1 of 4" or "see section C" and that is not there, a sentence is cut off at the foot, or a letter has no end), say so plainly in the last scene: this is only the part in the photo, there is more on the pages that are not in it, and they should read those too, or add photos of them and make it again. Say what the page says is there, if it does. Never tell them there is nothing to do, or nothing else in it, from part of a letter. Where nothing shows that there is more, say nothing of it.`;
 
+/** What Claude is told of a Word document's words (`text`) where a big picture stood among them, which only a PDF's are shown with. */
+const picturesOut = (text) => (text?.includes(PICTURE_HERE) ? `\nThe document's words say where a picture stands in it that was not read. If what is in one may matter, say plainly, early on, that the pictures in the document could not be read, and that they can be if it is saved as a PDF and given again. Never guess what one shows.` : '');
+
 /** Words for Claude, with the file that was clipped to the notes (if one was) put before them. */
-const withFile = (source, text) => (source.file ? [...shown(source.file), { type: 'text', text: source.file.kind === 'picture' ? `${text}\n${ONLY_PART}` : text }] : text);
+const withFile = (source, text) => (source.file ? [...shown(source.file), { type: 'text', text: source.file.kind === 'picture' ? `${text}\n${ONLY_PART}` : `${text}${picturesOut(source.file.text)}` }] : text);
 
 /** What to say to Claude for what the visitor gave (see sourceOf in service/try.mjs): the first message's content. */
 function ask(source, read = [], pages = []) {
   switch (source.kind) {
     case 'words': return `Make a pixel reel about this:\n${isLink(source.about) ? whole(source.about.trim()) : source.about}${repoNotes(read, reposIn(source).length)}${pages.length ? pageNotes(pages, pagesIn(source).length) : pagesNote(source)}`;
-    case 'text': return `Make a pixel reel that explains this writing, which the visitor gave. It is everything between the two lines of dashes.\n${between(source.text)}`;
+    case 'text': return `Make a pixel reel that explains this writing, which the visitor gave. It is everything between the two lines of dashes.\n${between(source.text)}${picturesOut(source.text)}`;
     case 'document': return `Make a pixel reel that explains this document, which the visitor gave. Its words are everything between the two lines of dashes.\n${between(source.text)}`;
     case 'pdf': return [...shown(source), { type: 'text', text: 'Make a pixel reel that explains this document, which the visitor gave.' }];
     case 'picture': return [...shown(source), { type: 'text', text: `Make a pixel reel that explains what this picture shows or says. The visitor gave it: ${MAY_BE}.\n${ONLY_PART}` }];

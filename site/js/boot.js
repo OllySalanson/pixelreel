@@ -217,13 +217,19 @@
     // taken for no width at all in Safari 16.4 to 18.1, so all seemed to be on one row, and "Pixel Reel" was printed over "Examples" (24 Dec
     // 2026). Out of the page and in again, it is measured afresh.
     const afresh = (name) => { if (!name) return; name.style.display = 'none'; void name.offsetWidth; name.style.display = ''; };
+    // The bar keeps the height it has while the steps are tried: two rows for a moment, as they are, moved the page under it down by a row, and
+    // a phone's browser, which keeps the words being read where they are, went down with it and stayed. So on the home page's way up the box
+    // came in sight, went again, and Make a reel came and went in the bar as fast as a finger could drag: nobody got up (24 Dec 2026).
+    const head = bar.parentElement;
+    head.style.height = `${head.getBoundingClientRect().height}px`;
     for (let step = 0; step <= STEPS; step++) {
       if (step) bar.dataset.tight = String(step); else { delete bar.dataset.tight; afresh(bar.querySelector?.('.logo span')); }
       if (oneRow()) break;
     }
+    head.style.height = '';
     // and how tall it is then, so that a part of the page a link leads to starts right under it (site.css, section[id]),
     // said before the browser takes a page opened at one of its parts there
-    root.style.setProperty('--bar', `${bar.parentElement.getBoundingClientRect().height}px`);
+    root.style.setProperty('--bar', `${head.getBoundingClientRect().height}px`);
   };
   // First as soon as the bar has been read, which is when what follows it is there. The
   // stylesheet is in by then: it comes before this script, which waits for it.

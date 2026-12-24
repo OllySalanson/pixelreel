@@ -127,6 +127,12 @@ button { font: inherit; letter-spacing: inherit; word-spacing: inherit; color: i
 /* Two quick presses on a key (Next, Next) are two presses, never a phone's "tap twice to zoom in": the page jumped to
    twice its size under a child's finger. Two fingers still make the page bigger, and one still moves it. */
 button, .btn, summary, label, input, select, textarea { touch-action: manipulation; }
+/* A phone shades grey whatever it takes a press to be for. Pressing Reelie, who is only painted, that was the whole band of the page, a flash at every
+   press (24 Dec 2026). So nothing is shaded but a link or a key with no pressed look of its own, whose only sign it is that the press was heard. */
+html { -webkit-tap-highlight-color: transparent; }
+a, button, summary, label, input, select, textarea { -webkit-tap-highlight-color: initial; }
+/* and a drawing that answers a press for itself is never shaded, nor picked up as if to copy it, held or pressed twice */
+.scene, .reel canvas, .munch-press, .munch-watch, .daft-screen { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 :focus-visible { outline: var(--u) solid var(--focus); outline-offset: var(--u); }
 .reel:focus { outline: none; }   /* a reel given the keyboard by a press of the mouse (pressedFull in player.js) is nothing to press itself: no ring round the whole player */
 .night { --focus: #ffffff; }
@@ -278,6 +284,8 @@ html[data-paper="night"] .top .top-make:is(:root[data-account="in"][data-more] *
 :is(.night, [data-paper="night"] .sky) :is(h1, h2, h3, p):not(:is(.reel, .poster, .mynotes, .theatre, dialog, .foot) *, .eyebrow, .sr-only, .watch-before, .watch-what, :has(.btn)) { padding-inline-start: var(--u); }
 .scene { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
 .on-reelie, .on-reelie * { cursor: pointer; }   /* Reelie is pressable (scenery.js), though it is only painted */
+/* a finger held on it, or pressing it twice, does not pick the words nearest it */
+@media (pointer: coarse) { .on-reelie, .on-reelie * { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; } }
 .night > .wrap { position: relative; }
 
 /* ---------------------------------------------------------------- bands of sky: a morning, and night on Dark paper */
@@ -1550,7 +1558,7 @@ html[data-made] .watch:has(.watch-what) { padding-top: 1.25rem; }
 .pen > h2 { max-width: none; padding: 0.75rem 1rem 0; font-size: clamp(1.375rem, 3vw, 2rem); text-align: center; color: inherit; }
 .pen-says { max-width: none; margin: 0; padding-inline: 1rem; font-weight: 700; text-align: center; text-wrap: balance; color: inherit; }
 .pen-table { container-type: size; display: grid; place-items: center; min-height: min(12rem, 28vh); }
-.pen-photo { width: min(100cqw, 100cqh * var(--wide, 0.7)); height: auto; aspect-ratio: var(--wide, 0.7); background: #fff; touch-action: none; cursor: crosshair; }
+.pen-photo { width: min(100cqw, 100cqh * var(--wide, 0.7)); height: auto; aspect-ratio: var(--wide, 0.7); background: #fff; touch-action: pinch-zoom; cursor: crosshair; }   /* one finger draws, two make it bigger */
 .pen-photo:focus { outline: none; }
 .pen-photo:focus-visible { outline: var(--u) solid #ffffff; outline-offset: calc(var(--u) * -1); }
 .pen-keys { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 0.75rem; width: min(100%, 34rem); margin-inline: auto; padding: 0.25rem 1rem 0.75rem; }
@@ -1560,6 +1568,14 @@ html[data-made] .watch:has(.watch-what) { padding-top: 1.25rem; }
 .pen-keys > .btn { width: auto; white-space: nowrap; } .pen-keys > .btn-gold { margin-inline-start: auto; }
 /* the letter keeps room on a small phone, however big its reader has the words */
 @media (max-width: 520px) { .pen > h2 { font-size: min(1.375rem, 6vw); } .pen-says { font-size: min(1.125rem, 4.6vw); } .pen-keys { gap: 0.5rem 0.4rem; padding-inline: 0.75rem; } .pen-keys .btn, .pen-turn { font-size: min(1.0625rem, 4.6vw); } .pen-keys .btn { padding-inline: 0.7rem; } }
+/* a phone on its side: the photo has the whole height, and the words and the keys stand beside it (under them it was 164 px wide, 24 Dec 2026) */
+@media (max-height: 520px) and (orientation: landscape) {
+  .pen[open] { grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 17rem); column-gap: 1rem; }
+  .pen-table { grid-area: 1 / 1 / -1 / 2; min-height: 0; }
+  .pen > h2, .pen-says { padding-inline: 0 1rem; text-align: left; }
+  .pen > h2 { font-size: 1.25rem; } .pen-says { font-size: 1rem; }
+  .pen-keys { align-self: end; width: auto; margin: 0; padding-inline: 0 1rem; }
+}
 
 /* What was asked sounds like an emergency (urgent.js): the number to ring, in the box and over a reel, the largest words near it, on the
    paper's card in either light, in a red frame no other part of the site has. Its links are a finger tall, as a phone rings them */
@@ -1703,6 +1719,8 @@ html[data-paper="night"] .mynotes { --box: var(--navy); --box-ink: var(--cream);
 /* The keys of the box are small and plain: a picture each, no frame, a finger's width to press. */
 .mynotes-key { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; padding: 0; color: var(--box-ink); background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .mynotes-key:focus-visible { outline-offset: calc(var(--u) * -1); }
+.mynotes-key:active { background: var(--box-chip); }   /* its pressed look, and a question's: a phone shades neither (white in the white box, it would not show) */
+.mynotes-try-one:active { background: var(--box-lit); }
 .mynotes-key:disabled { opacity: 0.4; pointer-events: none; }
 /* each key's picture sits in a square a little smaller than the key, which is what lights up */
 .mynotes-key .ico { box-sizing: content-box; fill: currentColor; }
@@ -2558,6 +2576,12 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .poster { --foot: 0.8rem; --side: 0.7rem; }
   /* and the narrators two across, each with its two buttons one under the other */
   .voices-list { --gap: 0.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13ch), 1fr)); }
+  /* one across on the narrowest phones in the biggest letters or the widest, so that "Benjamin" is whole, and still bigger than the words under it */
+  @media (max-width: 375px) {
+    html:is([data-size="3"], [data-font="opendyslexic"]:not([data-size="1"])) .voices-list { grid-template-columns: minmax(0, 1fr); }
+    html:is([data-size="3"], [data-font="opendyslexic"]:not([data-size="1"])) .voice .voice-name { font-size: min(1.5rem, 7vw); }
+    html[data-space="3"]:is([data-size="3"], [data-font="opendyslexic"]) .voice .voice-name { letter-spacing: 0.02em; }
+  }
   /* a card's buttons sit at its foot, so they line up along a row whatever the words above them take */
   .voice { display: grid; grid-template-rows: auto 1fr auto auto; gap: 0; padding: 0.9rem 0.8rem 1rem; }
   /* and a button's words that take two lines (Hear Charles, in bigger letters) make its neighbour's as tall, so the rows still line up */
