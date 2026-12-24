@@ -1305,7 +1305,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     // (but the line itself is seen before all: under a photo or a long question on a small phone, the box's top under the bar left it past the foot)
     const show = () => {
       const long = says.getBoundingClientRect().bottom - panel.getBoundingClientRect().top > innerHeight - barFoot();
-      if (long) sightOf(trying.hidden ? 'nearest' : 'start');
+      if (trying.hidden) sightOf();   // none is ready where they are
+      else if (long) sightOf('start');
       else if (trying.getBoundingClientRect().bottom > innerHeight) panel.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' });
     };
     if (document.readyState === 'complete') show();

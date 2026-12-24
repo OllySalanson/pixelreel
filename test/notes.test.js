@@ -241,7 +241,7 @@ describe('the box', () => {
     // brought into sight with the box's top just under the bar, only where they are not in sight already: only as far as
     // they needed ('nearest') stopped the page anywhere, a line of words cut in two
     // (and the line that says why before either: 24 Dec 2026, under a photo on a small phone it was left past the foot of the screen)
-    assert.match(offer, /if \(long\) sightOf\(trying\.hidden \? 'nearest' : 'start'\);\n\s+else if \(trying\.getBoundingClientRect\(\)\.bottom > innerHeight\) panel\.scrollIntoView\(\{ block: 'start', behavior: calm\(\) \? 'auto' : 'smooth' \}\);/);
+    assert.match(offer, /if \(trying\.hidden\) sightOf\(\);[^\n]*\n\s+else if \(long\) sightOf\('start'\);\n\s+else if \(trying\.getBoundingClientRect\(\)\.bottom > innerHeight\) panel\.scrollIntoView\(\{ block: 'start', behavior: calm\(\) \? 'auto' : 'smooth' \}\);/);
     assert.doesNotMatch(offer, /trying\.scrollIntoView/);
     assert.match(css, /\n\.mynotes, \.mynotes-says \{ scroll-margin-top: calc\(var\(--bar, 6rem - var\(--u\)\) \+ var\(--u\) - 6rem \+ 0\.75rem\); \}/);
     // where the bar goes up with the page (a phone on its side), as the parts of the page a link leads to have
