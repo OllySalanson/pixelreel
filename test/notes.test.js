@@ -5,7 +5,7 @@ import { describe, it, mock } from 'node:test';
 import { DOCX_TYPE, GivenError, HOUR_SAYS, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, TEXT_MAX } from '../site/js/given.js';
 import { keepWords, SIGN_IN_KEEP_MS, WANTED } from '../site/js/unsent.js';
 import { INSTEAD_LINK } from '../site/js/watch.js';
-import { FINISH_MOST, QUIET_MOST, sentFile, ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, failedSays, KEPT_SAYS, READY_TITLE, FILE_SAYS, fitIn, FILES_SAY, grownTo, keptAs, linkCameIn, linkLook, linkName, loneLink, MORE_MS, moreAbout, MOST_LINES, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, PAUSED_HREF, pausedLink, READY_LINK, readyHref, readNotes, rememberPassed, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn, dropWanted, keepWanted, takeWanted, broughtOn, keepShort } from '../site/js/notes.js';
+import { peekOf, riseOf, FINISH_MOST, QUIET_MOST, sentFile, ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, failedSays, KEPT_SAYS, READY_TITLE, FILE_SAYS, fitIn, FILES_SAY, grownTo, keptAs, linkCameIn, linkLook, linkName, loneLink, MORE_MS, moreAbout, MOST_LINES, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, PAUSED_HREF, pausedLink, READY_LINK, readyHref, readNotes, rememberPassed, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn, dropWanted, keepWanted, takeWanted, broughtOn, keepShort } from '../site/js/notes.js';
 import { MORE_SAYS } from '../site/js/given.js';
 import { FORGOTTEN } from '../site/js/unsent.js';
 import { printed } from './printed.js';
@@ -605,6 +605,23 @@ describe('the button that makes the reel, above a phone\'s keyboard', () => {
     // a paragraph pasted anywhere on the page (Ctrl and V on a laptop) is put in the line by the page, with no input to hear
     const put = notes.slice(notes.indexOf('  function put('), notes.indexOf('  // A phone\'s keyboard lies over'));
     assert.ok(put.indexOf('grow();') < put.indexOf('grown();'), 'put in by the page, the line is measured, then the button kept in sight');
+  });
+  it('stands who to ring on the keyboard\'s edge while a danger is typed, as far as its number', () => {
+    // two phones with their own keyboards, 24 Dec 2026: "my kitchen is on fire" was told nothing that showed on the smaller, as the button ended at 293 and the card began at 340 with 257 to see
+    const small = { top: 340, foot: 257, least: 72 }, big = { top: 370, foot: 471, least: 72 };
+    assert.equal(peekOf([102.4], 185), 111, 'three lines that end in "call 999", and a little air');
+    assert.equal(riseOf({ ...small, peek: 111 }), 194, 'its number is whole above the keyboard');
+    assert.equal(340 - 194 + 111, 257);
+    assert.equal(riseOf({ ...big, peek: 111 }), 10, 'only as far as it must on a bigger one');
+    assert.equal(riseOf({ ...big, top: 340, peek: 111 }), 0, 'and not at all where it shows already');
+    assert.equal(peekOf([44, 96], 185), 104, 'Childline too, under "In danger now? Call 999"');
+    assert.equal(peekOf([44, 130], 185), 52, 'but not so that nothing is left of what they are writing');
+    assert.equal(riseOf({ top: 900, foot: 257, peek: 111, least: 700 }), 200, 'never over anything but the box it answers: a box further down the page keeps it');
+    assert.equal(riseOf({ ...small, peek: peekOf([], 185) }), 0, 'nobody to ring');
+    assert.equal(riseOf(), 0);
+    const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
+    assert.match(notes, /if \(told !== before\) \{ raise\(\); if \(told\) makeInSight\(\{ grew: true \}\); \}/, 'as soon as it is said, and not again with each letter');
+    assert.match(notes, /if \(!urgent \|\| Date\.now\(\) < heldUntil\) return;/, 'a press on it holds it still');
   });
   it('keeps the button in sight on a computer when a pasted paragraph grows the line past the foot of the screen', () => {
     // flow round of 16 Dec 2026, Aisha: a shop's paragraph pasted in at 1366 by 650 left Make it at 643 to 687
@@ -1557,7 +1574,7 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     // on the family's tablet it was all there for whoever opened Pixel Reel next (24 Dec 2026)
     const { startNotes } = await import('../site/js/notes.js'), page = doorHome();
     try {
-      const urgent = Object.assign(globalThis.document.createElement('p'), { hidden: true });   // over the box, for who to ring
+      const urgent = Object.assign(globalThis.document.createElement('p'), { hidden: true, getBoundingClientRect: () => ({ top: 0, bottom: 0 }) });   // over the box, for who to ring
       page.parts['mynotes-urgent'] = Object.assign(urgent, { ownerDocument: { ...globalThis.document, documentElement: { ...globalThis.document.documentElement, toggleAttribute() {} } } });
       startNotes('make', { first: true }).ready();
       const box = page.parts['mynotes-box'], type = async (words) => { box.value = words; for (const fn of page.heard['mynotes-box:input']) fn({}); await new Promise((done) => { setTimeout(done, 1700); }); };
