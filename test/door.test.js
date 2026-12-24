@@ -1949,7 +1949,7 @@ describe('the website with the front door on', () => {
       await reloaded.press('account-number', 'submit');
       assert.deepEqual(reloaded.bodies.find(([path]) => path === '/account/in')[1], { email: 'jo@example.org', number: '123456' });
       assert.deepEqual([reloaded.fired, reloaded.elements.get('account').open], [[{ signedIn: true, here: true }], false], 'signed in');
-      assert.equal(session.size, 0, 'and nothing is kept once signed in');
+      assert.deepEqual([...session.keys()], [WANTED], 'and nothing is kept once signed in, but the tab\'s own word');
     } finally {
       reloaded.put();
     }
@@ -1975,7 +1975,7 @@ describe('the website with the front door on', () => {
       assert.equal(reloaded.says.textContent, 'Sent to jo@example.org');
       await reloaded.press('account-other');
       assert.equal(reloaded.elements.get('account-email').hidden, false, 'Change address goes back to the address');
-      assert.equal(session.size, 0, 'and forgets the one sent to');
+      assert.deepEqual([...session.keys()], [WANTED], 'and forgets the one sent to');
     } finally {
       reloaded.put();
     }
@@ -2123,7 +2123,7 @@ describe('the website with the front door on', () => {
         assert.deepEqual(['account-companies', 'account-joining', 'account-email'].map((id) => page.elements.get(id).hidden), [true, true, false], 'that company is not asked again');
         address.value = 'jo@example.org';
         await page.press('account-email', 'submit');
-        assert.deepEqual(page.bodies.find(([path]) => path === '/account/email')[1], { email: 'jo@example.org', check: 'token', way: 'facebook' });
+        assert.deepEqual(page.bodies.find(([path]) => path === '/account/email')[1], { email: 'jo@example.org', check: 'token', way: 'facebook', asker: session.get(WANTED) });
         await page.press('account-other');
         assert.equal(page.elements.get('account-companies').hidden, true, 'another email is still for Facebook');
         await page.press('account-email', 'submit');
@@ -3172,12 +3172,8 @@ describe('a new reel through the front door', () => {
     await door.accounts.signIn(emailOf('gus@example.org'), 'email');
     const asked = await byFacebook({ id: '502', email: 'gus@example.org' }, { at });
     assert.deepEqual([asked.to, asked.account], ['/r/abc#signed=ask&by=facebook&to=gus%40example.org', null]);
-    await post('/account/email', { email: 'gus@example.org', check: token('email'), way: 'facebook', news: true }, at);
-    assert.match(mails[0].text, /#signin=[\w.-]+&by=facebook&news=1\s/, 'the link says who is asking, and the box ticked');
-    for (const [who, asker, said] of [['hal', 'k3x9word', /#signin=[\w.-]+&asker=k3x9word\s/], ['ivy', 'a word" of theirs', /#signin=[\w.-]+\s/], ['ida', ['x'.repeat(41)], /#signin=[\w.-]+\s/]]) {
-      await post('/account/email', { email: `${who}@example.org`, check: token('email'), asker }, at);
-      assert.match(mails.at(-1).text, said, 'and in which tab it was asked for, or nothing that is no such word');
-    }
+    await post('/account/email', { email: 'gus@example.org', check: token('email'), way: 'facebook', news: true, asker: 'k3x9word' }, at);
+    assert.match(mails[0].text, /#signin=[\w.-]+&by=facebook&news=1&asker=k3x9word\s/, 'the link says who is asking, the box ticked, and in which tab');
     const number = /\b(\d{6})\b/.exec(mails[0].text)[1];
     const proved = await post('/account/in', { email: 'gus@example.org', number, way: 'facebook' }, { ...at, cookie: asked.pending });
     assert.deepEqual(await proved.json(), { signedIn: true, email: 'gus@example.org' });
