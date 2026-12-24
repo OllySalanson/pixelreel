@@ -164,7 +164,7 @@ export async function startSofa(room) {
     for (const one of [people, near, back]) { one.width = W; one.height = H; one.style.width = `${W * u}px`; one.style.height = `${H * u}px`; one.style.imageRendering = 'pixelated'; }
     for (const one of [heap, air]) { one.width = Math.round(W * u * sharp); one.height = Math.round((seat + 2) * u * sharp); one.style.width = `${W * u}px`; one.style.height = `${(seat + 2) * u}px`; }
     L = {
-      u, W, H, seat, floor, ends, thin, late, there, s: u * sharp, lip: thin ? 7 : 8, back: thin ? 54 : 56, parts: there.map((_, i) => [edge(i), edge(i + 1)]),
+      u, W, H, seat, floor, ends, thin, late, there, lit: Number(getComputedStyle(room).getPropertyValue('--lit')) || 1, s: u * sharp, lip: thin ? 7 : 8, back: thin ? 54 : 56, parts: there.map((_, i) => [edge(i), edge(i + 1)]),
       seams: stacked ? [...list.children].filter((el) => el.offsetWidth).slice(1).map((el) => Math.round(at(el).y)) : [], mid: Object.fromEntries(there.map((who, i) => [who, Math.round(row.x + (i + 0.5) * wide)])),
       up: Object.fromEntries(there.map((who) => [who, late ? pick.dataset.mine === who : Boolean(seatOf(who))])), says: says.textContent ? at(says) : null, screen: screen.offsetWidth ? at(screen) : null
     };
@@ -218,12 +218,12 @@ export async function startSofa(room) {
     // whoever asked for what is on the screen says so, in a word
     const [x, y, size, off, lean, long] = (thin ? { child: [mid.child - 4, -97, 10, 6, 1], adult: [mid.adult - 34, -57, 7, 6, 1, 2], cat: [mid.cat + 28, -50, 7, -9, -1, 2] } : { child: [mid.child - 5, -93, 6, 5, 1], adult: [mid.adult - 44, -44, 6, 7, 1], cat: [mid.cat + 40, -34, 6, -8, -1] })[turn];
     const says = Math.min(turn === 'child' && L.screen ? Math.max(x, L.screen.r + Math.round(size * 2.2) + 2) : x, W - 13);   // the four-year-old's beside the screen, never behind it
-    said = busy || !L.screen || !up[turn] ? [] : [[TURN[turn][1], says, Math.max(size * 2 + 3, seat + y), size, [says + off, lean, long]], ...(thin && turn === 'child' ? [['Hello!', reelie.x + 29, reelie.feet - 12, 7, [reelie.x + 18, -1]]] : [])];
+    said = busy || !L.screen || !up[turn] || (turn === 'child' && says < L.screen.r + size * 2) ? [] : [[TURN[turn][1], says, Math.max(size * 2 + 3, seat + y), size, [says + off, lean, long]], ...(thin && turn === 'child' ? [['Hello!', reelie.x + 29, reelie.feet - 12, 7, [reelie.x + 18, -1]]] : [])];
     const now_ = JSON.stringify([people, reelie, eyes, mouth, zs, light]);
     if (now_ === drawn) return;
     drawn = now_;
     g.clearRect(0, 0, W, L.H); g.drawImage(back, 0, 0);
-    if (light) beam(g, reelie.x - (thin ? 0 : 9), reelie.feet - (thin ? 27 : 17), L.screen, light);
+    if (light) beam(g, reelie.x - (thin ? 0 : 9), reelie.feet - (thin ? 27 : 17), L.screen, light * L.lit);
     if (!there.includes('reelie')) { who('reelie', reelie.x, reelie.feet, mouth, eyes); g.drawImage(back, 0, top + 2, W, 40, 0, top + 2, W, 40); }
     if (L.says) tail(g, reelie.x, L.says.b, reelie.feet - 30);
     for (const one of people) { who(...one); if (one[3] === 'sleep' && !up[one[0]]) for (let i = 0; i <= zs; i++) zed(g, one[1] + (one[0] === 'cat' ? 8 : 20) + i * 7, one[2] - (one[0] === 'adult' ? 74 : one[0] === 'cat' ? 34 : 48) - i * 9, i > 1 ? 2 : 1); }
@@ -356,3 +356,6 @@ export async function startSofa(room) {
   const line = navigator.connection;
   if (!line?.saveData && !/2g|3g/.test(line?.effectiveType ?? '')) setTimeout(() => load(), 1500);
 }
+
+// It runs by itself, before the page's other scripts (`first`, site/pages/plans.html): after them, on a slow phone, everybody came ten seconds after the prices (24 Dec 2026)
+if (globalThis.document?.getElementById?.('sofa')) startSofa(document.getElementById('sofa'));
