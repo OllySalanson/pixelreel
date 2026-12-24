@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { fakeContext } from './fake-canvas.js';
-import { BOW_LASTS, castOf, paintBow, STAGE } from '../site/js/bow.js';
+import { BOW_LASTS, castOf, LOW_STAGE, paintBow, STAGE } from '../site/js/bow.js';
 import { rowOf } from '../site/js/making.js';
 import { createKit } from '../src/kit.js';
 
@@ -42,6 +42,7 @@ describe('the end of a reel', () => {
     const drawn = (t, more = {}) => { const g = fakeContext(); paintBow(createKit(g), { t, cast, words: 'Heat rises.', ...more }); return g; };
     assert.ok(drawn(0).texts.some(({ str }) => str === 'Heat rises.'), 'from the first: nobody waits to read it');
     assert.ok(!drawn(0, { words: '' }).texts.length);
+    assert.ok(drawn(BOW_LASTS, { words: '' }).rects.some((r) => r.y === LOW_STAGE && r.w === 320), 'with none, they stand lower, under what the page says');
     // what stands on the stage: pictures are drawn two picture pixels to one, and stars are not
     const on = (g) => g.rects.filter((r) => r.x >= 0 && r.x < 320 && r.w === 2 && r.h === 2 && r.y > 76 && r.y < STAGE).map(({ x, y, w, h }) => [x, y, w, h].join());
     assert.ok(on(drawn(BOW_LASTS)).length > 20);

@@ -11,8 +11,11 @@ const ON_S = 0.5, EVERY_S = 0.18, BOW_S = 0.9;
 /** How long, in seconds, the picture moves for: then it rests as it is. */
 export const BOW_LASTS = 4;
 
-/** The stage they stand on: its top, of the picture's 180 lines, with the page's buttons over what is under it (.reel-end in site.css). */
-export const STAGE = 128;
+/**
+ * The stage they stand on: its top, of the picture's 180 lines, with the page's buttons over what is under it (.reel-end in
+ * site.css); and lower, with no words to write over them, as the page's own words and buttons are in the sky then.
+ */
+export const STAGE = 128, LOW_STAGE = 166;
 /** Signs, which are nobody and nothing. */
 const SIGNS = ['tick', 'cross', 'question', 'warning'];
 
@@ -53,7 +56,8 @@ export function castOf(raw) {
 }
 
 /** Draws the end, `t` seconds after the last scene, onto pixel kit `px`: `cast` (castOf), and `words`, what it taught, where it says. */
-export function paintBow(px, { t = 0, cast = [], words = '', still = false, stage = STAGE }) {
+export function paintBow(px, { t = 0, cast = [], words = '', still = false }) {
+  const stage = words ? STAGE : LOW_STAGE;
   const { W, H, EASE, clamp } = px, at = still ? BOW_LASTS : t;
   px.sky('#0b1220', '#24476b');
   px.stars(still ? 3 : t);

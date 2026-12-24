@@ -530,11 +530,17 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
 /* over a picture of its own (show.after: bow.js), which shows through it: the words over the sky and the buttons over the dark
    stage under everybody's feet, 52 of the picture's 180 lines. Taller than the picture, or with more to offer, it is plain again */
 .reel.has-after:not(.end-over, .end-plain) .reel-end:not(:has(> .reel-end-next:not([hidden]))) { background: none; align-content: start; }
-.reel.has-after[data-bow="answer"]:not(.end-over, .end-plain) .reel-end:not(:has(> .reel-end-next:not([hidden]))) { align-content: end; padding: 0; }
-.reel.has-after[data-bow="answer"]:not(.end-over, .end-plain) .reel-end:not(:has(> .reel-end-next:not([hidden]))) > p:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.reel.has-after[data-bow="answer"]:not(.end-over, .end-plain) .reel-end-do { align-items: center; min-height: 16.25cqw; padding-bottom: 2px; }
-.reel.has-after[data-bow="answer"]:not(.end-over, .end-plain) .reel-end-do .btn { margin-block: 0; min-height: 2.75rem; padding-block: 0.3rem; }
-@container (max-width: 19rem) { .reel.has-after[data-bow="answer"]:not(.end-over, .end-plain) .reel-end-do .btn { min-height: 2.4rem; padding: 0.2rem 0.8rem; font-size: 1rem; } }
+.reel.has-after[data-after="answer"]:not(.end-over, .end-plain) .reel-end:not(:has(> .reel-end-next:not([hidden]))) { align-content: end; padding: 0; }
+.reel.has-after[data-after="answer"]:not(.end-over, .end-plain) .reel-end:not(:has(> .reel-end-next:not([hidden]))) > p:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.reel.has-after[data-after="answer"]:not(.end-over, .end-plain) .reel-end-do { align-items: center; min-height: 16.25cqw; padding-bottom: 2px; }
+.reel.has-after[data-after="answer"]:not(.end-over, .end-plain) .reel-end-do .btn { position: relative; margin-block: 0; min-height: 2.75rem; padding-block: 0.3rem; }
+/* on a phone the stage is not as tall as a button with room round it: a slimmer one, still 44 pixels to a finger. As tall as the
+   stage, Make another looked "plonked on the edge" (six of eight fresh readers, 24 December 2026) */
+@container (max-width: 24rem) {
+  .reel.has-after[data-after="answer"]:not(.end-over, .end-plain) .reel-end-do .btn { min-height: 2.1rem; padding: 0.1rem 0.9rem; font-size: 1rem; }
+  .reel.has-after[data-after="answer"]:not(.end-over, .end-plain) .reel-end-do .btn::after { content: ''; position: absolute; inset: -0.5rem -0.25rem -0.4rem; }
+}
+@container (max-width: 19rem) { .reel.has-after[data-after="answer"]:not(.end-over, .end-plain) .reel-end-do .btn { min-height: 1.75rem; padding-inline: 0.7rem; font-size: 0.9375rem; } }
 /* one gold Send it at a time: while the end has one, the one under the reel is as plain as the keys beside it */
 .watch-in:has(.reel.end-shown:not(.send-under) .reel-end [data-send-it]) > .watch-foot [data-send-it] { --bg: #fffcf2; --lip: #c9c4a3; }
 .end-over-says { display: none; }
