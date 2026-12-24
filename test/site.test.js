@@ -4915,6 +4915,13 @@ describe('high contrast (colours forced by the system)', () => {
   it('marks where each scene starts on a reel\'s bar, on the black and the highlight, so the empty bar is not a box to type in', () => {
     assert.match(block, /\n {2}\.reel-seek \.tick \{ forced-color-adjust: none; background: linear-gradient\(90deg, Canvas 50%, CanvasText 50%\); opacity: 1; \}/);
   });
+  it('keeps the words that say what Pixel Reel is, and the box says Ask anything alone', () => {
+    // a mark's own black stayed there and its gold went: on a dark theme the line said "turns anything wordy into      , read to you" (24 Dec 2026)
+    assert.match(block, /\n {2}:root:root :is\(\.hero-lead, \.mynotes-get\) > mark \{[^}]*color: MarkText; background: Mark; \}/);
+    // and what the line is for came back over it, as its colour is not ours to take away: "Ask anything.letter, a link"
+    assert.match(css, /\n {2}& \.mynotes-box::placeholder \{ color: transparent; opacity: 0; \}/);
+    assert.match(css, /\.mynotes-box\.is-long\)::placeholder \{ color: var\(--box-soft\); opacity: 1; \}/);
+  });
   it('keeps the reel\'s mark on the buttons that make or play a reel, in the buttons\' words\' colour', () => {
     assert.match(css, /\n\.btn-reel::before \{[^}]*background: currentColor;/, 'a background, which the system puts out');
     assert.match(block, /\n {2}\.btn-reel::before \{ forced-color-adjust: none; background: ButtonText; \}/);

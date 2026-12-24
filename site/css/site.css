@@ -399,8 +399,8 @@ html:is(.translated-ltr, .translated-rtl) :is(.hero-lead, .mynotes-get) > font:h
   & :is(.mynotes-box, .mynotes-hint) { grid-area: 2 / 1; margin: 0; }
   & .mynotes-box { padding: 0 1.1rem 0.2rem; border-width: 0.6rem 0 0.2rem; }
   & .mynotes-box:not(.is-long) { overflow: hidden; font: 800 calc(var(--say) * var(--fit, 1))/1.12 var(--font); letter-spacing: -0.025em; }
-  & .mynotes-box::placeholder { color: transparent; }
-  & :is(.mynotes.is-listening .mynotes-box, .mynotes-box.is-long)::placeholder { color: var(--box-soft); }
+  & .mynotes-box::placeholder { color: transparent; opacity: 0; }   /* both: where colours are forced (Windows high contrast) its colour is not ours to take away, and the box said "Ask anything.letter, a link" */
+  & :is(.mynotes.is-listening .mynotes-box, .mynotes-box.is-long)::placeholder { color: var(--box-soft); opacity: 1; }
   & .mynotes-hint { display: block; align-self: start; max-width: none; padding: 0.6rem 1.1rem 0.9rem; font-size: 1.25rem; line-height: 1.4; color: var(--box-soft); pointer-events: none; }
   & .mynotes-big { display: block; margin-bottom: 0.1rem; font: 800 var(--say)/1.12 var(--font); letter-spacing: -0.025em; }
   & .mynotes-big::after { content: ''; display: inline-block; width: calc(var(--u) * 1.5); height: 0.95em; margin-inline-start: 0.06em; vertical-align: -0.16em; background: var(--focus); }
@@ -2776,6 +2776,8 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
   /* The box, and the theatre over the page, have an edge too; the line shows
      where the keyboard is, and that it is listening, in the highlight colour (its red is gone) */
   .mynotes-add, .theatre { border: 2px solid CanvasText; }
+  /* the words that say what it is: a mark's own black stayed, and its gold went, so on a dark theme the line said "turns anything wordy into      , read to you" (24 Dec 2026) */
+  :root:root :is(.hero-lead, .mynotes-get) > mark { padding: 0 0.2em; color: MarkText; background: Mark; }
   .mynotes-box { border-color: Canvas; }   /* its room above and below its words, unseen as it is in the site's own colours */
   .mynotes-add:has(.mynotes-box:focus-visible) { border-color: Highlight; outline: 2px solid Highlight; }
   :root .mynotes.is-listening .mynotes-add { border-color: Highlight; outline: 2px solid Highlight; }
