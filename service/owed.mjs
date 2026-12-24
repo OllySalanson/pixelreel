@@ -27,7 +27,7 @@ const sentences = (text) => String(text ?? '').split(/(?<=[.!?])\s+|\n\s*\n/).ma
 // How a paper says that money is only asked for: in so many words, and more softly
 const SO_SAID = /\b(?:voluntary|optional|donations?|donate|(?:suggested|recommended) (?:amount|sum|contribution|gift)|(?:no|under no|without) obligation|not obliged|entirely up to you|(?:do not|don['’]t) have to (?:pay|give|contribute|buy|take))\b/i;
 const SOFTLY = new RegExp(`${SO_SAID.source}|\\b(?:gifts?|appeal|(?:if|should) you (?:wish|would like|['’]d like|feel able|are able|choose)|(?:would be|are|be most) grateful|(?:you are|are) invited|invites? you|offer(?:s|ed|ing)?|at your discretion)\\b`, 'i');
-const OWED = /\b(?:not (?:a |an )?(?:voluntary|optional)|compulsory|must (?:be paid|pay)|you owe|owed|overdue|outstanding|arrears|amount due|(?:is|are|now|was|were) due|falls due|balance|penalty|fine of|liable|debt|invoice|instal?lments?)\b/i;
+const OWED = /\b(?:not (?:a |an )?(?:voluntary|optional)|compulsory|must (?:be paid|pay)|you owe|owed|overdue|outstanding|arrears|amount due|(?:is|are|now|was|were) due|falls due|balance|penalty|fine of|discount(?:ed)?|reduced|liable|debt|invoice|instal?lments?)\b/i;
 // And how a reel says that it is a choice
 const CHOICE = /\b(?:voluntar(?:y|ily)|optional|donat(?:e|ion|ions)|gifts?|suggest(?:s|ed)?|choose|choice|up to you|only if|(?:do not|don['’]t|does not|doesn['’]t|need not|needn['’]t|not) have to|(?:do not|don['’]t|no) need|need not|needn['’]t|nobody has to|no one has to|you (?:can|could|may|might)|(?:if|should) you(?:['’]d)? (?:want|like|can|wish|would|choose|decide|are able|feel able|fancy|do want|do not want|don['’]t want))\b/i;
 const PAY = /\bpay\b(?! (?:attention|a visit|back what))|\bsend (?:the|your|in the) (?:money|payment|cash)\b/i;
@@ -55,7 +55,9 @@ export function onlyAsked(text) {
  */
 export function ordersToPay(raw, text = '') {
   const lines = raw.scenes.flatMap((one, i) => [['say', one.say ?? one.caption], ['caption', one.caption]].filter(([, words]) => words).map(([part, words]) => ({ scene: i + 1, part, words })));
-  const { asked, said, owed } = onlyAsked([text, ...raw.scenes.map((one) => one.say ?? one.caption)].join('\n\n'));
+  const paper = onlyAsked(text), reel = onlyAsked(raw.scenes.map((one) => one.say ?? one.caption).join('\n\n')), knows = (amount) => paper.owed.has(amount) || paper.asked.has(amount);
+  // the paper has the say of its own amounts: "they'll offer the £35 again", of a parking fine, is not an offer
+  const [asked, said, owed] = ['asked', 'said', 'owed'].map((kind) => new Set([...paper[kind], ...[...reel[kind]].filter((amount) => !knows(amount))]));
   if (!asked.size) return [];
   return lines.filter(({ words }) => !CHOICE.test(words)).flatMap(({ scene, part, words }) => {
     const amounts = [...amountsIn(words)], one = amounts.filter((amount) => asked.has(amount));

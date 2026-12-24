@@ -36,6 +36,7 @@ describe('owed, or only asked for (owed.mjs)', () => {
     assert.deepEqual(claims(choice, TRIP), []);
     // a real bill still says pay it, and by when, whatever is offered beside it
     assert.deepEqual(claims(reelOf(['Pay eighty-six pounds forty by the twelfth of March.', 'Pay £86.40 by 12 March'], ['Pay on time, or they may add fifteen pounds.', 'Late: £15 more'], ['Pay the bill by 12 March.', 'Pay by 12 March']), BILL), []);
+    assert.deepEqual(claims(reelOf(['It is £35 if they get it by 24 January.', '£35 by 24 January'], ['Write to them. If they say no, they will offer the £35 again.', 'Think it is wrong? Write to them.']), 'The penalty charge is £70. A discounted amount of £35.00 will be accepted if it is received by 24 January.'), []);
     assert.deepEqual(claims(reelOf(['Leak cover is four pounds fifty a month.', 'Leak cover: £4.50 a month']), BILL), ['1 say', '1 caption']);
   });
 
