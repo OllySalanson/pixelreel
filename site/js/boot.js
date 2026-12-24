@@ -212,8 +212,12 @@
       const shown = [...bar.children].filter((el) => el.offsetWidth > 0);
       return shown.every((el) => el.offsetTop < shown[0].offsetTop + shown[0].offsetHeight);
     };
+    // The name let go of, and then put back as the bar is measured again (somebody's account is known, the letters change), went on being
+    // taken for no width at all in Safari 16.4 to 18.1, so all seemed to be on one row, and "Pixel Reel" was printed over "Examples" (24 Dec
+    // 2026). Out of the page and in again, it is measured afresh.
+    const afresh = (name) => { if (!name) return; name.style.display = 'none'; void name.offsetWidth; name.style.display = ''; };
     for (let step = 0; step <= STEPS; step++) {
-      if (step) bar.dataset.tight = String(step); else delete bar.dataset.tight;
+      if (step) bar.dataset.tight = String(step); else { delete bar.dataset.tight; afresh(bar.querySelector?.('.logo span')); }
       if (oneRow()) break;
     }
     // and how tall it is then, so that a part of the page a link leads to starts right under it (site.css, section[id]),
@@ -261,7 +265,11 @@
   // picture under the foot of the screen, until the page was opened again (round P9 on a phone).
   addEventListener('resize', () => { fit(); short(); });
   document.fonts?.addEventListener('loadingdone', fit);
-  new MutationObserver(() => { fit(); short(); }).observe(root, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space', 'data-account', 'data-mine', 'data-more', 'data-left', 'data-make'] });
+  // and once the letters it is set in are here, by asking for them, as Safari does not say when those named in the stylesheet come: a
+  // second look at the site had no Examples in the bar, though there was room, measured in the ones that stand in for ours (24 Dec 2026)
+  const fitInOurs = () => { if (document.fonts?.load) Promise.all((Object.hasOwn(LETTERS, root.dataset.font ?? '') ? LETTERS[root.dataset.font] : ['700 1em Lexend']).map((face) => document.fonts.load(face))).then(fit, () => {}); };
+  fitInOurs();
+  new MutationObserver(() => { fit(); short(); fitInOurs(); }).observe(root, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space', 'data-account', 'data-mine', 'data-more', 'data-left', 'data-make'] });
 
   // The Dark Reader add-on, which darkens every page somebody opens, turns words pale but cannot darken a sky that is a picture:
   // the first words on the site were pale grey on pale blue, and could hardly be read (24 Dec 2026). The site has a dark page of

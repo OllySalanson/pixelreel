@@ -47,6 +47,8 @@ export function startScenes() {
     const [x, y] = inScene(scene, e.clientX, e.clientY), [left, top, w, h] = scene.spot;
     return x >= left - 2 && x < left + w + 2 && y >= top - 2 && y < top + h + 2;
   }) ?? null);
+  // on the home page of somebody new, Reelie is at the letter (letter.js), and so not on the hills too; signed in, there is no letter there
+  const letter = document.getElementById('munch'), atTheLetter = () => Boolean(letter?.getClientRects().length);
   const paint = (scene, now) => {
     if (!scene.w) return;
     // where the words are now: they move when the letters change, without the scene changing size;
@@ -63,7 +65,7 @@ export function startScenes() {
     const met = scene.met === null ? null : (now - scene.met) / 1000;
     const pointer = pointerAt && now - pointerAt.when < WATCH_MS ? inScene(scene, pointerAt.x, pointerAt.y) : null;
     const poked = scene.poked === null ? null : (now - scene.poked) / 1000;
-    scene.spot = scene.draw(scene.px, scene.w, scene.h, still ? 6.5 : (now - born) / 1000, { quiet: scene.quiet, words: scene.words, paper: paper(), day: day(), still, met, pointer, poked, pokes: scene.pokes })?.reelie ?? null;
+    scene.spot = scene.draw(scene.px, scene.w, scene.h, still ? 6.5 : (now - born) / 1000, { quiet: scene.quiet, words: scene.words, paper: paper(), day: day(), still, met, pointer, poked, pokes: scene.pokes, away: atTheLetter() })?.reelie ?? null;
   };
   const size = (scene) => {
     const box = scene.canvas.getBoundingClientRect();

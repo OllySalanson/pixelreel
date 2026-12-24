@@ -1097,7 +1097,7 @@ describe('the website with the front door on', () => {
       }
       for (const reel of reels) assert.doesNotMatch(reelWords(reel), on.signUp ? untrue : /\bno accounts?\b|no email/i, `${reel}, played with the door on`);
       assert.ok(reels.has('site-privacy-door') && !reels.has('site-privacy'), 'the privacy page plays its copy for the door');
-      assert.equal(reels.has('site-how-here-door'), on.signUp, 'How it works plays its copies where somebody may be asked to sign in');
+      assert.ok(reels.has('site-house'), 'How it works plays the one reel it has, which says nothing of accounts');
     }
     // nor that it keeps no cookies or loads nothing from anywhere else, as the door keeps two and loads Cloudflare's check
     for (const counting of [null, 'G-ABC123']) {
@@ -1109,21 +1109,19 @@ describe('the website with the front door on', () => {
     assert.match(sitePage('privacy', 'https://reels.example', { door, counting: 'G-ABC123', values: { here: 'on' } }), /Apart from Google Analytics and Cloudflare's robot check, it loads nothing from anywhere else\./);
     // and with it off, each says what it said before, and plays the reels it played
     const off = Object.fromEntries(['how', 'app', 'press', 'privacy'].map((name) => [name, sitePage(name, 'https://reels.example', { values: { here: 'on' } })]));
-    assert.match(off.how, /<h3>No sign-up<\/h3><p>No account\. No name\. No email\.<\/p>/);
-    assert.match(off.how, /Type a question, or paste a link or a whole letter\. Nothing to sign up for\.<\/p>/);
-    assert.match(off.how, /data-reels="site-how-here site-how-more"/);
+    assert.match(off.how, /<p>No card needed\. No account\. No name\. No email\.<\/p>/);
     assert.match(off.app, /No app shop, no sign-up, and it is still free\./);
     assert.match(off.press, /data-take="What you need">[^<]* No accounts\.<\/p>/);
     assert.match(off.privacy, /data-reel="site-privacy"/);
     assert.match(off.privacy, /It uses no cookies, no trackers and no adverts, and loads nothing from anywhere else\./);
-    assert.match(off.how, /<h3>A quiet website<\/h3><p>No cookies\. No trackers\. No adverts\.<\/p>/);
+    assert.match(off.how, /<dt>Are there adverts\?<\/dt><dd>No\. No cookies and no trackers either\.<\/dd>/);
     assert.match(off.how, /<p class="foot-small">No cookies\. No trackers\. Nothing loaded from anywhere else\.<\/p>/);
     assert.match(sitePage('privacy', 'https://reels.example', { counting: 'G-ABC123', values: { here: 'on' } }), /Apart from Google Analytics, it loads nothing from anywhere else\./);
   });
 
   it('has a copy of each reel it plays with the door on that differs from the reel only where the door changes it', () => {
     const read = (name) => JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8'));
-    for (const name of ['site-privacy', 'site-how-here', 'site-how-more']) {
+    for (const name of ['site-privacy']) {
       const reel = read(name), copy = read(doorReel(name, door));
       assert.notEqual(doorReel(name, door), name);
       assert.equal(doorReel(name, null), name, 'the reel itself while the door is off');

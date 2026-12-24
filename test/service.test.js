@@ -2096,7 +2096,7 @@ describe('the service over HTTP', async () => {
     const html = await page.text();
     assert.equal(page.status, 200);
     assert.equal(page.headers.get('content-security-policy'), SITE_POLICY);
-    assert.match(html, /<title>How to read your gas meter - Pixel Reel<\/title>/);
+    assert.match(html, /<title>How to read your gas meter: a short cartoon - Pixel Reel<\/title>/);
     assert.match(html, /<meta property="og:image" content="https:\/\/reels\.example\/watch\/gas-meter\/card\.png">/);
     assert.equal((await fetch(`${local}/watch/gas-meter`, { headers: { 'if-none-match': page.headers.get('etag') } })).status, 304);
     const card = await fetch(`${local}/watch/gas-meter/card.png`);

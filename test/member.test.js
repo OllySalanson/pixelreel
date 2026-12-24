@@ -514,15 +514,18 @@ describe('the home page straight after paying', () => {
     // four fresh readers, 23 Dec 2026: it said "Thank you. That is paid." small, under the box, and none of them could say what they
     // had bought, until when, or whether more would be taken
     await back(() => Response.json(paying('on', { left: 10, taken: '£1' })), '/#paid=yes', async ({ $, paying: mark }) => {
-      assert.equal($('just-paid-has').textContent, 'You paid £1. You have 10 new reels, to use any time until 23\u00a0January.');
-      assert.equal($('just-paid-next').textContent, 'From 23\u00a0January, £1 a month for 10 fresh ones.');
+      // and 24 Dec 2026, on a phone: said in a sentence, none of eight could say when they pay again; on the two leaves, six could
+      const days = [...$('just-paid-has').querySelectorAll('li')].map((day) => [...day.children].map((part) => part.textContent));
+      assert.deepEqual(days, [['Today', '10 reels', '£1 paid'], ['23\u00a0January', '£1 again', '10 fresh ones']]);
+      assert.equal($('just-paid').hasAttribute('data-leaves'), true);
+      assert.equal($('just-paid-next').textContent, 'It is £1 a month. Your 10 last until 23\u00a0January.');
       assert.equal($('mynotes-says').textContent, '', 'and not again under the box');
       assert.equal(mark, 'yes');
       assert.equal(globalThis.location.hash, '', 'said once: opened again, the page asks what to make');
     });
     const home = page('home');
     assert.match(home, /<h1 id="hero-title">.*<span class="for-paid" hidden data-styled>Paid\. Thank you\.<\/span><\/h1>/);
-    assert.match(home, /<div class="just-paid" data-quiet hidden data-styled>[\s\S]*?<a href="\/you">your account<\/a>\. Your receipt is on its way by email\.<\/p>\s*<\/div>\s*<aside class="mynotes"/, 'over the box');
+    assert.match(home, /<div class="just-paid" id="just-paid" data-leaves hidden data-styled>[\s\S]*?<a href="\/you">your account<\/a>\. Your receipt is on its way by email\.<\/p>\s*<\/div>\s*<aside class="mynotes"/, 'over the box');
     assert.doesNotMatch(home, /just-paid[^>]*>[^<]*£/, 'and no price in the page itself');
     assert.doesNotMatch(page('home', OFF), /for-paid|just-paid/, 'nothing of it with nothing to buy');
   });
@@ -548,9 +551,11 @@ describe('the home page straight after paying', () => {
 
   it('says what was taken of a plan changed part way, and nothing of the next month to somebody who has stopped', () => {
     const { pay } = paying('on', { reels: 20, left: 17, price: '£4', taken: '£3.10' });
-    assert.deepEqual(thanksSays(pay), { has: 'You paid £3.10. You have 17 new reels, to use any time until 23\u00a0January.', next: 'From 23\u00a0January, £4 a month for 20 fresh ones.' });
-    assert.deepEqual(thanksSays({ ...pay, taken: undefined, left: 1, state: 'ends' }), { has: 'You have 1 new reel, to use any time until 23\u00a0January.', next: '' });
-    assert.deepEqual(thanksSays({ ...pay, until: null }), { has: 'You paid £3.10. You have 17 new reels.', next: '' });
+    const day = '23\u00a0January';
+    assert.deepEqual(thanksSays(pay), { days: [{ on: 'Today', big: '17 reels', small: '£3.10 paid' }, { on: day, big: '£4', small: '20 fresh ones' }], has: `You paid £3.10. You have 17 new reels, to use any time until ${day}.`, next: `It is £4 a month. Your 17 last until ${day}.` });
+    assert.equal(thanksSays({ ...pay, left: 1 }).next, `It is £4 a month. Your 1 lasts until ${day}.`);
+    assert.deepEqual(thanksSays({ ...pay, taken: undefined, left: 1, state: 'ends' }), { days: [], has: `You have 1 new reel, to use any time until ${day}.`, next: '' });
+    assert.deepEqual(thanksSays({ ...pay, until: null }), { days: [], has: 'You paid £3.10. You have 17 new reels.', next: '' });
   });
 
   it('thanks nobody who has not paid, and still thanks somebody it cannot ask about', async () => {
@@ -561,7 +566,7 @@ describe('the home page straight after paying', () => {
       assert.deepEqual([mark, $('mynotes-says').textContent], [undefined, PAID_SAYS.no]);
     });
     await back(() => new Response('', { status: 503 }), '/#paid=yes', async ({ $, paying: mark }) => {
-      assert.deepEqual([mark, $('just-paid-has').textContent, $('just-paid-next').textContent], ['yes', 'Your new reels are ready to use.', '']);
+      assert.deepEqual([mark, $('just-paid-has').textContent, $('just-paid-next').textContent, $('just-paid').hasAttribute('data-leaves')], ['yes', 'Your new reels are ready to use.', '', false]);
     });
   });
 

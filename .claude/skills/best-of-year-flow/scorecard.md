@@ -2,7 +2,8 @@
 
 The flow as it stands, scored against [the bar](SKILL.md): 1 to 5 for each of the seven
 things, the lowest of the four visitors in each cell, and a step's mark is its lowest cell.
-Update it with every fix, and say what was walked.
+What each fix did, how it was walked and the mark before and after go in the change's own file
+([docs/site/changes/](../../../docs/site/changes/README.md)); change the marks here when every step is walked again.
 
 ## Now
 
@@ -1473,6 +1474,9 @@ and the fold with the biggest letters at 1366 x 650 (whether the player may go u
 there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to 7).
 
 ## History
+
+It goes on in [docs/site/changes/](../../../docs/site/changes/README.md), under Walked in each change's own file. Add no row here: two who both did
+clashed every time.
 
 | Date | Step | Change | Mark before | Mark after |
 | --- | --- | --- | --- | --- |
