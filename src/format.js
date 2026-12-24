@@ -6,6 +6,7 @@ import { HAIRS, ICON_NAMES, PERSON_ICONS, personLook, PICTURES, SKINS, SPRITE_MA
 import { PALETTE } from './palette.js';
 import { PEOPLE, THINGS, WEARS } from './library.js';
 import { CAST, DRAWN_MAX, LINES, LIQUIDS, MARKS, MOVES, OWN_MAX, PLACE_SIZE, PLACES, SIZES, SPOTS, STAGE_MAX, STAINS, WEATHER } from './stage.js';
+import { GOES, WAVES_MAX } from './demos.js';
 import { CAPTION_STYLES, LANGUAGES, normalizeReel, ReelError } from './reel.js';
 import { TRANSITIONS } from './transitions.js';
 
@@ -17,7 +18,7 @@ const SCENE_KEYS = ['title', 'caption', 'say', 'picture', 'transition', 'caption
 
 /** What each ready-made picture shows, for people and agents choosing one. */
 export const PICTURE_NOTES = {
-  title: 'A big title dropping in over a night sky, with a line typed underneath.',
+  title: 'A big title dropping in over a night sky, with a line typed underneath, over the first scene with a place of its own, or over the one whose number scene gives.',
   list: 'Items arriving one by one with a tick, or a number, every few seconds.',
   terminal: 'A terminal window. Lines starting with "$ " type out; the rest is output.',
   code: 'An editor that types out the code, with simple highlighting.',
@@ -28,6 +29,9 @@ export const PICTURE_NOTES = {
   flow: 'One to four icons joined by arrows, arriving in turn: how one thing leads to the next.',
   compare: 'Two cards side by side: the one to avoid, with a cross, then the one to choose, with a tick.',
   table: 'A small table for things set out in rows and columns (a timetable, a bill, prices, dates): rows arrive one by one, the newest lit.',
+  ways: 'Something going at one speed, leaving its track behind: straight up and down, or on a slant because what carries it (on) is moving too. Two side by side show that the longer way takes longer, with count as the times each has been up and down, and beat a thing that beats in time with it, such as a heart (beats times for each, if not once). Or away from something, and from something that chases it: both leave at one speed.',
+  waves: 'Waves added to one another, one after the next: the newest above, and all of them together below, in which a pattern stands up that is in none of them alone (two notes, a beat, or [6, -6], where the second is upside down, for silence). With level, the first few stand side by side, a dot on the top of each, all on one line; with loud, one grows taller than the rest and drowns them out.',
+  squeeze: 'A crowd of balls pushed through a tight place, three abreast and then one at a time, bumping the walls: a narrow pipe, a thin wire, two lanes into one. With hot, it heats up there until it glows; with back, they are pushed and pulled back, over and over, and get nowhere. label says what the tight place is.',
   sprite: 'Pixel art of your own from rows of palette letters, scaled up to fill the picture, with an optional label.',
   stage: 'Something happening: a place, a few things standing in it, and moves between them (a letter flies, a barrier rises, coins pile up), each as the narrator says it.'
 };
@@ -154,6 +158,24 @@ const KIND_SCHEMAS = {
     items: { type: 'array', minItems: TABLE_MAX.minCols, maxItems: TABLE_MAX.cols, items: { ...TEXT, maxLength: TABLE_MAX.cell } },
     description: 'The rows of the table, each a list of short cells, every row with the same number: a word or two, a time, an amount. Such as [["High Street", "9:05"], ["Station", "9:20"]].'
   },
+  ways: {
+    type: 'array',
+    minItems: 1,
+    maxItems: 2,
+    items: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['go'],
+      properties: {
+        go: { enum: Object.keys(GOES), description: `${Object.entries(GOES).map(([name, says]) => `${name}: ${says}`).join('. ')}.` },
+        label: { ...TEXT, description: 'A few words: where it is, or what it is.' },
+        on: { type: 'string', description: 'What carries it along, such as a train: a thing in the library, an icon, or one of the reel\'s own drawings.' }
+      }
+    }
+  },
+  waves: { type: 'array', minItems: 1, maxItems: WAVES_MAX, items: { type: 'number', minimum: -120, maximum: 120 }, description: 'How many times each wave goes up and down across the picture, such as [4, 5]; one below nought is upside down.' },
+  whole: { type: 'integer', minimum: 0, maximum: 999 },
+  wholes: { type: 'array', minItems: 1, maxItems: 20, items: { type: 'integer', minimum: 0, maximum: 999 }, description: 'The numbers of the row whose windows are lit all along, for a wave to be set against, such as [5, 7, 11].' },
   heads: {
     type: 'array',
     minItems: TABLE_MAX.minCols,
@@ -233,7 +255,7 @@ const STAGE_SCHEMAS = {
         text: { ...TEXT, description: `What is said, ${STAGE_MAX.say} words at most.` },
         before: { type: 'string', description: 'Before a counted number, such as £.' },
         after: { type: 'string', description: 'After a counted number, such as " days".' },
-        again: { type: 'boolean', description: 'True to do it again and again: send, shake, burst or eat.' }
+        again: { type: 'boolean', description: 'True to do it again and again: send, shake, burst, eat or push.' }
       }
     }
   }

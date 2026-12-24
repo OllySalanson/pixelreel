@@ -32,6 +32,9 @@ import { sentencesOf } from '../site/js/follow.js';
 import { NOTE_MAX } from '../site/js/given.js';
 import { frameLayout } from '../scripts/video.mjs';
 
+/** The pictures there were not yet when the cards were all there was (PIXELREEL_PICTURES=cards): the stage, and those that came after it. */
+export const SINCE_THE_CARDS = ['stage', 'ways', 'waves', 'squeeze'];
+
 /**
  * How long a reel waits for the critic once Peter has finished it, in seconds. The critic
  * looks while Peter records and is mostly done by then; a slow answer from Claude is
@@ -481,11 +484,11 @@ export class Reels {
    * @param {Function} [options.during]   told of each job begun, during(what, promise), so that the service stays awake until it is done (keep-awake.mjs)
    * @param {string} [options.pictures]   'stage', or 'cards' to take only the cards, as before the stage (PIXELREEL_PICTURES; PICTURE_MODES in mcp.mjs)
    */
-  constructor({ store, record = recordWith(), video = videoWith(), picture = drawPicture, now = () => Date.now(), maxQueue = 20, languages = [], narrators = [], usual = 'peter', pictures = 'stage', critic = null, facts = null, lines = null, bank = null, drawer = null, swapper = null, matcher = null, picker = null, wanted = null, wait = waitFor, videoAfterVoice = true, atOnce = {}, spend = () => {}, ended = () => {}, booked = () => {}, during = asItIs, log = () => {} }) {
+  constructor({ store, record = recordWith(), video = videoWith(), picture = drawPicture, now = () => Date.now(), maxQueue = 20, languages = [], narrators = [], usual = 'peter', pictures = 'stage', critic = null, facts = null, lines = null, bank = null, drawer = null, swapper = null, matcher = null, picker = null, wanted = null, wait = waitFor, videoAfterVoice = true, atOnce = {}, spend = () => {}, ended = () => {}, booked = () => {}, failed = () => {}, during = asItIs, log = () => {} }) {
     // `spend(cents, { reel })` is told what a reel's voice cost, where Speechify read it, and `ended(id)` when a reel is
     // ready, has failed or is deleted: the front door's money counts them (money.mjs), where it is on. `booked(entry)` is told of each reel
-    // made, as its line in the day book has it, for the site's owner (owner.mjs)
-    Object.assign(this, { store, record, video, picture, now, maxQueue, languages, narrators, usual: narrators.includes(usual) ? usual : 'peter', pictures, critic, facts, lines, bank, drawer, swapper, matcher, picker, wait, videoAfterVoice, atOnce: { ...AT_ONCE, ...atOnce }, spend, ended, booked, log, during });
+    // made, as its line in the day book has it, and `failed(why, status)` of each that failed ('voice' or 'writing'), for the site's owner (owner.mjs)
+    Object.assign(this, { store, record, video, picture, now, maxQueue, languages, narrators, usual: narrators.includes(usual) ? usual : 'peter', pictures, critic, facts, lines, bank, drawer, swapper, matcher, picker, wait, videoAfterVoice, atOnce: { ...AT_ONCE, ...atOnce }, spend, ended, booked, failed, log, during });
     this.wanted = wanted ?? wantedList(store, { now, log });
     this.queue = [];          // the jobs waiting, in the order they are to be done: enqueue()
     this.active = new Set();  // and those under way: start()
@@ -553,9 +556,9 @@ export class Reels {
    * the service's limits. With `slips`, a slip in one of its drawings is a problem too.
    */
   check(raw, { slips = false } = {}) {
-    // with the cards alone, a stage is not a picture here, just as before there was one
-    const staged = this.pictures === 'cards' && Array.isArray(raw?.scenes) ? raw.scenes.map((scene, i) => (scene?.picture?.type === 'stage' ? i : -1)).filter((i) => i >= 0) : [];
-    if (staged.length) throw new ReelError(staged.map((i) => `scene ${i + 1}: picture.type must be one of: ${Object.keys(PICTURES).filter((type) => type !== 'stage').join(', ')}`));
+    // with the cards alone, neither a stage nor what came after it is a picture here, just as before there were any
+    const staged = this.pictures === 'cards' && Array.isArray(raw?.scenes) ? raw.scenes.map((scene, i) => (SINCE_THE_CARDS.includes(scene?.picture?.type) ? i : -1)).filter((i) => i >= 0) : [];
+    if (staged.length) throw new ReelError(staged.map((i) => `scene ${i + 1}: picture.type must be one of: ${Object.keys(PICTURES).filter((type) => !SINCE_THE_CARDS.includes(type)).join(', ')}`));
     const reel = reelFromData(raw);
     const over = [...limitProblems(reel, raw), ...(slips ? slipProblems(raw) : [])];
     if (over.length) throw new ReelError(over);
@@ -1700,6 +1703,7 @@ export class Reels {
       const status = { ...JSON.parse(bytes), ...changes };
       await this.save(status);
       if (changes.state === 'ready' || changes.state === 'failed') this.ended(id);
+      if (changes.state === 'failed') this.failed(changes.error === VOICE_FAILED.error ? 'voice' : 'writing', status);
       return status;
     });
     const after = turn.catch(() => {}).then(() => { if (this.turns.get(id) === after) this.turns.delete(id); });

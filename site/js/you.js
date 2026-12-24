@@ -52,7 +52,7 @@ export function startYou(door) {
     $('you-emails').hidden = Boolean(now.unchecked);
     $('you-unchecked').hidden = !now.unchecked;
     for (const [what, tick] of Object.entries(ticks)) tick.checked = Boolean(now.emails?.[what]);
-    if (now.owner && !$('you-owner')) out.before(Object.assign(document.createElement('a'), { id: 'you-owner', className: 'btn btn-gold btn-small', href: '/owner', textContent: 'Your alerts' }));   // the way to the page of whoever owns the site
+    if (now.owner && !$('you-owner')) out.before(Object.assign(document.createElement('a'), { id: 'you-owner', className: 'btn btn-gold btn-small', href: '/owner', textContent: 'Your numbers' }));   // the way to the page of whoever owns the site
     reels();
     plan?.then((one) => one.show());
   };

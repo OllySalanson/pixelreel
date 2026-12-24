@@ -28,6 +28,8 @@ describe('what a reel opens on', () => {
   });
 
   it('is the hills for a reel set nowhere, and nothing at all for one that opens on something else', () => {
+    const later = { ...street, place: 'park' }, chosen = (scene) => openingStage([{ picture: { type: 'title', text: 'A', scene } }, { picture: street }, { picture: later }]).place;
+    assert.deepEqual([chosen(3), chosen(undefined), chosen(1), chosen(9)], ['park', street.place, street.place, street.place]);
     assert.equal(openingStage(reelOf({ ...street, place: 'plain' }, { type: 'big', text: '£45' }).scenes), null);
     assert.equal(openingOf(reelOf({ type: 'big', text: '£45' })).over, undefined);
     assert.equal(openingOf({ title: 'A', scenes: [scene(street), title] }), null);

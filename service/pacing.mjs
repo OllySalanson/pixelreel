@@ -8,6 +8,7 @@
 import { clipLookup } from '../src/reel.js';
 import { LEAD, spokenAt, spokenWords } from '../src/said.js';
 import { BRINGS, leftBy, takenBy } from '../src/stage.js';
+import { stepsOf } from '../src/demos.js';
 
 export { spokenAt, spokenWords };
 
@@ -135,6 +136,12 @@ export function paceStage(picture, say, seconds) {
 /** A picture with its items timed to the `seconds` the narrator takes over `say`. Pictures with nothing to time come back as they are. */
 export function pacePicture(picture, say, seconds) {
   if (picture?.type === 'stage' && Array.isArray(picture.moves) && seconds > 0) return paceStage(picture, say, seconds);
+  if (['ways', 'waves', 'squeeze'].includes(picture?.type) && seconds > 0) {
+    // neither has names to come in on: it begins once the line has, and goes on for as long as it does, but not too slowly to follow, or too fast to see
+    const steps = stepsOf(picture), start = picture.start ?? (picture.type === 'waves' ? 0.4 : round(Math.min(2, Math.max(0.6, seconds * 0.2))));
+    const [quick, slow] = steps > 5 ? [0.25, 1] : [0.8, steps > 1 ? 2.6 : 4];
+    return { ...picture, start, every: Math.min(slow, Math.max(quick, Math.round(((seconds - TAIL - start) / steps) * 100) / 100)) };
+  }
   const labels = labelsOf(picture);
   if (!labels || !(seconds > 0)) return picture;
   const usual = USUAL[picture.type];

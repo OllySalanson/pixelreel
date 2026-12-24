@@ -261,6 +261,9 @@ async function nextFor({ reels, saved }, id, status, place) {
  */
 const keptNotes = (source) => [...source.notes, ...(source.file ? [`(with a ${called(source.file)} they gave)`] : [])];
 
+
+/** Why somebody who asked for a reel was turned away with `status` and `body`, for the owner's numbers (FAILED, numbers.mjs): null where it is their own allowance or hour that is used up. */
+const whyAway = (status, body) => (status === 403 ? 'robot' : body.busy ? 'busy' : body.full && !body.account && !body.hour ? 'full' : null);
 /**
  * Make it right here: a visitor with no Claude of their own gives one thing to explain (a
  * link or a few words, some writing, a PDF or a picture: sourceOf in service/try.mjs). They
@@ -365,6 +368,7 @@ async function letIn(req, res, context, { source, button, press }) {
     }
   } catch (err) {
     if (!(err instanceof TryError)) throw err;
+    context.owner?.lost('given');
     sendJson(res, 400, { error: err.message });
     return;
   }
@@ -487,6 +491,7 @@ async function letIn(req, res, context, { source, button, press }) {
   };
   const away = async (status, body) => {
     if (await keptInstead(body)) return;
+    if (!made.ours) context.owner?.lost(whyAway(status, body));
     led?.(null);
     sendJson(res, status, await withReady(body));
   };
@@ -560,6 +565,7 @@ async function letIn(req, res, context, { source, button, press }) {
       if (asPressed) await reels.fail(asPressed.id, RESTARTED_SAYS).catch(() => {});   // half begun, nobody is writing it: the same press must not be given it
       throw err;
     }
+    if (!made.ours) context.owner?.lost(err.paused ? 'full' : err instanceof BusyError ? 'busy' : 'given');
     if (err.paused) { pauseFor(context); sendJson(res, 503, await withReady({ error: err.message, full: true, paused: true })); return; }
     // too much waiting to be recorded is said as a full day is, with the reels that are ready offered instead, which still
     // play at once: a bare "try again in a few minutes" was a dead end at the busiest moment (launch crowd, 18 Dec 2026)
@@ -1103,7 +1109,7 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
       // an answer here leaves a reel to be written, so it waits, where the processor stops between requests, for one to be held open (keep-awake.mjs)
       if (path === '/try') { await (req.method === 'POST' ? during('a reel asked for', handleTry(req, res, context)) : handleTry(req, res, context)); return; }
       if (context.door && (await context.door.handle(req, res, path, { caller: callerOf(req, context.trustProxy) }))) return;
-      if (context.owner && (await context.owner.handle(req, res, path, { door: context.door, json: sendJson, page: () => sendSitePage(req, res, 200, 'owner', { ...context, counting: null }) }))) return;
+      if (context.owner && (await context.owner.handle(req, res, path, { door: context.door, json: sendJson, caller: callerOf(req, context.trustProxy), page: () => sendSitePage(req, res, 200, 'owner', { ...context, counting: null }) }))) return;
       if (path === HANDOVER_PATH && context.handover && req.method === 'POST') { await during('a reel handed over', takeOver(req, res, context)); return; }
       if (path === '/hear') { await handleHear(req, res, context, async (origin) => others.has(origin) || bottles.sites.allowed(origin)); return; }
       if (hello && path === hello.path && req.method === 'POST') { await hello.handle(req, res); return; }

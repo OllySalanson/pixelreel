@@ -5,6 +5,7 @@
 // sign in with, or a link sent by email with a number to type. Signed in, what is theirs is on a page of its own (/you, you.js).
 // The words here are the service's too.
 
+import { countJoined } from './count.js';
 import { backWhen } from './given.js';
 import { forgetReel } from './kept.js';
 import { startPerson } from './menu.js';
@@ -355,7 +356,9 @@ export async function throughDoor(send, { check = null, kept = false, asked = nu
 export async function accountNow(ask = globalThis.fetch) {
   try {
     const res = await ask('/account', { cache: 'no-store', headers: placeHeaders() });   // what more costs is said for where they are
-    return res.ok ? await res.json() : null;
+    const now = res.ok ? await res.json() : null;
+    countJoined(now);
+    return now;
   } catch {
     return null;
   }
