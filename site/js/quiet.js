@@ -24,6 +24,8 @@ export const MAYBE_MS = 2500;
  * came at 6 seconds took it from under a thumb, moved the page 455 pixels up a phone, and left somebody back from their call with no number (24 Dec 2026).
  */
 export const STOOD_MS = 1200;
+/** How long the page waits for the service's first word before it draws them, for the gentlest line alone: Claude has mostly answered by then, and a card that is there for a twentieth of a second moves the page twice. */
+export const HOLD_MS = 400;
 /** And how soon the service is asked again while that may still happen. */
 export const SOON_MS = 350;
 
@@ -115,7 +117,7 @@ export class Moment {
    * Whether one small line under the reel leads to who to ring: under any but one of the site's own questions, and under one of those too that may mean whoever asked, or somebody at home.
    * And under any made from a photo or a paper, with nothing typed beside it, whatever Claude says of its film: a parent's letter from an eating disorder clinic was only a worry to it.
    */
-  get lined() { return !this.urgent && (personal(this.said) || (Boolean(this.said || this.given) && (Boolean(this.heard) || this.waited) && !this.playful)); }
+  get lined() { return !this.urgent && (this.eased || personal(this.said) || (Boolean(this.said || this.given) && (Boolean(this.heard) || this.waited) && !this.playful)); }
 
   /** Whether that line goes before Send it where Send it is not there yet: for all but a typed question about nobody, that Claude has said is an ordinary one. */
   get ringsFirst() { return Boolean(this.trouble) || this.given !== '' || !FINE.includes(this.heard) || personal(this.said); }
