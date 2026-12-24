@@ -3,19 +3,24 @@
 // or a message, and its link with it. On a computer, which has no such way, it copies the link at once and opens a panel
 // saying so (#send), with the other ways on: WhatsApp, Email, Download video, a code for a phone's camera, Print the
 // pictures, and Put it on my website. A phone opens the panel too, where its own way cannot be had. The top half touches no page, so Node can test it.
+import { createKit, H, W } from '../../src/kit.js';
 import { count, reelName } from './count.js';
 import { lineUnderHead, lineUpRows } from './menu.js';
 import { unreached } from './mine.js';
 import { asker } from './older.js';
 import { copyText, countSent, phoneShare, sendWords } from './send.js';
+import { linkFor, nameFor, paintShow } from './present.js';
 import { askForVideo, filmHere, madeVideo, onThisPage, sharesFiles, videoName, videoWords } from './video.js';
 
 const AGAIN_MS = 15000;   // how long before asking again for a video that was not made yet
 const TRIES = 40;         // and how many times to ask, at most: ten minutes of the page in view
 
-/** The panel's other ways on, for a reel called `title` at `url`: a message in WhatsApp, and an email, each with the reel's words and its link. */
-export function sendLinks(title, url) {
-  const words = sendWords(title);
+/** The words a reel called `title` goes with, to somebody called `name` where it has one. */
+export const wordsTo = (title, name = '') => (name ? `${name}, this is for you. ${sendWords(title)}` : sendWords(title));
+
+/** The panel's other ways on, for a reel called `title` at `url`: a message in WhatsApp, and an email, each with the reel's words and its link, for somebody called `name` where it has one. */
+export function sendLinks(title, url, name = '') {
+  const words = wordsTo(title, name);
   return {
     whatsapp: `https://wa.me/?text=${encodeURIComponent(`${words} ${url}`)}`,
     email: `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(`${words}\n\n${url}`)}`
@@ -36,9 +41,9 @@ export function linkParts(url) {
  * where the page has it, or else the link. Resolves to 'video' or 'shared' (the phone has taken over), 'stopped' (they
  * changed their mind) or 'failed'.
  */
-export async function shareReel(title, url, { share, file = null }) {
+export async function shareReel(title, url, { share, file = null, name = '' }) {
   try {
-    await share(file ? { files: [file], title, text: `${sendWords(title)} ${url}` } : { title, text: sendWords(title), url });
+    await share(file ? { files: [file], title, text: `${sendWords(title)} ${url}` } : { title, text: wordsTo(title, name), url });
     return file ? 'video' : 'shared';
   } catch (err) {
     return err?.name === 'AbortError' ? 'stopped' : 'failed';
@@ -47,9 +52,10 @@ export async function shareReel(title, url, { share, file = null }) {
 
 /**
  * Wakes every <button data-send-it> on a made reel's page (`holder`, #watch): watch.js shows them once there is something
- * to send, and names the reel in their data-send. `leaveFull` takes the reel out of full screen, for the panel to be seen.
+ * to send, and names the reel in their data-send. `leaveFull` takes the reel out of full screen, for the panel to be seen. `cast` is who is in it, for their name in
+ * lights (present.js), and `plays` whether it is a reel that may be sent so: { offer } asks it again.
  */
-export function startSendIt(holder, { leaveFull = () => {} } = {}) {
+export function startSendIt(holder, { leaveFull = () => {}, cast = () => [], plays = () => false } = {}) {
   const panel = document.getElementById('send'), buttons = holder.querySelectorAll('button[data-send-it]');
   if (!panel || !buttons.length) return;
   const id = holder.dataset.watch, heading = document.getElementById('send-title'), says = document.getElementById('send-says');
@@ -62,6 +68,14 @@ export function startSendIt(holder, { leaveFull = () => {} } = {}) {
   const url = () => location.origin + location.pathname;   // the reel's own address, never the key after it
   const counted = (method) => count('reel_shared', { method, reel: reelName(id) });
   const share = phoneShare();
+  // their name in lights: typed, it is drawn as they will see it, and in every way on from the panel
+  const lights = panel.querySelector('#send-lights'), theirs = panel.querySelector('#send-name'), onIt = lights.querySelector('button'), stage = lights.querySelector('canvas'), g = stage.getContext('2d'), px = createKit(g);
+  const name = () => (plays() ? nameFor(theirs.value) : ''), theirLink = () => linkFor(url(), name());
+  const drawLights = () => {
+    g.setTransform(stage.width / W, 0, 0, stage.height / H, 0, 0);
+    g.clearRect(0, 0, W, H);
+    paintShow(px, { name: name() || '...', cast: cast(), still: true });
+  };
   let ready = holder.dataset.state === 'ready', file = null, busy = false, waits = null;   // waits: which of its films is in line to be made, with nobody known to want it
 
   // The video, had before Send it is pressed: a phone opens its way of sending things only straight after a press, too
@@ -115,14 +129,20 @@ export function startSendIt(holder, { leaveFull = () => {} } = {}) {
     holder.addEventListener('reelready', () => { ready = true; });
   }
 
-  const open = (how) => {
-    leaveFull();
-    const words = panelWords(how), links = sendLinks(title(), url());
+  const say = (how) => {
+    const words = how === 'named' ? { title: name() ? `For ${name()}` : 'Send it', says: '' } : panelWords(how), links = sendLinks(title(), theirLink(), name());
     heading.textContent = words.title;
     says.textContent = words.says;
-    if (link) link.replaceChildren(...linkParts(url()).map((part) => Object.assign(document.createElement('span'), { textContent: part })));
+    if (link) link.replaceChildren(...linkParts(theirLink()).map((part) => Object.assign(document.createElement('span'), { textContent: part })));
     panel.querySelector('[data-send-by="whatsapp"]').href = links.whatsapp;
     panel.querySelector('[data-send-by="email"]').href = links.email;
+    // a curtain and a name in lights is no way to be sent a reel about anybody's own trouble, nor one nobody has said is an ordinary question
+    lights.hidden = !plays();
+    if (!lights.hidden) drawLights();
+  };
+  const open = (how) => {
+    leaveFull();
+    say(how);
     video.hidden = !ready;   // made once its voice is
     printer.hidden = document.getElementById('sheet')?.hidden ?? true;   // the pictures, once the page has drawn them (sheet.js)
     if (site) site.hidden = !onSite || onSite.hidden;   // shown with Send it (watch.js), so here with it
@@ -144,6 +164,24 @@ export function startSendIt(holder, { leaveFull = () => {} } = {}) {
       open(how);
     });
   }
+
+  theirs.addEventListener('input', () => say('named'));
+  lights.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (share && (await shareReel(title(), theirLink(), { share, name: name() })) !== 'failed') { counted('lights'); return; }
+    say((await copyText(theirLink())) ? 'copied' : 'failed');
+    counted('lights');
+  });
+  if (share) onIt.textContent = 'Send it';
+  const byName = holder.querySelector('button[data-lights]');
+  /** Offers Put a name on it on a phone, in the place of Put it on my website, which is in the panel (site.css), while the reel may play: asked again whenever more is known of it. */
+  const offer = () => {
+    if (!byName || !share) return;
+    byName.hidden = !plays();
+    if (byName.hidden) delete holder.dataset.lights; else holder.dataset.lights = 'on';
+  };
+  byName?.addEventListener('click', () => { open('named'); theirs.focus(); });
+  offer();
 
   // the panel: Close, a press on the dimmed page beside it, or a way on taken closes it; Download video says how it goes
   lineUnderHead(panel);
@@ -182,4 +220,5 @@ export function startSendIt(holder, { leaveFull = () => {} } = {}) {
       video.removeAttribute('aria-busy');
     }
   });
+  return { offer };
 }

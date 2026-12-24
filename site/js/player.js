@@ -709,6 +709,8 @@ export class ReelPlayer {
     this.wasEnded = false;
     this.endedAt = null;   // when what comes after its last picture began to be drawn (after)
     this.root.classList.toggle('has-after', Boolean(show.after));
+    this.openedAt = null;  // and when what comes before its first began to give way to it (before)
+    this.root.classList.toggle('has-before', Boolean(show.before));
     this.shown = -1;
     this.fade = null;
     this.lastT = 0;
@@ -1484,6 +1486,25 @@ export class ReelPlayer {
     }
     this.lastT = t;
     this.lastStill = still;
+    this.before(now);
+  }
+
+  /** Takes away what its page had before the first picture, where it is no longer to be shown. */
+  takeBefore() {
+    if (!this.show?.before) return;
+    this.show.before = null;
+    this.root.classList.remove('has-before');
+    this.shown = -1;   // drawn afresh without it
+  }
+
+  /** Draws what its page has before the first picture, over it (show.before: { lasts, draw(open, px, still) }): shut until Play, then opening, once. */
+  before(now) {
+    const { before } = this.show;
+    if (!before) return;
+    if (!this.intro) this.openedAt ??= now;
+    const open = this.intro ? 0 : (now - this.openedAt) / (before.lasts * 1000);
+    if (open >= 1 || (open > 0 && calm())) { this.show.before = null; this.root.classList.remove('has-before'); return; }
+    before.draw(open, this.px, calm());
   }
 
   /** Draws what comes after the last picture, where its page has something (show.after: { lasts, draw(t, px, still) }) and the reel has ended. Says whether it did. */

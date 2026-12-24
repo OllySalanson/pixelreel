@@ -67,6 +67,7 @@ imagealt: A short cartoon, read aloud. A big Play button stands over a quiet nig
         <!-- the lines for another website's page that play the reel there, copied at a press, and its panel (#website, website.js):
              a visitor who had made a reel wanted it on her own website (flow round, 16 Dec 2026, Aisha) -->
         <button class="btn btn-paper" type="button" data-website="{{reeltitle}}"{{sendshown}}>Put it on my website</button>
+        <button class="btn btn-paper" type="button" data-lights hidden>Put a name on it</button>
         <!-- what Save to Your reels did, in room kept for it from the first and while anything is said (site.css), so nothing under it moves when it is said -->
         <div class="foot-says" data-room="{{keeproom}}">
           <p class="watch-sent" id="watch-keep-says" role="status"></p>
@@ -163,6 +164,16 @@ imagealt: A short cartoon, read aloud. A big Play button stands over a quiet nig
     <!-- the link itself, to see what was copied and to select whole with one press: "Copied what? It doesn't show me the
          link" (round U5, Dev and Maureen; Lee on 9 December) -->
     <p class="send-link" id="send-link"></p>
+    <!-- for somebody by name: what they see first, as it will be, their name in lights as it is typed (present.js). The name is in the link alone.
+         On a phone, whose Send it opens its own way of sending, a button under the reel opens the panel at this (data-lights) -->
+    <form class="send-lights" id="send-lights">
+      <canvas width="640" height="360" role="img" aria-label="What they see first: a theatre, the curtain down and their name in lights"></canvas>
+      <label for="send-name">Put their name in lights</label>
+      <div class="send-name">
+        <input class="account-field" id="send-name" type="text" maxlength="24" autocomplete="off" spellcheck="false" enterkeyhint="send">
+        <button class="btn btn-gold" type="submit">Copy the link</button>
+      </div>
+    </form>
     <div class="menu-list send-list">
       <a href="https://wa.me/" target="_blank" rel="noopener" data-send-by="whatsapp">{{icon:speech:3}}<span>WhatsApp</span></a>
       <a href="mailto:" data-send-by="email">{{icon:letter:3}}<span>Email</span></a>

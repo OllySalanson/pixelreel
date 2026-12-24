@@ -606,6 +606,9 @@ html:is(.translated-ltr, .translated-rtl) :is(.hero-lead, .mynotes-get) > font:h
   .reel[data-opens="title"] .reel-screen .reel-big, .reel:not([data-opens]) .reel-screen .reel-big { top: auto; bottom: calc(var(--u) * 3);
     --big-h: min(2.75rem, (1 - var(--words-end, 0.5667)) * 56.25cqw - var(--u) * 5); }
 }
+/* Sent to somebody by name, a reel waits behind its curtain (present.js): Play stands between their name in lights and whoever is in front */
+.reel.has-before .reel-screen .reel-big { --big-h: min(3.25rem, 21cqh, 12cqw); top: 47%; bottom: auto; transform: translateX(-50%); padding: 0 1.25rem 0 1rem; font-size: calc(var(--big-h) * 0.42); }
+.reel.has-before .reel-screen .reel-big .ico { width: 0.8em; height: 0.95em; }
 /* When a reel ends, what to do next goes over its last picture: a .reel-end the page writes
    after the player, which the player moves here. It is as tall as the picture, or as its
    own words need with large letters. */
@@ -1522,8 +1525,10 @@ html[data-short]:not([data-made]) .watch-pair.watch-pair > .mynotes { order: 1; 
 @container (width < 40rem) {
   .watch-foot > .row:has(> [data-website]) { margin-right: calc(var(--frame-room) - var(--u) * 2); }   /* and each keeps its own room for its edge */
   .watch-foot > .row:has(> [data-website]) > .btn { width: 100%; }
-  .watch-foot > .row > :is(#watch-keep, [data-website]) { flex: 1 1 7rem; align-self: stretch; width: auto; min-width: min-content; min-height: 3rem; padding: 0.35rem 0.6rem; font-size: 1.0625rem; line-height: 1.2; }
+  .watch-foot > .row > :is(#watch-keep, [data-website], [data-lights]) { flex: 1 1 7rem; align-self: stretch; width: auto; min-width: min-content; min-height: 3rem; padding: 0.35rem 0.6rem; font-size: 1.0625rem; line-height: 1.2; }
 }
+/* on a phone, a name on it is what they are likelier to want than their own website, which is in the panel it opens (sendit.js) */
+.watch-in[data-lights] > .watch-foot > .row > [data-website] { display: none !important; }
 /* until its script wakes it the send button is not seen, but keeps its place, so nothing moves when it is */
 .watch-foot :is(button[data-send], button[data-website])[hidden] { display: inline-flex !important; visibility: hidden; }
 /* a button with two things to say, one at a time (Save, kept.js): both in one place, the one not said unseen, so it is
@@ -2594,6 +2599,13 @@ html:has(> .page-embed) { scroll-behavior: auto; }
 .send-link { max-width: none; padding: 0.5rem 0.75rem; background: var(--paper); font-weight: 700; overflow-wrap: anywhere; user-select: all; }
 .send-link > span { display: inline-block; }
 .send-scan { margin-top: 0; }
+/* what they will see first, with a line for their name (sendit.js): the button beside the line where the letters let it be, or under it */
+.send-lights { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+.send-lights canvas { display: block; box-sizing: border-box; width: 100%; height: auto; aspect-ratio: 16 / 9; image-rendering: pixelated; border: var(--u) solid var(--line); }
+.send-lights label { font-weight: 700; font-size: 1.25rem; }
+.send-name { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.send-name > .account-field { flex: 1 1 8rem; width: auto; min-width: 0; }
+.send-name > .btn { flex: 0 1 auto; }
 .menu-list { display: grid; gap: calc(var(--u) * 4); padding: var(--u); }
 /* its rows are laid out with no weight of their own, so one that is no use on a home screen (data-not-app) still goes */
 :where(.menu-list > *) { display: flex; }

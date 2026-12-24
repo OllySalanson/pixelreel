@@ -26,6 +26,7 @@ import { windUpThen } from './windup.js';
 import { askFirst } from './guess.js';
 import { pictureFor } from './nextup.js';
 import { startCast } from './cast.js';
+import { nameIn, OPENS_S, paintShow } from './present.js';
 import { drawersOf, Easel, paintMaking, thingsOf } from './making.js';
 import { drawnAs, NOBODY, readYou, youAs } from './looks.js';
 import { startWhich } from './which.js';
@@ -229,6 +230,9 @@ export function startWatching() {
     if (takeKey(mine, { id, title: heading.textContent }, location.hash)) count('make_step', { step: 'reel_begun', from: 'button' });
     history.replaceState(history.state, '', location.pathname + location.search);
   }
+  // sent to somebody by name (sendit.js): their name is in the link alone, and stays with this page, not in its address, which may be passed on
+  const forWhom = nameIn(location.hash) || history.state?.forWhom || '';
+  if (nameIn(location.hash)) history.replaceState({ ...history.state, forWhom }, '', location.pathname + location.search);
   // whoever made this reel has one of their own already: "Want one of your own?" is for whoever they send it to, and so is
   // what the reel's end offers. There whoever made it is offered to send it on, and whoever was sent it to make one of their
   // own (round 57: sent a reel, Jo was offered only to send it on, as the gold button under it did too)
@@ -347,7 +351,8 @@ export function startWatching() {
     startNext();
   }
   // Send it, at the end and under the reel: on a computer its panel, seen only out of full screen
-  startSendIt(holder, { leaveFull: () => player.leaveFull() });
+  let inIt = [];   // who and what is in it, once it is here (castOf)
+  const sending = startSendIt(holder, { leaveFull: () => player.leaveFull(), cast: () => inIt, plays: () => moment.bows });
   // On a phone the end offers no Send it of its own where the big gold one under the reel is on the screen as the reel ends:
   // two golds saying Send it at once was a picky judge's one thing there (flow round 1216d, Dev). Where that one is not in
   // sight (bigger letters, a full screen, a phone on its side) the end keeps its own. Decided as the end comes, before it is
@@ -787,6 +792,8 @@ export function startWatching() {
       sayAbove();
       if (ringsAbove() && helpBox) helpBox.hidden = true;   // it stood there while nobody had said
       if (waiting) requestAnimationFrame(draw);
+      sending?.offer();
+      if (!moment.bows) player.takeBefore();   // the curtain and the name go at once
     }
     askWho();
   };
@@ -899,11 +906,14 @@ export function startWatching() {
     const clips = local(play.clips), show = showOf(id, play.reel, { clips }, '', moment.plays);
     if (waited && !itself && show.reel.intro === INTRO) show.reel.intro = readySaid;   // a reel's own words before Play are its own
     // whoever was sent one of the site's own questions is asked it, and hears its answer last (guess.js), unless Play has been pressed for it already
-    if (play.guess && moment.plays && play.taught && !maker && !coming && !itself && !asked && !helped && !pressed && !player.pressed && !root.querySelector('.reel-end .reel-by')) {
+    if (play.guess && moment.plays && play.taught && !maker && !forWhom && !coming && !itself && !asked && !helped && !pressed && !player.pressed && !root.querySelector('.reel-end .reel-by')) {
       Object.assign(show, askFirst({ player, id, source: play.reel, clips, show, guess: play.guess }));
     }
     opened = play;
     Object.assign(show, endFor(play, show));
+    // for somebody it was sent to by name, the curtain is down first, with their name in lights and who is in it in front (present.js): never over somebody's own trouble
+    if (forWhom && !maker && moment.bows) { const cast = inIt; show.before = { lasts: OPENS_S, draw: (open, px, still) => paintShow(px, { name: forWhom, cast, open, still }) }; }
+    sending?.offer();
     player.open(Object.assign(show, { about: { ...play.about, narrator: play.narrator }, lang: spoken, coming, waited }));
     mention('reel_here', { ...player.facts(), waited });   // what it is about, how long it is and who reads it, for whether it is sent or made again, and that it can be played now, for how long that took (came.js)
     if (coming) player.takeClips(clips, true, play.guesses);
@@ -950,7 +960,7 @@ export function startWatching() {
   function endFor(play, show, label = null) {
     bowed = moment.bows;
     // and at its end, under its last picture, what it taught and what it was made from, where its page knows (endOf)
-    const end = endOf(play, maker), cast = castOf(play.cast ?? play.reel, youIn(play.reel, moment.plays)), taught = end?.taught ?? '';
+    const end = endOf(play, maker), cast = inIt = castOf(play.cast ?? play.reel, youIn(play.reel, moment.plays)), taught = end?.taught ?? '';
     // and in the picture, that again, large, over everybody who was in it, back on for a bow (bow.js); where a reel says nothing of
     // what it taught, as those from before it did, what its page says over its buttons is over them instead
     root.dataset.after = holding && taught ? 'next' : taught ? 'answer' : 'cast';
