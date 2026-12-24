@@ -153,7 +153,8 @@ export function paintWall(g, { w, h, sharp = 1, films, places, now = 0, still = 
     }
     if (!film?.strip) { g.fillStyle = '#16233c'; g.fillRect(left, y, across, high); continue; }
     // its question along the foot of it, where it is big enough to read, and over that as much of the film as fills what is left, from its middle
-    const whole = high, caption = said > 0 && shown === 1 && film.words ? captionOf(g, film.words, { w: wide, h: high }) : null;
+    const whole = high, roomed = places.length > 3 || high - wide / SHAPE > 8;   // up to three, where they stand has said already whether their questions are written
+    const caption = said > 0 && shown === 1 && film.words && roomed ? captionOf(g, film.words, places.length > 3 ? { w: wide, h: high } : { w: Math.max(wide, LEAST) }) : null;
     if (caption) high = on(high - caption.high * said);
     paintFilm(g, film, { x: left, y, w: across, h: high }, still ? film.frames - 1 : wallMoment(i, now, film.frames, places.length), { sharp, scratch, quick });
     if (caption) writeCaption(g, caption, { x, y, w: wide, h: whole }, said);
@@ -169,9 +170,12 @@ function linesOf(g, text, wide) {
   return lines;
 }
 
-/** A film's question as it stands along the foot of its place, under the picture, as a reel says its words: { lines, size, high }, or null where there is no room to read it. */
-export function captionOf(g, text, { w, h }) {
-  if (w < 170) return null;
+/** The narrowest film of up to three that has its question under it: any narrower and it is a column of single words. */
+const LEAST = 130;
+
+/** A film's question as it stands along the foot of its place, under the picture, as a reel says its words: { lines, size, high }, or null in a place `h` high that has no room to read it. */
+export function captionOf(g, text, { w, h = Infinity }) {
+  if (w < (h < Infinity ? 170 : LEAST)) return null;
   const size = Math.round(Math.max(18, Math.min(38, w / 15))), pad = Math.round(size * 0.32), line = Math.round(size * 0.92);
   g.font = `${size}px ${FONT}`;
   const lines = linesOf(g, text, w - pad * 4), high = lines.length * line + pad * 1.8;
@@ -237,7 +241,7 @@ export function startWall(wall, list) {
     seen = []; wake();
   });
   const own = () => lit?.dataset.own !== undefined;
-  const standing = (many) => placesOf(many, size[0], size[1], { under: (i, wide) => captionOf(g, films[i].words, { w: wide, h: 1e4 })?.high ?? 0 });
+  const standing = (many) => placesOf(many, size[0], size[1], { under: (i, wide) => captionOf(g, films[i].words, { w: wide })?.high ?? 0 });
   const fit = () => {
     // fewer of the screen's own dots while it moves, when nobody can count them, so that a slow phone keeps up
     const w = canvas.clientWidth, h = canvas.clientHeight, sharp = Math.min(began && !calm() ? 1.5 : 3, devicePixelRatio || 1);
