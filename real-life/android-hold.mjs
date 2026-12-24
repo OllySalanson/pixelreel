@@ -1,0 +1,49 @@
+// Maureen presses a key the way she presses a lift button, and keeps her finger down. Dele holds the microphone and talks, as in WhatsApp. On a real Android phone.
+// sheet: 300 wide, 14 of them, /held|after/
+process.env.STAND_FILE = 'real-life/stand-now.mjs';
+import { execFileSync, spawn } from 'node:child_process';
+import { mkdirSync, openSync, readFileSync, writeFileSync } from 'node:fs';
+process.env.KIT_BRAKE_MS = '1200000'; const { AS_LIVE, chromium, sleep, stand } = await import('./kit.mjs');
+const out = `${process.argv[3]}/line`, SDK = process.env.ANDROID_HOME ?? '/usr/local/lib/android/sdk', ADB = `${SDK}/platform-tools/adb`, IMAGE = 'system-images;android-35;google_apis;x86_64', t0 = Date.now();
+mkdirSync(out, { recursive: true }); process.env.ANDROID_AVD_HOME = '/tmp/avds'; mkdirSync('/tmp/avds', { recursive: true });
+const say = (w) => console.log(`[pen] ${((Date.now() - t0) / 1000).toFixed(0)}s ${w}`);
+const sh = (cmd, ms = 60000) => { try { return execFileSync('bash', ['-c', cmd], { timeout: ms, maxBuffer: 5e7 }).toString().trim(); } catch (e) { return `FAILED ${String(e.stderr ?? e.message).slice(0, 300)}`; } };
+const adb = (args, ms) => sh(`${ADB} ${args}`, ms);
+let n = 0; const shot = (name) => { const f = `${out}/${String(++n).padStart(2, '0')}-${name}.png`; try { writeFileSync(f, execFileSync(ADB, ['exec-out', 'screencap', '-p'], { maxBuffer: 5e7, timeout: 30000 })); say(`picture ${n} ${name}`); } catch (e) { say(`no picture ${name}: ${e.message.slice(0, 100)}`); } };
+sh(`echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm`); say(`kvm: ${sh('ls -l /dev/kvm')}`);
+const herep = stand(8800, { ...AS_LIVE, PIXELREEL_REELS_WITHOUT_ACCOUNT: '90/month', PIXELREEL_REELS_PER_CONNECTION: '500', PIXELREEL_TRIES_PER_HOUR: '500' });
+say(`the phone is fetched: ${sh(`yes 2>/dev/null | ${SDK}/cmdline-tools/latest/bin/sdkmanager --install emulator platform-tools "${IMAGE}" 2>&1 | tr '\\r' '\\n' | grep -v '^$' | tail -2; ls ${SDK}/system-images/*/*`, 400000).slice(-300)}`);
+say(sh(`echo no | ${SDK}/cmdline-tools/latest/bin/avdmanager create avd -n p -k "${IMAGE}" -d pixel_7 --force 2>&1 | tail -3; ls /tmp/avds`, 60000).slice(-300));
+const said = openSync('/tmp/emulator.log', 'w'), phone = spawn(`${SDK}/emulator/emulator`, ['-avd', 'p', '-no-window', '-gpu', 'swiftshader_indirect', '-no-snapshot', '-no-audio', '-no-boot-anim', '-memory', '4096', '-camera-back', 'none'], { stdio: ['ignore', said, said], env: process.env });
+await sleep(12000); const words = () => readFileSync('/tmp/emulator.log', 'utf8').split('\n').filter((l) => /ERROR|FATAL|PANIC|WARN|boot/i.test(l)).slice(-6).join(' / ').slice(0, 700); say(`the emulator says: ${words()}; still there: ${phone.exitCode === null}`); if (phone.exitCode !== null) { console.log(readFileSync('/tmp/emulator.log', 'utf8').slice(-2500)); process.exit(1); }
+adb('wait-for-device', 200000); for (let i = 0; i < 90 && adb('shell getprop sys.boot_completed') !== '1'; i++) await sleep(2000);
+adb('shell wm user-rotation lock 0'); say(`clock: ${adb('shell cmd alarm set-timezone Europe/London').trim()} ${adb('shell cmd locale set-app-locales com.android.chrome --locales en-GB').trim()} ${adb('shell date').trim()}`); say(`awake: Android ${adb('shell getprop ro.build.version.release')}, Chrome ${adb('shell dumpsys package com.android.chrome | grep -m1 versionName')}`); if (adb('shell getprop sys.boot_completed') !== '1') { say(words()); }
+if (globalThis.SMALL) { adb('shell wm size 720x1280'); adb('shell wm density 320'); await sleep(5000); say('a small phone: 360 by 640'); } const here = await herep; adb('root'); await sleep(3000); adb('wait-for-device'); adb('reverse tcp:8800 tcp:8800');
+adb(`shell "echo 'chrome --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line; chmod 644 /data/local/tmp/chrome-command-line; am set-debug-app --persistent com.android.chrome; settings put global development_settings_enabled 1; settings put system screen_off_timeout 1800000"`);
+adb('shell pm grant com.android.chrome android.permission.POST_NOTIFICATIONS'); await sleep(4000); adb(`shell am start -a android.intent.action.VIEW -d http://localhost:8800/ com.android.chrome`); await sleep(15000); shot('front');
+adb('forward tcp:9222 localabstract:chrome_devtools_remote'); let b = null; for (let i = 0; i < 8 && !b; i++) { b = await chromium.connectOverCDP('http://127.0.0.1:9222', { timeout: 30000 }).catch((e) => { say(`not yet to be spoken to: ${e.message.slice(0, 90)}`); return null; }); if (b && !b.contexts().flatMap((c) => c.pages()).some((q) => q.url().includes('8800'))) { say('no page of ours yet'); await b.close().catch(() => {}); b = null; } if (!b) { if (i % 2) adb('shell am start -a android.intent.action.VIEW -d http://localhost:8800/ com.android.chrome'); if (i === 2) { shot('waiting'); say(adb('shell dumpsys activity activities | grep -m2 -i "resumed"')); } await sleep(9000); } } if (!b) { shot('never'); process.exit(1); }
+const HOME = 'http://localhost:8800/'; const pages = () => b.contexts().flatMap((c) => c.pages()).filter((p) => p.url().includes('8800')); const p = pages()[0]; say(`page: ${p?.url()}`);
+const cdp = await p.context().newCDPSession(p); const run = async (fn, ...a) => { const r = await cdp.send('Runtime.evaluate', { expression: `(${fn})(${a.map((x) => JSON.stringify(x)).join(',')})`, userGesture: true, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) return `!! ${r.exceptionDetails.exception?.description?.slice(0, 160)}`; return r.result.value; };
+
+
+
+await run(() => { window.__at = []; for (const t of ['pointerdown', 'pointerup', 'pointercancel', 'click', 'contextmenu']) document.addEventListener(t, (e) => window.__at.push([t, Math.round(e.clientX), Math.round(e.clientY), (e.target.className || e.target.localName || '').toString().slice(0, 30)]), true); });
+const dpr = await run(() => devicePixelRatio), high = Number(/x(\d+)\s*$/m.exec(adb('shell wm size'))?.[1] ?? 2400); adb(`shell input tap 40 ${Math.round(high * 0.55)}`); await sleep(1200); const first = (await run(() => window.__at)).find((x) => x[0] === 'pointerdown'); let OFF = Math.round(high * 0.55 - (first?.[2] ?? 0) * dpr); say(`dpr ${dpr}, the page begins ${OFF} px down (${JSON.stringify(first)})`);
+const TALL = await run(() => innerHeight), OFF0 = OFF, settle = async () => { OFF = OFF0 + Math.round((TALL - await run(() => innerHeight)) * dpr); };   // the address bar comes and goes: where the page begins, measured at each press
+const box = (q) => run((sel) => { const e = document.querySelector(sel); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; }, q);
+const tap = async (q) => { await run(() => { window.__at = []; }); const b = await box(q); if (!b) return `${q} is not there`; await settle(); adb(`shell input tap ${Math.round((b.x + b.w / 2) * dpr)} ${Math.round((b.y + b.h / 2) * dpr + OFF)}`); await sleep(300); return `heard: ${(await run(() => window.__at.map((x) => `${x[0]} ${x[3]}`))).join(', ') || 'nothing'}`; };
+const hold = async (q, ms, name) => {
+  await run(() => { window.__at = []; }); await run((sel) => document.querySelector(sel)?.scrollIntoView({ block: 'center', behavior: 'instant' }), q); await sleep(700); const b0 = await box(q); if (!b0) return `${q} is not there`; await settle();
+  const x = Math.round((b0.x + b0.w / 2) * dpr), y = Math.round((b0.y + b0.h / 2) * dpr + OFF), was = await run(look);
+  const done = new Promise((ok) => { const c = spawn(ADB, ['shell', 'input', 'swipe', x, y, x, y, ms].map(String)); c.on('close', ok); }); if (ms >= 1200) { await sleep(1000); shot(`${name}-held`); } await done; await sleep(1200); if (ms >= 1200) shot(`${name}-after`);
+  const heard = await run(() => window.__at.map((t) => t[0]).join(' ')), now = await run(look); return `${ms}ms ${/click/.test(heard) ? 'PRESSED' : `not pressed (${heard})`} ${was === now ? '{nothing changed}' : `{${now}}`}`;
+};
+const look = () => [document.querySelector('dialog[open]')?.id, document.querySelector('.reel-title')?.innerText, document.querySelector('.reel-time')?.innerText, `picked "${String(getSelection()).slice(0, 40)}"`, document.querySelector('#mynotes-mic')?.innerText.trim() || document.querySelector('#mynotes-mic')?.getAttribute('aria-label'), location.pathname].filter(Boolean).join(' / ');
+adb('shell pm grant com.android.chrome android.permission.RECORD_AUDIO');
+const fresh = async (path) => { cdp.send('Page.navigate', { url: `http://localhost:8800${path}` }).catch(() => {}); await sleep(5000); await run(() => { window.__at = []; for (const t of ['pointerdown', 'pointerup', 'pointercancel', 'click', 'contextmenu']) document.addEventListener(t, (e) => window.__at.push([t, Math.round(e.clientX), Math.round(e.clientY), '']), true); }); };
+const mark = (words, tag) => run((w, t) => { const e = [...document.querySelectorAll('button, a, summary')].find((x) => x.checkVisibility() && new RegExp(w, 'i').test(`${x.innerText} ${x.getAttribute('aria-label') ?? ''}`)); e?.setAttribute('data-hold', t); return !!e; }, words, tag);
+for (const [path, name, words, sel] of [['/', 'mic', '', '#mynotes-mic'], ['/watch/pension-letter', 'play', '', '.reel-big'], ['/watch/pension-letter', 'next', '^\\s*Next', ''], ['/watch/pension-letter', 'picture', '', '.reel canvas'], ['/', 'read-by', '^\\s*Read by', '']]) {
+  const got = []; for (const ms of [120, 700, 1500, 3000]) { await fresh(path); if (words) await mark(words, name); got.push(await hold(sel || `[data-hold="${name}"]`, ms, `${name}-${ms}`)); }
+  say(`== ${name}: ${got.join(' ; ')}`);
+}
+say('done'); phone.kill('SIGKILL'); await here.stop(); process.exit(0);
