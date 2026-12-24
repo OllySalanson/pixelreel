@@ -37,7 +37,8 @@ describe('an account\'s own page', () => {
       assert.equal($('you-email').textContent, 'jo@example.org');
       assert.equal($('you-way').textContent, 'with Google');
       assert.deepEqual([$('mail-used').checked, $('mail-news').checked, $('you-unchecked').hidden], [true, false, true]);
-      assert.deepEqual($('you-reels').querySelectorAll('a').map((link) => [link.href, link.textContent]), [['/r/' + '0'.padStart(22, 'a'), 'Reel 0'], ['/r/' + '1'.padStart(22, 'a'), 'My own name'], ['/r/' + '2'.padStart(22, 'a'), 'Reel 2']]);
+      const [link] = $('you-reels').querySelectorAll('a');
+      assert.deepEqual([link.href, link.textContent, $('you-reels').querySelector('span').textContent], ['/r/' + '0'.padStart(22, 'a'), 'Reel 0', 'And 4 more.']);
       assert.deepEqual([$('you-none').hidden, $('you-all').hidden, $('till')], [true, false, null], 'and no word of plans without the till');
     });
     assert.deepEqual(['facebook', 'email', undefined, 'constructor'].map(waySays), ['with Facebook', 'by email', 'by email', 'by email']);
@@ -90,9 +91,9 @@ describe('an account\'s own page', () => {
       await settle();
       if (closing) {
         await $('you-close').press();
-        assert.deepEqual([$('you-says').textContent, $('you-out').hidden, $('you-close').textContent], [CLOSE_SAYS, true, 'Yes, close it']);
+        assert.deepEqual([$('you-says').textContent, $('you-says').closest('li').id, $('you-keep').hidden, $('you-close').textContent], [CLOSE_SAYS, 'you-close-line', false, 'Yes, close it']);
         await $('you-keep').press();
-        assert.deepEqual([$('you-says').textContent, $('you-out').hidden, $('you-close').textContent, door.asked.length], ['', false, 'Close account', 1], 'thought better of it');
+        assert.deepEqual([$('you-says').textContent, $('you-keep').hidden, $('you-close').textContent, door.asked.length], ['', true, 'Close account', 1], 'thought better of it');
         await $('you-close').press();
         await $('you-close').press();
       } else await $('you-out').press();
@@ -128,7 +129,8 @@ describe('an account\'s own page', () => {
       assert.deepEqual(shown(), ['own-end-key', 'till-card', 'till-stop'], 'nothing dearer to buy, so no way to the plans');
       await $('till-stop').press();
       assert.deepEqual([asked.at(-1)[0], shown(), document.activeElement.id], ['/account/plan/stop', ['till-card', 'till-keep'], 'till-keep']);
-      assert.match($('you-plan').textContent, /^You have stopped\. .*until 23 January\.$/);
+      assert.deepEqual([$('till-stop-title').textContent, $('you-plan').hidden, $('till-says').closest('li').id], ['You have stopped', true, 'till-stop-line'], 'said where they stopped');
+      assert.match($('till-stop-says').textContent, /^No more will be taken\. .*until 23 January\.$/);
       await $('till-keep').press();
       assert.deepEqual([shown(), document.activeElement.id, told], [['till-card', 'till-stop'], 'till-stop', 2], 'and the page asks again how many are left, which said a month more would come until it was reloaded');
       assert.match(plan.closing(), /^This stops what you pay/);
@@ -153,7 +155,7 @@ describe('an account\'s own page', () => {
       await $('till-stop').press();
       await settle();
       assert.deepEqual([$('till-says').textContent, $('you-plan').hidden], ['You have stopped. No more will be taken.', true]);
-      assert.equal(document.activeElement, $('you-offer').querySelector('a'), 'and the keyboard is on the way back');
+      assert.equal(document.activeElement, $('you-offer'), 'and the keyboard is on the way back');
     });
   });
 
@@ -163,7 +165,7 @@ describe('an account\'s own page', () => {
       await plan.show();
       await settle();
       assert.deepEqual([$('you-plan').hidden, $('you-when').hidden, $('till-plans').hidden, $('till-card').hidden, plan.closing()], [true, false, true, true, '']);
-      assert.equal($('you-offer').querySelector('a').href, '/plans', 'the one way to them');
+      assert.equal($('you-offer').href, '/plans', 'the one way to them');
     });
   });
 

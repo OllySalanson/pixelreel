@@ -9,10 +9,7 @@ import { MINE_TOGETHER, mineStorage, readMine, unreached } from './mine.js';
 export const waySays = (via) => (Object.hasOwn(COMPANIES, via) ? `with ${COMPANIES[via]}` : 'by email');
 
 /** What Close account says before it is pressed again: what goes, and what does not. */
-export const CLOSE_SAYS = 'Your email address goes, and the list of your reels. The reels on this device stay on it.';
-
-/** How many of their newest reels it names. */
-export const NEWEST = 3;
+export const CLOSE_SAYS = 'Your email address goes, and the list of your reels.\nThe reels on this device stay on it.';
 
 export function startYou(door) {
   const $ = (id) => document.getElementById(id), page = $('you-in');
@@ -21,26 +18,27 @@ export function startYou(door) {
   // the till's part of it, where there is one: how what they pay stands, and the keys to it
   const plan = $('till') ? import('./till.js').then(({ startPlan }) => startPlan({ changed: () => door.now({ fresh: true }) })) : null;
 
-  /** Their newest reels, each a way to its own page, as this device has them (together.js brings in the account's). */
+  /** Their newest reel, a way to its own page, and how many more, as this device has them (together.js brings in the account's). */
   const reels = () => {
-    const mine = readMine(mineStorage()).slice(0, NEWEST), row = $('you-reels');
-    row.replaceChildren(...mine.map((reel) => {
-      const item = document.importNode($('you-reel').content, true).firstElementChild, link = item.querySelector('a');
-      link.href = `/r/${reel.id}`;
-      link.querySelector('span').textContent = reel.name || reel.title;
-      return item;
-    }));
-    row.hidden = $('you-all').hidden = !mine.length;
-    $('you-none').hidden = mine.length > 0;
+    const [reel, ...more] = readMine(mineStorage()), row = $('you-reels'), link = row.querySelector('a');
+    if (reel) Object.assign(link, { href: `/r/${reel.id}`, textContent: reel.name || reel.title });
+    row.querySelector('span').textContent = more.length ? `And ${more.length} more.` : '';
+    row.hidden = !reel;
+    $('you-all').hidden = !more.length;
+    $('you-none').hidden = $('you-first').hidden = Boolean(reel);
   };
 
+  /** What is said of a press is said on the line it was pressed on. */
+  const sayAt = (key) => key.closest('li').firstElementChild.append(says);
+
   const sure = (is) => {
+    sayAt(close);
+    $('you-close-says').hidden = is;
     close.textContent = is ? 'Yes, close it' : 'Close account';
     if (is) close.dataset.sure = 'yes'; else delete close.dataset.sure;
-    out.hidden = is;
     keep.hidden = !is;
     says.textContent = is ? CLOSE_SAYS : '';
-    if (is) plan?.then((one) => { if (one.closing() && close.dataset.sure) says.textContent = `${one.closing()} ${CLOSE_SAYS}`; });
+    if (is) plan?.then((one) => { if (one.closing() && close.dataset.sure) says.textContent = `${one.closing()}\n${CLOSE_SAYS}`; });
   };
 
   const paint = (now) => {
@@ -77,11 +75,12 @@ export function startYou(door) {
 
   const leave = async (closing) => {
     for (const key of [out, close, keep]) key.disabled = true;
+    if (!closing) sayAt(out);
     says.textContent = 'One moment.';
     const { out: gone, said } = await door.leave({ closing });
     for (const key of [out, close, keep]) key.disabled = false;
     sure(false);
-    if (!gone) { says.textContent = said; return; }
+    if (!gone) { if (!closing) sayAt(out); says.textContent = said; return; }
     // the page is the way in again now: what was done is said there, and the keyboard goes to it
     $('you-out-says').textContent = said;
     page.previousElementSibling.querySelector('[data-open="account"]').focus();

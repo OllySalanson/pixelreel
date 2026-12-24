@@ -43,7 +43,7 @@ export function monthOn(at) {
 }
 
 /** What the till says once nothing more will be taken. */
-const STOPPED_SAYS = 'You have stopped. No more will be taken.';
+const STOPPED = 'You have stopped', STOPPED_SAYS = `${STOPPED}. No more will be taken.`;
 
 const reelsSay = (n) => `${n} new reel${n === 1 ? '' : 's'}`;
 
@@ -208,34 +208,43 @@ export function startPlan({ changed = () => {} } = {}) {
   let shown = null;
   // the ending of their own a plan may give whoever pays for it (ownend.js), where the page has its step: in the place of the cards
   const ending = $('own-end') && import('./ownend.js').then(({ startOwnEnd }) => startOwnEnd({ says, opened: (is) => { $('you-cards').hidden = is; } }));
+  const first = $('you-plan').parentElement, cardAt = keys.card?.parentElement;
 
   const paint = (now) => {
     shown = now;
     const { pay = null } = now;
-    $('you-plan').textContent = paySays(pay);
-    $('you-plan').hidden = !pay;
+    const late = pay?.state === 'late', ends = pay?.state === 'ends';
+    $('you-plan').textContent = ends ? '' : paySays(pay);
+    $('you-plan').hidden = !pay || ends;   // one who has stopped is told on the line where they did
     $('you-when').hidden = ['on', 'late'].includes(pay?.state);   // when more come, said with what they cost instead
-    $('till-plans').hidden = !pay || pay.state === 'late' || !now.plans.length;
+    $('till-plans').hidden = !pay || late || !now.plans.length;
     keys.card.hidden = !pay;
+    (late ? $('till-plans').parentElement : cardAt).append(keys.card);   // on the first line, as nothing else there matters until it pays
+    $('till-card-line').hidden = !pay || late;
     keys.card.textContent = pay?.state === 'late' ? 'Change card' : 'Card and receipts';
     keys.card.classList.toggle('btn-gold', pay?.state === 'late');   // the one thing to press, then
     keys.card.classList.toggle('btn-paper', pay?.state !== 'late');
     keys.stop.hidden = !['on', 'late'].includes(pay?.state);
-    keys.keep.hidden = pay?.state !== 'ends';
-    ending?.then((one) => { one.key.hidden = !pay?.own; });
+    keys.keep.hidden = !ends;
+    $('till-stop-line').hidden = keys.stop.hidden && keys.keep.hidden;
+    $('till-stop-title').textContent = ends ? STOPPED : 'Stop paying';
+    $('till-stop-says').textContent = ends ? paySays(pay).replace(`${STOPPED}. `, '') : late ? 'You go back to free at once.' : pay?.until > Date.now() ? `What you paid for lasts until ${daySays(pay.until, pay.zone)}.` : '';
+    ending?.then((one) => { $('own-end-line').hidden = one.key.hidden = !pay?.own; });
   };
+  // what is said of a press is said on its own line, where it was pressed: on a phone the first line is long out of sight
+  for (const key of Object.values(keys)) key.addEventListener('click', () => key.closest('li').firstElementChild.append(says));
   keys.card.addEventListener('click', () => press('card', {}, (answer) => location.assign(answer.go)));
   for (const [what, then] of [['stop', 'keep'], ['keep', 'stop']]) keys[what].addEventListener('click', () => press(what, {}, async (now) => {
     paint(now);
     if (!keys[then].hidden) keys[then].focus();
     // a month its card never paid for is over at once, with nothing left to start again: said, and the keyboard goes to the way
     // back, there once the page knows they pay for nothing now
-    if (!now.pay) says.textContent = STOPPED_SAYS;
+    if (!now.pay) { first.append(says); says.textContent = STOPPED_SAYS; }
     await changed();
-    if (keys[then].hidden) $('you-offer').querySelector('a').focus();
+    if (keys[then].hidden) $('you-offer').focus();
   }));
   says.textContent = paidNow();
-  $('you-offer').hidden = says.textContent === PAID_SAYS.wait;   // paid a moment ago, and not here yet: nothing is sold to them twice
+  for (const one of area.querySelectorAll('.you-offer')) one.hidden = says.textContent === PAID_SAYS.wait;   // paid a moment ago, and not here yet: nothing is sold to them twice
   return {
     show: () => tillNow().then((now) => { if (now?.signedIn) paint(now); }).finally(() => { delete document.documentElement.dataset.paying; }),   // boot.js
     closing: () => (shown?.pay ? CLOSING_SAYS : '')

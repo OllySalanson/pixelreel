@@ -811,7 +811,7 @@ describe('the pages, with the till off and on', () => {
     assert.deepEqual([...wall.matchAll(/<svg y="0" width="(\d+)"/g)].map(([, width]) => Number(width)), [long(3), long(3), long(6), long(6)]);
     assert.deepEqual([...wall.matchAll(/class="wall-(\d+)"|<p>([^<]+)/g)].map(([, size, says]) => says ?? Number(size)), [across, across / 2, '3 reels', across, across / 2, '9 reels']);
     assert.doesNotMatch(html, /\{\{|undefined/);
-    assert.match(page('you', on), /<span class="whole" data-plan-more><\/span> <span class="whole">Stop any time, in one press\.<\/span><\/p>\s*<a class="btn btn-gold btn-big" href="\/plans">Get more reels<\/a>/);
+    assert.match(page('you', on), /<span class="whole" data-plan-more><\/span> <span class="whole">Stop any time, in one press\.<\/span><\/p>[\s\S]{0,120}<div class="you-ends"><a class="btn btn-gold you-offer" id="you-offer" href="\/plans">Get more reels<\/a>/);
     assert.doesNotMatch(page('you', on), /£|\$/, 'and no price written on it: what it costs comes with their own account');
     assert.match(html, /id="plans-now"><b><span data-plan-most>2<\/span><\/b><p>new reels a <span data-plan-period>month<\/span> <strong><span data-plan-name>Free<\/span><\/strong> <small>You have this now\.</, 'what somebody signed in has already, one of the same list, so not as well as it');
     assert.doesNotMatch(page('you', off), /href="\/plans"|\{\{|undefined/);
