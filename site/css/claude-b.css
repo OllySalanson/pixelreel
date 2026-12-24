@@ -1,9 +1,14 @@
 /* The page is one chat, from top to bottom, with the box always at its foot */
 .talk { background: var(--card); }
-.talk-in { width: min(100% - 2 * var(--gutter), 50rem); margin-inline: auto; padding: 2.5rem 0 3rem; }
-.talk h1 { margin: 0 0 2rem; max-width: none; }
+.talk-in { width: min(100% - 2 * var(--gutter), 52rem); margin-inline: auto; padding: 1.75rem 0 3rem; }
+.talk h1 { margin: 0 0 1.5rem; max-width: none; font-size: clamp(1.75rem, 9.6vw, 3.4rem); }
 .talk-you { width: fit-content; max-width: 85%; margin: 3.5rem 0 0 auto; padding: 0.8rem 1.3rem; background: var(--navy); color: #f4f1dc; font-size: 1.375rem; font-weight: 600; line-height: 1.35; letter-spacing: 0; text-wrap: balance; }
 h1 + .talk-you { margin-top: 0; }
+/* what an AI does when nobody stops it: its words go paler to the last of them, where they are cut off */
+.talk-long { position: relative; margin: 1rem 0 0; max-width: 42rem; font-size: 1.25rem; line-height: 1.5; mask-image: linear-gradient(100deg, #000 45%, #0003 92%); }
+.talk .talk-cut { margin-top: 1rem; }
+.talk-reel { width: min(100%, 34rem); }
+.talk-to { display: none; }
 .talk-it { margin-top: 1.25rem; max-width: 42rem; }
 .talk-it > p { margin: 0 0 1rem; font-size: 1.25rem; max-width: 36em; }
 .talk-reel .poster { --cast: transparent; }
@@ -14,8 +19,14 @@ h1 + .talk-you { margin-top: 0; }
 .talk-box { display: flex; align-items: center; justify-content: space-between; gap: 1rem; max-width: 50rem; margin-inline: auto; padding: 0.4rem 0.5rem 0.4rem 1.2rem; border: 2px solid var(--line); font-size: 1.25rem; font-weight: 600; background: var(--paper); }
 @media (max-width: 40rem) {
   .talk-in { padding-top: 1.25rem; }
-  .talk h1 { font-size: clamp(1.75rem, 9.6vw, 3rem); margin-bottom: 1.25rem; }
+  .talk h1 { margin-bottom: 1rem; }
   .talk-you { font-size: 1.1875rem; margin-top: 2.75rem; }
   .talk-it > p, .talk-box { font-size: 1.125rem; }
-  .talk-foot { padding: 0.5rem 0.75rem 0.6rem; }
+  .talk-foot { padding: 0.6rem var(--gutter) 0.7rem; }
+  .talk-long { font-size: 1.125rem; margin-top: 0.75rem; }
+  .talk .talk-cut, .talk-cut + .talk-it { margin-top: 0.75rem; }
+  .talk-typed { display: none; }
+  .talk-box { padding: 0; border: 0; background: none; }
+  .talk-box .btn { flex: 1; }
+  .talk-to { display: inline; white-space: pre; }
 }

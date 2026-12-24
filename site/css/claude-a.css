@@ -14,13 +14,16 @@
 .wall-in .wall-item::before { content: '•'; display: inline-block; width: 0.8rem; text-indent: 0; }
 .wall-in .wall-mark { position: relative; margin: 1.2rem -1.25rem; padding: 0.55rem 1.25rem; background: var(--gold); color: #141b2d; font-weight: 800; font-size: 1.1875rem; }
 .wall-last { flex: none; margin: 0; padding: 0.75rem 1.25rem 1.25rem; font-size: 1.0625rem; font-weight: 700; max-width: none; }
-.wordy .chat { position: relative; z-index: 2; width: 27rem; max-width: 100%; margin: 12.5rem 0 var(--u) -3.5rem; }
+.wordy .chat { position: relative; z-index: 2; width: 27rem; max-width: 100%; margin: 11rem 0 var(--u) -4.5rem; padding-bottom: 1.1rem; }
+.wordy .chat-one[hidden] { display: none; }
+.wordy .chat .chat-top span { flex: none; }
+.wordy .chatty h1 { font-size: 3.4rem; }
 .wordy .section-tint, .wordy .chatty ~ .section { padding-right: 0; }
 .wordy .chatty ~ .section > .wrap > * { max-width: calc(100% - 36rem); }
 .wordy .cue-say { grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 1100px) {
   .wordy .chatty .duo { grid-template-columns: minmax(0, 1fr); }
-  .wall { position: relative; inset: auto; grid-row: 2; grid-column: 1; width: auto; max-width: 34rem; height: 58rem; margin: var(--u); }
+  .wall { position: relative; inset: auto; grid-row: 2; grid-column: 1; width: auto; max-width: 34rem; height: 56rem; margin: var(--u); }
   .wordy .chat { grid-row: 2; grid-column: 1; margin: 12.5rem 0 0 1.25rem; align-self: start; width: calc(100% - 2.5rem); max-width: 27rem; }
   .wordy .chatty ~ .section > .wrap > * { max-width: none; }
 }

@@ -21,13 +21,9 @@ module: /site/js/chat.js
       <p class="chat-you">Why is the sky blue?</p>
       {{wall}}
     </div>
-    <div class="chat" role="group" aria-label="A chat with Claude" data-chat>
+    <div class="chat" role="group" aria-label="A chat with Claude">
       <p class="chat-top">Claude, with Pixel Reel <span>42 seconds to watch</span></p>
       {{chat}}
-      <div class="chat-foot" data-chat-foot hidden>
-        <button class="chat-box" type="button" data-chat-next><span class="sr-only">Ask Claude: </span><span class="chat-asks" data-chat-asks></span><i aria-hidden="true"></i></button>
-        <a class="chat-box chat-yours" href="{{add}}" target="_blank" rel="noopener" data-chat-yours><span>Now ask it yours</span><i aria-hidden="true"></i></a>
-      </div>
     </div>
   </div>
 </section>
