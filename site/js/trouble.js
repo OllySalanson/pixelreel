@@ -271,7 +271,7 @@ const SHUT_IN = [
 const CAR_SHUT_IN = { test: (said) => (said.length < 300 ? [said] : said.split('.')).some((part) => SHUT_IN.every((one) => one.test(` ${part.trim()} `))) };
 
 /** What makes a thing stop mattering by itself, and no goodbye: "none of this will matter after today, the exam is over". */
-const OF_COURSE = '(?! (?:(?:because|as|since|once|now|when|that) ){0,2}(?:the|we|they|its) (?:[a-z]+ ){0,3}(?:exams?|tests?|elections?|votes?|(?:election|exam|match) results?|rules?|laws?|prices?|boiler|match|game|deadline|sale|contract|offer|season|update|version|website|kitchen|break up|breaks up|move house|moves? to a new|chang(?:e|es|ing))(?= ))';
+const OF_COURSE = '(?! (?:(?:because|as|since|once|now|when|that) ){0,2}(?:the|we|they|its) (?:[a-z]+ ){0,3}(?:exams?|tests?|elections?|votes?|meetings?|interviews?|(?:election|exam|match) results?|rules?|laws?|prices?|boiler|match|game|deadline|sale|contract|offer|season|update|version|website|kitchen|break up|breaks up|move house|moves? to a new|chang(?:e|es|ing))(?= ))';
 
 /**
  * What says so, by kind, the first that holds: every one of `must`, any of `says`, and none of `not`. `pets` where it may still be about an animal.
