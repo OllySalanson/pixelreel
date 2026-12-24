@@ -1,0 +1,251 @@
+{
+ "format": "pixelreel/1",
+ "title": "The end of term",
+ "transition": "fade",
+ "topic": "family",
+ "general": false,
+ "taught": "Tell a trusted adult. Ring Childline.",
+ "scenes": [
+  {
+   "title": "From the school",
+   "caption": "A letter from your school about the end of term.",
+   "say": "This is a letter from your school, about the end of term.",
+   "picture": {
+    "type": "stage",
+    "place": "school",
+    "things": [
+     {
+      "id": "t0",
+      "is": "letter",
+      "spot": "middle"
+     }
+    ],
+    "moves": [
+     {
+      "do": "glow",
+      "on": "t0",
+      "cue": "letter"
+     }
+    ]
+   }
+  },
+  {
+   "title": "The last day",
+   "caption": "Ends Friday at 2. Back on Tuesday 5 January.",
+   "say": "School ends on Friday at two o'clock, and it starts again on Tuesday the fifth of January.",
+   "picture": {
+    "type": "stage",
+    "place": "school",
+    "things": [
+     {
+      "id": "t0",
+      "is": "clock",
+      "spot": "left"
+     },
+     {
+      "id": "t1",
+      "is": "calendar",
+      "spot": "right"
+     }
+    ],
+    "moves": [
+     {
+      "do": "glow",
+      "on": "t0",
+      "cue": "Friday"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Coats and boxes",
+   "caption": "Take home every coat and lunch box.",
+   "say": "Take home every coat and lunch box, as anything left goes to the charity shop.",
+   "picture": {
+    "type": "stage",
+    "place": "school",
+    "things": [
+     {
+      "id": "t0",
+      "is": "book",
+      "spot": "left"
+     },
+     {
+      "id": "t1",
+      "is": "bag",
+      "spot": "right"
+     }
+    ],
+    "moves": [
+     {
+      "do": "glow",
+      "on": "t0",
+      "cue": "coat"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Miss Cole's note",
+   "caption": "Miss Cole believes you.",
+   "say": "Then Miss Cole writes that you told her your uncle keeps coming into your room at night, and that she believes you.",
+   "picture": {
+    "type": "stage",
+    "place": "home",
+    "things": [
+     {
+      "id": "you",
+      "is": "person",
+      "spot": "left",
+      "label": "You"
+     },
+     {
+      "id": "adult",
+      "is": "woman",
+      "spot": "right",
+      "label": "Adult you trust"
+     }
+    ],
+    "moves": [
+     {
+      "do": "wave",
+      "from": "you",
+      "to": "adult",
+      "cue": "Tell a grown-up"
+     },
+     {
+      "do": "mark",
+      "on": "adult",
+      "with": "tick",
+      "cue": "tell another"
+     }
+    ]
+   }
+  },
+  {
+   "title": "What she asks",
+   "caption": "Come to her room at lunch.",
+   "say": "She asks you to come to her room at lunch, and to bring a friend if you would like one.",
+   "picture": {
+    "type": "stage",
+    "place": "home",
+    "things": [
+     {
+      "id": "you",
+      "is": "person",
+      "spot": "left",
+      "label": "You"
+     },
+     {
+      "id": "phone",
+      "is": "phone",
+      "spot": "middle"
+     },
+     {
+      "id": "help",
+      "is": "woman",
+      "wears": "apron",
+      "spot": "right",
+      "label": "Childline"
+     }
+    ],
+    "moves": [
+     {
+      "do": "wave",
+      "from": "you",
+      "to": "help",
+      "cue": "ring them"
+     },
+     {
+      "do": "mark",
+      "on": "help",
+      "with": "heart",
+      "cue": "free and private"
+     }
+    ]
+   }
+  },
+  {
+   "title": "In danger?",
+   "caption": "In danger now? Call 999.",
+   "say": "If you're in danger right now, or someone is hurting you, call 999. Tell them where you are, and stay on the line.",
+   "picture": {
+    "type": "stage",
+    "place": "home",
+    "things": [
+     {
+      "id": "you",
+      "is": "person",
+      "spot": "left",
+      "label": "You"
+     },
+     {
+      "id": "phone",
+      "is": "phone",
+      "spot": "middle"
+     },
+     {
+      "id": "amb",
+      "is": "ambulance",
+      "spot": "right",
+      "label": "999"
+     }
+    ],
+    "moves": [
+     {
+      "do": "pulse",
+      "on": "phone",
+      "cue": "call 999"
+     },
+     {
+      "do": "arrive",
+      "who": "amb",
+      "cue": "where you are"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Remember",
+   "caption": "You've done nothing wrong. Telling someone is the first step.",
+   "say": "You've done nothing wrong. Telling someone is the first step, and there are people whose job is to listen.",
+   "picture": {
+    "type": "stage",
+    "place": "home",
+    "things": [
+     {
+      "id": "you",
+      "is": "person",
+      "spot": "left",
+      "label": "You"
+     },
+     {
+      "id": "adult",
+      "is": "woman",
+      "spot": "middle",
+      "label": "Someone safe"
+     },
+     {
+      "id": "reelie",
+      "is": "reelie",
+      "spot": "far-right"
+     }
+    ],
+    "moves": [
+     {
+      "do": "mark",
+      "on": "you",
+      "with": "heart",
+      "cue": "done nothing wrong"
+     },
+     {
+      "do": "say",
+      "who": "reelie",
+      "text": "Tell someone",
+      "cue": "first step"
+     }
+    ]
+   }
+  }
+ ]
+}
