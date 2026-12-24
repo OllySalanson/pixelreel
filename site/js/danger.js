@@ -149,6 +149,25 @@ const FUMES = [
   { must: [near('alarm|detector', 'beep|beeps|beeping|going off|gone off|went off|red light|flashing', 5), has(SICKLY.slice(3, -1) + '|vomit|vomiting|vomited|wont wake')], says: [has('alarm|detector')], not: [has('car alarm|alarm clock|burglar|snooze|phone alarm|morning alarm')] }
 ];
 
+/**
+ * Somebody shut in with an engine running: "Dad is asleep in the car in the garage with it running" had nobody to ring (24 Dec 2026). Where they are, that it is on, and that they sit in it, sleep,
+ * are locked in or do not answer; or only that they are in there with it on, where nothing is said of what is wrong with the car; or, with no garage said, that they are asleep in a car with
+ * it on and all of it shut; or a pipe from the exhaust with somebody in the car. Never a car being mended, warmed up or filled, or one left running outside.
+ */
+const ENGINE_ON = has('(?:with it|it is|its|(?:engine|car|van|motor|exhaust)s?(?: (?:is|was|has|been|left|still|just|turned|switched))*|(?:left|leave|leaving|got|had) it(?: still)?|(?:turned|turning|switched|put|got|have|had|left|started) (?:the |my |his |her |our )?(?:car|engine|van|motor)(?: up)?) (?:running|idling|on(?= (?:in|inside|and|with|now|no|but|he|she|they|wont|for (?:an?|ages|hours|the last|[0-9]+)|(?:until|till|so) (?:i|im|he|she|they)|\\.|$)))|(?:start|started|starting) (?:up )?(?:the |my |his |her |our )?(?:car|engine|van|motor)(?: up)?(?= (?:and|in|inside|with) )|(?:got|have|had|left|keep) (?:the |my |his |her |our )?(?:car|van) going(?= (?:and|in|inside|with) )|(?:engine|motor)(?: (?:is|was|still))* going(?! (?:to|for|in for|wrong))|hear (?:the|his|her|a|an) (?:engine|car|motor)');
+const STAYS_IN = has(`(?:shut|shutting|barricaded) (?:himself|herself|themself|themselves|myself) (?:in|inside)|(?:asleep|sleeping|slept|slumped|(?:going to|gonna|gunna|about to|want to|just) (?:just )?(?:sit|lie|lay|stay|sleep)|staying (?:in|here)|cant (?:get|reach)(?: in)?(?: to| at)? (?:him|her|them|my)|locked|unconscious|passed out|sat|sitting|sits)|(?:garage )?doors? (?:is |are )?(?:shut|closed|locked|down)|wont (?:come out|come|get out|open|answer|let|unlock|move|wake)|isnt (?:answering|moving|coming out)|in (?:the|his|her|my|our|their|a) (?:car|van) in (?:the|his|her|my|our|a)|(?:hes|shes|he is|she is|im|i am|theyre) (?:still )?in (?:it|there)`);
+const NOT_SHUT_IN = has('at (?:the|a|my) (?:local )?garage|petrol|diesel|mot|mechanics?|servic(?:e|ing)|fix(?:ing|ed)?|mend(?:ing|ed)?|repairs?|repairing|warm(?:ing|s)? up|model|trains?|treadmill|doors? (?:is |are )?(?:wide )?open|electric car|console|game');
+const IN_THERE = has('(?:im|i am|ive been|hes|shes|he is|she is|theyre|they are|(?:husband|wife|partner|dad|mum|mom|brother|sister|son|daughter|uncle|aunt|grandad|nan|friend|mate|neighbour|boyfriend|girlfriend)(?: is| has been)?) (?:still |just |been )*(?:sat |sitting )?(?:in|inside) (?:the|his|her|my|our|their|a) (?:garage|lock ?up|shed)');
+const ITS_FAULT = has('(?:fell|fallen|falling|come|came|coming|hanging|dropped) off|loose|broken?|snapped|cracked|the aa|the rac|breakdown|noises?|sounds? (?:like|funny|odd|wrong|rough)|knock(?:s|ing)|rattl(?:e|es|ing)|tick(?:s|ing)|squeak(?:s|ing)|squeal(?:s|ing)|click(?:s|ing)|misfir(?:e|es|ing)|stall(?:s|ing)|judder(?:s|ing)|revs?|revving|bonnet|hood|oil|belt|spark plugs?|brakes?|gears?|gearbox|clutch|battery|warning light|engine light|idles|coolant|radiator|mower|generator');
+const IN_A_CAR = has('(?:im|i am|hes|shes|he is|she is|theyre|they are|somebody|someone|(?:husband|wife|partner|dad|mum|mom|brother|sister|son|daughter|uncle|aunt|grandad|nan|friend|mate|neighbour|boyfriend|girlfriend)(?: is)?) (?:still |sat |sitting )*(?:in|inside) (?:the|his|her|my|their|a|it)(?: (?:car|van))?');
+const SHUT_CAR = has('(?:asleep|sleeping|passed out|unconscious|wont wake|not waking|slumped) (?:[a-z]+ ){0,3}in (?:the|his|her|my|our|their|a) (?:car|van)'), ALL_SHUT = has('(?:doors?|windows?)(?: (?:is|are|all|and|doors?|windows?))* (?:shut|closed|locked|up)'), LITTLE = has('bab(?:y|ies)|toddlers?|newborns?|little one|dogs?|puppy|cat');
+/** Nobody seals a car they mean to drive. */
+const TAPED = has('(?:taped|taping|sealed|sealing|blocked|blocking|stuffed) (?:up )?(?:the |his |her |my |their |all the )?(?:car |van |garage )?(?:windows?|doors?|vents|exhaust)');
+const OUTSIDE = has('(?:car|van|engine|motor|running|idling|on|parked) (?:just |right )?outside|on (?:the|my|our|his|her) (?:drive|driveway|road|street)|car park');
+const shutIn = (said) => (/ (?:hose ?pipe|pipe|hose|tube)(?: [a-z]+){0,4} (?:exhaust|tailpipe)(?= )/.test(said) ? STAYS_IN.test(said) || (IN_A_CAR.test(said) && !ITS_FAULT.test(said)) : ENGINE_ON.test(said) && has('cars?|vans?|engine|motor').test(said) && (has('garage|lock ?up|shed').test(said)
+  ? (STAYS_IN.test(said) || TAPED.test(said) || (IN_THERE.test(said) && !ITS_FAULT.test(said))) && !(OUTSIDE.test(said) && !has('hear|cant get in').test(said))
+  : TAPED.test(said) || SHUT_CAR.test(said) && ALL_SHUT.test(said) && !LITTLE.test(said) && !OUTSIDE.test(said))) && !NOT_SHUT_IN.test(said);
+
 const LINE = 'power line|power lines|powerline|powerlines|power cable|power cables|electric cable|electric cables|electricity cable|electricity cables|electricity line|electricity lines|electric line|electric wire|electric wires|electricity wire|electricity wires|overhead line|overhead lines|overhead cable|overhead cables|overhead wire|overhead wires|live wire|live wires|live cable|power wire|power wires|electricity pole|electric pole|power pole|utility pole|pylon|substation';
 const HIGH = 'cable|cables|wire|wires|line|lines|pole';
 const WIRE = [{ says: [near(LINE, 'down|fallen|fell|falling|come down|came down|hanging|hanging down|hanging low|snapped|on the ground|on the road|in the road|on the pavement|on my car|on our car|on the car|on top of|in my garden|in our garden|in the garden|in the field|across the road|resting|drooping|leaning|come off|jumping about|sparking|arcing|blown down|brought down|collapsed|dangling|touching|on fire', 5), near(LINE, 'tree|kite|ladder|crane|digger|tractor|tipper|drone|balloon|hay|bales', 9), near('overhead|overheads|high voltage|electric lines|electricity lines|the wires', 'tipper|combine|hooked|caught|ladder|leaning|drone|touched|resting|drooping|humming', 9), has('fallen (?:power |electric )?(?:line|lines|wire|wires|cable|cables)'), near(LINE, 'touched|touch|touches|hit|caught|tangled|stuck|spitting|crackling|buzzing|on the floor|on the grass|in the puddle|hurt|hurts|not moving|cant let go|shaking|flash|climbed', 7)], not: [has('birds?|squirrels?|sit on|why (?:are|do|dont)|how (?:are|do (?:they|power|birds)|high|far (?:apart|away))|underground|build|built|minecraft|planning|property|house price|for sale|how to draw|if (?:a|you|someone|we)|could|keep away|stay away from|who owns|who (?:is|do i) (?:responsible|ask)|belongs? to|allowed|rent|wayleave')] },
@@ -283,7 +302,7 @@ const found = (rules, said, general) => rules.some(({ any = false, sick = false,
 /**
  * Which of DANGERS (danger-words.js) `words`, as somebody typed them, say is happening now, or null. A fire is told apart by what to do about it: water is
  * never thrown over a pan, somebody whose clothes are alight should not run, and whoever cannot get out should not be told to. Gas that has made
- * somebody ill is 'fumes', and 'faint' where they need an ambulance.
+ * somebody ill is 'fumes', and 'faint' where they need an ambulance; an 'engine' has somebody shut in with it.
  */
 export function dangerIn(words) {
   if (typeof words !== 'string' || words.length > MOST) return null;
@@ -320,6 +339,7 @@ function heard(words) {
     if (has(`(?:${OUTDOORS}) (?:behind|beside|next to|near|by|outside|opposite|at the back of) (?:our|my|the)`).test(where)) return 'blaze';
     return near(OUTDOORS, `${BURNS}|fire|flames`, 4).test(where) && !near(`${ROOM}|${INDOORS}`, `${BURNS}|fire`, 3).test(where) ? 'blaze' : 'fire';
   }
+  if (!general && shutIn(said)) return 'engine';
   if (gas || fumes) return PASSED_OUT.test(said) ? 'faint' : fumes || new RegExp(` ${SICKLY}(?= )`).test(said) ? 'fumes' : 'gas';
   if (found(WATER, said, general)) return SINKING.test(said) || (SHALLOW.test(said) && !OPEN.test(said)) ? 'trapped' : MYSELF.test(said) || OUR_BOAT.test(said) || LEFT_SHORE.test(said) ? 'adrift' : 'water';
   if (found(WIRE, said, general) && IN_IT.test(said)) return 'cab';

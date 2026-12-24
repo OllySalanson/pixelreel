@@ -12,7 +12,7 @@ export const SHARED = 'pixelreel-shared-1';
 
 /**
  * What to put in the box for what a phone shared ({ title, text, url }): the link alone for a page, which comes as its link with at
- * most its title beside it; or else all the words, any link among them read too (linksIn in service/writer.mjs). A letter shared
+ * most its title beside it; or else all the words, whose links are read too where they are a few (linksIn in service/writer.mjs). A letter shared
  * from a hospital, with the address of its privacy notice at the foot, was thrown away for a reel of the notice (24 Dec 2026). A
  * message that says when to come may be shorter than many a headline, so how many words there are never decides it.
  */

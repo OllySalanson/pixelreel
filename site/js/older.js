@@ -16,6 +16,9 @@ export async function within(ms, ask) {
  */
 export const ANSWER_MS = { page: 20_000, money: 45_000 };
 
+/** Sent with an ask for what a reel says now, by whatever must know it from the service itself: the copy saved on the device never stands in for that (reelPlay in sw.js), however slow the line. */
+export const FRESH = { 'x-reel-fresh': '1' };
+
 /** What the service answers at `path`: { ok, status, answer }, `answer` null where it cannot be read. One that has not come in `ms` throws as fetch does where nothing was reached. */
 export async function reach(path, options = {}, ms = ANSWER_MS.page, get = fetch) {
   try {
@@ -23,7 +26,26 @@ export async function reach(path, options = {}, ms = ANSWER_MS.page, get = fetch
       const res = await get(path, { ...options, signal });
       return { ok: res.ok, status: res.status, answer: await res.json().catch((err) => { if (signal.aborted) throw err; return null; }) };
     });
-  } catch (err) { throw err?.name === 'AbortError' ? new TypeError('No answer came') : err; }
+  } catch (err) { throw err?.name === 'AbortError' ? Object.assign(new TypeError('No answer came'), { late: true }) : err; }
+}
+
+/**
+ * For what is long, or much that comes at once, a film or a reel to be saved: get(path, options) gives the answer once all of it has come, and gives up only once nothing of
+ * anything it was asked for has come for `ms`, so that a line only slow is waited for. Once it has given up it asks for nothing more.
+ */
+export function whileItComes(ask = fetch, ms = ANSWER_MS.page) {
+  const stop = new AbortController();
+  let late = null, under = 0;
+  const comes = () => { clearTimeout(late); if (under) late = setTimeout(() => stop.abort(), ms); };
+  return async (path, options = {}) => {
+    under++;
+    comes();
+    try {
+      const res = await ask(path, { ...options, signal: stop.signal }), parts = res.clone().body?.getReader();   // what is given is `res` itself, whose own half has come with this one
+      do comes(); while (parts && !(await parts.read()).done);
+      return res;
+    } finally { under--; comes(); }
+  };
 }
 
 /**

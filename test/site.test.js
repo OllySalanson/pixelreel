@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import fs, { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { textArt } from '../scripts/site-art.mjs';
@@ -111,6 +112,16 @@ describe('putting a page together', () => {
     assert.match(html.home, /site\.css">\n(?:<link rel="ahead" href="[^"]+">\n)+<script src="[^"]+\/site\/js\/boot\.js">/);
     assert.match(html.home, /<link rel="preload" as="fetch" crossorigin href="\/reels\/pension-letter\/reel\.json">/, 'the reel someone new watches first');
     assert.doesNotMatch(html.press, /rel="preload" as="fetch"/, 'a page with no player fetches no reel ahead');
+  });
+
+  it('reads the scripts once for every view of a made reel, not once for each', () => {
+    const view = () => sitePage('reel', 'https://reels.example', { values: { reelid: 'a'.repeat(22), reelstate: 'ready', reeltitle: 'Tea' }, path: '/r/tea', title: 'Tea' });
+    const first = view(), read = [], really = fs.readFileSync;
+    fs.readFileSync = (file, ...rest) => { read.push(String(file)); return really(file, ...rest); };
+    syncBuiltinESMExports();
+    try { assert.equal(view(), first); } finally { fs.readFileSync = really; syncBuiltinESMExports(); }
+    assert.ok(read.some((file) => file.endsWith('/site/layout.html')), 'the test sees what is read');
+    assert.deepEqual(read.filter((file) => file.endsWith('.js')), []);
   });
 
   it('gives no two things on a page the same id, or a link to one leads to the other', () => {
@@ -2832,6 +2843,17 @@ describe('a reel that fills the screen', () => {
     assert.deepEqual(mixed, [], 'a list where some have :has() and some have not is two rules');
   });
 
+  it('gives the picture the whole height of a phone on its side, the words and the keys in a column beside it, but for bigger letters', () => {
+    // 24 December 2026: under the picture they left it 35 in every 100 of the screen, with an empty strip at each side of it
+    const beside = [...css.matchAll(/@media \(max-height: 34rem\) and \(min-width: 35rem\) and \(orientation: landscape\) \{\n( {2}html:not[\s\S]*?)\n\}/g)].map(([, rules]) => rules)[0] ?? '';
+    const usual = 'html:not([data-size="2"], [data-size="3"], [data-space="2"], [data-space="3"], [data-font="opendyslexic"]) .reel';
+    for (const rule of beside.split('\n')) assert.ok(rule.trim().replace('@supports (height: 100dvh) { ', '').startsWith(usual), rule);
+    assert.match(beside, /grid-template-columns: minmax\(0, 1fr\) var\(--beside\);/);
+    assert.match(beside, /\.reel\.is-full > \.reel-screen \{ grid-area: 1 \/ 1 \/ 3 \/ 2; \}/);
+    const column = (w, h) => Math.max(14.5 * 16, w - ((h - 16) * 16) / 9), picture = (w, h) => Math.min(w - column(w, h), ((h - 16) * 16) / 9);
+    for (const [w, h] of [[844, 340], [667, 331], [800, 360], [932, 380]]) { const wide = picture(w, h); assert.ok((wide * wide * 9) / 16 / (w * h) > 0.47, `${w} by ${h}: ${Math.round((100 * wide * wide * 9) / 16 / (w * h))}`); }
+  });
+
   it('leaves the words beside the keys, on a phone on its side, at least 30 in every 100 of the width, the keys two by two where four do not fit what is left', () => {
     // round P11 on a phone, Maureen: in the biggest OpenDyslexic spaced widest, four keys in a row took 593 of 740 pixels, and
     // left the words 106, out of which a word ran into Back (33 at 667 x 375), and the picture 184 x 103
@@ -2839,6 +2861,14 @@ describe('a reel that fills the screen', () => {
     assert.match(side, /\n {2}:root \.reel\.is-full \{ grid-template-columns: minmax\(30%, 1fr\) auto; grid-template-rows: minmax\(0, 1fr\) auto auto; \}/);
     assert.match(side, /\.reel\.is-full \.reel-keys \{ width: auto; margin: 0; flex-wrap: wrap;/, 'a row they can leave, so pairKeys sees four that do not fit and pairs them');
     assert.doesNotMatch(side, /flex-wrap: nowrap/);
+  });
+
+  it('has Again and Next ask for no more room than the keys had, at the end of a film in bigger or wider letters on a phone on its side', () => {
+    // as wide as their words on one line, they left the last words 30 in every 100: the picture was 60 pixels wide of 667, and the key out of full screen off the top (24 December 2026)
+    const bigger = 'html:is([data-size="2"], [data-size="3"], [data-space="2"], [data-space="3"], [data-font="opendyslexic"]) ';
+    const rule = (selector) => css.split(`@media (max-height: 34rem) {\n  ${bigger}`)[1]?.split('\n}')[0].split(`${selector} { `)[1]?.split(' }')[0] ?? '';
+    assert.match(rule('.reel.has-turn.is-full > .reel-turn'), /width: 0; min-width: 100%; flex-wrap: nowrap;/, 'nothing asked of its column, and all of it taken');
+    assert.match(rule('.reel.is-full > .reel-turn > :is(button, .btn)'), /min-width: 0;.*font-size: min\(0\.9375rem, 4\.6vw\); letter-spacing: 0\.02em;/, 'their letters no wider apart than they need, as the keys\' are');
   });
 
   it('keeps its keys, on a phone on its side, clear of the bar and of the screen\'s foot, and the key out of full screen in line with them', () => {
@@ -3845,7 +3875,7 @@ describe('before the page is drawn', () => {
     // the tag over each section's heading has its capitals in its middle: 3 pixels low, 4 with the biggest letters (round 90, Maureen)
     assert.match(css, /\n\.eyebrow \{ [^\n]*padding: 0\.15rem 0\.8rem 0\.35rem; font: 1\.5rem\/1\.1 var\(--pixel\);/);
     // and Your reels has the way to another, under them
-    assert.match(html.yours, /<ul class="posters mine-list" id="mine-list" aria-labelledby="mine-title"><\/ul>\s*<a class="btn btn-gold btn-big" href="\/#make">Make another reel<\/a>\s*<\/div>/);
+    assert.match(html.yours, /<ul class="posters mine-list" id="mine-list" aria-labelledby="mine-title"><\/ul>\s*<div class="mine-tins" id="mine-tins" hidden><\/div>\s*<template id="mine-can">[\s\S]*?<\/template>\s*<a class="btn btn-gold btn-big" href="\/#make">Make another reel<\/a>\s*<\/div>/);
     // as near them as one reel is to the next
     assert.match(css, /\n\.yours \.mine > \.btn \{ margin-top: 1rem; \}/);
   });
@@ -3864,15 +3894,15 @@ describe('before the page is drawn', () => {
 
   it('says what was done to a reel on Your reels where it was done, and to a screen reader even once the last has gone', () => {
     // the page's status line is out of sight and outside the list, which is hidden when it is empty
-    assert.match(html.yours, /<h1 id="mine-title" data-quiet>Your reels<\/h1>\s*<p class="sr-only" id="mine-said" role="status"><\/p>\s*<div class="mine" id="mine" hidden>/);
+    assert.match(html.yours, /<h1 id="mine-title" data-quiet>Your reels<\/h1>\s*<button class="plain-btn mine-edit"[^>]*>Edit<\/button>[\s\S]*?<\/form>\s*<\/div>\s*<p class="sr-only" id="mine-said" role="status"><\/p>\s*<div class="mine" id="mine" hidden>/);
     const mine = readFileSync(root('site/js/mine.js'), 'utf8'), css = readFileSync(root('site/css/site.css'), 'utf8');
     // Renamed, or a delete that did not work: under the reel's own buttons
     assert.match(mine, /if \(told && !told\.gone && told\.id === reel\.id\) keys\.append\(el\('span', 'mine-told', told\.words\)\);/);
     assert.match(css, /\n\.mine-told \{ flex-basis: 100%; font-weight: 700; \}/);
     // a reel deleted or taken off: in its place, which is given the keyboard (no longer lost to the top of the page)
     assert.match(mine, /const place = el\('li', 'mine-reel mine-gone'\), words = Object\.assign\(el\('p', null, gone\.words\), \{ tabIndex: -1 \}\);/);
-    assert.match(mine, /items\.splice\(Math\.min\(gone\.at, items\.length\), 0, place\);/);
-    assert.match(mine, /list\.querySelector\('\.mine-gone > p'\)\?\.focus\(\{ preventScroll: true \}\);/);
+    assert.match(mine, /shelves\[nth\]\.items\.splice\(gone\.at - before, 0, place\);/);
+    assert.match(mine, /block\.querySelector\('\.mine-gone > p'\)\?\.focus\(\{ preventScroll: true \}\);/);
     assert.match(mine, /block\.hidden = reels\.length === 0 && !gone;/, 'the last one gone still says so, with Make another reel under it');
     assert.match(mine, /said\.textContent = told\?\.gone \? '' : words;/, 'said once: a place given the keyboard is read out');
     assert.match(css, /\n\.mine-gone > p \{ display: grid; place-content: center;/);
@@ -3890,7 +3920,7 @@ describe('before the page is drawn', () => {
     // the reel's poster had it, and the browser scrolled up to the poster's top to show it: Rename then Escape, Cancel or
     // Save, or Delete then No, moved the reel 150 to 184 pixels down at the biggest letters (round 138, Maureen)
     const mine = readFileSync(root('site/js/mine.js'), 'utf8');
-    assert.match(mine, /const backTo = \(reel, does\) => list\.querySelector\(`a\[href="\/r\/\$\{reel\.id\}"\]`\)\?\.closest\('li'\)\?\.querySelector\(`\[data-does="\$\{does\}"\]`\)\?\.focus\(\{ preventScroll: true \}\);/);
+    assert.match(mine, /const backTo = \(reel, does\) => block\.querySelector\(`a\[href="\/r\/\$\{reel\.id\}"\]`\)\?\.closest\('li'\)\?\.querySelector\(`\[data-does="\$\{does\}"\]`\)\?\.focus\(\{ preventScroll: true \}\);/);
     assert.match(mine, /draw\(\);\n {10}backTo\(reel, 'rename'\);/, 'Rename: saved, or let be with Escape or Cancel');
     assert.match(mine, /const keep = \(\) => \{ draw\(\); backTo\(reel, 'remove'\); \};/, 'Delete, or Take off my list: not after all');
     assert.equal((mine.match(/backTo\(reel\)/g) ?? []).length, 0);
@@ -6041,7 +6071,7 @@ describe('Find a reel, on Your reels', () => {
   const page = readFileSync(root('site/pages/yours.html'), 'utf8'), css = readFileSync(root('site/css/site.css'), 'utf8'), mine = readFileSync(root('site/js/mine.js'), 'utf8');
 
   it('is one line to write in, over the list, named for a screen reader', () => {
-    assert.match(page, /<div class="mine" id="mine" hidden>\{\{doorstayed\}\}\s*<!--[\s\S]*?-->\s*<form class="mine-find" id="mine-find" role="search">\s*<input class="mine-find-box" id="mine-find-box" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" maxlength="80" aria-label="Find a reel" placeholder="Find a reel">\s*<\/form>\s*<p class="mine-found" id="mine-found" hidden>None of your reels is called that\.<\/p>\s*<ul class="posters mine-list"/);
+    assert.match(page, /id="mine-edit">Edit<\/button>\s*<!--[\s\S]*?-->\s*<form class="mine-find" id="mine-find" role="search">\s*<input class="mine-find-box" id="mine-find-box" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" maxlength="80" aria-label="Find a reel" placeholder="Find a reel">\s*<\/form>\s*<\/div>\s*<p class="sr-only" id="mine-said" role="status"><\/p>\s*<div class="mine" id="mine" hidden>\{\{doorstayed\}\}\s*<p class="mine-found" id="mine-found" hidden>None of your reels is called that\.<\/p>\s*<ul class="posters mine-list"/);
     assert.equal(page.match(/<p class="mine-found" id="mine-found" hidden>([^<]+)</)[1], foundWords(0), 'the page and the screen reader are told the same');
   });
 
@@ -6049,13 +6079,13 @@ describe('Find a reel, on Your reels', () => {
     assert.match(css, /\n\.mine-find \{ display: none; [^}]*\}\n:root\[data-many\] \.mine-find \{ display: block; \}/);
     assert.match(readFileSync(root('site/js/boot.js'), 'utf8'), /if \(kept\.length >= 7\) root\.dataset\.many = 'yes';/);
     assert.equal(FIND_FROM, 7, 'boot.js counts as mine.js does');
-    assert.match(mine, /if \(many\) document\.documentElement\.dataset\.many = 'yes';\n {4}else \{ delete document\.documentElement\.dataset\.many; findBox\.value = ''; \}/, 'and goes, emptied, once reels are deleted down to few');
+    assert.match(mine, /if \(many\) document\.documentElement\.dataset\.many = 'yes';\n {4}else \{ delete document\.documentElement\.dataset\.many; if \(findBox\) findBox\.value = ''; \}/, 'and goes, emptied, once reels are deleted down to few');
   });
 
-  it('puts the others out of sight without drawing the list again, and a reel out of sight takes no room', () => {
-    assert.match(mine, /item\.hidden = !\[item\.called, item\.querySelector\('\.poster-title'\)\?\.textContent\]\.some\(\(name\) => findsReel\(name, findBox\.value\)\);/);
-    assert.match(css, /\n\.mine-reel\[hidden\] \{ display: none; \}/);
-    assert.match(mine, /list\.replaceChildren\(\.\.\.items\);\n {4}narrow\(\);/, 'a list drawn again (a rename, a delete) is still narrowed');
+  it('moves the posters without drawing them again, and narrows a list drawn again (a rename, a delete) too', () => {
+    assert.match(mine, /names = \(item\) => \[item\.called, item\.querySelector\('\.poster-title'\)\?\.textContent \?\? ''\]\.filter\(\(name\) => findsReel\(name, sought\)\);\n {4}const finds = sought \? reels\.filter\(\(item\) => names\(item\)\.length\) : \[\];/, 'by its name on the page too, which a browser that translates it changes');
+    assert.match(mine, /const best = finds\.map\([^\n]+\n {6}if \(place\) best\.splice\(told\.found, 0, place\);\n {6}list\.replaceChildren\(\.\.\.best\);/);
+    assert.match(mine, /\n {4}narrow\(\);\n {2}\}\n {2}draw\(\);/);
   });
 
   it('is drawn as the box a reel is renamed in, its hint in the soft ink that can be read', () => {

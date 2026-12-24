@@ -237,13 +237,13 @@ html[data-paper="night"] .top { --focus: #ffffff; --bar: var(--night); --bar-ink
    five of eight would have pressed it (24 Dec 2026). On Dark paper it is navy then, with gold words and a gold frame (Version 157), drawn
    inside it, with the notched corners of every button: as its edge, outside it, it stood 4 pixels larger on every side (round 124).
    The pages are named, and not found by what is in them: with body:has(.sky) here, every word that changed on any page (a caption, the clock, a letter typed) had Chrome read the style of all of it
-   again: 17 thousandths of a second for each on the front page of a phone slowed four times, and 1.4 without (24 Dec 2026) */
-body:is(:root[data-account="in"][data-more] > *, .page-reel, .page-watch, .page-reel-gone, .page-examples, .page-plans:has(#till-pay:not([hidden]))) .top .top-make { --bg: #ffffff; --fg: var(--ink); --lip: var(--edge); }
-html[data-paper="night"] body:is(:root[data-account="in"][data-more] > *, .page-reel, .page-watch, .page-reel-gone, .page-examples, .page-plans:has(#till-pay:not([hidden]))) .top .top-make { --bg: var(--navy); --fg: var(--gold); }
-html[data-paper="night"] body:is(:root[data-account="in"][data-more] > *, .page-reel, .page-watch, .page-reel-gone, .page-examples, .page-plans:has(#till-pay:not([hidden]))) .top .top-make::before { content: ''; position: absolute; inset: var(--u); pointer-events: none;
+   again: 3.1 thousandths of a second for each on the front page of a phone slowed four times, and 0.9 without (24 Dec 2026) */
+body:is(:root[data-account="in"][data-more] > *, .page-reel, .page-watch, .page-answer, .page-reel-gone, .page-examples, .page-plans:has(#till-pay:not([hidden]))) .top .top-make { --bg: #ffffff; --fg: var(--ink); --lip: var(--edge); }
+html[data-paper="night"] body:is(:root[data-account="in"][data-more] > *, .page-reel, .page-watch, .page-answer, .page-reel-gone, .page-examples, .page-plans:has(#till-pay:not([hidden]))) .top .top-make { --bg: var(--navy); --fg: var(--gold); }
+html[data-paper="night"] body:is(:root[data-account="in"][data-more] > *, .page-reel, .page-watch, .page-answer, .page-reel-gone, .page-examples, .page-plans:has(#till-pay:not([hidden]))) .top .top-make::before { content: ''; position: absolute; inset: var(--u); pointer-events: none;
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--gold), calc(var(--u) * -1) 0 0 0 var(--gold), var(--u) 0 0 0 var(--gold), 0 var(--u) 0 0 var(--gold),
     calc(var(--u) * -1) var(--u) 0 0 var(--gold), var(--u) var(--u) 0 0 var(--gold), 0 calc(var(--u) * 2) 0 0 var(--gold); }
-html[data-paper="night"] body:is(:root[data-account="in"][data-more] > *, .page-reel, .page-watch, .page-reel-gone, .page-examples, .page-plans:has(#till-pay:not([hidden]))) .top .top-make:active::before {
+html[data-paper="night"] body:is(:root[data-account="in"][data-more] > *, .page-reel, .page-watch, .page-answer, .page-reel-gone, .page-examples, .page-plans:has(#till-pay:not([hidden]))) .top .top-make:active::before {
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--gold), calc(var(--u) * -1) 0 0 0 var(--gold), var(--u) 0 0 0 var(--gold), 0 var(--u) 0 0 var(--gold); }
 /* The account: Sign in, in words, or a little person with a tick on their shoulder, whose key opens the menu under it */
 /* how tall the bar is (boot.js), said here as well, as in the bar itself --bar is its colour */
@@ -825,6 +825,20 @@ html.reel-filling { overflow: hidden; }
   .reel.has-turn.is-full > .reel-turn { align-content: center; padding: calc(var(--u) * 3) calc(var(--u) * 3) max(calc(var(--u) * 3), env(safe-area-inset-bottom, 0px)); }
   .reel.is-full > .reel-turn > :is(button, .btn) { min-height: 2.75rem; font-size: 1rem; }
 }
+/* and in the usual letters, the words and the keys stand in a column beside the picture, two by two, and it has the whole height: 61 in every 100 of a phone on its side, where under it
+   they left it 35, with an empty strip at each side of it. Of eight people shown the two, eight chose this one (24 December 2026). In bigger or wider letters the words need the width,
+   and stay under it. The key out of full screen stands over the words, clear of the picture, and the words keep off it */
+@media (max-height: 34rem) and (min-width: 35rem) and (orientation: landscape) {
+  html:not([data-size="2"], [data-size="3"], [data-space="2"], [data-space="3"], [data-font="opendyslexic"]) .reel.is-full { --high: 100vh; --beside: max(14.5rem, calc(100vw - (var(--high) - 1rem) * 16 / 9)); grid-template-columns: minmax(0, 1fr) var(--beside); grid-template-rows: minmax(0, 1fr) auto auto; }
+  @supports (height: 100dvh) { html:not([data-size="2"], [data-size="3"], [data-space="2"], [data-space="3"], [data-font="opendyslexic"]) .reel.is-full { --high: 100dvh; } }
+  html:not([data-size="2"], [data-size="3"], [data-space="2"], [data-space="3"], [data-font="opendyslexic"]) .reel.is-full > .reel-screen { grid-area: 1 / 1 / 3 / 2; }
+  html:not([data-size="2"], [data-size="3"], [data-space="2"], [data-space="3"], [data-font="opendyslexic"]) .reel.is-full > .reel-seek { grid-area: 3 / 1; }
+  html:not([data-size="2"], [data-size="3"], [data-space="2"], [data-space="3"], [data-font="opendyslexic"]) .reel.is-full > .reel-cap { grid-area: 1 / 2; padding: 3.5rem 1rem 0.5rem; }
+  html:not([data-size="2"], [data-size="3"], [data-space="2"], [data-space="3"], [data-font="opendyslexic"]) .reel.is-full > .reel-keys { grid-area: 2 / 2 / 4 / 3; display: grid; grid-template-columns: 1fr 1fr; align-content: end; padding: 0.5rem 0.75rem calc(var(--u) + max(0.75rem, env(safe-area-inset-bottom, 0px))); }
+  html:not([data-size="2"], [data-size="3"], [data-space="2"], [data-space="3"], [data-font="opendyslexic"]) .reel.is-full > .reel-keys button { min-width: 0; padding-inline: 0.3rem; white-space: normal; line-height: 1.15; }
+  html:not([data-size="2"], [data-size="3"], [data-space="2"], [data-space="3"], [data-font="opendyslexic"]) .reel.has-turn.end-shown.is-full > :is(.reel-keys, .reel-turn) { grid-area: 2 / 2 / 4 / 3; }
+  html:not([data-size="2"], [data-size="3"], [data-space="2"], [data-space="3"], [data-font="opendyslexic"]) .reel.is-full .reel-full { top: 0.6rem; bottom: auto; right: calc(0.75rem - var(--beside)); }
+}
 /* as wide there as the words and the keys it stands for */
 .reel.is-full > .reel-turn { width: min(100%, 60rem); margin-inline: auto; }
 /* and on both, in letters too big for four keys on one row (pairKeys), still one row, their letters no wider apart than they need, the
@@ -836,6 +850,12 @@ html.reel-filling { overflow: hidden; }
   .reel.is-full .reel-keys.paired .reel-sound { flex: 0 0 2.75rem; }
   .reel.is-full .reel-keys.paired .reel-sound > span { font-size: 0; }
   .reel.is-full .reel-keys.paired .reel-sound .ico { width: 1.5rem; height: 1.5rem; margin: 0; }
+}
+/* and at the end, in bigger or wider letters, Again and Next stand in the room the keys had, on one row, and ask for no more: as wide as their own words on one line, they left the last words
+   30 in every 100 of a phone on its side, a tall thin column over which the picture was 60 pixels wide of 667, and the key out of full screen off the top of it (24 December 2026) */
+@media (max-height: 34rem) {
+  html:is([data-size="2"], [data-size="3"], [data-space="2"], [data-space="3"], [data-font="opendyslexic"]) .reel.has-turn.is-full > .reel-turn { width: 0; min-width: 100%; flex-wrap: nowrap; gap: calc(var(--u) * 2.5); }
+  html:is([data-size="2"], [data-size="3"], [data-space="2"], [data-space="3"], [data-font="opendyslexic"]) .reel.is-full > .reel-turn > :is(button, .btn) { min-width: 0; padding: 0.2rem 0.4rem; font-size: min(0.9375rem, 4.6vw); letter-spacing: 0.02em; word-spacing: normal; }
 }
 /* a reel that is still being made: its buttons are there, switched off, and its words have room for two lines, kept on
    its page once it plays, so a reel whose words take one line does not pull everything under it up when it can be played */
@@ -1286,12 +1306,55 @@ html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-l
 /* one across on a phone, where what can be done under each needs the room; each reel two rows of the list's grid, so the
    posters in a row are as tall as each other, and a box to rename one grows only the row under them */
 .posters.mine-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 0 clamp(1.5rem, 3vw, 2.5rem); margin-top: 1.25rem; }
+.yours .posters.mine-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); gap: 0 clamp(0.75rem, 2vw, 1.5rem); }
+.yours .poster { --foot: 0.6rem; --side: 0.7rem; }
+.yours .poster-title { margin-top: 0.6rem; font-size: 1.0625rem; }
+.yours .poster-meta { padding-top: 0.35rem; }
+.yours .poster-kind:empty { display: none; }
+/* on a phone the newest is as big as on its own page, across the whole shelf. On a laptop they are all the same, as many in sight
+   at once as can be: a large one there "just shoves the rest down" (eight of eight fresh readers, 24 December 2026), but for a
+   reel on its own, whose name and what it taught stand beside its picture */
+.poster-taught { display: none; }
+@media (max-width: 47.99rem) {
+  .yours .mine-newest { grid-column: 1 / -1; }
+  .yours .mine-newest .poster { --foot: 1.1rem; --side: 1.25rem; }
+  .yours .mine-newest .poster-title { font-size: 1.5rem; }
+}
+@media (min-width: 48rem) {
+  .yours .posters.mine-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr)); }
+  .yours .mine[data-few] .posters.mine-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
+  .yours .mine[data-few="one"] .mine-newest { grid-column: 1 / -1; }
+  .yours .mine[data-few="one"] .poster { --foot: 1.4rem; --side: 1.75rem; display: grid; grid-template-columns: minmax(0, 34rem) minmax(0, 1fr); grid-template-rows: 1fr auto 1fr; padding-bottom: 0; }
+  .yours .mine[data-few="one"] .shot { grid-row: 1 / -1; border-bottom: 0; border-right: var(--u) solid var(--frame); }
+  .yours .mine[data-few="one"] .poster-title { grid-area: 1 / 2; align-self: end; margin-top: 1rem; font-size: clamp(1.75rem, 3vw, 2.5rem); }
+  .yours .mine[data-few="one"] .poster-taught { grid-area: 2 / 2; display: block; padding: 0.5rem var(--side) 0; font-size: 1.1875rem; line-height: 1.4; color: var(--cream); text-wrap: balance; }
+  .yours .mine[data-few="one"] .poster-meta { grid-area: 3 / 2; align-self: end; margin-bottom: 1.4rem; }
+}
+/* Edit, on the line of the page's name: it shows Rename and Delete under every reel */
+.mine-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1rem; }
+:root:not([data-mine]) .mine-edit { display: none; }
+.yours .mine-keys { margin-top: calc(var(--u) * 1.5); margin-bottom: 1rem; }
+.yours .mine:not([data-edit]) .mine-keys > .plain-btn { display: none; }
+/* a month's reels, put by in a reel of film: its line says which month and how many, and opens where it stands */
+.mine-tins { margin-top: 0.5rem; border-top: var(--u) solid var(--line); }
+.mine-tins[hidden] { display: none; }
+.mine-tin { border-bottom: var(--u) solid var(--line); }
+.mine-lid { display: flex; align-items: center; gap: 0.25rem 0.75rem; flex-wrap: wrap; min-height: 4rem; padding: 0.5rem 0.25rem; cursor: pointer; list-style: none; font-weight: 700; font-size: clamp(1.125rem, 2vw, 1.25rem); }
+.mine-lid::-webkit-details-marker { display: none; }
+.mine-many { margin-left: auto; font: 1.375rem/1.1 var(--pixel); color: var(--ink-soft); }
+.mine-lid .px { flex: none; }
+.mine-tin[open] > .mine-lid .px { transform: rotate(90deg); }
+.mine-tin[open] > .mine-lid { margin-bottom: 0.25rem; }
+@media (hover: hover) { .mine-lid:hover .mine-month { text-decoration: underline; text-decoration-thickness: 0.12em; text-underline-offset: 0.2em; } }
 .mine-reel { grid-row: span 2; grid-template-rows: subgrid; }
-.mine-reel[hidden] { display: none; }
 /* with many reels (boot.js and mine.js say so), a line to find one by its name: over the list, as wide as a poster and a
    half at most, drawn as the box a reel is renamed in. Out of sight with few reels, which are all in sight anyway */
-.mine-find { display: none; margin-top: 1.25rem; max-width: 28rem; }
+.mine-find { display: none; flex: 1 0 100%; margin-top: 1.25rem; max-width: 28rem; }
 :root[data-many] .mine-find { display: block; }
+@media (min-width: 48rem) {
+  .mine-head { justify-content: flex-start; }
+  .mine-find { flex: 0 1 20rem; margin: 0 0 0 auto; }
+}
 .mine-find-box { display: block; width: 100%; min-height: 3.25rem; padding: 0.6rem 0.8rem; font: 500 1.25rem/1.4 var(--font); letter-spacing: var(--tracking); color: var(--ink); background: var(--card); border: var(--u) solid var(--line); border-radius: 0; }
 .mine-find-box::placeholder { color: var(--ink-soft); opacity: 1; }
 .mine-found { margin-top: 1.25rem; font-weight: 600; }
@@ -1932,6 +1995,12 @@ html[data-paper="night"] .mynotes { --box: var(--navy); --box-ink: var(--cream);
   .mynotes-try-list > li:nth-child(n + 3) > [data-x]:not([aria-pressed='true'])::before { background-image: none; }
 }
 .mynotes-try-one:disabled { opacity: 0.6; cursor: progress; }
+/* "What does this letter want?", the first of them on a phone alone, where the letter itself is out of sight (letter.css). Said here, as that file comes after the box:
+   a computer drew the box with this in it, and took it out again, in one visit of six, and the list under it jumped a row (24 Dec 2026) */
+.mynotes-try-one.munch-ask { display: none; }
+@container hero not (min-width: 34rem) {
+  :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] > .mynotes:not([data-closed]) .munch-ask { display: flex; }
+}
 @media (max-width: 61.99rem) { .mynotes-try-list > li:nth-child(n + 3) { visibility: hidden; } }
 /* where the box is narrow, the arrow in its own small room, the words with all they can have. The list is as wide as the box and its frame */
 .mynotes-try { container-type: inline-size; }

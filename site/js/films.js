@@ -18,27 +18,27 @@ export function unpack(bytes) {
 /**
  * The hundred films, empty until they come: { films, load }. Each is { words, strip, frames }: its question, its moments one under another in one
  * picture (null until it is here), and how many they are. `load(most)` fetches the packs the first `most` are in, one after another, and `came(first, last)`
- * is told as each is ready to be drawn. One that does not come is asked for again when it is next wanted.
+ * is told as each is ready to be drawn. One that does not come is asked for again when it is next wanted, and `load` is over once each has come or has not.
  */
 export function startFilms(came = () => {}) {
-  const films = Array.from({ length: PACKS.at(-1) }, () => ({ words: '', frames: 1, strip: null })), asked = new Set();
+  const films = Array.from({ length: PACKS.at(-1) }, () => ({ words: '', frames: 1, strip: null })), asked = new Map();
+  const pack = async (first, last) => {
+    const res = await fetch(`/site/art/wall-${last}.films`);
+    if (!res.ok) throw new Error(`${res.status}`);
+    await Promise.all(unpack(new Uint8Array(await res.arrayBuffer())).map(async ({ words, png }, i) => {
+      const strip = new Image();
+      strip.src = `data:image/png;base64,${btoa(String.fromCharCode(...png))}`;
+      await strip.decode();
+      Object.assign(films[first + i], { words, strip, frames: strip.naturalHeight / FILM.high });
+    }));
+    came(first, last);
+  };
   const load = async (most = films.length) => {
     for (const [k, last] of PACKS.entries()) {
       const first = PACKS[k - 1] ?? 0;
       if (first >= most) return;
-      if (asked.has(last)) continue;
-      asked.add(last);
-      try {
-        const res = await fetch(`/site/art/wall-${last}.films`);
-        if (!res.ok) throw new Error(`${res.status}`);
-        await Promise.all(unpack(new Uint8Array(await res.arrayBuffer())).map(async ({ words, png }, i) => {
-          const strip = new Image();
-          strip.src = `data:image/png;base64,${btoa(String.fromCharCode(...png))}`;
-          await strip.decode();
-          Object.assign(films[first + i], { words, strip, frames: strip.naturalHeight / FILM.high });
-        }));
-        came(first, last);
-      } catch { asked.delete(last); }
+      if (!asked.has(last)) asked.set(last, pack(first, last).catch(() => { asked.delete(last); }));
+      await asked.get(last);
     }
   };
   return { films, load };
