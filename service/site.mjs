@@ -717,18 +717,43 @@ export function accountPanelHtml(door) {
         <button class="btn ${door.ways?.length ? 'btn-paper' : 'btn-teal'}" type="submit">Email me a number</button>
       </form>
       <form class="account-form" id="account-number" hidden>
-        <label for="account-digits">Number from the email</label>
-        <input class="account-field account-digits" id="account-digits" name="number" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" aria-describedby="account-digits-says" required>
-        <p class="account-says" id="account-digits-says" role="status"></p>
-        <div class="account-buttons">
-          <button class="btn btn-teal" type="submit">Sign in</button>
-          <button class="btn btn-paper" type="button" id="account-other">Another email</button>
-        </div>
+${numberHtml(process.env.PIXELREEL_TRY_NUMBER)}
       </form>
       <button class="btn btn-gold" type="button" id="account-link" hidden>Sign in</button>${joiningHtml()}
     </div>
   </div>
 </dialog>`;
+}
+
+const DIGITS = '<input class="account-field account-digits" id="account-digits" name="number" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" aria-describedby="account-digits-says" required>';
+/** TRIAL: the step the number is typed on, as it is today, with help in words, or as the email it is in with a gap to fill. */
+function numberHtml(which) {
+  const wrong = '<p class="account-says" id="account-digits-says" role="status"></p>';
+  const help = `<button class="btn btn-teal" type="submit">Sign in</button>
+        <p class="number-help">Not there? Look in your spam too.</p>
+        <div class="account-buttons">
+          <button class="btn btn-paper btn-small" type="button" id="account-again">Send it again</button>
+          <button class="btn btn-paper btn-small" type="button" id="account-other">Change address</button>
+        </div>`;
+  if (which === 'words') return `        <label for="account-digits">Number from the email</label>
+        ${DIGITS}
+        ${wrong}
+        ${help}`;
+  if (which === 'gap') return `        <label for="account-digits">Find this email. Fill in its number.</label>
+        <div class="number-mail">
+          ${art('sprite', 'reelie', 2)}
+          <p><strong>Pixel Reel</strong></p>
+          <div class="number-line">${DIGITS}<span>is your Pixel Reel number</span></div>
+        </div>
+        ${wrong}
+        ${help}`;
+  return `        <label for="account-digits">Number from the email</label>
+        ${DIGITS}
+        ${wrong}
+        <div class="account-buttons">
+          <button class="btn btn-teal" type="submit">Sign in</button>
+          <button class="btn btn-paper" type="button" id="account-other">Another email</button>
+        </div>`;
 }
 
 /**
