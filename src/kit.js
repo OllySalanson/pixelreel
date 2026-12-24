@@ -263,11 +263,11 @@ export function createKit(g, images = {}) {
       }
     },
 
-    /** A circle outline, `w` pixels thick. */
-    ring(c, cx, cy, r, w = 1) {
+    /** A circle outline, `w` pixels thick, or as much of it as is above row `foot`. */
+    ring(c, cx, cy, r, w = 1, foot = Infinity) {
       cx = Math.round(cx); cy = Math.round(cy); r = Math.round(r);
       const inner = r - w;
-      for (let dy = -r; dy <= r; dy++) {
+      for (let dy = -r; dy <= r && cy + dy < foot; dy++) {
         const half = Math.floor(Math.sqrt((r + 0.5) ** 2 - dy * dy));
         if (inner < 0 || Math.abs(dy) > inner) { px.rect(c, cx - half, cy + dy, half * 2 + 1, 1); continue; }
         const hole = Math.floor(Math.sqrt((inner + 0.5) ** 2 - dy * dy));

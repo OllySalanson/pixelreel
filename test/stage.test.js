@@ -746,3 +746,48 @@ describe('what happens on a stage: the events', () => {
     for (const go of ['launch', 'shrink', 'leave']) assert.deepEqual(pictureProblems(scene([{ do: go, who: 'a' }, { do: 'walk', who: 'b', to: 'middle' }], things), [], drawn), [], go);
   });
 });
+
+// Three things in a row (24 Dec 2026): the brain stood over the end of the bath, and a wave and a pulse were drawn behind them,
+// so that all there was to see of either was a gold line or two poking out.
+describe('things in a row', () => {
+  const GOLD = '#ffcc4d', block = (cols, rows, z) => ({ rows: Array.from({ length: rows }, () => 'z'.repeat(cols)), colours: { z } });
+  const drawn = { bath: block(24, 16, '#111111'), brain: block(20, 16, '#222222'), tap: block(4, 10, '#333333'), post: block(8, 20, '#444444') };
+  const row = [{ id: 'you', is: 'post', spot: 'left' }, { id: 'bath', is: 'bath', spot: 'middle' }, { id: 'brain', is: 'brain', spot: 'right' }];
+  const at = (things, moves, t) => { const g = fakeContext(); createKit(g).picture({ type: 'stage', place: 'inside', things, moves }, t, drawn); return g.rects; };
+  const box = (rects) => ({ left: Math.min(...rects.map((r) => r.x)), right: Math.max(...rects.map((r) => r.x + r.w)), top: Math.min(...rects.map((r) => r.y)), bottom: Math.max(...rects.map((r) => r.y + r.h)) });
+  const of = (rects, c) => box(rects.filter((r) => r.c === c)), waits = [{ do: 'glow', on: 'you', at: 9 }];
+
+  it('stands them clear of each other, in the order they stood', () => {
+    const rects = at(row, waits, 1), [you, bath, brain] = ['#444444', '#111111', '#222222'].map((c) => of(rects, c));
+    assert.ok(brain.left - bath.right >= 2, `the brain is off the end of the bath: ${bath.right} to ${brain.left}`);
+    assert.ok(bath.left - you.right >= 2, 'and the bath is not pushed onto who stands beside it');
+    assert.ok(Math.abs((brain.left + brain.right) / 2 - SPOTS.right) <= 7, 'as little as will do');
+  });
+
+  it('keeps one at the edge inside the picture, and leaves alone what has room, or is eating', () => {
+    const edge = at([{ id: 'a', is: 'bath', spot: 'far-right' }, { id: 'b', is: 'brain', spot: 'right' }, { id: 'you', is: 'post', spot: 'left' }], waits, 1);
+    assert.ok(of(edge, '#111111').right <= 320, 'inside it');
+    assert.ok(of(edge, '#111111').left - of(edge, '#222222').right >= 2, 'and clear');
+    const room = of(at([{ id: 'you', is: 'post', spot: 'left' }, { id: 'tap', is: 'tap', spot: 'middle' }], waits, 1), '#333333');
+    assert.equal((room.left + room.right) / 2, SPOTS.middle);
+    const meal = of(at(row.slice(1), [{ do: 'eat', who: 'brain', what: 'bath', at: 9 }], 1), '#222222');
+    assert.equal((meal.left + meal.right) / 2, SPOTS.right, 'its nose is in its food');
+  });
+
+  it('takes a wave, or a stream, over what hides it, and straight on past what does not', () => {
+    for (const [move, colour] of [['wave', GOLD], ['flow', '#55d6be']]) {
+      const seen = at(row, [{ do: move, from: 'you', to: 'brain', at: 0 }], 2.5).filter((r) => r.c === colour), bath = of(at(row, waits, 1), '#111111');
+      const over = seen.filter((r) => r.x >= bath.left && r.x + r.w <= bath.right);
+      assert.ok(over.length >= 2, `a ${move} is seen going over the bath`);
+      assert.ok(over.every((r) => r.y + r.h <= bath.top), `all of the ${move} is clear of the top of it`);
+    }
+    const thin = [row[0], { id: 'tap', is: 'tap', spot: 'middle' }, row[2]], past = of(at(thin, [{ do: 'wave', from: 'you', to: 'brain', at: 0 }], 2.5), GOLD);
+    assert.ok(past.top > 146 - 60, 'past a tap it can be seen on both sides, so it goes straight there');
+  });
+
+  it('puts a pulse round the thing, not behind it, and none of it under the ground', () => {
+    const rects = at(row, [{ do: 'pulse', on: 'brain', at: 0 }], 2), rings = of(rects, GOLD), brain = of(rects, '#222222');
+    assert.ok(rings.left < brain.left && rings.right > brain.right && rings.top < brain.top, 'it goes all round it');
+    assert.ok(rings.bottom <= GROUND, 'and stops at the floor');
+  });
+});
