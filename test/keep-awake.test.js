@@ -12,8 +12,10 @@ import { Readable } from 'node:stream';
 import { setTimeout as wait } from 'node:timers/promises';
 import { asItIs, AWAKE_PATH, KeepAwake } from '../service/keep-awake.mjs';
 import { TURNSTILE_TEST } from '../service/robot.mjs';
+import { Reels } from '../service/reels.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { pretendStripe } from '../scripts/stripe-stand-in.mjs';
+import { fakePicture, fakeRecord } from './ready-fakes.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-awake-')), ends = [];
 after(async () => { for (const end of ends) await end(); rmSync(tmp, { recursive: true, force: true }); });
@@ -258,8 +260,8 @@ describe('a service whose processor stops between requests', { concurrency: true
   it('hands over a reel begun just as the release came, before whoever asked for it is answered', async () => {
     const front = await host(), old = await front.copy({ WRITES: '20000', RENEW: '500', LONGEST: '3000', STOP_WRITING: '1500', STOP: '4000' });
     await until(() => old.stopped);
-    await front.copy({ WAKES: '6000' });
-    front.late = (req) => (req.url === '/try' ? old : null);   // nothing of its own is open there, and nothing of its own will reach it
+    await front.copy({ WAKES: '60000' });   // it never looks for what was left while this goes on, so it was told
+    front.late = (req) => (['/try', '/mcp'].includes(req.url) ? old : null);   // nothing of its own is open there, and nothing of its own will reach it
     const id = await front.ask();
     assert.ok(await until(async () => (await front.status(id)).video === 'ready', 10_000), `the reel is made: ${JSON.stringify(await front.status(id))}`);
     // and one after it, begun or given whole, for as long as the host sends anybody there
@@ -320,6 +322,37 @@ describe('a service whose processor stops between requests', { concurrency: true
     assert.equal(front.held(), held);
     assert.equal((await fetch(`${front.url}/health`)).status, 200, 'and it answers whoever comes next');
     assert.match(copy.said.join(''), /keep awake: let go of a reel being written, still going after/);
+  });
+});
+
+describe('a reel left part read to the copy that takes over', () => {
+  it('is that one\'s alone: nothing the first still does with it, or fails at, touches the reel or its mark', async () => {
+    const store = new DiskStore(join(tmp, 'left')), scenes = ['Boil the kettle.', 'Pour it over the tea.'].map((say) => ({ title: 'Tea', caption: say, say, picture: { type: 'big', text: 'TEA' } }));
+    for (const ends of [fakeRecord, async () => { throw new Error('the voice was stopped'); }]) {
+      /** A copy whose voice waits to be let go on, and then does `reads`. */
+      const copy = (reads) => {
+        const it = { kept: [] }, told = new Promise((ok) => { it.goOn = ok; });
+        it.reading = new Promise((ok) => { it.reels = new Reels({ store: Object.assign(new DiskStore(join(tmp, 'left')), { put: (key, bytes) => { it.kept.push(key); return store.put(key, bytes); } }), picture: fakePicture, record: async (...given) => { ok(); await told; await reads(...given); }, video: async (_dir, out) => writeFileSync(out, 'an mp4') }); });
+        return it;
+      };
+      const first = copy(ends), second = copy(fakeRecord), { id } = await first.reels.create({ format: 'pixelreel/1', title: 'Tea', scenes });
+      await first.reading;
+      first.reels.stop((left) => second.reels.pickUp(left));
+      await first.reels.letGo();
+      await first.reels.passed();
+      await second.reading;
+      const before = String(await store.get(`reels/${id}/status.json`));
+      first.kept.length = 0;
+      first.goOn();
+      await first.reels.idle();
+      assert.deepEqual(first.kept.filter((key) => key.includes(id)), [], 'not a line it had read');
+      assert.equal(String(await store.get(`reels/${id}/status.json`)), before, 'as the second left it');
+      assert.deepEqual(await store.list('making'), [`making/${id}`], 'and marked as being made still, so that it is found if the second is cut short');
+      second.goOn();
+      await second.reels.idle();
+      assert.equal((await second.reels.status(id)).video, 'ready');
+      assert.deepEqual(await store.list('making'), []);
+    }
   });
 });
 
