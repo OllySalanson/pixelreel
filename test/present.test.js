@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { fakeContext } from './fake-canvas.js';
 import { castOf } from '../site/js/bow.js';
@@ -6,6 +7,7 @@ import { linkFor, NAME_MOST, nameFor, nameIn, paintShow } from '../site/js/prese
 import { sendLinks, wordsTo } from '../site/js/sendit.js';
 import { createKit } from '../src/kit.js';
 
+const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const thing = (is) => ({ id: is, is, spot: 'left' });
 const cast = castOf({ scenes: [{ title: 'One', caption: 'Here.', say: 'Here.', picture: { type: 'stage', place: 'outside', things: ['house', 'car', 'tree'].map(thing) } }] });
 const drawn = (more) => { const g = fakeContext(); paintShow(createKit(g), { name: 'Sue', cast, still: true, ...more }); return g; };
