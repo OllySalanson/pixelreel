@@ -19,8 +19,12 @@ import { Reels } from '../service/reels.mjs';
 import { createService } from '../service/server.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { pretendStripe } from '../scripts/stripe-stand-in.mjs';
+import { findFfmpeg } from '../scripts/voices.mjs';
 import { freePort } from './free-port.js';
 import { fakePicture, fakeRecord } from './ready-fakes.js';
+
+let ffmpeg = null;
+try { ffmpeg = findFfmpeg(); } catch { /* the one test that makes a video skips */ }
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-awake-')), ends = [];
 after(async () => { for (const end of ends) await end(); rmSync(tmp, { recursive: true, force: true }); });
@@ -434,7 +438,7 @@ describe('the service itself, started as it is', () => {
     assert.ok(await until(() => copy.stopped, 5000));
   });
 
-  it('keeps its voice and its videos off one processor, which is left for visitors, and only where it keeps itself awake', { skip: !oneFree().length }, async () => {
+  it('keeps its voice and its videos off one processor, which is left for visitors, and only where it keeps itself awake', { skip: (!oneFree().length && 'needs taskset') || (!ffmpeg && 'needs ffmpeg') }, async () => {
     const voice = join(tmp, 'quick-voice.sh');
     writeFileSync(voice, `#!/bin/sh\nexec "${process.execPath}" test/fake-voice.js "$@"\n`, { mode: 0o755 });
     // says what it starts, which begins as it would

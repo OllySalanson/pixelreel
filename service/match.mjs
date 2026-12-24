@@ -31,10 +31,10 @@
 // six it made was a near thing (an oil well shown as a well with a bucket), where Sonnet's
 // were right (docs/bank.md, "When the bank has no picture"). At most so many looks are made in
 // a day (perDay), and one that fails or takes too long matches nothing.
-import Anthropic from '@anthropic-ai/sdk';
 import { THINGS } from '../src/library.js';
 import { centsOf, stem } from './alike.mjs';
 import { askWhole } from './costs.mjs';
+import { claudeClient } from './libraries.mjs';
 import { replyJson } from './try.mjs';
 import { DayCap } from './limits.mjs';
 
@@ -118,7 +118,7 @@ export function askOf(asked) {
  * the picture that stands in for it, cents } (what it cost). Null when no look was made:
  * nothing to look at, none left today, or it failed or took too long. Never throws.
  */
-export function createMatcher({ client = new Anthropic({ timeout: 10000, maxRetries: 0 }), model = 'claude-sonnet-5-5', perDay = 1000, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} } = {}) {
+export function createMatcher({ client = claudeClient({ timeout: 10000, maxRetries: 0 }), model = 'claude-sonnet-5-5', perDay = 1000, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} } = {}) {
   const cap = new DayCap({ perDay, counter, now });   // counted in `counter` (a Tally's, tally.mjs), which outlasts a restart
   async function match(asked) {
     const things = asked.filter((thing) => thing.pictures?.length);

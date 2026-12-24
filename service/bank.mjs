@@ -588,6 +588,15 @@ export function createBank(pictures, names, { twoMeanings, senses } = {}) {
 }
 
 /**
+ * createBank's, read the first time it is asked for anything: its 6,800 pictures and all their names take half a second of the one thread, on a waking
+ * service nearly a whole one, which whoever woke it for a page waited (calm.mjs).
+ */
+export function bankOnceAsked(make = createBank) {
+  let bank = null;
+  return new Proxy({}, { get: (_, key) => (bank ??= make())[key] });
+}
+
+/**
  * British words that American English spells another way, each with that spelling: the bank's
  * names are British, and whoever looks at a drawing without its name may write either way (it
  * took a plane's wing for an "Airplane wing", and the drawer drew it again). Whole words only:

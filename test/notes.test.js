@@ -67,6 +67,27 @@ describe('the box', () => {
     assert.deepEqual(cameBack(null), []);
   });
 
+  it('keeps what was asked in the box beside a reel until its own is made, and puts it back in that box if it is not', async () => {
+    // a question of 600 letters asked beside a reel was thrown away as it was asked for: its reel could not be made, and it had to be written again from memory (24 Dec 2026)
+    const { askedBeside, sentBeside, stoppedSays } = await import('../site/js/notes.js');
+    const s = storage(), asked = ['https://nowhere.invalid/page', 'Does this say the same about my microwave?'];
+    writeNotes(s, 'the-first', asked);
+    sentBeside(s, 'r1', asked, 'the-first');
+    assert.deepEqual([readNotes(s, 'the-first'), askedHere(s, 'r1'), askedBeside(s, 'r1')], [[], true, 'the-first'], 'out of the box, and Stop is there for it');
+    assert.deepEqual(settleAsked(s, 'r1', false), asked);
+    assert.deepEqual([readNotes(s, 'the-first'), readNotes(s, 'make'), cameBack(s)], [asked, [], []], 'back beside the reel it is about, and nothing in the home page\'s box');
+    assert.equal(askedBeside(s, 'r1'), null);
+    writeNotes(s, 'the-first', []);
+    sentBeside(s, 'r2', ['and in winter?'], 'the-first', ['left in it']);
+    stopAsked(s, 'r2', { back: true, left: 1 });
+    assert.deepEqual(readNotes(s, 'the-first'), ['and in winter?', 'left in it']);
+    assert.match(stoppedSays(s), /^Stopped\. You still have 1/, 'which that box says, once');
+    writeNotes(s, 'the-first', []);
+    sentBeside(s, 'r3', ['and in spring?'], 'the-first');
+    settleAsked(s, 'r3', true);
+    assert.equal(s.kept.size, 0, 'made: nothing is left behind');
+  });
+
   // usability test N1, 12 Dec 2026, Maureen: Enter for a new line made a reel of half a sentence, with nothing to call it off
   it('puts what a reel stopped while it was written was asked with back in the home page\'s box, saying nothing of it there', async () => {
     const s = storage();
@@ -189,7 +210,7 @@ describe('the box', () => {
   it('leads back to the words kept from the page of a reel that could not be made because none can be just now', () => {
     // "Try something else" put the same words back in the box, to fail again: every time, while the account had no credit (15 Dec 2026)
     const watch = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
-    assert.match(watch, /const retry = document\.getElementById\('watch-retry'\);\n\s+if \(play\.paused\) Object\.assign\(retry, \{ textContent: pausedLink\(back\.length > 0\), href: PAUSED_HREF \}\);\n\s+if \(play\.paused && typeof play\.instead === 'string' && play\.instead\.trim\(\)\) playInstead\(retry, play\.instead\.trim\(\)\);\n\s+retry\.hidden = false;/);
+    assert.match(watch, /const retry = document\.getElementById\('watch-retry'\);\n\s+if \(play\.paused\) Object\.assign\(retry, \{ textContent: pausedLink\(back\.length > 0\), href: PAUSED_HREF \}\);\n\s+if \(beside && back\.length\) Object\.assign\(retry, \{ textContent: pausedLink\(true\), href: besideBox \}\);[^\n]*\n\s+if \(play\.paused && typeof play\.instead === 'string' && play\.instead\.trim\(\)\) playInstead\(retry, play\.instead\.trim\(\)\);\n\s+retry\.hidden = false;/);
     // not to the reels that are ready: a reel about cats offered for a school letter was marked a poor next step (flow round 1216d, Rosa)
     assert.equal(pausedLink(true), 'Back to my words', 'where the words wait, in the home page\'s box');
     assert.equal(pausedLink(false), 'Back to the start', 'as the page that was not found says');
@@ -391,9 +412,9 @@ describe('the box', () => {
     }
     // under its name, each sentence whole, and read before its X
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
-    assert.match(notes, /const \[reads, keeps\] = clipped\.photos > 1 \? FILES_SAY : FILE_SAYS;\n {4}told\.append\(el\('span', 'whole', reads\), ' ', el\('span', 'whole', keeps\)\);/);
+    assert.match(notes, /const \[reads, keeps\] = clipped\.photos > 1 && kind === 'picture' \? FILES_SAY : FILE_SAYS;\n {4}told\.append\(el\('span', 'whole', reads\), ' ', el\('span', 'whole', keeps\)\);/);
     assert.deepEqual(FILES_SAY, ['An AI reads them for your reel.', 'Pixel Reel does not keep them.'], 'of several photos');
-    assert.match(notes, /item\.append\(clipped\.thumb \?\? paper\.content\.firstElementChild\.cloneNode\(true\), words, told, \.\.\.\(kind === 'picture' \? \[penKey\(rubOut\)\] : \[\]\), remove\);/, 'and on a photo, the black pen');
+    assert.match(notes, /item\.append\(clipped\.thumb \?\? paper\.content\.firstElementChild\.cloneNode\(true\), words, told, \.\.\.\(fileKindOf\(clipped\.type\) === 'picture' \? \[penKey\(rubOut, clipped\.black\)\] : \[\]\), remove\);/, 'and on a photo, or a PDF drawn as one, the black pen');
     // where the things to try were, which give way to it, so nothing over it moves; the whole width of its box, under its name
     const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
     assert.match(css, /\n\.mynotes-note\.is-file > \.mynotes-file-says \{ grid-row: 2; grid-column: 1 \/ -1;[^}]*white-space: normal;[^}]*text-wrap: balance; color: var\(--box-soft\); \}/);   // mist at night, the ink's soft one on the morning
@@ -405,7 +426,7 @@ describe('the box', () => {
     // first, left the list saying Photo as before, and the reel was made from the second page alone, without a word
     assert.equal(ONE_FILE_SAYS, 'One document for a reel, or up to 4 photos. This one took the place of the first.');
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
-    assert.match(notes, /const second = Boolean\(clipped\) && photos < 2;\n(?: {6}\/\/[^\n]*\n)* {6}const shut = [^\n]*\n {6}const told = blurred\.length \? [^\n]* : left\.length \? leftOutSays\(left\) : second \? ONE_FILE_SAYS : '';\n {6}clipped = \{ file: held\.file,/, 'whether one was already there, asked before it is replaced');
+    assert.match(notes, /const second = Boolean\(clipped\) && photos < 2;\n(?: {6}\/\/[^\n]*\n)* {6}const shut = [^\n]*\n {6}const told = blurred\.length \? [^\n]* : left\.length \? leftOutSays\(left\) : second \? ONE_FILE_SAYS : '';\n {6}const given = \{ file: held\.file,/, 'whether one was already there, asked before it is replaced');
     assert.match(notes, /\n {6}draw\(\);\n(?: {6}\/\/[^\n]*\n)* {6}if \(!taken\) \{\n {8}const now = \[told \|\| addedSays\(/, 'said once the new one is in the list');
     assert.match(notes, /async function clip\(file, \{ andMake = false, more = \[\], left = \[\], words = '' \} = \{\}\) \{\n {4}says\.textContent = '';/, 'and gone with the next one given');
   });
@@ -1100,6 +1121,18 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       assert.equal(page.parts['mynotes-make'].disabled, false, 'and Make it is back for the next');
     } finally {
       if (had) Object.defineProperty(globalThis, 'XMLHttpRequest', had); else delete globalThis.XMLHttpRequest;
+      page.put();
+    }
+  });
+
+  it('says in the box beside a reel whether a stopped one counted', async () => {
+    const { startNotes, stopAsked: stopIt, sentBeside } = await import('../site/js/notes.js'), page = doorHome();
+    try {
+      sentBeside(sessionStorage, 'the-next', ['and in winter?'], 'the-first');
+      stopIt(sessionStorage, 'the-next', { back: true, left: 1 });
+      startNotes('the-first', {}).ready();
+      assert.deepEqual([page.parts['mynotes-box'].value, page.parts['mynotes-says'].textContent], ['and in winter?', 'Stopped. You still have 1\u00a0reel left.']);
+    } finally {
       page.put();
     }
   });

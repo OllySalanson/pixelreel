@@ -2,7 +2,7 @@
 // or not it has been given a writer to write one (service/writer.mjs, which needs the Claude
 // API and so is only loaded when the feature is switched on). A visitor gives one thing to
 // explain: a link or a few words, some writing, a PDF, a Word document or a picture.
-import { ABOUT_MAX, CHAIN_MAX, EMPTY_FILE_SAYS, fewWords, fileKind, linkSays, linksSay, LINK_MAX, NOTE_MAX, NOTES_MAX, noteFits, NOTHING_SAYS, PDF_MAX, PICTURE_MAX, saysSomething, TEXT_MAX } from '../site/js/given.js';
+import { ABOUT_MAX, apartFromLinks, CHAIN_MAX, EMPTY_FILE_SAYS, fewWords, fileKind, linkSays, linksSay, LINK_MAX, NOTE_MAX, NOTES_MAX, noteFits, NOTHING_SAYS, PDF_MAX, PICTURE_MAX, saysSomething, TEXT_MAX } from '../site/js/given.js';
 import { ANYWHERE, guessPlace, isPlace } from '../site/js/place.js';
 import { DocxError, PICTURE_HERE, wordsOfDocx } from './docx.mjs';
 import { LIMITS } from './limits.mjs';
@@ -91,12 +91,11 @@ export function tidyText(text) {
 }
 
 /**
- * Throws a TryError for the first note that is a link Pixel Reel cannot read (linkSays in site/js/given.js). With
- * `inWords` (the notes for a first reel, where every link in a note of a few words is read too: linksIn in
- * service/writer.mjs), for the first such link in a few words as well; one in a piece of writing is never read.
+ * Throws a TryError for the first note that is a link Pixel Reel cannot read (linkSays in site/js/given.js), or that has one among a
+ * few words, as every link there is read too (linksIn in service/writer.mjs); one in a piece of writing is never read.
  */
-function refuseLinks(notes, { inWords = false } = {}) {
-  const refused = notes.map((note) => (inWords && fewWords(note) ? linksSay(note) : linkSays(note))).find(Boolean);
+function refuseLinks(notes) {
+  const refused = notes.map((note) => (fewWords(note) ? linksSay(note) : linkSays(note))).find(Boolean);
   if (refused) throw new TryError(refused);
 }
 
@@ -131,9 +130,9 @@ export function tidyFirstNotes(notes, { orNone = false } = {}) {
   if (!Array.isArray(notes)) throw new TryError(NOTHING_SAYS);
   if (notes.length > NOTES_MAX) throw new TryError(`That is too many notes for one reel: ${NOTES_MAX} at most.`);
   if (farTooLong(notes.reduce((sum, note) => sum + (typeof note === 'string' ? note.length : 0), 0), TEXT_MAX)) throw new TryError(TOO_MUCH);
-  const kept = notes.filter((note) => typeof note === 'string' && saysSomething(note)).map((note) => tidyText(note));
+  const kept = notes.filter((note) => typeof note === 'string' && saysSomething(note)).flatMap((note) => apartFromLinks(tidyText(note)));
   if (!kept.length && !orNone) throw new TryError(NOTHING_SAYS);
-  refuseLinks(kept, { inWords: true });
+  refuseLinks(kept);
   if (kept.join('\n').length > TEXT_MAX) throw new TryError(TOO_MUCH);
   return kept;
 }
@@ -387,6 +386,20 @@ export function whereOf(headers = {}) {
 const LOGO = /\b(?:use|put|add|include|show|insert|place|feature|with|want|like|end\s+(?:it\s+)?(?:on|with))\b[^.?!\n]{0,40}?\b(?:(?:my|our|this|their)\s+(?:[\w'&-]+\s+){0,3}|the\s+(?:attached\s+)?)logos?\b|\b(?:my|our)\s+(?:[\w'&-]+\s+){0,3}logos?\s+(?:at|in|on)\b/i;
 const ASKS_ABOUT = /^\W*(?:why|how|what|who|when|where|which|is|are|was|does|do|did|should)\b|\bhow\s+to\b/i;
 
+/** "Logo at the end please", set apart from what was asked; and a title that only sounds as if it asks, "What our cafe sells with our logo". */
+const LOGO_THERE = /^\W*(?:and\s+|with\s+)?(?:an?\s+|the\s+)?logos?\s+at\s+the\s+(?:end|start|beginning|top|bottom)\b/i;
+const TITLED = /^\W*(?:what|how|why|who|where|when)\s+(?:my|our|we|you)\b.*\bwith\s+(?:my|our|the)\s+(?:[\w'&-]+\s+){0,3}logos?(?:\s+(?:at|on|in)\s+(?:it|the\s+\w+))?[\s,]*(?:please\b)?[\s.!?)]*$/i;
+
+/**
+ * Whether a sentence of what was typed asks for a logo in the reel. Of one that asks something, only what is set apart from the question can: "What our cafe
+ * sells, with our logo" was taken to ask about a logo, and nobody was told that it was left out (24 Dec 2026). Never where the question is about one.
+ */
+function wantsLogo(words) {
+  if (!ASKS_ABOUT.test(words)) return LOGO.test(words) || LOGO_THERE.test(words);
+  const parts = words.split(/[,;:(]|\s[-\u2013\u2014]\s/), at = parts.findIndex((part) => /\blogos?\b/i.test(part));
+  return at > 0 ? !ASKS_ABOUT.test(parts[at]) && (LOGO.test(parts[at]) || LOGO_THERE.test(parts[at])) : TITLED.test(words);
+}
+
 /**
  * What the notes of `source` ask for that no reel can do yet, for its page to say to whoever made it: 'logo', their own logo in it,
  * or null. A picture is read and never shown, so a shop's reel came back with no logo and no word of it, and its owner pressed again,
@@ -394,7 +407,7 @@ const ASKS_ABOUT = /^\W*(?:why|how|what|who|when|where|which|is|are|was|does|do|
  */
 export function cannotDo(source) {
   const asked = (source.notes ?? []).filter((note) => fewWords(note)).flatMap((note) => note.split(/(?<=[.?!])\s+|\n/));
-  return asked.some((words) => LOGO.test(words) && !ASKS_ABOUT.test(words)) ? 'logo' : null;
+  return asked.some(wantsLogo) ? 'logo' : null;
 }
 
 /** True if what a visitor gave is one note and nothing else, to be read in English: all that a kept reel can answer (saved.mjs). */
