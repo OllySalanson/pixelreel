@@ -130,8 +130,6 @@
     if (kept.length) root.dataset.mine = 'yes';
     // and whether there are so many that Your reels has a line to find one by (FIND_FROM, mine.js): there from the first too
     if (kept.length >= 7) root.dataset.many = 'yes';
-    // and whether any was made here, the newest of which is beside the home page's box for somebody signed in (startNewest, mine.js)
-    if (root.dataset.door && kept.some((reel) => reel.key)) root.dataset.newest = 'yes';
     // And whether the reel this page is for (/r/<id>) was made here: its maker has its key, kept,
     // or in the address the page was opened at, which its script keeps (takeKey, mine.js). From
     // the first moment, its page's box asks them more about it, with Make a simpler one and Make

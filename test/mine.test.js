@@ -498,54 +498,26 @@ describe('Your reels, open in two tabs', () => {
     }
   });
 
-  it('puts the newest made here beside the box of somebody signed in, not the one that came to nothing, and the rest under it', async (t) => {
-    const states = new Map([[id(1), 'ready'], [id(2), 'ready'], [id(3), 'failed']]);
-    const page = minePage(['mine-here', 'mine-here-list', 'next-poster', 'next-send', 'next-watch'], { answer: (path) => ({ ok: true, status: 200, json: async () => ({ state: states.get(path.split('/')[2]) }) }) });
-    const settle = async () => { for (let i = 0; i < 20; i++) await new Promise((done) => setImmediate(done)); };
-    t.mock.timers.enable({ apis: ['setTimeout'] });
+  // 24 Dec 2026: a child's film about their own trouble was named, and drawn, on the first screen to whoever opened Pixel Reel next,
+  // on the family's tablet and on a parent's own phone, signed in to the same account
+  it('says on the home page only that there are some, never what one is called or how it looks', async () => {
+    const page = minePage(['make'], { answer: () => ({ ok: true, status: 200, json: async () => ({ state: 'ready', title: 'When someone keeps coming into your room' }) }) });
     try {
-      const { dataset } = globalThis.document.documentElement, list = page.elements.get('mine-here-list'), beside = page.elements.get('next-poster'), send = page.elements.get('next-send'), watch = page.elements.get('next-watch');
-      for (const [n, title, key] of [[1, 'Tea', 'k1'], [2, 'Volcanoes', 'k2'], [3, 'Your reel', 'k3'], [4, 'From a friend', '']]) {
-        if (key) rememberMine(page.stored, { id: id(n), title, key }, Date.now() - 1000 + n); else openedMine(page.stored, { id: id(n), title }, Date.now());
-        states.set(id(4), 'ready');
-      }
-      dataset.account = 'in';
+      const { dataset } = globalThis.document.documentElement, make = page.elements.get('make');
       startMineHere();
-      await settle();
-      assert.deepEqual(page.shown(beside), ['Volcanoes'], 'made here, and there to watch');
-      assert.deepEqual([send.dataset.send, send.dataset.path, send.disabled, watch.disabled], ['Volcanoes', `/r/${id(2)}`, false, false]);
-      assert.equal(dataset.newest, 'yes');
-      assert.ok(!page.shown(list).includes('Volcanoes') && page.shown(list).includes('Tea') && page.shown(list).includes('From a friend'), 'and not twice');
-      // one asked for since, in another tab: nothing to send until it is written, then its link is good, though its voice is still being recorded
-      for (const [n, state, off] of [[5, 'writing', true], [6, 'recording', false]]) {
-        rememberMine(page.stored, { id: id(n), title: 'Tides', key: 'k' });
-        states.set(id(n), state);
-        page.elsewhere(MINE);
-        await settle();
-        assert.deepEqual([page.shown(beside), send.dataset.path, send.disabled, watch.disabled], [['Tides'], `/r/${id(n)}`, off, true], state);
-      }
-      const [poster] = beside.children;
-      states.set(id(6), 'ready');
-      t.mock.timers.tick(5000);
-      await settle();
-      assert.equal(beside.children[0], poster, 'asked for again while it was made, and its picture put in where it stood');
-      dataset.account = 'out';
-      page.tell('pixelreel-account');
-      assert.equal(page.shown(list)[0], 'Tides', 'signed out, back among the rest');
-    } finally {
-      page.put();
-    }
-  });
-
-  it('shows the home page\'s newest, from the first one made in another tab', () => {
-    const page = minePage(['mine-here-list']);
-    try {
-      const list = page.elements.get('mine-here-list');
-      startMineHere();
-      assert.deepEqual([globalThis.document.documentElement.dataset.mine, page.shown(list)], [undefined, []]);
-      rememberMine(page.stored, { id: id(1), title: 'The water cycle', key: 'k1' });
+      assert.equal(dataset.mine, undefined, 'none yet');
+      rememberMine(page.stored, { id: id(1), title: 'When someone keeps coming into your room', key: 'k1' });
       page.elsewhere(MINE);
-      assert.deepEqual([globalThis.document.documentElement.dataset.mine, page.shown(list)], ['yes', ['The water cycle']]);
+      assert.equal(dataset.mine, 'yes', 'made in another tab: the bar has Your reels');
+      for (const account of ['in', 'out']) {
+        dataset.account = account;
+        page.tell('pixelreel-account');
+        for (let i = 0; i < 20; i++) await new Promise((done) => setImmediate(done));
+        assert.deepEqual([page.shown(make), dataset.newest], [[], undefined], `signed ${account}`);
+      }
+      forgetMine(page.stored, id(1));
+      page.elsewhere(MINE);
+      assert.equal(dataset.mine, undefined);
     } finally {
       page.put();
     }
