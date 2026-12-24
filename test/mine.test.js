@@ -89,6 +89,16 @@ describe('your reels, kept on this device', () => {
     } finally { globalThis.fetch = was; }
   });
 
+  it('leaves no number of a deleted one on the device, where each is counted once', async () => {
+    const { firstTime, forgetCounted } = await import('../site/js/count.js'), was = Object.getOwnPropertyDescriptor(globalThis, 'localStorage'), storage = fakeStorage();
+    Object.defineProperty(globalThis, 'localStorage', { value: storage, configurable: true, writable: true });
+    try {
+      assert.deepEqual([firstTime(id(1)), firstTime(id(2)), firstTime(id(1))], [true, true, false]);
+      forgetCounted(id(1));
+      assert.deepEqual(JSON.parse(storage.kept['pixelreel-counted']), [id(2)]);
+    } finally { if (was) Object.defineProperty(globalThis, 'localStorage', was); else delete globalThis.localStorage; }
+  });
+
   it('deletes one on no list from its own page, once whoever made it says yes, and never by two quick taps', async () => {
     // the only Delete was on its card in Your reels, so whoever was frightened had to keep it there to be rid of it (24 Dec 2026)
     const storage = fakeStorage(), done = [], key = (words) => ({ textContent: words, hidden: false, disabled: false, addEventListener(_, heard) { this.press = heard; } });
