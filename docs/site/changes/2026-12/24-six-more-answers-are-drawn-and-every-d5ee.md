@@ -21,6 +21,9 @@
 ## Walked
 
 - **Step**: 5. Watch
-- **Who and where**: NOT YET WALKED
+- **Who and where**: somebody who presses a question on the wall and watches it through: the six, and the two whose money lines were put right, each from
+  Play to its last scene in Chromium at 390 and 1280 wide, one of them in WebKit and one in Firefox too. The wall of 80 at 320, 390, 820, 1280, 1366 x 650
+  and 1920 wide in Chromium, at the biggest letters at 320, 390 and 1280, and in WebKit and Firefox at two widths each.
 - **Before**: a row of small signs a scene, and with the sound off no answer
-- **After**:
+- **After**: 5. Every scene came in its turn, and Again and Ask your own only once the last was over. Every picture on the wall came, with no hole in it and
+  nothing off the side.
