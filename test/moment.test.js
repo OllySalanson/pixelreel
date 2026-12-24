@@ -74,6 +74,24 @@ describe('what kind of moment it is, as Claude says (moment.mjs)', () => {
     assert.doesNotMatch(logged.join('\n'), /tap|brother|worst|hurt|means/);
   });
 
+  it('has the worst of two or three sentences copied out first too, however they are typed, and never of one short line or a letter from an office', async () => {
+    // "he shut the other one in the till" was heard by itself every time, and between two ordinary sentences once in three (24 Dec 2026)
+    const asked = [], momentOf = createMoment({ client: claude({ worst: 'he shut the other one in the till', means: 'he hurt their hand', moment: 'home' }, asked) });
+    const cry = 'I am writing this with one hand because he shut the other one in the till', short = ['The delivery came at nine.', `${cry}.`, 'We have a new coffee machine.'];
+    const many = [short.join(' '), short.join('\n'), short.join('\n\n'), 'My shift is at two. He shut my hand in the till', `the delivery came at nine and ${cry.toLowerCase()} and we have a new coffee machine`];
+    for (const words of many) {
+      assert.equal(await momentOf(words), 'home');
+      assert.ok(momentAsk(words).replace(/\s+/g, ' ').includes(words.split('\n').filter(Boolean).at(1) ?? words), words);
+      assert.match(momentAsk(words), /There is more than one thing in this one, .* So first copy out, as `worst`, /, words);
+      assert.doesNotMatch(momentAsk(words), /written by somebody else\. Say/, 'their own lines are never told to be another\'s');
+    }
+    for (const words of ['he shut my hand in the till', 'why is the sky blue', 'How does a kettle work? Is it the same as a toaster?', 'Dear Mr Shah,\n\nWe are writing to you about the windows in your home, which are due to be looked at in May. My colleague will call to agree a day with you. There is nothing for you to do before then, and nothing to pay.\n\nYours sincerely,\nAnna Bell']) {
+      await momentOf(words);
+      assert.doesNotMatch(momentAsk(words), /`worst`/, words);
+    }
+    assert.deepEqual(asked.map(({ output_config: { format: { schema } } }) => schema.required.length), [...Array(many.length).fill(3), ...Array(4).fill(1)], 'and an answer has room for it just where it is asked for');
+  });
+
   it('lets everybody else in while it reads something long', async () => {
     // a paste as long as the box takes was read in one go, and every other visitor stood still for one and a half to five seconds (24 Dec 2026)
     const asked = [], momentOf = createMoment({ client: claude({ moment: 'everyday' }, asked) });

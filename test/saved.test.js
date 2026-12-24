@@ -463,6 +463,21 @@ describe('the things to try, kept ready', () => {
     const { seconds } = await server.saved.kept(TRY_ONE[0]);
     assert.ok(seconds > 0);
     assert.deepEqual([...await server.saved.lengths('ES')], [[TRY_ONE[0], seconds], [TRY_ONE[2], undefined]]);
+    // a minute on they are read afresh, and nobody waits for it: the front page looked at the store 351 times for nearly every visitor, up to a second before its first word (24 Dec 2026)
+    const { get } = store, { now } = server.saved, last = await server.saved.lengths('ES');
+    let looks = 0;
+    store.get = () => { looks++; return new Promise(() => {}); };   // a store that never answers
+    server.saved.now = () => now() + 90_000;
+    assert.equal(await server.saved.lengths('ES'), last, 'what was last known is said at once');
+    assert.ok(looks > 0, 'while it is read again');
+    Object.assign(store, { get });
+    Object.assign(server.saved, { now });
+    server.saved.offers.clear();
+    // and where nothing is known yet the wall may wait a little for it, and the front page never
+    server.saved.lengths = () => new Promise(() => {});
+    await (await fetch(`${local}/`)).text();
+    const first = await Promise.race(['/', '/examples'].map(async (page) => { await (await fetch(`${local}${page}`)).text(); return page; }));
+    assert.equal(first, '/');
     const lasts = async () => [...(await (await fetch(`${local}/examples`)).text()).matchAll(/data-asked="([^"]+)"[^>]*><img [^>]*><time class="asked-lasts" datetime="PT(\d+)S">/g)].map(([, words, long]) => [words, Number(long)]);
     for (const [known, says] of [[new Map([['Why does popcorn pop?', 41]]), [['Why does popcorn pop?', 41]]], [null, []], [new Map([['Why does popcorn pop?', 43]]), [['Why does popcorn pop?', 43]]]]) {
       server.saved.lengths = () => (known ? Promise.resolve(known) : new Promise(() => {}));
@@ -522,7 +537,7 @@ describe('the things to try, kept ready', () => {
   it('and nothing somebody typed is played with, however ordinary Claude says it is, nor is one about their own trouble in any list', async () => {
     // what Claude says of each, of what was typed and of the reel's own words: nothing for the one it could not be asked about
     const logged = [], told = { 'how do trams work': 'ordinary', 'the scan room went very quiet': 'baby', 'he says it is our game': 'unsure', 'is it cold on the moon': null, 'why do penguins waddle in the snow': 'ordinary' };
-    const { store, reels, server, maker } = service('moments', { general: () => true, log: (line) => logged.push(line), momentOf: async (words, { made = false } = {}) => (made ? 'ordinary' : told[words] ?? null) });
+    const { store, reels, server, maker } = service('moments', { general: () => true, log: (line) => logged.push(line), momentOf: async (words, { made = false, bow = false } = {}) => (bow ? 'yes' : made ? 'ordinary' : told[words] ?? null) });
     const local = await listening(server);
     await maker().build({ only: [TRY_ONE[0], TRY_ONE[1], TRY_ONE[2]] });
     server.saved.offers.clear();
@@ -601,6 +616,31 @@ describe('the things to try, kept ready', () => {
     assert.deepEqual(await sends([...letter(''), 'i cant cope anymore'], 'word'), ['danger', undefined], 'somebody low too, whose card has 999 at its end');
   });
 
+  it('from a paper that nobody speaks in believes the rules only where Claude is not sure that nothing is wrong', async () => {
+    // a clinic's leaflet, a club's policy and a tenancy agreement each had who to ring over the reel, and were kept as somebody's own trouble (24 Dec 2026)
+    let kind = 'everyday';
+    const { reels, server, hold } = service('leaflet', { general: () => false, momentOf: async (words, { made = false } = {}) => (made ? 'ordinary' : kind) }), local = await listening(server);
+    const sends = async (words, how) => {
+      const word = how === 'word'; if (!word) hold.pdf = words;
+      const file = { name: word ? 'paper.docx' : 'paper.pdf', type: word ? DOCX_TYPE : 'application/pdf', data: (word ? docx(words.split('\n').map(para).join('')) : Buffer.from('%PDF-1.7 a paper')).toString('base64') };
+      const { id, key } = await (await tryWith(local, { notes: ['what does this say'], file })).json();
+      await server.written();
+      await reels.idle();
+      return (await (await fetch(`${local}/r/${id}/play.json`, { headers: { 'x-reel-key': key } })).json()).moment;
+    };
+    const round = (line) => `${'Your child comes to the ward at eight. '.repeat(8)}\n${line}\n${'The nurse will show you where to wait. '.repeat(8)}`;
+    const food = 'No food after midnight, and water until six in the morning.', papers = [food, 'If the rent is more than fourteen days late, the landlord may ask a court to end the tenancy.', 'If a child tells you that somebody has hurt or touched them, listen, do not promise to keep it a secret, and write down their words as they said them.'];
+    for (const how of ['word', 'pdf']) {
+      kind = 'everyday';
+      for (const line of papers) assert.equal(await sends(round(line), how), 'everyday', `${how}: ${line}`);
+      for (const mine of ['Can I stay the night? What should my child bring?', 'I have read and understood this.', 'I agree to the terms above.']) assert.equal(await sends(round(`${food}\n${mine}`), how), 'everyday', `${how}: ${mine}`);
+      assert.equal(await sends(round(`${food}\nmy dad hits me`), how), 'child', 'whoever says I, me or my in it is believed, whatever Claude says');
+      for (kind of ['worry', 'unsure', null]) assert.equal(await sends(round(food), how), 'food', `${how}: and where Claude says ${kind} the rule stands`);
+      kind = 'child';
+      for (const cry of ['Dad hits mum every night.', 'Why does my dad hit me?']) assert.equal(await sends(round(cry), how), 'child', 'and so it does where Claude hears it too');
+    }
+  });
+
   it('from a PDF of somebody\'s own page tells its maker what only Claude hears in it, asked once, and of no office\'s letter', async () => {
     // a page of a diary saved as a PDF was read by the rules alone, which hear half of what is only hinted at, and by nobody else but as the film it became (24 Dec 2026)
     const asked = [], { reels, server, hold } = service('pdf-page', { general: () => false, momentOf: async (words, { made = false } = {}) => { if (made) return 'ordinary'; asked.push(words); return /under the tap/.test(words) ? 'child' : 'ordinary'; } }), local = await listening(server);
@@ -613,12 +653,15 @@ describe('the things to try, kept ready', () => {
       const told = await Promise.all([{ 'x-reel-key': key }, {}].map(async (headers) => (await (await fetch(`${local}/r/${id}/play.json`, { headers })).json()).moment));
       return [...told, asked.filter((one) => one === words).length];
     };
-    const cry = 'She holds my little brother under the tap when he is bad.', leaflet = `${'You may be asked to bring your form to the desk, and they will tell you what to do. '.repeat(8)}`;
+    const cry = 'She holds my little brother under the tap when he is bad.', leaflet = `${'You may be asked to bring your form to the desk, and they will tell you what to do. '.repeat(8)}Call us on 01632 960000.`;
+    const goodbye = `${'You were the best of all of it, you and your brother, and you must look after each other. '.repeat(7)}None of it was you. It was what he did to me under the tap.`;
     for (const notes of [[], ['make this into a cartoon']]) {
       assert.deepEqual(await sends(page(cry), notes), ['child', undefined, 1], 'its maker is told, and nobody it is sent to');
       const [told, others, times] = await sends(page(''), notes);
       assert.deepEqual([[undefined, 'ordinary'].includes(told), others, times], [true, undefined, 1]);
       assert.equal((await sends(leaflet, notes))[2], 0, 'a leaflet is nobody\'s own');
+      // a goodbye says you more than I, and what is written of somebody else may say I nowhere: neither was shown to Claude (24 Dec 2026)
+      for (const own of [goodbye, `${'Tues 4th. Rain. Bus late, bins out. Weds 5th. Fog, library shut, soup. '.repeat(8)}Held under the tap again.`, `${'She was in the blue group and her pots were on the shelf. '.repeat(9)}He holds her under the tap when he is cross.`]) assert.deepEqual(await sends(own, notes), ['child', undefined, 1], own.slice(-60));
     }
     assert.equal((await sends(`${page(cry)} My dad hits me.`))[2], 0, 'and nothing is asked where the rules have heard it');
   });
