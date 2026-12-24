@@ -285,15 +285,14 @@ connector (ready-made pictures only) and recorded by Peter with `npm run voices`
 
 | Reel | Where |
 | --- | --- |
-| `pixel-reel` | "Start here", the first poster among the examples under a reel, and a picture on How it works. |
-| `site-how`, `site-how-here` | The pictures of How it works' three steps: `site-how-here` where the service makes reels itself (the first step is asking right here, not adding it to Claude), and the page's own words say the same (`howStepsHtml` in `service/site.mjs`). `site-how` is also "Make a pixel reel about this" on Add to Claude. |
-| `site-how-more` | The rest of How it works, after its steps: "Explain this page as a pixel reel" under its heading plays `site-how` or `site-how-here`, then this, one after the other in the theatre over the page (`howreels` in `service/site.mjs`). Change a part of that page, and change this reel to match. |
-| `site-peter` | Peter's hello on How it works ("Hear Peter say hello"). |
+| `pixel-reel` | "Start here", the first poster among the examples under a reel. |
+| `site-house` | How it works as a reel ("Explain this page as a pixel reel"): the same letter, down through the same rooms. Its places and most of its things are drawn by `npm run house-art`, from the page's own rooms. Change what a room says, and change its scene to match. |
+| `site-how` | "Make a pixel reel about this" on Add to Claude, and that page's pictures. |
+| `site-peter` | Peter's hello, among the voices in the recording room of How it works and beside the box. |
 | `site-phone` | "Make a pixel reel about this" on the phone page. |
-| `site-open` | The picture for "It is all open" on How it works, and the code typing out beside it. |
 | `voice-anna`, `voice-vera`, `voice-stuart`, `voice-charles`, `voice-paul` | Each narrator's hello, one line in their own voice, for "Hear Anna" and the rest ([Who reads](#who-reads)). |
 | `site-privacy`, `site-terms` | "Make a pixel reel about this" on the privacy and terms pages. A plain page gets the button by naming a reel in the comment at its top (`reel: site-privacy`). |
-| `gas-meter`, `pension-letter`, `volcano`, `cup-of-tea`, `offside-rule`, `blue-sky` | The examples. `pension-letter` is also the reel to watch first under the box on the home page (`FIRST_EXAMPLE` in `service/site.mjs`), and plays beside the letter in "Same letter, two ways" on How it works. |
+| `gas-meter`, `pension-letter`, `volcano`, `cup-of-tea`, `offside-rule`, `blue-sky` | The examples. `pension-letter` is also the reel to watch first under the box on the home page (`FIRST_EXAMPLE` in `service/site.mjs`), and is what comes out in the cinema on How it works, whose letter goes in at the top. |
 | `dracula-letter` | The letter beside the box on the home page, as a reel: Watch it, once Reelie has eaten it (`service/letter.mjs`). It says what that letter says and no more; its bridge is the picture from the letter's own film. |
 | `electric-wire`, `time-slows-down` | Hard questions, each with the one picture that answers it. They have a page of their own (`/watch/electric-wire`) and a poster among the examples on the other reels' pages, and none on the home page (`HARD` in `service/site.mjs`). |
 
@@ -9186,3 +9185,23 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | A question asked out loud in Firefox: before, then now |
 | --- |
 | ![Two pictures of the front page on a laptop. Before: the box has a red edge and says Listening, with nothing written in it. Now: Why is my tomato plant yellow stands in the box in large letters](log/v446-heard-in-firefox.jpg) |
+
+### Version 447
+
+- **How it works is a building.** It was three steps in three cards, four ideas with an icon each, and then fourteen questions folded shut: right, and like every
+  other page of its kind. Now a letter goes in at the roof and a cartoon comes out at the front door, and each room on the way down answers one thing people
+  ask: what it costs, who writes it, whether it can be wrong. A lift in the shaft follows you down, and takes you back up (`site/css/house.css`).
+- **Every answer is on the board before any of it is read.** Eight questions, each with its answer in a few words beside it: "Can it get things wrong? Yes."
+  Any of them goes to its room.
+- **Chosen eight to none**, by eight fresh readers with a job to do, over the page as it was and a plain list of straight answers, shown in different orders. The
+  eight before them split five to three between the building and the plain answers, so the answers went on the building's roof. How hard it was to find
+  things out went from 4 of 5 to 1.25. What they still stumbled on is mended: the letter says it is made up, the free ones say how many,
+  the companies say what each does, and what to cover on a letter from the bank is said beside them.
+- **It says who sees a letter by name**, as the privacy page does, and is held to it by a test (`houseSays` in `service/site.mjs`), whichever companies a service uses.
+- **The rooms are drawn from the picture bank by a program** (`npm run house-art`), a few thousand bytes each. The page's reel goes down the same rooms, with the
+  same drawings (`reels/site-house`), so it is one place whether it is read or watched. Below the ground are carrots, a boot and a dinosaur.
+- It is whole on paper, at night, in high contrast, with no scripts, and with the biggest letters on the smallest phone, where the arrows on the board give their room to the words.
+
+| How it works on a laptop and a phone: before, then now, further down it |
+| --- |
+| ![Three rows of two laptops beside two phones. Before: Three steps, One of them is pressing play, over three cards, then a cat on a hill beside four small icons with a line each. Now: In goes a letter, Out comes a cartoon, on a blue sky, with a pigeon carrying an envelope, a letter going into a red roof, and a dark board of eight questions with their answers in gold. Under it are the rooms of a building with a lift beside them: towers of paper round a small robot, a blackboard where 2 + 2 = 5 is crossed out beside an owl, a cupboard with a penguin, a snail and a top hat, a recording room with an ON AIR sign, a cinema with the reel to play in it, a postbox and a red van in the street, and a safe by candlelight](log/v447-how-it-works-is-a-building.jpg) |

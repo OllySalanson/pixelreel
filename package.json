@@ -23,6 +23,7 @@
     "answers": "node scripts/answers.mjs",
     "extension": "node scripts/extension.mjs",
     "site-art": "node scripts/site-art.mjs",
+    "house-art": "node scripts/house-art.mjs",
     "video": "node scripts/video.mjs",
     "film": "node scripts/film.mjs",
     "test": "node --test --test-concurrency=2 \"test/*.test.js\"",

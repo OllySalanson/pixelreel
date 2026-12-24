@@ -517,11 +517,10 @@ each step changing nothing a visitor sees until the last:
    `pixelreel-door-secret`, 48 random letters that sign the cookies and seal the sign-in
    links (`openssl rand -base64 36 | tr -d '\n' > <file>`), each with `roles/secretmanager.secretAccessor` for the
    service's account.
-6. **The privacy page's reel**: the pages and reels that said there are no accounts, or nothing to sign up for, say
+6. **The privacy page's reel**: the pages and the reel that said there are no accounts, or nothing to sign up for, say
    otherwise while the door is on, as the door chooses (`doorWords` and `doorReel` in `service/site.mjs`: How it works,
-   Add to your phone, the press kit, and `reels/site-privacy-door`, `site-how-here-door`, `site-how-more-door`, played
-   instead of their reels). The privacy reel's copy tells who you are in the privacy page's own words (`privacyDoor`).
-   Nothing is left to do here.
+   Add to your phone, the press kit, and `reels/site-privacy-door`, played instead of its reel). The privacy reel's copy
+   tells who you are in the privacy page's own words (`privacyDoor`). Nothing is left to do here.
 7. **Switch it on**, with the amounts decided:
 
    ```sh

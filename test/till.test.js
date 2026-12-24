@@ -845,7 +845,7 @@ describe('the pages, with the till off and on', () => {
       if (!['you', 'plans'].includes(name)) assert.deepEqual(foot(page(name, off)), foot(page(name, null)), name);
     }
     assert.deepEqual(foot(page('plans', on)).filter(([, , more]) => more.includes('aria-current')).map(([, href]) => href), ['/plans']);
-    assert.match(page('how', on), /in one press\. <a href="\/plans">See the prices<\/a><\/p>/);
+    assert.match(page('how', on), /a month\. <a href="\/plans">See the prices<\/a><\/p>/);
     assert.doesNotMatch(page('how', off), /\/plans/);
   });
 
@@ -918,7 +918,7 @@ describe('the pages, with the till off and on', () => {
     assert.equal(tillFile('/reels/pixel-reel/reel.json'), '/reels/pixel-reel-till/reel.json');
     assert.equal(tillFile('/reels/volcano/reel.json'), '/reels/volcano/reel.json');
     const read = (one) => JSON.parse(readFileSync(new URL(`../reels/${one}/reel.json`, import.meta.url), 'utf8'));
-    for (const [name, copy] of [['site-how-more', 'site-how-more-till'], ['site-how-more-door', 'site-how-more-till'], ['site-terms', 'site-terms-till']]) {
+    for (const [name, copy] of [['site-terms', 'site-terms-till']]) {
       const changed = read(copy).scenes.filter((scene, i) => JSON.stringify(scene) !== JSON.stringify(read(name).scenes[i]));
       assert.ok(changed.length >= 1 && changed.length <= 3, `${name}: ${changed.length} scenes differ`);
       assert.doesNotMatch(JSON.stringify(read(copy)), /It's free(?! to try)|stays free/, copy);
