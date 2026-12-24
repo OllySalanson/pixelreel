@@ -91,6 +91,11 @@ const listed = (name, all) => (process.env[name] === undefined ? all : process.e
 
 /** The examples it can hand back, and words that pick each one. */
 const EXAMPLES = [
+  ['how-do-banks-make-money-from-savings', /How do banks make money from savings\?/i],
+  ['what-actually-is-the-cloud', /What actually is the cloud\?/i],
+  ['how-does-a-small-debt-grow-so-big', /How does a small debt grow so big\?/i],
+  ['how-does-insurance-make-any-money', /How does insurance make any money\?/i],
+  ['how-does-a-phone-charge-with-no-wire', /How does a phone charge with no wire\?/i],
   ['first-morning', /first morning|new staff|cafe/i],   // the stand's own (scripts/stand/), for changing a line of a reel: it has a few of its lines changed, read by Peter too
   ['gas-meter', /gas|meter|bill|energy|read/i],
   ['volcano', /volcano|erupt|lava|mountain|earth/i],
@@ -221,7 +226,7 @@ async function checkLine(_raw, { scene }) {
 
 /** Which example a written reel came from, by its first line. */
 async function whichExample(reel) {
-  for (const [name] of EXAMPLES) if ((await read(name, 'reel.json')).scenes[0].say === reel.scenes[0].say) return name;
+  for (const [name] of EXAMPLES) if ((await read(name, 'reel.json')).scenes.some((s) => reel.scenes.some((r) => r.say === s.say))) return name;
   throw new Error('not one of the examples');
 }
 
