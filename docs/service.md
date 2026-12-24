@@ -2529,7 +2529,7 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
    `PIXELREEL_REELS_PLAN_<NAME>` for any other plan, as the account's record carries its plan. Unset, as live is, there is
    no allowance of its own, and the hour's and the day's limits that were there before still hold
    ([Limits](#limits)). Without an account a reel is counted on the device (a cookie listing the day's or month's reels,
-   from which one that failed through no doing of theirs drops out) and on the internet connection for that UTC day only
+   from which one that failed through no doing of theirs drops out, one whose voice could not be recorded among them) and on the internet connection for that UTC day only
    (an IPv4 address or an IPv6 /64), `PIXELREEL_REELS_PER_CONNECTION` of them (40: a class and a few more, as a school shares
    one address, and so do thousands on one phone network; 5 until 24 Dec 2026, when the sixth of them was asked to sign in at their first press). Past either, somebody without an account is asked
    to sign in, never turned away. The hour's limit is not theirs too, as these hold them, but for the browser's button, which has no robot check. A signed-in visitor's hour is counted for their account, not their connection, and a

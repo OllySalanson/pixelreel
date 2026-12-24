@@ -541,6 +541,7 @@ export class Reels {
     // ready, has failed or is deleted: the front door's money counts them (money.mjs), where it is on. `booked(entry)` is told of each reel
     // made, as its line in the day book has it, and `failed(why, status)` of each that failed ('voice' or 'writing'), for the site's owner (owner.mjs)
     Object.assign(this, { store, record, video, picture, now, maxQueue, languages, narrators, usual: narrators.includes(usual) ? usual : 'peter', pictures, critic, facts, lines, bank, drawer, swapper, matcher, picker, wait, videoAfterVoice, answers, momentOf, atOnce: { ...AT_ONCE, ...atOnce }, playful, spend, ended, booked, failed, log, during });
+    this.giveBack = async () => false;   // gives back what a reel was counted against (`counted`, begin()): true once it is. The front door's, where there is one (createService)
     this.wanted = wanted ?? wantedList(store, { now, log });
     this.private = new Set();   // those about somebody's own trouble, of which nothing is said in any list: hushed(), noted()
     this.judged = new Map();   // and those asked about as they were watched, each with its asking: judgeLate()
@@ -804,7 +805,7 @@ export class Reels {
    * `as` is what pressed() gave for the press it is made for: its id, and its key.
    * `sameMaker`: whoever asked for it holds the key of the reel it `follows`, or is made `again` from, so what was typed for that one is theirs (chain()).
    */
-  async begin(title, { as = null, owned = false, follows = null, sameMaker = false, again = null, notes = null, quiet = false, from = null, made = null, language = null, narrator = null, beside = null, cannot = null, own = null } = {}) {
+  async begin(title, { as = null, owned = false, follows = null, sameMaker = false, again = null, notes = null, quiet = false, from = null, made = null, language = null, narrator = null, beside = null, cannot = null, own = null, counted = null } = {}) {
     const reader = this.reader(narrator, language), first = own?.first === true;
     if (!beside) this.mayWait(reader, first);
     const status = this.blank(title, 'writing', as?.id);
@@ -815,6 +816,8 @@ export class Reels {
     if (made) status.made = madeOf(made);
     // what it is made from (fromOf in writer.mjs: a question, a page, a document...), for its end to say once it is written
     if (from) status.from = from;
+    // what it was counted against (Door.countedOf), for whichever copy finds that it cannot be heard: never sent to a page, and gone once it plays
+    if (counted) status.counted = counted;
     // a question about somebody's health, money, rights or safety: what about, for its maker's page to say who to ring (helpOf in official.mjs)
     const help = again ? (await this.status(again))?.[sameMaker ? 'help' : 'reads'] : from?.what === 'question' && notes ? helpAsked(notes.at(-1)) : null;
     if (help) status.help = help;
@@ -1979,6 +1982,7 @@ export class Reels {
       const bytes = await this.store.get(`reels/${id}/status.json`);
       if (!bytes) return null;
       const status = { ...JSON.parse(bytes), ...changes };
+      if (changes.state === 'ready' || changes.state === 'failed') delete status.counted;   // it is theirs to keep, or given back
       await this.save(status);
       if (changes.state === 'ready' || changes.state === 'failed') this.ended(id);
       if (changes.state === 'failed') this.failed(changes.error === VOICE_FAILED.error ? 'voice' : 'writing', status);
@@ -2247,6 +2251,19 @@ export class Reels {
   }
 
   /**
+   * Says reel `id` cannot be heard, as its voice could not be recorded. That was no doing of its maker's, so what it was
+   * counted against (begin()) is given back first: a member lost one of the ten they had paid for, a free account one of its
+   * two, and a visitor told to try again was asked to sign in (bug hunt, 24 Dec 2026). It is taken out of the status before it
+   * is given back, so that it is given back once, whatever goes wrong after.
+   */
+  async unheard(id) {
+    const { counted = null, givenBack = false } = (await this.status(id)) ?? {};
+    let back = givenBack;
+    if (counted && (await this.update(id, { counted: undefined, givenBack: true }))) back = await this.giveBack(counted);
+    await this.update(id, { ...VOICE_FAILED, givenBack: back || undefined });
+  }
+
+  /**
    * Does a job, and if anything goes wrong outside the recording or the video itself (the store failing as the job
    * begins, say), says the reel or its video failed: the job is gone from the queue, so a reel left waiting would
    * wait for ever, and its page with it.
@@ -2257,7 +2274,7 @@ export class Reels {
     } catch (err) {
       this.log(`job ${job.kind} ${job.id} failed: ${err.stack ?? err}`);
       const status = await this.status(job.id);
-      if (job.kind === 'voice' && ['queued', 'recording'].includes(status?.state)) await this.update(job.id, VOICE_FAILED);
+      if (job.kind === 'voice' && ['queued', 'recording'].includes(status?.state)) await this.unheard(job.id);
       else if (job.kind === 'video' && ['queued', 'making'].includes(status?.video)) await this.update(job.id, VIDEO_FAILED);
     }
   }
@@ -2457,7 +2474,7 @@ export class Reels {
         } catch (err) {
           if (this.removed.has(id)) return;   // deleted under it: there is nothing left to say failed
           this.log(`${id}: recording failed: ${err.stack ?? err}`);
-          await this.update(id, VOICE_FAILED);
+          await this.unheard(id);
           if (!status.reread) this.sayChecks(id, { voice: false });
         }
       } else {

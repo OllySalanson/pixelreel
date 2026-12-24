@@ -949,7 +949,12 @@ export function startWatching() {
     if (play.state === 'failed' || play.state === 'gone') {
       sayAbove(true);
       if (stage) tab(play.state === 'failed' ? 'Not made: ' : '');
-      nothingToPlay(play.state === 'gone' ? 'THIS REEL HAS GONE' : 'NO REEL THIS TIME', play.state === 'gone' ? 'This reel has gone: whoever made it has deleted it.' : failedSays(play.error, { paused: play.paused === true, kept: back.length > 0 }));
+      nothingToPlay(play.state === 'gone' ? 'THIS REEL HAS GONE' : 'NO REEL THIS TIME', play.state === 'gone' ? 'This reel has gone: whoever made it has deleted it.' : failedSays(play.error, { paused: play.paused === true, kept: back.length > 0, givenBack: play.givenBack === true }));
+      if (play.givenBack) {   // so they have one more than this page was drawn with, and nobody without an account is asked to join for it
+        keepLast({ last: null });
+        delete document.documentElement.dataset.last;
+        startDoor()?.now({ fresh: true });
+      }
       if (play.state === 'failed') {
         // no reel could be made for anyone just then (no credit left): something else would fail too. Where a reel kept
         // ready is about what was asked, it is named, to play here and now (playInstead); where none is, the page says the
