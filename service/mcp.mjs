@@ -92,10 +92,23 @@ function exampleReel(name) {
   return JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8'));
 }
 
+/**
+ * `raw`, a reel sent to be made, with the pictures it names that only the website's own examples have: one begun from an example
+ * (get_reel gives its scenes) names them all, and what the bank has the bank hands over (Reels.pictured). Without this the rest
+ * were plain cards with a name on them: a volcano cut open, two twins and their ships (24 Dec 2026).
+ */
+async function withExamples(raw, bank) {
+  const named = new Set(JSON.stringify(Array.isArray(raw?.scenes) ? raw.scenes : []).match(/(?<="(?:is|what|on|place)":")[a-z0-9-]+(?=")/g)), lacked = {};
+  for (const [name, drawn] of Object.entries(Object.assign({}, ...WATCH.map((example) => exampleReel(example).drawings)))) {
+    if (named.has(name) && !(await bank?.find(name)) && !bank?.findPlace(name)) lacked[name] = drawn;
+  }
+  return Object.keys(lacked).length ? { ...raw, drawings: { ...lacked, ...raw.drawings } } : raw;
+}
+
 /** A kept reel as make_reel takes it: without the timings the service gave its pictures, or the pictures it handed it. */
 function asWritten(given) {
   const raw = { ...given };
-  delete raw.drawings;   // nor the pictures the service handed it: its stages name them, and they are handed over again (Reels.pictured)
+  delete raw.drawings;   // nor the pictures the service handed it: its stages name them, and they are handed over again (Reels.pictured, withExamples)
   return {
     ...raw,
     scenes: raw.scenes.map((scene) => {
@@ -679,7 +692,7 @@ export function createMcpServer({ reels, baseUrl, client = 'local', limits = nul
           if (pictures !== 'cards') { delete reel.wishes; delete reel.topic; }
           const word = (value) => (typeof value === 'string' ? value : null);
           const from = word(improves) && reelId(improves), who = word(narrator)?.trim().toLowerCase();
-          const made = await reels.create(reel.format === undefined ? { format: REEL_FORMAT, ...reel } : reel,
+          const made = await reels.create(await withExamples(reel.format === undefined ? { format: REEL_FORMAT, ...reel } : reel, reels.bank),
             { improves: from, language: typeof language === 'string' ? languageNamed(language) : null, narrator: who, wishes, topic: word(topic), owned: true });
           if (held) money.bind(held.ticket, made.id);
           // whatever was asked and is not so, said as it is made: nobody looks for what they were never told is missing
