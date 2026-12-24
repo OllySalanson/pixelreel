@@ -2370,7 +2370,7 @@ export class Reels {
         try {
           const out = join(dir, 'video.mp4');
           try {
-            await this.video(dir, out, onPart, { language: status.language ?? null, wound: await this.playful(this, id, status), ...(status.end ? { end: status.end } : {}) });
+            await this.video(dir, out, onPart, { language: status.language ?? null, ...(await this.playful(this, id, status) ? { wound: true } : {}), ...(status.end ? { end: status.end } : {}) });
           } finally {
             await progress;
           }

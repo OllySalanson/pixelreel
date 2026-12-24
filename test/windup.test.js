@@ -141,10 +141,10 @@ describe('at the end of its video', () => {
     return { id, how };
   }
   it('is wound up only where the service says the reel may be played with, as on its page', async () => {
-    assert.deepEqual((await told('nobody-says')).how.map(({ wound: is }) => is), [false]);
+    assert.deepEqual((await told('nobody-says')).how.map((said) => 'wound' in said), [false]);
     let asked = null;
     const { id, how } = await told('ours', async (_reels, one, status) => { asked = [one, status.title]; return true; });
     assert.deepEqual([how.map(({ wound: is }) => is), asked], [[true], [id, 'Tea']]);
-    assert.deepEqual((await told('theirs', async () => false)).how.map(({ wound: is }) => is), [false]);
+    assert.deepEqual((await told('theirs', async () => false)).how.map((said) => 'wound' in said), [false]);
   });
 });
