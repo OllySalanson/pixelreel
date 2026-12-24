@@ -8978,3 +8978,16 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | One scene of each of the four: before, then now |
 | --- |
 | ![Four pairs of pictures. Before: a saucepan beside a dial, a blue figure under a floating brain, a firefly between a flask and two red balls, and one blue car with a question mark. Now: a kernel of corn cut open and packed with steam over a flame, somebody walking a worn path with a tune going round in their head, two blue balls joined to a ring of orange ones in a bright glow, and a queue of braking cars while the yellow one that started it goes over the hill.](log/v435-drawn-answers.jpg) |
+
+### Version 436
+
+- **Nine more of the questions kept ready have drawn answers**: toothpaste and orange juice, noise-cancelling, printing money, shaken cola, tickling
+  yourself, spiders and their webs, bananas, soap, and the torn QR code. Each scene is one big picture that shows its answer. "Why don't spiders stick to
+  their own webs?" showed a web, a square called "Glue" and a spider, side by side. It shows the spider's foot coming down between the drops.
+- Each was tried blind against the one before, eight readings of each, as in version 435 (a test of our own, not a survey of visitors). All eight went to
+  the drawn one, on both questions, for all nine.
+- Not put in: the stars. It did as well, but its main scene shows starlight as one thin beam that misses your eye, and starlight falls everywhere at once.
+
+| One scene of six of the nine: before, then now |
+| --- |
+| ![Six pairs of pictures. Before, each is a few small things standing in a row in a room or a field with their names under them. Now: a red wave of noise meeting a blue one and going flat beside an ear, gas drifting from bananas over an apple, a tomato and an avocado, a ball of grease with soap stuck in it all round, foam bursting from a can cut open to show the bubbles, a phone filling in the torn corner of a QR code, and a spider's feet on a thread between the drops of glue.](log/v436-nine-drawn-answers.jpg) |
