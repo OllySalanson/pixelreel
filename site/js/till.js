@@ -70,7 +70,8 @@ export const OWN_FACTS = ['Your own name and logo at the end of your reels.', 'W
 
 /**
  * What a press of Pay for `plan` will do, before it is pressed: `pay` is what they pay already, if anything. What they get
- * (`title`), what is taken on each of the first two days (`days`, { on, price, gets }), and the rest a line each (`lines`).
+ * (`title`), what is taken on each of the first two days (`days`, { on, price, gets }), the rest a line each (`lines`), read
+ * straight after "Stop any time, in one press.", and, under Pay, where the card is given (`by`, '' where it is not given again).
  * `today` is the sum taken today from somebody moving up, once it is known (Till.sum).
  */
 export function payingSays(plan, pay = null, { now = Date.now(), zone = pay?.zone, today = null } = {}) {
@@ -82,11 +83,11 @@ export function payingSays(plan, pay = null, { now = Date.now(), zone = pay?.zon
       { on: daySays(monthOn(now), zone), price: plan.price, gets: `${plan.reels} more` }
     ],
     lines: [
+      `It is ${plan.price} a month until you do, and you keep the month you paid for.`,
       ...(plan.own ? OWN_FACTS : []),
-      `Then ${plan.price} each month for ${plan.name}, until you stop. One press stops it, and you keep the month you paid for.`,
-      'Changed your mind? Email us in the first 14 days and you get it all back.',
-      ...(pay ? [] : ['You pay on the next page, with Stripe. We never see your whole card number.'])   // moving up is paid there and then: its tick says from which card (sureSays)
-    ]
+      'Changed your mind? Email us in the first 14 days and you get it all back.'
+    ],
+    by: pay ? '' : 'You pay on the next page, with Stripe. We never see your whole card number.'   // moving up is paid there and then: its tick says from which card (sureSays)
   };
 }
 
@@ -95,7 +96,7 @@ export function payingSays(plan, pay = null, { now = Date.now(), zone = pay?.zon
  * month's price, and `card` the last four numbers of the card it is taken from, which may not be known (Till.sum).
  */
 export const sureSays = (plan, { today = null, card = null } = {}) => [
-  today && today !== plan.price ? `Yes, move me to ${plan.name}: ${today} today, then ${plan.price} a month` : `Yes, move me to ${plan.name}, ${plan.price} a month`,
+  today && today !== plan.price ? `Yes, move me up: ${today} today, then ${plan.price} a month` : `Yes, move me up, ${plan.price} a month`,
   card ? `From your card ending ${card}` : 'From the card you pay with now'
 ];
 
@@ -354,10 +355,11 @@ export function startPlans(door) {
 
   /** Writes the step before paying for `plan`: with what is taken `today`, once that is known. */
   const paintStep = (plan, today = null) => {
-    const { title, days, lines } = payingSays(plan, paysNow(), { today }), a = (tag, textContent) => Object.assign(document.createElement(tag), { textContent });
+    const { title, days, lines, by } = payingSays(plan, paysNow(), { today }), a = (tag, textContent) => Object.assign(document.createElement(tag), { textContent });
     $('till-title').textContent = title;
     $('till-days').replaceChildren(...leaves(days.map(({ on, price, gets }) => ({ on, big: price, small: gets }))));
     $('till-facts').replaceChildren(...lines.map((line) => a('p', line)));
+    $('till-by').textContent = by;
   };
 
   /** Shows the step before paying for `plan`, or, for none, the plans again. */
