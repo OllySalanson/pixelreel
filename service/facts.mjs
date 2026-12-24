@@ -175,12 +175,14 @@ The source is somebody's own words, for other people to be told: a notice, an of
 const SENT_THERE = `
 
 The source is a letter, a notice or a form that somebody was sent, and whoever watches will act on the reel in place of reading it. So in this reel two things more are wrong. One is a line that is surer than the source ("goes up" or "will" where it says "may", "can" or "could", "must" where it says "should"), or that has lost the "if", "unless", "only" or "up to" it hangs on. The other is something left out: something in the source that the reel says nowhere, in no line and no caption, and that they would be hurt by not knowing:
-- a day or a number of days they have to act by, or what it is counted from;
-- an amount they may have to pay, a lower one and when it ends, a higher one and when it comes;
-- who can ignore it, or need not pay or do it;
-- help for somebody who cannot pay or cannot come;
+- a day or a number of days they have to act by, what it is counted from, or that it has to have arrived by then, and how long the bank or the post takes;
+- an amount they may have to pay, with what is added to it, a lower one and when it ends, a higher one and when it comes;
+- who can ignore it, need not pay or do it, or answers it another way;
+- help for somebody who cannot pay or cannot come, who needs an interpreter, large print or help with the form, or who gets worse or cannot wait: who gives it, how to get it, and how soon to ask;
 - a right to question it, challenge it, refuse, appeal or be heard, and what paying does to it;
-- what happens if they do nothing.
+- where each form or payment goes, what they must turn up to, and what spoils it (not signed, cash in the post);
+- what happens if they do nothing, the worst of it too.
+One that is only named ("the letter also covers urgent care") is left out all the same, as nobody could act on it. Look for these in the source first, one at a time, and only then in the reel.
 Give such a one the kind "missing", the scene it belongs in, nothing in "claim", and in "truth" what the source says. To mend it, add to that scene's line the fewest plain words that say it, as surely as the source does, and keep the rest of the line word for word. Nothing else that is left out is wrong: not ways to pay, opening hours, how a form is filled in, data protection or which law it is under. A line that reads out a phone number, a web address, an email, a postal address or a reference number is wrong too: say in its place that it is on the screen, and put it in that scene's caption. Give one entry a scene, with all that is mended in it.`;
 
 /** What both looks are told as well, for whose words the source is, or nothing. */
