@@ -1829,7 +1829,7 @@ html[data-paper="night"] .mynotes { --box: var(--navy); --box-ink: var(--cream);
 @container (min-width: 16.51rem) {
   .mynotes-try-one[data-x] { gap: 0.5rem; padding-block: 0; padding-inline-start: calc(var(--u) * 1.5); }
   .mynotes-try-one[data-x]::before { min-inline-size: 60px; min-block-size: 52px; }
-  .mynotes-try-one[data-x]:not([aria-pressed='true'])::before { align-self: center; -webkit-mask: none; mask: none; image-rendering: pixelated;
+  .mynotes-try-one[data-x]:not([aria-pressed='true'])::before { align-self: center; --cut: none; -webkit-mask: var(--cut); mask: var(--cut); image-rendering: pixelated;
     background: url("/site/art/tries.png") calc(var(--x, 0) * -60px) calc(var(--y, 0) * -52px) / 600px auto no-repeat; }
   html[data-paper="night"] .mynotes-try-one[data-x] { padding-inline-start: calc(var(--u) / 2); }
   html[data-paper="night"] .mynotes-try-one[data-x]:not([aria-pressed='true'])::before { background-color: #a9c3dd; }   /* their dark outlines need a lighter ground than a night's key */
@@ -2709,6 +2709,7 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
   .menu-list > a, .menu-list > button, .pick span, .voice-pick > span, .voicing-who, .mynotes-try-one, .place-list button, .place-find input, .account-field { border: 2px solid ButtonText; }
   .place-list button[aria-pressed="true"] { forced-color-adjust: none; color: HighlightText; background: Highlight; border-color: Highlight; }
   .mynotes-try .mynotes-try-one::before { forced-color-adjust: none; background: ButtonText; }   /* its arrow and tick: a forced background put out both */
+  .mynotes-try .mynotes-try-one[data-x]:not([aria-pressed='true'])::before { background-color: #a9c3dd; }   /* a picture stays a picture, on the ground it has at night */
   .reel-keys button:disabled, .reel-keys button[aria-disabled="true"], .reel-full:disabled { color: GrayText; border-color: GrayText; }
   .pick input:checked + span, .voice-pick input:checked + span, .voicing-one input:checked + span { forced-color-adjust: none; color: HighlightText; background: Highlight; border-color: Highlight; }
   .reel-seek { border: 1px solid CanvasText; }
