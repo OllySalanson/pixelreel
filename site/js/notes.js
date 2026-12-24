@@ -19,7 +19,7 @@ import { saidAs, saidIn, sayIn } from './says.js';
 import { deviceStorage, tabStorage } from './stored.js';
 import { keepWords, onForgotten, SIGN_IN_KEEP_MS, TAB_WORDS_AT, WANTED, wordsAt } from './unsent.js';
 import { callsNow } from './official.js';
-import { emergencyIn, goesAway, troubleIn } from './trouble.js';
+import { emergencyIn, goesAway, KINDS as TROUBLES, troubleIn } from './trouble.js';
 import { sayTrouble } from './trouble-lines.js';
 import { noteUrgent, sayUrgent } from './urgent.js';
 import { readerHere, readNarrator } from './voice.js';
@@ -250,16 +250,26 @@ export const askedHere = (tab, id) => wordsAt(tab, askedKey(id)).length > 0;
  * Reel `id` was stopped while it was written (Stop, on its page): what it was asked with goes back in the home page's box,
  * as settleAsked puts back one that could not be made, but with nothing said of it there: Stop was pressed to get back to
  * writing it, so the words are simply where they were (usability test N1, 12 Dec 2026, Maureen). Only whether it counted is said,
- * once (stoppedSays): `stopped`, what the service said of that, is kept in this tab until then.
+ * once (stoppedSays): `stopped`, what the service said of that, is kept in this tab until then. So is which of who to ring stood
+ * over the reel (`ring`, as the box marks it: `own-` and one of KINDS, or an emergency's own), and never a word of why.
  */
-export function stopAsked(tab, id, stopped = null) {
+export function stopAsked(tab, id, stopped = null, ring = null) {
   settleAsked(tab, id, false);
   cameBack(tab);
   if (stopped) try { tab?.setItem(STOPPED, JSON.stringify(stopped)); } catch { /* the box says nothing of it */ }
+  if (ring) try { tab?.setItem(STOPPED_RING, ring); } catch { /* its page said it */ }
+  noteUrgent(tab, id, null);   // that was for the reel's own page, which has gone
 }
 
 /** Where a tab keeps what stopAsked was told, for the box it goes to. */
-const STOPPED = 'pixelreel-stopped';
+const STOPPED = 'pixelreel-stopped', STOPPED_RING = 'pixelreel-stopped-ring';
+
+/** Who to ring stood over a reel that was stopped, and which: once, for the box it left somebody at, which has none of their words to say it by (24 Dec 2026: a child pressed Stop and was left on the front page with an empty box and nobody to ring). Or null. */
+export function stoppedRing(tab) {
+  let ring = null;
+  try { ring = tab?.getItem(STOPPED_RING) ?? null; tab?.removeItem(STOPPED_RING); } catch { /* nothing kept */ }
+  return ring && (callsNow(ring) || TROUBLES.includes(ring.replace(/^own-/, ''))) ? ring : null;
+}
 
 /** What the box says once a reel was stopped before it was written, once, or '' for nothing: `back` if it did not count, or that it did, past the `most` a day that do not, and how many reels are `left`. */
 export function stoppedSays(tab) {
@@ -835,14 +845,16 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // (urgent.js). As somebody types it waits until they stop, or "my chest" would be told 999 on its way to "my chest of drawers".
   // What the rules are not sure of is said gently, and only once no reel can be made (`unmade`), as a reel's writer judges it better
   const urgent = document.getElementById('mynotes-urgent');
+  let stoodOver = first ? stoppedRing(tab) : null;
   let unmade = false, looking = null, told = null, pressedOver = null;   // `pressedOver`: the words turned away once with the line up
   function lookNow() {
     clearTimeout(looking);
     looking = null;
     const kind = emergencyIn(box.value), own = callsNow(kind) ? null : troubleIn(box.value);   // or it is their own trouble, and there is somebody to ring (trouble.js)
     told = own ? `own-${own}` : kind === 'unsure' && !unmade && !paused ? null : kind;
-    if (own) sayTrouble(urgent, own, currentPlace(storage));
-    else sayUrgent(urgent, told, currentPlace(storage));
+    const stands = told ?? stoodOver;   // or who to ring stood over the reel they have just stopped: it stays over this page, whatever is typed next
+    if (stands?.startsWith('own-')) sayTrouble(urgent, stands.slice(4), currentPlace(storage));
+    else sayUrgent(urgent, stands, currentPlace(storage));
     urgent?.ownerDocument?.documentElement.toggleAttribute('data-ring', !urgent.hidden);   // and while it stands nothing on the page plays: the letter, its jokes and who eats it (letter.css, scenery.js), or a reel's faces (watch.js)
     keep();   // or keeps nothing of it, now that who to ring shows
     return own ? told : kind;
@@ -1687,6 +1699,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // left with who to ring over it, the box is emptied too: the browser may keep the page whole, and show it as it was to whoever presses Back
   addEventListener('pagehide', () => {
     if (!unkept()) return;
+    stoodOver = null;   // nor is who to ring there for whoever presses Back
     ({ link, words: box.value } = keptAs([], { first }));
     aside = clipped = null;
     says.textContent = '';

@@ -1571,6 +1571,34 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     } finally { page.put(); }
   });
 
+  it('has who to ring over the empty box of whoever stopped a reel that had it, for that page alone, and never a word of theirs', async () => {
+    // a child pressed Stop and was left on the front page with an empty box and nobody to ring (24 Dec 2026)
+    const { startNotes, stoppedRing } = await import('../site/js/notes.js'), { noteUrgent, urgentOf } = await import('../site/js/urgent.js'), tab = storage();
+    for (const [ring, kept] of [['own-child', 'own-child'], ['harm', 'harm'], ['sign', 'sign'], [null, null], ['own-nothing', null], ['unsure', null]]) {
+      stopAsked(tab, 'r1', { back: true }, ring);
+      assert.deepEqual([stoppedRing(tab), stoppedRing(tab)], [kept, null], `${ring}: once`);
+    }
+    noteUrgent(tab, 'r1', 'own-child');
+    stopAsked(tab, 'r1');
+    assert.equal(urgentOf(tab, 'r1'), null, 'and the tab keeps nothing more of it');
+    const page = doorHome();
+    try {
+      const urgent = Object.assign(globalThis.document.createElement('p'), { hidden: true });
+      page.parts['mynotes-urgent'] = Object.assign(urgent, { ownerDocument: { ...globalThis.document, documentElement: { ...globalThis.document.documentElement, toggleAttribute() {} } } });
+      stopAsked(globalThis.sessionStorage, 'r1', { back: true }, 'own-child');
+      startNotes('make', { first: true }).ready();
+      const box = page.parts['mynotes-box'], shows = () => [urgent.hidden, urgent.dataset.kind];
+      assert.deepEqual([box.value, ...shows()], ['', false, 'own-child']);
+      box.value = 'How do trams work';
+      for (const fn of page.heard['mynotes-box:input']) fn({});
+      await new Promise((done) => { setTimeout(done, 1700); });
+      assert.deepEqual(shows(), [false, 'own-child'], 'and stays, whatever is typed next');
+      for (const fn of page.heard['window:pagehide'] ?? []) fn({ persisted: true });
+      assert.deepEqual([box.value, urgent.hidden], ['', true], 'but is not there for whoever presses Back');
+    } finally { page.put(); }
+    assert.match(readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8'), /stopAsked\(tabStorage\(\), id, stopped, own999 \? urgent : ringsAbove\(\) \? `own-\$\{moment\.trouble\}` : null\);/);
+  });
+
   it('keeps nothing typed under a reel that is on no list, whatever the words are, till its maker puts it on one', async () => {
     // what a child typed under such a reel was there for whoever opened it next from the history (24 Dec 2026)
     const { startNotes } = await import('../site/js/notes.js'), page = doorHome();

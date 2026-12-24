@@ -48,6 +48,12 @@ describe('somebody\'s own trouble, told by plain rules (trouble.js)', () => {
     assert.ok(quiet.length <= 6, `quiet over ${quiet.length}: ${quiet.join(' | ')}`);
   });
 
+  it('says nothing of a thing at home that has stopped, but does of anybody or anything it does not know', () => {
+    // "my boiler has stopped again" was given Childline (24 Dec 2026)
+    for (const words of ['my boiler has stopped again', 'my car has stopped', 'my washing machine has stopped', 'My watch has stopped.', 'my heating has stopped working', 'my hair has stopped growing', 'our new fridge just stopped last night', 'my grandads clock has stopped']) assert.equal(troubleIn(words), null, words);
+    for (const words of ['my dad has stopped', 'my nan has stopped', 'my heart has stopped', 'my heart stopped', 'my chest has stopped', 'my breathing has stopped', 'my hair has stopped', 'my baby has stopped moving', 'he has stopped breathing', 'my period has stopped', 'my mum has stopped talking to me', 'my insulin pump has stopped',
+      'my boiler has stopped and im scared', 'my boiler has stopped and we are cold', 'my car has stopped and he wont let me out', 'my boiler has stopped because of him', 'my car has stopped on the motorway', 'the police stopped my car']) assert.ok(troubleIn(words) || emergencyIn(words), words);
+  });
   it('nor of any question of the site\'s own', () => {
     for (const line of [...TRY_ONE, ...TRY_MORE]) assert.equal(troubleIn(line), null, line);
   });
@@ -372,7 +378,7 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
 
   it('has nothing playful beside who to ring, on either page with a box', () => {
     // "Not yours. Phew.", a grinning ball and "Feed me Dracula's letter" stood beside Childline's number, for "my uncle keeps coming into my room" (24 Dec 2026)
-    assert.match(read('site/js/notes.js'), /sayUrgent\(urgent, told, currentPlace\(storage\)\);\n {4}urgent\?\.ownerDocument\?\.documentElement\.toggleAttribute\('data-ring', !urgent\.hidden\);/, 'said of the whole page each time the box is looked at, and taken back once it is gone');
+    assert.match(read('site/js/notes.js'), /sayUrgent\(urgent, stands, currentPlace\(storage\)\);\n {4}urgent\?\.ownerDocument\?\.documentElement\.toggleAttribute\('data-ring', !urgent\.hidden\);/, 'said of the whole page each time the box is looked at, and taken back once it is gone');
     const letter = read('site/css/letter.css');
     assert.match(letter, /^:root\[data-ring\] \.hero-in \.munch \{ visibility: hidden; \}$/m, 'the letter goes, and the box beside it stays where it is');
     assert.match(letter, /@container hero not \(min-width: 72rem\) \{ :root\[data-ring\] \.hero-in \.munch \{ display: none; \} \}/);
