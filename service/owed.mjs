@@ -67,4 +67,4 @@ export function ordersToPay(raw, text = '') {
 }
 
 /** The same lines, as questions to whoever has the last word on the reel's facts (facts.mjs). */
-export const askedOf = (orders) => orders.map(({ scene, part, claim }) => ({ scene, kind: 'false', claim, truth: `${part === 'caption' ? 'read alone, this caption' : 'this line'} reads as something they have to pay, and the source only seems to ask for it: if so, it must say here that it is up to them` }));
+export const askedOf = (orders) => orders.map(({ scene, part, claim }) => ({ scene, kind: 'false', claim, truth: `${part === 'caption' ? 'read alone, this caption' : 'this line'} reads as something they have to pay. Look at what the source says of that money: if it only asks for it or offers it, this must say here that it is up to them; if any of it is owed, this is right as it is, however softly the source puts it` }));
