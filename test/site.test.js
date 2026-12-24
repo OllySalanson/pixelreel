@@ -4603,7 +4603,8 @@ describe('a part of the page a link leads to', () => {
     assert.match(css, /\nsection\[id\] \{ scroll-margin-top: calc\(var\(--bar, 6rem - var\(--u\)\) \+ var\(--u\) - 6rem\); \}/, 'the bar and its shadow, as boot.js measures it, or as before without it');
     assert.match(css, /\n {2}\.top \{ position: static; \}\n {2}html \{ scroll-padding-top: 1rem; \}\n {2}section\[id\] \{ scroll-margin-top: 0; \}/, 'where the bar goes up with the page (a phone on its side), none');
     const fit = /const fit = \(\) => \{([\s\S]*?)\n {2}\};/.exec(boot)?.[1] ?? '';
-    assert.match(fit, /root\.style\.setProperty\('--bar', `\$\{bar\.parentElement\.getBoundingClientRect\(\)\.height\}px`\);$/, 'measured each time the bar is fitted, before the page is drawn, to the part of a pixel');
+    assert.match(fit, /const head = bar\.parentElement;/);
+    assert.match(fit, /head\.style\.height = '';\n(?: *\/\/.*\n)* *root\.style\.setProperty\('--bar', `\$\{head\.getBoundingClientRect\(\)\.height\}px`\);$/, 'measured each time the bar is fitted, once it is let go of, before the page is drawn, to the part of a pixel');
   });
 
   it('stays there while a page opened at it settles, unless whoever opened it moves', () => {
