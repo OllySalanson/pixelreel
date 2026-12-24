@@ -631,7 +631,7 @@ export function startWatching() {
     // as many frames in the strip as scenes are written; the one Peter is recording, while he does
     const written = Math.max(now.written ?? 0, now.lines ?? 0, draws.length);
     // of somebody's own trouble, nothing: a teapot stood by a child's worst question. Until it is known, Reelie alone
-    if (moment.cares) paintQuiet(px);
+    if (moment.cares || moment.rung) paintQuiet(px);
     else paintMaking(px, { t, still, step: Math.max(0, step), words: said || heading.textContent, things: moment.plays ? things : [], draws, written, recorded: now.recorded ?? 0, easel, me });
     made.show(part);
     if (!still) again = setTimeout(() => requestAnimationFrame(draw), draws.length ? 80 : 40);   // what pops up and hops, before there is a scene to draw, twice as often: there is little to draw
@@ -647,6 +647,18 @@ export function startWatching() {
     meet(readYou(deviceStorage()));
   };
   askWho();
+  // who to ring, said on this page to somebody who types their own trouble in the box beside it, or presses for it (data-ring): the faces, the
+  // bow and whoever talks at the end go, and nobody comes back while it is open
+  const rung = () => {
+    if (moment.rung || !('ring' in document.documentElement.dataset)) return;
+    moment.rung = true;
+    talks?.hush();
+    player.dropAfter();
+    document.querySelector('.which')?.replaceChildren();
+    if (waiting) requestAnimationFrame(draw);
+  };
+  new MutationObserver(rung).observe(document.documentElement, { attributeFilter: ['data-ring'] });
+  rung();
   // what the service says of whose moment it is, each time it is asked after the reel; and where it has not said in a moment, the calm line
   const heed = (play) => {
     if (moment.hear(play)) { sayAbove(false); if (waiting) requestAnimationFrame(draw); }

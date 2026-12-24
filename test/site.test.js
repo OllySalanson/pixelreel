@@ -375,7 +375,12 @@ describe('the site\'s own pictures', () => {
     const here = drawn({}), away = drawn({ away: true });
     assert.ok(here.given.reelie && here.said, 'on the hill, and saying hello');
     assert.deepEqual([away.given, away.said], [{}, 0], 'nobody there, to press or to say anything');
+    // nor on the hills or asleep at the foot, while the page says who to ring
+    assert.deepEqual(drawn({ nobody: true }), { given: {}, said: 0 });
+    for (const [nobody, there] of [[false, true], [true, false]]) assert.equal(Boolean(SCENES.footer(createKit(fakeContext()), 360, 120, 30, { poked: 0.2, nobody })?.reelie), there);
     const scenery = readFileSync(new URL('../site/js/scenery.js', import.meta.url), 'utf8');
+    assert.match(scenery, /away: atTheLetter\(\), nobody: rings\(\) \}/);
+    assert.match(scenery, /new MutationObserver\(again\)\.observe\(document\.documentElement, \{ attributeFilter: \['data-ring'\] \}\);/, 'at once, pictures kept still or not');
     assert.match(scenery, /letter = document\.getElementById\('munch'\), atTheLetter = \(\) => Boolean\(letter\?\.getClientRects\(\)\.length\);/, 'only where the letter is to be seen: signed in, there is none, and Reelie has the hill');
   });
 
@@ -1898,6 +1903,15 @@ describe("Peter's pace", () => {
       for (const [value] of picks) assert.ok(value in PACES, `${value} is a pace the players know`);
     }
   });
+});
+
+it('takes the bow off a reel that has ended, for the last picture again, as its page says who to ring', () => {
+  const gone = [], player = { show: { after: { lasts: 2 } }, root: { classList: { remove: (...names) => gone.push(...names) } }, painted: 0, paint() { this.painted++; } };
+  ReelPlayer.prototype.dropAfter.call(player);
+  ReelPlayer.prototype.dropAfter.call(player);
+  assert.deepEqual([player.show.after, gone, player.painted], [null, ['has-after', 'end-plain'], 1], 'drawn once, and nothing done where there is none');
+  assert.equal(ReelPlayer.prototype.after.call(Object.assign(player, { player: { ended: true } }), 0), false);
+  ReelPlayer.prototype.dropAfter.call({ show: null });
 });
 
 describe('what a reel offers at its end, taller than its picture', () => {

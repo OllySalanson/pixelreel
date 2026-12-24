@@ -3642,6 +3642,10 @@ site's own questions**, word for word (`isPlayful` in `service/next.mjs`), and w
 (`MAYBE_MS`), or, whatever the words, says it cannot tell or that it is a worry. A smaller one is under every reel but the site's own questions,
 whatever Claude said, as it is sometimes wrong.
 
+**Nothing plays beside it.** While a page with a box says who to ring, or 999, it is marked `data-ring` (`lookNow` in `site/js/notes.js`), and nothing
+on it jokes: the letter on the front page and Reelie go (`letter.css`, `scenery.js`), and beside a reel the faces, the bow and whoever talks at its end
+(`rung` in `site/js/watch.js`). Anything new that plays on a page with a box goes by `data-ring` too.
+
 **What a reel about it is like.** Who to ring first; the night sky, still, with nobody in it, while it is made; and at its end, over
 the last picture, the first number again with a kind word, and Play again (`quieten` in `site/js/watch.js`). No bow, no cast, no more questions to
 tap, no Send it over its end, and nothing gold. Whoever is watching is not drawn in its pictures as the face they once chose (`youIn` in

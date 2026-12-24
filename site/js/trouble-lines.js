@@ -158,6 +158,7 @@ export function sayMaybe(holder, place = ANYWHERE, [asks, leads] = MAYBE_SAYS) {
   const key = Object.assign(doc.createElement('button'), { type: 'button', textContent: leads });
   key.addEventListener('click', () => {
     sayTrouble(holder, 'talk', place);
+    doc.documentElement.dataset.ring = '';   // and nothing plays beside it (watch.js)
     holder.tabIndex = -1;
     holder.focus({ preventScroll: true });   // the key has gone from under it
   });
