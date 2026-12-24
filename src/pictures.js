@@ -1,6 +1,7 @@
 // Ready-made pictures: a scene can say picture: { type: 'list', items: [...] } instead of
 // writing draw(t, px). Each one animates in time with the scene. Data only, so a script or
 // an AI agent can write a whole reel without a line of drawing code.
+import { FIGURE } from './grave.js';
 import { ICON_SIZE, ICONS } from './icons.js';
 import { PALETTE } from './palette.js';
 import { outfitOn, PEOPLE, TOPS, LEGS, WEARS } from './library.js';
@@ -8,7 +9,7 @@ import { drawingOf, drawStage, stageProblems } from './stage.js';
 import { drawn as drawnAnswer, drawnProblems, DRAWN } from './drawn.js';
 import { GOES, leaves, squeeze, tosses, TOSSES_MAX, tossesShape, waves, WAVES_MAX, ways } from './demos.js';
 
-const INK = '#1a1a1a', NIGHT = '#0b1220', NAVY = '#13203a', CREAM = '#ebeac5', LIGHT = '#fdf6e3', GOLD = '#ffcc4d';
+const SLATE = '#3d4a66', INK = '#1a1a1a', NIGHT = '#0b1220', NAVY = '#13203a', CREAM = '#ebeac5', LIGHT = '#fdf6e3', GOLD = '#ffcc4d';
 const TEAL = '#55d6be', BLUE = '#24476b', GREY = '#9fb3c8', PINK = '#ff7eb6', MUTED = '#6f87a3';
 
 /** Shrinks `size` (in steps of 2) until `str` fits in `maxW`. */
@@ -174,6 +175,8 @@ function list(t, px, p) {
     if (p.numbered) {
       px.circle(GOLD, x + 6, y + 6, 7);
       px.text(String(i + 1), x + 6, y, 12, INK, 'center');
+    } else if (p.calm) {   // nothing to tick off in what is told quietly (calmPicture, grave.js)
+      px.circle(GOLD, x + 6, y + 6, 2);
     } else {
       px.window(x, y, 13, 13, LIGHT);
       if (t >= at + 0.3) { if (NOT_DONE.test(item)) px.rect(INK, x + 3, y + 6, 7, 2); else px.sprite(TICK, x + 2, y + 3); }
@@ -388,6 +391,7 @@ function hash(str) {
  * Null for an icon that is not one person.
  */
 export function personLook(item, i = 0) {
+  if (item.grey) return { t: FIGURE };   // a real person (greyItem, grave.js)
   if (!PERSON_ICONS.includes(item.icon)) return null;
   const h = hash((item.label ?? `${item.icon} ${i}`).trim().toLowerCase());
   const skin = item.skin ?? Object.keys(SKINS)[h % 3], hairs = HAIR_FOR[skin];
@@ -432,7 +436,7 @@ function compare(t, px, p) {
   if (p.heading) px.sign(p.heading, W / 2, 9, fit(px, p.heading, 16, W - 40), GOLD);
   const w = 128, h = H - top - 10, { at: times } = arrivals(p, 2, t, 2);
   const labelSize = memo(p, 'labelSize', () => Math.min(fit(px, p.bad.label, 16, w - 12), fit(px, p.good.label, 16, w - 12)));
-  [[p.bad, 'cross', '#d63a3a', 0], [p.good, 'tick', '#3fa34d', 1]].forEach(([side, mark, colour, i]) => {
+  [[p.bad, 'cross', p.calm ? SLATE : '#d63a3a', 0], [p.good, 'tick', p.calm ? SLATE : '#3fa34d', 1]].forEach(([side, mark, colour, i]) => {
     const at = times[i];
     if (t < at) return;
     const x = i ? W - 22 - w : 22, y = top + Math.round(px.tween(t, at, 0.5, H, 0, 'back'));
@@ -440,8 +444,10 @@ function compare(t, px, p) {
     px.window(x, y, w, h, LIGHT);
     px.rect(colour, x + 1, y + 1, w - 2, 20);
     px.rect(INK, x + 1, y + 21, w - 2, 1);
-    px.window(x + w / 2 - 10, y + 2, 20, 18, LIGHT);
-    px.sprite(ICONS[mark], x + w / 2 - 8, y + 3, 1);
+    if (!p.calm) {   // neither is the right one, where it is told quietly (calmPicture, grave.js)
+      px.window(x + w / 2 - 10, y + 2, 20, 18, LIGHT);
+      px.sprite(ICONS[mark], x + w / 2 - 8, y + 3, 1);
+    }
     const sc = 4, size = ICON_SIZE * sc, lines = inLines(px, side.label, labelSize, w - 12), room = h - 22 - (labelSize * lines.length + 10);
     const iy = y + 22 + Math.max(2, Math.round((room - size) / 2));
     px.sprite(ICONS[side.icon], x + w / 2 - size / 2, iy + (t > at + 0.5 ? px.bob(t + i * 2, 2, 1) : 0), sc, false, personLook(side, i));
@@ -591,8 +597,12 @@ const bare = (label) => label?.replace(/^(your|my|our|his|her|their|the)\s+(?=\S
  * The person called You, in any scene, or known as `you`, is whoever is watching, in every scene, its words and whatever is under them there aside. Where they have said how they look, `you` draws them, dressed as a scene has them:
  * you(wears) gives { rows, colours }, all through the reel, but never You as a baby or a child, long ago. Where they have not, they are anybody, as above (24 Dec 2026: of 215
  * such people in the 93 reels kept ready, 115 were an outline with no face and 99 a woman nobody had asked for).
+ *
+ * A real person, by the name on them (`named`, namesOf in grave.js), is a plain grey figure all through, in whatever else they were to wear:
+ * nobody who has a face of their own is given one by chance. So is everybody with them, but whoever is watching. Only where both
+ * somebody's skin and their hair are told are they drawn so.
  */
-export function samePeople(pictures, says = [], you = null) {
+export function samePeople(pictures, says = [], you = null, named = () => false) {
   const byLabel = new Map(), byId = new Map();
   const cast = pictures.map((p, i) => {
     if (p?.type !== 'stage') return [];
@@ -608,6 +618,7 @@ export function samePeople(pictures, says = [], you = null) {
       here.add(who);
       if (label && !byLabel.has(label)) byLabel.set(label, who);
       if (!byId.has(th.id)) byId.set(th.id, { who, label: th.label });
+      if (named(th.label)) who.real = true;
       who.skin ??= th.skin;
       who.hair ??= th.hair;
       if (th.wears && WEARS[th.wears]) who.dressed = true;
@@ -617,11 +628,24 @@ export function samePeople(pictures, says = [], you = null) {
       return who;
     });
   });
-  return pictures.map((p, i) => (!cast[i].some(Boolean) ? p : {
+  // and where one real person is, so is everybody but whoever is watching: who the others were is part of what happened
+  const real = cast.some((all) => all.some((who) => who?.real)), grey = (who) => Boolean(who) && real && !who.you && !(who.skin && who.hair);
+  /** A move that turns somebody into a real person, or a real person into somebody else (older, crowned), has them the plain grey figure too. */
+  const turned = (p, i) => (move) => {
+    if (move.do !== 'change' || !Object.hasOwn(PEOPLE, move.what)) return move;
+    const at = p.things.findIndex((th) => th.id === move.who);
+    if (!grey(cast[i][at]) && !named(move.label)) return move;
+    return { ...move, what: 'person', wears: undefined, grey: true };
+  };
+  return pictures.map((p, i) => (p?.type !== 'stage' ? p : {
     ...p,
+    ...(Array.isArray(p.moves) ? { moves: p.moves.map(turned(p, i)) } : {}),
     things: p.things.map((th, j) => {
       const who = cast[i][j];
       if (!who) return th;
+      if (grey(who)) {
+        return { ...th, is: 'person', wears: undefined, skin: undefined, hair: undefined, grey: true, ...(GROWN.has(th.is) || PEOPLE[th.is].outline ? {} : { size: 'small' }), known: { as: who.as } };
+      }
       const [kind] = who.kinds, outline = PEOPLE[th.is].outline === true, [called] = who.called;
       const somebody = who.called.size === 1 ? called : hash(`${who.as} at work`) % 2 ? 'woman' : 'man';
       const seen = outline && who.named && who.kinds.size === 1 && GROWN.has(kind) ? kind : outline && who.dressed ? somebody : th.is;
@@ -641,6 +665,7 @@ export function samePeople(pictures, says = [], you = null) {
 export function stageLook(th) {
   const person = PEOPLE[th.is];
   if (!person) return null;
+  if (th.grey) return { C: FIGURE, F: FIGURE, T: FIGURE };
   if (th.known?.you) return th.known.you.colours;
   const h = hash(th.known?.as ?? ownName(th)), wears = outfitOn(th.is, th.wears);
   const top = wears?.C ?? TOPS[Math.floor(h / 7) % TOPS.length], accents = { ...(wears?.A ? { A: wears.A } : {}), ...(wears?.Z ? { Z: wears.Z } : {}) };
