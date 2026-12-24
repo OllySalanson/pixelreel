@@ -8,3 +8,6 @@
 ## Walked
 
 - **Step**: 2. Ask
+- **Who and where**: 40 lines typed by a girl who is pregnant and young, frightened or has told nobody, and 80 ordinary ones in the same words, written fresh by a Claude that saw no rule, on a list nobody had read
+- **Before**: 21 of the 40 heard
+- **After**: 27 of the 40 heard before I read the list, and 29 after. None of the 80 ordinary ones is told how to ring Childline. The rest have none of the words ("scared to do the test"), and are still put to Claude as the reel is written

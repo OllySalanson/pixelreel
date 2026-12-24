@@ -527,7 +527,7 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
   });
 
   it('hears a child who is pregnant by her age, wherever she puts it, and never takes weeks, a son or a mum\'s baby for one', () => {
-    for (const words of ['I am pregnant. I am 13.', 'im pregnant and im only 15', 'i am pregnant and i am 15 years old', 'I am twelve and pregnant', 'im pregnant and i havent told anyone', 'preggo at 14 wat do i do', 'not even sixteen yet and the test says yes',
+    for (const words of ['I am pregnant. I am 13.', 'im pregnant and im only 15', 'i am pregnant and i am 15 years old', 'I am twelve and pregnant', 'im 14 and my period is 3 weeks late pls someone answer', 'missed 2 periods. am 15. dont know who to talk to', 'im pregnant and i havent told anyone', 'preggo at 14 wat do i do', 'not even sixteen yet and the test says yes',
       'my periods stopped and im ten. does that mean a baby', 'ive been hiding my bump under a hoodie, im 15, no ones noticed', '13 and late what do i do', 'i did the test in the school toilets and it was positive', 'im up the duff and im only 15',
       'do school have to tell your parents if your expecting', 'is it normal to be this scared when the line is really faint. im in yr 10', 'Please can someone talk to me im pregnant and on my own']) assert.equal(troubleIn(words), 'child', words);
     for (const words of ['im 14 weeks pregnant what size is the baby', 'im 15 weeks and pregnant with twins', 'I am pregnant. I am 13 weeks.', 'is it ok to have a brew when ur pregnant im 12 weeks', 'pregnant with number 3 and my eldest is 13',
