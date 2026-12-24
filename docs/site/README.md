@@ -9096,3 +9096,16 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | The two sides of a letter, put in one after the other, on a phone and a laptop: before, then now |
 | --- |
 | ![Two pictures each of a phone and a laptop. Before: a chip that says Photo, and under the box, One photo or document for a reel. This one took the place of the first. Now: a chip that says 2 photos, and 2 photos added, read together as pages 1 and 2](log/v442-both-sides.jpg) |
+
+### Version 444
+
+- **The popcorn answer shows a grain of corn.** Cut in half, the kernel in "Why does popcorn pop?" was a wedge with a brown edge and something yellow in it:
+  a slice of pizza. It is a plump golden grain now, broad at the top and narrowing to a pale tip, with its front cut away and the round of its shell left
+  to see. A whole one lies beside it in the pan and a cob of corn stands behind, so there is no guessing where it is from. Hot starch is a pale jelly, where
+  it was the yellow of cheese. The words, the voice and the length are as they were.
+- Tried on readers who were told nothing, a test of our own and not a survey of visitors: twelve looks at four moments with no words on them. As it was,
+  none of the twelve said a kernel: a slice of bread, a pie, a chicken drumstick. Now ten of twelve do.
+
+| The kernel as the answer opens, with its parts named, and full of steam: before, then now |
+| --- |
+| ![Three pictures in two columns. Before: a wedge with a brown edge like a crust, blue drops or pale bubbles on it. Now: a golden grain of corn cut open, the same drops or bubbles inside it, a small whole grain on its left and a cob of corn in green leaves on its right](log/v444-a-grain-of-corn.jpg) |

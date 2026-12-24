@@ -142,49 +142,70 @@ export function draw(scene, t, px) {
     }
   }
 
-  // ---------- the kernel: a seed lying on its side, tip down to the right ----------
-  // p runs along it (0 = middle of the round end, 1.8 = tip), q across, in units of R
-  const CO = Math.cos(0.5306), SI = Math.sin(0.5306);
+  // ---------- the kernel: a plump seed lying on its side, its pale tip down to the right ----------
+  // p runs along it (0 = its widest, 1.62 = tip), q across, in units of R
+  const TILT = 0.5306, CO = Math.cos(TILT), SI = Math.sin(TILT);
+  const SIDE = [[-0.8, 0], [-0.79, 0.4], [-0.74, 0.66], [-0.62, 0.86], [-0.42, 0.97], [-0.18, 1], [0.1, 0.97], [0.45, 0.87], [0.8, 0.71], [1.1, 0.54], [1.3, 0.41], [1.44, 0.31], [1.52, 0.18], [1.55, 0]];
+
+  function half(p) {
+    if (p <= SIDE[0][0] || p >= SIDE[SIDE.length - 1][0]) return -1;
+    let i = 1;
+    while (SIDE[i][0] < p) i++;
+    const [a, h] = SIDE[i - 1], [b, k] = SIDE[i];
+    return h + (k - h) * (p - a) / (b - a);
+  }
+
+  /** How far below its middle a kernel of R = 1 reaches, its tip pointing `turn` round from the right. */
+  const reach = turn => {
+    let low = 0;
+    for (let p = -0.79; p < 1.55; p += 0.02) low = Math.max(low, p * Math.sin(turn) + half(p) * Math.abs(Math.cos(turn)));
+    return low;
+  };
+  const LOW = reach(TILT);
 
   function makeK(cx, floor, R, bulge = 0) {
     const r = R * (1 + bulge);
-    return { cx, cy: floor - r, R: r, floor };
+    return { cx, cy: floor - r * LOW, R: r, floor };
   }
 
-  function half(p) {
-    if (p < -0.92 || p > 1.8) return -1;
-    if (p < 0) return Math.sqrt(Math.max(0, 1 - (p / 0.92) * (p / 0.92)));
-    if (p < 0.506) return Math.sqrt(1 - p * p);
-    if (p < 1.55) return 0.862 - 0.586 * (p - 0.506);
-    const e = (p - 1.55) / 0.25;
-    return 0.25 * Math.sqrt(Math.max(0, 1 - e * e));
-  }
-
+  // where the front is cut away: nearer the light side, so the round golden back of it shows below
+  const MID = [0.17, -0.09];
   function core(p) {
-    if (p < -0.75 || p > 1.4) return -1;
-    if (p < 0) return 0.83 * Math.sqrt(Math.max(0, 1 - (p / 0.75) * (p / 0.75)));
-    if (p < 0.42) return Math.sqrt(0.6889 - p * p);
-    return 0.665 - 0.586 * (p - 0.506);
+    if (p < -0.62 || p > 1.06) return -1;
+    return p < 0 ? 0.72 * Math.sqrt(1 - (p / 0.62) * (p / 0.62)) : 0.72 * Math.pow(Math.cos(p / 1.06 * Math.PI / 2), 0.62);
   }
-
+  const fromCut = (X, Y, R) => [(X * CO + Y * SI) / R - MID[0], (-X * SI + Y * CO) / R - MID[1]];
   function inCore(X, Y, R) {
-    return Math.abs(-X * SI + Y * CO) / R <= core((X * CO + Y * SI) / R);
+    const [p, q] = fromCut(X, Y, R);
+    return Math.abs(q) <= core(p);
   }
 
-  function shellTone(X, Y, R, p, q, whole) {
-    const h = Math.max(0.05, half(p));
-    const np = Math.min(p, 0.5), nq = p < 0.5 ? q : q / h * 0.862;
+  function shellTone(X, Y, R, p, q, whole, C = CO, S = SI) {
+    const h = Math.max(0.34, half(p));   // the tip is rounded off, not sharp
+    const np = clamp(p < 0 ? p / 0.8 : p / 1.8, -1, 1) * 0.9, nq = q / h * 0.95;
     const nz = Math.sqrt(Math.max(0, 1 - np * np - nq * nq));
-    const L = -(np * CO - nq * SI) * 0.58 - (np * SI + nq * CO) * 0.62 + nz * 0.53;
-    if (p > 1.42) return L > -0.15 ? "#f3dcae" : "#c79a5c";
+    const L = -(np * C - nq * S) * 0.5 - (np * S + nq * C) * 0.66 + nz * 0.56;
+    if (p > 1.2 + 0.4 * q * q) return L > 0.1 ? "#fff3d6" : L > -0.3 ? "#ecd3a0" : "#bd9258";
     if (whole) {
-      const a = X / R + 0.4, b = Y / R + 0.5;
-      const along = (a * 0.77 - b * 0.64) / 0.24, across = (a * 0.64 + b * 0.77) / 0.09;
-      if (along * along + across * across < 1) return "#fff2c0";
-      const g = (p - 1) / 0.62, w = q / 0.2;
-      if (g * g + w * w < 1) return L > -0.12 ? "#ffd98a" : "#e6ac58";
+      const a = X / R + 0.36, b = Y / R + 0.5;
+      const along = (a * 0.8 - b * 0.6) / 0.27, across = (a * 0.6 + b * 0.8) / 0.1;
+      if (along * along + across * across < 1) return "#fff6cf";
+      // the pale streak every grain of corn has, up from its tip
+      const up = (p - 1.2) / 0.95, side = q / 0.3;
+      if (up * up + side * side < 1) return L > 0.1 ? "#ffe9a3" : "#f3c868";
     }
-    return L > 0.7 ? "#ffd052" : L > 0.22 ? "#f5b02e" : L > -0.28 ? "#d98420" : "#a9591a";
+    return L > 0.72 ? "#ffd84f" : L > 0.3 ? "#fbbd2b" : L > -0.12 ? "#ec9c1f" : L > -0.5 ? "#c97716" : "#9c5312";
+  }
+
+  // whole ones lying about in the pan, so that everybody knows what the big one is
+  function seed(cx, floor, R, turn) {
+    const C = Math.cos(turn), S = Math.sin(turn), cy = floor - R * reach(turn), far = Math.ceil(R * 1.8);
+    px.outlined(() => {
+      for (let y = Math.floor(cy - far); y < floor; y++) for (let x = Math.floor(cx - far); x <= cx + far; x++) {
+        const X = x + 0.5 - cx, Y = y + 0.5 - cy, p = (X * C + Y * S) / R, q = (-X * S + Y * C) / R, h = half(p);
+        if (h >= 0 && Math.abs(q) <= h) px.set(x, y, shellTone(X, Y, R, p, q, true, C, S));
+      }
+    });
   }
 
   // three ragged tears running out from one spot: which scrap, how near a tear, how far out
@@ -216,17 +237,18 @@ export function draw(scene, t, px) {
     return best < 2.7 ? "#f8eed3" : "#e7d5a7";
   }
 
+  // hot starch: a pale, shiny jelly
   function goo(X, Y, R) {
-    if (!inCore(X + 2.4, Y + 2.4, R)) return "#e2b75f";
-    if (!inCore(X - 3.2, Y - 3.2, R) && inCore(X - 1.7, Y - 1.7, R)) return "#fff0bd";
-    return "#f4d582";
+    if (!inCore(X + 1.8, Y + 1.8, R)) return "#cfc0a0";
+    if (!inCore(X - 2.6, Y - 2.6, R) && inCore(X - 1.4, Y - 1.4, R)) return "#fffdf4";
+    return "#ece1c8";
   }
 
   // o: hole = how far the front is cut away, melt, crack, leak, inside()
   function kernel(K, o) {
     const { cx, cy, R, floor } = K;
     const hole = o.hole === undefined ? 1 : o.hole, melt = o.melt || 0, crack = o.crack || 0;
-    const cut = hole > 0.02, shrink = 1 - 2 / R;
+    const cut = hole > 0.02;
     px.outlined(() => {
       const shell = [];
       const x0 = Math.floor(cx - R - 1), x1 = Math.ceil(cx + R * 1.7);
@@ -235,19 +257,21 @@ export function draw(scene, t, px) {
         const X = x + 0.5 - cx, Y = y + 0.5 - cy;
         const p = (X * CO + Y * SI) / R, q = (-X * SI + Y * CO) / R, h = half(p);
         if (h < 0 || Math.abs(q) > h) continue;
-        const hp = cut ? (p - 0.25) / hole : 9, hq = cut ? q / hole : 9;
-        if (cut && Math.abs(hq) <= core(hp + 0.25)) {
+        const hp = cut ? (p - MID[0]) / hole : 9, hq = cut ? (q - MID[1]) / hole : 9;
+        if (cut && Math.abs(hq) <= core(hp)) {
           let c;
           if (melt > 0.99) c = goo(X, Y, R);
           else {
             const front = R - (2 * R + 4) * melt + 1.6 * Math.sin(X * 0.4 + sec * 1.2);
-            c = melt > 0.01 && Y > front ? (Y < front + 1.3 ? "#fff0bd" : goo(X, Y, R)) : grains(X, Y);
+            c = melt > 0.01 && Y > front ? (Y < front + 1.3 ? "#fffdf4" : goo(X, Y, R)) : grains(X, Y);
           }
           px.set(x, y, c);
           continue;
         }
         let c = shellTone(X, Y, R, p, q, hole < 0.98);
-        if (cut && Math.abs(hq * shrink) <= core(hp * shrink + 0.25)) c = "#7a3f17";
+        // the cut edge of the shell: it is thin, and catches the light on the far side
+        const rim = (n) => [[n, 0], [-n, 0], [0, n], [0, -n]].some(([i, j]) => { const e = fromCut(X + i, Y + j, R); return Math.abs(e[1] / hole) <= core(e[0] / hole); });
+        if (cut && rim(1)) c = X * 0.6 + Y * 0.8 > R * 0.1 ? "#ffe58c" : "#a65a12";
         if (crack > 0.01) {
           const k = tearAt(X / R, Y / R);
           if (k[2] < crack * 1.9 && k[1] * R < 0.95) c = "#4a2410";
@@ -269,10 +293,10 @@ export function draw(scene, t, px) {
   // ---------- water spread through the starch, each bit becoming one bubble of steam ----------
   // place along and across the kernel, full size, and whether a drop is drawn there
   const SITES = [
-    [0.05, 0, 0.3, 1], [-0.5, 0, 0.25, 1], [0.5, 0.33, 0.22, 1], [-0.357, -0.457, 0.23, 1],
-    [0.52, -0.34, 0.22, 1], [-0.376, 0.481, 0.22, 1], [0.081, 0.574, 0.25, 1], [0.82, 0, 0.22, 1],
-    [0.106, -0.601, 0.22, 0], [1.18, 0, 0.14, 0], [0.475, 0, 0.11, 0]
+    [0.27, -0.09, 0.27, 1], [-0.16, -0.3, 0.25, 1], [0.0, 0.29, 0.24, 1], [0.6, -0.36, 0.22, 1], [0.7, 0.16, 0.24, 1],
+    [0.2, -0.57, 0.2, 0], [0.37, 0.4, 0.2, 0], [0.98, -0.1, 0.17, 0], [-0.3, 0.05, 0.16, 0], [0.49, -0.08, 0.1, 0]
   ];
+  const WET = SITES.filter(s => s[3]).length;
   function site(K, i) {
     const s = SITES[i];
     return [K.cx + (s[0] * CO - s[1] * SI) * K.R, K.cy + (s[0] * SI + s[1] * CO) * K.R];
@@ -292,7 +316,7 @@ export function draw(scene, t, px) {
       if (k > 0.14) {
         const D = 2 * s[2] * R * k * 1.03 + 0.5 * Math.sin(sec * 2 + i * 1.9);
         const up = s[3] ? 5 * R / 22 * (1 - smooth((k - 0.5) / 0.5)) : 0;
-        soft.push([at[0], Math.max(K.cy - 0.74 * R + D / 2, at[1] - up), D]);
+        soft.push([at[0], at[1] - up * 0.6, D]);
       }
     }
     for (const b of soft) steamBall(b[0], b[1], b[2]);
@@ -420,14 +444,40 @@ export function draw(scene, t, px) {
     px.rect(x1 - 1, y1, 2, 2, INK);
   }
 
+  // a cob of corn, standing behind the pan: where the kernel is from
+  function cob(cx, top, foot) {
+    const wide = 7.5, tall = foot - top;
+    const at = y => { const v = (y - top) / tall; return wide * (v < 0.3 ? Math.sqrt(1 - Math.pow(1 - v / 0.3, 2)) * 0.98 : 1); };
+    px.outlined(() => {
+      for (let y = top; y < foot; y++) {
+        const w = at(y + 0.5);
+        for (let x = Math.ceil(cx - w); x < cx + w; x++) {
+          const u = (x + 0.5 - cx) / wide, row = Math.floor((y - top) / 3), col = Math.floor((x - cx + 60) / 3 + (row & 1) * 0.5);
+          const edge = (y - top) % 3 === 2 || Math.floor((x - cx + 60) + (row & 1) * 1.5) % 3 === 2;
+          px.set(x, y, edge ? (u > 0.35 ? "#b86a12" : "#d98a1c") : u < -0.45 ? "#ffe06a" : u < 0.35 ? "#fbbd2b" : hash(row, col) > 0.5 ? "#ec9c1f" : "#e08f1a");
+        }
+      }
+      // two leaves of husk, open at the top like a coat
+      for (const m of [1, -1]) for (let y = Math.round(top + tall * 0.36); y < foot; y++) {
+        const v = (y + 0.5 - top - tall * 0.36) / (tall * 0.64), out = wide + 3.2 - 3.4 * v * v, inn = wide + 2 - (wide + 2) * Math.pow(v, 0.8);
+        for (let d = Math.round(inn); d <= out; d++) px.set(m < 0 ? cx - 1 - d : cx + d, y, d > out - 1.2 ? (m < 0 ? "#b5da66" : "#55862d") : d < inn + 1.2 ? (m < 0 ? "#9ccb52" : "#8abf46") : m < 0 ? "#7fb540" : "#6aa036");
+      }
+    });
+  }
+
+  // the kernels round the big one: gone from the picture where it bursts and fills it
+  const others = () => { seed(8, 50, 6.5, 0.45); };
+
   // ---------- the scenes ----------
   if (scene === 0) {
     background(47, 26);
+    steamOut(48, 37, ease(0.68, 0.84), 6, 18, 53);
+    cob(95, 19, 53);
     pan(53, 3, 1);
     const strain = ease(0.34, 0.5) * (1 - ease(0.62, 0.67));
-    const K = makeK(48.5, 53, 16.5, strain * (0.035 + 0.01 * Math.sin(sec * 3)));
-    const F = { x: 53.5, y: 36.6, s: 0.75 }, e = ease(0.66, 0.84);
-    steamOut(53.5, 37, ease(0.68, 0.84), 6, 18, 53);
+    const K = makeK(46.5, 53, 16.5, strain * (0.035 + 0.01 * Math.sin(sec * 3)));
+    const F = { x: 48, y: 37.2, s: 0.71 }, e = ease(0.66, 0.84);
+    seed(9, 53, 5.5, 0.45);
     if (e < 0.01) {
       jets(K, ease(0.6, 0.66), 18);
       const hole = 1 - ease(0.5, 0.58);
@@ -441,34 +491,38 @@ export function draw(scene, t, px) {
 
   if (scene === 1) {
     background(28, 30);
+    cob(95, 13, 50);
     pan(50, 4, 0);
+    others();
     // drops the last little way and knocks on the pan
     const fall = Math.round(-3 * (1 - ease(0, 0.06)) - 2 * Math.sin(Math.PI * clamp((t - 0.06) / 0.07)));
     const K = makeK(47, 50 + fall, 22);
-    const wet = ease(0.66, 0.84) * 9;
+    const wet = ease(0.66, 0.84) * (WET + 1);
     kernel(K, {
       hole: ease(0.36, 0.52), melt: 0,
       inside: () => {
-        for (let i = 0; i < 8; i++) {
+        for (let i = 0; i < WET; i++) {
           const at = site(K, i);
           drop(at[0], at[1], wet > i + 0.9 ? 2 : wet > i + 0.3 ? 1 : 0);
         }
       }
     });
     if (t > 0.16) {
-      pointer(19, 40, 28, 36);
-      px.label("shell", 12, 42);
+      pointer(18, 17, 30, 21);
+      px.label("shell", 11, 15);
     }
     if (t > 0.55) {
-      pointer(82, 14, 56, 17);
-      px.label("starch", 92, 12);
+      pointer(75, 9, 58, 21);
+      px.label("starch", 82, 6);
     }
     return;
   }
 
   if (scene === 2) {
     background(28, 30);
+    cob(95, 13, 50);
     pan(50, 4, ease(0, 0.17));
+    others();
     const K = makeK(47, 50, 22);
     kernel(K, {
       melt: ease(0.5, 0.84),
@@ -479,7 +533,9 @@ export function draw(scene, t, px) {
 
   if (scene === 3) {
     background(28, 30);
+    cob(95, 13, 50);
     pan(50, 4, 1);
+    others();
     const strain = ease(0.36, 0.7);
     const K = makeK(47, 50, 22, strain * (0.055 + 0.013 * Math.sin(sec * 2.8)));
     kernel(K, {
@@ -487,8 +543,8 @@ export function draw(scene, t, px) {
       inside: () => contents(K, lerp(0.45, 1, ease(0.03, 0.6)), 1)
     });
     if (t > 0.45) {
-      pointer(82, 14, 61, 25);
-      px.label("steam", 92, 12);
+      pointer(75, 9, 60, 23);
+      px.label("steam", 82, 6);
     }
     return;
   }
@@ -550,7 +606,7 @@ export function draw(scene, t, px) {
     hole: openA, melt: 1, leak: true,
     inside: () => {
       if (openA < 0.5) return;
-      const wet = [[5, 2], [6, t > 0.66 ? 1 : 2], [2, t > 0.8 ? 1 : 2], [7, 1]];
+      const wet = [[2, 2], [4, t > 0.66 ? 1 : 2]];
       for (const w of wet) {
         const at = site(A, w[0]);
         drop(at[0], at[1], w[1]);
