@@ -2,6 +2,8 @@
 // "ship", which is our steamer: it stood for the slave ships of 1787, Darwin's Beagle and the ports of the Black Death, in ten scenes of
 // twelve, while the bank's sailing ship was hardly used (24 Dec 2026). By plain rules, so no Claude is asked.
 
+import { yearsIn } from '../src/grave.js';
+
 /** Each thing that came late: the year it came, what stood there before it, and what in Rome's day and earlier, where that is another again. */
 export const CAME_LATER = {
   things: {
@@ -25,7 +27,6 @@ export const CAME_LATER = {
   }
 };
 
-const YEAR = /\b(1\d{3}|20[0-2]\d)s?\b(?! (?:people|men|women|children|soldiers|passengers|lives|miles|years|tonnes|pounds|of )|[,.]\d)/g;
 /** Rome's day and earlier; and long ago, but later than that. */
 const ANCIENT = /\b\d+ ?(?:BC|BCE)\b|\b(?:ancient|romans?|roman empire|pharaohs?|cleopatra|julius caesar|stone age|bronze age|iron age)\b/i, LONG_AGO = /\b(?:medieval|middle ages|vikings?|tudors?|aztecs?|spanish armada|black death)\b/i;
 /** Words that bring a film back to now; and steam, which was there before the ships here say. */
@@ -37,7 +38,7 @@ const PAST = /\b(?:was|were|had|did|could|would|became|went|came|took|made|gave|
 export function yearsOf(raw) {
   let at = null;
   return (Array.isArray(raw?.scenes) ? raw.scenes : []).map((scene) => {
-    const says = [scene?.say, scene?.caption].filter((text) => typeof text === 'string').join('. '), years = [...says.matchAll(YEAR)].map((m) => Number(m[1]));
+    const says = [scene?.say, scene?.caption].filter((text) => typeof text === 'string').join('. '), years = yearsIn(says);
     if (years.length) at = Math.max(...years);
     else if (ANCIENT.test(says)) at = 0;
     else if (LONG_AGO.test(says)) at = 1400;
