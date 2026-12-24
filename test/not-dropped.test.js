@@ -197,6 +197,6 @@ describe('a question tapped beside a reel, with its own reel kept ready', () => 
     assert.deepEqual(readyRequest('Why is the sky blue?', storage), { notes: ['Why is the sky blue?'], narrator: 'hugh' });
     assert.deepEqual(readyRequest('Why is the sky blue?', null), { notes: ['Why is the sky blue?'] }, 'a browser that keeps nothing');
     const watch = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
-    assert.match(watch, /async function givenReady\(question\) \{[^}]*?asked = JSON\.stringify\(readyRequest\(question, deviceStorage\(\)\)\);/);
+    assert.match(watch, /async function givenReady\(question, still = null\) \{[^}]*?asked = JSON\.stringify\(readyRequest\(question, deviceStorage\(\)\)\);/);
   });
 });

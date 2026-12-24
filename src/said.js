@@ -1,5 +1,6 @@
 // Where in a line of narration each word is said, worked out from the words themselves: the service times a reel's
 // pictures by it (service/pacing.mjs), and the player knows by it when the voice names a thing on a stage. Pure: no clock.
+import { figuresSaid } from './figures.js';
 import { isSomeone } from './stage.js';
 import { GAP_MS, MIN_SCENE_MS } from './timing.js';
 
@@ -51,31 +52,46 @@ function tellingWords(label) {
 /**
  * The words of a line of narration as they are written, each with the share of the line (0 to 1) said before it.
  * A letter takes one beat, the gap between words a little, and a comma or a full stop a
- * pause, which is close to how a steady narrator spends the time.
+ * pause, which is close to how a steady narrator spends the time. A figure takes the beats of the words it is said in, and
+ * the point in "8.45" is no full stop: counted as five letters, "3,215" had every picture after it in early (24 Dec 2026).
  */
 function wordsOf(say) {
   const words = [];
   let beats = 0;
   // letters of any alphabet: a word with an accent in it is one word, and so is a number with commas in it
-  for (const [, word, after] of String(say ?? '').matchAll(/(\p{N}{1,3}(?:,\p{N}{3})+(?!\p{N})|[\p{L}\p{N}'’]+)([^\p{L}\p{N}'’]*)/gu)) {
-    words.push({ word, at: beats });
-    beats += word.length + 0.6;
+  for (const { index, 1: sign, 2: word, 3: after } of String(say ?? '').matchAll(/([£$€]?)((?:\p{N}{1,3}(?:,\p{N}{3})+(?!\p{N})|\d+)(?:[.:]\d+)*[\p{L}\p{N}]*|[\p{L}\p{N}'’]+)([^\p{L}\p{N}'’£$€]*)/gu)) {
+    words.push({ word, at: beats, from: index });
+    beats += word.replace(/^\d[\d,.:]*/, figuresSaid).length + (sign ? ' pounds'.length : 0) + (after.startsWith('%') ? ' per cent'.length : 0) + 0.6;
     if (/[.!?]/.test(after)) beats += 7;
     else if (/[,;:]|\s-\s/.test(after)) beats += 3.5;
   }
-  return words.map((w) => ({ word: w.word, at: beats ? w.at / beats : 0 }));
+  return words.map((w) => ({ ...w, at: beats ? w.at / beats : 0 }));
+}
+
+/**
+ * When each word of `say` (wordsOf) is said in its recording, in seconds, from `marks`, the times its narrator gave with it: a list
+ * of { start, end, start_time, end_time }, in letters and thousandths. A mark that holds several words, "0800 111 999", is
+ * shared out by its letters. Null where they do not cover the line, so that nothing is timed by half of them.
+ */
+export function wordTimes(say, marks) {
+  const sound = (Array.isArray(marks) ? marks : []).filter((m) => [m?.start, m?.end, m?.start_time, m?.end_time].every(Number.isFinite) && m.end > m.start && m.end_time >= m.start_time);
+  const times = wordsOf(say).map(({ from }) => {
+    const mark = sound.find((m) => m.start <= from && from < m.end);
+    return mark ? Math.round(mark.start_time + ((from - mark.start) / (mark.end - mark.start)) * (mark.end_time - mark.start_time)) / 1000 : null;
+  });
+  return times.length && times.every((t, i) => t !== null && t >= (times[i - 1] ?? 0)) ? times.map((t) => Math.round(t * 100) / 100) : null;
 }
 
 /** The words of a line of narration as they are compared (plain), each with the share of the line said before it. */
 export const spokenWords = (say) => wordsOf(say).map(({ word, at }) => ({ word: plain(word), at }));
 
 /**
- * Where in a line each label is said, as the share of it (0 to 1) said before, or null for one the
+ * Which word of a line each label is said at (its place in wordsOf), or null for one the
  * narrator never names: where as many of its telling words together as can be found are
  * said, and where that leaves a choice, the earliest. A picture's items are said in the order
  * they arrive, so their places run forwards through the line. A stage's moves (`inOrder`
  * false) are each where their own words are, and the order they are listed in only settles
- * a choice between places as good as each other.
+ * a choice between places as good as each other. A cue that stands in the line word for word is said there and nowhere else.
  */
 function placesSaid(labels, say, inOrder) {
   const words = spokenWords(say);
@@ -83,8 +99,12 @@ function placesSaid(labels, say, inOrder) {
   const wanted = labels.map(tellingWords), shared = new Map();
   for (const word of wanted.flat()) shared.set(word, (shared.get(word) ?? 0) + 1);
   // for each label, every place it could be: [index of the word, how much of the label is said there]
-  const places = wanted.map((mine) => {
-    const found = [];
+  const places = wanted.map((mine, n) => {
+    const found = [], whole = inOrder ? [] : spokenWords(labels[n]).map(({ word }) => word);
+    // a move's cue is words of the line itself, so it is where they stand together, small ones and all: "in one go" was found nowhere
+    // for being small words, and "get into your property" a second and a half late, on "property" (24 Dec 2026)
+    if (whole.length) words.forEach((_, i) => { if (whole.every((word, k) => words[i + k]?.word === word)) found.push([i, 1]); });
+    if (found.length) return found;
     words.forEach(({ word }, i) => {
       if (!mine.includes(word)) return;
       const near = new Set(words.slice(i, i + mine.length + 2).map((w) => w.word));
@@ -112,13 +132,19 @@ function placesSaid(labels, say, inOrder) {
     ways = [...next.values()];
   }
   const best = ways.reduce((a, b) => (better(b, a) ? b : a));
-  return best.picks.map((i) => (i === null ? null : words[i].at));
+  return best.picks;
 }
 
-/** When each label is said (placesSaid), in seconds into a line lasting `seconds`, or null for one the narrator never names. */
-export function spokenAt(labels, say, seconds, { inOrder = true } = {}) {
-  const speech = Math.max(0, seconds - CLIP_LEAD - CLIP_TAIL);
-  return placesSaid(labels, say, inOrder).map((share) => (share === null ? null : CLIP_LEAD + share * speech));
+/** Where in a line each label is said (placesSaid), as the share of it (0 to 1) said before. */
+const sharesSaid = (labels, say, inOrder) => { const words = wordsOf(say); return placesSaid(labels, say, inOrder).map((i) => (i === null ? null : words[i].at)); };
+
+/**
+ * When each label is said (placesSaid), in seconds into a line lasting `seconds`, or null for one the narrator never names: to the
+ * hundredth where the recording came with when each word is said (`said`, wordTimes), and worked out from the words where not.
+ */
+export function spokenAt(labels, say, seconds, { inOrder = true, said = null } = {}) {
+  const words = wordsOf(say), speech = Math.max(0, seconds - CLIP_LEAD - CLIP_TAIL), known = said?.length === words.length;
+  return placesSaid(labels, say, inOrder).map((i) => (i === null ? null : known ? said[i] : CLIP_LEAD + words[i].at * speech));
 }
 
 /** Whether `one` is the same word as `other`, or that and one more of them: a house and houses, a firefly and fireflies. */
@@ -134,7 +160,7 @@ const TELLS = 0.15;
 
 /** How many seconds the words of `say` take, read over picture `p`: how fast they are read is taken from a stage's moves, each of which starts as its cue is said. */
 function speechOf(p, say) {
-  const moves = p?.type === 'stage' ? p.moves : [], cues = placesSaid(moves.map((m) => m.cue ?? ''), say, false);
+  const moves = p?.type === 'stage' ? p.moves : [], cues = sharesSaid(moves.map((m) => m.cue ?? ''), say, false);
   const speeches = moves.map((m, i) => (cues[i] >= TELLS && m.at > 0 ? (m.at + LEAD - CLIP_LEAD) / cues[i] : null)).filter((s) => s !== null).sort((a, b) => a - b);
   return speeches[speeches.length >> 1] ?? say.length * LETTER;
 }

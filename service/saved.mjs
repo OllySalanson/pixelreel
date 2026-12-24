@@ -459,13 +459,13 @@ export class Saved {
    * so its status may say it is still to be recorded; unless they were not `chosen`, only who reads where nobody is, and it
    * cannot be read afresh this moment. With `judge: false` nobody is asked what means the same: only a question found
    * to before is known, for a visitor not yet let in to be given what costs nothing. `free`: the asker has no account,
-   * so what checking or reading it afresh costs comes out of the day's free pot (money.mjs). Never throws.
+   * so what checking or reading it afresh costs comes out of the day's free pot (money.mjs). `as` is its press (Reels.pressed): one whose answer was lost, sent again, is given the same reel. Never throws.
    */
-  async give(question, { notes = [question], place = null, made = null, narrator = this.reels.usual, chosen = true, onCheck = () => {}, judge = true, free = false, own = null } = {}) {
+  async give(question, { notes = [question], place = null, made = null, narrator = this.reels.usual, chosen = true, onCheck = () => {}, judge = true, free = false, own = null, as = null } = {}) {
     try {
       const mine = await this.found(question, place);
       if (mine) {
-        const given = await this.hand(mine.entry, mine.copy, narrator, { notes, owned: true, own, made, kept: { match: 'same words' } }, chosen, free);
+        const given = await this.hand(mine.entry, mine.copy, narrator, { notes, owned: true, own, as, made, kept: { match: 'same words' } }, chosen, free);
         if (given) this.improve(mine.entry, mine.copy.reel, narrator, question);
         return given;
       }
@@ -473,7 +473,7 @@ export class Saved {
       // as it is in the store now: a thing to try may have been made again since it was listed (build(), on another machine)
       const now = meant?.entry ? await this.entryAt(meant.entry.key) : null, same = now && this.givable(now, place, question) ? await this.sound(now) : null;
       if (meant?.entry && !now) this.unlist(meant.entry.key);
-      const given = same ? await this.hand(now, same, narrator, { notes, owned: true, own, made, kept: { match: 'same meaning', ...(meant.cents ? { cents: meant.cents } : {}) } }, chosen, free) : null;
+      const given = same ? await this.hand(now, same, narrator, { notes, owned: true, own, as, made, kept: { match: 'same meaning', ...(meant.cents ? { cents: meant.cents } : {}) } }, chosen, free) : null;
       if (given) {
         this.improve(now, same.reel, narrator, question);
         return given;

@@ -15,8 +15,8 @@ import { chime, madeBar, sendInSight, STOP_SAYS, watched, WATCHED_MS } from '../
 import { DRAW_S, drawersOf, Easel, FLY_S, framesOf, HOLD_S, paintMaking, rowOf, SCREEN, SKY_ROOM, skyWords, STRIP, thingsOf } from '../site/js/making.js';
 import { askFor } from '../site/js/maker.js';
 import { leadsHere, lineUnderHead, lineUpRows } from '../site/js/menu.js';
-import { startOnePress } from '../site/js/onepress.js';
-import { addTalker, fitEnd, keyAsks, nowPlaying, onItsSide, PRESSED, PULSE_MS, pulseFor, ReelPlayer, RESTS_MS, secondOfTwo, SWIPE_MS, SWIPE_PX, swipeAsks, widestTime } from '../site/js/player.js';
+import { RESTS_MS as KEY_RESTS_MS, sameAgain, startOnePress } from '../site/js/onepress.js';
+import { addTalker, fitEnd, isQuiet, keyAsks, nowPlaying, onItsSide, PRESSED, PULSE_MS, pulseFor, ReelPlayer, RESTS_MS, secondOfTwo, SWIPE_MS, SWIPE_PX, swipeAsks, widestTime } from '../site/js/player.js';
 import { Player } from '../src/player.js';
 import { PACES, pacedClock, rateOf } from '../site/js/pace.js';
 import { canRecord } from '../site/js/hearing.js';
@@ -103,10 +103,12 @@ describe('putting a page together', () => {
     assert.match(html.press, /<link rel="canonical" href="https:\/\/reels\.example\/press">/);
   });
 
-  it('asks for every script at once, and the first reel with them', () => {
+  it('names every script for boot.js to ask for at once, before it and after the styles, and asks for the first reel', () => {
     const modules = siteModules();
     assert.ok(modules.includes('/site/js/main.js') && modules.includes('/site/js/player.js') && modules.includes('/src/kit.js') && modules.includes('/src/icons.js'));
-    for (const path of modules) assert.ok(html.home.includes(`<link rel="modulepreload" href="/v/${codeVersion()}${path}">`), path);
+    for (const path of modules) assert.ok(html.home.includes(`<link rel="ahead" href="/v/${codeVersion()}${path}">`), path);
+    assert.doesNotMatch(html.home, /modulepreload/, 'none is asked for beside the styles: the page took 3 seconds longer to show on a slow phone');
+    assert.match(html.home, /site\.css">\n(?:<link rel="ahead" href="[^"]+">\n)+<script src="[^"]+\/site\/js\/boot\.js">/);
     assert.match(html.home, /<link rel="preload" as="fetch" crossorigin href="\/reels\/pension-letter\/reel\.json">/, 'the reel someone new watches first');
     assert.doesNotMatch(html.press, /rel="preload" as="fetch"/, 'a page with no player fetches no reel ahead');
   });
@@ -129,7 +131,7 @@ describe('putting a page together', () => {
     const words = (name) => html[name].replace(/<wbr>/g, '');
     assert.ok(words('claude').includes(`<code class="address" id="code-line">${line('https://reels.example')}</code>`), 'the service\'s own address');
     assert.match(html.claude, /<button [^>]*data-copy="#code-line" data-says="#code-said"[^>]*>Copy the line<\/button>/);
-    assert.match(html.claude, /<a href="#claude-code">[^<]+<\/a>[\s\S]*<li id="claude-code"/, 'and the first step says where it is');
+    assert.match(html.claude, /<details id="claude-code">\s*<summary>I use Claude Code<\/summary>/, 'and a question of its own says where it is');
     const readme = readFileSync(root('README.md'), 'utf8');
     assert.ok(readme.includes(line('https://pixelreel.pro')));
     for (const [add] of readme.matchAll(/plugin (?:marketplace add|install [^\n]*--marketplace) ?OllySalanson\/pixelreel[^\n]*/g)) assert.match(add, /--sparse \.claude-plugin plugins/, add);
@@ -705,6 +707,23 @@ describe('a page for each example reel', () => {
     }
   });
 
+  it('tells the example watched first as a story: somewhere, with somebody in it, and something that happens as it is said', () => {
+    // it was made before there was a stage: a word at a time on a dark screen, with a scene of empty cards, and eight made-up
+    // readers of eight would rather have watched the story (24 Dec 2026)
+    const { scenes } = JSON.parse(readFileSync(root(`reels/${FIRST_EXAMPLE}/reel.json`), 'utf8'));
+    const { clips } = JSON.parse(readFileSync(root(`reels/${FIRST_EXAMPLE}/audio/manifest.json`), 'utf8'));
+    for (const { title: scene, say, picture } of scenes) {
+      assert.equal(picture.type, 'stage', scene);
+      assert.ok(picture.things.some((thing) => thing.label === 'You' || thing.label === 'You, retired'), `${scene}: whose letter it is, is in it`);
+      assert.ok(picture.moves.length >= 2, `${scene}: things happen`);
+      const { seconds } = clips.find((clip) => clip.text === say);
+      // held still, what a thing was stands beside what it became: a crystal ball changed only for its label stood there twice
+      for (const move of picture.moves.filter(({ do: what }) => what === 'change')) assert.notEqual(move.what, picture.things.find(({ id }) => id === move.who).is, `${scene}: ${move.who} becomes something else`);
+      for (const move of picture.moves) assert.ok(say.includes(move.cue) && move.at >= 0 && move.at < seconds, `${scene}: "${move.cue}" is said, at ${move.at} of ${seconds}`);
+    }
+    assert.ok(new Set(scenes.map(({ picture }) => picture.place)).size >= 4, 'and it goes places');
+  });
+
   it('gives the reel that explains Pixel Reel, and every example, a page of its own', () => {
     const hard = ['electric-wire', 'time-slows-down', 'the-big-bang', 'how-chatgpt-talks', 'dark-matter', 'butterfly-tornado', 'bigger-infinities', 'what-bitcoin-is'];
     assert.deepEqual(WATCH, ['pixel-reel', ...EXAMPLES.map((example) => example.name), ...hard, 'dracula-letter'], 'and the letter beside the box, which is no poster');
@@ -1068,9 +1087,15 @@ describe('making a reel starts on the home page', () => {
       const words = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8').replace(/\s+/g, ' ');
       return [...words.matchAll(/works? on every Claude plan/g)].map(({ index }) => [file, words.slice(index, index + 180)]);
     });
-    assert.equal(claims.length, 3, 'the page, what a search shows of it, and the docs');
+    assert.equal(claims.length, 2, 'what a search shows of the page, and the docs');
+    // and the page itself, as it is sent, with accounts and without
+    for (const door of [null, { sitekey: 'k', ways: ['google'], signUp: true, free: { most: 3, period: 'month' } }]) {
+      const said = sitePage('claude', 'https://reels.example', { values: { here: 'on' }, door }).split('<main')[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' '), at = said.indexOf('every Claude plan');
+      assert.ok(at > 0, 'the page says which plans it works on');
+      claims.push(['the page', said.slice(at, at + 240)]);
+    }
     for (const [file, after] of claims) assert.match(after, /Team or Enterprise plan, whoever runs Claude/, file);
-    assert.match(readFileSync(new URL('../site/pages/claude.html', import.meta.url), 'utf8'), /Claude at work\?<\/strong>[^<]*Send them this page\. Once they have added it, press <strong>Connect<\/strong>/, 'and what somebody who cannot add it does');
+    assert.match(readFileSync(new URL('../site/pages/claude.html', import.meta.url), 'utf8'), /<details id="at-work">\s*<summary>I use Claude at work<\/summary>\s*<p>[^<]*Send them this page\. Once they have added it, press <strong>Connect<\/strong>/, 'and what somebody who cannot add it does');
   });
 
   it('never says Pixel Reel is by invitation, on any page', () => {
@@ -2057,9 +2082,9 @@ describe('a step\'s number', () => {
   it('stands in the middle of its square, as every gold number does', () => {
     // the pixel font keeps room above its digits, and they sat 2 to 4 pixels low (round 90, Maureen)
     const css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(css, /\n\.step \.step-n, \.walk-n \{ padding-bottom: 0\.13em; \}/);
-    // in a square as big as it was: each is a fixed size, its room inside it
-    for (const square of [/\n\.step \.step-n \{ [^\n]*width: 3\.25rem; height: 3\.25rem; display: grid; place-items: center;/, /\n\.walk-n \{ width: 3\.75rem; height: 3\.75rem; margin: var\(--u\); display: grid; place-items: center;/]) assert.match(css, square);
+    assert.match(css, /\n\.step \.step-n \{ padding-bottom: 0\.13em; \}/);
+    // in a square as big as it was: a fixed size, its room inside it
+    assert.match(css, /\n\.step \.step-n \{ [^\n]*width: 3\.25rem; height: 3\.25rem; display: grid; place-items: center;/);
     assert.match(css, /\n\*, \*::before, \*::after \{ box-sizing: border-box; \}/);
   });
 });
@@ -2174,16 +2199,6 @@ describe('the page\'s one width', () => {
     // and the player with its notes, sized by the screen's height, no wider either: at most 83rem, it stood 8 pixels past
     // the bar and the foot at each side of a tall screen (round 151, Priya, at 2560 x 1305)
     assert.match(css, /\n {2}\.watch-in:has\(> \.watch-pair > \.mynotes:not\(\[hidden\]\)\) \{ width: min\(100% - 2 \* var\(--gutter\), var\(--page\), var\(--player, 60rem\) \+ 23rem\);/);
-  });
-});
-
-describe('the steps to add it to Claude', () => {
-  it('have their pictures as wide as the box beside step 2, their dark edges on the page\'s line', () => {
-    // as wide as the column, a picture's margin put its edge 8 pixels past the line and past the box's (round 101, Maureen)
-    const css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(css, /, \.walk-step > \.shot, \.box \{\n {2}background: var\(--card\); margin: var\(--u\);/, 'both framed, with a margin of 4 pixels for the dark edge');
-    assert.match(css, /\n\.walk-step > \.shot \{ width: calc\(100% - var\(--u\) \* 2\); \}\n/, 'so a picture takes the column less its two margins, as the box does');
-    assert.match(css, /\n {2}\.walk-step > \.shot, \.walk-step > \.box \{ grid-column: 2; width: min\(100% - var\(--u\) \* 2, 26rem\); \}\n/, 'and on a tablet the same as each other');
   });
 });
 
@@ -3308,7 +3323,7 @@ describe('before the page is drawn', () => {
       watchers: [], heard: {}, html: { dataset: { code: 'the-page-of-now', ...(opened ? { opened } : {}), ...(door ? { door } : {}) }, style: { said: {}, setProperty(name, value) { this.said[name] = value; } } },
       localStorage: { getItem: (key) => (key === 'pixelreel-mine' ? mine : key === 'pixelreel-tried' ? tried : key === 'pixelreel-passed' ? passed : key === 'pixelreel-sound' ? sound : key === ACCOUNT_SEEN ? account : key === REELS_LEFT ? left : key === LAST ? last : saved) },
       MutationObserver: class { constructor(run) { this.run = run; page.watchers.push(this); } observe(target, options) { this.options = options; } disconnect() {} },
-      addEventListener: (name, run) => { page.heard[name] = run; },
+      addEventListener: (name, run) => { page.heard[name] = run; if (name === 'click') page.clicks.push(run); }, clicks: [],
       ...(voice ? { speechSynthesis: {}, SpeechSynthesisUtterance: class {} } : {}),
       navigator: { ...(share ? { share() {} } : {}), ...hearing.navigator },
       matchMedia: (query) => (query === '(prefers-color-scheme: dark)' && dark ? dark : { matches: coarse && query === '(pointer: coarse)' }),
@@ -3338,7 +3353,7 @@ describe('before the page is drawn', () => {
       location: { reload: () => { page.loads++; }, search: '', hash: '' }, navigator: { onLine: online }, fetch: (path, how) => { page.asked = [path, how.cache]; return reach(); }, setTimeout: (run, ms) => timers.push([run, ms]),
       localStorage: { getItem: () => null }, MutationObserver: class { observe() {} disconnect() {} }, matchMedia: () => ({ matches: false }), addEventListener: (name, run) => { const before = heard[name]; heard[name] = (event) => { before?.(event); run(event); }; }, TypeError,
       sessionStorage: { getItem: (key) => kept[key] ?? null, setItem: (key, value) => { if (forgets) throw new Error('nowhere to keep it'); kept[key] = value; }, removeItem() {} },
-      document: { documentElement: page.html, querySelector: () => null, getElementById: () => null, addEventListener() {} }
+      document: { documentElement: page.html, querySelector: () => null, querySelectorAll: () => [], getElementById: () => null, addEventListener() {} }
     });
     if (gone) page.pixelreelGone = true;
     runInNewContext(readFileSync(root('site/js/boot.js'), 'utf8'), page);
@@ -3440,6 +3455,21 @@ describe('before the page is drawn', () => {
     assert.equal(boot({ sound: 'on' }).page.html.dataset.sound, undefined, 'only off is kept');
     assert.equal(boot({ sound: 'off', saved: '{"font":"atkinson"}' }).page.html.dataset.font, 'atkinson', 'beside what Easier reading keeps');
     assert.equal(SOUND_KEPT, 'pixelreel-sound', 'the name boot.js reads it by');
+  });
+
+  it('takes a press of the Sound key before the player has come: it says so at once, and the reel opens so', () => {
+    for (const refuses of [false, true]) {
+      const { page } = boot(), kept = {}, reel = {}, key = { disabled: false, closest: (what) => ({ '.reel-sound': key, '.reel': reel })[what] ?? null };
+      const no = () => { throw new Error('nothing may be kept'); };
+      Object.assign(page.localStorage, refuses ? { setItem: no, removeItem: no } : { setItem: (name, value) => { kept[name] = value; }, removeItem: (name) => { delete kept[name]; } });
+      const press = () => { for (const run of page.clicks) run({ target: key, preventDefault() {} }); return [page.html.dataset.sound, kept[SOUND_KEPT]]; };
+      assert.deepEqual(press(), ['off', refuses ? undefined : 'off']);
+      assert.deepEqual(press(), [undefined, undefined], 'and on again');
+      key.disabled = true;
+      assert.deepEqual(press(), [undefined, undefined], 'not under a reel still being made');
+      Object.assign(key, { disabled: false }); reel.pixelreel = {};
+      assert.deepEqual(press(), [undefined, undefined], 'and left to a player that is awake');
+    }
   });
 
   it('has the front page of somebody signed in from the first moment: that they have reels, and how many new ones are left', () => {
@@ -4552,7 +4582,7 @@ describe('no choice of how much is drawn', () => {
     assert.doesNotMatch(css, /mynotes-draw|data-draw\]|data-draw=|--box-on|--box-set/);
     assert.doesNotMatch(readFileSync(root('service/server.mjs'), 'utf8'), /draws: |effortOf/);
     // a reel made again from its page asks for nothing but how
-    assert.match(readFileSync(root('site/js/watch.js'), 'utf8'), /asked = JSON\.stringify\(\{ again: id, how: button\.dataset\.remake \}\);\n[^\n]*body: asked \}\), \{ check, asked, wanted: /);
+    assert.match(readFileSync(root('site/js/watch.js'), 'utf8'), /asked = JSON\.stringify\(\{ again: id, how: button\.dataset\.remake \}\);\n[^\n]*body: asked, signal \}\), \{ check, asked, still: [^\n]*, wanted: /);
   });
 });
 
@@ -4735,7 +4765,7 @@ describe('the bar under a reel\'s picture', () => {
     assert.match(css, /\n\.reel-seek \{[^}]*overflow: hidden; isolation: isolate; \}/, 'over them only, not over what is round the bar');
     assert.match(css, /\n\.reel-seek-fill::after, \.reel-seek-made::after \{ content: ''; position: absolute; z-index: 1;/);
     assert.match(css, /\n\.reel-seek \.tick \{ position: absolute;(?![^}]*z-index)[^}]*\}/, 'the marks themselves on no layer of their own');
-    assert.match(one, /\n\.seek \{[^}]*touch-action: none; isolation: isolate; \}/);
+    assert.match(one, /\n\.seek \{[^}]*touch-action: pan-y; isolation: isolate; \}/);
     assert.match(one, /\n\.seek-fill::after \{ content: ''; position: absolute; z-index: 1;/);
     assert.match(one, /\n\.seek \.tick \{ position: absolute;(?![^}]*z-index)[^}]*\}/);
   });
@@ -4932,7 +4962,7 @@ describe('the box', () => {
         ['mic', 'Speak', 'button', 'aria-pressed="false"']   // there from the start where the microphone can hear (site.css, boot.js)
       ], name);
       assert.equal((box.match(/<button/g) ?? []).length, 3, `${name}: two small keys and one button with words`);
-      assert.match(form, /<\/svg><\/button>\s*<button class="btn btn-gold mynotes-make" id="mynotes-make" type="submit" aria-keyshortcuts="Enter Control\+Enter Meta\+Enter" disabled>(?:Make it|Watch the answer)<\/button>\s*<\/div>/, name);
+      assert.match(form, /<\/svg><\/button>\s*<button class="btn btn-gold mynotes-make" id="mynotes-make" type="submit" disabled>(?:Make it|Watch the answer)<\/button>\s*<\/div>/, name);
       // beside a reel no words of instruction: its name, and the one button (what the line is for is its placeholder, which goes as it is written in).
       // On the home page the big words are the line itself, with what may go in it under them (24 Dec 2026)
       // (and on the home page Ask more about, out of sight but for a few minutes after a reel made there)
@@ -5459,11 +5489,9 @@ describe('press words to hear them', () => {
 });
 
 describe('adding it to Claude from a phone', () => {
-  it('tells someone on a phone that a computer is easier at the first step, under the big button, not at the foot of the page', () => {
-    const first = html.claude.slice(html.claude.indexOf('<li class="walk-step">'), html.claude.indexOf('</li>', html.claude.indexOf('<li class="walk-step">')));
-    assert.match(first, /Open Claude and add it<\/a>[\s\S]*<div class="walk-note" data-on-phone hidden>[\s\S]*<strong>On a phone\?<\/strong> It is easiest to add it on a computer\./);
-    assert.match(first, /<\/div>\s*<canvas class="shot"/, "and the step's picture is still the step's");
-    assert.match(html.claude, /<li data-not-phone><svg[\s\S]*?<\/svg><p><strong>On a phone\?<\/strong>/, 'the note at the foot is for someone who is not on one');
+  it('tells someone on a phone that a computer is easier with the presses, not at the foot of the page', () => {
+    const presses = html.claude.slice(html.claude.indexOf('id="presses-title"'), html.claude.indexOf('id="stuck-title"'));
+    assert.match(presses, /Open Claude<\/a>[\s\S]*<div class="add-phone" data-on-phone hidden>\s*<p><strong>On a phone\?<\/strong> It is easiest to add it on a computer\./);
     const app = readFileSync(root('site/js/app.js'), 'utf8');
     assert.match(app, /querySelectorAll\('\[data-on-phone\]'\)\) part\.hidden = device === 'computer';/);
     assert.match(app, /querySelectorAll\('\[data-not-phone\]'\)\) part\.hidden = device !== 'computer';/);
@@ -5513,7 +5541,7 @@ describe('on Dark paper, which is chosen so that nothing dazzles', () => {
       ['--box-line', 'var(--frame)'], ['--box-chip', '#1d3050'], ['--box-chip-line', 'var(--dusk)'], ['--box-lit', 'var(--dusk)'], ['--box-off', 'var(--dusk)'], ['--box-off-edge', 'var(--deep)']]) {
       assert.ok(night.includes(`${name}: ${value};`), name);
     }
-    const box = css.slice(css.indexOf('\n.mynotes { position'), css.indexOf('\n/* ---------------------------------------------------------------- adding it to Claude'));
+    const box = css.slice(css.indexOf('\n.mynotes { position'), css.indexOf('\n/* ---------------------------------------------------------------- an address to copy'));
     assert.doesNotMatch(box, /var\(--(?:navy|cream|mist|dusk|night)\)|#1d3050/);
     // a line for each light paper's tint, round the things to try
     for (const paper of ['blue', 'peach', 'mint', 'rose', 'lilac']) assert.match(css, new RegExp(`\\nhtml\\[data-paper="${paper}"\\] \\{ [^}]*--tint-line: #[0-9a-f]{6}; \\}`), paper);
@@ -6460,7 +6488,18 @@ describe('the sound switched off, kept for the next reel', () => {
       assert.equal(shows(coming), 'Turn sound off');
       assert.deepEqual(come.player.set, [true, false], 'told once each time, not again by its own news');
       coming.toggleSound();
-      assert.deepEqual(storage.kept, {}, 'a reel that has not come has no sound to switch');
+      assert.deepEqual([storage.kept, come.player.muted, shows(coming), globalThis.document.documentElement.dataset.sound], [{ 'pixelreel-sound': 'off' }, true, 'Turn sound on', 'off'], 'pressed before its reel has come, on a slow line, it is kept for it');
+      coming.toggleSound();
+      assert.deepEqual([storage.kept, come.player.muted, shows(coming)], [{}, false, 'Turn sound off']);
+      coming.soundKey.disabled = true;
+      coming.toggleSound();
+      assert.deepEqual(storage.kept, {}, 'a reel still being made has no sound to switch');
+      Object.defineProperty(globalThis, 'localStorage', { value: null, configurable: true, writable: true });
+      coming.soundKey.disabled = false;
+      coming.toggleSound();
+      assert.deepEqual([isQuiet(), come.player.muted], [true, true], 'where the browser keeps nothing, it lasts as long as the page');
+      coming.toggleSound();
+      assert.deepEqual([isQuiet(), come.player.muted], [false, false]);
     } finally {
       globalThis.document = was[0];
       Object.defineProperty(globalThis, 'localStorage', { value: was[1], configurable: true, writable: true });
@@ -6468,12 +6507,12 @@ describe('the sound switched off, kept for the next reel', () => {
     const player = readFileSync(root('site/js/player.js'), 'utf8');
     assert.match(player, /this\.soundKey\.onclick = \(\) => this\.toggleSound\(\);/);
     assert.match(player, /else if \(asks === 'sound'\) this\.toggleSound\(\);/, 'M too');
-    assert.match(player, /this\.player\.muted = soundKeptOff\(deviceStorage\(\)\);/, 'a reel opens as the sound was left');
-    assert.match(player, /if \(soundKeptOff\(deviceStorage\(\)\)\) this\.showSound\(true\);/, 'and its key says so before it has come');
+    assert.match(player, /this\.player\.muted = isQuiet\(\);/, 'a reel opens as the sound was left');
+    assert.match(player, /if \(isQuiet\(\)\) this\.showSound\(true\);/, 'and its key says so before it has come');
   });
 
   it('is said on the privacy page, with the other choices kept on the device', () => {
-    assert.match(readFileSync(root('site/pages/privacy.md'), 'utf8'), /- What you type in the box stays in the tab you typed it in\. It goes when you send it, close\s+the tab or sign out, or in a day\. If the page says who to ring, it goes as you leave the page\./);
+    assert.match(readFileSync(root('site/pages/privacy.md'), 'utf8'), /- What you type in the box stays in the tab you typed it in\. It goes when you send it, close\s+the tab or sign out, or in a day\. Your browser can bring back a tab you closed, with your words in it\.\s+If the page says who to ring, your words go as you leave the page, and no tab brings them back\./);
   });
 });
 
@@ -6681,6 +6720,40 @@ describe('a double-click on the site', () => {
     send('click', el(['button']), 1);
     const key = send('click', el(['button']), 0);
     assert.ok(!key.stopped && !key.prevented, 'a key\'s press counts no clicks');
+  });
+
+  it('is not an answer to the question it asks, where Yes comes under the same finger; any other press of Yes is, at once', () => {
+    const first = { detail: 1, clientX: 200, clientY: 300 }, yes = (clientX, since, detail = 1) => sameAgain({ detail, clientX, clientY: 300 }, first, since);
+    assert.deepEqual([yes(200, 200), yes(215, KEY_RESTS_MS - 1), yes(200, KEY_RESTS_MS), yes(260, 200), yes(200, 200, 0)], [true, true, false, false, false], 'a key counts no clicks, and never has its keyboard on Yes');
+  });
+
+  // 24 Dec 2026: Enter pressed twice, or held down, on Delete had its second press land on Yes, and the reel was gone for good
+  it('is one press of a key too, where the page has moved the keyboard since the first', () => {
+    const { el } = started(), heard = {};
+    startOnePress({ addEventListener: (kind, fn) => { heard[kind] = fn; } });
+    const [remove, yes, words] = [el(['button']), el(['button']), el([])];
+    const send = (kind, key, target, timeStamp, repeat = false) => {
+      let stopped = 0;
+      heard[kind]({ key, target, timeStamp, repeat, preventDefault() { stopped += 1; }, stopImmediatePropagation() { stopped += 1; } });
+      return stopped === 2;
+    };
+    let now = 0;
+    const press = (key, target, after = 130) => { now += after; const down = send('keydown', key, target, now); return [down, send('keyup', key, target, now)]; };
+    const [went, letGo] = [[false, false], [true, true]];
+    for (const key of ['Enter', ' ']) {
+      assert.deepEqual(press(key, remove, 5000), went, 'the first is a press');
+      assert.deepEqual([press(key, yes), press(key, yes, KEY_RESTS_MS - 1), press(key, yes, KEY_RESTS_MS)], [letGo, letGo, went], 'the next is let go on another key, and answers once it has rested');
+      assert.deepEqual([press(key, remove, 5000), press(key, remove), press(key, remove)], [went, went, went], 'on the same key each one counts');
+      press(key, remove, 5000);
+      press('Tab', remove);
+      assert.deepEqual(press(key, yes), went, 'they moved the keyboard there themselves');
+    }
+    press('Enter', remove, 5000);
+    now += 40;
+    assert.ok(send('keydown', 'Enter', remove, now, true), 'held, it presses a key once');
+    now += 3000;
+    assert.ok(send('keydown', 'Enter', yes, now, true), 'and never the one it is moved to, however long it is held');
+    assert.deepEqual([send('keydown', 'Enter', words, now + 5000), send('keydown', 'Enter', words, now + 5040, true)], [false, false], 'but in a letter being written it makes line after line');
   });
 
   it('is let go on every page, before Counting hears it', () => {

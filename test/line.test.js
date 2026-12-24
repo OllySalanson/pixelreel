@@ -16,7 +16,7 @@ import { createService } from '../service/server.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { leftBehind, reworded, shownOn, swapped, swapsIn, tidyLine, withLine } from '../src/line.js';
 import { PICTURES } from '../src/pictures.js';
-import { spokenAt } from '../src/said.js';
+import { spokenAt, spokenWords } from '../src/said.js';
 import { onPage } from './small-page.js';
 
 const CAFE = {
@@ -170,7 +170,7 @@ describe('the check of a changed line', () => {
 
 describe('a line of a reel changed by whoever made it', () => {
   let store, reels, spoken, verdict, asked, dir, server, local, videos, unread;
-  const seconds = (say) => 2 + say.length / 20;
+  const seconds = (say) => 2 + say.length / 20, saidIn = (say) => spokenWords(say).map((_, i) => i * 0.4);   // a word every 0.4 seconds
 
   /** Reads each line it is not given a recording of, as recordWith's children do, and notes what was read and by whom. */
   async function record(at, _log, onLine, { voice = null } = {}) {
@@ -183,7 +183,7 @@ describe('a line of a reel changed by whoever made it', () => {
       const old = had.find((one) => one.text === say);
       if (old) return old;
       spoken.push({ say, voice: voice?.voice ?? 'peter_yearsley' });
-      const clip = { text: say, file: `clip${spoken.length}.mp3`, seconds: seconds(say) };
+      const clip = { text: say, file: `clip${spoken.length}.mp3`, seconds: seconds(say), said: saidIn(say) };
       writeFileSync(join(at, 'audio', clip.file), `ID3 ${say}`);
       onLine?.(i + 1, raw.scenes.length, clip, 0);
       return clip;
@@ -239,6 +239,8 @@ describe('a line of a reel changed by whoever made it', () => {
     const now = await play(id);
     assert.deepEqual([now.reel.scenes[1].say, now.reel.scenes[1].picture.things[0].is], [TUESDAY, 'freezer']);
     assert.ok(now.clips.some((clip) => clip.text === TUESDAY));
+    const cued = spokenWords(TUESDAY).findIndex(({ word }) => word === 'clean') * 0.4 - 0.25;
+    assert.ok(Math.abs(now.reel.scenes[1].picture.moves[0].at - Math.max(0.3, cued)) < 0.06, `and it shakes as "cleaned" is said in the new recording: ${now.reel.scenes[1].picture.moves[0].at}, ${cued}`);
   });
 
   it('goes on playing for somebody halfway through it', async () => {

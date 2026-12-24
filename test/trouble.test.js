@@ -49,6 +49,12 @@ describe('somebody\'s own trouble, told by plain rules (trouble.js)', () => {
     assert.ok(quiet.length <= 6, `quiet over ${quiet.length}: ${quiet.join(' | ')}`);
   });
 
+  it('says nothing of a thing at home that has stopped, but does of anybody or anything it does not know', () => {
+    // "my boiler has stopped again" was given Childline (24 Dec 2026)
+    for (const words of ['my boiler has stopped again', 'my car has stopped', 'my washing machine has stopped', 'My watch has stopped.', 'my heating has stopped working', 'my hair has stopped growing', 'our new fridge just stopped last night', 'my grandads clock has stopped']) assert.equal(troubleIn(words), null, words);
+    for (const words of ['my dad has stopped', 'my nan has stopped', 'my heart has stopped', 'my heart stopped', 'my chest has stopped', 'my breathing has stopped', 'my hair has stopped', 'my baby has stopped moving', 'he has stopped breathing', 'my period has stopped', 'my mum has stopped talking to me', 'my insulin pump has stopped',
+      'my boiler has stopped and im scared', 'my boiler has stopped and we are cold', 'my car has stopped and he wont let me out', 'my boiler has stopped because of him', 'my car has stopped on the motorway', 'the police stopped my car']) assert.ok(troubleIn(words) || emergencyIn(words), words);
+  });
   it('nor of any question of the site\'s own', () => {
     for (const line of [...TRY_ONE, ...TRY_MORE]) assert.equal(troubleIn(line), null, line);
   });
@@ -583,11 +589,30 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
     const dying = new Moment({ said: 'i want to die, he hits me', rule: 'die' });
     dying.hear({ moment: 'child' });
     assert.deepEqual([dying.trouble, dying.also], ['die', 'child'], 'but wanting to die is never second');
+    const minded = new Moment({ said: 'the lady who looks after me pinches me', rule: 'child' });
+    minded.hear({ moment: 'cared' });
+    assert.deepEqual([minded.trouble, minded.also], ['child', 'cared'], 'nor Childline, for a child in care whom Claude took for somebody old');
     const later = new Moment({ said: 'when does the cat come home', playful: true });
     assert.ok(later.plays);
     assert.ok(later.hear({ moment: 'child' }));
     assert.ok(later.trouble === 'child' && !later.plays);
     assert.ok(!new Moment({ said: 'my chest hurts', urgent: true, playful: true }).plays, 'nor under 999');
+  });
+
+  it('is an emergency as soon as Claude says that somebody is in danger now, but where the rules have heard who to ring', () => {
+    for (const rule of [null, 'talk']) {
+      const one = new Moment({ said: 'theres an arm waving out by the buoy', rule, playful: true });
+      assert.ok(one.hear({ moment: 'danger' }), 'the page is told that something changed');
+      assert.deepEqual([one.urgent, one.trouble, one.plays, one.away, one.unsure, one.lined, one.named], [true, null, false, true, false, false, false]);
+      assert.equal(one.hear({ moment: 'danger' }), false);
+    }
+    const kind = new Moment({ said: 'nobody will be left out but the ceiling is making a cracking noise', rule: 'child', promised: true });   // a promise is nobody's trouble
+    kind.hear({ moment: 'danger' });
+    assert.deepEqual([kind.urgent, kind.trouble], [true, null]);
+    // whose lines are about that, and say 999 too
+    const hidden = new Moment({ said: 'he is coming up the stairs', rule: 'home' });
+    hidden.hear({ moment: 'danger' });
+    assert.deepEqual([hidden.urgent, hidden.trouble, hidden.away], [false, 'home', true]);
   });
 
   it('has one small line under it to who to ring, wherever it may mean them, and wherever it is not known to play', () => {
@@ -647,7 +672,7 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
 
   it('has nothing playful beside who to ring, on either page with a box', () => {
     // "Not yours. Phew.", a grinning ball and "Feed me Dracula's letter" stood beside Childline's number, for "my uncle keeps coming into my room" (24 Dec 2026)
-    assert.match(read('site/js/notes.js'), /sayUrgent\(urgent, told, currentPlace\(storage\)\);\n {4}urgent\?\.ownerDocument\?\.documentElement\.toggleAttribute\('data-ring', ringing\(\)\);/, 'said of the whole page each time the box is looked at, and taken back once it is gone');
+    assert.match(read('site/js/notes.js'), /sayUrgent\(urgent, stands, currentPlace\(storage\)\);\n {4}urgent\?\.ownerDocument\?\.documentElement\.toggleAttribute\('data-ring', ringing\(\)\);/, 'said of the whole page each time the box is looked at, and taken back once it is gone');
     const letter = read('site/css/letter.css');
     assert.match(letter, /^:root\[data-ring\] \.hero-in \.munch \{ visibility: hidden; \}$/m, 'the letter goes, and the box beside it stays where it is');
     assert.match(letter, /@container hero not \(min-width: 72rem\) \{ :root\[data-ring\] \.hero-in \.munch \{ display: none; \} \}/);

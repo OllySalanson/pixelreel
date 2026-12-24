@@ -445,7 +445,7 @@ html:is(.translated-ltr, .translated-rtl) :is(.hero-lead, .mynotes-get) > font:h
 .just-paid .till-days li { padding-bottom: 0.45rem; }
 .just-paid .till-days span { padding: 0.1rem 0.25rem; font-size: 1.35rem; }
 .just-paid .till-days strong { margin-top: 0.3rem; font-size: 1.6rem; line-height: 1.15; letter-spacing: -0.02em; }
-.just-paid .till-days p { padding-inline: 0.2rem; font-size: 1.0625rem; line-height: 1.3; }
+.just-paid .till-days p { padding-inline: 0.2rem; font-size: 1.0625rem; line-height: 1.3; text-wrap: balance; }
 /* how many new reels are left, beside Make it: in words alone. In a box of its own, "40 left" looked like a key, and did not say of what (23 Dec 2026) */
 .left-tag { align-self: center; margin-inline: auto 0.9rem; font-weight: 700; font-size: 1.0625rem; white-space: nowrap; }
 .left-tag:empty { display: none; }
@@ -813,7 +813,7 @@ html.reel-filling { overflow: hidden; }
 .reel.is-sorry .reel-keys, .reel.is-sorry .reel-seek { display: none; }
 .reel.is-sorry .reel-cap { padding-bottom: 1.25rem; }
 .reel-big .ico { width: 1.4rem; height: 1.6rem; fill: currentColor; }
-.reel-seek { position: relative; height: 1.125rem; background: #22344f; border-block: var(--u) solid var(--frame); box-sizing: content-box; cursor: pointer; touch-action: none; overflow: hidden; isolation: isolate; }
+.reel-seek { position: relative; height: 1.125rem; background: #22344f; border-block: var(--u) solid var(--frame); box-sizing: content-box; cursor: pointer; touch-action: pan-y; overflow: hidden; isolation: isolate; }
 .reel-seek:focus-visible { clip-path: inset(calc(var(--u) * -2) 0); }   /* the keyboard's ring 4 pixels clear over and under it, as round every key; cut where it ends, so the frame closes it */
 .reel-seek-fill, .reel-seek-made { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--gold); }
 .reel-seek-fill::after, .reel-seek-made::after { content: ''; position: absolute; z-index: 1; top: 0; bottom: 0; right: calc(var(--u) * -1); width: calc(var(--u) * 2); background: #fff; }   /* over the marks where scenes start: Back and Next leave it on one, and the mark cut the white in two (round 129, Maureen) */
@@ -1030,7 +1030,7 @@ html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-l
 .more::after { content: '\00a0>'; content: '\00a0>' / ''; font-family: var(--pixel); font-size: 1.2em; line-height: 1; }   /* kept with the last word */
 
 /* a framed panel: an ink border with notched corners, and a hard shadow */
-.step, .faq details, .walk-step > .shot, .box {
+.step, .faq details {
   background: var(--card); margin: var(--u);
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line), calc(var(--u) * 3) calc(var(--u) * 3) 0 0 rgba(20, 27, 45, 0.16); }
 
@@ -1049,7 +1049,7 @@ html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-l
 
 /* a gold number's digit in its square's middle: the pixel font keeps room above its digits, and they sat 2 to 4 pixels low,
    a fifteenth of their size (round 90, Maureen); room under the line lifts it by half as much, in a square as big */
-.step .step-n, .walk-n { padding-bottom: 0.13em; }
+.step .step-n { padding-bottom: 0.13em; }
 
 /* who it is for */
 .tile { display: grid; place-items: center; width: 5.5rem; height: 5.5rem; margin: var(--u) var(--u) 1.1rem;
@@ -1968,42 +1968,9 @@ html[data-made][data-last]:not([data-account="in"]) .watch-pair:has(> .reel:not(
 .mynotes-wait li { display: flex; align-items: center; gap: 0.75rem; font-size: 1.125rem; line-height: 1.35; }
 .mynotes-wait li > .px { flex: none; width: 2rem; height: auto; }
 
-/* ---------------------------------------------------------------- adding it to Claude, step by step */
-.walk { display: grid; gap: clamp(2.75rem, 5vw, 4.5rem); }
-.walk-step { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 24rem); gap: 1.5rem clamp(1.5rem, 3.5vw, 3rem); align-items: start; }
-/* a step's picture inside its column, its dark edge on the page's line, as the box beside step 2 has: as wide as the
-   column, its margin put its edge 8 pixels past it, and past the box's (round 101, Maureen) */
-.walk-step > .shot { width: calc(100% - var(--u) * 2); }
-.walk-n { width: 3.75rem; height: 3.75rem; margin: var(--u); display: grid; place-items: center; font: 3.25rem/1 var(--pixel); color: #141b2d; background: var(--gold);
-  box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line); }
-.walk-words h2 { font-size: clamp(1.75rem, 1.6vw + 1.2rem, 2.375rem); }
-.walk-words > p { margin-top: 0.6rem; }
-.walk-words > .btn { margin-top: 1.25rem; }
-.walk-words .row { margin-top: 0.5rem; }
-.walk-words .more { margin-top: 0; }
-.walk-small { font-size: 1.0625rem; color: var(--ink-soft); }
-/* a note to someone on a phone, under the big button: a picture, a few words and a way to send the page on */
-.walk-note { margin: 1.5rem var(--u) 0; padding: 1rem 1.1rem; background: var(--card);
-  box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line); }
-/* the words sit beside the picture while their longest one has room there, and go under it when it has not */
-.walk-note-words { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.5rem 1.1rem; }
-.walk-note-words p { flex: 1 1 12ch; }
-.walk-note .btn { margin-top: 0.9rem; }
-.walk-note .said { min-height: 0; margin-top: 0.25rem; }
-.walk-note .said:empty { display: none; }
-.walk-words .ask { margin-top: 1.1rem; }
-.box { padding: 1.25rem 1.4rem 1.4rem; }
-.box-title { font-size: 1.25rem; font-weight: 800; }
-.box-label { margin-top: 0.8rem; font: 1.25rem/1.2 var(--pixel); letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-soft); }
-.box-field { margin-top: 0.2rem; padding: 0.45rem 0.7rem; font-size: 1.0625rem; font-weight: 500; overflow-wrap: anywhere; background: var(--paper); border: var(--u) solid var(--line); }
-.box-go { margin-top: 1.1rem; max-width: none; text-align: right; }
-.box-go span { display: inline-block; margin: var(--u); padding: 0.4rem 1.2rem; font-weight: 700; color: #141b2d; background: var(--gold);
-  box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line); }
-.hand-steps { display: grid; gap: 1.1rem; max-width: 38rem; padding-left: 1.6em; list-style: decimal; }
-.hand-steps li::marker { font-weight: 800; }
+/* ---------------------------------------------------------------- an address to copy, and a list of short notes */
 .address-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-top: 0.6rem; }
 code.address { display: inline-block; max-width: 100%; padding: 0.55rem 0.9rem; font: 500 1.125rem/1.4 ui-monospace, 'Cascadia Mono', Consolas, monospace; letter-spacing: 0; word-spacing: 0; overflow-wrap: anywhere; color: var(--cream); background: var(--navy); }
-.hand-steps .said { display: block; margin-top: 0.25rem; }
 .notes { display: grid; gap: 1.25rem; margin-top: 2.75rem; max-width: 40rem; }
 .notes .said:empty { min-height: 0; margin: 0; }
 .notes li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.1rem; align-items: start; }
@@ -2156,7 +2123,6 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
   #you-mail-line { break-before: column; }
   .you-list > li:not(.you-top) > .you-ends { grid-auto-flow: column; }
   .you-reels a { padding-block: 0; }
-  .you-list > li:has(#you-keep:not([hidden])) { grid-template-columns: minmax(0, 1fr); justify-items: start; }   /* much to say: its keys under it */
 }
 @container you (width < 30rem) {   /* a phone: their address has the whole line, and its two keys are under it */
   #you-in-line { grid-template-columns: minmax(0, 1fr); }
@@ -2168,6 +2134,11 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .you-card h2 { font-size: 1.5rem; }
 .you-card p { font-size: 1.125rem; }
 .you-card .account-buttons { gap: 0.25rem 0.5rem; }
+/* closing an account, asked in the place of the line it was pressed on */
+#you-closing > .you-card { grid-column: 1 / -1; }
+#you-closing h2:focus { outline: none; }   /* only for a screen reader to begin at */
+.you-goes { display: grid; gap: 0.5rem; }
+.you-goes p { color: var(--ink); }
 :is(.you-list, .till-pay) .mynotes-more input:checked + .mynotes-more-box { background: var(--gold); box-shadow: inset 0 0 0 var(--u) var(--line); }
 :is(.you-list, .till-pay) .mynotes-more input:checked + .mynotes-more-box::after { background: #141b2d; }
 #you-unchecked { display: grid; justify-items: start; gap: 0.5rem; }
@@ -2263,7 +2234,7 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
 @media (max-width: 39.99rem) {
   .section:is(.you, .plans-page) { padding-top: 1rem; }
   .you-list > li { gap: 0.25rem 0.6rem; padding: 0.65rem 0; }
-  .you-list > :is(.you-top, li:has(#you-keep:not([hidden]))) { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }   /* much to say: its key under it */
+  .you-list > .you-top { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }   /* much to say: its key under it */
   .you-top > .you-ends { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.35rem; }   /* two abreast where their words have the room */
   .you-top > .you-ends .btn { flex: 1 1 auto; min-width: max-content; }
   .you-list h2 { font-size: 1.25rem; }
@@ -2475,7 +2446,7 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
      it, so no room kept for any of them, and it lines up with the sections under it */
   .hero-in { width: min(100% - 2 * var(--gutter), var(--page)); padding-block: 1.25rem; }
   h1, h2, h3, summary { break-after: avoid; }
-  li, .box, .walk-step, .step, details { break-inside: avoid; }
+  li, .step, details { break-inside: avoid; }
   .btn { box-shadow: 0 0 0 1px #000; background: #fff; color: #000; }
   /* a picture nobody has scrolled to has not been drawn yet (shots.js): leave it out, not an empty frame.
      (The scenes under a reel are drawn by sheet.js as soon as the reel is ready, and are not these.) */
@@ -2575,8 +2546,6 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .duo { grid-template-columns: minmax(0, 1fr); }
   .fuzz > :is(.head, .telly, .fuzz-was, .fuzz-us) { grid-area: auto; }
   .fuzz > :is(.telly, .fuzz-was, .fuzz-us) { margin-top: 0.75rem; }
-  .walk-step { grid-template-columns: auto minmax(0, 1fr); }
-  .walk-step > .shot, .walk-step > .box { grid-column: 2; width: min(100% - var(--u) * 2, 26rem); }
   /* steps go as many across as fit with their words whole: three on a tablet, one on a phone, fewer with bigger letters */
   .steps { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 2.5rem clamp(1rem, 2.5vw, 1.5rem); }
   .foot-in { grid-template-columns: minmax(0, 1fr); }
@@ -2624,9 +2593,6 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   html[data-space="3"] .voice-name { font-size: min(1.5rem, 6.5vw); }
   .voice .btn, .voice-pick { margin-top: 0.6rem; }
   .voice .btn { padding-inline: 0.25rem; font-size: 1rem; }
-  .walk-step { grid-template-columns: minmax(0, 1fr); }
-  .walk-step > .shot, .walk-step > .box { grid-column: 1; }
-  .walk-n { width: 3rem; height: 3rem; font-size: 2.5rem; }
   .tile { flex: none; width: 4rem; height: 4rem; margin: var(--u); }
   .tile .px { width: 3rem; height: auto; }
   .reel-cap { padding: 0.7rem 0.9rem 0.8rem; }
@@ -2702,8 +2668,6 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .storyboard .step p:not(.step-n) { font-size: 1.0625rem; }
   .doc ul, .doc ol { padding-left: 1.1em; }
   .doc li { font-size: 1rem; }   /* so "OpenDyslexic", in bold on the credits page, fits at the biggest, widest, roomiest letters */
-  .box { padding-inline: 0.9rem; }
-  .box-title { font-size: 1.0625rem; }   /* so "connector" fits the pretend box at the biggest, widest, roomiest letters */
   .pick span { padding-inline: 0.75rem; font-size: 1rem; }   /* so "OpenDyslexic" fits Easier reading when it is the one chosen, at the biggest, widest letters, with room for a scrollbar */
   /* and, where the panel is narrower still (a phone zoomed in: 390 at 150% is 260 wide), "OpenDyslexic", one word in its own
      wide letters (9.2 of them across, 10.3 at the roomiest), is drawn as big as its card has room for: it ran past the panel's
@@ -2761,7 +2725,7 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
   .mynotes-more input:checked + .mynotes-more-box { background: Highlight; }
   .mynotes-more input:checked + .mynotes-more-box::after { background: HighlightText; }
   /* the framed panels (steps, questions, boxes) keep a frame, and a question's + and - a box */
-  .step, .faq details, .walk-step > .shot, .box { border: 2px solid CanvasText; }
+  .step, .faq details { border: 2px solid CanvasText; }
   .bank-tile { border: 2px solid CanvasText; }   /* and each picture of the bank's, its pale card gone */
   .faq summary::after { border: 2px solid ButtonText; }
 }

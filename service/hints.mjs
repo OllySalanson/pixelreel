@@ -24,6 +24,7 @@ import { senseIn } from './bank.mjs';
 import { AN_HOUR, keptSays, keptToHand } from './cached.mjs';
 import { centsOf } from './costs.mjs';
 import { DayCap } from './limits.mjs';
+import { STUCK } from './stuck.mjs';
 
 /** The most pictures named to the writer for one reel. */
 export const HINTS_MOST = 30;
@@ -43,12 +44,18 @@ const ROUND = 12;
 /** A flag is named only where its own name or words are said ("the French flag"): what a flag shows (its colours, its stars) matches far too much. */
 const isFlag = (name) => name.startsWith('flag-');
 
+/** What is said of any of `names` with something stuck to it (STUCK): '' where none has. */
+const stuckLine = (names) => {
+  const some = names.filter((name) => Object.hasOwn(STUCK, name));
+  return some.length ? ` Some are always drawn in the middle of something: ${some.map((name) => `${name} is ${STUCK[name]}`).join('; ')}. Where that would make a scene untrue, name something else there.` : '';
+};
+
 /**
  * What a writer is told of the pictures that fit (`names`), after what it is asked: '' for none. A
  * name is a thing to put on a stage by itself, so that a courthouse is named courthouse, not a town
  * hall labelled "Court".
  */
-export const hintLine = (names) => (names.length ? `Pixel Reel has pictures of these, among others: ${names.join(', ')}. Where one of them is a thing you show, name it by that name, rather than another thing labelled as it. Use only those that fit.` : '');
+export const hintLine = (names) => (names.length ? `Pixel Reel has pictures of these, among others: ${names.join(', ')}. Where one of them is a thing you show, name it by that name, rather than another thing labelled as it. Use only those that fit.${stuckLine(names)}` : '');
 
 /**
  * The words the visitor gave for a reel (`source`, as sourceOf in try.mjs makes it), to choose its

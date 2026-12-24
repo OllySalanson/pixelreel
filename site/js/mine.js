@@ -6,6 +6,7 @@
 // The top half touches no page, so Node can test it.
 import { forgetReel, putRight, reelPoster } from './kept.js';
 import { reelie } from './landscape.js';
+import { restsOn, sameAgain } from './onepress.js';
 import { CANNOT_PLAY, haveReel, showOf, unreached, waitingFor } from './reels.js';
 import { startShots } from './shots.js';
 import { deviceStorage } from './stored.js';
@@ -368,18 +369,29 @@ export function startAway(line, { storage, reel, kept, gone, leave, ask = fetch 
 
 /**
  * What the service says of a reel (its play.json), asked once for each in `plays` however often a list is drawn, once it is
- * settled: of one still being made, or not reached, the answer is let go, so the list drawn again asks afresh. A reel made in
- * another tab is listed here while it is written (elsewhere), and its page, once it is ready, moves it to the top of the list,
+ * settled: of one still being made, not reached, or that nobody can say anything of yet, the answer is let go, so the list drawn again asks afresh.
+ * A reel made in another tab is listed here while it is written (elsewhere), and its page, once it is ready, moves it to the top of the list,
  * which draws it again: its poster said WRITING until the page was reloaded.
  */
 export function askPlay(plays, id) {
   if (!plays.has(id)) {
     const asked = fetch(`/r/${id}/play.json`, { headers: keyHeaders(id) }).then((res) => (res.ok ? res.json() : res.status === 404 ? { state: 'gone' } : null)).catch(() => null);
     plays.set(id, asked);
-    asked.then((play) => { if ((!play || MAKING.includes(play.state)) && plays.get(id) === asked) plays.delete(id); });
+    asked.then((play) => { if ((!play || play.unsaid || MAKING.includes(play.state)) && plays.get(id) === asked) plays.delete(id); });
     asked.then((play) => putRight(id, play)).catch(() => { /* nothing is kept here, or it is put right the next time */ });
   }
   return plays.get(id);
+}
+
+/** How soon a list asks again about a reel nobody could say anything of till now: the service has just had Claude asked (judgeLate, service/reels.mjs). */
+export const SAID_MS = [3000, 9000];
+
+/** Has the list here learn the names it has not (freshTitles), each as the service says in `plays` (askPlay), and draws it (`draw`) where any came. */
+export async function learnNames(storage, plays, draw, waits = SAID_MS) {
+  let unsaid = false;
+  const get = async (url) => { const play = await askPlay(plays, url.split('/')[2]); unsaid ||= play?.unsaid === true; return { ok: Boolean(play), json: async () => play }; };
+  if (await freshTitles(storage, { get })) draw();
+  if (unsaid && waits.length) setTimeout(() => learnNames(storage, plays, draw, waits.slice(1)), waits[0]);
 }
 
 /** The states of a reel still being made. */
@@ -604,9 +616,18 @@ export function startMine() {
       });
 
       // delete it for good: asked twice, since it cannot be put back
-      remove.addEventListener('click', () => {
+      remove.addEventListener('click', (first) => {
         tell(reel, '');
         const keep = () => { draw(); backTo(reel, 'remove'); };
+        // The keyboard goes to the question, never to its Yes: Enter pressed twice on Delete deleted the reel for good (24 Dec 2026)
+        const ask = (words, does, then) => {
+          const sure = el('span', 'mine-sure'), says = el('span', null, words), yes = button(does, 'btn btn-gold btn-small'), no = button('No, keep it'), asked = performance.now();
+          sure.append(says, yes, no);
+          keys.replaceWith(sure);
+          restsOn(says);
+          no.addEventListener('click', keep);
+          yes.addEventListener('click', (e) => { if (!sameAgain(e, first, performance.now() - asked)) then(yes, no); });
+        };
         // a reel that has gone leaves its place, which is given the keyboard and says so
         const goneFrom = (words) => {
           tell(reel, words, at);
@@ -614,24 +635,14 @@ export function startMine() {
           list.querySelector('.mine-gone > p')?.focus({ preventScroll: true });
         };
         if (!reel.key) {
-          const sure = el('span', 'mine-sure'), yes = button('Yes, remove it', 'btn btn-gold btn-small'), no = button('No, keep it');
-          sure.append(el('span', null, 'Take it off your list?'), yes, no);
-          keys.replaceWith(sure);
-          yes.focus();
-          no.addEventListener('click', keep);
-          yes.addEventListener('click', () => {
+          ask('Take it off your list?', 'Yes, remove it', () => {
             forgetMine(storage, reel.id);
             forgetReel(reel.id).catch(() => {});   // and the copy Save to Your reels kept here, which whoever lost the internet on this device was shown (24 Dec 2026)
             goneFrom(`Removed: ${calledMine(reel)}.`);
           });
           return;
         }
-        const sure = el('span', 'mine-sure'), yes = button('Yes, delete it', 'btn btn-gold btn-small'), no = button('No, keep it');
-        sure.append(el('span', null, 'Delete it for good?'), yes, no);
-        keys.replaceWith(sure);
-        yes.focus();
-        no.addEventListener('click', keep);
-        yes.addEventListener('click', async () => {
+        ask('Delete it for good?', 'Yes, delete it', async (yes, no) => {
           yes.disabled = no.disabled = true;
           const how = await deleteMine(storage, reel, { told: (said) => { import('./door.js').then(({ keepLast }) => keepLast(said)).catch(() => {}); } });
           if (how === 'deleted' || how === 'gone') await forgetReel(reel.id).catch(() => {});   // and any copy kept here to play with no internet
@@ -652,8 +663,7 @@ export function startMine() {
   }
   draw();
   // reels whose page was left before Claude named them, from what the service said of them for their pictures
-  const asked = (url) => playOf(url.split('/')[2]).then((play) => ({ ok: Boolean(play), json: async () => play }));
-  const names = () => freshTitles(storage, { get: asked }).then((changed) => { if (changed) redraw(); });
+  const names = () => learnNames(storage, plays, () => redraw());
   names();
   addEventListener(MINE_TOGETHER, () => { redraw(); names(); });
   // coming back to this page with Back finds the reel just made in the list, and asks afresh how each one is

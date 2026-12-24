@@ -9,7 +9,7 @@ import { zoneHere } from './given.js';
 import { placeHeaders, uncounted } from './place.js';
 import { unreached } from './mine.js';
 import { ANSWER_MS, reach, within } from './older.js';
-import { hears } from './onepress.js';
+import { hears, restsOn } from './onepress.js';
 import { saidIn, sayIn } from './says.js';
 
 /** What the page says when a press of the till's was not done. None says nothing was taken where that is not known: pressing again never pays twice. */
@@ -33,8 +33,8 @@ export const PAID_SAYS = { yes: 'Thank you. That is paid.', wait: 'Your payment 
 /** The one key of a month that was not paid: to a new card, or, where their bank only wants their yes (`asks`), to where it can ask them (Till.card). */
 const lateKey = ({ asks }) => (asks ? 'Go to the check' : 'Change card');
 
-/** What the account page says first as somebody who pays presses Close account, before their second press closes it. */
-export const CLOSING_SAYS = 'This stops what you pay, and ends the month you paid for.';
+/** What closing an account does to what they pay, by how that stands (`pay.state`), said first as the account page asks whether to close it. */
+export const CLOSING_SAYS = { on: 'This stops what you pay, and ends the month you paid for.', late: 'This stops what you pay.', ends: 'This ends the month you paid for.' };
 
 /**
  * What the step before Pay says where nobody can have a new reel made just now (`none`, Door.noneNow). Told "That is all the new reels for today", somebody
@@ -167,15 +167,15 @@ const leaves = (days) => days.map(({ on, big, small }) => {
 /**
  * What the home page says to somebody who has just paid (`pay`, Till.shown), under "Paid. Thank you." (justPaidHtml, front.mjs): the two
  * leaves they paid under (`days`), each with its own news big, what they have today and what is taken again (£2 big on both was "another
- * £2 box, dunno why", 24 Dec 2026), and `next`, that it is each month and how long today's reels last. Where nothing more
+ * £2 box, dunno why", 24 Dec 2026), and `next`, what each month is and how long today's reels last. Where nothing more
  * is taken, or its day is not known yet, no leaves, and what they have in words (`has`).
  */
 export function thanksSays(pay, { zone = pay.zone } = {}) {
   const day = pay.until ? daySays(pay.until, zone).replace(' ', '\u00a0') : '';
   return {
-    days: pay.state === 'on' && day ? [{ on: 'Today', big: `${pay.left} ${pay.left === 1 ? 'reel' : 'reels'}`, small: pay.taken ? `${pay.taken} paid` : 'Paid' }, { on: day, big: pay.taken === pay.price ? `${pay.price} again` : pay.price, small: `${pay.reels} fresh ones` }] : [],
+    days: pay.state === 'on' && day ? [{ on: 'Today', big: `${pay.left} ${pay.left === 1 ? 'reel' : 'reels'}`, small: pay.taken ? `${pay.taken} paid` : 'Paid' }, { on: day, big: pay.taken === pay.price ? `${pay.price} again` : pay.price, small: 'unless you stop' }] : [],
     has: `${pay.taken ? `You paid ${pay.taken}. ` : ''}You have ${reelsSay(pay.left)}${day ? `, to use any time until ${day}` : ''}.`,
-    next: pay.state === 'on' && day ? `It is ${pay.price} a month. Your ${pay.left} ${pay.left === 1 ? 'lasts' : 'last'} until ${day}.` : ''
+    next: pay.state === 'on' && day ? `It is ${pay.price} a month for ${pay.reels} fresh reels. Your ${pay.left} ${pay.left === 1 ? 'lasts' : 'last'} until ${day}.` : ''
   };
 }
 
@@ -243,7 +243,7 @@ function tillKeys(area, says, stale = () => {}) {
 
 /**
  * Wakes the plan on the account page (youHtml, service/member.mjs). Gives { show(), closing() }: asks how it stands, and what closing
- * the account ends of it ('' for nothing). `changed()` is told as they stop, or start again, for what the page says of the reels left.
+ * the account ends of it (a line each, none where they pay nothing). `changed()` is told as they stop, or start again, for what the page says of the reels left.
  */
 export function startPlan({ changed = () => {} } = {}) {
   const $ = (id) => document.getElementById(id), area = $('till'), says = $('till-says');
@@ -255,7 +255,7 @@ export function startPlan({ changed = () => {} } = {}) {
     count('why_stopped', { why: key.dataset.why });
     ask(false);
     says.textContent = 'Thank you.';
-    (keys.keep.hidden ? $('you-offer') : keys.keep).focus();
+    restsOn(says);
   });
   // the ending of their own a plan may give whoever pays for it (ownend.js), where the page has its step: in the place of the cards
   const ending = $('own-end') && import('./ownend.js').then(({ startOwnEnd }) => startOwnEnd({ says, opened: (is) => { $('you-cards').hidden = is; } }));
@@ -290,15 +290,13 @@ export function startPlan({ changed = () => {} } = {}) {
   // what is said of a press is said on its own line, where it was pressed: on a phone the first line is long out of sight
   for (const key of Object.values(keys)) key.addEventListener('click', () => key.closest('li').firstElementChild.append(says));
   keys.card.addEventListener('click', () => press('card', {}, (answer) => location.assign(answer.go)));
-  for (const [what, then] of [['stop', 'keep'], ['keep', 'stop']]) keys[what].addEventListener('click', () => press(what, {}, async (now) => {
+  for (const what of ['stop', 'keep']) keys[what].addEventListener('click', () => press(what, {}, async (now) => {
     paint(now);
-    if (!keys[then].hidden) keys[then].focus();
-    // a month its card never paid for is over at once, with nothing left to start again: said, and the keyboard goes to the way
-    // back, there once the page knows they pay for nothing now
+    // a month its card never paid for is over at once, with nothing left to start again: said, as there is no plan to say it of
     if (!now.pay) { first.append(says); says.textContent = STOPPED_SAYS; }
+    restsOn(now.pay ? plan : says);
     ask(what === 'stop');
     await changed();
-    if (keys[then].hidden) $('you-offer').focus();
   }));
   says.textContent = paidNow();
   for (const one of area.querySelectorAll('.you-offer')) one.hidden = says.textContent === PAID_SAYS.wait;   // paid a moment ago, and not here yet: nothing is sold to them twice
@@ -316,7 +314,7 @@ export function startPlan({ changed = () => {} } = {}) {
   addEventListener('pageshow', (e) => { if (e.persisted && shown?.pay?.asks) show(); });
   return {
     show,
-    closing: () => (shown?.pay ? `${CLOSING_SAYS}${backSays(shown.pay)}` : '')
+    closing: () => (shown?.pay ? [CLOSING_SAYS[shown.pay.state], backSays(shown.pay).trim()].filter(Boolean) : [])
   };
 }
 
@@ -436,6 +434,7 @@ export function startPlans(door) {
     $('till-days').replaceChildren(...leaves(days.map(({ on, price, gets }) => ({ on, big: price, small: gets }))));
     $('till-facts').replaceChildren(...lines.map((line) => a('p', line)));
     $('till-by').textContent = by;
+    go.textContent = today && today !== plan.price ? `Pay ${today} today` : `Pay ${plan.price} a month`;   // what the press takes: the month's price is in the words beside its tick
   };
 
   /** Shows the step before paying for `plan`, or, for none, the plans again. */
@@ -449,7 +448,6 @@ export function startPlans(door) {
     if (!plan) { askSure(null); (from?.closest('[data-plan]').hidden && !account.hidden ? account : from)?.focus(); return; }
     paintStep(plan);
     if ($('till-seller')) $('till-seller').textContent = `Sold by ${shown.seller.name}. ${shown.seller.email}`;   // else the way to who that is, in the terms
-    go.textContent = `Pay ${plan.price} a month`;
     askSure(plan);
     $('till-title').focus();   // for a screen reader to begin at, and the keyboard to go on from
   };

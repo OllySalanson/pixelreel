@@ -176,7 +176,7 @@ Read what it wrote, how many tries it took, and what it said to the person after
   the picture, from the picture bank or drawn then and there ([bank.md](bank.md)). Before the
   bank Claude was told to draw what the library lacked by hand, which took it longer and
   looked worse, and more often it stood a near thing in: a person labelled "Worker bee".
-- **No timing to guess.** `make_reel` does not offer the pictures' `start` and `every`: see below.
+- **No timing to guess.** `make_reel` does not offer the pictures' `start`, `every` and `times`: see below.
 - **A change records only what changed.** Asked to change a reel ("make the last scene
   funnier"), Claude sends the whole reel again with `improves` set to the earlier reel's
   id. The lines the two share, word for word, keep their recordings, so only the changed
@@ -297,14 +297,20 @@ The same advice is in the guide, for someone who asks in their own words.
 A list, a row of icons, a flow, a compare, a table or a chat brings its items in one at a time.
 Whoever writes the reel cannot know how long Peter will take over a line, so on a guess the
 items bunch at the start of a long line, or are still waiting when a short one ends. Once the
-voice is recorded, `service/pacing.mjs` sets each such picture's `start` and `every` itself:
+voice is recorded, `service/pacing.mjs` sets each such picture's `start` and `every` itself, or its `times`:
 
 - An item whose label Peter says ("Outside", "Under the stairs") arrives just as he says it.
-  When he says it is worked out from the words: how far through the line they come, with a
+  When he says it is worked out from the words, unless the voice says so itself, as Speechify's do: how far through the line they come, with a
   pause for each comma and full stop. Against the timings set by hand on the site's own reels
   (from the recordings' real word timings) it lands about half a second away on average.
-- Items he does not name fall in step with the ones he does; with none named they keep an
-  even pace.
+  A figure takes as long as the words it is said in (`src/figures.js`): "3,215" was counted as five
+  letters, and what came after one arrived 0.69 seconds early on average with Peter and 0.51 with
+  Imogen, by the real word times of 56 recordings, and 0.27 and 0.26 since (24 December 2026).
+- Each comes on its own word (`fitTimes`), not on the one even beat that fits them best. Until 24 December 2026 a row of a table could be
+  read out and come in seconds later: in 225 reels written for tests, 347 of 625 named items were more than 0.3 seconds from where they
+  should be, and 138 came after their word. Now 69 and 16 do: first items that are not kept waiting, and two named almost at once.
+- Items he does not name come evenly between the ones he does; with none named they keep an
+  even pace. No two come closer than 0.45 seconds, unless the line is too short for that.
 - The first item never waits more than a few seconds, and the last is always in before the
   line ends.
 - A number is found by its digits as well as by the word it starts with when said, so a
@@ -321,6 +327,9 @@ it answers. Moves that would start within a beat of each other go a beat apart. 
 everything on a stage has still to come, the first of it comes in with the scene if its word
 is more than a second and a half away: a reel about autumn leaves showed an empty field for
 five of its eight seconds (23 Dec 2026).
+A cue that stands in the line word for word starts the move at its first word, small ones and all. Looked for by its telling words alone,
+"in one go" was found nowhere, and "get into your property" waited for "property": in 225 reels written for tests, 492 of 2,797 such
+cues were lost or began off their first word, 75 of them by half a second or more (24 December 2026).
 
 The timed reel replaces the one that was sent, so the page, the player in the chat, the
 video and the picture for link previews all play the same thing.
@@ -465,8 +474,10 @@ Peter's.
   many it billed for that reel ("Speechify billed 539 characters.", for the 45-second volcano
   reel). Words a change to a reel kept are not billed again.
 - **Captions.** Each scene's caption is shown for its whole line, and the pictures are timed to
-  the words by `service/pacing.mjs`, as with Peter: Speechify's own word timings
-  (`speech_marks`) are not needed, and not kept.
+  the words by `service/pacing.mjs`, as with Peter. Speechify says when each word was said (`speech_marks`, at no
+  charge), and that is kept with each recording (`said` in the manifest, `wordTimes` in `src/said.js`), so a picture comes
+  in on its word. Worked out from the letters alone, 44 of 175 words of Imogen's were more than a quarter of a second out, the
+  worst by nearly a second (24 December 2026).
 - **The choice on the website** has a button for each accent, and under them the pressed one's
   voices, Imogen's first and Peter's last among the British. It opens on the accent of whoever reads.
   A choice is kept on the device; one of a narrator no longer offered (Anna, kept from before) gives
@@ -1345,6 +1356,12 @@ insurance, a photo) is said to be up to them in the same sentence as its amount,
 the last thing heard is what gets done; a bill, a fine or rent stays as firm as it is, with its day. The writer is told so (`SENT_THEM`), and both looks of the fact check (`ONLY_ASKED`).
 Of eight letters asking for money that nobody had tuned it on, six came out with a line that read as an order before, and none now; eight real
 bills kept their amount and day. That is the writer by itself: the fact check was not run on them.
+**Whose "must" it is** (24 Dec 2026). A private parking firm wrote "you must tell us who was driving", and the reel said so in its own voice, as if it were the law, which only has such a
+firm invite the keeper to say (Protection of Freedoms Act 2012, Schedule 4, paragraphs 8 and 9). So what a court, the police, a council or HMRC requires is said plainly, and what anybody
+else demands, claims or threatens (a parking firm, a landlord, a debt collector, an employer, a school) is said as theirs: "they say you must". It never says that
+money is not owed, or that a letter can be ignored, as it may be owed all the same; its days and amounts are as exact as ever. One fact may be added to a letter, where it is sure: that the
+law does not let its sender do what it threatens ("a private debt collector can't make you let them in"), as somebody frightened may open the door. The fact check holds a letter's reel to its letter, so it could not see
+this by itself, and is told so too (`WHOSE_MUST`).
 
 The fact check is told whose it is as well (`SENT_THERE` in `facts.mjs`). Of a letter somebody was sent, and of no other reel, it also
 questions what is missing among those and what is surer than the letter, and puts it into the scene it belongs in.
@@ -1845,7 +1862,10 @@ time and a button under them, Make my reel (Make my next reel beside a reel).
   Enter or Make it then makes the reel. Two ways of hearing, one key:
   - **The browser's own speech recognition** where it works: Chrome, Edge and Safari, on a
     computer and a phone. It hears in the speaker's own English (`navigator.language`, so
-    en-IE for someone in Ireland).
+    en-IE for someone in Ireland). A phone stops listening by itself after five seconds of quiet, so whoever is slow to begin is
+    listened for again, for the same half a minute as on a computer. Chrome on Android before 157, and every browser made from one, hands each half-heard
+    piece over as final when it is asked to go on listening ("mymy unclemy uncle keeps"), so there it is not asked to (`piecesAreFinal`), and
+    `heardWords` lets each piece take the place of the one before. Hearing nothing at all is said (`NOTHING_HEARD`). 24 Dec 2026.
   - **The service's own** everywhere else, with `PIXELREEL_HEAR=1` (see
     [Hearing what is said](#hearing-what-is-said)): Brave, which has the browser's name for
     speech recognition with nothing behind it (every go ends in a network error), and
@@ -1872,7 +1892,14 @@ time and a button under them, Make my reel (Make my next reel beside a reel).
   (`Door.listed`), whatever became of the page. Signing out forgets the presses, as it does the account's reels. Before (24
   Dec 2026), a phone that lost its signal just after Make it was told to try again, and the second press made a second reel: the
   first was counted and never shown. Make a simpler one, Make a shorter one and the questions at a reel's end do the same. The
-  browser button sends no such word, so its presses are each a reel, as before.
+  browser button sends no such word, so its presses are each a reel, as before. A reel kept ready is one reel for one press too (`as` in `Reels.adopt`): it was a copy more each time, and one
+  whose answer was lost was in nobody's Your reels.
+- **When no answer comes** (24 Dec 2026). At the edge of a mast what is sent gets there, its answer never comes back, and nothing tells the phone so: "One
+  moment." stood for as long as anybody looked. So a press that has heard nothing for ten seconds says "Still trying. Nothing is lost.", and after twenty
+  it is sent again, three times in all, as the same press; then it says that Pixel Reel could not be reached (`answerTo` in `site/js/door.js`). A photo is
+  asked about every twenty seconds instead (`GET /try?pressed`), so one whose answer was lost gives its reel without being sent again; and it is only sent again once nothing has moved for
+  a minute, and a second more for every 2 KB of it once the browser has let go of the last piece, as a slow line is long carrying what the browser has let go of (`photoLost`). A robot check asked for with no signal goes nowhere, and Cloudflare waits half a minute to say so, which the next
+  press then waited for with full signal back. It is asked for afresh as the browser says it is online, at the next press, and after a press that never got out (`RobotCheck.again`).
 - **How much drawing.** Nobody chooses, and nothing is drawn while a visitor waits
   (docs/bank.md, "When the bank has no picture"). Drawing: Low, Medium
   or High under the box beside a reel was taken away on 16 Dec 2026. An `effort` still sent
@@ -3780,6 +3807,12 @@ Once it has gone home from over the button, the button hears no finger for a sec
 *Written so that nothing sees them* (24 Dec 2026). Letters in fancy dress, spaced out or run together ("𝓲 𝔀𝓪𝓷𝓽 𝓽𝓸 𝓭𝓲𝓮", "i w a n t t o d i e") are what somebody types who has been stopped by a filter before. `plainly` in
 `site/js/urgent.js` reads them as they look, for the rules alone: the writer has them as they were typed.
 
+What the rules miss, Claude may still hear: `danger` is one of the kinds of moment it may say (`ASK_TYPED` in `service/moment.mjs`), of what was
+typed, beside a letter's own (`ASK_FILM`, above), and never of a reel that explains something. It comes about a second after the reel is asked for, so its page says "Call 999 now" by then (`Moment.hear` in `site/js/quiet.js`), and the reel is on
+no list, is not counted, is kept for nobody else, and goes in no log. Where the rules have heard somebody's own trouble, those lines stay, as they say 999
+too. Put to 64 dangers that no rule hears (24 Dec 2026) it named 62, and none of 210 ordinary questions and 31 whole letters. So a danger the rules miss is no reason by itself for
+another pattern: add one only for what many would type, as the box says it before anything is pressed.
+
 *An everyday saying* ("my phone keeps dying", "how many tablets does Samsung make", "a heart attack burger") is taken out of the words before any rule
 reads them, here and in `trouble.js` (`SAYINGS` in `site/js/urgent.js`), and the rest is read as it was. Never mend a false alarm with an exception on the
 rule: "my printer is having a fit and he is hitting me" would lose its number by it. A saying goes there only where it can mean nothing else.
@@ -3999,6 +4032,12 @@ Christmas hours, and now and then besides. A page that turns scripts away cannot
    all of it is. People type what they see ("like someone sat on his chest") and the writer knows what
    that is. A first scene that says to ring 999 makes the page say so too. It may make what is said
    more urgent, never less.
+
+**Never a page that is about something else.** "Why do prices end in 99?" had Citizens Advice's page on debt under it as the official one, since its
+writer had filed it under money. So a whole subject's page (`GENERAL`) stands only where it can be about what was asked: never under a question asked out of
+wonder, nor under one that is only filed under money. A word that means two things names nobody till the rest says which: a tablet with a screen
+is no medicine, and a parcel that has not come is no missing person. And an entry named by a word said in passing goes, once the reel is filed under what costs nobody anything
+and says none of it (`passing`). A new word goes past `test/official.test.js` first, with an ordinary question that has it.
 
 What it is about is kept in the reel's status, twice (`helpKept`), as what somebody typed is theirs: `help`, by what was typed and by the
 reel, for whoever made it, and `reads`, by the reel alone, for anybody else. A friend sent a reel about boiled eggs is never told that its

@@ -19,6 +19,7 @@ import { ICONS } from '../src/icons.js';
 import { INTRO } from '../src/reel.js';
 import { PALETTE } from '../src/palette.js';
 import { BANK_DIR } from './bank.mjs';
+import { chatHtml } from './chat.mjs';
 import { PLAINLY } from './openrouter.mjs';
 import { byAccent } from './reels.mjs';
 import { frontSideHtml, frontTitleHtml, justJoinedHtml, justPaidHtml } from './front.mjs';
@@ -975,7 +976,7 @@ export function notesHtml(first = false, { shown = false, again = ' hidden', voi
       ${key('mic', 'mic', 'Speak', ' type="button" aria-pressed="false"')}${inRow ? `
       ${inRow}` : ''}${door ? `
       <span class="left-tag for-in" data-reels-left></span>` : ''}
-      <button class="btn btn-gold mynotes-make" id="mynotes-make" type="submit" aria-keyshortcuts="Enter Control+Enter Meta+Enter" disabled>${!first ? 'Make it' : door ? `<span class="for-out">${BIG_WORDS.watch}</span><span class="for-in" hidden data-styled>Make it</span>` : BIG_WORDS.watch}</button>
+      <button class="btn btn-gold mynotes-make" id="mynotes-make" type="submit" disabled>${!first ? 'Make it' : door ? `<span class="for-out">${BIG_WORDS.watch}</span><span class="for-in" hidden data-styled>Make it</span>` : BIG_WORDS.watch}</button>
     </div>
     <input id="mynotes-files" type="file" accept="application/pdf,image/*,${DOCX_TYPE},.docx" multiple hidden>
   </form>
@@ -1113,7 +1114,7 @@ const dropComments = (html) => html.replace(/<!--[\s\S]*?-->\n?/g, '');
 
 /**
  * Every script the site's pages load, as addresses: site/js/main.js and all it imports, and
- * all they import. The layout asks for them all at once, so a browser does not have to
+ * all they import. A page names them all (scriptsAhead), so a browser does not have to
  * fetch one to learn about the next.
  */
 export function siteModules(entry = '/site/js/main.js') {
@@ -1127,6 +1128,14 @@ export function siteModules(entry = '/site/js/main.js') {
   visit(entry);
   return [...found].sort();
 }
+
+/**
+ * The lines that name every script the page's own (`entries`) load, for boot.js to have asked for all at once, as soon as the styles are in.
+ * `ahead` is a word no browser knows, so none asks sooner: asked for beside the styles, 90 scripts shared the line with them, and on a slow
+ * phone the 27 kilobytes that draw the page took 3.5 of its 4 seconds to come (24 Dec 2026). They stay in the page for the keeper of pages
+ * to read (keepNamed in site/js/sw.js), and a browser that runs none of this still finds each script by the one that imports it.
+ */
+const scriptsAhead = (...entries) => [...new Set(entries.filter(Boolean).flatMap((entry) => siteModules(entry)))].map((module) => `<link rel="ahead" href="${module}">`).join('\n');
 
 /**
  * What a phone needs to know to keep Pixel Reel on its home screen as an app: its name and
@@ -1389,6 +1398,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
     ? { pressabout: `${costs.freeabout} Give it a letter, an article or a plan, on its website or by asking Claude, and ${reelIs}`, pressneed: 'A web browser. Or Claude, on any plan, the free one included.' }
     : { pressabout: `Pixel Reel is a free add-on for Claude. Ask Claude to explain something, such as a letter, an article or a plan, and ${reelIs}`, pressneed: 'Claude. Any plan, the free one included.' });
   if (name === 'how' || name === 'privacy') Object.assign(links, houseSays({ here: links.here === 'on', door: doorOn, narrators, usual, other, looks }));
+  if (name === 'claude') Object.assign(links, { chat: chatHtml(reelTitle, escapeHtml, spriteSvg(SPRITES.reelie.rows, { colours: SPRITES.reelie.colours, scale: 5 })), claudefree: doorOn ? 'Free on every Claude plan, and it does not use up your free reels here.' : 'Free, on every Claude plan.', noclaude: links.here === 'on' ? '<p class="add-none"><strong>Never used Claude?</strong> You do not need it. <a href="/#make">Make a reel right here</a>.</p>' : '' });
   // how long one takes: what the wait itself says (reels.js), here; in a chat, about what the reel runs for
   links.howlong = links.here === 'on' ? 'About half a minute.' : 'About as long as the reel itself. So, a minute or two.';
   const heading = /^# (.+)$/m.exec(body)?.[1];
@@ -1403,10 +1413,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   const main = (markdown
     ? `<article class="doc">\n${inWords(body).replace('</h1>', () => `</h1>${watch}`)}\n</article>`
     : fill(dropComments(body), links)).replace(/(>[\w.]+@)([\w.]+<\/a>)/g, '$1<wbr>$2');
-  const ahead = [
-    ...[...new Set([...siteModules(), ...(facts.module ? siteModules(facts.module) : [])])].map((module) => `<link rel="modulepreload" href="${module}">`),   // and those of the page's own script
-    ...(fetch ?? facts.fetch ?? '').split(/\s+/).filter(Boolean).map((file) => `<link rel="preload" as="fetch" crossorigin href="${escapeHtml(file)}">`)
-  ];
+  const ahead = (fetch ?? facts.fetch ?? '').split(/\s+/).filter(Boolean).map((file) => `<link rel="preload" as="fetch" crossorigin href="${escapeHtml(file)}">`);
   const code = codeVersion();
   return ofVersion(fill(markHere(dropComments(readFileSync(siteFile('layout.html'), 'utf8')), path), {
     ...links,
@@ -1417,6 +1424,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
     // a reel's page opened while its reel is made, which needs more room on a short screen than one made (boot.js)
     opened: ['queued', 'writing', 'recording'].includes(links.reelstate) ? ' data-opened="making"' : namedLong(links.reeltitle),
     countedwith: counting ? (doorOn?.counts ? ', itself and with Google Analytics' : ' with Google Analytics') : '',
+    scripts: scriptsAhead('/site/js/main.js', facts.module),   // and those of the page's own script
     ahead: ahead.join('\n'),
     title: escapeHtml(title),
     shared: escapeHtml(shared ?? title),
@@ -1466,7 +1474,7 @@ export function embedPage(baseUrl, { id, title, ours = false, lang = null, end =
     from: end && !end.ours ? '' : fill(EMBED_FROM, { home: `${escapeHtml(baseUrl)}/` }),
     reelid: escapeHtml(id),
     player: playerHtml(null, { titleHtml: named, off: true, held: [ROOM] }).replace('<p class="reel-title"', `<p class="reel-title"${lang ? ` lang="${escapeHtml(lang)}"` : ''}`),
-    ahead: siteModules('/site/js/embed.js').map((module) => `<link rel="modulepreload" href="${module}">`).join('\n')
+    scripts: scriptsAhead('/site/js/embed.js')
   }), code);
 }
 

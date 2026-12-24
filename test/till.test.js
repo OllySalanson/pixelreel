@@ -630,7 +630,7 @@ describe('the till, as a visitor pays at it', () => {
       assert.equal(daySays(sub.items.data[0].current_period_end * 1000, zone), next, 'the moment Stripe takes it, where they are');
       // each as a page opened anywhere says it, with no zone of its own given: a phone taken abroad, or the family's computer
       const { pay } = await jo.plans();
-      assert.equal(quiet(thanksSays(pay).next), `It is £1 a month. Your 3 last until ${next}.`);
+      assert.equal(quiet(thanksSays(pay).next), `It is £1 a month for 3 fresh reels. Your 3 last until ${next}.`);
       assert.deepEqual(thanksSays(pay).days.map((day) => quiet(day.on)), ['Today', next], 'the same two leaves as before they paid');
       assert.equal(paySays(pay, { now }), `Small, £1 a month. 3 more on ${next}.`);
       assert.ok(last().includes(`The next £1 is on ${next}.`) && last().includes(`Reply to this email by ${back} and`), last());
@@ -1223,7 +1223,7 @@ describe('the pages, with the till off and on', () => {
     for (const name of PAGES) {
       const html = page(name, on);
       assert.doesNotMatch(html, /<(?:script|iframe|link)[^>]*stripe/i, name);
-      assert.doesNotMatch(html, /modulepreload" href="[^"]*till/, name);
+      assert.doesNotMatch(html, /<link[^>]* href="[^"]*till/, name);
     }
   });
 

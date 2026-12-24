@@ -77,7 +77,7 @@ describe('who to ring', () => {
   });
 
   it('is a list where every page is an official one, over https, and every number has the page it was read on', () => {
-    const OFFICIAL = /^https:\/\/([a-z0-9-]+\.)*(gov\.uk|nhs\.uk|nhsinform\.scot|nidirect\.gov\.uk|gov\.scot|citizensadvice\.org\.uk|adviceni\.net|modernslaveryhelpline\.org|housingrights\.org\.uk|consumeradvice\.scot|nationaldahelpline\.org\.uk|sdafmh\.org\.uk|gov\.wales|dsahelpline\.org|gasnetworks\.ie|nationalgas\.com|ssen\.co\.uk|nienetworks\.co\.uk|esbnetworks\.ie|shelter\.org\.uk|nationaldebtline\.org|samaritans\.org|childline\.ie|kidshelpphone\.ca|kidshelpline\.com\.au|youthline\.co\.nz|1737\.org\.nz|988\.ca|lifeline\.org\.au|womensaid\.ie|thehotline\.org|rapecrisis\.org\.uk|rapecrisisscotland\.org\.uk|drcc\.ie|sands\.org\.uk|miscarriageuk\.org|cruse\.org\.uk|trussell\.org\.uk|211\.org|findahelpline\.com|stopscamsuk\.org\.uk|fscs\.org\.uk|citizensinformation\.ie|hse\.ie|usa\.gov|medlineplus\.gov|988lifeline\.org|childhelphotline\.org|poison\.org|europa\.eu|who\.int|[a-z]+\.gov(\.au)?|govt\.nz)(\/|$)/;
+    const OFFICIAL = /^https:\/\/([a-z0-9-]+\.)*(gov\.uk|nhs\.uk|nhsinform\.scot|nidirect\.gov\.uk|gov\.scot|citizensadvice\.org\.uk|adviceni\.net|modernslaveryhelpline\.org|housingrights\.org\.uk|consumeradvice\.scot|nationaldahelpline\.org\.uk|sdafmh\.org\.uk|gov\.wales|dsahelpline\.org|gasnetworks\.ie|nationalgas\.com|ssen\.co\.uk|nienetworks\.co\.uk|esbnetworks\.ie|shelter\.org\.uk|nationaldebtline\.org|samaritans\.org|childline\.ie|kidshelpphone\.ca|kidshelpline\.com\.au|youthline\.co\.nz|1737\.org\.nz|988\.ca|lifeline\.org\.au|womensaid\.ie|thehotline\.org|rapecrisis\.org\.uk|rapecrisisscotland\.org\.uk|drcc\.ie|sands\.org\.uk|wearehourglass\.org|miscarriageuk\.org|cruse\.org\.uk|trussell\.org\.uk|211\.org|findahelpline\.com|stopscamsuk\.org\.uk|fscs\.org\.uk|citizensinformation\.ie|hse\.ie|usa\.gov|medlineplus\.gov|988lifeline\.org|childhelphotline\.org|poison\.org|europa\.eu|who\.int|[a-z]+\.gov(\.au)?|govt\.nz)(\/|$)/;
     const every = everyAddress();
     assert.ok(every.length > 90);
     for (const { url } of every) assert.match(url, OFFICIAL);
@@ -115,14 +115,43 @@ describe('who to ring', () => {
   it('goes by what the writer files a reel under where the words typed said nothing: 111 for health, a page alone for the rest', () => {
     const filed = (topic, more = {}) => helpOf({ from: { what: 'question' }, made: { place: 'GB' }, topic, ...more });
     assert.equal(filed('health').says, 'Ask the NHS. {111|for advice} {999|in danger}');
-    assert.deepEqual([filed('money').says, filed('money').page.site, filed('law').page.site], [null, 'Citizens Advice', 'Citizens Advice']);
+    assert.deepEqual([filed('law').says, filed('law').page.site], [null, 'Citizens Advice']);
+    // "Why do prices end in 99?" is filed under money, and Citizens Advice's page about debt was under it as the official one (24 Dec 2026)
+    for (const topic of ['money', 'bills']) assert.deepEqual([filed(topic).page, filed(topic).unchecked], [null, true], topic);
+    for (const topic of ['money', 'bills', 'law', 'health']) assert.equal(filed(topic, { help: helpAsked('Why do prices end in 99?') }).page, null, `asked out of wonder: ${topic}`);
+    assert.equal(filed('bills', { from: { what: 'document' } }).page.site, 'Citizens Advice', 'but a bill somebody gives it is their own');
     assert.equal(filed('science'), null);
-    // asked out of wonder, about nobody: the page, and no number
+    // asked out of wonder, about nobody: no number
     assert.equal(helpAsked('Why do paper cuts hurt so much?').wonders, true);
     assert.equal(filed('health', { help: { wonders: true } }).says, null);
     // a letter, a page or a photo has its own number on it
     assert.deepEqual([filed('health', { from: { what: 'document' } }).says, filed('health', { from: { what: 'document' } }).page.site], [null, 'NHS']);
     assert.equal(helpOf({ topic: 'health' }), null, 'nor one made by somebody\'s own Claude, whose question never came here');
+  });
+
+  it('sends nobody to a page that is not about what they asked, for a word that means something else there', () => {
+    // 24 of 1,619 ordinary questions, tried on 24 Dec 2026: a tablet with a screen had Medicines A to Z, and "mum says we havent got any" a missing person's page, with 999
+    for (const question of ['how do I change my tablet wallpaper to a picture of the grandchildren', 'my grandson set up my tablet and now all the writing is enormous', 'my tablet wont turn on', 'can i drive a van on my normal licence', 'how do i shoot better free throws my ball always hits the rim',
+      'my nan is teaching me to knit and i keep getting extra stitches', 'what temperature should my fridge be', 'would it hurt my lawn to mow it wet', 'ive got some leftover denim from old jeans', 'how do i defrost my windscreen', 'can you grow a lemon tree from a pip',
+      'how do i kill the moss on my drive without wrecking the paving', 'how does a heat pump get warmth out of cold air, my brother in law tried explaining it', 'our neighbour swears by putting used coffee grounds on his roses', 'how do i make slime without glue mum says we havent got any',
+      'my sisters parcel hasnt come', 'whats the difference between a solicitor and a barrister', 'is it true you can pay a bill with a big bag of pennies or can they say no', 'how does a sundial work and could we make one that tells the right time in our garden']) assert.equal(helpFor(question), null, question);
+    for (const [about, questions] of Object.entries({
+      medicine: ['i missed my tablet this morning', 'can i crush my tablet', 'my tablet makes me sick', 'i set an alarm for my tablet and slept through it, can i take it late', 'can i take my tablet with grapefruit'],
+      body: ['my ball hurts', 'my ball is swollen', 'my temperature is 39', 'my stitches have burst', 'would it hurt my baby if i smoke', 'it hurts my back when i sit'], chilling: ['can i freeze my leftover chilli', 'how long does it take to defrost a leg of lamb'],
+      missing: ['my son hasnt come home from school', 'my daughter hasnt come back', 'my mum hasnt got home yet and its dark', 'my brother went out to post a letter and he hasnt come back', 'my husband hasnt turned up and his phone is off', 'my dad has not been seen since monday'],
+      emergency: ['blood is pumping out', 'blood is spurting from my hand', 'its pumping out of his leg', 'she was sick and it looked like coffee grounds', 'vomit like coffee grounds'], pip: ['can i get pip for my bad back'], driving: ['caught driving without a licence', 'can i drive without insurance'], 'drink driving': ['can i drive after two cans', 'can i drive after a can of cider', 'am i ok to drive the morning after'],
+      'travel visa': ['do i need a visa for turkey', 'do i need a visa to go to india for a holiday'], visa: ['my wife needs a visa to come to the uk', 'my visa expires next month', 'my sister was refused a visa to visit us'], law: ['how do i find a solicitor', 'can i get legal aid'],
+      work: ['can work make me work christmas day', 'can my boss make me work bank holidays'], refund: ['the shop says no refund', 'they wont fix it and its under warranty']
+    })) for (const question of questions) assert.equal(helpFor(question), about, question);
+  });
+
+  it('lets a word said in passing go, once its writer has filed the reel under what costs nobody anything and it says none of it', () => {
+    const asked = helpAsked('i want to learn the start of a song on guitar but my fingers hurt after ten minutes'), scenes = [{ title: 'Little and often', caption: 'Ten minutes a day.', say: 'Play for ten minutes, then rest. In three weeks the tips toughen up.' }];
+    assert.equal(asked.about, 'body');
+    assert.deepEqual(helpWritten(asked, { title: 'Your first song', topic: 'hobbies', scenes }), { wonders: true });
+    assert.equal(helpWritten(asked, { title: 'Your first song', topic: 'health', scenes }).about, 'body', 'not one filed under health');
+    assert.equal(helpWritten(helpAsked('a tick bite on my leg has a red ring'), { title: 'A tick bite', topic: 'nature', scenes }).about, 'body', 'nor one whose reel says it too');
+    assert.equal(helpWritten(helpAsked('i ate a mushroom from the woods and feel sick'), { title: 'Mushrooms', topic: 'nature', scenes })?.about, helpAsked('i ate a mushroom from the woods and feel sick')?.about, 'and never a sign to ring 999 for');
   });
 
   it('puts no page about debt under a thing to try that is about nobody\'s money', () => {
@@ -132,7 +161,8 @@ describe('who to ring', () => {
     assert.equal(own({ help: { about: 'debt' } }).page.site, 'GOV.UK', 'one the list knows has its page');
     assert.equal(own({ topic: 'health' }).page.site, 'NHS');
     assert.deepEqual([own({ changed: 1 }).unchecked, own({ changed: 1 }).page], [true, null], 'and nobody has checked a line changed since');
-    assert.equal(own({ example: undefined }).page.site, 'Citizens Advice', 'the same asked by somebody has it as ever');
+    assert.equal(own({ example: undefined }), null, 'nor under the same asked by somebody');
+    assert.equal(own({ example: undefined, from: { what: 'picture' } }).page.site, 'Citizens Advice', 'a letter about money has it as ever');
   });
 
   it('has the things to try say nothing over their player', () => {

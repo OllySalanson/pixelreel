@@ -89,10 +89,10 @@ describe('a reel that showed who to ring', () => {
 
   it('is given back once Claude says what it is, by what was asked or by what the reel itself says, however late', async () => {
     const photo = { name: 'page.png', type: 'image/png', data: Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13]).toString('base64') };
-    for (const [by, words, more] of [['asked', VAGUE, {}], ['made', 'what does this mean', { file: photo }]]) {
+    for (const [by, words, more, kind = 'child'] of [['asked', VAGUE, {}], ['asked', 'theres an arm waving out by the buoy', {}, 'danger'], ['made', 'what does this mean', { file: photo }]]) {
       const dad = await person();
       let say;
-      says = { [by]: new Promise((ok) => { say = () => ok('child'); }) };
+      says = { [by]: new Promise((ok) => { say = () => ok(kind); }) };
       const reel = await ask(words, dad.headers, more);
       assert.equal(reel.status, 200);
       for (let i = 0; i < 100 && (await reels.status(reel.id)).state !== 'ready'; i++) await soon();

@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { fitPace, pacePicture, paceReel, paceStage, spokenAt, spokenWords } from '../service/pacing.mjs';
+import { fitPace, fitTimes, pacePicture, paceReel, paceStage, spokenAt, spokenWords, unpacedPicture } from '../service/pacing.mjs';
 
 const near = (got, want, by, what) => assert.ok(Math.abs(got - want) <= by, `${what}: ${got} is not within ${by} of ${want}`);
-const times = (picture, count) => Array.from({ length: count }, (_, i) => picture.start + i * picture.every);
+const times = (picture, count) => picture.times ?? Array.from({ length: count }, (_, i) => picture.start + i * picture.every);
 
 describe('timing pictures to the voice', () => {
   it('knows roughly how far through a line each word is said, pauses included', () => {
@@ -72,7 +72,38 @@ describe('timing pictures to the voice', () => {
     near(first, 2.4, 0.8, 'the High Street');
     near(second, 5.2, 0.9, 'the library');
     near(third, 7.3, 0.9, 'the station');
-    assert.deepEqual(Object.keys(picture), ['type', 'columns', 'rows', 'start', 'every']);
+    assert.deepEqual(Object.keys(picture), ['type', 'columns', 'rows', 'start', 'every', 'times']);
+  });
+
+  it('brings each in on its own word, however unevenly they are said', () => {
+    // on one even beat the second row came in four seconds after it was read out, and the third two before (24 Dec 2026)
+    const say = 'Parking is limited. The number twelve bus stops outside. The clinic is on the second floor, past the shop and the lifts, and somebody at the desk will tell you which chair to take. Bring your card.';
+    const rows = [['Parking', 'Limited'], ['Number 12 bus', 'Outside'], ['Clinic', 'Second floor'], ['Bring', 'Your card']], seconds = 12;
+    const said = spokenAt(rows.map((row) => row.join(' ')), say, seconds), at = times(pacePicture({ type: 'table', rows }, say, seconds), 4);
+    for (const i of [0, 1, 2]) near(at[i], Math.max(0.3, said[i] - 0.25), 0.1, rows[i][0]);
+    assert.ok(at[3] <= seconds - 0.9 && at[3] > at[2] + 3, `the last is in before the end, and not much before it is said: ${at}`);
+    // the same for a list, a row of pictures and a flow
+    for (const type of ['list', 'icons', 'flow']) {
+      const items = ['Parking', 'Number 12 bus', 'Clinic', 'Your card'], picture = pacePicture({ type, items: type === 'list' ? items : items.map((label) => ({ icon: 'tick', label })) }, say, seconds);
+      near(times(picture, 4)[1], said[1] - 0.25, 0.15, `the bus, in a ${type}`);
+      near(times(picture, 4)[2], said[2] - 0.25, 0.15, `the clinic, in a ${type}`);
+      assert.deepEqual(unpacedPicture(picture).times, undefined, 'and it can be timed again to another voice');
+    }
+  });
+
+  it('keeps every item apart enough to be seen, in its order, whatever is said when', () => {
+    const words = 'ant bee cow dog eel fox gnu hen'.split(' ');
+    for (let round = 0; round < 400; round++) {
+      let seed = round * 7919 + 13;
+      const chance = () => (seed = (seed * 48271) % 2147483647) / 2147483647, count = 2 + Math.floor(chance() * 7), seconds = 2 + chance() * 14;
+      let t = 0;
+      const said = words.slice(0, count).map(() => { t += chance() * chance() * 5; return chance() < 0.3 || t > seconds ? null : t; });
+      const at = times(fitTimes(said, seconds, { every: 1.4, start: 0.6 }), count), what = `${JSON.stringify(said)} over ${seconds}: ${at}`;
+      assert.ok(at[0] >= 0.3 && at[0] <= 3.5, what);
+      if (said.every((one) => one === null)) continue;
+      const room = Math.min(0.45, (Math.max(0.3, seconds - 0.9) - 0.3) / (count - 1));
+      at.forEach((one, i) => assert.ok(one <= Math.max(0.3, seconds - 0.9) + 0.16 && (i === 0 || one - at[i - 1] >= room - 0.11), what));
+    }
   });
 
   it('tells apart labels that share a word by the words they do not share', () => {
@@ -166,7 +197,7 @@ describe('timing pictures to the voice', () => {
         const paced = pacePicture(bare, say, clip.seconds);
         const count = bare.type === 'compare' ? 2 : (bare.items ?? bare.messages).length;
         for (let i = 0; i < count; i++) {
-          const at = paced.start + i * paced.every;
+          const at = times(paced, count)[i];
           assert.ok(at <= Math.max(0.3, clip.seconds - 0.9) + 0.1, `${name}, ${scene.title}: item ${i + 1} arrives at ${at} of ${clip.seconds}`);
           off += Math.abs(at - ((start ?? 0.6) + i * (every ?? usual[bare.type])));
           items++;
@@ -197,11 +228,25 @@ describe("timing a stage's moves to the voice", () => {
     const paced = paceStage(tube(TUBE_MOVES), TUBE_SAY, 8.08);
     const [arrive, pulse, count] = paced.moves.map((m) => m.at);
     assert.ok(count < 1, `the clock counts to 1863 as "in 1863" is said, at the start of the line, not after the steam engines at its end: ${count}`);
-    near(arrive, 0.9, 0.4, 'the train comes in as "the first line opened" is said');
+    near(arrive, 1.5, 0.4, 'the train comes in as "the first line opened" is said: Peter gets to it 1.9 seconds into "In 1863, the first line opened", not at 1.2');
     near(pulse, 6.5, 0.6, 'and steams as "steam engines" is said, at the end');
     assert.deepEqual(paced.moves.map(({ at: _, ...m }) => m), TUBE_MOVES, 'the moves stay as they were listed, with only their times set');
     const asSaid = paceStage(tube([TUBE_MOVES[2], TUBE_MOVES[0], TUBE_MOVES[1]]), TUBE_SAY, 8.08);
     assert.deepEqual(asSaid.moves.map((m) => m.at), [count, arrive, pulse], 'the same times as when they are listed in the order they are said');
+  });
+
+  it('takes a cue at its word: where it stands in the line as it is written, small words and all', () => {
+    const said = (cues, say) => spokenAt(cues, say, 10, { inOrder: false }), at = (words, say) => 0.12 + spokenWords(say)[words].at * 9.58;
+    const gas = "They'll need to turn your gas off for a short time, and to get into your property.";
+    near(said(['get into your property'], gas)[0], at(13, gas), 0.01, 'at "get", not a second later at "property"');
+    const tax = "You'll have to pay the rest of this year's Council Tax in one go.";
+    near(said(['in one go'], tax)[0], at(11, tax), 0.01, 'made of small words alone, it was found nowhere');
+    const party = 'Music must stop by eleven at night, and everybody must be out by half past.';
+    near(said(['must be out'], party)[0], at(9, party), 0.01, 'the "must" of these words, not the first one');
+    const help = "Go to GOV.UK and search for 'Get help from HMRC'.";
+    near(said(['Go to GOV.UK'], help)[0], at(0, help), 0.01, 'an address is as many words in the cue as in the line');
+    assert.deepEqual(said(['the moon'], gas), [null], 'one that is not there is still not found');
+    near(said(['their property is safe'], gas)[0], at(16, gas), 0.01, 'and one not quite as it was written is found by the words that tell');
   });
 
   it('never leaves a stage empty for a word said late (a leaves reel, 23 Dec 2026)', () => {
@@ -213,7 +258,7 @@ describe("timing a stage's moves to the voice", () => {
     const [late] = paceStage({ type: 'stage', place: 'outside', things: [...things, { id: 'sun', is: 'sun', spot: 'left', up: true }], moves }, say, 8).moves.map((m) => m.at);
     assert.ok(late > 5, `with the sun there already, the tree waits for its word: ${late}`);
     const [soon] = paceStage({ type: 'stage', place: 'outside', things, moves: [{ do: 'arrive', who: 'tree', cue: 'the leaf has' }] }, say, 8).moves.map((m) => m.at);
-    near(soon, 1.1, 0.4, 'and one named early comes on its word');
+    near(soon, 0.7, 0.3, 'and one named early comes on its word');
   });
 
   it('keeps a move listed after another it depends on waiting for it', () => {

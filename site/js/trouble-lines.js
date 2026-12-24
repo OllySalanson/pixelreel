@@ -111,6 +111,7 @@ const SAYS = {
 };
 /** Those where the danger may be now, so the emergency number comes before anything else; for the rest it is the last line, or not said. */
 const NOW = ['child', 'home', 'cared', 'rape', 'die', 'held'], LAST = ['low', 'talk'];
+export const callsFirst = (kind) => NOW.includes(kind);
 
 /**
  * What to say to somebody in `place` whose trouble is `kind`, or may be `also`, at `now`: { first, lines, then }. `first` and `then` are lists of words and

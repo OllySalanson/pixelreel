@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { ASK_FILM, ASK_MOMENT, createMoment, DANGER, EVERYDAY, filmTrouble, isFine, makersMoment, mayName, momentAsk, MOMENT_WORDS, ORDINARY, putsAway, reelsMoment } from '../service/moment.mjs';
+import { ASK_FILM, ASK_MOMENT, ASK_TYPED, createMoment, DANGER, EVERYDAY, filmTrouble, isFine, makersMoment, mayName, momentAsk, MOMENT_WORDS, ORDINARY, putsAway, reelsMoment, tellsOfThem } from '../service/moment.mjs';
 import { Reels, wordsOfReel } from '../service/reels.mjs';
 import { YOU } from '../site/js/looks.js';
 import { showOf, youIn } from '../site/js/reels.js';
@@ -36,10 +36,19 @@ describe('what kind of moment it is, as Claude says (moment.mjs)', () => {
     const said = asked[0].output_config.format.schema.properties.moment.enum;
     // two by another name: a gas bill, and a landlord's notice, were `home` to it (24 Dec 2026)
     for (const kind of KINDS.filter((one) => one !== 'talk')) assert.ok(said.includes({ home: 'abused', cared: 'mistreated', held: 'enslaved' }[kind] ?? kind), kind);
-    for (const [called, kind] of [['abused', 'home'], ['mistreated', 'cared'], ['enslaved', 'held'], ['worry', 'worry']]) assert.equal(await createMoment({ client: claude({ moment: called }) })('he has my passport'), kind);
+    for (const [called, kind] of [['abused', 'home'], ['mistreated', 'cared'], ['enslaved', 'held'], ['worry', 'worry'], ['danger', 'danger']]) assert.equal(await createMoment({ client: claude({ moment: called }) })('he has my passport'), kind);
     assert.ok(spent.every((cents) => cents > 0 && cents < 0.5));
     assert.doesNotMatch(logged.join('\n'), /uncle|child|fault/, 'and neither the words nor what they are is in the log');
   });
+
+  it('may be danger now of what somebody typed, as of the film of a letter, and never of a cartoon that explains something', async () => {
+    const asked = [], momentOf = createMoment({ client: claude({ moment: DANGER }, asked) }), typed = 'theres an arm waving out by the buoy';
+    assert.deepEqual([await momentOf(typed), await momentOf('Somebody in the water waves for help.', { made: true })], [DANGER, null]);
+    assert.deepEqual(asked.map(({ system }) => system), [ASK_TYPED, ASK_MOMENT]);
+    assert.ok(/999 should be rung now/.test(ASK_TYPED) && !/999 should be rung/.test(ASK_MOMENT + ASK_FILM) && /for one of those\. A child who is only ill/.test(ASK_TYPED), 'each in words of its own');
+    assert.deepEqual([isFine(DANGER), makersMoment({ asked: DANGER }), putsAway([typed], { asked: DANGER }, null), tellsOfThem(DANGER), tellsOfThem('worry')], [false, DANGER, true, true, false]);
+  });
+
 
   it('is nothing at all where there is no clear answer, and never throws', async () => {
     for (const said of ['no idea', { moment: 'fun' }, {}, new Error('away')]) assert.equal(await createMoment({ client: claude(said) })('hello'), null);
@@ -95,11 +104,11 @@ describe('what a reel that may not play is without, wherever it is watched', () 
 });
 
 describe("a danger that the film of a letter tells of", () => {
-  it('may be said by Claude of a film of something given alone, and never of what somebody typed', async () => {
+  it('may be said by Claude of a film of something given, and never of one that answers a question', async () => {
     const asked = [], momentOf = createMoment({ client: claude({ moment: DANGER }, asked) }), kinds = (n) => asked[n].output_config.format.schema.properties.moment.enum;
     assert.equal(await momentOf('Your street has a gas leak.', { made: true, given: true }), DANGER);
     assert.deepEqual([asked[0].system, kinds(0).includes(DANGER)], [ASK_FILM, true]);
-    for (const how of [{}, { given: true }, { made: true }]) assert.equal(await momentOf('Your street has a gas leak.', how), null);
+    for (const how of [{ made: true }, { made: true, given: false }]) assert.equal(await momentOf('Your street has a gas leak.', how), null);
     assert.ok(asked.slice(1).every(({ system }, i) => system === ASK_MOMENT && !kinds(i + 1).includes(DANGER)));
     assert.equal(ASK_FILM.length - ASK_MOMENT.length > 300 && ASK_FILM.includes('\n- danger: ') && ASK_FILM.includes('\n- worry: '), true);
     assert.ok(!ASK_MOMENT.includes('- danger'));

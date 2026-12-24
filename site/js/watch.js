@@ -10,7 +10,7 @@ import { reelie } from './landscape.js';
 import { aboutReel, count, firstTime, forgetCounted, mention } from './count.js';
 import { deleteMine, forgetMine, keepAway, keyHeaders, madeHere, MINE_TOGETHER, mineStorage, openedMine, putAway, readAway, rememberMine, startAway, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
 import { askedFor, askedHere, failedSays, forgetAsked, helpHere, keepHelp, keepWanted, PAUSED_HREF, pausedLink, readyHref, readyRequest, rememberTried, saidFor, sayWithReady, settleAsked, startNotes, startOwn, stopAsked, takeWanted, triedHere, waitSide } from './notes.js';
-import { keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, throughDoor, TICK_SAYS } from './door.js';
+import { keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, STILL_SAYS, throughDoor, TICK_SAYS } from './door.js';
 import { startSendIt } from './sendit.js';
 import { currentPlace, placeHeaders } from './place.js';
 import { saidIn, sayIn } from './says.js';
@@ -261,10 +261,13 @@ export function startWatching() {
     // thinks it is: nobody has to be sure for it to be there. Said once: not where the same stands over it
     if (maybe && above.hidden && moment.lined && !maybe.firstChild) sayMaybe(maybe, currentPlace(), MAYBE_UNDER);
     if (maybe) maybe.hidden = !above.hidden || !maybe.firstChild;
+    // on a phone Send it and what goes with it come only once there is something to play, over this, and stood just where Who to ring had: a thumb on its way there
+    // opened the phone's own list of whom to send it to (24 Dec 2026). So where they are not there yet, and the words may be about somebody, this goes first, and stays where it is
+    if (maybe && !maybe.hidden && moment.ringsFirst && maybe.previousElementSibling && !maybe.parentElement.querySelector('.row')?.getClientRects().length) maybe.parentElement.prepend(maybe);
     quieten(moment.cares);
     if (maker) holder.querySelector('.reel-end > p:first-child')?.replaceChildren(yours());
     // the lock screen is told nothing of what somebody asked, and lets go of it once it is paused where it is their own trouble, or may be
-    if (!('ours' in holder.dataset)) player.hush({ letGo: moment.cares || moment.unsure || own999 });
+    if (!('ours' in holder.dataset)) player.hush({ letGo: moment.cares || moment.unsure || moment.urgent });
     if (moment.away) onNoList();
   };
   // A reel that showed who to ring is on no list, here or with an account, so nobody who opens Pixel Reel next comes across it: not until whoever
@@ -493,7 +496,7 @@ export function startWatching() {
     let stopped = null;   // whether it counted, and how many are left, for the box to say
     const done = await deleteMine(mine, own, { told: (said) => { stopped = said.stopped; keepLast(said); } });
     if (done === 'deleted' || done === 'gone') {
-      stopAsked(tabStorage(), id, stopped);
+      stopAsked(tabStorage(), id, stopped, own999 ? urgent : moment.trouble && !moment.quietly ? `own-${moment.trouble}` : moment.danger);
       await count('make_step', { step: 'make_stopped' });
       location.assign('/#make');
       return;
@@ -506,10 +509,10 @@ export function startWatching() {
   // Gives the visitor a reel of their own from the one kept ready for `question`, as a thing to try does, and its page plays it
   // as it comes. Kept ready, it costs nothing, and is given while new ones are limited; no longer kept, it is made from their
   // own free ones, as anything asked for is. Resolves to the service's answer, or throws with what it said (`answer`)
-  async function givenReady(question) {
+  async function givenReady(question, still = null) {
     // kept ready, it needs no robot check: should it not be after all, the front door asks for one and it is fetched then
     const door = startDoor(), asked = JSON.stringify(readyRequest(question, deviceStorage()));
-    const { res, answer } = await throughDoor((headers) => fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...headers }, body: asked }), { check: door?.check(document.getElementById('mynotes-check')) ?? null, kept: true, asked, wanted: (on) => (on ? player.leaveFull() : null) });
+    const { res, answer } = await throughDoor((headers, { signal }) => fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...headers }, body: asked, signal }), { check: door?.check(document.getElementById('mynotes-check')) ?? null, kept: true, asked, still, wanted: (on) => (on ? player.leaveFull() : null) });
     if (!res.ok || !answer.watch) throw Object.assign(new Error(refusalSays(answer, 'That did not work. Try again in a minute.')), { answer });
     rememberMine(mine, answer);
     keepLast(answer);
@@ -575,7 +578,7 @@ export function startWatching() {
       sayFree(freeSaid);
       count('make_step', { step: 'next_pressed', how: on });
       try {
-        const answer = await givenReady(question);
+        const answer = await givenReady(question, () => sayFree(STILL_SAYS));
         rememberTried(mine, [question], [...triedHere(mine), question]);
         location.assign(answer.watch);
       } catch (err) {
@@ -617,7 +620,7 @@ export function startWatching() {
     starting(true);
     count('make_step', { step: 'next_pressed', how: 'cast' });
     try {
-      const answer = await givenReady(question);
+      const answer = await givenReady(question, () => tell(STILL_SAYS));
       rememberTried(mine, [question], [...triedHere(mine), question]);
       location.assign(answer.watch);
     } catch (err) {
@@ -774,7 +777,11 @@ export function startWatching() {
   const heed = (play) => {
     // it showed who to ring, and so is on no list and was given back (Door.unlisted, service/door.mjs): how many are left says nothing of it either
     if (play.notCounted && counts) { counts = false; oneMore(); }
-    if (moment.hear(play)) { sayAbove(); if (waiting) requestAnimationFrame(draw); }
+    if (moment.hear(play)) {
+      sayAbove();
+      if (ringsAbove() && helpBox) helpBox.hidden = true;   // it stood there while nobody had said
+      if (waiting) requestAnimationFrame(draw);
+    }
     askWho();
   };
   // this one does not count: they have one more than this page was drawn with, and nobody without an account is asked to join for it
@@ -836,12 +843,12 @@ export function startWatching() {
       count('make_step', { step: 'make_pressed', from: 'again', how: button.dataset.remake });
       try {
         const asked = JSON.stringify({ again: id, how: button.dataset.remake });
-        const { res, answer } = await throughDoor((headers) => fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...owned, ...headers }, body: asked }), { check, asked, wanted: (on) => { remakeSays.textContent = on ? TICK_SAYS : 'One moment.'; } });
+        const { res, answer } = await throughDoor((headers, { signal }) => fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...owned, ...headers }, body: asked, signal }), { check, asked, still: () => { remakeSays.textContent = STILL_SAYS; }, wanted: (on) => { remakeSays.textContent = on ? TICK_SAYS : 'One moment.'; } });
         if (!res.ok || !answer.watch) throw Object.assign(new Error(refusalSays(answer, 'That did not work. Try again in a minute.')), { full: answer.full === true, hour: answer.hour === true, paused: answer.paused === true, busy: answer.busy === true, robot: answer.robot === true, account: answer.account === true, signUp: answer.signup === true });
         rememberMine(mine, answer);
         keepLast(answer);
         try { keepHelp(sessionStorage, answer.id, answer.help); } catch { /* a browser that keeps nothing */ }
-        try { noteUrgent(sessionStorage, answer.id, urgent ?? (moment.trouble ? `own-${moment.trouble}` : null)); } catch { /* a browser that keeps nothing */ }   // the same thing asked, made simpler or shorter
+        try { noteUrgent(sessionStorage, answer.id, urgent ?? (moment.urgent ? 'danger' : moment.trouble ? `own-${moment.trouble}` : null)); } catch { /* a browser that keeps nothing */ }   // the same thing asked, made simpler or shorter
         await count('make_step', { step: 'reel_begun', from: 'again', how: button.dataset.remake });
         if (joining) sayJoined(answer.id);
         try { askToPlay(sessionStorage, answer.id); } catch { /* it waits for Play */ }   // pressed to see it: it plays as it comes

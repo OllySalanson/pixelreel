@@ -1155,7 +1155,7 @@ function narrowed(rows, cols) {
  */
 function turnInto(th, m, k, since, things, drawn) {
   const was = { drawing: th.drawing, is: th.is, w: th.w, h: th.h, look: th.look ?? { ...th } }, someone = isSomeone(th);
-  const next = { ...was.look, rows: undefined, colours: undefined, is: m.what, wears: m.wears };
+  const next = { ...was.look, rows: undefined, colours: undefined, is: m.what, wears: m.wears, ...(m.grey ? { grey: true } : {}) };
   const drawing = thingDrawing(next, drawn), rows = narrowed(drawing.rows, roomAt(th, things, was.w) / th.sc);
   const w = Math.max(...rows.map((r) => r.length)) * th.sc, h = rows.length * th.sc, eased = k * k * (3 - 2 * k);
   Object.assign(th, { was: { ...was, k, since: k < 1 ? since : Infinity }, drawing: { rows, colours: drawing.colours ?? null }, is: m.what, rows: undefined, wears: m.wears, look: next, w: was.w + (w - was.w) * eased, h: was.h + (h - was.h) * eased });
@@ -1354,6 +1354,9 @@ function makeRoom(things) {
   }
 }
 
+/** How long the label of a thing that sets off round another is up, in seconds, before it goes with it. */
+const NAMED_FOR = 1.4;
+
 /**
  * Moves `th` round what it orbits (its `orbits`), after everything else is placed: from its own
  * spot it joins a path as wide as it stands from the other thing, clear of it and inside the
@@ -1381,6 +1384,7 @@ function orbiting(t, th, things, still, asked = new Set()) {
   th.pose.dy += goes.dy;
   th.pose.goes = goes;
   th.pose.k *= 1 + (k - 1) * join;
+  if (!still && since > 0.4 && t > th.from + 0.5 + NAMED_FOR) th.pose.labelled = false;   // its label is not left behind in the empty sky, once it has been read
   th.pose.middle = true;
 }
 

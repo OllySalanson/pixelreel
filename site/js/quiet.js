@@ -15,7 +15,7 @@ export const MAYBE_MS = 2500;
 
 /**
  * What is known, and what follows from it. `said` is what was asked, on the page of whoever asked it; `rule` the kind of trouble its words
- * plainly are, or null; `promised` whether that is owed only to an office's promise in it (promiseOnly, trouble.js), when Claude says whose trouble it is; `urgent` whether the page says to call 999; `playful` whether it is one of the site's own questions. Then hear() is
+ * plainly are, or null; `promised` whether that is owed only to an office's promise in it (promiseOnly, trouble.js), when Claude says whose trouble it is; `urgent` whether the page says to call 999, by its words or, once Claude has read them, by its word; `playful` whether it is one of the site's own questions. Then hear() is
  * told each answer of the service's (play.json), and late() that none came in time.
  */
 export class Moment {
@@ -28,14 +28,18 @@ export class Moment {
     const was = this.mark();
     if (play?.moment) this.heard = play.moment;
     if (play?.playful === true) this.playful = true;
-    if (this.heard === 'danger' && !this.trouble && !this.urgent) this.danger = play?.reel ? filmLine(play.reel) : this.danger ?? 'told';   // from a thing or a place, by its film: who to ring, and nobody to talk to
     if (play) this.given = play.given ?? (play.quietly ? 'something' : '');   // what it was made from, where not from a question alone: null till the service has said
+    // a danger now that the rules did not hear, by what was typed: 999 first, as where they do, but never in place of somebody's own trouble, whose lines say 999 too
+    if (this.heard === 'danger' && !this.urgent && this.said && this.given === '') {
+      if (this.promised || [null, 'talk'].includes(this.trouble)) Object.assign(this, { urgent: true, danger: 'danger', promised: false, trouble: null, also: null });
+    } else if (this.heard === 'danger' && !this.trouble && !this.urgent) this.danger = play?.reel ? filmLine(play.reel) : this.danger ?? 'told';   // from a thing or a place, by its film: who to ring, and nobody to talk to
     // Claude's kind and its lines come first once it has named one, and then the rules' where theirs is another: a parent whose son was scared
     // of somebody was given only the line for a frightened wife. Nobody loses a line by it, and wanting to die is never second
     if (this.promised && KINDS.includes(play?.moment)) Object.assign(this, { promised: false, rule: null });   // it is somebody's own, and stands over the reel as any other does
     if (this.promised && FINE.includes(this.heard)) Object.assign(this, { promised: false, rule: null, trouble: null });   // or an ordinary letter
     if (KINDS.includes(play?.moment)) {
-      const [first, then] = this.rule === 'die' ? ['die', play.moment] : [play.moment, this.rule];
+      const ours = this.rule === 'die' || (this.rule === 'child' && play.moment === 'cared');   // "the lady who looks after me pinches me" is a child in care: Childline first
+      const [first, then] = ours ? [this.rule, play.moment] : [play.moment, this.rule];
       Object.assign(this, { trouble: first, also: then && then !== first && then !== 'talk' ? then : null });
     } else if (play?.moment === 'worry' && this.trouble === 'talk') this.trouble = 'low';   // a pet hurt on the road is no business of the domestic abuse line
     // a reel from before anybody was asked, or that Claude could not be asked about: by what it says itself
@@ -76,6 +80,9 @@ export class Moment {
    * And under any made from a photo or a paper, with nothing typed beside it, whatever Claude says of its film: a parent's letter from an eating disorder clinic was only a worry to it.
    */
   get lined() { return !this.urgent && (personal(this.said) || (Boolean(this.said || this.given) && (Boolean(this.heard) || this.waited) && !this.playful)); }
+
+  /** Whether that line goes before Send it where Send it is not there yet: for all but a typed question about nobody, that Claude has said is an ordinary one. */
+  get ringsFirst() { return Boolean(this.trouble) || this.given !== '' || !FINE.includes(this.heard) || personal(this.said); }
 
   /**
    * Whether its end may say the name: "That is your pixel reel.", so whoever asked can tell somebody else what it was; 19 of 48 readers could, where none

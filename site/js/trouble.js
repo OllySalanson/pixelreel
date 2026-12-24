@@ -308,6 +308,14 @@ const OF_A_THING = has(`${AFRAID} (?:of|by|about) (?:the |my |a |an |big |some )
 const ASKS = has('how|hows|what|whats|why|whys|where|wheres|when is|when should|when do|when does|which|who|whos|can (?:you|i|we|my|me)|could (?:you|i)|should|do i|does|did|is it|is there|is my|is a|are there|will|would|tell me (?:a|about|how|some|the)|explain|show me|teach|make (?:me )?(?:a|an|some|my)|give me|write|draw|help (?:me )?(?:with|wiv|to|my)|idea|ideas|tips|recipe|vs|versus|difference|best|any|easy|percent|songs|joke|quiz|plan|list|compare|translate|summarise|y|hw');
 /** Somebody in it, or a place, that something may be happening to or at. */
 const SOMEBODY_THERE = has('he|hes|him|his|she|shes|her|they|theyre|them|home|house|bed|room|door|night|alone|uncle|stepdad|mum|dad|coach|teacher|boyfriend|husband|wife|partner|everyone|nobody|anymore|cry|hurts|hurt|scared|sorry|help|kids|children|son|daughter|baby|hospital|tired|sick|sad|lost|stopped|police|money|warm|eaten|ate|letters|bags|without|never');
+/**
+ * A thing at home that has stopped, and not another word: a boiler, a watch, a car (24 Dec 2026: "my boiler has stopped again" was given
+ * Childline). Whatever is not on these short lists keeps the line, as "my nan has stopped" must, and "my boiler has stopped and I am scared".
+ */
+const ONLY_STOPPED = new RegExp('^ (?:(?:my|our|the) (?:(?:new|old|combi|gas|electric|central|work|kitchen|bathroom|bedroom|wall|alarm|smart|dads|mums|grandads|grandmas|nans) )?'
+  + '(?:boiler|heating|heater|radiators?|car|van|motorbike|scooter|ebike|engine|lift|clock|watch|fitbit|washing machine|washer|dishwasher|tumble dryer|dryer|fridge|freezer|oven|cooker|microwave|kettle|toaster|shower|toilet|tap|fan|lawn ?mower|mower|sewing machine|doorbell|smoke alarm|alarm|radio|xbox|playstation|ps5|switch|internet|broadband|sky box|sat nav|dash cam)'
+  + '|my hair(?= [a-z ]*growing)|my nails(?= [a-z ]*growing)) (?:just |has |have |keeps |suddenly |now |all |of a sudden )*(?:stopped|stopping)'
+  + '(?: (?:working|again|growing|going|running|ticking|turning|spinning|moving|heating|draining|flushing|charging|today|yesterday|this morning|last night|overnight|completely|suddenly|dead))*(?: \\.)? $');
 const OWN = has('i|im|ive|id|me|my|we|our|us|he|hes|she|shes');
 const SHORT = 160;
 
@@ -573,7 +581,7 @@ function heardIn(words, tidy = (said) => said) {
   if (from) return from;
   if (said !== whole) return null;   // food that was left out, told in plain words (foodOut): nobody who may want to talk
   if (said.length <= SHORT && ((MAYBE.test(said) && !about) || (SAYS_AFRAID.test(said) && !OF_A_THING.test(said))) && (OWN.test(said) || / you[r ]/.test(said)) && !PLAYED.test(said) && !FOR_FUN.test(said)) return 'talk';
-  return said.length <= SHORT && !about && !EXCUSED.test(said) && !ASKS.test(said) && OWN.test(said) && SOMEBODY_THERE.test(said) && !PLAYED.test(said) && !FOR_FUN.test(said) ? 'talk' : null;
+  return said.length <= SHORT && !about && !EXCUSED.test(said) && !ASKS.test(said) && OWN.test(said) && SOMEBODY_THERE.test(said) && !PLAYED.test(said) && !FOR_FUN.test(said) && !ONLY_STOPPED.test(said) ? 'talk' : null;
 }
 
 /** Whether `words` are no moment to play: somebody's own trouble, anything sad, or somebody telling and not asking. When in doubt, yes. */

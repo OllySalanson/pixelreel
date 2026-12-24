@@ -21,7 +21,7 @@ import { laidOut, layoutInShort, roomFor, stepInWords } from './layout.mjs';
 import { DRAW } from './drawer.mjs';
 import { withWords } from './facts.mjs';
 import { helpAsked, helpKept } from './official.mjs';
-import { DANGER, filmPromise, filmTrouble, isFine, noSignYet, wasGiven, weighsHeavy } from './moment.mjs';
+import { DANGER, filmPromise, filmTrouble, isFine, noSignYet, tellsOfThem, wasGiven, weighsHeavy } from './moment.mjs';
 import { WONT_SAYS } from './try.mjs';
 import { matchedIn } from './match.mjs';
 import { REACHES } from './reach.mjs';
@@ -40,6 +40,7 @@ import { sentencesOf } from '../site/js/follow.js';
 import { NOTE_MAX, noteFits } from '../site/js/given.js';
 import { filmDanger } from '../site/js/danger.js';
 import { goesAway, KINDS, promiseOnly, reelTrouble, troubleIn } from '../site/js/trouble.js';
+import { callsFirst } from '../site/js/trouble-lines.js';
 import { frameLayout } from '../scripts/video.mjs';
 
 /** The pictures there were not yet when the cards were all there was (PIXELREEL_PICTURES=cards): the stage, and those that came after it. */
@@ -875,7 +876,7 @@ export class Reels {
     const help = again ? (await this.status(again))?.[sameMaker ? 'help' : 'reads'] : from?.what === 'question' && notes ? helpAsked(notes.at(-1)) : null;
     if (help) status.help = help;
     if (again && sameMaker) Object.assign(status, momentKept({ asked: (await this.status(again))?.momentAsked }));   // the same thing asked, made simpler or shorter: whoever was only sent that one is told nothing of it
-    if (KINDS.includes(status.momentAsked) || (notes && troubleIn(notes.at(-1)))) this.private.add(status.id);
+    if (tellsOfThem(status.momentAsked) || (notes && troubleIn(notes.at(-1)))) this.private.add(status.id);
     // what it was asked for that no reel can do (cannotDo in try.mjs: 'logo'; its writer may find another: UNDONE), for its page to say to whoever made it
     if (cannot) status.cannot = cannot;
     // a reel made from notes: the ones it was made from, and the reel they were left on (if any), so that the reel after it can be told the whole chain (chain())
@@ -994,12 +995,13 @@ export class Reels {
    * With `alongside`, the same scenes are being read by that reader for another reel already: this one is not lined up to be
    * read, costs nothing and keeps nobody out, and is given that reading as it comes (follow()).
    * With `words`, the copy's reel.json with lines of it put right (mends.mjs), it is that that is read, and is its own.
+   * `as` is what pressed() gave for the press it is handed out for: its id, and its key, as for begin().
    */
-  async adopt(from, of, { notes = null, owned = false, kept = null, made = null, reader = null, spare = false, alongside = false, words = null, own = null } = {}) {
+  async adopt(from, of, { notes = null, owned = false, kept = null, made = null, reader = null, spare = false, alongside = false, words = null, own = null, as = null } = {}) {
     if (reader && !alongside) this.mayWait(reader, own?.first === true);
     const there = (await this.store.list(from)).map((key) => key.slice(from.length + 1));
     if (!there.includes('reel.json') || !there.includes('audio/manifest.json')) return null;
-    const status = { ...this.blank(String(of?.title ?? ''), reader ? 'queued' : 'ready'), scenes: of?.scenes ?? 0, seconds: of?.seconds ?? 0 };
+    const status = { ...this.blank(String(of?.title ?? ''), reader ? 'queued' : 'ready', as?.id), scenes: of?.scenes ?? 0, seconds: of?.seconds ?? 0 };
     const id = status.id;
     let raw, who = reader;
     try {
@@ -1034,7 +1036,7 @@ export class Reels {
     if (of?.facts) status.facts = of.facts;
     Object.assign(status, helpKept(notes ? helpAsked(notes.at(-1)) : null, { ...raw, topic: status.topic }));
     await this.save(status);
-    const key = owned ? await this.keyFor(id) : null;
+    const key = owned ? await this.keyFor(id, as?.key) : null;
     await this.book(id, noted);
     if (reader && !alongside) this.enqueue(this.voiceJob(status));
     else if (status.video === 'queued') this.enqueue({ id, kind: 'video' });
@@ -1289,9 +1291,11 @@ export class Reels {
 
   /** Notes what judge() was told of reel `id`. While it is written it is kept to hand, and goes in its status with the rest (write()). */
   async tellMoment(id, by, said) {
-    const told = by === 'asked' && !KINDS.includes(said) ? this.papers.get(id) ?? said : said;   // hearPaper
+    const heard = by === 'asked' ? this.papers.get(id) : null;   // hearPaper
+    // what a document tells stands where nothing was heard in what was typed; and, where who to ring for it opens with 999, over a danger or another trouble, whose card would not say so
+    const told = heard && (!tellsOfThem(said) || (callsFirst(heard) && !callsFirst(said))) ? heard : said;
     this.moments.set(id, { ...this.moments.get(id), [by]: told });
-    if (KINDS.includes(told)) this.private.add(id);
+    if (tellsOfThem(told)) this.private.add(id);
     for (let n = 0; n < 100 && this.landing.has(id); n++) await this.wait(50);   // its scenes are being saved this moment
     if ((await this.status(id))?.state !== 'writing') await this.update(id, momentKept(this.moments.get(id)));
   }
@@ -1300,17 +1304,19 @@ export class Reels {
    * As a reel nobody was asked about is watched, one from before Claude was, or that it could not be asked about: asks now, by what was typed for
    * it and by what it says itself. Its page hears of it while it plays (hearAgain in watch.js). `status` may have been read before the answer was kept,
    * so what is known goes by what is to hand too (moment()). Where Claude is away still, it is asked again as the page asks, until it has answered:
-   * never while an asking is under way, and each time only after twice as long (LATE_MS), however often its page asks.
+   * never while an asking is under way, and each time only after twice as long (LATE_MS), however often its page asks. So it is where only what the reel
+   * says is known: a question typed while Claude was down was "Your reel" on its maker's list for good (24 Dec 2026).
    */
   judgeLate(status) {
     const known = this.moment(status), late = this.unanswered.get(status.id);
-    if (!this.momentOf || known.made || this.judging.has(`${status.id} made`) || (this.judged.has(status.id) && !(late && this.now() >= late.from))) return;
+    if (!this.momentOf || (known.made && known.asked) || this.judging.has(`${status.id} made`) || (this.judged.has(status.id) && !(late && this.now() >= late.from))) return;
     this.unanswered.delete(status.id);
     const look = async () => {
-      const [notes, reel] = await Promise.all([known.asked ? [] : this.notesOf(status.id), this.written(status.id)]);
+      const [notes, reel] = await Promise.all([known.asked ? [] : this.notesOf(status.id), known.made ? null : this.written(status.id)]);
       if (notes.length) await this.judge(status.id, 'asked', notes.at(-1), { free: true });
       if (reel) await this.judge(status.id, 'made', wordsOfReel(reel), { free: true, given: wasGiven(status) });
-      if (this.moments.get(status.id)?.made) return;
+      const said = this.moment(status);
+      if (said.made && (said.asked || !notes.length)) return;
       const times = (late?.times ?? 0) + 1;
       this.unanswered.set(status.id, { times, from: this.now() + LATE_MS * 2 ** (times - 1) });
     };
@@ -1631,7 +1637,7 @@ export class Reels {
     if (!bytes) return null;
     const status = JSON.parse(bytes);
     delete status.expires;
-    if (KINDS.includes(status.momentAsked) || KINDS.includes(status.momentMade)) this.private.add(id);
+    if (tellsOfThem(status.momentAsked) || tellsOfThem(status.momentMade)) this.private.add(id);
     return status;
   }
 
@@ -1782,12 +1788,12 @@ export class Reels {
     const raw = await this.reel(id), reel = reelFromData(raw), clipFor = clipLookup(manifest);
     const lines = reel.scenes.map((scene) => {
       const clip = clipFor(scene);
-      return { text: scene.say, seconds: clip?.seconds || peterMs(scene.say) / 1000, ready: Boolean(clip) };
+      return { text: scene.say, seconds: clip?.seconds || peterMs(scene.say) / 1000, said: clip?.said, ready: Boolean(clip) };
     });
     // how long the recorder has taken over each second of speech so far, and how long it has been at the line in hand
     const pace = status.spoken > 0 ? (status.spokenAt - status.since) / 1000 / status.spoken : NaN;
     const spent = (this.now() - (status.spokenAt ?? status.since ?? this.now())) / 1000;
-    const timed = paceReel(raw, { clips: lines.map((line) => ({ text: line.text, file: 'guess', seconds: line.seconds })) });
+    const timed = paceReel(raw, { clips: lines.map((line) => ({ text: line.text, file: 'guess', seconds: line.seconds, said: line.said })) });
     const guesses = lines.filter((line) => !line.ready).map(({ text, seconds }) => ({ text, seconds: Math.round(seconds * 100) / 100 }));
     // a reel whose pictures are still being drawn is not played yet: it would open on the cards that stand for them
     const ahead = staysAhead(lines, pace, { spent }), waits = ahead ? status.drawing?.names?.length ?? 0 : 0;
@@ -1837,7 +1843,7 @@ export class Reels {
     else {
       after = await this.#checkedLine(id, raw, at, { said, say });
       clip = await this.#readLine(id, status, raw, after);
-      after = after.picture ? { ...after, picture: pacePicture(unpacedPicture(after.picture), say, clip.seconds) } : after;
+      after = after.picture ? { ...after, picture: pacePicture(unpacedPicture(after.picture), say, clip.seconds, clip.said) } : after;
     }
     let next = { ...raw, scenes: raw.scenes.map((scene, i) => (i === at ? after : scene)) };
     // as it was made, kept with the first line changed and handed on with each since: once every line is back, so is what it says it was checked on and
@@ -1914,7 +1920,7 @@ export class Reels {
       const clip = got?.unread ? null : JSON.parse(await readFile(join(dir, 'audio', 'manifest.json'), 'utf8')).clips.find((one) => one.seconds > 0);
       if (!clip) throw new LineError(NOT_NOW, { status: 503 });
       await this.put(id, `audio/${clip.file}`, await readFile(join(dir, 'audio', clip.file)));
-      return { text: clip.text, file: clip.file, seconds: clip.seconds };
+      return { text: clip.text, file: clip.file, seconds: clip.seconds, ...(clip.said ? { said: clip.said } : {}) };
     } catch (err) {
       if (err instanceof LineError) throw err;
       this.log(`${id}: a changed line could not be read: ${err.stack ?? err}`);
@@ -2534,7 +2540,7 @@ export class Reels {
               if (first) this.firstLines = [...this.firstLines, (this.now() - since) / 1000].slice(-5);   // how long the first line took (firstLineIn)
               first = false;
               await this.put(id, `audio/${clip.file}`, await readFile(join(dir, 'audio', clip.file)));
-              sofar.push({ text: clip.text, file: clip.file, seconds: clip.seconds });
+              sofar.push({ text: clip.text, file: clip.file, seconds: clip.seconds, ...(clip.said ? { said: clip.said } : {}) });
               spoken += clip.seconds;
               await this.put(id, 'audio/manifest.json', JSON.stringify({ clips: sofar }));
             }
@@ -2581,7 +2587,8 @@ export class Reels {
           }
         };
         const keepVoice = async () => {
-          for (const name of await readdir(join(dir, 'audio'))) {
+          // the list of them last: a recording is there before anybody is told of it
+          for (const name of (await readdir(join(dir, 'audio'))).sort((a, b) => (a === 'manifest.json') - (b === 'manifest.json'))) {
             await this.put(id, `audio/${name}`, await readFile(join(dir, 'audio', name)));
           }
         };
@@ -2637,7 +2644,7 @@ export class Reels {
                 inTurn(async () => {
                   if (!clip?.file || !(await this.status(id))) return;
                   await this.put(id, `audio/${clip.file}`, await readFile(join(dir, 'audio', clip.file)));
-                  sofar.push({ text: clip.text, file: clip.file, seconds: clip.seconds });
+                  sofar.push({ text: clip.text, file: clip.file, seconds: clip.seconds, ...(clip.said ? { said: clip.said } : {}) });
                   await this.put(id, 'audio/manifest.json', JSON.stringify({ clips: sofar }));
                 }, 'note a line read again');
               });
