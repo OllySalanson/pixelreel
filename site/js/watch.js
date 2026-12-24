@@ -13,6 +13,7 @@ import { askedFor, askedHere, failedSays, helpHere, keepHelp, keepWanted, PAUSED
 import { keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, throughDoor, TICK_SAYS } from './door.js';
 import { startSendIt } from './sendit.js';
 import { currentPlace, placeHeaders } from './place.js';
+import { saidIn, sayIn } from './says.js';
 import { deviceStorage } from './stored.js';
 import { noteUrgent, sayUrgent, urgentOf } from './urgent.js';
 import { refusalSays } from './given.js';
@@ -573,9 +574,10 @@ export function startWatching() {
   }
   name.removeAttribute('data-naming');   // its name, or what was asked for, is in place: the service drew it out of sight till now
   if (asked || stage) tab();
+  let named = heading.textContent;   // as this page wrote it, not as it reads: a browser that translates the page changes that, and it was written afresh every time the service was asked
   const called = (title) => {
-    if (!title || title === heading.textContent || (asked && title === WRITING_TITLE)) return;
-    heading.textContent = name.textContent = title;
+    if (!title || title === named || (asked && title === WRITING_TITLE)) return;
+    named = heading.textContent = name.textContent = title;
     player.keepNameRoom(title);   // what was asked for may have taken a line more: its room stays, so nothing under it moves up
     tab();
     for (const send of sends) send.dataset['website' in send.dataset ? 'website' : 'send'] = title;
@@ -672,7 +674,7 @@ export function startWatching() {
 
   // once the reel plays, Press Play is done with: it stayed in the line a screen reader reads, under the playing reel, for
   // anyone reading the page again (round 139, Lee, with a screen reader). Gone, it is not said: an emptied line says nothing
-  root.addEventListener('reelplay', () => { if (says.textContent === readySaid) says.textContent = ''; });
+  root.addEventListener('reelplay', () => { says.textContent = ''; });
 
   // how tall a line under the picture is by itself, at their width: in their grid each is as tall as the tallest
   const ownHeight = (p) => {
@@ -683,8 +685,9 @@ export function startWatching() {
     return tall;
   };
   // said aloud to a screen reader only when it changes, not every time the service is asked
+  let told = '';
   const say = (text, plain = text) => {
-    if (says.textContent !== text) says.textContent = text;
+    if (told !== text) says.textContent = told = text;
     // each sentence kept whole where it fits, as the page was drawn with them (wholeSentences)
     const show = (line) => words.replaceChildren(...wholeSentences(line).flatMap((sentence, i) => [...(i ? [' '] : []), Object.assign(document.createElement('span'), { className: 'whole', textContent: sentence })]));
     show(text);
@@ -705,7 +708,7 @@ export function startWatching() {
   try { tabKeeps = globalThis.sessionStorage ?? null; } catch { /* a browser that keeps nothing */ }
   addEventListener('pixelreel-account', (e) => {
     if (!e.detail?.signedIn) return;
-    if (Object.values(SIGN_UP_SAYS).includes(remakeSays.textContent)) remakeSays.textContent = '';
+    if (Object.values(SIGN_UP_SAYS).includes(saidIn(remakeSays))) remakeSays.textContent = '';
     const button = [...remakes].find((one) => !one.disabled && takeWanted(deviceStorage(), wantedAs(one), { own: tabKeeps, here: e.detail.here }));
     if (!button) return;
     joining = true;
@@ -732,7 +735,7 @@ export function startWatching() {
       } catch (err) {
         // the day's reels all made, the visitor's hour used up, or none just now: never a dead end, as the box beside it says too (offerReady)
         if (err.full) sayWithReady(remakeSays, err.message, document, readyHref(err));
-        else remakeSays.textContent = err instanceof TypeError ? unreached(navigator.onLine) : err.message;
+        else sayIn(remakeSays, err instanceof TypeError ? unreached(navigator.onLine) : err.message);
         if (err.account) sayPlans(remakeSays);
         joining = false;
         if (err.signUp && door) {

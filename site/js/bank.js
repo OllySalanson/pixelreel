@@ -14,8 +14,11 @@ import { LISTS } from './daft-list.js';
 /** A picture's name as words, with a capital: honey-jar is "Honey jar". */
 export const nameWords = (name) => { const said = String(name).replace(/-/g, ' '); return said ? said[0].toUpperCase() + said.slice(1) : said; };
 
-/** Text as the search compares it: small letters and numbers, one space between words. */
-export const plain = (text) => String(text ?? '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/['\u2019]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+/**
+ * Text as the search compares it: small letters and numbers, of any alphabet, one space between words. With only ours kept, a word
+ * in Arabic was no search at all, and every picture was shown for it (24 Dec 2026).
+ */
+export const plain = (text) => String(text ?? '').toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '').replace(/['\u2019]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
 /** What a search may mean: the words as typed, and as one of a thing (helmets, boxes, berries). */
 export function searchForms(query) {
@@ -292,6 +295,11 @@ export function startBank() {
   const results = $('bank-results');
   const filter = () => {
     const query = $('bank-q').value.trim(), forms = searchForms(query);
+    // a picture is found by the name on the page too: a browser that translates the page has written another there
+    for (const tile of album.querySelectorAll('.bank-tile')) {
+      const thing = things.get(tile.dataset.name), shown = plain(tile.textContent);
+      if (!thing.hay.includes(` ${shown} `)) thing.hay += `${shown} `;
+    }
     const hits = forms.length ? [...things].map(([name, { hay }]) => ({ name, fit: fits(name, hay, forms) })).filter(({ fit }) => fit !== null)
       .sort((a, b) => a.fit - b.fit || a.name.length - b.name.length || (a.name < b.name ? -1 : 1)).map(({ name }) => name) : [];
     const looking = forms.length > 0 && !hits.length && !sought;   // none by its name, and the other words are still coming

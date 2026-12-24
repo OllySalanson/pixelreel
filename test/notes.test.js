@@ -9,6 +9,7 @@ import { INSTEAD_LINK } from '../site/js/watch.js';
 import { FINISH_MOST, QUIET_MOST, sentFile, ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, failedSays, KEPT_SAYS, READY_TITLE, FILE_SAYS, fitIn, FILES_SAY, grownTo, keepNewest, keptAs, linkCameIn, linkLook, linkName, loneLink, MORE_MS, moreAbout, MOST_LINES, NEWEST_MS, newestMade, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, PAUSED_HREF, pausedLink, READY_LINK, readyHref, readNotes, rememberPassed, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn, dropWanted, keepWanted, takeWanted, WANTED, broughtOn, keepShort } from '../site/js/notes.js';
 import { FORGOTTEN } from '../site/js/unsent.js';
 import { printed } from './printed.js';
+import { holdsWords } from './small-page.js';
 
 globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {} });   // Node has none, and the box asks it whether to glide or jump
 
@@ -130,7 +131,7 @@ describe('the box', () => {
     // the reel's page shows it in place of "Your reel" until Claude names the reel, and not over a name Claude has given
     const watch = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
     assert.match(watch, /const asked = heading\.textContent === WRITING_TITLE \? askedFor\(mine, id\) : '';\n {2}if \(asked\) \{\n {4}heading\.textContent = asked;\n {4}name\.textContent = MAKING;[^\n]*\n {2}\}\n {2}name\.removeAttribute\('data-naming'\);[^\n]*\n {2}if \(asked \|\| stage\) tab\(\);/, 'and under the picture, that it is being made: what was asked is written across the picture');
-    assert.match(watch, /if \(!title \|\| title === heading\.textContent \|\| \(asked && title === WRITING_TITLE\)\) return;/);
+    assert.match(watch, /if \(!title \|\| title === named \|\| \(asked && title === WRITING_TITLE\)\) return;\n {4}named = heading\.textContent = name\.textContent = title;/);
   });
 
   it('offers the reels that are ready under the remakes on a full day, as the box does, so neither is a dead end', () => {
@@ -148,7 +149,7 @@ describe('the box', () => {
     const watch = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
     // (and `signup`, where the front door asks somebody to make a free account first, and `account`, whose own reels are all made: door.mjs)
     assert.match(watch, /if \(!res\.ok \|\| !answer\.watch\) throw Object\.assign\(new Error\(refusalSays\(answer, '[^']+'\)\), \{ full: answer\.full === true, hour: answer\.hour === true, paused: answer\.paused === true, busy: answer\.busy === true, account: answer\.account === true, signUp: answer\.signup === true \}\);\n\s+rememberMine\(mine, answer\);/);
-    assert.match(watch, /\n\s+if \(err\.full\) sayWithReady\(remakeSays, err\.message, document, readyHref\(err\)\);\n\s+else remakeSays\.textContent = /);
+    assert.match(watch, /\n\s+if \(err\.full\) sayWithReady\(remakeSays, err\.message, document, readyHref\(err\)\);\n\s+else sayIn\(remakeSays, /);
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
     assert.match(notes, /if \(!trying\) \{\n\s+sayWithReady\(says, line, document, readyHref\(\{ paused: none, hour, busy: crowded \}\)\);/);
     // with the things to try that are kept for the visitor's place, to offer only those (offerOnly)
@@ -648,7 +649,7 @@ describe('typing and pasting anywhere on the page', () => {
 
   it('presses Make it for it, from the line or the page, so what is in the box goes', () => {
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
-    assert.match(notes, /box\.addEventListener\('keydown', \(e\) => \{\n {4}if \(e\.key !== 'Enter' \|\| e\.shiftKey \|\| e\.altKey \|\| e\.isComposing\) return;\n {4}if \(goesOn\(e, box\.value\.slice\(0, box\.selectionStart\)\)\) return;.*\n {4}e\.preventDefault\(\);\n {4}if \(!makesReel\(e, \{ inBox: true \}\)\) return;.*\n {4}if \(!followable\) says\.textContent = WAIT_SAYS;.*\n {4}else pressWithKeys\(\);/, 'Enter starts a new line in the box only after a colon or a comma');
+    assert.match(notes, /box\.addEventListener\('keydown', \(e\) => \{\n {4}if \(e\.key !== 'Enter' \|\| e\.shiftKey \|\| e\.altKey \|\| e\.isComposing\) return;\n {4}if \(goesOn\(e, box\.value\.slice\(0, box\.selectionStart\)\)\) return;.*\n {4}e\.preventDefault\(\);\n {4}if \(!makesReel\(e, \{ inBox: true \}\)\) return;.*\n {4}if \(!followable\) sayIn\(says, WAIT_SAYS\);.*\n {4}else pressWithKeys\(\);/, 'Enter starts a new line in the box only after a colon or a comma');
     assert.match(notes, /if \(e\.defaultPrevented \|\| !makesReel\(e\) \|\| !usable\(\) \|\| make\.disabled \|\| takesKeys\(e\.target\)\) return;\n {4}e\.preventDefault\(\);\n {4}pressWithKeys\(\);/, 'the button itself is pressed');
     const site = readFileSync(new URL('../service/site.mjs', import.meta.url), 'utf8');
     assert.match(site, /id="mynotes-make" type="submit" aria-keyshortcuts="Enter Control\+Enter Meta\+Enter" disabled>/, 'and the button says so to a screen reader');
@@ -876,7 +877,7 @@ describe('a link in the line that cannot be read (a video, a site that turns the
   it('is said to be one as it is put there, with Make it not gold for it, and the words go once it is not', () => {
     // round 155, Priya: said only once the button was pressed, and left gold over the link it had just turned away
     const js = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
-    assert.match(js, /const refused = words && cannotRead\(box\.value\);\n {4}if \(refused\) says\.textContent = refused;\n {4}else if \(UNREAD_SAYS\.includes\(says\.textContent\) \|\| \(says\.textContent === NOTHING_SAYS && saysSomething\(box\.value\)\)\) says\.textContent = '';/);
+    assert.match(js, /const refused = words && cannotRead\(box\.value\);\n {4}if \(refused\) \{ if \(saidIn\(says\) !== refused\) sayIn\(says, refused\); \} else if \(UNREAD_SAYS\.includes\(saidIn\(says\)\) \|\| \(saidIn\(says\) === NOTHING_SAYS && saysSomething\(box\.value\)\)\) says\.textContent = '';/);
     assert.match(js, /make\.setAttribute\('aria-disabled', String\(!canMake\(\{ link: Boolean\(link\), clipped: Boolean\(clipped\), words: words && !refused && saysSomething\(box\.value\) \}\) \|\| \(paused && !\(trying && picked\(\)\)\) \|\| lacksFile\(\)\)\);/);
     assert.equal(canMake({ link: true, words: false }), true, 'a link given before it still makes a reel');
     assert.match(js, /const refused = cannotRead\(box\.value\);\n {4}if \(refused\) \{ tell\(refused\); box\.select\(\); return; \}/, 'and pressed, it makes nothing');
@@ -959,8 +960,7 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     const parts = {}, heard = {};
     const part = (id) => ({
       id, value: '', placeholder: '', textContent: '', className: '', hidden: false, disabled: false, title: '', dataset: {}, style: {}, scrollTop: 0, scrollHeight: 40, offsetHeight: 40,
-      classList: { toggle() {} }, setAttribute() {}, hasAttribute: () => false, closest: () => null, querySelectorAll: () => [], getClientRects: () => [], querySelector: () => null,
-      replaceChildren() {}, append() {}, remove() {}, focus() { globalThis.document.activeElement = this; }, select() {}, scrollIntoView() {}, showModal() {}, close() {},
+      classList: { toggle() {} }, setAttribute() {}, hasAttribute: () => false, closest: () => null, querySelectorAll: () => [], getClientRects: () => [], ...holdsWords, append() {}, remove() {}, focus() { globalThis.document.activeElement = this; }, select() {}, scrollIntoView() {}, showModal() {}, close() {},
       addEventListener(type, fn) { (heard[`${id}:${type}`] ??= []).push(fn); }
     });
     for (const id of ['mynotes', 'mynotes-list', 'mynotes-add', 'mynotes-box', 'mynotes-mic', 'mynotes-make', 'mynotes-says', 'mynotes-file', 'mynotes-files', 'mynotes-check', 'account']) parts[id] = part(id);
@@ -1264,7 +1264,7 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     for (const words of [`https://reels.example${reel}`, `reels.example${reel}`, `www.reels.example${reel}`, `Look at this https://reels.example${reel}`]) {
       const asked = [], opened = [], page = doorHome({ words, fetch: async (url, init) => { if (init?.method === 'POST') asked.push(url); throw new TypeError('Failed to fetch'); } });
       try {
-        page.parts['mynotes-says'].replaceChildren = function said(...parts) { this.textContent = parts.map((part) => (typeof part === 'string' ? part : `[${part.textContent} ${part.href}]`)).join(''); };
+        page.parts['mynotes-says'].replaceChildren = function said(...parts) { holdsWords.replaceChildren.call(this, ...parts); this.textContent = this.wrote = parts.map((part) => (typeof part === 'string' ? part : part.href ? `[${part.textContent} ${part.href}]` : part.textContent)).join(''); };
         Object.assign(globalThis.location, { host: 'reels.example', assign: (to) => opened.push(to) });
         startNotes('make', { first: true }).ready();
         assert.equal(page.parts['mynotes-says'].textContent, `${MADE_SAYS} [Watch it ${reel}]`, 'said before a press');
@@ -1728,8 +1728,7 @@ describe('the box beside a reel still being made', () => {
     const part = (id, more = {}) => ({
       id, value: '', placeholder: '', textContent: '', className: '', hidden: false, disabled: false, title: '', dataset: {}, style: {}, scrollTop: 0, scrollHeight: 40, offsetHeight: 40,
       classList: { toggle() {} }, setAttribute() {}, hasAttribute: () => false, closest: () => null, querySelectorAll: () => [], getClientRects: () => [],
-      replaceChildren(...kids) { this.textContent = kids.map((kid) => (typeof kid === 'string' ? kid : kid.textContent ?? '')).join(''); },
-      append() {}, focus() {}, select() {}, scrollIntoView() {},
+      ...holdsWords, append() {}, focus() {}, select() {}, scrollIntoView() {},
       addEventListener(type, run) {   // every listener, as a page keeps them, run in turn
         const key = `${id}:${type}`, had = heard.get(key);
         heard.set(key, had ? (event) => { had(event); run(event); } : run);
@@ -1876,7 +1875,7 @@ describe('putting right a word the microphone heard wrong', () => {
         classList: { add: (name) => classes.add(name), remove: (name) => classes.delete(name), toggle: (name, on) => (on ?? !classes.has(name) ? classes.add(name) : classes.delete(name)), contains: (name) => classes.has(name) },
         setAttribute(name, value) { this.attributes[name] = String(value); }, getAttribute(name) { return this.attributes[name] ?? null; }, hasAttribute: () => false,
         closest: () => null, querySelectorAll: () => [], getClientRects: () => [],
-        replaceChildren() {}, append() {}, focus() {}, select() {}, scrollIntoView() {}, click() {},
+        ...holdsWords, append() {}, focus() {}, select() {}, scrollIntoView() {}, click() {},
         addEventListener(type, run) { ears.push({ id, type, run }); }
       };
     };
@@ -2053,7 +2052,7 @@ describe('the microphone in Brave, where the service hears what is said', () => 
         classList: { add: (name) => classes.add(name), remove: (name) => classes.delete(name), toggle: (name, on) => (on ?? !classes.has(name) ? classes.add(name) : classes.delete(name)), contains: (name) => classes.has(name) },
         setAttribute(name, value) { this.attributes[name] = String(value); }, getAttribute(name) { return this.attributes[name] ?? null; }, hasAttribute: () => false,
         closest: (what) => (what === '[data-mic]' ? { dataset: { mic: 'on' } } : null), querySelectorAll: () => [], getClientRects: () => [],
-        replaceChildren() {}, append() {}, focus() {}, select() {}, scrollIntoView() {}, click() {},
+        ...holdsWords, append() {}, focus() {}, select() {}, scrollIntoView() {}, click() {},
         addEventListener(type, run) { ears.push({ id, type, run }); }
       };
     };
