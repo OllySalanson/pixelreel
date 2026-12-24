@@ -11,5 +11,5 @@
 - **Step**: 1. Arrive
 - **Who and where**: a new visitor on a phone with a processor four times slower than the machine it was tried on, over a line of 1.6 megabits a
   second with 150 ms there and back, seven visits each way, in turns.
-- **Before**: the first words after 4.0 seconds, and the page works after 5.2.
-- **After**: the first words after 3.2 seconds, and the page works after 4.1.
+- **Before**: the first words after 3.9 seconds, and the page works after 5.0.
+- **After**: the first words after 3.1 seconds, and the page works after 3.9.
