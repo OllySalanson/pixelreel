@@ -17,7 +17,7 @@ const STEPS = 3, STEP = 9;
  * have ended, and `end` the frame as the end of a reel is laid out on (ending.js), the night taller and the band under it with it.
  */
 export function uprightLayout(scale) {
-  const width = W * scale, height = 2 * Math.round((width * 16) / 18), top = Math.round(height * 0.24), pad = Math.round(width / 16), night = Math.round(height * 0.62);
+  const width = W * scale, height = 2 * Math.round((width * 16) / 18), top = 2 * Math.round(height * 0.12), pad = Math.round(width / 16), night = Math.round(height * 0.62);
   return { width, height, top, picture: H * scale, pad, foot: Math.round(height * 0.88), end: { width, height, picture: night, band: height - night, pad } };
 }
 
@@ -63,11 +63,11 @@ function fits(g, wrap, text, font, { most, least }, k, room, high, lead) {
 }
 
 /**
- * One frame of it on `g`: `drawn` is the canvas the scene is on, `wrap` what parts words into lines, `font(size)` the words' own letters and `room` what
+ * What is round the scene on `g`, and room left for it: `wrap` is what parts words into lines, `font(size)` the words' own letters and `room` what
  * is over and under the scene (roomOf). The first `shown` letters of the words are there; the lines are the whole of them's from the first, so typing never moves them.
  * Gives { words, bottom }: how big the words are, and where they end.
  */
-export function drawUpright(g, drawn, layout, { scenes, index, shown, room, wrap, font }) {
+export function drawUpright(g, layout, { scenes, index, shown, room, wrap, font }) {
   const { width, height, top, picture, pad, foot } = layout, k = width / 1280, across = width - 2 * pad;
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.fillStyle = room.over;
@@ -82,7 +82,6 @@ export function drawUpright(g, drawn, layout, { scenes, index, shown, room, wrap
     g.fillStyle = mixed(room.ground, room.under, part);
     g.fillRect(0, top + picture, width, deep);
   }
-  g.drawImage(drawn, 0, 0, width, picture, 0, top, width, picture);
   // how far through it is, a bar for each scene
   const gap = Math.round(14 * k), bar = (across - (scenes.length - 1) * gap) / scenes.length;
   g.fillStyle = room.title;

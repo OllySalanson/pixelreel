@@ -6,6 +6,7 @@
 import { count, reelName } from './count.js';
 import { lineUnderHead, lineUpRows } from './menu.js';
 import { unreached } from './mine.js';
+import { asker } from './older.js';
 import { copyText, countSent, phoneShare, sendWords } from './send.js';
 import { askForVideo, filmHere, madeVideo, onThisPage, sharesFiles, videoName, videoWords } from './video.js';
 
@@ -71,7 +72,7 @@ export function startSendIt(holder, { leaveFull = () => {} } = {}) {
   // On a phone it is the upright one that is had. A reel made at a computer has none until somebody asks, so one asks for it as the reel begins, for it
   // to be there at the end; where it is not there by then, the wide one goes until it is.
   if (share && sharesFiles()) {
-    const kind = filmHere();
+    const kind = filmHere(), inquire = asker();
     let watching = false, asking = false, tries = 0, asked = -Infinity, again = 0, line = 0, whole = false, wanted = false;   // whole: the film it has is the one for this device; line: how many times whoever made it has changed a line of it here
     const fetchVideo = async (now = false) => {
       if (!watching || !ready || whole || asking || tries >= TRIES || (!now && Date.now() - asked < AGAIN_MS)) return;
@@ -81,7 +82,7 @@ export function startSendIt(holder, { leaveFull = () => {} } = {}) {
       tries += 1;
       const as = line;
       try {
-        const play = await (await fetch(`/r/${id}/play.json`, { cache: 'no-store' })).json();
+        const play = await inquire(`/r/${id}/play.json`, { cache: 'no-store' });
         const own = play[kind], state = play[`${kind}State`], film = own ?? (now && !file ? play.video : null);
         if (film) {
           const res = await fetch(onThisPage(film));
