@@ -740,10 +740,13 @@ describe('the page of plans', () => {
     assert.deepEqual(session, {}, 'and the choice is forgotten once made');
     // by a company's button the page is left and come back to, which is the same page read again
     for (const [age, goes] of [[60_000, true], [31 * 60_000, false]]) {
-      await open(now, async ({ $ }) => {
+      await open(now, async ({ $, document }) => {
         startPlans(doorWith(JO));
         await settle();
         assert.equal(!$('till-pay').hidden, goes, `${age / 60_000} minutes on`);
+        if (!goes) return;
+        await $('till-back').press();
+        assert.ok(document.activeElement === choose(document, 'small'), 'and Back lands on what they had pressed, on the page before they signed in');
       }, { session: { 'pixelreel-plan': JSON.stringify({ plan: 'small', at: Date.now() - age }) } });
     }
   });
