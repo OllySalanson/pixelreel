@@ -3695,6 +3695,11 @@ reels are to be lost. Till one comes `play.json` says `unsaid` to its maker, and
 (`freshTitles`), asking with the reel's key, as nobody else is told. Its maker may press Keep it, under it (`keepAway`; `kept` on the list's own line of it, so no other
 device takes it off again).
 
+Words typed and not sent are kept in the tab they were typed in and nowhere on the device (`TAB_WORDS_AT`, `site/js/unsent.js`): the page loaded again, another page and
+Back, and signing in still have them, and they go as the tab is closed, as somebody signs out anywhere in that browser, or in a day. While the box says who to ring
+nothing of it is kept at all, and it is emptied as the page is left (`ringing` in `site/js/notes.js`). The one thing on the device is what Make it was pressed for by
+somebody who must sign in first (`WANTED`), for half an hour, as the link in their email opens a tab of its own.
+
 **Nothing plays beside it.** While a page with a box says who to ring, or 999, it is marked `data-ring` (`lookNow` in `site/js/notes.js`), and nothing
 on it jokes: the letter on the front page and Reelie go (`letter.css`, `scenery.js`), and beside a reel the faces, the bow and whoever talks at its end
 (`rung` in `site/js/watch.js`). Anything new that plays on a page with a box goes by `data-ring` too.

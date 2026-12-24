@@ -1553,6 +1553,22 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     } finally { page.put(); }
   });
 
+  it('makes the reel they pressed Make it for in the tab their email\'s link opens, whose box is empty, and says there what it is making', async () => {
+    const { keepWanted, startNotes } = await import('../site/js/notes.js'), asked = [];
+    const page = doorHome({ fetch: async (url, init) => { if (init?.method === 'POST' && url === '/try') asked.push(JSON.parse(init.body).notes); throw new TypeError('Failed to fetch'); } });
+    try {
+      keepWanted(globalThis.localStorage, 'make', { notes: ['Why do cats purr?'], own: storage() });   // in the tab they pressed it in
+      startNotes('make', { first: true }).ready();
+      const signedIn = async (here) => { for (const fn of page.heard['window:pixelreel-account']) fn({ detail: { signedIn: true, here } }); await new Promise((done) => { setTimeout(done, 20); }); };
+      page.parts['mynotes-add'].requestSubmit = () => page.press();
+      page.parts.mynotes.getAttribute = () => null;
+      await signedIn(false);
+      assert.deepEqual([asked, page.parts['mynotes-box'].value], [[], ''], 'another tab that hears of it does nothing');
+      await signedIn(true);
+      assert.deepEqual([asked, page.parts['mynotes-box'].value], [[['Why do cats purr?']], 'Why do cats purr?']);
+    } finally { page.put(); }
+  });
+
   it('keeps nothing of somebody\'s own trouble while who to ring stands over it, and is empty for whoever presses Back', async () => {
     // on the family's tablet it was all there for whoever opened Pixel Reel next (24 Dec 2026)
     const { startNotes } = await import('../site/js/notes.js'), page = doorHome();

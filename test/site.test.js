@@ -6255,7 +6255,7 @@ describe('the sound switched off, kept for the next reel', () => {
   });
 
   it('is said on the privacy page, with the other choices kept on the device', () => {
-    assert.match(readFileSync(root('site/pages/privacy.md'), 'utf8'), /- These stay on your own device: [^.]*what\s+is in the box \(until you send it, sign out, or a day goes by\), how you like the site to\s+look and sound/);
+    assert.match(readFileSync(root('site/pages/privacy.md'), 'utf8'), /- What you type in the box stays in the tab you typed it in\. It goes when you send it, close\s+the tab or sign out, or in a day\. If the page says who to ring, it goes as you leave the page\./);
   });
 });
 
