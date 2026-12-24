@@ -124,10 +124,11 @@ describe('what someone gives the page', () => {
     assert.equal(copied6('<span>Solve x</span><span style="font-size:0.6em;vertical-align: super">2</span><span> = 9</span>', 'Solve x2 = 9'), 'Solve x\u00b2 = 9', 'as Google Docs marks one');
     assert.equal(copied6('<sup>2</sup>H is heavy', '2H is heavy'), '\u00b2H is heavy');
     for (const [html, plain] of [['The 4<sup>th</sup> of May', 'The 4th of May'], ['<p>Saw 10<sup>6</sup></p>', 'Something else, 106'], ['It is <sup>', 'It is'], ['', 'In 106 days'], [`x<sup>${'9'.repeat(500)}`, 'x9']]) assert.equal(copied6(html, plain), plain, html.slice(0, 40));
-    const at = performance.now();
+    const from = process.cpuUsage();
     copied6('<sup>'.repeat(200_000), '6'.repeat(2_000));
     copied6('a<sup>6</sup> '.repeat(20_000), 'b6 '.repeat(20_000));
-    assert.ok(performance.now() - at < 2_000, 'and a copied page made to be slow is not');
+    const { user, system } = process.cpuUsage(from);
+    assert.ok(user + system < 1_000_000, `and a copied page made to be slow is not: ${(user + system) / 1000} ms`);
     // copied from a spreadsheet: its words, and a picture of them
     const sheet = transfer({ 'text/plain': 'Gas\t£41' }, [file('image.png', 'image/png', PNG)]);
     assert.deepEqual(givenFrom(sheet, { words: true }), { words: 'Gas\t£41' }, 'pasted words win over a picture of the same words');

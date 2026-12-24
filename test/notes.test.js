@@ -1144,6 +1144,18 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       assert.equal(says(), '2 photos added, read together as pages 1 and 2.');
       await choose(jpg('page 3.jpg'));
       assert.equal(says(), '3 photos added, read together as pages 1 to 3.');
+      // words pasted into the line are the browser's to put in, but for a number that stood raised where it was copied, which came as 106 (24 Dec 2026)
+      const box = page.parts['mynotes-box'], paste = (html, plain) => {
+        let stopped = false;
+        for (const fn of page.heard['mynotes-box:paste']) fn({ clipboardData: { files: [], getData: (kind) => ({ 'text/html': html, 'text/plain': plain }[kind] ?? '') }, preventDefault() { stopped = true; } });
+        return stopped;
+      };
+      box.value = 'What is ';
+      box.selectionStart = box.selectionEnd = 8;
+      assert.equal(paste('<b>106</b> people', '106 people'), false);
+      assert.equal(box.value, 'What is ', 'left to the browser');
+      assert.equal(paste('10<sup>6</sup> people', '106 people'), true);
+      assert.equal(box.value, 'What is 10\u2076 people');
     } finally {
       document.createElement = make;
       if (had) Object.defineProperty(globalThis, 'createImageBitmap', had); else delete globalThis.createImageBitmap;
