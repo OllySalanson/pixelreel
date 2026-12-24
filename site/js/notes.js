@@ -12,6 +12,7 @@ import { ABOUT_MAX, backSays, base64Of, BOX_ASKS, BUSY_SAYS, dayEnds, DOCX_TYPE,
 import { isBlurred } from './blur.js';
 import { hears } from './onepress.js';
 import { joinPictures, shrinkPicture } from './maker.js';
+import { raisedIn } from './pagewords.js';
 import { blackOut, penKey } from './pen.js';
 import { COMPANIES, ELSEWHERE_SAYS, FOUND, keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, throughDoor, TICK_SAYS } from './door.js';
 import { canRecord, recordForService, wakeHearing } from './hearing.js';
@@ -1707,6 +1708,9 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     // the line keeps as much as it holds and drops the rest without a word: so the page says so
     const room = most - box.value.length + (box.selectionEnd - box.selectionStart);
     if (pasted?.words && pasted.words.length > room) says.textContent = cutShort(first);
+    // a number that stands raised where it was copied is not in the plain words the browser would put in (raisedIn in pagewords.js)
+    const plain = e.clipboardData?.getData('text/plain') ?? '', shown = raisedIn(plain, e.clipboardData?.getData('text/html') ?? '');
+    if (shown !== plain) { e.preventDefault(); put(shown); }
   });
   // Typed or pasted with the keyboard anywhere on the page, not in the line: it goes to the line
   // all the same, as a search page's box takes what is typed at it. On a laptop the home page
