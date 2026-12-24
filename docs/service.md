@@ -3761,14 +3761,15 @@ site's own questions**, word for word (`isPlayful` in `service/next.mjs`), and w
    one watching. Its maker is told the more worried of what they typed and what it says (`makersMoment`): "what does this mean", beside a photo of
    a page of a diary, is ordinary, and its reel is not. Of what the reel says only trouble with somebody to ring counts, for its maker and for
    whoever is sent it (`reelsMoment`): a gas bill's or a council tax reminder's is a `worry` too. Of one made from something given,
-   what it says outright of whoever is watching is heard too (`filmTrouble`, its own list in `service/moment.mjs`): "after your miscarriage", never "if
-   you're pregnant, tell the surgery", nor a question, nor who it says to ring. A reel from before this is asked about once as it is watched (`judgeLate`), and its page hears in time for its end.
+   the plain rules are heard too, but for what ordinary films say (`INNOCENT` in `service/moment.mjs`: a bill's "due date", "if you're pregnant, tell the surgery"), and so is what it says outright of
+   whoever is watching ("after your miscarriage"), never by who it says to ring (`filmTrouble`). Where Claude is late or away, this is all there is. A reel from before this is asked about once as it is watched (`judgeLate`), and its page hears in time for its end.
 
-**What a film says, measured** (24 Dec 2026). Its words were put to the rules for what somebody types, which hear hints, as all of what a person types is theirs. Nearly
-all of a film is explaining. Of 2,156 different films, nearly all ordinary, those rules called 157 trouble: a Council Tax reminder a baby lost, for its "due date", and off its own
-list; a gas meter no money for food; "nobody knows for certain" somebody very low. The film's own list calls none of them so. Of 54 films written to be of real trouble it
-hears 36, where those rules heard 28. Claude named the trouble in nearly all: it called six only a `worry`, each a pregnancy lost or wanting to die, and the list hears all six, so it is fullest there. An
-ordinary letter close to trouble (a midwife's booking, a hospice's fun run, a first aid poster about overdoses) was called trouble 7 times in 18, and is now in none.
+**What a film says, measured** (24 Dec 2026). The rules for what somebody types hear hints, as all that a person types is theirs, and nearly all of a film is explaining. Of 2,156 different
+films, nearly all ordinary, they called 157 trouble, and 115 of those came off their maker's own list: a Council Tax reminder was a baby lost, for its "due date". With what is `INNOCENT` taken out,
+and hunger, a home lost, a death and feeling low heard only near whoever is watching, 55 are, and 31 come off it: most of the rest are about rent, eviction or suicide. A film is also read as whoever
+it is about would type it ("your uncle" as "my uncle", `asTyped`), for somebody hurt by somebody and for a death. Of 54 films written to be of real trouble, 45 are heard, where 28 were. **Nothing the rules hear
+may be lost but on purpose.** A list of only what counts was tried first: it called no ordinary film trouble, and heard three in fourteen of a tester's films of real trouble, where the rules heard nine, as a film says "when someone keeps coming into your
+room", and seldom "your dad hits you". So a change is tried on films of both kinds, beside the version before it.
 
 **Where nobody is sure.** Over words that may mean whoever typed them, or somebody at home (`personal`), one calm line leads to who to ring:
 "Is this happening to you, or somebody you know?" It stands over the reel where Claude has not said within two and a half seconds

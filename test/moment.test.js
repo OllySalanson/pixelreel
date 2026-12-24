@@ -122,22 +122,37 @@ describe('what a reel\'s moment says of where it may be seen', () => {
     ]) assert.equal(filmTrouble(words), kind, words);
   });
 
-  it('hears nothing in what it only explains, warns of or asks: a Council Tax reminder was a baby lost, and off its own list', () => {
-    for (const words of [
-      'The letter says your bank must be told at least seven days before the due date.', 'If you\'re pregnant, tell the surgery before booking.', 'If you\'re worried about becoming homeless, contact your council.',
-      'Your gas meter looks fiddly. Reading it takes about a minute.', 'Nobody knows for certain, but you may have felt it.', 'The flu hits you fast.', 'Can a landlord evict you?', 'You keep your passport number to hand.',
-      'If you\'re thinking of suicide, tell someone today.', 'An overdose can harm your liver. Never take more than it says on the packet.', 'No child will be left out if you can\'t pay.', 'You can ask what happens when a tenant is evicted.', 'Your brother hit the winning run, and you were there.', 'Your landlord must go to court before anybody is evicted.'
-    ]) assert.equal(filmTrouble(words), null, words);
+  it('hears a film that speaks kindly and at one remove, as whoever writes them does to a child', () => {
+    for (const [words, kind] of [
+      ['Your son told his teacher something on Friday. He said his dad hits him. The school must pass that on.', 'child'], ['Somebody at home is hitting you. That is never your fault.', 'child'],
+      ['Your step dad hurts you when mum is out. A teacher can help.', 'child'], ['When someone keeps coming into your room, it is not your fault. Tell a grown-up you trust.', 'rape'],
+      ['Your uncle comes into your room. He told you to keep it a secret.', 'child'], ['A nurse saw bruises on your daughter. They want to visit your home, and ask how it happened.', 'child'],
+      ['You are scared to go home. Your mum throws things, and she hits you.', 'child'], ['A man online asked you for photos. He says he will send them to your friends.', 'child'],
+      ['You keep being left out at lunch, and they are spreading a photo of you round school.', 'child'], ['Your partner pushed you down the stairs. The police have been told.', 'home'],
+      ['You told the nurse your husband pushes you.', 'home'], ['You said you do not want to be here any more. It can pass.', 'die'], ['An overdose can harm your liver. If you took too many, ring now.', 'die'],
+      ['The bailiffs will come on Monday. You must leave your home by noon.', 'street'], ['You have not eaten since Tuesday. The food bank is open today.', 'food'],
+      ['You have no money for the gas meter. The house is cold.', 'food'], ['This letter is about your late husband. The bank is sorry that he died.', 'died'], ['A van killed your brother.', 'died']
+    ]) assert.equal(filmTrouble(words), kind, words);
   });
 
-  it('hears nobody\'s trouble in any reel of the site\'s own', () => {
+  it('hears nothing in what an ordinary film explains: a Council Tax reminder was a baby lost, and off its own list', () => {
+    for (const words of [
+      'The letter says your bank must be told at least seven days before the due date.', 'If you\'re pregnant, tell the surgery before booking.',
+      'Your gas meter looks fiddly. Reading it takes about a minute.', 'Nobody knows for certain, but you may have felt it.', 'The flu hits you fast.', 'Can a landlord evict you?', 'You keep your passport number to hand.',
+      'No child will be left out if you can\'t pay.', 'Your brother hit the winning run, and you were there.', 'You were forced into the lane by an ambulance.', 'A cold creeps in slowly. Here is when to see a doctor.'
+    ]) assert.equal(filmTrouble(words), null, words);
+    // and the same words that are somebody's trouble after all
+    for (const words of ['Today would have been the due date of your baby.', 'You have been left out all term, and nobody will sit with you.', 'You have no money for the gas meter.', 'They are spreading lies about you online.']) assert.ok(filmTrouble(words), words);
+  });
+
+  it('hears trouble in no reel of the site\'s own but two, whose words are a frightened person\'s: "when she gets home", of a twin back from space, and "always left out", of a scarf', () => {
     const reels = new URL('../reels/', import.meta.url), heard = [];
     for (const name of readdirSync(reels)) {
       if (!existsSync(new URL(`${name}/reel.json`, reels))) continue;
       const kind = filmTrouble(wordsOfReel(JSON.parse(readFileSync(new URL(`${name}/reel.json`, reels), 'utf8'))));
-      if (kind) heard.push([name, kind]);
+      if (kind) heard.push(name);
     }
-    assert.deepEqual(heard, []);
+    assert.deepEqual(heard, ['bigger-infinities', 'time-slows-down'], 'they are never asked: only a film of something given is (wasGiven)');
   });
 
   it('tells whoever made a reel the more worried of what they asked and what the reel says', () => {
