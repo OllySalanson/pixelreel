@@ -714,6 +714,15 @@ pass are taken, each looked at by eye first:
   are drawn as they are on the ground, which some countries dispute. Most of those hard to
   know by their shape alone (Chile, Norway, Asia, 20 Dec 2026) are framed, as the map of
   Britain is drawn: the sea blue, the country green, the land round it pale.
+- **Israel and Palestine** are on one map, and Gaza and the West Bank have one each (24 Dec 2026): Israel in
+  turquoise, the West Bank and Gaza in orange, the Golan Heights pale, as the United Nations and the
+  British government count them. No side has the picture to itself: `map of israel` and `map of palestine`
+  both find the one of both.
+
+**A map labelled with a place the bank has a map of is that place's map** (`kinds` in `service/bank.mjs`):
+the plain `map` is a pretend one with a pin, and it stood for Gaza and Europe alike. A label with more in it,
+such as "Germany, 1933", keeps the plain one, since borders move, and so does a country in a scene that
+tells of a year before 1949. Continents and islands are the same shape in any year.
 
 The code that made them lives outside the repository, with the 3.5 MB of shapes it reads: the
 pictures are kept as they are, and nothing remakes them. `bank/notices.md` holds the flags'
