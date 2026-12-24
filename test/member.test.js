@@ -6,7 +6,7 @@ import { describe, it } from 'node:test';
 import { pagesAt, sitemapXml, sitePage } from '../service/site.mjs';
 import { SIGNED_SAYS } from '../site/js/door.js';
 import { startSending } from '../site/js/send.js';
-import { PAID_SAYS, startPlan, startPlans, startThanks, thanksSays, TILL_SAYS } from '../site/js/till.js';
+import { PAID_SAYS, restless, startPlan, startPlans, startThanks, sureSays, thanksSays, TILL_SAYS } from '../site/js/till.js';
 import '../site/js/ownend.js';   // the page fetches it as it needs it: read already here, or a busy machine takes longer over it than a test waits
 import { CLOSE_SAYS, startYou, waySays } from '../site/js/you.js';
 import { onPage, settle } from './small-page.js';
@@ -212,21 +212,94 @@ describe('the page of plans', () => {
   it('has whoever\'s card is refused for a dearer plan change it there and then', async () => {
     await onPage(page('plans'), { address: '/plans', answer: (path) => {
       if (path === '/account/plans') return Response.json({ ...paying('on'), plans: [big] });
+      if (path.endsWith('/sum')) return Response.json({ today: '£3.13', at: 1766, card: '4242' });
       return path.endsWith('/card') ? Response.json({ go: 'https://stripe.example/card' }) : Response.json({ error: TILL_SAYS.refused, card: true }, { status: 402 });
     } }, async ({ $, document, asked, went }) => {
       startPlans(doorWith(JO));
       await settle();
       await choose(document, 'big').press();
       assert.equal($('till-change').hidden, true);
+      await $('till-sure').press();
       await $('till-go').press();
       assert.deepEqual([$('till-says').textContent, $('till-change').hidden, $('till-go').hidden], [TILL_SAYS.refused, false, false]);
       await $('till-back').press();
       await choose(document, 'big').press();
       assert.equal($('till-change').hidden, true, 'chosen again, it is Pay first');
+      await $('till-sure').press();
       await $('till-go').press();
       await $('till-change').press();
       assert.deepEqual([asked.at(-1), went], [['/account/plan/card', { change: true }], ['https://stripe.example/card']]);
     });
+  });
+
+  it('moves whoever pays up a plan only once they have ticked that they mean it, for the sum and from the card it says', async () => {
+    let say = null;
+    await onPage(page('plans'), { address: '/plans', answer: (path) => {
+      if (path === '/account/plans') return Response.json({ ...paying('on'), plans: [big] });
+      return path.endsWith('/sum') ? new Promise((said) => { say = (answer) => said(Response.json(answer)); }) : Response.json({ paid: true });
+    } }, async ({ $, document, asked, went }) => {
+      startPlans(doorWith(JO));
+      await settle();
+      const starts = () => asked.filter(([path]) => path.endsWith('/start')), words = () => [$('till-sure-says').textContent, $('till-sure-card').textContent];
+      await choose(document, 'big').press();
+      assert.deepEqual([$('till-move').hidden, ...words(), $('till-sure').disabled], [false, 'Yes, move me to Big, £4 a month', 'One moment.', true], 'nothing to say yes to yet');
+      say({ today: '£3.13', at: 1766, card: '4242' });
+      await settle();
+      assert.deepEqual([...words(), $('till-sure').disabled, $('till-go').getAttribute('aria-disabled')], ['Yes, move me to Big: £3.13 today, then £4 a month', 'From your card ending 4242', false, 'true']);
+      assert.ok(!$('till-facts').textContent.includes('Stripe') && $('till-facts').textContent.includes('less what is left'));
+      await $('till-go').press();
+      assert.deepEqual([$('till-says').textContent, document.activeElement.id, starts()], ['Tick the box first.', 'till-sure', []]);
+      // a small hand: three presses on nothing take the tick back, and it rests until there have been none for a while
+      await $('till-sure').press();
+      assert.deepEqual([$('till-sure').checked, $('till-says').textContent, $('till-go').getAttribute('aria-disabled')], [true, '', 'false']);
+      const nothing = () => document.tell('pointerup', { target: { closest: () => null } });
+      await nothing(); await nothing();
+      assert.equal($('till-sure').checked, true, 'two are nothing much');
+      await nothing();
+      await $('till-go').press();
+      assert.deepEqual([$('till-sure').checked, starts()], [false, []]);
+      await $('till-sure').press();
+      assert.match($('till-says').textContent, /^Wait \d+ seconds, then tick the box\.$/);
+      assert.equal($('till-sure').checked, false);
+      const { now } = Date;
+      try {
+        Date.now = () => now() + 10_000;
+        await $('till-sure').press();
+        await $('till-go').press();
+      } finally { Date.now = now; }
+      assert.deepEqual([starts(), went], [[['/account/plan/start', { plan: 'big', amount: 400, currency: 'gbp', sure: true, at: 1766 }]], ['/#paid=yes']]);
+    });
+    // a first plan has no tick, as Stripe's own page comes between: nothing is asked, and Pay pays at once
+    await onPage(page('plans'), { address: '/plans', answer: (path) => Response.json(path === '/account/plans' ? { signedIn: true, plans: [small, big], seller: SELLER } : { go: 'https://stripe.example/pay' }) }, async ({ $, document, asked }) => {
+      startPlans(doorWith(JO));
+      await settle();
+      await choose(document, 'big').press();
+      assert.deepEqual([$('till-move').hidden, $('till-go').getAttribute('aria-disabled'), asked.length], [true, 'false', 1]);
+      await $('till-go').press();
+      assert.deepEqual(asked.at(-1), ['/account/plan/start', { plan: 'big', amount: 400, currency: 'gbp' }]);
+    });
+  });
+
+  it('says yes to a whole month where that is what today takes, and to the card they pay with where its numbers are not known', () => {
+    assert.deepEqual(sureSays(big), ['Yes, move me to Big, £4 a month', 'From the card you pay with now']);
+    assert.deepEqual(sureSays(big, { today: '£4', card: '4242' }), ['Yes, move me to Big, £4 a month', 'From your card ending 4242']);
+  });
+
+  it('rests twice as long each time a hand presses all over the page, and never for somebody who does not', () => {
+    let now = 1e12;
+    const hand = restless(() => now), lost = (times) => { for (let i = 0; i < times; i++) { now += 500; hand.lost(); } };
+    lost(2);
+    assert.equal(hand.rests(), 0);
+    now += 10_000; lost(2);
+    assert.equal(hand.rests(), 0, 'two now and two a while ago are not four');
+    lost(1);
+    assert.equal(hand.rests(), 10_000);
+    now += 9000; lost(1);
+    assert.equal(hand.rests(), 10_000, 'ten seconds from the last');
+    now += 10_000;
+    assert.equal(hand.rests(), 0);
+    lost(3);
+    assert.equal(hand.rests(), 20_000);
   });
 
   it('has somebody new sign in first, and goes on with the plan they chose', async () => {

@@ -27,6 +27,9 @@ const LOOK_EVERY_MS = 10 * 60_000, LOOK_MS = 3000;
 /** The same, for an account sent to pay on a page nobody has said the end of: "Look again in a minute" has to be true. */
 const BOUGHT_EVERY_MS = 20_000;
 
+/** For how long the sum shown to somebody moving to a dearer plan is still the sum taken (sum): longer, and it is shown afresh. */
+const SUM_S = 30 * 60;
+
 /** How long after its card was seen to on Stripe's page an unpaid month is tried again, once, as its owner comes back. */
 const FIXING_MS = 60 * 60_000;
 
@@ -381,7 +384,11 @@ export class Till {
       const offer = this.#offers(account, place).find((plan) => plan.id === asked.plan);
       // what was shown is what is paid: a price changed since is shown first
       if (!offer || offer.amount !== asked.amount || offer.currency !== asked.currency) throw new Refused(409, TILL_SAYS.changed, { changed: true });
-      if (this.#paying(account)) return this.#dearer(id, account.pay, offer);
+      if (this.#paying(account)) {
+        // one press more than the first plan, as this one takes money with no page of Stripe's between: a small child moved their mother up in two (24 Dec 2026)
+        if (asked.sure !== true) throw new Refused(409, TILL_SAYS.sure);
+        return this.#dearer(id, account.pay, offer, asked.at);
+      }
       const same = buy && ['id', 'name', 'reels', 'amount', 'currency', 'own'].every((part) => buy[part] === offer[part]);
       if (buy?.session) {
         const page = await this.stripe('GET', `checkout/sessions/${buy.session}`);
@@ -416,14 +423,52 @@ export class Till {
     throw new Error('the account kept changing while a plan was bought');
   }
 
-  /** Moves whoever pays `pay` to the dearer `offer`, now: a new month at its price, less what is left of the old one. A card refused leaves all as it was. */
-  async #dearer(id, pay, offer) {
+  /**
+   * What moving `account` up to the plan `asked` for takes today, and from which card, asked of Stripe before anything is taken:
+   * { today, at, card }, the sum in words, the moment it is worked out for (start takes it back, so what was shown is what is taken), and the
+   * card's last four numbers, which are never kept. Each is null where Stripe does not say: a key that may not look at cards, or a way to pay with no card.
+   */
+  async sum(account, asked) {
+    const pay = this.#paying(account) ? account.pay : null, offer = pay && this.#offers(account).find((plan) => plan.id === asked.plan);
+    if (!offer) return { today: null, at: null, card: null };
+    const unsaid = (what) => (err) => { this.log(`till: ${what} was not said: ${err.message}`); return null; };
+    const [bill, card] = await Promise.all([this.#billOf(pay, offer).catch(unsaid('what moving up takes today')), this.#cardOf(pay.sub).catch(unsaid('which card is paid with'))]);
+    return { today: bill && priceSays(bill.amount_due, offer.currency), at: bill?.parent?.subscription_details?.subscription_proration_date ?? null, card };
+  }
+
+  /** The bill Stripe would make now, were `pay` moved up to `offer`: nothing is changed, and nothing taken. */
+  async #billOf(pay, offer) {
     const sub = await this.#subscription(pay.sub);
+    return this.stripe('POST', 'invoices/create_preview', { subscription: pay.sub, subscription_details: { ...await this.#moved(sub, offer), cancel_at_period_end: false } });
+  }
+
+  /** The last four numbers of the card that pays for `subscription`: its own, or else its customer's, as Stripe takes them. Null for none. */
+  async #cardOf(subscription) {
+    const sub = await this.stripe('GET', `subscriptions/${subscription}`, { expand: ['default_payment_method', 'customer.invoice_settings.default_payment_method'] });
+    const last = (sub.default_payment_method ?? sub.customer?.invoice_settings?.default_payment_method)?.card?.last4;
+    return /^\d{4}$/.test(last ?? '') ? last : null;
+  }
+
+  /** `sub` moved to the dearer `offer`, now, in Stripe's words: a new month at its price, less what is left of the old one. */
+  async #moved(sub, offer) {
+    return { items: [{ id: sub.items.data[0].id, ...(await this.#item(offer)) }], proration_behavior: 'always_invoice', billing_cycle_anchor: { type: 'now' } };
+  }
+
+  /** Moves whoever pays `pay` to the dearer `offer`, now, for the sum worked out `at` (sum), if it was. A card refused leaves all as it was. */
+  async #dearer(id, pay, offer, at = null) {
+    const sub = await this.#subscription(pay.sub), item = sub.items.data[0], now = Math.floor(this.now() / 1000);
+    // the sum they said yes to is out of date: a while ago, or in a month that has ended since
+    if (at !== null && !(Number.isInteger(at) && at <= now + 60 && now - at < SUM_S && at >= item.current_period_start)) throw new Refused(409, TILL_SAYS.old, { changed: true });
+    const move = async (more) => this.stripe('POST', `subscriptions/${pay.sub}`, {
+      ...await this.#moved(sub, offer), payment_behavior: 'error_if_incomplete', cancel_at_period_end: false,
+      metadata: { account: id, plan: offer.id, name: offer.name, reels: offer.reels, own: offer.own ? '1' : '' }, ...more
+    }, { once: `dearer-${pay.sub}-${idOf(sub.latest_invoice)}-${offer.id}-${offer.amount}-${pay.tries}${more.proration_date ? `-${at}` : ''}` });
     try {
-      await this.stripe('POST', `subscriptions/${pay.sub}`, {
-        items: [{ id: sub.items.data[0].id, ...(await this.#item(offer)) }], proration_behavior: 'always_invoice', payment_behavior: 'error_if_incomplete', billing_cycle_anchor: { type: 'now' },
-        cancel_at_period_end: false, metadata: { account: id, plan: offer.id, name: offer.name, reels: offer.reels, own: offer.own ? '1' : '' }
-      }, { once: `dearer-${pay.sub}-${idOf(sub.latest_invoice)}-${offer.id}-${offer.amount}-${pay.tries}` });
+      await (at === null ? move({}) : move({ proration_date: at }).catch((err) => {
+        if (err.refused || err.unanswered || err.status !== 400) throw err;
+        this.log(`till: a move up was not taken for the moment its sum was worked out, so for now: ${err.message}`);   // a penny out at most, and nothing was done
+        return move({});
+      }));
     } catch (err) {
       if (!err.refused) throw err;
       // the next press is another try, with whatever card is there then
@@ -510,7 +555,7 @@ export class Till {
 
   /**
    * The till's own addresses, for `door` (Door.handle), which says who is asking: GET /account/plans (what may be paid for, and is),
-   * POST /account/plan/start, /stop, /keep and /card, GET /account/plan/back, and POST /account/stripe, where Stripe's messages come.
+   * POST /account/plan/sum, /start, /stop, /keep and /card, GET /account/plan/back, and POST /account/stripe, where Stripe's messages come.
    */
   async handle(req, res, path, { door, place, zone = null, json }) {
     if (path === '/account/stripe' && req.method === 'POST') {
@@ -522,7 +567,7 @@ export class Till {
       json(res, status, { received: status === 200 });
       return true;
     }
-    const press = /^\/account\/plan\/(start|stop|keep|card)$/.exec(path)?.[1];
+    const press = /^\/account\/plan\/(sum|start|stop|keep|card)$/.exec(path)?.[1];
     if (!(req.method === 'POST' && press) && !(req.method === 'GET' && ['/account/plans', '/account/plan/back'].includes(path))) return false;
     if (path === '/account/plan/back') {
       const query = new URL(req.url, this.baseUrl).searchParams, card = query.has('card');   // back from changing a card, not from paying for a plan
@@ -544,6 +589,7 @@ export class Till {
       let account = await door.who(req, { buying: press === 'start' });
       if (!account && press) throw new Refused(401, TILL_SAYS.out);
       if (press === 'start') { json(res, 200, await this.start(account.id, asked, { place, zone })); return true; }
+      if (press === 'sum') { json(res, 200, await this.sum(account, asked)); return true; }
       if (press === 'card') { json(res, 200, await this.card(account, asked)); return true; }
       if (press) account = await this[press](account);
       // one bought before its zone was kept: the first page that asks says it, and their emails say the same day from then on

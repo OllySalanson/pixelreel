@@ -144,6 +144,7 @@ export function plansHtml({ free, till }, { picture, escape, reelie }) {
     <div class="you-card till-pay" id="till-pay" hidden>
       <h2 id="till-title" tabindex="-1"></h2>
       <ul id="till-facts" role="list"></ul>${whoHtml(till) || '\n      <p class="you-small" id="till-seller" data-nosnippet></p>'}
+      <label class="mynotes-more till-move" id="till-move" hidden><input type="checkbox" id="till-sure"><span class="mynotes-more-box" aria-hidden="true"></span><span><span id="till-sure-says"></span> <span class="you-small" id="till-sure-card"></span></span></label>
       <p class="account-says" id="till-says" role="status"></p>
       <div class="account-buttons">
         <button class="btn btn-gold" type="button" id="till-go">Pay</button>

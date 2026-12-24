@@ -2041,6 +2041,10 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .you-card .you-small { font-size: 1rem; color: var(--ink-soft); overflow-wrap: anywhere; }
 :is(.own-end, .till-pay) { width: min(100% - 2 * var(--u), 40rem); margin-top: 1.25rem; justify-items: stretch; }
 :is(.own-end, .till-pay) h2:focus { outline: none; }   /* only for a screen reader to begin at */
+.till-pay .btn[aria-disabled="true"] { opacity: 0.6; cursor: default; }   /* until its tick is ticked (askSure, till.js) */
+.till-move { padding: 0.5rem 0; }
+.till-move input:disabled { cursor: progress; }
+.till-move .you-small { display: block; }
 .till-pay ul { display: grid; gap: 0.6rem; margin: 0; padding: 0; list-style: none; font-size: 1.125rem; }
 /* The plans (/plans: plansHtml, service/member.mjs), side by side, and one under another on a phone, where the free one is a line over them */
 .plan-now { margin-top: 0.5rem; max-width: none; font-size: 1.25rem; }
