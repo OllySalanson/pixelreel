@@ -5,9 +5,17 @@
 // The top half touches no page, so Node can test it.
 import { onComfortChange } from './calm.js';
 import { createKit, H, W } from '../../src/kit.js';
+import { copyText } from './send.js';
 
 /** What the page says for each scene of a reel that is ready to play (see showOf in reels.js): its number, its title, its few words, or with `all` every word said in it, and the moment its picture is finished, in seconds. */
 export const sheetOf = (show, all = false) => show.reel.scenes.map((scene, i) => ({ n: i + 1, title: scene.title, words: all ? scene.say ?? scene.caption : scene.caption, at: show.durations[i] / 1000 }));
+
+/**
+ * Every word of a reel, plain, to keep or send where a picture and a voice are no use: its name, then each scene's number and
+ * name with all that is said in it. A reader whose partner reads by a braille display looked for this and could not find it
+ * (24 Dec 2026).
+ */
+export const plainWordsOf = (show) => `${[show.reel.title, ...sheetOf(show, true).map(({ n, title, words }) => `${n}. ${title}\n${words}`)].join('\n\n')}\n`;
 
 export function startSheet() {
   const part = document.getElementById('sheet'), holder = document.querySelector('main .reel');
@@ -45,6 +53,15 @@ export function startSheet() {
   onComfortChange(fill);
   fill();   // the reel may have been ready before this was
   document.getElementById('sheet-print')?.addEventListener('click', () => print());
+  const says = document.getElementById('sheet-copied');
+  document.getElementById('sheet-copy')?.addEventListener('click', async () => {
+    const show = holder.pixelreel?.show;
+    if (!show) return;
+    says.textContent = '';
+    const went = await copyText(plainWordsOf(show));
+    // a moment later, so that a screen reader says it a second time too
+    setTimeout(() => { says.textContent = went ? 'Copied. Paste them anywhere.' : 'That did not copy.'; }, 50);
+  });
   // the pixel font may arrive after the pictures are drawn: draw them again with it
   document.fonts?.ready.then(() => { shown = null; fill(); });
 }

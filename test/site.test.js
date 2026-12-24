@@ -31,7 +31,7 @@ import { heldKeys } from '../src/touch.js';
 import { askAgainIn, beforeKeys, unreached, ASKED_MS, ASKED_TO_PLAY, askedToPlay, askToPlay, CANNOT_PLAY, endAtWord, endOf, HUSHED, keepSound, keepStarts, lengthSaid, lengthWords, LONG_NAME, posterName, readable, READY, READY_SENT, readyWords, ROOM, secondsWords, showOf, SOUND_KEPT, soundKeptOff, steadyReady, STEPS, stepOf, STILL, UNREACHED, waitingFor, waitingWords, wholeSentences } from '../site/js/reels.js';
 import { edgeBetween, rulerBand, rulerTop } from '../site/js/ruler.js';
 import { sayInRow, sendReel, sendWords, sentWords } from '../site/js/send.js';
-import { sheetOf } from '../site/js/sheet.js';
+import { plainWordsOf, sheetOf } from '../site/js/sheet.js';
 import { leadIn, sceneAt, wholeClock } from '../site/js/shots.js';
 import { KEPT_HERE_SAYS } from '../site/js/kept.js';
 import { SPRITES } from '../site/js/sprites.js';
@@ -2984,6 +2984,8 @@ describe('the whole reel on one page', () => {
     const show = showOf('gas-meter', source, manifest, '/reels/gas-meter/audio/'), few = sheetOf(show), all = sheetOf(show, true);
     assert.deepEqual(all.map(({ words }) => words), show.reel.scenes.map((scene) => scene.say), 'what cannot be heard can be read, and printed');
     assert.notDeepEqual(all.map(({ words }) => words), few.map(({ words }) => words));
+    // and to take away with nothing but words in it, whatever is chosen in Easier reading
+    assert.equal(plainWordsOf({ reel: { title: 'Tea', scenes: [{ title: 'Boil it', caption: 'Boil it.', say: 'First, boil the kettle.' }, { title: 'Pour', caption: 'Pour it.' }] }, durations: [1000, 1000] }), 'Tea\n\n1. Boil it\nFirst, boil the kettle.\n\n2. Pour\nPour it.\n');
     assert.deepEqual(sheetOf({ reel: { scenes: [{ title: 'Tea', caption: 'Boil it.' }] }, durations: [1000] }, true)[0].words, 'Boil it.', 'a scene with nothing said keeps its few words');
   });
 
