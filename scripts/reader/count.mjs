@@ -31,7 +31,10 @@ for (const file of files) for (const [n, spec] of JSON.parse(readFileSync(file, 
   const theirs = of('theirs').map(({ quad }) => covered(quad, bars)), dear = of('dear').filter(({ line }) => !NOT_NAMED.test(line)).map(({ quad }) => covered(quad, bars)), names = new Set([...of('theirs').slice(0, 1), ...of('dear')].flatMap(({ line }) => line.toLowerCase().match(/[\p{L}'-]{3,}/gu) ?? []).filter((word) => !/^(?:dear|mrs|miss|the|and)$/.test(word)));
   const its = of('body').filter(({ line }) => spec.numbers?.some((one) => line.includes(one))), bare = its.filter(({ quad }) => covered(quad, counted) < 0.2), over = of('body').filter(({ line, quad }) => !its.some((one) => one.line === line) && covered(quad, counted) > 0.1);
   sum.numbers += its.length; sum.number += its.length - bare.length;
-  if (saying) for (const { line, quad } of of('body')) if (covered(quad, counted) > 0.1) console.log(`   ${spec.from.slice(0, 40)}: a number on "${line.slice(0, 70)}"`);
+  if (saying && whose) for (const { line, quad } of of('body')) {
+    if (covered(quad, counted) > 0.1) console.log(`   ${spec.from.slice(0, 40)}: a number on "${line.slice(0, 70)}"`);
+    else if (line.replace(/\D/g, '').length > 4 && !/£|\b0\d{2,4} \d{3}/.test(line)) console.log(`   ${spec.from.slice(0, 40)}: left bare "${line.slice(0, 90)}"`);
+  }
   const more = of('body').filter(({ line, quad }) => covered(quad, bars) > 0.25 && !(line.toLowerCase().match(/[\p{L}'-]{3,}/gu) ?? []).some((word) => names.has(word)));
   if (theirs.length) { sum.letters++; if (theirs[0] > 0.95) sum.name++; if (Math.min(...theirs) > 0.9) sum.whole++; }
   if (dear.length) { sum.dears++; if (dear[0] > 0.85) sum.dear++; }
