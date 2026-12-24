@@ -105,6 +105,29 @@
    "That's why compasses misbehave near steel bridges, power lines and iron, and wander off near the pole. Use one away from metal, with a map."
   ]
  },
+ "how-does-a-fridge-keep-cold": {
+  "from": "980986b82d92ccf5",
+  "says": [
+   "A fridge keeps things cold by moving heat outside. Inside heat ends up as warm air in your kitchen.",
+   "A pump squeezes the gas coming back from inside. Squeezing makes it hot, like air in a bike pump.",
+   "The hot gas travels through coils at the back. It gives heat to your kitchen, cools, and turns to liquid.",
+   "Through a tiny hole, the liquid sprays out and turns very cold. Then it soaks up heat and dries into gas, like water drying off skin.",
+   "Inside, those cold coils pull warmth from the air and food. Warmed gas returns to the pump, ready to repeat.",
+   "Insulation keeps kitchen warmth from leaking back in. A thermostat switches the pump on and off to stay chilly.",
+   "That's why a fridge's back feels warm to touch. It's dumping the heat it stole from your food."
+  ]
+ },
+ "how-does-a-heavy-ship-float": {
+  "from": "cc89b02f87309b08",
+  "says": [
+   "A ship floats because it pushes aside as much water as it weighs. The water around it pushes back, and holds it up.",
+   "Steel is heavy, of course. But a ship is mostly empty space, spread wide to push lots of water aside.",
+   "Think of pressing a big empty bucket down in a bath. The water pushes back harder the deeper you press.",
+   "The deeper the water, the harder it presses. Under the ship it presses up hard enough to hold its whole weight.",
+   "As the ship sinks a little, it pushes more water aside and gets more lift. It stops when the lift matches its weight.",
+   "That's why a loaded ship sits lower in the water than an empty one. The painted line shows how deep it is allowed to sink."
+  ]
+ },
  "how-does-a-key-know-its-own-lock": {
   "from": "401e2dfc435a5ae3",
   "says": [
@@ -117,6 +140,18 @@
    "So a copy must match those heights exactly, not just look similar. That close fit is the whole secret."
   ]
  },
+ "how-does-a-plane-stay-up": {
+  "from": "ab52b08b2c3fa976",
+  "says": [
+   "A plane stays up because air rushing past its wings pushes them up. The engines push it forward, and that rush does the lifting.",
+   "First, the engines push the plane forwards. They don't lift it straight up, they just get it moving fast through the air.",
+   "So the wing is shaped, curved on top and tilted a little. That shape splits the air, and the air over the top speeds up.",
+   "That hurry matters, because fast air on top presses less than the slower air below. The tilt pushes air downwards too, and lifts like a kite.",
+   "So the air pushes harder underneath than on top. When that upward push is strong enough, it beats gravity pulling the plane down.",
+   "But that only works while the plane keeps moving fast. Slow down too much, and the lift fades, so the plane starts to sink.",
+   "So planes need a long runway to gather speed, and they land still going quite fast. Keep the air rushing, and up it stays."
+  ]
+ },
  "how-does-a-qr-code-still-work-when-torn": {
   "from": "1245c79128a7a619",
   "says": [
@@ -127,6 +162,18 @@
    "Some QR codes carry more spares than others. The toughest can lose nearly a third of their pattern and still work, but they look more crowded.",
    "But a tear can still beat the spares if too much is gone. Rip off half the square and a big corner goes too, leaving too little to rebuild from.",
    "So it's always worth trying to scan a damaged code. The spares doing the quiet rebuilding might be exactly enough to save it."
+  ]
+ },
+ "how-does-a-toilet-flush-with-no-power": {
+  "from": "8db64a039bd0c923",
+  "says": [
+   "A toilet flushes without power because water high in its tank falls by gravity. No motor or electricity is needed.",
+   "Pressing the handle lifts a flap at the tank's bottom. It's like pulling the plug from a full bath.",
+   "Tank water rushes down through jets round the bowl. That push drives the water up and over the trap bend.",
+   "Once it pours over that bend, flowing water pulls the rest behind it. The bowl empties quickly, with a gulp.",
+   "Air rushes in, breaks the siphon, and the flow stops. By now the flap has dropped shut, ready for the next flush.",
+   "Fresh water enters through a valve, pushed by mains pressure. A float rises and switches it off at the level.",
+   "So in a power cut, that toilet can still flush again. It only needs water pressure to refill its tank."
   ]
  },
  "how-does-noise-cancelling-work": {
@@ -151,6 +198,29 @@
    "That little ball rolls easily through water instead of sticking fast. Rinsing carries it, dirt and all, down the sink.",
    "Rubbing helps those tails reach into the grease and loosen it from the surface. Without rubbing, much dirt would stay behind.",
    "That's why water alone shifts dust, but a greasy pan needs soap. Soap gives grease a way to leave with the water."
+  ]
+ },
+ "how-does-the-moon-move-the-sea": {
+  "from": "5a1b062b5dc8c6e3",
+  "says": [
+   "The Moon's gravity pulls the sea towards it, so the water bulges up underneath the Moon.",
+   "Gravity fades with distance. So the Moon pulls the nearest sea hardest, and the farthest sea a little less.",
+   "Think of tugging the near edge of a loose blanket while the far edge drags. Earth is stretched similarly, with near sea ahead and far sea behind.",
+   "That stretching piles water up on both sides of Earth. One bulge faces the Moon, and another bulge points away from it.",
+   "Earth turns once a day underneath those two bulges. So most coasts spin into a bulge, out of it, then into the other one.",
+   "The Sun helps a little too, making bigger tides when it lines up with the Moon. But the two bulges are why most coasts get two high tides a day."
+  ]
+ },
+ "how-does-wi-fi-get-through-walls": {
+  "from": "a71b5b87ca151648",
+  "says": [
+   "Wi-Fi passes through walls because radio waves go through many materials. They arrive weaker, especially through thick or solid walls.",
+   "Your router sends Wi-Fi out in every direction, not one device. It is like a lamp shining through frosted glass.",
+   "Some energy is lost in the wall as waves pass through. Dry walls let most through, damp brick far less.",
+   "Metal is the big blocker, because it reflects and absorbs the waves. Foil-backed walls and steel cabinets can stop them.",
+   "Waves bounce off floors and furniture, reaching round corners. That is why signals vary in stronger and weaker spots.",
+   "Each wall takes a bite, and distance spreads it thin. A bedroom two rooms away often gets a faint remainder.",
+   "So put the router somewhere open, central and up off the floor. Fewer walls between means a stronger signal."
   ]
  },
  "how-does-your-phone-know-which-way-is-up": {
@@ -249,6 +319,18 @@
    "Wind a cable into neat coils, and keep the ends together. Less shaking and fewer loose loops means fewer tangles later."
   ]
  },
+ "why-do-cut-apples-go-brown": {
+  "from": "ce35c7ecdd768b58",
+  "says": [
+   "A cut apple turns brown because air reaches the pale flesh inside. The flesh is fine to eat, it has just changed colour.",
+   "Inside a whole apple, every tiny cell is shut, and the skin keeps most of the air out. So the flesh stays pale and crisp.",
+   "Your knife breaks open thousands of tiny cells inside the apple. Things that were kept apart are suddenly mixed together.",
+   "Now oxygen from the air meets natural chemicals and enzymes in the flesh. The enzymes help them join oxygen and make brown pigment.",
+   "It is a bit like an iron nail left out in the rain turning rusty brown. In both, oxygen in the air helps make the new colour.",
+   "Lemon juice slows the enzymes down, and covering the apple keeps air away. Eating it soon works best of all.",
+   "So brown flesh is not mould or rot, just the effect of air after cutting. Keep the air off, and the apple stays pale longer."
+  ]
+ },
  "why-do-eggs-go-hard-when-you-boil-them": {
   "from": "9d33be4e227c880c",
   "says": [
@@ -282,6 +364,18 @@
    "As more water warms, bubbles rise farther before collapsing. Soon almost all the water is near 100 Celsius, or 212 Fahrenheit.",
    "Then a bubble can rise all the way without collapsing. With far fewer collapses, the noise suddenly drops.",
    "At a rolling boil, big bubbles burst at the surface and steam escapes. So it gets noisy again, just not in the same way."
+  ]
+ },
+ "why-do-onions-make-you-cry": {
+  "from": "2d6255ce133f2e29",
+  "says": [
+   "Cutting an onion releases a gas that stings your eyes. Your tears rush in to wash that gas away.",
+   "The onion is full of tiny cells holding juices apart. Your knife breaks those cells open as it cuts.",
+   "Once broken, the juices mix, and enzymes turn them into a strong gas. It drifts up into the air.",
+   "The gas reaches your wet eyes and irritates them. It sets off warning nerves, like spray drifting from a pan.",
+   "Your brain thinks something harmful is in your eyes. So it tells the tear glands to flood them clean.",
+   "Those tears do the job and carry the irritant away. Sweet onions still sting because they still make some gas, though they taste milder.",
+   "Chilling the onion slows the enzymes down. A sharp knife and a rinse help too, so keep your face back."
   ]
  },
  "why-do-paper-cuts-hurt-so-much": {
@@ -447,6 +541,18 @@
    "So a rumble usually just means things are moving. If pain, vomiting or diarrhoea won't settle, get checked promptly."
   ]
  },
+ "why-dont-satellites-fall-down": {
+  "from": "d5b6bca450c76034",
+  "says": [
+   "Satellites do fall, constantly, but they race sideways so fast they keep missing the ground. That's why they stay up.",
+   "Gravity pulls on everything, just as it pulls a stone you throw. A satellite is pulled toward Earth all the time.",
+   "A rocket first lifts it high above the air, then speeds it sideways. That sideways speed is the important bit, really.",
+   "As it falls, the ground curves away beneath it, like a ball thrown hard round a hill still curving down. So it never lands.",
+   "The falling and the racing happen together, all the time. Each time it drops a bit, it has moved on too.",
+   "Go too slowly and it spirals down and burns up. Go fast enough, and the same loop keeps repeating for years.",
+   "That's how weather cameras watch the same clouds, and ships far out at sea can phone home. They are always falling, and always missing."
+  ]
+ },
  "why-dont-spiders-stick-to-their-own-webs": {
   "from": "7b29cc56ce5da727",
   "says": [
@@ -457,6 +563,18 @@
    "It places each foot carefully, like stepping stones over mud. It grips a dry thread, lifts, and steps again without touching glue.",
    "If it must cross the sticky spiral, its hairy legs touch as little as possible. Any glue they meet slides to the hair tips and slips off.",
    "So a fly gets trapped in glue meant for it, while the spider runs safely across. The trap was made only for its dinner."
+  ]
+ },
+ "why-is-the-sea-salty": {
+  "from": "2d6a4a3c2c0c4d95",
+  "says": [
+   "The sea is salty because rivers keep bringing salt in. The sun, though, only takes the fresh water away.",
+   "Rain falls on rocks and soil, and slowly washes out tiny amounts of dissolved minerals. That water runs downhill into streams.",
+   "Rivers carry that dissolved salt from weathered rocks along their banks. They deliver it, quietly year after year, to the ocean.",
+   "Warmth lifts clean water from the surface as vapour, leaving dissolved salt behind. It's like the white crust left in a pan when salty water boils away.",
+   "More salt keeps arriving, but very little of it escapes with the water. Over millions of years, the ocean stays about as salty, because other ways of losing salt balance it.",
+   "Some salt does leave, in thick beds where shallow seas dry up. Shells use up other minerals, and sea spray carries tiny amounts onto the land.",
+   "That evaporated water falls back as fresh rain, ready to dissolve more rock. So the sea stays salty, and the rain stays fresh."
   ]
  }
 }

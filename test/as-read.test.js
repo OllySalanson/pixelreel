@@ -1,0 +1,67 @@
+// What the voice is given for a line with figures in it (scripts/as-read.mjs). Each was read aloud wrong as it was written, or is one that must stay as it is.
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { asRead } from '../scripts/as-read.mjs';
+import { clipFile } from '../scripts/voices.mjs';
+
+const reads = (pairs) => { for (const [line, said = line] of pairs) assert.equal(asRead(line), said); };
+
+describe('a line as the voice is given it', () => {
+  it('has the number to ring said digit by digit', () => reads([
+    ['Call 999 now.', 'Call nine nine nine now.'],
+    ['Ring 111 or your GP surgery now.', 'Ring one one one or your GP surgery now.'],
+    ['In an emergency, call 999.', 'In an emergency, call nine nine nine.'],
+    ['A high temperature alone is not a 999 emergency.', 'A high temperature alone is not a nine nine nine emergency.'],
+    ['Ring the police on 101, or ring 159.', 'Ring the police on one oh one, or ring one five nine.'],
+    ['Text PAC to 65075 for a free code.', 'Text PAC to six five oh seven five for a free code.'],
+    ['Smell gas? Ring 0800 111 999.', 'Smell gas? Ring oh eight hundred, one one one, nine nine nine.'],
+    ['Ring 01632 960123, or 08456580590.', 'Ring oh one six three two, nine six oh one two three, or oh eight four five six, five eight oh, five nine oh.'],
+    ['From abroad, ring +44 203 284 1576.', 'From abroad, ring plus four four, two oh three, two eight four, one five seven six.'],
+    ['There were 999 people and 111 dogs.'], ['He called 150 people.'], ['It is 911 miles away.']
+  ]));
+  it('has a sum of money in words, where the voice stopped dead', () => reads([
+    ['Pay £212.40 by Friday.', 'Pay two hundred and twelve pounds forty by Friday.'],
+    ['It was £1, and is now £1.20.', 'It was one pound, and is now one pound twenty.'],
+    ['You owe £1,250, then £93.05 a month.', 'You owe one thousand two hundred and fifty pounds, then ninety-three pounds and five pence a month.'],
+    ['A stamp is £0.85.', 'A stamp is eighty-five pence.'],
+    ['A £60 penalty, or a £100 energy payment.', 'A sixty pound penalty, or a one hundred pound energy payment.'],
+    ['It is £30 a ticket.', 'It is thirty pounds a ticket.'],
+    ['Tickets are £5-£10, or £12-15 at weekends.', 'Tickets are five pounds to ten pounds, or twelve pounds to fifteen pounds at weekends.'],
+    ['It cost £2.3m, $3 billion or €2.50.', 'It cost two point three million pounds, three billion dollars or two euros fifty.']
+  ]));
+  it('has a time as a time, and nothing else as one', () => reads([
+    ['The coach leaves at 8.45 sharp.', 'The coach leaves at eight forty-five sharp.'],
+    ['The bin lorry comes at 7.00.', "The bin lorry comes at seven o'clock."],
+    ['The train goes at 10:05.', 'The train goes at ten oh five.'],
+    ['Doors open at 6.30pm, 1.12 to 1.24pm is free.', 'Doors open at six thirty pm, one twelve to one twenty-four pm is free.'],
+    ['Arrive by 10.25 for a 10.40 appointment.', 'Arrive by ten twenty-five for a ten forty appointment.'],
+    ['It grew by 4.25 per cent, to 4.15.'], ['A fever over 101.5 is high.'], ['It is about 3.45 metres long.']
+  ]));
+  it('has halves, ranges, degrees below nothing, measures and powers as they are said', () => reads([
+    ['Take 2½ tablets, or 1 1/2.', 'Take two and a half tablets, or one and a half.'],
+    ['Leave ½ a cup, and add 3/4 of the flour.', 'Leave half a cup, and add three quarters of the flour.'],
+    ['Allow 5-7 working days.', 'Allow 5 to 7 working days.'], ['It is for ages 5–11.', 'It is for ages 5 to 11.'], ['Open Monday to Friday, 9-5.', 'Open Monday to Friday, nine to five.'],
+    ['It fell to -5°C.', 'It fell to minus 5°C.'],
+    ['A 5km run, a 30mph limit and 2kg of flour.', 'A 5 kilometre run, a 30 mile an hour limit and 2 kilograms of flour.'],
+    ['The area is 25 m², and x² is nine.', 'The area is 25 square metres, and x squared is nine.'],
+    ['There are 10⁶, or 10⁻³.', 'There are 10 to the six, or 10 to the minus three.'], ['Plants need CO₂ and H₂O.', 'Plants need CO two and H two O.'],
+    ['They won it 3-2.'], ['It is open 24/7.'], ['Your phone needs 5G.']
+  ]));
+  it('has the day of a month as a day', () => reads([
+    ['Send it by 20 November.', 'Send it by the twentieth of November.'], ['On Friday 11 December 2026, bring a coat.', 'On Friday the eleventh of December 2026, bring a coat.'],
+    ['The 21st December deadline.', 'The twenty-first of December deadline.'], ['We are full on 3 and 10 May.'], ['May 2 of you come?']
+  ]));
+  it('is the line itself where there is nothing to put right', () => reads([
+    ['First, find it. Gas meters often live outside.'], ['Abraham Lincoln won in 1860, with his team.'], ['You used 3,215 kilowatt hours in 91 days.'], ['Your 24-month contract ends in 2027.']
+  ]));
+});
+
+describe('the recording of such a line', () => {
+  const peter = { engine: 'pocket', voice: 'peter_yearsley' };
+  it('is a new one, and one in another language, or by a voice that reads figures well, is left as it is', () => {
+    assert.equal(clipFile('Call 999.', peter), clipFile('Call nine nine nine.', peter));
+    const imogen = { engine: 'speechify', voice: 'imogen_32', model: 'simba-3.5' };
+    assert.notEqual(clipFile('Call 999.', imogen), clipFile('Call nine nine nine.', imogen));
+    assert.notEqual(clipFile('Appelez le 112.', { ...peter, lang: 'french' }), clipFile('Appelez le one one two.', { ...peter, lang: 'french' }));
+  });
+});
