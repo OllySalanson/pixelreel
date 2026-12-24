@@ -685,6 +685,9 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   const filer = document.getElementById('mynotes-file'), files = document.getElementById('mynotes-files');
   const trying = document.getElementById('mynotes-try');   // things to try, on the home page while nothing of the visitor's own is in the box
   const tries = [...trying?.querySelectorAll('button[data-try-note]') ?? []];
+  // the question each one asks is the page's own, never the words on it: a browser that translates the page changes those, and
+  // pressed then, a ready question put the translated words in the box and played nothing (24 Dec 2026)
+  const asks = (one) => one.dataset.tryNote;
   const turn = document.getElementById('mynotes-turn'), turnSays = document.getElementById('mynotes-try-says');   // other things to try
   const paper = document.getElementById('mynotes-paper'), globe = document.getElementById('mynotes-link'), crossed = document.getElementById('mynotes-cross');
   const storage = deviceStorage();
@@ -783,7 +786,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   let bereft = null;
   const lacksFile = () => bereft !== null && !link && !clipped && box.value === bereft;
   const inSight = (one) => one.getClientRects().length > 0 && getComputedStyle(one).visibility !== 'hidden';
-  const picked = () => (!link && !clipped ? tries.find((one) => box.value.trim() && one.textContent.trim() === box.value.trim() && inSight(one)) ?? null : null);
+  const picked = () => (!link && !clipped ? tries.find((one) => box.value.trim() && asks(one) === box.value.trim() && inSight(one)) ?? null : null);
   function settle() {
     const words = Boolean(box.value.trim());
     // (not while a reel is asked for: the box empties as its page comes, which says the line itself, and it would blink)
@@ -1141,7 +1144,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       if (!res.ok || !answer.watch) throw Object.assign(new Error(refusalSays(answer, 'That did not work. Try again in a minute.')), { full: answer.full === true, hour: answer.hour === true, paused: answer.paused === true, busy: answer.busy === true, robot: answer.robot === true, signUp: answer.signup === true, account: answer.account === true, ready: answer.ready });
       keepLast(answer);
       rememberMine(mineStorage(), answer);
-      if (trying) rememberTried(storage, notes, [...trying.querySelectorAll('button[data-try-note]')].map((one) => one.textContent));
+      if (trying) rememberTried(storage, notes, [...trying.querySelectorAll('button[data-try-note]')].map(asks));
       noteUrgent(tab, answer.id, kind);
       keepSaid(tab, answer.id, notes);
       // what it was made from leaves the box, and is not there if this page is come back to; on the home page it waits
@@ -1216,7 +1219,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       return;
     }
     const kept = new Set(ready);
-    for (const one of tries) if (!kept.has(one.textContent.trim())) one.closest('li')?.remove();
+    for (const one of tries) if (!kept.has(asks(one))) one.closest('li')?.remove();
     noneReady = !tries.some((one) => one.isConnected);
     settle();
   }
@@ -1393,7 +1396,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
         if (!aside && !picked() && (link || clipped || box.value.trim())) aside = { link, words: box.value, clipped };
         link = null;
         clipped = null;
-        box.value = tidyNote(one.textContent, { first });
+        box.value = tidyNote(asks(one), { first });
         stepOnce('note_added', { how: 'tried' });
       }
       says.textContent = '';
@@ -1409,7 +1412,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       // after this press is over, as another who hears it takes the tick off Ask more about it: this one is a reel of its own
       setTimeout(async () => {
         const ready = await readyNow();
-        if (busy || picked() !== one || !ready.includes(one.textContent.trim())) return;   // taken out again, or another put in, while it was asked
+        if (busy || picked() !== one || !ready.includes(asks(one))) return;   // taken out again, or another put in, while it was asked
         pressedBy = 'tried';
         make.click();
         pressedBy = 'button';
@@ -1433,7 +1436,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     }
     const list = trying.querySelector('.mynotes-try-list'), items = [...list.children];
     const shown = () => [...list.children].filter(inSight);
-    const wordsIn = (some) => some.map((li) => li.textContent.trim());
+    const wordsIn = (some) => some.map((li) => asks(li.firstElementChild));
     rememberPassed(storage, wordsIn(shown()), wordsIn(items));   // and it goes on from here at the next visit (boot.js)
     list.append(...othersFirst(items, shown()));
     if (turnSays) turnSays.textContent = wordsIn(shown()).join(' ');
