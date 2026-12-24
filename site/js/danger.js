@@ -30,6 +30,8 @@ const STILL = has('still (?:on fire|burning|smoking|going|there|in|under|trapped
 const WHAT_NOW = has('what (?:do|should|shall|can) (?:i|we|you) do|what to do|wat do i do|what do we do|what now|help|quick|now|omg|oh god|how (?:do|can) (?:i|we|you) (?:put|stop|get)|how to (?:put|stop)|shall i|should i (?:ring|call|open|go|leave|get)|do i (?:ring|call|need|open|leave|go)');
 const OURS = has('(?:my|our|the|this) (?!best|most|great)|theres|there is|im|i am|we are|were|i can|we can|i (?:just|think|smell|keep|left|hit|have)|we (?:smell|think|have|left|hit)|its|it is|just');
 
+/** Clothes nobody is in, and things named after clothes and hair: a fire in the house, to get out from. */
+const NOT_WORN = has('(?:hair|clothes|coat|shirt|shoe|trouser|dress) (?:dryers?|driers?|straighteners?|curlers?|tongs|clippers|horse|cupboard|rail|rack|basket|airer|line|stand|press|shop|maker)|tumble (?:dryer|drier)|dryer|drier|washing machine|wardrobe|airer|laundry|washing line|cupboard|drawers?|radiator|(?:pile|heap|bag|basket|load|full) of clothes');
 /** The way out of a building: with fire or smoke in it, "get out" may be the worst thing to say. */
 const WAY = '(?:bedroom |room |flat |kitchen |my |our |the )door|stairs|staircase|stairwell|stairway|steps|hall|hallway|corridor|corridors|(?:the|my|our) landing|lobby|lift|front door|back door|exit|way out|only door|door ?way';
 /** What is said to be on fire, and is not: a body, a team, a tune. */
@@ -124,6 +126,7 @@ const SHALLOW = has('bath|bathtub|bath tub|paddling pool|hot tub|pond|pool|bucke
 /** Whoever is typing is the one in the water, or cut off by it: "don't go in after them" is nothing to them. */
 const NOT_ANOTHER = `(?: (?!(?:${PERSON}|my|our|a|the|and)(?= ))[a-z]+){0,5}`;
 const MYSELF = new RegExp(`^ (?:help |please |weve been )?(?:stuck|cut off|trapped|stranded|drifting|swept)(?= )| (?:i|im|ive|we|weve|were|(?:me and|us and) (?:my |our )?[a-z]+|(?:my |our )?[a-z]+ and (?:i|me))(?: am| are| have| is)?${NOT_ANOTHER} (?:drifting|floating (?:out|away|off)|adrift|cut off|swept|being (?:swept|pulled|dragged|carried|taken)|(?:in|into) (?:the |a |deep )?(?:sea|water|river|lake|canal|ocean|mud|current|rip)|(?:in|on) (?:a |an |the |my |our )?(?:inflatable|rubber ring|raft|buoy)|(?:stuck|trapped|stranded|sinking|marooned)|going under|drowning|(?:cant|cannot) (?:swim (?:back|to)|get (?:back|to (?:shore|the)|out)|touch the bottom)|capsized|tipped over|blown (?:out|off)|(?:in|on) (?:a |an |the |my |our )?(?:[a-z]+ )?(?:boat|kayak|canoe|paddle ?board|dinghy|lilo|surfboard|jet ?ski))(?= )`);
+const OUR_BOAT = has('(?:our|my) (?:[a-z]+ )?(?:boat|dinghy|kayak|canoe|raft|yacht|narrowboat|barge|ferry|inflatable|paddle ?board) (?:is |has |just |was |has just )*(?:sinking|sank|sunk|taking on water|taking in water|filling|capsized|turned over|tipped|overturned|drifting|hit|broken down|leaking)');
 const CAR = 'car|van|lorry|truck|bus|minibus|taxi|motorhome|campervan|coach';
 /** In a car with water round it, or whose car is in it: no page read says what to do, so only to ring, and nothing that could be wrong. */
 const SINKING = near(CAR, 'sinking|sunk|floating|filling(?: up)?(?: with water)?|(?:in|into|under|through) (?:the |a |deep )?(?:[a-z]+ )?(?:river|canal|lake|sea|harbour|reservoir|water|flood|floods|floodwater|ford|loch|quarry|pond)|water (?:is |has )?(?:coming|rising|up|over|in|filling|round)|(?:flood|floods|floodwater)', 9);
@@ -232,7 +235,7 @@ function heard(words) {
   const gas = !NO_GAS.test(said) && found(GAS, said, general), fumes = found(FUMES, said, general);
   if (SHOUTED.test(words) || found(FIRE, said, general)) {
     if (CANT_LEAVE.test(said)) return 'shutin';
-    if (near(WORN, BURNS, 4).test(said) || new RegExp(` (?:${PERSON}|im|i am)(?: is| are| just| caught| has)* on fire(?= )| (?:up|on|over) (?:my|his|her|their) (?:legs?|arms?|clothes|hair)(?= )`).test(said)) return 'clothes';
+    if ((near(WORN, BURNS, 4).test(said) && !NOT_WORN.test(said)) || new RegExp(` (?:${PERSON}|im|i am)(?: is| are| just| caught| has)* on fire(?= )| (?:up|on|over) (?:my|his|her|their) (?:legs?|arms?|clothes|hair)(?= )`).test(said)) return 'clothes';
     if (near(`${PAN}|hob|frying`, `${BURNS}|fire`, 5).test(said)) return 'pan';
     if (WAY_OUT.test(said) && !ABOARD.test(said)) return 'wayout';
     const where = said.replace(/ next doors?(?= )/g, '');   // the shed next door is out of doors
@@ -240,7 +243,7 @@ function heard(words) {
     return near(OUTDOORS, `${BURNS}|fire|flames`, 4).test(where) && !near(`${ROOM}|${INDOORS}`, `${BURNS}|fire`, 3).test(where) ? 'blaze' : 'fire';
   }
   if (gas || fumes) return PASSED_OUT.test(said) ? 'faint' : fumes || new RegExp(` ${SICKLY}(?= )`).test(said) ? 'fumes' : 'gas';
-  if (found(WATER, said, general)) return SINKING.test(said) || (SHALLOW.test(said) && !OPEN.test(said)) ? 'trapped' : MYSELF.test(said) ? 'adrift' : 'water';
+  if (found(WATER, said, general)) return SINKING.test(said) || (SHALLOW.test(said) && !OPEN.test(said)) ? 'trapped' : MYSELF.test(said) || OUR_BOAT.test(said) ? 'adrift' : 'water';
   if (found(WIRE, said, general) && IN_IT.test(said)) return 'cab';
   if (found(WIRE, said, general)) return ON_A_CAR.test(said.replace(/ bus (?:shelter|stop)(?= )/g, ' shelter')) ? 'onto' : TOUCHING.test(said) ? 'live' : 'wire';
   if (found(CROSSING, said, general)) return 'crossing';
