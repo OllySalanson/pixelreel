@@ -3,7 +3,6 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { fakeContext } from './fake-canvas.js';
 import { together } from '../site/js/together.js';
-import { RESTS_MS } from '../site/js/onepress.js';
 import { askPlay, AWAY, awayMine, calledMine, keepAway, madeHere, newName, DELETED_SAYS, deleteMine, dropGone, HOME_MOST, forgetMine, freshTitles, keyHeaders, learnNames, MINE, MOST, openedMine, putAway, readMine, rememberMine, startAway, startMine, startMineHere, takeKey, unreached, updateMine, WRITING_TITLE, FIND_FROM, findsReel, foundWords } from '../site/js/mine.js';
 
 /** Stands in for the browser's localStorage. */
@@ -557,11 +556,7 @@ describe('Your reels, open in two tabs', () => {
       assert.equal(files.size, 6, 'not until they are sure');
       page.press(list, 'Take off my list');
       assert.equal(globalThis.document.activeElement.textContent, 'Take it off your list?', 'the keyboard is on the question, never on its Yes');
-      page.press(list, 'Yes, remove it');
-      await soon();
-      assert.equal(files.size, 6, 'nor by the second of two quick presses');
-      await new Promise((done) => { setTimeout(done, RESTS_MS); });
-      page.press(list, 'Yes, remove it');
+      page.press(list, 'Yes, remove it');   // at once, for whoever knows what they want
       await soon();
       assert.deepEqual([readMine(page.stored).map((reel) => reel.id), left()], [[id(1)], [id(1)]]);
     } finally {

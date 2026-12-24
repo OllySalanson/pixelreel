@@ -565,10 +565,14 @@ describe('the things to try, kept ready', () => {
     }
     assert.deepEqual(await sends(letter('No child will be left out if a family cannot pay.').slice(0, 6).concat('Yours sincerely,', 'Mrs Shah', 'Head teacher'), 'word'), ['ordinary', undefined], 'a promise is nobody\'s cry');
     kind = 'died';
-    assert.deepEqual(await sends([...letter(''), 'my dad hits me'], 'word'), ['died', undefined], 'where Claude hears trouble too, his word stands');
+    assert.deepEqual(await sends([...letter(''), 'my dad hits me'], 'word'), ['child', undefined], 'somebody being hurt stands over another trouble that was typed, as who to ring for it opens with 999');
+    assert.deepEqual(await sends([...letter(''), 'we have been evicted and have nowhere to sleep'], 'word'), ['died', undefined], 'and where neither does, what was typed stands');
+    kind = 'home';
+    assert.deepEqual(await sends([...letter(''), 'my dad hits me'], 'word'), ['home', undefined], 'nor where both do');
     kind = 'danger';   // said in the box, of a fire say, with the letter beside it
     assert.deepEqual(await sends([...letter(''), 'my dad hits me'], 'word'), ['child', undefined], 'somebody being hurt is heard over a danger, and who to ring for it opens with 999 as well');
     assert.deepEqual(await sends([...letter(''), 'we have been evicted and have nowhere to sleep'], 'word'), ['danger', undefined], 'and any other trouble in the letter leaves the danger standing');
+    assert.deepEqual(await sends([...letter(''), 'i cant cope anymore'], 'word'), ['danger', undefined], 'somebody low too, whose card has 999 at its end');
   });
 
   it('from a photo with ordinary words beside it tells its own maker who to ring where the reel is about somebody being hurt', async () => {

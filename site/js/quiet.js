@@ -80,6 +80,9 @@ export class Moment {
    */
   get lined() { return !this.urgent && (personal(this.said) || (Boolean(this.said || this.given) && (Boolean(this.heard) || this.waited) && !this.playful)); }
 
+  /** Whether that line goes before Send it where Send it is not there yet: for all but a typed question about nobody, that Claude has said is an ordinary one. */
+  get ringsFirst() { return Boolean(this.trouble) || this.given !== '' || !FINE.includes(this.heard) || personal(this.said); }
+
   /**
    * Whether its end may say the name: "That is your pixel reel.", so whoever asked can tell somebody else what it was; 19 of 48 readers could, where none
    * could before (24 Dec 2026). Only of a question known to be ordinary, never of a letter, and never where the page said who to ring.
