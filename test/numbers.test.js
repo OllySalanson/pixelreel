@@ -3,14 +3,16 @@
 import assert from 'node:assert/strict';
 import { describe, it, mock } from 'node:test';
 import { entryOf, madeOf } from '../service/daybook.mjs';
+import { Accounts, emailOf } from '../service/accounts.mjs';
 import { MemoryDb } from '../service/db.mjs';
 import { RateLimit } from '../service/limits.mjs';
 import { FAILED, FROM, GAP_MOST, Numbers, STEPS, TOLD_DAY } from '../service/numbers.mjs';
 import { numbersHtml, rangeHtml } from '../service/owner-page.mjs';
 import { quietOf } from '../service/site.mjs';
 import { CAME, fromOf, gapOf, startCame } from '../site/js/came.js';
-import { countJoined, countPaid, onCounted, OURS } from '../site/js/count.js';
-import { moneySays, shareSays, startNumbers, wayOf } from '../site/js/numbers.js';
+import { count, countJoined, countPaid, onCounted, OURS } from '../site/js/count.js';
+import { MINE } from '../site/js/mine.js';
+import { moneySays, sentSays, sentWay, shareSays, startNumbers, wayOf } from '../site/js/numbers.js';
 import { onPage, settle } from './small-page.js';
 
 const DAY = 24 * 3600_000, NOON = Date.parse('2027-02-14T12:00:00Z'), dayOf = (at) => new Date(at).toISOString().slice(0, 10);
@@ -54,9 +56,30 @@ describe('who came', () => {
     assert.deepEqual([today.came, today.robots, today.from], [1, 5, [{ name: 'Reddit', many: 1 }]]);
   });
 
+  it('says whether a sent reel brings anybody: who opened one, and what those never here before did', async () => {
+    const { numbers, device, db, on } = counted(), accounts = new Accounts({ db, now: () => numbers.now() });
+    // three reels sent. Four people open one, two of them never here before, and one of those opens another the day after
+    for (let i = 0; i < 3; i++) numbers.came({ step: 'sent' });
+    const [here, there, fresh, again] = Array.from({ length: 4 }, device);
+    on(20); here('came'); there('came'); await settle();
+    on(3); for (const one of [here, there]) { one('came'); one('guest'); }
+    for (const one of [fresh, again]) { one('came', { from: 'whatsapp', sent: true }); one('guest'); }
+    await settle();
+    on(2); again('came', { from: 'whatsapp' }); again('guest'); numbers.came({ step: 'made' }); await settle();
+    // each makes an account, one brought by a reel, and pays; and pays again the month after
+    const [jo, sam] = await Promise.all(['jo', 'sam'].map((name) => accounts.signIn(emailOf(`${name}@example.com`), 'email')));
+    for (const { id } of [jo, sam]) await accounts.cameBy(id, { from: 'google' , ...(id === jo.id ? { from: 'whatsapp', sent: true } : {}) });
+    numbers.paid(300, 'gbp', true, (await accounts.find(jo.id)).sent); numbers.paid(300, 'gbp', true, (await accounts.find(sam.id)).sent); numbers.paid(300, 'gbp', false, true);
+    await settle();
+    on(0);
+    const { 1: today, 7: week, 30: month } = (await numbers.show()).ranges;
+    assert.deepEqual(week.sent, { sent: 3, opened: 4, fresh: 2, made: 1, joined: 1, paid: 1 });
+    assert.deepEqual([month.sent.opened, month.joined, month.buyers, today.sent.opened], [4, 2, 2, 0]);
+  });
+
   it('takes only what it knows, and has a brake for one connection and for everybody', async () => {
     const { numbers, db, world } = counted();
-    for (const bad of [null, {}, { step: 'came' }, { step: 'paid', gap: 1 }, { step: 'came', gap: 0 }, { step: 'came', gap: 31 }, { step: 'came', gap: 1.5 }, { step: '__proto__', gap: 1 }]) assert.equal(numbers.came(bad), false);
+    for (const bad of [null, {}, { step: 'came' }, { step: 'paid', gap: 1 }, { step: 'came', gap: 0 }, { step: 'came', gap: 31 }, { step: 'came', gap: 1.5 }, { step: '__proto__', gap: 1 }, { step: 'joined' }, { step: 'joined', from: 'https://somewhere.example' }]) assert.equal(numbers.came(bad), false);
     assert.equal(numbers.came({ step: 'came', gap: 30, from: 'https://somewhere.example/?q=their+words' }), true);
     await settle();
     assert.deepEqual((await db.get(`numbers/${dayOf(NOON)}`)).data, { day: 0, came30: 1 }, 'a place it does not know is not kept');
@@ -110,18 +133,18 @@ describe('what they made and paid', () => {
 
 describe('a visitor\'s own device', () => {
   /** startCame on a page, with what the device keeps (`kept`), and what it told: press('pointerdown') is somebody's own, look(false) the page left for another. */
-  async function there(work, { kept = {}, nothing = null } = {}) {
+  async function there(work, { kept = {}, nothing = null, reel = null, link = false } = {}) {
     const told = [], heard = new Map(), world = { now: NOON };
     kept['pixelreel-place'] ??= 'GB';   // wherever the tests are run
     mock.timers.enable({ apis: ['setTimeout'] });
     try {
-      await onPage('<html data-came><body></body></html>', { address: '/', stored: kept }, async ({ document }) => {
-        globalThis.location.href = 'https://reels.example/';
+      await onPage(`<html data-came${reel ? '="sent"' : ''}><body></body></html>`, { address: '/', stored: kept }, async ({ document }) => {
+        Object.assign(globalThis.location, { href: `https://reels.example/${reel ? `r/${reel}` : ''}`, pathname: reel ? `/r/${reel}` : '/' });
         Object.assign(document, { visibilityState: 'visible', removeEventListener() {} });
         globalThis.addEventListener = (type, handler) => { heard.set(type, handler); };
         globalThis.removeEventListener = (type) => { heard.delete(type); };
         if (nothing) localStorage.setItem = nothing;
-        startCame({ now: () => world.now, tell: (given) => told.push(given) });
+        startCame({ now: () => world.now, link, tell: (given) => told.push(given) });
         const look = (visible) => { document.visibilityState = visible ? 'visible' : 'hidden'; document.dispatchEvent(new Event('visibilitychange')); };
         await work({ told, look, stay: (ms) => { world.now += ms; mock.timers.tick(ms); }, press: (type, more = {}) => heard.get(type)?.({ type, isTrusted: true, ...more }) });
       });
@@ -137,7 +160,7 @@ describe('a visitor\'s own device', () => {
       press('pointermove', { screenX: 6, screenY: 5 }); press('pointerdown');
       assert.deepEqual(told.slice(1), [{ step: 'came', gap: GAP_MOST, from: 'straight' }]);
     }, { kept });
-    assert.deepEqual(JSON.parse(kept[CAME]), { opened: '2027-02-14', came: '2027-02-14' }, 'only the days are kept');
+    assert.deepEqual(JSON.parse(kept[CAME]), { opened: '2027-02-14', came: '2027-02-14', first: { from: 'straight' } }, 'only the days are kept, and where they first came from');
     await there(({ told, press }) => { press('keydown'); assert.deepEqual(told, []); }, { kept });
     await there(({ told, press }) => { press('keydown'); assert.deepEqual(told, [{ step: 'opened', gap: 4 }, { step: 'came', gap: 1, from: 'straight' }]); }, { kept: { [CAME]: JSON.stringify({ opened: '2027-02-10', came: '2027-02-13' }) } });
   });
@@ -149,6 +172,28 @@ describe('a visitor\'s own device', () => {
     assert.deepEqual(told.map(({ step }) => step), ['opened', 'came']);
   }));
 
+  it('tells of a reel sent once, and of whoever opens it, what they do and whose account it is, but not of whoever made it', async () => {
+    const reel = 'aaaaaaaaaaaaaaaaaaaaaa', other = 'bbbbbbbbbbbbbbbbbbbbbb', mine = { [MINE]: JSON.stringify([{ id: reel, title: 'Tea', key: 'k', made: 1, seen: 1 }]) };
+    const steps = (told) => told.map(({ step }) => step), send = (method) => count('reel_shared', { method, reel: 'made' });
+    // whoever made it sends it, twice, and prints it
+    await there(({ told, press }) => { press('pointerdown'); send('print'); send('copy'); send('whatsapp'); assert.deepEqual(steps(told), ['opened', 'came', 'sent']); }, { reel, kept: mine });
+    // somebody opens it who was never here, sends it on, makes one of their own and an account
+    const kept = {};
+    await there(({ told, press }) => {
+      press('pointerdown'); send('copy'); count('reel_made', {}); count('reel_made', {}); countJoined({ signedIn: true, joined: true });
+      assert.deepEqual(told.slice(1), [{ step: 'came', gap: GAP_MOST, from: 'reel', sent: true }, { step: 'guest', gap: GAP_MOST }, { step: 'sent' }, { step: 'made' }, { step: 'joined', from: 'reel', sent: true }]);
+    }, { reel, kept });
+    assert.deepEqual(JSON.parse(kept[CAME]).sent, [reel]);
+    await there(({ told, press }) => { press('pointerdown'); send('copy'); count('reel_made', {}); assert.deepEqual(steps(told), ['sent'], 'another reel, the same day'); }, { reel: other, kept });
+    // somebody who was here before opens one: it brought nobody
+    await there(({ told, press }) => {
+      press('pointerdown'); count('reel_made', {}); countJoined({ signedIn: true, joined: true });
+      assert.deepEqual(told.slice(1), [{ step: 'came', gap: 4, from: 'reel' }, { step: 'guest', gap: GAP_MOST }]);
+    }, { reel, kept: { [CAME]: JSON.stringify({ opened: '2027-02-10', came: '2027-02-10' }) } });
+    // on a page of no visitor's reel, nothing is sent; and a link in an email to sign in says nothing of where they came from
+    await there(({ told, press }) => { press('pointerdown'); send('copy'); countJoined({ signedIn: true, joined: true }); assert.deepEqual(steps(told), ['opened', 'came']); }, { link: true });
+  });
+
   it('tells of nobody who said no, where the law wants them asked first, nor on the owner\'s own', async () => {
     const quiet = ({ told, press, stay }) => { press('keydown'); stay(20_000); assert.deepEqual(told, []); };
     for (const kept of [{ 'pixelreel-count': 'off' }, { [OURS]: 'yes' }, { 'pixelreel-place': 'FR' }]) await there(quiet, { kept });
@@ -158,16 +203,16 @@ describe('a visitor\'s own device', () => {
 
   it('says where they came from in one word it knows, never an address', () => {
     const from = (referrer, path = '/') => fromOf({ referrer, href: `https://reels.example${path}` });
-    assert.deepEqual([from('https://www.google.co.uk/search?q=my+knee'), from('https://duckduckgo.com/'), from('https://out.reddit.com/x'), from('https://somebodys.example/private'), from('', '/?utm_source=TikTok'), from('', '/r/abc'), from('https://reels.example/how'), from('')],
-      ['google', 'search', 'reddit', 'site', 'tiktok', 'reel', 'straight', 'straight']);
-    for (const word of ['google', 'search', 'site', 'reel', 'straight']) assert.ok(FROM[word]);
+    assert.deepEqual([from('https://www.google.co.uk/search?q=my+knee'), from('https://duckduckgo.com/'), from('https://out.reddit.com/x'), from('https://somebodys.example/private'), from('', '/?utm_source=TikTok'), from('', '/r/abc'), from('https://reels.example/how'), from(''), from('https://mail.google.com/'), from('android-app://com.google.android.gm/')],
+      ['google', 'search', 'reddit', 'site', 'tiktok', 'reel', 'straight', 'straight', 'email', 'email']);
+    for (const word of ['google', 'search', 'site', 'reel', 'straight', 'email']) assert.ok(FROM[word]);
     assert.deepEqual([gapOf(undefined, '2027-02-14'), gapOf('2027-02-13', '2027-02-14'), gapOf('2027-02-14', '2027-02-14'), gapOf('2020-01-01', '2027-02-14'), gapOf('rubbish', '2027-02-14'), gapOf('2027-02-20', '2027-02-14')], [30, 1, 0, 30, 30, 30]);
   });
 
   it('has Google told that somebody joined or paid, and never who', async () => {
     const told = [];
-    onCounted((name, params) => told.push([name, params]));
     await onPage('<html><body></body></html>', { address: '/' }, async ({ stored }) => {
+      onCounted((name, params) => told.push([name, params]));
       countJoined({ signedIn: true, email: 'jo@example.com', joined: true }); countJoined({ signedIn: true, email: 'jo@example.com', joined: true });
       countJoined({ signedIn: true, email: 'sam@example.com' }); countJoined({ signedIn: false }); countJoined(null);
       countPaid({ signedIn: true, pay: { name: 'Small', amount: 100, currency: 'gbp', reels: 10 } }); countPaid({ pay: null }); countPaid(null);
@@ -181,7 +226,7 @@ describe('a visitor\'s own device', () => {
   it('is told all of this on the privacy page, where it is done, and nothing where it is not', () => {
     const door = { sitekey: 'x', ways: [] };
     for (const counting of ['G-ABCD1234', null]) {
-      assert.match(quietOf(counting, { ...door, counts: true }).website, /a count of its own.*pressed Make it[^]*Nothing\s+says who you are[^]*Europe outside the UK/);
+      assert.match(quietOf(counting, { ...door, counts: true }).website, /a count of its own.*pressed Make it[^]*opened one they were sent[^]*where you first came from[^]*Nothing in the count says who you\s+are[^]*Europe outside the UK/);
       assert.match(quietOf(counting, { ...door, counts: true }).website, /choose Off under Count my\s+visits/);
       assert.doesNotMatch(quietOf(counting, door).website, /count of its own/);
     }
@@ -192,7 +237,11 @@ describe('a visitor\'s own device', () => {
 describe('the numbers on the page', () => {
   it('are in plain words', () => {
     assert.deepEqual([moneySays(0), moneySays(5), moneySays(-1250), moneySays(123456)], ['£0.00', '£0.05', '-£12.50', '£1,235']);
-    assert.deepEqual([shareSays(0, 0), shareSays(0, 4), shareSays(4, 4), shareSays(1, 2), shareSays(1, 3), shareSays(9, 10), shareSays(2, 27), shareSays(5, 4)], ['', 'none of them', 'all of them', 'half of them', '1 in 3', '9 in 10', '1 in 14', '']);
+    assert.deepEqual([[0, 0], [10, 29], [0, 30], [40, 40], [20, 40], [10, 30], [90, 100], [2, 54], [50, 40]].map(([n, of]) => shareSays(n, of)), ['', '', 'none of them', 'all of them', 'half of them', '1 in 3', '9 in 10', '1 in 27', ''], 'of fewer than thirty, no share');
+    const says = (sent, fresh) => sentSays({ sent, fresh });
+    assert.deepEqual([says(0, 0), says(1, 0), says(4, 2), says(0, 1), says(50, 15), says(200, 8), says(40, 4), says(900, 1)],
+      ['Nobody has sent a reel yet.', '1 reel sent, 0 new people.', '4 reels sent, 2 new people.', '0 reels sent, 1 new person.', '10 reels sent bring 3 new people.', '100 reels sent bring 4 new people.', '10 reels sent bring 1 new person.', '900 reels sent, 1 new person.']);
+    assert.deepEqual(sentWay({ sent: 50, opened: 60, fresh: 30, made: 10, joined: 5, paid: 0 }).map(({ many, share }) => [many, share]), [[50, ''], [60, ''], [30, 'half of them'], [10, '1 in 3'], [5, ''], [0, '']]);
     const way = wayOf({ came: 100, pressed: 40, watched: 36, joined: 9, buyers: 0 });
     assert.deepEqual(way.map(({ stop }) => stop), [false, false, false, true, false], 'nine people are too few to go by');
     assert.deepEqual(wayOf({ came: 4, pressed: 0, watched: 0, joined: 0, buyers: 0 }).map(({ stop }) => stop), [false, false, false, false, false]);
@@ -208,6 +257,7 @@ describe('the numbers on the page', () => {
       assert.deepEqual([$('numbers').hidden, $('n-came').textContent, $('n-taken').textContent, $('n-left').textContent, $('small-taken').textContent], [false, '1', '£3.00', '£3.00', '1 payment']);
       assert.match($('most-from').textContent, /Google1/);
       assert.match($('most-failed').textContent, /It could not be read aloud1/);
+      assert.deepEqual([$('sent-says').textContent, $('owner-sent').children.length], ['0 reels sent, 0 new people.', 6].with(0, sentSays(shown.ranges[7].sent)));
       const month = [...document.querySelectorAll('input[name="range"]')].at(-1);
       for (const each of document.querySelectorAll('input[name="range"]')) each.checked = each === month;
       await month.tell('change');

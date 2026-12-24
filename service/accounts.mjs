@@ -140,7 +140,8 @@ const madeBy = (a, b, both = false) => (!a?.period || !b?.period || a.period !==
  * closed), which a signed-in cookie must match (Sessions). One that pays by the month has `pay` too, and `buy` while it is
  * paying, which are the till's (till.mjs): the reels of a month paid for (an allowance of period 'paid') are counted there,
  * by the month it paid for, not the calendar's. `via` is the way it was last signed in to. `news` is the day its owner ticked
- * the box for emails about new things, and `quiet` that they want none as their reels run out (mails).
+ * the box for emails about new things, and `quiet` that they want none as their reels run out (mails). `from` is one word for where
+ * whoever made it first came from, where that is known, and `sent` that it was a reel somebody sent them (cameBy).
  *
  * An account is kept under its address (accountIdOf), so every way of proving that address is the one account. A company that
  * does not say an address is checked (Facebook, and Microsoft at times) proves only who somebody is to that company, so its
@@ -232,7 +233,7 @@ export class Accounts {
       if (!(await (found ? this.db.put(`accounts/${id}`, way, { version: found.version }) : this.db.create(`accounts/${id}`, way)))) continue;
       if (!own) return account;
       await this.lists?.forget(id);
-      await this.#change(account.id, (now) => ({ ...now, made: madeBy(now.made, own.made, true), joined: own.joined < now.joined ? own.joined : now.joined, ...(own.news && !now.news ? { news: own.news } : {}) }));
+      await this.#change(account.id, (now) => ({ ...now, made: madeBy(now.made, own.made, true), joined: own.joined < now.joined ? own.joined : now.joined, ...(own.news && !now.news ? { news: own.news } : {}), ...(own.from && !now.from ? { from: own.from, ...(own.sent ? { sent: true } : {}) } : {}) }));
       return this.find(account.id);
     }
     throw new Error('the account kept changing while an address was proved');
@@ -267,6 +268,15 @@ export class Accounts {
       const wants = news ?? Boolean(since), told = used ?? !quiet;
       return { ...account, ...(wants ? { news: since || periodOf(this.now()) } : {}), ...(told ? {} : { quiet: true }) };
     });
+  }
+
+  /**
+   * Account `id`, made today, keeps the word for where whoever made it first came from (`from`, one of FROM in numbers.mjs), and whether
+   * that was a reel somebody sent them (`sent`), as their device says: once, and never changed.
+   */
+  cameBy(id, { from, sent }) {
+    const today = periodOf(this.now());
+    return this.#change(id, (account) => (account.closed || account.from || account.joined !== today ? null : { ...account, from, ...(sent === true ? { sent } : {}) }));
   }
 
   /** Signs account `id` out everywhere: every signed-in cookie made before now ends (Sessions). */

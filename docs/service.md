@@ -2411,7 +2411,9 @@ have gone, or a connection's, the panel sends people to a company's button only 
 **Signing in with a company** (`service/ways.mjs`, with Google's own part in `service/google.mjs`; its button is on the panel
 only where its settings are, `Door.page`'s `ways`). Each is a trip to the company and back in a signed cookie, finished only in
 the browser that began it, within ten minutes, and the service swaps the code itself, so none of a company's scripts run
-here. Each is asked for the email address and nothing else. One that is down, slow or turned down lands back on the page they
+here. Each is asked for the email address and nothing else. Signed in, they are back on the page they left with `#in=<company>`
+in its address, which `door.js` takes out again: the page is told, rather than left to go by what the device had last seen,
+which another open tab may have written before they were in. One that is down, slow or turned down lands back on the page they
 left, in plain words, with the other ways under them (`WayError`; `#signed=<how>&by=<company>`, whose words are
 `SIGNED_SAYS` in `site/js/door.js`: turned down, it says only that they are not signed in, as somebody who changed their mind
 did nothing wrong). The panel (`companiesHtml` and `joiningHtml` in `service/joining.mjs`) has the companies first, then the
@@ -2700,6 +2702,16 @@ watched their reel, made an account, paid), with the step most stop at marked; a
 - **Left out**: the owner's own account and reels, and every device they have signed in on (`OURS`, `site/js/count.js`), the
   site's own reels and checks, anybody who switched counting off or whose browser asks not to be tracked, and, as they come, people where the law wants them asked first (`ASK_FIRST`).
   What reels cost has every reel in it, as the money does.
+- **Does a sent reel bring people?** Under the first screen: reels sent, people who opened one, how many of them were never here
+  before, and of those how many made a reel of their own, an account, and paid; with one line over them, "10 reels sent bring 3 new people".
+  - A reel is **sent** the first time each device sends it: by a phone's own sheet, Copy link, WhatsApp or email. Printed, saved as a video or
+    put on a website, it is not, as nothing says who came by it then.
+  - It is **opened** by anybody on its page with no key to it on their device (`<html data-came="sent">`). So only reels made on the website are in
+    this (`status.made.way`), and none of the owner's: whoever made one in Claude has no key either. Its maker on another device, signed out, looks like somebody sent it.
+  - **Where somebody first came from** is one word kept on their device (`first`). As they make an account it is told once more, and that
+    account keeps it (`from`, and `sent` where a reel brought them: `Accounts.cameBy`), so that what they pay is known by what brought them. It goes with
+    the account when that is closed. A sign-in link opened on another device says nothing of it.
+- **Of fewer than thirty people no share is said**, only how many (`ENOUGH`, `site/js/numbers.js`).
 - **It has a brake**: a connection may tell of 60 things in an hour, and everybody of 20,000 in a day (`TOLD_HOUR`, `TOLD_DAY`). Past that nothing is counted.
 - Google Analytics' own figures are not on it: reading them needs a key of its own, and its people are not only people.
   How many found the site on Google Search has its place in the list of what new people came from, once Search Console can be asked.
@@ -2950,7 +2962,8 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
 
 - **Two of Google's own events** say that somebody made an account (`sign_up`, nothing with it) and that a plan was paid for (`purchase`,
   its name and price, on the way back from Stripe): `countJoined` and `countPaid`, never who, nor an id. Whoever owns the site is not counted (`OURS`).
-- **The site's own count of people**, for its owner's page, is [apart from Google's](#the-owners-page), and Count my visits switches off both.
+- **The site's own count of people**, for its owner's page, is [apart from Google's](#the-owners-page), and Count my visits switches off both. Google is told
+  its steps by the same names, as `site_step` with `step` (`came`, `pressed`, `watched`, `guest`, `sent`, `made`, `joined`), so that the two can be laid side by side.
 - **Topics.** Whoever writes a reel (the website's writer, and Claude through `make_reel`)
   names what it is about as one of `TOPICS` in `service/daybook.mjs` ("bills", "health",
   "cooking", "tech help" and so on). It is kept apart from the reel, in its status (with the
