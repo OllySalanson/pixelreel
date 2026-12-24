@@ -260,6 +260,11 @@ describe('your reels, kept on this device', () => {
     rememberMine(storage, { id: id(2), title: 'Gone', key: 'k' }, Date.now());
     assert.equal(await deleteMine(storage, readMine(storage)[0], { ask: answering(404) }), 'gone');
     assert.deepEqual(readMine(storage), [], 'one that had gone already comes off the list too');
+    // one stopped before it was written: what became of it is told, to be said
+    const said = [], answer = { deleted: true, stopped: { back: true, left: 2 }, last: null };
+    rememberMine(storage, { id: id(3), title: 'Stopped', key: 'k' }, Date.now());
+    assert.equal(await deleteMine(storage, readMine(storage)[0], { ask: async () => Response.json(answer), told: (one) => said.push(one) }), 'deleted');
+    assert.deepEqual(said, [answer]);
   });
 
   it('takes the key the Pixel Reel button hands over in the address, so its maker can delete it', () => {
@@ -413,7 +418,7 @@ describe('Your reels', () => {
 function minePage(ids, { answer = null } = {}) {
   const text = (words) => ({ nodeType: 3, textContent: words, parent: null });
   const simple = (node, part) => {
-    const [, tag, cls, attr, value] = /^([a-z]+)?(?:\.([\w-]+))?(?:\[(\w+)="([^"]*)"\])?$/.exec(part) ?? [];
+    const [, tag, cls, attr, value] = /^([a-z]+)?(?:\.([\w-]+))?(?:\[([\w-]+)="([^"]*)"\])?$/.exec(part) ?? [];
     return node.nodeType === 1 && (!tag || node.tag === tag) && (!cls || node.classList.contains(cls)) && (!attr || node.getAttribute(attr) === value);
   };
   const matches = (node, selector) => selector.split(',').some((one) => {
@@ -436,7 +441,7 @@ function minePage(ids, { answer = null } = {}) {
       replaceChildren(...nodes) { for (const one of this.childNodes) one.parent = null; this.childNodes = []; this.append(...nodes); },
       replaceWith(other) { const at = this.parent.childNodes.indexOf(this); other.parent?.childNodes.splice(other.parent.childNodes.indexOf(other), 1); this.parent.childNodes[at] = other; other.parent = this.parent; this.parent = null; },
       setAttribute(name, value) { this.attributes.set(name, String(value)); },
-      getAttribute(name) { return this.attributes.get(name) ?? (typeof this[name] === 'string' ? this[name] : null); },
+      getAttribute(name) { return this.attributes.get(name) ?? (typeof this[name] === 'string' ? this[name] : this.dataset[name.replace(/^data-/, '')] ?? null); },
       addEventListener(type, handler) { this.heard.set(type, handler); },
       click() { this.heard.get('click')?.({ button: 0, preventDefault() {} }); },
       focus() { globalThis.document.activeElement = this; },
@@ -556,6 +561,29 @@ describe('Your reels, open in two tabs', () => {
     } finally {
       page.put();
       if (had) Object.defineProperty(globalThis, 'caches', had); else delete globalThis.caches;
+    }
+  });
+
+  // 24 Dec 2026: a page in Spanish, by the browser's own translation, found no reel by the name it showed, and threw the keyboard to its top after Rename
+  it('finds a reel by its name on the page, and gives the keyboard back to its key, on a page the browser has translated', () => {
+    const page = minePage(['mine', 'mine-list', 'mine-said', 'mine-none', 'mine-find', 'mine-find-box', 'mine-found']);
+    const names = { 'The water cycle': 'El ciclo del agua', Volcanoes: 'Volcanes', Rename: 'Renombrar', Delete: 'Borrar', Cancel: 'Cancelar' };
+    try {
+      const list = page.elements.get('mine-list'), find = page.elements.get('mine-find-box');
+      find.value = '';
+      for (const [n, title] of ['The water cycle', 'Volcanoes', 'Tea', 'Owls', 'Rain', 'Bees', 'Snow', 'Salt'].entries()) rememberMine(page.stored, { id: id(n + 1), title, key: `k${n}` }, NOW + n);
+      startMine();
+      const translate = () => { for (const one of [...list.querySelectorAll('.poster-title'), ...list.querySelectorAll('button')]) if (names[one.firstChild.textContent]) one.firstChild.textContent = names[one.firstChild.textContent]; };
+      const found = (words) => { find.value = words; find.heard.get('input')(); return list.children.filter((item) => !item.hidden).map((item) => item.called); };
+      translate();
+      assert.deepEqual([found('volcanes'), found('agua'), found('water'), found('nada')], [['Volcanoes'], ['The water cycle'], ['The water cycle'], []]);
+      assert.equal(found('').length, 8);
+      page.press(list, 'Renombrar');
+      page.press(list, 'Cancel');
+      const back = globalThis.document.activeElement;
+      assert.deepEqual([back.dataset.does, back.closest('li').called], ['rename', 'Salt']);
+    } finally {
+      page.put();
     }
   });
 

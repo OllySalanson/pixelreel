@@ -301,10 +301,12 @@ describe('the service worker', () => {
   });
 
   it('keeps the files a page loads, and gives the kept ones with no internet', async () => {
-    const { world, ask } = worker({ '/reels/volcano/reel.json': '{"title":"Volcano"}', '/src/kit.js': 'kit()', '/favicon.ico': 'icon' });
-    for (const path of ['/reels/volcano/reel.json', '/src/kit.js', '/favicon.ico', '/site/css/site.css']) assert.equal((await ask(path)).status, 200, path);
+    // the picture bank too, which had been opened before and opened empty (24 Dec 2026)
+    const { world, ask } = worker({ '/reels/volcano/reel.json': '{"title":"Volcano"}', '/src/kit.js': 'kit()', '/favicon.ico': 'icon', '/bank/names.json': '{"drawn":1}', '/bank/pets-and-farm.json': '{"group":1}' });
+    for (const path of ['/reels/volcano/reel.json', '/src/kit.js', '/favicon.ico', '/site/css/site.css', '/bank/names.json', '/bank/pets-and-farm.json']) assert.equal((await ask(path)).status, 200, path);
     world.online = false;
     assert.equal(await (await ask('/reels/volcano/reel.json')).text(), '{"title":"Volcano"}');
+    for (const path of ['/bank/names.json', '/bank/pets-and-farm.json']) assert.equal((await ask(path))?.status, 200, path);
     assert.equal(await (await ask('/src/kit.js')).text(), 'kit()');
     await assert.rejects(ask('/site/js/never-seen.js'), 'a file never kept fails as it would have without the worker');
   });
@@ -454,6 +456,23 @@ describe('a reel kept on the device', () => {
       assert.deepEqual(caches.paths(KEPT), [], 'half a reel is no use on a train');
       assert.ok(!(await isKept(ID, hands)));
     }
+  });
+
+  // told to check their internet, which was working, for ever; and what was written of it stayed, taking up room (24 Dec 2026)
+  it('is not kept at all on a device with no room left for it, which is said, and leaves an older copy to play', async () => {
+    const { world, caches, hands } = withReel(), full = (most) => ({ ...caches, open: async (name) => { const cache = await caches.open(name); let put = 0; return { ...cache, put: async (...given) => { if (++put > most) throw new DOMException('Quota exceeded.', 'QuotaExceededError'); return cache.put(...given); } }; } });
+    for (const most of [0, 1, 3]) {
+      await assert.rejects(keepReel(ID, { ...hands, store: full(most) }), { room: true });
+      assert.deepEqual(caches.paths(KEPT), [], 'nothing of it takes up room');
+    }
+    await keepReel(ID, hands);
+    const changed = JSON.parse(world.site[`/r/${ID}/play.json`].body);
+    changed.clips = [changed.clips[0], { text: 'three', file: `${ORIGIN}/r/${ID}/audio/three.mp3`, seconds: 2 }];
+    Object.assign(world.site, { [`/r/${ID}/play.json`]: { ...world.site[`/r/${ID}/play.json`], body: JSON.stringify(changed) }, [`/r/${ID}/audio/three.mp3`]: { body: 'THREE', headers: { 'content-type': 'audio/mpeg' } } });
+    await assert.rejects(keepReel(ID, { ...hands, store: full(3) }), { room: true });
+    assert.deepEqual(caches.paths(KEPT).sort(), [`/r/${ID}`, `/r/${ID}/audio/one.mp3`, `/r/${ID}/audio/two.mp3`, `/r/${ID}/play.json`], 'the older copy, whole');
+    world.online = false;
+    await assert.rejects(keepReel(ID, hands), (err) => !err.room, 'and no internet is not that');
   });
 
   it('is kept afresh when kept again, as a reel can be changed after it is made', async () => {
@@ -803,7 +822,7 @@ describe('something shared to Pixel Reel from a phone', () => {
     assert.deepEqual([res.status, res.headers.get('location')], [303, `${ORIGIN}/?shared#make`]);
     assert.deepEqual(caches.paths(SHARED), ['/shared/words']);
     assert.deepEqual(asked, [], 'nothing of it is sent to the service');
-    assert.deepEqual(await takeShared({ store: caches }), { words: 'https://example.org/council-tax', file: null });
+    assert.deepEqual(await takeShared({ store: caches }), { words: 'Worth a read https://example.org/council-tax', file: null });
     assert.equal(await takeShared({ store: caches }), null, 'and it is handed over once');
   });
 
@@ -863,7 +882,14 @@ describe('something shared to Pixel Reel from a phone', () => {
 
   it('goes in the box as its link, if it has one, or else as its words', () => {
     assert.equal(sharedWords({ title: 'Council tax', text: '', url: 'https://example.org/council-tax' }), 'https://example.org/council-tax');
-    assert.equal(sharedWords({ title: 'Council tax', text: 'Worth a read: https://example.org/council-tax. Honest', url: '' }), 'https://example.org/council-tax', 'a browser shares a page as words with its link in among them, and a full stop after it is not part of it');
+    // as a browser gives it: the link as the words, or its title and its link together
+    for (const text of ['https://example.org/council-tax', 'Council tax https://example.org/council-tax', 'Council  tax\nhttps://example.org/council-tax']) assert.equal(sharedWords({ title: 'Council tax', text }), 'https://example.org/council-tax');
+    // with anything more it is all handed over, however short: a letter lost its words to the address at its foot (24 Dec 2026)
+    for (const text of ['Worth a read: https://example.org/council-tax. Honest', 'Mr Hill: fracture clinic, Tue 4 Feb, 9:30am. To change it go to https://example.org/x1', 'Dear Mr Hill,\nYour operation is on 4 February.\nOur privacy notice is at https://example.org/privacy.', 'Two of them: https://example.org/a https://example.org/b']) assert.equal(sharedWords({ title: 'Council tax', text }), text);
+    assert.equal(sharedWords({ text: 'Your operation is on 4 February.', url: 'https://example.org/privacy' }), 'Your operation is on 4 February.\nhttps://example.org/privacy', 'a link given beside a message');
+    // Wikipedia's own bracket is the link's
+    const planet = 'https://en.wikipedia.org/wiki/Mercury_(planet)';
+    for (const shared of [{ url: planet }, { text: planet }, { title: 'Mercury', text: `Mercury ${planet}` }]) assert.equal(sharedWords(shared), planet);
     assert.equal(sharedWords({ title: 'A note', text: '  why is the sky blue  ' }), 'why is the sky blue');
     assert.equal(sharedWords({ title: 'How a mortgage works' }), 'How a mortgage works');
     assert.equal(sharedWords({}), '');
