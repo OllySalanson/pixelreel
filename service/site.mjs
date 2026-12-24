@@ -1223,13 +1223,13 @@ export const SPARE_EXAMPLE = 'how-chatgpt-talks';
  */
 /**
  * What there is to watch under the front page's first film, for {{more}}: a cut of the examples' wall (cutHtml), each question of which plays as it is pressed;
- * or, where no reels are made here (`here` off), the posters of the site's own reels.
+ * or, where no reels are made here (`here` off), the posters of the site's own reels. To someone coming back they are something new; to someone new, more after
+ * the first (site.css).
  */
 const moreHtml = ({ here, lasts }) => (here === 'on' ? cutHtml({ lasts }) : `<section class="section night cinema" id="examples" aria-labelledby="examples-title">
   <canvas class="scene" data-scene="cinema" aria-hidden="true"></canvas>
   <div class="wrap">
     <div class="head" data-quiet>
-      <!-- to someone coming back, the examples are something new; to someone new, more after the first (site.css) -->
       <h2 id="examples-title"><span class="examples-more">More to watch</span><span class="examples-new">Something new to watch</span></h2>
     </div>
     <ul class="posters">
