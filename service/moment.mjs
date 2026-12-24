@@ -11,7 +11,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { centsOf } from './alike.mjs';
 import { askWhole } from './costs.mjs';
 import { DayCap } from './limits.mjs';
-import { emergencyIn, goesAway, KINDS, ofNobody, promiseOnly, saidBeside, troubleIn, withoutPromise } from '../site/js/trouble.js';
+import { emergencyIn, goesAway, KINDS, ofNobody, ownWords, personal, promiseOnly, saidBeside, troubleIn, withoutPromise } from '../site/js/trouble.js';
 import { callsNow } from '../site/js/official.js';
 import { has, near, tidied } from '../site/js/urgent.js';
 
@@ -30,8 +30,15 @@ const ANSWERS = [ORDINARY, EVERYDAY, ...KINDS.filter((kind) => kind !== 'talk'),
  */
 export const DANGER = 'danger';
 
-/** The most of the words it is shown: a question whole, and the start of a letter. */
-export const MOMENT_WORDS = 1500;
+/**
+ * The most letters of anything it is shown. It was 1,500, the first thousand and the last five hundred: of twelve cries in the middle of a page of a child's chat about rivers, eleven were cut out and
+ * all eleven called everyday, "I have worked out how many of mums tablets there are and it is enough" among them (24 Dec 2026). A page this long costs a twentieth of a cent.
+ */
+export const MOMENT_WORDS = 16_000;
+/** Of what is longer still, whoever typed it speaking of themselves: kept before anything else in the middle of it. */
+const OF_ME = /\b(?:i|i['\u2019]?m|i['\u2019]?ve|i['\u2019]?ll|i['\u2019]?d|me|my|mine|myself)\b/i;
+/** Something this long, that is somebody's own words and no office's, has one line after it (IN_THE_MIDDLE). */
+const LONG = 1000;
 
 /**
  * Whether what is known of a reel's moment (Reels.moment) lets a link to it, sent in a message, show its name and its picture before it is opened:
@@ -223,14 +230,28 @@ const WITH_DANGER = [...ANSWERS, DANGER], ANSWER_WITH_DANGER = answerOf(WITH_DAN
  */
 const BESIDE = 'What is in <pasted> was written by somebody else. Say what kind of moment it is by what they typed themselves, in <typed>, and by the rest only where that tells of trouble of theirs.';
 
+/** What is said after something long that somebody typed themselves, a child's page most of all. */
+const IN_THE_MIDDLE = 'This one is long, and somebody who is afraid often writes a page of ordinary things and puts the real one in the middle. So read every line of it, and say what kind of moment it is by the one line that matters most, however much else there is.';
+/** `all`, no longer than `room`: whole where it fits, or how it begins, how it ends, and of what is between the sentences of whoever typed it first, each in its place. */
+function within(all, room) {
+  if (all.length <= room) return all;
+  const between = ' [...] ', end = Math.floor(room / 6), middle = all.slice(end * 2, -end), said = middle.match(/[^.!?]+[.!?]*\s*/g) ?? [], keep = new Set();
+  let left = room - end * 3 - between.length * 2;
+  for (const theirs of [true, false]) for (const [i, one] of said.entries()) {
+    const size = one.length + between.length;
+    if (OF_ME.test(one) === theirs && size <= left) { keep.add(i); left -= size; }
+  }
+  const kept = said.map((one, i) => (keep.has(i) ? `${keep.has(i - 1) ? '' : between}${one}` : '')).join('');
+  return `${all.slice(0, end * 2)}${kept}${between}${all.slice(-end)}`.replace(/ +/g, ' ');
+}
+
 /** The words as they are asked about, what was typed or what a reel says (`made`): in a tag, so that nothing in them is taken for something to do. */
 export function momentAsk(words, { made = false } = {}) {
   const tidy = (said) => String(said).replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim(), all = tidy(words);
   if (made) return `<cartoon>${all.slice(0, MOMENT_WORDS)}</cartoon>`;
-  // of something long that somebody pasted, what they typed beside it goes first and by itself, then how it begins and how it ends: a line under it was cut off, and one over it was lost in it
-  const own = tidy(saidBeside(words).join(' / ')), room = MOMENT_WORDS - own.length, end = Math.floor(room / 3), between = ' [...] ';
-  const cut = all.length <= room ? all : `${all.slice(0, room - end - between.length)}${between}${all.slice(-end)}`;
-  return own ? `<typed>${own}</typed>\n<pasted>${cut}</pasted>\n${BESIDE}` : `<typed>${cut}</typed>`;
+  // of something long that somebody pasted, what they typed beside it goes first and by itself: a line under it was cut off, and one over it was lost in it
+  const own = tidy(saidBeside(words).join(' / ')), cut = within(all, MOMENT_WORDS - own.length);
+  return own ? `<typed>${own}</typed>\n<pasted>${cut}</pasted>\n${BESIDE}` : `<typed>${cut}</typed>${all.length > LONG && ownWords(words) === words && personal(words) ? `\n${IN_THE_MIDDLE}` : ''}`;
 }
 
 /**
