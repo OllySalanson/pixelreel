@@ -632,7 +632,7 @@ describe('the till, as a visitor pays at it', () => {
       const { pay } = await jo.plans();
       assert.equal(quiet(thanksSays(pay).next), `It is £1 a month. Your 3 last until ${next}.`);
       assert.deepEqual(thanksSays(pay).days.map((day) => quiet(day.on)), ['Today', next], 'the same two leaves as before they paid');
-      assert.equal(paySays(pay, { now }), `Small: 3 more on ${next}, for £1.`);
+      assert.equal(paySays(pay, { now }), `Small, £1 a month. 3 more on ${next}.`);
       assert.ok(last().includes(`The next £1 is on ${next}.`) && last().includes(`Reply to this email by ${back} and`), last());
       for (let i = 0; i < 3; i++) { assert.equal((await jo.make()).status, 200); await written(); }
       await settled();
@@ -653,7 +653,7 @@ describe('the till, as a visitor pays at it', () => {
     assert.match(mails.at(-1).text, /The next £1 is on 28\u00a0February\./, 'the day it is in the UK, with nothing to say where they are');
     const seen = (zone) => jo.get('/account/plans', { 'x-reel-zone': zone }).then((res) => res.json());
     assert.equal((await seen('Nowhere/At_All')).pay.zone, undefined);
-    assert.equal(paySays((await seen('America/Los_Angeles')).pay, { now }), 'Small: 3 more on 27 February, for £1.');
+    assert.equal(paySays((await seen('America/Los_Angeles')).pay, { now }), 'Small, £1 a month. 3 more on 27 February.');
     assert.equal((await seen('Asia/Tokyo')).pay.zone, 'America/Los_Angeles', 'and never another after it');
     now = Date.parse('2027-02-28T02:30:30Z');
     await stripe.monthEnds(sub); await stripe.monthPaid(sub); await settled();
@@ -1090,12 +1090,12 @@ describe('the till\'s words', () => {
 
   it('say kindly how it stands', () => {
     const pay = { name: 'Small', price: '£1', reels: 3, until: at + DAY, left: 1 };
-    assert.equal(paySays({ ...pay, state: 'on' }, when), 'Small: 3 more on 1 February, for £1.');
+    assert.equal(paySays({ ...pay, state: 'on' }, when), 'Small, £1 a month. 3 more on 1 February.');
     assert.equal(paySays({ ...pay, state: 'ends' }, when), 'You have stopped. No more will be taken. What you paid for lasts until 1 February.');
     assert.equal(paySays({ ...pay, state: 'ends', refund: at + 2 * DAY, seller: 'help@example.org' }, when), 'You have stopped. No more will be taken. What you paid for lasts until 1 February. Want your money back? Email help@example.org by 2 February.', 'said as they stop in the first days, not only as they pay');
     assert.equal(paySays({ ...pay, state: 'late' }, when), 'We could not take this month\'s £1. Change your card, or you go back to free. You can still make 1 new reel, for a few days.');
     assert.equal(paySays({ ...pay, state: 'late', left: 0 }, when), 'We could not take this month\'s £1. Change your card, or you go back to free.');
-    assert.equal(paySays({ ...pay, state: 'on', until: at - 1 }, when), 'Small: £1 a month. This month\'s payment is on its way.');
+    assert.equal(paySays({ ...pay, state: 'on', until: at - 1 }, when), 'Small, £1 a month. This month\'s payment is on its way.');
     assert.equal(paySays(null), '');
   });
 });
