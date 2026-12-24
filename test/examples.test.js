@@ -168,8 +168,9 @@ describe('the examples page', () => {
 });
 
 describe('a question on the wall', () => {
-  /** A wall with one question on it, and what is heard and kept. */
-  function stand(run, { still = false, saveData = false } = {}) {
+  const settled = () => new Promise((go) => { setImmediate(go); });
+  /** A wall with one question on it, and what is heard and kept, where no film ever comes. */
+  async function stand(run, { still = false, saveData = false } = {}) {
     const heard = {}, kept = new Map(), frames = [], canvas = { getContext: () => ({}), isConnected: false, remove() { canvas.isConnected = false; } };
     const one = { dataset: { asked: 'Why does popcorn pop?', still: 'why-does-popcorn-pop', film: '0' }, matches: () => true, closest: (what) => (what === '.asked-one' ? one : null), querySelector: () => ({ after: () => { canvas.isConnected = true; } }) };
     const watched = [];
@@ -186,14 +187,15 @@ describe('a question on the wall', () => {
     set('matchMedia', () => ({ matches: false, addEventListener() {} }));
     try {
       startWall({ addEventListener: (type, fn) => { heard[type] = fn; }, querySelectorAll: () => [one] });
-      return run({ heard, one, fetched, frames, watched });
+      await run({ heard, one, fetched, frames, watched });
+      await settled();
     } finally {
       for (const [name, had] of was) { if (had) Object.defineProperty(globalThis, name, had); else delete globalThis[name]; }
     }
   }
 
-  it('is kept for the box as it is pressed, which plays its reel', () => {
-    stand(({ heard, one }) => {
+  it('is kept for the box as it is pressed, which plays its reel', async () => {
+    await stand(({ heard, one }) => {
       for (const held of [{ ctrlKey: true }, { metaKey: true }, { shiftKey: true }, { altKey: true }, { button: 1 }]) heard.click({ target: one, ...held });
       assert.equal(globalThis.sessionStorage.getItem('pixelreel-asked:wall') ?? null, null, 'opened in a tab of its own, this one asks for nothing');
       heard.click({ target: one });
@@ -201,8 +203,8 @@ describe('a question on the wall', () => {
     });
   });
 
-  it('is played once by itself as it comes to the middle of the screen, where nobody can point, and never where movement or data is to be kept down', () => {
-    stand(({ one, fetched, frames, watched: [watch] }) => {
+  it('is played once by itself as it comes to the middle of the screen, where nobody can point, and never where movement or data is to be kept down', async () => {
+    await stand(({ one, fetched, frames, watched: [watch] }) => {
       assert.equal(watch.target, one);
       watch.fn([{ target: one, isIntersecting: false }]);
       assert.deepEqual([fetched, frames.length], [[], 0], 'nothing until it is there');
@@ -211,18 +213,31 @@ describe('a question on the wall', () => {
       watch.fn([{ target: one, isIntersecting: true }]);
       assert.equal(frames.length, 1, 'not twice');
     });
-    for (const quiet of [{ still: true }, { saveData: true }]) stand(({ watched }) => assert.equal(watched.length, 0), quiet);
+    for (const quiet of [{ still: true }, { saveData: true }]) await stand(({ watched }) => assert.equal(watched.length, 0), quiet);
   });
 
-  it('asks for the films only once one is pointed at with a mouse, never for a finger, nor for whoever wants less movement', () => {
-    stand(({ heard, one, fetched }) => {
+  // the wall drew nothing sixty times a second for as long as the page was open, and no other film on it ever played (24 Dec 2026)
+  it('is let go where its film does not come, so that the next plays, and is asked for again when it is next there', async () => {
+    await stand(async ({ one, fetched, frames, watched: [watch] }) => {
+      watch.fn([{ target: one, isIntersecting: true }]);
+      assert.equal(frames.length, 1);
+      await settled();
+      assert.equal(frames.length, 0, 'nothing is waited for any more');
+      watch.fn([{ target: one, isIntersecting: false }]);
+      watch.fn([{ target: one, isIntersecting: true }]);
+      assert.deepEqual([fetched.length, frames.length], [2, 1], 'and the internet may be back by then');
+    });
+  });
+
+  it('asks for the films only once one is pointed at with a mouse, never for a finger, nor for whoever wants less movement', async () => {
+    await stand(({ heard, one, fetched }) => {
       assert.deepEqual(fetched, [], 'nothing on the way in');
       heard.pointerover({ target: one, pointerType: 'touch' });
       assert.deepEqual(fetched, []);
       heard.pointerover({ target: one, pointerType: 'mouse' });
       assert.ok(fetched.length > 0);
     });
-    stand(({ heard, one, fetched }) => {
+    await stand(({ heard, one, fetched }) => {
       heard.pointerover({ target: one, pointerType: 'mouse' });
       assert.deepEqual(fetched, []);
     }, { still: true });
