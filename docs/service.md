@@ -2846,6 +2846,12 @@ watched their reel, made an account, paid), with the step most stop at marked; a
   week is not over, and "Not known" where it began before this was counted. And how many reels each made in 30 days, free and paying. An account keeps the last day it made a reel
   of each kind, and which of those two weeks it made one in (`Accounts.reeled`), for nothing else. A page whose visitor is not to be counted says so as it asks for a reel (`x-reel-count`,
   `placeHeaders`): their account then keeps that alone, and is in none of these.
+- **How long do people wait for a reel?** From pressing Make it until it can be played, for whoever waited with the page in front of them: the middle wait and the slowest tenth, on a phone (or
+  tablet) and on a computer. A device keeps when it asked (`asked`) until the reel comes, then tells the seconds and nothing else. One ready already, and one whose page was left for
+  another meanwhile, are not in it: a phone put away stops the page, and the wait is then not the reel's. Counted in `pages/<day>`, to the second for a minute, then to five (`waitOf`).
+- **What broke:** each line of the site's own scripts that threw an error on somebody's page, with the page it was on, told once a day by each device (`brokeAt`, `site/js/came.js`): a script's name and a line,
+  never what the error said, which may have a visitor's words in it. `boot.js` keeps what goes wrong before `came.js` has come. A browser's own extensions, and the internet going, are left out, and a script that never came at
+  all is not known of here. At most 60 different ones a day are counted (`WRONG_DAY`), as anybody can write one. A line is that of the scripts as they were served that day.
 - **Is the money lasting?** Of all that was ever counted: how many pay now, and what each payer has paid so far, in how many payments; then the last six months there is anything of,
   with the money in, who was new, who stopped (one who closed their account while they paid is one; one who started again is taken off) and whose card did not pay (`lasting`).
   Under it, why: once somebody has stopped, and only then, the account page asks one question with five answers to press (`WHY`, `#till-why`). Nothing waits on it, it is there only

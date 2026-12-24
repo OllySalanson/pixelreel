@@ -1,7 +1,7 @@
 // The site's own count of people, for its owner's page (service/numbers.mjs, /owner): how many came, pressed Make it, and watched what
 // they made; whether a reel somebody sends brings anybody: how many are sent, who opens one, and what those who were never here
 // before do then; how far into a reel people watch, and whether it is sent or made again, by what it is about, how long it is and who
-// reads it, never which reel; how far people get in the shop; and what they do once their free reels are used up. On only where the
+// reads it, never which reel; how long whoever asked for one waited, and where in our own scripts a page went wrong; how far people get in the shop; and what they do once their free reels are used up. On only where the
 // service has an owner to tell (<html data-came>). A device keeps the last day it did each thing, and tells the service only how many
 // days ago that was, so nobody is counted twice and nothing says who anybody is. Nobody who asks not to be
 // tracked is counted, nor who chose Off in Easier reading (count.js), nor a browser a program works, nor the owner's own.
@@ -15,6 +15,7 @@
 //
 // Where the law wants somebody asked before a device keeps a thing only for counting (ASK_FIRST, count.js), nothing is kept, so nobody
 // is counted.
+import { deviceName } from './app.js';
 import { ASK_FIRST, count, countedOff, mayCount, onCounted, OURS } from './count.js';
 import { mineStorage, readMine } from './mine.js';
 import { currentPlace } from './place.js';
@@ -22,7 +23,7 @@ import { currentPlace } from './place.js';
 /**
  * Where a device keeps the last day it did each thing, by its name (STEPS and ONCE, service/numbers.mjs), such as { opened, came, pressed }; `first`, where whoever
  * has it first came from: { from, sent }, `sent` where that was a reel somebody sent them; `sent`, the reels sent from it, by their ids; `seen`, the reels
- * played on it, each [id, how much of WATCHED has been told of it]; `again`, those made again; and `links`, the names of the links they came by, the last of them last.
+ * played on it, each [id, how much of WATCHED has been told of it]; `again`, those made again; `asked`, when a reel was last asked for, until it comes; `broke`, what went wrong on its last day of any: [day, [what...]]; and `links`, the names of the links they came by, the last of them last.
  */
 export const CAME = 'pixelreel-came';
 
@@ -32,6 +33,10 @@ const MOST = 30;
 const STAYED_MS = 10_000;
 /** The most reels sent that a device remembers, the latest: one older, sent again, is counted again. So it is of those played, and made again. */
 const SENT_MOST = 200;
+/** The longest wait for a reel that is told, in seconds: past it something else was going on. */
+const WAITED_MOST = 3600;
+/** And the most things that went wrong, in a day. */
+const BROKE_MOST = 10;
 /** And the most names of links. */
 const LINKS_MOST = 30;
 
@@ -85,6 +90,16 @@ export function linkFor(name, origin) {
   const at = (given) => `${origin}/?${new URLSearchParams(given)}`, link = linkOf(at({ utm_campaign: name })), from = SITES.find(([site]) => link?.split('_').includes(site))?.[0];
   return link && { link, href: at({ ...(from ? { utm_source: from } : {}), utm_campaign: link }) };
 }
+
+/** Where something went wrong in a script of ours, by what its browser says of it (an 'error' or 'unhandledrejection' event), as it is told: "notes_1229", the script and its line. Null for anything not ours, as a browser's own extensions break on every page, or where the internet was what went. */
+export function brokeAt({ filename = '', lineno = 0, reason, error } = {}) {
+  if (reason instanceof TypeError && /fetch|network|load failed/i.test(reason.message)) return null;
+  const [, script, line] = /\/v\/[^/\s]+\/(?:site\/js|src)\/([a-z0-9-]{1,30})\.js:(\d{1,5})/.exec(`${filename}:${lineno} ${(reason ?? error)?.stack ?? ''}`) ?? [];
+  return script ? `${script.replaceAll('-', '_')}_${line}` : null;
+}
+
+/** The page at `path`, in a word: the front page, a reel's, or its own address. */
+const pageOf = (path) => (path === '/' ? 'front' : /^\/r\//.test(path) ? 'reel' : path.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 24) || 'front');
 
 /** The name of the link a page was opened by, as it is counted: its utm_campaign in small letters and numbers, "Reddit post, 28 December" as "reddit_post_28_december"; or null. */
 export function linkOf(href) {
@@ -142,6 +157,9 @@ export function startCame({ storage = mineStorage(), now = () => Date.now(), lin
     if (facts) send({ step: 'reel', did: ['sent'], ...facts });
   };
   let facts = null;   // of this page's reel, once it is here
+  let away = document.visibilityState === 'hidden';   // whether the page was ever left for another, as a phone put away stops it, and its wait is then not the reel's
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') away = true; });
+  const on = deviceName(navigator) === 'computer' ? 'computer' : 'phone';
   /** Reel `id` was watched as far as `far` (WATCHED): whatever of it their device has not told of yet. */
   const watching = (id, far, about) => {
     const kept = read(storage), seen = Array.isArray(kept.seen) ? kept.seen : [], told = seen.find(([one]) => one === id)?.[1] ?? 0, did = WATCHED.slice(told, WATCHED.indexOf(far) + 1);
@@ -151,6 +169,18 @@ export function startCame({ storage = mineStorage(), now = () => Date.now(), lin
   const madeAgain = () => {
     const kept = read(storage), again = Array.isArray(kept.again) ? kept.again : [];
     if (reel && facts && !again.includes(reel) && !quiet()) say({ ...kept, again: [...again, reel].slice(-SENT_MOST) }, { step: 'reel', did: ['again'], ...facts });
+  };
+  /** The reel somebody asked for can be played: how long they waited for it, where they had the page in front of them all along. */
+  const waited = () => {
+    const { asked, ...kept } = read(storage), secs = Math.round((now() - asked) / 1000);
+    if (!asked) return;
+    if (away || quiet() || !(secs >= 0 && secs <= WAITED_MOST)) write(storage, kept);
+    else say(kept, { step: 'waited', on, secs });
+  };
+  /** Something of ours went wrong on this page: told once a day for each line of a script, and at most BROKE_MOST of them. */
+  const broke = (event) => {
+    const what = brokeAt(event), kept = read(storage), today = dayAt(now()), all = kept.broke?.[0] === today ? kept.broke[1] : [], here = `${pageOf(location.pathname)}__${what}`;
+    if (what && !all.includes(here) && all.length < BROKE_MOST && !quiet()) say({ ...kept, broke: [today, [...all, here]] }, { step: 'broke', on, what: here });
   };
   /** Tells of `step` the first time only, and only of whoever `is(kept)`, by what their device keeps. */
   const once = (step, is) => {
@@ -194,11 +224,15 @@ export function startCame({ storage = mineStorage(), now = () => Date.now(), lin
   document.addEventListener('visibilitychange', look);
   look();
   did('opened');
+  // what has gone wrong already (boot.js), then whatever does
+  const already = globalThis.pixelreelBroke;
+  globalThis.pixelreelBroke = { push: broke };
+  for (const event of Array.isArray(already) ? already : []) broke(event);
 
   // what they press and watch, as the rest of the page says it (count, count.js) and the player does
   onCounted((name, params) => {
-    if (name === 'make_step' && params.step === 'make_pressed') { did('came'); did('pressed'); }
-    if (name === 'reel_here') facts = factsOf(params);
+    if (name === 'make_step' && params.step === 'make_pressed') { did('came'); did('pressed'); if (!quiet()) write(storage, { ...read(storage), asked: now() }); }
+    if (name === 'reel_here') { facts = factsOf(params); if (params.waited && reel && madeHere(reel)) waited(); }
     if (name === 'reel_shared' && SENDS.includes(params.method)) sentOne();
     if (name === 'make_step' && params.step === 'reel_begun' && reel && madeHere(reel)) madeAgain();
     if (name === 'reel_made') once('made', ({ first }) => first?.sent);   // whom a reel brought

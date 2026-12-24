@@ -87,6 +87,16 @@ export const numbersHtml = () => `<p class="account-says" id="numbers-lost" role
       <p class="owner-answer" id="used-says"></p>
       <ol id="owner-used"></ol>
     </section>
+    <section class="you-card" aria-labelledby="owner-waits-title">
+      <h2 id="owner-waits-title">How long do people wait for a reel?</h2>
+      <p class="owner-answer" id="waits-says"></p>
+      ${tableHtml('owner-waits', ['On', 'Reels', 'Middle wait', 'Slowest tenth'])}
+      <p class="you-small">From pressing Make it until it can be played. Reels that were ready already are left out, and people who left the page while they waited. A dash means too few people to say yet.</p>
+      <h3 id="owner-wrong-title">What broke</h3>
+      <p class="owner-answer" id="wrong-says"></p>
+      ${tableHtml('owner-wrong', ['Where', 'Phone', 'Computer'])}
+      <p class="you-small">How many people met it, each once a day.</p>
+    </section>
     <section class="you-card" aria-labelledby="owner-weeks-title">
       <h2 id="owner-weeks-title">Do they come back?</h2>
       <p class="owner-answer" id="weeks-says"></p>

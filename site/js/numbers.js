@@ -43,6 +43,19 @@ export function shopSays({ prices, paid, unpaid }) {
   return `${people(prices)} looked at the prices. ${paid ? manySays(paid) : 'Nobody'} paid.${unpaid ? ` ${manySays(unpaid)} went to pay and came back without.` : ''}`;
 }
 
+/** Seconds, as somebody says them: "14 seconds", "1 minute 20", and "over 5 minutes" for the longest that is counted. */
+export function secondsSays(secs) {
+  const minutes = Math.floor(secs / 60), rest = secs % 60;
+  return secs > 300 ? 'over 5 minutes' : minutes ? `${minutes} ${minutes === 1 ? 'minute' : 'minutes'}${rest ? ` ${rest}` : ''}` : `${secs} ${secs === 1 ? 'second' : 'seconds'}`;
+}
+
+/** How long people waited for a reel, in a line. `all` is Numbers.show's `waits.all`. */
+export function waitsSays({ many, middle, slow, longest }) {
+  if (!many) return 'Nobody has waited for a reel yet.';
+  if (many < ENOUGH) return many === 1 ? `1 person waited, ${secondsSays(longest)}.` : `${manySays(many)} waits. The middle one was ${secondsSays(middle)}, the longest ${secondsSays(longest)}.`;
+  return `Half waited ${secondsSays(middle)} or less. The slowest tenth waited ${secondsSays(slow)}${slow > 300 ? '' : ' or longer'}.`;
+}
+
 /** Whether reels are watched to the end, in a line. `all` is Numbers.show's `reeled.all`. */
 export function watchedSays({ played, ended, sent, again }) {
   if (!played) return 'Nobody has played a reel yet.';
@@ -168,6 +181,10 @@ export function startNumbers({ ask = () => fetch('/owner/numbers', { cache: 'no-
     $('ways-says').textContent = waysSays(range.ways);
     brought('owner-ways', range.ways);
     brought('owner-links', range.links);
+    $('waits-says').textContent = waitsSays(range.waits.all);
+    table('owner-waits', [['Phone or tablet', range.waits.phone], ['Computer', range.waits.computer]].filter(([, one]) => one.many).map(([name, one]) => [name, one.many, secondsSays(one.middle), one.many < ENOUGH ? '-' : secondsSays(one.slow)]));
+    $('wrong-says').textContent = range.wrong.length ? '' : 'Nothing, that we know of.';
+    table('owner-wrong', range.wrong.map(({ name, phone, computer }) => [name, phone, computer]));
     const { shop, used } = range;
     $('shop-says').textContent = shopSays(shop);
     way('owner-shop', wayOf({ 'Saw the prices': shop.prices, 'Chose a plan': shop.plan, 'Went to pay': shop.stripe, Paid: shop.paid }));
