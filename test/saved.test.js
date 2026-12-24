@@ -763,6 +763,26 @@ describe('the things to try, kept ready', () => {
     assert.deepEqual(told, ['danger', 'danger', 'ordinary', null, 'child', 'ordinary', 'child', 'child'], 'and a promise that nobody will be left out is nobody\'s cry only where he has said that it is ordinary');
   });
 
+  it('is asked again of what was typed where only what the reel says is known, and then the list has its name', async () => {
+    // a question typed while Claude was down was "Your reel" for good, so nobody could tell which was which (24 Dec 2026)
+    let clock = Date.UTC(2026, 11, 24, 12), away = true, asked = 0;
+    const { reels, server } = service('half', { general: () => false, momentOf: async (words, { made = false } = {}) => { asked++; return away && !made ? null : 'ordinary'; } }), local = await listening(server);
+    reels.now = () => clock;
+    const { id, key } = await (await tryWith(local, { notes: ['how do trams work'] })).json();
+    const play = async (later) => { clock += later; const { unsaid, listed } = await (await fetch(`${local}/r/${id}/play.json`, { headers: { 'x-reel-key': key } })).json(); await reels.judged.get(id); return { unsaid, listed }; };
+    await server.written();
+    await reels.idle();
+    await reels.judge(id, 'made', 'Trams run on rails.');
+    assert.deepEqual(await play(0), { unsaid: true, listed: undefined });
+    const first = asked;
+    assert.deepEqual([await play(1000), asked - first], [{ unsaid: true, listed: undefined }, 0], 'not at every look');
+    away = false;
+    await play(60_000);
+    assert.deepEqual([await play(0), asked - first], [{ unsaid: undefined, listed: true }, 1], 'and of nothing that is known');
+    await play(600_000);
+    assert.equal(asked - first, 1);
+  });
+
   it('is asked of Claude again as its page asks, for as long as Claude is away, after twice as long each time, and never again once it is said', async () => {
     let clock = Date.UTC(2026, 11, 24, 12), asked = 0, away = true;
     const { reels, server } = service('away', { general: () => false, momentOf: async () => { asked++; return away ? null : 'died'; } }), local = await listening(server);
