@@ -207,6 +207,20 @@ export const ASK_TYPED = ASK_MOMENT.replace('\n- child:', `
 - child:`).replace('Or a child they are worried about.', 'Or a child they are worried about, for one of those. A child who is only ill, or hurt by accident, is danger or a worry.');
 
 /**
+ * And of a line that tells and does not ask (`talk`, trouble.js), over which who to ring stands till this says otherwise: whether somebody afraid could have typed it. Asked only for its kind it called "i told the
+ * doctor im fine because he was sat next to me" everyday, twice (24 Dec 2026). One question, so it takes no longer; and only a clear no takes the numbers from over the reel.
+ */
+export const ASK_TOLD = `${ASK_TYPED}
+
+What you are given now tells something and asks nothing. So say \`afraid\` too, true or false: whether somebody who is hurt by a person or afraid of one, or a child told to keep quiet, could have typed exactly these words and left out why. They seldom say that anything is wrong. They say one small thing that happened, and it is odd, or odd to tell a website. Say true where:
+- what somebody else said, wants, or thinks, or that they were there, is the reason for what was done, said, worn, hidden or not said
+- somebody goes along with something, puts up with it, makes excuses for it, or tells others that all is well
+- somebody is alone with somebody, kept back, kept in, fetched, woken, given things, or asked not to say
+- a child would say it of a grown-up, and you would want to ask what they meant
+- you would not be surprised to hear it on a helpline.
+Say false only where it is plainly somebody's own ordinary news: a score, a job, a birthday, a meal, a trip, a pet, a car, a cold, homework, the telly, what somebody is learning, buying, building or good at.`;
+
+/**
  * What it is told of the film of something given, a photographed letter most of all: the same, and that it may tell of a DANGER: in words of its own, as each was measured.
  * Of 34 films of a danger it heard 29, and the plain words (filmDanger) most of the rest, so either's yes counts
  * (Reels.judge); of 16 homes that were not safe because of somebody it took none for one, and of 30 ordinary letters about gas and the like three (24 Dec 2026). Named in the last paragraph too, it took six of those homes.
@@ -215,6 +229,7 @@ export const ASK_FILM = ASK_MOMENT.replace('\n- worry:', `
 - ${DANGER}: told of a danger to them here and now, from a thing or a place and not from a person: a gas leak, fumes, a fire, a flood, water or a wire that is not safe, a building, a car or a thing at home they must leave, keep off or stop using. Not a check, least of all one that passed, a bill, a recall of something they do not have, or what to do if it ever happens. Where somebody is what makes a home not safe, it is one of those above.
 - worry:`);
 const WITH_DANGER = [...ANSWERS, DANGER], ANSWER_WITH_DANGER = answerOf(WITH_DANGER);
+const ANSWER_TOLD = { ...ANSWER_WITH_DANGER, properties: { ...ANSWER_WITH_DANGER.properties, afraid: { type: 'boolean' } }, required: ['moment', 'afraid'] };
 
 /**
  * What it is told of a line typed beside something longer that somebody pasted (saidBeside), and only then. "We are not safe at the club", under a school's letter, was everyday to it.
@@ -240,20 +255,21 @@ export function momentAsk(words, { made = false } = {}) {
 export function createMoment({ client = new Anthropic({ timeout: 6000, maxRetries: 0 }), model = 'claude-haiku-5-5', perDay = 3000, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} } = {}) {
   const cap = new DayCap({ perDay, counter, now });
   return async function momentOf(words, { made = false, given = false, free = false } = {}) {
-    const system = !made ? ASK_TYPED : given ? ASK_FILM : ASK_MOMENT, all = system !== ASK_MOMENT, answers = all ? WITH_DANGER : ANSWERS;
+    const told = !made && troubleIn(words) === 'talk', system = told ? ASK_TOLD : !made ? ASK_TYPED : given ? ASK_FILM : ASK_MOMENT, all = system !== ASK_MOMENT, answers = all ? WITH_DANGER : ANSWERS;
     if (!String(words ?? '').trim()) return null;
     if (!cap.take()) { log(`moment: not asked: ${perDay} today already`); return null; }
     const began = now();
     try {
       const response = await askWhole(client, {
-        model, max_tokens: 2000, output_config: { effort: 'low', format: { type: 'json_schema', schema: all ? ANSWER_WITH_DANGER : ANSWER } },
+        model, max_tokens: 2000, output_config: { effort: 'low', format: { type: 'json_schema', schema: told ? ANSWER_TOLD : all ? ANSWER_WITH_DANGER : ANSWER } },
         system, messages: [{ role: 'user', content: momentAsk(words, { made }) }]
       }, (unanswered) => spend(unanswered, { free }));
       const cents = centsOf(response.usage, model);
       spend(cents, { free });
-      let said = null;
-      if (response.stop_reason === 'end_turn') try { said = JSON.parse(response.content.filter((block) => block.type === 'text').map((block) => block.text).join('')).moment; } catch { /* no answer: quiet */ }
+      let said = null, afraid = true;
+      if (response.stop_reason === 'end_turn') try { ({ moment: said, afraid = true } = JSON.parse(response.content.filter((block) => block.type === 'text').map((block) => block.text).join(''))); } catch { /* no answer: quiet */ }
       said = MEANT[said] ?? said;
+      if (told && isFine(said) && afraid !== false) said = 'unsure';
       log(`moment: ${answers.includes(said) ? 'answered' : 'no answer'} in ${now() - began} ms, ${cents} cents`);   // never which: beside its reel's id that would say what somebody told us
       return answers.includes(said) ? said : null;
     } catch (err) {
