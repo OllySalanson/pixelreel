@@ -310,6 +310,12 @@ export const RELOAD_SAYS = 'Pixel Reel has changed since this page was opened. R
 /** True for words that are a web address and nothing else. */
 export const isLink = (words) => /^(https?:\/\/|www\.)\S+$/i.test(words.trim());
 
+/** The most letters a link may be, given beside a reel: one out of a shop's or a newsletter's email has its tracking on the end, and stands in the box as one short line. */
+export const LINK_MAX = 2000;
+
+/** Whether `note` is no longer than one beside a reel may be: NOTE_MAX letters, or LINK_MAX for a link alone, which "600 letters at most" was said of with nothing there to shorten (24 Dec 2026). */
+export const noteFits = (note) => note.length <= NOTE_MAX || (note.length <= LINK_MAX && isLink(note));
+
 /** The most a headline may run to, for a link copied with its headline to be taken as the link alone. */
 export const TITLE_MAX = 200;
 

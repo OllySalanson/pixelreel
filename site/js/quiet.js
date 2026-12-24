@@ -70,6 +70,12 @@ export class Moment {
   /** Whether one small line under the reel leads to who to ring: under any but one of the site's own questions, and under one of those too that may mean whoever asked, or somebody at home. */
   get lined() { return Boolean(this.said) && !this.urgent && (personal(this.said) || ((Boolean(this.heard) || this.waited) && !this.playful)); }
 
+  /**
+   * Whether its end may say the name: "That is your pixel reel.", so whoever asked can tell somebody else what it was; 19 of 48 readers could, where none
+   * could before (24 Dec 2026). Only of a question known to be ordinary, never of a letter, and never where the page said who to ring.
+   */
+  get named() { return this.playful ? !this.trouble && !this.urgent : this.given === '' && FINE.includes(this.heard) && !this.trouble && !this.urgent; }
+
   mark() { return [this.trouble, this.also, this.playful, this.heard, this.given].join(); }
 }
 

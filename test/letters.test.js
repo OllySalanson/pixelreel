@@ -125,6 +125,24 @@ describe('who is sent which', () => {
     assert.equal(sent.length, 1);
   });
 
+  // 24 Dec 2026: "We only email an address we have checked", said their account to somebody whose unchecked address had just been written to, and it may be a stranger's
+  it('is no welcome to an address a company only said was theirs, until they have proved it, and then one', async () => {
+    const joined = [], jo = { company: 'facebook', sub: '77', email: 'jo@example.org', checked: false };
+    post.tells = { joined: (one) => joined.push(one.id), mailed() {} };
+    const { account } = await accounts.signInBy(jo);
+    assert.deepEqual([account.new, account.unchecked, await post.welcome(account), sent.length], [true, true, false, 0]);
+    assert.equal(joined.length, 1, 'though they have joined');
+    const proved = await accounts.prove(account.id, emailOf('jo@example.org'), 'facebook');
+    assert.ok(await post.welcome(proved));
+    assert.deepEqual([sent.map(({ to }) => to), joined.length], [['jo@example.org'], 1], 'and they join once');
+    assert.equal(await post.welcome((await accounts.signInBy(jo)).account), false, 'nor the next time');
+    // proved to be the address of somebody who had an account already, who was told as they joined
+    const { account: other } = await accounts.signInBy({ ...jo, sub: '78', email: 'sam@example.org' });
+    await enter('sam@example.org');
+    assert.equal(await post.welcome(await accounts.prove(other.id, emailOf('sam@example.org'), 'facebook')), false);
+    assert.equal(sent.length, 1);
+  });
+
   it('is work that the service stays awake for, from the moment it is asked for until it has gone', async () => {
     const work = [], jo = await enter();
     post.during = (what, promise) => { work.push(what); promise.then(() => work.pop()); return promise; };

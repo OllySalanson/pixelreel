@@ -193,10 +193,10 @@ export function forgetMine(storage, id, now = Date.now()) {
  * kept, so whoever made it may still delete it on its own page, or have it on their list (keepAway).
  */
 export const AWAY = 'pixelreel-mine-away';
-const readAway = (storage) => {
+export const readAway = (storage) => {
   try { return JSON.parse(storage.getItem(AWAY) ?? '[]').filter((reel) => isId(reel?.id) && typeof reel.key === 'string' && reel.key).map(({ id, key, made }) => tidyMine({ id, key, made })); } catch { return []; }
 };
-const writeAway = (storage, reels) => { try { storage.setItem(AWAY, JSON.stringify(reels.map(({ id, key, made }) => ({ id, key, made })))); } catch { /* nowhere to keep it: it is on no list either */ } };
+export const writeAway = (storage, reels) => { try { storage.setItem(AWAY, JSON.stringify(reels.map(({ id, key, made }) => ({ id, key, made })))); } catch { /* nowhere to keep it: it is on no list either */ } };
 
 /** Reel `id` as it was made here, with its key, on a list or on none (AWAY), or null for one somebody was sent. */
 export const madeHere = (storage, id) => readMine(storage).find((reel) => reel.id === id && reel.key) ?? readAway(storage).find((reel) => reel.id === id) ?? null;
@@ -324,6 +324,43 @@ export async function deleteMine(storage, reel, { ask = fetch, told = () => {} }
   forgetMine(storage, reel.id);
   writeAway(storage, readAway(storage).filter((one) => one.id !== reel.id));
   return status === 200 ? 'deleted' : 'gone';
+}
+
+/**
+ * The two keys under a reel that is on no list (AWAY), for whoever made it: Keep it puts it in Your reels, and Delete it is rid of it
+ * for good, once they say yes. The only Delete was on a reel's card in Your reels, so whoever was frightened had to keep it there to be
+ * rid of it (24 Dec 2026). `kept` says whether it could be put on the list; `gone` lets go of whatever else this browser has of it; and
+ * `leave` goes from its page, which would only say there is no reel. No stands where Delete it stood, so two quick taps delete nothing.
+ */
+export function startAway(line, { storage, reel, kept, gone, leave, ask = fetch }) {
+  const says = line.querySelector('[role=status]'), [keep, remove] = line.querySelectorAll('button'), was = says.textContent;
+  let sure = false;
+  const put = (words, yes, no) => { says.textContent = words; keep.textContent = yes; remove.textContent = no; };
+  keep.addEventListener('click', async () => {
+    if (!sure) {
+      if (!kept()) { says.textContent = 'This browser cannot keep it.'; return; }
+      says.textContent = 'It is in Your reels now.';
+      keep.hidden = remove.hidden = true;
+      return;
+    }
+    keep.disabled = remove.disabled = true;
+    const how = await deleteMine(storage, reel, { ask });
+    if (how === 'deleted' || how === 'gone') {
+      says.textContent = 'It is gone for good.';
+      keep.hidden = remove.hidden = true;
+      gone();
+      await forgetReel(reel.id).catch(() => { /* no copy is saved here to watch with no internet */ });
+      leave();
+      return;
+    }
+    keep.disabled = remove.disabled = sure = false;
+    put(how === 'failed' ? 'That did not work. It is still here. Try again in a minute.' : `It is still here. ${unreached(globalThis.navigator?.onLine)}`, 'Keep it', 'Delete it');
+  });
+  remove.addEventListener('click', () => {
+    sure = !sure;
+    if (sure) put('Delete it for good?', 'Yes, delete it', 'No');
+    else put(was, 'Keep it', 'Delete it');
+  });
 }
 
 /**

@@ -1,9 +1,15 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fakeContext } from './fake-canvas.js';
 import { GUESSES, guessFor, LABEL_MOST, LEANS } from '../service/guess.mjs';
 import { isOurs } from '../service/next.mjs';
+import { Reels } from '../service/reels.mjs';
+import { createService } from '../service/server.mjs';
+import { DiskStore } from '../service/store.mjs';
 import { askFirst, keptBack, lineUp, saidOf, STAYS, verdict } from '../site/js/guess.js';
 import { showOf } from '../site/js/reels.js';
 import { createKit } from '../src/kit.js';
@@ -160,6 +166,42 @@ describe('a guess before a reel somebody was sent', () => {
     during.player.show.reel.scenes.at(-1).draw(9, createKit(g));
     assert.ok(!g.texts.some(({ str }) => /It was|Not the/.test(str)), 'the line\'s own picture, and nobody found out');
     assert.ok(!during.player.show.before.stands);
+  });
+
+  it('is sent to a page only where the reel was asked for in our own words: the same reel, asked for in anybody\'s own, has none, nor what they typed', async () => {
+    const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-guess-'));
+    const record = async (dir) => {
+      const { scenes } = JSON.parse(readFileSync(join(dir, 'reel.json'), 'utf8'));
+      mkdirSync(join(dir, 'audio'), { recursive: true });
+      scenes.forEach((scene, i) => writeFileSync(join(dir, 'audio', `clip${i}.mp3`), 'ID3'));
+      writeFileSync(join(dir, 'audio', 'manifest.json'), JSON.stringify({ engine: 'pocket', voice: 'peter_yearsley', clips: scenes.map(({ say }, i) => ({ text: say, file: `clip${i}.mp3`, seconds: 6 })) }));
+    };
+    const reels = new Reels({ store: new DiskStore(tmp), record, video: async (dir, out) => writeFile(out, 'an mp4'), picture: async () => Buffer.from('a png'), log: () => {} });
+    const server = createService({ reels, baseUrl: 'https://reels.example', writer: async () => popcorn(), log: () => {} });
+    await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+    const local = `http://127.0.0.1:${server.address().port}`, headers = { 'content-type': 'application/json', origin: 'https://reels.example', 'x-reel-place': 'GB' };
+    // what somebody who was sent it is given: its page, and all that its page asks for, with no key
+    const sent = async (notes) => {
+      const { id } = await (await fetch(`${local}/try`, { method: 'POST', headers, body: JSON.stringify({ notes }) })).json();
+      await server.written();
+      await reels.idle();
+      const [page, play, next] = await Promise.all(['', '/play.json', '/next.json'].map(async (at) => (await fetch(`${local}/r/${id}${at}`)).text()));
+      assert.equal(JSON.parse(play).state, 'ready');
+      return { all: page + play + next, play: JSON.parse(play), next: JSON.parse(next).next };
+    };
+    try {
+      assert.equal((await sent([POPCORN])).play.guess.did, 1);
+      for (const typed of ['Why does popcorn pop? My Doris always asks', 'my Doris has dementia, why does popcorn pop when she cooks', 'why does popcorn pop for Doris', 'Doris popcorn']) {
+        const { all, play, next } = await sent([typed]);
+        assert.equal(play.guess, undefined, typed);
+        assert.equal(play.playful, undefined, 'so no faces, no bow and no film either');
+        assert.deepEqual(next, []);
+        assert.doesNotMatch(all, /Doris|dementia/i, 'nor a word of what was typed');
+      }
+    } finally {
+      server.close(); server.closeAllConnections();
+      rmSync(tmp, { recursive: true, force: true });
+    }
   });
 
   it('is only for whoever was sent the reel, and only before Play', () => {

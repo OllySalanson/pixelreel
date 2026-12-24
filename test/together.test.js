@@ -262,12 +262,19 @@ describe('an account\'s reels on every device', () => {
     assert.deepEqual(readMine(phone).map(({ id: one, key }) => [one, key]), [[id(2), 'key-2'], [id(1), 'key-1']], 'and the phone has both, each with its key');
   });
 
+  it('takes in the reels of a class of thirty at one moment, in two copies of the service', async () => {
+    const db = new MemoryDb(), on = () => new Promise((done) => { setTimeout(done, 1 + Math.random() * 2); }), all = [1, 2].map(() => new AccountReels({ db }));
+    for (const name of ['get', 'create', 'put']) { const does = db[name].bind(db); db[name] = async (...given) => { await on(); const said = await does(...given); await on(); return said; }; }
+    await Promise.all(Array.from({ length: 30 }, (_, i) => all[i % 2].add('sam', { reels: [made(i + 1)], gone: [] })));
+    assert.equal((await all[0].of('sam')).reels.length, 30);
+  });
+
   it('puts two devices\' word together when both write at once', async () => {
-    const db = new MemoryDb(), reels = new AccountReels({ db });
+    const db = new MemoryDb(), reels = new AccountReels({ db }), another = new AccountReels({ db });   // another copy of the service
     await reels.add('sam', { reels: [made(1)], gone: [] });
     const put = db.put.bind(db);
     let once = true;
-    db.put = async (...given) => { if (once) { once = false; await reels.add('sam', { reels: [made(2)], gone: [] }); } return put(...given); };
+    db.put = async (...given) => { if (once) { once = false; await another.add('sam', { reels: [made(2)], gone: [] }); } return put(...given); };
     assert.deepEqual(ids(await reels.add('sam', { reels: [made(3)], gone: [] })), [id(3), id(2), id(1)]);
   });
 });
