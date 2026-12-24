@@ -1179,20 +1179,23 @@ const WATCH_WHILE = ['pension-letter', 'volcano', 'gas-meter', 'blue-sky'];
 
 /** The example the home page has someone new watch first, over the rest ({{player:pension-letter}} in home.html). */
 export const FIRST_EXAMPLE = 'pension-letter';
+/** And the one that has its place among the rest for them, so that no row of posters is left with a hole at its end. */
+export const SPARE_EXAMPLE = 'time-slows-down';
 
 /**
  * Reels as posters, each named by its reel. On the home page they are the examples, and a
  * poster plays its reel over the page; the one someone new is to watch first is marked, and is
- * not among the rest for them (site.css). With `links` each is a link to its reel's own page,
+ * not among the rest for them, nor the one in its place for anybody else (site.css). With `links` each is a link to its reel's own page,
  * eight of them, two rows of four: the reel that explains Pixel Reel, and then those that come after `except` (the page they are on), round
  * and round, so that every reel is on the pages of some others however many there are.
  */
 export function postersHtml({ links = false, except = null } = {}) {
   const ring = [...EXAMPLES, ...HARD], at = ring.findIndex(({ name }) => name === except);
   const others = [EXPLAINER, ...ring.slice(at + 1), ...ring.slice(0, Math.max(at, 0))].filter(({ name }) => name !== except);
-  return (links ? others.slice(0, 8) : EXAMPLES).map(({ name, scene, kind }) => {
+  const only = links ? {} : { [FIRST_EXAMPLE]: ' class="poster-first"', [SPARE_EXAMPLE]: ' class="poster-spare"' };
+  return (links ? others.slice(0, 8) : [...EXAMPLES, HARD.find(({ name }) => name === SPARE_EXAMPLE)]).map(({ name, scene, kind }) => {
     const called = ` aria-label="${escapeHtml(posterName(reelTitle(name), kind, 'About a minute'))}"`;   // shots.js says how long once it knows
-    return `      <li${!links && name === FIRST_EXAMPLE ? ' class="poster-first"' : ''}>
+    return `      <li${only[name] ?? ''}>
         ${links ? `<a class="poster" href="/watch/${name}"${called}>` : `<button class="poster" type="button" data-reel="${name}" data-kicker="Now showing"${called}>`}
           <canvas class="shot" data-reel="${name}" data-scene="${scene}" data-hover width="960" height="540" aria-hidden="true"></canvas>
           <span class="poster-title">${escapeHtml(reelTitle(name))}</span>

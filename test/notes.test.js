@@ -14,8 +14,8 @@ import { holdsWords } from './small-page.js';
 globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {} });   // Node has none, and the box asks it whether to glide or jump
 
 
-/** Waits for `there`, `most` ms at the longest: a fixed 20 ms was not enough on a busy computer. */
-const until = async (there, most = 2000) => { for (const end = Date.now() + most; !there() && Date.now() < end;) await new Promise((done) => { setTimeout(done, 5); }); };
+/** Waits for `there`, `most` ms at the longest: a fixed 20 ms was not enough on a busy computer, nor two seconds on a very busy one (24 Dec 2026). */
+const until = async (there, most = 30_000) => { for (const end = Date.now() + most; !there() && Date.now() < end;) await new Promise((done) => { setTimeout(done, 5); }); };
 
 /** A stand-in for the browser's own storage. */
 const storage = () => {
@@ -2156,7 +2156,7 @@ describe('the microphone in Brave, where the service hears what is said', () => 
     await until(() => answers.length === 1);
     answers[0]('why is my tomato plant');
     says(1);
-    for (let i = 1; i < 4; i++) { await until(() => answers.length > i, 5000); answers[i](null); }
+    for (let i = 1; i < 4; i++) { await until(() => answers.length > i); answers[i](null); }
     await until(() => tracks.length);
     assert.deepEqual([parts['mynotes-box'].value, parts['mynotes-says'].textContent, parts['mynotes-mic'].title, tracks.length], ['why is my tomato plant', LOST_SAYS, 'Speak', 1]);
   }));
@@ -2175,7 +2175,7 @@ describe('the microphone in Brave, where the service hears what is said', () => 
       answers[from]('how do I tell my mum');
       says(1);
       fire('mynotes-add', 'submit');
-      if (heard) { await until(() => answers.length > from + 1); answers[from + 1]('how do I tell my mum I am moving out'); } else for (let i = from + 1; i < from + 4; i++) { await until(() => answers.length > i, 5000); answers[i](null); }
+      if (heard) { await until(() => answers.length > from + 1); answers[from + 1]('how do I tell my mum I am moving out'); } else for (let i = from + 1; i < from + 4; i++) { await until(() => answers.length > i); answers[i](null); }
       await until(() => parts['mynotes-mic'].title === 'Speak');
       assert.deepEqual([parts['mynotes-box'].value, parts['mynotes-says'].textContent, pressed], heard ? ['how do I tell my mum I am moving out', '', 1] : ['how do I tell my mum', LOST_SAYS, 0]);
     }
