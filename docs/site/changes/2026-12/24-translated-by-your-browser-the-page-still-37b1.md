@@ -18,5 +18,6 @@
 
 - **Step**: 3. Make
 - **Who and where**: somebody whose browser translates every page into Spanish, on a 390 by 844 phone; and somebody whose browser asks for German, with nothing translated
-- **Before**:
-- **After**:
+- **Before**: eight things tried, and none worked: a question typed after a video, a country by the name shown and by its German name, a reel by the name shown, the
+  keyboard after Rename, the page read aloud, a picture by the name shown, and a word in Arabic in the bank
+- **After**: all eight work
