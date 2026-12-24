@@ -114,10 +114,8 @@ describe('the cut of the wall on the front page', () => {
     assert.doesNotMatch(page, new RegExp(`<h1[^>]*>${title}`), 'and says that it is the lot');
   });
 
-  it('plays the one pressed by opening this page again on its way, so that Back is here', () => {
-    // a link to #make alone goes nowhere on the page it is on: the question was written down, and nothing asked it
-    for (const one of frames.slice(0, -1)) assert.match(one, /<a class="asked-one" href="\/\?film=[a-z0-9-]+#make" data-asked="[^"]+" data-still="[a-z0-9-]+"/);
-    assert.match(readFileSync(new URL('../site/js/boot.js', import.meta.url), 'utf8'), /location\?\.pathname === '\/' && JSON\.parse\(sessionStorage\.getItem\('pixelreel-asked:wall'\)/, 'boot.js looks at the path alone');
+  it('is of links to the box, each with its question and the name of its still, which the page plays from here (startMaking)', () => {
+    for (const one of frames.slice(0, -1)) assert.match(one, /<a class="asked-one" href="\/#make" data-asked="[^"]+" data-still="[a-z0-9-]+"/);
   });
 
   it('says how long each is, as the wall does', () => {

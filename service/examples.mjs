@@ -62,12 +62,9 @@ export function wallHtml({ ask = '/#make', lasts = null, free = '' } = {}) {
   return `<ul class="asked-wall">\n    ${films.join('\n    ')}\n  </ul>`;
 }
 
-/**
- * The front page's part of that wall, for {{more}}. Each leads to this same page by another address, so that it opens again on its way to the reel (boot.js),
- * and Back from there is here.
- */
+/** The front page's part of that wall, for {{more}}: a press of one plays it from there (startMaking, notes.js). */
 export function cutHtml({ lasts = null } = {}) {
-  const films = ON_FRONT.map((words, i) => oneHtml(words, { big: CUT[i] === null, late: true, ask: `/?film=${filmOf(words).name}#make`, lasts }));
+  const films = ON_FRONT.map((words, i) => oneHtml(words, { big: CUT[i] === null, late: true, ask: '/#make', lasts }));
   return `<section class="asked asked-cut" id="examples" aria-labelledby="examples-title">
   <link rel="stylesheet" href="/site/css/examples.css">
   <div class="asked-head"><h2 id="examples-title">Somebody had to ask.</h2></div>
