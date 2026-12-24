@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createMoment, EVERYDAY, filmTrouble, isFine, makersMoment, mayName, momentAsk, MOMENT_WORDS, ORDINARY, putsAway, reelsMoment } from '../service/moment.mjs';
+import { createMoment, EVERYDAY, filmTrouble, isFine, makersMoment, mayName, momentAsk, MOMENT_WORDS, ORDINARY, putsAway, reelsMoment, tellsOfThem } from '../service/moment.mjs';
 import { Reels } from '../service/reels.mjs';
 import { YOU } from '../site/js/looks.js';
 import { showOf, youIn } from '../site/js/reels.js';
@@ -33,7 +33,7 @@ describe('what kind of moment it is, as Claude says (moment.mjs)', () => {
 
   it('is danger only of what somebody typed: a cartoon is watched after, and a letter about a leak is a worry', async () => {
     assert.equal(await createMoment({ client: claude({ moment: 'danger' }) })('There is a gas leak in your street.', { made: true }), 'worry');
-    assert.deepEqual([isFine('danger'), reelsMoment('danger'), makersMoment({ asked: 'danger' }), putsAway(['the ceiling is making a cracking noise over the cot'], { asked: 'danger' }, null)], [false, null, 'danger', true]);
+    assert.deepEqual([isFine('danger'), reelsMoment('danger'), makersMoment({ asked: 'danger' }), putsAway(['the ceiling is making a cracking noise over the cot'], { asked: 'danger' }, null), tellsOfThem('danger'), tellsOfThem('worry')], [false, null, 'danger', true, true, false]);
   });
 
   it('is nothing at all where there is no clear answer, and never throws', async () => {

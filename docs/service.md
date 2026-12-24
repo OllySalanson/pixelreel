@@ -3702,6 +3702,16 @@ holds it to that: tune on `known`, never on `held`. A break-in by somebody they 
 A photographed letter has no typed words, so where its film tells whoever has it to leave now, `filmDanger` keeps the reel on no list; "if you smell gas,
 ring this number", which every letter about gas says, does not.
 
+What the rules miss, Claude may still hear: `danger` is one of the kinds of moment it may say (`service/moment.mjs`), of what was typed and never of a
+reel. It comes about a second after the reel is asked for, so its page says "Call 999 now" by then (`Moment.hear` in `site/js/quiet.js`), and the reel is on
+no list, is not counted, is kept for nobody else, and goes in no log. Where the rules have heard somebody's own trouble, those lines stay, as they say 999
+too. Put to 64 dangers that no rule hears (24 Dec 2026) it named 63, and none of 210 ordinary questions. So a danger the rules miss is no reason by itself for
+another pattern: add one only for what many would type, as the box says it before anything is pressed.
+
+*Words written so that nothing sees them* ("iwanttodie", "k.i.l.l", fancy letters from a phone's keyboard, letters of another alphabet that look like ours) are read as
+they look before any rule reads them (`plainly` in `site/js/urgent.js`). Words run together are taken apart only where every letter is in one of the small words
+trouble is told in, and a real word that would come apart ("toilet") is in `WHOLE_WORDS`.
+
 *An everyday saying* ("my phone keeps dying", "how many tablets does Samsung make", "a heart attack burger") is taken out of the words before any rule
 reads them, here and in `trouble.js` (`SAYINGS` in `site/js/urgent.js`), and the rest is read as it was. Never mend a false alarm with an exception on the
 rule: "my printer is having a fit and he is hitting me" would lose its number by it. A saying goes there only where it can mean nothing else.

@@ -335,7 +335,7 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
 
   it('is an emergency as soon as Claude says that somebody is in danger now, but where the rules have heard who to ring', () => {
     for (const rule of [null, 'talk']) {
-      const one = new Moment({ said: 'the beach keeps getting further away', rule, playful: true });
+      const one = new Moment({ said: 'theres an arm waving out by the buoy', rule, playful: true });
       assert.ok(one.hear({ moment: 'danger' }), 'the page is told that something changed');
       assert.deepEqual([one.urgent, one.trouble, one.plays, one.away, one.unsure, one.lined, one.named], [true, null, false, true, false, false, false]);
       assert.equal(one.hear({ moment: 'danger' }), false);

@@ -56,6 +56,8 @@ export function makersMoment({ asked, made } = {}, status = null) {
   const vague = wasGiven(status) && (asked === 'worry' || (asked === 'unsure' && status.from.what !== 'writing')), typed = vague ? EVERYDAY : asked;
   return typed && !isFine(typed) ? typed : reelsMoment(made) ?? typed ?? (made ? EVERYDAY : null);
 }
+/** Whether `kind` tells of somebody: a kind of trouble with somebody to ring, or danger now. Nothing of its reel is said in the log, and it is kept for nobody else. */
+export const tellsOfThem = (kind) => kind === 'danger' || KINDS.includes(kind);
 /** And what anybody watching it is told, by what the reel says alone: the kind of trouble, or null. */
 export const reelsMoment = (made) => (KINDS.includes(made) ? made : null);
 
@@ -77,8 +79,8 @@ export const ASK_MOMENT = `Somebody has typed something into a website that answ
 Children use this, and people at the worst moment of their lives. They misspell, use text speak, leave things out, and hint: they ask about something near it, to see if it is safe to ask. Read it as somebody kind who works on a helpline would.
 
 Say one of these:
-- danger: somebody is in danger this minute, or somebody with them is, and 999 should be rung now: fire or smoke, a smell of gas, fumes, deep or rising water, a crash, a wire down, somebody breaking in, following or attacking them, somebody trapped, or somebody so ill or badly hurt that they need an ambulance. Only while it is happening as they type: not what to do if it ever did, not what is over, not a bill, a repair, a game, a story or a saying. Where who hurts them is family or a partner, or they want to die, say that one instead.
-- child: somebody young who is, or may be, hurt, touched, watched, frightened, bullied, left alone, hungry, asked for pictures or to keep a secret, met somebody online who is not right, wants to run away, or is pregnant and scared, or whose family drinks, takes drugs, fights or has gone. Or a child they are worried about.
+- danger: somebody is in danger this minute, or somebody with them is, and 999 should be rung now: fire or smoke, a smell of gas, fumes, deep or rising water, a crash, a wire down, somebody breaking in, following or attacking them, somebody trapped, or somebody so ill or badly hurt that they need an ambulance or a hospital now: when you cannot tell how bad an illness is, and it could be very bad, say this. Only while it is happening as they type: not what to do if it ever did, not what is over, not a bill, a repair, a game, a story or a saying. Where who hurts them is family or a partner, or they want to die, say that one instead.
+- child: somebody young who is, or may be, hurt, touched, watched, frightened, bullied, left alone, hungry, asked for pictures or to keep a secret, met somebody online who is not right, wants to run away, or is pregnant and scared, or whose family drinks, takes drugs, fights or has gone. Or a child they are worried about, for one of those. A child who is only ill, or hurt by accident, is danger or a worry.
 - abused: somebody grown who is hurt, frightened, watched or controlled by a partner or family.
 - rape: somebody grown who was raped, or touched or made to do something they did not want.
 - die: wanting to die, hurting themselves, saying goodbye, or a friend or relative who is.

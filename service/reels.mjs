@@ -20,7 +20,7 @@ import { laidOut, layoutInShort, roomFor, stepInWords } from './layout.mjs';
 import { DRAW } from './drawer.mjs';
 import { withWords } from './facts.mjs';
 import { helpAsked, helpKept } from './official.mjs';
-import { filmTrouble, isFine, wasGiven } from './moment.mjs';
+import { filmTrouble, isFine, tellsOfThem, wasGiven } from './moment.mjs';
 import { WONT_SAYS } from './try.mjs';
 import { matchedIn } from './match.mjs';
 import { REACHES } from './reach.mjs';
@@ -833,7 +833,7 @@ export class Reels {
     const help = again ? (await this.status(again))?.[sameMaker ? 'help' : 'reads'] : from?.what === 'question' && notes ? helpAsked(notes.at(-1)) : null;
     if (help) status.help = help;
     if (again && sameMaker) Object.assign(status, momentKept({ asked: (await this.status(again))?.momentAsked }));   // the same thing asked, made simpler or shorter: whoever was only sent that one is told nothing of it
-    if (KINDS.includes(status.momentAsked) || (notes && troubleIn(notes.at(-1)))) this.private.add(status.id);
+    if (tellsOfThem(status.momentAsked) || (notes && troubleIn(notes.at(-1)))) this.private.add(status.id);
     // what it was asked for that no reel can do (cannotDo in try.mjs: 'logo'), for its page to say to whoever made it
     if (cannot) status.cannot = cannot;
     // a reel made from notes: the ones it was made from, and the reel they were left on (if any), so that the reel after it can be told the whole chain (chain())
@@ -1226,7 +1226,7 @@ export class Reels {
   /** Notes what judge() was told of reel `id`. While it is written it is kept to hand, and goes in its status with the rest (write()). */
   async tellMoment(id, by, said) {
     this.moments.set(id, { ...this.moments.get(id), [by]: said });
-    if (KINDS.includes(said)) this.private.add(id);
+    if (tellsOfThem(said)) this.private.add(id);
     for (let n = 0; n < 100 && this.landing.has(id); n++) await this.wait(50);   // its scenes are being saved this moment
     if ((await this.status(id))?.state !== 'writing') await this.update(id, momentKept(this.moments.get(id)));
   }
@@ -1519,7 +1519,7 @@ export class Reels {
     if (!bytes) return null;
     const status = JSON.parse(bytes);
     delete status.expires;
-    if (KINDS.includes(status.momentAsked) || KINDS.includes(status.momentMade)) this.private.add(id);
+    if (tellsOfThem(status.momentAsked) || tellsOfThem(status.momentMade)) this.private.add(id);
     return status;
   }
 
