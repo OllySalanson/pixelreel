@@ -21,7 +21,8 @@ import { unpacedPicture } from './pacing.mjs';
 import { WRITING_TITLE } from '../site/js/mine.js';   // what a reel is called while Claude writes it: the same on the page of your reels
 import { readBody, readBytes } from './body.mjs';
 import { createMcpServer } from './mcp.mjs';
-import { BusyError, isId, languageName, LOGO, RESTARTED_SAYS, VIDEO_SIZE, whyNot } from './reels.mjs';
+import { deviceName } from '../site/js/app.js';
+import { BusyError, FILM_KINDS, FILMS, isId, languageName, LOGO, RESTARTED_SAYS, UPRIGHT_SIZE, VIDEO_SIZE, whyNot } from './reels.mjs';
 import { wordsGiven } from './hints.mjs';
 import { isFine, makersMoment, mayName, putsAway, reelsMoment, tellsOfThem, wasGiven } from './moment.mjs';
 import { goesAway, KINDS } from '../site/js/trouble.js';
@@ -178,14 +179,15 @@ async function handleReel(req, res, id, rest, context) {
     // is drawn with its name and its picture in the message where nothing says that it is anybody's trouble (mayName), and else as Pixel Reel's own
     const ours = await isOurOwn(reels, id, status), named = ours || mayName(reels.moment(status), { typed: wasTyped(status) });
     const page = sitePage('reel', baseUrl, {
-      values: { reelid: id, reelstate: escapeHtml(status.state ?? ''), reelplayful: (await isPlayful(reels, id, status) ? ' data-playful' : '') + (ours ? ' data-ours' : ''), reeltitle: escapeHtml(status.title), reelwho: status.narrator ? languageName(status.narrator) : '', reellang: LANG_CODES[status.language] && status.language !== 'english' ? ` lang="${LANG_CODES[status.language]}"` : '', here: context.writer ? 'on' : 'off', mic: context.hearing ? 'on' : 'off', reelchecked: checkedHtml(status.checked), reelhelp: helpHtml(help), reelofficial: officialHtml(help) }, title: ours ? `${status.title} - Pixel Reel` : 'Pixel Reel', shared: named ? `${status.title} - Pixel Reel` : 'Pixel Reel', path: `/r/${id}`, counting: context.counting, door: context.door?.page ?? null,
+      values: { reelid: id, reelstate: escapeHtml(status.state ?? ''), reelplayful: (await isPlayful(reels, id, status) ? ' data-playful' : '') + (ours ? ' data-ours' : '') + (ownPaper(status) ? ' data-own-paper' : ''), reeltitle: escapeHtml(status.title), reelwho: status.narrator ? languageName(status.narrator) : '', reellang: LANG_CODES[status.language] && status.language !== 'english' ? ` lang="${LANG_CODES[status.language]}"` : '', here: context.writer ? 'on' : 'off', mic: context.hearing ? 'on' : 'off', reelchecked: checkedHtml(status.checked), reelhelp: helpHtml(help), reelofficial: officialHtml(help) }, title: ours ? `${status.title} - Pixel Reel` : 'Pixel Reel', shared: named ? `${status.title} - Pixel Reel` : 'Pixel Reel', path: `/r/${id}`, counting: context.counting, door: context.door?.page ?? null,
       // a visitor made it here, so somebody with no key to it was sent it (came.js). Whoever made one in Claude has none either, and the owner's own are not counted
       theirs: ['website', 'browser button'].includes(status.made?.way) && !status.made.ours,
       end: status.end ?? null,
       image: named ? `${baseUrl}/r/${id}/card.png${asChanged(status)}` : `${baseUrl}/site/art/reel-card.png`, imagealt: named ? reelPictureAlt(status.title) : 'A pixel reel. Press Play.',
       // and its MP4 once it is made, for an app that plays a video in a link's preview; never before, as an app keeps the
       // preview it first draws, and one drawn from a video still being made would point at nothing
-      ...(named && status.video === 'ready' ? { video: { url: `${baseUrl}/r/${id}/video.mp4${asChanged(status)}`, ...VIDEO_SIZE } } : {}),
+      // The wide one where there is one, as it sits beside words there, and else the upright one, which a reel made on a phone has
+      ...(named && FILM_KINDS.some((kind) => status[kind] === 'ready') ? { video: status.video === 'ready' ? { url: filmAt(baseUrl, status, 'video'), ...VIDEO_SIZE } : { url: filmAt(baseUrl, status, 'upright'), ...UPRIGHT_SIZE } } : {}),
       // what a link sent in a message says under its picture: who reads it, when it is not Peter
       ...(status.narrator ? { description: `A pixel reel: a short cartoon with a warm voice. Press Play, and ${languageName(status.narrator)} will read it to you.` } : {})
     });
@@ -265,9 +267,12 @@ async function handleReel(req, res, id, rest, context) {
       play.clips = ((await reels.manifest(id))?.clips ?? []).map(clipAt);
       if (mine && status.changed) play.were = await reels.linesWere(id, await reels.written(id));   // what its changed lines said before, for whoever changed them to put back (line.js)
       if (status.end?.logo) play.logo = `${baseUrl}/r/${id}/${LOGO}`;   // on its page, for whoever keeps the reel offline (kept.js)
-      if (status.video === 'ready') play.video = `${baseUrl}/r/${id}/video.mp4${asChanged(status)}`;
-      // or how its MP4 is getting on, for the page waiting to share it (Send it): 'none' (not asked for), 'queued', 'making', with how much is drawn, or 'failed'
-      else Object.assign(play, { videoState: status.video ?? 'none' }, status.video === 'making' ? { videoPart: status.videoPart ?? 0 } : {});
+      // where its MP4 is, and the one for a phone held upright, or how each is getting on, for the page waiting to share it (Send it): 'none' (not asked for),
+      // 'queued', 'making', with how much is drawn, or 'failed'
+      for (const kind of FILM_KINDS) {
+        if (status[kind] === 'ready') play[kind] = filmAt(baseUrl, status, kind);
+        else Object.assign(play, { [`${kind}State`]: status[kind] ?? 'none' }, status[kind] === 'making' ? { [FILMS[kind].part]: status[FILMS[kind].part] ?? 0 } : {});
+      }
     }
     // and, to whoever made it of a letter they were sent, where the letter says what each scene does (Reels.letter): shown beside it (slip.js)
     const slips = mine && play.reel ? reels.slipsOf(id, play.reel.scenes) : null;
@@ -312,7 +317,7 @@ async function handleReel(req, res, id, rest, context) {
   }
   const audio = /^audio\/(.+)$/.exec(rest);
   // its own, or the copy's it was handed out from (Reels.file)
-  const name = audio && AUDIO_FILE.test(audio[1]) ? `audio/${audio[1]}` : rest === 'video.mp4' ? 'video.mp4' : null;
+  const name = audio && AUDIO_FILE.test(audio[1]) ? `audio/${audio[1]}` : FILM_KINDS.map((kind) => FILMS[kind].file).find((file) => file === rest) ?? null;
   const bytes = name && (await reels.file(id, name, status));
   if (!bytes) { sendSitePage(req, res, 404, 'not-found', context, UNLISTED); return; }
   sendBytes(req, res, bytes, { ...SAFE, ...UNLISTED, 'content-type': name.endsWith('.mp4') ? 'video/mp4' : 'audio/mpeg', 'cache-control': 'private, max-age=3600' });
@@ -323,6 +328,8 @@ async function handleReel(req, res, id, rest, context) {
  * browser, or an app that drew a link's preview, keeps what it had at the old one, which says the old line.
  */
 const asChanged = (status) => (status.changed ? `?changed=${status.changed}` : '');
+/** Where film `kind` (FILMS) of the reel of `status` is. */
+const filmAt = (baseUrl, status, kind) => `${baseUrl}/r/${status.id}/${FILMS[kind].file}${asChanged(status)}`;
 
 /** How a page is given a recording of reel `id`: { text, file, seconds }, `file` its whole address. */
 const clipsOf = (baseUrl, id) => (c) => ({ text: c.text, file: `${baseUrl}/r/${id}/audio/${c.file}`, seconds: c.seconds });
@@ -441,6 +448,9 @@ const wasTyped = (status) => Boolean(status.from) && !['picture', 'document'].in
 /** Whether all that was given for it was typed, or pasted, and so read (`asked` in Reels.moment), and nothing else says what it is about. */
 const allTyped = (status) => ['question', 'writing'].includes(status.from?.what);
 
+/** Whether a reel was made of somebody's own papers: a photo, a file or words pasted in, never a question or a web page. Put it on my website is then in Send it's panel alone (site.css). */
+const ownPaper = (status) => ['writing', 'picture', 'document'].includes(status.from?.what);
+
 /** For the answer to whoever has just asked for the reel of `status`: who to ring about it, if anybody, for its page to say from its first moment. */
 const helpTold = (status) => { const help = helpOf(status); return help ? { help } : {}; };
 
@@ -541,7 +551,7 @@ async function letIn(req, res, context, { source, button, press }) {
   const chosen = Boolean(source.narrator);
   source.narrator ??= nearerHome(source.where.place, reels.narrators);
   // and where it is made from, kept with it and in the day book (madeOf in daybook.mjs): the way it was asked for, and that place
-  const made = { way: button ? 'browser button' : 'website', place: source.where.place, ours: context.owner?.asks(req, context.door) };
+  const made = { way: button ? 'browser button' : 'website', place: source.where.place, ours: context.owner?.asks(req, context.door), phone: deviceName({ userAgent: String(req.headers['user-agent'] ?? '') }) === 'phone' };
   const caller = callerOf(req, trustProxy);
   // One of the things to try, or a question somebody typed before that is nobody's own, in English:
   // a reel of it is kept (saved.mjs), and the visitor is given one of their own from it here and now. Nothing is
@@ -921,23 +931,24 @@ async function handleUnheard(req, res, id, { reels, limits, trustProxy, log }) {
 }
 
 /**
- * POST /r/<id>/video: the reel's page asks for its MP4, to share as a file (site/js/video.js). Every reel's is made once
+ * POST /r/<id>/video, or /r/<id>/upright (`kind`): the reel's page asks for its MP4, or the one for a phone held upright, to share as a file (site/js/video.js). Every reel's is made once
  * its voice is and nobody waits for anything else: asked for, it goes before every one that nobody has (requestVideo). For a
  * reel made before that, or one whose video could not be made, it is made once, and counted against the caller as a video
- * asked for through Claude is. Only the website's own page may ask.
- * Answers { videoState }, or { video } if it is made.
+ * asked for through Claude is. Only the website's own page may ask. With ?ahead nobody waits for it yet: a phone's page asks as its reel begins, for it
+ * to be there at the end, and it is made after everything somebody is waiting for.
+ * Answers { videoState }, or { video } if it is made (or { uprightState } and { upright }).
  */
-async function handleVideo(req, res, id, { reels, baseUrl, limits, trustProxy }) {
+async function handleVideo(req, res, id, kind, { reels, baseUrl, limits, trustProxy }) {
   if (req.headers.origin !== new URL(baseUrl).origin) { sendJson(res, 403, { error: 'Ask from the Pixel Reel website.' }); return; }
   const before = await reels.status(id);
   if (!before) { sendJson(res, 404, { error: 'That reel has gone.' }); return; }
   if (before.state !== 'ready') { sendJson(res, 409, { error: 'The reel is not made yet.' }); return; }
-  if (before.video === 'none' || before.video === 'failed') {
+  if (['none', 'failed', undefined].includes(before[kind])) {
     const refused = limits?.videos.hit(callerOf(req, trustProxy));
     if (refused) { sendJson(res, 429, { error: `No more videos for now. ${refused}` }); return; }
   }
-  const status = await reels.requestVideo(id);
-  sendJson(res, 200, status.video === 'ready' ? { video: `${baseUrl}/r/${id}/video.mp4${asChanged(status)}` } : { videoState: status.video });
+  const status = await reels.requestVideo(id, kind, { waiting: !new URL(req.url, baseUrl).searchParams.has('ahead') });
+  sendJson(res, 200, status[kind] === 'ready' ? { [kind]: filmAt(baseUrl, status, kind) } : { [`${kind}State`]: status[kind] });
 }
 
 /** What a reel is called on its page until Claude has given it a title. */
@@ -1428,7 +1439,7 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
       if (reel && isId(reel[1]) && !reel[2] && req.method === 'DELETE') { await handleForget(req, res, reel[1], context); return; }
       if (reel && isId(reel[1]) && reel[2] === 'line' && req.method === 'POST') { await handleLine(req, res, reel[1], context); return; }
       if (reel && isId(reel[1]) && reel[2] === 'unheard' && req.method === 'POST') { await handleUnheard(req, res, reel[1], context); return; }
-      if (reel && isId(reel[1]) && reel[2] === 'video' && req.method === 'POST') { req.resume(); await handleVideo(req, res, reel[1], context); return; }
+      if (reel && isId(reel[1]) && FILM_KINDS.includes(reel[2]) && req.method === 'POST') { req.resume(); await handleVideo(req, res, reel[1], reel[2], context); return; }
       // anything else that was meant for a reel is told so: its link is not quite right
       if (reading && /^\/r(?:\/|$)/i.test(path)) { sendSitePage(req, res, 404, 'reel-gone', context, UNLISTED); return; }
       sendSitePage(req, res, 404, 'not-found', context);

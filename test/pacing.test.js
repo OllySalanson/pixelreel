@@ -204,8 +204,9 @@ describe('timing pictures to the voice', () => {
         }
       }
     }
-    // plenty to compare with: 97 since the home page's own reels went with its sections (11 December 2026), 178 before
-    assert.ok(items >= 90, `${items}: there are plenty to compare with`);
+    // plenty to compare with: 89 since the five examples left on cards became stages, whose moves are cued, not timed by hand (24 December 2026),
+    // 97 since the home page's own reels went with its sections (11 December 2026), 178 before
+    assert.ok(items >= 80, `${items}: there are plenty to compare with`);
     assert.ok(off / items < 0.65, `on average ${(off / items).toFixed(2)} seconds from where a person put them`);
   });
 });

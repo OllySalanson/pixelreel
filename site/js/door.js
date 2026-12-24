@@ -333,6 +333,12 @@ export class RobotCheck {
     waiting.start();
   }
 
+  /**
+   * Told that the signal has gone: a token on its way is as good as asked for without one, and is asked for afresh once it is back (again). One half way there as the signal went held the
+   * key for 26 seconds after, and then the press was refused (24 Dec 2026, twice of two).
+   */
+  cutOff() { if (this.waiting) this.waiting.lost = true; }
+
   /** A token to send: the one kept, while it is good and unless `fresh`, else a new one, `wanted` told of a tick it waits on. Throws if none can be had. */
   async token({ fresh = false, wanted = null } = {}) {
     const kept = this.kept;
@@ -613,7 +619,9 @@ export function startDoor() {
   // what goes with a sign-in: the box ticked for emails about new things, and that company
   const more = () => ({ ...(news?.checked ? { news: true } : {}), ...(cameBy ? { way: cameBy } : {}) });
   const emailCheck = new RobotCheck($('account-check'), sitekey, 'email');
-  addEventListener('online', () => { for (const check of [emailCheck, ...checks.values()]) check.again(); });   // the signal is back: a check asked for without it is asked for afresh
+  const everyCheck = () => [emailCheck, ...checks.values()];
+  addEventListener('offline', () => { for (const check of everyCheck()) check.cutOff(); });
+  addEventListener('online', () => { for (const check of everyCheck()) check.again(); });   // the signal is back: a check asked for without it is asked for afresh
   // with no signal, or Pixel Reel out of reach (a fetch that threw: `err`, or none given), the panel says so as the rest of
   // the site does (unreached), never "try again" or "this network blocks a check" (phones hunt F5, 18 Dec 2026); null otherwise
   const lostSays = (err = new TypeError('lost')) => (navigator.onLine === false || err instanceof TypeError ? unreached(navigator.onLine) : null);
@@ -766,6 +774,7 @@ export function startDoor() {
   let step = null;
   const orLine = $('account-companies')?.querySelector('.join-or');
   const show = (state) => {
+    if (state !== 'email') ticket();
     // which way in: any of them ('email'), a company's alone where the day's emails have gone ('company'), an address to prove for the
     // company they came from ('ask'), a number to type, or a link to use; none of them, where the browser refuses cookies ('refused');
     // or signed in ('in'), when the panel goes
@@ -814,9 +823,16 @@ export function startDoor() {
       dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: now.signedIn, here: false } }));
     });
   });
-  const open = ({ state = 'email', said = state === 'email' ? offer : '', opener = null } = {}) => {
+  /** What they are signing in to buy, over the ways in: its name and price, and `films`, the pictures on its own line of the plans page. None, and it is as ever. */
+  const ticket = (to = null) => {
+    const top = says.parentElement;
+    top.classList.toggle('account-ticket', Boolean(to));
+    top.replaceChildren(...(to ? [Object.assign(document.createElement('p'), { textContent: to.name }), ...(to.films ? [to.films.cloneNode(true)] : [])] : []), says);
+  };
+  const open = ({ state = 'email', said = state === 'email' ? offer : '', opener = null, to = null } = {}) => {
     if (navigator.cookieEnabled === false || !deviceStorage()) { state = 'refused'; said = COOKIES_SAYS; }   // a Chrome that refuses them all can say they are on
     says.textContent = said;
+    ticket(state === 'email' ? to : null);
     back = opener;
     if (state === 'email') cameBy = null;
     aim();
@@ -948,8 +964,8 @@ export function startDoor() {
     else if (!(await inAlready())) { says.textContent = done.answer.error || ROBOT_SAYS.unreached; show('email'); }
   });
   /**
-   * Signs out, or with `closing` closes the account, as the account page asks (you.js): { out, said }, whether nobody is signed in
-   * here any more, and what to say of it. Not done, it says so, and they are signed in still.
+   * Signs out, or with `closing` closes the account, as the account page asks (you.js): { out, closed, said }, whether nobody is signed in
+   * here any more, that it is this that closed it, and what to say of it. Not done, it says so, and they are signed in still.
    */
   const leave = async ({ closing = false } = {}) => {
     const path = closing ? '/account/close' : '/account/out', reels = await import('./together.js').catch(() => null);
@@ -960,7 +976,7 @@ export function startDoor() {
     if (!done?.ok && !gone) return { out: false, said: notDoneSays(done ? 'failed' : navigator.onLine === false ? 'offline' : 'unreached', { closing }) };
     const left = letGo(reels, { closing: closing && !gone });
     const ended = closing && !gone && done.answer.ended, closed = ended && await import('./till.js').then(({ closedSays }) => closedSays(ended), () => null);
-    return { out: true, said: gone ? done.answer.error || CLOSE_NOT_IN_SAYS : closed || OUT_SAYS[closing ? 'close' : left.length ? 'reels' : 'out'] };
+    return { out: true, ...(closing && !gone ? { closed: true } : {}), said: gone ? done.answer.error || CLOSE_NOT_IN_SAYS : closed || OUT_SAYS[closing ? 'close' : left.length ? 'reels' : 'out'] };
   };
   dialog.addEventListener('close', () => {
     if (waiting()) keep({ open: false });   // closed: a reload leaves it closed, and opening it again comes back to the step
@@ -1003,11 +1019,11 @@ export function startDoor() {
     },
     /**
      * Opens the account panel, saying `why` (what the box said: SIGN_UP_SAYS) and what a free account gives, or on the step
-     * of a sign-in under way in this tab; closed, the keyboard goes back to `from`, the button pressed. `said`, instead of both.
+     * of a sign-in under way in this tab; closed, the keyboard goes back to `from`, the button pressed. `said`, instead of both, and `to`, what they are signing in to buy (ticket).
      */
-    signUp(why = '', { from: opener = null, said = panelSays(why, offer) } = {}) {
+    signUp(why = '', { from: opener = null, said = panelSays(why, offer), to = null } = {}) {
       if (why) for (const one of document.querySelectorAll('.promise-start')) one.hidden = true;   // "No sign-up to start", under a box that asks for one
-      if (!resume(opener)) open({ said, opener });
+      if (!resume(opener)) open({ said, opener, to });
     },
     /** Opens the panel for somebody signed in to prove the address a company gave but has not checked (Door.#prove, service/door.mjs), or says why not. */
     async prove({ from: opener = null } = {}) {
@@ -1025,6 +1041,7 @@ export function startDoor() {
     waiting: () => Boolean(waiting())
   };
   if ($('you')) import('./you.js').then(({ startYou }) => startYou(door));
+  if ($('leaving')) import('./delete.js').then(({ startLeaving }) => startLeaving(door));
   if ($('stop')) import('./stop.js').then(({ startStop }) => startStop());
   if ($('plans')) import('./till.js').then(({ startPlans }) => startPlans(door));
   return door;

@@ -8,6 +8,22 @@
 @font-face { font-family: 'OpenDyslexic'; src: url('/site/fonts/opendyslexic-regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'OpenDyslexic'; src: url('/site/fonts/opendyslexic-bold.woff2') format('woff2'); font-weight: 600 900; font-display: swap; }
 @font-face { font-family: 'Orange Kid'; src: url('/fonts/orange-kid.woff2') format('woff2'); font-display: swap; }
+/* What stands in for Lexend until it comes, a second or two on a slow phone, is made as wide and as tall as it: Verdana where there is one (Apple's and
+   Windows), Roboto on Android. Lexend is 19 per cent wider than Roboto in a heading, so as it came a heading took another line, and everything under it
+   went down: 66 pixels on the prices, on a real phone (24 Dec 2026). Each size is the width of these pages' own words in Lexend over theirs, for each
+   weight we use, as Lexend grows wider as it grows heavier. Android's Chrome finds no bold Roboto by name, and thickens the plain one only where its face
+   says it is lighter than 600: so there is one for all the heavy words, 599, as wide as lets the bar keep Pixel Reel beside Reelie, as with Lexend.
+   The pixel letters, a third narrower than any, have theirs too: a reel's name took three lines, then two. Only for the letters they have themselves. */
+@font-face { font-family: 'Lexend by Verdana'; src: local('Verdana'); font-weight: 100 400; size-adjust: 94.8%; ascent-override: 105.5%; descent-override: 26.4%; line-gap-override: 0%; }
+@font-face { font-family: 'Lexend by Verdana'; src: local('Verdana'); font-weight: 500; size-adjust: 96.8%; ascent-override: 103.3%; descent-override: 25.8%; line-gap-override: 0%; }
+@font-face { font-family: 'Lexend by Verdana'; src: local('Verdana Bold'), local('Verdana-Bold'); font-weight: 600; size-adjust: 88%; ascent-override: 113.6%; descent-override: 28.4%; line-gap-override: 0%; }
+@font-face { font-family: 'Lexend by Verdana'; src: local('Verdana Bold'), local('Verdana-Bold'); font-weight: 700; size-adjust: 89.5%; ascent-override: 111.7%; descent-override: 27.9%; line-gap-override: 0%; }
+@font-face { font-family: 'Lexend by Verdana'; src: local('Verdana Bold'), local('Verdana-Bold'); font-weight: 800 900; size-adjust: 92.4%; ascent-override: 108.2%; descent-override: 27.1%; line-gap-override: 0%; }
+@font-face { font-family: 'Lexend by Roboto'; src: local('Roboto'), local('Roboto-Regular'); font-weight: 100 400; size-adjust: 109.5%; ascent-override: 91.3%; descent-override: 22.8%; line-gap-override: 0%; }
+@font-face { font-family: 'Lexend by Roboto'; src: local('Roboto'), local('Roboto-Regular'); font-weight: 500; size-adjust: 111.8%; ascent-override: 89.4%; descent-override: 22.4%; line-gap-override: 0%; }
+@font-face { font-family: 'Lexend by Roboto'; src: local('Roboto'), local('Roboto-Regular'); font-weight: 599; size-adjust: 115.5%; ascent-override: 86.6%; descent-override: 21.6%; line-gap-override: 0%; }
+@font-face { font-family: 'Orange Kid by Verdana'; src: local('Verdana'); size-adjust: 63.7%; ascent-override: 153.5%; descent-override: 34.9%; line-gap-override: 0%; unicode-range: U+0020-007E, U+00A0-00AC, U+00AE-00B4, U+00B6-00FF, U+2013-2014, U+2018-201A, U+201C-201E, U+2026; }
+@font-face { font-family: 'Orange Kid by Roboto'; src: local('Roboto'), local('Roboto-Regular'); size-adjust: 73.3%; ascent-override: 133.4%; descent-override: 30.3%; line-gap-override: 0%; unicode-range: U+0020-007E, U+00A0-00AC, U+00AE-00B4, U+00B6-00FF, U+2013-2014, U+2018-201A, U+201C-201E, U+2026; }
 
 :root {
   --u: 4px;
@@ -17,8 +33,8 @@
   --cream: #f8f7dd; --frame: #ebeac5; --mist: #b7c3d9;
   --gold: #ffcc4d; --gold-lip: #c98a12; --teal: #55d6be; --teal-lip: #23917c;
   --red: #d63a3a; --focus: #1f4e9c;
-  --font: 'Lexend', Verdana, Tahoma, sans-serif;
-  --pixel: 'Orange Kid', 'Lexend', monospace;
+  --font: 'Lexend', 'Lexend by Verdana', 'Lexend by Roboto', Verdana, Tahoma, sans-serif;
+  --pixel: 'Orange Kid', 'Orange Kid by Verdana', 'Orange Kid by Roboto', 'Lexend', monospace;
   --size: 1; --leading: 1.6; --tracking: 0.012em; --wording: 0.06em;
   --gutter: clamp(1.25rem, 4vw, 3rem);
   /* the page's one width: the bar, the top of the home page and every part under it start and end on the same line. The
@@ -134,6 +150,7 @@ a, button, summary, label, input, select, textarea { -webkit-tap-highlight-color
 /* and a drawing that answers a press for itself is never shaded, nor picked up as if to copy it, held or pressed twice */
 .scene, .reel canvas, .munch-press, .munch-watch, .daft-screen { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 :focus-visible { outline: var(--u) solid var(--focus); outline-offset: var(--u); }
+:is(p, h2)[tabindex="-1"]:focus-visible { outline-offset: 0; }   /* words the keyboard rests on (restsOn, onepress.js): the ring clear of the line above */
 .reel:focus { outline: none; }   /* a reel given the keyboard by a press of the mouse (pressedFull in player.js) is nothing to press itself: no ring round the whole player */
 .night { --focus: #ffffff; }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
@@ -213,14 +230,15 @@ html[data-paper="night"] .top { --focus: #ffffff; --bar: var(--night); --bar-ink
 .top .btn { flex: none; gap: 0; width: auto; min-height: 2.75rem; margin: 0 var(--u); padding: 0.35rem 1.1rem; font-size: 1.0625rem; white-space: pre; }
 /* It is white beside Get more reels, so the bar has one gold thing; and on a page with a sky, a reel's, where gold it was the
    brightest thing on the screen while a reel was made, and someone waiting for theirs asked "Did it not work? Do I press that?"
-   (the usability test of 12 Dec 2026, Kayla). On Dark paper it is navy then, with gold words and a gold frame (Version 157), drawn
+   (the usability test of 12 Dec 2026, Kayla); and on the step before Pay, where it was the one bright key while Pay waited for its tick, and
+   five of eight would have pressed it (24 Dec 2026). On Dark paper it is navy then, with gold words and a gold frame (Version 157), drawn
    inside it, with the notched corners of every button: as its edge, outside it, it stood 4 pixels larger on every side (round 124) */
-.top .top-make:is(:root[data-account="in"][data-more] *, body:is(:has(.sky):not(.page-home), .page-reel-gone) *) { --bg: #ffffff; --fg: var(--ink); --lip: var(--edge); }
-html[data-paper="night"] .top .top-make:is(:root[data-account="in"][data-more] *, body:is(:has(.sky):not(.page-home), .page-reel-gone) *) { --bg: var(--navy); --fg: var(--gold); }
-html[data-paper="night"] .top .top-make:is(:root[data-account="in"][data-more] *, body:is(:has(.sky):not(.page-home), .page-reel-gone) *)::before { content: ''; position: absolute; inset: var(--u); pointer-events: none;
+.top .top-make:is(:root[data-account="in"][data-more] *, body:is(:has(.sky):not(.page-home), .page-reel-gone, :has(#till-pay:not([hidden]))) *) { --bg: #ffffff; --fg: var(--ink); --lip: var(--edge); }
+html[data-paper="night"] .top .top-make:is(:root[data-account="in"][data-more] *, body:is(:has(.sky):not(.page-home), .page-reel-gone, :has(#till-pay:not([hidden]))) *) { --bg: var(--navy); --fg: var(--gold); }
+html[data-paper="night"] .top .top-make:is(:root[data-account="in"][data-more] *, body:is(:has(.sky):not(.page-home), .page-reel-gone, :has(#till-pay:not([hidden]))) *)::before { content: ''; position: absolute; inset: var(--u); pointer-events: none;
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--gold), calc(var(--u) * -1) 0 0 0 var(--gold), var(--u) 0 0 0 var(--gold), 0 var(--u) 0 0 var(--gold),
     calc(var(--u) * -1) var(--u) 0 0 var(--gold), var(--u) var(--u) 0 0 var(--gold), 0 calc(var(--u) * 2) 0 0 var(--gold); }
-html[data-paper="night"] .top .top-make:is(:root[data-account="in"][data-more] *, body:is(:has(.sky):not(.page-home), .page-reel-gone) *):active::before {
+html[data-paper="night"] .top .top-make:is(:root[data-account="in"][data-more] *, body:is(:has(.sky):not(.page-home), .page-reel-gone, :has(#till-pay:not([hidden]))) *):active::before {
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--gold), calc(var(--u) * -1) 0 0 0 var(--gold), var(--u) 0 0 0 var(--gold), 0 var(--u) 0 0 var(--gold); }
 /* The account: Sign in, in words, or a little person with a tick on their shoulder, whose key opens the menu under it */
 /* how tall the bar is (boot.js), said here as well, as in the bar itself --bar is its colour */
@@ -616,6 +634,9 @@ html:is(.translated-ltr, .translated-rtl) :is(.hero-lead, .mynotes-get) > font:h
     & > canvas { display: block; grid-area: 1 / 1; width: auto; height: min(calc(var(--h) * 2px), 2.6rem); image-rendering: pixelated; } }
   @container (max-width: 24rem) { & > .reel-end-next { width: 98cqw; justify-content: stretch; } & > .reel-end-next .btn { width: 100%; column-gap: 0.5rem; padding: 0 0.4rem 0.05rem; min-height: 2.5rem; font-size: 1rem; line-height: 1.1; } } }
 /* one gold Send it at a time: while the end has one, the one under the reel is as plain as the keys beside it */
+/* and one gold at the end of the site's own reels: the way to one's own, or the next one, is just over what stands under the player */
+.watch-in:has(.reel.has-turn.end-shown) > .watch-foot .btn-gold { --bg: #fffcf2; --lip: #c9c4a3; }
+.theatre-in:has(.reel.has-turn.end-shown) > .theatre-foot > .btn-gold:not(:focus) { visibility: hidden; }
 .watch-in:has(.reel.end-shown:not(.send-under) .reel-end [data-send-it]) > .watch-foot [data-send-it] { --bg: #fffcf2; --lip: #c9c4a3; }
 .end-over-says { display: none; }
 .reel.has-after:not(.end-over, .end-plain) .reel-words > p[data-end]:has(> .end-over-says) > :not(.end-over-says) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -652,13 +673,19 @@ html:is(.translated-ltr, .translated-rtl) :is(.hero-lead, .mynotes-get) > font:h
 /* and no Send it of its own where the big gold one under the reel is on a phone's screen as it ends (sendInSight, watch.js) */
 .reel.send-under .reel-end [data-send-it] { display: none; }
 /* what Send did, under it: in plain letters, in room kept for it where it will be said (send.js) */
-/* Or, where the page writes no .reel-end, a .reel-then under Play again: a way to make one's own (the theatre's). The two
-   stand together in the middle of the picture, where the player puts them (placeThen); it is centred by its margins, as a
-   transform of its own would undo the sink a button takes when pressed. Where they will not fit in the picture it is not seen */
-.reel.then-shown .reel-screen .reel-big { bottom: auto; transform: translateX(-50%); }
-.reel-then { position: absolute; left: 0; right: 0; z-index: 1; width: max-content; margin: 0 auto; white-space: nowrap; }
-.reel-then[hidden] { display: none; }
-.reel:not(.then-shown) .reel-then { visibility: hidden; }
+/* at the end of the site's own reels, Again and what to do next in the place of the keys, under the last words said, which stay with the
+   last picture (takeTurn, player.js): nothing lies over it, and nothing under the player moves. Eight fresh readers of eight, on a phone
+   and on a laptop, would rather have them here than over whoever stands in the picture (24 December 2026) */
+.reel-turn { display: none; scroll-margin-bottom: calc(var(--u) * 4); }
+.reel.has-turn.end-shown { display: grid; }
+.reel.has-turn.end-shown:not(.is-full) { grid-template-columns: minmax(0, 1fr); }
+.reel.has-turn.end-shown > .reel-keys, .reel.has-turn.end-shown > .reel-keys * { visibility: hidden !important; }   /* Turn sound on is made visible by name, and showed through what stands over it */
+:where(.reel.has-turn.end-shown) > .reel-cap { grid-area: 3 / 1; }   /* each where it was: placed by the browser, both would go under what stands over them */
+:where(.reel.has-turn.end-shown) > .reel-keys { grid-area: 4 / 1; }
+.reel.has-turn.end-shown > .reel-turn { grid-area: 4 / 1; display: flex; flex-wrap: wrap; gap: calc(var(--u) * 3); min-width: 0; padding: var(--u) calc(1.25rem + var(--u)) calc(1.25rem - var(--snug, 0px) / 2); }
+.reel .reel-turn > :is(button, .btn) { display: inline-grid; align-items: center; width: auto; min-height: 3rem; margin: 0 0 var(--u); padding: 0.3rem 0.6rem; font-size: 1.125rem; line-height: 1.15; }
+.reel .reel-turn > button { flex: 1 0 auto; }
+.reel .reel-turn > .btn { flex: 3 1 7em; }   /* beside Again on a phone too, in two lines, as Turn sound off is */
 @media (hover: hover) { .reel-big:hover { filter: brightness(1.06); } }
 /* pressed before its reel had come (keepPress, player.js, and boot.js): it says Starting, its mark going out and in, one step each way */
 .reel.is-pressed .reel-big { cursor: progress; }
@@ -762,6 +789,8 @@ html.reel-filling { overflow: hidden; }
   .reel.is-full .reel-words { margin-top: 0; font-size: 1.0625rem; line-height: 1.35; }
   .reel.is-full .reel-keys { padding: calc(var(--u) * 3) calc(var(--u) * 3) calc(var(--u) + max(calc(var(--u) * 3), env(safe-area-inset-bottom, 0px))); }
   .reel.is-full .reel-keys button { min-height: 2.75rem; padding: 0.2rem 0.5rem; font-size: 0.9375rem; line-height: 1.15; }
+  .reel.has-turn.is-full > .reel-turn { padding: calc(var(--u) * 3) calc(var(--u) * 3) max(calc(var(--u) * 3), env(safe-area-inset-bottom, 0px)); }
+  .reel.is-full > .reel-turn > :is(button, .btn) { min-height: 2.75rem; font-size: 1rem; }
 }
 /* a phone on its side has little height: the picture gets it, and the words go beside the buttons */
 @media (max-height: 34rem) and (min-width: 35rem) and (orientation: landscape) {
@@ -783,7 +812,12 @@ html.reel-filling { overflow: hidden; }
   .reel.is-full .reel-keys { width: auto; margin: 0; flex-wrap: wrap; align-items: center; padding: calc(var(--u) * 4) calc(var(--u) * 3) calc(var(--u) + max(calc(var(--u) * 3), env(safe-area-inset-bottom, 0px))); }
   .reel.is-full .reel-full { bottom: calc(var(--u) * 4); right: calc(var(--u) * 3); }
   .reel.is-full .reel-keys button { min-height: 2.75rem; padding: 0.3rem 0.6rem; font-size: 0.9375rem; white-space: nowrap; }
+  .reel.has-turn.end-shown.is-full > :is(.reel-keys, .reel-turn) { grid-area: 3 / 2; }
+  .reel.has-turn.is-full > .reel-turn { align-content: center; padding: calc(var(--u) * 3) calc(var(--u) * 3) max(calc(var(--u) * 3), env(safe-area-inset-bottom, 0px)); }
+  .reel.is-full > .reel-turn > :is(button, .btn) { min-height: 2.75rem; font-size: 1rem; }
 }
+/* as wide there as the words and the keys it stands for */
+.reel.is-full > .reel-turn { width: min(100%, 60rem); margin-inline: auto; }
 /* and on both, in letters too big for four keys on one row (pairKeys), still one row, their letters no wider apart than they need, the
    sound's key its picture alone with its words there for a screen reader: two by two, the biggest OpenDyslexic spaced widest left
    the picture 28 pixels of a half screen's 360, and 59 of a phone's 375 on its side */
@@ -919,9 +953,9 @@ html[data-made] .watch .reel:not(.is-full, .is-sorry) > .reel-cap:not(:has(> .re
    two where they cannot share one (player.js marks that), or (with large letters in a narrow player) on three. Their
    sides are a little slimmer than other buttons', so that Turn sound off, with its picture, still shares one row with the
    others beside the box at 1280 x 720 */
-.reel-keys button { flex: 1 0 auto; display: inline-grid; justify-items: center; align-items: center; min-height: 3rem; padding: 0.4rem 0.6rem; font-weight: 700; font-size: 1.125rem; line-height: 1.2; color: var(--cream); background: var(--dusk); border: 0; cursor: pointer;
+.reel-keys button, .reel-turn > button { flex: 1 0 auto; display: inline-grid; justify-items: center; align-items: center; min-height: 3rem; padding: 0.4rem 0.6rem; font-weight: 700; font-size: 1.125rem; line-height: 1.2; color: var(--cream); background: var(--dusk); border: 0; cursor: pointer;
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--frame), 0 var(--u) 0 0 var(--frame), calc(var(--u) * -1) 0 0 0 var(--frame), var(--u) 0 0 0 var(--frame); }
-@media (hover: hover) { .reel-keys button:hover { background: #2f5d8a; } }
+@media (hover: hover) { .reel-keys button:hover, .reel-turn > button:hover { background: #2f5d8a; } }
 /* two columns of one width, however wide a button's words: in columns of 1fr, Sound on unbroken in the biggest OpenDyslexic
    spaced widest took 171 pixels to Back's 81 at 360 and stood 16 into the row's room at its right (round P11 on a phone,
    Maureen). Too wide for its half, a button's words take two lines (pairKeys, player.js) */
@@ -1440,8 +1474,9 @@ html[data-short] .watch-in:has(> .watch-pair > .mynotes:not([hidden])) { --over:
 html[data-short] .watch .reel:not(.is-full) { display: grid; grid-template-columns: minmax(0, max(12rem, (100svh - var(--over) - var(--fit, 0px)) * 16 / 9)) minmax(calc(23rem - var(--u) * 4), 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
 html[data-short] .watch .reel:not(.is-full) > .reel-screen { display: grid; align-content: center; grid-area: 1 / 1 / 3 / 2; background: var(--night); }
 html[data-short] .watch .reel:not(.is-full) > .reel-seek { grid-area: 3 / 1; }
-html[data-short] .watch .reel:not(.is-full) > :is(.reel-cap, .reel-keys) { grid-column: 2; border-left: var(--u) solid var(--frame); }
-html[data-short] .watch .reel:not(.is-full) > .reel-keys { grid-row: 2 / 4; align-content: end; }
+html[data-short] .watch .reel:not(.is-full) > :is(.reel-cap, .reel-keys, .reel-turn) { grid-column: 2; border-left: var(--u) solid var(--frame); }
+html[data-short] .watch .reel:not(.is-full) > :is(.reel-keys, .reel-turn) { grid-row: 2 / 4; align-content: end; }
+html[data-short] .watch .reel.has-turn:not(.is-full) > .reel-cap { grid-row: 1; }   /* where it is before the end */
 /* with nothing to play there are no buttons (.is-sorry), and the line beside the picture, theirs, stopped under the words */
 html[data-short] .watch .reel.is-sorry:not(.is-full) > .reel-cap { grid-row: 1 / 4; }
 html[data-short] .watch-pair.watch-pair:has(> .mynotes:not([hidden])) { display: block; }
@@ -1488,6 +1523,9 @@ html[data-short]:not([data-made]) .watch-pair.watch-pair > .mynotes { order: 1; 
    Send it's panel, for the few who would (24 Dec 2026) */
 html:not([data-made]) .watch-in:has(.reel.big-shown) > .watch-foot :is([data-send-it], [data-copy-link]) { --bg: #fffcf2; --lip: #c9c4a3; }
 html:not([data-made]) .watch-foot > .row > button[data-website] { display: none !important; }
+/* nor does whoever made one of their own letter want it there: of 161 readers' judgements, 22 marked it down under a school's or a
+   council's letter. It is in Send it's panel too, for a shop's own words (24 Dec 2026) */
+.watch-in[data-own-paper] > .watch-foot > .row > button[data-website] { display: none !important; }
 .watch-sent { font-weight: 700; color: var(--sky-mark); }
 .watch-sent:empty { display: none; }
 /* what Copy link did keeps its room (send.js): said, it moved Too much to take in? and the small print 35 pixels down
@@ -2111,6 +2149,14 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .account-buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 .account-says { margin: 0; max-width: none; font-weight: 700; color: var(--box-mark); overflow-wrap: anywhere; }   /* their address is in it: a long one held the panel wider than a small phone, with Close off the edge */
 .account-says:empty { display: none; }
+.account-top:not(.account-ticket) { display: contents; }
+/* what they are signing in to buy, carried with them from the plans page, its pictures too: in words alone they were not sure they had pressed the right key */
+.account-ticket { display: grid; gap: 0.5rem; margin: calc(var(--u) * 2); padding: 0.8rem 0.85rem 0.9rem; color: var(--cream); background: var(--night); box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep); }
+.account-ticket > p { margin: 0; max-width: none; line-height: 1.35; color: inherit; }
+.account-ticket > p:first-child { font-weight: 800; font-size: 1.25rem; }
+.account-ticket > .account-says { font-weight: 400; font-size: 1.125rem; }
+.account-ticket > svg { display: block; width: min(100%, 278px); height: auto; image-rendering: pixelated; }
+.account:has(.account-ticket) .join-no-card { display: none; }
 .account .account-form .account-says { padding-inline-start: 0.75rem; box-shadow: inset var(--u) 0 0 var(--red); }   /* what is wrong, beside the box it is typed in */
 /* The account's own page (/you: youHtml, service/member.mjs): their plan on a band of night, the way to more on it where there is
    more to buy, then a card each for their emails, reels and way in, side by side where there is room. The step before paying
@@ -2129,6 +2175,10 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .you-list p:empty { display: none; }
 .you-list p a { color: var(--ink); }
 .you-list .account-says { color: var(--ink); white-space: pre-line; }
+#you-plan > :is(strong, span) { display: block; margin-top: 0.3rem; }
+#you-plan strong { font-size: 1.15em; line-height: 1.3; color: var(--ink); text-wrap: balance; }   /* once they have stopped: that nothing more is taken */
+#you-band-title > span:not([hidden]) { display: block; }
+#you-stands:not([hidden]) + span { margin-top: 0.18em; }
 .you-list > .you-top h2 { font-size: clamp(1.7rem, 2.5vw + 0.75rem, 2.75rem); line-height: 1.1; }
 .you-ends { display: grid; gap: 0.25rem; }
 .you-ends .btn { min-width: 9.75rem; justify-content: center; text-align: center; }
@@ -2144,6 +2194,7 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
     box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 4) 0 0 rgba(20, 27, 45, 0.2); }
   .you-top > :not(svg) { padding-block: 1.1rem; }
   .you-top > div > :is(p, .account-says) { max-width: 34rem; color: inherit; }
+  #you-plan strong { color: inherit; }
   .you-top svg { display: block; justify-self: end; align-self: end; width: min(22.5rem, 100%, max(0px, (100% - 8rem) * 999)); height: auto; }   /* none at all where they would be too small to be anything */
 }
 .you-whys { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 0 var(--u); }
@@ -2170,8 +2221,11 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 /* closing an account, asked in the place of the line it was pressed on */
 #you-closing > .you-card { grid-column: 1 / -1; }
 #you-closing h2:focus { outline: none; }   /* only for a screen reader to begin at */
-.you-goes { display: grid; gap: 0.5rem; }
-.you-goes p { color: var(--ink); }
+.you-goes { display: flex; flex-wrap: wrap; gap: 0.75rem 3rem; }
+.you-goes h3 { margin: 0 0 0.1rem; font-size: 1.125rem; line-height: 1.4; }
+.you-goes ul { margin: 0; padding: 0; list-style: none; font-size: 1.125rem; line-height: 1.5; }
+#you-closing-back { color: var(--ink); }
+#you-closing .account-buttons { margin-top: 0.25rem; }
 :is(.you-list, .till-pay) .mynotes-more input:checked + .mynotes-more-box { background: var(--gold); box-shadow: inset 0 0 0 var(--u) var(--line); }
 :is(.you-list, .till-pay) .mynotes-more input:checked + .mynotes-more-box::after { background: #141b2d; }
 #you-unchecked { display: grid; justify-items: start; gap: 0.5rem; }
@@ -2195,6 +2249,7 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .till-days span { display: block; padding: 0.35rem 0.25rem; background: var(--dusk); color: #ffffff; font: 1.75rem/1.2 var(--pixel); }
 .till-days li:first-child span { background: var(--red); }
 .till-days strong { display: block; margin-top: 0.5rem; font-size: 3.5rem; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em; }
+.till-days s { font-size: 0.62em; font-weight: 700; opacity: 0.7; text-decoration-thickness: 0.12em; }
 .till-days p { max-width: none; padding-inline: 0.5rem; font-size: 1.125rem; line-height: 1.35; }
 .till-any { max-width: none; font-size: 1.5rem; line-height: 1.25; font-weight: 800; text-wrap: balance; }
 .till-more { display: grid; gap: 0.75rem; font-size: 1.125rem; }
@@ -2227,32 +2282,35 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
     .plan > .btn { grid-column: 3; }
   }
 }
-:is(.plans-wall, .plans-free) { margin: calc(var(--u) * 2); background: var(--night); color: var(--cream); box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 4) 0 0 rgba(20, 27, 45, 0.2); }
-.plans-wall { justify-self: start; padding: 0.75rem; }
 /* the free ones, first and on their own, as they are the way in, and nobody signed out saw them in the list; then the rest */
-.plans-free { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 0.5rem; padding: 0.9rem; }
+.plans-free { margin: calc(var(--u) * 2); background: var(--night); color: var(--cream); box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 4) 0 0 rgba(20, 27, 45, 0.2);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 0.5rem; padding: 0.9rem; }
 .plans-free h2 { max-width: none; margin: 0; font-size: 1.375rem; line-height: 1.25; letter-spacing: -0.01em; color: inherit; }
 .plans-free p { max-width: none; margin: 0; font-size: 1.125rem; line-height: 1.4; }
 .plans-free .btn { grid-area: 1 / 2 / 3; justify-content: center; text-align: center; }
-.plans-more { max-width: none; margin: 1.5rem 0 0.6rem; font-size: 1.375rem; line-height: 1.2; }
-@container plans (width < 22rem) { .plans-free { grid-template-columns: minmax(0, 1fr); } .plans-free .btn { grid-area: auto; margin-top: 0.6rem; } }   /* a small phone, or big letters: its key under it */
-@supports not (container-type: inline-size) { @media (max-width: 24.49rem) { .plans-free { grid-template-columns: minmax(0, 1fr); } .plans-free .btn { grid-area: auto; margin-top: 0.6rem; } } }
-.plans-wall svg { display: block; max-width: 100%; height: auto; image-rendering: pixelated; }
-.plans-wall .wall-10 { display: none; }
-.plans-wall p { display: flex; align-items: center; gap: 0.6rem; max-width: none; margin: 0.4rem 0 0.5rem; font: 1.5rem/1.1 var(--pixel); }
-.plans-wall p::after { content: ''; flex: 1; height: 2px; background: var(--dusk); }
-.plans-wall p:last-child { margin-bottom: 0; }
-.plans-side { display: contents; }
+.plans-more { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.9rem; margin: 1.5rem 0 0.6rem; }
+.plans-more h2 { max-width: none; margin: 0; font-size: 1.375rem; line-height: 1.2; }
+.plans-more p { max-width: none; margin: 0; font-size: 1.125rem; line-height: 1.4; }
+.plans-more > [hidden] + p { display: none; }   /* nothing is sold */
+@container plans (width < 22rem) { .plans-free { grid-template-columns: minmax(0, 1fr); } .plans-free .btn { grid-area: auto; order: 1; margin-top: 0.6rem; } }   /* a small phone, or big letters: its key under it */
+@supports not (container-type: inline-size) { @media (max-width: 24.49rem) { .plans-free { grid-template-columns: minmax(0, 1fr); } .plans-free .btn { grid-area: auto; order: 1; margin-top: 0.6rem; } } }
+/* what a number buys, drawn: a small picture for each reel, twenty across, and ten on a phone, beside its words where there is room */
+.plan-films { grid-column: 1 / -1; margin-top: 0.6rem; }
+@container (width >= 22rem) { .plan > .plan-films { grid-column: 2 / -1; } }   /* under the words, and the number stands clear */
+.plan-films svg { display: block; max-width: 100%; height: auto; image-rendering: pixelated; }
+.plan-films .wall-10 { display: none; }
 .plans-facts { max-width: 60rem; font-size: 1.125rem; line-height: 1.5; }
 .plans-facts a { color: inherit; }
 /* The wall stands beside the list only where there is room for both in the reader's own letters, so it is a container that says so and not
    the browser's width: at 1280, in OpenDyslexic at its biggest, the list was left so little that "reels" and "month" were cut in two */
 .plans-page > .wrap { container: plans / inline-size; }
 @container plans (width >= 69rem) {
-  #plans-pick { grid-template-columns: minmax(0, 1fr) auto; }
-  #plans-pick > :is(.account-says, .plans-what, .plans-side:not(:has(> .plans-wall:not([hidden])))) { grid-column: 1 / -1; }
-  .plans-side { display: grid; gap: 1rem; }
-  .plans-side > .plans-wall:not([hidden]) + .plans-facts { width: 0; min-width: 100%; }   /* under the wall and as wide, where stopping and the money back are seen without scrolling */
+  .plan { grid-template-columns: 5.5rem 13.5rem minmax(0, 1fr) auto; }
+  .plan > .btn { grid-column: 4; }
+  .plan > .plan-films { grid-area: 1 / 3; margin-top: 0; }
+  .plans-free { grid-template-columns: 18.9rem minmax(0, 1fr) auto; }   /* its pictures begin where those of the list do */
+  .plans-free > .btn { grid-column: 3; }
+  .plans-free > .plan-films { grid-area: 1 / 2 / 3; margin-top: 0; }
 }
 .who-from { max-width: none; margin-top: 0.75rem; font-size: 1rem; }   /* the quiet way to who sells, in the terms */
 .who-from a { display: inline-block; padding-block: 0.4rem; color: var(--ink-soft); }
@@ -2278,16 +2336,15 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
   .you-card { padding: 0.75rem 1rem 0.9rem; gap: 0.4rem; }
   #plans-pick { gap: 0.75rem; margin-top: 0.5rem; }
   .plans-what { font-size: 1.125rem; }
-  .plans-wall, .plans-facts { margin-top: 0.75rem; }
+  .plans-facts { margin-top: 0.75rem; }
   .plan { grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 0.5rem; min-height: 5rem; padding: 0.55rem 0; }
   .plan b { min-width: 3.7rem; font-size: 1.875rem; }   /* three figures are no wider than the column, so every line's words begin in one place */
   .plan p { font-size: 1.0625rem; }
   .plan strong { font-size: 1.25rem; }
   .plan small { font-size: 0.9375rem; }
   .plan .btn { min-width: 6.9rem; padding-inline: 0.4rem; }
-  .plans-wall { justify-self: center; }
-  .plans-wall .wall-20 { display: none; }
-  .plans-wall .wall-10 { display: block; }
+  .plan-films .wall-20 { display: none; }
+  .plan-films .wall-10 { display: block; }
   .till-pay { gap: 1rem; }
   .till-move { padding: 0; }
   .till-any { font-size: 1.3125rem; }   /* in one line, on most phones */
@@ -2440,7 +2497,7 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
 /* ---------------------------------------------------------------- the whole reel on one page */
 /* */
 .steps.storyboard { max-width: none; }
-.sheet-part .head .btn { margin-top: 1.5rem; }
+.sheet-part .head > .row { justify-self: stretch; margin-top: 1.5rem; }   /* the whole width, so that on a phone its keys are as wide as the scenes under them */
 /* the heading is the reel's own title, written by Claude: on a phone at the bigger Easier reading sizes it shrinks with the
    screen, so that a long word in it ("lighthouses") stays whole rather than break in two; ordinary settings are unchanged */
 #sheet-title { font-size: min(clamp(2.1rem, 3.4vw + 1rem, 3.75rem), 10vw); }
@@ -2493,6 +2550,7 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
 /* The page a reel is watched on prints only the reel on one page: three scenes across. */
 @media print {
   .page-reel main > :not(.sheet-part), .page-watch main > :not(.sheet-part), #sheet-print { display: none !important; }
+  .sheet-part .head > .row, #sheet-copied { display: none !important; }
   .sheet-part { padding: 0; }
   .sheet-part .head { margin-bottom: 1.5rem; }
   /* the square beside the reel's name and the words that go with it, not under them: there it took a sixth of the page for
@@ -2654,6 +2712,8 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   /* the keys 12 pixels apart both ways, 4 of dark between their frames, as on a computer: 8 across stood their cream
      sides back to back, a bar twice as thick as the frame, notched at its ends (round P9 on a phone); the room comes
      from inside each, so all four still share one row at 360 */
+  .reel.has-turn.end-shown > .reel-turn { padding: var(--u) calc(0.9rem + var(--u)) 0.9rem; }
+  .reel .reel-turn > :is(button, .btn) { min-height: 2.75rem; padding: 0.2rem 0.5rem; font-size: 1rem; }
   .reel-keys { padding: var(--u) calc(0.9rem + var(--u)) calc(0.9rem + var(--u)); }
   .reel-keys button { padding: 0.3rem 0.25rem; font-size: 0.9375rem; min-height: 2.75rem; white-space: nowrap; }
   .reel-keys .reel-play { min-width: 3.75rem; }
@@ -2665,7 +2725,6 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .reel-by img { max-height: 3.25rem; padding: 0.25rem; }
   .reel-by strong { font-size: 1.375rem; }
   .reel-by span { font-size: 1rem; }
-  .reel-then { width: max-content; min-height: 2.75rem; padding: 0.3rem 0.9rem; font-size: 1rem; }
   .reel-big .ico { width: 1.05rem; height: 1.2rem; }
   .theatre-in { padding: 1rem; }
   .theatre-foot .btn { width: calc(100% - var(--u) * 2); }
