@@ -1,6 +1,6 @@
 // Checks a reel (the object a reel.js file exports) and fills in its defaults.
 // Pure: no DOM, so the same checks run in the browser, in the tools and in the tests.
-import { calmPicture, drawsNobody, greyItem, moods, mourned, namesOf, quiet, quietPicture } from './grave.js';
+import { REAL_MAX, TONES, calmPicture, drawsNobody, greyItem, moods, mourned, namesOf, quiet, quietPicture } from './grave.js';
 import { drawPicture, pictureProblems, samePeople } from './pictures.js';
 import { seenFor, withNames } from './said.js';
 import { arrivals, carriedOn, drawingsProblems, openingStage, stillSo } from './stage.js';
@@ -50,6 +50,8 @@ export function normalizeReel(raw, { base = '', you = null } = {}) {
   if (!CAPTION_STYLES.includes(captions)) problems.push(`captions: must be one of ${oneOf(CAPTION_STYLES)}`);
   const language = languageNamed(raw.language);   // French, fr or fr-FR are french
   if (language !== undefined && !LANGUAGES.includes(language)) problems.push(`language: must be one of ${oneOf(LANGUAGES)}; leave it out for any other language`);
+  if (raw.tone !== undefined && !TONES.includes(raw.tone)) problems.push(`tone: must be one of ${oneOf(TONES)}`);
+  if (raw.real !== undefined && !(Array.isArray(raw.real) && raw.real.length <= REAL_MAX.count && raw.real.every((name) => isText(name) && name.length <= REAL_MAX.letters))) problems.push(`real: must be a list of up to ${REAL_MAX.count} names, such as ["Rosa Parks"]`);
 
   const images = {};
   if (raw.images !== undefined) {

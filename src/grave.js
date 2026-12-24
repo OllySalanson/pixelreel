@@ -1,4 +1,4 @@
-// Real people and grave subjects, by plain rules, in every reel however it was made. A person nobody has described gets a look chosen
+// Real people and grave subjects, by what the reel's writer says of them (`real` and `tone`, format.js) and by plain rules beneath it, in every reel however it was made. A person nobody has described gets a look chosen
 // from their label, and a list ticks its lines off: right for a shopkeeper and for things to do, never for a real person or for the
 // dead (24 Dec 2026). So a real person is a plain grey figure with their name, and what tells of people's deaths is told with still
 // pictures on one dark backdrop, which only fade in. The words said are never touched.
@@ -6,6 +6,18 @@ import { ICONS } from './icons.js';
 import { PEOPLE } from './library.js';
 import { PALETTE } from './palette.js';
 import { drawingOf } from './stage.js';
+
+/** How a reel is to be told, as its writer says: as any reel is, calmly (calmPicture) or with the quiet pictures alone (quietPicture). */
+export const TONES = ['plain', 'calm', 'grave'];
+/** The most names a reel may give of the real people in it, and the most letters in one. */
+export const REAL_MAX = { count: 20, letters: 60 };
+
+/** Reel `raw` with a `tone` or a `real` that is not one left out: a slip of its writer's in either is no reason to write a reel again. */
+export function tidySaid(raw) {
+  if (raw === null || typeof raw !== 'object' || (raw.tone === undefined && raw.real === undefined)) return raw;
+  const { tone, real, ...rest } = raw, names = (Array.isArray(real) ? real : []).filter((name) => typeof name === 'string' && name.trim() && name.length <= REAL_MAX.letters).slice(0, REAL_MAX.count);
+  return { ...rest, ...(tone !== 'plain' && TONES.includes(tone) ? { tone } : {}), ...(Array.isArray(real) ? { real: names } : {}) };
+}
 
 /** What a real person is drawn in: one plain grey, head to foot. */
 export const FIGURE = '#8f96a3';
@@ -86,14 +98,18 @@ export function namesOf(raw) {
   const texts = [raw?.title, ...(raw?.scenes ?? []).flatMap((scene) => [scene?.say, scene?.caption])].map((text) => String(text ?? '')), whole = texts.join('. ');
   const full = new Set(texts.flatMap(pairs)), old = yearsIn(whole).some((year) => year < 2000), past = !FAMILY.test(whole) && (old || LONG_AGO.test(whole) || BEFORE_CHRIST.test(whole) || REGNAL.test(whole));
   const theirs = !old && LETTER.test(whole);
+  // whoever wrote the reel says who in it the world knows, by the words that are their own: "King", never "Dr"
+  const real = Array.isArray(raw?.real) ? new Set(raw.real.flatMap((name) => words(name).map(plain)).filter((word) => !BESIDE.has(word) && !TITLES.has(word) || raw.real.some((name) => plain(name) === word))) : null;
   return (label) => {
     const text = String(label ?? '').trim();
-    if (!text || theirs || OURS.has(text.toLowerCase()) || THEIRS.test(text)) return false;
+    if (!text) return false;
+    if (real && words(text).some((word) => /^\p{Lu}./u.test(word) && real.has(plain(word)))) return true;
+    if (theirs || OURS.has(text.toLowerCase()) || THEIRS.test(text)) return false;
     const [first, ...rest] = words(text);
     // "Chilly crew" and "School office" only begin with a capital, as any label does
     if (rest.length && rest.every((word) => /^\p{Ll}/u.test(word)) && ANYBODY.has(plain(rest.at(-1))) && !said.has(plain(first))) return false;
     const all = words(text), names = all.filter((word) => /^\p{Lu}./u.test(word) && !known(plain(word)));
-    return names.length > 0 && (past || names.some((word) => FAMOUS.has(plain(word)) || full.has(plain(word))) || pairs(text).length > 0);
+    return names.length > 0 && (past || names.some((word) => FAMOUS.has(plain(word)) || (!real && full.has(plain(word)))) || (!real && pairs(text).length > 0));
   };
 }
 
@@ -176,9 +192,13 @@ export function moods(raw) {
     const here = yearsIn(text), past = history || (!war && (here.length ? here.every((year) => year < REMEMBERED) : longAgo));
     return past ? 'calm' : one ? 'grave' : 'deaths';
   };
+  if (raw?.tone === 'grave') return scenes.map(() => 'grave');
   const found = scenes.map(tells), first = [tells(name), found[0]], heavy = (mood) => mood === 'grave' || mood === 'deaths';
-  if (first.some(heavy) || found.filter(heavy).length > 1) return scenes.map(() => 'grave');
-  const calm = first.some(Boolean) || found.filter(Boolean).length > 1;
+  const calm = raw?.tone === 'calm' || first.some(Boolean) || found.filter(Boolean).length > 1;
+  if (first.some(heavy) || found.filter(heavy).length > 1) {
+    // its writer, who read the question, says it is not: calm, then, but where it is an atrocity after all
+    return scenes.map(() => (TONES.includes(raw?.tone) && ![name, ...scenes].some((text) => ATROCITY.test(part ? text.replace(SLAVES, ' ') : text)) ? 'calm' : 'grave'));
+  }
   return found.map((mood) => (mood === 'grave' ? 'grave' : mood || calm ? 'calm' : null));
 }
 
@@ -208,7 +228,7 @@ export function calmPicture(p) {
 
 const BACK = '#10141d', INKY = '#05070b', PALE = '#d9d6cc', SOFT = '#9aa1ad';
 /** The things a grave scene may have in it, by name: what stands still and says what happened, or remembers it. */
-const QUIET = new Set(['candle', 'map', 'globe', 'railway-track', 'barbed-wire', 'gate', 'fence', 'gravestone', 'war-memorial', 'poppy', 'flower', 'wreath', 'star-of-david', 'letter', 'document', 'scroll', 'book', 'newspaper', 'photo', 'picture-frame', 'suitcase', 'shoe', 'statue', 'ocean-liner', 'church']);
+export const QUIET = new Set(['candle', 'map', 'globe', 'railway-track', 'barbed-wire', 'gate', 'fence', 'gravestone', 'war-memorial', 'poppy', 'flower', 'wreath', 'star-of-david', 'letter', 'document', 'scroll', 'book', 'newspaper', 'photo', 'picture-frame', 'suitcase', 'shoe', 'statue', 'ocean-liner', 'church']);
 const isQuiet = (name) => QUIET.has(name) || /^map-of-|-map$/.test(name ?? '');
 const CHILD = new Set(['girl', 'boy', 'baby', 'children']);
 /** A candle, lit: the one thing every grave reel has to hand. */

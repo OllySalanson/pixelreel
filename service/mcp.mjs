@@ -374,6 +374,15 @@ const TOPIC_INPUT = {
   description: 'What the reel is about, broadly: the one of these that fits best, or "other".'
 };
 
+/** How to tell of real people and of deaths: what the reel says of itself (`real`, `tone`), and what the player then shows (src/grave.js). */
+const GRAVE_ADVICE = [
+  'Real people, and deaths:',
+  '- Where somebody in the reel really lives or lived and the world knows them (Rosa Parks, a king, a singer), add "real" to the reel: the labels in it that are their names, such as ["Rosa Parks", "King"]. They are plain grey figures with their name, as nobody real is given a face by guesswork. Only if you are sure of both, give them their own "skin" and "hair", and they are drawn so. Never put in "real" anybody from somebody\'s own letter, family or work, or anybody made up.',
+  `- Where the reel is about a genocide, slavery, a massacre, a famine, terror, a disaster, or a death that people living now remember or may be grieving, add "tone": "grave" to it. Then it has still, quiet pictures on one dark backdrop: people as grey figures, and ${[...QUIET].join(', ')}, or a map by its name. Put one to three of those in a scene, each with a label that says something: any other thing is shown as its label alone, and no move is shown, so one pulse a stage is enough. No Reelie, no joke, and a list only of plain names or facts.`,
+  '- Where it tells of older deaths and wrongs that are taught in school (Henry VIII\'s wives, the Black Death, the Titanic), or of what to do when somebody has died, add "tone": "calm" to it. It keeps its own pictures, with no tick, cross, cheer, confetti, burst or Reelie in them: use none.',
+  '- Any other reel has no "tone".'
+];
+
 /** What Claude is told about the stage: the one question, the rules, and the library. Built from the library itself, so it never drifts. */
 function STAGE_GUIDE(draws) {
   return [
@@ -390,6 +399,7 @@ function STAGE_GUIDE(draws) {
     '- One thing does something to another: two sides fight, someone or something eats, water or tea is poured or runs from a tap (pour), a moon or a planet goes round (orbit), or one thing turns into another (change: put only the thing as it was on the stage, not what it becomes as well, and it becomes `what` as Peter says so). Where the question is about a thing that changes, show it change, in the scene that says why: "finger" into "wrinkly fingers", or, where only its colour changes, the same thing by each colour, "green banana" into "brown banana", never into itself.',
     'Use a card only for what a card is for: a title picture to open; a table for what really is a table (a timetable, the lines of a bill, prices, dates); a list for steps in words that nothing can show; a big picture once at most, for the one number the reel turns on.',
     'Keep one cast and one place for the reel where you can: the same people in the same spots from scene to scene, so it reads as one story. Reelie, the film reel who presents Pixel Reel, can stand at the side (far-left or far-right) and say a word or two in some scenes; never let Reelie stand for anything else.',
+    ...GRAVE_ADVICE,
     `Words on a stage are labels only: ${STAGE_MAX.label} words at most under a thing, ${STAGE_MAX.say} in a bubble. Never a sentence in a picture: Peter says the sentences.`,
     'Use a thing only for what it really is: a house is a home, never a computer; a music note is music, never an answer. If the library has nothing that is the thing, name the thing itself: Pixel Reel has thousands more pictures by name, and ' + (draws ? 'draws any it lacks' : 'what it lacks is a plain card with its name') + '. Name it plainly, in one to three words, as a child would ("bee", "honey jar", "wind turbine"), and say what is special about it in its label ("Worker bee"). A label cannot show how a thing is: under a plain grey rock, "Wet stone" reads as a whetstone, and a clean rug labelled "Wine stain" has no wine on it: give the thing its "stain". Where it matters that a thing is wet, hot, broken, burning or lit, show that with a move too: rain falling from it (fall, what rain, on it), steam rising from it, or it breaks, burns or glows. Never a brand or a character, and never a person that way: people are below.',
     'Give every move a "cue": the words Peter says as it happens, copied from "say". The service times the move to them, so the letter flies as Peter says "sends a letter".',
