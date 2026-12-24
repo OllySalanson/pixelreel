@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { beforeEach, describe, it } from 'node:test';
-import { askedHere, keepFileKind, keepSaid, keepWanted, readNotes, saidFor, sentFirst, settleAsked, writeNotes } from '../site/js/notes.js';
+import { askedHere, helpHere, keepFileKind, keepHelp, keepSaid, keepWanted, readNotes, saidFor, sentFirst, settleAsked, writeNotes } from '../site/js/notes.js';
 import { keepTogether } from '../site/js/together.js';
 import { claimWords, dropOldWords, FORGOTTEN, forgetWords, keepWords, onForgotten, TAB_WORDS_AT, WORDS_AT, WORDS_FORGOTTEN, WORDS_KEEP_MS, wordsAt } from '../site/js/unsent.js';
 
@@ -64,6 +64,17 @@ describe('words typed and never sent', () => {
     assert.doesNotMatch(tab.all(), /lost my job|pdf/);
     assert.equal(told, 1, 'and the page is told');
     assert.deepEqual([readNotes(device, 'make'), askedHere(device, 'other'), saidFor(tab, device, 'other')], [[], false, '']);
+  });
+
+  it('take who to ring about them too, which was kept for their reel in its own tab', () => {
+    const help = { says: 'Ask National Debtline, free. {0808 808 4000}', page: null, unchecked: true };
+    keepHelp(tab, 'mine', help);
+    assert.deepEqual([helpHere(tab, 'mine'), helpHere(tab, 'other'), helpHere(null, 'mine')], [help, null, null]);
+    forgetWords(device, { tab, now: NOW });
+    assert.equal(helpHere(tab, 'mine'), null);
+    keepHelp(tab, 'mine', help);
+    keepHelp(tab, 'next', undefined);
+    assert.equal(helpHere(tab, 'mine'), null, 'nor kept once the next is asked for');
   });
 
   it('go with the account they were typed under, as another signs in over it, and a question typed before signing in is still there to make', async () => {
