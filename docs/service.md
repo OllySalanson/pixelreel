@@ -3150,6 +3150,8 @@ whether the scene shows it, and if not, which picture does. It then drops in as 
 - One to a scene at most, only on a stage, never a person or a place, and only where the words copied
   are really in the line and name the picture (`saidOf`): asked not to, Claude still names now and then
   what a line only hints at.
+- A word with more than one meaning is brought on as the one the reel means (`bank/senses.jsonl`): the "tiny
+  needle" of a jab is a syringe, not a sewing needle with red thread.
 - Nothing there is moved, and it goes where nobody stands or walks to, with room on both sides
   (`standsClear`). Where there is none, or the scene has all the things or moves it may have, it is left
   out. What belongs in the sky goes up in it.

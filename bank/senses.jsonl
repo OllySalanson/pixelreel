@@ -3,6 +3,8 @@
 {"word":"application","is":"app-icon","near":["software","install","computer","windows","download","app"]}
 {"word":"arm","is":"robot-arm","near":["robot","robotic","factory"]}
 {"word":"ash","is":"tree","near":["dieback","leaves","woodland"]}
+{"word":"bag","is":"carrier-bag","near":["shop","shopping","supermarket","groceries","receipt","store","plastic"]}
+{"word":"bag","is":"tote-bag","near":["named bag","kit","pack","book","school","swap"]}
 {"word":"balance","is":"bank-statement","near":["bank","account","overdraft","owe","payment","savings"]}
 {"word":"bank","is":"riverbank","near":["river","stream","flood","erosion"]}
 {"word":"bar","is":"pub","near":["pub","beer","bartender","drinks"]}
@@ -49,6 +51,7 @@
 {"word":"cane","is":"sugar-cane","near":["sugar","rum","molasses","plantation"]}
 {"word":"canteen","is":"lunch-tray","near":["school","lunch","dinner","staff","office","workers"]}
 {"word":"cap","is":"bottle-top","near":["bottle","lid"]}
+{"word":"cap","is":"stop-sign","near":["connection","database","limit","request","server","quota","usage","spending cap","salary cap","reached the cap","over the cap"]}
 {"word":"cap","is":"price-tag","near":["price cap","energy","ofgem","tariff","bills"]}
 {"word":"capsule","is":"pill","near":["medicine","dose","swallow","vitamin","painkiller"]}
 {"word":"card","is":"playing-cards","near":["poker","magician","deck","shuffle","ace","jack"]}
@@ -184,6 +187,7 @@
 {"word":"magazine","is":"bullet","near":["rifle","bullet","gun","ammunition"]}
 {"word":"market","is":"market-stall","near":["stall","stallholder","vegetables","traders","weekly"]}
 {"word":"market","is":"share-chart","near":["shares","investors","stock","trading"]}
+{"word":"mask","is":"face-mask","near":["cough","germs","virus","flu","surgical","hospital","dust","covid","infection","nurse","pollution","catch a cold"]}
 {"word":"mass","is":"church","near":["catholic","priest","congregation","communion"]}
 {"word":"match","is":"lit-match","near":["flame","candle","strike","lit","spark"]}
 {"word":"match","is":"football","near":["football","team","goal","referee","league","kickoff"]}
@@ -198,6 +202,8 @@
 {"word":"mouse","is":"computer-mouse","near":["computer","click","cursor","laptop","keyboard","pointer","trackpad"]}
 {"word":"mummy","is":"woman","near":["daddy","baby","toddler","nursery","bedtime","nappy"]}
 {"word":"nail","is":"fingernail","near":["finger","varnish","manicure","cuticle","toe","salon"]}
+{"word":"needle","is":"syringe","near":["nurse","doctor","jab","vaccine","vaccination","injection","inject","injected","blood","blood test","clinic","insulin","dose","epipen"]}
+{"word":"net","is":"payslip","near":["gross","salary","tax","take home","wages","payroll","deductions","net pay","net income"]}
 {"word":"note","is":"quaver","near":["music","piano","tune","melody","guitar","sing"]}
 {"word":"note","is":"banknote","near":["cash","wallet","banknote","forged","pounds"]}
 {"word":"note","is":"sticky-note","near":["reminder","fridge","sticky","desk"]}
@@ -219,6 +225,8 @@
 {"word":"pin","is":"password-box","near":["cashpoint","bank","cash machine","card"]}
 {"word":"pin","is":"pin-cushion","near":["sewing","fabric","dressmaker"]}
 {"word":"pins","is":"bowling-pin","near":["bowling","alley"]}
+{"word":"pipeline","is":"flow-chart","near":["sales","data","deals","deploy","hiring","leads","software","candidates","customers"]}
+{"word":"pivot","is":"spreadsheet","near":["pivot table","spreadsheet","excel","rows","columns"]}
 {"word":"plane","is":"wood-plane","near":["carpenter","shavings","timber","joiner"]}
 {"word":"plant","is":"factory","near":["factory","assembly","manufacturing","workers","sewage","carmaker"]}
 {"word":"plant","is":"nuclear-power-station","near":["nuclear","reactor","uranium"]}
@@ -227,6 +235,7 @@
 {"word":"plaque","is":"blocked-artery","near":["artery","arteries","cholesterol","heart","blood"]}
 {"word":"plaque","is":"brain","near":["brain","alzheimers","amyloid","dementia"]}
 {"word":"plaque","is":"wall-plaque","near":["wall","statue","blue","famous","unveiled","memorial"]}
+{"word":"plaster","is":"plastering-trowel","near":["wall","ceiling","skim","damp","plasterer","brickwork"]}
 {"word":"plate","is":"tectonic-plates","near":["tectonic","earthquake","volcano","continent","mantle","crust"]}
 {"word":"plate","is":"number-plate","near":["car","registration","dvla","camera"]}
 {"word":"platform","is":"station-platform","near":["train","rail","railway","station","passengers","commuters"]}
@@ -269,6 +278,7 @@
 {"word":"root","is":"tooth","near":["dentist","dental","canal","gum"]}
 {"word":"root","is":"square-root-sign","near":["square","algebra","equation"]}
 {"word":"ruler","is":"crown","near":["king","queen","emperor","empress","empire","throne","kingdom","reign","pharaoh","dynasty","conquer"]}
+{"word":"sack","is":"box-of-belongings","near":["employer","boss","dismissal","dismissed","tribunal","redundancy","got the sack","final warning"]}
 {"word":"scales","is":"kitchen-scales","near":["flour","baking","grams","recipe"]}
 {"word":"scales","is":"bathroom-scales","near":["weight loss","diet"]}
 {"word":"scales","is":"balance-scales","near":["justice","balance","weigh"]}
@@ -279,6 +289,7 @@
 {"word":"school","is":"shoal-of-fish","near":["shoal","swim","shark","predator"]}
 {"word":"script","is":"computer-code","near":["code","python","bash","automate","server"]}
 {"word":"seal","is":"wax-seal","near":["wax","envelope","royal","document","stamped","magna carta"]}
+{"word":"seed","is":"banknote","near":["funding","investor","startup","start up","venture","seed round"]}
 {"word":"shell","is":"eggshell","near":["yolk","chick","hen","egg"]}
 {"word":"shell","is":"snail-shell","near":["snail","slug"]}
 {"word":"shell","is":"turtle-shell","near":["turtle","tortoise"]}
@@ -341,6 +352,7 @@
 {"word":"test","is":"exam-paper","near":["exam","school","revise","revision","marks"]}
 {"word":"test","is":"lateral-flow-test","near":["covid","swab"]}
 {"word":"tick","is":"insect","near":["bite","blood","lyme","tweezers"]}
+{"word":"ticket","is":"form","near":["helpdesk","help desk","support team","it team","it support","bug","software","developer","raise a ticket"]}
 {"word":"token","is":"abc-letters","near":["chatbot","language model","llm","word","prompt"]}
 {"word":"top","is":"spinning-top","near":["spin","spinning","gyroscope"]}
 {"word":"trailer","is":"film-reel","near":["film","cinema","movie"]}
