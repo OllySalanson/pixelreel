@@ -227,15 +227,34 @@ describe('the black pen', () => {
       }
     });
 
-    it('asks for no name to be rubbed out on a second page while it goes over that one too', async () => {
+    it('opens over the first page while the second is still to be looked at, and lets nobody past the second before it has been', async () => {
       await boxed((done, make) => done(make()), async (box) => {
+        const says = () => box.pen().find((one) => one.className === 'pen-says').textContent;
         box.choose('one.jpg', 'two.jpg');
         await until(() => box.pen()?.open);
+        assert.equal(box.key('Next page').disabled, false);
         box.key('Next page').fire('click');
-        assert.equal(box.pen().find((one) => one.className === 'pen-says').textContent, 'Rub over anything else that is yours.');
+        assert.deepEqual([says(), box.key('Done').disabled], ['One moment.', true], 'two photos kept a slow phone seven seconds, with nothing to see');
+        assert.equal(box.pen().fire('cancel'), false);
+        assert.equal(box.pen().gone ?? false, false, "nor does a phone's Back get past it");
+        await until(() => !box.key('Done').disabled);
+        assert.equal(says(), 'Rub over anything else that is yours.', 'and it asks for no name to be rubbed out where it goes over that one too');
         await settle(TURNED_MS + 30);
         box.key('Done').fire('click');
         await until(() => box.pen().gone);
+      }, { photo: photographed(LETTER).photo, still: true });
+    });
+
+    it('looks at a page it had not got to before anything goes, where the browser itself closes it', async () => {
+      await boxed((done, make) => done(make()), async (box) => {
+        box.choose('one.jpg', 'two.jpg');
+        await until(() => box.pen()?.open);
+        box.pen().fire('close');
+        await until(() => box.pen().gone);
+        await until(() => box.item());
+        box.make();
+        await until(() => box.sent.length);
+        assert.deepEqual([named(box.sent), box.sent.length], [[], 1]);
       }, { photo: photographed(LETTER).photo, still: true });
     });
 
@@ -292,6 +311,6 @@ describe('the black pen', () => {
     const code = read('site/js/pen.js');
     assert.match(code, /on\.drawImage\(photo, 0, 0\);\s*on\.fillStyle = BLACK;\s*for \(const \{ bars = \[\] \} of own\) for \(const bar of bars\) barOn\(on, bar, 1\);/);
     assert.match(code, /if \(!own\.length\) return file;/);
-    assert.doesNotMatch(code, /fetch\(|from '\.\/(?!maker\.js|whose\.js|reader\.js|calm\.js)/, 'it sends nothing, and knows nothing of the box');
+    assert.doesNotMatch(code, /fetch\(|from '\.\/(?!maker\.js|whose\.js|beside\.js|calm\.js)/, 'it sends nothing, and knows nothing of the box');
   });
 });

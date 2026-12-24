@@ -14,8 +14,7 @@ import { hears, wakes } from './onepress.js';
 import { joinPictures, shrinkPicture } from './maker.js';
 import { raisedIn } from './pagewords.js';
 import { pagesOf } from './pages.js';
-import { letterReader } from './reader.js';
-import { blackOut, penKey, spotsOn } from './pen.js';
+import { blackOut, penKey, penReady, spotsOn } from './pen.js';
 import { COMPANIES, ELSEWHERE_SAYS, FOUND, keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, STILL_SAYS, throughDoor, TICK_SAYS } from './door.js';
 import { canRecord, recordForService, wakeHearing } from './hearing.js';
 import { submit } from './older.js';
@@ -676,8 +675,8 @@ export const blackedOut = ({ name, photos: many }, { photos, file, thumb = null 
  * itself, and so of everywhere that has it, for good: it has no file to send until the black one is there, and none at all where that could
  * not be made. Gives whether anything was blacked out, and throws where it could not be. At `spots` (spotsOn) the pen has been already, as they look.
  */
-export const penned = (clip, open, { join = joinPictures, thumb = thumbOf, spots = [] } = {}) => open(clip.pages ?? [clip.file], {
-  spots,
+export const penned = (clip, open, { join = joinPictures, thumb = thumbOf, spots = [], later = [] } = {}) => open(clip.pages ?? [clip.file], {
+  spots, later,
   letGo() {
     for (const kept of ['from', 'whole', 'old', 'pages']) delete clip[kept];
     clip.file = null;
@@ -697,11 +696,15 @@ export const penned = (clip, open, { join = joinPictures, thumb = thumbOf, spots
 export async function penFirst(clip, { first = 0, look = spotsOn, open = blackOut, drawn = pagesOf, ...how } = {}) {
   const { told } = clip, pdf = clip.type === 'application/pdf';
   try {
-    const pages = pdf ? await drawn(clip.file) : clip.pages ?? [clip.file], spots = pages ? (await look(pages.slice(first))).map((one) => ({ ...one, page: one.page + first })) : [];
+    const pages = pdf ? await drawn(clip.file) : clip.pages ?? [clip.file];
+    // it opens over the first page with a name on it, and the rest are looked at while they watch: two photos kept a slow phone seven seconds (24 Dec 2026)
+    const later = (pages ?? []).slice(first).map((file, i) => ({ page: first + i, found: look([file]).then((found) => found.map((one) => ({ ...one, page: first + i })), () => []) }));
+    let spots = [];
+    while (later.length && !spots.length) spots = await later.shift().found;
     if (!spots.length) return true;
     const sent = pdf ? { ...clip, pages, ...(pages.length > 1 ? { photos: pages.length } : {}) } : clip;   // the PDF itself still, unless something is blacked out on its pages
     try {
-      if (await penned(sent, open, { ...how, spots })) { if (told) sent.told = told; if (pdf) { for (const kept of ['from', 'whole', 'pages']) delete clip[kept]; Object.assign(clip, sent, { pdf: true }); } }
+      if (await penned(sent, open, { ...how, spots, later })) { if (told) sent.told = told; if (pdf) { for (const kept of ['from', 'whole', 'pages']) delete clip[kept]; Object.assign(clip, sent, { pdf: true }); } }
     } finally { if (!sent.file) clip.file = null; }
     return true;
   } catch { return Boolean(clip.file); }
@@ -1895,7 +1898,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   }
   /** Clips `file` on, and has the button that makes the reel wait until it is. */
   const clipOn = (file, more) => { clipping = clipping.then(() => clip(file, more)); return clipping; };   // one after another: a second page waits for the first
-  hears(filer, () => { letterReader(); files.click(); });   // what looks for the name on a photo comes while they choose it
+  hears(filer, () => { penReady(); files.click(); });   // what looks for the name on a photo comes while they choose it
   const chose = () => {
     const chosen = givenFrom({ files: [...files.files], getData: () => '' });
     files.value = '';   // so the same file can be chosen again
