@@ -795,6 +795,11 @@ export const peekOf = ([first = 0, second = 0] = [], room = 0) => (first ? Math.
  */
 export const riseOf = ({ top = 0, peek = 0, foot = 0, line = 0 } = {}) => (peek && line < foot ? Math.max(0, Math.round(top + peek - foot)) : 0);
 
+/** How long the button hears no press where the card with who to ring has just stood over it: a finger on its way to 999 as the keyboard goes was on the button, and their reel began. */
+export const JUST_LEFT_MS = 1000;
+/** Whether that card, from `card.top` to `card.bottom`, stands over the button. */
+export const standsOver = (card, key) => card.top < key.bottom && card.bottom > key.top;
+
 /**
  * Whether what has the keyboard (`el`) takes typing or a paste itself, so the page leaves it
  * alone: somewhere to write, a list to choose from, a player (whose keys are its own), or
@@ -1137,7 +1142,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // away (24 Dec 2026). So while its first number does not show, the same card stands up over the button, on the keyboard's edge or the screen's, and goes back as there is room for it.
   // The one card moved, not a second: it is told once to somebody who listens to the page. A press on it holds it still, as the press itself puts the keyboard away, and 999 must not go
   // from under the finger.
-  let risen = 0, heldUntil = 0;
+  let risen = 0, heldUntil = 0, leftKey = 0;
   const pane = box.closest?.('.mynotes');   // beside a reel on a laptop it is a column that scrolls by itself (site.css), and ends before the screen does
   const footNow = () => Math.min(view ? view.offsetTop + view.height : globalThis.innerHeight ?? Infinity, pane && pane.scrollHeight > pane.clientHeight + 1 && getComputedStyle(pane).overflowY === 'auto' ? pane.getBoundingClientRect().bottom : Infinity);
   /** The card as it stands by itself: its `top`, how much of it must show (`peek`), and the `foot` of what does show. Null while there is nobody to ring. */
@@ -1152,6 +1157,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     let up = card ? riseOf({ ...card, line: box.getBoundingClientRect().top }) : 0;
     if (up && focused !== box && form.contains(focused) && focused.getBoundingClientRect().bottom > card.top - up) up = 0;   // never over what somebody has come to with Tab
     if (up === risen) return;
+    if (card && up < risen && standsOver(urgent.getBoundingClientRect(), make.getBoundingClientRect())) leftKey = Date.now();
     risen = up;
     urgent.style.transform = up ? `translateY(${-up}px)` : '';
   }
@@ -1162,6 +1168,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     addEventListener('scroll', raise, { passive: true, capture: true });   // and that column's own, which goes no further up
     addEventListener('resize', raise);
     for (const type of ['focusin', 'focusout']) document.addEventListener(type, () => later(120));
+    make.addEventListener('click', (e) => { if (e.detail && Date.now() - leftKey < JUST_LEFT_MS) { e.preventDefault(); e.stopImmediatePropagation(); } }, { capture: true });   // a finger's, not Enter's
     urgent.addEventListener('pointerdown', () => { heldUntil = Date.now() + 700; later(750); });
   }
   // once the line has grown with what was written or pasted in, the button under it has gone down
