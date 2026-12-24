@@ -26,10 +26,13 @@ await Promise.all(Array.from({ length: 5 }, async () => { for (let job; (job = j
     await page.goto(`${site}/you`); await page.waitForSelector('[data-settled]'); await wait(300);
     if (who === 'stopped') { await page.click('#till-stop'); await page.waitForSelector('#till-keep:not([hidden])'); await wait(300); }
     await page.evaluate(() => { document.getElementById('you-email').textContent = 'sam@example.org'; });
-    await page.click('#you-close'); await wait(500); if (!['today', 'built'].includes(way)) await page.evaluate(draw, [way, who === 'stopped']); await wait(400);
+    await page.click('#you-close'); await wait(500); if (way === 'built') await page.evaluate(() => { document.querySelector('[data-you-email]').textContent = 'sam@example.org'; }); else if (way !== 'today') await page.evaluate(draw, [way, who === 'stopped']); await wait(400);
     await page.screenshot({ path: `${dir}/page.png` }); writeFileSync(`${dir}/page.json`, JSON.stringify({ ...await page.evaluate(find), scale, from: 'closing' }, null, 1));
-    const seen = await page.evaluate(() => { const on = document.getElementById('you-close').getBoundingClientRect(); return `${Math.round(on.y)} to ${Math.round(on.bottom)} of ${innerHeight}, ${document.documentElement.scrollWidth > innerWidth ? 'WIDER' : 'fits'}, keyboard on ${document.activeElement?.id || document.activeElement?.tagName}`; });
-    console.log(`${way} ${who} ${size}: key ${seen}`);
+    const seen = await page.evaluate(() => { const on = (document.getElementById('you-yes') ?? document.getElementById('you-close')).getBoundingClientRect(); return `${Math.round(on.y)} to ${Math.round(on.bottom)} of ${innerHeight}, ${document.documentElement.scrollWidth > innerWidth ? 'WIDER' : 'fits'}, keyboard on ${document.activeElement?.id || document.activeElement?.tagName}`; });
+    let then = '';
+    if (way === 'built') { await page.keyboard.press('Tab'); const first = await page.evaluate(() => document.activeElement.innerText); await page.click('#you-keep'); await wait(200); const kept = await page.evaluate(() => `${document.activeElement?.id} ${document.getElementById('you-closing').hidden ? 'gone' : 'STILL THERE'}`);
+      await page.click('#you-close'); await wait(900); await page.click('#you-yes'); await page.waitForFunction(() => document.getElementById('you-out-says')?.innerText); then = `, Tab goes to "${first}", Keep it: ${kept}, then Yes: "${await page.locator('#you-out-says').innerText()}"`; await page.screenshot({ path: `${dir}/after.png` }); }
+    console.log(`${way} ${who} ${size}: key ${seen}${then}`);
   } catch (err) { console.log(`STUCK ${way} ${who} ${size}: ${err.message.split('\n')[0].slice(0, 120)} | at ${page.url().slice(0, 120)} | ${(await page.locator('main, body').first().innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 200)} | till: ${await page.locator('#till-pay-says').innerText().catch(() => '')}`); await page.screenshot({ path: `${dir}/stuck.png` }).catch(() => {}); }
   await context.close();
 } }));
