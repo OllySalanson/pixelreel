@@ -19,7 +19,7 @@ import { startStop, STOP_SAYS } from '../site/js/stop.js';
 import { onPage } from './small-page.js';
 
 const BASE = 'https://reels.example', SECRET = 'a secret of the tests\' own, longer than thirty-two letters';
-const SELLER = { name: 'A Seller, 1 High Street', email: 'help@example.org' }, FREE = { most: 2, period: 'month' };
+const SELLER = { name: 'A Seller', email: 'help@example.org' }, FREE = { most: 2, period: 'month' };
 const JAN = Date.parse('2027-01-20T10:00:00Z'), WHO = 'a'.repeat(32);
 
 describe('what each email says', () => {
@@ -61,7 +61,7 @@ describe('what each email says', () => {
     assert.match(all.paid.text, /£1 paid\.\n\nSmall: 10 new reels a month\.\n\nThe next £1 is on 20\u00a0February\./);
     assert.match(all.paid.text, /Changed your mind\? Email us by 3\u00a0February and you get it all back\./);
     assert.doesNotMatch(letters.paid({ plan: 'Small', taken: '£1', price: '£1', count: 10, next: JAN, now: JAN }).text, /Changed your mind/, 'the first time only');
-    for (const name of ['paid', 'failed', 'stopped', 'ended']) assert.ok(all[name].text.includes('Sold by A Seller, 1 High Street. Questions? help@example.org'), name);
+    for (const name of ['paid', 'failed', 'stopped', 'ended']) assert.ok(all[name].text.includes('Sold by A Seller. Questions? help@example.org'), name);
     assert.match(all.failed.text, /You can still make 1 new reel, for a few days\./);
     assert.match(letters.failed({ plan: 'Small', price: '£1', left: 0, count: 10 }).text, /for Small\.\n\nChange it, and you have 10 more to make\.\n/, 'never that they can still make reels, with none left');
     assert.match(letters.stopped({ until: JAN, refund: Date.parse('2027-02-03T10:00:00Z') }).text, /Want your money back\? Email us by 3\u00a0February and you get it all\./, 'one who stops in the first days');

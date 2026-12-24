@@ -19,6 +19,7 @@ import { PLAINLY } from './openrouter.mjs';
 import { byAccent } from './reels.mjs';
 import { frontSideHtml, frontTitleHtml, justJoinedHtml } from './front.mjs';
 import { plansHtml, youHtml } from './member.mjs';
+import { WHO_SAYS } from '../site/js/till.js';
 import { askHtml, companiesHtml, joiningHtml } from './joining.mjs';
 import { readShelf } from './shelf.mjs';
 import { codeVersion, ofVersion } from './static.mjs';
@@ -377,7 +378,7 @@ function inline(text) {
     .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, words, href) => `<a href="${href}">${words}</a>`);
 }
 
-/** The Markdown these pages use (headings, paragraphs, lists) as HTML. Comments are dropped. */
+/** The Markdown these pages use (headings, with {#id} after one that is led to, paragraphs, lists) as HTML. Comments are dropped. */
 export function markdownHtml(source) {
   const html = [];
   let para = [], list = null;
@@ -388,8 +389,8 @@ export function markdownHtml(source) {
     list = null;
   };
   for (const line of source.replace(/<!--[\s\S]*?-->\n?/g, '').split('\n')) {
-    const heading = /^(#{1,3}) (.+)$/.exec(line), item = /^(-|\d+\.) (.+)$/.exec(line);
-    if (heading) { flush(); html.push(`<h${heading[1].length}>${inline(heading[2])}</h${heading[1].length}>`); }
+    const heading = /^(#{1,3}) (.+?)(?: \{#([a-z]+)\})?$/.exec(line), item = /^(-|\d+\.) (.+)$/.exec(line);
+    if (heading) { flush(); html.push(`<h${heading[1].length}${heading[3] ? ` id="${heading[3]}"` : ''}>${inline(heading[2])}</h${heading[1].length}>`); }
     else if (item) {
       const tag = item[1] === '-' ? 'ul' : 'ol';
       if (para.length || (list && list.tag !== tag)) flush();
@@ -853,7 +854,7 @@ export function tillWords(till) {
   if (!till?.from) {
     return {
       freepromise: 'Free', freegood: 'Free, private, and yours to delete.', freefact: "It's free", freemore: 'No card needed.', freecosts: 'No. It is free.', freelead: 'It is free.',
-      freepress: 'Nothing. It is free.', freeabout: 'Pixel Reel is free.', freehome: 'Free, and made for', freeterms: 'Pixel Reel is free, and offered as it is.', freefair: 'so it\n  works for everyone.', payterms: till ? payTerms(till) : ''
+      freepress: 'Nothing. It is free.', freeabout: 'Pixel Reel is free.', freehome: 'Free, and made for', freeterms: 'Pixel Reel is free, and offered as it is.', freefair: 'so it\n  works for everyone.', payterms: till ? payTerms(till) : '', whosells: whoSells(till)
     };
   }
   const from = `from ${till.from.join(' or ')} a month`;
@@ -861,9 +862,12 @@ export function tillWords(till) {
     freepromise: 'Free to try', freegood: 'Free to try, private, and yours to delete.', freefact: 'Free to try', freemore: `You only pay if you want more new reels: ${from}.`,
     freecosts: `Not to try it. You only pay if you want more new reels: ${from}. Stop any time, in one press. <a href="/plans">See the prices</a>`, freelead: 'It is free to try.',
     freepress: `Nothing to try it. More new reels are ${from}.`, freeabout: 'Pixel Reel is free to try.', freehome: 'Free to try, and made for', freeterms: 'Pixel Reel is free to try, and offered as it is.',
-    freefair: 'so it\n  works for everyone.', payterms: payTerms(till)
+    freefair: 'so it\n  works for everyone.', payterms: payTerms(till), whosells: whoSells(till)
   };
 }
+
+/** The terms' last words, where there is a till that is told: whose name and address a buyer buys from (Till.page's `who`), which no other page, email or answer may say. */
+const whoSells = (till) => (till?.who ? `### ${WHO_SAYS} {#who}\n\nYou buy Pixel Reel from [[${till.who}]].` : '');
 
 /** The terms' own rule about paying, where there is a till: how it goes on, stops and is given back, and who is paid. */
 const payTerms = (till) => `

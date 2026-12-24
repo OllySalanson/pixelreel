@@ -1178,6 +1178,8 @@ html[data-paper="night"] .letter-title { color: #25272c; }
 .doc h1 { margin-bottom: 1.5rem; }
 .doc h2 { font-size: 1.875rem; margin-top: 3rem; margin-bottom: 0.75rem; }
 .doc p, .doc ul, .doc ol { margin-top: 1rem; }
+.doc #who { margin-top: 3rem; font-size: 1.125rem; }   /* who sells, small and last */
+.doc #who + p { margin-top: 0.25rem; font-size: 1rem; color: var(--ink-soft); }
 .doc ul, .doc ol { padding-left: 1.4em; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; max-width: 34em; }   /* a column no wider than the page, whatever the longest word in it */
 .doc ul { list-style: square; }
 .doc ol { list-style: decimal; }
@@ -2039,6 +2041,9 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .plan-gives li { display: flex; gap: 0.6rem; text-wrap: balance; }
 .plan-gives .px { flex: none; width: 1.25rem; height: auto; margin-top: 0.3rem; }
 .plan > .btn { justify-self: stretch; }
+.who-from { max-width: none; margin-top: 0.75rem; font-size: 1rem; }   /* the quiet way to who sells, in the terms */
+.who-from a { display: inline-block; padding-block: 0.4rem; color: var(--ink-soft); }
+.till-pay .who-from { margin-top: 0; }
 .plans-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1rem 1.75rem; margin: 2.5rem 0 0; padding: 0; list-style: none; font-size: 1.125rem; line-height: 1.45; }
 .plans-facts li { display: flex; align-items: center; gap: 0.9rem; }
 .plans-facts strong { display: block; }
