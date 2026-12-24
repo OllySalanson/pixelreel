@@ -9,6 +9,8 @@ const INK = '#1a1a24', NIGHT = ['#0b1220', '#101a33', '#172448', '#22305c', '#33
 const WALL = { base: '#7a2638', lit: '#96364a', dark: '#561a2a', deep: '#3a1120' }, GOLD = { lit: '#fff0b0', base: '#ffcc4d', dark: '#c98a12', deep: '#7d5410' };
 const WOOD = ['#5a2f1a', '#6e3c20', '#854a27', '#9c5a2f', '#b56f3b', '#cc8a4e'];
 const REEL_INKS = [['#ff7d6b', '#c03a3a', '#ffc4b5'], ['#ffcc4d', '#c98a12', '#fff0b0'], ['#55d6be', '#23917c', '#c0f5ea'], ['#8bb8ff', '#3f68c4', '#d9e7ff'], ['#c79bff', '#7a4bc0', '#ecdcff'], ['#ffa552', '#c4661a', '#ffdcb0']];
+/** The colours of the `k`th small reel: mixed, the same each time, and never those of the one beside it. */
+const inksOf = (k) => REEL_INKS[(k * 7 + Math.floor(k / 5) + 3 * Math.round(seeded(k * 3 + 2))) % REEL_INKS.length];
 const SMALL = ['..kkk..', '.kllak.', 'kldadak', 'klakaak', 'kadadsk', '.kassk.', '..kkk..'];
 const seeded = (n) => { const v = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return v - Math.floor(v); };
 
@@ -35,18 +37,18 @@ const HAT_INKS = { k: INK, r: '#d63a3a', s: '#ff8a78', x: '#98222f', y: '#ffcc4d
 
 /**
  * Where each of `n` small reels rests, in a booth `wide` across: [x from its middle, y up from the counter], every one there to be counted. A heap for a few, and
- * for many as wide as the booth, with a dip in the middle that leaves Reelie's eyes (`eyes` up, `clear` each side) to see out.
+ * for many as wide as the booth, with a dip in the middle that leaves Reelie's whole face out of it (from `eyes` up, `clear` each side).
  */
 export function heap(n, wide, { eyes = 18, clear = 15, room = 40 } = {}) {
   if (n < 6) return [-34, 32, 40, -41, 25].slice(0, n).map((x) => [Math.max(4 - wide / 2, Math.min(wide / 2 - 4, x)), 0]);
   const holds = (f) => [0, 1, 2].reduce((sum, row) => sum + Math.max(0, f - row * 3), 0);
-  for (const [apart, up] of [[6, 5], [6, 4], [5, 4], [5, 3], [4, 3]]) {   // closer together, until it is no taller than the room
+  for (const [apart, up, brim] of [[6, 5, 0.62], [6, 4, 0.62], [5, 4, 0.62], [5, 4, 1], [5, 3, 1], [4, 3, 1]]) {   // closer together, and then up to the brim, until it is no taller than the room
     const most = Math.floor((wide - 7) / apart) + 1, out = [];
     let foot = Math.min(most, 6);
     while (foot < most && holds(foot) < n) foot++;
     const mound = holds(foot) >= n;
     for (let row = 0; out.length < n && row < 60; row++) {
-      const across = mound ? foot - row * 3 : Math.max(Math.ceil(most * 0.62), foot - Math.floor(row * 0.8)), y = row * up;
+      const across = mound ? foot - row * 3 : brim === 1 ? most - row % 2 : Math.max(Math.ceil(most * brim), foot - Math.floor(row * 0.8)), y = row * up;
       for (let k = 0; k < across && out.length < n; k++) {
         const x = Math.round((k - (across - 1) / 2) * apart);
         if (!mound && y + 7 > eyes && Math.abs(x) < clear) continue;
@@ -123,11 +125,11 @@ export function boxOffice(px, w, h, t, { sign, counter, reels = 3, fell = 9, gon
       if (wide) { px.rect(INK, fx - 2, fy + 4, 5, 4); px.rect('#a3303a', fx - 1, fy + 5, 3, 2); } else { px.rect(INK, fx - 4, fy + 3, 1, 1); px.rect(INK, fx + 4, fy + 3, 1, 1); px.rect(INK, fx - 3, fy + 4, 7, 1); px.rect('#a3303a', fx - 2, fy + 5, 5, 1); px.rect(INK, fx - 1, fy + 6, 3, 1); }
     }
     // those of the ticket before drop out of sight, and then come this one's, each to its own place
-    if (gone && !still && gone.since < 0.3) for (const [k, [x, y]] of heap(gone.reels, inside - 4, { room: high - 11 }).entries()) { const [a, d, l] = REEL_INKS[(k * 7 + Math.floor(k / 5)) % REEL_INKS.length]; px.sprite(SMALL, cx + x - 3, counter - 7 - y + Math.round((gone.since / 0.3) ** 2 * (high * 0.9)), 1, false, { k: INK, a, d, l, s: d }); }
-    const lie = heap(reels, inside - 4, { room: high - 11 }), n = lie.length;
+    if (gone && !still && gone.since < 0.3) for (const [k, [x, y]] of heap(gone.reels, inside - 4, { room: high - 2 }).entries()) { const [a, d, l] = inksOf(k); px.sprite(SMALL, cx + x - 3, counter - 7 - y + Math.round((gone.since / 0.3) ** 2 * (high * 0.9)), 1, false, { k: INK, a, d, l, s: d }); }
+    const lie = heap(reels, inside - 4, { room: high - 2 }), n = lie.length;
     lie.map(([x, y], k) => [x, y, k]).sort((a, b) => b[1] - a[1]).forEach(([x, y, k]) => {
       const began = (k / n) * falls * 0.7, age = still ? 9 : fell - began; if (age < 0) return;
-      const from = -(counter - top) - 8, rest = -7 - y, drop = Math.min(1, age / 0.42), at = rest + (from - rest) * (1 - drop * drop), [a, d, l] = REEL_INKS[(k * 7 + Math.floor(k / 5)) % REEL_INKS.length];
+      const from = -(counter - top) - 8, rest = -7 - y, drop = Math.min(1, age / 0.42), at = rest + (from - rest) * (1 - drop * drop), [a, d, l] = inksOf(k);
       px.sprite(SMALL, cx + x - 3, counter + Math.round(at), 1, false, { k: INK, a, d, l, s: d });
     });
   });

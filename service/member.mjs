@@ -123,7 +123,7 @@ function heapSvg(reelie, { from = 0, to = 240 } = {}) {
 export function plansHtml({ free, till }, { escape }) {
   // the end that tears off is the key
   const ticket = ({ is = '', reels, many = reels, price, more, tear }) => `
-        <li class="ticket" data-reels="${reels}"${is}><b>${many} <span>reels</span></b><p><strong>${price}</strong> <small>${more}</small></p>${tear}</li>`;
+        <li class="ticket" data-reels="${reels}"${is}><b>${many}<span> reels</span></b><p><strong>${price}</strong> <small>${more}</small></p>${tear}</li>`;
   const offer = ({ id, reels, price, prices, own }) => ticket({ is: ` data-plan="${escape(id)}"${prices ? ` data-prices="${escape(JSON.stringify(prices))}"` : ''}`, reels, price: `<span data-price>${escape(price)}</span> <span class="whole">a month</span>`,
     more: own ? 'Your logo at the end' : 'Stop any time', tear: `<button class="ticket-tear" type="button" data-choose>Get ${reels}</button>` });
   return `<div id="plans-pick">

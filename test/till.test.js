@@ -1119,9 +1119,9 @@ describe('the pages, with the till off and on', () => {
     assert.deepEqual(cards.map((card) => [/data-plan="([^"]+)/, /data-price>([^<]+)/, /data-choose>Get (\d+)</].map((what) => what.exec(card)[1])), [['small', '£1', '3'], ['big', '£4', '9']]);
     assert.deepEqual(cards.map((card) => card.includes('<small>Your logo at the end</small>')), [false, true], 'what the big one gives, on it alone');
     // as many fall as the ticket says (boxoffice.js), and each says what it is a number of, and how often: 3 could be read as once and for ever (24 Dec 2026)
-    assert.deepEqual(tickets.map((one) => [/data-reels="(\d+)"/.exec(one)[1], one.includes('<span>reels</span></b>'), /class="whole">([^<]+)/.exec(one)[1]]), [['2', true, 'every month'], ['2', true, 'every month'], ['3', true, 'a month'], ['9', true, 'a month']]);
+    assert.deepEqual(tickets.map((one) => [/data-reels="(\d+)"/.exec(one)[1], one.includes('<span> reels</span></b>'), /class="whole">([^<]+)/.exec(one)[1]]), [['2', true, 'every month'], ['2', true, 'every month'], ['3', true, 'a month'], ['9', true, 'a month']]);
     // seen for five seconds as a line of the list, three of eight knew there was a free one, and one where to press for it (24 Dec 2026)
-    assert.match(tickets[0], /^ for-out" data-reels="2" data-free><b>2 .*<strong>Free <span class="whole">every month<\/span><\/strong> <small>No card<\/small>.*<a class="ticket-tear" href="\/#make">Start free<\/a>$/, 'the free one first, for somebody signed out');
+    assert.match(tickets[0], /^ for-out" data-reels="2" data-free><b>2<.*<strong>Free <span class="whole">every month<\/span><\/strong> <small>No card<\/small>.*<a class="ticket-tear" href="\/#make">Start free<\/a>$/, 'the free one first, for somebody signed out');
     // the page was a page of reading before anything could be pressed: how to stop, how to have it back and who sells are on the step before paying
     const front = html.slice(html.indexOf('id="plans"'), html.indexOf('id="till-pay"')).replace(/<[^>]+>/g, ' ');
     assert.ok(front.replace(/Your account|Change card|You have this now/g, ' ').split(/\s+/).filter((word) => /[a-z]{2}/i.test(word)).length < 50, front);
