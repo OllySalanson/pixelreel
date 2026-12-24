@@ -1449,11 +1449,15 @@ which went either way. It costs a hundredth of a cent and a second before Claude
 
 "Compare these two" needs both pages read. A reel reads every page its request names, each
 once, up to three (`PAGES_MOST` in `service/writer.mjs`): links that are notes of their own,
+links on lines of their own under a question (`apartFromLinks` in `site/js/given.js`, which
+makes them such notes: Shift and Enter before the link once meant that no page was opened),
 and links in a note of a few words (one line, 600 letters at most, as `site/js/given.js`
 tells words from writing: `fewWords`), so a second link pasted beside one already in the
 box counts, and one that cannot be read (a closed site, a video, a PDF) is turned away first,
 for nothing. A link in a piece of writing, such as a meeting's transcript, is part of the
-writing, and a GitHub repository is read by the service, as ever. A request with a page to
+writing, and so is one in a message of two lines or more, which may be good for one press
+only. The notes left on a reel are read in the same way, but never those the reels before it
+were made from. A GitHub repository is read by the service, as ever. A request with a page to
 read never searches the web. Claude is told, in the request and not
 in the instructions every reel is given (so the reels kept ready stay up to date), how
 many pages there are, to read them all and make one reel of them, comparing them where it

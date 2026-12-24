@@ -2,7 +2,7 @@
 // or not it has been given a writer to write one (service/writer.mjs, which needs the Claude
 // API and so is only loaded when the feature is switched on). A visitor gives one thing to
 // explain: a link or a few words, some writing, a PDF, a Word document or a picture.
-import { ABOUT_MAX, CHAIN_MAX, EMPTY_FILE_SAYS, fewWords, fileKind, linkSays, linksSay, LINK_MAX, NOTE_MAX, NOTES_MAX, noteFits, NOTHING_SAYS, PDF_MAX, PICTURE_MAX, saysSomething, TEXT_MAX } from '../site/js/given.js';
+import { ABOUT_MAX, apartFromLinks, CHAIN_MAX, EMPTY_FILE_SAYS, fewWords, fileKind, linkSays, linksSay, LINK_MAX, NOTE_MAX, NOTES_MAX, noteFits, NOTHING_SAYS, PDF_MAX, PICTURE_MAX, saysSomething, TEXT_MAX } from '../site/js/given.js';
 import { ANYWHERE, guessPlace, isPlace } from '../site/js/place.js';
 import { DocxError, PICTURE_HERE, wordsOfDocx } from './docx.mjs';
 
@@ -90,12 +90,11 @@ export function tidyText(text) {
 }
 
 /**
- * Throws a TryError for the first note that is a link Pixel Reel cannot read (linkSays in site/js/given.js). With
- * `inWords` (the notes for a first reel, where every link in a note of a few words is read too: linksIn in
- * service/writer.mjs), for the first such link in a few words as well; one in a piece of writing is never read.
+ * Throws a TryError for the first note that is a link Pixel Reel cannot read (linkSays in site/js/given.js), or that has one among a
+ * few words, as every link there is read too (linksIn in service/writer.mjs); one in a piece of writing is never read.
  */
-function refuseLinks(notes, { inWords = false } = {}) {
-  const refused = notes.map((note) => (inWords && fewWords(note) ? linksSay(note) : linkSays(note))).find(Boolean);
+function refuseLinks(notes) {
+  const refused = notes.map((note) => (fewWords(note) ? linksSay(note) : linkSays(note))).find(Boolean);
   if (refused) throw new TryError(refused);
 }
 
@@ -130,9 +129,9 @@ export function tidyFirstNotes(notes, { orNone = false } = {}) {
   if (!Array.isArray(notes)) throw new TryError(NOTHING_SAYS);
   if (notes.length > NOTES_MAX) throw new TryError(`That is too many notes for one reel: ${NOTES_MAX} at most.`);
   if (farTooLong(notes.reduce((sum, note) => sum + (typeof note === 'string' ? note.length : 0), 0), TEXT_MAX)) throw new TryError(TOO_MUCH);
-  const kept = notes.filter((note) => typeof note === 'string' && saysSomething(note)).map((note) => tidyText(note));
+  const kept = notes.filter((note) => typeof note === 'string' && saysSomething(note)).flatMap((note) => apartFromLinks(tidyText(note)));
   if (!kept.length && !orNone) throw new TryError(NOTHING_SAYS);
-  refuseLinks(kept, { inWords: true });
+  refuseLinks(kept);
   if (kept.join('\n').length > TEXT_MAX) throw new TryError(TOO_MUCH);
   return kept;
 }
