@@ -9004,6 +9004,8 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
   not added, and a document still takes the place of whatever is there. So too for photos shared together from a phone's Share menu, where the second was
   dropped without a word (docs/service.md, "Several photos").
 - **A reel made from one page of a letter says that there is more to read.**
+- **A blurred photo of a letter is said to be blurred, before a reel is spent on it.** "Photo added, but it is blurred. A date or an amount may be read
+  wrongly. Add a clearer one if you can." From such photos reels said £65.73 for £85.73, and the 8th for the 9th, as plain facts.
 
 | The two sides of a letter, put in one after the other, on a phone and a laptop: before, then now |
 | --- |

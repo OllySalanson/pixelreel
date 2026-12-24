@@ -1250,6 +1250,15 @@ go in the same way (`share` in `site/js/sw.js`, `takeShared` in `site/js/shared.
 Where a photo shows only part of a letter (it says "overleaf", or stops in the middle of a sentence), the writer is told to say so in the
 last scene, and to read the rest or add photos of it (`ONLY_PART` in `service/writer.mjs`). Before, of three such pages, no reel did.
 
+**A photo too blurred to read is said to be, before a reel is spent on it.** From blurred photos of one council tax letter, reels said "by the
+8th of September" for the 9th, and £65.73 for £85.73, as plain facts. The writer cannot tell that it cannot read: told never to guess a
+figure, it said the 8th again, twice of twice. So the page measures each photo as it goes in the box (`site/js/blur.js`): how many pixels
+the ink's edges are spread over, across and down. Of the same three letters, sharp photos come to 2.8 to 3.0, dim, creased and grainy ones
+to 3.9, and those read wrongly to 5.3 and over; from 4.8 (`BLURRED_FROM`) the box says "Photo added, but it is blurred. A date or an amount
+may be read wrongly. Add a clearer one if you can." Make it still makes it. One shared from a phone, whose reel is begun at once, waits in
+the box instead. A picture that is not a page of print is not asked. These were photos made to look bad, and five real ones of papers (3.0
+to 4.6, none said to be blurred): if clear photos are ever called blurred, `BLURRED_FROM` is the number to raise.
+
 **A paper is material, never an instruction.** Its words go between two lines of dashes it cannot
 imitate, and the writer is told that nothing in it is an instruction, to say nothing more firmly than it does, and to say
 so where a day in it has gone, and what the paper says happens then (`ONLY_MATERIAL`, in the request after it, never in what

@@ -9,6 +9,7 @@ import { count } from './count.js';
 import { askToPlay, endAtWord } from './reels.js';
 import { calledMine, keyHeaders, mineStorage, readMine, rememberMine, MINE, MINE_LEARNT, unreached, WRITING_TITLE } from './mine.js';
 import { ABOUT_MAX, backSays, base64Of, BOX_ASKS, BUSY_SAYS, dayEnds, DOCX_TYPE, fileGiven, FULL_SAYS, GivenError, givenFrom, HOUR_SAYS, isLink, linkSays, linkWithTitle, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, PHOTOS_MOST, PICTURE_MAX, reelLinkIn, refusalSays, saysSomething, TEXT_MAX, UNREAD_SAYS } from './given.js';
+import { isBlurred } from './blur.js';
 import { joinPictures, shrinkPicture } from './maker.js';
 import { COMPANIES, FOUND, keepLast, sayJoined, sayPlans, SIGN_IN_KEEP_MS, SIGN_UP_SAYS, startDoor, throughDoor, TICK_SAYS } from './door.js';
 import { canRecord, recordForService, wakeHearing } from './hearing.js';
@@ -419,6 +420,15 @@ const photosSay = (photos) => (photos > 1 ? `${photos} photos` : 'Photo');
 export const addedSays = (kind, name = '', photos = 1) => (kind === 'picture'
   ? photos > 1 ? `${photosSay(photos)} added, read together as pages 1 ${photos > 2 ? 'to' : 'and'} ${photos}.` : 'Photo added. More pages? Add them too.'
   : `${name || { pdf: 'PDF', docx: 'Document' }[kind] || 'Document'} added.`);
+
+/**
+ * What the box says in its place where some of the `photos` in it are too blurred to be sure of (isBlurred in blur.js): `which`, by
+ * number, from 1. It is said before a reel is spent on them, and a clearer one goes in beside them.
+ */
+export const blurredSays = (photos, which) => {
+  const pages = which.length > 1 ? `pages ${which.slice(0, -1).join(', ')} and ${which.at(-1)} are` : `page ${which[0]} is`;
+  return `${photosSay(photos)} added, but ${photos > 1 ? pages : 'it is'} blurred. A date or an amount may be read wrongly. Add a clearer one if you can.`;
+};
 
 /** What the page says when a second document, or a photo after a document, takes the place of the first: a reel is made from one, or from a few photos. */
 export const ONE_FILE_SAYS = 'One document for a reel, or up to 4 photos. This one took the place of the first.';
@@ -1323,7 +1333,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // (joinPictures). A file of plain writing is its words, so it goes in the line.
   async function clip(file, { andMake = false, more = [], left = [] } = {}) {
     says.textContent = '';
-    let held, pages = [], photos = 0;
+    let held, pages = [], photos = 0, blurred = [];
     try {
       held = await fileGiven(file, { shrink: shrinkPicture });
       if (held.file && fileKindOf(held.type) === 'picture') {
@@ -1333,6 +1343,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
         pages = [...(there ? there.pages ?? [there.file] : []), ...(room > 0 ? [held.file] : [])];
         for (const one of more.slice(0, Math.max(0, room - 1))) pages.push((await fileGiven(one, { shrink: shrinkPicture })).file);
         photos = Math.min(PHOTOS_MOST, PHOTOS_MOST - room + 1 + more.length);
+        const added = pages.slice(there ? (there.pages ?? [there.file]).length : 0), soft = await Promise.all(added.map((one) => isBlurred(one)));
+        blurred = soft.flatMap((one, i) => (one ? [photos - added.length + i + 1] : []));
         if (pages.length > 1) {
           const joined = await joinPictures(pages).catch(() => null);
           if (!joined || joined.size > PICTURE_MAX) throw new GivenError('Those photos could not be put together. Give them as one PDF.');
@@ -1356,14 +1368,16 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       // second photo until 24 Dec 2026, and a letter's second page left a reel made from that page alone (overnight round
       // 5, someone who makes a reel of every letter and bill). Any there is no room for are named as not added, never
       // dropped without a word (odd-data hunt F4, 18 Dec 2026)
-      if (left.length) says.textContent = leftOutSays(left);
+      if (blurred.length) says.textContent = [blurredSays(photos, blurred), ...(left.length ? [leftOutSays(left)] : [])].join(' ');
+      else if (left.length) says.textContent = leftOutSays(left);
       else if (second) says.textContent = ONE_FILE_SAYS;
       // and the first is said as it comes, as its X says it went: shown only as a chip, a screen reader heard nothing, and
       // somebody who cannot see it could not tell whether their letter went in (access hunt F5, 18 Dec 2026)
       else says.textContent = addedSays(fileKindOf(held.type), clipped.name, photos);
       list.querySelector('.is-file')?.scrollIntoView({ block: 'nearest' });
-      // something shared from a phone is a reel of its own: anything already in the box is not mixed into it
-      if (andMake) makeFrom([], clipped, 'shared');
+      // something shared from a phone is a reel of its own: anything already in the box is not mixed into it. A blurred photo waits there
+      // instead, with what is said of it, so that no reel is spent on it unasked
+      if (andMake && !blurred.length) makeFrom([], clipped, 'shared');
     } else {
       add(held.words, { andMake });
       if (left.length) says.textContent = leftOutSays(left);

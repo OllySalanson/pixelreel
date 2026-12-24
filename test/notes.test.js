@@ -8,6 +8,7 @@ import { SIGN_IN_KEEP_MS } from '../site/js/door.js';
 import { INSTEAD_LINK } from '../site/js/watch.js';
 import { ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, failedSays, KEPT_SAYS, READY_TITLE, FILE_SAYS, FILES_SAY, grownTo, keepNewest, keptAs, linkCameIn, linkLook, linkName, loneLink, MORE_MS, moreAbout, MOST_LINES, NEWEST_MS, newestMade, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, PAUSED_HREF, pausedLink, READY_LINK, readyHref, readNotes, rememberPassed, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn, dropWanted, keepWanted, takeWanted, WANTED, broughtOn, keepShort } from '../site/js/notes.js';
 import { FORGOTTEN } from '../site/js/unsent.js';
+import { printed } from './printed.js';
 
 /** A stand-in for the browser's own storage. */
 const storage = () => {
@@ -383,7 +384,7 @@ describe('the box', () => {
     assert.equal(ONE_FILE_SAYS, 'One document for a reel, or up to 4 photos. This one took the place of the first.');
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
     assert.match(notes, /const second = Boolean\(clipped\) && photos < 2;\n {6}clipped = \{ file: held\.file,/, 'whether one was already there, asked before it is replaced');
-    assert.match(notes, /\n {6}draw\(\);\n(?: {6}\/\/[^\n]*\n)+ {6}if \(left\.length\) says\.textContent = leftOutSays\(left\);\n {6}else if \(second\) says\.textContent = ONE_FILE_SAYS;\n/, 'said once the new one is in the list');
+    assert.match(notes, /\n {6}draw\(\);\n(?: {6}\/\/[^\n]*\n)+ {6}if \(blurred\.length\) [^\n]*\n {6}else if \(left\.length\) says\.textContent = leftOutSays\(left\);\n {6}else if \(second\) says\.textContent = ONE_FILE_SAYS;\n/, 'said once the new one is in the list');
     assert.match(notes, /async function clip\(file, \{ andMake = false, more = \[\], left = \[\] \} = \{\}\) \{\n {4}says\.textContent = '';/, 'and gone with the next one given');
   });
 
@@ -1019,7 +1020,7 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     Object.defineProperty(globalThis, 'createImageBitmap', { configurable: true, value: async (file) => ({ name: file.name, width: 1500, height: 2000, close() {} }) });
     document.createElement = (tag) => {
       if (tag !== 'canvas') return make.call(document, tag);
-      const canvas = Object.assign(make.call(document, 'div'), { getContext: () => ({ fillRect() {}, drawImage: (picture, ...at) => { if (canvas.width > 100) drawn.push([picture.name, ...at]); } }), toBlob: (done) => { canvases.push([canvas.width, canvas.height]); done(new File([new Uint8Array(3_000)], 'joined.jpg', { type: 'image/jpeg' })); }, setAttribute() {} });
+      const on = [], canvas = Object.assign(make.call(document, 'div'), { getContext: () => ({ fillRect() {}, drawImage: (picture, ...at) => on.push([picture.name, ...at]) }), toBlob: (done) => { canvases.push([canvas.width, canvas.height]); drawn.push(...on); done(new File([new Uint8Array(3_000)], 'joined.jpg', { type: 'image/jpeg' })); }, setAttribute() {} });
       return canvas;
     };
     const says = () => page.parts['mynotes-says'].textContent, settled = () => new Promise((done) => { setTimeout(done, 30); });
@@ -1283,6 +1284,38 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       delete globalThis.createImageBitmap;
       if (had) Object.defineProperty(globalThis, 'sessionStorage', had); else delete globalThis.sessionStorage;
       page?.put();
+    }
+  });
+
+  // a photo of a council tax letter too blurred to read: reels said the wrong day and the wrong amount as plain facts (24 Dec 2026)
+  it('says a photo is too blurred to be sure of, before a reel is spent on it, and makes none of one shared from a phone', async () => {
+    const { blurredSays, startNotes } = await import('../site/js/notes.js'), wrongly = 'A date or an amount may be read wrongly. Add a clearer one if you can.';
+    assert.equal(blurredSays(1, [1]), `Photo added, but it is blurred. ${wrongly}`);
+    assert.equal(blurredSays(2, [2]), `2 photos added, but page 2 is blurred. ${wrongly}`);
+    assert.equal(blurredSays(4, [1, 3, 4]), `4 photos added, but pages 1, 3 and 4 are blurred. ${wrongly}`);
+    const page = doorHome(), clear = printed(), soft = printed({ blur: 5 }), { document } = globalThis, make = document.createElement, had = Object.getOwnPropertyDescriptor(globalThis, 'createImageBitmap');
+    Object.defineProperty(globalThis, 'createImageBitmap', { configurable: true, value: async (file) => ({ name: file.name, width: 1100, height: 1500, close() {} }) });
+    document.createElement = (tag) => {
+      if (tag !== 'canvas') return make.call(document, tag);
+      let shown = null;
+      const canvas = Object.assign(make.call(document, 'div'), { getContext: () => ({ fillRect() {}, drawImage: (picture) => { shown = picture; }, getImageData: () => (/soft/.test(shown.name) ? soft : clear) }), toBlob: (done) => done(new File([new Uint8Array(3_000)], 'joined.jpg', { type: 'image/jpeg' })), setAttribute() {} });
+      return canvas;
+    };
+    const says = () => page.parts['mynotes-says'].textContent, jpg = (name) => new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1]), new Uint8Array(2_000)], name, { type: 'image/jpeg' });
+    try {
+      const notes = startNotes('make', { first: true });
+      notes.ready();
+      await notes.file(jpg('soft.jpg'), { andMake: true });
+      assert.equal(says(), blurredSays(1, [1]), 'said, and no reel begun');
+      assert.equal(page.parts['mynotes-make'].disabled, false, 'though they may still make it');
+      await notes.file(jpg('clear.jpg'));
+      assert.equal(says(), '2 photos added, read together as pages 1 and 2.', 'a clearer one beside it, and nothing said of the first again');
+      await notes.file(jpg('soft too.jpg'), { more: [jpg('clear.jpg')], left: ['page 5.jpg'] });
+      assert.equal(says(), `${blurredSays(4, [3])} One document for a reel, or up to 4 photos. "page 5.jpg" was not added.`);
+    } finally {
+      document.createElement = make;
+      if (had) Object.defineProperty(globalThis, 'createImageBitmap', had); else delete globalThis.createImageBitmap;
+      page.put();
     }
   });
 
