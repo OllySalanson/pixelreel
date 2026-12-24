@@ -17,7 +17,7 @@ export function draw(scene, t, px) {
   const E = (a, b) => px.ease(a, b), lerp = (a, b, q) => a + (b - a) * q, clamp = v => Math.max(0, Math.min(1, v));
   const SKIN = { a: ["#b8784e", "#dd9f6e", "#f3c294", "#8a4a34", "#e88a68"], b: ["#5e3524", "#86503a", "#a86c4a", "#3c1f18", "#a0564a"] };
   const HAIR = { a: ["#3a2018", "#5c3626", "#85553c"], b: ["#241f30", "#383046", "#5a5070"] };
-  const TEAL = ["#226a62", "#349488", "#5cb8a8"], BLUE = ["#2f4a80", "#4268aa", "#6c96d8"], COAT = ["#c08a20", "#f0bc3c", "#ffdc78"];
+  const TEAL = ["#226a62", "#349488", "#5cb8a8"], COAT = ["#c08a20", "#f0bc3c", "#ffdc78"];
   const SOIL = ["#4a2e1e", "#6b4228", "#8a5a38", "#b0805a"], EARTH = ["#6f37a8", "#a468dc", "#dcb8f8"], OIL = ["#b8700c", "#f0a51e", "#ffe08a"];
   const LEAF = ["#2a6b45", "#439358", "#79c06a", "#b4e08c"], STONE = ["#5c677a", "#8793a6", "#b3bfce", "#dbe3ec"], WATER = ["#2f74b8", "#5aa6e0", "#a9d8f4", "#e6f6ff"];
   const STORM = "#47677f", RAIN = "#a9d4ec", NO = "#e0443f";
