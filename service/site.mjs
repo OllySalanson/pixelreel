@@ -510,6 +510,8 @@ const PLAY_ICON = '<svg class="ico" viewBox="0 0 7 8" shape-rendering="crispEdge
  * out of sight every other thing the wait may say, the two things the player says once it is
  * ready (READY, STILL), and words as long as a scene's longest (ROOM), so the words keep room
  * for the longest and none of it moves what is under them, then or the moment it can be played.
+ * `first`, the address of the picture it stands on until it is played, is shown from the start, under where the player will draw the same:
+ * a slow phone had a plain dark box there for the three seconds its scripts took to come (24 Dec 2026).
  * It is drawn as its script will leave it (site/js/watch.js): no Play, its buttons off (`off`:
  * so too one that could not be made), and the name it has while Claude writes it out of sight,
  * for the script to put what was asked for in its place (round 108: for a moment as the page
@@ -525,7 +527,7 @@ const PLAY_ICON = '<svg class="ico" viewBox="0 0 7 8" shape-rendering="crispEdge
  */
 export const STOP_WORDS = 'Stop and change my question';
 
-export function playerHtml(name = null, { titleHtml = null, waiting = null, held = [], off = Boolean(waiting) } = {}) {
+export function playerHtml(name = null, { titleHtml = null, waiting = null, held = [], off = Boolean(waiting), first = null } = {}) {
   const reel = name ? JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8')) : null;
   const title = titleHtml ?? escapeHtml(reel?.title ?? 'A pixel reel');
   const own = waiting ? null : reel?.intro ?? INTRO;
@@ -536,7 +538,8 @@ export function playerHtml(name = null, { titleHtml = null, waiting = null, held
   const keyOff = off ? ' disabled' : '';
   // with the big Play over its picture, the key under it plain (big-shown, player.js): it was gold too till the script woke
   return `<div class="reel${off ? ' is-waiting' : ' big-shown'}"${name ? ` data-reel="${escapeHtml(name)}"` : ''}>
-  <div class="reel-screen">
+  <div class="reel-screen">${first ? `
+    <img class="reel-first" src="${escapeHtml(first)}" width="960" height="540" alt="" fetchpriority="high">` : ''}
     <canvas width="960" height="540" role="img" aria-label="Pictures for: ${title}"></canvas>
     <button class="reel-big" type="button"${off ? ' hidden' : ''}>${PLAY_ICON}<span>Play</span></button>
     <button class="reel-full" type="button" aria-label="Fill the screen" aria-pressed="false"${keyOff}>${FULL_ICONS}</button>
@@ -1038,7 +1041,7 @@ function art(kind, name, scale, values = {}) {
   // the page holds none of its words, and drawn with only its first line it grew a line as its script put them in,
   // moving its buttons and all under them 31 pixels down (round 108, 1280 x 800)
   const made = name === 'named' && values.reelstate === 'ready';
-  if (kind === 'player') return name === 'empty' || name === 'named' ? playerHtml(null, { titleHtml: name === 'named' ? values.reeltitle ?? null : null, waiting, off: name === 'named' && !made, held: made ? [ROOM] : [] }) : playerHtml(name);
+  if (kind === 'player') return name === 'empty' || name === 'named' ? playerHtml(null, { titleHtml: name === 'named' ? values.reeltitle ?? null : null, waiting, off: name === 'named' && !made, held: made ? [ROOM] : [], first: made ? values.reelfirst : null }) : playerHtml(name);
   if (kind === 'mynotes') return notesHtml(name === 'first', { shown: values.here === 'on', again: values.againshown, voice: values.voicekey, door: Boolean(values.door), signUp: values.doorsignup === 'on', free: values.freepromise, cost: name === 'first' ? values.doorcost : '', ask: values.doorask, waiting: ['queued', 'writing', 'recording'].includes(values.reelstate) });
   if (kind === 'banked') return spriteSvg(banked(name).rows, { colours: banked(name).colours, scale: Number(scale) || 4 });
   const sprite = kind === 'icon' ? ICONS[name] && { rows: ICONS[name] } : SPRITES[name];
@@ -1576,7 +1579,7 @@ export function watchPage(name, baseUrl, { listed = false, here = false, countin
     fetch: `/reels/${name}/reel.json /reels/${name}/audio/manifest.json`,
     values: {
       here: here ? 'on' : 'off',   // whether the service makes reels itself, for where "Want one of your own?" leads
-      reeltitle: escapeHtml(title), theplayer: playerHtml(name), others: postersHtml({ links: true, except: name }), sheetsteps: sheetStepsHtml(name),
+      reeltitle: escapeHtml(title), theplayer: playerHtml(name, { first: `/watch/${name}/first.png` }), others: postersHtml({ links: true, except: name }), sheetsteps: sheetStepsHtml(name),
       // when it ends it offers the next one round: after the last example, the reel that explains Pixel Reel
       nextname: next, nexttitle: escapeHtml(reelTitle(next))
     }

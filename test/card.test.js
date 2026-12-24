@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { CARD, drawCard, fitTitle } from '../service/card.mjs';
+import { CARD, drawCard, drawFirst, fitTitle } from '../service/card.mjs';
+import { reelFromData } from '../src/format.js';
+import { createKit } from '../src/kit.js';
+import { clipLookup } from '../src/reel.js';
+import { narrationMs } from '../src/timing.js';
 
 const canvas = await import('@napi-rs/canvas').then(() => true, () => false);
 const skip = !canvas && 'needs @napi-rs/canvas (npm install)';
@@ -52,5 +56,25 @@ describe("a reel's own picture", { skip }, () => {
       scenes: [{ title: 'Kettle', caption: 'Boil it.', picture: { type: 'icons', items: [{ icon: 'cup', label: 'Tea' }] } }]
     };
     assert.deepEqual(sizeOf(await drawCard(tea)), CARD);
+  });
+});
+
+describe('the picture a reel stands on until it is played', { skip }, () => {
+  it('is what the player draws there, to the pixel, in a file a slow phone has at once', async () => {
+    const { createCanvas, loadImage } = await import('@napi-rs/canvas');
+    for (const name of ['gas-meter', 'pension-letter', 'how-chatgpt-talks']) {
+      const manifest = JSON.parse(readFileSync(new URL(`../reels/${name}/audio/manifest.json`, import.meta.url), 'utf8'));
+      const png = await drawFirst(reel(name), manifest);
+      assert.deepEqual(sizeOf(png), { width: 960, height: 540 }, name);
+      assert.ok(png.length < 70_000, `${name}: ${png.length} bytes`);
+      // as paint() in site/js/player.js does: its first scene, as it stands when its line has been read, held still
+      const scene = reelFromData(reel(name)).scenes[0], g = createCanvas(960, 540).getContext('2d'), h = createCanvas(960, 540).getContext('2d');
+      g.imageSmoothingEnabled = false;
+      g.scale(3, 3);
+      scene.draw(narrationMs(scene, clipLookup(manifest)(scene)) / 1000, Object.assign(createKit(g), { still: true }), scene);
+      h.drawImage(await loadImage(png), 0, 0);
+      const [player, page] = [g, h].map((of) => Buffer.from(of.getImageData(0, 0, 960, 540).data));
+      assert.ok(player.equals(page), `${name}: nothing changes as the player comes`);
+    }
   });
 });

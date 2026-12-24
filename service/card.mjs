@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { SPRITES } from '../site/js/sprites.js';
 import { reelFromData } from '../src/format.js';
 import { createKit, H, rand, W } from '../src/kit.js';
+import { clipLookup } from '../src/reel.js';
 import { narrationMs } from '../src/timing.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -33,6 +34,21 @@ export function fitTitle(title, room, widthOf) {
   let text = words.join(' ');
   while (text.length > 1 && widthOf(`${text}...`, size) > room) text = text.slice(0, -1);   // one very long word
   return { text: `${text.replace(/[\s.,;:!?-]+$/, '')}...`, size };
+}
+
+/**
+ * The picture a reel stands on until it is played, by itself, as the player draws it (sceneTime in site/js/player.js): for the reel's page to show
+ * from the first, until the player has come and drawn the same over it. `manifest` is its recordings, as its first scene stands as it does when
+ * that has been read. Resolves to a PNG of about 24 kilobytes, the same to the pixel: in 256 colours it was half of that, and some shades changed as the
+ * player came.
+ */
+export async function drawFirst(raw, manifest = null) {
+  const { createCanvas } = await import('@napi-rs/canvas');
+  const scene = reelFromData(raw).scenes[0], canvas = createCanvas(PICTURE.width, PICTURE.height), g = canvas.getContext('2d');
+  g.imageSmoothingEnabled = false;
+  g.scale(SCALE, SCALE);
+  scene.draw(narrationMs(scene, clipLookup(manifest)(scene)) / 1000, Object.assign(createKit(g), { still: true }), scene);
+  return canvas.encode('png');
 }
 
 /** Draws the card for a reel (reel.json, parsed). Resolves to a PNG. */

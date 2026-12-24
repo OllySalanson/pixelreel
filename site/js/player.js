@@ -297,6 +297,7 @@ export class ReelPlayer {
     this.pressed = Boolean(root.pixelreelPressed);   // Play was pressed before this script had come: boot.js kept it, with the sound started in that press
     this.audio = root.pixelreelPressed ?? new Audio();
     this.audio.preload = 'auto';
+    this.first = find('reel-first');   // the picture its page has under the player's own, until that is drawn (playerHtml)
     this.clock = pacedClock();   // the reel's own clock, which Peter's pace (Easier reading) slows or quickens
     this.show = null;          // what is loaded: see loadReel
     this.player = null;
@@ -1417,6 +1418,7 @@ export class ReelPlayer {
 
   paint(now) {
     if (!this.player) return;
+    if (this.first) { this.first.remove(); this.first = null; }   // the same is drawn over it now, or something else is
     const { g, px, canvas } = this, scenes = this.show.reel.scenes;
     const draw = (i, t, still) => {
       px.still = still;

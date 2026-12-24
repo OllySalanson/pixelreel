@@ -179,7 +179,7 @@ async function handleReel(req, res, id, rest, context) {
     // is drawn with its name and its picture in the message where nothing says that it is anybody's trouble (mayName), and else as Pixel Reel's own
     const ours = await isOurOwn(reels, id, status), named = ours || mayName(reels.moment(status), { typed: wasTyped(status) });
     const page = sitePage('reel', baseUrl, {
-      values: { reelid: id, reelstate: escapeHtml(status.state ?? ''), reelplayful: (await isPlayful(reels, id, status) ? ' data-playful' : '') + (ours ? ' data-ours' : '') + (ownPaper(status) ? ' data-own-paper' : ''), reeltitle: escapeHtml(status.title), reelwho: status.narrator ? languageName(status.narrator) : '', reellang: LANG_CODES[status.language] && status.language !== 'english' ? ` lang="${LANG_CODES[status.language]}"` : '', here: context.writer ? 'on' : 'off', mic: context.hearing ? 'on' : 'off', reelchecked: checkedHtml(status.checked), reelhelp: helpHtml(help), reelofficial: officialHtml(help) }, title: ours ? `${status.title} - Pixel Reel` : 'Pixel Reel', shared: named ? `${status.title} - Pixel Reel` : 'Pixel Reel', path: `/r/${id}`, counting: context.counting, door: context.door?.page ?? null,
+      values: { reelid: id, reelstate: escapeHtml(status.state ?? ''), reelplayful: (await isPlayful(reels, id, status) ? ' data-playful' : '') + (ours ? ' data-ours' : '') + (ownPaper(status) ? ' data-own-paper' : ''), reeltitle: escapeHtml(status.title), reelfirst: `/r/${id}/first.png${asChanged(status)}`, reelwho: status.narrator ? languageName(status.narrator) : '', reellang: LANG_CODES[status.language] && status.language !== 'english' ? ` lang="${LANG_CODES[status.language]}"` : '', here: context.writer ? 'on' : 'off', mic: context.hearing ? 'on' : 'off', reelchecked: checkedHtml(status.checked), reelhelp: helpHtml(help), reelofficial: officialHtml(help) }, title: ours ? `${status.title} - Pixel Reel` : 'Pixel Reel', shared: named ? `${status.title} - Pixel Reel` : 'Pixel Reel', path: `/r/${id}`, counting: context.counting, door: context.door?.page ?? null,
       // a visitor made it here, so somebody with no key to it was sent it (came.js). Whoever made one in Claude has none either, and the owner's own are not counted
       theirs: ['website', 'browser button'].includes(status.made?.way) && !status.made.ours,
       end: status.end ?? null,
@@ -304,6 +304,16 @@ async function handleReel(req, res, id, rest, context) {
     const png = await reels.card(id);
     if (!png) { res.writeHead(302, { ...SAFE, ...UNLISTED, location: '/site/art/reel-card.png', 'cache-control': 'no-store' }).end(); return; }
     sendBytes(req, res, png, { ...SAFE, ...UNLISTED, 'content-type': 'image/png', 'cache-control': 'private, max-age=3600' });
+    return;
+  }
+  if (rest === 'first.png') {
+    // the picture it stands on until it is played, for its page (playerHtml). None where its page has something else there, for whoever was sent it to
+    // guess at first (guess.mjs): the page holds nothing of that, so what it asked for is not there, which is no fault for a browser to write down
+    const raw = status.state === 'ready' ? await reels.reel(id) : null;
+    const guesses = raw && !status.language && await isPlayful(reels, id, status) && guessFor((await reels.notesOf(id)).join('\n'), raw);
+    const png = raw && !guesses ? await firstPicture(`r/${id}${asChanged(status)}`, async () => [raw, await reels.manifest(id)], context) : null;
+    if (png) sendBytes(req, res, png, { ...SAFE, ...UNLISTED, 'content-type': 'image/png', 'cache-control': 'private, max-age=3600' });
+    else res.writeHead(204, { ...SAFE, ...UNLISTED, 'cache-control': 'no-store' }).end();
     return;
   }
   if (rest === LOGO && status.end?.logo) {
@@ -1214,6 +1224,19 @@ function sendPressPack(req, res, context) {
   sendBytes(req, res, context.pressPack, { ...SAFE, ...UNLISTED, 'content-type': 'application/zip', 'content-disposition': 'attachment; filename="pixel-reel-press-pack.zip"', 'cache-control': fresh ? 'no-cache' : 'public, max-age=3600' });
 }
 
+/** How many reels' first pictures are remembered, the last asked for: a couple of megabytes. */
+const FIRSTS_KEPT = 200;
+
+/** The picture that reel `name` stands on until it is played (drawFirst), drawn once from what `read` gives, [its reel, its recordings], and remembered; or null if it cannot be. */
+function firstPicture(name, read, { firsts, fresh, log }) {
+  const drawn = (!fresh && firsts.get(name)) || Promise.all([read(), import('./card.mjs')]).then(([[raw, manifest], { drawFirst }]) => drawFirst(raw, manifest))
+    .catch((err) => { firsts.delete(name); log(`${name}: its first picture could not be drawn: ${err.stack ?? err}`); return null; });
+  firsts.delete(name);
+  firsts.set(name, drawn);   // the last asked for is the last to go
+  if (firsts.size > FIRSTS_KEPT) firsts.delete(firsts.keys().next().value);
+  return drawn;
+}
+
 /**
  * The picture a message shows for the page of one of the site's own reels
  * (/watch/<name>/card.png): drawn once, the way a made reel's is, and the site's own card if
@@ -1231,6 +1254,14 @@ async function sendWatchCard(req, res, name, { reels, cards, fresh, log }) {
   const png = cards.get(name);
   if (!png) { res.writeHead(302, { ...SAFE, location: '/site/art/share.png', 'cache-control': 'no-store' }).end(); return; }
   sendBytes(req, res, png, { ...SAFE, 'content-type': 'image/png', 'cache-control': fresh ? 'no-cache' : 'public, max-age=3600' });
+}
+
+/** The picture one of the site's own reels stands on until it is played (/watch/<name>/first.png), for its page. */
+async function sendWatchFirst(req, res, name, context) {
+  const read = (file) => JSON.parse(readFileSync(new URL(`../reels/${name}/${file}`, import.meta.url), 'utf8'));
+  const png = await firstPicture(name, () => [read('reel.json'), read('audio/manifest.json')], context);
+  if (png) sendBytes(req, res, png, { ...SAFE, 'content-type': 'image/png', 'cache-control': context.fresh ? 'no-cache' : 'public, max-age=3600' });
+  else res.writeHead(204, { ...SAFE, 'cache-control': 'no-store' }).end();
 }
 
 /**
@@ -1310,7 +1341,7 @@ const DEPLOYED = (() => {
 export function createService({ reels, baseUrl, log = () => {}, limits = null, trustProxy = false, listed = false, fresh = false, writer = null, hearing = null, hearFor = [], bottle = {}, counting = null, extensions = [], kept = {}, pause = new Pause(), door = null, money = null, hello = null, mailed = null, handover = null, refresh = null, keepAwake = null }) {
   const during = keepAwake?.during ?? asItIs;
   const context = {
-    reels, baseUrl: baseUrl.replace(/\/$/, ''), log, limits, listed, fresh, writer, hearing, counting, pause, door: writer ? door : null, money, handover, during, stopping: false, presses: new Map(), pages: new Map(), cards: new Map(), writing: new Map(),
+    reels, baseUrl: baseUrl.replace(/\/$/, ''), log, limits, listed, fresh, writer, hearing, counting, pause, door: writer ? door : null, money, handover, during, stopping: false, presses: new Map(), pages: new Map(), cards: new Map(), firsts: new Map(), writing: new Map(),
     extensions: new Set(extensions.map((id) => `chrome-extension://${id}`)),
     owner: (writer && door?.owner) || null,
     trustProxy: trustProxy === true ? 1 : Math.max(0, Math.floor(Number(trustProxy)) || 0), fewestForwarded: Infinity
@@ -1382,9 +1413,10 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
       if (reading && path === PRESS_PACK) { sendPressPack(req, res, context); return; }
       const cartoon = reading && /^\/bank\/cartoon\/([a-z0-9.-]{1,160})\.png$/.exec(path);
       if (cartoon) { await sendDaftCard(req, res, daftFrom(cartoon[1]), context); return; }
-      const watch = /^\/watch\/([a-z0-9-]+)(\/card\.png|\/play\.json|\/embed)?$/.exec(path);
+      const watch = /^\/watch\/([a-z0-9-]+)(\/card\.png|\/first\.png|\/play\.json|\/embed)?$/.exec(path);
       if (reading && watch && WATCH.includes(watch[1])) {
         if (watch[2] === '/card.png') await sendWatchCard(req, res, watch[1], context);
+        else if (watch[2] === '/first.png') await sendWatchFirst(req, res, watch[1], context);
         else if (watch[2] === '/embed') sendExampleEmbed(req, res, watch[1], context);
         else if (watch[2]) sendExamplePlay(res, watch[1], context);
         else sendSitePage(req, res, 200, `watch/${watch[1]}`, context);
