@@ -2081,7 +2081,7 @@ answer: a popcorn kernel cut open, the drop of water in it turning to steam unti
   in the store is changed, so taking an answer out of `answers/` puts the pictures before it back.
   Whatever works on a reel's own scenes (made again simpler, a line changed, `get_reel`) has them
   as they were written (`Reels.written`).
-- **What it weighs.** About 85 KB a reel, where one of stages is 2, so what a page plays from (`play.json`) is
+- **What it weighs.** 50 to 85 KB a reel, where one of stages is 2, so what a page plays from (`play.json`) is
   squeezed as it is sent, quickly (`squeezedNow` in `service/static.mjs`: 5 ms, as everybody else waits on it).
 - **Its video and its picture for a link.** A kept copy says which drawn answers its video was
   filmed with (`FILMED_WITH` in `service/reels.mjs`). The first reel handed out after a change has

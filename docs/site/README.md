@@ -8960,3 +8960,20 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | The end of a reel on a laptop and a phone: before, then now |
 | --- |
 | ![Two pictures each of a laptop and a phone. Before: a black box that says That is your reel. Now: the answer, such as Tiny germs blow gas bubbles in the cheese, across a night sky, over Reelie and everything from the reel standing in a row on a stage](log/v434-everybody-back-on.jpg) |
+
+### Version 435
+
+- **The front page's four answers are drawn.** "Why does popcorn pop?" showed a saucepan, a dial and the words "Pressure builds". It shows a kernel cut
+  in half: the drops of water in it boil, steam fills it, and the shell splits. Each scene of the four is one big picture that shows its answer, cut open
+  where the answer is inside and moving where the answer is a movement, for whoever cannot read or has the sound off. The words, the voice and the length
+  are as they were. `drawn` is the new kind of picture (`docs/scenes.md`), and docs/service.md, "Drawn answers", says how one goes in.
+- Eight fresh readers, each somebody different, were shown each reel both ways with the same words under it, in a mixed order, and asked which one tells
+  the answer with the words covered and the sound off, and which they would sooner watch. All eight chose the drawn one both times, for all four. What they
+  called the weakest scenes were drawn again where that made them plainer: the car that starts a jam is now seen slipping away over the hill.
+- **What a reel plays from is squeezed as it is sent**: a drawn one is 50 to 85 KB, not 140 to 300.
+- **It is painted once each time it changes**, eight times a second, and laid down whole in between. Painted box by box, it ran at 45 to 50 pictures a
+  second in Safari's engine, on a page with nothing else on it; now it keeps up with the screen there.
+
+| One scene of each of the four: before, then now |
+| --- |
+| ![Four pairs of pictures. Before: a saucepan beside a dial, a blue figure under a floating brain, a firefly between a flask and two red balls, and one blue car with a question mark. Now: a kernel of corn cut open and packed with steam over a flame, somebody walking a worn path with a tune going round in their head, two blue balls joined to a ring of orange ones in a bright glow, and a queue of braking cars while the yellow one that started it goes over the hill.](log/v435-drawn-answers.jpg) |
