@@ -1275,7 +1275,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   const wentQuiet = () => {
     clearTimeout(quiet);
     quiet = setTimeout(() => {
-      if (listening && !box.value.trim()) tell(NOT_HEARD);   // not a word in all that time: said, rather than the line going plain again
+      if (listening && !box.value.trim()) tell(NOTHING_HEARD);   // not a word in all that time: said, rather than the line going plain again
       stopListening();
     }, QUIET_MOST);
   };

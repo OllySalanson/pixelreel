@@ -2320,7 +2320,7 @@ describe('the microphone in Brave, where the service hears what is said', () => 
     }
   }));
 
-  it('says it could not be heard where nothing at all was said in half a minute', () => inBrave(async ({ parts, fire, open, tracks }) => {
+  it('says that nothing was heard where nothing at all was said in half a minute', () => inBrave(async ({ parts, fire, open, tracks }) => {
     const turn = () => new Promise((done) => { setImmediate(done); });
     mock.timers.enable({ apis: ['setTimeout'] });
     try {
@@ -2329,7 +2329,7 @@ describe('the microphone in Brave, where the service hears what is said', () => 
       for (let i = 0; i < 20; i++) await turn();
       mock.timers.tick(QUIET_MOST);
       for (let i = 0; i < 20; i++) await turn();
-      assert.deepEqual([tracks.length, parts['mynotes-mic'].title, parts['mynotes-says'].textContent], [1, 'Speak', 'That could not be heard. Type it instead.']);
+      assert.deepEqual([tracks.length, parts['mynotes-mic'].title, parts['mynotes-says'].textContent], [1, 'Speak', 'Nothing was heard. Press the microphone to try again.']);
     } finally {
       mock.timers.reset();
     }
