@@ -1127,8 +1127,8 @@ describe('the website with the front door on', () => {
     assert.doesNotMatch(privacy, /there are no accounts/);
     assert.ok(privacy.includes('a list of your reels, so they are on every device you sign in on'));
     assert.match(privacy, /on the device it\s+was made on or any you sign in on, or ask Claude/);
-    assert.match(sitePage('yours', 'https://reels.example', { door, values: { here: 'on' } }), /<p>No reels yet\.<\/p>\s*<p class="for-out"><span data-out-says="Have an account\?">Have an account\?<\/span> <button class="plain-btn" type="button" data-open="account"/);
-    assert.doesNotMatch(sitePage('yours', 'https://reels.example'), /Have an account|\{\{doorreels/);
+    assert.match(sitePage('yours', 'https://reels.example', { door, values: { here: 'on' } }), /<p data-quiet>No reels here yet\.<\/p>[\s\S]{1,300}<p class="for-out" data-quiet><span data-out-says="Made some on another device\?">Made some on another device\?<\/span> <button class="plain-btn" type="button" data-open="account"/);
+    assert.doesNotMatch(sitePage('yours', 'https://reels.example'), /another device|\{\{doorreels/);
   });
 
   it('never says, on any page or in any reel a page plays, that there are no accounts, nothing to sign up for, or no cookies', () => {
@@ -1565,14 +1565,14 @@ describe('the website with the front door on', () => {
 
     // and a phone let go of everything as its owner signed out of a library's computer, a film saved for a flight with it, and said nothing
     it('is told so, here and where they come to look for their reels, until they are in again', async () => {
-      const elsewhere = () => Response.json({ signedIn: false, elsewhere: true }), said = [{ dataset: { outSays: 'Have an account?' }, textContent: 'Have an account?' }];
+      const elsewhere = () => Response.json({ signedIn: false, elsewhere: true }), said = [{ dataset: { outSays: 'Have an account?' }, textContent: 'Have an account?' }, { dataset: { outSays: 'Sign in on both', outElsewhere: 'Sign in' }, textContent: 'Sign in on both' }];
       let kept;
       const look = () => { const { querySelectorAll } = globalThis.document; globalThis.document.querySelectorAll = (selector) => (selector === '[data-out-says]' ? said : querySelectorAll(selector)); };
       const on = async (answer, given = {}) => { const page = accountPage(answer, given); look(); try { for (const [key, value] of kept ?? []) page.stored.set(key, value); startDoor(); await soon(); kept = [...page.stored].filter(([key]) => [OUT_ELSEWHERE, KEPT_BEFORE].includes(key)); return page.fired.filter(Boolean); } finally { page.put(); } };
       assert.deepEqual((await after(elsewhere)).fired, [{ signedIn: false, here: false, elsewhere: true }], 'the box says it, where their words were');
       kept = [['pixelreel-mine-with', JSON.stringify({ of: 'jo', ids: [], gone: [], at: Date.now() })]];
       await on(elsewhere, { seen: 'in' });
-      assert.equal(said[0].textContent, ELSEWHERE_SAYS.out);
+      assert.deepEqual(said.map((el) => el.textContent), [ELSEWHERE_SAYS.out, 'Sign in'], 'and words that have others for it say those');
       said[0].textContent = 'Have an account?';   // the next page
       await on(out, { seen: 'out' });
       assert.equal(said[0].textContent, ELSEWHERE_SAYS.out);

@@ -817,8 +817,8 @@ export function privacyDoor(door) {
   };
 }
 
-/** On Your reels with none on this device, for somebody signed out: theirs may be with their account (site/js/together.js). */
-const REELS_WITH_ACCOUNT = '\n      <p class="for-out"><span data-out-says="Have an account?">Have an account?</span> <button class="plain-btn" type="button" data-open="account" aria-haspopup="dialog">Sign in to see your reels</button></p>';
+/** On Your reels with none on this device, for somebody signed out: theirs may be on another, and come here once they sign in on both (site/js/together.js). */
+const REELS_WITH_ACCOUNT = '\n      <p class="for-out" data-quiet><span data-out-says="Made some on another device?">Made some on another device?</span> <button class="plain-btn" type="button" data-open="account" aria-haspopup="dialog" data-out-says="Sign in on both to see them here" data-out-elsewhere="Sign in to see your reels">Sign in on both to see them here</button></p>';
 
 /** And over the list, where what is saved on a phone stayed as they signed out somewhere else (sayElsewhere, site/js/door.js): why there is no more of it. */
 const REELS_STAYED = '\n      <p class="for-out" data-out-why hidden>You signed out on another device. <button class="plain-btn" type="button" data-open="account" aria-haspopup="dialog">Sign in to see all your reels</button></p>';

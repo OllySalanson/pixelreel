@@ -1568,6 +1568,19 @@ html[data-made] .watch:has(.watch-what) { padding-top: 1.25rem; }
 .yours .mine > .btn { margin-top: 1rem; }   /* under the last reel's row gap: as near the list as a reel is to the next */
 .mine-none { display: grid; justify-items: start; gap: 1rem; margin-top: 1.5rem; }
 .mine-none[hidden] { display: none; }
+/* and with none, a picture house with nothing on (seats.js): the page goes dark, with room under its words for a row of seats and for
+   what Reelie says when pressed. A browser too old to be asked (:has) keeps the page on paper, as paper itself does */
+.yours > canvas { display: none; }   /* with reels there is no sky here to leave without its picture */
+.yours > .wrap { position: relative; }
+@media screen {
+  :root:not([data-mine]) .yours:has(.mine-none:not([hidden])) { --focus: #ffffff; display: grid; align-content: start; min-height: calc(100svh - var(--bar, 5.25rem)); padding-block: clamp(1.5rem, 4vw, 3rem) 15rem; background: #0b1220; color: var(--cream); }
+  :root:not([data-mine]) .yours:has(.mine-none:not([hidden])) > canvas { display: block; }
+  .yours:has(.mine-none:not([hidden])) :is(h1, p) { color: var(--cream); }
+  .yours:has(.mine-none:not([hidden])) .btn { --edge: #05080f; }
+  .yours .mine-none { gap: 0.75rem; margin-top: 0.75rem; }
+  .yours .mine-none p { margin: 0; }
+  .yours .mine-none .btn { margin-top: 0.5rem; }
+}
 
 /* What was asked sounds like an emergency (urgent.js): the number to ring, in the box and over a reel, the largest words near it, on the
    paper's card in either light, in a red frame no other part of the site has. Its links are a finger tall, as a phone rings them */
