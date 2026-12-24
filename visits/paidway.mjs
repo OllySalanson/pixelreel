@@ -20,21 +20,17 @@ const buy = async (page, plan) => { await page.goto(`${site}/plans`); await page
 const enter = async (page, email, back) => { await page.goto(`${site}/account/google/back?${new URLSearchParams({ email, checked: 'on', back })}`); await page.waitForSelector('html[data-account=in]'); };
 const WAYS = {
   today: () => {},
-  leaf: () => {
+  both: () => {
     const [, then] = document.querySelectorAll('#just-paid-has li'); then.lastElementChild.textContent = 'unless you stop';
-    document.getElementById('just-paid-next').textContent = 'Your 10 last until 24\u00a0January.';
-  },
-  words: () => {
-    const has = document.getElementById('just-paid-has'), box = document.getElementById('just-paid'); box.removeAttribute('data-leaves');
-    has.innerHTML = '<strong style="display:block">You have 10 reels, until 24\u00a0January.</strong>'; box.querySelector('p').innerHTML = 'Then it is £1 again, for 10 more, unless you stop. You can stop any time in <a href="/you">your account</a>. Your receipt is on its way by email.';
+    document.getElementById('just-paid-next').textContent = 'It is £1 a month for 10 fresh reels. These last until 24\u00a0January.';
   }
 };
 const told = (err) => console.log(`STOPPED ${err.message.slice(0, 200)}`);
 const three = async (size, way, how) => {
   const { page, step, context } = await person(size);
-  await enter(page, `just${size}${way}@example.org`, '/you'); await buy(page, 'small'); await page.click('#till-go'); await page.click('#pays'); await page.waitForURL(/localhost:\d+\/(#.*)?$/); await page.waitForFunction(() => document.querySelector('#just-paid-has')?.innerText.trim());
+  await enter(page, `just${size.replace('-', '')}@example.org`, '/you'); await buy(page, 'small'); await page.click('#till-go'); await page.click('#pays'); await page.waitForURL(/localhost:\d+\/(#.*)?$/); await page.waitForFunction(() => document.querySelector('#just-paid-has')?.innerText.trim());
   await wait(800); await page.evaluate(() => { const s = new CSSStyleSheet(); s.replaceSync('*, *::before, *::after { animation-play-state: paused !important; }'); document.adoptedStyleSheets.push(s); });
   await step(way, async () => { await page.evaluate(how); await wait(300); }); await context.close();
 };
-for (const [way, how] of Object.entries(WAYS)) await Promise.all(['390', '1366', '320'].map((size) => three(`${size}`, way, how).catch(told)));
+for (const [way, how] of Object.entries(WAYS)) await Promise.all(['390', '1366', '320', '390-big'].map((size) => three(`${size}`, way, how).catch(told)));
 await browser.close();
