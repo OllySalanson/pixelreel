@@ -5227,7 +5227,7 @@ describe('press words to hear them', () => {
       const classes = new Set();
       return new Element({ ...block('P', words), offsetParent: {}, querySelector: () => null, scrollIntoView() {}, classList: { add: (name) => classes.add(name), remove: (name) => classes.delete(name), contains: (name) => classes.has(name) } });
     });
-    const speech = { cancelled: 0, getVoices: () => [], speak: (u) => said.push(u), cancel() { this.cancelled++; } };
+    const speech = { cancelled: 0, speaking: false, pending: false, getVoices: () => [], speak(u) { said.push(u); this.speaking = true; }, cancel() { this.cancelled++; this.speaking = false; } };
     const given = {
       window: { speechSynthesis: speech, SpeechSynthesisUtterance: class { constructor(words) { this.text = words; } } }, Element,
       document: { documentElement: root, addEventListener() {}, querySelector: () => ({ querySelectorAll: () => parts }), querySelectorAll: (what) => (what === '.is-aloud' ? parts.filter((one) => one.classList.contains('is-aloud')) : [button]) },

@@ -168,7 +168,7 @@ export function createAloud({ speech, Utterance, lang = () => 'en-GB', rate = ()
       return u;
     });
     // some browsers never say that the voice has finished: never leave it marked for ever
-    timer.clear(watchdog);
+    if (watchdog !== null) timer.clear(watchdog);
     watchdog = timer.set(() => over(mine), speechWatchdogMs(lines.slice(from).map((line) => line.sentence).join(' ')) / pace);
   };
   const sayAll = (parts, spoken = lang()) => {
