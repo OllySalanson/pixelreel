@@ -44,8 +44,7 @@
           "Your email address",
           "Close it any time"
         ],
-        "start": 2.9,
-        "every": 0.75
+        "times": [2.4, 4.5, 8.2]
       }
     },
     {
@@ -128,8 +127,7 @@
             "label": "Pass it on"
           }
         ],
-        "start": 0.3,
-        "every": 2.4
+        "times": [0.3, 0.8, 4.9]
       }
     },
     {
