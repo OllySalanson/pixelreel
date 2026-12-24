@@ -255,8 +255,12 @@ const TO_ANYBODY = /\bwww\.|https?:|\.(?:gov|org|co)\.uk\b|\u00a9|\bcontact us\b
  * It wanted I, me or my three times, and three pages in twelve had fewer (24 Dec 2026): jottings, a match report and revision notes leave out the I, and a goodbye says you. One in doubt costs a look, and nobody is missed.
  */
 export const ownPage = (words) => noLetter(words) && (OF_ME.test(words) || !(TO_ANYBODY.test(words) || (words.match(TELLS_YOU) ?? []).length > 2));
-/** Whether nobody in `words` says I, me or my: what a rule hears in them may be a paper's own words, and Claude is asked first (Reels.hearPaper). An id card, somebody ill and a coal mine are none. */
-export const ofNobodysOwn = (words) => !/\b(?:i(?![).])|i['\u2019](?:m|ve|ll|d)|im|ive|me|my|myself)\b/i.test(words);
+const SAYS_I = /\b(?:i(?![).])|i['\u2019](?:m|ve|ll|d)|im|ive|me|my|myself)\b/i, SIGNS = /\bI (?:have read|agree to|accept (?:the|these)|confirm that|consent to|declare that|give (?:my )?(?:consent|permission))\b/i;
+/**
+ * Whether nobody in `words` says I, me or my: what a rule hears in them may be a paper's own words, and Claude is asked first (Reels.hearPaper). An id card, somebody ill and a coal mine are none. Nor, in a paper of some length,
+ * is what its reader might ask ("Can I stay the night?") or is to sign ("I agree to the terms above"): a clinic's leaflet, a club's policy and a tenancy agreement were each somebody's trouble for one such line (24 Dec 2026).
+ */
+export const ofNobodysOwn = (words) => !(words.length > LONG ? words.split(/(?<=[.!?])|\n/).filter((line) => !line.trimEnd().endsWith('?') && !SIGNS.test(line)) : [words]).some((line) => SAYS_I.test(line));
 /** `all`, no longer than `room`: whole where it fits, or how it begins, how it ends, and of what is between the sentences of whoever typed it first, each in its place. Forty words are one, where nobody puts a full stop. */
 function within(all, room) {
   if (all.length <= room) return all;
