@@ -2764,7 +2764,8 @@ and with it went the only key to a reel of their own letter. It leaves a cookie 
 `pixelreel_keys`: for that and nothing else, sent only to `/account`, read by no script, and in no database. The page says what its
 list holds as that changes (`POST /account/keys`), leaving out what an account has, and a browser that has forgotten is told it back in
 `GET /account` (`made`), as it asks who is signed in. What is brought back is each reel and its key: its title is asked for
-again, and a name given here is not kept. One that showed who to ring comes back to no list, as it was. Sixty go in it, the newest;
+again, and a name given here is not kept. One that showed who to ring comes back to no list, as it was, or, where its
+maker had pressed Keep it, to the list as kept (`.k` in the cookie), or its page would take it off again. Sixty go in it, the newest;
 Your reels says that signing in keeps them all for good. Where the first page opened is the reel's
 own, it was begun as if somebody had been sent it, so it opens once more as its maker's as soon as it is told (`MINE_TOGETHER`,
 `site/js/watch.js`), or, where somebody has touched it already, only Keep it comes. To try it, have a page clear `localStorage` and leave the cookies.
