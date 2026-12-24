@@ -51,6 +51,21 @@ export function turns(ms, now = () => performance.now(), wait = () => new Promis
   };
 }
 
+/**
+ * One thing after another, each when its turn comes, with the page's own turn between them: a row of posters comes into view
+ * all together, and their first pictures, drawn in one go, held a sliding page still as the looking did. One that fails does
+ * not keep the next from its turn.
+ */
+export function oneByOne(turn) {
+  let line = Promise.resolve();
+  return (work) => {
+    const done = line.then(turn).then(work);
+    line = done.catch(() => {});
+    return done;
+  };
+}
+const inTurn = oneByOne(turns(TURN_MS));
+
 /** How much of `shot`'s scene to pass over at its start: all but a beat of what it shows its place alone. */
 async function leadOf(shot) {
   const sample = document.createElement('canvas');
@@ -180,7 +195,7 @@ export function startShots(scope = document) {
       if (!shot.visible) continue;
       if (!shot.scene && !shot.asked) {
         shot.asked = true;
-        (shot.whole ? loaded() : Promise.resolve()).then(() => loadReel(shot.canvas.dataset.reel)).then(({ reel, durations, line }) => {
+        (shot.whole ? loaded() : Promise.resolve()).then(() => loadReel(shot.canvas.dataset.reel)).then(({ reel, durations, line }) => inTurn(() => {
           const i = Math.max(0, Math.min(reel.scenes.length - 1, (Number(shot.canvas.dataset.scene) || 1) - 1));
           shot.scene = reel.scenes[i];
           shot.span = durations[i];
@@ -195,7 +210,7 @@ export function startShots(scope = document) {
           }
           rest(shot);
           tick();
-        }).catch((err) => console.error(err));
+        })).catch((err) => console.error(err));
       } else {
         tick();
       }
