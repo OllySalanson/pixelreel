@@ -34,11 +34,20 @@ export { connectionOf };   // counted as every limit counts a visitor (limits.mj
 /** The cookie that lists the new reels a device made without an account, in the allowance's day or month. */
 export const MADE_COOKIE = 'pixelreel_made';
 
-/** How many new reels one internet connection may have without an account in a day, all its devices together, unless set. */
-export const PER_CONNECTION = 5;
+/**
+ * How many new reels one internet connection may have without an account in a day, all its devices together, unless set: a class, and a few more. A school,
+ * and thousands on one phone network, share an address, and with five the sixth of them was told to sign in at the first press of their life (24 Dec 2026).
+ */
+export const PER_CONNECTION = 40;
 
-/** How many sign-in emails, and how many new accounts, one internet connection may ask for in a day. */
-export const EMAILS_PER_CONNECTION = 20, ACCOUNTS_PER_CONNECTION = 20;
+/** How many new accounts one internet connection may make in a day. */
+export const ACCOUNTS_PER_CONNECTION = 200;
+
+/**
+ * And how many sign-in emails it may ask for: enough for a class, and never so many that one connection can leave nobody else any of the hundred a day there
+ * are (MailBudget). Past the first EMAILS_ALWAYS each goes only while the day has most of its emails left ('crowd').
+ */
+export const EMAILS_PER_CONNECTION = 40, EMAILS_ALWAYS = 20;
 
 /**
  * An allowance as set: "3/day" or "40/month", how many new reels in what period; null where it is unset (no limit).
@@ -256,7 +265,7 @@ export class Door {
           admitted.device = await this.#device(req, period);
           if (admitted.device.counted >= most) return refuse(401, { error: SIGN_UP_SAYS.more, signup: true });
         }
-        if (this.connections.count(caller) >= this.settings.perConnection) return refuse(401, { error: SIGN_UP_SAYS.more, signup: true });
+        if (this.connections.count(caller) >= this.settings.perConnection) return refuse(401, { error: admitted.device?.counted ? SIGN_UP_SAYS.more : SIGN_UP_SAYS.one, signup: true });
         admitted.connection = this.connections.add(caller);
       }
       if (this.money) {
@@ -584,12 +593,13 @@ export class Door {
       email = emailOf(body.email);
       if (!(await mailable(email.domain, this.resolve ? { resolve: this.resolve } : {}))) throw new AccountError(EMAIL_SAYS.nowhere);
       // a connection's limit says so, not that the address has had too many (outside hunt, 18 Dec 2026)
-      if (this.emailsBy.count(caller) >= EMAILS_PER_CONNECTION) throw new AccountError(noMoreToday(EMAIL_SAYS.fromHere, this.#instead));
+      const asked = this.emailsBy.count(caller), kind = asked < EMAILS_ALWAYS ? 'sign-in' : 'crowd';
+      if (asked >= EMAILS_PER_CONNECTION) throw new AccountError(noMoreToday(EMAIL_SAYS.fromHere, this.#instead));
       const { code, number } = await this.signIns.ask(email);
-      const taken = await this.budget.take('sign-in');
+      const taken = await this.budget.take(kind);
       if (!taken) {
         await this.signIns.unask(email);
-        throw new AccountError(noMoreToday(EMAIL_SAYS.full, this.#instead));
+        throw new AccountError(noMoreToday(kind === 'crowd' ? EMAIL_SAYS.fromHere : EMAIL_SAYS.full, this.#instead));
       }
       const counted = this.emailsBy.add(caller);
       try {

@@ -530,7 +530,7 @@ each step changing nothing a visitor sees until the last:
    whole door off, and the log says what is missing.
 
    Add `PIXELREEL_REELS_WITHOUT_ACCOUNT`, `PIXELREEL_REELS_PLAN_FREE` (`3/day`, `40/month`) and
-   `PIXELREEL_REELS_PER_CONNECTION` (5 unless set) once their numbers are chosen; unset, nobody has an allowance of
+   `PIXELREEL_REELS_PER_CONNECTION` (40 unless set) once their numbers are chosen; unset, nobody has an allowance of
    their own, as today. With `PIXELREEL_STOP` set, the day's money says when the day is full and the count of 30 reels
    goes, unless `PIXELREEL_TRIES_PER_DAY` is set. The log says at the start what is on (`the front door is on: ...`), or what is missing or
    wrong: live, the door stays off rather than take Cloudflare's test keys (they pass everyone) or
