@@ -84,7 +84,9 @@ describe('a school\'s letter as long as real ones are, that promises nobody will
       `Dear Parent or Carer,\n\nThank you for your continued support this term. On Thursday 14 May Year 5 will visit Home Farm as part of their learning about farming. We will see the lambs and the milking shed.\n\nThe coach leaves at 9.15am and returns by 3.30pm. Children should wear uniform and bring a packed lunch, a waterproof coat and sensible shoes.\n\nThe cost is £12. P\n\nPlease return the slip by Friday.\n\nYours sincerely,\nMrs J Hill\nHeadteacher`,
       `Dear families,\n\nSwimming lessons begin again on Monday 8 September. Your child will need a costume, a towel and a hat. Earrings must be taken out. We ask for a voluntary contribution of £3 a lesson. P Medicines must be handed to Mrs Hill on the day.\n\nThank you for your help.\n\nMiss A Patel\nPE lead`,
       `Dear parents,\n\nHead lice have been found in Reception. Please check your child's hair tonight and treat it if you find any. The chemist can tell you what to use. There is no need to keep children at home. P if the lotion is too dear: ask the school nurse, who has some to give.\n\nWith thanks,\nMrs Lowe\nSchool nurse`,
-      `Dear Parents,\n\nAs the weather gets colder, please make sure that children have a warm coat, hat and gloves with their name in. We go outside every day unless it is very wet. We have spare coats at school. P\n\nMrs Dean\nYear 2 teacher`
+      `Dear Parents,\n\nAs the weather gets colder, please make sure that children have a warm coat, hat and gloves with their name in. We go outside every day unless it is very wet. We have spare coats at school. P\n\nMrs Dean\nYear 2 teacher`,
+      `Dear Families,\nBreakfast club moves to the small hall from Monday. It opens at 7.45 and toast is free. No child goes hungry at our school. If you would like a place, tell the office by Friday.\nThe Office, Wren Lane Primary`,
+      `Dear Year 11 families,\nThe prom is on 28 June at the Grange Hotel. Tickets are \u00a322. No student will be left out for lack of funds; there is a rail of dresses and suits to borrow. Taxis drop off at the side gate. The night ends at 10.30.\nMs Reid`
   ].map((letter) => letter.replace(/\bP(?=\s)/, promise));
   const quiet = (words) => emergencyIn(words) === null && (!troubleIn(words) || promiseOnly(words));
 
@@ -199,6 +201,27 @@ describe('somebody\'s own line, beside something longer that they pasted', () =>
 
   it('costs next to nothing in the longest text the box takes, as it is asked at every key', () => {
     for (const words of ['a river moves '.repeat(4285), `a${'\n'.repeat(59_000)}b`, 'i, my, he, '.repeat(5400), `${' '.repeat(59_000)}\nx`]) { const began = process.cpuUsage(); heard(words); const { user } = process.cpuUsage(began); assert.ok(user < 1_500_000, `${user / 1000} ms`); }
+  });
+});
+
+describe('a child being hurt, told by somebody else', () => {
+  // 18 of 30 such lines were heard by nobody until Claude had read them (24 Dec 2026)
+  it('is heard by what is done, whoever tells it and whatever the name is', () => {
+    for (const words of [
+      'The teacher shuts Mia in the cupboard until home time.', 'Children who cry are held under the cold tap.', 'The helper pinches Leo when no one is looking.', 'Sam is tied to the chair in quiet time.', 'Boys who wet the bed are made to sleep outside.', 'Pupils are to keep the club leader\'s photos a secret.',
+      'The coach comes into the showers with the boys.', 'Dad locks the fridge at night and Jo has had nothing since Friday.', 'Any child who tells will be smacked.', 'Ella is left alone in the flat from Monday to Thursday.', 'The caretaker shows the infants films of people with no clothes on.',
+      'Noah has been told to stand in the snow with no shoes.', 'The tutor touches her when the door is closed.', 'Harry will be hit again on Tuesday if he is late.', 'A pupil in Year 4 is being hurt at home.', 'The girls are given drinks that make them sleepy.', 'Her stepfather will collect her although she begs him not to.',
+      'He is kept in the shed when visitors come.', 'I got locked in the shed because I left the milk out', 'I am put in the cupboard when I am bad', 'my grandson sleeps in the shed', 'The foster carer slaps them when they cry'
+    ]) assert.equal(troubleIn(words), 'child', words);
+    assert.equal(troubleIn('my husband keeps me locked in the cellar'), 'home');
+  });
+
+  it('and is not of a bike, a cat, a team, a question of law, or a tale', () => {
+    for (const words of [
+      'My bike is kept in the shed', 'He locked his bike in the shed and lost the key', 'Sam is tied for first place', 'My son was hit by a ball at cricket', 'The kids put their toys in the cupboard', 'What age can a child be left alone overnight', 'The dentist touches the tooth and it hurts when I bite',
+      'They have to stand in the rain at the bus stop', 'Dave is tied up at work', 'Bread is locked in the cupboard at work', 'the boys got beaten again on saturday', 'City got beaten when they played away', 'keep the birthday photos a secret', 'water is never given to a python by hand',
+      'Ben is hidden in the wardrobe, we are playing sardines', 'the children were put in the garage choir', 'The witch locks Hansel in the shed, why'
+    ]) assert.ok([null, 'talk'].includes(troubleIn(words)), `${words}: ${troubleIn(words)}`);
   });
 });
 
