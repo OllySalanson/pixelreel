@@ -16,7 +16,7 @@ export function draw(scene, t, px) {
   const K = '#1a1a24', R = Math.round, E = (a, b) => px.ease(a, b), sec = px.seconds || 0, PI = Math.PI;
   const WALL = '#f3e6c8', FLOOR = '#c98d52', FLOOR1 = '#e3ad70', CUT = '#8a7a70', CUT1 = '#a8988c', BRICK = '#c4614a', BRICK1 = '#dd8a70', MORT = '#e9d3c0', WOOD = '#c49a62';
   const W = '#0f9a58', W1 = '#4cc98a', BOX = '#ffffff', BOX1 = '#cfd8e4', BOX2 = '#8e9bb0', DARK = '#3a4152', SCR = '#22304f', OFF = '#5d6b88', ON = '#4fe08c', RED = '#e0443f', DROP = '#3f8fd0', DROP1 = '#bfe6fb';
-  const ST = '#aab5c2', ST1 = '#e3e9f0', ST2 = '#76838f', LAMP = '#ffd23e', SOFA = '#7a5fc4', SOFA1 = '#a08be0', BED = '#4f8fd0', BED1 = '#9cc6ee', GREEN = '#5fae5c', GREEN1 = '#8fd07f', SKY = '#bfe3f5';
+  const ST = '#aab5c2', ST1 = '#e3e9f0', ST2 = '#76838f', LAMP = '#ffd23e', SOFA = '#7a5fc4', SOFA1 = '#a08be0', BED = '#4f8fd0', BED1 = '#9cc6ee', GREEN = '#5fae5c', SKY = '#bfe3f5';
 
   const rnd = (i) => { const h = Math.sin(i * 127.1 + 3) * 43758.5; return h - Math.floor(h); };
   /** A phone whose screen shows how strong the signal is, out of four. */
@@ -53,11 +53,12 @@ export function draw(scene, t, px) {
     px.outlined(() => px.rect(48, 33, 24, 23, ST)); px.rect(48, 33, 24, 2, ST1); for (const y of [35, 42, 49]) { px.outlined(() => px.rect(50, y, 20, 5, ST1), ST2); px.rect(57, y + 2, 6, 1, ST2); } px.rect(48, 33, 2, 23, ST1); table(11, 49, 18, 57); router(11, 48, 0.8); hit(43, 48, 0.3, 0.56); table(89, 51, 18, 57); phone(89, 42, 0, 0.8); px.label('steel', 38, 55); for (const y of [15, 43]) { const on = E(y < 30 ? 0.24 : 0.5, y < 30 ? 0.36 : 0.62); if (on > 0.5) px.outlined(() => { px.line(98, y - 3, 103, y + 2, RED, 2); px.line(103, y - 3, 98, y + 2, RED, 2); }); } return;
   }
   if (scene === 4) {
-    // a wall in the way: the straight road is shut, so it goes down through the doorway, off the floor, and up to the phone
-    px.rect(0, 0, 107, 61, WALL); px.rect(58, 0, 49, 52, '#e8dff2'); px.rect(0, 52, 107, 9, FLOOR); px.rect(0, 52, 107, 1, FLOOR1); px.outlined(() => px.rect(50, -3, 8, 30, CUT)); px.rect(51, 0, 2, 26, CUT1); px.rect(50, 27, 8, 25, '#d8c7a6'); px.outlined(() => { px.rect(47, 25, 14, 2, WOOD); px.rect(48, 27, 2, 25, WOOD); px.rect(58, 27, 2, 25, WOOD); });
-    sofa(5, 47); px.outlined(() => { px.rect(94, 46, 8, 8, WOOD); px.ellipse(98, 38, 6, 7, GREEN); }); px.ellipse(96, 36, 3, 4, GREEN1);
-    const S = [24, 17], B = [54, 50], Q = [89, 17], g = E(0.04, 0.46), L = Math.hypot(30, 33); for (let i = 0; i < 9; i++) { const f = (i / 9 + sec * 0.15) % 1; if (f > g) continue; const d = f * 2 * L, down = d < L, A = down ? S : B, Z = down ? B : Q, q = (down ? d : d - L) / L, x = A[0] + (Z[0] - A[0]) * q, y = A[1] + (Z[1] - A[1]) * q, a = Math.atan2(Z[1] - A[1], Z[0] - A[0]), h = down ? 5 : 4.4; for (let r = -h; r <= h; r += 0.5) { const u = 2 - (r * r) / 8, X = x + u * Math.cos(a) - r * Math.sin(a), Y = y + u * Math.sin(a) + r * Math.cos(a); if (Y < 51 && !(Y < 28 && X > 48 && X < 59)) px.rect(R(X), R(Y), down ? 2 : 1, down ? 2 : 1, W); } }
-    if (g > 0.5) { const b = 1 + 0.5 * Math.sin(sec * 5); for (const e of [-1, 0, 1]) px.line(R(54 + e * 6), 50 - (e ? 2 : 4), R(54 + e * (8 + b)), R(50 - (e ? 4 : 6) - b), LAMP); px.label('bounce', 54, 56 - 1); } px.label('doorway', 54, 8); ledge(16, 21, 22); router(16, 20, 0.9); ledge(95, 21, 16); phone(95, 12, 3 * E(0.4, 0.52), 0.8); ledge(75, 21, 14); phone(75, 13, E(0.6, 0.7), 0.7); return;
+    // a room with a corner: the wall is in the way, so the waves go along to the sofa, off it, and up to the phone
+    px.rect(0, 0, 107, 61, FLOOR); for (let y = 5; y < 61; y += 7) { px.rect(0, y, 107, 1, FLOOR1); for (let x = (y * 5) % 23; x < 107; x += 23) px.rect(x, y - 6, 1, 6, FLOOR1); }
+    px.outlined(() => px.rect(-3, -3, 62, 33, CUT)); px.rect(0, 0, 58, 20, CUT1); px.rect(0, 20, 59, 1, K); px.outlined(() => px.rect(104, -3, 6, 67, CUT)); table(13, 44, 20, 53); router(13, 43, 0.9);
+    const g = E(0.04, 0.46), b = E(0.42, 0.72), arc = (x, y, a, h, w, c) => { for (let r = -h; r <= h; r += 0.4) { const u = 2.6 - (r * r) / (h * 2.2), X = x + u * Math.cos(a) - r * Math.sin(a), Y = y + u * Math.sin(a) + r * Math.cos(a); if (Y > 32 || X > 62) px.rect(R(X), R(Y), w, w, c); } };
+    for (let i = 0; i < 5; i++) { const f = (i / 5 + sec * 0.16) % 1; if (f < g) arc(26 + 52 * f, 42, 0, 7, 2, W); } for (let i = 0; i < 4; i++) { const f = (i / 4 + sec * 0.16) % 1; if (f < b) arc(86, 38 - 22 * f, -Math.PI / 2, 6 + 3 * f, f > 0.5 ? 1 : 2, W); }
+    sofa(76, 52); if (g > 0.9) px.label('bounce', 52, 55); table(91, 14, 14, 20); phone(91, 7, 3 * E(0.62, 0.74), 0.7); table(70, 14, 13, 20); phone(70, 7, E(0.7, 0.8), 0.7); return;
   }
   function sofa(x, y) { px.outlined(() => { px.rect(x + 3, y - 9, 19, 10, SOFA1); px.rect(x, y - 5, 4, 12, SOFA); px.rect(x + 21, y - 5, 4, 12, SOFA); px.rect(x + 4, y, 17, 6, SOFA); }); px.rect(x + 12, y - 8, 1, 8, SOFA); px.rect(x + 12, y, 1, 5, SOFA1); }
   function bed() { px.outlined(() => { px.rect(76, 45, 30, 7, BED); px.rect(76, 42, 9, 4, '#ffffff'); px.rect(74, 38, 3, 17, WOOD); }); px.rect(85, 45, 21, 2, BED1); }
