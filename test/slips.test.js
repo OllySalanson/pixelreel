@@ -9,7 +9,7 @@ import { Reels } from '../service/reels.mjs';
 import { figuresIn, isLetter, quotesFor, sentencesOf, WORDS_MOST } from '../service/slips.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { keepSlips, keptSlips, slipParts, slipPlace, slipsOf } from '../site/js/slip.js';
-import { forgetWords, TAB_WORDS_AT } from '../site/js/unsent.js';
+import { dropOldWords, forgetWords, TAB_WORDS_AT, WORDS_KEEP_MS } from '../site/js/unsent.js';
 
 const LETTER = `Dear Ms Ashdown,
 
@@ -130,6 +130,11 @@ describe('the slip on the page', () => {
     assert.deepEqual(keptSlips(tab, 'one'), [null, slip]);
     assert.equal(keptSlips(tab, 'two'), null);
     assert.ok(tab.key(0).startsWith(TAB_WORDS_AT.slip));
+    dropOldWords(tab, Date.now(), device);
+    assert.ok(keptSlips(tab, 'one'));
+    dropOldWords(tab, Date.now() + WORDS_KEEP_MS, device);
+    assert.equal(tab.length, 0, 'gone in a day, as the privacy page says');
+    keepSlips(tab, 'one', [slip]);
     forgetWords(device, { tab });
     assert.equal(keptSlips(tab, 'one'), null);
     assert.equal([...Array(device.length)].some((nothing, i) => device.getItem(device.key(i)).includes('penalty')), false);
