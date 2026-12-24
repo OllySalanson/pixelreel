@@ -9,11 +9,11 @@ import { callsNow, helpLines, helpSaid, OFFICIAL_SAYS, officialName, ringHref } 
 import { reelie } from './landscape.js';
 import { aboutReel, count, firstTime, mention } from './count.js';
 import { deleteMine, forgetMine, keepAway, keyHeaders, madeHere, mineStorage, openedMine, putAway, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
-import { askedFor, askedHere, failedSays, helpHere, keepHelp, keepWanted, PAUSED_HREF, pausedLink, readyHref, rememberTried, saidFor, sayWithReady, settleAsked, startNotes, startOwn, stopAsked, takeWanted, triedHere, waitSide } from './notes.js';
+import { askedFor, askedHere, failedSays, forgetAsked, helpHere, keepHelp, keepWanted, PAUSED_HREF, pausedLink, readyHref, rememberTried, saidFor, sayWithReady, settleAsked, startNotes, startOwn, stopAsked, takeWanted, triedHere, waitSide } from './notes.js';
 import { keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, throughDoor, TICK_SAYS } from './door.js';
 import { startSendIt } from './sendit.js';
 import { currentPlace, placeHeaders } from './place.js';
-import { deviceStorage } from './stored.js';
+import { deviceStorage, tabStorage } from './stored.js';
 import { noteUrgent, sayUrgent, urgentOf } from './urgent.js';
 import { refusalSays } from './given.js';
 import { startWebsite } from './website.js';
@@ -208,8 +208,8 @@ export function startWatching() {
   for (const offer of holder.querySelectorAll(maker ? '.reel-end [data-own]' : '.reel-end :is([data-send], [data-another], [data-cast-watch], #cast)')) offer.remove();
   // what was asked in this tab sounds like an emergency (urgent.js): 999 over the reel, while it is made and after. What the rules
   // were not sure of is said only once there will be no reel, as its writer judges that better (sayAbove)
-  let urgent = null, said = '';   // `said`: what it was asked, for the panel beside it while there is nothing to play
-  try { said = saidFor(sessionStorage, mine, id); } catch { /* a browser that keeps nothing: the panel says what the reel will do */ }
+  let urgent = null;
+  const said = saidFor(tabStorage(), id);   // what it was asked, for the panel beside it while there is nothing to play
   try { urgent = urgentOf(sessionStorage, id); } catch { /* a browser that keeps nothing: the reel says it itself */ }
   // and where it is somebody's own trouble, who to ring stands there instead, first and from the first moment, and nothing on the page
   // plays: not until it is known to be an ordinary question (quiet.js)
@@ -238,7 +238,7 @@ export function startWatching() {
     if (!putAway(mine, id)) return;
     holder.dataset.away = '';
     if (noList) noList.hidden = !maker;
-    if (wordsRead) settleAsked(mine, id, true);
+    if (wordsRead) forgetAsked(tabStorage(), id);
   }
   noList?.querySelector('button').addEventListener('click', (e) => {
     const says = document.getElementById('watch-away-says');
@@ -418,7 +418,7 @@ export function startWatching() {
   // N1, 12 Dec 2026, Maureen)
   const stop = root.querySelector('.reel-stop'), own = madeHere(mine, id);
   const owned = keyHeaders(id, mine);   // with every ask after this reel, for what only its maker is told; kept, as one that fails comes off their list
-  const stoppable = Boolean(stop && own && askedHere(mine, id));
+  const stoppable = Boolean(stop && own && askedHere(tabStorage(), id));
   let stopSays = '';   // why Stop did not work, said in the wait's words until it is pressed again
   const stopShown = (state) => {
     if (!stop) return;
@@ -433,7 +433,7 @@ export function startWatching() {
     stopSays = '';
     const done = await deleteMine(mine, own);
     if (done === 'deleted' || done === 'gone') {
-      stopAsked(mine, id);
+      stopAsked(tabStorage(), id);
       await count('make_step', { step: 'make_stopped' });
       location.assign('/#make');
       return;
@@ -588,7 +588,7 @@ export function startWatching() {
   // name two, and everything under them moved down 31 pixels when it came (round 45). Of the names Claude gave on the
   // test bench, one takes more room than LONG_NAME: three lines at 320
   if (heading.textContent === WRITING_TITLE) player.keepNameRoom(LONG_NAME);
-  const asked = heading.textContent === WRITING_TITLE ? askedFor(mine, id) : '';
+  const asked = heading.textContent === WRITING_TITLE ? askedFor(tabStorage(), id) : '';
   if (asked) {
     heading.textContent = asked;
     name.textContent = MAKING;   // what was asked is written across the picture (paintMaking), and beside it: a third time was once too many
@@ -596,7 +596,7 @@ export function startWatching() {
   name.removeAttribute('data-naming');   // its name, or what was asked for, is in place: the service drew it out of sight till now
   if (asked || stage) tab();
   wordsRead = true;
-  if ('away' in holder.dataset) settleAsked(mine, id, true);
+  if ('away' in holder.dataset) forgetAsked(tabStorage(), id);
   const called = (title) => {
     if (!title || title === heading.textContent || (asked && title === WRITING_TITLE)) return;
     heading.textContent = name.textContent = title;
@@ -903,7 +903,7 @@ export function startWatching() {
     if (play.state === 'failed' || play.state === 'gone') forgetMine(mine, id);
     // the notes it was asked for with on the home page are done with once it is made, and go back there if it was not
     const settled = play.state === 'ready' || play.state === 'failed' || play.state === 'gone';
-    const back = settled ? settleAsked(mine, id, play.state === 'ready', { paused: play.paused === true }) : [];
+    const back = settled ? settleAsked(tabStorage(), id, play.state === 'ready', { paused: play.paused === true }) : [];
     if (!settled && play.state !== 'unreachable' && play.state !== 'writing') updateMine(mine, id, { title: play.title });
     // a reel made here, counted once it is written, by whoever made it: what it is about, never what it says. One that was
     // kept ready (a thing to try) is written the moment it is asked for, so its page never sees it being recorded.
