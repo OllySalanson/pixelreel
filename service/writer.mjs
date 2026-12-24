@@ -15,6 +15,7 @@ import { brokenOffCents, cents4, centsOf } from './costs.mjs';
 import { CAREFUL, TOPICS, topicOf } from './daybook.mjs';
 import { datesIn, goneTooSoon, NO_YEAR } from './dates.mjs';
 import { DEEPER, padding, spokenWords, thinness } from './depth.mjs';
+import { PICTURE_HERE } from './docx.mjs';
 import { readRepo, repoOf, repoText } from './github.mjs';
 import { hintLine, wordsGiven } from './hints.mjs';
 import { foundNotes, LookupError, tidySearches } from './lookup.mjs';
@@ -76,17 +77,18 @@ function searchRules(search) {
 const readBy = (narrator) => `This reel will be read by ${languageName(narrator)}, not Peter, in the same warm, plain way. Never have the narrator say they are Peter.`;
 
 /** What Claude is told by the website (exported for the test that pins it), for a reel in `language` (one of the languages besides English that are read here, or null for English) read by `narrator` (a first name, or null for Peter), and whether it may search the web (`search`: see searchRules). */
-export const instructions = (language = null, narrator = null, { pictures = 'stage', search = null } = {}) => `You write pixel reels for the Pixel Reel website: short pixel-art explainers, one idea a scene, read aloud by a warm British narrator called Peter. A visitor has given one thing to explain: a few words, a web address, some writing, a document or a picture. Write the reel.
+export const instructions = (language = null, narrator = null, { pictures = 'stage', search = null, draws = false } = {}) => `You write pixel reels for the Pixel Reel website: short pixel-art explainers, one idea a scene, read aloud by a warm British narrator called Peter. A visitor has given one thing to explain: a few words, a web address, some writing, a document or a picture. Write the reel.
 
-${formatGuide(language ? [language] : [], [], { pictures })}
+${formatGuide(language ? [language] : [], [], { pictures, draws })}
 
 How to answer:
 - Reply with one JSON object and nothing else: the reel. No words before or after it, and no code fence.${pictures === 'cards' ? '' : `\n- Add "topic" to the reel: what it is about, broadly, as the one of these that fits best: ${TOPICS.map((t) => `"${t}"`).join(', ')}.
 - Add "general" to the reel: true only if anybody at all could have asked for this reel and been shown it, at any time, because what the visitor gave and what the reel says are general knowledge, nothing in either is about the visitor, their own things or plans, or any private person, home or small business, and nothing it says depends on what day it is. If you are not sure, false.
-- Add "taught" to the reel: the one thing it teaches, as one plain sentence of at most six short words that the visitor could repeat to a friend, such as "Cold slows a battery down." It is shown when the reel ends, in the reel's language, on a phone's narrow screen.`}
+- Add "taught" to the reel: the one thing it teaches, as one plain sentence of at most six short words that the visitor could repeat to a friend, such as "Cold slows a battery down." It is shown when the reel ends, in the reel's language, on a phone's narrow screen.
+- Four things no reel has: a photo, picture or drawing of the visitor's own shown in it ("photo"), music, a song or a rap in it ("music"), their own voice, or that of somebody they know, reading it ("ownvoice"), and more than four minutes ("long"). Only where the visitor plainly asks for one of those of the reel itself, add "undone" to the reel, with its name as given here. Make the reel of the rest of what they ask, and never speak of it there: Pixel Reel tells them.`}
 ${language
     ? `- The visitor has asked for this reel in ${languageName(language)}, whatever language what they gave is in. Write every word of it in ${languageName(language)}: the titles, the captions, what Peter says and the words in the pictures. Write it as someone who speaks ${languageName(language)} would say it, not as a translation, and set "language" to "${language}".`
-    : `- Write the reel in English, whatever language what the visitor gave is in. Use British spelling${pictures === 'cards' ? '.' : ' and words, unless the request asks for American English.'}`}
+    : `- Write the reel in English, whatever language what the visitor gave is in. Use British spelling${pictures === 'cards' ? '.' : ' and words, unless the request asks for American English.'}${pictures === 'cards' ? '' : ' Where they plainly ask for the reel itself in another language ("in Welsh", "she only reads Welsh"), write it in English all the same, and add "undone" to it with that language, as "in Welsh": never speak of it in the reel, as Pixel Reel tells them. A question about a language, or about something written in one, is not that.'}`}
 ${pictures === 'cards' || language ? '' : '- Write as people talk, in contractions wherever a speaker would use one: "it\'s", "doesn\'t", "that\'s", "you\'ll", "can\'t", never "it is" or "does not" where they would not say it so.\n'}${narrator ? `- ${readBy(narrator)}\n` : ''}${searchRules(search)}- If the visitor gave a web address, read that page with web_fetch and explain what it says.
 - When there is something to read (a page, some writing, a document or a picture), the reel is a summary of it: what it is, what matters most in it, and what the reader is asked to do, if anything, and by when. Explain only what is there: do not add facts of your own to it.${pictures === 'cards' ? '' : ' Six or seven scenes hold it, however long it is, each as short as any other reel\'s: leave out the small print.'}
 - The visitor cannot be asked anything, so always leave out what points at one person: full names, home addresses, phone numbers, and account or reference numbers.
@@ -503,14 +505,17 @@ const MAY_BE = 'it may be a photo of a letter or a bill, or of several of its pa
  */
 const ONLY_PART = `If the picture shows only part of something longer (it says "overleaf", "page 1 of 4" or "see section C" and that is not there, a sentence is cut off at the foot, or a letter has no end), say so plainly in the last scene: this is only the part in the photo, there is more on the pages that are not in it, and they should read those too, or add photos of them and make it again. Say what the page says is there, if it does. Never tell them there is nothing to do, or nothing else in it, from part of a letter. Where nothing shows that there is more, say nothing of it.`;
 
+/** What Claude is told of a Word document's words (`text`) where a big picture stood among them, which only a PDF's are shown with. */
+const picturesOut = (text) => (text?.includes(PICTURE_HERE) ? `\nThe document's words say where a picture stands in it that was not read. If what is in one may matter, say plainly, early on, that the pictures in the document could not be read, and that they can be if it is saved as a PDF and given again. Never guess what one shows.` : '');
+
 /** Words for Claude, with the file that was clipped to the notes (if one was) put before them. */
-const withFile = (source, text) => (source.file ? [...shown(source.file), { type: 'text', text: source.file.kind === 'picture' ? `${text}\n${ONLY_PART}` : text }] : text);
+const withFile = (source, text) => (source.file ? [...shown(source.file), { type: 'text', text: source.file.kind === 'picture' ? `${text}\n${ONLY_PART}` : `${text}${picturesOut(source.file.text)}` }] : text);
 
 /** What to say to Claude for what the visitor gave (see sourceOf in service/try.mjs): the first message's content. */
 function ask(source, read = [], pages = []) {
   switch (source.kind) {
     case 'words': return `Make a pixel reel about this:\n${isLink(source.about) ? whole(source.about.trim()) : source.about}${repoNotes(read, reposIn(source).length)}${pages.length ? pageNotes(pages, pagesIn(source).length) : pagesNote(source)}`;
-    case 'text': return `Make a pixel reel that explains this writing, which the visitor gave. It is everything between the two lines of dashes.\n${between(source.text)}`;
+    case 'text': return `Make a pixel reel that explains this writing, which the visitor gave. It is everything between the two lines of dashes.\n${between(source.text)}${picturesOut(source.text)}`;
     case 'document': return `Make a pixel reel that explains this document, which the visitor gave. Its words are everything between the two lines of dashes.\n${between(source.text)}`;
     case 'pdf': return [...shown(source), { type: 'text', text: 'Make a pixel reel that explains this document, which the visitor gave.' }];
     case 'picture': return [...shown(source), { type: 'text', text: `Make a pixel reel that explains what this picture shows or says. The visitor gave it: ${MAY_BE}.\n${ONLY_PART}` }];
@@ -660,9 +665,10 @@ export const turnedAway = (err) => err instanceof Anthropic.APIError && (err.sta
  * Each reply's first whole scene is waited for `firstWithin` ms (CLAUDE_FIRST_SCENE_MS), and each after it `gapWithin` ms from the
  * one before (CLAUDE_SCENE_GAP_MS): a reply that keeps whoever waits longer is given up, asked nothing again, and the reel fails with a
  * TryError that gives the visitor's reel back (`free` with no scene yet, `ours` once it was writing and so may have been paid for).
+ * `draws` is whether a picture the bank lacks is drawn while the reel is recorded (PIXELREEL_DRAW=1): only then is a writer told that any it lacks is drawn.
  * `onKept(told)` is told what a reply was told, each time that was kept to hand for an hour (refresh.mjs).
  */
-export function createWriter({ client = null, model = 'claude-sonnet-5-5', effort = 'low', maxInputTokens = 50_000, pictures = 'stage', log = () => {}, get = globalThis.fetch, searches = null, now = () => Date.now(), handsOver = false, leaves = [], readPage = null, readPdf = null, lookUp = null, hints = null, thin = pictures === 'cards' ? null : thinness, padded = pictures === 'cards' ? null : padding, firstWithin = CLAUDE_FIRST_SCENE_MS, gapWithin = CLAUDE_SCENE_GAP_MS, onKept = () => {} } = {}) {
+export function createWriter({ client = null, model = 'claude-sonnet-5-5', effort = 'low', maxInputTokens = 50_000, pictures = 'stage', draws = false, log = () => {}, get = globalThis.fetch, searches = null, now = () => Date.now(), handsOver = false, leaves = [], readPage = null, readPdf = null, lookUp = null, hints = null, thin = pictures === 'cards' ? null : thinness, padded = pictures === 'cards' ? null : padding, firstWithin = CLAUDE_FIRST_SCENE_MS, gapWithin = CLAUDE_SCENE_GAP_MS, onKept = () => {} } = {}) {
   client ??= new Anthropic({ timeout: 120_000, maxRetries: 1 });
   /** Runs one call to the Claude API. What goes wrong before Claude has read anything is told to the visitor in plain words, and costs them nothing. */
   const call = async (run) => {
@@ -732,7 +738,7 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
     // writing first, Claude is told what goes for a looked up reel, and who reads it, with its request (`more`), not in what it is always told: that is
     // kept to hand, and a second set of it, wanted by so few reels, never would be (7 to 11 US cents a reel, 23 Dec 2026)
     const reader = source.narrator ?? null;
-    const told = () => instructions(source.language ?? null, first ? null : reader, { pictures, search: first && search === 'found' ? null : search });
+    const told = () => instructions(source.language ?? null, first ? null : reader, { pictures, draws, search: first && search === 'found' ? null : search });
     let system = told();
     // how long what it is told is kept to hand, which is the same words for every reel of its kind (cached.mjs): reels come minutes
     // apart, and a reel sent back to be mended, or a turn carried on after a pause, comes seconds after; and where Claude writes first,
@@ -947,7 +953,7 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
   write.fits = async (source) => {
     if (source.kind !== 'pdf' && source.file?.kind !== 'pdf') return;
     // counting takes well under a second: stuck, it is not waited for as long as writing is, nor asked again
-    const { input_tokens: size } = await call(() => client.messages.countTokens({ model, system: instructions(source.language ?? null, source.narrator ?? null, { pictures }), messages: [{ role: 'user', content: dated(ask(source), now(), source.where, materialRule(source)) }] }, { timeout: COUNT_MS, maxRetries: 0 }));
+    const { input_tokens: size } = await call(() => client.messages.countTokens({ model, system: instructions(source.language ?? null, source.narrator ?? null, { pictures, draws }), messages: [{ role: 'user', content: dated(ask(source), now(), source.where, materialRule(source)) }] }, { timeout: COUNT_MS, maxRetries: 0 }));
     if (size <= maxInputTokens) return;
     log(`try: a pdf of ${size} tokens was turned away (the most is ${maxInputTokens})`);
     throw new TryError('That is too long for one reel. Give it a shorter one, or only the pages that matter.', { free: true });
@@ -969,9 +975,9 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
   /** What looks it up, for Claude to be given the same where it writes first (eitherWriter). */
   write.looks = write.looksUp ? lookedUp : null;
   /** What it is told for all but a few reels where Claude writes first, for them to be kept to hand (refresh.mjs). */
-  write.standing = () => instructions(null, null, { pictures });
+  write.standing = () => instructions(null, null, { pictures, draws });
   // what decides how a reel it writes comes out, for whoever keeps reels ready and must know when to make them again (saved.mjs)
-  write.made = { told: instructions(null, null, { pictures, search: handsOver ? 'elsewhere' : searches ? 'on' : null }), ...(thin ? { deeper: DEEPER } : {}), model, effort, ...(leaves.length ? { leaves } : {}), ...(hints && pictures !== 'cards' ? { hints: hints.made } : {}) };
+  write.made = { told: instructions(null, null, { pictures, draws, search: handsOver ? 'elsewhere' : searches ? 'on' : null }), ...(thin ? { deeper: DEEPER } : {}), model, effort, ...(leaves.length ? { leaves } : {}), ...(hints && pictures !== 'cards' ? { hints: hints.made } : {}) };
   return write;
 }
 

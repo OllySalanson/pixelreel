@@ -324,9 +324,9 @@ describe('a service whose processor stops between requests', { concurrency: true
   });
 
   it('goes on though one of its requests is lost on the way, as one was at the host on 24 December 2026 with no release near', async () => {
-    const front = await host(), copy = await front.copy({ WRITES: '2500', RENEW: '500', LONGEST: '1700' }), slept = copy.stops;
+    const front = await host(), copy = await front.copy({ WRITES: '2500', RENEW: '500', LONGEST: '1700' }), slept = copy.stops, before = front.held();   // on a slow computer it has asked itself a few times as it starts
     let lost = 0;
-    front.lost = (req) => req.url === AWAKE_PATH && front.held() === 3 && ++lost === 1;
+    front.lost = (req) => req.url === AWAKE_PATH && front.held() === before + 3 && ++lost === 1;
     const id = await front.ask();
     assert.ok(await until(async () => (await front.status(id)).video === 'ready', 10_000), `the reel is made: ${JSON.stringify(await front.status(id))}`);
     assert.equal(lost, 1);

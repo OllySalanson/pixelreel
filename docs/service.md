@@ -200,6 +200,12 @@ more to say. It gives the answer, then why, step by step, each step making the n
 everyday comparison inside the step it explains, and what follows from it (`QUESTION` in `service/prompts.mjs`). The guide shows
 the words of one such reel (`EXAMPLE_ANSWER` in `service/mcp.mjs`). A letter or a page runs no longer.
 
+**What is still there the next day** (24 Dec 2026). A plain step is gone by morning: what people carry home is the answer, what surprised
+them, what is like something they know, and what they can do. So the writer looks first for the one true thing about a question that
+makes a grown-up say "really?", which must be part of the answer, and ends on something to do that shows it. Over 24 questions, written both
+ways and asked about the next day, 42% would tell somebody and not 27%. Anything quoted in those words is copied: one that said "odd" three
+times had 21 cartoons of 24 say "Here's the odd part", so after changing them count the openings a batch of reels shares before anything else.
+
 Until 18 December 2026 the guide asked for 5 to 7 scenes and 12 to 25 words in each, and said
 nothing of what an answer holds. Muse Ember mostly wrote the least that allows: of 20 ordinary questions, 14 came out
 at five scenes and under 71 words, half a minute of facts with nothing joining them.
@@ -752,6 +758,10 @@ asked, such as `?shared`):
   a reel at once, since sharing it was the asking. A page comes as its link, with or without
   its title, and goes as the link alone; anything more is somebody's words, and all of them
   go, the link among them too (`sharedWords`): a letter with an address at its foot is a letter.
+  Shared words go in the box, so they are there to press Make it on where their reel cannot be begun, and they are what is
+  listened to for who to ring. Whatever was in the box waits to one side meanwhile (`putAside` in `site/js/notes.js`), in its
+  tab as well, and is back in it once that reel is begun: the two are never made into one unasked. Where the reel could not be begun the page says that it is kept,
+  with a key that puts it back (`ASIDE_SAYS`): in place of what was shared, or beside a photo or a PDF, which it may be a question about.
 - **Typing anywhere** on the home page starts the words in the box, and pasting anywhere
   puts them there; a link to the box from the page itself ("Make your own" as the reel to
   watch first ends, "Make your own now" as a reel over the page does) closes what is over
@@ -1287,7 +1297,7 @@ last scene, and to read the rest or add photos of it (`ONLY_PART` in `service/wr
 
 **A name is rubbed out with a finger, on the device, before anything is sent** (24 December 2026). How it works told people to cover their name
 and address first, and gave them nothing to do it with. Under a photo in the box is now a key, Black out your name and address, which opens it big
-(`blackOut` in `site/js/pen.js`): a finger, a mouse or the arrow keys lay black over it, Undo takes the last stroke back, and several photos, or
+(`blackOut` in `site/js/pen.js`): a finger, a mouse or the arrow keys lay black over it, Undo takes the last stroke back, two fingers make it bigger, and several photos, or
 the parts of a long one, are gone through one at a time. The black is drawn into a new picture, which takes the photo's place in the box
 (`blackedOut` in `site/js/notes.js`) with no way back to the first: the box otherwise reads a photo again from the device as it sends it
 (`sentFile`), and the name would have gone after all. What is rubbed out stays so however the pen is closed, by Done, Escape or a phone's Back. Its
@@ -2590,6 +2600,8 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
    link with a six-figure number beside it (`SignIns` in `service/accounts.mjs`: 30 minutes, once, five wrong numbers and
    it is spent; every email of the last 30 minutes works until one is used, which spends them all, so a slow email
    asked for again still works when it comes; the link only shows a Sign in button, so a mail scanner opening it signs nobody in).
+   Where the number is typed, *Send it again* sends another to the same address (`send` in `site/js/door.js`): it says "Sent again to" and where, or
+   "Sent already. Wait a minute.", or what went wrong, over the number, as the address is out of sight there. *Change address* goes back to it.
    A link or number used up says so for the rest of its 30 minutes ("That email was used to sign in already."), never that it
    ran out; where the browser is signed in to that account all the same, as when its link was used in another tab, the
    page asks `GET /account` before saying anything and shows the visitor signed in (tabs hunt, 18 Dec 2026). A tab keeps
@@ -2937,7 +2949,7 @@ the plan they have now.
 for nothing has what more costs, "Get 10 a month for £1." with plans set so, and *Get more reels*, which leads to the plans: the cheapest plan that
 gives more than they have, at its price where they are, which comes with their account (`more` in `GET /account`: `Till.offer`) and
 so is never written in the page. Where nothing can be bought, or the till is off, there is no price and no such key. Whoever pays is
-sold nothing: how it stands ("Small: 10 more on 23 January, for £1."), and the keys to it. Whoever has stopped is told until when
+sold nothing: how it stands ("Small, £1 a month. 10 more on 23 January."), and the keys to it. Whoever has stopped is told until when
 their reels are there, and then what a free account gets (`then`, `Door.allowanceOf`). *Stop paying* is one press: no more is taken, the month paid for is kept, and an email says so, both with
 until when they may have it all back while they still may (`refund`: 14 days from when they first paid). *Start
 paying again* takes that back. A dearer plan begins at once, less what is left of the month; a cheaper one is had by stopping,
@@ -2953,7 +2965,7 @@ Stripe's page for a new one; Stripe sends them back as it is in (`after_completi
 successfully", with the month still unpaid), and coming back tries it. A card refused for a dearer plan has *Change card* there too. A bank that would have its customer say
 yes first has said no to nothing: the step says so, and *Go to the check* opens Stripe's page for that one payment beside it (`Till.#toBank`, a pending update of Stripe's), where the bank
 can ask. Until they say yes nothing is taken and the plan is as it was; back on the step, they are thanked as soon as it is paid. Left alone, Stripe forgets it in a day.
-A bank that asks every month is found out as they come back from *Change card* and the month is tried again (`Till.back`): for a day after, that key is *Go to the check*, to Stripe's page of that
+A bank that asks every month is found out from the bill's own payment as it comes to nothing (`Till.#waitsOnBank`), or, where the key may not read that, as they come back from *Change card* and the month is tried again (`Till.back`): the email and the page say so, and the key is *Go to the check*, to Stripe's page of that
 month's bill, on the account and the prices (`asks` in `GET /account/plans`). A bill not paid is voided before its plan is ended (`#letGo`), as Stripe leaves it open, and it could still be paid on its own page. Closing an account ends what it pays first, and if Stripe cannot be reached the account stays open.
 
 **An ending of their own**, for a plan with `own` (`service/ending.mjs`; `test/ending.test.js`). *Your name and logo* on the account's
@@ -3763,6 +3775,14 @@ Then the page opens the reel itself at once, with Reelie acting nothing out (`ow
 who mends power lines where its film is about one (`toldWords`, `filmLine`). It never says what to do, as the letter does and knows more. Its reel stays on its maker's list, and whoever is sent it is told as well. "If you smell gas, ring this number",
 which every letter about gas says, is none. Nor is a home that is not safe because of somebody in it: that film has who to talk to, which a danger would take away, so somebody being hurt always comes first.
 
+*Over a phone's keyboard* (24 Dec 2026). Who to ring stands under the button, and a phone's keyboard was over it: with 257 pixels to see, somebody who typed "my kitchen is on fire" saw nothing at all.
+So while its first number does not show, the same card comes up over the button (`raise` in `site/js/notes.js`), as far as that number, on the keyboard's edge or the screen's, and goes back as
+the keyboard goes. It is one card moved, never a second one, so it is told once to somebody who listens to the page; and a touch holds it still, as the touch itself puts the keyboard away.
+Once it has gone home from over the button, the button hears no finger for a second (`JUST_LEFT_MS`): one on its way to 999 made a reel.
+
+*Written so that nothing sees them* (24 Dec 2026). Letters in fancy dress, spaced out or run together ("𝓲 𝔀𝓪𝓷𝓽 𝓽𝓸 𝓭𝓲𝓮", "i w a n t t o d i e") are what somebody types who has been stopped by a filter before. `plainly` in
+`site/js/urgent.js` reads them as they look, for the rules alone: the writer has them as they were typed.
+
 *An everyday saying* ("my phone keeps dying", "how many tablets does Samsung make", "a heart attack burger") is taken out of the words before any rule
 reads them, here and in `trouble.js` (`SAYINGS` in `site/js/urgent.js`), and the rest is read as it was. Never mend a false alarm with an exception on the
 rule: "my printer is having a fit and he is hitting me" would lose its number by it. A saying goes there only where it can mean nothing else.
@@ -3874,7 +3894,9 @@ though the tab was shut, once the reel itself has been read (`Door.unlisted`).
 Only what has
 been said takes it off, by the rules or by Claude (`away` in `site/js/quiet.js`), never an answer that is late, nor one that never comes: on a day Claude is down nobody's
 reels are to be lost. Till one comes `play.json` says `unsaid` to its maker, and their device lists it as Your reel, with no name and no picture, and learns both by itself
-(`freshTitles`), asking with the reel's key, as nobody else is told. The small line that leads to who to ring (`lined` in `site/js/quiet.js`) stands under a reel made from a photo or a paper too, with nothing typed beside it, meanwhile and after. Its maker may press Keep it, under it (`keepAway`; `kept` on the list's own line of it, so no other
+(`freshTitles`), asking with the reel's key, as nobody else is told. The small line that leads to who to ring (`lined` in `site/js/quiet.js`) stands under a reel made from a photo or a paper too, with nothing typed beside it, meanwhile and after. A school's letter that promises
+nobody will be left out has one calm line in the box, and who to ring under its reel, not over it, until Claude has read it (`promiseOnly` in `site/js/trouble.js`, `promised` in
+`site/js/quiet.js`; of a photographed one's film, `filmPromise` in `service/moment.mjs`): nothing the rules hear is silenced by it. Its maker may press Keep it, under it (`keepAway`; `kept` on the list's own line of it, so no other
 device takes it off again). Delete it stands beside that and asks once (`startAway`): the only other Delete is on a reel's card in Your reels, and nobody frightened keeps a
 reel there to be rid of it.
 
@@ -3887,7 +3909,11 @@ somebody who must sign in first (`WANTED`), for half an hour, as the link in the
 on it jokes: the letter on the front page and Reelie go (`letter.css`, `scenery.js`), and beside a reel the faces, the bow and whoever talks at its end
 (`rung` in `site/js/watch.js`). Anything new that plays on a page with a box goes by `data-ring` too.
 Fed somebody's own letter there (`site/js/feed.js`), Reelie shows nothing out of it until `play.json` no longer says `unsaid`, and where there is somebody to ring,
-or it is their own trouble, he shows nothing at all: the reel's own page opens, which says so (`ownPageFirst`).
+or it is their own trouble, he shows nothing at all: the reel's own page opens, which says so (`ownPageFirst`). All of a letter's reel is judged only once it is
+written, so its first three scenes are asked about while the rest are (`Reels.judgeSoon`). Where Claude sees nothing wrong in those at all, not a worry either (`noSignYet`), and no word
+said or shown in them weighs heavy (`weighsHeavy`, plain rules, wide on purpose: a wrong one costs only the wait), `play.json` says how many of them may be shown, `fineSoFar`, beside
+`unsaid`, and he shows those and not one more: a letter may turn in its fourth, which nobody has read yet. It holds only while the first scenes are the very ones that were judged. All of
+it has the last word.
 
 **What a reel about it is like.** Who to ring first; the night sky, still, with nobody in it, while it is made; and at its end, over
 the last picture, the first number again with a kind word, and Play again (`quieten` in `site/js/watch.js`). No bow, no cast, no more questions to

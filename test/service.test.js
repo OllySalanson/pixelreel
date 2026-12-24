@@ -2309,8 +2309,8 @@ describe('the service over HTTP', async () => {
       for (const told of [JSON.stringify(link), page]) assert.equal(told.includes(first.structuredContent.id), false, 'a link never tells which reel it was made from');
       const gone = async ({ id, key }) => words(await client.callTool({ name: 'delete_reel', arguments: { id, key } }));
       assert.match(await gone(simpler.structuredContent), new RegExp(`^Deleted\\. .*\\nThe earlier reel, "Tea", is still at its own link, https://reels\\.example/r/${first.structuredContent.id}\\.`));
-      assert.match(await gone(first.structuredContent), /no longer work\.$/);
-      assert.match(await gone(second.structuredContent), /no longer work\.$/, 'the first has gone, so there is nothing more to say');
+      assert.match(await gone(first.structuredContent), /no longer work\. Pixel Reel's last spare copy of it, its recordings and its video goes 7 days later\.$/);
+      assert.match(await gone(second.structuredContent), /goes 7 days later\.$/, 'the first has gone, so there is nothing more to say');
       const lost = await client.callTool({ name: 'make_reel', arguments: { ...tea, improves: 'no-such-reel' } });
       assert.doesNotMatch(words(lost), /The earlier reel/);
       assert.equal(lost.isError, undefined, 'an earlier reel that has gone does not stop the new one');
@@ -2857,7 +2857,7 @@ describe('the service over HTTP', async () => {
       const lost = await fetch(`${local}${path}`);
       assert.equal(lost.status, 404, path);
       assert.equal(lost.headers.get('x-robots-tag'), 'noindex, nofollow', path);
-      assert.match(await lost.text(), /<h1 id="lost-title">No reel here<\/h1>\s*<p class="lead">This link is not quite right, or its reel was deleted\. Ask whoever sent it to send it again\.<\/p>/, path);
+      assert.match(await lost.text(), /<h1 id="lost-title">No reel here<\/h1>\s*<p class="lead"><span class="whole">Wrong link, or it was deleted\.<\/span> <span class="whole">Ask your friend to send it again\.<\/span><\/p>/, path);
     }
     assert.match(await (await fetch(`${local}/nothing-like-this`)).text(), /<title>Nothing here - Pixel Reel<\/title>/, 'anything else is still just not there');
   });

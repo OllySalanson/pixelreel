@@ -114,6 +114,21 @@ describe('the black pen', () => {
     }
     const named = (sent) => sent.filter((words) => words.includes('the name') && !words.startsWith('black over'));
 
+    it('is closed before it is taken off the page, as a browser gives the keyboard back to the key that opened it only then', async () => {
+      for (const rubbed of [false, true]) {
+        await boxed((done, make) => done(make()), async (box) => {
+          await box.clip('one.jpg');
+          await box.open();
+          if (rubbed) box.rub();
+          const pen = box.pen(), closed = [];
+          pen.close = () => { closed.push(pen.gone); };
+          box.key('Done').fire('click');
+          await until(() => pen.gone);
+          assert.deepEqual(closed, [undefined]);
+        });
+      }
+    });
+
     for (const pages of [['one.jpg'], ['one.jpg', 'two.jpg']]) {
       it(`waits for the black copy of ${pages.length} ${pages.length > 1 ? 'pages' : 'page'}, with Done and Make it pressed in the same moment`, async () => {
         const held = []; let holding = false;
@@ -161,6 +176,29 @@ describe('the black pen', () => {
         box.key('Done').fire('click');
         await until(() => box.pen().gone);
         await until(() => box.says() === BLACKED_SAYS);
+      });
+    });
+
+    it('draws nothing with two fingers, which make the photo bigger, and keeps what was rubbed out before a second one touched it', async () => {
+      await boxed((done, make) => done(make()), async (box) => {
+        await box.clip('one.jpg');
+        await box.open();
+        const photo = box.pen().find((one) => one.tag === 'canvas'), undo = box.key('Undo');
+        photo.fire('pointerdown', { isPrimary: true });
+        photo.fire('pointerdown', { isPrimary: false, pointerId: 2 });
+        photo.fire('pointermove', { clientX: 500 });
+        assert.equal(undo.disabled, true, 'the line the first finger began is taken back, and it draws no more');
+        photo.fire('pointerup');
+        photo.fire('pointerdown', { isPrimary: true });
+        photo.fire('pointermove', { clientX: 300 });
+        await settle(450);
+        photo.fire('pointerdown', { isPrimary: false, pointerId: 2 });
+        assert.equal(undo.disabled, false, 'a hand laid on the glass half way through a name does not bring it back');
+        photo.fire('pointerdown', { isPrimary: true });
+        photo.fire('pointercancel');
+        assert.equal(undo.disabled, false, 'and the browser taking the finger takes back only that one');
+        box.key('Undo').fire('click');
+        assert.equal(undo.disabled, true);
       });
     });
 

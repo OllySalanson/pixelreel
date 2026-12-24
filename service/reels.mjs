@@ -21,7 +21,7 @@ import { laidOut, layoutInShort, roomFor, stepInWords } from './layout.mjs';
 import { DRAW } from './drawer.mjs';
 import { withWords } from './facts.mjs';
 import { helpAsked, helpKept } from './official.mjs';
-import { DANGER, filmTrouble, isFine, wasGiven } from './moment.mjs';
+import { DANGER, filmPromise, filmTrouble, isFine, noSignYet, wasGiven, weighsHeavy } from './moment.mjs';
 import { WONT_SAYS } from './try.mjs';
 import { matchedIn } from './match.mjs';
 import { REACHES } from './reach.mjs';
@@ -208,6 +208,12 @@ export class BusyError extends Error {
     this.name = 'BusyError';
   }
 }
+
+/**
+ * How many of its scenes are written before Claude is asked what kind of moment a letter's reel is so far (Reels.judgeSoon): of ten made-up letters about
+ * somebody's own trouble, three gave nine of them away and two gave eight, a child protection conference being only a worry till its third (24 Dec 2026).
+ */
+const SOON = 3;
 
 /** How long after Claude could not say what kind of moment a reel is it is first asked again, and then after twice as long each time (judgeLate). */
 const LATE_MS = 5000;
@@ -466,6 +472,19 @@ function unchecked(raw, checked, language) {
 
 /** What `scene` says, as one line is told from another. */
 const lineIn = (scene) => tidyLine(scene.say ?? scene.caption);
+
+/** What a visitor may ask of a reel that none can do yet, as its writer names it ("undone"), for its page to say to whoever made it (cannotSays in watch.js). */
+export const UNDONE = ['photo', 'music', 'ownvoice', 'long'];
+/**
+ * Which of them a writer named, or null where it named none of them. It may name a language the reel was asked for in, too ("in Welsh"): that is
+ * 'language', or its own name where it is one of the `languages` read here, as they can have it so (cannotSays).
+ */
+export function undoneOf(undone, languages = []) {
+  if (UNDONE.includes(undone)) return undone;
+  const named = typeof undone === 'string' ? /^in ([a-z][a-z -]{2,30})$/.exec(undone.trim().toLowerCase())?.[1].split(/[ -]+/) : null;
+  if (!named || named.includes('english')) return null;
+  return languages.find((language) => named.includes(language)) ?? 'language';
+}
 
 /** The most letters the line a reel's end says it taught may have: one short sentence (the website writer is asked for six short words). */
 export const TAUGHT_MOST = 80;
@@ -847,7 +866,7 @@ export class Reels {
     if (help) status.help = help;
     if (again && sameMaker) Object.assign(status, momentKept({ asked: (await this.status(again))?.momentAsked }));   // the same thing asked, made simpler or shorter: whoever was only sent that one is told nothing of it
     if (KINDS.includes(status.momentAsked) || (notes && troubleIn(notes.at(-1)))) this.private.add(status.id);
-    // what it was asked for that no reel can do (cannotDo in try.mjs: 'logo'), for its page to say to whoever made it
+    // what it was asked for that no reel can do (cannotDo in try.mjs: 'logo'; its writer may find another: UNDONE), for its page to say to whoever made it
     if (cannot) status.cannot = cannot;
     // a reel made from notes: the ones it was made from, and the reel they were left on (if any), so that the reel after it can be told the whole chain (chain())
     if (follows) status.follows = follows;
@@ -1106,7 +1125,8 @@ export class Reels {
     // nor is "improves", which is the connector's: the writer reads of it in the guide, and now and then says it of a reel it is putting right
     // nor "checked", the website writer's word of what it looked up, and when (only the writer's: Claude's own is never passed on)
     // nor "taught", the website writer's one line of what the reel teaches, which its end says (taughtOf): kept in its status
-    const takes = given !== null && typeof given === 'object' && !Array.isArray(given) && (Object.hasOwn(given, 'topic') || Object.hasOwn(given, 'general') || Object.hasOwn(given, 'reach') || Object.hasOwn(given, 'improves') || Object.hasOwn(given, 'checked') || Object.hasOwn(given, 'taught') || (this.pictures !== 'cards' && Object.hasOwn(given, 'wishes')));
+    // nor "undone", its word of what was asked of the reel that none can do (UNDONE): kept in its status as `cannot`
+    const takes = given !== null && typeof given === 'object' && !Array.isArray(given) && (Object.hasOwn(given, 'topic') || Object.hasOwn(given, 'general') || Object.hasOwn(given, 'reach') || Object.hasOwn(given, 'improves') || Object.hasOwn(given, 'checked') || Object.hasOwn(given, 'taught') || Object.hasOwn(given, 'undone') || (this.pictures !== 'cards' && Object.hasOwn(given, 'wishes')));
     // stopped by whoever asked for it while it was written (DELETE, Stop on its page): nothing more is drawn for it
     if ((await this.status(id))?.state !== 'writing') {
       this.notes.delete(id);
@@ -1115,7 +1135,7 @@ export class Reels {
       this.writing.delete(id);
       return null;
     }
-    const { wishes = null, topic = null, general = null, reach = null, checked: said = null, taught = null, ...rest } = takes ? given : {};
+    const { wishes = null, topic = null, general = null, reach = null, checked: said = null, taught = null, undone = null, ...rest } = takes ? given : {};
     delete rest.improves;
     const checked = checkedOf(said);
     if (takes && this.pictures === 'cards' && Object.hasOwn(given, 'wishes')) rest.wishes = wishes;   // not taken with the cards: the checks say so
@@ -1129,6 +1149,7 @@ export class Reels {
     const { missing, unplaced, stoodIn, drawing } = pictured, { raw: laid, steps } = laidOut(pictured.raw);
     if (unplaced.length) this.log(`${id}: no place called ${unplaced.join(', ')}, so its stage is plain`);
     if (pictured.narrowed?.length) this.log(`${id}: the kind the reel means, not a general picture: ${pictured.narrowed.join(', ')}`);
+    const unmet = undoneOf(undone, this.languages);
     const raw = checked ? withChecked(laid, checked, this.languages.includes(language) ? language : 'english') : laid;
     if (steps.length) this.log(`${id}: laid out by the service: ${layoutInShort(steps)}`);
     const reel = this.check(raw);
@@ -1151,11 +1172,12 @@ export class Reels {
     // a few words that were somebody's own (writeChecked in writer.mjs), not a question: from their writing, as its end says, and kept for nobody else
     if (from?.own) written.from = { what: 'writing' };
     else {
-      if (general === true) written.general = true;
+      if (general === true && !unmet) written.general = true;   // one kept for others could not say what was not done
       if (REACHES.includes(reach)) written.reach = reach;
     }
     if (checked) written.checked = checked;
     if (taughtOf(taught)) written.taught = taughtOf(taught);
+    if (unmet) written.cannot ??= unmet;
     if (this.checks.has(id)) written.facts = 'checking';
     if (reelTrouble(raw)) this.private.add(id);
     Object.assign(written, momentKept(this.moments.get(id)));
@@ -1226,15 +1248,19 @@ export class Reels {
    */
   judge(id, by, words, { free = false, given = false } = {}) {
     return this.askOnce(id, by, async () => {
-      let said = this.momentOf ? await this.momentOf(words, { made: by === 'made', given, free }) : null;
-      if (given && this.momentOf && !KINDS.includes(said)) {
-        // a danger is one where Claude says so, or the plain words do of what it called ordinary. Told to leave at once is then no home lost, and somebody being hurt is heard all the same
-        if (said && filmDanger({ scenes: [{ say: words }] })) said = DANGER;
-        const rule = filmTrouble(words);
-        if (rule && (said !== DANGER || goesAway(rule, true))) said = rule;
-      }
+      const said = await this.kindOf(words, { made: by === 'made', given, free });
       if (said) await this.tellMoment(id, by, said);
     });
+  }
+
+  /** What kind of moment `words` tell of: by Claude, and of something `given`, by the plain rules too. Null where nobody can say. */
+  async kindOf(words, { made = true, given = false, free = false } = {}) {
+    const said = this.momentOf ? await this.momentOf(words, { made, given, free }) : null;
+    if (!given || !this.momentOf || KINDS.includes(said)) return said;
+    // a danger is one where Claude says so, or the plain words do of what it called ordinary. Told to leave at once is then no home lost, and somebody being hurt is heard all the same
+    const kind = said && filmDanger({ scenes: [{ say: words }] }) ? DANGER : said, rule = filmTrouble(words);
+    if (isFine(kind) && filmPromise(words)) return kind;   // a school's promise that nobody will be left out is nobody's cry, once Claude has read it and says so
+    return rule && (kind !== DANGER || goesAway(rule, true)) ? rule : kind;
   }
 
   /**
@@ -1449,8 +1475,36 @@ export class Reels {
    */
   note(id, { title = null, scenes = 0, done = [] }) {
     const before = this.notes.get(id);
-    this.notes.set(id, { title, scenes, done });
+    this.notes.set(id, { title, scenes, done, soon: before?.soon ?? null });
     if (done.length && done.length !== before?.done.length) this.sketch(id, title, done);
+    if (done.length >= SOON && (before?.done.length ?? 0) < SOON) this.during('what kind of moment a reel is, so far', this.judgeSoon(id, title, [...done]));
+  }
+
+  /**
+   * Has Claude say what kind of moment reel `id` is from its first scenes, `done`, while the rest are written: only one made from something given, whose
+   * own words are all there is to go by. For whoever has the page open alone, which shows nothing of it until somebody has said: a letter's reel is not
+   * judged whole until it is written, and that was most of the wait (24 Dec 2026). What the whole of it says has the last word, and one with a word
+   * anywhere in those scenes that weighs heavy (weighsHeavy) waits for that. Never throws.
+   */
+  async judgeSoon(id, title, done) {
+    try {
+      if (!this.momentOf || weighsHeavy(JSON.stringify([title, done])) || !wasGiven(await this.status(id))) return;
+      if (!noSignYet(await this.kindOf(wordsOfReel({ title, scenes: done }), { given: true }))) return;
+      const note = this.notes.get(id);
+      if (note) note.soon = { many: done.length, was: JSON.stringify([title, done]) };
+    } catch (err) {
+      this.log(`${id}: what kind of moment its first scenes are could not be asked: ${err.message}`);
+    }
+  }
+
+  /**
+   * How many of the first scenes of reel `id`, still being written, may be shown: those that were judged and nothing wrong seen in, and none after them,
+   * as nobody has read those (a school's letter about the end of term told in its fourth what a child had said at home: 24 Dec 2026). And only while they
+   * are the very ones that were judged: another writer who starts it again has others.
+   */
+  fineSoFar(id) {
+    const { title, done, soon } = this.notes.get(id) ?? {};
+    return soon && JSON.stringify([title, done.slice(0, soon.many)]) === soon.was ? soon.many : 0;
   }
 
   /** What is written so far of reel `id` ({ title, scenes }), or of the one it was begun beside, or null: for its page to say who to ring while it waits (helpOf in official.mjs). */

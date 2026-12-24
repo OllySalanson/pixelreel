@@ -15,10 +15,13 @@
 /* whose is whose */
 .pocket-android, .pocket-computer, .taps > li, html:not([data-phone]) .pocket-way { display: none; }
 html[data-phone="android"] .pocket-android, html[data-phone="computer"] .pocket-computer { display: block; }
-html:not([data-phone="iphone"], [data-by-hand]) :is(.taps, .taps + .pocket-try) { display: none; }
+html:not([data-phone="iphone"], [data-by-hand], [data-inside]) :is(.taps, .taps + .pocket-try) { display: none; }
 html:is([data-by-hand], [data-added]) .pocket-asks, html[data-phone="android"] .taps + .pocket-try { display: none; }   /* one button does it there, or three presses: nothing to try first */
 html:is([data-way="lines"], [data-way="dots"], [data-way="square"]) :is(.tap-share, .tap-home, .tap-add), html[data-way="lines"] .tap-lines, html[data-way="dots"] .tap-dots,
 html[data-way="more"] :is(.tap-more, .tap-shortcut, .tap-install), html[data-inside] .tap-inside { display: grid; }
+/* in somebody else's app on Android: its big button is no use until the page is open in Chrome, where it is */
+html[data-way="more"][data-inside] .tap-there { display: grid; }
+html[data-way="more"][data-inside] :is(.pocket-android, .in-safari, .tap-more, .tap-shortcut, .tap-install), html:not([data-way="more"]) .in-chrome { display: none; }
 
 /* the presses, on the phone in hand: each with the button itself, as that phone draws it */
 .taps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.9rem; max-width: 30rem; }
