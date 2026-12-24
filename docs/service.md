@@ -2655,7 +2655,11 @@ sold nothing: how it stands ("Small: 10 more on 23 January, for £1."), and the 
 their reels are there, and then what a free account gets (`then`, `Door.allowanceOf`). *Stop paying* is one press: no more is taken, the month paid for is kept, and an email says so, both with
 until when they may have it all back while they still may (`refund`: 14 days from when they first paid). *Start
 paying again* takes that back. A dearer plan begins at once, less what is left of the month; a cheaper one is had by stopping,
-then joining it. *Card and receipts* is Stripe's page. When a card does not pay, the page, the plans and an email say so, with
+then joining it. Moving up takes money with no page of Stripe's between, so on that step alone Pay waits for a tick, "Yes, move me to Big:
+£6.13 today, then £8 a month", with the last four numbers of the card it is taken from. The sum and the card are asked of Stripe as the step
+opens (`POST /account/plan/sum`, `Till.sum`), the four numbers are kept nowhere, and what was shown is what is taken (`proration_date`), for
+half an hour; where Stripe does not say one of them the step says it in words. `start` refuses a move up without the tick (`sure`). A hand pressing all over the
+page cannot tick it for long (`restless`, `site/js/till.js`). *Card and receipts* is Stripe's page. When a card does not pay, the page, the plans and an email say so, with
 the reels they still have only where there are any, and *Change card* leads to
 Stripe's page for a new one; Stripe sends them back as it is in (`after_completion`: left to itself it stops there, on "added
 successfully", with the month still unpaid), and coming back tries it. A card refused for a dearer plan has *Change card* there too. Closing an account ends what it pays first, and if Stripe cannot be reached the
