@@ -1120,7 +1120,7 @@ describe('making a reel starts on the home page', () => {
     assert.match(here.room('check'), /A second AI checks every line, and it can still slip\. For money, health or the law, check with whoever sent you the original\./);
     assert.doesNotMatch(chat.room('check'), /second AI/, 'nothing checks what Claude sends from a chat');
     // a reel is kept until it is deleted the way the page can: under Your reels here, by asking Claude elsewhere
-    assert.match(here.room('keep'), /How long is my reel kept\?<\/h2>\s*<p class="floor-answer">Until you delete it\.<\/p>\s*<p>Delete it any time, under Your reels\. A photo or a file of a letter is never kept at all\.<\/p>/, 'the reel is what is kept, not the letter');
+    assert.match(here.room('keep'), /How long is my reel kept\?<\/h2>\s*<p class="floor-answer">Until you delete it\.<\/p>\s*<p>Delete it any time, under Your reels, and it is gone at once\. Only a short note of what it was about stays\. A photo or a file of a letter is never kept at all\.<\/p>/, 'the reel is what is kept, not the letter');
     assert.match(chat.room('keep'), /<p>Ask Claude to delete it any time, in the chat where it was made\.<\/p>/);
   });
 
@@ -1134,7 +1134,7 @@ describe('making a reel starts on the home page', () => {
       const [gets, never = ''] = room('sees').split('never get');
       for (const name of named) (['Speechify', 'Perplexity'].includes(name) ? assert.doesNotMatch : assert.match)(gets, new RegExp(`<b>${name}</b>`));
       assert.equal(never !== '', named.some((name) => ['Speechify', 'Perplexity'].includes(name)));
-      assert.match(room('sees'), /Cover or cut your name, address and account number first\./, 'and what to do with a letter that is all private');
+      assert.match(room('sees'), more.values ? /Black out your name, address and account number first\. There is a pen for it under your photo\. The reel/ : /Black out your name, address and account number first\. The reel/, 'and what to do with a letter that is all private: the pen is only in the box here');
     }
   });
 
@@ -3279,10 +3279,12 @@ describe('before the page is drawn', () => {
   // shown, and a button that drops to a second row until the bar is at step `fitsFrom`.
   const boot = ({ saved = null, mine = null, tried = null, passed = null, list = null, fitsFrom = 0, voice = false, share = false, coarse = false, dark = null, at = null, hearing = {}, letters = null, asked = null, sound = null, toolbar = null, screen = null, opened = null, door = null, account = null, left = null, last = null, joined = null, places = {} } = {}) => {
     const bar = {
-      dataset: {},
-      parentElement: { getBoundingClientRect: () => ({ height: Number(bar.dataset.tight ?? 0) < fitsFrom ? 116.5 : 72.25 }) },   // the whole bar, its own row or two
+      dataset: {}, stood: [],
+      // the whole bar, its own row or two, or as tall as it is held
+      parentElement: { style: { height: '' }, getBoundingClientRect() { return { height: parseFloat(this.style.height) || (Number(bar.dataset.tight ?? 0) < fitsFrom ? 116.5 : 72.25) }; } },
       get children() {
         const wrapped = Number(this.dataset.tight ?? 0) < fitsFrom;
+        bar.stood.push(this.parentElement.getBoundingClientRect().height);   // how tall it is as it is measured, and so where the page under it stands
         return [{ offsetWidth: 120, offsetTop: 10, offsetHeight: 30 }, { offsetWidth: 0, offsetTop: 0, offsetHeight: 0 }, { offsetWidth: 130, offsetTop: wrapped ? 58 : 4, offsetHeight: 44 }];
       }
     };
@@ -3821,6 +3823,16 @@ describe('before the page is drawn', () => {
       again();
       assert.equal(bar.dataset.tight, '2');
     }
+  });
+
+  it('moves nothing under the bar while it is fitted again, or on a phone the page went back down each time the box came in sight', () => {
+    // 24 Dec 2026: two rows for a moment, the page moved down by one and kept there, and Make a reel came and went as fast as a finger could drag
+    const { bar, page } = boot({ fitsFrom: 4 });
+    bar.stood.length = 0;
+    page.watchers[1].run();
+    assert.ok(bar.stood.length >= 5, 'every step tried again');
+    assert.deepEqual([...new Set(bar.stood)], [72.25]);
+    assert.deepEqual([bar.parentElement.style.height, page.html.style.said['--bar']], ['', '72.25px'], 'and let go of after, to be as tall as it needs');
   });
 
   it('measures the site\'s name afresh each time, as an older Safari took one put back for as narrow as it was let go of, and printed it over Examples', () => {
@@ -4617,7 +4629,8 @@ describe('a part of the page a link leads to', () => {
     assert.match(css, /\nsection\[id\] \{ scroll-margin-top: calc\(var\(--bar, 6rem - var\(--u\)\) \+ var\(--u\) - 6rem\); \}/, 'the bar and its shadow, as boot.js measures it, or as before without it');
     assert.match(css, /\n {2}\.top \{ position: static; \}\n {2}html \{ scroll-padding-top: 1rem; \}\n {2}section\[id\] \{ scroll-margin-top: 0; \}/, 'where the bar goes up with the page (a phone on its side), none');
     const fit = /const fit = \(\) => \{([\s\S]*?)\n {2}\};/.exec(boot)?.[1] ?? '';
-    assert.match(fit, /root\.style\.setProperty\('--bar', `\$\{bar\.parentElement\.getBoundingClientRect\(\)\.height\}px`\);$/, 'measured each time the bar is fitted, before the page is drawn, to the part of a pixel');
+    assert.match(fit, /const head = bar\.parentElement;/);
+    assert.match(fit, /head\.style\.height = '';\n(?: *\/\/.*\n)* *root\.style\.setProperty\('--bar', `\$\{head\.getBoundingClientRect\(\)\.height\}px`\);$/, 'measured each time the bar is fitted, once it is let go of, before the page is drawn, to the part of a pixel');
   });
 
   it('stays there while a page opened at it settles, unless whoever opened it moves', () => {
