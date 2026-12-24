@@ -894,7 +894,7 @@ describe('making a reel starts on the home page', () => {
     assert.ok(css.includes(`${waits} > .mynotes-wait { display: flex;`) && css.includes(`${waits}:has(> .mynotes-wait) > :not(.mynotes-wait) { display: none; }`), 'in the box\'s place, for whoever made it alone, until it plays or cannot');
     assert.match(css, /@media screen and \(width < 62rem\) \{ [^\n]*:has\(\.mynotes-wait\) > \.watch-foot \{ display: none; \} \}/, 'straight under the player on a phone');
     const watch = readFileSync(root('site/js/watch.js'), 'utf8');
-    assert.match(watch, /\n {4}if \(!urgent && said && !sad\(said\)\) \{\n {6}startWhich\(/, 'nobody is asked which one they are over an emergency, anything sad, or a paper, a photo or a link of theirs');
+    assert.match(watch, /\n {4}if \(!urgent && !helped && helpBox\?\.hidden !== false && said && !sad\(said\)\) \{\n {6}startWhich\(/, 'nobody is asked which one they are over an emergency, who to ring, anything sad, or a paper, a photo or a link of theirs');
     assert.match(watch, /\n {4}if \(maker\) waitSide\(said, !on\);\n {2}\};/, 'and its words go as the reel can be played');
   });
 
