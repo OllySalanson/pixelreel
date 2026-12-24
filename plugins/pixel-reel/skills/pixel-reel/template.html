@@ -7298,12 +7298,79 @@ const ONLY = Object.freeze({
 return { PEOPLE, WEARS, outfitOn, personRows, TOPS, LEGS, THINGS, THING_GROUPS, ONLY };
 })();
 
+__m['camera.js'] = (() => {
+// How close what is on a stage (stage.js) is seen: as near as all that happens in the scene lets it come, so that what the scene
+// is about fills the picture, not the wall behind it. In the middle one of 4,555 scenes it took 187 of the picture's 320 pixels
+// across and 97 of its 180 down (24 Dec 2026). The place behind stays whole and where it is, so a room never swells or shrinks
+// from one scene to the next, and feet stay on its floor. Pure: it is told where things are, and draws nothing.
+
+const W = 320, H = 180;
+
+/** How many times as big what is on a stage may be drawn, the biggest first: a pixel of a drawing is then 6, 5.5, 5, 4.5, 4 or 3.5 of the picture's, and not 3. */
+const CLOSER = [12, 11, 10, 9, 8, 7].map((n) => n / 6);
+/** The least room there is, in picture pixels: at each side of what stands there and its names, over it and under it, and round what spreads out from it, such as the rings round a phone. */
+const ROOM = { side: 12, over: 9, under: 2, spread: 4 };
+/** How much of the picture's foot, at its right, names are kept out of: the player's key that fills the screen lies there (site.css) while a reel is paused. */
+const KEY = 34;
+/** How far up the place and all in it may be moved for the names under what stands there, so that they may be bigger. */
+const LIFT = 8;
+/** How much bigger than in the scene before it, in the same place, anything may be: whoever is in both does not double in size. */
+const MORE = 0.5;
+/** What is not closer at all. */
+const WHOLE = { k: 1, x: 0, y: 0, lift: 0 };
+
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+/** Whether all of a scene is seen, with its room, drawn as `shot` has it. */
+const inside = ({ k, x, y }, { near, all, low = 0 }) => low * k + x <= W - KEY && near.x0 * k + x >= ROOM.side && near.x1 * k + x <= W - ROOM.side && near.y0 * k + y >= ROOM.over && near.y1 * k + y <= H - ROOM.under &&
+  all.x0 * k + x >= ROOM.spread && all.x1 * k + x <= W - ROOM.spread && all.y0 * k + y >= ROOM.spread;
+
+/** A scene drawn `k` times as big: in the middle across, and up from the ground it stands on, or with a little more air over it than under it where nothing in it stands. */
+function drawnBy(k, { near, all, low = 0, ground }) {
+  const x = Math.round(clamp(Math.min(W / 2 - ((near.x0 + near.x1) / 2) * k, W - KEY - low * k), ROOM.spread - all.x0 * k, W - ROOM.spread - all.x1 * k));
+  if (ground === null) {
+    const spare = H - ROOM.over - ROOM.under - (near.y1 - near.y0) * k;
+    return { k, x, y: Math.round(Math.max(H - ROOM.under - Math.min(spare * 0.35, 19) - near.y1 * k, ROOM.spread - all.y0 * k)), lift: 0 };
+  }
+  const lift = Math.max(0, Math.ceil(ground + (near.y1 - ground) * k - (H - ROOM.under)));
+  return { k, x, y: Math.round(ground - lift - ground * k), lift };
+}
+
+/**
+ * How a scene is drawn in which what stands there, its names and what is said are in the box `near`, and everything that happens
+ * is in the box `all` ({ x0, y0, x1, y1 }, picture pixels), its names no further across than `low`, and its feet on row `ground`,
+ * or null where all of it is up in the air: { k, x, y, lift }, `k` times as big, then moved by x and y, and its place `lift` rows
+ * up. As the scene `before` it in the same place was, if that is near enough, so whoever is in both is not a little bigger, or
+ * further along, for nothing.
+ */
+function framed(scene, before = null) {
+  const { near, ground } = scene;
+  const own = CLOSER.filter((k) => !before || k <= before.k + MORE).map((k) => drawnBy(k, scene)).find((shot) => shot.lift <= LIFT && inside(shot, scene)) ?? WHOLE;
+  if (!before || before.k === 1 || before.k > own.k || own.k - before.k >= 0.2) return own;
+  const middle = ((near.x0 + near.x1) / 2) * before.k + before.x, stands = ground === null ? before.lift === 0 : Math.abs(ground * before.k + before.y + before.lift - ground) < 1;
+  return stands && Math.abs(middle - W / 2) < 24 && inside(before, scene) ? before : drawnBy(before.k, scene);
+}
+
+/** Whether all that is in the box `near` would be in the picture, drawn as `shot` has it, with no room to spare. */
+const seen = ({ k, x, y }, near) => near.x0 * k + x >= 0 && near.x1 * k + x <= W && near.y0 * k + y >= 0 && near.y1 * k + y <= H;
+
+/** How long it takes to go from how one scene was drawn to how the next one is, in seconds. */
+const GLIDES = 0.7;
+/** Part of the way from one to the other at `t` seconds: slowly off, and slowly there. What is seen from both is seen all the way. */
+function towards(from, to, t) {
+  const u = clamp(t / GLIDES, 0, 1), way = u * u * (3 - 2 * u);
+  return Object.fromEntries(Object.keys(to).map((key) => [key, from[key] + (to[key] - from[key]) * way]));
+}
+
+return { CLOSER, ROOM, WHOLE, framed, seen, GLIDES, towards };
+})();
+
 __m['stage.js'] = (() => {
 // The stage: a ready-made picture that shows something happening, not a sign for it. A place,
 // a few things standing in it, and moves between them, each move landing on the words the
 // narrator says: a letter flies from the bank to the house, a barrier rises, coins pile up.
 // Plain data, like every other picture, so it is checked before it is played and nothing in
 // it ever runs. Pure: no DOM. pictures.js draws it and checks it; pacing.mjs times its moves.
+const { framed, GLIDES, seen, towards, WHOLE } = __m['camera.js'];
 const { between, boxesOf, calmed } = __m['calm.js'];
 const { ICONS } = __m['icons.js'];
 const { LEGS, PEOPLE, personRows, THINGS, WEARS } = __m['library.js'];
@@ -7906,15 +7973,15 @@ function settled(t, p, things) {
   return Math.round(k * k * (3 - 2 * k) * SETTLES.steps) / SETTLES.steps;
 }
 
-/** Draws place `kind` behind the things, `calm` 0 to 1 of the way settled. Given a `strip` ([from, to] across the picture), only what reaches into that is drawn. */
-function drawPlace(px, kind, calm, { strip = [-Infinity, Infinity], ...sky }) {
-  const { boxes, scale, x: x0, y: y0 } = drawnPlace(px, kind, sky), mixed = new Map();
+/** Draws place `kind` behind the things, `calm` 0 to 1 of the way settled. Given a `strip` ([from, to] across the picture), only what reaches into that is drawn. What is at its foot goes on `under` that by so many rows. */
+function drawPlace(px, kind, calm, { strip = [-Infinity, Infinity], under = 0, ...sky }) {
+  const { boxes, scale, x: x0, y: y0, calm: { h: foot } } = drawnPlace(px, kind, sky), mixed = new Map();
   for (const [clear, quiet, x, y, w, h] of boxes) {
     const left = x0 + x * scale;
     if (left >= strip[1] || left + w * scale <= strip[0]) continue;
     let colour = quiet;
     if (calm < 1) { const both = clear + quiet; colour = mixed.get(both) ?? between(clear, quiet, calm); mixed.set(both, colour); }
-    px.rect(colour, left, y0 + y * scale, w * scale, h * scale);
+    px.rect(colour, left, y0 + y * scale, w * scale, h * scale + (y + h === foot ? under : 0));
   }
 }
 
@@ -8487,6 +8554,7 @@ function pose(t, th, things, drawn, still = false) {
       const { wide, dir, rumble } = liftOff(th, drawn), climb = since - rumble;
       if (climb < 0) { out.dx += jitter(1); continue; }
       out.labelled = false;
+      out.flies = true;
       const k = climb / LASTS.climb;
       if (wide) {
         out.dx += Math.round(dir * k * k * 220);
@@ -9139,6 +9207,21 @@ function paleBehind(px, kind, where, sky) {
   return place.pale[where];
 }
 
+/** How well a label's letters must stand out from what is behind them, and how much of that may be worse. */
+const READS = { [INK]: 7, light: 3.5, share: 0.12 };
+/**
+ * Whether letters of `colour` in box { x, y, w, h } on a stage are lost in part of place `kind`, as it is behind them where the stage is
+ * drawn closer (`shot`): half on a pavement and half on the road under it, or on grass, which neither dark letters nor light ones stand out from well.
+ */
+function lostOn(px, kind, sky, shot, colour, { x, y, w, h }) {
+  const place = drawnPlace(px, kind, sky), { w: cols, h: rows, cells, colours } = place.calm, lights = (place.lights ??= colours.map(lightness)), mine = lightness(colour), least = READS[colour] ?? READS.light;
+  const cell = (v, by, from, most) => Math.max(0, Math.min(most - 1, Math.floor((v * shot.k + by - from) / place.scale)));
+  const x0 = cell(x, shot.x, place.x, cols), x1 = cell(x + w, shot.x, place.x, cols), y0 = cell(y, shot.y + shot.lift, place.y, rows), y1 = cell(y + h, shot.y + shot.lift, place.y, rows);
+  let lost = 0;
+  for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) if (apart(lights[cells[j * cols + i]], mine) < least) lost++;
+  return lost > (x1 - x0 + 1) * (y1 - y0 + 1) * READS.share;
+}
+
 /** The least gap between a label and the picture's edge. */
 const LABEL_MARGIN = 3;
 
@@ -9152,8 +9235,8 @@ function labelSize(px, label, room) {
 function drawThing(t, px, th, look, index) {
   if (t < th.from) return;
   const fade = th.gone === Infinity ? 0 : px.clamp((t - th.gone) / 0.6, 0, 1), pz = th.pose;
-  if (fade >= 1 || !pz.shown) return;
-  const drop = th.grows === undefined ? Math.round(px.tween(t, th.from, 0.55, -th.feet - 8, 0, 'bounce')) : 0;
+  if (fade >= 1 || !pz.shown || (pz.flies && px.measuring)) return;
+  const drop = th.grows === undefined && !px.measuring ? Math.round(px.tween(t, th.from, 0.55, -th.feet - 8, 0, 'bounce')) : 0;
   const bob = th.walking ? -Math.abs(Math.round(Math.sin(t * 14) * 2)) : 0;
   const x = Math.round(th.x - th.w / 2) + pz.dx, y = th.top + drop + bob + pz.dy;
   // a shadow, so it stands on the ground: as wide as it is drawn, and none while it is up off it
@@ -9199,7 +9282,7 @@ function drawThing(t, px, th, look, index) {
  */
 function falling(t, px, m, i, since, from, drawn) {
   const kind = weatherOf(m.what), drawing = kind ? null : drawingOf(m.what, drawn);
-  if (!kind && !drawing) return;
+  if ((!kind && !drawing) || (px.measuring && !from)) return;
   const cols = drawing ? Math.max(...drawing.rows.map((r) => r.length)) : 1, rowsN = drawing ? drawing.rows.length : 1;
   const heavy = kind === 'rain' || (drawing && rowsN > cols * 1.15), speed = kind === 'rain' ? 230 : heavy ? 140 : kind === 'snow' ? 34 : 44;
   const many = Math.round((kind === 'rain' ? 42 : kind ? 34 : 11) * (from ? 0.4 : 1));
@@ -9228,6 +9311,11 @@ function falling(t, px, m, i, since, from, drawn) {
   }
 }
 
+/** The least that steam, or whatever rises from a thing, may rise and still be seen to. */
+const LEAST = 24;
+/** How far up something that would go `far` over row `from` may go, `big` itself: all the way in the whole picture, and drawn closer no further than is seen. */
+const roomOver = (px, from, far, big) => (px.measuring ? LEAST : px.top > 0 ? Math.max(LEAST, Math.min(far, from - px.top - big)) : far);
+
 /**
  * Draws what happens to thing `th` behind it (`behind`, true) or over it: the moves `on` it
  * whose pictures are not the thing itself (a glow, flames, a burst, puffs rising), and the
@@ -9238,7 +9326,7 @@ function drawEvents(t, px, p, times, things, behind, drawn, still) {
     const at = times[i], since = t - at, rests = still ? Infinity : restsAt(p, times, i);
     if (since < 0) return;
     const th = things.get(m.on ?? m.who);
-    if (m.do === 'fall' && !behind) falling(t, px, m, i, since, th ?? null, drawn);
+    if (m.do === 'fall' && !behind) { if (th) falling(t, px, m, i, since, th, drawn); else px.unmoved(() => falling(t, px, m, i, since, null, drawn)); }
     if (m.do === 'cheer' && m.who === undefined) {
       if (!behind) for (const one of things.values()) if (isSomeone(one)) cheered(t, px, one, at, rests);
       return;
@@ -9256,10 +9344,11 @@ function drawEvents(t, px, p, times, things, behind, drawn, still) {
     if (m.do === 'rise' && behind) {
       // a picture rises fewer at a time and further, so each is seen by itself
       const drawing = m.what === undefined ? null : drawingOf(m.what, drawn), seed = seedOf(th.id), many = drawing ? 4 : 7, sway = drawing ? 9 : 6, on = whereItIs(th);
+      const up = roomOver(px, on.top, drawing ? 64 : 46, drawing ? 16 : 10);
       for (let n = 0; n < many; n++) {
         const life = (since * 0.55 + n / many) % 1, born = since - life / 0.55;
         if (born < 0 || born > rests) continue;
-        const px0 = on.x + (noise(seed + n) - 0.5) * on.w * (drawing ? 0.7 : 0.4) + Math.sin(life * 5 + n) * sway, py0 = on.top + 2 - life * (drawing ? 64 : 46);
+        const px0 = on.x + (noise(seed + n) - 0.5) * on.w * (drawing ? 0.7 : 0.4) + Math.sin(life * 5 + n) * sway, py0 = on.top + 2 - life * up;
         if (drawing) {
           // as small as what falls or bursts out: eight of its pixels at most, two to one, as a send's icon is
           const cols = Math.max(...drawing.rows.map((r) => r.length)), rowsN = drawing.rows.length, k = Math.min(1, 8 / Math.max(cols, rowsN));
@@ -9267,6 +9356,7 @@ function drawEvents(t, px, p, times, things, behind, drawn, still) {
         } else puff(px, Math.round(px0), Math.round(py0), Math.round(3 + life * 7), 1 - life);
       }
     }
+    if (m.do === 'launch' && th.pose.flies && px.measuring) return;
     if (m.do === 'launch' && behind && th.pose.shown !== false) {
       const { wide, fire, dir, rumble } = liftOff(th, drawn), climbing = since > rumble, seed = seedOf(th.id);
       if (fire) {
@@ -9743,26 +9833,67 @@ function wayOver(a, b, p0, p1, things, t, clear) {
   return points;
 }
 
+/** Stage `stage` at time t: what is on it, and the moves that are on. */
+function staged(t, px, stage, drawn) {
+  const still = px.still === true, { p, times } = still ? heldStill(stage) : { p: stage, times: moveTimes(stage.moves) }, things = layout(t, p, times, drawn, still);
+  // a moon or a sun of the reel's own takes the sky's place, so there are never two
+  return { still, p, times, things, sky: { moon: !brings(p, 'moon'), sun: !brings(p, 'sun'), drawn }, glide: p.opens && !still ? gliding(t, p.place, things, drawn) : null };
+}
+
 /**
  * Draws stage `p` at time t, with `look(thing, i)` giving a person's colours (personLook in
  * pictures.js) and `drawn` the reel's own drawings by name.
  * One with a `shade` has a title's words over it: that many rows from the top are dark, behind its things, and it has no labels.
  */
 function drawStage(t, px, stage, look = () => null, drawn = {}) {
-  const still = px.still === true, { p, times } = still ? heldStill(stage) : { p: stage, times: moveTimes(stage.moves) }, things = layout(t, p, times, drawn, still);
+  const now = staged(t, px, stage, drawn), { still, p, things, sky, glide } = now, by = glide?.place ?? 0, shot = shotAt(t, px, stage, look, drawn, still);
+  // moved along, it is drawn first where it was, for the strip that leaves bare at the edge
+  const calm = still ? 1 : settled(t, p, things);
+  const lift = Math.round(shot.lift);
+  if (by) { drawPlace(px, p.place, calm, { ...sky, strip: by < 0 ? [px.W + by, px.W] : [0, by] }); px.shift(by, 0, () => drawPlace(px, p.place, calm, sky)); }
+  else if (lift) px.view({ k: 1, x: 0, y: -lift }, () => drawPlace(px, p.place, calm, { ...sky, under: lift }));
+  else drawPlace(px, p.place, calm, sky);
+  if (stage.shade) { px.rect('rgba(11, 18, 32, 0.8)', 0, 0, px.W, stage.shade); px.rect(GOLD, 0, stage.shade, px.W, 1); }
+  px.view(shot, () => drawActed(t, px, stage, now, look, drawn, stage.lasts ? shot : null));
+}
+
+/** How often a scene is looked at to tell how much of the picture it takes, in seconds. */
+const LOOKS = 0.2;
+const shots = new WeakMap();
+/** How close all of stage `stage` is seen (framed, camera.js): worked out once, from everything that happens in the `lasts` seconds it is seen for, moving and held still. One that is not told how long it is seen has all the picture. */
+function shotOf(px, stage, look, drawn) {
+  if (!stage.lasts || stage.shade) return WHOLE;
+  const wide = px.textW('Mm', 12), kept = shots.get(stage);   // how wide its words are is only known once the font has come
+  if (kept?.wide === wide) return kept.shot;
+  const flung = moveTimes(stage.moves).filter((_, i) => ['burst', 'crash'].includes(stage.moves[i].do));   // looked at more closely: bits fly
+  const { near, all, low } = px.reach((own) => {
+    Object.assign(own, { measuring: true, confetti() {} });
+    for (own.still of [true, false]) for (let t = own.still ? stage.lasts : 0; t <= stage.lasts; t += flung.some((at) => t >= at && t < at + 2) ? LOOKS / 3 : LOOKS) drawActed(t, own, stage, staged(t, own, stage, drawn), look, drawn);
+  }, GROUND + 3);
+  const shot = near ? framed({ near, all, low, ground: stage.things.some((th) => !th.up) ? GROUND : null }, stage.after ? shotOf(px, stage.after, look, drawn) : null) : WHOLE;
+  shots.set(stage, { wide, shot });
+  return shot;
+}
+/** And at time t. Where the scene before is cut to this one in the same place (`glides`), it goes from how that was to how this is, with whoever is there still; what is new comes on as it will be. Where something would be over an edge on the way, it is how this is at once. */
+function shotAt(t, px, stage, look, drawn, still) {
+  const shot = shotOf(px, stage, look, drawn), kept = shots.get(stage);
+  if (still || t >= GLIDES || !stage.glides || !kept) return shot;
+  const was = shotOf(px, stage.after, look, drawn), from = stage.stands?.length ? was : { ...shot, y: shot.y + shot.lift - was.lift, lift: was.lift };
+  kept.glides ??= [0, 1, 2, 3, 4, 5, 6].map((n) => n * GLIDES / 7).every((at) => {
+    const { near } = px.reach((own) => { Object.assign(own, { measuring: true, still: false, confetti() {} }); drawActed(at, own, stage, staged(at, own, stage, drawn), look, drawn); });
+    return !near || seen(towards(from, shot, at), near);
+  });
+  return kept.glides ? towards(from, shot, t) : shot;
+}
+
+/** Draws all that is on stage `stage` at time t, in front of its place: what stands there, its labels, and what happens (`now`, from staged). */
+function drawActed(t, px, stage, { still, p, times, things, sky, glide }, look, drawn, shot = null) {
   const live = (i) => t >= times[i], rests = p.moves.map((_, i) => (still ? Infinity : restsAt(p, times, i)));
   const blocked = (m) => p.moves.some((o, j) => o.do === 'block' && live(j) &&
     ((o.from === m.from && o.to === m.to) || (o.from === m.to && o.to === m.from)));
-  // a moon or a sun of the reel's own takes the sky's place, so there are never two
-  const sky = { moon: !brings(p, 'moon'), sun: !brings(p, 'sun'), drawn }, glide = p.opens && !still ? gliding(t, p.place, things, drawn) : null, by = glide?.place ?? 0;
-  // moved along, it is drawn first where it was, for the strip that leaves bare at the edge
-  const calm = still ? 1 : settled(t, p, things);
-  if (by) { drawPlace(px, p.place, calm, { ...sky, strip: by < 0 ? [px.W + by, px.W] : [0, by] }); px.shift(by, 0, () => drawPlace(px, p.place, calm, sky)); }
-  else drawPlace(px, p.place, calm, sky);
-  if (stage.shade) { px.rect('rgba(11, 18, 32, 0.8)', 0, 0, px.W, stage.shade); px.rect(GOLD, 0, stage.shade, px.W, 1); }
 
   // behind the things: streams and waves
-  p.moves.forEach((m, i) => {
+  px.around(() => p.moves.forEach((m, i) => {
     if (!live(i)) return;
     const a = things.get(m.from), b = things.get(m.to), on = whereItIs(things.get(m.on));
     if (m.do === 'pulse' && on && t >= on.from) {
@@ -9792,17 +9923,17 @@ function drawStage(t, px, stage, look = () => null, drawn = {}) {
       if (over) over.slice(0, Math.ceil(over.length * reach)).forEach(([x, y], n) => bar(dir * n * 4, Math.round(x), y - back));
       else for (let d = 0; Math.abs(d) < Math.abs(span); d += dir * 4) bar(d, x0 + d, px.lerp(a.cy, b.cy, d / (x1 - x0 || 1)) + back);
     }
-  });
+  }));
 
   drawMarbles(t, px, p, times, things, still);
   // behind the things: a glow, puffs rising, a launch's smoke
-  drawEvents(t, px, p, times, things, true, drawn, still);
+  px.around(() => drawEvents(t, px, p, times, things, true, drawn, still));
   drawDeeds(t, px, p, times, things, true, { look, drawn, still });
   const { tone } = drawnPlace(px, p.place, sky), cast = () => { for (const th of inDepth([...things.values()])) px.toned(tone, th.back ?? 0, () => drawThing(t, px, th, look, th.index)); };
   if (glide) px.shift(glide.things, 0, cast);
   else cast();
   // over the things, under the labels: what falls, flames, a burst, a bang, a shake's lines, a cheer's stars, a stream, a meal
-  drawEvents(t, px, p, times, things, false, drawn, still);
+  px.around(() => drawEvents(t, px, p, times, things, false, drawn, still));
   drawDeeds(t, px, p, times, things, false, { look, drawn, still });
 
   // the labels, each as big as fits between its neighbours and inside the picture
@@ -9819,8 +9950,9 @@ function drawStage(t, px, stage, look = () => null, drawn = {}) {
     if (lines.length > most) lines.splice(most - 1, Infinity, lines.slice(most - 1).join(' '));   // never below the picture
     lines.forEach((line, i) => {
       const half = px.textW(line, size) / 2, x = Math.round(px.clamp(th.x, LABEL_MARGIN + half, px.W - LABEL_MARGIN - half));
-      if (paleBehind(px, p.place, th.up ? 'air' : 'ground', sky)) px.text(line, x, y + i * size, size, INK, 'center', LIGHT);
-      else px.text(line, x, y + i * size, size, th.up ? LIGHT : CREAM, 'center', INK);
+      const inkOn = paleBehind(px, p.place, th.up ? 'air' : 'ground', sky), light = th.up ? LIGHT : CREAM;
+      if (shot && lostOn(px, p.place, sky, shot, inkOn ? INK : light, { x: x - half, y: y + i * size, w: half * 2, h: size - 2 })) px.ringed(line, x, y + i * size, size, light, 'center', INK);
+      else px.text(line, x, y + i * size, size, inkOn ? INK : light, 'center', inkOn ? LIGHT : INK);
     });
   }
 
@@ -9871,7 +10003,7 @@ function drawStage(t, px, stage, look = () => null, drawn = {}) {
   });
 }
 
-return { GROUND, AIR, PLACES, PLACE_SIZE, isPlaceDrawing, isPlaceName, SKY, openingStage, SPOTS, SIZES, CAST, MOVES, BRINGS, TAKES, takenBy, leftBy, WEATHER, weatherOf, LIQUIDS, liquidOf, STAINS, stainOf, LINES, lineOf, MARKS, STAGE_MAX, isThingName, nearestThing, drawingOf, thingWidth, crowded, OWN_MAX, DRAWN_MAX, stageProblems, drawingsProblems, moveTimes, stillSo, arrivals, carriedOn, GOES, isSomeone, stainLost, stainOn, countSays, drawStage };
+return { GROUND, AIR, PLACES, PLACE_SIZE, isPlaceDrawing, isPlaceName, SKY, openingStage, SPOTS, SIZES, CAST, MOVES, BRINGS, TAKES, takenBy, leftBy, WEATHER, weatherOf, LIQUIDS, liquidOf, STAINS, stainOf, LINES, lineOf, MARKS, STAGE_MAX, isThingName, nearestThing, drawingOf, thingWidth, crowded, OWN_MAX, DRAWN_MAX, stageProblems, drawingsProblems, moveTimes, stillSo, arrivals, carriedOn, GOES, isSomeone, stainLost, stainOn, countSays, drawStage, shotOf };
 })();
 
 __m['demos.js'] = (() => {
@@ -11150,6 +11282,23 @@ function rand(n) {
 }
 
 const mod = (a, n) => ((a % n) + n) % n;
+
+const inks = new WeakMap();
+/** Where the letters of a drawing's rows are: its first and last columns, its top row and its foot, and how wide its rows are. */
+function inkOf(rows) {
+  if (!inks.has(rows)) {
+    const ink = { from: Infinity, to: 0, top: Infinity, foot: 0, wide: 0 };
+    rows.forEach((row, j) => {
+      const first = row.search(/[^. ]/);
+      ink.wide = Math.max(ink.wide, row.length);
+      if (first < 0) return;
+      ink.from = Math.min(ink.from, first); ink.to = Math.max(ink.to, row.length - row.match(/[. ]*$/)[0].length);
+      ink.top = Math.min(ink.top, j); ink.foot = j + 1;
+    });
+    inks.set(rows, ink);
+  }
+  return inks.get(rows);
+}
 const CONFETTI = ['#ffcc4d', '#55d6be', '#d63a3a', '#8e5bd6', '#ff8c2a', '#fdf6e3', '#3fa34d'];
 
 /**
@@ -11186,6 +11335,24 @@ function createKit(g, images = {}) {
     return patterns.get(key);
   }
 
+  /**
+   * How big a picture pixel is on the canvas, and where the picture's corner is, while something is drawn closer (px.view): a
+   * box's edges are then put on whole pixels of the canvas, so one 5 and a third of them wide has no pale seam beside it.
+   */
+  let canvas = null, seen = null;
+  const seat = () => { const m = canvas && g.getTransform?.(); return m && !m.b && !m.c ? { k: m.a, x: m.e, y: m.f } : canvas && {}; };
+  const box = (x, y, w, h) => {
+    if (!canvas?.k) { g.fillRect(x, y, w, h); return; }
+    const { k, x: dx, y: dy } = canvas, left = Math.round(dx + x * k), top = Math.round(dy + y * k);
+    g.fillRect((left - dx) / k, (top - dy) / k, (Math.round(dx + (x + w) * k) - left) / k, (Math.round(dy + (y + h) * k) - top) / k);
+  };
+  /** Runs `draw` with the canvas moved or scaled by `how`, and puts it back. */
+  const moved = (how, draw) => {
+    const was = canvas;
+    g.save(); how(); canvas = seat();
+    try { draw(); } finally { g.restore(); canvas = was; }
+  };
+
   const px = {
     W, H, PAL: PALETTE, EASE,
 
@@ -11196,7 +11363,7 @@ function createKit(g, images = {}) {
     still: false,
 
     /** A filled rectangle. */
-    rect(c, x, y, w, h) { g.fillStyle = paint(c); g.fillRect(Math.round(x), Math.round(y), w, h); },
+    rect(c, x, y, w, h) { g.fillStyle = paint(c); box(Math.round(x), Math.round(y), w, h); },
 
     /** Runs `draw` with every plain colour it paints `k` (0 to 1) of the way to colour `to`: how something steps back without being seen through. */
     toned(to, k, draw) {
@@ -11215,7 +11382,7 @@ function createKit(g, images = {}) {
           const ch = rows[j][flip ? rows[j].length - 1 - i : i];
           if (ch === '.' || ch === ' ') continue;
           g.fillStyle = paint(colours?.[ch] || PALETTE[ch] || ch);
-          g.fillRect(Math.round(x + i * sc), Math.round(y + j * sc), sc, sc);
+          box(Math.round(x + i * sc), Math.round(y + j * sc), sc, sc);
         }
       }
     },
@@ -11227,6 +11394,12 @@ function createKit(g, images = {}) {
       g.fillStyle = col;
       g.fillText(str, Math.round(x), Math.round(y));
       g.textAlign = 'left';
+    },
+
+    /** Pixel-font text with a line of colour `ring` all round its letters, for what is read on anything behind it. */
+    ringed(str, x, y, size = 12, col = '#fdf6e3', align = 'left', ring = '#1a1a1a') {
+      for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, 1], [1, -1], [-1, -1], [1, 1]]) px.text(str, x + dx, y + dy, size, ring, align);
+      px.text(str, x, y, size, col, align);
     },
 
     /** The width `str` takes in the pixel font. */
@@ -11362,6 +11535,52 @@ function createKit(g, images = {}) {
         }
       }));
       return { w: W, h: H, cells, colours };
+    },
+
+    /** Runs `draw`, which draws what spreads out round something rather than stands there: rings, a glow, steam (px.reach). */
+    around(draw) { draw(); },
+
+    /**
+     * Where all that draw(kit) draws is inside the picture, and not on it: { near, all, low }, the first two each { x0, y0, x1, y1 } in
+     * picture pixels or null for nothing. `all` is everything, `near` is without what kit.around draws, and `low` is how far across
+     * what of that is under row `floor` goes. Its words are as wide as they are here.
+     */
+    reach(draw, floor = H) {
+      const boxes = [0, 1].map(() => ({ x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity })), was = [], widths = new Map();
+      let k = 1, dx = 0, dy = 0, spread = false, low = 0;
+      const drawn = (x, y, w, h) => {
+        const x0 = Math.max(0, dx + x * k), x1 = Math.min(W, dx + (x + w) * k), y0 = Math.max(0, dy + y * k), y1 = Math.min(H, dy + (y + h) * k);
+        if (!(x1 > x0 && y1 > y0)) return;
+        if (!spread && y1 > floor && x1 > low) low = x1;
+        for (const one of spread ? [boxes[1]] : boxes) {
+          if (x0 < one.x0) one.x0 = x0;
+          if (x1 > one.x1) one.x1 = x1;
+          if (y0 < one.y0) one.y0 = y0;
+          if (y1 > one.y1) one.y1 = y1;
+        }
+      };
+      const own = createKit({
+        font: '', textAlign: 'left',
+        fillRect: drawn,
+        measureText(str) {   // each once: measuring them again at every moment was most of the work
+          const key = `${this.font} ${str}`;
+          if (!widths.has(key)) { g.font = this.font; widths.set(key, { width: g.measureText(str).width }); }
+          return widths.get(key);
+        },
+        fillText(str, x, y) { const w = this.measureText(str).width; drawn(this.textAlign === 'center' ? x - w / 2 : this.textAlign === 'right' ? x - w : x, y, w, parseFloat(this.font)); },
+        save() { was.push([k, dx, dy]); }, restore() { [k, dx, dy] = was.pop(); },
+        translate(x, y) { dx += x * k; dy += y * k; }, scale(by) { k *= by; },
+        beginPath() {}, rect() {}, clip() {}
+      });
+      own.around = (one) => { const before = spread; spread = true; try { one(); } finally { spread = before; } };
+      // a drawing is as wide and as high as its letters go: looked at once, and not a letter at a time
+      own.sprite = (rows, x, y, sc = 1, flip = false) => {
+        const { from, to, top, foot, wide } = inkOf(rows);
+        if (foot > top) drawn(Math.round(x + (flip ? wide - to : from) * sc), Math.round(y + top * sc), (to - from) * sc, (foot - top) * sc);
+      };
+      draw(own);
+      const [near, all] = boxes.map((one) => (one.x0 < one.x1 ? one : null));
+      return { near, all, low };
     },
 
     /** A filled circle. */
@@ -11502,15 +11721,33 @@ function createKit(g, images = {}) {
     },
 
     /** Draws whatever fn() draws moved by dx, dy (whole pixels). */
-    shift(dx, dy, fn) {
-      g.save(); g.translate(Math.round(dx), Math.round(dy));
-      try { fn(); } finally { g.restore(); }
-    },
+    shift(dx, dy, fn) { moved(() => g.translate(Math.round(dx), Math.round(dy)), fn); },
 
     /** Draws whatever fn() draws magnified `k` times around cx, cy. Whole numbers keep the pixels square. */
-    zoom(k, cx, cy, fn) {
-      g.save(); g.translate(cx, cy); g.scale(k, k); g.translate(-cx, -cy);
-      try { fn(); } finally { g.restore(); }
+    zoom(k, cx, cy, fn) { moved(() => { g.translate(cx, cy); g.scale(k, k); g.translate(-cx, -cy); }, fn); },
+
+    /** How far up what is being drawn is seen: the top of the picture, or lower down while it is drawn closer (px.view). */
+    top: 0,
+
+    /**
+     * Draws whatever fn() draws `k` times as big and then moved by x, y, as from a camera closer to it, inside the picture and
+     * with its boxes on whole pixels of the canvas whatever `k` is.
+     */
+    view({ k, x, y }, fn) {
+      if (k === 1 && !x && !y) { fn(); return; }
+      const was = [canvas, seen, px.top];
+      px.clip([[0, 0, W, H]], () => {
+        canvas = {}; seen = { k, x, y }; px.top = -y / k;
+        try { moved(() => { g.translate(x, y); g.scale(k, k); }, fn); } finally { [canvas, seen, px.top] = was; }
+      });
+    },
+
+    /** Inside px.view, draws whatever fn() draws as if it were not: what fills the picture, such as rain, wherever the camera is. */
+    unmoved(fn) {
+      if (!seen) { fn(); return; }
+      const { k, x, y } = seen, top = px.top;
+      px.top = 0;
+      try { moved(() => { g.scale(1 / k, 1 / k); g.translate(-x, -y); }, fn); } finally { px.top = top; }
     },
 
     /** Draws whatever fn() draws only inside `rects`, a list of [x, y, w, h]. */
@@ -12077,7 +12314,12 @@ function normalizeReel(raw, { base = '' } = {}) {
   // the place the title is drawn over is a scene like any other to the one after it: whoever is in bed in it is in bed still
   const [first, ...rest] = samePeople(raw.scenes.map((s) => s.picture), raw.scenes.map((s) => s.say ?? s.caption));
   const told = arrivals([first, ...stillSo([opening?.over ?? first, ...rest]).slice(1)], opening?.over).map((p, i) => withNames(p, scenes[i].say));
-  shown.push(...carriedOn(told, told.map((p, i) => seenFor(p, scenes[i].say)), drawn));
+  const ends = told.map((p, i) => seenFor(p, scenes[i].say));
+  // and each stage told how long it is seen, which stage it follows in the same place, and whether it is cut to from there, so how close that was is seen to become how close this is (stage.js)
+  for (const [i, p] of carriedOn(told, ends, drawn).entries()) {
+    const after = p?.type === 'stage' && !p.arrives ? shown[i - 1]?.type === 'stage' ? shown[i - 1] : opening?.over : null;
+    shown.push(p?.type === 'stage' ? { ...p, lasts: ends[i], ...(after ? { after, glides: scenes[i].transition === 'cut' } : {}) } : p);
+  }
   if (opening?.over) scenes[0].draw = (t, px) => drawPicture(opening, t, px, drawn);
   return {
     title: raw.title.trim(),
@@ -12097,7 +12339,9 @@ function normalizeReel(raw, { base = '' } = {}) {
 function openingOf(raw) {
   const picture = raw.scenes[0]?.picture;
   if (picture?.type !== 'title') return null;
-  const over = openingStage(raw.scenes);
+  // everybody in it as they are all through the reel: whoever is dressed for a job has a face from the first (samePeople)
+  const seen = samePeople(raw.scenes.map((s) => s.picture), raw.scenes.map((s) => s.say ?? s.caption));
+  const over = openingStage(raw.scenes.map((s, i) => ({ ...s, picture: seen[i] })));
   return over ? { ...picture, over } : picture;
 }
 
