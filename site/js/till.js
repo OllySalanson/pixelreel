@@ -82,13 +82,14 @@ export function paidNow() {
 
 /**
  * What the home page says to somebody who has just paid (`pay`, Till.shown), under "Paid. Thank you." (justPaidHtml, front.mjs): what
- * was taken and what they have (`has`), and what is paid `next`, and when. Of a payment whose day is not known yet, only what they have.
+ * was taken and what they have (`has`), and what is paid `next`: from which day, said again, and that it is each month ("that day" sent
+ * three of four fresh readers back up a line, 24 Dec 2026). Of a payment whose day is not known yet, only what they have.
  */
 export function thanksSays(pay, { zone = undefined } = {}) {
   const day = pay.until ? daySays(pay.until, zone).replace(' ', '\u00a0') : '';
   return {
     has: `${pay.taken ? `You paid ${pay.taken}. ` : ''}You have ${reelsSay(pay.left)}${day ? ` to make by ${day}` : ''}.`,
-    next: pay.state === 'on' && day ? `The next payment is that day: ${pay.price}, for ${pay.reels} more.` : ''
+    next: pay.state === 'on' && day ? `From ${day}, ${pay.price} a month for ${pay.reels} fresh ones.` : ''
   };
 }
 

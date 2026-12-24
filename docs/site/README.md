@@ -8772,7 +8772,7 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 ### Version 423
 
 - **Straight after paying, the first thing on the page is that it worked.** "Paid. Thank you." is the page's big words, once, and under them what was
-  taken, how many new reels there are and by which day, what the next payment is, where to stop, and that a receipt is coming. It was one small
+  taken, how many new reels there are and by which day, what a month costs from then, where to stop, and that a receipt is coming. It was one small
   line under the box, "Thank you. That is paid.", which four fresh readers took five seconds to find, and none of them could then say what they had
   bought, until when, or whether more would be taken.
 - **One screen for everybody signed in**: just paid, paying and back another day, and free. The box and what is beside it start and end on one line,
@@ -8787,4 +8787,4 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 
 | Straight after paying, on a laptop and a phone: before, then now. The plan and its price are made up. |
 | --- |
-| ![Two pictures each of a laptop and a phone. Before: What shall we make?, a box framed in gold with a white Make it, Thank you, that is paid, small under it, and a reel beside it that starts higher and ends sooner, with Send it hanging under it. Now: Paid. Thank you, then You paid 1 pound, you have 10 new reels to make by 24 January, and the next payment; under it a box with a gold Make it, and level with it the newest reel in one card with Watch and Send.](log/v423-just-paid.jpg) |
+| ![Two pictures each of a laptop and a phone. Before: What shall we make?, a box framed in gold with a white Make it, Thank you, that is paid, small under it, and a reel beside it that starts higher and ends sooner, with Send it hanging under it. Now: Paid. Thank you, then You paid 1 pound, you have 10 new reels to make by 24 January, and what it is a month from then; under it a box with a gold Make it, and level with it the newest reel in one card with Watch and Send.](log/v423-just-paid.jpg) |

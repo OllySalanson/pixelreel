@@ -346,7 +346,7 @@ describe('the home page straight after paying', () => {
     // had bought, until when, or whether more would be taken
     await back(() => Response.json(paying('on', { left: 10, taken: '£1' })), '/#paid=yes', async ({ $, paying: mark }) => {
       assert.equal($('just-paid-has').textContent, 'You paid £1. You have 10 new reels to make by 23\u00a0January.');
-      assert.equal($('just-paid-next').textContent, 'The next payment is that day: £1, for 10 more.');
+      assert.equal($('just-paid-next').textContent, 'From 23\u00a0January, £1 a month for 10 fresh ones.');
       assert.equal($('mynotes-says').textContent, '', 'and not again under the box');
       assert.equal(mark, 'yes');
       assert.equal(globalThis.location.hash, '', 'said once: opened again, the page asks what to make');
@@ -360,7 +360,7 @@ describe('the home page straight after paying', () => {
 
   it('says what was taken of a plan changed part way, and nothing of the next month to somebody who has stopped', () => {
     const { pay } = paying('on', { reels: 20, left: 17, price: '£4', taken: '£3.10' });
-    assert.deepEqual(thanksSays(pay), { has: 'You paid £3.10. You have 17 new reels to make by 23\u00a0January.', next: 'The next payment is that day: £4, for 20 more.' });
+    assert.deepEqual(thanksSays(pay), { has: 'You paid £3.10. You have 17 new reels to make by 23\u00a0January.', next: 'From 23\u00a0January, £4 a month for 20 fresh ones.' });
     assert.deepEqual(thanksSays({ ...pay, taken: undefined, left: 1, state: 'ends' }), { has: 'You have 1 new reel to make by 23\u00a0January.', next: '' });
     assert.deepEqual(thanksSays({ ...pay, until: null }), { has: 'You paid £3.10. You have 17 new reels.', next: '' });
   });
