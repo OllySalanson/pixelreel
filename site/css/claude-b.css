@@ -8,7 +8,10 @@ h1 + .talk-you { margin-top: 0; }
 .talk-long { position: relative; margin: 1rem 0 0; max-width: 42rem; font-size: 1.25rem; line-height: 1.5; mask-image: linear-gradient(100deg, #000 45%, #0003 92%); }
 .talk .talk-cut { margin-top: 1rem; }
 .talk-reel { width: min(100%, 34rem); }
-.talk-to { display: none; }
+.talk-foot:has([data-on-phone]:not([hidden])) :is(a, .talk-typed) { display: none; }
+.talk-foot .said:empty { display: none; }
+.talk .add-phone { margin-top: 0; padding: 0; border: 0; }
+@media (min-width: 60rem) { .talk-cut + .talk-reel { margin-top: -2.2rem; } }   /* the cartoon starts beside what was asked for */
 .talk-it { margin-top: 1.25rem; max-width: 42rem; }
 .talk-it > p { margin: 0 0 1rem; font-size: 1.25rem; max-width: 36em; }
 .talk-reel .poster { --cast: transparent; }
@@ -28,5 +31,5 @@ h1 + .talk-you { margin-top: 0; }
   .talk-typed { display: none; }
   .talk-box { padding: 0; border: 0; background: none; }
   .talk-box .btn { flex: 1; }
-  .talk-to { display: inline; white-space: pre; }
+
 }

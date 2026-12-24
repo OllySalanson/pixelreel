@@ -11,7 +11,7 @@ module: /site/js/chat.js
 
     <p class="talk-you"><span class="sr-only">You ask Claude: </span>Why is the sky blue?</p>
     <p class="talk-long"><span class="sr-only">Claude says: </span>Great question! The sky looks blue because of something called Rayleigh scattering. But to really understand what is going on, it helps to take a step back and look at the</p>
-    <h2 class="talk-you talk-cut">Shorter. Make it a pixel reel.</h2>
+    <h2 class="talk-you talk-cut"><span class="whole">Shorter.</span> <span class="whole">Make it a pixel reel.</span></h2>
     <div class="talk-it talk-reel">
       <button class="poster" type="button" data-reel="blue-sky" data-kicker="In a chat with Claude" aria-label="Why the sky is blue. About a minute">
         <canvas class="shot" data-reel="blue-sky" data-scene="2" data-whole width="960" height="540" aria-hidden="true"></canvas>
@@ -23,9 +23,7 @@ module: /site/js/chat.js
     <h2 class="talk-you">How do I get that?</h2>
     <div class="talk-it">
       <div class="add-phone" data-on-phone hidden>
-        <p>On a computer. After that it works in the Claude app on your phone too.</p>
-        <button class="btn btn-paper btn-small" type="button" data-send="Add Pixel Reel to Claude" data-words="How to add Pixel Reel to Claude. It takes about a minute." data-says="#claude-sent">Send it to my computer</button>
-        <p class="said" id="claude-sent" role="status"></p>
+        <p>On a computer. After that, it works in the Claude app on your phone too.</p>
       </div>
       <p>Three presses. You only do this once.</p>
       <ol class="talk-keys">
@@ -65,5 +63,5 @@ module: /site/js/chat.js
     <h2 class="talk-you">I have never used Claude.</h2>
     <div class="talk-it"><p>You do not need to. <a href="/#make">Make a reel right here</a>.</p></div>
   </div>
-  <div class="talk-foot"><div class="talk-box"><span class="talk-typed">Add Pixel Reel to Claude</span><a class="btn btn-gold" href="{{add}}" target="_blank" rel="noopener">Add it<span class="talk-to"> to Claude</span></a></div></div>
+  <div class="talk-foot"><div class="talk-box"><span class="talk-typed">Add Pixel Reel to Claude</span><a class="btn btn-gold" href="{{add}}" target="_blank" rel="noopener">Add it</a><button class="btn btn-gold" type="button" data-on-phone hidden data-send="Add Pixel Reel to Claude" data-words="How to add Pixel Reel to Claude. It takes about a minute." data-says="#foot-sent">Send it to my computer</button></div><p class="said" id="foot-sent" role="status"></p></div>
 </div>
