@@ -897,6 +897,8 @@ export function startWatching() {
     else if (itself) whenSeen(go);   // not in a tab nobody is looking at: when they come back to it, with the tab saying Ready
     else if (asked) chime();
     else if (pressed && !waited) mayPlay.then((yes) => { if (yes) go(); });
+    // the browser has not said yet, as it can take half a second to: a reel ready sooner than that waited for a second press on Play (24 Dec 2026)
+    else if (pressed) mayPlay.then((yes) => { if (yes) (document.hidden || watched(touched, performance.now()) ? whenSeen(go) : chime()); });
     mayPlay.then(unasked);   // started, or waiting for Play after all
     // one nobody has said anything of yet, as every reel from before anybody was asked, or not of the reel itself, where that is what tells
     // (`unsaid`): asked again while it plays, so its end is right
