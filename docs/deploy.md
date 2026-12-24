@@ -585,7 +585,7 @@ nowhere to stop it. Cancel every subscription in Stripe first.
 
 ### The owner's page
 
-`/owner` tells whoever owns the site what happens on it ([service.md](service.md#the-owners-page)). It needs the front door on, and the
+`/owner` shows whoever owns the site their numbers, and tells them what happens on it ([service.md](service.md#the-owners-page)). It needs the front door on, and the
 address they sign in with, which is kept in the service's settings alone, never in this repository:
 
 ```sh
@@ -593,7 +593,7 @@ gcloud run services update pixelreel --region europe-west1 --project pixelreel-5
 ```
 
 The log says at the start `the owner has a page of their own, and is told what happens`. Then, on each phone or computer that is to have
-alerts: sign in, open Your account, press Your alerts, Turn on alerts, Allow, and Try it. On an iPhone, put Pixel Reel on the home
+alerts: sign in, open Your account, press Your numbers, then Turn on alerts under them, Allow, and Try it. On an iPhone, put Pixel Reel on the home
 screen first and do it from there. To stop it all, `--remove-env-vars PIXELREEL_OWNER`.
 
 ### Another writer: Muse Ember, through OpenRouter
