@@ -1379,6 +1379,34 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     }
   });
 
+  // what was written with a photo shared from a phone was thrown away, and a reel made of the photo alone (24 Dec 2026)
+  it('sends the words a phone shared with a photo beside it, and has them in the box with one that waits there', async () => {
+    const { startNotes } = await import('../site/js/notes.js'), words = 'What does the second page mean? Is it for my mum?', pdf = () => new File([new TextEncoder().encode('%PDF-1.4\n a letter')], 'letter.pdf', { type: 'application/pdf' });
+    const page = doorHome(), had = Object.getOwnPropertyDescriptor(globalThis, 'XMLHttpRequest'), sent = [], box = page.parts['mynotes-box'];
+    Object.defineProperty(globalThis, 'XMLHttpRequest', { configurable: true, writable: true, value: class { constructor() { this.upload = {}; } open() { /* nowhere */ } setRequestHeader() { /* none needed */ } send(body) { sent.push(JSON.parse(body)); setTimeout(() => this.onerror?.(new Error('no signal')), 0); } abort() { this.onabort?.(); } } });
+    const share = async (given) => {
+      const before = sent.length;
+      await notes.file(pdf(), { ...given, andMake: true });
+      for (let i = 0; i < 40 && sent.length === before; i += 1) await new Promise((done) => { setTimeout(done, 5); });
+      await new Promise((done) => { setTimeout(done, 10); });
+      return sent.at(-1);
+    };
+    const notes = startNotes('make', { first: true });
+    try {
+      notes.ready();
+      const one = await share({ words });
+      assert.deepEqual([one.notes, Boolean(one.file?.data)], [[words], true]);
+      assert.equal(box.value, words, 'and they are in the box when it could not be sent, with the letter');
+      box.value = 'My own question';
+      assert.deepEqual((await share({ words })).notes, [words], 'a reel of its own still, with nothing of what was in the box');
+      assert.equal(box.value, 'My own question');
+      assert.deepEqual((await share({})).notes ?? [], [], 'and none where none came');
+    } finally {
+      if (had) Object.defineProperty(globalThis, 'XMLHttpRequest', had); else delete globalThis.XMLHttpRequest;
+      page.put();
+    }
+  });
+
   // a photo of a council tax letter too blurred to read: reels said the wrong day and the wrong amount as plain facts (24 Dec 2026)
   it('says a photo is too blurred to be sure of, before a reel is spent on it, and makes none of one shared from a phone', async () => {
     const { blurredSays, startNotes } = await import('../site/js/notes.js'), wrongly = 'A date or an amount may be read wrongly. Add a clearer one if you can.';
