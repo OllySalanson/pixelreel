@@ -51,7 +51,6 @@
 // PIXELREEL_KEEP_AWAKE=1 is for a host that stops the processor between requests (docs/deploy.md, "Paid for only while it works").
 // Every limit above is counted in the store under counts/ (tally.mjs), so a restart keeps the day's counts.
 import { join } from 'node:path';
-import { setTimeout as wait } from 'node:timers/promises';
 import { resend } from 'message-in-a-bottle/mail';
 import { MailBudget, signInSender } from './accounts.mjs';
 import { FirestoreDb, MemoryDb, metadataToken } from './db.mjs';
@@ -59,7 +58,8 @@ import { createHello, HELLO_MOST, helloSettings } from './hello.mjs';
 import { Door, doorSettings } from './door.mjs';
 import { Handover } from './handover.mjs';
 import { Hearing } from './hear.mjs';
-import { KeepAwake, REPLACED_MS } from './keep-awake.mjs';
+import { KeepAwake } from './keep-awake.mjs';
+import { leaving } from './leaving.mjs';
 import { campaignDays, CLAUDE_ADDRESSES, EachDay, KEPT_PER_HOUR, limitSet, RateLimit, REFUSED_CHECKS, triesPerDay, UNHEARD_PER_HOUR } from './limits.mjs';
 import { DAY, Tally } from './tally.mjs';
 import { reelMakers } from './makers.mjs';
@@ -73,13 +73,6 @@ import { Till, tillSettings } from './till.mjs';
 import { POCKET_LANGUAGES } from '../scripts/voices.mjs';
 import { WarmVoice } from './voice.mjs';
 import { COMPANIES } from './ways.mjs';
-
-/**
- * How long a stopping copy waits for the reels being written, and then how long it tries to hand those that are not to the
- * copy that takes over (handover.mjs): Cloud Run gives it ten seconds after SIGTERM, for this and all else it finishes.
- */
-const STOP_WRITING_MS = 4_000;
-const HAND_OVER_MS = 4_500;
 
 const port = Number(process.env.PORT) || 8787;
 const baseUrl = process.env.PIXELREEL_URL || `http://localhost:${port}`;
@@ -322,27 +315,8 @@ if (writer && process.env.PIXELREEL_READY === '1') during('what is kept being lo
 during('what the copy before left', reels.wake()).then((again) => { if (again) log(`after the copy before stopped: ${cutShort(again)}`); },
   (err) => log(`after the copy before stopped, what it left could not be picked up: ${err.stack ?? err}`));
 
-let stopping = false;
-/**
- * Finishes the job in hand, hands on the rest, and goes. Resolves once no reel is being written here any more. `most` is where the
- * host has not said to stop, and so sets no end itself: the longest the work has, in ms, and then the longest whoever is being answered has.
- */
-const stop = (most) => {
-  if (stopping) return null;   // replaced, and then told to stop as well
-  stopping = true;
-  log('stopping: finishing the job in hand first');
-  // where it knew before the host said so, its processor is its own only while its requests to itself are open: they go as it does
-  if (!most) keepAwake.stop();
-  server.close();
-  // no job is started, and the reels being written are waited for a moment, then handed to the copy that takes over, which writes them
-  // from the start. Only where none takes one is whoever waits on it told to make it again (server.finish), not left watching "Writing it"
-  const jobs = reels.stop();
-  const handed = server.finish(STOP_WRITING_MS, HAND_OVER_MS)
-    .then((cut) => { if (cut) log(`stopping: ${cut} reel${cut === 1 ? '' : 's'} still being written failed, and ${cut === 1 ? 'its visitor was' : 'their visitors were'} told to make it again`); });
-  const done = handed.then(() => jobs).then(() => tally.stop());
-  (most ? Promise.race([done, wait(most)]).then(() => keepAwake.answered(most)) : done).then(() => { voice?.stop(); hearing?.stop(); process.exit(0); });
-  return handed;
-};
+// how it goes, at a release: told to by the host, or finding that another copy has its place (leaving.mjs)
+const { stop, replaced, restored } = leaving({ reels, server, keepAwake, handover, tally, log, exit: () => { voice?.stop(); hearing?.stop(); process.exit(0); } });
 process.on('SIGINT', () => stop());
 process.on('SIGTERM', () => stop());
-keepAwake.replaced = () => stop(REPLACED_MS);
+Object.assign(keepAwake, { replaced, restored });

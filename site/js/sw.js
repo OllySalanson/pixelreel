@@ -263,7 +263,10 @@ self.addEventListener('activate', (event) => {
     for (const name of await caches.keys()) {
       if (name.startsWith('pixelreel-') && ![PAGES, SOUND, REELS, SHARED].includes(name)) await caches.delete(name);   // what an older version of this kept
     }
-    await self.registration.navigationPreload?.enable();
+    // the browser starts asking for a page while this wakes up. Not Firefox, which gives up on the page when that early start fails, though this has
+    // a kept copy ready: no page or saved reel opened there with no internet (Firefox 162, 24 Dec 2026). It stays on once on, so it is switched off
+    const early = self.registration.navigationPreload;
+    await (/ Firefox\//.test(self.navigator.userAgent) ? early?.disable() : early?.enable());
     await self.clients.claim();
   })());
 });

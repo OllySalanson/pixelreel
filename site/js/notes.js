@@ -7,12 +7,13 @@
 import { calm } from './calm.js';
 import { count } from './count.js';
 import { askToPlay, endAtWord } from './reels.js';
-import { calledMine, deviceStorage, mineStorage, readMine, rememberMine, MINE, MINE_LEARNT, unreached, WRITING_TITLE } from './mine.js';
+import { calledMine, mineStorage, readMine, rememberMine, MINE, MINE_LEARNT, unreached, WRITING_TITLE } from './mine.js';
 import { ABOUT_MAX, backSays, base64Of, BOX_ASKS, BUSY_SAYS, dayEnds, DOCX_TYPE, fileGiven, FULL_SAYS, GivenError, givenFrom, HOUR_SAYS, isLink, linkSays, linkWithTitle, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, refusalSays, saysSomething, TEXT_MAX, UNREAD_SAYS } from './given.js';
 import { shrinkPicture } from './maker.js';
 import { COMPANIES, FOUND, keepLast, sayJoined, sayPlans, SIGN_IN_KEEP_MS, SIGN_UP_SAYS, startDoor, throughDoor } from './door.js';
 import { canRecord, recordForService, wakeHearing } from './hearing.js';
 import { currentPlace, placeHeaders } from './place.js';
+import { deviceStorage, tabStorage } from './stored.js';
 import { noteUrgent, sayUrgent, urgentIn } from './urgent.js';
 import { readerHere, readNarrator } from './voice.js';
 
@@ -474,22 +475,33 @@ export function fileBack(tab, id) {
 
 /**
  * Where this device keeps which box Make it was pressed in by somebody who must sign in first (its reel's `id`, as readNotes takes
- * it): { id, at, file }, file that one was clipped on, which only the tab it is in has. Once they are signed in, in this tab or in
- * the one their email's link opened, takeWanted gives it once and their reel is made: they had asked already, and were left to find
- * Make it and press it again. Let go of as they change what is in the box, or close the panel, or in half an hour.
+ * it): { id, at, file, words, tab }, file that one was clipped on, which only the tab it is in has. Once they are signed in, takeWanted
+ * gives it once and their reel is made: they had asked already, and were left to find Make it and press it again. Let go of as they
+ * change what is in the box, or close the panel, or in half an hour.
+ *
+ * It is the tab's they pressed it in, by a mark of its own in that tab's storage (`own`), which goes to a company and back with it; or
+ * the one's their email's link opened, where they were signed in (`here`) with the same `words` in the box. Every other tab hears that they are
+ * in as well, often first: one with an empty box took this and made nothing, so they came back to their question and silence, and
+ * one with the same question would make the reel where nobody was looking (24 Dec 2026).
  */
 export const WANTED = 'pixelreel-wanted';
 
-export function keepWanted(storage, id, { file = false, now = Date.now() } = {}) {
-  try { storage.setItem(WANTED, JSON.stringify({ id, at: now, file })); } catch { /* they press Make it again */ }
+export function keepWanted(storage, id, { file = false, words = '', own = null, now = Date.now() } = {}) {
+  let tab = `${now}.${Math.random().toString(36).slice(2)}`;
+  try { own.setItem(WANTED, tab); } catch { tab = null; }   // a browser that keeps nothing for a tab: any with the same words may make it
+  try { storage.setItem(WANTED, JSON.stringify({ id, at: now, file, words, tab })); } catch { /* they press Make it again */ }
 }
 
-export function takeWanted(storage, id, { file = false, now = Date.now() } = {}) {
+export function takeWanted(storage, id, { file = false, words = '', own = null, here = false, now = Date.now() } = {}) {
   try {
     const kept = JSON.parse(storage.getItem(WANTED));
     if (!kept || kept.id !== id) return false;
     const late = now - kept.at > SIGN_IN_KEEP_MS;
-    if (kept.file && !file && !late) return false;   // left for the tab that has the photo
+    let mark = null;
+    try { mark = own.getItem(WANTED); } catch { /* nothing kept for a tab */ }
+    const pressedHere = Boolean(kept.tab) && kept.tab === mark;
+    // left for the tab they pressed it in, and, with a photo, for the one that has it
+    if (!late && ((kept.file && !file) || (!pressedHere && ((kept.tab && !here) || kept.words !== words)))) return false;
     storage.removeItem(WANTED);
     return !late;
   } catch { return false; }
@@ -691,8 +703,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   const turn = document.getElementById('mynotes-turn'), turnSays = document.getElementById('mynotes-try-says');   // other things to try
   const paper = document.getElementById('mynotes-paper'), globe = document.getElementById('mynotes-link'), crossed = document.getElementById('mynotes-cross');
   const storage = deviceStorage();
-  let tab = null;   // this tab's own storage (sessionStorage): what kind of file is in the box (droppedFile)
-  try { tab = globalThis.sessionStorage ?? null; } catch { /* a browser that keeps nothing */ }
+  const tab = tabStorage();   // what kind of file is in the box (droppedFile)
   const cameWith = fileBack(tab, id);   // back from Google, with the photo that was in the box
   const dropped = cameWith ? null : droppedFile(tab, id);   // read before the box is first drawn, which keeps what it has now
   // where the service has the front door on, a reel made here carries a robot check (door.js): fetched as somebody starts
@@ -705,7 +716,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     if (panel.getAttribute('aria-labelledby') === 'mynotes-ask-title') panel.setAttribute('aria-labelledby', 'mynotes-title');   // the box is there again
     if (Object.values(SIGN_UP_SAYS).includes(says.textContent)) says.textContent = '';
     // and where Make it was what sent them to sign in, their reel is made now, with no second press (WANTED)
-    if (busy || !takeWanted(storage, id, { file: Boolean(clipped) })) return;
+    if (busy || !takeWanted(storage, id, { file: Boolean(clipped), words: given().join('\n'), own: tab, here: e.detail.here })) return;
     joining = true;
     form.requestSubmit();
   });
@@ -1191,7 +1202,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       const covered = err.signUp && (!kind || kind === 'unsure' || pressedOver === box.value);
       pressedOver = box.value;
       if (covered && door) {
-        if (notes.join('\n') === given().join('\n')) keepWanted(storage, id, { file: Boolean(clip) });   // not a page shared from a phone, with something else in the box
+        if (notes.join('\n') === given().join('\n')) keepWanted(storage, id, { file: Boolean(clip), words: notes.join('\n'), own: tab });   // not a page shared from a phone, with something else in the box
         door.signUp(err.message, { from: make });
       }
       settle();
