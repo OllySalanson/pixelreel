@@ -881,7 +881,12 @@ four newest under the box, so that they can find them again, call them what they
 delete them (on `/yours`). The list is kept
 in the visitor's own browser, and where there are accounts as [The front door](#the-front-door) says. When a reel is begun, `/try`
 gives back a `key` with its id, which the service keeps only the hash of; `DELETE /r/<id>`
-with that key (`x-reel-key`) deletes the reel, its recordings and its video at once. Having
+with that key (`x-reel-key`) deletes the reel, its recordings and its video at once. During a
+release two copies of the service run, and the one that is asked does not tell the other, which may
+be drawing that very video: what a job puts in a reel that has gone is taken away as the job ends
+(`Reels.afterDeleted`), and the new copy deletes again whatever was deleted through it before the
+old one had gone (`Reels.wake`). Until 24 Dec 2026 such a video stayed in the store for good, though no
+page could show it. Having
 a reel's link is enough to watch it, never to delete it. The connector keeps the same rule:
 `make_reel` gives Claude the reel's key (once, in its result), and `delete_reel` takes it. Another chat
 has no key, and a real Claude there never calls the tool, so the tool's own description says where the reel can be
