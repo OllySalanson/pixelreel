@@ -15,7 +15,7 @@ export const MAYBE_MS = 2500;
 
 /**
  * What is known, and what follows from it. `said` is what was asked, on the page of whoever asked it; `rule` the kind of trouble its words
- * plainly are, or null; `promised` whether that is owed only to an office's promise in it (promiseOnly, trouble.js), when Claude says whose trouble it is; `urgent` whether the page says to call 999; `playful` whether it is one of the site's own questions. Then hear() is
+ * plainly are, or null; `promised` whether that is owed only to an office's promise in it (promiseOnly, trouble.js), when Claude says whose trouble it is; `urgent` whether the page says to call 999, by its words or, once Claude has read them, by its word; `playful` whether it is one of the site's own questions. Then hear() is
  * told each answer of the service's (play.json), and late() that none came in time.
  */
 export class Moment {
@@ -28,8 +28,11 @@ export class Moment {
     const was = this.mark();
     if (play?.moment) this.heard = play.moment;
     if (play?.playful === true) this.playful = true;
-    if (this.heard === 'danger' && !this.trouble && !this.urgent) this.danger = play?.reel ? filmLine(play.reel) : this.danger ?? 'told';   // from a thing or a place, by its film: who to ring, and nobody to talk to
     if (play) this.given = play.given ?? (play.quietly ? 'something' : '');   // what it was made from, where not from a question alone: null till the service has said
+    // a danger now that the rules did not hear, by what was typed: 999 first, as where they do, but never in place of somebody's own trouble, whose lines say 999 too
+    if (this.heard === 'danger' && !this.urgent && this.said && this.given === '') {
+      if (this.promised || [null, 'talk'].includes(this.trouble)) Object.assign(this, { urgent: true, danger: 'danger', promised: false, trouble: null, also: null });
+    } else if (this.heard === 'danger' && !this.trouble && !this.urgent) this.danger = play?.reel ? filmLine(play.reel) : this.danger ?? 'told';   // from a thing or a place, by its film: who to ring, and nobody to talk to
     // Claude's kind and its lines come first once it has named one, and then the rules' where theirs is another: a parent whose son was scared
     // of somebody was given only the line for a frightened wife. Nobody loses a line by it, and wanting to die is never second
     if (this.promised && KINDS.includes(play?.moment)) Object.assign(this, { promised: false, rule: null });   // it is somebody's own, and stands over the reel as any other does
