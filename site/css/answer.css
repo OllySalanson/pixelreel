@@ -23,8 +23,8 @@
 @media (min-width: 60rem) {
   .strip { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .strip > li, .strip > li:last-child:nth-child(odd) { grid-column: span 2; }
-  .strip:has(> :nth-child(8)) > :nth-child(4), .strip:has(> :nth-child(8)) > :nth-child(5) { grid-column: span 3; }
-  .strip:not(:has(> :nth-child(8))) > :is(:nth-child(1), :nth-child(2), :nth-child(6), :nth-child(7)):nth-child(n) { grid-column: span 3; }
+  .strip:has(> :nth-child(8)) > li:nth-child(4), .strip:has(> :nth-child(8)) > li:nth-child(5) { grid-column: span 3; }
+  .strip:not(:has(> :nth-child(8))) > li:is(:nth-child(1), :nth-child(2), :nth-child(6), :nth-child(7)):nth-child(n) { grid-column: span 3; }
 }
 /* eight small ones and one big, which stands where it leaves no gap in rows of four and of six; on a phone it is last, in a row of its own */
 @container asked (min-width: 36rem) { .asked-next .asked-rest { grid-area: 2 / 3 / span 2 / span 2; } }
