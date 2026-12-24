@@ -778,12 +778,14 @@ export function quietOf(counting, door) {
   };
 }
 
-/** What the privacy page says is counted of accounts and paying (countJoined and countPaid, site/js/count.js). */
-const joinedSaid = ({ till }) => `- It counts that an account was made${till ? ', or a plan paid for, with its name and price' : ''}. Never whose.\n`;
+/** What the privacy page says is counted of accounts and paying (countJoined and countPaid, site/js/count.js, and the one question of startPlan, till.js). */
+const joinedSaid = ({ till }) => `- It counts that an account was made${till ? `, or a plan paid for, with its name and price, and why
+  people say they stopped paying` : ''}. Never whose.\n`;
 
 /** And of the site's own count (site/js/came.js, service/numbers.mjs). */
 const ownCount = ({ till }) => `- It keeps a count of its own too: how many people came, pressed Make it, watched their reel, sent one,
-  opened one they were sent or used their last free one${till ? ', how many looked at the prices and went to pay' : ''}, and
+  opened one they were sent or used their last free one${till ? `, how many looked at the prices and went to pay,
+  why people say they stopped paying` : ''}, and
   which website they came from, such as Google. Your device keeps the last day it did each, which reels it
   sent, where you first came from, and which link of ours you pressed. Nothing in the count says who you
   are. In Europe outside the UK, your device keeps nothing for this, and you are not counted.
@@ -804,7 +806,7 @@ export function privacyDoor(door) {
     };
   }
   return {
-    nobody: `**An account, only if you make one:** your email address, how you sign in, the days you joined\n  and last came, how many reels you made in the day or month, which emails you want,${door.counts ? ' one word\n  for where you first came from, such as Google, the name of the link of ours you pressed,' : ''} and\n  a list of your reels, so they are on every device you sign in on. [Close it any\n  time](/account/delete), under Your account at the top of the page: the address and the list go at once.${door.till ? ' If you pay: which plan, until when, and\n  your time zone, so our emails name the right day.' : ''}${door.till?.own ? " If your reels have your own ending:\n  its name, web address and logo, until you take them off or close your account. A reel you\n  made keeps its own until you delete it." : ''}`,
+    nobody: `**An account, only if you make one:** your email address, how you sign in, the days you joined\n  and last came, how many reels you made in the day or month, which emails you want,${door.counts ? ' the last day\n  you made one, whether you made one a week and four weeks after you joined, one word\n  for where you first came from, such as Google, the name of the link of ours you pressed,' : ''} and\n  a list of your reels, so they are on every device you sign in on. [Close it any\n  time](/account/delete), under Your account at the top of the page: the address and the list go at once.${door.till ? ' If you pay: which plan, until when, and\n  your time zone, so our emails name the right day.' : ''}${door.till?.own ? " If your reels have your own ending:\n  its name, web address and logo, until you take them off or close your account. A reel you\n  made keeps its own until you delete it." : ''}`,
     counted: '**A count, to stop misuse:** your internet address is counted for up to a day. It is never\n  written down. Reels made without an account are counted on your device too.',
     doorwho: `- **[Cloudflare](https://www.cloudflare.com/privacypolicy/)** checks that a person, not a robot,\n  asks for a new reel. It sees your internet address and your browser, not your words.\n${(door.ways ?? []).map(companySaid).join('')}- **[Resend](https://resend.com/legal/privacy-policy)** sends our emails: the number to sign\n  in with, a welcome, and a note if your reels run out${door.till ? ' or you pay' : ''}. It sees your email address.\n${door.till ? '- **[Stripe](https://stripe.com/privacy)**, only if you pay, takes your payment on its own page. It sees\n  your email address and your card. Pixel Reel never sees your card number.\n' : ''}`,
     cookies: '- Two small cookies: one keeps you signed in, and one counts the reels this device made without\n  an account. Neither follows you to other websites.\n' + (door.ways?.length ? '- One more while you sign in with a company, gone within half an hour.\n' : ''),

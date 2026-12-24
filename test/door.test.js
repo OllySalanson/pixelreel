@@ -189,6 +189,21 @@ describe('accounts', () => {
     assert.equal(await accounts.take('x'.repeat(32), day), null, 'no such account');
   });
 
+  it('keep the last day a reel was made, and whether one was in the week after they joined and in the fourth, for the owner\'s numbers', async () => {
+    let now = DAY;   // a Friday
+    const db = new MemoryDb(), accounts = new Accounts({ db, now: () => now }), { id } = await accounts.signIn(emailOf('jo@example.org'), 'email');
+    const on = (day, given) => { now = Date.parse(`${day}T12:00:00Z`); return accounts.reeled(id, given); }, kept = async () => { const { reel, again, uncounted } = await accounts.find(id); return { reel, again, uncounted }; };
+    assert.deepEqual([await on('2026-12-18'), await on('2026-12-18'), await on('2026-12-20')], [Infinity, 0, 2]);
+    assert.deepEqual(await kept(), { reel: { free: '2026-12-20' }, again: [], uncounted: undefined }, 'the week they joined in is not one after it');
+    // the next week, from its Monday, and the fourth
+    assert.deepEqual([await on('2026-12-21'), await on('2026-12-29', { paid: true }), await on('2027-01-17')], [1, Infinity, 27]);
+    assert.deepEqual(await kept(), { reel: { free: '2027-01-17', paid: '2026-12-29' }, again: [1, 4], uncounted: undefined });
+    // somebody who is not to be counted: that alone is kept, until they are
+    assert.deepEqual([await on('2027-01-20', { counted: false }), await on('2027-01-21', { counted: false })], [null, null]);
+    assert.deepEqual(await kept(), { reel: undefined, again: undefined, uncounted: true });
+    assert.deepEqual([await on('2027-01-22'), (await kept()).uncounted, await accounts.reeled('x'.repeat(32))], [Infinity, undefined, null]);
+  });
+
   it('take two reels counted at once as two', async () => {
     const db = new MemoryDb(), accounts = new Accounts({ db, now: () => DAY });
     const { id } = await accounts.signIn(emailOf('jo@example.org'), 'email');
@@ -375,6 +390,22 @@ describe('Resend\'s free hundred emails a day', () => {
     const sent = [];
     await assert.rejects(budget.wrap(async (m) => sent.push(m), 'other')({ to: 'x' }), /no more emails today \(Resend's free 100 a day, the last 40 kept for what matters more\)/);
     assert.equal(sent.length, 0);
+  });
+
+  it('have their owner told as a day first reaches 60, and 90, once whichever copy counts them, and count those that arrive', async () => {
+    let now = DAY;
+    const db = new MemoryDb(), told = [], copies = ['one', 'two'].map((name) => new MailBudget({ db, near: (many) => { told.push([name, many]); }, now: () => now })), [one, two] = copies;
+    for (let i = 0; i < 59; i++) assert.ok(await one.take('sign-in'));
+    await one.giveBack(await one.take('sign-in')); await two.arrived(); await new Promise((ok) => setImmediate(ok));
+    assert.deepEqual(told, [['one', 60]], 'reached twice, and told once');
+    for (let i = 0; i < 30; i++) await two.arrived();   // no room is asked for: they have come
+    assert.ok(await one.take('sign-in')); await new Promise((ok) => setImmediate(ok));
+    assert.deepEqual([told.slice(1), (await db.get('days/2026-12-18')).data.mails], [[['two', 90]], 91]);
+    assert.equal(await one.take('welcome'), false, 'as it knows how many the other has counted');
+    now += 24 * 3600_000;
+    for (let i = 0; i < 60; i++) await one.take('sign-in');
+    await new Promise((ok) => setImmediate(ok));
+    assert.deepEqual(told.at(-1), ['one', 60], 'and again on another day');
   });
 
   it('leave all of them for signing in on a day nothing else is sent', async () => {
@@ -1658,6 +1689,24 @@ describe('the website with the front door on', () => {
     }
   });
 
+  it('shows the company\'s button alone, with the keyboard on it, where there is no room for an email today, and the box again as it is next opened', async () => {
+    const words = 'Sign-in emails have run out for today. Continue with Google, or come back tomorrow.';
+    const page = accountPage(emailAnswer(() => Response.json({ error: words, instead: 'google' }, { status: 422 })));
+    const { elements } = page, shown = () => ['account-companies', 'account-email', 'account-number', 'account-link'].filter((id) => !elements.get(id).hidden);
+    const google = elements.get('account-google') ?? globalThis.document.getElementById('account-google');
+    try {
+      const front = startDoor();
+      front.signUp();
+      elements.get('account-address').value = 'jo@example.org';
+      await page.press('account-email', 'submit');
+      assert.deepEqual([page.says.textContent, elements.get('account-address-says').textContent, shown(), globalThis.document.activeElement.id], [words, '', ['account-companies'], google.id]);
+      front.signUp();
+      assert.deepEqual(shown(), ['account-companies', 'account-email']);
+    } finally {
+      page.put();
+    }
+  });
+
   it('asks for the number of an email sent a moment ago, saying so', async () => {
     const page = accountPage(emailAnswer(() => Response.json({ error: EMAIL_SAYS.often, sent: true, to: 'jo@example.org' }, { status: 422 })));
     try {
@@ -1976,20 +2025,38 @@ describe('sign-in emails while Resend has trouble', () => {
     budget.take = async () => null;
     try {
       assert.equal(door.ways.size, 0, 'this one offers no company');
-      assert.deepEqual(await ask('203.0.113.14'), [422, { error: 'No more sign-in emails today. Come back tomorrow.' }]);
+      assert.deepEqual(await ask('203.0.113.14'), [422, { error: 'Sign-in emails have run out for today. Come back tomorrow.' }]);
       door.ways.set('google', {});
-      assert.deepEqual(await ask('203.0.113.15'), [422, { error: 'No more sign-in emails today. Continue with Google.' }]);
+      assert.deepEqual(await ask('203.0.113.15'), [422, { error: 'Sign-in emails have run out for today. Continue with Google, or come back tomorrow.', instead: 'google' }]);
     } finally {
       door.ways.delete('google');
       budget.take = takes;
     }
   });
 
+  it('says the same where Resend counts more than are counted here, never that it could not be reached, and to everybody after without asking it', async () => {
+    const was = [door.budget, answer], from = '203.0.113.16';
+    door.budget = new MailBudget({ db: new MemoryDb(), now: () => DAY });
+    door.ways.set('google', {});
+    let asked = 0;
+    answer = async () => { asked++; return Response.json({ statusCode: 429, name: 'daily_quota_exceeded', message: 'You have reached your daily email quota.' }, { status: 429 }); };
+    try {
+      const kindly = [422, { error: 'Sign-in emails have run out for today. Continue with Google, or come back tomorrow.', instead: 'google' }];
+      for (const email of ['full@example.org', 'full@example.org', 'after@example.org']) assert.deepEqual(await said(await post('/account/email', { email }, from)), kindly);
+      assert.equal(asked, 1);
+      // too many in a second is not that: it is tried again
+      door.budget = new MailBudget({ db: new MemoryDb(), now: () => DAY });
+      answer = async () => Response.json({ statusCode: 429, name: 'rate_limit_exceeded' }, { status: 429 });
+      assert.equal((await post('/account/email', { email: 'soon@example.org' }, from)).status, 503);
+      assert.ok(await door.budget.take('other'));
+    } finally { door.ways.delete('google'); [door.budget, answer] = was; }
+  });
+
   it('says when a connection has asked for too many, in words that do not blame the address', async () => {
     const from = '203.0.113.13';
     answer = async ({ body }) => { take(body); return Response.json({ id: 'ok' }); };
     for (let i = 0; i < 40; i++) assert.equal((await post('/account/email', { email: `many${i}@example.org` }, from)).status, 200);
-    assert.deepEqual(await said(await post('/account/email', { email: 'fresh@example.org' }, from)), [422, { error: 'Too many sign-in emails from here today. Come back tomorrow.' }]);
+    assert.deepEqual(await said(await post('/account/email', { email: 'fresh@example.org' }, from)), [422, { error: 'Sign-in emails from here have run out for today. Come back tomorrow.' }]);
     assert.equal(SIGNED_SAYS.many, 'Too many new accounts from here today.', 'as too many new accounts from one connection says');
   });
 });

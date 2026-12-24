@@ -599,6 +599,8 @@ describe('the till, as a visitor pays at it', () => {
     assert.match(mails.at(-1).text, /Nothing more will be taken\.\n\nYou keep what you paid for until 18\u00a0January\. Then you have 2 free reels every month\./);
     assert.equal((await jo.post('keep')).pay.state, 'on');
     assert.equal(sub.cancel_at_period_end, false);
+    await settled();
+    assert.equal(sentTo(jo).length, 2, 'and no email of that');
     await jo.post('stop');
     now = Date.parse('2027-01-18T12:00:01Z');
     await stripe.monthEnds(sub);

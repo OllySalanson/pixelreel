@@ -441,6 +441,7 @@ async function letIn(req, res, context, { source, button, press }) {
   // where the visitor is, as their page says or as is guessed from their browser, for the reel to answer for (whenAndWhere
   // in writer.mjs): every kind of reel, one made again or following another too, is for whoever asks for it now
   source.where = whereOf(req.headers);
+  if (req.headers['x-reel-count'] === 'off') source.uncounted = true;   // placeHeaders, place.js
   // nobody chosen, it is read by a voice from nearer their home, where there is one, as the page says (voice.js)
   const chosen = Boolean(source.narrator);
   source.narrator ??= nearerHome(source.where.place, reels.narrators);
@@ -935,7 +936,7 @@ async function writeReel(context, id, source, tried, matched = 0, admitted = nul
         reels.unnote?.(id);   // what its page showed of the first writer's scenes is gone: the next starts again
       }
     });
-    if (written) door?.written(admitted, source.where);
+    if (written) door?.written(admitted, { ...source.where, counted: !source.uncounted });
     // one typed question that is nobody's own, by the rule and by Claude's word: its reel is kept for the next to ask it (saved.mjs)
     if (written && oneQuestion(source)) saved?.later(source.notes[0], id, { general: written.general === true && !dated, reach: written.reach ?? null, place: source.where?.place ?? null });
     else saved?.unlead?.(id);   // deleted while it was written: anybody who asks it now has it written for them (Saved.lead)

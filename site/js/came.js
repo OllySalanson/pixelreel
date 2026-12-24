@@ -162,6 +162,7 @@ export function startCame({ storage = mineStorage(), now = () => Date.now(), lin
     if (name === 'reel_made') once('made', ({ first }) => first?.sent);   // whom a reel brought
     if (name === 'shop') { did('came'); did(params.step); }
     if (name === 'last_free') did('used');
+    if (name === 'why_stopped' && !quiet()) send({ step: 'why', why: params.why });   // what they pressed, and nothing else of them
     if (name === 'purchase') once('then_paid', usedUp);
     if (name === 'sign_up' && !quiet()) {
       const { first, links } = read(storage), by = { ...first, ...(links?.length ? { link: links.at(-1) } : {}) };
