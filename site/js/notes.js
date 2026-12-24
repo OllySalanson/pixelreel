@@ -815,7 +815,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   if (door) document.getElementById('account')?.addEventListener('close', () => { if (document.documentElement.dataset.account !== 'in' && !door.waiting()) dropWanted(storage); });
   const most = first ? TEXT_MAX : NOTE_MAX;
   const paid = first && /^#paid=yes/.test(globalThis.location?.hash ?? '') ? broughtOn(tab, id) : null;   // back from paying for more, with what they wanted it for (SHORT)
-  const kept = keptAs(readNotes(tab, id), { first });   // what was left in it last time
+  // what was left in it last time, and under that what something shared from a phone was put over (putAside), which is in the box where nothing else is
+  const left = readNotes(tab, id), under = `${id}:under`, below = readNotes(tab, under), kept = keptAs(left.length ? left : below, { first });
   let link = kept.link;   // the link given, shown as one (linkLook)
   // words typed while the page's scripts were still on their way (a slow phone's first visit) stay where they are:
   // what was kept last time goes back only into an empty line (bug hunt F2, 12 Dec 2026)
@@ -859,7 +860,12 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   let givingUp = null;    // the most finishing may take
   // the things to try, offered whatever is in the box, once a reel cannot be made of it (offerReady); and what the
   // visitor had in the box while one of them is picked over it, to come back when it is taken out again
-  let offering = false, aside = null;
+  let offering = false, aside = left.length && below.length ? { ...keptAs(below, { first }), clipped: null } : null;
+  /** Puts what is in the box to one side, with anything there already; not a thing to try, which is on the page. */
+  const putAside = () => {
+    if (picked() || !(link || clipped || box.value.trim())) return;
+    aside = { ...keptAs([...given(), ...(aside ? notesOf(aside, { first }) : [])], { first }), clipped: clipped ?? aside?.clipped ?? null };
+  };
   // once offering them, whether none of the things to try is kept for the visitor (offerOnly), and the service asked which are
   let noneReady = false, readyAsked = null;
   // once the service has said no reel can be made for anyone just now (offerReady): Make it is not gold for the visitor's
@@ -890,7 +896,11 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   const ringing = () => Boolean(urgent && !urgent.hidden);
   // nor of what is typed under a reel that is on no list: no rule could know it for somebody's own trouble, as the reel over it does
   const film = document.querySelector?.('.watch-in'), unkept = () => ringing() || film?.dataset?.away !== undefined;
-  const keep = () => writeNotes(tab, id, unkept() ? [] : aside && picked() ? notesOf(aside, { first }) : given());
+  const keep = () => {
+    const over = aside && !unkept() ? notesOf(aside, { first }) : [], tried = over.length && picked();
+    writeNotes(tab, id, unkept() ? [] : tried ? over : given());
+    writeNotes(tab, under, tried ? [] : over);
+  };
   /**
    * The thing to try that was pressed, while it is all there is in the box: it stays where it was, ticked, and its words
    * are in the line, for Make it to make. Not one this screen shows no longer (a phone shows two, a wider screen four).
@@ -1297,10 +1307,13 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   async function makeFrom(notes, clip = null, how = 'button') {
     const there = clip ? null : reelLinkIn(notes.join('\n'), globalThis.location?.host);
     if (there) { openThere(there, notes); return; }
-    // what a phone shared goes in the box where there is nothing there, and is kept as typed words are: it was in no box and on no device, and
-    // was gone where the phone dropped the page, as it does while somebody fetches their number from an email (24 Dec 2026)
-    if (how === 'shared' && !clip && !link && !clipped && !box.value.trim()) {
+    // what a phone shared goes in the box, and is kept as typed words are: it was in no box and on no device, and was gone where the phone dropped the
+    // page, as it does while somebody fetches their number from an email. What was there is put aside until its reel is made: over other
+    // words it was still nowhere, and what those said, not the letter, was listened to for who to ring (24 Dec 2026)
+    if (how === 'shared' && !clip) {
+      if (notes.join('\n') !== given().join('\n')) putAside();
       ({ link, words: box.value } = keptAs(notes, { first }));
+      clipped = null;
       keep();
       draw();
       grow();
@@ -1344,8 +1357,9 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       // what it was made from leaves the box, and is not there if this page is come back to; on the home page it waits
       // to one side until its reel is made, to come back if it is not (settleAsked)
       // (and what was put aside for a thing to try, which is the visitor's own: it is in the box when they come back)
-      const left = [...(aside ? notesOf(aside, { first }) : []), ...notesOf({ link, words: box.value }, { first })].filter((note) => !notes.includes(note));
+      const left = [...(aside ? notesOf(aside, { first }) : []), ...notesOf({ link, words: box.value }, { first })].filter((note) => !notes.includes(note)), leftClip = aside?.clipped ?? null;
       aside = null;
+      writeNotes(tab, under, []);
       if (first) sentFirst(tab, answer.id, notes, left);
       else writeNotes(tab, id, left);
       // in sight until its reel's page is here, for nobody to type over: an empty box that said "One moment." looked as if the
@@ -1353,7 +1367,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       box.readOnly = true;
       const over = () => {
         ({ link, words: box.value } = keptAs(left, { first }));
-        if (clip) clipped = null;
+        if (clip || leftClip) clipped = leftClip;
         box.readOnly = false;
         draw();
         grow();
@@ -1609,7 +1623,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
         ({ link, words: box.value, clipped } = aside ?? { link: null, words: '', clipped: null });
         aside = null;
       } else {
-        if (!aside && !picked() && (link || clipped || box.value.trim())) aside = { link, words: box.value, clipped };
+        putAside();
         link = null;
         clipped = null;
         box.value = tidyNote(asks(one), { first });
