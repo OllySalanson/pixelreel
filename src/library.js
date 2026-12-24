@@ -366,6 +366,32 @@ const HATS = {
   'band-shako': ['....www..', '...www...', '.kkkkkkk.', '.kAAyAAk.', '.kAyyyAk.', '.kyyyyyk.', 'kkkkkkkkk']
 };
 
+/** How most of one people look, for somebody a reel gives no skin or hair (usualLook). */
+const DEEP = { skins: ['deep'], hairs: ['black'] }, BROWN = { skins: ['medium', 'deep'], hairs: ['black'] }, TAN = { skins: ['medium'], hairs: ['black'] }, FAIR = { skins: ['light', 'medium'], hairs: ['black'] };
+/** The dress of one people. A kilt, a hijab and everyday clothes go with anybody. */
+export const DRESS_LOOKS = {
+  ...Object.fromEntries(['maasai', 'gele', 'agbada', 'xhosa-dress', 'kente'].map((name) => [name, DEEP])),
+  ...Object.fromEntries(['sari', 'gandhi-cap', 'chaniya-choli', 'galabeya', 'thobe', 'pharaoh', 'ancient-egyptian'].map((name) => [name, BROWN])),
+  ...Object.fromEntries(['barong', 'thai-dance', 'hula'].map((name) => [name, TAN])),
+  ...Object.fromEntries(['kimono', 'samurai', 'hanbok', 'ao-dai', 'tang-suit', 'chinese-emperor', 'rice-farmer'].map((name) => [name, FAIR]))
+};
+/** The people a label names somebody as one of. Those who look every way, as the British, Romans, South Africans and Israelis do, are left to chance, and so is a girl called Maya. */
+const NAMED_LOOKS = [
+  [/\b(?:west indian|african|nigerian|ghanaian|kenyan|ugandan|tanzanian|ethiopian|somali|sudanese|congolese|rwandan|senegalese|zimbabwean|zulu|xhosa|yoruba|maasai|caribbean|jamaican|haitian|barbadian|windrush|aboriginal)s?\b/i, DEEP],
+  [/\b(?:indian|pakistani|bengali?|bangladeshi|punjabi|tamil|sri lankan|egyptian)s?\b/i, BROWN],
+  [/\b(?:nepali|nepalese|sherpa|thai|filipino|filipina|indonesian|malay|hawaiian|samoan|polynesian|m[a\u0101]ori|aztec|mayan|inca|native american)s?\b/i, TAN],
+  [/\b(?:chinese|japanese|korean|mongol|mongolian|tibetan|vietnamese|inuit)s?\b/i, FAIR]
+];
+/**
+ * The look that goes with somebody's dress or the people their label names, or null: by chance alone nearly half were pale, and a Maasai
+ * herder was blond and so was an Egyptian baker (24 Dec 2026). Whoever is described is drawn as described, whatever they wear.
+ */
+export function usualLook({ wears, label }) {
+  if (Object.hasOwn(DRESS_LOOKS, wears ?? '')) return DRESS_LOOKS[wears];
+  const says = String(label ?? '').replace(/\bsouth africans?\b/gi, '');
+  return NAMED_LOOKS.find(([people]) => people.test(says))?.[1] ?? null;
+}
+
 /**
  * What a person can wear, which says what they do: the colours of their top (C), trousers or
  * skirt (T), shoes (U), an accent (A) and a second (Z), the parts added (PARTS, in their own
