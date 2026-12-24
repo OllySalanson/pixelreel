@@ -8,6 +8,6 @@
   somebody is left out in the rain.
 - **Every scene of the hard questions has a name under its picture.** The last four said Scene 1, Scene 2 and so on, where every other reel says something of its own, such as Deep down. Now they do too: Be a raisin.
 
-| On a phone: how it opens, everybody moving up, the scarf nobody has got, and who is left out |
+| On a phone: how it opens, an endless coach finding room, the scarf nobody has got, and who is left out |
 | --- |
-| ![Four pictures of a phone. A row of motel doors runs off into the night under The hotel that never ends. Then four doors with somebody in each, an arrow from each to the next, and somebody new in room one. Then a wall of red and white squares, a scarf to each room, one square ringed in each on the way down like stairs, and under it the scarf with the opposite of every one. Last, the motel in the rain: a coach with a tick over it, a scarf with a cross, and a crowd in scarves outside.](../../log/2026-12-24-another-hard-question-are-some-infinities-bigger-3d09.jpg) |
+| ![Four pictures of a phone. A row of motel doors runs off into the night under The hotel that never ends. Then eight doors, every other one with somebody in it, and people from a long blue coach walking up to the rest. Then a wall of red and white squares, a scarf to each room, one square ringed in each on the way down like stairs, and under it the scarf with the opposite of every one. Last, the motel in the rain: a coach with a tick over it, a scarf with a cross, and a crowd in scarves outside.](../../log/2026-12-24-another-hard-question-are-some-infinities-bigger-3d09.jpg) |
