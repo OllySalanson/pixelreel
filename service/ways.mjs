@@ -4,7 +4,7 @@
 // address is asked for: nothing is read of anybody else, and nothing is ever posted. Google is in google.mjs; here are the trip
 // there and back, which all three share, Facebook, and Microsoft. docs/deploy.md says how to make the app each signs in as.
 //
-// Each gives { start(back, { news }), done(), finish(req, query) }, and finish() gives { company, sub, email, checked, back,
+// Each gives { start(back, { news, req }), done(req, query), finish(req, query) }, and finish() gives { company, sub, email, checked, back,
 // news }: `sub`, the company's own lasting name for them; `email`, as the company gave it, '' for none; `checked`, whether the
 // company says that address is theirs. Only then may it open the account that address has (Accounts.signInBy): anybody could
 // otherwise write somebody else's address in a profile, and walk into their account.
@@ -29,29 +29,43 @@ export class WayError extends AccountError {
 }
 
 const TRIP_MS = 10 * 60_000;
+
+/** How many tabs of one browser may be on their way to one company at once: the oldest is let go of past that, as a cookie has only so much room. */
+const TRIPS = 4;
 const b64 = (bytes) => Buffer.from(bytes).toString('base64url');
 
-/** The cookie that holds a sign-in on its way to `company` and back, for ten minutes at most. */
+/** The cookie that holds each sign-in on its way to `company` and back, for ten minutes at most, the newest first. */
 export const tripCookie = (company) => `pixelreel_${company}`;
 
 /**
  * The trip to `company` and back, kept in a cookie signed by `sessions` (accounts.mjs), so that a sign-in is finished only in
- * the browser that began it: { start(back, { news }), done(), finish(req, query) }. `news` is whether they ticked the box for
- * emails about new things before they left.
+ * the browser that began it: { start(back, { news, req }), done(req, query), finish(req, query) }. `news` is whether they ticked
+ * the box for emails about new things before they left. Each tab has a trip of its own, beside those that `req` came with, and done()
+ * ends only the one it came back from (`query`): with one for them all, the second tab to go there wrote over the first, whose
+ * coming back then ended the second's, and neither could sign in (24 Dec 2026).
  */
 export function createTrips({ company, sessions, secure = true, now = () => Date.now() }) {
-  const name = tripCookie(company);
+  const name = tripCookie(company), days = TRIP_MS / 86_400_000;
+  /** The trips `req` came with that may still be finished: { signed, state, words } each, the newest first. */
+  const under = (req) => (req ? cookiesOf(req)[name] ?? '' : '').split('~').slice(0, TRIPS).flatMap((signed) => {
+    const words = sessions.read(signed)?.split('.') ?? [], [kind, to, state, , , until] = words;
+    return kind === 'trip' && to === company && words.length === 8 && Number(until) > now() ? [{ signed, state, words }] : [];
+  });
   return {
-    start(back, { news = false } = {}) {
+    start(back, { news = false, req = null } = {}) {
       const state = b64(randomBytes(18)), verifier = b64(randomBytes(32)), nonce = b64(randomBytes(18));
       const words = ['trip', company, state, verifier, nonce, now() + TRIP_MS, news ? 'news' : '', b64(backOf(back))].join('.');
-      return { state, nonce, challenge: b64(createHash('sha256').update(verifier).digest()), cookie: cookieLine(name, sessions.sign(words), { days: TRIP_MS / 86_400_000, secure }) };
+      return { state, nonce, challenge: b64(createHash('sha256').update(verifier).digest()), cookie: cookieLine(name, [sessions.sign(words), ...under(req).map(({ signed }) => signed)].slice(0, TRIPS).join('~'), { days, secure }) };
     },
-    done: () => cookieLine(name, '', { days: 0, secure }),
+    done(req, query) {
+      const left = under(req).filter(({ state }) => state !== query.get('state'));
+      return cookieLine(name, left.map(({ signed }) => signed).join('~'), { days: left.length ? days : 0, secure });
+    },
     /** The browser back: { code, verifier, nonce, back, news }. Throws a WayError if it is not the trip it began, or was called off. */
     finish(req, query) {
-      const [kind, to, state, verifier, nonce, until, news, back, ...more] = sessions.read(cookiesOf(req)[name])?.split('.') ?? [];
-      if (kind !== 'trip' || to !== company || more.length || !(Number(until) > now()) || query.get('state') !== state) throw new WayError(company);
+      const trip = under(req).find(({ state }) => state === query.get('state'));
+      if (!trip) throw new WayError(company);
+      const [, , , verifier, nonce, , news, back] = trip.words;
       const left = backOf(b64Words(back));
       if (!query.get('code')) throw new WayError(company, { cancelled: query.get('error') === 'access_denied', back: left });
       return { code: query.get('code'), verifier, nonce, back: left, news: news === 'news' };

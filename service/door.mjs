@@ -592,7 +592,7 @@ export class Door {
     if (way) {
       const query = new URL(req.url, this.baseUrl).searchParams;
       if (isBack) { await this.#back(req, res, company, query, caller); return; }
-      const { location, cookie } = way.start(query.get('back'), { news: query.get('news') === '1' });
+      const { location, cookie } = way.start(query.get('back'), { news: query.get('news') === '1', req });
       // whoever came from a company before them in this browser is forgotten
       res.writeHead(302, { location, 'set-cookie': [cookie, this.pending.done()], 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' }).end();
       return;
@@ -649,7 +649,7 @@ export class Door {
    */
   async #back(req, res, company, query, caller) {
     const page = (back, how, more = {}) => `${back.split('#')[0]}#${new URLSearchParams({ signed: how, by: company, ...more })}`;
-    const cookies = [this.ways.get(company).done()];
+    const cookies = [this.ways.get(company).done(req, query)];
     let to = page('/', 'no');
     try {
       const who = await this.ways.get(company).finish(req, query), back = who.back;
@@ -689,7 +689,8 @@ export class Door {
    */
   async #prove(req, res) {
     const account = await this.who(req);
-    if (!account?.unchecked) { json(res, 409, { error: DOOR_LOST_SAYS }); return; }
+    if (!account) { json(res, 401, { error: DOOR_LOST_SAYS, signedIn: false }); return; }
+    if (!account.unchecked) { json(res, 409, { error: DOOR_LOST_SAYS }); return; }
     json(res, 200, { company: account.via, to: account.email }, { 'set-cookie': this.pending.cookie({ company: account.via, id: account.id }) });
   }
 
