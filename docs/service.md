@@ -2097,6 +2097,23 @@ plays its reel at once, from the ones kept ready, so it costs nothing (`site/js/
   once; with sound off, it is said without its little noises.
 - **A reel with drawn answers** has nobody in its pictures, so `play.json` says who was in it before (`cast`, `Reels.cast`), and they bow as they did.
 
+**Whoever is sent one is asked it first.** A friend who opens a sent reel of one of the site's own questions meets a line-up in its picture before it plays:
+three that might have done it, a lamp over each, and the question over them. Play is under them as on any reel, and a press on one of the three
+plays it too. Either way it keeps its answer to the end: its first line, which says it, is said last, over the line-up, as the lamp finds who did it and
+the other two leave ("Not the oil. It was the water." to whoever pressed the oil, "It was the water." to whoever only pressed Play). It is `site/js/guess.js`.
+
+- **The line-ups are written by hand**, in `GUESSES` (`service/guess.mjs`): three pictures, each the player's own or the bank's, their labels, and how the verdict
+  says each. Nothing is asked of Claude, and no line is recorded for it: the same recordings are played in another order.
+- **Only where the reel bears it out** (`guessFor`): its first line must have the word that proves the answer, as a reel made again may say it another way, and its
+  second must not lean on the first ("That gas is squeezed..."), as it is heard first. Else the reel is as it was. A question new to `TRY_MORE` may have none.
+- **A wrong one has to be wrong**, and never true in part: two strangers read all 64 against their reels, and took out padding that does block noise, a lid that
+  does keep honey, and a knife that does start an onion off. A joke that is plainly false is fine.
+- **Never for whoever made it**, nor what anybody typed, pasted or photographed: `play.json` has a `guess` only for a reel that is played with (`isPlayful`), and the
+  page shows it only to somebody without its key, before Play is pressed, and never where it says who to ring.
+- **Where the three names do not fit side by side**, or would stand over whoever they name (the biggest letters on a phone), the reel is as it was.
+- **Play is the one gold key, and nobody has to guess.** With a gold key under each of the three, and Just play it under them, three of eight fresh readers took it
+  for a quiz from a stranger. With the names on dark boards all eight chose it, but thought them labels: they are cream keys, and the line under says what they are for.
+
 **Making them: `npm run ready`.** Only when a maintainer asks for it by name, never as a part of a deploy (23 Dec 2026): the kept
 ones play as they are however old. `/version` counts only those made by the reel maker as it is, so "0 of 117" there is no fault, and
 `GET /try?ready` lists what visitors are offered. It is run on a developer machine, from a checkout of the commit live
