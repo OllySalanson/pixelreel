@@ -9187,6 +9187,8 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | --- |
 | ![Two pictures of the front page on a laptop. Before: the box has a red edge and says Listening, with nothing written in it. Now: Why is my tomato plant yellow stands in the box in large letters](log/v446-heard-in-firefox.jpg) |
 
+### Version 447
+
 - **What it costs is said straight, under the box**: "3 free a month, or 40 for £3" and "No card or sign-up to start". It said "Free to try", with
   Prices in the bar over it, and five visitors of eight, shown the page as if they had never met it, were put off by money: when would it ask? Three
   are now, each because three is not many, which is so, and no longer because they suspect something.
