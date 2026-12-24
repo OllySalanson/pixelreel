@@ -16,7 +16,6 @@ import { ReelError } from '../src/reel.js';
 import { addedUsage, AN_HOUR, keptSays, keptToHand, tokensIn } from './cached.mjs';
 import { askWhole, cents4, centsOf } from './costs.mjs';
 import { EMERGENCY_JUDGED, openingFrom, sendsThere } from './emergency.mjs';
-import { askedOf, ordersToPay } from './owed.mjs';
 import { RULE_ASKED, RULE_JUDGED, rulesJudged } from './rules.mjs';
 import { replyJson } from './try.mjs';
 import { DayCap } from './limits.mjs';
@@ -364,16 +363,13 @@ export function createFactCheck({ client = new Anthropic({ timeout: 45_000, maxR
         return { ...reply, lines: reply.lines.filter((line) => Number.isInteger(line?.scene) && line.scene >= 1 && line.scene <= raw.scenes.length) };
       };
       const questioned = (await ask(model, effort, source ? SOURCE_FINDER : FINDER, wordsOf(raw), source ? whoseSource(given) : '')).lines.filter((line) => line.kind !== 'loose');
-      // and what the plain rules see: an order to pay what the paper only asks for (owed.mjs)
-      const paper = source && !language ? source.parts.map((part) => part.text ?? '').join('') : null, orders = paper === null ? [] : ordersToPay(raw, paper);
-      questioned.push(...askedOf(orders));
       const reply = await ask(mender, menderEffort, source ? SOURCE_MENDER : MENDER, wordsOf(raw, { shows: true }), `\n\n${questioned.length
         ? `The lines questioned:\n${questioned.map((line) => (line.kind === 'missing' ? `- scene ${line.scene}: the checker says this is left out: ${line.truth}` : `- scene ${line.scene}: "${line.claim}". The checker says: ${line.truth}`)).join('\n')}`
         : 'The checker questioned nothing.'}${source ? whoseSource(given) : ''}${taught ? `\n\nIts end says, in one line, what it taught: "${taught}". Only where that line says something you mended, add "taught" to your reply: the same line, put right.` : ''}${language ? `\n\nThe reel is in ${language}: whatever you mend stays in ${language}.` : ''}`);
       const emergency = source ? '' : openingFrom(reply.emergency);
       const { words: mends, refused, warnings } = mendsOf(raw, reply.lines.filter((line) => line.wrong === true), { held: Boolean(source), own: Boolean(source && given.own), sent: Boolean(source && given.sent), emergency });
       const words = emergency ? openingOn(emergency, raw, mends) : mends;
-      log(`facts: ${id} ${source ? 'held to what it was made from, ' : ''}${emergency ? 'an emergency, ' : ''}${questioned.length} questioned${orders.length ? ` (${orders.length} as told to pay what is only asked for)` : ''}, ${words.length} mended${words.length ? ` (scene ${words.map((one) => one.scene).join(', ')})` : ''}${refused.length ? `, and the mend of ${refused.length} would not do${warnings.length ? `, as ${warnings.length === 1 ? 'a warning' : `${warnings.length} warnings`} would have gone` : ''}, so it is not taken as checked` : ''}; ${((now() - began) / 1000).toFixed(1)} s, ${tokensIn(took)} tokens in, ${took.output_tokens} out (${model}, ${mender})${keptSays(took)}, ${cents.toFixed(2)} cents`);
+      log(`facts: ${id} ${source ? 'held to what it was made from, ' : ''}${emergency ? 'an emergency, ' : ''}${questioned.length} questioned, ${words.length} mended${words.length ? ` (scene ${words.map((one) => one.scene).join(', ')})` : ''}${refused.length ? `, and the mend of ${refused.length} would not do${warnings.length ? `, as ${warnings.length === 1 ? 'a warning' : `${warnings.length} warnings`} would have gone` : ''}, so it is not taken as checked` : ''}; ${((now() - began) / 1000).toFixed(1)} s, ${tokensIn(took)} tokens in, ${took.output_tokens} out (${model}, ${mender})${keptSays(took)}, ${cents.toFixed(2)} cents`);
       return { words, refused: refused.length, taught: words.length && typeof reply.taught === 'string' ? reply.taught : null, questioned: questioned.length, cents: cents4(cents) };
     } catch (err) {
       log(`facts: ${id} could not be checked: ${err.message}`);
