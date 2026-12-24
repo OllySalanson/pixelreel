@@ -68,8 +68,8 @@ export const WATCH = [EXPLAINER, ...EXAMPLES, ...HARD].map((reel) => reel.name);
 
 /**
  * The address someone meant, for one that is nearly right: a link copied with the full stop
- * or the bracket that came after it, typed with a capital letter, or with a slash on the
- * end. Null for an address that is right already, or that is not near anything. It only
+ * or the bracket that came after it, or with a star at each end, typed with a capital letter,
+ * or with a slash on the end. Null for an address that is right already, or that is not near anything. It only
  * ever gives one of the site's own addresses, so a browser can safely be sent there.
  * `isId` says what a reel's id looks like (service/reels.mjs).
  */
@@ -77,8 +77,9 @@ export function addressMeant(path, isId, door = null) {
   let text;
   try { text = decodeURIComponent(path); } catch { return null; }   // not an address at all
   // A reel. Capitals count in its id, so the id is left as it is: only what was picked up
-  // after it is dropped, and that may hold no letter or number, or it is some other id.
-  const reel = /^\/r\/([A-Za-z0-9_-]{22})[^A-Za-z0-9/]*\/*$/i.exec(text);
+  // at either end of it is dropped (a star at each, as WhatsApp has for bold), and that may
+  // hold no letter or number, or it is some other id.
+  const reel = /^\/r\/[^A-Za-z0-9/_-]*([A-Za-z0-9_-]{22})[^A-Za-z0-9/]*\/*$/i.exec(text);
   if (reel) return isId(reel[1]) && path !== `/r/${reel[1]}` ? `/r/${reel[1]}` : null;
   // A page: small letters, nothing on the end, and no "index" or ".html".
   const tidy = (words) => words.replace(/[^a-z0-9]+$/, '');
