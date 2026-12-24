@@ -15,6 +15,6 @@
 ## Walked
 
 - **Step**: 5. Watch
-- **Who and where**: Priya, a journalist, who types a question about India
-- **Before**: 2. A blond Maasai herder is a picture somebody passes round to laugh at.
-- **After**: 5.
+- **Who and where**: nobody in a browser. Each people's dress was drawn on 20 people nobody had described, and counted, then looked at by eye
+- **Before**: 308 of 440 did not look the part
+- **After**: none

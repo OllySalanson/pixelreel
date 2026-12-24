@@ -398,6 +398,16 @@ describe('a reel and the bank', () => {
       ...pictures.map((picture, i) => ({ title: `Scene ${i + 2}`, caption: 'More.', say: 'And then it goes on.', picture }))] });
     const shown = (raw) => raw.scenes.filter((scene) => scene.picture.type === 'stage').map((scene) => [...scene.picture.things.map((th) => th.is), ...(scene.picture.moves ?? []).filter((move) => move.what).map((move) => `${move.do}:${move.what}`)]);
 
+    it('shows the place itself for a map labelled with one the bank has a map of', () => {
+      // 24 Dec 2026: one pretend map with a pin stood for Gaza, the West Bank and Jerusalem alike, in 11 of 22 scenes on Israel and Palestine
+      const map = (label, say = 'And then it goes on.') => { const reel = asked('Why?', 'Because of the land.', stage([{ id: 'm', is: 'map', spot: 'middle', ...(label ? { label } : {}) }])); reel.scenes[1].say = say; const { raw, narrowed } = fill(reel, real); assert.ok(reelFromData(raw), label); return [raw.scenes[1].picture.things[0].is, narrowed.length]; };
+      for (const [label, name] of [['Gaza', 'map-of-gaza'], ['The West Bank', 'map-of-the-west-bank'], ['West Bank', 'map-of-the-west-bank'], ['Israel', 'map-of-israel-and-palestine'], ['Palestine', 'map-of-israel-and-palestine'],
+        ['Europe', 'map-of-europe'], ['Great Britain', 'map-of-britain'], ['Wales', 'map-of-wales'], ['Scotland', 'map-of-scotland'], ['England', 'map-of-england'], ['Northern Ireland', 'map-of-northern-ireland']]) assert.deepEqual(map(label), [name, 1], label);
+      for (const label of ['Germany, 1933', 'Palestine, 1947', 'Occupied Europe', 'Your map', 'Jerusalem', undefined]) assert.deepEqual(map(label), ['map', 0], `${label}: borders move, or nobody has drawn it`);
+      assert.deepEqual([map('Palestine', 'In 1917, Britain backed a Jewish home there.'), map('Germany', 'By the 1930s it was in ruins.')], [['map', 0], ['map', 0]], 'today\'s lines were not there then');
+      assert.deepEqual([map('Africa', 'In 1781 a ship left with 442 people.'), map('Gaza', 'It has been so since 1967.')], [['map-of-africa', 1], ['map-of-gaza', 1]]);
+    });
+
     it('shows the Earth, not a ringed planet, for a planet labelled "Earth"', () => {
       // 18 Dec 2026: a reel on how far the Moon is drew "Earth" as a purple planet with a ring, in five scenes
       const given = asked('How far is the Moon?', 'The Moon is about 384,000 kilometres from Earth.',
@@ -1203,6 +1213,14 @@ describe('the bank in this repository', () => {
   });
 
   const names = readNames(), pictures = readPictures();
+
+  it('has Israel, the West Bank and Gaza on one map, whichever of the two peoples it is asked for by, in the same colours on all three', () => {
+    const bank = createBank(), rows = (name) => pictures.find((picture) => picture.name === name).rows.join(''), dots = (name, colour) => rows(name).split(colour).length - 1;
+    for (const asked of ['map of israel', 'map of palestine', 'palestine map']) assert.equal(bank.find(asked)?.name, 'map-of-israel-and-palestine', asked);
+    const both = 'map-of-israel-and-palestine', share = dots(both, 'o') / (dots(both, 'o') + dots(both, 't'));
+    assert.ok(Math.abs(share - 0.225) < 0.02, `the West Bank and Gaza are 22.5% of the land, and ${(share * 100).toFixed(1)}% of the map`);
+    for (const name of ['map-of-gaza', 'map-of-the-west-bank']) assert.ok(dots(name, 'o') > 50 && dots(name, 't') > 20 && dots(name, 'g') === 0, name);
+  });
 
   it('has the whole alphabet as one set: every letter as tall as the next, in the same colours', () => {
     const letters = [...'abcdefghijklmnopqrstuvwxyz'].map((letter) => pictures.find(({ name }) => name === `letter-${letter}`));

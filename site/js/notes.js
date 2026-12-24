@@ -21,7 +21,7 @@ import { currentPlace, placeHeaders } from './place.js';
 import { addTalker, hush } from './player.js';
 import { saidAs, saidIn, sayIn } from './says.js';
 import { deviceStorage, tabStorage } from './stored.js';
-import { keepWords, onForgotten, SIGN_IN_KEEP_MS, TAB_WORDS_AT, WALL_ASKED, WANTED, wordsAt } from './unsent.js';
+import { keepWords, onForgotten, SIGN_IN_KEEP_MS, tabWord, TAB_WORDS_AT, WALL_ASKED, WANTED, wordsAt } from './unsent.js';
 import { callsNow } from './official.js';
 import { emergencyIn, goesAway, grownUpTells, KINDS as TROUBLES, PROMISED, promiseOnly, troubleIn } from './trouble.js';
 import { sayMaybe, sayTrouble } from './trouble-lines.js';
@@ -541,20 +541,21 @@ export function fileBack(tab, id) {
 
 /**
  * Where this device keeps which box Make it was pressed in by somebody who must sign in first (its reel's `id`, as readNotes takes
- * it): { id, at, file, notes, tab }, `notes` what was in it, file that one was clipped on, which only the tab it is in has. Once they are signed in, takeWanted
- * gives it once and their reel is made: they had asked already, and were left to find Make it and press it again. Let go of as they
- * change what is in the box, or close the panel, or in half an hour.
+ * it): { id, at, file, notes, tab, in }, `notes` what was in it, file that one was clipped on, which only the tab it is in has, and `tab` the
+ * word of that tab (tabWord). Once they are signed in, takeWanted gives it once and their reel is made: they had asked already, and were left to
+ * find Make it and press it again. Let go of as they change what is in the box, or close the panel, or in half an hour.
  *
- * It is the tab's they pressed it in, by a mark of its own in that tab's storage (`own`), which goes to a company and back with it; or
- * the one's their email's link opened, where they were signed in (`here`) with the same `notes` in the box, or none: what is typed is kept
- * only in its own tab, so this is how that one has them. Every other tab hears that they are
+ * Nobody has it until whoever pressed it is in, by a sign-in of that very tab, or by the link in an email asked for there (`in`: claimWanted,
+ * unsent.js). Then it is the tab's they pressed it in; or the one's that link opened, where they were signed in (`here`) with the same `notes`
+ * in the box, or none: what is typed is kept only in its own tab, so this is how that one has them. Every other tab hears that they are
  * in as well, often first: one with an empty box took this and made nothing, so they came back to their question and silence, and
  * one with the same question would make the reel where nobody was looking (24 Dec 2026).
  */
 export function keepWanted(storage, id, { file = false, notes = [], own = null, now = Date.now() } = {}) {
-  let tab = `${now}.${Math.random().toString(36).slice(2)}`;
-  try { own.setItem(WANTED, tab); } catch { tab = null; }   // a browser that keeps nothing for a tab: any with the same words may make it
-  try { storage.setItem(WANTED, JSON.stringify({ id, at: now, file, notes, tab })); } catch { /* they press Make it again */ }
+  dropWanted(storage);
+  const tab = tabWord(own);
+  if (!tab) return;   // a browser that keeps nothing for a tab: they press Make it again
+  try { storage.setItem(WANTED, JSON.stringify({ id, at: now, file, notes, tab })); } catch { /* and so they do here */ }
 }
 
 /** What waited, { notes }, or null where it is not this tab's to make. */
@@ -563,12 +564,9 @@ export function takeWanted(storage, id, { file = false, notes = [], own = null, 
     const kept = JSON.parse(storage.getItem(WANTED));
     if (!kept || kept.id !== id) return null;
     const late = now - kept.at > SIGN_IN_KEEP_MS;
-    let mark = null;
-    try { mark = own.getItem(WANTED); } catch { /* nothing kept for a tab */ }
-    const pressedHere = Boolean(kept.tab) && kept.tab === mark;
     // left for the tab they pressed it in, and, with a photo, for the one that has it
     const same = JSON.stringify(kept.notes ?? []) === JSON.stringify(notes) || (here && !notes.length && !file);
-    if (!late && ((kept.file && !file) || (!pressedHere && ((kept.tab && !here) || !same)))) return null;
+    if (!late && (!kept.in || (kept.file && !file) || !same || !(here || kept.tab === tabWord(own)))) return null;
     storage.removeItem(WANTED);
     return late ? null : { notes: kept.notes ?? [] };
   } catch { return null; }
