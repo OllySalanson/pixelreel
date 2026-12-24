@@ -2213,6 +2213,7 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
 .plan .btn { min-width: 9.75rem; justify-content: center; text-align: center; }
 @container (width < 20rem) { .plan > p { grid-row: 2; grid-column: 1 / -1; margin-top: 0.35rem; } .plan > .btn { grid-column: 3; } }   /* a small phone, or big letters: the words under the number and the key */
 @container (width < 28rem) { :root[data-font="opendyslexic"] .plan > p { grid-row: 2; grid-column: 1 / -1; margin-top: 0.35rem; } :root[data-font="opendyslexic"] .plan > .btn { grid-column: 3; } }   /* its letters are wider */
+@container (width < 12rem) { :is(.plan, :root[data-font] .plan) > .btn { grid-row: 3; grid-column: 1 / -1; margin-top: 0.5rem; } }   /* a phone set to 200%: the key under both, as beside the number it stood off the page, which then slid sideways */
 /* An iPhone 6s, 7 or first SE stops at iOS 15, which cannot ask how wide a list is: there the same goes by the screen, which is the list and its two edges */
 @supports not (container-type: inline-size) {
   @media (max-width: 32.49rem) { #you-in-line { grid-template-columns: minmax(0, 1fr); } #you-in-line .you-ends { display: flex; flex-wrap: wrap; } }
@@ -2223,6 +2224,7 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
     .plan > p { grid-row: 2; grid-column: 1 / -1; margin-top: 0.35rem; }
     .plan > .btn { grid-column: 3; }
   }
+  @media (max-width: 14.49rem) { :is(.plan, :root[data-font] .plan) > .btn { grid-row: 3; grid-column: 1 / -1; margin-top: 0.5rem; } }
 }
 /* the free ones, first and on their own, as they are the way in, and nobody signed out saw them in the list; then the rest */
 .plans-free { margin: calc(var(--u) * 2); background: var(--night); color: var(--cream); box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 4) 0 0 rgba(20, 27, 45, 0.2);
