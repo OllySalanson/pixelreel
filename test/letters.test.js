@@ -51,7 +51,7 @@ describe('what each email says', () => {
       assert.doesNotMatch(html.replace(FOR_WORD, ''), /<script|<style|<link/);
     }
     assert.match(all.signIn.html, /signin=abc&amp;by=facebook/);
-    assert.deepEqual(Object.values(all).map(({ tag }) => tag), ['signin', 'welcome', 'used', 'money', 'money', 'money', 'money', 'money']);
+    assert.deepEqual(Object.values(all).map(({ tag }) => tag), ['signin', 'welcome', 'used', ...Array(6).fill('money')]);
     assert.ok(all.welcome.text.includes(`\n${BASE}/?mail=welcome#make\n`), 'its button says which email it was in, and nothing of whose');
   });
 
