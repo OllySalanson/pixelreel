@@ -1,7 +1,7 @@
 // Reelie's face where he stands at the letter (site/js/letter.js): a smile as he waits, a mouth that opens, a mouthful that goes round, and eyes that follow.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { describe, it } from 'node:test';
+import { describe, it, mock } from 'node:test';
 import { SPRITES } from '../site/js/sprites.js';
 import { fakeContext } from './fake-canvas.js';
 
@@ -105,8 +105,9 @@ describe('Reelie\'s face at the letter', () => {
     } finally { page.back(); }
   });
 
-  it('follows a mouse, or a finger that is moving the page, with his eyes', async () => {
+  it('follows a mouse, or a finger that is moving the page, with his eyes, and looks ahead again once it has been still a while', async () => {
     const page = await onThePage();
+    mock.timers.enable({ apis: ['setTimeout'] });
     try {
       page.to(5000);
       const eyes = () => page.to(performance.now() + 48).slice(0, 3).join('\n');
@@ -114,7 +115,9 @@ describe('Reelie\'s face at the letter', () => {
       assert.equal(right, drawn({ look: [1, 0] }).slice(0, 3).join('\n'));
       page.point(200, 100, 'touchmove'); assert.equal(eyes(), drawn({ look: [-1, -1] }).slice(0, 3).join('\n'));
       page.point(900 + 75, 540, 'pointerdown'); assert.equal(eyes(), drawn({}).slice(0, 3).join('\n'), 'a finger on his own face');
-    } finally { page.back(); }
+      page.point(1600, 560); assert.equal(eyes(), right);
+      mock.timers.tick(6000); assert.equal(eyes(), drawn({}).slice(0, 3).join('\n'));
+    } finally { mock.timers.reset(); page.back(); }
   });
 
   it('holds still for whoever wants pictures still, his mouth a little open for the letter', async () => {
