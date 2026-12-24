@@ -50,14 +50,15 @@ const stop = async (page) => { await page.goto(`${site}/you`); await page.waitFo
 
 const settled = async (page, at) => { await page.goto(`${site}${at}`); await page.waitForSelector('[data-settled]').catch(() => {}); await wait(500); };
 const how = (page) => page.evaluate(() => { const k = document.querySelector('#till-keep'), s = document.querySelector('#till-stop'), a = document.activeElement; return `on ${a.id || a.tagName} "${(a.innerText ?? '').slice(0, 30)}"; stop hidden ${s.hidden} off ${s.disabled}; keep hidden ${k.hidden} off ${k.disabled}; says "${document.querySelector('#till-says').textContent}"`; });
-await Promise.all([['press', 1366], ['keyboard', 1366], ['keyboard slowly', 390], ['Tab', 1366], ['space', 390]].map(async ([by, w]) => {
-  const page = await fresh({ sized: [w, 844] }), asked = []; page.on('response', async (r) => { if (/till|pay/.test(new URL(r.url()).pathname) && r.request().method() === 'POST') asked.push(`${new URL(r.url()).pathname} ${r.request().postData()?.slice(0, 80)} ${r.status()}`); });
+await Promise.all([['both 1', 1366], ['both 2', 390], ['both 3', 1366], ['both 4', 390], ['both no look', 1366], ['both slow', 1366]].map(async ([by, w]) => {
+  const page = await fresh({ sized: [w, 844] }), asked = []; page.on('response', async (r) => { if (/account\/plan/.test(new URL(r.url()).pathname) && r.request().method() === 'POST') asked.push(`${new URL(r.url()).pathname} ${r.status()} ${(await r.text().catch(() => '')).slice(0, 160)}`); });
   await enter(page, `jo.${by.replace(/\W/g, '')}@example.org`); await buy(page, 'small'); await settled(page, '/you');
-  await page.click('#till-stop'); await page.waitForFunction(() => document.querySelector('#till-stop').hidden); if (by === 'keyboard slowly') await wait(3000); else await wait(500);
-  const before = await how(page);
-  if (by === 'press') await page.click('#till-keep');
-  else if (by === 'Tab') { for (let n = 0; n < 6 && await page.evaluate(() => document.activeElement.id !== 'till-keep'); n++) { await page.keyboard.press('Tab'); console.log(`  Tab: ${(await how(page)).split(';')[0]}`); } await page.keyboard.press('Enter'); }
-  else { await page.locator('#till-keep').focus(); console.log(`  ${by} focus: ${await how(page)}`); await page.keyboard.press(by === 'space' ? 'Space' : 'Enter'); }
-  await wait(2500); console.log(`${name} ${by}: before ${before} | after ${await how(page)} | asked ${asked.join(' , ')}`); await page.context().close();
+  await page.locator('#till-stop').focus(); await page.keyboard.press('Enter'); await page.waitForFunction(() => document.querySelector('#till-stop').hidden); await wait(by === 'both slow' ? 4000 : 500);
+  if (by !== 'both no look') await look(page, by, String(w), { shot: true });
+  for (let n = 0; n < 3; n++) {
+    await page.locator('#till-keep').focus(); const at = await how(page); await page.keyboard.press('Enter'); await wait(1500); console.log(`${name} ${by} try ${n + 1}: ${at} || ${await how(page)} || ${asked.splice(0).join(' , ')}`);
+    await page.locator('#till-stop').focus().catch(() => {}); await page.keyboard.press('Enter'); await wait(1500); console.log(`${name} ${by} stopped again ${n + 1}: ${await how(page)} || ${asked.splice(0).join(' , ')}`);
+  }
+  await page.context().close();
 }));
 await browser.close();
