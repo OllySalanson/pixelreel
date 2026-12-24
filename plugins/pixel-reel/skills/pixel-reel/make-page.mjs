@@ -9728,7 +9728,7 @@ __m['drawn.js'] = (() => {
 // stage.js), three picture pixels to a cell, its colours, and a run of moments, each only what is different from the one before.
 const { PALETTE } = __m['palette.js'];
 
-const DRAWN = { cols: 107, rows: 61, cell: 3, off: -1, colours: 88, moments: 200, labels: 48, letters: 20 };
+const DRAWN = { cols: 107, rows: 61, cell: 3, off: -1, colours: 88, moments: 200, labels: 200, letters: 20 };
 
 const CELLS = DRAWN.cols * DRAWN.rows, INK = PALETTE.k, LIGHT = '#fffdf2';
 

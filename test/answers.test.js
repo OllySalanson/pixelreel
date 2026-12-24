@@ -14,6 +14,7 @@ import { answerNames, labelsOf, markOf, pictureOf } from '../scripts/answers.mjs
 import { drawnAnswers } from '../service/answers.mjs';
 import { Reels } from '../service/reels.mjs';
 import { Saved } from '../service/saved.mjs';
+import { createService } from '../service/server.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { fakeContext } from './fake-canvas.js';
 
@@ -157,6 +158,16 @@ describe('a kept reel with a drawn answer', () => {
     assert.equal(String(await now.file(yours.id, 'video.mp4')), 'drawn big');
     assert.equal(String(await store.get('saved/pop/1/reel.json')), kept);
     assert.equal(kinds(await before.reel(yours.id)), 'big big', 'taken out again, the pictures before it are back');
+
+    // and it is sent squeezed to whoever can take it so, as a drawn reel is a hundred times the size of another
+    const server = createService({ reels: now, baseUrl: 'https://reels.example', log: () => {} });
+    await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+    after(() => { server.close(); server.closeAllConnections(); });
+    for (const [takes, coding] of [['gzip, br', 'br'], ['gzip', 'gzip'], ['identity', null]]) {
+      const answer = await fetch(`http://127.0.0.1:${server.address().port}/r/${yours.id}/play.json`, { headers: { 'accept-encoding': takes } });
+      assert.equal(answer.headers.get('content-encoding'), coding);
+      assert.equal(kinds((await answer.json()).reel), 'drawn big');
+    }
   });
 });
 
