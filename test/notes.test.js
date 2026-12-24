@@ -779,6 +779,13 @@ describe('the big words, which are the line itself', () => {
     assert.ok(whole > 0 && split > whole, 'after the rule that keeps it in one, which wins otherwise: its end was off the side of the page in OpenDyslexic at its biggest');
   });
 
+  it('keeps the space before the yellow words where Chrome translates the page', () => {
+    // Chrome's Translate drops the space before the yellow words, so "en" lay against them. The space is after the word before: on the yellow it
+    // pushed the comma behind it on to a line of its own on a phone (24 Dec 2026)
+    assert.match(css, /\nhtml:is\(\.translated-ltr, \.translated-rtl\) :is\(\.hero-lead, \.mynotes-get\) > font:has\(\+ mark\) \{ margin-inline-end: 0\.25em; \}/);
+    assert.doesNotMatch(css, /translated-[^{]*> mark \{/);
+  });
+
   it('leaves the words under the box on plain sky, as the card they were in has gone', () => {
     // the sky keeps its dots, stars and clouds clear of what is marked (scenery.js): Free to try stood on its dots at 1280 x 800
     const home = sitePage('home', 'https://reels.example');
