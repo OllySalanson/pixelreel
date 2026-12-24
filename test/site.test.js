@@ -3487,6 +3487,24 @@ describe('before the page is drawn', () => {
     assert.match(css, /\n@media \(scripting: none\) \{ \.reload \{ display: none !important; \} \}/, 'never by somebody whose scripts are off, for whom the page is whole');
   });
 
+  it('shows letters as wide and as tall as ours until they come, so that nothing moves as they do', () => {
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\n {2}--font: 'Lexend', 'Lexend by Verdana', 'Lexend by Roboto', Verdana, Tahoma, sans-serif;\n/);
+    assert.match(css, /\n {2}--pixel: 'Orange Kid', 'Orange Kid by Verdana', 'Orange Kid by Roboto', 'Lexend', monospace;\n/);
+    const faces = [...css.matchAll(/@font-face \{ font-family: '(Lexend|Orange Kid) by (\w+)'; src: ([^;]+);(?: font-weight: ([\d ]+);)? size-adjust: ([\d.]+)%; ascent-override: ([\d.]+)%; descent-override: ([\d.]+)%; line-gap-override: 0%;( unicode-range: [^;]+;)? \}/g)].map((face) => face.slice(1));
+    const weights = (ours, theirs) => faces.filter(([one, other]) => one === ours && other === theirs).map(([, , , weight]) => weight);
+    assert.deepEqual(weights('Lexend', 'Verdana'), ['100 400', '500', '600', '700', '800 900'], 'each weight we use, as Lexend grows wider as it grows heavier');
+    assert.deepEqual(weights('Lexend', 'Roboto'), ['100 400', '500', '599'], 'none says it is heavy: Android finds no bold one, and thickens only what says it is lighter');
+    assert.deepEqual([weights('Orange Kid', 'Verdana'), weights('Orange Kid', 'Roboto')], [[undefined], [undefined]], 'the pixel letters are of one weight');
+    for (const [ours, theirs, src, , size, up, down, only] of faces) {
+      assert.match(src, new RegExp(`^local\\('${theirs}`), 'the device\'s own');
+      assert.doesNotMatch(src, /url\(/, 'and nothing is fetched for a second of it');
+      const [tall, deep] = ours === 'Lexend' ? [100, 25] : [97.8, 22.2];
+      assert.ok(Math.abs(up * size / 100 - tall) < 0.1 && Math.abs(down * size / 100 - deep) < 0.1, `${theirs} is as tall as ${ours}`);
+      assert.equal(Boolean(only), ours === 'Orange Kid', 'what the pixel letters have not got is in Lexend, before and after');
+    }
+  });
+
   it('says when the sound was left switched off, so a reel\'s Sound key and its words before Play are right from the first moment', () => {
     assert.equal(boot({ sound: 'off' }).page.html.dataset.sound, 'off');
     assert.equal(boot().page.html.dataset.sound, undefined, 'on, as ever, with nothing kept');
