@@ -2499,11 +2499,11 @@ export function shotOf(px, stage, look, drawn) {
   const wide = px.textW('Mm', 12), kept = shots.get(stage);   // how wide its words are is only known once the font has come
   if (kept?.wide === wide) return kept.shot;
   const flung = moveTimes(stage.moves).filter((_, i) => ['burst', 'crash'].includes(stage.moves[i].do));   // looked at more closely: bits fly
-  const { near, all } = px.reach((own) => {
+  const { near, all, low } = px.reach((own) => {
     Object.assign(own, { measuring: true, confetti() {} });
     for (own.still of [true, false]) for (let t = own.still ? stage.lasts : 0; t <= stage.lasts; t += flung.some((at) => t >= at && t < at + 2) ? LOOKS / 3 : LOOKS) drawActed(t, own, stage, staged(t, own, stage, drawn), look, drawn);
-  });
-  const shot = near ? framed({ near, all, ground: stage.things.some((th) => !th.up) ? GROUND : null }, stage.after ? shotOf(px, stage.after, look, drawn) : null) : WHOLE;
+  }, GROUND + 3);
+  const shot = near ? framed({ near, all, low, ground: stage.things.some((th) => !th.up) ? GROUND : null }, stage.after ? shotOf(px, stage.after, look, drawn) : null) : WHOLE;
   shots.set(stage, { wide, shot });
   return shot;
 }

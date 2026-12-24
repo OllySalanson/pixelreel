@@ -299,15 +299,17 @@ export function createKit(g, images = {}) {
     around(draw) { draw(); },
 
     /**
-     * Where all that draw(kit) draws is inside the picture, and not on it: { near, all }, each { x0, y0, x1, y1 } in picture pixels or
-     * null for nothing. `all` is everything, and `near` is without what kit.around draws. Its words are as wide as they are here.
+     * Where all that draw(kit) draws is inside the picture, and not on it: { near, all, low }, the first two each { x0, y0, x1, y1 } in
+     * picture pixels or null for nothing. `all` is everything, `near` is without what kit.around draws, and `low` is how far across
+     * what of that is under row `floor` goes. Its words are as wide as they are here.
      */
-    reach(draw) {
+    reach(draw, floor = H) {
       const boxes = [0, 1].map(() => ({ x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity })), was = [], widths = new Map();
-      let k = 1, dx = 0, dy = 0, spread = false;
+      let k = 1, dx = 0, dy = 0, spread = false, low = 0;
       const drawn = (x, y, w, h) => {
         const x0 = Math.max(0, dx + x * k), x1 = Math.min(W, dx + (x + w) * k), y0 = Math.max(0, dy + y * k), y1 = Math.min(H, dy + (y + h) * k);
         if (!(x1 > x0 && y1 > y0)) return;
+        if (!spread && y1 > floor && x1 > low) low = x1;
         for (const one of spread ? [boxes[1]] : boxes) {
           if (x0 < one.x0) one.x0 = x0;
           if (x1 > one.x1) one.x1 = x1;
@@ -336,7 +338,7 @@ export function createKit(g, images = {}) {
       };
       draw(own);
       const [near, all] = boxes.map((one) => (one.x0 < one.x1 ? one : null));
-      return { near, all };
+      return { near, all, low };
     },
 
     /** A filled circle. */

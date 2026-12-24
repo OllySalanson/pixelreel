@@ -51,6 +51,13 @@ describe('how close a scene is seen', () => {
     assert.ok(air.y0 >= ROOM.over && air.y1 <= H - ROOM.under && at(up, up, null).k === CLOSER[0]);
   });
 
+  it('keeps names out of the corner where the player has its key to fill the screen', () => {
+    const near = box(40, 90, 262, 163), shot = framed({ near, all: near, low: 262, ground: GROUND });
+    assert.ok(shot.k > 1 && 262 * shot.k + shot.x <= W - 30 && 40 * shot.k + shot.x >= ROOM.side, JSON.stringify(shot));
+    const g = drawn(reel([stage([{ id: 'a', is: 'woman', spot: 'middle', label: 'You' }, { id: 'b', is: 'woman', spot: 'right', label: 'Cardiology' }])]).scenes[0], 5), last = g.names.at(-1);
+    assert.ok(last.k > 1 && last.x1 <= W - 30, `${last.str} ends at ${last.x1}`);
+  });
+
   it('is as the scene before it was, where that is near enough, and what is seen from both is seen all the way from one to the other', () => {
     const one = at(box(60, 90, 230, 163)), next = { near: box(70, 95, 225, 163), all: box(70, 95, 225, 163), ground: GROUND };
     assert.equal(framed(next, one), one);
