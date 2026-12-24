@@ -2863,7 +2863,7 @@ long as anything is kept (`ending` in `GET /account/plans`), to see it and take 
 **A logo is looked at once, as it is added** (`service/fit.mjs`): Claude Haiku, who looks at every reel's pictures too, says
 whether it is fit to show to anybody, children too. One that is not (nudity, blood, a hate group's sign, a swear word, a
 threat, drugs) is refused in plain words, and so is any that could not be looked at, with nothing changed. An account has
-20 looks a day. The log says that one was looked at and what came of it, never whose it was or what was in it.
+20 looks a day, and past them the page says to try tomorrow. The log says that one was looked at and what came of it, never whose it was or what was in it.
 
 A member who asks for their logo in a reel and has not chosen one yet is told where to choose it (`cannotOf`), as everybody
 else is told that logos cannot go in.

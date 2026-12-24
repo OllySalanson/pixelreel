@@ -6,7 +6,7 @@ import { tokensIn } from './cached.mjs';
 import { askWhole, centsOf } from './costs.mjs';
 import { EachDay } from './limits.mjs';
 import { replyJson } from './try.mjs';
-import { COLOURS } from '../site/js/ending.js';
+import { COLOURS, ENDING_SAYS, EndingError } from '../site/js/ending.js';
 
 /** How long the look may take, in ms, asked twice at most: somebody is waiting at Save. */
 const LOOK_MS = 10_000;
@@ -30,13 +30,13 @@ Reply with only this JSON: {"fit": true} or {"fit": false}`;
 /**
  * A look: look({ logo, light }, whose), `logo` a PNG in base64 and `light` whether it was made for the dark (logoOf in ending.mjs),
  * resolves to true for one fit to show and false for one that is not, and throws if it could not be looked at. `perDay` is how
- * many looks a day each account (`whose`) may have, counted in `counter` (tally.mjs); `spend` is told what each cost, in US cents. The log says that
+ * many looks a day each account (`whose`) may have, counted in `counter` (tally.mjs), and past it an EndingError says so; `spend` is told what each cost, in US cents. The log says that
  * one was looked at and what came of it, never whose it was or what was in it.
  */
 export function createFitLook({ client = new Anthropic({ timeout: LOOK_MS, maxRetries: 1 }), model = 'claude-haiku-5-5', perDay = 20, counter = null, spend = () => {}, now = () => Date.now(), log = () => {} } = {}) {
   const cap = new EachDay({ perDay, counter, now });
   return async ({ logo, light = false }, whose) => {
-    if (!cap.take(whose)) throw new Error(`${perDay} logos looked at today for one account already`);
+    if (!cap.take(whose)) throw new EndingError(ENDING_SAYS.today);
     const { createCanvas, loadImage } = await import('@napi-rs/canvas');
     const picture = await loadImage(Buffer.from(logo, 'base64')), canvas = createCanvas(picture.width, picture.height), g = canvas.getContext('2d');
     g.fillStyle = light ? COLOURS.night : '#ffffff';   // what is behind it where it is shown: a white one on white could not be seen
