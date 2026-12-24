@@ -467,6 +467,8 @@ export const blurredSays = (photos, which) => {
 };
 
 /** What the page says when a second document, or a photo after a document, takes the place of the first: a reel is made from one, or from a few photos. */
+/** Said while something shared from a phone is in the box over what was there, with the key that puts that back. */
+export const ASIDE_SAYS = { kept: 'What was here before is kept.', back: 'Put it back' };
 export const ONE_FILE_SAYS = 'One document for a reel, or up to 4 photos. This one took the place of the first.';
 
 /** What the page says when more were given than a reel takes: those `left` out, by name (givenFrom). */
@@ -913,6 +915,32 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     lookNow();
     aside = { ...keptAs([...given(), ...(aside ? notesOf(aside, { first }) : [])], { first }), clipped: clip ?? aside?.clipped ?? null, rang: ringing() || Boolean(aside?.rang) };
   };
+  /** Puts back in the box what waits to one side: beside a photo or a PDF there alone, as a question about it may be; else the two change places. */
+  const putBack = () => {
+    if (busy || !aside || picked()) return;
+    const was = aside, beside = clipped && !was.clipped && !link && !box.value.trim();
+    aside = null;
+    if (!beside) { putAside(); clipped = was.clipped ?? null; }
+    ({ link, words: box.value } = was);
+    draw();
+    grow();
+    lookNow();
+    says.textContent = '';
+    sayAside();
+    box.focus();
+  };
+  /** Says after anything else said there, once, that what was in the box is kept, and has the key that puts it back. */
+  let asideLine = null;
+  const sayAside = () => {
+    if (!aside || picked()) return;
+    if (!asideLine) {
+      const back = Object.assign(el('button', 'plain-btn', ASIDE_SAYS.back), { type: 'button' });
+      back.addEventListener('click', putBack);
+      asideLine = el('span');
+      asideLine.append(` ${ASIDE_SAYS.kept} `, back);
+    }
+    says.append(asideLine);
+  };
   // once offering them, whether none of the things to try is kept for the visitor (offerOnly), and the service asked which are
   let noneReady = false, readyAsked = null;
   // once the service has said no reel can be made for anyone just now (offerReady): Make it is not gold for the visitor's
@@ -1009,6 +1037,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     item.append(globe.content.firstElementChild.cloneNode(true), words, remove);
     remove.addEventListener('click', () => {
       link = null;
+      if (!clipped && !box.value.trim()) putBack();   // nothing is left of what was shared
       says.textContent = 'Link removed.';
       draw();
       keep();
@@ -1030,6 +1059,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     remove.addEventListener('click', () => {
       sending?.abort();   // taken out while it is being sent, it is not sent, and no reel is made of it
       clipped = null;
+      if (!link && !box.value.trim()) putBack();
       says.textContent = `${what} removed.`;
       draw();
       box.focus();
@@ -1464,7 +1494,13 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       location.assign(answer.watch);
     } catch (err) {
       tellPage('boxunmade', err);
-      if (err?.name === 'AbortError') { busy = false; settle(); return; }   // its X was pressed, which says so
+      if (err?.name === 'AbortError') {   // its X was pressed, which says so
+        busy = false;
+        const told = says.textContent;
+        if (!given().length && !clipped) { putBack(); says.textContent = told; }
+        settle();
+        return;
+      }
       step('make_failed', err.full ? { why: err.paused ? 'paused' : err.hour ? 'hour' : err.busy ? 'busy' : err.robot ? 'robot' : 'full' } : err.signUp ? { why: 'sign_up' } : {});
       busy = false;
       unmade = true;
@@ -1484,6 +1520,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
         door.signUp(err.message, { from: make });
       }
       settle();
+      sayAside();
       // Make it was off while it was busy, so the page itself had the keyboard: it is put back on Make it, ready for the next
       // press, where the panel did not open to take it (access hunt F2, 18 Dec 2026)
       if (!covered && (!document.activeElement || document.activeElement === document.body)) make.focus({ preventScroll: true });
@@ -1538,6 +1575,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     // reels that are ready, the one thing that still works, down past the foot of a phone (flow round 1216f, Mia and Rachel)
     panel.toggleAttribute('data-closed', !open);
     says.textContent = line;
+    sayAside();
     const title = document.getElementById('mynotes-try-title');
     if (title) title.textContent = READY_TITLE;
     settle();
@@ -1634,6 +1672,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       // with it go with it, and are in the box with it till it has gone: what was there waits to one side
       const beside = andMake ? notesOf({ words }, { first }) : [];
       if (beside.length) put(beside[0]);
+      if (andMake && blurred.length) sayAside();
       if (andMake && !blurred.length) makeFrom(beside, clipped, 'shared');
     } else {
       add(held.words, { andMake });
@@ -1849,6 +1888,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   }
   const wasStopped = trying ? stoppedSays(tab) : '';
   if (wasStopped) says.textContent = wasStopped;
+  sayAside();   // the page let go while something shared was in the box over it
   // a link that came back from a reel that could not be made (settleAsked) is said to have not worked, once, on the home
   // page, and leaves the box: left in it, with Make it gold, it asked to be paid for again. Words that came with it stay.
   const back = trying ? cameBack(tab) : [];
