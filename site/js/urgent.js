@@ -277,9 +277,14 @@ export function sayUrgent(holder, kind, place = ANYWHERE) {
 /** Where a tab keeps, for the page of the reel just asked for, that the line goes over it too: the reel's id and the kind, never a word of what was typed. */
 const URGENT = 'pixelreel-urgent';
 
-/** Notes for reel `id`'s own page that what it was asked is `kind`, in `storage` (the tab's sessionStorage, gone with the tab). */
-export function noteUrgent(storage, id, kind) {
-  try { if (kind) storage?.setItem(URGENT, JSON.stringify({ id, kind })); else storage?.removeItem(URGENT); } catch { /* a browser that keeps nothing: the reel itself says it (service/emergency.mjs) */ }
+/** Notes for reel `id`'s own page that what it was asked is `kind`, and whether a `grown` up told it of a child (grownUpTells, trouble.js), in `storage` (the tab's sessionStorage, gone with the tab). */
+export function noteUrgent(storage, id, kind, { grown = false } = {}) {
+  try { if (kind || grown) storage?.setItem(URGENT, JSON.stringify({ id, kind, ...(grown ? { grown } : {}) })); else storage?.removeItem(URGENT); } catch { /* a browser that keeps nothing: the reel itself says it (service/emergency.mjs) */ }
+}
+
+/** Whether it was noted of reel `id` in this tab that a grown-up told of a child. */
+export function grownOf(storage, id) {
+  try { const kept = JSON.parse(storage?.getItem(URGENT) ?? 'null'); return kept?.id === id && kept.grown === true; } catch { return false; }
 }
 
 /** What was noted of reel `id` in this tab (noteUrgent), or null. */

@@ -46,6 +46,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync } from 'node:fs';
 import { relative, resolve } from 'node:path';
 
+/** How often GitHub is asked whether a visit is over: it answers an account 5,000 times an hour in all, and a dozen visits asking every 10 seconds used them up (24 Dec 2026). */
 const LOOK_EVERY_MS = 60_000;
 const SMALL_BYTES = 3_000_000;
 const GIVE_UP_MS = 45 * 60_000;
