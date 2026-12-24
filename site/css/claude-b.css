@@ -11,7 +11,11 @@ h1 + .talk-you { margin-top: 0; }
 .talk-foot:has([data-on-phone]:not([hidden])) :is(a, .talk-typed) { display: none; }
 .talk-foot .said:empty { display: none; }
 .talk .add-phone { margin-top: 0; padding: 0; border: 0; }
-@media (min-width: 60rem) { .talk-cut + .talk-reel { margin-top: -2.2rem; } }   /* the cartoon starts beside what was asked for */
+/* the cartoon stands beside what was asked for, or under it where there is no room */
+.talk-turn { display: flex; flex-flow: row-reverse wrap; justify-content: space-between; align-items: flex-start; gap: 0.75rem 1.25rem; margin-top: 1rem; }
+.talk .talk-turn > * { margin-top: 0; }
+.talk-turn .talk-you { flex: none; margin-left: auto; }
+.talk-turn .talk-reel { flex: 1 1 24rem; max-width: 32rem; margin-right: auto; }
 .talk-it { margin-top: 1.25rem; max-width: 42rem; }
 .talk-it > p { margin: 0 0 1rem; font-size: 1.25rem; max-width: 36em; }
 .talk-reel .poster { --cast: transparent; }
@@ -27,7 +31,8 @@ h1 + .talk-you { margin-top: 0; }
   .talk-it > p, .talk-box { font-size: 1.125rem; }
   .talk-foot { padding: 0.6rem var(--gutter) 0.7rem; }
   .talk-long { font-size: 1.125rem; margin-top: 0.75rem; }
-  .talk .talk-cut, .talk-cut + .talk-it { margin-top: 0.75rem; }
+  .talk-turn { margin-top: 0.75rem; }
+  .talk-phone { flex: 1; display: flex; }
   .talk-typed { display: none; }
   .talk-box { padding: 0; border: 0; background: none; }
   .talk-box .btn { flex: 1; }
