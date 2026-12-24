@@ -279,14 +279,14 @@ describe('a word that only sounds like a death', () => {
   });
 
   it('is known in slang, games and sport', () => {
-    for (const say of ['It can feel like murder, but it soon fades.', 'We absolutely murdered that chorus at rehearsal.', 'That is why it is called the suicide squeeze.', 'Mine died halfway through my homework.', 'It is murder on your fingers.', 'He feared losing his brother\'s support.', 'Whole villages never recovered.', 'Trilobites died out long before us.']) {
+    for (const say of ['It can feel like murder, but it soon fades.', 'We absolutely murdered that chorus at rehearsal.', 'That is why it is called the suicide squeeze.', 'Mine died halfway through my homework.', 'It is murder on your fingers.', 'He feared losing his brother\'s support.', 'Whole villages never recovered.', 'Trilobites died out long before us.', 'Two of my fish died in the heat.', 'He did not come home until midnight.', 'The vet put your dog to sleep for the operation.']) {
       assert.deepEqual(said('Something light', say, 'And that is that.'), [null, null], say);
     }
     assert.deepEqual(said('How do you play wink murder?', 'One player is the murderer.', 'The victim has to die as dramatically as they like.'), [null, null]);
   });
 
   it('is told from a real one, however gently that is said', () => {
-    for (const say of ['She slipped away peacefully in February.', 'We lost Grandad in the autumn.', 'His heart stopped suddenly.', 'Forty-eight of them did not come home.', 'Nearly three thousand people never went home again.', 'Two hundred and sixty-six lives were lost.', 'All seven crew members were lost.']) {
+    for (const say of ['She slipped away peacefully in February.', 'We lost Grandad in the autumn.', 'His heart stopped suddenly.', 'Forty-eight of them did not come home.', 'Nearly three thousand people never went home again.', 'Two hundred and sixty-six lives were lost.', 'All seven crew members were lost.', '193 passengers and crew never got home.', '173 were crushed, 62 of them children.', 'She did not come home.', 'She did not live to see her boys grow up.', 'He was never seen alive again.', 'Your dog was put to sleep this morning.']) {
       assert.deepEqual(said('What happened that night?', say), ['grave'], say);
     }
   });
