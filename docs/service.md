@@ -2969,7 +2969,7 @@ month's last, at the same time of day (`monthOn` in `site/js/till.js` says that 
 where you stand, so each is said in the time zone the plan was bought in, kept with it (`pay.zone`, from `x-reel-zone`): before Pay,
 on the thank you, on their account and in every email (`daySays`), whatever device they look on. Until 24 Dec 2026 the page said it on
 the visitor's clock and the email on Greenwich's, a day apart for anybody in Los Angeles who paid after four in the afternoon. The
-last day to ask for the money back is counted once, by the till (`#refund`), from when they paid. Somebody who paid before the zone was
+last day to ask for the money back is counted once, by the till (`#refund`), from when they pressed Pay. Somebody who paid before the zone was
 kept has it kept from the first page of theirs that says it, and their emails say the UK's day until then. The dates on Stripe's own
 page of cards and receipts are Stripe's: it does not say in which zone it writes them. The privacy page says the zone is kept.
 
@@ -2997,7 +2997,8 @@ gives more than they have, at its price where they are, which comes with their a
 so is never written in the page. Where nothing can be bought, or the till is off, there is no price and no such key. Whoever pays is
 sold nothing: how it stands ("Small, £1 a month. 10 more on 23 January."), and the keys to it. Whoever has stopped is told until when
 their reels are there, and then what a free account gets (`then`, `Door.allowanceOf`). *Stop paying* is one press: no more is taken, the month paid for is kept, and an email says so, both with
-until when they may have it all back while they still may (`refund`: 14 days from when they first paid). *Start
+until when they may have what they paid back while they still may (`refund`, and `back`, the sum: 14 days from each time they pressed Pay, for a first plan and
+for a dearer one, and what that payment was; a month that comes round by itself is not one. Each is kept with the plan, `pay.pressed`). *Start
 paying again* takes that back. A dearer plan begins at once, less what is left of the month; a cheaper one is had by stopping,
 then joining it. Moving up takes money with no page of Stripe's between, so on that step alone Pay waits for a tick, "Yes, move me up:
 £3.13 today, then £4 a month", with the last four numbers of the card it is taken from. Both are worked out as the step
