@@ -2,6 +2,7 @@
 // is cut short or lies under another, and what each thing to try opens on.
 /* global document, innerWidth, innerHeight, getComputedStyle, scrollTo, CSS */
 import { chromium, webkit } from 'playwright';
+import { keeps } from './once.mjs';
 
 const [address, out] = process.argv.slice(2), base = new URL(address).origin, wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const PHONES = { tiny: [chromium, 320, 568], small: [chromium, 360, 640], se: [webkit, 375, 667], tall: [webkit, 390, 844], big: [chromium, 360, 640, true] };
@@ -19,7 +20,7 @@ const look = () => {
   return { found: [...new Set(found)].slice(0, 6), first, wide: document.documentElement.scrollWidth - innerWidth, high: document.documentElement.scrollHeight };
 };
 await Promise.all(Object.entries(PHONES).map(async ([phone, [kind, width, height, large]]) => {
-  const browser = await kind.launch(), say = (line) => console.log(`FRONT ${phone}: ${line}`);
+  const browser = keeps(await kind.launch()), say = (line) => console.log(`FRONT ${phone}: ${line}`);
   try {
     const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'en-GB', timezoneId: 'Europe/London' });
     await context.route(/google-analytics|googletagmanager/, (route) => route.abort());

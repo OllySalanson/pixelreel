@@ -5,6 +5,7 @@
 /* global document, innerWidth, scrollTo */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
+import { keeps } from './once.mjs';
 
 const [site, out] = process.argv.slice(2), base = site.replace(/\/$/, '');
 const here = (file) => readFileSync(new URL(file, import.meta.url), 'utf8');
@@ -16,7 +17,7 @@ const ACCOUNT = { signedIn: true, email: 'jo@example.org', via: 'google', plan: 
 /** What a page is with somebody signed in, or just back from paying: the service's answers stood in for, on this browser only. */
 const STAGED = [['paid', '/#paid=yes', true], ['you-in', '/you', true], ['home-in', '/', true], ['not-paid', '/#paid=no', false]];
 const LOOKS = { phone: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, laptop: { viewport: { width: 1280, height: 800 } } };
-const browser = await chromium.launch(), lines = [];
+const browser = keeps(await chromium.launch()), lines = [];
 
 async function look(size, name, path, signedIn = false, staged = false) {
   const context = await browser.newContext({ ...LOOKS[size], locale: 'en-GB', timezoneId: 'Europe/London' }), said = [];
