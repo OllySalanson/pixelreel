@@ -41,6 +41,15 @@ const AGAIN_MS = 1_000;
 /** The longest an answer waits, in ms, for the request that is to outlast it to be open. */
 const ANSWER_MS = 1_000;
 
+/**
+ * How long after a copy takes over another of the release before may still be started, in ms, for somebody the host sends there: 8 and 9 seconds,
+ * on 24 December 2026. One started longer after is of a release the traffic has been sent back to, and is about to take over itself.
+ */
+const LATE_MS = 120_000;
+
+/** Which release `revision` ("pixelreel-00244-42j") is, counted from the first, or NaN. */
+const releaseOf = (revision) => Number(/-(\d+)-[^-]+$/.exec(revision)?.[1] ?? NaN);
+
 /** What `during` does where nothing is held: the work goes on, and nothing else happens. */
 export const asItIs = (_what, work) => work;
 
@@ -51,16 +60,17 @@ export class KeepAwake {
     this.id = randomUUID();        // this copy's: a request that reaches another copy, or that anybody else sends, holds nothing
     this.work = new Map();         // each piece of work going on: { what, at }
     this.answers = new Set();      // the visitors' requests not yet answered: while there is one, nothing need be held
-    this.visits = new Set();       // and those whose answer is not all sent yet
     this.open = new Set();         // our own requests, open here now
     this.taken = 0;                // and how many have come in
     this.asked = now();            // when anybody outside last asked for anything
     this.holding = null;           // resolves once it has let go, while it holds
     this.wakes = new Set();        // what waits for something to change: see #until
     this.began = now();
-    this.replaced = null;          // what hands on the work in hand, and goes, once a newer release has this copy's place: main.mjs says
+    this.replaced = null;          // what hands on the work in hand, once a newer release has this copy's place, and again after more is begun here: leaving.mjs says
+    this.restored = null;          // and what undoes it, where the traffic comes back to this copy after all
     this.hurry = false;            // whether to ask again at once, where the last request has not reached it
-    this.going = null;             // resolves once it has handed on the reels being written, from when it does
+    this.gone = false;             // whether another has its place, as far as it last heard
+    this.going = null;             // resolves once it has handed on what was in hand, while it does
     this.stopped = false;
     this.started = false;
     this.during = this.during.bind(this);
@@ -101,22 +111,20 @@ export class KeepAwake {
     if (new URL(req.url, 'http://localhost').pathname === AWAKE_PATH) return this.#take(req, res);
     this.asked = this.now();
     this.answers.add(res);
-    this.visits.add(res);
     const end = res.end;
     res.end = (...given) => {
       res.end = end;
       const last = this.answers.size === 1 && this.answers.has(res);
-      if (last && this.#left().length && !this.open.size && this.started && !this.stopped) this.#opened().then(() => { this.answers.delete(res); end.apply(res, given); });
+      if (last && this.#left().length && (this.gone || !this.open.size) && this.started && !this.stopped) this.#opened().then(() => { this.answers.delete(res); end.apply(res, given); });
       else { this.answers.delete(res); end.apply(res, given); }
       return res;
     };
     const answered = Promise.resolve(answer(req, res));
     res.once('close', () => {
       this.answers.delete(res);
-      this.visits.delete(res);
       this.#changed();
       // whoever asked has gone: what they asked for is finished all the same
-      if (!res.writableEnded) this.during('an answer nobody waited for', answered).catch(() => {});
+      if (!res.writableEnded) this.during('an answer nobody waited for', answered).catch(() => {}).then(() => (this.gone ? this.#opened() : null));
       this.#look();
     });
     return answered;
@@ -148,24 +156,26 @@ export class KeepAwake {
 
   /** Begins to hold, if there is work and nobody's request is open. */
   #look() {
-    if (this.holding || !this.started || this.stopped || this.answers.size || !this.#left().length) return;
+    if (this.holding || this.gone || !this.started || this.stopped || this.answers.size || !this.#left().length) return;
     this.#hold();
   }
 
-  /** Resolves once every visitor has all of their answer, or after `most` ms. */
-  async answered(most) {
-    const by = Date.now() + most;
-    while (this.visits.size && Date.now() < by) await this.#until(by - Date.now());
-  }
-
-  /** Resolves once one of our own requests is open here, or after ANSWER_MS; or, where this copy finds only now that it is replaced and none ever will be, once it has handed on what it was writing. */
+  /**
+   * Resolves once one of our own requests is open here, or after ANSWER_MS; or, where another copy has this one's place and none ever will be, once
+   * what is in hand is handed on. It is asked again each time, as the traffic may have been sent back here since.
+   */
   async #opened() {
+    await this.going;
     // somebody has just reached this copy, so its own request will too: one asked for before, which may have gone to the copy before it, is not waited for
     if (this.holding) { this.hurry = true; this.#changed(); }
     this.#hold();
-    const by = Date.now() + ANSWER_MS;
-    while (!this.open.size && this.holding && !this.going && Date.now() < by) await this.#until(by - Date.now());
-    if (!this.open.size) await this.going;
+    let by = Date.now() + ANSWER_MS;
+    while ((this.gone || !this.open.size) && this.holding && !this.going && Date.now() < by) await this.#until(by - Date.now());
+    if (!this.going) return;
+    await this.going;
+    // anything else under way has a moment, as nothing of ours keeps the processor going for it
+    by = Date.now() + ANSWER_MS;
+    while (!this.open.size && this.#left().length && Date.now() < by) await this.#until(by - Date.now());
   }
 
   /** Holds a request open, one after another, until the work is done. */
@@ -190,8 +200,9 @@ export class KeepAwake {
         await asked;
         if (how.newer && this.replaced) {
           // it has the processor while one of those before is open still: so none is let go of, and no more are asked for
-          this.log('keep awake: a newer copy has taken over, so this one hands on what it has in hand, and goes');
-          this.going = this.replaced();
+          if (!this.gone) this.log('keep awake: a newer copy has taken over, so this one hands on what it has in hand');
+          this.gone = true;
+          this.going = this.replaced().finally(() => { this.going = this.holding = null; this.#changed(); });
           this.#changed();
           return;
         }
@@ -229,15 +240,19 @@ export class KeepAwake {
     const timer = setTimeout(end, this.longest);
     const one = { end };
     this.open.add(one);
+    if (this.gone && !this.going) { this.gone = false; this.restored?.(); }
     this.taken++;
     res.once('close', () => { clearTimeout(timer); this.open.delete(one); });
     this.#changed();
   }
 
-  /** Whether this copy is of another release than the `copy` that asks, and began after it. A copy of the same one is a helper beside it, and one about to take over is asked too. */
+  /**
+   * Whether this copy has the place of the `copy` that asks: it is of another release, and began after it, or a moment before one of an earlier
+   * release (LATE_MS). A copy of the same one is a helper beside it, and one about to take over is asked too.
+   */
   #replaces(copy) {
-    const [began, revision] = String(copy ?? '').split(' ');
-    return Boolean(this.revision && revision) && revision !== this.revision && Number(began) < this.began;
+    const [began, revision] = String(copy ?? '').split(' '), since = Number(began) - this.began;
+    return Boolean(this.revision && revision) && revision !== this.revision && (since < 0 || (since < LATE_MS && releaseOf(revision) < releaseOf(this.revision)));
   }
 
   /** Ends every request of ours that is open here. */
