@@ -18,4 +18,5 @@
 - **Who and where**: somebody who asks each of the five on the front page and watches to the end, on a 1280 by 800 laptop, an iPhone 13 in Safari's engine and a phone
   360 wide, with reels read by a pretend voice
 - **Before**: seven small signs each, and with the sound off no answer
-- **After**: WAITING
+- **After**: one big drawing a scene, and all five reach their end with every scene in order and nothing running off the side. The two with no line read afresh
+  start in under 2 seconds. The three with one start in 4 to 7 seconds the first time anybody asks, while it is read, and in under 2 after that
