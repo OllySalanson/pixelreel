@@ -6,6 +6,7 @@ import { cookiesOf } from '../service/accounts.mjs';
 import { keepKeys as cookieFor, KEYS_COOKIE, keysOf } from '../service/keys.mjs';
 import { bringBack, keepKeys, keysHere, KEYS_AGAIN_MS, KEYS_TOLD, MOST_KEYS } from '../site/js/keys.js';
 import { awayMine, forgetMine, madeHere, MINE_WITH, openedMine, readAway, readMine, rememberMine, updateMine, WRITING_TITLE } from '../site/js/mine.js';
+import { watching } from './watched.js';
 
 const DAY = 86_400_000, NOW = Date.parse('2026-12-24T12:00:00Z');
 const idOf = (n) => String(n).padStart(22, 'r'), keyOf = (n) => String(n).padStart(32, 'k');
@@ -118,4 +119,47 @@ describe('the keys to the reels made here', () => {
     assert.deepEqual(keysOf({ headers: { cookie: `${KEYS_COOKIE}=${idOf(1)}.${keyOf(1)}.nonsense!` } }), [{ id: idOf(1), key: keyOf(1), made: 0 }]);
     assert.equal(cookiesOf({ headers: {} })[KEYS_COOKIE], undefined);
   });
+});
+
+describe('a reel\'s own page, the first opened by a browser that has forgotten who made it', () => {
+  const id = idOf(7), reel = { id, key: keyOf(7), made: NOW, away: true };
+  const scenes = [{ title: 'Tell', caption: 'Tell somebody.', say: 'Tell somebody you trust.', picture: { type: 'big', text: 'TELL' } }];
+  /** The page of a reel that showed who to ring, in a browser that keeps nothing of it: { device, heard, loads }, `heard(kind)` an event on the window. */
+  async function opened(work, navigation = 'navigate') {
+    const device = store(), on = new Map(), loads = [];
+    const heard = (kind) => { for (const each of on.get(kind) ?? []) each(new Event(kind)); };
+    const browser = {
+      localStorage: device, addEventListener: (kind, each) => on.set(kind, [...(on.get(kind) ?? []), each]), dispatchEvent: (event) => heard(event.type),
+      performance: { now: () => Date.now(), getEntriesByType: () => [{ type: navigation }] },
+      location: { pathname: `/r/${id}`, hash: '', search: '', href: `https://reels.example/r/${id}`, origin: 'https://reels.example', assign() {}, reload: () => loads.push('again') }
+    };
+    await watching({ id, state: 'ready', browser, answer: () => ({ state: 'ready', title: 'Tell somebody', moment: 'harm', reel: { format: 'pixelreel/1', title: 'Tell somebody', scenes }, clips: [] }) }, async ({ pass }) => {
+      await pass(1000);
+      await work({ device, heard, loads, pass, keep: () => !globalThis.document.getElementById('watch-away').hidden });
+    });
+  }
+
+  it('opens once more as its maker\'s, as soon as it is told', () => opened(async ({ device, loads, keep }) => {
+    assert.deepEqual([keep(), loads], [false, []], 'till then it is anybody\'s');
+    assert.equal(bringBack(device, [reel]), true);
+    assert.deepEqual(loads, ['again']);
+    assert.deepEqual([readMine(device), readAway(device).map((one) => one.id)], [[], [id]], 'and is on no list, though it was opened before that');
+  }));
+
+  it('never goes from under somebody who has touched it: Keep it comes instead', () => opened(async ({ device, heard, loads, pass, keep }) => {
+    await pass(500);
+    heard('pointerdown');
+    bringBack(device, [reel]);
+    assert.deepEqual([keep(), loads], [true, []]);
+  }));
+
+  it('opens again no more than once', () => opened(async ({ device, loads, keep }) => {
+    bringBack(device, [reel]);
+    assert.deepEqual([keep(), loads], [true, []]);
+  }, 'reload'));
+
+  it('stays as it is for whoever was sent it, whatever else comes back', () => opened(async ({ device, loads, keep }) => {
+    bringBack(device, [{ ...reel, id: idOf(8) }]);
+    assert.deepEqual([keep(), loads], [false, []]);
+  }));
 });

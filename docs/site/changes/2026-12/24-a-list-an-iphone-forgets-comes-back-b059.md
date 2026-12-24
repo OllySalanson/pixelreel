@@ -6,6 +6,9 @@
 - **The keys are in a cookie as well,** set by the service, which Safari leaves alone. It is for that and nothing else: no script can
   read it, it goes with no page or reel, and the service writes it down nowhere. A browser that has forgotten is told its list again.
 - **One taken off the list stays off,** and one that showed who to ring comes back to no list, as it was.
+- **A reel's own page knows its maker again too.** Opened first after that week, by its link, it took them for somebody who had been sent
+  it: no Keep it, the only way to delete a reel that showed who to ring. It now opens itself once more as soon as it is told, unless
+  somebody has touched it, when only Keep it comes. The same goes for a reel made on one device and opened on another, signed in.
 - **Your reels says that signing in keeps them for good,** in one line over the list. The privacy page tells of the cookie.
 - It holds the newest sixty. A name somebody gave a reel is not in it, so that reel comes back under its own title.
 

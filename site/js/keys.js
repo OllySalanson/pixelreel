@@ -33,7 +33,10 @@ export function bringBack(storage, reels = []) {
   if (!lost.length) return false;
   const away = lost.filter((reel) => reel.away), listed = new Map(readMine(storage).map((reel) => [reel.id, reel]));
   if (away.length) writeAway(storage, [...away, ...readAway(storage)]);
-  for (const { id, key, made, away: off } of lost) if (!off) listed.set(id, { title: WRITING_TITLE, ...listed.get(id), id, key, made });   // one opened again since is there with no key
+  for (const { id, key, made, away: off } of lost) {   // one opened again since is there with no key, as if somebody had been sent it
+    if (off) listed.delete(id);
+    else listed.set(id, { title: WRITING_TITLE, ...listed.get(id), id, key, made });
+  }
   if (!writeMine(storage, [...listed.values()])) return false;
   globalThis.document?.dispatchEvent?.(new Event(MINE_LEARNT));
   globalThis.dispatchEvent?.(new Event(MINE_TOGETHER));

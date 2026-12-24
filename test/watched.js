@@ -17,9 +17,9 @@ const still = class { observe() {} disconnect() {} };
  * Runs `work(watch)` with the page of reel `id` open. `answer(path, body)` is what the service answers (a value, sent as JSON), and
  * `seconds(file)` how long a recording lasts, or null for one that is not there. The watch is { page, said, asked, pass }: its
  * player; [{ by, words, scene, title, under, draw }], where `by` is the recording's file, or 'THE DEVICE' with the `words` it was given;
- * what was asked of the service, [path, body]; and pass(ms), which lets time go by.
+ * what was asked of the service, [path, body]; and pass(ms), which lets time go by. `browser` is what this one has that is not as below.
  */
-export async function watching({ id, answer, seconds = () => 4, state = 'recording' }, work) {
+export async function watching({ id, answer, seconds = () => 4, state = 'recording', browser = {} }, work) {
   mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 1_000_000 });
   const document = pageOf(sitePage('reel', 'https://reels.example', { values: { reelid: id, reelstate: state, reeltitle: 'Tea', reelwho: '', reellang: '' } })), said = [], asked = [];
   for (const canvas of document.querySelectorAll('canvas')) canvas.getContext = () => pen;
@@ -60,6 +60,7 @@ export async function watching({ id, answer, seconds = () => 4, state = 'recordi
     matchMedia: () => ({ matches: false, addEventListener() {} }), getComputedStyle: () => ({ getPropertyValue: () => '' }),
     fetch: async (path, init) => { const body = init?.body ? JSON.parse(init.body) : null; asked.push([path, body]); const value = answer(path, body); return { ok: true, status: 200, json: async () => structuredClone(value) }; }
   };
+  Object.assign(given, browser);
   given.window = given;
   const were = Object.keys(given).map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
   for (const [name, value] of Object.entries(given)) Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
