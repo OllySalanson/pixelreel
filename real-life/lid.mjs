@@ -1,0 +1,31 @@
+// The lid is shut in the middle of a reel, and opened three hours later. Paused to think, for an hour. Two voices at once: a reel playing as somebody tries out another narrator. And the name Bea gives a reel before she sends it to the man it is about.
+import { AS_LIVE, ask, browserOf, finish, LAPTOP, madeReel, PHONE, sleep, stand, story, together } from './kit.mjs';
+const out = process.argv[3], here = await stand(8800, { ...AS_LIVE, PIXELREEL_REELS_PER_CONNECTION: '500', PIXELREEL_TRIES_PER_HOUR: '500' }), made = await madeReel(here.url);
+const jumping = (context) => context.addInitScript(() => { if (window !== window.top) return; const Real = Date; window.__jump = Number(sessionStorage.getItem('jump') ?? 0); window.Date = class Date extends Real { constructor(...g) { if (g.length) super(...g); else super(Real.now() + window.__jump); } static now() { return Real.now() + window.__jump; } }; });
+const ears = (context) => context.addInitScript(() => { const all = window.__voices = new Set(), play = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function (...g) { all.add(this); return play.apply(this, g); }; window.__talking = () => [...all].filter((a) => !a.paused && !a.ended && !a.muted && a.volume > 0 && a.currentTime > 0).map((a) => (a.currentSrc || a.src).split('/').slice(-3).join('/').replace(/[\w-]{22}/, '<id>')); });
+const at = (page) => page.evaluate(() => { const r = [...document.querySelectorAll('.reel')].find((x) => x.classList.contains('is-playing')) ?? document.querySelector('.reel'); return `${r?.className} ${r?.querySelector('.reel-time')?.innerText} "${(r?.querySelector('.reel-words')?.innerText ?? '').slice(0, 60)}" talking: ${window.__talking().length}`; });
+const lid = (hours, first) => () => story(`lid-${first}`, { who: first === 'playing' ? 'Kofi shuts the lid in the middle of a reel' : 'Kofi pauses to think, and shuts the lid', out, url: here.url, device: LAPTOP, film: false, setup: async (c) => { await jumping(c); await ears(c); } }, async (s) => {
+  await s.step('Plays it', async () => { await s.page.goto(made.url); await sleep(1200); await s.page.locator('#watch .reel-big').click(); await sleep(7000); if (first === 'paused') { await s.page.keyboard.press('Space'); await sleep(500); } return at(s.page); });
+  await s.step(`Shuts the lid. ${hours} hours go by`, async () => { const wake = await s.pocket(); await sleep(4000); await s.page.evaluate((by) => { window.__jump += by; }, hours * 3_600_000).catch(() => {}); await wake(); await sleep(400); return at(s.page); });
+  await s.step('Five seconds after he opens it', async () => { await sleep(5000); return at(s.page); });
+  if (first === 'paused') await s.step('Presses Play', async () => { await s.page.keyboard.press('Space'); await sleep(3000); return at(s.page); });
+  await s.step('Twenty-five seconds on', async () => { await sleep(25000); return at(s.page); });
+  s.end('look', 'whether it goes on from where it was');
+});
+await together(lid(3, 'playing'), lid(1, 'paused'),
+  () => story('two-voices', { who: 'Norman lets an example play, and tries out the narrators meanwhile', out, url: here.url, device: LAPTOP, setup: ears }, async (s) => {
+    await s.step('Plays a reel', async () => { await s.page.goto(made.url); await sleep(1200); await s.page.locator('#watch .reel-big').click(); await sleep(3000); return at(s.page); });
+    await s.step('Opens who reads it', async () => { const k = s.page.locator('button:visible').filter({ hasText: /Imogen|Read by/ }).first(); if (!(await k.count())) return `no such key: ${await s.page.evaluate(() => [...document.querySelectorAll('button')].filter((b) => b.offsetWidth).map((b) => b.innerText).join(', ').slice(0, 200))}`; await k.click(); await sleep(1200); return `${await at(s.page)} panel: ${await s.page.evaluate(() => document.querySelector('dialog[open]')?.innerText.replace(/\s+/g, ' ').slice(0, 120))}`; });
+    for (const n of [0, 1]) await s.step(`Presses Hear, number ${n + 1}`, async () => { const k = s.page.locator('dialog[open] button:visible').filter({ hasText: /^Hear/ }).nth(n); if (!(await k.count())) return `no Hear: ${await s.page.evaluate(() => [...document.querySelectorAll('dialog[open] button')].map((b) => b.innerText || b.ariaLabel).join(', ').slice(0, 200))}`; await k.click(); await sleep(1500); return `${await at(s.page)} ${JSON.stringify(await s.page.evaluate(() => window.__talking()))}`; });
+    await s.step('Closes the panel', async () => { await s.page.keyboard.press('Escape'); await sleep(1500); return `${await at(s.page)} ${JSON.stringify(await s.page.evaluate(() => window.__talking()))}`; });
+    s.end('look', 'one voice at a time');
+  }),
+  () => story('the-name-she-gave-it', { who: 'Bea names her reel "Boring thing for Dad", and sends it to Dad', out, url: here.url, device: PHONE, film: false }, async (s) => {
+    await s.step('Makes one', async () => { await s.page.goto(here.url); await ask(s.page, 'My first morning at the cafe'); await s.page.waitForURL(/\/r\//, { timeout: 12000 }); await sleep(16000); s.link = s.page.url().split('#')[0]; return s.page.title(); });
+    await s.step('Names it', async () => { await s.page.goto(`${here.url}/yours`); await sleep(900); await s.page.locator('button:visible').filter({ hasText: /Rename/ }).first().click(); await sleep(400); await s.page.locator('main input:visible').first().fill('Boring thing for Dad'); await s.page.keyboard.press('Enter'); await sleep(900); return s.page.evaluate(() => document.querySelector('main').innerText.replace(/\s+/g, ' ').slice(0, 90)); });
+    await s.step('Her own page of it now', async () => { await s.page.goto(s.link); await sleep(1500); return s.page.evaluate(() => `${document.title} | ${/Boring/.test(document.documentElement.outerHTML)}`); });
+    await s.step('Dad opens the link', async () => { const dad = await (await (await browserOf()).newContext({ ...PHONE })).newPage(); await dad.goto(s.link); await sleep(1500); const page = await (await fetch(s.link)).text(), play = await (await fetch(`${s.link}/play.json`)).text(); return `${await dad.title()} | the name anywhere in what he is sent: ${/Boring/.test(page + play + await dad.content())}`; });
+    s.end('look', 'whether Dad sees it');
+  })
+);
+await finish(out); await here.stop(); process.exit(0);
