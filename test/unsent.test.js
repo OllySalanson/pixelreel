@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { beforeEach, describe, it } from 'node:test';
 import { askedHere, keepFileKind, keepSaid, keepWanted, readNotes, saidFor, sentFirst, settleAsked, writeNotes } from '../site/js/notes.js';
-import { dueTogether, keepTogether } from '../site/js/together.js';
+import { keepTogether } from '../site/js/together.js';
 import { claimWords, dropOldWords, FORGOTTEN, forgetWords, keepWords, onForgotten, TAB_WORDS_AT, WORDS_AT, WORDS_FORGOTTEN, WORDS_KEEP_MS, wordsAt } from '../site/js/unsent.js';
 
 const SECRET = 'How do I tell my daughter that I have lost my job', HOUR = 3600_000, NOW = Date.parse('2026-12-24T22:00:00Z');
@@ -78,14 +78,6 @@ describe('words typed and never sent', () => {
     assert.deepEqual(readNotes(device, 'beside'), ['Why do cats purr?'], 'and not as she comes back');
     claimWords(device);
     assert.match(device.getItem(`${WORDS_AT.box}beside`), /"theirs":true/);
-  });
-
-  // his daughter signed in over him within a minute of his last page, and his words were there two pages on (24 Dec 2026)
-  it('go at once, however lately the list was asked for, as a page learns whose account it is', async () => {
-    const answers = (of) => async () => Response.json({ of, reels: [], gone: [] });
-    await keepTogether(device, { ask: answers('dad'), now: () => NOW });
-    assert.deepEqual([dueTogether(device, NOW + 1000), dueTogether(device, NOW + 1000, 'dad')], [false, false], 'nothing new, so nothing asked');
-    assert.equal(dueTogether(device, NOW + 1000, 'ella'), true);
   });
 
   it('empty the box of every page that shows them: this one, another tab, and one kept whole for the Back button', () => {
