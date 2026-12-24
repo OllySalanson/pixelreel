@@ -200,8 +200,12 @@ function withoutMenus(lines) {
   return kept;
 }
 
-/** The most letters of a cell of a table that is one, and not what a page is laid out in, as old pages are. */
-const CELL_MOST = 500;
+/** The most letters of a cell of a table that is one, and not what a page or a letter is laid out in, as old pages are, and some letters; and its most lines, where one is a paragraph. */
+const CELL_MOST = 500, CELL_LINES = 3, PARAGRAPH = 100;
+const laidOut = (lines) => lines.reduce((sum, line) => sum + line.length, 0) > CELL_MOST || (lines.length > CELL_LINES && lines.some((line) => line.length > PARAGRAPH));
+/** A row of a table as one line, its cells (the lines of each) between bars; or null where it is only what something is laid out in, whose lines stay as they are. */
+export const rowOf = (cells) => (cells.length < 2 || cells.some(laidOut) ? null
+  : tidy(cells.map((lines) => lines.map((line) => line.replace(/^- /, '')).join('; ').replace(/([.,:;!?]); /g, '$1 ')).join(' | ')));
 
 /**
  * A reader of a page, told its elements as they open and close and the words between them, in the order they stand
@@ -235,9 +239,10 @@ export function pageReader() {
    */
   const asRow = ({ cells }) => {
     const said = cells.map(({ at }, i) => lines.slice(at, cells[i + 1]?.at)), all = said.flat();
-    if (cells.length < 2 || !all.length || all.some((line) => line.row || line.text.startsWith('# ')) || said.some((cell) => cell.reduce((sum, line) => sum + line.text.length, 0) > CELL_MOST)) return;
+    const text = all.length && !all.some((line) => line.row || line.text.startsWith('# ')) ? rowOf(said.map((cell) => cell.map((line) => line.text))) : null;
+    if (text === null) return;
     lines.length = cells[0].at;
-    lines.push({ text: tidy(said.map((cell) => cell.map((line) => line.text.replace(/^- /, '')).join('; ').replace(/([.,:;!?]); /g, '$1 ')).join(' | ')), main: main > 0, link: all.every((line) => line.link), row: true });
+    lines.push({ text, main: main > 0, link: all.every((line) => line.link), row: true });
   };
   return {
     open(name, attribs) {
