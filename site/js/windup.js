@@ -113,14 +113,15 @@ export function filmOf(g, { reel, durations, blank, sharp = () => 2, images = {}
 export function windUpThen(bow, { player, show, home, winds }) {
   const blank = (width, height) => Object.assign(document.createElement('canvas'), { width, height });
   const picture = filmOf(player.g, { reel: show.reel, durations: show.durations, blank, sharp: () => player.canvas.width / W });
-  let first = 0;   // how long it takes, this time
+  let first = 0, here = false;   // how long it takes, this time, and whether Reelie was on for it
   return {
     ...bow,
     get lasts() { return first + bow.lasts; },
     draw(t, px, still) {
-      if (t === 0 || still) first = !still && winds() ? WINDUP_S : 0;
-      const winding = t < first && winds();
-      bow.draw(winding ? 0 : Math.max(0, t - first), px, still, { empty: winding, here: first > 0 });
+      if (t === 0 || still) { first = !still && winds() ? WINDUP_S : 0; here = first > 0; }
+      else if (t < first && !winds()) first = 0;   // somebody was pressed, or its page has begun to say who to ring: they are on as soon as if there had been no film
+      const winding = t < first;
+      bow.draw(winding ? 0 : t - first, px, still, { empty: winding, here });
       if (winding) paintWindUp(px, { t, n: show.reel.scenes.length, picture, home, floor: home.foot - 2 });
     }
   };

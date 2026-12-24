@@ -114,7 +114,11 @@ describe('at the end of its page', () => {
     last.draw(0, px, false);
     may = false;
     last.draw(1, px, false);
-    assert.ok(!drawn[1].empty);
+    assert.deepEqual(drawn[1], { t: 1, still: false, empty: false, here: true }, 'everybody is on as soon as they would have been');
+    may = true;
+    last.draw(1.1, px, false);
+    assert.equal(drawn[2].t, 1.1, 'and it does not begin again');
+    assert.equal(last.lasts, BOW_LASTS);
   });
 });
 
