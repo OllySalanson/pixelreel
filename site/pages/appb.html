@@ -1,0 +1,53 @@
+<!--
+title: Add Pixel Reel to your phone
+description: Add Pixel Reel to your phone's home screen. It opens like any other app, with no app shop to visit, and it is free.
+-->
+<link rel="stylesheet" href="/site/css/pocket.css">
+<section class="section drill" aria-labelledby="pocket-title">
+  <div class="wrap duo">
+    <div class="head">
+      <div>
+      <h1 id="pocket-title">Try it on our phone first.</h1>
+      <p class="lead">Four presses put Pixel Reel on your home screen. Have a go on this one. You can't break it.</p>
+      <div class="which-fone"><button class="btn btn-paper btn-small" type="button" value="iphone">iPhone</button><button class="btn btn-paper btn-small" type="button" value="android">Android</button></div>
+      <ol class="does" data-kind="iphone">
+        <li><span>Press the three lines {{lines}} beside the address</span></li>
+        <li><span>Press Share</span></li>
+        <li><span>Press Add to Home Screen</span></li>
+        <li><span>Press Add</span></li>
+        <li><span>There it is. Now do the same on yours.</span></li>
+      </ol>
+      <ol class="does" data-kind="android" hidden>
+        <li><span>Press the three dots {{dotsdown}} beside the address</span></li>
+        <li><span>Press Install and create shortcut</span></li>
+        <li><span>Press Install</span></li>
+        <li><span>There it is. Now do the same on yours.</span></li>
+      </ol>
+      </div>
+    </div>
+    <figure class="fone" data-kind="iphone" data-step="1" aria-label="A phone to practise on">
+      <div class="fone-screen">
+        <div class="fone-top"><span class="fone-clock">10:41</span><span class="fone-power"></span></div>
+        <div class="web" data-at="1 2 3 4">{{sprite:reelie:4}}<strong>Ask anything. Watch the answer.</strong><i></i><i></i></div>
+        <div class="bar" data-at="1 2 3 4"><button class="tap right" type="button" data-at="1" aria-label="Page menu">{{lines}}</button><span class="addr">pixelreel.pro</span></div>
+        <div class="pop" data-at="2"><button class="tap right" type="button">Share {{sprite:share:2}}</button><span>Bookmarks</span><span>Find on page</span><span>Bigger letters</span></div>
+        <div class="pop" data-at="3"><span>Copy</span><span>Add to Favourites</span><span>Markup</span><button class="tap right" type="button">Add to Home Screen {{sprite:addhome:2}}</button><span>Print</span></div>
+        <div class="pop" data-at="4"><h3>Pixel Reel<button class="tap right" type="button">Add</button></h3><span>pixelreel.pro</span></div>
+        <ul class="home " data-at="5">{{homescreen}}</ul>
+      </div>
+    </figure>
+    <figure class="fone" data-kind="android" data-step="1" aria-label="A phone to practise on" hidden>
+      <div class="fone-screen">
+        <div class="fone-top"><span class="fone-clock">10:41</span><span class="fone-power"></span></div>
+        <div class="bar up" data-at="1 2 3"><span class="addr">pixelreel.pro</span><button class="tap right" type="button" data-at="1" aria-label="More">{{dotsdown}}</button></div>
+        <div class="web" data-at="1 2 3">{{sprite:reelie:4}}<strong>Ask anything. Watch the answer.</strong><i></i><i></i></div>
+        <div class="pop up" data-at="2"><span>New tab</span><span>Bookmarks</span><button class="tap right" type="button">Install and create shortcut</button><span>Settings</span></div>
+        <div class="pop" data-at="3"><h3>Pixel Reel<button class="tap right" type="button">Install</button></h3><span>pixelreel.pro</span></div>
+        <ul class="home" data-at="4">{{homescreen}}</ul>
+      </div>
+    </figure>
+    <div class="after"><div class="row"><a class="btn btn-gold btn-big" href="#how" data-install>Add Pixel Reel to your phone</a></div><p class="said" role="status" data-install-says></p>
+      <div class="aim">{{scan}}<p>On a computer? Point your phone's camera at this.</p></div></div>
+  </div>
+</section>
+<script type="module" src="/site/js/pocket.js"></script>
