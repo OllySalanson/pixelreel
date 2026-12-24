@@ -356,7 +356,7 @@ describe('the site\'s own pictures', () => {
     assert.ok(here.given.reelie && here.said, 'on the hill, and saying hello');
     assert.deepEqual([away.given, away.said], [{}, 0], 'nobody there, to press or to say anything');
     const scenery = readFileSync(new URL('../site/js/scenery.js', import.meta.url), 'utf8');
-    assert.match(scenery, /atTheLetter = \(\) => Boolean\(document\.getElementById\('munch'\)\?\.getClientRects\(\)\.length\);/, 'only where the letter is to be seen: signed in, or on a phone before it is asked for, he is on the hills');
+    assert.match(scenery, /letter = document\.getElementById\('munch'\), atTheLetter = \(\) => Boolean\(letter\?\.getClientRects\(\)\.length\);/, 'only where the letter is to be seen: signed in, there is none, and Reelie has the hill');
   });
 
   it('has Reelie\'s bubble over its head only where it stands clear under the words, and beside it where it would not', () => {
