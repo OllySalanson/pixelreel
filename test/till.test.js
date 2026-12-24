@@ -1151,7 +1151,7 @@ describe('the till\'s words', () => {
     const { title, days, lines } = payingSays(plan, null, when);
     assert.equal(title, '3 new reels a month');
     assert.deepEqual(days, [{ on: 'Today', price: '£1', gets: '3 new reels' }, { on: '28 February', price: '£1', gets: '3 more' }], 'a leaf off the calendar for each of the first two');
-    assert.match(lines.join(' '), /^It is £1 a month until you do, and you keep the month you paid for\. Unused reels do not carry over\. Changed your mind\? Email us by 14\u00a0February and you get your £1 back\.$/, 'said after, with the day "Stop any time, in one press." (plansHtml)');
+    assert.match(lines.join(' '), /^It is £1 a month until you do, and you keep the month you paid for\. Unused reels do not carry over\. Changed your mind\? Email us by 14\u00a0February and you get your £1 back\.$/, 'said after, with the day "Stop any time in your account." (plansHtml)');
     // somebody who pays already: a new month from today, with what is left of theirs taken off, from the card they pay with
     const moving = payingSays({ name: 'Big', reels: 20, price: '£2' }, { price: '£1', reels: 3, state: 'on' }, when);
     assert.equal(moving.title, 'From 3 to 20 reels a month');
@@ -1200,7 +1200,7 @@ describe('the pages, with the till off and on', () => {
     // the numbers, the prices and the keys, and nothing about us: the money back, Stripe and who sells are said on the step before Pay, and in the terms (24 Dec 2026)
     const [pick, step] = html.split('id="plans-pick"')[1].split('id="till-pay"');
     assert.doesNotMatch(pick, /14 days|Stripe|who you buy|\bfilms?\b|<svg|<img/i);
-    assert.match(step, /Stop any time, in one press, in your account\./);
+    assert.match(step, /Stop any time in your account\./);
     assert.match(payingSays(on.till.plans[0]).lines.join(' '), /Changed your mind\? Email us by .+ and you get your £1\sback\./);
     assert.doesNotMatch(step, /Stripe|whole card/, 'nor of the card there: the page after it is Stripe\'s own, and says so');
     assert.doesNotMatch(html, /\{\{|undefined/);

@@ -101,7 +101,7 @@ export const OWN_FACTS = ['Your own name and logo at the end of your reels.', 'W
 /**
  * What a press of Pay for `plan` will do, before it is pressed: `pay` is what they pay already, if anything. What they get
  * (`title`), what is taken on each of the first two days (`days`, { on, price, gets }, and `was`, what would have been), the rest a line each (`lines`), read
- * straight after "Stop any time, in one press, in your account." `seller` is the address to write to for the money back: 25 of 40 made-up customers asked
+ * straight after "Stop any time in your account." `seller` is the address to write to for the money back: 25 of 40 made-up customers asked
  * where they would stop, and 15 what address "Email us" was (24 Dec 2026).
  * `today` is the sum taken today from somebody moving up, once it is known (Till.sum).
  */
