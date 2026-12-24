@@ -122,6 +122,10 @@ describe('what someone gives the page', () => {
     assert.equal(copied6('<p>All 106 of us saw 10<sup class="x">6</sup> stars, 10<sup><span>\u22123</span></sup> m across.</p>', 'All 106 of us saw 106 stars, 10\u22123 m across.'), 'All 106 of us saw 10\u2076 stars, 10\u207b\u00b3 m across.');
     assert.equal(copied6('<p>It is 25&nbsp;m<sup>2</sup> &amp; more</p>', 'It is 25\u00a0m2 & more'), 'It is 25\u00a0m\u00b2 & more');
     assert.equal(copied6('<span>Solve x</span><span style="font-size:0.6em;vertical-align: super">2</span><span> = 9</span>', 'Solve x2 = 9'), 'Solve x\u00b2 = 9', 'as Google Docs marks one');
+    // as Chrome copies a page: a new paragraph is only a tag there, and every tag holds its whole style
+    const style = ` style="${'font-family: serif; orphans: 2; '.repeat(30)}"`;
+    assert.equal(copied6(`<p${style}>Seen from the sky.</p><p${style}>The 4<sup${style}>th</sup> of May, 25&nbsp;m<sup${style}>2</sup><span${style}> of it, y</span><sup>3</sup></p>`, 'Seen from the sky.\n\nThe 4th of May, 25\u00a0m2 of it, y3'), 'Seen from the sky.\n\nThe 4th of May, 25\u00a0m\u00b2 of it, y\u00b3');
+    assert.equal(copied6('<table><tr><td>Area</td><td>9 m<sup>2</sup></td></tr></table>', 'Area\t9 m2'), 'Area\t9 m\u00b2');
     assert.equal(copied6('<sup>2</sup>H is heavy', '2H is heavy'), '\u00b2H is heavy');
     for (const [html, plain] of [['The 4<sup>th</sup> of May', 'The 4th of May'], ['<p>Saw 10<sup>6</sup></p>', 'Something else, 106'], ['It is <sup>', 'It is'], ['', 'In 106 days'], [`x<sup>${'9'.repeat(500)}`, 'x9']]) assert.equal(copied6(html, plain), plain, html.slice(0, 40));
     const from = process.cpuUsage();
