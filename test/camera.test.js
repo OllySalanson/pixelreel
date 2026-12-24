@@ -17,14 +17,14 @@ function tracked(scale = 1) {
     save() { was.push(m); }, restore() { m = was.pop(); },
     translate(x, y) { m = { ...m, e: m.e + x * m.a, f: m.f + y * m.a }; }, scale(k) { m = { ...m, a: m.a * k }; },
     getTransform: () => ({ a: m.a, b: 0, c: 0, d: m.a, e: m.e, f: m.f }),
-    fillRect(x, y, w, h) { g.boxes.push(box(x, y, w, h, { c: g.fillStyle })); },
+    fillRect(x, y, w, h) { g.boxes.push(box(x, y, w, h, { c: g.fillStyle, spreads: g.spreads === true })); },
     fillText(str, x, y) { const w = g.measureText(str).width; g.names.push(box(g.textAlign === 'center' ? x - w / 2 : x, y, w, parseFloat(g.font), { str })); }
   });
 }
 const people = [{ id: 'mum', is: 'woman', spot: 'left', label: 'Mum' }, { id: 'bus', is: 'bus', spot: 'right', label: 'The bus' }];
 const stage = (things, moves = [{ do: 'mark', on: things[0].id, with: 'tick', at: 1 }], place = 'street') => ({ type: 'stage', place, things, moves });
 const reel = (pictures, transition) => reelFromData({ format: 'pixelreel/1', title: 'A reel', ...(transition ? { transition } : {}), scenes: pictures.map((picture, i) => ({ title: `S${i}`, say: 'Mum waits here for the bus to come, and then she gets on it.', caption: 'Mum waits.', picture })) });
-const drawn = (scene, t, { still = false, scale } = {}) => { const g = tracked(scale); scene.draw(t, Object.assign(createKit(g, {}), { still })); return g; };
+const drawn = (scene, t, { still = false, scale } = {}) => { const g = tracked(scale); scene.draw(t, Object.assign(createKit(g, {}), { still, around(draw) { g.spreads = true; draw(); g.spreads = false; } })); return g; };
 /** How many times as big the names in a scene are drawn. */
 const closeness = (g) => g.names[0].k;
 
@@ -84,7 +84,8 @@ describe('a stage in a reel', () => {
         const g = drawn(scene, t), close = g.boxes.filter((one) => one.k > 1), what = `${moves.map((m) => m.do)} at ${t.toFixed(2)}`;
         looked += close.length;
         for (const one of g.names) assert.ok(one.x0 >= 0 && one.x1 <= W && one.y0 >= 0 && one.y1 <= H, `${what}: "${one.str}" ${JSON.stringify(one)}`);
-        for (const one of close) assert.ok(one.x0 >= 0 && one.x1 <= W && one.y0 >= 0 && (one.y1 <= H + 1 || one.c.startsWith('rgba')), `${what}: ${JSON.stringify(one)}`);   // only light may fall on the floor under it
+        // light may go over the edge, as a glow's does where its thing stands beside it
+        for (const one of close) assert.ok(one.spreads || (one.x0 >= 0 && one.x1 <= W && one.y0 >= 0 && one.y1 <= H), `${what}: ${JSON.stringify(one)}`);
       }
     }
     assert.ok(looked > 10000, `${looked} boxes looked at`);
