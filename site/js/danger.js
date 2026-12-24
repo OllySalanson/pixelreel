@@ -290,10 +290,19 @@ export function dangerIn(words) {
   const spoken = words.replace(/([a-z])['\u2019]s(?![a-z])/gi, '$1 is');   // "the car's on fire" is the car, on fire, and tidied makes "cars" of it
   return heard(words) ?? (spoken === words ? null : heard(spoken));
 }
+/**
+ * Somebody not known who keeps coming near, however it is told: whoever it is, that they are near, and that it goes on, in any order. "White van keeps going round the block and
+ * slowing down by me" and "the same man is coming up the stairs after me" name nobody following anybody (24 Dec 2026).
+ */
+const NOT_KNOWN = has('(?:man|men|bloke|blokes|guy|guys|lad|lads|fella|fellas|bloke|geezer|weirdo|creep|creepy|stranger|someone|somebody|taxi|car|van|transit|motorbike|moped|truck|corsa|bmw|audi|golf|he|hes|theyre|they)|ex|footsteps|steps');
+const NEARER = has('(?:behind|alongside|beside|next to|after|near(?:er)? (?:to )?|closer to|up (?:next )?to|past|by|circling|approaching) (?:me|us|her|him)|(?:getting|coming|gets) (?:closer|nearer)|slow(?:s|ing|ed)? down|round (?:and round )?the (?:block|roundabout)|(?:walking|going|walks|goes) (?:the )?same way|(?:crosses|stops|turns|stop) when (?:i|we|she|he)|when i (?:stop|cross|turn)|got (?:off|on) (?:at )?(?:the|my|this) (?:same|one|bus|stop|train)|walk(?:ing)? (?:where|were) (?:i|we)|wont leave (?:me|us|her|him) alone|(?:says?|saying|said|telling me to|told me to) get in|pull(?:s|ed|ing)? up|crawling|parked up|round the block|filming me|looking for me|waiting (?:outside|by|for me|there|at)|sat (?:in his car|outside)|get near|stood (?:at|outside)');
+const GOES_ON = has('keeps?|kept|still|again|agen|twice|since|for (?:\\d+|five|ten|two|three|ages|hours)(?: [a-z]+)?|every (?:time|turn|road|street)|all the way|same|wont (?:stop|leave|go)|(?:three|two|3|2) (?:turns|turnings|stops)|now|right behind|close behind|when i (?:stop|cross|turn)|he knows|after me|gonna|scared|help|please|pls|plz|quick');
+const EVERYDAY_NEAR = has('(?:sits?|sitting|sat) (?:next to|beside|near|behind) (?:me|us)|park(?:s|ing)?|parked (?:next|behind|across|outside|in front)|driving test|instructor|learner|(?:full )?beams?|(?:head)?lights?|indicat(?:e|es|ing|or)|beep(?:s|ed|ing)?|horn|brake lights?|motorway|traffic|race|racing|marathon|parkrun|overtak(?:e|es|ing|en)|desk|class|lesson|gym|dance|choir|queue|concert|cinema|football|match|training|team|my (?:taxi|uber|lift|cab|dad|mum|husband|wife|boyfriend|girlfriend|partner) (?:is|was|just|keeps)|(?:called|named) after|look(?:s|ing)? after|after (?:me|us|him|her) (?:in|on) the (?:list|queue|line)|how (?:do|does|can|much|long)|why (?:do|does|is)|snore|snores|snoring|leaf|leaves blower|bin (?:lorry|men)|ice cream|parcel|delivery|dog walker|running club|bus driver|lodger|toy');
+const comesNear = (said) => NOT_KNOWN.test(said) && NEARER.test(said) && GOES_ON.test(said) && !EVERYDAY_NEAR.test(said) && !CRIME.at(-1).not.some((one) => one.test(said));
 /** What somebody who is being followed types with one hand: "i fink im bein folowd". */
-const MISSPELT = / ((f(?:ol{1,2}[ow]{1,3}|olo))(ed|d|ing|in|s)?|(driv|walk|com|go|look|star|stand|watch|wach|sit|circl)(?:e?in|e?ing)|(sum1|sumone|some1|somone|sumbody)|(pers[aeiu]n)|(r)|bein)(?= )/g;
+const MISSPELT = / ((f(?:ol{1,2}[ow]{1,3}|olo))(ed|d|ing|in|s)?|(driv|walk|com|cumm?|go|look|star|stand|watch|wach|sit|circl|pull|slow|wait|film|turn|crawl)(?:e?in|e?ing)|(sum1|sumone|some1|somone|sumbody)|(pers[aeiu]n)|(r)|bein)(?= )/g;
 function heard(words) {
-  const said = tidied(words).replace(MISSPELT, (all, kind, follow, how, ing, someone, person, are) => ` ${follow ? `follow${{ d: 'ed', in: 'ing' }[how] ?? how ?? ''}` : ing ? `${ing === 'wach' ? 'watch' : ing}ing` : someone ? 'someone' : person ? 'person' : are ? 'are' : 'being'}`).replace(/ on (?:fier|fir|firee|fyre)(?= )/g, ' on fire').replace(IDIOM, ' ').replace(/ jacket (?=potato|spud)/g, ' ').replace(/ smel(?= )/g, ' smell').replace(/ gass(?= )/g, ' gas').replace(/ +/g, ' ');
+  const said = tidied(words).replace(MISSPELT, (all, kind, follow, how, ing, someone, person, are) => ` ${follow ? `follow${{ d: 'ed', in: 'ing' }[how] ?? how ?? ''}` : ing ? `${/^cum/.test(ing) ? 'com' : ing === 'wach' ? 'watch' : ing}ing` : someone ? 'someone' : person ? 'person' : are ? 'are' : 'being'}`).replace(/ on (?:fier|fir|firee|fyre)(?= )/g, ' on fire').replace(IDIOM, ' ').replace(/ jacket (?=potato|spud)/g, ' ').replace(/ smel(?= )/g, ' smell').replace(/ gass(?= )/g, ' gas').replace(/ +/g, ' ');
   if (isTold(said) || NOT_REAL.test(said) || (OVER.test(said) && !STILL.test(said))) return null;
   // a question of anybody's, and nothing of this one: "how do house fires start", "what does a gas leak smell like"
   const general = isGeneral(said) && !OURS.test(said) && !WHAT_NOW.test(said);
@@ -315,7 +324,7 @@ function heard(words) {
   if (found(LANE, said, general)) return 'lane';
   // water in it, or round it, is no crash: nobody there should be told to stay put with the hazard lights on
   if (!NO_CRASH.test(said) && found(CRASH, said, general)) return SINKING.test(said) || has('flood water|floodwater|flood|floods').test(said) ? 'trapped' : 'crash';
-  if ((FORCED.test(said) || !NO_CRIME.test(said)) && found(CRIME, said, general)) return 'crime';
+  if ((FORCED.test(said) || !NO_CRIME.test(said)) && (found(CRIME, said, general) || (!general && comesNear(said)))) return 'crime';
   return found(TRAPPED, said, general) ? 'trapped' : null;
 }
 
