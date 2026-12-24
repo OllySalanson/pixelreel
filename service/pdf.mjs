@@ -10,7 +10,7 @@
 // A PDF is a stranger's file: it is read in a thread of its own (pdf-worker.mjs), with a limit on its time and its
 // memory, and nothing it names is fetched or run. Nothing of it is kept, and the log says only why one was not read.
 import { Worker } from 'node:worker_threads';
-import { LOOKED_AT, loweredAfter, raisedAfter } from '../site/js/pagewords.js';
+import { fractions, LOOKED_AT, loweredAfter, raisedAfter } from '../site/js/pagewords.js';
 
 /** The longest reading one may take, in ms: the visitor is waiting for a first scene (FIRST_SCENE_MS in writer.mjs). */
 export const PDF_MS = 5_000;
@@ -96,7 +96,7 @@ export function pageLines({ items, width }) {
       end = item.x + item.wide;
     }
     if (last && row.y - last.y > Math.max(row.high, last.high) * 1.9) lines.push('');   // a gap down the page is a new paragraph
-    lines.push(line.trimEnd());
+    lines.push(fractions(line.trimEnd()));
     last = row;
   }
   const turned = items.filter((item) => !item.level).map((item) => item.text.trim());
