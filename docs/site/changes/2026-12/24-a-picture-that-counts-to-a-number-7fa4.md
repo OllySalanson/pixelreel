@@ -7,3 +7,4 @@
   said and leave the picture as it was. It is told now.
 - **A picture's moves still come as their words are said, where the words were changed.** A lorry that came on "Monday" came at a moment of its own once
   the line said "Friday".
+- **The names over a chat, and the labels of a run of tosses,** follow a changed line too.

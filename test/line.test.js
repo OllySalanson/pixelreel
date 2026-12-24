@@ -14,7 +14,8 @@ import { Reels } from '../service/reels.mjs';
 import { Saved } from '../service/saved.mjs';
 import { createService } from '../service/server.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { leftBehind, shownOn, swapped, swapsIn, tidyLine, withLine } from '../src/line.js';
+import { leftBehind, reworded, shownOn, swapped, swapsIn, tidyLine, withLine } from '../src/line.js';
+import { PICTURES } from '../src/pictures.js';
 import { spokenAt } from '../src/said.js';
 import { onPage } from './small-page.js';
 
@@ -63,6 +64,19 @@ describe('the words that changed', () => {
       ['Wait, and the fine is £70.', 'Wait, and the fine is still £70.', { to: 70, before: '£' }, { to: 70, before: '£' }],
       ['Wait, and the fine is 70 pounds.', 'Wait, and the fine is nothing pounds.', { to: 70, after: ' pounds' }, null]   // no number to count to: none is shown
     ]) assert.deepEqual(counts(say, now, was), is, now);
+  });
+
+  // the names over a chat and the labels of a run of tosses kept the old ones (24 Dec 2026)
+  it('are changed in every part of every picture that is words, and in no name of a place or of a thing', () => {
+    const words = { 'text': 'Monday', 'text?': 'Monday', 'list': ['Monday'], 'list?': ['Monday'], 'cells': [['Monday', '9:05']], 'heads?': ['Monday', 'Time'], 'item': { icon: 'tick', label: 'Monday' }, 'items': [{ icon: 'tick', label: 'Monday' }], 'messages': [{ from: 'Monday', text: 'Monday' }], 'marks?': [{ text: 'Monday', x: 1, y: 1 }], 'ways': [{ go: 'over', label: 'Monday' }] };
+    for (const [type, { fields }] of Object.entries(PICTURES)) for (const [key, kind] of Object.entries(fields)) {
+      if (type === 'stage' || ['between', 'beat'].includes(key) || !Object.hasOwn(words, kind)) continue;   // the last two are names of drawings
+      const was = { type, [key]: words[kind] }, now = JSON.stringify(reworded(was, (each) => swapped(each, swapsIn(MONDAY, TUESDAY))));
+      assert.ok(now.includes('Tuesday') && !now.includes('Monday'), `${type}.${key} says ${now}`);
+    }
+    const stage = { type: 'stage', place: 'Monday', things: [{ id: 'Monday', is: 'letter' }], moves: [{ do: 'send', what: 'letter', from: 'Monday', to: 'Monday' }] };
+    const ways = { type: 'ways', ways: [{ go: 'over', on: 'train' }], between: 'heart', beat: 'drum' };
+    for (const one of [stage, ways]) assert.deepEqual(reworded(one, () => 'Tuesday'), one, 'names that are for the player alone');
   });
 
   it('are changed in the words a move of the picture waits for, so that it still comes as they are said', () => {

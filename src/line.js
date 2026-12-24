@@ -6,7 +6,7 @@
 import { countSays } from './stage.js';
 
 /** The fields of a picture whose words are seen on it (src/pictures.js, src/stage.js): the rest name things, spots and moves. */
-const SEEN = ['label', 'text', 'sub', 'heading', 'title', 'items', 'lines', 'columns'];
+const SEEN = ['label', 'text', 'sub', 'heading', 'title', 'items', 'lines', 'columns', 'labels'];
 
 /**
  * A move that counts up to a number (`to`), with what it shows ("£70") as `change` gives it back: the number is no words of the picture's, so
@@ -34,7 +34,9 @@ export function reworded(at, change, seen = false) {
   for (const [key, value] of Object.entries(at)) {
     const cells = key === 'rows' && at.type === 'table';
     if (key === 'label' && typeof value === 'string' && at.id && change(value) === null) continue;
-    out[key] = reworded(value, change, SEEN.includes(key) || cells);
+    // whoever sends a chat's message is named over it; a move's `from` is a thing's own name, for the player alone
+    const sender = key === 'from' && typeof at.text === 'string' && !at.do;
+    out[key] = reworded(value, change, SEEN.includes(key) || cells || sender);
     if (key === 'moves' && value.length && !out[key].length) out[key] = value;   // a picture where nothing happens will not play
   }
   return out;
