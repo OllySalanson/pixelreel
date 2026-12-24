@@ -54,6 +54,18 @@ describe('a danger now', () => {
     assert.deepEqual([...TRY_ONE, ...TRY_MORE].filter(dangerIn), [], 'nor any of the things to try');
   });
 
+  it('hears that somebody is alight in every way people say it, and never where "on fire" is praise', () => {
+    // "My wife caught fire" had nothing said to it, and one of the ways a child says it had only Childline (24 Dec 2026)
+    for (const words of ['my son has caught fire', 'my wife caught fire', 'my nan is alight', 'my husband has just caught fire', 'my daughter went up in flames', 'my mum is in flames help',
+      'hes caught fire what do i do', 'Ive caught fire', 'my brother is alight in the garden', 'my dad\'s caught fire', 'someone has caught fire', 'a man is on fire outside', 'my mate set himself on fire',
+      'my friend has set herself alight', 'our nan has caught fire quick', 'my child is burning help', 'omg my wife is alight', 'my little girl is covered in flames', 'help hes burning alive', 'my partners shirt just ignited',
+      'someone threw petrol on him and lit it', 'my mate has lit himself up with deodorant and it wont go out', 'my kid is burning', 'fire on my sons coat', 'how do i put out a person', 'my daddy is burning and he is shouting', 'man on fire in the street outside tesco what do we do']) assert.equal(dangerIn(words), 'clothes', words);
+    for (const words of ['this girl is on fire lyrics', 'our team is on fire this season', 'my brother is on fire at fifa', 'my interest in chess caught fire', 'my face is burning after the sun', 'my son is burning up',
+      'why do people say he is on fire', 'what happens if you catch fire', 'how did my great grandad catch fire in the war', 'my wife\'s career caught fire', 'people caught fire at the festival in 1973 what happened',
+      'joan of arc was set alight', 'the match caught fire in the second half', 'my mum is alighting at leeds', 'im on fire bruce springsteen', 'why did the monk set himself on fire', 'the guy caught fire on bonfire night',
+      'my phone is burning a hole in my pocket', 'my shirt is flaming red', 'my jacket potato is burning', 'my dress has little flames on the sleeves', 'my teacher set my imagination alight', 'my dad put the bins out after the fire']) assert.equal(dangerIn(words), null, words);
+  });
+
   it('is missed about one time in five by lines it never saw, and stops hardly an ordinary question', () => {
     const missed = known.danger.filter((words) => !told(words)), unseen = held.danger.filter((words) => !told(words));
     assert.ok(missed.length <= known.danger.length * 0.07, `${missed.length} of ${known.danger.length}`);
