@@ -2,7 +2,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 const [out, port] = process.argv.slice(2), site = `http://localhost:${port}`, find = readFileSync(`${import.meta.dirname}/in-page.js`, 'utf8'), wait = (ms) => new Promise((done) => { setTimeout(done, ms); });
-const browser = await chromium.launch(), SIZES = { 390: [390, 844, 2], 1366: [1366, 650, 1], 320: [320, 640, 2], '390-big': [390, 844, 2, '3'], 820: [820, 1180, 1], '390-night': [390, 844, 2, null, 'night'], '1366-big': [1366, 650, 1, '3'] };
+const browser = await chromium.launch(), SIZES = { 390: [390, 844, 2], 1366: [1366, 650, 1], 320: [320, 640, 2], '390-big': [390, 844, 2, '3'], 820: [820, 1180, 1], '390-night': [390, 844, 2, null, 'night'], '1366-big': [1366, 650, 1, '3'], '390-big-night': [390, 844, 2, '3', 'night'], '1366-night': [1366, 650, 1, null, 'night'] };
 const draw = (way) => {
   const [one, two] = document.querySelectorAll('#till-days > li'), title = document.getElementById('till-title'), sure = document.getElementById('till-sure-says'), small = (li) => li.lastElementChild;
   const css = document.createElement('style'); css.textContent = 'html:not([data-paper=night]) .top .top-make{--bg:#fff!important;--fg:var(--ink)!important;--lip:var(--edge)!important}'; document.head.append(css);
@@ -22,6 +22,7 @@ let people = 0; await Promise.all(Array.from({ length: 5 }, async () => { for (l
     if (way === 'line') await page.evaluate(draw, way); await page.evaluate(() => { scrollTo(0, 0); document.activeElement.blur(); }); await wait(300);
     await page.screenshot({ path: `${dir}/page.png` }); writeFileSync(`${dir}/page.json`, JSON.stringify({ ...await page.evaluate(find), scale, from: 'moving' }, null, 1));
     console.log(`${way} ${size}: ${await page.evaluate(() => { const go = document.getElementById('till-go').getBoundingClientRect(); return `"${document.getElementById('till-go').innerText}" ${Math.round(go.top)} to ${Math.round(go.bottom)} of ${innerHeight}${document.documentElement.scrollWidth > innerWidth ? ' WIDER' : ''}, leaves: ${document.getElementById('till-days').innerText.replace(/\s+/g, ' ')}`; })}`);
+    { const bar = () => page.evaluate(() => getComputedStyle(document.querySelector('.top .top-make')).getPropertyValue('--bg').trim()); const there = await bar(); await page.click('#till-back'); await wait(300); console.log(`bar ${size}: ${there} on the step, ${await bar()} back at the plans`); }
   } catch (err) { console.log(`STUCK ${way} ${size}: ${err.message.split('\n')[0].slice(0, 160)}`); }
   await context.close();
 } }));
