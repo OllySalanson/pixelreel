@@ -71,6 +71,9 @@ describe('what comes out of Reelie, fed a letter', () => {
   it('gives way to the reel\'s own page where something else must be said first', () => {
     for (const play of [{ state: 'failed' }, { state: 'gone' }, { help: {} }, { cannot: 'x' }, { instead: 'x' }, { moment: 'debt' }]) assert.equal(ownPageFirst(play), true, JSON.stringify(play));
     for (const play of [null, { state: 'writing' }, { state: 'ready', moment: 'ordinary' }]) assert.equal(ownPageFirst(play), false, JSON.stringify(play));
+    const of = (...says) => ({ state: 'ready', reel: { title: 'Your letter', scenes: says.map((say) => ({ say })) } });
+    assert.equal(ownPageFirst(of('Your house has a gas leak.', 'Open the windows and ring the gas emergency line now.')), true, 'a danger now, though Claude has not said so yet');
+    assert.equal(ownPageFirst(of('Your gas bill is sixty pounds.', 'If you smell gas, ring the number on it.')), false, 'an ordinary bill is his to eat');
   });
 
   it('shows each scene that can be drawn, and what it says', () => {
@@ -226,7 +229,7 @@ describe('a letter of their own, fed to Reelie', () => {
 
   it('shows its first scenes once there is no sign of any in those, and gives way at once if the rest of it has', async () => {
     const drawn = { state: 'writing', unsaid: true, pictures: { mark: 'a', scenes: SCENES } };
-    const page = await onThePage({ plays: [drawn, { ...drawn, fineSoFar: true }, { ...drawn, fineSoFar: true, state: 'recording' }, { ...drawn, unsaid: undefined, state: 'recording', moment: 'baby' }] });
+    const page = await onThePage({ plays: [drawn, { ...drawn, fineSoFar: 2 }, { ...drawn, fineSoFar: 2, state: 'recording' }, { ...drawn, unsaid: undefined, state: 'recording', moment: 'baby' }] });
     try {
       await page.feed.hold(file());
       page.tell('boxsending', 1);
@@ -239,6 +242,22 @@ describe('a letter of their own, fed to Reelie', () => {
       assert.ok(!page.did.includes('to /r/r1'));
       await page.pass(ASK_MS * 2);
       assert.ok(page.did.includes('to /r/r1'));
+    } finally { page.back(); }
+  });
+
+  it('shows the first scenes that somebody has judged, and none after them until all of it is', async () => {
+    const scene = (title, caption) => ({ ...SCENES[0], title, caption }), all = [scene('Term ends', 'School ends on Friday.'), scene('Back again', 'Back on the 5th.'), scene('Coats', 'Take your coat home.'), scene('A note', 'Miss Cole believes you.')];
+    const so = (n, more = {}) => ({ state: 'writing', unsaid: true, fineSoFar: 3, pictures: { mark: `m${n}`, scenes: all.slice(0, n), drawings: {} }, ...more }), kept = { mark: 'm4' };
+    const page = await onThePage({ plays: [so(3), so(4), ...Array(6).fill({ ...so(4), pictures: kept }), ...Array(6).fill({ state: 'recording', pictures: kept })] }), seen = [];
+    try {
+      await page.feed.hold(file());
+      page.tell('boxsending', 1);
+      page.tell('boxbegun', { id: 'r1', watch: '/r/r1' });
+      const line = () => page.by('munch-own-answer')[1].textContent;
+      for (let n = 0; n < 7; n++) { await page.pass(n ? ASK_MS : EATS_MS + 200); seen.push(line()); }
+      assert.ok(seen.includes('Take your coat home.') && !seen.includes('Miss Cole believes you.'), seen.join(' | '));
+      for (let n = 0; n < 6; n++) await page.pass(ASK_MS);
+      assert.equal(line(), 'Miss Cole believes you.', 'and the rest once somebody has read the whole of it, sent before that and not again');
     } finally { page.back(); }
   });
 
