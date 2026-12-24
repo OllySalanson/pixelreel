@@ -130,6 +130,11 @@ the search engines (`SEARCH_ROBOTS`) read reels and keeps every other robot from
 posts it (X, LinkedIn, Facebook and the rest: `PREVIEW_ROBOTS` in `service/site.mjs`) are let in
 by name, listed or not, as X shows a bare address for a page its robot may not read.
 
+**What a search and a shared link show** is a page's title and description, so they say what this is in the word people use for it: a cartoon. In a test of our own (24 Dec 2026)
+95 searches in 96 for the site, the day after, had that word in them, and no title did. A public reel's title says it by itself (`watchTitle` in `service/site.mjs`), but
+not where the reel is serious (`SERIOUS`): on a pension letter it read as a joke. A title is at most 600 pixels wide in Arial at 20, where a search on a laptop cuts it
+short, and says "cartoon" the once (`test/site.test.js`).
+
 ## On a phone's home screen
 
 Pixel Reel can be added to a phone's home screen, where it opens on a screen of its own like
@@ -285,23 +290,25 @@ connector (ready-made pictures only) and recorded by Peter with `npm run voices`
 
 | Reel | Where |
 | --- | --- |
-| `pixel-reel` | "Start here", the first poster among the examples under a reel, and a picture on How it works. |
-| `site-how`, `site-how-here` | The pictures of How it works' three steps: `site-how-here` where the service makes reels itself (the first step is asking right here, not adding it to Claude), and the page's own words say the same (`howStepsHtml` in `service/site.mjs`). `site-how` is also "Make a pixel reel about this" on Add to Claude. |
-| `site-how-more` | The rest of How it works, after its steps: "Explain this page as a pixel reel" under its heading plays `site-how` or `site-how-here`, then this, one after the other in the theatre over the page (`howreels` in `service/site.mjs`). Change a part of that page, and change this reel to match. |
-| `site-peter` | Peter's hello on How it works ("Hear Peter say hello"). |
+| `pixel-reel` | "Start here", the first poster among the examples under a reel. |
+| `site-house` | How it works as a reel ("Explain this page as a pixel reel"): the same letter, down through the same rooms. Its places and most of its things are drawn by `npm run house-art`, from the page's own rooms. Change what a room says, and change its scene to match. |
+| `site-how` | "Make a pixel reel about this" on Add to Claude, and that page's pictures. |
+| `site-peter` | Peter's hello, among the voices in the recording room of How it works and beside the box. |
 | `site-phone` | "Make a pixel reel about this" on the phone page. |
-| `site-open` | The picture for "It is all open" on How it works, and the code typing out beside it. |
 | `voice-anna`, `voice-vera`, `voice-stuart`, `voice-charles`, `voice-paul` | Each narrator's hello, one line in their own voice, for "Hear Anna" and the rest ([Who reads](#who-reads)). |
 | `site-privacy`, `site-terms` | "Make a pixel reel about this" on the privacy and terms pages. A plain page gets the button by naming a reel in the comment at its top (`reel: site-privacy`). |
-| `gas-meter`, `pension-letter`, `volcano`, `cup-of-tea`, `offside-rule`, `blue-sky` | The examples. `pension-letter` is also the reel to watch first under the box on the home page (`FIRST_EXAMPLE` in `service/site.mjs`), and plays beside the letter in "Same letter, two ways" on How it works. |
+| `gas-meter`, `pension-letter`, `volcano`, `cup-of-tea`, `offside-rule`, `blue-sky` | The examples. `pension-letter` is also the reel to watch first under the box on the home page (`FIRST_EXAMPLE` in `service/site.mjs`), and is what comes out in the cinema on How it works, whose letter goes in at the top. |
 | `dracula-letter` | The letter beside the box on the home page, as a reel: Watch it, once Reelie has eaten it (`service/letter.mjs`). It says what that letter says and no more; its bridge is the picture from the letter's own film. |
-| `electric-wire`, `time-slows-down` | Hard questions, each with the one picture that answers it. They have a page of their own (`/watch/electric-wire`) and a poster among the examples on the other reels' pages, and none on the home page (`HARD` in `service/site.mjs`). |
+| `electric-wire`, `time-slows-down`, `the-big-bang`, `how-chatgpt-talks` | Hard questions, each with the one picture that answers it. They have a page of their own (`/watch/electric-wire`) and a poster among the examples on the other reels' pages, and none on the home page (`HARD` in `service/site.mjs`). |
 
 Change a reel's words and it needs recording again (`npm run voices <name>`); a test fails
 until it is. Change what a part of the page says, and change its reel to match. A picture's
 `start` and `every` are set to when Peter says the words, so check them after re-recording.
 
 ## Design log
+
+**It goes on in [changes/](changes/README.md), a file for each change.** Add nothing at the end of this page: two who both did clashed every time.
+`npm run changes -- new "<what changed>"` makes yours, and `npm run changes` makes the page of them all.
 
 ### Before (22 November 2026)
 
@@ -9060,6 +9067,18 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | --- |
 | ![Six pairs of pictures. Before: small shelves, a person and a milk bottle in a row; a tiny flamingo in a glow; a stomach, a gut and a yellow figure side by side; a person, a coil of cable and a table; a small Earth in a glow; a yellow figure and a shell. Now: a child reaching past a full trolley for milk at the far end of the shop; a flamingo cut away, one leg warm in its feathers and one cold in the water; a shirt lifted over a tummy with the food and air inside it; one red cable tied in a knot in a drawer; the Earth cut open with its glowing core and the lines of its pull; and somebody listening to a shell while a clock ticks and a cat sleeps](log/v438-six-drawn-answers.jpg) |
 
+- **Ten more are drawn**: twinkling stars, turning it off and on again, the holes in Swiss cheese, a stuck jar, a strong password, how bees make honey, the
+  hiccup, the touchscreen, what a candle flame burns, and why honey never goes off. The same test of our own, not a survey of visitors, gave every reading
+  of every pair to the drawn one, eight for each, both for telling the answer and for watching.
+- What those readings called weakest, or a check of the facts called wrong, was mended before they went in. The bacteria in the cheese have no mouths and nibble
+  nothing, since a child would think the holes were bitten out; what leaves drying honey is drops of water, where it had looked like steam from cooking; the hot road under the stars has lost a car that
+  had nothing to do with stars; the muscle behind a hiccup jerks a long way down, where it had hardly moved; and the piles under the locks say they are guesses;
+  and the grains that come in a jar of old honey are called sugar, where they had looked like something going bad.
+
+| One scene of each of the ten: before, then now |
+| --- |
+| ![Ten pairs of pictures. Before, in each: a few small things standing side by side, such as a gold figure, a hand and a phone. Now: a face looking up at a star whose light is bent by warm and cold air; somebody with a hand to their head behind a desk buried in paper, a key in the middle; two pink bacteria filling a bubble with gas; a spoon tapping a jar's bent lid while air slips in under it; a gloved hand holding a stolen 1234 that opens lock after lock; a bee cut away, nectar running from the flower to a stomach of its own; somebody cut away, the muscle under the lungs pulled down as the hic comes out; a finger on a screen that is cut open, the charge under it gathered up; one candle smoking and the other lit again by a match; and three germs pulling faces at sour honey](log/v438-ten-drawn-answers.jpg) |
+
 ### Version 439
 
 - **Nine more of the questions kept ready have drawn answers**: toothpaste and orange juice, noise-cancelling, printing money, shaken cola, tickling
@@ -9209,7 +9228,7 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
   there: "Something wrong, for you or somebody you know? Who to ring". It stands over the reel where Claude cannot tell, or is late.
 - **For whoever is sent it too**, and for reels made before today. They are told what the cartoon says, never what was typed: it may be about them.
 - **It is in no list.** Not the log, the counts, the day book, nor the questions kept for the next to ask. Each number, its hours and what it costs were
-  read today on its own page, Christmas hours too.
+  read today on its own page, Christmas hours too, and one that shuts early today says until when. Behind with the rent has Shelter and the council, not only food banks.
 - **Measured**: of 398 from somebody in trouble, who to ring stood open over 271, the calm line over 50 and the small one under 77. Of 248 ordinary ones, 9 had
   who to ring over them.
 

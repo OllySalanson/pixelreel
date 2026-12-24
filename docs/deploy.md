@@ -163,11 +163,18 @@ wrong:
    too says where Google Analytics' script has a part nobody here has looked at ([service.md](service.md#counting-visits)). The reels saved for questions people typed are never deleted by a deploy
    unless the change marks them faulty
    ([service.md](service.md#when-the-reel-maker-changes)).
-7. It visits the live site in Safari's engine as it was in iOS 15.4 and in 17.4, on GitHub's machine
+7. It visits the live site in Safari's engine as it was in iOS 15.4, 17.4 and 18.0, on GitHub's machine
    (`scripts/visit-older-iphones.sh`, run by `scripts/visit.mjs`; about 3 minutes, free): Play plays a
-   reel, and Make it can be pressed. An iPhone 6s or 7 can go no further than iOS 15, and from 12 to 23
-   December 2026 one pattern in a script, which Safari only learned in 16.4, kept the whole site from
-   starting there, with every test green.
+   reel, Make it can be pressed, the name in the bar is clear of what stands beside it, Stop them stops
+   an email's emails, and the box can be ticked on the way to a dearer plan. The last two are answered
+   by the visit itself, so nobody's emails or plan are touched. An iPhone 6s or 7 can go no further than
+   iOS 15, and from 12 to 23 December 2026 one pattern in a script, which Safari only learned in 16.4,
+   kept the whole site from starting there, with every test green. Playwright's engine knows more than
+   an iPhone of the version it says: the one that says 15.4 had `AbortSignal.timeout`, which no iPhone
+   had before 16, so two keys that did nothing there passed (24 December 2026). What no such iPhone had,
+   by MDN's table of which Safari learned what, is taken away from it first (`scripts/iphone-lacks.mjs`).
+   Only scripts can be held to that: a style it should not know (`@container`, `(width < 40rem)`) it
+   still obeys if its engine does, so look at its pictures too.
 
 It ends with `DEPLOYED <commit> (<revision>)`, or says what needs a look. The live check can be
 run on its own at any time: `npm run live-check -- --commit <sha>` (`--commit none` skips the
@@ -518,11 +525,10 @@ each step changing nothing a visitor sees until the last:
    `pixelreel-door-secret`, 48 random letters that sign the cookies and seal the sign-in
    links (`openssl rand -base64 36 | tr -d '\n' > <file>`), each with `roles/secretmanager.secretAccessor` for the
    service's account.
-6. **The privacy page's reel**: the pages and reels that said there are no accounts, or nothing to sign up for, say
+6. **The privacy page's reel**: the pages and the reel that said there are no accounts, or nothing to sign up for, say
    otherwise while the door is on, as the door chooses (`doorWords` and `doorReel` in `service/site.mjs`: How it works,
-   Add to your phone, the press kit, and `reels/site-privacy-door`, `site-how-here-door`, `site-how-more-door`, played
-   instead of their reels). The privacy reel's copy tells who you are in the privacy page's own words (`privacyDoor`).
-   Nothing is left to do here.
+   Add to your phone, the press kit, and `reels/site-privacy-door`, played instead of its reel). The privacy reel's copy
+   tells who you are in the privacy page's own words (`privacyDoor`). Nothing is left to do here.
 7. **Switch it on**, with the amounts decided:
 
    ```sh

@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { beforeEach, describe, it } from 'node:test';
 import { askedHere, helpHere, keepFileKind, keepHelp, keepSaid, keepWanted, readNotes, saidFor, sentFirst, settleAsked, writeNotes } from '../site/js/notes.js';
+import { keepYou } from '../site/js/looks.js';
+import { YOU } from '../site/js/stored.js';
 import { keepTogether } from '../site/js/together.js';
 import { claimWords, dropOldWords, FORGOTTEN, forgetWords, keepWords, onForgotten, TAB_WORDS_AT, WORDS_AT, WORDS_FORGOTTEN, WORDS_KEEP_MS, wordsAt } from '../site/js/unsent.js';
 
@@ -47,6 +49,8 @@ describe('words typed and never sent', () => {
   it('all go as somebody signs out, from every drawer of the device and of the tab, and the rest of what it keeps stays', () => {
     device.setItem('pixelreel-comfort', '{"size":"3"}');
     writeNotes(device, 'aB3_efgh-jklmnopqrstuv', [`${SECRET}, beside a reel`]);
+    keepYou(device, 'f1');   // who they said they are, for the reels (Which one is you?)
+    assert.equal(device.getItem(YOU), 'f1');
     sentFirst(device, 'made', [`${SECRET}, asked`]);
     settleAsked(device, 'made', false);
     sentFirst(device, 'other', [`${SECRET}, being made`]);

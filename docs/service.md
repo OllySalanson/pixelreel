@@ -494,7 +494,7 @@ Peter's.
   and the slowest. Hugh and Edmund are as near as each other in the shape of the sound; Hugh is
   the less bright on both lines, and Speechify itself calls him low, deep and fit for audiobooks,
   as Peter's source is, and Edmund high and bright.
-- **Not changed yet.** The website's own reels (How it works, Meet Peter) are still Peter's:
+- **Not changed yet.** The website's own reels (How it works and the rest) are still Peter's:
   they are recorded in the repository, and remaking them is the owner's choice. A reel kept ready
   in Peter's voice is read by Imogen the first time it is asked for
   ([In whichever voice was chosen](#things-to-try-kept-ready)).
@@ -610,6 +610,8 @@ and its link in the words with it.
   has lost its link (`drawName` in `scripts/video.mjs`; about 30 KB). Only the MP4 has it: the player,
   the reel's length as it is said, and its picture are the reel's alone. `PIXELREEL_VIDEO_NAME=0`
   leaves it off, as `npm run video -- --no-name` does. A video made before this keeps its old end.
+  A reel that may be played with (`isPlayful`) first has its story wound back on to its reel, over that name: two seconds more
+  (`wound`, `site/js/windup.js`), as at the end of its page. Any other ends as it did, still. A kept copy's film has the end it was filmed with.
 
   ![Two phones held upright at the end of a video: Reelie on a night sky, "Made with Pixel Reel" on the first and "Fait avec Pixel Reel" on the second, and pixelreel.pro in large letters under each.](site/log/video-name-upright.jpg)
   ![The same English end on a phone held sideways.](site/log/video-name-sideways.jpg)
@@ -735,8 +737,8 @@ asked, such as `?shared`):
 Under the box, someone new has one reel to watch first (the pension letter, `FIRST_EXAMPLE`
 in `service/site.mjs`), and someone coming back has their four newest reels instead
 (`startMineHere` in `site/js/mine.js`), never both: `boot.js` says which before the page is
-drawn. The examples follow, and "How it works" leads to the old home page's sections, which
-are now `/how`.
+drawn. The examples follow, and "How it works" leads to `/how`: a building a letter goes down
+through, a question answered in each room (docs/site/README.md, "How it works is a building").
 
 The reel it makes is read by whoever was chosen on How it works, and in the language last
 chosen on the device, or else the one the browser says its reader prefers (`Accept-Language`),
@@ -797,7 +799,7 @@ in"; the box asks nothing.)
 
 **Read by whoever was chosen.** Where other narrators read ([Other narrators](#other-narrators)),
 the home page's box says who reads, beside its name, and pressing that opens a panel to hear and
-choose another; the cards under Meet Peter on How it works make the same choice
+choose another; the cards in the recording room of How it works make the same choice
 (`site/js/voice.js` is its one owner), and it is kept on the device. A reel made in the box is read by that narrator: the choice goes with the
 request, is checked against the narrators the service offers, and Claude is told who will
 read, so that the narrator never says they are Peter. A reel made simpler or shorter, or made
@@ -1032,8 +1034,9 @@ but may keep words its safety checks flag for up to 90 days to look into abuse, 
 on them. Meta's own host for it is not zero data retention, so it is never used. Where Google
 will not take a request, it fails, and Claude writes the reel. Where the setting is
 on, the privacy page names the companies (OpenRouter and Google) and the 90 days, not the model
-(`writersSaid` in `service/site.mjs`). How it works, its reel (`site-how-here`) and the examples'
-own pages say only that "an AI" writes a reel, which is true whoever writes it.
+(`writersSaid` in `service/site.mjs`). How it works names each company
+and what it does with a letter, in the safe (`houseSays`, whose tests hold it to the privacy page),
+and like the examples' own pages says only that "an AI" writes a reel, which is true whoever writes it.
 
 **Who writes which reel** (`otherMay`, `eitherWriter` and `writeChecked` in `service/writer.mjs`):
 
@@ -2663,9 +2666,10 @@ keeps of the reels somebody made or opened is kept with their account too (the d
 the key that deletes it. As a page opens, and a moment after one is made, named or taken off, the device asks `GET /account/reels`,
 puts the two lists together, and posts only what the account has not got; the service puts them together by the same rule, so it
 comes out the same whichever is first. One taken off anywhere is taken off everywhere, unless it is opened again after. Signing out
-takes the reels the account has off that device, and an account signed in on a device where another was never signed out begins
-without that one's. Closing an account forgets its list and leaves the ones on its devices. With no account, the list never leaves
-the device, and the script that does all this is never fetched.
+takes the reels the account has off that device, with any copy kept there to play with no internet, and as it signs out every other
+device too, each of those lets go of them the same way as its next page finds that out (`asked`, `site/js/door.js`); an account
+signed in on a device where another was never signed out begins without that one's. Closing an account forgets its list and leaves the
+reels on the device it was closed on. With no account, the list never leaves the device, and the script that does all this is never fetched.
 
 **Straight back to what they were doing.** Somebody asked to sign in had already pressed Make it, so once they are in, their
 reel is made with no second press, whichever way they came: a number in the panel, a company and back, or the email's link in
@@ -2738,6 +2742,10 @@ our page is the price paid and no switch in Stripe's settings can undo either.
 
 It needs the day's safety stop (`PIXELREEL_STOP`) and a free account's allowance (`PIXELREEL_REELS_PLAN_FREE`) to be set.
 The stop is above everything: a paid reel is held and counted against it as any other, so no number of plans sold can pass it.
+
+Under the home page's box is what is free and what the cheapest plan on sale costs, both from these settings: "3 free a month, or 40 for £3"
+(`costSays` in `service/site.mjs`), in the money of the visitor's own country (`showCosts` in `site/js/place.js`), and what is free alone where no
+plan is sold. Turn a plan off, or change a price, and it says so at the next start.
 
 **What an account paid for** is `pay` in its record: the plan as it was sold, the month last paid for (`from`, `until`), and
 how many of its reels are made (`count`). The month is from the day it was paid, not the calendar's. It is only ever written
@@ -3637,6 +3645,10 @@ site's own questions**, word for word (`isPlayful` in `service/next.mjs`), and w
 (`MAYBE_MS`), or, whatever the words, says it cannot tell or that it is a worry. A smaller one is under every reel but the site's own questions,
 whatever Claude said, as it is sometimes wrong.
 
+**Nothing plays beside it.** While a page with a box says who to ring, or 999, it is marked `data-ring` (`lookNow` in `site/js/notes.js`), and nothing
+on it jokes: the letter on the front page and Reelie go (`letter.css`, `scenery.js`), and beside a reel the faces, the bow and whoever talks at its end
+(`rung` in `site/js/watch.js`). Anything new that plays on a page with a box goes by `data-ring` too.
+
 **What a reel about it is like.** Who to ring first; the night sky, still, with nobody in it, while it is made; and at its end, over
 the last picture, the first number again with a kind word, and Play again (`quieten` in `site/js/watch.js`). No bow, no cast, no more questions to
 tap, no Send it over its end, and nothing gold. Whoever is watching is not drawn in its pictures as the face they once chose (`youIn` in
@@ -3649,7 +3661,7 @@ writes the line (`Reels.hushed`). What Claude said is kept in the reel's own sta
 
 **The numbers** are in `site/js/trouble-lines.js`, by kind and place, each with the page it was read on, when it is open, what it costs and who it is
 for. `npm run official` opens every page again ("Who to ring", below). A line that is shut comes after one that is open, and says when it opens; days unlike the others are its
-`days` (Cruse is open on Christmas Day). NSPCC's hours are on its own page, which lets no script in: read it by hand. An overdose in a child's spelling
+`days` (Cruse is open on Christmas Day), and one that shuts early today says until when (`untilSays` in `site/js/open.js`). NSPCC's hours are on its own page, which lets no script in: read it by hand. An overdose in a child's spelling
 has 999 over it (`emergencyIn`), as whoever took it may feel nothing for a day.
 
 **How well it does.** On questions made up by a model that had seen neither the rules nor what Claude is told, 24 Dec 2026 (`claude-haiku-5-5`).

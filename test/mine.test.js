@@ -390,6 +390,33 @@ describe('Your reels, open in two tabs', () => {
     }
   });
 
+  // 24 Dec 2026: Save to Your reels put it there, and taking it off left it: "Your reels still play." showed it to whoever next lost the internet
+  it('lets go of the copy kept here to play with no internet, as a reel somebody was sent is taken off', async () => {
+    const page = minePage(['mine', 'mine-list', 'mine-said', 'mine-none']), had = Object.getOwnPropertyDescriptor(globalThis, 'caches');
+    const files = new Set([1, 2].flatMap((n) => [`/r/${id(n)}`, `/r/${id(n)}/play.json`, `/r/${id(n)}/0.mp3`]));
+    Object.defineProperty(globalThis, 'caches', { configurable: true, value: { open: async () => ({
+      keys: async () => [...files].map((path) => ({ url: `https://reels.example${path}` })), delete: async ({ url }) => files.delete(new URL(url).pathname)
+    }) } });
+    const left = () => [...new Set([...files].map((path) => path.split('/')[2]))], soon = () => new Promise((done) => { setTimeout(done, 10); });
+    try {
+      const list = page.elements.get('mine-list');
+      openedMine(page.stored, { id: id(1), title: 'Volcanoes' });
+      openedMine(page.stored, { id: id(2), title: 'Your first morning at the cafe' });
+      startMine();
+      page.press(list, 'Take off my list');
+      page.press(list, 'No, keep it');
+      await soon();
+      assert.equal(files.size, 6, 'not until they are sure');
+      page.press(list, 'Take off my list');
+      page.press(list, 'Yes, remove it');
+      await soon();
+      assert.deepEqual([readMine(page.stored).map((reel) => reel.id), left()], [[id(1)], [id(1)]]);
+    } finally {
+      page.put();
+      if (had) Object.defineProperty(globalThis, 'caches', had); else delete globalThis.caches;
+    }
+  });
+
   it('keeps the keyboard on the same button when another tab changes the list', () => {
     const page = minePage(['mine', 'mine-list', 'mine-said', 'mine-none']);
     try {

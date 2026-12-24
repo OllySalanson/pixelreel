@@ -14,7 +14,7 @@ import { speechWatchdogMs } from '../../src/timing.js';
 /** What can be pressed to be read: the nearest of these round the press. */
 export const READABLE = 'h1, h2, h3, p, li, summary, dt, dd, figcaption';
 /** What is never read on a press: things that do something of their own when pressed, the players, and what is not for reading. */
-export const NOT_READ = 'a, button, input, textarea, select, label, canvas, .reel, dialog, .letter, [aria-hidden="true"]';
+export const NOT_READ = 'a, button, input, textarea, select, label, canvas, .reel, dialog, [aria-hidden="true"]';
 
 const BLOCKS = new Set(['H1', 'H2', 'H3', 'P', 'LI', 'DIV', 'SUMMARY', 'DT', 'DD', 'FIGCAPTION', 'UL', 'OL', 'DETAILS']);
 // what has no words to see, and what does something when pressed: a button's words are what it does, not something to read out with the words round it

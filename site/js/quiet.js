@@ -20,7 +20,7 @@ export const MAYBE_MS = 2500;
  */
 export class Moment {
   constructor({ said = '', rule = null, urgent = false, playful = false } = {}) {
-    Object.assign(this, { said, urgent, playful, rule, trouble: rule, also: null, heard: null, waited: false });
+    Object.assign(this, { said, urgent, playful, rule, trouble: rule, also: null, heard: null, waited: false, rung: false });
   }
 
   /** Takes what the service says of it. True where that changed anything. */
@@ -48,8 +48,8 @@ export class Moment {
    * Claude has clearly said that it is not: "my sister is dying her hair pink" keeps its who to ring, quietly, and ends as a plain reel does.
    */
   get cares() { return Boolean(this.trouble) && !(this.trouble === this.rule && FINE.includes(this.heard)); }
-  /** Whether it is a moment to play. */
-  get plays() { return this.playful && !this.trouble && !this.urgent; }
+  /** Whether it is a moment to play: not once the page has said who to ring (`rung`), to somebody who typed their own trouble beside one of the site's own reels. */
+  get plays() { return this.playful && !this.trouble && !this.urgent && !this.rung; }
   /** And one to ask "Which one is you?" over: never over what sounds sad, though it is nobody's own. */
   get asksWho() { return this.plays && Boolean(this.said) && !sad(this.said); }
   /** Whether it may be somebody's own trouble, and nobody can say: the calm line stands over it. Where Claude is unsure, or says it is a worry, whatever the words are. */
