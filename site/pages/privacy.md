@@ -5,7 +5,8 @@ reel: site-privacy
 -->
 # Privacy
 
-Pixel Reel is run by Oliver Salanson. It keeps as little about you as it can.
+Pixel Reel is run by one person in the UK{{whoruns}}. Write to
+[hello@pixelreel.pro](mailto:hello@pixelreel.pro). It keeps as little about you as it can.
 
 ## What it keeps
 
@@ -80,4 +81,4 @@ complain to the [ICO](https://ico.org.uk/make-a-complaint/), which looks after p
 
 Write to [hello@pixelreel.pro](mailto:hello@pixelreel.pro).
 
-This page last changed on 23 December 2026.
+This page last changed on 24 December 2026.

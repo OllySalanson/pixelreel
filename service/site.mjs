@@ -19,7 +19,7 @@ import { PLAINLY } from './openrouter.mjs';
 import { byAccent } from './reels.mjs';
 import { frontSideHtml, frontTitleHtml, justJoinedHtml } from './front.mjs';
 import { plansHtml, youHtml } from './member.mjs';
-import { WHO_SAYS } from '../site/js/till.js';
+import { WHO_AT, WHO_SAYS } from '../site/js/till.js';
 import { askHtml, companiesHtml, joiningHtml } from './joining.mjs';
 import { readShelf } from './shelf.mjs';
 import { codeVersion, ofVersion } from './static.mjs';
@@ -857,7 +857,7 @@ export function tillWords(till) {
   if (!till?.from) {
     return {
       freepromise: 'Free', freegood: 'Free, private, and yours to delete.', freefact: "It's free", freemore: 'No card needed.', freecosts: 'No. It is free.', freelead: 'It is free.',
-      freepress: 'Nothing. It is free.', freeabout: 'Pixel Reel is free.', freehome: 'Free, and made for', freeterms: 'Pixel Reel is free, and offered as it is.', freefair: 'so it\n  works for everyone.', payterms: till ? payTerms(till) : '', whosells: whoSells(till)
+      freepress: 'Nothing. It is free.', freeabout: 'Pixel Reel is free.', freehome: 'Free, and made for', freeterms: 'Pixel Reel is free, and offered as it is.', freefair: 'so it\n  works for everyone.', payterms: till ? payTerms(till) : '', whosells: whoSells(till), whoruns: whoRuns(till)
     };
   }
   const from = `from ${till.from.join(' or ')} a month`;
@@ -865,12 +865,15 @@ export function tillWords(till) {
     freepromise: 'Free to try', freegood: 'Free to try, private, and yours to delete.', freefact: 'Free to try', freemore: `You only pay if you want more new reels: ${from}.`,
     freecosts: `Not to try it. You only pay if you want more new reels: ${from}. Stop any time, in one press. <a href="/plans">See the prices</a>`, freelead: 'It is free to try.',
     freepress: `Nothing to try it. More new reels are ${from}.`, freeabout: 'Pixel Reel is free to try.', freehome: 'Free to try, and made for', freeterms: 'Pixel Reel is free to try, and offered as it is.',
-    freefair: 'so it\n  works for everyone.', payterms: payTerms(till), whosells: whoSells(till)
+    freefair: 'so it\n  works for everyone.', payterms: payTerms(till), whosells: whoSells(till), whoruns: whoRuns(till)
   };
 }
 
 /** The terms' last words, where there is a till that is told: whose name and address a buyer buys from (Till.page's `who`), which no other page, email or answer may say. */
 const whoSells = (till) => (till?.who ? `### ${WHO_SAYS} {#who}\n\nYou buy Pixel Reel from [[${till.who}]].` : '');
+
+/** The privacy page's way to who runs Pixel Reel, which is whoever sells it, where the terms say (whoSells). */
+const whoRuns = (till) => (till?.who ? ` ([who that is](${WHO_AT}))` : '');
 
 /** The terms' own rule about paying, where there is a till: how it goes on, stops and is given back, and who is paid. */
 const payTerms = (till) => `
