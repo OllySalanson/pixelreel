@@ -44,6 +44,43 @@ export function findsReel(name, words) {
   return plain(words).split(' ').every((word) => called.includes(word));
 }
 
+/** How well a reel called `name` answers `words`, best first: 0 where each is a word of its name ("cat" for "cats" too), 1 where each begins one, else 2 ("cat" in "catching" came before every cat). */
+export function findRank(name, words) {
+  const said = plain(name).split(/[^\p{L}\p{N}]+/u), sought = plain(words).split(' ').filter(Boolean);
+  if (sought.every((word) => said.some((one) => one === word || one === `${word}s` || `${one}s` === word))) return 0;
+  return sought.every((word) => said.some((one) => one.startsWith(word))) ? 1 : 2;
+}
+
+/** When a reel came to be somebody's: when they made it, or, for one they were sent, last opened it. */
+const cameOf = (reel) => reel.made || reel.seen;
+
+const dayOf = (at) => { const day = new Date(at); return new Date(day.getFullYear(), day.getMonth(), day.getDate()); };
+
+/** When a reel came, as its poster says it: Today, Yesterday, the day of the week for the last week, then its date, with its year where that is another. */
+export function whenWords(at, now = Date.now()) {
+  if (!at) return '';
+  const days = Math.round((dayOf(now) - dayOf(at)) / 86_400_000), day = new Date(at);
+  if (days <= 0) return 'Today';
+  if (days === 1) return 'Yesterday';
+  if (days < 7) return day.toLocaleDateString('en-GB', { weekday: 'long' });
+  return day.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', ...(day.getFullYear() === new Date(now).getFullYear() ? {} : { year: 'numeric' }) });
+}
+
+/** How many reels are out on the shelf, the newest first, where there are too many for all of them (SHELF_ALL): the rest are put by, each month's in a tin. */
+export const SHELF = 13, SHELF_ALL = 25;
+
+/** The reels that are put by, by the month they came: [{ month, says, reels }], the latest first. None where all are out. */
+export function tinsOf(reels, now = Date.now()) {
+  if (reels.length <= SHELF_ALL) return [];
+  const tins = [];
+  for (const reel of reels.slice(SHELF)) {
+    const day = new Date(cameOf(reel)), month = `${day.getFullYear()}-${day.getMonth() + 1}`;
+    if (tins.at(-1)?.month !== month) tins.push({ month, says: day.toLocaleDateString('en-GB', { month: 'long', ...(day.getFullYear() === new Date(now).getFullYear() ? {} : { year: 'numeric' }) }), reels: [] });
+    tins.at(-1).reels.push(reel);
+  }
+  return tins;
+}
+
 /** What a screen reader is told as the list is narrowed to `found` of its reels. */
 export const foundWords = (found) => (found === 0 ? 'None of your reels is called that.' : found === 1 ? '1 reel found.' : `${found} reels found.`);
 
@@ -299,6 +336,8 @@ function drawPicture(poster, id, plays) {
 
 /** A reel's poster as the lists show it: its name, and whose it is. */
 const minePoster = (reel) => reelPoster(reel.id, calledMine(reel), reel.key ? 'Made by you' : 'Sent to you', '');
+/** And as Your reels does: when it came, and whose it is only where it is not theirs. */
+const shelfPoster = (reel) => reelPoster(reel.id, calledMine(reel), reel.key ? '' : 'Sent to you', whenWords(cameOf(reel)));
 
 /** How many of someone's reels the home page shows, the newest: the rest, and what can be done with each, are on Your reels. */
 export const HOME_MOST = 4;
@@ -424,7 +463,7 @@ const elsewhere = (e) => e.key === MINE || e.key === null;
 export function startMine() {
   const block = document.getElementById('mine');
   if (!block) return;
-  const list = document.getElementById('mine-list'), said = document.getElementById('mine-said'), storage = mineStorage();
+  const list = document.getElementById('mine-list'), tins = document.getElementById('mine-tins'), edit = document.getElementById('mine-edit'), said = document.getElementById('mine-said'), storage = mineStorage();
   const finder = document.getElementById('mine-find'), findBox = document.getElementById('mine-find-box'), found = document.getElementById('mine-found');
   const el = (tag, cls, text) => Object.assign(document.createElement(tag), cls ? { className: cls } : {}, text ? { textContent: text } : {});
   const button = (text, cls = 'plain-btn') => Object.assign(el('button', cls, text), { type: 'button' });
@@ -463,32 +502,40 @@ export function startMine() {
   // biggest letters, so the reel jumped down under her (round 138, Maureen)
   // (a key's own words, not the reel's name the screen reader is told after them, which a rename changes)
   const seen = (key) => key.firstChild.textContent;
-  const backTo = (reel, pressed) => [...list.querySelector(`a[href="/r/${reel.id}"]`)?.closest('li')?.querySelectorAll('.mine-keys button') ?? []]
+  const backTo = (reel, pressed) => [...block.querySelector(`a[href="/r/${reel.id}"]`)?.closest('li')?.querySelectorAll('.mine-keys button') ?? []]
     .find((key) => seen(key) === pressed)?.focus({ preventScroll: true });
 
-  // With many reels, one is found by its name: each letter written leaves in the list only the reels whose names have
-  // every word of it, and the rest are out of sight, not gone (overnight round 2: fourteen reels were 3,000 pixels of
-  // posters on a computer and 6,000 on a phone, with nothing to find one by but looking at each). The list is not drawn
-  // again for it, so no picture is. `tells` when someone has just written in the line, for a screen reader.
+  // With many reels, one is found by its name: each letter written leaves in sight only the reels whose names have every word
+  // of it, those whose names say it best first (findRank), out of whatever tin they are in; and with nothing written they are
+  // all back where they were. The posters are moved, never drawn again. `tells` when someone has just written in the line, for
+  // a screen reader.
+  let shelves = [];   // each list on the page and the reels in it, in order: the shelf, then every tin
   function narrow(tells = false) {
     if (!finder) return;
-    const reels = [...list.children].filter((item) => !item.classList.contains('mine-gone'));
-    const many = reels.length >= FIND_FROM;
-    if (many) document.documentElement.dataset.many = 'yes';
+    const all = shelves.flatMap(({ items }) => items), reels = all.filter((item) => !item.classList.contains('mine-gone'));
+    if (reels.length >= FIND_FROM) document.documentElement.dataset.many = 'yes';
     else { delete document.documentElement.dataset.many; findBox.value = ''; }
-    let shown = 0;
-    for (const item of reels) {
-      item.hidden = !findsReel(item.called, findBox.value);
-      if (!item.hidden) shown++;
-    }
-    found.hidden = shown > 0 || reels.length === 0;
-    if (tells) said.textContent = findBox.value.trim() ? foundWords(shown) : '';
+    const sought = findBox.value.trim(), finds = sought ? reels.filter((item) => findsReel(item.called, sought)) : [];
+    if (sought) list.replaceChildren(...finds.map((item) => ({ item, rank: findRank(item.called, sought) })).sort((a, b) => a.rank - b.rank).map(({ item }) => item));
+    else for (const { into, items } of shelves) into.replaceChildren(...items);
+    block.toggleAttribute('data-finding', Boolean(sought));
+    if (tins) tins.hidden = Boolean(sought) || shelves.length < 2;
+    found.hidden = !sought || finds.length > 0;
+    if (tells) said.textContent = sought ? foundWords(finds.length) : '';
   }
+  // Rename and Delete stand under every reel once they are asked for, and until they are done with
+  edit?.addEventListener('click', () => {
+    const on = block.toggleAttribute('data-edit');
+    edit.setAttribute('aria-pressed', String(on));
+    edit.textContent = on ? 'Done' : 'Rename or delete';
+  });
   findBox?.addEventListener('input', () => narrow(true));
-  finder?.addEventListener('submit', (e) => { e.preventDefault(); list.querySelector('.mine-reel:not([hidden]) a')?.focus(); });   // Enter goes to the first one found
+  finder?.addEventListener('submit', (e) => { e.preventDefault(); list.querySelector('.mine-reel a')?.focus(); });   // Enter goes to the first one found
   findBox?.addEventListener('keydown', (e) => { if (e.key === 'Escape' && findBox.value) { findBox.value = ''; narrow(true); } });
 
-  function draw(reels = readMine(storage)) {
+  const opened = new Set();   // the tins that are open, by their months, however often the list is drawn
+  function draw() {
+    const reels = readMine(storage).sort((a, b) => cameOf(b) - cameOf(a));   // by when they came, as their posters say
     const gone = told?.gone ? told : null;
     block.hidden = reels.length === 0 && !gone;
     // none after all (boot.js counted one this list does not, or the last has gone): the
@@ -502,7 +549,7 @@ export function startMine() {
       // says so (round 57: "Remove" under one and "Delete" under the other, with nothing to say why they differ)
       const item = el('li', 'mine-reel');
       item.called = calledMine(reel);   // what it is found by (narrow)
-      const poster = minePoster(reel);
+      const poster = shelfPoster(reel);
       poster.dataset.mine = reel.id;
       if (looked.has(reel.id)) picture(poster, reel.id);
       else near.observe(poster);
@@ -552,7 +599,7 @@ export function startMine() {
         const goneFrom = (words) => {
           tell(reel, words, at);
           draw();
-          list.querySelector('.mine-gone > p')?.focus({ preventScroll: true });
+          block.querySelector('.mine-gone > p')?.focus({ preventScroll: true });
         };
         if (!reel.key) {
           const sure = el('span', 'mine-sure'), yes = button('Yes, remove it', 'btn btn-gold btn-small'), no = button('No, keep it');
@@ -587,7 +634,21 @@ export function startMine() {
       place.append(words, el('span', 'mine-keys'));   // the room a reel's buttons have under it, so the next is as far away as ever
       items.splice(Math.min(gone.at, items.length), 0, place);
     }
-    list.replaceChildren(...items);
+    // the newest on the shelf, and with many, the rest in a tin for each month, which opens where it stands
+    const put = tinsOf(reels), out = items.length - put.reduce((sum, tin) => sum + tin.reels.length, 0);
+    shelves = [{ into: list, items: items.slice(0, out) }];
+    let from = out;
+    tins?.replaceChildren(...put.map(({ month, says, reels: inside }) => {
+      const tin = el('details', 'mine-tin'), lid = el('summary', 'mine-lid'), into = el('ul', 'posters mine-list');
+      lid.append(...(document.getElementById('mine-can')?.content.cloneNode(true).childNodes ?? []), el('span', 'mine-month', says), el('span', 'mine-many', `${inside.length} ${inside.length === 1 ? 'reel' : 'reels'}`));
+      into.setAttribute('aria-label', `Your reels of ${says}`);
+      into.setAttribute('role', 'list');
+      tin.open = opened.has(month);
+      tin.addEventListener('toggle', () => { if (tin.open) opened.add(month); else opened.delete(month); });
+      shelves.push({ into, items: items.slice(from, from += inside.length) });
+      tin.append(lid, into);
+      return tin;
+    }));
     narrow();
   }
   draw();
@@ -603,10 +664,10 @@ export function startMine() {
   // the list as it is now, drawn for something nobody pressed here, but not while a name is being changed or a delete asked
   // about: closing either draws the list as it is by then. The keyboard stays where it was
   function redraw() {
-    if (list.querySelector('.mine-rename, .mine-sure')) return;
-    const was = list.contains(document.activeElement) ? document.activeElement : null, href = was?.closest('li')?.querySelector('a')?.getAttribute('href');
+    if (block.querySelector('.mine-rename, .mine-sure')) return;
+    const was = block.contains(document.activeElement) ? document.activeElement : null, href = was?.closest('li')?.querySelector('a')?.getAttribute('href');
     draw();
-    const item = href ? list.querySelector(`a[href="${href}"]`)?.closest('li') : null;
+    const item = href ? block.querySelector(`a[href="${href}"]`)?.closest('li') : null;
     if (!item) return;
     const again = was.matches('a') ? item.querySelector('a') : [...item.querySelectorAll('.mine-keys button')].find((key) => seen(key) === seen(was));
     again?.focus({ preventScroll: true });
