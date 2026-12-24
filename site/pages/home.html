@@ -40,18 +40,6 @@ fetch: /reels/pension-letter/reel.json /reels/pension-letter/audio/manifest.json
 <!-- who reads, from the box's voice key (voicePanelHtml in service/site.mjs), where there is more than one to choose from -->
 {{voicepanel}}
 
-<!-- Someone coming back: the newest reels made or opened on this device, the way to them from the first moment.
-     boot.js says there are some before the page is drawn, and mine.js puts them in from the browser's own storage. -->
-<section class="section home-mine" id="mine-here" aria-labelledby="mine-here-title">
-  <div class="wrap">
-    <div class="head">
-      <h2 id="mine-here-title">Your reels</h2>
-    </div>
-    <ul class="posters mine-list" id="mine-here-list" aria-labelledby="mine-here-title"></ul>
-    <p class="home-all"><a href="/yours">See all your reels <span aria-hidden="true">&gt;</span></a></p>
-  </div>
-</section>
-
 <!-- Someone new: one reel to watch first, of a letter of the sort that comes through the door. Nothing plays until it is
      pressed. As it ends, it hands over to the box. -->
 <section class="section home-first" id="first" aria-labelledby="first-title">

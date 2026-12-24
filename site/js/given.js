@@ -28,7 +28,7 @@ export const BOX_ASKS = { first: 'A question, a letter, a link', next: 'A questi
  * What the tick-box under the home page's box says, before the name of the reel it would carry on, for a few minutes after a
  * reel made on this device was watched (moreAbout in notes.js; notesHtml in service/site.mjs).
  */
-export const MORE_SAYS = 'Ask more about';
+export const MORE_SAYS = 'Ask more about your last reel';
 
 /** The biggest PDF, in bytes. How much of it Claude will read is counted in the service (service/writer.mjs). A Word document may be as big, and its words are held to TEXT_MAX (service/try.mjs). */
 export const PDF_MAX = 10 * 1024 * 1024;
