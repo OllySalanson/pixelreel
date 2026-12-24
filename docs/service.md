@@ -2686,7 +2686,14 @@ comes out the same whichever is first. One taken off anywhere is taken off every
 play with no internet, unless it is opened again after. Signing out
 takes the reels the account has off that device, with any copy kept there to play with no internet, and as it signs out every other
 device too, each of those lets go of them the same way as its next page finds that out (`asked`, `site/js/door.js`); an account
-signed in on a device where another was never signed out begins without that one's, or their copies (`goes`, `site/js/together.js`). Closing an account forgets its list and leaves the
+signed in on a device where another was never signed out begins without that one's, or their copies (`goes`, `site/js/together.js`).
+On a phone or a tablet, and where Pixel Reel is an app, what is saved to play with no internet stays, on the list too but without the key that
+deletes it, until another account signs in there (`STAYED`): a film saved for a flight was gone once its owner had signed out of a library's
+computer. On a computer, which may be the one left signed in, it goes, and is saved again once the same account is back (`keepAgain`,
+`site/js/kept.js`): all that is left meanwhile is a mark for each (`KEPT_BEFORE`), a hash of the account's mark and the reel's id, as the id
+itself is the way to open it. A device signed out that way is told so (`elsewhere` in what `GET /account` says), and says "You signed out on
+another device." once in the box and on Your reels until somebody is in again (`ELSEWHERE_SAYS`, `site/js/door.js`), as signing out says it
+was everywhere. Closing an account forgets its list and leaves the
 reels on the device it was closed on. With no account, the list never leaves the device, and the script that does all this is never fetched.
 
 **Straight back to what they were doing.** Somebody asked to sign in had already pressed Make it, so once they are in, their
@@ -2798,7 +2805,9 @@ found it), and how to have it back, all before Pay; under Pay, that the card is 
 first, and `start` refuses it until it is. Every Get more now, and Get more reels, leads there, by a link, never by a panel that opens
 itself, and so do Prices at the foot of every page and the question of what it costs on How it works. Paid, they land on the home
 page, at the box they wanted more reels from, which says so (`#paid=yes`), with the question they were told no to beside a reel in
-it (`broughtOn`, `site/js/notes.js`).
+it (`broughtOn`, `site/js/notes.js`). What is sold is asked for again as another country is chosen (the page's `place` event, `site/js/place.js`),
+on the step before Pay too. A press whose answer never came may have been paid all the same: the next one is told so, thanks them, and names
+the plan they have now.
 
 **On the account's own page**, `/you`, on the band its reels are counted on (`bandHtml` in `service/member.mjs`). Somebody who pays
 for nothing has what more costs, "Get 10 a month for £1." with plans set so, and *Get more reels*, which leads to the plans: the cheapest plan that

@@ -347,8 +347,11 @@ function drawPicture(poster, id, plays) {
   });
 }
 
+/** Whose a reel in the list is, in words. One they made that stayed on a phone they are signed out of has no key there (apart, together.js), and is theirs all the same. */
+export const whoseMine = (reel) => (reel.key || reel.made ? 'Made by you' : 'Sent to you');
+
 /** A reel's poster as the lists show it: its name, and whose it is. */
-const minePoster = (reel) => reelPoster(reel.id, calledMine(reel), reel.key ? 'Made by you' : 'Sent to you', '');
+const minePoster = (reel) => reelPoster(reel.id, calledMine(reel), whoseMine(reel), '');
 
 /** How many of someone's reels the home page shows, the newest: the rest, and what can be done with each, are on Your reels. */
 export const HOME_MOST = 4;

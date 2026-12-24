@@ -183,10 +183,11 @@ export async function startThanks() {
 /**
  * The till's keys in `area`, which says how a press goes in its line `says`: press(what, body, done) asks for `what`
  * (/account/plan/<what>), one thing at a time with every key off meanwhile, and `done(answer)` when it is done. Said if it is
- * not, and `stale(answer)` where what was shown no longer holds.
+ * not, and `stale(answer, lost)` where what was shown no longer holds: `lost` says that the answer to a press before this one never
+ * came, so it may have been done all the same.
  */
 function tillKeys(area, says, stale = () => {}) {
-  let busy = false;
+  let busy = false, lost = false;
   const off = (is) => { for (const key of area.querySelectorAll('button')) key.disabled = is; };
   // come back to with the browser's Back from Stripe's page, a page kept as it was has its keys off still
   addEventListener('pageshow', (e) => {
@@ -207,8 +208,9 @@ function tillKeys(area, says, stale = () => {}) {
       ({ ok } = res);
       leaving = ok && Boolean(answer.go);
       if (!leaving) says.textContent = ok ? '' : answer.error || TILL_SAYS.lost;
-      if (!ok) await stale(answer);
+      if (!ok) await stale(answer, lost);
     } catch {
+      lost = true;
       says.textContent = unreached(navigator.onLine);
     } finally {
       // on its way to Stripe's page the keys stay off, so that a second press has nothing to press
@@ -290,7 +292,7 @@ export function startPlans(door) {
   const $ = (id) => document.getElementById(id), pick = $('plans-pick'), says = $('plans-says'), step = $('till-pay'), go = $('till-go'), change = $('till-change'), account = $('plans-you'), card = $('plans-card'), wall = $('plans-wall');
   const cards = [...pick.querySelectorAll('[data-plan]')], move = $('till-move'), sure = $('till-sure'), hand = restless();
   const title = $('plans-title'), asks = [...title.childNodes];
-  let shown = null, chosen = null, from = null, sum = {};
+  let shown = null, chosen = null, from = null, sum = {}, told = '', asked = 0;   // `told` is what paint says in the page's line, and `asked` how often the plans have been asked for
 
   const paint = (now) => {
     shown = now;
@@ -307,10 +309,12 @@ export function startPlans(door) {
     $('plans-now').hidden = Boolean(pay) && pay.state !== 'on';   // what they have for good, said only of a plan that goes on
     delete $('plans-now').dataset.styled;   // the script says now, and not the styles: with this left on it, hidden hides nothing
     $('plans-list').hidden = Boolean(now.signedIn) && [$('plans-now'), ...cards].every((one) => one.hidden);
-    // nothing for sale where they are, or nothing dearer than what they have: said, never left out without a word
-    if (now.sold) says.textContent = `Paid plans are only in ${new Intl.ListFormat('en-GB').format(now.sold.map((place) => (/^United /.test(place) ? `the ${place}` : place)))} for now.`;
-    else if (pay && pay.state !== 'on') says.textContent = paySays(pay);
-    else if (pay && !now.plans.length) says.textContent = `That is the biggest plan there is.${pay.left ? '' : ` More come on ${daySays(pay.until, pay.zone)}.`}`;
+    // nothing for sale where they are, or nothing dearer than what they have: said, never left out without a word, and gone once it is so no longer
+    const line = now.sold ? `Paid plans are only in ${new Intl.ListFormat('en-GB').format(now.sold.map((place) => (/^United /.test(place) ? `the ${place}` : place)))} for now.`
+      : pay && pay.state !== 'on' ? paySays(pay)
+      : pay && !now.plans.length ? `That is the biggest plan there is.${pay.left ? '' : ` More come on ${daySays(pay.until, pay.zone)}.`}` : '';
+    if (line || says.textContent === told) says.textContent = line;
+    told = line;
   };
 
   const keep = (plan) => { try { if (plan) sessionStorage.setItem(CHOSEN, JSON.stringify({ plan: plan.id, at: Date.now() })); else sessionStorage.removeItem(CHOSEN); } catch { /* chosen again once they are signed in */ } };
@@ -369,7 +373,8 @@ export function startPlans(door) {
     pick.hidden = Boolean(plan);
     step.hidden = !plan;
     $('till-says').textContent = '';
-    if (!plan) { askSure(null); from?.focus(); return; }
+    // back on what was pressed, or, where that is for them no longer, on the way to their account
+    if (!plan) { askSure(null); (from?.closest('[data-plan]').hidden && !account.hidden ? account : from)?.focus(); return; }
     paintStep(plan);
     if ($('till-seller')) $('till-seller').textContent = `Sold by ${shown.seller.name}. ${shown.seller.email}`;   // else the way to who that is, in the terms
     go.textContent = `Pay ${plan.price} a month`;
@@ -383,7 +388,7 @@ export function startPlans(door) {
     keep(null);
     choose(plan);
   };
-  const load = () => tillNow().then((now) => { if (now) paint(now); return now; });
+  const load = () => { const turn = ++asked; return tillNow().then((now) => { if (now && turn === asked) paint(now); return now; }); };   // two asked for at once: the last is what is shown
   const loaded = load().then((now) => { if (now) on(); });
 
   for (const one of cards) one.querySelector('[data-choose]').addEventListener('click', async (e) => {
@@ -399,14 +404,26 @@ export function startPlans(door) {
     else door.signUp('', { from, said: `Sign in first. Then you can get ${plan.reels} new films a month. We call them reels.` });
   });
   addEventListener('pixelreel-account', () => { load().then((now) => { if (now) on(); }); });
+  // their country put right, or another chosen: what is sold there, in its money, on the step before Pay too. Somebody taken to be abroad put it
+  // right and was still told nothing is sold there, until they loaded the page again (24 Dec 2026)
+  addEventListener('place', () => { load().then((now) => {
+    if (!now || now !== shown || !chosen) return;
+    const plan = now.plans.find(({ id }) => id === chosen.id);
+    if (plan?.price !== chosen.price) choose(plan ?? null);
+  }); });
 
-  const press = tillKeys(step, $('till-says'), async (answer) => {
+  const press = tillKeys(step, $('till-says'), async (answer, lost) => {
     if (answer.card) payable(true);
     if (!answer.changed && !answer.have) return;
-    // the plan as it is now, with why, on the step it was pressed on; one they pay for already is on their account's page
-    const now = await load(), plan = now?.plans.find((one) => one.id === chosen?.id);
+    // the plan as it is now, with why, on the step it was pressed on; one they pay for already is on their account's page. What the page says they
+    // have now is asked for too (showLeft, door.js): it named the small plan just after the big one was paid for (24 Dec 2026)
+    const [now] = await Promise.all([load(), door.now({ fresh: true })]), plan = now?.plans.find((one) => one.id === chosen?.id);
     choose(plan ?? null);
-    (plan ? $('till-says') : says).textContent = answer.error;
+    // paid for by a press whose answer never came: they are thanked for it now, and it is counted as it would have been then
+    const paid = answer.have && lost;
+    if (paid) countPaid(now);
+    (plan ? $('till-says') : says).textContent = paid ? PAID_SAYS.yes : answer.error;
+    if (!plan) account.scrollIntoView?.({ block: 'end' });   // with what was said over it in sight too, and not under the bar: Pay was further down the page than this
   });
   document.addEventListener('pointerup', (e) => {
     hand.press(!e.target.closest?.('a, button, input, label, summary'));

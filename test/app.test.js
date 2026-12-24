@@ -8,8 +8,9 @@ import { runInNewContext } from 'node:vm';
 import { appManifest, robotsTxt, SITE_PAGES, sitemapXml, sitePage } from '../service/site.mjs';
 import { staticFile } from '../service/static.mjs';
 import { deviceName, deviceOf, pagesAmong } from '../site/js/app.js';
-import { forgetReel, isKept, KEEP_WORDS, KEPT, keepReel, keptReels, KEPT_HERE_SAYS, keptWords, LOOK_MS, LOOK_SOON_MS, LOOKED, lookOver, OPENS_MS, opensOffline, reelPoster } from '../site/js/kept.js';
+import { forgetReel, isKept, keepAgain, KEEP_WORDS, KEPT, keepReel, keptReels, KEPT_HERE_SAYS, keptWords, letGoOf, LOOK_MS, LOOK_SOON_MS, LOOKED, lookOver, OPENS_MS, opensOffline, reelPoster } from '../site/js/kept.js';
 import { SHARED, sharedWords, takeShared } from '../site/js/shared.js';
+import { KEPT_BEFORE } from '../site/js/stored.js';
 
 const root = (path) => new URL(`../${path}`, import.meta.url);
 const ORIGIN = 'https://reels.example';
@@ -521,6 +522,56 @@ describe('a reel kept on the device', () => {
     assert.deepEqual(caches.paths(KEPT).sort(), [`/r/${OTHER}`, `/r/${OTHER}/audio/one.mp3`, `/r/${OTHER}/audio/two.mp3`, `/r/${OTHER}/play.json`]);
   });
 
+  // 24 Dec 2026: signing out of a library's computer signs out every device, and a film saved on a phone for a flight went with it
+  describe('and its account signed out here', () => {
+    const device = () => { const had = new Map(); return { had, getItem: (key) => had.get(key) ?? null, setItem: (key, value) => had.set(key, String(value)), removeItem: (key) => had.delete(key) }; };
+    /** Two reels saved, and the account signed out, with neither left behind. */
+    const signedOut = async () => {
+      const here = withReel(reelOnService(OTHER, { title: 'The offside rule' })), storage = device();
+      await keepReel(ID, here.hands);
+      await keepReel(OTHER, here.hands);
+      await letGoOf([ID, OTHER, '0123456789abcdefghijkl'], 'sam', { ...here.hands, storage });
+      assert.deepEqual(here.caches.paths(KEPT), []);
+      return { ...here, storage, hands: { ...here.hands, storage, opens: true } };
+    };
+
+    it('is saved again once the same account is back, and leaves nothing that says which reel it was', async () => {
+      const { storage, hands } = await signedOut();
+      const left = storage.getItem(KEPT_BEFORE);
+      assert.equal(JSON.parse(left).marks.length, 2, 'and none for a reel that was never saved');
+      for (const id of [ID, OTHER]) assert.ok(!left.includes(id), 'a reel is opened by its id, so the next person here is not told it');
+      assert.deepEqual(await keepAgain({ of: 'sam', ids: [ID, 'another-of-their-reels', OTHER] }, hands), [ID, OTHER]);
+      assert.ok((await isKept(ID, hands)) && (await isKept(OTHER, hands)));
+      assert.equal(storage.getItem(KEPT_BEFORE), null);
+    });
+
+    it('is not for anybody else who signs in here', async () => {
+      const { caches, storage, hands } = await signedOut();
+      assert.deepEqual(await keepAgain({ of: '', ids: [] }, hands), [], 'nobody known yet');
+      assert.ok(storage.getItem(KEPT_BEFORE));
+      assert.deepEqual(await keepAgain({ of: 'alex', ids: [ID] }, hands), []);
+      assert.deepEqual([caches.paths(KEPT), storage.getItem(KEPT_BEFORE)], [[], null]);
+    });
+
+    it('is tried again on the next page where it could not be fetched, but not where its maker has deleted it', async () => {
+      const { world, storage, hands } = await signedOut();
+      world.site[`/r/${ID}/play.json`] = { status: 404, body: '{"state":"gone"}' };
+      world.site[`/r/${OTHER}/audio/two.mp3`] = { status: 503, body: 'busy' };
+      assert.deepEqual(await keepAgain({ of: 'sam', ids: [ID, OTHER] }, hands), []);
+      assert.equal(JSON.parse(storage.getItem(KEPT_BEFORE)).marks.length, 1);
+      Object.assign(world.site, reelOnService(OTHER, { title: 'The offside rule' }));
+      assert.deepEqual(await keepAgain({ of: 'sam', ids: [ID, OTHER] }, hands), [OTHER]);
+      assert.equal(storage.getItem(KEPT_BEFORE), null);
+    });
+
+    it('is not left behind where they have signed out again before it came', async () => {
+      const { caches, storage, hands } = await signedOut();
+      assert.deepEqual(await keepAgain({ of: 'sam', ids: [ID, OTHER] }, { ...hands, still: () => false }), []);
+      assert.deepEqual(caches.paths(KEPT), []);
+      assert.equal(JSON.parse(storage.getItem(KEPT_BEFORE)).marks.length, 2, 'and it is saved the next time');
+    });
+  });
+
   it('is listed with the others, the newest first, however old, even one kept when reels went after 30 days', async () => {
     const { hands } = withReel({ ...reelOnService(OTHER, { title: 'The offside rule' }), ...reelOnService('0123456789abcdefghijkl', { title: 'An old one', expires: lastWeek }) });
     await keepReel('0123456789abcdefghijkl', hands);
@@ -727,7 +778,7 @@ describe('Your reels, each with its picture', () => {
     assert.match(yours, /<ul class="posters mine-list" id="mine-list" aria-labelledby="mine-title"><\/ul>/);
     assert.match(css, /\n\.posters\.mine-list \{ grid-template-columns: repeat\(auto-fill, minmax\(min\(100%, 17rem\), 1fr\)\);/);
     assert.match(css, /\n\.mine-reel \{ grid-row: span 2; grid-template-rows: subgrid; \}/, 'posters in a row as tall as each other, however tall what is under one of them grows');
-    assert.match(mine, /reelPoster\(reel\.id, calledMine\(reel\), reel\.key \? 'Made by you' : 'Sent to you', /);
+    assert.match(mine, /reelPoster\(reel\.id, calledMine\(reel\), whoseMine\(reel\), /);
     assert.match(mine, /item\.append\(poster, keys\);/);
     assert.match(mine, /keys\.replaceWith\(form\);/, 'renaming leaves the poster where it is');
     assert.match(mine, /freshTitles\(storage, \{ get: asked \}\)/, 'the titles of reels left before they were named come from the same answer as their pictures');

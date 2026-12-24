@@ -2022,8 +2022,10 @@ describe('the service over HTTP', async () => {
     assert.deepEqual(limitProblems(reelFromData(timetable), timetable), [], 'and a reel with one is within the limits here');
   });
 
-  it('makes a reel, shows it, makes its video and deletes it', async () => {
+  it('makes a reel, shows it, makes its video and deletes it', async (t) => {
     const client = await connect();
+    reels.momentOf = async () => 'ordinary';   // nobody's trouble, so its link is drawn with its own name and picture (mayName, moment.mjs)
+    t.after(() => { reels.momentOf = null; });
     const made = await client.callTool({ name: 'make_reel', arguments: tea });
     assert.equal(made.isError, undefined);
     const { id, watch } = made.structuredContent;

@@ -164,7 +164,7 @@ describe('the country at the foot, with the site open in two tabs', () => {
     const list = node({ querySelectorAll: () => list.children.map((li) => li.children[0]) });
     const dialog = node({ querySelector: (what) => ({ '.place-list': list, 'input[type="search"]': node({ value: '' }), '.place-none': node() })[what] });
     const name = node(), opener = node({ querySelector: () => name });
-    const was = ['document', 'localStorage', 'addEventListener'].map((one) => [one, Object.getOwnPropertyDescriptor(globalThis, one)]);
+    const told = [], was = ['document', 'localStorage', 'addEventListener', 'dispatchEvent'].map((one) => [one, Object.getOwnPropertyDescriptor(globalThis, one)]);
     const set = (one, value) => Object.defineProperty(globalThis, one, { value, configurable: true, writable: true });
     set('localStorage', storageOf(kept));
     set('document', {
@@ -172,6 +172,7 @@ describe('the country at the foot, with the site open in two tabs', () => {
       querySelectorAll: (what) => (what === '[data-open="place"]' ? [opener] : []), documentElement: { dataset: {} }
     });
     set('addEventListener', (type, fn) => { (heard[type] ??= []).push(fn); });
+    set('dispatchEvent', (event) => { told.push([event.type, name.textContent]); });
     try {
       startPlace();
       const pressed = () => list.children.map((li) => li.children[0]).filter((button) => button.attrs['aria-pressed'] === 'true').map((button) => button.dataset.pick);
@@ -187,6 +188,7 @@ describe('the country at the foot, with the site open in two tabs', () => {
       assert.equal(name.textContent, ': US', 'nothing else changes it');
       for (const fn of heard.pageshow ?? []) fn({ persisted: true });
       assert.equal(name.textContent, ': France', 'and one chosen while this tab was away, as Back brings it again');
+      assert.deepEqual(told, [['place', ': US'], ['place', ': France']], 'and the page is told, as what is sold there is another thing (till.js)');
     } finally {
       for (const [one, had] of was) { if (had) Object.defineProperty(globalThis, one, had); else delete globalThis[one]; }
     }
