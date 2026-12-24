@@ -800,7 +800,7 @@ describe('Your reels, each with its picture', () => {
     assert.match(mine, /reelPoster\(reel\.id, calledMine\(reel\), whoseMine\(reel\), /);
     assert.match(mine, /item\.append\(poster, keys\);/);
     assert.match(mine, /keys\.replaceWith\(form\);/, 'renaming leaves the poster where it is');
-    assert.match(mine, /freshTitles\(storage, \{ get: asked \}\)/, 'the titles of reels left before they were named come from the same answer as their pictures');
+    assert.match(mine, /const names = \(\) => learnNames\(storage, plays, \(\) => redraw\(\)\);/, 'the titles of reels left before they were named come from the same answer as their pictures');
     // a reel with nothing to draw yet has Reelie, and the sign its own page has
     assert.match(mine, /play\.state === 'gone' \? 'THIS REEL HAS GONE' : play\.state === 'failed' \? 'NO REEL THIS TIME'\s*: play\.state === 'ready' \? CANNOT_PLAY\.sign : MAKING\.includes\(play\.state\) \? waitingFor\(play\)\.sign : null;/, 'and one made that the player cannot read, as its page');
     assert.match(mine, /\nconst MAKING = \['writing', 'queued', 'recording'\];\n/);

@@ -15,7 +15,7 @@ import { titleFoot } from '../../src/pictures.js';
 import { Player, sceneNews } from '../../src/player.js';
 import { INTRO } from '../../src/reel.js';
 import { clockTime, narrationMs } from '../../src/timing.js';
-import { heldKeys, PULSE_ICONS, PULSE_MS, pulseFor, swipeAsks } from '../../src/touch.js';
+import { heldKeys, holdBar, PULSE_ICONS, PULSE_MS, pulseFor, swipeAsks } from '../../src/touch.js';
 import { transitionMs } from '../../src/transitions.js';
 
 /** Said under the picture while a scene waits for its line, in a reel that plays while Peter records it (as the player in a chat says: src/words.js). */
@@ -60,6 +60,9 @@ export function hush(keep = null) {
 
 /** Adds something with a pause() to the things only one of which talks at a time. */
 export function addTalker(talker) { talkers.add(talker); }
+
+/** Whether the sound is off: as it was last left, or, where the browser keeps nothing, as this page is marked. */
+export const isQuiet = () => soundKeptOff(deviceStorage()) || globalThis.document?.documentElement?.dataset.sound === 'off';
 
 /**
  * The browser's own voice, which reads a line that has no recording, made to read at a
@@ -327,7 +330,7 @@ export class ReelPlayer {
       this.then.addEventListener('click', () => this.leaveFull());
     }
     talkers.add(this);
-    if (soundKeptOff(deviceStorage())) this.showSound(true);   // switched off on an earlier reel: its key says so before the reel has come
+    if (isQuiet()) this.showSound(true);   // switched off on an earlier reel, or before this script came: its key says so before the reel has come
     root.pixelreel = this;     // a small window into the player, for automated checks and the curious
     this.nextKey = find('reel-next');
     this.wire(find('reel-back'), this.nextKey);
@@ -446,25 +449,21 @@ export class ReelPlayer {
       const box = this.seek.getBoundingClientRect();
       this.player.seek(Math.max(0, Math.min(1, (e.clientX - box.left) / box.width)) * this.show.line.total);
     };
-    this.seek.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0 || !this.player) return;
-      e.preventDefault();
-      this.seek.focus();
-      this.seek.setPointerCapture(e.pointerId);
-      this.intro = false;
-      this.scrubbing = { resume: this.player.playing };
-      this.player.pause();   // scrub with the picture held, then carry on from wherever it lands
-      toPointer(e);
+    holdBar(this.seek, {   // a finger that means to move the page moves nothing here
+      ready: () => Boolean(this.player),
+      grab: (e) => {
+        this.intro = false;
+        this.scrubbing = { resume: this.player.playing };
+        this.player.pause();   // scrub with the picture held, then carry on from wherever it lands
+        toPointer(e);
+      },
+      along: toPointer,
+      drop: () => {
+        const { resume } = this.scrubbing;
+        this.scrubbing = null;
+        if (resume) this.player.play();
+      }
     });
-    this.seek.addEventListener('pointermove', (e) => { if (this.scrubbing) toPointer(e); });
-    const done = () => {
-      if (!this.scrubbing) return;
-      const { resume } = this.scrubbing;
-      this.scrubbing = null;
-      if (resume) this.player.play();
-    };
-    this.seek.addEventListener('pointerup', done);
-    this.seek.addEventListener('pointercancel', done);
     this.seek.addEventListener('keydown', (e) => {
       if (!this.player) return;
       const step = ALONG[e.key];
@@ -661,10 +660,11 @@ export class ReelPlayer {
       onMissing: (index, how) => this.unheard(index, how),
       onArrive: () => this.player?.resync(),
       onWait: () => this.player?.stall(), onSound: (ms) => this.player?.resync(ms),   // a recording slow to come: the pictures wait for the words
+      onGoOn: () => this.player?.play(),   // and gave it back (the call has ended)
       onHalt: (ms) => this.player?.pause(ms)   // the phone stopped the sound (a call, headphones out): paused where the words stopped, and Play carries on from there
     });
     this.player = new Player({ count: reel.scenes.length, narrator: this.narrator, durations, onChange: (state) => this.changed(state), timer, now });
-    this.player.muted = soundKeptOff(deviceStorage());   // as it was left, on the reel before or the visit before
+    this.player.muted = isQuiet();   // as it was left, on the reel before or the visit before
     this.intro = true;
     this.played = false;
     this.wasEnded = false;
@@ -937,8 +937,8 @@ export class ReelPlayer {
    * it before anything is drawn, so the key and the words before Play are right from the start).
    */
   toggleSound() {
-    if (!this.player) return;
-    const muted = !this.player.muted;
+    if (!this.player && this.soundKey.disabled) return;   // a reel still being made
+    const muted = !(this.player ? this.player.muted : isQuiet());   // pressed while its reel is still on its way, it opens so
     keepSound(deviceStorage(), muted);
     if (muted) document.documentElement.dataset.sound = 'off'; else delete document.documentElement.dataset.sound;
     for (const talker of talkers) talker.hearSound?.(muted);

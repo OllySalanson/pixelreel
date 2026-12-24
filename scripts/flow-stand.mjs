@@ -250,7 +250,8 @@ const bank = keptBank(new DiskStore(data), createBank(), { log });
 /**
  * Stands in for Claude's word of what kind of moment it is (service/moment.mjs), about as soon as Claude's comes: what the plain rules
  * say (site/js/trouble.js), but for a school's promise that nobody will be left out, and otherwise that it is an ordinary question, which makes nothing play. Words with "only Claude" in them are a child's trouble that no rule sees,
- * and with "claude is away" have no answer; "hair pink" is everyday, though the rules think not ("my sister is dying her hair pink"). Of what a reel
+ * and with "claude is away" have no answer; "hair pink" is everyday, though the rules think not ("my sister is dying her hair pink"),
+ * and "waving out by the buoy" is danger now, which no rule hears ("theres an arm waving out by the buoy"). Of what a reel
  * says itself it is PIXELREEL_FLOW_MADE, where that is set (child, worry): a photo's reel turns out to be about somebody being hurt. Set to "away" it is
  * never said, and to "away,child" only the fourth time it is asked, as on a day Claude is down and comes back.
  */
@@ -264,6 +265,7 @@ const momentOf = async (words, { made = false } = {}) => {
   }
   if (/claude is away/i.test(words)) return null;
   if (/hair pink/i.test(words)) return 'everyday';
+  if (!made && /waving out by the buoy/i.test(words)) return 'danger';
   return (made || promiseOnly(words) ? null : troubleIn(words)) ?? (/only claude/i.test(words) ? 'child' : 'ordinary');
 };
 

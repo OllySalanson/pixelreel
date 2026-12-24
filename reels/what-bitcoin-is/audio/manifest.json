@@ -4,37 +4,37 @@
   "clips": [
     {
       "text": "What is a bitcoin, actually? Well, there's no coin. Not in your phone, not in a vault, not anywhere. There's a notebook of who's paid who. And bitcoins are just lines in it.",
-      "file": "926fabd3a80c1d98.mp3",
+      "file": "2ff4ae4c5cf28a87.mp3",
       "seconds": 10.8
     },
     {
       "text": "Your bank's got a notebook like that. But there's only the bank's, and the bank's in charge of it. This one's kept by thousands of computers, all over the world, and every copy's kept the same.",
-      "file": "34a913d32460a841.mp3",
+      "file": "f65c5608249d99f1.mp3",
       "seconds": 9.68
     },
     {
       "text": "So say Meg pays Sid. Nothing goes from her to him. A line gets written: one, from Meg's code to Sid's. And the same line turns up in every copy.",
-      "file": "22524271952b32ca.mp3",
+      "file": "2db528e7c1aff391.mp3",
       "seconds": 11.12
     },
     {
       "text": "Could you just write yourself a million? In your copy, yes. But all the others check it. And there's no line saying where you got it. So they take no notice.",
-      "file": "bde980edefc45626.mp3",
+      "file": "607633fae4726bb6.mp3",
       "seconds": 8.08
     },
     {
       "text": "So where do they come from, then? Every ten minutes or so, one computer wins a race to add a page. And it gets paid, in brand new bitcoin. That's why they bother.",
-      "file": "736276a54760f248.mp3",
+      "file": "4a4282418904001b.mp3",
       "seconds": 9.2
     },
     {
       "text": "So what makes it yours? A key. It's a secret number, far too long to guess. It signs for you, so never share it. Only the key can pass it on. Lose it for good, and there's nobody to ring.",
-      "file": "c6bd1560d8a77e13.mp3",
+      "file": "d075426b7f5aadac.mp3",
       "seconds": 11.44
     },
     {
       "text": "So that's bitcoin. Lines, in a notebook with thousands of copies, and nobody in charge.",
-      "file": "65b72ea6a1343963.mp3",
+      "file": "d49880df9ba64577.mp3",
       "seconds": 6.16
     }
   ]

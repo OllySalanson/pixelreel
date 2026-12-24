@@ -7,6 +7,8 @@
   // the site's own address may ask. The service cannot tell, as its host takes the stop off (24 Dec 2026), so the page goes home itself.
   const { protocol, hostname, port, pathname, search, hash } = globalThis.location ?? {};
   if (hostname?.endsWith('.')) location.replace(`${protocol}//${hostname.replace(/\.+$/, '')}${port ? `:${port}` : ''}${pathname}${search}${hash}`);
+  // The page's scripts, all asked for now: a browser runs this once the styles before it are in, so they have the line to themselves (scriptsAhead in service/site.mjs)
+  for (const link of document.querySelectorAll('link[rel="ahead"]')) link.rel = 'modulepreload';
   // A page and its scripts are of one version, which is in each one's address (service/static.mjs), and a page is loaded anew where
   // they are not: one a browser kept from before pages said theirs (data-code); one of a version that is gone (pixelreelGone,
   // put before this by the service); and one whose script or styles did not come, lost on the way or asked of a copy of the
@@ -121,6 +123,19 @@
   } catch {
     // nothing kept: the sound is on
   }
+  // Turn sound off, pressed before the player's script has come, is done here, as toggleSound does it (player.js), which finds it so as it wakes. It
+  // was lost without a word: somebody in a waiting room pressed it, then Play, and the reel spoke out loud (24 Dec 2026).
+  addEventListener('click', (e) => {
+    const key = e.target?.closest?.('.reel-sound');
+    if (!key || key.disabled || key.closest('.reel').pixelreel) return;
+    const off = root.dataset.sound !== 'off';
+    if (off) root.dataset.sound = 'off'; else delete root.dataset.sound;
+    try {
+      if (off) localStorage.setItem('pixelreel-sound', 'off'); else localStorage.removeItem('pixelreel-sound');
+    } catch {
+      // it lasts as long as the page
+    }
+  });
   // Whether this device has reels of its own (Your reels, mine.js), so the
   // home page greets someone coming back with the way to them from the first moment, rather
   // than changing its words once the scripts have run.
@@ -327,8 +342,9 @@
   // what was chosen as it wakes (notes.js). Speak is left as it is: nobody is listened to ten seconds after they pressed.
   let kept = null;
   addEventListener('click', (e) => {
-    const key = e.target?.closest?.('button[data-choose], button[data-open], #mynotes-file, #mynotes-turn, .mynotes-try-one, #munch-ask');
+    const key = e.target?.closest?.('button[data-choose], button[data-open], #mynotes-file, #mynotes-turn, .mynotes-try-one, #munch-ask, #mynotes-make');
     if (!key || key === kept || key.pixelreel) return;
+    if (key.id === 'mynotes-make' && !document.getElementById('mynotes-box').value.trim() && !document.getElementById('mynotes-files').files?.length) { document.getElementById('mynotes-box').focus(); return; }   // nothing to make a reel of yet: here is where to write it
     if (key.id === 'mynotes-file') { document.getElementById('mynotes-files').click(); return; }
     kept?.pixelreelPressed();   // another one, pressed before: only one of them is meant
     kept = key;
@@ -376,6 +392,23 @@
   });
   // the scripts did not come: nothing is starting
   addEventListener('error', (e) => { if (e.target?.type === 'module') forget(); }, true);
+
+  // Watch the answer too, by a press or by Enter in the box. It is off in the page as it comes, for a browser that runs no scripts, and a question typed, or a
+  // photo given, and it pressed came to nothing until the box was awake, without a word (24 Dec 2026). It is on from the moment it is read.
+  const turnOn = () => { const make = document.querySelector('.mynotes[data-first] #mynotes-make'); if (make) make.disabled = false; return Boolean(make); };
+  if (!turnOn()) {
+    const comes = new MutationObserver(() => { if (turnOn()) comes.disconnect(); });
+    comes.observe(root, { childList: true, subtree: true });
+    addEventListener('DOMContentLoaded', () => comes.disconnect());
+  }
+  addEventListener('submit', (e) => { if (e.target?.id === 'mynotes-add') e.preventDefault(); });   // which would load the page again
+  addEventListener('keydown', (e) => {
+    const box = e.target, make = box?.id === 'mynotes-box' && e.key === 'Enter' ? document.getElementById('mynotes-make') : null;
+    if (!make || make.pixelreel || make.disabled || e.shiftKey || e.altKey || e.isComposing) return;
+    if (!e.ctrlKey && !e.metaKey && /[:,]\s*$/.test(box.value.slice(0, box.selectionStart))) return;   // a new line, as goesOn has it (notes.js)
+    e.preventDefault();
+    if (!e.repeat) make.click();
+  });
 
   // Things to try on the home page (Try one, with the box) that this device has made a reel of
   // go to the end of the list, oldest first, which notes.js keeps: so someone coming back is

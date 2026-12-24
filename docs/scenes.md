@@ -119,7 +119,8 @@ one after another and the place goes slowly by behind them, so it never looks st
 picture: { type: 'title', text: 'TEA', sub: 'From the bush to the cup' }
 ```
 
-**list**: items arriving one by one with a tick (or a number), `every` seconds from `start`. An
+**list**: items arriving one by one with a tick (or a number), `every` seconds from `start`, or each at its own of `times`
+(`times: [0.6, 1.5, 4.2]`, one for each item; so have icons, a flow, a compare and a table). An
 item that reports something was not done ("Tests not run") has a dash, not a tick. Advice ("Never share
 your PIN") is ticked as anything else is.
 
