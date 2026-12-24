@@ -199,7 +199,7 @@ async function handleReel(req, res, id, rest, context) {
     // A reel's link lets anybody watch it, and nobody hear what was typed to make it, nor of the reel it was made from: what says
     // anything of either is given only to an ask that brings the key its maker was given, as their page does (real-life F34 and F35, 24 Dec 2026)
     const before = status.follows ?? status.again ?? null;
-    const mine = (before || status.cannot || status.help || reels.momentOf || reels.moment(status).asked || ['writing', 'failed'].includes(status.state)) && await reels.owns(id, req.headers['x-reel-key']);
+    const mine = (before || status.cannot || status.help || reels.isUncounted(status) || reels.momentOf || reels.moment(status).asked || ['writing', 'failed'].includes(status.state)) && await reels.owns(id, req.headers['x-reel-key']);
     // `paused`: no reel could be made for anyone just then (Pause, limits.mjs), so its page offers the reels that are ready
     // `givenBack`: it did not count as one of its maker's, which their page says
     if (status.state === 'failed') Object.assign(play, { error: whyNot(status, mine) }, status.paused ? { paused: true } : {}, mine && status.givenBack ? { givenBack: true } : {});
@@ -231,6 +231,7 @@ async function handleReel(req, res, id, rest, context) {
     if (mine && reels.momentOf && !play.playful && (!said || isFine(said)) && !(allTyped(status) ? moment.asked : moment.made)) play.unsaid = true;
     // or that it is known, and goes on their list: one that was taken off before it was known to be ordinary comes back (freshTitles)
     else if (mine && reels.momentOf && status.state === 'ready' && !putsAway(await reels.notesOf(id), moment, status)) play.listed = true;
+    if (mine && reels.isUncounted(status)) play.notCounted = true;   // it is not counted, so its page asks afresh how many are left (watch.js)
     if (mine && status.cannot) play.cannot = status.cannot;   // what it was asked for that no reel can do (cannotDo in try.mjs), for whoever made it
     if (status.state !== 'writing' && status.state !== 'failed') play.about = { topic: status.topic ?? null, scenes: status.scenes ?? null, missing: status.missing ?? [] };
     // once it is written, for its end to say: what it taught, as the website's writer put it, and what it was made from (endOf, site/js/reels.js)
@@ -618,7 +619,7 @@ async function letIn(req, res, context, { source, button, press }) {
   let admitted = null;
   if (context.door) {
     // it holds the most it is likely to cost, by what it is made from (websiteHold): a reel made again is written from the reel
-    const asked = await context.door.admit(req, { caller, button: Boolean(button), hold: websiteHold(source.kind === 'reel' ? null : from, { careful: source.careful === true }) });
+    const asked = await context.door.admit(req, { caller, button: Boolean(button), hold: websiteHold(source.kind === 'reel' ? null : from, { careful: source.careful === true }), quiet: asPressed && putsAway(wordsGiven(source), {}, { from }) ? asPressed.id : null });
     if (asked.refused) { await away(asked.refused.status, asked.refused.body); return; }
     admitted = asked.admitted;
   }
@@ -669,7 +670,7 @@ async function letIn(req, res, context, { source, button, press }) {
     source = await readableSource(source, { log: context.log });
     await writer.fits?.(source);   // too long to read is said here and now, while what was given is still in front of them
     begun = await reels.begin(source.kind === 'reel' ? source.title : WRITING_TITLE, {   // one made again has its name from the first, while it waits too
-      as: asPressed, owned: true, own, from, made, counted: admitted ? context.door.countedOf(admitted) : null, language: source.language, narrator: source.narrator, cannot: cannotOf(cannotDo(source), own), ...(source.kind === 'next' ? { follows: source.follows, sameMaker, notes: keptNotes(source) } : source.kind === 'notes' ? { notes: keptNotes(source) } : source.kind === 'reel' ? { again: source.again, sameMaker } : {})
+      as: asPressed, owned: true, own, from, made, counted: admitted ? context.door.countedOf(admitted) : null, notCounted: Boolean(admitted?.quiet), language: source.language, narrator: source.narrator, cannot: cannotOf(cannotDo(source), own), ...(source.kind === 'next' ? { follows: source.follows, sameMaker, notes: keptNotes(source) } : source.kind === 'notes' ? { notes: keptNotes(source) } : source.kind === 'reel' ? { again: source.again, sameMaker } : {})
     });
   } catch (err) {
     notWritten?.();
@@ -694,7 +695,8 @@ async function letIn(req, res, context, { source, button, press }) {
   led?.(begun.id);
   moment(begun.id);
   sendJson(res, 200, { id: begun.id, watch: `/r/${begun.id}`, title: begun.title, key: begun.key, ...helpTold(begun), ...(admitted ? context.door.told(admitted) : {}) }, admitted ? context.door.begun(admitted, begun.id) : {});
-  if (admitted) context.during('a reel listed with its account', moment.away(begun.id).then((away) => (away ? null : context.door.listed(admitted, begun))));   // but one that shows who to ring, on no list
+  // but one that shows who to ring, on no list, nor counted: `known` once that is settled
+  if (admitted) context.during('a reel listed with its account', admitted.known = moment.away(begun.id).then((away) => (away ? context.door.unlisted(admitted, begun.id) : context.door.listed(admitted, begun))));
   const job = context.during('a reel being written', writeReel(context, begun.id, source, tried, matched, admitted).finally(() => context.writing.delete(job)));
   context.writing.set(job, cutOff(context, begun.id, { source, matched, joins, admitted }, tried));
 }
@@ -710,7 +712,7 @@ function askedMoment({ reels, during, log }, source, { free = false } = {}) {
   const said = words ? reels.momentOf(words, { free }) : Promise.resolve(null);
   const note = (id) => during('what kind of moment a reel is', said.then((moment) => (moment ? reels.tellMoment(id, 'asked', moment) : null)).catch((err) => log(`${id}: what kind of moment it is could not be noted: ${err.message}`)));
   // and whether it goes on no list: one made again as the reel it was made from does, and a copy as the reel it is of
-  const away = async (id) => { const asked = await said.catch(() => null), status = await reels.status(id) ?? { id }; return putsAway(wordsGiven(source), { ...reels.moment(status), ...(asked ? { asked } : {}) }, status); };
+  const away = async (id) => { if (putsAway(wordsGiven(source), {}, await reels.status(id))) return true; const asked = await said.catch(() => null), status = await reels.status(id) ?? { id }; return putsAway(wordsGiven(source), { ...reels.moment(status), ...(asked ? { asked } : {}) }, status); };
   return Object.assign(note, { away });
 }
 
@@ -720,10 +722,10 @@ function askedMoment({ reels, during, log }, source, { free = false } = {}) {
  */
 const cutOff = ({ limits, door, reels }, id, { source, matched, joins, admitted }, tried) => ({
   id, admitted,
-  given: { source, matched, joins, admitted: admitted && { account: admitted.account, member: admitted.member, taken: admitted.taken, counted: admitted.counted } },
+  given: { source, matched, joins, admitted: admitted && { account: admitted.account, member: admitted.member, taken: admitted.taken, period: admitted.period, quiet: admitted.quiet, counted: admitted.counted } },
   async fail() {
     limits?.tries.undo(tried, { daily: false });
-    if (admitted) await door.giveBack(admitted);
+    if (admitted) await door.giveBack(admitted, id);
     await reels.fail(id, RESTARTED_SAYS, { givenBack: Boolean(admitted) });
   }
 });
@@ -762,6 +764,7 @@ async function takeOver(req, res, context) {
     context.writing.set(job, cutBeside(context, id, beside, joins));
     return;
   }
+  if (admitted?.quiet) reels.uncounted.add(id);
   if (joins && saved && !saved.leading(...joins)) saved.lead(...joins)(id);   // whoever asks the same now is given it too
   if (admitted && money) {
     // what it may cost is held again here, as the other copy lets its own go; written all the same if it cannot be, as it was let in
@@ -836,7 +839,7 @@ async function handleForget(req, res, id, { reels, door, writing, baseUrl, log }
   if (counted && admitted) Object.assign(admitted, { taken: null, connection: null, back: true });
   if (!(await reels.remove(id))) counted = null;   // another press has it
   log(`${id}: deleted by whoever made it${counted ? ', before it was written' : ''}`);
-  const { headers = {}, told = {} } = (await door?.stopped(req, id, counted)) ?? {};
+  const { headers = {}, told = {} } = (await door?.stopped(req, id, counted, { notCounted: reels.isUncounted(status) })) ?? {};
   door?.over(id);
   sendJson(res, 200, { deleted: true, ...told }, headers);
 }
@@ -1040,11 +1043,12 @@ async function writeReel(context, id, source, tried, matched = 0, admitted = nul
         reels.unnote?.(id);   // what its page showed of the first writer's scenes is gone: the next starts again
       }
     });
-    if (written) door?.written(admitted, { id, ...source.where, counted: !source.uncounted });
     // what was typed may be ordinary, and the reel be about somebody being hurt: then it comes off its account's list too, and so off every device
-    // that has it from there. Its own page takes it off the device it is open on, and one that was shut never heard (24 Dec 2026)
-    if (written && admitted?.account) {
-      context.during('a reel taken off its account\'s list', reels.judgedOnce(id).then((moment) => (putsAway(wordsGiven(source), moment, written) ? door.unlisted(admitted, id) : null)));
+    // that has it from there, and is not counted. Its own page takes it off the device it is open on, and one that was shut never heard (24 Dec 2026)
+    if (written && admitted) {
+      const known = Promise.resolve(admitted.known).catch(() => {}).then(() => reels.judgedOnce(id)).then((moment) => (putsAway(wordsGiven(source), moment, written) ? door.unlisted(admitted, id) : null));
+      context.during('a reel taken off its account\'s list', known);
+      door?.written(admitted, { id, ...source.where, counted: !source.uncounted, known: known.catch(() => {}) });
     }
     // one typed question that is nobody's own, by the rule and by Claude's word: its reel is kept for the next to ask it (saved.mjs)
     if (written && oneQuestion(source)) saved?.later(source.notes[0], id, { general: written.general === true && !dated && !KINDS.includes(reels.moment?.(written)?.asked), reach: written.reach ?? null, place: source.where?.place ?? null });
@@ -1068,7 +1072,7 @@ async function writeReel(context, id, source, tried, matched = 0, admitted = nul
     // whose page would not open, or had nothing in it: a stranger's one free reel went on one, and they were asked to sign in (23 Dec 2026).
     // Their hour keeps that, so that nobody can have links tried all day.
     const givenBack = (err instanceof TryError && (err.free || err.unread)) || ours;
-    if (givenBack) await door?.giveBack(admitted);
+    if (givenBack) await door?.giveBack(admitted, id);
     const known = err instanceof TryError || err instanceof ReelError;
     if (!known) log(`try: ${id} could not be written: ${err.stack ?? err}`);
     const why = err instanceof TryError ? err.message : err instanceof ReelError ? 'Claude could not write that reel. Try again, or try other words.' : 'Something went wrong. Try again in a while.';
@@ -1279,7 +1283,14 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
   };
   if (context.door) {
     context.door.paused = () => pause.held();
-    reels.giveBack = (counted) => context.door.giveBack(counted);   // of a reel that cannot be heard (Reels.unheard)
+    reels.giveBack = (counted, id) => context.door.giveBack(counted, id);   // of a reel that cannot be heard (Reels.unheard)
+    reels.saidLate = async (id) => {
+      const status = await reels.status(id);
+      if (!status?.counted) return;
+      const away = putsAway(await reels.notesOf(id), reels.moment(status), status);
+      if (away) await context.door.unlisted(status.counted, id);
+      if (away || status.momentMade) await reels.update(id, { counted: undefined });   // said once, either way
+    };
     reels.settled = (id) => context.door.over(id);
   }
   // The things to try in the box on the home page, each kept ready so that a press plays at once (saved.mjs), under the

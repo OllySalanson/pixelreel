@@ -2538,6 +2538,11 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
    A reel stopped before it was written ("Stop and change my question", or deleted from Your reels) is given back and the box says how
    many are left (`Door.stopped`). Claude has been paid for it all the same, so an account has three a day back (`STOPS_A_DAY`), and
    without one each still counts against the connection; the hour's limit counts every one.
+   A reel that showed who to ring and so is on no list (`putsAway`, `service/moment.mjs`) is not counted, as a number one lower told a whole
+   family that somebody had made one (`Door.unlisted`, `Accounts.quietly`): not even as it is begun where the plain rules know it, with none
+   left too; and where only Claude or the reel itself says so, it is given back then, once. Three a day (`QUIET_A_DAY`), for an account or, without one, a
+   connection, and any more count. The account keeps what became of its last twelve (`quietly`), and Keep it counts one. The email that
+   says a month's are all made waits until it is known. The day's money and the hour's limit count every one.
 4. **The money** (`service/money.mjs`): `PIXELREEL_FREE_POT`, pounds a day that reels for people without an account come
    out of, with what their kept reels cost (one read afresh in another voice, or a typed question checked for one that
    means the same: past it, a kept reel is given in the voice it has), and past it they are asked to sign in; and

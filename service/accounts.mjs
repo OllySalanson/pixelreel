@@ -143,6 +143,10 @@ const madeBy = (a, b, both = false) => (!a?.period || !b?.period || a.period !==
 /** How many reels an account may stop in a day, as they are written, and have back: enough for a slip or two, and not a way to have Claude write all day for nothing. */
 export const STOPS_A_DAY = 3;
 
+/** How many reels an account, or a connection without one, may have in a day that showed who to ring and so are not counted (Accounts.quietly), and how many of them it remembers. */
+export const QUIET_A_DAY = 3;
+const QUIET_KEPT = 12;
+
 /**
  * The accounts, kept in `db`. An account is { email, plan, via, joined, made: { period, count }, outs }: `made` counts the
  * new reels made in the allowance's period (periodOf), which take() and giveBack() change, one at a time even when two
@@ -309,20 +313,61 @@ export class Accounts {
 
   /** Counts one new reel against account `id`, if it has made fewer than `most` in the `period` it is `at`: true if it may, false if not, null if there is no such account. */
   take(id, { most, period, at = this.now() }) {
-    if (period === 'paid') return this.#change(id, (account) => (this.paid(account) && account.pay.count < most ? { ...account, pay: { ...account.pay, count: account.pay.count + 1 } } : null));
-    const now = periodOf(at, period);
-    return this.#change(id, (account) => {
-      const count = account.made?.period === now ? account.made.count : 0;
-      return count >= most ? null : { ...account, made: { period: now, count: count + 1 } };
-    });
+    return this.#change(id, (account) => this.#more(account, { most, period, at }));
+  }
+
+  /** `account` with one reel more in the `period` it is `at`, or null where it has made `most`. */
+  #more(account, { most, period, at = this.now() }) {
+    if (period === 'paid') return this.paid(account) && account.pay.count < most ? { ...account, pay: { ...account.pay, count: account.pay.count + 1 } } : null;
+    const now = periodOf(at, period), count = account.made?.period === now ? account.made.count : 0;
+    return count >= most ? null : { ...account, made: { period: now, count: count + 1 } };
   }
 
   /**
    * Gives back one reel (it was never made) to the `period` it was counted in, as take() was told, and to no other: one of December's that
-   * failed in January was taken off January's (bug hunt, 24 Dec 2026). For a month paid for, only while that is still the month (`from`).
+   * failed in January was taken off January's (bug hunt, 24 Dec 2026). For a month paid for, only while that is still the month (`from`). Not
+   * where `reel` was given back already, or is not to be (quietly).
    */
-  giveBack(id, taken) {
-    return this.#change(id, (account) => this.#less(account, taken));
+  giveBack(id, taken, reel = null) {
+    return this.#change(id, (account) => (this.#quiet(account, reel) ? null : this.#less(account, taken)));
+  }
+
+  /** What became of reel `reel` of `account`'s that showed who to ring: { reel, day, as }, or undefined for any other. */
+  #quiet(account, reel) {
+    return reel ? account.quietly?.find((one) => one.reel === reel) : undefined;
+  }
+
+  /**
+   * Reel `reel` of account `id`'s showed who to ring, and is on no list, so it is not counted either: what it was `taken` as, if it was, is given
+   * back. A child asked about their uncle on their dad's account, and "2 free reels left", with no reel listed, told him that somebody had made
+   * one (24 Dec 2026). QUIET_A_DAY a day, and any more count as every reel does. True if it is not counted; the account keeps what became of
+   * each (`as`: 'quiet', 'counted' or 'kept'), so that it is given back once, whoever says so, however late, and whatever becomes of it after.
+   */
+  async quietly(id, { reel, taken = null }) {
+    const day = periodOf(this.now(), 'day');
+    let as = null;
+    const changed = await this.#change(id, (account) => {
+      as = null;
+      if (account.closed || this.#quiet(account, reel)) return null;
+      const less = taken ? this.#less(account, taken) : account;
+      if (!less) return null;   // of a month that is over: there is nothing to give back
+      as = (account.quietly ?? []).filter((one) => one.day === day && one.as !== 'counted').length < QUIET_A_DAY ? 'quiet' : 'counted';
+      return { ...(as === 'quiet' ? less : account), quietly: [{ reel, day, as }, ...(account.quietly ?? [])].slice(0, QUIET_KEPT) };
+    });
+    return Boolean(changed) && as === 'quiet';
+  }
+
+  /** Reel `reel`, which was not to be counted, was never begun: as if it had not been asked for. */
+  notQuiet(id, reel) {
+    return this.#change(id, (account) => (this.#quiet(account, reel) ? { ...account, quietly: account.quietly.filter((one) => one.reel !== reel) } : null));
+  }
+
+  /** Whoever made reel `reel` asked to have it on their list after all (Keep it): it is counted now, as one of their `allowance`, where it was not. */
+  kept(id, reel, allowance) {
+    return this.#change(id, (account) => {
+      if (this.#quiet(account, reel)?.as !== 'quiet') return null;
+      return { ...(allowance && this.#more(account, allowance) || account), quietly: account.quietly.map((one) => (one.reel === reel ? { ...one, as: 'kept' } : one)) };
+    });
   }
 
   /** `account` with one reel fewer in the `period` it was counted in, or null where that has none, or is over. */
@@ -336,16 +381,18 @@ export class Accounts {
    * Gives back a reel its maker stopped before it was written, STOPS_A_DAY a day at most, as each has been paid for all the same:
    * 'back', 'many' where they have stopped that many today, or null where there is nothing to give back.
    */
-  async stopped(id, taken) {
+  async stopped(id, taken, reel = null) {
     const day = periodOf(this.now(), 'day');
-    let many = false;
+    let many = false, quiet = false;
     const back = await this.#change(id, (account) => {
+      quiet = this.#quiet(account, reel)?.as === 'quiet';   // given back already
+      if (quiet) return null;
       const count = account.stops?.day === day ? account.stops.count : 0;
       many = count >= STOPS_A_DAY;
       const less = many ? null : this.#less(account, taken);
       return less && { ...less, stops: { day, count: count + 1 } };
     });
-    return back ? 'back' : many ? 'many' : null;
+    return back || quiet ? 'back' : many ? 'many' : null;
   }
 
   /**
