@@ -1411,6 +1411,27 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     }
   });
 
+  // a text message shared from a phone lost all its words to the link on its last line, and a reel was used up on the link (24 Dec 2026)
+  it('sends all of what a phone shared, the words over a link on a line of its own too', async () => {
+    const { startNotes } = await import('../site/js/notes.js'), link = 'https://example.org/x1', page = doorHome(), had = Object.getOwnPropertyDescriptor(globalThis, 'fetch'), sent = [];
+    globalThis.fetch = async (at, init) => { if (init?.method === 'POST' && String(at) === '/try') sent.push(JSON.parse(init.body).notes); throw new Error('no reel is made here'); };
+    try {
+      const notes = startNotes('make', { first: true });
+      notes.ready();
+      const shared = [[link, [link]], [`Fracture clinic, Tue 4 Feb, 9:30am.\nTo change it go to:\n${link}`, [link, 'Fracture clinic, Tue 4 Feb, 9:30am.\nTo change it go to:']], [`Your operation is on 4 February. Our notice is at ${link}`, [`Your operation is on 4 February. Our notice is at ${link}`]]];
+      for (const [words] of shared) {
+        const before = sent.length;
+        notes.add(words, { andMake: true });
+        for (let i = 0; i < 40 && sent.length === before; i += 1) await new Promise((done) => { setTimeout(done, 5); });
+        await new Promise((done) => { setTimeout(done, 5); });
+      }
+      assert.deepEqual(sent, shared.map(([, all]) => all));
+    } finally {
+      Object.defineProperty(globalThis, 'fetch', had);
+      page.put();
+    }
+  });
+
   // a photo of a council tax letter too blurred to read: reels said the wrong day and the wrong amount as plain facts (24 Dec 2026)
   it('says a photo is too blurred to be sure of, before a reel is spent on it, and makes none of one shared from a phone', async () => {
     const { blurredSays, startNotes } = await import('../site/js/notes.js'), wrongly = 'A date or an amount may be read wrongly. Add a clearer one if you can.';

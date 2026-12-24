@@ -481,7 +481,7 @@ describe('the writer', () => {
   const reader = (pages) => [{ type: PAGE_READER, name: 'web_fetch', max_uses: pages, max_content_tokens: pageTokens(pages) }];
 
   it('lets Claude read every page the visitor names, up to three, so that "compare these two" reads both (gap 11, 12 Dec 2026)', async () => {
-    const client = fakeClient(...Array(7).fill(0).map(() => reply(JSON.stringify(tea))));
+    const client = fakeClient(...Array(8).fill(0).map(() => reply(JSON.stringify(tea))));
     const write = createWriter({ client });
     const A = 'https://www.gov.uk/apply-first-provisional-driving-licence', B = 'https://www.gov.uk/renew-driving-licence';
     // as the home page's box sends them: one link held as a link, the other pasted into the line with words (notesOf in site/js/notes.js)
@@ -503,6 +503,8 @@ describe('the writer', () => {
     await write({ kind: 'notes', notes: ['https://a.example/1', 'https://b.example/2'], file: { kind: 'picture', type: 'image/png', data: 'iVBORw0=' } });
     assert.equal(client.asked[6].tools, undefined, 'no page at all with a file');
     assert.doesNotMatch(client.asked[6].messages[0].content[1].text, /web addresses/);
+    await write(words('are https://en.wikipedia.org/wiki/Mercury_(planet) and https://en.wikipedia.org/wiki/Mercury_(element) alike?'));
+    assert.deepEqual(client.asked[7].tools, reader(2), 'and Wikipedia\'s own brackets are left on its addresses');
   });
 
   it('reads less of each page the more there are, so a reel of links never costs more than one of a long PDF', () => {
