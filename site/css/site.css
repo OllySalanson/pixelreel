@@ -851,6 +851,12 @@ html.reel-filling { overflow: hidden; }
   .reel.is-full .reel-keys.paired .reel-sound > span { font-size: 0; }
   .reel.is-full .reel-keys.paired .reel-sound .ico { width: 1.5rem; height: 1.5rem; margin: 0; }
 }
+/* and at the end, in bigger or wider letters, Again and Next stand in the room the keys had, on one row, and ask for no more: as wide as their own words on one line, they left the last words
+   30 in every 100 of a phone on its side, a tall thin column over which the picture was 60 pixels wide of 667, and the key out of full screen off the top of it (24 December 2026) */
+@media (max-height: 34rem) {
+  html:is([data-size="2"], [data-size="3"], [data-space="2"], [data-space="3"], [data-font="opendyslexic"]) .reel.has-turn.is-full > .reel-turn { width: 0; min-width: 100%; flex-wrap: nowrap; gap: calc(var(--u) * 2.5); }
+  html:is([data-size="2"], [data-size="3"], [data-space="2"], [data-space="3"], [data-font="opendyslexic"]) .reel.is-full > .reel-turn > :is(button, .btn) { min-width: 0; padding: 0.2rem 0.4rem; font-size: min(0.9375rem, 4.6vw); letter-spacing: 0.02em; word-spacing: normal; }
+}
 /* a reel that is still being made: its buttons are there, switched off, and its words have room for two lines, kept on
    its page once it plays, so a reel whose words take one line does not pull everything under it up when it can be played */
 .reel-keys button:disabled, .reel-keys button[aria-disabled="true"], .reel-keys button[aria-disabled="true"]:hover { opacity: 0.4; color: var(--cream); background: var(--dusk); cursor: default; }   /* Next at the end, with nowhere to go, and all four while a reel is made: one look for a key that is off, Play's too (gold, faded, it was a muddy olive that looked broken) */
