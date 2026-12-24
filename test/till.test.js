@@ -640,7 +640,7 @@ describe('the till, as a visitor pays at it', () => {
       assert.equal(leftHere(await jo.get('/account').then((res) => res.json()), { now, zone: 'Asia/Tokyo' }).says.refilled, `3 more on ${next}`);
       const stopped = await jo.post('stop');
       await settled();
-      assert.equal(paySays(stopped.pay, { now }), `You have stopped. Nothing more will be taken. You can still make ${stopped.pay.left} new reels until ${next}. Want your money back? Email help@example.org by ${back}.`);
+      assert.equal(paySays(stopped.pay, { now }), `You have stopped. Nothing more will be taken. ${stopped.pay.left} reels left, until ${next}. Want your money back? Email help@example.org by ${back}.`);
       assert.ok(last().includes(`until ${next}.`) && last().includes(`Reply to this email by ${back} and`), last());
     });
   }
@@ -1091,8 +1091,8 @@ describe('the till\'s words', () => {
   it('say kindly how it stands', () => {
     const pay = { name: 'Small', price: '£1', reels: 3, until: at + DAY, left: 1 };
     assert.equal(paySays({ ...pay, state: 'on' }, when), 'Small, £1 a month. 3 more on 1 February.');
-    assert.equal(paySays({ ...pay, state: 'ends' }, when), 'You have stopped. Nothing more will be taken. You can still make 1 new reel until 1 February.');
-    assert.equal(paySays({ ...pay, state: 'ends', refund: at + 2 * DAY, seller: 'help@example.org' }, when), 'You have stopped. Nothing more will be taken. You can still make 1 new reel until 1 February. Want your money back? Email help@example.org by 2 February.', 'said as they stop in the first days, not only as they pay');
+    assert.equal(paySays({ ...pay, state: 'ends' }, when), 'You have stopped. Nothing more will be taken. 1 reel left, until 1 February.');
+    assert.equal(paySays({ ...pay, state: 'ends', refund: at + 2 * DAY, seller: 'help@example.org' }, when), 'You have stopped. Nothing more will be taken. 1 reel left, until 1 February. Want your money back? Email help@example.org by 2 February.', 'said as they stop in the first days, not only as they pay');
     assert.equal(paySays({ ...pay, state: 'ends', left: 0 }, { ...when, headed: true }), 'Nothing more will be taken. What you paid for lasts until 1 February.', 'under the big words, You have stopped');
     assert.equal(paySays({ ...pay, state: 'late' }, when), 'We could not take this month\'s £1. Change your card, or you go back to free. You can still make 1 new reel, for a few days.');
     assert.equal(paySays({ ...pay, state: 'late', left: 0 }, when), 'We could not take this month\'s £1. Change your card, or you go back to free.');

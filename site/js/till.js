@@ -67,7 +67,7 @@ export const ASKS_SAYS = 'Your bank wants to check it is you';
 const lateSays = ({ asks }) => (asks ? ASKS_SAYS : LATE_SAYS);
 
 /** Until when somebody who has stopped may go on, and with how much. */
-const lastsSay = ({ left, until, zone }) => `${left > 0 ? `You can still make ${reelsSay(left)}` : 'What you paid for lasts'} until ${daySays(until, zone)}.`;
+const lastsSay = ({ left, until, zone }) => `${left > 0 ? `${left} reel${left === 1 ? '' : 's'} left,` : 'What you paid for lasts'} until ${daySays(until, zone)}.`;
 
 /** How what somebody pays stands (`pay`, Till.shown), in words; `headed` where STOPPED is over them, big, as on their account. */
 export function paySays(pay, { now = Date.now(), zone = pay?.zone, headed = false } = {}) {
@@ -276,7 +276,8 @@ export function startPlan({ changed = () => {} } = {}) {
     if (ends) {
       // the two things they want to know, each a line of its own: in one block with the rest, nobody of eight read either (24 Dec 2026)
       const facts = [NO_MORE, lastsSay(pay)], rest = plan.textContent.slice(facts.join(' ').length).trim();
-      plan.replaceChildren(...facts.flatMap((words) => [Object.assign(document.createElement('strong'), { textContent: words }), ' ']), rest);
+      const said = (tag, words) => Object.assign(document.createElement(tag), { textContent: words });
+      plan.replaceChildren(...facts.flatMap((words) => [said('strong', words), ' ']), ...(rest ? [said('span', rest)] : []));
     }
     plan.hidden = !pay;
     $('you-when').hidden = ['on', 'late'].includes(pay?.state);   // when more come, said with what they cost instead
