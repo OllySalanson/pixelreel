@@ -154,7 +154,7 @@ export function fitEnd(line, words, end, lang = null) {
       parts.push(Object.assign(document.createElement('span'), { className, textContent: text }, className === 'end-taught' && lang ? { lang } : {}));
     }
     // what it taught is in the picture too, large (show.after): under it, where that shows, this stands in its place (site.css)
-    if (end.over) parts.push(Object.assign(document.createElement('span'), { className: 'end-over-says', textContent: end.over }));
+    if (end.over) parts.push(' ', Object.assign(document.createElement('span'), { className: 'end-over-says', textContent: end.over }));
     line.replaceChildren(...parts);
   };
   if (!words.offsetWidth) { write(ways[0]); return; }   // not to be seen (a full screen has no words under its picture): fitted when it is
