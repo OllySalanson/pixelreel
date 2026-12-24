@@ -114,7 +114,7 @@ const HAND_OVER = 'Many people who ask for a reel find reading hard work, so onc
 export const PICTURE_MODES = ['stage', 'cards'];
 
 /** Pictures Claude is not told of: an image (no pictures from elsewhere, limits.mjs), and with cards, the stage. */
-const untold = (pictures) => (pictures === 'cards' ? ['image', 'stage'] : ['image']);
+const untold = (pictures) => (pictures === 'cards' ? ['image', 'stage', 'ways', 'waves', 'squeeze'] : ['image']);
 
 /** AIM's ranges (depth.mjs) as Claude is told them: "6 to 8". */
 const [AIM_SCENES, AIM_WORDS, AIM_SECONDS, AIM_SAY] = [AIM.scenes, AIM.words, AIM.seconds, AIM.say].map((range) => range.join(' to '));
@@ -160,6 +160,11 @@ function reelInput(languages = [], narrators = [], pictures = 'stage', usual = '
     // a place by name, the bank's among them: the service hands the reel the bank's picture of it, as it does a thing's
     stage.properties.place = { enum: placesTold().map(([name]) => name), description: `Where it happens: ${placesTold().map(([name, says]) => `${name}: ${says}.`).join(' ')}` };
   }
+  // what carries something along in a picture of ways is named as a thing on a stage is
+  const ways = reel.$defs.picture.oneOf.find((picture) => picture.title === 'ways')?.properties.ways;
+  if (ways) ways.items.properties.on = { type: 'string', maxLength: NAME_MAX, description: 'What carries it along, if anything: any everyday thing by its plain name ("train", "rocket").' };
+  const beats = reel.$defs.picture.oneOf.find((picture) => picture.title === 'ways')?.properties;
+  if (beats) beats.beat = { type: 'string', maxLength: NAME_MAX, description: 'A thing that beats once each time, by its plain name ("heart").' };
   // where Claude picks an icon, what an icon is for: left to itself it made an apple stand for cracking an egg
   for (const picture of reel.$defs.picture.oneOf) {
     if (picture.title === 'icons' || picture.title === 'flow') picture.description += ' Only for things that each have an icon of their own: for anything else (ingredients, steps in words) a list is the better picture.';
