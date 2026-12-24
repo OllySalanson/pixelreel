@@ -714,6 +714,8 @@ describe('a page for each example reel', () => {
       for (const { title: scene, say, picture } of scenes) {
         assert.ok(['stage', 'sprite', 'title'].includes(picture.type), `${name}, ${scene}: ${picture.type}`);
         const { seconds } = clips.find((clip) => clip.text === say);
+        // held still, what a thing was stands beside what it became: a crystal ball changed only for its label stood there twice
+        for (const move of (picture.moves ?? []).filter(({ do: what }) => what === 'change')) assert.notEqual(move.what, picture.things.find(({ id }) => id === move.who).is, `${name}, ${scene}: ${move.who} becomes something else`);
         for (const move of picture.moves ?? []) assert.ok(say.includes(move.cue) && move.at >= 0 && move.at < seconds, `${name}, ${scene}: "${move.cue}" is said, at ${move.at} of ${seconds}`);
       }
       assert.ok(scenes.filter(({ picture }) => picture.type === 'stage' && picture.moves.length >= 2).length >= 1, `${name}: things happen in it`);

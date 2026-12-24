@@ -381,13 +381,14 @@
         "things": [
           {"id": "you", "is": "woman", "skin": "medium", "hair": "black", "wears": "everyday", "spot": "far-left", "label": "You"},
           {"id": "chair", "is": "sun-lounger", "spot": "left"},
-          {"id": "guess", "is": "crystal-ball", "spot": "right", "label": "A guess"}
+          {"id": "guess", "is": "crystal-ball", "spot": "right", "label": "Not a promise"}
         ],
         "moves": [
           {"do": "mark", "on": "guess", "with": "question", "cue": "a guess", "at": 0.4},
           {"do": "change", "who": "you", "what": "older-woman", "wears": "sun-hat", "label": "You, retired", "cue": "each year", "at": 1.6},
           {"do": "put", "what": "you", "on": "chair", "cue": "retire", "at": 2.6},
-          {"do": "change", "who": "guess", "what": "crystal-ball", "label": "Not a promise", "cue": "an estimate", "at": 3.6}
+          {"do": "say", "who": "you", "text": "Just a guess", "cue": "an estimate", "at": 3.6},
+          {"do": "glow", "on": "guess", "cue": "Not a promise", "at": 4.5}
         ]
       }
     },
