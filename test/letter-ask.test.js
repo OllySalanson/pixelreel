@@ -6,6 +6,7 @@ import { sitePage } from '../service/site.mjs';
 import { fakeContext } from './fake-canvas.js';
 
 const css = readFileSync(new URL('../site/css/letter.css', import.meta.url), 'utf8');
+const site = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
 
 /** The page as letter.js sees it: the letter, its key among the things to try, and whatever is done to them, in `did`. */
 async function onThePage({ calm = false, hidden = false } = {}) {
@@ -51,11 +52,18 @@ describe('the letter among the things to try, on a phone', () => {
   });
 
   it('is on a phone alone, where the letter itself waits out of sight', () => {
-    assert.match(css, /\n\.mynotes-try-one\.munch-ask \{ display: none; \}/);
-    const phone = css.split('@container hero not (min-width: 34rem) {\n')[1].split('\n}')[0];
-    assert.match(phone, /> \.mynotes:not\(\[data-closed\]\) ~ \.munch \{ display: none; \}/);
-    assert.match(phone, /> \.mynotes:not\(\[data-closed\]\) \.munch-ask \{ display: flex;/);
-    assert.equal(phone.split(':root[data-scripts]:not([data-account="in"]) #make[data-here="on"]').length, 3, 'neither with no scripts, nor signed in, nor where no reels are made');
+    const whose = ':root[data-scripts]:not([data-account="in"]) #make[data-here="on"] > .mynotes:not([data-closed])', narrow = '@container hero not (min-width: 34rem) {\n';
+    assert.ok(css.split(narrow)[1].split('\n}')[0].includes(`${whose} ~ .munch { display: none; }`));
+    assert.ok(site.includes(`\n.mynotes-try-one.munch-ask { display: none; }\n${narrow}  ${whose} .munch-ask { display: flex; }\n}`), 'neither with no scripts, nor signed in, nor where no reels are made');
+  });
+
+  it('is said to be so before the box is drawn, or a computer draws it with this in it, and the list under it jumps a row as it goes', () => {
+    const home = sitePage('home', 'https://reels.example', { values: { here: 'on' } }), box = home.indexOf('id="mynotes-try"');
+    const before = [...home.matchAll(/<link rel="stylesheet" href="\/(?:v\/[^/"]+\/)?(site\/css\/[\w-]+\.css)"/g)].filter(({ index }) => index < box).map(([, file]) => file);
+    const inTime = before.map((file) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8')).join('\n');
+    assert.match(inTime, /\.munch-ask \{ display: none; \}/);
+    assert.match(inTime, /\.munch-ask \{ display: flex; \}/);
+    assert.doesNotMatch(css, /\.munch-ask[^{}]*\{[^}]*display:/, 'and nothing after the box says otherwise');
   });
 
   it('pressed, has the letter come there in its place, with the keyboard on it, to be eaten at once', async () => {
