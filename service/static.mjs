@@ -4,9 +4,11 @@
 // carries a tag, so a browser that already has a file is told so instead of sent it again.
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
+import { promisify } from 'node:util';
+import { brotliCompress, brotliCompressSync, constants, gzip, gzipSync } from 'node:zlib';
 import { clipFile } from '../scripts/voices.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -15,7 +17,7 @@ const TYPES = {
   '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml', '.txt': 'text/plain; charset=utf-8', '.webmanifest': 'application/manifest+json',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon',
-  '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.mp4': 'video/mp4', '.films': 'application/octet-stream'
+  '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.mp4': 'video/mp4', '.films': 'application/octet-stream', '.bin': 'application/octet-stream'
 };
 const TEXT = new Set(['.css', '.js', '.json', '.svg', '.txt', '.webmanifest']);
 
@@ -34,6 +36,7 @@ const RULES = [
   [new RegExp(`^/site/fonts/${NAME}\\.woff2$`), YEAR],
   [new RegExp(`^/site/(?:css|js)/${NAME}\\.(?:css|js)$`), 0],
   [new RegExp(`^/site/art/${NAME}\\.(?:png|jpg|webp|svg|ico|webmanifest|mp3|mp4|films)$`), DAY],
+  [/^\/site\/art\/reader\.bin$/, DAY],   // what reads a line of print on a photo (site/js/reader.js)
   [new RegExp(`^/src/${NAME}\\.js$`), 0],
   [/^\/fonts\/orange-kid\.woff2$/, YEAR],
   [/^\/reels\/[a-z0-9][a-z0-9-]{0,63}\/reel\.json$/, 0],
@@ -243,6 +246,27 @@ export function sendSqueezed(req, res, status, entry, headers) {
   const body = coding ? entry[coding] : entry.bytes;
   res.writeHead(status, { ...headers, ...(coding ? { 'content-encoding': coding } : {}), ...(entry.br || entry.gzip ? { vary: 'accept-encoding' } : {}), 'content-length': body.length });
   res.end(req.method === 'HEAD' ? undefined : body);
+}
+
+/**
+ * What draws a PDF's pages in the box (site/js/pages.js): Mozilla's PDF.js as it is installed here, by its version, so it never changes under the same address. It is two megabytes, so
+ * it is compressed once, off the service's one thread, and whoever asks waits for that and nobody else does.
+ */
+const READER_AT = /^\/site\/pdf\/(\d+\.\d+\.\d+)\/(pdf(?:\.worker)?\.min\.mjs)$/, READER_IN = join(ROOT, 'node_modules/pdfjs-dist'), readers = new Map();
+async function readerFile(version, name) {
+  if (JSON.parse(await readFile(join(READER_IN, 'package.json'), 'utf8')).version !== version) return null;
+  const bytes = await readFile(join(READER_IN, 'legacy/build', name)), [br, zipped] = await Promise.all([promisify(brotliCompress)(bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: 9 } }), promisify(gzip)(bytes)]);
+  return { bytes, br, gzip: zipped };
+}
+/** Answers a GET or HEAD for it, or returns false, having sent nothing, where `path` is not that. */
+export async function sendReader(req, res, path, safe = {}) {
+  const [, version, name] = READER_AT.exec(path) ?? [];
+  if (!name) return false;
+  if (!readers.has(path)) readers.set(path, readerFile(version, name).catch(() => null));
+  const file = await readers.get(path);
+  if (!file) { readers.delete(path); return false; }
+  sendSqueezed(req, res, 200, file, { ...safe, 'content-type': TYPES['.js'], 'cache-control': `public, max-age=${YEAR}, immutable` });
+  return true;
 }
 
 /**
