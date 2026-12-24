@@ -1161,6 +1161,13 @@ const pageHtml = (name, { baseUrl, listed, writer, hearing, reels, counting, doo
   // mic: whether the service hears, for the box on the home page in a browser that cannot (Brave, Firefox)
   : sitePage(name, baseUrl, { listed, counting, door: door?.page ?? null, other: writer?.made?.other?.model ?? null, looks: Boolean(writer?.looksUp), narrators: reels.narrators ?? [], usual: reels.usual ?? 'peter', values: { here: writer ? 'on' : 'off', mic: hearing ? 'on' : 'off', languages: languageChoices(reels.languages ?? []), ...values }, ...own }));
 
+/** How long the wall waits to be told how long each reel on it is, in ms: read once and known for a while (Saved.lengths). Told later, it says so to the next. */
+const LENGTHS_MS = 1000;
+async function lengthsSoon({ saved }) {
+  let late;
+  try { return await Promise.race([saved?.lengths(), new Promise((go) => { late = setTimeout(go, LENGTHS_MS, null); })]) ?? null; } catch { return null; } finally { clearTimeout(late); }
+}
+
 /**
  * One of the site's own pages, which loads only the site's own files. Each is put together
  * once and kept, compressed (unless `fresh`, when it is made again each time, for working on
@@ -1168,15 +1175,18 @@ const pageHtml = (name, { baseUrl, listed, writer, hearing, reels, counting, doo
  * every time, as it does for the site's scripts and styles (service/static.mjs), so a page is
  * never one version and its scripts another.
  */
-function sendSitePage(req, res, status, name, context, extra = {}, { cartoon = null } = {}) {
+function sendSitePage(req, res, status, name, context, extra = {}, { cartoon = null, lasts = null } = {}) {
   const { baseUrl, fresh, pages, counting, door } = context;
   // a link to one of the picture bank's cartoons says it, and shows it, wherever it is sent (daft.mjs); there are millions, so none is kept
   const own = cartoon ? { title: sentenceOf(cartoon), description: 'Somebody made this in the picture bank. Press any line to change it.', image: `${baseUrl}/bank/cartoon/${addressOf(cartoon)}.png`, imagealt: sentenceOf(cartoon) } : {};
+  // the wall says how long each of its reels is, so it is made again where one of them has changed
+  const said = lasts ? JSON.stringify([...lasts]) : '';
   let page = fresh || cartoon ? null : pages.get(name);
-  if (!page) {
-    const html = pageHtml(name, context, cartoon ? { cartoon } : {}, own);
+  if (!page || (page.said ?? '') !== said) {
+    const html = pageHtml(name, context, cartoon ? { cartoon } : lasts ? { lasts } : {}, own);
     page = squeezed(html);
     page.tag = tagOf(page.bytes);
+    page.said = said;
     if (!fresh && !cartoon) pages.set(name, page);
   }
   const keep = status !== 200 ? 'no-store' : 'no-cache', only = name === 'owner' ? { 'cache-control': 'private, no-store' } : {};   // the owner's own, kept on no device
@@ -1378,7 +1388,8 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
       const page = reading && pagesAt(context.door?.page ?? null)[path];
       // the wall of questions plays reels made here: with none made, the examples are the posters on the home page
       if (page === 'examples' && !context.writer) { res.writeHead(302, { ...SAFE, location: '/#examples', 'cache-control': 'no-store' }).end(); return; }
-      if (page) { sendSitePage(req, res, 200, page, context, {}, { cartoon: page === 'bank' ? daftFrom(new URL(req.url, 'http://localhost').searchParams.get('cartoon')) : null }); return; }
+      const lasts = page === 'examples' ? await lengthsSoon(context) : null;
+      if (page) { sendSitePage(req, res, 200, page, context, {}, { lasts, cartoon: page === 'bank' ? daftFrom(new URL(req.url, 'http://localhost').searchParams.get('cartoon')) : null }); return; }
       const shelf = /^\/bank\/([a-z0-9-]+)\.json$/.exec(path);
       if (reading && shelf && GROUP_NAME.test(shelf[1])) { sendShelf(req, res, shelf[1], context); return; }
       if (reading && path === PRESS_PACK) { sendPressPack(req, res, context); return; }

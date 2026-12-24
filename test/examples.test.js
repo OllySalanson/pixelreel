@@ -47,6 +47,25 @@ describe('the wall of questions', () => {
     assert.match(frames[3], /<a href="\/#make"><span class="asked-line">What about you\?<\/span><strong class="btn btn-gold">Ask your own<\/strong><\/a>/);
   });
 
+  it('says of each that it plays, and for how long, where its reel is ready to be played', () => {
+    const lasts = new Map([['Why does popcorn pop?', 41], ['Why do flamingos stand on one leg?', 64]]), said = wallHtml({ lasts }).match(/<li[\s\S]*?<\/li>/g);
+    assert.match(said[0], /alt=""><time class="asked-lasts" datetime="PT41S">0:41<\/time><span>Why does popcorn pop\?<\/span>/);
+    assert.match(said[1], /datetime="PT64S">1:04<\/time>/);
+    assert.equal(said.filter((one) => one.includes('asked-lasts')).length, 2, 'and nothing of one that a press would only put in the box');
+  });
+
+  it('has something useful near the top, among the odd ones', () => {
+    for (const words of ['How do you open a stuck jar?', 'How do you stop a door squeaking?']) assert.ok(asked.indexOf(words) < 6, words);
+    assert.deepEqual(asked.slice(0, 3), WALL.slice(0, 3).map(({ words }) => words), 'after the three whose films come first (films.js)');
+  });
+
+  it('says that asking needs no sign-up, in the box\'s own words, and leaves the gold to its own key', () => {
+    const page = (door) => sitePage('examples', 'https://reels.example', { door, values: { here: 'on' } }), css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
+    assert.match(page(null), /Ask your own<\/strong><span class="asked-free">No sign-up<\/span><\/a>/);
+    assert.match(page({ sitekey: 'k', signUp: true, free: { most: 3, period: 'month' }, ways: [] }), /Ask your own<\/strong><span class="asked-free promise-start">No sign-up to start<\/span><\/a>/);
+    assert.match(css, /\n\.top \.top-make:is\([^{]*\.page-examples[^{]*\{ --bg: #ffffff;/);
+  });
+
   it('has no gap in it and no short last row, on a laptop, a tablet or a wide screen, now and as more are drawn', () => {
     const bigs = frames.map((one) => one.includes('asked-big'));
     for (const across of [4, 6, 8]) assert.equal(gaps(bigs, across), 0, `${across} across`);
