@@ -104,6 +104,9 @@ written. As they were written, Peter stopped dead at some sums of money, so that
 line was lost, and a phone number came out as a jumble (24 December 2026). Plain numbers and years
 are left to the voice, which reads them well. So is a line in another language.
 
+A line Pocket TTS still stops dead in, which is one read in under 0.03 seconds a letter, is read again, three times
+at most, and the longest is kept (`scripts/pocket_speak.py`).
+
 ## Pick a voice
 
 ```sh
