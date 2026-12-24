@@ -33,7 +33,7 @@ export default {
 | `title` | yes | The reel's name, shown above the player. |
 | `scenes` | yes | The list of scenes, in order. |
 | `intro` | no | Shown before anyone presses Play. |
-| `note` | no | Small print under the player: credits, a link. |
+| `note` | no | Small print under the player: credits, a link. Shown where a reel plays by itself (`src/main.js`), not on the website, so it is not offered to Claude in a chat. |
 | `transition` | no | How every scene enters, unless it says otherwise. Default `'cut'`. See [Transitions](#transitions). |
 | `captions` | no | `'plain'` (the default) or `'typewriter'`. See [Typewriter captions](#typewriter-captions). |
 | `language` | no | The language the reel's words are in: `'english'` (the default), `'french'`, `'german'`, `'spanish'`, `'italian'`, `'portuguese'` or `'dutch'` (in any case, or its code such as `'fr'`). The player's own buttons and words are then in it too, and a browser reads it aloud in a voice of that language. Leave it out for any other language. |

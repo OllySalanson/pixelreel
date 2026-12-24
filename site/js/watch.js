@@ -9,7 +9,7 @@ import { callsNow, helpLines, helpSaid, OFFICIAL_SAYS, officialName, ringHref } 
 import { reelie } from './landscape.js';
 import { aboutReel, count, firstTime, forgetCounted, mention } from './count.js';
 import { deleteMine, forgetMine, keepAway, keyHeaders, madeHere, MINE_TOGETHER, mineStorage, openedMine, putAway, readAway, rememberMine, startAway, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
-import { askedFor, askedHere, failedSays, forgetAsked, helpHere, keepHelp, keepWanted, PAUSED_HREF, pausedLink, readyHref, rememberTried, saidFor, sayWithReady, settleAsked, startNotes, startOwn, stopAsked, takeWanted, triedHere, waitSide } from './notes.js';
+import { askedFor, askedHere, failedSays, forgetAsked, helpHere, keepHelp, keepWanted, PAUSED_HREF, pausedLink, readyHref, readyRequest, rememberTried, saidFor, sayWithReady, settleAsked, startNotes, startOwn, stopAsked, takeWanted, triedHere, waitSide } from './notes.js';
 import { keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, throughDoor, TICK_SAYS } from './door.js';
 import { startSendIt } from './sendit.js';
 import { currentPlace, placeHeaders } from './place.js';
@@ -39,6 +39,7 @@ import { LANG_CODES } from '../../src/words.js';
 
 const AGAIN_MS = 2000;   // how often to ask how far the reel has got
 
+const HEARS_MS = [2500, 9000, 20_000, 30_000, 45_000, 60_000, 90_000];   // and, while a film plays that nobody has said yet what it is about, when to ask again
 const DONE_MS = 1400;    // how long the bar under the picture shows the making done, filled to its end, before it goes
 /** Who can watch a reel and how long it stays, as whoever made it is told; anybody else reads what reel.html says. */
 const MINE_KEPT = ['Only people you send its link to can watch.', 'It stays until you delete it.'];
@@ -94,6 +95,23 @@ export const WATCHED_MS = 60000;
 /** What a reel's page says to a member who asked for their logo in it and has not chosen one yet (cannotOf in service/ending.mjs). */
 export const ADD_LOGO = 'Your logo is not in it yet. Choose it under Your name and logo in your account, and your next reel ends with it.';
 
+/** What it says, to whoever made it, of each thing asked for that was not done (cannotSays). */
+const CANNOT_SAYS = {
+  addlogo: ADD_LOGO,
+  language: 'We cannot make reels in the language you asked for yet.',
+  voice: 'We cannot choose a voice from what you asked for. The voice key on the home page does.'
+};
+/**
+ * The words for `cannot` (play.cannot), or null for a logo, whose words the page comes with. A language's name is one they may have asked for,
+ * or may have been telling us their letter is in: how to have the reel in it (wishIn in service/wishes.mjs).
+ */
+export function cannotSays(cannot) {
+  if (cannot === 'logo') return null;
+  if (CANNOT_SAYS[cannot]) return CANNOT_SAYS[cannot];
+  const named = cannot[0].toUpperCase() + cannot.slice(1);
+  return `For this reel in ${named}, type "in ${named} please" in the box on this page.`;
+}
+
 /**
  * What the page says when Stop did not work, in the wait's words while it is shown: each no longer than what the wait says
  * while it writes, so the line kept free under them for Stop stays free (.reel-stop in site.css).
@@ -145,10 +163,10 @@ const MAKING = 'Making your reel';
 /**
  * A soft chime, two quiet notes going up, for a reel that is ready while nobody is at the page: it waits with its Play
  * instead of talking to an empty room (Sam was at the sink and came back to two thirds of it gone), and the chime says so.
- * Heard only where the browser lets the page make a sound by now, as the reel itself would have.
+ * Heard only where the browser lets the page make a sound by now, as the reel itself would have, and never with the sound turned off.
  */
 export function chime(Context = globalThis.AudioContext ?? globalThis.webkitAudioContext) {
-  if (!Context) return;
+  if (!Context || globalThis.document?.documentElement.dataset.sound === 'off') return;
   try {
     const sound = new Context(), at = sound.currentTime + 0.05;
     sound.resume?.()?.catch?.(() => {});
@@ -229,6 +247,7 @@ export function startWatching() {
   const sayAbove = (unmade) => {
     if (own999 || (unmade && urgent && !moment.trouble)) sayUrgent(above, urgent, currentPlace());
     else if (moment.trouble && !moment.quietly) sayTrouble(above, moment.trouble, currentPlace(), Date.now(), { also: moment.also });
+    else if (moment.danger) { if (above.dataset.kind && above.dataset.kind !== moment.danger) sayTrouble(above, null); sayUrgent(above, moment.danger, currentPlace()); }
     else if (moment.unsure) sayMaybe(above, currentPlace());
     else if (moment.given) sayTrouble(above, null);   // an ordinary letter has nothing over it, whatever stood there while nobody had said
     if (moment.quietly) sayTrouble(maybe, moment.trouble, currentPlace());
@@ -375,7 +394,7 @@ export function startWatching() {
   const helpBox = document.getElementById('watch-help'), official = document.getElementById('watch-official');
   // the red line says who to ring: nothing milder is said beside it, nor that nobody has checked the reel, which made people with a
   // pain in the chest doubt the 999 over it
-  const ringsAbove = () => own999 || Boolean(moment.trouble && !moment.quietly);
+  const ringsAbove = () => own999 || Boolean((moment.trouble && !moment.quietly) || moment.danger);
   if (ringsAbove() && helpBox) { helpBox.hidden = true; helpBox.replaceChildren(); }
   const linkTo = (href, words) => Object.assign(document.createElement('a'), { href, textContent: words });
   const officialParts = (page) => {
@@ -483,7 +502,7 @@ export function startWatching() {
   // own free ones, as anything asked for is. Resolves to the service's answer, or throws with what it said (`answer`)
   async function givenReady(question) {
     // kept ready, it needs no robot check: should it not be after all, the front door asks for one and it is fetched then
-    const door = startDoor(), asked = JSON.stringify({ notes: [question] });
+    const door = startDoor(), asked = JSON.stringify(readyRequest(question, deviceStorage()));
     const { res, answer } = await throughDoor((headers) => fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...headers }, body: asked }), { check: door?.check(document.getElementById('mynotes-check')) ?? null, kept: true, asked, wanted: (on) => (on ? player.leaveFull() : null) });
     if (!res.ok || !answer.watch) throw Object.assign(new Error(refusalSays(answer, 'That did not work. Try again in a minute.')), { answer });
     rememberMine(mine, answer);
@@ -878,7 +897,7 @@ export function startWatching() {
     // one nobody has said anything of yet, as every reel from before anybody was asked, or not of the reel itself, where that is what tells
     // (`unsaid`): asked again while it plays, so its end is right
     unsaid = play.unsaid === true;
-    if (!moment.known || unsaid) for (const ms of [2500, 9000]) setTimeout(() => hearAgain(), ms);
+    if (!moment.known || unsaid) for (const ms of HEARS_MS) setTimeout(() => hearAgain(), ms);
   };
   let unsaid = false;
   const hearAgain = async () => {
@@ -887,6 +906,7 @@ export function startWatching() {
       const play = await (await fetch(`/r/${id}/play.json`, { cache: 'no-store', headers: owned })).json();
       heed(play);
       unsaid = play.unsaid === true;
+      if (unsaid) { moment.nobodySaid(); sayAbove(false); }   // Claude is away: the small line under it leads to who to ring, till somebody has said
       if (!unsaid && !moment.away) updateMine(mine, id, { title: play.title });   // and by its name on the list, now
       if (moment.known && play.reel) player.takeEnd(endFor(play, player.show));
     } catch { /* no internet for now: it ends quietly */ }
@@ -990,7 +1010,7 @@ export function startWatching() {
     sayHelp(play.help);
     if (maker && play.cannot) {
       const line = document.getElementById('watch-logo');
-      if (play.cannot === 'addlogo') line.textContent = ADD_LOGO;
+      line.textContent = cannotSays(play.cannot) ?? line.textContent;
       line.hidden = false;
     }
     speaks(play.language ?? play.reel?.language);

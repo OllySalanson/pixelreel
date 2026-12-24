@@ -575,7 +575,8 @@ The till ([service.md](service.md#the-till)) is off. In this order, each step ch
    ```
 
    Sign in, and pay with Stripe's practice cards: 4242 4242 4242 4242 pays, 4000 0000 0000 0002 is refused, and 4000 0000 0000 0341
-   is taken as a new card but never pays, as a card that fails next month. Then stop, start again, take the dearer plan, and close
+   is taken as a new card but never pays, as a card that fails next month. 4000 0025 0000 3155 has a bank that asks first: on
+   Stripe's page as it is bought, and again on the way to a dearer plan. Then stop, start again, take the dearer plan, and close
    the account. Stripe's messages cannot reach your own computer, so what is seen there is seen without them.
 5. **The live key**: a restricted one (`rk_live_`: Create secret key, then permissions of your own), which may write Checkout Sessions, Customer portal, Subscriptions, Products,
    Prices and Invoices, and nothing else. Keep it in a file, and from there in Secret Manager as `pixelreel-stripe-key`, never

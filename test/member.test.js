@@ -9,7 +9,7 @@ import { pagesAt, sitemapXml, sitePage } from '../service/site.mjs';
 import { onCounted } from '../site/js/count.js';
 import { DOOR_LOST_SAYS, SIGNED_SAYS } from '../site/js/door.js';
 import { startSending } from '../site/js/send.js';
-import { LATE_SAYS, PAID_SAYS, restless, startPlan, startPlans, startThanks, sureSays, thanksSays, TILL_SAYS } from '../site/js/till.js';
+import { LATE_SAYS, LOOK_MS, PAID_SAYS, restless, startPlan, startPlans, startThanks, sureSays, thanksSays, TILL_SAYS } from '../site/js/till.js';
 import { ANSWER_MS } from '../site/js/older.js';
 import { hears } from '../site/js/onepress.js';
 import { OWN_END_SAYS } from '../site/js/ownend.js';   // the page fetches it as it needs it: read already here, or a busy machine takes longer over it than a test waits
@@ -207,6 +207,25 @@ describe('an account\'s own page', () => {
     });
   });
 
+  it('says as they type that a name or an address for the end of their reels is too long, and cuts neither', async () => {
+    // a charity's name of 51 letters was pasted in, and its box kept 40: "...Health and Well" went on the end of its reels with nothing said
+    const { ENDING_SAYS } = await import('../site/js/ending.js');
+    await onPage(page('you'), { address: '/you', answer: (path) => Response.json(path === '/account/end' ? { name: null, web: null, logo: null, light: false, ours: false } : { signedIn: true, plans: [small, big], seller: SELLER, ending: true }) }, async ({ $ }) => {
+      await startPlan().show();
+      await settle();
+      await $('own-end-key').press();
+      await settle();
+      const type = (id, words) => { $(id).value = words; $(id).dispatchEvent(new Event('input', { bubbles: true })); return $('own-end-says').textContent; };
+      const long = 'Northumberland Community Health and Wellbeing Trust', web = 'https://www.northumberland-community-health-and-wellbeing-trust.example/';
+      for (const [id, words] of [['own-end-name', long], ['own-end-web', web]]) assert.ok(Number($(id).getAttribute('maxlength')) > words.length, `${id} takes all of it`);
+      assert.equal(type('own-end-name', long), ENDING_SAYS.longName);
+      assert.equal(type('own-end-name', 'Northumberland Health Trust'), '', 'and nothing once it fits');
+      assert.equal(type('own-end-web', web), 'That web address is too long. 60 letters at most.');
+      assert.equal(type('own-end-web', 'northumberland-health.example'), '');
+      assert.equal(type('own-end-web', 'northum'), '', 'nor of half an address, which is still being typed');
+    });
+  });
+
   it('asks why once they have stopped, which nothing waits on, only of somebody whose answer is counted', async () => {
     const counted = (html) => html.replace('<html', '<html data-came'), stopping = (stored, work, html = counted(page('you', { ...ON, counts: true }))) => {
       let now = paying('on');
@@ -241,6 +260,33 @@ describe('an account\'s own page', () => {
       assert.deepEqual([$('you-late').hidden, $('you-late').textContent, $('you-late').previousElementSibling.hidden], [false, LATE_SAYS, true], 'the big words are of the card, not the reels left');
       await $('till-card').press();
       assert.deepEqual([went, $('till-card').disabled], [['https://stripe.example/card'], true], 'a second press has nothing to press');
+    });
+  });
+
+  it('leads to the check where their bank asks every month, and thanks them as they come back to the page from it', async () => {
+    let now = paying('late', { asks: true });
+    const answer = (path) => Response.json(path === '/account/plans' ? now : { go: 'https://stripe.example/bill/1' });
+    await onPage(page('you'), { address: '/you#paid=bank', answer }, async ({ $, went, tell }) => {
+      await startPlan().show();
+      await settle();
+      assert.deepEqual([$('till-says').textContent, $('till-card').textContent], [TILL_SAYS.bank, 'Go to the check']);
+      assert.match($('you-plan').textContent, /^We could not take this month's £1\. Say yes to your bank, or you go back to free\./);
+      await $('till-card').press();
+      assert.deepEqual(went, ['https://stripe.example/bill/1']);
+      now = paying('on');
+      tell('pageshow', undefined, { persisted: true });
+      await settle();
+      assert.deepEqual([$('till-says').textContent, $('you-late').hidden, $('till-card').textContent], [PAID_SAYS.yes, true, 'Open']);
+    });
+    now = paying('late', { asks: true });
+    await onPage(page('plans'), { address: '/plans', answer }, async ({ $, tell }) => {
+      startPlans(doorWith(JO));
+      await settle();
+      assert.equal($('plans-card').textContent, 'Go to the check');
+      now = paying('on');
+      tell('pageshow', undefined, { persisted: true });
+      await settle();
+      assert.equal($('plans-card').hidden, true);
     });
   });
 
@@ -310,6 +356,55 @@ describe('the page of plans', () => {
         assert.equal($('plans-says').textContent, said, 'or why it cannot, only where no price is there to read');
       });
     }
+  });
+
+  it('leads to the page where their bank asks them, says why, and thanks them as they come back from it', async () => {
+    const was = { ...LOOK_MS };
+    LOOK_MS.now = 20;
+    let name = 'Small';
+    const answer = (path) => Response.json({ '/account/plans': { ...paying('on', { name }), plans: [big] }, '/account/plan/sum': { today: '£3', at: 1, card: '3155' }, '/account/plan/start': { bank: 'https://stripe.example/bill/1' } }[path]);
+    try {
+      await onPage(page('plans'), { address: '/plans', answer }, async ({ $, document, went, asked, tell }) => {
+        startPlans(doorWith(JO));
+        await settle();
+        await choose(document, 'big').press();
+        await settle();
+        $('till-sure').checked = true;
+        await $('till-go').press();
+        await settle();
+        assert.deepEqual([$('till-says').textContent, $('till-bank').hidden, $('till-bank').href, $('till-go').hidden, $('till-change').hidden], [TILL_SAYS.bank, false, 'https://stripe.example/bill/1', true, true], 'nobody has said no to their card');
+        assert.equal(document.activeElement.id, 'till-bank');
+        assert.deepEqual(went, []);
+        // back, and not said yes yet; then said yes to, and heard of a moment later
+        const before = asked.length;
+        tell('focus');
+        await settle(50);
+        assert.ok(asked.length > before);
+        assert.deepEqual(went, []);
+        name = big.name;
+        await settle(60);
+        assert.deepEqual(went, ['/#paid=yes']);
+      });
+      name = 'Small';
+      await onPage(page('plans'), { address: '/plans', answer }, async ({ $, document, asked, tell }) => {
+        startPlans(doorWith(JO));
+        await settle();
+        await choose(document, 'big').press();
+        await settle();
+        $('till-sure').checked = true;
+        await $('till-go').press();
+        await settle();
+        await $('till-back').press();
+        assert.equal($('till-bank').hidden, true);
+        await choose(document, 'big').press();
+        await settle();
+        assert.deepEqual([$('till-go').hidden, $('till-bank').hidden, $('till-says').textContent], [false, true, ''], 'chosen again, it is Pay again');
+        const before = asked.length;
+        tell('focus');
+        await settle(50);
+        assert.equal(asked.length, before, 'and nothing is looked for');
+      });
+    } finally { Object.assign(LOOK_MS, was); }
   });
 
   // 24 Dec 2026: on a slow phone the prices are drawn 3.7 seconds in, and the script that hears Get 10 comes ten seconds after. A press between was lost
