@@ -2359,9 +2359,14 @@ sitemap, called by its question, described by its first line, and shown by its o
 - **The words are `service/lasting.json`**, a list of its own: a question goes in only once somebody who neither wrote nor drew it has read every
   heading, caption and line of it. They have to be the words said over the drawings, so a line put right later (`service/mends.mjs`) fails
   `test/lasting.test.js` until it is read again and changed there too. A question that is drawn and not in it has no page.
-- **The voice is the kept reel's** (`Saved.voiceOf`), only ever read: a page records nothing, hands out nothing and costs nothing however often it
-  is watched. Where a line was put right and nobody has had it read since, Play asks for the question on the home page, as the wall did before; that
-  reads it, and the page has the new reading from then on (`site/js/answer.js`).
+- **The voice is the kept reel's** (`Saved.voiceOf`): the usual narrator's reading, else the one it was kept in, else Peter's. Opening a page
+  records nothing, hands out nothing and costs nothing however often it is done.
+- **A line nobody has read is read as Play is pressed there** (`POST /watch/<name>/voice`, `Saved.readRest`), and never before. On 24 Dec 2026 a line
+  or two had been put right in 39 of the 64 since their reels were kept, and Play on those sent its visitor to the home page to ask for the question.
+  Now the page plays what it has, waits at a line still being read as any reel does, and goes on (`site/js/answer.js`). Only those lines are read, by
+  whoever has the least left to read, once, and kept for good: 9,838 letters in the 39, where whole reels were 32,102. It needs no robot check, as a page
+  is read once however many press; nobody is handed a reel, so it is in no day book. A line that cannot be had is shown in writing and the reel goes on.
+- **To see it on the flow stand**: `PIXELREEL_FLOW_UNREAD=1` has a line or two of every page never read.
 - **The stills are drawn from the answers' own cells** (`service/still.mjs`), the labels over them written in the page, so they stay sharp and are
   translated with it. Only a service that makes reels itself has these pages, as the voices are in its store.
 - On the flow stand they play in borrowed recordings of about the right length (`borrowed` in `scripts/flow-stand.mjs`), so what is heard there is not
@@ -2376,7 +2381,7 @@ A line of a reel kept ready that is wrong is put right in `service/mends.mjs`, b
 - **The kept copy is never changed**, as every reel handed out so far plays from it. The next press of that question
   has the reel read afresh with its new lines, by whoever is to read it, as one in another voice is
   ([in whichever voice was chosen](#things-to-try-kept-ready)): for the reading alone, once for each voice, and counted among
-  the day's readings. That reading is kept (`saved/<hash>/<when it was kept>-<a mark of the new lines>.<narrator>/`),
+  the day's readings. A narrator who has read it before reads only the lines that are new (`Saved.readings`). That reading is kept (`saved/<hash>/<when it was kept>-<a mark of the new lines>.<narrator>/`),
   so the press after it has it at once. While none can be made, the reel is handed out as it was.
 - **A caption alone** (an entry with no `say`) is right in every reel at once, those handed out before too, as nobody has to read it.
 - **Its drawn answer says the new line too**: change `says` in `answers/draw/<name>.mjs` and run `npm run answers -- <name>`
