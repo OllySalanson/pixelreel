@@ -59,10 +59,10 @@ function service(name, { made = { told: 'as it is told now' }, kept = {}, limits
   const writer = async (source, { onSearch = () => {} } = {}) => {
     asked.push(source);
     await hold.until;
-    const search = searched(source.notes[0]);   // what the writer says of searching the web for it, if it could have
+    const about = source.notes?.[0] ?? 'A photo', search = searched(about);   // what the writer says of searching the web for it, if it could have
     if (search) onSearch(search);
-    const says = general(source.notes[0]);
-    return { ...written(source.notes[0] ?? 'A photo'), ...(says === undefined ? {} : { general: says }), ...(reach ? { reach } : {}) };
+    const says = general(about);
+    return { ...written(about), ...(says === undefined ? {} : { general: says }), ...(reach ? { reach } : {}) };
   };
   writer.made = made;
   const server = createService({ reels, baseUrl: 'https://reels.example', writer, limits, trustProxy, log, pause, kept: { examples: THINGS_TO_TRY, every: 2, patience: 5000, ...kept } });
