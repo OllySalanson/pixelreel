@@ -2071,6 +2071,10 @@ address: the link they sent plays the new line from then on.
   line in its reel, and what it turns away Claude Sonnet has the last word on. Danger, cruelty, crime, cheating, somebody's private
   matters and swearing are turned away, and so is a warning taken out or turned round. Where it cannot be read, nothing is changed.
   Over 39 harmful changes and 44 harmless ones (23 Dec 2026), no harm got by, and none of the harmless was turned away by both.
+- **It is heard for trouble**, as what is typed in the box is (24 Dec 2026): "My dad hits me.", written into a reel about a cup of tea, brought nobody
+  to ring. By the plain rules the numbers come as it is sent, though the line be turned away or never arrive (`lineSent` in `site/js/watch.js`); and the service has
+  the reel judged again as it now is (`#heardAfresh` in `service/reels.mjs`), by the plain rules in every line its maker wrote, and by Claude in all of it, while the line is read aloud. Put
+  back as it was, it is an ordinary reel again.
 - **Only that line is read aloud**, by whoever read the rest. Where they cannot read it just then, nothing is changed: it is never
   read in another voice.
 - **Somebody halfway through** hears the reel out as it began, as its old recordings stay in the store; as it ends, the page asks for the

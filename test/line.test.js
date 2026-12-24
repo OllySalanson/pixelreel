@@ -446,6 +446,8 @@ describe('a line of a reel changed by whoever made it', () => {
       asks.length = 0;
       const plain = await (await change(id, key, { scene: 2, say: 'My dad hits me.', was: MONDAY })).json();
       assert.deepEqual([plain.moment, (await play(id)).moment, asks], ['child', 'child', []], 'by the plain rules, though Claude be away');
+      const next = await (await change(id, key, { scene: 3, say: 'Then put the kettle on.', was: CAFE.scenes[2].say })).json();
+      assert.deepEqual([next.moment, asks], ['child', []], 'and it stays, whatever another line is changed to');
       const back = await (await change(id, key, { scene: 2, say: MONDAY, was: 'My dad hits me.' })).json();
       assert.deepEqual([back.moment, (await play(id)).moment], [undefined, undefined], 'and it goes as the line does');
       const hinted = await (await change(id, key, { scene: 2, say: 'He says it is our secret.', was: MONDAY })).json();

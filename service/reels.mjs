@@ -1908,7 +1908,9 @@ export class Reels {
     // what it said before, put back: just as it was, picture and all, with the recording it had
     const kept = JSON.parse((await this.store.get(`reels/${id}/${LINES}`)) ?? '[]'), back = kept.findLast((one) => one.scene === number && tidyLine(one.was.say ?? one.was.caption) === say);
     let after, clip;
-    const heard = this.#heardAfresh(status, { ...raw, scenes: raw.scenes.map((scene, i) => (i === at ? { ...scene, say } : scene)) }, say);   // as the line is read aloud, so that nobody waits for it
+    const as = kept.find((one) => one.made)?.made.says;   // each line that is not as it was made is its maker's own, this one and those before it
+    const lines = raw.scenes.map((scene, i) => (i === at ? say : lineIn(scene))), theirs = lines.filter((line, i) => (as ? line !== as[i] : i === at && !back));
+    const heard = this.#heardAfresh(status, raw, lines, theirs);   // while the line is read aloud, so that nobody waits for it
     if (back && (await this.file(id, `audio/${back.clip.file}`, status))) ({ was: after, clip } = back);
     else {
       after = await this.#checkedLine(id, raw, at, { said, say });
@@ -1952,11 +1954,11 @@ export class Reels {
     return now(next, clips, { changed, taught, checked, moment: tellsOfThem(moment) ? moment : null });
   }
 
-  /** What kind of moment `raw`, the reel of `status` with a line of it now saying `say`, tells of: by the plain rules in that line, or by Claude in all of it. Null where nobody can say. Never throws. */
-  async #heardAfresh(status, raw, say) {
-    const plain = troubleIn(say);
-    if (plain && plain !== 'talk') return plain;
-    return this.kindOf(wordsOfReel(raw), { made: true, given: wasGiven(status) }).catch(() => null);
+  /** What kind of moment `raw`, the reel of `status`, tells of once its scenes say `lines`: by the plain rules in those its maker wrote, `theirs`, or by Claude in all of it. Null where nobody can say. Never throws. */
+  async #heardAfresh(status, raw, lines, theirs) {
+    const plain = theirs.map((line) => troubleIn(line)).find((kind) => kind && kind !== 'talk');
+    if (plain) return plain;
+    return this.kindOf(wordsOfReel({ ...raw, scenes: lines.map((say) => ({ say })) }), { made: true, given: wasGiven(status) }).catch(() => null);
   }
 
   /**
