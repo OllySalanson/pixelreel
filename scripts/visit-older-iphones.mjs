@@ -1,5 +1,6 @@
 // In one of Playwright's older boxes (visit-older-iphones.sh): on an iPhone's screen, does Play play a reel, and can Make it
-// be pressed once something is typed? Nothing is made and no reel's count is added to. Fails, saying what did not work.
+// be pressed once something is typed? Is the name in the bar clear of what stands beside it? Nothing is made and no reel's count is added
+// to. Fails, saying what did not work.
 /* global document */
 import { createRequire } from 'node:module';
 
@@ -40,6 +41,14 @@ await look('Play plays', '/watch/volcano', async (page) => {
 await look('Make it can be pressed', '/', async (page) => {
   await page.locator('#mynotes-box').fill('why is the sky blue');
   return comes(page, () => document.querySelector('#mynotes-make')?.disabled === false, 15);
+});
+// "Pixel Reel" was printed over "Examples" in Safari 16.4 to 18.1, on every page but the front one (24 Dec 2026)
+await look('The name in the bar keeps clear of the rest', '/how', async (page) => {
+  await page.waitForTimeout(2000);
+  return page.evaluate(() => {
+    const name = document.querySelector('.top .logo span').getBoundingClientRect(), next = [...document.querySelectorAll('.top-nav a')].find((link) => link.offsetWidth > 0);
+    return !next || name.right <= next.getBoundingClientRect().left;
+  });
 });
 await browser.close();
 process.exitCode = wrong.length ? 1 : 0;
