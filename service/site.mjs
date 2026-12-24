@@ -59,7 +59,7 @@ export const EXAMPLES = [
   { name: 'blue-sky', scene: 2, kind: 'A good question' }
 ];
 
-/** And those that are examples on the other reels' own pages, and not on the home page: hard questions, each with the one picture that answers it. */
+/** And those that are examples on the other reels' own pages, and not on the home page but for SPARE_EXAMPLE: hard questions, each with the one picture that answers it. */
 const HARD = [
   { name: 'electric-wire', scene: 3, kind: 'A hard question' },
   { name: 'time-slows-down', scene: 4, kind: 'A hard question' },
@@ -1187,8 +1187,8 @@ const WATCH_WHILE = ['pension-letter', 'volcano', 'gas-meter', 'blue-sky'];
 
 /** The example the home page has someone new watch first, over the rest ({{player:pension-letter}} in home.html). */
 export const FIRST_EXAMPLE = 'pension-letter';
-/** And the one that has its place among the rest for them, so that no row of posters is left with a hole at its end. */
-export const SPARE_EXAMPLE = 'time-slows-down';
+/** And the one that has its place among the rest for them, so that no row of posters is left with a hole at its end: of the hard questions, the one most would press (24 Dec 2026). */
+export const SPARE_EXAMPLE = 'how-chatgpt-talks';
 
 /**
  * Reels as posters, each named by its reel. On the home page they are the examples, and a
