@@ -543,11 +543,14 @@ async function letIn(req, res, context, { source, button, press }) {
   const own = context.door && !button ? await context.door.ownOf(req) : null;
   // whether what a kept reel costs (its meaning checked, or its reading in another voice) is the free pot's: it is for
   // somebody without an account, as the browser button's are (door.mjs). Only a signed cookie is looked up.
-  const free = keepable && context.door ? Boolean(button) || !(await context.door.who(req).catch(() => null)) : false;
+  const theirs = keepable && context.door && !button ? await context.door.who(req).catch(() => null) : null, free = Boolean(keepable && context.door && !theirs);
+  // the copies' hour is counted for an account where there is one, as the hour of written ones is, and not for its connection: a
+  // member at a big school had it used up by what everybody else there watched (24 Dec 2026)
+  const copies = theirs ? `account ${theirs.id}` : caller;
   const giveKept = async (judge) => {
-    const tooMany = limits?.kept?.check(caller, { daily: false });
+    const tooMany = limits?.kept?.check(copies, { daily: false });
     if (tooMany) return { tooMany };
-    const took = limits?.kept?.count(caller, { daily: false });
+    const took = limits?.kept?.count(copies, { daily: false });
     const kept = await context.saved.give(source.notes[0], { place: source.where.place, made, narrator: reels.reader(source.narrator), chosen, judge, free, own, onCheck: (cents) => { matched += cents; } });
     if (!kept) limits?.kept?.undo(took, { daily: false });   // none is kept: it is written, and counted, as anything else is
     return { kept };
@@ -562,7 +565,8 @@ async function letIn(req, res, context, { source, button, press }) {
   };
   if (keepable) {
     const { tooMany, kept } = await giveKept(false);
-    if (tooMany) { sendJson(res, 429, { error: `${HOUR_SAYS} ${tooMany}` }); return; }
+    // that hour is of copies alone: a question with none kept is written, and counted, as at any other time
+    if (tooMany && await context.saved.found(source.notes[0], source.where.place).catch(() => null)) { sendJson(res, 429, { error: `${HOUR_SAYS} ${tooMany}` }); return; }
     if (kept) { sendKept(kept); askedMoment(context, source, { free })(kept.id); return; }
   }
   // None kept, a question that would be is written once however many ask it at once (Saved.lead): one being written for it
@@ -574,7 +578,7 @@ async function letIn(req, res, context, { source, button, press }) {
   for (let lead; joins && (lead = context.saved.leading(...joins));) {
     const leader = await lead.id;
     if (leader && ['writing', 'queued', 'recording', 'ready'].includes((await reels.status(leader))?.state)) {
-      const tooMany = limits?.kept?.hit(caller, { daily: false });
+      const tooMany = limits?.kept?.hit(copies, { daily: false });
       if (tooMany) { sendJson(res, 429, { error: `${HOUR_SAYS} ${tooMany}` }); return; }
       const beside = await reels.begin(WRITING_TITLE, { owned: true, from, made, language: source.language, narrator: source.narrator, notes: keptNotes(source), beside: leader, own });
       askedMoment(context, source, { free })(beside.id);

@@ -203,6 +203,11 @@ export class Till {
     return this.accounts.paid(account) || this.#paying(account) ? null : this.more(account, most, place);
   }
 
+  /** Whether the plans page has nothing for `account`, whose plan gives it `most` reels: none that gives more, where they are, and no card of theirs to put right there. */
+  nothingMore(account, most, place) {
+    return !this.more(account, most, place) && account.pay?.state !== 'late';
+  }
+
   /** The plans `account` (null for nobody signed in) may buy from `place`, cheapest first: [{ id, name, reels, amount, currency, own }]. One who pays already, only a dearer one, in the currency they pay in. */
   #offers(account, place) {
     const pay = this.#paying(account) ? account.pay : null;
