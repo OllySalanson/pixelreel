@@ -101,6 +101,15 @@ describe('what its writer says of it', () => {
     assert.deepEqual(moods({ ...HOLOCAUST, tone: 'plain' }), HOLOCAUST.scenes.map(() => 'grave'));
   });
 
+  it('is calm where it says so and nobody was killed: what to do when somebody dies, why we wear poppies', () => {
+    const dad = (tone) => moods({ ...reel('When your dad dies', scene('One', 'If your dad dies at home, ring his GP.'), scene('Two', 'Then his death is registered.'), scene('Three', 'There is a Bereavement Service too.')), ...(tone ? { tone } : {}) });
+    assert.deepEqual(dad(), ['grave', 'grave', 'grave']);
+    assert.deepEqual(dad('calm'), ['calm', 'calm', 'calm']);
+    const war = (...said) => moods({ ...reel('How did the First World War start?', ...said.map((say, i) => scene(`Scene ${i + 1}`, say))), tone: 'calm' });
+    assert.deepEqual(war('It began in 1914.', 'A gunman shot Franz Ferdinand in Sarajevo.', 'Russia sided with Serbia.'), ['calm', 'grave', 'calm']);
+    assert.deepEqual(war('Millions of people were killed.', 'A gunman shot Franz Ferdinand.', 'Russia sided with Serbia.'), ['grave', 'grave', 'grave'], 'mostly dark is dark throughout');
+  });
+
   it('names who is real, and so who is not', () => {
     const say = 'Sam Carter and Ada worked on it.', named = (real) => namesOf({ ...reel('Work', scene('One', say)), ...(real ? { real } : {}) });
     assert.deepEqual(['Sam Carter', 'Ada'].map(named()), [true, false]);
@@ -290,7 +299,7 @@ describe('somebody\'s own first name', () => {
 
   it('is so in a film about somebody\'s own family, whatever year it says', () => {
     const named = namesOf(reel('Nan', scene('One', 'Your nan Rose was born in 1941, by the sea.'), scene('Two', 'Dear Arthur met her there.')));
-    for (const label of ['Rose', 'Arthur', 'Young Rose']) assert.equal(named(label), false, label);
+    for (const label of ['Rose', 'Arthur', 'Young Rose', 'Nan Rose', 'Uncle Arthur']) assert.equal(named(label), false, label);
   });
 });
 
