@@ -1,0 +1,17 @@
+/* The cast, at the end of a reel somebody made: a key over each of them, drawn by the picture itself (bow.js), and one more to watch what was asked (cast.js) */
+.cast { display: none; }
+.reel.has-after[data-after="answer"]:not(.end-over, .end-plain) .cast:not([hidden]) { display: block; position: absolute; inset: 0; pointer-events: none; }
+.cast-key { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; touch-action: manipulation; }
+.cast-key:focus-visible { outline: var(--u) solid var(--gold); outline-offset: 0; }
+[data-cast-watch].is-off { visibility: hidden; }
+/* where three keys do not fit, those that give way (offer in cast.js) */
+.reel-end-do[data-few="two"] > [data-send-it], .reel-end-do[data-few="one"] > :not([data-cast-watch]) { display: none; }
+@container (max-width: 19rem) {
+  .reel.has-after[data-after="answer"]:not(.end-over, .end-plain) .reel-end-do[data-few="two"] { flex-wrap: nowrap; gap: 0 0.4rem; }
+  .reel.has-after[data-after="answer"]:not(.end-over, .end-plain) .reel-end-do[data-few="two"] .btn { padding-inline: 0.4rem; white-space: nowrap; }
+}
+/* with the third key: closer together, and clear of the full screen key, so that the cast still have the stage over them (markEndOver in player.js) */
+@container (min-width: 24rem) {
+  .reel.has-after[data-after="answer"] .reel-end-do:has(> [data-cast-watch]:not([hidden])) { flex-wrap: nowrap; justify-self: start; gap: 0 0.6rem; padding-inline: 1rem 0; }
+  .reel.has-after[data-after="answer"] .reel-end-do:has(> [data-cast-watch]:not([hidden])) .btn { padding-inline: 1rem; white-space: nowrap; }
+}

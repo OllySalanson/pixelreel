@@ -33,7 +33,7 @@ async function look(name, path, press) {
 
 await look('Play plays', '/watch/volcano', async (page) => {
   await comes(page, () => Boolean(document.querySelector('main .reel')?.pixelreel?.player), 15);   // its reel has come: a press before that is let go. Where it never does, the press is tried all the same
-  await page.locator('main .reel-big').first().tap({ timeout: 15000 });
+  await page.locator('main .reel :is(.reel-big, .reel-play):visible').first().tap({ timeout: 15000 });   // the Play somebody sees: over the picture, or the one gold key under it
   // its clock moves on, which it only does while the reel plays
   return comes(page, () => /^0:0[2-9] \//.test(document.querySelector('main .reel-time')?.textContent ?? ''), 20);
 });

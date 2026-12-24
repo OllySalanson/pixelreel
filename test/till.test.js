@@ -799,8 +799,8 @@ describe('the till\'s words', () => {
     assert.equal(paySays({ ...pay, state: 'on' }, when), 'Small: 3 more on 1 February, for £1.');
     assert.equal(paySays({ ...pay, state: 'ends' }, when), 'You have stopped. No more will be taken. What you paid for lasts until 1 February.');
     assert.equal(paySays({ ...pay, state: 'ends', refund: at + 2 * DAY, seller: 'help@example.org' }, when), 'You have stopped. No more will be taken. What you paid for lasts until 1 February. Want your money back? Email help@example.org by 2 February.', 'said as they stop in the first days, not only as they pay');
-    assert.equal(paySays({ ...pay, state: 'late' }, when), 'Your card did not pay this month\'s £1. Change it, or you go back to free. You can still make 1 new reel, for a few days.');
-    assert.equal(paySays({ ...pay, state: 'late', left: 0 }, when), 'Your card did not pay this month\'s £1. Change it, or you go back to free.');
+    assert.equal(paySays({ ...pay, state: 'late' }, when), 'We could not take this month\'s £1. Change your card, or you go back to free. You can still make 1 new reel, for a few days.');
+    assert.equal(paySays({ ...pay, state: 'late', left: 0 }, when), 'We could not take this month\'s £1. Change your card, or you go back to free.');
     assert.equal(paySays({ ...pay, state: 'on', until: at - 1 }, when), 'Small: £1 a month. This month\'s payment is on its way.');
     assert.equal(paySays(null), '');
   });
@@ -824,6 +824,10 @@ describe('the pages, with the till off and on', () => {
     const { across, wide, gap } = PLAN_WALL, long = (n) => n * (wide + gap) - gap, wall = html.split('id="plans-wall"')[1].split('</div>')[0];
     assert.deepEqual([...wall.matchAll(/<svg y="0" width="(\d+)"/g)].map(([, width]) => Number(width)), [long(3), long(3), long(6), long(6)]);
     assert.deepEqual([...wall.matchAll(/class="wall-(\d+)"|<p>([^<]+)/g)].map(([, size, says]) => says ?? Number(size)), [across, across / 2, '3 reels', across, across / 2, '9 reels']);
+    // the wall stands beside the list by the room there is in the reader's own letters, never by the browser's width: "month" was cut in two (24 Dec 2026)
+    const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
+    assert.match(css, /\n\.plans-page > \.wrap \{ container: plans \/ inline-size; \}\n@container plans \(width >= 69rem\) \{\n {2}#plans-pick \{ grid-template-columns: minmax\(0, 1fr\) auto; \}/);
+    assert.match(css, /\n@container \(width < 28rem\) \{ :root\[data-font="opendyslexic"\] \.plan > p \{ grid-row: 2;/, 'and in OpenDyslexic, which is wider, the words go under sooner');
     assert.doesNotMatch(html, /\{\{|undefined/);
     assert.match(page('you', on), /<span class="whole" data-plan-more><\/span> <span class="whole">Stop any time, in one press\.<\/span><\/p>[\s\S]{0,120}<div class="you-ends"><a class="btn btn-gold you-offer" id="you-offer" href="\/plans">Get more reels<\/a>/);
     assert.doesNotMatch(page('you', on), /£|\$/, 'and no price written on it: what it costs comes with their own account');

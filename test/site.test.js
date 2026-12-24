@@ -800,9 +800,9 @@ describe('making a reel starts on the home page', () => {
     // it is offered first to send it, then another, as the site flow report's Direction A has it (12 Dec 2026)
     const html = readFileSync(root('site/pages/reel.html'), 'utf8'), watch = readFileSync(root('site/js/watch.js'), 'utf8');
     const end = /<div class="reel-end" hidden>([\s\S]*?)\n {6}<\/div>/.exec(html)[1];
-    assert.match(end, /<div class="reel-end-do">\s*(?:<!--[\s\S]*?-->\s*)?<button class="btn btn-gold" type="button" data-send-it data-send="\{\{reeltitle\}\}">Send it<\/button>\s*<a class="btn btn-paper" href="\/#make" data-another>Make another<\/a>\s*(?:<!--[\s\S]*?-->\s*)?<a class="btn btn-gold" href="\{\{ownhref\}\}" data-own>\{\{ownnow\}\}<\/a>\s*<\/div>/, 'side by side, the first gold');
+    assert.match(end, /<div class="reel-end-do">\s*(?:<!--[\s\S]*?-->\s*)?<button class="btn btn-gold" type="button" data-send-it data-send="\{\{reeltitle\}\}">Send it<\/button>\s*<a class="btn btn-paper" href="\/#make" data-another>Make another<\/a>\s*(?:<!--[\s\S]*?-->\s*)?<button class="btn btn-paper btn-two" type="button" data-cast-watch hidden>[\s\S]*?<\/button>\s*(?:<!--[\s\S]*?-->\s*)?<a class="btn btn-gold" href="\{\{ownhref\}\}" data-own>\{\{ownnow\}\}<\/a>\s*<\/div>/, 'side by side, the first gold');
     assert.match(end, /<\/div>\s*<p class="reel-end-says" id="watch-next-says" role="status" hidden>[^<]*<\/p>\s*<button class="btn btn-paper" type="button" data-again>Play again<\/button>$/, 'Play again under them, and under what is free, said with the questions to tap (test/next.test.js): Send it says what it did in its panel (sendit.js)');
-    assert.match(watch, /const maker = readMine\(mine\)\.some\(\(reel\) => reel\.id === id && reel\.key\);\n {2}if \(maker\) document\.getElementById\('own'\)\?\.setAttribute\('hidden', ''\);\n {2}for \(const offer of holder\.querySelectorAll\(maker \? '\.reel-end \[data-own\]' : '\.reel-end :is\(\[data-send\], \[data-another\]\)'\)\) offer\.remove\(\);/, 'one or the other, never both');
+    assert.match(watch, /const maker = readMine\(mine\)\.some\(\(reel\) => reel\.id === id && reel\.key\);\n {2}if \(maker\) document\.getElementById\('own'\)\?\.setAttribute\('hidden', ''\);\n {2}for \(const offer of holder\.querySelectorAll\(maker \? '\.reel-end \[data-own\]' : '\.reel-end :is\(\[data-send\], \[data-another\], \[data-cast-watch\], #cast\)'\)\) offer\.remove\(\);/, 'one or the other, never both');
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(css, /\n\.reel-end-do \{ display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0\.75rem; \}/);
   });
@@ -2485,7 +2485,7 @@ describe('Play on the page of a reel somebody was sent', () => {
     assert.match(block, /& \.reel-keys:not\(\.as-four\) > \.reel-play \{ color: #141b2d; background: var\(--gold\);/);
     assert.match(block, /min-height: var\(--four, 0\);/, 'in the room the four take, so nothing moves as they come');
     assert.match(block, /& \.by-keys \{ visibility: hidden; \}/, 'nor is what Next and Back do said, though its room is kept');
-    assert.match(block, /content: 'Starting' \/ '';/, 'and it says a press was heard, on a slow line; a screen reader is told so already');
+    assert.match(block, /content: 'Starting'; content: 'Starting' \/ '';/, 'and it says a press was heard, on a slow line; a screen reader is told so already');
   });
 
   it('changes nothing of how the four are measured, or they would take two rows as it plays', () => {
@@ -5398,6 +5398,13 @@ describe('a link to the page someone is on, and a list of big rows', () => {
     room.classList.add('words-under');
     lineUpRows(room);
     assert.deepEqual([...room.classes], [], 'all beside again once all of them fit, as on a wider screen');
+    // one not there yet, as Download video before it is made, takes no room, so it says nothing of where the others' words go: in
+    // Send it's panel every word stood under its picture until the reel had been watched to its end (24 Dec 2026)
+    const nothing = { getBoundingClientRect: () => ({ top: 0, bottom: 0 }) }, away = { hidden: true, firstElementChild: nothing, querySelector: () => ({ ...nothing }) };
+    const some = list(10, 10);
+    Object.defineProperty(some, 'children', { value: [row(10), away, row(10)] });
+    lineUpRows(some);
+    assert.deepEqual([...some.classes], []);
     const none = list();
     lineUpRows(none);
     assert.deepEqual([...none.classes], []);
@@ -6403,6 +6410,15 @@ describe('what a screen reader says on the site', () => {
     const drawn = [...css.matchAll(/content: '([^']+)';( content: '\1' \/ '';)?/g)];
     assert.ok(drawn.length >= 5, 'the marks are found');
     for (const [, mark, silent] of drawn) assert.ok(silent, `the mark '${mark}' is drawn, and said: give it the words '' after a slash`);
+  });
+
+  it('draws each of them in a browser too old for the words after its slash', () => {
+    // Safari before 17.4 and Firefox before 128 leave out a whole line written so. A sent reel's gold Play is as wide as the
+    // picture, and for the moment between a press and the reel it was blank there (Safari 16.4, 17.0 and an early 17.4, 24 Dec 2026)
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    const silent = [...css.matchAll(/(.*?)content: ('[^']*'|[a-z-]+\([^)]*\)) \/ '';/g)];
+    assert.ok(silent.length >= 6, 'the lines are found');
+    for (const [, before, mark] of silent) assert.ok(before.endsWith(`content: ${mark}; `), `${mark} has no plain line before the one with a slash`);
   });
 
   it('announces who reads the reels only when someone else is chosen', () => {

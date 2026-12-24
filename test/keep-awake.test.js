@@ -15,6 +15,7 @@ import { TURNSTILE_TEST } from '../service/robot.mjs';
 import { Reels } from '../service/reels.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { pretendStripe } from '../scripts/stripe-stand-in.mjs';
+import { freePort } from './free-port.js';
 import { fakePicture, fakeRecord } from './ready-fakes.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-awake-')), ends = [];
@@ -26,7 +27,6 @@ const within = async (most, look) => { for (const by = Date.now() + most; Date.n
  * processes run here, and one with much else to do failed two or three of them each time (24 Dec 2026). It is as quick as ever when it comes.
  */
 const until = (look, most = 8000) => within(5 * most, look);
-const freePort = () => new Promise((ok) => { const spare = createServer(); spare.listen(0, '127.0.0.1', () => { const { port } = spare.address(); spare.close(() => ok(port)); }); });
 
 /** The host: one address, whichever copy has the traffic, and each copy's processor stopped `idle` ms after its last request ends. */
 async function host({ idle = 40 } = {}) {
