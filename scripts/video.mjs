@@ -20,7 +20,7 @@ import { clipLookup } from '../src/reel.js';
 import { clockTime, GAP_MS, locate, narrationMs, timeline, typedLength } from '../src/timing.js';
 import { transitionMs } from '../src/transitions.js';
 import { readReel } from './reel-file.mjs';
-import { newFrame, putPixels } from './film-frame.mjs';
+import { FILM_COLOURS, newFrame, putPixels } from './film-frame.mjs';
 import { between, drawUpright, roomOf, uprightLayout } from './upright.mjs';
 import { findFfmpeg, reelDir } from './voices.mjs';
 
@@ -194,12 +194,12 @@ export async function renderVideo(dir, out, { upright = false, fps = 20, scale =
     const frames = Math.ceil((total / 1000) * fps);
     const encoder = spawn(ffmpeg, [
       '-hide_banner', '-loglevel', 'error', '-y',
-      '-f', 'rawvideo', '-pix_fmt', 'yuv420p', '-s', `${width}x${height}`, '-r', String(fps), '-i', '-',
+      '-f', 'rawvideo', '-pix_fmt', 'yuv420p', '-s', `${width}x${height}`, '-r', String(fps), ...FILM_COLOURS, '-i', '-',
       ...(voice ? ['-i', voice, '-map', '0:v', '-map', '1:a', '-c:a', 'aac', '-b:a', '128k', '-ac', '2'] : []),
       // veryfast: half the work of slow and a slightly smaller file, for a difference nobody can see in flat pixel art. And half of that again: these pixels
       // move whole or not at all, so nothing is looked for between them, nor in the frame after, and their edges are not to be smoothed
       '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-bf', '0', '-x264-params', 'subme=0:me=dia:no-deblock=1',
-      '-profile:v', 'high', '-movflags', '+faststart', '-shortest', out
+      ...FILM_COLOURS, '-profile:v', 'high', '-movflags', '+faststart', '-shortest', out
     ], { stdio: ['pipe', 'ignore', 'pipe'] });
     let said = '';
     encoder.stderr.on('data', (d) => { said += d; });

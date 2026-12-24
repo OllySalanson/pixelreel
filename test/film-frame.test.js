@@ -25,7 +25,7 @@ describe('a frame of a film', () => {
     for (const each of [4, 2, 1]) {
       const of = pixels(64, 32, () => [chance(), chance(), chance()], each), frame = newFrame(64, 32);
       putPixels(frame, of);
-      const run = spawnSync(ffmpeg, ['-hide_banner', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', '64x32', '-i', '-', '-sws_flags', 'area', '-pix_fmt', 'yuv420p', '-f', 'rawvideo', '-'], { input: Buffer.from(of.buffer) });
+      const run = spawnSync(ffmpeg, ['-hide_banner', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', '64x32', '-i', '-', '-vf', 'scale=flags=area:out_color_matrix=bt709:out_range=tv', '-pix_fmt', 'yuv420p', '-f', 'rawvideo', '-'], { input: Buffer.from(of.buffer) });
       assert.equal(run.status, 0, String(run.stderr));
       assert.equal(run.stdout.length, frame.data.length);
       // its own sums, which are another's on another machine, are a step out here and there
