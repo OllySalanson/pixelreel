@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+timeout -k 5 180 node /srv/tools/run.mjs "$@"
