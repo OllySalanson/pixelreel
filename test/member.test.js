@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
+import { runInNewContext } from 'node:vm';
 import { WHY } from '../service/numbers.mjs';
 import { pagesAt, sitemapXml, sitePage } from '../service/site.mjs';
 import { onCounted } from '../site/js/count.js';
@@ -277,6 +278,39 @@ describe('the page of plans', () => {
   const choose = (document, id) => document.querySelector(`[data-plan="${id}"] [data-choose]`);
   const offered = (document) => document.querySelectorAll('[data-plan]').filter((card) => !card.hidden).map((card) => [card.dataset.plan, card.querySelector('[data-price]').textContent]);
 
+  // real life F61, 24 Dec 2026: a browser in Ohio had £1 for 14 seconds on a slow phone, and then $2, on the page that asks for money
+  it('is in the money of whoever looks, before it is first drawn, and says no price where it does not know theirs', async () => {
+    const plans = [{ id: 'small', name: 'Small', reels: 10, price: '£1', prices: { GB: '£1', US: '$2' } }, { id: 'big', name: 'Big', reels: 20, price: '£4', prices: { GB: '£4', US: '$5' }, own: true }];
+    const html = page('plans', { ...ON, till: { ...ON.till, plans } }), script = readFileSync(new URL('../site/js/boot.js', import.meta.url), 'utf8');
+    const drawn = (zone, chosen = null) => {
+      const document = pageOf(html), watchers = [], kept = (key) => (key === 'pixelreel-place' ? chosen : null);
+      runInNewContext(script, { document: Object.assign(document, { addEventListener() {}, querySelector: (what) => (what === '.top-in' ? null : Object.getPrototypeOf(document).querySelector.call(document, what)) }), addEventListener() {}, setTimeout() {},
+        location: { pathname: '/plans', search: '', hash: '' }, navigator: { onLine: true }, localStorage: { getItem: kept }, sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} }, matchMedia: () => ({ matches: false }), innerWidth: 1000, innerHeight: 700,
+        MutationObserver: class { constructor(run) { watchers.push(run); } observe() {} disconnect() {} }, Intl: { DateTimeFormat: () => ({ resolvedOptions: () => ({ timeZone: zone }) }) } });
+      for (const run of watchers) run();
+      return [...offered(document).map(([, price]) => price), document.documentElement.dataset.priced];
+    };
+    const pounds = ['£1', '£4', undefined], dollars = ['$2', '$5', undefined], none = ['£1', '£4', 'wait'];
+    assert.deepEqual([drawn('Europe/London'), drawn('America/New_York'), drawn('Pacific/Honolulu')], [pounds, dollars, dollars]);
+    assert.deepEqual([drawn('Europe/London', 'US'), drawn('America/New_York', 'GB-SCT')], [dollars, pounds], 'the country they chose, before the time where they are');
+    assert.deepEqual([drawn('Europe/Paris'), drawn('UTC'), drawn(undefined), drawn('Europe/London', 'FR'), drawn('Europe/London', 'anywhere')], [none, none, none, none, none], 'no price is shown (site.css) until the service says');
+    assert.match(readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8'), /html\[data-priced="wait"\] \[data-prices\] strong \{ visibility: hidden; \}/);
+    await onPage(html, { address: '/plans', answer: () => Response.json({ signedIn: false, plans: [{ ...small, price: '€3' }], seller: SELLER }) }, async ({ document }) => {
+      document.documentElement.dataset.priced = 'wait';
+      startPlans(doorWith({ signedIn: false }));
+      await settle();
+      assert.deepEqual([offered(document), document.documentElement.dataset.priced], [[['small', '€3']], undefined], 'and then it is');
+    });
+    for (const [priced, said] of [['wait', 'Pixel Reel could not be reached. Check your internet, then try again.'], [undefined, '']]) {
+      await onPage(html, { address: '/plans', answer: () => { throw new TypeError('Failed to fetch'); } }, async ({ $, document }) => {
+        if (priced) document.documentElement.dataset.priced = priced;
+        startPlans(doorWith({ signedIn: false }));
+        await settle();
+        assert.equal($('plans-says').textContent, said, 'or why it cannot, only where no price is there to read');
+      });
+    }
+  });
+
   // found by axe, 24 Dec 2026: the step before Pay and the one for a name and logo take the page's own big words away, and theirs were a smaller
   // heading, so a screen reader's key for the main heading of the page found none. Stop our emails? was spoken as a status, and no heading at all
   it('has a main heading at every step, for a screen reader to go to, and only the one of the step that shows', () => {
@@ -492,6 +526,7 @@ describe('the page of plans', () => {
       startPlans(doorWith(JO));
       await settle();
       assert.deepEqual([offered(document), $('plans-says').textContent, !$('plans-you').hidden, $('plans-wall').hidden], [cards, said, theirs, !cards.length]);
+      assert.equal(document.querySelector('.plans-facts').hidden, Boolean(now.sold), 'and says nothing of stopping, or of Stripe, to somebody who can buy nothing');
     });
   });
 

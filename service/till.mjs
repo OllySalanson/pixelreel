@@ -171,15 +171,17 @@ export class Till {
   /**
    * What the pages say of it (Door.page): who sells, whose name and address that is where it is set (`who`, which only the terms may say), what the cheapest plan on sale costs in each currency sold in (null for none
    * on sale), whether any plan gives an ending of its payer's own (`own`), and the plans on sale, for the plans page to be drawn
-   * with, at the first of those prices, until it has asked what they cost where its visitor is (till.js). `least` is the cheapest of
-   * them, { reels, prices }, its price in each country it is sold in, for the line under the home page's box (costSays, site.mjs).
+   * with, at the first of those prices, until it has asked what they cost where its visitor is (till.js); `prices` is each one's in every country
+   * it is sold in, for the page to be right before it has asked (boot.js). `least` is the cheapest of them, { reels, prices }, for the line under
+   * the home page's box (costSays, site.mjs).
    */
   get page() {
     const currencies = [...new Set(Object.values(this.settings.places))], [usual] = currencies;
     const sale = this.settings.plans.filter((plan) => plan.sale).sort((a, b) => a.prices[usual] - b.prices[usual]);
-    const plans = sale.map(({ id, name, reels, prices, own }) => ({ id, name, reels, price: priceSays(prices[usual], usual), own: Boolean(own) }));
+    const everywhere = (prices) => Object.fromEntries(Object.entries(this.settings.places).map(([country, currency]) => [country, priceSays(prices[currency], currency)]));
+    const plans = sale.map(({ id, name, reels, prices, own }) => ({ id, name, reels, price: priceSays(prices[usual], usual), prices: everywhere(prices), own: Boolean(own) }));
     return { seller: this.settings.seller, who: this.settings.who, plans, from: sale.length ? currencies.map((currency) => priceSays(Math.min(...sale.map((plan) => plan.prices[currency])), currency)) : null,
-      ...(sale.length ? { least: { reels: sale[0].reels, prices: Object.fromEntries(Object.entries(this.settings.places).map(([country, currency]) => [country, priceSays(sale[0].prices[currency], currency)])) } } : {}), ...(this.settings.plans.some((plan) => plan.own) ? { own: true } : {}) };
+      ...(sale.length ? { least: { reels: sale[0].reels, prices: everywhere(sale[0].prices) } } : {}), ...(this.settings.plans.some((plan) => plan.own) ? { own: true } : {}) };
   }
 
   /** How many new reels a month what `account` pays for gives: what it was sold as, or what the plan gives now if that is more. */

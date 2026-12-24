@@ -315,8 +315,10 @@ export function startPlans(door) {
       one.hidden = !plan;
       if (plan) one.querySelector('[data-price]').textContent = plan.price;
     }
+    delete document.documentElement.dataset.priced;   // known now (boot.js)
     title.replaceChildren(...(late ? [LATE_SAYS] : asks));
     if (wall) wall.hidden = cards.every((one) => one.hidden);
+    pick.querySelector('.plans-facts').hidden = Boolean(now.sold);   // how to stop and who sells, where nothing is sold to them
     account.hidden = !pay;
     card.hidden = !late;   // the one thing to press, then: Get more now leads here, and there was nothing to press for it (23 Dec 2026)
     $('plans-now').hidden = Boolean(pay) && pay.state !== 'on';   // what they have for good, said only of a plan that goes on
@@ -403,7 +405,11 @@ export function startPlans(door) {
   };
   const load = () => { const turn = ++asked; return tillNow().then((now) => { if (now && turn === asked) paint(now); return now; }); };   // two asked for at once: the last is what is shown
   let asking = true;
-  const loaded = load().then((now) => { asking = false; if (now) on(); });
+  const loaded = load().then((now) => {
+    asking = false;
+    if (now) on();
+    else if (document.documentElement.dataset.priced) says.textContent = unreached(navigator.onLine);   // no price is shown, so why is (boot.js)
+  });
 
   for (const one of cards) one.querySelector('[data-choose]').addEventListener('click', async (e) => {
     from = e.currentTarget;
