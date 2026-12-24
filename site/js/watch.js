@@ -264,7 +264,7 @@ export function startWatching() {
     quieten(moment.cares);
     if (maker) holder.querySelector('.reel-end > p:first-child')?.replaceChildren(yours());
     // the lock screen is told nothing of what somebody asked, and lets go of it once it is paused where it is their own trouble, or may be
-    if (!('ours' in holder.dataset)) player.hush({ letGo: moment.cares || moment.unsure || own999 });
+    if (!('ours' in holder.dataset)) player.hush({ letGo: moment.cares || moment.unsure || moment.urgent });
     if (moment.away) onNoList();
   };
   // A reel that showed who to ring is on no list, here or with an account, so nobody who opens Pixel Reel next comes across it: not until whoever
@@ -774,7 +774,11 @@ export function startWatching() {
   const heed = (play) => {
     // it showed who to ring, and so is on no list and was given back (Door.unlisted, service/door.mjs): how many are left says nothing of it either
     if (play.notCounted && counts) { counts = false; oneMore(); }
-    if (moment.hear(play)) { sayAbove(); if (waiting) requestAnimationFrame(draw); }
+    if (moment.hear(play)) {
+      sayAbove();
+      if (ringsAbove() && helpBox) helpBox.hidden = true;   // it stood there while nobody had said
+      if (waiting) requestAnimationFrame(draw);
+    }
     askWho();
   };
   // this one does not count: they have one more than this page was drawn with, and nobody without an account is asked to join for it
@@ -841,7 +845,7 @@ export function startWatching() {
         rememberMine(mine, answer);
         keepLast(answer);
         try { keepHelp(sessionStorage, answer.id, answer.help); } catch { /* a browser that keeps nothing */ }
-        try { noteUrgent(sessionStorage, answer.id, urgent ?? (moment.trouble ? `own-${moment.trouble}` : null)); } catch { /* a browser that keeps nothing */ }   // the same thing asked, made simpler or shorter
+        try { noteUrgent(sessionStorage, answer.id, urgent ?? (moment.urgent ? 'danger' : moment.trouble ? `own-${moment.trouble}` : null)); } catch { /* a browser that keeps nothing */ }   // the same thing asked, made simpler or shorter
         await count('make_step', { step: 'reel_begun', from: 'again', how: button.dataset.remake });
         if (joining) sayJoined(answer.id);
         try { askToPlay(sessionStorage, answer.id); } catch { /* it waits for Play */ }   // pressed to see it: it plays as it comes
