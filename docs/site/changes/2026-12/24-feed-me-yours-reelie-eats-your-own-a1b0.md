@@ -2,8 +2,8 @@
 
 A new key beside Count Dracula's letter. Until now the one joke on the front page was about somebody else's letter, and a letter of your own went into a plain box.
 
-- **Press Feed me yours and choose a photo or a PDF.** Reelie holds your letter up, big enough to see whether your thumb is over your name. He asks "Name covered?",
-  and says who reads it and that it is not kept. Nothing is sent until you press Feed me this.
+- **Press Feed me yours and choose a photo or a PDF.** Reelie holds up every page of it, whole, with nothing standing on it,
+  so that you can see whether your thumb is over your name. He asks "Name covered?", and says who reads it and that it is not kept. Nothing is sent until you press Feed me this.
 - **He eats it, and the half minute of waiting is him chewing.** The scenes come out of his head on the film, each a picture and its line,
   before there is any voice to play. As soon as the reel can be played he says what the letter wants in one line, beside the picture it is about. Watch it opens the whole reel.
 - **He never jokes over trouble.** Where there is somebody to ring, where the letter is somebody's own trouble, or where no reel came of it, the reel's own page opens and
@@ -16,7 +16,7 @@ A new key beside Count Dracula's letter. Until now the one joke on the front pag
 
 | Your own letter, eaten: on a laptop, and on a phone |
 | --- |
-| ![Eight pictures in two rows, a laptop's and a phone's. The front page with the gold key Feed me yours beside Dracula's letter. Then a school's letter, a thumb over the name, held up by Reelie, who asks Name covered? above the keys Feed me this and Add another page. Then Reelie chewing, saying Reading it, and on the phone a strip of film out of his head with the first scene, Year 4 is off to the zoo on Friday 12 June. Last, the film says Pay £14 by Monday 1 June under a picture of the school office, with a gold key, Watch it](../../log/2026-12-24-feed-me-yours-reelie-eats-your-own-a1b0.jpg) |
+| ![Eight pictures in two rows, a laptop's and a phone's. The front page with the gold key Feed me yours beside Dracula's letter. On the phone it comes under Dracula's film, once that letter is eaten. Then all of a school's letter, a thumb over the name, over Reelie, who asks Name covered? above the keys Feed me this and Add another page. On the laptop Reelie chews, saying Reading it: about half a minute. Last, the film says Pay £14 by Monday 1 June under a picture of the school office, with a gold key, Watch it](../../log/2026-12-24-feed-me-yours-reelie-eats-your-own-a1b0.jpg) |
 
 ## Walked
 
