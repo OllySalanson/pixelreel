@@ -11,7 +11,6 @@ import { COMPANIES, offerSays, PANEL_SAYS } from '../site/js/door.js';
 import { BOX_ASKS, DOCX_TYPE, MORE_SAYS, NOTE_MAX, TEXT_MAX } from '../site/js/given.js';
 import { leadsHere } from '../site/js/menu.js';
 import { WRITING_TITLE } from '../site/js/mine.js';
-import { NEARER } from '../site/js/nearer.js';
 import { qrSvg } from '../site/js/qr.js';
 import { embedCode } from '../site/js/website.js';
 import { beforeKeys, HUSHED, keepStarts, posterName, READY, ROOM, STEPS, STILL, stepOf, waitingFor, waitingWords, wholeSentences } from '../site/js/reels.js';
@@ -35,7 +34,6 @@ import { filmOf, tryPlace } from './tries.mjs';
 import { crowdHtml } from './crowd.mjs';
 import { leaveSays } from './leave.mjs';
 import { APPS, FIRST, homeScreen } from './pocket.mjs';
-import { readShelf } from './shelf.mjs';
 import { codeVersion, ofVersion } from './static.mjs';
 
 /** Each address the site answers, and the page in site/pages/ it shows. */
@@ -161,12 +159,10 @@ export const measurementOf = (id) => (typeof id === 'string' && /^G-[A-Z0-9]{4,1
 const QUIET = {
   off: {
     quiet: '<p class="foot-small">No cookies. No trackers. Nothing loaded from anywhere else.</p>',
-    quietly: 'No. No cookies and no trackers either.',
     website: '- It uses no cookies, no trackers and no adverts, and loads nothing from anywhere else.'
   },
   on: {
     quiet: '',
-    quietly: 'No. Visits are counted, to see what is used. To leave yours out, choose Off under Count my visits, in Easier reading.',
     website: `- It has no adverts.
 - It counts its visits with Google Analytics, so that Pixel Reel knows what is used. It counts
   which pages are opened, and which reels are played to the end.
@@ -385,27 +381,14 @@ ${names.map((narrator) => row(narrator, accent)).join('\n')}
 </dialog>`;
 }
 
-/** True if somebody who chooses nobody may be read to by somebody else than the usual narrator, for where they are (nearer.js), among `narrators`. */
-const nearer = (narrators) => Object.values(NEARER).some((narrator) => narrators.includes(narrator));
-
 /** What the recording room on How it works says of who reads a reel, for the narrators the service offers besides Peter, and who reads unless another is chosen. */
 export const whoReads = (narrators = [], usual = 'peter') => {
   const all = readers(narrators, usual), [first, ...others] = all, accents = byAccent(all).length;
   // past one accent they are too many to name
-  if (accents > 1) return `There are ${all.length} voices, in ${accents} accents, all of them computers. ${nearer(all) ? `You start with one from near you, or with ${named(first)}` : `${named(first)} reads it unless you choose another`}. Pixel Reel cannot copy anybody else's voice.`;
+  if (accents > 1) return `${all.length} computer voices, in ${accents} accents.`;
   return first
-    ? `${named(first)} reads it unless you choose ${oneOf(others.map(named))}. They are all computer voices. Pixel Reel cannot copy anybody else's voice.`
-    : "He is a computer voice, so he never gets tired, and he never sighs when you press Back. Pixel Reel cannot copy anybody's voice.";
-};
-
-/**
- * What the press kit says of the voice: who reads, in a line (whoReads names every accent, a list too long for a fact), and
- * whose the voices are. Speechify's are its own, so only without them is every one modelled on a recording free for anyone to use.
- */
-export const pressVoice = (narrators = [], usual = 'peter') => {
-  const [first] = readers(narrators, usual), free = narrators.some((narrator) => NARRATORS[narrator]?.from === 'speechify') ? '' : ', modelled on recordings that are free for anyone to use';
-  const who = first ? `${named(first)}${nearer(narrators) ? ', or one from near you' : ''}, unless you choose another narrator.` : 'Peter reads every reel.';
-  return `${who} All are computer voices${free}: <a href="/credits">the credits</a> say whose. Pixel Reel cannot be made to copy anyone else's voice.`;
+    ? `${named(first)} reads it unless you choose ${oneOf(others.map(named))}. They are all computer voices.`
+    : "He is a computer voice.";
 };
 
 /** Inline Markdown: `code`, **bold**, *emphasis* and [links](address), and [[words]] no search engine may quote, on escaped text. */
@@ -790,7 +773,6 @@ export function quietOf(counting, door) {
   }
   return {
     quiet: '<p class="foot-small">No trackers. No adverts.</p>',
-    quietly: 'No. No trackers either.',
     website: `- It uses no trackers and no adverts. Apart from Cloudflare's robot check, it loads nothing from\n  anywhere else.${door.counts ? `\n${ownCount(door).trimEnd()} To stop it, choose Off under Count my\n  visits, in Easier reading.` : ''}`
   };
 }
@@ -800,15 +782,13 @@ const joinedSaid = ({ till }) => `- It counts that an account was made${till ? `
   people say they stopped paying` : ''}. Never whose.\n`;
 
 /** And of the site's own count (site/js/came.js, service/numbers.mjs). */
-const ownCount = ({ till }) => `- It keeps a count of its own too: how many people came, pressed Make it, watched their reel, sent one,
-  opened one they were sent, used their last free one or pressed the button in an email of ours${till ? `, how many looked at the prices and went to pay,
-  why people say they stopped paying` : ''}, and
-  which website they came from, such as Google. And how far into reels people watch, and how many are sent
-  or made again, by what they are about, how long they are and who reads them. Never which reel. And how long
-  people wait for one, and where a page of ours broke, on a phone or a computer. Your device
+const ownCount = ({ till }) => `- It keeps a count of its own too: how many people came, and from which website, such as Google; how many pressed
+  Make it, watched, sent or opened a reel, used their last free one, or pressed the button in an email of ours${till ? `; how many looked at the prices and
+  went to pay, and why people say they stopped paying` : ''}; how far into reels people watch, by what they are about; how long people
+  wait, and where a page of ours broke. Never which reel, and nothing that says who you are. Your device
   keeps the last day it did each, which reels it played, sent and made again, where you first came from, when
-  you asked for a reel, until it comes, and which link of ours you pressed. Nothing in the count says who you
-  are. In Europe outside the UK, your device keeps nothing for this, and you are not counted.
+  you asked for a reel, until it comes, and which link of ours you pressed. In Europe outside the UK, your
+  device keeps nothing for this, and you are not counted.
 `;
 
 /**
@@ -880,18 +860,18 @@ export function doorWords(door) {
   if (!door) {
     return {
       nosignup: 'No sign-up', noaccount: 'No account. No name. No email.',
-      appsignup: 'No app shop, no sign-up, and it is still free.', pressaccounts: 'No accounts.'
+      appsignup: 'No app shop, no sign-up, and it is still free.'
     };
   }
   const free = door.till?.from ? 'free to try' : 'free';   // where more is sold, as every other page says it (tillWords)
   return door.signUp
     ? {
         nosignup: NO_SIGN_UP_YET, noaccount: 'More need a free account: just an email.',
-        appsignup: `No app shop, and it is still ${free}.`, pressaccounts: 'No sign-up to start. An account is just an email address.'
+        appsignup: `No app shop, and it is still ${free}.`
       }
     : {
         nosignup: 'No sign-up', noaccount: 'An account only if you want one.',
-        appsignup: `No app shop, no sign-up, and it is still ${free}.`, pressaccounts: 'Nobody needs an account. One is just an email address.'
+        appsignup: `No app shop, no sign-up, and it is still ${free}.`
       };
 }
 
@@ -930,7 +910,8 @@ const payTerms = (till) => `
 - **If you pay.** You pay by the month, for a number of new reels each month, and it goes on until
   you stop it. Stop any time, in one press, on [your account](/you). You keep the month
   you paid for. Reels you do not make are not carried over. If you change your mind, email
-  [${till.seller.email}](mailto:${till.seller.email}) in the first 14 days, and you get it all back. You pay
+  [${till.seller.email}](mailto:${till.seller.email}) within 14 days of pressing Pay, and you get
+  that money back. It is the same each time you press Pay, for a bigger plan too. You pay
   [[${till.seller.name}]], through [Stripe](https://stripe.com).${till.own ? `
   If your reels end with your own name, only give a name and a logo that are yours to use.` : ''}`;
 
@@ -1034,7 +1015,7 @@ const waitSideHtml = () => `
   <div class="mynotes-wait mynotes-mine" id="mynotes-wait">
     <h2 class="mynotes-title" id="mynotes-wait-title">On its way</h2>
     <p class="mynotes-wait-asked" hidden></p>
-    <ul role="list">
+    <ul class="mynotes-wait-says" role="list">
       ${WAIT_SIDE.map(([icon, words]) => `<li>${spriteSvg(ICONS[icon], { scale: 2 })}<span>${words}</span></li>`).join('\n      ')}
     </ul>
     <link rel="stylesheet" href="/site/css/which.css">
@@ -1249,7 +1230,7 @@ export function postersHtml({ links = false, except = null } = {}) {
         ${links ? `<a class="poster" href="/watch/${name}"${called}>` : `<button class="poster" type="button" data-reel="${name}" data-kicker="Now showing"${called}>`}
           <canvas class="shot" data-reel="${name}" data-scene="${scene}" data-hover width="960" height="540" aria-hidden="true"></canvas>
           <span class="poster-title">${escapeHtml(reelTitle(name))}</span>
-          <span class="poster-meta"><span class="poster-kind">${kind}</span><span data-length="${name}">About a minute</span></span>
+          <span class="poster-meta"><span class="poster-kind">${kind}</span><span class="poster-length" data-length="${name}">About a minute</span></span>
         ${links ? '</a>' : '</button>'}
       </li>`;
   }).join('\n');
@@ -1268,17 +1249,6 @@ function scanCode(body, name, address, label) {
     if (err instanceof RangeError) return '';
     throw err;
   }
-}
-
-let drawnSoFar = null;
-/**
- * The picture bank's page: how many pictures are drawn so far ({{bankdrawn}}), read from the bank once, for the first page that
- * says it, and its cartoon machine ({{daft}}), on the cartoon `cartoon` says (daftFrom), or its first.
- */
-function bankValues(body, cartoon) {
-  if (!body.includes('{{bankdrawn}}')) return {};
-  drawnSoFar ??= readShelf().drawn;
-  return { bankdrawn: drawnSoFar.toLocaleString('en-GB'), daft: daftHtml(cartoon) };
 }
 
 /** What has been handed in to lost property (lost.mjs), for the page of an address with nothing at it. */
@@ -1345,42 +1315,26 @@ export const shredSays = ({ door = null, other = null } = {}) => ({
 
 /**
  * What the rooms of How it works say (site/pages/how.html) that is not the same on every service: whether it makes reels itself (`here`), the
- * front door and its till (`door`, Door.page or null), who reads (`narrators`, `usual`) and whose computers a letter goes to (`other`, `looks`,
- * as writersSaid has them). An answer of a few words is said big in its room and on the board over them all, so it is never a sentence.
+ * front door and its till (`door`, Door.page or null) and who reads (`narrators`, `usual`). An answer of a few words is said big in its room and on the board over them all, so it is never a sentence.
  */
-export function houseSays({ here = false, door = null, narrators = [], usual = 'peter', other = null, looks = false } = {}) {
+export function houseSays({ here = false, door = null, narrators = [], usual = 'peter' } = {}) {
   const { free, till } = door ?? {}, said = doorWords(door), costs = tillWords(till ?? null), voices = narratorsHtml(narrators, usual);
-  // who a letter goes to, then who has a hand in the reel and never gets it: counted all together, a letter went to "Five companies." (24 Dec 2026)
-  const listed = (jobs) => `      <ul class="floor-list">\n${jobs.map(([name, does]) => `        <li><b>${name}</b> ${does}</li>`).join('\n')}\n      </ul>`;
-  const gets = [
-    ['Anthropic', here ? 'runs that AI, and the one that checks your reel.' : 'runs Claude.'],
-    here && other && ['OpenRouter', 'passes some letters to another AI to write.'],
-    ['Google Cloud', 'runs our computers, and keeps the reel.']
-  ].filter(Boolean), never = [
-    voiceSaid(narrators) && ['Speechify', 'gets the words of the reel, to read them out.'],
-    here && other && looks && ['Perplexity', 'gets a few words to look up, if you ask about today.']
-  ].filter(Boolean);
   return {
     // the number that are free, wherever there is one and more can be paid for, as "Free to try" left people asking how many
     costs: till?.from && offerSays(free) ? `${free.most} free every ${free.period}.` : `${costs.freefact}.`,
     costsmore: till?.from && door.signUp
-      ? `The first needs no sign-up. The rest need your email, and no card. Want more? It is from ${till.from.join(' or ')} a month. <a href="/plans">See the prices</a>`
+      ? `Want more? From ${till.from.join(' or ')} a month. <a href="/plans">See the prices</a>`
       : `${costs.freemore} ${said.noaccount}`,
-    writes: here ? 'An AI.' : 'Claude does.',
-    checks: here ? 'A second AI checks every line, and it can still slip.' : 'The words come from an AI, and from what you give it.',
+    checks: here ? 'An AI writes it.' : 'Claude, an AI, writes it.',
     // what the wait itself says (reels.js), as new reels on the live site played 10 to 14 seconds after the press (23 Dec 2026)
     waits: here ? 'About half a minute.' : 'A minute or two.',
     reader: voices ? 'You choose.' : 'Peter.', whoreads: whoReads(narrators, usual),
     readers: voices ? `\n    <details class="floor-voices">\n      <summary>Choose who reads yours</summary>\n${voices}\n    </details>` : '',
     sees: here ? 'The AI that reads it.' : 'Claude does.',
-    nophotos: here ? 'A photo or a file of it is never kept. ' : '',
-    companies: `${listed(gets)}${never.length ? `\n      <p class="floor-never">${never.length > 1 ? 'Two more help, and never get your letter:' : 'One more helps, and never gets your letter:'}</p>\n${listed(never)}` : ''}`,
-    needclaude: `${here ? 'No. You can make one right here. Claude is an AI you can chat to, and if you use it, you can ask it for a reel too.' : 'Yes. Claude is an AI you can chat to, and it writes the scenes. Its free plan works.'} <a href="/claude">Show me how</a>`,
-    keepreel: here ? 'Yes. Under your reel, press Save to Your reels, and it plays with no internet.' : 'Yes. Ask Claude for the video. You get a file you can save, or send on WhatsApp.',
-    pen: here ? 'There is a pen for it under your photo. ' : '',
-    sharing: here ? ' If you ask something like "Why is the sky blue?", the next person to ask may get the same cartoon. Never who asked, and never one made from your letter.' : '',
-    deletereel: here ? 'Delete it any time, under Your reels. Its link stops working at once, and our last spare copy goes 7 days later. Only a short note of what it was about stays. A photo or a file of a letter is never kept at all.' : 'Ask Claude to delete it any time, in the chat where it was made.',
-    whorunsit: till?.who ? ` <span class="unbroken">(<a href="${WHO_AT}">who that is</a>)</span>` : ''
+    nophotos: here ? 'We never keep a photo or a file of it. ' : '',
+    pen: here ? ' There is a pen for it under your photo.' : '',
+    sharing: here ? ' Ask "Why is the sky blue?", and others may get the same cartoon. Never one made from your letter.' : '',
+    deletereel: here ? 'Delete it any time, under Your reels.' : 'Ask Claude to delete it any time, in the chat where it was made.'
   };
 }
 
@@ -1414,7 +1368,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   const doorValues = doorOn
     ? { door: ` data-door="${escapeHtml(door.sitekey)}"`, doorsignup: door.signUp ? 'on' : 'off', doorpanel: `${accountPanelHtml(door)}\n`, doorbar: personHtml(path), herotitle: frontTitleHtml(HERO_TITLE, { till: Boolean(door.till) }), heropaid: door.till ? `\n    ${justPaidHtml()}` : '', herosignedin: `\n    ${frontSideHtml(WATCH_WHILE.map((name) => ({ ...EXAMPLES.find((reel) => reel.name === name), title: escapeHtml(reelTitle(name)) })), { till: Boolean(door.till), picture })}`, justjoined: `\n    ${justJoinedHtml({ picture })}`, doorask: door.signUp ? askHtml(door, { picture }) : '', doorcost: costSays(door), doorreels: REELS_WITH_ACCOUNT, doorstayed: REELS_STAYED, ...(name === 'you' ? { youcards: youHtml(door, { reelie: spriteSvg(SPRITES.reelie.rows, { colours: SPRITES.reelie.colours, scale: 1 }) }) } : {}), ...(name === 'plans' ? { plans: plansHtml(door, { escape: escapeHtml }) } : {}) }
     : { door: '', doorsignup: 'off', doorpanel: '', doorbar: '', herotitle: HERO_TITLE, heropaid: '', herosignedin: '', justjoined: '', doorask: '', doorcost: '', doorreels: '', doorstayed: '' };
-  const links = { ...doorValues, ...(name === 'app' ? { homescreen: homeScreen(spriteSvg, banked), homefirst: APPS[FIRST][1], homesends: APPS[FIRST][2] } : {}), more: name === 'home' ? moreHtml(values) : '', onwall: onWall(), wall: name === 'examples' ? wallHtml({ lasts: values.lasts, free: doorOn?.signUp ? `<span class="asked-free promise-start">${NO_SIGN_UP_YET}</span>` : '<span class="asked-free">No sign-up</span>' }) : '', examples: '/#examples', url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', languages: '', reellang: '', reelstate: '', reelplayful: '', reelchecked: '', reelhelp: '', reelofficial: '', reelby: reelBy(end, values.reelid), posters: postersHtml(), letter: name === 'home' ? letterHtml() : '', voicekey: voiceKeyHtml(narrators, usual), voicepanel: values.here === 'on' ? voicePanelHtml(narrators, usual) : '', who: whoChoices(narrators), pressvoice: pressVoice(narrators, usual), pressframe: escapeHtml(embedCode(baseUrl, 'pixel-reel', 'What is Pixel Reel?', '/watch/pixel-reel')), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), ...bankValues(body, values.cartoon ?? undefined), ...lostValues(body), ...quiet, ...values };
+  const links = { ...doorValues, ...(name === 'app' ? { homescreen: homeScreen(spriteSvg, banked), homefirst: APPS[FIRST][1], homesends: APPS[FIRST][2] } : {}), more: name === 'home' ? moreHtml(values) : '', onwall: onWall(), wall: name === 'examples' ? wallHtml({ lasts: values.lasts, free: doorOn?.signUp ? `<span class="asked-free promise-start">${NO_SIGN_UP_YET}</span>` : '<span class="asked-free">No sign-up</span>' }) : '', examples: '/#examples', url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', languages: '', reellang: '', reelstate: '', reelplayful: '', reelchecked: '', reelhelp: '', reelofficial: '', reelby: reelBy(end, values.reelid), posters: postersHtml(), letter: name === 'home' ? letterHtml() : '', voicekey: voiceKeyHtml(narrators, usual), voicepanel: values.here === 'on' ? voicePanelHtml(narrators, usual) : '', who: whoChoices(narrators), pressframe: escapeHtml(embedCode(baseUrl, 'pixel-reel', 'What is Pixel Reel?', '/watch/pixel-reel')), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), daft: body.includes('{{daft}}') ? daftHtml(values.cartoon ?? undefined) : '', ...lostValues(body), ...quiet, ...values };
   // "Want one of your own?" (under a reel, and in the theatre) leads to the form where the service makes reels itself,
   // which needs no Claude and no account. Where it does not, it leads to adding Pixel Reel to Claude, the only way to make one.
   // (ownnow is its words under Play again as the theatre's reel ends: 11 Dec 2026)
@@ -1424,15 +1378,13 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   // what the pages say of accounts and signing up, as the front door is (doorWords), as the privacy page's own words are
   const said = doorWords(doorOn), costs = tillWords(doorOn?.till ?? null);
   Object.assign(links, said, costs);
-  // what the press kit says Pixel Reel is, and what it needs: Claude, unless the website makes reels itself
+  // what the press kit says Pixel Reel is: something for Claude, unless the website makes reels itself
   const reelIs = 'it comes back as a pixel reel: a short pixel-art cartoon with one idea in each scene, big plain captions, and a warm British storyteller.';
   Object.assign(links, links.here === 'on'
-    ? { pressabout: `${costs.freeabout} Give it a letter, an article or a plan, on its website or by asking Claude, and ${reelIs}`, pressneed: 'A web browser. Or Claude, on any plan, the free one included.' }
-    : { pressabout: `Pixel Reel is a free add-on for Claude. Ask Claude to explain something, such as a letter, an article or a plan, and ${reelIs}`, pressneed: 'Claude. Any plan, the free one included.' });
-  if (name === 'how' || name === 'privacy') Object.assign(links, houseSays({ here: links.here === 'on', door: doorOn, narrators, usual, other, looks }));
-  if (name === 'claude') Object.assign(links, { chat: chatHtml(reelTitle, escapeHtml, spriteSvg(SPRITES.reelie.rows, { colours: SPRITES.reelie.colours, scale: 5 })), claudefree: doorOn ? 'Free on every Claude plan, and it does not use up your free reels here.' : 'Free, on every Claude plan.', noclaude: links.here === 'on' ? '<p class="add-none"><strong>Never used Claude?</strong> You do not need it. <a href="/#make">Make a reel right here</a>.</p>' : '' });
-  // how long one takes: what the wait itself says (reels.js), here; in a chat, about what the reel runs for
-  links.howlong = links.here === 'on' ? 'About half a minute.' : 'About as long as the reel itself. So, a minute or two.';
+    ? { pressabout: `${costs.freeabout} Give it a letter, an article or a plan, on its website or by asking Claude, and ${reelIs}` }
+    : { pressabout: `Pixel Reel is a free add-on for Claude. Ask Claude to explain something, such as a letter, an article or a plan, and ${reelIs}` });
+  if (name === 'how') Object.assign(links, houseSays({ here: links.here === 'on', door: doorOn, narrators, usual }));
+  if (name === 'claude') Object.assign(links, { chat: chatHtml(reelTitle, escapeHtml), claudefree: doorOn ? 'Free on every Claude plan. It does not use up your free reels here. At work? <a href="#at-work">Whoever runs Claude there adds it</a>.' : 'Free, on every Claude plan. At work? <a href="#at-work">Whoever runs Claude there adds it</a>.', noclaude: links.here === 'on' ? '<p class="add-none">Never used Claude? <a href="/#make">Make a reel right here</a>.</p>' : '' });
   const heading = /^# (.+)$/m.exec(body)?.[1];
   title ??= facts.title ?? (heading && heading !== 'Pixel Reel' ? `${heading} - Pixel Reel` : 'Pixel Reel');
   // a plain page that has a reel of itself offers it straight under its heading
@@ -1579,6 +1531,11 @@ function sheetStepsHtml(name) {
 /** Whether `title` ends a sentence itself, as a question does ("Why do cats purr?"), so nothing is put after it but a space. */
 const endsItself = (title) => /[.?!…]["'”’)]?$/.test(String(title).trim());
 
+/** What a message says under a link to a reel that has its own name and picture there: what it is, and what it asks of whoever was sent it. */
+export const LINK_SAYS = 'A short cartoon with voice and captions. Free, and no need to sign in.';
+/** The same for one that nobody may name (mayName): how long it takes, which its own picture says of any other. `seconds` is null until its voice is recorded. */
+export const linkSaysOf = (seconds) => `Press to watch${seconds ? `: ${seconds < 55 ? 'under a minute' : seconds < 90 ? 'about a minute' : `about ${Math.round(seconds / 60)} minutes`}` : ''}. Free, and no need to sign in.`;
+
 /** What a picture of a reel is, said for anyone who cannot see it: "Tea: a pixel reel. Press Play.", or "Why do cats purr? A pixel reel. Press Play." */
 export const reelPictureAlt = (title) => (endsItself(title) ? `${title} A pixel reel. Press Play.` : `${title}: a pixel reel. Press Play.`);
 
@@ -1602,7 +1559,7 @@ export function watchPage(name, baseUrl, { listed = false, here = false, countin
     door,
     path: `/watch/${name}`,
     title: watchTitle(name),
-    description: `${endsItself(title) ? title : `${title}.`} A pixel reel: a short cartoon with a warm voice. Press Play, and our storyteller will read it to you.`,
+    description: `${endsItself(title) ? title : `${title}.`} ${LINK_SAYS}`,
     image: `${baseUrl}/watch/${name}/card.png`,
     imagealt: reelPictureAlt(title),
     fetch: `/reels/${name}/reel.json /reels/${name}/audio/manifest.json`,

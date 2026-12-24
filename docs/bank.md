@@ -570,7 +570,8 @@ Every picture, whoever draws it, goes the same way:
 1. **Drawn** in the house style from the brief, which `npm run bank -- brief` writes from the
    code itself (the palette, the size a reel may carry, the library's drawings to match), so
    it is never out of step: outlined in black, flat colours, a little shading, known from its
-   shape alone, no words, never a brand, a character or a real person. Drawings are written
+   shape alone, no words, never a brand, a character or a real person, and never a red cross on white
+   (it is the Red Cross's own, by law: first aid is white on green, `test/red-cross.test.js`). Drawings are written
    to a tray: a file with one drawing a line, anywhere outside `bank/`.
 2. **Checked for faults** (`npm run bank -- faults tray.jsonl`): rows of one length, letters
    the palette has, an outline, a size the stage can show, no empty edge.
@@ -681,14 +682,18 @@ United Nations. Each is `flag-<country>` ("flag-brazil"), says "the flag of Braz
 found as "Brazil flag", "flag of Brazil" and "Brazilian flag" (a word two countries share,
 such as "Congolese" or "Korean", finds neither).
 
+Any colour that fills a tenth of the real flag must be in ours (`test/flags.test.js`): Ukraine's was blue and
+black until 24 Dec 2026, as its yellow is named "gold" there. A reel made before a flag was put right shows it as
+the bank has it now (`flagsNow` in `service/bank.mjs`).
+
 They come from **flag-icons 7.8.0** (https://github.com/lipis/flag-icons), a dev dependency,
 under the MIT licence: "Copyright (c) 2013 Panayiotis Lipiridis", its full notice in
 `bank/notices.md`, and each picture's `by` names it. `scripts/flags.mjs`
 (`COUNTRIES`, its words) draws each 4:3 flag on a canvas and gives each of the bank's pixels
 the colour most of its patch is, one of the flag's own, so nothing is blended; then outlines
-it on a pole, 24 by 23. Flags whose stars are too small for any pixel to be mostly star (the
-European Union, the United States, Venezuela, Honduras) are mended in its `SIMPLER`, by hand,
-in their own colours. After any change, look at all of them on one sheet before taking them:
+it on a pole, 24 by 23. Flags whose star, cross, crescent or crest is too fine for any
+pixel to be mostly line are mended in its `SIMPLER`, by hand, in their own colours: about sixty have an emblem
+drawn in `scripts/flag-emblems.mjs` (24 Dec 2026), and no two flags may come out alike. After any change, look at all of them on one sheet before taking them:
 
     npm run flags -- --out flags/                        # flags/flags.jsonl and flags/tray.jsonl
     npm run bank -- sheet flags/tray.jsonl --out flags.png
@@ -711,9 +716,19 @@ pass are taken, each looked at by eye first:
 - **Maps** of countries and continents, land in green and outlined, from Natural Earth's
   shapes (public domain) by way of the world-atlas package's 1:50 million shapes, leaving
   out small islands and far-off territories. Their `by` is "Natural Earth, by code". Borders
-  are drawn as they are on the ground, which some countries dispute. Most of those hard to
+  are drawn as they are on the ground, which some countries dispute; but Ukraine's has Crimea,
+  as the United Nations and the British government count it (24 Dec 2026). Most of those hard to
   know by their shape alone (Chile, Norway, Asia, 20 Dec 2026) are framed, as the map of
   Britain is drawn: the sea blue, the country green, the land round it pale.
+- **Israel and Palestine** are on one map, and Gaza and the West Bank have one each (24 Dec 2026): Israel in
+  turquoise, the West Bank and Gaza in orange, the Golan Heights pale, as the United Nations and the
+  British government count them. No side has the picture to itself: `map of israel` and `map of palestine`
+  both find the one of both.
+
+**A map labelled with a place the bank has a map of is that place's map** (`kinds` in `service/bank.mjs`):
+the plain `map` is a pretend one with a pin, and it stood for Gaza and Europe alike. A label with more in it,
+such as "Germany, 1933", keeps the plain one, since borders move, and so does a country in a scene that
+tells of a year before 1949. Continents and islands are the same shape in any year.
 
 The code that made them lives outside the repository, with the 3.5 MB of shapes it reads: the
 pictures are kept as they are, and nothing remakes them. `bank/notices.md` holds the flags'

@@ -38,23 +38,31 @@ describe('what an older iPhone never got', () => {
   });
 
   // a page that waits asks every second or two, each time once the last is answered: one never answered was the last it asked, and the reel was ready all the while (24 Dec 2026)
-  it('asks again after an ask that never came back, and waits longer for a line that is only slow', async () => {
+  it('asks again after an ask that never came back, and waits longer for a line that is only slow', async (t) => {
+    // on a clock of its own, moved on a millisecond at a time: by the real one a busy machine said 93 for 100, and a sound change was turned away (24 Dec 2026)
+    t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+    const refused = async (asked, ...how) => {
+      let done = false;
+      const said = assert.rejects(asked, ...how).finally(() => { done = true; });
+      for (let ms = 0; ms < 1000 && !done; ms++) { await new Promise(setImmediate); if (!done) t.mock.timers.tick(1); }
+      return said;
+    };
     const fetched = globalThis.fetch, given = [];
     const hangs = (signal) => new Promise((done, failed) => { const from = Date.now(); signal.addEventListener('abort', () => { given.push(Date.now() - from); failed(signal.reason); }); });
     try {
       const ask = asker({ first: 30, most: 100 });
       globalThis.fetch = (path, { signal }) => hangs(signal);
-      for (let n = 0; n < 4; n++) await assert.rejects(ask('/r/x/play.json'), { name: 'TypeError' });
-      assert.deepEqual(given.map((ms) => (ms >= 95 ? 100 : ms >= 55 ? 60 : 30)), [30, 60, 100, 100]);
+      for (let n = 0; n < 4; n++) await refused(ask('/r/x/play.json'), { name: 'TypeError' });
+      assert.deepEqual(given, [30, 60, 100, 100]);
       globalThis.fetch = async (path, { headers }) => Response.json({ path, headers });
       assert.deepEqual(await ask('/r/x/play.json', { headers: { a: 'b' } }), { path: '/r/x/play.json', headers: { a: 'b' } });
       globalThis.fetch = async () => { throw new TypeError('Failed to fetch'); };
-      for (let n = 0; n < 3; n++) await assert.rejects(ask('/r/x/play.json'), { name: 'TypeError' });
+      for (let n = 0; n < 3; n++) await refused(ask('/r/x/play.json'), { name: 'TypeError' });
       globalThis.fetch = (path, { signal }) => hangs(signal);
-      await assert.rejects(ask('/r/x/play.json'));
-      assert.ok(given.at(-1) < 55, 'no internet at all says so at once, and is no slow line');
+      await refused(ask('/r/x/play.json'));
+      assert.equal(given.at(-1), 30, 'no internet at all says so at once, and is no slow line');
       globalThis.fetch = async () => new Response('<h1>Bad gateway</h1>', { status: 502 });
-      await assert.rejects(ask('/r/x/play.json'), { name: 'TypeError' }, 'nor is a page of somebody else\'s an answer');
+      await refused(ask('/r/x/play.json'), { name: 'TypeError' }, 'nor is a page of somebody else\'s an answer');
     } finally { globalThis.fetch = fetched; }
     // every page that asks until something is ready does so by it: watch.js the reel's own, feed.js where Reelie eats, embed.js on another website, sendit.js its video
     for (const [name, many] of [['watch', 1], ['feed', 1], ['embed', 1], ['sendit', 1]]) assert.equal(readFileSync(new URL(`../site/js/${name}.js`, import.meta.url), 'utf8').match(/await inquire\(`/g)?.length, many, name);

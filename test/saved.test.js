@@ -138,7 +138,7 @@ describe('a reel made from a kept copy', () => {
     const of = await reels.lend(first.id, 'saved/k/1');
     assert.deepEqual(of, { title: 'Why is the sky blue', scenes: 2, seconds: 14, topic: 'science' });
     // what plays is kept, and nothing that is the first reel's own
-    assert.deepEqual((await store.list('saved/k/1')).map((key) => key.slice('saved/k/1/'.length)).sort(), ['audio/clip0.mp3', 'audio/clip1.mp3', 'audio/manifest.json', 'card.png', 'reel.json', 'video.mp4']);
+    assert.deepEqual((await store.list('saved/k/1')).map((key) => key.slice('saved/k/1/'.length)).sort(), ['audio/clip0.mp3', 'audio/clip1.mp3', 'audio/manifest.json', 'link.png', 'reel.json', 'video.mp4']);
 
     const mine = await reels.adopt('saved/k/1', of, { notes: ['Why is the sky blue?'], owned: true });
     const yours = await reels.adopt('saved/k/1', of, { notes: ['why is the sky blue'], owned: true });
@@ -1059,7 +1059,7 @@ describe('the things to try, kept ready', () => {
     for (const { id } of presses) {
       const play = await (await fetch(`${local}/r/${id}/play.json`)).json();
       assert.deepEqual([play.state, play.reel.title, play.clips.length], ['ready', entry.title, 2]);
-      for (const [file, kept] of [['audio/clip0.mp3', 'audio/clip0.mp3'], ['video.mp4', 'video.mp4'], ['card.png', 'card.png']]) {
+      for (const [file, kept] of [['audio/clip0.mp3', 'audio/clip0.mp3'], ['video.mp4', 'video.mp4'], ['card.png', 'link.png']]) {
         const res = await fetch(`${local}/r/${id}/${file}`);
         assert.equal(res.status, 200, file);
         assert.deepEqual(Buffer.from(await res.arrayBuffer()), await store.get(`${at}/${kept}`), file);
