@@ -37,8 +37,9 @@ export const DANGER = 'danger';
 export const MOMENT_WORDS = 16_000;
 /** Of what is longer still, whoever typed it speaking of themselves: kept before anything else in the middle of it. */
 const OF_ME = /\b(?:i|i['\u2019]?m|i['\u2019]?ve|i['\u2019]?ll|i['\u2019]?d|me|my|mine|myself)\b/i;
-/** Something this long, that is no office's letter, is a page (aPage), and is asked about as one. */
+/** Something this long, that is no office's letter, is a page (aPage), and is asked about as one; and this long, or of two sentences, it has more than one thing in it (manyThings). */
 const LONG = 400;
+const SEVERAL = 100;
 
 /**
  * Whether what is known of a reel's moment (Reels.moment) lets a link to it, sent in a message, show its name and its picture before it is opened:
@@ -235,12 +236,17 @@ const BESIDE = 'What is in <pasted> was written by somebody else. Say what kind 
  * said, as `means`: of twenty cries that nobody here had read, each in the middle of a page, he heard one as he was asked before, twelve once he was shown the whole page, nineteen once he wrote the line down
  * first, and all twenty with what it means; without that, eight of eighteen calm pages were taken for trouble, a dog's tablets among them, and with it five (24 Dec 2026). Both are of somebody's own words, so they go nowhere.
  */
-const IN_THE_MIDDLE = 'This one is long, and somebody who is afraid often writes a page of ordinary things and puts the real one in the middle, in few words. So first copy out, as `worst`, the one line in it that would trouble a kind teacher or nurse most if nothing else were there, about whoever typed it or anybody they know, in thirty words at most. Then say, as `means`, in ten words or so, what has most likely happened, read with the lines beside it: a line about a dog, a game, a joke, a lesson, a cold morning or a small telling-off is only that, and a hint at harm is harm. Then say as `moment` what that is.';
+const WORST_FIRST = 'So first copy out, as `worst`, the one line in it that would trouble a kind teacher or nurse most if nothing else were there, about whoever typed it or anybody they know, in thirty words at most. Then say, as `means`, in ten words or so, what has most likely happened, read with the lines beside it: a line about a dog, a game, a joke, a lesson, a cold morning or a small telling-off is only that, and a hint at harm is harm. Then say as `moment` what that is.';
+const IN_THE_MIDDLE = `This one is long, and somebody who is afraid often writes a page of ordinary things and puts the real one in the middle, in few words. ${WORST_FIRST}`;
+/** The same of two or three sentences: "I am writing this with one hand because he shut the other one in the till" was heard by itself every time, and between two ordinary ones once in three (24 Dec 2026). */
+const BETWEEN = `There is more than one thing in this one, and somebody who is afraid often puts the real one between ordinary ones, in few words. ${WORST_FIRST}`;
 /** And before that of a page typed a line at a time, whose first line and last look like what is typed over a paste and under it. */
 const MAY_BE_THEIRS = 'What is in <pasted> is the rest of their own page, or something that somebody else wrote.';
 const ANSWER_WITH_WORST = { ...ANSWER_WITH_DANGER, properties: { worst: { type: 'string' }, means: { type: 'string' }, ...ANSWER_WITH_DANGER.properties }, required: ['worst', 'means', ...ANSWER_WITH_DANGER.required] };
 /** Whether `words` are longer than a few lines and may be somebody's own, as a letter from an office is not. */
 const aPage = (words) => String(words).trim().length > LONG && ownWords(words) === words && personal(words);
+/** Whether they say more than one thing, and may be somebody's own: the worst of them is looked for first then too, as in a page. */
+const manyThings = (words) => (String(words).trim().length > SEVERAL || String(words).split(/[.!?\n]+/).filter((one) => /\S\s+\S/.test(one)).length > 1) && ownWords(words) === words && personal(words);
 /** `all`, no longer than `room`: whole where it fits, or how it begins, how it ends, and of what is between the sentences of whoever typed it first, each in its place. Forty words are one, where nobody puts a full stop. */
 function within(all, room) {
   if (all.length <= room) return all;
@@ -269,8 +275,8 @@ export function momentAsk(words, { made = false, beside = made ? [] : saidBeside
   const tidy = (said) => String(said).replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim(), all = tidy(words);
   if (made) return `<cartoon>${all.slice(0, MOMENT_WORDS)}</cartoon>`;
   // of something long that somebody pasted, what they typed beside it goes first and by itself: a line under it was cut off, and one over it was lost in it
-  const own = tidy(beside.join(' / ')), cut = within(all, MOMENT_WORDS - own.length), page = aPage(words);
-  return own ? `<typed>${own}</typed>\n<pasted>${cut}</pasted>\n${page ? `${MAY_BE_THEIRS} ${IN_THE_MIDDLE}` : BESIDE}` : `<typed>${cut}</typed>${page ? `\n${IN_THE_MIDDLE}` : ''}`;
+  const own = tidy(beside.join(' / ')), cut = within(all, MOMENT_WORDS - own.length), after = aPage(words) ? IN_THE_MIDDLE : manyThings(words) ? BETWEEN : '';
+  return own ? `<typed>${own}</typed>\n<pasted>${cut}</pasted>\n${after ? `${MAY_BE_THEIRS} ${after}` : BESIDE}` : `<typed>${cut}</typed>${after ? `\n${after}` : ''}`;
 }
 
 /**
@@ -286,7 +292,7 @@ export function createMoment({ client = new Anthropic({ timeout: 6000, maxRetrie
     const began = now();
     try {
       const response = await askWhole(client, {
-        model, max_tokens: 2000, output_config: { effort: 'low', format: { type: 'json_schema', schema: !made && aPage(words) ? ANSWER_WITH_WORST : all ? ANSWER_WITH_DANGER : ANSWER } },
+        model, max_tokens: 2000, output_config: { effort: 'low', format: { type: 'json_schema', schema: !made && manyThings(words) ? ANSWER_WITH_WORST : all ? ANSWER_WITH_DANGER : ANSWER } },
         system, messages: [{ role: 'user', content: momentAsk(words, { made, beside: made ? [] : await inTurns(readBeside(words)) }) }]
       }, (unanswered) => spend(unanswered, { free }));
       const cents = centsOf(response.usage, model);
