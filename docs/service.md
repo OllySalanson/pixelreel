@@ -2924,7 +2924,7 @@ our page is the price paid and no switch in Stripe's settings can undo either.
 It needs the day's safety stop (`PIXELREEL_STOP`) and a free account's allowance (`PIXELREEL_REELS_PLAN_FREE`) to be set.
 The stop is above everything: a paid reel is held and counted against it as any other, so no number of plans sold can pass it.
 
-Under the home page's box is what is free and what the cheapest plan on sale costs, both from these settings: "3 free a month, or 40 for £3"
+Under the home page's box is what is free and what the cheapest plan on sale costs, both from these settings: "3 free a month, or 40 for £3 a month"
 (`costSays` in `service/site.mjs`), in the money of the visitor's own country (`showCosts` in `site/js/place.js`), and what is free alone where no
 plan is sold. Turn a plan off, or change a price, and it says so at the next start.
 
@@ -2967,7 +2967,7 @@ on the step before Pay too. A press whose answer never came may have been paid a
 the plan they have now.
 
 **On the account's own page**, `/you`, on the band its reels are counted on (`bandHtml` in `service/member.mjs`). Somebody who pays
-for nothing has what more costs, "Get 10 a month for £1." with plans set so, and *Get more reels*, which leads to the plans: the cheapest plan that
+for nothing has what more costs, "Get 10 for £1 a month." with plans set so, and *Get more reels*, which leads to the plans: the cheapest plan that
 gives more than they have, at its price where they are, which comes with their account (`more` in `GET /account`: `Till.offer`) and
 so is never written in the page. Where nothing can be bought, or the till is off, there is no price and no such key. Whoever pays is
 sold nothing: how it stands ("Small, £1 a month. 10 more on 23 January."), and the keys to it. Whoever has stopped is told until when

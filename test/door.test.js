@@ -1496,7 +1496,7 @@ describe('the website with the front door on', () => {
     assert.deepEqual(last(20), ['20 reels left, until 1 January', '', '3 more on 1 January']);
     assert.deepEqual(last(0), ['No reels left this month', '3 more on 1 January.', '3 more on 1 January']);
     const sold = [2, 1, 0].map((left) => leftHere({ left, most: 3, period: 'month', back, more: { reels: 20, price: '£1' } }, at));
-    assert.deepEqual(sold.map(({ says, more }) => [says['left-says'], says['plan-more'], more]), [['2 free reels left this month', 'Get 20 a month for £1.', true], ['1 free reel left this month', 'Get 20 a month for £1.', true], ['No free reels left this month', 'Get 20 a month for £1.', true]], 'and what more costs, where there is more to buy');
+    assert.deepEqual(sold.map(({ says, more }) => [says['left-says'], says['plan-more'], more]), [['2 free reels left this month', 'Get 20 for £1 a month.', true], ['1 free reel left this month', 'Get 20 for £1 a month.', true], ['No free reels left this month', 'Get 20 for £1 a month.', true]], 'and what more costs, where there is more to buy');
     assert.equal(leftHere({ left: 0, most: 3, period: 'month', back }, at).none, true);
     assert.deepEqual([leftHere({ left: 0, most: 20, period: 'paid', back, nomore: true }, at).nomore, leftHere({ left: 0, most: 20, period: 'paid', back }, at).nomore], [true, undefined], 'where there is nothing more to buy');
     assert.equal(leftHere({ left: 0, most: 4, period: 'day', back: Date.parse('2026-12-21T00:00:00Z') }, at).says.refilled, '4 more from midnight');

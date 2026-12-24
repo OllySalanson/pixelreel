@@ -75,7 +75,7 @@ export function leftHere(now, at = {}) {
       'reels-left': `${left} reel${left === 1 ? '' : 's'} left`, refilled: when ? `${next} more ${when}` : 'No new reels left', used: `You made all ${most} ${today ? 'today' : 'this month'}.`,
       // "free" only where there are others to pay for
       'left-says': `${left || 'No'} ${more ? 'free ' : ''}reel${left === 1 ? '' : 's'} left${lasts || (today ? ' today' : ' this month')}`, 'left-more': when && !lasts ? `${next} more ${when}.` : '',
-      'plan-more': more ? `Get ${more.reels} a month for ${more.price}.` : '',
+      'plan-more': more ? `Get ${more.reels} for ${more.price} a month.` : '',
       'plan-name': called, 'plan-most': String(most), 'plan-period': today ? 'day' : 'month'
     }
   };
