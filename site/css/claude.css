@@ -27,7 +27,7 @@
 
 /* and the short one: the cartoon beside what was asked for, or under it where there is no room */
 .shorter { display: flex; flex-flow: row-reverse wrap; justify-content: flex-end; align-items: flex-start; gap: 0.75rem 1.25rem; margin-top: 1.75rem; }
-.shorter-ask { flex: none; }
+.shorter-ask { flex: none; max-width: 100%; }   /* or what is asked goes off the side of a phone, in wide letters: its own 100% is of this */
 .shorter .chat-you { width: max-content; max-width: 100%; margin: 0; font-size: 1.25rem; }
 .shorter .chat-you .whole { display: block; }   /* as wide as the longer of its two lines, not as the room it has */
 /* why the one and not the other, pointing at the one */
