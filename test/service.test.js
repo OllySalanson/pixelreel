@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
+import { Linter } from 'eslint';
 import { createBank, keptBank, shrunk, STAND_IN } from '../service/bank.mjs';
 import { campaignDays, CLAUDE_ADDRESSES, dayFullSays, inRanges, LIMITS, limitProblems, limitSet, peterMs, RateLimit, reelMs, SearchAllowance, slipProblems } from '../service/limits.mjs';
 import { ONLY } from '../src/library.js';
@@ -15,7 +16,7 @@ import { reelFromData } from '../src/format.js';
 import { ICON_NAMES } from '../src/pictures.js';
 import { DRAWN_MAX, PLACE_SIZE, PLACES } from '../src/stage.js';
 import { markdownHtml, robotsTxt, SITE_PAGES, SITE_POLICY } from '../service/site.mjs';
-import { bareCss, codeVersion, staticFile } from '../service/static.mjs';
+import { bareCss, bareJs, codeVersion, staticFile } from '../service/static.mjs';
 import { checkKey, DiskStore, S3Store, signRequest } from '../service/store.mjs';
 import { fakeS3 } from './fake-s3.js';
 import { INTRO, QUIET_INTRO, ReelError } from '../src/reel.js';
@@ -3042,6 +3043,28 @@ describe('the service over HTTP', async () => {
     assert.equal(bareCss('.a/* x */.b { }'), '.a .b { }', 'a note between two words leaves them two');
     assert.equal(bareCss('.a { content: "/* not a note */"; } .b::after { content: \'it\\\'s /* still */\'; }'), '.a { content: "/* not a note */"; } .b::after { content: \'it\\\'s /* still */\'; }', 'quoted words are left as they are');
     assert.equal(bareCss('a { b: c; } /* never closed'), 'a { b: c; }');
+  });
+
+  it("sends the site's scripts without their notes, each line where it was", () => {
+    assert.equal(bareJs('const a = 1;   // one\n/** What it\n * does. */\nlet b;\n  // two\n'), 'const a = 1;\n\n\nlet b;\n\n');
+    assert.equal(bareJs('return/* x */a'), 'return a', 'a note between two words leaves them two');
+    assert.equal(bareJs('return /* over\nlines */ a'), 'return\n a', 'and between two lines, two');
+    for (const kept of ["const a = '// not a note', b = \"it's /* still */\";", 'const at = /https?:\\/\\/[/*"]+/g.exec(b);', 'const half = (a + b) / 2, c = d[0] / e / 3;', 'x = y ? /a\\/\\/b/ : z;',
+      'const s = `// ${a ? `/* ${{ b: "}" }.b} */   \n   \n` : c / 2} // ${d}`;', 'if (a) return /[/]/.test(b);', 'yield { clock: n++ / fps };   a--/2']) assert.equal(bareJs(kept), kept);
+    assert.equal(bareJs('a(); // never ended'), 'a();');
+    assert.equal(bareJs('a(); /* never closed'), 'a();');
+  });
+
+  it('sends every script it serves as the very same program, word for word', () => {
+    const linter = new Linter(), read = (js) => { linter.verify(js, []); return linter.getSourceCode().ast; }, said = ({ type, value, loc }) => `${loc.start.line} ${type} ${value}`;
+    let all = 0;
+    for (const folder of ['site/js', 'src']) for (const name of readdirSync(new URL(`../${folder}/`, import.meta.url)).filter((name) => name.endsWith('.js'))) {
+      const file = staticFile(`/${folder}/${name}`), whole = readFileSync(new URL(`../${folder}/${name}`, import.meta.url), 'utf8'), sent = file.bytes.toString('utf8');
+      const was = read(whole), is = read(sent);
+      assert.deepEqual([is.tokens.map(said), is.comments.length], [was.tokens.map(said), 0], `${folder}/${name}: bareJs (service/static.mjs) took a / for the wrong thing`);
+      all++;
+    }
+    assert.ok(all > 90, `${all} scripts`);
   });
 
   it("serves the site's files, and nothing else in the project", async () => {
