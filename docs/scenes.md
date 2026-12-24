@@ -208,7 +208,8 @@ picture: { type: 'ways', ways: [{ go: 'bounce', label: 'Standing still' }, { go:
 **waves**: waves added to one another, the newest above and all of them together below.
 `waves` is one to forty numbers: how many times each goes up and down across the picture, and
 a minus number is upside down, so `[6, -6]` is silence. `from` and `to` put numbered windows
-underneath, each lit where the waves together stand high; `level` stands the first few
+underneath, each lit where the waves together stand high, or name the ones that are lit all
+along with `lit`, to set a wave against them; `level` stands the first few
 side by side with a dot on the top of each, all on one line; `loud` keeps that row of dots above
 and has one wave grow taller than the rest and drown them out. With `stretch` they are the waves behind the prime numbers.
 

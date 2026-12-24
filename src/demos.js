@@ -135,7 +135,7 @@ function tops(t, px, p, start, every) {
 /**
  * Waves added to one another, one on top of the last: the newest by itself above, and under it all of them together, in which a
  * pattern stands up that is in none of them alone (or, where one is another upside down, nothing is left). With `from` and `to`,
- * a row of numbered windows under them, each lit while the waves together stand high over it. With `loud`, all of them are there
+ * a row of numbered windows under them, each lit while the waves together stand high over it (or the ones named in `lit`, all along: what the waves are set against, and one wave by itself is then drawn over them from left to right). With `loud`, all of them are there
  * already, a dot on the top of each in a row above, and one grows taller than the row until it drowns out the rest. `level` is only
  * their tops: the first few side by side, and a dot landing on each, all of them on one straight line.
  */
@@ -143,7 +143,9 @@ export function waves(t, px, p) {
   const { W, H } = px, { every = 0.8, start = 0.6 } = p, n = p.waves.length, alone = n === 1, numbered = p.from !== undefined;
   // the first is there from the start, unless it is the only one
   const louder = p.loud ? 1 + (2 * n - 1) * (px.still ? 1 : clamp01((t - start - every) / (every * 2)) ** 2) : 1;
-  const share = (i) => (p.loud ? (i === 0 ? louder : 1) : px.still || (i === 0 && !alone) ? 1 : clamp01((t - start - addedAt(i, n) * every) / Math.min(0.5, every * 0.8)));
+  // one wave set against numbers is drawn along them, not grown up out of the floor
+  const along = alone && p.lit && !px.still ? clamp01((t - start) / every) : 1;
+  const share = (i) => (alone && p.lit ? 1 : p.loud ? (i === 0 ? louder : 1) : px.still || (i === 0 && !alone) ? 1 : clamp01((t - start - addedAt(i, n) * every) / Math.min(0.5, every * 0.8)));
   const here = p.waves.filter((_, i) => share(i) > 0).length, top = p.heading ? 30 : 6, foot = numbered ? H - 34 : H - 8;
   const span = numbered ? p : { ...p, from: 0, to: 1 }, edge = numbered ? 0.5 : 0, left = 10, wide = W - 20;
   const xAt = (i) => span.from - edge + (i / wide) * (span.to - span.from + 2 * edge), all = { ...p, from: span.from, to: span.to };
@@ -169,13 +171,13 @@ export function waves(t, px, p) {
   }
   const highest = Math.max(0.6, ...Array.from({ length: wide }, (_, i) => Math.abs(addedUp(all, xAt(i), share)))), floor = Math.round(split + (foot - split) * 0.62), tall = floor - split - 5;
   px.rect(EDGE, 0, floor, W, 1);
-  if (here) for (let i = 0; i < wide; i++) {
+  if (here) for (let i = 0; i < wide * along; i++) {
     // under the middle there is less room, so what is below it is drawn less deep
     const sum = addedUp(all, xAt(i), share) / highest, h = Math.round(sum * (sum > 0 ? tall : foot - floor - 2));
     if (h > 0) { px.rect('#6b5320', left + i, floor - h, 1, h); px.rect(GOLD, left + i, floor - h, 1, 3); } else px.rect(STREAK, left + i, floor + 1, 1, -h);
   }
   if (numbered) {
-    const each = wide / (p.to - p.from + 1), lit = here ? litBy(all, share) : [];
+    const each = wide / (p.to - p.from + 1), lit = p.lit ?? (here ? litBy(all, share) : []);
     for (let k = p.from; k <= p.to; k++) {
       const x = Math.round(left + (k - p.from) * each) + 1, w = Math.floor(each) - 2, on = lit.includes(k);
       px.rect(INK, x, foot + 3, w, 27); px.rect(on ? GOLD : DARK, x + 1, foot + 4, w - 2, 25);

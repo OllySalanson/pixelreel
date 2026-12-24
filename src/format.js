@@ -175,6 +175,7 @@ const KIND_SCHEMAS = {
   },
   waves: { type: 'array', minItems: 1, maxItems: WAVES_MAX, items: { type: 'number', minimum: -120, maximum: 120 }, description: 'How many times each wave goes up and down across the picture, such as [4, 5]; one below nought is upside down.' },
   whole: { type: 'integer', minimum: 0, maximum: 999 },
+  wholes: { type: 'array', minItems: 1, maxItems: 20, items: { type: 'integer', minimum: 0, maximum: 999 }, description: 'The numbers of the row whose windows are lit all along, for a wave to be set against, such as [5, 7, 11].' },
   heads: {
     type: 'array',
     minItems: TABLE_MAX.minCols,

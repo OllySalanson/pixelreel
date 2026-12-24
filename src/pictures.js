@@ -467,7 +467,8 @@ function tableShape(p) {
 /** What is wrong with a picture of waves, beyond its fields: a row of numbers with one end, or too long to read, or waves stretched along no numbers. */
 const wavesShape = (p) => {
   if ((p.from === undefined) !== (p.to === undefined)) return ['picture.from and picture.to go together: the first and last number of the row under the waves'];
-  if (p.from === undefined) return p.stretch ? ['picture.stretch is along a row of numbers, so it needs "from" and "to"'] : [];
+  if (p.from === undefined) return p.stretch || p.lit ? [`picture.${p.stretch ? 'stretch is' : 'lit is'} along a row of numbers, so it needs "from" and "to"`] : [];
+  if (p.lit?.some((n) => n < p.from || n > p.to)) return ['picture.lit names numbers of the row, so each must be between picture.from and picture.to'];
   return p.to - p.from < 1 || p.to - p.from > 19 || (p.stretch && p.from < 1) ? ['picture.from and picture.to must be 2 to 20 numbers apart, the smaller first' + (p.stretch ? ', from 1 or more' : '')] : [];
 };
 
@@ -622,7 +623,7 @@ export const PICTURES = {
   compare: { fields: { bad: 'item', good: 'item', heading: 'text?', every: 'number?', start: 'number?' }, draw: compare },
   table: { fields: { rows: 'cells', columns: 'heads?', heading: 'text?', every: 'number?', start: 'number?' }, draw: table, check: tableShape },
   ways: { fields: { ways: 'ways', heading: 'text?', count: 'flag?', beat: 'text?', beats: 'whole?', every: 'number?', start: 'number?' }, draw: (t, px, p, drawn) => ways(t, px, p, drawn, dressedOf), check: waysShape },
-  waves: { fields: { waves: 'waves', level: 'flag?', loud: 'flag?', stretch: 'flag?', from: 'whole?', to: 'whole?', heading: 'text?', every: 'number?', start: 'number?' }, draw: waves, check: wavesShape },
+  waves: { fields: { waves: 'waves', level: 'flag?', loud: 'flag?', stretch: 'flag?', from: 'whole?', to: 'whole?', lit: 'wholes?', heading: 'text?', every: 'number?', start: 'number?' }, draw: waves, check: wavesShape },
   squeeze: { fields: { label: 'text?', hot: 'flag?', back: 'flag?', heading: 'text?', every: 'number?', start: 'number?' }, draw: squeeze },
   sprite: { fields: { rows: 'rows', colours: 'colours?', label: 'text?' }, draw: sprite, check: spriteLetters },
   stage: { fields: { place: 'text', things: 'objects', moves: 'objects' }, draw: stage, check: stageCheck }
@@ -670,6 +671,7 @@ const KINDS = {
   ways: [(v) => Array.isArray(v) && [1, 2].includes(v.length) && v.every((way) => way !== null && typeof way === 'object' && Object.hasOwn(GOES, way.go) && (way.label === undefined || isText(way.label)) && (way.on === undefined || isText(way.on)) && Object.keys(way).every((k) => ['go', 'label', 'on'].includes(k))),
     `must be one or two { go, label, on }, such as [{ "go": "bounce", "label": "At home" }, { "go": "zigzag", "label": "On the train", "on": "train" }], where go is ${Object.keys(GOES).join(' or ')}`],
   waves: [(v) => Array.isArray(v) && v.length >= 1 && v.length <= WAVES_MAX && v.every((n) => typeof n === 'number' && Number.isFinite(n) && n !== 0 && Math.abs(n) <= 120), `must be a list of 1 to ${WAVES_MAX} numbers, each how many times that wave goes up and down, such as [4, 5]; one below nought is upside down`],
+  wholes: [(v) => Array.isArray(v) && v.length >= 1 && v.length <= 20 && v.every((n) => Number.isInteger(n) && n >= 0 && n <= 999), 'must be a list of whole numbers, such as [5, 7, 11]'],
   whole: [(v) => Number.isInteger(v) && v >= 0 && v <= 999, 'must be a whole number'],
   objects: [(v) => Array.isArray(v), 'must be a list'],   // how many is the picture's own check, which says why
   colours: [(v) => v !== null && typeof v === 'object' && !Array.isArray(v) &&

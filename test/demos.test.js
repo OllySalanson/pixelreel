@@ -95,7 +95,24 @@ describe('waves added to one another', () => {
     }
   });
 
+  it('keeps the windows it is told to lit, whatever the waves do, to set a wave against them', () => {
+    const one = { type: 'waves', waves: RIEMANN.slice(0, 1), stretch: true, from: 5, to: 20, lit: [5, 7, 11, 13, 17, 19] };
+    const gold = (p, t) => painted(p, t).texts.filter((x) => /^\d+$/.test(x.str) && x.c === '#1a1a1a').map((x) => +x.str);
+    for (const t of [0, 2, 9]) assert.deepEqual(gold(one, t), one.lit, `at ${t}`);
+    // and it is drawn along them from left to right
+    const far = (t, still) => Math.max(0, ...painted(one, t, still).rects.filter((r) => r.c === GOLD && r.h === 3).map((r) => r.x));
+    assert.ok(far(0) === 0 && far(0.9) > 60 && far(0.9) < 200 && far(9) > 270 && far(0, true) > 270, `${far(0)} ${far(0.9)} ${far(9)}`);
+    assert.notDeepEqual(gold({ ...one, lit: undefined }, 9), one.lit, 'one wave does not find them by itself');
+    // thick, thin, thick: it is high in the middle of each bunch of them, and low in the middle of each gap
+    for (const n of [7, 12, 18]) assert.ok(addedUp(one, n) > 0, `${n}`);
+    for (const n of [9, 15]) assert.ok(addedUp(one, n) < 0, `${n}`);
+    assert.deepEqual(pictureProblems(one), []);
+    assert.match(pictureProblems({ ...one, lit: [4] })[0], /between picture.from and picture.to/);
+    assert.match(pictureProblems({ type: 'waves', waves: [4], lit: [4] })[0], /needs "from" and "to"/);
+  });
+
   it('finds the primes, and nothing else, in the thirty waves that are behind them', () => {
+    assert.deepEqual(litBy({ ...primes, from: 5, to: 20 }), [5, 7, 11, 13, 17, 19]);
     assert.deepEqual(litBy(primes), [2, 3, 5, 7, 11, 13]);
     assert.deepEqual(litBy({ ...primes, to: 19 }), [2, 3, 5, 7, 11, 13, 17, 19]);
     assert.deepEqual(litBy({ ...primes, waves: RIEMANN.slice(0, 1) }), [2, 3, 5, 7, 8, 11, 12], 'one by itself lights wrong ones too');
