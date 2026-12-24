@@ -37,8 +37,8 @@ const PAGES = {
 /** Every page a number or a word here was read on, for `npm run official` to open again. */
 export const dangerPages = () => Object.values(PAGES).map(({ url, numbers }) => ({ url, numbers, hours: [] }));
 
-/** The kinds dangerIn (danger.js) tells: a pan, clothes, somebody shut in by a fire, one whose way out may be blocked by it, one out of doors, any other fire; gas, fumes, and somebody passed out in them; a power line down, somebody touching it, somebody in a car it touches, and a car it touches with nobody known to be in it; somebody else in the water, and whoever is typing in it; and the rest. */
-export const DANGERS = ['pan', 'clothes', 'shutin', 'wayout', 'blaze', 'fire', 'gas', 'fumes', 'faint', 'wire', 'live', 'cab', 'onto', 'water', 'adrift', 'crash', 'lane', 'crossing', 'crime', 'trapped'];
+/** The kinds dangerIn (danger.js) tells: a pan, clothes, somebody shut in by a fire, one whose way out may be blocked by it, one out of doors, any other fire; gas, fumes, and somebody passed out in them; a power line down, somebody touching it, somebody in a car it touches, and a car it touches with nobody known to be in it; somebody else in the water, and whoever is typing in it; and the rest. 'danger' is one that Claude heard and these did not (service/moment.mjs), who never says which. */
+export const DANGERS = ['pan', 'clothes', 'shutin', 'wayout', 'blaze', 'fire', 'gas', 'fumes', 'faint', 'wire', 'live', 'cab', 'onto', 'water', 'adrift', 'crash', 'lane', 'crossing', 'crime', 'trapped', 'danger'];
 
 /** The gas emergency line, by place: Northern Ireland has its own. A visitor whose nation is not known is told of both. */
 const GAS = { 'GB-NIR': '0800 002 001', GB: '0800 111 999', IE: '1800 20 50 50' };
