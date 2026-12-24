@@ -8,7 +8,7 @@ import { runInNewContext } from 'node:vm';
 import { appManifest, robotsTxt, SITE_PAGES, sitemapXml, sitePage } from '../service/site.mjs';
 import { staticFile } from '../service/static.mjs';
 import { deviceName, deviceOf, pagesAmong } from '../site/js/app.js';
-import { forgetReel, isKept, KEEP_WORDS, KEPT, keepReel, keptReels, KEPT_HERE_SAYS, keptWords, OPENS_MS, opensOffline, reelPoster } from '../site/js/kept.js';
+import { forgetReel, isKept, KEEP_WORDS, KEPT, keepReel, keptReels, KEPT_HERE_SAYS, keptWords, LOOK_MS, LOOK_SOON_MS, LOOKED, lookOver, OPENS_MS, opensOffline, reelPoster } from '../site/js/kept.js';
 import { SHARED, sharedWords, takeShared } from '../site/js/shared.js';
 
 const root = (path) => new URL(`../${path}`, import.meta.url);
@@ -470,6 +470,48 @@ describe('a reel kept on the device', () => {
     assert.equal((await keptReels(hands))[0].title, 'Your gas bill, shorter', 'and a copy that cannot be freshened is left as it was');
   });
 
+  // 24 Dec 2026: whoever had saved a reel went on hearing the wrong time its maker had put right, or a reel deleted since, unless they opened it with internet
+  it('is put right once a day, whichever page is open: let go of where its maker has deleted it, and kept afresh where they have changed a line', async () => {
+    const third = '0123456789abcdefghijkl', { world, caches, hands } = withReel({ ...reelOnService(OTHER, { title: 'The offside rule' }), ...reelOnService(third, { title: 'Tea' }) });
+    const had = new Map(), device = { getItem: (key) => had.get(key) ?? null, setItem: (key, value) => had.set(key, value) }, asked = [];
+    const get = (path, ...more) => { asked.push(path); return hands.get(path, ...more); }, look = (now) => lookOver(device, { ...hands, get, now });
+    await look(LOOK_MS);
+    assert.deepEqual([asked, had.size], [[], 0], 'with none kept, nothing is asked');
+    for (const id of [ID, OTHER, third]) await keepReel(id, hands);
+    const play = JSON.parse(world.site[`/r/${ID}/play.json`].body);
+    world.site[`/r/${ID}/play.json`].body = JSON.stringify({ ...play, changed: 1, clips: [play.clips[0], { text: 'three', file: `${ORIGIN}/r/${ID}/audio/three.mp3`, seconds: 2 }] });
+    world.site[`/r/${ID}/audio/three.mp3`] = { body: 'THREE', headers: { 'content-type': 'audio/mpeg' } };
+    world.site[`/r/${OTHER}/play.json`] = { status: 404, body: '{"state":"gone"}' };
+    const before = asked.length;
+    await look(LOOK_MS);
+    assert.deepEqual(caches.paths(KEPT).filter((path) => path.startsWith(`/r/${ID}`)).sort(), [`/r/${ID}`, `/r/${ID}/audio/one.mp3`, `/r/${ID}/audio/three.mp3`, `/r/${ID}/play.json`]);
+    assert.deepEqual([await isKept(OTHER, hands), await isKept(third, hands)], [false, true]);
+    assert.equal(asked.slice(before).filter((path) => path.startsWith(`/r/${third}`)).length, 1, 'one that is as it was is asked about, and no more');
+    const after = asked.length;
+    await look(LOOK_MS * 2 - 1);
+    assert.equal(asked.length, after, 'not twice in a day');
+    world.site[`/r/${third}/play.json`] = { status: 503, body: 'busy' };
+    await look(LOOK_MS * 2);
+    assert.ok(await isKept(third, hands), 'nothing is known of it, so it stays');
+    assert.equal(Number(had.get(LOOKED)), LOOK_MS + LOOK_SOON_MS, 'and it is asked again within the hour');
+  });
+
+  it('is whole, the older copy or the newer, wherever the page is left while it is kept afresh', async () => {
+    const { world, caches, hands } = withReel();
+    await keepReel(ID, hands);
+    const play = JSON.parse(world.site[`/r/${ID}/play.json`].body);
+    world.site[`/r/${ID}/play.json`].body = JSON.stringify({ ...play, changed: 1, clips: [play.clips[0], { text: 'three', file: `${ORIGIN}/r/${ID}/audio/three.mp3`, seconds: 2 }] });
+    world.site[`/r/${ID}/audio/three.mp3`] = { body: 'THREE', headers: { 'content-type': 'audio/mpeg' } };
+    for (let left = 0; left < 5; left += 1) {
+      let steps = 0;
+      const step = (cache, how) => async (...given) => { if (steps++ >= left) throw new Error('the page was left'); return cache[how](...given); };
+      const store = { open: async (name) => { const cache = await caches.open(name); return { ...cache, put: step(cache, 'put'), delete: step(cache, 'delete') }; } };
+      await keepReel(ID, { ...hands, store }).catch(() => {});
+      const [{ play: kept }] = await keptReels(hands), paths = caches.paths(KEPT);
+      assert.ok([`/r/${ID}`, ...kept.clips.map(({ file }) => pathOf(file))].every((path) => paths.includes(path)), `left after ${left}`);
+    }
+  });
+
   it('is forgotten when asked, and only that reel', async () => {
     const { caches, hands } = withReel(reelOnService(OTHER, { title: 'The offside rule' }));
     await keepReel(ID, hands);
@@ -536,6 +578,31 @@ describe('a reel kept on the device', () => {
     assert.ok(!(await isKept(ID, hands)), 'deleted from the service is deleted from here');
     world.online = false;
     await assert.rejects(ask(`/r/${ID}/play.json`), 'so there is nothing to play it from, with no internet');
+  });
+
+  it('is forgotten as its page says there is no reel here, and only then', async () => {
+    const { world, tell, visit, hands } = withReel();
+    await tell('install');
+    await keepReel(ID, hands);
+    for (const status of [200, 500, 503]) {
+      world.site[`/r/${ID}`] = { status, body: PAGE('Your gas bill'), headers: { 'cache-control': 'no-store' } };
+      const seen = visit(`/r/${ID}`);
+      await seen;
+      await seen.settled();
+      assert.ok(await isKept(ID, hands), `${status} is not a reel deleted`);
+    }
+    world.online = false;
+    assert.equal(await titleOf(await visit(`/r/${ID}`)), 'Your gas bill');
+    assert.ok(await isKept(ID, hands), 'nor is no internet');
+    world.online = true;
+    // its maker deleted it: a deleted reel's page never asks for its play.json
+    world.site[`/r/${ID}`] = { status: 404, body: PAGE('No reel here'), headers: { 'cache-control': 'no-store' } };
+    const told = visit(`/r/${ID}`);
+    assert.equal(await titleOf(await told), 'No reel here');
+    await told.settled();
+    assert.ok(!(await isKept(ID, hands)));
+    world.online = false;
+    assert.equal(await titleOf(await visit(`/r/${ID}`)), 'Not online');
   });
 
   it('still plays with no internet once the day its play.json names has passed, as reels no longer go after 30 days', async () => {

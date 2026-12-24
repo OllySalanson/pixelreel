@@ -91,8 +91,12 @@ describe('an account\'s reels on every device', () => {
     assert.ok(dueTogether(laptop, T0 + 22), 'at once, not in a minute');
     await keepTogether(laptop, { ask, now: () => T0 + 22 });
     assert.deepEqual(readWith(laptop).gone, [], 'told, so no longer kept');
-    assert.equal(await keepTogether(phone, { ask, now: () => T0 + 23 }), true);
+    const gone = [], goes = (one) => gone.push(one);
+    assert.equal(await keepTogether(phone, { ask, now: () => T0 + 23, goes }), true);
     assert.deepEqual(readMine(phone).map(({ id: one, name }) => [one, name]), [[id(2), 'Tea']]);
+    assert.deepEqual(gone, [id(1)], 'and any copy of it kept there to play with no internet goes with it');
+    await keepTogether(phone, { ask, now: () => T0 + 24, goes });
+    assert.equal(gone.length, 1, 'once');
   });
 
   it('asks again only when something changed here, or after a minute', async () => {
@@ -157,10 +161,13 @@ describe('an account\'s reels on every device', () => {
     const db = new MemoryDb(), sam = service('sam', db), alex = service('alex', db), shared = device();
     rememberMine(shared, { id: id(1), title: "Sam's", key: 'k' }, T0);
     await keepTogether(shared, { ask: sam.ask, now: () => T0 + 1 });
-    // Sam's sign-in ran out, with no press of Sign out
-    await keepTogether(shared, { ask: alex.ask, now: () => T0 + 2 });
-    assert.deepEqual(readMine(shared), []);
-    assert.deepEqual((await alex.reels.of('alex')).reels, []);
+    // Sam's sign-in ran out, with no press of Sign out. One was opened since, by nobody's account, so it is whoever comes next's
+    rememberMine(shared, { id: id(2), title: 'Tea', key: 'k' }, T0 + 1);
+    const gone = [];
+    await keepTogether(shared, { ask: alex.ask, now: () => T0 + 2, goes: (one) => gone.push(one) });
+    assert.deepEqual(gone, [id(1)], 'and any copy of Sam\'s kept to play with no internet goes too');
+    assert.deepEqual(readMine(shared).map((reel) => reel.id), [id(2)]);
+    assert.deepEqual((await alex.reels.of('alex')).reels.map((reel) => reel.id), [id(2)]);
     assert.notEqual((await alex.reels.of('alex')).of, (await sam.reels.of('sam')).of);
     assert.doesNotMatch((await sam.reels.of('sam')).of, /sam/, 'a mark, never who it is');
     assert.equal((await sam.reels.of('sam')).reels.length, 1);

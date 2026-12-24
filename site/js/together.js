@@ -65,9 +65,10 @@ const keepWith = (storage, kept) => { try { storage.setItem(MINE_WITH, JSON.stri
  * Makes the list here and the one with the account signed in to the same, and says whether the one here changed. What was on
  * this device before anybody signed in joins their account; what an account signed in here before this one brought goes first.
  * Asked while anything changes here, that is not lost: the list is read again before it is written. Throws where the service
- * cannot be asked, with nothing changed: the next page asks again. `ask` is fetch, or a stand-in.
+ * cannot be asked, with nothing changed: the next page asks again. `ask` is fetch, or a stand-in, and `goes(id)` is told each reel
+ * that left the list here as another's, or as taken off on another device: any copy of it kept to play with no internet goes too.
  */
-export async function keepTogether(storage, { ask = globalThis.fetch, now = Date.now } = {}) {
+export async function keepTogether(storage, { ask = globalThis.fetch, now = Date.now, goes = () => {} } = {}) {
   const from = async (body = null) => {
     const res = await ask('/account/reels', body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' });
     if (!res.ok) throw new Error(`the account's reels: ${res.status}`);
@@ -75,9 +76,9 @@ export async function keepTogether(storage, { ask = globalThis.fetch, now = Date
   };
   const at = now();
   let theirs = await from();
-  const before = JSON.stringify(readMine(storage));
-  const kept = readWith(storage);
-  if (kept.of && kept.of !== theirs.of) { takeOff(storage, kept); forgetWords(storage, { theirs: true }); }
+  const had = readMine(storage), before = JSON.stringify(had);
+  const kept = readWith(storage), another = Boolean(kept.of && kept.of !== theirs.of);
+  if (another) { takeOff(storage, kept); forgetWords(storage, { theirs: true }); }
   claimWords(storage);
   const here = () => ({ reels: readMine(storage), gone: readWith(storage).gone });
   const news = newsFor(theirs, together(theirs, here()));
@@ -87,6 +88,7 @@ export async function keepTogether(storage, { ask = globalThis.fetch, now = Date
   const mine = [...both.reels, ...now2.reels.filter((reel) => reel.key && !both.reels.some(({ id }) => id === reel.id) && !both.gone.some(({ id }) => id === reel.id))];
   if (JSON.stringify(mine) !== before) writeMine(storage, mine);
   keepWith(storage, { of: theirs.of, ids: theirs.reels.map(({ id }) => id).filter((id) => mine.some((reel) => reel.id === id)), gone: now2.gone.filter(({ id }) => !told.has(id)), at });
+  for (const { id } of had) if ((told.has(id) || (another && kept.ids.includes(id))) && !mine.some((reel) => reel.id === id)) goes(id);
   const changed = JSON.stringify(readMine(storage)) !== before;
   if (changed) say();
   return changed;
@@ -126,11 +128,14 @@ const LAST_WORD_MS = 3000;
 
 let on = false, heard = false, asking = null, soon = 0;
 
+/** Lets go of the copy of a reel kept here (kept.js, which only a page can bring in, and the service reads this file too). */
+const goes = (id) => import('./kept.js').then(({ forgetReel }) => forgetReel(id)).catch(() => { /* none is kept here */ });
+
 /** Asks the account now, if there is anything to say or it is time to; one ask at a time. */
 function askNow(storage, whose = null) {
   clearTimeout(soon);
   if (!on || asking || !dueTogether(storage, Date.now(), whose)) return asking ?? Promise.resolve(false);
-  asking = keepTogether(storage).catch(() => false).finally(() => { asking = null; });
+  asking = keepTogether(storage, { goes }).catch(() => false).finally(() => { asking = null; });
   return asking;
 }
 
