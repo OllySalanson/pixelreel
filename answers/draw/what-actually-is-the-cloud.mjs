@@ -6,7 +6,7 @@ export const says = [
   'Early diagrams drew the internet as a cloud, because what went on inside it didn\'t matter. The name stuck, even though the machines are firmly on the ground.',
   'Saving a photo sends it over the internet to a server room. Powerful computers there store it safely, day or night.',
   'Because it\'s online, you can open it anywhere there\'s a connection. Phone, laptop, or tablet can all fetch that same file.',
-  'It isn\'t saved just once. Firms copy it onto several machines, so if one breaks, another still has it.',
+  'It isn\'t usually saved just once. Most firms keep copies on several machines, so if one breaks, another still has it.',
   'Sometimes the cloud does the thinking, not just storing. Streaming and smart apps run remotely, then send you the result.',
   'So remember whose computers hold your things, and keep backups of what matters. Without internet, that cloud is just out of reach.'
 ];

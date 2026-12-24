@@ -2,8 +2,8 @@
 export const question = 'How do banks make money from savings?', title = 'HOW BANKS EARN';
 /** The line said over each scene, and about how long it lasts in seconds. */
 export const says = [
-  'Banks lend savers\' money out for more interest than they pay savers. They keep the difference as profit.',
-  'Your deposit doesn\'t just sit in a vault. The bank keeps some handy, then lends out most of the rest to earn money.',
+  'Banks charge borrowers more interest than they pay savers. That gap pays the bank\'s costs, and what is left is profit.',
+  'Your money doesn\'t just sit in a vault. The bank keeps some handy, and the rest helps it to lend.',
   'Borrowers pay higher rates than savers earn. The extra covers bad loans and running costs, and what\'s left is profit.',
   'A shop buys cheap and sells dear, keeping the gap. Banks buy savings cheap and lend dear, keeping theirs too.',
   'Savers take a low rate for safety and easy access. The bank finds borrowers and chases repayments for them.',
