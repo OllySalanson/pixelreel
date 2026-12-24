@@ -1674,7 +1674,7 @@ html[data-paper="night"] .mynotes { --box: var(--navy); --box-ink: var(--cream);
    pixels down a 844-pixel phone, and Dev scrolled two screens to find it (flow round 1216c); under the reel it is on the
    first screen. Its frame is the home page's box's (.hero .mynotes), as far under the small print as the row is
    under the player; the player's frame its own, as alone, with no room under it but the row's, as the two fell together */
-@media screen and (width < 62rem) {
+@media screen and (max-width: 61.99rem) {
   .watch-in:has(> .watch-pair > .mynotes:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1fr); --shade: calc(var(--u) * 4); }
   .watch-pair:has(> .mynotes:not([hidden])) { display: contents; }
   .watch-pair:has(> .mynotes:not([hidden])) > .reel { margin: calc(var(--u) * 2) var(--shade) 0 calc(var(--u) * 2);
@@ -1682,7 +1682,7 @@ html[data-paper="night"] .mynotes { --box: var(--navy); --box-ink: var(--cream);
   .watch-pair > .mynotes { order: 1; margin: calc(1.25rem + var(--u) * 2) var(--shade) var(--shade) calc(var(--u) * 2); border-top: 0;
     box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), var(--shade) var(--shade) 0 0 var(--cast); }
 }
-@media screen and (width < 40rem) { .watch-in:has(> .watch-pair > .mynotes:not([hidden])) { --shade: calc(var(--u) * 3); } }   /* a phone's shadow, as its player's alone */
+@media screen and (max-width: 39.99rem) { .watch-in:has(> .watch-pair > .mynotes:not([hidden])) { --shade: calc(var(--u) * 3); } }   /* a phone's shadow, as its player's alone */
 .mynotes .mynotes-title { font: 2.125rem/1.1 var(--pixel); letter-spacing: 0.01em; color: var(--box-mark); }
 /* Beside a reel the box is straight under its name, and any room to spare is at the panel's foot, under Simpler and
    Shorter: sat at the foot as a chat's box does, it left the panel's top empty, 302 pixels between its name and the box at
@@ -1933,7 +1933,7 @@ html[data-paper="night"] .mynotes-make.is-empty:not(:disabled) { --bg: var(--car
 html[data-made] .watch-pair:has(> .reel.is-waiting:not(.is-sorry)) > .mynotes > .mynotes-wait { display: flex; flex-direction: column; gap: 0.75rem; }
 html[data-made] .watch-pair:has(> .reel.is-waiting:not(.is-sorry)) > .mynotes:has(> .mynotes-wait) > :not(.mynotes-wait) { display: none; }
 .mynotes-wait:not([data-said]) > * { visibility: hidden; }
-@media screen and (width < 62rem) { html[data-made]:not([data-short]) .watch-in:has(> .watch-pair > .reel.is-waiting:not(.is-sorry)):has(.mynotes-wait) > .watch-foot { display: none; } }
+@media screen and (max-width: 61.99rem) { html[data-made]:not([data-short]) .watch-in:has(> .watch-pair > .reel.is-waiting:not(.is-sorry)):has(.mynotes-wait) > .watch-foot { display: none; } }
 /* And beside the last reel a device may make without an account (askHtml, service/joining.mjs; boot.js says it is), once there is
    something to play: joining, and the ways in to press, in place of the box, which could make nothing until they have joined */
 .mynotes-ask { display: none; grid-template-columns: minmax(0, 1fr); }   /* no wider than its box, however large the reader's letters: "3 free reels every mont" (24 December 2026) */
@@ -2120,7 +2120,7 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .you-reels a { display: inline-block; padding-block: 0.25rem; color: inherit; }
 #you-unchecked, #mail-says { grid-column: 1 / -1; }
 .you-top svg { display: none; }
-@media (width >= 64rem) {
+@media (min-width: 64rem) {
   /* what is left, in the night with its Reelies: the rest goes two abreast under it (below), all on a laptop's first screen */
   .you-list { border-top: 0; }
   .you-list > .you-top { --focus: #ffffff; grid-template-columns: auto auto minmax(0, 1fr); gap: 0.25rem 2.5rem; margin: calc(var(--u) * 2) calc(var(--u) * 2) 1rem; padding: 0 0 0 1.75rem; overflow: hidden; background: var(--night); color: var(--cream); border-bottom: 0;
@@ -2164,7 +2164,8 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .till-move input:disabled { cursor: progress; }
 .till-move .you-small { display: block; }
 /* The step before paying, in the place of the plans and all that is said round them: two leaves off a calendar, what is taken today
-   and what is taken next, with the rest beside them where there is room, and under them on a phone */
+   and what is taken next, and how to stop, which is what everybody asks, in big words before Pay, with the rest: beside them where
+   there is room, else between them and Pay. What is said of Stripe and who sells is under Pay, or a small phone's first screen has no Pay on it */
 .plans-page:has(#till-pay:not([hidden])) #plans-title { display: none; }
 .till-pay { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem 3.5rem; align-items: start; }
 .till-pay h2 { font-size: clamp(2.6rem, 4.2vw + 1rem, 4.75rem); line-height: 1.06; letter-spacing: -0.025em; }
@@ -2174,8 +2175,9 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .till-days li:first-child span { background: var(--red); }
 .till-days strong { display: block; margin-top: 0.5rem; font-size: 3.5rem; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em; }
 .till-days p { max-width: none; padding-inline: 0.5rem; font-size: 1.125rem; line-height: 1.35; }
-.till-more { display: grid; gap: 0.75rem; }
-#till-facts { display: grid; gap: 0.75rem; font-size: 1.125rem; }
+.till-any { max-width: none; font-size: 1.5rem; line-height: 1.25; font-weight: 800; text-wrap: balance; }
+.till-more { display: grid; gap: 0.75rem; font-size: 1.125rem; }
+.till-more > p:empty { display: none; }
 /* The plans (/plans: plansHtml, service/member.mjs): one list, each line its own key, how many, what and the price. Beside it the wall, a small
    picture for each reel, which is under it on a phone */
 #plans-pick { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem 2.5rem; align-items: start; margin-top: 1rem; }
@@ -2191,6 +2193,17 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .plan .btn { min-width: 9.75rem; justify-content: center; text-align: center; }
 @container (width < 20rem) { .plan > p { grid-row: 2; grid-column: 1 / -1; margin-top: 0.35rem; } .plan > .btn { grid-column: 3; } }   /* a small phone, or big letters: the words under the number and the key */
 @container (width < 28rem) { :root[data-font="opendyslexic"] .plan > p { grid-row: 2; grid-column: 1 / -1; margin-top: 0.35rem; } :root[data-font="opendyslexic"] .plan > .btn { grid-column: 3; } }   /* its letters are wider */
+/* An iPhone 6s, 7 or first SE stops at iOS 15, which cannot ask how wide a list is: there the same goes by the screen, which is the list and its two edges */
+@supports not (container-type: inline-size) {
+  @media (max-width: 32.49rem) { #you-in-line { grid-template-columns: minmax(0, 1fr); } #you-in-line .you-ends { display: flex; flex-wrap: wrap; } }
+  @media (max-width: 30.49rem) { :root[data-font="opendyslexic"] .plan > p { grid-row: 2; grid-column: 1 / -1; margin-top: 0.35rem; } :root[data-font="opendyslexic"] .plan > .btn { grid-column: 3; } }
+  @media (max-width: 22.49rem) {
+    .you-list > li { grid-template-columns: minmax(0, 1fr); }
+    .you-ends { justify-items: start; }
+    .plan > p { grid-row: 2; grid-column: 1 / -1; margin-top: 0.35rem; }
+    .plan > .btn { grid-column: 3; }
+  }
+}
 .plans-wall { justify-self: start; margin: calc(var(--u) * 2); padding: 0.75rem; background: var(--night); color: var(--cream); box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 4) 0 0 rgba(20, 27, 45, 0.2); }
 .plans-wall svg { display: block; max-width: 100%; height: auto; image-rendering: pixelated; }
 .plans-wall .wall-10 { display: none; }
@@ -2209,14 +2222,14 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .who-from { max-width: none; margin-top: 0.75rem; font-size: 1rem; }   /* the quiet way to who sells, in the terms */
 .who-from a { display: inline-block; padding-block: 0.4rem; color: var(--ink-soft); }
 .till-pay .who-from { margin-top: 0; }
-@media (width >= 64rem) {
-  .till-pay { grid-template: auto auto auto auto 1fr / auto minmax(0, 1fr); }
+@media (min-width: 64rem) {
+  .till-pay { grid-template: auto auto auto auto auto 1fr / auto minmax(0, 1fr); }
   .till-pay h2 { grid-column: 1 / -1; }
   .till-days { grid-template-columns: repeat(2, 15rem); max-width: none; }
-  .till-move { max-width: 33rem; }
-  .till-more { grid-area: 2 / 2 / span 4; }   /* beside the leaves and Pay, which stay together */
+  .till-pay > :is(.till-move, .till-more:last-child) { max-width: 33rem; }
+  .till-first { grid-area: 2 / 2 / span 5; }   /* beside the leaves and Pay, which stay together */
 }
-@media (width < 40rem) {
+@media (max-width: 39.99rem) {
   .section:is(.you, .plans-page) { padding-top: 1rem; }
   .you-list > li { gap: 0.25rem 0.6rem; padding: 0.65rem 0; }
   .you-list > :is(.you-top, li:has(#till-keep:not([hidden]), #you-keep:not([hidden]))) { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }   /* much to say: its key under it */
@@ -2241,26 +2254,27 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
   .plans-wall .wall-10 { display: block; }
   .till-pay { gap: 1rem; }
   .till-move { padding: 0; }
-  #till-facts { gap: 0.6rem; }
+  .till-any { font-size: 1.3125rem; }   /* in one line, on most phones */
+  .till-more { gap: 0.6rem; }
   .till-days strong { font-size: 2.6rem; }
   .till-days span { font-size: 1.5rem; }
   .till-pay .account-buttons .btn { width: 100%; }
 }
 /* a laptop's screen, less the browser's bars, is short: less room above the words and between them, so that each plan's button is
    whole on the first screen */
-@media (max-height: 51rem) and (width >= 40rem) {
+@media (max-height: 51rem) and (min-width: 40rem) {
   .section:is(.you, .plans-page) { padding-top: 1.25rem; }
 }
 /* Your ending, its step for a plan that gives one (ownend.js): the last picture of their reels, as the video draws it, there
    from the first with a sample in it, so that nothing moves as they type. Beside what is typed, or over it on a phone, small enough there that Save needs no scrolling */
 .own-end .account-field + .account-buttons { margin-top: 0.5rem; }
 .own-end canvas { display: block; width: calc(100% - var(--u) * 4); height: auto; margin: calc(var(--u) * 2); box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep); }
-@media (width >= 60rem) {
+@media (min-width: 60rem) {
   .own-end { grid-template-columns: auto minmax(0, 1fr); }
   .own-end h2 { grid-column: 1 / -1; }
   .own-end canvas { width: auto; max-width: min(56vw, 44rem); height: auto; max-height: max(20rem, 100svh - 16rem); }   /* all of it, on a laptop's first screen */
 }
-@media (width < 40rem) {
+@media (max-width: 39.99rem) {
   .own-end { gap: 0.75rem; }
   .own-end h2 { font-size: 2.25rem; }
   .own-end canvas { justify-self: center; width: auto; max-width: calc(100% - var(--u) * 4); max-height: 30svh; }
