@@ -15,7 +15,7 @@ import { chime, madeBar, sendInSight, STOP_SAYS, watched, WATCHED_MS } from '../
 import { DRAW_S, drawersOf, Easel, FLY_S, framesOf, HOLD_S, paintMaking, rowOf, SCREEN, SKY_ROOM, skyWords, STRIP, thingsOf } from '../site/js/making.js';
 import { askFor } from '../site/js/maker.js';
 import { leadsHere, lineUnderHead, lineUpRows } from '../site/js/menu.js';
-import { startOnePress } from '../site/js/onepress.js';
+import { RESTS_MS as KEY_RESTS_MS, startOnePress } from '../site/js/onepress.js';
 import { addTalker, fitEnd, keyAsks, nowPlaying, onItsSide, PRESSED, PULSE_MS, pulseFor, ReelPlayer, RESTS_MS, secondOfTwo, SWIPE_MS, SWIPE_PX, swipeAsks, widestTime } from '../site/js/player.js';
 import { Player } from '../src/player.js';
 import { PACES, pacedClock, rateOf } from '../site/js/pace.js';
@@ -6692,6 +6692,35 @@ describe('a double-click on the site', () => {
     send('click', el(['button']), 1);
     const key = send('click', el(['button']), 0);
     assert.ok(!key.stopped && !key.prevented, 'a key\'s press counts no clicks');
+  });
+
+  // 24 Dec 2026: Enter pressed twice, or held down, on Delete had its second press land on Yes, and the reel was gone for good
+  it('is one press of a key too, where the page has moved the keyboard since the first', () => {
+    const { el } = started(), heard = {};
+    startOnePress({ addEventListener: (kind, fn) => { heard[kind] = fn; } });
+    const [remove, yes, words] = [el(['button']), el(['button']), el([])];
+    const send = (kind, key, target, timeStamp, repeat = false) => {
+      let stopped = 0;
+      heard[kind]({ key, target, timeStamp, repeat, preventDefault() { stopped += 1; }, stopImmediatePropagation() { stopped += 1; } });
+      return stopped === 2;
+    };
+    let now = 0;
+    const press = (key, target, after = 130) => { now += after; const down = send('keydown', key, target, now); return [down, send('keyup', key, target, now)]; };
+    const [went, letGo] = [[false, false], [true, true]];
+    for (const key of ['Enter', ' ']) {
+      assert.deepEqual(press(key, remove, 5000), went, 'the first is a press');
+      assert.deepEqual([press(key, yes), press(key, yes, KEY_RESTS_MS - 1), press(key, yes, KEY_RESTS_MS)], [letGo, letGo, went], 'the next is let go on another key, and answers once it has rested');
+      assert.deepEqual([press(key, remove, 5000), press(key, remove), press(key, remove)], [went, went, went], 'on the same key each one counts');
+      press(key, remove, 5000);
+      press('Tab', remove);
+      assert.deepEqual(press(key, yes), went, 'they moved the keyboard there themselves');
+    }
+    press('Enter', remove, 5000);
+    now += 40;
+    assert.ok(send('keydown', 'Enter', remove, now, true), 'held, it presses a key once');
+    now += 3000;
+    assert.ok(send('keydown', 'Enter', yes, now, true), 'and never the one it is moved to, however long it is held');
+    assert.deepEqual([send('keydown', 'Enter', words, now + 5000), send('keydown', 'Enter', words, now + 5040, true)], [false, false], 'but in a letter being written it makes line after line');
   });
 
   it('is let go on every page, before Counting hears it', () => {
