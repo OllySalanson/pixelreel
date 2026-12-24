@@ -12025,6 +12025,12 @@ const { transitionFrame } = __m['transitions.js'];
 const W = 320;
 const H = 180;
 const FONT = "'Orange Kid', monospace";
+/**
+ * How far down its own height a letter's foot is. Told to stand letters by their top, each browser finds that top its own way: in Safari and
+ * Firefox every word stood lower than it was drawn to, by three of the picture's points where its letters are biggest. So they are stood by the foot, from
+ * where Chrome has it, which the videos have too.
+ */
+const LETTER_FOOT = 0.7296;
 
 /** Which way `str` is read, by its first letter, as a browser tells it: 'rtl' for Arabic, Hebrew and their like. Drawn the other way, its full stop or "?" stands at its start. */
 const directionOf = (str) => (/^\P{L}*[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}]/u.test(str) ? 'rtl' : 'ltr');
@@ -12195,10 +12201,11 @@ function createKit(g, images = {}) {
 
     /** Pixel-font text. `align` is 'left', 'center' or 'right'; `shadow`, a colour, adds a drop shadow. */
     text(str, x, y, size = 12, col = '#fdf6e3', align = 'left', shadow = null) {
-      g.font = size + 'px ' + FONT; g.textBaseline = 'top'; g.textAlign = align; g.direction = directionOf(str);
-      if (shadow) { g.fillStyle = shadow; g.fillText(str, Math.round(x) + 1, Math.round(y) + 1); }
+      g.font = size + 'px ' + FONT; g.textBaseline = 'alphabetic'; g.textAlign = align; g.direction = directionOf(str);
+      const foot = Math.round(y) + size * LETTER_FOOT;
+      if (shadow) { g.fillStyle = shadow; g.fillText(str, Math.round(x) + 1, foot + 1); }
       g.fillStyle = col;
-      g.fillText(str, Math.round(x), Math.round(y));
+      g.fillText(str, Math.round(x), foot);
       g.textAlign = 'left';
     },
 
@@ -12373,7 +12380,7 @@ function createKit(g, images = {}) {
           if (!widths.has(key)) { g.font = this.font; widths.set(key, { width: g.measureText(str).width }); }
           return widths.get(key);
         },
-        fillText(str, x, y) { const w = this.measureText(str).width; drawn(this.textAlign === 'center' ? x - w / 2 : this.textAlign === 'right' ? x - w : x, y, w, parseFloat(this.font)); },
+        fillText(str, x, foot) { const w = this.measureText(str).width, h = parseFloat(this.font); drawn(this.textAlign === 'center' ? x - w / 2 : this.textAlign === 'right' ? x - w : x, foot - h * LETTER_FOOT, w, h); },
         save() { was.push([k, dx, dy]); }, restore() { [k, dx, dy] = was.pop(); },
         translate(x, y) { dx += x * k; dy += y * k; }, scale(by) { k *= by; },
         beginPath() {}, rect() {}, clip() {}
@@ -12583,7 +12590,7 @@ function createKit(g, images = {}) {
   return px;
 }
 
-return { W, H, FONT, directionOf, PALETTE, EASE, rand, createKit };
+return { W, H, FONT, LETTER_FOOT, directionOf, PALETTE, EASE, rand, createKit };
 })();
 
 __m['figures.js'] = (() => {
