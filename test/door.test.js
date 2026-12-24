@@ -1820,6 +1820,51 @@ describe('the website with the front door on', () => {
     }
   });
 
+  // 24 Dec 2026: an email that did not come could be asked for again only by going back, and pressing Email me a number a second time
+  describe('Send it again, where the number is typed', () => {
+    /** The page on the number, sent to Jo, and what each press of Send it again is answered with; `work` is given the page and what is on it. */
+    const onTheNumber = async (answers, work, given = {}) => {
+      const page = accountPage(emailAnswer(() => { const next = answers.shift(); return typeof next === 'function' ? next() : next; }), given), { elements } = page;
+      answers.unshift(Response.json({ sent: true, to: 'jo@example.org' }));
+      try {
+        startDoor().signUp();
+        elements.get('account-address').value = 'jo@example.org';
+        await page.press('account-email', 'submit');
+        elements.get('account-digits').value = '12';
+        const step = () => ['account-email', 'account-number'].find((id) => !elements.get(id).hidden);
+        await work(page, () => ({ step: step(), said: page.says.textContent, beside: elements.get('account-address-says').textContent }));
+        assert.deepEqual([elements.get('account-again').textContent, elements.get('account-again').disabled], ['Send it again', false], 'and there to press again');
+      } finally {
+        page.put();
+      }
+    };
+    const again = (page) => { page.elements.get('account-again').textContent = 'Send it again'; return page.press('account-again'); };
+
+    it('sends another to the same address, says so, and has the box ready for it', () => onTheNumber([Response.json({ sent: true, to: 'jo@example.org' })], async (page, now) => {
+      await again(page);
+      assert.deepEqual(now(), { step: 'account-number', said: 'Sent again to jo@example.org', beside: '' });
+      assert.deepEqual(page.bodies.filter(([path]) => path === '/account/email').map(([, { email }]) => email), ['jo@example.org', 'jo@example.org']);
+      assert.deepEqual([page.elements.get('account-digits').value, globalThis.document.activeElement.id], ['', 'account-digits']);
+    }));
+
+    it('says to wait where one went a moment ago, and stays where the number is typed', () => onTheNumber([Response.json({ error: 'Sent already. Wait a minute.', sent: true }, { status: 422 })], async (page, now) => {
+      await again(page);
+      assert.deepEqual(now(), { step: 'account-number', said: 'Sent already. Wait a minute.', beside: '' });
+    }));
+
+    it('says over the number what went wrong, as the address and what is beside it are out of sight', () => onTheNumber([
+      () => { throw new TypeError('Failed to fetch'); }, Response.json({ error: 'Too many emails. Try again tomorrow.' }, { status: 429 })
+    ], async (page, now) => {
+      await again(page);
+      const lost = now();
+      assert.deepEqual([lost.step, lost.beside], ['account-number', '']);
+      assert.ok(lost.said && !lost.said.startsWith('Sent'), lost.said);
+      await again(page);
+      assert.deepEqual(now(), { step: 'account-number', said: 'Too many emails. Try again tomorrow.', beside: '' });
+      assert.equal(page.elements.get('account-digits').value, '12', 'with what they had typed left alone');
+    }));
+  });
+
   // fresh eyes 2 and 9, 23 Dec 2026: gmial.com was told to use an address of its own, over the panel where it was not seen; and
   // nothing said an email was being sent
   it('asks beside the box whether a mistyped mail company was meant, sends it as it is where it was, and says Sending meanwhile', async () => {

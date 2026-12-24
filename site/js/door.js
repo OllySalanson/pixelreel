@@ -811,7 +811,8 @@ export function startDoor() {
     }
   };
   emailForm.addEventListener('submit', (e) => { e.preventDefault(); return send(emailForm.querySelector('button[type="submit"]')); });
-  $('account-again')?.addEventListener('click', (e) => send(e.currentTarget, true));
+  const again = $('account-again');
+  again?.addEventListener('click', () => send(again, true));
   $('account-other').addEventListener('click', () => { says.textContent = ''; sentTo = null; keep({ to: undefined }); show(cameBy ? 'ask' : 'email'); address.select(); });
   // one sign-in asked at a time, its button off meanwhile: on a slow line a second press of Sign in sent the link again, and
   // its "That link has run out" was put over the panel the first had signed in (tabs hunt F1, 18 Dec 2026)
