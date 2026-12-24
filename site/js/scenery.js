@@ -48,7 +48,7 @@ export function startScenes() {
     return x >= left - 2 && x < left + w + 2 && y >= top - 2 && y < top + h + 2;
   }) ?? null);
   // on the home page of somebody new, Reelie is at the letter (letter.js), and so not on the hills too; signed in, there is no letter there
-  const letter = document.getElementById('munch'), atTheLetter = () => Boolean(letter?.getClientRects().length);
+  const atTheLetter = () => ['munch', 'munch-ask'].some((id) => document.getElementById(id)?.getClientRects().length);
   const paint = (scene, now) => {
     if (!scene.w) return;
     // where the words are now: they move when the letters change, without the scene changing size;

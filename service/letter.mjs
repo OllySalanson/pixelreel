@@ -10,6 +10,13 @@
 // biggest thing on it. The button and the answer say whose it is too: "Feed me this letter" had them wondering which, and "Pay
 // £2.50" over a gold button was taken for a price. He crossed in the evening, before ten: a crossing costs nothing after that.
 
+/**
+ * On a phone, Reelie (`face`) asking for the letter, first of the things to try. The letter itself stood under them all, 745 pixels down
+ * where an iPhone shows 660, so nobody saw it; and over the box it lost all eight who read it there. So it waits out of sight, and is put
+ * where he asked, once he is pressed, to be eaten (letter.js): one of him, in one place. Shown on a phone alone (letter.css).
+ */
+export const letterKeyHtml = (face) => `<button class="munch-ask" id="munch-ask" type="button">${face}<span><span class="sr-only">Reelie says: </span>Feed me <span class="whole">Dracula\u2019s letter</span></span></button>`;
+
 /** The letter, its button, and what it said, for {{letter}} on the home page: whole with no scripts, where nobody eats it. */
 export const letterHtml = () => `<div class="hero-peek munch" id="munch">
       <img class="munch-page" src="/site/art/letter.webp" data-answer="/site/art/letter-answer.png" width="704" height="985" decoding="async" fetchpriority="low" alt="Count Dracula\u2019s letter. A yellow note stuck over its heading says: Not yours. Phew. The rest is a page of small print about a fine.">
