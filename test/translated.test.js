@@ -37,7 +37,7 @@ describe('a page the browser has translated', () => {
   it('never knows a question by the words on the page, which are the visitor\'s language there', () => {
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
     assert.doesNotMatch(notes, /\b(?:one|li)\.textContent/);
-    for (const button of pageOf(sitePage('home', BASE, { values: { here: 'on' } })).querySelectorAll('.mynotes-try-one')) assert.equal(button.dataset.tryNote, button.textContent);
+    for (const button of pageOf(sitePage('home', BASE, { values: { here: 'on' } })).querySelectorAll('[data-try-note]')) assert.equal(button.dataset.tryNote, button.textContent);
   });
 
   it('shows Play, Pause and Again by their places in the key', () => {

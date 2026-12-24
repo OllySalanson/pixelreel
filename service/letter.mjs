@@ -10,6 +10,15 @@
 // biggest thing on it. The button and the answer say whose it is too: "Feed me this letter" had them wondering which, and "Pay
 // £2.50" over a gold button was taken for a price. He crossed in the evening, before ten: a crossing costs nothing after that.
 
+/**
+ * On a phone, the letter as the first of the things to try, with an envelope (`envelope`, a picture) where the others have an arrow. The
+ * letter itself stood under them all, 745 pixels down where an iPhone shows 660, so nobody saw it; and over the box it lost all eight who
+ * read it there. So it waits out of sight, and comes where this was once it is pressed, for Reelie to eat (letter.js). Said as a question,
+ * as the rest are, and with nobody's name on it: "Feed me Dracula's letter" lost seven to one there, and whoever chose popcorn over "Dracula
+ * got a letter" was puzzled by him. Whose it is, the letter says itself, in yellow, as it comes.
+ */
+export const letterKeyHtml = (envelope) => `<button class="mynotes-try-one munch-ask" id="munch-ask" type="button">${envelope}<span>What does this letter want?</span></button>`;
+
 /** The letter, its button, and what it said, for {{letter}} on the home page: whole with no scripts, where nobody eats it. */
 export const letterHtml = () => `<div class="hero-peek munch" id="munch">
       <img class="munch-page" src="/site/art/letter.webp" data-answer="/site/art/letter-answer.png" width="704" height="985" decoding="async" fetchpriority="low" alt="Count Dracula\u2019s letter. A yellow note stuck over its heading says: Not yours. Phew. The rest is a page of small print about a fine.">
