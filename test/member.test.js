@@ -1073,6 +1073,6 @@ describe('the home page straight after paying', () => {
     assert.match(css, /\n:root\[data-account="in"\] #make \.mynotes-make\.is-empty:not\(:disabled\) \{ --bg: var\(--gold\);/);
     assert.match(css, /\n\.left-tag \{(?![^}]*(?:background|box-shadow))[^}]*\}/, 'how many are left is words, not a key');
     assert.doesNotMatch(css, /\.left-tag \{[^}]*nowrap/, 'and words that may break, or the number runs out under the frame of the box in the biggest letters');
-    assert.match(css, /\n {2}:root\[data-account="in"\] #make \.mynotes-box \{ min-height: 11rem; \}/, 'short enough by itself to grow to the pictures beside it, with a line more under it');
+    assert.deepEqual([...css.matchAll(/\n {2}:root\[data-account="in"\] #make \.mynotes-box \{ min-height: ([\d.]+)rem/g)].map(([, floor]) => Number(floor)), [6.5, 4.25], 'short enough by itself to grow to the pictures beside it, with a line more under it');
   });
 });
