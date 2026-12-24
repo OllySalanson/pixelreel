@@ -437,7 +437,7 @@ describe('a press or a finger on a reel\'s picture', () => {
     assert.equal(PULSE_MS, 600);
     const site = read('../site/js/player.js'), page = read('../src/main.js');
     assert.match(site, /\nimport \{ heldKeys, holdBar, markNear, PULSE_ICONS, PULSE_MS, pulseFor, swipeAsks \} from '\.\.\/\.\.\/src\/touch\.js';\n/);
-    assert.match(page, /\nimport \{ heldKeys, holdBar, PULSE_ICONS, PULSE_MS, pulseFor, swipeAsks \} from '\.\/touch\.js';\n/);
+    assert.match(page, /\nimport \{ heldKeys, holdBar, markNear, PULSE_ICONS, PULSE_MS, pulseFor, swipeAsks \} from '\.\/touch\.js';\n/);
     assert.doesNotMatch(site, /function (swipeAsks|pulseFor)\(/, 'one rule, not two');
   });
 
