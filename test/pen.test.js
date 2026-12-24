@@ -237,8 +237,8 @@ describe('the black pen', () => {
 
   it('draws the black into the new picture itself, after the photo, and gives back the very file where nothing was rubbed out', () => {
     const code = read('site/js/pen.js');
-    assert.match(code, /on\.drawImage\(photo, 0, 0\);\s*on\.fillStyle = BLACK;/);
+    assert.match(code, /on\.drawImage\(photo, 0, 0\);\s*on\.fillStyle = BLACK;\s*for \(const \{ bars = \[\] \} of own\) for \(const bar of bars\) barOn\(on, bar, 1\);/);
     assert.match(code, /if \(!own\.length\) return file;/);
-    assert.doesNotMatch(code, /fetch\(|from '\.\/(?!maker\.js)/, 'it sends nothing, and knows nothing of the box');
+    assert.doesNotMatch(code, /fetch\(|from '\.\/(?!maker\.js|whose\.js|calm\.js)/, 'it sends nothing, and knows nothing of the box');
   });
 });

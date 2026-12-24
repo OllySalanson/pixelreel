@@ -151,7 +151,7 @@ describe('a letter of their own, fed to Reelie', () => {
       assert.deepEqual([black.hidden, more.hidden], [false, false]);
       black.press();
       assert.deepEqual(page.did.slice(-2), ['button has the keyboard', 'the box\'s pen pressed']);
-      page.tell('boxfile', file({ told: BLACKED_SAYS }));
+      page.tell('boxfile', file({ told: BLACKED_SAYS, black: true }));
       await page.settled();
       assert.equal(page.by('munch-bubble')[0].textContent, BLACKED_SAYS, 'and he says it is gone, and asks no more');
       await page.feed.hold(file({ type: 'application/pdf', name: 'trip.pdf' }));
@@ -182,7 +182,7 @@ describe('a letter of their own, fed to Reelie', () => {
       const drawing = [], quick = globalThis.createImageBitmap;
       globalThis.createImageBitmap = (photo) => new Promise((done) => { drawing.push(() => done(quick(photo))); });
       page.penOut.is = null;
-      page.tell('boxfile', file({ file: black, told: BLACKED_SAYS }));
+      page.tell('boxfile', file({ file: black, told: BLACKED_SAYS, black: true }));
       assert.deepEqual(await seen(), [], 'the pen is put away, and the black one still being drawn');
       for (const draw of drawing) draw();
       await page.settled();
@@ -197,7 +197,7 @@ describe('a letter of their own, fed to Reelie', () => {
       const drawing = [];
       globalThis.createImageBitmap = () => new Promise((done) => { drawing.push(() => done({ width: 900, height: 1200, close() {} })); });
       page.tell('boxfile', file({ told: 'Photo added, but it is blurred.' }));
-      page.tell('boxfile', file({ told: BLACKED_SAYS }));
+      page.tell('boxfile', file({ told: BLACKED_SAYS, black: true }));
       for (const draw of drawing.reverse()) { draw(); await page.settled(); }
       assert.equal(drawing.length, 2);
       assert.equal(page.by('munch-bubble')[0].textContent, BLACKED_SAYS, 'or he held up the one with the name on it, while the black one went');
