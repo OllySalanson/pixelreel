@@ -7,7 +7,7 @@
 // a page asks for, and a page, kept or new, never runs another version's. A page the service says
 // not to keep (no-store, as a made reel's is) is never kept by this. A made reel is kept
 // only when someone asks for it to be (site/js/kept.js puts it in REELS): then this answers
-// from that copy when the service cannot be reached, until the day the reel is deleted.
+// from that copy when the service cannot be reached, is in trouble or is too slow, until the day the reel is deleted.
 // And it shows the alerts the site's owner asked for (service/owner.mjs), which come with no page open.
 // It is not a module and imports nothing, so every browser with service workers can run
 // it; test/app.test.js runs it in Node with stand-ins for the browser's parts.
