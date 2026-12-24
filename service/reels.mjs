@@ -19,7 +19,8 @@ import { asItIs } from './keep-awake.mjs';
 import { laidOut, layoutInShort, roomFor, stepInWords } from './layout.mjs';
 import { DRAW } from './drawer.mjs';
 import { withWords } from './facts.mjs';
-import { helpAsked, helpWritten } from './official.mjs';
+import { helpAsked, helpKept } from './official.mjs';
+import { WONT_SAYS } from './try.mjs';
 import { matchedIn } from './match.mjs';
 import { REACHES } from './reach.mjs';
 import { wantedList } from './wanted.mjs';
@@ -151,7 +152,7 @@ const LINES_KEPT = 60;
 const cutNote = (note) => (typeof note === 'string' && note.length > NOTE_MAX ? `${note.slice(0, NOTE_MAX)}...` : note);
 
 /** What a reel's status says when its voice could not be recorded, or its video made: the waiting page then says so. */
-const VOICE_FAILED = { state: 'failed', error: 'The voice could not be recorded. Try again in a while.', drawing: undefined, recorded: undefined, lines: undefined, since: undefined, spoken: undefined, spokenAt: undefined };
+const VOICE_FAILED = { state: 'failed', error: 'The voice could not be recorded. Try again in a while.', plain: true, drawing: undefined, recorded: undefined, lines: undefined, since: undefined, spoken: undefined, spokenAt: undefined };
 /** What a reading of a kept reel says when it gave way to the copy as it was kept (adopt(), `spare`): there is nothing more to do. */
 const GIVEN = Symbol('given');
 /** What a reel's status says once its voice is recorded: nothing of the recording is left in it. */
@@ -160,6 +161,12 @@ const VIDEO_FAILED = { video: 'failed', videoPart: undefined, videoAsked: undefi
 
 /** A recording the recorder made and named itself (scripts/voices.mjs), which it will know again by its name. */
 const MADE_CLIP = /^[0-9a-f]{16}\.mp3$/;
+
+/**
+ * Why a reel that was not made was not, from its status: all of it to whoever asked for it (`mine`), and to anybody else only what
+ * says nothing of what was asked (`plain`, fail()). One kept from before that was noted is taken as its writer's own words.
+ */
+export const whyNot = (status, mine = false) => (mine || status.plain ? status.error : WONT_SAYS);
 
 /** What a reel's page says when the service stopped while it was being written: no other copy can pick that up. */
 export const RESTARTED_SAYS = 'Pixel Reel was restarted while it was being written. Make it again.';
@@ -198,7 +205,7 @@ export class BusyError extends Error {
  * What a reel begun beside another takes from that one's status once it is written (Reels.took): what its scenes are, who
  * reads them, and what its page says of them. Not its facts, which are that one's to check: that is where its reading comes from.
  */
-const BESIDE = ['title', 'scenes', 'seconds', 'language', 'narrator', 'topic', 'missing', 'general', 'reach', 'checked', 'taught', 'careful', 'help'];
+const BESIDE = ['title', 'scenes', 'seconds', 'language', 'narrator', 'topic', 'missing', 'general', 'reach', 'checked', 'taught', 'careful'];
 
 /** A new reel id: 16 random bytes, so a link to a reel cannot be guessed. */
 export const newId = () => randomBytes(16).toString('base64url');
@@ -774,8 +781,9 @@ export class Reels {
    * `own` is what its maker's plan gives it, or null (Door.ownOf): { first, end }, that it is read before the others waiting,
    * and the ending of their own it is to have (ending.mjs).
    * `as` is what pressed() gave for the press it is made for: its id, and its key.
+   * `sameMaker`: whoever asked for it holds the key of the reel it `follows`, or is made `again` from, so what was typed for that one is theirs (chain()).
    */
-  async begin(title, { as = null, owned = false, follows = null, again = null, notes = null, quiet = false, from = null, made = null, language = null, narrator = null, beside = null, cannot = null, own = null } = {}) {
+  async begin(title, { as = null, owned = false, follows = null, sameMaker = false, again = null, notes = null, quiet = false, from = null, made = null, language = null, narrator = null, beside = null, cannot = null, own = null } = {}) {
     const reader = this.reader(narrator, language), first = own?.first === true;
     if (!beside) this.mayWait(reader, first);
     const status = this.blank(title, 'writing', as?.id);
@@ -786,13 +794,14 @@ export class Reels {
     if (made) status.made = madeOf(made);
     // what it is made from (fromOf in writer.mjs: a question, a page, a document...), for its end to say once it is written
     if (from) status.from = from;
-    // a question about somebody's health, money, rights or safety: what about, for its page to say who to ring (helpOf in official.mjs)
-    const help = again ? (await this.status(again))?.help : from?.what === 'question' && notes ? helpAsked(notes.at(-1)) : null;
+    // a question about somebody's health, money, rights or safety: what about, for its maker's page to say who to ring (helpOf in official.mjs)
+    const help = again ? (await this.status(again))?.[sameMaker ? 'help' : 'reads'] : from?.what === 'question' && notes ? helpAsked(notes.at(-1)) : null;
     if (help) status.help = help;
     // what it was asked for that no reel can do (cannotDo in try.mjs: 'logo'), for its page to say to whoever made it
     if (cannot) status.cannot = cannot;
     // a reel made from notes: the ones it was made from, and the reel they were left on (if any), so that the reel after it can be told the whole chain (chain())
     if (follows) status.follows = follows;
+    if (follows && sameMaker) status.sameMaker = true;
     // a reel made again, simpler or shorter: the one it was made from, for its page to lead back to (never part of a chain)
     if (again) status.again = again;
     // kept only as far as chain() will ever give them: a first reel's notes may be a whole letter or transcript, which is not kept
@@ -830,8 +839,8 @@ export class Reels {
     if (mine?.state !== 'writing' || this.handed.has(id)) return null;
     this.landing.add(id);
     await this.put(id, 'reel.json', raw);
-    const changes = { ...Object.fromEntries(BESIDE.filter((name) => theirs[name] !== undefined).map((name) => [name, theirs[name]])), state: 'queued' };
-    const noted = this.noted({ ...mine, ...changes }, JSON.parse(raw), { how: 'a kept copy', topic: theirs.topic ?? null, kept: { match: 'same words' } });
+    const reel = JSON.parse(raw), changes = { ...Object.fromEntries(BESIDE.filter((name) => theirs[name] !== undefined).map((name) => [name, theirs[name]])), ...helpKept(mine.help, { ...reel, topic: theirs.topic }), state: 'queued' };
+    const noted = this.noted({ ...mine, ...changes }, reel, { how: 'a kept copy', topic: theirs.topic ?? null, kept: { match: 'same words' } });
     const status = await this.update(id, changes);
     if (status) await this.book(id, noted);
     this.landing.delete(id);
@@ -929,8 +938,7 @@ export class Reels {
     // whether its facts stood when it was kept (factsStand), and what it is about, for its page (helpOf in official.mjs)
     if (of?.example) status.example = true;
     if (of?.facts) status.facts = of.facts;
-    const help = helpWritten(notes ? helpAsked(notes.at(-1)) : null, { title: raw.title, topic: status.topic, scenes: raw.scenes });
-    if (help) status.help = help;
+    Object.assign(status, helpKept(notes ? helpAsked(notes.at(-1)) : null, { ...raw, topic: status.topic }));
     await this.save(status);
     const key = owned ? await this.keyFor(id) : null;
     await this.book(id, noted);
@@ -967,22 +975,28 @@ export class Reels {
    * scenes, notes }: its title, its scenes' titles and what is said in them, and the notes it
    * was made from (null for the first, which was made some other way). At most `most` reels,
    * the newest; a reel that has gone, or is not written, ends the chain there.
+   *
+   * What somebody typed is theirs. `mine`: whoever asks holds reel `id`'s key (owns()). The notes of a reel, and the reel before it, are
+   * given only as far back as each reel was asked for by whoever held the key of the one before (`sameMaker`): the first that was not
+   * is its title and scenes, as anybody with its link has them, and the chain ends there. So nobody is given them by making a reel
+   * of their own from it first. A reel begun before `sameMaker` was kept counts as not (24 Dec 2026).
    */
-  async chain(id, most) {
+  async chain(id, most, { mine = false } = {}) {
     const found = [], seen = new Set();
-    for (let at = id; at && found.length < most && !seen.has(at);) {
+    for (let at = id, theirs = mine; at && found.length < most && !seen.has(at);) {
       seen.add(at);
       const status = await this.status(at), raw = status && status.state !== 'writing' && status.state !== 'failed' ? await this.reel(at) : null;
       if (!raw) break;
       // the notes it was made from, each cut to a note's length: a first reel's may be a whole transcript, which the chain need not carry
-      const kept = await this.store.get(`reels/${at}/${NOTES}`);
+      const kept = theirs ? await this.store.get(`reels/${at}/${NOTES}`) : null;
       const notes = kept ? JSON.parse(kept).map(cutNote) : null;   // and a reel's kept before they were cut when kept
       found.unshift({
         id: at, title: String(raw.title ?? ''),
         scenes: (raw.scenes ?? []).map((scene) => ({ title: scene.title ?? '', say: scene.say ?? scene.caption ?? '' })),
         notes
       });
-      at = status.follows ?? null;
+      at = theirs ? status.follows ?? null : null;
+      theirs = status.sameMaker === true;
     }
     return found;
   }
@@ -1073,8 +1087,7 @@ export class Reels {
     const noted = this.noted(written, raw, { how: 'website', wishes: this.pictures === 'cards' ? null : [...missing, ...Object.keys(stoodIn), ...unplaced, ...(Array.isArray(wishes) ? wishes : [])], topic, searches, kept: matched ? { cents: matched } : null, writer });
     if (careful?.(topic)) written.careful = true;
     // what it turned out to be about, by its own words: people type what they see, and its writer knows what that is
-    const help = written.from?.what === 'question' ? helpWritten(status.help ?? null, { title: raw.title, topic: written.topic, scenes: raw.scenes }) : null;
-    if (help) written.help = help;
+    if (written.from?.what === 'question') Object.assign(written, helpKept(status.help, { ...raw, topic: written.topic }));
     await this.want(pictured);
     await this.save(written);
     await this.book(id, noted);
@@ -1218,7 +1231,7 @@ export class Reels {
     }
   }
 
-  /** What reel `id` was asked for with, as kept (begin()): its notes, each cut to a note's length, or none. */
+  /** What reel `id` was asked for with, as kept (begin()): its notes, each cut to a note's length, or none. Private: never told, nor anything worked out from them, to anybody without its key. */
   async notesOf(id) {
     try {
       const kept = JSON.parse(await this.store.get(`reels/${id}/${NOTES}`) ?? '[]');
@@ -1231,9 +1244,10 @@ export class Reels {
   /**
    * Gives up on a reel started with begin(), saying why in words for whoever is waiting on its page; `paused` if no reel
    * could be made for anyone just then (the Claude API turned the service itself away), so its page offers the ready ones;
-   * `givenBack` if it is not counted as one of its maker's reels, as it failed through no doing of theirs (door.mjs).
+   * `givenBack` if it is not counted as one of its maker's reels, as it failed through no doing of theirs (door.mjs);
+   * `plain` unless `error` is its writer's own words, which may say again what was asked (whyNot()).
    */
-  async fail(id, error, { paused = false, givenBack = false } = {}) {
+  async fail(id, error, { paused = false, givenBack = false, plain = true } = {}) {
     this.writing.delete(id);
     this.beside.delete(id);
     this.notes.delete(id);
@@ -1242,7 +1256,7 @@ export class Reels {
     this.checks.delete(id);
     this.website.delete(id);
     if (this.handed.has(id)) return;
-    if ((await this.status(id))?.state === 'writing') await this.update(id, { state: 'failed', error, ...(paused ? { paused: true } : {}), ...(givenBack ? { givenBack: true } : {}) });
+    if ((await this.status(id))?.state === 'writing') await this.update(id, { state: 'failed', error, ...(plain ? { plain: true } : {}), ...(paused ? { paused: true } : {}), ...(givenBack ? { givenBack: true } : {}) });
   }
 
   /**
@@ -1306,10 +1320,10 @@ export class Reels {
    * while it waits: { mark, scenes, drawings }, each scene's title, caption and picture, the
    * drawings they name, and a mark that changes whenever they do. While it is written, those of
    * the scenes written whole so far, and before the first, the pictures that fit what was asked (pick()); once it is written, all of them, as the critic and the
-   * drawer leave them. Null when none are known.
+   * drawer leave them. Null when none are known. Those that only fit what was asked are for whoever asked (`mine`): there is nothing of the reel yet.
    */
-  async sketches(id, state) {
-    if (state === 'writing') { const as = this.beside.get(id) ?? id; return this.drafts.get(as) ?? this.picks.get(as) ?? null; }
+  async sketches(id, state, { mine = true } = {}) {
+    if (state === 'writing') { const as = this.beside.get(id) ?? id; return this.drafts.get(as) ?? (mine ? this.picks.get(as) : null) ?? null; }
     if (state !== 'queued' && state !== 'recording') return null;
     try {
       return sketchOf(await this.reel(id));

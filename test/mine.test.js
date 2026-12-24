@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { fakeContext } from './fake-canvas.js';
-import { calledMine, newName, deleteMine, dropGone, HOME_MOST, forgetMine, freshTitles, MINE, MOST, openedMine, readMine, rememberMine, startMine, startMineHere, takeKey, unreached, updateMine, WRITING_TITLE, FIND_FROM, findsReel, foundWords } from '../site/js/mine.js';
+import { calledMine, newName, deleteMine, dropGone, HOME_MOST, forgetMine, freshTitles, keyHeaders, MINE, MOST, openedMine, readMine, rememberMine, startMine, startMineHere, takeKey, unreached, updateMine, WRITING_TITLE, FIND_FROM, findsReel, foundWords } from '../site/js/mine.js';
 
 /** Stands in for the browser's localStorage. */
 const fakeStorage = (kept = {}) => ({
@@ -130,6 +130,14 @@ describe('your reels, kept on this device', () => {
     assert.equal(takeKey(storage, { id: id(2), title: 'x' }, '#key=', NOW), false);
     openedMine(storage, { id: id(3), title: 'Sent to me' }, NOW);
     assert.equal(takeKey(storage, { id: id(3), title: 'Sent to me' }, '#key=k3', NOW), true, 'one opened here before, with no key, takes it');
+  });
+
+  it('says which reel is theirs by its key, and nothing for one they were sent or have never had', () => {
+    const storage = fakeStorage();
+    rememberMine(storage, { id: id(1), title: 'Mine', key: 'key-one' });
+    openedMine(storage, { id: id(2), title: 'Sent to me' });
+    assert.deepEqual(keyHeaders(id(1), storage), { 'x-reel-key': 'key-one' });
+    for (const other of [id(2), id(3), null, undefined]) assert.deepEqual(keyHeaders(other, storage), {});
   });
 });
 

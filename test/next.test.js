@@ -39,15 +39,15 @@ describe('what the end of a reel somebody was sent offers next', () => {
       assert.ok(places.every(({ questions }) => questions.length > 1), 'with others, for whoever has had the first');
     }
     // one that shares a word with it comes first of its subject
-    assert.equal(nextQuestions({ asked: 'why do planes leave white lines' }, OFFERED)[0].questions.some((question) => /\bplane\b/.test(question)), true);
-    assert.match(nextQuestions({ asked: 'why do planes leave white lines' }, OFFERED)[0].questions[0], /\bplane\b/);
+    assert.equal(nextQuestions({ title: 'why do planes leave white lines' }, OFFERED)[0].questions.some((question) => /\bplane\b/.test(question)), true);
+    assert.match(nextQuestions({ title: 'why do planes leave white lines' }, OFFERED)[0].questions[0], /\bplane\b/);
   });
 
   it('offers only what is ready where they are, and only those the home page offers, whose pictures show the answer', () => {
-    assert.deepEqual(nextQuestions({ asked: 'why do dogs bark' }, []), []);
-    assert.deepEqual(first(nextQuestions({ asked: 'why do dogs bark' }, ['How do bees make honey?', 'Why does popcorn pop?'])), [['same', 'How do bees make honey?'], ['other', 'Why does popcorn pop?']]);
-    assert.deepEqual(first(nextQuestions({ asked: 'why do dogs bark' }, ['How do bees make honey?'])), [['same', 'How do bees make honey?']], 'one, where one is all there is');
-    assert.deepEqual(nextQuestions({ asked: 'why do dogs bark' }, TRY_KEPT), [], 'ready, but not good enough to offer');
+    assert.deepEqual(nextQuestions({ title: 'why do dogs bark' }, []), []);
+    assert.deepEqual(first(nextQuestions({ title: 'why do dogs bark' }, ['How do bees make honey?', 'Why does popcorn pop?'])), [['same', 'How do bees make honey?'], ['other', 'Why does popcorn pop?']]);
+    assert.deepEqual(first(nextQuestions({ title: 'why do dogs bark' }, ['How do bees make honey?'])), [['same', 'How do bees make honey?']], 'one, where one is all there is');
+    assert.deepEqual(nextQuestions({ title: 'why do dogs bark' }, TRY_KEPT), [], 'ready, but not good enough to offer');
   });
 
   it('never offers the one just watched, however it was asked', () => {
@@ -57,7 +57,7 @@ describe('what the end of a reel somebody was sent offers next', () => {
   });
 
   it('offers two good ones on different subjects where none on its own is ready, or it cannot tell', () => {
-    const [one, two] = nextQuestions({ id: 'a', asked: 'mitosis', topic: 'school' }, OFFERED);
+    const [one, two] = nextQuestions({ id: 'a', title: 'mitosis', topic: 'school' }, OFFERED);
     assert.deepEqual([one.on, two.on], ['other', 'other']);
     const of = (question) => Object.keys(SUBJECTS).find((name) => SUBJECTS[name].questions.includes(question));
     assert.notEqual(of(one.questions[0]), of(two.questions[0]));
@@ -65,7 +65,7 @@ describe('what the end of a reel somebody was sent offers next', () => {
   });
 
   it('is the same each time for one reel, and takes turns from reel to reel', () => {
-    const at = (id) => nextQuestions({ id, asked: 'why do dogs bark' }, OFFERED)[0].questions[0];
+    const at = (id) => nextQuestions({ id, title: 'why do dogs bark' }, OFFERED)[0].questions[0];
     assert.equal(at('abc'), at('abc'));
     assert.ok(new Set(['a', 'b', 'c', 'd'].map(at)).size > 1);
   });
@@ -77,6 +77,20 @@ describe('what the end of a reel somebody was sent offers next', () => {
     // but one of the site's own is light whatever a writer filed it under, and one hard word among a reel's captions is not what it is about
     assert.equal(nextQuestions({ asked: 'Why do paper cuts hurt so much?', topic: 'health' }, OFFERED).length, 2);
     assert.equal(nextQuestions({ asked: 'who was cleopatra', topic: 'history', captions: 'She was queen of Egypt.\nShe died in 30 BC.' }, OFFERED).length, 2);
+  });
+
+  // real-life F34, 24 Dec 2026: what somebody typed is theirs, and these are shown to whoever they sent the reel to
+  it('chooses by what the reel shows, and never by what was typed for it', () => {
+    const reel = { id: 'G8a0ZQ94uCg6uGhiqAwxiw', title: 'Talking it over', captions: 'Pick a calm moment.\nSay it plainly.', topic: 'family' };
+    const plain = nextQuestions(reel, OFFERED);
+    for (const asked of ['how do I tell my wife I owe the bank more money than we earn', 'my son was sick on the plane', 'our cat kneads the baby']) {
+      assert.deepEqual(nextQuestions({ ...reel, asked }, OFFERED), plain, asked);
+      assert.notDeepEqual(nextQuestions({ ...reel, title: asked }, OFFERED), plain, 'though the same words in its name, which everybody sees, would choose');
+    }
+    // the site's own questions are nobody's, and choose as before
+    assert.equal(nextQuestions({ ...reel, asked: 'why do cats knead blankets' }, OFFERED)[0].on, 'same');
+    // and words of loss still keep a light question away, which says nothing of them
+    assert.deepEqual(nextQuestions({ ...reel, asked: 'my mum has cancer' }, OFFERED), []);
   });
 
   it('passes over what this device has had a reel of, and never shows one twice', () => {

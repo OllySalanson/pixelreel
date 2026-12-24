@@ -263,6 +263,16 @@ export function helpWritten(asked, { title = '', topic = null, scenes = [] } = {
   return about || now ? { about: about ?? 'health', ...(now ? { now } : {}) } : asked;
 }
 
+/**
+ * The two to keep in a reel's status once it is written: `help` for whoever made it, by what they typed (`asked`, helpAsked) and by
+ * its reel ({ title, topic, scenes }), and `reads` for anybody sent it, by the reel alone. What somebody typed is theirs
+ * (docs/service.md): a friend sent a reel is told nothing of it that the reel does not show them.
+ */
+export function helpKept(asked, reel) {
+  const help = helpWritten(asked ?? null, reel), reads = helpWritten(null, reel);
+  return { ...(help ? { help } : {}), ...(reads ? { reads } : {}) };
+}
+
 /** What it says over the player at `at`: who to ring, by place, as LINES has it, and when a line that is shut opens. Null where there is nobody to name. */
 function saysFor(entry, now, place, at) {
   const line = LINES[ofPlace(entry?.line, place)];
@@ -288,7 +298,7 @@ function saysFor(entry, now, place, at) {
  * money or rights (CAREFUL). One made from something given rather than asked (a letter, a page) names nobody to ring: that has
  * its own number on it. One of the things to try, looked over before it is kept, and a copy of a kept reel, whose facts were
  * checked before it was (factsStand in reels.mjs), have the official page and no more, until a line of it is changed. Nothing for one made by somebody's own
- * Claude, whose question never came here.
+ * Claude, whose question never came here. It is what whoever made it is told, by what they typed too: anybody else is told helpSent.
  */
 export function helpOf(status, draft = null, at = Date.now()) {
   if (!status?.from) return null;
@@ -305,6 +315,9 @@ export function helpOf(status, draft = null, at = Date.now()) {
   const unchecked = !stands || Boolean(status.changed);
   return unchecked || page ? { says: entry ? saysFor(entry, help?.now === true, place, at) : null, page: page ?? null, unchecked } : null;
 }
+
+/** The same for somebody who has only its link: by what the reel shows, and nothing of what was typed for it. */
+export const helpSent = (status, draft = null, at = Date.now()) => (status ? helpOf({ ...status, help: status.reads }, draft, at) : null);
 
 /** Every address here, each with the numbers it must show and the words it says its hours in: what `npm run official` opens. */
 export function everyAddress() {

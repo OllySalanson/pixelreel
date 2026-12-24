@@ -8963,6 +8963,17 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 
 ### Version 435
 
+- **Somebody sent a reel is shown that reel, and nothing of how it came to be.** Bea asked for one reel for herself, then another beside it to send to
+  her dad. The page she sent him said "< Before this:" over the player, with the name of the first one, and led him to it. Now only whoever made a reel is
+  led back to the one before it, on the devices that have its key. What was typed for a reel is kept to whoever typed it in the same way
+  (docs/service.md, "What somebody typed is theirs"). For whoever made it nothing has changed.
+
+| The second of two reels, opened by somebody it was sent to, on a laptop and a phone: before, then now |
+| --- |
+| ![Two pictures each of a laptop and a phone. Before: over the player, Before this: How a volcano works, underlined, as a way to it. Now: the player alone under A pixel reel: a short cartoon, read aloud](log/v435-sent-the-second.jpg) |
+
+### Version 436
+
 - **Who to ring, before a reel nobody has checked.** Over a reel about somebody's health, money, rights or safety, in the place of the line that says
   what a reel is: what to do, then each number to ring, from the first second of the wait ([service.md](../service.md), "Who to ring"). Nothing more is
   pressed: Play is one press, as before, and an ordinary question's page is as it was.
@@ -8979,8 +8990,8 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 
 | On a phone, for a lost child, a letter about bailiffs and a pain in the chest. The cartoons are stand-ins, of other things. |
 | --- |
-| ![Six phone pictures, before and after. After: over the player, Ring the police now. Don't wait. Then two white keys, 999 in danger and 101 if not. Over a letter's reel: Ask National Debtline, free. 0808 808 4000 on a white key, Shut now. Opens 9am today, and Nobody has checked this reel yet. For a pain in the chest, the red box alone: Call 999 or go to A&E now](log/v435-who-to-ring-phone.jpg) |
+| ![Six phone pictures, before and after. After: over the player, Ring the police now. Don't wait. Then two white keys, 999 in danger and 101 if not. Over a letter's reel: Ask National Debtline, free. 0808 808 4000 on a white key, Shut now. Opens 9am today, and Nobody has checked this reel yet. For a pain in the chest, the red box alone: Call 999 or go to A&E now](log/v436-who-to-ring-phone.jpg) |
 
 | On a laptop |
 | --- |
-| ![Two laptop pictures. Before: nothing over the player. After: Ask National Debtline, free, the number on a white key, and Shut now. Opens 9am today, in one row](log/v435-who-to-ring-laptop.jpg) |
+| ![Two laptop pictures. Before: nothing over the player. After: Ask National Debtline, free, the number on a white key, and Shut now. Opens 9am today, in one row](log/v436-who-to-ring-laptop.jpg) |

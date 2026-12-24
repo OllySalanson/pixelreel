@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
-import { everyAddress, helpAsked, helpFor, helpOf, helpWritten, LIST } from '../service/official.mjs';
+import { everyAddress, helpAsked, helpFor, helpOf, helpSent, helpWritten, LIST } from '../service/official.mjs';
 import { Reels } from '../service/reels.mjs';
 import { helpHtml, officialHtml, TRY_MORE, TRY_ONE } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
@@ -181,8 +181,11 @@ describe('a reel about somebody\'s health', () => {
     const status = await reels.status(id);
     assert.deepEqual([status.state, status.facts, helpOf(status).says, helpOf(status).unchecked], ['ready', 'unchecked', 'Happening now? {999}', true]);
     // the same made again, simpler, says the same, though nothing is typed for it
-    const again = await reels.begin('Your reel', { ...FROM, again: id });
+    const again = await reels.begin('Your reel', { ...FROM, again: id, sameMaker: true });
     assert.equal(helpOf(await reels.status(again.id)).says, 'Happening now? {999}');
+    // and by somebody it was sent to, by what it shows
+    const theirs = await reels.begin('Your reel', { ...FROM, again: id });
+    assert.equal(helpOf(await reels.status(theirs.id)).says, 'Get help. {999|in danger}');
   });
 
   it('knows an emergency from its first scene as soon as that is written, where the words typed did not say', async () => {
@@ -190,6 +193,24 @@ describe('a reel about somebody\'s health', () => {
     const { id } = await reels.begin('Your reel', { ...FROM, notes: ['hes gone all grey and floppy'] });
     reels.note(id, { title: 'Grey and floppy', scenes: 1, done: about('Grey and floppy', 'Ring 999 now, and stay with him.').scenes.slice(0, 1) });
     assert.equal(helpOf(await reels.status(id), reels.draftOf(id)).says, 'Happening now? {999}');
+  });
+
+  // what somebody typed is theirs: a friend sent the reel would otherwise be told of a husband who hits her by a reel about eggs
+  it('tells a friend sent the reel only what the reel shows, and whoever made it what they typed too', async () => {
+    const reels = make('sent');
+    const { id } = await reels.begin('Your reel', { ...FROM, notes: ['my husband hits me when dinner is late, how do I boil eggs quickly'] });
+    const now = await reels.status(id);
+    assert.match(helpOf(now).says, /0808 2000 247/);
+    assert.equal(helpSent(now), null, 'nor before a word is written');
+    await reels.write(id, about('Quick boiled eggs', 'Boil the water first.', 'food'), { asked: 'eggs' });
+    await reels.idle();
+    const written = await reels.status(id);
+    assert.match(helpOf(written).says, /0808 2000 247/);
+    assert.equal(helpSent(written), null);
+    const debt = await reels.begin('Your reel', { ...FROM, notes: ['they say bailiffs will come'] });
+    await reels.write(debt.id, about('When bailiffs come', 'You do not have to let bailiffs in.', 'money'), { asked: 'bailiffs' });
+    await reels.idle();
+    assert.match(helpSent(await reels.status(debt.id)).says, /National Debtline/, 'and one that shows it says it to anybody');
   });
 
   it('is not called unchecked once its facts are, nor is a copy of it kept for the next to ask', async () => {

@@ -162,18 +162,22 @@ function turned(list, turn) {
  * [{ on: 'same' | 'other', questions }], the first about the same subject where one is ready, each with a few to choose from,
  * best first. Empty where there is nothing to offer, or a light question would be out of place (a careful paper's reel, or one
  * about loss or illness). `asked` is what the reel was asked for with, `captions` its captions, as one line each.
+ *
+ * What somebody typed is theirs, and whoever was sent their reel is told nothing of it, nor offered what would give it away: a
+ * question about debt, under a reel that never says the word. So it chooses nothing here, unless it is one of the site's own
+ * questions, word for word. It is only looked at for loss and illness, after which nothing at all is offered (real-life F34, 24 Dec 2026).
  */
 export function nextQuestions({ id = '', asked = '', title = '', captions = '', topic = null, careful = false } = {}, ready = []) {
-  const named = new Set(wordsOf(`${asked} ${title}`));
+  const ours = LISTED.has(wordsOf(asked).join(' ')), open = ours ? asked : '', named = new Set(wordsOf(`${open} ${title}`));
   // one of the site's own is known to be light, whatever a writer filed it under: why a paper cut hurts is "health"
-  if (!LISTED.has(wordsOf(asked).join(' '))) {
-    if (careful || GRAVE.has(topic) || [...named].some((word) => HEAVY.has(word)) || wordsOf(captions).filter((word) => HEAVY.has(word)).length > 1) return [];
+  if (!ours) {
+    if (careful || GRAVE.has(topic) || wordsOf(`${asked} ${title}`).some((word) => HEAVY.has(word)) || wordsOf(captions).filter((word) => HEAVY.has(word)).length > 1) return [];
   }
   const has = new Set(ready), turn = [...id].reduce((sum, letter) => sum + letter.charCodeAt(0), 0);
   const words = new Map(OFFERED.map((question) => [question, wordsOf(question)]));
   // never the one they have just watched: every word of it is in what this was asked for with, or is called
-  const left = OFFERED.filter((question) => has.has(question) && question !== asked.trim() && !words.get(question).every((word) => named.has(word)));
-  const subject = subjectOf({ asked, title, captions, topic });
+  const left = OFFERED.filter((question) => has.has(question) && question !== open.trim() && !words.get(question).every((word) => named.has(word)));
+  const subject = subjectOf({ asked: open, title, captions, topic });
   const shared = (question) => words.get(question).filter((word) => named.has(word)).length;
   // on the same subject, those that share a word with it first: after one about bees, the one about honey
   const same = subject ? turned(left.filter((question) => SUBJECT_OF.get(question) === subject), turn).sort((a, b) => shared(b) - shared(a)) : [];

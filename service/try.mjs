@@ -14,6 +14,9 @@ export const MAX_WORDS_BODY = TEXT_MAX * 4 + 1024;
 /** The most a request to /try may carry as JSON: those words, and with them the biggest file, written as base64. */
 export const MAX_JSON_BODY = MAX_WORDS_BODY + Math.ceil(PDF_MAX / 3) * 4;
 
+/** Why no reel was made, said without its writer's own words, which may say again what was asked: to whoever did not ask (whyNot in reels.mjs). */
+export const WONT_SAYS = 'Claude could not make a reel about that. Try something else.';
+
 /**
  * Something the visitor can be told, in plain words: their request cannot be made into a
  * reel. `free` says Claude was never paid to look at it, so it should not count as one of
