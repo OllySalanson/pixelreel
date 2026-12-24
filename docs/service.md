@@ -2664,9 +2664,10 @@ keeps of the reels somebody made or opened is kept with their account too (the d
 the key that deletes it. As a page opens, and a moment after one is made, named or taken off, the device asks `GET /account/reels`,
 puts the two lists together, and posts only what the account has not got; the service puts them together by the same rule, so it
 comes out the same whichever is first. One taken off anywhere is taken off everywhere, unless it is opened again after. Signing out
-takes the reels the account has off that device, and an account signed in on a device where another was never signed out begins
-without that one's. Closing an account forgets its list and leaves the ones on its devices. With no account, the list never leaves
-the device, and the script that does all this is never fetched.
+takes the reels the account has off that device, with any copy kept there to play with no internet, and as it signs out every other
+device too, each of those lets go of them the same way as its next page finds that out (`asked`, `site/js/door.js`); an account
+signed in on a device where another was never signed out begins without that one's. Closing an account forgets its list and leaves the
+reels on the device it was closed on. With no account, the list never leaves the device, and the script that does all this is never fetched.
 
 **Straight back to what they were doing.** Somebody asked to sign in had already pressed Make it, so once they are in, their
 reel is made with no second press, whichever way they came: a number in the panel, a company and back, or the email's link in

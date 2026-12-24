@@ -41,6 +41,12 @@ const line = ({ id, title, says = '', end = '', more = '', beside = '' }) => `
 const key = (id, words, about, more = '') => `<button class="btn btn-paper btn-small" type="button" id="${id}"${about ? ` aria-describedby="${about}"` : ''}${more}>${words}</button>`;
 
 /**
+ * What Stop paying and Start paying again are described by: how what they pay stands, on the same line. Each press gives the keyboard to the
+ * other key, so a screen reader reads out what it did: it read "Start paying again", and never that they had stopped (24 Dec 2026).
+ */
+const TOLD = 'till-stop-title till-stop-says';
+
+/**
  * What the account page shows somebody signed in (`door`, Door.page), one list, a line for each thing with the key to it at its end. First how
  * many new reels are left and when more come, with, for somebody who pays for nothing, what more would cost and the way to it, shown only where
  * they could buy it (`data-more` on the root: leftHere in site/js/door.js). Whoever pays has how that stands instead, and lines
@@ -73,7 +79,7 @@ export function youHtml(door, { reelie }) {
           </div>
           <p class="account-says" id="mail-says" role="status"></p>
         </li>${till ? line({
-    more: ' class="you-pays" id="till-stop-line"', id: 'till-stop-title', title: 'Stop paying', says: '<p id="till-stop-says"></p>', end: `${key('till-stop', 'Stop paying')}${key('till-keep', 'Start paying again', '', ' hidden')}`
+    more: ' class="you-pays" id="till-stop-line"', id: 'till-stop-title', title: 'Stop paying', says: '<p id="till-stop-says"></p>', end: `${key('till-stop', 'Stop paying', TOLD)}${key('till-keep', 'Start paying again', TOLD, ' hidden')}`
   }) : ''}${till && counts ? `
         <li id="till-why" hidden>
           <div><h2 id="till-why-title">Why did you stop?</h2><p>Press one, if you like.</p></div>
