@@ -138,7 +138,7 @@ describe('putting a page together', () => {
     const words = (name) => html[name].replace(/<wbr>/g, '');
     assert.ok(words('claude').includes(`<code class="address" id="code-line">${line('https://reels.example')}</code>`), 'the service\'s own address');
     assert.match(html.claude, /<button [^>]*data-copy="#code-line" data-says="#code-said"[^>]*>Copy the line<\/button>/);
-    assert.match(html.claude, /<details id="claude-code">\s*<summary>I use Claude Code<\/summary>/, 'and a question of its own says where it is');
+    assert.match(html.claude, /<h2 class="talk-you" id="claude-code">I use Claude Code\.<\/h2>/, 'and a question of its own says where it is');
     const readme = readFileSync(root('README.md'), 'utf8');
     assert.ok(readme.includes(line('https://pixelreel.pro')));
     for (const [add] of readme.matchAll(/plugin (?:marketplace add|install [^\n]*--marketplace) ?OllySalanson\/pixelreel[^\n]*/g)) assert.match(add, /--sparse \.claude-plugin plugins/, add);
@@ -1152,10 +1152,10 @@ describe('making a reel starts on the home page', () => {
     for (const door of [null, { sitekey: 'k', ways: ['google'], signUp: true, free: { most: 3, period: 'month' } }]) {
       const said = sitePage('claude', 'https://reels.example', { values: { here: 'on' }, door }).split('<main')[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' '), at = said.indexOf('every Claude plan');
       assert.ok(at > 0, 'the page says which plans it works on');
-      assert.match(said.slice(at, at + 240), /At work\? Whoever runs Claude there adds it\./, 'and who has to, where it is somebody else');
+      assert.match(said.slice(at, at + 240), /I use Claude at work\. On a Team or Enterprise plan, whoever runs Claude for your firm has to add it\./, 'and who has to, where it is somebody else');
     }
     for (const [file, after] of claims) assert.match(after, /Team or Enterprise plan, whoever runs Claude/, file);
-    assert.match(readFileSync(new URL('../site/pages/claude.html', import.meta.url), 'utf8'), /<details id="at-work">\s*<summary>I use Claude at work<\/summary>\s*<p>[^<]*Send them this page\. Once they have added it, press <strong>Connect<\/strong>/, 'and what somebody who cannot add it does');
+    assert.match(html.claude, /<h2 class="talk-you" id="at-work">I use Claude at work\.<\/h2>[\s\S]{0,200}After that, press <strong>Connect<\/strong>[\s\S]{0,400}data-says="#work-sent">Send them this page<\/button>/, 'and what somebody who cannot add it does');
   });
 
   it('never says Pixel Reel is by invitation, on any page', () => {
@@ -5584,16 +5584,15 @@ describe('press words to hear them', () => {
 });
 
 describe('adding it to Claude from a phone', () => {
-  it('tells someone on a phone that a computer is easier with the presses, not at the foot of the page', () => {
-    const presses = html.claude.slice(html.claude.indexOf('id="presses-title"'), html.claude.indexOf('id="stuck-title"'));
-    assert.match(presses, /Open Claude<\/a>[\s\S]*<div class="add-phone" data-on-phone hidden>\s*<p><strong>On a phone\?<\/strong> Add it on a computer\./);
+  it('tells someone on a phone that it is added on a computer, where it says how', () => {
+    assert.match(html.claude, /id="presses">How do I get that\?<\/h2>\s*<div class="talk-it">\s*<p data-on-phone hidden>On a computer\. After that, it works in the Claude app on your phone too\.<\/p>[\s\S]*Open Claude<\/a>/);
     const app = readFileSync(root('site/js/app.js'), 'utf8');
     assert.match(app, /querySelectorAll\('\[data-on-phone\]'\)\) part\.hidden = device === 'computer';/);
     assert.match(app, /querySelectorAll\('\[data-not-phone\]'\)\) part\.hidden = device !== 'computer';/);
   });
 
   it('offers to send the page to their computer, with words that say what the page is', async () => {
-    assert.match(html.claude, /<button class="btn btn-paper btn-small" type="button" data-send="Add Pixel Reel to Claude" data-words="How to add Pixel Reel to Claude\. It takes about a minute\." data-says="#claude-sent">Send it to my computer<\/button>\s*<p class="said" id="claude-sent" role="status"><\/p>/);
+    assert.match(html.claude, /<span class="talk-phone" data-on-phone hidden><button class="btn btn-gold" type="button" data-send="Add Pixel Reel to Claude" data-words="How to add Pixel Reel to Claude\. It takes about a minute\." data-says="#claude-sent">Send it to my computer<\/button><\/span>\s*<\/div>\s*<p class="said" id="claude-sent" role="status"><\/p>/);
     const shared = [];
     assert.equal(await sendReel('Add Pixel Reel to Claude', 'https://reels.example/claude', { share: async (what) => { shared.push(what); }, words: 'How to add Pixel Reel to Claude.' }), 'shared');
     assert.deepEqual(shared, [{ title: 'Add Pixel Reel to Claude', text: 'How to add Pixel Reel to Claude.', url: 'https://reels.example/claude' }], 'not "as a pixel reel. Press Play.", which it is not');

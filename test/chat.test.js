@@ -1,55 +1,57 @@
-// Add to Claude: a chat that answers with real reels, the presses, and what to do when stuck (site/pages/claude.html, service/chat.mjs, site/js/chat.js).
+// Add to Claude: the whole page is one chat, with a real reel in it, how it is added, and what to do when stuck (site/pages/claude.html, service/chat.mjs).
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { ASKED, chatHtml } from '../service/chat.mjs';
+import { SHOWN } from '../service/chat.mjs';
 import { sitePage, WATCH } from '../service/site.mjs';
-import { nextAsk } from '../site/js/chat.js';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const page = sitePage('claude', 'https://reels.example'), here = sitePage('claude', 'https://reels.example', { values: { here: 'on' } });
+const main = page.slice(page.indexOf('<main'), page.indexOf('</main>')), css = read('site/css/claude.css');
 
-describe('the chat on Add to Claude', () => {
-  it('answers each question with a real reel of the site\'s own, recorded, named as it is', () => {
-    for (const { ask, reel } of ASKED) {
-      assert.ok(WATCH.includes(reel), `${reel} is one anybody may watch`);
-      assert.ok(existsSync(new URL(`../reels/${reel}/audio/manifest.json`, import.meta.url)), `${reel} has its voice`);
-      assert.match(ask, /pixel reel/i, 'and says the words that make Claude do it');
-      assert.ok(page.includes(`data-reel="${reel}" data-kicker="In a chat with Claude" aria-label="${JSON.parse(read(`reels/${reel}/reel.json`)).title}`), reel);
-    }
-    assert.equal(new Set(ASKED.map(({ reel }) => reel)).size, ASKED.length);
+describe('the chat that is Add to Claude', () => {
+  it('answers with a real reel of the site\'s own, recorded, named as it is, there with no scripts at all', () => {
+    assert.ok(WATCH.includes(SHOWN.reel), 'one anybody may watch');
+    assert.ok(existsSync(new URL(`../reels/${SHOWN.reel}/audio/manifest.json`, import.meta.url)), 'with its voice');
+    const { title } = JSON.parse(read(`reels/${SHOWN.reel}/reel.json`));
+    assert.ok(main.includes(`<button class="poster" type="button" data-reel="${SHOWN.reel}" data-kicker="In a chat with Claude" aria-label="${title}. About a minute">`));
+    assert.equal(main.match(/<button class="poster"/g).length, 1);
   });
 
-  it('is there with no scripts, the first question answered, and only that one', () => {
-    const html = chatHtml((name) => name, (words) => words);
-    assert.deepEqual([...html.matchAll(/data-chat-one="[^"]*"( hidden)?>/g)].map(([, hidden]) => Boolean(hidden)), ASKED.map((one, i) => i > 0));
-    assert.match(page, /<div class="chat-foot" data-chat-foot hidden>\s*<button class="chat-box" type="button" data-chat-next>/, 'the box that asks the next one waits for its script');
-    assert.match(page, /<script type="module" src="[^"]*\/chat\.js"><\/script>/);
+  it('shows what it is for before it says a word about itself: a question, an answer that goes on, and what to say instead', () => {
+    const words = main.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    assert.match(words, /Why is the sky blue\? .*Great question! .* look at the Shorter\. Make it a pixel reel\. Why the sky is blue/, 'the long answer is cut off, and never ends');
+    assert.match(main, /<span class="sr-only">You ask Claude: <\/span>[\s\S]*<span class="sr-only">Claude says: <\/span>/, 'and who says what is heard as well as seen');
+    assert.ok(words.indexOf('Make it a pixel reel') < words.indexOf('How do I get that?'), 'what you get comes before what you press');
   });
 
-  it('has the cartoon in it from the first moment, with nothing laid over it', () => {
-    // it opened on a wall of grey bars that a reel then rolled over: on a phone, all that four strangers in four saw of it (24 Dec 2026)
-    assert.equal((page.match(/<div class="chat-reel">\s*<button class="poster"[\s\S]*?<\/button>\s*<\/div>/g) ?? []).length, ASKED.length);
-    assert.doesNotMatch(read('site/css/claude.css'), /chat-wall|chat-ball/);
+  it('has each thing somebody asks as a heading, so that it can be found by ear and by a link', () => {
+    const asked = [...main.matchAll(/<h2 class="talk-you"[^>]*>([\s\S]*?)<\/h2>/g)].map(([, words]) => words.replace(/<[^>]+>/g, ''));
+    assert.deepEqual(asked, ['Shorter. Make it a pixel reel.', 'How do I get that?', 'What does it cost?', 'I use Claude at work.', 'I use Claude Code.', 'The button did not add it.', 'No cartoon came.']);
+    for (const id of ['presses', 'at-work', 'claude-code']) assert.ok(main.includes(`id="${id}"`), id);
   });
 
-  it('asks the next with each press, then leaves the box to the reader', () => {
-    const asks = ASKED.map(({ ask }) => ask);
-    assert.deepEqual(asks.map((ask, at) => nextAsk(asks, at)), [...asks.slice(1), null]);
-    assert.match(page, /<a class="chat-box chat-yours" href="https:\/\/claude\.ai\/customize\/connectors\?[^"]+" target="_blank" rel="noopener" data-chat-yours>/);
+  it('keeps its box at the foot of the window, but not where there is no room for it', () => {
+    assert.match(css, /\.talk-foot \{ position: sticky;/);
+    assert.match(css, /@media \(max-height: 30rem\) \{ \.talk-foot \{ position: static; \} \}/, 'a phone on its side, a laptop zoomed in');
+    assert.match(css, /html\[data-size="3"\] \.talk-foot \{ position: static; \}/, 'and the biggest letters');
   });
 });
 
 describe('the presses on Add to Claude', () => {
-  it('are the ones Claude has, after what it is for, and promise only what is so', () => {
-    const words = page.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-    assert.ok(page.indexOf('data-chat>') < page.indexOf('id="presses-title"'), 'what you get comes before what you press');
-    assert.match(words, /Open Claude .*Pixel Reel filled in\..* Press Continue \. .* Press Add \. You only do this once\./);
+  it('are the ones Claude has, and promise only what is so', () => {
+    const words = main.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    assert.match(words, /Three presses\. You only do this once\. Open Claude Continue Add Then ask me anything, and say pixel reel/);
     assert.doesNotMatch(words, /nothing to sign in to/, 'and never both');
+    assert.equal(main.match(/href="https:\/\/claude\.ai\/customize\/connectors\?[^"]+" target="_blank" rel="noopener"/g).length, 2, 'one with the presses, one in the box');
+  });
+
+  it('are on a computer: a phone\'s key sends the page to one, and never opens Claude there to find nothing', () => {
+    assert.match(main, /<span class="talk-typed" data-not-phone>[\s\S]*<a class="btn btn-gold" [^>]*data-not-phone>Add it<\/a>\s*<span class="talk-phone" data-on-phone hidden>/);
   });
 
   it('tells whoever has never used Claude that they need not, where a reel can be made on the site', () => {
-    assert.doesNotMatch(page, /Never used Claude/);
-    assert.match(here, /Never used Claude\? <a href="\/#make">Make a reel right here<\/a>\./);
+    assert.doesNotMatch(page, /never used Claude/i);
+    assert.match(here, /I have never used Claude\.<\/h2>\s*<div class="talk-it"><p>You do not need to\. <a href="\/#make">Make a reel right here<\/a>\.<\/p>/);
   });
 });
