@@ -105,6 +105,44 @@ describe('ready-made pictures', () => {
     for (const label of ['A long letter', 'A pixel reel']) assert.ok(g.texts.some((x) => x.str === label), label);
   });
 
+  /** Every run of words `p` has at rest, as { str, x0, x1, y0, y1 }: where its letters begin and end on the picture, by the pretend canvas's measure. */
+  const laid = (p) => {
+    const g = fakeContext(), write = g.fillText;
+    g.fillText = function (str, x, y) { write.call(this, str, x, y); const w = this.measureText(str).width, x0 = this.textAlign === 'center' ? x - w / 2 : this.textAlign === 'right' ? x - w : x; Object.assign(this.texts.at(-1), { x0, x1: x0 + w, y0: y, y1: y + parseFloat(this.font) }); };
+    createKit(g, {}).picture(p, 60);
+    return g.texts;
+  };
+  /** What is shown of `words`, whichever lines it is on: each run of them put back together. */
+  const shows = (texts, words) => texts.map((one) => one.str.trim()).join(' ').replace(/\s+/g, ' ').includes(words.replace(/\s+/g, ' ').trim());
+
+  it('puts words too long for their room, at the smallest they are drawn, onto more lines: nothing runs off the picture or over what is beside it', () => {
+    // Claude, asked for a reel of an error or a command, gives the whole line: past 70 letters its end was off the picture, and the log's reason with it
+    const command = '$ git push origin fix/refresh-token-expiry --force-with-lease --set-upstream', error = 'Error: connect ECONNREFUSED 127.0.0.1:5432 at TCPConnectWrap.afterConnect [as oncomplete]';
+    const terminal = laid({ type: 'terminal', lines: ['$ npm test', command, error, 'Done'] });
+    for (const words of [command.slice(2), error, 'Done']) assert.ok(shows(terminal, words), words);
+    const long = '    const answer = await client.messages.create({ model, messages, max_tokens: 1024 });';
+    const code = laid({ type: 'code', lines: ['async function ask() {', long, '}'] });
+    assert.ok(shows(code.map((one) => ({ str: one.str })), 'answer') && code.some((one) => one.str === '1024'), 'the end of the line is there');
+    const items = ['Bring your passport, two photographs and a letter from your employer or your university', 'Book online'];
+    const list = laid({ type: 'list', items });
+    for (const item of items) assert.ok(shows(list, item), item);
+    for (const texts of [terminal, code, list]) for (const one of texts) assert.ok(one.x0 >= 0 && one.x1 <= 320 && one.y0 >= 0 && one.y1 <= 180, JSON.stringify(one));
+
+    // four pictures in a row, and two cards: each label under its own, and over none beside it
+    const labels = ['What happens if you do nothing', 'Ring the council', 'Ask for a payment plan in writing', 'Pay it'];
+    const icons = laid({ type: 'icons', items: labels.map((label) => ({ icon: 'letter', label })) });
+    labels.forEach((label, i) => {
+      assert.ok(shows(icons, label), label);
+      for (const one of icons.filter(({ str }) => label.includes(str))) assert.ok(one.x0 >= i * 80 && one.x1 <= (i + 1) * 80 && one.y1 <= 180, JSON.stringify(one));
+    });
+    const sides = ['Leaving the letter in a drawer and hoping', 'Ringing them'];
+    const compare = laid({ type: 'compare', bad: { icon: 'letter', label: sides[0] }, good: { icon: 'phone', label: sides[1] } });
+    for (const side of sides) assert.ok(shows(compare, side), side);
+    for (const one of compare) assert.ok((one.x1 <= 150 && one.x0 >= 22) || (one.x0 >= 170 && one.x1 <= 298), JSON.stringify(one));
+    // and words that fit are where they always were
+    assert.ok(laid({ type: 'icons', items: [{ icon: 'letter', label: 'The letter' }, { icon: 'phone', label: 'Ring up' }] }).some((one) => one.str === 'The letter' && one.font.startsWith('16px')));
+  });
+
   it('shows a big word on a still paper card: nothing rushes about behind it', () => {
     const drawn = (p, t) => { const g = fakeContext(); createKit(g, {}).picture(p, t); return g; };
     const p = { type: 'big', text: '£83.50', sub: 'the total to pay' };
