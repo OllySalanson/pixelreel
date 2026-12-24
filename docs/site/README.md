@@ -9197,7 +9197,7 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | --- |
 | ![Two pictures of the front page on a laptop. Before: the box has a red edge and says Listening, with nothing written in it. Now: Why is my tomato plant yellow stands in the box in large letters](log/v446-heard-in-firefox.jpg) |
 
-### Version 450
+### Version 447
 
 - **At its end, a reel's story is wound back on to its reel.** In tests of our own, readers kept what a reel had told them the day
   after, and lost whose it was: "Pixel something". And none of eight saw that Reelie is a reel of film. Now its pictures run back past on a strip of film, the last first, and are wound on to Reelie where he stands for the
@@ -9217,4 +9217,4 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 
 | The end of a reel on a phone, and of its film: before, then now |
 | --- |
-| ![Three rows of four pictures. Before: Air bounces blue light the most, in the night sky, and Reelie, a bulb and a star walking on under it. Now: under the same words the reel's pictures on a strip of film run back to Reelie, then its white end, a pixel reel, then the same three. The end of its film: the strip runs in over Made with Pixel Reel, its white end saying Why honey lasts](log/v450-wound-on.jpg) |
+| ![Three rows of four pictures. Before: Air bounces blue light the most, in the night sky, and Reelie, a bulb and a star walking on under it. Now: under the same words the reel's pictures on a strip of film run back to Reelie, then its white end, a pixel reel, then the same three. The end of its film: the strip runs in over Made with Pixel Reel, its white end saying Why honey lasts](log/v447-wound-on.jpg) |
