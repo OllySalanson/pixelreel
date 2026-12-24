@@ -139,7 +139,7 @@ export function pacePicture(picture, say, seconds) {
   if (['ways', 'waves', 'squeeze'].includes(picture?.type) && seconds > 0) {
     // neither has names to come in on: it begins once the line has, and goes on for as long as it does, but not too slowly to follow, or too fast to see
     const steps = stepsOf(picture), start = picture.start ?? (picture.type === 'waves' ? 0.4 : round(Math.min(2, Math.max(0.6, seconds * 0.2))));
-    const [quick, slow] = steps > 5 ? [0.25, 0.8] : [0.8, steps > 1 ? 2.6 : 4];
+    const [quick, slow] = steps > 5 ? [0.25, 1] : [0.8, steps > 1 ? 2.6 : 4];
     return { ...picture, start, every: Math.min(slow, Math.max(quick, Math.round(((seconds - TAIL - start) / steps) * 100) / 100)) };
   }
   const labels = labelsOf(picture);

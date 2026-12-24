@@ -4,7 +4,7 @@
 // (`squeeze`). All are worked out from t alone, so they pause, and stand finished when held still (px.still).
 
 const INK = '#1a1a1a', NIGHT = '#0b1220', LIGHT = '#fdf6e3', GOLD = '#ffcc4d', TEAL = '#55d6be', RED = '#d63a3a';
-const DARK = '#1b2740', GRID = '#16233c', BAND = '#13203a', EDGE = '#2a3d5e', STREAK = '#2f4468', HOT = ['#8a98a8', '#b0483a', '#e8642c', '#ffb03a', '#ffe9a0'], PLATE = '#9fb3c8', MUTED = '#5b6d8f';
+const DARK = '#1b2740', BAND = '#13203a', EDGE = '#2a3d5e', STREAK = '#2f4468', HOT = ['#8a98a8', '#b0483a', '#e8642c', '#ffb03a', '#ffe9a0'], PLATE = '#9fb3c8', MUTED = '#5b6d8f';
 
 const clamp01 = (k) => Math.max(0, Math.min(1, k));
 
