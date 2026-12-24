@@ -4,6 +4,7 @@ Some mailboxes darken an email by themselves, whatever it asks. Dark words turn 
 
 - **Every button can be read there**: "Change card", "Or sign in here", "Make a reel". So can "£1 paid.", and "Stop these emails" at the foot. The gold and the sky in emails are a shade lighter than on the site.
 - **In Outlook on Windows** the email is as wide as anywhere else, and its button has room round its words. It had gone right across the window, with the picture stopping half way, and a button as thin as its words.
+- **"Changed your mind? Reply to this email by 7 January and you get it all back."** It said "Email us", with the address in small letters at the foot. A reply is heard now, and is one press.
 
 ## Walked
 

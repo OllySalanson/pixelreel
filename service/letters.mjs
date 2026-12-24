@@ -101,7 +101,7 @@ export function createLetters({ baseUrl, free = null, seller = null, who = false
     paid: ({ plan, taken, price, count, next, refund = null, zone = null }) => letter(baseUrl, {
       subject: `Thank you. You paid ${taken}`, before: `${plan}: ${reels(count)} a month.`, picture: 'paid', title: 'Thank you.', mark: `${taken} paid.`,
       lines: [`${plan}: ${reels(count)} a month.`, ...(next ? [`The next ${price} is on ${kept(dayOf(next, zone))}.`] : [])], button: { words: 'Make a reel', to: make },
-      after: ['Stop any time, in one press, in your account.', ...(refund ? [`Changed your mind? Email us by ${kept(dayOf(refund, zone))} and you get it all back.`] : [])], why: pays, who, tag: 'money'
+      after: ['Stop any time, in one press, in your account.', ...(refund ? [`Changed your mind? Reply to this email by ${kept(dayOf(refund, zone))} and you get it all back.`] : [])], why: pays, who, tag: 'money'
     }),
     /** A card that did not pay for the next month, whose payer has `left` of the last one's reels to make, and `count` once it pays. */
     failed: ({ plan, price, left, count }) => letter(baseUrl, {
@@ -113,12 +113,12 @@ export function createLetters({ baseUrl, free = null, seller = null, who = false
     stopped: ({ until, refund = null, zone = null }) => letter(baseUrl, {
       subject: 'You have stopped paying', before: 'Nothing more will be taken.', picture: 'stopped', title: 'You have stopped.',
       lines: ['Nothing more will be taken.', until ? `You keep what you paid for until ${kept(dayOf(until, zone))}. ${afterwards}` : afterwards.replace(/^Then you/, 'You').replace(/^Then your/, 'Your')], button: { words: 'Your account', to: account },
-      after: [...(refund ? [`Want your money back? Email us by ${kept(dayOf(refund, zone))} and you get it all.`] : []), 'Changed your mind? Start again there, any time.'], why: pays, who, tag: 'money'
+      after: [...(refund ? [`Want your money back? Reply to this email by ${kept(dayOf(refund, zone))} and you get it all.`] : []), 'Changed your mind? Start again there, any time.'], why: pays, who, tag: 'money'
     }),
     /** Closed, by somebody who paid: that it has ended, as they can look no more, and until when they may have it all back (`refund`), if they still may. */
     closed: ({ refund = null, zone = null }) => letter(baseUrl, {
       subject: 'Your account is closed', before: 'Nothing more will be taken.', picture: 'ended', title: 'Your account is closed.',
-      lines: ['Nothing more will be taken.', ...(refund ? [`Want your money back? Email us by ${kept(dayOf(refund, zone))} and you get it all.`] : []), 'Your reels still play at their own links.'],
+      lines: ['Nothing more will be taken.', ...(refund ? [`Want your money back? Reply to this email by ${kept(dayOf(refund, zone))} and you get it all.`] : []), 'Your reels still play at their own links.'],
       after: ['This is the last email we send you.'], why: `You paid for Pixel Reel by the month.${seller ? ` Sold by ${seller.name}. Questions? ${seller.email}` : ''}`, who, tag: 'money'
     }),
     /** What the site's owner asked to be told (owner.mjs): `title`, and a few `lines`. */
