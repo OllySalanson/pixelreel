@@ -149,6 +149,8 @@ export function startFeed({ holder, canvas, x, small, leave }) {
 
   const again = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(draw); };
   const write = (line) => { over.textContent = line?.over ?? ''; told.textContent = line?.says ?? ''; };
+  let drawn = 0;   // how many letters he has been given to hold: only the last is held, however long an earlier one took to draw (one with the name still on it)
+  const holds = async (clip) => { const nth = ++drawn, made = await sheetOf(clip, face); if (nth === drawn) sheet = made; return nth === drawn; };
   let held = null;   // where the photo is, while he holds it, and from where he eats it
   /** Where `part` of the page is on the canvas, whose own `box` is given. */
   const within = (part, box) => { const { left, top, width, height } = part.getBoundingClientRect(); return { x: left - box.left, y: top - box.top, w: width, h: height }; };
@@ -170,6 +172,7 @@ export function startFeed({ holder, canvas, x, small, leave }) {
     again();
   };
   const away = () => {
+    drawn++;
     if (!at) return;
     keeper.keep(false);
     own.remove(); answer.remove(); not.remove();
@@ -298,7 +301,7 @@ export function startFeed({ holder, canvas, x, small, leave }) {
     if (at !== 'held') return;
     if (clip) {
       e.preventDefault();
-      sheet = await sheetOf(clip, face);
+      if (!await holds(clip)) return;
       fits(clip);
       again();
     } else away();
@@ -345,7 +348,7 @@ export function startFeed({ holder, canvas, x, small, leave }) {
   return {
     async hold(clip) {
       if (at && at !== 'out' && at !== 'held') return;   // his mouth is full
-      sheet = await sheetOf(clip, face);
+      if (!await holds(clip)) return;
       holder.append(answer, own, not);
       now('held');
       fits(clip);

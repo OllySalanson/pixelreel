@@ -111,6 +111,21 @@ describe('the black pen', () => {
     }
     const named = (sent) => sent.filter((words) => words.includes('the name') && !words.startsWith('black over'));
 
+    it('is closed before it is taken off the page, as a browser gives the keyboard back to the key that opened it only then', async () => {
+      await boxed((done, make) => done(make()), async (box) => {
+        for (const rubbed of [false, true]) {
+          await box.clip('one.jpg');
+          await box.open();
+          if (rubbed) box.rub();
+          const pen = box.pen(), closed = [];
+          pen.close = () => { closed.push(pen.gone); };
+          box.key('Done').fire('click');
+          await settle(40);
+          assert.deepEqual([closed, pen.gone], [[undefined], true]);
+        }
+      });
+    });
+
     for (const pages of [['one.jpg'], ['one.jpg', 'two.jpg']]) {
       it(`waits for the black copy of ${pages.length} ${pages.length > 1 ? 'pages' : 'page'}, with Done and Make it pressed in the same moment`, async () => {
         const held = []; let holding = false;

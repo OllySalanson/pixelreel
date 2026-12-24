@@ -162,6 +162,20 @@ describe('a letter of their own, fed to Reelie', () => {
     } finally { bare.back(); }
   });
 
+  it('holds the last letter he was given, though the one before it was longer in being drawn', async () => {
+    const page = await onThePage({ pen: true });
+    try {
+      await page.feed.hold(file());
+      const drawing = [];
+      globalThis.createImageBitmap = () => new Promise((done) => { drawing.push(() => done({ width: 900, height: 1200, close() {} })); });
+      page.tell('boxfile', file({ told: 'Photo added, but it is blurred.' }));
+      page.tell('boxfile', file({ told: BLACKED_SAYS }));
+      for (const draw of drawing.reverse()) { draw(); await page.settled(); }
+      assert.equal(drawing.length, 2);
+      assert.equal(page.by('munch-bubble')[0].textContent, BLACKED_SAYS, 'or he held up the one with the name on it, while the black one went');
+    } finally { page.back(); }
+  });
+
   it('says what the box would have said of it: that it is blurred, or how many pages', async () => {
     const page = await onThePage();
     try {
