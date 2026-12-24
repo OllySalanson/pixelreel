@@ -1588,8 +1588,11 @@ describe('make it right here, over HTTP', () => {
   // free-to-paying F8, 23 Dec 2026: a shop's logo was left out with no word of it, and its owner pressed again
   it('says a logo cannot go in yet, to a reel asked to use one, and to no other', async () => {
     const asks = ['Use my logo and put our name at the end', 'make a video for my shop with our logo', 'Can you put the logo on it?', 'our Corner Cycles logo at the end please', 'Chain oil, how to use it. Add the attached logo.'];
+    // set apart from what sounds like a question, it was taken to ask about a logo, and nothing was said (24 Dec 2026)
+    asks.push('What our cafe sells, with our logo', 'How our shop works, logo at the end please', 'What we do: put our logo on it', 'Why you should come to us - with our logo', 'What our cafe sells (use our logo)', 'What our cafe sells with our logo at the end', 'How we fix bikes, and add the logo please');
     for (const note of asks) assert.equal(cannotDo({ notes: [note] }), 'logo', note);
     const about = ['why is the Apple logo an apple with a bite', 'how do i add my logo to a t-shirt', 'What does our school logo mean?', 'the history of the Nike logo', 'the company with the best logo', 'Use our name at the end', `Partners may use our logo on their own pages. ${'They must ask us first, in writing. '.repeat(20)}`];
+    about.push('how do i add my logo to a t-shirt, please', 'why is my logo blurry, with our logo on the van', 'T-shirts, how to add our logo', 'What does it cost to put our logo on a van, and to paint it', 'Is it legal to use their logo, on my site', 'How we chose our logo', 'Why do films put logos at the end');
     for (const note of about) assert.equal(cannotDo({ notes: [note] }), null, note);
     assert.equal(cannotDo({ kind: 'words', about: 'tea' }), null);
     const made = async (note, theirs = false) => {
