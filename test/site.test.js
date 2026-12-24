@@ -1355,7 +1355,7 @@ describe('waiting for a reel that is being made', () => {
     assert.ok(ROOM.length >= 66 && ROOM.split(' ').length > 12, 'as long as the longest a scene is given (12 words at most; the longest of the reels here, 68 letters)');
     const player = readFileSync(root('site/js/player.js'), 'utf8'), watch = readFileSync(root('site/js/watch.js'), 'utf8');
     assert.match(player, /const kept = this\.show\.waited \? \[ROOM, STILL\] : this\.show\.coming \? \[STILL\] : \[\];\n {6}const own = \[reel\.intro, \.\.\.scenes\.map\(\(s, i\) => \(all \|\| this\.unsaid\.has\(i\) \? s\.say \?\? s\.caption : s\.caption\)\)\];\n[^\n]*\n {6}const ending = this\.show\.end \? \[''\] : \[\];\n {6}this\.setWords\(\[\.\.\.own, \.\.\.ending, \.\.\.this\.held, UNREACHED, \.\.\.kept\], 0, all\);/, 'and a reel it waited for keeps that room once it opens, even if Peter has finished; STILL last, where showWords looks for it');
-    assert.match(watch, /player\.open\(Object\.assign\(show, \{ about: play\.about \?\? \{\}, lang: spoken, coming, waited, end: endOf\(play, maker\) \}\)\);/);
+    assert.match(watch, /player\.open\(Object\.assign\(show, \{ about: play\.about \?\? \{\}, lang: spoken, coming, waited, end, after \}\)\);/);
     for (const kept of [/name\.textContent = heading\.textContent;\n {2}player\.keepNameRoom\(name\.textContent\);/, /heading\.textContent = name\.textContent = title;\n {4}player\.keepNameRoom\(title\);/]) assert.match(watch, kept, 'every name it is given while it is made');
   });
 
@@ -1902,6 +1902,21 @@ describe('what a reel offers at its end, taller than its picture', () => {
     assert.ok(r.seek.classes.has('is-under'));
     for (const part of [r.title, r.time, r.words, r.playKey.parentElement]) assert.ok(!part.classes.has('is-under'), 'beside it, in sight');
     assert.ok(!r.root.classes.has('keys-under'), 'and the buttons\' Again is the way to watch again');
+  });
+
+  it('is a plain card where its buttons are too tall for the room under everybody\'s feet, and measures that in the picture, not in the dark round it', () => {
+    const box = (left, top, width, height) => ({ getBoundingClientRect: () => ({ left, top, width, height, right: left + width, bottom: top + height }) });
+    const taking = (tall, wide = 320, high = 180, button = box(100, 240, 120, tall)) => {
+      const r = reel(high - 40);
+      Object.assign(r.end.parentElement, { offsetHeight: high, offsetWidth: wide });
+      r.end.querySelector = () => ({ offsetHeight: tall, children: [button] });
+      return mark(Object.assign(r, { fullKey: box(268, 228, 44, 44), show: { after: { room: 0.28 } } })).root.classes.has('end-plain');
+    };
+    assert.ok(!taking(44));
+    assert.ok(taking(57), 'as with the biggest letters on a phone');
+    assert.ok(taking(57, 320, 400), 'a screen taller than its picture has no more room under their feet');
+    assert.ok(taking(44, 320, 180, box(150, 232, 116, 44)), 'nor may a button reach the full screen key');
+    assert.ok(!mark(reel(140)).root.classes.has('end-plain'), 'nor is it anything where the reel has no picture of its own for its end');
   });
 });
 
