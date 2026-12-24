@@ -280,7 +280,7 @@ read, for an answer that no thing or place in the library shows. It is 107 cells
 picture pixels to a cell, and every cell is given, so it is written by a program that draws
 rather than by hand. `colours` is what it is drawn in (up to 88), `moments` the picture at each
 moment, evenly over the line, each only what has changed since the one before (`written()` in
-[`src/drawn.js`](../src/drawn.js) writes one from its cells), and `labels` up to six
+[`src/drawn.js`](../src/drawn.js) writes one from its cells), and `labels` up to 48
 `{ text, x, y, from, to }`: a few words, the cell they stand over, and the share of the line they
 are there for. `title` puts the reel's name over the top, for the scene a reel opens on. The last
 moment stays until the next scene, and is the one shown before Play and to anyone who has asked
