@@ -74,7 +74,8 @@ export const MIND_DAYS = 14;
 /** The emails, from the website at `baseUrl`. `free` is a free account's allowance ({ most, period }, or null for no limit), `seller` who sells (null with no till), and `who` whether the terms say whose name and address that is. */
 export function createLetters({ baseUrl, free = null, seller = null, who = false }) {
   const make = `${baseUrl}/#make`, account = `${baseUrl}/you`, joined = 'You have a Pixel Reel account.';
-  const pays = `You pay for Pixel Reel by the month.${seller ? ` Sold by ${seller.name}. Questions? ${seller.email}` : ''}`;
+  const sold = seller ? ` Sold by ${seller.name}. Questions? ${seller.email}` : '', pays = `You pay for Pixel Reel by the month.${sold}`, paid = `You paid for Pixel Reel by the month.${sold}`;   // the second once nothing more is taken
+  const from = (card) => (card ? ` from your card ending ${card}` : '');
   const afterwards = free ? `Then you have ${free.most} free reel${free.most === 1 ? '' : 's'} ${every(free)}.` : 'Then your account is free again.';
   return {
     /** The number to sign in with, and the link that does the same. */
@@ -103,24 +104,26 @@ export function createLetters({ baseUrl, free = null, seller = null, who = false
       lines: [`${plan}: ${reels(count)} a month.`, ...(next ? [`The next ${price} is on ${kept(dayOf(next, zone))}.`] : [])], button: { words: 'Make a reel', to: make },
       after: ['Stop any time, in one press, in your account.', ...(refund ? [`Changed your mind? Reply to this email by ${kept(dayOf(refund, zone))} and you get it all back.`] : [])], why: pays, who, tag: 'money'
     }),
-    /** A card that did not pay for the next month, whose payer has `left` of the last one's reels to make until `holds`, and `count` once it pays; or a bank that `asks` first whether it is them, when there is no card to change. */
-    failed: ({ plan, price, left, holds = null, count, asks = false, zone = null }) => letter(baseUrl, {
-      ...(asks ? { subject: 'Your bank wants to check it is you', before: 'Say yes to keep your plan.', picture: 'asks', title: 'Your bank wants to check it is you.' } : { subject: 'Your card did not pay', before: 'Change it to keep your plan.', picture: 'failed', title: 'Your card did not pay.' }),
-      lines: [asks ? `It has not let us take ${price} for ${plan} yet.` : `We could not take ${price} for ${plan}.`, left ? `You can still make ${reels(left)}${holds ? ` until ${kept(dayOf(holds, zone))}` : ''}.` : `${asks ? 'Say yes' : 'Change it'}, and you have ${count} more to make.`],
+    /** A card that did not pay for the next month, whose payer has `left` of the last one's reels to make until `holds`, and `count` once it pays; or a bank that `asks` first whether it is them, when there is no card to change.
+     * It says which `card` that was (its last four numbers), and that they can go there themselves: with neither, nobody of eight took it for real, nor any that began with
+     * "Your bank wants to check it is you", as tricks do (24 Dec 2026). */
+    failed: ({ plan, price, left, holds = null, count, asks = false, card = null, zone = null }) => letter(baseUrl, {
+      ...(asks ? { subject: `Your ${price} for Pixel Reel has not gone through`, before: 'Say yes to your bank to keep your plan.', picture: 'asks', title: `Your ${price} has not gone through.` } : { subject: 'Your card did not pay', before: 'Change it to keep your plan.', picture: 'failed', title: 'Your card did not pay.' }),
+      lines: [asks ? `Your bank wants to check it is you before we take ${price} for ${plan}${from(card)}.` : `We could not take ${price} for ${plan}${from(card)}.`, left ? `You can still make ${reels(left)}${holds ? ` until ${kept(dayOf(holds, zone))}` : ''}.` : `${asks ? 'Say yes' : 'Change it'}, and you have ${count} more to make.`],
       button: { words: asks ? 'Go to the check' : 'Change card', to: account },
-      after: ['If you do nothing, your plan ends and you go back to free.'], why: pays, who, tag: 'money'
+      after: [`Or go to ${new URL(baseUrl).host} yourself, and open Your account.`, 'If you do nothing, your plan ends and you go back to free.'], why: pays, who, tag: 'money'
     }),
     /** Stopped, by them: what they paid for is theirs `until` then, or, where it was over already (null), nothing is; and until when they may have it all back (`refund`), if they still may. */
     stopped: ({ until, refund = null, zone = null }) => letter(baseUrl, {
       subject: 'You have stopped paying', before: 'Nothing more will be taken.', picture: 'stopped', title: 'You have stopped.',
       lines: ['Nothing more will be taken.', until ? `You keep what you paid for until ${kept(dayOf(until, zone))}. ${afterwards}` : afterwards.replace(/^Then you/, 'You').replace(/^Then your/, 'Your')], button: { words: 'Your account', to: account },
-      after: [...(refund ? [`Want your money back? Reply to this email by ${kept(dayOf(refund, zone))} and you get it all.`] : []), 'Changed your mind? Start again there, any time.'], why: pays, who, tag: 'money'
+      after: [...(refund ? [`Want your money back? Reply to this email by ${kept(dayOf(refund, zone))} and you get it all.`] : []), 'Changed your mind? Start again there, any time.'], why: paid, who, tag: 'money'
     }),
     /** Deleted, by somebody who paid: that it has ended, as they can look no more, and until when they may have it all back (`refund`), if they still may. */
     closed: ({ refund = null, zone = null }) => letter(baseUrl, {
       subject: 'Your account is deleted', before: 'Nothing more will be taken.', picture: 'ended', title: 'Your account is deleted.',
       lines: ['Nothing more will be taken.', ...(refund ? [`Want your money back? Reply to this email by ${kept(dayOf(refund, zone))} and you get it all.`] : []), 'Any reels you left up still play at their own links.'],
-      after: ['This is the last email we send you.'], why: `You paid for Pixel Reel by the month.${seller ? ` Sold by ${seller.name}. Questions? ${seller.email}` : ''}`, who, tag: 'money'
+      after: ['This is the last email we send you.'], why: paid, who, tag: 'money'
     }),
     /** What the site's owner asked to be told (owner.mjs): `title`, and a few `lines`. */
     owner: ({ title, lines, numbers = false }) => letter(baseUrl, { subject: title, before: lines[0] ?? '', title, lines, lead: numbers, button: numbers ? { words: 'All your numbers', to: `${baseUrl}/owner` } : { words: 'Your alerts', to: `${baseUrl}/owner#alerts` }, why: 'You are told this because Pixel Reel is yours. Choose what you are told on that page.' }),
@@ -128,7 +131,7 @@ export function createLetters({ baseUrl, free = null, seller = null, who = false
     ended: ({ plan, price }) => letter(baseUrl, {
       subject: 'Your plan has ended', before: 'Nothing more will be taken.', picture: 'ended', title: 'Your plan has ended.',
       lines: [`Your card did not pay ${price} for ${plan}, so nothing more will be taken.`, afterwards.replace(/^Then you/, 'You').replace(/^Then your/, 'Your')], button: { words: 'See the plans', to: `${baseUrl}/plans` },
-      after: ['Every reel you made is still yours.'], why: pays, who, tag: 'money'
+      after: ['Every reel you made is still yours.'], why: paid, who, tag: 'money'
     })
   };
 }
@@ -267,7 +270,7 @@ export class Post {
     return this.during('an email being sent', this.#sent(one.to, this.letters[one.which](one.given), 'money', SURELY[one.which]).then((went) => went || this.#keep(one)));
   }
 
-  async #keep({ account = null, which, given }) {
+  async #keep({ account = null, which, given: { card: _card, ...given } }) {   // a card's numbers are kept nowhere: one that goes later does without
     try {
       const now = this.now();
       await this.accounts.db.create(`waiting/${randomUUID()}`, { at: now, account, which, given, held: now + AGAIN_MS });

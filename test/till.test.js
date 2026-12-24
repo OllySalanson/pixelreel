@@ -602,7 +602,7 @@ describe('the till, as a visitor pays at it', () => {
     now = Date.parse('2027-02-18T13:00:30Z');
     await stripe.monthEnds(sub); await stripe.monthPaid(sub); await stripe.tell('customer.subscription.updated', sub); await settled();
     assert.deepEqual(sentTo(jo).slice(2), ['Your card did not pay']);
-    assert.match(mails.at(-1).text, /We could not take £1 for Small\..*\n\nChange card:\nhttps:\/\/reels\.example\/you\?mail=money\n/s);
+    assert.match(mails.at(-1).text, /We could not take £1 for Small from your card ending 0002\..*\n\nChange card:\nhttps:\/\/reels\.example\/you\?mail=money\n/s);
     assert.match(mails.at(-1).text, /You can still make \d+ new reels? until 25\u00a0February\./);
     assert.match(paySays((await jo.plans()).pay, { now }), /until 25 February\.$/, 'and their account says the same day');
     Object.assign(sub, { status: 'canceled', ended_at: now / 1000, cancellation_details: { reason: null } });   // whatever Stripe says of why, but that they asked
@@ -877,6 +877,21 @@ describe('the till, as a visitor pays at it', () => {
     assert.deepEqual([pay.state, pay.until > now, sub.cancel_at_period_end, sub.status, stripe.charges.length], ['ends', true, true, 'active', charged + 1]);
   });
 
+  it('names no card in an email where it is not sure which was tried, and keeps its numbers nowhere', async () => {
+    const no = { status: 403, body: { error: { type: 'invalid_request_error', message: 'The provided key does not have the required permissions' } } };
+    for (const [card, change] of [['always', (given) => (Object.values(given.expand ?? {}).includes('default_payment_method') ? no : null)], ['refused', () => null]]) {
+      const { jo, sub } = await member();
+      stripe.customers.get(sub.customer).card = card;
+      now = Date.parse(new Date((await jo.account()).pay.until).toISOString()) + 1000;
+      stripe.fail = ({ given }) => change(given);
+      await stripe.monthEnds(sub); await stripe.monthPaid(sub); await settled();
+      stripe.fail = () => null;
+      assert.equal(/ from your card ending \d{4}/.test(mails.at(-1).text), card === 'refused', card);
+      assert.match(mails.at(-1).text, /£1 for Small/);
+      assert.doesNotMatch(JSON.stringify([...db.docs.values()].map(({ data }) => data)), /ending|"(?:0002|3184)"/);
+    }
+  });
+
   // seen on Stripe's practice side, 24 Dec 2026, with a card whose bank asks every time: Change card, and the same again each month, until the plan ended
   it('tells somebody whose bank asks every month so from the first, and leads them to where it can ask them', async () => {
     const { jo, sub } = await member();
@@ -884,7 +899,8 @@ describe('the till, as a visitor pays at it', () => {
     stripe.customers.get(sub.customer).card = 'always';
     await month();
     assert.deepEqual([(await jo.plans()).pay.state, (await jo.plans()).pay.asks], ['late', true]);
-    assert.equal(sentTo(jo).at(-1), 'Your bank wants to check it is you');
+    assert.equal(sentTo(jo).at(-1), 'Your £1 for Pixel Reel has not gone through');
+    assert.match(mails.at(-1).text, /Your bank wants to check it is you before we take £1 for Small from your card ending 3184\./, 'the very card, as its payment names it');
     now += 3 * 24 * 3600_000;
     assert.equal((await jo.plans()).pay.asks, true, 'and days later, as nothing else will do');
     const { go } = await jo.post('card'), taken = stripe.charges.length;
