@@ -5,3 +5,5 @@
   and the page tells whoever made it: "We cannot put music in a reel yet." Whoever they send it to is told nothing. A reel like that is not kept to answer
   somebody else's question.
 - **"How do planes fly in French" is made in English, and its page says how to have it in French.** It may be about French or for it.
+- **A language is heard with why after it.** "Explain council tax in Arabic please, my mum does not read English" came in English, and said nothing of Arabic. It says now that we
+  cannot make reels in it yet, and "in French for my mum" is made in French.
