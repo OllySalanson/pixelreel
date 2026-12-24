@@ -466,6 +466,22 @@ describe('KeepAwake', () => {
     assert.ok(await until(() => !awake.holding && !awake.open.size));
   });
 
+  it('asks again at once as somebody is answered, where its last request went to the copy before it', async () => {
+    // a new copy's first request may come before the traffic does. Were it to wait its second out, whoever came meanwhile would be answered and gone, and its processor stopped
+    let asked = 0, open = null;
+    const { awake, url } = await site({ again: 5000, fetch: (to, how) => (++asked === 1 ? Promise.resolve(new Response('', { status: 404 })) : fetch(to, how)) });
+    const work = awake.during('the voice loading', wait(1500));
+    await until(() => asked === 1);
+    await wait(50);
+    const end = awake.answers.delete.bind(awake.answers);
+    awake.answers.delete = (res) => { open ??= awake.open.size; return end(res); };
+    const began = Date.now();
+    assert.equal(await (await fetch(url)).text(), 'hello');
+    assert.equal(open, 1, 'its own request is open before they have their answer');
+    assert.ok(Date.now() - began < 700, 'which they hardly wait for');
+    await work;
+  });
+
   it('and does not keep whoever asked waiting where it cannot be', async () => {
     const { awake, url } = await site({ fetch: () => new Promise(() => {}) }, async (_req, res) => { awake.during('a reel', wait(100)); res.end('begun'); });
     const at = Date.now();

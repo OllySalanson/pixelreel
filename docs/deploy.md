@@ -278,7 +278,8 @@ the next begun five seconds in, and the last one ends a second after the work do
   seconds at two releases and five minutes at two, when a copy with no request open had no processor, and the other fails a reel
   half written once 30 seconds are up. Whoever it is still answering has another ten seconds. One who begins a reel there just as
   the traffic moves is answered once that reel is handed over, a few seconds later.
-- **One of its requests lost on the way** changes nothing: those before it are open still, and it asks again a second later.
+- **One of its requests lost on the way** changes nothing: those before it are open still, and it asks again a second later, or as soon
+  as somebody's request reaches it: a new copy's first may come before the traffic does.
 - **Nothing is held for ever.** Work still going after 20 minutes is let go of, and so is everything 20 minutes after
   anybody last asked the site for anything. The log says so (`keep awake: let go of ...`). It goes on whenever somebody next asks.
 - **One copy at most** (`--max-instances 1`): with more, its request might reach another.

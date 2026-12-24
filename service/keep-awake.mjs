@@ -59,6 +59,7 @@ export class KeepAwake {
     this.wakes = new Set();        // what waits for something to change: see #until
     this.began = now();
     this.replaced = null;          // what hands on the work in hand, and goes, once a newer release has this copy's place: main.mjs says
+    this.hurry = false;            // whether to ask again at once, where the last request did not reach it
     this.going = null;             // resolves once it has handed on the reels being written, from when it does
     this.stopped = false;
     this.started = false;
@@ -160,6 +161,8 @@ export class KeepAwake {
   /** Resolves once one of our own requests is open here, or after ANSWER_MS; or, where this copy finds only now that it is replaced and none ever will be, once it has handed on what it was writing. */
   async #opened() {
     this.#hold();
+    this.hurry = true;   // somebody has just reached this copy, so its own request will too
+    this.#changed();
     const by = Date.now() + ANSWER_MS;
     while (!this.open.size && this.holding && !this.going && Date.now() < by) await this.#until(by - Date.now());
     if (!this.open.size) await this.going;
@@ -195,6 +198,7 @@ export class KeepAwake {
         if (!missed) this.log('keep awake: its request did not reach it, so it tries again until it does');
         missed = true;
         await this.#until(this.again, true);
+        this.hurry = false;
       }
       this.#letGo();
       this.holding = null;
@@ -247,11 +251,12 @@ export class KeepAwake {
     for (const wake of [...this.wakes]) wake();
   }
 
-  /** Resolves after `ms`, or as soon as anything changes (with `whole`, only as it stops). */
+  /** Resolves after `ms`, or as soon as anything changes (with `whole`, only as it stops, or is in a hurry). */
   async #until(ms, whole = false) {
+    if (whole && this.hurry) return;
     let timer, wake;
     await new Promise((ok) => {
-      wake = () => { if (!whole || this.stopped) ok(); };
+      wake = () => { if (!whole || this.stopped || this.hurry) ok(); };
       timer = setTimeout(ok, Math.max(0, ms));
       this.wakes.add(wake);
     });
