@@ -11,7 +11,7 @@ import { HANDOVER_PATH } from './handover.mjs';
 import { HEAR_MAX_BYTES, HearError } from './hear.mjs';
 import { asItIs } from './keep-awake.mjs';
 import { addressOf, daftFrom, sentenceOf } from '../site/js/daft-list.js';
-import { dayEnds, fewWords, FULL_SAYS, HOUR_SAYS, languageFor, PAUSED_SAYS, reelLinkIn, RELOAD_SAYS } from '../site/js/given.js';
+import { BUSY_SAYS, dayEnds, fewWords, FULL_SAYS, HOUR_SAYS, languageFor, PAUSED_SAYS, reelLinkIn, RELOAD_SAYS } from '../site/js/given.js';
 import { connector } from './libraries.mjs';
 import { connectionOf, dayFullSays, Pause } from './limits.mjs';
 import { nearerHome } from '../site/js/nearer.js';
@@ -1252,16 +1252,34 @@ async function sendWatchCard(req, res, name, { reels, cards, fresh, log }, { giv
   sendBytes(req, res, png, { ...SAFE, 'content-type': 'image/png', 'cache-control': fresh ? 'no-cache' : 'public, max-age=3600' });
 }
 
-/** How long where a lasting page's voice is kept is remembered, in ms: a line put right, or read in another voice, is a new one. */
-const VOICE_KNOWN_MS = 10 * 60_000;
+/** How long where a lasting page's voice is kept is remembered, in ms: a line put right, or read in another voice, is a new one. And one with a line still to be read, which somebody may be waiting for. */
+const VOICE_KNOWN_MS = { whole: 10 * 60_000, part: 500 };
 
-/** Where the voice of lasting page `name` is (Saved.voiceOf), or null: asked of the store once in a while, and not at all while nobody has recorded it. */
+/** The question of lasting page `name` and its lines, as Saved.voiceOf and readRest are given them. */
+const linesOf = (name) => { const { question, scenes } = lastingOf(name); return [question, scenes.map(({ say }) => say)]; };
+
+/** The voice of lasting page `name` (Saved.voiceOf), or null: asked of the store once in a while. */
 async function lastingVoice(name, { saved, voices, log }) {
   const known = voices.get(name);
-  if (known && Date.now() - known.at < VOICE_KNOWN_MS) return known.voice;
-  const { question, scenes } = lastingOf(name), voice = await saved.voiceOf(question, scenes.map(({ say }) => say)).catch((err) => { log(`${name}: its voice could not be looked for: ${err.message}`); return null; });
-  if (voice) voices.set(name, { at: Date.now(), voice });   // none yet: looked for again next time, as the first to press it has it read (answer.js)
+  if (known && Date.now() - known.at < VOICE_KNOWN_MS[known.voice.whole ? 'whole' : 'part']) return known.voice;
+  const voice = await saved.voiceOf(...linesOf(name)).catch((err) => { log(`${name}: its voice could not be looked for: ${err.message}`); return null; });
+  if (voice) voices.set(name, { at: Date.now(), voice });
   return voice;
+}
+
+/**
+ * POST /watch/<name>/voice: Play was pressed on lasting page `name`, and some of its lines have never been read aloud. They are read (Saved.readRest), and the
+ * page plays as they come, from the list of its recordings: it asked for its question on the home page before, and somebody who had come from a
+ * search was on another page a moment after Play (24 Dec 2026). Answers { reading }, or why not, which the page need not say: it shows the words of a
+ * line it cannot have. Only the website's own page may ask, and as often as for the reels kept ready, as this is one: it needs no robot check, as no
+ * page is read twice.
+ */
+async function handleLastingVoice(req, res, name, { baseUrl, saved, limits, trustProxy, door }) {
+  if (req.headers.origin !== new URL(baseUrl).origin) { sendJson(res, 403, { error: 'Ask from the Pixel Reel website.' }); return; }
+  const tooMany = limits?.kept?.hit(callerOf(req, trustProxy), { daily: false });
+  if (tooMany) { sendJson(res, 429, { error: `${HOUR_SAYS} ${tooMany}` }); return; }
+  const free = Boolean(door) && !(await door.who(req).catch(() => null)), reading = await saved.readRest(...linesOf(name), { free });
+  sendJson(res, reading ? 202 : 503, reading ? { reading } : { error: BUSY_SAYS });
 }
 
 /**
@@ -1282,12 +1300,13 @@ async function sendLasting(req, res, [under, name, file = ''], context) {
   if (under === 'watch' && file === 'card.png') { await sendWatchCard(req, res, name, context, { given: [lastingReel(name, manifest), manifest], still: filmOf(lastingOf(name).question)?.scene ?? 0 }); return; }   // its still on the wall
   if (under === 'reels' && file === 'reel.json') {
     // squeezed once for each voice, as it is a tenth of a second's work
-    if (context.lastings.get(name)?.at !== (voice?.at ?? '')) context.lastings.set(name, { at: voice?.at ?? '', body: squeezed(JSON.stringify(lastingReel(name, manifest))) });
+    const at = [voice?.at, ...(voice?.clips ?? []).map(({ file }) => file)].join(' ');
+    if (context.lastings.get(name)?.at !== at) context.lastings.set(name, { at, body: squeezed(JSON.stringify(lastingReel(name, manifest))) });
     json(context.lastings.get(name).body);
     return;
   }
-  if (sound?.[1] === 'manifest.json') { json(squeezed(JSON.stringify(manifest ?? { clips: [] }))); return; }
-  const bytes = sound && AUDIO_FILE.test(sound[1]) && voice?.clips.some((clip) => clip.file === sound[1]) ? await context.reels.store.get(`${voice.at}/audio/${sound[1]}`) : null;
+  if (sound?.[1] === 'manifest.json') { json(squeezed(JSON.stringify({ clips: [], ...manifest, ...(voice?.whole ? {} : { more: true }) }))); return; }   // `more`: not all of it has been read
+  const bytes = sound && AUDIO_FILE.test(sound[1]) && voice?.clips.some((clip) => clip.file === sound[1]) ? await context.saved.soundOf(voice, sound[1]) : null;
   if (!bytes) { sendSitePage(req, res, 404, 'not-found', context); return; }
   sendBytes(req, res, bytes, { ...SAFE, 'content-type': 'audio/mpeg', 'cache-control': keep });
 }
@@ -1446,6 +1465,8 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
       const cartoon = reading && /^\/bank\/cartoon\/([a-z0-9.-]{1,160})\.png$/.exec(path);
       if (cartoon) { await sendDaftCard(req, res, daftFrom(cartoon[1]), context); return; }
       const lasting = reading && context.saved ? /^\/(watch|reels)\/([a-z0-9-]+)(?:\/(.+))?$/.exec(path) : null;
+      const pressed = req.method === 'POST' && context.saved ? /^\/watch\/([a-z0-9-]+)\/voice$/.exec(path) : null;
+      if (pressed && LASTING.includes(pressed[1])) { req.resume(); await handleLastingVoice(req, res, pressed[1], context); return; }
       if (lasting && LASTING.includes(lasting[2])) { await sendLasting(req, res, lasting.slice(1), context); return; }
       const watch = /^\/watch\/([a-z0-9-]+)(\/card\.png|\/play\.json|\/embed)?$/.exec(path);
       if (reading && watch && WATCH.includes(watch[1])) {
