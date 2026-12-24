@@ -251,7 +251,9 @@ describe('the words of a page', () => {
     const read = await get(page(`<main><p>${story}</p></main>`, '<meta property="og:title" content="Bridge to open">'));
     assert.deepEqual(read, { link: 'https://www.example.com/a', site: 'example.com', title: 'Bridge to open', text: story.trim(), more: false });
     const long = await get(page(`<p>${'word '.repeat(PAGE_MOST)}</p>`));
-    assert.equal(long.text.length, PAGE_MOST);
+    assert.ok(long.text.length <= PAGE_MOST && long.text.length > PAGE_MOST - 5 && long.text.endsWith(' word'), 'as much as there is room for, and no part of a word');
+    const fares = Array.from({ length: 2000 }, (_, i) => `Day ${i}: a train costs £1,${1000 + i}.50 with no refunds.`), cut = await get(fares.join('\n'), { 'content-type': 'text/plain' });
+    assert.ok(cut.more && fares.includes(cut.text.split('\n').at(-1)), 'and its last line is whole, or a price is another price (24 Dec 2026)');
     assert.ok(long.more && pageText(long).includes('The page goes on.'));
     assert.equal(await why(get(page('<div id="root"></div><noscript>You need to enable JavaScript to run this app.</noscript>'))), 'too few words');
     assert.equal(await why(get(page(`<p>${'word '.repeat(WORDS_LEAST - 1)}</p>`))), 'too few words');

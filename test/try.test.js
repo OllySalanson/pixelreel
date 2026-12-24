@@ -1004,7 +1004,7 @@ describe('the writer', () => {
     const readme = /README:\n([^]*)\n-{10}\n\n\(Today is /.exec(client.asked[0].messages[0].content)[1];
     const goesOn = '\n(The README goes on. This is its first part.)';
     assert.ok(readme.endsWith(goesOn), 'and it is told so, as it is of a page, or it takes the first part for all there is');
-    assert.equal(readme.length, README_MOST + goesOn.length);
+    assert.ok(readme.length <= README_MOST + goesOn.length && readme.length > README_MOST + goesOn.length - 5, 'as much of it as there is room for');
     assert.match(client.asked[0].messages[0].content, /Repository: octo-example\/heist-game\nREADME:/, 'what it lacks is left out');
   });
 
