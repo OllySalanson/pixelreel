@@ -61,21 +61,29 @@ export const slipPlace = ({ wide, short, box }) => (wide && !short && box ? 'box
 export function startSlips({ player, id, tab = tabStorage(), box = document.getElementById('mynotes') }) {
   const { root } = player, holder = Object.assign(document.createElement('div'), { className: 'slips' }), wide = matchMedia('(min-width: 62rem)');
   holder.setAttribute('aria-hidden', 'true');   // as the words of a scene are: a screen reader has both in the scenes under the reel
-  let slips = null;
+  let slips = null, lines = null;
   const show = () => {
     const { index, ended } = player.player?.state ?? {}, at = player.player && !player.intro && !ended ? index : -1;
     [...holder.children].forEach((one, i) => one.classList.toggle('on', i === at));
+    if (player.words.firstElementChild !== lines) level();   // its words were written again
   };
   const cap = root.querySelector('.reel-cap');
+  /** Beside the player the slips begin where its words do; under the words, each straight under its own scene's, so that the room kept is for the tallest of them together. */
+  const level = () => {
+    if (!holder.isConnected) return;
+    lines = player.words.firstElementChild;
+    holder.style.setProperty('--level', `${root.offsetHeight - cap.offsetTop}px`);
+    [...holder.children].forEach((one, i) => one.style.setProperty('--said', `${player.words.children[i]?.offsetHeight ?? 0}px`));
+  };
   const stand = () => {
-    if (slips) holder.style.setProperty('--level', `${root.offsetHeight - cap.offsetTop}px`);   // beside the player, it begins where the words do
     const at = slips ? slipPlace({ wide: wide.matches, short: document.documentElement.dataset.short !== undefined, box: Boolean(box && !box.hidden) }) : null;
-    if (at === (holder.isConnected ? holder.dataset.at : null)) return;
-    root.classList.toggle('has-slips', at === 'words');
-    if (!at) { holder.remove(); return; }
-    holder.dataset.at = at;
-    if (at === 'box') box.append(holder); else root.querySelector('.reel-words').after(holder);
-    player.fitScreen();
+    if (at !== (holder.isConnected ? holder.dataset.at : null)) {
+      root.classList.toggle('has-slips', at === 'words');
+      if (!at) { holder.remove(); return; }
+      holder.dataset.at = at;
+      if (at === 'box') box.append(holder); else player.words.after(holder);
+    }
+    level();
   };
   const draw = () => {
     player.slips = slips;
@@ -85,21 +93,22 @@ export function startSlips({ player, id, tab = tabStorage(), box = document.getE
     document.dispatchEvent(new CustomEvent('reelslips'));
   };
   const take = (given) => {
+    if (!Array.isArray(given)) return;   // the service has let go of the letter: what the page has, it keeps
     const now = slipsOf(given);
-    if (!now || JSON.stringify(now) === JSON.stringify(slips)) return;
+    if (JSON.stringify(now) === JSON.stringify(slips)) return;
     slips = now;
     keepSlips(tab, id, slips);
     draw();
   };
-  root.addEventListener('reelat', show);
+  player.onScene = show;
   root.addEventListener('reelline', ({ detail }) => {
     if (!slips?.[detail?.at]) return;
     slips = slips.map((one, i) => (i === detail.at ? null : one));
     keepSlips(tab, id, slips);
     draw();
   });
-  addEventListener('resize', stand);
-  root.addEventListener('reelopen', stand);
+  if (globalThis.ResizeObserver) { const sized = new ResizeObserver(level); sized.observe(player.words); sized.observe(player.screen); }   // other letters, another width, or a line that says something else
+  wide.addEventListener?.('change', stand);
   new MutationObserver(stand).observe(document.documentElement, { attributes: true, attributeFilter: ['data-short'] });
   if (box) new MutationObserver(stand).observe(box, { attributes: true, attributeFilter: ['hidden'] });
   onForgotten(({ theirs }) => { if (!theirs) { slips = null; draw(); } });

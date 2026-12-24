@@ -1072,7 +1072,7 @@ export class ReelPlayer {
     }
     this.showWords(state);
     this.onLine?.();   // whoever made it may change the line that is shown (line.js)
-    this.root.dispatchEvent(new CustomEvent('reelat'));   // and what stands beside a scene goes with it (slip.js)
+    this.onScene?.();   // and what stands beside a scene goes with it (slip.js)
     if (state.ended && !this.wasEnded) {
       this.live.textContent = this.endLine?.textContent ? `The end. ${this.endLine.textContent}` : 'The end.';
       this.played = false;   // played again, it is counted again

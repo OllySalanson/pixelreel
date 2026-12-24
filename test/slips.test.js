@@ -104,7 +104,7 @@ describe('nothing of a letter is kept', () => {
     reels.letter('none', '');
     assert.equal(reels.letters.size, 0);
     reels.letter('one', LETTER);
-    assert.equal(reels.slipsOf('one', [scene('It is about your tax return.')]), null, 'none of its scenes has one');
+    assert.deepEqual(reels.slipsOf('one', [scene('It is about your tax return.')]), [null], 'it says so, and a page that had one takes it away');
     assert.ok(reels.slipsOf('one', reel));
     reels.private.add('one');
     assert.equal(reels.slipsOf('one', reel), null);

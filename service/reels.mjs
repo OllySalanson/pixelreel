@@ -1375,13 +1375,13 @@ export class Reels {
     setTimeout(() => this.letters.delete(id), handed ? HANDED_MS : LETTER_MS).unref?.();
   }
 
-  /** Where that letter says what each of the `scenes` of reel `id` does, or null: for whoever made it alone, and never of somebody's own trouble. */
+  /** Where that letter says what each of the `scenes` of reel `id` does, a slip or null for each, or null with no letter: for whoever made it alone, and never of somebody's own trouble. */
   slipsOf(id, scenes) {
     const held = this.private.has(id) ? null : this.letters.get(id);
     if (!held) return null;
     const as = JSON.stringify(scenes.map(({ title, caption, say }) => [title, caption, say]));
     if (held.scenes !== as) Object.assign(held, { scenes: as, slips: quotesFor(scenes, held.words).map((slip) => slip && { ...slip, ...(isLetter(held.words) ? { letter: true } : {}) }) });   // asked every second or two, and put right as its facts are checked
-    return held.slips.some(Boolean) ? held.slips : null;
+    return held.slips;   // none by now is said too, so that a page takes away what it had
   }
 
   /** What is known of the moment reel `status` is: { asked, made }, each what judge() was told, or undefined. */

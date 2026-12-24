@@ -875,7 +875,13 @@ html[data-made] .watch .reel:not(.is-full, .is-sorry) > .reel-cap:not(:has(> .re
 .slip-says { display: block; font-size: 0.9375rem; color: #454f68; }
 .sheet-slip > .slip-says { color: var(--ink-soft); }
 :is(.slip, .sheet-slip) mark { display: inline-block; max-width: 100%; font-weight: 700; line-height: 1.3; color: #141b2d; background: #ffd34d; padding-inline: 0.15em; }
-.slips[data-at="words"] { grid-column: 1 / -1; margin: 0.6rem 0 0.35rem; }
+/* under the words: over the room they keep, each straight under its own scene's (--said, slip.js), and nothing there to press but the words */
+.has-slips > .reel-cap > .reel-words { grid-row: 2; }
+.has-slips > .reel-cap.time-under > .reel-words { grid-row: 3; }
+.has-slips .reel-words > p { align-self: start; }
+.slips[data-at="words"] { grid-area: 2 / 1 / 3 / -1; pointer-events: none; }
+.time-under > .slips[data-at="words"] { grid-row: 3; }
+.slips[data-at="words"] > p { margin-top: calc(var(--said, 0px) + 0.9rem); }
 .reel:is(.is-full, .is-changing, .is-sorry, .is-waiting) .slips { display: none; }
 .slips[data-at="box"] { flex: 0 1 calc(var(--level, 0px) - 2.35rem); margin-top: auto; filter: drop-shadow(0 0 1px #141b2d) drop-shadow(var(--u) var(--u) 0 rgba(20, 27, 45, 0.22)); }   /* as far from the box's foot as the words beside it begin, and less where the box holds more */
 .slips[data-at="box"] > .slip { padding: 0.75rem 0.9rem 1.15rem; }
@@ -883,9 +889,10 @@ html[data-made] .watch .reel:not(.is-full, .is-sorry) > .reel-cap:not(:has(> .re
    that Play stays on a phone's first screen with the slip over it. What the key says when a line is changed has its line again (is-told) */
 @media (max-width: 61.99rem) {
   .has-slips > .reel-cap:not(.time-under) > .reel-words { padding-right: 2.25rem; }
-  .slips[data-at="words"] { margin: 0.35rem 0 0; }
+  .slips[data-at="words"] > p { margin-top: calc(var(--said, 0px) + 0.6rem); }
   .slips[data-at="words"] > .slip { padding: 0.35rem 0.6rem 0.65rem; font-size: 1rem; line-height: 1.35; }
   .slips[data-at="words"] .slip-says { display: inline; }
+  .slips[data-at="words"] .slip-says::after { content: ':'; }
   .has-slips > .reel-cap:not(.time-under) > .reel-change-row:not(.is-told) { grid-area: 2 / 1 / 3 / -1; justify-self: end; align-self: start; margin: 0 -0.75rem 0 0; }
   .has-slips > .reel-cap:not(.time-under) > .reel-change-row:not(.is-told) > .reel-change { justify-content: center; min-width: 2.75rem; min-height: 2.75rem; margin: 0; }
   .has-slips > .reel-cap:not(.time-under) > .reel-change-row:not(.is-told) > .reel-change > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
