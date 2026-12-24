@@ -970,6 +970,18 @@ describe('the pages, with the till off and on', () => {
     assert.match(page('home', sold), /2 free a month<span data-costs="\{&quot;GB&quot;:&quot;£3&quot;,&quot;US&quot;:&quot;\$5&quot;\}">, <span class="whole">or 9 for <span data-cost>£3<\/span><\/span><\/span>/, 'the price in each country, for the page to say its reader\'s own (showCosts, place.js)');
     assert.deepEqual(said({ ...sold, free: { most: 1, period: 'day' } }), ['1 free a day, or 9 a month for £3', 'No card or sign-up to start'], 'never as if both were for a day');
     assert.deepEqual(said({ ...sold, signUp: false }), ['2 free a month, or 9 for £3', 'No sign-up'], 'where nobody signs up at all');
+    // and Add to your phone, which said it was free and no more (24 Dec 2026)
+    const phone = (door) => {
+      const all = page('app', door).match(/No app shop,[^.<]*\./g);
+      assert.ok(all.length >= 3 && all.every((one) => one === all[0]), 'on the page, and what a search and a link shared say of it');
+      return all[0];
+    };
+    assert.deepEqual([phone(sold), phone({ ...sold, signUp: false }), phone(off)], ['No app shop, and it is still free to try.', 'No app shop, no sign-up, and it is still free to try.', 'No app shop, and it is still free.']);
+    // the terms' own reel counts their rules aloud, "There are six", and a plan that ends its reels with its payer's name had made a seventh (24 Dec 2026)
+    const terms = page('terms', { ...sold, till: { ...sold.till, own: true } }), told = JSON.parse(readFileSync(new URL('../reels/site-terms-till/reel.json', import.meta.url), 'utf8')).scenes[0].say;
+    const rules = [...terms.slice(terms.indexOf('<main'), terms.indexOf('</main')).matchAll(/<li>\s*(?:<p>)?\s*<strong>[^<]+<\/strong>/g)].length;
+    assert.deepEqual([rules, told], [6, 'These are the terms. There are six, and they are short.']);
+    assert.match(terms, /only give a name and a logo that are yours to use\./);
     // off, or with no plan on sale, the three words it had
     for (const door of [off, { ...on, till: { ...on.till, from: null, plans: [] } }]) assert.equal(said(door)[2], 'Delete any time');
     assert.deepEqual(said(off), ['Free', 'No sign-up to start', 'Delete any time']);

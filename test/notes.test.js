@@ -156,10 +156,10 @@ describe('the box', () => {
     // { error: PAUSED_SAYS, full: true, paused: true }): the remakes under a reel take it as the box does
     const watch = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
     // (and `signup`, where the front door asks somebody to make a free account first, and `account`, whose own reels are all made: door.mjs)
-    assert.match(watch, /if \(!res\.ok \|\| !answer\.watch\) throw Object\.assign\(new Error\(refusalSays\(answer, '[^']+'\)\), \{ full: answer\.full === true, hour: answer\.hour === true, paused: answer\.paused === true, busy: answer\.busy === true, account: answer\.account === true, signUp: answer\.signup === true \}\);\n\s+rememberMine\(mine, answer\);/);
+    assert.match(watch, /if \(!res\.ok \|\| !answer\.watch\) throw Object\.assign\(new Error\(refusalSays\(answer, '[^']+'\)\), \{ full: answer\.full === true, hour: answer\.hour === true, paused: answer\.paused === true, busy: answer\.busy === true, robot: answer\.robot === true, account: answer\.account === true, signUp: answer\.signup === true \}\);\n\s+rememberMine\(mine, answer\);/);
     assert.match(watch, /\n\s+if \(err\.full\) sayWithReady\(remakeSays, err\.message, document, readyHref\(err\)\);\n\s+else sayIn\(remakeSays, /);
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
-    assert.match(notes, /if \(!trying\) \{\n\s+sayWithReady\(says, line, document, readyHref\(\{ paused: none, hour, busy: crowded \}\)\);/);
+    assert.match(notes, /if \(!trying\) \{\n\s+if \(line\) sayWithReady\(says, line, document, readyHref\(\{ paused: none, hour, busy: crowded, robot \}\)\);/);
     // with the things to try that are kept for the visitor's place, to offer only those (offerOnly)
     // (and `robot`, where the robot check could not be passed or the network blocks it, for the count of why: throughDoor)
     // (and `account`, where it is an account's own allowance that is used up, and more may be paid for: till.js)
@@ -167,12 +167,14 @@ describe('the box', () => {
     assert.match(notes, /if \(err\.full\) offerReady\(err\.message, err\);/);
     // and the home page's box, come to by any of the ways, says the line that fits
     // (a full day with when new reels come back on this device's clock: backSays)
-    assert.match(notes, /const READY_SAYS = \{ '#ready': \(now\) => `\$\{FULL_SAYS\} \$\{backSays\(dayEnds\(now\), \{ now \}\)\}`, '#paused': \(\) => PAUSED_SAYS, '#hour': \(\) => HOUR_SAYS, '#busy': \(\) => BUSY_SAYS \};/);
+    assert.match(notes, /const READY_SAYS = \{ '#ready': \(now\) => `\$\{FULL_SAYS\} \$\{backSays\(dayEnds\(now\), \{ now \}\)\}`, '#paused': \(\) => PAUSED_SAYS, '#hour': \(\) => HOUR_SAYS, '#busy': \(\) => BUSY_SAYS, '#check': \(\) => '' \};/);
   });
 
   it('sends a visitor whose hour is used up to the reels that are ready with the hour\'s words, not the full day\'s', () => {
     // beside a reel, "Try again in 60 minutes" led to a box saying "That is all the new reels for today." (15 Dec 2026)
     assert.deepEqual([readyHref(), readyHref({ hour: true }), readyHref({ paused: true }), readyHref({ paused: true, hour: true })], ['/#ready', '/#hour', '/#paused', '/#paused']);
+    // the robot check that did not pass (403, made { full: true, robot: true } by throughDoor): "That is all the new reels for today" was untrue (24 Dec 2026)
+    assert.equal(readyHref(Object.assign(new Error('That did not work. Try again.'), { full: true, robot: true, hour: false, paused: false, busy: false })), '/#check');
     // too much waiting to be made (503 { error, full: true, busy: true }) leads to a box that says to try again soon, not that the day's are all made (launch crowd, 18 Dec 2026)
     assert.equal(readyHref(Object.assign(new Error('Pixel Reel is busy recording other reels.'), { full: true, busy: true })), '/#busy');
     // as the box beside a reel and the remakes under it take it: the error made of the service's answer
@@ -248,7 +250,7 @@ describe('the box', () => {
     const offer = notes.slice(notes.indexOf('function offerReady('), notes.indexOf('function offerMore('));
     // nothing can be made from the box at all (no credit, the day's or the hour's reels all made), but a link that did not
     // work leaves words that still make one, so its promises stay
-    assert.match(offer, /\{ paused: none = false, hour = false, busy: crowded = false, still = false, open = false, ready = null \} = \{\}/);
+    assert.match(offer, /\{ paused: none = false, hour = false, busy: crowded = false, robot = false, still = false, open = false, ready = null \} = \{\}/);
     assert.match(offer, /offering = true;\n\s+offerOnly\(ready\);(\s*\/\/[^\n]*)*\s*panel\.toggleAttribute\('data-closed', !open\);/);
     assert.match(notes, /offerReady\(LINK_SAYS, \{ open: true \}\);/);
     const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
@@ -1184,7 +1186,7 @@ describe('the box with the front door on, on a phone\'s signal', () => {
   // today" again whenever it was opened again (a bookmark, history, tabs reopened the next day)
   it('says why it was sent to the reels that are ready once, with the line that fits, and takes the way to it out of the address', async () => {
     const { startMaking } = await import('../site/js/notes.js');
-    for (const [hash, line] of [['#ready', /^That is all the new reels for today\. More from /], ['#hour', /^No more reels just now\./], ['#busy', /^Pixel Reel is busy\./], ['#paused', /^Sorry, Pixel Reel cannot make new reels just now\./], ['#make', /^$/], ['', /^$/]]) {
+    for (const [hash, line] of [['#ready', /^That is all the new reels for today\. More from /], ['#hour', /^No more reels just now\./], ['#busy', /^Pixel Reel is busy\./], ['#check', /^$/], ['#paused', /^Sorry, Pixel Reel cannot make new reels just now\./], ['#make', /^$/], ['', /^$/]]) {
       const page = doorHome();
       const addresses = [];
       try {

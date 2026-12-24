@@ -8,7 +8,7 @@ import { calm } from './calm.js';
 import { count } from './count.js';
 import { askToPlay, endAtWord } from './reels.js';
 import { awayMine, calledMine, keyHeaders, mineStorage, readMine, rememberMine, MINE_LEARNT, unreached, WRITING_TITLE } from './mine.js';
-import { ABOUT_MAX, backSays, base64Of, BOX_ASKS, BUSY_SAYS, dayEnds, DOCX_TYPE, fewWords, fileGiven, FULL_SAYS, GivenError, givenFrom, HOUR_SAYS, isLink, linkSays, linkWithTitle, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, PHOTOS_MOST, PICTURE_MAX, reelLinkIn, refusalSays, saysSomething, TEXT_MAX, UNREAD_SAYS } from './given.js';
+import { ABOUT_MAX, backSays, base64Of, BOX_ASKS, BUSY_SAYS, dayEnds, DOCX_TYPE, fewWords, fileGiven, FULL_SAYS, GivenError, givenFrom, HOUR_SAYS, isLink, linkSays, linkWithTitle, NOTE_MAX, noteFits, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, PHOTOS_MOST, PICTURE_MAX, reelLinkIn, refusalSays, saysSomething, TEXT_MAX, UNREAD_SAYS } from './given.js';
 import { isBlurred } from './blur.js';
 import { joinPictures, shrinkPicture } from './maker.js';
 import { COMPANIES, ELSEWHERE_SAYS, FOUND, keepLast, sayJoined, sayPlans, SIGN_IN_KEEP_MS, SIGN_UP_SAYS, startDoor, throughDoor, TICK_SAYS } from './door.js';
@@ -334,14 +334,17 @@ export const HOUR_HREF = '/#hour';
 /** The same, when too much was waiting to be made (BUSY_SAYS): the box there says to try again soon, not that the day's are all made. */
 export const BUSY_HREF = '/#busy';
 
-/** The way to the reels that are ready for why no reel could be made: no reel just now (`paused`), the visitor's `hour`, too much waiting (`busy`), or the day's. */
-export const readyHref = ({ paused = false, hour = false, busy = false } = {}) => (paused ? PAUSED_HREF : hour ? HOUR_HREF : busy ? BUSY_HREF : READY_HREF);
+/** The same, when the robot check did not pass (ROBOT_SAYS, door.js): the box there says nothing, as the day's are not all made and words may yet make one. */
+export const CHECK_HREF = '/#check';
+
+/** The way to the reels that are ready for why no reel could be made: no reel just now (`paused`), the visitor's `hour`, too much waiting (`busy`), the check that did not pass (`robot`), or the day's. */
+export const readyHref = ({ paused = false, hour = false, busy = false, robot = false } = {}) => (paused ? PAUSED_HREF : hour ? HOUR_HREF : busy ? BUSY_HREF : robot ? CHECK_HREF : READY_HREF);
 
 /**
  * What the home page's box says as it offers the reels that are ready, for each way to them (startMaking): a full day
  * with when new reels come back on this device's clock (backSays), as the page sent here said it.
  */
-const READY_SAYS = { '#ready': (now) => `${FULL_SAYS} ${backSays(dayEnds(now), { now })}`, '#paused': () => PAUSED_SAYS, '#hour': () => HOUR_SAYS, '#busy': () => BUSY_SAYS };
+const READY_SAYS = { '#ready': (now) => `${FULL_SAYS} ${backSays(dayEnds(now), { now })}`, '#paused': () => PAUSED_SAYS, '#hour': () => HOUR_SAYS, '#busy': () => BUSY_SAYS, '#check': () => '' };
 
 /** How long somebody has stopped typing before what is in the box is looked at for an emergency (urgent.js); a press looks at once. */
 const URGENT_MS = 900;
@@ -1295,8 +1298,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     if (told) urgent.scrollIntoView({ block: 'nearest', behavior: 'auto' });
     sayIn(says, 'One moment.');
     // asked more about the reel just watched (Ask more about, ticked), unless it is a letter too long for a question about
-    // it (NOTE_MAX, as the box beside a reel takes): a reel of its own then, as the service would turn it away
-    const follows = more && notes.every((note) => note.length <= NOTE_MAX) ? more : null;
+    // it (noteFits, as the box beside a reel takes): a reel of its own then, as the service would turn it away
+    const follows = more && notes.every(noteFits) ? more : null;
     step('make_pressed', { how, notes: notes.length, file: clip ? fileKindOf(clip.type) : 'none', ...(follows ? { more: true } : {}) });
     const stop = clip ? (sending = new AbortController()) : null;
     try {
@@ -1400,14 +1403,14 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
    * home page that is the things to try kept ready for the visitor's place (`ready`, as the service said, or asks it: offerOnly),
    * called Ready to watch (READY_TITLE) and shown whatever is in the box; a press of one puts that aside. Elsewhere it is a way to them.
    */
-  function offerReady(line, { paused: none = false, hour = false, busy: crowded = false, still = false, open = false, ready = null } = {}) {
+  function offerReady(line, { paused: none = false, hour = false, busy: crowded = false, robot = false, still = false, open = false, ready = null } = {}) {
     // no reel can be made for anyone just now: what the visitor gave waits in the box (keep), and the box says so
     if (none) {
       paused = true;
       if (link || box.value.trim()) line = `${line} ${KEPT_SAYS}`;   // a photo or PDF waits in the box, but is not kept on the device
     }
     if (!trying) {
-      sayWithReady(says, line, document, readyHref({ paused: none, hour, busy: crowded }));
+      if (line) sayWithReady(says, line, document, readyHref({ paused: none, hour, busy: crowded, robot }));   // none at /#check
       settle();
       return;
     }
@@ -1816,7 +1819,7 @@ export function startMaking() {
   }
   if (Object.hasOwn(READY_SAYS, sentHere)) {
     try { history.replaceState(null, '', `${location.pathname}${location.search}#make`); } catch { /* it is said again if the page is opened again */ }
-    notes.offer(READY_SAYS[sentHere](Date.now()), { paused: sentHere === PAUSED_HREF.slice(1), hour: sentHere === HOUR_HREF.slice(1) });
+    notes.offer(READY_SAYS[sentHere](Date.now()), { paused: sentHere === PAUSED_HREF.slice(1), hour: sentHere === HOUR_HREF.slice(1), open: sentHere === CHECK_HREF.slice(1) });
   }
   // A link to the box on this page (Make your own as the example or a reel over the page ends, Make a reel in the bar)
   // brings it into sight with the keyboard in it, and whatever lay over the page closes, a full screen too: as a jump to

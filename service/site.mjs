@@ -865,14 +865,15 @@ export function doorWords(door) {
       appsignup: 'No app shop, no sign-up, and it is still free.', pressaccounts: 'No accounts.'
     };
   }
+  const free = door.till?.from ? 'free to try' : 'free';   // where more is sold, as every other page says it (tillWords)
   return door.signUp
     ? {
         nosignup: NO_SIGN_UP_YET, noaccount: 'More need a free account: just an email.',
-        appsignup: 'No app shop, and it is still free.', pressaccounts: 'No sign-up to start. An account is just an email address.'
+        appsignup: `No app shop, and it is still ${free}.`, pressaccounts: 'No sign-up to start. An account is just an email address.'
       }
     : {
         nosignup: 'No sign-up', noaccount: 'An account only if you want one.',
-        appsignup: 'No app shop, no sign-up, and it is still free.', pressaccounts: 'Nobody needs an account. One is just an email address.'
+        appsignup: `No app shop, no sign-up, and it is still ${free}.`, pressaccounts: 'Nobody needs an account. One is just an email address.'
       };
 }
 
@@ -909,14 +910,14 @@ const whoRuns = (till) => (till?.who ? ` ([who that is](${WHO_AT}))` : '');
 /** What becomes of a plan as its account is closed, on the page that says what goes and what stays: it said nothing of it (24 Dec 2026). */
 const CLOSE_PAY = '- **Do you pay for Pixel Reel?** That stops, and the month you paid for ends too. Stripe, who takes the\n  payments, keeps its own record of them.\n';
 
-/** The terms' own rule about paying, where there is a till: how it goes on, stops and is given back, and who is paid. */
+/** The terms' own rule about paying, where there is a till: how it goes on, stops and is given back, who is paid, and whose name a plan's reels may end with. One rule, the sixth, as their reel counts them aloud (site-terms-till). */
 const payTerms = (till) => `
 - **If you pay.** You pay by the month, for a number of new reels each month, and it goes on until
   you stop it. Stop any time, in one press, on [your account](/you). You keep the month
   you paid for. Reels you do not make are not carried over. If you change your mind, email
   [${till.seller.email}](mailto:${till.seller.email}) in the first 14 days, and you get it all back. You pay
   [[${till.seller.name}]], through [Stripe](https://stripe.com).${till.own ? `
-- **If your reels end with your own name.** Only give a name and a logo that are yours to use.` : ''}`;
+  If your reels end with your own name, only give a name and a logo that are yours to use.` : ''}`;
 
 /**
  * The big words of the home page, which its box is made of (24 Dec 2026): `ask` is what stands in the line to write in, as
@@ -1379,7 +1380,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
     ahead: ahead.join('\n'),
     title: escapeHtml(title),
     shared: escapeHtml(shared ?? title),
-    description: escapeHtml(description ?? (facts.description && fill(facts.description, costs)) ?? `Pixel Reel turns anything wordy into a short cartoon, read to you in a warm voice. ${costs.freehome} anyone who would rather watch than read.`),
+    description: escapeHtml(description ?? (facts.description && fill(facts.description, { ...said, ...costs })) ?? `Pixel Reel turns anything wordy into a short cartoon, read to you in a warm voice. ${costs.freehome} anyone who would rather watch than read.`),
     image: escapeHtml(image ?? `${baseUrl}/site/art/${facts.image ?? 'share.png'}`),
     imagealt: escapeHtml(imagealt ?? facts.imagealt ?? 'Pixel Reel. Ask anything. Watch the answer. A pixel-art film reel with a smiling face stands under a night sky.'),
     ogtype: video ? 'video.other' : 'website',

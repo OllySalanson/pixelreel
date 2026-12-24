@@ -898,7 +898,7 @@ describe('making a reel starts on the home page', () => {
     assert.match(notes, /more = on \? moreAbout\(readMine\(mineStorage\(\)\)\) : null;\n\s+moreTick\.checked = Boolean\(more\);\n\s+\}/);
     // the box still takes a whole letter, ticked or not: one too long for a question about the reel (which the service
     // would turn away with "A note can be 600 letters at most") is a reel of its own, never cut short
-    assert.match(notes, /const follows = more && notes\.every\(\(note\) => note\.length <= NOTE_MAX\) \? more : null;/);
+    assert.match(notes, /const follows = more && notes\.every\(noteFits\) \? more : null;/);
     assert.doesNotMatch(notes, /box\.maxLength = more/);
     assert.match(notes, /for \(const one of tries\) one\.addEventListener\('click', \(\) => \{ if \(more\) chooseMore\(false\); \}\);/, 'a thing to try is a reel of its own');
     const css = readFileSync(root('site/css/site.css'), 'utf8');
