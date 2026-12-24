@@ -2,7 +2,8 @@
 // on this device (mine.js) and the one with the account are made the same as a page opens, and when a reel is made, named or
 // taken off. door.js brings this in only for somebody signed in: with no account, the list never leaves the device.
 // The top half touches no page: the service puts two lists together by the same rule.
-import { deviceStorage, MINE_KEPT, MINE_LEARNT, MINE_TOGETHER, MINE_WITH, readMine, readWith, tidyGone, tidyMine, trimMine, writeMine, WRITING_TITLE } from './mine.js';
+import { MINE_KEPT, MINE_LEARNT, MINE_TOGETHER, MINE_WITH, readMine, readWith, tidyGone, tidyMine, trimMine, writeMine, WRITING_TITLE } from './mine.js';
+import { deviceStorage } from './stored.js';
 
 /** The most reels somebody made that are kept with their account, the newest: the rest stay on the device they were made on. */
 export const MOST_MADE = 1000;

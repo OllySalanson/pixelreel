@@ -8,6 +8,7 @@
 import { nearerHome } from './nearer.js';
 import { currentPlace, PLACE } from './place.js';
 import { hush } from './player.js';
+import { deviceStorage } from './stored.js';
 
 /** Where the choice is kept, in the browser's own storage. */
 export const VOICE = 'pixelreel-voice';
@@ -92,7 +93,7 @@ export function startVoice() {
   };
   const toMine = () => { if (accents.length) open(accents.find((accent) => 'mine' in accent.dataset) ?? accents[0]); };
   const look = () => {
-    const kept = readNarrator(localStorage);
+    const kept = readNarrator(deviceStorage());
     unchosen = nearerHome(currentPlace(), offered) ?? usual;
     // a narrator chosen before who is no longer offered is let go
     chosen = offered.includes(kept) ? kept : null;
@@ -103,7 +104,7 @@ export function startVoice() {
   group.addEventListener('change', (e) => {
     if (!picks.includes(e.target)) return;
     chosen = e.target.value;
-    keepNarrator(localStorage, chosen);
+    keepNarrator(deviceStorage(), chosen);
     say();
     dispatchEvent(new Event('voice'));   // the make-one box writes its words for Claude again
   });

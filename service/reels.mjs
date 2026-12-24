@@ -534,6 +534,9 @@ export class Reels {
     this.made = new Set();    // the reels begun since this service started, which resume() leaves alone
     this.landing = new Set(); // those written, whose scenes are being saved here this moment: too late to hand on (handOn())
     this.handed = new Set();  // those handed on, as this copy stops, to the one that takes over: nothing is done to them here any more
+    this.passOn = null;       // asks the copy that takes over to pick up a reel, once this one is stopped: stop()
+    this.passing = new Set(); // each such asking under way
+    this.left = new Set();    // the reels it was asked for while a job of theirs was in hand here: nothing more is kept of them from here
     this.marked = new Map();  // the reels whose mark in MAKING is put, or being put, by this copy: as it is put (mark())
     this.waking = null;       // ends the wait before what a copy before left is picked up: wake()
     // the visitors' reels begun here and still being written, with who is to read each: each will want a voice, so they count
@@ -1672,14 +1675,29 @@ export class Reels {
       // one the service was making for itself: whatever was waiting to keep it has gone with the restart, and will make it again
       if (status.quiet) { await this.remove(id); continue; }
       if (status.state === 'writing') { await this.fail(id, RESTARTED_SAYS); failed++; continue; }
-      await this.mark(id);   // marked, if the copy before did not, so that a stop before it is done leaves it for the next
-      if (status.state === 'queued' || status.state === 'recording') this.enqueue(this.voiceJob(status));
-      else this.enqueue({ id, kind: 'video', ...(status.videoAsked ? { asked: true } : {}) });
-      this.made.add(id);   // this copy's now: looked at again, it is left alone, as it is being made here
+      await this.goOnWith(status);
       queued++;
     }
     if (every) await this.store.put(MAKING_SINCE, JSON.stringify({ since: new Date(this.now()).toISOString() }));
     return { queued, failed };
+  }
+
+  /** Records, or films, the reel of `status`, whose words are kept, from here on. */
+  async goOnWith(status) {
+    const { id } = status;
+    this.made.add(id);   // this copy's now: looked at again, it is left alone, as it is being made here
+    await this.mark(id);   // marked, if the copy before did not, so that a stop before it is done leaves it for the next
+    if (status.state === 'queued' || status.state === 'recording') this.enqueue(this.voiceJob(status));
+    else this.enqueue({ id, kind: 'video', ...(status.videoAsked ? { asked: true } : {}) });
+  }
+
+  /** Goes on with reel `id`, which a copy that has been replaced leaves to this one (stop()): false where there is nothing of it to do, or it is in hand here. */
+  async pickUp(id) {
+    const status = await this.status(id);
+    if (!unfinished(status) || status.state === 'writing' || [...this.queue, ...this.active].some((job) => job.id === id)) return false;
+    if (status.quiet) { await this.remove(id); return false; }   // as resume() does: whatever waited to keep it is in the other copy
+    await this.goOnWith(status);
+    return true;
   }
 
   /** Puts reel `id`'s mark in MAKING, unless this copy has (or is putting it): resolves once it is there. */
@@ -1700,13 +1718,46 @@ export class Reels {
     await this.store.remove(`${MAKING}/${id}`);
   }
 
-  /** Starts no more jobs: resolves once those in hand are done. resume() picks up the rest on the next start. */
-  async stop() {
+  /**
+   * Starts no more jobs: resolves once those in hand are done. resume() picks up the rest on the next start; or, with `passOn` (id),
+   * the copy that takes over is asked to at once (pickUp()), for each job waiting and each there would be from now on.
+   */
+  async stop(passOn = null) {
     this.stopped = true;
+    this.passOn ??= passOn;
     this.waking?.();
-    for (const job of this.queue) job.end();
+    const waiting = this.queue;
     this.queue = [];
+    for (const job of waiting) { this.pass(job); job.end(); }
     await Promise.all([...this.active].map((job) => job.over));
+  }
+
+  /** Starts jobs again, after stop(). */
+  goOn() {
+    this.stopped = false;
+    this.passOn = null;
+    this.next();
+  }
+
+  /** Leaves `job` to the copy that takes over, where there is one to ask (stop()). */
+  pass(job) {
+    if (!this.passOn) return;
+    const asked = this.during('a reel left to the next copy', Promise.resolve(this.passOn(job.id)).catch((err) => this.log(`${job.id} could not be left to the next copy: ${err.stack ?? err}`)).then(() => { this.passing.delete(asked); }));
+    this.passing.add(asked);
+  }
+
+  /** Leaves the jobs in hand too, part done: nothing more of them is kept from here, so the copy that takes them over does each from the start. */
+  async letGo() {
+    await Promise.all([...this.active].filter((job) => !this.left.has(job.id)).map(async (job) => {
+      this.left.add(job.id);
+      await this.turns.get(job.id);
+      this.pass(job);
+    }));
+  }
+
+  /** Resolves once whatever was to be left to the next copy has been, or could not be. */
+  async passed() {
+    while (this.passing.size) await Promise.all(this.passing);
   }
 
   /** Resolves once every queued job is done. */
@@ -1733,7 +1784,7 @@ export class Reels {
    * nothing of a deleted reel comes back, half there and failed.
    */
   async put(id, name, bytes) {
-    if (this.removed.has(id)) return;
+    if (this.removed.has(id) || this.left.has(id)) return;
     await this.store.put(`reels/${id}/${name}`, bytes);
     if (this.removed.has(id)) await this.store.remove(`reels/${id}`);
   }
@@ -1745,7 +1796,7 @@ export class Reels {
    */
   update(id, changes) {
     const turn = (this.turns.get(id) ?? Promise.resolve()).then(async () => {
-      if (this.removed.has(id)) return null;
+      if (this.removed.has(id) || this.left.has(id)) return null;
       const bytes = await this.store.get(`reels/${id}/status.json`);
       if (!bytes) return null;
       const status = { ...JSON.parse(bytes), ...changes };
@@ -1878,7 +1929,8 @@ export class Reels {
    */
   enqueue(job) {
     // one waiting or in hand already is never done twice at once
-    if (this.stopped || [...this.queue, ...this.active].some((j) => j.id === job.id && j.kind === job.kind)) return;
+    if (this.stopped) { this.pass(job); return; }
+    if ([...this.queue, ...this.active].some((j) => j.id === job.id && j.kind === job.kind)) return;
     const rank = (j) => (j.kind === 'voice' ? (j.quiet ? 3 : j.first ? 0 : 1) : j.asked ? 2 : 4);
     job.lined ??= this.now();
     job.over ??= new Promise((ok) => { job.end = ok; });   // once it is done, or will not be

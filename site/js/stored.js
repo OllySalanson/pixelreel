@@ -1,0 +1,10 @@
+// What the browser keeps for the site, on the device or in the tab, or null where it will keep nothing. Somebody may have set it to
+// refuse every cookie (Chrome calls it all site data), and there even naming localStorage throws: one unguarded name, read as the
+// page woke, left Play, Make it and Sign in dead on every page (24 Dec 2026). So no other script names either outside a try.
+const reach = (which) => { try { return globalThis[which] ?? null; } catch { return null; } };
+
+/** The device's own storage, or null. */
+export const deviceStorage = () => reach('localStorage');
+
+/** This tab's, gone as it is closed, or null. */
+export const tabStorage = () => reach('sessionStorage');

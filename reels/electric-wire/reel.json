@@ -1,0 +1,361 @@
+{
+  "format": "pixelreel/1",
+  "title": "What moves in an electric wire?",
+  "transition": "dissolve",
+  "drawings": {
+    "lamp-off": {
+      "rows": [
+        ".....kkkkkk.....",
+        "...kkqqqqqqkk...",
+        "..kqqqwwqqqqqk..",
+        "..kqqwwqqqqqqk..",
+        ".kqqwqqqqqqqqqk.",
+        ".kqqqqqqqqqqqqk.",
+        ".kqqqqqqqqqqqqk.",
+        "..kqqqqqqqqqqk..",
+        "..kqqqqqqqqqqk..",
+        "...kqqqqqqqqk...",
+        "....kqqqqqqk....",
+        "....keeeeeek....",
+        "....kkkkkkkk....",
+        "....keeeeeek....",
+        ".....kkkkkk.....",
+        "................"
+      ],
+      "colours": {
+        "q": "#7d8794"
+      }
+    },
+    "speck": {
+      "rows": [
+        "....kkkk....",
+        "..kkbbbbkk..",
+        ".kbwbbbbbbk.",
+        ".kwbbbbbbbk.",
+        "kbbbbbbbbbbk",
+        "kbbwwwwwwbBk",
+        "kbbwwwwwwbBk",
+        "kbbbbbbbbbBk",
+        ".kbbbbbbbBk.",
+        ".kbbbbbbBBk.",
+        "..kkBBBBkk..",
+        "....kkkk...."
+      ]
+    },
+    "light-switch": {
+      "rows": [
+        ".kkkkkkkkkkkk.",
+        "kwwwwwwwwwwwwk",
+        "kwwwwwwwwwwwwk",
+        "kwwwwkkkkwwwwk",
+        "kwwwwkwwkwwwwk",
+        "kwwwwkcckwwwwk",
+        "kwwwwkcckwwwwk",
+        "kwwwwkeekwwwwk",
+        "kwwwwkeekwwwwk",
+        "kwwwwkeekwwwwk",
+        "kwwwwkkkkwwwwk",
+        "kwwwwwwwwwwwwk",
+        "kwwwwwwwwwwwwk",
+        ".kkkkkkkkkkkk."
+      ]
+    },
+    "snail": {
+      "rows": [
+        ".k.k.......kkkk.....",
+        ".k.k.....kkooookk...",
+        ".k.k....kooooooook..",
+        ".k.k...koooNNNNoook.",
+        ".kkk...kooNooooNook.",
+        "ksksk..kooNoNNoNook.",
+        "ksssk..kooNoNooNook.",
+        "kssssk.koooooNNoook.",
+        ".kssssskkooooooook..",
+        ".kssssssskkooookkkk.",
+        ".kssssssssskkkkssssk",
+        "..ksssssssssssssssk.",
+        "...kkkkkkkkkkkkkkk.."
+      ]
+    },
+    "cable": {
+      "rows": [
+        ".....kkkkkkkk...........",
+        "...kkbbbbbbbbkk.........",
+        "..kbbkkkkkkkkbbk........",
+        ".kbkkbbbbbbbbkkbk.......",
+        ".kbkbkkkkkkkkbkbk.......",
+        "kbkbk........kbkbk......",
+        "kbkbk........kbkbk......",
+        "kbkbk........kbkbk......",
+        "kbkbk........kbkbk......",
+        ".kbkbkkkkkkkkbkbkkkkk...",
+        ".kbkkbbbbbbbbkkbkkeekkkk",
+        "..kbbkkkkkkkkbbbbbeek...",
+        "...kkbbbbbbbbkkkkkeekkkk",
+        ".....kkkkkkkk....kkkk..."
+      ]
+    },
+    "bucket": {
+      "rows": [
+        "....kkkkkkkk....",
+        "..kk........kk..",
+        ".k............k.",
+        "kkkkkkkkkkkkkkkk",
+        "keeeeeeeeeeeeeek",
+        "kkkkkkkkkkkkkkkk",
+        ".keeweeeeeeeehk.",
+        ".keeweeeeeeeehk.",
+        ".keeweeeeeeeehk.",
+        "..keeweeeeeehk..",
+        "..keeeeeeeeehk..",
+        "..keeeeeeeeehk..",
+        "...keeeeeeehk...",
+        "...keeeeeeehk...",
+        "...kkkkkkkkkk..."
+      ],
+      "colours": {
+        "h": "#7d8fa3"
+      }
+    }
+  },
+  "scenes": [
+    {
+      "title": "In your wires",
+      "caption": "None of the electrons came from the power station.",
+      "say": "What flows in your wires is slower than a snail. And none of it came from the power station.",
+      "picture": {
+        "type": "title",
+        "text": "SLOWER THAN A SNAIL",
+        "sub": "what really moves in an electric wire"
+      }
+    },
+    {
+      "title": "Slower than a snail",
+      "caption": "The ones at the switch never reach the lamp.",
+      "say": "A wire is packed with tiny specks called electrons. Switch on, and they hardly move along. The ones at the switch never even reach the lamp.",
+      "picture": {
+        "type": "stage",
+        "place": "home",
+        "things": [
+          {
+            "id": "sw",
+            "is": "light-switch",
+            "spot": "far-left",
+            "label": "Switch"
+          },
+          {
+            "id": "l",
+            "is": "lamp-off",
+            "spot": "far-right",
+            "label": "Lamp"
+          },
+          {
+            "id": "e",
+            "is": "speck",
+            "spot": "left",
+            "label": "Electron"
+          },
+          {
+            "id": "s",
+            "is": "snail",
+            "spot": "middle"
+          }
+        ],
+        "moves": [
+          {
+            "do": "join",
+            "from": "sw",
+            "to": "l",
+            "what": "cable",
+            "at": 2.1
+          },
+          {
+            "do": "walk",
+            "who": "s",
+            "to": "right",
+            "cue": "they hardly move along",
+            "at": 3.6
+          },
+          {
+            "do": "mark",
+            "on": "e",
+            "with": "cross",
+            "cue": "never even reach",
+            "at": 5.8
+          }
+        ]
+      }
+    },
+    {
+      "title": "Full of marbles",
+      "caption": "Push one in here, and one pops out there.",
+      "say": "So how is the light instant? Picture a pipe already full of marbles. Push one in here, and almost at once one pops out at the far end.",
+      "picture": {
+        "type": "stage",
+        "place": "park",
+        "things": [
+          {
+            "id": "g",
+            "is": "girl",
+            "spot": "far-left"
+          },
+          {
+            "id": "b",
+            "is": "bucket",
+            "spot": "far-right"
+          }
+        ],
+        "moves": [
+          {
+            "do": "push",
+            "from": "g",
+            "to": "b",
+            "cue": "Push one in",
+            "at": 4
+          }
+        ]
+      }
+    },
+    {
+      "title": "Watch the gold one",
+      "caption": "The marbles hardly move. The push goes all the way.",
+      "say": "Watch the gold one. It only shuffles along. But the push goes all the way, every time.",
+      "picture": {
+        "type": "stage",
+        "place": "park",
+        "things": [
+          {
+            "id": "g",
+            "is": "girl",
+            "spot": "far-left"
+          },
+          {
+            "id": "b",
+            "is": "bucket",
+            "spot": "far-right"
+          }
+        ],
+        "moves": [
+          {
+            "do": "push",
+            "from": "g",
+            "to": "b",
+            "again": true,
+            "at": 2.4
+          }
+        ]
+      }
+    },
+    {
+      "title": "A wire is the same",
+      "caption": "The push gets there in under a millionth of a second.",
+      "say": "Your wire is that pipe, already full. Flick the switch, and the push reaches the lamp in less than a millionth of a second.",
+      "picture": {
+        "type": "stage",
+        "place": "home",
+        "things": [
+          {
+            "id": "sw",
+            "is": "light-switch",
+            "spot": "far-left",
+            "label": "Switch"
+          },
+          {
+            "id": "l",
+            "is": "lamp-off",
+            "spot": "far-right",
+            "label": "Lamp"
+          }
+        ],
+        "moves": [
+          {
+            "do": "push",
+            "from": "sw",
+            "to": "l",
+            "cue": "the push",
+            "at": 3.2
+          },
+          {
+            "do": "change",
+            "who": "l",
+            "what": "lightbulb",
+            "cue": "the lamp",
+            "at": 3.9
+          },
+          {
+            "do": "glow",
+            "on": "l",
+            "cue": "less than",
+            "at": 4.2
+          }
+        ]
+      }
+    },
+    {
+      "title": "Why it glows",
+      "caption": "Squeezed through a thin wire, they make it glow.",
+      "say": "So what does a push get you? The wire in your toaster is very thin. Squeeze the electrons through, and they bump into it, over and over, until it glows.",
+      "picture": {
+        "type": "squeeze",
+        "label": "A thin wire in your toaster",
+        "hot": true,
+        "start": 1.8,
+        "every": 2.03
+      }
+    },
+    {
+      "title": "Who does the pushing?",
+      "caption": "The power station pushes them, to and fro.",
+      "say": "So what does the power station do? The pushing. It pushes them forward, then back, fifty times a second. They end up getting nowhere. But rub your hands to and fro, and they still get hot. That's your toast.",
+      "picture": {
+        "type": "squeeze",
+        "label": "Forward and back",
+        "hot": true,
+        "back": true,
+        "start": 0,
+        "every": 2.6
+      }
+    },
+    {
+      "title": "What you pay for",
+      "caption": "You pay for the work, not for electrons.",
+      "say": "So your bill was never for electrons. They were in the wires all along. What you pay for is the power station's work, pushing them.",
+      "picture": {
+        "type": "stage",
+        "place": "home",
+        "things": [
+          {
+            "id": "w",
+            "is": "woman",
+            "spot": "left"
+          },
+          {
+            "id": "b",
+            "is": "bill",
+            "spot": "middle",
+            "label": "Your bill"
+          },
+          {
+            "id": "l",
+            "is": "lightbulb",
+            "spot": "right"
+          }
+        ],
+        "moves": [
+          {
+            "do": "glow",
+            "on": "l",
+            "at": 2.3
+          },
+          {
+            "do": "say",
+            "who": "w",
+            "text": "For the pushing!",
+            "cue": "What you pay",
+            "at": 4
+          }
+        ]
+      }
+    }
+  ]
+}
