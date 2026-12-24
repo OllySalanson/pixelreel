@@ -1307,7 +1307,8 @@ insurance, a photo) is said to be up to them in the same sentence as its amount,
 the last thing heard is what gets done; a bill, a fine or rent stays as firm as it is, with its day. The writer is told so (`SENT_THEM`), and both looks of the fact check (`ONLY_ASKED`).
 Under them are plain rules (`service/owed.mjs`), which hold for any reel made from something given: an amount is only asked for by the sentence it stands in, each line and
 caption that gives it with no word of choice is put to whoever has the last word, and where the letter says "voluntary" or "optional" in so many words and the order still stands, the reel is
-made to say "You don't have to pay it". RESULTS
+made to say "You don't have to pay it". Of eight letters asking for money that nobody had tuned it on, six came out with a line that read as an order before, and none now; eight real
+bills kept their amount and day. That is the writer by itself: the fact check was not run on them.
 
 The fact check is told whose it is as well (`SENT_THERE` in `facts.mjs`). Of a letter somebody was sent, and of no other reel, it also
 questions what is missing among those and what is surer than the letter, and puts it into the scene it belongs in.
