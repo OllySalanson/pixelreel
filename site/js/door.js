@@ -5,7 +5,7 @@
 // sign in with, or a link sent by email with a number to type. Signed in, what is theirs is on a page of its own (/you, you.js).
 // The words here are the service's too.
 
-import { countJoined } from './count.js';
+import { countJoined, mention } from './count.js';
 import { backWhen, zoneHere } from './given.js';
 import { forgetReel } from './kept.js';
 import { startPerson } from './menu.js';
@@ -93,6 +93,7 @@ export const REELS_LEFT = 'pixelreel-left';
 export const LAST = 'pixelreel-last';
 export function keepLast(told, storage = globalThis.localStorage) {
   if (!('last' in told)) return;
+  if (told.last) mention('last_free');
   try { if (told.last) storage.setItem(LAST, String(told.last)); else storage.removeItem(LAST); } catch { /* not asked, until they press Make it */ }
 }
 
@@ -527,6 +528,7 @@ export function startDoor() {
   const showLeft = (now) => {
     const here = now.signedIn ? leftHere(now) : null;
     markLeft(root, here);
+    if (here?.none && !here.paid) mention('last_free');
     for (const [name, words] of Object.entries(here?.says ?? LEFT_UNSAID)) for (const el of document.querySelectorAll(`[data-${name}]`)) el.textContent = words;
     try { if (here) localStorage.setItem(REELS_LEFT, JSON.stringify(here)); else localStorage.removeItem(REELS_LEFT); } catch { /* shown on this page all the same */ }
   };

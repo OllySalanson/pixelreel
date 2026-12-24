@@ -1,6 +1,6 @@
 // The site's own count of people, for its owner's page (service/numbers.mjs, /owner): how many came, pressed Make it, and watched what
-// they made; and whether a reel somebody sends brings anybody: how many are sent, who opens one, and what those who were never here
-// before do then. On only where the service has an owner to tell (<html data-came>). A device keeps the last day it did each thing, and tells
+// they made; whether a reel somebody sends brings anybody: how many are sent, who opens one, and what those who were never here
+// before do then; how far people get in the shop; and what they do once their free reels are used up. On only where the service has an owner to tell (<html data-came>). A device keeps the last day it did each thing, and tells
 // the service only how many days ago that was, so nobody is counted twice and nothing says who anybody is. Nobody who asks not to be
 // tracked is counted, nor who chose Off in Easier reading (count.js), nor a browser a program works, nor the owner's own.
 //
@@ -18,7 +18,7 @@ import { mineStorage, readMine } from './mine.js';
 import { currentPlace } from './place.js';
 
 /**
- * Where a device keeps the last day it did each thing: { opened, came, pressed, watched, guest, made }, each a day; `first`, where whoever
+ * Where a device keeps the last day it did each thing, by its name (STEPS and ONCE, service/numbers.mjs), such as { opened, came, pressed }; `first`, where whoever
  * has it first came from: { from, sent }, `sent` where that was a reel somebody sent them; `sent`, the reels sent from it, by their ids; and
  * `links`, the names of the links they came by, the last of them last.
  */
@@ -113,11 +113,12 @@ export function startCame({ storage = mineStorage(), now = () => Date.now(), lin
     const kept = read(storage), sent = Array.isArray(kept.sent) ? kept.sent : [];
     if (reel && !sent.includes(reel) && !quiet()) say({ ...kept, sent: [...sent, reel].slice(-SENT_MOST) }, { step: 'sent' });
   };
-  /** Somebody whom a reel brought has made one of their own, for the first time. */
-  const madeOne = () => {
+  /** Tells of `step` the first time only, and only of whoever `is(kept)`, by what their device keeps. */
+  const once = (step, is) => {
     const kept = read(storage);
-    if (kept.first?.sent && !kept.made && !quiet()) say({ ...kept, made: dayAt(now()) }, { step: 'made' });
+    if (is(kept) && !kept[step] && !quiet()) say({ ...kept, [step]: dayAt(now()) }, { step });
   };
+  const usedUp = (kept) => Boolean(kept.used);   // their free reels, some time before
 
   // somebody, not a robot: any of these, once
   const signs = ['pointerdown', 'wheel', 'touchstart', 'keydown', 'pointermove'];
@@ -129,6 +130,8 @@ export function startCame({ storage = mineStorage(), now = () => Date.now(), lin
     did('came');
     if (reel && !madeHere(reel)) did('guest');
     if (name) byLink();
+    once('then_back', ({ used }) => used && used !== dayAt(now()));
+    if (location.pathname === '/plans') { did('prices'); once('then_prices', usedUp); }
   };
   const seen = (e) => {
     if (!e.isTrusted) return;
@@ -156,11 +159,15 @@ export function startCame({ storage = mineStorage(), now = () => Date.now(), lin
   onCounted((name, params) => {
     if (name === 'make_step' && params.step === 'make_pressed') { did('came'); did('pressed'); }
     if (name === 'reel_shared' && SENDS.includes(params.method)) sentOne();
-    if (name === 'reel_made') madeOne();
+    if (name === 'reel_made') once('made', ({ first }) => first?.sent);   // whom a reel brought
+    if (name === 'shop') { did('came'); did(params.step); }
+    if (name === 'last_free') did('used');
+    if (name === 'purchase') once('then_paid', usedUp);
     if (name === 'sign_up' && !quiet()) {
       const { first, links } = read(storage), by = { ...first, ...(links?.length ? { link: links.at(-1) } : {}) };
       count('site_step', { step: 'joined' });
       if (Object.keys(by).length) send({ step: 'joined', ...by });
+      once('then_joined', usedUp);
     }
   });
   document.addEventListener('reelend', ({ detail }) => { if (readMine(mineStorage()).some((reel) => reel.id === detail.name && reel.key)) { did('came'); did('watched'); } });

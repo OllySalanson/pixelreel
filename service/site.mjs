@@ -762,12 +762,12 @@ export function quietOf(counting, door) {
   if (!door) return quiet;
   if (counting) {
     const website = quiet.website.replace('- Apart from Google Analytics, it loads nothing', "- Apart from Google Analytics and Cloudflare's robot check, it loads nothing");
-    return { ...quiet, website: website.replace('- Google is never sent', `${joinedSaid(door)}${door.counts ? OWN_COUNT : ''}- Google is never sent`) };
+    return { ...quiet, website: website.replace('- Google is never sent', `${joinedSaid(door)}${door.counts ? ownCount(door) : ''}- Google is never sent`) };
   }
   return {
     quiet: '<p class="foot-small">No trackers. No adverts.</p>',
     quietly: () => `<li>${art('icon', 'computer', 3)}<div class="words"><h3>A quiet website</h3><p>No trackers. No adverts.</p></div></li>`,
-    website: `- It uses no trackers and no adverts. Apart from Cloudflare's robot check, it loads nothing from\n  anywhere else.${door.counts ? `\n${OWN_COUNT.trimEnd()} To stop it, choose Off under Count my\n  visits, in Easier reading.` : ''}`
+    website: `- It uses no trackers and no adverts. Apart from Cloudflare's robot check, it loads nothing from\n  anywhere else.${door.counts ? `\n${ownCount(door).trimEnd()} To stop it, choose Off under Count my\n  visits, in Easier reading.` : ''}`
   };
 }
 
@@ -775,10 +775,11 @@ export function quietOf(counting, door) {
 const joinedSaid = ({ till }) => `- It counts that an account was made${till ? ', or a plan paid for, with its name and price' : ''}. Never whose.\n`;
 
 /** And of the site's own count (site/js/came.js, service/numbers.mjs). */
-const OWN_COUNT = `- It keeps a count of its own too: how many people came, pressed Make it, watched their reel, sent one or
-  opened one they were sent, and which website they came from, such as Google. Your device keeps the last
-  day it did each, which reels it sent, where you first came from, and which link of ours you pressed.
-  Nothing in the count says who you are. In Europe outside the UK, your device keeps nothing for this, and you are not counted.
+const ownCount = ({ till }) => `- It keeps a count of its own too: how many people came, pressed Make it, watched their reel, sent one,
+  opened one they were sent or used their last free one${till ? ', how many looked at the prices and went to pay' : ''}, and
+  which website they came from, such as Google. Your device keeps the last day it did each, which reels it
+  sent, where you first came from, and which link of ours you pressed. Nothing in the count says who you
+  are. In Europe outside the UK, your device keeps nothing for this, and you are not counted.
 `;
 
 /**

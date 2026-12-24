@@ -872,6 +872,11 @@ describe('Firestore, by its web address', () => {
     await kept.create('accounts/abc', { news: '2026-12-18', email: 'jo@example.org', plan: 'free' });
     await kept.create('accounts/def', { email: 'kim@example.org', news: null });
     assert.deepEqual(await kept.having('accounts', 'news', ['email']), [{ id: 'abc', data: { news: '2026-12-18', email: 'jo@example.org' } }], 'as the one in memory does');
+    // or all of each
+    answers.push(Response.json([]));
+    await db.having('accounts', 'news', null);
+    assert.equal('select' in calls.at(-1).body.structuredQuery, false);
+    assert.deepEqual((await kept.having('accounts', 'news', null))[0].data, { news: '2026-12-18', email: 'jo@example.org', plan: 'free' });
   });
 
   it('adds to sums in one write that makes the record if it is not there', async () => {
