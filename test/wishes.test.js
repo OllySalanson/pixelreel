@@ -79,6 +79,12 @@ describe('a wish typed in the box', () => {
     assert.deepEqual(wish('Explain mortgages in French, read by Hugh'), { language: 'french', narrator: 'hugh' }, 'both');
   });
 
+  it('that may be about a language, or for it, is made as it was, and its page says how to have the other', () => {
+    for (const note of ['how do planes fly in french', 'Why is the sky blue in French?', 'How do planes fly (French)']) assert.deepEqual(wish(note), { perhaps: 'french' }, note);
+    for (const note of ['how do you say hello in french', 'how do nouns work in french', 'what are the days of the week in French', 'how do silent letters work in French', 'what is butterfly in French', 'how do i pass my speaking test in french', 'What counts as rude in Japanese'])
+      assert.deepEqual(wish(note), {}, note);
+  });
+
   it('is never looked for in a letter or a link', () => {
     assert.deepEqual(wish('https://example.com/how-to-ask-in-french'), {});
     assert.deepEqual(wish('Dear Sir,\nPlease reply in French.\nYours, the Mairie'), {});

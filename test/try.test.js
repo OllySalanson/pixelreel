@@ -9,7 +9,7 @@ import { LIMITS, Pause, RateLimit, SearchAllowance } from '../service/limits.mjs
 import { REACH_ASK } from '../service/reach.mjs';
 import { EMPTY_FILE_SAYS, LINK_MAX, LOCKED_PDF_SAYS, LONG_PICTURE_SAYS, NOTHING_SAYS, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 import { CHECKED_WORDS, checkedLine, checkedOf, SITE_MOST } from '../site/js/checked.js';
-import { Reels } from '../service/reels.mjs';
+import { Reels, undoneOf } from '../service/reels.mjs';
 import { ReelError } from '../src/reel.js';
 import { createService, problemsInShort } from '../service/server.mjs';
 import { sitePage, whoChoices } from '../service/site.mjs';
@@ -1549,22 +1549,20 @@ describe('make it right here, over HTTP', () => {
   });
 
   // a photo is read and never shown, there is no music, the voices are ours and no reel is over four minutes: asked for any of them, a reel came without and said nothing (24 Dec 2026)
-  it('says so of their own photo, of music, of their own voice and of a reel longer than there are, and of no question about them', async () => {
-    const asks = {
-      photo: ['Put my photo in it', 'A birthday reel for my mum, and please show my picture of her at the start', 'can you put this photo in the video', 'How bees make honey. Include the drawing my son did.', 'use these pictures in the reel', 'add our team photo at the end', 'I want my dogs picture in it'],
-      music: ['Why do cats purr, with music', 'add some happy music', 'Can you put a song behind it?', 'Explain the water cycle and add background music please', 'how volcanoes work with music in the background', 'put music on it'],
-      ownvoice: ['read it in my voice', 'Can I read it myself?', 'use my own voice for it', 'explain fractions in my own voice', 'I want to do the voice myself'],
-      long: ['make me a 10 minute video about the romans', 'The history of Lagos. Make it 15 minutes long.', 'i need a twenty minute reel on photosynthesis', 'a 5 min cartoon about sharks', 'I want it to be half an hour long', 'make a 1 hour video of bees']
+  it('says to whoever made it what they asked for that no reel has, as its writer finds it, and keeps that reel for nobody else', async () => {
+    const made = async (reel, note, theirs = false) => {
+      answers = [reel];
+      const res = await give('application/json', JSON.stringify({ notes: [note] })), { id, key } = await res.clone().json();
+      const status = await outcome(res);
+      assert.equal(status.state, 'ready', 'and it is made, of the rest');
+      return [(await playOf(id, '', theirs ? null : key)).cannot, status.general];
     };
-    for (const [what, notes] of Object.entries(asks)) for (const note of notes) assert.equal(cannotDo({ notes: [note] }), what, note);
-    const about = ['how do I put my photo on a mug', 'What is in this photo?', 'use this photo of my letter and tell me what to pay', 'Explain the picture in my textbook', 'why does music give you goosebumps', 'how to add music to a video in iMovie', 'what makes a good song',
-      'a reel about dancing with music teachers', 'why do I hate my own voice', 'what does it mean when I lose my voice', 'how long is a 10 minute walk in steps', 'why is a two hour film so long', 'make a 2 minute video about bees', 'make me a 3 minute reel about the romans',
-      'I have to give a 10 minute talk on Rome, help', 'Read this letter for me', 'I can not read it myself, what does it say', 'Put this picture in plain words', 'my photo id expired what do i do', 'My lesson is 30 minutes long. What is a fraction?', 'the photo in my passport is wrong', 'Can I include my photo on my CV?'];
-    for (const note of about) assert.equal(cannotDo({ notes: [note] }), null, note);
-    answers = [tea];
-    const res = await give('application/json', JSON.stringify({ notes: ['Tea for my cafe, with music.'] })), { id, key } = await res.clone().json();
-    await outcome(res);
-    assert.equal((await playOf(id, '', key)).cannot, 'music');
+    for (const undone of ['photo', 'music', 'ownvoice', 'long']) assert.equal(undoneOf(undone), undone);
+    for (const undone of ['a unicorn', '', null, undefined, ['music'], { music: true }]) assert.equal(undoneOf(undone), null, JSON.stringify(undone));
+    assert.deepEqual(await made({ ...tea, general: true, undone: 'photo' }, 'Tea for my cafe, with my photo in it.'), ['photo', undefined]);
+    assert.deepEqual(await made({ ...tea, undone: 'music' }, 'Tea, with music.', true), [undefined, undefined], 'said to whoever asked, never to whoever was sent it');
+    assert.deepEqual(await made({ ...tea, general: true, undone: 'a unicorn' }, 'Tea for my cafe.'), [undefined, true]);
+    assert.deepEqual(await made({ ...tea, undone: 'music' }, 'Tea for my cafe. Use my logo. And a song.'), ['logo', undefined], 'one thing is said, the first known');
   });
 
   it("keeps for a reel's end what it taught, in its writer's words, and what it was made from, as the service knows it", async () => {
