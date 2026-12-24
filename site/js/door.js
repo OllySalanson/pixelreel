@@ -835,7 +835,12 @@ export function startDoor() {
       button.disabled = false;
     }
   };
-  digits.addEventListener('input', () => { const number = numberIn(digits.value); if (number !== digits.value) digits.value = number; });
+  digits.addEventListener('input', () => {
+    const number = numberIn(digits.value);
+    if (number !== digits.value) digits.value = number;
+    // all of it in, there is only Sign in to press: on a small phone it was under the number pad, and with the biggest letters further down the panel
+    if (number.length === 6) numberButton.scrollIntoView?.({ block: 'nearest', behavior: 'auto' });
+  });
   numberForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     digitsSays.textContent = '';

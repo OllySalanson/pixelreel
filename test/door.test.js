@@ -1852,9 +1852,15 @@ describe('the website with the front door on', () => {
       assert.equal(reloaded.elements.get('account').open, true, 'the panel is open again');
       assert.equal(reloaded.elements.get('account-number').hidden, false, 'on the number');
       assert.equal(reloaded.says.textContent, 'Sent to jo@example.org');
+      let brought = 0;
+      reloaded.elements.get('account-number button').scrollIntoView = () => { brought += 1; };
+      reloaded.elements.get('account-digits').value = '12345';
+      await reloaded.press('account-digits', 'input');
+      assert.equal(brought, 0);
       reloaded.elements.get('account-digits').value = ' 123 456\n';   // as an email's number is pasted: in a box of six letters it lost its last digit, and was called wrong (fresh eyes 8, 23 Dec 2026)
       await reloaded.press('account-digits', 'input');
       assert.equal(reloaded.elements.get('account-digits').value, '123456');
+      assert.equal(brought, 1, 'all of it in, Sign in is brought from under a small phone\'s number pad');
       await reloaded.press('account-number', 'submit');
       assert.deepEqual(reloaded.bodies.find(([path]) => path === '/account/in')[1], { email: 'jo@example.org', number: '123456' });
       assert.deepEqual([reloaded.fired, reloaded.elements.get('account').open], [[{ signedIn: true, here: true }], false], 'signed in');
