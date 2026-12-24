@@ -1490,6 +1490,9 @@ html[data-short]:not([data-made]) .watch-pair.watch-pair > .mynotes { order: 1; 
    Send it's panel, for the few who would (24 Dec 2026) */
 html:not([data-made]) .watch-in:has(.reel.big-shown) > .watch-foot :is([data-send-it], [data-copy-link]) { --bg: #fffcf2; --lip: #c9c4a3; }
 html:not([data-made]) .watch-foot > .row > button[data-website] { display: none !important; }
+/* nor does whoever made one of their own letter want it there: of 161 readers' judgements, 22 marked it down under a school's or a
+   council's letter. It is in Send it's panel too, for a shop's own words (24 Dec 2026) */
+.watch-in[data-own-paper] > .watch-foot > .row > button[data-website] { display: none !important; }
 .watch-sent { font-weight: 700; color: var(--sky-mark); }
 .watch-sent:empty { display: none; }
 /* what Copy link did keeps its room (send.js): said, it moved Too much to take in? and the small print 35 pixels down
@@ -2461,7 +2464,7 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
 /* ---------------------------------------------------------------- the whole reel on one page */
 /* */
 .steps.storyboard { max-width: none; }
-.sheet-part .head .btn { margin-top: 1.5rem; }
+.sheet-part .head > .row { justify-self: stretch; margin-top: 1.5rem; }   /* the whole width, so that on a phone its keys are as wide as the scenes under them */
 /* the heading is the reel's own title, written by Claude: on a phone at the bigger Easier reading sizes it shrinks with the
    screen, so that a long word in it ("lighthouses") stays whole rather than break in two; ordinary settings are unchanged */
 #sheet-title { font-size: min(clamp(2.1rem, 3.4vw + 1rem, 3.75rem), 10vw); }
@@ -2514,6 +2517,7 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
 /* The page a reel is watched on prints only the reel on one page: three scenes across. */
 @media print {
   .page-reel main > :not(.sheet-part), .page-watch main > :not(.sheet-part), #sheet-print { display: none !important; }
+  .sheet-part .head > .row, #sheet-copied { display: none !important; }
   .sheet-part { padding: 0; }
   .sheet-part .head { margin-bottom: 1.5rem; }
   /* the square beside the reel's name and the words that go with it, not under them: there it took a sixth of the page for

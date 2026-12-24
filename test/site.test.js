@@ -31,7 +31,7 @@ import { heldKeys } from '../src/touch.js';
 import { askAgainIn, beforeKeys, unreached, ASKED_MS, ASKED_TO_PLAY, askedToPlay, askToPlay, CANNOT_PLAY, endAtWord, endOf, HUSHED, keepSound, keepStarts, lengthSaid, lengthWords, LONG_NAME, posterName, readable, READY, READY_SENT, readyWords, ROOM, secondsWords, showOf, SOUND_KEPT, soundKeptOff, steadyReady, STEPS, stepOf, STILL, UNREACHED, waitingFor, waitingWords, wholeSentences } from '../site/js/reels.js';
 import { edgeBetween, rulerBand, rulerTop } from '../site/js/ruler.js';
 import { sayInRow, sendReel, sendWords, sentWords } from '../site/js/send.js';
-import { sheetOf } from '../site/js/sheet.js';
+import { plainWordsOf, sheetOf } from '../site/js/sheet.js';
 import { leadIn, sceneAt, wholeClock } from '../site/js/shots.js';
 import { KEPT_HERE_SAYS } from '../site/js/kept.js';
 import { SPRITES } from '../site/js/sprites.js';
@@ -3017,6 +3017,16 @@ describe('the whole reel on one page', () => {
     assert.deepEqual(page.map(({ n }) => n), [1, 2, 3, 4, 5, 6]);
     assert.deepEqual([page[2].title, page[2].words], ['Read left to right', 'Write down the numbers, left to right.']);
     for (const [i, { at }] of page.entries()) assert.equal(at, show.durations[i] / 1000, 'the end of the scene, when everything in its picture has arrived');
+  });
+
+  it('has every word said in it, for somebody who chose that in Easier reading', () => {
+    const source = readFileSync(root('reels/gas-meter/reel.json'), 'utf8'), manifest = JSON.parse(readFileSync(root('reels/gas-meter/audio/manifest.json'), 'utf8'));
+    const show = showOf('gas-meter', source, manifest, '/reels/gas-meter/audio/'), few = sheetOf(show), all = sheetOf(show, true);
+    assert.deepEqual(all.map(({ words }) => words), show.reel.scenes.map((scene) => scene.say), 'what cannot be heard can be read, and printed');
+    assert.notDeepEqual(all.map(({ words }) => words), few.map(({ words }) => words));
+    // and to take away with nothing but words in it, whatever is chosen in Easier reading
+    assert.equal(plainWordsOf({ reel: { title: 'Tea', scenes: [{ title: 'Boil it', caption: 'Boil it.', say: 'First, boil the kettle.' }, { title: 'Pour', caption: 'Pour it.' }] }, durations: [1000, 1000] }), 'Tea\n\n1. Boil it\nFirst, boil the kettle.\n\n2. Pour\nPour it.\n');
+    assert.deepEqual(sheetOf({ reel: { scenes: [{ title: 'Tea', caption: 'Boil it.' }] }, durations: [1000] }, true)[0].words, 'Boil it.', 'a scene with nothing said keeps its few words');
   });
 
   it('is on the page a reel is watched on, with a button to print it', () => {
