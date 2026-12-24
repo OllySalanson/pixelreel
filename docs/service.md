@@ -3145,13 +3145,22 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
 - **What Google is never told:** a made reel's address (its id is what lets someone watch it:
   `/r/<id>` is sent as `/r/reel`), its title, anything after `?` or `#` in an address (but a
   campaign's `utm_` words), another site's address past its name, and anything anyone wrote
-  or said. Turn **File downloads** off in the stream's Enhanced measurement: it would send the
-  address of a made reel's video.
+  or said.
+- **Nothing counts by itself.** What Google calls Enhanced measurement has its script count what no page here asked for, and it tells
+  more than this site may: where a form leads, which beside a made reel is the reel's own address, the address of a made reel's
+  video as a download, a page's whole address as it changes, and words after `?q=` as a search. Those parts of its script are kept from
+  running, whatever the settings of the Google account say (`GOOGLE_NOT`, `site/js/count.js`; all but how far down a page somebody went), and `npm run live-check`
+  says so where that script has a part nobody here has looked at. Turn them off in the stream's Enhanced measurement as well: form
+  interactions, file downloads, outbound clicks, site search, and page changes based on browser history events.
+- **To see all that Google is told**, `PIXELREEL_FLOW_COUNT=G-TESTSTAND1` has the flow stand's pages count as live's do. Give the page Google's
+  real script, and answer what it sends to Google yourself, so that none of it gets there: `gcs` on each is `G101` where it may count and `G100` where only without a cookie.
 - **Consent mode:** nothing is ever kept for adverts (`ad_storage`, `ad_user_data` and
   `ad_personalization` are denied, Google signals off). Analytics cookies are allowed, except
   in the EEA and Switzerland (`ASK_FIRST`), where the site asks nobody, so Google gets
   cookieless pings only. A browser with Do Not Track or Global Privacy Control is not counted
-  at all, and anyone can switch it off in Easier reading (Count my visits, kept on the device).
+  at all, and anyone can switch it off in Easier reading (Count my visits, kept on the device): nothing more is
+  sent, and Google's cookies are taken off their device. There is no banner, as nobody is asked: every visit from the EEA and Switzerland tells Google no,
+  so a settings page of Google's that says it finds no consent there is to be expected.
 - **The events**, with `page` (which page) on each:
 
 | Event | When | Params |

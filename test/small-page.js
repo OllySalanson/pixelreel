@@ -24,6 +24,7 @@ class Part {
   get id() { return this.attributes.id ?? ''; }
   get href() { return this.attributes.href; }
   set href(to) { this.attributes.href = to; }
+  get className() { return [...this.classes].join(' '); }
   set className(names) { this.classes = new Set(names.split(' ')); }
   get content() { return this; }   // a template's
   get childNodes() { return this.nodes; }
