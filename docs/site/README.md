@@ -9096,3 +9096,25 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | The two sides of a letter, put in one after the other, on a phone and a laptop: before, then now |
 | --- |
 | ![Two pictures each of a phone and a laptop. Before: a chip that says Photo, and under the box, One photo or document for a reel. This one took the place of the first. Now: a chip that says 2 photos, and 2 photos added, read together as pages 1 and 2](log/v442-both-sides.jpg) |
+
+### Version 443
+
+- **The big words are the box.** "Ask anything." now stands in the line to write in, as large as it was over it, and "Watch the answer" is the key. So
+  what somebody types is the page's big words: "Why do cats purr?" Before, the page said it twice, in big words and then in a small box called Make a
+  reel with a pale key, and after five seconds 10 fresh readers in 16 knew what to press. Now it is 15 in 16, and all 16 can say what the page is for
+  and find where to type, where a paper letter goes, what it costs and how to see it work first.
+- **Today's page was in every choice.** Eight fresh readers of eight chose this on a phone, and seven of eight on a laptop. A first go lost on a laptop, five to
+  three: its key hung under the box, as large as a heading, so it looked like a picture and not a key, and nothing said what the page does. So on a computer
+  that is said first, over the box, with "a short cartoon" marked in gold, and the key is in the box's own row. On a phone the box comes first and it is said
+  under the key. Reelie's letter goes under all that on a phone: over the box, all eight said it had lost them.
+- **What is typed steps down as it grows** (`fitIn` in `site/js/notes.js`): as large as the big words, then smaller three times, all in the room they had, so
+  nothing moves; then an ordinary line that grows as before. The things to try keep their room, so the hills no longer jump 165 pixels up the page at the first letter.
+- **What may go in is said in words**, "Type a question, paste a link, or add a photo of a letter", as five fresh readers in six, asked to show it a paper letter, had not been sure.
+  On a phone the paperclip is a camera. The voice key says "Read by Imogen" beside the other two, where a name alone made people ask who that was.
+- **Where it cannot be so it is as it was**: somebody signed in, a browser with no scripts, one too old for nested styles, and a page where no reels are
+  made. For a screen reader the line is called "Ask anything" and the page keeps its name.
+- The reel on How it works says "press the gold button", as the key's words are not the same for somebody signed in.
+
+| The first screen on a laptop and a phone: before, now, and once something is typed |
+| --- |
+| ![Three rows of a laptop beside a phone. Before: Ask anything, Watch the answer in big words, then a cream card called Make a reel with a thin line and a pale Make it. Now: what Pixel Reel does, then a white box with Ask anything in big grey letters, a camera or a paperclip, a microphone, Read by Imogen, and a wide gold key, Watch the answer. Then the same box with Why do cats purr? in its place, large and dark](log/v443-the-words-are-the-box.jpg) |

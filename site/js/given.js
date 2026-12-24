@@ -22,7 +22,7 @@ export const CHAIN_MAX = 8;
  * What the box's line says while nothing is in it: for a first reel (the home page, and beside a
  * reel for whoever was sent it), anything at all; beside a reel for whoever made it, more about it.
  */
-export const BOX_ASKS = { first: 'A link, a question, anything', next: 'A question about it' };
+export const BOX_ASKS = { first: 'A question, a letter, a link', next: 'A question about it' };
 
 /**
  * What the tick-box under the home page's box says, before the name of the reel it would carry on, for a few minutes after a

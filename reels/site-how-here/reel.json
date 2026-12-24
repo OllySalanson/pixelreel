@@ -40,7 +40,7 @@
     {
       "title": "Wait a minute",
       "caption": "An AI writes it. Peter reads it.",
-      "say": "Then press Make it. An AI writes the scenes, and I read them out. It takes about a minute.",
+      "say": "Then press the gold button. An AI writes the scenes, and I read them out. It takes about a minute.",
       "picture": {
         "type": "flow",
         "items": [
