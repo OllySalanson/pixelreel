@@ -34,6 +34,15 @@ describe('which button opens the way in, on the device in hand', () => {
     assert.deepEqual(which({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [FBAN/FBIOS]' }), { phone: 'iphone', way: 'lines', inside: 'yes' });
   });
 
+  it('is Chrome first on Android, from inside Facebook, Instagram or any app that shows a page in itself, and only there', () => {
+    const android = (rest) => which({ userAgent: `Mozilla/5.0 (Linux; Android 16; Pixel 9${rest}` });
+    for (const rest of ['; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/147.0.0.0 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/540.0.0.0;]', ') AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/147.0.0.0 Mobile Safari/537.36 Instagram 400.0.0.0 Android', '; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/147.0.0.0 Mobile Safari/537.36']) assert.deepEqual(android(rest), { phone: 'android', way: 'more', inside: 'yes' }, rest);
+    assert.deepEqual(android(') AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Mobile Safari/537.36'), { phone: 'android', way: 'more' });
+    const css = read('site/css/pocket.css');
+    assert.match(css, /html\[data-way="more"\]\[data-inside\] :is\(\.pocket-android, \.in-safari, \.tap-more, /, 'the big button, which can do nothing there, is not shown');
+    assert.match(read('site/pages/app.html'), /<b class="in-safari">Safari<\/b><b class="in-chrome">Chrome<\/b> first/);
+  });
+
   it('tells the devices apart as the rest of the site does', () => {
     for (const navigator of [apple('27.0'), apple('18.6'), {}, { userAgent: 'Mozilla/5.0 (Linux; Android 16; Pixel 9) AppleWebKit/537.36 Chrome/147.0.0.0 Mobile Safari/537.36' }, { userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/147.0.0.0 Safari/537.36', platform: 'Win32' },
       ...[0, 5].map((maxTouchPoints) => ({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/27.0 Safari/605.1.15', platform: 'MacIntel', maxTouchPoints }))]) {
@@ -49,14 +58,14 @@ describe('which button opens the way in, on the device in hand', () => {
 
 describe('the presses', () => {
   const shown = (way) => [...css.matchAll(/([^{}]+)\{ display: grid; \}/g)].flatMap(([, rule]) => rule.split(',\n').flatMap((part) => part.split(/, (?=html)/)))
-    .filter((one) => one.includes(`[data-way="${way}"]`)).flatMap((one) => [...one.matchAll(/\.(tap-[a-z]+)/g)].map(([, name]) => name));
+    .filter((one) => one.includes(`[data-way="${way}"]`) && !one.includes('[data-inside]')).flatMap((one) => [...one.matchAll(/\.(tap-[a-z]+)/g)].map(([, name]) => name));
 
   it('are shown on each phone as that phone has them, each with its button', () => {
     assert.deepEqual(['lines', 'dots', 'square', 'more'].map((way) => shown(way).sort()), [
       ['tap-add', 'tap-home', 'tap-lines', 'tap-share'], ['tap-add', 'tap-dots', 'tap-home', 'tap-share'], ['tap-add', 'tap-home', 'tap-share'], ['tap-install', 'tap-more', 'tap-shortcut']
     ]);
     for (const [, name, inside] of page.matchAll(/<li class="(tap-[a-z]+)"><span class="tap-key[^>]*>(<svg|[A-Z][a-z]+)/g)) assert.ok(inside, name);
-    assert.match(css, /html:not\(\[data-phone="iphone"\], \[data-by-hand\]\) :is\(\.taps, \.taps \+ \.pocket-try\) \{ display: none; \}/, 'an Android phone has one button, and these only where its browser makes no offer');
+    assert.match(css, /html:not\(\[data-phone="iphone"\], \[data-by-hand\], \[data-inside\]\) :is\(\.taps, \.taps \+ \.pocket-try\) \{ display: none; \}/, 'an Android phone has one button, and these only where its browser makes no offer');
   });
 
   it('can be tried on the drawn phone, which says each, with something there to press', () => {
