@@ -245,7 +245,8 @@ const underWords = (quiet, x, y) => amongWords(quiet, x, y + ROOM, 60) || amongW
  * page's colour, `still` holds it calm, and `met` is how many seconds ago its foot first
  * came into view (null: not yet). `pointer` is where the pointer is, in the scene's pixels;
  * `poked` how many seconds ago Reelie was last pressed, and `pokes` how many times so far.
- * `nobody` that the page says who to ring, and nobody is to be on it; `fold` how far down it the window ends, with the page at its top. A scene with Reelie in it gives back where: { reelie: [x, y, w, h] }.
+ * `nobody` that the page says who to ring, and nobody is to be on it; `fold` how far down it the window ends, with the page at its top, and
+ * `letter` where the letter is (letter.js), under the questions on a tablet: nobody stands behind it. A scene with Reelie in it gives back where: { reelie: [x, y, w, h] }.
  */
 /**
  * How far round the words a scene is kept plain, in its own pixels: scenery.js makes each
@@ -271,7 +272,7 @@ export const SCENES = {
 
   // the top of the home page: a morning, the page itself the nearest hill; on Dark paper (`day` false) night, with dawn
   // on its way
-  hero(px, w, h, t, { quiet = [], words: said = quiet, paper = PAPER, still = false, met = null, pointer = null, poked = null, pokes = 0, day = false, stands = null, nobody = false, fold = null } = {}) {
+  hero(px, w, h, t, { quiet = [], words: said = quiet, paper = PAPER, still = false, met = null, pointer = null, poked = null, pokes = 0, day = false, stands = null, nobody = false, fold = null, letter = [] } = {}) {
     // the sky is plain behind the words (and round the player), and glows (or, on a morning, pales) only below the
     // words, low down behind the hills
     const horizon = h - 32, words = Math.max(0, ...said.map(([, y, , qh]) => y + qh));
@@ -298,7 +299,7 @@ export const SCENES = {
     // a bubble beside it), its chimney on the screen
     // (`stands`: where Reelie is to be instead, in a picture where it says nothing: scripts/site-art.mjs)
     const usual = Math.round(Math.min(w - 40, clearOfCorner(w, 0.06))), at = stands ?? usual, widest = Math.max(...SAYINGS.map((one) => px.textW(one, 12))) + 10;
-    const front = ridge(w, h - 2, 12, 6), usualTop = front[at + 13] - 27, foot = Math.max(0, ...quiet.filter(([x, , qw]) => x + ROOM < at + REELIE.w && x + qw - ROOM > at).map(([, y, , qh]) => y + qh - ROOM));
+    const front = ridge(w, h - 2, 12, 6), usualTop = front[at + 13] - 27, under = [...quiet, ...letter], foot = Math.max(0, ...under.filter(([x, , qw]) => x + ROOM < at + REELIE.w && x + qw - ROOM > at).map(([, y, , qh]) => y + qh - ROOM));
     const top = w < 240 ? usualTop : wholeAt(usualTop, { fold, foot, h }), raised = Math.max(0, usualTop - top);
     // on a knoll there is no room over its head, so what it says is beside it, and the cottage is past that
     const home = Math.min(w - 13, Math.max(Math.round(w * 0.36), stands === null ? usual + widest + 2 + (raised ? REELIE.w + 2 : 0) : 0));
@@ -316,7 +317,7 @@ export const SCENES = {
     // never when pictures are held still (the bubble has a ground of its own, so it may
     // stand in the room round the words, but not on them)
     const pressed = poked !== null && poked < SAY_S, hello = met !== null && met > HELLO[0] && met < HELLO[1];
-    if (!still && (pressed || hello)) says(px, pressed ? SAYINGS[pokes % SAYINGS.length] : SAYINGS[0], at, top - hop, quiet);
+    if (!still && (pressed || hello)) says(px, pressed ? SAYINGS[pokes % SAYINGS.length] : SAYINGS[0], at, top - hop, under);
     return { reelie: [at, top, REELIE.w, REELIE.h] };
   },
 

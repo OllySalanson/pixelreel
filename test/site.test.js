@@ -357,11 +357,11 @@ describe('the site\'s own pictures', () => {
     const here = drawn({});
     assert.ok(here.given.reelie && here.said, 'on the hill, and saying hello');
     const scenery = readFileSync(new URL('../site/js/scenery.js', import.meta.url), 'utf8');
-    assert.doesNotMatch(scenery, /munch|atTheLetter|away/, 'whatever else is on the page');
+    assert.doesNotMatch(scenery, /atTheLetter|away:/, 'whatever else is on the page');
     // nor on the hills or asleep at the foot, while the page says who to ring
     assert.deepEqual(drawn({ nobody: true }), { given: {}, said: 0 });
     for (const [nobody, there] of [[false, true], [true, false]]) assert.equal(Boolean(SCENES.footer(createKit(fakeContext()), 360, 120, 30, { poked: 0.2, nobody })?.reelie), there);
-    assert.match(scenery, /nobody: rings\(\), fold: \(innerHeight - box\.top - scrollY\) \/ UNIT \}/);
+    assert.match(scenery, /nobody: rings\(\), letter: quietZones\(scene, box, '#munch'\), fold: \(innerHeight - box\.top - scrollY\) \/ UNIT \}/);
     assert.match(scenery, /new MutationObserver\(again\)\.observe\(document\.documentElement, \{ attributeFilter: \['data-ring'\] \}\);/, 'at once, pictures kept still or not');
   });
 
@@ -382,6 +382,11 @@ describe('the site\'s own pictures', () => {
         for (const box of bubbles) { const house = cottage(g); assert.ok(box.y >= foot || box.x > x + wide, `${w}, ${fold}: what it says is clear of the questions`); if (house) assert.ok(box.x + box.w <= house.x || box.y + box.h <= house.y || box.y >= house.y + house.h, `${w}, ${fold}: and of the cottage`); }
       }
       assert.ok(over > 20, `${w}: whole over it in ${over}`);
+    }
+    // on a tablet, and a small laptop, the letter is a strip under the questions: Reelie stood behind it, its feet out under Dracula's (1024 by 768)
+    for (let fold = 120; fold < 250; fold++) {
+      const { reelie: [, y, , high] } = SCENES.hero(createKit(fakeContext()), 256, 230, 30, { paper: '#faf3e1', fold, letter: [[36 - ROOM_ROUND, 134 - ROOM_ROUND, 120 + ROOM_ROUND * 2, 35 + ROOM_ROUND * 2]] });
+      assert.ok(y >= 134 + 35 + 2 && (y + high <= fold || y >= fold), `${fold}: Reelie from ${y}, under the letter`);
     }
     const phone = (fold) => SCENES.hero(createKit(fakeContext()), 98, 241, 30, { paper: '#faf3e1', fold }).reelie;
     assert.deepEqual(phone(215), phone(null), 'a phone\'s window grows and shrinks as its bars come and go, and nobody hops about for that');
