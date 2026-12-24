@@ -135,12 +135,12 @@ const isLive = (sub) => !['canceled', 'incomplete_expired'].includes(sub.status)
 const idOf = (thing) => (typeof thing === 'string' ? thing : thing?.id ?? null);
 
 /** The payments whoever pays `pay` pressed Pay for (payOf), a list of its own: one kept from before 24 Dec 2026 says only when the first was. */
-const pressedOf = (pay) => [...pay?.pressed ?? (pay?.began ? [{ at: pay.began, amount: pay.taken ?? pay.amount }] : [])];
+const pressedOf = (pay) => [...pay?.pressed ?? (pay?.began ? [{ at: pay.began, plan: pay.plan, amount: pay.taken ?? pay.amount }] : [])];
 
 /**
  * How subscription `sub` (Stripe's own, with its latest invoice whole) stands, as an account keeps it (`pay`), from what it
  * kept before (`was`): { customer, sub, plan, name, reels, amount, taken, currency, began, pressed, from, until, count, state, tries }. `taken` is what
- * was last paid, which is not `amount` where a plan was changed part way through its month. `began` is when it was first paid for, `pressed` each payment they pressed Pay for, { at, amount }: the first, and each dearer plan, and never a month that came round by itself. `from` and `until` are the month last paid for, and `count` the reels made in it, which starts again only with a month that is paid:
+ * was last paid, which is not `amount` where a plan was changed part way through its month. `began` is when it was first paid for, `pressed` each payment they pressed Pay for, { at, plan, amount }: the first, and each dearer plan, and never a month that came round by itself. `from` and `until` are the month last paid for, and `count` the reels made in it, which starts again only with a month that is paid:
  * as one begins, Stripe has moved the subscription's month on an hour before it asks the card. `state` is 'on', 'ends' (stopped,
  * so the month paid for is its last), 'late' (the card did not pay for the next) or 'over'.
  */
@@ -151,7 +151,7 @@ export function payOf(sub, was = null) {
   if (!isLive(sub) && until && sub.ended_at) until = Math.min(until, sub.ended_at * 1000);   // ended at once, as by its seller giving the money back
   const state = !isLive(sub) ? 'over' : !['active', 'trialing'].includes(sub.status) ? 'late' : sub.cancel_at_period_end || sub.cancel_at ? 'ends' : 'on';
   const taken = paid ? sub.latest_invoice.amount_paid : kept?.taken, plan = sub.metadata.plan ?? null, pressed = pressedOf(kept);
-  if (paid && taken > 0 && (!pressed.length || kept.plan !== plan)) pressed.push({ at: from, amount: taken });
+  if (paid && taken > 0 && pressed.at(-1)?.plan !== plan) pressed.push({ at: from, plan, amount: taken });
   return {
     customer: idOf(sub.customer), sub: sub.id, plan, name: sub.metadata.name ?? null, reels: Number(sub.metadata.reels) || 0, ...(sub.metadata.own ? { own: true } : {}),
     amount: item.price.unit_amount, ...(taken > 0 ? { taken } : {}), currency: sub.currency, began: kept?.began ?? from, pressed, from, until, count: kept && kept.from === from ? kept.count : 0, state, tries: kept?.tries ?? 0,

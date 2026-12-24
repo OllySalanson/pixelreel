@@ -717,7 +717,7 @@ describe('the till, as a visitor pays at it', () => {
   it('counts from the first payment for somebody kept from before each was, and never from a month that came round by itself', () => {
     const DAY = 86_400_000, at = Date.parse('2027-01-01T00:00:00Z'), of = (plan, start, paid) => ({ id: 'sub_1', status: 'active', customer: 'cus_1', currency: 'gbp', metadata: { plan, name: plan, reels: '3' }, latest_invoice: { status: 'paid', amount_paid: paid }, items: { data: [{ price: { unit_amount: 100 }, current_period_start: start / 1000, current_period_end: (start + 31 * DAY) / 1000 }] } });
     const { pressed, ...old } = payOf(of('small', at, 100)), again = payOf(of('small', at + 31 * DAY, 100), old), moved = payOf(of('big', at + 40 * DAY, 250), again);
-    assert.deepEqual([pressed, again.pressed, moved.pressed], [[{ at, amount: 100 }], [{ at, amount: 100 }], [{ at, amount: 100 }, { at: at + 40 * DAY, amount: 250 }]]);
+    assert.deepEqual([pressed, again.pressed, moved.pressed], [[{ at, plan: 'small', amount: 100 }], [{ at, plan: 'small', amount: 100 }], [{ at, plan: 'small', amount: 100 }, { at: at + 40 * DAY, plan: 'big', amount: 250 }]]);
   });
 
   // 24 Dec 2026: the emails for plans bought after about 95 had gone in a day were never sent
