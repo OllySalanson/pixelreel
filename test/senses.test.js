@@ -43,6 +43,8 @@ describe('a word with two meanings', () => {
       ['cap', 'He pulled his cap down against the sun.', 'cap'],
       ['cap', 'Screw the cap back on the bottle.', 'bottle-top'],
       // 24 Dec 2026: and eight more that would have been as silly, asked of every picture with a one-word name
+      ['bag', 'Bring the bag and your receipt back to the shop.', 'carrier-bag'],
+      ['bag', 'Send one book to school in a named bag.', 'tote-bag'],
       ['mask', 'Wear a mask if you have a cough.', 'face-mask'],
       ['mask', 'The dancer lifts the mask to face the spirits.', 'mask'],
       ['net', 'Your net pay is what is left once tax comes off your salary.', 'payslip'],

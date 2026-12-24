@@ -3,6 +3,8 @@
 {"word":"application","is":"app-icon","near":["software","install","computer","windows","download","app"]}
 {"word":"arm","is":"robot-arm","near":["robot","robotic","factory"]}
 {"word":"ash","is":"tree","near":["dieback","leaves","woodland"]}
+{"word":"bag","is":"carrier-bag","near":["shop","shopping","supermarket","groceries","receipt","store","plastic"]}
+{"word":"bag","is":"tote-bag","near":["named bag","kit","pack","book","school","swap"]}
 {"word":"balance","is":"bank-statement","near":["bank","account","overdraft","owe","payment","savings"]}
 {"word":"bank","is":"riverbank","near":["river","stream","flood","erosion"]}
 {"word":"bar","is":"pub","near":["pub","beer","bartender","drinks"]}
