@@ -49,6 +49,12 @@ describe('what a reel opens on', () => {
     assert.notEqual(paint(drawn(reelOf(street))), paint(drawn(reelOf({ type: 'big', text: '£45' }))));
   });
 
+  it('shows a day on its calendar only where the title names it too: "Ends 17 January" stood over a 1 (24 Dec 2026)', () => {
+    const pays = { ...street, things: [{ id: 'day', is: 'calendar', label: '1 January', spot: 'left' }], moves: [] };
+    const label = (sub) => openingStage([{ picture: { type: 'title', text: 'PULSE GYM', sub } }, { picture: pays }]).things[0].label;
+    assert.deepEqual([label('Ends 17 January 2027'), label(undefined), label('Pay by 1 January')], [undefined, undefined, '1 January']);
+  });
+
   it('has only the title\'s words on it, high up, clear of who stands there', () => {
     const raw = { format: 'pixelreel/1', ...reelOf(street) }, g = drawn(reelOf(street));
     assert.ok(!words(g).some((str) => /Mum|van|Hello/.test(str)), `no label or bubble under the words: ${words(g).join(' | ')}`);

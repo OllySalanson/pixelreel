@@ -87,7 +87,9 @@ export function openingStage(scenes) {
   const stage = said?.type === 'stage' ? said : pictures.find((p) => p?.type === 'stage' && p.place !== 'plain');
   if (!stage) return null;
   const later = new Set(stage.moves.filter((m) => BRINGS.has(m.do)).map((m) => m.who));
-  const things = stage.things.filter((th) => !th.up && !later.has(th.id)), there = (id) => things.some((th) => th.id === id);
+  // a calendar's day is left off where the title, over it, does not name it: "Ends 17 January" stood over a 1
+  const named = [pictures[0]?.text, pictures[0]?.sub].map(dayNamed), dated = (th) => (th.is === 'calendar' && dayNamed(th.label) && !named.includes(dayNamed(th.label)) ? { ...th, label: undefined } : th);
+  const things = stage.things.filter((th) => !th.up && !later.has(th.id)).map(dated), there = (id) => things.some((th) => th.id === id);
   // what the scene puts on something, or joins, is so already: whoever wakes at 3am is in bed from the first, not stood beside it
   const stays = stage.moves.filter((m) => (m.do === 'put' && there(m.on) && (there(m.what) || !stage.things.some((th) => th.id === m.what))) || (m.do === 'join' && there(m.from) && there(m.to)));
   return { ...stage, things, moves: stays.map((m) => ({ ...m, at: -2 })), opens: true, arrives: true };
@@ -330,8 +332,40 @@ export const DRAWN_MAX = { rows: 26, cols: 30, count: 24, places: 4 };
 /** A name one of a reel's own drawings can have: as the library's are, small letters, numbers and dashes. */
 const DRAWN_NAME = /^[a-z][a-z0-9-]{0,39}$/;
 
-/** What a thing on a stage is drawn from: the thing's own rows, or the reel's drawing of that name, the library's or an icon's. */
-const thingDrawing = (th, drawn) => (Array.isArray(th.rows) ? { rows: th.rows, colours: th.colours ?? null } : drawingFor(th, drawn));
+/** The figures on a calendar's leaf, nought to nine: three letters across and five down, a figure's rows one after another. */
+const FIGURES = ['kkkk.kk.kk.kkkk', '.k.kk..k..k.kkk', 'kkk..kkkkk..kkk', 'kkk..k.kk..kkkk', 'k.kk.kkkk..k..k', 'kkkk..kkk..kkkk', 'kkkk..kkkk.kkkk', 'kkk..k..k..k..k', 'kkkk.kkkkk.kkkk', 'kkkk.kkkk..kkkk'];
+const MONTH = '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
+const DAY_OF_MONTH = new RegExp(`(?:^|\\s)(\\d{1,2})(?:st|nd|rd|th)?\\s+${MONTH}\\b|\\b${MONTH}\\s+(\\d{1,2})(?:st|nd|rd|th)?(?![\\w:.])`, 'gi');
+
+/** The one day of the month a label names ("By 10 January", "Jan 5 2027"), or null: "28 days" and "April 2027" name none, "3 to 9 May" more than one, and "10 may come" is no date. */
+export function dayNamed(label) {
+  const text = String(label ?? ''), days = [...text.matchAll(DAY_OF_MONTH)].filter(([said]) => !/\b(?:may|march)\b/.test(said)).map((m) => Number(m[1] ?? m[2])), counts = text.split(/\D+/).filter((n) => n.length === 1 || n.length === 2);
+  return days.length === 1 && counts.length === 1 && days[0] >= 1 && days[0] <= 31 ? days[0] : null;
+}
+
+const CALENDARS = new Map();
+/** The library's calendar open at day `day`: its number on the leaf, where every day's calendar had the same small squares. Made once, as it is asked for at every frame. */
+function calendarAt(day) {
+  if (CALENDARS.has(day)) return CALENDARS.get(day);
+  const { rows, colours = null } = THINGS.calendar, figures = [...String(day)].map((d) => FIGURES[d]), wide = figures.length * 4 - 1, left = Math.ceil((rows[0].length - wide) / 2);
+  const open = {
+    colours,
+    rows: rows.map((row, y) => {
+      if (y < 5 || y === rows.length - 1) return row;   // its rings, its red top and its foot
+      const line = y > 5 && y < 11 ? figures.map((f) => f.slice((y - 6) * 3, (y - 5) * 3)).join('.').replaceAll('.', 'w') : '';
+      return `k${line.padStart(left - 1 + line.length, 'w').padEnd(row.length - 2, 'w')}k`;
+    })
+  };
+  CALENDARS.set(day, open);
+  return open;
+}
+
+/** What a thing on a stage is drawn from: the thing's own rows, or the reel's drawing of that name, the library's or an icon's; and a calendar with a date for its label shows that day. */
+const thingDrawing = (th, drawn) => {
+  if (Array.isArray(th.rows)) return { rows: th.rows, colours: th.colours ?? null };
+  const day = th.is === 'calendar' && !th.flip && !Object.hasOwn(drawn ?? {}, 'calendar') ? dayNamed(th.label) : null;
+  return day ? calendarAt(day) : drawingFor(th, drawn);
+};
 const MOVE_KEYS = ['do', 'cue', 'at', 'who', 'what', 'from', 'to', 'on', 'count', 'with', 'text', 'before', 'after', 'again', 'wears', 'label'];
 
 /**
@@ -1155,7 +1189,7 @@ function narrowed(rows, cols) {
  */
 function turnInto(th, m, k, since, things, drawn) {
   const was = { drawing: th.drawing, is: th.is, w: th.w, h: th.h, look: th.look ?? { ...th } }, someone = isSomeone(th);
-  const next = { ...was.look, rows: undefined, colours: undefined, is: m.what, wears: m.wears };
+  const next = { ...was.look, rows: undefined, colours: undefined, is: m.what, wears: m.wears, label: m.label };
   const drawing = thingDrawing(next, drawn), rows = narrowed(drawing.rows, roomAt(th, things, was.w) / th.sc);
   const w = Math.max(...rows.map((r) => r.length)) * th.sc, h = rows.length * th.sc, eased = k * k * (3 - 2 * k);
   Object.assign(th, { was: { ...was, k, since: k < 1 ? since : Infinity }, drawing: { rows, colours: drawing.colours ?? null }, is: m.what, rows: undefined, wears: m.wears, look: next, w: was.w + (w - was.w) * eased, h: was.h + (h - was.h) * eased });
