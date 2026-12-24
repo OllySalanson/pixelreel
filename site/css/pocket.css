@@ -61,3 +61,13 @@ html[data-calm] .fone *, html[data-motion="still"] .fone * { animation: none !im
 
 .room, .drill { padding-top: 3rem; }
 @media (max-width: 600px) { .room, .drill { padding-top: 2rem; } .room .duo { gap: 1.75rem; } }
+
+.room .fone { scroll-margin-top: calc(var(--bar-tall, 4.5rem) + 0.9rem); }
+.fone-page { position: relative; flex: 1; display: flex; flex-direction: column; margin-top: 5.2rem; } .fone-page .bar { order: 1; position: static; } .fone[data-way="more"] .fone-page .bar, .fone[data-way="square"] .fone-page .bar { order: 0; } .fone-page .web { order: 0; }
+.fone-page .web { padding: 0.8rem 1.1rem; } .fone-page .web .px { width: 5.5rem; margin-top: 0.4rem; }
+.fone [data-do="dots"], .fone [data-do="more"], .fone [data-do="square"], .fone [data-do="lines"] { display: none !important; }
+.fone[data-way="lines"] [data-do="lines"], .fone[data-way="dots"] [data-do="dots"], .fone[data-way="more"] [data-do="more"], .fone[data-way="square"] [data-do="square"] { display: grid !important; }
+.fone[data-way="more"] .fone-page .pop { bottom: auto; top: 4.9rem; left: 4rem; }
+.written h2 { margin: 0 0 1.5rem; } .written-list { margin: 0; display: grid; gap: 1.5rem; max-width: 46rem; } .written-list div { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 0.4rem 2rem; } .written-list dt { font-weight: 800; font-size: 1.25rem; } .written-list dd { margin: 0; font-size: 1.2rem; }
+.written-list ol { margin: 0; padding-left: 1.4rem; display: grid; gap: 0.35rem; } .written-list p { margin: 0; } .written-list .px { display: inline-block; height: 1.1rem; width: auto; vertical-align: -0.1rem; margin: 0 0.1rem; }
+@media (max-width: 700px) { .written-list div { grid-template-columns: minmax(0, 1fr); } }
