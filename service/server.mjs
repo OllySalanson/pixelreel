@@ -1169,11 +1169,11 @@ const pageHtml = (name, { baseUrl, listed, writer, hearing, reels, counting, doo
   // mic: whether the service hears, for the box on the home page in a browser that cannot (Brave, Firefox)
   : sitePage(name, baseUrl, { listed, counting, door: door?.page ?? null, other: writer?.made?.other?.model ?? null, looks: Boolean(writer?.looksUp), narrators: reels.narrators ?? [], usual: reels.usual ?? 'peter', values: { here: writer ? 'on' : 'off', mic: hearing ? 'on' : 'off', languages: languageChoices(reels.languages ?? []), ...values }, ...own }));
 
-/** How long the wall waits to be told how long each reel on it is, in ms: read once and known for a while (Saved.lengths). Told later, it says so to the next. */
+/** How long the wall waits to be told how long each reel on it is, in ms, where this copy has never read it (Saved.lengths). Told later, it says so to the next. The front page waits for nothing. */
 const LENGTHS_MS = 1000;
-async function lengthsSoon({ saved }) {
+async function lengthsSoon({ saved }, most) {
   let late;
-  try { return await Promise.race([saved?.lengths(), new Promise((go) => { late = setTimeout(go, LENGTHS_MS, null); })]) ?? null; } catch { return null; } finally { clearTimeout(late); }
+  try { return await Promise.race([saved?.lengths(), new Promise((go) => { late = setTimeout(go, most, null); })]) ?? null; } catch { return null; } finally { clearTimeout(late); }
 }
 
 /**
@@ -1438,7 +1438,7 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
       const page = reading && pagesAt(context.door?.page ?? null)[path];
       // the wall of questions plays reels made here: with none made, the examples are the posters on the home page
       if (page === 'examples' && !context.writer) { res.writeHead(302, { ...SAFE, location: '/#examples', 'cache-control': 'no-store' }).end(); return; }
-      const lasts = page === 'examples' || (page === 'home' && context.writer) ? await lengthsSoon(context) : null;
+      const lasts = page === 'examples' || (page === 'home' && context.writer) ? await lengthsSoon(context, page === 'home' ? 0 : LENGTHS_MS) : null;
       if (page) { sendSitePage(req, res, 200, page, context, {}, { lasts, cartoon: page === 'bank' ? daftFrom(new URL(req.url, 'http://localhost').searchParams.get('cartoon')) : null }); return; }
       const shelf = /^\/bank\/([a-z0-9-]+)\.json$/.exec(path);
       if (reading && shelf && GROUP_NAME.test(shelf[1])) { sendShelf(req, res, shelf[1], context); return; }
