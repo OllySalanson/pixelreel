@@ -2497,9 +2497,10 @@ says whether one was opened. None holds anybody up: one that cannot go is a line
 | Paid; the card did not pay; stopped; ended as the card never paid | `Till.apply` writes it, so once for each | Whoever pays |
 | Something new | A maintainer sends it: `npm run news` | Whoever has *New things* ticked and an address that is checked, once each |
 
-Every one but those to sign in and about money has *Stop these emails*, which stops them as the page it opens, `/stop`, wakes
-(`site/js/stop.js`), with nobody to sign in; a mail program's own Unsubscribe does the same (`POST /account/stop?who=...`, RFC
-8058). What the link carries is the account's id, signed (`stopsOf`): it can only stop them, and never runs out. They are
+Every one but those to sign in and about money has *Stop these emails*, which opens a page, `/stop`, with one key that
+stops them (`site/js/stop.js`), and nobody to sign in; a mail program's own Unsubscribe does the same (`POST /account/stop?who=...`, RFC
+8058). **Opening a link in an email never does anything by itself**, here or for signing in: many offices open every link in an email, in a real
+browser, before anybody reads it. What the link carries is the account's id, signed (`stopsOf`): it can only stop them, and never runs out. They are
 ticked again on `/you`.
 
 **Something new** is a few words in a file (`scripts/news.mjs` says how it is written), and is sent only by hand, never by the service.
@@ -2547,7 +2548,8 @@ the device, and the script that does all this is never fetched.
 reel is made with no second press, whichever way they came: a number in the panel, a company and back, or the email's link in
 another tab (`WANTED` in `site/js/notes.js`; Make a simpler one and Make a shorter one the same, in `watch.js`). Its page says
 "You're in." over it, that once. It is let go of if they close the panel, change the box, or take longer than half an hour, and
-a photo clipped on is only ever sent by the tab that has it. Somebody who had asked for nothing is left where they were, with a
+a photo clipped on is only ever sent by the tab that has it. Every open tab hears that they are signed in, often before the one they
+pressed Make it in: only that one makes the reel, or the tab the email's link opened, with the same words in its box. Somebody who had asked for nothing is left where they were, with a
 tick on the person in the bar.
 
 **The front page of somebody signed in** (`service/front.mjs`, 23 Dec 2026) is the home page's address, and its box, with
