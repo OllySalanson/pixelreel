@@ -5219,6 +5219,85 @@ describe('press words to hear them', () => {
     assert.deepEqual(begun.at(-1), [null, -1], 'a sentence of something already stopped says nothing');
   });
 
+  /** A page of these paragraphs with a Read this page to me on it, awake, while `work` runs: its button, what the voice is given, and choose(), a choice made in Easier reading. */
+  async function readingPage(paragraphs, work) {
+    const said = [], heard = {}, root = { lang: 'en-GB', dataset: { pace: 'usual' } }, button = { textContent: '', addEventListener: (type, run) => { button.press = run; } };
+    class Element { constructor(given) { Object.assign(this, given); } }
+    const parts = paragraphs.map((words) => {
+      const classes = new Set();
+      return new Element({ ...block('P', words), offsetParent: {}, querySelector: () => null, scrollIntoView() {}, classList: { add: (name) => classes.add(name), remove: (name) => classes.delete(name), contains: (name) => classes.has(name) } });
+    });
+    const speech = { cancelled: 0, getVoices: () => [], speak: (u) => said.push(u), cancel() { this.cancelled++; } };
+    const given = {
+      window: { speechSynthesis: speech, SpeechSynthesisUtterance: class { constructor(words) { this.text = words; } } }, Element,
+      document: { documentElement: root, addEventListener() {}, querySelector: () => ({ querySelectorAll: () => parts }), querySelectorAll: (what) => (what === '.is-aloud' ? parts.filter((one) => one.classList.contains('is-aloud')) : [button]) },
+      matchMedia: () => ({ matches: false, addEventListener() {} }), addEventListener: (type, run) => { (heard[type] ??= []).push(run); }
+    };
+    const were = Object.keys(given).map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
+    for (const [name, value] of Object.entries(given)) Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+    try {
+      (await import('../site/js/aloud.js')).startAloud();
+      await work({ button, said, speech, choose: (choice) => { Object.assign(root.dataset, choice); for (const run of heard.comfort) run(); }, reading: () => parts.findIndex((one) => one.classList.contains('is-aloud')) });
+    } finally {
+      button.press && button.textContent === 'Stop reading' && button.press();   // nothing is left reading, or waiting to have read
+      for (const [name, was] of were) { if (was) Object.defineProperty(globalThis, name, was); else delete globalThis[name]; }
+    }
+  }
+
+  it('reads the page on through a choice made in Easier reading: bigger letters or other paper stop nothing', () => readingPage(['One is first.', 'Two is next.'], ({ button, said, speech, choose, reading }) => {
+    button.press();
+    said[0].onstart();
+    for (const choice of [{ size: '3' }, { paper: 'blue' }, { font: 'opendyslexic' }]) choose(choice);
+    assert.equal(button.textContent, 'Stop reading', 'it is still being read');
+    assert.deepEqual([speech.cancelled, said.length, reading()], [0, 2, 0], 'without a break');
+    choose({ aloud: 'on' });
+    choose({ aloud: 'off' });
+    assert.equal(button.textContent, 'Read this page to me', 'pressing words to hear them, switched off, is still quiet at once');
+  }));
+
+  it('takes up a pace chosen while it reads at once, from the sentence it is in, as every player does', () => readingPage(['One is first. Two is next.', 'Three is last.'], ({ button, said, speech, choose, reading }) => {
+    button.press();
+    assert.deepEqual(said.map((u) => [u.text, u.rate]), [['One is first.', 0.95], ['Two is next.', 0.95], ['Three is last.', 0.95]]);
+    said[0].onstart();
+    said[1].onstart();
+    choose({ pace: 'slow' });
+    const again = said.slice(3);
+    assert.deepEqual(again.map((u) => [u.text, u.rate]), [['Two is next.', 0.95 * 0.8], ['Three is last.', 0.95 * 0.8]], 'never back to the top of the page');
+    assert.equal(speech.cancelled, 1, 'and the rest of it at the old pace is dropped');
+    said[1].onerror();   // as a browser says of what it was told to drop
+    assert.deepEqual([button.textContent, reading()], ['Stop reading', 0]);
+    again[1].onstart();
+    assert.equal(reading(), 1);
+    choose({ pace: 'slow', paper: 'blue' });
+    assert.equal(said.length, 5, 'and only a pace that is another one begins the sentence again');
+    again[1].onend();
+    assert.deepEqual([button.textContent, reading()], ['Read this page to me', -1]);
+  }));
+
+  it('has Hear say Hear again when the phone stops the voice itself, for a call or the headphones pulled out', async () => {
+    // it went on saying Stop over silence, and pressed, it began to talk
+    const { startHearing } = await import('../site/js/theatre.js'), { haveReel } = await import('../site/js/reels.js');
+    haveReel({ name: 'hello-from-a-test', reel: { scenes: [{ say: 'Hello.' }] }, clipFor: () => ({ url: '/hello.mp3' }) });
+    const button = { dataset: { hear: 'hello-from-a-test' }, childNodes: ['Hear'], textContent: 'Hear', style: {}, getBoundingClientRect: () => ({ width: 80 }), replaceChildren(...nodes) { this.textContent = nodes.join(''); }, addEventListener: (type, run) => { button.press = run; } };
+    let audio;
+    class Audio { constructor() { Object.assign(this, { paused: true, heard: {} }); audio = this; } addEventListener(type, run) { (this.heard[type] ??= []).push(run); } async play() { this.paused = false; } pause() { if (!this.paused) this.stops(); } stops() { this.paused = true; for (const run of this.heard.pause ?? []) run(); } }
+    const given = { Audio, document: { documentElement: { dataset: {} }, querySelectorAll: () => [button] } }, were = Object.keys(given).map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
+    for (const [name, value] of Object.entries(given)) Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+    try {
+      startHearing();
+      await button.press();
+      assert.equal(button.textContent, 'Stop');
+      audio.stops();
+      assert.equal(button.textContent, 'Hear');
+      await button.press();
+      assert.deepEqual([button.textContent, audio.paused], ['Stop', false], 'and one press has it talk again');
+      await button.press();
+      assert.deepEqual([button.textContent, audio.paused], ['Hear', true]);
+    } finally {
+      for (const [name, was] of were) { if (was) Object.defineProperty(globalThis, name, was); else delete globalThis[name]; }
+    }
+  });
+
   it('knows where in the page each letter of the words came from, so that a sentence can be marked there', () => {
     const heading = text('Reading is hard work'), words = text('Dyslexia,  or tired eyes.\n Let the reel read.');
     const card = el('LI', [el('H3', [heading]), el('P', [words])]);
