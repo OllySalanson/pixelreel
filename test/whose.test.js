@@ -141,6 +141,22 @@ describe('whose letter it is', () => {
     assert.deepEqual(blacked([70, 100, 'Account number 7004418236'], [70, 140, 'Winter fuel'], [70, 180, 'Read this first'], [70, 220, 'It is on page 2']), [], 'on a page that is to nobody, nothing');
   });
 
+  it('never goes over what the letter is about: a number to ring, a day, a sum or an hour, however it is written and whatever stands before it', () => {
+    const about = ['0300 200 3300', '03002003300', '(01632) 960118', '020 7946 0018', '0800 1111', '08001111', '+44 (0)1632 960118', '0044 1632 960118', '0300 200 3300 0300 200 3310', '18001 0345 300 3949', '07700 900123', '105', '1-800-555-0123',
+      '14 January 2027', '14th Jan 27', '14/01/2027', '14.1.27', '14 01 2027', '2027-01-14', '14JAN2027', '1st April', '28 days', '2026/27', '2026 to 2027', '£1,051.86', '1051.86', 'E96.14', '96.14DR', '12,570', '3 x £35.00', '24.9%',
+      '8.30am to 5pm', '09:00 - 17:00', '0900-1700', '0900 1700', '10.40am', 'Mon-Fri 0900-1700', '24 hours'];
+    const before = ['Tel', 'Telephone number', 'Our phone number is', 'Customer service number', 'Customer services', 'Account enquiries', 'Booking number', 'Out of hours number', 'Claims number', 'Payment number', 'Pay by', 'Payment due', 'Bill date', 'Invoice',
+      'Penalty charge', 'Council tax number', 'Contract ends', 'Number to call', 'Text number', 'Case worker number', 'Officer’s number', 'School number', 'Ref', 'Amount due', 'Lines open', 'Appeal by', 'Vehicle', 'Card', ''];
+    // Under or beside a box for a number of theirs that is empty, too.
+    const theirs = ['Account number', 'Customer number', 'National Insurance number', 'Your reference', 'Policy number', 'Penalty charge number'];
+    const to = under(70, 100, 'Mrs Dilys Pemberton', '14 Larkspur Close', 'Harrowdene', 'HD3 9LP'), wrong = [];
+    for (const it of about) for (const word of [...before, ...theirs]) for (const [how, ...more] of [['on its line', [70, 400, `${word} ${it}`.trim()]], ['beside it', [70, 400, word || 'Us'], [420, 400, it]], ['under it', [70, 400, word || 'Us'], [70, 426, it]]]) {
+      if (how === 'on its line' && theirs.includes(word)) continue;
+      const got = blacked(...to, ...more); if (got.length !== 4) wrong.push(`${word} ${it}, ${how}: ${got.slice(4)}`);
+    }
+    assert.deepEqual(wrong, []);
+  });
+
   it('goes over the name wherever else a short line says it, and over nothing for a name with nothing in it', () => {
     assert.deepEqual(blacked(...under(70, 100, 'Mr K Ogilvie', '3 Chapel Row', 'TY4 9PW'), [70, 300, 'Dear Mr Ogilvie,'], [70, 800, 'Name: Mr Kenneth Ogilvie'], [70, 850, 'If you pay by the month'], [70, 900, "Mr Ogilvie's meter"]), ['Mr K Ogilvie', '3 Chapel Row', 'TY4 9PW', 'Mr Ogilvie,', 'Mr Kenneth Ogilvie', "Mr Ogilvie's"]);
     assert.deepEqual(blacked(...under(70, 100, 'Dear Parent or Carer,', 'If you pay by the month', '- and -', '12 / 14')), []);
