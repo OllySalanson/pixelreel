@@ -2099,6 +2099,9 @@ dialog { color: var(--ink); }
 .comfort-lead { font-size: 1.125rem; color: var(--ink-soft); }
 /* the same line in two looks (easier.js): each card has a look of its own, whatever the page is in */
 .easier { display: grid; gap: 1rem; }
+.easier-looks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 1rem; }
+.easier-one[aria-pressed="true"] { box-shadow: 0 0 0 var(--u) var(--line), 0 0 0 calc(var(--u) * 3) var(--gold); }
+.easier-one[data-paper="mint"] { background: #e6f4ea; }
 .easier-ask { font-size: 1.5rem; font-weight: 800; line-height: 1.25; }
 .easier-one { --one: 1; --room: 1.6; --apart: 0.012em; --words: 0.06em; --type: 'Lexend', Verdana, sans-serif; display: grid; align-content: center; margin: var(--u); min-height: 7.5rem; padding: 1rem 1.25rem; text-align: left; cursor: pointer; border: 0;
   color: #141b2d; background: #faf3e1; font: 400 calc(1.125rem / var(--size) * var(--one))/var(--room) var(--type); letter-spacing: var(--apart); word-spacing: var(--words); box-shadow: 0 0 0 var(--u) var(--line), 0 calc(var(--u) * 2) 0 var(--u) var(--tint-line); }

@@ -90,7 +90,7 @@ export function startComfort() {
     keep(name);
     document.fonts?.ready.then(hold);
   });
-  startEasier(dialog.querySelector('[data-easier]'), (key, value) => { choose(key, value); keep(key); tick(); });
+  startEasier(dialog.querySelector('[data-easier]'), (key, value) => { choose(key, value); keep(key); tick(); }, chosen);
   dialog.querySelector('[data-comfort-reset]').addEventListener('click', () => {
     for (const key of [...KEYS, 'paperFrom']) delete root().dataset[key];
     keep();   // and with nothing kept, a phone set to dark has Dark paper again (boot.js)
