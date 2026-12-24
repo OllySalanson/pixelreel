@@ -8,7 +8,7 @@
   const { protocol, hostname, port, pathname, search, hash } = globalThis.location ?? {};
   if (hostname?.endsWith('.')) location.replace(`${protocol}//${hostname.replace(/\.+$/, '')}${port ? `:${port}` : ''}${pathname}${search}${hash}`);
   // The page's scripts, all asked for now: a browser runs this once the styles before it are in, so they have the line to themselves (scriptsAhead in service/site.mjs)
-  for (const link of document.querySelectorAll('link[rel="ahead"]')) link.rel = 'modulepreload';
+  for (const link of document.querySelectorAll('link[rel="ahead"]')) link.rel = link.getAttribute('as') ? 'preload' : 'modulepreload';
   // A page and its scripts are of one version, which is in each one's address (service/static.mjs), and a page is loaded anew where
   // they are not: one a browser kept from before pages said theirs (data-code); one of a version that is gone (pixelreelGone,
   // put before this by the service); and one whose script or styles did not come, lost on the way or asked of a copy of the
