@@ -171,6 +171,20 @@
   } catch {
     // nothing asked
   }
+  // On the home page, whether it is only on the way to a reel: one of the site's own questions was pressed on the examples' wall a moment ago (WALL_ASKED,
+  // examples.js). What was pressed stays in sight, big, in the dark (site.css), rather than this page for a second and gone. notes.js takes the mark off
+  // where its reel cannot be played at once; so does this, in case that script never comes.
+  try {
+    const asked = globalThis.location?.pathname === '/' && JSON.parse(sessionStorage.getItem('pixelreel-asked:wall') || 'null');
+    if (asked && Date.now() - asked.at < 15000 && /^[a-z0-9-]+$/.test(asked.words[1] ?? '')) {
+      root.dataset.way = 'wall';
+      root.style.setProperty('--way-film', `url("/site/art/film-${asked.words[1]}.png")`);
+      root.style.setProperty('--way-words', JSON.stringify(asked.words[0]));
+      setTimeout(() => { delete root.dataset.way; }, 8000);
+    }
+  } catch {
+    // nothing asked
+  }
   // And whether this device was signed in last, where the front door is on (ACCOUNT_SEEN, door.js, which asks the service as it
   // wakes): the bar says Sign in, or shows a person with a tick, from the first moment, and the bar is fitted to it.
   if (root.dataset.door) {
@@ -335,6 +349,28 @@
   };
   darkening.observe(root, { attributes: true, attributeFilter: ['data-darkreader-mode', 'data-darkreader-scheme'] });
   letBe();
+
+  // A finger kept on a key till something happens, as on a lift's, or held on the microphone to talk: to a phone's browser half a second is a long press, and
+  // no press comes of it. On an Android phone every key did nothing, and a word in it was picked out to be copied (24 Dec 2026). So a key held is pressed as
+  // the finger leaves it. A link keeps the long press it has everywhere, which offers to open it beside this page, and so does a box to type in. An iPhone
+  // presses a key however long it is held, and says no contextmenu; and where a browser presses it as well, that second press is not one.
+  let finger = false, held = null, letGo = -Infinity;
+  addEventListener('pointerdown', (e) => { finger = e.pointerType === 'touch'; held = null; }, true);
+  addEventListener('contextmenu', (e) => {
+    const key = finger ? e.target?.closest?.('button, summary, label, .reel canvas') : null;
+    if (!key || key.disabled || (key.control && !/^(?:checkbox|radio)$/.test(key.control.type))) return;
+    e.preventDefault();
+    held = key;
+  }, true);
+  addEventListener('pointerup', (e) => {
+    const key = held;
+    held = null;
+    if (!key?.contains(document.elementFromPoint(e.clientX, e.clientY))) return;   // the finger slid off it: it was not meant
+    letGo = e.timeStamp;
+    key.dispatchEvent(new PointerEvent('click', { bubbles: true, cancelable: true, composed: true, detail: 1, clientX: e.clientX, clientY: e.clientY, pointerType: 'touch' }));
+  }, true);
+  addEventListener('pointercancel', () => { held = null; }, true);
+  addEventListener('click', (e) => { if (e.isTrusted && e.timeStamp - letGo < 500) { letGo = -Infinity; e.preventDefault(); e.stopImmediatePropagation(); } }, true);
 
   // Get 10, Join or sign in, or a key that opens a panel or puts a question in the box, pressed before the script that hears it has come. On a slow phone they are drawn twelve seconds before, and the press
   // did nothing and said nothing (24 Dec 2026). The last one pressed is kept, says One moment. as `waits` has it, and is pressed as that script wakes

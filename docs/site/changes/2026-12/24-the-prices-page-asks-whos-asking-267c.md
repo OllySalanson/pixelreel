@@ -7,7 +7,7 @@
   it, all 24 did.
 - **Touch one of them, and as many come out as their price is for:** 3, 40 or 100 of our own reels, true to the number, in a heap on everybody. Touch one of those and it plays big.
   Each of them does it once without being asked, as nobody knew that there was anything to touch.
-- **The words are the prices, and hardly anything else.** The 14 days, Stripe and who you buy from are said at the step before paying, and in the terms, as they were.
+- **The words are the prices, and hardly anything else.** The 14 days and who you buy from are said at the step before paying, and in the terms.
 - **Whoever has a plan sits up in its seat**, with "You have this now." While a card has not paid, everybody else is asleep and Reelie says what to do. All three prices and their keys are
   on the first screen of a phone and of a laptop, and nothing moves for somebody who asks for less movement.
 - **Tried and left out:** the questions in capitals, a wall of them to somebody with low sight; "Made first", which meant nothing to a stranger, and is "First in the queue" now.

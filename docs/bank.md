@@ -570,7 +570,8 @@ Every picture, whoever draws it, goes the same way:
 1. **Drawn** in the house style from the brief, which `npm run bank -- brief` writes from the
    code itself (the palette, the size a reel may carry, the library's drawings to match), so
    it is never out of step: outlined in black, flat colours, a little shading, known from its
-   shape alone, no words, never a brand, a character or a real person. Drawings are written
+   shape alone, no words, never a brand, a character or a real person, and never a red cross on white
+   (it is the Red Cross's own, by law: first aid is white on green, `test/red-cross.test.js`). Drawings are written
    to a tray: a file with one drawing a line, anywhere outside `bank/`.
 2. **Checked for faults** (`npm run bank -- faults tray.jsonl`): rows of one length, letters
    the palette has, an outline, a size the stage can show, no empty edge.
@@ -690,9 +691,9 @@ under the MIT licence: "Copyright (c) 2013 Panayiotis Lipiridis", its full notic
 `bank/notices.md`, and each picture's `by` names it. `scripts/flags.mjs`
 (`COUNTRIES`, its words) draws each 4:3 flag on a canvas and gives each of the bank's pixels
 the colour most of its patch is, one of the flag's own, so nothing is blended; then outlines
-it on a pole, 24 by 23. Flags whose stars are too small for any pixel to be mostly star (the
-European Union, the United States, Venezuela, Honduras) are mended in its `SIMPLER`, by hand,
-in their own colours. After any change, look at all of them on one sheet before taking them:
+it on a pole, 24 by 23. Flags whose star, cross, crescent or crest is too fine for any
+pixel to be mostly line are mended in its `SIMPLER`, by hand, in their own colours: about sixty have an emblem
+drawn in `scripts/flag-emblems.mjs` (24 Dec 2026), and no two flags may come out alike. After any change, look at all of them on one sheet before taking them:
 
     npm run flags -- --out flags/                        # flags/flags.jsonl and flags/tray.jsonl
     npm run bank -- sheet flags/tray.jsonl --out flags.png
@@ -715,7 +716,8 @@ pass are taken, each looked at by eye first:
 - **Maps** of countries and continents, land in green and outlined, from Natural Earth's
   shapes (public domain) by way of the world-atlas package's 1:50 million shapes, leaving
   out small islands and far-off territories. Their `by` is "Natural Earth, by code". Borders
-  are drawn as they are on the ground, which some countries dispute. Most of those hard to
+  are drawn as they are on the ground, which some countries dispute; but Ukraine's has Crimea,
+  as the United Nations and the British government count it (24 Dec 2026). Most of those hard to
   know by their shape alone (Chile, Norway, Asia, 20 Dec 2026) are framed, as the map of
   Britain is drawn: the sea blue, the country green, the land round it pale.
 

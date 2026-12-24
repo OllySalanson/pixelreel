@@ -11,6 +11,9 @@ export const WORDS_KEEP_MS = 24 * 3600_000;
 /** Every place in a tab that has somebody's own words in it: in a reel's box (its id after it, `make` for the home page's), asked of a reel still being made (its id), typed before the box was awake (boot.js, its id), come back unmade, what its reel was asked, the file that was in a box, who to ring about what was asked, and a line of a reel half changed (its id after it). */
 export const TAB_WORDS_AT = { box: 'pixelreel-notes:', asked: 'pixelreel-asked:', early: 'pixelreel-early:', unmade: 'pixelreel-unmade', said: 'pixelreel-said', file: 'pixelreel-file', help: 'pixelreel-help', line: 'pixelreel-line:' };
 
+/** Where one of the site's own questions waits, pressed on the wall of them (examples.js), for the box on the home page to play it. */
+export const WALL_ASKED = `${TAB_WORDS_AT.asked}wall`;
+
 /** And the one on the device: Make it was pressed, and waits for whoever pressed it to sign in, which an email's link does in a tab of its own. Never where who to ring shows. */
 export const WANTED = 'pixelreel-wanted';
 /** How long that waits, and a sign-in under way is kept (door.js): as long as its email works (SIGN_IN_MS in service/accounts.mjs). */

@@ -53,6 +53,17 @@ export const nowPlaying = (reel, index, hushed = false) => ({
  */
 export const onItsSide = ({ width, height, mouse = false }) => !mouse && width > height && height <= 500;
 
+/**
+ * Marks the page while two fingers have made it bigger (`view`, the visual viewport): then a finger drawn across a reel's picture
+ * moves about in it (site.css), and asks for no other scene.
+ */
+export function markNear(root, view) {
+  const look = () => root.toggleAttribute('data-near', view.scale > 1.05);
+  view.addEventListener('resize', look);
+  look();
+}
+if (globalThis.visualViewport && globalThis.document) markNear(document.documentElement, globalThis.visualViewport);
+
 /** Quietens everything on the page that is talking, except `keep`. */
 export function hush(keep = null) {
   for (const talker of talkers) if (talker !== keep) talker.pause();
@@ -72,6 +83,17 @@ const pacedUtterance = (clock) => window.SpeechSynthesisUtterance && class exten
   get rate() { return super.rate; }
   set rate(value) { super.rate = value * clock.rate; }
 };
+
+/**
+ * Changes the words in `el`, by its letters where it holds nothing else: words put in as a new piece had the browser work out
+ * the looks of the whole page again each time (its :has() rules), and trying every scene's name for its room took half of
+ * what a press on a film took to show on a slow phone (24 Dec 2026).
+ */
+export function write(el, words) {
+  const only = el.firstChild;
+  if (only && only === el.lastChild && only.nodeType === 3 && words) only.data = words;
+  else el.textContent = words;
+}
 
 /**
  * Puts a player's four buttons two and two when they cannot share one row, rather than three
@@ -1219,13 +1241,13 @@ export class ReelPlayer {
     const now = this.title.textContent, time = this.time.textContent, total = this.show?.line?.total;
     // the room the tallest name takes, and the tallest a name beside a time is
     const tallest = () => {
-      this.title.textContent = now;
-      this.time.textContent = time;
+      write(this.title, now);
+      write(this.time, time);
       let most = cap.getBoundingClientRect().height, named = 0;   // as it stands
       const measure = (names, length) => {
-        this.time.textContent = length;
+        write(this.time, length);
         for (const name of names) {
-          this.title.textContent = name;
+          write(this.title, name);
           most = Math.max(most, cap.getBoundingClientRect().height);
           if (length) named = Math.max(named, this.title.getBoundingClientRect().height);
         }
@@ -1247,15 +1269,15 @@ export class ReelPlayer {
     // Claude wrote (LONG_NAME) was 40 pixels more than the reel's own, with the time under them, and
     // everything under the picture went up as it began (320 x 700, the biggest letters: flow round
     // 1216b, Kai).
-    this.title.textContent = 'x';
+    write(this.title, 'x');
     if (named > 2.5 * this.title.getBoundingClientRect().height) {
       cap.classList.add('time-under');
       const under = tallest().most;
       if (under < most - 0.5) most = under;
       else cap.classList.remove('time-under');
     }
-    this.time.textContent = time;
-    this.title.textContent = now;
+    write(this.time, time);
+    write(this.title, now);
     cap.style.minHeight = `${Math.max(most, kept)}px`;
   }
 

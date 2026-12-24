@@ -71,8 +71,7 @@ describe('the picture bank as the website shows it', () => {
 describe('the picture bank\'s page', () => {
   const page = sitePage('bank', 'https://reels.example');
 
-  it('says how many pictures there are, and asks for no email address, which comes later with accounts', () => {
-    assert.match(page, new RegExp(`<p>${shelf.drawn.toLocaleString('en-GB')} little pictures that act in our cartoons\\.`));
+  it('asks for no email address, which comes later with accounts', () => {
     assert.doesNotMatch(page, /mailto:|@pixelreel\.pro/);
   });
 

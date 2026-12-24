@@ -7,8 +7,8 @@ const FILMS = [
   ['Why do flamingos stand on one leg?', 6],
   ['Why do songs get stuck in your head?', 1],
   ['Why does shaken cola explode?', 4],
-  ["Why don't spiders stick to their own webs?", 4],
-  ['What actually is a hiccup?', 4],
+  ["Why don't spiders stick to their own webs?", 6],
+  ['What actually is a hiccup?', 6],
   ['How do you open a stuck jar?', 3],
   ['Why does honey never go off?', 1],
   ["Why can't you tickle yourself?", 5],
@@ -25,7 +25,7 @@ const FILMS = [
   ['How does Wi-Fi get through walls?', 1],
   ["Why don't satellites fall down?", 3],
   ['How does non-stick stick to the pan?', 1],
-  ['How does a plane stay up?', 1],
+  ['How does a plane stay up?', 4],
   ['How does noise-cancelling work?', 5],
   ['How does a QR code still work when torn?', 6],
   ['Why does ice cream give you brain freeze?', 1],
@@ -62,6 +62,11 @@ const FILMS = [
   ['Why do cut apples go brown?', 6],
   ['How does a key know its own lock?', 2],
   ['How does your phone know which way is up?', 1],
+  ['How do pigeons find their way home?', 5],
+  ["How does a phone know it's your face?", 1],
+  ['Why do boomerangs come back?', 2],
+  ['Why do wheels spin backwards in films?', 6],
+  ['Why does the Tower of Pisa lean?', 6],
   ['How do the holes get into Swiss cheese?', 6],
   ['How does a toilet flush with no power?', 4],
   ['How does a key know its own lock?', 4],
@@ -97,12 +102,7 @@ const FILMS = [
   ['How does non-stick stick to the pan?', 3],
   ['Why do your feet get pins and needles?', 5],
   ['Why can you hear the sea in a shell?', 1],
-  ['How does soap actually clean things?', 1],
-  ['What actually is a hiccup?', 6],
-  ["Why can't a country just print more money?", 1],
-  ['How do touchscreens feel your finger?', 6],
-  ['Why do bananas ripen everything near them?', 5],
-  ['How does Wi-Fi get through walls?', 3]
+  ['How does soap actually clean things?', 1]
 ];
 
 /** The name an answer goes by in answers/. */

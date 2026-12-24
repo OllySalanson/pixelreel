@@ -241,8 +241,15 @@ man's voice or a woman's, a button to hear them say hello, and one to choose the
   Charles's and Paul's are modelled on recordings from the CSTR VCTK Corpus, whose licence
   (CC BY 4.0) asks for credit. `NARRATORS` says which (`from`), and a test fails if the
   credits page leaves one out. Every narrator is modelled on a real person's recording, so
-  the site never says otherwise: what it says is that Pixel Reel cannot be made to copy
-  anyone else's voice.
+  the site never says otherwise.
+
+## What a page may say
+
+**A page says what somebody came to it to read, and nothing about us** (24 December 2026, when a quarter of the
+site's words came out). No line on how careful, safe or clever Pixel Reel is, how it works inside, or why it can be
+trusted; no picture that means nothing at a glance. What stays, however short the page: who to ring, what somebody
+must know before they pay or send something, and what the law asks for (the whole of what is kept is on the privacy
+page, the licences are on the credits). A fact is said once, where it is needed.
 
 ## Changing it
 
@@ -296,7 +303,6 @@ connector (ready-made pictures only) and recorded by Peter with `npm run voices`
 | Reel | Where |
 | --- | --- |
 | `pixel-reel` | "Start here", the first poster among the examples under a reel. |
-| `site-house` | How it works as a reel ("Explain this page as a pixel reel"): the same letter, down through the same rooms. Its places and most of its things are drawn by `npm run house-art`, from the page's own rooms. Change what a room says, and change its scene to match. |
 | `site-how` | "Make a pixel reel about this" on Add to Claude, and that page's pictures. |
 | `site-peter` | Peter's hello, among the voices in the recording room of How it works and beside the box. |
 | `site-phone` | "Make a pixel reel about this" on the phone page. |
