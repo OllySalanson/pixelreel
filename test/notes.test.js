@@ -5,7 +5,7 @@ import { describe, it, mock } from 'node:test';
 import { DOCX_TYPE, GivenError, HOUR_SAYS, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, TEXT_MAX } from '../site/js/given.js';
 import { keepWords, SIGN_IN_KEEP_MS, WANTED } from '../site/js/unsent.js';
 import { INSTEAD_LINK } from '../site/js/watch.js';
-import { FINISH_MOST, QUIET_MOST, sentFile, ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, failedSays, KEPT_SAYS, READY_TITLE, FILE_SAYS, fitIn, FILES_SAY, grownTo, keptAs, linkCameIn, linkLook, linkName, loneLink, MORE_MS, moreAbout, MOST_LINES, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, PAUSED_HREF, pausedLink, READY_LINK, readyHref, readNotes, rememberPassed, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn, dropWanted, keepWanted, takeWanted, broughtOn, keepShort } from '../site/js/notes.js';
+import { FINISH_MOST, NOTHING_HEARD, QUIET_MOST, heardWords, piecesAreFinal, sentFile, ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, failedSays, KEPT_SAYS, READY_TITLE, FILE_SAYS, fitIn, FILES_SAY, grownTo, keptAs, linkCameIn, linkLook, linkName, loneLink, MORE_MS, moreAbout, MOST_LINES, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, PAUSED_HREF, pausedLink, READY_LINK, readyHref, readNotes, rememberPassed, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn, dropWanted, keepWanted, takeWanted, broughtOn, keepShort } from '../site/js/notes.js';
 import { MORE_SAYS } from '../site/js/given.js';
 import { FORGOTTEN } from '../site/js/unsent.js';
 import { printed } from './printed.js';
@@ -1957,6 +1957,69 @@ describe('putting right a word the microphone heard wrong', () => {
       assert.equal(box.selectionStart, 29, 'and so does the cursor');
     }));
   }
+
+  // Chrome 124 on Android 15, 24 Dec 2026: pressed, and thought about, it stopped after five seconds and said nothing, so the whole question was said to nobody
+  it('goes on listening where the browser stops by itself before a word is said, for half a minute from the press', () => withPage(({ parts, fire, speech }) => {
+    mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+    try {
+      fire('mynotes-mic', 'click');
+      for (const go of [1, 2]) {
+        mock.timers.tick(5200);
+        speech.at(-1).onerror?.({ error: 'no-speech' });   // a computer says why, a phone does not
+        speech.at(-1).onend();
+        assert.deepEqual([speech.length, speech.at(-1).on, parts['mynotes-mic'].title, parts['mynotes-says'].textContent], [go + 1, true, 'Done', '']);
+      }
+      speech.at(-1).hears('why does my boiler keep losing pressure');
+      speech.at(-1).onend();
+      assert.deepEqual([speech.length, parts['mynotes-mic'].title, parts['mynotes-box'].value, parts['mynotes-says'].textContent], [3, 'Speak', 'why does my boiler keep losing pressure', ''], 'it stops at the end of what was said, as that phone does');
+      // and nobody says a word, that press or the next: it is not left on
+      parts['mynotes-box'].value = '';
+      fire('mynotes-mic', 'click');
+      for (let spent = 0; spent < QUIET_MOST; spent += 5000) { mock.timers.tick(5000); speech.at(-1).onend(); }
+      assert.equal(parts['mynotes-mic'].title, 'Speak');
+      assert.match(parts['mynotes-says'].textContent, /heard/);
+    } finally {
+      mock.timers.reset();
+    }
+  }));
+
+  it('says nothing was heard where the browser will not go on, or Done is pressed first, and never asks for ever', () => withPage(async ({ parts, fire, speech }) => {
+    mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+    try {
+      const said = () => [parts['mynotes-mic'].title, parts['mynotes-says'].textContent];
+      fire('mynotes-mic', 'click');
+      speech[0].onend();   // over as soon as it began
+      assert.deepEqual([speech.length, ...said()], [1, 'Speak', NOTHING_HEARD]);
+      fire('mynotes-mic', 'click');
+      assert.equal(parts['mynotes-says'].textContent, '', 'gone as it listens again');
+      mock.timers.tick(5200);
+      speech[1].onend();
+      speech[2].onerror({ error: 'not-allowed' });   // no go without a press: the microphone is not off, so that is not what is said
+      speech[2].onend();
+      assert.deepEqual([speech.length, ...said()], [3, 'Speak', NOTHING_HEARD]);
+      fire('mynotes-mic', 'click');
+      fire('mynotes-mic', 'click');
+      await Promise.resolve();
+      assert.deepEqual(said(), ['Speak', NOTHING_HEARD]);
+      fire('mynotes-mic', 'click');
+      speech.at(-1).onerror({ error: 'not-allowed' });
+      speech.at(-1).onend();
+      assert.deepEqual(said(), ['Speak', 'The microphone is switched off for this page. Type it instead.']);
+    } finally {
+      mock.timers.reset();
+    }
+  }));
+
+  it('writes a sentence once where a phone hands over each half-heard piece as the last word', () => {
+    const results = (...pieces) => pieces.map((transcript) => [{ transcript }]);
+    assert.equal(heardWords(results('my', 'my uncle', 'my uncle keeps', 'My uncle keeps coming', 'my uncle keeps coming into my room', 'my uncle keeps coming into my room')), 'my uncle keeps coming into my room');
+    assert.equal(heardWords(results('why is the sky blue', ' and why is grass green')), 'why is the sky blue and why is grass green', 'as a computer hands them over');
+    assert.equal(heardWords(results('I am a', ' ambulance driver')), 'I am a ambulance driver', 'a word that only begins with another is not that word');
+    assert.equal(heardWords([]), '');
+    const chrome = (version, on = 'Linux; Android 10; K') => `Mozilla/5.0 (${on}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${version}.0.0.0 Mobile Safari/537.36`;
+    assert.deepEqual([124, 156, 157, 160].map((version) => piecesAreFinal(chrome(version))), [true, true, false, false]);
+    assert.deepEqual([chrome(124, 'Windows NT 10.0; Win64; x64'), 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 Version/26.1 Mobile/15E148 Safari/604.1', ''].map(piecesAreFinal), [false, false, false]);
+  });
 
   // Firefox's own, not yet downloaded, says nothing at all once started (162, 24 Dec 2026): the box said "Listening" for ever
   it('gives up on a browser that never says it has begun, nor why not, and says so', () => withPage(({ parts, fire, speech }) => {

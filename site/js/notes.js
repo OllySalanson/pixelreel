@@ -663,6 +663,25 @@ export const QUIET_MOST = 30_000;
 /** What the box says when the microphone has had to stop with words in the line already: that the rest was not heard. */
 export const LOST_SAYS = 'Pixel Reel stopped hearing you. Type the rest.';
 
+/** What the box says where the microphone has stopped and heard nothing: the key has no word on it, so it is named for its picture. */
+export const NOTHING_HEARD = 'Nothing was heard. Press the microphone to try again.';
+
+/** The shortest, in ms, one go at listening may last and be begun again: a browser that ends every go at once would be asked for ever. */
+const GO_LEAST = 1000;
+
+/**
+ * Whether this browser, asked to go on listening, hands each half-heard piece over as if it were final: Chrome on Android before 157
+ * (November 2026), and every browser made from one. "My uncle keeps" was written "mymy unclemy uncle keeps", and nothing heard who to ring
+ * in it (24 Dec 2026). Not asked to, it hands them over rightly; it stops at the first long pause either way.
+ */
+export const piecesAreFinal = (agent = '') => /\bAndroid\b/.test(agent) && Number(/\bChrome\/(\d+)/.exec(agent)?.[1] ?? 0) < 157;
+
+/** The words of a browser's results: one that begins with the whole of the one before takes its place, as such a phone asked for the computer's page does not say it is one. */
+export function heardWords(results) {
+  const pieces = [...results].map((result) => result[0].transcript), plain = (piece) => ` ${piece} `.toLowerCase().replace(/\s+/g, ' ');
+  return pieces.filter((piece, i) => i === pieces.length - 1 || !plain(pieces[i + 1]).startsWith(plain(piece))).join('').replace(/\s+/g, ' ');
+}
+
 /** What an empty line says while the microphone listens: the words said are written there. */
 export const LISTENING_HINT = 'Listening…';
 
@@ -1195,23 +1214,42 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     looks();
   }
 
-  function listenInBrowser() {
-    const heard = new Speech();
+  /** Listens by the browser's own ears. `since` is given for a go begun again, by itself, because the last heard nothing: when Speak was pressed. */
+  function listenInBrowser(since = null) {
+    const heard = new Speech(), begun = Date.now(), again = since !== null;
+    let got = false, wrong = false;
     heard.lang = navigator.language || 'en-GB';   // the speaker's own English (en-IE, en-GB), which hears an accent better
-    heard.continuous = true;
+    heard.continuous = !piecesAreFinal(navigator.userAgent);
     heard.interimResults = true;
-    heard.onresult = (event) => { if (listening === heard) show([...event.results].map((result) => result[0].transcript).join('').replace(/\s+/g, ' ')); };
+    heard.onresult = (event) => {
+      if (listening !== heard) return;
+      const said = heardWords(event.results);
+      got ||= Boolean(said.trim());
+      show(said);
+    };
     heard.onerror = (event) => {
+      wrong = event.error !== 'no-speech';
+      if (again) return;   // said as it ends: nothing was heard
       // a browser with the name and no service behind it: the service hears instead, from now on
       if (event.error === 'network' && serviceHears && !useService) { useService = true; heard.onend = null; listening = null; stopped(); listenWithService(); return; }
       if (event.error === 'not-allowed' || event.error === 'service-not-allowed') says.textContent = NO_MIC;
       else if (event.error !== 'aborted' && event.error !== 'no-speech') says.textContent = NOT_HEARD;
     };
-    heard.onend = () => { if (listening === heard) stopped(); };
-    heard.onstart = () => { if (listening === heard) wentQuiet(); };   // once the browser has been allowed to
-    try { heard.start(); } catch { return; }
+    heard.onend = () => {
+      if (listening !== heard) return;
+      const now = Date.now(), making = makeAfter;
+      // a phone stops by itself after five seconds of quiet, and said nothing of it: whoever is slow to begin said it all to a microphone that
+      // was off (24 Dec 2026). It goes on listening, for as long as it does on a computer
+      if (!got && !wrong && !finishing && now - begun >= GO_LEAST && now - (since ?? begun) < QUIET_MOST && listenInBrowser(since ?? begun)) return;
+      stopped();
+      if (!got && !making && !says.textContent) tell(NOTHING_HEARD);
+    };
+    heard.onstart = () => { if (listening === heard && !again) wentQuiet(); };   // once the browser has been allowed to
+    try { heard.start(); } catch { return false; }
+    if (again) { listening = heard; return true; }   // looking as it did, its half a minute going on from the press
     on(heard);
     wentQuiet();   // and from the press, for a browser that never says it has begun, nor why not
+    return true;
   }
 
   // Listening from the press itself, as the browser's own recognition does: it used to wait for the microphone to open
@@ -1226,7 +1264,10 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
         if (!recording) { stopped(); return; }   // before the microphone opened: closed as soon as it does (below)
         try {
           const said = await recording.stop();
-          if (listening === held) show(said);
+          if (listening === held) {
+            show(said);
+            if (!said?.trim() && !makeAfter && !says.textContent) tell(NOTHING_HEARD);
+          }
         } catch {
           // pressed Make it, the rest of what they asked never heard: half a question makes the wrong reel, so it waits for the rest
           if (listening === held) { makeAfter = false; tell(box.value.trim() ? LOST_SAYS : NOT_HEARD); }
