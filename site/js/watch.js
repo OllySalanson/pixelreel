@@ -743,9 +743,10 @@ export function startWatching() {
     if (wait.part !== null) part = Math.max(part, wait.part);   // it never goes backwards
     // as many frames in the strip as scenes are written; the one Peter is recording, while he does
     const written = Math.max(now.written ?? 0, now.lines ?? 0, draws.length);
-    // of somebody's own trouble, nothing: a teapot stood by a child's worst question. Until it is known, Reelie alone
-    if (moment.cares || moment.rung) paintQuiet(px);
-    else paintMaking(px, { t, still, step: Math.max(0, step), words: said || heading.textContent, things: moment.plays ? things : [], draws, written, recorded: now.recorded ?? 0, easel, me });
+    // of somebody's own trouble, nothing: a teapot stood by a child's worst question. Over the dead, what was asked, held still. And Reelie only once it is known to be neither (moment.waits)
+    const shows = moment.waits;
+    if (shows === 'nobody' || shows === 'grave') paintQuiet(px, shows === 'grave' ? said || heading.textContent : '');
+    else paintMaking(px, { t, still, step: Math.max(0, step), words: said || heading.textContent, things: moment.plays ? things : [], draws, written, recorded: now.recorded ?? 0, easel, me, alone: shows === 'alone' });
     made.show(part);
     if (!still) again = setTimeout(() => requestAnimationFrame(draw), draws.length ? 80 : 40);   // what pops up and hops, before there is a scene to draw, twice as often: there is little to draw
   };

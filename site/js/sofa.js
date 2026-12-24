@@ -356,3 +356,6 @@ export async function startSofa(room) {
   const line = navigator.connection;
   if (!line?.saveData && !/2g|3g/.test(line?.effectiveType ?? '')) setTimeout(() => load(), 1500);
 }
+
+// It runs by itself, before the page's other scripts (`first`, site/pages/plans.html): after them, on a slow phone, everybody came ten seconds after the prices (24 Dec 2026)
+if (globalThis.document?.getElementById?.('sofa')) startSofa(document.getElementById('sofa'));

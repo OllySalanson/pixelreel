@@ -1425,7 +1425,9 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
     // a reel's page opened while its reel is made, which needs more room on a short screen than one made (boot.js)
     opened: ['queued', 'writing', 'recording'].includes(links.reelstate) ? ' data-opened="making"' : namedLong(links.reeltitle),
     countedwith: counting ? (doorOn?.counts ? ', itself and with Google Analytics' : ' with Google Analytics') : '',
-    scripts: scriptsAhead('/site/js/main.js', facts.module),   // and those of the page's own script
+    // and those of the page's own script; before them all, the script of what the page is a picture of, and the picture, which run and come before the rest of it is awake
+    scripts: (facts.art ? `<link rel="ahead" as="image" fetchpriority="high" href="${escapeHtml(facts.art)}">\n` : '') + scriptsAhead(facts.first, '/site/js/main.js', facts.module),
+    first: facts.first ? `<script type="module" src="${escapeHtml(facts.first)}"></script>\n` : '',
     ahead: ahead.join('\n'),
     title: escapeHtml(title),
     shared: escapeHtml(shared ?? title),
