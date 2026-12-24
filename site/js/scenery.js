@@ -119,10 +119,13 @@ export function startScenes() {
     for (const entry of entries) size(scenes.find((s) => s.canvas === entry.target));
   });
   for (const scene of scenes) { seen.observe(scene.canvas); sized.observe(scene.canvas); }
-  addEventListener('pointermove', (e) => {
+  const over = (e) => {
     pointerAt = { x: e.clientX, y: e.clientY, when: performance.now() };
     document.documentElement.classList.toggle('on-reelie', !calm() && Boolean(onReelie(e)));
-  }, { passive: true });
+  };
+  addEventListener('pointermove', over, { passive: true });
+  addEventListener('pointerdown', over, { passive: true });   // a finger comes down with no move before it: the page knows at once whether it is on Reelie
+  addEventListener('mousedown', (e) => { if (e.detail > 1 && !calm() && onReelie(e)) e.preventDefault(); });   // pressed quickly, over and over, it is Reelie that is pressed, and no words near it are picked
   addEventListener('click', (e) => {
     const scene = calm() ? null : onReelie(e);
     if (!scene) return;

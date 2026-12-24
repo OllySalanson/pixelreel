@@ -127,6 +127,12 @@ button { font: inherit; letter-spacing: inherit; word-spacing: inherit; color: i
 /* Two quick presses on a key (Next, Next) are two presses, never a phone's "tap twice to zoom in": the page jumped to
    twice its size under a child's finger. Two fingers still make the page bigger, and one still moves it. */
 button, .btn, summary, label, input, select, textarea { touch-action: manipulation; }
+/* A phone shades grey whatever it takes a press to be for. Pressing Reelie, who is only painted, that was the whole band of the page, a flash at every
+   press (24 Dec 2026). So nothing is shaded but a link or a key with no pressed look of its own, whose only sign it is that the press was heard. */
+html { -webkit-tap-highlight-color: transparent; }
+a, button, summary, label, input, select, textarea { -webkit-tap-highlight-color: initial; }
+/* and a drawing that answers a press for itself is never shaded, nor picked up as if to copy it, held or pressed twice */
+.scene, .reel canvas, .munch-press, .munch-watch, .daft-screen { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 :focus-visible { outline: var(--u) solid var(--focus); outline-offset: var(--u); }
 .reel:focus { outline: none; }   /* a reel given the keyboard by a press of the mouse (pressedFull in player.js) is nothing to press itself: no ring round the whole player */
 .night { --focus: #ffffff; }
@@ -278,6 +284,8 @@ html[data-paper="night"] .top .top-make:is(:root[data-account="in"][data-more] *
 :is(.night, [data-paper="night"] .sky) :is(h1, h2, h3, p):not(:is(.reel, .poster, .mynotes, .theatre, dialog, .foot) *, .eyebrow, .sr-only, .watch-before, .watch-what, :has(.btn)) { padding-inline-start: var(--u); }
 .scene { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
 .on-reelie, .on-reelie * { cursor: pointer; }   /* Reelie is pressable (scenery.js), though it is only painted */
+/* a finger held on it, or pressing it twice, does not pick the words nearest it */
+@media (pointer: coarse) { .on-reelie, .on-reelie * { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; } }
 .night > .wrap { position: relative; }
 
 /* ---------------------------------------------------------------- bands of sky: a morning, and night on Dark paper */
@@ -1703,6 +1711,8 @@ html[data-paper="night"] .mynotes { --box: var(--navy); --box-ink: var(--cream);
 /* The keys of the box are small and plain: a picture each, no frame, a finger's width to press. */
 .mynotes-key { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; padding: 0; color: var(--box-ink); background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .mynotes-key:focus-visible { outline-offset: calc(var(--u) * -1); }
+.mynotes-key:active { background: var(--box-chip); }   /* its pressed look, and a question's: a phone shades neither (white in the white box, it would not show) */
+.mynotes-try-one:active { background: var(--box-lit); }
 .mynotes-key:disabled { opacity: 0.4; pointer-events: none; }
 /* each key's picture sits in a square a little smaller than the key, which is what lights up */
 .mynotes-key .ico { box-sizing: content-box; fill: currentColor; }
