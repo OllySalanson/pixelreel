@@ -143,6 +143,9 @@ button { font: inherit; letter-spacing: inherit; word-spacing: inherit; color: i
 /* Two quick presses on a key (Next, Next) are two presses, never a phone's "tap twice to zoom in": the page jumped to
    twice its size under a child's finger. Two fingers still make the page bigger, and one still moves it. */
 button, .btn, summary, label, input, select, textarea { touch-action: manipulation; }
+/* and a key held is a key pressed (boot.js), never a word of it picked out to be copied */
+button, summary { -webkit-user-select: none; user-select: none; }
+label:has([type="checkbox"], [type="radio"]) { -webkit-user-select: none; user-select: none; }
 /* A phone shades grey whatever it takes a press to be for. Pressing Reelie, who is only painted, that was the whole band of the page, a flash at every
    press (24 Dec 2026). So nothing is shaded but a link or a key with no pressed look of its own, whose only sign it is that the press was heard. */
 html { -webkit-tap-highlight-color: transparent; }
@@ -232,13 +235,15 @@ html[data-paper="night"] .top { --focus: #ffffff; --bar: var(--night); --bar-ink
    brightest thing on the screen while a reel was made, and someone waiting for theirs asked "Did it not work? Do I press that?"
    (the usability test of 12 Dec 2026, Kayla); and on the step before Pay, where it was the one bright key while Pay waited for its tick, and
    five of eight would have pressed it (24 Dec 2026). On Dark paper it is navy then, with gold words and a gold frame (Version 157), drawn
-   inside it, with the notched corners of every button: as its edge, outside it, it stood 4 pixels larger on every side (round 124) */
-body:is(:root[data-account="in"][data-more] > *, :has(.sky):not(.page-home), .page-reel-gone, :has(#till-pay:not([hidden]))) .top .top-make { --bg: #ffffff; --fg: var(--ink); --lip: var(--edge); }
-html[data-paper="night"] body:is(:root[data-account="in"][data-more] > *, :has(.sky):not(.page-home), .page-reel-gone, :has(#till-pay:not([hidden]))) .top .top-make { --bg: var(--navy); --fg: var(--gold); }
-html[data-paper="night"] body:is(:root[data-account="in"][data-more] > *, :has(.sky):not(.page-home), .page-reel-gone, :has(#till-pay:not([hidden]))) .top .top-make::before { content: ''; position: absolute; inset: var(--u); pointer-events: none;
+   inside it, with the notched corners of every button: as its edge, outside it, it stood 4 pixels larger on every side (round 124).
+   The pages are named, and not found by what is in them: with body:has(.sky) here, every word that changed on any page (a caption, the clock, a letter typed) had Chrome read the style of all of it
+   again: 17 thousandths of a second for each on the front page of a phone slowed four times, and 1.4 without (24 Dec 2026) */
+body:is(:root[data-account="in"][data-more] > *, .page-reel, .page-watch, .page-reel-gone, .page-examples, .page-plans:has(#till-pay:not([hidden]))) .top .top-make { --bg: #ffffff; --fg: var(--ink); --lip: var(--edge); }
+html[data-paper="night"] body:is(:root[data-account="in"][data-more] > *, .page-reel, .page-watch, .page-reel-gone, .page-examples, .page-plans:has(#till-pay:not([hidden]))) .top .top-make { --bg: var(--navy); --fg: var(--gold); }
+html[data-paper="night"] body:is(:root[data-account="in"][data-more] > *, .page-reel, .page-watch, .page-reel-gone, .page-examples, .page-plans:has(#till-pay:not([hidden]))) .top .top-make::before { content: ''; position: absolute; inset: var(--u); pointer-events: none;
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--gold), calc(var(--u) * -1) 0 0 0 var(--gold), var(--u) 0 0 0 var(--gold), 0 var(--u) 0 0 var(--gold),
     calc(var(--u) * -1) var(--u) 0 0 var(--gold), var(--u) var(--u) 0 0 var(--gold), 0 calc(var(--u) * 2) 0 0 var(--gold); }
-html[data-paper="night"] body:is(:root[data-account="in"][data-more] > *, :has(.sky):not(.page-home), .page-reel-gone, :has(#till-pay:not([hidden]))) .top .top-make:active::before {
+html[data-paper="night"] body:is(:root[data-account="in"][data-more] > *, .page-reel, .page-watch, .page-reel-gone, .page-examples, .page-plans:has(#till-pay:not([hidden]))) .top .top-make:active::before {
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--gold), calc(var(--u) * -1) 0 0 0 var(--gold), var(--u) 0 0 0 var(--gold), 0 var(--u) 0 0 var(--gold); }
 /* The account: Sign in, in words, or a little person with a tick on their shoulder, whose key opens the menu under it */
 /* how tall the bar is (boot.js), said here as well, as in the bar itself --bar is its colour */
@@ -492,6 +497,7 @@ html:is(.translated-ltr, .translated-rtl) :is(.hero-lead, .mynotes-get) > font:h
 :root[data-account="in"] #make .mynotes-comfort { margin-inline-end: -0.25rem; }
 /* and the things to try are their questions alone, with a tick at the end of the one put in: an arrow up said nothing to any of them */
 :root[data-account="in"] #make .mynotes-try-one { position: relative; padding-inline: 0.9rem 2.5rem; }
+:root[data-account="in"] #make .mynotes-try-one > .film { display: none; }
 :root[data-account="in"] #make .mynotes-try-one::before { display: none; position: absolute; inset: 0 0 0 auto; min-inline-size: 2.5rem; }
 :root[data-account="in"] #make .mynotes-try-one[aria-pressed='true']::before { display: block; }
 /* two of them where they stand one over another: with four the box was far taller than what stands beside it */
@@ -723,8 +729,11 @@ html[data-asked] .watch .reel-big { visibility: hidden; }   /* its poster was pr
 .reel-stop:disabled { opacity: 0.6; cursor: default; }
 .reel-stop[hidden], html:not([data-scripts]) .reel-stop { display: none; }
 html[data-scripts][data-made] #watch[data-state="writing"] .reel:not(.is-full) .reel-stop[hidden] { display: block !important; visibility: hidden; }   /* its room: over the page's [hidden] */
-/* a finger drawn across the picture moves a scene (player.js): sideways is the reel's, up and down still moves the page */
-.reel canvas { touch-action: pan-y; }
+/* a finger drawn across the picture moves a scene (player.js): sideways is the reel's, up and down still moves the page, and two
+   fingers make it bigger, as they do every other part of the page and every photo: on the picture they did nothing (24 Dec 2026).
+   Made bigger, a finger moves about in it, every way (player.js marks the page) */
+.reel canvas { touch-action: pan-y pinch-zoom; }
+:root[data-near] .reel canvas { touch-action: auto; }
 /* A press on the picture that pauses the reel, or plays it on, shows which in its middle for a moment (player.js,
    pulse): a square of night with the mark in cream, as the key that fills the screen is drawn, there and gone in
    steps. It takes no press, so a second press reaches the picture under it; held still (Easier reading, or the device)
@@ -847,7 +856,7 @@ html.reel-filling { overflow: hidden; }
 .reel.is-sorry .reel-keys, .reel.is-sorry .reel-seek { display: none; }
 .reel.is-sorry .reel-cap { padding-bottom: 1.25rem; }
 .reel-big .ico { width: 1.4rem; height: 1.6rem; fill: currentColor; }
-.reel-seek { position: relative; height: 1.125rem; background: #22344f; border-block: var(--u) solid var(--frame); box-sizing: content-box; cursor: pointer; touch-action: pan-y; overflow: hidden; isolation: isolate; }
+.reel-seek { position: relative; height: 1.125rem; background: #22344f; border-block: var(--u) solid var(--frame); box-sizing: content-box; cursor: pointer; touch-action: pan-y pinch-zoom; overflow: hidden; isolation: isolate; }
 .reel-seek:focus-visible { clip-path: inset(calc(var(--u) * -2) 0); }   /* the keyboard's ring 4 pixels clear over and under it, as round every key; cut where it ends, so the frame closes it */
 .reel-seek-fill, .reel-seek-made { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--gold); }
 .reel-seek-fill::after, .reel-seek-made::after { content: ''; position: absolute; z-index: 1; top: 0; bottom: 0; right: calc(var(--u) * -1); width: calc(var(--u) * 2); background: #fff; }   /* over the marks where scenes start: Back and Next leave it on one, and the mark cut the white in two (round 129, Maureen) */
@@ -1268,6 +1277,10 @@ html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-l
 .mine-rename { min-width: 0; gap: 0.5rem 1rem; }
 /* the box is as wide as the poster above it, so the whole name shows, with Save and Cancel under it */
 .mine-rename input { flex: 1 1 100%; width: 0; min-width: 0; max-width: 100%; padding: 0.6rem 0.8rem; font: 500 1.25rem/1.4 var(--font); letter-spacing: var(--tracking); color: var(--ink); background: var(--paper); border: var(--u) solid var(--line); border-radius: 0; }
+/* on the way from the examples' wall to a reel (boot.js): what was pressed there, big, under the bar, in the dark it hung in, while the page behind it asks for the reel */
+:root[data-way] { --way: min(100vw, 53.5rem, (100vh - 17rem) * 1.754); overflow: hidden; }
+:root[data-way] body::before { content: ''; position: fixed; inset: 0; z-index: 48; background: #0b1322 var(--way-film) center calc(50% - 1rem) / var(--way) auto no-repeat; image-rendering: pixelated; }
+:root[data-way] body::after { content: var(--way-words); position: fixed; z-index: 49; top: calc(50% - 1rem + var(--way) / 3.508 + 1.25rem); inset-inline: 0; padding-inline: 1.25rem; font: 2.5rem/1 var(--pixel); text-align: center; text-wrap: balance; color: #f8f7dd; }
 /* over the whole page while something is dragged across it: one plain panel to aim for */
 .drop-over { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: var(--gutter); background: rgba(11, 18, 32, 0.9); pointer-events: none; }
 .drop-over-in { display: grid; justify-items: center; gap: 0.5rem; padding: clamp(1.75rem, 5vw, 3rem) clamp(1.75rem, 6vw, 4.5rem); text-align: center; color: var(--ink); background: var(--card);
@@ -1337,7 +1350,7 @@ html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-l
 /* where a reel has gone (signal.js): what happened and what to do about it on one side, and on the other an old set, with what its fuzz was and the
    reel that tells it under it. On a phone they stand one under another, and what Pixel Reel is comes last */
 .telly { margin: 0; }
-:root:not([data-scripts]) :is(.telly, .fuzz-ours) { display: none; }   /* nothing draws on it: it was a hole the size of a telly */
+:root:not([data-scripts]) .telly { display: none; }   /* nothing draws on it: it was a hole the size of a telly */
 .telly canvas { width: 100%; height: auto; aspect-ratio: 16 / 9; image-rendering: pixelated; }
 .duo.fuzz { grid-template-rows: auto auto 1fr; row-gap: 0; align-items: start; }
 .fuzz > .head { grid-area: 1 / 1 / span 2; align-self: end; }   /* taller than the set in big letters, it reaches down beside the words, and leaves no hole over them */
@@ -1867,6 +1880,24 @@ html[data-paper="night"] .mynotes { --box: var(--navy); --box-ink: var(--cream);
 }
 .mynotes-try-one[data-x="1"] { --x: 1; } .mynotes-try-one[data-x="2"] { --x: 2; } .mynotes-try-one[data-x="3"] { --x: 3; } .mynotes-try-one[data-x="4"] { --x: 4; } .mynotes-try-one[data-x="5"] { --x: 5; } .mynotes-try-one[data-x="6"] { --x: 6; } .mynotes-try-one[data-x="7"] { --x: 7; } .mynotes-try-one[data-x="8"] { --x: 8; } .mynotes-try-one[data-x="9"] { --x: 9; }
 .mynotes-try-one[data-y="1"] { --y: 1; } .mynotes-try-one[data-y="2"] { --y: 2; } .mynotes-try-one[data-y="3"] { --y: 3; } .mynotes-try-one[data-y="4"] { --y: 4; } .mynotes-try-one[data-y="5"] { --y: 5; } .mynotes-try-one[data-y="6"] { --y: 6; } .mynotes-try-one[data-y="7"] { --y: 7; } .mynotes-try-one[data-y="8"] { --y: 8; } .mynotes-try-one[data-y="9"] { --y: 9; }
+/* a still out of its own film, where it has one: what is beside a question is what is watched when it is pressed. It is the whole of the key's near end,
+   inside its frame, and pressed, the tick lies over it. Those out of sight have the room and not the picture, so nothing moves as the arrow round brings
+   them up, and nothing is fetched for nobody. In a narrow list the room is for the words */
+@container (min-width: 16.51rem) {
+  .mynotes-try-one.has-film { position: relative; gap: 0.75rem; padding: var(--u) calc(var(--u) * 3) var(--u) 0; }
+  .mynotes-try-one.has-film::before { display: none; }
+  .mynotes-try-one.has-film[aria-pressed='true']::before { display: block; position: absolute; inset: 0 auto 0 0; width: calc(107px + var(--u)); }
+  .mynotes-try-one > .film { display: block; flex: none; align-self: stretch; width: 107px; min-height: 61px; margin: calc(var(--u) / -2) calc(var(--u) / 2); box-shadow: 0 0 0 calc(var(--u) / 2) var(--box-chip-line); }
+  .mynotes-try-one > .film > img { display: block; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+  .mynotes-try-one[aria-pressed='true'] > .film > img { opacity: 0.25; }
+  .mynotes-try-list > li:nth-child(n + 5) .film > img { display: none; }
+  .mynotes-try-list > li:nth-child(n + 5) > [data-x]:not([aria-pressed='true'])::before { background-image: none; }
+}
+@container (max-width: 16.5rem) { .mynotes-try-one > .film { display: none; } }
+@media (max-width: 61.99rem) {
+  .mynotes-try-list > li:nth-child(n + 3) .film > img { display: none; }
+  .mynotes-try-list > li:nth-child(n + 3) > [data-x]:not([aria-pressed='true'])::before { background-image: none; }
+}
 .mynotes-try-one:disabled { opacity: 0.6; cursor: progress; }
 @media (max-width: 61.99rem) { .mynotes-try-list > li:nth-child(n + 3) { visibility: hidden; } }
 /* where the box is narrow, the arrow in its own small room, the words with all they can have. The list is as wide as the box and its frame */
@@ -2275,8 +2306,8 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
 .seat-have { display: grid; place-items: center; min-height: 3.6rem; padding-block: 0.35rem; font-weight: 700; line-height: 1.2; text-wrap: balance; border: 2px dashed; }   /* what they have already: a patch sewn on, where the others have a key */
 .seat-more { grid-row: 4; margin: 0.7rem -0.3rem 0; font-size: 0.875rem; line-height: 1.3; }
 .seat-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-[data-late] .seat-mine { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 0.5rem 1rem; }
-[data-late] .seat-mine > .btn { width: auto; min-width: min(100%, 13rem); margin-top: 0; }
+[data-alone] .seat-mine { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 0.5rem 1rem; }
+[data-alone] .seat-mine > .btn { width: auto; min-width: min(100%, 13rem); margin-top: 0; }
 /* a small phone: a key is as wide as its seat, so that its two words stay on one line, and what is around the words gives way first */
 @container plans (width < 23rem) {
   :is(.seat-many, .seat-price) { margin-inline: -0.3rem; }
@@ -2352,7 +2383,7 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
   .sofa { --cell: 2px; --ends: 0.75rem; }
   .sofa-screen { justify-self: center; margin-bottom: calc(var(--cell) * 84); }
   .seats { display: block; }
-  .seat, [data-late] .seat-mine { display: grid; grid-template-rows: none; padding-block: 1.4rem 1rem; }
+  .seat, [data-alone] .seat-mine { display: grid; grid-template-rows: none; padding-block: 1.4rem 1rem; }
   .seat > * { grid-row: auto !important; }
   .seat-price strong { display: inline; font-size: 2.2rem; }
 }

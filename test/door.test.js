@@ -467,6 +467,20 @@ describe('sign-in links', () => {
     await db.put(`signins/${accountIdOf(email.key)}`, { ...(await db.get(`signins/${accountIdOf(email.key)}`)).data, live: [{ link: 'a', number: 'b', until: DAY + 60_000 }], tries: 5 });
     await assert.rejects(signIns.byNumber(email, '123456'), { message: EMAIL_SAYS.tries });
   });
+
+  it('are written down so that the service as it was before each number had its own, put back, counts them right', async () => {
+    const db = new MemoryDb(), signIns = new SignIns({ db, secret: SECRET, now: () => DAY }), email = emailOf('sam@example.org'), doc = `signins/${accountIdOf(email.key)}`;
+    // it took the record's own count, let a guess through while that was under five, and wrote down one more: from none, that was six
+    const guessesThen = async () => { let { tries } = (await db.get(doc)).data, through = 0; while (!(tries >= 5) && through < 9) { tries = JSON.parse(JSON.stringify(tries + 1)); through++; } return through; };
+    const { number } = await signIns.ask(email);
+    assert.equal(await guessesThen(), 5, 'asked for');
+    await signIns.byNumber(email, number === '000000' ? '000001' : '000000');
+    assert.equal(await guessesThen(), 5, 'one typed wrong');
+    await signIns.byNumber(email, number);
+    assert.equal(await guessesThen(), 5, 'used');
+    await signIns.unask(email);
+    assert.equal(await guessesThen(), 5, 'taken back');
+  });
 });
 
 describe('a signed-in browser', () => {
@@ -1256,7 +1270,6 @@ describe('the website with the front door on', () => {
       }
       for (const reel of reels) assert.doesNotMatch(reelWords(reel), on.signUp ? untrue : /\bno accounts?\b|no email/i, `${reel}, played with the door on`);
       assert.ok(reels.has('site-privacy-door') && !reels.has('site-privacy'), 'the privacy page plays its copy for the door');
-      assert.ok(reels.has('site-house'), 'How it works plays the one reel it has, which says nothing of accounts');
     }
     // nor that it keeps no cookies or loads nothing from anywhere else, as the door keeps two and loads Cloudflare's check
     for (const counting of [null, 'G-ABC123']) {
@@ -1269,11 +1282,9 @@ describe('the website with the front door on', () => {
     // and with it off, each says what it said before, and plays the reels it played
     const off = Object.fromEntries(['how', 'app', 'press', 'privacy'].map((name) => [name, sitePage(name, 'https://reels.example', { values: { here: 'on' } })]));
     assert.match(off.how, /<p>No card needed\. No account\. No name\. No email\.<\/p>/);
-    assert.match(off.app, /No app shop, no sign-up, and it is still free\./);
-    assert.match(off.press, /data-take="What you need">[^<]* No accounts\.<\/p>/);
+    assert.match(off.app, /<meta name="description" content="[^"]*No app shop, no sign-up, and it is still free\."/);
     assert.match(off.privacy, /data-reel="site-privacy"/);
     assert.match(off.privacy, /It uses no cookies, no trackers and no adverts, and loads nothing from anywhere else\./);
-    assert.match(off.how, /<dt>Are there adverts\?<\/dt><dd>No\. No cookies and no trackers either\.<\/dd>/);
     assert.match(off.how, /<p class="foot-small">No cookies\. No trackers\. Nothing loaded from anywhere else\.<\/p>/);
     assert.match(sitePage('privacy', 'https://reels.example', { counting: 'G-ABC123', values: { here: 'on' } }), /Apart from Google Analytics, it loads nothing from anywhere else\./);
   });

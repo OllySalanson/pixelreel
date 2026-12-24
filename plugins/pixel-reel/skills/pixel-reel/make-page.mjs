@@ -1743,7 +1743,7 @@ const HATS = {
   pointed: ['....kk.....', '...kCCk....', '...kCCk....', '..kCCyCk...', '..kCyyyCk..', '.kCCCCCCk..', 'kkkkkkkkkkk'],
   wreath: ['.gGgGgGg.', 'gG.....Gg'],
   plume: ['..rr.', '.rRr.', '.rr..', '..k..'],
-  'nurse-cap': ['.kkkkk.', 'kwwrwwk', 'kwrrrwk', 'kkkkkkk'],
+  'nurse-cap': ['.kkkkk.', 'kwwgwwk', 'kwgggwk', 'kkkkkkk'],
   cowboy: ['....kkkkk....', '...knnknnk...', 'k..knnnnnk..k', 'knkkNNNNNkknk', '.knnnnnnnnnk.', '..kkkkkkkkk..'],
   sailor: ['...kkkkk...', '..kwwwwwk..', '.kwwwwwwwk.', '.kwwwwwwwk.', 'kweeeeeeewk', '.kkkkkkkkk.'],
   'top-hat': ['.kkkkkkk.', '.kZZZZZk.', '.kZZZZZk.', '.kAAAAAk.', 'kZZZZZZZk', 'kkkkkkkkk'],
@@ -1879,6 +1879,32 @@ const HATS = {
   'xhosa-wrap': ['...kkkkkkk...', '.kkCCkkCCkkk.', 'kCCkkCCkkCCkk', 'kkkCCkkCCkkCk', 'kCCkkkCCkkCCk', '.kwkwkwkwkwk.', '..kkkkkkkkk..'],
   'band-shako': ['....www..', '...www...', '.kkkkkkk.', '.kAAyAAk.', '.kAyyyAk.', '.kyyyyyk.', 'kkkkkkkkk']
 };
+
+/** How most of one people look, for somebody a reel gives no skin or hair (usualLook). */
+const DEEP = { skins: ['deep'], hairs: ['black'] }, BROWN = { skins: ['medium', 'deep'], hairs: ['black'] }, TAN = { skins: ['medium'], hairs: ['black'] }, FAIR = { skins: ['light', 'medium'], hairs: ['black'] };
+/** The dress of one people. A kilt, a hijab and everyday clothes go with anybody. */
+const DRESS_LOOKS = {
+  ...Object.fromEntries(['maasai', 'gele', 'agbada', 'xhosa-dress', 'kente'].map((name) => [name, DEEP])),
+  ...Object.fromEntries(['sari', 'gandhi-cap', 'chaniya-choli', 'galabeya', 'thobe', 'pharaoh', 'ancient-egyptian'].map((name) => [name, BROWN])),
+  ...Object.fromEntries(['barong', 'thai-dance', 'hula'].map((name) => [name, TAN])),
+  ...Object.fromEntries(['kimono', 'samurai', 'hanbok', 'ao-dai', 'tang-suit', 'chinese-emperor', 'rice-farmer'].map((name) => [name, FAIR]))
+};
+/** The people a label names somebody as one of. Those who look every way, as the British, Romans, South Africans and Israelis do, are left to chance, and so is a girl called Maya. */
+const NAMED_LOOKS = [
+  [/\b(?:west indian|african|nigerian|ghanaian|kenyan|ugandan|tanzanian|ethiopian|somali|sudanese|congolese|rwandan|senegalese|zimbabwean|zulu|xhosa|yoruba|maasai|caribbean|jamaican|haitian|barbadian|windrush|aboriginal)s?\b/i, DEEP],
+  [/\b(?:indian|pakistani|bengali?|bangladeshi|punjabi|tamil|sri lankan|egyptian)s?\b/i, BROWN],
+  [/\b(?:nepali|nepalese|sherpa|thai|filipino|filipina|indonesian|malay|hawaiian|samoan|polynesian|m[a\u0101]ori|aztec|mayan|inca|native american)s?\b/i, TAN],
+  [/\b(?:chinese|japanese|korean|mongol|mongolian|tibetan|vietnamese|inuit)s?\b/i, FAIR]
+];
+/**
+ * The look that goes with somebody's dress or the people their label names, or null: by chance alone nearly half were pale, and a Maasai
+ * herder was blond and so was an Egyptian baker (24 Dec 2026). Whoever is described is drawn as described, whatever they wear.
+ */
+function usualLook({ wears, label }) {
+  if (Object.hasOwn(DRESS_LOOKS, wears ?? '')) return DRESS_LOOKS[wears];
+  const says = String(label ?? '').replace(/\bsouth africans?\b/gi, '');
+  return NAMED_LOOKS.find(([people]) => people.test(says))?.[1] ?? null;
+}
 
 /**
  * What a person can wear, which says what they do: the colours of their top (C), trousers or
@@ -5943,9 +5969,9 @@ const THINGS = {
       '.kkkkkkkkkkbbkkkkk.........',
       '.kwwwwwwwwwwwwwwwwkk.......',
       '.kwwwwwwwwwwwwwwwwkbk......',
-      '.kwwwwwwrrwwwwwwwwkbbk.....',
-      '.kwwwwwrrrrwwwwwwwkbbbk....',
-      '.kwwwwwwrrwwwwwwwwkkkkkkk..',
+      '.kwwwwwwggwwwwwwwwkbbk.....',
+      '.kwwwwwggggwwwwwwwkbbbk....',
+      '.kwwwwwwggwwwwwwwwkkkkkkk..',
       '.kwwwwwwwwwwwwwwwwwwwwwwk..',
       '.kyyyyyyyyyyyyyyyyyyyyyyyk.',
       '.kgggyyygggyyygggyyygggyyk.',
@@ -5959,10 +5985,10 @@ const THINGS = {
   hospital: {
     group: 'Health', says: 'a hospital or a doctors’ surgery',
     rows: [
-      '..........kkkkkk..........',
-      '..........kwrrwk..........',
-      '..........krrrrk..........',
-      '..........kwrrwk..........',
+      '.........kkkkkkkk.........',
+      '.........kbwbbwbk.........',
+      '.........kbwwwwbk.........',
+      '.........kbwbbwbk.........',
       'kkkkkkkkkkkkkkkkkkkkkkkkkk',
       'kwwwwwwwwwwwwwwwwwwwwwwwwk',
       'kwwkkkwwkkkwwwwkkkwwkkkwwk',
@@ -6983,7 +7009,7 @@ const ONLY = Object.freeze({
   server: 'a computer', bank: 'for money', bed: 'to sleep in'
 });
 
-return { PEOPLE, WEARS, outfitOn, personRows, TOPS, LEGS, THINGS, THING_GROUPS, ONLY };
+return { PEOPLE, DRESS_LOOKS, usualLook, WEARS, outfitOn, personRows, TOPS, LEGS, THINGS, THING_GROUPS, ONLY };
 })();
 
 __m['palette.js'] = (() => {
@@ -7296,7 +7322,7 @@ const AIR = 62;
 const PLACES = {
   home: 'Indoors at home: a wall, a window and a wooden floor.',
   office: 'An office: a big window over the town, and a carpet.',
-  surgery: 'A doctors\u2019 surgery or a hospital: a pale wall with a red cross, and a clean floor.',
+  surgery: 'A doctors\u2019 surgery or a hospital: a pale wall with a green first aid sign, and a clean floor.',
   shop: 'Inside a shop: shelves of goods along the back.',
   school: 'A classroom: a blackboard and a wooden floor.',
   kitchen: 'A kitchen: tiles, cupboards and a worktop along the back.',
@@ -7987,8 +8013,9 @@ function place(px, kind, { moon, sun }) {
     px.rect('#5d6f86', 0, GROUND, W, H - GROUND); px.rect('#4f5f74', 0, GROUND, W, 2);
   } else if (kind === 'surgery') {
     px.rect('#d7eee6', 0, 0, W, GROUND); px.rect('#bfe0d4', 0, GROUND - 26, W, 26); px.rect('#9fcbbb', 0, GROUND - 27, W, 1);
-    // the red cross on the right of the wall, clear of anything up high in the middle
-    px.rect(INK, 252, 12, 24, 24); px.rect(LIGHT, 253, 13, 22, 22); px.rect(RED, 261, 16, 6, 16); px.rect(RED, 256, 21, 16, 6);
+    // the first aid sign on the right of the wall, clear of anything up high in the middle: white on green, as a red cross on
+    // white is the Red Cross's own, by law, and means nobody may attack whoever bears it
+    px.rect(INK, 252, 12, 24, 24); px.rect('#2f9a4a', 253, 13, 22, 22); px.rect(LIGHT, 261, 16, 6, 16); px.rect(LIGHT, 256, 21, 16, 6);
     px.rect(INK, 22, 12, 46, 30); px.rect('#c8925a', 23, 13, 44, 28);
     for (const [x, y, c] of [[27, 16, LIGHT], [44, 17, '#ffe08a'], [30, 28, '#8fd3ff'], [48, 29, LIGHT]]) px.rect(c, x, y, 13, 9);
     px.rect('#e9ecef', 0, GROUND, W, H - GROUND); px.rect('#c9ced6', 0, GROUND, W, 2);
@@ -9980,7 +10007,7 @@ function drawActed(t, px, stage, { still, p, times, things, sky, glide }, look, 
   });
 }
 
-return { GROUND, AIR, PLACES, PLACE_SIZE, isPlaceDrawing, isPlaceName, SKY, openingStage, SPOTS, SIZES, CAST, MOVES, BRINGS, TAKES, takenBy, leftBy, WEATHER, weatherOf, LIQUIDS, liquidOf, STAINS, stainOf, LINES, lineOf, MARKS, STAGE_MAX, isThingName, nearestThing, drawingOf, thingWidth, crowded, OWN_MAX, DRAWN_MAX, dayNamed, stageProblems, drawingsProblems, moveTimes, stillSo, arrivals, carriedOn, GOES, isSomeone, stainLost, stainOn, countSays, SHADE_UNDER, drawStage, shotOf };
+return { GROUND, AIR, PLACES, PLACE_SIZE, isPlaceDrawing, isPlaceName, SKY, openingStage, SPOTS, SIZES, CAST, MOVES, BRINGS, TAKES, takenBy, leftBy, WEATHER, weatherOf, LIQUIDS, liquidOf, STAINS, stainOf, LINES, lineOf, MARKS, STAGE_MAX, isThingName, nearestThing, drawingOf, thingWidth, crowded, OWN_MAX, DRAWN_MAX, dayNamed, stageProblems, drawingsProblems, moveTimes, stillSo, arrivals, carriedOn, GOES, isSomeone, isBlankCard, stainLost, stainOn, countSays, SHADE_UNDER, drawStage, shotOf };
 })();
 
 __m['grave.js'] = (() => {
@@ -9991,7 +10018,7 @@ __m['grave.js'] = (() => {
 const { ICONS } = __m['icons.js'];
 const { PEOPLE } = __m['library.js'];
 const { PALETTE } = __m['palette.js'];
-const { drawingOf } = __m['stage.js'];
+const { drawingOf, isBlankCard } = __m['stage.js'];
 
 /** How a reel is to be told, as its writer says: as any reel is, calmly (calmPicture) or with the quiet pictures alone (quietPicture). */
 const TONES = ['plain', 'calm', 'grave'];
@@ -10309,7 +10336,7 @@ function quietThing({ is, label }, drawn, people) {
   if (isSomebody(is)) return { rows: PEOPLE.person.rows, colours: { F: FIGURE, C: FIGURE, T: FIGURE }, small: CHILD.has(is), ...name };
   if (is === 'candle') return { ...CANDLE, ...name };
   const drawing = isQuiet(is) ? drawingOf(is, drawn) ?? (Object.hasOwn(ICONS, is) ? { rows: ICONS[is] } : null) : null;
-  if (!drawing?.rows) return name.label ? name : null;
+  if (!drawing?.rows || isBlankCard({ drawing })) return name.label ? name : null;   // a map nobody has drawn (Wales, for Aberfan) is its name, not an empty white square
   const letters = new Set(drawing.rows.join(''));
   return { rows: drawing.rows, colours: Object.fromEntries([...letters].filter((ch) => ch !== '.' && ch !== ' ').map((ch) => [ch, faded(drawing.colours?.[ch] ?? PALETTE[ch] ?? PALE)])), ...name };
 }
@@ -10841,7 +10868,7 @@ const { bustOf } = __m['busts.js'];
 const { FIGURE } = __m['grave.js'];
 const { ICON_SIZE, ICONS } = __m['icons.js'];
 const { PALETTE } = __m['palette.js'];
-const { outfitOn, PEOPLE, THINGS, TOPS, LEGS, WEARS } = __m['library.js'];
+const { outfitOn, PEOPLE, THINGS, TOPS, LEGS, usualLook, WEARS } = __m['library.js'];
 const { drawingOf, drawStage, SHADE_UNDER, stageProblems } = __m['stage.js'];
 const { drawn: drawnAnswer, drawnProblems, DRAWN } = __m['drawn.js'];
 const { GOES, leaves, squeeze, tosses, TOSSES_MAX, tossesShape, waves, WAVES_MAX, ways } = __m['demos.js'];
@@ -11493,6 +11520,7 @@ function samePeople(pictures, says = [], you = null, named = () => false) {
       who.skin ??= th.skin;
       who.hair ??= th.hair;
       if (th.wears && WEARS[th.wears]) who.dressed = true;
+      who.usual ??= usualLook(th) ?? undefined;
       if (lettersOf(th.id) === 'you' || IS_YOU.test(th.label?.trim() ?? '')) who.you = true;
       for (const [kind, said] of Object.entries(CALLED)) if (said.test(says[i] ?? '')) who.called.add(kind);
       if (!PEOPLE[th.is].outline) who.kinds.add(th.is);
@@ -11522,7 +11550,7 @@ function samePeople(pictures, says = [], you = null, named = () => false) {
       const [kind] = who.kinds, outline = PEOPLE[th.is].outline === true, [called] = who.called;
       const somebody = who.called.size === 1 ? called : hash(`${who.as} at work`) % 2 ? 'woman' : 'man';
       const seen = outline && who.named && who.kinds.size === 1 && GROWN.has(kind) ? kind : outline && who.dressed ? somebody : th.is;
-      return { ...th, is: seen, known: { as: who.as, skin: who.skin, hair: who.hair, ...(you && who.you && (outline || GROWN.has(th.is)) ? { you: you(th.wears ?? null) } : {}) } };
+      return { ...th, is: seen, known: { as: who.as, skin: who.skin, hair: who.hair, ...(who.usual ? { usual: who.usual } : {}), ...(you && who.you && (outline || GROWN.has(th.is)) ? { you: you(th.wears ?? null) } : {}) } };
     })
   }));
 }
@@ -11545,7 +11573,8 @@ function stageLook(th) {
   // an outline is one colour all over, its head (F) and legs too, unless what it wears says otherwise
   if (person.outline) return { C: top, F: top, T: wears?.T ?? top, ...accents };
   const clothes = { C: top, T: wears?.T ?? LEGS[Math.floor(h / 61) % LEGS.length], U: wears?.U ?? INK, ...accents };
-  const skin = th.skin ?? th.known?.skin ?? Object.keys(SKINS)[h % 3], hairs = person.older ? ['grey'] : HAIR_FOR[skin];
+  const usual = th.known?.usual ?? usualLook(th), skins = usual?.skins ?? Object.keys(SKINS);
+  const told = th.skin ?? th.known?.skin, skin = told ?? skins[h % skins.length], hairs = person.older ? ['grey'] : !told && usual ? usual.hairs : HAIR_FOR[skin];
   return { S: SKINS[skin], H: HAIRS[th.hair ?? (person.older ? undefined : th.known?.hair) ?? hairs[Math.floor(h / 3) % hairs.length]], ...clothes };
 }
 
