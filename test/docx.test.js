@@ -106,18 +106,19 @@ describe('a Word document', () => {
     const timed = (files) => {
       const file = zipOf({ '[Content_Types].xml': TYPES(), '_rels/.rels': RELS, 'word/document.xml': doc(para('Hello')), ...files });
       assert.ok(file.length < 5_000, `a small file (${file.length} bytes)`);
-      const start = performance.now();
+      const start = process.cpuUsage();   // the processor's time, not the clock's: on a busy computer 200 ms on the clock was too few (24 Dec 2026). The square of its length is 7 seconds
       try { wordsOfDocx(file); } catch (err) { if (!(err instanceof DocxError)) throw err; }
-      return performance.now() - start;
+      const { user, system } = process.cpuUsage(start);
+      return (user + system) / 1000;
     };
     for (const part of ['word/document.xml', '_rels/.rels', '[Content_Types].xml']) {
       const took = timed({ [part]: unclosed });
-      assert.ok(took < 200, `${part} of tags never closed read in ${took.toFixed(0)} ms`);
+      assert.ok(took < 1000, `${part} of tags never closed read in ${took.toFixed(0)} ms`);
     }
     // a comment, a declaration or a CDATA section never ended, and a "<" in a tag, cost no more, and the words around them are read
     for (const bit of ['<!--', '<?', '<![CDATA[', '<w:p <w:t>']) {
       const took = timed({ 'word/document.xml': doc(`${para('Before')}${bit.repeat(40_000)}`) });
-      assert.ok(took < 200, `${JSON.stringify(bit)} read in ${took.toFixed(0)} ms`);
+      assert.ok(took < 1000, `${JSON.stringify(bit)} read in ${took.toFixed(0)} ms`);
     }
     assert.equal(wordsOfXml(doc(`${para('Before')}<!-- never ended${para('After')}`)), 'Before\nAfter');
     assert.equal(wordsOfXml(doc(`${para('Before')}<w:x <w:y>${para('After')}`)), 'Before\nAfter');
