@@ -2342,6 +2342,25 @@ answer: a popcorn kernel cut open, the drop of water in it turning to steam unti
   with nobody's head off the edge. The wall takes them three at a time, so that its last row is always full: one or two
   over wait. A press keeps the question in the tab, and the box on the home page plays its reel (`WALL_ASKED`).
 
+### A page for each answer
+
+Every drawn answer whose words have been read again has a page that lasts, at `/watch/<its name>`, such as `/watch/why-does-popcorn-pop`: for whoever
+searches for the question, is sent it, or presses it on the examples' wall. Its cartoon comes first, with one Play; then every word of it, written out
+under the pictures it is said over as a page of a comic, whose last frame is empty for whoever is reading; then eight more of the questions. It is in the
+sitemap, called by its question, described by its first line, and shown by its own picture where a link to it is sent (`service/lasting.mjs`,
+`lastingPage` in `service/site.mjs`, `site/pages/answer.html`).
+
+- **The words are `service/lasting.json`**, a list of its own: a question goes in only once somebody who neither wrote nor drew it has read every
+  heading, caption and line of it. They have to be the words said over the drawings, so a line put right later (`service/mends.mjs`) fails
+  `test/lasting.test.js` until it is read again and changed there too. A question that is drawn and not in it has no page.
+- **The voice is the kept reel's** (`Saved.voiceOf`), only ever read: a page records nothing, hands out nothing and costs nothing however often it
+  is watched. Where a line was put right and nobody has had it read since, Play asks for the question on the home page, as the wall did before; that
+  reads it, and the page has the new reading from then on (`site/js/answer.js`).
+- **The stills are drawn from the answers' own cells** (`service/still.mjs`), the labels over them written in the page, so they stay sharp and are
+  translated with it. Only a service that makes reels itself has these pages, as the voices are in its store.
+- On the flow stand they play in borrowed recordings of about the right length (`borrowed` in `scripts/flow-stand.mjs`), so what is heard there is not
+  what is written.
+
 ### A line put right
 
 A line of a reel kept ready that is wrong is put right in `service/mends.mjs`, by the words it was said in

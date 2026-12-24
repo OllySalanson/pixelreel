@@ -22,12 +22,13 @@ import { WRITING_TITLE } from '../site/js/mine.js';   // what a reel is called w
 import { readBody, readBytes } from './body.mjs';
 import { createMcpServer } from './mcp.mjs';
 import { deviceName } from '../site/js/app.js';
+import { LASTING, lastingOf, lastingReel, lastingStill } from './lasting.mjs';
 import { BusyError, FILM_KINDS, FILMS, isId, languageName, lengthOf, LOGO, RESTARTED_SAYS, UPRIGHT_SIZE, VIDEO_SIZE, whyNot } from './reels.mjs';
 import { wordsGiven } from './hints.mjs';
 import { isFine, makersMoment, mayName, putsAway, reelsMoment, tellsOfThem, wasGiven } from './moment.mjs';
 import { goesAway, KINDS } from '../site/js/trouble.js';
 import { printOf, Saved } from './saved.mjs';
-import { addressMeant, addToClaudeLink, appManifest, checkedHtml, EMBED_POLICY, embedPage, helpHtml, LINK_SAYS, linkSaysOf, officialHtml, reelPictureAlt, pagesAt, robotsTxt, sitemapXml, sitePage, sitePolicy, tillFile, TRY_KEPT, TRY_MORE, TRY_ONE, WATCH, watchPage } from './site.mjs';
+import { addressMeant, addToClaudeLink, appManifest, checkedHtml, EMBED_POLICY, embedPage, helpHtml, lastingPage, LINK_SAYS, linkSaysOf, officialHtml, reelPictureAlt, pagesAt, robotsTxt, sitemapXml, sitePage, sitePolicy, tillFile, TRY_KEPT, TRY_MORE, TRY_ONE, WATCH, watchPage } from './site.mjs';
 import { PRESS_PACK, pressPack } from './press.mjs';
 import { DAFT_FIRST, daftReel } from './daft.mjs';
 import { GROUP_NAME, readShelf, shelfFile } from './shelf.mjs';
@@ -1161,8 +1162,9 @@ export const languageChoices = (languages = []) => (languages.length ? ['english
   `<label><input type="radio" name="language" value="${language}"${language === 'english' ? ' checked' : ''}><span lang="${LANG_CODES[language] ?? 'en'}">${escapeHtml(OWN_NAMES[language] ?? languageName(language))}</span></label>`).join('\n          ') : '');
 
 /** One of the site's own pages as HTML, for the service as it is set up, with any `values` and facts (`own`) of this one asking. "watch/<reel>" is the page of one of the site's own reels. */
-const pageHtml = (name, { baseUrl, listed, writer, hearing, reels, counting, door }, values = {}, own = {}) => (name.startsWith('watch/')
-  ? watchPage(name.slice(6), baseUrl, { listed, here: Boolean(writer), counting, door: door?.page ?? null })
+const pageHtml = (name, { baseUrl, listed, writer, hearing, reels, counting, door }, values = {}, own = {}) => (name.startsWith('watch/') && LASTING.includes(name.slice(6))
+  ? lastingPage(name.slice(6), baseUrl, { listed, counting, door: door?.page ?? null, ...values })
+  : name.startsWith('watch/') ? watchPage(name.slice(6), baseUrl, { listed, here: Boolean(writer), counting, door: door?.page ?? null })
   // mic: whether the service hears, for the box on the home page in a browser that cannot (Brave, Firefox)
   : sitePage(name, baseUrl, { listed, counting, door: door?.page ?? null, other: writer?.made?.other?.model ?? null, looks: Boolean(writer?.looksUp), narrators: reels.narrators ?? [], usual: reels.usual ?? 'peter', values: { here: writer ? 'on' : 'off', mic: hearing ? 'on' : 'off', languages: languageChoices(reels.languages ?? []), ...values }, ...own }));
 
@@ -1234,11 +1236,11 @@ function sendPressPack(req, res, context) {
  * (/watch/<name>/card.png): drawn once, the way a made reel's is, and the site's own card if
  * it cannot be.
  */
-async function sendWatchCard(req, res, name, { reels, cards, fresh, log }) {
+async function sendWatchCard(req, res, name, { reels, cards, fresh, log }, given = null) {
   if (fresh || !cards.has(name)) {
     try {
-      const [raw, manifest] = ['reel.json', 'audio/manifest.json'].map((file) => JSON.parse(readFileSync(new URL(`../reels/${name}/${file}`, import.meta.url), 'utf8')));
-      cards.set(name, Buffer.from(await reels.picture(raw, { seconds: lengthOf(raw, manifest), bank: reels.bank?.committed })));
+      const [raw, manifest] = given ?? ['reel.json', 'audio/manifest.json'].map((file) => JSON.parse(readFileSync(new URL(`../reels/${name}/${file}`, import.meta.url), 'utf8')));
+      cards.set(name, Buffer.from(await reels.picture(raw, { seconds: manifest ? lengthOf(raw, manifest) : null, bank: reels.bank?.committed })));
     } catch (err) {
       log(`${name}: its picture could not be drawn: ${err.stack ?? err}`);
       cards.set(name, null);
@@ -1247,6 +1249,46 @@ async function sendWatchCard(req, res, name, { reels, cards, fresh, log }) {
   const png = cards.get(name);
   if (!png) { res.writeHead(302, { ...SAFE, location: '/site/art/share.png', 'cache-control': 'no-store' }).end(); return; }
   sendBytes(req, res, png, { ...SAFE, 'content-type': 'image/png', 'cache-control': fresh ? 'no-cache' : 'public, max-age=3600' });
+}
+
+/** How long where a lasting page's voice is kept is remembered, in ms: a line put right, or read in another voice, is a new one. */
+const VOICE_KNOWN_MS = 10 * 60_000;
+
+/** Where the voice of lasting page `name` is (Saved.voiceOf), or null: asked of the store once in a while, and not at all while nobody has recorded it. */
+async function lastingVoice(name, { saved, voices, log }) {
+  const known = voices.get(name);
+  if (known && Date.now() - known.at < VOICE_KNOWN_MS) return known.voice;
+  const { question, scenes } = lastingOf(name), voice = await saved.voiceOf(question, scenes.map(({ say }) => say)).catch((err) => { log(`${name}: its voice could not be looked for: ${err.message}`); return null; });
+  if (voice) voices.set(name, { at: Date.now(), voice });   // none yet: looked for again next time, as the first to press it has it read (answer.js)
+  return voice;
+}
+
+/**
+ * Lasting page `name` (lasting.mjs) and all it asks for: at /watch/<name>, the page, its picture for a link (card.png) and each scene's (1.png); at
+ * /reels/<name>, what a player asks for of any of the site's own reels: its reel.json, and its voice, which is the store's.
+ */
+async function sendLasting(req, res, [under, name, file = ''], context) {
+  const still = under === 'watch' && /^([1-9]\d?)\.png$/.exec(file), sound = under === 'reels' && /^audio\/(.+)$/.exec(file);
+  const keep = context.fresh ? 'no-cache' : 'public, max-age=3600', json = (body) => sendSqueezed(req, res, 200, body, { ...SAFE, 'content-type': 'application/json', 'cache-control': 'no-cache' });
+  if (under === 'watch' && !file) { sendSitePage(req, res, 200, `watch/${name}`, context, {}, { lasts: await lengthsSoon(context) }); return; }
+  if (still) {
+    const at = `${name}/${still[1]}`;
+    if (!context.stills.has(at)) context.stills.set(at, lastingStill(name, Number(still[1])));
+    const png = context.stills.get(at);
+    if (png) { sendBytes(req, res, png, { ...SAFE, 'content-type': 'image/png', 'cache-control': keep }); return; }
+  }
+  const voice = file ? await lastingVoice(name, context) : null, manifest = voice && { clips: voice.clips };
+  if (under === 'watch' && file === 'card.png') { await sendWatchCard(req, res, name, context, [lastingReel(name, manifest), manifest]); return; }
+  if (under === 'reels' && file === 'reel.json') {
+    // squeezed once for each voice, as it is a tenth of a second's work
+    if (context.lastings.get(name)?.at !== (voice?.at ?? '')) context.lastings.set(name, { at: voice?.at ?? '', body: squeezed(JSON.stringify(lastingReel(name, manifest))) });
+    json(context.lastings.get(name).body);
+    return;
+  }
+  if (sound?.[1] === 'manifest.json') { json(squeezed(JSON.stringify(manifest ?? { clips: [] }))); return; }
+  const bytes = sound && AUDIO_FILE.test(sound[1]) && voice?.clips.some((clip) => clip.file === sound[1]) ? await context.reels.store.get(`${voice.at}/audio/${sound[1]}`) : null;
+  if (!bytes) { sendSitePage(req, res, 404, 'not-found', context); return; }
+  sendBytes(req, res, bytes, { ...SAFE, 'content-type': 'audio/mpeg', 'cache-control': keep });
 }
 
 /**
@@ -1326,7 +1368,7 @@ const DEPLOYED = (() => {
 export function createService({ reels, baseUrl, log = () => {}, limits = null, trustProxy = false, listed = false, fresh = false, writer = null, hearing = null, hearFor = [], bottle = {}, counting = null, extensions = [], kept = {}, pause = new Pause(), door = null, money = null, hello = null, mailed = null, handover = null, refresh = null, keepAwake = null }) {
   const during = keepAwake?.during ?? asItIs;
   const context = {
-    reels, baseUrl: baseUrl.replace(/\/$/, ''), log, limits, listed, fresh, writer, hearing, counting, pause, door: writer ? door : null, money, handover, during, stopping: false, presses: new Map(), pages: new Map(), cards: new Map(), writing: new Map(),
+    reels, baseUrl: baseUrl.replace(/\/$/, ''), log, limits, listed, fresh, writer, hearing, counting, pause, door: writer ? door : null, money, handover, during, stopping: false, presses: new Map(), pages: new Map(), cards: new Map(), stills: new Map(), voices: new Map(), lastings: new Map(), writing: new Map(),
     extensions: new Set(extensions.map((id) => `chrome-extension://${id}`)),
     owner: (writer && door?.owner) || null,
     trustProxy: trustProxy === true ? 1 : Math.max(0, Math.floor(Number(trustProxy)) || 0), fewestForwarded: Infinity
@@ -1401,6 +1443,8 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
       if (reading && path === PRESS_PACK) { sendPressPack(req, res, context); return; }
       const cartoon = reading && /^\/bank\/cartoon\/([a-z0-9.-]{1,160})\.png$/.exec(path);
       if (cartoon) { await sendDaftCard(req, res, daftFrom(cartoon[1]), context); return; }
+      const lasting = reading && context.saved ? /^\/(watch|reels)\/([a-z0-9-]+)(?:\/(.+))?$/.exec(path) : null;
+      if (lasting && LASTING.includes(lasting[2])) { await sendLasting(req, res, lasting.slice(1), context); return; }
       const watch = /^\/watch\/([a-z0-9-]+)(\/card\.png|\/play\.json|\/embed)?$/.exec(path);
       if (reading && watch && WATCH.includes(watch[1])) {
         if (watch[2] === '/card.png') await sendWatchCard(req, res, watch[1], context);
@@ -1414,7 +1458,7 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
         return;
       }
       if (reading && path === '/sitemap.xml' && listed) {
-        res.writeHead(200, { ...SAFE, 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' }).end(sitemapXml(context.baseUrl, context.door?.page ?? null));
+        res.writeHead(200, { ...SAFE, 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' }).end(sitemapXml(context.baseUrl, context.door?.page ?? null, { lasting: Boolean(context.saved) }));
         return;
       }
       // What a phone is told about Pixel Reel as an app is a file like any other, except where

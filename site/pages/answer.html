@@ -1,0 +1,42 @@
+<!--
+title: Why? - Pixel Reel
+description: A question somebody asked, answered in a short cartoon.
+-->
+
+<link rel="stylesheet" href="/site/css/examples.css">
+<link rel="stylesheet" href="/site/css/answer.css">
+<section class="watch sky answer" aria-labelledby="watch-title">
+  <canvas class="scene" data-scene="sky" aria-hidden="true"></canvas>
+  <div class="wrap watch-in">
+    <p class="watch-what" data-quiet>{{long}}, read aloud.</p>
+    {{theplayer}}
+    <div class="reel-turn" role="group" aria-label="What next" hidden>
+      <button type="button" data-again>Again</button>
+      <a class="btn btn-gold" href="/#make">Ask your own</a>
+    </div>
+    <div class="watch-foot" data-quiet>
+      <div class="row">
+        <button class="btn btn-paper" type="button" data-copy-link data-send="{{reeltitle}}" data-says="#watch-sent">Copy link</button>
+        <p class="watch-sent" id="watch-sent" role="status"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- every word of it, under the pictures it is said over: for whoever would rather read, or cannot hear it, and for a search. The last picture is empty: whoever is reading -->
+<section class="section strip-part" aria-labelledby="strip-title">
+  <div class="wrap">
+    <h2 id="strip-title">Or read it.</h2>
+    <ol class="strip">
+      {{strip}}
+      <li class="strip-yours"><a href="/#make"><span>What about you?</span><strong class="btn btn-gold">Ask your own</strong></a></li>
+    </ol>
+  </div>
+</section>
+
+<section class="asked asked-cut asked-next" aria-labelledby="next-title">
+  <div class="asked-head"><h2 id="next-title">Somebody had to ask these too.</h2></div>
+  {{others}}
+</section>
+<script type="module" src="/site/js/examples.js"></script>
+<script type="module" src="/site/js/answer.js"></script>

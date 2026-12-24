@@ -9,6 +9,7 @@ import { staticFile } from '../service/static.mjs';
 import { filmOf } from '../service/tries.mjs';
 import { WALL } from '../service/wall.mjs';
 import { startWall } from '../site/js/examples.js';
+import { askedToPlay } from '../site/js/reels.js';
 import { WALL_ASKED, wordsAt } from '../site/js/unsent.js';
 
 /** What is left empty as a browser fills rows of `across` with these, each one small place or (big) two by two, the next that fits going in the first gap. */
@@ -114,8 +115,8 @@ describe('the cut of the wall on the front page', () => {
     assert.doesNotMatch(page, new RegExp(`<h1[^>]*>${title}`), 'and says that it is the lot');
   });
 
-  it('is of links to the box, each with its question and the name of its still, which the page plays from here (startMaking)', () => {
-    for (const one of frames.slice(0, -1)) assert.match(one, /<a class="asked-one" href="\/#make" data-asked="[^"]+" data-still="[a-z0-9-]+"/);
+  it('is of links to each one\'s own page: one that led to the box would only bring the box on this page into sight', () => {
+    for (const one of frames.slice(0, -1)) assert.match(one, /<a class="asked-one" href="\/watch\/([a-z0-9-]+)" data-asked="[^"]+" data-still="\1"/);
   });
 
   it('says how long each is, as the wall does', () => {
@@ -169,9 +170,9 @@ describe('the examples page', () => {
 
 describe('a question on the wall', () => {
   /** A wall with one question on it, and what is heard and kept. */
-  function stand(run, { still = false, saveData = false } = {}) {
+  function stand(run, { still = false, saveData = false, pathname = '/' } = {}) {
     const heard = {}, kept = new Map(), frames = [], canvas = { getContext: () => ({}), isConnected: false, remove() { canvas.isConnected = false; } };
-    const one = { dataset: { asked: 'Why does popcorn pop?', still: 'why-does-popcorn-pop', film: '0' }, matches: () => true, closest: (what) => (what === '.asked-one' ? one : null), querySelector: () => ({ after: () => { canvas.isConnected = true; } }) };
+    const one = { pathname, dataset: { asked: 'Why does popcorn pop?', still: 'why-does-popcorn-pop', film: '0' }, matches: () => true, closest: (what) => (what === '.asked-one' ? one : null), querySelector: () => ({ after: () => { canvas.isConnected = true; } }) };
     const watched = [];
     const was = ['document', 'sessionStorage', 'fetch', 'requestAnimationFrame', 'cancelAnimationFrame', 'matchMedia', 'navigator', 'IntersectionObserver'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
     const set = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
@@ -192,7 +193,17 @@ describe('a question on the wall', () => {
     }
   }
 
-  it('is kept for the box as it is pressed, which plays its reel', () => {
+  it('is noted for its own page as it is pressed, which plays it as it opens', () => {
+    stand(({ heard, one }) => {
+      heard.click({ target: one, ctrlKey: true });
+      assert.equal(askedToPlay(globalThis.sessionStorage, 'why-does-popcorn-pop'), false, 'opened in a tab of its own, it waits there for Play');
+      heard.click({ target: one });
+      assert.equal(askedToPlay(globalThis.sessionStorage, 'why-does-popcorn-pop'), true);
+      assert.deepEqual(wordsAt(globalThis.sessionStorage, WALL_ASKED), [], 'and nothing goes to the box');
+    }, { pathname: '/watch/why-does-popcorn-pop' });
+  });
+
+  it('is kept for the box as it is pressed, which plays its reel, where it has no page yet', () => {
     stand(({ heard, one }) => {
       for (const held of [{ ctrlKey: true }, { metaKey: true }, { shiftKey: true }, { altKey: true }, { button: 1 }]) heard.click({ target: one, ...held });
       assert.equal(globalThis.sessionStorage.getItem('pixelreel-asked:wall') ?? null, null, 'opened in a tab of its own, this one asks for nothing');

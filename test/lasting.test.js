@@ -1,0 +1,210 @@
+// The lasting pages (service/lasting.mjs, site/pages/answer.html, site/js/answer.js): one for each question on the wall whose words have been read again.
+import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { after, describe, it } from 'node:test';
+import { fullWall, moreAsked, wallHtml } from '../service/examples.mjs';
+import { LASTING, lastingAt, lastingOf, lastingReel, lastingStill, overStill } from '../service/lasting.mjs';
+import { mends } from '../service/mends.mjs';
+import { Reels, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
+import { createService, keptReady } from '../service/server.mjs';
+import { lastingPage, sitemapXml } from '../service/site.mjs';
+import { DiskStore } from '../service/store.mjs';
+import { reelFromData } from '../src/format.js';
+import { startAnswer } from '../site/js/answer.js';
+import { askToPlay } from '../site/js/reels.js';
+import { WALL_ASKED, wordsAt } from '../site/js/unsent.js';
+
+const BASE = 'https://reels.example', NAME = 'why-does-popcorn-pop', QUESTION = 'Why does popcorn pop?';
+const drawn = JSON.parse(readFileSync(new URL('../answers/index.json', import.meta.url), 'utf8'));
+const unescaped = (html) => html.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+
+describe('the words of the lasting pages', () => {
+  it('are the words said over the drawings, every one: a line changed since somebody read the page is read again before it goes in', () => {
+    assert.ok(LASTING.length >= 60, `${LASTING.length}`);
+    for (const name of LASTING) {
+      const { question, scenes } = lastingOf(name);
+      assert.deepEqual(scenes.map(({ say }) => say), drawn[name]?.says, name);
+      assert.match(question, /^[A-Z].*\?$/, name);
+      for (const { title, caption } of scenes) assert.ok(title && caption, `${name}: "${title}", "${caption}"`);
+      assert.equal(new Set(scenes.map(({ title }) => title)).size, scenes.length, `${name}: two scenes with one heading`);
+    }
+  });
+
+  it('make a reel the player can play, each of its pictures drawn', () => {
+    for (const name of LASTING) {
+      const raw = lastingReel(name);
+      assert.ok(raw.scenes.every(({ picture }) => picture.type === 'drawn'), name);
+      assert.equal(reelFromData(raw).title, lastingOf(name).question);
+    }
+  });
+
+  it('are led to from the wall, wherever a question on it has a page', () => {
+    const links = [...wallHtml().matchAll(/href="([^"]+)" data-asked="([^"]+)"/g)].map(([, href, words]) => [href, unescaped(words)]);
+    assert.ok(links.length > 50);
+    for (const [href, words] of links) assert.equal(href, lastingAt(words) ?? '/#make', words);
+    assert.ok(links.filter(([href]) => href.startsWith('/watch/')).length >= 60);
+    assert.equal(lastingAt('Is this one of ours?'), null);
+    assert.equal(lastingOf('toString'), null);
+  });
+
+  it('lead to one another, each to eight, so none is met only from the wall', () => {
+    const met = new Map();
+    for (const name of LASTING) {
+      const to = [...moreAsked(lastingOf(name).question).matchAll(/href="\/watch\/([^"]+)"/g)].map(([, one]) => one);
+      assert.equal(new Set(to).size, to.length);
+      assert.ok(!to.includes(name), `${name} leads to itself`);
+      for (const one of to) met.set(one, (met.get(one) ?? 0) + 1);
+    }
+    for (const [, words] of wallHtml().matchAll(/href="\/watch\/[^"]+" data-asked="([^"]+)"/g)) assert.ok(met.get(lastingAt(unescaped(words)).slice(7)) >= 8, words);
+    assert.ok(fullWall(Array.from({ length: 62 }, String)).asked.length > 8);
+  });
+});
+
+describe('a lasting page', () => {
+  const html = lastingPage(NAME, BASE, { listed: true, lasts: new Map([[QUESTION, 42]]) }), { scenes } = lastingOf(NAME);
+
+  it('is the question, its cartoon first, and one Play, with its first picture there before any script is', () => {
+    assert.match(html, /<h1 class="reel-title" id="watch-title">Why does popcorn pop\?<\/h1>/);
+    assert.equal(html.match(/<h1/g).length, 1);
+    assert.equal(html.match(/<section class="watch[\s\S]*?<\/section>/)[0].match(/btn-gold|class="reel-big"/g).length, 2, 'Play, and at its end Ask your own: nothing else is gold');
+    assert.match(html, /<div class="reel-screen">\s*<img class="reel-still" src="\/watch\/why-does-popcorn-pop\/1\.png"[^>]*><canvas/);
+    assert.ok(html.indexOf('reel-still') < html.indexOf('class="strip"'));
+    assert.match(html, /A 42-second cartoon, read aloud\./);
+    assert.match(lastingPage(NAME, BASE), /A short cartoon, read aloud\./, 'and no length it does not know');
+  });
+
+  it('has every word of it written out under its own picture, and an empty picture last, for whoever is reading', () => {
+    const strip = html.match(/<ol class="strip">[\s\S]*?<\/ol>/)[0], frames = strip.match(/<li[\s\S]*?<\/li>/g);
+    assert.equal(frames.length, scenes.length + 1);
+    scenes.forEach(({ caption, say }, i) => {
+      assert.equal(unescaped(frames[i].match(/<p>([^<]+)<\/p>/)[1]), say);
+      assert.equal(unescaped(frames[i].match(/alt="([^"]+)"/)[1]), caption);
+      assert.ok(frames[i].includes(`src="/watch/${NAME}/${i + 1}.png"`));
+    });
+    assert.match(frames.at(-1), /href="\/#make"><span>What about you\?<\/span>/);
+  });
+
+  it('has over each still what the player writes there by the end of its line, as letters: the still itself has none', () => {
+    const over = (picture) => [...overStill(picture).matchAll(/<text([^>]*)>([^<]*)<\/text>/g)].map(([, how, words]) => [words, how.trim()]);
+    assert.deepEqual(over({ labels: [{ text: 'heat', x: 28, y: 49 }, { text: 'gone', x: 3, y: 3, to: 0.5 }, { text: 'R&D', x: 10, y: 20, from: 0.6 }] }), [['heat', 'x="85" y="147"'], ['R&amp;D', 'x="31" y="60"']]);
+    assert.equal(overStill({}), '');
+    assert.match(over({ title: 'POP!' })[0][1], /font-size="46"/);
+    assert.match(over({ title: 'NOISE-CANCELLING' })[0][1], /font-size="42"/, 'a long name is smaller, so it is all there');
+    assert.ok(html.match(/<ol class="strip">[\s\S]*?<\/ol>/)[0].includes('>POP!</text></svg></div>'));
+  });
+
+  it('is called by the question in a search, says its answer under it, and shows its own picture where it is sent', () => {
+    assert.match(html, /<title>Why does popcorn pop\? A short cartoon - Pixel Reel<\/title>/);
+    assert.ok(unescaped(html.match(/<meta name="description" content="([^"]+)"/)[1]) === scenes[0].say);
+    assert.match(html, /<link rel="canonical" href="https:\/\/reels\.example\/watch\/why-does-popcorn-pop"/);
+    assert.match(html, /property="og:image" content="https:\/\/reels\.example\/watch\/why-does-popcorn-pop\/card\.png"/);
+    assert.doesNotMatch(html, /noindex/);
+    assert.match(lastingPage(NAME, BASE, { listed: false }), /noindex/, 'nor listed before the rest of the site is');
+  });
+
+  it('is in the list a search reads only where the service has the pages', () => {
+    assert.ok(sitemapXml(BASE, null, { lasting: true }).includes(`<loc>${BASE}/watch/${NAME}</loc>`));
+    assert.ok(!sitemapXml(BASE).includes(NAME));
+  });
+
+  it('has a still of each scene, eight pixels to each of the drawing', () => {
+    const png = lastingStill(NAME, 1);
+    assert.deepEqual([png.subarray(1, 4).toString(), png.readUInt32BE(16), png.readUInt32BE(20)], ['PNG', 856, 488]);
+    assert.ok(png.length < 12_000, `${png.length} bytes`);
+    assert.equal(lastingStill(NAME, scenes.length + 1), null);
+  });
+});
+
+describe('the lasting page in a browser', () => {
+  const store = () => { const all = new Map(); return { getItem: (k) => all.get(k) ?? null, setItem: (k, v) => all.set(k, String(v)), removeItem: (k) => all.delete(k) }; };
+  const page = ({ clips = true, allowed = true } = {}) => {
+    const root = new EventTarget(), played = [], went = [];
+    root.pixelreel = { show: { reel: { title: QUESTION, scenes: [{}, {}] }, clipFor: () => (clips ? {} : null) }, start: () => played.push('played'), soundAllowed: async () => allowed };
+    return { root, played, went, page: { dataset: { asked: 'play' } }, go: (to) => went.push(to) };
+  };
+
+  it('plays as it opens where its question was just pressed on the wall, and otherwise waits for Play', async () => {
+    const storage = store(), pressed = page(), opened = page();
+    askToPlay(storage, NAME);
+    await startAnswer(pressed.root, NAME, { storage, page: pressed.page, go: pressed.go });
+    assert.deepEqual([pressed.played, pressed.page.dataset.asked], [['played'], undefined]);
+    await startAnswer(opened.root, NAME, { storage, page: opened.page, go: opened.go });
+    assert.deepEqual(opened.played, [], 'opened again, or from a search, nothing makes a sound that was not asked for');
+  });
+
+  it('waits for Play where the browser lets no sound start by itself', async () => {
+    const storage = store(), one = page({ allowed: false });
+    askToPlay(storage, NAME);
+    await startAnswer(one.root, NAME, { storage, page: one.page, go: one.go });
+    assert.deepEqual([one.played, one.page.dataset.asked], [[], undefined], 'with its big Play in sight');
+  });
+
+  it('asks for its question on the home page where a line put right has not been read yet, rather than have the device read it', async () => {
+    const storage = store(), one = page({ clips: false });
+    await startAnswer(one.root, NAME, { storage, page: one.page, go: one.go });
+    assert.deepEqual(one.went, [], 'nothing until Play is pressed');
+    one.root.pixelreel.start();
+    assert.deepEqual([one.played, one.went, wordsAt(storage, WALL_ASKED)], [[], ['/#make'], [QUESTION, NAME]]);
+  });
+});
+
+describe('the lasting pages, served', () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-lasting-'));
+  after(() => rmSync(tmp, { recursive: true, force: true }));
+  const { question, scenes } = lastingOf(NAME), said = scenes.map(({ say }) => say);
+
+  /** The service with the popcorn kept ready, as `says` it, read by whoever is asked for; and `ask` for one of its addresses. */
+  async function serving(folder, { says = said, mended = null } = {}) {
+    const read = [];
+    const record = async (dir, log, onLine, { voice }) => {
+      const reel = JSON.parse(await readFile(join(dir, 'reel.json'), 'utf8')), clips = reel.scenes.map(({ say }, i) => ({ text: say, file: `clip${i}.mp3`, seconds: 6 }));
+      await mkdir(join(dir, 'audio'), { recursive: true });
+      for (const { file, text } of clips) await writeFile(join(dir, 'audio', file), `${voice.voice} ${text}`);
+      await writeFile(join(dir, 'audio', 'manifest.json'), JSON.stringify({ ...voice, clips }));
+      read.push(voice.voice);
+      return {};
+    };
+    const reels = new Reels({ store: new DiskStore(join(tmp, folder)), record, video: async (dir) => { await writeFile(join(dir, 'video.mp4'), 'film'); }, picture: async (raw) => Buffer.from(`card of ${raw.title}`), narrators: SPEECHIFY_NARRATORS, usual: 'imogen' });
+    const writer = async () => ({ format: 'pixelreel/1', title: question, general: true, scenes: scenes.map(({ title, caption }, i) => ({ title, caption, say: says[i], picture: { type: 'big', text: 'POP' } })) });
+    writer.made = {};
+    const log = () => {}, kept = { examples: [question], every: 2, patience: 5000 };
+    await keptReady({ reels, writer, log, make: true, ...kept }).prebuild();
+    if (mended) reels.mended = mended;
+    const server = createService({ reels, writer, log, kept, listed: true, baseUrl: BASE });
+    await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+    after(() => { server.close(); server.closeAllConnections(); });
+    return { reels, read, server, ask: (path) => fetch(`http://127.0.0.1:${server.address().port}${path}`) };
+  }
+
+  it('have the voice their question is kept in, and record and hand out nothing', async () => {
+    const { ask, read, reels } = await serving('kept'), before = (await reels.store.list('saved')).length;
+    const page = await ask(`/watch/${NAME}`), html = await page.text();
+    assert.deepEqual([page.status, page.headers.get('x-robots-tag')], [200, null]);
+    assert.match(html, /A \d\d-second cartoon, read aloud\./);
+    const reel = await (await ask(`/reels/${NAME}/reel.json`)).json(), { clips } = await (await ask(`/reels/${NAME}/audio/manifest.json`)).json();
+    assert.deepEqual(clips.map(({ text }) => text), said);
+    assert.ok(reel.scenes.every(({ picture }) => picture.type === 'drawn' && picture.seconds > 0), 'its drawings, timed to that voice');
+    const sound = await ask(`/reels/${NAME}/audio/${clips[2].file}`);
+    assert.deepEqual([sound.headers.get('content-type'), (await sound.text()).endsWith(said[2])], ['audio/mpeg', true]);
+    for (const path of [`/watch/${NAME}/1.png`, `/watch/${NAME}/card.png`]) assert.deepEqual([(await ask(path)).status, (await ask(path)).headers.get('content-type')], [200, 'image/png'], path);
+    for (const path of [`/watch/${NAME}/99.png`, `/watch/${NAME}/0.png`, `/watch/${NAME}/more`, `/reels/${NAME}/audio/other.mp3`, `/reels/${NAME}/audio/..%2Freel.json`, `/reels/${NAME}`, '/watch/why-is-nothing-here']) assert.equal((await ask(path)).status, 404, path);
+    assert.match(await (await ask('/sitemap.xml')).text(), /\/watch\/why-does-popcorn-pop</);
+    assert.deepEqual([read.length, (await reels.store.list('saved')).length], [1, before]);
+  });
+
+  it('have no voice while a line put right is still to be read, and the new one as soon as somebody has had it read', async () => {
+    const says = said.with(1, 'As it was said at first, and it was wrong.'), mended = mends([{ was: says[1], say: said[1] }]);
+    const { ask, reels, server } = await serving('put-right', { says, mended }), clips = async () => (await (await ask(`/reels/${NAME}/audio/manifest.json`)).json()).clips;
+    assert.deepEqual(await clips(), [], 'never the old line under the new words');
+    assert.equal((await ask(`/watch/${NAME}`)).status, 200, 'its page is there all the same, to read');
+    const pressed = await fetch(`http://127.0.0.1:${server.address().port}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE, 'x-reel-place': 'GB' }, body: JSON.stringify({ notes: [question] }) });
+    assert.equal(pressed.status, 200, await pressed.clone().text());
+    await reels.idle();
+    await server.kept?.settled?.();
+    for (let i = 0; i < 50 && !(await clips()).length; i++) await new Promise((ok) => setTimeout(ok, 20));
+    assert.deepEqual((await clips()).map(({ text }) => text), said);
+  });
+});

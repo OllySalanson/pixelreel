@@ -758,14 +758,7 @@ export function speechHere(scope = globalThis) {
 
 /** Tells the rest of the page how it goes with what is in the box, for Reelie to act out (feed.js). True where he has taken it on himself. */
 /** The dark a question pressed on the examples' wall is shown in, on its way to its reel (boot.js), is over: something here is to be read or done first. */
-const offWay = () => { const root = document.documentElement, was = Boolean(root?.dataset.way); if (was) delete root.dataset.way; return was; };
-/** The same dark for one pressed on the home page's own part of the wall (cutHtml, examples.mjs), which needs no other page opened first. */
-function onWay(words, still) {
-  const root = document.documentElement;
-  root.dataset.way = 'wall';
-  root.style?.setProperty('--way-film', `url("/site/art/film-${still}.png")`);
-  root.style?.setProperty('--way-words', JSON.stringify(words));
-}
+const offWay = () => { const root = document.documentElement; if (root?.dataset.way) delete root.dataset.way; };
 
 const tellPage = (type, detail = null) => document.dispatchEvent?.(new CustomEvent(type, { detail, cancelable: true })) === false;
 
@@ -1336,8 +1329,6 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
 
   // Enter makes the reel, as it sends in every chat box; Shift and Enter starts a new line, and so does Enter after a colon or a comma
   let offWall = false;   // the question was pressed on the examples' wall (examples.js): this page was only on the way, so Back from the reel goes to the wall
-  let toBox = null;   // or on this page's own part of it: how the box comes into sight where something is to be read or done in it first
-  const backToPage = () => { if (offWay()) toBox?.(); toBox = null; };
   let pressedBy = 'button';   // how Make it was pressed, counted: the button, Enter, or a thing to try whose reel is ready (tried)
   const pressWithKeys = () => { pressedBy = 'enter'; make.click(); pressedBy = 'button'; };   // the press is taken at once, so it is told how
   box.addEventListener('keydown', (e) => {
@@ -1601,7 +1592,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       const owned = asked.next ? keyHeaders(asked.next) : {};   // the reel it follows is theirs, so its writer may be told what they typed for it
       const send = (init, moved) => (clip ? sendWatched('/try', { ...init, onSent: (share) => sent(share, moved) }) : fetch('/try', init));
       const body = JSON.stringify(asked);
-      const wanted = (on) => { if (on) backToPage(); says.textContent = on ? TICK_SAYS : quiet ? '' : 'One moment.'; };
+      const wanted = (on) => { if (on) offWay(); says.textContent = on ? TICK_SAYS : quiet ? '' : 'One moment.'; };
       // a thing to try is kept ready, and needs no robot check: if it is not, the service asks for one, and it is fetched then
       const { res, answer } = await throughDoor((headers, { signal, moved }) => send({ method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...owned, ...headers }, body, signal }, moved), { check, kept: Boolean(picked()), asked, wanted, still: () => sayIn(says, STILL_SAYS), stop: stop?.signal, size: clip ? body.length : 0 });
       if (!res.ok || !answer.watch) throw Object.assign(new GivenError(refusalSays(answer, FAILED_SAYS)), { full: answer.full === true, hour: answer.hour === true, paused: answer.paused === true, busy: answer.busy === true, robot: answer.robot === true, signUp: answer.signup === true, account: answer.account === true, ready: answer.ready });
@@ -1641,7 +1632,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       location[offWall ? 'replace' : 'assign'](answer.watch);
     } catch (err) {
       tellPage('boxunmade', err);
-      backToPage();
+      offWay();
       if (err?.name === 'AbortError') {   // its X was pressed, which says so
         busy = false;
         const told = says.textContent;
@@ -1940,12 +1931,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       });
     });
   }
-  /** One of the site's own questions, pressed on the wall of them (examples.js): in the box, and played as one pressed here is, where it is kept ready. With `back`, on this page's own part of the wall: what brings the box into sight if the reel does not come. */
-  async function play(words, back = null) {
-    if (busy) return;
-    offWall = !back && Boolean(document.documentElement?.dataset.way);
-    toBox = back;
-    if (back) setTimeout(() => { if (toBox === back) backToPage(); }, 8000);
+  /** One of the site's own questions, pressed on the wall of them (examples.js): in the box, and played as one pressed here is, where it is kept ready. */
+  async function play(words) {
     putAside();
     link = null;
     clipped = null;
@@ -1955,8 +1942,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     grow();
     keep();
     const ready = await readyNow();
-    if (busy || box.value.trim() !== words || !ready.includes(words)) { backToPage(); return; }
-    pressedBy = 'tried';
+    if (busy || box.value.trim() !== words || !ready.includes(words)) { offWay(); return; }
+    pressedBy = 'tried'; offWall = true;
     make.click();
     pressedBy = 'button';
   }
@@ -1994,7 +1981,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // coming back to this page with Back finds the button ready again
   // a reel whose answer was lost on the way has been found (lookIn in door.js): said where they were told that it did not work
   addEventListener(FOUND, ({ detail }) => { if (!busy) says.replaceChildren(FOUND_SAYS.made, ' ', Object.assign(document.createElement('a'), { className: 'mynotes-ready', textContent: FOUND_SAYS.watch, href: `/r/${detail.id}` })); });
-  addEventListener('pageshow', (e) => { if (e.persisted) { busy = offWall = false; toBox = null; offWay(); says.textContent = ''; fileBack(tab, id); settle(); } });   // as it was left, the photo in it too
+  addEventListener('pageshow', (e) => { if (e.persisted) { busy = false; says.textContent = ''; fileBack(tab, id); settle(); } });   // as it was left, the photo in it too
 
   /**
    * Puts `words` in the box, as if they had been pasted; with `andMake` (something shared from
@@ -2182,13 +2169,6 @@ export function startMaking() {
   document.addEventListener('click', (e) => {
     const link = e.target.closest?.('a[href]');
     if (!link || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    if (link.dataset?.asked) {   // one on this page's own part of the wall: played from here, and Back is here
-      e.preventDefault();
-      keepWords(tab, WALL_ASKED, []);
-      onWay(link.dataset.asked, link.dataset.still);
-      notes.play(link.dataset.asked, () => notes.focus());
-      return;
-    }
     const to = new URL(link.href, location.href);
     if (to.origin !== location.origin || to.pathname !== location.pathname || to.hash !== '#make') return;
     e.preventDefault();

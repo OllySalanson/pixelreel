@@ -76,6 +76,7 @@ import { measurementOf } from '../service/site.mjs';
 import { TryError } from '../service/try.mjs';
 import { PAUSED_SAYS } from '../site/js/given.js';
 import { Handover } from '../service/handover.mjs';
+import { LASTING, lastingOf } from '../service/lasting.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { Hearing } from '../service/hear.mjs';
 import { promiseOnly, troubleIn } from '../site/js/trouble.js';
@@ -132,9 +133,11 @@ async function writer(source, { onProgress = () => {}, onPicked = () => {} } = {
     await wait(4000);
     throw new TryError('That page would not load, so there is nothing to explain.', { unread: true });   // as Claude says it, in its "cannot"
   }
+  // a question with a page of its own (lasting.mjs) is written as it stands there, so its drawings are put in as they are live
+  const own = LASTING.map(lastingOf).find(({ question }) => question === askedIn(source));
   const name = examplePicked(askedIn(source));
-  const reel = await read(name, 'reel.json');
-  log(`writing "${askedIn(source).slice(0, 60)}" as ${name}`);
+  const reel = own ? { format: 'pixelreel/1', title: own.question, scenes: own.scenes.map((scene) => ({ ...scene, picture: { type: 'title', text: own.question } })) } : await read(name, 'reel.json');
+  log(`writing "${askedIn(source).slice(0, 60)}" as ${own ? 'its own page has it' : name}`);
   await wait(1000);
   onPicked(PICKED[name] ?? []);
   await wait(6000);   // the first scene, as long after it was asked for as the real writer's
@@ -169,16 +172,16 @@ async function sameWords(question, before) {
 async function record(dir, _log, onLine, { voice = null } = {}) {
   const reel = JSON.parse(await readFile(join(dir, 'reel.json'), 'utf8'));
   if (reel.scenes.length === 1) return recordChanged(dir, reel.scenes[0], onLine, voice);
-  const name = EXAMPLES.map(([n]) => n).find((n) => n === reel.name) ?? (await whichExample(reel));
+  const own = LASTING.some((one) => lastingOf(one).question === reel.title), name = EXAMPLES.map(([n]) => n).find((n) => n === reel.name || own) ?? (await whichExample(reel));
   const manifest = await read(name, 'audio/manifest.json');
   await mkdir(join(dir, 'audio'), { recursive: true });
   const clips = [];
   for (const [i, scene] of reel.scenes.entries()) {
-    const text = scene.say ?? scene.caption, clip = manifest.clips.find((c) => c.text === text);
+    const text = scene.say ?? scene.caption, known = manifest.clips.find((c) => c.text === text), clip = known ?? (own ? await borrowed(dir, text) : null);
     if (clip && existsSync(join(dir, 'audio', clip.file))) { clips.push(clip); continue; }   // read already, before the fact check answered
     await wait(clip ? clip.seconds * 500 : 2000);
     if (clip) {
-      await copyFile(new URL(`audio/${clip.file}`, folderOf(name)), join(dir, 'audio', clip.file));
+      if (known) await copyFile(new URL(`audio/${clip.file}`, folderOf(name)), join(dir, 'audio', clip.file));
       clips.push(clip);
     }
     onLine(i + 1, reel.scenes.length, clip ?? null);
@@ -187,19 +190,25 @@ async function record(dir, _log, onLine, { voice = null } = {}) {
   await writeFile(join(dir, 'audio', 'manifest.json'), JSON.stringify({ ...(voice ?? { engine: 'pocket', voice: 'peter_yearsley' }), clips }));   // as if whoever was asked for had read it
 }
 
-/**
- * And for one line changed by whoever made the reel (Reels.change): that very line's recording, where an example has it (first-morning has a
- * few of its own lines changed), or else the one nearest its length, so that something is heard, and the log says it is not the words typed.
- */
-async function recordChanged(dir, { say }, onLine, voice) {
+/** The recording of `say` where an example has it, or else of the line nearest its length, so that something is heard: put in `dir`, and said in the log that it is not the words. */
+async function borrowed(dir, say) {
   const all = (await Promise.all(EXAMPLES.map(async ([name]) => (await read(name, 'audio/manifest.json')).clips.map((clip) => ({ ...clip, name }))))).flat();
   const { name, ...clip } = all.find((one) => one.text === say) ?? all.toSorted((a, b) => Math.abs(a.text.length - say.length) - Math.abs(b.text.length - say.length))[0];
-  if (clip.text !== say) log(`no recording of "${say}": "${clip.text}" is heard in its place`);
-  await wait(clip.seconds * 400);
+  if (clip.text !== say && !hurry) log(`no recording of "${say}": "${clip.text}" is heard in its place`);
   await mkdir(join(dir, 'audio'), { recursive: true });
   await copyFile(new URL(`audio/${clip.file}`, folderOf(name)), join(dir, 'audio', clip.file));
-  onLine(1, 1, { ...clip, text: say });
-  await writeFile(join(dir, 'audio', 'manifest.json'), JSON.stringify({ ...(voice ?? { engine: 'pocket', voice: 'peter_yearsley' }), clips: [{ ...clip, text: say }] }));
+  return { ...clip, text: say };
+}
+
+/**
+ * And for one line changed by whoever made the reel (Reels.change): that very line's recording, where an example has it (first-morning has a
+ * few of its own lines changed), or else one borrowed.
+ */
+async function recordChanged(dir, { say }, onLine, voice) {
+  const clip = await borrowed(dir, say);
+  await wait(clip.seconds * 400);
+  onLine(1, 1, clip);
+  await writeFile(join(dir, 'audio', 'manifest.json'), JSON.stringify({ ...(voice ?? { engine: 'pocket', voice: 'peter_yearsley' }), clips: [clip] }));
 }
 
 /** Stands in for the fact check (service/facts.mjs) of the cafe's reel: it answers once four of its five lines are read, with other words for the third and the last (PIXELREEL_FLOW_MEND=1). */
