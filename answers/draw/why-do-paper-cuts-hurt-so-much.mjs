@@ -13,22 +13,18 @@ export const seconds = [6.8, 6, 8.5, 7.9, 7.3, 7.2];
 
 export function draw(scene, t, px) {
   const K = '#1a1a24', R = Math.round, E = (a, b) => px.ease(a, b), sec = px.seconds || 0;
-  const S = '#d79a6c', S1 = '#edbd94', S2 = '#b87a4e', S3 = '#9a6039', NAIL = '#f7dccb', NAIL2 = '#e3b9a2';
+  const S = '#d79a6c', S1 = '#edbd94', S2 = '#b87a4e', S3 = '#9a6039', NAIL = '#f7dccb';
   const IN = '#ec9a8c', IN2 = '#d97a70', IN3 = '#f5b7aa', CUT = '#a8262b', CUT2 = '#d9454a';
   const NV = '#ffd23f', NV2 = '#fff3b8', HOT = '#ff5a1f', PAPER = '#ffffff', PAPER2 = '#dfe5ee', PAPER3 = '#b9c4d4', BG = '#2f6f8f', BG2 = '#3a7f9f', BG3 = '#27607d', PULL = '#ffe27a';
   const N = (i, k) => { const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
   function back() { px.rect(0, 0, 107, 61, BG); px.rect(0, 44, 107, 17, BG3); px.rect(0, 43, 107, 1, BG2); }
 
-  // ---------- one finger, from the side, the hand it belongs to at the left ----------
-  function fist(y, w) {   // the back of the hand, and the other fingers folded under it, each with its nail; y is the foot of the pointing finger
-    for (let i = 2; i >= 0; i--) { const x = w - i * 5, q = y + 5 + i * 9; px.outlined(() => { px.rect(-4, q - 5, x, 10, i % 2 ? S2 : S); px.ellipse(x - 5, q, 6, 5, i % 2 ? S2 : S); }); px.outlined(() => px.rect(x - 17, q - 2, 6, 5, NAIL), S3); px.line(x - 3, q - 2, x - 3, q + 2, S3); }
-  }
-  function finger(tip, y, r) {
-    fist(y + r, tip - 32); px.outlined(() => px.poly([[-4, y - r - 6], [12, y - r - 4], [24, y - r], [24, y + r], [-4, y + r]], S));
-    px.outlined(() => { px.rect(-4, y - r, tip - r + 4, 2 * r + 1, S); px.ellipse(tip - r, y, r, r, S); });
-    px.rect(0, y - r + 1, tip - r, 2, S1); for (let k = 0; k < 4; k++) { const e = Math.sqrt(Math.max(0, r * r - (r - 1 - k) ** 2)); px.rect(0, y + r - k, tip - r + R(e) - 1, 1, k < 2 ? S3 : S2); }
-    px.poly([[tip - 19, y - r - 1], [tip - 7, y - r], [tip - 1, y - r + 5], [tip - 1, y - r + 8], [tip - 18, y - r + 3]], NAIL); px.line(tip - 19, y - r + 3, tip - 1, y - r + 9, S3); px.line(tip - 20, y - r, tip - 19, y - r + 3, S3); px.line(tip - 19, y - r - 1, tip - 8, y - r - 1, K); px.rect(tip - 17, y - r + 1, 9, 1, '#ffffff');
-    const j = tip - 34; for (const d of [-2, 1]) { px.line(j + d, y - r + 1, j + d, y - r + 4, S2); px.line(j + d, y + r - 5, j + d, y + r - 1, S3); }
+  // ---------- an open hand, its palm to you, dy rows down ----------
+  const F = [[22, 20], [36, 11], [50, 8], [64, 13]];
+  function openHand(dy) {
+    px.outlined(() => { for (const [x, y0] of F) { px.ellipse(x, y0 + 5 + dy, 6, 6, S); px.rect(x - 6, y0 + 5 + dy, 13, 40, S); } px.poly([[16, 42 + dy], [71, 42 + dy], [71, 80], [16, 80]], S); px.poly([[68, 56 + dy], [78, 42 + dy], [82, 38 + dy], [87, 39 + dy], [88, 44 + dy], [80, 60 + dy], [70, 66 + dy]], S); });
+    for (const [x, y0] of F) { const y = y0 + dy; px.rect(x - 6, y + 7, 1, 32, S1); px.rect(x + 6, y + 7, 1, 32, S2); px.rect(x - 4, y + 13 + (x === 64 ? 7 : 0), 9, 1, S2); px.rect(x - 4, y + 25, 9, 1, S2); for (const [a, b] of [[4, 2], [6, 3]]) px.rect(x - b, y + a, 2 * b + 1, 1, S2); }
+    px.line(20, 57 + dy, 60, 48 + dy, S2); px.line(64, 50 + dy, 58, 60 + dy, S2);
   }
   // a nerve: a stem with twigs to the endings; heat 0 to 1 turns it from yellow to orange
   function nerve(x0, y0, ends, heat, flow) {
@@ -42,19 +38,18 @@ export function draw(scene, t, px) {
   }
 
   if (scene === 0) {
-    // a sheet of paper slides over the fingertip; under the skin the nerves there are packed close, and light up
-    px.rect(0, 0, 107, 61, BG); px.rect(0, 0, 107, 17, '#8a2f3a'); const go = E(0.06, 0.34), sting = E(0.36, 0.6);
-    const tip = 72, y = 41, r = 14; finger(tip, y, r);
-    // cut away along its length: one nerve, branching to many ends in the tip
-    const win = (c, k) => { px.rect(16, y - 5 - k, tip - 30, 13 + 2 * k, c); px.ellipse(16, y + 1, 5 + k, 6 + k, c); px.ellipse(tip - 14, y + 1, 9 + k, 6 + k, c); }; win(S3, 1); win(IN, 0); px.rect(16, y + 5, tip - 32, 2, IN2);
-    const hue = (k) => (sting > k ? HOT : NV), arm = (pts, k) => { for (let i = 1; i < pts.length; i++) px.line(...pts[i - 1], ...pts[i], hue(k)); const [a, b] = pts[pts.length - 1]; px.rect(a, b, 2, 2, sting > k ? '#ffffff' : NV2); };
-    px.line(12, y + 1, 38, y + 1, hue(0.85), 2);
-    arm([[38, y + 1], [46, y - 1], [54, y - 1], [61, y - 3]], 0.3); arm([[38, y + 2], [46, y + 2], [56, y + 1], [64, y + 1]], 0.2); arm([[46, y + 2], [54, y + 4], [61, y + 4]], 0.4); arm([[46, y - 1], [52, y - 4]], 0.55); arm([[54, y - 1], [57, y - 4]], 0.45); arm([[56, y + 1], [60, y - 1]], 0.35); arm([[46, y + 2], [50, y + 5]], 0.6); arm([[42, y + 2], [43, y + 5]], 0.7); arm([[42, y], [45, y - 4]], 0.65);
-    if (sting > 0.9) for (let i = 0; i < 3; i++) { const u = (sec * 0.7 + i / 3) % 1; px.rect(R(60 - 50 * u), y + 1, 2, 2, '#ffffff'); }
-    const reach = R(26 * (1 - go)), saw = go >= 1 && t < 0.42 ? R(Math.sin(sec * 9)) : 0, back0 = R(3 * E(0.42, 0.5));
-    if (go >= 1) { px.line(tip - 1, y - 4, tip - 5, y + 1, CUT); px.line(tip, y - 3, tip - 4, y + 2, CUT2); }
-    paper(tip - 3 + reach + saw + back0, y + 1);
-    if (sting > 0.5) for (const [a, b, c, d] of [[tip - 20, y - 17, tip - 21, y - 21], [tip - 9, y - 17, tip - 8, y - 21], [tip - 20, y + 16, tip - 21, y + 19], [tip - 9, y + 16, tip - 8, y + 19]]) px.line(a, b, c, d, PULL, 2);
+    // a sheet of paper slides in to a fingertip; the nerves run up every finger, crowded at the ends, and that one's light up
+    px.rect(0, 0, 107, 61, BG); px.rect(0, 0, 107, 17, '#8a2f3a'); const go = E(0.06, 0.32), sting = E(0.36, 0.62), dy = 15, reach = R(40 * (1 - go)), saw = go >= 1 && t < 0.42 ? R(Math.sin(sec * 9)) : 0;
+    openHand(dy);
+    for (const [x, y0] of F) {
+      const y = y0 + dy, k = x === 64, hue = (u) => (k && sting > u ? HOT : NV), arm = (x0, y1, x1, y2, u) => { px.line(x0, y1, x1, y2, hue(u)); px.rect(x1, y2, k ? 2 : 1, k ? 2 : 1, k && sting > u ? '#ffffff' : NV2); };
+      px.line(x, y + 8, x, 61, hue(0.6), k ? 2 : 1); arm(x, y + 9, x - 4, y + 5, 0.1); arm(x, y + 9, x + 3, y + 5, 0.05); arm(x, y + 8, x, y + 2, 0.15); arm(x, y + 13, x - 4, y + 10, 0.3); arm(x, y + 13, x + 3, y + 10, 0.25); arm(x, y + 18, x - 4, y + 15, 0.45); arm(x, y + 18, x + 3, y + 15, 0.4);
+      if (k && sting > 0.9) for (let i = 0; i < 3; i++) { const u = (sec * 0.8 + i / 3) % 1; px.rect(x, R(y + 10 + (52 - y) * u), 2, 2, '#ffffff'); }
+    }
+    if (go >= 1) { px.line(66, 33, 71, 37, CUT); px.line(66, 34, 70, 37, CUT2); }
+    paper(70 + reach + saw, 37);
+    px.label('nerves', 17, 26);
+    if (sting > 0.5) for (const [a, b, c, d] of [[56, 24, 53, 21], [64, 23, 64, 19], [72, 24, 75, 21]]) px.line(a, b, c, d, PULL, 2);
     return;
   }
   if (scene === 1) {
@@ -99,7 +94,7 @@ export function draw(scene, t, px) {
     if (p > 0.6) px.label('ragged tear', 78, 33);
     const go = 74 - 34 * p, wob = p > 0 && p < 1 ? 3 * Math.sin(sec * 7) : 0, qx = R(go + wob);
     for (let x = 74; x > R(go); x--) { const m = 48 + [0, 1, 1, 0, -1, -2, -1, 0, 2, 1][(x >> 1) % 10], w = 1 + [1, 2, 1, 0, 2, 1][(x >> 1) % 6]; px.rect(x, m - w - 1, 1, 2 * w + 3, S2); px.rect(x, m - w, 1, 2 * w + 1, IN2); px.rect(x, m, 1, 1, CUT); if (x === 47 || x === 62) px.line(x, m - w - 1, x + 3, m - w - 3, S1); if (x === 54 || x === 69) px.line(x, m + w + 1, x + 2, m + w + 3, S1); }
-    if (t > 0.34) { const y = 48, qq = qx - R(80 * (1 - E(0.34, 0.4))), W = 100; px.outlined(() => { px.poly([[qq, y - 2], [qq - 5, y - 17], [qq - W, y - 19], [qq - W, y - 6]], PAPER); for (let x = 0; x < W; x++) px.rect(qq - x, y - 4 - R(x * 4 / W), 1, 4 + [1, 0, 2, 0, 1, 2, 0][x % 7], PAPER); }); for (let i = 0; i < 3; i++) px.line(qq - 3 - i, y - 6 - i * 4, qq - W, y - 9 - i * 4, '#a9cdea'); px.line(qq - 12, y - 17, qq - 9, y - 5, '#f0a0a0'); }
+    { const y = 48, qq = qx, W = 100; px.outlined(() => { px.poly([[qq, y - 2], [qq - 5, y - 17], [qq - W, y - 19], [qq - W, y - 6]], PAPER); for (let x = 0; x < W; x++) px.rect(qq - x, y - 4 - R(x * 4 / W), 1, 4 + [1, 0, 2, 0, 1, 2, 0][x % 7], PAPER); }); for (let i = 0; i < 3; i++) px.line(qq - 3 - i, y - 6 - i * 4, qq - W, y - 9 - i * 4, '#a9cdea'); px.line(qq - 12, y - 17, qq - 9, y - 5, '#f0a0a0'); }
     return;
   }
   if (scene === 3) {
@@ -115,25 +110,24 @@ export function draw(scene, t, px) {
   }
   if (scene === 4) {
     // each time the finger bends, the cut over its joint is pulled open again
-    back(); const c1 = E(0.12, 0.3) - E(0.36, 0.5) + E(0.58, 0.8), a = c1 * 0.8, jx = 56, jy = 26, r = 9;
-    const at = (d, h, q = 0) => [R(jx + q + d * Math.cos(a) - h * Math.sin(a)), R(jy + d * Math.sin(a) + h * Math.cos(a))];
-    // a hand from the side, closing and opening: the next finger behind, then this one, and the thumb below
-    px.outlined(() => { px.poly([at(-4, -r, 6), at(34, -r + 2, 6), at(34, r - 3, 6), at(-4, r, 6)], S2); const [ex, ey] = at(34, 0, 6); px.ellipse(ex, ey, r - 2, r - 2, S2); });
-    px.outlined(() => px.poly([[-4, jy - r - 6], [12, jy - r - 4], [24, jy - r], [30, jy + r], [26, 66], [-4, 66]], S));
-    { const up = R(4 * c1); px.outlined(() => { px.poly([[8, 44], [24, 43], [44, 47 - up], [44, 57 - up], [22, 62], [8, 62]], S); px.ellipse(45, 52 - up, 7, 5, S); }); px.poly([[41, 48 - up], [48, 48 - up], [51, 51 - up], [41, 51 - up]], NAIL); px.line(41, 52 - up, 50, 52 - up, S3); px.line(26, 58, 40, 56 - up, S2); }
+    back(); const c1 = E(0.12, 0.3) - E(0.36, 0.5) + E(0.58, 0.8), a = c1 * 0.7, jx = 56, jy = 26, r = 8;
+    const at = (d, h) => [R(jx + d * Math.cos(a) - h * Math.sin(a)), R(jy + d * Math.sin(a) + h * Math.cos(a))];
+    // a hand from the side, closing and opening: the other fingers beyond this one, each curled a little more, and the thumb below
+    const col = [S, '#c98b5e', S2, '#a96d43'], bent = (k) => { const b = a * (1 + 0.12 * k) + 0.17 * k, ox = jx - 4 * k, oy = jy + 3 * k; return (d, h) => [R(ox + d * Math.cos(b) - h * Math.sin(b)), R(oy + d * Math.sin(b) + h * Math.cos(b))]; };
+    for (let k = 3; k >= 1; k--) { const f = bent(k), L = 28; px.outlined(() => { const [bx, by] = f(0, 0), [ex, ey] = f(L, 0); px.rect(-4, jy, bx + 4, by - jy + r, col[k]); px.ellipse(bx, by, r, r, col[k]); px.poly([f(0, -r), f(L, -r + 1), f(L, r - 1), f(0, r)], col[k]); px.ellipse(ex, ey, r - 1, r - 1, col[k]); }); }
+    px.outlined(() => px.poly([[-4, jy - r - 6], [12, jy - r - 4], [24, jy - r], [30, jy + r], [24, 66], [-4, 66]], S));
+    px.rect(29, 36, 12, 13, '#8a5533');
+    { const up = R(3 * c1); px.outlined(() => { px.poly([[6, 48], [22, 48], [40, 50 - up], [40, 59 - up], [22, 66], [6, 66]], S); px.ellipse(41, 54 - up, 6, 5, S); }); px.poly([[37, 50 - up], [43, 50 - up], [46, 53 - up], [37, 53 - up]], NAIL); px.line(37, 54 - up, 45, 54 - up, S3); px.rect(-4, 38, 27, 23, S); }
     px.outlined(() => { px.rect(-4, jy - r, jx + 4, 2 * r + 1, S); px.ellipse(jx, jy, r, r, S); px.poly([at(0, -r), at(28, -r + 1), at(28, r - 1), at(0, r)], S); const [ex, ey] = at(28, 0); px.ellipse(ex, ey, r - 1, r - 1, S); });
-    px.rect(-4, jy - 5, 30, r + 6, S); px.rect(0, jy - r + 1, jx - 8, 2, S1); px.rect(28, jy + r - 2, jx - 34, 2, S2); { const [x0, y0] = at(6, r - 2), [x1, y1] = at(28, r - 3); px.line(x0, y0, x1, y1, S2, 2); }
-    px.poly([at(22, -r), at(34, -r + 2), at(39, -r + 7), at(38, -r + 9), at(22, -r + 5)], NAIL); { const [x0, y0] = at(22, -r + 5), [x1, y1] = at(38, -r + 9); px.line(x0, y0, x1, y1, NAIL2); }
-    const w = 1 + 4 * c1, tilt = R(3 * c1), skin = [S, S1, S2]; for (let q = -7; q <= 7; q++) { let y0 = jy - r - 2; while (y0 < jy && !skin.includes(px.get(jx + q + tilt, y0))) y0++; for (let d = 0; d < 5; d++) { const h = w * (1 - d / 5); if (Math.abs(q) <= h + 1) px.set(jx + q + tilt, y0 + d, Math.abs(q) > h ? S3 : d < 1 || h < 2 ? CUT : IN2); } }
+    px.rect(-4, jy - 5, 26, r + 6, S); px.rect(0, jy - r + 1, jx - 8, 2, S1); px.rect(28, jy + r - 2, jx - 34, 2, S2); { const [x0, y0] = at(6, r - 2), [x1, y1] = at(28, r - 3); px.line(x0, y0, x1, y1, S2, 2); }
+    px.poly([at(22, -r), at(34, -r + 2), at(38, -r + 6), at(37, -r + 8), at(22, -r + 4)], NAIL); { const [x0, y0] = at(22, -r + 4), [x1, y1] = at(37, -r + 8); px.line(x0, y0, x1, y1, S3); }
+    const w = 1 + 3 * c1, tilt = R(3 * c1), skin = [S, S1, S2]; for (let q = -7; q <= 7; q++) { let y0 = jy - r - 2; while (y0 < jy && !skin.includes(px.get(jx + q + tilt, y0))) y0++; for (let d = 0; d < 5; d++) { const h = w * (1 - d / 5); if (Math.abs(q) <= h + 1) px.set(jx + q + tilt, y0 + d, Math.abs(q) > h ? S3 : d < 1 || h < 2 ? CUT : IN2); } }
     if (c1 > 0.25) { const L = R(4 + 6 * c1), y = 11; for (const d of [-1, 1]) { const x = R(jx + tilt + d * (w + 4)); px.rect(Math.min(x, x + d * L), y - 1, L + 1, 2, PULL); for (let i = 0; i <= 3; i++) px.rect(x + d * (L + 4 - i), y - 1 - i, 1, 2 * i + 2, PULL); } }
     return;
   }
   // scene 5: the whole hand; its cut pressed closed, rinsed clean, and covered so that it can rest
   back(); const press = E(0.04, 0.12) - E(0.34, 0.4), water = E(0.4, 0.46) - E(0.58, 0.63), on = E(0.65, 0.8), open = 1 - E(0.1, 0.3), fx = 64, cy = 27;
-  const F = [[22, 20], [36, 11], [50, 8], [fx, 13]];
-  px.outlined(() => { for (const [x, y0] of F) { px.ellipse(x, y0 + 5, 6, 6, S); px.rect(x - 6, y0 + 5, 13, 40, S); } px.poly([[16, 42], [71, 42], [71, 66], [16, 66]], S); px.poly([[68, 56], [78, 42], [82, 38], [87, 39], [88, 44], [80, 60], [70, 66]], S); });
-  for (const [x, y0] of F) { px.rect(x - 6, y0 + 7, 1, 32, S1); px.rect(x + 6, y0 + 7, 1, 32, S2); px.rect(x - 4, y0 + 13 + (x === fx ? 7 : 0), 9, 1, S2); px.rect(x - 4, y0 + 25, 9, 1, S2); for (const [a, b] of [[4, 2], [6, 3]]) px.rect(x - b, y0 + a, 2 * b + 1, 1, S2); }
-  px.line(20, 57, 60, 48, S2); px.line(64, 50, 58, 60, S2);
+  openHand(0);
   px.rect(fx - 4, cy, 9, 1, CUT); if (open > 0.3) px.rect(fx - 3, cy + 1, 7, 1, IN2);
   if (press > 0.02) {   // the other hand's finger, from the side, on a clean pad
     const q = R((1 - press) * 50), D = '#8a5533', D1 = '#b27a54'; px.outlined(() => px.poly([[fx - 6 + q, cy - 6], [fx + 6 + q, cy - 7], [fx + 8 + q, cy + 5], [fx - 5 + q, cy + 6]], '#fbfbf6')); for (let x = fx - 4; x < fx + 7; x += 3) for (let k = -4; k < 5; k += 2) px.set(x + (k & 2 ? 1 : 0) + q, cy + k, '#cfd6d8');
