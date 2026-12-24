@@ -9,7 +9,7 @@ import '../site/js/ownend.js';   // the page fetches it as it needs it: read alr
 import { CLOSE_SAYS, startYou, waySays } from '../site/js/you.js';
 import { onPage, settle } from './small-page.js';
 
-const SELLER = { name: 'A Seller, 1 High Street', email: 'help@example.org' };
+const SELLER = { name: 'A Seller', email: 'help@example.org' };
 const OFF = { sitekey: 'k', ways: ['google'], signUp: true, free: { most: 3, period: 'month' } };
 const ON = { ...OFF, till: { seller: SELLER, from: ['£1'], own: true, plans: [{ id: 'small', name: 'Small', reels: 10, price: '£1', own: false }, { id: 'big', name: 'Big', reels: 20, price: '£4', own: true }] } };
 const page = (name, door = ON) => sitePage(name, 'https://reels.example', { door, values: { here: 'on' } });
@@ -185,13 +185,25 @@ describe('the page of plans', () => {
       assert.deepEqual([$('plans-pick').hidden, $('till-pay').hidden, $('till-title').textContent, document.activeElement.id], [true, false, 'Big: £4 a month', 'till-title']);
       const facts = $('till-facts').textContent;
       for (const said of ['20 new reels every month', '£4 today', 'Your own name and logo', '14 days']) assert.ok(facts.includes(said), said);
-      assert.equal($('till-seller').textContent, 'Sold by A Seller, 1 High Street. help@example.org');
+      assert.equal($('till-seller').textContent, 'Sold by A Seller. help@example.org');
       assert.equal($('till-go').textContent, 'Pay £4 a month');
       await $('till-back').press();
       assert.deepEqual([$('plans-pick').hidden, document.activeElement], [false, choose(document, 'big')], 'back on what was pressed');
       await choose(document, 'big').press();
       await $('till-go').press();
       assert.deepEqual([asked.at(-1), went, $('till-go').disabled], [['/account/plan/start', { plan: 'big', amount: 400, currency: 'gbp' }], ['https://stripe.example/pay'], true]);
+    });
+  });
+
+  it('leads quietly to who sells, in the terms, from the prices and from the step before Pay, where they say', async () => {
+    const html = page('plans', { ...ON, till: { ...ON.till, who: 'Jo Example, 1 Quiet Lane' } }), way = '<p class="who-from"><a href="/terms#who">Who you buy from</a></p>';
+    assert.deepEqual([html.split(way).length, page('plans').includes('who-from')], [3, false]);
+    await onPage(html, { address: '/plans', answer: () => Response.json({ signedIn: true, plans: [small, big], seller: SELLER }) }, async ({ $, document }) => {
+      startPlans(doorWith(JO));
+      await settle();
+      await choose(document, 'small').press();
+      assert.equal($('till-pay').hidden, false);
+      assert.ok($('till-pay').textContent.includes('Who you buy from') && !/Sold by|Quiet Lane/.test($('till-pay').textContent));
     });
   });
 

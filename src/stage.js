@@ -1026,6 +1026,12 @@ function stepBack(t, p, times, things) {
 /** How far into its round something that repeats `every` so many seconds is, `since` it began. The round it is in as it rests is its last. */
 const inRound = (since, every, rests) => (since < Math.ceil(rests / every) * every ? since % every : Infinity);
 
+/** Where the foot of a thing in the air is, drawn from `rows` at `sc`: AIR, or lower where it is too tall to be seen whole above that, as a flag of the Southern Cross lost its top star. */
+function aloft(rows, sc) {
+  const tall = rows ? (rows.length - Math.max(0, rows.findIndex((row) => /[^.]/.test(row)))) * sc : 0;
+  return tall > AIR ? tall + 2 : AIR;
+}
+
 /**
  * Where every thing is at time t: its middle, its box, whether it is there yet, how far it has faded, and what is happening to it (its pose).
  * Held `still`, what is only plain part of the way through is held there (HELD).
@@ -1035,7 +1041,7 @@ function layout(t, p, times, drawn, still = false) {
   p.things.forEach((th, index) => {
     const sc = SIZES[th.size ?? 'medium'], cast = CAST.includes(th.is), drawing = cast ? null : thingDrawing(th, drawn), rows = drawing?.rows;
     const w = cast ? 14 * sc : Math.max(...rows.map((r) => r.length)) * sc, h = cast ? 15 * sc + 2 : rows.length * sc;
-    things.set(th.id, { ...th, index, drawing, sc, w, h, x: SPOTS[th.spot], feet: th.up ? AIR : GROUND, from: opens ? index * ENTERS : comes[index], breathes: opens && Object.hasOwn(PEOPLE, th.is), gone: Infinity, walking: false, events: [] });
+    things.set(th.id, { ...th, index, drawing, sc, w, h, x: SPOTS[th.spot], feet: th.up ? aloft(rows, sc) : GROUND, from: opens ? index * ENTERS : comes[index], breathes: opens && Object.hasOwn(PEOPLE, th.is), gone: Infinity, walking: false, events: [] });
     if (th.stain && drawing) things.get(th.id).drawing = stained(drawing, STAINS[th.stain], 1, isSomeone(th));
   });
   // a thing put on another by its name alone drops onto it, and is on the stage from then on

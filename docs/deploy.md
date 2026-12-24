@@ -564,7 +564,7 @@ The till ([service.md](service.md#the-till)) is off. In this order, each step ch
 
    ```sh
    gcloud run services update pixelreel --region europe-west1 --project pixelreel-515501 \
-     --update-env-vars '^|^PIXELREEL_TILL=1|PIXELREEL_PLANS=<plans>|PIXELREEL_SELLER=<name, address>|PIXELREEL_SELLER_EMAIL=<address>' \
+     --update-env-vars '^|^PIXELREEL_TILL=1|PIXELREEL_PLANS=<plans>|PIXELREEL_SELLER=<name>|PIXELREEL_SELLER_WHO=<whose name and address that is>|PIXELREEL_SELLER_EMAIL=<address>' \
      --update-secrets PIXELREEL_STRIPE_KEY=pixelreel-stripe-key:latest,PIXELREEL_STRIPE_HOOK=pixelreel-stripe-hook:latest
    ```
 

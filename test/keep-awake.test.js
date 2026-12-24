@@ -261,7 +261,7 @@ describe('what the service does once it has answered, with sign-in and payments 
       PIXELREEL_RESEND_KEY: 're_pretend', PIXELREEL_SIGN_IN_FROM: 'Pixel Reel <in@example.org>', PIXELREEL_BOTTLE_MAIL_FROM: 'Pixel Reel <notes@example.org>', PIXELREEL_BOTTLE_REPLY_TO: 'owner@example.org',
       PIXELREEL_DOOR: '1', PIXELREEL_DOOR_DB: 'memory', PIXELREEL_DOOR_SECRET: 's'.repeat(40), PIXELREEL_TURNSTILE_SITEKEY: TURNSTILE_TEST.passes, PIXELREEL_TURNSTILE_SECRET: 'the site\'s own',
       PIXELREEL_REELS_WITHOUT_ACCOUNT: '1/day', PIXELREEL_REELS_PLAN_FREE: '2/month', PIXELREEL_STOP: '50',
-      PIXELREEL_TILL: '1', PIXELREEL_STRIPE_KEY: 'sk_test_pretend', PIXELREEL_STRIPE_HOOK: 'whsec_pretend', PIXELREEL_PLANS: 'small: Small, 3, £1, $2; big: Big, 9, £4, $6', PIXELREEL_SELLER: 'A Seller, 1 High Street', PIXELREEL_SELLER_EMAIL: 'seller@example.org'
+      PIXELREEL_TILL: '1', PIXELREEL_STRIPE_KEY: 'sk_test_pretend', PIXELREEL_STRIPE_HOOK: 'whsec_pretend', PIXELREEL_PLANS: 'small: Small, 3, £1, $2; big: Big, 9, £4, $6', PIXELREEL_SELLER: 'A Seller', PIXELREEL_SELLER_EMAIL: 'seller@example.org'
     }, { answers: '; answering ', args: ['--import', others.preload] });
     const ask = (path, { body = null, headers = {} } = {}) => fetch(`${front.url}${path}`, {
       method: body === null ? 'GET' : 'POST', redirect: 'manual', ...(body === null ? {} : { body: typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body) }),

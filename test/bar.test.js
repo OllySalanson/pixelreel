@@ -9,7 +9,7 @@ import { onPage } from './small-page.js';
 
 const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
 const OFF = { sitekey: 'k', ways: ['google'], signUp: true, free: { most: 3, period: 'month' } };
-const ON = { ...OFF, till: { seller: { name: 'A Seller, 1 High Street', email: 'help@example.org' }, from: ['£1'], own: false, plans: [{ id: 'small', name: 'Small', reels: 10, price: '£1', own: false }] } };
+const ON = { ...OFF, till: { seller: { name: 'A Seller', email: 'help@example.org' }, from: ['£1'], own: false, plans: [{ id: 'small', name: 'Small', reels: 10, price: '£1', own: false }] } };
 const page = (name, door = null) => sitePage(name, 'https://reels.example', { door, values: { here: 'on' } });
 const NAMES = ['home', 'how', 'yours', 'app', 'claude', 'bank', 'press', 'privacy'];
 const barOf = (html) => /<header class="top">[\s\S]*?<\/header>/.exec(html)[0];

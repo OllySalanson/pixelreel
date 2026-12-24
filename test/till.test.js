@@ -15,6 +15,7 @@ import { Money } from '../service/money.mjs';
 import { Reels } from '../service/reels.mjs';
 import { createRobotCheck, TURNSTILE_TEST } from '../service/robot.mjs';
 import { createService } from '../service/server.mjs';
+import { createLetters } from '../service/letters.mjs';
 import { pagesAt, privacyDoor, robotsTxt, SITE_PAGES, sitemapXml, sitePage, sitePolicy, tillFile, tillWords } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { createStripe, formOf, HOOK_SECONDS, isPractice, signedByStripe, StripeError } from '../service/stripe.mjs';
@@ -30,7 +31,7 @@ const DOOR = {
   PIXELREEL_DOOR: '1', PIXELREEL_TURNSTILE_SITEKEY: TURNSTILE_TEST.passes, PIXELREEL_TURNSTILE_SECRET: TURNSTILE_TEST.secretPasses, PIXELREEL_DOOR_SECRET: SECRET, PIXELREEL_DOOR_DB: 'memory',
   PIXELREEL_REELS_WITHOUT_ACCOUNT: '1/day', PIXELREEL_REELS_PLAN_FREE: '2/month', PIXELREEL_STOP: '10'
 };
-const TILL = { PIXELREEL_TILL: '1', PIXELREEL_STRIPE_KEY: 'sk_test_pretend', PIXELREEL_STRIPE_HOOK: 'whsec_pretend', PIXELREEL_PLANS: 'small: Small, 3, £1, $2; big: Big, 9, £4, $6', PIXELREEL_SELLER: 'A Seller, 1 High Street', PIXELREEL_SELLER_EMAIL: 'help@example.org' };
+const TILL = { PIXELREEL_TILL: '1', PIXELREEL_STRIPE_KEY: 'sk_test_pretend', PIXELREEL_STRIPE_HOOK: 'whsec_pretend', PIXELREEL_PLANS: 'small: Small, 3, £1, $2; big: Big, 9, £4, $6', PIXELREEL_SELLER: 'A Seller', PIXELREEL_SELLER_EMAIL: 'help@example.org' };
 const settingsOf = (more = {}, door = {}) => tillSettings({ ...DOOR, ...door, ...TILL, ...more }, doorSettings({ ...DOOR, ...door }));
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-till-'));
@@ -43,6 +44,13 @@ describe('the till\'s settings', () => {
     assert.throws(() => settingsOf({}, { PIXELREEL_STOP: '' }), /PIXELREEL_STOP/);
     assert.throws(() => settingsOf({}, { PIXELREEL_REELS_PLAN_FREE: '' }), /PIXELREEL_REELS_PLAN_FREE/);
     for (const name of ['PIXELREEL_STRIPE_KEY', 'PIXELREEL_STRIPE_HOOK', 'PIXELREEL_PLANS', 'PIXELREEL_SELLER', 'PIXELREEL_SELLER_EMAIL']) assert.throws(() => settingsOf({ [name]: ' ' }), new RegExp(`${name} is not set`));
+  });
+
+  it('keep the name it is sold under apart from whose name and address that is, and never take the one for the other', () => {
+    assert.equal(settingsOf().who, null);
+    const { seller, who } = settingsOf({ PIXELREEL_SELLER_WHO: ' Jo Example,\n 1 Quiet Lane ' });
+    assert.deepEqual([seller, who], [{ name: 'A Seller', email: 'help@example.org' }, 'Jo Example, 1 Quiet Lane']);
+    for (const mixed of ['Jo Example, 1 Quiet Lane', 'Jo Example, Quiet Lane', '1 Quiet Lane']) assert.throws(() => settingsOf({ PIXELREEL_SELLER: mixed }), (err) => /is the name alone/.test(err.message) && !/Quiet/.test(err.message));
   });
 
   it('keep the plans, their prices and their reels in one place, and any of them can be taken off sale', () => {
@@ -177,12 +185,25 @@ describe('the till, as a visitor pays at it', () => {
     return { jo, sub };
   }
 
+  it('answers nobody, signed in or not, with whose name and address the seller is', async () => {
+    const was = door.till.settings;
+    door.till.settings = settingsOf({ PIXELREEL_SELLER_WHO: 'Jo Example, 1 Quiet Lane' });
+    try {
+      const said = [await (await person()).plans(), await fetch(`${local}/account/plans`, { headers: { 'x-reel-place': 'GB' } }).then((res) => res.json())];
+      assert.deepEqual(said.map(({ signedIn, plans, seller }) => [signedIn, plans.length, seller.name]), [[true, 2, 'A Seller'], [false, 2, 'A Seller']]);
+      assert.doesNotMatch(JSON.stringify(said), /Quiet Lane|Jo Example/);
+      assert.equal(door.page.till.who, 'Jo Example, 1 Quiet Lane', 'for the terms');
+    } finally {
+      door.till.settings = was;
+    }
+  });
+
   it('shows each plan at its price where they are, and says where it is sold to anybody elsewhere', async () => {
     const here = await (await person('GB-SCT')).plans(), there = await (await person('US')).plans(), away = await (await person('FR')).plans(), anywhere = await (await person('anywhere')).plans();
     assert.deepEqual(here.plans.map(({ name, reels: n, price }) => [name, n, price]), [['Small', 3, '£1'], ['Big', 9, '£4']]);
     assert.deepEqual(there.plans.map(({ price }) => price), ['$2', '$6']);
     assert.deepEqual([away.plans, away.sold, anywhere.plans], [[], ['United Kingdom', 'United States'], []]);
-    assert.equal(here.seller.name, 'A Seller, 1 High Street');
+    assert.equal(here.seller.name, 'A Seller');
     assert.equal(here.pay, undefined);
     // somebody not signed in sees what there is to buy too, and can press nothing until they are
     const nobody = await fetch(`${local}/account/plans`, { headers: { 'x-reel-place': 'US' } }).then((res) => res.json());
@@ -704,17 +725,24 @@ describe('the pages, with the till off and on', () => {
     assert.doesNotMatch(page('how', off), /\/plans/);
   });
 
-  it('give the seller\'s address on the terms alone, and keep it out of search from the moment it is there', () => {
-    const where = 'A Seller, 1 High Street', sold = { ...on, till: { ...on.till, seller: { name: where, email: 'help@example.org' } } };
+  it('say whose name and address the seller is at the very end of the terms and nowhere else, and keep the terms out of search', () => {
+    const who = 'Jo Example, 1 Quiet Lane', sold = { ...on, till: { ...on.till, who } }, stopped = { ...sold, till: { ...sold.till, from: null, plans: [] } };
     const robots = (door) => /<meta name="robots" content="([^"]+)"/.exec(sitePage('terms', BASE, { door, listed: true, values: { here: 'on' } }))[1];
     assert.deepEqual([null, off, sold].map(robots), ['index, follow', 'index, follow', 'noindex, nofollow']);
     assert.deepEqual([null, off, sold].map((door) => sitemapXml(BASE, door).includes('/terms<')), [true, true, false]);
     assert.doesNotMatch(robotsTxt(BASE, true), /terms/, 'nor is a robot kept from the page, or it would never read that');
-    const terms = page('terms', sold);
-    assert.ok(terms.includes(`<span data-nosnippet>${where}</span>`));
-    assert.equal(terms.split('High Street').length, 2, 'once, and never in what a link\'s preview is drawn from');
-    assert.doesNotMatch(terms, /\[\[/);
-    for (const name of [...PAGES, 'you', 'plans'].filter((one) => one !== 'terms')) assert.doesNotMatch(page(name, sold), /High Street/, name);
+    for (const door of [sold, stopped]) {
+      const terms = page('terms', door);
+      assert.match(terms, /These terms last changed on [^<]+<\/p>\n<h3 id="who">Who you buy from<\/h3>\n<p>You buy Pixel Reel from <span data-nosnippet>Jo Example, 1 Quiet Lane<\/span>\.<\/p>\s*<\/article>/);
+      assert.equal(terms.split('Quiet Lane').length, 2, 'once, and never in what a link\'s preview is drawn from');
+      assert.doesNotMatch(terms, /\[\[|\{#/);
+    }
+    assert.doesNotMatch(page('terms', on), /Who you buy from|id="who"/, 'and no word of it until it is set');
+    const others = [...PAGES, 'you', 'plans'].filter((one) => one !== 'terms');
+    for (const name of others) assert.doesNotMatch(page(name, sold), /Quiet Lane|Jo Example/, name);
+    assert.deepEqual(others.filter((name) => page(name, sold).includes('<a href="/terms#who">Who you buy from</a>')), ['you', 'plans'], 'a quiet way there');
+    const letters = createLetters({ baseUrl: BASE, seller: sold.till.seller, who: Boolean(who) });
+    assert.match(letters.ended({ plan: 'Small', price: '£1' }).text, /Sold by A Seller\. Questions\? help@example\.org\nWho you buy from: \S+\/terms#who/);
   });
 
   it('have no word of it while it is off', () => {

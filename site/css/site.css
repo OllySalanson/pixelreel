@@ -633,6 +633,8 @@ html.reel-filling { overflow: hidden; }
 /* the name a reel being made has while Claude writes it, unseen, as its script puts what was asked for there (watch.js), in the
    room the title keeps */
 .reel-title[data-naming] { visibility: hidden; }
+/* each line reads the way its own first letter does: in Arabic and Hebrew its full stop stood at its start */
+.reel-title, .reel-words p { unicode-bidi: plaintext; }
 /* a made reel's player keeps room for words as long as its longest scene's, unseen (`held`, art in service/site.mjs), and
    for two lines, so its script putting them in moves nothing (round 80, Lee; round 108). Only where the box stands beside
    the player: on a narrower screen the box stands under it, so the page changes shape anyway, and the room would be empty */
@@ -1176,6 +1178,8 @@ html[data-paper="night"] .letter-title { color: #25272c; }
 .doc h1 { margin-bottom: 1.5rem; }
 .doc h2 { font-size: 1.875rem; margin-top: 3rem; margin-bottom: 0.75rem; }
 .doc p, .doc ul, .doc ol { margin-top: 1rem; }
+.doc #who { margin-top: 3rem; font-size: 1.125rem; }   /* who sells, small and last */
+.doc #who + p { margin-top: 0.25rem; font-size: 1rem; color: var(--ink-soft); }
 .doc ul, .doc ol { padding-left: 1.4em; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; max-width: 34em; }   /* a column no wider than the page, whatever the longest word in it */
 .doc ul { list-style: square; }
 .doc ol { list-style: decimal; }
@@ -2037,6 +2041,9 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .plan-gives li { display: flex; gap: 0.6rem; text-wrap: balance; }
 .plan-gives .px { flex: none; width: 1.25rem; height: auto; margin-top: 0.3rem; }
 .plan > .btn { justify-self: stretch; }
+.who-from { max-width: none; margin-top: 0.75rem; font-size: 1rem; }   /* the quiet way to who sells, in the terms */
+.who-from a { display: inline-block; padding-block: 0.4rem; color: var(--ink-soft); }
+.till-pay .who-from { margin-top: 0; }
 .plans-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1rem 1.75rem; margin: 2.5rem 0 0; padding: 0; list-style: none; font-size: 1.125rem; line-height: 1.45; }
 .plans-facts li { display: flex; align-items: center; gap: 0.9rem; }
 .plans-facts strong { display: block; }
