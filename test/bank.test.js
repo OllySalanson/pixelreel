@@ -6,7 +6,7 @@ import { after, describe, it } from 'node:test';
 import { reelFromData } from '../src/format.js';
 import { PEOPLE, WEARS } from '../src/library.js';
 import { DRAWN_MAX, drawingsProblems, isPlaceDrawing, PLACES, PLACE_SIZE } from '../src/stage.js';
-import { bankName, bankPlaces, builtIn, BUILT_IN_PLACES, BUILT_IN_WORDS, builtInFor, createBank, fill, keptBank, keysOf, namesIt, nameFaults, NO_PLACE, pictureFaults, PLACE_COLOURS, PLACE_GROUP, placesFilled, readNames, readPictures, readTwoMeanings, renamedFrom, shrunk, somebodyFor, SPELLINGS, STAND_IN, trimmed, wishedFor, withPictures, withPicturesThatFit } from '../service/bank.mjs';
+import { bankName, bankPlaces, builtIn, BUILT_IN_PLACES, BUILT_IN_WORDS, builtInFor, createBank, fill, flagsNow, keptBank, keysOf, namesIt, nameFaults, NO_PLACE, pictureFaults, PLACE_COLOURS, PLACE_GROUP, placesFilled, readNames, readPictures, readTwoMeanings, renamedFrom, shrunk, somebodyFor, SPELLINGS, STAND_IN, trimmed, wishedFor, withPictures, withPicturesThatFit } from '../service/bank.mjs';
 import { CALLED, CLOTHES, NOT_A_NAME, WORN_BY } from '../service/somebody.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { bankCounts, bankFaults, brief, FAIR, flag, gaveUp, home, listNames, placeBrief, printOf, readCoverage, readFlags, readTray, sheetPng, stagedPng, take, leftOut, readTried, TRIES } from '../scripts/bank.mjs';
@@ -542,6 +542,18 @@ describe('a reel and the bank', () => {
     assert.deepEqual(withPicturesThatFit(raw, { capsule: wide(8), lander: 'person' }).raw, withPictures(raw, { capsule: wide(8), lander: 'person' }));
     const broken = { ...raw, title: '' };
     assert.deepEqual(withPicturesThatFit(broken, { capsule: wide(26) }), { raw: withPictures(broken, { capsule: wide(26) }), moved: [], shrunk: [], unfit: [] }, 'one that never played gets them all: there is nothing to keep');
+  });
+
+  it("shows an older reel a country's flag as the bank has it now: Ukraine's was blue and black", () => {
+    const real = { name: 'flag-ukraine', rows: ['kkk', 'aaa', 'fff'], colours: { a: '#0057b8', f: '#ffd700' } }, now = createBank([real]);
+    const stand = stage([{ id: 'u', is: 'flag-ukraine', spot: 'left', label: 'Ukraine' }]), was = { rows: ['kkk', 'aaa', 'kkk'], colours: { a: '#0057b8' } }, bee = { rows: ['y'] };
+    const made = { ...reel(stand), drawings: { 'flag-ukraine': was, bee } }, before = structuredClone(made);
+    assert.deepEqual(flagsNow(made, now), { ...made, drawings: { 'flag-ukraine': { rows: real.rows, colours: real.colours }, bee } });
+    assert.deepEqual(made, before, 'the reel given is not changed');
+    const own = { ...made, drawings: { 'flag-ukraine': { rows: ['aaaa', 'ffff'] } } };
+    assert.equal(flagsNow(own, now), own, 'one of another size stays, as its scene was laid out round it');
+    assert.equal(flagsNow(made, createBank([])), made);
+    assert.equal(flagsNow(reel(stand), now).drawings, undefined);
   });
 
   it('shows a reel the pictures it was made wanting once the bank has them, where its label names one, and nothing else', () => {
