@@ -1008,6 +1008,10 @@ describe('the website with the front door on', () => {
     assert.deepEqual([...ask.matchAll(/<(?:h2|p|span)[^>]*>([^<]+)</g)].map(([, words]) => words), ['Make another?', '5 free reels every month.', 'Continue with Google', 'Continue with Facebook', 'Continue with Microsoft', 'Use my email', 'No password, and no card. We only ask for your email address.']);
     assert.match(ask, /<button class="btn join-way" type="button" data-open="account"/);
     assert.doesNotMatch(ask, / id="account-/, 'the panel has those names');
+    // no wider than its box, however large the reader's own letters: at 125% on a phone it read "3 free reels every mont" (24 December 2026)
+    const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
+    assert.match(css, /\n\.mynotes-ask \{ display: none; grid-template-columns: minmax\(0, 1fr\); \}/);
+    assert.doesNotMatch(css, /\.mynotes-ask [^{]*\{[^}]*nowrap/);
     assert.doesNotMatch(page({ signUp: false }), /mynotes-ask/, 'never where nobody is asked to join');
     assert.doesNotMatch(page({}, 'home'), /mynotes-ask/, 'only beside a reel');
     const kept = new Map(), device = { setItem: (key, value) => kept.set(key, value), removeItem: (key) => kept.delete(key) };
