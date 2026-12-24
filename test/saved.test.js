@@ -85,6 +85,11 @@ const tryWith = (local, body, headers = {}) => fetch(`${local}/try`, { method: '
 describe('a question, as it is compared', () => {
   it('is the same whatever its capitals, its spaces and its last question mark', () => {
     assert.equal(tidy('  How does  a PLANE\tstay up?? '), 'how does a plane stay up');
+    // two to the third is not twenty-three, nor ten to the sixth 106: the reel kept for one is not the other's (24 Dec 2026)
+    assert.notEqual(tidy('What is 2\u00b3?'), tidy('What is 23?'));
+    assert.notEqual(tidy('What is 10\u207b\u2076?'), tidy('What is 10-6?'));
+    assert.equal(tidy('What is 2\u00b3?'), tidy('what is 2^3'), 'however it is typed');
+    assert.equal(tidy('What is CO\u2082?'), tidy('what is co2'), 'and a small number below is only written small');
     assert.equal(keyOf('How does a plane stay up?'), keyOf('how does a plane stay up'));
     assert.equal(keyOf('How does a plane stay up?'), keyOf(' HOW DOES A PLANE STAY UP ? '));
     assert.notEqual(keyOf('How does a plane stay up?'), keyOf('How does a plane stay down?'));
