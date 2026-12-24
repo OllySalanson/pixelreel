@@ -191,7 +191,7 @@ export function startWatching() {
   for (const kind of ['click', 'keydown']) addEventListener(kind, woken, true);
   // when the page was last pressed, scrolled or typed in, or opened: a reel made while nobody is at it does not start by itself
   let touched = performance.now();
-  const opened = touched, touch = () => { touched = performance.now(); };
+  const cameAt = touched, touch = () => { touched = performance.now(); };
   for (const kind of ['pointerdown', 'keydown', 'wheel', 'scroll', 'input']) addEventListener(kind, touch, { capture: true, passive: true });
   // boot.js kept the big Play out of sight for that moment: it is back as soon as the reel will not start by itself
   const unasked = () => { delete document.documentElement.dataset.asked; };
@@ -257,7 +257,7 @@ export function startWatching() {
   // Where somebody has touched it already nothing jumps, and only Keep it comes: the one way to a reel on no list, to have it or to delete it
   if (!maker) addEventListener(MINE_TOGETHER, () => {
     if (!madeHere(mine, id)) return;
-    if (touched === opened && performance.getEntriesByType?.('navigation')[0]?.type !== 'reload') location.reload();
+    if (touched === cameAt && performance.getEntriesByType?.('navigation')[0]?.type !== 'reload') location.reload();
     else if ('away' in holder.dataset) onNoList();
   });
   // a reel about somebody's own trouble ends on who to ring too, for whoever made it and whoever is sent it, with nothing but Play
