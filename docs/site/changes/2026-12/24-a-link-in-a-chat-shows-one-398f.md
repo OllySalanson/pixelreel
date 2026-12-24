@@ -10,8 +10,8 @@
   the zebra. Only what the reel has a word for, as all eight readers asked what a tree was doing beside the sea.
 - **Somebody's own letter gets a quiet one**: a night with a window lit, what it is and one big Play key. No smiling face, no
   name, and still nothing of what it is about. The words under it say how long it takes: "Press to watch: under a minute."
-- **The words under it answer what somebody sent a link wants to know**: "A short cartoon with voice and captions. Free to
-  watch, and no need to sign in." They were cut off in the middle of "our storyteller will".
+- **The words under it answer what somebody sent a link wants to know**: "A short cartoon with voice and captions. Free,
+  and no need to sign in." They were cut off in the middle of "our storyteller will".
 - **The picture bank's cartoons** keep their whole scene, everybody on their feet, with their sentence under them.
 - **Reels made before get the new one too**, the next time their link is sent: it is kept under a new name, `link.png`.
 
