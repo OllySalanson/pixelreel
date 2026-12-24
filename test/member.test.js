@@ -233,6 +233,30 @@ describe('an account\'s own page', () => {
     await stopping({}, async ({ $ }) => { await $('till-stop').press(); assert.deepEqual([$('till-why'), $('till-keep').hidden], [null, false], 'nor where nothing is counted'); }, page('you'));
   });
 
+  // pressed as it came, 17 of 20 were lost: the keys were there before anything heard them, and the words over them came after (24 Dec 2026)
+  it('keeps the lines under the first out of sight until every key answers and none moves again', async (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    const turns = async () => { for (let i = 0; i < 30; i++) await Promise.resolve(); };
+    let give;
+    await onPage(page('you'), { address: '/you', answer: () => new Promise((done) => { give = done; }) }, async ({ $, asked }) => {
+      startYou(doorWith(JO));
+      await new Promise(setImmediate); await turns();
+      assert.deepEqual([$('you-email').textContent, $('you-cards').dataset.settled], ['jo@example.org', undefined], 'who they are is known, and what they pay is not');
+      give(Response.json(paying('on')));
+      for (let i = 0; i < 5; i++) await new Promise(setImmediate);
+      assert.deepEqual([$('till-card-line').hidden, $('you-cards').dataset.settled, asked.length], [false, '', 1]);
+    });
+    await onPage(page('you'), { address: '/you', answer: () => new Promise(() => {}) }, async ({ $ }) => {
+      startYou(doorWith(JO));
+      await new Promise(setImmediate); await turns();
+      t.mock.timers.tick(2900);
+      assert.equal($('you-cards').dataset.settled, undefined);
+      t.mock.timers.tick(200);
+      assert.equal($('you-cards').dataset.settled, '', 'a till that does not answer keeps nobody from signing out');
+    });
+    assert.match(readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8'), /#you-cards:not\(\[data-settled\]\) :is\(\.you-list > li:not\(\.you-top\), \.who-from\) \{ visibility: hidden; \}/);
+  });
+
   it('asks for another card where one failed, and goes to Stripe\'s page with its keys off', async () => {
     await onPage(page('you'), { address: '/you', answer: (path) => Response.json(path === '/account/plans' ? paying('late') : { go: 'https://stripe.example/card' }) }, async ({ $, went }) => {
       await startPlan().show();

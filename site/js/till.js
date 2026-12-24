@@ -279,7 +279,7 @@ export function startPlan({ changed = () => {} } = {}) {
     $('till-stop-line').hidden = keys.stop.hidden && keys.keep.hidden;
     $('till-stop-title').textContent = ends ? STOPPED : pay ? `${pay.name}, ${pay.price} a month` : '';
     $('till-stop-says').textContent = ends ? paySays(pay).replace(`${STOPPED}. `, '') : late ? 'You go back to free at once.' : pay?.until > Date.now() ? `What you paid for lasts until ${daySays(pay.until, pay.zone)}.` : '';
-    ending?.then((one) => { one.show(Boolean(pay?.own || now.ending), !pay?.own); });   // and to what they gave it, kept once their plan has ended
+    return ending?.then((one) => { one.show(Boolean(pay?.own || now.ending), !pay?.own); });   // and to what they gave it, kept once their plan has ended
   };
   // what is said of a press is said on its own line, where it was pressed: on a phone the first line is long out of sight
   for (const key of Object.values(keys)) key.addEventListener('click', () => key.closest('li').firstElementChild.append(says));
@@ -296,14 +296,16 @@ export function startPlan({ changed = () => {} } = {}) {
   }));
   says.textContent = paidNow();
   for (const one of area.querySelectorAll('.you-offer')) one.hidden = says.textContent === PAID_SAYS.wait;   // paid a moment ago, and not here yet: nothing is sold to them twice
-  const show = () => tillNow().then(async (now) => {
+  // asked at once where the page came signed in, and not after who they are: the page is still until this is in it (you.js)
+  let early = document.documentElement.dataset.account === 'in' ? tillNow() : null;
+  const show = () => { const asking = early ?? tillNow(); early = null; return asking.then(async (now) => {
     if (!now?.signedIn) return;
     const asked = shown?.pay?.asks;
-    paint(now);
+    await paint(now);
     if (!asked || now.pay?.state !== 'on') return;
     says.textContent = PAID_SAYS.yes;
     await changed();
-  }).finally(() => { delete document.documentElement.dataset.paying; });   // boot.js
+  }).finally(() => { delete document.documentElement.dataset.paying; }); };   // boot.js
   // come back to with the browser's Back, as Stripe's page to say yes to their bank on leads nowhere
   addEventListener('pageshow', (e) => { if (e.persisted && shown?.pay?.asks) show(); });
   return {

@@ -20,6 +20,9 @@ export const waySays = (via) => (Object.hasOwn(COMPANIES, via) ? `with ${COMPANI
 /** What Close account says before it is pressed again: what goes, and what does not. */
 export const CLOSE_SAYS = 'Your email address goes, and the list of your reels.\nThe reels on this device stay on it.';
 
+/** How long the lines under the first wait for how what they pay stands, before they are shown without it. */
+const SETTLES_MS = 3000;
+
 /** How many of their newest reels it names: a phone shows only the first (site.css). */
 export const NEWEST = 3;
 
@@ -65,7 +68,10 @@ export function startYou(door) {
     for (const [what, tick] of Object.entries(ticks)) tick.checked = Boolean(now.emails?.[what]);
     if (now.owner && !$('you-owner')) out.before(Object.assign(document.createElement('a'), { id: 'you-owner', className: 'btn btn-gold btn-small', href: '/owner', textContent: 'Your numbers' }));   // the way to the page of whoever owns the site
     reels();
-    plan?.then((one) => one.show());
+    // Every key on it answers from here on, and none moves again. Shown before that, a press on one as it came was lost: nothing heard it, or the
+    // words over it came meanwhile, and it was let go of on the key above (17 of 20, 24 Dec 2026).
+    const settled = () => { cards.dataset.settled = ''; }, late = setTimeout(settled, SETTLES_MS);
+    Promise.resolve(plan?.then((one) => one.show())).catch(() => {}).then(() => { clearTimeout(late); settled(); });
   };
   const look = (fresh) => door.now({ fresh }).then(paint);
 
