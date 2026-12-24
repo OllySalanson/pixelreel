@@ -1325,6 +1325,7 @@ html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-l
 /* where a reel has gone (signal.js): an old set with the page round it. On a phone it stands between what happened and what the fuzz was;
    beside each other, it has the second column to itself, and the words stand together in the first */
 .telly { margin: 0; }
+:root:not([data-scripts]) :is(.telly, .fuzz-ours) { display: none; }   /* nothing draws on it: it was a hole the size of a telly */
 .telly canvas { width: 100%; height: auto; aspect-ratio: 16 / 9; image-rendering: pixelated; }
 .duo.fuzz { grid-template-rows: auto auto; row-gap: 0; }
 .fuzz > .head { align-self: end; }
