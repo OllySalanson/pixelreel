@@ -948,8 +948,8 @@ export function startDoor() {
     else if (!(await inAlready())) { says.textContent = done.answer.error || ROBOT_SAYS.unreached; show('email'); }
   });
   /**
-   * Signs out, or with `closing` closes the account, as the account page asks (you.js): { out, said }, whether nobody is signed in
-   * here any more, and what to say of it. Not done, it says so, and they are signed in still.
+   * Signs out, or with `closing` closes the account, as the account page asks (you.js): { out, closed, said }, whether nobody is signed in
+   * here any more, that it is this that closed it, and what to say of it. Not done, it says so, and they are signed in still.
    */
   const leave = async ({ closing = false } = {}) => {
     const path = closing ? '/account/close' : '/account/out', reels = await import('./together.js').catch(() => null);
@@ -960,7 +960,7 @@ export function startDoor() {
     if (!done?.ok && !gone) return { out: false, said: notDoneSays(done ? 'failed' : navigator.onLine === false ? 'offline' : 'unreached', { closing }) };
     const left = letGo(reels, { closing: closing && !gone });
     const ended = closing && !gone && done.answer.ended, closed = ended && await import('./till.js').then(({ closedSays }) => closedSays(ended), () => null);
-    return { out: true, said: gone ? done.answer.error || CLOSE_NOT_IN_SAYS : closed || OUT_SAYS[closing ? 'close' : left.length ? 'reels' : 'out'] };
+    return { out: true, ...(closing && !gone ? { closed: true } : {}), said: gone ? done.answer.error || CLOSE_NOT_IN_SAYS : closed || OUT_SAYS[closing ? 'close' : left.length ? 'reels' : 'out'] };
   };
   dialog.addEventListener('close', () => {
     if (waiting()) keep({ open: false });   // closed: a reload leaves it closed, and opening it again comes back to the step
@@ -1025,6 +1025,7 @@ export function startDoor() {
     waiting: () => Boolean(waiting())
   };
   if ($('you')) import('./you.js').then(({ startYou }) => startYou(door));
+  if ($('leaving')) import('./delete.js').then(({ startLeaving }) => startLeaving(door));
   if ($('stop')) import('./stop.js').then(({ startStop }) => startStop());
   if ($('plans')) import('./till.js').then(({ startPlans }) => startPlans(door));
   return door;
