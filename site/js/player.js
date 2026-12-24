@@ -1317,6 +1317,8 @@ export class ReelPlayer {
     g.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
     g.imageSmoothingEnabled = false;
     g.clearRect(0, 0, W, H);
+    // once it has ended, what its page has to show after the last picture (show.after: bow.js), under what the page offers next
+    if (this.after(now)) return;
     const i = this.player.index, t = this.sceneTime(), still = this.holds();
     if (this.fade && now - this.fade.start >= this.fade.ms) this.fade = null;
     if (this.fade) {
@@ -1329,9 +1331,19 @@ export class ReelPlayer {
     this.lastStill = still;
   }
 
-  /** Whether the picture is moving: only while the reel plays, or changes from one scene to another. */
+  /** Draws what comes after the last picture, where its page has something (show.after: { lasts, draw(t, px, still) }) and the reel has ended. Says whether it did. */
+  after(now) {
+    const { after } = this.show, ended = Boolean(after) && this.player.ended && !this.intro;
+    if (!ended) { this.endedAt = null; return false; }
+    this.endedAt ??= now;
+    after.draw((now - this.endedAt) / 1000, this.px, calm());
+    return true;
+  }
+
+  /** Whether the picture is moving: only while the reel plays, or changes from one scene to another, or as what comes after its last one comes on. */
   get moving() {
-    return this.player && (this.player.playing || this.fade);
+    const after = this.show?.after;
+    return this.player && (this.player.playing || this.fade || (after && this.player.ended && !calm() && (this.endedAt === null || performance.now() - this.endedAt < after.lasts * 1000)));
   }
 
   /** Starts the drawing loop if there is anything to draw, and one is not already running. */

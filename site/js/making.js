@@ -134,7 +134,8 @@ const ROOM_S = 0.4, POP_S = 0.45, POP_EVERY = 0.4, HOP_EVERY = 1.1;
 /** How long the words and the pictures take to go, as the big screen comes down. */
 const CHANGE_S = 0.45;
 /** Pictures are drawn two picture pixels to one, Reelie with them, this far apart, no wider in all than this. */
-const SCALE = 2, GAP = 6, ROW = 306, REELIE_W = 54;
+const SCALE = 2, GAP = 6, ROW = 306;
+export const REELIE_W = 54;
 
 const smooth = (k) => { const c = Math.max(0, Math.min(1, k)); return c * c * (3 - 2 * c); };
 
@@ -155,7 +156,7 @@ function pencil(px, x, y) {
 }
 
 /** Reelie, twice its size, its feet on the ground at `foot` and its left side at x. */
-const stand = (px, x, foot, t, how) => px.zoom(SCALE, x, foot, () => reelie(px, x, foot - 27, t, how));
+export const stand = (px, x, foot, t, how) => px.zoom(SCALE, x, foot, () => reelie(px, x, foot - 27, t, how));
 
 /** Those of `things` there is room for beside Reelie, in order: each { ...thing, w, h }, as big as it is drawn. */
 export function rowOf(things) {
