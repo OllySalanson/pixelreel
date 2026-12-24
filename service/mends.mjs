@@ -204,7 +204,33 @@ export const MENDS = [
   // how do pigeons find their way home: good memory for places is part of it
   { was: 'Pigeons find home because they carry several compasses inside them. It really is built in, not just very good memory.',
     say: 'Pigeons can tell direction in more than one way, as if they carried compasses inside them. And they learn the places around home.',
-    caption: 'Pigeons can tell direction in several ways.' }
+    caption: 'Pigeons can tell direction in several ways.' },
+
+  // what is the cloud: in the old drawings the computers stood outside the cloud, joined to it; the cloud was for the part nobody needed to see
+  { was: 'Early diagrams drew the internet as a cloud, with computers inside. The name stuck, even though the machines are firmly on the ground.',
+    say: 'Early diagrams drew the internet as a cloud, because what went on inside it didn\'t matter. The name stuck, even though the machines are firmly on the ground.' },
+
+  // how does insurance make any money: what is left has to pay its running costs first; claiming is rare in a year, not for ever, and only with some kinds of cover; and a premium buys a promise, not a slice of the pot
+  { was: 'Insurance makes money because it collects more in premiums than it pays out in claims. The difference is its profit.',
+    say: 'Insurance mostly makes money by collecting more in premiums than it pays out in claims. After its running costs, what is left is profit.' },
+  { was: 'In any year, most people never make a claim at all. So the pot grows faster than it shrinks.',
+    say: 'In any year, most people with home or car insurance make no claim at all. So in most years, more goes into the pot than comes out.',
+    caption: 'Most people make no claim in a year.' },
+  { was: 'When somebody crashes a car or floods a kitchen, the company pays their bill from that shared pot. Everyone helped pay.',
+    caption: 'Claims are paid from the pot.' },
+  { was: 'Insurers also invest premiums while they wait, and charge riskier people more. That extra helps top up the pot further.',
+    say: 'Insurers also invest the pot while they wait, which tops it up. And people who are more likely to claim pay more to begin with.' },
+  { was: 'So your premium is not saving for your claim alone. It buys your share of everyone\'s pot, in case.',
+    say: 'So your premium is not money saved up for you. It buys a promise: if something it covers goes wrong, everyone\'s pot will help you.',
+    title: 'A promise',
+    caption: 'Your premium buys a promise of help.' },
+
+  // how does a phone charge with no wire: water turns a wheel one way, and this goes back and forth; and the link is not wider than a cable, it loses more on the way
+  { was: 'Your phone has a coil too. The changing field, washing over it like water over a wheel, pushes electricity round it.',
+    say: 'A phone made for this has a coil too. Each time the field changes, it pushes electricity round that coil, one way and then the other.' },
+  { was: 'That\'s why wireless pads work through a case, but are usually slower than a cable. No worn socket, just a weaker, wider link.',
+    say: 'That\'s why a wireless pad works through a thin case, but is usually slower than a cable. Some of the power is lost on the way, as heat.',
+    caption: 'Through a thin case, but slower than a cable.' }
 ];
 
 const saidIn = (scene) => String(scene?.say ?? scene?.caption ?? '').trim();
