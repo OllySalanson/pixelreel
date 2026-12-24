@@ -386,18 +386,26 @@ export class Door {
 
   /**
    * GET and POST /account/end: what a member has at the end of their reels, to see and to change ({ name, web, logo }, as
-   * Endings.set takes them). `ours` says "Made with Pixel Reel" is under it, for the panel to draw it as it will be.
+   * Endings.set takes them). `ours` says "Made with Pixel Reel" is under it, for the panel to draw it as it will be. Whoever's plan
+   * for it has ended (`over`) sees what is kept of theirs, and takes it off, all at once: a business's name was kept with nowhere left to
+   * take it off, though the privacy page said until they did (24 Dec 2026).
    */
   async #ending(req, res) {
     if (req.method === 'POST' && !this.own(req)) { json(res, 403, { error: 'Ask from the Pixel Reel website.' }); return; }
     const account = await this.who(req);
-    // signed out on another device, somebody who pays for it was told their plan does not have it (24 Dec 2026)
+    // signed out on another device since, which is not to be told that what they pay for is not theirs
     if (!account) { req.resume(); json(res, 401, { error: TILL_SAYS.out }); return; }
-    if (!this.till.ownOf(account)) { req.resume(); json(res, 403, { error: ENDING_SAYS.plan }); return; }
-    const shown = (ending) => json(res, 200, { ...ending, ours: !this.till.settings.alone });
+    const over = !this.till.ownOf(account), shown = (ending) => json(res, 200, { ...ending, ours: !this.till.settings.alone, ...(over ? { over } : {}) });
+    if (over && !(await this.endings.kept(account.id))) { req.resume(); json(res, 403, { error: ENDING_SAYS.plan }); return; }
     if (req.method === 'GET') { shown(await this.endings.of(account.id)); return; }
     const given = await this.body(req, ENDING_BYTES);
     if (!given || typeof given !== 'object') { json(res, 413, { error: ENDING_SAYS.logo }); return; }
+    if (over) {
+      if (given.name || given.web || given.logo !== null) { json(res, 403, { error: ENDING_SAYS.plan }); return; }
+      await this.endings.forget(account.id);
+      shown(await this.endings.of(account.id));
+      return;
+    }
     try {
       shown(await this.endings.set(account.id, given));
     } catch (err) {

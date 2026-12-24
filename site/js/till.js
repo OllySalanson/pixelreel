@@ -273,7 +273,7 @@ export function startPlan({ changed = () => {} } = {}) {
     $('till-stop-line').hidden = keys.stop.hidden && keys.keep.hidden;
     $('till-stop-title').textContent = ends ? STOPPED : pay ? `${pay.name}, ${pay.price} a month` : '';
     $('till-stop-says').textContent = ends ? paySays(pay).replace(`${STOPPED}. `, '') : late ? 'You go back to free at once.' : pay?.until > Date.now() ? `What you paid for lasts until ${daySays(pay.until, pay.zone)}.` : '';
-    ending?.then((one) => { $('own-end-line').hidden = one.key.hidden = !pay?.own; });
+    ending?.then((one) => { one.show(Boolean(pay?.own || now.ending), !pay?.own); });   // and to what they gave it, kept once their plan has ended
   };
   // what is said of a press is said on its own line, where it was pressed: on a phone the first line is long out of sight
   for (const key of Object.values(keys)) key.addEventListener('click', () => key.closest('li').firstElementChild.append(says));

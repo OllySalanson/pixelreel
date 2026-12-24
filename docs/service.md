@@ -2844,6 +2844,8 @@ something is typed, drawn with the very code that draws the video's (`site/js/en
 Pixel Reel", and it is over the last picture on the reel's page and where the reel is on another website. Nothing given, a
 video just ends. The address is words, never a link, as nobody has looked at where it goes. The logo is made a PNG of 640 by
 320 at most in the browser, and drawn afresh by the service, so nothing hidden in the file is kept.
+What they gave outlives the plan, in case they have it again, and is on none of their new reels meanwhile: the page has the way to it for as
+long as anything is kept (`ending` in `GET /account/plans`), to see it and take it off, all at once, and not to change it (`over`, `Door.#ending`).
 
 **A logo is looked at once, as it is added** (`service/fit.mjs`): Claude Haiku, who looks at every reel's pictures too, says
 whether it is fit to show to anybody, children too. One that is not (nudity, blood, a hate group's sign, a swear word, a

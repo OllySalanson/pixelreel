@@ -267,6 +267,28 @@ describe('a member\'s reels, on the website', () => {
     assert.equal((await jo.end({ name: 'x', logo: 'A'.repeat(1_100_000) })).status, 413);
   });
 
+  it('are still theirs to see and to take off once the plan has ended, and on no new reel', async () => {
+    const jo = await person({ member: true });
+    await jo.end(MINE);
+    members.delete(jo.id);
+    const kept = await jo.end();
+    assert.deepEqual([kept.status, kept.name, kept.web, Boolean(kept.logo), kept.over], [200, 'Mill Lane Bikes', 'mill.example', true, true]);
+    const { id } = await jo.make('How do kettles work?');
+    assert.equal(await filmOf(id), 'ends with Pixel Reel');
+    // to take off, all at once, and not to change
+    for (const given of [{ name: 'Another', web: '', logo: null }, { name: '', web: '' }, { name: '', web: '', logo: LOGO }]) assert.deepEqual([(await jo.end(given)).error, (await jo.end()).name], [ENDING_SAYS.plan, 'Mill Lane Bikes']);
+    const gone = await jo.end({ name: '', web: '', logo: null });
+    assert.deepEqual([gone.status, gone.name, gone.web, gone.logo, gone.over], [200, null, null, null, true]);
+    assert.equal(await door.db.get(`endings/${jo.id}`), null, 'nothing of it is kept');
+    assert.equal((await jo.end()).status, 403, 'and there is nothing to see');
+  });
+
+  it('are not said to be no part of their plan to somebody signed out on another device since', async () => {
+    const jo = await person({ member: true });
+    await door.accounts.signOut(jo.id);
+    assert.deepEqual([await jo.end(), await jo.end(MINE)], Array(2).fill({ status: 401, error: 'Sign in first.' }));
+  });
+
   it('end with their name, address and logo, in the video, on the reel\'s page and on another website', async () => {
     const jo = await person({ member: true }), saved = await jo.end(MINE);
     assert.deepEqual([saved.status, saved.name, saved.web, saved.ours], [200, 'Mill Lane Bikes', 'mill.example', false]);
@@ -341,9 +363,9 @@ describe('a member\'s reels, on the website', () => {
     members.clear();
     const after = await jo.make('What is a spout for?');
     assert.equal(await filmOf(after.id), 'ends with Pixel Reel');
-    assert.equal((await jo.end()).status, 403);
     members.add(jo.id);
-    assert.equal((await jo.end()).name, 'Mill Lane Bikes', 'and it is there still if they come back');
+    const { name, over } = await jo.end();
+    assert.deepEqual([name, over], ['Mill Lane Bikes', undefined], 'and it is there still if they come back');
   });
 
   it('may have ours small under theirs, where the setting says so', async () => {
