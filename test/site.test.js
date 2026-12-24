@@ -5141,11 +5141,11 @@ describe('your country', () => {
       // and the front door's robot check, where it is on (door.js)
       for (const ask of asks) assert.match(ask, /headers: \{ 'content-type': 'application\/json', \.\.\.placeHeaders\(\), (?:\.\.\.owned, )?\.\.\.headers \}/, file);
     }
-    assert.match(readFileSync(root('site/js/watch.js'), 'utf8'), /fetch\(`\/r\/\$\{id\}\/play\.json\?seen=\$\{encodeURIComponent\(seen\)\}`, \{ cache: 'no-store', headers: \{ \.\.\.placeHeaders\(\), \.\.\.owned \} \}\)/);
+    assert.match(readFileSync(root('site/js/watch.js'), 'utf8'), /inquire\(`\/r\/\$\{id\}\/play\.json\?seen=\$\{encodeURIComponent\(seen\)\}`, \{ cache: 'no-store', headers: \{ \.\.\.placeHeaders\(\), \.\.\.owned \} \}\)/);
   });
 
   it('brings the key of a reel made here with every look at it, for what only its maker is told, and none for one they were sent', () => {
-    const watch = readFileSync(root('site/js/watch.js'), 'utf8'), looks = watch.match(/fetch\(`\/r\/\$\{id\}\/play\.json[^\n]*/g);
+    const watch = readFileSync(root('site/js/watch.js'), 'utf8'), looks = watch.match(/(?:fetch|inquire)\(`\/r\/\$\{id\}\/play\.json[^\n]*/g);
     assert.equal(looks.length, 4);
     for (const look of looks) assert.match(look, /headers: (?:owned|\{ \.\.\.placeHeaders\(\), \.\.\.owned \}) \}/);
     assert.match(watch, /\n {2}const owned = keyHeaders\(id, mine\);/, 'read as the page opens: a reel that fails comes off their list');
