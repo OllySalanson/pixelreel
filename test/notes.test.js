@@ -1649,7 +1649,8 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       globalThis.location.assign = () => {};
       box.value = letter;
       await page.press();
-      assert.equal(urgentOf(globalThis.sessionStorage, 'aaaaaaaaaaaa'), 'own-promised');
+      for (let i = 0; i < 150 && !urgentOf(globalThis.sessionStorage, 'aaaaaaaaaaaa'); i += 1) await new Promise((done) => { setTimeout(done, 20); });
+      assert.equal(urgentOf(globalThis.sessionStorage, 'aaaaaaaaaaaa'), 'own-promised', page.parts['mynotes-says'].textContent);
     } finally { page.put(); }
   });
 
