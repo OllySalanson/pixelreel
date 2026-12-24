@@ -14,6 +14,7 @@ const FRAME_MS = 125;   // 8 frames a second: slow, calm movement
 const KEEN_MS = 40;     // and while a scene has something to hurry for
 const FOOT = 96;        // how much of a scene's foot must show before it counts as seen, in page pixels
 const WATCH_MS = 6000;  // how long Reelie goes on looking at a pointer that has stopped moving
+const TAP = 16;         // how far a finger may slip, in page pixels, and still have pressed
 const HOP_MS = 600;     // how long to draw every frame after Reelie is pressed
 
 export function startScenes() {
@@ -49,8 +50,6 @@ export function startScenes() {
     const [x, y] = inScene(scene, e.clientX, e.clientY), [left, top, w, h] = scene.spot;
     return x >= left - 2 && x < left + w + 2 && y >= top - 2 && y < top + h + 2;
   }) ?? null);
-  // on the home page of somebody new, Reelie is at the letter (letter.js), and so not on the hills too; signed in, there is no letter there
-  const letter = document.getElementById('munch'), atTheLetter = () => Boolean(letter?.getClientRects().length);
   const rings = () => document.documentElement.hasAttribute('data-ring');   // the page says who to ring (notes.js): nobody grins under that
   const paint = (scene, now) => {
     if (!scene.w) return;
@@ -64,7 +63,8 @@ export function startScenes() {
     scene.g.imageSmoothingEnabled = false;
     const still = calm();
     // a scene's foot, where anyone in it stands, can be a long scroll below its top
-    if (scene.met === null && scene.visible && scene.canvas.getBoundingClientRect().bottom - FOOT <= innerHeight) scene.met = now;
+    const whole = scene.spot ? box.top + (scene.spot[1] + scene.spot[3]) * UNIT <= innerHeight : box.bottom - FOOT <= innerHeight;   // and Hello! waits until all of Reelie is there to say it
+    if (scene.met === null && scene.visible && whole) scene.met = now;
     const met = scene.met === null ? null : (now - scene.met) / 1000;
     const pointer = pointerAt && now - pointerAt.when < WATCH_MS ? inScene(scene, pointerAt.x, pointerAt.y) : null;
     const poked = scene.poked === null ? null : (now - scene.poked) / 1000;
@@ -72,7 +72,7 @@ export function startScenes() {
     const keen = Boolean(scene.key?.matches(':hover, :focus-visible'));
     if (keen && met !== null) scene.called ??= met;
     scene.keen = keen;
-    scene.spot = scene.draw(scene.px, scene.w, scene.h, still ? 6.5 : (now - born) / 1000, { quiet: scene.quiet, words: scene.words, paper: paper(), day: day(), still, keen, called: scene.called, pictures: scene.pictures, met, pointer, poked, pokes: scene.pokes, away: atTheLetter(), nobody: rings() })?.reelie ?? null;
+    scene.spot = scene.draw(scene.px, scene.w, scene.h, still ? 6.5 : (now - born) / 1000, { quiet: scene.quiet, words: scene.words, paper: paper(), day: day(), still, keen, called: scene.called, pictures: scene.pictures, met, pointer, poked, pokes: scene.pokes, nobody: rings(), letter: quietZones(scene, box, '#munch'), fold: (innerHeight - box.top - scrollY) / UNIT })?.reelie ?? null;
   };
   const size = (scene) => {
     const box = scene.canvas.getBoundingClientRect();
@@ -119,15 +119,23 @@ export function startScenes() {
     for (const entry of entries) size(scenes.find((s) => s.canvas === entry.target));
   });
   for (const scene of scenes) { seen.observe(scene.canvas); sized.observe(scene.canvas); }
+  const looksAt = ({ clientX, clientY }) => { pointerAt = { x: clientX, y: clientY, when: performance.now() }; };
   const over = (e) => {
-    pointerAt = { x: e.clientX, y: e.clientY, when: performance.now() };
+    looksAt(e);
     document.documentElement.classList.toggle('on-reelie', !calm() && Boolean(onReelie(e)));
   };
   addEventListener('pointermove', over, { passive: true });
-  addEventListener('pointerdown', over, { passive: true });   // a finger comes down with no move before it: the page knows at once whether it is on Reelie
+  // A press is heard as it lifts, near where it came down, not by its click: Safari on a phone makes no click of a finger on what is only painted
+  let down = null;
+  addEventListener('pointerdown', (e) => {   // a finger comes down with no move before it: the page knows at once whether it is on Reelie
+    over(e);
+    down = e.button || calm() ? null : { scene: onReelie(e), x: e.clientX, y: e.clientY };
+  }, { passive: true });
+  addEventListener('touchmove', (e) => looksAt(e.touches[0]), { passive: true });   // and its eyes follow a finger wherever it goes, while it moves the page too
   addEventListener('mousedown', (e) => { if (e.detail > 1 && !calm() && onReelie(e)) e.preventDefault(); });   // pressed quickly, over and over, it is Reelie that is pressed, and no words near it are picked
-  addEventListener('click', (e) => {
-    const scene = calm() ? null : onReelie(e);
+  addEventListener('pointerup', (e) => {
+    const scene = down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < TAP ? down.scene : null;
+    down = null;
     if (!scene) return;
     scene.poked = performance.now();
     scene.pokes++;
@@ -139,6 +147,7 @@ export function startScenes() {
   const again = () => { scenes.forEach((s) => paint(s, performance.now())); tick(); };
   onComfortChange(again);
   forced.addEventListener('change', again);   // the setting turned on or off with the page open
+  addEventListener('resize', again);   // the window ends somewhere else, held still or not
   new MutationObserver(again).observe(document.documentElement, { attributeFilter: ['data-ring'] });
   // the pixel font arrives after the first frame: draw again with it
   document.fonts?.ready.then(() => scenes.forEach((s) => paint(s, performance.now())));

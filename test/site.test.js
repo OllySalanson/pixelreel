@@ -348,22 +348,48 @@ describe('the site\'s own pictures', () => {
     assert.equal(said({ met: 2, quiet: [[0, 0, 360, 234]] }), false, 'nor on top of any words');
   });
 
-  it('has nobody on the hills while Reelie is at the letter, but the cottage', () => {
-    // two of it on one screen, and Hello! with them, was one of the things four readers in ten meant by "too much" (24 Dec 2026)
+  it('has Reelie on the hills saying Hello! while the letter\'s is there too, and nobody only while the page says who to ring', () => {
+    // it was taken off the hills for a morning, as one too many beside the letter's, and was missed: it stays (24 Dec 2026)
     const drawn = (options) => {
       const g = fakeContext(), given = SCENES.hero(createKit(g), 360, 234, 30, { paper: '#faf3e1', met: 2, poked: 0.2, ...options });
       return { given, said: g.texts.length };
     };
-    const here = drawn({}), away = drawn({ away: true });
+    const here = drawn({});
     assert.ok(here.given.reelie && here.said, 'on the hill, and saying hello');
-    assert.deepEqual([away.given, away.said], [{}, 0], 'nobody there, to press or to say anything');
+    const scenery = readFileSync(new URL('../site/js/scenery.js', import.meta.url), 'utf8');
+    assert.doesNotMatch(scenery, /atTheLetter|away:/, 'whatever else is on the page');
     // nor on the hills or asleep at the foot, while the page says who to ring
     assert.deepEqual(drawn({ nobody: true }), { given: {}, said: 0 });
     for (const [nobody, there] of [[false, true], [true, false]]) assert.equal(Boolean(SCENES.footer(createKit(fakeContext()), 360, 120, 30, { poked: 0.2, nobody })?.reelie), there);
-    const scenery = readFileSync(new URL('../site/js/scenery.js', import.meta.url), 'utf8');
-    assert.match(scenery, /away: atTheLetter\(\), nobody: rings\(\) \}/);
+    assert.match(scenery, /nobody: rings\(\), letter: quietZones\(scene, box, '#munch'\), fold: \(innerHeight - box\.top - scrollY\) \/ UNIT \}/);
     assert.match(scenery, /new MutationObserver\(again\)\.observe\(document\.documentElement, \{ attributeFilter: \['data-ring'\] \}\);/, 'at once, pictures kept still or not');
-    assert.match(scenery, /letter = document\.getElementById\('munch'\), atTheLetter = \(\) => Boolean\(letter\?\.getClientRects\(\)\.length\);/, 'only where the letter is to be seen: signed in, there is none, and Reelie has the hill');
+  });
+
+  it('never has Reelie cut in two by the foot of a laptop\'s window: all of it over that, clear of the words, or all of it under', () => {
+    // at 1280 by 800 the window ended at its eyes (24 Dec 2026). The page's own places, in the scene's pixels: how wide and deep it is, and where the questions end
+    const cottage = (g) => g.rects.find((r) => r.c === '#17294a' && r.w === 14 && r.h === 9);
+    for (const [w, h, foot] of [[320, 202, 142], [342, 203, 143], [360, 209, 149], [384, 204, 144], [480, 211, 151]]) {
+      let over = 0;
+      for (let fold = foot; fold < h + 40; fold++) {
+        const g = fakeContext(); g.measureText = (str) => ({ width: str.length * 4 });
+        const quiet = [[12 - ROOM_ROUND, foot - 17 - ROOM_ROUND, 184 + ROOM_ROUND * 2, 17 + ROOM_ROUND * 2]], px = createKit(g), bubbles = [], bubble = px.bubble;
+        px.bubble = (...args) => { const box = bubble(...args); bubbles.push(box); return box; };
+        const { reelie: [x, y, wide, high] } = SCENES.hero(px, w, h, 30, { paper: '#faf3e1', quiet, words: quiet, met: 2, fold });
+        assert.ok(y + high <= fold || y >= fold, `${w}: the window ends at ${fold}, and Reelie is from ${y} to ${y + high}`);
+        assert.ok(y >= foot + 2, `${w}, ${fold}: under the questions`);
+        assert.ok(y + high <= h, `${w}, ${fold}: on the hills`);
+        if (y + high <= fold) over++;
+        for (const box of bubbles) { const house = cottage(g); assert.ok(box.y >= foot || box.x > x + wide, `${w}, ${fold}: what it says is clear of the questions`); if (house) assert.ok(box.x + box.w <= house.x || box.y + box.h <= house.y || box.y >= house.y + house.h, `${w}, ${fold}: and of the cottage`); }
+      }
+      assert.ok(over > 20, `${w}: whole over it in ${over}`);
+    }
+    // on a tablet, and a small laptop, the letter is a strip under the questions: Reelie stood behind it, its feet out under Dracula's (1024 by 768)
+    for (let fold = 120; fold < 250; fold++) {
+      const { reelie: [, y, , high] } = SCENES.hero(createKit(fakeContext()), 256, 230, 30, { paper: '#faf3e1', fold, letter: [[36 - ROOM_ROUND, 134 - ROOM_ROUND, 120 + ROOM_ROUND * 2, 35 + ROOM_ROUND * 2]] });
+      assert.ok(y >= 134 + 35 + 2 && (y + high <= fold || y >= fold), `${fold}: Reelie from ${y}, under the letter`);
+    }
+    const phone = (fold) => SCENES.hero(createKit(fakeContext()), 98, 241, 30, { paper: '#faf3e1', fold }).reelie;
+    assert.deepEqual(phone(215), phone(null), 'a phone\'s window grows and shrinks as its bars come and go, and nobody hops about for that');
   });
 
   it('has Reelie\'s bubble over its head only where it stands clear under the words, and beside it where it would not', () => {
@@ -4730,7 +4756,11 @@ describe('a finger\'s press', () => {
     for (const name of drawn) assert.ok(rules.some(({ names, says }) => names.includes(name) && /-webkit-touch-callout: none; -webkit-user-select: none; user-select: none;/.test(says)), name);
     assert.match(css, /@media \(pointer: coarse\) \{ \.on-reelie, \.on-reelie \* \{ -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; \} \}/);
     const scenery = readFileSync(root('site/js/scenery.js'), 'utf8');
-    for (const type of ['pointermove', 'pointerdown']) assert.match(scenery, new RegExp(`addEventListener\\('${type}', over, \\{ passive: true \\}\\);`), 'a finger comes down with no move before it');
+    assert.match(scenery, /addEventListener\('pointermove', over, \{ passive: true \}\);/);
+    assert.match(scenery, /addEventListener\('pointerdown', \(e\) => \{[^\n]*\n {4}over\(e\);/, 'a finger comes down with no move before it');
+    // on a phone, Safari makes no click of a finger on what is only painted: Reelie slept on through it (24 Dec 2026)
+    assert.doesNotMatch(scenery, /addEventListener\('click'/);
+    assert.match(scenery, /addEventListener\('pointerup', \(e\) => \{\n {4}const scene = down && Math\.hypot\(e\.clientX - down\.x, e\.clientY - down\.y\) < TAP \? down\.scene : null;/);
     assert.match(scenery, /addEventListener\('mousedown', \(e\) => \{ if \(e\.detail > 1 && !calm\(\) && onReelie\(e\)\) e\.preventDefault\(\); \}\);/);
   });
 });
