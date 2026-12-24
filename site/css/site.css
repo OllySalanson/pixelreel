@@ -723,8 +723,11 @@ html[data-asked] .watch .reel-big { visibility: hidden; }   /* its poster was pr
 .reel-stop:disabled { opacity: 0.6; cursor: default; }
 .reel-stop[hidden], html:not([data-scripts]) .reel-stop { display: none; }
 html[data-scripts][data-made] #watch[data-state="writing"] .reel:not(.is-full) .reel-stop[hidden] { display: block !important; visibility: hidden; }   /* its room: over the page's [hidden] */
-/* a finger drawn across the picture moves a scene (player.js): sideways is the reel's, up and down still moves the page */
-.reel canvas { touch-action: pan-y; }
+/* a finger drawn across the picture moves a scene (player.js): sideways is the reel's, up and down still moves the page, and two
+   fingers make it bigger, as they do every other part of the page and every photo: on the picture they did nothing (24 Dec 2026).
+   Made bigger, a finger moves about in it, every way (player.js marks the page) */
+.reel canvas { touch-action: pan-y pinch-zoom; }
+:root[data-near] .reel canvas { touch-action: auto; }
 /* A press on the picture that pauses the reel, or plays it on, shows which in its middle for a moment (player.js,
    pulse): a square of night with the mark in cream, as the key that fills the screen is drawn, there and gone in
    steps. It takes no press, so a second press reaches the picture under it; held still (Easier reading, or the device)
@@ -847,7 +850,7 @@ html.reel-filling { overflow: hidden; }
 .reel.is-sorry .reel-keys, .reel.is-sorry .reel-seek { display: none; }
 .reel.is-sorry .reel-cap { padding-bottom: 1.25rem; }
 .reel-big .ico { width: 1.4rem; height: 1.6rem; fill: currentColor; }
-.reel-seek { position: relative; height: 1.125rem; background: #22344f; border-block: var(--u) solid var(--frame); box-sizing: content-box; cursor: pointer; touch-action: pan-y; overflow: hidden; isolation: isolate; }
+.reel-seek { position: relative; height: 1.125rem; background: #22344f; border-block: var(--u) solid var(--frame); box-sizing: content-box; cursor: pointer; touch-action: pan-y pinch-zoom; overflow: hidden; isolation: isolate; }
 .reel-seek:focus-visible { clip-path: inset(calc(var(--u) * -2) 0); }   /* the keyboard's ring 4 pixels clear over and under it, as round every key; cut where it ends, so the frame closes it */
 .reel-seek-fill, .reel-seek-made { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--gold); }
 .reel-seek-fill::after, .reel-seek-made::after { content: ''; position: absolute; z-index: 1; top: 0; bottom: 0; right: calc(var(--u) * -1); width: calc(var(--u) * 2); background: #fff; }   /* over the marks where scenes start: Back and Next leave it on one, and the mark cut the white in two (round 129, Maureen) */

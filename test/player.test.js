@@ -419,7 +419,7 @@ describe('a press or a finger on a reel\'s picture', () => {
     const early = bar(); early.empty(); early.does('down', 100); early.does('up', 100);
     assert.deepEqual(early.did, [], 'and nothing before there is a reel');
     const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
-    assert.match(read('../site/css/site.css'), /\n\.reel-seek \{[^}]*touch-action: pan-y;/, 'or the browser never moves the page from there');
+    assert.match(read('../site/css/site.css'), /\n\.reel-seek \{[^}]*touch-action: pan-y pinch-zoom;/, 'or the browser never moves the page from there');
     assert.match(read('../site/js/player.js'), /holdBar\(this\.seek, \{/);
     assert.match(read('../src/main.js'), /holdBar\(seek, \{/);
   });
