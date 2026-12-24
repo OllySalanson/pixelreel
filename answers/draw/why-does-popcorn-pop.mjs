@@ -220,7 +220,7 @@ export function draw(scene, t, px) {
   }
 
   // an old crack in the top of the shell, where steam leaks
-  const leakX = (Y, R) => R * 0.12 + tri((Y + R) * 0.16) * 5 - 2.5;
+  const leakX = (Y, R) => R * 0.12 + tri((Y + R) * 0.24) * 4.4 - 2.2;
 
   // tiny packed grains of starch
   function grains(X, Y) {
@@ -279,8 +279,8 @@ export function draw(scene, t, px) {
         if (o.leak && Y < -R * 0.1) {
           const d = Math.abs(X - leakX(Y, R));
           if (hole > 0.6) {
-            if (d < 1.6) c = "#e4f4f8";
-            else if (d < 2.7) c = "#4a2410";
+            if (d < 1.1) c = "#e4f4f8";
+            else if (d < 2.1) c = "#4a2410";
           } else if (d < Math.max(0.6, R * 0.055)) c = "#4a2410";
         }
         shell.push([x, y, c]);
@@ -621,7 +621,7 @@ export function draw(scene, t, px) {
     hole: openB, melt: 0,
     // one last speck of water in all that starch
     inside: () => {
-      if (openB < 0.3) return;
+      if (openB < 0.95) return;
       const at = site(B, 0);
       drop(at[0], at[1], 1);
     }
