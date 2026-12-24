@@ -317,6 +317,7 @@ export function startWatching() {
   // again beside it: what else its end offers, and what is gold under it, goes by site.css (data-care)
   function quieten(on) {
     let ring = holder.querySelector('.reel-end > .urgent');   // and again where Claude has named another kind since
+    if (!on && ring && player.player?.ended) return;   // nor does it go from the end while somebody reads it there
     if (!on) { delete holder.dataset.care; ring?.remove(); return; }
     holder.dataset.care = '';
     document.getElementById('own')?.setAttribute('hidden', '');

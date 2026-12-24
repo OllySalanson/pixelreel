@@ -8,7 +8,7 @@
   const { protocol, hostname, port, pathname, search, hash } = globalThis.location ?? {};
   if (hostname?.endsWith('.')) location.replace(`${protocol}//${hostname.replace(/\.+$/, '')}${port ? `:${port}` : ''}${pathname}${search}${hash}`);
   // The page's scripts, all asked for now: a browser runs this once the styles before it are in, so they have the line to themselves (scriptsAhead in service/site.mjs)
-  for (const link of document.querySelectorAll('link[rel="ahead"]')) link.rel = 'modulepreload';
+  for (const link of document.querySelectorAll('link[rel="ahead"]')) link.rel = link.getAttribute('as') ? 'preload' : 'modulepreload';
   // A page and its scripts are of one version, which is in each one's address (service/static.mjs), and a page is loaded anew where
   // they are not: one a browser kept from before pages said theirs (data-code); one of a version that is gone (pixelreelGone,
   // put before this by the service); and one whose script or styles did not come, lost on the way or asked of a copy of the
@@ -177,10 +177,10 @@
   try {
     const asked = globalThis.location?.pathname === '/' && JSON.parse(sessionStorage.getItem('pixelreel-asked:wall') || 'null');
     if (asked && Date.now() - asked.at < 15000 && /^[a-z0-9-]+$/.test(asked.words[1] ?? '')) {
-      root.dataset.way = 'wall';
+      root.dataset.curtain = 'wall';
       root.style.setProperty('--way-film', `url("/site/art/film-${asked.words[1]}.png")`);
       root.style.setProperty('--way-words', JSON.stringify(asked.words[0]));
-      setTimeout(() => { delete root.dataset.way; }, 8000);
+      setTimeout(() => { delete root.dataset.curtain; }, 8000);
     }
   } catch {
     // nothing asked

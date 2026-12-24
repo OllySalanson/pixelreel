@@ -3025,10 +3025,16 @@ that page; another plan's page is closed first; and an account that pays is told
 second is ended and the owner emailed to give it back.
 
 **On the plans page**, `/plans` (`service/member.mjs`, `startPlans` in `site/js/till.js`), there only while the till is on: one
-list, what is free (or what they have now) and each plan at its price where its visitor is, with a key at the end of each line, for anybody to read.
-It says how many, how much and what to press, and nothing about us. Then, in the place of all that, two leaves off a calendar (`payingSays`): what is
+long sofa, whose seats are what is free (or what they have now) and each plan at its price where its visitor is, each with its key, for anybody to read. On it, drawn by
+`site/js/sofa.js`, sit whoever each is for: a cat (free), somebody awake at three in the morning, and a four-year-old. On the wall over them what one of
+them asked plays with its question under it, one of our own reels (`service/wall.mjs`), thrown there by Reelie. Point at one, tap them or come to their key, and as many
+come out as their price is for, true to the number, and pile up on everybody; press one of those and it plays big. Whoever has no price to press
+is asleep: all but the one who pays, while a card has not paid, and all but the cat where nothing is sold. Whatever there is to say (`plans-says`) Reelie says, in the place of the screen. With less
+movement asked for, nothing moves and everything is there. Press a key and a ticket tears off out of it (`site/js/ticket.js`), in the words of the seat it is the
+front of, and lands at the head of what comes next: the way in, or the step before paying. That is there and can be pressed while the ticket is still in the air. In the
+place of the sofa, then, that ticket and two leaves off a calendar (`payingSays`): what is
 taken today and what is taken next, then how to stop in big words of its own (everybody asks that first, and in a paragraph nobody
-found it), and how to have it back, all before Pay; under Pay, that the card is given to Stripe, and who sells. Somebody not signed in is asked to first, and goes on with the plan they chose; an address nobody has checked is checked
+found it), and how to have it back, all before Pay; under Pay, who sells, and nothing else. Somebody moving up from one plan to another is told so in words too ("From 40 to 100 reels a month"), under the ticket, which has only what they are moving to. Somebody not signed in is asked to first, and goes on with the plan they chose; an address nobody has checked is checked
 first, and `start` refuses it until it is. Every Get more now, and Get more reels, leads there, by a link, never by a panel that opens
 itself, and so do Prices at the foot of every page and the question of what it costs on How it works. Where nobody can have a new reel made just
 now, with the day's money spent or while none can be written, the step says so by Pay (`Door.noneNow`, `NONE_SAYS` in `site/js/till.js`). Paid, they land on the home
@@ -4024,6 +4030,9 @@ the last picture, the first number again with a kind word, and Play again (`quie
 tap, no Send it over its end, and nothing gold. Whoever is watching is not drawn in its pictures as the face they once chose (`youIn` in
 `site/js/reels.js`), and Reelie does not smile at the end of its video (`still` in `scripts/video.mjs`). The same for whoever is sent it. Where only the rules thought so and Claude clearly says not ("my sister is dying her hair pink"), who to
 ring stays over it, nothing plays, and it ends as a plain reel does. A sad reel that is nobody's own trouble, how the Titanic sank, ends as any other does.
+So does the gentlest line (`talk`), which anybody telling and not asking has, whatever they tell ("the teacher told me my son is behind in maths"): where the rules or Claude hears something, who to ring is there. Never
+let Claude's reading take it away: of 28 quiet cries he had not met, asked one at a time, he called four ordinary, and, asked more carefully, one more: "mum said we are having a no eating week" (24 Dec 2026).
+A calm line shown once too often costs little.
 
 **Kept out of every list.** Its question is never kept for the next to ask (`impersonal`), nor joined; its line in the day book says that a reel was
 made and nothing of what about; what it lacked is not wanted of the picture bank; and the log says of it only that something happened, whoever
@@ -4039,6 +4048,10 @@ has 999 over it (`emergencyIn`), as whoever took it may feel nothing for a day.
 which answers all of the UK day and night, and then Childline, as a child in care says "my carer" too, Samaritans, and how to tell the council. Of forty such lines eleven had had
 Childline first ("my carer hits me"), nine nothing ("the carer hits my nan"), and none a line for older people. A son or a lodger counts only beside something that says whoever he hurts needs looking
 after: a pension, an age over sixty, a wheelchair (`FRAIL`). Anything that says a child (`IN_CARE`) keeps `child`.
+
+*Whoever lives next door* (`byUs` in `site/js/trouble.js`; 24 Dec 2026): near by, somebody, and a sign of being hurt, in any order. A child there is `child`, somebody old `cared`, anybody
+else `home`. "Upstairs", or what somebody only says they hear or see, is next door where nobody of their own is in it. Somebody followed, watched or circled by whoever they do not know is
+`dangerIn`'s 'crime', of a car or a bike too; and so is one not known who keeps coming near, though nobody is said to follow (`comesNear`).
 
 *A grown-up who tells of a child* (`grownUpTells`, 24 Dec 2026: "a child in my class told me her uncle touches her") has the NSPCC and the council first (`worried` in `RING`), and Childline
 after, which is for whoever is under 19: the NSPCC is shut but for six hours a weekday. It goes by the words in their own tab, and nobody sent the reel is told. Where it is not sure who is
@@ -4058,10 +4071,14 @@ To change the rules, or what Claude is told, try them on both kinds, trouble and
 
 What somebody types beside something long that they pasted (`besides`, `site/js/trouble.js`) is heard as it is when it is typed alone: the lines over it and under it, and any line or sentence in the
 middle that is of whoever typed it. Past 3,000 letters the rules once read nothing at all (24 Dec 2026). Claude is shown those lines first (`saidBeside`, `momentAsk`), then
-how the paste begins and ends, marked as somebody else's writing. The middle of a story, told by the speech in it, is his alone to judge.
+the paste, marked as somebody else's writing. The middle of a story, told by the speech in it, is his alone to judge.
 What a paper only speaks of (a play, the Romans, a vet: `SPOKEN_OF`) silences nobody beside it, as it does in a few words of somebody's own.
 A document is heard so too (`Reels.hearPaper`): a Word file's words as it comes in, a PDF's as they are read for its writer (`onPaper`). Its maker is told, as of what was asked, and nobody it is sent to.
-One look costs about a hundredth of a US cent.
+It is shown up to 16,000 letters whole (`MOMENT_WORDS`), and of what is longer how it begins, how it ends, and of the middle the sentences with I, me or my in them first. It was 1,500, and a cry in the
+middle of a page of ordinary things was cut out before it was read (24 Dec 2026). Of a page that may be somebody's own (`aPage`: over 400 letters, and no office's letter) it is told that the real one is often in the middle,
+copies out the worst line of it, and says what that most likely means where it stands, before it says what kind of moment it is (`worst` and `means`, first in `ANSWER_WITH_WORST`; kept nowhere, logged nowhere). Of twenty cries in the middle
+of a page it heard one, twelve once it was shown the whole page, and all twenty so; of eighteen calm pages with a line that only sounds like trouble it was wrong of five. The lines beside a long paste are looked for a hundredth of a second at a time (`inTurns`), so nobody else waits on them.
+One look costs about a hundredth of a US cent, and at the very longest about a twentieth.
 
 ## Who to ring
 

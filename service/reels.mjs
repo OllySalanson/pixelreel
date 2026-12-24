@@ -12,7 +12,7 @@ import { REEL_FORMAT, reelFromData } from '../src/format.js';
 import { PEOPLE } from '../src/library.js';
 import { PICTURES } from '../src/pictures.js';
 import { clipLookup, ReelError } from '../src/reel.js';
-import { drawsNobody, moods, nobodyIn, realIn } from '../src/grave.js';
+import { drawsNobody, moods, nobodyIn, realIn, stillKept } from '../src/grave.js';
 import { drawingOf } from '../src/stage.js';
 import { secondsToStart, staysAhead } from './ahead.mjs';
 import { flagsNow, plainCards, weathered, wishedFor, withPicturesThatFit } from './bank.mjs';
@@ -2622,11 +2622,13 @@ export class Reels {
           ? drawn.inTime.then(async () => {
             const written = await this.written(id);
             if (!written) return null;
-            const { raw } = this.swapper ? await this.swapper(written, { id }) : { raw: written };
+            const raw = this.swapper ? stillKept(written, (await this.swapper(written, { id })).raw) : written;   // a dark scene shows only still things
             righted = { written, looked: { raw } };
             // shown at once: whoever plays it while it is recorded has each from the next scene on (takePictures in site/js/reels.js)
             if (raw !== written) inTurn(() => (dropped ? null : keepPictures(raw)), 'put its pictures right');
-            return this.critic ? { written, looked: await this.critic(raw, { id }) } : righted;
+            if (!this.critic) return righted;
+            const looked = await this.critic(raw, { id });
+            return { written, looked: { ...looked, raw: stillKept(raw, looked.raw) } };
           }).catch((err) => { this.log(`${id}: its pictures could not be looked at: ${err.message}`); return righted; })
           : null;
         let begun;

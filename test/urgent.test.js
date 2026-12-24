@@ -160,6 +160,29 @@ describe('what is said of an emergency', () => {
 });
 
 // The box and the reel's page wake only in a browser (docs/service.md), so these hold how the line is joined to them
+describe('a page that opens with an empty box', () => {
+  const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+  it('asks no rule about it, and makes no clock', async () => {
+    // both were done as every page opened, and with the reel read and drawn in one go they held a slow phone for half a second (24 Dec 2026)
+    const words = read('site/js/notes.js');
+    assert.match(words, /typed = Boolean\(box\.value\.trim\(\)\);[^\n]*\n {4}const kind = typed \? emergencyIn\(box\.value\) : null, heard = !typed \|\| callsNow\(kind\) \? null : troubleIn\(box\.value\);/);
+    assert.deepEqual(['', ' \n '].map((nothing) => [emergencyIn(nothing), troubleIn(nothing)]), [[null, null], [null, null]], 'as they say nothing of it');
+    const real = Intl.DateTimeFormat;
+    let made = 0;
+    Intl.DateTimeFormat = class extends real { constructor(...how) { super(...how); made++; } };
+    try {
+      const { nextOpen } = await import('../site/js/open.js?again');
+      assert.equal(made, 0);
+      nextOpen({ open: [[1, 5, '09:00', '17:00']] });
+      assert.equal(made, 1, 'but once somebody asks');
+    } finally { Intl.DateTimeFormat = real; }
+  });
+
+  it('reads its reel, answers whatever was pressed, and then draws it', () => {
+    assert.match(read('site/js/main.js'), /loadReel\(reel\)\.then\(breath, \(\) => \{[^}]*\}\)\.then\(\(\) => player\.load\(reel\)\)\.then\(\(\) => player\.playPressed\(\), /);
+  });
+});
+
 describe('where the line is said', () => {
   const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
   const notes = read('site/js/notes.js'), watch = read('site/js/watch.js'), page = read('site/pages/reel.html');

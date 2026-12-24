@@ -182,8 +182,10 @@ describe('the service with what Claude is told kept', () => {
     const server = createService({ reels: new Reels({ store: new DiskStore(join(tmp, 'served')), record: async () => {} }), baseUrl: 'http://localhost', refresh: { look() { looks++; return new Promise(() => {}); } } });
     await new Promise((ok) => { server.listen(0, '127.0.0.1', ok); });
     const { port } = server.address();
-    for (const path of ['/health', '/', '/no-such-page']) await (await fetch(`http://127.0.0.1:${port}${path}`)).text();
+    for (const path of ['/version', '/', '/no-such-page']) await (await fetch(`http://127.0.0.1:${port}${path}`)).text();
     assert.equal(looks, 3);
+    assert.equal(await (await fetch(`http://127.0.0.1:${port}/health`)).text(), 'ok');
+    assert.equal(looks, 3, 'nobody who only asks whether it is up sets it off');
     await new Promise((ok) => { server.close(ok); server.closeAllConnections(); });
   });
 });

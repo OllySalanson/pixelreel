@@ -1538,6 +1538,16 @@ describe('a reel\'s pictures from the picture bank', () => {
     }
   });
 
+  it('never lets either of them take a still picture out of a dark scene, which would leave words alone there', async () => {
+    const say = 'Thousands of people were murdered, and others fled with one suitcase.', things = [{ id: 'c', is: 'candle', spot: 'left', label: 'Remembered' }, { id: 's', is: 'suitcase', spot: 'right', label: 'Families fled' }];
+    const dark = { format: 'pixelreel/1', title: 'The massacre', scenes: [{ title: 'It', caption: say, say, picture: { type: 'stage', place: 'plain', things, moves: [{ do: 'pulse', on: 'c', cue: 'murdered' }] } }] };
+    const into = (n, is) => async (raw) => { const right = structuredClone(raw); right.scenes[0].picture.things[n].is = is; return { raw: right, swaps: [], faults: [], wishes: [] }; };
+    const shows = async (options) => { const { reels } = service({}, options), { id } = await reels.create(dark); await reels.idle(); return (await reels.reel(id)).scenes[0].picture.things.map((thing) => thing.is); };
+    assert.deepEqual(await shows({ swapper: into(1, 'bus') }), ['candle', 'suitcase'], 'the swapper');
+    assert.deepEqual(await shows({ critic: into(0, 'kettle') }), ['candle', 'suitcase'], 'the critic');
+    assert.deepEqual(await shows({ swapper: into(1, 'house'), critic: into(0, 'kettle') }), ['candle', 'house'], 'a house stands there as quietly, so that one stays');
+  });
+
   it('notes in the day book only what the critic itself mended', async () => {
     const swapper = async (raw) => { const right = structuredClone(raw); right.scenes[0].picture.things[0].is = 'kettle'; return { raw: right, swaps: [] }; };
     for (const mends of [false, true]) {

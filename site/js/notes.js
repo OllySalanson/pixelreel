@@ -758,7 +758,7 @@ export function speechHere(scope = globalThis) {
 
 /** Tells the rest of the page how it goes with what is in the box, for Reelie to act out (feed.js). True where he has taken it on himself. */
 /** The dark a question pressed on the examples' wall is shown in, on its way to its reel (boot.js), is over: something here is to be read or done first. */
-const offWay = () => { const root = document.documentElement; if (root?.dataset.way) delete root.dataset.way; };
+const offWay = () => { const root = document.documentElement; if (root?.dataset.curtain) delete root.dataset.curtain; };
 
 const tellPage = (type, detail = null) => document.dispatchEvent?.(new CustomEvent(type, { detail, cancelable: true })) === false;
 
@@ -953,7 +953,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   function lookNow() {
     clearTimeout(looking);
     looking = null;
-    const before = told, kind = emergencyIn(box.value), heard = callsNow(kind) ? null : troubleIn(box.value);   // or it is their own trouble, and there is somebody to ring (trouble.js)
+    const before = told, typed = Boolean(box.value.trim());   // an empty box asks no rule: the first time any is asked it is built, and all of them held a slow phone for a tenth of a second as the page opened (24 Dec 2026)
+    const kind = typed ? emergencyIn(box.value) : null, heard = !typed || callsNow(kind) ? null : troubleIn(box.value);   // or it is their own trouble, and there is somebody to ring (trouble.js)
     // but for a school's letter with a promise in it that nobody will be left out: one calm line leads to who to ring, till Claude has read it (watch.js)
     const own = heard === 'child' && promiseOnly(box.value) ? null : heard, calm = own !== heard;
     promised = calm && !kind;
@@ -1933,6 +1934,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   }
   /** One of the site's own questions, pressed on the wall of them (examples.js): in the box, and played as one pressed here is, where it is kept ready. */
   async function play(words) {
+    if (busy) return;
+    offWall = Boolean(document.documentElement?.dataset.curtain);
     putAside();
     link = null;
     clipped = null;
@@ -1943,7 +1946,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     keep();
     const ready = await readyNow();
     if (busy || box.value.trim() !== words || !ready.includes(words)) { offWay(); return; }
-    pressedBy = 'tried'; offWall = true;
+    pressedBy = 'tried';
     make.click();
     pressedBy = 'button';
   }
@@ -1981,7 +1984,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // coming back to this page with Back finds the button ready again
   // a reel whose answer was lost on the way has been found (lookIn in door.js): said where they were told that it did not work
   addEventListener(FOUND, ({ detail }) => { if (!busy) says.replaceChildren(FOUND_SAYS.made, ' ', Object.assign(document.createElement('a'), { className: 'mynotes-ready', textContent: FOUND_SAYS.watch, href: `/r/${detail.id}` })); });
-  addEventListener('pageshow', (e) => { if (e.persisted) { busy = false; says.textContent = ''; fileBack(tab, id); settle(); } });   // as it was left, the photo in it too
+  addEventListener('pageshow', (e) => { if (e.persisted) { busy = offWall = false; offWay(); says.textContent = ''; fileBack(tab, id); settle(); } });   // as it was left, the photo in it too
 
   /**
    * Puts `words` in the box, as if they had been pasted; with `andMake` (something shared from
