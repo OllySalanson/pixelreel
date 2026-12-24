@@ -4,9 +4,9 @@
 - **It says "You do not have to be sure. Tell somebody."** where a child is told that it is not their fault, as GOV.UK does.
 - **A child has no more to read than before.** Who is telling is known by their own words, in their own tab, and where that is not sure ("my friend told me her stepdad gets in her bed") a child's own line comes first, as ever.
 
-| Before, then now |
+| Before, then now: a teacher on a weekday, and a grandparent on Christmas Day |
 | --- |
-| ![Two pictures of a phone with "a child in my class told me her uncle touches her" typed in the box. Before, Childline comes first. Now the NSPCC and Tell the child's council have joined it, and under them it says You do not have to be sure. Tell somebody.](../../log/2026-12-24-a-grown-up-worried-about-a-child-7636.jpg) |
+| ![Four pictures of a phone. Before, Childline comes first, for whoever is under 19, and under the numbers it says It is not your fault. Now the NSPCC comes first while it is open, Tell the child's council is there day and night, and it says You do not have to be sure. Tell somebody.](../../log/2026-12-24-a-grown-up-worried-about-a-child-7636.jpg) |
 
 | | A grown-up's | A child's own |
 | --- | --- | --- |
