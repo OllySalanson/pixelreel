@@ -953,12 +953,13 @@ export class Reels {
    * With `alongside`, the same scenes are being read by that reader for another reel already: this one is not lined up to be
    * read, costs nothing and keeps nobody out, and is given that reading as it comes (follow()).
    * With `words`, the copy's reel.json with lines of it put right (mends.mjs), it is that that is read, and is its own.
+   * `as` is what pressed() gave for the press it is handed out for: its id, and its key, as for begin().
    */
-  async adopt(from, of, { notes = null, owned = false, kept = null, made = null, reader = null, spare = false, alongside = false, words = null, own = null } = {}) {
+  async adopt(from, of, { notes = null, owned = false, kept = null, made = null, reader = null, spare = false, alongside = false, words = null, own = null, as = null } = {}) {
     if (reader && !alongside) this.mayWait(reader, own?.first === true);
     const there = (await this.store.list(from)).map((key) => key.slice(from.length + 1));
     if (!there.includes('reel.json') || !there.includes('audio/manifest.json')) return null;
-    const status = { ...this.blank(String(of?.title ?? ''), reader ? 'queued' : 'ready'), scenes: of?.scenes ?? 0, seconds: of?.seconds ?? 0 };
+    const status = { ...this.blank(String(of?.title ?? ''), reader ? 'queued' : 'ready', as?.id), scenes: of?.scenes ?? 0, seconds: of?.seconds ?? 0 };
     const id = status.id;
     let raw, who = reader;
     try {
@@ -993,7 +994,7 @@ export class Reels {
     if (of?.facts) status.facts = of.facts;
     Object.assign(status, helpKept(notes ? helpAsked(notes.at(-1)) : null, { ...raw, topic: status.topic }));
     await this.save(status);
-    const key = owned ? await this.keyFor(id) : null;
+    const key = owned ? await this.keyFor(id, as?.key) : null;
     await this.book(id, noted);
     if (reader && !alongside) this.enqueue(this.voiceJob(status));
     else if (status.video === 'queued') this.enqueue({ id, kind: 'video' });
