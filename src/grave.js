@@ -306,14 +306,18 @@ export function nobodyIn(p) {
   return p.type === 'sprite' || p.type === 'image' ? null : p;   // nobody can say who is in one of these
 }
 
-/** Picture `p` with nothing ticked or crossed, nobody cheering, no confetti, no Reelie and nothing bursting but a volcano: for a calm scene. */
+/** Smiling faces, jokes and parties, which no calm scene has either; and what is said in a bubble only to raise a smile: "zzz" from a dog being put to sleep (24 Dec 2026). */
+const JOLLY = new Set(['reelie', 'happy-face', 'laughing-face', 'smile', 'joke-glasses', 'clown-mask', 'red-nose', 'funny-hat', 'party-hat', 'party-popper', 'confetti', 'confetti-ball', 'balloon-dog']);
+const FUNNY = /^\W*(?:z{2,}|(?:ha|hee|ho|he){2,}|(?:ha|hee|ho|he)(?:\W+(?:ha|hee|ho|he))+|lol)\b/i;
+
+/** Picture `p` with nothing ticked or crossed, nobody cheering, no confetti, nothing jolly (Reelie, a smiling face) and nothing bursting but a volcano: for a calm scene. */
 export function calmPicture(p) {
   if (!p || typeof p !== 'object') return p;
   if (p.type === 'list' || p.type === 'compare') return { ...p, calm: true };
   if (p.type !== 'stage' || !Array.isArray(p.things)) return p;
-  const things = p.things.some((th) => th.is !== 'reelie') ? p.things.filter((th) => th.is !== 'reelie') : p.things, gone = new Set(p.things.filter((th) => !things.includes(th)).map((th) => th.id));
+  const things = p.things.some((th) => !JOLLY.has(th.is)) ? p.things.filter((th) => !JOLLY.has(th.is)) : p.things, gone = new Set(p.things.filter((th) => !things.includes(th)).map((th) => th.id));
   const is = (id) => p.things.find((th) => th.id === id)?.is ?? '';
-  const stays = (m) => m.do !== 'cheer' && !(m.do === 'mark' && JUDGES.has(m.with)) && !(m.do === 'burst' && !ERUPTS.test(is(m.who))) && !(m.do === 'fall' && m.what === 'confetti')
+  const stays = (m) => m.do !== 'cheer' && !(m.do === 'mark' && JUDGES.has(m.with)) && !(m.do === 'burst' && !ERUPTS.test(is(m.who))) && !(m.do === 'fall' && m.what === 'confetti') && !(m.do === 'say' && FUNNY.test(m.text ?? ''))
     && !(m.do === 'pour' && isSomebody(is(m.to)))   // the fire hoses turned on Dr King's marchers were a watering can tipped over somebody's head
     && !['who', 'on', 'from', 'to', 'what'].some((key) => gone.has(m[key]));
   return { ...p, things, moves: (p.moves ?? []).filter(stays) };

@@ -185,6 +185,11 @@ describe('older history', () => {
     assert.deepEqual([poured('woman'), poured('person'), poured('plant')], [0, 0, 1]);
     const bursts = (is) => calmPicture(stage([{ id: 'v', is, spot: 'middle' }], [{ do: 'burst', who: 'v' }])).moves.length;
     assert.deepEqual([bursts('volcano'), bursts('house')], [1, 0]);
+    // what to do when somebody dies has the phone in it, and no smiling face; and a dog being put to sleep never said "zzz"
+    const kept = calmPicture(stage([{ id: 'f', is: 'happy-face', spot: 'left' }, { id: 'p', is: 'phone', spot: 'right' }], [{ do: 'pulse', on: 'f' }, { do: 'pulse', on: 'p' }]));
+    assert.deepEqual([kept.things.map((th) => th.is), kept.moves.map((m) => m.on)], [['phone'], ['p']]);
+    const says = (text) => calmPicture(stage([{ id: 'd', is: 'dog', spot: 'middle' }], [{ do: 'say', who: 'd', text }])).moves.length;
+    assert.deepEqual(['zzz', 'Zzzz...', 'Ha ha!', 'ho ho ho', 'He is here', 'Hello', 'What else helps?'].map(says), [0, 0, 0, 0, 1, 1, 1]);
   });
 
   it('goes quiet for the dead of our own time, and says how many', () => {
