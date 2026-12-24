@@ -3340,7 +3340,7 @@ describe('before the page is drawn', () => {
       location: { reload: () => { page.loads++; }, search: '', hash: '' }, navigator: { onLine: online }, fetch: (path, how) => { page.asked = [path, how.cache]; return reach(); }, setTimeout: (run, ms) => timers.push([run, ms]),
       localStorage: { getItem: () => null }, MutationObserver: class { observe() {} disconnect() {} }, matchMedia: () => ({ matches: false }), addEventListener: (name, run) => { const before = heard[name]; heard[name] = (event) => { before?.(event); run(event); }; }, TypeError,
       sessionStorage: { getItem: (key) => kept[key] ?? null, setItem: (key, value) => { if (forgets) throw new Error('nowhere to keep it'); kept[key] = value; }, removeItem() {} },
-      document: { documentElement: page.html, querySelector: () => null, getElementById: () => null, addEventListener() {} }
+      document: { documentElement: page.html, querySelector: () => null, querySelectorAll: () => [], getElementById: () => null, addEventListener() {} }
     });
     if (gone) page.pixelreelGone = true;
     runInNewContext(readFileSync(root('site/js/boot.js'), 'utf8'), page);
