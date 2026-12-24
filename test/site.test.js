@@ -2273,9 +2273,12 @@ describe('the names under a reel\'s picture', () => {
       follow() {}, showWords() {}, show: { name: 'a-reel', about: { topic: 'sport', narrator: 'Imogen' }, coming: false, line: { total: 47400 }, reel }, intro: false, played: true, quarter: 0,
       player: { positionMs: 0, index: 0 }, narrator: {}, fill: { style: {} }, time: {}, seek: { setAttribute() {} }, root: { dispatchEvent: (event) => told.push([event.type, event.detail]) }
     });
-    for (const at of [0, 11_000, 12_000, 13_000, 2000, 12_000, 36_000, 47_400]) { r.player.positionMs = at; r.paintProgress(); }
+    for (const at of [0, 11_000, 12_000, 13_000, 2000, 12_000]) { r.player.positionMs = at; r.paintProgress(); }
+    r.show.line = { total: 44_000 };   // its last lines are recorded, and it is a little shorter
+    for (const at of [36_000, 44_000]) { r.player.positionMs = at; r.paintProgress(); }
     assert.deepEqual(told.map(([what, { quarter }]) => [what, quarter]), [['reelquarter', 1], ['reelquarter', 3]], 'gone back and played again, or moved past, it is told once');
     assert.deepEqual(told[0][1], { topic: 'sport', narrator: 'Imogen', name: 'a-reel', scenes: 2, seconds: 47, quarter: 1 });
+    assert.equal(told[1][1].seconds, 47, 'the same reel is never told of as two lengths');
   });
 
   it('keep the room the tallest needs, so nothing under the player moves up when it begins', () => {

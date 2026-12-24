@@ -45,6 +45,7 @@
 .owner-numbers .you-card { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; justify-items: stretch; padding: 0.8rem 1rem 1rem; }
 .owner-numbers .you-card h2 { max-width: none; font-size: 1.25rem; }
 .owner-numbers ol { display: grid; gap: 0.4rem; margin: 0; padding: 0; list-style: none; font-size: 1.0625rem; line-height: 1.35; }
+.owner-way ol { container-type: inline-size; }
 .owner-way li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.1rem 0.75rem; }
 .owner-way i { grid-column: 1 / -1; grid-row: 2; height: 1rem; background: linear-gradient(var(--focus), var(--focus)) 0 0 / calc(var(--wide) * 100%) 100% no-repeat, var(--tint); }
 .owner-way b, .owner-most b { font-variant-numeric: tabular-nums; text-align: end; }
@@ -63,10 +64,11 @@
 .owner-table tbody th { font-weight: inherit; }
 :is(#owner-weeks, #owner-months) tbody th { white-space: nowrap; }
 .owner-table thead th { font-size: 0.9375rem; font-weight: 700; color: var(--ink-soft); border-bottom: 2px solid var(--line); }
-/* too narrow for whole words beside their figures, in the reader's own letters: each name on a line of its own, its figures under it */
-@container (max-width: 19.5rem) {
+/* on a phone, or with big letters, there is no room for whole words beside their figures: each name has a line of its own, its figures under it */
+@container (max-width: 24rem) {
+  .owner-table:not([hidden]), .owner-table :is(thead, tbody) { display: block; }
   .owner-table tr { display: flex; flex-wrap: wrap; }
-  .owner-table tr > * { flex: 1 1 0; min-width: 0; padding-inline-start: 0; }
+  .owner-table tr > * { flex: 1 1 1px; min-width: 0; padding-inline-start: 0; }   /* a pixel, not 0, or they would all fit on the name's own line */
   .owner-table tr > :first-child { flex: 1 0 100%; }
   .owner-table tr > :not(:first-child) { padding-block-start: 0; }
   .owner-table thead tr { border-bottom: 2px solid var(--line); }
@@ -86,10 +88,12 @@
   .owner-four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .owner-money, .owner-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .owner-money > :last-child { grid-column: auto; }
+}
+/* and in a card with room for it in the reader's own letters: each bar beside its name, and every table's figures one under another, near the names they are of */
+@container (min-width: 40rem) {
   .owner-way li { grid-template-columns: 13rem minmax(0, 1fr) 4rem 14rem; }
   .owner-way i { grid-column: auto; grid-row: auto; }
   .owner-way small { grid-column: auto; grid-row: auto; }
-  /* both tables' figures one under another, near the names they are of */
   .owner-table { max-width: 42rem; table-layout: fixed; }
   .owner-table thead th:not(:first-child) { width: 7rem; }
 }

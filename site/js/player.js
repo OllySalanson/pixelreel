@@ -586,10 +586,10 @@ export class ReelPlayer {
     if (this.loading === name) this.open(show);   // unless another reel was asked for while this one loaded
   }
 
-  /** What may be told of this reel, for counting: what the page knew of it (`about`, see showOf), its name, how many scenes, and about how many seconds it runs. Never its words. */
+  /** What may be told of this reel, for counting: what the page knew of it (`about`, see showOf), its name, how many scenes, and about how many seconds it runs, as first told, though it changes by a few as its last lines are recorded. Never its words. */
   facts() {
-    const { name, reel, about, line } = this.show;
-    return { ...about, name, scenes: reel.scenes.length, seconds: Math.round(line.total / 1000) };
+    const { name, reel, about, line } = this.show, seconds = this.show.seconds ??= Math.round(line.total / 1000);
+    return { ...about, name, scenes: reel.scenes.length, seconds };
   }
 
   /**
