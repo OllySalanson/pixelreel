@@ -155,7 +155,7 @@ button, .btn, summary, label, input, select, textarea { touch-action: manipulati
 @media (hover: hover) { .btn:hover { filter: brightness(1.06); } }
 .btn:is(:active, .is-pressed) { transform: translateY(var(--u)); box-shadow: 0 calc(var(--u) * -1) 0 0 var(--edge), calc(var(--u) * -1) 0 0 0 var(--edge), var(--u) 0 0 0 var(--edge), 0 var(--u) 0 0 var(--edge); }
 :is(.btn, .plain-btn).is-pressed { padding-inline: 0; cursor: progress; }   /* it says One moment. in its own place until it is done (waits, onepress.js) */
-.plain-btn.is-pressed { animation: starting 1s step-end infinite; }
+:is(.plain-btn, .foot-key, .place-key, .mynotes-key, .mynotes-comfort, .mynotes-try-one, .munch-ask).is-pressed { animation: starting 1s step-end infinite; }
 .btn:focus-visible { outline-offset: calc(var(--u) * 3); }
 /* Watch one that is ready, once no reel could be made, with the name of the one it plays under it (playInstead, watch.js) */
 #watch-retry:has(> .retry-name) { flex-direction: column; gap: 0.15rem; }
@@ -1549,20 +1549,24 @@ html[data-made] .watch:has(.watch-what) { padding-top: 1.25rem; }
 .pen[open] { display: grid; grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr); gap: 0.5rem; }
 .pen > h2 { max-width: none; padding: 0.75rem 1rem 0; font-size: clamp(1.375rem, 3vw, 2rem); text-align: center; color: inherit; }
 .pen-says { max-width: none; margin: 0; padding-inline: 1rem; font-weight: 700; text-align: center; text-wrap: balance; color: inherit; }
-.pen-table { container-type: size; display: grid; place-items: center; min-height: 12rem; }
+.pen-table { container-type: size; display: grid; place-items: center; min-height: min(12rem, 28vh); }
 .pen-photo { width: min(100cqw, 100cqh * var(--wide, 0.7)); height: auto; aspect-ratio: var(--wide, 0.7); background: #fff; touch-action: none; cursor: crosshair; }
 .pen-photo:focus { outline: none; }
 .pen-photo:focus-visible { outline: var(--u) solid #ffffff; outline-offset: calc(var(--u) * -1); }
-.pen-keys { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; width: min(100%, 34rem); margin-inline: auto; padding: 0.25rem 1rem 0.75rem; }
+.pen-keys { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 0.75rem; width: min(100%, 34rem); margin-inline: auto; padding: 0.25rem 1rem 0.75rem; }
 .pen-turn { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; white-space: nowrap; }
 .pen-turn .btn { width: auto; padding-inline: 0.75rem; }
 .pen-turn[hidden] { display: none; }
+.pen-keys > .btn { width: auto; white-space: nowrap; } .pen-keys > .btn-gold { margin-inline-start: auto; }
+/* the letter keeps room on a small phone, however big its reader has the words */
+@media (max-width: 520px) { .pen > h2 { font-size: min(1.375rem, 6vw); } .pen-says { font-size: min(1.125rem, 4.6vw); } .pen-keys { gap: 0.5rem 0.4rem; padding-inline: 0.75rem; } .pen-keys .btn, .pen-turn { font-size: min(1.0625rem, 4.6vw); } .pen-keys .btn { padding-inline: 0.7rem; } }
 
 /* What was asked sounds like an emergency (urgent.js): the number to ring, in the box and over a reel, the largest words near it, on the
    paper's card in either light, in a red frame no other part of the site has. Its links are a finger tall, as a phone rings them */
 .urgent { padding: 0.75rem 1rem 1rem; background: #fffcf2; color: #141b2d; box-shadow: inset 0 0 0 var(--u) var(--red);
   scroll-margin-block: calc(var(--bar, 6rem) + 0.75rem) 5rem; }   /* brought into sight (notes.js) clear of the bar, with what the box says under it */
 .urgent[hidden] { display: none; }
+#mynotes-urgent { position: relative; z-index: 3; }   /* over the button, where it comes up from behind a phone's keyboard (raise in notes.js) */
 .urgent > p { max-width: none; margin: 0; padding: 0; text-wrap: pretty; }
 .urgent > .urgent-then { margin-top: 0.25rem; }
 .urgent-first { font-size: 1.375rem; font-weight: 700; line-height: 1.35; }
