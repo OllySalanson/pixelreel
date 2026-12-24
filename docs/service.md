@@ -1251,10 +1251,13 @@ which keeps every rule.
 
 **A letter somebody was sent is told by what they need** (`SENT_THEM`): what it is, whether they must do anything, by when, how much, and
 what happens if they do not. A council's bus lane penalty of two pages came out as ten scenes and nearly three minutes, its P.O. box read
-aloud (24 December 2026). Five to seven short scenes hold one now, and what is left out is what nobody would be hurt by. Told only to be
-short, though, it lost "if you have paid, ignore this" and said "will" for "may". So days, amounts, ways out, rights to challenge or
-appeal, and what happens if nothing is done are named as never left out, and each stays as sure as it is on the paper. A phone number, an
-address or a reference is never read aloud: the voice says it is on the screen, and the caption has it.
+aloud (24 December 2026). Told only to be short, though, it lost "if you have paid, ignore this" and said "will" for "may"; and told to
+keep to seven scenes and a minute, sixteen published letters and forms lost 22 things somebody could have been hurt by not knowing,
+where reels twice as long had lost 3. So the rule names what is never left out: days, amounts, ways out, rights to challenge or appeal,
+help and how to get it, where each form goes, what spoils it, and what happens if nothing is done, each as sure as it is on the paper.
+To name one is not to tell it: "the letter also mentions Council Tax support" helped nobody. What goes instead is what nobody would be
+hurt by not knowing, such as a smoking ban. The same sixteen then came to 103 seconds on average, from 146, with 2 such things lost.
+A phone number, an address or a reference is never read aloud: the voice says it is on the screen, and the caption has it.
 The fact check is told whose it is as well (`SENT_THERE` in `facts.mjs`). Of a letter somebody was sent, and of no other reel, it also
 questions what is missing among those and what is surer than the letter, and puts it into the scene it belongs in.
 
