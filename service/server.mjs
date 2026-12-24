@@ -913,7 +913,7 @@ const UNHEARD = { found: 'had no recording to play until it was asked for again'
 
 /**
  * POST /r/<id>/unheard: the page playing a reel had no recording of one of its lines to play. One line of the log, `unheard: <id> scene 5 of 6 ...`,
- * so that whoever runs the service hears of it before somebody watching has to say so (Olly did, 23 December 2026). The reel's id, the
+ * so that whoever runs the service hears of it before somebody watching has to say so (23 December 2026). The reel's id, the
  * scene's number and how it went, never a word of it, nor who was watching. A chat's page says it from an origin of its own, so any may, a
  * few times an hour each; nothing is answered.
  */

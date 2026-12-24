@@ -10324,6 +10324,18 @@ const channels = (hex) => { const h = hex.length === 4 ? [...hex.slice(1)].map((
 const mixed = (a, b, k) => { const [x, y] = [channels(a), channels(b)]; return `#${x.map((v, i) => Math.round(v + (y[i] - v) * k).toString(16).padStart(2, '0')).join('')}`; };
 /** A colour with most of its brightness of colour gone, as an old photograph is. */
 const faded = (hex) => { const [r, g, b] = channels(hex), v = Math.round(r * 0.3 + g * 0.59 + b * 0.11).toString(16).padStart(2, '0'); return mixed(mixed(hex, `#${v}${v}${v}`, 0.72), PALE, 0.12); };
+/** How light a colour is, and how far one stands off the backdrop, from 1 (not at all) to 21, as the web's rules for contrast count it. */
+const light = (hex) => { const [r, g, b] = channels(hex).map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+const offBack = (hex) => (Math.max(light(hex), light(BACK)) + 0.05) / (Math.min(light(hex), light(BACK)) + 0.05);
+/** Colour `hex`, faded, and lightened towards a pale one of its own until it stands off the backdrop by `least`: a blue stays blue. */
+const lifted = (hex, least) => { const pale = mixed(hex, '#ffffff', 0.7); let c = faded(hex); for (let i = 0; offBack(c) < least && i < 40; i++) c = mixed(c, pale, 0.08); return c; };
+/** The colours of a drawing's `rows` in the dark, by letter: faded, and light enough to be seen: what most of it is drawn in the most, and its outline the least, though a church's cross is nothing else. The Star of David was slate on near black, and looked defaced (24 Dec 2026). */
+function darkColours(rows, colourOf) {
+  const count = {};
+  for (const ch of rows.join('')) if (ch !== '.' && ch !== ' ') count[ch] = (count[ch] ?? 0) + 1;
+  const outline = (ch) => light(colourOf(ch)) < 0.02, [main] = Object.keys(count).filter((ch) => !outline(ch)).sort((a, b) => count[b] - count[a]);
+  return Object.fromEntries(Object.keys(count).map((ch) => [ch, lifted(colourOf(ch), outline(ch) ? 2 : ch === main ? 4.5 : 3)]));
+}
 
 /** Somebody said to have died, themselves: "he was shot", never "his brother was shot" or "he heard that people had died". */
 const DIED = '(?:died|was (?:\\w+ly )?(?:shot|killed|murdered|assassinated|executed|hanged)|took (?:his|her) own life)\\b';
@@ -10365,8 +10377,7 @@ function quietThing({ is, label }, drawn, people) {
   if (is === 'candle') return { ...CANDLE, ...name };
   const drawing = isQuiet(is) ? drawingOf(is, drawn) ?? (Object.hasOwn(ICONS, is) ? { rows: ICONS[is] } : null) : null;
   if (!drawing?.rows || isBlankCard({ drawing })) return name.label ? name : null;   // a map nobody has drawn (Wales, for Aberfan) is its name, not an empty white square
-  const letters = new Set(drawing.rows.join(''));
-  return { rows: drawing.rows, colours: Object.fromEntries([...letters].filter((ch) => ch !== '.' && ch !== ' ').map((ch) => [ch, faded(drawing.colours?.[ch] ?? PALETTE[ch] ?? PALE)])), ...name };
+  return { rows: drawing.rows, colours: darkColours(drawing.rows, (ch) => drawing.colours?.[ch] ?? PALETTE[ch] ?? PALE), ...name };
 }
 
 /**
@@ -10442,7 +10453,7 @@ function quiet(t, px, q) {
   if (q.candle) put(CANDLE, W / 2, H - 8, H - 8 - foot - (q.sub ? 36 : 6) >= 66 ? 3 : 2, 1);
 }
 
-return { TONES, REAL_MAX, tidySaid, FIGURE, namesOf, greyItem, drawsNobody, moods, graveScenes, nobodyIn, calmPicture, QUIET, stillKept, mourned, toldAs, toldBy, realIn, quietPicture, quiet };
+return { TONES, REAL_MAX, tidySaid, FIGURE, namesOf, greyItem, drawsNobody, moods, graveScenes, nobodyIn, calmPicture, QUIET, stillKept, offBack, mourned, toldAs, toldBy, realIn, quietPicture, quiet };
 })();
 
 __m['drawn.js'] = (() => {
