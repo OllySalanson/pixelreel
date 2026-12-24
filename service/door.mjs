@@ -27,6 +27,7 @@ import { whereOf } from './try.mjs';
 import { ACCOUNT_FULL_SAYS, CLOSE_NOT_IN_SAYS, DOOR_LOST_SAYS, ROBOT_SAYS, SIGN_UP_SAYS, SIGNED_SAYS } from '../site/js/door.js';
 import { COMPANIES, createFacebook, createMicrosoft, createPending, WayError } from './ways.mjs';
 import { ENDING_SAYS, EndingError } from '../site/js/ending.js';
+import { TILL_SAYS } from '../site/js/till.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, PAUSED_SAYS, periodEnds, RELOAD_SAYS } from '../site/js/given.js';
 
 export { connectionOf };   // counted as every limit counts a visitor (limits.mjs)
@@ -163,6 +164,7 @@ export class Door {
     this.till = till?.(this.accounts, post) ?? null;
     post.letters = createLetters({ baseUrl: this.baseUrl, free: settings.plans.free, seller: this.till?.page.seller ?? null, who: Boolean(this.till?.page.who) });
     this.post = post;
+    this.paused = () => false;   // whether no reel can be written just now, which the service knows (createService)
     if (owner) owner.post = post;
     this.endings = new Endings({ db, fit, log });   // what members whose plan gives it have at the end of their reels
     this.signIns = new SignIns({ db, secret: settings.secret, now });
@@ -287,6 +289,12 @@ export class Door {
     }
   }
 
+  /** Why nobody can have a new reel made just now, whatever they pay: 'stop' with the day's money spent, 'paused' while none can be written, or null. The step before Pay says it. */
+  async noneNow() {
+    if (this.paused()) return 'paused';
+    return (await this.money?.full(HOLD.question).catch(() => false)) ? 'stop' : null;
+  }
+
   /** The reel `admitted` was let in for is begun, as `id`: the headers to answer with (the device's cookie, with it listed). */
   begun(admitted, id) {
     if (admitted.ticket) this.money.bind(admitted.ticket, id);
@@ -377,7 +385,9 @@ export class Door {
   async #ending(req, res) {
     if (req.method === 'POST' && !this.own(req)) { json(res, 403, { error: 'Ask from the Pixel Reel website.' }); return; }
     const account = await this.who(req);
-    if (!account || !this.till.ownOf(account)) { req.resume(); json(res, 403, { error: ENDING_SAYS.plan }); return; }
+    // signed out on another device, somebody who pays for it was told their plan does not have it (24 Dec 2026)
+    if (!account) { req.resume(); json(res, 401, { error: TILL_SAYS.out }); return; }
+    if (!this.till.ownOf(account)) { req.resume(); json(res, 403, { error: ENDING_SAYS.plan }); return; }
     const shown = (ending) => json(res, 200, { ...ending, ours: !this.till.settings.alone });
     if (req.method === 'GET') { shown(await this.endings.of(account.id)); return; }
     const given = await this.body(req, ENDING_BYTES);
@@ -511,12 +521,15 @@ export class Door {
         return;
       }
       if (account && path === '/account/close') {
-        await this.till?.close(account);   // what it pays ends first: if it cannot be, the account stays open, and says so
+        const ended = await this.till?.close(account);   // what it pays ends first: if it cannot be, the account stays open, and says so
         await this.endings.forget(account.id);
         await this.lists.forget(account.id);
         const paid = await this.accounts.close(account.id);
         this.owner?.closed(account.id, paid);
+        if (ended && !account.unchecked) this.post.closed(account, ended);
         this.log('door: an account closed');
+        json(res, 200, { signedIn: false, ...(ended ? { ended } : {}) }, { 'set-cookie': this.sessions.out() });
+        return;
       } else if (account) await this.accounts.signOut(account.id);
       json(res, 200, { signedIn: false }, { 'set-cookie': this.sessions.out() });
       return;

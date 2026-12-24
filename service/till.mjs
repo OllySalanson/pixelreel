@@ -290,7 +290,7 @@ export class Till {
       if (!(await this.db.put(`accounts/${id}`, next, { version: found.version }))) continue;
       const before = was?.sub === pay.sub ? was.state : null;
       if (pay.state !== before) this.log(`till: ${pay.plan} is ${pay.state}${before ? `, and was ${before}` : ''}`);
-      this.#tell(next, was, pay, sub);
+      this.#tell({ id, ...next }, was, pay, sub);
       return next;
     }
     throw new Error('the account kept changing while what it pays was written');
@@ -531,10 +531,15 @@ export class Till {
     return (await this.apply(pay.sub))?.pay.state === 'late' ? 'card' : 'yes';
   }
 
-  /** Before `account` is closed: what it pays is ended, and its page to pay on closed, or it would go on paying with nobody to stop it. */
+  /**
+   * Before `account` is closed: what it pays is ended, and its page to pay on closed, or it would go on paying with nobody to stop it. Gives what
+   * whoever paid is told once it is (closed): { refund, seller } while they may have it all back, or {}; null where there was nothing to end.
+   */
   async close(account) {
-    if (this.#paying(account)) await this.#end(account.pay.sub);
+    const paying = this.#paying(account);
+    if (paying) await this.#end(account.pay.sub);
     if (account.buy?.session) await this.stripe('POST', `checkout/sessions/${account.buy.session}/expire`).catch((err) => { if (err.unanswered) throw err; });
+    return paying ? { ...(account.pay.zone ? { zone: account.pay.zone } : {}), ...this.#refund(account.pay) } : null;
   }
 
   /**
@@ -593,7 +598,8 @@ export class Till {
       if (press) account = await this[press](account);
       // one bought before its zone was kept: the first page that asks says it, and their emails say the same day from then on
       if (zone && account?.pay && !account.pay.zone && this.#paying(account)) account = { id: account.id, ...await this.#write(account.id, (now) => (now.pay && !now.pay.zone ? { ...now, pay: { ...now.pay, zone } } : null)) ?? account };
-      json(res, 200, this.shown(account, place));
+      const none = press ? null : await door.noneNow();
+      json(res, 200, { ...this.shown(account, place), ...(none ? { none } : {}) });
     } catch (err) {
       if (!(err instanceof Refused || err instanceof StripeError)) throw err;
       if (err instanceof StripeError) this.log(`till: ${press ?? 'plans'}: ${err.message}`);

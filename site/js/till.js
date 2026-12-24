@@ -31,6 +31,12 @@ export const PAID_SAYS = { yes: 'Thank you. That is paid.', wait: 'Your payment 
 export const CLOSING_SAYS = 'This stops what you pay, and ends the month you paid for.';
 
 /**
+ * What the step before Pay says where nobody can have a new reel made just now (`none`, Door.noneNow). Told "That is all the new reels for today", somebody
+ * paid for ten more, and was told the same again (24 Dec 2026).
+ */
+export const NONE_SAYS = { stop: 'All of today\'s new reels are made. You can make yours from midnight.', paused: 'Sorry, no new reels can be made just now. Yours will wait for you.' };
+
+/**
  * A day in words, "23 January", in time zone `zone`, or on the visitor's own clock. A day about money is always said in the zone it
  * was bought in (`pay.zone`), on every page and in every email (letters.mjs), wherever they look at it from: at the ends of a day two
  * zones have two names for one moment, and the page said 27 February where the email said 28 (24 Dec 2026).
@@ -55,11 +61,17 @@ export const LATE_SAYS = 'Your card did not pay';
 export function paySays(pay, { now = Date.now(), zone = pay?.zone } = {}) {
   if (!pay) return '';
   const day = pay.until ? daySays(pay.until, zone) : '';
-  if (pay.state === 'ends') return `${STOPPED_SAYS} What you paid for lasts until ${day}.${pay.refund > now ? ` Want your money back? Email ${pay.seller} by ${daySays(pay.refund, zone)}.` : ''}`;
+  if (pay.state === 'ends') return `${STOPPED_SAYS} What you paid for lasts until ${day}.${backSays({ ...pay, zone }, now)}`;
   if (pay.state === 'over') return `${STOPPED_SAYS}${pay.until > now ? ` What you paid for lasts until ${day}.` : ''}`;
   if (pay.state === 'late') return `We could not take this month's ${pay.price}. Change your card, or you go back to free.${pay.left ? ` You can still make ${reelsSay(pay.left)}, for a few days.` : ''}`;
   return pay.until > now ? `${pay.name}: ${pay.reels} more on ${day}, for ${pay.price}.` : `${pay.name}: ${pay.price} a month. This month's payment is on its way.`;
 }
+
+/** Until when somebody may have what they paid back, and whom to ask: said wherever they stop, as long as they still may (`refund`). */
+const backSays = ({ refund = null, seller, zone }, now = Date.now()) => (refund > now ? ` Want your money back? Email ${seller} by ${daySays(refund, zone)}.` : '');
+
+/** What the account page says once somebody who paid has closed their account, with what Till.close gave: they can look no more, so all of it is said here, and by email. */
+export const closedSays = (ended, now) => `Account closed. Nothing more will be taken, and your email address is deleted.${backSays(ended, now)}`;
 
 /** What leads to who sells, at the end of the terms, the one place that says their name and address (whoSells, service/site.mjs). */
 export const WHO_SAYS = 'Who you buy from';
@@ -278,7 +290,7 @@ export function startPlan({ changed = () => {} } = {}) {
   for (const one of area.querySelectorAll('.you-offer')) one.hidden = says.textContent === PAID_SAYS.wait;   // paid a moment ago, and not here yet: nothing is sold to them twice
   return {
     show: () => tillNow().then((now) => { if (now?.signedIn) paint(now); }).finally(() => { delete document.documentElement.dataset.paying; }),   // boot.js
-    closing: () => (shown?.pay ? CLOSING_SAYS : '')
+    closing: () => (shown?.pay ? `${CLOSING_SAYS}${backSays(shown.pay)}` : '')
   };
 }
 
@@ -368,7 +380,7 @@ export function startPlans(door) {
     payable();
     pick.hidden = Boolean(plan);
     step.hidden = !plan;
-    $('till-says').textContent = '';
+    $('till-says').textContent = plan ? NONE_SAYS[shown.none] ?? '' : '';
     if (!plan) { askSure(null); from?.focus(); return; }
     paintStep(plan);
     if ($('till-seller')) $('till-seller').textContent = `Sold by ${shown.seller.name}. ${shown.seller.email}`;   // else the way to who that is, in the terms

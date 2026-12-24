@@ -878,7 +878,7 @@ export function tillWords(till) {
   if (!till?.from) {
     return {
       freepromise: 'Free', freefact: "It's free", freemore: 'No card needed.', freelead: 'It is free.',
-      freepress: 'Nothing. It is free.', freeabout: 'Pixel Reel is free.', freehome: 'Free, and made for', freeterms: 'Pixel Reel is free, and offered as it is.', freefair: 'so it\n  works for everyone.', payterms: till ? payTerms(till) : '', whosells: whoSells(till), whoruns: whoRuns(till)
+      freepress: 'Nothing. It is free.', freeabout: 'Pixel Reel is free.', freehome: 'Free, and made for', freeterms: 'Pixel Reel is free, and offered as it is.', freefair: 'so it\n  works for everyone.', closepay: till ? CLOSE_PAY : '', payterms: till ? payTerms(till) : '', whosells: whoSells(till), whoruns: whoRuns(till)
     };
   }
   const from = `from ${till.from.join(' or ')} a month`;
@@ -886,7 +886,7 @@ export function tillWords(till) {
     freepromise: 'Free to try', freefact: 'Free to try', freemore: `You only pay if you want more new reels: ${from}.`,
     freelead: 'It is free to try.',
     freepress: `Nothing to try it. More new reels are ${from}.`, freeabout: 'Pixel Reel is free to try.', freehome: 'Free to try, and made for', freeterms: 'Pixel Reel is free to try, and offered as it is.',
-    freefair: 'so it\n  works for everyone.', payterms: payTerms(till), whosells: whoSells(till), whoruns: whoRuns(till)
+    freefair: 'so it\n  works for everyone.', closepay: CLOSE_PAY, payterms: payTerms(till), whosells: whoSells(till), whoruns: whoRuns(till)
   };
 }
 
@@ -895,6 +895,9 @@ const whoSells = (till) => (till?.who ? `### ${WHO_SAYS} {#who}\n\nYou buy Pixel
 
 /** The privacy page's way to who runs Pixel Reel, which is whoever sells it, where the terms say (whoSells). */
 const whoRuns = (till) => (till?.who ? ` ([who that is](${WHO_AT}))` : '');
+
+/** What becomes of a plan as its account is closed, on the page that says what goes and what stays: it said nothing of it (24 Dec 2026). */
+const CLOSE_PAY = '- **Do you pay for Pixel Reel?** That stops, and the month you paid for ends too. Stripe, who takes the\n  payments, keeps its own record of them.\n';
 
 /** The terms' own rule about paying, where there is a till: how it goes on, stops and is given back, and who is paid. */
 const payTerms = (till) => `

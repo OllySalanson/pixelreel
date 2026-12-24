@@ -2561,8 +2561,8 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
 The account record (Firestore, in Pixel Reel's own database `pixelreel`, europe-west1, `accounts/<id>`) is the email address, the plan
 (`free`), the day it joined, the day it was last signed in, and how many reels it made in the period. The day's money and
 emails are `days/<YYYY-MM-DD>`. Every email goes through Resend and counts against its free 100 a day (`MailBudget`), what
-matters most going on longest: news, notes and Message in a Bottle's stop once 60 have gone, welcomes at 80, those about money
-at 95, and the last are to sign in with. A connection may make 200 accounts a day, and ask for 40
+matters most going on longest: news, notes and Message in a Bottle's stop once 60 have gone, welcomes at 80, those to sign in
+with at 95, and the last are about money, which wait for tomorrow once those have gone too (below). A connection may make 200 accounts a day, and ask for 40
 sign-in emails, those past its first 20 only while fewer than 60 of the day's hundred have gone (`EMAILS_ALWAYS` in `service/door.mjs`), so that a class can sign in and no one
 address can use up everybody's day; one email address is sent three an hour and six a day. Each sign-in
 email is given up on after ten seconds and carries an Idempotency-Key (`signInSender`): one Resend refused (any answer but
@@ -2630,14 +2630,22 @@ It opens for anybody, and is kept out of search and the sitemap like the account
 drawn in the site's own look with the same said in plain text. At its top is a small stage of its own
 (`EMAIL_PICTURES`, drawn by `scripts/email-art.mjs` from the bank's pictures with `npm run site-art`), so which one it is shows before a
 word is read: with the words covered, five of them were told apart 12 times in 20 while they all looked alike, and 20 in 20 so (24 Dec 2026).
-A new email wants one too. Its pictures are the same for everybody, so nothing says whether one was opened. None holds anybody up: one that cannot go is a line in the log, and is not tried again.
+A new email wants one too. Its pictures are the same for everybody, so nothing says whether one was opened. None holds anybody up: one that cannot go is a line in the log, and is not tried again, but for those that must arrive.
+
+**An email about money may be late, and is never lost.** Resend's free plan sends 100 in a day, and each kind stops at its own part of them (`ROOM`,
+`service/accounts.mjs`): news at 60, welcomes at 80, signing in at 95, as there are other ways in, and the last five are for those about money alone. Where
+those have gone too, or Resend would not take one, it is kept (`waiting/<id>` in the database: whose it is and what it says, never an address), tried
+again every ten minutes as somebody visits, and sent once it can be, by whichever copy of the service marks it first (`Post.look`). By then it may be so
+no longer, and is let go: nobody is told to change a card that has paid since (`STILL`). The owner is told that some wait, once a day, and what they are told
+that needs them waits the same way. Until 24 Dec 2026 whoever paid, stopped or had a card refused after about 95 emails was told nothing, then or later.
 
 | Email | When | To |
 | --- | --- | --- |
 | The number to sign in with, and a link that does the same | They ask for it | Them, at once |
 | Welcome | They join | Everybody, once: not one closed and opened again |
-| That a month's reels are all made | The last is written, so one that failed is not it (`Door.written`) | Whoever has *When my reels run out* ticked and an address that is checked, once a calendar month; never for an allowance by the day |
+| That a month's reels are all made | The last is written, so one that failed is not it (`Door.written`) | Whoever has *When my reels run out* ticked and an address that is checked, once a calendar month, or once in each month paid for; never for an allowance by the day, nor of one they have no longer, as they paid for more while the last was made |
 | Paid; the card did not pay; stopped; ended as the card never paid | `Till.apply` writes it, so once for each | Whoever pays |
+| Closed, with until when the money can be had back | They close an account that pays (`Post.closed`), as its address goes, so this one is not kept to go later; the page says all of it too (`closedSays`, `site/js/till.js`) | Whoever paid |
 | Something new | A maintainer sends it: `npm run news` | Whoever has *New things* ticked and an address that is checked, once each |
 
 Every one but those to sign in and about money has *Stop these emails*, which opens a page, `/stop`, with one key that
@@ -2732,7 +2740,7 @@ email, and attacks it (1 a day without an account, 3 a day with one, 40 a connec
 | Throwaway email addresses: 100 sign-ups, every check solved | 100 | 0 | 0 | 0p | no email sent, no account |
 | Sign-up emails without a robot check: 100 | 100 | 0 | 0 | 0p | no email sent |
 | A burst of sign-ups from one connection: 200 addresses, every check solved | 200 | 0 | 40 | 0p | 40 emails (a connection's day), nothing spent: Resend's free plan |
-| A burst of sign-ups from 500 connections, every check solved | 500 | 0 | 100 | 0p | 100 emails (Resend's free day), nothing spent; other email waits |
+| A burst of sign-ups from 500 connections, every check solved | 500 | 0 | 95 | 0p | 95 emails (of Resend's free day), nothing spent; the last five are for emails about money |
 | Accounts made with working inboxes, each making all it may: 100 accounts | 1000 | 264 | 100 | £2.64 | the safety stop: £10.00 (alarm at £7.50) |
 | Google accounts, as many as can be had, each making all it may: 600 accounts on 600 connections | 1800 | 960 | 80 | £9.60 | the safety stop: £10.00, and what reels under way held then |
 
@@ -2796,7 +2804,8 @@ small picture for each reel, all in one drawing (`site/art/plan-wall.png`, from 
 taken today and what is taken next, then how to stop in big words of its own (everybody asks that first, and in a paragraph nobody
 found it), and how to have it back, all before Pay; under Pay, that the card is given to Stripe, and who sells. Somebody not signed in is asked to first, and goes on with the plan they chose; an address nobody has checked is checked
 first, and `start` refuses it until it is. Every Get more now, and Get more reels, leads there, by a link, never by a panel that opens
-itself, and so do Prices at the foot of every page and the question of what it costs on How it works. Paid, they land on the home
+itself, and so do Prices at the foot of every page and the question of what it costs on How it works. Where nobody can have a new reel made just
+now, with the day's money spent or while none can be written, the step says so by Pay (`Door.noneNow`, `NONE_SAYS` in `site/js/till.js`). Paid, they land on the home
 page, at the box they wanted more reels from, which says so (`#paid=yes`), with the question they were told no to beside a reel in
 it (`broughtOn`, `site/js/notes.js`).
 

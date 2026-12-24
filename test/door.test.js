@@ -384,11 +384,11 @@ describe('a signed-in browser', () => {
 });
 
 describe('Resend\'s free hundred emails a day', () => {
-  it('go to what matters most: news and notes stop first, then welcomes, then those about money, and the last are to sign in with', async () => {
+  it('go to what matters most: news and notes stop first, then welcomes, then those to sign in with, and the last are about money', async () => {
     const budget = new MailBudget({ db: new MemoryDb(), now: () => DAY }), went = [];
-    for (const kind of ['other', 'welcome', 'money', 'sign-in']) { let sent = 0; for (let i = 0; i < 101; i++) if (await budget.take(kind)) sent++; went.push(sent); }
+    for (const kind of ['other', 'welcome', 'sign-in', 'money']) { let sent = 0; for (let i = 0; i < 101; i++) if (await budget.take(kind)) sent++; went.push(sent); }
     assert.deepEqual(went, [60, 20, 15, 5]);
-    assert.equal(await budget.take('sign-in'), false, 'and none is ever over the hundred');
+    assert.deepEqual([await budget.room('money'), await budget.take('money')], [false, false], 'and none is ever over the hundred');
     const sent = [];
     await assert.rejects(budget.wrap(async (m) => sent.push(m), 'other')({ to: 'x' }), /no more emails today \(Resend's free 100 a day, the last 40 kept for what matters more\)/);
     assert.equal(sent.length, 0);
@@ -410,10 +410,10 @@ describe('Resend\'s free hundred emails a day', () => {
     assert.deepEqual(told.at(-1), ['one', 60], 'and again on another day');
   });
 
-  it('leave all of them for signing in on a day nothing else is sent', async () => {
+  it('always leave room for those about money, however many sign in', async () => {
     const budget = new MailBudget({ db: new MemoryDb(), now: () => DAY });
-    for (let i = 0; i < 100; i++) assert.ok(await budget.take('sign-in'));
-    assert.equal(await budget.take('money'), false);
+    for (let i = 0; i < 95; i++) assert.ok(await budget.take('sign-in'));
+    assert.deepEqual([await budget.take('sign-in'), await budget.room('money'), Boolean(await budget.take('money'))], [false, true, true]);
   });
 });
 
