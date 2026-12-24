@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { appManifest, robotsTxt, SITE_PAGES, sitemapXml, sitePage } from '../service/site.mjs';
-import { staticFile } from '../service/static.mjs';
+import { bareJs, staticFile } from '../service/static.mjs';
 import { deviceName, deviceOf, pagesAmong } from '../site/js/app.js';
 import { forgetReel, isKept, keepAgain, KEEP_WORDS, KEPT, keepReel, keptReels, KEPT_HERE_SAYS, keptWords, letGoOf, LOOK_MS, LOOK_SOON_MS, LOOKED, lookOver, OPENS_MS, opensOffline, reelPoster } from '../site/js/kept.js';
 import { SHARED, sharedWords, takeShared } from '../site/js/shared.js';
@@ -960,7 +960,7 @@ describe('what a phone is told about Pixel Reel', () => {
     const served = staticFile('/sw.js');
     assert.ok(served);
     assert.equal(served.type, 'text/javascript; charset=utf-8');
-    assert.deepEqual(served.bytes, readFileSync(root('site/js/sw.js')));
+    assert.equal(served.bytes.toString('utf8'), bareJs(readFileSync(root('site/js/sw.js'), 'utf8')), 'without its notes, as every script is sent');
     assert.match(readFileSync(root('site/js/app.js'), 'utf8'), /serviceWorker\.register\('\/sw\.js'\)/);
   });
 });
