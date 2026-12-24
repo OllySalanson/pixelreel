@@ -27,6 +27,16 @@ describe('whose letter it is', () => {
     }
   });
 
+  it('finds them on a letter photographed on its side, or upside down', async () => {
+    for (const quarter of [1, 2, 3]) {
+      const { photo, where } = photographed(LETTER, quarter * Math.PI / 2 + 0.02), found = await whoseLetter(photo, read);
+      assert.ok(found, `${quarter} quarter turns`);
+      const bars = [...found.address, ...found.dear], covered = (x, y) => bars.some((bar) => inside(where(x, y), bar));
+      for (const [x, y] of [[74, 197], [190, 197], [160, 216], [115, 254], [130, 337], [200, 337]]) assert.ok(covered(x, y), `${x}, ${y} is the name or the address (${quarter} quarter turns)`);
+      for (const [x, y] of [[640, 65], [500, 207], [85, 337], [100, 375], [100, 417], [400, 520]]) assert.ok(!covered(x, y), `${x}, ${y} is neither (${quarter} quarter turns)`);
+    }
+  });
+
   it('is of nobody on a page that is no letter to somebody: a recipe, or a photo with no print on it', async () => {
     assert.equal(await whoseLetter(photographed([{ at: [70, 60], lines: ['Lentil soup'], size: 34 }, { at: [70, 130], lines: ['200g red lentils', '1 onion', '2 carrots', '1 litre stock'] }, { at: [70, 260], lines: ['Method'], size: 18 }, body(300), body(400), body(500)]).photo, read), null);
     assert.equal(await whoseLetter(photographed([]).photo, read), null);

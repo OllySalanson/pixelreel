@@ -4,9 +4,9 @@ import { createCanvas, GlobalFonts } from '@napi-rs/canvas';
 
 GlobalFonts.registerFromPath(fileURLToPath(new URL('../site/fonts/lexend.woff2', import.meta.url)), 'Letter');
 
-/** A photo of a page `turned` a little on a dark table: each of `parts` is { at: [x, y], lines, size, right }, in a page 794 by 1123. Gives { photo, where(x, y) }, where a point of the page is in the photo. */
+/** A photo of a page `turned` a little on a dark table, or lying on its side or upside down on it: each of `parts` is { at: [x, y], lines, size, right }, in a page 794 by 1123. Gives { photo, where(x, y) }, where a point of the page is in the photo. */
 export function photographed(parts, turned = 0.03, dim = 1) {
-  const width = 1500, height = 2000, k = 1.6, sheet = createCanvas(width, height), g = sheet.getContext('2d');
+  const [width, height] = Math.abs(Math.sin(turned)) > 0.7 ? [2000, 1500] : [1500, 2000], k = 1.6, sheet = createCanvas(width, height), g = sheet.getContext('2d');
   g.fillStyle = '#5a4632'; g.fillRect(0, 0, width, height);
   g.translate(width / 2, height / 2); g.rotate(turned); g.scale(k, k); g.translate(-397, -561.5);
   g.fillStyle = '#fcfcfa'; g.fillRect(0, 0, 794, 1123); g.fillStyle = '#1c1c1c'; g.textBaseline = 'top';
