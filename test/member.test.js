@@ -251,7 +251,7 @@ describe('an account\'s own page', () => {
     await stopping({}, async ({ $ }) => { await $('till-stop').press(); assert.deepEqual([$('till-why'), $('till-keep').hidden], [null, false], 'nor where nothing is counted'); }, page('you'));
   });
 
-  // pressed as it came, 17 of 20 were lost: the keys were there before anything heard them, and the words over them came after (24 Dec 2026)
+  // pressed as it came, 18 of 20 were lost: the keys were there before anything heard them, and the words over them came after (24 Dec 2026)
   it('keeps the lines under the first out of sight until every key answers and none moves again', async (t) => {
     t.mock.timers.enable({ apis: ['setTimeout'] });
     const turns = async () => { for (let i = 0; i < 30; i++) await Promise.resolve(); };
