@@ -111,7 +111,7 @@ function heapSvg(reelie, { from = 0, to = 240 } = {}) {
 const CALLED = '<span class="for-out">films</span><span class="for-in">reels</span>';
 
 /**
- * The wall on the plans page: `there` small pictures from the picture bank, `across` in a row, each in a place `wide` by `high` with
+ * The small pictures on the plans page, one for each reel (filmsHtml): `there` of them from the picture bank, `across` in a row, each in a place `wide` by `high` with
  * a `gap` between, all in one picture, site/art/plan-wall.png (scripts/plan-wall.mjs draws it).
  */
 export const PLAN_WALL = { there: 200, across: 20, wide: 24, high: 22, gap: 4 };
