@@ -83,6 +83,7 @@
   :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] > .mynotes:not([data-closed]) .munch-ask { display: flex; gap: 0.25rem; }
 }
 .mynotes-try-one.munch-ask::before { display: none; }
+.mynotes-try-one.munch-ask { gap: 0.75rem !important; padding: 0 calc(var(--u) * 3) 0 0 !important; }
 .munch-ask > .px { flex: none; width: 2rem; height: auto; margin-inline: 0.375rem; }
 /* where the others have a picture (site.css), its envelope in the middle of as much room as those, so all their words begin on one line */
 @container (min-width: 16.51rem) {
