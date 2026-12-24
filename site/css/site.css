@@ -660,7 +660,7 @@ html[data-paper="night"] :is(.hero-lead, .mynotes-get) > mark { padding: 0; colo
 .reel.turn-row > .reel-turn > .btn { flex: 3 1 7em; }   /* beside Again on a phone too, in two lines, as Turn sound off is */
 @container (max-width: 24rem) {
   .reel.turn-row.end-shown > .reel-turn { padding-bottom: calc(1.25rem - var(--u) - var(--snug, 0px) / 2); }
-  .reel.turn-row > .reel-turn > :is(button, .btn) { min-height: 2.75rem; font-size: 1rem; }
+  .reel.turn-row > .reel-turn > :is(button, .btn) { min-height: 2.75rem; padding-block: 0.2rem; font-size: 1rem; }
 }
 /* and no Send it of its own where the big gold one under the reel is on a phone's screen as it ends (sendInSight, watch.js) */
 .reel.send-under .reel-end [data-send-it] { display: none; }
@@ -767,6 +767,8 @@ html.reel-filling { overflow: hidden; }
   .reel.is-full .reel-title, .reel.is-full .reel-time { display: none; }
   .reel.is-full .reel-words { margin-top: 0; font-size: 1.0625rem; line-height: 1.35; }
   .reel.is-full .reel-keys { padding: calc(var(--u) * 3) calc(var(--u) * 3) calc(var(--u) + max(calc(var(--u) * 3), env(safe-area-inset-bottom, 0px))); }
+  .reel.turn-row.end-shown.is-full > .reel-turn { padding: calc(var(--u) * 3) calc(var(--u) * 3) max(calc(var(--u) * 3), env(safe-area-inset-bottom, 0px)); }
+  .reel.turn-row.is-full > .reel-turn > :is(button, .btn) { min-height: 2.75rem; }
   .reel.is-full .reel-keys button { min-height: 2.75rem; padding: 0.2rem 0.5rem; font-size: 0.9375rem; line-height: 1.15; }
 }
 /* a phone on its side has little height: the picture gets it, and the words go beside the buttons */
