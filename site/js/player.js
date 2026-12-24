@@ -602,14 +602,18 @@ export class ReelPlayer {
     if (this.loading === name) this.open(show);   // unless another reel was asked for while this one loaded
   }
 
+  /** What may be told of this reel, for counting: what the page knew of it (`about`, see showOf), its name, how many scenes, and about how many seconds it runs, as first told, though it changes by a few as its last lines are recorded. Never its words. */
+  facts() {
+    const { name, reel, about, line } = this.show, seconds = this.show.seconds ??= Math.round(line.total / 1000);
+    return { ...about, name, scenes: reel.scenes.length, seconds };
+  }
+
   /**
-   * Tells the page that this reel has begun to play ('reelplay') or has played to its end
-   * ('reelend'), for counting (count.js): its name, how many scenes, and what the page knew
-   * of it (`about`, see showOf), never its words.
+   * Tells the page that this reel has begun to play ('reelplay'), has played a quarter of the way, half or three quarters
+   * ('reelquarter', with `quarter` 1 to 3) or to its end ('reelend'), for counting (count.js, came.js), with its facts().
    */
-  tell(what) {
-    const { name, reel, about } = this.show;
-    this.root.dispatchEvent(new CustomEvent(what, { bubbles: true, detail: { ...about, name, scenes: reel.scenes.length } }));
+  tell(what, more = {}) {
+    this.root.dispatchEvent(new CustomEvent(what, { bubbles: true, detail: { ...this.facts(), ...more } }));
   }
 
   /**
@@ -999,7 +1003,7 @@ export class ReelPlayer {
     const next = scenes[state.index + 1], clip = next && clipFor(next);
     if (clip && state.started && !this.warmed.has(clip.url)) { this.warmed.add(clip.url); new Audio().src = clip.url; }
     if (state.started && state.playing) this.intro = false;
-    if (state.playing && !this.played) { this.played = true; this.tell('reelplay'); }
+    if (state.playing && !this.played) { this.played = true; this.quarter = 0; this.tell('reelplay'); }
     // Play, Pause and Again, by their places in the key (playerHtml, service/site.mjs), never by what they say: a browser that
     // translates the page changes that, and the key went blank as the reel played (24 Dec 2026)
     const word = state.playing ? 1 : state.ended ? 2 : 0;
@@ -1325,6 +1329,8 @@ export class ReelPlayer {
     else if (waitsForInternet(this.player, this.narrator) !== Boolean(this.unreached)) this.showWords();   // the internet has gone, or come back
     const { line, reel } = this.show, at = this.intro ? 0 : this.player.positionMs;
     this.fill.style.width = `${(100 * at) / line.total}%`;
+    const quarter = Math.min(3, Math.floor((4 * at) / line.total));
+    if (this.played && quarter > this.quarter) { this.quarter = quarter; this.tell('reelquarter', { quarter }); }
     // before Play and at the end the reel's own name shows, and its length beside it: "0:47 / 0:47" there took the
     // name a line more than "0:47" before Play, and everything under the picture moved down 31 to 37 pixels as each
     // reel ended (round 112)

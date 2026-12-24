@@ -42,9 +42,10 @@
 .owner-line i { flex: 1 1 0; display: flex; align-items: flex-end; min-width: 0; }
 .owner-line i::before { content: ''; flex: 1; height: calc(var(--tall) * 100%); background: var(--tint-line); }
 .owner-line i.on::before { background: var(--focus); }
-.owner-numbers .you-card { gap: 0.6rem; justify-items: stretch; padding: 0.8rem 1rem 1rem; }
+.owner-numbers .you-card { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; justify-items: stretch; padding: 0.8rem 1rem 1rem; }
 .owner-numbers .you-card h2 { max-width: none; font-size: 1.25rem; }
 .owner-numbers ol { display: grid; gap: 0.4rem; margin: 0; padding: 0; list-style: none; font-size: 1.0625rem; line-height: 1.35; }
+.owner-way ol { container-type: inline-size; }
 .owner-way li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.1rem 0.75rem; }
 .owner-way i { grid-column: 1 / -1; grid-row: 2; height: 1rem; background: linear-gradient(var(--focus), var(--focus)) 0 0 / calc(var(--wide) * 100%) 100% no-repeat, var(--tint); }
 .owner-way b, .owner-most b { font-variant-numeric: tabular-nums; text-align: end; }
@@ -52,18 +53,36 @@
 .owner-way [data-stop] small { justify-self: start; padding-inline: 0.4rem; font-weight: 700; color: var(--ink); box-shadow: inset var(--u) 0 0 var(--red); padding-inline-start: 0.75rem; }
 .owner-answer { font-size: 1.375rem; line-height: 1.3; font-weight: 800; }
 .owner-numbers .you-card h3 { font-size: 1.125rem; margin: 0.75rem 0 0; }
-.owner-wide { min-width: 0; overflow-x: auto; }
+.owner-wide { min-width: 0; overflow-x: auto; container-type: inline-size; }
 .owner-wide:not(:has(> table:not([hidden]))) { display: none; }
 .owner-table { width: 100%; border-collapse: collapse; font-size: 1.0625rem; line-height: 1.35; }
 .owner-table[hidden] { display: none; }
 #links-says strong { display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
 .owner-table th, .owner-table td { padding: 0.3rem 0 0.3rem 0.6rem; text-align: end; vertical-align: top; font-variant-numeric: tabular-nums; }
 .owner-table td { font-weight: 700; }
-.owner-table th:first-child { padding-inline-start: 0; text-align: start; overflow-wrap: anywhere; }
+.owner-table th:first-child { padding-inline-start: 0; text-align: start; overflow-wrap: break-word; }
 .owner-table tbody th { font-weight: inherit; }
 :is(#owner-weeks, #owner-months) tbody th { white-space: nowrap; }
-#owner-letters tbody th { overflow-wrap: normal; }
 .owner-table thead th { font-size: 0.9375rem; font-weight: 700; color: var(--ink-soft); border-bottom: 2px solid var(--line); }
+/* on a phone, or with big letters, there is no room for whole words beside their figures: each name has a line of its own, its figures under it */
+@container (max-width: 24rem) {
+  .owner-table:not([hidden]), .owner-table :is(thead, tbody) { display: block; }
+  .owner-table tr { display: flex; flex-wrap: wrap; }
+  .owner-table tr > * { flex: 1 1 1px; min-width: 0; padding-inline-start: 0; }   /* a pixel, not 0, or they would all fit on the name's own line */
+  .owner-table tr > :first-child { flex: 1 0 100%; }
+  .owner-table tr > :not(:first-child) { padding-block-start: 0; }
+  .owner-table thead tr { border-bottom: 2px solid var(--line); }
+  .owner-table thead th { border-bottom: 0; }
+  #owner-waits tr > :nth-child(2) { flex: 0 0 3.5rem; }   /* "71 15 seconds 46 seconds" would run together: the seconds have the room */
+  #owner-waits tr > :nth-child(n + 3) { padding-inline-start: 0.6rem; }
+}
+/* a link of their own: what it is for, then its address, which breaks anywhere to stay in the card, and Copy */
+.owner-link { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; min-width: 0; }
+.owner-link label { flex: 1 0 100%; font-weight: 700; }
+.owner-link .account-field { flex: 1 1 14rem; width: auto; min-width: 0; }
+.owner-made { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; max-width: none; margin: 0; }
+.owner-made[hidden] { display: none; }
+.owner-made strong { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .owner-most li { display: flex; justify-content: space-between; gap: 1rem; }
 .owner-most span { min-width: 0; overflow-wrap: anywhere; }
 .owner-most .owner-none { color: var(--ink-soft); }
@@ -78,10 +97,13 @@
   .owner-four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .owner-money, .owner-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .owner-money > :last-child { grid-column: auto; }
+}
+/* and in a card with room for it in the reader's own letters: each bar beside its name, and every table's figures one under another, near the names they are of */
+@container (min-width: 40rem) {
   .owner-way li { grid-template-columns: 13rem minmax(0, 1fr) 4rem 14rem; }
   .owner-way i { grid-column: auto; grid-row: auto; }
   .owner-way small { grid-column: auto; grid-row: auto; }
-  /* both tables' figures one under another, near the names they are of */
   .owner-table { max-width: 42rem; table-layout: fixed; }
   .owner-table thead th:not(:first-child) { width: 7rem; }
+  #owner-waits thead th:not(:first-child) { width: 8.5rem; }
 }

@@ -62,6 +62,8 @@
     if ((target?.localName === 'script' && target.src.includes('/v/')) || (target?.rel === 'stylesheet' && target.href.includes('/v/'))) didNotCome();
   }, true);
   addEventListener('unhandledrejection', ({ reason }) => { if (reason instanceof TypeError && /module/i.test(reason.message)) didNotCome(); });
+  // and what went wrong in one that did is kept for came.js, which comes last of all and counts it: `push` is its own from then on
+  for (const wrong of ['error', 'unhandledrejection']) addEventListener(wrong, (e) => { const broke = (globalThis.pixelreelBroke ??= []); if (!(broke.length >= 20)) broke.push(e); });
   let left = null;   // how many new reels the account signed in here had left, as last seen (below)
   try {
     const saved = JSON.parse(localStorage.getItem('pixelreel-comfort') || '{}');
