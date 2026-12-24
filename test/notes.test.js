@@ -1411,6 +1411,24 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     }
   });
 
+  // the words of a message shared from a phone were in no box and on no device until its reel was refused, and gone if the page was (24 Dec 2026)
+  it('puts what a phone shared in an empty box and keeps it there, as typed words are, from before it is asked for', async () => {
+    const { startNotes, readNotes } = await import('../site/js/notes.js'), letter = 'Dear Mr Hill, your operation is on 4 February.\nDo not eat after midnight.';
+    for (const [had, there] of [['', letter], ['My own question', 'My own question']]) {
+      let asked = null;
+      const page = doorHome({ fetch: (to) => { if (String(to) === '/try') asked = { box: page.parts['mynotes-box'].value, kept: readNotes(globalThis.localStorage, 'make') }; return new Promise(() => { /* never answered: the page is dropped */ }); } });
+      try {
+        const notes = startNotes('make', { first: true });
+        notes.ready();
+        page.parts['mynotes-box'].value = had;
+        notes.add(letter, { andMake: true });
+        for (let i = 0; i < 40 && !asked; i += 1) await new Promise((done) => { setTimeout(done, 5); });
+        assert.equal(asked.box, there, 'and nothing of theirs is written over');
+        if (!had) assert.deepEqual(asked.kept, [letter]);
+      } finally { page.put(); }
+    }
+  });
+
   // a photo of a council tax letter too blurred to read: reels said the wrong day and the wrong amount as plain facts (24 Dec 2026)
   it('says a photo is too blurred to be sure of, before a reel is spent on it, and makes none of one shared from a phone', async () => {
     const { blurredSays, startNotes } = await import('../site/js/notes.js'), wrongly = 'A date or an amount may be read wrongly. Add a clearer one if you can.';

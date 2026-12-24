@@ -10,6 +10,7 @@ import { PALETTE } from '../../src/palette.js';
 import { calm } from './calm.js';
 import { startDaft } from './daft.js';
 import { LISTS } from './daft-list.js';
+import { unreached } from './reels.js';
 
 /** A picture's name as words, with a capital: honey-jar is "Honey jar". */
 export const nameWords = (name) => { const said = String(name).replace(/-/g, ' '); return said ? said[0].toUpperCase() + said.slice(1) : said; };
@@ -108,7 +109,7 @@ export function startBank() {
   const rows = new Map();     // a row of pictures (<ul>): { names, given }, what is to go on it and how many are there
   const number = (n) => n.toLocaleString('en-GB');
   const machine = startDaft();
-  let finding = null, sought = false;   // the words that find each picture, as a promise, and whether they have come (or could not)
+  let finding = null, sought = false, missed = false;   // the words that find each picture, as a promise, whether they have come (or could not), and whether they could not
 
   /** A group's pictures, asked for once. */
   const picturesOf = (group) => {
@@ -281,7 +282,7 @@ export function startBank() {
         const thing = things.get(name);
         if (thing) thing.hay = hayOf([name, said, []]);
       }
-    }).catch(() => { finding = null; }).finally(() => {
+    }).then(() => { missed = false; }, () => { finding = null; missed = true; }).finally(() => {
       sought = true;
       if ($('bank-q').value.trim()) filter();
     });
@@ -299,7 +300,8 @@ export function startBank() {
     results.hidden = !hits.length;
     $('bank-found').textContent = hits.length ? (hits.length === 1 ? '1 picture' : `${number(hits.length)} pictures`) : looking ? 'Looking' : '';
     $('bank-none').hidden = !forms.length || hits.length > 0 || looking;
-    if (forms.length && !hits.length) $('bank-none-says').textContent = `Nobody has drawn "${query}" yet.`;
+    // with the other words not come, it is not known that nobody has drawn it: "drone bee" finds the bee (24 Dec 2026)
+    if (forms.length && !hits.length) $('bank-none-says').textContent = missed ? unreached(navigator.onLine) : `Nobody has drawn "${query}" yet.`;
     results.replaceChildren();
     if (!hits.length) return;
     rows.set(results, { names: hits, given: 0 });
@@ -330,8 +332,9 @@ export function startBank() {
     if (box.value || document.activeElement === box) wordsOf();
     if (box.value) filter();   // words the browser kept in the box from before, or typed while the names came
   }).catch(() => {
-    $('bank-loading').textContent = 'The pictures could not be fetched. Try again in a while.';
+    $('bank-loading').textContent = navigator.onLine === false ? unreached(false) : 'The pictures could not be fetched. Try again in a while.';
   });
+  addEventListener('online', () => { if (missed && box.value.trim()) wordsOf(); });
 }
 
 if (globalThis.document?.getElementById('bank-album')) startBank();
