@@ -44,6 +44,7 @@ main { --c: 6px; --earth: #6b4a34; --brick: #2a2333; background: #8fd0f5; }
 .floor-words p:not([class]) { margin: 0; font-size: 1.25rem; }
 .floor-list { list-style: none; margin: 0 0 0.9rem; padding: 0; font-size: 1.15rem; }
 .floor-list li + li { margin-top: 0.5rem; }
+.floor-never { margin: 0 0 0.4rem; font-size: 1.15rem; }
 .floor-words a:not(.btn) { color: inherit; }
 /* a link of a few words goes to the next line whole */
 .floor-words p a, .finds a { display: inline-block; }
