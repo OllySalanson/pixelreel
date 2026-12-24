@@ -1,9 +1,9 @@
 // A Word document's words, read on the service, so that one can be given as a PDF can: a .docx
 // is a zip of XML files, and its words are in one of them. Node's own zlib unpacks it, and no
 // more of it than UNPACKED_MAX, so a small file that would unpack to gigabytes is turned away
-// before it is unpacked. Its words are then read paragraph by paragraph, as plain writing:
-// pictures, styles and the rest are left out, so what Claude is given is what pasted writing
-// would be (service/try.mjs).
+// before it is unpacked. Its words are then read paragraph by paragraph, as plain writing, so what Claude
+// is given is what pasted writing would be (service/try.mjs). Styles are left out, but for what changes what is
+// said: a number that is raised, a fraction, what is crossed out. A picture is not read, and a big one is said to be there.
 //
 // It is read on the service's one thread, while every other visitor waits, so a stranger's file
 // must cost no more than its size: the XML is read once from start to end (piecesOf), never by
@@ -12,6 +12,7 @@
 // 16 s, 18 Dec 2026), and a document that takes longer than READ_MS to read is turned away as
 // too much. test/docx.test.js holds it to both.
 import { inflateRawSync } from 'node:zlib';
+import { crossedOut, fractions, grouped, LOOKED_AT, loweredAfter, power, raised, raisedAfter } from '../site/js/pagewords.js';
 
 /** The most a Word document's own part (word/document.xml) may unpack to, in bytes: far more than a reel's worth of words in any styling. */
 export const UNPACKED_MAX = 20 * 1024 * 1024;
@@ -25,6 +26,9 @@ export const LIST_MAX = 1024 * 1024;
  * megabytes of tags and nothing else would take longer.
  */
 export const READ_MS = 250;
+
+/** The most letters of what stands at the top of a document's pages, at their foot, or in its notes that are read. */
+const BESIDE_MOST = 2_000;
 
 /** A Word document that cannot be read: `why` is 'big' (it unpacks to too much) or 'broken'. */
 export class DocxError extends Error {
@@ -181,6 +185,18 @@ export function* piecesOf(xml, { until = Infinity } = {}) {
  */
 const PASSED_OVER = new Set(['Fallback', 'del', 'moveFrom', 'pPrChange', 'rPrChange', 'sectPrChange', 'tblPrChange', 'trPrChange', 'tcPrChange', 'numberingChange']);
 
+/** What stands in a document's words for a picture big enough to have words of its own (PICTURED_LEAST), which are not read. */
+export const PICTURE_HERE = '[A picture stands here, which could not be read.]';
+/** The least of an A4 page such a picture covers, as in a PDF (PICTURED_MOST in pdf.mjs), in the units Word measures one in, squared: a letter's logo is a fiftieth of one. */
+const PICTURED_LEAST = 0.1 * 7_560_000 * 10_692_000;
+/** The boxes and ticks Word puts in a form as signs of a font, by their number in it (Wingdings), which are no letters. */
+const TICKS = { F0FE: '\u2611', F0FD: '\u2612', F0A8: '\u2610', F06F: '\u2610', F0FC: '\u2713', F0FB: '\u2717' };
+const valueOf = (tag, name) => new RegExp(`(?:^|[\\s:])${name}\\s*=\\s*["']([^"']*)["']`).exec(tag)?.[1] ?? null;
+/** True for a style that is switched on: <w:strike/>, and not <w:strike w:val="0"/>. */
+const isOn = (tag) => !/^(?:0|false|off|none)$/i.test(valueOf(tag, 'val') ?? '');
+/** The parts of an equation that are read by what they are to each other: a fraction's top and foot, a power, a root's degree and what is under it. */
+const SUMS = { num: grouped, den: (words) => `/${grouped(words)}`, sup: power, deg: (words) => `${raised(words)}\u221a`, root: grouped };
+
 /**
  * A Word document's words from its main part's XML: a line for each paragraph, a list's items
  * each begun with a dash, and a table's rows a line each, with its cells between bars. A text
@@ -188,12 +204,38 @@ const PASSED_OVER = new Set(['Fallback', 'del', 'moveFrom', 'pPrChange', 'rPrCha
  * which is already too many for a reel; `until` is passed on to piecesOf.
  */
 export function wordsOfXml(xml, { most = Infinity, until = Infinity } = {}) {
-  const lines = [], paragraphs = [], tables = [];
-  let passed = 0, inWords = 0, inRun = 0, letters = 0;
-  const said = (words) => {
-    if (paragraphs.length) paragraphs.at(-1).words += words;
+  const lines = [], paragraphs = [], tables = [], sums = [];   // sums: the parts of an equation being read (SUMS), each with its words so far
+  let passed = 0, inWords = 0, inRun = 0, letters = 0, up = false, down = false, struck = false, size = 0, rooted = false;
+  const put = (words) => {
+    if (sums.length) sums.at(-1).words += words;
+    else if (paragraphs.length) paragraphs.at(-1).words += words;
   };
-  for (const { closing, name, alone, cdata, text } of piecesOf(xml, { until })) {
+  // what is crossed out is held until something that is not follows it, as Word may cross out a price in several pieces
+  // so is what is raised, as Word may write a raised 50 as a 5 and a 0
+  const settle = () => {
+    const paragraph = paragraphs.at(-1);
+    if (!paragraph?.raised) return;
+    const { raised: words, into } = paragraph;
+    paragraph.raised = '';
+    paragraph[into] += raisedAfter(paragraph[into].slice(-LOOKED_AT), words);
+  };
+  const letGo = () => {
+    settle();
+    const paragraph = paragraphs.at(-1);
+    if (!paragraph?.struck) return;
+    const words = crossedOut(paragraph.struck);
+    paragraph.struck = '';
+    paragraph.words += words;
+  };
+  const said = (words) => {
+    const paragraph = paragraphs.at(-1), into = struck ? 'struck' : 'words';
+    if (sums.length || !paragraph) { letGo(); put(up ? raised(words) : words); return; }
+    if (!up || paragraph.into !== into) settle();
+    if (!struck && (!up || !paragraph.raised)) letGo();
+    if (up) { paragraph.raised += words; paragraph.into = into; }
+    else paragraph[into] = down ? paragraph[into].slice(0, -LOOKED_AT) + loweredAfter(paragraph[into].slice(-LOOKED_AT), words) : paragraph[into] + words;
+  };
+  for (const { closing, name, alone, cdata, text, start, end } of piecesOf(xml, { until })) {
     if (letters > most) break;
     const words = text ?? cdata;
     if (words !== undefined) {
@@ -211,11 +253,17 @@ export function wordsOfXml(xml, { most = Infinity, until = Infinity } = {}) {
     if (passed) continue;
     if (closing) {
       if (name === 't') inWords = Math.max(0, inWords - 1);
-      else if (name === 'r') inRun = Math.max(0, inRun - 1);
-      else if (name === 'p') {
+      else if (name === 'r') { inRun = Math.max(0, inRun - 1); up = down = struck = false; }
+      else if (sums.length && (name === sums.at(-1).name || (name === 'e' && sums.at(-1).name === 'root'))) {
+        const { name: what, words: part } = sums.pop();
+        put(SUMS[what](part));
+        rooted = what === 'deg';
+      } else if (name === 'p') {
+        letGo();
         const paragraph = paragraphs.pop();
+        sums.length = 0;
         if (!paragraph) continue;
-        const line = `${paragraph.listed && paragraph.words.trim() ? '- ' : ''}${paragraph.words.trimEnd()}`;
+        const line = `${paragraph.listed && paragraph.words.trim() ? '- ' : ''}${fractions(paragraph.words.trimEnd())}`;
         if (tables.length) tables.at(-1).cell.push(line.trim());
         else lines.push(line);
       } else if (name === 'tc' && tables.length) {
@@ -232,7 +280,7 @@ export function wordsOfXml(xml, { most = Infinity, until = Infinity } = {}) {
       continue;
     }
     if (name === 'p' && alone && !tables.length && !paragraphs.length) lines.push('');   // an empty paragraph, which keeps a gap
-    else if (name === 'p' && !alone) paragraphs.push({ words: '', listed: false });
+    else if (name === 'p' && !alone) paragraphs.push({ words: '', struck: '', raised: '', into: 'words', listed: false });
     else if (name === 'numPr' && paragraphs.length) paragraphs.at(-1).listed = true;
     else if (name === 'tbl' && !alone) tables.push({ cells: [], cell: [] });
     else if (name === 'r' && !alone) inRun++;
@@ -240,6 +288,16 @@ export function wordsOfXml(xml, { most = Infinity, until = Infinity } = {}) {
     else if (inRun && (name === 'tab' || name === 'ptab')) said('\t');
     else if (inRun && (name === 'br' || name === 'cr')) said('\n');
     else if (inRun && name === 'noBreakHyphen') said('-');
+    else if (inRun && name === 'vertAlign') { const set = valueOf(xml.slice(start, end), 'val'); up = set === 'superscript'; down = set === 'subscript'; }
+    else if (inRun && (name === 'strike' || name === 'dstrike')) struck ||= isOn(xml.slice(start, end));
+    else if (inRun && name === 'sym') said(TICKS[(valueOf(xml.slice(start, end), 'char') ?? '').toUpperCase()] ?? '');
+    else if (inRun && name === 'extent') { const tag = xml.slice(start, end); size = Number(valueOf(tag, 'cx')) * Number(valueOf(tag, 'cy')); }
+    else if (inRun && name === 'pic' && size >= PICTURED_LEAST) { size = 0; if (tables.length || paragraphs.length) { letGo(); put(PICTURE_HERE); } }
+    else if (name === 'oMath' && !alone) letGo();
+    else if (name === 'f' && paragraphs.length && /\d$/.test(sums.length ? sums.at(-1).words : paragraphs.at(-1).words)) put(' ');   // two and a half is 2 1/2, and no 21/2
+    else if (name === 'deg' && alone) { put('\u221a'); rooted = true; }
+    else if (name === 'e' && rooted && !alone) { sums.push({ name: 'root', words: '' }); rooted = false; }
+    else if (!alone && paragraphs.length && Object.hasOwn(SUMS, name) && name !== 'root') sums.push({ name, words: '' });
   }
   return lines.join('\n');
 }
@@ -253,7 +311,7 @@ const WORDY = /wordprocessingml\.(document|template)\.main\+xml|ms-word\.(docume
 /**
  * The words of a Word document (.docx), from its own bytes: null if the bytes are not a Word
  * document at all (not a zip, or the zip of a spreadsheet or of slides), or else its words,
- * which may be none (a document of pictures alone). Throws a DocxError for a Word document
+ * which may be none (a document of pictures alone), with what stands at the top and foot of its pages and its notes round them. Throws a DocxError for a Word document
  * that cannot be read: locked, broken, or unpacking to too much, or to more than can be read
  * in READ_MS. `most` is passed on to wordsOfXml.
  */
@@ -280,5 +338,22 @@ export function wordsOfDocx(bytes, { most = Infinity } = {}) {
   if (!override || !WORDY.test(override)) return null;   // a spreadsheet, slides, or something else in a zip
   const entry = entries.get(part);
   if (!entry) throw broken();
-  return wordsOfXml(textOf(unpacked(bytes, entry)), { most, until });
+  const words = wordsOfXml(textOf(unpacked(bytes, entry)), { most, until });
+  if (!/[\p{L}\p{N}]/u.test(words)) return words;
+  // a letter's own heading may say who it is from, and that it is the last notice; one that cannot be read is no reason to turn the letter away
+  const folder = part.slice(0, part.lastIndexOf('/') + 1);
+  const beside = (kind, called) => {
+    const said = new Set();
+    for (const [name, one] of entries) {
+      if (!name.startsWith(folder) || !kind.test(name.slice(folder.length))) continue;
+      try {
+        const lines = wordsOfXml(textOf(unpacked(bytes, one, LIST_MAX)), { most: BESIDE_MOST, until }).split('\n').map((line) => line.trim()).filter((line) => /[\p{L}\p{N}]/u.test(line));
+        if (lines.length) said.add(lines.join(' | '));
+      } catch (err) {
+        if (!(err instanceof DocxError)) throw err;
+      }
+    }
+    return said.size ? [`(${called}: ${[...said].join(' | ').slice(0, BESIDE_MOST)})`] : [];
+  };
+  return [...beside(/^header\d*\.xml$/, 'At the top of its pages'), words, ...beside(/^footer\d*\.xml$/, 'At the foot of its pages'), ...beside(/^(?:footnotes|endnotes)\.xml$/, 'Its notes')].join('\n');
 }
