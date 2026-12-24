@@ -3,7 +3,6 @@
 // the page a shared reel is watched on, the picture bank, what makes it an app on a phone, the front door where the service has one, and counting visits where the service says to. Without it the pages still read and link.
 import { startAloud } from './aloud.js';
 import { startApp } from './app.js';
-import { startBank } from './bank.js';
 import { startComfort } from './comfort.js';
 import { startCounting } from './count.js';
 import { startKept } from './kept.js';
@@ -59,7 +58,6 @@ wake(startSheet);   // before the players load their reels, so it hears when one
 wake(startKept);   // before the page a reel is watched on asks for its reel, so it hears when that is ready
 wake(startWatching);
 wake(startSignal);
-wake(startBank);
 for (const root of document.querySelectorAll('main .reel[data-reel]')) {
   const player = new ReelPlayer(root);
   if (root.closest('section.watch')) player.takePageKeys();   // an example's own page is that reel's, as a made reel's is

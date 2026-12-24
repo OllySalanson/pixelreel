@@ -565,12 +565,15 @@ export function startDoor() {
   news?.addEventListener('change', aim);
 
   let step = null;
+  const orLine = $('account-companies')?.querySelector('.join-or');
   const show = (state) => {
-    // which way in: any of them ('email'), an address to prove for the company they came from ('ask'), a number to type, or a
-    // link to use; none of them, where the browser refuses cookies ('refused'); or signed in ('in'), when the panel goes
+    // which way in: any of them ('email'), a company's alone where the day's emails have gone ('company'), an address to prove for the
+    // company they came from ('ask'), a number to type, or a link to use; none of them, where the browser refuses cookies ('refused');
+    // or signed in ('in'), when the panel goes
     step = state;
     addressSays.textContent = digitsSays.textContent = '';
-    for (const part of [$('account-companies'), $('account-joining')]) if (part) part.hidden = state !== 'email';
+    for (const part of [$('account-companies'), $('account-joining')]) if (part) part.hidden = !['email', 'company'].includes(state);
+    if (orLine) orLine.hidden = state === 'company';
     emailForm.hidden = !['email', 'ask'].includes(state);
     numberForm.hidden = state !== 'number';
     linkButton.hidden = state !== 'link';
@@ -672,6 +675,9 @@ export function startDoor() {
         token = await emailCheck.token({ fresh: true });
         sent = await post('/account/email', { ...given(), check: token });
       }
+      // no room for it today: the company's button is there to press, with nothing under it that cannot work
+      const instead = sent.answer.instead && $(`account-${sent.answer.instead}`);
+      if (instead) { says.textContent = sent.answer.error; show('company'); instead.focus(); return; }
       // sent a moment ago (sent: "Sent already. Wait a minute."): its number is asked for all the same
       if (!sent.ok && !sent.answer.sent) {
         addressSays.textContent = sent.answer.error || ROBOT_SAYS.check;

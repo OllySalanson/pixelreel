@@ -11,6 +11,7 @@ import { createBottle } from 'message-in-a-bottle';
 import { HANDOVER_PATH } from './handover.mjs';
 import { HEAR_MAX_BYTES, HearError } from './hear.mjs';
 import { asItIs } from './keep-awake.mjs';
+import { addressOf, daftFrom, sentenceOf } from '../site/js/daft-list.js';
 import { dayEnds, FULL_SAYS, HOUR_SAYS, languageFor, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 import { connectionOf, dayFullSays, Pause } from './limits.mjs';
 import { nearerHome } from '../site/js/nearer.js';
@@ -24,6 +25,7 @@ import { BusyError, isId, languageName, LOGO, RESTARTED_SAYS, VIDEO_SIZE } from 
 import { printOf, Saved } from './saved.mjs';
 import { addressMeant, addToClaudeLink, appManifest, checkedHtml, EMBED_POLICY, embedPage, reelPictureAlt, pagesAt, robotsTxt, sitemapXml, sitePage, sitePolicy, tillFile, TRY_KEPT, TRY_MORE, TRY_ONE, WATCH, watchPage } from './site.mjs';
 import { PRESS_PACK, pressPack } from './press.mjs';
+import { DAFT_FIRST, daftReel } from './daft.mjs';
 import { GROUP_NAME, readShelf, shelfFile } from './shelf.mjs';
 import { sendBytes, sendSqueezed, sendStatic, squeezed, squeezedNow, tagOf } from './static.mjs';
 import { nextQuestions } from './next.mjs';
@@ -441,6 +443,7 @@ async function letIn(req, res, context, { source, button, press }) {
   // where the visitor is, as their page says or as is guessed from their browser, for the reel to answer for (whenAndWhere
   // in writer.mjs): every kind of reel, one made again or following another too, is for whoever asks for it now
   source.where = whereOf(req.headers);
+  if (req.headers['x-reel-count'] === 'off') source.uncounted = true;   // placeHeaders, place.js
   // nobody chosen, it is read by a voice from nearer their home, where there is one, as the page says (voice.js)
   const chosen = Boolean(source.narrator);
   source.narrator ??= nearerHome(source.where.place, reels.narrators);
@@ -935,7 +938,7 @@ async function writeReel(context, id, source, tried, matched = 0, admitted = nul
         reels.unnote?.(id);   // what its page showed of the first writer's scenes is gone: the next starts again
       }
     });
-    if (written) door?.written(admitted, source.where);
+    if (written) door?.written(admitted, { ...source.where, counted: !source.uncounted });
     // one typed question that is nobody's own, by the rule and by Claude's word: its reel is kept for the next to ask it (saved.mjs)
     if (written && oneQuestion(source)) saved?.later(source.notes[0], id, { general: written.general === true && !dated, reach: written.reach ?? null, place: source.where?.place ?? null });
     else saved?.unlead?.(id);   // deleted while it was written: anybody who asks it now has it written for them (Saved.lead)
@@ -1007,11 +1010,11 @@ const BESIDE_SAYS = 'That reel could not be made. Make it again.';
 export const languageChoices = (languages = []) => (languages.length ? ['english', ...languages].map((language) =>
   `<label><input type="radio" name="language" value="${language}"${language === 'english' ? ' checked' : ''}><span lang="${LANG_CODES[language] ?? 'en'}">${escapeHtml(OWN_NAMES[language] ?? languageName(language))}</span></label>`).join('\n          ') : '');
 
-/** One of the site's own pages as HTML, for the service as it is set up. "watch/<reel>" is the page of one of the site's own reels. */
-const pageHtml = (name, { baseUrl, listed, writer, hearing, reels, counting, door }) => (name.startsWith('watch/')
+/** One of the site's own pages as HTML, for the service as it is set up, with any `values` and facts (`own`) of this one asking. "watch/<reel>" is the page of one of the site's own reels. */
+const pageHtml = (name, { baseUrl, listed, writer, hearing, reels, counting, door }, values = {}, own = {}) => (name.startsWith('watch/')
   ? watchPage(name.slice(6), baseUrl, { listed, here: Boolean(writer), counting, door: door?.page ?? null })
   // mic: whether the service hears, for the box on the home page in a browser that cannot (Brave, Firefox)
-  : sitePage(name, baseUrl, { listed, counting, door: door?.page ?? null, other: writer?.made?.other?.model ?? null, looks: Boolean(writer?.looksUp), narrators: reels.narrators ?? [], usual: reels.usual ?? 'peter', values: { here: writer ? 'on' : 'off', mic: hearing ? 'on' : 'off', languages: languageChoices(reels.languages ?? []) } }));
+  : sitePage(name, baseUrl, { listed, counting, door: door?.page ?? null, other: writer?.made?.other?.model ?? null, looks: Boolean(writer?.looksUp), narrators: reels.narrators ?? [], usual: reels.usual ?? 'peter', values: { here: writer ? 'on' : 'off', mic: hearing ? 'on' : 'off', languages: languageChoices(reels.languages ?? []), ...values }, ...own }));
 
 /**
  * One of the site's own pages, which loads only the site's own files. Each is put together
@@ -1020,14 +1023,16 @@ const pageHtml = (name, { baseUrl, listed, writer, hearing, reels, counting, doo
  * every time, as it does for the site's scripts and styles (service/static.mjs), so a page is
  * never one version and its scripts another.
  */
-function sendSitePage(req, res, status, name, context, extra = {}) {
-  const { fresh, pages, counting, door } = context;
-  let page = fresh ? null : pages.get(name);
+function sendSitePage(req, res, status, name, context, extra = {}, { cartoon = null } = {}) {
+  const { baseUrl, fresh, pages, counting, door } = context;
+  // a link to one of the picture bank's cartoons says it, and shows it, wherever it is sent (daft.mjs); there are millions, so none is kept
+  const own = cartoon ? { title: sentenceOf(cartoon), description: 'Somebody made this in the picture bank. Press any line to change it.', image: `${baseUrl}/bank/cartoon/${addressOf(cartoon)}.png`, imagealt: sentenceOf(cartoon) } : {};
+  let page = fresh || cartoon ? null : pages.get(name);
   if (!page) {
-    const html = pageHtml(name, context);
+    const html = pageHtml(name, context, cartoon ? { cartoon } : {}, own);
     page = squeezed(html);
     page.tag = tagOf(page.bytes);
-    if (!fresh) pages.set(name, page);
+    if (!fresh && !cartoon) pages.set(name, page);
   }
   const keep = status !== 200 ? 'no-store' : 'no-cache', only = name === 'owner' ? { 'cache-control': 'private, no-store' } : {};   // the owner's own, kept on no device
   // a signed-in visitor's cookie is renewed by the visit (Door.renewal), kept by nobody but their browser
@@ -1103,6 +1108,26 @@ function sendShelf(req, res, name, context) {
   const headers = { ...SAFE, ...UNLISTED, 'content-type': 'application/json; charset=utf-8', 'cache-control': fresh ? 'no-cache' : 'public, max-age=300', etag: answer.tag };
   if (req.headers['if-none-match'] === answer.tag) { res.writeHead(304, headers).end(); return; }
   sendSqueezed(req, res, 200, answer, headers);
+}
+
+/** How many cards of the picture bank's cartoons are drawn in a minute at most, and how many are kept: there are millions of cartoons, and each card is drawn on the service's one thread. */
+const DAFT_CARDS = { aMinute: 40, kept: 200 };
+
+/** The picture a message shows for a link to one of the picture bank's cartoons (/bank/cartoon/<who>.<does>.<what>.<where>.png), or the first cartoon's while too many are asked for, and the site's own where even that has not been drawn, or for one that is not on the lists. */
+async function sendDaftCard(req, res, daft, context) {
+  context.daft ??= { cards: new Map(), minute: 0, drawn: 0 };
+  context.shelf ??= { bank: readShelf(), answers: new Map() };
+  const { cards } = context.daft, minute = Math.floor(Date.now() / 60_000);
+  if (context.daft.minute !== minute) Object.assign(context.daft, { minute, drawn: 0 });
+  const said = daft ? addressOf(daft) : '';
+  if (said && !cards.has(said) && context.daft.drawn < DAFT_CARDS.aMinute) {
+    context.daft.drawn++;
+    try { cards.set(said, Buffer.from(await context.reels.picture(daftReel(daft, context.shelf.bank)))); } catch (err) { context.log(`the picture bank's cartoon ${said} could not be drawn: ${err.stack ?? err}`); }
+    if (cards.size > DAFT_CARDS.kept) cards.delete(cards.keys().next().value);   // the oldest
+  }
+  const png = cards.get(said);
+  if (!png) { res.writeHead(302, { ...SAFE, location: said && said !== addressOf(DAFT_FIRST) ? `/bank/cartoon/${addressOf(DAFT_FIRST)}.png` : '/site/art/share.png', 'cache-control': 'no-store' }).end(); return; }
+  sendBytes(req, res, png, { ...SAFE, 'content-type': 'image/png', 'cache-control': 'public, max-age=86400' });
 }
 
 /** Which commit this copy was made from: deployed.json, written into the folder by scripts/deploy.mjs, so a live check can see what is served (docs/deploy.md, "Deploying main"). */
@@ -1191,10 +1216,12 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
       if (path === '/add') { res.writeHead(302, { ...SAFE, ...UNLISTED, location: addToClaudeLink(context.baseUrl), 'cache-control': 'no-store' }).end(); return; }
       const reading = req.method === 'GET' || req.method === 'HEAD';
       const page = reading && pagesAt(context.door?.page ?? null)[path];
-      if (page) { sendSitePage(req, res, 200, page, context); return; }
+      if (page) { sendSitePage(req, res, 200, page, context, {}, { cartoon: page === 'bank' ? daftFrom(new URL(req.url, 'http://localhost').searchParams.get('cartoon')) : null }); return; }
       const shelf = /^\/bank\/([a-z0-9-]+)\.json$/.exec(path);
       if (reading && shelf && GROUP_NAME.test(shelf[1])) { sendShelf(req, res, shelf[1], context); return; }
       if (reading && path === PRESS_PACK) { sendPressPack(req, res, context); return; }
+      const cartoon = reading && /^\/bank\/cartoon\/([a-z0-9.-]{1,160})\.png$/.exec(path);
+      if (cartoon) { await sendDaftCard(req, res, daftFrom(cartoon[1]), context); return; }
       const watch = /^\/watch\/([a-z0-9-]+)(\/card\.png|\/play\.json|\/embed)?$/.exec(path);
       if (reading && watch && WATCH.includes(watch[1])) {
         if (watch[2] === '/card.png') await sendWatchCard(req, res, watch[1], context);

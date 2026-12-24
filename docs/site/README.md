@@ -8891,3 +8891,20 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | Half a phone's screen, and "Make another?" with letters half as large again: before, then now |
 | --- |
 | ![Two pairs of pictures from a phone. Before: half a screen with a sliver of picture over the words and four large keys, and ways to sign in cut off at the right edge. Now: a house fills the picture over two lines of words and one row of keys, and the ways to sign in are inside their box](log/v429-half-a-screen.jpg) |
+
+### Version 430
+
+- **The picture bank is somewhere to play.** It was a list, 600 screens long on a phone, that nobody would stay on. Now its first screen is a child's
+  flap book cut in four, "A penguin / eats / a double-decker bus / on Mars", and the player acts it out beside it. Any line pressed turns over. Mix it
+  all up turns all four: there are 7.8 million of them (`site/js/daft.js`, its lists `site/js/daft-list.js`).
+- **A cartoon can be sent.** Its address says what is in it, the picture its link shows is that cartoon, and it opens on it.
+- **Every picture is on a shelf**, one a group, slid along or opened out, so the page is about ten screens, not 600.
+- **What a search is called comes first.** "Cat" gave cows and catfish before a cat.
+- **The box to find a picture is at the very top**, and what it finds takes the place of the rest.
+- Tried beside it: a guessing game, a picture slowly coming clear, whose first screen looked broken to three of eight. Eight fresh readers, each
+  somebody different, were asked to find an otter, and which page they would stay on. The first time seven chose the flap book, but the box was under it
+  and they looked in the wrong place, so it was not put in. With the box at the top all eight chose it, and all eight went straight to the box.
+
+| The picture bank on a laptop and a phone: before, then now. |
+| --- |
+| ![Two pictures each of a laptop and a phone. Before: Picture bank over four rows of small buttons naming groups, then small animals in pale boxes. Now: a book of four flaps saying A penguin, eats, a double-decker bus, on Mars, beside a large picture of a penguin on Mars with a red bus in its beak, and under them Mix it all up in gold and Send to a friend.](log/v430-bank-play.jpg) |

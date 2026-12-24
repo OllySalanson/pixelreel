@@ -796,8 +796,22 @@ be left out. Anything else in the file is left alone, and nothing reads it but t
 
 ## On the website
 
-Anyone can look through the bank at `/bank` on the website (the Picture bank, at the foot of
-every page): every picture drawn so far, group by group under names a visitor reads ("Birds,
+Anyone can play with the bank and look through it at `/bank` on the website (the Picture bank,
+at the foot of every page). The box to find a picture is first, and what it finds takes the
+place of the rest of the page.
+
+Then the cartoon machine (`site/js/daft.js`): a sentence cut in four like a child's flap book
+("A penguin / eats / a double-decker bus / on Mars"), and the player acting it out. Any line
+pressed turns over. Who, what and where are on its lists (`site/js/daft-list.js`), each a
+picture of the bank's or the player's own; a test holds every one to be drawn, and every thing
+done to be one the player can show. To add one, add it there. A cartoon's address says what is
+in it (`/bank?cartoon=penguin.eats.double-decker-bus.mars`): the service writes that cartoon
+into the page before any script runs, and draws the card its link shows
+(`/bank/cartoon/<address>.png`, `service/daft.mjs`), only ever one on the lists. The pictures
+the lists can use come in one file, `/bank/cartoon.json`.
+
+Under it is every picture drawn so far, on shelves, one a group, slid along sideways or opened
+out, under names a visitor reads ("Birds,
 bugs and sea life" is `animals-air-water`: `GROUP_TITLES` in `service/shelf.mjs`, which a test
 holds to have every group), found by any word that finds it, and shown large with a press. It
 shows nothing a visitor need not see: no names still to draw, none given up on, nobody who
@@ -807,7 +821,7 @@ The bank is large, so the page is sent it in three goes (`site/js/bank.js`): `/b
 every group and every picture's name, at once; `/bank/words.json`, the words that find each
 picture besides its name, once a visitor goes to search; and `/bank/<group>.json`, a group's
 pictures, with what each is and its other words for the picture large, only as the page comes
-near that group. The first holds names only, about 13 letters a picture, and a test holds it
+near that shelf. The first holds names only, about 13 letters a picture, and a test holds it
 under 200,000: with the words too it passed 400,000 at 5,360 pictures (20 Dec 2026). No group
 may be called `names` or `words`. The service reads them from the bank's files once, as it
 starts serving them: a picture taken into the bank shows there once it is deployed.

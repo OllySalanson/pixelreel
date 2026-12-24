@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { createDecipheriv, createECDH, createHmac, randomBytes } from 'node:crypto';
 import { after, before, describe, it } from 'node:test';
-import { emailOf } from '../service/accounts.mjs';
+import { emailOf, MailBudget } from '../service/accounts.mjs';
 import { CHECK_TITLE, entryOf, isOurs, madeOf } from '../service/daybook.mjs';
 import { MemoryDb } from '../service/db.mjs';
 import { Door, doorSettings } from '../service/door.mjs';
@@ -58,6 +58,11 @@ describe('what the owner is told', () => {
     await settle();
     await owner.paid({ id: 'c' }, 'failed', {});
     await owner.paid({ id: 'c' }, 'stopped', {});
+    owner.post.kept({ id: 'c' }); owner.post.kept({ id: owner.id });
+    owner.closed('c', { state: 'on' }); owner.closed('c', { state: 'ends' }); owner.closed('c', null); owner.closed(owner.id, { state: 'on' });
+    await settle();
+    const { data: { plan_failed: failed, plan_stopped: stopped, plan_kept: kept } } = await db.get(`numbers/${new Date(owner.numbers.now()).toISOString().slice(0, 10)}`);
+    assert.deepEqual([failed, stopped, kept], [1, 2, 1], 'one who stopped, and one who closed their account while they paid');
     await owner.trouble('Pixel Reel: three quarters of the day\'s money is spent', '£3 of the day\'s £4 safety stop is spent.');
     assert.deepEqual(alerts, [
       ['A new account', 'That makes 3.'], ['A reel about cooking', '1 today.'], ['A reel about health', '2 today.'], ['A reel', '3 today.'], ['A payment: £1', '1 person pays now.'],
@@ -67,6 +72,19 @@ describe('what the owner is told', () => {
     // by email only what needs them, to begin with, but for the welcome and thanks that go to whoever they are for
     assert.deepEqual(emails.filter(({ to }) => to === OWNER).map(({ subject }) => subject), ['Three quarters of the day\'s money is spent']);
     assert.doesNotMatch(JSON.stringify(alerts), /jo@|Something|typed/);
+  });
+
+  it('is told as the day\'s emails run out, and by email too, though most emails have stopped', async () => {
+    const { owner, alerts, emails, db } = await owned();
+    const near = new MailBudget({ db, now: () => owner.numbers.now(), near: (many) => owner.mails(many) });
+    owner.post.budget = near;
+    for (let i = 0; i < 90; i++) await near.take('sign-in');
+    await settle(); await settle();
+    assert.deepEqual(alerts, [
+      ['60 of today\'s 100 emails have gone', 'Once they all have, new people can only join with Google, until tomorrow.'],
+      ['90 of today\'s 100 emails have gone', 'Soon new people can only join with Google, until tomorrow. If this comes often, it is time for the bigger email plan.']
+    ]);
+    assert.equal(emails.filter(({ to }) => to === OWNER).length, 2);
   });
 
   it('leaves out what is the site\'s own, and the owner\'s', async () => {
@@ -242,6 +260,21 @@ describe('the owner\'s page', () => {
     assert.deepEqual([then.sent.joined, then.links], [1, [{ name: 'a post', came: 0, joined: 1, paid: 0 }]]);
     await door.accounts.close(id);
     assert.deepEqual(Object.keys((await door.accounts.db.get(`accounts/${id}`)).data).sort(), ['closed', 'made', 'outs'], 'and it goes with the account');
+  });
+
+  it('counts a reel somebody makes with their account, by whether they pay, and not the owner\'s, nor one of somebody who is not to be counted', async () => {
+    const [jo, theirs] = await Promise.all(['jo@example.com', 'the.owner@example.org'].map(async (who) => (await door.accounts.signIn(emailOf(who), 'email')).id));
+    const post = door.post;
+    door.post = { used() {} };   // what is said by email is its own test's
+    try {
+      const made = async (account, period, more) => { door.written({ account, taken: period && { most: 9, period } }, more); await settle(); };
+      for (const given of [[jo, 'month'], [jo, 'month'], [jo, 'paid'], [theirs, 'month'], [null, 'month'], [jo, null]]) await made(...given);
+      const { each, weeks } = await owner.numbers.show();
+      assert.deepEqual([each, weeks.map(({ joined, after }) => [joined, after])], [{ free: { people: 1, reels: 2 }, payer: { people: 1, reels: 1 } }, [[1, ['later', 'later']]]]);
+      await made(jo, 'month', { counted: false });
+      const then = await owner.numbers.show();
+      assert.deepEqual([then.each, then.weeks], [each, []], 'nor is one who says no from then on, nor their account');
+    } finally { door.post = post; }
   });
 
   it('counts what kept somebody from a reel, and never the owner\'s own, nor an allowance used up', async () => {

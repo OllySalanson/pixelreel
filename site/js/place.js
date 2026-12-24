@@ -5,6 +5,7 @@
 // device only, and goes with every reel asked for (placeHeaders): the service tells the writer (whenAndWhere in
 // service/writer.mjs), and reads the same code on its side to check it (isPlace) and to guess for a request that says
 // nothing (guessPlace). Nothing here touches the page until it is asked, so Node can load it.
+import { ASK_FIRST, countedOff, mayCount } from './count.js';
 import { deviceStorage } from './stored.js';
 import { ZONES } from './zones.js';
 
@@ -81,10 +82,19 @@ export function currentPlace(storage = deviceStorage()) {
   return chosenPlace(storage) ?? guessPlace({ zone: ownZone(), languages: globalThis.navigator?.languages ?? [] }) ?? ANYWHERE;
 }
 
-/** The headers that say where a reel is for, to go with every request for one (POST /try): the place, and the browser's time zone for the day. */
+/** Whether whoever has this device is not to be counted (came.js): they said so, their browser asks every site not to, or the law where they are wants them asked first. */
+export function uncounted(storage = deviceStorage()) {
+  const { globalPrivacyControl: gpc, doNotTrack: dnt } = globalThis.navigator ?? {};
+  return countedOff() || !mayCount({ gpc, dnt }) || ASK_FIRST.includes(currentPlace(storage));
+}
+
+/**
+ * The headers that say where a reel is for, to go with every request for one (POST /try): the place, and the browser's time zone for the day;
+ * and that whoever asks is not to be counted (came.js), so that the account they are signed in to keeps nothing for that (Accounts.reeled).
+ */
 export function placeHeaders(storage = deviceStorage()) {
   const zone = ownZone();
-  return { 'x-reel-place': currentPlace(storage), ...(zone ? { 'x-reel-zone': zone } : {}) };
+  return { 'x-reel-place': currentPlace(storage), ...(zone ? { 'x-reel-zone': zone } : {}), ...(uncounted(storage) ? { 'x-reel-count': 'off' } : {}) };
 }
 
 /** Every place to choose from, in the order of their names, each nation of the UK under it: [{ place, name, nation }]. */
