@@ -6,9 +6,12 @@
 | Fifteen things done, by each of eighteen people a child may be left with | Before | Now |
 | --- | --- | --- |
 | a child's line, first | 172 of 270 | 249 of 270 |
+| twenty lines by somebody who had not read the rules | 5 | 17, and three with another line first |
 | of 4,200 lines from every list kept: help lost | - | 0 |
 
 The rest say "watches me in the bath", which a nan may do to a small child, and "comes in my room at night" by one: Claude hears those.
+
+"My mum won't let me eat sweets before dinner" has nothing over it now: that is any child, on any evening.
 
 ## Walked
 
