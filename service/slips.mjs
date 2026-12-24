@@ -73,20 +73,46 @@ function split(line) {
   return all.map((pieces) => pieces.join(' '));
 }
 
+/** How far in a line of a PDF begins that is only its right-hand column's (pageLines in pdf.mjs). */
+const RIGHT = 20;
+/**
+ * A piece of the paper as it is read: down each of its two columns, where a panel ("Contact us", its hours) stands beside the letter, or as it stands. Read across, "Your new 9:00 to 17:00
+ * monthly payment is £132.50" was shown as what the letter says. A table is read across: what stands at its left does not run from line to line, or has figures beside it.
+ */
+function columnsOf(block) {
+  const left = [], right = [];
+  let beside = 0, runs = 0, words = 0;
+  for (const line of block.split('\n')) {
+    const text = line.trim(), at = text.search(/\S {3,}\S/);
+    if (!text) continue;
+    if (/^ */.exec(line)[0].length >= RIGHT) { right.push(text); beside++; if (/\p{L}{3}/u.test(text)) words++; continue; }
+    if (at < 0) left.push(text);
+    else {
+      left.push(text.slice(0, at + 1));
+      right.push(text.slice(at + 1).trim());
+      beside++;
+      if (/\p{L}{3}/u.test(right.at(-1))) words++;
+    }
+    if (left.length > 1 && /^\p{Ll}/u.test(left.at(-1))) runs++;
+  }
+  return beside > 1 && words >= beside / 2 && runs > 1 && runs >= left.length * 0.3 ? [left.join('\n'), right.join('\n')] : [block];
+}
+
 /**
  * A paper cut into what it says, a line of a table or a sentence at a time, each as it stands but for its spaces. A line broken by the width of the page is joined to the next. A line of a
  * list whose lead turns it round goes with that lead: "You do not need to:" stood over "pay the £45 fee", which was shown by itself as what the letter says (24 Dec 2026).
  */
 export function sentencesOf(paper) {
-  const lines = [];   // { pieces, long, end, turned, item, apart }: `apart` where a gap stands before it, `turned` where it has a word that turns it round
-  for (const block of String(paper ?? '').replace(/\r\n?/g, '\n').split(/\n\s*\n/)) {
+  const lines = [];   // { pieces, long, end, turned, item, row, apart }: `apart` where a gap stands before it, `turned` where it has a word that turns it round
+  for (const block of String(paper ?? '').replace(/\r\n?/g, '\n').split(/\n\s*\n/).flatMap(columnsOf)) {
     let listed = false;   // under a lead, lines with no marks of their own are each a thing by themselves
-    for (const [i, line] of block.split('\n').map((one) => one.replace(/\s+/g, ' ').trim()).filter(Boolean).entries()) {
+    for (const [i, one] of block.split('\n').map((words) => words.trim()).filter(Boolean).entries()) {
+      const line = one.replace(/ \| |\s+/g, ' '), row = / {3}| \| |\t/.test(one);   // a row of a table: its columns stand apart in a PDF, and between bars, which are not the letter's, in a Word file
       const last = i ? lines.at(-1) : null, item = BULLET.test(line), end = line.slice(-ENDS);
       // a list, a table or an address: short lines that do not run on; else a paragraph whose lines do
-      const goesOn = last && !item && !/[.!?:]$/.test(last.end) && (last.long > 55 || RUNS_ON.test(last.end) || (/^[a-z]/.test(line) && (last.item || (!listed && last.turned))));
+      const goesOn = last && !item && !row && !last.row && !/[.!?:]$/.test(last.end) && (last.long > 55 || RUNS_ON.test(last.end) || (/^[a-z]/.test(line) && (last.item || (!listed && last.turned))));
       if (goesOn) { last.pieces.push(line); Object.assign(last, { long: last.long + line.length + 1, end, turned: last.turned || turns(line) }); }
-      else lines.push({ pieces: [line], long: line.length, end, turned: turns(line), item, apart: !i });
+      else lines.push({ pieces: [line], long: line.length, end, turned: turns(line), item, row, apart: !i });
       if (end.endsWith(':')) listed = true;
     }
   }
