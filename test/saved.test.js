@@ -484,7 +484,7 @@ describe('the things to try, kept ready', () => {
     assert.ok(await playful(ours), 'one of the site\'s own questions, pressed');
     assert.ok(await says(ours) > 0);
     // whatever anybody types, with no list of words to be caught by; the site's own question with words of theirs beside it too
-    const typed = ['how do trams work', 'somebody keeps coming into my room', 'nobody would miss me', `${TRY_ONE[1]} My dad says it is his fault.`];
+    const typed = ['how do trams work', 'somebody keeps coming into my room', 'he walks in and forgets who she is', `${TRY_ONE[1]} he does it to her`];
     for (const words of typed) {
       const theirs = await press(words);
       assert.ok(!await playful(theirs), `${words}, as it is written`);
@@ -496,7 +496,7 @@ describe('the things to try, kept ready', () => {
     }
     // nor a paper or a photograph, whatever was typed beside it, nor one of ours once somebody has changed a line of it
     const spoken = reels.status;
-    for (const more of [{ from: { what: 'picture' } }, { from: { what: 'writing' } }, { from: { what: 'page', sites: ['which.co.uk'] } }, { from: undefined }, { changed: 1 }]) {
+    for (const more of [{ from: { what: 'picture' } }, { from: { what: 'writing' } }, { from: { what: 'page', sites: ['which.co.uk'] } }, { from: undefined }, { changed: 1 }, { follows: ours.id }]) {
       reels.status = async (id) => ({ ...await spoken.call(reels, id), ...more });
       assert.ok(!await playful(ours), JSON.stringify(more));
       assert.equal(await says(ours), 0, JSON.stringify(more));

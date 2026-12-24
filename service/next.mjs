@@ -133,7 +133,11 @@ const IN_TURN = 4;
 const EACH = 6;
 
 const OFFERED = [...TRY_ONE, ...TRY_MORE];
-const LISTED = new Set([...OFFERED, ...TRY_KEPT].map((question) => wordsOf(question).join(' ')));
+/** `asked` as one question is told from another by every word of it: only its capitals, its spaces, its kind of apostrophe and the marks at its end are nothing. */
+const asWritten = (asked) => asked.toLowerCase().replaceAll('\u2019', "'").replace(/\s+/g, ' ').trim().replace(/[?!. ]{1,9}$/, '');
+const LISTED = new Set([...OFFERED, ...TRY_KEPT].map(asWritten));
+/** Longer than this is none of them, and is not looked at. */
+const LISTED_MOST = 200;
 const VOCABULARY = Object.entries(SUBJECTS).map(([name, { words, topics }]) => ({ name, topics, words: new Set(words.split(/\s+/).map(stem)) }));
 const SUBJECT_OF = new Map(Object.entries(SUBJECTS).flatMap(([name, { questions }]) => questions.map((question) => [question, name])));
 
@@ -157,8 +161,12 @@ function turned(list, turn) {
   return [...list.slice(by, few), ...list.slice(0, by), ...list.slice(few)];
 }
 
-/** Whether `asked` is one of the site's own questions, word for word. */
-export const isOurs = (asked) => LISTED.has(wordsOf(asked).join(' '));
+/**
+ * Whether `asked` is one of the site's own questions, word for word: every word, as a reel of one is played with (isPlayful in server.mjs) and is let
+ * past the words of loss. It went by the words that say what a question is about, which leave out he, she, who and is, so "he walks in and
+ * forgets who she is" was "Why do you walk in and forget why?" (24 Dec 2026).
+ */
+export const isOurs = (asked) => asked.length <= LISTED_MOST && LISTED.has(asWritten(asked));
 
 /**
  * Whether a light question, or a joke (backchat.mjs), is in place at the end of a reel: not after a careful paper's, nor one about loss,

@@ -298,14 +298,14 @@ async function nextFor({ reels, saved }, id, status, place) {
 }
 
 /**
- * Whether reel `id` may be played with: it was asked for with one of the site's own questions, word for word, and not a line of it has been
- * changed since. Only then does its page ask "Which one is you?", bring everybody back on for a bow, or have them answer back (watch.js). What
+ * Whether reel `id` may be played with: it was asked for with one of the site's own questions, word for word, not as more about another reel, and
+ * not a line of it has been changed since. Only then does its page ask "Which one is you?", bring everybody back on for a bow, or have them answer back (watch.js). What
  * somebody types, pastes or photographs may be the worst thing that ever happened to them, and no list of sad words knows them all: a frightened
  * child's own words had thirty-six cartoon faces under them, and a bow at the end (24 Dec 2026). So a reel is quiet, unless it is known to be light.
  * Its page says so to anybody with the link, and tells them nothing else of what was typed.
  */
 async function isPlayful({ reels }, id, status) {
-  return status.from?.what === 'question' && !status.changed && isOurs((await reels.notesOf(id)).join('\n'));
+  return status.from?.what === 'question' && !status.changed && !status.follows && isOurs((await reels.notesOf(id)).join('\n'));
 }
 
 /** What a reel in English is about, once it is written (it can be watched before its last line is recorded), for whoever chooses what goes at its end (next.mjs, backchat.mjs), with the reel itself; null for any other. */
