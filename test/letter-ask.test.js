@@ -37,10 +37,10 @@ async function onThePage({ calm = false } = {}) {
 }
 
 describe('the letter among the things to try, on a phone', () => {
-  it('is first of them, a question as they are, and says whose letter it is', () => {
+  it('is first of them, a question as they are, with an envelope, and no name on it', () => {
     const home = sitePage('home', 'https://reels.example', { values: { here: 'on' } });
     const [, between] = /<div class="mynotes-try" id="mynotes-try">[\s\S]*?Easier reading<\/span><\/button>\s*<\/div>([\s\S]*?)<ul class="mynotes-try-list"/.exec(home);
-    assert.match(between, /^\s*<button class="mynotes-try-one munch-ask" id="munch-ask" type="button"><svg class="px"[^>]*aria-hidden="true"[\s\S]*?<\/svg><span>Dracula got a letter\. What does it say\?<\/span><\/button>\s*$/);
+    assert.match(between, /^\s*<button class="mynotes-try-one munch-ask" id="munch-ask" type="button"><svg class="px"[^>]*aria-hidden="true"[\s\S]*?<\/svg><span>What does this letter want\?<\/span><\/button>\s*$/);
     assert.equal(home.split('id="munch-ask"').length, 2);
   });
 
