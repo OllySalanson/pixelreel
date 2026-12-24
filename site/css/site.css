@@ -2117,12 +2117,11 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .account-says { margin: 0; max-width: none; font-weight: 700; color: var(--box-mark); overflow-wrap: anywhere; }   /* their address is in it: a long one held the panel wider than a small phone, with Close off the edge */
 .account-says:empty { display: none; }
 .account-top:not(.account-ticket) { display: contents; }
-/* what they are signing in to buy, carried with them from the plans page, its pictures too: in words alone they were not sure they had pressed the right key */
+/* what they are signing in to buy, carried with them from the plans page: without it they were not sure they had pressed the right key */
 .account-ticket { display: grid; gap: 0.5rem; margin: calc(var(--u) * 2); padding: 0.8rem 0.85rem 0.9rem; color: var(--cream); background: var(--night); box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep); }
 .account-ticket > p { margin: 0; max-width: none; line-height: 1.35; color: inherit; }
 .account-ticket > p:first-child { font-weight: 800; font-size: 1.25rem; }
 .account-ticket > .account-says { font-weight: 400; font-size: 1.125rem; }
-.account-ticket > svg { display: block; width: min(100%, 278px); height: auto; image-rendering: pixelated; }
 .account:has(.account-ticket) .join-no-card { display: none; }
 .account .account-form .account-says { padding-inline-start: 0.75rem; box-shadow: inset var(--u) 0 0 var(--red); }   /* what is wrong, beside the box it is typed in */
 /* The account's own page (/you: youHtml, service/member.mjs): their plan on a band of night, the way to more on it where there is
@@ -2216,14 +2215,13 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .till-any { max-width: none; font-size: 1.5rem; line-height: 1.25; font-weight: 800; text-wrap: balance; }
 .till-more { display: grid; gap: 0.75rem; font-size: 1.125rem; }
 .till-more > p:empty { display: none; }
-/* The plans (/plans: plansHtml, service/member.mjs): one list, each line its own key, how many, what and the price. Beside it the wall, a small
-   picture for each reel, which is under it on a phone */
+/* The plans (/plans: plansHtml, service/member.mjs): one list, each line its own key, how many, what and the price. Beside the big words
+   where the reader's own letters leave room for both, else under them */
 #plans-pick { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem 2.5rem; align-items: start; margin-top: 1rem; }
 #plans-pick > .account-says:empty { display: none; }
 :root:not([data-account="in"]) #plans-pick:has(#plans-more[hidden]) > .account-says { order: 1; }   /* where nothing is sold: what they can have for nothing first, and then that */
 #plans-pick .account-buttons:has(> :not([hidden])) { margin-top: 1.25rem; }
 #plans-says { font-size: 1.125rem; }
-.plans-what { max-width: none; margin: 0; font-size: 1.25rem; line-height: 1.4; text-wrap: balance; }
 .plan { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr) auto; align-items: center; gap: 0 0.9rem; min-height: 6.25rem; padding: 0.75rem 0; }
 .plan b { font-size: 2.75rem; line-height: 1; font-weight: 800; letter-spacing: -0.03em; }
 .plan p { max-width: none; margin: 0; font-size: 1.25rem; line-height: 1.3; }
@@ -2233,6 +2231,7 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
 .plan .btn { min-width: 9.75rem; justify-content: center; text-align: center; }
 @container (width < 20rem) { .plan > p { grid-row: 2; grid-column: 1 / -1; margin-top: 0.35rem; } .plan > .btn { grid-column: 3; } }   /* a small phone, or big letters: the words under the number and the key */
 @container (width < 28rem) { :root[data-font="opendyslexic"] .plan > p { grid-row: 2; grid-column: 1 / -1; margin-top: 0.35rem; } :root[data-font="opendyslexic"] .plan > .btn { grid-column: 3; } }   /* its letters are wider */
+@container (width < 12rem) { :is(.plan, :root[data-font] .plan) > .btn { grid-row: 3; grid-column: 1 / -1; margin-top: 0.5rem; } }   /* a phone set to 200%: the key under both, as beside the number it stood off the page, which then slid sideways */
 /* An iPhone 6s, 7 or first SE stops at iOS 15, which cannot ask how wide a list is: there the same goes by the screen, which is the list and its two edges */
 @supports not (container-type: inline-size) {
   @media (max-width: 32.49rem) { #you-in-line { grid-template-columns: minmax(0, 1fr); } #you-in-line .you-ends { display: flex; flex-wrap: wrap; } }
@@ -2243,6 +2242,7 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
     .plan > p { grid-row: 2; grid-column: 1 / -1; margin-top: 0.35rem; }
     .plan > .btn { grid-column: 3; }
   }
+  @media (max-width: 14.49rem) { :is(.plan, :root[data-font] .plan) > .btn { grid-row: 3; grid-column: 1 / -1; margin-top: 0.5rem; } }
 }
 /* the free ones, first and on their own, as they are the way in, and nobody signed out saw them in the list; then the rest */
 .plans-free { margin: calc(var(--u) * 2); background: var(--night); color: var(--cream); box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 4) 0 0 rgba(20, 27, 45, 0.2);
@@ -2256,23 +2256,24 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
 .plans-more > [hidden] + p { display: none; }   /* nothing is sold */
 @container plans (width < 22rem) { .plans-free { grid-template-columns: minmax(0, 1fr); } .plans-free .btn { grid-area: auto; order: 1; margin-top: 0.6rem; } }   /* a small phone, or big letters: its key under it */
 @supports not (container-type: inline-size) { @media (max-width: 24.49rem) { .plans-free { grid-template-columns: minmax(0, 1fr); } .plans-free .btn { grid-area: auto; order: 1; margin-top: 0.6rem; } } }
-/* what a number buys, drawn: a small picture for each reel, twenty across, and ten on a phone, beside its words where there is room */
-.plan-films { grid-column: 1 / -1; margin-top: 0.6rem; }
-@container (width >= 22rem) { .plan > .plan-films { grid-column: 2 / -1; } }   /* under the words, and the number stands clear */
-.plan-films svg { display: block; max-width: 100%; height: auto; image-rendering: pixelated; }
-.plan-films .wall-10 { display: none; }
-.plans-facts { max-width: 60rem; font-size: 1.125rem; line-height: 1.5; }
-.plans-facts a { color: inherit; }
-/* The wall stands beside the list only where there is room for both in the reader's own letters, so it is a container that says so and not
-   the browser's width: at 1280, in OpenDyslexic at its biggest, the list was left so little that "reels" and "month" were cut in two */
-.plans-page > .wrap { container: plans / inline-size; }
-@container plans (width >= 69rem) {
-  .plan { grid-template-columns: 5.5rem 13.5rem minmax(0, 1fr) auto; }
-  .plan > .btn { grid-column: 4; }
-  .plan > .plan-films { grid-area: 1 / 3; margin-top: 0; }
-  .plans-free { grid-template-columns: 18.9rem minmax(0, 1fr) auto; }   /* its pictures begin where those of the list do */
-  .plans-free > .btn { grid-column: 3; }
-  .plans-free > .plan-films { grid-area: 1 / 2 / 3; margin-top: 0; }
+/* The big words and the list side by side: both ask for their room in the reader's own letters, so they part by themselves where there is
+   none, and never by the browser's width: at 1280, in OpenDyslexic at its biggest, the list was left so little that "reels" and "month" were cut in two */
+.plans-page > .wrap { container: plans / inline-size; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 3.5rem; }
+#plans-title { flex: 1 1 20rem; }
+#plans-pick { flex: 999 1 42rem; min-width: 0; }
+.till-pay { flex: 1 0 100%; min-width: 0; }
+@container plans (width >= 66rem) {
+  #plans-pick { margin-top: 0.5rem; }
+  .plan { grid-template-columns: 9.5rem minmax(0, 1fr) auto; min-height: 8rem; }
+  .plan b { font-size: 4.5rem; }
+  .plan p { font-size: 1.375rem; }
+  .plan strong { font-size: 2rem; }
+  .plan small { font-size: 1.125rem; }
+  .plan .btn { min-width: 11rem; }
+  .plans-free { padding: 1.25rem 1.25rem 1.25rem 1.5rem; }
+  .plans-free .btn { min-width: 11rem; }
+  .plans-free h2 { font-size: 2rem; }
+  .plans-more { margin-top: 2rem; }
 }
 .who-from { max-width: none; margin-top: 0.75rem; font-size: 1rem; }   /* the quiet way to who sells, in the terms */
 .who-from a { display: inline-block; padding-block: 0.4rem; color: var(--ink-soft); }
@@ -2289,7 +2290,7 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
   .you-list > li { gap: 0.25rem 0.6rem; padding: 0.65rem 0; }
   .you-list > .you-top { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }   /* much to say: its key under it */
   .you-top > .you-ends { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.35rem; }   /* two abreast where their words have the room */
-  .you-top > .you-ends .btn { flex: 1 1 auto; min-width: max-content; }
+  .you-top > .you-ends .btn { flex: 1 1 auto; min-width: fit-content; }   /* its words in one line, but never wider than the page: at 200% it slid sideways by 26 pixels */
   .you-list h2 { font-size: 1.25rem; }
   .you-reels { font-size: 1.0625rem; }
   .you-reels li + li { display: none; }
@@ -2297,16 +2298,12 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
   .you-ends .btn { min-width: 6.9rem; padding-inline: 0.6rem; }
   .you-card { padding: 0.75rem 1rem 0.9rem; gap: 0.4rem; }
   #plans-pick { gap: 0.75rem; margin-top: 0.5rem; }
-  .plans-what { font-size: 1.125rem; }
-  .plans-facts { margin-top: 0.75rem; }
   .plan { grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 0.5rem; min-height: 5rem; padding: 0.55rem 0; }
   .plan b { min-width: 3.7rem; font-size: 1.875rem; }   /* three figures are no wider than the column, so every line's words begin in one place */
   .plan p { font-size: 1.0625rem; }
   .plan strong { font-size: 1.25rem; }
   .plan small { font-size: 0.9375rem; }
   .plan .btn { min-width: 6.9rem; padding-inline: 0.4rem; }
-  .plan-films .wall-20 { display: none; }
-  .plan-films .wall-10 { display: block; }
   .till-pay { gap: 1rem; }
   .till-move { padding: 0; }
   .till-any { font-size: 1.3125rem; }   /* in one line, on most phones */
