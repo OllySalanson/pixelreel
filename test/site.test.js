@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { textArt } from '../scripts/site-art.mjs';
-import { addressMeant, addToClaudeLink, EXAMPLES, NARRATORS, narratorsHtml, notesHtml, pageFacts, postersHtml, VOICE_SOURCES, playerHtml, reelPictureAlt, robotsTxt, SITE_PAGES, siteModules, sitemapXml, sitePage, spriteSvg, stepsHtml, STOP_WORDS, TRY_KEPT, TRY_MORE, TRY_ONE, WATCH, watchPage } from '../service/site.mjs';
+import { addressMeant, addToClaudeLink, EXAMPLES, NARRATORS, narratorsHtml, notesHtml, pageFacts, postersHtml, VOICE_SOURCES, playerHtml, reelPictureAlt, robotsTxt, SITE_PAGES, siteModules, sitemapXml, sitePage, spriteSvg, stepsHtml, STOP_WORDS, TRY_KEPT, TRY_MORE, TRY_ONE, WATCH, watchPage, watchTitle } from '../service/site.mjs';
 import { byAccent, NARRATORS as VOICES, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
 import { keyOf, timeless } from '../service/saved.mjs';
 import { codeVersion, staticFile } from '../service/static.mjs';
@@ -81,6 +81,27 @@ describe('putting a page together', () => {
     const wide = css.split('@media (min-width: 40.01rem) {')[1];
     assert.match(wide, /\n {4}\.point \.px, \.facts \.px \{ position: relative; left: calc\(var\(--px-left, 0\) \* -3px\); top: calc\(var\(--px-foot, 0\) \* 3px\); \}\n/);
     assert.match(html.how, /<li class="point point-2">\s*<svg class="px" width="48" height="48" viewBox="0 0 16 16" data-px-left="2" data-px-foot="1" /);
+  });
+
+  it('says "cartoon" where a search and a shared link show it, in full, and its name', () => {
+    // a search on a laptop cuts a title short at about 600 pixels, in Arial at 20: how wide its letters are, in thousandths of that
+    const WIDE = { 191: "'", 222: 'ijl', 278: ' .,:!ftI', 333: '-r', 500: 'cksvxyzJ', 556: 'abdeghnopquL?0123456789', 611: 'FTZ', 667: 'ABEKPSVXY', 722: 'wCDHNRU', 778: 'GOQ', 833: 'mM', 944: 'W' };
+    const wide = (words) => [...words].reduce((sum, letter) => sum + Number(Object.keys(WIDE).find((many) => WIDE[many].includes(letter))), 0) * 20 / 1000;
+    const found = ['home', 'bank'].map((name) => html[name]).concat(WATCH.filter((name) => name !== 'pension-letter').map((name) => watchPage(name, 'https://reels.example')));
+    for (const page of found) {
+      const [title, shared, says] = [/<title>([^<]+)</, /<meta property="og:title" content="([^"]+)"/, /<meta name="description" content="([^"]+)"/].map((where) => where.exec(page)[1]);
+      assert.match(title, /\bcartoons?\b/);
+      assert.equal(title.match(/cartoon/g).length, 1, `${title}: said the once`);
+      assert.match(title, /Pixel Reel/);
+      assert.equal(shared, title);
+      assert.match(says, /\bcartoon\b/);
+      assert.ok(wide(title) <= 600, `${title}: ${wide(title)} wide`);
+    }
+    assert.equal(watchTitle('volcano'), 'How a volcano works: a short cartoon - Pixel Reel');
+    assert.equal(watchTitle('pixel-reel'), 'What is Pixel Reel? A short cartoon - Pixel Reel');
+    // and is not made light of where it is serious, though what is under it still says what it is
+    assert.equal(watchTitle('pension-letter'), 'Your pension letter, in plain words - Pixel Reel');
+    assert.match(watchPage('pension-letter', 'https://reels.example'), /<meta name="description" content="[^"]*\ba short cartoon\b/);
   });
 
   it('gives every page its own title and description, and the layout round it', () => {
@@ -668,7 +689,7 @@ describe('a page for each example reel', () => {
     assert.equal(reelPictureAlt('Why do cats purr?'), 'Why do cats purr? A pixel reel. Press Play.');
     for (const name of WATCH) {
       const page = watchPage(name, 'https://reels.example');
-      assert.ok(page.includes(`<title>${title(name)} - Pixel Reel</title>`), name);
+      assert.ok(page.includes(`<title>${watchTitle(name)}</title>`), name);
       assert.ok(page.includes(`<h1 class="sr-only" id="watch-title">${title(name)}</h1>`), name);
       assert.ok(page.includes(`<div class="reel big-shown" data-reel="${name}">`), `${name}: its player is on the page`);
       assert.ok(page.includes(`<link rel="canonical" href="https://reels.example/watch/${name}">`), name);

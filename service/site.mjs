@@ -1478,6 +1478,18 @@ const endsItself = (title) => /[.?!…]["'”’)]?$/.test(String(title).trim())
 /** What a picture of a reel is, said for anyone who cannot see it: "Tea: a pixel reel. Press Play.", or "Why do cats purr? A pixel reel. Press Play." */
 export const reelPictureAlt = (title) => (endsItself(title) ? `${title} A pixel reel. Press Play.` : `${title}: a pixel reel. Press Play.`);
 
+/** The public reels about something nobody wants made light of: a cartoon in its title made a pension letter look like a joke, or a scam (24 Dec 2026). What is said under it still says so. */
+const SERIOUS = ['pension-letter'];
+
+/**
+ * Public reel `name`'s title, where a search and a shared link show it: with what it is, as people search for a cartoon and not for a reel (24 Dec 2026).
+ * "How a volcano works: a short cartoon - Pixel Reel", or "What is Pixel Reel? A short cartoon - Pixel Reel". On its page it is only its name.
+ */
+export function watchTitle(name) {
+  const title = reelTitle(name);
+  return `${title}${SERIOUS.includes(name) ? '' : endsItself(title) ? ' A short cartoon' : ': a short cartoon'} - Pixel Reel`;
+}
+
 export function watchPage(name, baseUrl, { listed = false, here = false, counting = null, door = null } = {}) {
   const title = reelTitle(name), next = WATCH[(WATCH.indexOf(name) + 1) % WATCH.length];
   return sitePage('watch', baseUrl, {
@@ -1485,7 +1497,7 @@ export function watchPage(name, baseUrl, { listed = false, here = false, countin
     counting,
     door,
     path: `/watch/${name}`,
-    title: `${title} - Pixel Reel`,
+    title: watchTitle(name),
     description: `${endsItself(title) ? title : `${title}.`} A pixel reel: a short cartoon with a warm voice. Press Play, and our storyteller will read it to you.`,
     image: `${baseUrl}/watch/${name}/card.png`,
     imagealt: reelPictureAlt(title),

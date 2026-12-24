@@ -130,6 +130,11 @@ the search engines (`SEARCH_ROBOTS`) read reels and keeps every other robot from
 posts it (X, LinkedIn, Facebook and the rest: `PREVIEW_ROBOTS` in `service/site.mjs`) are let in
 by name, listed or not, as X shows a bare address for a page its robot may not read.
 
+**What a search and a shared link show** is a page's title and description, so they say what this is in the word people use for it: a cartoon. In a test of our own (24 Dec 2026)
+95 searches in 96 for the site, the day after, had that word in them, and no title did. A public reel's title says it by itself (`watchTitle` in `service/site.mjs`), but
+not where the reel is serious (`SERIOUS`): on a pension letter it read as a joke. A title is at most 600 pixels wide in Arial at 20, where a search on a laptop cuts it
+short, and says "cartoon" the once (`test/site.test.js`).
+
 ## On a phone's home screen
 
 Pixel Reel can be added to a phone's home screen, where it opens on a screen of its own like
