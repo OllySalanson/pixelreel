@@ -2,7 +2,7 @@
 // plays. Every number, when it is open and what ringing it costs was read on 24 December 2026 off the page beside it (`seen`), and
 // `npm run official` opens every one of those pages again. Never add one from memory: HOPELINE247, which many
 // pages still give, was in the hands of its charity's administrators that day.
-import { mayBeShut, shutSays, untilSays } from './open.js';
+import { HOLIDAYS, mayBeShut, shutSays, untilSays } from './open.js';
 import { ANYWHERE, countryOf } from './place.js';
 import { emergencyNumber } from './urgent.js';
 
@@ -27,6 +27,8 @@ export const HELPLINES = {
   youthNz: { who: 'Youthline', ring: '0800 376 633', when: ALWAYS, seen: 'https://youthline.co.nz/' },
   // anybody, about anything
   samaritans: { who: 'Samaritans', ring: '116 123', when: ALWAYS, seen: 'https://www.samaritans.org/how-we-can-help/contact-samaritan/' },
+  // since 9 November 2026, for the abuse its volunteers had from them: https://www.samaritans.org/samaritans-ireland/about/changes-to-the-samaritans-helpline-in-ireland/
+  samaritansIe: { who: 'Samaritans', ring: '116 123', when: 'free, day and night, but not from a hidden number. Whoever answers cannot see it', seen: 'https://www.samaritans.org/samaritans-ireland/' },
   lifelineUs: { who: '988 Lifeline', ring: '988', when: ALWAYS, seen: 'https://988lifeline.org/' },
   lifelineCa: { who: '988 helpline', ring: '988', when: 'day and night', seen: 'https://988.ca/' },
   lifelineAu: { who: 'Lifeline', ring: '13 11 14', when: 'day and night', seen: 'https://www.lifeline.org.au/' },
@@ -43,14 +45,17 @@ export const HELPLINES = {
   careCouncil: { who: 'Your council looks into it: how to tell them', find: 'https://www.gov.uk/report-abuse-of-older-person', seen: 'https://www.gov.uk/report-abuse-of-older-person' },
   // raped, or touched against their will
   rapeEw: { who: 'Rape and Sexual Abuse Support Line', ring: '0808 500 2222', when: ALWAYS, seen: 'https://rapecrisis.org.uk/get-help/want-to-talk/' },
-  rapeScotland: { who: 'Rape Crisis Scotland', ring: '08088 01 03 02', when: 'free, 5pm to midnight every day', seen: 'https://www.rapecrisisscotland.org.uk/help-helpline/', open: EVERY_DAY('17:00', '24:00') },
+  rapeScotland: { who: 'Rape Crisis Scotland', ring: '08088 01 03 02', when: 'free, 5pm to midnight every day', seen: 'https://www.rapecrisisscotland.org.uk/help-helpline/', open: EVERY_DAY('17:00', '24:00'),
+    days: { '2026-12-25': ['17:00', '23:00'], '2026-12-31': ['17:00', '23:00'] } },   // read at https://www.ercc.scot/festive-opening-hours-7/, its own Edinburgh centre's
   rapeIe: { who: 'Rape Crisis Helpline', ring: '1800 77 8888', when: ALWAYS, seen: 'https://www.drcc.ie/' },
   // made to work, or kept from leaving, by somebody who has their passport or their pay: on short hours until further notice, its page says
-  slavery: { who: 'Modern Slavery Helpline', ring: '08000 121 700', when: 'midday to 5pm every day', seen: 'https://www.modernslaveryhelpline.org/', open: EVERY_DAY('12:00', '17:00'), hours: 'midday to 5pm, Monday to Sunday' },
+  slavery: { who: 'Modern Slavery Helpline', ring: '08000 121 700', when: 'midday to 5pm every day', seen: 'https://www.modernslaveryhelpline.org/', open: EVERY_DAY('12:00', '17:00'), hours: 'midday to 5pm, Monday to Sunday', perhaps: EW },   // and of holidays it says nothing
   // a baby who died, before or after it was born
   sands: { who: 'Sands', for: 'if your baby has died', ring: '0808 164 3332', when: 'free, 10am to 3pm on weekdays', seen: 'https://www.sands.org.uk/support-you/how-we-offer-support/helpline', open: [[1, 5, '10:00', '15:00'], [2, 4, '18:00', '21:00']], off: EW,
     shut: [['2026-12-24T12:00', '2026-12-29T10:00'], ['2026-12-29T12:00', '2026-12-30T10:00'], ['2026-12-30T12:00', '2026-12-31T10:00'], ['2026-12-31T12:00', '2027-01-04T10:00']] },
   miscarriage: { who: 'Miscarriage UK', ring: '0303 003 6464', when: 'on weekdays, from 9am', seen: 'https://www.miscarriageuk.org/our-support-services/', open: [[1, 1, '09:00', '20:00'], [2, 2, '09:00', '16:00'], [3, 3, '09:00', '20:00'], [4, 4, '09:00', '16:00'], [5, 5, '09:00', '20:00']], off: EW, shut: [['2026-12-24T00:00', '2026-12-25T00:00']] },
+  lullaby: { who: 'The Lullaby Trust', for: 'if your baby or young child died suddenly', ring: '0808 802 6868', when: 'free, 10am to 2pm on weekdays, 6pm to 10pm at weekends', seen: 'https://www.lullabytrust.org.uk/bereavement-support/how-we-can-support-you/bereavement-support-helpline/', open: [[1, 5, '10:00', '14:00'], [6, 7, '18:00', '22:00']],
+    days: Object.fromEntries(HOLIDAYS[EW].map((day) => [day, ['18:00', '22:00']])), hours: 'Weekends and public holidays: 6:00pm to 10:00pm' },   // "open every day of the year"
   // somebody who has died
   cruse: { who: 'Cruse', for: 'about losing somebody', ring: '0808 808 1677', when: 'free, most weekdays', seen: 'https://www.cruse.org.uk/get-support/helpline/', open: [[1, 1, '09:30', '17:00'], [2, 2, '13:00', '20:00'], [3, 5, '09:30', '17:00']], off: EW,
     days: Object.fromEntries(['2026-12-24', '2026-12-25', '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01'].map((day) => [day, ['10:00', '14:00']])) },
@@ -75,7 +80,7 @@ const nearest = (by, place) => (place === ANYWHERE || !place ? null : by[place] 
 const CHILD = { GB: ['childline'], IE: ['childlineIe'], US: ['childhelpUs'], CA: ['kidsCa'], AU: ['kidsAu'], NZ: ['youthNz'] };
 /** The same, about anything but being hurt: Childhelp is for that alone, and 988 answers a child too. */
 const YOUNG = { ...CHILD, US: ['lifelineUs'] };
-const ANYBODY = { GB: ['samaritans'], IE: ['samaritans'], US: ['lifelineUs'], CA: ['lifelineCa'], AU: ['lifelineAu'], NZ: ['talkNz'] };
+const ANYBODY = { GB: ['samaritans'], IE: ['samaritansIe'], US: ['lifelineUs'], CA: ['lifelineCa'], AU: ['lifelineAu'], NZ: ['talkNz'] };
 const HOME = { GB: ['homeEngland'], 'GB-WLS': ['homeWales'], 'GB-SCT': ['homeScotland'], 'GB-NIR': ['homeNi'], IE: ['homeIe'], US: ['homeUs'] };
 
 /** Who to ring about each kind of trouble (KINDS in trouble.js), by place. Wherever only somebody who listens to anybody is known of, them. */
@@ -85,7 +90,7 @@ const RING = {
   cared: [{ GB: ['hourglass'], IE: ['homeIe'], US: ['homeUs'] }, CHILD, ANYBODY, { GB: ['careCouncil'], 'GB-NIR': [] }],   // a child in care says "my carer" too
   rape: [{ GB: ['rapeEw'], 'GB-SCT': ['rapeScotland', 'samaritans'], 'GB-NIR': ['homeNi'], IE: ['rapeIe'], US: ['lifelineUs'] }, CHILD],
   die: [ANYBODY, YOUNG],
-  baby: [{ GB: ['sands', 'miscarriage'] }, ANYBODY],
+  baby: [{ GB: ['sands', 'miscarriage', 'lullaby'] }, ANYBODY],
   died: [{ GB: ['cruse'], 'GB-SCT': [] }, ANYBODY, YOUNG],
   food: [{ GB: ['foodBank', 'trussell', 'shelter'], 'GB-WLS': ['foodBank', 'trussell', 'adviceWales'], 'GB-SCT': ['foodBank', 'adviceScotland'], 'GB-NIR': ['foodBank', 'adviceNi', 'housingNi'], US: ['food211'] }, ANYBODY],
   street: [{ GB: ['council', 'shelter'], 'GB-SCT': ['council', 'adviceScotland'], 'GB-WLS': ['council', 'adviceWales'], 'GB-NIR': ['council', 'housingNi'], US: ['food211'] }, ANYBODY],
