@@ -50,14 +50,14 @@ async function host({ idle = 40 } = {}) {
   ends.push(async () => { for (const copy of front.copies) copy.kill(); server.close(); server.closeAllConnections(); });
 
   /** Starts a copy, `file` with `env`, that has a processor until it `answers`, and has the traffic from then on. */
-  front.start = async (file, env, { answers = 'answering', args = [], release = front.copies.length + 1, traffic = true } = {}) => {
+  front.start = async (file, env, { answers = 'answering', args = [], release = front.copies.length + 1, traffic = true, always = false } = {}) => {
     const port = await freePort(), kept = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(PIXELREEL|ANTHROPIC|NODE_TEST)/.test(name)));
     const child = spawn(process.execPath, [...args, file], { cwd: new URL('..', import.meta.url), detached: true, env: { ...kept, ...env, COPY_PORT: String(port), PORT: String(port), COPY_URL: front.url, PIXELREEL_URL: front.url, K_REVISION: `copy-${String(release).padStart(5, '0')}-abc` } });
     const signal = (name) => { try { process.kill(-child.pid, name); } catch { /* gone */ } };   // its own children too, such as the voice
     const copy = {
       port, open: 0, stopped: false, over: false, said: [], stops: 0,
       goOn() { copy.stopped = false; signal('SIGCONT'); },
-      rest() { if (!copy.open && !copy.ending) copy.stopping = setTimeout(() => { copy.stopped = true; copy.stops++; signal('SIGSTOP'); copy.onStop?.(); }, idle); },
+      rest() { if (!copy.open && !copy.ending && !always) copy.stopping = setTimeout(() => { copy.stopped = true; copy.stops++; signal('SIGSTOP'); copy.onStop?.(); }, idle); },
       kill() { clearTimeout(copy.stopping); copy.ending = true; signal('SIGCONT'); signal('SIGKILL'); },
       /** As a release does once another copy has the traffic: it is told to stop when its last request is over, and given a processor for ten seconds. */
       replaced: async () => {
@@ -219,6 +219,14 @@ describe('a service whose processor stops between requests', { concurrency: true
     assert.ok(await until(async () => (await front.status(id)).video === 'ready', 10_000), `the reel is made: ${JSON.stringify(await front.status(id))}`);
     assert.equal(next.said.join('').split('reads').length - 1, 1, 'read aloud once');
     assert.ok(await next.heard('left: {"queued":0,"failed":0}'), 'with nothing cut short');
+  });
+
+  it('hands over to a copy that has the setting off, whose processor never stops, as where it is put back as it was', async () => {
+    const front = await host(), old = await front.copy({ WRITES: '20000', RENEW: '500', LONGEST: '3000', STOP_WRITING: '300' }), id = await front.ask();
+    await old.heard('writes');
+    await front.copy({ KEEP: '0', WAKES: '60000' }, { always: true });
+    assert.ok(await old.heard('keep awake: a newer copy has taken over', 3000), old.said.join(''));
+    assert.ok(await until(async () => (await front.status(id)).video === 'ready', 10_000), `the reel is made: ${JSON.stringify(await front.status(id))}`);
   });
 
   it('leaves what it is reading aloud to the copy that takes over, where that is not done in time', async () => {

@@ -36,7 +36,7 @@ const writer = async () => {
 };
 const limits = { tries: new RateLimit({ perHour: 50, perDay: 1000, tally, name: 'tries' }), reels: new RateLimit({ perHour: 50, perDay: 1000 }), videos: new RateLimit({ perHour: 50, perDay: 1000 }) };
 const handover = new Handover({ secret: 'the store\'s', url: env.COPY_URL });
-const server = createService({ reels, baseUrl: env.COPY_URL, log, limits, writer, keepAwake: keepAwake.on ? keepAwake : null, bottle: { key: 'link-secret', reader: 'reader-secret', notify: 'owner@example.org', mail: async (email) => { log(`emails: ${email.subject}`); return { id: 'm' }; }, quiet: ms('QUIET'), every: 200 }, handover });
+const server = createService({ reels, baseUrl: env.COPY_URL, log, limits, writer, keepAwake, bottle: { key: 'link-secret', reader: 'reader-secret', notify: 'owner@example.org', mail: async (email) => { log(`emails: ${email.subject}`); return { id: 'm' }; }, quiet: ms('QUIET'), every: 200 }, handover });
 during('the voice loading', after(ms('LOADS')).then(() => log('the voice is loaded')));
 server.listen(Number(env.COPY_PORT), '127.0.0.1', () => { log('answering'); keepAwake.start(); });
 during('what the copy before left', reels.wake(ms('WAKES'))).then((again) => log(`left: ${JSON.stringify(again)}`));

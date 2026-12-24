@@ -280,6 +280,7 @@ the next begun five seconds in, and the last one ends a second after the work do
 - **It stays until the host stops it**, answering whoever is still sent there, and hands on what they begin before they are
   answered. It went at once at first, and in a trial that day the host started another copy of the same release, twice, in which a
   reel was begun and not finished. A late copy like that knows by its release's number that another has its place, and hands on too.
+- **A copy with it off says so as well** to one with it on, so that no reel is lost where both are switched back together (below).
 - **Where the traffic is sent back to a copy** that has not been stopped yet, it finds that out as somebody next begins something, and
   makes reels itself again.
 - **One of its requests lost on the way** changes nothing: those before it are open still, and it asks again a second later, or as soon
