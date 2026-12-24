@@ -199,7 +199,7 @@ If any is flagged, stop and fix it in `service/mcp.mjs` first.
   >
   > Ask Claude for a pixel reel about anything: a letter or a bill, a document or a web page, how something works, or what a chat worked out. Claude writes the scenes, one idea at a time, each with a short caption, a picture and a line or two for the storyteller to say. The reel plays right in the chat within seconds, while the rest of the voice is recorded, and it has its own link to send to someone else.
   >
-  > Ask for a change ("make the last scene funnier") and only the changed lines are recorded again. Ask for a video to send on WhatsApp. Ask Claude, in the chat where it was made, to delete a reel and it is gone at once, with its recordings. Nobody else can delete it.
+  > Ask for a change ("make the last scene funnier") and only the changed lines are recorded again. Ask for a video to send on WhatsApp. Ask Claude, in the chat where it was made, to delete a reel: its link stops working at once, and the last spare copy goes 7 days later. Nobody else can delete it.
   >
   > There is no account and nothing to sign in to. A reel is kept until whoever made it deletes it. Anyone with a reel's link can watch it, so a reel of a letter leaves out names, addresses and account numbers unless asked.
   >

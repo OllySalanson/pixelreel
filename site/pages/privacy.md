@@ -11,7 +11,8 @@ Pixel Reel is run by one person in the UK{{whoruns}}. Write to
 ## What it keeps
 
 - **Your reel:** its words, pictures, voice recordings and video, the country it was made for,
-  and the words you asked with, or the start of them.
+  and the words you typed or pasted, or the start of them. Paste a letter, and that is its
+  first lines, with your name if it is there.
 - {{nobody}}
 - {{counted}}
 - **A short note about each reel,** to improve Pixel Reel and its pictures: the first few words
@@ -27,8 +28,10 @@ A photo, a file or a recording of you speaking is never kept. Nor is a page you 
 ## How long, and how to delete
 
 A reel is kept until whoever made it deletes it. Delete it under Your reels, on the device it
-{{deletehere}}, or ask Claude in the chat where it was made. It is gone at once, with its
-recordings and video. A copy kept to share stays.
+{{deletehere}}, or ask Claude in the chat where it was made. Its link
+stops working at once. We hold a spare copy for 7 days, in case we ever delete something by
+mistake. Then that goes too, with its recordings and video. A copy kept to share stays, and so
+does a video that somebody saved.
 
 If you change a line of your reel, the line as it was is kept with it, so you can put it
 back. It goes when the reel does.
@@ -45,7 +48,8 @@ privacy policy. If you give a link, Pixel Reel or Anthropic opens the page. That
 who you are.
 
 - **[Anthropic](https://www.anthropic.com/legal/privacy)** runs Claude, the AI that writes and
-  checks reels. It never trains an AI on what Pixel Reel sends it, and deletes it
+  checks reels. Its terms say it may not train an AI on what Pixel Reel sends it, and it
+  deletes that
   [within 30 days](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data),
   unless it breaks Anthropic's rules or the law says to keep it. Claude also says whether a question sounds like somebody in trouble, so that who
   to ring can come first. That is kept only with your reel. If you ask about something in the
