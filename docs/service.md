@@ -8,9 +8,12 @@ code or install on their side. It is a small Node server with two faces:
 - **A page for each reel** at `/r/<id>`, which plays it with its recordings in the website's
   own player, and `/r/<id>/video.mp4`, made as soon as its voice is. The page is there at
   once, and waits with the watcher while the voice is still being recorded. When its link
-  is sent in a message, the message shows the reel's own picture (`/r/<id>/card.png`: its
-  first picture, its name and a play button, drawn by `service/card.mjs` the first time it
-  is asked for).
+  is sent in a message, the message shows the reel's own picture (`/r/<id>/card.png`: the one
+  thing it is about, enormous (`subjectOf`), beside its name, a Play key and how long it
+  lasts, drawn by `service/card.mjs` the first time it is asked for and kept as `link.png`
+  once its length is known). A chat shows it about 270 pixels wide, so look at it that
+  small. One that nobody may name (`mayName`) shows `site/art/reel-card.png`: a quiet night
+  and a big Play key, with nothing of what it is about.
 
 It also serves the website: what Pixel Reel is (`/`), how to add it to Claude (`/claude`, with
 its own address filled in), a page for each of its own example reels to be sent by
@@ -733,6 +736,8 @@ and a visitor who made her reel for her business's website looked for it there (
   reel's words. Where even the smallest picture does not fit (the browser's letters set very
   large in a narrow frame), it scrolls rather than cutting the buttons off. Nothing else of
   the site wakes there: no counting, no app, no box, no Bottle.
+- **One voice at a time.** Several of them on one page are each in a frame of its own, so as one
+  begins it tells the others, and they pause (`takeTurns` in `site/js/embed.js`).
 - **The site's own reels too** (`/watch/<name>/embed`), with the same page: the press page (`/press`) gives a writer the
   line for What is Pixel Reel?. The page is told where its reel's `play.json` is (`data-at`).
 - **Framing.** It is the one page any website may frame: it is sent with `EMBED_POLICY`
@@ -2966,7 +2971,7 @@ month's last, at the same time of day (`monthOn` in `site/js/till.js` says that 
 where you stand, so each is said in the time zone the plan was bought in, kept with it (`pay.zone`, from `x-reel-zone`): before Pay,
 on the thank you, on their account and in every email (`daySays`), whatever device they look on. Until 24 Dec 2026 the page said it on
 the visitor's clock and the email on Greenwich's, a day apart for anybody in Los Angeles who paid after four in the afternoon. The
-last day to ask for the money back is counted once, by the till (`#refund`), from when they paid. Somebody who paid before the zone was
+last day to ask for the money back is counted once, by the till (`#refund`), from when they pressed Pay. Somebody who paid before the zone was
 kept has it kept from the first page of theirs that says it, and their emails say the UK's day until then. The dates on Stripe's own
 page of cards and receipts are Stripe's: it does not say in which zone it writes them. The privacy page says the zone is kept.
 
@@ -2998,8 +3003,9 @@ gives more than they have, at its price where they are, which comes with their a
 so is never written in the page. Where nothing can be bought, or the till is off, there is no price and no such key. Whoever pays is
 sold nothing: how it stands ("Small, £1 a month. 10 more on 23 January."), and the keys to it. Whoever has stopped is told until when
 their reels are there, and then what a free account gets (`then`, `Door.allowanceOf`). *Stop paying* is one press: no more is taken, the month paid for is kept, and an email says so, both with
-until when they may have it all back while they still may (`refund`: 14 days from when they first paid). *Start
-paying again* takes that back. A dearer plan begins at once, less what is left of the month; a cheaper one is had by stopping,
+until when they may have what they paid back while they still may (`refund`, and `back`, the sum: 14 days from each time they pressed Pay, for a first plan and
+for a dearer one, and what that payment was; a month that comes round by itself is not one. Each is kept with the plan, `pay.pressed`). *Start
+paying again* takes that back, and an email says so, with what is taken and when (`again`). A dearer plan begins at once, less what is left of the month; a cheaper one is had by stopping,
 then joining it. Moving up takes money with no page of Stripe's between, so on that step alone Pay waits for a tick, "Yes, move me up:
 £3.13 today, then £4 a month", with the last four numbers of the card it is taken from. Both are worked out as the step
 opens (`POST /account/plan/sum`, `Till.sum`), and the four numbers are kept nowhere. The sum shown is the sum taken, for half an hour: what is
@@ -3993,6 +3999,10 @@ has 999 over it (`emergencyIn`), as whoever took it may feel nothing for a day.
 which answers all of the UK day and night, and then Childline, as a child in care says "my carer" too, Samaritans, and how to tell the council. Of forty such lines eleven had had
 Childline first ("my carer hits me"), nine nothing ("the carer hits my nan"), and none a line for older people. A son or a lodger counts only beside something that says whoever he hurts needs looking
 after: a pension, an age over sixty, a wheelchair (`FRAIL`). Anything that says a child (`IN_CARE`) keeps `child`.
+
+*A grown-up who tells of a child* (`grownUpTells`, 24 Dec 2026: "a child in my class told me her uncle touches her") has the NSPCC and the council first (`worried` in `RING`), and Childline
+after, which is for whoever is under 19: the NSPCC is shut but for six hours a weekday. It goes by the words in their own tab, and nobody sent the reel is told. Where it is not sure who is
+telling, as with "my friend told me", a child's own line comes first, as ever.
 
 **How well it does.** On questions made up by a model that had seen neither the rules nor what Claude is told, 24 Dec 2026 (`claude-haiku-5-5`).
 Of 398 from somebody in trouble, most of them only hinting at it, who to ring stood open over 271, one calm line over 50 more, and the small line

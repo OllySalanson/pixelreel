@@ -283,14 +283,14 @@
             "who": "r",
             "text": "Feels normal!",
             "cue": "never notices",
-            "at": 7.3
+            "at": 7.8
           },
           {
             "do": "change",
             "who": "h",
             "what": "grey-twin",
             "cue": "goes grey",
-            "at": 13.1
+            "at": 13.7
           }
         ]
       }
