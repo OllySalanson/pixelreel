@@ -2039,33 +2039,55 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
    (/plans) and Your ending are such a card too */
 .section:is(.you, .plans-page) { padding-block: clamp(1.75rem, 4vw, 3.5rem) clamp(3rem, 6vw, 5rem); }
 .you-out { display: grid; gap: 1rem; justify-items: start; margin-top: 1rem; font-size: 1.25rem; }
-.you-band { --focus: #ffffff; --box-mark: var(--gold); display: flex; align-items: stretch; justify-content: space-between; gap: 1rem 2rem; margin: 1.25rem calc(var(--u) * 2) 0; padding-left: clamp(1.25rem, 3vw, 2rem); overflow: hidden; background: var(--night); color: var(--cream);
-  box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 4) 0 0 rgba(20, 27, 45, 0.2); }
-.you-band-words { display: grid; align-content: center; justify-items: start; gap: 0.4rem; min-width: 0; padding-block: clamp(1.1rem, 2.5vw, 1.75rem); }
-.you-band h2 { min-height: 1.25em; font-size: 1.875rem; line-height: 1.25; }   /* its line is there before its number is */
-.you-band p { max-width: none; font-size: 1.1875rem; text-wrap: balance; }
-.you-band p:empty { display: none; }
-.you-offer { display: grid; justify-items: start; gap: 1rem; }
-.you-band .account-buttons { gap: 0.25rem 0.5rem; margin: 0.6rem var(--u) 0; }
-.you-why { margin-top: 1rem; }
+/* What there is of theirs, and what each price gives: one list, a line for each, with its key at the end of it */
+:is(.plans, .you-list) { container-type: inline-size; margin: 0; padding: 0; border-top: var(--u) solid var(--line); list-style: none; }
+:is(.plans, .you-list) > li { border-bottom: 2px solid var(--ink-soft); }
+#you-cards { container: you / inline-size; }
+.you-list { margin-top: 1rem; }
+.you-list > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.25rem 1rem; padding: 0.85rem 0; }
+.you-list h2 { max-width: none; min-height: 1.2em; font-size: 1.375rem; line-height: 1.2; letter-spacing: -0.01em; overflow-wrap: anywhere; }   /* its line is there before its words are */
+.you-list p { max-width: none; margin: 0; font-size: 1.125rem; line-height: 1.4; color: var(--ink-soft); text-wrap: pretty; }
+.you-list p:empty { display: none; }
+.you-list p a { color: var(--ink); }
+.you-list .account-says { color: var(--ink); white-space: pre-line; }
+.you-list > .you-top h2 { font-size: clamp(1.7rem, 2.5vw + 0.75rem, 2.75rem); line-height: 1.1; }
+.you-ends { display: grid; gap: 0.25rem; }
+.you-ends .btn { min-width: 9.75rem; justify-content: center; text-align: center; }
+#you-emails { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.25rem 2rem; margin-left: calc(var(--u) * -1); }
+.you-reels { margin: 0; padding: 0; list-style: none; font-size: 1.125rem; line-height: 1.4; }
+.you-reels a { display: inline-block; padding-block: 0.25rem; color: inherit; }
+#you-unchecked, #mail-says { grid-column: 1 / -1; }
+.you-top svg { display: none; }
+@media (width >= 64rem) {
+  /* what is left, in the night with its Reelies: the rest goes two abreast under it (below), all on a laptop's first screen */
+  .you-list { border-top: 0; }
+  .you-list > .you-top { --focus: #ffffff; grid-template-columns: auto auto minmax(0, 1fr); gap: 0.25rem 2.5rem; margin: calc(var(--u) * 2) calc(var(--u) * 2) 1rem; padding: 0 0 0 1.75rem; overflow: hidden; background: var(--night); color: var(--cream); border-bottom: 0;
+    box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 4) 0 0 rgba(20, 27, 45, 0.2); }
+  .you-top > :not(svg) { padding-block: 1.1rem; }
+  .you-top > div > :is(p, .account-says) { color: inherit; }
+  .you-top svg { display: block; justify-self: end; align-self: end; width: 22.5rem; max-width: 100%; height: auto; }
+}
+.you-whys { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 0 var(--u); }
 :root:not([data-more]) .you-offer, :root:not([data-paid]) .you-pays { display: none; }
-.you-band svg { flex: none; align-self: end; width: 22.5rem; height: auto; }
-.you-cards { display: flex; flex-wrap: wrap; gap: 1.5rem; margin-top: 1.75rem; }
-.you-cards > .you-card { flex: 1 1 min(100% - 2 * var(--u), 19rem); }   /* the last alone fills its row */
+@container you (width >= 62rem) {
+  /* two columns of their own, not rows: what you have, then your settings, so that a line that grows moves only those under it */
+  .you-list { columns: 2; column-gap: 3rem; }
+  .you-list > li { break-inside: avoid; padding: 0.7rem 0; }
+  .you-list > .you-top { column-span: all; }
+  #you-mail-line { break-before: column; }
+  .you-list > li:not(.you-top) > .you-ends { grid-auto-flow: column; }
+  .you-reels a { padding-block: 0; }
+  .you-list > li:has(#you-keep:not([hidden])) { grid-template-columns: minmax(0, 1fr); justify-items: start; }   /* much to say: its keys under it */
+}
+@container (width < 20rem) { .you-list > li { grid-template-columns: minmax(0, 1fr); } .you-ends { justify-items: start; } }   /* a small phone, or big letters: the key under its words */
 .you-card { display: grid; align-content: start; justify-items: start; gap: 0.75rem; min-width: 0; margin: var(--u); padding: 1.1rem 1.25rem 1.25rem; background: var(--card);
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line); }
 .you-card h2 { font-size: 1.5rem; }
 .you-card p { font-size: 1.125rem; }
 .you-card .account-buttons { gap: 0.25rem 0.5rem; }
-.you-card .mynotes-more { margin: 0 var(--u); }
-:is(.you-card, .till-pay) .mynotes-more input:checked + .mynotes-more-box { background: var(--gold); box-shadow: inset 0 0 0 var(--u) var(--line); }
-:is(.you-card, .till-pay) .mynotes-more input:checked + .mynotes-more-box::after { background: #141b2d; }
-#you-emails, #you-unchecked { display: grid; justify-items: start; gap: 0.5rem; }
-.you-reels { display: grid; gap: 0.35rem; margin: 0; padding: 0; list-style: none; font-size: 1.125rem; min-width: 0; }
-.you-reels a { display: flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; color: inherit; }
-.you-reels .px { flex: none; width: 1.75rem; height: auto; }
-.you-who { overflow-wrap: anywhere; min-height: 3.3em; }   /* who it is comes a moment after the page does */
-.you-who span { display: block; color: var(--ink-soft); }
+:is(.you-list, .till-pay) .mynotes-more input:checked + .mynotes-more-box { background: var(--gold); box-shadow: inset 0 0 0 var(--u) var(--line); }
+:is(.you-list, .till-pay) .mynotes-more input:checked + .mynotes-more-box::after { background: #141b2d; }
+#you-unchecked { display: grid; justify-items: start; gap: 0.5rem; }
 :is(.you-card, .till-pay) .you-small { font-size: 1rem; color: var(--ink-soft); overflow-wrap: anywhere; }
 .own-end { width: min(100% - 2 * var(--u), 40rem); margin-top: 1.25rem; justify-items: stretch; }
 :is(.own-end, .till-pay) h2:focus { outline: none; }   /* only for a screen reader to begin at */
@@ -2093,8 +2115,7 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 #plans-pick .account-buttons:has(> :not([hidden])) { margin-top: 1.25rem; }
 #plans-says { font-size: 1.125rem; }
 .plans-what { max-width: none; margin: 0; font-size: 1.25rem; line-height: 1.4; text-wrap: balance; }
-.plans { container-type: inline-size; margin: 0; padding: 0; border-top: var(--u) solid var(--line); list-style: none; }
-.plan { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr) auto; align-items: center; gap: 0 0.9rem; min-height: 6.25rem; padding: 0.75rem 0; border-bottom: 2px solid var(--ink-soft); }
+.plan { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr) auto; align-items: center; gap: 0 0.9rem; min-height: 6.25rem; padding: 0.75rem 0; }
 .plan b { font-size: 2.75rem; line-height: 1; font-weight: 800; letter-spacing: -0.03em; }
 .plan p { max-width: none; margin: 0; font-size: 1.25rem; line-height: 1.3; }
 .plan strong { display: block; font-size: 1.5rem; line-height: 1.25; font-weight: 800; }
@@ -2125,13 +2146,14 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 }
 @media (width < 40rem) {
   .section:is(.you, .plans-page) { padding-top: 1rem; }
-  .you-band { margin-top: calc(0.75rem + var(--u) * 2); padding-inline: 1.1rem; }   /* its frame is outside it: clear of it, the title and the cards each have what two cards have between them */
-  .you-band h2 { font-size: 1.5rem; }
-  .you-band svg { display: none; }
-  .you-band-words, .you-offer { justify-items: stretch; }
-  .you-pays, .you-why .account-buttons { display: grid; }
-  .you-why { justify-self: stretch; }
-  .you-cards { gap: 0.75rem; margin-top: calc(0.75rem + var(--u) * 2); }
+  .you-list > li { gap: 0.25rem 0.6rem; padding: 0.65rem 0; }
+  .you-list > :is(.you-top, li:has(#till-keep:not([hidden]), #you-keep:not([hidden]))) { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }   /* much to say: its key under it */
+  .you-top > .you-ends .btn { width: calc(100% - var(--u) * 2); }
+  .you-list h2 { font-size: 1.25rem; }
+  .you-reels { font-size: 1.0625rem; }
+  .you-reels li + li { display: none; }
+  .you-list p { font-size: 1.0625rem; }
+  .you-ends .btn { min-width: 6.9rem; padding-inline: 0.6rem; }
   .you-card { padding: 0.75rem 1rem 0.9rem; gap: 0.4rem; }
   #plans-pick { gap: 0.75rem; margin-top: 0.5rem; }
   .plans-what { font-size: 1.125rem; }
@@ -2155,7 +2177,7 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 /* a laptop's screen, less the browser's bars, is short: less room above the words and between them, so that each plan's button is
    whole on the first screen */
 @media (max-height: 51rem) and (width >= 40rem) {
-  .plans-page.section { padding-top: 1.25rem; }
+  .section:is(.you, .plans-page) { padding-top: 1.25rem; }
 }
 /* Your ending, its step for a plan that gives one (ownend.js): how the reels will end, as the video draws it, under what is
    typed, so that the line being typed in stays where it is as the picture comes */
