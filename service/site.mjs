@@ -703,13 +703,13 @@ export function costSays(door) {
  */
 export function accountPanelHtml(door) {
   const offer = offerSays(door.free);
-  return `<dialog class="comfort account" id="account" aria-labelledby="account-title" aria-describedby="account-says"${offer ? ` data-offer="${escapeHtml(offer)}"` : ''}${door.till ? ' data-till' : ''}>
+  return `<dialog class="comfort account" id="account" aria-labelledby="account-title" aria-describedby="account-top"${offer ? ` data-offer="${escapeHtml(offer)}"` : ''}${door.till ? ' data-till' : ''}>
   <div class="comfort-in">
     <div class="comfort-head">
       <h2><span id="account-title" tabindex="-1">${PANEL_SAYS.out}</span></h2>
       <button class="btn btn-paper btn-small" type="button" id="account-close">Close</button>
     </div>
-    <p class="account-says" id="account-says" role="status"></p>
+    <div class="account-top" id="account-top"><p class="account-says" id="account-says" role="status"></p></div>
     <div class="account-ways" id="account-ways">${companiesHtml(door.ways)}
       <form class="account-form" id="account-email">
         <label for="account-address">Your email address</label>

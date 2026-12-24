@@ -39,5 +39,5 @@ export const askHtml = ({ ways = [], free = null }, { picture }) => `
 export const joiningHtml = () => `
       <div class="account-joining" id="account-joining">
         <label class="mynotes-more account-news"><input type="checkbox" id="account-news"><span class="mynotes-more-box" aria-hidden="true"></span><span>Email me about new things</span></label>
-        <p class="join-small">No password, and no card. We only ask for your email address. We never post for you. By joining you agree to our <a href="/terms">terms</a>. <a href="/privacy">What we keep</a>.</p>
+        <p class="join-small">No password<span class="join-no-card">, and no card</span>. We only ask for your email address. We never post for you. By joining you agree to our <a href="/terms">terms</a>. <a href="/privacy">What we keep</a>.</p>
       </div>`;

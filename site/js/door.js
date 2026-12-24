@@ -774,6 +774,7 @@ export function startDoor() {
   let step = null;
   const orLine = $('account-companies')?.querySelector('.join-or');
   const show = (state) => {
+    if (state !== 'email') ticket();
     // which way in: any of them ('email'), a company's alone where the day's emails have gone ('company'), an address to prove for the
     // company they came from ('ask'), a number to type, or a link to use; none of them, where the browser refuses cookies ('refused');
     // or signed in ('in'), when the panel goes
@@ -822,9 +823,16 @@ export function startDoor() {
       dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: now.signedIn, here: false } }));
     });
   });
-  const open = ({ state = 'email', said = state === 'email' ? offer : '', opener = null } = {}) => {
+  /** What they are signing in to buy, over the ways in: its name and price, and `films`, the pictures on its own line of the plans page. None, and it is as ever. */
+  const ticket = (to = null) => {
+    const top = says.parentElement;
+    top.classList.toggle('account-ticket', Boolean(to));
+    top.replaceChildren(...(to ? [Object.assign(document.createElement('p'), { textContent: to.name }), ...(to.films ? [to.films.cloneNode(true)] : [])] : []), says);
+  };
+  const open = ({ state = 'email', said = state === 'email' ? offer : '', opener = null, to = null } = {}) => {
     if (navigator.cookieEnabled === false || !deviceStorage()) { state = 'refused'; said = COOKIES_SAYS; }   // a Chrome that refuses them all can say they are on
     says.textContent = said;
+    ticket(state === 'email' ? to : null);
     back = opener;
     if (state === 'email') cameBy = null;
     aim();
@@ -1011,11 +1019,11 @@ export function startDoor() {
     },
     /**
      * Opens the account panel, saying `why` (what the box said: SIGN_UP_SAYS) and what a free account gives, or on the step
-     * of a sign-in under way in this tab; closed, the keyboard goes back to `from`, the button pressed. `said`, instead of both.
+     * of a sign-in under way in this tab; closed, the keyboard goes back to `from`, the button pressed. `said`, instead of both, and `to`, what they are signing in to buy (ticket).
      */
-    signUp(why = '', { from: opener = null, said = panelSays(why, offer) } = {}) {
+    signUp(why = '', { from: opener = null, said = panelSays(why, offer), to = null } = {}) {
       if (why) for (const one of document.querySelectorAll('.promise-start')) one.hidden = true;   // "No sign-up to start", under a box that asks for one
-      if (!resume(opener)) open({ said, opener });
+      if (!resume(opener)) open({ said, opener, to });
     },
     /** Opens the panel for somebody signed in to prove the address a company gave but has not checked (Door.#prove, service/door.mjs), or says why not. */
     async prove({ from: opener = null } = {}) {
