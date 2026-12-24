@@ -19,6 +19,7 @@ import { ICONS } from '../src/icons.js';
 import { INTRO } from '../src/reel.js';
 import { PALETTE } from '../src/palette.js';
 import { BANK_DIR } from './bank.mjs';
+import { chatHtml } from './chat.mjs';
 import { PLAINLY } from './openrouter.mjs';
 import { byAccent } from './reels.mjs';
 import { frontSideHtml, frontTitleHtml, justJoinedHtml, justPaidHtml } from './front.mjs';
@@ -1389,6 +1390,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
     ? { pressabout: `${costs.freeabout} Give it a letter, an article or a plan, on its website or by asking Claude, and ${reelIs}`, pressneed: 'A web browser. Or Claude, on any plan, the free one included.' }
     : { pressabout: `Pixel Reel is a free add-on for Claude. Ask Claude to explain something, such as a letter, an article or a plan, and ${reelIs}`, pressneed: 'Claude. Any plan, the free one included.' });
   if (name === 'how' || name === 'privacy') Object.assign(links, houseSays({ here: links.here === 'on', door: doorOn, narrators, usual, other, looks }));
+  if (name === 'claude') Object.assign(links, { chat: chatHtml(reelTitle, escapeHtml, spriteSvg(SPRITES.reelie.rows, { colours: SPRITES.reelie.colours, scale: 5 })), claudefree: doorOn ? 'Free on every Claude plan, and it does not use up your free reels here.' : 'Free, on every Claude plan.', noclaude: links.here === 'on' ? '<p class="add-none"><strong>Never used Claude?</strong> You do not need it. <a href="/#make">Make a reel right here</a>.</p>' : '' });
   // how long one takes: what the wait itself says (reels.js), here; in a chat, about what the reel runs for
   links.howlong = links.here === 'on' ? 'About half a minute.' : 'About as long as the reel itself. So, a minute or two.';
   const heading = /^# (.+)$/m.exec(body)?.[1];
