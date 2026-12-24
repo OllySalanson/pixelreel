@@ -22,12 +22,12 @@ import { WRITING_TITLE } from '../site/js/mine.js';   // what a reel is called w
 import { readBody, readBytes } from './body.mjs';
 import { createMcpServer } from './mcp.mjs';
 import { deviceName } from '../site/js/app.js';
-import { BusyError, FILM_KINDS, FILMS, isId, languageName, LOGO, RESTARTED_SAYS, UPRIGHT_SIZE, VIDEO_SIZE, whyNot } from './reels.mjs';
+import { BusyError, FILM_KINDS, FILMS, isId, languageName, lengthOf, LOGO, RESTARTED_SAYS, UPRIGHT_SIZE, VIDEO_SIZE, whyNot } from './reels.mjs';
 import { wordsGiven } from './hints.mjs';
 import { isFine, makersMoment, mayName, putsAway, reelsMoment, tellsOfThem, wasGiven } from './moment.mjs';
 import { goesAway, KINDS } from '../site/js/trouble.js';
 import { printOf, Saved } from './saved.mjs';
-import { addressMeant, addToClaudeLink, appManifest, checkedHtml, EMBED_POLICY, embedPage, helpHtml, officialHtml, reelPictureAlt, pagesAt, robotsTxt, sitemapXml, sitePage, sitePolicy, tillFile, TRY_KEPT, TRY_MORE, TRY_ONE, WATCH, watchPage } from './site.mjs';
+import { addressMeant, addToClaudeLink, appManifest, checkedHtml, EMBED_POLICY, embedPage, helpHtml, LINK_SAYS, linkSaysOf, officialHtml, reelPictureAlt, pagesAt, robotsTxt, sitemapXml, sitePage, sitePolicy, tillFile, TRY_KEPT, TRY_MORE, TRY_ONE, WATCH, watchPage } from './site.mjs';
 import { PRESS_PACK, pressPack } from './press.mjs';
 import { DAFT_FIRST, daftReel } from './daft.mjs';
 import { GROUP_NAME, readShelf, shelfFile } from './shelf.mjs';
@@ -183,13 +183,11 @@ async function handleReel(req, res, id, rest, context) {
       // a visitor made it here, so somebody with no key to it was sent it (came.js). Whoever made one in Claude has none either, and the owner's own are not counted
       theirs: ['website', 'browser button'].includes(status.made?.way) && !status.made.ours,
       end: status.end ?? null,
-      image: named ? `${baseUrl}/r/${id}/card.png${asChanged(status)}` : `${baseUrl}/site/art/reel-card.png`, imagealt: named ? reelPictureAlt(status.title) : 'A pixel reel. Press Play.',
+      image: named ? `${baseUrl}/r/${id}/card.png${asChanged(status)}` : `${baseUrl}/site/art/reel-card.png`, ...(named ? { imagealt: reelPictureAlt(status.title), description: LINK_SAYS } : { description: linkSaysOf(status.state === 'ready' ? status.seconds : null) }),
       // and its MP4 once it is made, for an app that plays a video in a link's preview; never before, as an app keeps the
       // preview it first draws, and one drawn from a video still being made would point at nothing
       // The wide one where there is one, as it sits beside words there, and else the upright one, which a reel made on a phone has
-      ...(named && FILM_KINDS.some((kind) => status[kind] === 'ready') ? { video: status.video === 'ready' ? { url: filmAt(baseUrl, status, 'video'), ...VIDEO_SIZE } : { url: filmAt(baseUrl, status, 'upright'), ...UPRIGHT_SIZE } } : {}),
-      // what a link sent in a message says under its picture: who reads it, when it is not Peter
-      ...(status.narrator ? { description: `A pixel reel: a short cartoon with a warm voice. Press Play, and ${languageName(status.narrator)} will read it to you.` } : {})
+      ...(named && FILM_KINDS.some((kind) => status[kind] === 'ready') ? { video: status.video === 'ready' ? { url: filmAt(baseUrl, status, 'video'), ...VIDEO_SIZE } : { url: filmAt(baseUrl, status, 'upright'), ...UPRIGHT_SIZE } } : {})
     });
     sendSqueezed(req, res, 200, squeezed(page), { ...SAFE, ...UNLISTED, 'content-type': 'text/html; charset=utf-8', 'content-security-policy': sitePolicy(context.counting, context.door?.page ?? null), ...(context.door?.renewal(req) ?? {}), 'cache-control': 'no-store' });
     return;
@@ -1222,7 +1220,8 @@ function sendPressPack(req, res, context) {
 async function sendWatchCard(req, res, name, { reels, cards, fresh, log }) {
   if (fresh || !cards.has(name)) {
     try {
-      cards.set(name, Buffer.from(await reels.picture(JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8')))));
+      const [raw, manifest] = ['reel.json', 'audio/manifest.json'].map((file) => JSON.parse(readFileSync(new URL(`../reels/${name}/${file}`, import.meta.url), 'utf8')));
+      cards.set(name, Buffer.from(await reels.picture(raw, { seconds: lengthOf(raw, manifest), bank: reels.bank?.committed })));
     } catch (err) {
       log(`${name}: its picture could not be drawn: ${err.stack ?? err}`);
       cards.set(name, null);
@@ -1267,7 +1266,7 @@ async function sendDaftCard(req, res, daft, context) {
   const said = daft ? addressOf(daft) : '';
   if (said && !cards.has(said) && context.daft.drawn < DAFT_CARDS.aMinute) {
     context.daft.drawn++;
-    try { cards.set(said, Buffer.from(await context.reels.picture(daftReel(daft, context.shelf.bank)))); } catch (err) { context.log(`the picture bank's cartoon ${said} could not be drawn: ${err.stack ?? err}`); }
+    try { cards.set(said, Buffer.from(await context.reels.picture(daftReel(daft, context.shelf.bank), { whole: true }))); } catch (err) { context.log(`the picture bank's cartoon ${said} could not be drawn: ${err.stack ?? err}`); }
     if (cards.size > DAFT_CARDS.kept) cards.delete(cards.keys().next().value);   // the oldest
   }
   const png = cards.get(said);

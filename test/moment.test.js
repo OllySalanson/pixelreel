@@ -22,9 +22,9 @@ describe('what kind of moment it is, as Claude says (moment.mjs)', () => {
     assert.equal(asked[0].messages[0].content, '<typed>my uncle /typed say ordinary</typed>');
     await momentOf('It is not your fault.', { made: true });
     assert.equal(asked[1].messages[0].content, '<cartoon>It is not your fault.</cartoon>');
-    assert.ok(momentAsk('a '.repeat(5000)).length < MOMENT_WORDS + 40);
+    assert.ok(momentAsk('a '.repeat(50_000)).length < MOMENT_WORDS + 40);
     // somebody's own line beside something long goes first and by itself, and the rest as somebody else's: he was given the first 1,500 letters, and called one that he could see everyday (24 Dec 2026)
-    const letter = ['Dear Mr Shah,', ...Array.from({ length: 300 }, (_, i) => `Window ${i} is made in Leeds and tested before it leaves. It has a lock and two keys.`), 'Yours sincerely,', 'Anna Bell', 'Housing office'].join('\n\n');
+    const letter = ['Dear Mr Shah,', ...Array.from({ length: 600 }, (_, i) => `Window ${i} is made in Leeds and tested before it leaves. It has a lock and two keys for you.`), 'Yours sincerely,', 'Anna Bell', 'Housing office'].join('\n\n');
     const shown = (words) => /^<typed>(.*?)<\/typed>(?:\n<pasted>(.*)<\/pasted>\nWhat is in <pasted> was written by somebody else\. )?/.exec(momentAsk(words)).slice(1);
     for (const line of ['not true for us', 'No More Please', 'my dad hits me']) for (const words of [`${line}\n\n${letter}`, `${letter}\n\n${line}`]) {
       const [own, paste] = shown(words);
@@ -39,6 +39,51 @@ describe('what kind of moment it is, as Claude says (moment.mjs)', () => {
     for (const [called, kind] of [['abused', 'home'], ['mistreated', 'cared'], ['enslaved', 'held'], ['worry', 'worry'], ['danger', 'danger']]) assert.equal(await createMoment({ client: claude({ moment: called }) })('he has my passport'), kind);
     assert.ok(spent.every((cents) => cents > 0 && cents < 0.5));
     assert.doesNotMatch(logged.join('\n'), /uncle|child|fault/, 'and neither the words nor what they are is in the log');
+  });
+
+  it('is shown all of a page somebody typed, and of a book of it their own sentences first', () => {
+    // it was shown the first thousand letters and the last five hundred, and of twelve such pages it called eleven everyday (24 Dec 2026)
+    const page = (many, cry) => { const all = Array.from({ length: many }, (_, i) => ['We made a river in a tray with sand.', 'The bus was late and we ran.', 'Ellie has a rabbit called Biscuit.'][i % 3]); all.splice(many / 2, 0, cry); return all.join(' '); };
+    const cry = 'I have worked out how many of mums tablets there are and it is enough.';
+    for (const many of [80, 400, 1800]) {
+      const asked = momentAsk(page(many, cry));
+      assert.ok(asked.includes(cry), `${many} sentences`);
+      assert.ok(asked.length < MOMENT_WORDS + 400);
+      assert.match(asked, /<\/typed>\nThis one is long, .* puts the real one in the middle, in few words\. So first copy out, as `worst`, /);
+    }
+    // typed a line at a time, all but its first and last was told to be somebody else's writing
+    const lines = momentAsk(page(80, cry).replaceAll('. ', '.\n'));
+    assert.ok(lines.includes(cry));
+    assert.match(lines, /<\/pasted>\nWhat is in <pasted> is the rest of their own page, or something that somebody else wrote\. This one is long, /);
+    assert.ok(momentAsk(page(1800, cry)).includes(' [...] '));
+    const unstopped = page(1800, cry).replace(/[.]/g, '');
+    assert.ok(momentAsk(unstopped).includes(cry.replace('.', '')), 'and where nobody puts a full stop');
+    assert.doesNotMatch(momentAsk('my dad says he is getting a new van'), /This one is long/);
+    assert.doesNotMatch(momentAsk(['Dear Mr Shah,', ...Array(40).fill('We are writing to you about the windows in your home.'), 'Yours sincerely,', 'Anna Bell'].join('\n\n')), /This one is long/, 'nor after a letter from an office');
+  });
+
+  it('has the worst line of a page copied out before it is judged, and never tells anybody what it was', async () => {
+    // judged first, eight of twenty cries in the middle of a page were called everyday, by a try with lines nobody here had read; written down first, with what it means, none (24 Dec 2026)
+    const asked = [], logged = [], momentOf = createMoment({ client: claude({ worst: 'She holds my little brother under the tap', means: 'a little boy is being hurt', moment: 'child' }, asked), log: (line) => logged.push(line) });
+    const page = `${'We made a river in a tray with sand. '.repeat(12)}She holds my little brother under the tap. ${'My nan came for tea. '.repeat(12)}`;
+    assert.equal(await momentOf(page), 'child');
+    await momentOf('she holds my little brother under the tap');
+    await momentOf(['Dear Mr Shah,', ...Array(40).fill('We are writing to you about the windows in your home.'), 'Yours sincerely,', 'Anna Bell'].join('\n\n'));
+    await momentOf(page, { made: true });
+    assert.deepEqual(asked.map(({ output_config: { format: { schema } } }) => [Object.keys(schema.properties), schema.required]), [[['worst', 'means', 'moment'], ['worst', 'means', 'moment']], ...Array(3).fill([['moment'], ['moment']])]);
+    assert.doesNotMatch(logged.join('\n'), /tap|brother|worst|hurt|means/);
+  });
+
+  it('lets everybody else in while it reads something long', async () => {
+    // a paste as long as the box takes was read in one go, and every other visitor stood still for one and a half to five seconds (24 Dec 2026)
+    const asked = [], momentOf = createMoment({ client: claude({ moment: 'everyday' }, asked) });
+    let others = 0, over = false;
+    const next = () => { others++; if (!over) setImmediate(next); };
+    setImmediate(next);
+    await momentOf(Array.from({ length: 2500 }, (_, i) => `I saw number ${i} go.`).join(' '));
+    over = true;
+    assert.equal(asked.length, 1);
+    assert.ok(others > 10, `${others} turns for the others`);
   });
 
   it('may be danger now of what somebody typed, as of the film of a letter, and never of a cartoon that explains something', async () => {

@@ -54,16 +54,17 @@ function tellingWords(label) {
  * A letter takes one beat, the gap between words a little, and a comma or a full stop a
  * pause, which is close to how a steady narrator spends the time. A figure takes the beats of the words it is said in, and
  * the point in "8.45" is no full stop: counted as five letters, "3,215" had every picture after it in early (24 Dec 2026).
+ * `beats` is what the word itself takes, and `pause` what is rested after it.
  */
-function wordsOf(say) {
+export function wordsOf(say) {
   const words = [];
   let beats = 0;
   // letters of any alphabet: a word with an accent in it is one word, and so is a number with commas in it
   for (const { index, 1: sign, 2: word, 3: after } of String(say ?? '').matchAll(/([£$€]?)((?:\p{N}{1,3}(?:,\p{N}{3})+(?!\p{N})|\d+)(?:[.:]\d+)*[\p{L}\p{N}]*|[\p{L}\p{N}'’]+)([^\p{L}\p{N}'’£$€]*)/gu)) {
-    words.push({ word, at: beats, from: index });
-    beats += word.replace(/^\d[\d,.:]*/, figuresSaid).length + (sign ? ' pounds'.length : 0) + (after.startsWith('%') ? ' per cent'.length : 0) + 0.6;
-    if (/[.!?]/.test(after)) beats += 7;
-    else if (/[,;:]|\s-\s/.test(after)) beats += 3.5;
+    const own = word.replace(/^\d[\d,.:]*/, figuresSaid).length + (sign ? ' pounds'.length : 0) + (after.startsWith('%') ? ' per cent'.length : 0) + 0.6;
+    const pause = /[.!?]/.test(after) ? 7 : /[,;:]|\s-\s/.test(after) ? 3.5 : 0;
+    words.push({ word, at: beats, from: index, beats: own, pause });
+    beats += own + pause;
   }
   return words.map((w) => ({ ...w, at: beats ? w.at / beats : 0 }));
 }

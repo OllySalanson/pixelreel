@@ -96,7 +96,7 @@ describe('what each email says', () => {
 
   it('says what was paid, when next, how to stop and how to have it back, and who to ask', () => {
     assert.match(all.paid.text, /£1 paid\.\n\nSmall: 10 new reels a month\.\n\nThe next £1 is on 20\u00a0February\./);
-    assert.match(all.paid.text, /Changed your mind\? Reply to this email by 3\u00a0February and you get it all back\./);
+    assert.match(all.paid.text, /Changed your mind\? Reply to this email by 3\u00a0February and you get your £1 back\./);
     assert.doesNotMatch(letters.paid({ plan: 'Small', taken: '£1', price: '£1', count: 10, next: JAN }).text, /Changed your mind/, 'the first time only');
     for (const name of ['paid', 'failed', 'stopped', 'ended']) assert.ok(all[name].text.includes('Sold by A Seller. Questions? help@example.org'), name);
     assert.deepEqual(['paid', 'failed', 'asks', 'stopped', 'ended'].map((name) => /You (pay|paid) for Pixel Reel by the month/.exec(all[name].text)[1]), ['pay', 'pay', 'pay', 'paid', 'paid'], 'never that they pay, under "You have stopped" (24 Dec 2026)');
@@ -108,8 +108,9 @@ describe('what each email says', () => {
     assert.match(asked.text, /Your bank wants to check it is you before we take £1 for Small\.\n\nSay yes, and you have 10 more to make\.\n/, 'and nobody is told to change a card that is right');
     assert.deepEqual([false, true].map((asks) => letters.failed({ plan: 'Small', price: '£1', left: 0, count: 10, card: '4242', asks }).text.split('\n\n')[1]), ['We could not take £1 for Small from your card ending 4242.', 'Your bank wants to check it is you before we take £1 for Small from your card ending 4242.']);
     assert.match(letters.failed({ plan: 'Small', price: '£1', left: 0, count: 10 }).text, /for Small\.\n\nChange it, and you have 10 more to make\.\n/, 'never that they can still make reels, with none left');
-    assert.match(letters.stopped({ until: JAN, refund: Date.parse('2027-02-03T10:00:00Z') }).text, /Want your money back\? Reply to this email by 3\u00a0February and you get it all\./, 'one who stops in the first days');
-    assert.doesNotMatch(all.stopped.text, /money back/);
+    assert.match(letters.stopped({ until: JAN, refund: Date.parse('2027-02-03T10:00:00Z'), back: '£1' }).text, /Want your £1 back\? Reply to this email by 3\u00a0February and you get it\./, 'one who stops in the first days');
+    assert.doesNotMatch(all.stopped.text, / back\?/);
+    assert.match(letters.stopped({ until: JAN, refund: Date.parse('2027-02-03T10:00:00Z') }).text, /Want your money back\?/, 'and one kept waiting since before the sum was said');
     assert.match(letters.stopped({ until: null }).text, /Nothing more will be taken\.\n\nYou have 2 free reels every month\.\n/);
   });
 

@@ -16,9 +16,9 @@
           {"id": "dad", "is": "man", "spot": "middle", "skin": "light", "hair": "brown", "wears": "everyday"}
         ],
         "moves": [
-          {"do": "say", "who": "girl", "text": "Why is it blue?", "cue": "sky blue", "at": 0.4},
-          {"do": "say", "who": "dad", "text": "Good question", "cue": "good question", "at": 1.9},
-          {"do": "glow", "on": "sun", "cue": "the sun", "at": 4.4}
+          {"do": "say", "who": "girl", "text": "Why is it blue?", "cue": "sky blue", "at": 0.7},
+          {"do": "say", "who": "dad", "text": "Good question", "cue": "good question", "at": 2.3},
+          {"do": "glow", "on": "sun", "cue": "the sun", "at": 4.6}
         ]
       }
     },
