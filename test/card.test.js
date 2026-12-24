@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { createBank } from '../service/bank.mjs';
-import { CARD, drawCard, lasting, phrases, setWords, subjectOf } from '../service/card.mjs';
+import { besideOf, CARD, drawCard, lasting, phrases, setWords, subjectOf } from '../service/card.mjs';
 import { drawingOf } from '../src/stage.js';
 
 const canvas = await import('@napi-rs/canvas').then(() => true, () => false);
@@ -60,6 +60,14 @@ describe('what a reel is about', () => {
   it('never guesses from one word where the reel has things of its own: jams of cars are no jar of jam', () => {
     const cars = about('Jams from nowhere', stage(['car']), stage(['car']));
     assert.deepEqual(cars.rows, drawingOf('car').rows);
+  });
+
+  it('has beside it the other thing its reel begins with: what is alive first, and nothing there is no word for, nor anybody', () => {
+    const wire = reel('electric-wire');
+    assert.deepEqual(besideOf(wire, subjectOf(wire, bank), bank).rows, wire.drawings?.snail?.rows ?? drawingOf('snail').rows, 'the snail, before the switch and the lamp');
+    const beside = (...things) => { const raw = { format: 'pixelreel/1', title: 'Why keys fit', scenes: [{ caption: 'A.', say: 'A.', picture: stage(['key', 'Key'], ...things) }] }; return besideOf(raw, subjectOf(raw, bank), bank); };
+    assert.equal(beside(['tree'], ['woman', 'You'], ['reelie']), null, 'a tree with no name, somebody, and Reelie');
+    assert.deepEqual(beside(['tree'], ['padlock', 'Lock'])?.rows, drawingOf('padlock')?.rows ?? undefined);
   });
 
   it('is nothing at all where somebody has died, or nobody is to be drawn', () => {

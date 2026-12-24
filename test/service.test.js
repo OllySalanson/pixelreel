@@ -2026,7 +2026,7 @@ describe('the service over HTTP', async () => {
       const { id } = await reels.create({ format: 'pixelreel/1', title: 'Owls', scenes: [{ title: 'Hoot', caption: 'Owls hoot at night.' }] }, { narrator: 'anna' });
       const html = await (await fetch(`${local}/r/${id}`)).text();
       for (const meta of ['name="description"', 'property="og:description"']) {
-        assert.ok(html.includes(`<meta ${meta} content="A short cartoon, read aloud. Nothing to pay, and nothing to sign up for.">`), `${meta}: what somebody sent it wants to know, and nobody they have never heard of`);
+        assert.ok(html.includes(`<meta ${meta} content="A short cartoon with voice and captions. Free, and nothing to sign up for.">`), `${meta}: what somebody sent it wants to know, and nobody they have never heard of`);
       }
       assert.doesNotMatch(html, /Peter will read it/);
     } finally { reels.narrators.pop(); }
@@ -2190,7 +2190,7 @@ describe('the service over HTTP', async () => {
     assert.doesNotMatch(waitingHtml, /og:video/, 'never before it is made: an app keeps the first preview it draws');
     assert.match(waitingHtml, /<meta property="og:type" content="website">/);
     // our storyteller, not Peter, a name nobody who is sent a reel has met (flow round, 15 Dec 2026)
-    assert.match(html, /<meta property="og:description" content="A short cartoon, read aloud\. Nothing to pay, and nothing to sign up for\.">/);
+    assert.match(html, /<meta property="og:description" content="A short cartoon with voice and captions\. Free, and nothing to sign up for\.">/);
     const card = await fetch(`${local}/r/${id}/card.png`);
     assert.equal(card.status, 200);
     assert.equal(card.headers.get('content-type'), 'image/png');

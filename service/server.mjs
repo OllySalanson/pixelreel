@@ -27,7 +27,7 @@ import { wordsGiven } from './hints.mjs';
 import { isFine, makersMoment, mayName, putsAway, reelsMoment, tellsOfThem, wasGiven } from './moment.mjs';
 import { goesAway, KINDS } from '../site/js/trouble.js';
 import { printOf, Saved } from './saved.mjs';
-import { addressMeant, addToClaudeLink, appManifest, checkedHtml, EMBED_POLICY, embedPage, helpHtml, LINK_SAYS, officialHtml, reelPictureAlt, pagesAt, robotsTxt, sitemapXml, sitePage, sitePolicy, tillFile, TRY_KEPT, TRY_MORE, TRY_ONE, WATCH, watchPage } from './site.mjs';
+import { addressMeant, addToClaudeLink, appManifest, checkedHtml, EMBED_POLICY, embedPage, helpHtml, LINK_SAYS, linkSaysOf, officialHtml, reelPictureAlt, pagesAt, robotsTxt, sitemapXml, sitePage, sitePolicy, tillFile, TRY_KEPT, TRY_MORE, TRY_ONE, WATCH, watchPage } from './site.mjs';
 import { PRESS_PACK, pressPack } from './press.mjs';
 import { DAFT_FIRST, daftReel } from './daft.mjs';
 import { GROUP_NAME, readShelf, shelfFile } from './shelf.mjs';
@@ -183,7 +183,7 @@ async function handleReel(req, res, id, rest, context) {
       // a visitor made it here, so somebody with no key to it was sent it (came.js). Whoever made one in Claude has none either, and the owner's own are not counted
       theirs: ['website', 'browser button'].includes(status.made?.way) && !status.made.ours,
       end: status.end ?? null,
-      image: named ? `${baseUrl}/r/${id}/card.png${asChanged(status)}` : `${baseUrl}/site/art/reel-card.png`, ...(named ? { imagealt: reelPictureAlt(status.title), description: LINK_SAYS } : {}),
+      image: named ? `${baseUrl}/r/${id}/card.png${asChanged(status)}` : `${baseUrl}/site/art/reel-card.png`, ...(named ? { imagealt: reelPictureAlt(status.title), description: LINK_SAYS } : { description: linkSaysOf(status.state === 'ready' ? status.seconds : null) }),
       // and its MP4 once it is made, for an app that plays a video in a link's preview; never before, as an app keeps the
       // preview it first draws, and one drawn from a video still being made would point at nothing
       // The wide one where there is one, as it sits beside words there, and else the upright one, which a reel made on a phone has

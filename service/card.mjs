@@ -22,6 +22,8 @@ export const CARD = { width: 1200, height: 630 };
 const COLOURS = { night: '#0b1220', dusk: '#13203a', gold: '#ffcc4d', lit: '#ffe08a', lip: '#c98a12', ink: '#141b2d', cream: '#fdf6e3' };
 const GROUND = 500, MARGIN = 64, ROOM = { top: 60, foot: 30, beside: 48 };   // where the ground begins, and what is left clear round the words
 const THING = { most: [560, 510, 460, 410], tall: 560, stands: 582 }, MOON = { r: 270, step: 15, lit: 0.13, full: 0.5 };
+const BESIDE = { tall: 190, wide: 230, clear: 14 };   // how big what stands beside it is at most, and how far from it: touching, a snail and a wire were one animal
+const FEET = 150;   // how far down a scene's picture somebody in it stands, their feet and all
 const LETTERS = { most: 128, good: 88, least: 40, step: 4, line: 1.06 };
 /** Words that are in a name and are never what it is about. */
 const PASSED = new Set(`a an and any are as at be because but by can cant come comes could did do does doesnt dont ever every for from get gets give go goes good had has have
@@ -75,12 +77,28 @@ export function subjectOf(raw, bank) {
   const known = (phrase) => { const built = builtInFor(phrase, bank); return built && !Object.hasOwn(PEOPLE, built) ? drawingOf(built) : bank.find(phrase); };
   const often = (phrase) => { const keys = new Set(keysOf(phrase)); return said.filter((word) => keys.has(word)).length >= SAID_LEAST; };
   const alone = named.filter((phrase) => !phrase.includes(' ')), together = named.filter((phrase) => phrase.includes(' '));
-  const found = (phrase, look) => { const it = look(phrase); return it?.th ? { ...drawingFor(it.th, drawings), i: it.i } : it?.rows ? { rows: it.rows, colours: it.colours ?? null, i: null } : null; };
+  const found = (phrase, look) => { const it = look(phrase); return it?.th ? { ...drawingFor(it.th, drawings), i: it.i, is: it.th.is } : it?.rows ? { rows: it.rows, colours: it.colours ?? null, i: null } : null; };
   for (const phrase of together) { const it = found(phrase, byName) ?? found(phrase, byLabel) ?? found(phrase, known); if (it?.rows) return it; }
   for (const look of [byName, byKind, byLabel, (phrase) => (!things.length && often(phrase) ? known(phrase) : null)]) for (const phrase of alone) { const it = found(phrase, look); if (it?.rows) return it; }
   const worth = ({ th, i }) => ({ big: 2, small: -1 }[th.size] ?? 0) - i * 0.8 - (Object.hasOwn(PEOPLE, th.is) ? 2.5 : 0) + (th.spot === 'middle' ? 0.5 : 0) - (th.up ? 0.5 : 0);
-  for (const { th, i } of [...things].sort((a, b) => worth(b) - worth(a))) { const it = drawingFor(th, drawings); if (it) return { ...it, i }; }
+  for (const { th, i } of [...things].sort((a, b) => worth(b) - worth(a))) { const it = drawingFor(th, drawings); if (it) return { ...it, i, is: th.is }; }
   return null;
+}
+
+/** Which of the bank's groups are alive. They are drawn facing left. */
+const ALIVE = new Set(['animals-land', 'animals-air-water']);
+
+/**
+ * What stands beside it, small, as { rows, colours, alive }: the other thing its first scene with any is about, so that the picture tells
+ * the reel's own joke: the snail by the wire, the egg by the pan, the fly by the zebra (chosen by eight made-up readers of eight over the
+ * big thing alone, 24 Dec 2026). Something alive before something that is not, and only what the reel has a word for, as every one of them
+ * asked what a tree was doing beside the sea. Never a person: somebody tiny beside a thing is another story. Null where there is nothing else.
+ */
+export function besideOf(raw, about, bank) {
+  const drawings = raw.drawings ?? {}, things = thingsOf(raw).filter(({ th }) => th.is !== about.is && th.is !== 'reelie' && !Object.hasOwn(PEOPLE, th.is));
+  const first = things.filter(({ i }) => i === things[0].i).map(({ th }) => ({ ...drawingFor(th, drawings), alive: ALIVE.has(bank.find(th.is.replace(/-/g, ' '))?.group), named: Boolean(th.label) }));
+  const same = about.rows.join();
+  return first.filter(({ rows, alive, named }) => rows && (alive || named) && rows.join() !== same).sort((a, b) => b.alive - a.alive)[0] ?? null;
 }
 
 /** `words` in the biggest letters in which they fit `room` across and `deep` down, never one word broken: { size, lines }. At the smallest, as many lines as fit, the last ending in three dots. `widthOf(text, size)` measures. */
@@ -150,9 +168,19 @@ export async function drawCard(raw, { seconds = null, bank = (banked ??= createB
   const face = (size) => `800 ${size}px Lexend`, widthOf = (text, size) => { g.font = face(size); return g.measureText(text).width; };
   const write = ({ size, lines }, x, top, colour) => { g.font = face(size); g.fillStyle = colour; lines.forEach((line, i) => g.fillText(line, x, Math.round(top + size * 0.86 + i * size * LETTERS.line))); };
 
-  const pictured = whole ? reel.scenes[0] : reel.scenes.find((_, i) => kind(i) === 'drawn');
+  if (whole) {   // the scene itself, everybody in it on their feet, and its words on the ground under them
+    const { canvas: still } = stillOf(createCanvas, reel.scenes[0], CARD.width / W);
+    const said = setWords(raw.title, CARD.width - 2 * MARGIN - 118, 140, widthOf, { most: 76 }), top = CARD.height - 170;
+    g.drawImage(still, 0, top - Math.round((FEET * CARD.width) / W));
+    g.fillStyle = COLOURS.ink;
+    g.fillRect(0, top, CARD.width, CARD.height - top);
+    write(said, MARGIN + 118, Math.round(top + (CARD.height - top - said.lines.length * said.size * LETTERS.line) / 2), COLOURS.cream);
+    drawKey(g, MARGIN + 6, top + 43, 84);
+    return canvas.encode('png');
+  }
+  const pictured = reel.scenes.find((_, i) => kind(i) === 'drawn');
   if (!about && pictured) {   // big pictures drawn for one reel: nothing in them stands alone, so the picture itself, its own words left out
-    const { canvas: still } = stillOf(createCanvas, pictured, CARD.width / W, !whole);
+    const { canvas: still } = stillOf(createCanvas, pictured, CARD.width / W, true);
     g.drawImage(still, 0, Math.round((CARD.height - still.height) / 2));
     // over the top of it, where a picture has its sky, and what is in it stands clear below
     const set = setWords(raw.title, CARD.width - 2 * MARGIN, 200, widthOf, { most: 104 });
@@ -201,6 +229,24 @@ export async function drawCard(raw, { seconds = null, bank = (banked ??= createB
     createKit(g).sprite(about.rows, 0, 0, cell, false, about.colours);
     g.restore();
     drawKey(g, MARGIN + 6, 512, 84);
+    const beside = besideOf(raw, about, bank);
+    if (beside) {
+      // on the ground between how long it lasts and the big one, as tall as the words over it leave room for
+      const across = Math.max(...beside.rows.map((row) => row.length)), down = beside.rows.length, from = MARGIN + 118 + 130, edge = left - BESIDE.clear, room = edge - from;
+      const lines = said.lines.map((line, i) => ({ right: MARGIN + widthOf(line, said.size), foot: ROOM.top + (i + 1) * said.size * LETTERS.line }));
+      const free = (w) => THING.stands - 26 - Math.max(ROOM.top, ...lines.filter(({ right }) => right > edge - w - 16).map(({ foot }) => foot));
+      let size = Math.floor(Math.min(BESIDE.tall / down, BESIDE.wide / across, room / across));
+      while (size > 3 && free(across * size) < down * size) size--;
+      if (size > 3) {
+        const w = across * size, x = edge - w, y = THING.stands + 16 - down * size;
+        g.fillStyle = mixed(under, COLOURS.ink, 0.35);
+        g.fillRect(Math.round(x + w * 0.08), THING.stands + 8, Math.round(w * 0.84), 16);
+        g.save();
+        g.translate(x, y);
+        createKit(g).sprite(beside.rows, 0, 0, size, beside.alive, beside.colours);
+        g.restore();
+      }
+    }
   } else {
     ground();
     said = wordsBeside(left);

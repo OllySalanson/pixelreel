@@ -1547,7 +1547,9 @@ function sheetStepsHtml(name) {
 const endsItself = (title) => /[.?!…]["'”’)]?$/.test(String(title).trim());
 
 /** What a message says under a link to a reel that has its own name and picture there: what it is, and what it asks of whoever was sent it. */
-export const LINK_SAYS = 'A short cartoon, read aloud. Nothing to pay, and nothing to sign up for.';
+export const LINK_SAYS = 'A short cartoon with voice and captions. Free, and nothing to sign up for.';
+/** The same for one that nobody may name (mayName): how long it takes, which its own picture says of any other. `seconds` is null until its voice is recorded. */
+export const linkSaysOf = (seconds) => `Press to watch${seconds ? `: ${seconds < 55 ? 'under a minute' : seconds < 90 ? 'about a minute' : `about ${Math.round(seconds / 60)} minutes`}` : ''}. Free, and nothing to sign up for.`;
 
 /** What a picture of a reel is, said for anyone who cannot see it: "Tea: a pixel reel. Press Play.", or "Why do cats purr? A pixel reel. Press Play." */
 export const reelPictureAlt = (title) => (endsItself(title) ? `${title} A pixel reel. Press Play.` : `${title}: a pixel reel. Press Play.`);
