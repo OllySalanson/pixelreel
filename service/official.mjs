@@ -310,7 +310,10 @@ export function helpOf(status, draft = null, at = Date.now()) {
   if (!entry && !topic) return null;
   const place = status.made?.place && status.made.place !== 'unknown' ? status.made.place : null;
   const own = entry?.page && Object.hasOwn(entry.page, place) ? entry.page[place] : ofPlace(entry?.page, place);
-  const page = own ?? ofPlace(GENERAL[entry ? (entry.care || entry.now ? 'health' : entry.of ?? topic) : topic], place);
+  // nobody asked one of the site's own things to try, so where the list knows it for nobody's trouble a whole subject's page is no answer to it: "Debt and
+  // money" stood under how supermarkets get you to buy more (24 Dec 2026). A body's does no harm there
+  const idle = !entry && status.example === true && topic !== 'health';
+  const page = own ?? (idle ? null : ofPlace(GENERAL[entry ? (entry.care || entry.now ? 'health' : entry.of ?? topic) : topic], place));
   // a copy from before copies said whether their facts stood was only ever kept where they did. Once whoever made it has changed
   // a line of it none of this holds: nobody has checked their words (Reels.change)
   const stands = status.example || status.facts === 'passed' || status.facts === 'mended' || (status.copy && !status.facts) || status.checked?.from?.length > 0;

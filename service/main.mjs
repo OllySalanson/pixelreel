@@ -89,7 +89,7 @@ const keepAwake = new KeepAwake({ url: baseUrl, on: process.env.PIXELREEL_KEEP_A
 if (keepAwake.on) log('it keeps itself awake while it has work, and lets the processor stop once it has none');
 // and what is heavy of it leaves one processor free, as such a host turns visitors away while they are all busy (one-free.mjs)
 const before = keepAwake.on ? oneFree() : [];
-if (before.length) log(`its videos, its own voice and its ears keep to these processors: ${before.at(-1)}`);
+if (before.length) log(`its videos, its own voice and its ears keep to one processor: ${before.at(-1)}`);
 const store = keepAwake.over('something being kept', process.env.PIXELREEL_S3_BUCKET ? S3Store.fromEnv(process.env) : new DiskStore(data));
 // Every cap's count is kept in the store, so a restart goes on where the last copy left off (tally.mjs): read while the rest
 // starts, and waited for (at most a few seconds) before the service answers.

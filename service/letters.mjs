@@ -29,7 +29,7 @@ const forWord = (html) => `<!--[if mso]>${html}<![endif]-->`;
  */
 export const EMAIL_PICTURES = {
   signin: 'A door at night, and its key.', welcome: 'Your seat at the pictures.', used: 'A film reel, all wound out.', news: 'A present in the light.', paid: 'A gold ticket on a red carpet.',
-  failed: 'A card that a card machine will not take.', stopped: 'A curtain, half drawn.', ended: 'A curtain that has come down.'
+  failed: 'A card that a card machine will not take.', asks: 'A bank, with a question.', stopped: 'A curtain, half drawn.', ended: 'A curtain that has come down.'
 };
 
 /**
@@ -103,10 +103,11 @@ export function createLetters({ baseUrl, free = null, seller = null, who = false
       lines: [`${plan}: ${reels(count)} a month.`, ...(next ? [`The next ${price} is on ${kept(dayOf(next, zone))}.`] : [])], button: { words: 'Make a reel', to: make },
       after: ['Stop any time, in one press, in your account.', ...(refund ? [`Changed your mind? Reply to this email by ${kept(dayOf(refund, zone))} and you get it all back.`] : [])], why: pays, who, tag: 'money'
     }),
-    /** A card that did not pay for the next month, whose payer has `left` of the last one's reels to make, and `count` once it pays. */
-    failed: ({ plan, price, left, count }) => letter(baseUrl, {
-      subject: 'Your card did not pay', before: 'Change it to keep your plan.', picture: 'failed', title: 'Your card did not pay.',
-      lines: [`We could not take ${price} for ${plan}.`, left ? `You can still make ${reels(left)}, for a few days.` : `Change it, and you have ${count} more to make.`], button: { words: 'Change card', to: account },
+    /** A card that did not pay for the next month, whose payer has `left` of the last one's reels to make, and `count` once it pays; or a bank that `asks` first whether it is them, when there is no card to change. */
+    failed: ({ plan, price, left, count, asks = false }) => letter(baseUrl, {
+      ...(asks ? { subject: 'Your bank wants to check it is you', before: 'Say yes to keep your plan.', picture: 'asks', title: 'Your bank wants to check it is you.' } : { subject: 'Your card did not pay', before: 'Change it to keep your plan.', picture: 'failed', title: 'Your card did not pay.' }),
+      lines: [asks ? `It has not let us take ${price} for ${plan} yet.` : `We could not take ${price} for ${plan}.`, left ? `You can still make ${reels(left)}, for a few days.` : `${asks ? 'Say yes' : 'Change it'}, and you have ${count} more to make.`],
+      button: { words: asks ? 'Go to the check' : 'Change card', to: account },
       after: ['If you do nothing, your plan ends and you go back to free.'], why: pays, who, tag: 'money'
     }),
     /** Stopped, by them: what they paid for is theirs `until` then, or, where it was over already (null), nothing is; and until when they may have it all back (`refund`), if they still may. */
