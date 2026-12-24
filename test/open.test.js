@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { helpAsked, helpFor, helpOf, LINES } from '../service/official.mjs';
 import { HOLIDAYS, mayBeShut, nextOpen, shutSays, untilSays } from '../site/js/open.js';
-import { HELPLINES } from '../site/js/trouble-lines.js';
+import { KINDS } from '../site/js/trouble.js';
+import { HELPLINES, troubleWords } from '../site/js/trouble-lines.js';
 
 const at = (time) => Date.parse(time);
 /** What the page of a reel about `words`, asked in `place` at `time`, says over its player. */
@@ -46,6 +47,46 @@ describe('when a helpline is open', () => {
     for (const [time, said] of [['2026-12-24T12:29:00Z', 'open until 12:30pm today'], ['2026-12-24T12:30:00Z', ''], ['2026-12-23T12:00:00Z', ''], ['2027-01-04T10:00:00Z', ''], ['2026-11-18T07:15:00Z', '']]) assert.equal(untilSays(debt, at(time)), said, time);
     assert.equal(untilSays(HELPLINES.samaritans, at('2026-12-24T12:00:00Z')), '', 'nor of one that never shuts');
     assert.equal(untilSays(HELPLINES.sands, at('2027-01-06T19:00:00Z')), '', 'nor in the second of a day\'s two spells');
+  });
+
+  it('is right over Christmas 2026, line by line, as each one\'s own page says', () => {
+    const { acas, ireland } = LINES, { rapeScotland, slavery, lullaby, adviceWales } = HELPLINES;
+    for (const [line, time, said] of [
+      // Acas: until 4pm on the 24th and the 31st, and 5pm on the 29th and the 30th; we said 6pm on them all
+      [acas, '2026-12-24T15:59:00Z', ''], [acas, '2026-12-24T16:00:00Z', 'Shut now. Opens 8am on Tuesday.'], [acas, '2026-12-29T17:00:00Z', 'Shut now. Opens 8am tomorrow.'], [acas, '2026-12-31T16:00:00Z', 'Shut now. Opens 8am on Monday.'], [acas, '2027-01-04T17:59:00Z', ''],
+      // Ireland's Citizens Information is shut on the 28th and the 29th, which are no bank holidays there
+      [ireland, '2026-12-24T17:00:00Z', 'Shut now. Opens 9am on Wednesday.'], [ireland, '2026-12-28T11:00:00Z', 'Shut now. Opens 9am on Wednesday.'], [ireland, '2026-12-29T11:00:00Z', 'Shut now. Opens 9am tomorrow.'], [ireland, '2026-12-30T16:59:00Z', ''], [ireland, '2026-12-31T17:00:00Z', 'Shut now. Opens 9am on Monday.'],
+      // Rape Crisis Scotland stops an hour early on two nights
+      [rapeScotland, '2026-12-25T22:59:00Z', ''], [rapeScotland, '2026-12-25T23:00:00Z', 'Shut now. Opens 5pm tomorrow.'], [rapeScotland, '2026-12-26T23:59:00Z', ''], [rapeScotland, '2026-12-31T23:00:00Z', 'Shut now. Opens 5pm tomorrow.'],
+      // the Lullaby Trust is open every day of the year, on a public holiday as at a weekend
+      [lullaby, '2026-12-24T11:00:00Z', ''], [lullaby, '2026-12-25T11:00:00Z', 'Shut now. Opens 6pm today.'], [lullaby, '2026-12-25T19:00:00Z', ''], [lullaby, '2026-12-26T19:00:00Z', ''], [lullaby, '2026-12-28T19:00:00Z', ''], [lullaby, '2026-12-29T11:00:00Z', '']
+    ]) assert.equal(shutSays(line, at(time)), said, `${line.who ?? line.says} ${time}`);
+    // whose page says "every day" and nothing of Christmas: nobody is told it is open, or that it is not
+    for (const [time, unknown] of [['2026-12-24T13:00:00Z', false], ['2026-12-25T13:00:00Z', true], ['2026-12-26T13:00:00Z', true], ['2026-12-27T13:00:00Z', false]]) assert.equal(mayBeShut(slavery, at(time)), unknown, time);
+    assert.match(shutSays(adviceWales, at('2026-12-26T10:00:00Z')), /^Shut now/, 'Boxing Day is one on a Saturday too, though the bank holiday for it is the Monday');
+    assert.match(shutSays(LINES.debt, at('2027-12-25T11:00:00Z')), /^Shut now/, 'and so is Christmas Day');
+  });
+
+  it('goes back to its usual hours by itself, by date, once Christmas is over', () => {
+    for (const line of [...Object.values(LINES), ...Object.values(HELPLINES)].filter(({ open }) => open)) {
+      const plain = { ...line, days: {}, shut: [] }, whose = line.off ?? line.perhaps;
+      for (let day = 0; day < 60; day++) for (const hour of [3, 8, 11, 16, 17, 19, 23]) {
+        const now = at('2027-01-04T00:30:00Z') + (day * 24 + hour) * 3600_000;
+        assert.deepEqual([nextOpen(line, now), untilSays(line, now), mayBeShut(line, now)], [nextOpen(plain, now), '', whose && line.perhaps ? mayBeShut(plain, now) : false], `${line.who ?? line.says} ${new Date(now).toISOString()}`);
+      }
+    }
+    assert.equal(shutSays(LINES.acas, at('2027-01-05T17:59:00Z')), '', 'Acas until 6pm again');
+    assert.equal(shutSays(LINES.ireland, at('2027-01-05T19:59:00Z')), '', 'Citizens Information until 8pm');
+    assert.equal(shutSays(HELPLINES.rapeScotland, at('2027-01-05T23:59:00Z')), '', 'and Rape Crisis Scotland until midnight');
+  });
+
+  it('has somebody who answers, and first, for every trouble at any hour of Christmas', () => {
+    for (const kind of KINDS) for (const place of ['GB', 'GB-ENG', 'GB-WLS', 'GB-SCT', 'GB-NIR', 'IE']) for (const day of ['2026-12-25', '2026-12-26', '2026-12-28', '2027-01-01']) for (const time of ['03:00', '11:00', '15:00', '19:00', '23:30']) {
+      const { lines } = troubleWords(kind, place, at(`${day}T${time}:00Z`)), when = `${kind} ${place} ${day} ${time}`;
+      assert.ok(lines.some(({ ring, shut }) => ring && !shut), when);
+      assert.ok(!lines[0].shut, `${when}: first`);
+    }
+    assert.deepEqual(troubleWords('baby', 'GB-ENG', at('2026-12-25T19:00:00Z')).lines.map(({ who }) => who), ['The Lullaby Trust', 'Samaritans', 'Sands', 'Miscarriage UK'], 'for a baby who has died too, that evening');
   });
 
   it('goes by the clock on the wall in summer, and by bank holidays', () => {

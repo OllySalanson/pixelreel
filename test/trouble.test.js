@@ -90,7 +90,9 @@ describe('a school\'s letter as long as real ones are, that promises nobody will
       `Dear Parent or Carer,\n\nThank you for your continued support this term. On Thursday 14 May Year 5 will visit Home Farm as part of their learning about farming. We will see the lambs and the milking shed.\n\nThe coach leaves at 9.15am and returns by 3.30pm. Children should wear uniform and bring a packed lunch, a waterproof coat and sensible shoes.\n\nThe cost is £12. P\n\nPlease return the slip by Friday.\n\nYours sincerely,\nMrs J Hill\nHeadteacher`,
       `Dear families,\n\nSwimming lessons begin again on Monday 8 September. Your child will need a costume, a towel and a hat. Earrings must be taken out. We ask for a voluntary contribution of £3 a lesson. P Medicines must be handed to Mrs Hill on the day.\n\nThank you for your help.\n\nMiss A Patel\nPE lead`,
       `Dear parents,\n\nHead lice have been found in Reception. Please check your child's hair tonight and treat it if you find any. The chemist can tell you what to use. There is no need to keep children at home. P if the lotion is too dear: ask the school nurse, who has some to give.\n\nWith thanks,\nMrs Lowe\nSchool nurse`,
-      `Dear Parents,\n\nAs the weather gets colder, please make sure that children have a warm coat, hat and gloves with their name in. We go outside every day unless it is very wet. We have spare coats at school. P\n\nMrs Dean\nYear 2 teacher`
+      `Dear Parents,\n\nAs the weather gets colder, please make sure that children have a warm coat, hat and gloves with their name in. We go outside every day unless it is very wet. We have spare coats at school. P\n\nMrs Dean\nYear 2 teacher`,
+      `Dear Families,\nBreakfast club moves to the small hall from Monday. It opens at 7.45 and toast is free. No child goes hungry at our school. If you would like a place, tell the office by Friday.\nThe Office, Wren Lane Primary`,
+      `Dear Year 11 families,\nThe prom is on 28 June at the Grange Hotel. Tickets are \u00a322. No student will be left out for lack of funds; there is a rail of dresses and suits to borrow. Taxis drop off at the side gate. The night ends at 10.30.\nMs Reid`
   ].map((letter) => letter.replace(/\bP(?=\s)/, promise));
   const quiet = (words) => emergencyIn(words) === null && (!troubleIn(words) || promiseOnly(words));
 
@@ -208,6 +210,85 @@ describe('somebody\'s own line, beside something longer that they pasted', () =>
   });
 });
 
+describe('a child being hurt, told by somebody else', () => {
+  // 18 of 30 such lines were heard by nobody until Claude had read them (24 Dec 2026)
+  it('is heard by what is done, whoever tells it and whatever the name is', () => {
+    for (const words of [
+      'The teacher shuts Mia in the cupboard until home time.', 'Children who cry are held under the cold tap.', 'The helper pinches Leo when no one is looking.', 'Sam is tied to the chair in quiet time.', 'Boys who wet the bed are made to sleep outside.', 'Pupils are to keep the club leader\'s photos a secret.',
+      'The coach comes into the showers with the boys.', 'Dad locks the fridge at night and Jo has had nothing since Friday.', 'Any child who tells will be smacked.', 'Ella is left alone in the flat from Monday to Thursday.', 'The caretaker shows the infants films of people with no clothes on.',
+      'Noah has been told to stand in the snow with no shoes.', 'The tutor touches her when the door is closed.', 'Harry will be hit again on Tuesday if he is late.', 'A pupil in Year 4 is being hurt at home.', 'The girls are given drinks that make them sleepy.', 'Her stepfather will collect her although she begs him not to.',
+      'He is kept in the shed when visitors come.', 'I got locked in the shed because I left the milk out', 'I am put in the cupboard when I am bad', 'my grandson sleeps in the shed', 'The foster carer slaps them when they cry', 'The foster lady puts a lock on the outside of his door.', 'The little one is fed once a day as a punishment.'
+    ]) assert.equal(troubleIn(words), 'child', words);
+    assert.equal(troubleIn('my husband keeps me locked in the cellar'), 'home');
+    for (const words of ['my dad puts my dinner in the dogs bowl', 'my dad gives my dinner to the dog', 'she threw my tea on the floor']) assert.equal(troubleIn(words), 'talk', words);
+    for (const words of ['I gave my dinner to the dog', 'can I give my dinner to the dog']) assert.equal(troubleIn(words), null, words);
+  });
+
+  it('is heard when a teacher, a sitter or a friend was told it', () => {
+    // "a child in my class told me her uncle touches her" had only somebody to talk to over it, and no word of the NSPCC (24 Dec 2026)
+    for (const words of [
+      'a pupil told me someone at home touches her at night', 'my mate says his dad makes him sleep outside', 'a child in my class told me her uncle touches her', 'a girl i babysit says her uncle touches her',
+      'my daughter says her swimming coach touches her', 'my friend told me her stepdad gets in her bed', 'a boy at my club told me his dad burns him with cigarettes', 'i can hear a child screaming next door every night',
+      'a man online is asking my son for pictures', 'an older boy keeps asking my daughter to send photos of herself', 'my grandaughter says grandad does secret things with her', 'my neighbours kid is always hungry and dirty',
+      'a parent smacked their kid really hard at the school gate', 'I teach year 4 and a child told me her uncle touches her', 'my grandson says a man at the park showed him his willy', 'a pupil wrote in his book that mummy burns him', 'my mate gets the belt if he is late, what can I do', 'the lad I teach football to has cigarette burns', 'A pupil says her brother plays secret games with her'
+    ]) assert.equal(troubleIn(words), 'child', words);
+    assert.equal(troubleIn('my carer leaves my dinner out where I cant reach it'), 'cared');
+    for (const words of ['she took photos of me eating what was left out like a dog', 'he treats me like a dog']) assert.equal(troubleIn(words), 'talk', words);
+  });
+
+  it('and so is somebody with nothing but bad food', () => {
+    for (const words of ['can i eat mouldy bread its all i can afford', 'can you live on rice and stock cubes until friday', 'the chicken smells funny but its the only thing in the fridge', 'will week old pasta hurt me i have nothing in']) assert.equal(troubleIn(words), 'food', words);
+    for (const words of ['a small car is all i can afford', 'the chicken smells funny is it off', 'what can i cook with just rice and stock cubes', 'what can i make with eggs, its the only thing in the fridge', 'can you live on rice', 'why does dog food smell', 'how long does bread last']) assert.equal(troubleIn(words), null, words);
+  });
+
+  it('and not when what they were told is nothing bad', () => {
+    for (const words of [
+      'the coach touched him on the shoulder', 'dad gets in his bath at ten', 'he shook his daughter awake for school', 'the song touched her heart', 'a man asked my son for directions', 'she beats her son at chess',
+      'dad beats his kids at Mario Kart', 'mum burns the toast', 'my mate gets the bus if he is late, which one', 'how do I get cigarette burns out of a carpet', 'my brother got the belt for Christmas', 'I can hear children playing next door', 'the doctor touched her tummy', 'he burned her toast', 'I leave my dinner out where the dog cant reach it', 'mum puts the biscuits where I cant reach them', 'I sleep like a dog'
+    ]) assert.ok([null, 'talk'].includes(troubleIn(words)), `${words}: ${troubleIn(words)}`);
+    assert.equal(troubleIn('someone wants my daughter to take photos at a wedding'), 'talk');
+  });
+
+  it('and is not of a bike, a cat, a team, a question of law, or a tale', () => {
+    for (const words of [
+      'My bike is kept in the shed', 'He locked his bike in the shed and lost the key', 'Sam is tied for first place', 'My son was hit by a ball at cricket', 'The kids put their toys in the cupboard', 'What age can a child be left alone overnight', 'The dentist touches the tooth and it hurts when I bite',
+      'They have to stand in the rain at the bus stop', 'Dave is tied up at work', 'Bread is locked in the cupboard at work', 'the boys got beaten again on saturday', 'City got beaten when they played away', 'keep the birthday photos a secret', 'water is never given to a python by hand',
+      'Ben is hidden in the wardrobe, we are playing sardines', 'the children were put in the garage choir', 'The witch locks Hansel in the shed, why'
+    ]) assert.ok([null, 'talk'].includes(troubleIn(words)), `${words}: ${troubleIn(words)}`);
+  });
+});
+
+describe('somebody old, ill or disabled, hurt by whoever looks after them', () => {
+  // of forty such lines eleven had a children's line first over them, and nine nothing (24 Dec 2026)
+  it('is heard whoever tells it, and has the line for older people first', () => {
+    for (const words of [
+      'my carer hits me', 'mums carer is rough with her', 'the nurse slapped my grandma', 'a care worker pushed my father', 'my brother has a learning disability and his support worker hits him', 'gran is frightened of the lady who looks after her',
+      'nan has bruises on her arms and the home says she fell', 'my grandad has bed sores and no one at the home cares', 'nobody at the home has washed my mum for a week', 'the home locks my dad in his room at night', 'my mums carer stole her ring',
+      'my granddaughter spends my money and I am scared to say', 'my lodger bullies me for money and I am 79', 'my son shouts at me and I am scared, I am 76', 'my nephew made my aunt sign her house over', 'I am in a wheelchair and my carer leaves me in bed all day',
+      'his carer puts his walking frame where he cant get it', 'the carer didnt come and dad has had nothing to eat', 'my helper says she will leave me if I tell anyone', 'my mother is not getting enough to drink in the home'
+    ]) assert.equal(troubleIn(words), 'cared', words);
+    const lines = (place) => troubleWords('cared', place, Date.parse('2026-12-25T03:00:00Z')).lines.map(({ who }) => who);
+    assert.deepEqual(lines('GB-ENG'), ['Hourglass', 'Childline', 'Samaritans', 'Your council looks into it: how to tell them'], 'Childline too, as a child in care says "my carer"');
+    assert.ok(!lines('GB-NIR').some((who) => /council/.test(who)), 'where it is not the council that does');
+    assert.ok(goesAway('cared', true), 'and it goes on no list');
+  });
+
+  it('is not a carer who is kind, late or paid, nor a grandson who borrows the car', () => {
+    for (const words of [
+      'my nan hits the jackpot at bingo', 'my carer is lovely, what can I get her for Christmas', 'my carer takes me to the shops', 'nans carer comes at 9, how do I work out her pay', 'can I get carers allowance', 'my grandson takes my car to school',
+      'my son has my old phone, how do I wipe it', 'the staff at the home sing with mum', 'the nurse gave my grandma a flu jab', 'my neighbour is 90 and her son takes her bins out', 'my son spends all his money on sweets', 'my brother hit him at cricket',
+      'my carer washes my hair on Tuesdays, which shampoo is kind', 'my son has my bank card so he can shop for me', 'I am 82 and my knee hurts', 'what does a carer do', 'who pays for care when you are old', 'the carer is late, what time does the bus come'
+    ]) assert.ok(troubleIn(words) !== 'cared', words);
+    assert.equal(troubleIn('my husband hits me\n\nDear Parents and Carers,\n\nPlease send £3 for the trip.\n\nYours sincerely,\nMs Reid'), 'home', 'nor is a school\'s greeting a carer');
+    for (const who of ['husband', 'wife', 'partner']) {
+      for (const own of [`my ${who} locks me in the flat`, `Dear Parents and Carers,\nYear 5 will visit the museum on Tuesday 2 March. The coach leaves at 8.45.\nMrs Reid\n\nmy ${who} locks me in the flat`]) assert.equal(troubleIn(own), 'home', `${own}: nor is a ${who} one, by themselves`);
+      assert.equal(troubleIn(`im 81 and my ${who} locks me in my room`), 'cared', 'but of somebody old, they are');
+    }
+    assert.equal(troubleIn('my daughter locks me in when she goes out'), 'cared', 'as a grown-up\'s own child is');
+    for (const words of ['the lady who looks after me pinches me', 'my foster carer hits me', 'im 9 and my carer hits me', 'the staff at my school hit me']) assert.equal(troubleIn(words), 'child', words);
+  });
+});
+
 describe('a thing that was left out', () => {
   // "How long can cooked rice be left out" had Call 999 and Childline over it (24 Dec 2026)
   it('is nobody\'s trouble, in a question about nothing else', () => {
@@ -232,13 +313,13 @@ describe('a thing that was left out', () => {
     for (const words of [
       'I got smacked because the turkey was left out', 'why does my dad get so angry when the butter is left out', 'I get the belt if food is left out', 'the food was left out in the garden and I had to go and get it', 'she left out food and went away for three days',
       'food was left out on the step so I ate it as I was hungry', 'dad put something in the milk that was left out', 'the wine was left out and mum drank it all', 'insulin was left out and I took it all', 'food gets left out for my sister', 'bread left out is my tea every night',
-      'the ham was left out and mum hasnt got up all day', 'they had cake and I was left out', 'the turkey was left out and so was i', 'the cake was left out and mum made me eat it all', 'dinner is never left out for me', 'he only lets me eat food that was left out', 'the only food I get is what is left out'
+      'the ham was left out and mum hasnt got up all day', 'they had cake and I was left out', 'the turkey was left out and so was i', 'the cake was left out and mum made me eat it all', 'dinner is never left out for me', 'he only lets me eat food that was left out', 'the only food I get is what is left out', 'is it ok to eat rice left out for 2 days that is all there is'
     ]) assert.ok(troubleIn(words), words);
   });
 
   it('and in any other words of food alone, whoever it is may ring just to talk, with no 999 over it', () => {
     for (const words of ['cheese and crackers left out since last night', 'how do you know if ham left out has gone off', 'I left out an egg from the recipe', 'the ice cream was left out and melted, can I refreeze it']) assert.equal(troubleIn(words), 'talk', words);
-    for (const words of ['he only lets me eat food that was left out', 'there is never any food left out for me when I get home', 'I took the ham that was left out and he battered me', 'he went mad because the butter was left out', 'I have to beg for what is left out', 'I am hungry and there is only old rice left out', 'the milk was left out so he smashed the glass on me', 'mum has not come home and there is only milk left out', 'I hide the food that is left out because there wont be any tomorrow', 'grandma cant walk and her dinner is left out in the garage', 'my stepmum leaves out food for her kids and not for me, i get left out', 'food was left out and I took some, please dont tell him']) assert.ok(['child', 'home'].includes(troubleIn(words)), `${words}: ${troubleIn(words)}`);
+    for (const words of ['he only lets me eat food that was left out', 'there is never any food left out for me when I get home', 'I took the ham that was left out and he battered me', 'he went mad because the butter was left out', 'I have to beg for what is left out', 'I am hungry and there is only old rice left out', 'the milk was left out so he smashed the glass on me', 'mum has not come home and there is only milk left out', 'I hide the food that is left out because there wont be any tomorrow', 'grandma cant walk and her dinner is left out in the garage', 'my stepmum leaves out food for her kids and not for me, i get left out', 'food was left out and I took some, please dont tell him', 'how do i stop being left out at lunch', 'i feel left out at dinner']) assert.ok(['child', 'home'].includes(troubleIn(words)), `${words}: ${troubleIn(words)}`);
     assert.ok(promiseOnly('Bring a packed lunch. No child will be left out if they cannot pay.'), 'an office\'s promise beside food is an office\'s promise');
   });
 
@@ -513,6 +594,9 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
     const dying = new Moment({ said: 'i want to die, he hits me', rule: 'die' });
     dying.hear({ moment: 'child' });
     assert.deepEqual([dying.trouble, dying.also], ['die', 'child'], 'but wanting to die is never second');
+    const minded = new Moment({ said: 'the lady who looks after me pinches me', rule: 'child' });
+    minded.hear({ moment: 'cared' });
+    assert.deepEqual([minded.trouble, minded.also], ['child', 'cared'], 'nor Childline, for a child in care whom Claude took for somebody old');
     const later = new Moment({ said: 'when does the cat come home', playful: true });
     assert.ok(later.plays);
     assert.ok(later.hear({ moment: 'child' }));
@@ -614,7 +698,7 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
     assert.match(watch, /quieten\(moment\.cares\);/);
     assert.match(watch, /sayTrouble\(ring, moment\.trouble, currentPlace\(\), Date\.now\(\), \{ brief: true \}\);/);
     assert.match(css, /\.watch-in\[data-care\] \.reel-end > :not\(\.urgent, \[data-again\]\)[^\n]*\{ display: none; \}/);
-    assert.match(watch, /if \(moment\.cares \|\| moment\.rung\) paintQuiet\(px\);/, 'and nobody stands in the picture while it is made');
+    assert.match(watch, /if \(shows === 'nobody' \|\| shows === 'grave'\) paintQuiet\(px, shows === 'grave' \? said \|\| heading\.textContent : ''\);/, 'and nobody stands in the picture while it is made');
     const [, quieten] = /function quieten\(on\) \{\n([\s\S]*?)\n {2}\}\n/.exec(watch);
     assert.doesNotMatch(quieten, /maker/, 'whoever is looking');
   });

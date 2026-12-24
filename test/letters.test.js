@@ -32,7 +32,7 @@ describe('what each email says', () => {
     welcome: letters.welcome({ stops }),
     used: letters.used({ most: 2, back: Date.parse('2027-02-01T00:00:00Z'), plan: { reels: 10, price: '£1' }, stops }),
     paid: letters.paid({ plan: 'Small', taken: '£1', price: '£1', count: 10, next: Date.parse('2027-02-20T10:00:00Z'), refund: Date.parse('2027-02-03T10:00:00Z') }),
-    failed: letters.failed({ plan: 'Small', price: '£1', left: 1, count: 10 }),
+    failed: letters.failed({ plan: 'Small', price: '£1', left: 1, holds: JAN, count: 10 }),
     asks: letters.failed({ plan: 'Small', price: '£1', left: 1, count: 10, asks: true }),
     stopped: letters.stopped({ until: Date.parse('2027-02-20T10:00:00Z') }),
     ended: letters.ended({ plan: 'Small', price: '£1' })
@@ -87,7 +87,7 @@ describe('what each email says', () => {
 
   it('says what the account has, as the service is set', () => {
     assert.match(all.welcome.text, /^You're in\. 2 reels to make\.\n\nAsk a question.*\n\nYou get 2 more every month, free\.\n/);
-    assert.match(all.used.text, /^All 2 made\.\n\n2 more come on 1\u00a0February, free\.\n\nWant more now\? 10 a month is\u00a0£1\.\n\nSee the plans:\nhttps:\/\/reels\.example\/plans\?mail=used\n/);
+    assert.match(all.used.text, /^All 2 made\.\n\n2 more come on 1\u00a0February, free\.\n\nWant more now\? 10 for\u00a0£1 a month\.\n\nSee the plans:\nhttps:\/\/reels\.example\/plans\?mail=used\n/);
     const open = createLetters({ baseUrl: BASE });
     assert.doesNotMatch(open.welcome({ stops }).text, /\d+ reels|every month/, 'no number where there is no limit');
     assert.match(open.used({ most: 2, back: JAN, stops }).text, /See your reels:\nhttps:\/\/reels\.example\/yours\?mail=used\n/, 'and no word of plans with none to buy');
@@ -99,10 +99,14 @@ describe('what each email says', () => {
     assert.match(all.paid.text, /Changed your mind\? Reply to this email by 3\u00a0February and you get it all back\./);
     assert.doesNotMatch(letters.paid({ plan: 'Small', taken: '£1', price: '£1', count: 10, next: JAN }).text, /Changed your mind/, 'the first time only');
     for (const name of ['paid', 'failed', 'stopped', 'ended']) assert.ok(all[name].text.includes('Sold by A Seller. Questions? help@example.org'), name);
-    assert.match(all.failed.text, /You can still make 1 new reel, for a few days\./);
+    assert.deepEqual(['paid', 'failed', 'asks', 'stopped', 'ended'].map((name) => /You (pay|paid) for Pixel Reel by the month/.exec(all[name].text)[1]), ['pay', 'pay', 'pay', 'paid', 'paid'], 'never that they pay, under "You have stopped" (24 Dec 2026)');
+    assert.match(all.failed.text, /You can still make 1 new reel until 20\u00a0January\./);
+    assert.match(all.asks.text, /You can still make 1 new reel\.\n/, 'and one that has waited since before the day was kept with it says none');
+    for (const name of ['failed', 'asks']) assert.match(all[name].text, /\n\nOr go to reels\.example yourself, and open Your account\.\n/, 'for whoever presses nothing in an email about money, as all eight said they would not (24 Dec 2026)');
     const asked = letters.failed({ plan: 'Small', price: '£1', left: 0, count: 10, asks: true });
-    assert.equal(asked.subject, 'Your bank wants to check it is you');
-    assert.match(asked.text, /It has not let us take £1 for Small yet\.\n\nSay yes, and you have 10 more to make\.\n/, 'and nobody is told to change a card that is right');
+    assert.equal(asked.subject, 'Your £1 for Pixel Reel has not gone through');
+    assert.match(asked.text, /Your bank wants to check it is you before we take £1 for Small\.\n\nSay yes, and you have 10 more to make\.\n/, 'and nobody is told to change a card that is right');
+    assert.deepEqual([false, true].map((asks) => letters.failed({ plan: 'Small', price: '£1', left: 0, count: 10, card: '4242', asks }).text.split('\n\n')[1]), ['We could not take £1 for Small from your card ending 4242.', 'Your bank wants to check it is you before we take £1 for Small from your card ending 4242.']);
     assert.match(letters.failed({ plan: 'Small', price: '£1', left: 0, count: 10 }).text, /for Small\.\n\nChange it, and you have 10 more to make\.\n/, 'never that they can still make reels, with none left');
     assert.match(letters.stopped({ until: JAN, refund: Date.parse('2027-02-03T10:00:00Z') }).text, /Want your money back\? Reply to this email by 3\u00a0February and you get it all\./, 'one who stops in the first days');
     assert.doesNotMatch(all.stopped.text, /money back/);
@@ -191,7 +195,7 @@ describe('who is sent which', () => {
     assert.equal(await post.used(id, FREE, '£1'), false, 'one is left');
     await make(id);
     assert.ok(await post.used(id, FREE, '£1'));
-    assert.match(sent[0].text, /2 more come on 1\u00a0February, free\.\n\nWant more now\? 10 a month is\u00a0£1\./);
+    assert.match(sent[0].text, /2 more come on 1\u00a0February, free\.\n\nWant more now\? 10 for\u00a0£1 a month\./);
     assert.equal(await post.used(id, FREE), false, 'said already');
     now = Date.parse('2027-02-03T10:00:00Z');
     assert.equal(await post.used(id, FREE), false, 'a new month, with none made');
@@ -272,13 +276,15 @@ describe('who is sent which', () => {
     const jo = await enter(), stands = (state) => db.put(`accounts/${jo.id}`, { ...jo, pay: { state } });
     fail = Object.assign(new Error('Resend would not send it: 500'), { unsent: true });
     await stands('late');
-    await post.money(jo, 'failed', { plan: 'Small', price: '£1', left: 2, count: 10 });
+    await post.money(jo, 'failed', { plan: 'Small', price: '£1', left: 2, count: 10, card: '0002' });
+    assert.doesNotMatch(JSON.stringify((await db.having('waiting', 'at')).map(({ data }) => data.given)), /card|0002/, 'a card\'s numbers are kept nowhere, not till then either');
     now += 5 * 60_000;
     await post.look();
     fail = null;
     now += 10 * 60_000;
     await post.look();
     assert.deepEqual(sent.map(({ subject }) => subject), ['Your card did not pay']);
+    assert.match(sent[0].text, /We could not take £1 for Small\.\n/);
     fail = new Error('Resend did not answer in 10 s');
     await post.money(jo, 'failed', { plan: 'Small', price: '£1', left: 2, count: 10 });
     await post.money(jo, 'stopped', { until: now });

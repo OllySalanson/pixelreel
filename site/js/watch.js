@@ -14,6 +14,7 @@ import { keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, STILL_SAYS, thr
 import { startSendIt } from './sendit.js';
 import { currentPlace, placeHeaders } from './place.js';
 import { saidIn, sayIn } from './says.js';
+import { asker } from './older.js';
 import { deviceStorage, tabStorage } from './stored.js';
 import { noteUrgent, sayUrgent, urgentOf } from './urgent.js';
 import { refusalSays } from './given.js';
@@ -742,9 +743,10 @@ export function startWatching() {
     if (wait.part !== null) part = Math.max(part, wait.part);   // it never goes backwards
     // as many frames in the strip as scenes are written; the one Peter is recording, while he does
     const written = Math.max(now.written ?? 0, now.lines ?? 0, draws.length);
-    // of somebody's own trouble, nothing: a teapot stood by a child's worst question. Until it is known, Reelie alone
-    if (moment.cares || moment.rung) paintQuiet(px);
-    else paintMaking(px, { t, still, step: Math.max(0, step), words: said || heading.textContent, things: moment.plays ? things : [], draws, written, recorded: now.recorded ?? 0, easel, me });
+    // of somebody's own trouble, nothing: a teapot stood by a child's worst question. Over the dead, what was asked, held still. And Reelie only once it is known to be neither (moment.waits)
+    const shows = moment.waits;
+    if (shows === 'nobody' || shows === 'grave') paintQuiet(px, shows === 'grave' ? said || heading.textContent : '');
+    else paintMaking(px, { t, still, step: Math.max(0, step), words: said || heading.textContent, things: moment.plays ? things : [], draws, written, recorded: now.recorded ?? 0, easel, me, alone: shows === 'alone' });
     made.show(part);
     if (!still) again = setTimeout(() => requestAnimationFrame(draw), draws.length ? 80 : 40);   // what pops up and hops, before there is a scene to draw, twice as often: there is little to draw
   };
@@ -1006,10 +1008,11 @@ export function startWatching() {
   root.addEventListener('reelline', (e) => { if (e.detail.changes) changes = e.detail.changes; });
 
   let news = { state: '', since: 0 };   // what the service last said of it, and since when
+  const inquire = asker();
   async function look() {
     let play;
     try {
-      play = await (await fetch(`/r/${id}/play.json?seen=${encodeURIComponent(seen)}`, { cache: 'no-store', headers: { ...placeHeaders(), ...owned } })).json();   // where the visitor is, for a reel to play instead, if no reel could be made
+      play = await inquire(`/r/${id}/play.json?seen=${encodeURIComponent(seen)}`, { cache: 'no-store', headers: { ...placeHeaders(), ...owned } });   // where the visitor is, for a reel to play instead, if no reel could be made
     } catch {
       play = { state: 'unreachable' };
     }

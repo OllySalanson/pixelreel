@@ -17,13 +17,34 @@ export async function within(ms, ask) {
 export const ANSWER_MS = { page: 20_000, money: 45_000 };
 
 /** What the service answers at `path`: { ok, status, answer }, `answer` null where it cannot be read. One that has not come in `ms` throws as fetch does where nothing was reached. */
-export async function reach(path, options = {}, ms = ANSWER_MS.page) {
+export async function reach(path, options = {}, ms = ANSWER_MS.page, get = fetch) {
   try {
     return await within(ms, async (signal) => {
-      const res = await fetch(path, { ...options, signal });
+      const res = await get(path, { ...options, signal });
       return { ok: res.ok, status: res.status, answer: await res.json().catch((err) => { if (signal.aborted) throw err; return null; }) };
     });
   } catch (err) { throw err?.name === 'AbortError' ? new TypeError('No answer came') : err; }
+}
+
+/**
+ * For a page that asks the same thing over and over while it waits: ask(path, options) gives what the service answers, or throws as reach() does, and where the
+ * answer is not one. One ask that never came back was the last: a reel was ready and its page said "Making your reel" until it was opened again (24 Dec 2026).
+ * Each is given `first` ms, and twice as long after one that took too long, up to `most`, so that a line only slow has its answer in the end.
+ */
+export function asker({ first = 10_000, most = 60_000 } = {}) {
+  let given = first;
+  return async (path, options = {}) => {
+    const began = Date.now();
+    try {
+      const { answer } = await reach(path, options, given);
+      if (answer === null) throw new TypeError('No answer came');
+      given = first;
+      return answer;
+    } catch (err) {
+      if (Date.now() - began >= given) given = Math.min(most, given * 2);
+      throw err;
+    }
+  };
 }
 
 /** Sends `form` as a press of its button would. Its own script hears it, and has it go nowhere, as every form here does. */
