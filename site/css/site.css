@@ -2202,7 +2202,7 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
 :is(.plans-wall, .plans-free) { margin: calc(var(--u) * 2); background: var(--night); color: var(--cream); box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 4) 0 0 rgba(20, 27, 45, 0.2); }
 .plans-wall { justify-self: start; padding: 0.75rem; }
 /* the free ones, first and on their own, as they are the way in, and nobody signed out saw them in the list; then the rest */
-.plans-free { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 0.9rem; padding: 0.9rem; }
+.plans-free { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 0.5rem; padding: 0.9rem; }
 .plans-free h2 { max-width: none; margin: 0; font-size: 1.375rem; line-height: 1.25; letter-spacing: -0.01em; color: inherit; }
 .plans-free p { max-width: none; margin: 0; font-size: 1.125rem; line-height: 1.4; }
 .plans-free .btn { grid-area: 1 / 2 / 3; justify-content: center; text-align: center; }
