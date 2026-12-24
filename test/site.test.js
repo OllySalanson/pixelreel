@@ -4853,7 +4853,7 @@ describe('the box', () => {
       // On the home page the big words are the line itself, with what may go in it under them (24 Dec 2026)
       // (and on the home page Ask more about, out of sight but for a few minutes after a reel made there)
       assert.equal(box.replace(/<template[\s\S]*?<\/template>/g, '').replace(/<label class="mynotes-more"[\s\S]*?<\/label>/, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(), first
-        ? 'Make a reel Ask anything. Type it, paste a link, or add a photo of a letter (never kept). Watch the answer Pixel Reel turns anything wordy into a short cartoon , read to you in a warm voice.' : `${called} Make it`, name);
+        ? 'Make a reel Ask anything. Type it, paste a link, or attach a photo or file. Watch the answer Pixel Reel turns anything wordy into a short cartoon , read to you in a warm voice.' : `${called} Make it`, name);
       // the pictures the script puts in it: a PDF's, a link's, and the X
       assert.match(box, /<template id="mynotes-paper"><svg class="px"[\s\S]*?<\/svg><\/template>\s*<template id="mynotes-link"><svg class="px"[\s\S]*?<\/svg><\/template>\s*<template id="mynotes-cross"><svg class="ico"[^>]*><path d="[^"]+"\/><\/svg><\/template>/, name);
     }
@@ -4918,7 +4918,7 @@ describe('the box', () => {
     assert.match(press, /const ready = await readyNow\(\);\s*if \(busy \|\| picked\(\) !== one \|\| !ready\.includes\(asks\(one\)\)\) return;[^\n]*\n\s*pressedBy = 'tried';\s*make\.click\(\);\s*pressedBy = 'button';/, 'pressed for them only where its reel is ready');
     assert.equal(press.match(/makeFrom|make\.click/g).length, 1, 'and nowhere else');
     // the arrow round shows the next ones, takes a ticked one out of the box as it goes out of sight, and asks the service nothing (12 Dec 2026)
-    const turned = /\n {2}turn\?\.addEventListener\('click', \(\) => \{[\s\S]*?\n {2}\}\);/.exec(notes)?.[0] ?? '';
+    const turned = /\n {2}if \(turn\) hears\(turn, \(\) => \{[\s\S]*?\n {2}\}\);/.exec(notes)?.[0] ?? '';
     assert.match(turned, /if \(busy \|\| trying\.hidden\) return;\s*if \(picked\(\)\) \{\s*\(\{ link, words: box\.value, clipped \} = aside \?\? \{ link: null, words: '', clipped: null \}\);\s*aside = null;/);
     assert.match(turned, /list\.append\(\.\.\.othersFirst\(items, shown\(\)\)\);\s*if \(turnSays\) turnSays\.textContent = /);
     assert.match(turned, /if \(!calm\(\)\) \{\s*turn\.querySelector\('\.ico path'\)\?\.animate\?\.\([^\n]*\s*shown\(\)\.forEach\([^\n]*--box-fresh[^\n]*\s*[^\n]*\s*\}\n/, 'it goes round once and the new ones come up lit, unless the page is to be still');
