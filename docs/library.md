@@ -42,10 +42,10 @@ Since 24 Dec 2026, in every reel however it was made (the website, Claude, the s
   - **Calm** is older history (Henry VIII, the Black Death, the Titanic), and Nelson Mandela and the Blitz: its own scenery and
     drawings, with nothing ticked or crossed, nobody cheering, no confetti, no Reelie, and nothing bursting but a volcano
     (`calmPicture`). Slavery is calm where it is part of somebody's life story, or of the ancient world's.
-  - The whole reel is so where its name, its first scene or two scenes tell of it; else only the scene that does, and the rest of
-    it is calm: nobody cheers either side of the dead. Every word
+  - The whole reel is so where its name or two scenes tell of it, or it opens on the death of whoever it is named for; else only the scene that does, and the
+    rest of it is calm: nobody cheers either side of the dead. Every word
     said stays as it is. `HARMLESS` is what sounds so and is not (a flame dies, soap kills germs): add to it only what was
-    seen to go wrong.
+    seen to go wrong. A murder of crows, and what was shot with a camera, are told by the rest of the reel (`unharmed`).
 - **The Prophet Muhammad is never drawn**, not even as an outline: a reel that tells of him keeps its places and things (Mecca, a
   camel, a cave) with nobody in them, nor a statue, nor anything the reel drew for itself (`drawsNobody`, `nobodyIn`).
 

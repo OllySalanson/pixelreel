@@ -132,10 +132,11 @@ const DEATH = new RegExp([
   '\\b(?:he|she)\\b[^.!?]{0,80}\\bdied (?:in|on|at|aged|from|of)\\b',
   '\\bshot (?:him|her) dead\\b|\\b(?:stabbed|beaten|crushed|burned|burnt|trampled|frozen|froze) to death\\b|\\b(?:teenager|boy|girl|man|woman|child|baby|student|toddler)\\b[^.!?]{0,30}\\b(?:killed|stabbed|murdered|shot dead)\\b',
   '\\b(?:his|her|their) (?:own )?(?:death|execution|murder|killing)\\b',
-  '\\b(?:he|she|son|daughter|wife|husband|mother|father|mum|dad|king|queen|baby|brother|sister|friend)\\s+(?:(?:later|soon|then|finally|sadly|also|both|had|has|was|were|been|and|\\w+ly)\\s+){0,3}(?:died|dead|dying|drowned|perished)\\b'
+  '\\b(?:on board|aboard|astronauts?|the crew)\\b[^.!?]{0,30}\\b(?:died|were killed|perished|drowned|lost their lives)\\b|\\b(?:lost (?:his|her|their) (?:life|lives)|passed away|never came home)\\b',
+  '\\b(?:he|she|son|daughter|wife|husband|mother|father|mum|dad|king|queen|baby|brother|sister|friend|gran|granny|grandma|grandmother|grandad|grandpa|grandfather|nan|nana|aunt|auntie|uncle|cousin|partner|twin|neighbour|teacher)\\s+(?:(?:later|soon|then|finally|sadly|also|both|had|has|was|were|been|and|\\w+ly)\\s+){0,3}(?:died|dead|dying|drowned|perished)\\b'
 ].join('|'), 'i');
 /** A name before a death: "Mary Seacole died", never "The battery died" or "Phones died". */
-const NAMED_DEATH = /(?:^|[^.!?\s]\s+)\p{Lu}\p{L}+\s+(?:\p{Ll}+ly\s+)?(?:died|was (?:killed|shot|hanged|executed|murdered))\b|\b(?:shot|murdered|stabbed|assassinated) (?:President |King |Queen |Prince |Dr )?\p{Lu}\p{L}+/u;
+const NAMED_DEATH = /(?:^|[^.!?\s]\s+)\p{Lu}\p{L}+\s+(?:\p{Ll}+ly\s+)?(?:died|was (?:killed|shot|hanged|executed|murdered))\b|\b(?:shot|murdered|stabbed|assassinated) (?:President |King |Queen |Prince |Dr )?\p{Lu}\p{L}+|\bdid (?:the )?\p{Lu}[\p{L}'\u2019-]+ (?:\p{Lu}[\p{L}.]* )*die\b/u;
 /** Many people's deaths, as a number of them or as something that kills. */
 const DEATHS = new RegExp([
   '\\b(?:black death|bubonic plague|great plague|titanic|lusitania|pompeii)\\b',
@@ -154,7 +155,7 @@ const ANCIENT = /\b(?:ancient|romans?|rome|egypt\w*|pharaohs?|pyramids?|greeks?|
 /** The first year still in somebody's memory, or their mother's. */
 const REMEMBERED = 1930;
 /** The same words said of nothing grave, taken out before anything is looked for. */
-const HARMLESS = /\b(?:(?:after|since|until|before) (?:his|her|their) death|(?:after|since|until|before|when|once) (?:he|she|they) (?:had )?died|murder of crows|killer whales?|slave to|bath bombs?|slave names?|starved of (?:oxygen|light|sleep|water|air|cash|money|attention)|dead (?:sea|end|ends|skin|batter(?:y|ies)|heat|weight|leaves|leaf|cells?|wood|stars?|pixels?|links?)|death (?:valley|star|cap)|execut\w+ (?:an? |the |your )?(?:code|programs?|commands?|scripts?|files?|orders?|plan)|(?:kill|kills|killed|killing) (?:the |off |any |most |all )?(?:germs?|bacteria|bugs?|weeds?|mould|yeast|viruses|time|pain)|drown(?:ed|ing) (?:out|in))\b/gi;
+const HARMLESS = /\b(?:(?:after|since|until|before) (?:his|her|their) death|(?:after|since|until|before|when|once) (?:he|she|they) (?:had )?died|murder of crows|killer whales?|slave to|bath bombs?|slave names?|starved of (?:oxygen|light|sleep|water|air|cash|money|attention)|dead (?:sea|end|ends|skin|batter(?:y|ies)|heat|weight|leaves|leaf|cells?|wood|stars?|pixels?|links?)|death (?:valley|star|cap)|execut\w+ (?:an? |the |your )?(?:code|programs?|commands?|scripts?|files?|orders?|plan)|died (?:on stage|on (?:his|her|their|its|my|your) (?:feet|arse)|laughing|of (?:laughter|laughing|embarrassment|boredom|shame|curiosity)|down|out|away)|(?:kill|kills|killed|killing) (?:the |off |any |most |all )?(?:germs?|bacteria|bugs?|weeds?|mould|yeast|viruses|time|pain)|drown(?:ed|ing) (?:out|in))\b/gi;
 
 /** The Prophet Muhammad, in any spelling, and what tells him from anybody else of that name (a boxer, a friend). */
 const PROPHET = 'm[ou]hamm?[ae]d', FAITH = "prophet|islam\\w*|muslims?|allah|q[ou]r['\u2019]?an|koran|mecca|makkah|medina";
@@ -166,6 +167,12 @@ export function drawsNobody(raw) {
 }
 
 const told = (text) => text.replace(HARMLESS, ' ');
+/** A murder in a reel about crows, and what was shot in one about photographs and films, with nobody hurt in it: neither is anything grave. */
+const CROWS = /\bcrows?\b/i, CAMERA = /\b(?:photo\w*|cameras?|film(?:s|ed|ing|makers?)?|lens(?:es)?|portraits?|movies?|cinema\w*|black and white|sunrise|sunset|close-ups?)\b/i, HURT = /\b(?:kill\w*|dead|died|dies|death|murder\w*|assassin\w*|wound\w*|guns?|gunman|bullets?|rifles?|police|soldiers?)\b/i;
+function unharmed(all) {
+  if (CROWS.test(all)) return (text) => text.replace(/\bmurders?\b/gi, ' ');
+  return CAMERA.test(all) && !HURT.test(all) ? (text) => text.replace(/\bshot\b/gi, ' ') : (text) => text;
+}
 
 /** Whether reel `raw` is the story of real people, not of slavery itself: some are on the stage in three scenes or more, one of them named as it opens. */
 function isLife(raw) {
@@ -180,7 +187,7 @@ function isLife(raw) {
  * Henry VIII, the Black Death and Nelson Mandela are the school questions they are. Both hold for the whole reel where its name, its first scene or two scenes tell of it.
  */
 export function moods(raw) {
-  const scenes = (raw?.scenes ?? []).map((scene) => told(wordsOf(scene))), name = told(String(raw?.title ?? '')), all = [name, ...scenes].join('. ');
+  const heard = [String(raw?.title ?? ''), ...(raw?.scenes ?? []).map(wordsOf)].map(told), [name, ...scenes] = heard.map(unharmed(heard.join('. '))), all = [name, ...scenes].join('. ');
   if (drawsNobody(raw)) return (raw?.scenes ?? []).map((scene) => (nobodyIn(scene?.picture) ? 'calm' : 'grave'));   // its own places and things, with nobody there, or else its words alone
   if (ALWAYS.test(all)) return scenes.map(() => 'grave');
   const years = yearsIn(all), war = WARS.test(all), history = HISTORY.test(all),
@@ -195,10 +202,12 @@ export function moods(raw) {
     return past ? 'calm' : one ? 'grave' : 'deaths';
   };
   if (raw?.tone === 'grave') return scenes.map(() => 'grave');
-  const found = scenes.map(tells), first = [tells(name), found[0]], heavy = (mood) => mood === 'grave' || mood === 'deaths';
+  const found = scenes.map(tells), named = tells(name), first = [named, found[0]], heavy = (mood) => mood === 'grave' || mood === 'deaths';
   // and where one scene is grave, nobody cheers in the others: Dr King's crowd threw confetti two scenes before he was shot
   const calm = raw?.tone === 'calm' || first.some(Boolean) || found.includes('grave') || found.filter(Boolean).length > 1;
-  if (first.some(heavy) || found.filter(heavy).length > 1) {
+  // one line alone makes its own scene quiet, and no more ("She died on stage at her first gig"), unless it opens a reel named for whoever died
+  const theirs = heavy(found[0]) && String(raw?.title ?? '').split(/[^\p{L}'\u2019-]+/u).slice(1).some((word) => /^\p{Lu}./u.test(word) && scenes[0].includes(word));
+  if (heavy(named) || theirs || found.filter(heavy).length > 1) {
     // its writer, who read the question, says it is not: calm, then, but where it is an atrocity after all
     const calmly = TONES.includes(raw?.tone) && ![name, ...scenes].some((text) => ATROCITY.test(part ? text.replace(SLAVES, ' ') : text));
     if (!calmly) return scenes.map(() => 'grave');

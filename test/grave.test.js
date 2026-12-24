@@ -269,6 +269,28 @@ describe('the Prophet Muhammad', () => {
   });
 });
 
+describe('a word that only sounds like a death', () => {
+  const said = (title, ...lines) => moods(reel(title, ...lines.map((say, i) => scene(`Scene ${i + 1}`, say, { type: 'title', text: 'A' }))));
+
+  it('darkens nothing: a murder of crows, a photograph shot at sunrise, a comic who died on stage', () => {
+    assert.deepEqual(said('What is a group of crows called?', 'A group of crows is called a murder.', 'Nobody knows quite why.'), [null, null]);
+    assert.deepEqual(said('How do you take a good portrait?', 'Maya was shot at sunrise.', 'The camera stood low.'), [null, null]);
+    assert.deepEqual(said('How do comics start?', 'She died on stage at her first gig.', 'The next one went well.'), [null, null]);
+  });
+
+  it('is told from a real one', () => {
+    assert.deepEqual(said('A photographer\'s story', 'He was shot dead at sunrise.', 'His camera was found beside him.'), ['grave', 'calm']);
+    assert.deepEqual(said('What happened to Challenger?', 'Challenger broke apart in 1986, and all seven on board died.', 'A cold seal had failed.'), ['grave', 'grave']);
+    assert.deepEqual(said('Your letter', 'Your gran died on Tuesday.', 'You have five days to register it.'), ['grave', 'calm']);
+  });
+
+  it('makes its own scene quiet where it is the only one, and the whole reel where two are or its name tells of it', () => {
+    assert.deepEqual(said('How do trains stop?', 'Brakes grip the wheels.', 'In 1999 her brother died in a crash.', 'So a train now stops itself.'), ['calm', 'grave', 'calm']);
+    assert.deepEqual(said('How do trains stop?', 'In 1999 her brother died in a crash.', 'His friend was killed too.', 'So a train now stops itself.'), ['grave', 'grave', 'grave']);
+    assert.deepEqual(said('How did Princess Diana die?', 'It was a car crash in Paris.', 'The driver had been drinking.'), ['grave', 'grave']);
+  });
+});
+
 describe('somebody\'s own first name', () => {
   const GALA = reel('Maya\'s swimming gala', scene('Good news', 'Maya has been picked for the swimming gala.', stage([{ id: 'maya', is: 'girl', spot: 'left', label: 'Maya' }, { id: 'mum', is: 'woman', spot: 'right', label: 'Mum' }])),
     scene('What to bring', 'On Friday Maya needs a towel and a packed lunch. Please tell Miss Patel if she cannot come.', stage([{ id: 'maya', is: 'girl', spot: 'left', label: 'Maya' }, { id: 'miss', is: 'woman', spot: 'right', label: 'Miss Patel' }])));
