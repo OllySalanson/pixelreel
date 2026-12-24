@@ -28,6 +28,7 @@ import { qrSvg } from '../site/js/qr.js';
 import { FIND_FROM, foundWords } from '../site/js/mine.js';
 import { MORE_SAYS } from '../site/js/given.js';
 import { INTRO } from '../src/reel.js';
+import { heldKeys } from '../src/touch.js';
 import { unreached, ASKED_MS, ASKED_TO_PLAY, askedToPlay, askToPlay, CANNOT_PLAY, endAtWord, endOf, HUSHED, keepSound, keepStarts, lengthWords, LONG_NAME, posterName, readable, READY, READY_SENT, readyWords, ROOM, secondsWords, showOf, SOUND_KEPT, soundKeptOff, steadyReady, STEPS, stepOf, STILL, UNREACHED, waitingFor, waitingWords, wholeSentences } from '../site/js/reels.js';
 import { edgeBetween, rulerBand, rulerTop } from '../site/js/ruler.js';
 import { sayInRow, sendReel, sendWords, sentWords } from '../site/js/send.js';
@@ -2624,13 +2625,33 @@ describe('a reel that fills the screen', () => {
     assert.match(code, /if \(key === 'Escape'\) return filling \? 'leave' : null;/);
   });
 
+  it('shows every word of a line this device has nothing to play on, and tells the service nothing is missing', () => {
+    const told = [], reel = Object.assign(Object.create(ReelPlayer.prototype), { root: { dispatchEvent: (e) => told.push(e.detail) }, unsaid: new Set(), player: { state: {} }, changed() { told.push([...this.unsaid]); } });
+    for (const how of ['silent', 'silent', 'heard', 'asked', 'unsaid', 'found']) reel.unheard(2, how);
+    assert.deepEqual(told, [[2], [], { scene: 3, how: 'asked' }, { scene: 3, how: 'unsaid' }, [2], { scene: 3, how: 'found' }, []]);
+  });
+
+  it('fills the screen once for F however long it is held, and switches the sound once for M', () => {
+    const did = [], picture = { closest: () => null, classList: { contains: () => false } };
+    const reel = Object.assign(Object.create(ReelPlayer.prototype), {
+      root: picture, seek: {}, player: {}, fullKey: {}, heldDown: heldKeys(), toggleFull: () => did.push('full'), toggleShown: () => did.push('stopped'), toggleSound: () => did.push('sound'), onward: () => did.push('on')
+    });
+    for (const key of ['f', 'm', ' ']) for (let i = 0; i < 90; i++) reel.keyed({ key, repeat: i > 0, target: picture, preventDefault() { if (key === ' ' && i === 89) did.push('the page stays where it is'); } });
+    assert.deepEqual(did.splice(0), ['full', 'sound', 'stopped', 'the page stays where it is']);
+    for (let i = 0; i < 90; i++) reel.keyed({ key: 'ArrowRight', repeat: i > 0, target: picture, preventDefault() {} });
+    assert.deepEqual(did, ['on'], 'and an arrow no faster than a picture may change (HELD_MS, touch.js)');
+    const code = readFileSync(root('site/js/player.js'), 'utf8');
+    assert.match(code, /if \(e\.repeat && e\.key === 'Enter' && e\.target\.closest\('button'\)\) e\.preventDefault\(\);/, 'nor does Enter held on the button');
+    assert.match(code, /\n {6}if \(this\.heldDown\(e, true\)\) return;\n {6}this\.intro = false;\n {6}asking\(this, \(\) => this\.player\.seek\(to\)\);/, 'and along the bar');
+  });
+
   it('takes the keyboard from its button when that is pressed with a mouse, so Space stops the reel, still full', () => {
     // who-pays F4, 23 Dec 2026: a teacher filled the class's board with a press, and Space to stop it shrank it back, talking on
     const was = globalThis.matchMedia, did = [];
     const button = { closest: (selector) => (/\bbutton\b/.test(selector) ? {} : null) }, picture = { closest: () => null, focus(options) { did.push('the reel has the keyboard'); assert.deepEqual(options, { preventScroll: true }); on = picture; } };
     let on = button;
     Object.assign(picture, { classList: { contains: () => false } });
-    const reel = Object.assign(Object.create(ReelPlayer.prototype), { root: picture, seek: {}, player: {}, toggleFull: () => did.push('full'), toggleShown: () => did.push('stopped') });
+    const reel = Object.assign(Object.create(ReelPlayer.prototype), { root: picture, seek: {}, player: {}, heldDown: heldKeys(), toggleFull: () => did.push('full'), toggleShown: () => did.push('stopped') });
     const space = () => reel.keyed({ key: ' ', target: on, preventDefault() {} });
     try {
       globalThis.matchMedia = () => ({ matches: true });
