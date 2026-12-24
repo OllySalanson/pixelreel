@@ -113,7 +113,8 @@ function heapSvg(reelie, { from = 0, to = 240 } = {}) {
 }
 
 /**
- * The plans page's own part (`door`, Door.page): what they have now, the plans on sale side by side, and the step before paying.
+ * The plans page's own part (`door`, Door.page): what they have now, the plans on sale side by side, and the step before paying, in the
+ * place of all of it: what is taken today and what is taken next, as two leaves off a calendar (payingSays, site/js/till.js).
  * Each plan is drawn at its first price (Till.page) for the script to put right where its visitor pays another, or may not buy it.
  * `reelie` is Reelie as an svg.
  */
@@ -141,9 +142,12 @@ export function plansHtml({ free, till }, { picture, escape, reelie }) {
       <ul class="plans" id="plans-list" role="list">${till.plans.map(card).join('')}
       </ul>${whoHtml(till)}
     </div>
-    <div class="you-card till-pay" id="till-pay" hidden>
+    <div class="till-pay" id="till-pay" hidden>
       <h2 id="till-title" tabindex="-1"></h2>
-      <ul id="till-facts" role="list"></ul>${whoHtml(till) || '\n      <p class="you-small" id="till-seller" data-nosnippet></p>'}
+      <ul class="till-days" id="till-days" role="list"></ul>
+      <div class="till-more">
+        <div id="till-facts"></div>${whoHtml(till) || '\n        <p class="you-small" id="till-seller" data-nosnippet></p>'}
+      </div>
       <label class="mynotes-more till-move" id="till-move" hidden><input type="checkbox" id="till-sure"><span class="mynotes-more-box" aria-hidden="true"></span><span><span id="till-sure-says"></span> <span class="you-small" id="till-sure-card"></span></span></label>
       <p class="account-says" id="till-says" role="status"></p>
       <div class="account-buttons">
