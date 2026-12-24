@@ -135,7 +135,32 @@ export const MENDS = [
     say: 'Brain freeze starts when sudden cold hits the back of your mouth. Scientists think blood vessels there squeeze tight, then spring wide open.' },
   { was: 'So your brain thinks it may be freezing. It squeezes the blood vessels, like turning a tap down, to keep warm blood safely in.',
     say: "The cold makes small blood vessels there squeeze tight, like turning a tap down, to keep your body's warmth in.",
-    caption: 'Small blood vessels squeeze tight to keep warmth in.' }
+    caption: 'Small blood vessels squeeze tight to keep warmth in.' },
+
+  // why don't microwaves heat the plate: it is not rubbing, but turning water molecules knocking into their neighbours and shaking them; and the mug's own heat never was why the food is ready first
+  { was: 'Each water molecule has two ends, positive and negative. The waves flip them back and forth, so billions spin and rub until hot.',
+    say: 'Each water molecule has two ends, positive and negative. The waves flip them back and forth, so billions twist and knock into each other until hot.',
+    title: 'Twisting molecules', caption: 'Twisting molecules knock together and heat up.' },
+  { was: 'And that tells you something useful. A hot mug may just have borrowed heat from its drink, which is why the food is ready before the plate.',
+    say: 'And that tells you something useful. A hot mug may just have borrowed heat from its drink. The drink heats first, and the mug follows.' },
+
+  // why does chilli feel hot: it builds up as the fruit grows and is at its most about when it is full size, then stays or falls as it ripens
+  { was: 'Most capsaicin sits in the pale ribs holding the seeds, not in the pepper\'s flesh. Ripe chillies make more of it.',
+    say: 'Most capsaicin sits in the pale ribs holding the seeds, not in the pepper\'s flesh. It builds up as the chilli grows.' },
+
+  // why do zebras have stripes: the coats were put on real horses, not on make-believe ones; that a running herd blurs is a guess with little behind it, and the flies decide where the stripes are boldest, not where zebras do well
+  { was: 'Scientists tested fake animals covered in cloth. Striped ones got far fewer flies than plain dark ones did.',
+    say: 'Scientists dressed horses in coats. Far fewer flies landed on the striped coats than on the plain dark ones.',
+    title: 'The coat test', caption: 'Striped coats got far fewer flies.' },
+  { was: 'When a herd runs, all those stripes blur together. It can be harder for a hunter to pick out one zebra.',
+    say: 'When a herd runs, all those stripes may blur together. That might make it harder for a hunter to pick out one zebra.',
+    caption: 'Moving stripes may blur together in a herd.' },
+  { was: 'That\'s why zebras thrive where biting flies are worst. Their coats aren\'t decoration. They\'re quiet, daily protection.',
+    say: 'That may be why stripes are boldest where biting flies are worst. Their coats aren\'t decoration. They\'re quiet, daily protection.' },
+
+  // what if you fell into a black hole: until the edge you could still call out, and into a very big hole you would cross it in one piece; it is after it that nothing comes back
+  { was: 'You\'d be stretched and squashed apart by gravity before you could ever escape or tell anyone.',
+    say: 'You\'d be stretched long and thin by gravity, and once past its edge you could never get out or tell anyone.' }
 ];
 
 const saidIn = (scene) => String(scene?.say ?? scene?.caption ?? '').trim();
