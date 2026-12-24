@@ -36,6 +36,8 @@ export function startSheet() {
   };
   document.addEventListener('reelopen', (e) => { if (e.target === holder) fill(); });
   document.addEventListener('reelline', () => { shown = null; fill(); });   // a line of it was changed (line.js)
+  // or put right by the fact check while it played: printed for a fridge, it said Monday where the reel said Tuesday (24 Dec 2026)
+  document.addEventListener('reelwords', () => queueMicrotask(() => { shown = null; fill(); }));
   fill();   // the reel may have been ready before this was
   document.getElementById('sheet-print')?.addEventListener('click', () => print());
   // the pixel font may arrive after the pictures are drawn: draw them again with it

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { fakeContext } from './fake-canvas.js';
+import { together } from '../site/js/together.js';
 import { askPlay, AWAY, awayMine, calledMine, keepAway, madeHere, newName, deleteMine, dropGone, HOME_MOST, forgetMine, freshTitles, keyHeaders, MINE, MOST, openedMine, putAway, readMine, rememberMine, startMine, startMineHere, takeKey, unreached, updateMine, WRITING_TITLE, FIND_FROM, findsReel, foundWords } from '../site/js/mine.js';
 
 /** Stands in for the browser's localStorage. */
@@ -78,6 +79,22 @@ describe('your reels, kept on this device', () => {
     const get = async (url, { headers }) => { asked.push(headers['x-reel-key']); return { ok: true, json: async () => (url.includes(id(1)) ? { title: 'The scan room', moment: 'baby' } : { title: 'Tea', moment: 'everyday' }) }; };
     assert.equal(await freshTitles(storage, { get, now: NOW + 20 }), true);
     assert.deepEqual([readMine(storage).map(calledMine), asked.sort(), madeHere(storage, id(1)).key], [['Tea'], ['k', 'k2'], 'k']);
+  });
+
+  it('puts back one that was taken off and is ordinary after all, by its name, as a list is drawn; and no other', async () => {
+    // a photo of a gas bill was a `worry`, and its reel was off every list for good, with its maker told nothing (24 Dec 2026)
+    const storage = fakeStorage(), says = { [id(1)]: { title: 'Your gas bill', moment: 'everyday', given: 'picture', listed: true }, [id(2)]: { title: 'The scan room', moment: 'baby' }, [id(3)]: { title: 'A letter', given: 'picture', unsaid: true } };
+    for (const n of [1, 2, 3]) rememberMine(storage, { id: id(n), title: says[id(n)].title, key: `k${n}` }, NOW + n);
+    for (const n of [1, 2, 3]) putAway(storage, id(n), NOW + 5);
+    assert.deepEqual(readMine(storage), []);
+    const get = async (url, { headers }) => ({ ok: headers['x-reel-key'].startsWith('k'), json: async () => says[url.split('/')[2]] });
+    assert.equal(await freshTitles(storage, { get, now: NOW + 20 }), true);
+    assert.deepEqual(readMine(storage).map((reel) => [reel.id, calledMine(reel), reel.key, reel.made, reel.kept]), [[id(1), 'Your gas bill', 'k1', NOW + 1, undefined]]);
+    assert.deepEqual(JSON.parse(storage.kept[AWAY]).map((reel) => reel.id).sort(), [id(2), id(3)]);
+    // and with an account too, which had been told that it was taken off
+    const list = together({ reels: [], gone: [{ id: id(1), at: NOW + 5 }] }, { reels: readMine(storage), gone: [] });
+    assert.deepEqual([list.reels.map((reel) => reel.id), list.gone], [[id(1)], []]);
+    assert.equal(await freshTitles(storage, { get: async () => { throw new Error('no internet'); }, now: NOW + 30 }), false);
   });
 
   it('lists one nobody has said anything of yet with no name, asked with its key, and names it, or puts it away, once somebody has', async () => {
@@ -179,6 +196,11 @@ describe('your reels, kept on this device', () => {
     rememberMine(storage, { id: id(2), title: 'Gone', key: 'k' }, Date.now());
     assert.equal(await deleteMine(storage, readMine(storage)[0], { ask: answering(404) }), 'gone');
     assert.deepEqual(readMine(storage), [], 'one that had gone already comes off the list too');
+    // one stopped before it was written: what became of it is told, to be said
+    const said = [], answer = { deleted: true, stopped: { back: true, left: 2 }, last: null };
+    rememberMine(storage, { id: id(3), title: 'Stopped', key: 'k' }, Date.now());
+    assert.equal(await deleteMine(storage, readMine(storage)[0], { ask: async () => Response.json(answer), told: (one) => said.push(one) }), 'deleted');
+    assert.deepEqual(said, [answer]);
   });
 
   it('takes the key the Pixel Reel button hands over in the address, so its maker can delete it', () => {
@@ -332,7 +354,7 @@ describe('Your reels', () => {
 function minePage(ids, { answer = null } = {}) {
   const text = (words) => ({ nodeType: 3, textContent: words, parent: null });
   const simple = (node, part) => {
-    const [, tag, cls, attr, value] = /^([a-z]+)?(?:\.([\w-]+))?(?:\[(\w+)="([^"]*)"\])?$/.exec(part) ?? [];
+    const [, tag, cls, attr, value] = /^([a-z]+)?(?:\.([\w-]+))?(?:\[([\w-]+)="([^"]*)"\])?$/.exec(part) ?? [];
     return node.nodeType === 1 && (!tag || node.tag === tag) && (!cls || node.classList.contains(cls)) && (!attr || node.getAttribute(attr) === value);
   };
   const matches = (node, selector) => selector.split(',').some((one) => {
@@ -355,7 +377,7 @@ function minePage(ids, { answer = null } = {}) {
       replaceChildren(...nodes) { for (const one of this.childNodes) one.parent = null; this.childNodes = []; this.append(...nodes); },
       replaceWith(other) { const at = this.parent.childNodes.indexOf(this); other.parent?.childNodes.splice(other.parent.childNodes.indexOf(other), 1); this.parent.childNodes[at] = other; other.parent = this.parent; this.parent = null; },
       setAttribute(name, value) { this.attributes.set(name, String(value)); },
-      getAttribute(name) { return this.attributes.get(name) ?? (typeof this[name] === 'string' ? this[name] : null); },
+      getAttribute(name) { return this.attributes.get(name) ?? (typeof this[name] === 'string' ? this[name] : this.dataset[name.replace(/^data-/, '')] ?? null); },
       addEventListener(type, handler) { this.heard.set(type, handler); },
       click() { this.heard.get('click')?.({ button: 0, preventDefault() {} }); },
       focus() { globalThis.document.activeElement = this; },
@@ -475,6 +497,29 @@ describe('Your reels, open in two tabs', () => {
     } finally {
       page.put();
       if (had) Object.defineProperty(globalThis, 'caches', had); else delete globalThis.caches;
+    }
+  });
+
+  // 24 Dec 2026: a page in Spanish, by the browser's own translation, found no reel by the name it showed, and threw the keyboard to its top after Rename
+  it('finds a reel by its name on the page, and gives the keyboard back to its key, on a page the browser has translated', () => {
+    const page = minePage(['mine', 'mine-list', 'mine-said', 'mine-none', 'mine-find', 'mine-find-box', 'mine-found']);
+    const names = { 'The water cycle': 'El ciclo del agua', Volcanoes: 'Volcanes', Rename: 'Renombrar', Delete: 'Borrar', Cancel: 'Cancelar' };
+    try {
+      const list = page.elements.get('mine-list'), find = page.elements.get('mine-find-box');
+      find.value = '';
+      for (const [n, title] of ['The water cycle', 'Volcanoes', 'Tea', 'Owls', 'Rain', 'Bees', 'Snow', 'Salt'].entries()) rememberMine(page.stored, { id: id(n + 1), title, key: `k${n}` }, NOW + n);
+      startMine();
+      const translate = () => { for (const one of [...list.querySelectorAll('.poster-title'), ...list.querySelectorAll('button')]) if (names[one.firstChild.textContent]) one.firstChild.textContent = names[one.firstChild.textContent]; };
+      const found = (words) => { find.value = words; find.heard.get('input')(); return list.children.filter((item) => !item.hidden).map((item) => item.called); };
+      translate();
+      assert.deepEqual([found('volcanes'), found('agua'), found('water'), found('nada')], [['Volcanoes'], ['The water cycle'], ['The water cycle'], []]);
+      assert.equal(found('').length, 8);
+      page.press(list, 'Renombrar');
+      page.press(list, 'Cancel');
+      const back = globalThis.document.activeElement;
+      assert.deepEqual([back.dataset.does, back.closest('li').called], ['rename', 'Salt']);
+    } finally {
+      page.put();
     }
   });
 

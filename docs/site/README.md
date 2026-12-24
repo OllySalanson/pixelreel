@@ -300,7 +300,7 @@ connector (ready-made pictures only) and recorded by Peter with `npm run voices`
 | `site-privacy`, `site-terms` | "Make a pixel reel about this" on the privacy and terms pages. A plain page gets the button by naming a reel in the comment at its top (`reel: site-privacy`). |
 | `gas-meter`, `pension-letter`, `volcano`, `cup-of-tea`, `offside-rule`, `blue-sky` | The examples. `pension-letter` is also the reel to watch first under the box on the home page (`FIRST_EXAMPLE` in `service/site.mjs`), and is what comes out in the cinema on How it works, whose letter goes in at the top. |
 | `dracula-letter` | The letter beside the box on the home page, as a reel: Watch it, once Reelie has eaten it (`service/letter.mjs`). It says what that letter says and no more; its bridge is the picture from the letter's own film. |
-| `electric-wire`, `time-slows-down`, `the-big-bang`, `how-chatgpt-talks`, `dark-matter`, `butterfly-tornado` | Hard questions, each with the one picture that answers it. They have a page of their own (`/watch/electric-wire`) and a poster among the examples on the other reels' pages, and none on the home page (`HARD` in `service/site.mjs`). |
+| `electric-wire`, `time-slows-down`, `the-big-bang`, `how-chatgpt-talks`, `dark-matter`, `butterfly-tornado`, `bigger-infinities` | Hard questions, each with the one picture that answers it. They have a page of their own (`/watch/electric-wire`) and a poster among the examples on the other reels' pages, and none on the home page (`HARD` in `service/site.mjs`). |
 
 Change a reel's words and it needs recording again (`npm run voices <name>`); a test fails
 until it is. Change what a part of the page says, and change its reel to match. A picture's
@@ -9079,6 +9079,29 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | One scene of each of the ten: before, then now |
 | --- |
 | ![Ten pairs of pictures. Before, in each: a few small things standing side by side, such as a gold figure, a hand and a phone. Now: a face looking up at a star whose light is bent by warm and cold air; somebody with a hand to their head behind a desk buried in paper, a key in the middle; two pink bacteria filling a bubble with gas; a spoon tapping a jar's bent lid while air slips in under it; a gloved hand holding a stolen 1234 that opens lock after lock; a bee cut away, nectar running from the flower to a stomach of its own; somebody cut away, the muscle under the lungs pulled down as the hic comes out; a finger on a screen that is cut open, the charge under it gathered up; one candle smoking and the other lit again by a match; and three germs pulling faces at sour honey](log/v438-ten-drawn-answers.jpg) |
+
+- **Five more are drawn**: the tiny hole in a plane window, why a kettle goes quiet, how a key knows its lock, why cling film clings, and why paper cuts hurt so
+  much. They were the plainest left: the kettle's was a red kettle and a yellow figure standing by it, in every scene after the title. The same test of our
+  own, not a survey of visitors, gave every reading of every pair to the drawn one, eight for each, both for telling the answer and for watching.
+- What those readings called weakest, or a stranger could not name, was mended before they went in. Charge on the film was red plus signs, taken for first aid, and is
+  a crackle of small bolts; film over a blue bowl looked like water in it, and the bowl is purple; a hand hid the hole in the key, which looked like a spanner; two wrong
+  pins say "too high" and "too low"; air streams through the hole in the window, where dots had only turned up on the far side; and the knife goes through a tomato,
+  never a finger, with the plaster on one finger of a whole hand.
+- **Three more lines are put right**, as below. The hole lets air through the middle pane, not to it, so that only the outer one takes the push; and one sheet of cling
+  film does not hold its own two sides together, two layers of it hold each other.
+
+| One scene of each of the five: before, then now |
+| --- |
+| ![Five pairs of pictures. Before: a purple figure called Cabin air, a hole in some grass and a pane of glass; a red kettle and a yellow figure; a figure, a key and a padlock in a row; a woman, a roll of film and a bowl; a figure, a hand and a sheet of paper. Now: cabin air streaming through the hole in the middle pane into the space behind it; a kettle cut open, its bubbles reaching the top with no sound; a lock cut open, each tooth of the key under its own pin; film sliding off the wet rim of a bowl of salad; and a hand with a plaster round one finger](log/v438-five-drawn-answers.jpg) |
+
+- **Fifteen lines in eight of them are put right.** A check of the drawings against the words had questioned the words. Each was looked up, and those that
+  were wrong now say what is so: no air leaves a jar as it cools, the air outside presses its lid; no charge goes through the glass of a phone, your finger
+  pulls on it from outside; a flamingo's knee does not lock, its own weight holds the leg; the toughest QR code can lose nearly a third of its pattern, which is
+  not how many spares it carries; the soot in a candle flame glows yellow, not white; an avocado softens but does not sweeten; and a spider does touch
+  its glue, which slides off the hairs of its legs. "Fiz" is "Fizz".
+- They are said as well as written, and so is the heading over a scene where that was wrong too. The next press that finds a voice free has it read afresh, once
+  for each voice, and it is there at once for everybody after. Until then it is handed out as it was. A reel somebody has already keeps the voice and the words
+  it had (docs/service.md, "A line put right").
 
 ### Version 439
 

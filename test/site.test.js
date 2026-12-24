@@ -698,7 +698,7 @@ describe('a page for each example reel', () => {
   });
 
   it('gives the reel that explains Pixel Reel, and every example, a page of its own', () => {
-    const hard = ['electric-wire', 'time-slows-down', 'the-big-bang', 'how-chatgpt-talks', 'dark-matter', 'butterfly-tornado'];
+    const hard = ['electric-wire', 'time-slows-down', 'the-big-bang', 'how-chatgpt-talks', 'dark-matter', 'butterfly-tornado', 'bigger-infinities'];
     assert.deepEqual(WATCH, ['pixel-reel', ...EXAMPLES.map((example) => example.name), ...hard, 'dracula-letter'], 'and the letter beside the box, which is no poster');
     for (const name of hard.filter((one) => one !== SPARE_EXAMPLE)) assert.ok(!html.home.includes(`data-reel="${name}"`), `${name} is on the other reels' pages, not the home page`);
     assert.ok(watchPage('pixel-reel', 'https://reels.example').includes('<meta property="og:description" content="What is Pixel Reel? A pixel reel: a short cartoon'), 'a question ends its own sentence');
@@ -707,6 +707,7 @@ describe('a page for each example reel', () => {
     const shown = new Set();
     for (const name of WATCH) {
       const page = watchPage(name, 'https://reels.example');
+      for (const scene of JSON.parse(readFileSync(root(`reels/${name}/reel.json`), 'utf8')).scenes) assert.doesNotMatch(scene.title, /^Scene \d+$/, `${name}: each scene has a name of its own under its picture`);
       assert.ok(page.includes(`<title>${watchTitle(name)}</title>`), name);
       assert.ok(page.includes(`<h1 class="sr-only" id="watch-title">${title(name)}</h1>`), name);
       assert.ok(page.includes(`<div class="reel big-shown" data-reel="${name}">`), `${name}: its player is on the page`);
@@ -3786,9 +3787,9 @@ describe('before the page is drawn', () => {
     // the reel's poster had it, and the browser scrolled up to the poster's top to show it: Rename then Escape, Cancel or
     // Save, or Delete then No, moved the reel 150 to 184 pixels down at the biggest letters (round 138, Maureen)
     const mine = readFileSync(root('site/js/mine.js'), 'utf8');
-    assert.match(mine, /const backTo = \(reel, pressed\) => \[\.\.\.list\.querySelector\(`a\[href="\/r\/\$\{reel\.id\}"\]`\)\?\.closest\('li'\)\?\.querySelectorAll\('\.mine-keys button'\) \?\? \[\]\]\n {4}\.find\(\(key\) => seen\(key\) === pressed\)\?\.focus\(\{ preventScroll: true \}\);/);
-    assert.match(mine, /draw\(\);\n {10}backTo\(reel, seen\(rename\)\);/, 'Rename: saved, or let be with Escape or Cancel');
-    assert.match(mine, /const keep = \(\) => \{ draw\(\); backTo\(reel, seen\(remove\)\); \};/, 'Delete, or Take off my list: not after all');
+    assert.match(mine, /const backTo = \(reel, does\) => list\.querySelector\(`a\[href="\/r\/\$\{reel\.id\}"\]`\)\?\.closest\('li'\)\?\.querySelector\(`\[data-does="\$\{does\}"\]`\)\?\.focus\(\{ preventScroll: true \}\);/);
+    assert.match(mine, /draw\(\);\n {10}backTo\(reel, 'rename'\);/, 'Rename: saved, or let be with Escape or Cancel');
+    assert.match(mine, /const keep = \(\) => \{ draw\(\); backTo\(reel, 'remove'\); \};/, 'Delete, or Take off my list: not after all');
     assert.equal((mine.match(/backTo\(reel\)/g) ?? []).length, 0);
   });
 
@@ -5547,6 +5548,11 @@ describe('a link to the page someone is on, and a list of big rows', () => {
 });
 
 describe('the head of Easier reading and of the other panels', () => {
+  // 24 Dec 2026: "Sent to" and an address of 28 letters held the panel wider than a small phone, and Close was off its edge; one of 45 did it on every phone, and on a laptop
+  it('is no wider than the screen for a long email address, so Close is on it', () => {
+    assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\n\.account-says \{[^}]* overflow-wrap: anywhere; \}/);
+  });
+
   // round 113: the panel is longer than the screen at every size, and Done went out of sight with the first turn of the wheel
   it('stays at the top of the panel as it scrolls, where it was, so Done and Close are always in sight', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8');
@@ -5719,7 +5725,7 @@ describe('Find a reel, on Your reels', () => {
   });
 
   it('puts the others out of sight without drawing the list again, and a reel out of sight takes no room', () => {
-    assert.match(mine, /item\.hidden = !findsReel\(item\.called, findBox\.value\);/);
+    assert.match(mine, /item\.hidden = !\[item\.called, item\.querySelector\('\.poster-title'\)\?\.textContent\]\.some\(\(name\) => findsReel\(name, findBox\.value\)\);/);
     assert.match(css, /\n\.mine-reel\[hidden\] \{ display: none; \}/);
     assert.match(mine, /list\.replaceChildren\(\.\.\.items\);\n {4}narrow\(\);/, 'a list drawn again (a rename, a delete) is still narrowed');
   });
@@ -6496,10 +6502,9 @@ describe('what a screen reader says on the site', () => {
   it('names the reel that Rename and Delete are for, and keeps the keyboard on the key after a rename', () => {
     const mine = readFileSync(root('site/js/mine.js'), 'utf8');
     assert.match(mine, /for \(const key of \[rename, remove\]\) key\.append\(el\('span', 'sr-only', ` \$\{calledMine\(reel\)\}`\)\);/);
-    // a key is found again by its own words: with the reel's name in them, a renamed reel's Rename was not found
-    assert.match(mine, /const seen = \(key\) => key\.firstChild\.textContent;/);
-    assert.match(mine, /\.find\(\(key\) => seen\(key\) === pressed\)/);
-    assert.match(mine, /backTo\(reel, seen\(rename\)\);/);
+    // a key is found again by what it does: with the reel's name in its words, a renamed reel's Rename was not found, nor either on a page the browser translates
+    assert.match(mine, /rename\.dataset\.does = 'rename';\n {6}remove\.dataset\.does = 'remove';/);
+    assert.match(mine, /backTo\(reel, 'rename'\);/);
   });
 
   it('names each small key once, by its title, which a mouse held over it shows too', () => {
@@ -6514,7 +6519,7 @@ describe('what a screen reader says on the site', () => {
     // it stayed there under the playing reel, for anyone reading the page again (round 139, Lee)
     const watch = readFileSync(root('site/js/watch.js'), 'utf8');
     assert.match(watch, /says\.textContent = waited && !itself \? readySaid : '';/, 'said when the reel is ready, and does not play by itself');
-    assert.match(watch, /root\.addEventListener\('reelplay', \(\) => \{ if \(says\.textContent === readySaid\) says\.textContent = ''; \}\);/, 'and gone once it plays');
+    assert.match(watch, /root\.addEventListener\('reelplay', \(\) => \{ says\.textContent = ''; \}\);/, 'and gone once it plays');
   });
 
   it('says none of the marks the stylesheet draws', () => {

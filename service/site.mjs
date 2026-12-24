@@ -66,7 +66,8 @@ const HARD = [
   { name: 'the-big-bang', scene: 4, kind: 'A hard question' },
   { name: 'how-chatgpt-talks', scene: 3, kind: 'A hard question' },
   { name: 'dark-matter', scene: 5, kind: 'A hard question' },
-  { name: 'butterfly-tornado', scene: 7, kind: 'A hard question' }
+  { name: 'butterfly-tornado', scene: 7, kind: 'A hard question' },
+  { name: 'bigger-infinities', scene: 6, kind: 'A hard question' }
 ];
 
 /** The reel that explains Pixel Reel, on How it works, and as a poster among the examples on a reel's own page. */
@@ -810,7 +811,8 @@ export function privacyDoor(door) {
     nobody: `**An account, only if you make one:** your email address, how you sign in, the days you joined\n  and last came, how many reels you made in the day or month, which emails you want,${door.counts ? ' the last day\n  you made one, whether you made one a week and four weeks after you joined, one word\n  for where you first came from, such as Google, the name of the link of ours you pressed,' : ''} and\n  a list of your reels, so they are on every device you sign in on. [Close it any\n  time](/account/delete), under Your account at the top of the page: the address and the list go at once.${door.till ? ' If you pay: which plan, until when, and\n  your time zone, so our emails name the right day.' : ''}${door.till?.own ? " If your reels have your own ending:\n  its name, web address and logo, until you take them off or close your account. A reel you\n  made keeps its own until you delete it." : ''}`,
     counted: '**A count, to stop misuse:** your internet address is counted for up to a day. It is never\n  written down. Reels made without an account are counted on your device too.',
     doorwho: `- **[Cloudflare](https://www.cloudflare.com/privacypolicy/)** checks that a person, not a robot,\n  asks for a new reel. It sees your internet address and your browser, not your words.\n${(door.ways ?? []).map(companySaid).join('')}- **[Resend](https://resend.com/legal/privacy-policy)** sends our emails: the number to sign\n  in with, a welcome, and a note if your reels run out${door.till ? ' or you pay' : ''}. It sees your email address,\n  and tells us whether an email arrived. We count how many, never whose.\n${door.till ? '- **[Stripe](https://stripe.com/privacy)**, only if you pay, takes your payment on its own page. It sees\n  your email address and your card. Pixel Reel never sees your\n  whole card number. If you change plan we show you its last four numbers, and do not keep them.\n' : ''}`,
-    cookies: '- Two small cookies: one keeps you signed in, and one counts the reels this device made without\n  an account. Neither follows you to other websites.\n' + (door.ways?.length ? '- One more while you sign in with a company, gone within half an hour.\n' : ''),
+    cookies: '- Two small cookies: one keeps you signed in, and one counts the reels this device made without\n  an account. Neither follows you to other websites.\n' + (door.ways?.length ? '- One more while you sign in with a company, gone within half an hour.\n' : '')
+      + '- When you sign out, the reels you saved on that device to work with no internet go from it. A code\n  stays, which does not say which reels they were, so that they are saved again when you sign back in there.\n',
     deletehere: 'was made on or any you sign in on'
   };
 }
@@ -881,7 +883,7 @@ export function tillWords(till) {
   if (!till?.from) {
     return {
       freepromise: 'Free', freefact: "It's free", freemore: 'No card needed.', freelead: 'It is free.',
-      freepress: 'Nothing. It is free.', freeabout: 'Pixel Reel is free.', freehome: 'Free, and made for', freeterms: 'Pixel Reel is free, and offered as it is.', freefair: 'so it\n  works for everyone.', payterms: till ? payTerms(till) : '', whosells: whoSells(till), whoruns: whoRuns(till)
+      freepress: 'Nothing. It is free.', freeabout: 'Pixel Reel is free.', freehome: 'Free, and made for', freeterms: 'Pixel Reel is free, and offered as it is.', freefair: 'so it\n  works for everyone.', closepay: till ? CLOSE_PAY : '', payterms: till ? payTerms(till) : '', whosells: whoSells(till), whoruns: whoRuns(till)
     };
   }
   const from = `from ${till.from.join(' or ')} a month`;
@@ -889,7 +891,7 @@ export function tillWords(till) {
     freepromise: 'Free to try', freefact: 'Free to try', freemore: `You only pay if you want more new reels: ${from}.`,
     freelead: 'It is free to try.',
     freepress: `Nothing to try it. More new reels are ${from}.`, freeabout: 'Pixel Reel is free to try.', freehome: 'Free to try, and made for', freeterms: 'Pixel Reel is free to try, and offered as it is.',
-    freefair: 'so it\n  works for everyone.', payterms: payTerms(till), whosells: whoSells(till), whoruns: whoRuns(till)
+    freefair: 'so it\n  works for everyone.', closepay: CLOSE_PAY, payterms: payTerms(till), whosells: whoSells(till), whoruns: whoRuns(till)
   };
 }
 
@@ -898,6 +900,9 @@ const whoSells = (till) => (till?.who ? `### ${WHO_SAYS} {#who}\n\nYou buy Pixel
 
 /** The privacy page's way to who runs Pixel Reel, which is whoever sells it, where the terms say (whoSells). */
 const whoRuns = (till) => (till?.who ? ` ([who that is](${WHO_AT}))` : '');
+
+/** What becomes of a plan as its account is closed, on the page that says what goes and what stays: it said nothing of it (24 Dec 2026). */
+const CLOSE_PAY = '- **Do you pay for Pixel Reel?** That stops, and the month you paid for ends too. Stripe, who takes the\n  payments, keeps its own record of them.\n';
 
 /** The terms' own rule about paying, where there is a till: how it goes on, stops and is given back, and who is paid. */
 const payTerms = (till) => `

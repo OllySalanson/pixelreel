@@ -47,15 +47,15 @@
   ]
  },
  "how-do-touchscreens-feel-your-finger": {
-  "from": "6cb340a4eb39d4fe",
+  "from": "0672c7d735b57212",
   "says": [
    "Touchscreens feel your finger because your body completes a tiny electric circuit. The screen notices where that circuit changes.",
    "Just under the glass, a layer holds a faint charge spread evenly across the screen. Nothing moves until you arrive.",
-   "Your body carries electricity easily, unlike dry air, so it offers charge an easier way out. It inches closer.",
-   "On touching, a little charge flows into your finger, like a crowd edging through one open door. That spot dips slightly.",
+   "Your body carries electricity easily, unlike dry air. So as your finger comes close, the charge under the glass feels its pull.",
+   "Touch the glass, and your finger pulls hardest, straight through it, like a magnet through paper. The charge at that spot dips slightly.",
    "Tiny wires read that dip across the layer and pinpoint the spot. So the phone knows exactly where you touched.",
-   "That's why thick gloves fail, blocking your charge from the glass. A special stylus lets a little through instead.",
-   "So every tap borrows a tiny charge through you at one spot. The screen simply reports where it went."
+   "Thick gloves don't work, because they hold your finger too far away to pull on the charge. A special stylus pulls just as a finger does.",
+   "So every tap pulls on a tiny charge at one spot. The screen simply reports where that was."
   ]
  },
  "how-do-you-make-a-strong-password": {
@@ -93,15 +93,27 @@
    "That's why compasses misbehave near steel bridges, power lines and iron, and wander off near the pole. Use one away from metal, with a map."
   ]
  },
+ "how-does-a-key-know-its-own-lock": {
+  "from": "401e2dfc435a5ae3",
+  "says": [
+   "It doesn't know at all. A key works because its cuts lift the inside pins to exactly the right height.",
+   "Inside the lock are springy pins stacked in a row. Pushed down, they jam across the cylinder, so it can't turn.",
+   "Slide the right key in, and each tooth lifts its pin, like steps rising to form one flat path for turning.",
+   "When every pin stack lines up level, nothing sticks across the join. Then the cylinder is free to turn.",
+   "A wrong key lifts some pins too high, others too low. One still blocks the join, so it won't turn.",
+   "Each lock is made for one pattern of pin lengths. That pattern is cut into its key, tooth by tooth.",
+   "So a copy must match those heights exactly, not just look similar. That close fit is the whole secret."
+  ]
+ },
  "how-does-a-qr-code-still-work-when-torn": {
-  "from": "75ae45bc4487fabc",
+  "from": "1245c79128a7a619",
   "says": [
    "A torn QR code can still work because it hides spare copies inside. So a scanner can rebuild the bits that are missing.",
    "The information isn't stored in just one place in that square. It's spread out, with safety copies tucked among the black and white blocks.",
    "First, the scanner finds the three big corners to get its bearings. Then it reads whatever blocks are still clear and undamaged.",
    "The spare copies let it work out the gaps, like guessing a word you half-heard across a noisy room. It fills in the missing bits.",
-   "Some QR codes carry more spares than others, up to about a third extra. Those tougher ones survive a bigger tear, but look more crowded.",
-   "But a tear can still beat it if too much data is gone. Rip off a corner block or half the square, and there's nothing left to rebuild from.",
+   "Some QR codes carry more spares than others. The toughest can lose nearly a third of their pattern and still work, but they look more crowded.",
+   "But a tear can still beat the spares if too much is gone. Rip off half the square and a big corner goes too, leaving too little to rebuild from.",
    "So it's always worth trying to scan a damaged code. The spares doing the quiet rebuilding might be exactly enough to save it."
   ]
  },
@@ -142,15 +154,15 @@
   ]
  },
  "what-does-a-candle-flame-actually-burn": {
-  "from": "a225e2609da4bf8d",
+  "from": "97f6d1d185b02474",
   "says": [
    "It burns wax vapour, not the wick or the solid candle itself. Heat turns some wax into an invisible gas.",
    "The flame's heat melts the wax near the top. That makes a little pool of liquid wax around the wick.",
    "Liquid wax climbs the wick through tiny spaces, like water up a sponge. Near the flame, heat turns it to vapour.",
    "The vapour mixes with oxygen in the air and burns. It gives out heat and light, plus water and carbon dioxide.",
    "The gas burns round the edges, where it meets the air. Down near the wick, that's the faint blue bit.",
-   "The yellow glow mostly comes from tiny soot heated white-hot in the flame. Cover it, and that vapour escapes as smoke.",
-   "Blowing it out cuts off the vapour, so the flame dies and the wick smoulders. Relight it, and melted wax starts the flow again."
+   "The yellow glow mostly comes from tiny specks of soot, so hot that they shine. Snuff out the flame, and the last vapour drifts off as smoke.",
+   "Blowing sweeps the hot vapour away, so the flame dies and the wick smoulders. Relight it, and the heat gets the wax flowing again."
   ]
  },
  "why-can-you-hear-the-sea-in-a-shell": {
@@ -190,12 +202,12 @@
   ]
  },
  "why-do-bananas-ripen-everything-near-them": {
-  "from": "81249be0d3a51159",
+  "from": "315ddff445d0419b",
   "says": [
-   "Bananas give off ethylene, a gas that tells nearby fruit to ripen. Riper bananas make even more of it.",
+   "Bananas give off ethylene, a gas that tells nearby fruit to ripen. They make much more once they start ripening themselves.",
    "Ethylene is fruit's own ripening signal, made inside it as it grows. It switches on softening, sweetening and colour change.",
    "Ripening makes more ethylene, which makes more ripening, so it speeds itself up. Bananas are good at giving it off.",
-   "Apples, avocados and tomatoes listen out for that same gas. When it reaches them, they start softening and sweetening too.",
+   "Apples, avocados and tomatoes listen out for that same gas. When it reaches them, they start softening and ripening too.",
    "Trapped in a bowl or paper bag, the gas hangs around the fruit instead of drifting away. So everything ripens faster together.",
    "Keep bananas apart from other fruit if you want them to last longer. Put a ripe one in a bag to hurry that fruit instead.",
    "That's why one soft banana can hurry the bunch beside it along. It's not touch spreading ripeness, it's gas in the air."
@@ -214,15 +226,49 @@
   ]
  },
  "why-do-flamingos-stand-on-one-leg": {
-  "from": "b78b75e18170f4b0",
+  "from": "9da68ce8385306b3",
   "says": [
    "Flamingos stand on one leg to keep warm in cold water. Tucking one leg up stops heat escaping so quickly.",
    "A flamingo's legs are bare, with no warm feathers on them. So heat leaves through those legs much faster than through its body.",
    "With both legs in the water, even more heat would be lost. Tucking one leg into its warm feathers cuts that loss in half.",
    "Think of standing in a cold puddle with your bare feet in it. Pulling one foot out lets it warm up under your coat.",
-   "It looks unsteady, but a flamingo's knee joints lock quite neatly. So standing on one straight leg is surprisingly stable.",
+   "It looks unsteady, but the flamingo's own weight settles its hip and knee in place. So standing on one leg takes hardly any effort.",
    "The tucked leg rests and warms up under the feathers. Flamingos swap legs now and then, sharing the work and the chill.",
    "Next time you see a flock at dawn, look for the swapped legs. That steady swapping is the clue they are saving heat."
+  ]
+ },
+ "why-do-kettles-go-quiet-before-they-boil": {
+  "from": "728ca6e16e3bb38c",
+  "says": [
+   "Kettles go quiet just before boiling because bubbles stop collapsing as they rise. They survive and reach the top.",
+   "At first, only water near the hot base makes bubbles. The water above is cooler, so those bubbles shrink and collapse.",
+   "Each collapse makes a tiny shock in the water, like a little tap. Millions together sound like singing, then rumbling.",
+   "As more water warms, bubbles rise farther before collapsing. Soon almost all the water is near 100 Celsius, or 212 Fahrenheit.",
+   "Then a bubble can rise all the way without collapsing. With far fewer collapses, the noise suddenly drops.",
+   "At a rolling boil, big bubbles burst at the surface and steam escapes. So it gets noisy again, just not in the same way."
+  ]
+ },
+ "why-do-paper-cuts-hurt-so-much": {
+  "from": "b73c8993344d76c3",
+  "says": [
+   "Paper cuts hurt so much because paper tears your skin, rather than slicing it cleanly, and your fingertips are full of nerves.",
+   "Your fingers feel touch especially well. They pack in far more nerve endings than your back or your legs do.",
+   "A knife slides through softly. Paper drags and frays skin, like a tiny saw through a ripe tomato, leaving a ragged tear.",
+   "That ragged tear stays open and exposes the nerves underneath. So even a small movement, or dry air, brushes straight against them.",
+   "And because the cut is shallow, it does not bleed much or seal itself quickly. You keep bending the finger, so it keeps reopening.",
+   "That is why they sting for so long. Press it closed, keep it clean, and let the skin heal without bending it."
+  ]
+ },
+ "why-do-plane-windows-have-a-tiny-hole": {
+  "from": "71dc49b995be282c",
+  "says": [
+   "The tiny hole lets cabin air through the middle pane, so only the outer pane takes the push. The middle one rests, as a spare.",
+   "Each window is really three panes stacked together, with a strong outer pane, a middle pane and an inner pane.",
+   "The tiny hole sits in that middle pane. Air slips through it, so pressure on both sides stays almost the same.",
+   "Outside, the air is thin and pushes weakly. Inside, cabin air pushes hard outward, trying to force the window out.",
+   "So the outer pane takes most of that push. The middle pane waits as a spare if the outer pane cracks.",
+   "The pane nearest you barely holds pressure at all. It is just there to stop the middle pane getting scratched.",
+   "So that dot at the bottom of the window is not damage. It is a vent keeping the panes balanced."
   ]
  },
  "why-do-songs-get-stuck-in-your-head": {
@@ -258,6 +304,18 @@
    "That means the jam itself creeps backwards down the road, even though every car in it is heading forwards.",
    "So when you reach it, the driver who braked is long gone, and there's nothing to see.",
    "You can help by leaving a good gap. Then you can ease off gently, and the braking needn't spread."
+  ]
+ },
+ "why-does-cling-film-cling": {
+  "from": "6f867e506e87c2de",
+  "says": [
+   "Cling film clings because tiny electric attractions pull its smooth plastic tight against itself. It's not glue at all.",
+   "When you pull it, the film stretches very thin. Two smooth layers of it can then sit close enough to hold each other.",
+   "All plastic has tiny parts that attract nearby things. When film touches itself, countless tiny pulls add up together.",
+   "Stretching can also leave the surface electrically charged. That charge helps it stick to a clean bowl, or to itself.",
+   "Water, grease or crumbs block those tiny pulls. So on wet or rough surfaces, it soon slips off.",
+   "Because it stretches tight, it follows every curve of the bowl. Pressed down well, it seals air out quite nicely.",
+   "So keep rims clean and dry, and press edges firmly down. Smooth dry contact gives tiny pulls their best chance."
   ]
  },
  "why-does-honey-never-go-off": {
@@ -331,14 +389,14 @@
   ]
  },
  "why-dont-spiders-stick-to-their-own-webs": {
-  "from": "100794664530f1f1",
+  "from": "7b29cc56ce5da727",
   "says": [
-   "Spiders don't stick because they mostly walk on the dry frame threads, not the sticky catching spiral in the middle.",
+   "Spiders don't stick because they mostly walk on the dry spokes of the web, not the sticky spiral wound round them.",
    "A spider knows its web by touch through its legs. Each vibration tells it where something has landed or moved.",
    "The web has two sorts of threads, doing different jobs. Dry threads hold it up, while the spiral carries glue.",
    "Its feet have claws and fine hairs that grip dry threads. They lift cleanly away, without catching on the glue.",
    "It places each foot carefully, like stepping stones over mud. It grips a dry thread, lifts, and steps again without touching glue.",
-   "Even crossing the sticky spiral, it steps between the glue droplets. Its raised, hairy legs touch as little as possible, so it slips free.",
+   "If it must cross the sticky spiral, its hairy legs touch as little as possible. Any glue they meet slides to the hair tips and slips off.",
    "So a fly gets trapped in glue meant for it, while the spider runs safely across. The trap was made only for its dinner."
   ]
  }

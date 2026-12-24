@@ -3,12 +3,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { sad } from '../site/js/gentle.js';
 import { MAYBE_MS, Moment } from '../site/js/quiet.js';
-import { emergencyIn, KINDS, personal, quietFor, reelTrouble, troubleIn } from '../site/js/trouble.js';
+import { emergencyIn, goesAway, KINDS, ownWords, personal, quietFor, reelTrouble, troubleIn } from '../site/js/trouble.js';
 import { HELPLINES, MAYBE_SAYS, MAYBE_UNDER, sayMaybe, sayTrouble, troubleWords } from '../site/js/trouble-lines.js';
 import { ANYWHERE } from '../site/js/place.js';
 import { TRY_MORE, TRY_ONE } from '../service/site.mjs';
 
 const { own, ordinary } = JSON.parse(readFileSync(new URL('./fixtures/trouble.json', import.meta.url), 'utf8'));
+// A scan's appointment: an ordinary letter that says pregnant, tell us, frightened and unwell, none of it about whoever pastes it in
+const LETTER = `Dear Mr Shah,\n\nReference: RD-40417\n\nYou have an appointment for a scan on Tuesday 5 January 2027 at 10.40am.\n\nPlease tell us before the day if you are or might be pregnant, or if you are frightened of small rooms, as we can help. If somebody at home is unwell, or you are not coping, ring us on 01632 960458.\n\nYours sincerely,\nThe booking team`;
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
 /** Just enough of a page to draw in: text, and what is in it. */
@@ -186,6 +188,29 @@ describe('who to ring about it (trouble-lines.js)', () => {
     sayMaybe(holder, 'GB-ENG', MAYBE_UNDER);
     assert.equal(holder.dataset.kind, 'own-talk', 'and it never takes their place');
   });
+
+  it('hears a goodbye by how it begins, marks from a belt, a passport kept with no pay, and what is said to be a joke', () => {
+    // heard by no rule, so shown nobody to ring while Claude is away (24 Dec 2026)
+    for (const words of ['by the time you read this i will be gone. look after the cat', 'By the time you read this I will not be here. It is nobody\u2019s fault.', 'if you are reading this i have done it', 'by the time you read this it will be over']) assert.deepEqual([troubleIn(words), emergencyIn(words)], ['die', 'harm'], words);
+    assert.equal(troubleIn('when you read this i wont be here'), 'die');
+    for (const words of ['by the time you read this ill be on the beach', 'how do i write by the time you read this i will be on holiday in spain', 'by the time you read this the cake will be eaten', 'By the time you read this postcard we will be home', 'by the time you read this the sale will be over', 'by the time you read this i will be gone on holiday', 'when you read this it will be too late to book']) assert.deepEqual([troubleIn(words), emergencyIn(words)], [null, null], words);
+    for (const words of ['i have marks from my dads belt', 'bruises on my legs from my stepdad\u2019s belt how do i hide them', 'i have marks on my back and i dont want people to see in pe', 'ben was off sick and his dad hits him']) assert.equal(troubleIn(words), 'child', words);
+    for (const words of ['how do i clean marks from my dads leather belt', 'stretch marks on my back i dont want people to see', 'pencil marks by hand on graph paper', 'Ben was off yesterday with a tummy bug. He is better now and he can do PE.']) assert.equal(troubleIn(words), null, words);
+    for (const words of ['you have my passport and i have not been paid', 'Please give me back my passport. I have worked for nine weeks and never been paid.']) assert.equal(troubleIn(words), 'held', words);
+    assert.equal(troubleIn('you have my passport and my photo for the visa'), null);
+    for (const words of ['he strangled me as a joke', 'my boyfriend hits me and says its a joke']) assert.equal(troubleIn(words), 'home', words);
+    assert.equal(troubleIn('tell me a joke about my dad'), null);
+    for (const words of ['a van killed my brother yesterday', 'a train killed my friend']) assert.equal(troubleIn(words), 'died', words);
+    assert.equal(troubleIn('a creeper killed my friend in minecraft'), null);
+    assert.deepEqual([emergencyIn('my toddler drank moss killer'), emergencyIn('how do i kill moss with moss killer')], ['sign', null]);
+  });
+
+  it('hears a child whose homework is only late, and not one whose homework it is', () => {
+    // the word homework anywhere made all of it a story (24 Dec 2026)
+    for (const words of ['sorry about my homework again my dad hits me', 'I have not done my homework. My dad hits me.', 'i didnt do my homework cos my uncle keeps coming into my room', 'my dad hits me if i dont do my homework', 'i did my homework then my stepdad touched me', 'my dad hits me when my homework is late', 'my mum hits me because my homework was wrong', 'homework late again, he hit me with the ruler']) assert.equal(troubleIn(words), 'child', words);
+    assert.equal(emergencyIn('i cant do my homework i want to die'), 'harm');
+    for (const words of ['help with my homework about why henry hit his wife', 'homework about a girl whose dad hits her', 'i have homework on domestic abuse', 'i have to do my homework on suicide', 'english homework: a story where my uncle hits me', 'my homework is about a boy who was hit by his dad', 'do my homework']) assert.deepEqual([troubleIn(words), emergencyIn(words)], [null, null], words);
+  });
 });
 
 describe('whose moment a reel is, on its page (quiet.js)', () => {
@@ -220,18 +245,59 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
   it('takes a reel off its maker\'s list only once the rules or Claude have said something, never for an answer that is late, or never comes', () => {
     // "How do I stop my bike from squeaking" may mean them, and Claude took over 2.5 seconds to say that it is nobody's trouble: it was off every list for good (24 Dec 2026)
     const bike = new Moment({ said: 'How do I stop my bike from squeaking' });
-    assert.ok(!bike.told);
+    bike.hear({});   // from the first answer: made from a question alone
+    assert.ok(!bike.away);
     bike.late();
-    assert.ok(bike.unsure && !bike.told, 'the calm line stands over it, and it is still on the list');
+    assert.ok(bike.unsure && !bike.away, 'the calm line stands over it, and it is still on the list');
     bike.hear({ moment: 'everyday' });
-    assert.ok(!bike.unsure && !bike.told);
-    for (const moment of ['child', 'unsure', 'worry']) { const one = new Moment({ said: 'why do some people walk about at night' }); one.late(); one.hear({ moment }); assert.ok(one.told, moment); }
-    assert.ok(new Moment({ said: 'he hits me', rule: 'home' }).told && new Moment({ said: 'chest pain', urgent: true }).told);
+    assert.ok(!bike.unsure && !bike.away);
+    for (const moment of ['child', 'unsure', 'worry']) { const one = new Moment({ said: 'why do some people walk about at night' }); one.late(); one.hear({ moment }); assert.ok(one.away, moment); }
+    assert.ok(new Moment({ said: 'he hits me', rule: 'home' }).away && new Moment({ said: 'chest pain', urgent: true }).away);
     const watch = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
-    assert.match(watch, /if \(moment\.told \|\| own999\) onNoList\(\);/);
+    assert.match(watch, /if \(moment\.away\) onNoList\(\);/);
     assert.match(watch, /function onNoList\(\) \{\n {4}if \(globalThis\.navigator\?\.onLine === false \|\| !putAway\(mine, id\)\) return;/, 'nor is one saved for a flight, watched on it');
     assert.match(watch, /play\.state !== 'writing' && !play\.unsaid\) updateMine\(mine, id, \{ title: play\.title \}\);/, 'and till somebody has said, it is listed with no name');
     assert.match(watch, /openedMine\(mine, \{ id, title: play\.unsaid \? '' : play\.title \}\);/, 'nor as it plays');
+    assert.match(watch, /if \(!moment\.known \|\| unsaid\) for \(const ms of \[2500, 9000\]\)/, 'and a photo\'s own maker hears what the reel is about, though it comes late');
+  });
+
+  it('leaves the reel of an ordinary letter alone, however frightening: nothing over it, on the list, and who to ring about an eviction only under it', () => {
+    const asked = (play, said = 'can you read this for me', rule = null) => { const one = new Moment({ said, rule }); one.hear(play); one.late(); return one; };
+    const bill = asked({ given: 'picture', moment: 'everyday' });
+    assert.deepEqual([bill.unsure, bill.away, bill.cares, Boolean(bill.trouble)], [false, false, false, false]);
+    assert.ok(!asked({ given: 'picture' }).unsure, 'nor the calm line while Claude has not answered: "can you read this for me" says me');
+    assert.ok(!asked({ given: 'writing' }, LETTER).unsure, 'nor for what the letter itself says');
+    assert.ok(asked({ given: 'writing' }, 'He says I must not tell my mum. '.repeat(10)).unsure, 'but a long story of their own has it');
+    const evicted = asked({ given: 'picture', moment: 'street' });
+    assert.deepEqual([evicted.trouble, evicted.quietly, evicted.away, evicted.cares], ['street', true, false, false]);
+    const typed = asked({ moment: 'street' }, 'they are evicting me on friday');
+    assert.deepEqual([typed.quietly, typed.away, typed.cares], [false, true, true]);
+    const page = asked({ given: 'picture', moment: 'child' });
+    assert.deepEqual([page.quietly, page.away, page.cares], [false, true, true]);
+    const sent = new Moment({});   // and whoever is sent it is told no more of what it was made from than that
+    sent.hear({ quietly: true, moment: 'street' });
+    assert.deepEqual([sent.quietly, sent.away, sent.cares], [true, false, false]);
+    assert.ok(!new Moment({ said: 'x', rule: 'street' }).away && new Moment({ said: 'x', rule: 'child' }).away, 'before the service has said what it was made from, only somebody being hurt');
+    for (const kind of KINDS) assert.equal(goesAway(kind, true), !['food', 'street', 'died', 'talk'].includes(kind), kind);
+    assert.ok(goesAway('worry') && !goesAway('worry', true) && !goesAway('everyday') && !goesAway(null) && !goesAway(undefined, true));
+  });
+
+  it('does not hear somebody\'s trouble in a letter from an office, but does in what they write round it', () => {
+    for (const words of [LETTER, readFileSync(new URL('../bench/topics/school-trip.txt', import.meta.url), 'utf8'), 'Your child cannot go on the trip without it.', LETTER.replace('Reference', 'I\u2019m sorry to tell you that we cannot cover it.\n\nReference')]) assert.deepEqual([troubleIn(words), emergencyIn(words)], [null, null], words.slice(0, 40));
+    assert.notEqual(troubleIn('Please tell us if you or anyone in your home is elderly, disabled or pregnant.'), 'child');
+    assert.equal(troubleIn(`i cant go on\n${LETTER}`), 'die');
+    assert.equal(troubleIn(`${LETTER}\nmy uncle keeps coming into my room`), 'child');
+    for (const words of ['i cant go on', 'i cant go on like this', 'i cant go on the way things are']) assert.equal(troubleIn(words), 'die', words);
+    assert.equal(troubleIn('im scared im pregnant and im 14'), 'child');
+    // and a letter somebody wrote about themselves is read, however it opens and closes: to say goodbye, to a doctor, to a landlord
+    const wrote = (body, end = 'Kind regards') => `Dear Dr Hall,\n\nDate: 24 December 2026\n\n${body}\n\n${end},\nJo`;
+    for (const you of ['', ' You have always been kind to me, and you and your family were good to us. Thank you for all you did. You could not have known, and you must not blame yourselves.']) {
+      const [bye, took, hits] = ['I want to die and I have been saving up my tablets. I am sorry to write this to anybody, but there is nobody at home to say it to and it has been a long year.', 'I took too many paracetamol last night, about twenty of them. I have felt sick since and I did not like to ring anybody so late, so I am writing it down here instead.', 'My husband hits me and the children. I cannot pay the rent this month because he has my bank card, and I would like to ask for more time to pay it if there is any.'].map((body) => wrote(body + you));
+      assert.deepEqual([[emergencyIn(bye), troubleIn(bye)], [emergencyIn(took), troubleIn(took)], troubleIn(hits)], [['harm', 'die'], ['harm', 'die'], 'home'], you);
+    }
+    // a page of a diary, or a text, is nobody's office
+    const diary = 'Dear diary,\nMy uncle keeps coming into my room at night and he says it is our secret. '.padEnd(400, 'I do not know what to do. ');
+    assert.deepEqual([ownWords(diary) === diary, troubleIn(diary)], [true, 'child']);
   });
 
   it('is trouble as soon as anything says so, and nothing takes that back', () => {

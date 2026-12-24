@@ -2069,7 +2069,7 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .account-digits { width: calc(8ch + 1.5rem); font-variant-numeric: tabular-nums; letter-spacing: 0.2em; }
 .account-form > .btn { justify-self: stretch; }
 .account-buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-.account-says { margin: 0; max-width: none; font-weight: 700; color: var(--box-mark); }
+.account-says { margin: 0; max-width: none; font-weight: 700; color: var(--box-mark); overflow-wrap: anywhere; }   /* their address is in it: a long one held the panel wider than a small phone, with Close off the edge */
 .account-says:empty { display: none; }
 .account .account-form .account-says { padding-inline-start: 0.75rem; box-shadow: inset var(--u) 0 0 var(--red); }   /* what is wrong, beside the box it is typed in */
 /* The account's own page (/you: youHtml, service/member.mjs): their plan on a band of night, the way to more on it where there is
@@ -2220,7 +2220,7 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
   .plans-what { font-size: 1.125rem; }
   .plans-wall, .plans-facts { margin-top: 0.75rem; }
   .plan { grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 0.5rem; min-height: 5rem; padding: 0.55rem 0; }
-  .plan b { min-width: 1.85em; font-size: 2rem; }
+  .plan b { min-width: 3.7rem; font-size: 1.875rem; }   /* three figures are no wider than the column, so every line's words begin in one place */
   .plan p { font-size: 1.0625rem; }
   .plan strong { font-size: 1.25rem; }
   .plan small { font-size: 0.9375rem; }

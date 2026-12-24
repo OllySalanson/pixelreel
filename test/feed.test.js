@@ -135,6 +135,11 @@ describe('a letter of their own, fed to Reelie', () => {
       assert.match(page.asked[0], /^\/r\/r1\/play\.json/);
       const answer = page.by('munch-own-answer');
       assert.equal(answer.hidden, true, 'nothing to say yet');
+      const [bubble] = page.by('munch-bubble');
+      assert.equal(bubble.textContent, chewingSays(null));
+      bubble.textContent = 'Je lis.';
+      await page.pass(300);
+      assert.equal(bubble.textContent, 'Je lis.', 'a browser that has put the page in French is not written over sixty times a second');
       await page.pass(ASK_MS);
       assert.deepEqual([answer.hidden, answer[1].textContent], [false, 'Year 4 is off to the zoo.']);
       await page.pass(ASK_MS * 3);

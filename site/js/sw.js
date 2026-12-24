@@ -31,9 +31,9 @@ const isSound = (path) => /^\/reels\/[a-z0-9-]+\/audio\/[A-Za-z0-9_-]+\.mp3$/.te
 /** Something of a made reel's: its page, what its player asks the service for, or a recording. Gives [, id, which]. */
 const reelFile = (path) => /^\/r\/([A-Za-z0-9_-]{16,64})(?:\/(play\.json|end\.png|audio\/[A-Za-z0-9_.-]{1,64}\.mp3))?$/.exec(path);
 
-/** One of the files a page loads: styles, scripts, fonts, pictures, and the reels the site plays. Not video, which is large. */
+/** One of the files a page loads: styles, scripts, fonts, pictures, the reels the site plays, and what the picture bank's page has shown. Not video, which is large. */
 const isFile = (path) => /^\/(?:site|src|fonts)\/[A-Za-z0-9._/-]+\.(?:css|js|woff2|png|jpg|webp|svg|ico|webmanifest|mp3)$/.test(path) || versionOf(path) ||
-  /^\/reels\/[a-z0-9-]+\/(?:reel|audio\/manifest)\.json$/.test(path) || path === '/favicon.ico';
+  /^\/reels\/[a-z0-9-]+\/(?:reel|audio\/manifest)\.json$/.test(path) || /^\/bank\/[a-z-]+\.json$/.test(path) || path === '/favicon.ico';
 
 /** The version in the address of a script or styles, `/v/<version>/site/js/main.js`, or null: what is there never changes. */
 const versionOf = (path) => /^\/v\/([A-Za-z0-9_-]{12})\/[A-Za-z0-9._/-]+\.(?:css|js)$/.exec(path)?.[1] ?? null;

@@ -112,7 +112,8 @@ export function startFeed({ holder, canvas, x, small, leave }) {
 
   const again = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(draw); };
   const write = (line) => { over.textContent = line?.over ?? ''; told.textContent = line?.says ?? ''; };
-  const say = (words) => { if (asks.textContent !== words) asks.textContent = words; says.hidden = !words; };
+  let saying = '';   // kept here, never read off the page, where a browser may have put it in another language
+  const say = (words) => { if (words !== saying) asks.textContent = saying = words; says.hidden = !words; };
   /** Goes on to `next`: what he is doing, and the keys that go with it. */
   const now = (next) => {
     at = next;
