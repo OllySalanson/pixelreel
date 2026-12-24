@@ -441,8 +441,8 @@ export function startLookingIn() {
   look();
 }
 
-/** How long a press hears nothing before it says so (STILL_SAYS), and before it is taken as lost and sent again. */
-export const ANSWER_SLOW_MS = 10_000, ANSWER_LOST_MS = 20_000;
+/** How long a press hears nothing before it says so (STILL_SAYS), and before it is taken as lost and sent again: a photo's last piece may be a long time going once the browser has let go of it. */
+export const ANSWER_SLOW_MS = 10_000, ANSWER_LOST_MS = 20_000, PHOTO_LOST_MS = 60_000;
 const SENDS_MOST = 3;
 export const STILL_SAYS = 'Still trying. Nothing is lost.';
 
@@ -484,10 +484,10 @@ export async function answerTo(send, headers, { again = false, still = null, sto
  * `wanted` is told true while the check waits for a tick, and false once it has it (RobotCheck).
  * `asked` is what is sent (before it is made a string, where it has notes: alike), for it to say which press it is (pressOf), so that one whose answer is lost is not made twice.
  */
-export async function throughDoor(send, { check = null, kept = false, asked = null, wanted = null, still = null, stop = null } = {}) {
+export async function throughDoor(send, { check = null, kept = false, asked = null, wanted = null, still = null, stop = null, lost = ANSWER_LOST_MS } = {}) {
   const press = asked ? await pressOf(`${placeHeaders()['x-reel-place']} ${alike(asked)}`) : null;
   const ask = async (headers) => {
-    const { res, answer } = await answerTo(send, press ? { ...headers, 'x-reel-press': press.word } : headers, { again: Boolean(press), still, stop }).catch((err) => {
+    const { res, answer } = await answerTo(send, press ? { ...headers, 'x-reel-press': press.word } : headers, { again: Boolean(press), still, stop, lost }).catch((err) => {
       if (err instanceof TypeError) check?.again?.({ sure: true });   // it never got out: nor did the check that was asked for beside it
       throw err;
     });
@@ -496,9 +496,11 @@ export async function throughDoor(send, { check = null, kept = false, asked = nu
   };
   // a token's header, or none to be had: then an empty check, never none, as a request with none is from a page opened while the door was off (Door.admit)
   const token = async (fresh) => {
-    try { return { headers: { 'x-reel-check': await check.token({ fresh, wanted }) } }; } catch (err) {
+    let says = setTimeout(() => still?.(), ANSWER_SLOW_MS);   // it too may be waiting on a signal
+    const tick = (on) => { clearTimeout(says); says = null; return wanted?.(on); };
+    try { return { headers: { 'x-reel-check': await check.token({ fresh, wanted: tick }) } }; } catch (err) {
       return { headers: { 'x-reel-check': '' }, lost: err };
-    }
+    } finally { clearTimeout(says); }
   };
   if (!check) return ask({});
   const refused = ({ res, answer }) => res.status === 403 && answer.check;

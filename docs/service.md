@@ -1827,6 +1827,11 @@ time and a button under them, Make my reel (Make my next reel beside a reel).
   Dec 2026), a phone that lost its signal just after Make it was told to try again, and the second press made a second reel: the
   first was counted and never shown. Make a simpler one, Make a shorter one and the questions at a reel's end do the same. The
   browser button sends no such word, so its presses are each a reel, as before.
+- **When no answer comes** (24 Dec 2026). At the edge of a mast what is sent gets there, its answer never comes back, and nothing tells the phone so: "One
+  moment." stood for as long as anybody looked. So a press that has heard nothing for ten seconds says "Still trying. Nothing is lost.", and after twenty (a
+  photo a minute, as its last piece may be long on its way) it is sent again, three times in all, as the same press; then it says that Pixel Reel could not be
+  reached (`answerTo` in `site/js/door.js`). A robot check asked for with no signal goes nowhere, and Cloudflare waits half a minute to say so, which the next
+  press then waited for with full signal back. It is asked for afresh as the browser says it is online, at the next press, and after a press that never got out (`RobotCheck.again`).
 - **How much drawing.** Nobody chooses, and nothing is drawn while a visitor waits
   (docs/bank.md, "When the bank has no picture"). Drawing: Low, Medium
   or High under the box beside a reel was taken away on 16 Dec 2026. An `effort` still sent
