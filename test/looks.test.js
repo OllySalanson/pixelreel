@@ -119,6 +119,15 @@ describe('the You of a reel', () => {
     assert.ok(watch.indexOf('sayHelp(helpHere(sessionStorage, id))') < watch.indexOf('startWhich(document'), 'told before it is asked');
   });
 
+  test('nor over anything but the site\'s own questions, as the service says on the page itself', () => {
+    const watch = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
+    assert.match(watch, /\n {2}const playful = 'playful' in holder\.dataset;/);
+    const [, asked] = /\n {2}if \(waiting && maker && playful\) \{\n([\s\S]*?)\n {2}\}\n/.exec(watch);
+    assert.match(asked, /startWhich\(/);
+    assert.match(asked, /meet\(readYou\(/, 'nor does whoever they were last time walk on');
+    assert.equal(watch.split('startWhich(').length, 2, 'asked nowhere else');
+  });
+
   test('is chosen on a page that says so, and in private', () => {
     const script = readFileSync(new URL('../site/js/which.js', import.meta.url), 'utf8');
     assert.doesNotMatch(script, /count\(|fetch\(|sendBeacon/, 'never counted and never sent');
