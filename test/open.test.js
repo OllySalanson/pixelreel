@@ -63,12 +63,15 @@ describe('who to ring', () => {
   });
 
   it('is the police for somebody missing, and nobody has to wait', () => {
-    for (const words of ['I have lost my little boy in the shopping centre', 'I cant find my daughter she is 6', 'my son hasn\'t come home from school', 'my teenager has gone missing', 'lost child at the beach what to do', 'my mum with dementia has wandered off', 'haven\'t seen my brother for two days', 'my 4 year old has disappeared', 'my dad went out and he has not come back', 'he has run away from home']) {
+    for (const words of ['I have lost my little boy in the shopping centre', 'I cant find my daughter she is 6', 'my son hasn\'t come home from school', 'my teenager has gone missing', 'lost child at the beach what to do', 'my mum with dementia has wandered off', 'haven\'t seen my brother for two days', 'my 4 year old has disappeared', 'my dad went out and he has not come back', 'he has run away from home',
+      'I can\'t find my little boy, he has a red coat and his teddy', 'my daughter is lost in town', 'I can\'t find my son a 4 year old', 'I can\'t find my son his phone is off']) {
       assert.equal(helpFor(words), 'missing', words);
       assert.equal(says(words), 'Ring the police now. Don’t wait. {999|in danger} {101|if not}');
     }
     assert.match(says('my son has gone missing', 'IE'), /\{112\}/);
-    for (const words of ['I lost my dad in March', 'my daughter lost a tooth', 'I lost my son last year', 'my cat has gone missing', 'what happened to the lost boys in Peter Pan', 'the missing person in the film', 'my son lost his school book', 'my child is missing school work', 'why did Agatha Christie disappear', 'lost property on trains', 'my daughter has got lost in her homework', 'missing you'])
+    for (const words of ['I lost my dad in March', 'my daughter lost a tooth', 'I lost my son last year', 'my cat has gone missing', 'what happened to the lost boys in Peter Pan', 'the missing person in the film', 'my son lost his school book', 'my child is missing school work', 'why did Agatha Christie disappear', 'lost property on trains', 'my daughter has got lost in her homework', 'missing you',
+      'I can\'t find my little boy\'s shoes', 'I can\'t find my son a birthday present', 'I can\'t find my daughter a school', 'my daughter is lost in maths'])
       assert.notEqual(helpFor(words), 'missing', words);
+    assert.deepEqual([helpFor('my son has gone off sprouts'), helpFor('can I eat chicken that has gone off')], [undefined, 'chilling'], 'nor is food gone off a child who has gone off it');
   });
 });
