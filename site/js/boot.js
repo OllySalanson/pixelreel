@@ -327,8 +327,9 @@
   // what was chosen as it wakes (notes.js). Speak is left as it is: nobody is listened to ten seconds after they pressed.
   let kept = null;
   addEventListener('click', (e) => {
-    const key = e.target?.closest?.('button[data-choose], button[data-open], #mynotes-file, #mynotes-turn, .mynotes-try-one, #munch-ask');
+    const key = e.target?.closest?.('button[data-choose], button[data-open], #mynotes-file, #mynotes-turn, .mynotes-try-one, #munch-ask, #mynotes-make');
     if (!key || key === kept || key.pixelreel) return;
+    if (key.id === 'mynotes-make' && !document.getElementById('mynotes-box').value.trim() && !document.getElementById('mynotes-files').files?.length) { document.getElementById('mynotes-box').focus(); return; }   // nothing to make a reel of yet: here is where to write it
     if (key.id === 'mynotes-file') { document.getElementById('mynotes-files').click(); return; }
     kept?.pixelreelPressed();   // another one, pressed before: only one of them is meant
     kept = key;
@@ -376,6 +377,23 @@
   });
   // the scripts did not come: nothing is starting
   addEventListener('error', (e) => { if (e.target?.type === 'module') forget(); }, true);
+
+  // Watch the answer too, by a press or by Enter in the box. It is off in the page as it comes, for a browser that runs no scripts, and a question typed, or a
+  // photo given, and it pressed came to nothing until the box was awake, without a word (24 Dec 2026). It is on from the moment it is read.
+  const turnOn = () => { const make = document.querySelector('.mynotes[data-first] #mynotes-make'); if (make) make.disabled = false; return Boolean(make); };
+  if (!turnOn()) {
+    const comes = new MutationObserver(() => { if (turnOn()) comes.disconnect(); });
+    comes.observe(root, { childList: true, subtree: true });
+    addEventListener('DOMContentLoaded', () => comes.disconnect());
+  }
+  addEventListener('submit', (e) => { if (e.target?.id === 'mynotes-add') e.preventDefault(); });   // which would load the page again
+  addEventListener('keydown', (e) => {
+    const box = e.target, make = box?.id === 'mynotes-box' && e.key === 'Enter' ? document.getElementById('mynotes-make') : null;
+    if (!make || make.pixelreel || make.disabled || e.shiftKey || e.altKey || e.isComposing) return;
+    if (!e.ctrlKey && !e.metaKey && /[:,]\s*$/.test(box.value.slice(0, box.selectionStart))) return;   // a new line, as goesOn has it (notes.js)
+    e.preventDefault();
+    if (!e.repeat) make.click();
+  });
 
   // Things to try on the home page (Try one, with the box) that this device has made a reel of
   // go to the end of the list, oldest first, which notes.js keeps: so someone coming back is
