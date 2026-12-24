@@ -5,7 +5,7 @@
 // sign in with, or a link sent by email with a number to type. Signed in, what is theirs is on a page of its own (/you, you.js).
 // The words here are the service's too.
 
-import { countJoined } from './count.js';
+import { countJoined, mention } from './count.js';
 import { backWhen, zoneHere } from './given.js';
 import { forgetReel } from './kept.js';
 import { startPerson } from './menu.js';
@@ -93,6 +93,7 @@ export const REELS_LEFT = 'pixelreel-left';
 export const LAST = 'pixelreel-last';
 export function keepLast(told, storage = globalThis.localStorage) {
   if (!('last' in told)) return;
+  if (told.last) mention('last_free');
   try { if (told.last) storage.setItem(LAST, String(told.last)); else storage.removeItem(LAST); } catch { /* not asked, until they press Make it */ }
 }
 
@@ -527,6 +528,7 @@ export function startDoor() {
   const showLeft = (now) => {
     const here = now.signedIn ? leftHere(now) : null;
     markLeft(root, here);
+    if (here?.none && !here.paid) mention('last_free');
     for (const [name, words] of Object.entries(here?.says ?? LEFT_UNSAID)) for (const el of document.querySelectorAll(`[data-${name}]`)) el.textContent = words;
     try { if (here) localStorage.setItem(REELS_LEFT, JSON.stringify(here)); else localStorage.removeItem(REELS_LEFT); } catch { /* shown on this page all the same */ }
   };
@@ -545,9 +547,10 @@ export function startDoor() {
     taken();
     try { localStorage.setItem(ACCOUNT_SEEN, 'in'); } catch { /* nothing seen, so the service is asked */ }
   }
-  // and said to the page, as signing in here is (signedIn), for what it was in the middle of
+  // and said to the page, as signing in here is (signedIn), for what it was in the middle of; `here`, as it was in this tab, and not
+  // heard of from another
   const first = look();
-  first.then((now) => { if (now?.signedIn && (arrived || before !== 'in')) dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: true } })); });
+  first.then((now) => { if (now?.signedIn && (arrived || before !== 'in')) dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: true, here: arrived } })); });
   // to a company, and back to this page, at the box on the home page, with the box ticked or not
   const companyKeys = [...document.querySelectorAll('a[data-way]')];   // in the panel, and beside a reel (askHtml, service/joining.mjs)
   const aim = () => {
@@ -572,7 +575,7 @@ export function startDoor() {
   const offer = dialog.dataset.offer ?? '';
   // Signed in: the panel goes, and they are back where they were, with a tick on the person in the bar, and the home page theirs
   // (front.mjs). It stood open on Sign out and Close account, over the very thing they had signed in to do (23 Dec 2026)
-  const signedIn = (known = null) => {
+  const signedIn = (known = null, { here = true } = {}) => {
     says.textContent = '';
     step = 'in';
     mark(true);
@@ -584,7 +587,7 @@ export function startDoor() {
     const there = (key) => key?.getClientRects().length > 0;   // what opened it can go as they are in: the ask beside a reel
     if (!there(back)) back = [...document.querySelectorAll('.top-account')].find(there) ?? null;
     dialog.close();
-    dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: true } }));
+    dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: true, here } }));
   };
   // a sign-in refused (its link or number used, or run out) where this browser is signed in all the same, as another tab
   // used the same email: shown signed in, never told it failed (tabs hunt F2, 18 Dec 2026). True if it is.
@@ -599,9 +602,9 @@ export function startDoor() {
     if (e.key !== ACCOUNT_SEEN && e.key !== null) return;
     look().then((now) => {
       if (!now || now.signedIn === (step === 'in')) return;
-      if (now.signedIn && dialog.open) { signedIn(now); return; }
+      if (now.signedIn && dialog.open) { signedIn(now, { here: false }); return; }
       step = now.signedIn ? 'in' : null;
-      dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: now.signedIn } }));
+      dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: now.signedIn, here: false } }));
     });
   });
   const open = ({ state = 'email', said = state === 'email' ? offer : '', opener = null } = {}) => {

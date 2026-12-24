@@ -16,7 +16,7 @@ import { createService } from '../service/server.mjs';
 import { pagesAt, sitemapXml, sitePage } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { startStop, STOP_SAYS } from '../site/js/stop.js';
-import { onPage } from './small-page.js';
+import { onPage, settle } from './small-page.js';
 
 const BASE = 'https://reels.example', SECRET = 'a secret of the tests\' own, longer than thirty-two letters';
 const SELLER = { name: 'A Seller', email: 'help@example.org' }, FREE = { most: 2, period: 'month' };
@@ -241,11 +241,27 @@ describe('the page an email\'s Stop these emails opens', () => {
     assert.doesNotMatch(html, /\{\{|undefined/);
   });
 
-  it('stops them as it opens, keeps whose they are out of the address, and says what still comes', async () => {
+  // real life F20, 24 Dec 2026: an office's mail filter opens every link in an email, in a real browser, and stopped somebody's for them
+  it('does nothing as it opens, but asks, and stops them at one press', async () => {
+    await onPage(html, { address: '/stop#who.signed', answer: () => Response.json({ stopped: true }) }, async ({ $, document, asked }) => {
+      await startStop();
+      await settle();
+      assert.deepEqual([asked, globalThis.location.hash], [[], ''], 'nothing asked of the service, and whose they are kept out of the address');
+      assert.deepEqual([$('stop-title').textContent, $('stop-go').textContent, $('stop-go').hidden, $('stop-you').hidden], ['Stop our emails?', 'Stop them', false, true]);
+      await $('stop-go').press();
+      assert.deepEqual(asked, [['/account/stop?who=who.signed', null]]);
+      assert.deepEqual([$('stop-title').textContent, $('stop-says').textContent, $('stop-go').hidden, $('stop-you').hidden, document.activeElement.id], [...STOP_SAYS.done, true, false, 'stop-you']);
+    });
+  });
+
+  it('knows whose they are still, loaded again before the press', async () => {
     await onPage(html, { address: '/stop#who.signed', answer: () => Response.json({ stopped: true }) }, async ({ $, asked }) => {
       await startStop();
-      assert.deepEqual([asked, globalThis.location.hash], [[['/account/stop?who=who.signed', null]], '']);
-      assert.deepEqual([$('stop-title').textContent, $('stop-says').textContent, $('stop-again').hidden, $('stop-you').hidden], [...STOP_SAYS.done, true, false]);
+      globalThis.location.hash = '';
+      await startStop();
+      assert.equal($('stop-go').hidden, false);
+      await $('stop-go').press();
+      assert.equal(asked[0][0], '/account/stop?who=who.signed');
     });
   });
 
@@ -253,10 +269,15 @@ describe('the page an email\'s Stop these emails opens', () => {
     let answer = () => { throw new TypeError('fetch failed'); };
     await onPage(html, { address: '/stop#who.signed', online: false, answer: () => answer() }, async ({ $ }) => {
       await startStop();
-      assert.deepEqual([$('stop-title').textContent, $('stop-says').textContent, $('stop-again').hidden, $('stop-you').hidden], [STOP_SAYS.not, 'You are not online. Check your internet, then try again.', false, true]);
+      await $('stop-go').press();
+      assert.deepEqual([$('stop-title').textContent, $('stop-says').textContent, $('stop-go').textContent, $('stop-go').hidden, $('stop-you').hidden], [STOP_SAYS.not, 'You are not online. Check your internet, then try again.', STOP_SAYS.again, false, true]);
       answer = () => Response.json({ error: 'no' }, { status: 404 });
-      await $('stop-again').press();
-      assert.deepEqual([$('stop-title').textContent, $('stop-says').textContent, $('stop-again').hidden, $('stop-you').hidden], [...STOP_SAYS.gone, true, false]);
+      await $('stop-go').press();
+      assert.deepEqual([$('stop-title').textContent, $('stop-says').textContent, $('stop-go').hidden, $('stop-you').hidden], [...STOP_SAYS.gone, true, false]);
+    });
+    await onPage(html, { address: '/stop', answer: () => answer() }, async ({ $, asked }) => {
+      await startStop();
+      assert.deepEqual([$('stop-title').textContent, $('stop-go').hidden, $('stop-you').hidden, asked], [STOP_SAYS.gone[0], true, false, []], 'nor a key that could do nothing');
     });
   });
 });
