@@ -64,8 +64,8 @@ import { oneQuestion } from './try.mjs';
 
 const hex = (text) => createHash('sha256').update(text).digest('hex');
 
-/** A question as it is compared: capitals, spaces and the last question mark make no difference. */
-export const tidy = (question) => String(question ?? '').normalize('NFKC').toLowerCase().replace(/\s+/gu, ' ').trim().replace(/[\s?!.]+$/u, '');
+/** A question as it is compared: capitals, spaces and the last question mark make no difference. A raised number does: 2³ is 2^3, never 23, as the letters made plain would have it. */
+export const tidy = (question) => String(question ?? '').replace(/[\u207a\u207b]?[\u2070\u00b9\u00b2\u00b3\u2074-\u2079]+/gu, '^$&').normalize('NFKC').toLowerCase().replace(/\s+/gu, ' ').trim().replace(/[\s?!.]+$/u, '');
 
 /**
  * Where a question's kept reel is, under saved/: a hash, so the store never has the question for a name. One key, of two things:

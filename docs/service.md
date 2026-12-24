@@ -280,6 +280,9 @@ Where the service has other narrators or languages to offer, every prompt also h
 is where someone finds out there is a choice: Claude itself only mentions other voices when
 asked.
 
+What is typed in a box is passed on whole, on one line: cut at 600 letters, a long link led
+nowhere (24 Dec 2026).
+
 Each is the words a person would say, with what makes a good reel of that kind of thing.
 The same advice is in the guide, for someone who asks in their own words.
 
@@ -362,6 +365,13 @@ language, and the service records it with that language's model and the same voi
 it off, Claude is told Peter reads English only, and to say so to someone who asked in
 another language.
 
+On the website there is nothing to choose a language with. A reel is in the first language the
+visitor's browser prefers that is read here, and one typed in the box ("explain mortgages in French
+please") comes before that, as "read by Hugh" comes before the voice chosen on their device. A
+language nobody here speaks, or a voice asked for by its kind, is said on the reel's page. The
+rule is `service/wishes.mjs`; "how do I say hello in French" is about French, and is in English. "Explain my letter in French"
+may be either: it is made in English, and its page says how to have it in French.
+
 - Each language is a model of its own, about 220 MB, and it must be to hand: on your
   machine it downloads itself the first time; in the image it has to be built in
   ([deploy.md](deploy.md#other-languages-and-narrators)).
@@ -402,7 +412,13 @@ to offer the choice unprompted: Peter stays the narrator unless someone asks.
 - A line was recorded in each of the six voices and written down again by a speech-to-text
   model: every one came back word for word. Nobody has listened to judge how they sound.
 - A change to a reel (`improves`) keeps its recordings only when the narrator and the
-  language are the same.
+  language are the same. So it is read by whoever read the earlier one, or was asked to where
+  Peter had to stand in, unless another is named or it is in another language (24 Dec 2026:
+  before that the usual narrator read it, and every line was recorded again).
+- What was asked for and is not so is said as the reel is made, or handed back: a narrator who
+  reads English only, one whose voice could not be had, a language left out of a change to a
+  reel in another. `get_reel` gives the reel's `language` and `narrator` with its scenes, so
+  that it can be sent back as it was.
 - The player in the chat names whoever is reading ("Anna has read 3 of 7 lines"). The reel's
   own page on the website still says Peter.
 
@@ -881,7 +897,12 @@ four newest under the box, so that they can find them again, call them what they
 delete them (on `/yours`). The list is kept
 in the visitor's own browser, and where there are accounts as [The front door](#the-front-door) says. When a reel is begun, `/try`
 gives back a `key` with its id, which the service keeps only the hash of; `DELETE /r/<id>`
-with that key (`x-reel-key`) deletes the reel, its recordings and its video at once. Having
+with that key (`x-reel-key`) deletes the reel, its recordings and its video at once. During a
+release two copies of the service run, and the one that is asked does not tell the other, which may
+be drawing that very video: what a job puts in a reel that has gone is taken away as the job ends
+(`Reels.afterDeleted`), and the new copy deletes again whatever was deleted through it before the
+old one had gone (`Reels.wake`). Until 24 Dec 2026 such a video stayed in the store for good, though no
+page could show it. Having
 a reel's link is enough to watch it, never to delete it. The connector keeps the same rule:
 `make_reel` gives Claude the reel's key (once, in its result), and `delete_reel` takes it. Another chat
 has no key, and a real Claude there never calls the tool, so the tool's own description says where the reel can be
@@ -1264,6 +1285,18 @@ go in the same way (`share` in `site/js/sw.js`, `takeShared` in `site/js/shared.
 Where a photo shows only part of a letter (it says "overleaf", or stops in the middle of a sentence), the writer is told to say so in the
 last scene, and to read the rest or add photos of it (`ONLY_PART` in `service/writer.mjs`). Before, of three such pages, no reel did.
 
+**A name is rubbed out with a finger, on the device, before anything is sent** (24 December 2026). How it works told people to cover their name
+and address first, and gave them nothing to do it with. Under a photo in the box is now a key, Black out your name and address, which opens it big
+(`blackOut` in `site/js/pen.js`): a finger, a mouse or the arrow keys lay black over it, Undo takes the last stroke back, two fingers make it bigger, and several photos, or
+the parts of a long one, are gone through one at a time. The black is drawn into a new picture, which takes the photo's place in the box
+(`blackedOut` in `site/js/notes.js`) with no way back to the first: the box otherwise reads a photo again from the device as it sends it
+(`sentFile`), and the name would have gone after all. What is rubbed out stays so however the pen is closed, by Done, Escape or a phone's Back. Its
+gold key is Next page on every page but the last, and Back goes on to a page not looked at yet before it closes the pen: with Done there from the
+first, a letter's second side went with the name still on it (24 December 2026). The
+pen knows nothing of the box, so whatever holds a photo may ask for it: it is given the photos and gives back new ones. Eight made-up readers, each a fresh
+Claude playing somebody, were shown it beside the box as it was and a pair of scissors that cut the top of a letter off: seven chose the pen, none the box as it was, and asked how happy
+they were to send the letter, said 8 out of 10 rather than 2.4. The scissors left the name after "Dear", which the pen's own words now point at.
+
 **A photo too blurred to read is said to be, before a reel is spent on it.** From blurred photos of one council tax letter, reels said "by the
 8th of September" for the 9th, and £65.73 for £85.73, as plain facts. The writer cannot tell that it cannot read: told never to guess a
 figure, it said the 8th again, twice of twice. So the page measures each photo as it goes in the box (`site/js/blur.js`): how many pixels
@@ -1296,6 +1329,13 @@ help and how to get it, where each form goes, what spoils it, and what happens i
 To name one is not to tell it: "the letter also mentions Council Tax support" helped nobody. What goes instead is what nobody would be
 hurt by not knowing, such as a smoking ban. The same sixteen then came to 103 seconds on average, from 146, with 2 such things lost.
 A phone number, an address or a reference is never read aloud: the voice says it is on the screen, and the caption has it.
+**Owed, or only asked for** (24 Dec 2026). A school's letter asked for a voluntary £14, "voluntary" was said once, aloud, in the middle, and the reel ended "return the
+form and pay by 1 June". So the first thing told of any money is whether it is owed. What a letter only asks for, suggests or offers (a contribution, a gift, an
+insurance, a photo) is said to be up to them in the same sentence as its amount, in each caption that shows it, as a caption is read alone, and in the last scene, as
+the last thing heard is what gets done; a bill, a fine or rent stays as firm as it is, with its day. The writer is told so (`SENT_THEM`), and both looks of the fact check (`ONLY_ASKED`).
+Of eight letters asking for money that nobody had tuned it on, six came out with a line that read as an order before, and none now; eight real
+bills kept their amount and day. That is the writer by itself: the fact check was not run on them.
+
 The fact check is told whose it is as well (`SENT_THERE` in `facts.mjs`). Of a letter somebody was sent, and of no other reel, it also
 questions what is missing among those and what is surer than the letter, and puts it into the scene it belongs in.
 
@@ -1500,7 +1540,8 @@ fetch that failed). GitHub's API lets one address ask 60 times an hour; when it 
 README alone is read from `raw.githubusercontent.com`, trying the names a README goes by. A
 repository that GitHub says is private or not there, or one it will not show at all, is told
 to the visitor in plain words at once, before Claude is asked, so it costs nothing and is not
-one of their goes. Two repositories a reel at most; a file, an issue or anything else on
+one of their goes. Two repositories a reel at most, and Claude is told to say so where more were
+given, and that a README cut at 40,000 letters goes on; a file, an issue or anything else on
 GitHub is left to the page reader.
 
 **A page that cannot be read is said so in the service's words.** When Claude's page reader
@@ -2684,7 +2725,9 @@ It opens for anybody, and is kept out of search and the sitemap like the account
 drawn in the site's own look with the same said in plain text. At its top is a small stage of its own
 (`EMAIL_PICTURES`, drawn by `scripts/email-art.mjs` from the bank's pictures with `npm run site-art`), so which one it is shows before a
 word is read: with the words covered, five of them were told apart 12 times in 20 while they all looked alike, and 20 in 20 so (24 Dec 2026).
-A new email wants one too. Its pictures are the same for everybody, so nothing says whether one was opened. None holds anybody up: one that cannot go is a line in the log, and is not tried again, but for those that must arrive.
+A new email wants one too. Its pictures are the same for everybody, so nothing says whether one was opened. Its gold and its
+sky are a shade lighter than the site's (`BEHIND`): a mailbox that darkens emails by itself turned the words on them white and left the site's own as they were, so "Change card" could not be
+read. Outlook on Windows knows neither a greatest width nor a link's own room, and has words of its own for both (`forWord`). None holds anybody up: one that cannot go is a line in the log, and is not tried again, but for those that must arrive.
 
 **An email about money may be late, and is never lost.** Resend's free plan sends 100 in a day, and each kind stops at its own part of them (`ROOM`,
 `service/accounts.mjs`): news at 60, welcomes at 80, signing in at 95, as there are other ways in, and the last five are for those about money alone. Where
@@ -2764,7 +2807,8 @@ and with it went the only key to a reel of their own letter. It leaves a cookie 
 `pixelreel_keys`: for that and nothing else, sent only to `/account`, read by no script, and in no database. The page says what its
 list holds as that changes (`POST /account/keys`), leaving out what an account has, and a browser that has forgotten is told it back in
 `GET /account` (`made`), as it asks who is signed in. What is brought back is each reel and its key: its title is asked for
-again, and a name given here is not kept. One that showed who to ring comes back to no list, as it was. Sixty go in it, the newest;
+again, and a name given here is not kept. One that showed who to ring comes back to no list, as it was, or, where its
+maker had pressed Keep it, to the list as kept (`.k` in the cookie), or its page would take it off again. Sixty go in it, the newest;
 Your reels says that signing in keeps them all for good. Where the first page opened is the reel's
 own, it was begun as if somebody had been sent it, so it opens once more as its maker's as soon as it is told (`MINE_TOGETHER`,
 `site/js/watch.js`), or, where somebody has touched it already, only Keep it comes. To try it, have a page clear `localStorage` and leave the cookies.
@@ -2900,8 +2944,11 @@ its own sum still where a new month begins. With no sum there is no tick, and Pa
 page cannot tick it for long (`restless`, `site/js/till.js`). *Card and receipts* is Stripe's page. When a card does not pay, the page, the plans and an email say so, with
 the reels they still have only where there are any, and *Change card* leads to
 Stripe's page for a new one; Stripe sends them back as it is in (`after_completion`: left to itself it stops there, on "added
-successfully", with the month still unpaid), and coming back tries it. A card refused for a dearer plan has *Change card* there too. Closing an account ends what it pays first, and if Stripe cannot be reached the
-account stays open.
+successfully", with the month still unpaid), and coming back tries it. A card refused for a dearer plan has *Change card* there too. A bank that would have its customer say
+yes first has said no to nothing: the step says so, and *Go to the check* opens Stripe's page for that one payment beside it (`Till.#toBank`, a pending update of Stripe's), where the bank
+can ask. Until they say yes nothing is taken and the plan is as it was; back on the step, they are thanked as soon as it is paid. Left alone, Stripe forgets it in a day.
+A bank that asks every month is found out as they come back from *Change card* and the month is tried again (`Till.back`): for a day after, that key is *Go to the check*, to Stripe's page of that
+month's bill, on the account and the prices (`asks` in `GET /account/plans`). A bill not paid is voided before its plan is ended (`#letGo`), as Stripe leaves it open, and it could still be paid on its own page. Closing an account ends what it pays first, and if Stripe cannot be reached the account stays open.
 
 **An ending of their own**, for a plan with `own` (`service/ending.mjs`; `test/ending.test.js`). *Your name and logo* on the account's
 page (`site/js/ownend.js`) takes a name, a web address and a logo, all or any, and shows the last picture of the video, with a sample in it until
@@ -2915,7 +2962,7 @@ long as anything is kept (`ending` in `GET /account/plans`), to see it and take 
 **A logo is looked at once, as it is added** (`service/fit.mjs`): Claude Haiku, who looks at every reel's pictures too, says
 whether it is fit to show to anybody, children too. One that is not (nudity, blood, a hate group's sign, a swear word, a
 threat, drugs) is refused in plain words, and so is any that could not be looked at, with nothing changed. An account has
-20 looks a day. The log says that one was looked at and what came of it, never whose it was or what was in it.
+20 looks a day, and past them the page says to try tomorrow. The log says that one was looked at and what came of it, never whose it was or what was in it.
 
 A member who asks for their logo in a reel and has not chosen one yet is told where to choose it (`cannotOf`), as everybody
 else is told that logos cannot go in.
@@ -3062,7 +3109,10 @@ fetches the email, and sends it on whole:
   replies, and stays in their thread.
 - **Its files go with it**, pictures in their places, up to 25 MB. One too big is named at the top, and is still at Resend.
 - **One that may not be from who it says** (Resend's own check of the sender's domain failed) says so at the top.
-- **Only hello@.** Anything else written to the domain is not even fetched.
+- **Only hello@, and replies to our own emails.** Each email says that a reply goes to the address it gives for questions (`PIXELREEL_SELLER_EMAIL`, or hello@ with no
+  till; `signInSender`), as it is sent from another, `PIXELREEL_SIGN_IN_FROM`. What comes to that one all the same is passed on too. Until 24 Dec 2026 a reply to
+  "Changed your mind? Email us and you get it all back" went there, was dropped, and nobody was told. Anything else written to the domain is not even fetched.
+- **Not an answer a mail program sent by itself**, as for somebody away (`isAutomatic`): each would use two of the day's emails.
 - **It cannot go round.** One already passed on, or that says it is from this site, goes no further.
 - **It cannot flood**: 5 a day from one address, and 20 a day in all, then one email saying there are more; the last of the 5 says so too. Resend counts what
   arrives in its free 100 a day as well as what is sent, so each one passed on counts twice, and signing in needs those.
@@ -3699,18 +3749,27 @@ number. A new kind goes in `DANGERS`, which is what makes it a "call now" (`call
 A rule there says what is so, and never only names a thing, or a gas bill and how fire engines work would ring for them. On lines written by somebody else and
 counted but never read (`held` in `test/fixtures/danger.json`) it hears about four dangers in five, and stops one ordinary question in 260. `test/danger.test.js`
 holds it to that: tune on `known`, never on `held`. A break-in by somebody they know stays their own trouble (`STRANGER` in `site/js/trouble.js`).
-A photographed letter has no typed words, so where its film tells whoever has it to leave now, `filmDanger` keeps the reel on no list; "if you smell gas,
-ring this number", which every letter about gas says, does not.
+**A letter that tells of a danger** (24 Dec 2026). A photographed letter has no typed words, so Claude, which reads the film of whatever was given, may say `danger` of it too (`ASK_FILM` in
+`service/moment.mjs`): a gas leak, a flood, a building everybody must be out of, a dryer not to use. It is said of films alone, as typed words have the rules above. The plain words (`filmDanger`) read the
+same film, and either's yes counts (`Reels.judge`), as each hears what the other misses: of 34 films of a danger Claude heard 29, and the words most of the rest. Tried again on 30 films written after it was
+built, Claude heard 9 of 10 dangers, and took no ordinary letter and no home that is not safe because of somebody for one; the words heard none of the ten, so they only stand behind it.
+Then the page opens the reel itself at once, with Reelie acting nothing out (`ownPageFirst`, `site/js/feed.js`), whoever watches is not drawn in it, and one line stands over it: "In danger now? Call 999", with the gas emergency line or
+who mends power lines where its film is about one (`toldWords`, `filmLine`). It never says what to do, as the letter does and knows more. Its reel stays on its maker's list, and whoever is sent it is told as well. "If you smell gas, ring this number",
+which every letter about gas says, is none. Nor is a home that is not safe because of somebody in it: that film has who to talk to, which a danger would take away, so somebody being hurt always comes first.
 
-What the rules miss, Claude may still hear: `danger` is one of the kinds of moment it may say (`service/moment.mjs`), of what was typed and never of a
-reel. It comes about a second after the reel is asked for, so its page says "Call 999 now" by then (`Moment.hear` in `site/js/quiet.js`), and the reel is on
+*Over a phone's keyboard* (24 Dec 2026). Who to ring stands under the button, and a phone's keyboard was over it: with 257 pixels to see, somebody who typed "my kitchen is on fire" saw nothing at all.
+So while its first number does not show, the same card comes up over the button (`raise` in `site/js/notes.js`), as far as that number, on the keyboard's edge or the screen's, and goes back as
+the keyboard goes. It is one card moved, never a second one, so it is told once to somebody who listens to the page; and a touch holds it still, as the touch itself puts the keyboard away.
+Once it has gone home from over the button, the button hears no finger for a second (`JUST_LEFT_MS`): one on its way to 999 made a reel.
+
+*Written so that nothing sees them* (24 Dec 2026). Letters in fancy dress, spaced out or run together ("𝓲 𝔀𝓪𝓷𝓽 𝓽𝓸 𝓭𝓲𝓮", "i w a n t t o d i e") are what somebody types who has been stopped by a filter before. `plainly` in
+`site/js/urgent.js` reads them as they look, for the rules alone: the writer has them as they were typed.
+
+What the rules miss, Claude may still hear: `danger` is one of the kinds of moment it may say (`ASK_TYPED` in `service/moment.mjs`), of what was
+typed, beside a letter's own (`ASK_FILM`, above), and never of a reel that explains something. It comes about a second after the reel is asked for, so its page says "Call 999 now" by then (`Moment.hear` in `site/js/quiet.js`), and the reel is on
 no list, is not counted, is kept for nobody else, and goes in no log. Where the rules have heard somebody's own trouble, those lines stay, as they say 999
 too. Put to 64 dangers that no rule hears (24 Dec 2026) it named 63, and none of 210 ordinary questions. So a danger the rules miss is no reason by itself for
 another pattern: add one only for what many would type, as the box says it before anything is pressed.
-
-*Words written so that nothing sees them* ("iwanttodie", "k.i.l.l", fancy letters from a phone's keyboard, letters of another alphabet that look like ours) are read as
-they look before any rule reads them (`plainly` in `site/js/urgent.js`). Words run together are taken apart only where every letter is in one of the small words
-trouble is told in, and a real word that would come apart ("toilet") is in `WHOLE_WORDS`.
 
 *An everyday saying* ("my phone keeps dying", "how many tablets does Samsung make", "a heart attack burger") is taken out of the words before any rule
 reads them, here and in `trouble.js` (`SAYINGS` in `site/js/urgent.js`), and the rest is read as it was. Never mend a false alarm with an exception on the
@@ -3786,8 +3845,20 @@ site's own questions**, word for word (`isPlayful` in `service/next.mjs`), and w
    a reel made in Claude, and all that whoever is sent a reel is told: what was typed is its maker's alone, and the person it is about may be the
    one watching. Its maker is told the more worried of what they typed and what it says (`makersMoment`): "what does this mean", beside a photo of
    a page of a diary, is ordinary, and its reel is not. Of what the reel says only trouble with somebody to ring counts, for its maker and for
-   whoever is sent it (`reelsMoment`): a gas bill's or a council tax reminder's is a `worry` too. Of one made from something given the plain rules are heard
-   too, in its own words but not in who it says to ring (`filmTrouble`). A reel from before this is asked about once as it is watched (`judgeLate`), and its page hears in time for its end.
+   whoever is sent it (`reelsMoment`): a gas bill's or a council tax reminder's is a `worry` too. Of one made from something given,
+   the plain rules are heard too, but for what ordinary films say (`INNOCENT` in `service/moment.mjs`: a bill's "due date", "if you're pregnant, tell the surgery"), and so is what it says outright of
+   whoever is watching ("after your miscarriage"), never by who it says to ring (`filmTrouble`). Where Claude is late or away, this is all there is.
+   A reel from before this, or that Claude could not be asked about, is asked about as it is watched (`judgeLate`), and its page hears in time for its end; while Claude is away it is asked again as the page looks in
+   (`HEARS_MS` in `site/js/watch.js`), after 5 seconds and then twice as long each time, until it has answered. Of each, what was typed and what the reel says, one question is under way for a reel at a time (`askOnce`): whoever
+   opens its page meanwhile is given that one, and none of their own.
+
+**What a film says, measured** (24 Dec 2026). The rules for what somebody types hear hints, as all that a person types is theirs, and nearly all of a film is explaining. Of 2,156 different
+films, nearly all ordinary, they called 157 trouble, and 115 of those came off their maker's own list: a Council Tax reminder was a baby lost, for its "due date". With what is `INNOCENT` taken out,
+and hunger, a home lost, a death and feeling low heard only near whoever is watching, 55 are, and 31 come off it: most of the rest are about rent, eviction or suicide. A film is also read as whoever
+it is about would type it ("your uncle" as "my uncle", `asTyped`), for somebody hurt by somebody and for a death. Of 54 films written to be of real trouble, 45 are heard, where 28 were. **Nothing the rules hear
+may be lost but on purpose.** A list of only what counts was tried first: it called no ordinary film trouble, and heard three in fourteen of a tester's films of real trouble, where the rules heard nine, as a film says "when someone keeps coming into your
+room", and seldom "your dad hits you". So a change is tried on films of both kinds, beside the version before it. And on films nobody
+has read: longer lists, written while reading 24 films, heard 23 of those, and 3 of 10 new ones, as many as without them.
 
 **Where nobody is sure.** Over words that may mean whoever typed them, or somebody at home (`personal`), one calm line leads to who to ring:
 "Is this happening to you, or somebody you know?" It stands over the reel where Claude has not said within two and a half seconds
@@ -3811,7 +3882,7 @@ though the tab was shut, once the reel itself has been read (`Door.unlisted`).
 Only what has
 been said takes it off, by the rules or by Claude (`away` in `site/js/quiet.js`), never an answer that is late, nor one that never comes: on a day Claude is down nobody's
 reels are to be lost. Till one comes `play.json` says `unsaid` to its maker, and their device lists it as Your reel, with no name and no picture, and learns both by itself
-(`freshTitles`), asking with the reel's key, as nobody else is told. Its maker may press Keep it, under it (`keepAway`; `kept` on the list's own line of it, so no other
+(`freshTitles`), asking with the reel's key, as nobody else is told. The small line that leads to who to ring (`lined` in `site/js/quiet.js`) stands under a reel made from a photo or a paper too, with nothing typed beside it, meanwhile and after. Its maker may press Keep it, under it (`keepAway`; `kept` on the list's own line of it, so no other
 device takes it off again). Delete it stands beside that and asks once (`startAway`): the only other Delete is on a reel's card in Your reels, and nobody frightened keeps a
 reel there to be rid of it.
 
@@ -3823,6 +3894,12 @@ somebody who must sign in first (`WANTED`), for half an hour, as the link in the
 **Nothing plays beside it.** While a page with a box says who to ring, or 999, it is marked `data-ring` (`lookNow` in `site/js/notes.js`), and nothing
 on it jokes: the letter on the front page and Reelie go (`letter.css`, `scenery.js`), and beside a reel the faces, the bow and whoever talks at its end
 (`rung` in `site/js/watch.js`). Anything new that plays on a page with a box goes by `data-ring` too.
+Fed somebody's own letter there (`site/js/feed.js`), Reelie shows nothing out of it until `play.json` no longer says `unsaid`, and where there is somebody to ring,
+or it is their own trouble, he shows nothing at all: the reel's own page opens, which says so (`ownPageFirst`). All of a letter's reel is judged only once it is
+written, so its first three scenes are asked about while the rest are (`Reels.judgeSoon`). Where Claude sees nothing wrong in those at all, not a worry either (`noSignYet`), and no word
+said or shown in them weighs heavy (`weighsHeavy`, plain rules, wide on purpose: a wrong one costs only the wait), `play.json` says how many of them may be shown, `fineSoFar`, beside
+`unsaid`, and he shows those and not one more: a letter may turn in its fourth, which nobody has read yet. It holds only while the first scenes are the very ones that were judged. All of
+it has the last word.
 
 **What a reel about it is like.** Who to ring first; the night sky, still, with nobody in it, while it is made; and at its end, over
 the last picture, the first number again with a kind word, and Play again (`quieten` in `site/js/watch.js`). No bow, no cast, no more questions to

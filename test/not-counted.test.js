@@ -246,7 +246,8 @@ describe('a reel that showed who to ring', () => {
     assert.equal(await dad.left(), 2);
     reels.momentOf = async (words, { made = false } = {}) => (made ? 'child' : 'ordinary');
     reels.moments.delete(reel.id);
-    for (let i = 0; i < 2; i++) { await fetch(`${local}/r/${reel.id}/play.json`); await soon(); await soon(); }
+    // a visit has Claude asked once the page has its answer, and the reel is given back after that: a busy machine takes its time over both
+    for (let i = 0; i < 40 && (await reels.status(reel.id)).counted; i++) { await fetch(`${local}/r/${reel.id}/play.json`); await soon(); await soon(); }
     assert.deepEqual([await dad.left(), await dad.listed(), (await reels.status(reel.id)).counted], [3, [], undefined]);
   });
 

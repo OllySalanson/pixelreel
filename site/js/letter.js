@@ -4,14 +4,17 @@
 // for a screen reader, for still pictures and for a browser with no scripts; this only draws.
 import { calm } from './calm.js';
 import { count } from './count.js';
+import { hears } from './onepress.js';
 
 /** How long the whole of it takes, and where in it the letter is gone, the chewing done, and the film out: parts of 1. */
 export const LASTS_MS = 4600, GONE = 0.38, CHEWED = 0.68, OUT = 0.86;
-const INK = '#141a2e', CREAM = '#fffdf2', clamp = (v) => Math.max(0, Math.min(1, v)), smooth = (v) => (v < 0.5 ? 2 * v * v : 1 - (2 - 2 * v) ** 2 / 2), quick = (v) => 1 - (1 - v) ** 3;
-const SIZE = 31, R = 14, MID = 15, FRAMES = 16;   // Reelie, in his own pixels, and how many of the page's each is (`s` in placesOf)
+export const INK = '#141a2e', SIZE = 31;   // and Reelie, in his own pixels: how many of the page's each is is `s` in placesOf
+export const clamp = (v) => Math.max(0, Math.min(1, v));
+const CREAM = '#fffdf2', smooth = (v) => (v < 0.5 ? 2 * v * v : 1 - (2 - 2 * v) ** 2 / 2), quick = (v) => 1 - (1 - v) ** 3;
+const R = 14, MID = 15, FRAMES = 16;
 
 /** Reelie on a small canvas of his own, a pixel of it to one of his: `turn` turns his reel, `open` opens his mouth (0 to 1), `shut` shuts his eyes, `full` fills his cheeks. */
-function paintReelie(g, { turn = 0, open = 0, shut = false, full = false }) {
+export function paintReelie(g, { turn = 0, open = 0, shut = false, full = false }) {
   g.clearRect(0, 0, SIZE, SIZE + 2);
   const dot = (colour, x, y, w = 1, h = 1) => { g.fillStyle = colour; g.fillRect(Math.round(x), Math.round(y), w, h); };
   const disc = (colour, cx, cy, r) => { for (let y = -r; y <= r; y++) { const half = Math.floor(Math.sqrt((r + 0.4) ** 2 - y * y)); dot(colour, cx - half, cy + y, half * 2 + 1); } };
@@ -42,7 +45,7 @@ export function pictureIn({ tall, film: f, reelie: r }, under = false) {
 
 /** Everything as it is `p` of the way through (0 the letter, 1 its answer), `now` ms on the clock, `hungry` for a mouth open at rest. */
 export function paintLetter(x, { w, h, p, now = 0, hungry = 0, letter, answer, small, sharp = 1, still = false, under = false }) {
-  const at = placesOf(w, h), { reelie: r, mouth } = at, chewing = p > GONE && p < CHEWED, line = Math.max(2, Math.round(r.s * 0.8));
+  const at = placesOf(w, h), { reelie: r } = at, chewing = p > GONE && p < CHEWED;
   x.clearRect(0, 0, w, h);
   // the film, up out of the top of his head, or on a phone out from behind him
   const out = p >= 1 ? 1 : quick(clamp((p - CHEWED - 0.02) / (OUT - CHEWED - 0.02)));
@@ -53,16 +56,24 @@ export function paintLetter(x, { w, h, p, now = 0, hungry = 0, letter, answer, s
   paintReelie(g, { turn: p === 0 || p >= 1 ? 0 : p * 26, open, shut: chewing || (p === 0 && now % 3700 > 3560), full: chewing });
   x.imageSmoothingEnabled = false;
   if (!(p > 0 && p < GONE)) x.drawImage(small, 0, 0, SIZE, 33, r.x - squash / 2, r.y - hop + squash, r.wide + squash, r.high - squash);
-  if (p < GONE) {
-    // the letter: whole, then drawn into his mouth, narrower the nearer it is
-    if (p > 0) x.drawImage(small, 0, 0, SIZE, 33, r.x, r.y - hop, r.wide, r.high);
-    paintGoing(x, at, smooth(clamp((p - 0.03) / (GONE - 0.03))), letter, line, r.s, sharp);
-    if (p > 0) { x.imageSmoothingEnabled = false; const lip = (MID + 4) * r.s; x.drawImage(small, 0, MID + 4, SIZE, 33 - MID - 4, r.x, r.y - hop + lip, r.wide, r.high - lip); }
-    else x.drawImage(small, 0, 0, SIZE, 33, r.x, r.y, r.wide, r.high);
-  }
-  // crumbs of paper, as he chews
-  if (chewing) for (let i = 0; i < 16; i++) {
-    const t = (p - GONE) * 9 - (i % 8) * 0.28; if (t < 0 || t > 1.1) continue;
+  if (p < GONE) paintEating(x, at, { gone: p > 0 ? smooth(clamp((p - 0.03) / (GONE - 0.03))) : null, letter, small, hop, sharp });
+  if (chewing) paintCrumbs(x, at, (p - GONE) * 9);
+}
+
+/** The letter, `gone` of it eaten (0 to 1, or null while he only holds it), and Reelie, as he stands on `small`: drawn into his mouth, narrower the nearer it is. */
+export function paintEating(x, at, { gone, letter, small, hop = 0, sharp = 1 }) {
+  const { reelie: r } = at, lip = (MID + 4) * r.s, whole = () => { x.imageSmoothingEnabled = false; x.drawImage(small, 0, 0, SIZE, 33, r.x, r.y - hop, r.wide, r.high); };
+  if (gone !== null) whole();
+  paintGoing(x, at, gone ?? 0, letter, Math.max(2, Math.round(r.s * 0.8)), r.s, sharp);
+  if (gone === null) { whole(); return; }
+  x.imageSmoothingEnabled = false;   // and his chin over it, so that it goes in and not past
+  x.drawImage(small, 0, MID + 4, SIZE, 33 - MID - 4, r.x, r.y - hop + lip, r.wide, r.high - lip);
+}
+
+/** Crumbs of paper out of his mouth as he chews, `t` of a second or so into a mouthful. */
+export function paintCrumbs(x, { reelie: r, mouth }, along) {
+  for (let i = 0; i < 16; i++) {
+    const t = along - (i % 8) * 0.28; if (t < 0 || t > 1.1) continue;
     const side = i % 2 ? 1 : -1, cx = mouth.x + side * (r.s * 3 + t * r.s * (5 + (i * 7) % 9)), cy = mouth.y - r.s * 5 * t + r.s * 22 * t * t, size = r.s * (1 + (i % 3 === 0));
     x.fillStyle = INK; x.fillRect(Math.round(cx) - 1, Math.round(cy) - 1, size + 2, size + 2); x.fillStyle = '#fff'; x.fillRect(Math.round(cx), Math.round(cy), size, size);
   }
@@ -70,15 +81,15 @@ export function paintLetter(x, { w, h, p, now = 0, hungry = 0, letter, answer, s
 
 /** The letter, `gone` of it eaten (0 to 1): the sheet slides down (or, on a phone, along) into his mouth, squeezed as it goes. */
 function paintGoing(x, { tall, letter: sheet, mouth, film }, gone, letter, line, s, sharp) {
-  const ratio = (letter.naturalHeight || letter.height) / (letter.naturalWidth || letter.width), W = letter.naturalWidth || letter.width, lip = s * 4, on = (v) => Math.round(v * sharp) / sharp;   // slices that meet on the screen's own pixels, or a line showed between them
+  const ratio = (letter.naturalHeight || letter.height) / (letter.naturalWidth || letter.width), W = letter.naturalWidth || letter.width, from = sheet.y ?? 0, lip = s * 4, on = (v) => Math.round(v * sharp) / sharp;   // slices that meet on the screen's own pixels, or a line showed between them
   x.save(); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
   if (gone === 0) {
     const h = tall ? sheet.w * ratio : film.h;
-    x.fillStyle = INK; x.fillRect(sheet.x, 0, sheet.w, h);
-    x.drawImage(letter, 0, 0, W, W * ratio * (h / (sheet.w * ratio)), sheet.x + line, line, sheet.w - line * 2, h - line * 2);
+    x.fillStyle = INK; x.fillRect(sheet.x, from, sheet.w, h);
+    x.drawImage(letter, 0, 0, W, W * ratio * (h / (sheet.w * ratio)), sheet.x + line, from + line, sheet.w - line * 2, h - line * 2);
   } else if (tall) {
-    const high = sheet.w * ratio, slide = gone * (mouth.y + 4), n = 120;
-    x.beginPath(); x.rect(0, 0, sheet.w, mouth.y); x.clip();
+    const high = sheet.w * ratio, slide = from + gone * (mouth.y + 4 - from), n = 120;
+    x.beginPath(); x.rect(0, 0, film.w, mouth.y); x.clip();
     for (let i = 0; i < n; i++) {
       const y0 = (i / n) * high, y = on(y0 + slide), deep = on(((i + 1) / n) * high + slide) - y, near = smooth(clamp((y - (mouth.y - high * 0.42)) / (high * 0.42))) * clamp(gone * 5), w = sheet.w + (lip * 2 - sheet.w) * near, left = sheet.x + (mouth.x - lip - sheet.x) * near;
       x.fillStyle = INK; x.fillRect(left, y, w, deep); x.drawImage(letter, 0, (y0 / high) * W * ratio, W, (W * ratio) / n, left + line, y + (i === 0 ? line : 0), w - line * 2, deep - (i === 0 || i === n - 1 ? line : 0));
@@ -96,12 +107,17 @@ function paintGoing(x, { tall, letter: sheet, mouth, film }, gone, letter, line,
 
 /** The film, `out` of it showing, its picture `t` of the way through its one move (`answer`, its moments one under another). What it says is the page's own words, over it. */
 function paintFilm(x, at, out, t, answer, under) {
-  const { tall, film: f } = at, still = pictureIn(at, under), picture = (dx, dy) => x.drawImage(answer, 0, 61 * Math.round(t * (FRAMES - 1)), 107, 61, still.x + dx, still.y + dy, still.w, still.h);
+  const still = pictureIn(at, under);
+  paintStrip(x, at, out, (dx, dy) => x.drawImage(answer, 0, 61 * Math.round(t * (FRAMES - 1)), 107, 61, still.x + dx, still.y + dy, still.w, still.h));
+}
+
+/** A strip of film, `out` of it out of him (0 to 1), wound on by `on` pixels, and what is on it: `picture(dx, dy)`, how far from its place it is yet. */
+export function paintStrip(x, { tall, film: f }, out, picture, on = 0) {
   x.save(); x.imageSmoothingEnabled = false;
   const hole = tall ? 8 : 5;
   if (tall) {
     const y = f.y + (1 - out) * f.h; x.beginPath(); x.rect(f.x, f.y, f.w, f.h); x.clip(); x.fillStyle = INK; x.fillRect(f.x, y, f.w, f.h);
-    x.fillStyle = CREAM; for (let i = 0; i * 20 < f.h; i++) for (const side of [f.x + 4, f.x + f.w - 4 - hole]) x.fillRect(side, Math.round(y) + 8 + i * 20, hole, 10);
+    x.fillStyle = CREAM; for (let i = 0; i * 20 < f.h + 20; i++) for (const side of [f.x + 4, f.x + f.w - 4 - hole]) x.fillRect(side, Math.round(y) + 8 + i * 20 - Math.round(on % 20), hole, 10);
     picture(0, y - f.y);
   } else {
     const slide = (1 - out) * f.w; x.beginPath(); x.rect(f.x, f.y, f.w, f.h); x.clip(); x.fillStyle = INK; x.fillRect(f.x - slide, f.y, f.w, f.h);
@@ -109,6 +125,14 @@ function paintFilm(x, at, out, t, answer, under) {
     picture(-slide, 0);
   }
   x.restore();
+}
+
+/** Makes `canvas` as sharp as the screen where it stands, a unit of `x` to a pixel of the page: { box, sharp }, where it is and how many of the screen's each of the page's is. */
+export function sized(canvas, x) {
+  const box = canvas.getBoundingClientRect(), sharp = Math.min(3, globalThis.devicePixelRatio || 1);
+  for (const [side, long] of [['width', box.width], ['height', box.height]]) if (canvas[side] !== Math.round(long * sharp)) canvas[side] = Math.round(long * sharp);
+  if (box.width) x.setTransform(canvas.width / box.width, 0, 0, canvas.height / box.height, 0, 0);
+  return { box, sharp };
 }
 
 /** Wakes the letter on the home page, where there is one. */
@@ -125,10 +149,9 @@ export function startLetter(holder = document.getElementById('munch')) {
     for (const part of said) part.hidden = !fed;
   };
   const draw = (now) => {
-    const box = canvas.getBoundingClientRect(), under = getComputedStyle(words).position === 'static', sharp = Math.min(3, devicePixelRatio || 1);
+    if ('own' in holder.dataset) return;   // he has somebody's own (feed.js)
+    const { box, sharp } = sized(canvas, x), under = getComputedStyle(words).position === 'static';
     if (!box.width) return;
-    for (const [side, long] of [['width', box.width], ['height', box.height]]) if (canvas[side] !== Math.round(long * sharp)) canvas[side] = Math.round(long * sharp);
-    x.setTransform(canvas.width / box.width, 0, 0, canvas.height / box.height, 0, 0);
     const p = over ? 1 : began === null ? 0 : clamp((now - began) / LASTS_MS), since = (now - woke) / 1000;
     // as the page opens he opens his mouth for it, twice; then only while a mouse or the keyboard is on it
     const hungry = calm() || holder.matches(':hover, :focus-within') ? 1 : since < 4 ? Math.max(0.3, Math.sin(since * 3.1)) : 0.55;
@@ -144,7 +167,7 @@ export function startLetter(holder = document.getElementById('munch')) {
   };
   const again = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(draw); };
   const press = holder.querySelector('.munch-press'), feed = () => {
-    if (began !== null || !woke) return;
+    if (began !== null || !woke || 'own' in holder.dataset) return;
     tell(false);
     holder.dataset.going = '';
     over = calm();   // with pictures kept still, straight to what it said
@@ -155,8 +178,8 @@ export function startLetter(holder = document.getElementById('munch')) {
   press.addEventListener('click', feed);
   // on a phone, where it is the first of the things to try (letterKeyHtml): the letter comes there in place of its key, with the keyboard
   // on it, and he eats it as soon as it is in hand
-  const ask = document.getElementById('munch-ask');
-  ask?.addEventListener('click', () => {
+  const ask = document.getElementById('munch-ask'), hero = holder.parentElement;
+  if (ask) hears(ask, () => {
     ask.replaceWith(holder);
     ready.then(() => {
       press.focus({ preventScroll: true });
@@ -164,22 +187,32 @@ export function startLetter(holder = document.getElementById('munch')) {
       feed();
     });
   });
-  // the box is what the button is for: on it with the keyboard, and in sight
-  holder.querySelector('.munch-mine').addEventListener('click', (e) => {
-    const box = document.getElementById('mynotes-box');
-    if (!box) return;
-    e.preventDefault();
-    box.focus({ preventScroll: true });
-    box.scrollIntoView({ block: 'center', behavior: calm() ? 'instant' : 'smooth' });
+  // Their own: a photo or a PDF of it, by the box's own key for one. It waits in the box as any does, and Reelie holds it up, to be fed to him (feed.js,
+  // fetched as it is asked for: where it cannot be, the box has it all the same). With nothing chosen, on a computer the keyboard is in the box, to paste into
+  let feeder = null, armed = null;
+  const files = document.getElementById('mynotes-files');
+  const arm = () => {
+    count('letter_yours');
+    feeder ??= import('./feed.js').then(({ startFeed }) => startFeed({ holder, canvas, x, small, leave: again }));
+    armed?.abort();
+    armed = new AbortController();
+    const arrived = new Promise((done) => { document.addEventListener('boxfile', (e) => {
+        if (!e.detail) return;
+        e.preventDefault();   // he has it: the box says nothing of it, and stays as it was
+        hero.dataset.feeding = 'held';
+        done(e.detail);
+      }, { signal: armed.signal }); });
+    Promise.all([feeder, arrived, ready]).then(([feeding, clip]) => { armed.abort(); feeding.hold(clip); }, () => { feeder = null; delete hero.dataset.feeding; });
+    return armed.signal;
+  };
+  for (const key of document.querySelectorAll('.munch-yours')) key.addEventListener('click', () => {
+    files?.addEventListener('cancel', () => {
+      armed.abort();
+      if (matchMedia('(hover: hover)').matches) document.getElementById('mynotes-box')?.focus({ preventScroll: true });
+    }, { signal: arm() });
+    files?.click();
   });
-  // and on a phone it is a photo of one, by the box's own key for it, so it waits in the box as any photo does. The letter goes once
-  // one is there, and this key with it, so the keyboard goes on to the box's
-  holder.querySelector('.munch-photo').addEventListener('click', () => {
-    const filer = document.getElementById('mynotes-file');
-    count('letter_mine');
-    document.getElementById('mynotes-files')?.addEventListener('change', () => { filer.focus({ preventScroll: true }); }, { once: true });
-    filer?.click();
-  });
+  holder.addEventListener('drop', arm);   // or dropped straight on him: the box takes in whatever is dropped on this part of the page (notes.js)
   const inHand = (image) => (image.complete && image.naturalWidth ? Promise.resolve() : new Promise((done, lost) => { image.addEventListener('load', done, { once: true }); image.addEventListener('error', lost, { once: true }); }));
   answer.src = page.dataset.answer;
   const ready = Promise.all([inHand(page), inHand(answer)]).then(() => {

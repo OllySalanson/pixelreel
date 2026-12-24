@@ -52,7 +52,7 @@ class Part {
   hasAttribute(name) { return name in this.attributes; }
   getAttribute(name) { return this.attributes[name] ?? null; }
   matches(selector) { return this.is(selector); }
-  closest(selector) { for (let one = this; one instanceof Part; one = one.parent) if (one.is(selector)) return one; return null; }
+  closest(selector) { for (let one = this; one instanceof Part; one = one.parent) if (selector.split(', ').some((each) => one.is(each))) return one; return null; }
   contains(other) { for (let one = other; one; one = one.parent) if (one === this) return true; return false; }
   /** An event it sends itself, as a script does: heard by it and by all it is in. */
   dispatchEvent(event) { for (let one = this; one; one = one.parent) for (const handler of one.heard[event.type] ?? []) handler(event); return true; }
@@ -78,6 +78,9 @@ class Part {
     if (this.attributes.type === 'checkbox') { this.checked = !this.checked; await this.tell('change'); } else await this.tell('click');
     await new Promise((done) => { setTimeout(done, 15); });
   }
+
+  /** The same, as a script presses it. */
+  click() { if (!this.disabled) this.tell('click'); }
 
   get all() { return this.children.flatMap((child) => [child, ...(child.tag === 'template' ? [] : child.all)]); }
   /** What a script has put in its dataset under an attribute's name. */
@@ -124,7 +127,7 @@ export function pageOf(html) {
 /**
  * Runs `work(page)` with `html` as the page the browser is on, at `address`: `answer(path, body)` answers what it asks for (a
  * Response, or throwing as a fetch with no signal does), `stored` and `session` are what the device and the tab keep. The page is
- * { $, asked, fired, went, tell }: $(id), what was asked for ([path, body]), its own events, where it was sent, and tell(type).
+ * { $, asked, fired, went, tell }: $(id), what was asked for ([path, body]), its own events, where it was sent, and tell(type, detail, more).
  */
 export async function onPage(html, { address = '/', answer, stored = {}, session = {}, online = true }, work) {
   const document = pageOf(html), heard = {}, asked = [], fired = [], went = [], { pathname, hash } = new URL(address, 'https://reels.example');
@@ -141,7 +144,7 @@ export async function onPage(html, { address = '/', answer, stored = {}, session
   const were = Object.keys(given).map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
   for (const [name, value] of Object.entries(given)) Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
   try {
-    await work({ $: document.getElementById, document, asked, fired, went, stored, session, tell: (type, detail) => given.dispatchEvent(Object.assign(new Event(type), { detail })) });
+    await work({ $: document.getElementById, document, asked, fired, went, stored, session, tell: (type, detail, more = {}) => given.dispatchEvent(Object.assign(new Event(type), { detail, ...more })) });
   } finally {
     for (const [name, was] of were) { if (was) Object.defineProperty(globalThis, name, was); else delete globalThis[name]; }
   }

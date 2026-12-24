@@ -1,6 +1,6 @@
 # A fire, a gas leak, a crash or a break-in is told who to ring at once
 
-- **What to do and who to ring stands under the box a second after somebody stops typing "my kitchen is on fire" or "I can smell gas".** Both had nothing: every
+- **What to do and who to ring stands over the box as soon as somebody stops typing "my kitchen is on fire" or "I can smell gas".** Both had nothing: every
   sign the page knew was an illness, from the NHS. Somebody typed them, and waited a minute for a cartoon. Now a fire, gas, carbon monoxide, a power line down,
   somebody in the water, a crash, a break-in and somebody trapped are heard too, by plain rules, before any limit and with no internet.
 - **What to do comes first, and it is not the same for each.** Never water on a pan; out, and stay out, for a house, but a room with a window where the smoke is on

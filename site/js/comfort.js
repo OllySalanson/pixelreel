@@ -5,6 +5,8 @@
 // <html> that site.css answers to (or the players, for Peter's pace and his words: see
 // pace.js and player.js; or ruler.js). Choices are kept on this device only (boot.js puts them back before the page
 // is drawn, and gives a phone set to dark Dark paper while no paper is chosen), and nothing is ever sent anywhere.
+import { hears } from './onepress.js';
+
 const DEFAULTS = { font: 'lexend', size: '1', space: '1', paper: 'cream', motion: 'on', pace: 'usual', words: 'few', ruler: 'off', aloud: 'off' };
 const KEYS = Object.keys(DEFAULTS);
 const root = () => document.documentElement;   // asked for when needed, so that Node can load this to test it
@@ -99,6 +101,6 @@ export function startComfort() {
   addEventListener('storage', (e) => { if (e.key === COMFORT || e.key === null) elsewhere(); });
   addEventListener('pageshow', (e) => { if (e.persisted) elsewhere(); });
   for (const opener of document.querySelectorAll('[data-open="comfort"]')) {
-    opener.addEventListener('click', () => { tick(); dialog.showModal(); });
+    hears(opener, () => { tick(); dialog.showModal(); });
   }
 }

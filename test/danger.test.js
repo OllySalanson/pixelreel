@@ -129,6 +129,26 @@ describe('a film that tells of a danger now', () => {
       film('Your boiler is leaking carbon monoxide.', "Don't use your boiler until it is mended.")]) assert.deepEqual([filmDanger(one), reelTrouble(one)], [true, true], one.scenes[0].say);
   });
 
+  it('is heard as real letters say it: open the windows, stay in, keep off it, or do not use it', () => {
+    for (const says of [['Your house has a gas leak.', 'Open the windows and ring the gas emergency line now.'], ['The carbon monoxide alarm is sounding.', 'Turn off the boiler and go outside.'], ['The council says your balcony is unsafe.', 'Do not go out on it.'],
+      ['The engineer found your boiler is immediately dangerous.', 'Do not turn it back on.'], ['The river is rising and your street will flood tonight.', 'Go upstairs or to the school hall.'], ['Your cooker has been recalled because it can catch fire.', 'Stop using it today and unplug it.'],
+      ['Your building has cracks and may fall down.', 'Everyone must be out by six tonight.'], ['A power line is down in your garden.', 'Stay inside and keep the dog in.'], ['A neighbour says she smells something eggy on the stairs.', 'Come down now, and do not touch any switches.'],
+      ['A wartime bomb has been found near your home.', 'Please leave by two.'], ['A large fire at a factory has sent smoke over your town.', 'Go in and stay in, and close all windows.'], ['The water may not be safe.', "Don't drink it from the tap."],
+      ['This is about the fire in your flat.', 'Nobody can sleep there tonight.']]) assert.equal(filmDanger(film(...says)), true, says.join(' '));
+  });
+
+  it('is never heard of a home that is not safe because of somebody in it, which has who to talk to', () => {
+    for (const says of [['The support worker says it is not safe to go back to him.', "Don't go home on your own. Ring the refuge."], ['Your home is not safe while your husband is there.', 'Leave the house and go to your sister.'],
+      ['The police say you are in immediate danger from your ex partner.', 'Stay in tonight and keep the doors shut.'], ["The social worker thinks your son's home is unsafe.", 'He must not stay there until the meeting.'],
+      ['Your home is not safe tonight. He still has a key.', 'Do not go back there on your own.'], ['The house is not safe for you while Mum is drinking.', "Don't go home. Go to your nan's."]]) assert.equal(filmDanger(film(...says)), false, says.join(' '));
+  });
+
+  it('is not heard in how a thing works, or a story of long ago', () => {
+    for (const says of [['Volcanoes are dangerous.', 'Keep away from the crater. The fumes can be poisonous.'], ['Never put metal in the microwave.', 'It can catch fire. Turn it off and unplug it.'], ['This is the story of the fire at the palace.', 'Nobody can go in now, as nothing is left.'],
+      ['How to use your new gas hob.', 'Turn the dial to light it. Keep the windows open while you cook, as fumes build up.'], ['Wildebeest have to get through the water.', "It's dangerous, but they cannot stay."], ['Your brakes were unsafe at the garage.', 'You cannot drive the car until they are mended.'],
+      ['Your street has its gas pipe mended on Monday.', 'Your gas is off from nine to four.'], ['The school has a fire practice on Friday.', 'Everyone must leave by the side door.']]) assert.equal(filmDanger(film(...says)), false, says.join(' '));
+  });
+
   it('is not heard in a gas bill, a boiler\'s check, a visit about smoke alarms, or how fires start', () => {
     for (const one of [film('This is your gas bill.', 'You owe forty pounds. If you smell gas, ring 0800 111 999.'), film('Your boiler has its yearly check on Tuesday.', 'Somebody has to be at home.'), film('A firefighter will visit to fit a smoke alarm.', 'It is free.'),
       film('How fires start.', 'If there is a fire, get out, stay out and call 999.'), film('What to do in a fire.', 'Get out, stay out and call 999.'), { title: 'Tea' }, null]) assert.equal(filmDanger(one), false, one?.scenes?.[0]?.say);

@@ -167,7 +167,9 @@ any other app (an installable web app). Three things make it one:
 - **The page that shows how** (`/app`), and `site/js/app.js`, which starts the worker and
   works anything with `data-install`. Chrome on Android (and on a computer) will do the
   adding itself, so there the button does it in one press. An iPhone will not, so there the
-  button leads to the steps, and the page opens with the ones for the device in hand first.
+  page opens on that iPhone's own presses. `site/js/whichphone.js` says which device it is, and
+  which button opens the way in there, before anything is drawn; both change as phones do, so
+  read them off Apple's and Google's own pages (their addresses are in `test/pocket.test.js`).
 
 - **Reels kept to play with no internet** (`site/js/kept.js`). A made reel belongs to
   whoever has its link, so nothing of it is kept unless someone asks: with Save on its
@@ -300,7 +302,7 @@ connector (ready-made pictures only) and recorded by Peter with `npm run voices`
 | `site-privacy`, `site-terms` | "Make a pixel reel about this" on the privacy and terms pages. A plain page gets the button by naming a reel in the comment at its top (`reel: site-privacy`). |
 | `gas-meter`, `pension-letter`, `volcano`, `cup-of-tea`, `offside-rule`, `blue-sky` | The examples. `pension-letter` is also the reel to watch first under the box on the home page (`FIRST_EXAMPLE` in `service/site.mjs`), and is what comes out in the cinema on How it works, whose letter goes in at the top. |
 | `dracula-letter` | The letter beside the box on the home page, as a reel: Watch it, once Reelie has eaten it (`service/letter.mjs`). It says what that letter says and no more; its bridge is the picture from the letter's own film. |
-| `electric-wire`, `time-slows-down`, `the-big-bang`, `how-chatgpt-talks`, `dark-matter`, `butterfly-tornado`, `bigger-infinities`, `what-bitcoin-is` | Hard questions, each with the one picture that answers it. They have a page of their own (`/watch/electric-wire`) and a poster among the examples on the other reels' pages, and none on the home page (`HARD` in `service/site.mjs`). |
+| `electric-wire`, `time-slows-down`, `the-big-bang`, `how-chatgpt-talks`, `dark-matter`, `butterfly-tornado`, `bigger-infinities`, `what-bitcoin-is` | Hard questions, each with the one picture that answers it. They have a page of their own (`/watch/electric-wire`) and a poster among the examples on the other reels' pages, and none on the home page (`HARD` in `service/site.mjs`), but for `how-chatgpt-talks`, last among the posters there for somebody new (`SPARE_EXAMPLE`). |
 
 Change a reel's words and it needs recording again (`npm run voices <name>`); a test fails
 until it is. Change what a part of the page says, and change its reel to match. A picture's

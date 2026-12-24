@@ -532,6 +532,63 @@ describe('the reels service', () => {
     assert.deepEqual(await store.list(`reels/${id}`), [], 'the lines recorded after it was deleted are not kept');
   });
 
+  describe('a reel deleted during a deploy, through the new copy of the service, while the old one is at work on it', () => {
+    /** Two copies on one store: the old one's video, or its next line, is held until `letGo`. */
+    const during = async (held) => {
+      const store = freshStore(), stepped = steppedRecord();
+      let drawn, begun;
+      const drawing = new Promise((ok) => { begun = ok; }), hold = new Promise((ok) => { drawn = ok; });
+      const old = new Reels({ store, record: held === 'video' ? fakeRecord : stepped.record, video: async (...all) => { begun(); await hold; return fakeVideo(...all); } });
+      const fresh = new Reels({ store, record: fakeRecord, video: fakeVideo });
+      const { id } = await old.create(tea);
+      if (held === 'video') await drawing;
+      else {
+        await stepped.letGo();
+        while (!(await old.status(id))?.recorded) await new Promise((ok) => setImmediate(ok));
+      }
+      const letGo = async () => {
+        drawn();
+        if (held !== 'video') for (let i = 0; i < 2; i++) await stepped.letGo();
+        await old.idle();
+      };
+      return { store, old, fresh, id, letGo };
+    };
+
+    for (const held of ['video', 'line']) {
+      it(`leaves nothing of it in the store, where its ${held} was in hand`, async () => {
+        const { store, fresh, id, letGo } = await during(held);
+        assert.equal(await fresh.remove(id), true);
+        await letGo();
+        assert.deepEqual(await store.list(`reels/${id}`), [], 'its maker was told that it had gone');
+        assert.deepEqual(await store.list(`making/${id}`), []);
+      });
+    }
+
+    it('takes away a status the old copy was writing at that very moment, once that copy has gone', async () => {
+      const { store, old, fresh, id, letGo } = await during('video');
+      let gone;
+      const waking = fresh.wake(new Promise((ok) => { gone = ok; })), status = await old.status(id);
+      await fresh.remove(id);
+      await old.save(status);   // read before the delete, and written after it
+      await letGo();
+      gone();
+      assert.deepEqual(await waking, { queued: 0, failed: 0 });
+      assert.deepEqual([await store.list(`reels/${id}`), await store.list(`making/${id}`)], [[], []]);
+    });
+
+    it('leaves every other reel as it is, and the old copy finishes one that nobody deleted', async () => {
+      const { store, fresh, id, letGo } = await during('video');
+      const other = await fresh.create(tea);
+      await fresh.idle();
+      await fresh.remove(other.id);
+      await letGo();
+      await fresh.wake(0);
+      assert.equal((await fresh.status(id)).video, 'ready');
+      assert.ok(await store.get(`reels/${id}/video.mp4`));
+      assert.deepEqual(await store.list(`reels/${other.id}`), []);
+    });
+  });
+
   it('records a reel in another language when that language is switched on, and only then', async () => {
     const asked = [];
     const record = async (dir, log, onLine, options) => { asked.push(options); await fakeRecord(dir); };
@@ -2252,8 +2309,8 @@ describe('the service over HTTP', async () => {
       for (const told of [JSON.stringify(link), page]) assert.equal(told.includes(first.structuredContent.id), false, 'a link never tells which reel it was made from');
       const gone = async ({ id, key }) => words(await client.callTool({ name: 'delete_reel', arguments: { id, key } }));
       assert.match(await gone(simpler.structuredContent), new RegExp(`^Deleted\\. .*\\nThe earlier reel, "Tea", is still at its own link, https://reels\\.example/r/${first.structuredContent.id}\\.`));
-      assert.match(await gone(first.structuredContent), /no longer work\.$/);
-      assert.match(await gone(second.structuredContent), /no longer work\.$/, 'the first has gone, so there is nothing more to say');
+      assert.match(await gone(first.structuredContent), /no longer work\. Pixel Reel's last spare copy of it, its recordings and its video goes 7 days later\.$/);
+      assert.match(await gone(second.structuredContent), /goes 7 days later\.$/, 'the first has gone, so there is nothing more to say');
       const lost = await client.callTool({ name: 'make_reel', arguments: { ...tea, improves: 'no-such-reel' } });
       assert.doesNotMatch(words(lost), /The earlier reel/);
       assert.equal(lost.isError, undefined, 'an earlier reel that has gone does not stop the new one');
@@ -2449,7 +2506,7 @@ describe('the service over HTTP', async () => {
       return messages[0].content.text;
     };
     assert.equal(await text('reel_about', { about: '  how a mortgage\n works ' }), 'Make me a pixel reel about this: how a mortgage works');
-    assert.equal((await text('reel_about', { about: 'x'.repeat(5000) })).length, 'Make me a pixel reel about this: '.length + 600, 'what is typed is kept to a sensible length');
+    assert.equal((await text('reel_about', { about: 'x'.repeat(5000) })).length, 'Make me a pixel reel about this: '.length + 5000, 'whole, however long: it goes to their own Claude, and costs nothing here');
     await assert.rejects(client.getPrompt({ name: 'reel_about', arguments: {} }), /needs about/);
     const letter = await text('reel_of_a_letter');
     assert.match(letter, /what I have to do, if anything; by when; what happens if I do not/);

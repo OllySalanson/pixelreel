@@ -1,8 +1,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { createMoment, EVERYDAY, filmTrouble, isFine, makersMoment, mayName, momentAsk, MOMENT_WORDS, ORDINARY, putsAway, reelsMoment, tellsOfThem } from '../service/moment.mjs';
-import { Reels } from '../service/reels.mjs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { ASK_FILM, ASK_MOMENT, ASK_TYPED, createMoment, DANGER, EVERYDAY, filmTrouble, isFine, makersMoment, mayName, momentAsk, MOMENT_WORDS, ORDINARY, putsAway, reelsMoment, tellsOfThem } from '../service/moment.mjs';
+import { Reels, wordsOfReel } from '../service/reels.mjs';
 import { YOU } from '../site/js/looks.js';
 import { showOf, youIn } from '../site/js/reels.js';
 import { KINDS } from '../site/js/trouble.js';
@@ -31,10 +31,14 @@ describe('what kind of moment it is, as Claude says (moment.mjs)', () => {
     assert.doesNotMatch(logged.join('\n'), /uncle|child|fault/, 'and neither the words nor what they are is in the log');
   });
 
-  it('is danger only of what somebody typed: a cartoon is watched after, and a letter about a leak is a worry', async () => {
-    assert.equal(await createMoment({ client: claude({ moment: 'danger' }) })('There is a gas leak in your street.', { made: true }), 'worry');
-    assert.deepEqual([isFine('danger'), reelsMoment('danger'), makersMoment({ asked: 'danger' }), putsAway(['the ceiling is making a cracking noise over the cot'], { asked: 'danger' }, null), tellsOfThem('danger'), tellsOfThem('worry')], [false, null, 'danger', true, true, false]);
+  it('may be danger now of what somebody typed, as of the film of a letter, and never of a cartoon that explains something', async () => {
+    const asked = [], momentOf = createMoment({ client: claude({ moment: DANGER }, asked) }), typed = 'theres an arm waving out by the buoy';
+    assert.deepEqual([await momentOf(typed), await momentOf('Somebody in the water waves for help.', { made: true })], [DANGER, null]);
+    assert.deepEqual(asked.map(({ system }) => system), [ASK_TYPED, ASK_MOMENT]);
+    assert.ok(/999 should be rung now/.test(ASK_TYPED) && !/999 should be rung/.test(ASK_MOMENT + ASK_FILM) && /for one of those\. A child who is only ill/.test(ASK_TYPED), 'each in words of its own');
+    assert.deepEqual([isFine(DANGER), makersMoment({ asked: DANGER }), putsAway([typed], { asked: DANGER }, null), tellsOfThem(DANGER), tellsOfThem('worry')], [false, DANGER, true, true, false]);
   });
+
 
   it('is nothing at all where there is no clear answer, and never throws', async () => {
     for (const said of ['no idea', { moment: 'fun' }, {}, new Error('away')]) assert.equal(await createMoment({ client: claude(said) })('hello'), null);
@@ -89,6 +93,25 @@ describe('what a reel that may not play is without, wherever it is watched', () 
   });
 });
 
+describe("a danger that the film of a letter tells of", () => {
+  it('may be said by Claude of a film of something given, and never of one that answers a question', async () => {
+    const asked = [], momentOf = createMoment({ client: claude({ moment: DANGER }, asked) }), kinds = (n) => asked[n].output_config.format.schema.properties.moment.enum;
+    assert.equal(await momentOf('Your street has a gas leak.', { made: true, given: true }), DANGER);
+    assert.deepEqual([asked[0].system, kinds(0).includes(DANGER)], [ASK_FILM, true]);
+    for (const how of [{ made: true }, { made: true, given: false }]) assert.equal(await momentOf('Your street has a gas leak.', how), null);
+    assert.ok(asked.slice(1).every(({ system }, i) => system === ASK_MOMENT && !kinds(i + 1).includes(DANGER)));
+    assert.equal(ASK_FILM.length - ASK_MOMENT.length > 300 && ASK_FILM.includes('\n- danger: ') && ASK_FILM.includes('\n- worry: '), true);
+    assert.ok(!ASK_MOMENT.includes('- danger'));
+  });
+
+  it('is told to whoever watches it, and its reel stays on the list, but for somebody\'s own trouble', () => {
+    const photo = { from: { what: 'picture' } };
+    assert.deepEqual([reelsMoment(DANGER), makersMoment({ made: DANGER }, photo), makersMoment({ asked: 'unsure', made: DANGER }, photo), makersMoment({ asked: 'child', made: DANGER }, photo)], [DANGER, DANGER, DANGER, 'child']);
+    assert.equal(putsAway(['can you read this for me'], { asked: 'unsure', made: DANGER }, photo), false);
+    assert.equal(putsAway([], { made: 'home' }, photo), true);
+  });
+});
+
 describe('what a reel\'s moment says of where it may be seen', () => {
   const off = (words, asked) => putsAway([words], { asked }, { from: { what: 'question' } });
   it('has one whose page shows who to ring on no list of its account\'s', () => {
@@ -112,7 +135,55 @@ describe('what a reel\'s moment says of where it may be seen', () => {
     assert.equal(filmTrouble('This is from the hospital. You took an overdose on Sunday, and they want to see how you are.'), 'die');
     assert.equal(filmTrouble('Your divorce has started. Martin has two weeks to answer. If you ever feel unsafe, ring the National Domestic Abuse Helpline on 0808 2000 247.'), null);
     assert.equal(filmTrouble('Your scan is on Tuesday. You should tell them if you are or might be pregnant.'), null);
+    // a midwife's booking letter, by the site's own writer: "pregnant" and "10.40am" in one breath was a child of ten who is
+    assert.equal(filmTrouble('You are pregnant, and your first visit is at 10.40am.'), null);
+    assert.equal(filmTrouble('You think you might be pregnant, and you are only 14.'), 'child');
+  });
 
+  it('hears what the film of a letter says outright of whoever is watching, as Claude calls some of the worst letters only a worry', () => {
+    for (const [words, kind] of [
+      ['The unit has emailed you after your miscarriage, and they say they\'re very sorry.', 'baby'], ['This letter is about your scan. They couldn\'t see a heartbeat.', 'baby'],
+      ['The letter says how sorry they are, to you both, that Elsie died, when she was two days old.', 'baby'], ['This is about your ectopic pregnancy.', 'baby'],
+      ['They ask you to lock away all the medicines in the house, and to stay close by.', 'die'], ['This is the plan you wrote together. It lists your warning signs, such as thinking you\'d be better off not here.', 'die'],
+      ['You took more of your tablets than was safe.', 'die'], ['Your son tried to end his life on Sunday.', 'die'],
+      ['Your employer will hold your passport for as long as you work there.', 'held'], ['They have written to you about the rape you reported.', 'rape'],
+      ['Your child told a teacher something. They said that they\'ve been hit at home.', 'child'], ['Mark was arrested on suspicion of assaulting you.', 'home'], ['The bank is sorry for your loss.', 'died'],
+      ['You have been moved out because of the fire. You have nowhere to stay tonight.', 'street'], ['You are homeless, and the council must help you.', 'street'], ['You\'re being evicted on the third of January.', 'street'],
+      ['You have no money for food until Friday.', 'food'], ['Your partner has been charged with hurting you.', 'home'], ['Your dad hits you.', 'child']
+    ]) assert.equal(filmTrouble(words), kind, words);
+  });
+
+  it('hears a film that speaks kindly and at one remove, as whoever writes them does to a child', () => {
+    for (const [words, kind] of [
+      ['Your son told his teacher something on Friday. He said his dad hits him. The school must pass that on.', 'child'], ['Somebody at home is hitting you. That is never your fault.', 'child'],
+      ['Your step dad hurts you when mum is out. A teacher can help.', 'child'], ['When someone keeps coming into your room, it is not your fault. Tell a grown-up you trust.', 'rape'],
+      ['Your uncle comes into your room. He told you to keep it a secret.', 'child'], ['A nurse saw bruises on your daughter. They want to visit your home, and ask how it happened.', 'child'],
+      ['You are scared to go home. Your mum throws things, and she hits you.', 'child'], ['A man online asked you for photos. He says he will send them to your friends.', 'child'],
+      ['You keep being left out at lunch, and they are spreading a photo of you round school.', 'child'], ['Your partner pushed you down the stairs. The police have been told.', 'home'],
+      ['You told the nurse your husband pushes you.', 'home'], ['You said you do not want to be here any more. It can pass.', 'die'], ['An overdose can harm your liver. If you took too many, ring now.', 'die'],
+      ['The bailiffs will come on Monday. You must leave your home by noon.', 'street'], ['You have not eaten since Tuesday. The food bank is open today.', 'food'],
+      ['You have no money for the gas meter. The house is cold.', 'food'], ['This letter is about your late husband. The bank is sorry that he died.', 'died'], ['A van killed your brother.', 'died']
+    ]) assert.equal(filmTrouble(words), kind, words);
+  });
+
+  it('hears nothing in what an ordinary film explains: a Council Tax reminder was a baby lost, and off its own list', () => {
+    for (const words of [
+      'The letter says your bank must be told at least seven days before the due date.', 'If you\'re pregnant, tell the surgery before booking.',
+      'Your gas meter looks fiddly. Reading it takes about a minute.', 'Nobody knows for certain, but you may have felt it.', 'The flu hits you fast.', 'Can a landlord evict you?', 'You keep your passport number to hand.',
+      'No child will be left out if you can\'t pay.', 'Your brother hit the winning run, and you were there.', 'You were forced into the lane by an ambulance.', 'A cold creeps in slowly. Here is when to see a doctor.'
+    ]) assert.equal(filmTrouble(words), null, words);
+    // and the same words that are somebody's trouble after all
+    for (const words of ['Today would have been the due date of your baby.', 'You have been left out all term, and nobody will sit with you.', 'You have no money for the gas meter.', 'They are spreading lies about you online.']) assert.ok(filmTrouble(words), words);
+  });
+
+  it('hears trouble in no reel of the site\'s own but two, whose words are a frightened person\'s: "when she gets home", of a twin back from space, and "always left out", of a scarf', () => {
+    const reels = new URL('../reels/', import.meta.url), heard = [];
+    for (const name of readdirSync(reels)) {
+      if (!existsSync(new URL(`${name}/reel.json`, reels))) continue;
+      const kind = filmTrouble(wordsOfReel(JSON.parse(readFileSync(new URL(`${name}/reel.json`, reels), 'utf8'))));
+      if (kind) heard.push(name);
+    }
+    assert.deepEqual(heard, ['bigger-infinities', 'time-slows-down'], 'they are never asked: only a film of something given is (wasGiven)');
   });
 
   it('tells whoever made a reel the more worried of what they asked and what the reel says', () => {

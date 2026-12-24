@@ -9,7 +9,7 @@ import { callsNow, helpLines, helpSaid, OFFICIAL_SAYS, officialName, ringHref } 
 import { reelie } from './landscape.js';
 import { aboutReel, count, firstTime, forgetCounted, mention } from './count.js';
 import { deleteMine, forgetMine, keepAway, keyHeaders, madeHere, MINE_TOGETHER, mineStorage, openedMine, putAway, readAway, rememberMine, startAway, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
-import { askedFor, askedHere, failedSays, forgetAsked, helpHere, keepHelp, keepWanted, PAUSED_HREF, pausedLink, readyHref, rememberTried, saidFor, sayWithReady, settleAsked, startNotes, startOwn, stopAsked, takeWanted, triedHere, waitSide } from './notes.js';
+import { askedFor, askedHere, failedSays, forgetAsked, helpHere, keepHelp, keepWanted, PAUSED_HREF, pausedLink, readyHref, readyRequest, rememberTried, saidFor, sayWithReady, settleAsked, startNotes, startOwn, stopAsked, takeWanted, triedHere, waitSide } from './notes.js';
 import { keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, throughDoor, TICK_SAYS } from './door.js';
 import { startSendIt } from './sendit.js';
 import { currentPlace, placeHeaders } from './place.js';
@@ -32,13 +32,13 @@ import { MAYBE_MS, Moment, paintQuiet } from './quiet.js';
 import { troubleIn } from './trouble.js';
 import { MAYBE_UNDER, sayMaybe, sayTrouble } from './trouble-lines.js';
 import { fitCanvas, PRESSED, ReelPlayer } from './player.js';
-import { askedToPlay, askToPlay, CANNOT_PLAY, endOf, LONG_NAME, readable, readReel, readyWords, showOf, steadyReady, stepOf, tellUnheard, waitingFor, wholeSentences, youIn } from './reels.js';
+import { askAgainIn, askedToPlay, askToPlay, CANNOT_PLAY, endOf, LONG_NAME, readable, readReel, readyWords, showOf, steadyReady, stepOf, tellUnheard, waitingFor, wholeSentences, youIn } from './reels.js';
 import { createKit, H, W } from '../../src/kit.js';
 import { INTRO } from '../../src/reel.js';
 import { LANG_CODES } from '../../src/words.js';
 
-const AGAIN_MS = 2000;   // how often to ask how far the reel has got
 
+const HEARS_MS = [2500, 9000, 20_000, 30_000, 45_000, 60_000, 90_000];   // and, while a film plays that nobody has said yet what it is about, when to ask again
 const DONE_MS = 1400;    // how long the bar under the picture shows the making done, filled to its end, before it goes
 /** Who can watch a reel and how long it stays, as whoever made it is told; anybody else reads what reel.html says. */
 const MINE_KEPT = ['Only people you send its link to can watch.', 'It stays until you delete it.'];
@@ -94,6 +94,27 @@ export const WATCHED_MS = 60000;
 /** What a reel's page says to a member who asked for their logo in it and has not chosen one yet (cannotOf in service/ending.mjs). */
 export const ADD_LOGO = 'Your logo is not in it yet. Choose it under Your name and logo in your account, and your next reel ends with it.';
 
+/** What it says, to whoever made it, of each thing asked for that was not done (cannotSays). */
+const CANNOT_SAYS = {
+  addlogo: ADD_LOGO,
+  photo: 'We cannot show a picture of your own in a reel yet. We draw them all.',
+  music: 'We cannot put music in a reel yet.',
+  ownvoice: 'We cannot use your own voice yet. The voice key on the home page has ours.',
+  long: 'We cannot make a reel that long yet. None is over four minutes.',
+  language: 'We cannot make reels in the language you asked for yet.',
+  voice: 'We cannot choose a voice from what you asked for. The voice key on the home page does.'
+};
+/**
+ * The words for `cannot` (play.cannot), or null for a logo, whose words the page comes with. A language's name is one they may have asked for,
+ * or may have been telling us their letter is in: how to have the reel in it (wishIn in service/wishes.mjs).
+ */
+export function cannotSays(cannot) {
+  if (cannot === 'logo') return null;
+  if (CANNOT_SAYS[cannot]) return CANNOT_SAYS[cannot];
+  const named = cannot[0].toUpperCase() + cannot.slice(1);
+  return `For this reel in ${named}, type "in ${named} please" in the box on this page.`;
+}
+
 /**
  * What the page says when Stop did not work, in the wait's words while it is shown: each no longer than what the wait says
  * while it writes, so the line kept free under them for Stop stays free (.reel-stop in site.css).
@@ -145,10 +166,10 @@ const MAKING = 'Making your reel';
 /**
  * A soft chime, two quiet notes going up, for a reel that is ready while nobody is at the page: it waits with its Play
  * instead of talking to an empty room (Sam was at the sink and came back to two thirds of it gone), and the chime says so.
- * Heard only where the browser lets the page make a sound by now, as the reel itself would have.
+ * Heard only where the browser lets the page make a sound by now, as the reel itself would have, and never with the sound turned off.
  */
 export function chime(Context = globalThis.AudioContext ?? globalThis.webkitAudioContext) {
-  if (!Context) return;
+  if (!Context || globalThis.document?.documentElement.dataset.sound === 'off') return;
   try {
     const sound = new Context(), at = sound.currentTime + 0.05;
     sound.resume?.()?.catch?.(() => {});
@@ -226,9 +247,11 @@ export function startWatching() {
   // its end says whose it is, as the home page's reel ends "That is Pixel Reel." (round 57: at the end of the first reel Jo made, nothing said it was
   // theirs), and what it is, where it is an ordinary question
   const yours = () => (moment.named ? 'That is your pixel reel.' : 'That is your reel.');
-  const sayAbove = (unmade) => {
-    if (moment.urgent || (unmade && urgent && !moment.trouble)) sayUrgent(above, own999 || !moment.urgent ? urgent : 'danger', currentPlace());
+  let unmade = false;   // whether it has come to nothing: what it said to call then stays, whatever is heard of it after
+  const sayAbove = () => {
+    if (own999 || (unmade && urgent && !moment.trouble)) sayUrgent(above, urgent, currentPlace());
     else if (moment.trouble && !moment.quietly) sayTrouble(above, moment.trouble, currentPlace(), Date.now(), { also: moment.also });
+    else if (moment.danger) { if (above.dataset.kind && above.dataset.kind !== moment.danger) sayTrouble(above, null); sayUrgent(above, moment.danger, currentPlace()); }
     else if (moment.unsure) sayMaybe(above, currentPlace());
     else if (moment.given) sayTrouble(above, null);   // an ordinary letter has nothing over it, whatever stood there while nobody had said
     if (moment.quietly) sayTrouble(maybe, moment.trouble, currentPlace());
@@ -295,7 +318,7 @@ export function startWatching() {
     }
     sayTrouble(ring, moment.trouble, currentPlace(), Date.now(), { brief: true });
   }
-  sayAbove(false);
+  sayAbove();
   // and once a reel made while this page was open is ready, "Your reel" only to whoever made it (F4: a friend sent the link early was told so)
   const readySaid = readyWords(maker);
   // as boot.js said before the page was drawn, for site.css to name the box and show the remakes for who is looking: said again, as it knows
@@ -375,7 +398,7 @@ export function startWatching() {
   const helpBox = document.getElementById('watch-help'), official = document.getElementById('watch-official');
   // the red line says who to ring: nothing milder is said beside it, nor that nobody has checked the reel, which made people with a
   // pain in the chest doubt the 999 over it
-  const ringsAbove = () => moment.urgent || Boolean(moment.trouble && !moment.quietly);
+  const ringsAbove = () => own999 || Boolean((moment.trouble && !moment.quietly) || moment.danger);
   if (ringsAbove() && helpBox) { helpBox.hidden = true; helpBox.replaceChildren(); }
   const linkTo = (href, words) => Object.assign(document.createElement('a'), { href, textContent: words });
   const officialParts = (page) => {
@@ -483,7 +506,7 @@ export function startWatching() {
   // own free ones, as anything asked for is. Resolves to the service's answer, or throws with what it said (`answer`)
   async function givenReady(question) {
     // kept ready, it needs no robot check: should it not be after all, the front door asks for one and it is fetched then
-    const door = startDoor(), asked = JSON.stringify({ notes: [question] });
+    const door = startDoor(), asked = JSON.stringify(readyRequest(question, deviceStorage()));
     const { res, answer } = await throughDoor((headers) => fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...headers }, body: asked }), { check: door?.check(document.getElementById('mynotes-check')) ?? null, kept: true, asked, wanted: (on) => (on ? player.leaveFull() : null) });
     if (!res.ok || !answer.watch) throw Object.assign(new Error(refusalSays(answer, 'That did not work. Try again in a minute.')), { answer });
     rememberMine(mine, answer);
@@ -750,7 +773,7 @@ export function startWatching() {
     // it showed who to ring, and so is on no list and was given back (Door.unlisted, service/door.mjs): how many are left says nothing of it either
     if (play.notCounted && counts) { counts = false; oneMore(); }
     if (moment.hear(play)) {
-      sayAbove(false);
+      sayAbove();
       if (ringsAbove() && helpBox) helpBox.hidden = true;   // it stood there while nobody had said
       if (waiting) requestAnimationFrame(draw);
     }
@@ -762,7 +785,7 @@ export function startWatching() {
     delete document.documentElement.dataset.last;
     startDoor()?.now({ fresh: true });
   };
-  if (!moment.known) setTimeout(() => { moment.late(); sayAbove(false); }, MAYBE_MS);
+  if (!moment.known) setTimeout(() => { moment.late(); sayAbove(); }, MAYBE_MS);
   onComfortChange(() => { if (waiting || sorry) requestAnimationFrame(draw); });
 
   // once the reel plays, Press Play is done with: it stayed in the line a screen reader reads, under the playing reel, for
@@ -882,7 +905,7 @@ export function startWatching() {
     // one nobody has said anything of yet, as every reel from before anybody was asked, or not of the reel itself, where that is what tells
     // (`unsaid`): asked again while it plays, so its end is right
     unsaid = play.unsaid === true;
-    if (!moment.known || unsaid) for (const ms of [2500, 9000]) setTimeout(() => hearAgain(), ms);
+    if (!moment.known || unsaid) for (const ms of HEARS_MS) setTimeout(() => hearAgain(), ms);
   };
   let unsaid = false;
   const hearAgain = async () => {
@@ -975,6 +998,7 @@ export function startWatching() {
   });
   root.addEventListener('reelline', (e) => { if (e.detail.changes) changes = e.detail.changes; });
 
+  let news = { state: '', since: 0 };   // what the service last said of it, and since when
   async function look() {
     let play;
     try {
@@ -994,7 +1018,7 @@ export function startWatching() {
     sayHelp(play.help);
     if (maker && play.cannot) {
       const line = document.getElementById('watch-logo');
-      if (play.cannot === 'addlogo') line.textContent = ADD_LOGO;
+      line.textContent = cannotSays(play.cannot) ?? line.textContent;
       line.hidden = false;
     }
     speaks(play.language ?? play.reel?.language);
@@ -1038,7 +1062,10 @@ export function startWatching() {
       return;
     }
     if (play.state === 'failed' || play.state === 'gone') {
-      sayAbove(true);
+      unmade = true;
+      sayAbove();
+      // it can have failed before Claude had read what was typed: asked on, as while one plays, so that who to ring still comes (24 Dec 2026)
+      if (play.state === 'failed' && !moment.known) for (const ms of [1000, ...HEARS_MS]) setTimeout(() => hearAgain(), ms);
       if (stage) tab(play.state === 'failed' ? 'Not made: ' : '');
       nothingToPlay(play.state === 'gone' ? 'THIS REEL HAS GONE' : 'NO REEL THIS TIME', play.state === 'gone' ? 'This reel has gone: whoever made it has deleted it.' : failedSays(play.error, { paused: play.paused === true, kept: back.length > 0, givenBack: play.givenBack === true }));
       if (play.givenBack) oneMore();
@@ -1080,7 +1107,8 @@ export function startWatching() {
       else say(wait.words, wait.plain);
     }
     // twice as often until there is something of theirs to show: the pictures picked for it come within a second or two
-    setTimeout(look, play.state === 'unreachable' ? AGAIN_MS * 2 : play.state === 'writing' && !things.length && !draws.length ? AGAIN_MS / 2 : AGAIN_MS);
+    if (play.state !== news.state) news = { state: play.state, since: performance.now() };
+    setTimeout(look, askAgainIn(play.state, performance.now() - news.since, !things.length && !draws.length));
   }
   look();
 }

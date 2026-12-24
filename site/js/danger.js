@@ -265,16 +265,39 @@ function heard(words) {
   return found(TRAPPED, said, general) ? 'trapped' : null;
 }
 
-/** What a letter says when the danger is to whoever has it, now: told to go, or not to come back. */
-const TOLD_TO_GO = has('(?:leave|get out of) (?:your|the) (?:home|house|flat|building|street|caravan|property)(?: [a-z]+){0,3} (?:now|at once|straight away|right away|immediately|today)|(?:do not|dont|must not|mustnt|cannot|cant) (?:go back|go home|stay|sleep|use your (?:gas|boiler|cooker|heating))(?: [a-z]+){0,3} (?:tonight|until|now|yet|at all)|you must (?:leave|get out)');
-const DANGEROUS = has('gas leak|gas is leaking|leaking gas|gas escape|escape of gas|smell of gas|carbon monoxide|fumes|fire|flood|unsafe|collapse|power line|immediate(?:ly)? danger(?:ous)?|not safe|isnt safe');
-const MAY_BE = has('if|unless|whether|in case|when|could|might|may|should|would|never|always|every|used to|was|were');
+/** What a film tells whoever watches to do about a danger to them now: go, stay in, keep off it, or not to use it. */
+const TOLD_TO_GO = has('(?:leave|get out of|be out of|out of) (?:your|the|their) (?:home|house|flat|building|street|caravan|property)s?(?: [a-z]+){0,3} (?:now|at once|straight away|right away|immediately|today|tonight)|(?:leave|get out|be out|go outside|go upstairs|go inside|go in and stay in|stay in(?:side|doors)?|stay out|stay away|keep away|keep back|keep clear)|(?:do not|dont|must not|mustnt|cannot|cant|nobody can|no one can|not to|isnt to be|shouldnt) (?:be )?(?:go back|go home|go in|go into|go near|go out on|go under|come to|enter|stay|sleep|use|used|using|turn|switch|reconnect|light|touch|drink|cook|open|cross|drive|walk|park|play)|stop (?:using|drinking)|(?:everyone|everybody|you) (?:must|has to|have to) (?:be out|leave|get out)|get everyone out|(?:turn|switch|switched|turned) (?:it |the [a-z]+ )?off|unplug|open (?:the |your |all )?(?:the )?windows|(?:close|shut|keep) (?:all |your |the )?(?:windows|doors)|ring (?:the )?(?:gas emergency|emergency|999|0800 111 999|105)');
+/** And the danger, said to be there now, never only named: how a volcano's fumes or a gas hob work is no danger to anybody watching. */
+const DANGEROUS = [
+  has('gas leak|leak of gas|gas is leaking|leaking gas|gas escape|escape of gas|(?:eggy|gas) smell|smell of gas|(?:she|he|they|you|can|has|have|somebody|someone) (?:smells?|smelt|smelled)(?: [a-z]+){0,3} (?:gas|eggs?|eggy)'), near('gas', 'leak', 5),
+  near('carbon monoxide|fumes', 'leaking|giving off|giving out|getting in|get into|coming|sounding|gone off|going off|found|high', 6),
+  has('(?:a|large|big|serious) fire (?:at|in|near|on)|smoke (?:from|drifting|is)|toxic smoke|flood warning|river is rising|(?:is|will|about to|expected to) flood|prohibition order|unexploded|(?:line|cable)s? (?:is |are |has come )?down|(?:line|wire|cable) as live|live (?:wire|cable)|fire (?:in|at) your|fire damage'), near('bomb', 'found', 4), near('line|cable', 'down', 5),
+  near('water|leak', 'lights?|light fittings?|sockets?|fuse box', 6)
+];
+/** Of a thing that is not safe, which is said of a person too: "it isn't safe to go back to him" is no danger of this kind, and has who to talk to. So a home that is only "not safe" is none either, till a thing makes it so. */
+const UNSAFE = [near('building|block|balcony|stairs?|stairwell|staircase|lift|roof|walls?|ceiling|chimney|bridge|school|boiler|cooker|flue|heater|wiring|electrics?|supply', '(?:immediately )?dangerous|unsafe|not safe|isnt safe|not be safe|collapsed?|fall down|come down|came down|cracked|cracks', 9),
+  near('flats?|home|house', 'collapsed?|fall down|come down|came down|cracked|cracks', 9), near('water', 'unsafe|not safe|not be safe', 4), has('neither is safe|danger present|danger to life|immediate danger')];
+const SOMEBODY = has('ex|husband|wife|partner|boyfriend|girlfriend|him|refuge|abuse|abusive|violent|violence|social worker|judge|court');
+/** What a maker calls back: it can catch fire, so it is not to be used. */
+const RECALL = has('recall|recalls|recalled|recalling'), RISK = has('fire|burn|burns|overheat|overheats|shock|shocks');
+/** What is only advice for a day that may come, or is over. */
+const MAY_BE = has('if|unless|whether|in case|when|used to|always|every year|yearly|practice|drill|last (?:month|year|week)|next (?:month|year)|insurance|cover|covered|repaired|repairs (?:are|have)|finished');
 /**
  * Whether a reel tells whoever watches it of a danger to them now, as one made of a photographed letter about a gas leak in their street does: nothing was
- * typed, and only its film says so. Read a sentence at a time, and only where one tells them to go: a gas bill, a boiler's yearly check and "if you smell gas,
- * ring this number", which every letter about gas says, are ordinary.
+ * typed, and only its film says so. One sentence has to tell them what to do, and another that the danger is there, neither of them an "if": a gas bill, a
+ * boiler's yearly check and "if you smell gas, ring this number", which every letter about gas says, are ordinary. Of a home that is not safe because of
+ * somebody in it, never: that film has who to talk to, which this would take away (quiet.js).
  */
 export const filmDanger = (raw) => {
   const said = [raw?.title, ...(raw?.scenes ?? []).map((scene) => scene?.say)].filter((one) => typeof one === 'string').join('. ').slice(0, 20_000);
-  return (said.match(/[^.!?]+[.!?]*/g) ?? []).some((line, at, all) => !line.includes('?') && TOLD_TO_GO.test(tidied(line)) && !MAY_BE.test(tidied(line)) && [all[at - 1] ?? '', line, all[at + 1] ?? ''].some((near) => DANGEROUS.test(tidied(near))));
+  const lines = (said.match(/[^.!?]+[.!?]*/g) ?? []).map((line) => [line, tidied(line)]), now = lines.filter(([line, words]) => !line.includes('?') && !MAY_BE.test(words)).map(([, words]) => words);
+  const says = (some) => now.some((words) => some.some((one) => one.test(words))), any = (one) => lines.some(([, words]) => one.test(words));
+  return says([TOLD_TO_GO]) && (says(DANGEROUS) || (says(UNSAFE) && !any(SOMEBODY)) || (any(RECALL) && any(RISK)));
+};
+
+/** Whose line a film of a danger is about, for who to ring under it (toldWords, danger-words.js): the gas emergency line, who mends a power line, or nobody's but 999. */
+const OF_GAS = has('gas|carbon monoxide'), OF_WIRE = near('power|electricity|overhead', 'lines?|cables?|wires?', 3);
+export const filmLine = (raw) => {
+  const said = [raw?.title, ...(raw?.scenes ?? []).map((scene) => scene?.say)].filter((one) => typeof one === 'string').map((one) => tidied(one));
+  return said.some((line) => OF_GAS.test(line)) ? 'told-gas' : said.some((line) => OF_WIRE.test(line)) ? 'told-wire' : 'told';
 };

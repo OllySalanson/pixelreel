@@ -67,6 +67,10 @@ describe('what is said of an emergency', () => {
     assert.equal(said(urgentWords('harm', 'GB-SCT')), 'Call 999 or go to A&E now.To talk to somebody, day or night, call Samaritans free on 116 123');
     assert.match(said(urgentWords('harm', 'JP')), /You do not have to be alone with this\.$/);
     assert.equal(said(urgentWords('unsure', 'GB-ENG')), 'Very ill, or badly hurt?Call 999 or go to A&E now.');
+    // over the film of a letter that tells of a danger: who to ring, and nothing to do, as the letter says that itself
+    assert.deepEqual([['told-gas', 'GB-ENG'], ['told-gas', 'GB-NIR'], ['told-gas', 'IE'], ['told-gas', 'US'], ['told-wire', 'GB-SCT'], ['told', 'GB-ENG'], ['told', ANYWHERE]].map(([kind, place]) => said(urgentWords(kind, place))), [
+      'In danger now? Call 999Smell gas? You can call 0800 111 999', 'In danger now? Call 999Smell gas? You can call 0800 002 001', 'In danger now? Call 112Smell gas? You can call 1800 20 50 50', 'In danger now? Call 911',
+      'In danger now? Call 999A power line down? You can call 105', 'In danger now? Call 999', 'In danger now? Call your emergency number']);
   });
 
   it('has no number for an everyday saying, and reads whatever else is said with it as it always did', () => {

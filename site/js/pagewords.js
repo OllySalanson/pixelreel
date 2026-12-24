@@ -19,14 +19,143 @@ export class TooDeep extends Error {
 }
 
 /** What a page holds besides what it says: never read, with everything inside it. */
-const NEVER = new Set(['script', 'style', 'noscript', 'template', 'svg', 'math', 'iframe', 'object', 'canvas', 'audio', 'video', 'select', 'textarea', 'button', 'dialog', 'nav', 'footer', 'aside', 'menu']);
+const NEVER = new Set(['script', 'style', 'noscript', 'template', 'svg', 'iframe', 'object', 'canvas', 'audio', 'video', 'select', 'textarea', 'button', 'dialog', 'nav', 'footer', 'aside', 'menu']);
 /** And what an element's role says is the same. */
 const NEVER_ROLES = new Set(['navigation', 'banner', 'contentinfo', 'complementary', 'search', 'dialog', 'alertdialog', 'menu', 'menubar']);
 /** Words that go on in the same line; any other element begins a new one. */
-const INLINE = new Set(['a', 'abbr', 'acronym', 'b', 'bdi', 'bdo', 'big', 'cite', 'code', 'data', 'del', 'dfn', 'em', 'font', 'i', 'img', 'ins', 'kbd', 'label', 'mark', 'q', 's', 'samp', 'small', 'span', 'strong', 'strike', 'sub', 'sup', 'time', 'tt', 'u', 'var', 'wbr']);
+const INLINE = new Set(['math', 'a', 'abbr', 'acronym', 'b', 'bdi', 'bdo', 'big', 'cite', 'code', 'data', 'del', 'dfn', 'em', 'font', 'i', 'img', 'ins', 'kbd', 'label', 'mark', 'q', 's', 'samp', 'small', 'span', 'strong', 'strike', 'sub', 'sup', 'time', 'tt', 'u', 'var', 'wbr']);
 
 /** True for an element nobody looking at the page sees: what it holds is not what the page says (and may be there to be read by a machine alone). */
 const unseen = (attribs) => 'hidden' in attribs || attribs['aria-hidden'] === 'true' || /display\s*:\s*none|visibility\s*:\s*hidden/i.test(attribs.style ?? '');
+
+const RAISED = { 0: '\u2070', 1: '\u00b9', 2: '\u00b2', 3: '\u00b3', 4: '\u2074', 5: '\u2075', 6: '\u2076', 7: '\u2077', 8: '\u2078', 9: '\u2079', '+': '\u207a', '-': '\u207b', '\u2212': '\u207b', '\u2013': '\u207b' };
+/**
+ * Words that stand raised, as plain writing has them: a number in small raised figures, so that ten to the sixth is no 106, nor the year
+ * 1066 with a footnote after it 10661 (24 Dec 2026), and anything else ("th", "TM", "[1]") as it is.
+ */
+export const raised = (words) => (/^\s*[-+\u2212\u2013]?\d+\s*$/.test(words) ? `${[...words.trim()].map((one) => RAISED[one]).join('')}${/\s$/.test(words) ? ' ' : ''}` : words);
+/** How much of what stands before a raised or lowered number is looked at (raisedAfter, loweredAfter). */
+export const LOOKED_AT = 16;
+/** What raised `words` say after `before`: "\u00a314" with 50 raised is \u00a314.50, "2" with 1/2 raised is two and a half, and any other number is raised. */
+export function raisedAfter(before, words) {
+  const number = words.trim(), gap = /\s$/.test(words) ? ' ' : '';
+  if (/^\d\d$/.test(number) && /[\u00a3$\u20ac]\s?\d[\d,]*$/.test(before)) return `.${number}${gap}`;
+  if (/^\d{1,2}[/\u2044]\d{1,2}$/.test(number) && /\d$/.test(before)) return ` ${number}${gap}`;
+  return raised(words);
+}
+const FIGURES = Object.fromEntries(Object.entries(RAISED).filter(([one]) => /\d/.test(one)).map(([one, small]) => [small, one]));
+/** `before` with lowered `words` after it: under a raised number and a stroke it is the foot of a fraction, \u00bd as 1/2, and two and a half 2 1/2, never 21/2. */
+export function loweredAfter(before, words) {
+  const top = /^\s*\d{1,3}\s*$/.test(words) ? /([\p{L}\p{Nd}]?)([\u2070\u00b9\u00b2\u00b3\u2074-\u2079]{1,3})\s*[/\u2044\u2215]\s*$/u.exec(before) : null;
+  return top ? `${before.slice(0, top.index)}${top[1]}${top[1] ? ' ' : ''}${[...top[2]].map((one) => FIGURES[one]).join('')}/${words.trimStart()}` : before + words;
+}
+/** Part of a sum, in brackets where it is more than one number or word: (x+1)/10 is no x+1/10, nor 1/(2n) 1/2n. */
+export const grouped = (words) => (/^(?:[\p{N}.,]*|\p{L}+|\([^()]*\))$/u.test(words.trim()) ? words.trim() : `(${words.trim()})`);
+/** What a sum raises something to: a number in small raised figures, and anything else after a caret. */
+export const power = (words) => { const small = raised(words.trim()); return small !== words.trim() || !words.trim() ? small : /^\s*\p{L}{2,}\s*$/u.test(words) ? `^(${words.trim()})` : `^${grouped(words)}`; };
+/** A fraction's two parts, after what stands before it: two and a half is 2 1/2, and no 21/2. */
+const MIXED = /\d$/;
+/** How a sum's markup (MathML) is read, from what each of its parts says, in order; any other element says its parts one after another. */
+const SUM = {
+  mfrac: ([top = '', foot = '']) => `${grouped(top)}/${grouped(foot)}`, msup: ([base = '', to = '']) => `${base}${power(to)}`, msub: ([base = '', of = '']) => `${base}_${grouped(of)}`,
+  msubsup: ([base = '', of = '', to = '']) => `${base}_${grouped(of)}${power(to)}`, munderover: ([base = '', of = '', to = '']) => `${base}_${grouped(of)}^${grouped(to)}`, munder: ([base = '', of = '']) => `${base}_${grouped(of)}`,
+  msqrt: (parts) => `\u221a${grouped(parts.join(''))}`, mroot: ([base = '', of = '']) => `${raised(of)}\u221a${grouped(base)}`, annotation: () => '', 'annotation-xml': () => ''
+};
+/** The most letters of one sum that are read, and the deepest its parts are read by what they are to each other: no real one is near either. */
+const SUM_MOST = 2_000, SUM_DEEPEST = 40;
+/** A reader of one sum, told its elements as pageReader is: `close()` gives what it says once its last is closed, and null until then. */
+function sumReader() {
+  const parts = [{ name: 'math', said: [] }];
+  let letters = 0, deeper = 0;
+  return {
+    open(name) { if (parts.length < SUM_DEEPEST) parts.push({ name, said: [] }); else deeper++; },
+    text(words) {
+      const plain = tidy(words.replace(/[\u2061-\u2064]/g, ''));   // signs nobody sees: "times", "the function of"
+      if (!plain || letters > SUM_MOST) return;
+      letters += plain.length;
+      parts.at(-1).said.push(plain);
+    },
+    close() {
+      if (deeper) { deeper--; return null; }
+      const { name, said } = parts.pop(), words = Object.hasOwn(SUM, name) ? SUM[name](said) : said.join('');
+      if (!parts.length) return words;
+      const before = parts.at(-1).said;
+      if (name === 'mfrac' && !Object.hasOwn(SUM, parts.at(-1).name) && MIXED.test(before.at(-1) ?? '')) before.push(' ');
+      before.push(words);
+      return null;
+    }
+  };
+}
+/** A line in which a number raised over nothing, or a 1 raised over a figure, is the top of a fraction when a stroke and a figure follow it: "\u00b9/2 price" is 1/2 price, and x\u00b2/2 stays. */
+export const fractions = (line) => line.replace(/(^|[\s(\u00a3$\u20ac])([\u2070\u00b9\u00b2\u00b3\u2074-\u2079]{1,3})(?=[/\u2044]\d)/g, (_, before, top) => before + [...top].map((one) => FIGURES[one]).join('')).replace(/(\d)\u00b9(?=[/\u2044]\d)/g, '$1 1');
+
+/** What stands between a raised number and a lowered one under it: a stroke, so that the two are a fraction. */
+const FOOT = /^(?:<(?!sub\b)[^>]{0,3000}>|\s)*(?:[/\u2044\u2215]|&frasl;|&#8260;|&#x2044;)(?:<(?!sub\b|span\b[^>]{0,3000}vertical-align\s*:\s*sub\b)[^>]{0,3000}>|\s)*<s/i;
+const RAISES = /<(?:sup\b[^>]{0,3000}|span\b[^>]{0,3000}?vertical-align\s*:\s*super[^>]{0,3000})>/gi;
+/** The words of a short piece of HTML, near enough to find them again: a new paragraph, line or cell is a space, and of a tag cut in two nothing is kept. */
+const bare = (html) => html.replace(/^[^<>]*>/, '').replace(/<!--[^>]{0,200}-->/g, '').replace(/<\/?(?:p|div|br|li|ul|ol|t[dhr]|h[1-6]|blockquote)\b[^>]{0,3000}>/gi, ' ').replace(/<[^>]{0,3000}>/g, '').replace(/&nbsp;|&#160;/g, '\u00a0').replace(/&frasl;|&#8260;|&#x2044;/gi, '\u2044').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+/** The most raised numbers of one paste that are looked for, how many may not be found before the rest are left, and how many letters before each say which it is. */
+const RAISED_MOST = 500, MISSED_MOST = 20, BEFORE = 24;
+/**
+ * Copied words (`plain`) with the numbers raised that stand raised in the HTML copied with them, which plain words cannot say: ten to the sixth
+ * comes as 106. Each is found by the words before it, one after another, so a true 106 stays one; one that is not found is left as it came.
+ */
+export function raisedIn(plain, html) {
+  if (!html) return plain;
+  let words = '', rest = plain, seen = 0, missed = 0, before = '', from = 0;
+  for (const { 0: tag, index } of html.matchAll(RAISES)) {
+    if (++seen > RAISED_MOST || missed > MISSED_MOST) break;
+    const start = index + tag.length, end = html.indexOf('</', start), number = end === -1 || end - start > 200 ? '' : bare(html.slice(start, end)).trim();
+    before = (before + bare(html.slice(Math.max(from, index - 3000), index))).slice(-BEFORE);
+    from = start;
+    const small = /^\d{1,3}$/.test(number) && FOOT.test(html.slice(end, end + 4000)) ? `${/[\p{L}\p{Nd}]$/u.test(before) ? ' ' : ''}${number}` : raisedAfter(before, number);
+    if (small === number || !number) continue;
+    // its spaces may be written another way in the plain words, and a new line is one
+    const said = before.trimStart().split(/\s+/).map((one) => one.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+'), found = new RegExp(`${said}(${number.replace('+', '\\+')})(?!\\d)`, 'u').exec(rest);
+    if (!found || (!said && found.index)) { missed++; continue; }
+    const at = found.index + found[0].length;
+    words += rest.slice(0, at - found[1].length) + small;
+    rest = rest.slice(at);
+    before = '';
+    from = end;
+  }
+  return fractions(words + rest);
+}
+
+/** Words that stand crossed out, which whoever wrote them no longer says. */
+export const crossedOut = (words) => (words.trim() ? `${/^\s/.test(words) ? ' ' : ''}(crossed out: ${words.trim()})${/\s$/.test(words) ? ' ' : ''}` : words);
+const struck = (before, words) => before + crossedOut(words);
+/** What an element's words, held apart until it ends, make of what stands before them. */
+const HELD = { sup: (before, words) => before + raisedAfter(before, words), sub: loweredAfter, s: struck, strike: struck, del: struck };
+/** How an element's words are held apart, or null: by its name, or crossed out by its style, as an email's are. */
+const heldBy = (name, { style = '' }) => (Object.hasOwn(HELD, name) ? HELD[name] : INLINE.has(name) && /text-decoration(?:-line)?\s*:[^;]{0,60}line-through/i.test(style) ? struck : null);
+/** Whether words held `how` are held apart inside those that are already (`held`): what is crossed out is so once, and a number in it may be raised. */
+const holds = (how, held) => Boolean(how) && !held.some((one) => one.how === how || one.how === HELD.sup || one.how === HELD.sub);
+/** Words as they come, piece by piece, so that the last few letters can be looked at, and put another way, without going over all that came before. */
+function writing() {
+  const pieces = [];
+  return {
+    add(words) { if (words) pieces.push(words); },
+    /** Takes the last few letters back off it. */
+    takeBack() {
+      let last = '';
+      while (pieces.length && last.length < LOOKED_AT) last = pieces.pop() + last;
+      if (last.length > LOOKED_AT) { pieces.push(last.slice(0, -LOOKED_AT)); last = last.slice(-LOOKED_AT); }
+      return last;
+    },
+    all: () => pieces.join('')
+  };
+}
+
+/** How a numbered list's items are marked: a list numbered in figures or letters says so, as the words may speak of "step 3"; any other's have a dash. */
+function markOf(list) {
+  if (!list || list.at === null) return '- ';
+  const at = list.at++;
+  return list.letters ? (at >= 1 && at <= 26 ? `${String.fromCharCode((list.letters === 'A' ? 64 : 96) + at)}. ` : '- ') : `${at}. `;
+}
+const listOf = (name, { type = '1', start = '1' }) => ({ name, at: name === 'ol' && /^[1aA]$/.test(type) && /^\d{1,6}$/.test(start) ? Number(start) : null, letters: /^[aA]$/.test(type) ? type : '' });
+/** A sum shown as a picture says what it is in words for whoever cannot see it, as Wikipedia's do: "{\\displaystyle x^{2}}". */
+const sumIn = (alt = '') => /^\{\\displaystyle\s*([^]{1,400})\}$/.exec(alt.trim())?.[1].trim();
 
 const tidy = (words) => words.replace(/\s+/g, ' ').trim();
 const count = (lines) => lines.reduce((sum, line) => sum + line.text.split(' ').length, 0);
@@ -46,55 +175,85 @@ function withoutMenus(lines) {
 /**
  * A reader of a page, told its elements as they open and close and the words between them, in the order they stand
  * (`open(name, attribs)` with the element's name in small letters, `text(words)`, `close(name)`); `done()` gives the
- * page's words: { title, text, signIn }, a line to a paragraph, a heading begun with "# ", a list's items with "- ", a
+ * page's words: { title, text, signIn }, a line to a paragraph, a heading begun with "# ", a list's items with "- " or their number, a
  * table's row on a line with bars between its cells. The page's own <main> or <article> where it has one with enough in
  * it, else all of it; without its menus, its footer, anything hidden, or its scripts. `signIn` says it asks for a
  * password. Throws TooDeep for a page whose elements stand deeper than DEEPEST.
  */
 export function pageReader() {
-  const opened = [], lines = [];
-  let signIn = false, begun = false, dropped = 0, main = 0, links = 0, now = '', linked = 0, mark = '', heading = '', named = '', inTitle = false;
+  let sum = null;   // the sum being read, if one is
+  const opened = [], lines = [], lists = [], held = [];   // held: what is raised or crossed out, until it ends
+  let signIn = false, begun = false, dropped = 0, main = 0, links = 0, now = writing(), linked = 0, mark = '', heading = '', named = '', inTitle = false;
+  const to = () => held.at(-1)?.words ?? now, say = (words) => to().add(words);
+  const letGo = () => { const { how, words } = held.pop(); say(how(to().takeBack(), words.all())); };
   const end = () => {
-    const text = tidy(now);
+    const over = held.map(({ how }) => how);
+    while (held.length) letGo();
+    held.push(...over.map((how) => ({ how, words: writing() })));   // crossed out over several lines is crossed out in each
+    const text = fractions(tidy(now.all()));
     if (/[\p{L}\p{N}]/u.test(text)) {
       lines.push({ text: `${mark}${text}`, main: main > 0, link: mark !== '# ' && linked >= text.replace(/\s/g, '').length });
       mark = '';   // its first line alone: a list's item may be a paragraph, or several
     }
-    now = ''; linked = 0; begun = false;
+    now = writing(); linked = 0; begun = false;
   };
   return {
     open(name, attribs) {
       if (opened.length >= DEEPEST) throw new TooDeep();
-      const isMain = name === 'main' || name === 'article' || attribs.role === 'main';
+      if (sum || (name === 'math' && !dropped && !unseen(attribs))) {
+        if (sum) sum.open(name); else sum = sumReader();
+        opened.push({ name, sum: true });
+        return;
+      }
+      const how = heldBy(name, attribs), isMain = name === 'main' || name === 'article' || attribs.role === 'main';
       // a page's own heading is often in the <header> of its article; the website's is not in one
+      const shown = name === 'img' && !dropped ? sumIn(attribs.alt) : null;   // hidden from who has it read out, who has the sum itself
+      if (shown) { say(shown); begun = true; }
       const drop = NEVER.has(name) || NEVER_ROLES.has(attribs.role) || (name === 'header' && !main) || (unseen(attribs) && name !== 'body' && name !== 'html');
-      const one = { name, drop, main: isMain, link: name === 'a', line: !INLINE.has(name) };
+      const one = { name, drop, main: isMain, link: name === 'a', line: !INLINE.has(name), held: !drop && !dropped && holds(how, held) };
       opened.push(one);
       if (name === 'input' && attribs.type === 'password') signIn = true;
       if (name === 'meta' && /^(og:title)$/i.test(attribs.property ?? '')) named ||= tidy(attribs.content ?? '');
       if (name === 'title' && !dropped) inTitle = true;
-      if (drop) { if (!dropped) end(); dropped++; }
+      if (drop) { if (!dropped && one.line) end(); dropped++; }
       if (dropped) return;
-      if (name === 'td' || name === 'th') { if (begun) now += ' | '; return; }
+      if (name === 'td' || name === 'th') { if (begun) say(' | '); return; }
       if (one.line) end();
       if (isMain) main++;
       if (one.link) links++;
+      if (one.held) held.push({ how, words: writing() });
+      if (name === 'ol' || name === 'ul') lists.push(listOf(name, attribs));
       if (/^h[1-6]$/.test(name)) mark = '# ';
-      else if (name === 'li') mark = '- ';
+      else if (name === 'li') {
+        if (lists.length && lists.at(-1).at !== null && /^\d{1,6}$/.test(attribs.value ?? '')) lists.at(-1).at = Number(attribs.value);
+        mark = markOf(lists.at(-1));
+      }
     },
     text(words) {
+      if (sum) { sum.text(words); return; }
       if (inTitle) { heading += words; return; }
       if (dropped) return;
-      now += words;
+      say(words);
       begun ||= /\S/.test(words);
       if (links) linked += words.replace(/\s/g, '').length;
     },
     close(name) {
       const one = opened.pop();
+      if (one.sum) {
+        const words = sum.close();
+        if (words === null) return;
+        sum = null;
+        const before = to().takeBack();
+        say(`${before}${/^\d/.test(words) && MIXED.test(before) ? ' ' : ''}${words}`);
+        begun ||= Boolean(words);
+        return;
+      }
       if (name === 'title') inTitle = false;
       if (one.drop) { dropped--; return; }
       if (dropped || name === 'td' || name === 'th') return;
+      if (one.held) letGo();
       if (one.line) end();
+      if (name === 'ol' || name === 'ul') lists.pop();
       if (name === 'li' || /^h[1-6]$/.test(name)) mark = '';
       if (one.main) main--;
       if (one.link) links--;

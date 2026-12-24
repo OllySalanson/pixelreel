@@ -5,7 +5,7 @@ import { describe, it } from 'node:test';
 import { cookiesOf } from '../service/accounts.mjs';
 import { keepKeys as cookieFor, KEYS_COOKIE, keysOf } from '../service/keys.mjs';
 import { bringBack, keepKeys, keysHere, KEYS_AGAIN_MS, KEYS_TOLD, MOST_KEYS } from '../site/js/keys.js';
-import { awayMine, forgetMine, madeHere, MINE_WITH, openedMine, readAway, readMine, rememberMine, updateMine, WRITING_TITLE } from '../site/js/mine.js';
+import { awayMine, forgetMine, keepAway, madeHere, MINE_WITH, openedMine, putAway, readAway, readMine, rememberMine, updateMine, WRITING_TITLE } from '../site/js/mine.js';
 import { watching } from './watched.js';
 
 const DAY = 86_400_000, NOW = Date.parse('2026-12-24T12:00:00Z');
@@ -69,6 +69,35 @@ describe('the keys to the reels made here', () => {
     forgetMine(device, idOf(2), NOW);
     await page();
     assert.equal(cookie(), '', 'and the cookie goes with the last of them');
+  });
+
+  it('bring back one kept by Keep it as kept, and never one that was not', async () => {
+    const { device, page, told, asked } = browser();
+    for (const n of [1, 2]) awayMine(device, { id: idOf(n), title: 'x', key: keyOf(n) }, NOW);
+    await page();
+    assert.ok(keepAway(device, { id: idOf(1), title: 'What to do' }, NOW + 60_000));
+    await page();
+    assert.equal(asked.length, 2, 'told as Keep it is pressed');
+    assert.deepEqual(told(), [{ id: idOf(1), key: keyOf(1), made: NOW + 60_000, kept: true }, { id: idOf(2), key: keyOf(2), made: NOW, away: true }]);
+
+    device.clear();   // a week without a visit, in Safari
+    await page(NOW + 8 * DAY);
+    // and then its page, or the list, hears again what each is about (watch.js, freshTitles)
+    for (const n of [1, 2]) assert.equal(putAway(device, idOf(n), NOW + 8 * DAY), n === 2);
+    assert.deepEqual([readMine(device).map(({ id }) => id), readAway(device).map(({ id }) => id)], [[idOf(1)], [idOf(2)]]);
+    await page(NOW + 8 * DAY);
+    assert.deepEqual(told().map(({ id, kept, away }) => [id, kept, away]), [[idOf(1), true, undefined], [idOf(2), undefined, true]]);
+  });
+
+  it('tell of one kept before the cookie could say so, and take one said to be both for one on no list', async () => {
+    const { device, page, told, ask } = browser();
+    awayMine(device, { id: idOf(1), title: 'x', key: keyOf(1) }, NOW);
+    keepAway(device, { id: idOf(1), title: 'What to do' }, NOW);
+    device.setItem(KEYS_TOLD, JSON.stringify({ reels: idOf(1), at: NOW }));
+    await page();
+    assert.equal(told()[0].kept, true);
+    await ask('/account/keys', { body: JSON.stringify({ reels: [{ id: idOf(1), key: keyOf(1), made: NOW, away: true, kept: true }] }) });
+    assert.deepEqual(told(), [{ id: idOf(1), key: keyOf(1), made: NOW, away: true }]);
   });
 
   it('lose none to a reel made before a browser that forgot was told what it had', async () => {

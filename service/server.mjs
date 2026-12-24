@@ -36,6 +36,7 @@ import { guessFor, starsFor } from './guess.mjs';
 import { isOurOwn, isPlayful, nextQuestions } from './next.mjs';
 import { untilTold } from './notes-told.mjs';
 import { againTitle, called, cannotDo, CHAIN_MAX, languageOf, MAX_JSON_BODY, narratorOf, oneQuestion, OWN_NAMES, PDF_MAX, sourceOf, TryError, whereOf } from './try.mjs';
+import { wishIn } from './wishes.mjs';
 import { cannotOf } from './ending.mjs';
 import { readableSource } from './picture.mjs';
 import { askedWith, carefulOf, fromOf, writeChecked } from './writer.mjs';
@@ -228,11 +229,15 @@ async function handleReel(req, res, id, rest, context) {
     else if (wasGiven(status) && KINDS.includes(said) && !goesAway(said, true)) play.quietly = true;
     // and that nobody has said yet, to its maker: their device does not list it by name until somebody has (freshTitles, site/js/mine.js). Of a photo, a
     // paper or a page only the reel itself can say, whatever was typed beside it
-    if (mine && reels.momentOf && !play.playful && (!said || isFine(said)) && !(allTyped(status) ? moment.asked : moment.made)) play.unsaid = true;
+    if (mine && reels.momentOf && !play.playful && (!said || isFine(said)) && !(allTyped(status) ? moment.asked : moment.made)) {
+      play.unsaid = true;
+      const fine = reels.fineSoFar(id);
+      if (fine) play.fineSoFar = fine;   // but for its first scenes, which somebody has: how many the page it is being made on may show (feed.js)
+    }
     // or that it is known, and goes on their list: one that was taken off before it was known to be ordinary comes back (freshTitles)
     else if (mine && reels.momentOf && status.state === 'ready' && !putsAway(await reels.notesOf(id), moment, status)) play.listed = true;
     if (mine && reels.isUncounted(status)) play.notCounted = true;   // it is not counted, so its page asks afresh how many are left (watch.js)
-    if (mine && status.cannot) play.cannot = status.cannot;   // what it was asked for that no reel can do (cannotDo in try.mjs), for whoever made it
+    if (mine && status.cannot) play.cannot = status.cannot;   // what it was asked for that no reel can do (cannotDo in try.mjs, wishIn in wishes.mjs), for whoever made it
     if (status.state !== 'writing' && status.state !== 'failed') play.about = { topic: status.topic ?? null, scenes: status.scenes ?? null, missing: status.missing ?? [] };
     // once it is written, for its end to say: what it taught, as the website's writer put it, and what it was made from (endOf, site/js/reels.js)
     if (status.state !== 'writing' && status.state !== 'failed') Object.assign(play, status.taught ? { taught: status.taught } : {}, status.from ? { from: status.from } : {});
@@ -461,19 +466,25 @@ async function letIn(req, res, context, { source, button, press }) {
   // of ten reels paid for eight were left after one was seen (24 Dec 2026).
   const asPressed = press ? await reels.pressed(press) : null, before = await begunBy(req, context, asPressed, button);
   if (before) { sendJson(res, 200, before.answer, before.headers); return; }
+  let wish;
   try {
     // the language and the narrator asked for come in the JSON, or beside a file; a reel written again keeps its own
     source.language = languageOf(source.language ?? req.headers['x-reel-language'], reels.languages);
     source.narrator = narratorOf(source.narrator ?? req.headers['x-reel-narrator'], reels.narrators);   // who reads it, chosen on the home page, or null
+    // what is typed of the reel itself, "in French please" or "read by Hugh", comes before what is kept on this device or its browser says (wishes.mjs)
+    wish = wishIn(source, { languages: reels.languages, narrators: reels.narrators });
+    if (wish.language) source.language = languageOf(wish.language, reels.languages);
+    if (wish.narrator) source.narrator = wish.narrator;
 
     // a first reel from the box on the home page, where there is no choice of language to make: the one the browser says its reader prefers, if Peter reads it here.
     // Nobody chose it (`guessed`), so while only English can be written (Claude is away, or the box is paused) it is let go: the reel that is
     // ready, or one in English, rather than none (23 Dec 2026: every phone set to Spanish or German was told to ask in English, and had).
-    if (source.kind === 'notes' && !source.language && !writer.away?.() && !context.pause.held()) {
+    if (source.kind === 'notes' && !source.language && !wish.language && !writer.away?.() && !context.pause.held()) {
       const preferred = String(req.headers['accept-language'] ?? '').split(',').map((tag) => tag.split(';')[0].trim()).filter(Boolean);
       source.language = languageOf(languageFor(preferred, reels.languages), reels.languages);
       if (source.language) source.guessed = true;
     }
+    if (wish.perhaps && source.language !== wish.perhaps) wish.cannot = wish.perhaps;   // its page says how to have it in that
   } catch (err) {
     if (!(err instanceof TryError)) throw err;
     context.owner?.lost('given');
@@ -514,7 +525,7 @@ async function letIn(req, res, context, { source, button, press }) {
       // what follows a careful paper's is Claude's, as that was (carefulOf): a reel that follows one is careful too, so the whole chain is
       ...(first.careful === true ? { careful: true } : {}),
       // it carries on in the language it is in, and with whoever read it, unless it is asked for from the home page's box, which says who reads (notes.js)
-      language: reels.languages.includes(first.language) ? first.language : null, narrator: source.narrator ?? (reels.narrators.includes(first.narrator) ? first.narrator : 'peter')
+      language: wish.language ? source.language : reels.languages.includes(first.language) ? first.language : null, narrator: source.narrator ?? (reels.narrators.includes(first.narrator) ? first.narrator : 'peter')
     };
   }
   if (source.kind !== 'reel') from = fromOf(source);
@@ -539,7 +550,7 @@ async function letIn(req, res, context, { source, button, press }) {
   // a kept question means the same costs money, so that waits until the visitor is let in to have one written, or is turned
   // away, when a few a day are allowed (below: keptInstead).
   let matched = 0;
-  const keepable = oneQuestion(source) && context.saved;
+  const keepable = oneQuestion(source) && !wish.cannot && context.saved;   // a kept one could not say what was not done
   // what a member's plan gives every reel of theirs, a kept one too: read before the others waiting, and an ending of their own
   const own = context.door && !button ? await context.door.ownOf(req) : null;
   // whether what a kept reel costs (its meaning checked, or its reading in another voice) is the free pot's: it is for
@@ -676,7 +687,7 @@ async function letIn(req, res, context, { source, button, press }) {
     source = await readableSource(source, { log: context.log });
     await writer.fits?.(source);   // too long to read is said here and now, while what was given is still in front of them
     begun = await reels.begin(source.kind === 'reel' ? source.title : WRITING_TITLE, {   // one made again has its name from the first, while it waits too
-      as: asPressed, owned: true, own, from, made, counted: admitted ? context.door.countedOf(admitted) : null, notCounted: Boolean(admitted?.quiet), language: source.language, narrator: source.narrator, cannot: cannotOf(cannotDo(source), own), ...(source.kind === 'next' ? { follows: source.follows, sameMaker, notes: keptNotes(source) } : source.kind === 'notes' ? { notes: keptNotes(source) } : source.kind === 'reel' ? { again: source.again, sameMaker } : {})
+      as: asPressed, owned: true, own, from, made, counted: admitted ? context.door.countedOf(admitted) : null, notCounted: Boolean(admitted?.quiet), language: source.language, narrator: source.narrator, cannot: cannotOf(cannotDo(source), own) ?? wish.cannot ?? null, ...(source.kind === 'next' ? { follows: source.follows, sameMaker, notes: keptNotes(source) } : source.kind === 'notes' ? { notes: keptNotes(source) } : source.kind === 'reel' ? { again: source.again, sameMaker } : {})
     });
   } catch (err) {
     notWritten?.();
@@ -713,10 +724,10 @@ async function letIn(req, res, context, { source, button, press }) {
  * written (Reels.write). A reel made again has the moment of the one it is made from (Reels.begin). `shows(id)`, beside it, is whether the
  * page of that reel shows who to ring.
  */
-function askedMoment({ reels, during, log }, source, { free = false } = {}) {
+function askedMoment({ reels, during }, source, { free = false } = {}) {
   const words = reels.momentOf && source.kind !== 'reel' ? wordsGiven(source) : '';
   const said = words ? reels.momentOf(words, { free }) : Promise.resolve(null);
-  const note = (id) => during('what kind of moment a reel is', said.then((moment) => (moment ? reels.tellMoment(id, 'asked', moment) : null)).catch((err) => log(`${id}: what kind of moment it is could not be noted: ${err.message}`)));
+  const note = (id) => (words ? during('what kind of moment a reel is', reels.askOnce(id, 'asked', async () => { const moment = await said; if (moment) await reels.tellMoment(id, 'asked', moment); })) : null);
   // and whether it goes on no list: one made again as the reel it was made from does, and a copy as the reel it is of
   const away = async (id) => { if (putsAway(wordsGiven(source), {}, await reels.status(id))) return true; const asked = await said.catch(() => null), status = await reels.status(id) ?? { id }; return putsAway(wordsGiven(source), { ...reels.moment(status), ...(asked ? { asked } : {}) }, status); };
   return Object.assign(note, { away });
@@ -839,11 +850,13 @@ async function handleForget(req, res, id, { reels, door, writing, baseUrl, log }
   if (req.headers.origin !== new URL(baseUrl).origin) { sendJson(res, 403, { error: 'Ask from the Pixel Reel website.' }); return; }
   if (!(await reels.status(id))) { sendJson(res, 404, { error: 'That reel has gone already.' }); return; }
   if (!(await reels.owns(id, req.headers['x-reel-key']))) { sendJson(res, 403, { error: 'Only whoever made a reel can delete it.' }); return; }
-  // stopped before it was written (Stop, on its page): it is given back (Door.stopped), once, whatever its writer still says of it
+  // stopped before it was written (Stop, on its page): it is given back (Door.stopped), once, whatever its writer still says of it. Any press
+  // marks it, so that its writer leaves that to them, and the one press that deletes it gives it back: of two at once the first had marked it,
+  // the second deleted it, each left it to the other, and nobody was given it back (24 Dec 2026)
   const status = await reels.status(id), admitted = [...writing.values()].find((one) => one.id === id)?.admitted;
-  let counted = status?.state === 'writing' && !admitted?.back ? status.counted : null;
-  if (counted && admitted) Object.assign(admitted, { taken: null, connection: null, back: true });
-  if (!(await reels.remove(id)) && !admitted) counted = null;   // another press has it; but pressed twice here, it is of the press that took it, whichever of them deletes the reel
+  const stopped = status?.state === 'writing' && (!admitted?.back || admitted.stopping) ? status.counted : null;
+  if (stopped && admitted) Object.assign(admitted, { taken: null, connection: null, back: true, stopping: true });
+  const counted = (await reels.remove(id)) ? stopped : null;
   log(`${id}: deleted by whoever made it${counted ? ', before it was written' : ''}`);
   const { headers = {}, told = {} } = (await door?.stopped(req, id, counted, { notCounted: reels.isUncounted(status) })) ?? {};
   door?.over(id);

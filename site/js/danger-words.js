@@ -87,3 +87,16 @@ export function dangerWords(kind, place = ANYWHERE, number = undefined) {
     default: return { first: [Call, ' now'], then: [wait] };
   }
 }
+
+/**
+ * What stands over the film of a letter that tells of a danger here and now, as Claude read it (DANGER, service/moment.mjs): who to ring, and nothing to do, as the letter says that
+ * and knows more than any rule. `kind` is filmLine's (danger.js).
+ */
+export function toldWords(kind, place = ANYWHERE, number = undefined) {
+  const line = (ring) => ({ ring: digits(ring), says: `call ${ring}` }), gas = lineFor(GAS, place), wire = lineFor(WIRE, place);
+  return {
+    first: ['In danger now? ', number ? { ring: number, says: `Call ${number}` } : 'Call your emergency number'],
+    then: kind === 'told-gas' && gas ? ['Smell gas? You can ', line(gas), ...(place === 'GB' ? [' (in Northern Ireland, ', { ring: digits(GAS['GB-NIR']), says: GAS['GB-NIR'] }, ')'] : [])]
+      : kind === 'told-wire' && wire ? ['A power line down? You can ', line(wire)] : []
+  };
+}
