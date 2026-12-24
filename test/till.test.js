@@ -435,6 +435,27 @@ describe('the till, as a visitor pays at it', () => {
     assert.deepEqual([full.status, full.error, full.account, full.back], [429, ACCOUNT_FULL_SAYS.paid, true, Date.parse('2027-01-18T12:00:00Z')]);
   });
 
+  it('gives back one that was written and could not be heard, once, and its page says so to whoever made it', async () => {
+    // a member of ten had nine after "The voice could not be recorded. Try again in a while." (bug hunt, 24 Dec 2026)
+    const { jo } = await member();
+    const had = await jo.left(), record = reels.record;
+    reels.record = async () => { throw new Error('the voice broke'); };
+    const lost = await jo.make();
+    await written();
+    reels.record = record;
+    assert.equal((await reels.status(lost.id)).state, 'failed');
+    assert.equal(await jo.left(), had, 'they have as many as before');
+    const play = (headers = {}) => fetch(`${local}/r/${lost.id}/play.json`, { headers }).then((res) => res.json());
+    assert.equal((await play({ 'x-reel-key': lost.key })).givenBack, true);
+    for (const said of [await play(), await play({ 'x-reel-key': lost.key })]) assert.ok(!JSON.stringify(said).includes(jo.id) && !('counted' in said), 'and whose it was is told to nobody');
+    assert.equal((await play()).givenBack, undefined);
+    await reels.unheard(lost.id);
+    assert.equal(await jo.left(), had, 'and once is all');
+    const heard = await jo.make();
+    await written();
+    assert.deepEqual([(await reels.status(heard.id)).state, (await reels.status(heard.id)).counted, await jo.left()], ['ready', undefined, had - 1], 'one that plays is one of theirs');
+  });
+
   it('never passes the day\'s safety stop, whoever has paid', async () => {
     const { jo } = await member();
     await money.spend(1000 * 1.35 * 2, { reel: null });   // the day's money, gone
@@ -513,6 +534,20 @@ describe('the till, as a visitor pays at it', () => {
     assert.match(mails.at(-1).text, /^You have stopped\./, 'and is said to be stopped, not to have ended for want of a card');
   });
 
+  it('says that the name they gave their reels is kept still, once the plan for it has ended, whatever they pay for since', async () => {
+    const { jo, sub } = await member();
+    await door.endings.set(jo.id, { name: 'Mill Lane Bikes', web: '', logo: null });
+    assert.equal((await jo.plans()).ending, true, 'a plan without it, and one kept from before');
+    stripe.customers.get(sub.customer).card = 'refused';
+    now = Date.parse('2027-01-18T13:00:30Z');
+    await stripe.monthEnds(sub); await stripe.monthPaid(sub);
+    now = Date.parse('2027-01-18T12:00:00Z') + LATE_MS;
+    await jo.post('stop');
+    const { pay, ending } = await jo.plans();
+    assert.deepEqual([pay, ending], [undefined, true], 'nothing paid for');
+    await door.endings.forget(jo.id);
+    assert.equal((await jo.plans()).ending, undefined);
+  });
   it('says by email what it took, when a card did not pay, and that a plan ended for want of it, each once', async () => {
     const { jo, sub } = await member(), customer = stripe.customers.get(sub.customer);
     assert.deepEqual(sentTo(jo), ['Thank you. You paid £1']);

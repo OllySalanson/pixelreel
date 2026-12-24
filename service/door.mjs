@@ -28,6 +28,7 @@ import { whereOf } from './try.mjs';
 import { ACCOUNT_FULL_SAYS, CLOSE_NOT_IN_SAYS, DOOR_LOST_SAYS, ROBOT_SAYS, SIGN_UP_SAYS, SIGNED_SAYS } from '../site/js/door.js';
 import { COMPANIES, createFacebook, createMicrosoft, createPending, WayError } from './ways.mjs';
 import { ENDING_SAYS, EndingError } from '../site/js/ending.js';
+import { TILL_SAYS } from '../site/js/till.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, PAUSED_SAYS, periodEnds, RELOAD_SAYS } from '../site/js/given.js';
 
 export { connectionOf };   // counted as every limit counts a visitor (limits.mjs)
@@ -334,6 +335,12 @@ export class Door {
     try { await this.lists.add(admitted.account, { reels: [{ id, title, key, made: this.now() }] }); } catch (err) { this.log(`door: a reel could not be put on its account's list: ${err.message}`); }
   }
 
+  /** Takes reel `id` off the list of the account it was counted against, and so off every device's, as it is about somebody's own trouble: unless whoever made it has asked to keep it (keepAway, site/js/mine.js). */
+  async unlisted(admitted, id) {
+    if (!admitted?.account) return;
+    try { await this.lists.takeOff(admitted.account, id, this.now()); } catch (err) { this.log(`door: a reel could not be taken off its account's list: ${err.message}`); }
+  }
+
   /** Lets go of everything `admitted` counted: its reel was never begun. */
   release(admitted) {
     if (!admitted) return;
@@ -341,13 +348,30 @@ export class Door {
     if (admitted.ticket) this.money.end(admitted.ticket);
   }
 
-  /** Gives back what `admitted` counted against the visitor: its reel was begun, but failed through no doing of theirs. A device's cookie leaves it out by itself (givenBack, Reels.fail). */
-  giveBack(admitted) {
-    if (!admitted) return;
-    if (admitted.taken) this.accounts.giveBack(admitted.account, admitted.taken).catch((err) => this.log(`door: a reel could not be given back to its account: ${err.message}`));
-    if (admitted.connection) this.connections.remove(admitted.connection);
+  /** Gives back what `admitted` counted against the visitor: its reel was begun, but failed through no doing of theirs. A device's cookie leaves it out by itself (givenBack, Reels.fail). Resolves to whether it could be. */
+  async giveBack(admitted) {
+    if (!admitted) return true;
+    const { account, taken, connection } = admitted;
     admitted.taken = null;
     admitted.connection = null;
+    if (connection) this.connections.remove(connection);
+    if (!taken) return true;
+    try {
+      await this.accounts.giveBack(account, taken);
+      return true;
+    } catch (err) {
+      this.log(`door: a reel could not be given back to its account: ${err.message}`);
+      return false;
+    }
+  }
+
+  /**
+   * What `admitted` counted against the visitor, to be kept with its reel until it can be watched (Reels.begin): what giveBack() takes,
+   * in this copy of the service or the next. Null where nothing was counted. A connection is only the number it shares with thousands (tally.mjs).
+   */
+  countedOf({ account, taken, connection }) {
+    if (taken) return { account, taken: { period: taken.period, ...(taken.from ? { from: taken.from } : {}) } };
+    return connection ? { connection } : null;
   }
 
   /**
@@ -379,16 +403,26 @@ export class Door {
 
   /**
    * GET and POST /account/end: what a member has at the end of their reels, to see and to change ({ name, web, logo }, as
-   * Endings.set takes them). `ours` says "Made with Pixel Reel" is under it, for the panel to draw it as it will be.
+   * Endings.set takes them). `ours` says "Made with Pixel Reel" is under it, for the panel to draw it as it will be. Whoever's plan
+   * for it has ended (`over`) sees what is kept of theirs, and takes it off, all at once: a business's name was kept with nowhere left to
+   * take it off, though the privacy page said until they did (24 Dec 2026).
    */
   async #ending(req, res) {
     if (req.method === 'POST' && !this.own(req)) { json(res, 403, { error: 'Ask from the Pixel Reel website.' }); return; }
     const account = await this.who(req);
-    if (!account || !this.till.ownOf(account)) { req.resume(); json(res, 403, { error: ENDING_SAYS.plan }); return; }
-    const shown = (ending) => json(res, 200, { ...ending, ours: !this.till.settings.alone });
+    // signed out on another device since, which is not to be told that what they pay for is not theirs
+    if (!account) { req.resume(); json(res, 401, { error: TILL_SAYS.out }); return; }
+    const over = !this.till.ownOf(account), shown = (ending) => json(res, 200, { ...ending, ours: !this.till.settings.alone, ...(over ? { over } : {}) });
+    if (over && !(await this.endings.kept(account.id))) { req.resume(); json(res, 403, { error: ENDING_SAYS.plan }); return; }
     if (req.method === 'GET') { shown(await this.endings.of(account.id)); return; }
     const given = await this.body(req, ENDING_BYTES);
     if (!given || typeof given !== 'object') { json(res, 413, { error: ENDING_SAYS.logo }); return; }
+    if (over) {
+      if (given.name || given.web || given.logo !== null) { json(res, 403, { error: ENDING_SAYS.plan }); return; }
+      await this.endings.forget(account.id);
+      shown(await this.endings.of(account.id));
+      return;
+    }
     try {
       shown(await this.endings.set(account.id, given));
     } catch (err) {

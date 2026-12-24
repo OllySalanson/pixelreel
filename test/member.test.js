@@ -9,7 +9,7 @@ import { onCounted } from '../site/js/count.js';
 import { SIGNED_SAYS } from '../site/js/door.js';
 import { startSending } from '../site/js/send.js';
 import { LATE_SAYS, PAID_SAYS, restless, startPlan, startPlans, startThanks, sureSays, thanksSays, TILL_SAYS } from '../site/js/till.js';
-import '../site/js/ownend.js';   // the page fetches it as it needs it: read already here, or a busy machine takes longer over it than a test waits
+import { OWN_END_SAYS } from '../site/js/ownend.js';   // the page fetches it as it needs it: read already here, or a busy machine takes longer over it than a test waits
 import { CLOSE_SAYS, startYou, waySays } from '../site/js/you.js';
 import { onPage, pageOf, settle } from './small-page.js';
 
@@ -145,6 +145,31 @@ describe('an account\'s own page', () => {
       assert.deepEqual([shown(), document.activeElement.id, told], [['till-card', 'till-stop'], 'till-stop', 2], 'and the page asks again how many are left, which said a month more would come until it was reloaded');
       assert.match(heard(), /^Small, £1 a month\. /, 'and so is what they pay again');
       assert.match(plan.closing(), /^This stops what you pay/);
+    });
+  });
+
+  it('has the way to the name they gave their reels once the plan for it has ended, to see it and take it off', async () => {
+    let kept = { name: 'Mill Lane Bikes', web: null, logo: null, light: false, ours: false, over: true };
+    await onPage(page('you'), { address: '/you', answer: (path, body) => {
+      if (path !== '/account/end') return Response.json({ signedIn: true, plans: [small, big], seller: SELLER, ending: true });
+      if (body) kept = { ...kept, name: null };
+      return Response.json(kept);
+    } }, async ({ $, document, asked }) => {
+      await startPlan().show();
+      await settle();
+      const line = () => [$('own-end-line').hidden, $('own-end-line-says').textContent, $('own-end-key').textContent];
+      assert.deepEqual(line(), [false, 'Not on your new reels now.', 'See it']);
+      assert.ok(!$('own-end-line').classList.contains('you-pays'), 'which site.css shows only to whoever pays');
+      await $('own-end-key').press();
+      await settle();
+      const there = () => ['own-end-look', 'own-end-name', 'own-end-web', 'own-end-pick', 'own-end-save', 'own-end-small', 'own-end-back'].filter((id) => { for (let one = $(id); one; one = one.parent) if (one.hidden) return false; return true; });
+      assert.deepEqual([$('own-end').hidden, $('own-end-title').textContent, $('own-end-save').textContent, there()], [false, 'How your reels ended', 'Take it off', ['own-end-look', 'own-end-save', 'own-end-small', 'own-end-back']], 'nothing to type');
+      await $('own-end-form').requestSubmit();
+      await settle();
+      assert.deepEqual(asked.at(-1), ['/account/end', { name: '', web: '', logo: null }]);
+      assert.deepEqual([$('own-end-says').textContent, there(), document.activeElement.id], [OWN_END_SAYS.gone, ['own-end-back'], 'own-end-back']);
+      await $('own-end-back').press();
+      assert.deepEqual([$('own-end').hidden, $('own-end-line').hidden, document.activeElement.id], [true, true, 'you-offer'], 'and the way to it has gone');
     });
   });
 

@@ -8,7 +8,7 @@ import { calm } from './calm.js';
 import { count } from './count.js';
 import { askToPlay, endAtWord } from './reels.js';
 import { awayMine, calledMine, keyHeaders, mineStorage, readMine, rememberMine, MINE_LEARNT, unreached, WRITING_TITLE } from './mine.js';
-import { ABOUT_MAX, backSays, base64Of, BOX_ASKS, BUSY_SAYS, dayEnds, DOCX_TYPE, fileGiven, FULL_SAYS, GivenError, givenFrom, HOUR_SAYS, isLink, linkSays, linkWithTitle, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, PHOTOS_MOST, PICTURE_MAX, reelLinkIn, refusalSays, saysSomething, TEXT_MAX, UNREAD_SAYS } from './given.js';
+import { ABOUT_MAX, backSays, base64Of, BOX_ASKS, BUSY_SAYS, dayEnds, DOCX_TYPE, fewWords, fileGiven, FULL_SAYS, GivenError, givenFrom, HOUR_SAYS, isLink, linkSays, linkWithTitle, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, PHOTOS_MOST, PICTURE_MAX, reelLinkIn, refusalSays, saysSomething, TEXT_MAX, UNREAD_SAYS } from './given.js';
 import { isBlurred } from './blur.js';
 import { joinPictures, shrinkPicture } from './maker.js';
 import { COMPANIES, ELSEWHERE_SAYS, FOUND, keepLast, sayJoined, sayPlans, SIGN_IN_KEEP_MS, SIGN_UP_SAYS, startDoor, throughDoor, TICK_SAYS } from './door.js';
@@ -18,7 +18,7 @@ import { currentPlace, placeHeaders } from './place.js';
 import { deviceStorage, tabStorage } from './stored.js';
 import { keepWords, onForgotten, TAB_WORDS_AT, WORDS_AT, wordsAt } from './unsent.js';
 import { callsNow } from './official.js';
-import { emergencyIn, troubleIn } from './trouble.js';
+import { emergencyIn, goesAway, troubleIn } from './trouble.js';
 import { sayTrouble } from './trouble-lines.js';
 import { noteUrgent, sayUrgent } from './urgent.js';
 import { readerHere, readNarrator } from './voice.js';
@@ -287,14 +287,18 @@ export const READY_TITLE = 'Ready to watch';
  */
 export const KEPT_SAYS = 'Your words are kept for later.';
 
+/** Said after it where a reel that could not be made was given back: told only to try again, nobody could know (24 Dec 2026). */
+export const GIVEN_BACK_SAYS = 'It did not use up one of your reels.';
+
 /**
  * What the page of a reel that could not be made says: `error` is why, from the service. Where no reel could be made for
  * anyone (`paused`), that says sorry itself (PAUSED_SAYS), and `kept` says the words asked with went back in the box.
+ * `givenBack`: it was not counted as one of theirs.
  */
-export const failedSays = (error, { paused = false, kept = false } = {}) => {
+export const failedSays = (error, { paused = false, kept = false, givenBack = false } = {}) => {
   const why = String(error ?? '').trim();
   if (paused && /^Sorry\b/.test(why)) return kept ? `${why} ${KEPT_SAYS}` : why;
-  return `Sorry, this reel could not be made. ${why}`.trim();
+  return `Sorry, this reel could not be made. ${why}${givenBack ? ` ${GIVEN_BACK_SAYS}` : ''}`.trim();
 };
 /**
  * What the box beside a reel still being made says when Enter is pressed in it: Make it is out of sight until the reel can
@@ -1288,7 +1292,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       const { res, answer } = await throughDoor((headers) => send({ method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...owned, ...headers }, body }), { check, kept: Boolean(picked()), asked, wanted });
       if (!res.ok || !answer.watch) throw Object.assign(new GivenError(refusalSays(answer, FAILED_SAYS)), { full: answer.full === true, hour: answer.hour === true, paused: answer.paused === true, busy: answer.busy === true, robot: answer.robot === true, signUp: answer.signup === true, account: answer.account === true, ready: answer.ready });
       keepLast(answer);
-      if (kind && kind !== 'unsure') awayMine(mineStorage(), answer);   // it shows who to ring: on no list (AWAY, mine.js)
+      // it shows who to ring: on no list (AWAY, mine.js), but the reel of a letter about an eviction, say, is on it (goesAway)
+      if (callsNow(kind) || goesAway(kind?.startsWith('own-') ? kind.slice(4) : null, Boolean(clip) || notes.some((note) => isLink(note) || !fewWords(note)))) awayMine(mineStorage(), answer);
       else rememberMine(mineStorage(), answer);
       if (trying) rememberTried(storage, notes, [...trying.querySelectorAll('button[data-try-note]')].map(asks));
       noteUrgent(tab, answer.id, kind);

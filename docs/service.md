@@ -2529,7 +2529,7 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
    `PIXELREEL_REELS_PLAN_<NAME>` for any other plan, as the account's record carries its plan. Unset, as live is, there is
    no allowance of its own, and the hour's and the day's limits that were there before still hold
    ([Limits](#limits)). Without an account a reel is counted on the device (a cookie listing the day's or month's reels,
-   from which one that failed through no doing of theirs drops out) and on the internet connection for that UTC day only
+   from which one that failed through no doing of theirs drops out, one whose voice could not be recorded among them) and on the internet connection for that UTC day only
    (an IPv4 address or an IPv6 /64), `PIXELREEL_REELS_PER_CONNECTION` of them (40: a class and a few more, as a school shares
    one address, and so do thousands on one phone network; 5 until 24 Dec 2026, when the sixth of them was asked to sign in at their first press). Past either, somebody without an account is asked
    to sign in, never turned away. The hour's limit is not theirs too, as these hold them, but for the browser's button, which has no robot check. A signed-in visitor's hour is counted for their account, not their connection, and a
@@ -2846,6 +2846,8 @@ something is typed, drawn with the very code that draws the video's (`site/js/en
 Pixel Reel", and it is over the last picture on the reel's page and where the reel is on another website. Nothing given, a
 video just ends. The address is words, never a link, as nobody has looked at where it goes. The logo is made a PNG of 640 by
 320 at most in the browser, and drawn afresh by the service, so nothing hidden in the file is kept.
+What they gave outlives the plan, in case they have it again, and is on none of their new reels meanwhile: the page has the way to it for as
+long as anything is kept (`ending` in `GET /account/plans`), to see it and take it off, all at once, and not to change it (`over`, `Door.#ending`).
 
 **A logo is looked at once, as it is added** (`service/fit.mjs`): Claude Haiku, who looks at every reel's pictures too, says
 whether it is fit to show to anybody, children too. One that is not (nudity, blood, a hate group's sign, a swear word, a
@@ -3687,21 +3689,32 @@ site's own questions**, word for word (`isPlayful` in `service/next.mjs`), and w
    curiosity ("do libraries let u stay after they close"), it called 11 ordinary.
 3. *The reel's own words*, put to Claude the same way once they are written (`Reels.judge`). They are all there is to go by for a photo, a paper or
    a reel made in Claude, and all that whoever is sent a reel is told: what was typed is its maker's alone, and the person it is about may be the
-   one watching. A reel from before this is asked about once as it is watched (`judgeLate`), and its page hears in time for its end.
+   one watching. Its maker is told the more worried of what they typed and what it says (`makersMoment`): "what does this mean", beside a photo of
+   a page of a diary, is ordinary, and its reel is not. Of what the reel says only trouble with somebody to ring counts, for its maker and for
+   whoever is sent it (`reelsMoment`): a gas bill's or a council tax reminder's is a `worry` too. Of one made from something given the plain rules are heard
+   too, in its own words but not in who it says to ring (`filmTrouble`). A reel from before this is asked about once as it is watched (`judgeLate`), and its page hears in time for its end.
 
 **Where nobody is sure.** Over words that may mean whoever typed them, or somebody at home (`personal`), one calm line leads to who to ring:
 "Is this happening to you, or somebody you know?" It stands over the reel where Claude has not said within two and a half seconds
 (`MAYBE_MS`), or, whatever the words, says it cannot tell or that it is a worry. A smaller one is under every reel but the site's own questions,
 whatever Claude said, as it is sometimes wrong.
 
+**An ordinary letter is left alone, however frightening** (24 Dec 2026). Most of what is photographed or pasted in is a letter: a bill, bailiffs, a scan, benefits
+stopped. Claude calls nearly all of them a `worry`, and is `unsure` of "can you read this for me" beside a photo it is not shown, so 32 of 42 such letters had "Is this
+happening to you?" over them and were off every list. Of what was made from something given (`wasGiven`: a photo, a paper, a page, a letter pasted in) only somebody being hurt
+takes a reel off a list (`goesAway`, `site/js/trouble.js`). Who to ring about an eviction, having no food or a death is offered under its reel, not over it (`quietly`), and it
+stays listed. Nor do the plain rules read what an office wrote (`ownWords`), only what somebody wrote round it. One taken off that turns out to be ordinary is put back by itself
+(`listed` in `play.json`; `freshTitles`).
+
 **Nobody else in the house is told.** Outside its page a reel somebody typed is only "Pixel Reel" (24 Dec 2026): the tab and the browser's history (`tab` in
 `site/js/watch.js`, and `<title>` as the service sends it), a phone's lock screen and its media keys (`hush` in `site/js/player.js`), and a file saved. Only one of the
 site's own questions, word for word and unchanged, is named there: `isOurOwn` (`service/next.mjs`), `data-ours` on its page. It goes by no list of words, so a new place
 outside the page asks that too. A link's preview is what whoever sends it chose to send, so it has the reel's name and picture where Claude has said that nothing is wrong
 (`mayName`, `service/moment.mjs`), and Pixel Reel's own where it has not. A reel whose page showed who to ring, or 999, is on no list: `putAway`
-(`site/js/mine.js`) takes it off the device's and the account's, keeping only its number and its key (`AWAY`), and the service never puts it on the account's (`showsWho`).
+(`site/js/mine.js`) takes it off the device's and the account's, keeping only its number and its key (`AWAY`), and the service never puts it on the account's (`putsAway`), or takes it off again,
+though the tab was shut, once the reel itself has been read (`Door.unlisted`).
 Only what has
-been said takes it off, by the rules or by Claude (`told` in `site/js/quiet.js`), never an answer that is late, nor one that never comes: on a day Claude is down nobody's
+been said takes it off, by the rules or by Claude (`away` in `site/js/quiet.js`), never an answer that is late, nor one that never comes: on a day Claude is down nobody's
 reels are to be lost. Till one comes `play.json` says `unsaid` to its maker, and their device lists it as Your reel, with no name and no picture, and learns both by itself
 (`freshTitles`), asking with the reel's key, as nobody else is told. Its maker may press Keep it, under it (`keepAway`; `kept` on the list's own line of it, so no other
 device takes it off again).

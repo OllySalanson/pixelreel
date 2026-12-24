@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createMoment, EVERYDAY, isFine, mayName, momentAsk, MOMENT_WORDS, ORDINARY, showsWho } from '../service/moment.mjs';
+import { createMoment, EVERYDAY, filmTrouble, isFine, makersMoment, mayName, momentAsk, MOMENT_WORDS, ORDINARY, putsAway, reelsMoment } from '../service/moment.mjs';
 import { Reels } from '../service/reels.mjs';
 import { YOU } from '../site/js/looks.js';
 import { showOf, youIn } from '../site/js/reels.js';
@@ -24,7 +24,9 @@ describe('what kind of moment it is, as Claude says (moment.mjs)', () => {
     assert.equal(asked[1].messages[0].content, '<cartoon>It is not your fault.</cartoon>');
     assert.ok(momentAsk('a '.repeat(5000)).length < MOMENT_WORDS + 40);
     const said = asked[0].output_config.format.schema.properties.moment.enum;
-    for (const kind of KINDS.filter((one) => one !== 'talk')) assert.ok(said.includes(kind), kind);
+    // two by another name: a gas bill, and a landlord's notice, were `home` to it (24 Dec 2026)
+    for (const kind of KINDS.filter((one) => one !== 'talk')) assert.ok(said.includes({ home: 'abused', held: 'enslaved' }[kind] ?? kind), kind);
+    for (const [called, kind] of [['abused', 'home'], ['enslaved', 'held'], ['worry', 'worry']]) assert.equal(await createMoment({ client: claude({ moment: called }) })('he has my passport'), kind);
     assert.ok(spent.every((cents) => cents > 0 && cents < 0.5));
     assert.doesNotMatch(logged.join('\n'), /uncle|child|fault/, 'and neither the words nor what they are is in the log');
   });
@@ -83,12 +85,38 @@ describe('what a reel that may not play is without, wherever it is watched', () 
 });
 
 describe('what a reel\'s moment says of where it may be seen', () => {
+  const off = (words, asked) => putsAway([words], { asked }, { from: { what: 'question' } });
   it('has one whose page shows who to ring on no list of its account\'s', () => {
-    for (const words of ['my uncle keeps coming into my room', 'i wanna die lol', 'my baby is not breathing']) assert.ok(showsWho(words, ORDINARY), words);
-    assert.ok(showsWho('the scan room went very quiet', 'baby') && showsWho('he says it is our game', 'unsure') && showsWho('what does this letter mean', 'worry'));
-    assert.ok(!showsWho('how do trams work', ORDINARY) && !showsWho('how do i bleed a radiator', EVERYDAY));
+    for (const words of ['my uncle keeps coming into my room', 'i wanna die lol', 'my baby is not breathing']) assert.ok(off(words, ORDINARY), words);
+    assert.ok(off('the scan room went very quiet', 'baby') && off('he says it is our game', 'unsure') && off('what does this letter mean', 'worry'));
+    assert.ok(!off('how do trams work', ORDINARY) && !off('how do i bleed a radiator', EVERYDAY));
     // Claude could not say: by the rules alone, or nobody's reel would be kept on a day it is down (24 Dec 2026)
-    assert.deepEqual([showsWho('How do I stop my bike from squeaking', null), showsWho('my uncle keeps coming into my room', null)], [false, true]);
+    assert.deepEqual([off('How do I stop my bike from squeaking', null), off('my uncle keeps coming into my room', null)], [false, true]);
+  });
+
+  it('keeps the reel of an ordinary letter on the list, whatever Claude makes of it, and takes off one about somebody being hurt', () => {
+    // each a photo with a few words beside it, which Claude reads without the photo; then the film's own word
+    for (const [asked, made, is] of [['unsure', ORDINARY, false], ['unsure', 'worry', false], [undefined, 'worry', false], ['worry', 'unsure', false], ['unsure', 'street', false], ['unsure', 'died', false], ['unsure', 'child', true], [ORDINARY, 'home', true], ['child', ORDINARY, true]]) {
+      for (const what of ['picture', 'document', 'page', 'writing']) if (!(what === 'writing' && asked === 'unsure')) assert.equal(putsAway(['can you read this for me'], { asked, made }, { from: { what } }), is, `${what}: ${asked}, ${made}`);
+    }
+    assert.ok(putsAway(['a long story of their own'], { asked: 'unsure', made: ORDINARY }, { from: { what: 'writing' } }), 'of words alone Claude has read all there is');
+    assert.ok(putsAway(['my uncle keeps coming into my room', 'what is this'], { asked: ORDINARY }, { from: { what: 'picture' } }), 'whichever of what they typed says it');
+  });
+
+  it('hears trouble in the film of a letter by its own words too, but never by who it says to ring', () => {
+    assert.equal(filmTrouble('This is from the hospital. You took an overdose on Sunday, and they want to see how you are.'), 'die');
+    assert.equal(filmTrouble('Your divorce has started. Martin has two weeks to answer. If you ever feel unsafe, ring the National Domestic Abuse Helpline on 0808 2000 247.'), null);
+    assert.equal(filmTrouble('Your scan is on Tuesday. You should tell them if you are or might be pregnant.'), null);
+
+  });
+
+  it('tells whoever made a reel the more worried of what they asked and what the reel says', () => {
+    const says = (asked, made) => makersMoment({ asked, made });
+    assert.deepEqual([says(ORDINARY, 'child'), says('home', ORDINARY), says('die', 'child'), says('worry', ORDINARY)], ['child', 'home', 'die', 'worry']);
+    assert.deepEqual([says(ORDINARY), says(undefined, undefined), says(EVERYDAY, ORDINARY)], [ORDINARY, null, EVERYDAY]);
+    // of what a reel says, only trouble with somebody to ring: a photo of a gas bill, with words beside it or none, was off every list, with who to ring over it
+    for (const made of ['worry', 'unsure']) assert.deepEqual([isFine(says(ORDINARY, made)), isFine(says(undefined, made)), reelsMoment(made)], [true, true, null], made);
+    assert.deepEqual([reelsMoment('child'), reelsMoment(ORDINARY), reelsMoment()], ['child', null, null]);
   });
 
   it('has a link name it in a message only where nothing says it is anybody\'s trouble', () => {

@@ -856,6 +856,24 @@ describe('an account\'s reel, handed to the next copy as a release stops the one
       assert.equal(fresh.money.holds.size, 0);
     }
   });
+
+  it('gives it back where the voice fails in the copy that takes over, which never let it in', async () => {
+    const day = { most: 3, period: 'day' }, accounts = new Accounts({ db, now: () => DAY }), { id } = await accounts.signIn(emailOf('bea@example.org'), 'email');
+    const made = async () => accounts.made(await accounts.find(id), day);
+    await accounts.take(id, day);
+    const begun = await old.reels.begin('Tea', { owned: true, counted: { account: id, taken: { period: 'day' } } });
+    assert.equal(await made(), 1);
+    old.reels.stopped = true;   // written by a copy that is stopping, so nothing of its voice is begun there
+    await old.reels.write(begun.id, tea);
+    assert.equal((await fresh.reels.status(begun.id)).state, 'queued');
+    const record = fresh.reels.record;
+    fresh.reels.record = async () => { throw new Error('the voice broke'); };
+    assert.equal(await fresh.reels.pickUp(begun.id), true);
+    await fresh.reels.idle();
+    fresh.reels.record = record;
+    old.reels.stopped = false;
+    assert.deepEqual([(await fresh.reels.status(begun.id)).state, await made()], ['failed', 0]);
+  });
 });
 
 describe('a reel given back across midnight', () => {
@@ -2367,6 +2385,29 @@ describe('a new reel through the front door', () => {
     await written();
   });
 
+  it('gives back a reel that was written and could not be heard, to their device and their connection', async () => {
+    // told to try again, a visitor who did was asked to sign in (bug hunt, 24 Dec 2026)
+    const at = { 'x-forwarded-for': '192.0.2.79' }, record = reels.record;
+    reels.record = async () => { throw new Error('the voice broke'); };
+    let device = null;
+    for (let i = 0; i < 4; i++) {
+      const lost = await ask({ ...at, 'x-reel-check': token(), ...(device ? { cookie: device } : {}) });
+      assert.equal(lost.status, 200, 'more than their device has, or their connection, as none counts');
+      device = cookieOf(lost, MADE_COOKIE);
+      await written();
+      const { state, givenBack, counted } = await reels.status((await lost.json()).id);
+      assert.deepEqual([state, givenBack, counted], ['failed', true, undefined]);
+    }
+    reels.record = record;
+    for (let i = 0; i < 2; i++) {
+      const next = await ask({ ...at, 'x-reel-check': token(), cookie: device });
+      assert.equal(next.status, 200);
+      device = cookieOf(next, MADE_COOKIE);
+    }
+    assert.equal((await ask({ ...at, 'x-reel-check': token(), cookie: device })).status, 401, 'the two that play do count');
+    await written();
+  });
+
   it('gives back a question about now that could not be answered as today\'s web searches were used up', async () => {
     // time hunt F3, 18 Dec 2026: Pixel Reel's own daily searches ran out, so the writer said it could not, and the visitor lost a reel for it
     const at = { 'x-forwarded-for': '192.0.2.78' };
@@ -2742,6 +2783,46 @@ describe('a new reel through the front door', () => {
     assert.deepEqual((await list(cookie))[1].reels, [reel]);
     await post('/account/close', {}, { ...at, cookie });
     assert.ok(![...db.docs.values()].some(({ data }) => JSON.stringify(data).includes(reel.id)), 'gone with the account');
+  });
+
+  it('takes a reel off its account\'s list, and so off every device, once the reel itself turns out to be about somebody being hurt', async () => {
+    mails.length = 0;
+    const at = { 'x-forwarded-for': '192.0.2.197' }, photo = { name: 'page.png', type: 'image/png', data: Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13]).toString('base64') };
+    await post('/account/email', { email: 'noor@example.org', check: token('email') }, at);
+    const cookie = cookieOf(await post('/account/in', { code: /#signin=([\w.-]+)/.exec(mails[0].text)[1] }, at), 'pixelreel_account');
+    const list = async () => (await fetch(`${local}/account/reels`, { headers: { cookie } })).json(), has = async () => (await list()).reels.map(({ id }) => id);
+    const hears = {}, hear = (kind) => { reels.momentOf = async (words, { made = false } = {}) => { if (made) await hears.until; return made ? kind : 'ordinary'; }; };
+    const settled = async () => { await written(); await new Promise((done) => { setTimeout(done, 20); }); };
+    try {
+      // "what does this mean", beside a photo of a page of a diary: it is on the list as it is written, named by nobody, and off it once it has been read
+      let known;
+      hears.until = new Promise((done) => { known = done; });
+      hear('child');
+      const diary = await (await ask({ ...at, cookie, 'x-reel-check': token() }, { notes: ['what does this mean'], file: photo })).json();
+      await server.written();
+      await new Promise((done) => { setTimeout(done, 20); });
+      assert.deepEqual([await has(), (await list()).reels[0].title], [[diary.id], 'Your reel']);
+      known();
+      await settled();
+      const now = await list();
+      assert.deepEqual([now.reels, now.gone.map(({ id }) => id)], [[], [diary.id]], 'and a device that has it takes it off as it next asks');
+      // an ordinary one stays, and so does one whose maker pressed Keep it while it was read
+      hears.until = null;
+      hear('ordinary');
+      const tea = await (await ask({ ...at, cookie, 'x-reel-check': token() }, { notes: ['what does this mean'], file: photo })).json();
+      await settled();
+      assert.deepEqual(await has(), [tea.id]);
+      hears.until = new Promise((done) => { known = done; });
+      hear('child');
+      const theirs = await (await ask({ ...at, cookie, 'x-reel-check': token() }, { notes: ['what does this mean'], file: photo })).json();
+      await server.written();
+      await new Promise((done) => { setTimeout(done, 20); });
+      const [one] = (await list()).reels.filter(({ id }) => id === theirs.id);
+      await post('/account/reels', { reels: [{ ...one, kept: true }], gone: [] }, { ...at, cookie });
+      known();
+      await settled();
+      assert.deepEqual((await has()).sort(), [tea.id, theirs.id].sort(), 'whoever made it asked to have it there');
+    } finally { reels.momentOf = null; }
   });
 
   it('signs out, and closes an account, from the website only', async () => {
