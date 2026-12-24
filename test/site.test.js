@@ -2852,6 +2852,14 @@ describe('a reel that fills the screen', () => {
     assert.doesNotMatch(side, /flex-wrap: nowrap/);
   });
 
+  it('has Again and Next ask for no more room than the keys had, at the end of a film in bigger or wider letters on a phone on its side', () => {
+    // as wide as their words on one line, they left the last words 30 in every 100: the picture was 60 pixels wide of 667, and the key out of full screen off the top (24 December 2026)
+    const bigger = 'html:is([data-size="2"], [data-size="3"], [data-space="2"], [data-space="3"], [data-font="opendyslexic"]) ';
+    const rule = (selector) => css.split(`@media (max-height: 34rem) {\n  ${bigger}`)[1]?.split('\n}')[0].split(`${selector} { `)[1]?.split(' }')[0] ?? '';
+    assert.match(rule('.reel.has-turn.is-full > .reel-turn'), /width: 0; min-width: 100%; flex-wrap: nowrap;/, 'nothing asked of its column, and all of it taken');
+    assert.match(rule('.reel.is-full > .reel-turn > :is(button, .btn)'), /min-width: 0;.*font-size: min\(0\.9375rem, 4\.6vw\); letter-spacing: 0\.02em;/, 'their letters no wider apart than they need, as the keys\' are');
+  });
+
   it('keeps its keys, on a phone on its side, clear of the bar and of the screen\'s foot, and the key out of full screen in line with them', () => {
     const side = /@media \(max-height: 34rem\) and \(min-width: 35rem\) and \(orientation: landscape\) \{([^@]*?)\n\}/.exec(css)?.[1] ?? '';
     assert.match(side, /\.reel\.is-full \.reel-keys \{[^}]*padding: calc\(var\(--u\) \* 4\) calc\(var\(--u\) \* 3\) calc\(var\(--u\) \+ max\(calc\(var\(--u\) \* 3\), env\(safe-area-inset-bottom, 0px\)\)\); \}/, '12 px clear above and below their frames, more over a home bar');
