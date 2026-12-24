@@ -123,13 +123,13 @@ function heapSvg(reelie, { from = 0, to = 240 } = {}) {
 export function plansHtml({ free, till }, { escape }) {
   // the end that tears off is the key
   const ticket = ({ is = '', reels, many = reels, price, more, tear }) => `
-        <li class="ticket" data-reels="${reels}"${is}><b>${many}<span class="sr-only"> reels a month</span></b><p><strong>${price}</strong> <small>${more}</small></p>${tear}</li>`;
+        <li class="ticket" data-reels="${reels}"${is}><b>${many} <span>reels</span></b><p><strong>${price}</strong> <small>${more}</small></p>${tear}</li>`;
   const offer = ({ id, reels, price, prices, own }) => ticket({ is: ` data-plan="${escape(id)}"${prices ? ` data-prices="${escape(JSON.stringify(prices))}"` : ''}`, reels, price: `<span data-price>${escape(price)}</span> <span class="whole">a month</span>`,
-    more: own ? 'Your name and logo at the end. Made first when it is busy.' : 'Stop any time', tear: `<button class="ticket-tear" type="button" data-choose>Get ${reels}</button>` });
+    more: own ? 'Your logo at the end' : 'Stop any time', tear: `<button class="ticket-tear" type="button" data-choose>Get ${reels}</button>` });
   return `<div id="plans-pick">
       <p class="account-says" id="plans-says" role="status"></p>
-      <ul class="tickets" id="plans-list" role="list"${till.plans[0]?.prices ? ` data-zones="${escape(JSON.stringify(Object.fromEntries(Object.keys(till.plans[0].prices).map((country) => [country, ZONES[country]]))))}"` : ''}>${ticket({ is: ' data-free', reels: free.most, price: 'Free', more: 'No card', tear: '<a class="ticket-tear" href="/#make">Start free</a>' }).replace('class="ticket"', 'class="ticket for-out"')}${
-        ticket({ is: ' id="plans-now" hidden data-styled', reels: free.most, many: `<span data-plan-most>${free.most}</span>`, price: '<span data-plan-name>Free</span>', more: 'You have this now', tear: '' }).replace('class="ticket"', 'class="ticket for-in"')}${till.plans.map(offer).join('')}
+      <ul class="tickets" id="plans-list" role="list"${till.plans[0]?.prices ? ` data-zones="${escape(JSON.stringify(Object.fromEntries(Object.keys(till.plans[0].prices).map((country) => [country, ZONES[country]]))))}"` : ''}>${ticket({ is: ' data-free', reels: free.most, price: 'Free <span class="whole">every month</span>', more: 'No card', tear: '<a class="ticket-tear" href="/#make">Start free</a>' }).replace('class="ticket"', 'class="ticket for-out"')}${
+        ticket({ is: ' id="plans-now" hidden data-styled', reels: free.most, many: `<span data-plan-most>${free.most}</span>`, price: '<span id="plans-now-price">Free</span> <span class="whole">every month</span>', more: 'You have this now', tear: '' }).replace('class="ticket"', 'class="ticket for-in"')}${till.plans.map(offer).join('')}
       </ul>
       <div class="account-buttons">
         <button class="btn btn-gold" type="button" id="plans-card" hidden>Change card</button>

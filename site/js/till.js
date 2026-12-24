@@ -356,6 +356,7 @@ export function startPlans(door) {
     if (late) card.textContent = lateKey(pay);
     card.hidden = !late;   // the one thing to press, then: Get more now leads here, and there was nothing to press for it (23 Dec 2026)
     $('plans-now').hidden = Boolean(pay) && pay.state !== 'on';   // what they have for good, said only of a plan that goes on
+    if (pay) [$('plans-now-price').textContent, $('plans-now').dataset.reels] = [pay.price, pay.reels];   // as many as they pay for fall for it, too (boxoffice.js)
     delete $('plans-now').dataset.styled;   // the script says now, and not the styles: with this left on it, hidden hides nothing
     $('plans-list').hidden = Boolean(now.signedIn) && cards.every((one) => one.hidden) && $('plans-now').hidden;   // signed out, the free one is always there
     // nothing for sale where they are, or nothing dearer than what they have: said, never left out without a word, and gone once it is so no longer

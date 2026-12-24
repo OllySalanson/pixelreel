@@ -1117,19 +1117,19 @@ describe('the pages, with the till off and on', () => {
     assert.ok(!sitemapXml(BASE, on).includes('/you<'), 'and somebody\'s account is nobody\'s to find');
     const html = page('plans', on), tickets = html.split('<li class="ticket').slice(1).map((one) => one.split('</li>')[0]), cards = tickets.filter((one) => one.includes('data-plan='));
     assert.deepEqual(cards.map((card) => [/data-plan="([^"]+)/, /data-price>([^<]+)/, /data-choose>Get (\d+)</].map((what) => what.exec(card)[1])), [['small', '£1', '3'], ['big', '£4', '9']]);
-    assert.deepEqual(cards.map((card) => card.includes('Your name and logo at the end. Made first when it is busy.')), [false, true], 'what the big one gives, on it alone');
-    // Reelie drops as many as the ticket says (boxoffice.js), and a screen reader hears what the number is a number of
-    assert.deepEqual(tickets.map((one) => [/data-reels="(\d+)"/.exec(one)[1], one.includes('<span class="sr-only"> reels a month</span>')]), [['2', true], ['2', true], ['3', true], ['9', true]]);
+    assert.deepEqual(cards.map((card) => card.includes('<small>Your logo at the end</small>')), [false, true], 'what the big one gives, on it alone');
+    // as many fall as the ticket says (boxoffice.js), and each says what it is a number of, and how often: 3 could be read as once and for ever (24 Dec 2026)
+    assert.deepEqual(tickets.map((one) => [/data-reels="(\d+)"/.exec(one)[1], one.includes('<span>reels</span></b>'), /class="whole">([^<]+)/.exec(one)[1]]), [['2', true, 'every month'], ['2', true, 'every month'], ['3', true, 'a month'], ['9', true, 'a month']]);
     // seen for five seconds as a line of the list, three of eight knew there was a free one, and one where to press for it (24 Dec 2026)
-    assert.match(tickets[0], /^ for-out" data-reels="2" data-free><b>2<.*<strong>Free<\/strong> <small>No card<\/small>.*<a class="ticket-tear" href="\/#make">Start free<\/a>$/, 'the free one first, for somebody signed out');
+    assert.match(tickets[0], /^ for-out" data-reels="2" data-free><b>2 .*<strong>Free <span class="whole">every month<\/span><\/strong> <small>No card<\/small>.*<a class="ticket-tear" href="\/#make">Start free<\/a>$/, 'the free one first, for somebody signed out');
     // the page was a page of reading before anything could be pressed: how to stop, how to have it back and who sells are on the step before paying
     const front = html.slice(html.indexOf('id="plans"'), html.indexOf('id="till-pay"')).replace(/<[^>]+>/g, ' ');
-    assert.ok(front.replace(/Your account|Change card|You have this now|reels a month/g, ' ').split(/\s+/).filter((word) => /[a-z]{2}/i.test(word)).length < 50, front);
+    assert.ok(front.replace(/Your account|Change card|You have this now/g, ' ').split(/\s+/).filter((word) => /[a-z]{2}/i.test(word)).length < 50, front);
     assert.doesNotMatch(front, /\bfilms?\b|14 days|Stripe/);
     assert.doesNotMatch(html, /\{\{|undefined/);
     assert.match(page('you', on), /<span class="whole" data-plan-more><\/span> <span class="whole">Stop any time, in one press\.<\/span><\/p>[\s\S]{0,120}<div class="you-ends"><a class="btn btn-gold you-offer" id="you-offer" href="\/plans">Get more reels<\/a>/);
     assert.doesNotMatch(page('you', on), /£|\$/, 'and no price written on it: what it costs comes with their own account');
-    assert.match(tickets[1], /^ for-in" data-reels="2" id="plans-now" hidden data-styled><b><span data-plan-most>2<\/span>.*<span data-plan-name>Free<\/span><\/strong> <small>You have this now<\/small><\/p>$/, 'what somebody signed in has already, one of the same tickets, with nothing on it to press');
+    assert.match(tickets[1], /^ for-in" data-reels="2" id="plans-now" hidden data-styled><b><span data-plan-most>2<\/span>.*<span id="plans-now-price">Free<\/span> <span class="whole">every month<\/span><\/strong> <small>You have this now<\/small><\/p>$/, 'what somebody signed in has already, one of the same tickets, with nothing on it to press');
     assert.doesNotMatch(page('you', off), /href="\/plans"|\{\{|undefined/);
   });
 

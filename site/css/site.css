@@ -2248,6 +2248,7 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .ticket p { max-width: none; margin: 0; padding: 0.4rem 0.25rem; line-height: 1.3; }
 .ticket strong { display: block; font-size: 1.375rem; line-height: 1.2; font-weight: 800; letter-spacing: -0.015em; }
 .ticket strong .whole { font-size: 0.8em; }
+.ticket b span:not([data-plan-most]) { font-size: 0.4em; letter-spacing: -0.02em; }
 .ticket small { display: block; font-size: 0.9375rem; line-height: 1.25; font-weight: 500; text-wrap: balance; }
 .ticket-tear { grid-area: 1 / 3; align-self: stretch; position: relative; isolation: isolate; display: grid; place-items: center; width: 100%; margin: 0; padding: 0.5rem 0.6rem 0.5rem 0.4rem; border: 0; background: none; color: #141b2d; font: 800 1.0625rem/1.15 var(--font); letter-spacing: -0.02em; word-spacing: 0; text-align: center; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .ticket-tear::before { background: var(--gold); box-shadow: inset 0 var(--u) 0 #ffe591, inset 0 calc(var(--u) * -2) 0 var(--gold-lip);
@@ -2270,7 +2271,7 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
   .ticket p { grid-area: 2 / 1; padding: 0.1rem 1.35rem 1rem 2.1rem; }
   .ticket strong { font-size: 2.25rem; line-height: 1.1; }
   .ticket small { margin-top: 0.15rem; font-size: 1.0625rem; line-height: 1.3; }
-  .ticket-tear { grid-area: 1 / 2 / -1; padding: 0.5rem 0.75rem 0.5rem 0.5rem; font-size: 1.3125rem; }
+  .ticket-tear { grid-area: 1 / 2 / -1; padding: 0.5rem 1rem 0.5rem 0.8rem; font-size: 1.3125rem; }
 }
 /* a small phone, or a big one with its letters at twice the size: the number stands over its price there too, and then the end that tears off goes under both */
 @container plans (width < 21rem) {

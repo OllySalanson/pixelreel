@@ -37,9 +37,9 @@ const HAT_INKS = { k: INK, r: '#d63a3a', s: '#ff8a78', x: '#98222f', y: '#ffcc4d
  * Where each of `n` small reels rests, in a booth `wide` across: [x from its middle, y up from the counter], every one there to be counted. A heap for a few, and
  * for many as wide as the booth, with a dip in the middle that leaves Reelie's eyes (`eyes` up, `clear` each side) to see out.
  */
-export function heap(n, wide, { eyes = 18, clear = 12, room = 40 } = {}) {
+export function heap(n, wide, { eyes = 18, clear = 15, room = 40 } = {}) {
   if (n < 6) return [-34, 32, 40, -41, 25].slice(0, n).map((x) => [Math.max(4 - wide / 2, Math.min(wide / 2 - 4, x)), 0]);
-  const holds = (f) => [0, 1, 2, 3].reduce((sum, row) => sum + Math.max(0, f - row * 3), 0);
+  const holds = (f) => [0, 1, 2].reduce((sum, row) => sum + Math.max(0, f - row * 3), 0);
   for (const [apart, up] of [[6, 5], [6, 4], [5, 4], [5, 3], [4, 3]]) {   // closer together, until it is no taller than the room
     const most = Math.floor((wide - 7) / apart) + 1, out = [];
     let foot = Math.min(most, 6);
@@ -109,7 +109,7 @@ export function boxOffice(px, w, h, t, { sign, counter, reels = 3, fell = 9, gon
       let at = x + 2; for (let k = 0; at + 9 < x + wide; k++) { if ((k + (side > 0 ? 1 : 0) + (counter - shelf > 40 ? 1 : 0)) % 2) { const y = shelf - 9; px.circle(INK, at + 4, y + 4, 5); px.circle(['#55d6be', '#ff9c86', '#ffcc4d'][(k + (counter - shelf > 40 ? 2 : 0)) % 3], at + 4, y + 4, 4); px.circle('#fff6da', at + 4, y + 4, 2); px.rect(INK, at + 4, y + 4, 1, 1); at += 12; } else { for (let r = 0; r < 3; r++) { const y = shelf - 4 * (r + 1) + r; px.rect(INK, at, y - 1, 13, 5); px.rect('#8094ab', at + 1, y, 11, 3); px.rect('#cfdbe7', at + 1, y, 8, 1); px.rect(['#d63a3a', '#3f68c4', '#23917c'][(r + k) % 3], at + 4, y + 1, 5, 2); } at += 16; } }
     }
     if (high > 84) { const y = top + Math.min(26, high - 74); px.rect(INK, cx, top, 1, y - top); px.rect(INK, cx - 8, y, 17, 6); px.rect('#23917c', cx - 7, y + 1, 15, 4); px.rect('#55d6be', cx - 7, y + 1, 5, 3); px.rect('#fff6d0', cx - 4, y + 5, 9, 2); for (let k = 0; k < 12; k++) px.rect('rgba(255,246,208,0.16)', cx - 6 - k, y + 7 + k, 13 + k * 2, 1); }   // a lamp, where the ceiling is high
-    const falls = reels > 60 ? 1.5 : 1, down = still ? 1 : Math.min(1, fell / falls), low = Math.max(0, Math.min(8, R * 2 + 12 - high)), rise = Math.round((reels > 60 ? 5 + low : reels > 20 ? 6 + low : 0) * down) - low, merry = glad !== null && glad < 1.2 && !still, bob = still ? 0 : merry ? -Math.round(5 * Math.abs(Math.sin(glad * 7))) : Math.round(Math.sin(t * 2.2));
+    const falls = reels > 60 ? 1.5 : 1, down = still ? 1 : Math.min(1, fell / falls), low = Math.max(0, Math.min(8, R * 2 + 12 - high)), rise = Math.round((reels > 20 ? 8 + low : 0) * down) - low, merry = glad !== null && glad < 1.2 && !still, bob = still ? 0 : merry ? -Math.round(5 * Math.abs(Math.sin(glad * 7))) : Math.round(Math.sin(t * 2.2));
     if (!nobody) {
       const rx = cx - R - 1, ry = counter - R * 2 + 3 - rise + bob, fx = cx, fy = ry + R + 1;
       px.sprite(BIG, rx, ry, 1, false, INKS);

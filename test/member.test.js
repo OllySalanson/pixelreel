@@ -706,6 +706,7 @@ describe('the page of plans', () => {
       startPlans(doorWith(JO));
       await settle();
       assert.deepEqual([offered(document), $('plans-says').textContent, !$('plans-you').hidden], [cards, said, theirs]);
+      assert.deepEqual([$('plans-now-price').textContent, $('plans-now').dataset.reels], now.pay ? [now.pay.price, now.pay.reels] : ['Free', $('plans-now').dataset.reels], 'what they have now, at what they pay');
     });
   });
 
