@@ -120,7 +120,7 @@ export function plansHtml({ free, till }, { escape }) {
   // whose seat a price is: the cat asks least and pays nothing, and the four-year-old asks most. A plan more than there are people is Reelie's own
   const who = (n) => ['cat', 'adult', 'child', 'reelie'][Math.min(n, 3)], note = (says) => `<p class="seat-more">${says}</p>`;
   // one short line under the dearest, on every screen: the whole of it is said on the step before Pay (OWN_FACTS), and here to who hears the page read out
-  const own = '<span class="seat-long">Your name and logo. Made first.</span><span class="seat-short" aria-hidden="true">With your logo.</span>';
+  const own = '<span class="seat-long">Ends with your logo. First in the queue.</span><span class="seat-short" aria-hidden="true">With your logo.</span>';
   const offer = ({ id, reels, price, prices, own: theirs }, n) => `
           <li class="seat" data-seat="${who(n + 1)}" data-plan="${escape(id)}"${prices ? ` data-prices="${escape(JSON.stringify(prices))}"` : ''}><p class="seat-many"><b>${reels}</b> ${THEM}</p><p class="seat-price"><strong><span data-price>${escape(price)}</span></strong> a month</p><button class="btn btn-gold" type="button" data-choose>Get ${reels}</button>${note(theirs ? own : 'Stop any time.')}</li>`;
   return `<div id="plans-pick">
