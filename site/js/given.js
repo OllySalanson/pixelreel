@@ -1,7 +1,7 @@
 // Make it right here: working out what someone has given the page to explain (typed,
 // pasted, dropped or chosen) and what to send the service for it. Nothing here touches the
 // page, so Node can test it, and the service reads its limits from here too (service/try.mjs).
-import { raisedIn, wordsOfDocument } from './pagewords.js';
+import { raisedIn, wordsOfDocument, wordsSaved } from './pagewords.js';
 
 /** The most a visitor may type as a request: a link, or a few words. */
 export const ABOUT_MAX = 600;
@@ -536,7 +536,7 @@ export function languageFor(preferred = [], offered = []) {
 export async function fileGiven(file, { shrink = null, parse = undefined } = {}) {
   // an empty file has no first bytes to say what it is: it is told it is empty, never to save a PDF as a PDF (odd-data hunt F7, 18 Dec 2026)
   if (!file.size) throw new GivenError(EMPTY_FILE_SAYS);
-  const head = new Uint8Array(await file.slice(0, 12).arrayBuffer()), kind = fileKind(head);
+  const head = new Uint8Array(await file.slice(0, 12).arrayBuffer()), kind = fileKind(head), saved = async (page) => wordsSaved(new Uint8Array(await file.arrayBuffer()), { page });
   if (kind === 'application/pdf') {
     if (file.size > PDF_MAX) throw new GivenError(SAYS.bigPdf);
     return { type: kind, file };
@@ -557,11 +557,11 @@ export async function fileGiven(file, { shrink = null, parse = undefined } = {})
   if (isPage(file)) {
     // a page saved whole is mostly its styles and scripts: as big as a PDF may be, for the words in it
     if (file.size > PDF_MAX) throw new GivenError(SAYS.long);
-    return { words: pageWords(await file.text(), parse) };
+    return { words: pageWords(await saved(true), parse) };
   }
   if (!isWriting(file)) throw new GivenError(otherSays(file, head));
   if (file.size > TEXT_MAX * 4) throw new GivenError(SAYS.long);
-  return { words: await file.text() };
+  return { words: await saved() };
 }
 
 /** A file's bytes written as base64, which is how a file goes inside JSON (with the notes it is clipped to). */
