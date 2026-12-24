@@ -24,7 +24,7 @@ describe('a file of tests', () => {
 
   it('is looked at in every pull request, beside what it joins', () => {
     const ci = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
-    assert.match(ci, /fetch-depth: 2\n/, 'the commit before is there to be looked at');
+    assert.match(ci, /fetch-depth: 2\b/, 'the commit before is there to be looked at');
     assert.match(ci, /run: node scripts\/tests-kept\.mjs HEAD\^1\n/);
   });
 });
