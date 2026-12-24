@@ -39,7 +39,7 @@ const HAT_INKS = { k: INK, r: '#d63a3a', s: '#ff8a78', x: '#98222f', y: '#ffcc4d
  */
 export function heap(n, wide, { eyes = 18, clear = 12, room = 40 } = {}) {
   if (n < 6) return [-34, 32, 40, -41, 25].slice(0, n).map((x) => [Math.max(4 - wide / 2, Math.min(wide / 2 - 4, x)), 0]);
-  const holds = (f) => { let sum = 0; for (let a = f; a > 0; a -= 3) sum += a; return sum; };
+  const holds = (f) => [0, 1, 2, 3].reduce((sum, row) => sum + Math.max(0, f - row * 3), 0);
   for (const [apart, up] of [[6, 5], [6, 4], [5, 4], [5, 3], [4, 3]]) {   // closer together, until it is no taller than the room
     const most = Math.floor((wide - 7) / apart) + 1, out = [];
     let foot = Math.min(most, 6);
@@ -67,7 +67,11 @@ export function boxOffice(px, w, h, t, { sign, counter, reels = 3, fell = 9, gon
   // the night
   NIGHT.forEach((c, k) => { const y0 = Math.round((counter * k) / NIGHT.length), y1 = Math.round((counter * (k + 1)) / NIGHT.length); px.rect(c, 0, y0, w, y1 - y0); if (k) px.dither(c, 0, y0 - 4, w, 4, 0.5); });
   for (let k = 0; k < w * 0.5; k++) { const x = Math.floor(seeded(k + 1) * w), y = Math.floor(seeded(k * 3 + 7) * (counter - 22)), on = still || Math.sin(t * 1.3 + k * 2.1) > -0.75; if (on) px.rect(k % 6 ? '#8fa3c4' : '#fdf6e3', x, y, 1, 1); if (on && k % 23 === 0) { px.rect('#8fa3c4', x - 1, y, 3, 1); px.rect('#8fa3c4', x, y - 1, 1, 3); px.rect('#fdf6e3', x, y, 1, 1); } }
-  if (wx > 34) { const mx = Math.round(wx * 0.42), my = 24; px.circle('#4a5688', mx, my, 12); px.circle('#f4e9c0', mx, my, 9); px.circle('#fff8dc', mx - 2, my - 2, 6); px.circle('#dccf9f', mx + 3, my + 3, 2); px.circle('#dccf9f', mx - 4, my + 2, 1); px.rect('#dccf9f', mx + 1, my - 5, 2, 2); }
+  // two lamps sweep the sky, as on a first night
+  if (wx > 24) for (const side of [-1, 1]) {
+    const lean = side * (0.62 + (still ? 0 : Math.sin(t * 0.22 + side) * 0.16)), from = cx + side * Math.round(wall / 2 - 12);
+    for (let y = counter - 10; y >= 0; y--) { const up = counter - 10 - y, x = Math.round(from + up * lean), half = 3 + Math.round(up * 0.11); px.rect('rgba(255,236,180,0.07)', x - half - 3, y, half * 2 + 7, 1); px.rect('rgba(255,240,196,0.10)', x - half, y, half * 2 + 1, 1); }
+  }
   // the hills on either side, and the pines on them
   const ridge = (x, base, amp, k) => Math.round(base - amp * (Math.sin(x / 31 + k) * 0.6 + Math.sin(x / 13 + k * 2) * 0.25 + 0.5));
   for (const [c, base, amp, k] of [['#1d2c56', counter - 12, 12, 1.2], ['#14204a', counter - 5, 9, 4.1], ['#0e1734', counter + 2, 8, 2.4]]) for (let x = 0; x < w; x++) { const y = ridge(x, base, amp, k); px.rect(c, x, y, 1, counter - y); }
@@ -80,7 +84,7 @@ export function boxOffice(px, w, h, t, { sign, counter, reels = 3, fell = 9, gon
   // a poster on each side of the window, under its own lamp
   const room = left - 4 - (wx + 6);
   if (room > 15) for (const [side, x] of [[0, wx + 6 + Math.floor((room - 15) / 2)], [1, left + inside + 4 + Math.floor((room - 15) / 2)]]) {
-    const y = top + 11, tall = Math.min(28, high - 20);
+    const y = top + (high > 90 ? 18 : 11), tall = Math.min(28, high - 20);
     px.rect(WALL.lit, x - 1, y - 5, 17, 3); px.rect(INK, x + 4, y - 7, 7, 3); px.rect(GOLD.base, x + 5, y - 7, 5, 2); px.rect('#fff6d0', x + 5, y - 5, 5, 1);
     px.rect(INK, x - 1, y - 2, 17, tall + 4); px.rect(GOLD.base, x, y - 1, 15, tall + 2); px.rect(GOLD.dark, x + 14, y - 1, 1, tall + 2); px.rect(GOLD.dark, x, y + tall, 15, 1);
     if (side) { // the deep: a whale under a boat
@@ -98,11 +102,12 @@ export function boxOffice(px, w, h, t, { sign, counter, reels = 3, fell = 9, gon
     for (const [c, rx, ry] of [['#cd7f38', 0.56, 1.02], ['#e09a48', 0.44, 0.84], ['#f0b45c', 0.32, 0.66], ['#fbcd78', 0.21, 0.5]]) for (let y = 0; y < high; y++) { const f = 1 - ((y - high * 0.42) / (high * ry)) ** 2; if (f <= 0) continue; const half = Math.round(inside * rx * Math.sqrt(f)); px.rect(c, cx - half, top + y, half * 2, 1); }
     for (let x = left + 3; x < left + inside; x += 8) for (let y = top + 12; y < counter; y += 6) px.rect('#a85c28', x + ((y - top) % 12 ? 4 : 0), y, 1, 1);   // the paper on its wall
     // a shelf on each side, and what a cinema keeps on it: tins of film, and rolls of tickets
-    const shelf = counter - Math.min(26, Math.round(high * 0.46)), wide = Math.round((inside - 62) / 2);
-    if (wide > 8) for (const side of [-1, 1]) {
+    const wide = Math.round((inside - 62) / 2);
+    if (wide > 20) for (const shelf of [counter - Math.min(26, Math.round(high * 0.46)), ...(high > 84 ? [counter - 58] : []), ...(high > 124 ? [counter - 90] : [])]) for (const side of [-1, 1]) {
       const x = side < 0 ? left : left + inside - wide; px.rect(INK, x, shelf, wide, 4); px.rect('#8a4f2a', x, shelf, wide, 3); px.rect('#c07a3e', x, shelf, wide, 1); px.rect('#7c3f1c', x, shelf + 4, wide, 1);
-      let at = x + 2; for (let k = 0; at + 9 < x + wide; k++) { if ((k + (side > 0 ? 1 : 0)) % 2) { const y = shelf - 9; px.circle(INK, at + 4, y + 4, 5); px.circle(['#55d6be', '#ff9c86', '#ffcc4d'][k % 3], at + 4, y + 4, 4); px.circle('#fff6da', at + 4, y + 4, 2); px.rect(INK, at + 4, y + 4, 1, 1); at += 12; } else { for (let r = 0; r < 3; r++) { const y = shelf - 4 * (r + 1) + r; px.rect(INK, at, y - 1, 13, 5); px.rect('#8094ab', at + 1, y, 11, 3); px.rect('#cfdbe7', at + 1, y, 8, 1); px.rect(['#d63a3a', '#3f68c4', '#23917c'][(r + k) % 3], at + 4, y + 1, 5, 2); } at += 16; } }
+      let at = x + 2; for (let k = 0; at + 9 < x + wide; k++) { if ((k + (side > 0 ? 1 : 0) + (counter - shelf > 40 ? 1 : 0)) % 2) { const y = shelf - 9; px.circle(INK, at + 4, y + 4, 5); px.circle(['#55d6be', '#ff9c86', '#ffcc4d'][(k + (counter - shelf > 40 ? 2 : 0)) % 3], at + 4, y + 4, 4); px.circle('#fff6da', at + 4, y + 4, 2); px.rect(INK, at + 4, y + 4, 1, 1); at += 12; } else { for (let r = 0; r < 3; r++) { const y = shelf - 4 * (r + 1) + r; px.rect(INK, at, y - 1, 13, 5); px.rect('#8094ab', at + 1, y, 11, 3); px.rect('#cfdbe7', at + 1, y, 8, 1); px.rect(['#d63a3a', '#3f68c4', '#23917c'][(r + k) % 3], at + 4, y + 1, 5, 2); } at += 16; } }
     }
+    if (high > 84) { const y = top + Math.min(26, high - 74); px.rect(INK, cx, top, 1, y - top); px.rect(INK, cx - 8, y, 17, 6); px.rect('#23917c', cx - 7, y + 1, 15, 4); px.rect('#55d6be', cx - 7, y + 1, 5, 3); px.rect('#fff6d0', cx - 4, y + 5, 9, 2); for (let k = 0; k < 12; k++) px.rect('rgba(255,246,208,0.16)', cx - 6 - k, y + 7 + k, 13 + k * 2, 1); }   // a lamp, where the ceiling is high
     const falls = reels > 60 ? 1.5 : 1, down = still ? 1 : Math.min(1, fell / falls), rise = Math.round((reels > 60 ? 5 : reels > 20 ? 2 : 0) * down), merry = glad !== null && glad < 1.2 && !still, bob = still ? 0 : merry ? -Math.round(5 * Math.abs(Math.sin(glad * 7))) : Math.round(Math.sin(t * 2.2));
     if (!nobody) {
       const rx = cx - R - 1, ry = counter - R * 2 + 3 - rise + bob, fx = cx, fy = ry + R + 1;
@@ -153,16 +158,23 @@ export function boxOffice(px, w, h, t, { sign, counter, reels = 3, fell = 9, gon
 
 const UNIT = 4, SHOW = [[0.9, 0], [3.4, 1], [6.2, 2], [10.5, 0]];   // once, as the page opens: each ticket in turn, in seconds, with its reels
 
-const TEAR_MS = 420;
-/** Tears off the end of the ticket that `key` is on (site.css), and gives back once it is off: at once where pictures are to hold still. */
-export async function tears(key) {
-  const one = key?.closest('.ticket');
-  if (!one || calm()) return;
-  one.classList.add('is-torn');
+const TEAR_MS = 420, tearing = new WeakMap();
+/** Tears off the end of the ticket that `key` is on (site.css): a copy of it goes, with the words it had, and the key itself is there again behind it, for what it has to say. */
+function tear(key) {
+  const one = key.closest('.ticket'), end = key.cloneNode(true);
+  end.classList.add('is-torn');
+  for (const name of ['href', 'data-choose', 'id']) end.removeAttribute(name);
+  end.setAttribute('aria-hidden', 'true'); end.setAttribute('tabindex', '-1');
+  one.append(end); one.classList.add('is-tearing');
   one.dispatchEvent(new CustomEvent('torn', { bubbles: true }));
-  await new Promise((done) => { setTimeout(done, TEAR_MS); });
-  setTimeout(() => one.classList.remove('is-torn'), 600);   // whole again, for whoever comes back to it
+  const off = new Promise((done) => { setTimeout(done, TEAR_MS); });
+  tearing.set(key, off);
+  setTimeout(() => { end.remove(); one.classList.remove('is-tearing'); tearing.delete(key); }, TEAR_MS + 60);
+  return off;
 }
+
+/** Gives back once the end that `key` was pressed on is off, and at once where nothing is being torn. */
+export const torn = (key) => tearing.get(key) ?? Promise.resolve();
 
 /** Wakes the scene behind the tickets: `canvas` fills their section. The ticket pointed at, or come to by the keyboard, lifts (site.css), and its reels fall. */
 export function startBoxOffice(canvas) {
@@ -212,11 +224,13 @@ export function startBoxOffice(canvas) {
   section.addEventListener('torn', () => { glad = performance.now(); });
   // the free one is a link: it is torn off first, and then followed; pressed so as to open somewhere else, it is left to the browser
   section.addEventListener('click', (e) => {
-    const link = e.target.closest?.('a.ticket-tear');
-    if (!link || calm() || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const key = e.target.closest?.('.ticket-tear');
+    if (!key || calm() || tearing.has(key) || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const off = tear(key);
+    if (!key.href) return;
     e.preventDefault();
-    tears(link).then(() => location.assign(link.href));
-  });
+    off.then(() => location.assign(key.href));
+  }, { capture: true });
   const looks = (e) => { pointer = { x: e.clientX, y: e.clientY, when: performance.now() }; };
   addEventListener('pointermove', looks, { passive: true });
   addEventListener('pointerdown', looks, { passive: true });

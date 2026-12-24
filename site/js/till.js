@@ -4,7 +4,7 @@
 // is loaded here. Only those two pages bring this in (door.js, you.js), so with the till off none does. The words here are the
 // service's too.
 
-import { tears } from './boxoffice.js';
+import { torn } from './boxoffice.js';
 import { count, countPaid, mention } from './count.js';
 import { zoneHere } from './given.js';
 import { placeHeaders, uncounted } from './place.js';
@@ -482,7 +482,7 @@ export function startPlans(door) {
     const plan = (shown ?? (first ? null : await load()))?.plans.find(({ id }) => id === one.dataset.plan);
     if (!plan) { says.textContent = shown ? TILL_SAYS.lost : unreached(navigator.onLine); return; }
     mention('shop', { step: 'plan' });
-    await tears(from);
+    await torn(from);
     if (shown.signedIn && !shown.unchecked) { choose(plan); return; }
     keep(plan);
     if (shown.signedIn) says.textContent = await door.prove({ from });
