@@ -8,6 +8,7 @@ import { reelFromData } from '../src/format.js';
 import { FIGURE, calmPicture, graveScenes, moods, mourned, namesOf, nobodyIn, tidySaid } from '../src/grave.js';
 import { createKit } from '../src/kit.js';
 import { SKINS } from '../src/pictures.js';
+import { STAND_IN } from '../service/bank.mjs';
 import { fakeContext } from './fake-canvas.js';
 
 const FORMAT = 'pixelreel/1';
@@ -56,6 +57,16 @@ describe('a grave subject', () => {
     assert.ok(drawn(HOLOCAUST, 1).colours.has(FIGURE), 'a grey figure');
     assert.ok(drawn(HOLOCAUST, 1).words.includes('Hitler'), 'with his name');
     assert.deepEqual(drawn(HOLOCAUST, 2).words, ['Taken away', 'Death camp'], 'no train through sunny hills: the words alone');
+  });
+
+  it('has the words alone for a map or a wreath nobody has a picture of, never an empty white card', () => {
+    const aberfan = { ...reel('What happened at Aberfan?', scene('Aberfan', 'In 1966 a coal tip slid onto a school at Aberfan, and 144 people were killed.', stage([{ id: 'map', is: 'map-of-wales', spot: 'left', label: 'South Wales' }, { id: 'c', is: 'person', spot: 'right', label: '144 people' }]))), drawings: { 'map-of-wales': STAND_IN } };
+    const seen = drawn(aberfan, 0), drawnMap = drawn({ ...aberfan, drawings: { 'map-of-wales': { rows: ['.kkkk.', 'kggggk', '.kggk.', '..kk..'] } } }, 0);
+    assert.deepEqual(graveScenes(aberfan), [true]);
+    assert.deepEqual(seen.words, ['South Wales', '144 people']);
+    const nothing = drawn({ ...aberfan, scenes: [{ ...aberfan.scenes[0], picture: { ...aberfan.scenes[0].picture, things: [{ ...aberfan.scenes[0].picture.things[0], is: 'bus' }, aberfan.scenes[0].picture.things[1]] } }] }, 0);
+    assert.equal(seen.all, nothing.all, 'as a bus is: its words and no more');
+    assert.notEqual(drawnMap.all, nothing.all, 'a map that is drawn is shown');
   });
 
   it('keeps every word that is said', () => {

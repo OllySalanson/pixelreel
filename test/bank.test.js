@@ -1196,6 +1196,12 @@ describe('npm run bank', () => {
 });
 
 describe('the bank in this repository', () => {
+  it('has Crimea on the map of Ukraine, as the United Nations counts it', () => {
+    const { rows } = readPictures().find((picture) => picture.name === 'map-of-ukraine');
+    assert.deepEqual(rows.slice(13, 17).map((row) => /[gG]/.test(row.slice(14, 22))), [true, true, true, true]);
+    assert.ok([12, 13, 14].every((y) => /[gG]/.test(rows[y][16])), 'joined to the rest by its neck of land');
+  });
+
   const names = readNames(), pictures = readPictures();
 
   it('has the whole alphabet as one set: every letter as tall as the next, in the same colours', () => {

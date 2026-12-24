@@ -718,9 +718,9 @@ describe('a reel kept on the device', () => {
     assert.match(css, /\n\.btn\.btn-two \{ display: inline-grid; place-items: center; \}\n\.btn-two > span \{ grid-area: 1 \/ 1; \}\n\.btn-two > span:not\(\.on\) \{ visibility: hidden; \}/);
   });
 
-  it('is the only thing on its page that is called kept: the small print says the reel stays until whoever made it deletes it', () => {
+  it('is the only thing on its page that is called kept: the small print says only who can watch', () => {
     const page = sitePage('reel', ORIGIN, { values: { reelid: ID, reeltitle: 'Tea' } });
-    assert.match(page, /<p class="watch-kept" id="watch-kept" hidden><span class="whole">Only people with this link can watch\.<\/span> <span class="whole">It stays until whoever made it deletes it\.<\/span><\/p>/);
+    assert.match(page, /<p class="watch-kept" id="watch-kept" hidden>Only people with this link can watch\.<\/p>/);
     assert.doesNotMatch(page, /It is kept until|It is deleted on/, 'or the same word would mean a copy on the phone and the reel at the service');
   });
 
