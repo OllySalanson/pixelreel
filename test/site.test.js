@@ -1868,6 +1868,9 @@ describe('passing a reel on', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8'), row = '\\.watch-foot > \\.row:has\\(> \\.foot-says\\)';
     // round U5, Dev and Maureen at 1280 x 800: on a row of its own, Saved in Your reels was under the foot of the screen
     assert.match(css, /\n\.watch-foot > \.row > \.foot-says \{ flex: 1 1 18rem; min-width: 0; \}/, 'its width its own, never its words\'');
+    // Kit's tablet, held upright: at 600 and 680 wide it took two thirds of the row from Save and Put it on my website, and had nothing in it
+    assert.match(css.slice(css.indexOf('.foot-says { flex: 1 1 18rem;')), /\n@container \(width < 40rem\) \{ \.watch-foot > \.row > \.foot-says \{ flex-basis: 100%; \} \}/, 'and after it, or it would not win');
+    assert.match(css, /\n\.watch-in\[data-away\] > \.watch-foot > \.row > \.foot-says \{ display: none; \}/);
     // Save comes before Put it on my website, for everybody the second button though few have a website (23 Dec 2026), and the
     // room after both: between two buttons it was an empty band on a phone
     const page = readFileSync(root('site/pages/reel.html'), 'utf8'), at = ['data-send-it', 'id="watch-keep"', 'data-website=', 'class="foot-says"'].map((one) => page.indexOf(one));

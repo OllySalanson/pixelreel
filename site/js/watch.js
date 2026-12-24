@@ -1091,7 +1091,8 @@ export function startWatching() {
     // a big gold Send it under the reel was the one thing on a phone's screen asking for a press, while there was nothing to
     // do but wait (flow round 1216d, Tia). Its link is good as soon as it is written, so it comes as the reel can be played
     const soon = ['queued', 'writing'].includes(play.state) || (play.state === 'recording' && !started && !play.playable);
-    for (const send of sends) send.hidden = soon;
+    // but Put it on my website comes with Save, once every line is read: until then it stood by itself at the right of the room Save keeps (24 Dec 2026)
+    for (const send of sends) send.hidden = soon || (play.state === 'recording' && 'website' in send.dataset);
     if (started) {
       if (play.state === 'recording' && play.clips) {
         player.takeReel(play.reel, local(play.clips), true, play.guesses);   // the lines read since, and any words or picture put right
