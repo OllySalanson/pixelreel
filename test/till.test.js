@@ -7,7 +7,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, beforeEach, describe, it } from 'node:test';
-import { emailOf, LATE_MS, MailBudget } from '../service/accounts.mjs';
+import { Accounts, emailOf, LATE_MS, MailBudget } from '../service/accounts.mjs';
 import { MemoryDb } from '../service/db.mjs';
 import { Door, doorSettings } from '../service/door.mjs';
 import { RateLimit } from '../service/limits.mjs';
@@ -737,6 +737,51 @@ describe('the till, as a visitor pays at it', () => {
     await stripe.pay(sessionOf(again.go));
     await settled();
     assert.equal(await jo.left(), 3);
+  });
+
+  // two copies of the service run at every release, and a class's teacher may pay while they press (24 Dec 2026)
+  describe('with another copy of the service on the same database', () => {
+    const on = (ms) => new Promise((done) => { setTimeout(done, ms); }), month = { most: 9, period: 'paid' };
+    /** Another copy: its accounts, and its till, which asks Stripe by `fetch`. */
+    const another = (ask = stripe.fetch) => {
+      const accounts = new Accounts({ db, now: () => now });
+      return { accounts, till: new Till({ settings: door.till.settings, db, accounts, baseUrl: BASE, post: door.till.post, stripe: createStripe({ key: 'sk_test_pretend', fetch: ask, wait: async () => {} }), now: () => now }) };
+    };
+
+    it('writes a payment down as it is heard of, once, however many reels are counted meanwhile', async () => {
+      const jo = await person(), free = { most: 100, period: 'month' }, late = async (...given) => { const said = await stripe.fetch(...given); await on(12); return said; }, copies = [another(late), another(late)];
+      const session = sessionOf((await jo.small()).go), tell = stripe.hook;
+      stripe.hook = async () => 200;   // heard of below, by both at once
+      const sub = await stripe.pay(session);
+      await settled();
+      for (const name of ['get', 'put']) { const does = db[name].bind(db); db[name] = async (...given) => { await on(1 + Math.random()); const said = await does(...given); await on(1 + Math.random()); return said; }; }
+      let done = false, counted = 0;
+      const pressing = Array.from({ length: 6 }, async (_, i) => { while (!done) { if (await copies[i % 2].accounts.take(jo.id, free)) counted++; await on(5); } });
+      const heard = await Promise.allSettled(copies.map(({ till }) => till.apply(sub.id)));
+      done = true;
+      await Promise.all(pressing);
+      stripe.hook = tell;
+      assert.deepEqual(heard.map(({ status, reason }) => reason?.message ?? status), ['fulfilled', 'fulfilled']);
+      const { pay, made } = await jo.account();
+      assert.deepEqual([pay.state, pay.plan, pay.count, made.count], ['on', 'small', 0, counted]);
+      await written();
+      assert.deepEqual([sentTo(jo).filter((subject) => /Thank you/.test(subject)).length, stripe.charges.length], [1, 1]);
+    });
+
+    it('never puts an older answer of Stripe\'s over a newer one, and counts the reel made between', async () => {
+      const { jo, sub } = await member(), quick = another();
+      let asks = 0, letGo;
+      const held = new Promise((done) => { letGo = done; }), slow = another(async (...given) => { const said = await stripe.fetch(...given); if (++asks === 2) await held; return said; });
+      const older = slow.till.apply(sub.id);   // it has "on" from Stripe, and is held up on its way back
+      while (asks < 2) await on(1);
+      stripe.subs.get(sub.id).cancel_at_period_end = true;
+      await quick.till.apply(sub.id);
+      assert.equal(await quick.accounts.take(jo.id, month), true);
+      letGo();
+      assert.equal((await older).pay.state, 'ends', 'asked again, as a newer one is there');
+      const { pay } = await jo.account();
+      assert.deepEqual([pay.state, pay.count], ['ends', 1]);
+    });
   });
 
   it('ends at once if its seller gives the money back in Stripe', async () => {
