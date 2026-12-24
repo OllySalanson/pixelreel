@@ -159,15 +159,17 @@ export function plansHtml({ free, till }, { escape }) {
     <div class="till-pay" id="till-pay" hidden>
       <h2 id="till-title" tabindex="-1"></h2>
       <ul class="till-days" id="till-days" role="list"></ul>
-      <div class="till-more">
-        <div id="till-facts"></div>${whoHtml(till) || '\n        <p class="you-small" id="till-seller" data-nosnippet></p>'}
-      </div>
+      <p class="till-any">Stop any time, in one press.</p>
+      <div class="till-more" id="till-facts"></div>
       <label class="mynotes-more till-move" id="till-move" hidden><input type="checkbox" id="till-sure"><span class="mynotes-more-box" aria-hidden="true"></span><span><span id="till-sure-says"></span> <span class="you-small" id="till-sure-card"></span></span></label>
       <p class="account-says" id="till-says" role="status"></p>
       <div class="account-buttons">
         <button class="btn btn-gold" type="button" id="till-go">Pay</button>
         <button class="btn btn-gold" type="button" id="till-change" hidden>Change card</button>
         <button class="btn btn-paper" type="button" id="till-back">Back</button>
+      </div>
+      <div class="till-more">
+        <p id="till-by"></p>${whoHtml(till) || '\n        <p class="you-small" id="till-seller" data-nosnippet></p>'}
       </div>
     </div>`;
 }

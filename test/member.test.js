@@ -227,7 +227,11 @@ describe('the page of plans', () => {
       assert.deepEqual([$('plans-pick').hidden, $('till-pay').hidden, $('till-title').textContent, document.activeElement.id], [true, false, '20 new reels a month', 'till-title']);
       assert.match($('till-days').textContent, /^Today£420 new reels.+£420 more$/, 'what is taken today, and what is taken next');
       const facts = $('till-facts').textContent;
-      for (const said of ['£4 each month for Big', 'Your own name and logo', '14 days', 'Stripe']) assert.ok(facts.includes(said), said);
+      for (const said of ['It is £4 a month until you do', 'Your own name and logo', '14 days']) assert.ok(facts.includes(said), said);
+      assert.match($('till-by').textContent, /next page, with Stripe/);
+      const step = $('till-pay').textContent, order = ['20 more', 'Stop any time, in one press.', 'until you do', '14 days', 'Pay £4 a month', 'Stripe'].map((said) => step.indexOf(said));
+      assert.deepEqual([...order].sort((a, b) => a - b), order, 'how to stop is said straight after what is taken, and all of it but where the card is given before Pay');
+      assert.ok(!order.includes(-1));
       assert.equal($('till-seller').textContent, 'Sold by A Seller. help@example.org');
       assert.equal($('till-go').textContent, 'Pay £4 a month');
       await $('till-back').press();
@@ -288,7 +292,7 @@ describe('the page of plans', () => {
       say({ today: '£3.13', at: 1766, card: '4242' });
       await settle();
       assert.deepEqual([...words(), $('till-sure').disabled, $('till-go').getAttribute('aria-disabled')], ['Yes, move me to Big: £3.13 today, then £4 a month', 'From your card ending 4242', false, 'true']);
-      assert.ok(!$('till-facts').textContent.includes('Stripe'));
+      assert.equal($('till-by').textContent, '', 'their card is not given again');
       assert.match($('till-days').textContent, /^Today£3\.13£4, less what is left of this month's £1/, 'what is taken today, on its own leaf');
       await $('till-go').press();
       assert.deepEqual([$('till-says').textContent, document.activeElement.id, starts()], ['Tick the box first.', 'till-sure', []]);
