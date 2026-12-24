@@ -23,7 +23,7 @@ await Promise.all(Object.entries(PHONES).map(async ([phone, [kind, width, height
   try {
     const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'en-GB', timezoneId: 'Europe/London' });
     await context.route(/google-analytics|googletagmanager/, (route) => route.abort());
-    await context.addInitScript((most) => { localStorage.setItem('pixelreel-count', 'off'); if (most) localStorage.setItem('pixelreel-comfort', JSON.stringify({ size: 3, space: 3 })); }, large);
+    await context.addInitScript((most) => { localStorage.setItem('pixelreel-count', 'off'); if (most) localStorage.setItem('pixelreel-comfort', JSON.stringify({ size: '3', space: '3' })); }, large);
     const page = await context.newPage(); page.on('pageerror', (fault) => say(`FAULT ${fault.name} ${fault.message.slice(0, 160)}`));
     for (const path of ['/', '/plans']) {
       const at = path === '/' ? 'home' : 'plans'; await page.goto(`${base}${path}`, { waitUntil: 'load' }); await wait(2200);
