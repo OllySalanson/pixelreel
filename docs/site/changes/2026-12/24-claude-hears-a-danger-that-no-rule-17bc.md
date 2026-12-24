@@ -7,13 +7,13 @@
 - **Where the rules have heard somebody's own trouble, those lines stay**: they are about that, and say 999 too.
 - A child who is only ill is no longer taken for a child being hurt by somebody.
 
-| What the picture shows: before, then now |
+| On a phone in the UK before, then now, and now in America |
 | --- |
-| ![The page of a reel being made, on a phone, for "theres an arm waving out by the buoy": before, nothing over it; now "Call 999 now" stands over it in a red frame](../../log/2026-12-24-claude-hears-a-danger-that-no-rule-17bc.jpg) |
+| ![The page of a reel being made, on a phone, for "theres an arm waving out by the buoy": before, nothing over it; now "Call 999 now" stands over it in a red frame, and in America "Call 911 now"](../../log/2026-12-24-claude-hears-a-danger-that-no-rule-17bc.jpg) |
 
 ## Walked
 
 - **Step**: 3. Make
 - **Who and where**: somebody watching the sea who is not sure, at 320, 390 and 1280 wide in the UK, and at 390 in America
 - **Before**: a reel being made, with nothing over it
-- **After**: AFTER
+- **After**: "Call 999 now" over it 1.3 seconds after its page opens, at every width, and "Call 911 now" in America; the reel is on no list
