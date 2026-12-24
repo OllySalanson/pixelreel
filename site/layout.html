@@ -101,7 +101,15 @@
       <h2 id="comfort-title"><span>Easier reading</span></h2>
       <button class="btn btn-paper btn-small" value="close">Done</button>
     </div>
-    <p class="comfort-lead">Change how this site looks and sounds, to suit you. It is remembered on this device only.</p>
+    <!-- the same line in two looks, and a press on the easier (easier.js) -->
+    <div class="easier" data-easier hidden>
+      <p class="easier-ask" aria-live="polite">Which is easier to read?</p>
+      <button class="easier-one" type="button"></button>
+      <button class="easier-one" type="button"></button>
+      <button class="easier-same" type="button">They are the same to me</button>
+      <button class="easier-same easier-again" type="button" hidden>Start again</button>
+    </div>
+    <p class="comfort-lead">Or change one thing.</p>
 
     <fieldset class="pick">
       <legend>Letters</legend>

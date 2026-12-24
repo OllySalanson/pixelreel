@@ -5,6 +5,7 @@
 // <html> that site.css answers to (or the players, for Peter's pace and his words: see
 // pace.js and player.js; or ruler.js). Choices are kept on this device only (boot.js puts them back before the page
 // is drawn, and gives a phone set to dark Dark paper while no paper is chosen), and nothing is ever sent anywhere.
+import { startEasier } from './easier.js';
 import { hears } from './onepress.js';
 
 const DEFAULTS = { font: 'lexend', size: '1', space: '1', paper: 'cream', motion: 'on', pace: 'usual', words: 'few', ruler: 'off', aloud: 'off' };
@@ -89,6 +90,7 @@ export function startComfort() {
     keep(name);
     document.fonts?.ready.then(hold);
   });
+  startEasier(dialog.querySelector('[data-easier]'), (key, value) => { choose(key, value); keep(key); tick(); });
   dialog.querySelector('[data-comfort-reset]').addEventListener('click', () => {
     for (const key of [...KEYS, 'paperFrom']) delete root().dataset[key];
     keep();   // and with nothing kept, a phone set to dark has Dark paper again (boot.js)
