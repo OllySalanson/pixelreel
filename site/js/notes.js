@@ -1132,8 +1132,9 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
         if (says.textContent !== now) says.textContent = now;
       };
       const send = (init) => (clip ? sendWatched('/try', { ...init, signal: stop.signal, onSent: sent }) : fetch('/try', init));
+      const body = JSON.stringify(asked);
       // a thing to try is kept ready, and needs no robot check: if it is not, the service asks for one, and it is fetched then
-      const { res, answer } = await throughDoor((headers) => send({ method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...headers }, body: JSON.stringify(asked) }), { check, kept: Boolean(picked()) });
+      const { res, answer } = await throughDoor((headers) => send({ method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...headers }, body }), { check, kept: Boolean(picked()), asked: body });
       if (!res.ok || !answer.watch) throw Object.assign(new Error(refusalSays(answer, 'That did not work. Try again in a minute.')), { full: answer.full === true, hour: answer.hour === true, paused: answer.paused === true, busy: answer.busy === true, robot: answer.robot === true, signUp: answer.signup === true, account: answer.account === true, ready: answer.ready });
       keepLast(answer);
       rememberMine(mineStorage(), answer);

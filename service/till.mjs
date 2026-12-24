@@ -221,7 +221,7 @@ export class Till {
       plans: plans.map(offer), seller: this.settings.seller,
       // nothing for sale where they are: said, never left out without a word
       ...(!plans.length && !this.#paying(account) && this.settings.plans.some((plan) => plan.sale) ? { sold: Object.keys(this.settings.places).map((country) => placeName(country)) } : {}),
-      ...(paid || this.#paying(account) ? { pay: { name: pay.name, price: priceSays(pay.amount, pay.currency), ...(pay.taken ? { taken: priceSays(pay.taken, pay.currency) } : {}), state: pay.state, until: pay.until, reels: this.reelsOf(account), left: paid ? this.#left(account) : 0, ...this.#refund(pay), ...(this.ownOf(account) ? { own: true } : {}) } } : {})
+      ...(paid || this.#paying(account) ? { pay: { name: pay.name, price: priceSays(pay.amount, pay.currency), amount: pay.amount, currency: pay.currency, ...(pay.taken ? { taken: priceSays(pay.taken, pay.currency) } : {}), state: pay.state, until: pay.until, reels: this.reelsOf(account), left: paid ? this.#left(account) : 0, ...this.#refund(pay), ...(this.ownOf(account) ? { own: true } : {}) } } : {})
     };
   }
 
@@ -322,7 +322,7 @@ export class Till {
     const before = was?.sub === pay.sub ? was : null, price = priceSays(pay.amount, pay.currency), invoice = sub.latest_invoice;
     const tell = (which, given) => { this.post?.money(account, which, given); };
     if (pay.state === 'on' && invoice?.status === 'paid' && invoice.amount_paid > 0 && (pay.from !== before?.from || pay.plan !== before.plan)) {
-      tell('paid', { plan: pay.name, taken: priceSays(invoice.amount_paid, pay.currency), price, count: pay.reels, next: pay.until, first: !before });
+      tell('paid', { plan: pay.name, taken: priceSays(invoice.amount_paid, pay.currency), amount: invoice.amount_paid, currency: pay.currency, price, count: pay.reels, next: pay.until, first: !before });
     } else if (pay.state === 'late' && before?.state === 'on') tell('failed', { plan: pay.name, price, left: this.#left(account), count: pay.reels });
     else if (pay.state === 'over' && before?.state === 'late' && sub.cancellation_details?.reason !== 'cancellation_requested') tell('ended', { plan: pay.name, price });
     else if (before?.state !== pay.state && ['on', 'late'].includes(before?.state)) tell('stopped', { until: pay.until > this.now() ? pay.until : null, ...(pay.state === 'ends' ? this.#refund(pay) : {}) });

@@ -1727,6 +1727,17 @@ time and a button under them, Make my reel (Make my next reel beside a reel).
   (`pixelreel-notes:<id>`, and `pixelreel-notes:make` on the home page) as it is written,
   so a page left and come back to still has it, until Make it sends it. Nothing in it is
   sent before then.
+- **One press, one reel, however bad the line.** The page makes up a word for each press of Make it (24 random bytes,
+  `pressOf` in `site/js/door.js`) and sends it as `x-reel-press`. It keeps that word, beside a print of what was asked and
+  never the words themselves (`pixelreel-presses`, for every tab of the browser), until a reel has come back, for six hours at
+  most: the same thing asked again meanwhile is the same press, and anything changed in it is another. The service takes the
+  reel's id, and the key to delete it with, from that word (`Reels.pressed`), so it has nothing more to keep, and the copy a
+  release brings knows the press too. If that reel is begun already it is given, before the robot check and with nothing
+  counted (`letIn` in `service/server.mjs`), and a device without an account is given again the cookie that lists it
+  (`Door.again`); one that failed is made anew. The same word sent twice at once waits its turn (`inTurn`). Before (24
+  Dec 2026), a phone that lost its signal just after Make it was told to try again, and the second press made a second reel: the
+  first was counted and never shown. Make a simpler one, Make a shorter one and the questions at a reel's end do the same. The
+  browser button sends no such word, so its presses are each a reel, as before.
 - **How much drawing.** Nobody chooses, and nothing is drawn while a visitor waits
   (docs/bank.md, "When the bank has no picture"). Drawing: Low, Medium
   or High under the box beside a reel was taken away on 16 Dec 2026. An `effort` still sent
@@ -2646,6 +2657,56 @@ handed out in their place by `tillFile`), as the privacy page does. Stripe is as
 take: the tests use it, and so does `PIXELREEL_FLOW_DOOR=1 PIXELREEL_FLOW_TILL=1 PIXELREEL_STOP=5 node scripts/flow-stand.mjs`,
 to walk it in a browser at no cost. [Opening the till](deploy.md#opening-the-till) is what to do by hand.
 
+## The owner's page
+
+Whoever owns the site has a page of their own, `/owner` (`service/owner.mjs`, `service/owner-page.mjs`, `site/js/owner.js`;
+`test/owner.test.js`): their numbers, and under them their alerts, which tell them there and then what happens. It is off unless `PIXELREEL_OWNER` is the address of
+their account, behind the front door. Only that account, signed in, opens it: everybody else is given the page any address
+that leads nowhere gives, it is in no list of pages, and Your account has a way to it for them alone.
+
+**What they are told of**: a new account, a reel made, a payment, somebody who stopped paying or a card refused, a new note, and
+something that needs them (the day's money nearly spent, a plan to put right by hand). Each is told each time, once a day at seven in the evening,
+or never, by email too where they tick it, and nothing is sent in their quiet hours: that waits, and comes as one alert after them. It
+begins with each time for all of them, email for the last alone, and quiet from ten at night to eight.
+
+- **It never becomes a pest.** Past a few of a kind in an hour (`few` in `KINDS`: five reels, twenty accounts), the rest are one
+  alert an hour later ("12 reels in the last hour"), and the hours after go on so until it slows.
+- **An alert says what happened and the number it makes**, and of a reel its topic (`TOPICS`, `service/daybook.mjs`): never a name, an address,
+  a title or anything anybody typed.
+- **Their own is left out** (`isOurs`): reels they make signed in, the check a release makes, the reels the service makes for itself.
+  One made while signed out counts as a visitor's, as nothing says whose it is.
+- **They come from the site itself** (`service/push.mjs`): web push, which each browser's maker carries for nothing (Google's for
+  Chrome on Android and a computer, Apple's for an iPhone, Mozilla's for Firefox), with no account anywhere. Each is sealed so that only that device can read it, and
+  signed with keys the service makes once and keeps in the front door's database, with the devices (ten at most). The service worker (`site/js/sw.js`) shows it, with
+  no page open. **An iPhone shows them only once Pixel Reel is on its home screen**, and opened from there: the page says so first.
+- **A device that has gone** is forgotten, and where it was the last, one email says that the alerts have stopped.
+- **Once a day, by email** has the day book's summary in it, in place of the one of its own that goes in the evening
+  ([library.md](library.md#every-day-the-day-book)): never two.
+- **Where the service sleeps** ([deploy.md](deploy.md#paid-for-only-while-it-works)), what is told as it happens is work it stays awake for. What waits (for quiet hours to
+  end, for the evening, for the hour to be up) goes on time while anybody is on the site, and with the first visit after it otherwise.
+
+**Their numbers** (`service/numbers.mjs`, `site/js/numbers.js`; `test/numbers.test.js`), for today, 7 days or 30: people who came, reels
+made, new accounts, how many pay now, money in, what the reels cost and what is left; how far people got (came, pressed Make it,
+watched their reel, made an account, paid), with the step most stop at marked; and what new people came from, what reels were about, and what went wrong.
+
+- **Each comes from the one place that has it already**: reels, topics and places from the day book, accounts and who pays from
+  the accounts, what reels cost from the day's money (`days/<day>`; the server, and what Stripe keeps, are not in it). Only what
+  nothing else had is counted for this: people, payments and what failed, in the front door's database (`numbers/<day>`), from the
+  day the page is switched on. Days are UTC's, as the day's money and the day book are.
+- **Somebody is counted once**, in any number of days. Their device keeps the last day it did each thing, and tells the service only how many days ago that was
+  (`site/js/came.js`, `POST /came`): in a run of days they are counted on the first day whose gap reaches back past the start of it. Nothing says who anybody is, and nothing is kept of them but the counts.
+- **A robot is not somebody.** A page opened is counted apart from somebody who moved, scrolled, pressed or typed on it, or stayed ten
+  seconds with it in front of them; the difference is said in small words. Of 162 "people" Google Analytics had in 28 days, 124 stayed 3 seconds (24 Dec 2026).
+- **Left out**: the owner's own account and reels, and every device they have signed in on (`OURS`, `site/js/count.js`), the
+  site's own reels and checks, anybody who switched counting off or whose browser asks not to be tracked, and, as they come, people where the law wants them asked first (`ASK_FIRST`).
+  What reels cost has every reel in it, as the money does.
+- **It has a brake**: a connection may tell of 60 things in an hour, and everybody of 20,000 in a day (`TOLD_HOUR`, `TOLD_DAY`). Past that nothing is counted.
+- Google Analytics' own figures are not on it: reading them needs a key of its own, and its people are not only people.
+  How many found the site on Google Search has its place in the list of what new people came from, once Search Console can be asked.
+
+To see it: `PIXELREEL_FLOW_DOOR=1 PIXELREEL_FLOW_TILL=1 PIXELREEL_FLOW_OWNER=<an address> node scripts/flow-stand.mjs`, signing in with that
+address. [Switching it on](deploy.md#the-owners-page) is one setting.
+
 ## Email to hello@
 
 What people write to `hello@pixelreel.pro` is passed on to the inbox of whoever looks after the site (`service/hello.mjs`;
@@ -2887,6 +2948,9 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
 | `make_button` | A press on a link to the box (`/#make`, or the old `/make`) | `where` |
 | `make_step` | The make funnel: `note_added` (`how`: typed, said, link, or tried: one of the things to try under the empty box on the home page), `mic_on`, `file_added`, `make_pressed` (`how`: button, enter, tried (a thing to try whose reel is ready, played by the one press), shared, simpler, shorter; `notes`, how many things were sent: a link and words are two; `file`; `more`, true when it asked more about the reel just watched from the home page), `reel_begun`, `make_failed` (`why`: full, when the day's reels were all made; hour, when the visitor's hour was used up; busy, when too much was waiting to be recorded, or reels under way held the rest of the day's money; paused, when the Claude API had turned the service away; robot, when the robot check could not be passed, or the network blocks it), `make_stopped` (Stop pressed while the reel was written), `instead_pressed` (Watch this one instead pressed on the page of a reel that could not be made: the nearest kept ready), `next_pressed` (a question tapped at the end of a reel somebody was sent: `how`, same, on the subject of that reel, or other) | `step`, `from` (`make`, `notes` in the box beside a reel for whoever made it, `own` in the box beside a reel for whoever was sent it, or `again`) |
 
+- **Two of Google's own events** say that somebody made an account (`sign_up`, nothing with it) and that a plan was paid for (`purchase`,
+  its name and price, on the way back from Stripe): `countJoined` and `countPaid`, never who, nor an id. Whoever owns the site is not counted (`OURS`).
+- **The site's own count of people**, for its owner's page, is [apart from Google's](#the-owners-page), and Count my visits switches off both.
 - **Topics.** Whoever writes a reel (the website's writer, and Claude through `make_reel`)
   names what it is about as one of `TOPICS` in `service/daybook.mjs` ("bills", "health",
   "cooking", "tech help" and so on). It is kept apart from the reel, in its status (with the
@@ -3152,9 +3216,12 @@ whether the scene shows it, and if not, which picture does. It then drops in as 
   what a line only hints at.
 - A word with more than one meaning is brought on as the one the reel means (`bank/senses.jsonl`): the "tiny
   needle" of a jab is a syringe, not a sewing needle with red thread.
-- Nothing there is moved, and it goes where nobody stands or walks to, with room on both sides
-  (`standsClear`). Where there is none, or the scene has all the things or moves it may have, it is left
-  out. What belongs in the sky goes up in it.
+- Nothing moves as it comes. It goes where nobody stands or walks to, with room on both sides
+  (`standsClear`), and so that all of them together are in the middle of the stage: the others stand a spot
+  or two over from the start of the scene, with its place left free (`waysToBring`). Not where one of them is
+  in the same spot in the scene before or after, or they would jump at the change. Where there is no room, or
+  the scene has all the things or moves it may have, it is left out. What belongs in the sky goes up in it.
+- What fits in a hand is drawn small beside a person: a plaster was wider than the nurse who put it on.
 - It has a label where the others in the scene have one.
 
 Tried on those ten and on 23 reels made for a test, 207 scenes, twice over: seven things one time and

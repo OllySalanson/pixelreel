@@ -19,6 +19,7 @@ import { PLAINLY } from './openrouter.mjs';
 import { byAccent } from './reels.mjs';
 import { frontSideHtml, frontTitleHtml, justJoinedHtml, justPaidHtml } from './front.mjs';
 import { plansHtml, youHtml } from './member.mjs';
+import { numbersHtml, ownerHtml, rangeHtml } from './owner-page.mjs';
 import { WHO_AT, WHO_SAYS } from '../site/js/till.js';
 import { askHtml, companiesHtml, joiningHtml } from './joining.mjs';
 import { readShelf } from './shelf.mjs';
@@ -28,7 +29,7 @@ import { codeVersion, ofVersion } from './static.mjs';
 export const SITE_PAGES = { '/': 'home', '/how': 'how', '/yours': 'yours', '/claude': 'claude', '/app': 'app', '/press': 'press', '/privacy': 'privacy', '/terms': 'terms', '/credits': 'credits', '/bank': 'bank', '/offline': 'offline' };
 
 /** Pages that are no use to a search engine: the one shown when there is no internet (see site/js/sw.js), and those about somebody's own account. */
-const UNLISTED_PAGES = new Set(['/offline', '/you', '/stop', '/account/delete']);
+const UNLISTED_PAGES = new Set(['/offline', '/you', '/stop', '/account/delete', '/owner']);
 
 /** The pages that say there is nothing at an address, whatever the address: sent with a 404, and never to be listed. */
 const NOTHING_THERE = new Set(['not-found', 'reel-gone']);
@@ -759,13 +760,25 @@ const barTill = (door, path) => (door?.till
 export function quietOf(counting, door) {
   const quiet = QUIET[counting ? 'on' : 'off'];
   if (!door) return quiet;
-  if (counting) return { ...quiet, website: quiet.website.replace('- Apart from Google Analytics, it loads nothing', "- Apart from Google Analytics and Cloudflare's robot check, it loads nothing") };
+  if (counting) {
+    const website = quiet.website.replace('- Apart from Google Analytics, it loads nothing', "- Apart from Google Analytics and Cloudflare's robot check, it loads nothing");
+    return { ...quiet, website: website.replace('- Google is never sent', `${joinedSaid(door)}${door.counts ? OWN_COUNT : ''}- Google is never sent`) };
+  }
   return {
     quiet: '<p class="foot-small">No trackers. No adverts.</p>',
     quietly: () => `<li>${art('icon', 'computer', 3)}<div class="words"><h3>A quiet website</h3><p>No trackers. No adverts.</p></div></li>`,
-    website: "- It uses no trackers and no adverts. Apart from Cloudflare's robot check, it loads nothing from\n  anywhere else."
+    website: `- It uses no trackers and no adverts. Apart from Cloudflare's robot check, it loads nothing from\n  anywhere else.${door.counts ? `\n${OWN_COUNT.trimEnd()} To stop it, choose Off under Count my\n  visits, in Easier reading.` : ''}`
   };
 }
+
+/** What the privacy page says is counted of accounts and paying (countJoined and countPaid, site/js/count.js). */
+const joinedSaid = ({ till }) => `- It counts that an account was made${till ? ', or a plan paid for, with its name and price' : ''}. Never whose.\n`;
+
+/** And of the site's own count (site/js/came.js, service/numbers.mjs). */
+const OWN_COUNT = `- It keeps a count of its own too: how many people came, pressed Make it and watched their reel, and
+  which website they came from, such as Google. Your device keeps the last day it did each. Nothing
+  says who you are. In Europe outside the UK, your device keeps nothing for this, and you are not counted.
+`;
 
 /**
  * What the privacy page says that the front door changes (site/pages/privacy.md): off, exactly what it said before it,
@@ -1075,7 +1088,7 @@ export function appManifest({ files = false } = {}) {
   return {
     name: 'Pixel Reel',
     short_name: 'Pixel Reel',
-    description: "Short cartoons with a warm voice, each explaining one thing. Watch it. Don't read it.",
+    description: 'Short cartoons with a warm voice, each explaining one thing. Ask anything. Watch the answer.',
     id: '/',
     start_url: '/',
     scope: '/',
@@ -1115,7 +1128,7 @@ const picture = (name) => spriteSvg(ICONS[name], { scale: 2 });
 const iconSvg = (name, scale) => spriteSvg(ICONS[name], { scale });
 
 /** The big words at the top of the home page, but for somebody signed in (frontTitleHtml, front.mjs). */
-const HERO_TITLE = "Watch it. <span>Don't read it.</span>";
+const HERO_TITLE = 'Ask anything. <span>Watch the answer.</span>';
 
 /** The examples somebody who has made all their new reels is offered on the home page, to watch until more come (frontSideHtml). */
 const WATCH_WHILE = ['pension-letter', 'volcano', 'gas-meter', 'blue-sky'];
@@ -1229,7 +1242,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   const doorOn = door && values.here === 'on' ? door : null;
   const { quietly, ...quiet } = quietOf(counting, doorOn);
   const pages = pagesAt(doorOn);
-  path ??= Object.keys(pages).find((p) => pages[p] === name) ?? '/';
+  path ??= name === 'owner' ? '/owner' : Object.keys(pages).find((p) => pages[p] === name) ?? '/';   // the owner's page is in no list of them (owner.mjs)
   const markdown = !existsSync(siteFile(`pages/${name}.html`));
   const { facts, body } = pageFacts(readFileSync(siteFile(`pages/${name}.${markdown ? 'md' : 'html'}`), 'utf8'));
   // the connector's address is long and has no spaces: <wbr> lets a narrow screen break it before "/mcp", not mid-word
@@ -1242,6 +1255,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   // (ownnow is its words under Play again as the theatre's reel ends: 11 Dec 2026)
   Object.assign(links, links.here === 'on' ? { ownhref: '/#make', owndo: 'Make a pixel reel', ownnow: 'Make your own now' } : { ownhref: '/claude', owndo: 'Add Pixel Reel to Claude', ownnow: 'Add Pixel Reel to Claude' });
   Object.assign(links, reelFoot(links));
+  if (name === 'owner') Object.assign(links, { ownerrange: rangeHtml(), ownernumbers: numbersHtml(), ownerall: ownerHtml() });
   // what the pages say of accounts and signing up, as the front door is (doorWords), as the privacy page's own words are
   const said = doorWords(doorOn), costs = tillWords(doorOn?.till ?? null);
   Object.assign(links, said, costs);
@@ -1276,14 +1290,15 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
     code,   // the version of its scripts and styles, which each is asked for by (static.mjs); boot.js knows a page without one for an old one
     foottill: footTill(doorOn, path),
     ...barTill(doorOn, path),
-    count: counting ? ` data-count="${escapeHtml(counting)}"` : '',   // count.js counts the page's visits with Google Analytics
+    count: (counting ? ` data-count="${escapeHtml(counting)}"` : '') + (doorOn?.counts && name !== 'owner' ? ' data-came' : ''),   // count.js counts the page's visits with Google Analytics, and came.js people, for the owner's numbers
     // a reel's page opened while its reel is made, which needs more room on a short screen than one made (boot.js)
     opened: ['queued', 'writing', 'recording'].includes(links.reelstate) ? ' data-opened="making"' : namedLong(links.reeltitle),
+    countedwith: counting ? (doorOn?.counts ? ', itself and with Google Analytics' : ' with Google Analytics') : '',
     ahead: ahead.join('\n'),
     title: escapeHtml(title),
     description: escapeHtml(description ?? (facts.description && fill(facts.description, costs)) ?? `Pixel Reel turns anything wordy into a short cartoon, read to you in a warm voice. ${costs.freehome} anyone who would rather watch than read.`),
     image: escapeHtml(image ?? `${baseUrl}/site/art/${facts.image ?? 'share.png'}`),
-    imagealt: escapeHtml(imagealt ?? facts.imagealt ?? "Pixel Reel. Watch it. Don't read it. A pixel-art film reel with a smiling face stands under a night sky."),
+    imagealt: escapeHtml(imagealt ?? facts.imagealt ?? 'Pixel Reel. Ask anything. Watch the answer. A pixel-art film reel with a smiling face stands under a night sky.'),
     ogtype: video ? 'video.other' : 'website',
     ogvideo: ogVideo(video),
     page: escapeHtml(name),

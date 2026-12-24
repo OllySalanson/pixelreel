@@ -284,11 +284,13 @@ html[data-paper="night"] .hero { background: linear-gradient(var(--night) 75%, #
   padding-block: clamp(1.5rem, 3vw, 3rem) calc(14rem + var(--u) * 4); }   /* the hills, and Reelie on the nearest, under the box's shadow */
 h1 { font-size: clamp(2.6rem, 4.2vw + 1rem, 4.75rem); line-height: 1.06; letter-spacing: -0.025em; max-width: min(14em, 100%); }
 .hero h1 { font-size: clamp(2.6rem, 3.6vw + 1rem, 4.75rem); line-height: 1.04; letter-spacing: -0.03em; color: inherit; max-width: none; }
-/* Don't read it. is gold: on the morning, marked in gold with the ink's words, its words on the column and the gold out
+/* Watch the answer. is gold: on the morning, marked in gold with the ink's words, its words on the column and the gold out
    past it, as a button's face is; at night, the words themselves */
 .hero h1 span { display: block; width: fit-content; max-width: calc(100% + var(--u) * 2); margin: calc(var(--u) * 2) 0 var(--u) calc(var(--u) * -2); padding: 0 calc(var(--u) * 2) var(--u);
   color: var(--ink); background: var(--gold); box-shadow: 0 var(--u) 0 0 var(--gold-lip); }
 html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0; padding: 0; color: var(--gold); background: none; box-shadow: none; }
+/* OpenDyslexic's letters are half as wide again: a size smaller, so that answer. is not left on a line of its own beside the example */
+@media (min-width: 40.0625rem) and (min-height: 31.3125rem) { html[data-font="opendyslexic"] .hero h1 { font-size: min(max(2.6rem, 3.6vw + 1rem), 3.4rem, 6.6vw); } }
 .hero-lead { margin-top: 1rem; font-size: clamp(1.25rem, 0.5vw + 1.1rem, 1.5rem); line-height: 1.45; max-width: 24em; color: inherit; }
 .hero .mynotes { margin: calc(var(--u) * 2) calc(var(--u) * 4) calc(var(--u) * 4) calc(var(--u) * 2);
   box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 4) 0 0 var(--cast); }
@@ -348,7 +350,7 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
    had gone: fresh eyes 10, 23 Dec 2026), or, where none was made here, some to watch. boot.js says
    which before the page is drawn (data-account, data-newest and data-left on <html>). What Pixel Reel is, its promises and the
    example are for somebody new to it */
-#hero-title > :is(.for-out, .for-in, .for-used, .for-paid) { width: auto; max-width: none; margin: 0; padding: 0; color: inherit; background: none; box-shadow: none; }   /* only Don't read it. has the gold mark */
+#hero-title > :is(.for-out, .for-in, .for-used, .for-paid) { width: auto; max-width: none; margin: 0; padding: 0; color: inherit; background: none; box-shadow: none; }   /* only Watch the answer. has the gold mark */
 :root:not([data-account="in"]) .for-in, #hero-title > :is(.for-used, .for-paid), .just-paid, .next-reel, .starters, .used-now, .watch-joined { display: none; }
 :root[data-account="in"] :is(.for-out, #make > .hero-peek, #make > .make-newest, #make .hero-lead, #make .promises, #make .mynotes-title, #make .mynotes-head) { display: none; }
 :root[data-account="in"][data-left="none"] :is(#hero-title > .for-in, #make > .mynotes, #make > .front-start) { display: none; }
@@ -2288,7 +2290,7 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .section { padding-block: 1.25rem; }
   .night, .sky { background: #fff; color: #000; }
   .night h1, .night h1 span, .night h2, .night h3, .night p, .night .lead, .sky h1, .sky h1 span, .sky p { color: #000; }
-  .hero h1 span { margin-inline-start: 0; padding-inline: 0; background: none; box-shadow: none; }   /* the morning's gold mark round Don't read it. */
+  .hero h1 span { margin-inline-start: 0; padding-inline: 0; background: none; box-shadow: none; }   /* the morning's gold mark round Watch the answer. */
   /* the top of the home page: no screen's height to fill, no night sky under it and no reel beside
      it, so no room kept for any of them, and it lines up with the sections under it */
   .hero-in { width: min(100% - 2 * var(--gutter), var(--page)); padding-block: 1.25rem; }
@@ -2353,7 +2355,7 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   /* the top of the home page: the big words on one line, and the line under them smaller, so the box and Make it are on
      the first screen under the bar, clear of its foot at 740 x 360 (Make it was 50 pixels under it at 844 x 390) */
   .hero-in { padding-top: 0.5rem; row-gap: 0.625rem; }
-  .hero h1 { font-size: 2.25rem; }
+  .hero .hero-in h1 { font-size: clamp(1.75rem, 5.5vw, 2.25rem); }   /* over a narrow one's size, further down */
   .hero h1 span { display: inline; }
   .hero-lead { margin-top: 0.25rem; font-size: 1.125rem; }
   /* a reel's own page: its whole picture, and Play, on the first screen under the bar (4.5rem, then 1.25rem and the frame's
@@ -2465,6 +2467,8 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   /* the way to Claude in the box's place, a row wide, ends where a frame would (.watch-foot): the frame stands further in
      at its right, for its shadow (round 86, Sam) */
   .make-elsewhere .btn { width: calc(100% - var(--u) * 3); }
+  /* the big words as wide as the screen, on a line each: at a computer's size answer. fell onto a third line, and pushed the box down */
+  .hero h1 { font-size: min(2.6rem, 9vw); }
   /* and the box at the top of the home page keeps a phone's room for its shadow, as the reel under it does */
   .hero .mynotes { margin: calc(var(--u) * 2) calc(var(--u) * 3) calc(var(--u) * 3) calc(var(--u) * 2);
     box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 3) calc(var(--u) * 3) 0 0 rgba(3, 6, 12, 0.55); }
@@ -2512,7 +2516,6 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .ask { padding-inline: 0.75rem; }
   .ask-words { font-size: 1.125rem; }
   h1 { font-size: 2.25rem; }   /* so "Credits" fits the page at the biggest, widest letters */
-  .hero h1 { font-size: 2.5rem; }   /* and "Watch" the top of the home page */
   .comfort-in, .send-in { --pad: 1.125rem; }
   .doc h2 { font-size: 1.5rem; }   /* so "Questions" fits the privacy page at the biggest, widest letters */
   .brief h2, .press-h { font-size: 1.5rem; }   /* and "paragraph" the press kit */

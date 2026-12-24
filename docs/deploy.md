@@ -583,6 +583,19 @@ nowhere to stop it. Cancel every subscription in Stripe first.
 
 **To give somebody their money back**: in Stripe, refund the payment and cancel the subscription at once. Their plan ends with it.
 
+### The owner's page
+
+`/owner` shows whoever owns the site their numbers, and tells them what happens on it ([service.md](service.md#the-owners-page)). It needs the front door on, and the
+address they sign in with, which is kept in the service's settings alone, never in this repository:
+
+```sh
+gcloud run services update pixelreel --region europe-west1 --project pixelreel-515501 --update-env-vars PIXELREEL_OWNER=<address>
+```
+
+The log says at the start `the owner has a page of their own, and is told what happens`. Then, on each phone or computer that is to have
+alerts: sign in, open Your account, press Your numbers, then Turn on alerts under them, Allow, and Try it. On an iPhone, put Pixel Reel on the home
+screen first and do it from there. To stop it all, `--remove-env-vars PIXELREEL_OWNER`.
+
 ### Another writer: Muse Ember, through OpenRouter
 
 To have Muse Ember write what it may (see [service.md](service.md#another-writer-muse-ember)),

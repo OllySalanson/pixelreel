@@ -66,6 +66,7 @@ import { reelMakers } from './makers.mjs';
 import { HANDOVER_MS, NARRATORS, recordWith, Reels, SPEECHIFY_NARRATORS, videosAtOnce, videoWith } from './reels.mjs';
 import { createService } from './server.mjs';
 import { Money, moneySaid } from './money.mjs';
+import { Owner } from './owner.mjs';
 import { measurementOf } from './site.mjs';
 import { DiskStore, S3Store } from './store.mjs';
 import { Till, tillSettings } from './till.mjs';
@@ -135,8 +136,20 @@ const money = doorSet && (doorSet.stop !== null || doorSet.pot !== null)
   ? new Money({ stop: doorSet.stop, pot: doorSet.pot, db: doorDb, log, tell: (subject, words) => tellOwner(subject, words) })
   : null;
 const spend = money ? (cents, about) => money.spend(cents, about) : () => {};
+// The page of whoever owns the site, and what it tells them on their phone (owner.mjs, docs/service.md "The owner's page"): off unless
+// PIXELREEL_OWNER is the address of their account
+let owner = null;
+if (process.env.PIXELREEL_OWNER && doorSet) {
+  try {
+    owner = new Owner({ email: process.env.PIXELREEL_OWNER, db: doorDb, store, baseUrl, during, tally, log });
+    tellOwner = (subject, words) => owner.trouble(subject, words);
+    log('the owner has a page of their own, and is told what happens');
+  } catch {
+    log('the owner has no page: PIXELREEL_OWNER is not an email address');
+  }
+} else if (process.env.PIXELREEL_OWNER) log('the owner has no page: the front door is off (PIXELREEL_DOOR)');
 const { pictures, critic, bank, swapper, matcher, picker, drawer, writer, refresh, facts, lines, searchesPerDay } = await reelMakers(process.env, { store, log, spend, tally });
-const reels = new Reels({ store, during, log, languages, narrators, usual, pictures, critic, facts, lines, bank, swapper, matcher, picker, drawer, spend, ended: (id) => money?.end(id), atOnce: { video: videosAtOnce() }, record: recordWith(voice ? (...job) => voice.speak(...job) : null), video: videoWith({ named: process.env.PIXELREEL_VIDEO_NAME !== '0' }) });
+const reels = new Reels({ store, during, log, languages, narrators, usual, pictures, critic, facts, lines, bank, swapper, matcher, picker, drawer, spend, ended: (id) => money?.end(id), booked: (entry) => { owner?.reel(entry); }, failed: (why, status) => { owner?.lost(why, status); }, atOnce: { video: videosAtOnce() }, record: recordWith(voice ? (...job) => voice.speak(...job) : null), video: videoWith({ named: process.env.PIXELREEL_VIDEO_NAME !== '0' }) });
 
 const setting = (name, usual) => limitSet(process.env, name, usual, log);   // 0 is none
 // everyone using Claude calls from a few addresses of Anthropic's, so they share one, bigger, allowance
@@ -196,11 +209,12 @@ if (bottle.key || bottle.reader) log(`Message in a Bottle is on${bottle.reader ?
 // rest may use 60 of the 100, so at least 40 are always left for people signing in
 const mailBudget = doorSet ? new MailBudget({ db: doorDb, log }) : null;
 if (mailBudget && bottle.mail) bottle.mail = mailBudget.wrap(bottle.mail, 'other');
-if (bottle.mail && replyTo) tellOwner = (subject, text) => during('the owner being told', bottle.mail({ to: replyTo, subject, text }));
+if (bottle.mail && replyTo && !owner) tellOwner = (subject, text) => during('the owner being told', bottle.mail({ to: replyTo, subject, text }));
 // The day's summary for the admin (service/daybook.mjs): a page at /day for whoever holds the admin
 // key, and, where email is set up, an email each evening after 21:00 UTC, once a day. The service
-// may be asleep then (it sleeps when nobody uses it), so POST /day/send does the same for a schedule.
-if (bottle.mail && replyTo) {
+// may be asleep then (it sleeps when nobody uses it), so POST /day/send does the same for a schedule. Where the owner has a page
+// of their own, that says what is told once a day, and this is part of it (owner.mjs): never two.
+if (bottle.mail && replyTo && !owner) {
   const evening = async () => {
     if (new Date().getUTCHours() < 21) return;
     const { dayOf, sendSummary } = await import('./daybook.mjs');
@@ -252,7 +266,7 @@ if (doorSet && writer) {
       log(`no logo is taken: ${err.message}`);
     }
   }
-  door = new Door({ settings: doorSet, db: doorDb, money, reels, baseUrl, mail: keepAwake.over('an email being sent', signInMail), budget: mailBudget, till, fit, during, tally, log });
+  door = new Door({ settings: doorSet, db: doorDb, money, reels, baseUrl, mail: keepAwake.over('an email being sent', signInMail), budget: mailBudget, till, fit, owner, during, tally, log });
   if (tillSet) log(`the till is on: ${tillSet.plans.filter((plan) => plan.sale).map((plan) => `${plan.name}, ${plan.reels} reels a month`).join('; ')}; sold in ${Object.keys(tillSet.places).join(', ')}`);
   const allowance = (one) => (one ? `${one.most} a ${one.period}` : 'no limit of its own');
   log(`the front door is on: a robot check on every new reel, ${[...[...door.ways.keys()].map((way) => COMPANIES[way]), 'email'].join(', ')} sign-in${resendKey && doorSet.mailFrom ? '' : ' (no email is set up: links are written in the log, or refused)'}; without an account ${allowance(doorSet.without)}${doorSet.without ? `, ${doorSet.perConnection} a connection a day` : ''}; a free account ${allowance(doorSet.plans.free)}; ${money ? `money: ${doorSet.pot !== null ? `a free pot of ${moneySaid(doorSet.pot)} a day` : 'no free pot'}, ${doorSet.stop !== null ? `a safety stop at ${moneySaid(doorSet.stop)} a day` : 'no safety stop'}` : 'no money limits'}`);

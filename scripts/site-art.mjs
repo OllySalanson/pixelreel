@@ -85,6 +85,10 @@ async function main() {
   save('icon-512.png', icon(512, 14));
   // small enough to carry inside the connector's own answer, as Claude's directory asks (64 to 128 pixels, under 10 KB)
   save('icon-128.png', icon(128, 4));
+  // what a phone puts in its top line for an alert (sw.js): it keeps only the shape, and makes that white
+  const shape = board(96, 96);
+  shape.px.sprite(rows.map((row) => row.replace(/[^.\s]/g, (ch) => (['k', 'n'].includes(ch) ? '.' : 'w'))), Math.round((96 - rows[0].length * 3) / 2), Math.round((96 - rows.length * 3) / 2), 3, false, { w: '#ffffff' });
+  save('alert.png', shape.canvas.toBuffer('image/png'));
   // smaller in its square, so nothing of Reelie is lost when a phone cuts the icon into a circle
   save('icon-maskable-192.png', icon(192, 4));
   save('icon-maskable-512.png', icon(512, 10));
@@ -106,20 +110,23 @@ async function main() {
     save(name, canvas.toBuffer('image/png'));
   }
 
-  // the picture for a shared link: the landscape, with the two lines that say it all
+  // the picture for a shared link: the landscape, with the two lines that say it all. A chat's small square shows only the middle
+  // of it, and X lays the page's name over its bottom left, so Reelie stands right of the middle, where both show it
   const share = board(1200, 630, 4);
-  SCENES.hero(share.px, 300, 158, 6.5, { paper: PAPER, still: true, quiet: [[0, 0, 262, 106]] });
+  SCENES.hero(share.px, 300, 158, 6.5, { paper: PAPER, still: true, stands: 200, quiet: [[0, 0, 290, 106]] });
   const g = share.g;
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.textBaseline = 'alphabetic';
-  g.font = '800 124px Lexend';
+  g.font = '800 116px Lexend';
+  g.letterSpacing = '-3px';
   g.fillStyle = CREAM;
-  g.fillText('Watch it.', 76, 196);
+  g.fillText('Ask anything.', 76, 190);
   g.fillStyle = GOLD;
-  g.fillText("Don't read it.", 76, 328);
+  g.fillText('Watch the answer.', 76, 322);
+  g.letterSpacing = '0px';
   g.font = '500 40px Lexend';
   g.fillStyle = CREAM;
-  g.fillText('Pixel Reel. Short cartoons with a warm voice.', 80, 398);
+  g.fillText('Pixel Reel. Short cartoons with a warm voice.', 80, 396);
   save('share.png', share.canvas.toBuffer('image/png'));
 
   // the picture for a link to someone's reel, sent in a message: it says what it is, and nothing of what is in it

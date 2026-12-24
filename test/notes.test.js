@@ -184,7 +184,7 @@ describe('the box', () => {
     assert.match(instead, /textContent: INSTEAD_LINK \}\), words\);/);
     assert.match(instead, /className: 'retry-name', textContent: question/);
     assert.equal(INSTEAD_LINK, 'Watch this one instead', 'another than the one asked for, named under it');
-    assert.match(given, /body: JSON\.stringify\(\{ notes: \[question\] \}\)/);
+    assert.match(given, /asked = JSON\.stringify\(\{ notes: \[question\] \}\)[\s\S]{0,250}?body: asked \}\)[^\n]*, kept: true, asked \}/);
     assert.match(given, /askToPlay\(sessionStorage, answer\.id\)[^\n]*\n\s+return answer;/);
     assert.match(instead, /location\.assign\(\(await givenReady\(question\)\)\.watch\);/);
     assert.match(instead, /\} catch \{\n\s+location\.assign\(PAUSED_HREF\);/);
@@ -424,7 +424,7 @@ describe('the box', () => {
     for (const path of ['../site/js/notes.js', '../site/js/boot.js', '../site/js/watch.js', '../site/js/given.js']) {
       assert.doesNotMatch(read(path), /effort|EFFORT|pixelreel-draw|dataset\.draw|mynotes-draw/, path);
     }
-    assert.match(read('../site/js/notes.js'), /: noteRequest\(id, notes, \{ first, storage, data \}\);\n[\s\S]{0,800}?\n\s+const \{ res, answer \} = await throughDoor\(\(headers\) => send\(\{ method: 'POST', headers: \{ 'content-type': 'application\/json', \.\.\.placeHeaders\(\), \.\.\.headers \}, body: JSON\.stringify\(asked\) \}\), \{ check, kept: Boolean\(picked\(\)\) \}\);/);
+    assert.match(read('../site/js/notes.js'), /: noteRequest\(id, notes, \{ first, storage, data \}\);\n[\s\S]{0,800}?\n\s+const \{ res, answer \} = await throughDoor\(\(headers\) => send\(\{ method: 'POST', headers: \{ 'content-type': 'application\/json', \.\.\.placeHeaders\(\), \.\.\.headers \}, body \}\), \{ check, kept: Boolean\(picked\(\)\), asked: body \}\);/);
   });
 
   it('hears what is said through the browser\'s own speech recognition, but not in Brave, where it never works', () => {
@@ -1218,7 +1218,10 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     };
     const words = 'what does this letter want me to do', letter = Uint8Array.from([0xff, 0xd8, 0xff, 0xe0, 0, 16, 74, 70, 73, 70, 0, ...Array.from({ length: 70_000 }, (_, i) => i % 256)]);
     let now = null;
-    const press = async () => { await now.page.press(); await new Promise((then) => { setTimeout(then, 40); }); };   // and what it sends has come back refused
+    const press = async () => {   // and what it sends has come back refused, however busy the machine
+      await now.page.press();
+      for (let i = 0; i < 200 && (i < 4 || /^(One moment|Sending)/.test(now.says())); i++) await new Promise((then) => { setTimeout(then, 10); });
+    };
     try {
       now = open(words);
       assert.equal(await google(now.page), false, 'with nothing clipped on, the link is left to itself');
