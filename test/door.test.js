@@ -1109,7 +1109,7 @@ describe('the website with the front door on', () => {
     assert.match(home, /<html lang="en-GB" data-code="[\w-]{12}" data-door="1x00000000000000000000AA">/);
     assert.match(home, /<a class="top-account" href="\/you" data-open="account"><svg class="px"[^>]*>.*?<\/svg><span class="account-tick account-in" hidden data-styled><svg class="px"[^>]*>.*?<\/svg><\/span><span class="account-out">Sign in<\/span><span class="sr-only account-in" hidden data-styled>Your account: signed in<\/span><\/a>/);
     const panel = /<dialog class="comfort account" id="account"[\s\S]*?<\/dialog>/.exec(home)[0];
-    for (const words of ['Join or sign in', 'Close', 'Continue with Google', 'Continue with Facebook', 'Continue with Microsoft', 'Your email address', 'Email me a number', 'Email me about new things', 'Number from the email', 'Sign in', 'Another email']) assert.ok(panel.includes(`>${words}<`), words);
+    for (const words of ['Join or sign in', 'Close', 'Continue with Google', 'Continue with Facebook', 'Continue with Microsoft', 'Your email address', 'Email me a number', 'Email me about new things', 'Number from the email', 'Sign in', 'Send it again', 'Change address']) assert.ok(panel.includes(`>${words}<`), words);
     assert.match(panel, /<input type="checkbox" id="account-news">/, 'never ticked for anybody');
     assert.match(panel, /By joining you agree to our <a href="\/terms">terms<\/a>\. <a href="\/privacy">What we keep<\/a>\./);
     assert.doesNotMatch(panel, /<script|https?:\/\//, 'nothing of a company\'s runs or loads here');
@@ -1883,7 +1883,7 @@ describe('the website with the front door on', () => {
       assert.equal(reloaded.elements.get('account-number').hidden, false, 'opened, on the number');
       assert.equal(reloaded.says.textContent, 'Sent to jo@example.org');
       await reloaded.press('account-other');
-      assert.equal(reloaded.elements.get('account-email').hidden, false, 'Another email goes back to the address');
+      assert.equal(reloaded.elements.get('account-email').hidden, false, 'Change address goes back to the address');
       assert.equal(session.size, 0, 'and forgets the one sent to');
     } finally {
       reloaded.put();
@@ -1897,6 +1897,51 @@ describe('the website with the front door on', () => {
     } finally {
       late.put();
     }
+  });
+
+  // 24 Dec 2026: an email that did not come could be asked for again only by going back, and pressing Email me a number a second time
+  describe('Send it again, where the number is typed', () => {
+    /** The page on the number, sent to Jo, and what each press of Send it again is answered with; `work` is given the page and what is on it. */
+    const onTheNumber = async (answers, work, given = {}) => {
+      const page = accountPage(emailAnswer(() => { const next = answers.shift(); return typeof next === 'function' ? next() : next; }), given), { elements } = page;
+      answers.unshift(Response.json({ sent: true, to: 'jo@example.org' }));
+      try {
+        startDoor().signUp();
+        elements.get('account-address').value = 'jo@example.org';
+        await page.press('account-email', 'submit');
+        elements.get('account-digits').value = '12';
+        const step = () => ['account-email', 'account-number'].find((id) => !elements.get(id).hidden);
+        await work(page, () => ({ step: step(), said: page.says.textContent, beside: elements.get('account-address-says').textContent }));
+        assert.deepEqual([elements.get('account-again').textContent, elements.get('account-again').disabled], ['Send it again', false], 'and there to press again');
+      } finally {
+        page.put();
+      }
+    };
+    const again = (page) => { page.elements.get('account-again').textContent = 'Send it again'; return page.press('account-again'); };
+
+    it('sends another to the same address, says so, and has the box ready for it', () => onTheNumber([Response.json({ sent: true, to: 'jo@example.org' })], async (page, now) => {
+      await again(page);
+      assert.deepEqual(now(), { step: 'account-number', said: 'Sent again to jo@example.org', beside: '' });
+      assert.deepEqual(page.bodies.filter(([path]) => path === '/account/email').map(([, { email }]) => email), ['jo@example.org', 'jo@example.org']);
+      assert.deepEqual([page.elements.get('account-digits').value, globalThis.document.activeElement.id], ['', 'account-digits']);
+    }));
+
+    it('says to wait where one went a moment ago, and stays where the number is typed', () => onTheNumber([Response.json({ error: 'Sent already. Wait a minute.', sent: true }, { status: 422 })], async (page, now) => {
+      await again(page);
+      assert.deepEqual(now(), { step: 'account-number', said: 'Sent already. Wait a minute.', beside: '' });
+    }));
+
+    it('says over the number what went wrong, as the address and what is beside it are out of sight', () => onTheNumber([
+      () => { throw new TypeError('Failed to fetch'); }, Response.json({ error: 'Too many emails. Try again tomorrow.' }, { status: 429 })
+    ], async (page, now) => {
+      await again(page);
+      const lost = now();
+      assert.deepEqual([lost.step, lost.beside], ['account-number', '']);
+      assert.ok(lost.said && !lost.said.startsWith('Sent'), lost.said);
+      await again(page);
+      assert.deepEqual(now(), { step: 'account-number', said: 'Too many emails. Try again tomorrow.', beside: '' });
+      assert.equal(page.elements.get('account-digits').value, '12', 'with what they had typed left alone');
+    }));
   });
 
   // fresh eyes 2 and 9, 23 Dec 2026: gmial.com was told to use an address of its own, over the panel where it was not seen; and
