@@ -4,6 +4,7 @@
 // is loaded here. Only those two pages bring this in (door.js, you.js), so with the till off none does. The words here are the
 // service's too.
 
+import { tears } from './boxoffice.js';
 import { count, countPaid, mention } from './count.js';
 import { zoneHere } from './given.js';
 import { placeHeaders, uncounted } from './place.js';
@@ -481,10 +482,11 @@ export function startPlans(door) {
     const plan = (shown ?? (first ? null : await load()))?.plans.find(({ id }) => id === one.dataset.plan);
     if (!plan) { says.textContent = shown ? TILL_SAYS.lost : unreached(navigator.onLine); return; }
     mention('shop', { step: 'plan' });
+    await tears(from);
     if (shown.signedIn && !shown.unchecked) { choose(plan); return; }
     keep(plan);
     if (shown.signedIn) says.textContent = await door.prove({ from });
-    else door.signUp('', { from, said: 'Sign in first. Nothing is paid yet.', to: { name: `${plan.reels} new films a month, ${plan.price}`, films: one.querySelector('.wall-20') } });
+    else door.signUp('', { from, said: 'Sign in first. Nothing is paid yet.', to: { name: `${plan.reels} reels a month, ${plan.price}` } });
   }, says);   // on a slow line what they cost is not here yet, and the press said nothing: the key says One moment. until it is
   addEventListener('pixelreel-account', () => { load().then((now) => { if (now) on(); }); });
   // their country put right, or another chosen: what is sold there, in its money, on the step before Pay too. Somebody taken to be abroad put it

@@ -2251,6 +2251,9 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 /* the one pointed at lifts off the counter, and its shadow falls further away */
 @media (prefers-reduced-motion: no-preference) { .ticket { transition: translate 0.12s steps(3), filter 0.12s steps(3); } }
 .ticket:is([data-on], :focus-within) { translate: 0 calc(var(--u) * -3); filter: drop-shadow(calc(var(--u) * 2) calc(var(--u) * 4) 0 rgb(38 16 8 / 0.5)); }
+/* and the one pressed is torn along its holes: its end comes away, down and to the side (tears, boxoffice.js) */
+.ticket.is-torn .ticket-tear { animation: torn 0.42s steps(7) forwards; }
+@keyframes torn { 25% { translate: calc(var(--u) * 1) 0; rotate: 2deg; } to { translate: calc(var(--u) * 5) calc(var(--u) * 6); rotate: 9deg; } }
 html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what it costs where they are is not known yet (boot.js) */
 @media (max-width: 63.99rem) {
   .tickets { grid-template-columns: minmax(0, 1fr); gap: 0.9rem; width: min(100%, 34rem); margin-inline: auto; }

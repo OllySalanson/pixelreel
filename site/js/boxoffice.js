@@ -62,7 +62,7 @@ export function heap(n, wide, { eyes = 18, clear = 12, room = 40 } = {}) {
  * The scene, `w` by `h`, `t` seconds in. `sign` is where the page's heading is ([x, y, w, h]) and `counter` how far down the counter begins. `reels` is how many
  * are in the booth and `fell` how many seconds ago they began to fall; `look` is where Reelie looks, each way from -1 to 1.
  */
-export function boxOffice(px, w, h, t, { sign, counter, reels = 3, fell = 9, gone = null, look = [0, 0], still = false, nobody = false } = {}) {
+export function boxOffice(px, w, h, t, { sign, counter, reels = 3, fell = 9, gone = null, look = [0, 0], glad = null, still = false, nobody = false } = {}) {
   const cx = Math.round(w / 2), [sx, sy, sw, sh] = sign, wall = Math.min(w + 4, Math.max(sw + 14, 190)), wx = cx - Math.round(wall / 2), top = sy + sh + 6, inside = Math.min(w - 14, 138), left = cx - Math.round(inside / 2), high = counter - top;
   // the night
   NIGHT.forEach((c, k) => { const y0 = Math.round((counter * k) / NIGHT.length), y1 = Math.round((counter * (k + 1)) / NIGHT.length); px.rect(c, 0, y0, w, y1 - y0); if (k) px.dither(c, 0, y0 - 4, w, 4, 0.5); });
@@ -103,15 +103,15 @@ export function boxOffice(px, w, h, t, { sign, counter, reels = 3, fell = 9, gon
       const x = side < 0 ? left : left + inside - wide; px.rect(INK, x, shelf, wide, 4); px.rect('#8a4f2a', x, shelf, wide, 3); px.rect('#c07a3e', x, shelf, wide, 1); px.rect('#7c3f1c', x, shelf + 4, wide, 1);
       let at = x + 2; for (let k = 0; at + 9 < x + wide; k++) { if ((k + (side > 0 ? 1 : 0)) % 2) { const y = shelf - 9; px.circle(INK, at + 4, y + 4, 5); px.circle(['#55d6be', '#ff9c86', '#ffcc4d'][k % 3], at + 4, y + 4, 4); px.circle('#fff6da', at + 4, y + 4, 2); px.rect(INK, at + 4, y + 4, 1, 1); at += 12; } else { for (let r = 0; r < 3; r++) { const y = shelf - 4 * (r + 1) + r; px.rect(INK, at, y - 1, 13, 5); px.rect('#8094ab', at + 1, y, 11, 3); px.rect('#cfdbe7', at + 1, y, 8, 1); px.rect(['#d63a3a', '#3f68c4', '#23917c'][(r + k) % 3], at + 4, y + 1, 5, 2); } at += 16; } }
     }
-    const falls = reels > 60 ? 1.5 : 1, down = still ? 1 : Math.min(1, fell / falls), rise = Math.round((reels > 60 ? 5 : reels > 20 ? 2 : 0) * down), bob = still ? 0 : Math.round(Math.sin(t * 2.2));
+    const falls = reels > 60 ? 1.5 : 1, down = still ? 1 : Math.min(1, fell / falls), rise = Math.round((reels > 60 ? 5 : reels > 20 ? 2 : 0) * down), merry = glad !== null && glad < 1.2 && !still, bob = still ? 0 : merry ? -Math.round(5 * Math.abs(Math.sin(glad * 7))) : Math.round(Math.sin(t * 2.2));
     if (!nobody) {
       const rx = cx - R - 1, ry = counter - R * 2 + 3 - rise + bob, fx = cx, fy = ry + R + 1;
       px.sprite(BIG, rx, ry, 1, false, INKS);
       px.sprite(HAT, cx - 9 + 2, ry - 6, 1, false, HAT_INKS);
-      const [lx, ly] = [Math.round(look[0] * 2), Math.round(look[1] * 2)], wide = reels > 60 && down > 0.5, shut = !still && t % 4.1 > 3.95;
+      const [lx, ly] = [Math.round(look[0] * 2), Math.round(look[1] * 2)], wide = reels > 60 && down > 0.5 && !merry, shut = !still && t % 4.1 > 3.95;
       for (const s of [-1, 1]) {
         const ex = fx + s * 5 - 1 + lx, ey = fy - 5 + ly;
-        if (shut) px.rect(INK, ex - 1, ey + 3, 5, 1); else { px.rect(INK, ex, ey, 3, wide ? 6 : 5); px.rect('#ffffff', ex, ey, 1, 2); }
+        if (merry) { px.rect(INK, ex, ey + 1, 3, 1); px.rect(INK, ex - 1, ey + 2, 1, 2); px.rect(INK, ex + 3, ey + 2, 1, 2); } else if (shut) px.rect(INK, ex - 1, ey + 3, 5, 1); else { px.rect(INK, ex, ey, 3, wide ? 6 : 5); px.rect('#ffffff', ex, ey, 1, 2); }
         px.rect('#f08a4a', fx + s * 8 - 1, fy + 2, 3, 2);
       }
       if (wide) { px.rect(INK, fx - 2, fy + 4, 5, 4); px.rect('#a3303a', fx - 1, fy + 5, 3, 2); } else { px.rect(INK, fx - 4, fy + 3, 1, 1); px.rect(INK, fx + 4, fy + 3, 1, 1); px.rect(INK, fx - 3, fy + 4, 7, 1); px.rect('#a3303a', fx - 2, fy + 5, 5, 1); px.rect(INK, fx - 1, fy + 6, 3, 1); }
@@ -153,11 +153,22 @@ export function boxOffice(px, w, h, t, { sign, counter, reels = 3, fell = 9, gon
 
 const UNIT = 4, SHOW = [[0.9, 0], [3.4, 1], [6.2, 2], [10.5, 0]];   // once, as the page opens: each ticket in turn, in seconds, with its reels
 
+const TEAR_MS = 420;
+/** Tears off the end of the ticket that `key` is on (site.css), and gives back once it is off: at once where pictures are to hold still. */
+export async function tears(key) {
+  const one = key?.closest('.ticket');
+  if (!one || calm()) return;
+  one.classList.add('is-torn');
+  one.dispatchEvent(new CustomEvent('torn', { bubbles: true }));
+  await new Promise((done) => { setTimeout(done, TEAR_MS); });
+  setTimeout(() => one.classList.remove('is-torn'), 600);   // whole again, for whoever comes back to it
+}
+
 /** Wakes the scene behind the tickets: `canvas` fills their section. The ticket pointed at, or come to by the keyboard, lifts (site.css), and its reels fall. */
 export function startBoxOffice(canvas) {
   const g = canvas.getContext('2d'), px = createKit(g), section = canvas.parentElement, $ = (which) => section.querySelector(which);
   const tickets = () => [...section.querySelectorAll('.ticket')].filter((one) => one.getClientRects().length), begun = performance.now();
-  let w = 0, h = 0, on = null, since = 0, gone = null, seen = false, taken = false, pointer = null, ticking = false;
+  let w = 0, h = 0, on = null, since = 0, gone = null, seen = false, taken = false, pointer = null, glad = null, ticking = false;
   const calls = (one) => Number(one?.dataset.reels) || 0;
   const point = (one) => {
     if (one === on || !one) return;
@@ -174,7 +185,7 @@ export function startBoxOffice(canvas) {
     const at = pointer && now - pointer.when < 6000 ? [(pointer.x - box.left) / UNIT, (pointer.y - box.top) / UNIT] : on ? of(on).slice(0, 2).map((v, k) => v + of(on)[k + 2] / 2) : null;
     const look = at && !still ? at.map((v, k) => Math.max(-1, Math.min(1, (v - face[k]) / (k ? 26 : 40)))) : [0, 0.4];
     g.setTransform(UNIT, 0, 0, UNIT, 0, 0); g.imageSmoothingEnabled = false;
-    boxOffice(px, w, h, still ? 1 : (now - begun) / 1000, { sign, counter, reels: on ? calls(on) : 0, fell: (now - since) / 1000, gone: gone && { reels: gone.reels, since: (now - gone.at) / 1000 }, look, still });
+    boxOffice(px, w, h, still ? 1 : (now - begun) / 1000, { sign, counter, reels: on ? calls(on) : 0, fell: (now - since) / 1000, gone: gone && { reels: gone.reels, since: (now - gone.at) / 1000 }, look, glad: glad === null ? null : (now - glad) / 1000, still });
   };
   const size = () => {
     const box = canvas.getBoundingClientRect(), width = Math.round(box.width), height = Math.round(box.height);
@@ -188,7 +199,7 @@ export function startBoxOffice(canvas) {
     const frame = (now) => {
       if (!seen || calm() || document.hidden) { ticking = false; return; }
       requestAnimationFrame(frame);
-      const lively = now - since < 2200 || (pointer && now - pointer.when < 400);
+      const lively = now - since < 2200 || (glad && now - glad < 1300) || (pointer && now - pointer.when < 400);
       if (now - last < (lively ? 32 : 125)) return;
       last = now;
       if (!taken) { const due = SHOW.filter(([s]) => (now - begun) / 1000 > s).pop(); if (due) { const all = tickets(); point(all[Math.min(due[1], all.length - 1)]); } }
@@ -198,6 +209,14 @@ export function startBoxOffice(canvas) {
   };
   const theirs = (e) => { const one = e.target.closest?.('.ticket'); if (one) { taken = true; point(one); } };
   for (const what of ['pointerover', 'pointerdown', 'focusin']) section.addEventListener(what, theirs);
+  section.addEventListener('torn', () => { glad = performance.now(); });
+  // the free one is a link: it is torn off first, and then followed; pressed so as to open somewhere else, it is left to the browser
+  section.addEventListener('click', (e) => {
+    const link = e.target.closest?.('a.ticket-tear');
+    if (!link || calm() || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    tears(link).then(() => location.assign(link.href));
+  });
   const looks = (e) => { pointer = { x: e.clientX, y: e.clientY, when: performance.now() }; };
   addEventListener('pointermove', looks, { passive: true });
   addEventListener('pointerdown', looks, { passive: true });
