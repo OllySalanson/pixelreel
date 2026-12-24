@@ -652,7 +652,7 @@ export class Reels {
     // back (put()). It knows of those deleted through this copy of the service alone: during a deploy another is at work as
     // well, and what that puts back is taken away as its job ends (afterDeleted) and once it has gone (wake). Ids are never used twice.
     this.removed = new Set();
-    this.early = new Map();   // the pictures of reels still being recorded (card)
+    this.earlyCards = new Map();   // the pictures of reels still being recorded (card)
     // how many seconds each of the last few reels waited for its first line once its voice began: what the wait says
     // before a reel has a line of its own to go by (firstLineIn)
     this.firstLines = [];
@@ -1812,14 +1812,14 @@ export class Reels {
     const kept = await this.file(id, CARD, status);
     if (kept) return kept;
     const ready = status.state === 'ready';
-    if (!ready && this.early.has(id)) return this.early.get(id);
+    if (!ready && this.earlyCards.has(id)) return this.earlyCards.get(id);
     const raw = await this.written(id);
     if (!raw) return null;   // one that could not be written has nothing to draw either
     try {
       const png = Buffer.from(await this.picture(raw, { seconds: ready ? status.seconds : null, bank: this.bank?.committed }));
       if (ready) await this.put(id, CARD, png);   // not if it was deleted meanwhile
-      else this.early.set(id, png);
-      if (ready || this.early.size > EARLY_KEPT) this.early.delete(ready ? id : this.early.keys().next().value);
+      else this.earlyCards.set(id, png);
+      if (ready || this.earlyCards.size > EARLY_KEPT) this.earlyCards.delete(ready ? id : this.earlyCards.keys().next().value);
       return png;
     } catch (err) {
       this.log(`${id}: its picture could not be drawn: ${err.stack ?? err}`);
