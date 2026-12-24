@@ -181,8 +181,11 @@ describe('putting a page together', () => {
       }
       for (const robot of ['Googlebot', 'bingbot', 'GPTBot']) {
         assert.equal(may(txt, robot, '/'), listed, `${robot}, the home page`);
-        assert.equal(may(txt, robot, reel), false, `${robot} never looks at people's reels`);
+        assert.equal(may(txt, robot, '/mcp'), false, `${robot}, the connector`);
       }
+      // a search engine leaves out a page that says noindex only where it may read it; nothing else looks at people's reels
+      for (const robot of ['Googlebot', 'bingbot', 'DuckDuckBot', 'Applebot']) assert.equal(may(txt, robot, reel), listed, `${robot} reads that a reel is not to be listed`);
+      for (const robot of ['GPTBot', 'CCBot', 'anything']) assert.equal(may(txt, robot, reel), false, `${robot} never looks at people's reels`);
       assert.equal(txt.includes(`Sitemap: ${address}/sitemap.xml`), listed);
     }
   });
@@ -190,7 +193,7 @@ describe('putting a page together', () => {
 
 describe('what the pages point at', () => {
   it('says on the privacy and terms pages whom to write to, and when they changed, and calls neither a draft', () => {
-    assert.match(html.privacy, /<p>Pixel Reel is run by [A-Z]\w+ [A-Z]\w+\. It keeps/, 'and first of all who has what it keeps, as the law asks');
+    assert.match(html.privacy, /<p>Pixel Reel is run by one person in the UK\. Write to <a href="mailto:hello@pixelreel\.pro">hello@pixelreel\.pro<\/a>\. It keeps/, 'and first of all who has what it keeps, and how to reach them, as the law asks');
     for (const name of ['privacy', 'terms']) {
       assert.match(html[name], /<a href="mailto:hello@pixelreel\.pro">hello@pixelreel\.pro<\/a>/, name);
       assert.match(html[name], /last changed on \d{1,2} [A-Z][a-z]+ 20\d\d\./, name);
@@ -537,6 +540,14 @@ describe('the site\'s own pictures', () => {
     assert.deepEqual(eyes({ pointer: [300, 200] }), [11, 17], 'both eyes one pixel to the right');
     assert.deepEqual(eyes({ pointer: [0, 200] }), [9, 15], 'and to the left');
     assert.deepEqual(eyes({ pointer: [300, 200], still: true }), []);
+  });
+
+  it('has Reelie stand clear of the key in the window\'s corner on a computer, awake at the top and asleep at the foot', () => {
+    // 23 Dec 2026: it stood behind Suggest a change, 212 of the page's pixels wide, four to one of these
+    for (const [name, wide] of [['hero', [250, 341, 360, 477, 640]], ['footer', [250, 341, 360, 477, 640]]]) {
+      for (const w of wide) assert.ok(SCENES[name](createKit(fakeContext()), w, 234, 30, { paper: '#faf3e1' }).reelie[0] * 4 >= 212 + 16, `${name} at ${w * 4}`);
+      assert.equal(SCENES[name](createKit(fakeContext()), 98, 234, 30, { paper: '#faf3e1' }).reelie[0], 12, 'on a phone, where it always stood');
+    }
   });
 
   it('has Reelie hop when it is pressed, and say something new each time', () => {
@@ -1699,7 +1710,7 @@ describe('passing a reel on', () => {
   it('says Link copied under the button, not on it, the theatre\'s too', () => {
     // 11 December 2026: Send it to someone said Link copied on the button for four seconds, over a line saying what next
     const send = readFileSync(root('site/js/send.js'), 'utf8'), theatre = readFileSync(root('site/js/theatre.js'), 'utf8');
-    assert.match(send, /sayInRow\(says, sentWords\(how, url\)\);\n {4}\}\);/);
+    assert.match(send, /const words = sentWords\(how, url\);\n {6}sayInRow\(says, words\);/);
     assert.match(theatre, /sent\.textContent = how === 'copied' \? 'Link copied\.' : sentWords\(how, url\);/, 'short, in the room the theatre has');
     assert.match(theatre, /const how = await sendReel\(player\.show\?\.reel\.title \?\? 'A pixel reel', url\);/, 'and it copies, on a phone too');
     assert.match(theatre, /send\.hidden = !pages\.includes\(name\);\n {4}sent\.textContent = '';/, 'said of one reel, not of the next');
@@ -3124,6 +3135,7 @@ describe('before the page is drawn', () => {
     tag.textContent = '';
     const paid = at({ left: kept(0, later), places, at: '/you#paid=yes' });
     assert.deepEqual([paid.left, paid.paying, tag.textContent], [undefined, 'yes', '']);
+    assert.equal(at({ at: '/you#paid=wait' }).paying, 'wait', 'how it went, as only yes is thanked for');
     assert.equal(at({ left: kept(2, later), at: '/you' }).paying, undefined);
   });
 

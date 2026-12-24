@@ -81,6 +81,34 @@ export function paidNow() {
 }
 
 /**
+ * What the home page says to somebody who has just paid (`pay`, Till.shown), under "Paid. Thank you." (justPaidHtml, front.mjs): what
+ * was taken and what they have (`has`), and what is paid `next`: from which day, said again, and that it is each month ("that day" sent
+ * three of four fresh readers back up a line, 24 Dec 2026). Of a payment whose day is not known yet, only what they have.
+ */
+export function thanksSays(pay, { zone = undefined } = {}) {
+  const day = pay.until ? daySays(pay.until, zone).replace(' ', '\u00a0') : '';
+  return {
+    has: `${pay.taken ? `You paid ${pay.taken}. ` : ''}You have ${reelsSay(pay.left)}${day ? ` to make by ${day}` : ''}.`,
+    next: pay.state === 'on' && day ? `From ${day}, ${pay.price} a month for ${pay.reels} fresh ones.` : ''
+  };
+}
+
+/**
+ * Back on the home page from paying: said over the box, once, in the place of its big words, which boot.js has put out of sight already
+ * (`data-paying`). Where the service knows of no payment (an address typed, or kept), those words are back; and where it cannot be
+ * asked, their account's page says the rest.
+ */
+export async function startThanks() {
+  const root = document.documentElement, $ = (id) => document.getElementById(id), says = paidNow();
+  if (says !== PAID_SAYS.yes) { delete root.dataset.paying; $('mynotes-says').textContent = says; return; }
+  const now = await tillNow();
+  if (now && !now.pay) { delete root.dataset.paying; return; }
+  const { has, next } = now ? thanksSays(now.pay) : { has: 'Your new reels are ready to use.', next: '' };
+  $('just-paid-has').textContent = has;
+  $('just-paid-next').textContent = next;
+}
+
+/**
  * The till's keys in `area`, which says how a press goes in its line `says`: press(what, body, done) asks for `what`
  * (/account/plan/<what>), one thing at a time with every key off meanwhile, and `done(answer)` when it is done. Said if it is
  * not, and `stale(answer)` where what was shown no longer holds.

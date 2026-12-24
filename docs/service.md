@@ -2447,6 +2447,7 @@ newest reels, and Sign out and Close account. The two ticks are kept by `POST /a
 gets neither: the page asks for it to be checked first (`POST /account/prove`, then the number, as in the panel). With the door
 off the page is not there, nor is it ever in the sitemap. How to close an account is said in plain words at `/account/delete`
 (`site/pages/delete.md`), also only with the door on: the companies people sign in with ask for the address of such a page.
+It opens for anybody, and is kept out of search and the sitemap like the account's other pages.
 
 **The emails an account is sent** (`service/letters.mjs`; `test/letters.test.js`), each a few words, one button and why it came,
 drawn in the site's own look with the same said in plain text. Its picture is the site's icon, the same for everybody, so nothing
@@ -2515,8 +2516,11 @@ tick on the person in the bar.
 
 **The front page of somebody signed in** (`service/front.mjs`, 23 Dec 2026) is the home page's address, and its box, with
 everything meant for a stranger left out: it asks "What shall we make?", says how many new reels are left beside Make it, and has
-their newest reel beside it, with Send it, or four ways to begin where none was made on this device (small moving pictures, the
-reel `starters`; a press only puts the keyboard in the box, asking for that). The bar's own Make is left out there, as Make it is
+their newest reel beside it, one card with Watch and Send in it, or four ways to begin where none was made on this device (small
+moving pictures, the reel `starters`; a press only puts the keyboard in the box, asking for that). On a computer the box and what is
+beside it are one height. **Straight after paying** (`#paid=yes`, `startThanks` in `site/js/till.js`) its big words are "Paid. Thank
+you.", once, and under them what was taken, what they have and until when, what a month costs from then, how to stop, and that a receipt is coming; opened
+again, it asks what to make. The bar's own Make is left out there, as Make it is
 right under it. With none left it says when more come, with four examples to watch, and a way to more where the till is on. All of
 it is in the page of everybody the door is on for, shown by three marks on `<html>`: `data-account`, `data-newest` and `data-left`,
 which `boot.js` sets before the page is drawn from what this device last saw (`REELS_LEFT`, `site/js/door.js`, which holds the
@@ -2568,7 +2572,7 @@ our page is the price paid and no switch in Stripe's settings can undo either.
 | `PIXELREEL_TILL_PLACES` | Where plans are sold, and in what: `GB £, US $` unless set. Anybody elsewhere is told so. Each country has tax rules of its own for what is sold online, so add one only once those are seen to. |
 | `PIXELREEL_OWN_END_ALONE` | On unless `0`: a reel with an ending of its maker's own has Pixel Reel's name nowhere on it. `0` puts "Made with Pixel Reel" small under theirs. |
 | `PIXELREEL_SELLER`, `PIXELREEL_SELLER_EMAIL` | The name plans are sold under, and where to write to: in the terms and the emails about paying. The name alone: one with a comma or a number in it is taken for an address, and nothing is sold. |
-| `PIXELREEL_SELLER_WHO` | Whose name and address that is, on one line, as the law asks. It is said in one place, the very end of the terms (Who you buy from), and in no other page, email or answer: the plans page, the step before Pay, the account page and the emails about paying have a small link there. From the moment the till is on, the terms page says `noindex`, leaves the sitemap and marks the line `data-nosnippet`. Without it, none of this is there, and the step before Pay says who sells by `PIXELREEL_SELLER`. Never write it in the repository. |
+| `PIXELREEL_SELLER_WHO` | Whose name and address that is, on one line, as the law asks. It is said in one place, the very end of the terms (Who you buy from), and in no other page, email or answer: the plans page, the step before Pay, the account page, the privacy page's first line and the emails about paying have a small link there. From the moment the till is on, the terms page says `noindex`, leaves the sitemap and marks the line `data-nosnippet`. Without it, none of this is there, and the step before Pay says who sells by `PIXELREEL_SELLER`. Never write it in the repository. |
 | `PIXELREEL_STRIPE_KEY`, `PIXELREEL_STRIPE_HOOK` | Stripe's key and its webhook's signing secret. Live, a practice key (`sk_test_`) is refused, as its cards pay nothing; anywhere else the live key is, as it takes real money. |
 
 It needs the day's safety stop (`PIXELREEL_STOP`) and a free account's allowance (`PIXELREEL_REELS_PLAN_FREE`) to be set.
@@ -3146,6 +3150,8 @@ whether the scene shows it, and if not, which picture does. It then drops in as 
 - One to a scene at most, only on a stage, never a person or a place, and only where the words copied
   are really in the line and name the picture (`saidOf`): asked not to, Claude still names now and then
   what a line only hints at.
+- A word with more than one meaning is brought on as the one the reel means (`bank/senses.jsonl`): the "tiny
+  needle" of a jab is a syringe, not a sewing needle with red thread.
 - Nothing moves as it comes. It goes where nobody stands or walks to, with room on both sides
   (`standsClear`), and so that all of them together are in the middle of the stage: the others stand a spot
   or two over from the start of the scene, with its place left free (`waysToBring`). Not where one of them is

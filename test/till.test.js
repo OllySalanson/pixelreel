@@ -661,6 +661,10 @@ describe('what an account paid for', () => {
     const first = payOf(sub());
     assert.deepEqual([first.state, first.from, first.until, first.count, first.reels], ['on', START, START + 100_000, 0, 3]);
     assert.equal(payOf(sub(), { ...first, count: 2 }).count, 2);
+    // what was taken is not always the plan's price: the page thanks them for the money that went (four fresh readers, 23 Dec 2026)
+    const taken = payOf(sub({ latest_invoice: { status: 'paid', amount_paid: 60 } }));
+    assert.deepEqual([taken.amount, taken.taken, first.taken], [100, 60, undefined]);
+    assert.equal(payOf(sub({ latest_invoice: { status: 'open', amount_paid: 0 } }), taken).taken, 60, 'kept while the next is waiting');
     assert.equal(payOf(sub({ cancel_at: 5 }), first).state, 'ends', 'stopped as Stripe\'s newer billing marks it too');
     assert.equal(payOf(sub({ status: 'past_due', latest_invoice: { status: 'open' } }), { ...first, count: 2 }).count, 2);
     assert.equal(payOf(sub({ id: 'sub_2' }), { ...first, count: 2 }).count, 0, 'another subscription is another count');
@@ -741,6 +745,8 @@ describe('the pages, with the till off and on', () => {
     const others = [...PAGES, 'you', 'plans'].filter((one) => one !== 'terms');
     for (const name of others) assert.doesNotMatch(page(name, sold), /Quiet Lane|Jo Example/, name);
     assert.deepEqual(others.filter((name) => page(name, sold).includes('<a href="/terms#who">Who you buy from</a>')), ['you', 'plans'], 'a quiet way there');
+    assert.match(page('privacy', sold), /is run by one person in the UK \(<a href="\/terms#who">who that is<\/a>\)\. Write to/, 'and from who has what it keeps');
+    assert.doesNotMatch(page('privacy', on), /terms#who/);
     const letters = createLetters({ baseUrl: BASE, seller: sold.till.seller, who: Boolean(who) });
     assert.match(letters.ended({ plan: 'Small', price: '£1' }).text, /Sold by A Seller\. Questions\? help@example\.org\nWho you buy from: \S+\/terms#who/);
   });

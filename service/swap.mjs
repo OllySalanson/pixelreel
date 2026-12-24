@@ -90,10 +90,11 @@ export function askOf(raw, says) {
 
 /**
  * Whether the narrator names picture `is` in a scene, so that it is right whatever its label says it stands for: "The post office
- * sorts the letters", with a post office labelled "Router". Never against a more exact picture of the same name, a cricket bat for a
+ * sorts the letters", with a post office labelled "Router". Or its own `label` does, whatever the line is about: a glitterball trophy labelled
+ * "Glitterball" became a sledge as the line went on to her other medal, and kept its label (24 Dec 2026). Never against a more exact picture of the same name, a cricket bat for a
  * bat, nor against another thing its name means (`senses`): a factory for "the plant", said over a leafy one.
  */
-const named = (scene, is, to, senses) => saysName(scene.say ?? scene.caption, is) && !saysName(to, is) && !senses(is).includes(to);
+const named = (scene, { is, label }, to, senses) => (saysName(scene.say ?? scene.caption, is) || (Boolean(label) && saysName(is.replace(/-/g, ' '), label))) && !saysName(to, is) && !senses(is).includes(to);
 
 /** Which way picture `is` faces as it is drawn, 'left' or 'right', or null for what has no front: the player's own vehicles face right, and the bank's animals and vehicles left (`front(name)`). */
 const facing = (is, front) => (GOES.has(is) ? 'right' : front(is));
@@ -120,7 +121,7 @@ export function swapsIn(reply, raw, known, senses = () => [], front = () => null
     const scene = Number(said?.scene) - 1, picture = Number(said?.picture) - 1;
     const there = picturesOf(raw.scenes[scene], cards)[picture];
     const to = nameFrom(said?.use);
-    if (!there || !known.has(to) || to === there.is || named(raw.scenes[scene], there.is, to, senses) || (walks(raw.scenes[scene], there.on) && facing(there.is, front) && !facing(to, front)) || swaps.some((swap) => swap.scene === scene && swap.picture === picture)) continue;
+    if (!there || !known.has(to) || to === there.is || named(raw.scenes[scene], there, to, senses) || (walks(raw.scenes[scene], there.on) && facing(there.is, front) && !facing(to, front)) || swaps.some((swap) => swap.scene === scene && swap.picture === picture)) continue;
     swaps.push({ scene, picture, from: there.is, to });
   }
   return swaps;
@@ -135,14 +136,18 @@ const saidOf = (name, text) => name.split('-').filter((word) => word.length > 2 
 /**
  * What Claude's `reply` would bring on in reel `raw`: [{ scene, name, says, label, up, small }], one to a scene, counted from 0. Only what the narrator
  * names, in words that are there, and nothing of the scene's shows or is called: asked not to, Claude still names now and then what a line only hints at.
+ * A word with more than one meaning is the one the reel means (`meant(word, label, line)`, meanings in bank.mjs): the "tiny needle" of a jab was a sewing
+ * needle with red thread (24 Dec 2026).
  */
-export function addsIn(reply, raw, known) {
+export function addsIn(reply, raw, known, meant = () => null) {
   const adds = [];
   for (const said of Array.isArray(reply?.lines) ? reply.lines : []) {
     if (said?.shown !== false) continue;
-    const scene = Number(said.scene) - 1, { say, caption, picture: p } = raw.scenes[scene] ?? {}, name = nameFrom(said.use), says = String(said.says ?? '').trim();
-    if (p?.type !== 'stage' || !says || !String(say ?? caption).includes(says) || !known.has(name) || somebody(name) || adds.some((add) => add.scene === scene)) continue;
-    const words = saidOf(name, says), there = [p.place, ...(p.things ?? []).flatMap((thing) => [thing?.is, thing?.label]), ...(p.moves ?? []).flatMap((move) => [move?.what, move?.label])].filter((text) => typeof text === 'string');
+    const scene = Number(said.scene) - 1, { say, caption, picture: p } = raw.scenes[scene] ?? {}, chosen = nameFrom(said.use), says = String(said.says ?? '').trim();
+    if (p?.type !== 'stage' || !says || !String(say ?? caption).includes(says) || !known.has(chosen) || somebody(chosen) || adds.some((add) => add.scene === scene)) continue;
+    const other = (says.match(/[\p{L}'-]{3,}/gu) ?? []).map((word) => ({ word, is: meant(word, plain(said.label), say ?? caption) }))
+      .find(({ word, is }) => known.has(is) && (is === chosen || saysName(chosen.replace(/-/g, ' '), word)));
+    const name = other?.is ?? chosen, words = other ? [other.word, other.is] : saidOf(name, says), there = [p.place, ...(p.things ?? []).flatMap((thing) => [thing?.is, thing?.label]), ...(p.moves ?? []).flatMap((move) => [move?.what, move?.label])].filter((text) => typeof text === 'string');
     if (!words.length || there.some((text) => words.some((word) => saysName(text.replace(/-/g, ' '), word)))) continue;
     const label = plain(said.label).replace(/^[a-z]/, (letter) => letter.toUpperCase());
     adds.push({ scene, name, says, label: label && label.split(' ').length <= STAGE_MAX.label ? label : null, up: said.sky === true, small: said.hand === true });
@@ -262,7 +267,7 @@ export async function swapped(raw, swaps, filled, front = () => null) {
  * the other pictures its name may mean, `front(name)` which way it faces, if it has a front (bank.mjs), and `filled` hands a reel the pictures it names (the bank's fill). At most `perDay` looks a day; `spend(cents, { reel })`
  * is told what each cost. Never throws.
  */
-export function createSwapper({ client = new Anthropic({ timeout: SWAP_WITHIN_MS, maxRetries: 0 }), model = 'claude-haiku-5-5', effort = 'low', names, says, senses = () => [], front = () => null, filled, perDay = 1000, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} }) {
+export function createSwapper({ client = new Anthropic({ timeout: SWAP_WITHIN_MS, maxRetries: 0 }), model = 'claude-haiku-5-5', effort = 'low', names, says, senses = () => [], meanings = () => undefined, front = () => null, filled, perDay = 1000, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} }) {
   const cap = new DayCap({ perDay, counter, now });   // counted in `counter` (a Tally's, tally.mjs), which outlasts a restart
   async function swap(raw, { id = '' } = {}) {
     try {
@@ -279,7 +284,7 @@ export function createSwapper({ client = new Anthropic({ timeout: SWAP_WITHIN_MS
       spend(cents, { reel: id || null });
       const reply = replyJson(response.content.filter((block) => block.type === 'text').map((block) => block.text).join(''));
       const known = new Set(there), asked = swapsIn(reply, raw, known, senses, front), { raw: right, made } = await swapped(raw, asked, filled, front);
-      const wanted = addsIn(reply, right, known), { raw: full, made: added } = await broughtOn(right, wanted, filled);
+      const wanted = addsIn(reply, right, known, meanings(right)), { raw: full, made: added } = await broughtOn(right, wanted, filled);
       log(`swap: ${id} ${made.length} ${made.length === 1 ? 'picture' : 'pictures'} put right${made.length ? ` (${made.map(({ scene, from, to }) => `scene ${scene + 1}: ${from} to ${to}`).join(', ')})` : ''}${made.length < asked.length ? `, ${asked.length - made.length} more would not play` : ''}${wanted.length ? `, ${added.length} of ${wanted.length} brought on${added.length ? ` (${added.map(({ scene, name }) => `scene ${scene + 1}: ${name}`).join(', ')})` : ''}` : ''}, ${now() - started} ms, ${tokensIn(response.usage)} tokens in, ${response.usage.output_tokens} out (${response.model})${keptSays(response.usage)}, ${cents} cents`);
       return { raw: full, swaps: made, adds: added };
     } catch (err) {

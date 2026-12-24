@@ -62,7 +62,7 @@ export function leftHere(now, at = {}) {
     none: left === 0, paid: period === 'paid', more: Boolean(more),
     until: Number.isFinite(back) ? back : (at.now ?? Date.now()) + LEFT_KEEP_MS,
     says: {
-      'reels-left': `${left} left`, refilled: when ? `${next} more ${when}` : 'No new reels left', used: `You made all ${most} ${today ? 'today' : 'this month'}.`,
+      'reels-left': `${left} reel${left === 1 ? '' : 's'} left`, refilled: when ? `${next} more ${when}` : 'No new reels left', used: `You made all ${most} ${today ? 'today' : 'this month'}.`,
       // "free" only where there are others to pay for
       'left-says': `${left || 'No'} ${more ? 'free ' : ''}reel${left === 1 ? '' : 's'} left${lasts || (today ? ' today' : ' this month')}`, 'left-more': when && !lasts ? `${next} more ${when}.` : '',
       'plan-more': more ? `Get ${more.reels} a month for ${more.price}.` : '',
@@ -430,8 +430,8 @@ export function startDoor() {
     for (const [name, words] of Object.entries(here?.says ?? LEFT_UNSAID)) for (const el of document.querySelectorAll(`[data-${name}]`)) el.textContent = words;
     try { if (here) localStorage.setItem(REELS_LEFT, JSON.stringify(here)); else localStorage.removeItem(REELS_LEFT); } catch { /* shown on this page all the same */ }
   };
-  // back from paying, at the box they wanted more reels from (Till.handle): said there, where there is a till
-  if (dialog.dataset.till !== undefined && location.pathname === '/' && /^#paid=/.test(location.hash)) import('./till.js').then(({ paidNow }) => { $('mynotes-says').textContent = paidNow(); });
+  // back from paying, at the box they wanted more reels from (Till.handle): said over it, where there is a till
+  if (dialog.dataset.till !== undefined && location.pathname === '/' && /^#paid=/.test(location.hash)) import('./till.js').then(({ startThanks }) => startThanks());
   // another country chosen: what more costs is said for there
   addEventListener('place', () => { if (root.dataset.account === 'in') asked(); });
   // back from a company, signed in there: said to the page, as signing in here is (signedIn), for what it was in the middle of
