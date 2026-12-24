@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { leaveNow, shiftCount, SHIFTS_MS, WEATHER } from '../site/js/leave.js';
 import { AWAY, MINE } from '../site/js/mine.js';
+import { noteUrgent, urgentOf } from '../site/js/urgent.js';
 
 const kept = (lists) => { const all = new Map(Object.entries(lists).map(([key, value]) => [key, JSON.stringify(value)])); return { getItem: (key) => all.get(key) ?? null, setItem: (key, value) => all.set(key, value), removeItem: (key) => all.delete(key), key: (i) => [...all.keys()][i], get length() { return all.size; }, all }; };
 const id = 'abcdefghijklmnop123456', other = 'zyxwvutsrqponm98765432', key = 'k'.repeat(32);
-function left({ path = `/r/${id}`, storage, online = true, status = 200 }) {
+function left({ path = `/r/${id}`, storage, tab = kept({}), online = true, status = 200 }) {
   const did = [], doc = { title: 'Pixel Reel', documentElement: { dataset: {} }, querySelectorAll: () => [{ pixelreel: { player: { pause: () => did.push('quiet') } } }, {}] };
-  leaveNow({ doc, path, storage, online: () => online, ask: async (url, how) => { did.push([how.method, url, how.headers['x-reel-key'], how.keepalive]); return { status, json: async () => ({}) }; }, go: (to) => did.push(to) });
+  leaveNow({ doc, path, storage, tab, online: () => online, ask: async (url, how) => { did.push([how.method, url, how.headers['x-reel-key'], how.keepalive]); return { status, json: async () => ({}) }; }, go: (to) => did.push(to) });
   return { did, doc };
 }
 
@@ -31,6 +32,14 @@ describe('Leave now', () => {
     const storage = kept({ [AWAY]: [{ id, key, made: Date.now() }] });
     assert.deepEqual(left({ storage, online: false }).did, ['quiet', WEATHER]);
     assert.match(storage.all.get(AWAY), new RegExp(id));
+  });
+
+  it('leaves no note in the tab that this reel showed who to ring', () => {
+    const tab = kept({});
+    noteUrgent(tab, id, 'own-home');
+    assert.equal(urgentOf(tab, id), 'own-home');
+    left({ storage: kept({}), tab });
+    assert.ok(![...tab.all.values()].some((one) => one.includes(id)));
   });
 
   it('leaves the front page, where nothing has been made yet, the same way', () => {

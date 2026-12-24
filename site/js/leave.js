@@ -1,8 +1,13 @@
 // Leave now, beside who to ring where somebody may be hurt by whoever comes into the room (LEAVES in trouble-lines.js). One press, or Shift three times: the page is
 // blank at once, nothing on it can be heard, what was typed goes, the reel they made goes from the service, and the weather is there instead, with nothing of this page
 // behind its Back button. Closing the tab left the reel in the browser's history, for whoever looked there next to open and watch.
+import { forgetCounted } from './count.js';
+import { forgetReel } from './kept.js';
 import { deleteMine, forgetMine, madeHere, mineStorage, readAway, writeAway } from './mine.js';
+import { forgetAsked } from './notes.js';
+import { tabStorage } from './stored.js';
 import { forgetWords } from './unsent.js';
+import { noteUrgent } from './urgent.js';
 
 /** Where it goes, as the government's own services do: a page nobody has to explain, that is the same whoever opens it. */
 export const WEATHER = 'https://www.bbc.co.uk/weather';
@@ -22,14 +27,15 @@ export function shiftCount() {
 }
 
 /** Lets go of everything of this page, and leaves it. `path` is the page's own address, for the reel made here, if it is one. */
-export function leaveNow({ doc = document, path = location.pathname, storage = mineStorage(), ask = fetch, go = (to) => location.replace(to), online = () => navigator.onLine } = {}) {
+export function leaveNow({ doc = document, path = location.pathname, storage = mineStorage(), tab = tabStorage(), ask = fetch, go = (to) => location.replace(to), online = () => navigator.onLine } = {}) {
   doc.documentElement.dataset.left = '';   // nothing of it is seen while the weather is on its way (site.css)
   doc.title = 'Weather';
   for (const reel of doc.querySelectorAll('.reel')) reel.pixelreel?.player?.pause?.();
   globalThis.speechSynthesis?.cancel?.();
   try { forgetWords(); } catch { /* it leaves all the same */ }
   const id = /^\/r\/([\w-]+)/.exec(path)?.[1], made = id ? madeHere(storage, id) : null;
-  if (id) forgetMine(storage, id);
+  // its number too, wherever this device or this tab kept it: a number is a link, and one note beside it says somebody was shown who to ring
+  if (id) { forgetMine(storage, id); forgetAsked(tab, id); noteUrgent(tab, id, null); forgetCounted(id); forgetReel(id).catch(() => {}); }
   // the asking goes on after the page has gone. With no internet it cannot, so its key is kept, on no list, and its own page can still delete it
   if (made && online()) { deleteMine(storage, made, { ask: (url, how) => ask(url, { ...how, keepalive: true }) }).catch(() => {}); writeAway(storage, readAway(storage).filter((one) => one.id !== id)); }
   go(WEATHER);

@@ -1662,16 +1662,22 @@ html[data-made] .watch:has(.watch-what) { padding-top: 1.25rem; }
 .helplines a { padding-block: 0.25rem; font-size: 1.5rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
 .helplines a:not([href^="tel:"]) { font-size: 1.125rem; }
 .helpline-about { font-size: 1rem; }
-/* Leave now (leave.js), in the corner where the eye goes first, and further down the page at the top of the screen: solid, as nothing else in the card is. What it does is said
-   under it, and where there are keys to press, the three that do the same */
-.leave { float: right; max-width: 50%; margin: 0 0 0.5rem 1rem; text-align: end; }
+/* Leave now (leave.js): the top of the card, what it does beside it, and further down the page the key alone at the top of the screen. Solid, as nothing else in the card
+   is. On a phone it is a row of its own, so every number has the card's whole width; with room, it is in the corner, beside the first line */
+.leave { display: flex; flex-direction: row-reverse; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 1rem; margin-bottom: 0.5rem; }
 .leave-key { min-height: 2.75rem; padding: 0.25rem 1rem; border: 0; background: #141b2d; color: #fffcf2; font: inherit; font-weight: 700; font-size: 1.125rem; line-height: 1.2; cursor: pointer; }
 .leave-key:hover { background: #2a3657; }
-.leave-says { display: block; margin-top: 0.25rem; font-size: 1rem; line-height: 1.3; }
+.leave-says { flex: 1 1 8rem; font-size: 1rem; line-height: 1.3; text-wrap: balance; }
 @media (hover: hover) { .leave-says::after { content: ' Or press Shift three times.'; } }
+@media (min-width: 48rem) {
+  .urgent:not([hidden]):has(> .leave) { display: grid; grid-template-columns: auto 1fr; gap: 0 2rem; }
+  .urgent:has(> .leave) > * { grid-column: 1 / -1; }
+  .urgent:has(> .leave) > .urgent-first { grid-area: 1 / 1; align-self: center; }
+  .urgent > .leave { grid-area: 1 / 2; margin: 0; }
+  .leave > .leave-says { text-align: end; }
+}
 .leave.is-off { min-height: 2.75rem; }
 .leave.is-off > .leave-key { position: fixed; z-index: 40; top: calc(var(--bar-tall) + 0.5rem); right: 0.5rem; box-shadow: 0 0 0 var(--u) #fffcf2; }
-.urgent:has(> .leave)::after { content: ''; display: block; clear: both; }
 html[data-left], html[data-left] body { background: #fff; }
 html[data-left] body > * { visibility: hidden !important; }
 /* and where nobody can say whose trouble it is: one line, with the way to who to ring */
