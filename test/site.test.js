@@ -3253,10 +3253,12 @@ describe('before the page is drawn', () => {
   // shown, and a button that drops to a second row until the bar is at step `fitsFrom`.
   const boot = ({ saved = null, mine = null, tried = null, passed = null, list = null, fitsFrom = 0, voice = false, share = false, coarse = false, dark = null, at = null, hearing = {}, letters = null, asked = null, sound = null, toolbar = null, screen = null, opened = null, door = null, account = null, left = null, last = null, joined = null, places = {} } = {}) => {
     const bar = {
-      dataset: {},
-      parentElement: { getBoundingClientRect: () => ({ height: Number(bar.dataset.tight ?? 0) < fitsFrom ? 116.5 : 72.25 }) },   // the whole bar, its own row or two
+      dataset: {}, stood: [],
+      // the whole bar, its own row or two, or as tall as it is held
+      parentElement: { style: { height: '' }, getBoundingClientRect() { return { height: parseFloat(this.style.height) || (Number(bar.dataset.tight ?? 0) < fitsFrom ? 116.5 : 72.25) }; } },
       get children() {
         const wrapped = Number(this.dataset.tight ?? 0) < fitsFrom;
+        bar.stood.push(this.parentElement.getBoundingClientRect().height);   // how tall it is as it is measured, and so where the page under it stands
         return [{ offsetWidth: 120, offsetTop: 10, offsetHeight: 30 }, { offsetWidth: 0, offsetTop: 0, offsetHeight: 0 }, { offsetWidth: 130, offsetTop: wrapped ? 58 : 4, offsetHeight: 44 }];
       }
     };
@@ -3795,6 +3797,16 @@ describe('before the page is drawn', () => {
       again();
       assert.equal(bar.dataset.tight, '2');
     }
+  });
+
+  it('moves nothing under the bar while it is fitted again, or on a phone the page went back down each time the box came in sight', () => {
+    // 24 Dec 2026: two rows for a moment, the page moved down by one and kept there, and Make a reel came and went as fast as a finger could drag
+    const { bar, page } = boot({ fitsFrom: 4 });
+    bar.stood.length = 0;
+    page.watchers[1].run();
+    assert.ok(bar.stood.length >= 5, 'every step tried again');
+    assert.deepEqual([...new Set(bar.stood)], [72.25]);
+    assert.deepEqual([bar.parentElement.style.height, page.html.style.said['--bar']], ['', '72.25px'], 'and let go of after, to be as tall as it needs');
   });
 
   it('measures the site\'s name afresh each time, as an older Safari took one put back for as narrow as it was let go of, and printed it over Examples', () => {
