@@ -23,5 +23,5 @@
 
 - **Step**: 6. Share
 - **Who and where**: eight made-up readers who had seen none of it, in a family chat on a phone, today's beside the new one, not told which was which, with an identical pair as a trap.
-- **Before**: seven of the eight took it for an old computer game, or an advert for one. How hard it was to tell what it was and what a press would do: 3.00 of 5. How likely to press it: 3.9 of 10. How sure it was no trick: 4.5.
+- **Before**: all eight took it for an old computer game, or an advert for one. How hard it was to tell what it was and what a press would do: 3.00 of 5. How likely to press it: 3.9 of 10. How sure it was no trick: 4.5.
 - **After**: seven of the eight chose it. Hard 1.25, press 5.6, sure 6.3. Three of them missed the old one's joke, so what stands beside the big thing was put to eight more against the big thing alone: eight of eight chose it, and it made them smile 6.0 against 2.8.
