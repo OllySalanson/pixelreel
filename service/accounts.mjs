@@ -150,6 +150,9 @@ export const STOPS_A_DAY = 3;
 export const QUIET_A_DAY = 3;
 const QUIET_KEPT = 12;
 
+/** How many of the reels given back to it an account remembers (`given`): only those of the last few seconds matter, while a release has two copies up. */
+const GIVEN_KEPT = 12;
+
 /**
  * The accounts, kept in `db`. An account is { email, plan, via, joined, made: { period, count }, outs }: `made` counts the
  * new reels made in the allowance's period (periodOf), which take() and giveBack() change, one at a time even when two
@@ -160,6 +163,7 @@ const QUIET_KEPT = 12;
  * the box for emails about new things, and `quiet` that they want none as their reels run out (mails). `from` is one word for where
  * whoever made it first came from, where that is known, `sent` that it was a reel somebody sent them, and `link` the name of the link they came by (cameBy). `reel` is
  * the last day it made one free and one paid for, `again` which of the weeks after it was made it made one in, and `uncounted` that whoever has it is not to be counted (reeled).
+ * `given` is the last few reels given back to it, so that each is once, whichever copies of the service say so (#given).
  *
  * An account is kept under its address (accountIdOf), so every way of proving that address is the one account. A company that
  * does not say an address is checked (Facebook, and Microsoft at times) proves only who somebody is to that company, so its
@@ -335,7 +339,23 @@ export class Accounts {
    * where `reel` was given back already, or is not to be (quietly).
    */
   giveBack(id, taken, reel = null) {
-    return this.#change(id, (account) => (this.#quiet(account, reel) ? null : this.#less(account, taken)));
+    return this.#change(id, (account) => (this.#quiet(account, reel) ? null : this.#given(account, taken, reel)));
+  }
+
+  /**
+   * `account` with reel `reel`, counted as `taken`, given back, or null where it was already, or there is nothing to give. The account is the one
+   * place two copies of the service share where one waits for the other: a reel stopped in two tabs as a release began, one press reaching each
+   * copy, was deleted by both and given back by both (24 Dec 2026).
+   */
+  #given(account, taken, reel) {
+    if (this.#wasGiven(account, reel)) return null;
+    const less = this.#less(account, taken);
+    return less && reel ? { ...less, given: [reel, ...(account.given ?? [])].slice(0, GIVEN_KEPT) } : less;
+  }
+
+  /** Whether reel `reel` of `account`'s has been given back. */
+  #wasGiven(account, reel) {
+    return Boolean(reel && account.given?.includes(reel));
   }
 
   /** What became of reel `reel` of `account`'s that showed who to ring: { reel, day, as }, or undefined for any other. */
@@ -354,7 +374,7 @@ export class Accounts {
     let as = null;
     const changed = await this.#change(id, (account) => {
       as = null;
-      if (account.closed || this.#quiet(account, reel)) return null;
+      if (account.closed || this.#quiet(account, reel) || this.#wasGiven(account, reel)) return null;
       const less = taken ? this.#less(account, taken) : account;
       if (!less) return null;   // of a month that is over: there is nothing to give back
       as = (account.quietly ?? []).filter((one) => one.day === day && one.as !== 'counted').length < QUIET_A_DAY ? 'quiet' : 'counted';
@@ -385,20 +405,21 @@ export class Accounts {
 
   /**
    * Gives back a reel its maker stopped before it was written, STOPS_A_DAY a day at most, as each has been paid for all the same:
-   * 'back', 'many' where they have stopped that many today, or null where there is nothing to give back.
+   * 'back' (and where `reel` was already, as the other of two presses had it), 'many' where they have stopped that many today, or null where
+   * there is nothing to give back.
    */
   async stopped(id, taken, reel = null) {
     const day = periodOf(this.now(), 'day');
-    let many = false, quiet = false;
+    let many = false, already = false;
     const back = await this.#change(id, (account) => {
-      quiet = this.#quiet(account, reel)?.as === 'quiet';   // given back already
-      if (quiet) return null;
+      already = this.#quiet(account, reel)?.as === 'quiet' || this.#wasGiven(account, reel);
+      if (already) return null;
       const count = account.stops?.day === day ? account.stops.count : 0;
       many = count >= STOPS_A_DAY;
-      const less = many ? null : this.#less(account, taken);
+      const less = many ? null : this.#given(account, taken, reel);
       return less && { ...less, stops: { day, count: count + 1 } };
     });
-    return back || quiet ? 'back' : many ? 'many' : null;
+    return back || already ? 'back' : many ? 'many' : null;
   }
 
   /**
