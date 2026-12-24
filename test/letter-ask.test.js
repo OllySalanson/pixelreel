@@ -8,7 +8,7 @@ import { fakeContext } from './fake-canvas.js';
 const css = readFileSync(new URL('../site/css/letter.css', import.meta.url), 'utf8');
 
 /** The page as letter.js sees it: the letter, its key among the things to try, and whatever is done to them, in `did`. */
-async function onThePage({ calm = false } = {}) {
+async function onThePage({ calm = false, hidden = false } = {}) {
   const did = [], frames = [], heard = new Map(), marks = new Set();
   const node = (name) => ({
     name, style: { setProperty() {} }, hidden: true, complete: true, naturalWidth: 704, naturalHeight: 985, dataset: {}, setAttribute() {}, append() {},
@@ -17,16 +17,17 @@ async function onThePage({ calm = false } = {}) {
   const parts = Object.fromEntries(['.munch-page', '.munch-press', '.munch-watch', '.munch-answer'].map((part) => [part, node(part)]));
   parts['.munch-page'].dataset.answer = '/site/art/letter-answer.png';
   const holder = Object.assign(node('letter'), {
-    parentElement: node('hero'),
+    parentElement: node('hero'), offsetWidth: hidden ? 0 : 352,
     querySelector: (part) => parts[part], querySelectorAll: () => [], matches: () => false, scrollIntoView: (how) => { did.push(`scrolled ${how.block} ${how.behavior}`); },
     hasAttribute: (mark) => marks.has(mark), toggleAttribute: (mark, on) => { marks[on ? 'add' : 'delete'](mark); }
   });
   const ask = Object.assign(node('ask'), { replaceWith: (other) => { did.push(`${other.name} in the place of ask`); } });
   const yours = node('yours');
   const box = { 'mynotes-files': Object.assign(node('photos'), { click: () => { did.push('photos asked for'); } }), 'munch-ask': ask, 'mynotes-box': node('box') };
-  const was = ['document', 'Image', 'ResizeObserver', 'requestAnimationFrame', 'cancelAnimationFrame', 'getComputedStyle', 'matchMedia', 'devicePixelRatio'].map((one) => [one, Object.getOwnPropertyDescriptor(globalThis, one)]);
+  const was = ['document', 'Image', 'ResizeObserver', 'requestAnimationFrame', 'cancelAnimationFrame', 'getComputedStyle', 'matchMedia', 'devicePixelRatio', 'addEventListener'].map((one) => [one, Object.getOwnPropertyDescriptor(globalThis, one)]);
   const set = (one, value) => Object.defineProperty(globalThis, one, { value, configurable: true, writable: true });
-  set('Image', function Image() { return node('answer'); });
+  const answer = node('answer');
+  set('Image', function Image() { return answer; }); set('addEventListener', (type, fn) => { heard.set(`page ${type}`, fn); });
   set('ResizeObserver', class { observe() {} });
   set('requestAnimationFrame', (fn) => frames.push(fn)); set('cancelAnimationFrame', () => {});
   set('getComputedStyle', () => ({ position: 'absolute' })); set('devicePixelRatio', 1);
@@ -38,7 +39,7 @@ async function onThePage({ calm = false } = {}) {
   startLetter(holder);
   await new Promise(setImmediate);
   const gives = (clip) => { const e = new CustomEvent('boxfile', { detail: clip, cancelable: true }); doc.dispatchEvent(e); return e; };
-  return { did, holder, gives, press: (name, how = 'click') => heard.get(`${name} ${how}`)(), back: () => { for (const [one, had] of was) { if (had) Object.defineProperty(globalThis, one, had); else delete globalThis[one]; } } };
+  return { did, holder, gives, page: parts['.munch-page'], answer, press: (name, how = 'click') => heard.get(`${name} ${how}`)(), back: () => { for (const [one, had] of was) { if (had) Object.defineProperty(globalThis, one, had); else delete globalThis[one]; } } };
 }
 
 describe('the letter among the things to try, on a phone', () => {
@@ -65,6 +66,27 @@ describe('the letter among the things to try, on a phone', () => {
       assert.deepEqual(page.did, ['letter in the place of ask', '.munch-press has the keyboard', 'scrolled nearest smooth']);
       assert.equal(page.holder.dataset.going, '', 'eaten from that press, not from another');
     } finally { page.back(); }
+  });
+
+  it('is fetched there once the page has come, and not beside its scripts, or as it is asked for, if that is sooner', async (t) => {
+    assert.match(sitePage('home', 'https://reels.example', { values: { here: 'on' } }), /<img class="munch-page" [^>]* loading="lazy"/, 'out of sight it is not fetched by itself: 56 KB came down the line with the scripts');
+    const theirs = '/site/art/letter-answer.png';
+    const shown = await onThePage();
+    try { assert.deepEqual([shown.answer.src, shown.page.loading], [theirs, 'eager'], 'on a computer it is on show, and there at once'); } finally { shown.back(); }
+    const waits = await onThePage({ hidden: true });
+    try {
+      assert.deepEqual([waits.answer.src, waits.page.loading], [undefined, undefined]);
+      t.mock.timers.enable({ apis: ['setTimeout'] });
+      waits.press('page', 'load');
+      t.mock.timers.tick(499);
+      assert.equal(waits.answer.src, undefined, 'nor in the moment the page is made ready to press');
+      t.mock.timers.tick(1);
+      assert.deepEqual([waits.answer.src, waits.page.loading], [theirs, 'eager'], 'so it is in hand before most ask for it');
+    } finally { t.mock.timers.reset(); waits.back(); }
+    for (const [who, how] of [['ask', 'click'], ['yours', 'click'], ['.munch-page', 'load']]) {
+      const page = await onThePage({ hidden: true });
+      try { page.press(who, how); assert.deepEqual([page.answer.src, page.page.loading], [theirs, 'eager'], `${who} ${how}: nobody waits for the rest of the page`); await new Promise(setImmediate); } finally { page.back(); }
+    }
   });
 
   it('then has his key for their own under it, in a place kept for it from the first', async () => {

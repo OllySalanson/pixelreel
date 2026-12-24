@@ -31,7 +31,7 @@ async function onThePage({ calm = false } = {}) {
   });
   let made = 0;
   const parts = Object.fromEntries(['.munch-page', '.munch-press', '.munch-watch', '.munch-answer'].map((part) => [part, node()]));
-  const holder = Object.assign(node(), { parentElement: node(), querySelector: (part) => parts[part], querySelectorAll: () => [], matches: () => over, hasAttribute: () => false, toggleAttribute() {} });
+  const holder = Object.assign(node(), { parentElement: node(), offsetWidth: 352, querySelector: (part) => parts[part], querySelectorAll: () => [], matches: () => over, hasAttribute: () => false, toggleAttribute() {} });
   const doc = Object.assign(new EventTarget(), { querySelectorAll: () => [], querySelector: () => null, getElementById: () => null, createElement: () => node(made++), documentElement: { dataset: calm ? { motion: 'off' } : {} } });
   const was = ['document', 'Image', 'ResizeObserver', 'requestAnimationFrame', 'cancelAnimationFrame', 'getComputedStyle', 'matchMedia', 'devicePixelRatio', 'performance'].map((one) => [one, Object.getOwnPropertyDescriptor(globalThis, one)]);
   for (const [one, value] of Object.entries({
