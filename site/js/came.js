@@ -1,24 +1,33 @@
 // The site's own count of people, for its owner's page (service/numbers.mjs, /owner): how many came, pressed Make it, and watched what
-// they made. On only where the service has an owner to tell (<html data-came>). A device keeps the last day it did each thing, and tells
+// they made; and whether a reel somebody sends brings anybody: how many are sent, who opens one, and what those who were never here
+// before do then. On only where the service has an owner to tell (<html data-came>). A device keeps the last day it did each thing, and tells
 // the service only how many days ago that was, so nobody is counted twice and nothing says who anybody is. Nobody who asks not to be
 // tracked is counted, nor who chose Off in Easier reading (count.js), nor a browser a program works, nor the owner's own.
 //
 // A robot opens a page and does nothing, so somebody came once they moved, scrolled, pressed or typed, or stayed ten seconds with
 // the page in front of them.
 //
+// Where somebody first came from is kept on their device in one word (`first`), and told once more as they make an account, which keeps it
+// (Accounts.cameBy, accounts.mjs): what a reel sent, or a place, is worth in the end is who paid, and that is known only of an account.
+//
 // Where the law wants somebody asked before a device keeps a thing only for counting (ASK_FIRST, count.js), nothing is kept, so nobody
 // is counted.
-import { ASK_FIRST, countedOff, mayCount, onCounted, OURS } from './count.js';
+import { ASK_FIRST, count, countedOff, mayCount, onCounted, OURS } from './count.js';
 import { mineStorage, readMine } from './mine.js';
 import { currentPlace } from './place.js';
 
-/** Where a device keeps the last day it did each thing: { opened, came, pressed, watched }, each a day. */
+/**
+ * Where a device keeps the last day it did each thing: { opened, came, pressed, watched, guest, made }, each a day; `first`, where whoever
+ * has it first came from: { from, sent }, `sent` where that was a reel somebody sent them; and `sent`, the reels sent from it, by their ids.
+ */
 export const CAME = 'pixelreel-came';
 
 /** A gap as long as this or longer, or never before (GAP_MOST, numbers.mjs). */
 const MOST = 30;
 /** How long somebody is there, with the page in front, before staying says that they are a person. */
 const STAYED_MS = 10_000;
+/** The most reels sent that a device remembers, the latest: one older, sent again, is counted again. */
+const SENT_MOST = 200;
 
 const dayAt = (at) => new Date(at).toISOString().slice(0, 10);
 
@@ -30,6 +39,7 @@ export function gapOf(last, today) {
 
 /** The sites somebody may come from, by name (FROM, numbers.mjs), the first that fits: nothing else of an address is ever sent. */
 const SITES = [
+  ['email', /^(mail|outlook|webmail|email)\.|^com\.google\.android\.gm$/],   // first, as Gmail is at mail.google.com
   ['google', /(^|\.)google\.[a-z.]+$|^com\.google\.android/], ['search', /(^|\.)(bing|duckduckgo|yahoo|ecosia|brave|qwant|startpage|yandex|baidu)\.[a-z.]+$/],
   ['facebook', /(^|\.)(facebook|fb)\.(com|me)$/], ['instagram', /(^|\.)instagram\.com$/], ['reddit', /(^|\.)reddit\.com$|^com\.reddit/], ['x', /(^|\.)(twitter|x)\.com$|^t\.co$/],
   ['linkedin', /(^|\.)linkedin\.com$|^lnkd\.in$/], ['youtube', /(^|\.)(youtube\.com|youtu\.be)$/], ['tiktok', /(^|\.)tiktok\.com$/], ['whatsapp', /(^|\.)whatsapp\.(com|net)$|^wa\.me$/],
@@ -48,21 +58,47 @@ export function fromOf({ referrer = '', href }) {
   return host || named ? 'site' : 'straight';
 }
 
+/** The ways a reel is sent that have its link in them (count's `method` of reel_shared): not printed, saved as a video, or put on a website. */
+const SENDS = ['share', 'video', 'copy', 'whatsapp', 'email'];
+
 const read = (storage) => { try { return JSON.parse(storage.getItem(CAME)) ?? {}; } catch { return {}; } };
 /** Keeps them. True if they are kept, which some browsers only seem to do. */
 const write = (storage, kept) => { const said = JSON.stringify(kept); try { storage.setItem(CAME, said); return storage.getItem(CAME) === said; } catch { return false; } };
 
-/** Counts this page, and what is done on it. `tell` sends one thing to the service; `now` is for a test. */
-export function startCame({ storage = mineStorage(), now = () => Date.now(), tell = null } = {}) {
+/**
+ * Counts this page, and what is done on it. `link` says the page was opened by the link in an email to sign in, as somebody may on another
+ * device than the one they first came on: it says nothing of where they came from. `tell` sends one thing to the service; `now` is for a test.
+ */
+export function startCame({ storage = mineStorage(), now = () => Date.now(), link = false, tell = null } = {}) {
   if (!storage || navigator.webdriver || ASK_FIRST.includes(currentPlace(storage)) || !mayCount({ gpc: navigator.globalPrivacyControl === true, dnt: navigator.doNotTrack ?? globalThis.doNotTrack })) return;
   const send = tell ?? ((given) => fetch('/came', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify(given) }).catch(() => { /* not counted */ }));
   const from = fromOf({ referrer: document.referrer, href: location.href });
+  // the reel of this page, where a visitor made it on the website: only then is whoever has no key to it somebody it was sent to (sitePage, site.mjs)
+  const reel = document.documentElement.dataset.came === 'sent' ? /^\/r\/([^/]+)$/.exec(location.pathname)?.[1] ?? null : null;
+  const madeHere = (id) => readMine(mineStorage()).some((one) => one.id === id && one.key);
+  const quiet = () => countedOff() || storage.getItem(OURS);
 
+  /** Keeps `kept`, and tells the service of `given`, and Google the same step, so that the two can be laid side by side. A browser that keeps nothing would be somebody new on every page. */
+  const say = (kept, given) => {
+    if (!write(storage, kept)) return;
+    send(given);
+    if (given.step !== 'opened') count('site_step', { step: given.step });
+  };
   const did = (step) => {
     const kept = read(storage), today = dayAt(now()), gap = gapOf(kept[step], today);
-    if (gap === 0 || countedOff() || storage.getItem(OURS)) return;
-    // a browser that keeps nothing would be somebody new on every page
-    if (write(storage, { ...kept, [step]: today })) send({ step, gap, ...(step === 'came' ? { from } : {}) });
+    if (gap === 0 || quiet()) return;
+    const sent = Boolean(reel && !madeHere(reel)), first = step === 'came' && !kept.came && !link ? { from, ...(sent ? { sent } : {}) } : null;
+    say({ ...kept, [step]: today, ...(first ? { first } : {}) }, { step, gap, ...(step === 'came' ? { from, ...(first?.sent ? { sent } : {}) } : {}) });
+  };
+  /** This page's reel went to somebody, or was copied for them: once for each reel. */
+  const sentOne = () => {
+    const kept = read(storage), sent = Array.isArray(kept.sent) ? kept.sent : [];
+    if (reel && !sent.includes(reel) && !quiet()) say({ ...kept, sent: [...sent, reel].slice(-SENT_MOST) }, { step: 'sent' });
+  };
+  /** Somebody whom a reel brought has made one of their own, for the first time. */
+  const madeOne = () => {
+    const kept = read(storage);
+    if (kept.first?.sent && !kept.made && !quiet()) say({ ...kept, made: dayAt(now()) }, { step: 'made' });
   };
 
   // somebody, not a robot: any of these, once
@@ -73,6 +109,7 @@ export function startCame({ storage = mineStorage(), now = () => Date.now(), tel
     clearTimeout(timer);
     document.removeEventListener('visibilitychange', look);
     did('came');
+    if (reel && !madeHere(reel)) did('guest');
   };
   const seen = (e) => {
     if (!e.isTrusted) return;
@@ -99,6 +136,9 @@ export function startCame({ storage = mineStorage(), now = () => Date.now(), tel
   // what they press and watch, as the rest of the page says it (count, count.js) and the player does
   onCounted((name, params) => {
     if (name === 'make_step' && params.step === 'make_pressed') { did('came'); did('pressed'); }
+    if (name === 'reel_shared' && SENDS.includes(params.method)) sentOne();
+    if (name === 'reel_made') madeOne();
+    if (name === 'sign_up' && !quiet()) { count('site_step', { step: 'joined' }); if (read(storage).first) send({ step: 'joined', ...read(storage).first }); }
   });
   document.addEventListener('reelend', ({ detail }) => { if (readMine(mineStorage()).some((reel) => reel.id === detail.name && reel.key)) { did('came'); did('watched'); } });
 }

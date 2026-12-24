@@ -82,6 +82,17 @@ export function keptNote(version) {
     : `note: ${kept.ready} of the ${kept.of} things to try were made by the reel maker as it is now; the rest play as they are, and nothing need be done`;
 }
 
+/**
+ * Whether somebody who types www. before `site` is taken to the same page there: null if so, or it has no such name (one on this machine),
+ * else what happened. Shown the page under that name, nothing on it worked (properHome in service/server.mjs).
+ */
+export async function wwwFault(site, fetch) {
+  const { protocol, host, origin } = new URL(site);
+  if (protocol !== 'https:' || host.startsWith('www.')) return null;
+  const from = `https://www.${host}/plans?from=paper`, res = await fetch(from, { redirect: 'manual' }), to = res.headers.get('location');
+  return res.status === 301 && to === `${origin}/plans?from=paper` ? null : `${from} answered ${res.status}${to ? `, to ${to}` : ''}, not the same page at ${origin}`;
+}
+
 /** Runs every check; gives back whether all passed. `commit` null skips the version check. */
 export async function liveCheck({ site = SITE, commit = null, since = new Date(Date.now() - 600_000).toISOString(), out = (line) => console.log(line), fetch: plain = globalThis.fetch, logs = logErrors, wait = 300_000, gap = 10_000 } = {}) {
   const fetch = steady(plain, { gap, out });
@@ -113,6 +124,11 @@ export async function liveCheck({ site = SITE, commit = null, since = new Date(D
     const note = keptNote(await (await fetch(`${site}/version`, { cache: 'no-store' })).json());
     if (note) out(note);
   } catch { /* a note only */ }
+
+  try {
+    const fault = await wwwFault(site, fetch);
+    if (fault) fail(fault); else if (site.startsWith('https:')) pass('www. goes to the same page at the site\'s own address');
+  } catch (err) { fail(`www. did not answer: ${err.message}`); }
 
   // 3. a reel, end to end
   try {

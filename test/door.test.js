@@ -28,7 +28,7 @@ import { createFacebook, PENDING_COOKIE, tripCookie } from '../service/ways.mjs'
 import { doorReel, privacyDoor, SITE_PAGES, SITE_POLICY, sitePage, sitePolicy } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { STARTERS } from '../service/front.mjs';
-import { ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, DOOR_LOST_SAYS, keepLast, LAST, leftHere, offerSays, panelSays, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor } from '../site/js/door.js';
+import { ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, DOOR_LOST_SAYS, keepLast, LAST, leftHere, offerSays, panelSays, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor } from '../site/js/door.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-door-'));
@@ -1147,7 +1147,8 @@ describe('the website with the front door on', () => {
       head: { append: (script) => setTimeout(() => script.heard.error(), 1) }
     });
     set('location', { hash, pathname: '/', search: '' });
-    set('history', { replaceState() {} });
+    const addresses = [];
+    set('history', { replaceState: (state, title, address) => { addresses.push(address); } });
     // a check loaded answers at once with a token
     let settings = null;
     set('turnstile', cloudflare ? { render: (container, given) => { settings = given; return 1; }, reset() {}, execute() { settings.callback('token'); } } : undefined);
@@ -1179,7 +1180,7 @@ describe('the website with the front door on', () => {
     const shownIn = () => globalThis.document.documentElement.dataset.account;
     // something another tab did: `key` changed in localStorage, as the browser tells every other tab
     const elsewhere = async (key) => { handlers.get('window storage')?.({ key }); await new Promise((done) => setTimeout(done, 10)); };
-    return { elements, keys, asked, bodies, fired, press, put, body, shownIn, stored, session, elsewhere, says: elements.get('account-says') };
+    return { elements, keys, asked, bodies, fired, press, put, body, shownIn, stored, session, addresses, handles: (what) => handlers.has(what), elsewhere, says: elements.get('account-says') };
   }
   const signedInAnswer = (path) => {
     if (path === '/account/in') return Response.json({ signedIn: true, email: 'jo@example.org' });
@@ -1209,15 +1210,56 @@ describe('the website with the front door on', () => {
   });
 
   it('tells the page it is signed in as it comes back from a company, and not where it was signed in all along', async () => {
-    for (const [seen, fired] of [[null, [{ signedIn: true }]], ['in', []]]) {   // a press of a company's button forgets what was seen
-      const page = accountPage(signedInAnswer, { seen });
+    for (const [seen, hash, fired] of [[null, '', [{ signedIn: true }]], ['in', '', []], ['in', '#in=google', [{ signedIn: true }]]]) {
+      const page = accountPage(signedInAnswer, { seen, hash });
       try {
         startDoor();
         await new Promise((done) => { setTimeout(done, 10); });
-        assert.deepEqual(page.fired, fired);
+        assert.deepEqual(page.fired, fired, `seen ${seen} here last, at ${hash || 'no more than the page'}`);
       } finally {
         page.put();
       }
+    }
+  });
+
+  // with any other tab of the site open, or opened while they were at Google, that tab asked the service before they were in, and wrote
+  // that this device was signed out: the page they came back to never asked, and said Sign in over somebody signed in (24 Dec 2026)
+  it('shows somebody back from a company signed in, whatever another tab has written meanwhile', async () => {
+    for (const company of Object.keys(COMPANIES)) {
+      const page = accountPage(signedInAnswer, { seen: 'out', hash: `#in=${company}` });
+      try {
+        startDoor();
+        assert.equal(page.shownIn(), 'in', `${company}: at once`);
+        await new Promise((done) => { setTimeout(done, 10); });
+        assert.deepEqual([page.shownIn(), page.stored.get(ACCOUNT_SEEN), page.asked], ['in', 'in', ['/account']], 'and the service, asked, says the same, for the next page and every other tab');
+        assert.deepEqual([page.fired, page.addresses, page.elements.get('account').open], [[{ signedIn: true }], ['/#make'], false], 'the page goes on with what it was in the middle of, at its own address');
+      } finally {
+        page.put();
+      }
+    }
+    // an address like it, sent to somebody who is not signed in, signs nobody in and says so
+    const sent = accountPage(() => Response.json({ signedIn: false }), { seen: 'out', hash: '#in=google' });
+    try {
+      startDoor();
+      await new Promise((done) => { setTimeout(done, 10); });
+      assert.deepEqual([sent.shownIn(), sent.stored.get(ACCOUNT_SEEN), sent.fired], ['out', 'out', []]);
+    } finally {
+      sent.put();
+    }
+  });
+
+  it('leaves what other tabs go by alone as somebody goes to a company, so that none asks before they are in', async () => {
+    const page = accountPage(() => Response.json({ signedIn: false }));
+    try {
+      startDoor();
+      await new Promise((done) => { setTimeout(done, 10); });
+      for (const company of Object.keys(COMPANIES)) assert.equal(globalThis.document.getElementById(`account-${company}`)?.href, `/account/${company}?back=%2F%23make`, company);
+      await page.press('bar-key');
+      const asked = page.asked.length;
+      for (const company of Object.keys(COMPANIES)) if (page.handles(`account-${company} click`)) await page.press(`account-${company}`);
+      assert.deepEqual([page.stored.get(ACCOUNT_SEEN), page.asked.length], ['out', asked]);
+    } finally {
+      page.put();
     }
   });
 
@@ -2249,7 +2291,7 @@ describe('a new reel through the front door', () => {
     googleToken = `x.${Buffer.from(JSON.stringify({ iss: 'https://accounts.google.com', sub: '1001', aud: 'client', exp: now / 1000 + 600, nonce: sent.searchParams.get('nonce'), email: 'lee@gmail.com', email_verified: true })).toString('base64url')}.y`;
     const back = await fetch(`${local}/account/google/back?${new URLSearchParams({ state: sent.searchParams.get('state'), code: 'c' })}`, { redirect: 'manual', headers: { cookie: cookieOf(start, GOOGLE_COOKIE) } });
     assert.equal(back.status, 303);
-    assert.equal(back.headers.get('location'), '/r/abc');
+    assert.equal(back.headers.get('location'), '/r/abc#in=google', 'and the page is told, rather than left to go by what this device had last seen');
     assert.ok(cookieOf(back, 'pixelreel_account'));
     const failed = await fetch(`${local}/account/google/back?state=x&code=c`, { redirect: 'manual' });
     assert.equal(failed.headers.get('location'), '/#signed=no&by=google');
@@ -2288,7 +2330,7 @@ describe('a new reel through the front door', () => {
   it('signs in with Facebook at one press, back to the page it was on, and says so on that page when it did not', async () => {
     const at = { 'x-forwarded-for': '192.0.2.111' };
     const signed = await byFacebook({ id: '501', email: 'fay@example.org' }, { at, news: true });
-    assert.equal(signed.to, '/r/abc');
+    assert.equal(signed.to, '/r/abc#in=facebook');
     assert.equal((await whoIs(signed.account)).email, 'fay@example.org');
     assert.equal((await db.get(`accounts/${wayIdOf('facebook', '501')}`)).data.news, new Date(now).toISOString().slice(0, 10), 'and the day the box for emails was ticked');
     assert.equal((await byFacebook(null, { at, query: { error: 'access_denied' } })).to, '/r/abc#signed=off&by=facebook', 'Cancel pressed there');
@@ -2308,7 +2350,7 @@ describe('a new reel through the front door', () => {
     assert.deepEqual(await proved.json(), { signedIn: true, email: 'gus@example.org' });
     assert.equal(cookieOf(proved, PENDING_COOKIE), `${PENDING_COOKIE}=`, 'and who was asking is forgotten');
     const again = await byFacebook({ id: '502', email: 'gus@example.org' }, { at });
-    assert.deepEqual([again.to, (await whoIs(again.account)).email], ['/r/abc', 'gus@example.org'], 'one press from then on');
+    assert.deepEqual([again.to, (await whoIs(again.account)).email], ['/r/abc#in=facebook', 'gus@example.org'], 'one press from then on');
   });
 
   it('has an address a company gave proved from the account\'s own page, and no emails or prices until it is', async () => {

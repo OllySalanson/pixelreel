@@ -31,7 +31,7 @@ const RANGES = { 1: 'Today', 7: '7 days', [GAP_MOST]: `${GAP_MOST} days` };
 /** How many days the numbers are for. */
 export const rangeHtml = () => `<fieldset class="pick owner-range"><legend class="sr-only">How long</legend>${Object.entries(RANGES).map(([days, words]) => `<label><input type="radio" name="range" value="${days}"${days === '7' ? ' checked' : ''}><span>${words}</span></label>`).join('')}</fieldset>`;
 
-/** Who came, what they made, what it earned and cost, where they stopped on the way, and what was behind it: for today, 7 days or 30. */
+/** Who came, what they made, what it earned and cost, where they stopped on the way, what was behind it, and whether a sent reel brings anybody: for today, 7 days or 30. */
 export const numbersHtml = () => `<p class="account-says" id="numbers-lost" role="status"></p>
     <div class="owner-numbers" id="numbers" hidden>
     <ul class="owner-row owner-four">${numberHtml('came', 'People who came')}${numberHtml('reels', 'Reels made')}${numberHtml('joined', 'New accounts')}${numberHtml('paying', 'Paying now', { line: false })}
@@ -45,6 +45,12 @@ export const numbersHtml = () => `<p class="account-says" id="numbers-lost" role
     <div class="owner-row owner-three">
       ${[['from', 'How new people found us'], ['topics', 'What reels were about'], ['failed', 'What went wrong']].map(([id, name]) => `<section class="you-card owner-most" aria-labelledby="most-${id}-title"><h2 id="most-${id}-title">${name}</h2><ol id="most-${id}"></ol></section>`).join('\n      ')}
     </div>
+    <section class="you-card owner-way" aria-labelledby="owner-sent-title">
+      <h2 id="owner-sent-title">Does a sent reel bring people?</h2>
+      <p class="owner-answer" id="sent-says"></p>
+      <ol id="owner-sent"></ol>
+      <p class="you-small">Your own reels are left out. So are reels made in Claude: there, whoever made one looks the same as whoever was sent it.</p>
+    </section>
     <p class="you-small" id="numbers-small"></p>
     </div>`;
 

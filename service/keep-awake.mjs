@@ -59,7 +59,7 @@ export class KeepAwake {
     this.wakes = new Set();        // what waits for something to change: see #until
     this.began = now();
     this.replaced = null;          // what hands on the work in hand, and goes, once a newer release has this copy's place: main.mjs says
-    this.hurry = false;            // whether to ask again at once, where the last request did not reach it
+    this.hurry = false;            // whether to ask again at once, where the last request has not reached it
     this.going = null;             // resolves once it has handed on the reels being written, from when it does
     this.stopped = false;
     this.started = false;
@@ -160,9 +160,9 @@ export class KeepAwake {
 
   /** Resolves once one of our own requests is open here, or after ANSWER_MS; or, where this copy finds only now that it is replaced and none ever will be, once it has handed on what it was writing. */
   async #opened() {
+    // somebody has just reached this copy, so its own request will too: one asked for before, which may have gone to the copy before it, is not waited for
+    if (this.holding) { this.hurry = true; this.#changed(); }
     this.#hold();
-    this.hurry = true;   // somebody has just reached this copy, so its own request will too
-    this.#changed();
     const by = Date.now() + ANSWER_MS;
     while (!this.open.size && this.holding && !this.going && Date.now() < by) await this.#until(by - Date.now());
     if (!this.open.size) await this.going;
@@ -184,7 +184,8 @@ export class KeepAwake {
         }
         const how = {}, asked = this.#ask().then((answered) => { Object.assign(how, answered); this.#changed(); });
         const next = Date.now() + this.renew;
-        while (!('reached' in how) && !this.stopped && this.#left().length && Date.now() < next) await this.#until(next - Date.now());
+        this.hurry = false;
+        while (!('reached' in how) && !this.stopped && this.#left().length && Date.now() < next && !(this.hurry && !this.open.size)) await this.#until(next - Date.now());
         if (how.reached !== false) continue;
         await asked;
         if (how.newer && this.replaced) {
@@ -198,7 +199,6 @@ export class KeepAwake {
         if (!missed) this.log('keep awake: its request did not reach it, so it tries again until it does');
         missed = true;
         await this.#until(this.again, true);
-        this.hurry = false;
       }
       this.#letGo();
       this.holding = null;
