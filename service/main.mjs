@@ -62,6 +62,7 @@ import { Hearing } from './hear.mjs';
 import { calmed } from './calm.mjs';
 import { KeepAwake } from './keep-awake.mjs';
 import { leaving } from './leaving.mjs';
+import { loadLibraries } from './libraries.mjs';
 import { campaignDays, CLAUDE_ADDRESSES, EachDay, KEPT_PER_HOUR, limitSet, RateLimit, REFUSED_CHECKS, triesPerDay, UNHEARD_PER_HOUR } from './limits.mjs';
 import { DAY, Tally } from './tally.mjs';
 import { reelMakers } from './makers.mjs';
@@ -311,6 +312,7 @@ server.listen(port, () => {
   keepAwake.start();
 });
 const calm = calmed(server);
+during('its libraries loading', calm.then(loadLibraries)).catch((err) => log(`a library could not be loaded ahead: ${err.message}`));
 if (bank) {
   during('its pictures loading', calm.then(makersReady)).then(() => {
     const drawn = bank.size - bank.committed.size;

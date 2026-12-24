@@ -5,9 +5,10 @@
   A page needs neither. They are read once that visitor has their page and all it asks for, or as the first reel wants them.
 - **Nothing races their page any more.** The spare voice began to load, and every reel kept was looked over, just as their page asked for its 97 scripts and styles. Both wait for it now.
 
+- **It loads a third of what it did before it answers.** 470 of the 694 files it began by loading were two libraries, one to ask Claude and one to be asked by it, and no page needs either.
+
 | From the service starting to its first answer, in seconds, on a busy PC, in turn | Before | Now |
 | --- | --- | --- |
-| First time | 4.3 | 4.1 |
-| Second | 7.5 | 1.8 |
-| Third | 4.2 | 1.9 |
-| Of those, after its own files were loaded | 2.2, 3.5, 1.8 | 0.3, 0.1, 0.1 |
+| First time | 3.5 | 1.6 |
+| Second | 4.9 | 1.0 |
+| Third | 3.7 | 1.0 |

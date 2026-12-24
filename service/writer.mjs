@@ -6,7 +6,6 @@
 // Anthropic's side. The one page that tool cannot read, a GitHub repository's, the service
 // reads from GitHub's API at an address of its own making (service/github.mjs). A link another
 // writer writes about (eitherWriter) is read by the service, which trusts nothing of it (service/pages.mjs).
-import Anthropic from '@anthropic-ai/sdk';
 import { SITE_MOST, SOURCES_MOST } from '../site/js/checked.js';
 import { fewWords, isLink, linksAmong, LOCKED_PDF_SAYS, LONG_PICTURE_SAYS, PAUSED_SAYS } from '../site/js/given.js';
 import { ReelError } from '../src/reel.js';
@@ -18,6 +17,7 @@ import { DEEPER, padding, spokenWords, thinness } from './depth.mjs';
 import { PICTURE_HERE } from './docx.mjs';
 import { readRepo, repoOf, repoText } from './github.mjs';
 import { hintLine, wordsGiven } from './hints.mjs';
+import { Anthropic, claudeClient } from './libraries.mjs';
 import { foundNotes, LookupError, tidySearches } from './lookup.mjs';
 import { formatGuide } from './mcp.mjs';
 import { countryOf, NATIONS, placeName } from '../site/js/place.js';
@@ -626,7 +626,7 @@ const askAgain = (source) => (source.kind === 'words' ? ask(source)
  * billing_error, or the 400 it gave on 15 Dec 2026, "Your credit balance is too low to access the Anthropic API"), or its
  * key is refused (401, 403). Nothing can be written for anyone until that is put right, so trying again does not help.
  */
-export const turnedAway = (err) => err instanceof Anthropic.APIError && (err.status === 401 || err.status === 402 || err.status === 403
+export const turnedAway = (err) => err instanceof Anthropic().APIError && (err.status === 401 || err.status === 402 || err.status === 403
   || err.error?.error?.type === 'billing_error' || (err.status === 400 && /credit balance/i.test(err.message ?? '')));
 
 /**
@@ -671,21 +671,21 @@ export const turnedAway = (err) => err instanceof Anthropic.APIError && (err.sta
  * `onKept(told)` is told what a reply was told, each time that was kept to hand for an hour (refresh.mjs).
  */
 export function createWriter({ client = null, model = 'claude-sonnet-5-5', effort = 'low', maxInputTokens = 50_000, pictures = 'stage', draws = false, log = () => {}, get = globalThis.fetch, searches = null, now = () => Date.now(), handsOver = false, leaves = [], readPage = null, readPdf = null, lookUp = null, hints = null, thin = pictures === 'cards' ? null : thinness, padded = pictures === 'cards' ? null : padding, firstWithin = CLAUDE_FIRST_SCENE_MS, gapWithin = CLAUDE_SCENE_GAP_MS, onKept = () => {} } = {}) {
-  client ??= new Anthropic({ timeout: 120_000, maxRetries: 1 });
+  client ??= claudeClient({ timeout: 120_000, maxRetries: 1 });
   /** Runs one call to the Claude API. What goes wrong before Claude has read anything is told to the visitor in plain words, and costs them nothing. */
   const call = async (run) => {
     try {
       return await run();
     } catch (err) {
-      if (err instanceof Anthropic.RateLimitError) throw new TryError('Claude is busy just now. Try again in a minute.', { free: true });
-      if (err instanceof Anthropic.APIConnectionError) throw new TryError('Claude could not be reached. Try again in a minute.', { free: true });
+      if (err instanceof Anthropic().RateLimitError) throw new TryError('Claude is busy just now. Try again in a minute.', { free: true });
+      if (err instanceof Anthropic().APIConnectionError) throw new TryError('Claude could not be reached. Try again in a minute.', { free: true });
       // the service itself turned away (no credit left, its key refused) is ours to put right, and no visitor can: say so
       // in the log, and to the visitor that no reel can be made just now, which pauses Make it right here (server.mjs)
       if (turnedAway(err)) {
         log(`try: the Claude API turned the service itself away (${err.status}): ${err.message}`);
         throw new TryError(PAUSED_SAYS, { free: true, paused: true });
       }
-      if (err instanceof Anthropic.APIError) {
+      if (err instanceof Anthropic().APIError) {
         log(`try: the Claude API answered ${err.status}: ${err.message}`);
         // a file nobody can open is said so, and never "try again", which can never work (odd-data hunt F3, 18 Dec 2026)
         if (err.status === 400 && /PDF specified is password protected/i.test(err.message)) throw new TryError(LOCKED_PDF_SAYS, { free: true, final: true });
@@ -836,7 +836,7 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
         if (cents > 0) onCost(cents);
         made += (live?.currentMessage?.content ?? []).filter((block) => block.type === 'server_tool_use' && block.name === 'web_search').length;
         // cut off as it was written, which the client says with an error of no kind of its own: no more the visitor's doing than one that goes quiet
-        const cut = !late && live?.currentMessage && err instanceof Anthropic.AnthropicError && !(err instanceof Anthropic.APIError);
+        const cut = !late && live?.currentMessage && err instanceof Anthropic().AnthropicError && !(err instanceof Anthropic().APIError);
         if (!late && !cut) throw err;
         log(late ? `try: ${model} sent no ${late.what} in ${late.ms / 1000} s, so the reel is given up` : `try: ${model}'s reply was cut off (${err.message}), so the reel is given up`);
         // the visitor's reel is given back either way: before its first scene little was written to pay for, after it something was, so the day keeps it
@@ -853,7 +853,7 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
             return await stream();
           } catch (err) {
             // an account the API will not search for writes its reels as it did before there was searching, rather than none at all
-            if (!(search === 'on' && turn === 0 && err instanceof Anthropic.BadRequestError && /web.?search/i.test(err.message))) throw err;
+            if (!(search === 'on' && turn === 0 && err instanceof Anthropic().BadRequestError && /web.?search/i.test(err.message))) throw err;
             log(`try: the Claude API would not search the web (${err.status}): ${err.message}`);
             search = null;
             system = told();
