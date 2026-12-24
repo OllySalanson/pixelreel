@@ -165,7 +165,7 @@ async function handleReel(req, res, id, rest, context) {
     // the reel on another website, in that website's frame (Put it on my website): the one page any website may frame
     // (EMBED_POLICY). One deleted says so there, in its place, rather than leaving a hole in that website's page
     const page = embedPage(baseUrl, { id, title: status?.title ?? 'A pixel reel', ours: Boolean(status) && await isOurOwn(reels, id, status), lang: status && status.language !== 'english' ? LANG_CODES[status.language] ?? null : null, end: status?.end ?? null });
-    sendSqueezed(req, res, status ? 200 : 404, squeezed(page), { ...SAFE, ...UNLISTED, 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'content-security-policy': EMBED_POLICY });
+    sendSqueezed(req, res, status ? 200 : 404, squeezedNow(req, page), { ...SAFE, ...UNLISTED, 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'content-security-policy': EMBED_POLICY });
     return;
   }
   if (!status) {
@@ -191,7 +191,7 @@ async function handleReel(req, res, id, rest, context) {
       // The wide one where there is one, as it sits beside words there, and else the upright one, which a reel made on a phone has
       ...(named && FILM_KINDS.some((kind) => status[kind] === 'ready') ? { video: status.video === 'ready' ? { url: filmAt(baseUrl, status, 'video'), ...VIDEO_SIZE } : { url: filmAt(baseUrl, status, 'upright'), ...UPRIGHT_SIZE } } : {})
     });
-    sendSqueezed(req, res, 200, squeezed(page), { ...SAFE, ...UNLISTED, 'content-type': 'text/html; charset=utf-8', 'content-security-policy': sitePolicy(context.counting, context.door?.page ?? null), ...(context.door?.renewal(req) ?? {}), 'cache-control': 'no-store' });
+    sendSqueezed(req, res, 200, squeezedNow(req, page), { ...SAFE, ...UNLISTED, 'content-type': 'text/html; charset=utf-8', 'content-security-policy': sitePolicy(context.counting, context.door?.page ?? null), ...(context.door?.renewal(req) ?? {}), 'cache-control': 'no-store' });
     return;
   }
   if (rest === 'play.json') {
@@ -1192,7 +1192,7 @@ function sendSitePage(req, res, status, name, context, extra = {}, { cartoon = n
   let page = fresh || cartoon ? null : pages.get(name);
   if (!page || (page.said ?? '') !== said) {
     const html = pageHtml(name, context, cartoon ? { cartoon } : lasts ? { lasts } : {}, own);
-    page = squeezed(html);
+    page = cartoon ? squeezedNow(req, html) : squeezed(html);
     page.tag = tagOf(page.bytes);
     page.said = said;
     if (!fresh && !cartoon) pages.set(name, page);
@@ -1222,7 +1222,7 @@ function sendExamplePlay(res, name, { baseUrl, door }) {
 function sendExampleEmbed(req, res, name, { baseUrl }) {
   const { title } = JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8'));
   const page = embedPage(baseUrl, { id: name, title, ours: true, at: `/watch/${name}` });
-  sendSqueezed(req, res, 200, squeezed(page), { ...SAFE, ...UNLISTED, 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'content-security-policy': EMBED_POLICY });
+  sendSqueezed(req, res, 200, squeezedNow(req, page), { ...SAFE, ...UNLISTED, 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'content-security-policy': EMBED_POLICY });
 }
 
 /** Everything the press page gives away, in one file (press.mjs): put together from the page as it is served, once, and kept with the pages. */

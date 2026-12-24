@@ -67,7 +67,7 @@ export function staticFile(path) {
   if (kept && kept.mtimeMs === stat.mtimeMs && kept.size === stat.size) return kept;
   const bytes = readFileSync(file), ext = extname(file);
   const bare = { '.css': bareCss, '.js': bareJs }[ext], sent = bare ? bare(bytes.toString('utf8')) : bytes;   // their notes are for whoever changes them
-  const entry = { ...(TEXT.has(ext) ? squeezed(sent) : { bytes }), type: TYPES[ext], keep: rule[1], mtimeMs: stat.mtimeMs, size: stat.size, tag: tagOf(bytes) };
+  const entry = Object.assign(TEXT.has(ext) ? squeezed(sent) : { bytes }, { type: TYPES[ext], keep: rule[1], mtimeMs: stat.mtimeMs, size: stat.size, tag: tagOf(bytes) });
   files.set(path, entry);
   return entry;
 }
@@ -218,30 +218,52 @@ const GONE = 'globalThis.pixelreelGone = true;\n';
 /** A tag that changes when the bytes do, for a browser to say which copy it has. */
 export const tagOf = (bytes) => `"${createHash('sha256').update(bytes).digest('base64url').slice(0, 20)}"`;
 
-/** Text ready to send: { bytes } and, unless it is tiny, the same compressed two ways: `br` and `gzip`. */
+/** Text of so many bytes or fewer is sent as it is. */
+const TINY = 512;
+
+/**
+ * How hard the best way squeezes what is kept. One more, 9, makes the front page's 97 scripts and styles 519 KB and not 520, for a second of the one
+ * processor every visitor waits on, and not a fifth of one (24 Dec 2026).
+ */
+const KEPT = 8;
+
+/** Bytes, and the same compressed two ways, `br` and `gzip`: each made the first time it is asked for, and kept. */
+class Squeezed {
+  #br = null;
+  #gzip = null;
+  constructor(bytes) { this.bytes = bytes; }
+  get br() { return (this.#br ??= brotliCompressSync(this.bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: KEPT } })); }
+  get gzip() { return (this.#gzip ??= gzipSync(this.bytes, { level: 9 })); }
+}
+
+/**
+ * Text that is kept and sent again and again: { bytes } and, unless it is tiny, `br` and `gzip`. Neither is made before a browser that takes it asks: the
+ * first page after the service woke waited for every script and style of the site to be squeezed both ways, a second and more, though all it wanted of
+ * them was their version (24 Dec 2026).
+ */
 export function squeezed(text) {
   const bytes = Buffer.from(text);
-  if (bytes.length <= 512) return { bytes };
-  return { bytes, br: brotliCompressSync(bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: 9 } }), gzip: gzipSync(bytes, { level: 9 }) };
+  return bytes.length <= TINY ? { bytes } : new Squeezed(bytes);
 }
 
 /**
  * Text written for this one answer, for sendSqueezed: compressed the one way the browser that asks takes, and quickly, as everybody else waits on
- * it. A drawn reel's 200 KB (docs/service.md, "Drawn answers") is 85 KB after 5 ms, where the best `br` can do is 83 KB after 64.
+ * it. A drawn reel's 200 KB (docs/service.md, "Drawn answers") is 85 KB after 5 ms, where the best `br` can do is 83 KB after 64; a reel's page
+ * is 9.4 KB after 1 ms, where the best is 8.6 KB after 16, and both ways were made of it for everybody who opened it (24 Dec 2026).
  */
 export function squeezedNow(req, text) {
   const bytes = Buffer.from(text), accepts = String(req.headers['accept-encoding'] ?? '');
-  if (bytes.length <= 512) return { bytes };
+  if (bytes.length <= TINY) return { bytes };
   if (/\bbr\b/.test(accepts)) return { bytes, br: brotliCompressSync(bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: 4 } }) };
   return /\bgzip\b/.test(accepts) ? { bytes, gzip: gzipSync(bytes) } : { bytes };
 }
 
-/** Sends `entry` (from squeezed) compressed the best way the browser takes, or as it is. */
+/** Sends `entry` (from squeezed, or squeezedNow) compressed the best way the browser takes, or as it is. */
 export function sendSqueezed(req, res, status, entry, headers) {
   const accepts = String(req.headers['accept-encoding'] ?? '');
-  const coding = entry.br && /\bbr\b/.test(accepts) ? 'br' : entry.gzip && /\bgzip\b/.test(accepts) ? 'gzip' : null;
+  const coding = 'br' in entry && /\bbr\b/.test(accepts) ? 'br' : 'gzip' in entry && /\bgzip\b/.test(accepts) ? 'gzip' : null;
   const body = coding ? entry[coding] : entry.bytes;
-  res.writeHead(status, { ...headers, ...(coding ? { 'content-encoding': coding } : {}), ...(entry.br || entry.gzip ? { vary: 'accept-encoding' } : {}), 'content-length': body.length });
+  res.writeHead(status, { ...headers, ...(coding ? { 'content-encoding': coding } : {}), ...(entry.bytes.length > TINY ? { vary: 'accept-encoding' } : {}), 'content-length': body.length });
   res.end(req.method === 'HEAD' ? undefined : body);
 }
 
@@ -264,7 +286,7 @@ export function sendStatic(req, res, path, safe = {}, fresh = false) {
   const most = version ? YEAR : file.keep, keep = fresh || !most ? 'no-cache' : `public, max-age=${most}${most >= YEAR ? ', immutable' : ''}`;
   const headers = { ...safe, 'content-type': file.type, etag: file.tag, 'cache-control': keep };
   if (req.headers['if-none-match'] === file.tag) { res.writeHead(304, headers).end(); return true; }
-  if (file.br) sendSqueezed(req, res, 200, file, headers);
+  if ('br' in file) sendSqueezed(req, res, 200, file, headers);
   else sendBytes(req, res, file.bytes, headers);   // sound and pictures: as they are, a part at a time if asked
   return true;
 }
