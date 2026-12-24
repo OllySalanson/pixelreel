@@ -1151,7 +1151,7 @@ describe('making a reel starts on the home page', () => {
     for (const door of [null, { sitekey: 'k', ways: ['google'], signUp: true, free: { most: 3, period: 'month' } }]) {
       const said = sitePage('claude', 'https://reels.example', { values: { here: 'on' }, door }).split('<main')[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' '), at = said.indexOf('every Claude plan');
       assert.ok(at > 0, 'the page says which plans it works on');
-      claims.push(['the page', said.slice(at, at + 240)]);
+      assert.match(said.slice(at, at + 240), /At work\? Whoever runs Claude there adds it\./, 'and who has to, where it is somebody else');
     }
     for (const [file, after] of claims) assert.match(after, /Team or Enterprise plan, whoever runs Claude/, file);
     assert.match(readFileSync(new URL('../site/pages/claude.html', import.meta.url), 'utf8'), /<details id="at-work">\s*<summary>I use Claude at work<\/summary>\s*<p>[^<]*Send them this page\. Once they have added it, press <strong>Connect<\/strong>/, 'and what somebody who cannot add it does');
@@ -1326,7 +1326,7 @@ describe('waiting for a reel that is being made', () => {
     assert.ok(glued.every((words) => words.length <= 13), glued.join(', '));
     assert.equal(waitingFor({ state: 'queued' }).words, 'It is written. Pixel\u00a0Reel adds the\u00a0voice next.');
     assert.equal(waitingFor({ state: 'queued', narrator: 'Stuart' }).words, 'It is written. Pixel\u00a0Reel adds Stuart’s voice next.');
-    // a sentence kept whole where it fits: the line under a made reel is two
+    // a sentence kept whole where it fits
     const css = readFileSync(root('site/css/site.css'), 'utf8'), html = readFileSync(root('site/pages/reel.html'), 'utf8');
     assert.match(css, /\n\.whole \{ display: inline-block; \}/);
     // the wait's words too, which are balanced as a caption is, and broke inside the first of two: "Peter is reading / it
@@ -1334,7 +1334,7 @@ describe('waiting for a reel that is being made', () => {
     assert.deepEqual(wholeSentences('Pixel\u00a0Reel is adding the\u00a0voice: scene 2 of 6. Not long now.'), ['Pixel\u00a0Reel is adding the\u00a0voice: scene 2 of 6.', 'Not long now.']);
     assert.deepEqual(wholeSentences('Writing\u00a0it: about half a minute.'), ['Writing\u00a0it: about half a minute.']);
     assert.match(readFileSync(root('site/js/watch.js'), 'utf8'), /\n {4}const show = \(line\) => words\.replaceChildren\(\.\.\.wholeSentences\(line\)\.flatMap\(\(sentence, i\) => \[\.\.\.\(i \? \[' '\] : \[\]\), Object\.assign\(document\.createElement\('span'\), \{ className: 'whole', textContent: sentence \}\)\]\)\);/);
-    assert.match(html, /<p id="watch-kept"\{\{keptshown\}\}><span class="whole">Only people with this link can watch\.<\/span> <span class="whole">It stays until whoever made it deletes it\.<\/span><\/p>/);
+    assert.match(html, /<p id="watch-kept"\{\{keptshown\}\}>Only people with this link can watch\.<\/p>/);
   });
 
   it('never ends a line on the first word of a reel\'s next sentence, nor its name on a word left behind, on a phone', () => {
@@ -1346,7 +1346,7 @@ describe('waiting for a reel that is being made', () => {
     assert.match(readFileSync(root('service/site.mjs'), 'utf8'), /const own = waiting \? null : reel\?\.intro \?\? INTRO;\n {2}const intro = waiting \? wholeHtml\(waitingFor\(\{ state: waiting\.state, narrator: waiting\.who \}\)\.words\) : escapeHtml\(keepStarts\(own\)\);/, 'and the page before it');
     assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\n\.reel-title \{[^}]*text-wrap: balance; \}/);
     for (const page of ['reel', 'watch']) {
-      assert.match(readFileSync(root(`site/pages/${page}.html`), 'utf8'), /<p class="lead">Pixel Reel turns anything wordy into a short cartoon like <span class="whole">this one\.<\/span> <span class="whole">\{\{freelead\}\}<\/span><\/p>/);   // "It is free." (tillWords)
+      assert.match(readFileSync(root(`site/pages/${page}.html`), 'utf8'), /<p class="lead">\{\{freelead\}\}<\/p>/);   // "It is free." (tillWords)
     }
   });
 
@@ -1438,7 +1438,7 @@ describe('waiting for a reel that is being made', () => {
     assert.match(made, /<button class="btn btn-gold" type="button" data-send-it data-send="Tea">Send it<\/button>/);
     assert.doesNotMatch(made, /watch-video|Share video/, 'the video is what Send it sends on a phone, and in its panel on a computer');
     assert.match(made, /id="watch-keep"><span class="on">Save to Your reels<\/span><span>Take it off<\/span><\/button>/, 'as kept.js names them');
-    assert.match(made, /<p id="watch-kept"><span class="whole">Only people with this link can watch\.<\/span> <span class="whole">It stays until whoever made it deletes it\.<\/span><\/p>/);
+    assert.match(made, /<p id="watch-kept">Only people with this link can watch\.<\/p>/);
     assert.doesNotMatch(made, /watch-another|watch-again/, 'Make another is at its end, and the remakes are under the box beside it');
     assert.match(made, /id="watch-retry" href="\/#make" hidden>/);
     // a reel being made is not offered to send until it can be played (flow round 1216d, Tia: while its voice was added, the
@@ -5570,7 +5570,7 @@ describe('press words to hear them', () => {
 describe('adding it to Claude from a phone', () => {
   it('tells someone on a phone that a computer is easier with the presses, not at the foot of the page', () => {
     const presses = html.claude.slice(html.claude.indexOf('id="presses-title"'), html.claude.indexOf('id="stuck-title"'));
-    assert.match(presses, /Open Claude<\/a>[\s\S]*<div class="add-phone" data-on-phone hidden>\s*<p><strong>On a phone\?<\/strong> It is easiest to add it on a computer\./);
+    assert.match(presses, /Open Claude<\/a>[\s\S]*<div class="add-phone" data-on-phone hidden>\s*<p><strong>On a phone\?<\/strong> Add it on a computer\./);
     const app = readFileSync(root('site/js/app.js'), 'utf8');
     assert.match(app, /querySelectorAll\('\[data-on-phone\]'\)\) part\.hidden = device === 'computer';/);
     assert.match(app, /querySelectorAll\('\[data-not-phone\]'\)\) part\.hidden = device !== 'computer';/);

@@ -50,6 +50,6 @@ describe('the presses on Add to Claude', () => {
 
   it('tells whoever has never used Claude that they need not, where a reel can be made on the site', () => {
     assert.doesNotMatch(page, /Never used Claude/);
-    assert.match(here, /Never used Claude\?<\/strong> You do not need it\. <a href="\/#make">/);
+    assert.match(here, /Never used Claude\? <a href="\/#make">Make a reel right here<\/a>\./);
   });
 });
