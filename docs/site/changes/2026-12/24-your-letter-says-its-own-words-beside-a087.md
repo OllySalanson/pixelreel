@@ -13,3 +13,8 @@
 ## Walked
 
 - **Step**: 5. Watch
+- **Who and where**: somebody with a late tax return, and somebody with a parking charge, each with the cartoon of their own letter, at eight widths from a small phone to a wide screen, with the biggest letters, at night, and on paper
+- **Before**: a sum on the cartoon, and nothing to say where it came from
+- **After**: the letter's own line beside it, with the sum marked, and nothing covered at any width
+- **Judges**: eight fresh ones each time, told nothing, with two pictures the same as a trap. The tax letter on a phone: 8 of 8 for the slip. On a laptop: 8 of 8. The parking letter on a phone, held still where the slip has pushed Play off the
+  first screen: 6 of 8. "So I can check it is true, even if I must scroll to find Play." The Play on the picture, before it begins, is on the first screen as ever
