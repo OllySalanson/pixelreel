@@ -18,6 +18,23 @@ sails; with the notes, on the same twelve questions, it named the computer keybo
 ship's mast, the letter A, the tectonic plate and the river bank. Give any new thing whose
 name means two things a note.
 
+## Real people and grave subjects
+
+Since 24 Dec 2026, in every reel however it was made (the website, Claude, the skill, a kept one), as `normalizeReel` reads it (`src/grave.js`):
+
+- **A real person is a plain grey figure with their name**, never given a skin, hair or face by chance. A label is taken for a
+  name when it is no word for anybody at all (`ANYBODY`: a shopkeeper, your daughter) and is nowhere in the reel in small
+  letters; a country or a firm on a person counts too. Everybody else in that reel is grey with them, but You. Somebody whose
+  skin **and** hair are both told is drawn so. A role that comes out grey wants its word in `ANYBODY`.
+- **What tells of people's deaths is told quietly**: one dark backdrop, still pictures that only fade in (a candle, names, a
+  date, a map, a railway line: `QUIET`), people as grey figures, anything else as its words alone. No ticks, no crosses, no
+  cheering, no Reelie. Every word said stays as it is. Some words make the whole reel so wherever they are said (`ALWAYS`: a
+  genocide, a massacre, terror, a suicide); others (`DEATHS`) only their own scene, or the reel where its name, its first
+  scene or two scenes have one. `HARMLESS` is what sounds so and is not (a flame dies, soap kills germs): plain is safer than
+  wrong, so add to it only what was seen to go wrong.
+
+`test/grave.test.js` holds both to these, and holds the site's own reels to not being touched by them.
+
 ## What people wear
 
 A person's `wears` (312 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a

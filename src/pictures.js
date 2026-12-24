@@ -1,6 +1,7 @@
 // Ready-made pictures: a scene can say picture: { type: 'list', items: [...] } instead of
 // writing draw(t, px). Each one animates in time with the scene. Data only, so a script or
 // an AI agent can write a whole reel without a line of drawing code.
+import { FIGURE } from './grave.js';
 import { ICON_SIZE, ICONS } from './icons.js';
 import { PALETTE } from './palette.js';
 import { outfitOn, PEOPLE, TOPS, LEGS, WEARS } from './library.js';
@@ -379,6 +380,7 @@ function hash(str) {
  * Null for an icon that is not one person.
  */
 export function personLook(item, i = 0) {
+  if (item.grey) return { t: FIGURE };   // a real person (greyItem, grave.js)
   if (!PERSON_ICONS.includes(item.icon)) return null;
   const h = hash((item.label ?? `${item.icon} ${i}`).trim().toLowerCase());
   const skin = item.skin ?? Object.keys(SKINS)[h % 3], hairs = HAIR_FOR[skin];
@@ -576,8 +578,12 @@ const bare = (label) => label?.replace(/^(your|my|our|his|her|their|the)\s+(?=\S
  * The person called You, in any scene, or known as `you`, is whoever is watching, in every scene, its words and whatever is under them there aside. Where they have said how they look, `you` draws them, dressed as a scene has them:
  * you(wears) gives { rows, colours }, all through the reel, but never You as a baby or a child, long ago. Where they have not, they are anybody, as above (24 Dec 2026: of 215
  * such people in the 93 reels kept ready, 115 were an outline with no face and 99 a woman nobody had asked for).
+ *
+ * A real person, by the name on them (`named`, namesOf in grave.js), is a plain grey figure all through, in whatever else they were to wear:
+ * nobody who has a face of their own is given one by chance. So is everybody with them, but whoever is watching. Only where both
+ * somebody's skin and their hair are told are they drawn so.
  */
-export function samePeople(pictures, says = [], you = null) {
+export function samePeople(pictures, says = [], you = null, named = () => false) {
   const byLabel = new Map(), byId = new Map();
   const cast = pictures.map((p, i) => {
     if (p?.type !== 'stage') return [];
@@ -593,6 +599,7 @@ export function samePeople(pictures, says = [], you = null) {
       here.add(who);
       if (label && !byLabel.has(label)) byLabel.set(label, who);
       if (!byId.has(th.id)) byId.set(th.id, { who, label: th.label });
+      if (named(th.label)) who.real = true;
       who.skin ??= th.skin;
       who.hair ??= th.hair;
       if (th.wears && WEARS[th.wears]) who.dressed = true;
@@ -602,11 +609,24 @@ export function samePeople(pictures, says = [], you = null) {
       return who;
     });
   });
-  return pictures.map((p, i) => (!cast[i].some(Boolean) ? p : {
+  // and where one real person is, so is everybody but whoever is watching: who the others were is part of what happened
+  const real = cast.some((all) => all.some((who) => who?.real)), grey = (who) => Boolean(who) && real && !who.you && !(who.skin && who.hair);
+  /** A move that turns somebody into a real person, or a real person into somebody else (older, crowned), has them the plain grey figure too. */
+  const turned = (p, i) => (move) => {
+    if (move.do !== 'change' || !Object.hasOwn(PEOPLE, move.what)) return move;
+    const at = p.things.findIndex((th) => th.id === move.who);
+    if (!grey(cast[i][at]) && !named(move.label)) return move;
+    return { ...move, what: 'person', wears: undefined, grey: true };
+  };
+  return pictures.map((p, i) => (p?.type !== 'stage' ? p : {
     ...p,
+    ...(Array.isArray(p.moves) ? { moves: p.moves.map(turned(p, i)) } : {}),
     things: p.things.map((th, j) => {
       const who = cast[i][j];
       if (!who) return th;
+      if (grey(who)) {
+        return { ...th, is: 'person', wears: undefined, skin: undefined, hair: undefined, grey: true, ...(GROWN.has(th.is) || PEOPLE[th.is].outline ? {} : { size: 'small' }), known: { as: who.as } };
+      }
       const [kind] = who.kinds, outline = PEOPLE[th.is].outline === true, [called] = who.called;
       const somebody = who.called.size === 1 ? called : hash(`${who.as} at work`) % 2 ? 'woman' : 'man';
       const seen = outline && who.named && who.kinds.size === 1 && GROWN.has(kind) ? kind : outline && who.dressed ? somebody : th.is;
@@ -626,6 +646,7 @@ export function samePeople(pictures, says = [], you = null) {
 export function stageLook(th) {
   const person = PEOPLE[th.is];
   if (!person) return null;
+  if (th.grey) return { C: FIGURE, F: FIGURE, T: FIGURE };
   if (th.known?.you) return th.known.you.colours;
   const h = hash(th.known?.as ?? ownName(th)), wears = outfitOn(th.is, th.wears);
   const top = wears?.C ?? TOPS[Math.floor(h / 7) % TOPS.length], accents = { ...(wears?.A ? { A: wears.A } : {}), ...(wears?.Z ? { Z: wears.Z } : {}) };
