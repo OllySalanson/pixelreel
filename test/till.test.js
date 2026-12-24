@@ -818,12 +818,12 @@ describe('the pages, with the till off and on', () => {
     const html = page('plans', on), cards = html.split('<li class="plan" data-plan=').slice(1).map((card) => card.split('</li>')[0]);
     assert.deepEqual(cards.map((card) => [/^"([^"]+)/, /data-price>([^<]+)/, /data-choose>Get (\d+)</].map((what) => what.exec(card)[1])), [['small', '£1', '3'], ['big', '£4', '9']]);
     assert.deepEqual(cards.map((card) => card.includes('Your name and logo at the end. Made first when it is busy.')), [false, true], 'what the big one gives, on it alone');
-    assert.match(html, /<b>2<\/b><p>new reels a month <strong>Free<\/strong><\/p><a class="btn btn-paper" href="\/#make">Start free</, 'and the free one, in the same list');
+    assert.match(html, /<b>2<\/b><p>new films a month <strong>Free<\/strong><\/p><a class="btn btn-paper" href="\/#make">Start free</, 'and the free one, in the same list');
     assert.match(html, /Email us in the first 14 days and you get it all back/);
     // the wall has a picture for each reel: three, then the six more that the big one gives, twenty across and ten on a phone
     const { across, wide, gap } = PLAN_WALL, long = (n) => n * (wide + gap) - gap, wall = html.split('id="plans-wall"')[1].split('</div>')[0];
     assert.deepEqual([...wall.matchAll(/<svg y="0" width="(\d+)"/g)].map(([, width]) => Number(width)), [long(3), long(3), long(6), long(6)]);
-    assert.deepEqual([...wall.matchAll(/class="wall-(\d+)"|<p>([^<]+)/g)].map(([, size, says]) => says ?? Number(size)), [across, across / 2, '3 reels', across, across / 2, '9 reels']);
+    assert.deepEqual([...wall.matchAll(/class="wall-(\d+)"|<p>(\d+) <span class="for-out">films<\/span><span class="for-in">reels</g)].map(([, size, many]) => (many ? `${many} of them` : Number(size))), [across, across / 2, '3 of them', across, across / 2, '9 of them']);
     // the wall stands beside the list by the room there is in the reader's own letters, never by the browser's width: "month" was cut in two (24 Dec 2026)
     const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
     assert.match(css, /\n\.plans-page > \.wrap \{ container: plans \/ inline-size; \}\n@container plans \(width >= 69rem\) \{\n {2}#plans-pick \{ grid-template-columns: minmax\(0, 1fr\) auto; \}/);
