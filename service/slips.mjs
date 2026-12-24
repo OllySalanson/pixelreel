@@ -107,7 +107,7 @@ export function sentencesOf(paper) {
   for (const block of String(paper ?? '').replace(/\r\n?/g, '\n').split(/\n\s*\n/).flatMap(columnsOf)) {
     let listed = false;   // under a lead, lines with no marks of their own are each a thing by themselves
     for (const [i, one] of block.split('\n').map((words) => words.trim()).filter(Boolean).entries()) {
-      const line = one.replace(/\s+/g, ' '), row = / {3}/.test(one);   // a row of a table in a PDF, its columns apart as they stand there
+      const line = one.replace(/ \| |\s+/g, ' '), row = / {3}| \| |\t/.test(one);   // a row of a table: its columns stand apart in a PDF, and between bars, which are not the letter's, in a Word file
       const last = i ? lines.at(-1) : null, item = BULLET.test(line), end = line.slice(-ENDS);
       // a list, a table or an address: short lines that do not run on; else a paragraph whose lines do
       const goesOn = last && !item && !row && !last.row && !/[.!?:]$/.test(last.end) && (last.long > 55 || RUNS_ON.test(last.end) || (/^[a-z]/.test(line) && (last.item || (!listed && last.turned))));

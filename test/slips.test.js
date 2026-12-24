@@ -135,6 +135,9 @@ describe('a line of the letter that is cut', () => {
     const table = 'Less 25% single person discount, 1 November 2026 to 31 March 2027        £201.05\nless payments received, thank you                                        £1,555.20\nleft to pay                                                              £187.75';
     assert.equal(quote(table, 'Left to pay £187.75'), 'left to pay £187.75');
     assert.equal(quote(table, '£1,555.20 received'), 'less payments received, thank you £1,555.20');
+    const word = 'What it is for | Amount\nBand C charge, 1 April 2026 to 31 March 2027, for your home | £1,944.00\nLess payments received, thank you | £1,555.20\nLeft to pay | £187.75';
+    assert.equal(quote(word, 'Left to pay £187.75'), 'Left to pay £187.75');
+    assert.equal(quote(word, 'A £1,944 charge'), 'Band C charge, 1 April 2026 to 31 March 2027, for your home £1,944.00');
   });
 
   it('is found in a letter in euros or dollars, and in Welsh and the languages a reel may be in', () => {
