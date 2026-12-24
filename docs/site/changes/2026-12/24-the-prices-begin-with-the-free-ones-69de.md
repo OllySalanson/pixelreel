@@ -6,3 +6,4 @@
 - In a test of our own, not a survey of visitors, eight made-up customers saw each page for five seconds. Of the one before, three knew there was a free way in, and one what to press for
   it. Of this one, seven and seven, and seven knew that no card is needed, where nobody did. Asked which they would rather have, all eight chose this one.
 - What each plan costs and gives is as it was. Whoever is signed in sees the page as before.
+- Where no plan is sold, as in Japan, the free ones come first too, and after them that the plans are only in some countries.

@@ -2176,6 +2176,7 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
    picture for each reel, which is under it on a phone */
 #plans-pick { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem 2.5rem; align-items: start; margin-top: 1rem; }
 #plans-pick > .account-says:empty { display: none; }
+:root:not([data-account="in"]) #plans-pick:has(#plans-more[hidden]) > .account-says { order: 1; }   /* where nothing is sold: what they can have for nothing first, and then that */
 #plans-pick .account-buttons:has(> :not([hidden])) { margin-top: 1.25rem; }
 #plans-says { font-size: 1.125rem; }
 .plans-what { max-width: none; margin: 0; font-size: 1.25rem; line-height: 1.4; text-wrap: balance; }
