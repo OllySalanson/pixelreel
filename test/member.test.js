@@ -42,6 +42,12 @@ describe('an account\'s own page', () => {
       assert.equal($('you-all').textContent, 'See all 5');
       assert.deepEqual([$('you-none').hidden, $('you-all').hidden, $('till')], [true, false, null], 'and no word of plans without the till');
     });
+    for (const email of ['firstname.lastname@a-long-shop-name.example.org', 'a..b@example.org']) await onPage(page('you', OFF), { address: '/you', answer: () => Response.json({}) }, async ({ $ }) => {
+      startYou(doorWith({ ...JO, email }));
+      await settle();
+      assert.equal($('you-email').textContent, email, 'a long address is all there');
+      assert.equal($('you-email').querySelector('.whole').textContent, email.split('@')[1], 'and breaks after its @ first');
+    });
     assert.deepEqual(['facebook', 'email', undefined, 'constructor'].map(waySays), ['with Facebook', 'by email', 'by email', 'by email']);
   });
 
