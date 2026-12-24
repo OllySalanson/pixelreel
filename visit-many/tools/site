@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# site start [NAME=value ...] | stop | log [lines] | url
+# The whole website on this machine, from /srv/pixelreel, with the sign-in, the plans and a pretend Stripe (scripts/flow-stand.mjs says how).
+set -u
+f=/tmp/site; case "${1:-}" in
+  start) shift; "$0" stop; cd /srv/pixelreel; env PIXELREEL_FLOW_DOOR=1 PIXELREEL_FLOW_TILL=1 PIXELREEL_FLOW_PACE="${PIXELREEL_FLOW_PACE:-0.3}" "$@" setsid nohup node scripts/flow-stand.mjs "$PORT_HERE" > $f.log 2>&1 < /dev/null & echo $! > $f.pid
+    for _ in $(seq 1 600); do curl -sf -o /dev/null "http://localhost:$PORT_HERE/" && { echo "open at http://localhost:$PORT_HERE (its log: site log)"; exit 0; }; kill -0 "$(cat $f.pid)" 2>/dev/null || break; sleep 0.5; done
+    echo "it did not open:"; tail -20 $f.log; exit 1 ;;
+  stop) [ -f $f.pid ] && kill "$(cat $f.pid)" 2>/dev/null && sleep 0.5; rm -f $f.pid; exit 0 ;;
+  log) tail -n "${2:-40}" $f.log ;;
+  url) echo "http://localhost:$PORT_HERE" ;;
+  *) sed -n 2,3p "$0" ;;
+esac
