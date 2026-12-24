@@ -24,8 +24,8 @@ function startRoom(room) {
     const box = telly.getBoundingClientRect(), all = room.getBoundingClientRect();
     root = { x: (box.right - all.left) / PX + 1, y: (box.bottom - all.top) / PX - 12 };
     floor = h - 8;
-    const right = Math.min(w - 26, w / 2 + 150);
-    socket = { x: right, y: h - 52 };
+    const right = Math.min(w - 23, w / 2 + 150);
+    socket = { x: right, y: h - 50 };
     if (!on) at = { x: Math.max(root.x + 14, right - 46), y: floor - 4 }; else at = { ...socket };
     points = Array.from({ length: LINKS }, (_, i) => { const x = root.x + (at.x - root.x) * i / (LINKS - 1), y = root.y + (at.y - root.y) * i / (LINKS - 1); return { x, y, px: x, py: y }; });
   };
@@ -36,11 +36,11 @@ function startRoom(room) {
     const tl = root.x - telly.offsetWidth / PX - 3, tw = telly.offsetWidth / PX + 6, ty = root.y + 12; box(tl, ty + 1, tw, 4, '#141b2d'); box(tl + 1, ty + 2, tw - 2, 2, '#b98552'); box(tl + 6, ty + 5, 4, h - ty - 14, '#141b2d'); box(tl + tw - 10, ty + 5, 4, h - ty - 14, '#141b2d');
     // the socket on the wall, and its name over it
     const { x, y } = socket; box(x - 15, y - 15, 30, 30, '#141b2d'); box(x - 14, y - 14, 28, 28, '#fffef2'); box(x - 14, y + 11, 28, 3, '#cfc8ad'); box(x - 2, y - 8, 4, 7, '#141b2d'); box(x - 9, y + 2, 6, 3, '#141b2d'); box(x + 3, y + 2, 6, 3, '#141b2d');
-    g.font = '18px "Orange Kid"'; g.textAlign = 'center'; const wide = Math.ceil(g.measureText('CLAUDE').width) + 10; box(x - wide / 2, y - 38, wide, 17, '#141b2d'); g.fillStyle = '#ffcc4d'; g.fillText('CLAUDE', Math.round(x), y - 25);
+    g.font = '16px "Orange Kid"'; g.textAlign = 'center'; const wide = Math.ceil(g.measureText('CLAUDE').width) + 6; box(x - wide / 2, y - 38, wide, 17, '#141b2d'); g.fillStyle = '#ffcc4d'; g.fillText('CLAUDE', Math.round(x), y - 25);
     // the lead
     for (const [size, colour] of [[4, '#141b2d'], [2, '#f4f1dc']]) for (let i = 1; i < points.length; i++) { const a = points[i - 1], b = points[i], n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y)) || 1; for (let k = 0; k <= n; k++) box(a.x + (b.x - a.x) * k / n - size / 2, a.y + (b.y - a.y) * k / n - size / 2, size, size, colour); }
     // the plug: gold, as it is what to take hold of
-    const px = at.x, py = at.y; if (!on) { box(px - 1, py - 15, 3, 6, '#8b8f99'); box(px - 7, py - 13, 3, 5, '#8b8f99'); box(px + 5, py - 13, 3, 5, '#8b8f99'); } box(px - 11, py - 10, 22, 18, '#141b2d'); box(px - 10, py - 9, 20, 16, '#ffcc4d'); box(px - 10, py + 4, 20, 3, '#c98a12'); box(px - 4, py - 4, 2, 3, '#141b2d'); box(px + 3, py - 4, 2, 3, '#141b2d'); box(px - 3, py + 1, 7, 1, '#141b2d');
+    const px = at.x, py = at.y; if (!on) { box(px - 1, py - 15, 3, 6, '#8b8f99'); box(px - 7, py - 13, 3, 5, '#8b8f99'); box(px + 5, py - 13, 3, 5, '#8b8f99'); } box(px - 11, py - 10, 22, 18, '#141b2d'); box(px - 10, py - 9, 20, 16, '#ffcc4d'); box(px - 10, py + 4, 20, 3, '#c98a12'); const awake = on || held; box(px - 5, py - (awake ? 5 : 3), 3, awake ? 3 : 1, '#141b2d'); box(px + 3, py - (awake ? 5 : 3), 3, awake ? 3 : 1, '#141b2d'); box(px - 2, py + 1, 5, 1, '#141b2d'); if (on) { box(px - 3, py, 1, 1, '#141b2d'); box(px + 3, py, 1, 1, '#141b2d'); }
     plug.style.left = `${px * PX}px`; plug.style.top = `${py * PX}px`;
   };
   place();

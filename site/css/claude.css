@@ -30,16 +30,18 @@
 /* the plug: a telly that is not plugged in, and a socket that says Claude */
 .socket { padding-bottom: 0; }
 .socket-do { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.5rem; }
-.room { position: relative; height: 24rem; margin-top: 2rem; overflow: hidden; background: #24476b; }
+.socket { padding-top: 2.25rem; }
+.room { position: relative; height: 21rem; margin-top: 1.5rem; overflow: hidden; background: #24476b; }
 .room-in { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
-.telly { position: absolute; left: max(1rem, calc(50% - 34rem)); bottom: 7rem; width: min(24rem, 62vw); padding: 14px 14px 26px; background: #6b4a33; box-shadow: 0 -6px 0 0 #141b2d, 0 6px 0 0 #141b2d, -6px 0 0 0 #141b2d, 6px 0 0 0 #141b2d; }
+.telly { position: absolute; left: max(1rem, calc(50% - 34rem)); bottom: 5.75rem; width: min(20.5rem, 56vw); padding: 14px 14px 26px; background: #6b4a33; box-shadow: 0 -6px 0 0 #141b2d, 0 6px 0 0 #141b2d, -6px 0 0 0 #141b2d, 6px 0 0 0 #141b2d; }
 .telly .shot { display: block; background: #0b1220; opacity: 0; }
 .telly { background-image: linear-gradient(#0b1220, #0b1220); background-size: calc(100% - 28px) calc(100% - 40px); background-position: 14px 14px; background-repeat: no-repeat; }
 .room[data-on] .telly .shot { opacity: 1; animation: telly-on 0.5s steps(5); }
 @keyframes telly-on { from { opacity: 1; clip-path: inset(49% 0); } to { clip-path: inset(0); } }
 .plug { position: absolute; width: 72px; height: 72px; margin: -36px 0 0 -36px; border: 0; background: none; cursor: grab; touch-action: none; }
 .room[data-on] .plug { cursor: pointer; }
-.room-says { position: absolute; right: max(1rem, calc(50% - 34rem)); bottom: 0.9rem; margin: 0; color: #f4f1dc; font-weight: 700; font-size: 1.125rem; }
+.room-says:empty { display: none; }
+.room-says { position: absolute; left: max(1rem, calc(50% - 34rem) + 23rem); top: 2.25rem; max-width: 15rem; margin: 0; padding: 0.4rem 0.8rem; background: #141b2d; color: #f4f1dc; font-weight: 700; font-size: 1.125rem; }
 
 /* the presses, as they come in Claude */
 .cue { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem 2.5rem; margin: 2rem 0 0; padding: 0; }
@@ -58,8 +60,8 @@
   .cue > li:first-child { grid-template-columns: minmax(0, 1fr); }
   .cue p { margin-top: 0; }
   .cue-key { text-align: center; }
-  .room { height: 19rem; margin-top: 1.5rem; }
-  .telly { bottom: 5rem; }
+  .room { height: 19.5rem; margin-top: 1.25rem; }
+  .room-says { left: 1rem; right: 1rem; top: 0.5rem; max-width: none; text-align: center; font-size: 1.0625rem; }
   .chatty h1, .socket h1 { font-size: clamp(2rem, 9.6vw, 3rem); }
   .chatty .duo { gap: 1.75rem; }
 }
