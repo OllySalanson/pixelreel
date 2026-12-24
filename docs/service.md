@@ -1269,6 +1269,16 @@ go in the same way (`share` in `site/js/sw.js`, `takeShared` in `site/js/shared.
 Where a photo shows only part of a letter (it says "overleaf", or stops in the middle of a sentence), the writer is told to say so in the
 last scene, and to read the rest or add photos of it (`ONLY_PART` in `service/writer.mjs`). Before, of three such pages, no reel did.
 
+**A name is rubbed out with a finger, on the device, before anything is sent** (24 December 2026). How it works told people to cover their name
+and address first, and gave them nothing to do it with. Under a photo in the box is now a key, Black out your name and address, which opens it big
+(`blackOut` in `site/js/pen.js`): a finger, a mouse or the arrow keys lay black over it, Undo takes the last stroke back, and several photos, or
+the parts of a long one, are gone through one at a time. The black is drawn into a new picture, which takes the photo's place in the box
+(`blackedOut` in `site/js/notes.js`) with no way back to the first: the box otherwise reads a photo again from the device as it sends it
+(`sentFile`), and the name would have gone after all. What is rubbed out stays so however the pen is closed, by Done, Escape or a phone's Back. The
+pen knows nothing of the box, so whatever holds a photo may ask for it: it is given the photos and gives back new ones. Eight people were shown it
+beside the box as it was and a pair of scissors that cut the top of a letter off: seven chose the pen, none the box as it was, and asked how happy
+they were to send the letter, said 8 out of 10 rather than 2.4. The scissors left the name after "Dear", which the pen's own words now point at.
+
 **A photo too blurred to read is said to be, before a reel is spent on it.** From blurred photos of one council tax letter, reels said "by the
 8th of September" for the 9th, and £65.73 for £85.73, as plain facts. The writer cannot tell that it cannot read: told never to guess a
 figure, it said the 8th again, twice of twice. So the page measures each photo as it goes in the box (`site/js/blur.js`): how many pixels
