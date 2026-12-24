@@ -148,6 +148,8 @@ describe('a question on the wall', () => {
 
   it('is kept for the box as it is pressed, which plays its reel', () => {
     stand(({ heard, one }) => {
+      for (const held of [{ ctrlKey: true }, { metaKey: true }, { shiftKey: true }, { altKey: true }, { button: 1 }]) heard.click({ target: one, ...held });
+      assert.equal(globalThis.sessionStorage.getItem('pixelreel-asked:wall') ?? null, null, 'opened in a tab of its own, this one asks for nothing');
       heard.click({ target: one });
       assert.deepEqual(wordsAt(globalThis.sessionStorage, WALL_ASKED), ['Why does popcorn pop?', 'why-does-popcorn-pop'], 'and the name of its still, which is big in the dark until the reel comes (boot.js)');
     });

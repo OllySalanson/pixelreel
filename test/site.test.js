@@ -5095,10 +5095,10 @@ describe('the box', () => {
   it('has things to try under the box on the home page, each put in the box with a press, ticked where it is, and not made', () => {
     const tries = /<div class="mynotes-try" id="mynotes-try">([\s\S]*?)\n {2}<\/div>/.exec(html.home)?.[1];
     assert.ok(tries, 'the home page has them');
-    assert.match(tries, /^\s*<div class="mynotes-try-head"[^>]*>\s*<p class="mynotes-try-title" id="mynotes-try-title">Try one<\/p>\s*<button class="mynotes-key mynotes-turn" id="mynotes-turn" type="button" title="Show others"><svg class="ico" [^>]*aria-hidden="true"[^>]*><path d="[^"]+"\/><\/svg><\/button>\s*<button class="mynotes-comfort"[^>]*>(?:(?!<\/button>)[\s\S])*<\/button>\s*<\/div>\s*<button class="mynotes-try-one munch-ask"[\s\S]*?<\/button>\s*<ul class="mynotes-try-list" aria-labelledby="mynotes-try-title">/, 'Try one, and beside the arrow round, named and with no words beside it');
+    assert.match(tries, /^\s*<div class="mynotes-try-head"[^>]*>\s*<p class="mynotes-try-title" id="mynotes-try-title">Try one<\/p>\s*<button class="mynotes-key mynotes-turn" id="mynotes-turn" type="button" title="Show others"><svg class="ico" [^>]*aria-hidden="true"[^>]*><path d="[^"]+"\/><\/svg><\/button>\s*<button class="mynotes-comfort"[^>]*>(?:(?!<\/button>)[\s\S])*<\/button>\s*<\/div>\s*<button class="mynotes-try-one has-film munch-ask"[\s\S]*?<\/button>\s*<ul class="mynotes-try-list" aria-labelledby="mynotes-try-title">/, 'Try one, and beside the arrow round, named and with no words beside it');
     assert.match(tries, /<\/ul>\s*<p class="sr-only" id="mynotes-try-says" role="status"><\/p>$/, 'what it shows is said to a screen reader, out of sight');
-    const ones = [...tries.matchAll(/<li><button class="mynotes-try-one" type="button" data-try-note="[^"]+" data-x="\d" data-y="\d">([^<]+)<\/button><\/li>/g)].map(([, words]) => words);
-    assert.deepEqual(ones, [...TRY_ONE, ...TRY_MORE], 'each is a button of its own, the words it puts in');
+    const ones = [...tries.matchAll(/<li><button class="mynotes-try-one(?: has-film)?" type="button" data-try-note="[^"]+"(?: data-x="\d" data-y="\d")?>(?:<span class="film"><img [^>]+><\/span>)?([^<]+)<\/button><\/li>/g)].map(([, words]) => words);
+    assert.deepEqual([ones.slice(0, TRY_ONE.length), [...ones].sort()], [TRY_ONE, [...TRY_ONE, ...TRY_MORE].sort()], 'each is a button of its own, the words it puts in');
     assert.ok(ones.length >= 90, `ninety or more, so the arrow round keeps bringing up others: ${ones.length}`);
     assert.equal(new Set(ones.map((words) => keyOf(words))).size, ones.length, 'no two the same question');
     assert.equal(TRY_ONE.length, 4, 'the four a computer shows first');
