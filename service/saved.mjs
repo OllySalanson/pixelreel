@@ -769,9 +769,10 @@ export class Saved {
     const status = await this.reels.status(id);
     if (!factsStand(status)) { this.log(`saved: a reel is not kept, as its facts could not be checked (${status.facts})`); return null; }
     const key = example ? keyOf(question) : keyOf(question, place), at = String(this.now()), before = await this.entryAt(key);
+    const raw = await this.reels.written(id);   // read before it is lent: one whose maker has changed a line by then is not
     const of = await this.reels.lend(id, `${SAVED}/${key}/${at}`);
     if (!of) return null;
-    const cards = plainCards(await this.reels.written(id));
+    const cards = plainCards(raw);
     // a thing to try is the site's own words; a typed question's are kept, tidied, for another that means the same to be
     // matched to it (alike()): it is nobody's own, by rule and by Claude, or it would not be kept at all
     const entry = { key, at, print: this.print, made: new Date(this.now()).toISOString(), ...(example ? { example: true, question } : { question: tidy(question), place, whole }), ...of, ...(cards.length ? { cards } : {}), ...(status?.facts ? { facts: status.facts } : {}) };

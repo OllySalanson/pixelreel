@@ -172,6 +172,14 @@ export function startLetter(holder = document.getElementById('munch')) {
     box.focus({ preventScroll: true });
     box.scrollIntoView({ block: 'center', behavior: calm() ? 'instant' : 'smooth' });
   });
+  // and on a phone it is a photo of one, by the box's own key for it, so it waits in the box as any photo does. The letter goes once
+  // one is there, and this key with it, so the keyboard goes on to the box's
+  holder.querySelector('.munch-photo').addEventListener('click', () => {
+    const filer = document.getElementById('mynotes-file');
+    count('letter_mine');
+    document.getElementById('mynotes-files')?.addEventListener('change', () => { filer.focus({ preventScroll: true }); }, { once: true });
+    filer?.click();
+  });
   const inHand = (image) => (image.complete && image.naturalWidth ? Promise.resolve() : new Promise((done, lost) => { image.addEventListener('load', done, { once: true }); image.addEventListener('error', lost, { once: true }); }));
   answer.src = page.dataset.answer;
   const ready = Promise.all([inHand(page), inHand(answer)]).then(() => {

@@ -3,7 +3,8 @@ import { describe, it } from 'node:test';
 import { accountIdOf, Accounts, emailOf } from '../service/accounts.mjs';
 import { MemoryDb } from '../service/db.mjs';
 import { AccountReels } from '../service/mine.mjs';
-import { forgetMine, MINE, MINE_WITH, openedMine, readMine, readWith, rememberMine, updateMine } from '../site/js/mine.js';
+import { forgetMine, MINE, MINE_WITH, openedMine, readMine, readWith, rememberMine, updateMine, whoseMine } from '../site/js/mine.js';
+import { KEPT_BEFORE, STAYED } from '../site/js/stored.js';
 import { apart, AT_A_TIME, dueTogether, keepTogether, MOST_GONE, MOST_MADE, newsFor, together } from '../site/js/together.js';
 
 const T0 = Date.UTC(2026, 11, 23, 18);
@@ -91,8 +92,12 @@ describe('an account\'s reels on every device', () => {
     assert.ok(dueTogether(laptop, T0 + 22), 'at once, not in a minute');
     await keepTogether(laptop, { ask, now: () => T0 + 22 });
     assert.deepEqual(readWith(laptop).gone, [], 'told, so no longer kept');
-    assert.equal(await keepTogether(phone, { ask, now: () => T0 + 23 }), true);
+    const gone = [], goes = (one) => gone.push(one);
+    assert.equal(await keepTogether(phone, { ask, now: () => T0 + 23, goes }), true);
     assert.deepEqual(readMine(phone).map(({ id: one, name }) => [one, name]), [[id(2), 'Tea']]);
+    assert.deepEqual(gone, [id(1)], 'and any copy of it kept there to play with no internet goes with it');
+    await keepTogether(phone, { ask, now: () => T0 + 24, goes });
+    assert.equal(gone.length, 1, 'once');
   });
 
   it('asks again only when something changed here, or after a minute', async () => {
@@ -153,14 +158,41 @@ describe('an account\'s reels on every device', () => {
     assert.deepEqual(readMine(library).map((reel) => reel.id), [id(2), id(1)], 'and signing in brings them back');
   });
 
+  // 24 Dec 2026: a film saved on a phone for a flight was gone once its owner had signed out of a library's computer
+  it('leaves what is saved on a phone on its list as it is signed out from somewhere else, and only for the same account', async () => {
+    const db = new MemoryDb(), sam = service('sam', db), alex = service('alex', db);
+    const signedOut = async () => {
+      const phone = device();
+      rememberMine(phone, { id: id(1), title: 'For the flight', key: 'k' }, T0);
+      rememberMine(phone, { id: id(2), title: 'Tea', key: 'k' }, T0);
+      await keepTogether(phone, { ask: sam.ask, now: () => T0 + 5 });
+      assert.deepEqual(apart(phone, { stay: [id(1), id(3)] }), [id(2)]);
+      assert.deepEqual(readMine(phone).map((reel) => [reel.id, reel.key]), [[id(1), '']], 'to play, and not to delete');
+      openedMine(phone, { id: id(4), title: 'From a friend' }, T0 + 6);
+      assert.deepEqual(readMine(phone).map(whoseMine), ['Sent to you', 'Made by you']);
+      forgetMine(phone, id(4), T0 + 6);
+      assert.equal(phone.getItem(MINE_WITH), null);
+      return phone;
+    };
+    const back = await signedOut(), lent = await signedOut(), gone = [];
+    await keepTogether(back, { ask: sam.ask, now: () => T0 + 7, goes: (one) => gone.push(one) });
+    assert.deepEqual([readMine(back).map((reel) => reel.key), back.getItem(STAYED), gone], [['k', 'k'], null, []], 'in again, all of it is back');
+    await keepTogether(lent, { ask: alex.ask, now: () => T0 + 7, goes: (one) => gone.push(one) });
+    assert.deepEqual([readMine(lent), lent.getItem(STAYED), gone], [[], null, [id(1)]], 'and lent to Alex, nothing of Sam\'s is, nor any copy');
+    assert.deepEqual((await alex.reels.of('alex')).reels, []);
+  });
+
   it('never gives one account\'s reels to the next one signed in on the same device', async () => {
     const db = new MemoryDb(), sam = service('sam', db), alex = service('alex', db), shared = device();
     rememberMine(shared, { id: id(1), title: "Sam's", key: 'k' }, T0);
     await keepTogether(shared, { ask: sam.ask, now: () => T0 + 1 });
-    // Sam's sign-in ran out, with no press of Sign out
-    await keepTogether(shared, { ask: alex.ask, now: () => T0 + 2 });
-    assert.deepEqual(readMine(shared), []);
-    assert.deepEqual((await alex.reels.of('alex')).reels, []);
+    // Sam's sign-in ran out, with no press of Sign out. One was opened since, by nobody's account, so it is whoever comes next's
+    rememberMine(shared, { id: id(2), title: 'Tea', key: 'k' }, T0 + 1);
+    const gone = [];
+    await keepTogether(shared, { ask: alex.ask, now: () => T0 + 2, goes: (one) => gone.push(one) });
+    assert.deepEqual(gone, [id(1)], 'and any copy of Sam\'s kept to play with no internet goes too');
+    assert.deepEqual(readMine(shared).map((reel) => reel.id), [id(2)]);
+    assert.deepEqual((await alex.reels.of('alex')).reels.map((reel) => reel.id), [id(2)]);
     assert.notEqual((await alex.reels.of('alex')).of, (await sam.reels.of('sam')).of);
     assert.doesNotMatch((await sam.reels.of('sam')).of, /sam/, 'a mark, never who it is');
     assert.equal((await sam.reels.of('sam')).reels.length, 1);
@@ -170,7 +202,9 @@ describe('an account\'s reels on every device', () => {
     const { ask, reels, db } = service(), phone = device();
     rememberMine(phone, { id: id(1), title: 'Tea', key: 'k' }, T0);
     await keepTogether(phone, { ask, now: () => T0 + 1 });
+    phone.setItem(KEPT_BEFORE, '{}');
     assert.deepEqual(apart(phone, { closed: true }), []);
+    assert.equal(phone.getItem(KEPT_BEFORE), null);
     await reels.forget('sam');
     assert.equal(readMine(phone).length, 1);
     assert.equal(phone.getItem(MINE_WITH), null);

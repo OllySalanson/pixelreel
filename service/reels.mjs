@@ -859,7 +859,7 @@ export class Reels {
   async took(id, leader) {
     const theirs = await this.status(leader), raw = theirs && !theirs.changed && ['queued', 'recording', 'ready'].includes(theirs.state) ? await this.file(leader, 'reel.json', theirs) : null;
     const mine = raw ? await this.status(id) : null;
-    if (mine?.state !== 'writing' || this.handed.has(id)) return null;
+    if (mine?.state !== 'writing' || this.handed.has(id) || await this.reworded(leader)) return null;   // or a line of it is being changed as it is read
     this.landing.add(id);
     await this.put(id, 'reel.json', raw);
     const reel = JSON.parse(raw), changes = { ...Object.fromEntries(BESIDE.filter((name) => theirs[name] !== undefined).map((name) => [name, theirs[name]])), ...helpKept(mine.help, { ...reel, topic: theirs.topic }), state: 'queued' };
@@ -891,7 +891,7 @@ export class Reels {
       await this.store.put(`${to}/${name}`, bytes);
       copied.set(name, bytes);
     }
-    if (!wholeCopy(copied) || (await this.status(id))?.changed) {   // or changed while it was copied
+    if (!wholeCopy(copied) || await this.reworded(id)) {   // or changed while it was copied
       await this.store.remove(to);
       return null;
     }
@@ -908,6 +908,16 @@ export class Reels {
   async lendVideo(id) {
     const film = (await this.filmed(id)) ? await this.file(id, 'video.mp4') : null, status = film && await this.status(id);
     return status && !status.end && !status.changed ? film : null;
+  }
+
+  /**
+   * True once whoever made reel `id` has changed a line of it, or is in the middle of it: the words are theirs then, and nobody
+   * else is to be given them. Asked by whatever copies a reel's words for somebody else, and once they are read, never before
+   * alone: what the line said is put in the store before the new one is (LINES), and `changed` in its status last of all, so a copy
+   * made between the two had the new line in it and nothing to say so (24 Dec 2026).
+   */
+  async reworded(id) {
+    return Boolean((await this.status(id))?.changed) || (await this.store.size(`reels/${id}/${LINES}`)) !== null;
   }
 
   /**
@@ -2022,6 +2032,7 @@ export class Reels {
     const files = await Promise.all((leader ? names : ['audio/manifest.json']).map(async (name) => [name, await this.store.get(there.get(name))]));
     const manifest = files.find(([name]) => name === 'audio/manifest.json')?.[1];
     if (!manifest || !files.every(([, bytes]) => bytes)) return false;
+    if (leader && await this.reworded(leader)) return false;   // or while it was read here
     if (leader) for (const [name, bytes] of files) await this.put(id, name, bytes);
     else {
       // what was read of it afresh before it gave way, so that the copy's voice and timing are what it plays

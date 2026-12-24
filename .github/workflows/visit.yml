@@ -21,6 +21,10 @@ on:
         description: Visit this branch's own site, stood up here at no cost
         default: false
         type: boolean
+      at:
+        description: The commit whose visit it runs, rather than the newest on this branch
+        default: ''
+        type: string
 
 permissions:
   contents: read
@@ -36,6 +40,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.at || github.ref }}
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
