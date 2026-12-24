@@ -1708,7 +1708,7 @@ describe('the website with the front door on', () => {
       try {
         // a father's question, typed and not sent, was all there for the next person to open the laptop (24 Dec 2026)
         globalThis.sessionStorage.setItem(`${TAB_WORDS_AT.box}make`, 'what they typed');
-        assert.deepEqual(await startDoor().leave({ closing }), { out: true, said: closing ? 'Account closed. Your email address is deleted.' : 'Signed out, here and on your other devices.' });
+        assert.deepEqual(await startDoor().leave({ closing }), closing ? { out: true, closed: true, said: 'Account closed. Your email address is deleted.' } : { out: true, said: 'Signed out, here and on your other devices.' });
         assert.equal(globalThis.sessionStorage.getItem(`${TAB_WORDS_AT.box}make`), null);
         assert.ok(globalThis.localStorage.getItem(FORGOTTEN), 'and every other tab hears of it');
         assert.equal(page.shownIn(), 'out');
@@ -1722,7 +1722,7 @@ describe('the website with the front door on', () => {
   it('says, once an account that paid is closed, that nothing more is taken and how to have it back', async () => {
     const refund = Date.parse('2099-01-07T12:00:00Z'), page = accountPage((path) => (path === '/account' ? signedInAnswer(path) : Response.json({ signedIn: false, ended: { refund, seller: 'help@reels.example', zone: 'Europe/London' } })), { seen: 'in' });
     try {
-      assert.deepEqual(await startDoor().leave({ closing: true }), { out: true, said: 'Account closed. Nothing more will be taken, and your email address is deleted. Want your money back? Email help@reels.example by 7 January.' });
+      assert.deepEqual(await startDoor().leave({ closing: true }), { out: true, closed: true, said: 'Account closed. Nothing more will be taken, and your email address is deleted. Want your money back? Email help@reels.example by 7 January.' });
     } finally {
       page.put();
     }

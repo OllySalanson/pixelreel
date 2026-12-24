@@ -868,18 +868,14 @@ describe('the page of plans', () => {
   });
 });
 
-describe('the page that says how to delete an account', () => {
-  it('is at the address the companies people sign in with are given, only with accounts, in the words the account page uses', () => {
+describe('where an account is deleted', () => {
+  it('is at the address the companies people sign in with are given, only with accounts', () => {
     assert.deepEqual([pagesAt(null)['/account/delete'], pagesAt(OFF)['/account/delete']], [undefined, 'delete']);
     // open to anybody with the address, and kept out of search as every page about an account is (24 Dec 2026)
     assert.ok(!sitemapXml('https://reels.example', OFF).includes('/account/delete<'));
     assert.match(sitePage('delete', 'https://reels.example', { listed: true, values: { here: 'on' }, door: OFF }), /<meta name="robots" content="noindex, nofollow">/);
-    const html = page('delete', OFF), you = page('you', OFF);
-    assert.doesNotMatch(html, /\{\{|undefined/);
-    assert.match(html, /<strong>Close account<\/strong>/);
-    assert.match(you, />Close account<\/button>/);
-    assert.match(html, /<strong>Yes, close it<\/strong>/);
-    assert.match(page('privacy', OFF), /<a href="\/account\/delete">Close it any time<\/a>/, 'and the privacy page leads to it');
+    assert.doesNotMatch(page('delete', OFF), /\{\{|undefined/);   // the rest of it: leaving.test.js
+    assert.match(page('privacy', OFF), /<a href="\/account\/delete">Delete it any time<\/a>/, 'and the privacy page leads to it');
   });
 });
 
