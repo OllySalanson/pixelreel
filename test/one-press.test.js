@@ -15,7 +15,7 @@ import { createRobotCheck } from '../service/robot.mjs';
 import { createService } from '../service/server.mjs';
 import { sitePage } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { lookIn, PRESS_KEEP_MS, PRESSES, pressOf, throughDoor } from '../site/js/door.js';
+import { lookIn, PRESS_KEEP_MS, PRESSES, pressOf, startLookingIn, throughDoor } from '../site/js/door.js';
 import { openedMine, readMine } from '../site/js/mine.js';
 import { FOUND_SAYS, startNotes } from '../site/js/notes.js';
 import { keepTogether } from '../site/js/together.js';
@@ -72,8 +72,9 @@ describe('one press of Make it', () => {
       const [name, ...value] = live.door.sessions.cookie(id, 0).split(';')[0].split('=');
       jar.set(name, value.join('='));
     }
-    const jo = { stored: { 'pixelreel-place': 'GB', [PRESSES]: '[]' /* else a page has the last one's, as these tests share its script */ }, session: {}, line: 'fine', got: [], sent: [], jar };
-    jo.ask = async (path, body, init = {}) => {
+    const jo = { asking: 0, stored: { 'pixelreel-place': 'GB', [PRESSES]: '[]' /* else a page has the last one's, as these tests share its script */ }, session: {}, line: 'fine', got: [], sent: [], jar };
+    jo.ask = async (...what) => { jo.asking++; try { return await asks(...what); } finally { jo.asking--; } };
+    const asks = async (path, body, init = {}) => {
       if (jo.line === 'dead') throw new TypeError('Failed to fetch');
       const res = await online(`${live.local}${path}`, { ...init, headers: { ...init.headers, origin: BASE, 'x-forwarded-for': from, cookie: [...jar].map((one) => one.join('=')).join('; ') } });
       const trying = path === '/try' && init.method === 'POST', lost = trying && jo.line === 'lost';
@@ -94,7 +95,7 @@ describe('one press of Make it', () => {
         startNotes('make', { first: true }).ready();
         const box = $('mynotes-box');
         await work({
-          $, went, box, says: () => $('mynotes-says').textContent,
+          $, went, box, says: () => $('mynotes-says').textContent, left: () => globalThis.document.querySelector('[data-reels-left]').textContent,
           press: async (words = null) => {
             if (words !== null) { box.value = words; await box.tell('input'); }
             const were = went.length;
@@ -102,6 +103,7 @@ describe('one press of Make it', () => {
             for (let i = 0; i < 400 && went.length === were && ['', 'One moment.'].includes($('mynotes-says').textContent); i++) await settle(5);   // till it goes to its reel, or says why not
           }
         });
+        do await settle(10); while (jo.asking);   // what the page still asks is answered while it is open
       } finally {
         for (const [name, was] of were) { if (was) Object.defineProperty(globalThis, name, was); else delete globalThis[name]; }
       }
@@ -263,6 +265,22 @@ describe('one press of Make it', () => {
       if (signedIn) assert.equal(await jo.left(), 2, 'and one is counted');
       else assert.match(jo.jar.get(MADE_COOKIE), new RegExp(`\\.${jo.got[0]}$`), 'their device has it listed, as it would have been');
     }
+  });
+
+  it('is found on a page left open as the internet comes back, which says one fewer is left', async () => {
+    const jo = await person();
+    await jo.open(async ({ press, says, left }) => {
+      for (let i = 0; i < 100 && left() !== '3 reels left'; i++) await settle(5);
+      assert.equal(left(), '3 reels left');
+      jo.line = 'lost';
+      await press(MINE);
+      jo.line = 'fine';
+      startLookingIn();
+      for (let i = 0; i < 200 && left() !== '2 reels left'; i++) await settle(5);
+      assert.equal(left(), '2 reels left');
+      assert.equal(says(), `${FOUND_SAYS.made} ${FOUND_SAYS.watch}`);
+    });
+    assert.deepEqual(shelf(jo).map(({ id }) => id), [jo.got[0]]);
   });
 
   it('is the same press with a full stop put on it, or its spaces or capitals changed, till its reel has been opened', async () => {

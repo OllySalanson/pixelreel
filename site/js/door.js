@@ -522,6 +522,7 @@ export function startDoor() {
   const asked = () => accountNow().then((now) => { if (now) { mark(now.signedIn); showLeft(now); if (now.signedIn) together(); } return now; });
   // their reels are kept with their account too, on every device: brought in only for somebody signed in (together.js)
   const together = () => import('./together.js').then(({ startTogether }) => startTogether()).catch(() => { /* asked again on the next page */ });
+  addEventListener(FOUND, () => { if (seen() !== 'out') asked(); });   // a reel found was counted, so there is one fewer left than this page says
   // how many new reels are left, wherever this page says so, and kept for the next one to be drawn with
   const showLeft = (now) => {
     const here = now.signedIn ? leftHere(now) : null;
