@@ -212,8 +212,12 @@
       const shown = [...bar.children].filter((el) => el.offsetWidth > 0);
       return shown.every((el) => el.offsetTop < shown[0].offsetTop + shown[0].offsetHeight);
     };
+    // The name let go of, and then put back as the bar is measured again (somebody's account is known, the letters change), went on being
+    // taken for no width at all in Safari 16.4 to 18.1, so all seemed to be on one row, and "Pixel Reel" was printed over "Examples" (24 Dec
+    // 2026). Out of the page and in again, it is measured afresh.
+    const afresh = (name) => { if (!name) return; name.style.display = 'none'; void name.offsetWidth; name.style.display = ''; };
     for (let step = 0; step <= STEPS; step++) {
-      if (step) bar.dataset.tight = String(step); else delete bar.dataset.tight;
+      if (step) bar.dataset.tight = String(step); else { delete bar.dataset.tight; afresh(bar.querySelector?.('.logo span')); }
       if (oneRow()) break;
     }
     // and how tall it is then, so that a part of the page a link leads to starts right under it (site.css, section[id]),
