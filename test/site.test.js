@@ -4947,7 +4947,7 @@ describe('the box', () => {
         ['mic', 'Speak', 'button', 'aria-pressed="false"']   // there from the start where the microphone can hear (site.css, boot.js)
       ], name);
       assert.equal((box.match(/<button/g) ?? []).length, 3, `${name}: two small keys and one button with words`);
-      assert.match(form, /<\/svg><\/button>\s*<button class="btn btn-gold mynotes-make" id="mynotes-make" type="submit" aria-keyshortcuts="Enter Control\+Enter Meta\+Enter" disabled>(?:Make it|Watch the answer)<\/button>\s*<\/div>/, name);
+      assert.match(form, /<\/svg><\/button>\s*<button class="btn btn-gold mynotes-make" id="mynotes-make" type="submit" disabled>(?:Make it|Watch the answer)<\/button>\s*<\/div>/, name);
       // beside a reel no words of instruction: its name, and the one button (what the line is for is its placeholder, which goes as it is written in).
       // On the home page the big words are the line itself, with what may go in it under them (24 Dec 2026)
       // (and on the home page Ask more about, out of sight but for a few minutes after a reel made there)

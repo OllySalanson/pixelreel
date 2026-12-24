@@ -976,7 +976,7 @@ export function notesHtml(first = false, { shown = false, again = ' hidden', voi
       ${key('mic', 'mic', 'Speak', ' type="button" aria-pressed="false"')}${inRow ? `
       ${inRow}` : ''}${door ? `
       <span class="left-tag for-in" data-reels-left></span>` : ''}
-      <button class="btn btn-gold mynotes-make" id="mynotes-make" type="submit" aria-keyshortcuts="Enter Control+Enter Meta+Enter" disabled>${!first ? 'Make it' : door ? `<span class="for-out">${BIG_WORDS.watch}</span><span class="for-in" hidden data-styled>Make it</span>` : BIG_WORDS.watch}</button>
+      <button class="btn btn-gold mynotes-make" id="mynotes-make" type="submit" disabled>${!first ? 'Make it' : door ? `<span class="for-out">${BIG_WORDS.watch}</span><span class="for-in" hidden data-styled>Make it</span>` : BIG_WORDS.watch}</button>
     </div>
     <input id="mynotes-files" type="file" accept="application/pdf,image/*,${DOCX_TYPE},.docx" multiple hidden>
   </form>
