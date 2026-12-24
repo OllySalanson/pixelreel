@@ -9,6 +9,7 @@ const memo = new Map(), of = (d, i) => { const k = (d[i] << 16) | (d[i + 1] << 8
 const all = [], errs = new Map(), names = [...Object.keys(THINGS), ...Object.keys(PEOPLE)], begun = Date.now(); let n = 0;
 for (const place of Object.keys(PLACES)) for (const is of names) {
   if (Date.now() - begun > 1500000) break;
+  await new Promise((ok) => setImmediate(ok));
   let seen = null; globalThis.__before = (th, px, draw) => { const m = g.getTransform(), before = g.getImageData(0, 0, W, H).data; g2.setTransform(1, 0, 0, 1, 0, 0); g2.clearRect(0, 0, WW, H + 2 * M); g2.setTransform(m.a, m.b, m.c, m.d, m.e + M, m.f + M); draw(Object.assign(createKit(g2), { still: true })); seen = { before, own: g2.getImageData(0, 0, WW, H + 2 * M).data }; };
   try { const scene = reelFromData(reelOf(place, is)).scenes[0]; g.setTransform(1, 0, 0, 1, 0, 0); scene.draw(60, Object.assign(createKit(g), { still: true }), scene); } catch (err) { errs.set(err.message.slice(0, 90), (errs.get(err.message.slice(0, 90)) ?? 0) + 1); continue; }
   if (!seen) { errs.set('no hook', (errs.get('no hook') ?? 0) + 1); continue; } n++;
