@@ -6,6 +6,7 @@
 import { LATE_SAYS, WHO_AT, WHO_SAYS } from '../site/js/till.js';
 import { ZONES } from '../site/js/zones.js';
 import { WHY } from './numbers.mjs';
+import { WALL } from './wall.mjs';
 
 const tick = (id, words) => `<label class="mynotes-more"><input type="checkbox" id="${id}"><span class="mynotes-more-box" aria-hidden="true"></span><span>${words}</span></label>`;
 
@@ -136,21 +137,25 @@ const filmsHtml = (reels) => (reels > PLAN_WALL.there ? '' : `<div class="plan-f
  * (`data-prices`) and the time zones of each (`data-zones`), so that boot.js puts it right before the page is first drawn: in Ohio £1 became $2
  * as it was looked at (24 Dec 2026). till.js has the last word, once it has asked.
  */
+/** What one of them is called on the plans page, wherever it is said there. */
+const THEM = 'reels';
+
 export function plansHtml({ free, till }, { escape }) {
   // whose seat a price is: the cat asks least and pays nothing, and the four-year-old asks most. A plan more than there are people is Reelie's own
   const who = (n) => ['cat', 'adult', 'child', 'reelie'][Math.min(n, 3)], note = (says) => `<p class="seat-more">${says}</p>`;
   // one short line under the dearest, on every screen: the whole of it is said on the step before Pay (OWN_FACTS), and here to who hears the page read out
   const own = '<span class="seat-long">Your name and logo. Made first.</span><span class="seat-short" aria-hidden="true">With your logo.</span>';
   const offer = ({ id, reels, price, prices, own: theirs }, n) => `
-          <li class="seat" data-seat="${who(n + 1)}" data-plan="${escape(id)}"${prices ? ` data-prices="${escape(JSON.stringify(prices))}"` : ''}><p class="seat-many"><b>${reels}</b> reels</p><p class="seat-price"><strong><span data-price>${escape(price)}</span></strong> a month</p><button class="btn btn-gold" type="button" data-choose>Get ${reels}</button>${note(theirs ? own : 'Stop any time.')}</li>`;
+          <li class="seat" data-seat="${who(n + 1)}" data-plan="${escape(id)}"${prices ? ` data-prices="${escape(JSON.stringify(prices))}"` : ''}><p class="seat-many"><b>${reels}</b> ${THEM}</p><p class="seat-price"><strong><span data-price>${escape(price)}</span></strong> a month</p><button class="btn btn-gold" type="button" data-choose>Get ${reels}</button>${note(theirs ? own : 'Stop any time.')}</li>`;
   return `<div id="plans-pick">
       <div class="sofa" id="sofa" data-seats="${Math.min(till.plans.length + 1, 4)}">
         <canvas aria-hidden="true"></canvas>
         <h1 id="plans-title">Who's asking?</h1>
         <p class="account-says" id="plans-says" role="status"></p>
+        <figure class="sofa-screen"><canvas width="107" height="61" aria-hidden="true"></canvas><figcaption>${escape(WALL[0].words)}</figcaption></figure>
         <ul class="seats" id="plans-list" role="list"${till.plans[0]?.prices ? ` data-zones="${escape(JSON.stringify(Object.fromEntries(Object.keys(till.plans[0].prices).map((country) => [country, ZONES[country]]))))}"` : ''}>
-          <li class="seat for-out" data-seat="cat"><p class="seat-many"><b>${free.most}</b> reels</p><p class="seat-price"><strong>Free</strong> every ${free.period}</p><a class="btn btn-gold" href="/#make">Start free</a>${note('No card.')}</li>
-          <li class="seat for-in" id="plans-now" data-seat="cat" hidden data-styled><p class="seat-many"><b data-plan-most>${free.most}</b> reels</p><p class="seat-price"><strong data-plan-name>Free</strong> every <span data-plan-period>${free.period}</span></p><p class="seat-have">You have this now.</p></li>${till.plans.map(offer).join('')}
+          <li class="seat for-out" data-seat="cat"><p class="seat-many"><b>${free.most}</b> ${THEM}</p><p class="seat-price"><strong>Free</strong> every ${free.period}</p><a class="btn btn-gold" href="/#make">Start free</a>${note('No card.')}</li>
+          <li class="seat for-in" id="plans-now" data-seat="cat" hidden data-styled><p class="seat-many"><b data-plan-most>${free.most}</b> ${THEM}</p><p class="seat-price"><strong id="plans-now-price">Free</strong> <span id="plans-now-each">every ${free.period}</span></p><p class="seat-have">You have this now.</p></li>${till.plans.map(offer).join('')}
           <li class="seat seat-mine" id="plans-mine" hidden><button class="btn btn-gold" type="button" id="plans-card" hidden>Change card</button><a class="btn btn-paper" id="plans-you" href="/you" hidden>Your account</a></li>
         </ul>
       </div>
