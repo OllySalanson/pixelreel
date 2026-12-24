@@ -2320,6 +2320,7 @@ html[data-paper="night"] .plans-page { --wall: #2a2547; --wall-line: #332d55; --
 .sofa-screen > canvas { display: block; width: 100%; height: auto; aspect-ratio: 107 / 61; background: var(--velvet); image-rendering: pixelated; }
 .sofa-screen > figcaption { display: grid; place-items: center; box-sizing: border-box; min-height: 2.85rem; padding: 0.2rem 0.4rem 0.3rem; font-size: 1.0625rem; font-weight: 700; line-height: 1.2; text-align: center; text-wrap: balance; }
 .sofa:has(> #plans-says:not(:empty)) > .sofa-screen { display: none; }
+:root:not([data-scripts]) .sofa-screen { display: none; }   /* nothing is ever played on it, and it was an empty box */
 .seats { position: relative; z-index: 1; grid-row: 5; display: grid; grid-template: auto auto auto 1fr / repeat(var(--seats), minmax(0, 1fr)); min-height: 13.25rem; margin: 0; padding: 0; list-style: none; }
 .sofa:not([data-drawn]) > .seats { background: var(--velvet); }
 .seat { grid-row: 1 / -1; display: grid; grid-template-rows: auto auto auto 1fr; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; min-width: 0; padding: 0.95rem 0.3rem 0.75rem; text-align: center; color: var(--cream-on); --focus: var(--cream-on); }
@@ -2342,7 +2343,7 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
 [data-alone] .seat-mine { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 0.5rem 1rem; }
 [data-alone] .seat-mine > .btn { width: auto; min-width: min(100%, 13rem); margin-top: 0; }
 /* a small phone: a key is as wide as its seat, so that its two words stay on one line, and what is around the words gives way first */
-@container plans (width < 23rem) {
+@container plans (width < 24rem) {
   :is(.seat-many, .seat-price) { margin-inline: -0.3rem; }
   .seat > .btn { width: calc(100% - 0.1rem); padding-inline: 0.1rem; }
 }
