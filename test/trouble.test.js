@@ -124,6 +124,13 @@ describe('who to ring about it (trouble-lines.js)', () => {
     assert.match(late.at(-1).about, /opens|open/i);
   });
 
+  it('says only what is known of a line on a holiday: the NSPCC on Christmas Day', () => {
+    const lines = (time) => troubleWords('child', 'GB-ENG', Date.parse(time)).lines, nspcc = (time) => lines(time).find(({ who }) => who === 'NSPCC').about;
+    assert.equal(nspcc('2026-12-25T11:00:00Z'), 'For an adult worried about a child. 10am to 4pm on weekdays. It may be shut on holidays.');
+    assert.deepEqual(lines('2026-12-25T11:00:00Z').map(({ who }) => who), ['Childline', 'Samaritans', 'NSPCC'], 'after those that do answer');
+    assert.equal(nspcc('2026-12-30T11:00:00Z'), 'For an adult worried about a child. 10am to 4pm on weekdays.');
+  });
+
   it('says when a line shuts, on a day it shuts early', () => {
     const says = (kind, time) => troubleWords(kind, 'GB-ENG', Date.parse(time)).lines.find(({ who }) => ['Sands', 'Cruse', 'Miscarriage UK'].includes(who)).about;
     assert.equal(says('baby', '2026-12-24T10:30:00Z'), 'If your baby has died. Free, open until midday today.', 'its week says 3pm');
