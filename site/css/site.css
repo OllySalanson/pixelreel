@@ -658,7 +658,10 @@ html[data-paper="night"] :is(.hero-lead, .mynotes-get) > mark { padding: 0; colo
 .reel.turn-row > .reel-turn > :is(button, .btn) { display: inline-grid; align-items: center; width: auto; height: auto; min-height: 3rem; margin: 0 0 var(--u); padding: 0.3rem 0.6rem; font-size: 1.125rem; line-height: 1.15; }
 .reel.turn-row > .reel-turn > button { flex: 1 0 auto; }
 .reel.turn-row > .reel-turn > .btn { flex: 3 1 7em; }   /* beside Again on a phone too, in two lines, as Turn sound off is */
-@container (max-width: 24rem) { .reel.turn-row > .reel-turn > :is(button, .btn) { font-size: 1rem; } }
+@container (max-width: 24rem) {
+  .reel.turn-row.end-shown > .reel-turn { padding-bottom: calc(1.25rem - var(--u) - var(--snug, 0px) / 2); }
+  .reel.turn-row > .reel-turn > :is(button, .btn) { min-height: 2.75rem; font-size: 1rem; }
+}
 /* and no Send it of its own where the big gold one under the reel is on a phone's screen as it ends (sendInSight, watch.js) */
 .reel.send-under .reel-end [data-send-it] { display: none; }
 /* what Send did, under it: in plain letters, in room kept for it where it will be said (send.js) */
