@@ -726,7 +726,7 @@ describe('making a reel starts on the home page', () => {
 
   it('is the box, alone at the top of the home page under its words, as in a chat', () => {
     // the site flow report's Direction A, chosen on 11 December 2026: the box is the first screen
-    assert.match(html.home, /<section class="hero sky" aria-labelledby="hero-title">\s*<canvas class="scene" data-scene="hero" aria-hidden="true"><\/canvas>\s*<div class="wrap hero-in" id="make" data-here="off" data-mic="off">\s*<div class="hero-words" data-quiet>\s*<h1 id="hero-title">Ask anything\. <span>Watch the answer\.<\/span><\/h1>\s*<p class="hero-lead">[^<]{20,}<\/p>\s*<\/div>\s*<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" data-first hidden>/, 'hidden until the script wakes it');
+    assert.match(html.home, /<section class="hero sky" aria-labelledby="hero-title">\s*<canvas class="scene" data-scene="hero" aria-hidden="true"><\/canvas>\s*<div class="wrap hero-in" id="make" data-here="off" data-mic="off">\s*<div class="hero-words" data-quiet>\s*<h1 id="hero-title">Ask anything\. <span>Watch the answer\.<\/span><\/h1>\s*<p class="hero-lead">Pixel Reel turns anything wordy into <mark>a short cartoon<\/mark>, read to you in a warm voice\.<\/p>\s*<\/div>\s*<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" data-first hidden>/, 'hidden until the script wakes it');
     assert.match(html.home, /<textarea class="mynotes-box" id="mynotes-box" rows="1" autocomplete="off" maxlength="60000"/, 'one line, with room for a pasted transcript');
     assert.match(html.home, /<input id="mynotes-files" type="file" accept="application\/pdf,image\/\*,application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document,\.docx" hidden>/);
     assert.equal((html.home.match(/<aside class="mynotes"/g) ?? []).length, 1, 'one box on the page');
@@ -3057,6 +3057,8 @@ describe('who reads', () => {
     const alone = sitePage('home', 'https://reels.example', { values: { here: 'on' } }), connector = sitePage('home', 'https://reels.example', offered);
     for (const page of [alone, connector]) assert.ok(!page.includes('id="voicing"'));
     assert.ok(!alone.includes('mynotes-voice') && !alone.includes('{{voice'));
+    // and in the keys' own row, where the box is the big words (24 Dec 2026): the same words, on a key that opens the same panel, its id only once
+    assert.match(home, /<button class="mynotes-key mynotes-voice in-row" type="button" data-open="voicing" aria-haspopup="dialog" title="Choose the voice"><svg[^]*?<\/svg><span class="sr-only">Read by <\/span><span data-reader>Imogen<\/span><\/button>\s*<button class="btn btn-gold mynotes-make"/);
     // a reel asked more about from that box is read by whoever it names; beside a reel, by whoever read that one
     assert.deepEqual(noteRequest('abc', ['Why?'], { narrator: 'hugh' }), { next: 'abc', notes: ['Why?'], narrator: 'hugh' });
     assert.deepEqual(noteRequest('abc', ['Why?']), { next: 'abc', notes: ['Why?'] });
@@ -4408,7 +4410,7 @@ describe('what the box says', () => {
     assert.match(css, /\n\.mynotes\[data-first\] > \* \{ order: 0; \}\n/);
     // under the player (a phone) it is still said under the box: the panel grows downwards there, and the words are read in that order
     // (with an emergency first, urgent.js, and Ask more about between them, where it is offered: it belongs to the box)
-    assert.match(notesHtml(true), /<button class="btn btn-gold mynotes-make"[^>]*>Make it<\/button>\s*<\/div>\s*<input id="mynotes-files"[^>]*>\s*<\/form>\s*<div class="urgent"[^>]*><\/div>\s*(?:<label class="mynotes-more"[^\n]*<\/label>\s*)?<p class="mynotes-says" id="mynotes-says" role="status"><\/p>/);
+    assert.match(notesHtml(true), /<button class="btn btn-gold mynotes-make"[^>]*>Watch the answer<\/button>\s*<\/div>\s*<input id="mynotes-files"[^>]*>\s*<\/form>\s*<div class="urgent"[^>]*><\/div>\s*(?:<label class="mynotes-more"[^\n]*<\/label>\s*)?<p class="mynotes-says" id="mynotes-says" role="status"><\/p>/);
   });
 
   it('has its button at the end of the box\'s row of keys, small, with room for its edge and lip inside the frame', () => {
@@ -4729,24 +4731,27 @@ describe('the box', () => {
     const panel = (page) => /<aside class="mynotes"[\s\S]*?<\/aside>/.exec(page)[0];
     // its name says what it is for: making a first reel on the home page, asking more beside a reel
     // (beside a reel, for whoever made it and for whoever was sent it: site.css shows the one for who is looking)
-    for (const [name, page, most, called, hint] of [['the home page', html.home, 60000, 'Make a reel', 'A link, a question, anything'], ['a reel\'s page', html.reel, 600, 'Ask more about it Make your own', 'A question about it']]) {
+    for (const [name, page, most, called, hint] of [['the home page', html.home, 60000, 'Make a reel', 'A question, a letter, a link'], ['a reel\'s page', html.reel, 600, 'Ask more about it Make your own', 'A question about it']]) {
+      const first = page === html.home;
       // the home page's things to try, there only while nothing of the visitor's own is in it, the remakes beside a reel, and the promises under the box, are their own tests
       const box = panel(page).replace(/\n {2}<div class="mynotes-(?:try|again)" id="(?:mynotes-try|watch-again)"[^>]*>[\s\S]*?\n {2}<\/div>/, '').replace(/\n {2}<ul class="promises[^"]*"[^>]*>[\s\S]*?\n {2}<\/ul>/, ''), form = /<form class="mynotes-add" id="mynotes-add" autocomplete="off">([\s\S]*?)<\/form>/.exec(box)[1];
       // in the order they are seen: what was given with it, the line, then the paperclip, the microphone and the one button
       assert.deepEqual([...form.matchAll(/<(?:ul|button|textarea|input)[^>]* id="([a-z-]+)"/g)].map(([, id]) => id), ['mynotes-list', 'mynotes-box', 'mynotes-file', 'mynotes-mic', 'mynotes-make', 'mynotes-files'], name);
-      assert.match(form, new RegExp(`<textarea class="mynotes-box" id="mynotes-box" rows="1" autocomplete="off" maxlength="${most}" enterkeyhint="send" aria-labelledby="mynotes-title" placeholder="${hint}"></textarea>`), name);
+      assert.match(form, new RegExp(`<textarea class="mynotes-box" id="mynotes-box" rows="1" autocomplete="off" maxlength="${most}" enterkeyhint="send" aria-labelledby="${first ? 'mynotes-say' : 'mynotes-title'}" placeholder="${hint}"${first ? ' aria-describedby="mynotes-hint"' : ''}></textarea>`), name);
       // each key is a small picture with no word on it, named for a screen reader and for a mouse held over it
       // (by its title alone: an aria-label of the same words as well made Chrome describe it by its name, said twice)
-      const keys = [...form.matchAll(/<button class="mynotes-key mynotes-[a-z]+" id="mynotes-([a-z]+)" title="([^"]+)" type="(button|submit)"([^>]*)><svg class="ico"[^>]*aria-hidden="true"[^>]*><path d="[^"]+"\/><\/svg><\/button>/g)];
+      const keys = [...form.matchAll(/<button class="mynotes-key mynotes-[a-z]+" id="mynotes-([a-z]+)" title="([^"]+)" type="(button|submit)"([^>]*)><svg class="ico(?: by-mouse)?"[^>]*aria-hidden="true"[^>]*><path d="[^"]+"\/><\/svg>(?:<svg class="ico by-finger"[^>]*aria-hidden="true"[^>]*><path d="[^"]+"\/><\/svg>)?<\/button>/g)];
       assert.deepEqual(keys.map(([, id, title, type, more]) => [id, title, type, more.trim()]), [
         ['file', 'Add a photo or a document', 'button', ''],
         ['mic', 'Speak', 'button', 'aria-pressed="false"']   // there from the start where the microphone can hear (site.css, boot.js)
       ], name);
       assert.equal((box.match(/<button/g) ?? []).length, 3, `${name}: two small keys and one button with words`);
-      assert.match(form, /<\/svg><\/button>\s*<button class="btn btn-gold mynotes-make" id="mynotes-make" type="submit" aria-keyshortcuts="Enter Control\+Enter Meta\+Enter" disabled>Make it<\/button>\s*<\/div>/, name);
-      // no words of instruction: its name, and the one button (what the line is for is its placeholder, which goes as it is written in)
+      assert.match(form, /<\/svg><\/button>\s*<button class="btn btn-gold mynotes-make" id="mynotes-make" type="submit" aria-keyshortcuts="Enter Control\+Enter Meta\+Enter" disabled>(?:Make it|Watch the answer)<\/button>\s*<\/div>/, name);
+      // beside a reel no words of instruction: its name, and the one button (what the line is for is its placeholder, which goes as it is written in).
+      // On the home page the big words are the line itself, with what may go in it under them (24 Dec 2026)
       // (and on the home page Ask more about, out of sight but for a few minutes after a reel made there)
-      assert.equal(box.replace(/<template[\s\S]*?<\/template>/g, '').replace(/<label class="mynotes-more"[\s\S]*?<\/label>/, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(), `${called} Make it`, name);
+      assert.equal(box.replace(/<template[\s\S]*?<\/template>/g, '').replace(/<label class="mynotes-more"[\s\S]*?<\/label>/, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(), first
+        ? 'Make a reel Ask anything. Type a question, paste a link, or add a photo of a letter. Watch the answer You get back a short cartoon , read to you in a warm voice.' : `${called} Make it`, name);
       // the pictures the script puts in it: a PDF's, a link's, and the X
       assert.match(box, /<template id="mynotes-paper"><svg class="px"[\s\S]*?<\/svg><\/template>\s*<template id="mynotes-link"><svg class="px"[\s\S]*?<\/svg><\/template>\s*<template id="mynotes-cross"><svg class="ico"[^>]*><path d="[^"]+"\/><\/svg><\/template>/, name);
     }
@@ -4764,14 +4769,14 @@ describe('the box', () => {
   it('says Free, No sign-up and Delete any time in one line straight under the box, on the home page and to whoever was sent a reel', () => {
     // the wary looked for them at the moment of making, and found them three to six screens down the home page, or not at
     // all beside a reel they were sent (usability test, 12 Dec 2026: Sam, Jo and Maureen)
-    const promises = (page) => [.../<ul class="(promises[^"]*)" aria-label="Good to know">([\s\S]*?)<\/ul>/g.exec(page) ?? []];
+    const promises = (page) => [.../<ul class="(promises[^"]*)" aria-label="Good to know"[^>]*>([\s\S]*?)<\/ul>/g.exec(page) ?? []];
     for (const [name, page, kind] of [['the home page', html.home, 'promises'], ['a reel\'s page', html.reel, 'promises mynotes-own']]) {
       const [, called, items] = promises(page);
       assert.equal(called, kind, `${name}: on a reel's page, for whoever was sent it only (site.css hides .mynotes-own from whoever made it)`);
       // labels, each with its picture, two to one as the box's pictures are; no sentence of instruction
       assert.deepEqual([...items.matchAll(/<li><svg class="px"[^>]*>[\s\S]*?<\/svg><span>([^<]+)<\/span><\/li>/g)].map(([, words]) => words), ['Free', 'No sign-up', 'Delete any time'], name);
       // straight under the box: after what it says, inside the panel, before the things to try or the remakes
-      assert.match(page, /<p class="mynotes-says" id="mynotes-says" role="status"><\/p>\s*<ul class="promises/, name);
+      assert.match(page, /<p class="mynotes-says" id="mynotes-says" role="status"><\/p>\s*(?:<p class="mynotes-get"[^>]*>[^\n]*<\/p>\s*)?<ul class="promises/, name);
     }
     assert.equal((html.home.match(/class="promises/g) ?? []).length, 1, 'said once on the home page, not again under the examples');
   });
@@ -4779,7 +4784,7 @@ describe('the box', () => {
   it('has things to try under the box on the home page, each put in the box with a press, ticked where it is, and not made', () => {
     const tries = /<div class="mynotes-try" id="mynotes-try">([\s\S]*?)\n {2}<\/div>/.exec(html.home)?.[1];
     assert.ok(tries, 'the home page has them');
-    assert.match(tries, /^\s*<div class="mynotes-try-head">\s*<p class="mynotes-try-title" id="mynotes-try-title">Try one<\/p>\s*<button class="mynotes-key mynotes-turn" id="mynotes-turn" type="button" title="Show others"><svg class="ico" [^>]*aria-hidden="true"[^>]*><path d="[^"]+"\/><\/svg><\/button>\s*<button class="mynotes-comfort"[^>]*>(?:(?!<\/button>)[\s\S])*<\/button>\s*<\/div>\s*<ul class="mynotes-try-list" aria-labelledby="mynotes-try-title">/, 'Try one, and beside the arrow round, named and with no words beside it');
+    assert.match(tries, /^\s*<div class="mynotes-try-head"[^>]*>\s*<p class="mynotes-try-title" id="mynotes-try-title">Try one<\/p>\s*<button class="mynotes-key mynotes-turn" id="mynotes-turn" type="button" title="Show others"><svg class="ico" [^>]*aria-hidden="true"[^>]*><path d="[^"]+"\/><\/svg><\/button>\s*<button class="mynotes-comfort"[^>]*>(?:(?!<\/button>)[\s\S])*<\/button>\s*<\/div>\s*<ul class="mynotes-try-list" aria-labelledby="mynotes-try-title">/, 'Try one, and beside the arrow round, named and with no words beside it');
     assert.match(tries, /<\/ul>\s*<p class="sr-only" id="mynotes-try-says" role="status"><\/p>$/, 'what it shows is said to a screen reader, out of sight');
     const ones = [...tries.matchAll(/<li><button class="mynotes-try-one" type="button" data-try-note="[^"]+">([^<]+)<\/button><\/li>/g)].map(([, words]) => words);
     assert.deepEqual(ones, [...TRY_ONE, ...TRY_MORE], 'each is a button of its own, the words it puts in');
@@ -4837,8 +4842,10 @@ describe('the box', () => {
     assert.match(css, /\n\.mynotes-try \{[^}]*display: grid; grid-template-columns: minmax\(0, 1fr\);/);
     assert.match(css, /\n\.mynotes-try-list \{ display: grid; grid-template-columns: minmax\(0, 1fr\);/);
     assert.match(css, /\n@container \(min-width: 32rem\) \{ \.mynotes-try-list \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \} \}/, 'two by two where the box is wide enough');
-    // under the box they go with their room once something is in it: nothing over them moves
-    assert.doesNotMatch(css, /\.mynotes-try\[hidden\] \{[^}]*visibility/);
+    // under the big words' box they keep their room once something is in it, under all the rest, so the hills do not jump up the page
+    // as somebody types (165 pixels, 24 Dec 2026); anywhere else they go with it
+    assert.match(css, /\n {2}& > \.mynotes:not\(\[data-closed\]\) > \.mynotes-try\[hidden\] \{ display: grid !important; visibility: hidden; order: 4; \}/);
+    assert.equal(css.match(/\.mynotes-try\[hidden\] \{[^}]*visibility/g).length, 1);
     // and the box is seen in the order it is read, what it says under it too, where beside a player it stands over it
     assert.match(css, /\n\.mynotes\[data-first\] > \* \{ order: 0; \}\n/);
     // and anything in the box that scrolls has a cream scrollbar, never the browser's grey (round 65, Lee), square and with no
@@ -4872,7 +4879,7 @@ describe('the box', () => {
 
   it('takes all it says it takes: a link, a question, writing, a PDF or a photo', () => {
     // a link, a question or some writing go in the line; a letter, as a PDF or a photo of it, in its own chooser
-    assert.match(html.home, /<textarea class="mynotes-box" id="mynotes-box"[^>]*maxlength="60000"[^>]*placeholder="A link, a question, anything"/, 'a link, a question, or a letter\'s words');
+    assert.match(html.home, /<textarea class="mynotes-box" id="mynotes-box"[^>]*maxlength="60000"[^>]*placeholder="A question, a letter, a link"/, 'a link, a question, or a letter\'s words');
     assert.match(html.home, /<input id="mynotes-files" type="file" accept="application\/pdf,image\/\*,application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document,\.docx" hidden>/, 'a PDF, a photo, or a Word document');
   });
 });
