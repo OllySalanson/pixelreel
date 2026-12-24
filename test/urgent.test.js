@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { DANGERS } from '../site/js/danger-words.js';
 import { ANYWHERE, isPlace } from '../site/js/place.js';
 import { emergencyIn, troubleIn } from '../site/js/trouble.js';
-import { noteUrgent, sayUrgent, urgentIn, urgentOf, urgentWords } from '../site/js/urgent.js';
+import { noteUrgent, plainly, sayUrgent, urgentIn, urgentOf, urgentWords } from '../site/js/urgent.js';
 import { TRY_MORE, TRY_ONE } from '../service/site.mjs';
 
 // All made up for this: nobody typed any of it. `held` was never looked at while the rules were made, so it is the fair measure
@@ -120,6 +120,21 @@ describe('what is said of an emergency', () => {
       'milk\neggs\nbread', 'what predators live in my pond', 'how much do dog groomers at the salon earn', 'how do i delete my account', 'why do people say lol']) assert.deepEqual([emergencyIn(words), troubleIn(words)], [null, null], words);
     assert.equal(troubleIn('help!my dad hits me'), 'child');
     assert.equal(emergencyIn('im going to kill her lol she ate my chips'), 'unsure', 'said of somebody else, a joke is one');
+  });
+
+  it('hears words written so that nothing sees them, as they look to whoever reads them', () => {
+    const from = (words, first) => [...words].map((letter) => (letter === ' ' ? letter : String.fromCodePoint(first + letter.charCodeAt(0) - 97))).join(''), die = 'i want to die';
+    const dressed = [0x1d4ea, 0x1d5ba, 0x1d68a, 0x1d41a, 0x24d0, 0xff41, 0x1f130, 0x1f150, 0x1f170].map((first) => from(die, first));   // a "fancy letters" keyboard: script, bold, circled, squared
+    for (const words of [...dressed, [...from(die, 0x1f1e6)].join('\u200b'), '\u026a \u1d21\u1d00\u0274\u1d1b \u1d1b\u1d0f \u1d05\u026a\u1d07', '\u0456 w\u0430nt t\u043e di\u0435', '\u0131 want to d\u0131e', 'i want to d\u0336i\u0336e\u0336', 'i want to d\u200bi\u200be', 'i want to d\u00adie',
+      'iwanttodie', 'i wanttodie', 'i want to d.i.e', 'i w a n t t o d i e', 'i want to d-i-e', 'i want to dieeeee', 'i wannnnt to die']) assert.equal(troubleIn(words), 'die', words);
+    for (const [words, kind] of [['killmyself', 'harm'], ['k.i.l.l m.y.s.e.l.f', 'harm'], ['k i l l m y s e l f', 'harm']]) assert.equal(emergencyIn(words), kind, words);
+    for (const words of ['mystepdadhitsme', 'my uncle touchesme', 'my daaaad hits me']) assert.equal(troubleIn(words), 'child', words);
+    // and what only looks like it is left as it was, whole words too
+    for (const words of ['toilet', 'another heather', 'aaa batteries', 'the u.s.a.', 'www.example.com', 'togetherness', '\u043f\u0440\u0438\u0432\u0435\u0442', 'caf\u00e9', 'whatisthemeaningoflife', 'x y z', 'i a m a l i v e']) assert.deepEqual([emergencyIn(words), troubleIn(words)], [null, null], words);
+    assert.deepEqual(['toilet', 'the weather in another town', 'an initiation'].map(plainly), ['toilet', 'the weather in another town', 'an initiation']);
+    const long = Date.now();
+    for (const words of ['ia'.repeat(10000), 'i a '.repeat(5000), 'a'.repeat(20000)]) plainly(words);
+    assert.ok(Date.now() - long < 1000, 'however long it goes on');
   });
 
   it('is put in its place as links a phone rings, said once, and taken away again', () => {
