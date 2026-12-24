@@ -106,6 +106,13 @@ describe('the drawn answers', () => {
     assert.equal(answers.mark(other), null);
     assert.equal(answers.over(other), other);
   });
+
+  it('leaves the reel\'s own drawings behind once no stage is left to name one', () => {
+    const answers = drawnAnswers(FIXTURES);
+    const drawings = { bee: { rows: ['k'], colours: { k: '#000000' } } }, scene = (say) => ({ title: 'A', caption: 'a', say, picture: { type: 'big', text: 'A' } });
+    assert.deepEqual(answers.over({ drawings, scenes: [scene('It pops.'), scene('And cools.')] }).drawings, drawings);
+    assert.equal('drawings' in answers.over({ drawings, scenes: [scene('It pops.')] }), false);
+  });
 });
 
 describe('a kept reel with a drawn answer', () => {

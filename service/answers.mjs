@@ -47,7 +47,9 @@ export function drawnAnswers(folder = FOLDER) {
         const seconds = clipFor({ say })?.seconds;
         return { ...scene, picture: seconds > 0 ? pacePicture(picture, say, seconds) : picture };
       });
-      return any ? { ...raw, scenes } : raw;
+      if (!any) return raw;
+      const { drawings, ...rest } = raw;   // the reel's own drawings, for its stages: with none of those left, nothing names one
+      return { ...(drawings && scenes.some(({ picture }) => picture?.type !== 'drawn') ? raw : rest), scenes };
     }
   };
 }
