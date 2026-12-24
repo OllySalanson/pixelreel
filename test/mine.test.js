@@ -620,6 +620,56 @@ describe('Your reels, open in two tabs', () => {
     }
   });
 
+  it('says that a reel found by its name has gone, where it was, till something else is written', () => {
+    // only what was found went in the list, and the line that says so was not: a reel deleted that way was gone without a word, and "nothing by that name" stood there (24 Dec 2026)
+    const page = minePage(['mine', 'mine-list', 'mine-said', 'mine-none', 'mine-find', 'mine-find-box', 'mine-found']);
+    try {
+      const list = page.elements.get('mine-list'), find = page.elements.get('mine-find-box'), none = page.elements.get('mine-found');
+      const found = (words) => { find.value = words; find.heard.get('input')(); }, says = () => list.children.map((item) => item.called ?? item.textContent);
+      find.value = '';
+      for (const [n, title] of ['Tea', 'Volcanoes', 'Owls', 'Rain', 'Bees', 'Tea in Japan', 'Snow', 'Salt', 'Green tea', 'Bread', 'Ice', 'Moss'].entries()) openedMine(page.stored, { id: id(n + 1), title }, NOW + n);
+      startMine();
+      const removes = () => { page.press(list, 'Take off my list'); page.press(list, 'Yes, remove it'); };
+      found('volcanoes');
+      removes();
+      assert.deepEqual([says(), none.hidden, globalThis.document.activeElement.textContent], [['Removed: Volcanoes.'], true, 'Removed: Volcanoes.'], 'the only one found, and the keyboard is there');
+      page.elsewhere(MINE);
+      assert.deepEqual(says(), ['Removed: Volcanoes.'], 'and stays as the list is drawn again');
+      found('tea');
+      assert.deepEqual([says(), none.hidden], [['Green tea', 'Tea in Japan', 'Tea'], true]);
+      list.children[1].querySelector('[data-does="remove"]').click();
+      page.press(list, 'Yes, remove it');
+      assert.deepEqual(says(), ['Green tea', 'Removed: Tea in Japan.', 'Tea'], 'in its own place among them');
+      found('te');
+      assert.deepEqual(says(), ['Green tea', 'Tea']);
+    } finally {
+      page.put();
+    }
+  });
+
+  it('leaves every reel in its own month as one of an older month goes, and says so there', () => {
+    // its place was counted as one of them, so a reel from each month stood in the one before it (24 Dec 2026)
+    const page = minePage(['mine', 'mine-list', 'mine-tins', 'mine-said', 'mine-none']);
+    try {
+      const list = page.elements.get('mine-list'), tins = page.elements.get('mine-tins'), block = page.elements.get('mine');
+      block.append(tins);
+      const months = ['September', 'October', 'November'], newest = new Date(2026, 11, 20, 12).getTime();
+      for (const [m, month] of months.entries()) for (let n = 1; n <= 6; n++) openedMine(page.stored, { id: id(m * 10 + n), title: `${month} ${n}` }, new Date(2026, 8 + m, n, 12).getTime());
+      for (let n = 1; n <= SHELF; n++) openedMine(page.stored, { id: id(60 + n), title: `December ${n}` }, newest + n);
+      startMine();
+      const says = () => [list, ...tins.children.map((tin) => tin.querySelector('ul'))].map((one) => one.children.map((item) => item.called ?? item.textContent));
+      const names = (month) => [6, 5, 4, 3, 2, 1].map((n) => `${month} ${n}`), shelf = says()[0];
+      assert.deepEqual([shelf.length, ...says().slice(1)], [SHELF, names('November'), names('October'), names('September')]);
+      const goes = (month, n) => { block.querySelector(`a[href="/r/${id(months.indexOf(month) * 10 + n)}"]`).closest('li').querySelector('[data-does="remove"]').click(); page.press(block, 'Yes, remove it'); };
+      goes('October', 4);
+      assert.deepEqual(says(), [shelf, names('November'), ['October 6', 'October 5', 'Removed: October 4.', 'October 3', 'October 2', 'October 1'], names('September')]);
+      goes('September', 1);
+      assert.deepEqual(says(), [shelf, names('November'), names('October').filter((one) => one !== 'October 4'), [...names('September').slice(0, 5), 'Removed: September 1.']], 'and the last of all is said there too');
+    } finally {
+      page.put();
+    }
+  });
+
   // 24 Dec 2026: a page in Spanish, by the browser's own translation, found no reel by the name it showed, and threw the keyboard to its top after Rename
   it('finds a reel by its name on the page, and gives the keyboard back to its key, on a page the browser has translated', () => {
     const page = minePage(['mine', 'mine-list', 'mine-said', 'mine-none', 'mine-find', 'mine-find-box', 'mine-found']);
