@@ -395,7 +395,7 @@ async function handleTry(req, res, context) {
       sendJson(res, 200, begun?.answer ?? {}, begun?.headers);
       return;
     }
-    const paused = context.pause.held(), asked = new URL(req.url, baseUrl).searchParams.has('ready') || paused;
+    const paused = context.pause.held() || context.limits?.tries.off() === true, asked = new URL(req.url, baseUrl).searchParams.has('ready') || paused;
     const ready = asked && context.saved ? await context.saved.offered(whereOf(req.headers).place) : null;
     res.writeHead(200, { ...SAFE, 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify({ paused, ...(paused ? { error: PAUSED_SAYS } : {}), ...(ready ? { ready } : {}) }));
     return;
@@ -640,7 +640,8 @@ async function letIn(req, res, context, { source, button, press }) {
   };
   // the Claude API turned the service itself away a moment ago (no credit left): said at once, asking Claude nothing, with
   // the reels that are ready offered instead (notes.js), never a reel's page that can only fail (Pause, limits.mjs)
-  if (context.pause.held()) { await away(503, { error: PAUSED_SAYS, full: true, paused: true }); return; }
+  // the same where the owner has stopped new reels (PIXELREEL_TRIES_PER_DAY=0): they were promised at midnight, when there were still none
+  if (context.pause.held() || limits?.tries.off()) { await away(503, { error: PAUSED_SAYS, full: true, paused: true }); return; }
   // The front door, where it is on (door.mjs): the robot check, then the visitor's allowance (an account's, or for nobody in
   // particular the device's and the connection's), the free pot and the day's safety stop. Turned away, somebody without an
   // account is asked to make one (`signup`); an account's reels used up, or the stop reached, are said as a full day is.
@@ -1376,6 +1377,7 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
   };
   if (context.door) {
     context.door.paused = () => pause.held();
+    context.door.tries = limits?.tries ?? null;
     reels.giveBack = (counted, id) => context.door.giveBack(counted, id);   // of a reel that cannot be heard (Reels.unheard)
     reels.saidLate = async (id) => {
       const status = await reels.status(id);

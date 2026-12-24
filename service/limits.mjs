@@ -330,9 +330,32 @@ export class RateLimit {
     return { key: isIP(String(caller ?? '')) ? connectionOf(caller) : caller, most: this.perHour, together: false };
   }
 
-  /** How many everyone may make in the day it is at `at`: the campaign's number on a campaign day. */
+  /** The number set for the day it is at `at`: the campaign's on a campaign day. */
+  #set(at) {
+    return this.campaign?.on(at) ? this.campaign.perDay : this.perDay;
+  }
+
+  /** How many everyone may make in the day it is at `at`. */
   allowance(at = this.now()) {
-    return allowed(this.campaign?.on(at) ? this.campaign.perDay : this.perDay, this.days);
+    return allowed(this.#set(at), this.days);
+  }
+
+  /** True while nobody is to have any (a number of 0): no midnight changes that, so none is promised. */
+  off() {
+    return this.#set(this.now()) <= 0;
+  }
+
+  /**
+   * Why nobody can have one just now, for a page that is about to ask somebody to pay or to sign in for one: 'paused' (off), 'stop' with
+   * the day's all made, by this copy or another (claim), or null. It counts nothing.
+   */
+  async none() {
+    const at = this.now(), most = this.allowance(at);
+    if (this.off()) return 'paused';
+    if (this.full()) return 'stop';
+    if (!this.db || !Number.isFinite(most)) return null;
+    const day = await this.db.get(`days/${new Date(dayStart(at)).toISOString().slice(0, 10)}`).catch(() => null);
+    return (Number(day?.data?.[this.name]) || 0) >= most ? 'stop' : null;
   }
 
   /**
