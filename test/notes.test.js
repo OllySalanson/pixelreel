@@ -66,7 +66,7 @@ describe('the box', () => {
   });
 
   // usability test N1, 12 Dec 2026, Maureen: Enter for a new line made a reel of half a sentence, with nothing to call it off
-  it('puts what a reel stopped while it was written was asked with back in the home page\'s box, saying nothing of it there', () => {
+  it('puts what a reel stopped while it was written was asked with back in the home page\'s box, saying nothing of it there', async () => {
     const s = storage();
     writeNotes(s, 'make', ['A letter from my energy company says:']);
     sentFirst(s, 'r1', ['A letter from my energy company says:']);
@@ -75,6 +75,14 @@ describe('the box', () => {
     stopAsked(s, 'r1');
     assert.deepEqual(readNotes(s, 'make'), ['A letter from my energy company says:'], 'back in the box, to go on writing');
     assert.deepEqual(cameBack(s), [], 'Stop was pressed: the box does not say it could not be made');
+    // but whether it counted is, once, which nobody could know (24 Dec 2026)
+    const { stoppedSays } = await import('../site/js/notes.js'), tab = storage(), after = (stopped) => { stopAsked(s, 'r1', stopped, tab); return stoppedSays(tab); };
+    assert.deepEqual([{ back: true, left: 2 }, { back: true, left: 1 }, { back: true }, { back: false, most: 3, left: 1 }, { back: false, most: 3, left: 0 }, null].map(after), [
+      'Stopped. You still have 2\u00a0reels left.', 'Stopped. You still have 1\u00a0reel left.', 'Stopped. It did not use up one of your reels.',
+      'Stopped. That one counted, as you have stopped 3 already today. You have 1\u00a0reel left.', 'Stopped. That one counted, as you have stopped 3 already today. You have no\u00a0reels left.', ''
+    ]);
+    assert.equal(stoppedSays(tab), '');
+    assert.equal(stoppedSays(null), '');
     assert.equal(askedHere(s, 'r1'), false);
     assert.equal(askedHere(null, 'r1'), false);
     assert.equal(askedHere({ getItem: () => { throw new Error('no'); } }, 'r1'), false);
@@ -210,9 +218,11 @@ describe('the box', () => {
     assert.equal(failedSays('Claude could not write that reel. Try again, or try other words.', { kept: true }), 'Sorry, this reel could not be made. Claude could not write that reel. Try again, or try other words.');
     assert.equal(failedSays('Pixel Reel cannot make new reels just now.', { paused: true, kept: true }), 'Sorry, this reel could not be made. Pixel Reel cannot make new reels just now.');
     assert.equal(failedSays(undefined), 'Sorry, this reel could not be made.');
+    assert.equal(failedSays('The voice could not be recorded. Try again in a while.', { givenBack: true }), 'Sorry, this reel could not be made. The voice could not be recorded. Try again in a while. It did not use up one of your reels.');
+    assert.equal(failedSays(PAUSED_SAYS, { paused: true, kept: true, givenBack: true }), 'Sorry, Pixel Reel cannot make new reels just now. Your words are kept for later.', 'said once, in as few words as can be');
     const watch = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
     assert.match(watch, /const back = settled \? settleAsked\(mine, id, play\.state === 'ready', \{ paused: play\.paused === true \}\) : \[\];/);
-    assert.match(watch, /failedSays\(play\.error, \{ paused: play\.paused === true, kept: back\.length > 0 \}\)/);
+    assert.match(watch, /failedSays\(play\.error, \{ paused: play\.paused === true, kept: back\.length > 0, givenBack: play\.givenBack === true \}\)/);
     // the box: the line says the words wait, only when there are some of the visitor's own, and Make it is not gold for them,
     // but is for a thing to try picked over them, which still plays; what the things to try are called does not say "now"
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');

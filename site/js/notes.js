@@ -8,7 +8,7 @@ import { calm } from './calm.js';
 import { count } from './count.js';
 import { askToPlay, endAtWord } from './reels.js';
 import { awayMine, calledMine, keyHeaders, mineStorage, readMine, rememberMine, MINE_LEARNT, unreached, WRITING_TITLE } from './mine.js';
-import { ABOUT_MAX, backSays, base64Of, BOX_ASKS, BUSY_SAYS, dayEnds, DOCX_TYPE, fileGiven, FULL_SAYS, GivenError, givenFrom, HOUR_SAYS, isLink, linkSays, linkWithTitle, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, PHOTOS_MOST, PICTURE_MAX, reelLinkIn, refusalSays, saysSomething, TEXT_MAX, UNREAD_SAYS } from './given.js';
+import { ABOUT_MAX, backSays, base64Of, BOX_ASKS, BUSY_SAYS, dayEnds, DOCX_TYPE, fewWords, fileGiven, FULL_SAYS, GivenError, givenFrom, HOUR_SAYS, isLink, linkSays, linkWithTitle, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, PHOTOS_MOST, PICTURE_MAX, reelLinkIn, refusalSays, saysSomething, TEXT_MAX, UNREAD_SAYS } from './given.js';
 import { isBlurred } from './blur.js';
 import { joinPictures, shrinkPicture } from './maker.js';
 import { COMPANIES, ELSEWHERE_SAYS, FOUND, keepLast, sayJoined, sayPlans, SIGN_IN_KEEP_MS, SIGN_UP_SAYS, startDoor, throughDoor, TICK_SAYS } from './door.js';
@@ -18,7 +18,7 @@ import { currentPlace, placeHeaders } from './place.js';
 import { deviceStorage, tabStorage } from './stored.js';
 import { keepWords, onForgotten, TAB_WORDS_AT, WORDS_AT, wordsAt } from './unsent.js';
 import { callsNow } from './official.js';
-import { emergencyIn, troubleIn } from './trouble.js';
+import { emergencyIn, goesAway, troubleIn } from './trouble.js';
 import { sayTrouble } from './trouble-lines.js';
 import { noteUrgent, sayUrgent } from './urgent.js';
 import { readerHere, readNarrator } from './voice.js';
@@ -253,11 +253,26 @@ export const askedHere = (storage, id) => wordsAt(storage, askedKey(id)).length 
 /**
  * Reel `id` was stopped while it was written (Stop, on its page): what it was asked with goes back in the home page's box,
  * as settleAsked puts back one that could not be made, but with nothing said of it there: Stop was pressed to get back to
- * writing it, so the words are simply where they were (usability test N1, 12 Dec 2026, Maureen).
+ * writing it, so the words are simply where they were (usability test N1, 12 Dec 2026, Maureen). Only whether it counted is said,
+ * once (stoppedSays): `stopped`, what the service said of that, is kept in this tab until then.
  */
-export function stopAsked(storage, id) {
+export function stopAsked(storage, id, stopped = null, tab = tabStorage()) {
   settleAsked(storage, id, false);
   cameBack(storage);
+  if (stopped) try { tab?.setItem(STOPPED, JSON.stringify(stopped)); } catch { /* the box says nothing of it */ }
+}
+
+/** Where a tab keeps what stopAsked was told, for the box it goes to. */
+const STOPPED = 'pixelreel-stopped';
+
+/** What the box says once a reel was stopped before it was written, once, or '' for nothing: `back` if it did not count, or that it did, past the `most` a day that do not, and how many reels are `left`. */
+export function stoppedSays(tab) {
+  let said = null;
+  try { said = JSON.parse(tab?.getItem(STOPPED) ?? 'null'); tab?.removeItem(STOPPED); } catch { /* nothing kept */ }
+  if (!said) return '';
+  const { back, left, most } = said, reels = Number.isInteger(left) ? `${left || 'no'}\u00a0reel${left === 1 ? '' : 's'} left` : '';
+  if (back) return `Stopped. ${reels ? `You still have ${reels}.` : GIVEN_BACK_SAYS}`;
+  return `Stopped. That one counted, as you have stopped ${most} already today.${reels ? ` You have ${reels}.` : ''}`;
 }
 
 /** What came back to the home page's box from a reel that could not be made (settleAsked), once: it is forgotten as it is read. An empty list for nothing. */
@@ -287,14 +302,18 @@ export const READY_TITLE = 'Ready to watch';
  */
 export const KEPT_SAYS = 'Your words are kept for later.';
 
+/** Said after it where a reel that could not be made was given back: told only to try again, nobody could know (24 Dec 2026). */
+export const GIVEN_BACK_SAYS = 'It did not use up one of your reels.';
+
 /**
  * What the page of a reel that could not be made says: `error` is why, from the service. Where no reel could be made for
  * anyone (`paused`), that says sorry itself (PAUSED_SAYS), and `kept` says the words asked with went back in the box.
+ * `givenBack`: it was not counted as one of theirs.
  */
-export const failedSays = (error, { paused = false, kept = false } = {}) => {
+export const failedSays = (error, { paused = false, kept = false, givenBack = false } = {}) => {
   const why = String(error ?? '').trim();
   if (paused && /^Sorry\b/.test(why)) return kept ? `${why} ${KEPT_SAYS}` : why;
-  return `Sorry, this reel could not be made. ${why}`.trim();
+  return `Sorry, this reel could not be made. ${why}${givenBack ? ` ${GIVEN_BACK_SAYS}` : ''}`.trim();
 };
 /**
  * What the box beside a reel still being made says when Enter is pressed in it: Make it is out of sight until the reel can
@@ -1288,7 +1307,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       const { res, answer } = await throughDoor((headers) => send({ method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...owned, ...headers }, body }), { check, kept: Boolean(picked()), asked, wanted });
       if (!res.ok || !answer.watch) throw Object.assign(new GivenError(refusalSays(answer, FAILED_SAYS)), { full: answer.full === true, hour: answer.hour === true, paused: answer.paused === true, busy: answer.busy === true, robot: answer.robot === true, signUp: answer.signup === true, account: answer.account === true, ready: answer.ready });
       keepLast(answer);
-      if (kind && kind !== 'unsure') awayMine(mineStorage(), answer);   // it shows who to ring: on no list (AWAY, mine.js)
+      // it shows who to ring: on no list (AWAY, mine.js), but the reel of a letter about an eviction, say, is on it (goesAway)
+      if (callsNow(kind) || goesAway(kind?.startsWith('own-') ? kind.slice(4) : null, Boolean(clip) || notes.some((note) => isLink(note) || !fewWords(note)))) awayMine(mineStorage(), answer);
       else rememberMine(mineStorage(), answer);
       if (trying) rememberTried(storage, notes, [...trying.querySelectorAll('button[data-try-note]')].map(asks));
       noteUrgent(tab, answer.id, kind);
@@ -1699,6 +1719,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       .then((now) => { if (now?.paused && !busy) offerReady(now.error || PAUSED_SAYS, { paused: true, still: true, ready: now.ready }); })
       .catch(() => { /* not reached: Make it says why, if it is pressed */ });
   }
+  const wasStopped = trying ? stoppedSays(tab) : '';
+  if (wasStopped) says.textContent = wasStopped;
   // a link that came back from a reel that could not be made (settleAsked) is said to have not worked, once, on the home
   // page, and leaves the box: left in it, with Make it gold, it asked to be paid for again. Words that came with it stay.
   const back = trying ? cameBack(storage) : [];

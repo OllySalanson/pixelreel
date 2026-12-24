@@ -20,7 +20,7 @@ import { laidOut, layoutInShort, roomFor, stepInWords } from './layout.mjs';
 import { DRAW } from './drawer.mjs';
 import { withWords } from './facts.mjs';
 import { helpAsked, helpKept } from './official.mjs';
-import { isFine } from './moment.mjs';
+import { filmTrouble, isFine, wasGiven } from './moment.mjs';
 import { WONT_SAYS } from './try.mjs';
 import { matchedIn } from './match.mjs';
 import { REACHES } from './reach.mjs';
@@ -542,9 +542,12 @@ export class Reels {
     // ready, has failed or is deleted: the front door's money counts them (money.mjs), where it is on. `booked(entry)` is told of each reel
     // made, as its line in the day book has it, and `failed(why, status)` of each that failed ('voice' or 'writing'), for the site's owner (owner.mjs)
     Object.assign(this, { store, record, video, picture, now, maxQueue, languages, narrators, usual: narrators.includes(usual) ? usual : 'peter', pictures, critic, facts, lines, bank, drawer, swapper, matcher, picker, wait, videoAfterVoice, answers, mended, momentOf, atOnce: { ...AT_ONCE, ...atOnce }, playful, spend, ended, booked, failed, log, during });
+    this.settled = () => {};   // told of each reel as it can be watched, or has failed: the front door's too (Door.over)
+    this.giveBack = async () => false;   // gives back what a reel was counted against (`counted`, begin()): true once it is. The front door's, where there is one (createService)
     this.wanted = wanted ?? wantedList(store, { now, log });
     this.private = new Set();   // those about somebody's own trouble, of which nothing is said in any list: hushed(), noted()
     this.judged = new Map();   // and those asked about as they were watched, each with its asking: judgeLate()
+    this.judging = new Map();   // the reels just written that Claude is being asked about, each with its asking: judgedOnce()
     this.log = (line) => log(this.hushed(line));
     this.moments = new Map(); // what kind of moment each reel under way is, by what was asked and by its own words: judge()
     this.queue = [];          // the jobs waiting, in the order they are to be done: enqueue()
@@ -688,7 +691,7 @@ export class Reels {
     if (laid.length) this.log(`${status.id}: laid out by the service: ${layoutInShort(laid)}`);
     const key = owned ? await this.keyFor(status.id) : null;
     await this.book(status.id, noted);
-    this.during('what kind of moment a reel is', this.judge(status.id, 'made', wordsOfReel(raw)));
+    this.during('what kind of moment a reel is', this.judge(status.id, 'made', wordsOfReel(raw), { given: wasGiven(status) }));
     this.enqueue(this.voiceJob(status));
     // with nothing before it its recording has begun already, and whoever asked is told so
     const made = this.hand(status.id) ? { ...status, state: 'recording' } : status;
@@ -804,7 +807,7 @@ export class Reels {
    * `as` is what pressed() gave for the press it is made for: its id, and its key.
    * `sameMaker`: whoever asked for it holds the key of the reel it `follows`, or is made `again` from, so what was typed for that one is theirs (chain()).
    */
-  async begin(title, { as = null, owned = false, follows = null, sameMaker = false, again = null, notes = null, quiet = false, from = null, made = null, language = null, narrator = null, beside = null, cannot = null, own = null } = {}) {
+  async begin(title, { as = null, owned = false, follows = null, sameMaker = false, again = null, notes = null, quiet = false, from = null, made = null, language = null, narrator = null, beside = null, cannot = null, own = null, counted = null } = {}) {
     const reader = this.reader(narrator, language), first = own?.first === true;
     if (!beside) this.mayWait(reader, first);
     const status = this.blank(title, 'writing', as?.id);
@@ -815,6 +818,8 @@ export class Reels {
     if (made) status.made = madeOf(made);
     // what it is made from (fromOf in writer.mjs: a question, a page, a document...), for its end to say once it is written
     if (from) status.from = from;
+    // what it was counted against (Door.countedOf), for whichever copy finds that it cannot be heard: never sent to a page, and gone once it plays
+    if (counted) status.counted = counted;
     // a question about somebody's health, money, rights or safety: what about, for its maker's page to say who to ring (helpOf in official.mjs)
     const help = again ? (await this.status(again))?.[sameMaker ? 'help' : 'reads'] : from?.what === 'question' && notes ? helpAsked(notes.at(-1)) : null;
     if (help) status.help = help;
@@ -1143,7 +1148,9 @@ export class Reels {
     await this.book(id, noted);
     this.writing.delete(id);   // and waiting for its voice instead, in the same moment (full())
     this.landing.delete(id);
-    this.during('what kind of moment a reel is', this.judge(id, 'made', wordsOfReel(raw)));
+    const judging = this.judge(id, 'made', wordsOfReel(raw), { given: wasGiven(written) }).finally(() => this.judging.delete(id));
+    this.judging.set(id, judging);
+    this.during('what kind of moment a reel is', judging);
     this.enqueue(this.voiceJob(written));
     return written;
   }
@@ -1194,11 +1201,12 @@ export class Reels {
   /**
    * Has Claude say what kind of moment reel `id` is for whoever asked for it (`momentOf`, moment.mjs), from `words`: what was typed for it
    * ('asked'), or what it says itself once it is written ('made'), for one made from a photo, a paper or in Claude, and for whoever is
-   * sent it, who is told nothing of what was typed. Kept in its status, once it is not being written. Never throws.
+   * sent it, who is told nothing of what was typed; of one made from something `given`, by the plain rules too (filmTrouble). Kept in its status, once it is not being written. Never throws.
    */
-  async judge(id, by, words, { free = false } = {}) {
+  async judge(id, by, words, { free = false, given = false } = {}) {
     try {
-      const said = this.momentOf ? await this.momentOf(words, { made: by === 'made', free }) : null;
+      let said = this.momentOf ? await this.momentOf(words, { made: by === 'made', free }) : null;
+      if (given && this.momentOf && !KINDS.includes(said)) said = filmTrouble(words) ?? said;
       if (said) await this.tellMoment(id, by, said);
     } catch (err) {
       this.log(`${id}: what kind of moment it is could not be noted: ${err.message}`);
@@ -1218,15 +1226,21 @@ export class Reels {
    * service runs, by what was typed for it and by what it says itself. Its page hears of it while it plays (hearAgain in watch.js).
    */
   judgeLate(status) {
-    if (!this.momentOf || this.judged.has(status.id) || status.momentMade) return;
+    if (!this.momentOf || this.judged.has(status.id) || this.judging.has(status.id) || status.momentMade) return;
     const look = async () => {
       const [notes, reel] = await Promise.all([status.momentAsked ? [] : this.notesOf(status.id), this.written(status.id)]);
       if (notes.length) await this.judge(status.id, 'asked', notes.at(-1), { free: true });
-      if (reel) await this.judge(status.id, 'made', wordsOfReel(reel), { free: true });
+      if (reel) await this.judge(status.id, 'made', wordsOfReel(reel), { free: true, given: wasGiven(status) });
     };
     const looking = look().catch((err) => this.log(`${status.id}: what kind of moment it is could not be asked: ${err.message}`));
     this.judged.set(status.id, looking);
     this.during('what kind of moment a reel is', looking);
+  }
+
+  /** What is known of the moment reel `id`, just written, is, once Claude has read it, or could not. */
+  async judgedOnce(id) {
+    await this.judging.get(id);
+    return this.moment(await this.status(id) ?? { id });
   }
 
   /** What is known of the moment reel `status` is: { asked, made }, each what judge() was told, or undefined. */
@@ -1790,7 +1804,7 @@ export class Reels {
 
   /** Deletes a reel now. True if there was one. */
   async remove(id) {
-    if (!isId(id) || this.removed.has(id) || !(await this.store.get(`reels/${id}/status.json`))) return false;
+    if (!isId(id) || !(await this.store.get(`reels/${id}/status.json`)) || this.removed.has(id)) return false;   // looked at last, so that two at once are one
     this.removed.add(id);
     this.writing.delete(id);
     this.beside.delete(id);
@@ -1973,8 +1987,9 @@ export class Reels {
       const bytes = await this.store.get(`reels/${id}/status.json`);
       if (!bytes) return null;
       const status = { ...JSON.parse(bytes), ...changes };
+      if (changes.state === 'ready' || changes.state === 'failed') delete status.counted;   // it is theirs to keep, or given back
       await this.save(status);
-      if (changes.state === 'ready' || changes.state === 'failed') this.ended(id);
+      if (changes.state === 'ready' || changes.state === 'failed') { this.ended(id); this.settled(id); }
       if (changes.state === 'failed') this.failed(changes.error === VOICE_FAILED.error ? 'voice' : 'writing', status);
       return status;
     });
@@ -2241,6 +2256,19 @@ export class Reels {
   }
 
   /**
+   * Says reel `id` cannot be heard, as its voice could not be recorded. That was no doing of its maker's, so what it was
+   * counted against (begin()) is given back first: a member lost one of the ten they had paid for, a free account one of its
+   * two, and a visitor told to try again was asked to sign in (bug hunt, 24 Dec 2026). It is taken out of the status before it
+   * is given back, so that it is given back once, whatever goes wrong after.
+   */
+  async unheard(id) {
+    const { counted = null, givenBack = false } = (await this.status(id)) ?? {};
+    let back = givenBack;
+    if (counted && (await this.update(id, { counted: undefined, givenBack: true }))) back = await this.giveBack(counted);
+    await this.update(id, { ...VOICE_FAILED, givenBack: back || undefined });
+  }
+
+  /**
    * Does a job, and if anything goes wrong outside the recording or the video itself (the store failing as the job
    * begins, say), says the reel or its video failed: the job is gone from the queue, so a reel left waiting would
    * wait for ever, and its page with it.
@@ -2251,7 +2279,7 @@ export class Reels {
     } catch (err) {
       this.log(`job ${job.kind} ${job.id} failed: ${err.stack ?? err}`);
       const status = await this.status(job.id);
-      if (job.kind === 'voice' && ['queued', 'recording'].includes(status?.state)) await this.update(job.id, VOICE_FAILED);
+      if (job.kind === 'voice' && ['queued', 'recording'].includes(status?.state)) await this.unheard(job.id);
       else if (job.kind === 'video' && ['queued', 'making'].includes(status?.video)) await this.update(job.id, VIDEO_FAILED);
     }
   }
@@ -2451,7 +2479,7 @@ export class Reels {
         } catch (err) {
           if (this.removed.has(id)) return;   // deleted under it: there is nothing left to say failed
           this.log(`${id}: recording failed: ${err.stack ?? err}`);
-          await this.update(id, VOICE_FAILED);
+          await this.unheard(id);
           if (!status.reread) this.sayChecks(id, { voice: false });
         }
       } else {
