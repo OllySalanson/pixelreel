@@ -11,4 +11,4 @@
 - **Step**: 6. Pay
 - **Who and where**: somebody on the small plan, whose card has a bank that asks first, moving to the bigger one, at nine sizes from 320 to 1920 wide.
 - **Before**: on Stripe's practice side, "Your bank said no to that card. Nothing was taken." and Change card, at every press.
-- **After**: on the practice site with its pretend Stripe, by the keyboard alone: Go to the check in sight at every size, yes said there, and thanked within two seconds of coming back.
+- **After**: the same, on Stripe's practice side: the check opened beside the page, yes was said to the bank, the sum taken was the sum shown, and they were thanked 3 seconds after coming back, with Stripe's own message to us never having come. Before that yes, the small plan was as it was. Walked at nine sizes with a pretend Stripe, by the keyboard alone, with Go to the check in sight at every one.
