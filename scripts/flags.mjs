@@ -22,6 +22,7 @@ import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { PALETTE } from '../src/palette.js';
 import { BANK_DIR, readPictures } from '../service/bank.mjs';
 import { bankFaults, listNames, readTray, take } from './bank.mjs';
+import { EMBLEMS, withEmblem } from './flag-emblems.mjs';
 
 /** The group of the bank the flags are in. */
 export const FLAG_GROUP = 'country-flags';
@@ -263,6 +264,8 @@ export const flagEntry = (flag) => ({ name: flag.name, says: `the flag of ${flag
 
 /** A flag's field (rows of hex) with a dot of `hex` at each [x, y] of `at`. */
 const dotted = (field, hex, at) => field.map((row, y) => row.map((colour, x) => (at.some(([ax, ay]) => ax === x && ay === y) ? hex : colour)));
+/** A flag's field with a shape laid on it in `hex`, its top left at (`left`, `top`): a "#" is the shape, and the rest of its box is white. */
+const laid = (field, hex, left, top, shape) => field.map((row, y) => row.map((colour, x) => { const cell = shape[y - top]?.[x - left]; return cell ? (cell === '#' ? hex : '#ffffff') : colour; }));
 
 /**
  * Flags whose stars are lost at this size (too small for any pixel to be mostly star), mended by
@@ -277,7 +280,10 @@ export const SIMPLER = {
   // the arc of eight white stars on the blue
   ve: (field) => dotted(field, '#ffffff', [[3, 8], [5, 7], [7, 6], [9, 6], [10, 6], [12, 6], [14, 7], [16, 8]]),
   // the five blue stars on the white
-  hn: (field) => dotted(field, '#0d3b99', [[6, 6], [12, 6], [6, 8], [12, 8], [9, 7]])
+  hn: (field) => dotted(field, '#0d3b99', [[6, 6], [12, 6], [6, 8], [12, 8], [9, 7]]),
+  // the star of David, its lines too thin for any pixel to be mostly line: it came out as crumbs
+  il: (field) => laid(field, '#0038b8', 6, 4, ['...##...', '########', '.#....#.', '..#..#..', '.#....#.', '########', '...##...']),
+  ...Object.fromEntries(Object.entries(EMBLEMS).map(([code, emblem]) => [code, (field) => withEmblem(field, emblem)]))
 };
 
 const require = createRequire(import.meta.url);
@@ -285,14 +291,19 @@ const require = createRequire(import.meta.url);
 /** The folder flag-icons keeps its 4:3 flags in. */
 const flagsDir = () => join(dirname(require.resolve('flag-icons/package.json')), 'flags', '4x3');
 
-/** The colours a flag's picture is drawn in, from the picture itself: every #rgb and #rrggbb it names, and black, which a shape with no fill is. */
-function coloursOf(svg) {
+/** The colours a flag's picture is drawn in, from the picture itself: every #rgb, #rrggbb and colour's name in it, and black, which a shape with no fill is. */
+export function coloursOf(svg) {
   const found = new Set(['#000000']);
   for (const [, hex] of svg.matchAll(/#([0-9a-f]{6}|[0-9a-f]{3})\b/gi)) {
     found.add(`#${(hex.length === 3 ? [...hex].map((c) => c + c).join('') : hex).toLowerCase()}`);
   }
-  const named = { white: '#ffffff', black: '#000000', red: '#ff0000', blue: '#0000ff', green: '#008000', yellow: '#ffff00' };
-  for (const [, name] of svg.matchAll(/(?:fill|stroke|stop-color)\s*[=:]\s*"?([a-z]+)/gi)) if (named[name.toLowerCase()]) found.add(named[name.toLowerCase()]);
+  // or by its name, which the canvas knows, all 148 of them ("none" is no colour, and leaves it as it was). A list of six once stood here: Ukraine's yellow is "gold", so its flag was blue and black
+  const ctx = createCanvas(1, 1).getContext('2d');
+  for (const [, name] of svg.matchAll(/(?:fill|stroke|stop-color)\s*[=:]\s*"?([a-z]+)/gi)) {
+    ctx.fillStyle = '#010203';
+    ctx.fillStyle = name;
+    if (/^#[0-9a-f]{6}$/.test(ctx.fillStyle) && ctx.fillStyle !== '#010203') found.add(ctx.fillStyle);
+  }
   return [...found].map((hex) => ({ hex, rgb: [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16)) }));
 }
 

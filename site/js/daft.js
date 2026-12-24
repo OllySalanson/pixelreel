@@ -13,7 +13,7 @@ import { phoneShare, sendReel, sentWords } from './send.js';
 
 /** How long a cartoon plays before it rests, in ms: long enough for the slowest move there is. */
 export const PLAYS_MS = 6500;
-const FRAME_MS = 50;
+const FRAME_MS = 44;   // about 20 a second, on the screen's own beat (test/beat.test.js)
 
 /** Where a cartoon is, for sending: its page's address with the cartoon in it. */
 export const daftPath = (daft) => `/bank?cartoon=${addressOf(daft)}`;

@@ -63,7 +63,7 @@ describe('the wall of questions', () => {
     const page = (door) => sitePage('examples', 'https://reels.example', { door, values: { here: 'on' } }), css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
     assert.match(page(null), /Ask your own<\/strong><span class="asked-free">No sign-up<\/span><\/a>/);
     assert.match(page({ sitekey: 'k', signUp: true, free: { most: 3, period: 'month' }, ways: [] }), /Ask your own<\/strong><span class="asked-free promise-start">No sign-up to start<\/span><\/a>/);
-    assert.match(css, /\n\.top \.top-make:is\([^{]*\.page-examples[^{]*\{ --bg: #ffffff;/);
+    assert.match(css, /\nbody:is\([^{]*\.page-examples[^{]*\) \.top \.top-make \{ --bg: #ffffff;/);
   });
 
   it('has no gap in it and no short last row, on a laptop, a tablet or a wide screen, now and as more are drawn', () => {

@@ -1,8 +1,8 @@
 <!--
 title: A pixel reel - Pixel Reel
-description: A pixel reel: a short cartoon with a warm voice. Press Play, and our storyteller will read it to you.
+description: Press to watch. Free, and no need to sign in.
 image: reel-card.png
-imagealt: A pixel reel for you. Press Play. Reelie the film reel stands under a night sky.
+imagealt: A short cartoon, read aloud. A big Play button stands over a quiet night, with one window lit.
 -->
 
 <section class="watch sky" aria-labelledby="watch-title">
@@ -57,7 +57,7 @@ imagealt: A pixel reel for you. Press Play. Reelie the film reel stands under a 
          watch.js shows the rest, and all of it on a page opened while the reel was made, once it is -->
     <div class="watch-foot" data-quiet>
       <!-- for whoever made it, where they asked for their logo, which no reel can have in it yet (cannotDo in service/try.mjs): watch.js shows it. The first thing under the reel: under its buttons it was off the foot of a laptop's screen -->
-      <p id="watch-logo" hidden><span class="whole">Your logo is not in it.</span> <span class="whole">Logos cannot go in yet.</span></p>
+      <p class="watch-logo" id="watch-logo" hidden><span class="whole">Your logo is not in it.</span> <span class="whole">Logos cannot go in yet.</span></p>
       <div class="row">
         <a class="btn btn-gold" id="watch-retry" href="/#make" hidden>Try something else</a>
         <button class="btn btn-gold" type="button" data-send-it data-send="{{reeltitle}}"{{sendshown}}>Send it</button>
@@ -83,7 +83,7 @@ imagealt: A pixel reel for you. Press Play. Reelie the film reel stands under a 
       <p class="watch-checked" id="watch-checked"{{checkedshown}}>{{reelchecked}}</p>
       <!-- and of any reel about somebody's health, money or rights, checked or not: the official page (service/official.mjs) -->
       <p class="watch-official" id="watch-official"{{officialshown}}>{{reelofficial}}</p>
-      <p id="watch-kept"{{keptshown}}><span class="whole">Only people with this link can watch.</span> <span class="whole">It stays until whoever made it deletes it.</span></p>
+      <p class="watch-kept" id="watch-kept"{{keptshown}}>Only people with this link can watch.</p>
     </div>
   </div>
 </section>
@@ -96,7 +96,7 @@ imagealt: A pixel reel for you. Press Play. Reelie the film reel stands under a 
     <div class="head">
       <p class="eyebrow">Made with Pixel Reel</p>
       <h2 id="own-title">Want one of your own?</h2>
-      <p class="lead">Pixel Reel turns anything wordy into a short cartoon like <span class="whole">this one.</span> <span class="whole">{{freelead}}</span></p>
+      <p class="lead">{{freelead}}</p>
       <div class="row">
         <!-- to the box that makes one, where the service makes reels itself; to adding Pixel Reel to Claude where it does not (service/site.mjs) -->
         <a class="btn btn-gold btn-big" href="{{ownhref}}">{{owndo}}</a>
@@ -110,9 +110,7 @@ imagealt: A pixel reel for you. Press Play. Reelie the film reel stands under a 
 <section class="section sheet-part" id="sheet" aria-labelledby="sheet-title" hidden>
   <div class="wrap">
     <div class="head">
-      <p class="eyebrow">On one page</p>
       <h2 id="sheet-title">Every scene</h2>
-      <p class="lead">All of it at a glance, to keep or to pin up.</p>
       <!-- Copy the words: every word of it, plain, for a braille display, a message or an email (sheet.js) -->
       <div class="row">
         <button class="btn btn-paper" type="button" id="sheet-print">Print it</button>

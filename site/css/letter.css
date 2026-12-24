@@ -31,9 +31,13 @@
   .munch-feed > span:last-child { display: block; white-space: nowrap; }
   .munch-play { right: 0.5rem; top: calc(100% + 0.6rem); padding: 0.3rem 0.7rem; }
   .munch-answer { position: absolute; left: 1.75rem; right: 1.75rem; top: 39%; }
-  .munch-answer > .munch-says { margin-top: 0.7rem; font-size: 1.5rem; line-height: 1.2; }
-  .munch-answer > .munch-after { margin-top: 0.4rem; font-size: 1.25rem; }
-  .munch-answer > .munch-from { margin-top: 0.5rem; font-size: 1rem; }
+  /* as big as there is room for over him and his keys: --fit is how big, from 1 down (fitWords, letter.js) */
+  .munch-answer > .munch-kicker { width: fit-content; font: calc(1.5rem * var(--fit, 1))/1.5rem var(--pixel); }
+  .munch-answer > .munch-says { margin-top: 0.7rem; font-size: calc(1.5rem * var(--fit, 1)); line-height: 1.2; }
+  .munch-answer > .munch-after { margin-top: calc(0.4rem * var(--fit, 1)); font-size: max(1rem, 1.25rem * var(--fit, 1)); }
+  .munch-answer > .munch-from { margin-top: calc(0.5rem * var(--fit, 1)); font-size: max(0.875rem, 1rem * var(--fit, 1)); }
+  .munch-answer[data-tight] > :is(.munch-after, .munch-from) { line-height: 1.3; }
+  .munch-answer[data-less] > .munch-from { display: none; }
   .munch > .munch-yours { right: 0.75rem; bottom: 6.15rem; max-width: calc(100% - var(--by, 97px) - 1rem); white-space: normal; }
   .munch[data-fed] > .munch-yours { right: 1.75rem; bottom: 4.25rem; }
   .munch[data-fed] .munch-key { right: 1.75rem; bottom: 1rem; padding-block: 0.4rem; font-size: 1rem; }
@@ -104,7 +108,7 @@
 .munch-not > .ico { width: 1.1rem; height: 1.1rem; fill: currentColor; }
 .munch-not { position: absolute; top: var(--u); right: var(--u); display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; color: #fffdf2; background: var(--deep); cursor: pointer; }
 .munch-not:focus-visible { outline: var(--u) solid var(--gold); }
-.munch-own-answer { position: absolute !important; left: 1.75rem !important; right: 1.75rem !important; height: auto !important; display: block; }
+.munch-own-answer { position: absolute !important; bottom: auto; left: 1.75rem !important; right: 1.75rem !important; height: auto !important; display: block; align-content: normal; }   /* under its picture: in the middle of the room, as beside a strip, it was across his head */
 .munch-own-answer > .munch-kicker { position: static !important; width: auto !important; height: auto !important; clip-path: none !important; overflow: visible; line-height: 1.1; }
 .munch-own-answer > .munch-says { margin-top: 0.5rem; font-size: 1.375rem !important; }
 /* with no scripts, where nobody can feed him: the top of the letter, and what it said under it, on the film's night */

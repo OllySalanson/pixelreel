@@ -93,8 +93,7 @@
           "A few plain words",
           "A picture"
         ],
-        "every": 1.7,
-        "start": 1
+        "times": [1.2, 2, 4.4]
       }
     },
     {
@@ -174,8 +173,7 @@
             "label": "Homework"
           }
         ],
-        "every": 0.95,
-        "start": 0.7
+        "times": [0.5, 1, 2, 3.7]
       }
     },
     {
@@ -190,8 +188,7 @@
           "Only your link opens it",
           "Kept till you delete it"
         ],
-        "every": 1.8,
-        "start": 2.8
+        "times": [2.8, 3.5, 6.3]
       }
     },
     {
