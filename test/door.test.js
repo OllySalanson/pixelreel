@@ -1029,7 +1029,7 @@ describe('the website with the front door off', () => {
     const privacy = sitePage('privacy', 'https://reels.example', { values: { here: 'on' } });
     assert.match(privacy, /there are no accounts, so no names or email addresses\./);
     assert.match(privacy, /your internet address is counted for up to a day\. It is never\s+written down\./);
-    assert.doesNotMatch(privacy, /Cloudflare|Resend|Two small cookies|An account/);
+    assert.doesNotMatch(privacy, /Cloudflare|Resend|Two small cookies|An account|sign back in/);
   });
 
   it('keeps its privacy page\'s words exactly where they were', () => {
@@ -1123,7 +1123,7 @@ describe('the website with the front door on', () => {
 
   it('says on the privacy page what is new, in plain words', () => {
     const privacy = sitePage('privacy', 'https://reels.example', { door, values: { here: 'on' } });
-    for (const said of ['An account, only if you make one:', 'Cloudflare', 'checks that a person, not a robot', 'Google', 'Resend', 'Two small cookies', 'Reels made without an account are counted on your device too']) assert.ok(privacy.includes(said), said);
+    for (const said of ['An account, only if you make one:', 'Cloudflare', 'checks that a person, not a robot', 'Google', 'Resend', 'Two small cookies', 'A code', 'does not say which reels they were', 'Reels made without an account are counted on your device too']) assert.ok(privacy.includes(said), said);
     assert.doesNotMatch(privacy, /there are no accounts/);
     assert.ok(privacy.includes('a list of your reels, so they are on every device you sign in on'));
     assert.match(privacy, /on the device it\s+was made on or any you sign in on, or ask Claude/);
