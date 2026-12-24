@@ -8,7 +8,7 @@ const id = 'failedbeforeitwasread1', key = 'k'.repeat(32);
 /** What this device keeps of a reel it asked for, and what its tab keeps of the words. */
 const kept = { 'pixelreel-mine': JSON.stringify([{ id, title: 'Your reel', key, at: 1_000_000 }]) };
 const tab = (words) => ({ 'pixelreel-said': JSON.stringify({ id, notes: [words] }) });
-const over = () => { const line = document.getElementById('watch-urgent'); return line.hidden ? null : line.dataset.kind ?? line.textContent; };
+const over = () => { const line = globalThis.document.getElementById('watch-urgent'); return line.hidden ? null : line.dataset.kind ?? line.textContent; };
 /** The page of a reel that has failed by its first asking, where what kind of moment it is (`then`) is known only `after` so many askings. */
 const failing = (words, { after = 1, then = 'child', more = {} } = {}, work) => {
   let asks = 0;
