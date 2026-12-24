@@ -538,7 +538,7 @@ html:is(.translated-ltr, .translated-rtl) :is(.hero-lead, .mynotes-get) > font:h
   :root[data-account="in"] .mynotes-voice.in-row { padding: 0; justify-content: center; background: none; box-shadow: none; }   /* who reads, a picture alone, as the two beside it: its name is read aloud */
   :root[data-account="in"] .mynotes-voice.in-row > :not(.ico) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   :root[data-account="in"] #make .mynotes-make { flex: 1 0 auto; min-height: 2.75rem; padding-inline: 0.8rem; white-space: nowrap; }   /* the rest of the keys' row, or a row of its own on the narrowest */
-  :root[data-account="in"] #make .left-tag { margin-inline-end: 0.4rem; padding-inline-start: 0.6rem; font-size: 1rem; }
+  :root[data-account="in"] #make .left-tag { margin-inline-end: 0.4rem; padding: 0.2rem 0 0.2rem 0.6rem; font-size: 1rem; line-height: 1.4; }   /* on two lines, close enough for Make it to be whole on the smallest screen */
   :root[data-account="in"] #make .mynotes-keys > .mynotes-make { max-width: 20rem; margin-inline: calc(var(--u) * 2); }   /* clear of the frame on both sides, on a row of its own */
   :root[data-account="in"][data-paying="yes"] #make > .just-paid { margin-bottom: 0; }
   .just-paid p { line-height: 1.45; }   /* Make it whole on the first screen of the smallest phone */
