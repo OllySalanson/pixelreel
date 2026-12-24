@@ -55,7 +55,7 @@
 {"name":"air-sacs","says":"a bunch of tiny air sacs in the lung","words":["alveoli","alveolus","lung sacs","alveolar sacs","lung air sacs","pulmonary alveoli","air sacs in lungs"]}
 {"name":"brain-cross-section","says":"a brain cut through the middle","words":["inside of the brain","brain slice","brain cutaway","cross section of brain"]}
 {"name":"neuron","says":"a nerve cell","words":["nerve cell","neurone","brain cell","neuron cell"]}
-{"name":"nerve","says":"a nerve","words":["nerve fibre","nerve bundle"]}
+{"name":"nerve","says":"a nerve branching through a hand to every finger","words":["nerve fibre","nerve bundle"]}
 {"name":"synapse","says":"a synapse, the gap between two nerve cells","words":["nerve junction","synaptic gap","synaptic cleft","nerve synapse","neural synapse","neuron synapse","synaptic junction"]}
 {"name":"spinal-cord","says":"a spinal cord","words":["human spinal cord"]}
 {"name":"spine","says":"a spine","words":["backbone","spinal column","vertebrae","vertebral column"]}
