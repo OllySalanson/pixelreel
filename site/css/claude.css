@@ -3,6 +3,8 @@
 .chatty .duo { grid-template-columns: minmax(0, 1fr) minmax(0, 27rem); align-items: start; gap: 2.5rem 4rem; }
 .add-small { margin-top: 0.9rem; font-size: 1.125rem; font-weight: 600; }
 .chatty .btn-big, .socket .btn-big { margin-top: 1.5rem; }
+.chatty .duo > .add-phone { grid-column: 1 / -1; margin-top: 0; }
+.plugin .add-phone { margin: 0 0 2.5rem; }
 .add-phone { margin-top: 1.5rem; padding-left: 1rem; border-left: var(--u) solid var(--gold); max-width: 32rem; font-size: 1.125rem; }
 .add-phone .btn { margin-top: 0.75rem; }
 .add-phone .said { min-height: 0; }
@@ -18,6 +20,7 @@
 .chat-dots i:nth-child(2) { animation-delay: 1.25s; }
 .chat-dots i:nth-child(3) { animation-delay: 1.4s; }
 .chat-it { margin-top: 1rem; animation: chat-in 0.35s 2.5s steps(4) backwards; }
+.chat .poster { --cast: transparent; }
 .chat-it > p { margin: 0 0 0.6rem; font-size: 1.125rem; }
 .chat-box { display: flex; align-items: center; margin-top: 1.1rem; padding: 0.7rem 0.9rem; border: 2px solid var(--tint-line); color: var(--ink-soft); font-size: 1.0625rem; }
 .chat-box i { width: 2px; height: 1.2em; margin-left: 3px; background: var(--ink); animation: chat-dot 1s infinite steps(2); }
@@ -55,5 +58,8 @@
   .cue > li:first-child { grid-template-columns: minmax(0, 1fr); }
   .cue p { margin-top: 0; }
   .cue-key { text-align: center; }
-  .room { height: 21rem; }
+  .room { height: 19rem; margin-top: 1.5rem; }
+  .telly { bottom: 5rem; }
+  .chatty h1, .socket h1 { font-size: clamp(2rem, 9.6vw, 3rem); }
+  .chatty .duo { gap: 1.75rem; }
 }

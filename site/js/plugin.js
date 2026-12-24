@@ -43,6 +43,7 @@ function startRoom(room) {
     const px = at.x, py = at.y; if (!on) { box(px - 1, py - 15, 3, 6, '#8b8f99'); box(px - 7, py - 13, 3, 5, '#8b8f99'); box(px + 5, py - 13, 3, 5, '#8b8f99'); } box(px - 11, py - 10, 22, 18, '#141b2d'); box(px - 10, py - 9, 20, 16, '#ffcc4d'); box(px - 10, py + 4, 20, 3, '#c98a12'); box(px - 4, py - 4, 2, 3, '#141b2d'); box(px + 3, py - 4, 2, 3, '#141b2d'); box(px - 3, py + 1, 7, 1, '#141b2d');
     plug.style.left = `${px * PX}px`; plug.style.top = `${py * PX}px`;
   };
+  place();
   let ticking = false, quiet = 0;
   const step = () => {
     const last = points.at(-1), before = JSON.stringify(points.map((p) => [Math.round(p.x), Math.round(p.y)]));
@@ -54,7 +55,7 @@ function startRoom(room) {
   const go = () => { quiet = 0; if (calm()) { for (let i = 0; i < 200; i++) { points.at(-1).x = at.x; points.at(-1).y = at.y + 8; hang(points, Math.max(5, Math.hypot(socket.x - root.x, socket.y - root.y) * 1.25 / (LINKS - 1)), floor); } draw(); return; } if (!ticking) { ticking = true; requestAnimationFrame(step); } };
   const plugged = (now) => {
     on = now; plug.setAttribute('aria-pressed', String(on)); room.toggleAttribute('data-on', on);
-    if (on) at = { ...socket }; else at = { x: socket.x - 46, y: floor - 4 };
+    at = on ? { ...socket } : { x: Math.max(root.x + 14, socket.x - 46), y: floor - 4 };
     says.textContent = on ? 'It is on. Now ask Claude something.' : ''; go();
   };
   let from = null;

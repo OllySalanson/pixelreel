@@ -9,7 +9,6 @@ module: /site/js/plugin.js
     <h1 id="claude-title">Claude has a socket.</h1>
     <p class="lead">Plug in Pixel Reel. Then when you ask Claude something, you can watch the answer: a short cartoon, read out loud.</p>
     <div class="socket-do"><a class="btn btn-gold btn-big" href="{{add}}" target="_blank" rel="noopener" data-plug-in>Plug it in</a><p class="add-small">Claude opens, to say yes. Free, on every Claude plan.</p></div>
-    <div class="add-phone" data-on-phone hidden><p><strong>On a phone?</strong> It is easiest to add it on a computer. After that, it works in the Claude app on your phone too.</p><button class="btn btn-paper btn-small" type="button" data-send="Add Pixel Reel to Claude" data-words="How to add Pixel Reel to Claude. It takes about a minute." data-says="#claude-sent">Send it to my computer</button><p class="said" id="claude-sent" role="status"></p></div>
   </div>
   <div class="room" data-room>
     <canvas class="room-in" width="640" height="200" aria-hidden="true"></canvas>
@@ -21,6 +20,7 @@ module: /site/js/plugin.js
 
 <section class="section section-tint plugin" aria-labelledby="presses-title">
   <div class="wrap">
+    <div class="add-phone" data-on-phone hidden><p><strong>On a phone?</strong> It is easiest to add it on a computer. After that, it works in the Claude app on your phone too.</p><button class="btn btn-paper btn-small" type="button" data-send="Add Pixel Reel to Claude" data-words="How to add Pixel Reel to Claude. It takes about a minute." data-says="#claude-sent">Send it to my computer</button><p class="said" id="claude-sent" role="status"></p></div>
     <h2 id="presses-title">Three presses. Then it is yours.</h2>
     <ol class="cue">
       <li><a class="btn btn-gold" href="{{add}}" target="_blank" rel="noopener">Open Claude</a><p>Pixel Reel is already filled in. Claude may ask you to sign in to Claude first.</p></li>
