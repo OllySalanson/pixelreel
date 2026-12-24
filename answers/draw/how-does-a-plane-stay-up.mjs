@@ -65,7 +65,7 @@ export function draw(scene, t, px) {
   if (scene === 2) {
     // the wing cut across: the air is split at its front, and over the curved top it hurries
     sky(); const a = 0.16 * E(0.14, 0.34), x = 53, y = 31, L = 66, D = sec * 24, q = E(0.36, 0.56); air(x, y, L, a, [[-23, 1 + 0.4 * q, SKY1, 9, 6], [-16, 1 + 0.8 * q, FAST, 9 + 3 * q, 6], [-9, 1 + 1.2 * q, FAST, 9 + 6 * q, 5], [-3, 1 + 1.5 * q, FAST, 9 + 9 * q, 5], [4, 1, SLOW, 6, 6], [11, 1, SLOW, 6, 6], [19, 1, SLOW, 6, 6]].map(([d, s, c, n, g]) => [d, s, c, R(n), g]), D); wing(x, y, L, a);
-    if (q > 0) { const b = 1.5 * Math.sin(sec * 3); arrow(66 + b, 8, Math.PI, 30 * q, BODY1, 1.5, 6); if (q > 0.9) px.label('air', 78, 8); } if (t > 0.08) px.label('a wing, cut across', 53, 55); return;
+    if (q > 0) { const b = 1.5 * Math.sin(sec * 3); arrow(66 + b, 8, Math.PI, 30 * q, BODY1, 1.5, 6); if (q > 0.9) { px.label('fast', 78, 8); px.label('slow', 53, 55); } } return;
   }
   if (scene === 3) {
     // pressed hard from below and only lightly from above; and a flat hand in the wind, tipped up a little, goes up by itself
