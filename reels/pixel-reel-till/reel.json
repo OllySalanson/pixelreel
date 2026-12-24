@@ -120,7 +120,7 @@
             "who": "you",
             "text": "Oh no.",
             "cue": "heart sinks",
-            "at": 5.1
+            "at": 4.6
           }
         ]
       }
@@ -154,13 +154,13 @@
             "what": "cartoon",
             "label": "A pixel reel",
             "cue": "out comes",
-            "at": 3.2
+            "at": 2.9
           },
           {
             "do": "cheer",
             "who": "you",
             "cue": "cartoon",
-            "at": 4.1
+            "at": 3.7
           }
         ]
       }
@@ -196,19 +196,19 @@
             "on": "cat",
             "with": "heart",
             "cue": "cats purr",
-            "at": 3.4
+            "at": 2.9
           },
           {
             "do": "burst",
             "on": "volcano",
             "cue": "volcano",
-            "at": 5.6
+            "at": 4.8
           },
           {
             "do": "arrive",
             "who": "sandwich",
             "cue": "sandwich",
-            "at": 7.3
+            "at": 6.7
           }
         ]
       }
@@ -254,13 +254,13 @@
             "from": "voice",
             "to": "play",
             "cue": "reads them out",
-            "at": 2.9
+            "at": 2.3
           },
           {
             "do": "glow",
             "on": "play",
             "cue": "press play",
-            "at": 5.6
+            "at": 5.1
           }
         ]
       }
@@ -305,7 +305,8 @@
           "Only your link opens it",
           "Kept till you delete it"
         ],
-        "times": [2.6, 3.7, 6.6]
+        "every": 1.8,
+        "start": 2.8
       }
     },
     {

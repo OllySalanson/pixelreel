@@ -2,7 +2,8 @@
 
 - **In the site's own examples, the kettle boils when Peter says so.** It boiled nearly two seconds before. He rests longer between sentences
   than the letters of a line can tell, so pictures ran ahead of him. 80 movements were 0.28 seconds from their word on average, and
-  31 of them plainly out. Now it is 0.10 seconds, and 2.
+  31 of them plainly out. Now it is 0.13 seconds, and 8,
+  of which 6 are in the reel of the film on the press page, left as it is until that film is made again.
 - **The same in every new reel read by a voice that does not say when each word comes**: Peter, and the other free voices. The recording is listened
   to for its rests (`scripts/heard.mjs`), and the words are set between them. Over 4,561 of Peter's words the miss goes from 0.30 seconds to 0.11, and
   words more than a quarter of a second out go from 53 in 100 to 6.
