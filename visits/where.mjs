@@ -6,11 +6,13 @@ const browser = await chromium.launch(), SIZES = { 390: [390, 844, 2], 1366: [13
 const draw = ([way]) => {
   if (way === 'today') return;
   const facts = document.getElementById('till-facts'), head = [...document.querySelectorAll('#till-pay .till-any')].find((p) => /^Stop any time/.test(p.textContent)), [first] = facts.children, last = facts.lastElementChild;
-  last.textContent = last.textContent.replace('Email us', 'Email help@example.org');
+  if (way === 'head' || way === 'line' || way === 'short') last.textContent = last.textContent.replace('Email us', 'Email help@example.org');
   if (way === 'head') head.textContent = 'Stop any time: one press, in your account.';
-  else first.textContent = first.textContent.replace('until you do, and you', 'until you stop it, in your account. You');
+  if (way === 'line') first.textContent = first.textContent.replace('until you do, and you', 'until you stop it, in your account. You');
+  if (way === 'short' || way === 'link') head.textContent = 'Stop any time in your account.';
+  if (way === 'link') { const [before, after] = last.textContent.split('Email us'); last.replaceChildren(before, Object.assign(document.createElement('a'), { href: 'mailto:help@example.org', textContent: 'Email us' }), after); }
 };
-const jobs = Object.keys(SIZES).flatMap((size) => ['today', 'head', 'line'].flatMap((way) => [[size, way, 'small'], ...(size === '390' ? [[size, way, 'big']] : [])]));
+const jobs = Object.keys(SIZES).flatMap((size) => ['short', 'link'].flatMap((way) => [[size, way, 'small'], ...(size === '390' ? [[size, way, 'big']] : [])]));
 let people = 0; await Promise.all(Array.from({ length: 5 }, async () => { for (let job; (job = jobs.shift());) {
   const [size, way, plan] = job, [width, height, scale, big] = SIZES[size], context = await browser.newContext({ bypassCSP: true, viewport: { width, height }, deviceScaleFactor: scale, ...(scale > 1 ? { isMobile: true, hasTouch: true } : {}), locale: 'en-GB', timezoneId: 'Europe/London' });
   await context.route(/google-analytics|googletagmanager/, (route) => route.abort()); await context.addInitScript((size) => { localStorage.setItem('pixelreel-count', 'off'); if (size) localStorage.setItem('pixelreel-comfort', JSON.stringify({ size })); }, big);
