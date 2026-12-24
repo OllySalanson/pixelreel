@@ -12,7 +12,7 @@ import { PLAN_WALL } from '../service/member.mjs';
 
 const SKIES = ['#1b2745', '#24345c', '#17324a', '#2b2a52', '#1d3b46'];
 
-export const WALL = `cup-of-tea earth puppy hot-air-balloon volcano human-heart crescent-moon love-letter robin toy-rocket
+export const WALL = `earth puppy volcano hot-air-balloon human-heart cup-of-tea crescent-moon love-letter robin toy-rocket
 goldfish beach-umbrella cheeseburger penguin sunflower double-decker-bus coin eyeball owl deckchair
 typewriter strawberry snail old-telephone football-boot treasure-chest cactus toaster bee sailing-boat
 trumpet lemon hedgehog traffic-light violin snowball frog steam-train chess-knight birthday-cake
