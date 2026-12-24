@@ -1,0 +1,43 @@
+// Signed out on another device with the account's page, or the step before Pay, left open: what each press leads to. A visit, never merged.
+import { mkdirSync, readFileSync } from 'node:fs';
+import { chromium, webkit } from 'playwright';
+const [out, port, name, log] = process.argv.slice(2), site = `http://localhost:${port}`, wait = (ms) => new Promise((done) => { setTimeout(done, ms); });
+mkdirSync(out, { recursive: true });
+const engines = { chromium: await chromium.launch(), webkit: await webkit.launch() };
+const fresh = async (engine, width, height) => {
+  const context = await engines[engine].newContext({ bypassCSP: true, viewport: { width, height }, locale: 'en-GB', timezoneId: 'Europe/London' }), page = await context.newPage(); page.setDefaultTimeout(12_000);
+  await context.route(/google-analytics|googletagmanager/, (route) => route.abort()); await context.addInitScript(() => localStorage.setItem('pixelreel-count', 'off'));
+  await context.route('**/turnstile/v0/api.js*', (route) => route.fulfill({ contentType: 'text/javascript', body: "let o; window.turnstile = { render: (at, how) => { o = how; return 'one'; }, reset() {}, remove() {}, execute: () => setTimeout(() => o.callback('yes'), 50) };" }));
+  page.on('pageerror', (err) => console.log(`FAULT ${name}: ${err.message}`)); return page;
+};
+const enter = async (page, email, back = '/plans') => { for (let tries = 0; ; tries++) try { await page.goto(`${site}/account/google/back?${new URLSearchParams({ email, checked: 'on', back })}`); break; } catch (err) { if (tries > 2) throw err; await wait(600); } await page.waitForSelector('html[data-account=in]'); await wait(300); };
+const elsewhere = async (email, what) => { const page = await fresh('chromium', 1280, 800); try { await enter(page, email, '/you'); return await page.evaluate(what); } finally { await page.context().close(); } };
+const out_ = (email) => elsewhere(email, () => fetch('/account/out', { method: 'POST' }).then((res) => res.status)), state = (email) => elsewhere(email, () => fetch('/account/plans').then((res) => res.json()).then(({ pay }) => pay?.state ?? 'pays nothing'));
+const pays = async (page, email) => { await enter(page, email); await page.click('[data-plan=small] [data-choose]'); await wait(300); await page.click('#till-go'); await page.click('#pays'); await page.waitForFunction(() => location.pathname === '/'); await wait(400); };
+const you = async (page) => { await page.goto(`${site}/you`); await page.waitForSelector('[data-settled]'); await wait(300); };
+const read = (page) => page.evaluate(() => { const panel = document.querySelector('dialog[open]'), shown = (el) => el?.getClientRects().length ? el.innerText.replace(/\s+/g, ' ').trim() : ''; return `${location.pathname}${panel ? ` | panel: "${shown(panel.querySelector('#account-top')) || shown(panel)}"` : ''} | page: "${[...document.querySelectorAll('main [role=status], main h1, #you-band-title, #you-plan, #till-plan')].map(shown).filter(Boolean).join(' / ')}"`.slice(0, 420); });
+const byGoogle = async (page, email) => { await page.click('dialog[open] :is(a, button):has-text("Google")'); await page.waitForSelector('input[name=email]'); await page.fill('input[name=email]', email); await page.click('button:not([name])'); };
+const mailTo = async (email, find) => { for (let i = 0; i < 40; i++) { const said = readFileSync(log, 'utf8').split(`email to ${email}:\n`).at(-1), hit = readFileSync(log, 'utf8').includes(`email to ${email}:`) && find.exec(said); if (hit) return hit[1] ?? hit[0]; await wait(250); } throw new Error('no email came'); };
+const askByEmail = async (page, email) => { await page.fill('#account-address', email); await page.click('#account-email button[type=submit]'); await page.waitForSelector('#account-digits:visible'); };
+const ends = async (page, who) => { await page.waitForFunction(() => /You have stopped/.test(document.querySelector('main')?.innerText ?? ''), null, { timeout: 9000 }).catch(() => {}); await wait(300); return `${await read(page)} | IT ${(await state(who)) === 'ends' ? 'HAS STOPPED' : 'GOES ON TAKING MONEY'}`; };
+const CASES = {
+  google: async (page, who) => { await page.click('#till-stop'); await wait(1200); console.log(`  ${name} google, pressed: ${await read(page)}`); await page.screenshot({ path: `${out}/${name}-pressed.png` }); await byGoogle(page, who); return ends(page, who); },
+  number: async (page, who) => { await page.click('#till-stop'); await askByEmail(page, who); await page.type('#account-digits', await mailTo(who, /\b\d{6}\b/)); await wait(200); if (await page.locator('#account-number button[type=submit]').isVisible()) await page.click('#account-number button[type=submit]').catch(() => {}); return ends(page, who); },
+  link: async (page, who) => { await page.click('#till-stop'); await askByEmail(page, who); const other = await page.context().newPage(); other.setDefaultTimeout(12_000); await other.goto(await mailTo(who, /http\S+signin=\S+/)); await wait(1500); const key = other.locator('#account-link'); if (await key.isVisible()) await key.click(); const said = await ends(other, who); return `${said} | the page left open says: ${await read(page)}`; },
+  wrong: async (page, who) => { await page.click('#till-stop'); await wait(900); await byGoogle(page, `other-${who}`); await page.waitForSelector('html[data-account=in]'); await wait(1500); console.log(`  ${name} wrong account: ${await read(page)}`); await page.screenshot({ path: `${out}/${name}-wrong.png` }); await page.evaluate(() => fetch('/account/out', { method: 'POST' })); await page.goto(`${site}/you`); await wait(900); console.log(`  ${name} wrong account, out again: ${await read(page)}`); await enter(page, who, '/you'); return ends(page, who); },
+  closed: async (page, who) => { await page.click('#till-stop'); await wait(900); await page.keyboard.press('Escape'); await wait(500); console.log(`  ${name} closed: ${await read(page)}`); await page.screenshot({ path: `${out}/${name}-closed.png` }); await page.reload(); await wait(1200); console.log(`  ${name} closed and loaded again: ${await read(page)}`); await page.locator('main [data-open]:visible').first().click(); await wait(600); await byGoogle(page, who); return ends(page, who); },
+  receipts: async (page, who) => { await page.click('#till-card'); await wait(1200); const said = await read(page); if (await page.locator('dialog[open]').count()) { await byGoogle(page, who); await wait(1500); } return `${said} | then ${await read(page)} | and it ${await state(who) === 'on' ? 'goes on, as it should' : 'STOPPED, WHICH NOBODY ASKED FOR'}`; },
+  signout: async (page, who) => { await page.click('#till-stop'); await page.waitForFunction(() => /You have stopped|Sign in/.test(document.querySelector('main').innerText)); return 'as before'; }
+};
+const SIZES = { google: [['chromium', 390, 844], ['webkit', 320, 640], ['chromium', 1366, 650]], number: [['webkit', 390, 844]], link: [['chromium', 390, 844], ['webkit', 390, 844]], wrong: [['chromium', 390, 844]], closed: [['chromium', 390, 844]], receipts: [['chromium', 390, 844]] };
+await Promise.all(Object.entries(SIZES).flatMap(([what, sizes]) => sizes.map(async ([engine, width, height]) => {
+  const who = `${what}-${engine}-${width}@example.org`, page = await fresh(engine, width, height);
+  try { await pays(page, who); await you(page); await out_(who); console.log(`${name} ${what} ${engine} ${width}: ${await CASES[what](page, who)}`); await page.screenshot({ path: `${out}/${name}-${what}-${engine}-${width}.png` }); }
+  catch (err) { console.log(`${name} ${what} ${engine} ${width}: STUCK ${err.message.split('\n')[0]} | ${await read(page).catch(() => '')}`); await page.screenshot({ path: `${out}/${name}-${what}-${engine}-${width}-stuck.png` }).catch(() => {}); }
+  await page.context().close();
+})));
+// and Pay, on the step before it
+{ const who = 'pay@example.org', page = await fresh('chromium', 390, 844);
+  try { await enter(page, who); await page.click('[data-plan=small] [data-choose]'); await wait(300); await out_(who); await page.click('#till-go'); await wait(1200); console.log(`${name} pay, pressed: ${await read(page)}`); await page.screenshot({ path: `${out}/${name}-pay.png` }); await byGoogle(page, who); await page.waitForSelector('html[data-account=in]'); await wait(1200); console.log(`${name} pay, back in: ${await read(page)}`); await page.click('#till-go'); await page.waitForSelector('#pays'); console.log(`${name} pay: on to the page that takes the card, ${await state(who)}`); }
+  catch (err) { console.log(`${name} pay: STUCK ${err.message.split('\n')[0]} | ${await read(page).catch(() => '')}`); } }
+for (const one of Object.values(engines)) await one.close();
