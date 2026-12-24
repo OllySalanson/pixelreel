@@ -416,7 +416,7 @@ export async function whoseLetter(photo, read) {
       let got = reads(long ? startOf(line, 9) : line);
       if (long && line.right - line.left < line.em * SHORT * 1.6 && (TITLE.test(got.text) || TO_SOMEBODY.test(got.text)) && !greets(got.text)) got = reads(line);
       // and all of one that begins with what says a number of theirs follows
-      else if (long && OWN.test(got.text) && /\d/.test(got.text)) got = reads(line);
+      else if (long && OWN.test(got.text) && FIGURES.test(got.text.replace(OWN, '').split(' ')[0])) got = reads(line);
       if (got.sure !== undefined && got.text.length > 2) sure.push(got.sure);
       if (!last && (left = sure.length === ENOUGH && middle(sure) < UNSURE)) break;
       said.push(got);
