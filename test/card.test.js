@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { CARD, drawCard, fitTitle } from '../service/card.mjs';
+import { SPRITES } from '../site/js/sprites.js';
 
 const canvas = await import('@napi-rs/canvas').then(() => true, () => false);
 const skip = !canvas && 'needs @napi-rs/canvas (npm install)';
@@ -52,5 +53,22 @@ describe("a reel's own picture", { skip }, () => {
       scenes: [{ title: 'Kettle', caption: 'Boil it.', picture: { type: 'icons', items: [{ icon: 'cup', label: 'Tea' }] } }]
     };
     assert.deepEqual(sizeOf(await drawCard(tea)), CARD);
+  });
+
+  it('has nobody smiling beside our name on it where the reel is told quietly', async () => {
+    const { createCanvas, loadImage } = await import('@napi-rs/canvas');
+    /** How much of Reelie's silver is in the band under the picture, at its right end. */
+    const silver = async (tone) => {
+      const image = await loadImage(await drawCard({ format: 'pixelreel/1', title: 'Tea', ...(tone ? { tone } : {}), scenes: [{ title: 'Kettle', caption: 'Boil it.', picture: { type: 'title', text: 'TEA' } }] }));
+      const c = createCanvas(CARD.width, CARD.height), g = c.getContext('2d');
+      g.drawImage(image, 0, 0);
+      const { data } = g.getImageData(800, 556, 400, 74), [r0, g0, b0] = [1, 3, 5].map((i) => parseInt(SPRITES.reelie.colours.l.slice(i, i + 2), 16));
+      let n = 0;
+      for (let i = 0; i < data.length; i += 4) if (data[i] === r0 && data[i + 1] === g0 && data[i + 2] === b0) n++;
+      return n;
+    };
+    assert.ok(await silver(null) > 100);
+    assert.equal(await silver('grave'), 0);
+    assert.equal(await silver('calm'), 0);
   });
 });

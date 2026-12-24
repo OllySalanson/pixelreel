@@ -86,7 +86,8 @@ export async function drawCard(raw) {
   const brand = 'Pixel Reel', brandSize = 40, face = SPRITES.reelie, faceScale = 2;
   const faceW = face.rows[0].length * faceScale, brandW = faceW + 14 + page.textW(brand, brandSize);
   const middle = top + EDGE + (BAND - EDGE) / 2;
-  page.sprite(face.rows, CARD.width - MARGIN - brandW, Math.round(middle - (face.rows.length * faceScale) / 2), faceScale, false, face.colours);
+  // nobody smiles beside what is told quietly (toldAs, src/grave.js)
+  if (!reel.told) page.sprite(face.rows, CARD.width - MARGIN - brandW, Math.round(middle - (face.rows.length * faceScale) / 2), faceScale, false, face.colours);
   page.text(brand, CARD.width - MARGIN - page.textW(brand, brandSize), Math.round(middle - brandSize / 2 - 2), brandSize, COLOURS.star);
 
   const titleLeft = MARGIN + key + 24;
