@@ -3,7 +3,7 @@
 // as such; a call through OpenRouter (openrouter.mjs) says what it was billed, which is taken as it is.
 // A call that breaks off, or is not answered in time, is paid for too, and nobody says how much, so it is worked out as near
 // as can be, sooner over than under: the day's safety stop (money.mjs) can only hold what is counted.
-import Anthropic from '@anthropic-ai/sdk';
+import { Anthropic } from './libraries.mjs';
 
 /** The list prices, US dollars for a million tokens in and out: Claude's, and Muse Ember's at OpenRouter (for one that broke off: its bill says otherwise). */
 export const PRICES = { 'meta/muse-ember-1.1': [0.07, 0.35], 'claude-sonnet-5-6': [2, 10], 'claude-sonnet-5-5': [2, 10], 'claude-opus-5-5': [4, 20], 'claude-haiku-5-5': [0.1, 0.5], 'claude-fable-5-2': [8, 40] };
@@ -72,7 +72,7 @@ export function requestTokens(content) {
  * got there, but where it was given up on unanswered Claude had read it and begun its answer, each of the `times` it was sent.
  */
 export function unansweredCents(err, { system = '', messages = [], model }, times = 1) {
-  if (!(err instanceof Anthropic.APIConnectionTimeoutError || err instanceof Anthropic.APIUserAbortError)) return 0;
+  if (!(err instanceof Anthropic().APIConnectionTimeoutError || err instanceof Anthropic().APIUserAbortError)) return 0;
   // the words the API keeps to hand (cached.mjs) are read back from there, for all but the first to ask in a while
   const kept = Array.isArray(system) && system.some((block) => block.cache_control), told = requestTokens(system);
   return times * centsOf({ input_tokens: requestTokens(messages) + (kept ? 0 : told), cache_read_input_tokens: kept ? told : 0, output_tokens: ANSWER_TOKENS }, model);

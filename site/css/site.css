@@ -851,6 +851,12 @@ html.reel-filling { overflow: hidden; }
   .reel.is-full .reel-keys.paired .reel-sound > span { font-size: 0; }
   .reel.is-full .reel-keys.paired .reel-sound .ico { width: 1.5rem; height: 1.5rem; margin: 0; }
 }
+/* and at the end, in bigger or wider letters, Again and Next stand in the room the keys had, on one row, and ask for no more: as wide as their own words on one line, they left the last words
+   30 in every 100 of a phone on its side, a tall thin column over which the picture was 60 pixels wide of 667, and the key out of full screen off the top of it (24 December 2026) */
+@media (max-height: 34rem) {
+  html:is([data-size="2"], [data-size="3"], [data-space="2"], [data-space="3"], [data-font="opendyslexic"]) .reel.has-turn.is-full > .reel-turn { width: 0; min-width: 100%; flex-wrap: nowrap; gap: calc(var(--u) * 2.5); }
+  html:is([data-size="2"], [data-size="3"], [data-space="2"], [data-space="3"], [data-font="opendyslexic"]) .reel.is-full > .reel-turn > :is(button, .btn) { min-width: 0; padding: 0.2rem 0.4rem; font-size: min(0.9375rem, 4.6vw); letter-spacing: 0.02em; word-spacing: normal; }
+}
 /* a reel that is still being made: its buttons are there, switched off, and its words have room for two lines, kept on
    its page once it plays, so a reel whose words take one line does not pull everything under it up when it can be played */
 .reel-keys button:disabled, .reel-keys button[aria-disabled="true"], .reel-keys button[aria-disabled="true"]:hover { opacity: 0.4; color: var(--cream); background: var(--dusk); cursor: default; }   /* Next at the end, with nowhere to go, and all four while a reel is made: one look for a key that is off, Play's too (gold, faded, it was a muddy olive that looked broken) */
@@ -1989,6 +1995,12 @@ html[data-paper="night"] .mynotes { --box: var(--navy); --box-ink: var(--cream);
   .mynotes-try-list > li:nth-child(n + 3) > [data-x]:not([aria-pressed='true'])::before { background-image: none; }
 }
 .mynotes-try-one:disabled { opacity: 0.6; cursor: progress; }
+/* "What does this letter want?", the first of them on a phone alone, where the letter itself is out of sight (letter.css). Said here, as that file comes after the box:
+   a computer drew the box with this in it, and took it out again, in one visit of six, and the list under it jumped a row (24 Dec 2026) */
+.mynotes-try-one.munch-ask { display: none; }
+@container hero not (min-width: 34rem) {
+  :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] > .mynotes:not([data-closed]) .munch-ask { display: flex; }
+}
 @media (max-width: 61.99rem) { .mynotes-try-list > li:nth-child(n + 3) { visibility: hidden; } }
 /* where the box is narrow, the arrow in its own small room, the words with all they can have. The list is as wide as the box and its frame */
 .mynotes-try { container-type: inline-size; }

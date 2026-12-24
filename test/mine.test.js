@@ -237,6 +237,18 @@ describe('your reels, kept on this device', () => {
     assert.ok(!reels.some((reel) => reel.title === 'Sent 10'), 'the oldest reel it was sent has gone');
   });
 
+  it('never drops one they were sent and saved, however many they open after it', () => {
+    // sent a lesson, she pressed Save to Your reels; thirty more opened later, it was on Your reels no longer, and nothing had said so (24 Dec 2026)
+    const storage = fakeStorage();
+    openedMine(storage, { id: id(1), title: 'The lesson' }, NOW);
+    updateMine(storage, id(1), { saved: true }, NOW);
+    for (let n = 10; n < 10 + MOST + 5; n++) openedMine(storage, { id: id(n), title: `Sent ${n}` }, NOW + n);
+    const reels = readMine(storage, NOW + 100);
+    assert.deepEqual([reels.length, reels.at(-1).title], [MOST + 1, 'The lesson'], 'and it takes nobody else\'s place');
+    updateMine(storage, id(1), { saved: false }, NOW + 200);
+    assert.ok(!readMine(storage, NOW + 201).some((reel) => reel.title === 'The lesson'), 'taken off this device, it is as any other they were sent');
+  });
+
   it('makes do with a browser that keeps nothing, or keeps nonsense', () => {
     const nowhere = { getItem: () => null, setItem: () => { throw new Error('no room'); } };
     assert.deepEqual(rememberMine(nowhere, { id: id(1), title: 'Tea', key: 'k' }, NOW).map((reel) => reel.title), ['Tea'], 'the reel is made all the same');
@@ -618,6 +630,87 @@ describe('Your reels, open in two tabs', () => {
     } finally {
       page.put();
       if (had) Object.defineProperty(globalThis, 'caches', had); else delete globalThis.caches;
+    }
+  });
+
+  it('says that a reel found by its name has gone, where it was, till something else is written', () => {
+    // only what was found went in the list, and the line that says so was not: a reel deleted that way was gone without a word, and "nothing by that name" stood there (24 Dec 2026)
+    const page = minePage(['mine', 'mine-list', 'mine-said', 'mine-none', 'mine-find', 'mine-find-box', 'mine-found']);
+    try {
+      const list = page.elements.get('mine-list'), find = page.elements.get('mine-find-box'), none = page.elements.get('mine-found');
+      const found = (words) => { find.value = words; find.heard.get('input')(); }, says = () => list.children.map((item) => item.called ?? item.textContent);
+      find.value = '';
+      for (const [n, title] of ['Tea', 'Volcanoes', 'Owls', 'Rain', 'Bees', 'Tea in Japan', 'Snow', 'Salt', 'Green tea', 'Bread', 'Ice', 'Moss'].entries()) openedMine(page.stored, { id: id(n + 1), title }, NOW + n);
+      startMine();
+      const removes = () => { page.press(list, 'Take off my list'); page.press(list, 'Yes, remove it'); };
+      found('volcanoes');
+      removes();
+      assert.deepEqual([says(), none.hidden, globalThis.document.activeElement.textContent], [['Removed: Volcanoes.'], true, 'Removed: Volcanoes.'], 'the only one found, and the keyboard is there');
+      page.elsewhere(MINE);
+      assert.deepEqual(says(), ['Removed: Volcanoes.'], 'and stays as the list is drawn again');
+      found('tea');
+      assert.deepEqual([says(), none.hidden], [['Green tea', 'Tea in Japan', 'Tea'], true]);
+      list.children[1].querySelector('[data-does="remove"]').click();
+      page.press(list, 'Yes, remove it');
+      assert.deepEqual(says(), ['Green tea', 'Removed: Tea in Japan.', 'Tea'], 'in its own place among them');
+      found('te');
+      assert.deepEqual(says(), ['Green tea', 'Tea']);
+    } finally {
+      page.put();
+    }
+  });
+
+  it('leaves every reel in its own month as one of an older month goes, and says so there', () => {
+    // its place was counted as one of them, so a reel from each month stood in the one before it (24 Dec 2026)
+    const page = minePage(['mine', 'mine-list', 'mine-tins', 'mine-said', 'mine-none']);
+    try {
+      const list = page.elements.get('mine-list'), tins = page.elements.get('mine-tins'), block = page.elements.get('mine');
+      block.append(tins);
+      const months = ['September', 'October', 'November'], newest = new Date(2026, 11, 20, 12).getTime();
+      for (const [m, month] of months.entries()) for (let n = 1; n <= 6; n++) openedMine(page.stored, { id: id(m * 10 + n), title: `${month} ${n}` }, new Date(2026, 8 + m, n, 12).getTime());
+      for (let n = 1; n <= SHELF; n++) openedMine(page.stored, { id: id(60 + n), title: `December ${n}` }, newest + n);
+      startMine();
+      const says = () => [list, ...tins.children.map((tin) => tin.querySelector('ul'))].map((one) => one.children.map((item) => item.called ?? item.textContent));
+      const names = (month) => [6, 5, 4, 3, 2, 1].map((n) => `${month} ${n}`), shelf = says()[0];
+      assert.deepEqual([shelf.length, ...says().slice(1)], [SHELF, names('November'), names('October'), names('September')]);
+      const goes = (month, n) => { block.querySelector(`a[href="/r/${id(months.indexOf(month) * 10 + n)}"]`).closest('li').querySelector('[data-does="remove"]').click(); page.press(block, 'Yes, remove it'); };
+      goes('October', 4);
+      assert.deepEqual(says(), [shelf, names('November'), ['October 6', 'October 5', 'Removed: October 4.', 'October 3', 'October 2', 'October 1'], names('September')]);
+      goes('September', 1);
+      assert.deepEqual(says(), [shelf, names('November'), names('October').filter((one) => one !== 'October 4'), [...names('September').slice(0, 5), 'Removed: September 1.']], 'and the last of all is said there too');
+    } finally {
+      page.put();
+    }
+  });
+
+  it('has the month they opened open still as the page is loaded afresh, till they shut it', () => {
+    // somebody opened a month, played a reel out of it and pressed Back, and wherever the browser loads the page again for that it was shut (24 Dec 2026)
+    const tab = new Map(), had = Object.getOwnPropertyDescriptor(globalThis, 'sessionStorage');
+    const visit = (does) => {
+      const page = minePage(['mine', 'mine-list', 'mine-tins', 'mine-said', 'mine-none']);
+      try {
+        for (let n = 1; n <= 30; n++) openedMine(page.stored, { id: id(n), title: `Reel ${n}` }, new Date(2026, n < 11 ? 9 : n < 20 ? 10 : 11, n, 12).getTime());
+        startMine();
+        const tins = page.elements.get('mine-tins').children, open = () => tins.map((tin) => tin.open === true);
+        const press = (tin) => { tin.open = !tin.open; tin.heard.get('toggle')(); };
+        const was = open();
+        does?.(tins, press);
+        return was;
+      } finally {
+        page.put();
+      }
+    };
+    try {
+      Object.defineProperty(globalThis, 'sessionStorage', { configurable: true, value: { getItem: (key) => tab.get(key) ?? null, setItem: (key, value) => tab.set(key, String(value)) } });
+      assert.deepEqual(visit((tins, press) => press(tins[1])), [false, false]);
+      assert.deepEqual(visit((tins, press) => press(tins[1])), [false, true], 'back from the reel');
+      assert.deepEqual(visit(), [false, false], 'and shut once they shut it');
+      tab.set('pixelreel-mine-open', 'not a list');
+      assert.deepEqual(visit(), [false, false]);
+      Object.defineProperty(globalThis, 'sessionStorage', { configurable: true, get() { throw new Error('kept from it'); } });
+      assert.deepEqual(visit((tins, press) => press(tins[0])), [false, false], 'a browser that keeps nothing still opens one');
+    } finally {
+      if (had) Object.defineProperty(globalThis, 'sessionStorage', had); else delete globalThis.sessionStorage;
     }
   });
 

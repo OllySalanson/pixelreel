@@ -22,17 +22,18 @@ export const FINE = ['ordinary', 'everyday'];
 /** Where the list is kept, in the browser's own storage. */
 export const MINE = 'pixelreel-mine';
 
-/** The most reels listed that someone was sent: older ones drop off the end (they are still where they were). */
+/** The most reels listed that someone was sent and has not saved: older ones drop off the end (they are still where they were). */
 export const MOST = 30;
 
 /**
  * The list, newest first, with no more than MOST of the reels someone was sent. Every reel they made stays, however many:
  * its key, the only way to delete it, is kept nowhere else, and the thirty-first once pushed the first off with no word
- * said (free to paying, 23 Dec 2026).
+ * said (free to paying, 23 Dec 2026). So does every one they pressed Save to Your reels on, which thirty more opened after it
+ * took off Your reels, untold (24 Dec 2026).
  */
 export function trimMine(reels) {
   let sent = 0;
-  return reels.filter((reel) => reel.key || ++sent <= MOST);
+  return reels.filter((reel) => reel.key || reel.saved || ++sent <= MOST);
 }
 
 /** From how many reels Your reels has a line to find one by its name: fewer are all in sight (boot.js counts the same). */
@@ -73,6 +74,9 @@ export function whenWords(at, now = Date.now()) {
   return day.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', ...(day.getFullYear() === new Date(now).getFullYear() ? {} : { year: 'numeric' }) });
 }
 
+/** Where a tab keeps which months of Your reels are open. */
+const TINS = 'pixelreel-mine-open';
+
 /**
  * How many reels are out on the shelf, the newest first, where there are too many for all of them (SHELF_ALL): on a phone one
  * large and ten small, two across, and on a laptop ten, five across. The rest are put by, each month's in a tin.
@@ -111,7 +115,8 @@ export function tidyMine(reel) {
     made: Number.isFinite(reel.made) ? reel.made : 0,
     seen: Number.isFinite(reel.seen) ? reel.seen : 0,
     ...(Number.isFinite(reel.named) && reel.named > 0 ? { named: reel.named } : {}),
-    ...(reel.kept === true ? { kept: true } : {})
+    ...(reel.kept === true ? { kept: true } : {}),
+    ...(reel.saved === true ? { saved: true } : {})   // kept to play with no internet (kept.js): never dropped off the end of the list
   };
 }
 
@@ -578,8 +583,8 @@ export function startMine() {
   // The page's own status line, out of sight and outside the list, says it to a screen reader;
   // of a reel gone, the place it leaves says it, as it is given the keyboard.
   let told = null;
-  const tell = (reel, words, at = -1) => {
-    told = words ? { id: reel.id, words, gone: at >= 0, at } : null;
+  const tell = (reel, words, at = -1, found = -1) => {   // `at` is its place among them all, and `found` its place among those found by a name
+    told = words ? { id: reel.id, words, gone: at >= 0, at, found, month: monthOf(reel) } : null;
     said.textContent = told?.gone ? '' : words;
   };
   // the button that was pressed has the keyboard back, in its row drawn afresh, and the page stays where it is: the
@@ -601,11 +606,17 @@ export function startMine() {
     // by its name on the page too, which a browser that translates the page changes
     const sought = findBox?.value.trim() ?? '', names = (item) => [item.called, item.querySelector('.poster-title')?.textContent ?? ''].filter((name) => findsReel(name, sought));
     const finds = sought ? reels.filter((item) => names(item).length) : [];
-    if (sought) list.replaceChildren(...finds.map((item) => ({ item, rank: Math.min(...names(item).map((name) => findRank(name, sought))) })).sort((a, b) => a.rank - b.rank).map(({ item }) => item));
-    else for (const { into, items } of shelves) into.replaceChildren(...items);
+    // one found by its name and deleted says so where it was, till something else is written
+    if (tells && told) told.found = -1;
+    const place = sought && told?.found >= 0 ? all.find((item) => item.classList.contains('mine-gone')) : null;
+    if (sought) {
+      const best = finds.map((item) => ({ item, rank: Math.min(...names(item).map((name) => findRank(name, sought))) })).sort((a, b) => a.rank - b.rank).map(({ item }) => item);
+      if (place) best.splice(told.found, 0, place);
+      list.replaceChildren(...best);
+    } else for (const { into, items } of shelves) into.replaceChildren(...items);
     for (const item of all) item.classList.toggle('mine-newest', !sought && item === all[0] && !item.classList.contains('mine-gone'));
     if (tins) tins.hidden = Boolean(sought) || shelves.length < 2;
-    if (found) found.hidden = !sought || finds.length > 0;
+    if (found) found.hidden = !sought || finds.length > 0 || Boolean(place);
     if (tells) said.textContent = sought ? foundWords(finds.length) : '';
   }
   // Rename and Delete stand under every reel once they are asked for, and until they are done with
@@ -617,7 +628,11 @@ export function startMine() {
   finder?.addEventListener('submit', (e) => { e.preventDefault(); list.querySelector('.mine-reel a')?.focus(); });   // Enter goes to the first one found
   findBox?.addEventListener('keydown', (e) => { if (e.key === 'Escape' && findBox.value) { findBox.value = ''; narrow(true); } });
 
-  const opened = new Set();   // the tins that are open, by their months, however often the list is drawn
+  // the tins that are open, by their months, however often the list is drawn; and in this tab, as a browser that loads the page afresh for Back had shut the one a reel
+  // was played out of (24 Dec 2026)
+  const opened = new Set();
+  try { for (const month of JSON.parse(sessionStorage.getItem(TINS) ?? '[]')) opened.add(month); } catch { /* a browser that keeps nothing: they start shut */ }
+  const keepOpened = () => { try { sessionStorage.setItem(TINS, JSON.stringify([...opened])); } catch { /* nor here */ } };
   const wide = matchMedia('(min-width: 48rem)');   // as site.css has it
   function draw() {
     const reels = readMine(storage).sort((a, b) => cameOf(b) - cameOf(a));   // by when they came, as their posters say
@@ -695,7 +710,7 @@ export function startMine() {
         };
         // a reel that has gone leaves its place, which is given the keyboard and says so
         const goneFrom = (words) => {
-          tell(reel, words, at);
+          tell(reel, words, at, findBox?.value.trim() ? [...list.children].indexOf(item) : -1);
           draw();
           block.querySelector('.mine-gone > p')?.focus({ preventScroll: true });
         };
@@ -718,11 +733,6 @@ export function startMine() {
       });
       return item;
     });
-    if (gone) {
-      const place = el('li', 'mine-reel mine-gone'), words = Object.assign(el('p', null, gone.words), { tabIndex: -1 });
-      place.append(words, el('span', 'mine-keys'));   // the room a reel's buttons have under it, so the next is as far away as ever
-      items.splice(Math.min(gone.at, items.length), 0, place);
-    }
     // the newest on the shelf, and with many, the rest in a tin for each month, which opens where it stands
     const put = tinsOf(reels, wide.matches ? SHELF_WIDE : SHELF), out = items.length - put.reduce((sum, tin) => sum + tin.reels.length, 0);
     shelves = [{ into: list, items: items.slice(0, out) }];
@@ -733,11 +743,18 @@ export function startMine() {
       into.setAttribute('aria-label', `Your reels of ${says}`);
       into.setAttribute('role', 'list');
       tin.open = opened.has(month);
-      tin.addEventListener('toggle', () => { if (tin.open) opened.add(month); else opened.delete(month); });
+      tin.addEventListener('toggle', () => { if (tin.open) opened.add(month); else opened.delete(month); keepOpened(); });
       shelves.push({ into, items: items.slice(from, from += inside.length) });
       tin.append(lid, into);
       return tin;
     }));
+    if (gone) {
+      const place = el('li', 'mine-reel mine-gone'), words = Object.assign(el('p', null, gone.words), { tabIndex: -1 });
+      place.append(words, el('span', 'mine-keys'));   // the room a reel's buttons have under it, so the next is as far away as ever
+      // on the shelf or in its month's tin, once each has its reels: counted as one of them, it moved a reel into the wrong month in every tin before it. The last of its month leaves no tin: then after the shelf
+      const nth = gone.at < out ? 0 : put.findIndex(({ month }) => month === gone.month) + 1, before = shelves.slice(0, nth).reduce((sum, { items: its }) => sum + its.length, 0);
+      shelves[nth].items.splice(gone.at - before, 0, place);
+    }
     narrow();
   }
   draw();
