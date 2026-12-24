@@ -2189,7 +2189,7 @@ describe('the service over HTTP', async () => {
     assert.equal(card.headers.get('x-robots-tag'), 'noindex, nofollow');
     assert.equal(await card.text(), 'picture of Tea');
     // and the picture it stands on till Play is in its page, for a slow phone to show before the player has come
-    assert.match(html, new RegExp(`<div class="reel-screen">\\n {4}<img class="reel-first" src="/r/${id}/first\\.png" width="960" height="540" alt="" fetchpriority="high">\\n {4}<canvas `));
+    assert.match(html, new RegExp(`<div class="reel-screen">\\n {4}<svg class="reel-first" viewBox="0 0 960 540" aria-hidden="true"><image href="/r/${id}/first\\.png" width="960" height="540"/></svg>\\n {4}<canvas `));
     assert.doesNotMatch(waitingHtml, /reel-first/, 'one still being made has none yet');
     const first = await fetch(`${local}/r/${id}/first.png`), drawn = Buffer.from(await first.arrayBuffer());
     assert.deepEqual([first.status, first.headers.get('content-type'), first.headers.get('x-robots-tag')], [200, 'image/png', 'noindex, nofollow']);
@@ -2236,7 +2236,7 @@ describe('the service over HTTP', async () => {
     assert.equal(card.status, 200);
     assert.equal(card.headers.get('content-type'), 'image/png');
     assert.equal(await card.text(), 'picture of How to read your gas meter');
-    assert.match(html, /<img class="reel-first" src="\/watch\/gas-meter\/first\.png" /);
+    assert.match(html, /<svg class="reel-first" [^>]+><image href="\/watch\/gas-meter\/first\.png" /);
     const first = await fetch(`${local}/watch/gas-meter/first.png`);
     assert.deepEqual([first.status, first.headers.get('content-type')], [200, 'image/png']);
     for (const path of ['/watch/site-what', '/watch/nothing', '/watch/gas-meter/x', '/watch/gas-meter/card.png/', '/watch/../service']) {
