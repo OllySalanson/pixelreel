@@ -515,7 +515,7 @@ html[data-paper="night"] :is(.hero-lead, .mynotes-get) > mark { padding: 0; colo
    watch after the first, or something new to someone coming back */
 :root[data-mine] .home-first { display: none; }
 /* the reel someone new watches first is not among the rest for them (postersHtml, service/site.mjs) */
-:root:not([data-mine]) .posters > .poster-first { display: none; }
+:root:not([data-mine]) .posters > .poster-first, :root[data-mine] .posters > .poster-spare { display: none; }
 .examples-new { display: none; }
 :root[data-mine] .examples-new { display: inline; }
 :root[data-mine] .examples-more { display: none; }
@@ -527,8 +527,8 @@ html[data-paper="night"] :is(.hero-lead, .mynotes-get) > mark { padding: 0; colo
 .home-first > .wrap { width: min(100% - 2 * var(--gutter), 46rem); }
 /* the way on, under a list: bold, underlined in gold, with an arrow as Before this has */
 .home-all { margin-top: 1.75rem; max-width: none; font-weight: 700; }
-.home-all a { display: inline-flex; align-items: center; min-height: 2.75rem; gap: 0.4rem; text-decoration-color: var(--gold); }
-.home-all a > span { font-family: var(--pixel); font-size: 1.4em; line-height: 1; color: var(--gold); text-decoration: none; }
+.home-all a { display: inline-block; padding-block: 0.65rem; text-decoration-color: var(--gold); }
+.home-all a > span { display: inline-block; margin-inline-start: 0.4rem; font-family: var(--pixel); font-size: 1.4em; line-height: 1; color: var(--gold); }   /* a box of its own, or the words' line ran on under it, a step lower */
 .night .home-all a { color: var(--cream); }
 
 /* ---------------------------------------------------------------- the player */
@@ -1738,7 +1738,7 @@ html[data-paper="night"] .mynotes { --box: var(--navy); --box-ink: var(--cream);
 /* Easier reading, at the end of the same row, for somebody who has just met all these words: the box is where they look first, and the
    account's menu, which has it too, is not theirs yet. No taller than the row either */
 .mynotes-try-head { flex-wrap: wrap; justify-content: flex-start; }
-.mynotes-comfort { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.75rem; margin-block: -0.6rem; margin-inline-start: auto; padding: 0 0.25rem; font: 700 1.0625rem/1.2 var(--font); letter-spacing: var(--tracking); color: var(--box-ink); background: none; border: 0; cursor: pointer; }
+.mynotes-comfort { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.75rem; margin-block: -0.6rem; margin-inline: auto -0.25rem; padding: 0 0.25rem; font: 700 1.0625rem/1.2 var(--font); letter-spacing: var(--tracking); color: var(--box-ink); background: none; border: 0; cursor: pointer; }
 .mynotes-comfort .aa { font-weight: 800; font-size: 1.25rem; letter-spacing: 0; }
 .mynotes-comfort .aa + span { text-decoration: underline; text-decoration-thickness: calc(var(--u) / 2); text-underline-offset: 0.25em; }
 .mynotes-comfort:focus-visible { outline-offset: calc(var(--u) * -1); }
@@ -1781,7 +1781,7 @@ html[data-paper="night"] .mynotes { --box: var(--navy); --box-ink: var(--cream);
 /* its picture, by what is in the question (service/tries.mjs), in place of the arrow, which was the same by every one: its own square of
    the sheet, two pixels to one as the box's pictures are. Where the list is narrow, the arrow in its small room; pressed, the tick */
 @container (min-width: 16.51rem) {
-  .mynotes-try-one[data-x] { gap: 0.5rem; padding-block: calc(var(--u) / 2); padding-inline-start: calc(var(--u) * 1.5); }
+  .mynotes-try-one[data-x] { gap: 0.5rem; padding-block: var(--u); padding-inline-start: calc(var(--u) * 1.5); }
   .mynotes-try-one[data-x]::before { min-inline-size: 60px; min-block-size: 52px; }
   .mynotes-try-one[data-x]:not([aria-pressed='true'])::before { align-self: center; --cut: none; -webkit-mask: var(--cut); mask: var(--cut); image-rendering: pixelated;
     background: url("/site/art/tries.png") calc(var(--x, 0) * -60px) calc(var(--y, 0) * -52px) / 600px auto no-repeat; }
@@ -2069,7 +2069,7 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .account-digits { width: calc(8ch + 1.5rem); font-variant-numeric: tabular-nums; letter-spacing: 0.2em; }
 .account-form > .btn { justify-self: stretch; }
 .account-buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-.account-says { margin: 0; max-width: none; font-weight: 700; color: var(--box-mark); }
+.account-says { margin: 0; max-width: none; font-weight: 700; color: var(--box-mark); overflow-wrap: anywhere; }   /* their address is in it: a long one held the panel wider than a small phone, with Close off the edge */
 .account-says:empty { display: none; }
 .account .account-form .account-says { padding-inline-start: 0.75rem; box-shadow: inset var(--u) 0 0 var(--red); }   /* what is wrong, beside the box it is typed in */
 /* The account's own page (/you: youHtml, service/member.mjs): their plan on a band of night, the way to more on it where there is
@@ -2220,7 +2220,7 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
   .plans-what { font-size: 1.125rem; }
   .plans-wall, .plans-facts { margin-top: 0.75rem; }
   .plan { grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 0.5rem; min-height: 5rem; padding: 0.55rem 0; }
-  .plan b { min-width: 1.85em; font-size: 2rem; }
+  .plan b { min-width: 3.7rem; font-size: 1.875rem; }   /* three figures are no wider than the column, so every line's words begin in one place */
   .plan p { font-size: 1.0625rem; }
   .plan strong { font-size: 1.25rem; }
   .plan small { font-size: 0.9375rem; }

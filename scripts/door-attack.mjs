@@ -191,7 +191,7 @@ await attack('A burst of sign-ups from one connection: 200 addresses, every chec
 await attack('A burst of sign-ups from 500 connections, every check solved', async ({ post, solve }) => {
   for (let i = 0; i < 500; i++) await post('/account/email', { email: `person${i}@example.org`, check: solve('email') }, { 'x-forwarded-for': `10.2.${i >> 8}.${i & 255}` });
   return 500;
-}, () => '100 emails (Resend\'s free day), nothing spent; other email waits');
+}, () => '95 emails (of Resend\'s free day), nothing spent; the last five are for emails about money');
 
 await attack('Accounts made with working inboxes, each making all it may: 100 accounts', async ({ post, solve, ask, mails, settle }) => {
   for (let i = 0; i < 100; i++) {

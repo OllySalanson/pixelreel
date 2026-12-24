@@ -13,6 +13,7 @@ import { askedFor, askedHere, failedSays, helpHere, keepHelp, keepWanted, PAUSED
 import { keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, throughDoor, TICK_SAYS } from './door.js';
 import { startSendIt } from './sendit.js';
 import { currentPlace, placeHeaders } from './place.js';
+import { saidIn, sayIn } from './says.js';
 import { deviceStorage } from './stored.js';
 import { noteUrgent, sayUrgent, urgentOf } from './urgent.js';
 import { refusalSays } from './given.js';
@@ -246,7 +247,7 @@ export function startWatching() {
   }
   noList?.querySelector('button').addEventListener('click', (e) => {
     const says = document.getElementById('watch-away-says');
-    if (!keepAway(mine, { id, title: heading.textContent === asked ? WRITING_TITLE : heading.textContent })) { says.textContent = 'This browser cannot keep it.'; return; }
+    if (!keepAway(mine, { id, title: named === asked ? WRITING_TITLE : named })) { says.textContent = 'This browser cannot keep it.'; return; }
     delete holder.dataset.away;
     says.textContent = 'It is in Your reels now.';
     e.currentTarget.hidden = true;
@@ -435,9 +436,10 @@ export function startWatching() {
   stop?.addEventListener('click', async () => {
     stop.disabled = true;
     stopSays = '';
-    const done = await deleteMine(mine, own);
+    let stopped = null;   // whether it counted, and how many are left, for the box to say
+    const done = await deleteMine(mine, own, { told: (said) => { stopped = said.stopped; keepLast(said); } });
     if (done === 'deleted' || done === 'gone') {
-      stopAsked(mine, id);
+      stopAsked(mine, id, stopped);
       await count('make_step', { step: 'make_stopped' });
       location.assign('/#make');
       return;
@@ -601,9 +603,10 @@ export function startWatching() {
   if (asked || stage) tab();
   wordsRead = true;
   if ('away' in holder.dataset) settleAsked(mine, id, true);
+  let named = heading.textContent;   // as this page wrote it, not as it reads: a browser that translates the page changes that, and it was written afresh every time the service was asked
   const called = (title) => {
-    if (!title || title === heading.textContent || (asked && title === WRITING_TITLE)) return;
-    heading.textContent = name.textContent = title;
+    if (!title || title === named || (asked && title === WRITING_TITLE)) return;
+    named = heading.textContent = name.textContent = title;
     player.keepNameRoom(title);   // what was asked for may have taken a line more: its room stays, so nothing under it moves up
     tab();
     for (const send of sends) send.dataset['website' in send.dataset ? 'website' : 'send'] = title;
@@ -700,7 +703,7 @@ export function startWatching() {
 
   // once the reel plays, Press Play is done with: it stayed in the line a screen reader reads, under the playing reel, for
   // anyone reading the page again (round 139, Lee, with a screen reader). Gone, it is not said: an emptied line says nothing
-  root.addEventListener('reelplay', () => { if (says.textContent === readySaid) says.textContent = ''; });
+  root.addEventListener('reelplay', () => { says.textContent = ''; });
 
   // how tall a line under the picture is by itself, at their width: in their grid each is as tall as the tallest
   const ownHeight = (p) => {
@@ -711,8 +714,9 @@ export function startWatching() {
     return tall;
   };
   // said aloud to a screen reader only when it changes, not every time the service is asked
+  let told = '';
   const say = (text, plain = text) => {
-    if (says.textContent !== text) says.textContent = text;
+    if (told !== text) says.textContent = told = text;
     // each sentence kept whole where it fits, as the page was drawn with them (wholeSentences)
     const show = (line) => words.replaceChildren(...wholeSentences(line).flatMap((sentence, i) => [...(i ? [' '] : []), Object.assign(document.createElement('span'), { className: 'whole', textContent: sentence })]));
     show(text);
@@ -733,7 +737,7 @@ export function startWatching() {
   try { tabKeeps = globalThis.sessionStorage ?? null; } catch { /* a browser that keeps nothing */ }
   addEventListener('pixelreel-account', (e) => {
     if (!e.detail?.signedIn) return;
-    if (Object.values(SIGN_UP_SAYS).includes(remakeSays.textContent)) remakeSays.textContent = '';
+    if (Object.values(SIGN_UP_SAYS).includes(saidIn(remakeSays))) remakeSays.textContent = '';
     const button = [...remakes].find((one) => !one.disabled && takeWanted(deviceStorage(), wantedAs(one), { own: tabKeeps, here: e.detail.here }));
     if (!button) return;
     joining = true;
@@ -760,7 +764,7 @@ export function startWatching() {
       } catch (err) {
         // the day's reels all made, the visitor's hour used up, or none just now: never a dead end, as the box beside it says too (offerReady)
         if (err.full) sayWithReady(remakeSays, err.message, document, readyHref(err));
-        else remakeSays.textContent = err instanceof TypeError ? unreached(navigator.onLine) : err.message;
+        else sayIn(remakeSays, err instanceof TypeError ? unreached(navigator.onLine) : err.message);
         if (err.account) sayPlans(remakeSays);
         joining = false;
         if (err.signUp && door) {
@@ -780,6 +784,7 @@ export function startWatching() {
   // (`playable`), long before his last line is recorded; the lines after that are handed to
   // the player as they come (as the player in a chat does: service/app-bridge.js).
   let started = false;
+  let opened = null;   // the reel as play.json gave it, and as it is by now (endAs)
   const local = (clips) => clips.map((clip) => ({ ...clip, file: new URL(clip.file, location.href).pathname }));   // from this address, wherever the service says it lives
   const begin = (play, coming) => {
     waiting = false;
@@ -798,6 +803,7 @@ export function startWatching() {
     if (play.guess && moment.plays && play.taught && !maker && !coming && !itself && !asked && !helped && !pressed && !player.pressed && !root.querySelector('.reel-end .reel-by')) {
       Object.assign(show, askFirst({ player, id, source: play.reel, clips, show, guess: play.guess }));
     }
+    opened = play;
     Object.assign(show, endFor(play, show));
     player.open(Object.assign(show, { about: { ...play.about, narrator: play.narrator }, lang: spoken, coming, waited }));
     mention('reel_here', { ...player.facts(), waited });   // what it is about, how long it is and who reads it, for whether it is sent or made again, and that it can be played now, for how long that took (came.js)
@@ -823,6 +829,20 @@ export function startWatching() {
       if (!unsaid && !moment.away) updateMine(mine, id, { title: play.title });   // and by its name on the list, now
       if (moment.known && play.reel) player.takeEnd(endFor(play, player.show));
     } catch { /* no internet for now: it ends quietly */ }
+  };
+  // Its end says what the reel says now (`now`, play.json's, or the answer to a line changed): a line put right was said right, and "Your answer:"
+  // under it was still the old one (24 Dec 2026). Once it has ended, nothing changes under anybody's eyes: it is so the next time it plays
+  const endAs = ({ reel, taught = null, checked = null, changed = null }) => {
+    opened = { ...opened, reel, taught, checked, changed };
+    const take = () => { talks?.hush(); player.takeEnd(endFor(opened, player.show)); };
+    if (player.player?.ended) root.addEventListener('reelplay', () => queueMicrotask(take), { once: true });
+    else take();
+  };
+  /** A line of it was changed by whoever made it, or put back: the pages it was checked against never said new words, and did say the old ones. */
+  const lineChanged = (now) => {
+    if (now.checked) sayChecked(now.checked);
+    else checkedLine?.setAttribute('hidden', '');
+    endAs(now);
   };
   // what the end of `show` shows: { end, after }, as the player takes them
   function endFor(play, show) {
@@ -871,6 +891,7 @@ export function startWatching() {
       if (play.state !== 'ready' || (play.changed ?? 0) === changes || !readable(play.reel)) return;
       changes = play.changed ?? 0;
       player.takeScenes(readReel(play.reel, player.show.plays).scenes, local(play.clips));
+      endAs(play);
       root.dispatchEvent(new CustomEvent('reelline', { bubbles: true, detail: {} }));
     } catch { /* no internet for now: it plays again as it was */ }
   });
@@ -930,6 +951,7 @@ export function startWatching() {
       if (!('away' in holder.dataset)) openedMine(mine, { id, title: play.unsaid ? '' : play.title });   // to the top of Your reels, made here or not
       if (started) {
         player.takeReel(play.reel, local(play.clips), false);   // the last of Peter's lines, for a reel already playing, and what has been put right in it
+        if ((play.taught ?? null) !== (opened?.taught ?? null)) endAs(play);
       } else begin(play, false);
       for (const send of sends) send.hidden = false;
       // what kept its room under the reel while it was made comes now, as far as it is shown below (Save once kept.js has
@@ -937,7 +959,7 @@ export function startWatching() {
       for (const coming of document.querySelectorAll('.watch-foot [data-coming]:not(#watch-keep)')) { coming.hidden = true; delete coming.dataset.coming; }
       document.getElementById('watch-kept').hidden = false;
       // and whoever made it can change a line of it, once every line of it is read
-      if (own) startLines({ player, id, key: own.key, raw: play.reel, local });
+      if (own) startLines({ player, id, key: own.key, raw: play.reel, local, were: play.were, onChange: lineChanged });
       if (holder.dataset.here === 'on') {
         notes?.ready();
         const again = document.getElementById('watch-again');   // for whoever made it (site.css), in the room it kept
@@ -949,7 +971,12 @@ export function startWatching() {
     if (play.state === 'failed' || play.state === 'gone') {
       sayAbove(true);
       if (stage) tab(play.state === 'failed' ? 'Not made: ' : '');
-      nothingToPlay(play.state === 'gone' ? 'THIS REEL HAS GONE' : 'NO REEL THIS TIME', play.state === 'gone' ? 'This reel has gone: whoever made it has deleted it.' : failedSays(play.error, { paused: play.paused === true, kept: back.length > 0 }));
+      nothingToPlay(play.state === 'gone' ? 'THIS REEL HAS GONE' : 'NO REEL THIS TIME', play.state === 'gone' ? 'This reel has gone: whoever made it has deleted it.' : failedSays(play.error, { paused: play.paused === true, kept: back.length > 0, givenBack: play.givenBack === true }));
+      if (play.givenBack) {   // so they have one more than this page was drawn with, and nobody without an account is asked to join for it
+        keepLast({ last: null });
+        delete document.documentElement.dataset.last;
+        startDoor()?.now({ fresh: true });
+      }
       if (play.state === 'failed') {
         // no reel could be made for anyone just then (no credit left): something else would fail too. Where a reel kept
         // ready is about what was asked, it is named, to play here and now (playInstead); where none is, the page says the

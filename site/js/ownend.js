@@ -9,7 +9,16 @@ import { createKit } from '../../src/kit.js';
 /** What stands in the picture until something of theirs does, as it does on the prices. */
 export const SAMPLE_END = { name: 'Your name', web: 'yourshop.com' };
 
-export const OWN_END_SAYS = { saved: 'Saved. Your next reel ends like this.', none: 'Saved. Your next reel has no name at its end.', lost: 'Sorry, that did not work. Try again in a minute.' };
+export const OWN_END_SAYS = { saved: 'Saved. Your next reel ends like this.', none: 'Saved. Your next reel has no name at its end.', gone: 'Taken off. We keep nothing of it now.', lost: 'Sorry, that did not work. Try again in a minute.' };
+
+/**
+ * What the account's line and this step say to whoever has such a plan, and, `over`, to whoever had one: what they gave is kept still, to
+ * see and to take off (Door.#ending in service/door.mjs), and is on none of the reels they make now.
+ */
+const SAYS = {
+  now: { '-line-says': 'At the end of your reels.', '-key': 'Set it up', '-title': 'How your reels end', '-save': 'Save', '-small': 'For the reels you make from now on. Only use a name and a logo that are yours.' },
+  over: { '-line-says': 'Not on your new reels now.', '-key': 'See it', '-title': 'How your reels ended', '-save': 'Take it off', '-small': 'We keep this in case you get that plan again. Take it off, and we keep none of it. Reels you made with it stay as they are.' }
+};
 
 /** What `read` makes of what is typed, or null while it will not do yet, as half an address does not. */
 const soFar = (read, typed) => { try { return read(typed); } catch { return null; } };
@@ -40,14 +49,18 @@ async function logoFrom(file) {
   return { picture: await pictureFrom(data), light, logo: data.slice(data.indexOf(',') + 1) };
 }
 
-/** Wakes the step. `says` is the panel's line, for while it opens; its own is beside its Save, where the press was. `opened(is)` hides the account behind it, or shows it again. Gives { key, close() }: the key that opens it, for the till to show. */
+/**
+ * Wakes the step. `says` is the panel's line, for while it opens; its own is beside its Save, where the press was. `opened(is)` hides the
+ * account behind it, or shows it again. Gives { show(is, ended), close() }: `show` puts the way to it on the account, or takes it off,
+ * and `ended` is for somebody whose plan for it has.
+ */
 export function startOwnEnd({ says, opened }) {
   const $ = (id) => document.getElementById(`own-end${id}`);
   const step = $(''), key = $('-key'), form = $('-form'), name = $('-name'), web = $('-web'), look = $('-look'), off = $('-off'), pick = $('-pick'), file = $('-file'), own = $('-says');
   const layout = frameLayout(2), g = look.getContext('2d'), px = createKit(g);
   look.width = layout.width;
   look.height = layout.height;
-  let picture = null, light = false, fresh, ours = false;   // `fresh` is a logo to send, null for none, or undefined for the one kept
+  let picture = null, light = false, fresh, ours = false, over = false;   // `fresh` is a logo to send, null for none, or undefined for the one kept
 
   const paint = () => {
     const end = { name: soFar(nameOf, name.value), web: soFar(webOf, web.value), light, ours }, sample = !(end.name || end.web || picture);
@@ -55,8 +68,16 @@ export function startOwnEnd({ says, opened }) {
     pick.textContent = picture ? 'Change the logo' : 'Choose a logo';
     drawEnding(g, px, layout, 2, sample ? { ...end, ...SAMPLE_END } : end, picture);
   };
+  /** Says it as it is for them (SAYS), with nothing to type or choose where their plan has ended. */
+  const say = (is) => {
+    over = is;
+    for (const [id, words] of Object.entries(SAYS[over ? 'over' : 'now'])) $(id).textContent = words;
+    for (const one of form.querySelectorAll('[data-own-give]')) one.hidden = over;
+  };
   const show = async (kept) => {
     ({ light, ours } = kept);
+    say(Boolean(kept.over));
+    look.hidden = $('-save').hidden = $('-small').hidden = over && !(kept.name || kept.web || kept.logo);   // taken off: nothing of it left to see
     name.value = kept.name ?? '';
     web.value = kept.web ?? '';
     picture = kept.logo ? await pictureFrom(`data:image/png;base64,${kept.logo}`) : null;
@@ -107,11 +128,17 @@ export function startOwnEnd({ says, opened }) {
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     doing(async () => {
-      const kept = await ask({ name: name.value, web: web.value, ...(fresh === undefined ? {} : { logo: fresh }) });
+      const kept = await ask(over ? { name: '', web: '', logo: null } : { name: name.value, web: web.value, ...(fresh === undefined ? {} : { logo: fresh }) });
       await show(kept);
-      return kept.name || kept.web || kept.logo ? OWN_END_SAYS.saved : OWN_END_SAYS.none;
-    });
+      if (over) wayTo(false);
+      return kept.name || kept.web || kept.logo ? OWN_END_SAYS.saved : over ? OWN_END_SAYS.gone : OWN_END_SAYS.none;
+    }).then(() => { if ($('-save').hidden) $('-back').focus(); });
   });
-  $('-back').addEventListener('click', () => { close(); key.focus(); });
-  return { key, close };
+  const wayTo = (is) => { $('-line').hidden = key.hidden = !is; };
+  $('-back').addEventListener('click', () => {
+    close();
+    // to the key that opened it, or, with that gone, to the first there is on the account
+    [key, ...['you-offer', 'till-plans', 'you-all', 'you-first'].map((id) => document.getElementById(id))].some((one) => { if (one && !one.hidden) one.focus(); return document.activeElement === one; });
+  });
+  return { show: (is, ended = false) => { wayTo(is); if (step.hidden) say(ended); }, close };
 }

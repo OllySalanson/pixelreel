@@ -92,9 +92,11 @@ export function startYou(door) {
     for (const key of [out, close, keep]) key.disabled = false;
     sure(false);
     if (!gone) { says.textContent = said; return; }
-    // the page is the way in again now: what was done is said there, and the keyboard goes to it
+    // the page is the way in again now: what was done is said there, and the keyboard goes to it. From the page's top: brought
+    // to the key, a small phone had the words of a closed account that paid begin above the screen
     $('you-out-says').textContent = said;
-    page.previousElementSibling.querySelector('[data-open="account"]').focus();
+    page.previousElementSibling.querySelector('[data-open="account"]').focus({ preventScroll: true });
+    $('you-title').scrollIntoView({ block: 'start', behavior: 'instant' });
   };
   out.addEventListener('click', () => leave(false));
   close.addEventListener('click', () => { if (close.dataset.sure) leave(true); else sure(true); });

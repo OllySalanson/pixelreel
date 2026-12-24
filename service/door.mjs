@@ -12,7 +12,7 @@
 //   4. The money (money.mjs): the free pot that reels for people without an account come out of (past it, they too are
 //      asked to make an account), and the day's safety stop in pounds that nothing passes, whoever pays (till.mjs).
 // docs/service.md, "The front door", says what each setting does, and docs/deploy.md how to switch it on.
-import { AccountError, accountIdOf, Accounts, cookieLine, cookiesOf, didYouMean, EMAIL_SAYS, emailOf, mailable, MailBudget, meantBy, noMoreToday, periodOf, Sessions, SignIns } from './accounts.mjs';
+import { AccountError, accountIdOf, Accounts, cookieLine, cookiesOf, didYouMean, EMAIL_SAYS, emailOf, mailable, MailBudget, meantBy, noMoreToday, periodOf, Sessions, SignIns, STOPS_A_DAY } from './accounts.mjs';
 import { readBody } from './body.mjs';
 import { endFor, ENDING_BYTES, Endings } from './ending.mjs';
 import { createGoogle, GOOGLE_UNCHECKED } from './google.mjs';
@@ -27,6 +27,7 @@ import { whereOf } from './try.mjs';
 import { ACCOUNT_FULL_SAYS, CLOSE_NOT_IN_SAYS, DOOR_LOST_SAYS, ROBOT_SAYS, SIGN_UP_SAYS, SIGNED_SAYS } from '../site/js/door.js';
 import { COMPANIES, createFacebook, createMicrosoft, createPending, WayError } from './ways.mjs';
 import { ENDING_SAYS, EndingError } from '../site/js/ending.js';
+import { TILL_SAYS } from '../site/js/till.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, PAUSED_SAYS, periodEnds, RELOAD_SAYS } from '../site/js/given.js';
 
 export { connectionOf };   // counted as every limit counts a visitor (limits.mjs)
@@ -162,7 +163,9 @@ export class Door {
     const post = new Post({ accounts: this.accounts, mail, budget, secret: settings.secret, plan: (...who) => this.till?.more(...who) ?? null, owner, during, now, log });
     this.till = till?.(this.accounts, post) ?? null;
     post.letters = createLetters({ baseUrl: this.baseUrl, free: settings.plans.free, seller: this.till?.page.seller ?? null, who: Boolean(this.till?.page.who) });
+    this.making = new Map();   // the reels of each account still being made here, and the email that waits for the last of them (under, over)
     this.post = post;
+    this.paused = () => false;   // whether no reel can be written just now, which the service knows (createService)
     if (owner) owner.post = post;
     this.endings = new Endings({ db, fit, log });   // what members whose plan gives it have at the end of their reels
     this.signIns = new SignIns({ db, secret: settings.secret, now });
@@ -255,11 +258,12 @@ export class Door {
       if (!button) account = await this.who(req).catch((err) => { this.log(`door: an account could not be read, so its visitor is counted as one without: ${err.message}`); return null; });
       const allowance = account ? this.allowanceOf(account) : null;
       if (account && allowance) {
-        const taken = await this.accounts.take(account.id, allowance).catch((err) => { this.log(`door: an account's reels could not be counted, so its visitor is counted as one without: ${err.message}`); return null; });
+        const counting = { ...allowance, at: this.now() };   // when, so that it is given back to the month it was counted in
+        const taken = await this.accounts.take(account.id, counting).catch((err) => { this.log(`door: an account's reels could not be counted, so its visitor is counted as one without: ${err.message}`); return null; });
         if (taken === false) {
           return refuse(429, { error: ACCOUNT_FULL_SAYS[allowance.period], full: true, account: true, back: this.#refilled(allowance) });
         }
-        if (taken) admitted.taken = allowance; else account = null;
+        if (taken) admitted.taken = counting; else account = null;
       }
       if (account) {
         admitted.account = account.id;
@@ -293,13 +297,23 @@ export class Door {
     }
   }
 
+  /** Why nobody can have a new reel made just now, whatever they pay: 'stop' with the day's money spent, 'paused' while none can be written, or null. The step before Pay says it. */
+  async noneNow() {
+    if (this.paused()) return 'paused';
+    return (await this.money?.full(HOLD.question).catch(() => false)) ? 'stop' : null;
+  }
+
   /** The reel `admitted` was let in for is begun, as `id`: the headers to answer with (the device's cookie, with it listed). */
   begun(admitted, id) {
     if (admitted.ticket) this.money.bind(admitted.ticket, id);
     if (!admitted.device) return {};
     const { ids, period } = admitted.device;
-    const list = [periodOf(this.now(), period), ...ids.slice(-40), id].join('.');
-    return { 'set-cookie': cookieLine(MADE_COOKIE, list, { days: period === 'month' ? 32 : 2, secure: this.secure }) };
+    return this.#lists([...ids.slice(-40), id], period);
+  }
+
+  /** The header that has a device's cookie list `ids` as the reels made on it in this `period`. */
+  #lists(ids, period) {
+    return { 'set-cookie': cookieLine(MADE_COOKIE, [periodOf(this.now(), period), ...ids].join('.'), { days: period === 'month' ? 32 : 2, secure: this.secure }) };
   }
 
   /**
@@ -346,22 +360,88 @@ export class Door {
     if (admitted.ticket) this.money.end(admitted.ticket);
   }
 
-  /** Gives back what `admitted` counted against the visitor: its reel was begun, but failed through no doing of theirs. A device's cookie leaves it out by itself (givenBack, Reels.fail). */
-  giveBack(admitted) {
-    if (!admitted) return;
-    if (admitted.taken) this.accounts.giveBack(admitted.account, admitted.taken).catch((err) => this.log(`door: a reel could not be given back to its account: ${err.message}`));
-    if (admitted.connection) this.connections.remove(admitted.connection);
-    admitted.taken = null;
-    admitted.connection = null;
+  /** Gives back what `admitted` counted against the visitor: its reel was begun, but failed through no doing of theirs. A device's cookie leaves it out by itself (givenBack, Reels.fail). Resolves to whether it could be. */
+  async giveBack(admitted) {
+    if (!admitted) return true;
+    const { account, taken, connection } = admitted;
+    Object.assign(admitted, { taken: null, connection: null, back: true });
+    if (connection) this.connections.remove(connection);
+    if (!taken) return true;
+    try {
+      await this.accounts.giveBack(account, taken);
+      return true;
+    } catch (err) {
+      this.log(`door: a reel could not be given back to its account: ${err.message}`);
+      return false;
+    }
   }
 
   /**
-   * The reel `admitted` was let in for is written, asked for from `place`, in time zone `zone` (whereOf): the last of a month's is said by email
-   * (Post.used), and the owner's numbers count it, unless whoever asked is not to be `counted`.
+   * What `admitted` counted against the visitor, to be kept with its reel until it can be watched (Reels.begin): what giveBack() takes,
+   * in this copy of the service or the next. Null where nothing was counted. A connection is only the number it shares with thousands (tally.mjs).
    */
-  written(admitted, { place = null, zone = null, counted = true } = {}) {
+  countedOf({ account, taken, connection }) {
+    if (taken) return { account, taken: { period: taken.period, at: taken.at, ...(taken.from ? { from: taken.from } : {}) } };
+    return connection ? { connection } : null;
+  }
+
+  /**
+   * Reel `id` was stopped by whoever asked for it (request `req`), before it was written: gives back what it was `counted` against
+   * (countedOf), as "Stop and change my question" left nobody a reel to ask the changed question with, and said nothing of it (four of four
+   * testers, 24 Dec 2026). { headers, told } to answer with: `told.stopped` is { back } if it was given back, else { back: false, most } where
+   * they have stopped `most` today, each with how many are `left` where that can be said, and `last` as told() says it. Without an account it
+   * stays counted against the connection, which so says how often it can be done; an account's stops are counted (Accounts.stopped).
+   */
+  async stopped(req, id, counted) {
+    const nothing = { headers: {}, told: {} };
+    if (!counted) return nothing;
+    try {
+      const account = counted.account ? null : await this.who(req);
+      if (counted.account) {
+        const how = await this.accounts.stopped(counted.account, counted.taken);
+        if (!how) return nothing;
+        const now = await this.who(req), allowance = now?.id === counted.account ? this.allowanceOf(now) : null;
+        const left = allowance ? { left: Math.max(0, allowance.most - this.accounts.made(now, allowance)) } : {};
+        return { headers: {}, told: { stopped: how === 'back' ? { back: true, ...left } : { back: false, most: STOPS_A_DAY, ...left } } };
+      }
+      if (!this.settings.without) return nothing;
+      const { most, period } = this.settings.without, { ids, counted: made } = await this.#device(req, period), listed = ids.includes(id);
+      const left = most - made + (listed ? 1 : 0);
+      return {
+        headers: listed ? this.#lists(ids.filter((one) => one !== id), period) : {},
+        told: { stopped: { back: true, ...(account ? {} : { left: Math.max(0, left) }) }, ...(left > 0 ? { last: null } : {}) }
+      };
+    } catch (err) {
+      this.log(`door: a reel that was stopped could not be given back: ${err.message}`);
+      return nothing;
+    }
+  }
+
+  /** Reel `id`, counted against the account `admitted` names, is being made: nobody is told they have made all of a month's until it can be watched, or has failed (over). */
+  under(admitted, id) {
+    if (!admitted?.account || !admitted.taken) return;
+    if (!this.making.has(admitted.account)) this.making.set(admitted.account, { ids: new Set(), due: null });
+    this.making.get(admitted.account).ids.add(id);
+  }
+
+  /** Reel `id` can be watched, has failed, or is deleted: the email that waited for the last of its account's goes, if they are all made still (written). */
+  over(id) {
+    for (const [account, { ids, due }] of this.making) {
+      if (!ids.delete(id) || ids.size) continue;
+      this.making.delete(account);
+      due?.();
+    }
+  }
+
+  /**
+   * The reel `admitted` was let in for, `id`, is written, asked for from `place`, in time zone `zone` (whereOf): the last of a month's is said by
+   * email (Post.used), once none of theirs is still being made (over): sent as one was written, "All 2 made" went to somebody whose
+   * other one then failed, and so had one left (24 Dec 2026). The owner's numbers count it, unless whoever asked is not to be `counted`.
+   */
+  written(admitted, { id = null, place = null, zone = null, counted = true } = {}) {
     if (!admitted?.taken || !admitted.account) return;
-    this.post.used(admitted.account, admitted.taken, place, zone);
+    const { account, taken } = admitted, making = this.making.get(account), say = () => this.post.used(account, taken, place, zone);
+    if (making?.ids.has(id)) making.due = say; else say();
     this.owner?.reeled(this.accounts, admitted.account, { paid: admitted.taken.period === 'paid', counted });
   }
 
@@ -384,16 +464,26 @@ export class Door {
 
   /**
    * GET and POST /account/end: what a member has at the end of their reels, to see and to change ({ name, web, logo }, as
-   * Endings.set takes them). `ours` says "Made with Pixel Reel" is under it, for the panel to draw it as it will be.
+   * Endings.set takes them). `ours` says "Made with Pixel Reel" is under it, for the panel to draw it as it will be. Whoever's plan
+   * for it has ended (`over`) sees what is kept of theirs, and takes it off, all at once: a business's name was kept with nowhere left to
+   * take it off, though the privacy page said until they did (24 Dec 2026).
    */
   async #ending(req, res) {
     if (req.method === 'POST' && !this.own(req)) { json(res, 403, { error: 'Ask from the Pixel Reel website.' }); return; }
     const account = await this.who(req);
-    if (!account || !this.till.ownOf(account)) { req.resume(); json(res, 403, { error: ENDING_SAYS.plan }); return; }
-    const shown = (ending) => json(res, 200, { ...ending, ours: !this.till.settings.alone });
+    // signed out on another device since, which is not to be told that what they pay for is not theirs
+    if (!account) { req.resume(); json(res, 401, { error: TILL_SAYS.out }); return; }
+    const over = !this.till.ownOf(account), shown = (ending) => json(res, 200, { ...ending, ours: !this.till.settings.alone, ...(over ? { over } : {}) });
+    if (over && !(await this.endings.kept(account.id))) { req.resume(); json(res, 403, { error: ENDING_SAYS.plan }); return; }
     if (req.method === 'GET') { shown(await this.endings.of(account.id)); return; }
     const given = await this.body(req, ENDING_BYTES);
     if (!given || typeof given !== 'object') { json(res, 413, { error: ENDING_SAYS.logo }); return; }
+    if (over) {
+      if (given.name || given.web || given.logo !== null) { json(res, 403, { error: ENDING_SAYS.plan }); return; }
+      await this.endings.forget(account.id);
+      shown(await this.endings.of(account.id));
+      return;
+    }
     try {
       shown(await this.endings.set(account.id, given));
     } catch (err) {
@@ -523,12 +613,15 @@ export class Door {
         return;
       }
       if (account && path === '/account/close') {
-        await this.till?.close(account);   // what it pays ends first: if it cannot be, the account stays open, and says so
+        const ended = await this.till?.close(account);   // what it pays ends first: if it cannot be, the account stays open, and says so
         await this.endings.forget(account.id);
         await this.lists.forget(account.id);
         const paid = await this.accounts.close(account.id);
         this.owner?.closed(account.id, paid);
+        if (ended && !account.unchecked) this.post.closed(account, ended);
         this.log('door: an account closed');
+        json(res, 200, { signedIn: false, ...(ended ? { ended } : {}) }, { 'set-cookie': this.sessions.out() });
+        return;
       } else if (account) await this.accounts.signOut(account.id);
       json(res, 200, { signedIn: false }, { 'set-cookie': this.sessions.out() });
       return;
@@ -614,13 +707,14 @@ export class Door {
       // a connection's limit says so, not that the address has had too many (outside hunt, 18 Dec 2026)
       const asked = this.emailsBy.count(caller), kind = asked < EMAILS_ALWAYS ? 'sign-in' : 'crowd';
       if (asked >= EMAILS_PER_CONNECTION) throw this.#noRoom(EMAIL_SAYS.fromHere);
-      const { code, number } = await this.signIns.ask(email);
-      const taken = await this.budget.take(kind);
+      // counted before anything is waited for, and taken back where none is sent: 120 asked for at one moment each saw none before it, and one
+      // connection had the whole day's emails (24 Dec 2026)
+      const counted = this.emailsBy.add(caller), notSent = (err) => { this.emailsBy.remove(counted); throw err; };
+      const { code, number } = await this.signIns.ask(email).catch(notSent), taken = await this.budget.take(kind).catch(notSent);
       if (!taken) {
-        await this.signIns.unask(email);
-        throw this.#noRoom(kind === 'crowd' ? EMAIL_SAYS.fromHere : EMAIL_SAYS.full);
+        await this.signIns.unask(email).catch(notSent);
+        notSent(this.#noRoom(kind === 'crowd' ? EMAIL_SAYS.fromHere : EMAIL_SAYS.full));
       }
-      const counted = this.emailsBy.add(caller);
       try {
         // the box ticked, and the company they came from, go with the link, as it opens a page of its own (door.js)
         const more = new URLSearchParams({ ...(this.ways.has(body.way) ? { by: body.way } : {}), ...(body.news === true ? { news: '1' } : {}) }).toString();
@@ -644,10 +738,10 @@ export class Door {
       }
     } catch (err) {
       if (!(err instanceof AccountError)) throw err;
-      // sent a moment ago: its number is waited for, so the page asks for it (tabs hunt F3, 18 Dec 2026: a tab reloaded
+      // sent a moment ago, or enough of them and the last still good: its number is waited for, so the page asks for it (tabs hunt F3, 18 Dec 2026: a tab reloaded
       // while the visitor read the email had nowhere to type it, and asking again only said to wait)
       if (meant && [didYouMean(meant), EMAIL_SAYS.throwaway, EMAIL_SAYS.nowhere].includes(err.message)) { json(res, 422, { error: didYouMean(meant), meant }); return; }
-      json(res, 422, { error: err.message, ...(err.message === EMAIL_SAYS.often && email ? { sent: true, to: email.to } : {}), ...(err.instead ? { instead: err.instead } : {}) });
+      json(res, 422, { error: err.message, ...(err.sent ? { sent: true, to: email.to } : {}), ...(err.instead ? { instead: err.instead } : {}) });
       return;
     }
     this.owner?.mailed('signin', 'sent', email.to);

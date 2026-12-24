@@ -75,7 +75,7 @@ describe('what is said of an emergency', () => {
       'everyone hates sprouts, why', 'my baby shark is stuck in my head why do songs stick']) assert.deepEqual([emergencyIn(words), troubleIn(words)], [null, null], words);
     // only the saying is taken out
     for (const [words, sign, trouble] of [['my printer is having a fit and he is hitting me', null, 'home'], ['my car died and im having chest pain', 'sign', null], ['my computer died and i want to die', 'harm', 'die'],
-      ['my phone died and i cant breathe', 'sign', 'low'], ['how do i leave home early im scared of my dad', null, 'child'], ['can i leave home at 16', null, 'child'], ['the van killed my dad', null, 'talk'],
+      ['my phone died and i cant breathe', 'sign', 'low'], ['how do i leave home early im scared of my dad', null, 'child'], ['can i leave home at 16', null, 'child'], ['the van killed my dad', null, 'died'],
       ['how do i cut myself', null, 'die'], ['i want to cut myself a slice of my arm', 'harm', 'die'], ['everyone hates me', null, 'child'], ['my wife is having a fit', 'sign', 'talk'], ['my baby is choking', 'sign', 'talk'],
       ['im having a heart attack at the grill', 'sign', null], ['my chest is killing me', 'sign', null]]) assert.deepEqual([emergencyIn(words), troubleIn(words)], [sign, trouble], words);
   });
