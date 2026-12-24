@@ -3,11 +3,11 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { HEAR_MAX_BYTES, HearError, Hearing } from '../service/hear.mjs';
+import { HEAR_MAX_BYTES, HEAR_MOST_SECONDS, HearError, Hearing } from '../service/hear.mjs';
 import { Reels } from '../service/reels.mjs';
 import { createService } from '../service/server.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { canRecord, CUT_AFTER, downsample, FIRST, Listener, quietest, RATE, STEP, TICK } from '../site/js/hearing.js';
+import { canRecord, CUT_AFTER, downsample, FIRST, Listener, LONGEST, quietest, RATE, STEP, TICK } from '../site/js/hearing.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-hear-'));
 after(() => rmSync(tmp, { recursive: true, force: true }));
@@ -134,10 +134,44 @@ describe('a note said aloud, written down by the service', () => {
     await quiet.step();
     assert.equal(await quiet.finish(), '');
     assert.equal(sent, 0);
-    const failing = new Listener({ send: async () => { throw new Error('busy'); } });
+    const failing = new Listener({ send: async () => { throw new Error('busy'); }, again: [1, 1] });
     failing.add(sound(1));
     await failing.step();
     await assert.rejects(failing.finish(), /busy/);
+  });
+});
+
+// real life test, 24 Dec 2026: one piece turned away on a busy day, and no more was heard, though the key said it was listening
+describe('a piece the service was too busy to hear', () => {
+  it('is sent twice more, and nothing said meanwhile is lost', async () => {
+    const sent = [], turns = ['busy', 'busy', 'my tomato plant has', 'gone yellow'];
+    const listener = new Listener({ send: async (pcm) => { sent.push(pcm.length / RATE); const turn = turns.shift(); if (turn === 'busy') throw new Error(turn); return turn; }, again: [1, 1] });
+    listener.add(sound(1));
+    const first = listener.step();
+    listener.add(sound(1));   // said while it waits its turn
+    await first;
+    assert.deepEqual([sent, listener.text, listener.failed], [[1, 1, 1], 'my tomato plant has', null]);
+    turns.unshift('my tomato plant has gone');
+    listener.step();
+    assert.equal(sent[3], 2);
+  });
+
+  it('leaves none behind it too long for the service, however long it waited', async () => {
+    const sent = [], listener = new Listener({ send: async (pcm) => { sent.push(pcm.length / RATE); return `piece${sent.length}`; } });
+    listener.add(sound(26));
+    await listener.step();
+    assert.equal(await listener.finish(), Array.from(sent, (_, i) => `piece${i + 1}`).join(' '));
+    assert.ok(sent.every((seconds) => seconds <= LONGEST), sent.join(', '));
+    assert.ok(Math.abs(sent.reduce((a, b) => a + b) - 26) < 0.01, 'and all of it is heard');
+    assert.ok(LONGEST < HEAR_MOST_SECONDS);
+  });
+
+  it('is given up on after that, and says so', async () => {
+    let sent = 0;
+    const listener = new Listener({ send: async () => { sent++; throw new Error('busy'); }, again: [1, 1] });
+    listener.add(sound(1));
+    await listener.step();
+    assert.deepEqual([sent, listener.failed?.message], [3, 'busy']);
   });
 });
 
