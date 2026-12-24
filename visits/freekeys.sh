@@ -1,4 +1,4 @@
-BRANCH=fm/fewer-words-money
+BRANCH=fm/prices-whos-asking
 npm ci --silent & git fetch -q --depth 1 origin "$BRANCH" && git worktree add -q ../now FETCH_HEAD; wait; ln -s "$PWD/node_modules" ../now/node_modules
 export PIXELREEL_PLANS='small: Small, 10, £1, $2; big: Big, 20, £2, $3, own' PIXELREEL_FLOW_DOOR=1 PIXELREEL_FLOW_TILL=1 PIXELREEL_FLOW_READY=8 PIXELREEL_FLOW_PACE=0.1
 (cd ../now && git log -1 --format="now is %h %s" && exec node scripts/flow-stand.mjs 8890) > "$RUNNER_TEMP/now.log" 2>&1 &
