@@ -1869,6 +1869,28 @@ function labelSize(px, label, room) {
   return size;
 }
 
+/** Whether a thing is the plain card that stands for what nobody has a picture of (STAND_IN, service/bank.mjs): white, all over, inside its line. */
+const isBlankCard = (th) => th.drawing?.rows?.length === 12 && th.drawing.rows.slice(1, 9).every((row) => row === 'kwwwwwwwwwwwwk');
+
+/** Whether the plain card `th` stands still and whole at `t`, so that its name is written on it (namedCard) and nothing under it. */
+const isNamedCard = (t, th) => isBlankCard(th) && t >= th.from + 0.5 && th.gone === Infinity && th.pose.labelled && th.pose.k === 1 && !th.pose.angle && th.pose.broken === null;
+
+/** The plain card `th` with its name written on it, as wide as that needs in `room`: blank, with its name under it, it looked like a picture that had failed to load. */
+function namedCard(px, th, room) {
+  const name = th.label ?? String(th.is).replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase()), most = Math.max(th.w, room) - 14;
+  let size = 14, lines;
+  do { lines = px.wrap(name, most, size); } while ((lines.length > 2 || lines.some((line) => px.textW(line, size) > most)) && (size -= 2) > 10);
+  if (size < 12) { size = 10; lines = px.wrap(name, most, size); }
+  const w = Math.max(th.w, ...lines.map((line) => px.textW(line, size) + 14)), h = Math.max(th.h, lines.length * size + 12);
+  const x = Math.round(px.clamp(th.x + th.pose.dx, LABEL_MARGIN + w / 2, px.W - LABEL_MARGIN - w / 2)), y = th.top + th.h - h + th.pose.dy;
+  // in the size of pixel it is drawn in, as everything beside it is
+  const left = Math.round(x - w / 2), sc = th.sc;
+  px.rect(INK, left + sc, y, w - 2 * sc, h);
+  px.rect(INK, left, y + sc, w, h - 2 * sc);
+  px.rect(LIGHT, left + sc, y + sc, w - 2 * sc, h - 2 * sc);
+  lines.forEach((line, i) => px.text(line, x, y + Math.round((h - lines.length * size) / 2) + i * size + 1, size, INK, 'center'));
+}
+
 function drawThing(t, px, th, look, index) {
   if (t < th.from) return;
   const fade = th.gone === Infinity ? 0 : px.clamp((t - th.gone) / 0.6, 0, 1), pz = th.pose;
@@ -1879,6 +1901,7 @@ function drawThing(t, px, th, look, index) {
   // a shadow, so it stands on the ground: as wide as it is drawn, and none while it is up off it
   const shadow = Math.round((th.w - 8) * Math.min(1, pz.k));
   if (!th.up && drop === 0 && pz.dy > -6 && !pz.middle && !pz.laid && shadow > 0 && pz.broken === null && fade < 0.5) px.rect('rgba(0,0,0,0.25)', Math.round(th.x - shadow / 2) + pz.dx, th.feet - 1, shadow, 2);
+  if (isNamedCard(t, th)) return;   // drawn with its name on it, with the labels
   if (th.is === 'reelie') {
     const r = Math.round(th.w / 2) - 1, at = Math.round(th.x) + pz.dx, feet = th.feet + drop + bob + pz.dy;
     if (pz.k === 1 && !fade) reelie(px, at, feet, r, t, true);
@@ -2574,11 +2597,13 @@ function drawActed(t, px, stage, { still, p, times, things, sky, glide }, look, 
   drawDeeds(t, px, p, times, things, false, { look, drawn, still });
 
   // the labels, each as big as fits between its neighbours and inside the picture
-  const shown = stage.shade ? [] : [...things.values()].filter((th) => th.label && t >= th.from + 0.5 && th.gone === Infinity && th.pose.labelled);
+  const shown = [...things.values()].filter((th) => (stage.shade ? false : th.label) && t >= th.from + 0.5 && th.gone === Infinity && th.pose.labelled || isNamedCard(t, th));
   for (const th of shown) {
     const near = shown.filter((o) => o !== th && (o.base ?? o.feet) === (th.base ?? th.feet)).map((o) => Math.abs(o.x - th.x));
     const edges = [2 * (th.x - LABEL_MARGIN), 2 * (px.W - th.x - LABEL_MARGIN)];
-    const room = Math.min(SPOT_WIDTH * 2 - 6, ...near.map((d) => d - 6), ...edges), size = labelSize(px, th.label, room);
+    const room = Math.min(SPOT_WIDTH * 2 - 6, ...near.map((d) => d - 6), ...edges);
+    if (isNamedCard(t, th)) { if (glide) px.shift(glide.things, 0, () => namedCard(px, th, room)); else namedCard(px, th, room); continue; }
+    const size = labelSize(px, th.label, room);
     // one too long even at the smallest size goes onto more lines, and a line that still does
     // not fit at either end moves in from the edge
     // the pixel font's letters stand a little shorter than its size, so lines a size apart do not touch
