@@ -20,6 +20,8 @@ scenes freely. Change a scene's words and it falls back to the browser's voice u
 record again, so the voice never says something the caption does not.
 
 - [Record with Pocket TTS](#record-with-pocket-tts)
+- [What it is given to read](#what-it-is-given-to-read)
+- [How loud it is](#how-loud-it-is)
 - [Pick a voice](#pick-a-voice)
 - [Record with Kokoro](#record-with-kokoro)
 - [Use another speech engine](#use-another-speech-engine)
@@ -93,6 +95,29 @@ Kokoro. Choosing another voice or engine records every clip again.
 | `--bitrate` | `48k` | Mono MP3 bitrate: about 350 KB a minute of speech. |
 | `--all` | | Record every clip again. |
 | `--command` | | Record with [another speech engine](#use-another-speech-engine). |
+
+## What it is given to read
+
+A free voice is given the words of the line, with the figures it would stumble over put in words
+(`scripts/as-read.mjs`): "Call 999" is "call nine nine nine", "£212.40" is "two hundred and twelve
+pounds forty", and "at 8.45" is "at eight forty-five". What is on the screen stays as it was
+written. As they were written, Peter stopped dead at some sums of money, so that the rest of the
+line was lost, and a phone number came out as a jumble (24 December 2026). Speechify's voices say all of
+these right as they are written, and are given them so. Plain numbers and years
+are left to the voice, which reads them well. So is a line in another language.
+
+A line Pocket TTS still stops dead in, which is one read in under 0.03 seconds a letter, is read again, three times
+at most, and the longest is kept (`scripts/pocket_speak.py`).
+
+## How loud it is
+
+Every recording is brought to -16 LUFS, which is about where phones, podcasts and video sites sit, so no narrator is
+quieter than the next (`scripts/loudness.mjs`). Left alone, Peter comes out at about -30 and Imogen at -15, so a reel he read was a
+third as loud as one she read (24 December 2026). A recording gets one steady gain, 24 decibels at most, and only a peak that
+would go over the top is held down. One that is within a decibel already, or silent, is left alone.
+
+A recording made before that is levelled the next time you run `npm run voices` on its reel, and not read again. Its name
+changes, so a phone that has kept the quiet one asks for the new one. Your own recordings are never touched.
 
 ## Pick a voice
 

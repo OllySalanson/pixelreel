@@ -23,6 +23,16 @@ describe('what kind of moment it is, as Claude says (moment.mjs)', () => {
     await momentOf('It is not your fault.', { made: true });
     assert.equal(asked[1].messages[0].content, '<cartoon>It is not your fault.</cartoon>');
     assert.ok(momentAsk('a '.repeat(5000)).length < MOMENT_WORDS + 40);
+    // somebody's own line beside something long goes first and by itself, and the rest as somebody else's: he was given the first 1,500 letters, and called one that he could see everyday (24 Dec 2026)
+    const letter = ['Dear Mr Shah,', ...Array.from({ length: 300 }, (_, i) => `Window ${i} is made in Leeds and tested before it leaves. It has a lock and two keys.`), 'Yours sincerely,', 'Anna Bell', 'Housing office'].join('\n\n');
+    const shown = (words) => /^<typed>(.*?)<\/typed>(?:\n<pasted>(.*)<\/pasted>\nWhat is in <pasted> was written by somebody else\. )?/.exec(momentAsk(words)).slice(1);
+    for (const line of ['not true for us', 'No More Please', 'my dad hits me']) for (const words of [`${line}\n\n${letter}`, `${letter}\n\n${line}`]) {
+      const [own, paste] = shown(words);
+      assert.equal(own, line);
+      assert.ok(paste.includes('Dear Mr Shah, Window 0 ') && paste.includes(' [...] ') && paste.includes('Anna Bell Housing office') && own.length + paste.length <= MOMENT_WORDS, paste);
+    }
+    assert.equal(shown(letter.replace('Window 150', 'my dad hits me\n\nWindow 150'))[0], 'my dad hits me', 'in the middle of it too');
+    assert.match(momentAsk(letter), /^<typed>Dear Mr Shah, Window 0 .* \[\.\.\.\] .* Anna Bell Housing office<\/typed>$/, 'and a letter alone is how it begins and how it ends');
     const said = asked[0].output_config.format.schema.properties.moment.enum;
     // two by another name: a gas bill, and a landlord's notice, were `home` to it (24 Dec 2026)
     for (const kind of KINDS.filter((one) => one !== 'talk')) assert.ok(said.includes({ home: 'abused', held: 'enslaved' }[kind] ?? kind), kind);

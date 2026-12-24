@@ -167,15 +167,15 @@ const leaves = (days) => days.map(({ on, big, small }) => {
 /**
  * What the home page says to somebody who has just paid (`pay`, Till.shown), under "Paid. Thank you." (justPaidHtml, front.mjs): the two
  * leaves they paid under (`days`), each with its own news big, what they have today and what is taken again (£2 big on both was "another
- * £2 box, dunno why", 24 Dec 2026), and `next`, that it is each month and how long today's reels last. Where nothing more
+ * £2 box, dunno why", 24 Dec 2026), and `next`, what each month is and how long today's reels last. Where nothing more
  * is taken, or its day is not known yet, no leaves, and what they have in words (`has`).
  */
 export function thanksSays(pay, { zone = pay.zone } = {}) {
   const day = pay.until ? daySays(pay.until, zone).replace(' ', '\u00a0') : '';
   return {
-    days: pay.state === 'on' && day ? [{ on: 'Today', big: `${pay.left} ${pay.left === 1 ? 'reel' : 'reels'}`, small: pay.taken ? `${pay.taken} paid` : 'Paid' }, { on: day, big: pay.taken === pay.price ? `${pay.price} again` : pay.price, small: `${pay.reels} fresh ones` }] : [],
+    days: pay.state === 'on' && day ? [{ on: 'Today', big: `${pay.left} ${pay.left === 1 ? 'reel' : 'reels'}`, small: pay.taken ? `${pay.taken} paid` : 'Paid' }, { on: day, big: pay.taken === pay.price ? `${pay.price} again` : pay.price, small: 'unless you stop' }] : [],
     has: `${pay.taken ? `You paid ${pay.taken}. ` : ''}You have ${reelsSay(pay.left)}${day ? `, to use any time until ${day}` : ''}.`,
-    next: pay.state === 'on' && day ? `It is ${pay.price} a month. Your ${pay.left} ${pay.left === 1 ? 'lasts' : 'last'} until ${day}.` : ''
+    next: pay.state === 'on' && day ? `It is ${pay.price} a month for ${pay.reels} fresh reels. Your ${pay.left} ${pay.left === 1 ? 'lasts' : 'last'} until ${day}.` : ''
   };
 }
 
@@ -436,6 +436,7 @@ export function startPlans(door) {
     $('till-days').replaceChildren(...leaves(days.map(({ on, price, gets }) => ({ on, big: price, small: gets }))));
     $('till-facts').replaceChildren(...lines.map((line) => a('p', line)));
     $('till-by').textContent = by;
+    go.textContent = today && today !== plan.price ? `Pay ${today} today` : `Pay ${plan.price} a month`;   // what the press takes: the month's price is in the words beside its tick
   };
 
   /** Shows the step before paying for `plan`, or, for none, the plans again. */
@@ -449,7 +450,6 @@ export function startPlans(door) {
     if (!plan) { askSure(null); (from?.closest('[data-plan]').hidden && !account.hidden ? account : from)?.focus(); return; }
     paintStep(plan);
     if ($('till-seller')) $('till-seller').textContent = `Sold by ${shown.seller.name}. ${shown.seller.email}`;   // else the way to who that is, in the terms
-    go.textContent = `Pay ${plan.price} a month`;
     askSure(plan);
     $('till-title').focus();   // for a screen reader to begin at, and the keyboard to go on from
   };

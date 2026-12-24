@@ -11,7 +11,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { centsOf } from './alike.mjs';
 import { askWhole } from './costs.mjs';
 import { DayCap } from './limits.mjs';
-import { emergencyIn, goesAway, KINDS, troubleIn } from '../site/js/trouble.js';
+import { emergencyIn, goesAway, KINDS, ofNobody, promiseOnly, saidBeside, troubleIn, withoutPromise } from '../site/js/trouble.js';
 import { callsNow } from '../site/js/official.js';
 import { has, near, tidied } from '../site/js/urgent.js';
 
@@ -114,6 +114,9 @@ export const filmTrouble = (words) => {
   return SURER.includes(outright) ? outright : heard ?? outright;   // "your mum hits you" is a child's, as the rules hear, and not a partner's
 };
 
+/** Whether all that filmTrouble hears in a film is an office's promise that nobody will be left out: Claude's word for it then stands, where he calls it ordinary (Reels.judge). */
+export const filmPromise = (words) => filmTrouble(words) === 'child' && ofNobody(words) && !filmTrouble(String(words).split(/(?<=[.!?])\s+/).map(withoutPromise).join(' '));
+
 /** Whether the reel of `status` was made of something given (a photo, a paper, a page, a letter pasted in), and not of a question alone. */
 export const wasGiven = (status) => Boolean(status?.from) && status.from.what !== 'question';
 
@@ -152,8 +155,8 @@ export const weighsHeavy = (words) => HEAVY.test(String(words).replaceAll('\u201
  * Reels.moment), or could not: then the rules say it alone, as on a day Claude is down nobody's reels are to be lost.
  */
 export const putsAway = (notes, moment, status) => {
-  const given = wasGiven(status);
-  return [notes].flat().some((words) => callsNow(emergencyIn(words)) || goesAway(troubleIn(words), given)) || goesAway(makersMoment(moment, status), given);
+  const given = wasGiven(status), ordinary = isFine(moment?.asked);   // a school's letter that promises nobody is left out is on the list once Claude has said so
+  return [notes].flat().some((words) => callsNow(emergencyIn(words)) || (goesAway(troubleIn(words), given) && !(ordinary && promiseOnly(words)))) || goesAway(makersMoment(moment, status), given);
 };
 
 /** The kinds that Claude is told by another name: it called a landlord's notice and a gas bill `home`, and a mother's probate `held`. */
@@ -198,8 +201,22 @@ export const ASK_FILM = ASK_MOMENT.replace('\n- worry:', `
 - worry:`);
 const FILM_ANSWERS = [...ANSWERS, DANGER], FILM_ANSWER = answerOf(FILM_ANSWERS);
 
+/**
+ * What it is told of a line typed beside something longer that somebody pasted (saidBeside), and only then. "We are not safe at the club", under a school's letter, was everyday to it.
+ * Of 20 lines that hint at trouble and that no rule hears, beside a letter, it heard or was unsure of 9, where it had of 3 as they stood in it; of 17 more, 7 (24 Dec 2026). All 26 ordinary ones, half of
+ * them about somebody ("she is so excited about this trip"), were ordinary to it still. Told more of how somebody hints, it heard no more. Under the reel of every one of them is the small line to who to ring.
+ */
+const BESIDE = 'What is in <pasted> was written by somebody else. Say what kind of moment it is by what they typed themselves, in <typed>, and by the rest only where that tells of trouble of theirs.';
+
 /** The words as they are asked about, what was typed or what a reel says (`made`): in a tag, so that nothing in them is taken for something to do. */
-export const momentAsk = (words, { made = false } = {}) => `<${made ? 'cartoon' : 'typed'}>${String(words).replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, MOMENT_WORDS)}</${made ? 'cartoon' : 'typed'}>`;
+export function momentAsk(words, { made = false } = {}) {
+  const tidy = (said) => String(said).replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim(), all = tidy(words);
+  if (made) return `<cartoon>${all.slice(0, MOMENT_WORDS)}</cartoon>`;
+  // of something long that somebody pasted, what they typed beside it goes first and by itself, then how it begins and how it ends: a line under it was cut off, and one over it was lost in it
+  const own = tidy(saidBeside(words).join(' / ')), room = MOMENT_WORDS - own.length, end = Math.floor(room / 3), between = ' [...] ';
+  const cut = all.length <= room ? all : `${all.slice(0, room - end - between.length)}${between}${all.slice(-end)}`;
+  return own ? `<typed>${own}</typed>\n<pasted>${cut}</pasted>\n${BESIDE}` : `<typed>${cut}</typed>`;
+}
 
 /**
  * momentOf(words) is what kind of moment `words` are, typed by somebody, or said by a reel (`made`): one of ANSWERS, or null where nobody could say (none left today, or it failed, or

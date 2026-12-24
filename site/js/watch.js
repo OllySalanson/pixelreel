@@ -10,7 +10,7 @@ import { reelie } from './landscape.js';
 import { aboutReel, count, firstTime, forgetCounted, mention } from './count.js';
 import { deleteMine, forgetMine, keepAway, keyHeaders, madeHere, MINE_TOGETHER, mineStorage, openedMine, putAway, readAway, rememberMine, startAway, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
 import { askedFor, askedHere, failedSays, forgetAsked, helpHere, keepHelp, keepWanted, PAUSED_HREF, pausedLink, readyHref, readyRequest, rememberTried, saidFor, sayWithReady, settleAsked, startNotes, startOwn, stopAsked, takeWanted, triedHere, waitSide } from './notes.js';
-import { keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, throughDoor, TICK_SAYS } from './door.js';
+import { keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, STILL_SAYS, throughDoor, TICK_SAYS } from './door.js';
 import { startSendIt } from './sendit.js';
 import { currentPlace, placeHeaders } from './place.js';
 import { saidIn, sayIn } from './says.js';
@@ -29,15 +29,14 @@ import { drawnAs, NOBODY, readYou, youAs } from './looks.js';
 import { startWhich } from './which.js';
 import { sad } from './gentle.js';
 import { MAYBE_MS, Moment, paintQuiet } from './quiet.js';
-import { troubleIn } from './trouble.js';
+import { PROMISED, promiseOnly, troubleIn } from './trouble.js';
 import { MAYBE_UNDER, sayMaybe, sayTrouble } from './trouble-lines.js';
 import { fitCanvas, PRESSED, ReelPlayer } from './player.js';
-import { askedToPlay, askToPlay, CANNOT_PLAY, endOf, LONG_NAME, readable, readReel, readyWords, showOf, steadyReady, stepOf, tellUnheard, waitingFor, wholeSentences, youIn } from './reels.js';
+import { askAgainIn, askedToPlay, askToPlay, CANNOT_PLAY, endOf, LONG_NAME, readable, readReel, readyWords, showOf, steadyReady, stepOf, tellUnheard, waitingFor, wholeSentences, youIn } from './reels.js';
 import { createKit, H, W } from '../../src/kit.js';
 import { INTRO } from '../../src/reel.js';
 import { LANG_CODES } from '../../src/words.js';
 
-const AGAIN_MS = 2000;   // how often to ask how far the reel has got
 
 const HEARS_MS = [2500, 9000, 20_000, 30_000, 45_000, 60_000, 90_000];   // and, while a film plays that nobody has said yet what it is about, when to ask again
 const DONE_MS = 1400;    // how long the bar under the picture shows the making done, filled to its end, before it goes
@@ -242,9 +241,10 @@ export function startWatching() {
   // and where it is somebody's own trouble, who to ring stands there instead, first and from the first moment, and nothing on the page
   // plays: not until it is known to be an ordinary question (quiet.js)
   const above = document.getElementById('watch-urgent'), maybe = document.getElementById('watch-maybe'), own999 = callsNow(urgent);
-  const rule = urgent?.startsWith('own-') ? urgent.slice(4) : urgent === 'harm' ? 'die' : own999 ? null : troubleIn(said);
+  const promised = urgent === PROMISED || (!urgent && promiseOnly(said));   // a school's letter that promises nobody will be left out: the tab says, as `said` is not all of it
+  const rule = promised ? 'child' : urgent?.startsWith('own-') ? urgent.slice(4) : urgent === 'harm' ? 'die' : own999 ? null : troubleIn(said);
   if (urgent?.startsWith('own-')) urgent = null;
-  const moment = new Moment({ said, rule, urgent: own999, playful: 'playful' in holder.dataset });
+  const moment = new Moment({ said, rule, urgent: own999, playful: 'playful' in holder.dataset, promised });
   // its end says whose it is, as the home page's reel ends "That is Pixel Reel." (round 57: at the end of the first reel Jo made, nothing said it was
   // theirs), and what it is, where it is an ordinary question
   const yours = () => (moment.named ? 'That is your pixel reel.' : 'That is your reel.');
@@ -256,6 +256,7 @@ export function startWatching() {
     else if (moment.unsure) sayMaybe(above, currentPlace());
     else if (moment.given) sayTrouble(above, null);   // an ordinary letter has nothing over it, whatever stood there while nobody had said
     if (moment.quietly) sayTrouble(maybe, moment.trouble, currentPlace());
+    else if (!moment.trouble && maybe?.dataset.kind === 'own-child') sayTrouble(maybe, null);   // Claude has said that a school's letter is an ordinary one: the small line below is there instead
     // and under any reel whose asker may mean themselves, or somebody at home, one small line that leads to who to ring, whatever anybody
     // thinks it is: nobody has to be sure for it to be there. Said once: not where the same stands over it
     if (maybe && above.hidden && moment.lined && !maybe.firstChild) sayMaybe(maybe, currentPlace(), MAYBE_UNDER);
@@ -505,10 +506,10 @@ export function startWatching() {
   // Gives the visitor a reel of their own from the one kept ready for `question`, as a thing to try does, and its page plays it
   // as it comes. Kept ready, it costs nothing, and is given while new ones are limited; no longer kept, it is made from their
   // own free ones, as anything asked for is. Resolves to the service's answer, or throws with what it said (`answer`)
-  async function givenReady(question) {
+  async function givenReady(question, still = null) {
     // kept ready, it needs no robot check: should it not be after all, the front door asks for one and it is fetched then
     const door = startDoor(), asked = JSON.stringify(readyRequest(question, deviceStorage()));
-    const { res, answer } = await throughDoor((headers) => fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...headers }, body: asked }), { check: door?.check(document.getElementById('mynotes-check')) ?? null, kept: true, asked, wanted: (on) => (on ? player.leaveFull() : null) });
+    const { res, answer } = await throughDoor((headers, { signal }) => fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...headers }, body: asked, signal }), { check: door?.check(document.getElementById('mynotes-check')) ?? null, kept: true, asked, still, wanted: (on) => (on ? player.leaveFull() : null) });
     if (!res.ok || !answer.watch) throw Object.assign(new Error(refusalSays(answer, 'That did not work. Try again in a minute.')), { answer });
     rememberMine(mine, answer);
     keepLast(answer);
@@ -574,7 +575,7 @@ export function startWatching() {
       sayFree(freeSaid);
       count('make_step', { step: 'next_pressed', how: on });
       try {
-        const answer = await givenReady(question);
+        const answer = await givenReady(question, () => sayFree(STILL_SAYS));
         rememberTried(mine, [question], [...triedHere(mine), question]);
         location.assign(answer.watch);
       } catch (err) {
@@ -616,7 +617,7 @@ export function startWatching() {
     starting(true);
     count('make_step', { step: 'next_pressed', how: 'cast' });
     try {
-      const answer = await givenReady(question);
+      const answer = await givenReady(question, () => tell(STILL_SAYS));
       rememberTried(mine, [question], [...triedHere(mine), question]);
       location.assign(answer.watch);
     } catch (err) {
@@ -835,7 +836,7 @@ export function startWatching() {
       count('make_step', { step: 'make_pressed', from: 'again', how: button.dataset.remake });
       try {
         const asked = JSON.stringify({ again: id, how: button.dataset.remake });
-        const { res, answer } = await throughDoor((headers) => fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...owned, ...headers }, body: asked }), { check, asked, wanted: (on) => { remakeSays.textContent = on ? TICK_SAYS : 'One moment.'; } });
+        const { res, answer } = await throughDoor((headers, { signal }) => fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...owned, ...headers }, body: asked, signal }), { check, asked, still: () => { remakeSays.textContent = STILL_SAYS; }, wanted: (on) => { remakeSays.textContent = on ? TICK_SAYS : 'One moment.'; } });
         if (!res.ok || !answer.watch) throw Object.assign(new Error(refusalSays(answer, 'That did not work. Try again in a minute.')), { full: answer.full === true, hour: answer.hour === true, paused: answer.paused === true, busy: answer.busy === true, robot: answer.robot === true, account: answer.account === true, signUp: answer.signup === true });
         rememberMine(mine, answer);
         keepLast(answer);
@@ -898,6 +899,8 @@ export function startWatching() {
     else if (itself) whenSeen(go);   // not in a tab nobody is looking at: when they come back to it, with the tab saying Ready
     else if (asked) chime();
     else if (pressed && !waited) mayPlay.then((yes) => { if (yes) go(); });
+    // the browser has not said yet, as it can take half a second to: a reel ready sooner than that waited for a second press on Play (24 Dec 2026)
+    else if (pressed) mayPlay.then((yes) => { if (yes) (document.hidden || watched(touched, performance.now()) ? whenSeen(go) : chime()); });
     mayPlay.then(unasked);   // started, or waiting for Play after all
     // one nobody has said anything of yet, as every reel from before anybody was asked, or not of the reel itself, where that is what tells
     // (`unsaid`): asked again while it plays, so its end is right
@@ -995,6 +998,7 @@ export function startWatching() {
   });
   root.addEventListener('reelline', (e) => { if (e.detail.changes) changes = e.detail.changes; });
 
+  let news = { state: '', since: 0 };   // what the service last said of it, and since when
   async function look() {
     let play;
     try {
@@ -1103,7 +1107,8 @@ export function startWatching() {
       else say(wait.words, wait.plain);
     }
     // twice as often until there is something of theirs to show: the pictures picked for it come within a second or two
-    setTimeout(look, play.state === 'unreachable' ? AGAIN_MS * 2 : play.state === 'writing' && !things.length && !draws.length ? AGAIN_MS / 2 : AGAIN_MS);
+    if (play.state !== news.state) news = { state: play.state, since: performance.now() };
+    setTimeout(look, askAgainIn(play.state, performance.now() - news.since, !things.length && !draws.length));
   }
   look();
 }

@@ -11,9 +11,9 @@ import { DOOR_LOST_SAYS, SIGNED_SAYS } from '../site/js/door.js';
 import { startSending } from '../site/js/send.js';
 import { ASKS_SAYS, CLOSING_SAYS, LATE_SAYS, LOOK_MS, PAID_SAYS, restless, startPlan, startPlans, startThanks, sureSays, thanksSays, TILL_SAYS } from '../site/js/till.js';
 import { ANSWER_MS } from '../site/js/older.js';
-import { hears } from '../site/js/onepress.js';
+import { hears, RESTS_MS } from '../site/js/onepress.js';
 import { OWN_END_SAYS } from '../site/js/ownend.js';   // the page fetches it as it needs it: read already here, or a busy machine takes longer over it than a test waits
-import { CLOSE_SAYS, RESTS_MS, startYou, waySays } from '../site/js/you.js';
+import { CLOSE_SAYS, startYou, waySays } from '../site/js/you.js';
 import { onPage, pageOf, settle } from './small-page.js';
 
 const SELLER = { name: 'A Seller', email: 'help@example.org' };
@@ -574,6 +574,8 @@ describe('the page of plans', () => {
       await settle();
       assert.deepEqual([...words(), $('till-sure').disabled, $('till-go').getAttribute('aria-disabled')], ['Yes, move me up: £3.13 today, then £4 a month', 'From your card ending 4242', false, 'true']);
       assert.equal($('till-by').textContent, '', 'their card is not given again');
+      // 24 Dec 2026: the key said the month's price, and took today's
+      assert.equal($('till-go').textContent, 'Pay £3.13 today');
       assert.match($('till-days').textContent, /^Today£3\.13£4, less what is left of this month's £1/, 'what is taken today, on its own leaf');
       await $('till-go').press();
       assert.deepEqual([$('till-says').textContent, document.activeElement.id, starts()], ['Tick the box first.', 'till-sure', []]);
@@ -914,16 +916,16 @@ describe('the home page straight after paying', () => {
     await back(() => Response.json(paying('on', { left: 10, taken: '£1' })), '/#paid=yes', async ({ $, paying: mark }) => {
       // and 24 Dec 2026, on a phone: said in a sentence, none of eight could say when they pay again; on the two leaves, six could
       const days = [...$('just-paid-has').querySelectorAll('li')].map((day) => [...day.children].map((part) => part.textContent));
-      assert.deepEqual(days, [['Today', '10 reels', '£1 paid'], ['23\u00a0January', '£1 again', '10 fresh ones']]);
+      assert.deepEqual(days, [['Today', '10 reels', '£1 paid'], ['23\u00a0January', '£1 again', 'unless you stop']]);
       assert.equal($('just-paid').hasAttribute('data-leaves'), true);
-      assert.equal($('just-paid-next').textContent, 'It is £1 a month. Your 10 last until 23\u00a0January.');
+      assert.equal($('just-paid-next').textContent, 'It is £1 a month for 10 fresh reels. Your 10 last until 23\u00a0January.');
       assert.equal($('mynotes-says').textContent, '', 'and not again under the box');
       assert.equal(mark, 'yes');
       assert.equal(globalThis.location.hash, '', 'said once: opened again, the page asks what to make');
     });
     const home = page('home');
     assert.match(home, /<h1 id="hero-title">.*<span class="for-paid" hidden data-styled>Paid\. Thank you\.<\/span><\/h1>/);
-    assert.match(home, /<div class="just-paid" id="just-paid" data-leaves hidden data-styled>[\s\S]*?<a href="\/you">your account<\/a>\. Your receipt is on its way by email\.<\/p>\s*<\/div>\s*<aside class="mynotes"/, 'over the box');
+    assert.match(home, /<div class="just-paid" id="just-paid" data-leaves hidden data-styled>[\s\S]*?<a href="\/you">your&nbsp;account<\/a>\. Your receipt comes by email\.<\/p>\s*<\/div>\s*<aside class="mynotes"/, 'over the box');
     assert.doesNotMatch(home, /just-paid[^>]*>[^<]*£/, 'and no price in the page itself');
     assert.doesNotMatch(page('home', OFF), /for-paid|just-paid/, 'nothing of it with nothing to buy');
   });
@@ -950,8 +952,8 @@ describe('the home page straight after paying', () => {
   it('says what was taken of a plan changed part way, and nothing of the next month to somebody who has stopped', () => {
     const { pay } = paying('on', { reels: 20, left: 17, price: '£4', taken: '£3.10' });
     const day = '23\u00a0January';
-    assert.deepEqual(thanksSays(pay), { days: [{ on: 'Today', big: '17 reels', small: '£3.10 paid' }, { on: day, big: '£4', small: '20 fresh ones' }], has: `You paid £3.10. You have 17 new reels, to use any time until ${day}.`, next: `It is £4 a month. Your 17 last until ${day}.` });
-    assert.equal(thanksSays({ ...pay, left: 1 }).next, `It is £4 a month. Your 1 lasts until ${day}.`);
+    assert.deepEqual(thanksSays(pay), { days: [{ on: 'Today', big: '17 reels', small: '£3.10 paid' }, { on: day, big: '£4', small: 'unless you stop' }], has: `You paid £3.10. You have 17 new reels, to use any time until ${day}.`, next: `It is £4 a month for 20 fresh reels. Your 17 last until ${day}.` });
+    assert.equal(thanksSays({ ...pay, left: 1 }).next, `It is £4 a month for 20 fresh reels. Your 1 lasts until ${day}.`);
     assert.deepEqual(thanksSays({ ...pay, taken: undefined, left: 1, state: 'ends' }), { days: [], has: `You have 1 new reel, to use any time until ${day}.`, next: '' });
     assert.deepEqual(thanksSays({ ...pay, until: null }), { days: [], has: 'You paid £3.10. You have 17 new reels.', next: '' });
   });

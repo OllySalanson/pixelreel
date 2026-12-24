@@ -200,6 +200,12 @@ more to say. It gives the answer, then why, step by step, each step making the n
 everyday comparison inside the step it explains, and what follows from it (`QUESTION` in `service/prompts.mjs`). The guide shows
 the words of one such reel (`EXAMPLE_ANSWER` in `service/mcp.mjs`). A letter or a page runs no longer.
 
+**What is still there the next day** (24 Dec 2026). A plain step is gone by morning: what people carry home is the answer, what surprised
+them, what is like something they know, and what they can do. So the writer looks first for the one true thing about a question that
+makes a grown-up say "really?", which must be part of the answer, and ends on something to do that shows it. Over 24 questions, written both
+ways and asked about the next day, 42% would tell somebody and not 27%. Anything quoted in those words is copied: one that said "odd" three
+times had 21 cartoons of 24 say "Here's the odd part", so after changing them count the openings a batch of reels shares before anything else.
+
 Until 18 December 2026 the guide asked for 5 to 7 scenes and 12 to 25 words in each, and said
 nothing of what an answer holds. Muse Ember mostly wrote the least that allows: of 20 ordinary questions, 14 came out
 at five scenes and under 71 words, half a minute of facts with nothing joining them.
@@ -297,6 +303,9 @@ voice is recorded, `service/pacing.mjs` sets each such picture's `start` and `ev
   When he says it is worked out from the words: how far through the line they come, with a
   pause for each comma and full stop. Against the timings set by hand on the site's own reels
   (from the recordings' real word timings) it lands about half a second away on average.
+  A figure takes as long as the words it is said in (`src/figures.js`): "3,215" was counted as five
+  letters, and what came after one arrived 0.69 seconds early on average with Peter and 0.51 with
+  Imogen, by the real word times of 56 recordings, and 0.27 and 0.26 since (24 December 2026).
 - Items he does not name fall in step with the ones he does; with none named they keep an
   even pace.
 - The first item never waits more than a few seconds, and the last is always in before the
@@ -752,6 +761,10 @@ asked, such as `?shared`):
   a reel at once, since sharing it was the asking. A page comes as its link, with or without
   its title, and goes as the link alone; anything more is somebody's words, and all of them
   go, the link among them too (`sharedWords`): a letter with an address at its foot is a letter.
+  Shared words go in the box, so they are there to press Make it on where their reel cannot be begun, and they are what is
+  listened to for who to ring. Whatever was in the box waits to one side meanwhile (`putAside` in `site/js/notes.js`), in its
+  tab as well, and is back in it once that reel is begun: the two are never made into one unasked. Where the reel could not be begun the page says that it is kept,
+  with a key that puts it back (`ASIDE_SAYS`): in place of what was shared, or beside a photo or a PDF, which it may be a question about.
 - **Typing anywhere** on the home page starts the words in the box, and pasting anywhere
   puts them there; a link to the box from the page itself ("Make your own" as the reel to
   watch first ends, "Make your own now" as a reel over the page does) closes what is over
@@ -1287,7 +1300,7 @@ last scene, and to read the rest or add photos of it (`ONLY_PART` in `service/wr
 
 **A name is rubbed out with a finger, on the device, before anything is sent** (24 December 2026). How it works told people to cover their name
 and address first, and gave them nothing to do it with. Under a photo in the box is now a key, Black out your name and address, which opens it big
-(`blackOut` in `site/js/pen.js`): a finger, a mouse or the arrow keys lay black over it, Undo takes the last stroke back, and several photos, or
+(`blackOut` in `site/js/pen.js`): a finger, a mouse or the arrow keys lay black over it, Undo takes the last stroke back, two fingers make it bigger, and several photos, or
 the parts of a long one, are gone through one at a time. The black is drawn into a new picture, which takes the photo's place in the box
 (`blackedOut` in `site/js/notes.js`) with no way back to the first: the box otherwise reads a photo again from the device as it sends it
 (`sentFile`), and the name would have gone after all. What is rubbed out stays so however the pen is closed, by Done, Escape or a phone's Back. Its
@@ -1862,7 +1875,14 @@ time and a button under them, Make my reel (Make my next reel beside a reel).
   (`Door.listed`), whatever became of the page. Signing out forgets the presses, as it does the account's reels. Before (24
   Dec 2026), a phone that lost its signal just after Make it was told to try again, and the second press made a second reel: the
   first was counted and never shown. Make a simpler one, Make a shorter one and the questions at a reel's end do the same. The
-  browser button sends no such word, so its presses are each a reel, as before.
+  browser button sends no such word, so its presses are each a reel, as before. A reel kept ready is one reel for one press too (`as` in `Reels.adopt`): it was a copy more each time, and one
+  whose answer was lost was in nobody's Your reels.
+- **When no answer comes** (24 Dec 2026). At the edge of a mast what is sent gets there, its answer never comes back, and nothing tells the phone so: "One
+  moment." stood for as long as anybody looked. So a press that has heard nothing for ten seconds says "Still trying. Nothing is lost.", and after twenty
+  it is sent again, three times in all, as the same press; then it says that Pixel Reel could not be reached (`answerTo` in `site/js/door.js`). A photo is
+  asked about every twenty seconds instead (`GET /try?pressed`), so one whose answer was lost gives its reel without being sent again; and it is only sent again once nothing has moved for
+  a minute, and a second more for every 2 KB of it once the browser has let go of the last piece, as a slow line is long carrying what the browser has let go of (`photoLost`). A robot check asked for with no signal goes nowhere, and Cloudflare waits half a minute to say so, which the next
+  press then waited for with full signal back. It is asked for afresh as the browser says it is online, at the next press, and after a press that never got out (`RobotCheck.again`).
 - **How much drawing.** Nobody chooses, and nothing is drawn while a visitor waits
   (docs/bank.md, "When the bank has no picture"). Drawing: Low, Medium
   or High under the box beside a reel was taken away on 16 Dec 2026. An `effort` still sent
@@ -2584,6 +2604,8 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
    link with a six-figure number beside it (`SignIns` in `service/accounts.mjs`: 30 minutes, once, five wrong numbers and
    it is spent; every email of the last 30 minutes works until one is used, which spends them all, so a slow email
    asked for again still works when it comes; the link only shows a Sign in button, so a mail scanner opening it signs nobody in).
+   Where the number is typed, *Send it again* sends another to the same address (`send` in `site/js/door.js`): it says "Sent again to" and where, or
+   "Sent already. Wait a minute.", or what went wrong, over the number, as the address is out of sight there. *Change address* goes back to it.
    A link or number used up says so for the rest of its 30 minutes ("That email was used to sign in already."), never that it
    ran out; where the browser is signed in to that account all the same, as when its link was used in another tab, the
    page asks `GET /account` before saying anything and shows the visitor signed in (tabs hunt, 18 Dec 2026). A tab keeps
@@ -3262,6 +3284,9 @@ and Speechify's accounts allow. What a bigger machine costs is in
 - A mark under `making/` for each reel not finished (its id alone), taken away once it is done
   ([deploy.md](deploy.md)), and one file of the kept questions,
   `saved/index.json` ([A question somebody typed](#a-question-somebody-typed)).
+- A mark under `going/` for each reel being deleted (its id alone), from before the first of it goes until all of it has
+  (`Reels.clear`): what the bucket will not give up just then is asked for again every ten minutes, and by the next copy
+  of the service, so no file of a deleted reel is ever left behind.
 - Each reel has a random 22-character id, so only people with its link can watch it.
 - A reel is kept until whoever made it deletes it: with `delete_reel` in Claude, or under Your
   reels on the website (`DELETE /r/<id>` with its key). Nothing deletes reels by time. Until
@@ -3876,7 +3901,9 @@ though the tab was shut, once the reel itself has been read (`Door.unlisted`).
 Only what has
 been said takes it off, by the rules or by Claude (`away` in `site/js/quiet.js`), never an answer that is late, nor one that never comes: on a day Claude is down nobody's
 reels are to be lost. Till one comes `play.json` says `unsaid` to its maker, and their device lists it as Your reel, with no name and no picture, and learns both by itself
-(`freshTitles`), asking with the reel's key, as nobody else is told. The small line that leads to who to ring (`lined` in `site/js/quiet.js`) stands under a reel made from a photo or a paper too, with nothing typed beside it, meanwhile and after. Its maker may press Keep it, under it (`keepAway`; `kept` on the list's own line of it, so no other
+(`freshTitles`), asking with the reel's key, as nobody else is told. The small line that leads to who to ring (`lined` in `site/js/quiet.js`) stands under a reel made from a photo or a paper too, with nothing typed beside it, meanwhile and after. A school's letter that promises
+nobody will be left out has one calm line in the box, and who to ring under its reel, not over it, until Claude has read it (`promiseOnly` in `site/js/trouble.js`, `promised` in
+`site/js/quiet.js`; of a photographed one's film, `filmPromise` in `service/moment.mjs`): nothing the rules hear is silenced by it. Its maker may press Keep it, under it (`keepAway`; `kept` on the list's own line of it, so no other
 device takes it off again). Delete it stands beside that and asks once (`startAway`): the only other Delete is on a reel's card in Your reels, and nobody frightened keeps a
 reel there to be rid of it.
 
@@ -3922,6 +3949,12 @@ has never been tried on, written by somebody else.
 
 To change the rules, or what Claude is told, try them on both kinds, trouble and ordinary, and on questions you have not read.
 `PIXELREEL_TRY=1` with a Claude key turns it on; without one, or past 3,000 a day, only the rules look.
+
+What somebody types beside something long that they pasted (`besides`, `site/js/trouble.js`) is heard as it is when it is typed alone: the lines over it and under it, and any line or sentence in the
+middle that is of whoever typed it. Past 3,000 letters the rules once read nothing at all (24 Dec 2026). Claude is shown those lines first (`saidBeside`, `momentAsk`), then
+how the paste begins and ends, marked as somebody else's writing. The middle of a story, told by the speech in it, is his alone to judge.
+What a paper only speaks of (a play, the Romans, a vet: `SPOKEN_OF`) silences nobody beside it, as it does in a few words of somebody's own.
+A document is heard so too (`Reels.hearPaper`): a Word file's words as it comes in, a PDF's as they are read for its writer (`onPaper`). Its maker is told, as of what was asked, and nobody it is sent to.
 One look costs about a hundredth of a US cent.
 
 ## Who to ring

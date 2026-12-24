@@ -236,6 +236,13 @@ describe('an orbit', () => {
     assert.deepEqual(seen, { behind: true, front: true, left: true, right: true });
   });
 
+  it('takes its label with it once it has been read, rather than leave it in the empty sky', () => {
+    const named = scene([{ do: 'orbit', who: 'a', to: 'b', at: 1 }], [{ id: 'a', is: 'three', spot: 'right', up: true, label: 'Moon' }, { id: 'b', is: 'one', spot: 'middle', label: 'Earth' }]), up = (t, still) => at(named, t, still).words;
+    for (const t of [1.2, 1.8]) assert.deepEqual(up(t).sort(), ['Earth', 'Moon'], `both are named at ${t}`);
+    for (const t of [2.2, 4, 9]) assert.deepEqual(up(t), ['Earth'], `only what stays is named at ${t}`);
+    assert.deepEqual(up(4, true).sort(), ['Earth', 'Moon'], 'and both where the picture is held still');
+  });
+
   it('follows what it goes round, where that goes round something else, and two that go round each other are drawn all the same', () => {
     const things = [{ id: 'sun', is: 'one', spot: 'middle' }, { id: 'earth', is: 'two', spot: 'far-right' }, { id: 'moon', is: 'three', spot: 'right', up: true }];
     const nested = scene([{ do: 'orbit', who: 'earth', to: 'sun', at: 0.5 }, { do: 'orbit', who: 'moon', to: 'earth', at: 0.5 }], things);

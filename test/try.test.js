@@ -15,7 +15,7 @@ import { createService, problemsInShort } from '../service/server.mjs';
 import { sitePage, whoChoices } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { cannotDo, ABOUT_MAX, AGAIN, againTitle, bracedIn, CHAIN_MAX, languageOf, MAX_JSON_BODY, NOTE_MAX, NOTES_MAX, tidyNotes, narratorOf, OWN_NAMES, PDF_MAX, PICTURE_MAX, replyJson, sourceOf, TEXT_MAX, tidyAbout, tidyFirstNotes, tidyText, TryError, WONT_SAYS, scenesSoFar, whereOf, isZone, writtenSoFar } from '../service/try.mjs';
-import { wordsOfDocx } from '../service/docx.mjs';
+import { PICTURE_HERE, wordsOfDocx } from '../service/docx.mjs';
 import { docx as zipped } from './word.js';
 import { NOT_NOW, NOT_THERE, README_MOST } from '../service/github.mjs';
 import { hintLine } from '../service/hints.mjs';
@@ -224,6 +224,11 @@ describe('what a visitor asks for', () => {
     assert.throws(() => sourceOf('application/json', json({ next: id, notes: ['y'.repeat(100)], file: clip(paragraphs(TEXT_MAX - 50)) })), /too much for one reel/);
     assert.throws(() => sourceOf(undefined, Buffer.concat([DOCX, Buffer.alloc(PDF_MAX)])), /file is too big/);
     // one of pictures alone, one that is locked or broken, or a spreadsheet, is said so plainly
+    // a photo of a letter put in a Word document, with a line above it: the reel was of the line, and said nothing of the letter (24 Dec 2026)
+    const photo = '<w:p><w:r><w:drawing><wp:inline><wp:extent cx="5400000" cy="7200000"/><pic:pic/></wp:inline></w:drawing></w:r></w:p>', said = (words) => `<w:p><w:r><w:t>${words}</w:t></w:r></w:p>`;
+    for (const body of [photo, `${said('What does my letter mean?')}${photo}`]) assert.throws(() => sourceOf(undefined, zipped(body)), (err) => err instanceof TryError && /^That Word document is mostly a picture.*PDF/.test(err.message), body);
+    const long = sourceOf(undefined, zipped(`${said('The boiler man came. '.repeat(20))}${photo}`));
+    assert.ok(long.text.includes(PICTURE_HERE), 'one with enough to say is made, and its writer knows what it did not see');
     assert.throws(() => sourceOf(undefined, zipped('<w:p><w:r><w:drawing/></w:r></w:p>')), (err) => err instanceof TryError && err.message === 'That Word document has no words in it to read. Save it as a PDF, then give it again.');
     const broken = Buffer.from(DOCX);
     broken.fill(0, DOCX.indexOf('word/document.xml') + 17, DOCX.indexOf('word/document.xml') + 400);
@@ -719,6 +724,15 @@ describe('the writer', () => {
     assert.match(alone[1].text, /and then gave the document above, with no notes\.\nMake the next reel in the chain: one that explains what the document shows or says/);
     for (const request of client.asked) assert.equal(request.tools, undefined, 'what a document says can never send Claude off to fetch a page, or to search');
     assert.deepEqual(said.map((line) => line.split(',')[0]), ['try: notes with a docx', 'try: next with a docx']);
+  });
+
+  it('is told where a picture stood in a Word document that was not read, and only then', async () => {
+    const client = fakeClient(...Array.from({ length: 3 }, () => reply(JSON.stringify(tea)))), write = createWriter({ client }), text = `Dear Sam, here it is.\n${PICTURE_HERE}\nYours, Jo`;
+    await write({ kind: 'notes', notes: ['What does it say?'], file: { kind: 'docx', text } });
+    await write({ kind: 'text', text, word: true });
+    await write({ kind: 'text', text: 'Dear Sam, here it is.', word: true });
+    const told = client.asked.map((request) => JSON.stringify(request.messages[0].content).includes('the pictures in the document could not be read'));
+    assert.deepEqual(told, [true, true, false]);
   });
 
   it('has Claude write the reel in the language that was asked for', async () => {
@@ -1562,6 +1576,11 @@ describe('make it right here, over HTTP', () => {
     };
     for (const undone of ['photo', 'music', 'ownvoice', 'long']) assert.equal(undoneOf(undone), undone);
     for (const undone of ['a unicorn', '', null, undefined, ['music'], { music: true }]) assert.equal(undoneOf(undone), null, JSON.stringify(undone));
+    // a language, named by the writer too, as the plain rules (wishes.mjs) know only so many ways of asking for one: one not read here is said to be none of ours, and of one that is, how to have it
+    for (const [undone, said] of [['in Welsh', 'language'], ['in sylheti', 'language'], ['in French', 'french'], ['in Brazilian Portuguese', 'portuguese'], ['in English', null], ['in', null], ['in ' + 'x'.repeat(80), null]]) assert.equal(undoneOf(undone, ['french', 'portuguese']), said, undone);
+    assert.deepEqual(await made({ ...tea, general: true, undone: 'in Sylheti' }, 'whats a blue badge, the reel in sylheti as its for my father in law'), ['language', undefined]);
+    assert.match(instructions(), /"in Welsh"/);
+    assert.doesNotMatch(instructions('french'), /"in Welsh"/, 'one asked for in French is in French');
     assert.deepEqual(await made({ ...tea, general: true, undone: 'photo' }, 'Tea for my cafe, with my photo in it.'), ['photo', undefined]);
     assert.deepEqual(await made({ ...tea, undone: 'music' }, 'Tea, with music.', true), [undefined, undefined], 'said to whoever asked, never to whoever was sent it');
     assert.deepEqual(await made({ ...tea, general: true, undone: 'a unicorn' }, 'Tea for my cafe.'), [undefined, true]);

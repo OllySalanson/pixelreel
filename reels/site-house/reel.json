@@ -324,8 +324,8 @@
   },
   {
    "title": "The cellar",
-   "caption": "Your reel is kept until you delete it. Then it is gone.",
-   "say": "And down in the cellar, your reel is kept until you delete it. Then it's gone.",
+   "caption": "Your reel is kept until you delete it. Then its link stops.",
+   "say": "And down in the cellar, your reel is kept until you delete it. Then its link stops, and a week later our spare copy goes too.",
    "picture": {
     "type": "stage",
     "place": "cellar",
@@ -354,7 +354,7 @@
      {
       "do": "shake",
       "who": "b",
-      "cue": "gone"
+      "cue": "goes too"
      }
     ]
    }
