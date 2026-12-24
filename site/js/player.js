@@ -1111,6 +1111,14 @@ export class ReelPlayer {
     fitEnd(this.endLine, this.words, end, this.show.lang);
   }
 
+  /** Takes what comes after the last picture away, ended or not: the last picture is there again (watch.js, as the page says who to ring). */
+  dropAfter() {
+    if (!this.show?.after) return;
+    this.show.after = null;
+    this.root.classList.remove('has-after', 'end-plain');
+    this.paint(performance.now());
+  }
+
   /**
    * Marks the player when what the page offers at the end is taller than the picture, and
    * each of the title, the words and the buttons that it then lies over, so that those are

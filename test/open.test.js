@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { helpAsked, helpFor, helpOf, LINES } from '../service/official.mjs';
-import { HOLIDAYS, nextOpen, shutSays } from '../site/js/open.js';
+import { HOLIDAYS, nextOpen, shutSays, untilSays } from '../site/js/open.js';
 import { HELPLINES } from '../site/js/trouble-lines.js';
 
 const at = (time) => Date.parse(time);
@@ -31,12 +31,20 @@ describe('when a helpline is open', () => {
     assert.match(shutSays(cruse, at('2027-03-26T11:00:00Z')), /^Shut now\. Opens 1pm on Tuesday/, 'and every other bank holiday as before');
   });
 
+  it('says when a line shuts today where that is sooner than its week says, and nothing else', () => {
+    const { debt } = LINES;
+    for (const [time, said] of [['2026-12-24T12:29:00Z', 'open until 12:30pm today'], ['2026-12-24T12:30:00Z', ''], ['2026-12-23T12:00:00Z', ''], ['2027-01-04T10:00:00Z', ''], ['2026-11-18T07:15:00Z', '']]) assert.equal(untilSays(debt, at(time)), said, time);
+    assert.equal(untilSays(HELPLINES.samaritans, at('2026-12-24T12:00:00Z')), '', 'nor of one that never shuts');
+    assert.equal(untilSays(HELPLINES.sands, at('2027-01-06T19:00:00Z')), '', 'nor in the second of a day\'s two spells');
+  });
+
   it('goes by the clock on the wall in summer, and by bank holidays', () => {
     assert.equal(shutSays(LINES.acas, at('2027-07-07T07:00:00Z')), '', '8am in summer');
     assert.equal(shutSays(LINES.acas, at('2027-07-07T06:59:00Z')), 'Shut now. Opens 8am today.');
     assert.equal(shutSays(LINES.acas, at('2027-05-03T10:00:00Z')), 'Shut now. Opens 8am tomorrow.', 'a bank holiday Monday');
     assert.equal(shutSays(LINES.ireland, at('2027-03-17T11:00:00Z')), 'Shut now. Opens 9am tomorrow.', 'and Ireland\'s own');
     assert.equal(shutSays(LINES.acas, at('2027-03-17T11:00:00Z')), '');
+    assert.equal(shutSays(HELPLINES.housingNi, at('2027-03-17T11:00:00Z')), 'Shut now. Opens 9:30am tomorrow.', 'and Northern Ireland\'s');
   });
 
   it('claims no hours for a line that is always open, or whose page does not say', () => {

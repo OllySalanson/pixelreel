@@ -232,7 +232,7 @@ const underWords = (quiet, x, y) => amongWords(quiet, x, y + ROOM, 60) || amongW
  * page's colour, `still` holds it calm, and `met` is how many seconds ago its foot first
  * came into view (null: not yet). `pointer` is where the pointer is, in the scene's pixels;
  * `poked` how many seconds ago Reelie was last pressed, and `pokes` how many times so far; `away` that it is somewhere else on the page.
- * A scene with Reelie in it gives back where: { reelie: [x, y, w, h] }.
+ * `nobody` that the page says who to ring, and nobody is to be on it. A scene with Reelie in it gives back where: { reelie: [x, y, w, h] }.
  */
 /**
  * How far round the words a scene is kept plain, in its own pixels: scenery.js makes each
@@ -255,7 +255,7 @@ const FILM = 11;          // how far in from the top and the foot of the cinema 
 export const SCENES = {
   // the top of the home page: a morning, the page itself the nearest hill; on Dark paper (`day` false) night, with dawn
   // on its way
-  hero(px, w, h, t, { quiet = [], words: said = quiet, paper = PAPER, still = false, met = null, pointer = null, poked = null, pokes = 0, day = false, stands = null, away = false } = {}) {
+  hero(px, w, h, t, { quiet = [], words: said = quiet, paper = PAPER, still = false, met = null, pointer = null, poked = null, pokes = 0, day = false, stands = null, away = false, nobody = false } = {}) {
     // the sky is plain behind the words (and round the player), and glows (or, on a morning, pales) only below the
     // words, low down behind the hills
     const horizon = h - 32, words = Math.max(0, ...said.map(([, y, , qh]) => y + qh));
@@ -290,7 +290,7 @@ export const SCENES = {
     ground(px, front, paper, h);
     const top = front[at + 13] - 27;
     // where it is at the top of the page already, with a letter to eat (letter.js), nobody is here: two of it on one screen was one too many (24 Dec 2026)
-    if (away) return {};
+    if (away || nobody) return {};
     // Reelie watches the pointer, and hops when it is pressed; held still, it does neither
     const hop = still ? 0 : hopHeight(poked ?? -1);
     reelie(px, at, top, t, { still, hop, look: still || !pointer ? null : lookAt(at + 13, top + 12, ...pointer) });
@@ -320,7 +320,7 @@ export const SCENES = {
   },
 
   // the foot of the page: hills, the moon, and Reelie fast asleep
-  footer(px, w, h, t, { quiet = [], still = false, poked = null } = {}) {
+  footer(px, w, h, t, { quiet = [], still = false, poked = null, nobody = false } = {}) {
     px.rect(NIGHT, 0, 0, w, h);
     stars(px, w, h - 30, t, 21, quiet);
     moon(px, w - Math.max(14, Math.round(w * 0.08)), 6, 5);   // small, above the footer's rule (3.25rem down, one of these pixels under the moon), so the line never touches it
@@ -329,6 +329,7 @@ export const SCENES = {
     pines(px, far, '#17294a', 3);
     ground(px, near, '#0d1930', h);
     const at = Math.round(Math.min(w - 44, clearOfCorner(w, 0.07))), top = near[at + 13] - 27;
+    if (nobody) return {};
     // pressed, Reelie wakes for a moment, says goodnight, and goes back to sleep
     const woken = !still && poked !== null && poked < WAKE_S;
     reelie(px, at, top, t, { asleep: !woken, still, quiet });

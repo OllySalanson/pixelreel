@@ -13,9 +13,10 @@ const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf
 
 /** Just enough of a page to draw in: text, and what is in it. */
 const page = () => {
+  const documentElement = { dataset: {} };
   const make = (tagName) => ({
     tagName, dataset: {}, hidden: true, children: [], textContent: '', attributes: {}, listeners: {},
-    ownerDocument: { createElement: make },
+    ownerDocument: { createElement: make, documentElement },
     append(...parts) { this.children.push(...parts); },
     replaceChildren(...parts) { this.children = parts; },
     setAttribute(name, value) { this.attributes[name] = value; },
@@ -102,6 +103,8 @@ describe('who to ring about it (trouble-lines.js)', () => {
     assert.ok(numbers('child', 'GB-ENG').includes('0800 1111'));
     assert.ok(numbers('rape', 'GB-ENG').includes('0800 1111'), 'as "he tuches me" says nothing of how old they are');
     assert.ok(numbers('die', 'GB').includes('116 123'));
+    assert.ok(numbers('food', 'GB-ENG').includes('0808 800 4444') && numbers('street', 'GB-ENG').includes('0808 800 4444'), 'Shelter, for the rent');
+    assert.ok(numbers('food', 'GB-NIR').includes('028 9024 5640') && numbers('food', 'GB-WLS').includes('0800 702 2020'));
     assert.deepEqual(numbers('held', 'GB-SCT'), ['08000 121 700', '116 123']);
     assert.equal(troubleIn('my boss has my passport and wont give me my wages'), 'held');
     assert.ok(troubleIn('my manager needs a copy of my passport for the job') !== 'held');
@@ -119,6 +122,14 @@ describe('who to ring about it (trouble-lines.js)', () => {
     assert.equal(noon[0].who, 'Cruse');
     assert.notEqual(late[0].who, 'Cruse');
     assert.match(late.at(-1).about, /opens|open/i);
+  });
+
+  it('says when a line shuts, on a day it shuts early', () => {
+    const says = (kind, time) => troubleWords(kind, 'GB-ENG', Date.parse(time)).lines.find(({ who }) => ['Sands', 'Cruse', 'Miscarriage UK'].includes(who)).about;
+    assert.equal(says('baby', '2026-12-24T10:30:00Z'), 'If your baby has died. Free, open until midday today.', 'its week says 3pm');
+    assert.equal(says('baby', '2027-01-06T10:30:00Z'), 'If your baby has died. Free, 10am to 3pm on weekdays.');
+    assert.equal(says('died', '2026-12-29T11:00:00Z'), 'About losing somebody. Free, open until 2pm today.');
+    assert.equal(says('died', '2027-01-06T11:00:00Z'), 'About losing somebody. Free, most weekdays.');
   });
 
   it('gives every number with the page it was read on, and never the helpline that has gone', () => {
@@ -154,6 +165,7 @@ describe('who to ring about it (trouble-lines.js)', () => {
     key.listeners.click();
     assert.equal(holder.dataset.kind, 'own-talk');
     assert.ok(all(holder, 'a').some(({ href }) => href === 'tel:116123') && holder.focused, 'and the keyboard is not left on a key that has gone');
+    assert.ok('ring' in holder.ownerDocument.documentElement.dataset, 'and nothing plays beside it');
     sayMaybe(holder, 'GB-ENG', MAYBE_UNDER);
     assert.equal(holder.dataset.kind, 'own-talk', 'and it never takes their place');
   });
@@ -250,12 +262,30 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
     assert.equal(site.trouble, null, 'but not one of the site\'s own questions');
   });
 
+  it('has nothing playful beside who to ring, on either page with a box', () => {
+    // "Not yours. Phew.", a grinning ball and "Feed me Dracula's letter" stood beside Childline's number, for "my uncle keeps coming into my room" (24 Dec 2026)
+    assert.match(read('site/js/notes.js'), /sayUrgent\(urgent, told, currentPlace\(storage\)\);\n {4}urgent\?\.ownerDocument\?\.documentElement\.toggleAttribute\('data-ring', !urgent\.hidden\);/, 'said of the whole page each time the box is looked at, and taken back once it is gone');
+    const letter = read('site/css/letter.css');
+    assert.match(letter, /^:root\[data-ring\] \.hero-in \.munch \{ visibility: hidden; \}$/m, 'the letter goes, and the box beside it stays where it is');
+    assert.match(letter, /@container hero not \(min-width: 72rem\) \{ :root\[data-ring\] \.hero-in \.munch \{ display: none; \} \}/);
+    // beside one of the site's own reels: no face, no bow, nobody who talks, then or later
+    const site = new Moment({ said: 'Why does popcorn pop?', playful: true });
+    assert.ok(site.plays && site.asksWho);
+    site.rung = true;
+    assert.ok(!site.plays && !site.asksWho);
+    site.hear({ playful: true, moment: 'ordinary' });
+    assert.ok(!site.plays, 'whatever is heard of its reel after');
+    const watch = read('site/js/watch.js'), [, rung] = /const rung = \(\) => \{\n([\s\S]*?)\n {2}\};/.exec(watch);
+    for (const goes of ['talks?.hush();', 'player.dropAfter();', "document.querySelector('.which')?.replaceChildren();"]) assert.ok(rung.includes(goes), goes);
+    assert.match(watch, /new MutationObserver\(rung\)\.observe\(document\.documentElement, \{ attributeFilter: \['data-ring'\] \}\);\n {2}rung\(\);/, 'and where the box said so before this page was awake');
+  });
+
   it('ends on who to ring and nothing else but Play again, for whoever made it and whoever is sent it', () => {
     const watch = read('site/js/watch.js'), css = read('site/css/site.css');
     assert.match(watch, /quieten\(moment\.cares\);/);
     assert.match(watch, /sayTrouble\(ring, moment\.trouble, currentPlace\(\), Date\.now\(\), \{ brief: true \}\);/);
     assert.match(css, /\.watch-in\[data-care\] \.reel-end > :not\(\.urgent, \[data-again\]\)[^\n]*\{ display: none; \}/);
-    assert.match(watch, /if \(moment\.cares\) paintQuiet\(px\);/, 'and nobody stands in the picture while it is made');
+    assert.match(watch, /if \(moment\.cares \|\| moment\.rung\) paintQuiet\(px\);/, 'and nobody stands in the picture while it is made');
     const [, quieten] = /function quieten\(on\) \{\n([\s\S]*?)\n {2}\}\n/.exec(watch);
     assert.doesNotMatch(quieten, /maker/, 'whoever is looking');
   });
