@@ -6,7 +6,7 @@ import { HOUR_SAYS, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, TEXT_MAX } f
 import { freshTitles, rememberMine } from '../site/js/mine.js';
 import { SIGN_IN_KEEP_MS } from '../site/js/door.js';
 import { INSTEAD_LINK } from '../site/js/watch.js';
-import { ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, failedSays, KEPT_SAYS, READY_TITLE, FILE_SAYS, grownTo, keepNewest, keptAs, linkCameIn, linkLook, linkName, loneLink, MORE_MS, moreAbout, MOST_LINES, NEWEST_MS, newestMade, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, PAUSED_HREF, pausedLink, READY_LINK, readyHref, readNotes, rememberPassed, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn, dropWanted, keepWanted, takeWanted, WANTED, broughtOn, keepShort } from '../site/js/notes.js';
+import { ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, failedSays, KEPT_SAYS, READY_TITLE, FILE_SAYS, FILES_SAY, grownTo, keepNewest, keptAs, linkCameIn, linkLook, linkName, loneLink, MORE_MS, moreAbout, MOST_LINES, NEWEST_MS, newestMade, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, PAUSED_HREF, pausedLink, READY_LINK, readyHref, readNotes, rememberPassed, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn, dropWanted, keepWanted, takeWanted, WANTED, broughtOn, keepShort } from '../site/js/notes.js';
 import { FORGOTTEN } from '../site/js/unsent.js';
 
 /** A stand-in for the browser's own storage. */
@@ -367,7 +367,8 @@ describe('the box', () => {
     }
     // under its name, each sentence whole, and read before its X
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
-    assert.match(notes, /told\.append\(el\('span', 'whole', FILE_SAYS\[0\]\), ' ', el\('span', 'whole', FILE_SAYS\[1\]\)\);/);
+    assert.match(notes, /const \[reads, keeps\] = clipped\.photos > 1 \? FILES_SAY : FILE_SAYS;\n {4}told\.append\(el\('span', 'whole', reads\), ' ', el\('span', 'whole', keeps\)\);/);
+    assert.deepEqual(FILES_SAY, ['An AI reads them for your reel.', 'Pixel Reel does not keep them.'], 'of several photos');
     assert.match(notes, /item\.append\(clipped\.thumb \?\? paper\.content\.firstElementChild\.cloneNode\(true\), words, told, remove\);/);
     // where the things to try were, which give way to it, so nothing over it moves; the whole width of its box, under its name
     const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');

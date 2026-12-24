@@ -387,6 +387,9 @@ export function noteRequest(id, notes, { first = false, storage = null, data = n
  */
 export const FILE_SAYS = ['An AI reads it to write your reel.', 'Pixel Reel does not keep it.'];
 
+/** The same of several photos, each line short enough to stay one on a phone 390 wide. */
+export const FILES_SAY = ['An AI reads them for your reel.', 'Pixel Reel does not keep them.'];
+
 /** What the box says when a reel it was told nothing about was made all the same, and the way to it. */
 export const FOUND_SAYS = { made: 'Your reel was made after all.', watch: 'Watch it' };
 
@@ -849,7 +852,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     const kind = fileKindOf(clipped.type), what = { pdf: 'PDF', docx: 'Document', picture: photosSay(clipped.photos) }[kind];
     const item = el('li', 'mynotes-note is-file'), words = el('p', null, kind === 'picture' ? what : clipped.name || what);
     const told = el('p', 'mynotes-file-says');
-    told.append(el('span', 'whole', FILE_SAYS[0]), ' ', el('span', 'whole', FILE_SAYS[1]));
+    const [reads, keeps] = clipped.photos > 1 ? FILES_SAY : FILE_SAYS;
+    told.append(el('span', 'whole', reads), ' ', el('span', 'whole', keeps));
     const remove = cross(`Remove ${clipped.photos > 1 ? 'these' : 'this'} ${kind === 'pdf' ? 'PDF' : what.toLowerCase()}`);
     item.append(clipped.thumb ?? paper.content.firstElementChild.cloneNode(true), words, told, remove);   // read in that order: what it is, what happens to it, its X
     remove.addEventListener('click', () => {
