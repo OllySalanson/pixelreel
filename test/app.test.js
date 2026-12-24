@@ -638,6 +638,42 @@ describe('a reel kept on the device', () => {
     assert.equal((await (await ask(`/r/${ID}/play.json`)).json()).state, 'ready', 'unless the service is in trouble');
   });
 
+  it('opens on a line that lets nothing through, and while the service is in trouble, as a page nobody saved does', async () => {
+    // a classroom's wifi, joined, with thirty tablets on it: the lesson saved for it never came, and /plans opened in four seconds (24 Dec 2026)
+    const own = `<!doctype html><html data-code="${'a'.repeat(12)}"><title>Your gas bill</title>`;
+    const { world, timers, ask, visit, hands } = withReel({ [`/r/${ID}`]: { body: own, headers: { 'cache-control': 'no-store' } } });
+    await keepReel(ID, hands);
+    for (const [path, go] of [[`/r/${ID}/play.json`, ask], [`/r/${ID}`, visit]]) {
+      world.slow.add(path);
+      timers.length = 0;
+      const answer = go(path);
+      for (let turn = 0; turn < 60 && !timers.length; turn++) await new Promise((soon) => setImmediate(soon));
+      assert.equal(timers[0]?.ms, 4000, `${path} is waited for only so long`);
+      timers[0].run();
+      assert.match(await (await answer).text(), /Your gas bill/);
+      world.slow.delete(path);
+      world.site[path] = { status: 503, body: 'starting up' };
+      assert.match(await (await go(path)).text(), /Your gas bill/, `${path}, with the service in trouble`);
+    }
+  });
+
+  it('waits once for a line that lets nothing through, not once for the page and again for what it plays', async () => {
+    const { world, timers, ask, visit, hands } = withReel({ [`/r/${ID}`]: { body: `<!doctype html><html data-code="${'a'.repeat(12)}"><title>Your gas bill</title>`, headers: { 'cache-control': 'no-store' } } });
+    await keepReel(ID, hands);
+    const waited = async (go, path) => {
+      timers.length = 0;
+      const answer = go(path);
+      for (let turn = 0; turn < 60 && !timers.length; turn++) await new Promise((soon) => setImmediate(soon));
+      const [{ ms, run }] = timers;
+      run();
+      assert.equal((await answer).status, 200);
+      return ms;
+    };
+    for (const path of [`/r/${ID}`, `/r/${ID}/play.json`]) world.slow.add(path);
+    assert.deepEqual([await waited(visit, `/r/${ID}`), await waited(ask, `/r/${ID}/play.json`)], [4000, 0]);
+    assert.equal(await waited(ask, `/r/${ID}/play.json`), 4000, 'and asked again later, the service has its time');
+  });
+
   it('is forgotten the moment the service says the reel has gone', async () => {
     const { world, ask, hands } = withReel();
     await keepReel(ID, hands);
