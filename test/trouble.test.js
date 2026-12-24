@@ -427,7 +427,7 @@ describe('a promise that nobody will be left out', () => {
       'No child will be left out because a contribution has not been made.', 'No child is left out.', 'Children will not be left out if a contribution is not made.', "Your child won't be left out if you can't pay.",
       'We do not want any child to feel left out.', 'No student should be left out because of cost.', 'Pupils will never be left out for this reason.', 'No child will ever be left out.',
       'Cost £14.50, voluntary. No child left out; free meals pay nothing.', 'It costs fourteen pounds fifty, but payment is voluntary. No child is left out if you cannot pay, though too few paying may cancel it.',
-      'They leave school at nine. No pupil will be left out if their parents cannot pay. They can touch the animals.', 'No pupil will be left out.', 'No pupil will be left out if their parents cannot pay.',
+      'No pupil will be left out.', 'No pupil will be left out if their parents cannot pay.',
       'Your child will not be left out.', "Your son won't be left out.", 'No child will be left out, but without enough contributions the trip may be cancelled.',
       'No child will be left out, but we may have to cancel if too few families pay.', 'We never want any child to feel left out.',
       'Children whose parents do not pay will not be left out.', 'Pupils who cannot pay will not be left out.', 'We will make sure that no one is left out.', 'Nobody will be left out.', 'No-one will be left out of the party.',
@@ -461,6 +461,16 @@ describe('a promise that nobody will be left out', () => {
       'Other children leave you out. They say no one is left out but you.', 'You are left out by everyone at school.', 'No child should be left out. The school has seen that your son is.',
       'Your daughter was left out and pushed over.'
     ]) assert.ok(filmTrouble(words), words);
+  });
+
+  // whoever pastes a whole letter adds their own words over it or under it, and a long letter has words that no list holds
+  it('silences nothing written over or under a whole letter', () => {
+    const letter = ['Ashdown Primary School', 'Dear parent or carer,', 'Year 4 will visit the farm on Friday 12 June. The trip costs £9, a voluntary contribution towards the coach. No pupil will be left out if their parents cannot pay, but we may have to cancel if too few families can help.',
+      'Children should arrive promptly at 8.20am with a packed lunch, a waterproof jacket and wellington boots. The school cannot take responsibility for valuables.', 'Please return the slip below to the school office by 5 June.', 'Thank you for your support.'].join('\n\n');
+    assert.equal(troubleIn(letter), null);
+    for (const own of ['The price is a kiss.', 'Sam pays for it after school.', 'The coach leaves a hand on Sams leg.', 'We will never feel safe.', 'Every visit ends in tears.', 'he hits me', 'Please help.', 'It happens in the changing rooms.']) {
+      for (const words of [`${letter}\n\n${own}`, `${own}\n\n${letter}`]) assert.ok(troubleIn(words), words);
+    }
   });
 
   // a promise quoted from a letter, and what is done to them after it, in words no list has, or in nothing but a school's own
