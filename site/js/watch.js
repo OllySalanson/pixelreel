@@ -17,7 +17,7 @@ import { noteUrgent, sayUrgent, urgentOf } from './urgent.js';
 import { refusalSays } from './given.js';
 import { startWebsite } from './website.js';
 import { startLines } from './line.js';
-import { BOW_LASTS, castOf, paintBow } from './bow.js';
+import { BOW_LASTS, castOf, paintBow, PART_S, secondAsks } from './bow.js';
 import { drawersOf, Easel, paintMaking, thingsOf } from './making.js';
 import { fitCanvas, PRESSED, ReelPlayer } from './player.js';
 import { askedToPlay, askToPlay, CANNOT_PLAY, endOf, LONG_NAME, readable, readyWords, showOf, steadyReady, stepOf, tellUnheard, waitingFor, wholeSentences } from './reels.js';
@@ -152,6 +152,7 @@ export function chime(Context = globalThis.AudioContext ?? globalThis.webkitAudi
   } catch { /* no chime: the page says Ready, and the tab does */ }
 }
 
+const GUEST = globalThis.localStorage?.getItem('guest') ?? '';
 export function startWatching() {
   const holder = document.getElementById('watch');
   if (!holder) return;
@@ -358,6 +359,33 @@ export function startWatching() {
   // they wanted to make; with two to tap 6 and then 7 of them did (23 Dec 2026). They are asked for once it plays, so a link
   // opens as fast as it did, and put in while the end is out of sight, so nothing on it moves under a finger. With none to
   // offer, or none that could be asked for, it ends as it did
+  let turned = false, asks = 0;
+  function putTurn(end, list, free, own) {
+    if (turned) return;
+    turned = true;
+    const cap = root.querySelector('.reel-cap'), keys = root.querySelector('.reel-keys');
+    const turn = Object.assign(document.createElement('div'), { className: 'reel-turn' });
+    const title = Object.assign(document.createElement('p'), { className: 'turn-title', textContent: NEXT_SAYS.title });
+    const again = Object.assign(document.createElement('button'), { className: 'turn-again', type: 'button', textContent: 'Watch again' });
+    again.addEventListener('click', () => player.start());
+    list.hidden = free.hidden = false;
+    root.style.setProperty('--turn', `${GUEST === 'under' ? keys.getBoundingClientRect().bottom - cap.getBoundingClientRect().top : cap.offsetHeight}px`);
+    root.classList.add('has-turn', `turn-${GUEST}`);
+    if (GUEST === 'under') { turn.append(title, again, list, free); keys.after(turn); return; }
+    const mine2 = own.cloneNode(true);
+    mine2.textContent = NEXT_SAYS.own;
+    mine2.addEventListener('click', (e) => { e.preventDefault(); own.click(); });
+    turn.append(title, mine2, free);
+    cap.after(turn);
+    list.classList.add('reel-asks');
+    root.querySelector('.reel-screen').append(list);
+    const at = cast2 && secondAsks(cast2);
+    if (at) list.style.setProperty('--second', at);
+    root.addEventListener('reelend', () => { asks = setTimeout(() => root.classList.add('asking'), calm() ? 0 : (BOW_LASTS + PART_S * 0.6) * 1000); });
+    root.addEventListener('reelplay', () => { clearTimeout(asks); root.classList.remove('asking'); });
+  }
+
+  let cast2 = null;
   function startNext() {
     const end = holder.querySelector('.reel-end'), list = document.getElementById('watch-next'), free = document.getElementById('watch-next-says');
     const own = end?.querySelector('[data-own]');
@@ -379,6 +407,7 @@ export function startWatching() {
         item.append(button);
         return item;
       }));
+      if (GUEST) { putTurn(end, list, free, own); return; }
       end.querySelector('p').textContent = NEXT_SAYS.title;
       own.textContent = NEXT_SAYS.own;
       list.hidden = free.hidden = false;
@@ -619,12 +648,12 @@ export function startWatching() {
     const clips = local(play.clips), show = showOf(id, play.reel, { clips });
     if (waited && !itself && show.reel.intro === INTRO) show.reel.intro = readySaid;   // a reel's own words before Play are its own
     // and at its end, under its last picture, what it taught and what it was made from, where its page knows (endOf)
-    const end = endOf(play, maker), cast = castOf(play.reel), taught = end?.taught ?? '';
+    const end = endOf(play, maker), cast = cast2 = castOf(play.reel), taught = end?.taught ?? '';
     // and in the picture, that again, large, over everybody who was in it, back on for a bow (bow.js); where a reel says nothing of
     // what it taught, as those from before it did, what its page says over its buttons is over them instead
     root.dataset.after = taught ? 'answer' : 'cast';
     // Where its maker has an ending of their own (ending.mjs) that is all there is, on plain dark, as at the end of its video.
-    const theirs = root.querySelector('.reel-end .reel-by'), after = theirs ? undefined : { lasts: BOW_LASTS, room: taught ? 0.28 : 0.34, draw: (t, px, still) => paintBow(px, { t, cast, words: taught, still }) };
+    const theirs = root.querySelector('.reel-end .reel-by'), after = theirs ? undefined : { get lasts() { return BOW_LASTS + (turned && GUEST === 'ask' ? PART_S : 0); }, room: taught ? 0.28 : 0.34, draw: (t, px, still) => paintBow(px, { t, cast, words: taught, still, ask: turned && GUEST === 'ask' }) };
     if (taught && !theirs) end.over = maker ? 'That is your reel.' : 'The end.';
     player.open(Object.assign(show, { about: play.about ?? {}, lang: spoken, coming, waited, end, after }));
     if (coming) player.takeClips(clips, true, play.guesses);
