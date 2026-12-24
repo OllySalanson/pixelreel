@@ -1310,10 +1310,10 @@ html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-l
 .mine-rename { min-width: 0; gap: 0.5rem 1rem; }
 /* the box is as wide as the poster above it, so the whole name shows, with Save and Cancel under it */
 .mine-rename input { flex: 1 1 100%; width: 0; min-width: 0; max-width: 100%; padding: 0.6rem 0.8rem; font: 500 1.25rem/1.4 var(--font); letter-spacing: var(--tracking); color: var(--ink); background: var(--paper); border: var(--u) solid var(--line); border-radius: 0; }
-/* on the way from the examples' wall to a reel (boot.js): what was pressed there, big, under the bar, in the dark it hung in, while the page behind it asks for the reel */
-:root[data-way] { --way: min(100vw, 53.5rem, (100vh - 17rem) * 1.754); overflow: hidden; }
-:root[data-way] body::before { content: ''; position: fixed; inset: 0; z-index: 48; background: #0b1322 var(--way-film) center calc(50% - 1rem) / var(--way) auto no-repeat; image-rendering: pixelated; }
-:root[data-way] body::after { content: var(--way-words); position: fixed; z-index: 49; top: calc(50% - 1rem + var(--way) / 3.508 + 1.25rem); inset-inline: 0; padding-inline: 1.25rem; font: 2.5rem/1 var(--pixel); text-align: center; text-wrap: balance; color: #f8f7dd; }
+/* on the way from the examples' wall to a reel (boot.js): what was pressed there, big, under the bar, in the dark it hung in, while the page behind it asks for the reel. The mark is its own: `data-way` is what kind of phone is held (whichphone.js), and this once lay over the whole of /app by it */
+:root[data-curtain] { --way: min(100vw, 53.5rem, (100vh - 17rem) * 1.754); overflow: hidden; }
+:root[data-curtain] body::before { content: ''; position: fixed; inset: 0; z-index: 48; background: #0b1322 var(--way-film) center calc(50% - 1rem) / var(--way) auto no-repeat; image-rendering: pixelated; }
+:root[data-curtain] body::after { content: var(--way-words); position: fixed; z-index: 49; top: calc(50% - 1rem + var(--way) / 3.508 + 1.25rem); inset-inline: 0; padding-inline: 1.25rem; font: 2.5rem/1 var(--pixel); text-align: center; text-wrap: balance; color: #f8f7dd; }
 /* over the whole page while something is dragged across it: one plain panel to aim for */
 .drop-over { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: var(--gutter); background: rgba(11, 18, 32, 0.9); pointer-events: none; }
 .drop-over-in { display: grid; justify-items: center; gap: 0.5rem; padding: clamp(1.75rem, 5vw, 3rem) clamp(1.75rem, 6vw, 4.5rem); text-align: center; color: var(--ink); background: var(--card);

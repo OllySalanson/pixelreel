@@ -1300,15 +1300,15 @@ describe('the box with the front door on, on a phone\'s signal', () => {
         page.parts['mynotes-make'].click = () => page.press();
         keepWords(globalThis.sessionStorage, WALL_ASKED, [words, 'why-does-popcorn-pop']);
         const root = globalThis.document.documentElement;
-        root.dataset.way = 'wall';   // as boot.js has it
+        root.dataset.curtain = 'wall';   // as boot.js has it
         startMaking();
         assert.equal(page.parts['mynotes-box'].value, words, 'it is in the box at once');
         assert.deepEqual(wordsAt(globalThis.sessionStorage, WALL_ASKED), [], 'and gone from the tab, so the page opened again plays nothing');
         for (let n = 0; ready && !asked.length && n < 300; n++) await new Promise((done) => { setTimeout(done, 10); });
         if (!ready) await new Promise((done) => { setTimeout(done, 40); });
         assert.deepEqual(asked.map((body) => body.notes), ready ? [[words]] : [], ready ? 'played' : 'one that would be made anew waits for a press');
-        for (let n = 0; root.dataset.way && n < 100; n++) await new Promise((done) => { setTimeout(done, 10); });
-        assert.equal(root.dataset.way, undefined, 'and the page is in sight again where the reel does not come');
+        for (let n = 0; root.dataset.curtain && n < 100; n++) await new Promise((done) => { setTimeout(done, 10); });
+        assert.equal(root.dataset.curtain, undefined, 'and the page is in sight again where the reel does not come');
       } finally {
         page.put();
       }
@@ -1332,12 +1332,12 @@ describe('the box with the front door on, on a phone\'s signal', () => {
         const root = globalThis.document.documentElement;
         keepWords(globalThis.sessionStorage, WALL_ASKED, [words, link.dataset.still]);   // as examples.js has it
         click({ target: link, button: 0, ctrlKey: !plain, preventDefault: () => { prevented += 1; } });
-        if (!plain) { assert.deepEqual([prevented, root.dataset.way], [0, undefined], 'opened in a tab of its own, nothing happens here'); continue; }
-        assert.deepEqual([prevented, root.dataset.way, page.parts['mynotes-box'].value, focused], [1, 'wall', words, 0], 'in the dark at once, with its still, and in the box');
+        if (!plain) { assert.deepEqual([prevented, root.dataset.curtain], [0, undefined], 'opened in a tab of its own, nothing happens here'); continue; }
+        assert.deepEqual([prevented, root.dataset.curtain, page.parts['mynotes-box'].value, focused], [1, 'wall', words, 0], 'in the dark at once, with its still, and in the box');
         assert.deepEqual(wordsAt(globalThis.sessionStorage, WALL_ASKED), [], 'and never asked again as the page is opened again');
-        for (let n = 0; root.dataset.way && n < 300; n++) await new Promise((done) => { setTimeout(done, 10); });
+        for (let n = 0; root.dataset.curtain && n < 300; n++) await new Promise((done) => { setTimeout(done, 10); });
         assert.deepEqual(asked.map((body) => body.notes), ready ? [[words]] : [], ready ? 'played' : 'one that would be made anew waits for a press');
-        assert.deepEqual([root.dataset.way, focused], [undefined, 1], 'the box is in sight, far above the wall, with what became of it');
+        assert.deepEqual([root.dataset.curtain, focused], [undefined, 1], 'the box is in sight, far above the wall, with what became of it');
       } finally {
         page.put();
         delete globalThis.innerHeight;

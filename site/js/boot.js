@@ -177,10 +177,10 @@
   try {
     const asked = globalThis.location?.pathname === '/' && JSON.parse(sessionStorage.getItem('pixelreel-asked:wall') || 'null');
     if (asked && Date.now() - asked.at < 15000 && /^[a-z0-9-]+$/.test(asked.words[1] ?? '')) {
-      root.dataset.way = 'wall';
+      root.dataset.curtain = 'wall';
       root.style.setProperty('--way-film', `url("/site/art/film-${asked.words[1]}.png")`);
       root.style.setProperty('--way-words', JSON.stringify(asked.words[0]));
-      setTimeout(() => { delete root.dataset.way; }, 8000);
+      setTimeout(() => { delete root.dataset.curtain; }, 8000);
     }
   } catch {
     // nothing asked

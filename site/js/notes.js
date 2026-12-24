@@ -758,11 +758,11 @@ export function speechHere(scope = globalThis) {
 
 /** Tells the rest of the page how it goes with what is in the box, for Reelie to act out (feed.js). True where he has taken it on himself. */
 /** The dark a question pressed on the examples' wall is shown in, on its way to its reel (boot.js), is over: something here is to be read or done first. */
-const offWay = () => { const root = document.documentElement, was = Boolean(root?.dataset.way); if (was) delete root.dataset.way; return was; };
+const offWay = () => { const root = document.documentElement, was = Boolean(root?.dataset.curtain); if (was) delete root.dataset.curtain; return was; };
 /** The same dark for one pressed on the home page's own part of the wall (cutHtml, examples.mjs), which needs no other page opened first. */
 function onWay(words, still) {
   const root = document.documentElement;
-  root.dataset.way = 'wall';
+  root.dataset.curtain = 'wall';
   root.style?.setProperty('--way-film', `url("/site/art/film-${still}.png")`);
   root.style?.setProperty('--way-words', JSON.stringify(words));
 }
@@ -1944,7 +1944,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   /** One of the site's own questions, pressed on the wall of them (examples.js): in the box, and played as one pressed here is, where it is kept ready. With `back`, on this page's own part of the wall: what brings the box into sight if the reel does not come. */
   async function play(words, back = null) {
     if (busy) return;
-    offWall = !back && Boolean(document.documentElement?.dataset.way);
+    offWall = !back && Boolean(document.documentElement?.dataset.curtain);
     toBox = back;
     if (back) setTimeout(() => { if (toBox === back) backToPage(); }, 8000);
     putAside();

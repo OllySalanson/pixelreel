@@ -1,7 +1,7 @@
 // The front page's own keys, pressed before the scripts that hear them have come (site/js/boot.js, site/js/onepress.js). On a slow phone they are drawn 4 seconds
 // in, and heard nothing until 16: Easier reading, the voice, a photo, a question to try, each press was lost without a word (24 Dec 2026).
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { droppedFile } from '../site/js/notes.js';
@@ -79,14 +79,21 @@ describe('a question pressed on the examples wall', () => {
         const root = document.documentElement, said = {};
         root.style = { setProperty: (name, value) => { said[name] = value; } };
         const { timers } = boots(document, { tab, path });
-        assert.equal(root.dataset.way, shown ? 'wall' : undefined, JSON.stringify([tab, path]));
+        assert.equal(root.dataset.curtain, shown ? 'wall' : undefined, JSON.stringify([tab, path]));
         assert.deepEqual(said['--way-film'], shown ? 'url("/site/art/film-why-cant-you-tickle-yourself.png")' : undefined);
         if (!shown) return;
         assert.equal(said['--way-words'], `"Why can't you tickle yourself?"`);
         timers.find(({ ms }) => ms === 8000).run();
-        assert.equal(root.dataset.way, undefined, 'and the page is there, whatever became of its scripts');
+        assert.equal(root.dataset.curtain, undefined, 'and the page is there, whatever became of its scripts');
       });
     }
+  });
+
+  it('has a mark of its own for that dark, which no other page or script has for anything', () => {
+    // it was `data-way`, which /app has for the kind of phone held (whichphone.js): the whole of that page lay under the dark, for good, and nothing on it could be pressed (24 Dec 2026)
+    const over = [...read('site/css/site.css').matchAll(/:root\[data-([a-z-]+)\] body::(?:before|after) \{[^}]*position: fixed/g)].map(([, name]) => name);
+    assert.deepEqual(over, ['curtain', 'curtain']);
+    for (const folder of ['site/js', 'site/pages', 'service']) for (const file of readdirSync(new URL(`../${folder}`, import.meta.url)).filter((one) => /\.(?:m?js|html)$/.test(one) && one !== 'boot.js' && one !== 'notes.js')) assert.doesNotMatch(read(`${folder}/${file}`), /dataset\.curtain|data-curtain/, `${folder}/${file}`);
   });
 });
 
