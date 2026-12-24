@@ -63,7 +63,7 @@ export function ticketOf(seat) {
     g.setTransform(cell, 0, 0, cell, 0, 0); g.imageSmoothingEnabled = false;
     g.clearRect(0, 0, w, OVER + h);
     g.drawImage(still, 0, 0);
-    if (end) taker(px, x, foot, (now - begun) / 1000, { still: calm(), look, hop: hopHeight((now - hopped) / 1000) });
+    if (end) taker(px, x, foot, (now - begun) / 1000, { still: calm(), look, hop: Math.floor(hopHeight((now - hopped) / 1000) / 2) });   // half a hop: the panel's own heading is over him
   };
   const size = () => {
     const [each, wide] = ['--cell', '--end'].map((name) => parseFloat(getComputedStyle(ticket).getPropertyValue(name))), now = [ticket.offsetWidth, ticket.offsetHeight].map((v) => Math.round(v / each));

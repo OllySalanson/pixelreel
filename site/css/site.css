@@ -2206,7 +2206,7 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .ticket > p { max-width: none; margin: 0; font-size: 1.125rem; line-height: 1.05; }
 .ticket > p:first-of-type { font-weight: 700; }
 .ticket b { font-size: 1.6em; font-weight: 800; letter-spacing: -0.03em; }
-.account-ticket > .ticket { margin-top: calc(var(--cell) * 4); }
+.account-ticket > .ticket { margin-top: calc(var(--cell) * 7); }
 @media (min-width: 64rem) {
   .till-pay .ticket { --cell: 4px; }
   .till-pay .ticket > p { font-size: 1.5rem; }
