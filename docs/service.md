@@ -1353,7 +1353,8 @@ Undo for a line it should not have drawn. All of it is on the device, and nothin
   nothing: a bar over the wrong line would hide a figure the film needs. One line of the sender's own address looks like the reader's, and is told apart by where it stands and by what is beside it.
 - **And the numbers that are theirs** (`OWN` and `ownNumber` there), once it is a letter to somebody: what stands after "Account", "Vehicle" or "Date of birth", or after anything that ends in number,
   no. or reference, on that line, beside it in a table or under it; a long number alone, as on a slip for the bank; and any of them, or their address, said again. An amount, a date, a year, a
-  charity's number and a number to ring are nobody's, and the film needs them. On 80 letters the rule was not made on (24 December 2026) it covered 134 numbers and nothing that was not theirs.
+  charity's number and a number to ring are nobody's, and the film needs them. On 80 letters the rule was not made on (24 December 2026) it covered 134 numbers: all theirs but the
+  bank details three firms are paid at, which nobody can tell from a customer's own, and a neighbour's planning application.
 - **The reader** (`site/js/reader.js`, its numbers in `site/art/reader.bin`, fetched only once a photo is given): a small network for one line of print, made here from made-up lines
   of made-up letters, with no picture of anybody's. `scripts/reader/lines.mjs` draws them, `train.py` learns them, `count.mjs` counts what the pen covers on made-up letters photographed by
   `photo.mjs`. Count it on pages nobody has read before a rule is changed for one of them: seen pages all come right, and tell nothing.

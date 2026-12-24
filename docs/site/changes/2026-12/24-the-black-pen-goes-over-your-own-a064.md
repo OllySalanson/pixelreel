@@ -16,4 +16,5 @@
 - **Who and where**: three letters put in the box on a phone and a laptop, before and now; 64 photographs of 16 hard letters; and 80 letters written by eight others, that the rule was not made on. All made up, all on
   GitHub's machine.
 - **Before**: 3. Of 848 words that say who somebody is, on the 64 photographs, 604 were under the black.
-- **After**: 5. 738 are, and nothing more is covered that should be read. On the other 80 letters 134 numbers went under it, and every one of them was theirs.
+- **After**: 5. 738 are, and nothing more is covered that should be read. On the other 80 letters 134 numbers went under it: all theirs but the bank
+  details three firms are paid at, and a planning application's. Those are on the letter still, and no film has to say them.
