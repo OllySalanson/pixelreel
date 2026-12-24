@@ -30,7 +30,7 @@ export async function watching({ id, answer, seconds = () => 4, state = 'recordi
   };
   /** An <audio> that plays each file for as long as it lasts by the test's clock. */
   class Sound {
-    constructor() { Object.assign(this, { src: '', paused: true, ended: false, at: 0, since: 0, timer: null }); }
+    constructor() { Object.assign(this, { src: '', paused: true, ended: false, at: 0, since: 0, timer: null, telling: null }); }
     get currentTime() { return this.paused ? this.at : this.at + (Date.now() - this.since) / 1000; }
     set currentTime(at) { this.at = at; this.since = Date.now(); }
     play() {
@@ -38,12 +38,15 @@ export async function watching({ id, answer, seconds = () => 4, state = 'recordi
       if (lasts === null) return Promise.reject(Object.assign(new Error('not there'), { name: 'NotSupportedError' }));
       Object.assign(this, { paused: false, ended: false, since: Date.now() });
       clearTimeout(this.timer);
-      this.timer = setTimeout(() => { Object.assign(this, { at: lasts, paused: true, ended: true }); this.onended?.(); }, (lasts - this.at) * 1000);
+      this.timer = setTimeout(() => { clearTimeout(this.telling); Object.assign(this, { at: lasts, paused: true, ended: true }); this.onended?.(); }, (lasts - this.at) * 1000);
+      const tell = () => { this.ontimeupdate?.(); this.telling = setTimeout(tell, 250); };   // where it is, about four times a second, as a browser says
+      clearTimeout(this.telling);
+      this.telling = setTimeout(tell, 250);
       const top = this.at === 0;
       queueMicrotask(() => { this.onplaying?.(); if (top) said.push({ by: this.src, ...up() }); });
       return Promise.resolve();
     }
-    pause() { this.at = this.currentTime; this.paused = true; clearTimeout(this.timer); }
+    pause() { this.at = this.currentTime; this.paused = true; clearTimeout(this.timer); clearTimeout(this.telling); }
   }
   const kept = () => ({ getItem: () => null, setItem() {}, removeItem() {} });
   const given = {

@@ -872,6 +872,11 @@ describe('Firestore, by its web address', () => {
     await kept.create('accounts/abc', { news: '2026-12-18', email: 'jo@example.org', plan: 'free' });
     await kept.create('accounts/def', { email: 'kim@example.org', news: null });
     assert.deepEqual(await kept.having('accounts', 'news', ['email']), [{ id: 'abc', data: { news: '2026-12-18', email: 'jo@example.org' } }], 'as the one in memory does');
+    // or all of each
+    answers.push(Response.json([]));
+    await db.having('accounts', 'news', null);
+    assert.equal('select' in calls.at(-1).body.structuredQuery, false);
+    assert.deepEqual((await kept.having('accounts', 'news', null))[0].data, { news: '2026-12-18', email: 'jo@example.org', plan: 'free' });
   });
 
   it('adds to sums in one write that makes the record if it is not there', async () => {
@@ -1200,7 +1205,7 @@ describe('the website with the front door on', () => {
       await page.press('account-number', 'submit');
       assert.deepEqual(page.asked, ['/account', '/account', '/account/in', '/account'], 'asked as the page opened too, as this device has not been seen signed out, and by the press');
       assert.equal(page.elements.get('account').open, false, 'back where they were, with no account in the way of what they had asked for');
-      assert.deepEqual(page.fired, [{ signedIn: true }], 'and the page is told, once');
+      assert.deepEqual(page.fired, [{ signedIn: true, here: true }], 'and the page is told, once');
       assert.deepEqual(page.keys.map(({ said }) => said), [{}, {}], 'the links they are');
       assert.equal(await page.press('bar-key'), false, 'so the browser goes to it');
       assert.equal(page.elements.get('account').open, false);
@@ -1210,7 +1215,7 @@ describe('the website with the front door on', () => {
   });
 
   it('tells the page it is signed in as it comes back from a company, and not where it was signed in all along', async () => {
-    for (const [seen, hash, fired] of [[null, '', [{ signedIn: true }]], ['in', '', []], ['in', '#in=google', [{ signedIn: true }]]]) {
+    for (const [seen, hash, fired] of [[null, '', [{ signedIn: true, here: false }]], ['in', '', []], ['in', '#in=google', [{ signedIn: true, here: true }]]]) {
       const page = accountPage(signedInAnswer, { seen, hash });
       try {
         startDoor();
@@ -1232,7 +1237,7 @@ describe('the website with the front door on', () => {
         assert.equal(page.shownIn(), 'in', `${company}: at once`);
         await new Promise((done) => { setTimeout(done, 10); });
         assert.deepEqual([page.shownIn(), page.stored.get(ACCOUNT_SEEN), page.asked], ['in', 'in', ['/account']], 'and the service, asked, says the same, for the next page and every other tab');
-        assert.deepEqual([page.fired, page.addresses, page.elements.get('account').open], [[{ signedIn: true }], ['/#make'], false], 'the page goes on with what it was in the middle of, at its own address');
+        assert.deepEqual([page.fired, page.addresses, page.elements.get('account').open], [[{ signedIn: true, here: true }], ['/#make'], false], 'the page goes on with what it was in the middle of, at its own address');
       } finally {
         page.put();
       }
@@ -1512,7 +1517,7 @@ describe('the website with the front door on', () => {
         signedInHere = true;   // by the email's link, in another tab
         await page.press(id, type);
         assert.deepEqual([page.shownIn(), page.elements.get('account').open, page.says.textContent, page.elements.get('account-digits-says').textContent], ['in', false, '', ''], 'signed in, and nothing said to have failed');
-        assert.deepEqual(page.fired, [{ signedIn: true }], 'and the box is told');
+        assert.deepEqual(page.fired, [{ signedIn: true, here: true }], 'and the box is told');
       } finally {
         page.put();
       }
@@ -1543,12 +1548,12 @@ describe('the website with the front door on', () => {
       page.stored.set(ACCOUNT_SEEN, 'in');
       await page.elsewhere(ACCOUNT_SEEN);
       assert.equal(page.elements.get('account').open, false, 'signed in, and out of the way');
-      assert.deepEqual(page.fired, [{ signedIn: true }]);
+      assert.deepEqual(page.fired, [{ signedIn: true, here: false }]);
       signedInHere = false;
       page.stored.set(ACCOUNT_SEEN, 'out');
       await page.elsewhere(ACCOUNT_SEEN);
       assert.equal(page.shownIn(), 'out', 'and signed out');
-      assert.deepEqual(page.fired, [{ signedIn: true }, { signedIn: false }]);
+      assert.deepEqual(page.fired, [{ signedIn: true, here: false }, { signedIn: false, here: false }]);
     } finally {
       page.put();
     }
@@ -1581,7 +1586,7 @@ describe('the website with the front door on', () => {
       assert.equal(reloaded.elements.get('account-digits').value, '123456');
       await reloaded.press('account-number', 'submit');
       assert.deepEqual(reloaded.bodies.find(([path]) => path === '/account/in')[1], { email: 'jo@example.org', number: '123456' });
-      assert.deepEqual([reloaded.fired, reloaded.elements.get('account').open], [[{ signedIn: true }], false], 'signed in');
+      assert.deepEqual([reloaded.fired, reloaded.elements.get('account').open], [[{ signedIn: true, here: true }], false], 'signed in');
       assert.equal(session.size, 0, 'and nothing is kept once signed in');
     } finally {
       reloaded.put();

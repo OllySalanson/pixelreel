@@ -8,7 +8,7 @@ import { Player, sceneNews } from './player.js';
 import { INTRO } from './reel.js';
 import { saidNow, scenesOf, takeScenes } from './late.js';
 import { clockTime, narrationMs, typedLength } from './timing.js';
-import { PULSE_ICONS, PULSE_MS, pulseFor, swipeAsks } from './touch.js';
+import { heldKeys, PULSE_ICONS, PULSE_MS, pulseFor, swipeAsks } from './touch.js';
 import { filled, LANG_CODES, wordsFor } from './words.js';
 import { transitionMs } from './transitions.js';
 
@@ -118,10 +118,12 @@ async function start() {
     // once a recording has been heard in a chat, no other voice reads a line: a frame that lets none play at all still has the device's
     only: () => sounded && Boolean(window.pixelreelClips),
     onMissing: (index, how) => {
-      if (how !== 'asked' && unsaid.has(index) !== (how === 'unsaid')) {
-        if (how === 'unsaid') unsaid.add(index); else unsaid.delete(index);
+      const wordless = how === 'unsaid' || how === 'silent';   // it goes on without its sound: its words are all there is of it
+      if (how !== 'asked' && unsaid.has(index) !== wordless) {
+        if (wordless) unsaid.add(index); else unsaid.delete(index);
         fitCaption();
       }
+      if (how === 'silent' || how === 'heard') return;   // this device has nothing to play it on: nothing is missing
       document.dispatchEvent(new CustomEvent('pixelreel:missing', { detail: { scene: index + 1, how } }));   // the chat's page asks for the reel again (service/app-bridge.js)
     },
     onArrive: () => player.resync(),
@@ -199,6 +201,7 @@ async function start() {
   let fade = null;                          // a transition in progress: { from, kind, start, ms, t, still }
   let scrubbing = null;                     // dragging the progress bar: { resume }
   let asked = false;                        // a key has just asked for the scene that comes: said even while it is read (sceneNews)
+  const held = heldKeys();   // a key held down presses once
   const asking = (move) => { asked = true; try { move(); } finally { asked = false; } };
   let typed = 0, typedText = null;          // typewriter captions: how much of which caption is typed
   let shownCaption = null;
@@ -393,6 +396,7 @@ async function start() {
     if (to === null) return;
     e.preventDefault();
     e.stopPropagation();   // the arrow keys move a whole scene everywhere else
+    if (held(e, true)) return;
     leaveIntro();
     asking(() => player.seek(to));
   });
@@ -442,7 +446,8 @@ async function start() {
   muteBtn.onclick = () => player.toggleMuted();
   document.addEventListener('keydown', (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
-    if (e.target instanceof HTMLButtonElement && (e.key === ' ' || e.key === 'Enter')) return;
+    if (e.target instanceof HTMLButtonElement && (e.key === ' ' || e.key === 'Enter')) { if (e.repeat) e.preventDefault(); return; }   // held, it presses once
+    if (held(e, e.key.startsWith('Arrow'))) { if (e.key === ' ' || e.key.startsWith('Arrow')) e.preventDefault(); return; }
     if (e.key === ' ') { e.preventDefault(); playShown(); }
     else if (e.key === 'ArrowRight') { e.preventDefault(); leaveIntro(); asking(() => player.next()); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); leaveIntro(); asking(() => player.back()); }

@@ -8,7 +8,7 @@
 //   put(doc, data, { version })     replaces it, only if it is still the version read (or with no version, always): true, or false if it changed meanwhile
 //   add(doc, counts)                adds to numbers in it, making it if there is none: two at once never lose one, and each is given what its own came to
 //   remove(doc)
-//   having(collection, field, fields)   every doc of the collection that has `field`: { id, data }, its data only `field` and `fields`
+//   having(collection, field, fields)   every doc of the collection that has `field`: { id, data }, its data only `field` and `fields`, or all of it for null
 // A doc is "collection/id". Values are strings, numbers, true or false, null, lists and objects of those.
 
 const DOC = /^[a-z][a-z-]{0,30}\/[A-Za-z0-9_.-]{1,200}$/;
@@ -114,7 +114,7 @@ export class MemoryDb {
   async having(collection, field, fields = []) {
     this.#check();
     return [...this.docs].filter(([doc, { data }]) => doc.startsWith(`${collection}/`) && (data[field] ?? null) !== null)
-      .map(([doc, { data }]) => ({ id: doc.split('/')[1], data: copy(Object.fromEntries([field, ...fields].filter((name) => name in data).map((name) => [name, data[name]]))) }));
+      .map(([doc, { data }]) => ({ id: doc.split('/')[1], data: copy(fields ? Object.fromEntries([field, ...fields].filter((name) => name in data).map((name) => [name, data[name]])) : data) }));
   }
 }
 
@@ -239,7 +239,7 @@ export class FirestoreDb {
 
   async having(collection, field, fields = []) {
     const named = (fieldPath) => ({ fieldPath });
-    const query = { select: { fields: [field, ...fields].map(named) }, from: [{ collectionId: collection }], where: { unaryFilter: { field: named(field), op: 'IS_NOT_NULL' } }, orderBy: [{ field: named(field) }] };
+    const query = { ...(fields ? { select: { fields: [field, ...fields].map(named) } } : {}), from: [{ collectionId: collection }], where: { unaryFilter: { field: named(field), op: 'IS_NOT_NULL' } }, orderBy: [{ field: named(field) }] };
     const res = await this.#ask(`${this.root}:runQuery`, { method: 'POST', body: { structuredQuery: query } });
     if (!res.ok) throw await failed(res, `look through ${collection}`);
     return (await res.json()).filter((one) => one.document).map(({ document }) => ({ id: document.name.split('/').at(-1), data: fromFields(document.fields) }));

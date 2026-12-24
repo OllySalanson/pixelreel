@@ -7,6 +7,7 @@ import { calm, onComfortChange } from './calm.js';
 import { sentenceAt, sentencesOf } from './follow.js';
 import { pacedClock, rateOf } from './pace.js';
 import { HUSHED, keepSound, keepStarts, loadReel, ROOM, soundKeptOff, STILL, unreached, UNREACHED } from './reels.js';
+import { deviceStorage } from './stored.js';
 import { createKit, H, W } from '../../src/kit.js';
 import { createNarrator } from '../../src/narrator.js';
 import { saidNow, scenesOf, takeScenes } from '../../src/late.js';
@@ -14,7 +15,7 @@ import { titleFoot } from '../../src/pictures.js';
 import { Player, sceneNews } from '../../src/player.js';
 import { INTRO } from '../../src/reel.js';
 import { clockTime, narrationMs } from '../../src/timing.js';
-import { PULSE_ICONS, PULSE_MS, pulseFor, swipeAsks } from '../../src/touch.js';
+import { heldKeys, PULSE_ICONS, PULSE_MS, pulseFor, swipeAsks } from '../../src/touch.js';
 import { transitionMs } from '../../src/transitions.js';
 
 /** Said under the picture while a scene waits for its line, in a reel that plays while Peter records it (as the player in a chat says: src/words.js). */
@@ -23,9 +24,6 @@ const SILENCE = '/site/art/silence.mp3';
 /** What the big Play says, and a screen reader is told, once it is pressed before its reel has come: boot.js says the same for a press before this script has. */
 export const PRESSED = { button: 'Starting', told: 'Starting. It plays as soon as it is here.' };
 const talkers = new Set();                    // everything on the page that can make a sound
-
-/** Where the browser keeps a choice, or nothing where it keeps none (a private window may refuse). */
-const kept = () => { try { return globalThis.localStorage ?? null; } catch { return null; } };
 
 /** Whether a playing scene waits for the internet to come back, to carry on in the same voice (narrator.js). */
 const waitsForInternet = (state, narrator) => Boolean(state.playing && narrator?.lastSource === 'offline');
@@ -247,6 +245,7 @@ export class ReelPlayer {
     this.onEnd = onEnd;
     this.onPast = onPast;
     this.hasPast = hasPast;
+    this.heldDown = heldKeys();   // a key held down presses once
     this.canvas = root.querySelector('canvas');
     this.g = this.canvas.getContext('2d');
     this.px = createKit(this.g);
@@ -296,7 +295,7 @@ export class ReelPlayer {
       this.then.addEventListener('click', () => this.leaveFull());
     }
     talkers.add(this);
-    if (soundKeptOff(kept())) this.showSound(true);   // switched off on an earlier reel: its key says so before the reel has come
+    if (soundKeptOff(deviceStorage())) this.showSound(true);   // switched off on an earlier reel: its key says so before the reel has come
     root.pixelreel = this;     // a small window into the player, for automated checks and the curious
     this.nextKey = find('reel-next');
     this.wire(find('reel-back'), this.nextKey);
@@ -406,7 +405,10 @@ export class ReelPlayer {
       this.root.addEventListener('pointermove', () => this.stir());
       this.root.addEventListener('fullscreenchange', () => this.filled(document.fullscreenElement === this.root));
     }
-    this.root.addEventListener('keydown', (e) => this.keyed(e));
+    this.root.addEventListener('keydown', (e) => {
+      if (e.repeat && e.key === 'Enter' && e.target.closest('button')) e.preventDefault();   // held, it presses the button once
+      else this.keyed(e);
+    });
 
     const toPointer = (e) => {
       const box = this.seek.getBoundingClientRect();
@@ -437,6 +439,7 @@ export class ReelPlayer {
       const to = step ? this.player.positionMs + step : e.key === 'Home' ? 0 : e.key === 'End' ? this.show.line.total : null;
       if (to === null) return;
       e.preventDefault();
+      if (this.heldDown(e, true)) return;
       this.intro = false;
       asking(this, () => this.player.seek(to));
     });
@@ -452,6 +455,7 @@ export class ReelPlayer {
     if (!this.player) { if (asks === 'toggle' && this.keepPress()) e.preventDefault(); return; }
     if (!asks) return;
     if (asks !== 'sound' && asks !== 'full') e.preventDefault();   // Space moves the page no further
+    if (this.heldDown(e, asks === 'next' || asks === 'back')) return;
     if (asks === 'toggle') this.toggleShown();
     else if (asks === 'next') this.onward();
     else if (asks === 'back') this.backward();
@@ -622,7 +626,7 @@ export class ReelPlayer {
       onHalt: (ms) => this.player?.pause(ms)   // the phone stopped the sound (a call, headphones out): paused where the words stopped, and Play carries on from there
     });
     this.player = new Player({ count: reel.scenes.length, narrator: this.narrator, durations, onChange: (state) => this.changed(state), timer, now });
-    this.player.muted = soundKeptOff(kept());   // as it was left, on the reel before or the visit before
+    this.player.muted = soundKeptOff(deviceStorage());   // as it was left, on the reel before or the visit before
     this.intro = true;
     this.played = false;
     this.wasEnded = false;
@@ -674,12 +678,14 @@ export class ReelPlayer {
 
   /**
    * Hears that scene `index` has no recording to play (the narrator's onMissing), and tells the page ('reelmissing'), which asks for the
-   * reel again where it can (watch.js). Where its line goes `unsaid`, every word of it is put under the picture.
+   * reel again where it can (watch.js). Where its line goes `unsaid`, or `silent` as the device has nothing to play it on, every
+   * word of it is put under the picture.
    */
   unheard(index, how) {
-    this.root.dispatchEvent(new CustomEvent('reelmissing', { bubbles: true, detail: { scene: index + 1, how } }));
-    if (how === 'asked' || this.unsaid.has(index) === (how === 'unsaid')) return;
-    if (how === 'unsaid') this.unsaid.add(index); else this.unsaid.delete(index);
+    if (how !== 'silent' && how !== 'heard') this.root.dispatchEvent(new CustomEvent('reelmissing', { bubbles: true, detail: { scene: index + 1, how } }));
+    const wordless = how === 'unsaid' || how === 'silent';
+    if (how === 'asked' || this.unsaid.has(index) === wordless) return;
+    if (wordless) this.unsaid.add(index); else this.unsaid.delete(index);
     this.allWords = null;
     this.changed(this.player.state);
   }
@@ -884,7 +890,7 @@ export class ReelPlayer {
   toggleSound() {
     if (!this.player) return;
     const muted = !this.player.muted;
-    keepSound(kept(), muted);
+    keepSound(deviceStorage(), muted);
     if (muted) document.documentElement.dataset.sound = 'off'; else delete document.documentElement.dataset.sound;
     for (const talker of talkers) talker.hearSound?.(muted);
   }

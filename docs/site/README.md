@@ -294,6 +294,7 @@ connector (ready-made pictures only) and recorded by Peter with `npm run voices`
 | `voice-anna`, `voice-vera`, `voice-stuart`, `voice-charles`, `voice-paul` | Each narrator's hello, one line in their own voice, for "Hear Anna" and the rest ([Who reads](#who-reads)). |
 | `site-privacy`, `site-terms` | "Make a pixel reel about this" on the privacy and terms pages. A plain page gets the button by naming a reel in the comment at its top (`reel: site-privacy`). |
 | `gas-meter`, `pension-letter`, `volcano`, `cup-of-tea`, `offside-rule`, `blue-sky` | The examples. `pension-letter` is also the reel to watch first under the box on the home page (`FIRST_EXAMPLE` in `service/site.mjs`), and plays beside the letter in "Same letter, two ways" on How it works. |
+| `electric-wire`, `time-slows-down` | Hard questions, each with the one picture that answers it. They have a page of their own (`/watch/electric-wire`) and a poster among the examples on the other reels' pages, and none on the home page (`HARD` in `service/site.mjs`). |
 
 Change a reel's words and it needs recording again (`npm run voices <name>`); a test fails
 until it is. Change what a part of the page says, and change its reel to match. A picture's
@@ -8863,3 +8864,14 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | The press page on a laptop and a phone: before, then now. |
 | --- |
 | ![Two pictures each of a laptop and a phone. Before: Pixel Reel, in brief, over two columns of words. Now: a newspaper's front page, The Daily Pixel, with Boring letters turned into cartoons over a large picture, a film beside it, and a gold Save it all in one file.](log/v427-daily-pixel.jpg) |
+
+### Version 428
+
+- **With nothing to play its sound on, a reel goes on without it.** Somebody opened a reel in Firefox on a computer with no speakers, pressed Play, and it
+  stood at its first picture for ever. Firefox says that a recording plays, and an instant later that it cannot, so the reel asked for its first line again
+  and again. Now each line that cannot be heard takes the time it would have taken, with every word of it under the picture, as with the sound turned off.
+  The next line is tried afresh, so speakers put back are heard. So too where they are taken away part of the way through a line, and where a device says
+  that it plays and nothing moves for four seconds.
+- **A key held down does one thing.** F held for three seconds filled the screen with the reel and shrank it again 42 times, and Space stopped it and
+  started it 120 times. A screen that flashes more than three times a second can bring on a fit. The arrows still go on while they are held, at most three
+  scenes a second. So in both players, here and in a chat.

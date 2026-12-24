@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { pagesAt, sitemapXml, sitePage } from '../service/site.mjs';
+import { onCounted } from '../site/js/count.js';
 import { SIGNED_SAYS } from '../site/js/door.js';
 import { startSending } from '../site/js/send.js';
 import { PAID_SAYS, startPlan, startPlans, startThanks, thanksSays, TILL_SAYS } from '../site/js/till.js';
@@ -181,8 +182,11 @@ describe('the page of plans', () => {
 
   it('says all of what is about to be paid before Pay, which goes to Stripe\'s own page', async () => {
     await open({ signedIn: true, plans: [small, big], seller: SELLER }, async ({ $, document, asked, went }) => {
+      const heard = [];
+      onCounted((name, { step }) => heard.push([name, step]));
       startPlans(doorWith(JO));
       await settle();
+      assert.deepEqual(heard, []);
       await choose(document, 'big').press();
       assert.deepEqual([$('plans-pick').hidden, $('till-pay').hidden, $('till-title').textContent, document.activeElement.id], [true, false, 'Big: £4 a month', 'till-title']);
       const facts = $('till-facts').textContent;
@@ -194,6 +198,7 @@ describe('the page of plans', () => {
       await choose(document, 'big').press();
       await $('till-go').press();
       assert.deepEqual([asked.at(-1), went, $('till-go').disabled], [['/account/plan/start', { plan: 'big', amount: 400, currency: 'gbp' }], ['https://stripe.example/pay'], true]);
+      assert.deepEqual(heard, [['shop', 'plan'], ['shop', 'plan'], ['shop', 'stripe']], 'for the owner\'s numbers (came.js)');
     });
   });
 
@@ -317,6 +322,9 @@ describe('the page of plans', () => {
       startPlans(doorWith(JO));
       await settle();
       assert.equal($('plans-says').textContent, PAID_SAYS.no);
+      const heard = [];
+      onCounted((name, { step }) => heard.push([name, step]));
+      assert.deepEqual(heard, [['shop', 'unpaid']]);
     }, { address: '/plans#paid=no' });
   });
 });
