@@ -9,7 +9,7 @@ import { after, describe, it } from 'node:test';
 import { createCanvas } from '@napi-rs/canvas';
 import { drawn, DRAWN, drawnProblems, LETTERS, written } from '../src/drawn.js';
 import { createKit } from '../src/kit.js';
-import { pictureProblems } from '../src/pictures.js';
+import { drawPicture, pictureProblems } from '../src/pictures.js';
 import { reelFromData, REEL_FORMAT } from '../src/format.js';
 import { answerNames, labelsOf, markOf, pictureOf } from '../scripts/answers.mjs';
 import { drawnAnswers } from '../service/answers.mjs';
@@ -38,6 +38,15 @@ describe('a drawn picture', () => {
     assert.deepEqual(pictureProblems(p), []);
     assert.equal(p.moments[3], '', 'one that changes nothing is nothing');
     all.forEach((now, i) => assert.deepEqual(shown(p, i).cells, [...now].map((c) => colours[c]), `moment ${i}`));
+  });
+
+  it('has its reel\'s name in gold with a dark line all round it, as a pale sky is as light as gold', () => {
+    // 24 Dec 2026: 15 of the ready answers had one with a shadow on one side only, over what was nearly its own colour
+    const g = fakeContext();
+    drawPicture(picture({ title: 'HONEY' }), 9, createKit(g), {});
+    const name = g.texts.filter(({ str }) => str === 'HONEY'), last = name.at(-1);
+    assert.equal(last.c, '#ffcc4d', 'the gold goes on last');
+    for (const x of [-1, 0, 1]) for (const y of [-1, 0, 1]) if (x || y) assert.ok(name.some((one) => one.c === '#1a1a1a' && one.x === last.x + x && one.y === last.y + y), `dark ${x} across and ${y} down`);
   });
 
   it('holds its last moment after the line, and for whoever has asked for less motion', () => {

@@ -2534,10 +2534,13 @@ function staged(t, px, stage, drawn) {
   return { still, p, times, things, sky: { moon: !brings(p, 'moon'), sun: !brings(p, 'sun'), drawn }, glide: p.opens && !still ? gliding(t, p.place, things, drawn) : null };
 }
 
+/** How far the dark behind a title's words goes on under them, in picture pixels. */
+export const SHADE_UNDER = 7;
+
 /**
  * Draws stage `p` at time t, with `look(thing, i)` giving a person's colours (personLook in
  * pictures.js) and `drawn` the reel's own drawings by name.
- * One with a `shade` has a title's words over it: that many rows from the top are dark, behind its things, and it has no labels.
+ * One with a `shade` has a title's words over it: that many rows from the top are dark, and it has no labels.
  */
 export function drawStage(t, px, stage, look = () => null, drawn = {}) {
   const now = staged(t, px, stage, drawn), { still, p, things, sky, glide } = now, by = glide?.place ?? 0, shot = shotAt(t, px, stage, look, drawn, still);
@@ -2547,8 +2550,13 @@ export function drawStage(t, px, stage, look = () => null, drawn = {}) {
   if (by) { drawPlace(px, p.place, calm, { ...sky, strip: by < 0 ? [px.W + by, px.W] : [0, by] }); px.shift(by, 0, () => drawPlace(px, p.place, calm, sky)); }
   else if (lift) px.view({ k: 1, x: 0, y: -lift }, () => drawPlace(px, p.place, calm, { ...sky, under: lift }));
   else drawPlace(px, p.place, calm, sky);
+  const act = () => px.view(shot, () => drawActed(t, px, stage, now, look, drawn, stage.lasts ? shot : null));
+  // whoever only reaches the dark is in front of it; where anything stands as high as the words, all of it that high is behind them
+  const behind = stage.shade && [...things.values()].some((th) => th.top < stage.shade - SHADE_UNDER);
+  if (behind) px.clip([[0, 0, px.W, stage.shade]], act);
   if (stage.shade) { px.rect('rgba(11, 18, 32, 0.8)', 0, 0, px.W, stage.shade); px.rect(GOLD, 0, stage.shade, px.W, 1); }
-  px.view(shot, () => drawActed(t, px, stage, now, look, drawn, stage.lasts ? shot : null));
+  if (behind) px.clip([[0, stage.shade + 1, px.W, px.H - stage.shade - 1]], act);
+  else act();
 }
 
 /** How often a scene is looked at to tell how much of the picture it takes, in seconds. */

@@ -377,64 +377,6 @@ const thinned = (rows, level) => rows.map((row, j) => [...row].map((ch, i) => (B
 return { PALETTE, BAYER, thinned };
 })();
 
-__m['busts.js'] = (() => {
-// Real people we have drawn ourselves, by hand, each as something made of them long ago: a marble bust, a head on a coin. Anybody else real is a
-// plain grey figure with their name (grave.js), as nobody is given a face by guesswork. One goes in here only from what was made of them in
-// their own time or soon after, with where it is said beside it, and only after it was looked at big. Nobody living, and never the Prophet Muhammad.
-
-/** Marble: light, middle and shade, and a wreath of gold leaves. */
-const MARBLE = { M: '#f1ede2', N: '#cfc8b8', D: '#a39b8b', E: '#7d7568', G: '#ffcc4d', g: '#c98a12' };
-
-/** By the last word of a name: who they are in full (`is`), so that Augustus Caesar is not Julius, and the drawing. */
-const BUSTS = {
-  // the laurel wreath he was let wear always (Suetonius, Julius 45), thin cheeks and a high brow, hair combed forward: the Tusculum portrait, and his coins of 44 BC
-  caesar: {
-    is: /^(?:julius |gaius julius )?caesar$/i,
-    rows: [
-      '.......kkkkkk.......',
-      '.....kkNMMMNNkk.....',
-      '....kNMMNMMNMNDk....',
-      '...kgMMNMMNMMNDgk...',
-      '..kGGgNMMNMMNDgGGk..',
-      '..kgGGgGgNNgGgGGgk..',
-      '...kgGgGGggGGgGgk...',
-      '...kNMNMNMNMNMNDk...',
-      '...kMMMMMMMMMMNDk...',
-      '..kkMEEEMMMEEENDkk..',
-      '.kMNMMMMMNMMMMNDMDk.',
-      '.kMNMNENMNMNENNDNDk.',
-      '..kkMNNNMNMNNNNDkk..',
-      '...kMMMMMNDMMMNDk...',
-      '...kNMMMNNDDMMNDk...',
-      '...kNNMMMMMMMNDDk...',
-      '....kNMMDEEDMNDk....',
-      '....kNMMMNNMMDDk....',
-      '.....kNMMMMNDDk.....',
-      '......kNNDDDEk......',
-      '......kMMNDDEk......',
-      '....kkkMMNNDEkkk....',
-      '..kkMMMNMMNDENNDkk..',
-      '.kMMMNMMNMMNNDNDDDk.',
-      'kMMNMMNMMNMMNNDNDDDk',
-      'kMNMMNMMNMMNNDNDDDEk',
-      'kkkkkkkkkkkkkkkkkkkk',
-      '....kNMMMNNDDDEk....',
-      '...kNMMMMNNDDDDEk...',
-      '...kkkkkkkkkkkkkk...'
-    ],
-    colours: MARBLE
-  }
-};
-
-/** The drawing of the real person a label names, { rows, colours }, or null where we have drawn none. */
-function bustOf(label) {
-  const name = String(label ?? '').trim(), bust = BUSTS[name.split(/\s+/).at(-1).toLowerCase()];
-  return bust && bust.is.test(name) ? { rows: bust.rows, colours: bust.colours } : null;
-}
-
-return { bustOf };
-})();
-
 __m['icons.js'] = (() => {
 // Everyday icons for the ready-made pictures: 16 x 16 pixel art in palette letters (see
 // PALETTE in palette.js; '.' is see-through). Data only, so a reel.json can name them.
@@ -7513,9 +7455,7 @@ function openingStage(scenes) {
   const stage = said?.type === 'stage' ? said : pictures.find((p) => p?.type === 'stage' && p.place !== 'plain');
   if (!stage) return null;
   const later = new Set(stage.moves.filter((m) => BRINGS.has(m.do)).map((m) => m.who));
-  // a calendar's day is left off where the title, over it, does not name it: "Ends 17 January" stood over a 1
-  const named = [pictures[0]?.text, pictures[0]?.sub].map(dayNamed), dated = (th) => (th.is === 'calendar' && dayNamed(th.label) && !named.includes(dayNamed(th.label)) ? { ...th, label: undefined } : th);
-  const things = stage.things.filter((th) => !th.up && !later.has(th.id)).map(dated), there = (id) => things.some((th) => th.id === id);
+  const things = stage.things.filter((th) => !th.up && !later.has(th.id)), there = (id) => things.some((th) => th.id === id);
   // what the scene puts on something, or joins, is so already: whoever wakes at 3am is in bed from the first, not stood beside it
   const stays = stage.moves.filter((m) => (m.do === 'put' && there(m.on) && (there(m.what) || !stage.things.some((th) => th.id === m.what))) || (m.do === 'join' && there(m.from) && there(m.to)));
   return { ...stage, things, moves: stays.map((m) => ({ ...m, at: -2 })), opens: true, arrives: true };
@@ -7758,40 +7698,8 @@ const DRAWN_MAX = { rows: 26, cols: 30, count: 24, places: 4 };
 /** A name one of a reel's own drawings can have: as the library's are, small letters, numbers and dashes. */
 const DRAWN_NAME = /^[a-z][a-z0-9-]{0,39}$/;
 
-/** The figures on a calendar's leaf, nought to nine: three letters across and five down, a figure's rows one after another. */
-const FIGURES = ['kkkk.kk.kk.kkkk', '.k.kk..k..k.kkk', 'kkk..kkkkk..kkk', 'kkk..k.kk..kkkk', 'k.kk.kkkk..k..k', 'kkkk..kkk..kkkk', 'kkkk..kkkk.kkkk', 'kkk..k..k..k..k', 'kkkk.kkkkk.kkkk', 'kkkk.kkkk..kkkk'];
-const MONTH = '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
-const DAY_OF_MONTH = new RegExp(`(?:^|\\s)(\\d{1,2})(?:st|nd|rd|th)?\\s+${MONTH}\\b|\\b${MONTH}\\s+(\\d{1,2})(?:st|nd|rd|th)?(?![\\w:.])`, 'gi');
-
-/** The one day of the month a label names ("By 10 January", "Jan 5 2027"), or null: "28 days" and "April 2027" name none, "3 to 9 May" more than one, and "10 may come" is no date. */
-function dayNamed(label) {
-  const text = String(label ?? ''), days = [...text.matchAll(DAY_OF_MONTH)].filter(([said]) => !/\b(?:may|march)\b/.test(said)).map((m) => Number(m[1] ?? m[2])), counts = text.split(/\D+/).filter((n) => n.length === 1 || n.length === 2);
-  return days.length === 1 && counts.length === 1 && days[0] >= 1 && days[0] <= 31 ? days[0] : null;
-}
-
-const CALENDARS = new Map();
-/** The library's calendar open at day `day`: its number on the leaf, where every day's calendar had the same small squares. Made once, as it is asked for at every frame. */
-function calendarAt(day) {
-  if (CALENDARS.has(day)) return CALENDARS.get(day);
-  const { rows, colours = null } = THINGS.calendar, figures = [...String(day)].map((d) => FIGURES[d]), wide = figures.length * 4 - 1, left = Math.ceil((rows[0].length - wide) / 2);
-  const open = {
-    colours,
-    rows: rows.map((row, y) => {
-      if (y < 5 || y === rows.length - 1) return row;   // its rings, its red top and its foot
-      const line = y > 5 && y < 11 ? figures.map((f) => f.slice((y - 6) * 3, (y - 5) * 3)).join('.').replaceAll('.', 'w') : '';
-      return `k${line.padStart(left - 1 + line.length, 'w').padEnd(row.length - 2, 'w')}k`;
-    })
-  };
-  CALENDARS.set(day, open);
-  return open;
-}
-
-/** What a thing on a stage is drawn from: the thing's own rows, or the reel's drawing of that name, the library's or an icon's; and a calendar with a date for its label shows that day. */
-const thingDrawing = (th, drawn) => {
-  if (Array.isArray(th.rows)) return { rows: th.rows, colours: th.colours ?? null };
-  const day = th.is === 'calendar' && !th.flip && !Object.hasOwn(drawn ?? {}, 'calendar') ? dayNamed(th.label) : null;
-  return day ? calendarAt(day) : drawingFor(th, drawn);
-};
+/** What a thing on a stage is drawn from: the thing's own rows, or the reel's drawing of that name, the library's or an icon's. */
+const thingDrawing = (th, drawn) => (Array.isArray(th.rows) ? { rows: th.rows, colours: th.colours ?? null } : drawingFor(th, drawn));
 const MOVE_KEYS = ['do', 'cue', 'at', 'who', 'what', 'from', 'to', 'on', 'count', 'with', 'text', 'before', 'after', 'again', 'wears', 'label'];
 
 /**
@@ -8615,7 +8523,7 @@ function narrowed(rows, cols) {
  */
 function turnInto(th, m, k, since, things, drawn) {
   const was = { drawing: th.drawing, is: th.is, w: th.w, h: th.h, look: th.look ?? { ...th } }, someone = isSomeone(th);
-  const next = { ...was.look, rows: undefined, colours: undefined, is: m.what, wears: m.wears, label: m.label, ...(m.grey ? { grey: true } : {}) };
+  const next = { ...was.look, rows: undefined, colours: undefined, is: m.what, wears: m.wears, ...(m.grey ? { grey: true } : {}) };
   const drawing = thingDrawing(next, drawn), rows = narrowed(drawing.rows, roomAt(th, things, was.w) / th.sc);
   const w = Math.max(...rows.map((r) => r.length)) * th.sc, h = rows.length * th.sc, eased = k * k * (3 - 2 * k);
   Object.assign(th, { was: { ...was, k, since: k < 1 ? since : Infinity }, drawing: { rows, colours: drawing.colours ?? null }, is: m.what, rows: undefined, wears: m.wears, look: next, w: was.w + (w - was.w) * eased, h: was.h + (h - was.h) * eased });
@@ -9329,28 +9237,6 @@ function labelSize(px, label, room) {
   return size;
 }
 
-/** Whether a thing is the plain card that stands for what nobody has a picture of (STAND_IN, service/bank.mjs): white, all over, inside its line. */
-const isBlankCard = (th) => th.drawing?.rows?.length === 12 && th.drawing.rows.slice(1, 9).every((row) => row === 'kwwwwwwwwwwwwk');
-
-/** Whether the plain card `th` stands still and whole at `t`, so that its name is written on it (namedCard) and nothing under it. */
-const isNamedCard = (t, th) => isBlankCard(th) && t >= th.from + 0.5 && th.gone === Infinity && th.pose.labelled && th.pose.k === 1 && !th.pose.angle && th.pose.broken === null;
-
-/** The plain card `th` with its name written on it, as wide as that needs in `room`: blank, with its name under it, it looked like a picture that had failed to load. */
-function namedCard(px, th, room) {
-  const name = th.label ?? String(th.is).replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase()), most = Math.max(th.w, room) - 14;
-  let size = 14, lines;
-  do { lines = px.wrap(name, most, size); } while ((lines.length > 2 || lines.some((line) => px.textW(line, size) > most)) && (size -= 2) > 10);
-  if (size < 12) { size = 10; lines = px.wrap(name, most, size); }
-  const w = Math.max(th.w, ...lines.map((line) => px.textW(line, size) + 14)), h = Math.max(th.h, lines.length * size + 12);
-  const x = Math.round(px.clamp(th.x + th.pose.dx, LABEL_MARGIN + w / 2, px.W - LABEL_MARGIN - w / 2)), y = th.top + th.h - h + th.pose.dy;
-  // in the size of pixel it is drawn in, as everything beside it is
-  const left = Math.round(x - w / 2), sc = th.sc;
-  px.rect(INK, left + sc, y, w - 2 * sc, h);
-  px.rect(INK, left, y + sc, w, h - 2 * sc);
-  px.rect(LIGHT, left + sc, y + sc, w - 2 * sc, h - 2 * sc);
-  lines.forEach((line, i) => px.text(line, x, y + Math.round((h - lines.length * size) / 2) + i * size + 1, size, INK, 'center'));
-}
-
 function drawThing(t, px, th, look, index) {
   if (t < th.from) return;
   const fade = th.gone === Infinity ? 0 : px.clamp((t - th.gone) / 0.6, 0, 1), pz = th.pose;
@@ -9361,7 +9247,6 @@ function drawThing(t, px, th, look, index) {
   // a shadow, so it stands on the ground: as wide as it is drawn, and none while it is up off it
   const shadow = Math.round((th.w - 8) * Math.min(1, pz.k));
   if (!th.up && drop === 0 && pz.dy > -6 && !pz.middle && !pz.laid && shadow > 0 && pz.broken === null && fade < 0.5) px.rect('rgba(0,0,0,0.25)', Math.round(th.x - shadow / 2) + pz.dx, th.feet - 1, shadow, 2);
-  if (isNamedCard(t, th)) return;   // drawn with its name on it, with the labels
   if (th.is === 'reelie') {
     const r = Math.round(th.w / 2) - 1, at = Math.round(th.x) + pz.dx, feet = th.feet + drop + bob + pz.dy;
     if (pz.k === 1 && !fade) reelie(px, at, feet, r, t, true);
@@ -9960,10 +9845,13 @@ function staged(t, px, stage, drawn) {
   return { still, p, times, things, sky: { moon: !brings(p, 'moon'), sun: !brings(p, 'sun'), drawn }, glide: p.opens && !still ? gliding(t, p.place, things, drawn) : null };
 }
 
+/** How far the dark behind a title's words goes on under them, in picture pixels. */
+const SHADE_UNDER = 7;
+
 /**
  * Draws stage `p` at time t, with `look(thing, i)` giving a person's colours (personLook in
  * pictures.js) and `drawn` the reel's own drawings by name.
- * One with a `shade` has a title's words over it: that many rows from the top are dark, behind its things, and it has no labels.
+ * One with a `shade` has a title's words over it: that many rows from the top are dark, and it has no labels.
  */
 function drawStage(t, px, stage, look = () => null, drawn = {}) {
   const now = staged(t, px, stage, drawn), { still, p, things, sky, glide } = now, by = glide?.place ?? 0, shot = shotAt(t, px, stage, look, drawn, still);
@@ -9973,8 +9861,13 @@ function drawStage(t, px, stage, look = () => null, drawn = {}) {
   if (by) { drawPlace(px, p.place, calm, { ...sky, strip: by < 0 ? [px.W + by, px.W] : [0, by] }); px.shift(by, 0, () => drawPlace(px, p.place, calm, sky)); }
   else if (lift) px.view({ k: 1, x: 0, y: -lift }, () => drawPlace(px, p.place, calm, { ...sky, under: lift }));
   else drawPlace(px, p.place, calm, sky);
+  const act = () => px.view(shot, () => drawActed(t, px, stage, now, look, drawn, stage.lasts ? shot : null));
+  // whoever only reaches the dark is in front of it; where anything stands as high as the words, all of it that high is behind them
+  const behind = stage.shade && [...things.values()].some((th) => th.top < stage.shade - SHADE_UNDER);
+  if (behind) px.clip([[0, 0, px.W, stage.shade]], act);
   if (stage.shade) { px.rect('rgba(11, 18, 32, 0.8)', 0, 0, px.W, stage.shade); px.rect(GOLD, 0, stage.shade, px.W, 1); }
-  px.view(shot, () => drawActed(t, px, stage, now, look, drawn, stage.lasts ? shot : null));
+  if (behind) px.clip([[0, stage.shade + 1, px.W, px.H - stage.shade - 1]], act);
+  else act();
 }
 
 /** How often a scene is looked at to tell how much of the picture it takes, in seconds. */
@@ -10057,13 +9950,11 @@ function drawActed(t, px, stage, { still, p, times, things, sky, glide }, look, 
   drawDeeds(t, px, p, times, things, false, { look, drawn, still });
 
   // the labels, each as big as fits between its neighbours and inside the picture
-  const shown = [...things.values()].filter((th) => (stage.shade ? false : th.label) && t >= th.from + 0.5 && th.gone === Infinity && th.pose.labelled || isNamedCard(t, th));
+  const shown = stage.shade ? [] : [...things.values()].filter((th) => th.label && t >= th.from + 0.5 && th.gone === Infinity && th.pose.labelled);
   for (const th of shown) {
     const near = shown.filter((o) => o !== th && (o.base ?? o.feet) === (th.base ?? th.feet)).map((o) => Math.abs(o.x - th.x));
     const edges = [2 * (th.x - LABEL_MARGIN), 2 * (px.W - th.x - LABEL_MARGIN)];
-    const room = Math.min(SPOT_WIDTH * 2 - 6, ...near.map((d) => d - 6), ...edges);
-    if (isNamedCard(t, th)) { if (glide) px.shift(glide.things, 0, () => namedCard(px, th, room)); else namedCard(px, th, room); continue; }
-    const size = labelSize(px, th.label, room);
+    const room = Math.min(SPOT_WIDTH * 2 - 6, ...near.map((d) => d - 6), ...edges), size = labelSize(px, th.label, room);
     // one too long even at the smallest size goes onto more lines, and a line that still does
     // not fit at either end moves in from the edge
     // the pixel font's letters stand a little shorter than its size, so lines a size apart do not touch
@@ -10125,11 +10016,11 @@ function drawActed(t, px, stage, { still, p, times, things, sky, glide }, look, 
   });
 }
 
-return { GROUND, AIR, PLACES, PLACE_SIZE, isPlaceDrawing, isPlaceName, SKY, openingStage, SPOTS, SIZES, CAST, MOVES, BRINGS, TAKES, takenBy, leftBy, WEATHER, weatherOf, LIQUIDS, liquidOf, STAINS, stainOf, LINES, lineOf, MARKS, STAGE_MAX, isThingName, nearestThing, drawingOf, thingWidth, crowded, OWN_MAX, DRAWN_MAX, dayNamed, stageProblems, drawingsProblems, moveTimes, stillSo, arrivals, carriedOn, GOES, isSomeone, stainLost, stainOn, countSays, drawStage, shotOf };
+return { GROUND, AIR, PLACES, PLACE_SIZE, isPlaceDrawing, isPlaceName, SKY, openingStage, SPOTS, SIZES, CAST, MOVES, BRINGS, TAKES, takenBy, leftBy, WEATHER, weatherOf, LIQUIDS, liquidOf, STAINS, stainOf, LINES, lineOf, MARKS, STAGE_MAX, isThingName, nearestThing, drawingOf, thingWidth, crowded, OWN_MAX, DRAWN_MAX, stageProblems, drawingsProblems, moveTimes, stillSo, arrivals, carriedOn, GOES, isSomeone, stainLost, stainOn, countSays, SHADE_UNDER, drawStage, shotOf };
 })();
 
 __m['grave.js'] = (() => {
-// Real people and grave subjects, by what the reel's writer says of them (`real` and `tone`, format.js) and by plain rules beneath it, in every reel however it was made. A person nobody has described gets a look chosen
+// Real people and grave subjects, by plain rules, in every reel however it was made. A person nobody has described gets a look chosen
 // from their label, and a list ticks its lines off: right for a shopkeeper and for things to do, never for a real person or for the
 // dead (24 Dec 2026). So a real person is a plain grey figure with their name, and what tells of people's deaths is told with still
 // pictures on one dark backdrop, which only fade in. The words said are never touched.
@@ -10137,18 +10028,6 @@ const { ICONS } = __m['icons.js'];
 const { PEOPLE } = __m['library.js'];
 const { PALETTE } = __m['palette.js'];
 const { drawingOf } = __m['stage.js'];
-
-/** How a reel is to be told, as its writer says: as any reel is, calmly (calmPicture) or with the quiet pictures alone (quietPicture). */
-const TONES = ['plain', 'calm', 'grave'];
-/** The most names a reel may give of the real people in it, and the most letters in one. */
-const REAL_MAX = { count: 20, letters: 60 };
-
-/** Reel `raw` with a `tone` or a `real` that is not one left out: a slip of its writer's in either is no reason to write a reel again. */
-function tidySaid(raw) {
-  if (raw === null || typeof raw !== 'object' || (raw.tone === undefined && raw.real === undefined)) return raw;
-  const { tone, real, ...rest } = raw, names = (Array.isArray(real) ? real : []).filter((name) => typeof name === 'string' && name.trim() && name.length <= REAL_MAX.letters).slice(0, REAL_MAX.count);
-  return { ...rest, ...(tone !== 'plain' && TONES.includes(tone) ? { tone } : {}), ...(Array.isArray(real) ? { real: names } : {}) };
-}
 
 /** What a real person is drawn in: one plain grey, head to foot. */
 const FIGURE = '#8f96a3';
@@ -10229,18 +10108,14 @@ function namesOf(raw) {
   const texts = [raw?.title, ...(raw?.scenes ?? []).flatMap((scene) => [scene?.say, scene?.caption])].map((text) => String(text ?? '')), whole = texts.join('. ');
   const full = new Set(texts.flatMap(pairs)), old = yearsIn(whole).some((year) => year < 2000), past = !FAMILY.test(whole) && (old || LONG_AGO.test(whole) || BEFORE_CHRIST.test(whole) || REGNAL.test(whole));
   const theirs = !old && LETTER.test(whole);
-  // whoever wrote the reel says who in it the world knows, by the words that are their own: "King", never "Dr"
-  const real = Array.isArray(raw?.real) ? new Set(raw.real.flatMap((name) => words(name).map(plain)).filter((word) => !BESIDE.has(word) && !TITLES.has(word) || raw.real.some((name) => plain(name) === word))) : null;
   return (label) => {
     const text = String(label ?? '').trim();
-    if (!text) return false;
-    if (real && words(text).some((word) => /^\p{Lu}./u.test(word) && real.has(plain(word)))) return true;
-    if (theirs || OURS.has(text.toLowerCase()) || THEIRS.test(text)) return false;
+    if (!text || theirs || OURS.has(text.toLowerCase()) || THEIRS.test(text)) return false;
     const [first, ...rest] = words(text);
     // "Chilly crew" and "School office" only begin with a capital, as any label does
     if (rest.length && rest.every((word) => /^\p{Ll}/u.test(word)) && ANYBODY.has(plain(rest.at(-1))) && !said.has(plain(first))) return false;
     const all = words(text), names = all.filter((word) => /^\p{Lu}./u.test(word) && !known(plain(word)));
-    return names.length > 0 && (past || names.some((word) => FAMOUS.has(plain(word)) || (!real && full.has(plain(word)))) || (!real && pairs(text).length > 0));
+    return names.length > 0 && (past || names.some((word) => FAMOUS.has(plain(word)) || full.has(plain(word))) || pairs(text).length > 0);
   };
 }
 
@@ -10255,7 +10130,6 @@ function greyItem(item, named) {
 const ALWAYS = /\b(?:genocid|holocaust|shoah|pogrom|ethnic cleansing|(?:concentration|death|extermination) camp|gas chamber|mass (?:murder|grave|shooting|killing)|lynch(?:ed|ing)|child abuse|sexual abuse|stillb(?:orn|irth)|miscarr|génocid|völkermord|genocidio|genocídio|olocausto)/i;
 /** What is grave however long ago it was. */
 const ATROCITY = /\b(?:enslav\w*|slavery|slaves?|esclav\w*|sklaver\w*|massacres?|massacred|atrocit\w*|war crimes?|war dead|terrorists?|terrorism|terror attacks?|famines?|starvation|starved|ku klux klan|auschwitz|hiroshima|nagasaki|aberfan|hillsborough|grenfell|chernobyl|9\/11|september 11|raped?|rapists?|bereave\w*|grie(?:f|ving))\b/i;
-const KIN_WORDS = '(?:mum|mom|dad|mother|father|gran\\w*|great-gran\\w*|nan|nana|baby|son|daughter|husband|wife|brother|sister|twin|uncle|aunt\\w*)';
 /** Somebody's own death, or somebody put to death. */
 const DEATH = new RegExp([
   "\\b(?:murder\\w*|assassinat\\w*|behead\\w*|guillotin\\w*|hanged|tortur\\w*|funerals?|death toll|suicid\\w*|suizid\\w*|selbstmord\\w*)\\b",
@@ -10264,26 +10138,16 @@ const DEATH = new RegExp([
   '\\b(?:he|she)\\b[^.!?]{0,80}\\bdied (?:in|on|at|aged|from|of)\\b',
   '\\bshot (?:him|her) dead\\b|\\b(?:stabbed|beaten|crushed|burned|burnt|trampled|frozen|froze) to death\\b|\\b(?:teenager|boy|girl|man|woman|child|baby|student|toddler)\\b[^.!?]{0,30}\\b(?:killed|stabbed|murdered|shot dead)\\b',
   '\\b(?:his|her|their) (?:own )?(?:death|execution|murder|killing)\\b',
-  '\\b(?:on board|aboard|astronauts?|the crew)\\b[^.!?]{0,30}\\b(?:died|were killed|perished|drowned|lost their lives)\\b|\\b(?:lost (?:his|her|their) (?:life|lives)|passed away|slipped away (?:peacefully|quietly|just|in)|born still|(?:he|she) never recovered|(?:he|she|they|people) did(?: not|n.t) survive|heart stopped (?:suddenly|beating)|did(?: not|n.t) live to see|never seen alive|bod(?:y was|ies were) found)\\b',
-  '\\b(?:he|she)\\b[^.!?]{0,20}\\b(?:never|did(?: not|n.t)) (?:come|came|get|got) home(?: again| that (?:day|night))?(?=[.!?,;]|$)',
-  '\\b(?:my|your|our|his|her|their) (?:(?:old|poor|dear|family|pet) )?(?:pet|dog|puppy|cat|kitten|rabbit|hamster|guinea pig|pony|horse|goldfish|budgie|parrot)\\b[^.!?]{0,20}\\b(?:died|dying|passed away|put to sleep(?! (?:for|by|with|before)\\b))',
-  `\\b(?:lost|losing) (?:(?:my|your|our|his|her|their|a) )?${KIN_WORDS}\\b(?!['\u2019-])|\\bdid (?:my|your|our|his|her|their) ${KIN_WORDS} die\\b|\\b${KIN_WORDS} (?:is|was) dying\\b`,
-  '\\b(?:he|she|son|daughter|classmate|colleague|loved one|great-gran\\w*|wife|husband|mother|father|mum|dad|king|queen|baby|brother|sister|friend|gran|granny|grandma|grandmother|grandad|grandpa|grandfather|nan|nana|aunt|auntie|uncle|cousin|partner|twin|neighbour|teacher)\\s+(?:(?:later|soon|then|finally|sadly|also|both|had|has|was|were|been|and|\\w+ly)\\s+){0,3}(?:died|dead|dying|drowned|perished)\\b'
+  '\\b(?:he|she|son|daughter|wife|husband|mother|father|mum|dad|king|queen|baby|brother|sister|friend)\\s+(?:(?:later|soon|then|finally|sadly|also|both|had|has|was|were|been|and|\\w+ly)\\s+){0,3}(?:died|dead|dying|drowned|perished)\\b'
 ].join('|'), 'i');
 /** A name before a death: "Mary Seacole died", never "The battery died" or "Phones died". */
-const NAMED_DEATH = /(?:^|[^.!?\s]\s+)(?!(?:Mine|Yours|Ours|Theirs|It|This|That|One|Everything|Nothing)\s)\p{Lu}\p{L}+\s+(?:\p{Ll}+ly\s+)?(?:died|was (?:killed|shot|hanged|executed|murdered))\b|\b(?:shot|murdered|stabbed|assassinated) (?:President |King |Queen |Prince |Dr )?\p{Lu}\p{L}+|\bdid (?:the )?\p{Lu}[\p{L}'\u2019-]+ (?:\p{Lu}[\p{L}.]* )*die\b/u;
-const NUMBERS = '(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|[a-z]+teen|(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:-[a-z]+)?|hundreds?|thousands?)';
-/** A reel named for something that happened: one line that tells how many died is what it is about. */
-const EVENT = /^what happened\b(?! in (?:the )?\d)|\bday the music died\b|\b(?:disasters?|fires?|floods?|earthquakes?|tragedy|crash|explosion|bombing|attacks?|shooting|sinking|collapse|crush)\b/i;
+const NAMED_DEATH = /(?:^|[^.!?\s]\s+)\p{Lu}\p{L}+\s+(?:\p{Ll}+ly\s+)?(?:died|was (?:killed|shot|hanged|executed|murdered))\b|\b(?:shot|murdered|stabbed|assassinated) (?:President |King |Queen |Prince |Dr )?\p{Lu}\p{L}+/u;
 /** Many people's deaths, as a number of them or as something that kills. */
 const DEATHS = new RegExp([
   '\\b(?:black death|bubonic plague|great plague|titanic|lusitania|pompeii)\\b',
   "\\b(?:people|men|women|children|child|babies|soldiers|sailors|troops|passengers|crew|civilians|prisoners|patients|victims|workers|miners|villagers|pupils|lives|thousands|millions?|hundreds|dozens|\\d{2,}|\\d[\\d,]*,\\d{3})\\b[^.!?]{0,60}\\b(?:died|die|killed|drowned|perished|dead|deaths?|lost their lives)\\b",
   '\\b(?:killed|killing|claimed|deaths? of|cost)\\b[^.!?]{0,40}\\b(?:people|men|women|children|soldiers|civilians|passengers|lives|thousands|millions?|hundreds)\\b',
-  `\\b(?:people|men|women|children|fans|workers|crew|passengers|pupils|families|them|\\d{2,}|${NUMBERS})\\b[^.!?]{0,50}\\b(?:(?:never|not|didn't|n't) (?:make it|made it|come|came|get|got|go|went|returned?|reach(?:ed)?)\\b[^.!?]{0,20}(?:home|back|out|shore|returned?|again)|never (?:returned|came home))\\b|\\b(?:\\d{2,}|${NUMBERS}) (?:people |children )?were crushed(?=[.!?,;]|$| to death)`,
-  `\\b(?:lives were lost|(?:${NUMBERS}|all|both|everyone|everybody)\\b[^.!?]{0,30}\\bwere (?:all |both )?(?:lost|killed))\\b|\\b(?:${NUMBERS}) (?:[a-z]+ ){0,3}(?:died|perished)\\b`,
-  '\\bwere (?:\\w+ly |all |both )?(?:executed|killed|shot|stabbed|drowned|burned alive|buried alive)\\b',
-  '\\bshot dead (?:\\w+[ -]){0,2}(?:\\d+|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\\w+teen|\\w+ty(?:-\\w+)?|dozens|hundreds|of them)\\b',
+  '\\bwere (?:\\w+ly )?(?:executed|killed|shot|stabbed|drowned|burned alive|buried alive)\\b',
   '\\b(?:most|many|more|some|few|half|all) (?:of (?:them|us|those) |people [^.!?]{0,20})?died\\b'
 ].join('|'), 'i');
 /** What asks for calm pictures without anybody's death being told. */
@@ -10295,7 +10159,7 @@ const ANCIENT = /\b(?:ancient|romans?|rome|egypt\w*|pharaohs?|pyramids?|greeks?|
 /** The first year still in somebody's memory, or their mother's. */
 const REMEMBERED = 1930;
 /** The same words said of nothing grave, taken out before anything is looked for. */
-const HARMLESS = /\b(?:suicide (?:squeezes?|runs?|sprints?|doors?|pass(?:es)?|burns?)|(?:like|blue|bloody) murder|murder on |(?:away with|pretend) murder\w*|murder(?:ed|ing|s)? (?:a |an |the |that |this |my |your |our |his |her |their )?(?:songs?|chorus|tune|solo|notes?|classic|accent|dance|drink|pint|curry|sandwich|language|in minutes)|(?:after|since|until|before) (?:his|her|their) death|(?:after|since|until|before|when|once) (?:he|she|they) (?:had )?died|murder of crows|killer whales?|slave to|bath bombs?|slave names?|starved of (?:oxygen|light|sleep|water|air|cash|money|attention)|dead (?:sea|end|ends|skin|batter(?:y|ies)|heat|weight|leaves|leaf|cells?|wood|stars?|pixels?|links?)|death (?:valley|star|cap)|execut\w+ (?:an? |the |your )?(?:code|programs?|commands?|scripts?|files?|orders?|plan)|(?:fish|plants?|flowers?|roses?|trees?|seedlings|crops|grass|lawn|bees|wasps|ants|insects|flies|moths|butterflies|slugs|corals?|mammoths|dinosaurs) (?:(?:have|had|has|all|just|then|also|soon|\w+ly) ){0,2}(?:died|dies?|dead|dying|perished)|died (?:on stage|on (?:his|her|their|its|my|your) (?:feet|arse)|laughing|of (?:laughter|laughing|embarrassment|boredom|shame|curiosity)|down|out|away)|(?:kill|kills|killed|killing) (?:the |off |any |most |all )?(?:germs?|bacteria|bugs?|weeds?|mould|yeast|viruses|time|pain)|drown(?:ed|ing) (?:out|in))\b/gi;
+const HARMLESS = /\b(?:(?:after|since|until|before) (?:his|her|their) death|(?:after|since|until|before|when|once) (?:he|she|they) (?:had )?died|murder of crows|killer whales?|slave to|bath bombs?|slave names?|starved of (?:oxygen|light|sleep|water|air|cash|money|attention)|dead (?:sea|end|ends|skin|batter(?:y|ies)|heat|weight|leaves|leaf|cells?|wood|stars?|pixels?|links?)|death (?:valley|star|cap)|execut\w+ (?:an? |the |your )?(?:code|programs?|commands?|scripts?|files?|orders?|plan)|(?:kill|kills|killed|killing) (?:the |off |any |most |all )?(?:germs?|bacteria|bugs?|weeds?|mould|yeast|viruses|time|pain)|drown(?:ed|ing) (?:out|in))\b/gi;
 
 /** The Prophet Muhammad, in any spelling, and what tells him from anybody else of that name (a boxer, a friend). */
 const PROPHET = 'm[ou]hamm?[ae]d', FAITH = "prophet|islam\\w*|muslims?|allah|q[ou]r['\u2019]?an|koran|mecca|makkah|medina";
@@ -10307,13 +10171,6 @@ function drawsNobody(raw) {
 }
 
 const told = (text) => text.replace(HARMLESS, ' ');
-/** A murder in a reel about crows, and what was shot in one about photographs and films, with nobody hurt in it: neither is anything grave. */
-const CROWS = /\bcrows?\b/i, GAME = /\b(?:murder myster\w*|wink murder|whodunn?its?|cluedo|board games?|video games?|card games?|playground games?)\b/i, CAMERA = /\b(?:photo\w*|cameras?|film(?:s|ed|ing|makers?)?|lens(?:es)?|portraits?|movies?|cinema\w*|black and white|sunrise|sunset|close-ups?)\b/i, HURT = /\b(?:kill\w*|dead|died|dies|death|murder\w*|assassin\w*|wound\w*|guns?|gunman|bullets?|rifles?|police|soldiers?)\b/i;
-function unharmed(all) {
-  if (CROWS.test(all)) return (text) => text.replace(/\bmurders?\b/gi, ' ');
-  if (GAME.test(all)) return (text) => text.replace(/\b(?:murder\w*|victims?|die|died|dead|killers?|killed)\b/gi, ' ');
-  return CAMERA.test(all) && !HURT.test(all) ? (text) => text.replace(/\bshot\b/gi, ' ') : (text) => text;
-}
 
 /** Whether reel `raw` is the story of real people, not of slavery itself: some are on the stage in three scenes or more, one of them named as it opens. */
 function isLife(raw) {
@@ -10328,12 +10185,11 @@ function isLife(raw) {
  * Henry VIII, the Black Death and Nelson Mandela are the school questions they are. Both hold for the whole reel where its name, its first scene or two scenes tell of it.
  */
 function moods(raw) {
-  const heard = [String(raw?.title ?? ''), ...(raw?.scenes ?? []).map(wordsOf)].map(told), [name, ...scenes] = heard.map(unharmed(heard.join('. '))), all = [name, ...scenes].join('. ');
-  if (drawsNobody(raw)) return (raw?.scenes ?? []).map((scene) => (nobodyIn(scene?.picture) ? 'calm' : 'grave'));   // its own places and things, with nobody there, or else its words alone
-  if (ALWAYS.test(all)) return scenes.map(() => 'grave');
+  const scenes = (raw?.scenes ?? []).map((scene) => told(wordsOf(scene))), name = told(String(raw?.title ?? '')), all = [name, ...scenes].join('. ');
+  if (drawsNobody(raw) || ALWAYS.test(all)) return scenes.map(() => 'grave');
   const years = yearsIn(all), war = WARS.test(all), history = HISTORY.test(all),
     part = isLife(raw) || (ANCIENT.test(all) && !TRADE.test(all));   // slavery, where it is part of somebody's story, or of the ancient world's
-  const longAgo = years.length ? years.filter((year) => year < REMEMBERED).length > years.length / 2 : LONG_AGO.test(all) || BEFORE_CHRIST.test(all) || REGNAL.test(all) || (ANCIENT.test(all) && !TRADE.test(all));
+  const longAgo = years.length ? years.filter((year) => year < REMEMBERED).length > years.length / 2 : LONG_AGO.test(all) || BEFORE_CHRIST.test(all) || REGNAL.test(all);
   /** What `text` tells of: 'grave', 'calm', 'deaths' (many people's, of today, and nothing more: grave only where the reel is about them), or null. */
   const tells = (text) => {
     if (ATROCITY.test(part ? text.replace(SLAVES, ' ') : text)) return 'grave';
@@ -10342,20 +10198,10 @@ function moods(raw) {
     const here = yearsIn(text), past = history || (!war && (here.length ? here.every((year) => year < REMEMBERED) : longAgo));
     return past ? 'calm' : one ? 'grave' : 'deaths';
   };
-  if (raw?.tone === 'grave') return scenes.map(() => 'grave');
-  const found = scenes.map(tells), named = tells(name), first = [named, found[0]], heavy = (mood) => mood === 'grave' || mood === 'deaths';
-  // and where one scene is grave, nobody cheers in the others: Dr King's crowd threw confetti two scenes before he was shot
-  const calm = raw?.tone === 'calm' || first.some(Boolean) || found.includes('grave') || found.filter(Boolean).length > 1;
-  // one line alone makes its own scene quiet, and no more ("She died on stage at her first gig"), unless it opens a reel named for whoever died
-  const theirs = heavy(found[0]) && String(raw?.title ?? '').split(/[^\p{L}'\u2019-]+/u).slice(1).some((word) => /^\p{Lu}./u.test(word) && scenes[0].includes(word));
-  const event = EVENT.test(name) && !SOMBRE.test(name) && found.some(heavy);
-  if (heavy(named) || theirs || event || found.filter(heavy).length > 1) {
-    // its writer, who read the question, says it is not: calm, then, but where it is an atrocity after all
-    const calmly = TONES.includes(raw?.tone) && ![name, ...scenes].some((text) => ATROCITY.test(part ? text.replace(SLAVES, ' ') : text));
-    if (!calmly) return scenes.map(() => 'grave');
-  }
-  // the dead of today are told of quietly wherever the reel is calm, and are only said in one about something else (road deaths, in why there are speed limits)
-  return found.map((mood) => (mood === 'grave' || (mood === 'deaths' && calm && raw?.tone !== 'plain') ? 'grave' : mood || calm ? 'calm' : null));
+  const found = scenes.map(tells), first = [tells(name), found[0]], heavy = (mood) => mood === 'grave' || mood === 'deaths';
+  if (first.some(heavy) || found.filter(heavy).length > 1) return scenes.map(() => 'grave');
+  const calm = first.some(Boolean) || found.filter(Boolean).length > 1;
+  return found.map((mood) => (mood === 'grave' ? 'grave' : mood || calm ? 'calm' : null));
 }
 
 /** Which scenes of reel `raw` are grave, in order. */
@@ -10367,22 +10213,6 @@ const graveScenes = (raw) => moods(raw).map((mood) => mood === 'grave');
 const JUDGES = new Set(['tick', 'cross']);
 /** Things that do erupt, where that is what happened. */
 const ERUPTS = /volcano|geyser|mountain/;
-
-/** Things that are of somebody, whoever they are of. */
-const LIKENESS = /(?:^|-)(?:statue|bust|portrait|person|man|woman|prophet|angel|soldier|army|crowd|family)(?:-|$)/;
-/** Picture `p` with nobody in it at all, nor what they do or is done to them, or null where nothing is left to show (drawsNobody). */
-function nobodyIn(p) {
-  if (!p || typeof p !== 'object') return null;
-  const him = new RegExp(PROPHET, 'i'), someone = (name) => typeof name === 'string' && (name === 'reelie' || isSomebody(name) || LIKENESS.test(name) || him.test(name));
-  const ofHim = (th) => th.rows !== undefined || someone(th.is) || him.test(th.label ?? '');   // what a reel draws for itself could be anybody
-  if (p.type === 'stage' && Array.isArray(p.things)) {
-    const things = p.things.filter((th) => !ofHim(th)), gone = new Set(p.things.filter(ofHim).map((th) => th.id));
-    return things.length ? { ...p, things, moves: (p.moves ?? []).filter((m) => !['who', 'on', 'from', 'to', 'what'].some((key) => gone.has(m[key])) && !someone(m.what)) } : null;
-  }
-  if (Array.isArray(p.items) && p.items.some((item) => item?.icon)) { const items = p.items.filter((item) => !someone(item.icon)); return items.length ? { ...p, items } : null; }
-  if (p.bad && p.good) return someone(p.bad.icon) || someone(p.good.icon) ? null : p;
-  return p.type === 'sprite' || p.type === 'image' ? null : p;   // nobody can say who is in one of these
-}
 
 /** Picture `p` with nothing ticked or crossed, nobody cheering, no confetti, no Reelie and nothing bursting but a volcano: for a calm scene. */
 function calmPicture(p) {
@@ -10428,24 +10258,6 @@ function mourned(raw, scene) {
   return HE_DIED.test(says) || new RegExp(`${words(who).at(-1)} (?:\\w+ly )?${DIED}`).test(says) ? who : null;
 }
 
-/** How the whole of a reel is told, for what stands round it (its wait, the end of its film): 'grave', 'calm' where nobody cheers in it, though one scene of it may be grave, or null for any other. */
-function toldAs(raw) {
-  return toldBy(moods(raw));
-}
-
-/** The same, of a reel whose moods (moods) are known. */
-function toldBy(found) {
-  return !found.length || !found.every(Boolean) ? null : found.every((mood) => mood === 'grave') ? 'grave' : 'calm';
-}
-
-/** The labels in a reel that name somebody real, for a picture of it that is drawn without its words (a reel's wait). */
-function realIn(raw) {
-  const named = namesOf(raw), labels = new Set();
-  const look = (part) => { for (const [key, value] of Object.entries(part ?? {})) { if (value && typeof value === 'object') look(value); else if (key === 'label' && typeof value === 'string' && named(value)) labels.add(value); } };
-  for (const scene of raw?.scenes ?? []) look(scene?.picture);
-  return [...labels].filter((label) => label.length <= REAL_MAX.letters).slice(0, REAL_MAX.count);
-}
-
 /** What stands in a grave scene for `thing` ({ is, label }): somebody as a grey figure, a quiet thing as it is with its colours faded, anything else as its words alone, or null. */
 function quietThing({ is, label }, drawn, people) {
   const name = typeof label === 'string' && label.trim() ? { label: label.trim() } : {};
@@ -10472,9 +10284,7 @@ function quietPicture(scene, drawn = {}, people = true, who = null) {
   if (p.type === 'big') return { big: text(p.text) ?? name, sub: text(p.sub) };
   if (p.type === 'list' && Array.isArray(p.items)) return { heading: text(p.heading), lines: p.items.map(String) };
   if (p.type === 'table' && Array.isArray(p.rows)) return { heading: text(p.heading), lines: p.rows.map((row) => row.join('  -  ')) };
-  // how many, where the stage counts them: Sharpeville's 69
-  const count = p.type === 'stage' ? (p.moves ?? []).find((m) => m.do === 'count' && ['number', 'string'].includes(typeof m.to)) : null;
-  const things = p.type === 'stage' ? [...(count ? [{ is: null, label: `${count.before ?? ''}${typeof count.to === 'number' ? count.to.toLocaleString('en-GB') : count.to}${count.after ?? ''}` }] : []), ...p.things] : Array.isArray(p.items) ? p.items.map((item) => ({ is: item?.icon, label: item?.label })) : [p.bad, p.good].filter(Boolean).map((side) => ({ is: side.icon, label: side.label }));
+  const things = p.type === 'stage' ? p.things : Array.isArray(p.items) ? p.items.map((item) => ({ is: item?.icon, label: item?.label })) : [p.bad, p.good].filter(Boolean).map((side) => ({ is: side.icon, label: side.label }));
   const row = (things ?? []).map((thing) => quietThing(thing, drawn, people)).filter((one, i, all) => one && (one.rows || !all.slice(0, i).some((other) => other?.label === one.label))), named = row.filter((one) => one.label);
   // three at most, those with a name first; and where nobody and nothing has one, a figure alone says nothing
   const kept = new Set([...named, ...row.filter((one) => !one.label && one.rows)].slice(0, 3));
@@ -10512,7 +10322,7 @@ function quiet(t, px, q) {
     q.row.forEach((thing, i) => {
       const cx = slot * (i + 0.5);
       if (!thing.rows) {   // its words alone, where a thing would stand
-        let s = /^[\d,.]+\+?$/.test(thing.label) ? 44 : 20;   // how many died is said large
+        let s = 20;
         while (s > 12 && (px.wrap(thing.label, slot - 14, s).length > 3 || thing.label.split(/\s+/).some((word) => px.textW(word, s) > slot - 10))) s -= 2;
         const lines = px.wrap(thing.label, slot - 14, s);
         lines.forEach((line, n) => px.text(line, cx, 84 - Math.round((lines.length * (s + 2)) / 2) + n * (s + 2), s, ink(PALE, i), 'center'));
@@ -10532,7 +10342,7 @@ function quiet(t, px, q) {
   if (q.candle) put(CANDLE, W / 2, H - 8, H - 8 - foot - (q.sub ? 36 : 6) >= 66 ? 3 : 2, 1);
 }
 
-return { TONES, REAL_MAX, tidySaid, FIGURE, namesOf, greyItem, drawsNobody, moods, graveScenes, nobodyIn, calmPicture, QUIET, mourned, toldAs, toldBy, realIn, quietPicture, quiet };
+return { FIGURE, namesOf, greyItem, drawsNobody, moods, graveScenes, calmPicture, mourned, quietPicture, quiet };
 })();
 
 __m['drawn.js'] = (() => {
@@ -10982,12 +10792,11 @@ __m['pictures.js'] = (() => {
 // Ready-made pictures: a scene can say picture: { type: 'list', items: [...] } instead of
 // writing draw(t, px). Each one animates in time with the scene. Data only, so a script or
 // an AI agent can write a whole reel without a line of drawing code.
-const { bustOf } = __m['busts.js'];
 const { FIGURE } = __m['grave.js'];
 const { ICON_SIZE, ICONS } = __m['icons.js'];
 const { PALETTE } = __m['palette.js'];
-const { outfitOn, PEOPLE, THINGS, TOPS, LEGS, WEARS } = __m['library.js'];
-const { drawingOf, drawStage, stageProblems } = __m['stage.js'];
+const { outfitOn, PEOPLE, TOPS, LEGS, WEARS } = __m['library.js'];
+const { drawingOf, drawStage, SHADE_UNDER, stageProblems } = __m['stage.js'];
 const { drawn: drawnAnswer, drawnProblems, DRAWN } = __m['drawn.js'];
 const { GOES, leaves, squeeze, tosses, TOSSES_MAX, tossesShape, waves, WAVES_MAX, ways } = __m['demos.js'];
 
@@ -11090,7 +10899,7 @@ function titleFoot(px, p) {
 function title(t, px, p, drawn = {}) {
   const { W } = px;
   if (p.over) {
-    stage(t, px, { ...p.over, shade: titleFoot(px, p) + 7 }, drawn);
+    stage(t, px, { ...p.over, shade: titleFoot(px, p) + SHADE_UNDER }, drawn);
   } else {
     px.sky(NIGHT, '#2f5d8a');
     px.stars(t);
@@ -11103,11 +10912,15 @@ function title(t, px, p, drawn = {}) {
   if (p.sub) typedBlock(px, p.sub, W / 2, y + size + 8, t, 1.3, 14, LIGHT, W - 60);
 }
 
-/** A reel's name in big gold letters, dropping in to `y`, where it is `size` big (titleAt). */
-function nameOver(t, px, name, { y: rest, size }) {
+/**
+ * A reel's name in big gold letters, dropping in to `y`, where it is `size` big (titleAt). Over a picture with nothing dark put behind
+ * them (`bare`) they have a dark line all round, not on one side only: a pale sky is as light as gold.
+ */
+function nameOver(t, px, name, { y: rest, size }, bare = false) {
   const { W } = px, y = Math.round(px.tween(t, 0.15, 1, -50, rest, 'bounce'));
   px.text(name, W / 2, y + 2, size, INK, 'center');
-  px.text(name, W / 2, y, size, GOLD, 'center', '#7a4a24');
+  if (bare) px.ringed(name, W / 2, y, size, GOLD, 'center', INK);
+  else px.text(name, W / 2, y, size, GOLD, 'center', '#7a4a24');
 }
 
 const TICK = ['.........g', '........gg', 'g......gg.', 'gg....gg..', '.gg..gg...', '..gggg....', '...gg.....'];
@@ -11380,67 +11193,38 @@ function personLook(item, i = 0) {
   return { s: SKINS[skin], n: HAIRS[item.hair ?? hairs[Math.floor(h / 3) % hairs.length]] };
 }
 
-/** What an item's picture is drawn from: an icon, a thing in the library, or one of the reel's own drawings (`drawn`), as the bank's wellies are where a row names them. */
-const itemDrawing = (item, drawn) => (Object.hasOwn(ICONS, item.icon) ? { rows: ICONS[item.icon] } : drawingOf(item.icon, drawn));
-const wideOf = ({ rows }) => Math.max(...rows.map((row) => row.length));
-/** How light a colour is, 0 to 255. */
-const lightness = (hex) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.length === 4 ? hex[(i + 1) / 2].repeat(2) : hex.slice(i, i + 2), 16)); return 0.3 * r + 0.59 * g + 0.11 * b; };
-/** Whether a drawing would be lost on a card's dark blue, most of it being as dark: a pair of sunglasses was. It is given a light edge there. */
-function lostInTheDark({ rows, colours = {} }) {
-  const cells = rows.flatMap((row) => [...row]).map((c) => colours[c] ?? PALETTE[c]).filter(Boolean);
-  return cells.filter((c) => lightness(c) < 70).length > 0.7 * cells.length;
-}
-/** `rows` in one letter, for its edge. */
-const shapeOf = (rows) => rows.map((row) => row.replace(/[^. ]/g, 'w'));
-
-/**
- * Icons in a row, arriving one by one with their labels; `arrows` joins each to the next. A drawing of the reel's own is not the
- * size of an icon, so where there is one they are all drawn as big as leaves each its room, in one size of pixel, and stand on one line.
- */
-function iconRow(t, px, p, arrows, drawn) {
+/** Icons in a row, arriving one by one with their labels; `arrows` joins each to the next. */
+function iconRow(t, px, p, arrows) {
   const { W, H } = px;
   dotted(px);
   const top = p.heading ? 34 : 8;
   if (p.heading) px.sign(p.heading, W / 2, 9, fit(px, p.heading, 16, W - 40), GOLD);
   const n = p.items.length, slot = W / n;
-  const usual = n <= 2 ? 5 : n === 3 ? 4 : 3, looks = memo(p, 'looks', () => p.items.map((item) => itemDrawing(item, drawn)));
-  const sc = memo(p, 'scale', () => {
-    if (p.items.every((item) => Object.hasOwn(ICONS, item.icon))) return usual;
-    const most = Math.max(72, ICON_SIZE * usual + 8), wides = looks.map(wideOf);
-    // each clear of the edge and of the one before it, `apart` being an arrow and the room at its two ends where there is one
-    const fits = (sc, apart) => looks.every(({ rows }, i) => rows.length * sc <= most && wides[i] * sc <= slot - (i > 0 && i < n - 1 ? 0 : 6) && (!i || ((wides[i - 1] + wides[i]) / 2) * sc + apart <= slot));
-    return [5, 4, 3].find((sc) => sc <= usual && fits(sc, arrows ? 20 : 6)) ?? (fits(2, arrows ? 14 : 6) ? 2 : 1);
-  });
-  const dark = memo(p, 'dark', () => looks.map((look, i) => !Object.hasOwn(ICONS, p.items[i].icon) && lostInTheDark(look)));
-  const wide = looks.map((look) => wideOf(look) * sc), size = Math.max(...looks.map((look) => look.rows.length)) * sc;
+  const sc = n <= 2 ? 5 : n === 3 ? 4 : 3, size = ICON_SIZE * sc;
   const labelled = p.items.some((it) => it.label);
-  // on two lines before it is made smaller: four long names side by side were drawn at 10, which is 10 pixels on a phone, over a caption of 19 (24 Dec 2026)
-  const labelSize = memo(p, 'labelSize', () => [16, 14, 12].find((size) => p.items.every((it) => !it.label || (px.wrap(it.label, slot - 10, size).length <= 2 && it.label.split(/\s+/).every((word) => px.textW(word, size) <= slot - 10)))) ?? 10);
+  const labelSize = memo(p, 'labelSize', () => Math.min(16, ...p.items.map((it) => (it.label ? fit(px, it.label, 16, slot - 10) : 16))));
   const labels = memo(p, 'labels', () => p.items.map((it) => (it.label ? inLines(px, it.label, labelSize, slot - 10) : [])));
   const y0 = top + Math.round((H - top - 6 - size - (labelled ? 8 + labelSize * Math.max(...labels.map((lines) => lines.length)) : 0)) / 2);
   const { at: times, lit } = arrivals(p, p.items.length, t, 1.4);
   p.items.forEach((item, i) => {
     const at = times[i], cx = Math.round(slot * (i + 0.5));
     if (arrows && i > 0 && t >= at - 0.4) {
-      const from = Math.round(cx - slot + wide[i - 1] / 2 + 5), to = Math.round(cx - wide[i] / 2 - 5);
+      const from = Math.round(cx - slot + size / 2 + 5), to = Math.round(cx - size / 2 - 5);
       const len = Math.round((to - from) * px.clamp((t - at + 0.4) / 0.3, 0, 1));
       if (len > 0) arrow(px, from, y0 + size / 2, len);
     }
     if (t < at) return;
     const drop = Math.round(px.tween(t, at, 0.6, -size - y0, 0, 'bounce'));
-    const { rows, colours } = looks[i];
-    const x = Math.round(cx - wide[i] / 2), y = y0 + size - rows.length * sc + drop + (t > at + 0.6 ? px.bob(t + i, 2, 1) : 0);
-    if (dark[i]) for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) px.sprite(shapeOf(rows), x + dx, y + dy, sc);
-    px.sprite(rows, x, y, sc, false, personLook(item, i) ?? colours);
+    px.sprite(ICONS[item.icon], cx - size / 2, y0 + drop + (t > at + 0.6 ? px.bob(t + i, 2, 1) : 0), sc, false, personLook(item, i));
     labels[i].forEach((line, n) => px.text(line, cx, y0 + size + 8 + n * labelSize, labelSize, i === lit ? GOLD : CREAM, 'center', INK));
   });
 }
 
-function icons(t, px, p, drawn) { iconRow(t, px, p, false, drawn); }
-function flow(t, px, p, drawn) { iconRow(t, px, p, true, drawn); }
+function icons(t, px, p) { iconRow(t, px, p, false); }
+function flow(t, px, p) { iconRow(t, px, p, true); }
 
 /** Two cards side by side: the one to avoid, with a cross, then the one to choose, with a tick. */
-function compare(t, px, p, drawn) {
+function compare(t, px, p) {
   const { W, H } = px;
   dotted(px);
   const top = p.heading ? 34 : 12;
@@ -11459,10 +11243,9 @@ function compare(t, px, p, drawn) {
       px.window(x + w / 2 - 10, y + 2, 20, 18, LIGHT);
       px.sprite(ICONS[mark], x + w / 2 - 8, y + 3, 1);
     }
-    const { rows, colours } = itemDrawing(side, drawn), sc = Math.max(1, Math.min(4, Math.floor((ICON_SIZE * 4 + 4) / rows.length), Math.floor((w - 16) / wideOf({ rows })))), size = rows.length * sc;
-    const lines = inLines(px, side.label, labelSize, w - 12), room = h - 22 - (labelSize * lines.length + 10);
+    const sc = 4, size = ICON_SIZE * sc, lines = inLines(px, side.label, labelSize, w - 12), room = h - 22 - (labelSize * lines.length + 10);
     const iy = y + 22 + Math.max(2, Math.round((room - size) / 2));
-    px.sprite(rows, Math.round(x + w / 2 - (wideOf({ rows }) * sc) / 2), iy + (t > at + 0.5 ? px.bob(t + i * 2, 2, 1) : 0), sc, false, personLook(side, i) ?? colours);
+    px.sprite(ICONS[side.icon], x + w / 2 - size / 2, iy + (t > at + 0.5 ? px.bob(t + i * 2, 2, 1) : 0), sc, false, personLook(side, i));
     lines.forEach((line, n) => px.text(line, x + w / 2, y + h - labelSize * (lines.length - n) - 8, labelSize, INK, 'center'));
   });
 }
@@ -11656,8 +11439,6 @@ function samePeople(pictures, says = [], you = null, named = () => false) {
       const who = cast[i][j];
       if (!who) return th;
       if (grey(who)) {
-        const bust = bustOf(th.label);
-        if (bust) return { ...th, ...bust, is: undefined, wears: undefined, skin: undefined, hair: undefined };
         return { ...th, is: 'person', wears: undefined, skin: undefined, hair: undefined, grey: true, ...(GROWN.has(th.is) || PEOPLE[th.is].outline ? {} : { size: 'small' }), known: { as: who.as } };
       }
       const [kind] = who.kinds, outline = PEOPLE[th.is].outline === true, [called] = who.called;
@@ -11704,7 +11485,7 @@ function stage(t, px, p, drawn) { drawStage(t, px, p, (th, i) => (PEOPLE[th.is] 
 /** A drawn answer (drawn.js), with the reel's name over the top of it where it opens the reel, as a title picture has it. */
 function wholePicture(t, px, p) {
   drawnAnswer(t, px, p);
-  if (p.title) nameOver(t, px, p.title, titleAt(px, { text: p.title, over: true }));
+  if (p.title) nameOver(t, px, p.title, titleAt(px, { text: p.title, over: true }), true);
 }
 
 /** What is wrong with a stage beyond its fields' being there: stage.js checks it, and a person's skin and hair are checked here. */
@@ -11765,7 +11546,7 @@ function spriteLetters(p) {
 }
 
 const LOOKS = { skin: SKINS, hair: HAIRS };
-const isIconItem = (v, labelled, drawn = {}) => v !== null && typeof v === 'object' && !Array.isArray(v) && (ICON_NAMES.includes(v.icon) || (typeof v.icon === 'string' && (Object.hasOwn(THINGS, v.icon) || Object.hasOwn(drawn, v.icon)) && drawingOf(v.icon, drawn) !== null)) &&
+const isIconItem = (v, labelled) => v !== null && typeof v === 'object' && !Array.isArray(v) && ICON_NAMES.includes(v.icon) &&
   (labelled ? isText(v.label) : v.label === undefined || isText(v.label)) &&
   Object.entries(v).every(([k, x]) => k === 'icon' || k === 'label' || (k in LOOKS && PERSON_ICONS.includes(v.icon) && Object.hasOwn(LOOKS[k], x)));
 const iconHelp = `icons: ${Object.keys(ICONS).join(', ')}. A ${PERSON_ICONS.join(', ')} can also take skin (${Object.keys(SKINS).join(', ')}) and hair (${Object.keys(HAIRS).join(', ')})`;
@@ -11780,9 +11561,9 @@ const KINDS = {
   number: [(v) => typeof v === 'number' && Number.isFinite(v) && v >= 0, 'must be a number of seconds'],
   times: [(v) => Array.isArray(v) && v.length > 0 && v.every((s, i) => typeof s === 'number' && Number.isFinite(s) && s >= (v[i - 1] ?? 0)), 'must be a list of seconds, none before the one it follows, such as [0.6, 2.1]'],
   flag: [(v) => typeof v === 'boolean', 'must be true or false'],
-  items: [(v, drawn) => Array.isArray(v) && v.length >= 1 && v.length <= 4 && v.every((it) => isIconItem(it, false, drawn)),
+  items: [(v) => Array.isArray(v) && v.length >= 1 && v.length <= 4 && v.every((it) => isIconItem(it, false)),
     `must be a list of 1 to 4 { icon, label }, such as [{ "icon": "house", "label": "Home" }], with ${iconHelp}`],
-  item: [(v, drawn) => isIconItem(v, true, drawn), `must be { icon, label }, such as { "icon": "phone", "label": "Ring us" }, with ${iconHelp}`],
+  item: [(v) => isIconItem(v, true), `must be { icon, label }, such as { "icon": "phone", "label": "Ring us" }, with ${iconHelp}`],
   rows: [(v) => Array.isArray(v) && v.length >= 1 && v.length <= SPRITE_MAX.rows && v.every((r) => typeof r === 'string' && r.length <= SPRITE_MAX.cols) && v.some((r) => r.length),
     `must be a list of rows of palette letters, such as ["..yy..", ".yyyy."], up to ${SPRITE_MAX.rows} rows of up to ${SPRITE_MAX.cols} letters`],
   cells: [(v) => Array.isArray(v) && v.length >= 1 && v.length <= TABLE_MAX.rows && v.every((row) => isCells(row)),
@@ -11805,7 +11586,7 @@ const KINDS = {
 
 /**
  * Everything wrong with a scene's `picture`, as a list of messages (empty when it is fine).
- * `imageNames` are the reel's images, and `drawn` its own drawings by name (a stage may use them, and so may a row of icons or a compare).
+ * `imageNames` are the reel's images, and `drawn` its own drawings by name (a stage may use them).
  */
 function pictureProblems(picture, imageNames = [], drawn = {}) {
   const types = Object.keys(PICTURES);
@@ -11825,7 +11606,7 @@ function pictureProblems(picture, imageNames = [], drawn = {}) {
       continue;
     }
     const [ok, says] = KINDS[kind];
-    if (!ok(value, drawn)) problems.push(`picture.${key} ${says}`);
+    if (!ok(value)) problems.push(`picture.${key} ${says}`);
   }
   if (spec.check && !problems.length) problems.push(...spec.check(picture, drawn));
   return problems;
@@ -13070,7 +12851,7 @@ return { WORDS, APP_WORDS, LANG_CODES, languageNamed, wordsFor, filled };
 __m['reel.js'] = (() => {
 // Checks a reel (the object a reel.js file exports) and fills in its defaults.
 // Pure: no DOM, so the same checks run in the browser, in the tools and in the tests.
-const { REAL_MAX, TONES, calmPicture, drawsNobody, greyItem, moods, mourned, namesOf, nobodyIn, quiet, quietPicture, toldBy } = __m['grave.js'];
+const { calmPicture, drawsNobody, greyItem, moods, mourned, namesOf, quiet, quietPicture } = __m['grave.js'];
 const { drawPicture, pictureProblems, samePeople } = __m['pictures.js'];
 const { seenFor, withNames } = __m['said.js'];
 const { arrivals, carriedOn, drawingsProblems, openingStage, stillSo } = __m['stage.js'];
@@ -13107,7 +12888,7 @@ const oneOf = (list) => list.map((v) => `'${v}'`).join(', ');
  * "reels/my-reel/"). `you`, if whoever is watching has said how they look, draws the person a stage calls
  * You as them (samePeople, pictures.js). Throws a ReelError listing every problem found, not just the first.
  */
-function normalizeReel(raw, { base = '', you = null, as = null } = {}) {
+function normalizeReel(raw, { base = '', you = null } = {}) {
   const problems = [];
   if (!raw || typeof raw !== 'object') throw new ReelError(['the reel file must export an object (export default { ... })']);
 
@@ -13120,8 +12901,6 @@ function normalizeReel(raw, { base = '', you = null, as = null } = {}) {
   if (!CAPTION_STYLES.includes(captions)) problems.push(`captions: must be one of ${oneOf(CAPTION_STYLES)}`);
   const language = languageNamed(raw.language);   // French, fr or fr-FR are french
   if (language !== undefined && !LANGUAGES.includes(language)) problems.push(`language: must be one of ${oneOf(LANGUAGES)}; leave it out for any other language`);
-  if (raw.tone !== undefined && !TONES.includes(raw.tone)) problems.push(`tone: must be one of ${oneOf(TONES)}`);
-  if (raw.real !== undefined && !(Array.isArray(raw.real) && raw.real.length <= REAL_MAX.count && raw.real.every((name) => isText(name) && name.length <= REAL_MAX.letters))) problems.push(`real: must be a list of up to ${REAL_MAX.count} names, such as ["Rosa Parks"]`);
 
   const images = {};
   if (raw.images !== undefined) {
@@ -13175,19 +12954,19 @@ function normalizeReel(raw, { base = '', you = null, as = null } = {}) {
 
   if (problems.length) throw new ReelError(problems);
   // what tells of people's deaths is told with quiet pictures, which come and go in a slow fade (grave.js); a scene drawn by hand is left as it is
-  const all = as ?? moods(raw), mood = all.map((is, i) => (raw.scenes[i].draw === undefined ? is : null)), grave = mood.map((is) => is === 'grave'), whole = grave.every(Boolean);
+  const mood = moods(raw).map((is, i) => (raw.scenes[i].draw === undefined ? is : null)), grave = mood.map((is) => is === 'grave'), whole = grave.every(Boolean);
   grave.forEach((is, i) => {
     if (!is) return;
     const q = quietPicture(raw.scenes[i], drawn, !drawsNobody(raw), whole ? null : mourned(raw, raw.scenes[i]));
     Object.assign(scenes[i], { draw: (t, px) => quiet(t, px, q), transition: 'fade', captions: 'plain' });
   });
-  const opening = openingOf(raw, all), over = opening?.type === 'title' ? opening.over : null, told = toldBy(all);
+  const opening = openingOf(raw), over = opening?.type === 'title' ? opening.over : null;
   // the place the title is drawn over is a scene like any other to the one after it: whoever is in bed in it is in bed still
   const [first, ...rest] = samePeople(picturesOf(raw, mood), raw.scenes.map((s) => s.say ?? s.caption), you, namesOf(raw));
-  const pictures = arrivals([first, ...stillSo([over ?? first, ...rest]).slice(1)], over ?? undefined).map((p, i) => withNames(p, scenes[i].say));
-  const ends = pictures.map((p, i) => seenFor(p, scenes[i].say));
+  const told = arrivals([first, ...stillSo([over ?? first, ...rest]).slice(1)], over ?? undefined).map((p, i) => withNames(p, scenes[i].say));
+  const ends = told.map((p, i) => seenFor(p, scenes[i].say));
   // and each stage told how long it is seen, which stage it follows in the same place, and whether it is cut to from there, so how close that was is seen to become how close this is (stage.js)
-  for (const [i, p] of carriedOn(pictures, ends, drawn).entries()) {
+  for (const [i, p] of carriedOn(told, ends, drawn).entries()) {
     const after = p?.type === 'stage' && !p.arrives ? shown[i - 1]?.type === 'stage' ? shown[i - 1] : over : null;
     shown.push(p?.type === 'stage' ? { ...p, lasts: ends[i], ...(after ? { after, glides: scenes[i].transition === 'cut' } : {}) } : p);
   }
@@ -13201,7 +12980,6 @@ function normalizeReel(raw, { base = '', you = null, as = null } = {}) {
     images,
     scenes,
     ...(language ? { language } : {}),   // only a reel that says: the player then speaks it too
-    ...(told ? { told } : {}),   // told quietly, for what comes after it (the end of its film)
     // the kind of picture it opens on, so the big Play button can keep off a title's words
     opens: opening || grave[0] ? 'title' : raw.scenes[0].picture?.type ?? (typeof raw.scenes[0].draw === 'function' ? 'drawing' : 'card')
   };
@@ -13209,10 +12987,10 @@ function normalizeReel(raw, { base = '', you = null, as = null } = {}) {
 
 /** Each scene's picture as it and its people are to be drawn, by its mood (moods in grave.js), but for the grave ones, which have quiet pictures of their own: nobody real has a look by chance. */
 function picturesOf(raw, mood) {
-  const named = namesOf(raw), nobody = drawsNobody(raw);
+  const named = namesOf(raw);
   return raw.scenes.map(({ picture }, i) => {
     if (mood[i] === 'grave') return undefined;
-    const p = mood[i] ? calmPicture(nobody ? nobodyIn(picture) : picture) : picture;
+    const p = mood[i] ? calmPicture(picture) : picture;
     if (!p || typeof p !== 'object') return p;
     if (Array.isArray(p.items) && p.items.some((item) => item?.icon)) return { ...p, items: p.items.map((item) => greyItem(item, named)) };
     return p.bad && p.good ? { ...p, bad: greyItem(p.bad, named), good: greyItem(p.good, named) } : p;
@@ -13223,7 +13001,8 @@ function picturesOf(raw, mood) {
  * The title a reel (one with nothing wrong with it) opens on, with the place it is drawn over if it has one (openingStage, stage.js),
  * or null if it opens on something else. A drawn answer with a title on it (drawn.js) is `over` its own picture.
  */
-function openingOf(raw, mood = moods(raw)) {
+function openingOf(raw) {
+  const mood = moods(raw);
   if (mood[0] === 'grave') return null;   // it opens on a quiet picture (grave.js)
   const picture = raw.scenes[0]?.picture;
   if (picture?.type === 'drawn' && picture.title) return { ...picture, text: picture.title, over: true };
@@ -13280,7 +13059,7 @@ const { TRANSITIONS } = __m['transitions.js'];
 /** The format a reel.json names in its "format" field. A new number means a change old readers cannot play. */
 const REEL_FORMAT = 'pixelreel/1';
 
-const REEL_KEYS = ['format', 'title', 'intro', 'note', 'transition', 'captions', 'language', 'tone', 'real', 'images', 'drawings', 'scenes'];
+const REEL_KEYS = ['format', 'title', 'intro', 'note', 'transition', 'captions', 'language', 'images', 'drawings', 'scenes'];
 const SCENE_KEYS = ['title', 'caption', 'say', 'picture', 'transition', 'captions'];
 
 /** What each ready-made picture shows, for people and agents choosing one. */
@@ -13359,9 +13138,9 @@ function sameTwice(raw) {
 
 /**
  * Checks a reel.json (already parsed) and returns it ready to play, exactly as normalizeReel
- * does for a reel.js, with whoever is watching drawn as `you` has them, and each scene told as `as` says (moods in grave.js), where that is known. Throws a ReelError listing every problem found, not just the first.
+ * does for a reel.js, with whoever is watching drawn as `you` has them. Throws a ReelError listing every problem found, not just the first.
  */
-function reelFromData(raw, { base = '', you = null, as = null } = {}) {
+function reelFromData(raw, { base = '', you = null } = {}) {
   if (!isPlainObject(raw)) {
     throw new ReelError([`a reel.json must be one object, such as { "format": "${REEL_FORMAT}", "title": "Tea", "scenes": [ ... ] }`]);
   }
@@ -13371,7 +13150,7 @@ function reelFromData(raw, { base = '', you = null, as = null } = {}) {
     ? raw.scenes.map((s) => (isPlainObject(s) ? Object.fromEntries(SCENE_KEYS.filter((k) => k in s).map((k) => [k, s[k]])) : s))
     : raw.scenes;
   try {
-    const reel = normalizeReel({ ...raw, scenes }, { base, you, as });
+    const reel = normalizeReel({ ...raw, scenes }, { base, you });
     if (!problems.length) return reel;
   } catch (err) {
     if (!(err instanceof ReelError)) throw err;
