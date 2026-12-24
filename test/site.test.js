@@ -3434,6 +3434,18 @@ describe('before the page is drawn', () => {
     assert.match(css, /\n@media \(scripting: none\) \{ \.reload \{ display: none !important; \} \}/, 'never by somebody whose scripts are off, for whom the page is whole');
   });
 
+  it('shows letters as wide and as tall as Lexend until it comes, so that nothing moves as it does', () => {
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\n {2}--font: 'Lexend', 'Lexend by Verdana', 'Lexend by Roboto', Verdana, Tahoma, sans-serif;\n/);
+    const faces = [...css.matchAll(/@font-face \{ font-family: 'Lexend by (\w+)'; src: ([^;]+); font-weight: (\d+) (\d+); size-adjust: ([\d.]+)%; ascent-override: ([\d.]+)%; descent-override: ([\d.]+)%; line-gap-override: 0%; \}/g)].map((face) => face.slice(1));
+    assert.deepEqual(faces.map(([name, , from, to, size]) => [name, from, to, size]), [['Verdana', '100', '500', '95.4'], ['Verdana', '600', '900', '92.9'], ['Roboto', '100', '500', '110'], ['Roboto', '600', '900', '117']]);
+    for (const [name, src, , , size, up, down] of faces) {
+      assert.match(src, new RegExp(`^local\\('${name}`), 'the device\'s own');
+      assert.doesNotMatch(src, /url\(/, 'and nothing is fetched for a second of it');
+      assert.ok(Math.abs(up * size / 100 - 100) < 0.1 && Math.abs(down * size / 100 - 25) < 0.1, `${name}: Lexend goes one letter's size up and a quarter down`);
+    }
+  });
+
   it('says when the sound was left switched off, so a reel\'s Sound key and its words before Play are right from the first moment', () => {
     assert.equal(boot({ sound: 'off' }).page.html.dataset.sound, 'off');
     assert.equal(boot().page.html.dataset.sound, undefined, 'on, as ever, with nothing kept');
