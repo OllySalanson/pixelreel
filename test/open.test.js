@@ -72,6 +72,6 @@ describe('who to ring', () => {
     for (const words of ['I lost my dad in March', 'my daughter lost a tooth', 'I lost my son last year', 'my cat has gone missing', 'what happened to the lost boys in Peter Pan', 'the missing person in the film', 'my son lost his school book', 'my child is missing school work', 'why did Agatha Christie disappear', 'lost property on trains', 'my daughter has got lost in her homework', 'missing you',
       'I can\'t find my little boy\'s shoes', 'I can\'t find my son a birthday present', 'I can\'t find my daughter a school', 'my daughter is lost in maths'])
       assert.notEqual(helpFor(words), 'missing', words);
-    assert.deepEqual([helpFor('my son has gone off sprouts'), helpFor('can I eat chicken that has gone off')], [undefined, 'chilling'], 'nor is food gone off a child who has gone off it');
+    assert.deepEqual([helpFor('my son has gone off sprouts'), helpFor('can I eat chicken that has gone off')], [null, 'chilling'], 'nor is food gone off a child who has gone off it');
   });
 });
