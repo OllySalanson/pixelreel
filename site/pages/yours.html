@@ -7,16 +7,24 @@ description: The pixel reels you have made or opened, on this device.
      browser's own storage, which goes nowhere but to the account of somebody signed in, where there are accounts (together.js). -->
 <section class="section yours" aria-labelledby="mine-title">
   <div class="wrap">
-    <h1 id="mine-title">Your reels</h1>
-    <p class="sr-only" id="mine-said" role="status"></p>
-    <div class="mine" id="mine" hidden>
+    <!-- Rename and Delete stand under each reel only once they are asked for: two keys under every one of hundreds was most of the page -->
+    <div class="mine-head">
+      <h1 id="mine-title">Your reels</h1>
+      <button class="plain-btn mine-edit" type="button" id="mine-edit">Edit</button>
       <!-- with more than six reels, one is found by its name: a line to write in, there from the first where boot.js counts
-           that many (site.css), and each letter written leaves only the reels whose names have it (mine.js) -->
+           that many (site.css), and each letter written leaves only the reels whose names have it (mine.js).
+           On a laptop it is on the line of the page's name, so that two whole rows of reels are in sight -->
       <form class="mine-find" id="mine-find" role="search">
         <input class="mine-find-box" id="mine-find-box" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" maxlength="80" aria-label="Find a reel" placeholder="Find a reel">
       </form>
+    </div>
+    <p class="sr-only" id="mine-said" role="status"></p>
+    <div class="mine" id="mine" hidden>
       <p class="mine-found" id="mine-found" hidden>None of your reels is called that.</p>
       <ul class="posters mine-list" id="mine-list" aria-labelledby="mine-title"></ul>
+      <!-- with many reels, the older ones are put by, each month's in a reel of its own that opens where it stands (tinsOf, mine.js) -->
+      <div class="mine-tins" id="mine-tins" hidden></div>
+      <template id="mine-can">{{sprite:film:3}}</template>
       <a class="btn btn-gold btn-big" href="/#make">Make another reel</a>
     </div>
     <div class="mine-none" id="mine-none">
