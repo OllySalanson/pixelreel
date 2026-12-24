@@ -706,15 +706,14 @@ describe('the page of plans', () => {
       startPlans(doorWith(JO));
       await settle();
       assert.deepEqual([offered(document), $('plans-says').textContent, !$('plans-you').hidden], [cards, said, theirs]);
-      assert.equal(document.querySelector('.plans-facts').hidden, Boolean(now.sold), 'and says nothing of stopping, or of Stripe, to somebody who can buy nothing');
     });
   });
 
-  it('does not ask whether somebody signed out wants more where nothing is sold', async () => {
-    for (const [now, there] of [[{ signedIn: false, plans: [small, big] }, true], [{ signedIn: false, plans: [], sold: ['United Kingdom'] }, false]]) await open(now, async ({ $ }) => {
+  it('has the free one there for somebody signed out where nothing is sold', async () => {
+    for (const plans of [[small, big], []]) await open({ signedIn: false, plans, ...(plans.length ? {} : { sold: ['United Kingdom'] }) }, async ({ $, document }) => {
       startPlans(doorWith(null));
       await settle();
-      assert.deepEqual([$('plans-more').hidden, $('plans-list').hidden], [!there, !there]);
+      assert.deepEqual([$('plans-list').hidden, offered(document).length], [false, plans.length]);
     });
   });
 

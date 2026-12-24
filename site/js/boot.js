@@ -95,8 +95,8 @@
   };
   // the phone's own bar over the page in the colour of the site's bar under it: the morning's sky (--sky in site.css), or
   // night on Dark paper. Left night, it stood as a dark strip over the sky
-  const over = () => document.querySelector('meta[name="theme-color"]');
-  const toolbar = () => { const bar = over(), colour = root.dataset.paper === 'night' ? '#0b1220' : '#8bcff5'; if (bar && bar.content !== colour) bar.setAttribute('content', colour); };
+  const over = () => document.querySelector('meta[name="theme-color"]'), dusk = location.pathname === '/plans';   // the box office is a night of its own
+  const toolbar = () => { const bar = over(), colour = dusk || root.dataset.paper === 'night' ? '#0b1220' : '#8bcff5'; if (bar && bar.content !== colour) bar.setAttribute('content', colour); };
   follow();
   toolbar();
   dark?.addEventListener?.('change', () => { follow(); dispatchEvent(new Event('comfort')); });   // the pictures drawn again on it

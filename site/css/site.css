@@ -2222,29 +2222,34 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .till-more { display: grid; gap: 0.75rem; font-size: 1.125rem; }
 .till-more > p:empty { display: none; }
 /* The prices (/plans: plansHtml, service/member.mjs): the ticket window of a little cinema at night (boxoffice.js draws it), with a paper ticket for each
-   choice on the counter in front of you. The words are the page's own, so they read, grow and are pressed as any others */
-.section.plans-page.box-office { padding: 0; background: var(--night); color: #141b2d; --board: #fff6da; --focus: #ffffff; }
-.box-office > .wrap { position: relative; display: grid; grid-template-rows: auto minmax(11.5rem, 1fr) auto; justify-items: center; min-height: min(100svh - var(--bar, 4.75rem), 56rem); padding: 4.5rem 0 3rem; }
+   choice on the counter in front of you. The words are the page's own, so they read, grow and are pressed as any others. While somebody is on the
+   step before paying the window is shut (`data-paying`, till.js), and that stands on plain paper */
+.box-office[data-paying] > .scene { display: none; }
+.section.box-office:not([data-paying]) { padding: 0; background: var(--night); color: #141b2d; --board: #fff6da; --focus: #ffffff; }
+.box-office:not([data-paying]) > .wrap { position: relative; display: grid; grid-template: auto minmax(11.5rem, 1fr) auto / minmax(0, 1fr); justify-items: center; min-height: min(100svh - var(--bar, 4.75rem), 56rem); padding: 4.5rem 0 3rem; container: plans / inline-size; }
 .box-office h1 { grid-row: 1; width: fit-content; max-width: 100%; padding: 0.6rem 1.75rem 0.7rem; background: var(--board); color: #141b2d; font-size: 3rem; line-height: 1.1; text-align: center; text-wrap: balance; }
-.box-office :is(#plans-pick, .till-pay) { grid-row: 3; }
-.box-office #plans-pick { display: grid; gap: 0; width: 100%; margin: 0; }
-#plans-pick > .account-says:empty { display: none; }
-#plans-says { font-size: 1.125rem; }
-.tickets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
-.ticket { --stock: #fff3cf; --stock-dim: #dcc68c; --stock-lit: #fffbea; position: relative; isolation: isolate; display: grid; grid-template: auto 1fr / minmax(0, 1fr) 7.5rem; min-height: 13rem; filter: drop-shadow(var(--u) var(--u) 0 rgb(38 16 8 / 0.55)); }
+.box-office #till-title { width: auto; padding: 0; background: none; color: inherit; text-align: start; }
+.box-office #plans-pick { grid-row: 3; display: grid; gap: 1rem; width: 100%; margin: 0; }
+/* what there is to say, on a slip of its own on the counter */
+#plans-says { justify-self: center; width: fit-content; padding: 0.6rem 1.1rem; background: var(--board); color: #141b2d; font-size: 1.125rem; text-align: center; text-wrap: balance; box-shadow: 0 calc(var(--u) * -1) 0 #fffbea, 0 var(--u) 0 #dcc68c, var(--u) calc(var(--u) * 2) 0 rgb(38 16 8 / 0.5); }
+.box-office #plans-pick > .account-buttons { justify-content: center; margin: 0; }
+#plans-pick > .account-buttons:not(:has(> :not([hidden]))) { display: none; }
+.tickets { --tear: 5.5rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem 1.5rem; width: min(100%, 34rem); margin-inline: auto; }
+.ticket { --stock: #fff3cf; --stock-dim: #dcc68c; --stock-lit: #fffbea; position: relative; isolation: isolate; flex: 0 1 100%; display: grid; grid-template: 1fr / auto minmax(0, 1fr) var(--tear); align-items: center; min-height: 6rem; filter: drop-shadow(var(--u) var(--u) 0 rgb(38 16 8 / 0.55)); }
 .ticket:nth-of-type(3) { --stock: #a5e8d7; --stock-dim: #5cb5a2; --stock-lit: #cef7ec; }
-.ticket:nth-of-type(4) { --stock: #ffb49c; --stock-dim: #d3745f; --stock-lit: #ffd4c5; }
+.ticket:nth-of-type(n + 4) { --stock: #ffb49c; --stock-dim: #d3745f; --stock-lit: #ffd4c5; }
 /* the paper, and the end that tears off along its holes: both have pinked ends, a tooth every five pixels */
 .ticket::before, .ticket-tear::before { content: ''; position: absolute; z-index: -1; inset: 0; }
-.ticket::before { right: 7.5rem; background: var(--stock); box-shadow: inset 0 var(--u) 0 var(--stock-lit), inset 0 calc(var(--u) * -1) 0 var(--stock-dim);
+.ticket::before { right: var(--tear); background: var(--stock); box-shadow: inset 0 var(--u) 0 var(--stock-lit), inset 0 calc(var(--u) * -1) 0 var(--stock-dim);
   -webkit-mask: linear-gradient(#000 0 0) calc(var(--u) * 2) 0 / calc(100% - var(--u) * 4) 100% no-repeat, linear-gradient(#000 0 0) 100% 50% / calc(var(--u) * 2) calc(100% - var(--u) * 4) no-repeat, repeating-linear-gradient(transparent 0 var(--u), #000 0 calc(var(--u) * 4), transparent 0 calc(var(--u) * 5)) var(--u) 0 / var(--u) 100% no-repeat, repeating-linear-gradient(transparent 0 calc(var(--u) * 2), #000 0 calc(var(--u) * 3), transparent 0 calc(var(--u) * 5)) 0 0 / var(--u) 100% no-repeat;
   mask: linear-gradient(#000 0 0) calc(var(--u) * 2) 0 / calc(100% - var(--u) * 4) 100% no-repeat, linear-gradient(#000 0 0) 100% 50% / calc(var(--u) * 2) calc(100% - var(--u) * 4) no-repeat, repeating-linear-gradient(transparent 0 var(--u), #000 0 calc(var(--u) * 4), transparent 0 calc(var(--u) * 5)) var(--u) 0 / var(--u) 100% no-repeat, repeating-linear-gradient(transparent 0 calc(var(--u) * 2), #000 0 calc(var(--u) * 3), transparent 0 calc(var(--u) * 5)) 0 0 / var(--u) 100% no-repeat; }
-.ticket::after { content: ''; position: absolute; z-index: -1; inset: calc(var(--u) * 2) calc(7.5rem + var(--u) * 3) calc(var(--u) * 2) calc(var(--u) * 4); border: var(--u) solid var(--stock-dim); opacity: 0.55; clip-path: polygon(var(--u) 0, calc(100% - var(--u)) 0, calc(100% - var(--u)) var(--u), 100% var(--u), 100% calc(100% - var(--u)), calc(100% - var(--u)) calc(100% - var(--u)), calc(100% - var(--u)) 100%, var(--u) 100%, var(--u) calc(100% - var(--u)), 0 calc(100% - var(--u)), 0 var(--u), var(--u) var(--u)); }
-.ticket b { grid-area: 1 / 1; padding: 1.3rem 0.5rem 0 1.9rem; font-size: 6rem; line-height: 0.9; font-weight: 800; letter-spacing: -0.045em; }
-.ticket p { grid-area: 2 / 1; max-width: none; margin: 0; padding: 0.1rem 1.35rem 1rem 2.1rem; line-height: 1.3; }
-.ticket strong { display: block; font-size: 1.9375rem; line-height: 1.2; font-weight: 800; letter-spacing: -0.015em; }
-.ticket small { display: block; margin-top: 0.15rem; font-size: 1.0625rem; line-height: 1.3; font-weight: 500; text-wrap: balance; }
-.ticket-tear { grid-area: 1 / 2 / -1; position: relative; isolation: isolate; display: grid; place-items: center; width: 100%; margin: 0; padding: 0.5rem 0.75rem 0.5rem 0.5rem; border: 0; background: none; color: #141b2d; font: 800 1.375rem/1.15 var(--font); letter-spacing: -0.02em; word-spacing: 0; text-align: center; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ticket::after { position: absolute; z-index: -1; inset: calc(var(--u) * 2) calc(var(--tear) + var(--u) * 3) calc(var(--u) * 2) calc(var(--u) * 4); border: var(--u) solid var(--stock-dim); opacity: 0.55; clip-path: polygon(var(--u) 0, calc(100% - var(--u)) 0, calc(100% - var(--u)) var(--u), 100% var(--u), 100% calc(100% - var(--u)), calc(100% - var(--u)) calc(100% - var(--u)), calc(100% - var(--u)) 100%, var(--u) 100%, var(--u) calc(100% - var(--u)), 0 calc(100% - var(--u)), 0 var(--u), var(--u) var(--u)); }
+.ticket b { min-width: 6.3rem; padding: 0 0.3rem 0.2rem 0.9rem; white-space: nowrap; font-size: 2.75rem; line-height: 0.95; font-weight: 800; letter-spacing: -0.045em; }
+.ticket p { max-width: none; margin: 0; padding: 0.4rem 0.25rem; line-height: 1.3; }
+.ticket strong { display: block; font-size: 1.375rem; line-height: 1.2; font-weight: 800; letter-spacing: -0.015em; }
+.ticket strong .whole { font-size: 0.8em; }
+.ticket small { display: block; font-size: 0.9375rem; line-height: 1.25; font-weight: 500; text-wrap: balance; }
+.ticket-tear { grid-area: 1 / 3; align-self: stretch; position: relative; isolation: isolate; display: grid; place-items: center; width: 100%; margin: 0; padding: 0.5rem 0.6rem 0.5rem 0.4rem; border: 0; background: none; color: #141b2d; font: 800 1.0625rem/1.15 var(--font); letter-spacing: -0.02em; word-spacing: 0; text-align: center; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .ticket-tear::before { background: var(--gold); box-shadow: inset 0 var(--u) 0 #ffe591, inset 0 calc(var(--u) * -2) 0 var(--gold-lip);
   -webkit-mask: linear-gradient(#000 0 0) calc(var(--u) * 2) 0 / calc(100% - var(--u) * 4) 100% no-repeat, linear-gradient(#000 0 0) var(--u) 50% / var(--u) calc(100% - var(--u) * 4) no-repeat, repeating-linear-gradient(transparent 0 calc(var(--u) * 2), #000 0 calc(var(--u) * 4)) 0 0 / var(--u) calc(100% - var(--u) * 2) no-repeat, repeating-linear-gradient(transparent 0 var(--u), #000 0 calc(var(--u) * 4), transparent 0 calc(var(--u) * 5)) calc(100% - var(--u)) 0 / var(--u) 100% no-repeat, repeating-linear-gradient(transparent 0 calc(var(--u) * 2), #000 0 calc(var(--u) * 3), transparent 0 calc(var(--u) * 5)) 100% 0 / var(--u) 100% no-repeat;
   mask: linear-gradient(#000 0 0) calc(var(--u) * 2) 0 / calc(100% - var(--u) * 4) 100% no-repeat, linear-gradient(#000 0 0) var(--u) 50% / var(--u) calc(100% - var(--u) * 4) no-repeat, repeating-linear-gradient(transparent 0 calc(var(--u) * 2), #000 0 calc(var(--u) * 4)) 0 0 / var(--u) calc(100% - var(--u) * 2) no-repeat, repeating-linear-gradient(transparent 0 var(--u), #000 0 calc(var(--u) * 4), transparent 0 calc(var(--u) * 5)) calc(100% - var(--u)) 0 / var(--u) 100% no-repeat, repeating-linear-gradient(transparent 0 calc(var(--u) * 2), #000 0 calc(var(--u) * 3), transparent 0 calc(var(--u) * 5)) 100% 0 / var(--u) 100% no-repeat; }
@@ -2256,18 +2261,37 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .ticket-tear.is-torn { animation: torn 0.42s steps(7) forwards; pointer-events: none; }
 @keyframes torn { 25% { translate: calc(var(--u) * 1) 0; rotate: 2deg; } to { translate: calc(var(--u) * 5) calc(var(--u) * 6); rotate: 9deg; } }
 html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what it costs where they are is not known yet (boot.js) */
-@media (max-width: 63.99rem) {
-  .tickets { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; width: min(100%, 34rem); margin-inline: auto; }
-  .ticket { grid-template: 1fr / 5.75rem minmax(0, 1fr) 5.75rem; align-items: center; min-height: 6rem; }
-  .ticket::before { right: 5.75rem; } .ticket::after { display: none; }
-  .ticket b { grid-area: 1 / 1; padding: 0 0 0.2rem 0.9rem; font-size: 2.75rem; }
-  .ticket p { grid-area: 1 / 2; padding: 0.4rem 0.25rem; }
-  .ticket strong { font-size: 1.375rem; white-space: nowrap; } .ticket small { margin-top: 0; font-size: 0.875rem; line-height: 1.25; }
-  .ticket-tear { grid-area: 1 / 3; align-self: stretch; font-size: 1.0625rem; padding: 0.5rem 0.6rem 0.5rem 0.4rem; }
+/* side by side where there is the room for it in the reader's own letters, each with its number over its price */
+@container plans (width >= 58rem) {
+  .tickets { --tear: 7.5rem; width: 100%; }
+  .ticket { flex: 0 1 calc((100% - 3rem) / 3); grid-template: auto 1fr / minmax(0, 1fr) var(--tear); align-items: stretch; min-height: 13rem; }
+  .ticket::after { content: ''; }
+  .ticket b { padding: 1.3rem 0.5rem 0 1.9rem; font-size: 6rem; line-height: 0.9; }
+  .ticket p { grid-area: 2 / 1; padding: 0.1rem 1.35rem 1rem 2.1rem; }
+  .ticket strong { font-size: 2.25rem; line-height: 1.1; }
+  .ticket small { margin-top: 0.15rem; font-size: 1.0625rem; line-height: 1.3; }
+  .ticket-tear { grid-area: 1 / 2 / -1; padding: 0.5rem 0.75rem 0.5rem 0.5rem; font-size: 1.3125rem; }
+}
+/* a small phone, or a big one with its letters at twice the size: the number stands over its price there too, and then the end that tears off goes under both */
+@container plans (width < 21rem) {
+  .tickets { --tear: 4.6rem; }
+  .ticket { grid-template: auto auto / minmax(0, 1fr) var(--tear); padding-block: 0.6rem; }
+  .ticket b { grid-area: 1 / 1; min-width: 0; padding-bottom: 0; font-size: 2.5rem; }
+  .ticket p { grid-area: 2 / 1; padding: 0.1rem 0.25rem 0 1rem; }
+  .ticket-tear { grid-area: 1 / 2 / 3; margin-block: -0.6rem; height: calc(100% + 1.2rem); }
+}
+@container plans (width < 13rem) {
+  .ticket { grid-template-columns: minmax(0, 1fr); padding-bottom: 0; }
+  .ticket::before { right: 0; bottom: 3rem; }
+  .ticket-tear { grid-area: 3 / 1; margin: 0.6rem 0 0; height: 3rem; }
 }
 @media (max-width: 39.99rem) {
-  .box-office > .wrap { grid-template-rows: auto minmax(12rem, 1fr) auto; min-height: min(100svh - var(--bar, 4rem), 46rem); padding: 2.25rem 0 1.75rem; }
+  .box-office:not([data-paying]) > .wrap { grid-template-rows: auto minmax(12rem, 1fr) auto; min-height: min(100svh - var(--bar, 4rem), 46rem); padding: 2.25rem 0 1.75rem; }
   .box-office h1 { padding: 0.35rem 0.5rem 0.45rem; font-size: min(1.5625rem, 6.3vw); }
+}
+@media (max-width: 39.99rem) and (max-height: 45rem) {   /* a phone's screen less its browser's bars: a little less paper, for more of the window */
+  .box-office:not([data-paying]) > .wrap { padding: 1.75rem 0 1.5rem; }
+  .tickets { row-gap: 0.6rem; } .ticket { min-height: 5.5rem; } .ticket p { padding-block: 0.25rem; } .ticket small { font-size: 0.875rem; }
 }
 /* An iPhone 6s, 7 or first SE stops at iOS 15, which cannot ask how wide a list is: there the same goes by the screen, which is the list and its two edges */
 @supports not (container-type: inline-size) {

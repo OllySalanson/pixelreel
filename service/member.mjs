@@ -115,42 +115,16 @@ function heapSvg(reelie, { from = 0, to = 240 } = {}) {
 }
 
 /**
- * What a reel is called on the plans page: a film to somebody signed out, who has not met a reel and took it for Instagram's or a
- * fishing rod's (24 Dec 2026), told of the name as they sign in (startPlans, site/js/till.js), and a reel to whoever has an account.
- */
-const CALLED = '<span class="for-out">films</span><span class="for-in">reels</span>';
-
-/**
- * The small pictures on the plans page, one for each reel (filmsHtml): `there` of them from the picture bank, `across` in a row, each in a place `wide` by `high` with
- * a `gap` between, all in one picture, site/art/plan-wall.png (scripts/plan-wall.mjs draws it).
- */
-export const PLAN_WALL = { there: 200, across: 20, wide: 24, high: 22, gap: 4 };
-
-/** `count` of the wall's pictures, `across` in a row, from its `from`th on: each row a strip cut out of the one picture. */
-function wallSvg(from, count, across) {
-  const { there, wide, high, gap } = PLAN_WALL, right = wide + gap, down = high + gap, all = [PLAN_WALL.across * right - gap, there / PLAN_WALL.across * down - gap];
-  const strips = Array.from({ length: Math.ceil(count / across) }, (_, row) => {
-    const at = (from + row * across) % there, long = Math.min(across, count - row * across) * right - gap;
-    return `<svg y="${row * down}" width="${long}" height="${high}" viewBox="${at % PLAN_WALL.across * right} ${Math.floor(at / PLAN_WALL.across) * down} ${long} ${high}"><image href="/site/art/plan-wall.png" width="${all[0]}" height="${all[1]}"/></svg>`;
-  });
-  const size = [across * right - gap, strips.length * down - gap];
-  return `<svg class="wall-${across}" viewBox="0 0 ${size.join(' ')}" width="${size[0]}" height="${size[1]}">${strips.join('')}</svg>`;
-}
-
-/** A small picture for each of `reels` new reels, twenty across, and ten on a phone: what a number buys, drawn. Nothing where there are not enough. */
-const filmsHtml = (reels) => (reels > PLAN_WALL.there ? '' : `<div class="plan-films" aria-hidden="true">${[PLAN_WALL.across, PLAN_WALL.across / 2].map((across) => wallSvg(0, reels, across)).join('')}</div>`);
-
-/**
- * The plans page's own part (`door`, Door.page): for somebody signed out, the free ones first, on their own, as the way in; then one list of what they have now and the plans on sale, each line its own key, how many reels that is
- * beside it, and the step before paying. Each plan is drawn at its first price (Till.page), with its price in every country it is sold in
+ * The plans page's own part (`door`, Door.page): the tickets on the counter of the box office (site/js/boxoffice.js), the free one first for somebody signed out, or what they have now, and then
+ * the plans on sale, each with how many reels it is, what it costs and its key; and the step before paying. Each plan is drawn at its first price (Till.page), with its price in every country it is sold in
  * (`data-prices`) and the time zones of each (`data-zones`), so that boot.js puts it right before the page is first drawn: in Ohio £1 became $2
  * as it was looked at (24 Dec 2026). till.js has the last word, once it has asked.
  */
 export function plansHtml({ free, till }, { escape }) {
-  // a ticket of the box office (boxoffice.js): how many reels, what they cost, and the end that tears off, which is its key
+  // the end that tears off is the key
   const ticket = ({ is = '', reels, many = reels, price, more, tear }) => `
         <li class="ticket" data-reels="${reels}"${is}><b>${many}<span class="sr-only"> reels a month</span></b><p><strong>${price}</strong> <small>${more}</small></p>${tear}</li>`;
-  const offer = ({ id, reels, price, prices, own }) => ticket({ is: ` data-plan="${escape(id)}"${prices ? ` data-prices="${escape(JSON.stringify(prices))}"` : ''}`, reels, price: `<span data-price>${escape(price)}</span> a month`,
+  const offer = ({ id, reels, price, prices, own }) => ticket({ is: ` data-plan="${escape(id)}"${prices ? ` data-prices="${escape(JSON.stringify(prices))}"` : ''}`, reels, price: `<span data-price>${escape(price)}</span> <span class="whole">a month</span>`,
     more: own ? 'Your name and logo at the end. Made first when it is busy.' : 'Stop any time', tear: `<button class="ticket-tear" type="button" data-choose>Get ${reels}</button>` });
   return `<div id="plans-pick">
       <p class="account-says" id="plans-says" role="status"></p>
