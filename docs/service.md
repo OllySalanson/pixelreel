@@ -321,6 +321,9 @@ it answers. Moves that would start within a beat of each other go a beat apart. 
 everything on a stage has still to come, the first of it comes in with the scene if its word
 is more than a second and a half away: a reel about autumn leaves showed an empty field for
 five of its eight seconds (23 Dec 2026).
+A cue that stands in the line word for word starts the move at its first word, small ones and all. Looked for by its telling words alone,
+"in one go" was found nowhere, and "get into your property" waited for "property": in 225 reels written for tests, 492 of 2,797 such
+cues were lost or began off their first word, 75 of them by half a second or more (24 December 2026).
 
 The timed reel replaces the one that was sent, so the page, the player in the chat, the
 video and the picture for link previews all play the same thing.

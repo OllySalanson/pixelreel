@@ -91,7 +91,7 @@ export const spokenWords = (say) => wordsOf(say).map(({ word, at }) => ({ word: 
  * said, and where that leaves a choice, the earliest. A picture's items are said in the order
  * they arrive, so their places run forwards through the line. A stage's moves (`inOrder`
  * false) are each where their own words are, and the order they are listed in only settles
- * a choice between places as good as each other.
+ * a choice between places as good as each other. A cue that stands in the line word for word is said there and nowhere else.
  */
 function placesSaid(labels, say, inOrder) {
   const words = spokenWords(say);
@@ -99,8 +99,12 @@ function placesSaid(labels, say, inOrder) {
   const wanted = labels.map(tellingWords), shared = new Map();
   for (const word of wanted.flat()) shared.set(word, (shared.get(word) ?? 0) + 1);
   // for each label, every place it could be: [index of the word, how much of the label is said there]
-  const places = wanted.map((mine) => {
-    const found = [];
+  const places = wanted.map((mine, n) => {
+    const found = [], whole = inOrder ? [] : spokenWords(labels[n]).map(({ word }) => word);
+    // a move's cue is words of the line itself, so it is where they stand together, small ones and all: "in one go" was found nowhere
+    // for being small words, and "get into your property" a second and a half late, on "property" (24 Dec 2026)
+    if (whole.length) words.forEach((_, i) => { if (whole.every((word, k) => words[i + k]?.word === word)) found.push([i, 1]); });
+    if (found.length) return found;
     words.forEach(({ word }, i) => {
       if (!mine.includes(word)) return;
       const near = new Set(words.slice(i, i + mine.length + 2).map((w) => w.word));

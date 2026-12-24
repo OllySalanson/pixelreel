@@ -235,6 +235,20 @@ describe("timing a stage's moves to the voice", () => {
     assert.deepEqual(asSaid.moves.map((m) => m.at), [count, arrive, pulse], 'the same times as when they are listed in the order they are said');
   });
 
+  it('takes a cue at its word: where it stands in the line as it is written, small words and all', () => {
+    const said = (cues, say) => spokenAt(cues, say, 10, { inOrder: false }), at = (words, say) => 0.12 + spokenWords(say)[words].at * 9.58;
+    const gas = "They'll need to turn your gas off for a short time, and to get into your property.";
+    near(said(['get into your property'], gas)[0], at(13, gas), 0.01, 'at "get", not a second later at "property"');
+    const tax = "You'll have to pay the rest of this year's Council Tax in one go.";
+    near(said(['in one go'], tax)[0], at(11, tax), 0.01, 'made of small words alone, it was found nowhere');
+    const party = 'Music must stop by eleven at night, and everybody must be out by half past.';
+    near(said(['must be out'], party)[0], at(9, party), 0.01, 'the "must" of these words, not the first one');
+    const help = "Go to GOV.UK and search for 'Get help from HMRC'.";
+    near(said(['Go to GOV.UK'], help)[0], at(0, help), 0.01, 'an address is as many words in the cue as in the line');
+    assert.deepEqual(said(['the moon'], gas), [null], 'one that is not there is still not found');
+    near(said(['their property is safe'], gas)[0], at(16, gas), 0.01, 'and one not quite as it was written is found by the words that tell');
+  });
+
   it('never leaves a stage empty for a word said late (a leaves reel, 23 Dec 2026)', () => {
     const say = 'Underneath, the leaf has yellow and orange colours that were there all summer. Now, with the green gone, you can finally see them.';
     const things = [{ id: 'tree', is: 'tree', spot: 'middle' }], moves = [{ do: 'arrive', who: 'tree', cue: 'finally see them' }, { do: 'glow', on: 'tree', cue: 'yellow and orange' }];
@@ -244,7 +258,7 @@ describe("timing a stage's moves to the voice", () => {
     const [late] = paceStage({ type: 'stage', place: 'outside', things: [...things, { id: 'sun', is: 'sun', spot: 'left', up: true }], moves }, say, 8).moves.map((m) => m.at);
     assert.ok(late > 5, `with the sun there already, the tree waits for its word: ${late}`);
     const [soon] = paceStage({ type: 'stage', place: 'outside', things, moves: [{ do: 'arrive', who: 'tree', cue: 'the leaf has' }] }, say, 8).moves.map((m) => m.at);
-    near(soon, 1.1, 0.4, 'and one named early comes on its word');
+    near(soon, 0.7, 0.3, 'and one named early comes on its word');
   });
 
   it('keeps a move listed after another it depends on waiting for it', () => {

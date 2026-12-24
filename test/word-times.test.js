@@ -44,7 +44,7 @@ describe('when each word is said', () => {
   it('sets a picture going on its word, however long the word before it took', () => {
     // she lingers over the sum: by the letters alone, the bailiff came in more than a second before he was spoken of
     const say = 'Pay £212.40 by Friday, or the bailiff may come.', said = wordTimes(say, marksOf(say, 300, { '£212.40': 2600 }));
-    const things = [{ id: 'you', is: 'person', spot: 'left' }, { id: 'him', is: 'man', spot: 'right' }], stage = { type: 'stage', place: 'room', things, moves: [{ do: 'arrive', who: 'him', cue: 'the bailiff' }] };
+    const things = [{ id: 'you', is: 'person', spot: 'left' }, { id: 'him', is: 'man', spot: 'right' }], stage = { type: 'stage', place: 'room', things, moves: [{ do: 'arrive', who: 'him', cue: 'bailiff' }] };
     const rows = [['Friday', '£212.40'], ['Bailiff', 'After that']];
     const raw = { format: 'pixelreel/1', title: 'T', scenes: [{ title: 'A', caption: 'A.', say, picture: stage }] }, clip = { text: say, file: 'a.mp3', seconds: 5 };
     const [exact, guess] = [{ ...clip, said }, clip].map((one) => paceReel(raw, { clips: [one] }).scenes[0].picture.moves[0].at);
