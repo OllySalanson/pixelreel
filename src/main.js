@@ -249,8 +249,8 @@ async function start() {
     });
     showLabel(playBtn, state.playing ? words.pause : state.ended ? words.replay : words.play);
     showLabel(muteBtn, state.muted ? words.soundOn : words.soundOff);
-    bigPlay.hidden = !(intro || state.ended);
-    $('bigplay-label').textContent = state.ended ? words.again : words.play;
+    bigPlay.hidden = !intro;   // at the end it lay over whoever is in the last picture, and Replay is just under it (24 Dec 2026)
+    $('bigplay-label').textContent = words.play;
     if (other) { retime(); fitCaption(); }
     paintCaption();
   }
