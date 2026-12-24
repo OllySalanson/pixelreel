@@ -204,7 +204,7 @@ export async function startSofa(room) {
     const landed = busy ? pile.filter((p) => still || t > p.wait + FLIES).length / pile.length : 0, high = busy ? seat - Math.min(...pile.filter((p) => Math.abs(p.x + p.w / 2 - mid[asking]) < p.w).map((p) => p.y), seat) : 0;
     // whoever is under the pile climbs as it grows, so that nobody is lost in it
     const climbs = (over, most) => Math.round(landed * Math.max(0, Math.min(most, high - over)));
-    const reelie = { x: thin ? mid.cat - 2 : Math.round((mid.adult + (mid.child ?? W - L.ends)) / 2) - 5, feet: top + (thin ? 9 : 8) - climbs(L.back - 4, 40) };
+    const reelie = { x: thin ? mid.cat - 2 : Math.round((mid.adult + (mid.child ?? W - L.ends)) / 2) - 5, feet: top + (thin ? 11 : 8) - climbs(L.back - 4, 40) };
     const speaks = (name) => busy && asking === name && (still || t < pile.at(-1).wait + FLIES);
     const people = there.map((name) => {
       const x = mid[name], o = cast[name], asks = !busy && L.screen && name === turn, breath = still ? 0 : Number(Math.floor(now / 1500 + there.indexOf(name) * 0.37) % 2 === 0);
@@ -349,8 +349,6 @@ export async function startSofa(room) {
   new IntersectionObserver(([one]) => { seen = one.isIntersecting; if (seen) again(); }).observe(room);
   onComfortChange(anew);
   anew();
-  // whoever's price somebody chose goes with them on the ticket they sign in with (door.js)
-  room.portrait = (name) => { const o = cast[name], one = Object.assign(canvas(), { width: o.w, height: o.h }); one.getContext('2d').drawImage(art, o.x + 4 * o.w, o.y, o.w, o.h, 0, 0, o.w, o.h); return one; };
   room.dataset.drawn = '';
   // the prices wait for none of the reels: three come now, and the rest once all is quiet, or, on a slow or a counted line, only as they are asked for
   await load(3);

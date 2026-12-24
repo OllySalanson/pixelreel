@@ -15,8 +15,8 @@ await Promise.all(LOOKS.flatMap(([name, engine, how, kept]) => ['', '-in'].map(a
     const which = ['tablet', 'iphone', 'small'].includes(name) ? 1 : 0;
     // stopped as it starts, and set by hand to four moments of its flight
     await page.evaluate(() => { const own = Element.prototype.animate; Element.prototype.animate = function (...all) { const a = own.apply(this, all); if (this.classList.contains('ticket')) { a.pause(); globalThis.flight = a; } return a; }; });
-    const key = page.locator('[data-choose]:visible').nth(which); await key.scrollIntoViewIfNeeded(); const pressed = Date.now(); await key.click(); await page.waitForFunction(() => document.querySelector('.ticket:not([popover])')?.getClientRects().length, null, { timeout: 5000 });
-    console.log(me, 'next step there after', Date.now() - pressed, 'ms');
+    const key = page.locator('[data-choose]:visible').nth(which); await key.scrollIntoViewIfNeeded(); await key.evaluate((k) => { k.addEventListener('click', () => { const at = performance.now(); const look = () => { if (document.querySelector('.ticket:not([popover])')?.getClientRects().length) globalThis.took = Math.round(performance.now() - at); else setTimeout(look, 0); }; look(); }, { capture: true }); }); await key.click(); await page.waitForFunction(() => globalThis.took !== undefined, null, { timeout: 8000 });
+    console.log(me, 'next step there after', await page.evaluate(() => took), 'ms');
     if (await page.evaluate(() => Boolean(globalThis.flight))) for (const [n, at] of (['laptop', 'phone'].includes(name) ? [60, 114, 200, 290] : [200]).entries()) { await page.evaluate((ms) => { flight.currentTime = ms; }, at); await page.waitForTimeout(120); await page.screenshot({ path: `${out}/${me}-air${n}.png` }); }
     else console.log(me, 'no flight');
     if (signed) console.log(me, 'Pay can be pressed as it flies:', await page.evaluate(() => { const go = document.getElementById('till-go'), r = go.getBoundingClientRect(); return [go.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)), Math.round(r.bottom), innerHeight]; }));

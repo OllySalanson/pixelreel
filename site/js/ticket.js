@@ -10,15 +10,15 @@ import { hopHeight, lookAt, reelie, REELIE } from './landscape.js';
 const INK = '#1a1a24', GREEN = { deep: '#123c33', low: '#1a5245', base: '#24705c', mid: '#2e8a70', high: '#48ab8b', torn: '#c9efe0' }, GOLD = { lit: '#ffe591', base: '#ffcc4d', ray: '#ffd873', lip: '#c98a12' };
 const CAP = ['...kkkkkkkkk...', '..krrrrrrrrrk..', '.krssrrrrrrxxk.', '.krsrrrrrrrxxk.', '.krsrrrrrrrxxk.', '.kyhyhyhyhyyok.', '..kkkkkkkkkkk..'];
 const CAP_INKS = { k: INK, r: '#d63a3a', s: '#ff8a78', x: '#98222f', y: '#ffcc4d', h: '#fff0b0', o: '#c98a12' };
-/** In cells: how much of the picture is over the ticket's own top edge, for the cap and for a hop, and how wide its gold end is. */
-const OVER = 16, END = 37;
+/** In cells, how much of the picture is over the ticket's own top edge, for the cap and for a hop. */
+const OVER = 16;
 const FLIES = 380;
 
-/** The paper itself, `w` cells by `h`: its left edge torn off a roll, and a gold end with a row of holes before it. */
-export function paper(px, w, h, top = 0) {
-  const holes = w - END, tooth = (y) => [2, 1, 0, 1][y % 4], near = (x, y, cx, cy, r) => (x - cx) ** 2 + (y - cy) ** 2 < r * r;
+/** The paper itself, `w` cells by `h`: its left edge torn off a roll, and a gold end `end` wide with a row of holes before it. */
+export function paper(px, w, h, end, top = 0) {
+  const holes = w - end, tooth = (y) => [2, 1, 0, 1][y % 4], near = (x, y, cx, cy, r) => (x - cx) ** 2 + (y - cy) ** 2 < r * r;
   const on = (x, y) => y >= 1 && y < h - 1 && x >= 1 + tooth(y) && x < w - 1 && ![[w - 1, 0], [w - 1, h - 1]].some(([cx, cy]) => near(x, y, cx, cy, 4)) && ![0, h - 1].some((cy) => near(x, y, holes, cy, 4));
-  const middle = [holes + END / 2, h * 0.55];
+  const middle = [holes + end / 2, h * 0.55];
   const inkOf = (x, y) => {
     if (!on(x, y)) return [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => on(x + a, y + b)) ? INK : null;
     if (x === holes) return y % 3 ? GOLD.base : INK;
@@ -45,29 +45,31 @@ export function taker(px, x, foot, t, how) {
   px.sprite(CAP, x + 6, top - 4 + bob, 1, false, CAP_INKS);
 }
 
-/** The ticket for `plan`, to be put where it goes: its words are the page's own, and the rest is drawn under them. */
-export function ticketOf({ reels, price }) {
+/** The ticket for what `seat` on the sofa is for (plansHtml, service/member.mjs), in that seat's own words, to be put where it goes: the rest is drawn under them. */
+export function ticketOf(seat) {
   const make = (tag, how = {}, ...inside) => { const one = Object.assign(document.createElement(tag), how); one.append(...inside); return one; };
   const canvas = make('canvas', { ariaHidden: 'true' }), g = canvas.getContext('2d'), px = createKit(g), begun = performance.now();
-  const ticket = make('div', { className: 'ticket' }, canvas,
-    make('p', { className: 'ticket-many' }, make('b', { textContent: reels }), ' reels'), make('p', { className: 'ticket-price' }, make('strong', { textContent: price }), ' a month'));
-  let w = 0, h = 0, cell = 0, still = null, hopped = -1e6, pointer = null, ticking = false, seen = false;
+  const ticket = make('div', { className: 'ticket' }, canvas, ...[['.seat-many', 'b'], ['.seat-price', 'strong']].map(([line, large]) => {
+    const all = seat.querySelector(line).textContent, big = seat.querySelector(`${line} ${large}`).textContent;
+    return make('p', {}, make('b', { textContent: big }), all.slice(big.length));
+  }));
+  let w = 0, h = 0, cell = 0, end = 0, still = null, hopped = -1e6, pointer = null, ticking = false, seen = false;
   const paint = (now = performance.now()) => {
     if (!w) return;
-    const box = canvas.getBoundingClientRect(), x = w - Math.round((END + REELIE.w) / 2), foot = OVER + h - 3;
+    const box = canvas.getBoundingClientRect(), x = w - Math.round((end + REELIE.w) / 2), foot = OVER + h - 3;
     const look = calm() ? null : pointer ? lookAt(x + 13, foot - 15, (pointer[0] - box.left) / cell, (pointer[1] - box.top) / cell) : [-1, 0];   // at what they are buying
     g.setTransform(cell, 0, 0, cell, 0, 0); g.imageSmoothingEnabled = false;
     g.clearRect(0, 0, w, OVER + h);
     g.drawImage(still, 0, 0);
-    taker(px, x, foot, (now - begun) / 1000, { still: calm(), look, hop: hopHeight((now - hopped) / 1000) });
+    if (end) taker(px, x, foot, (now - begun) / 1000, { still: calm(), look, hop: hopHeight((now - hopped) / 1000) });
   };
   const size = () => {
-    const box = ticket.getBoundingClientRect(), each = parseFloat(getComputedStyle(ticket).getPropertyValue('--cell')) || 3, now = [Math.round(ticket.offsetWidth / each), Math.round(ticket.offsetHeight / each)];
-    if (!box.width || (now[0] === w && now[1] === h && each === cell)) return;
-    [w, h] = now; cell = each;
+    const [each, wide] = ['--cell', '--end'].map((name) => parseFloat(getComputedStyle(ticket).getPropertyValue(name))), now = [ticket.offsetWidth, ticket.offsetHeight].map((v) => Math.round(v / each));
+    if (!now[0] || (now[0] === w && now[1] === h && each === cell)) return;
+    [w, h] = now; cell = each; end = wide;
     Object.assign(canvas, { width: w * cell, height: (OVER + h) * cell });
     still = Object.assign(document.createElement('canvas'), { width: w, height: OVER + h });
-    paper(createKit(still.getContext('2d')), w, h, OVER);
+    paper(createKit(still.getContext('2d')), w, h, end, OVER);
     paint();
     ticket.dataset.drawn = '';
   };
@@ -93,14 +95,14 @@ export function ticketOf({ reels, price }) {
   return ticket;
 }
 
-/** Has the ticket for `plan` tear off out of `key`, which was at `from` as it was pressed, and land on `ticket`, which is in its place already. */
-export function tearOff(from, ticket, plan) {
+/** Has the ticket for `seat` tear off out of its key, which was at `from` as it was pressed, and land on `ticket`, which is in its place already. */
+export function tearOff(from, ticket, seat) {
   const to = ticket.getBoundingClientRect();
   if (calm() || !from?.width || !to.width || !ticket.showPopover) return;
-  const flying = ticketOf(plan), [x, y] = [from.left + from.width / 2 - to.left - to.width / 2, from.top + from.height / 2 - to.top - to.height / 2], small = Math.min(1, from.width / to.width);
+  const flying = ticketOf(seat), [x, y] = [from.left + from.width / 2 - to.left - to.width / 2, from.top + from.height / 2 - to.top - to.height / 2], small = Math.min(1, from.width / to.width);
   flying.popover = 'manual'; flying.ariaHidden = 'true';   // over everything, the panel for signing in too
   Object.assign(flying.style, { left: `${to.left}px`, top: `${to.top}px`, width: `${to.width}px`, height: `${to.height}px` });
-  document.body.append(flying);
+  ticket.after(flying);
   flying.showPopover();
   ticket.style.visibility = 'hidden';
   flying.animate([

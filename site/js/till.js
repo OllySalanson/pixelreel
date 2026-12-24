@@ -434,10 +434,12 @@ export function startPlans(door) {
   };
 
   /** Writes the step before paying for `plan`: with what is taken `today`, once that is known. */
+  const seatOf = (plan) => cards.find((one) => one.dataset.plan === plan.id);
+  let ticketed = '';
   const paintStep = (plan, today = null) => {
     const { title, days, lines, by } = payingSays(plan, paysNow(), { today }), a = (tag, textContent) => Object.assign(document.createElement(tag), { textContent });
     $('till-title').textContent = title;
-    if ($('till-ticket').dataset.plan !== plan.id + plan.price) { $('till-ticket').dataset.plan = plan.id + plan.price; $('till-ticket').replaceChildren(ticketOf(plan)); }
+    if (ticketed !== plan.id + plan.price) { ticketed = plan.id + plan.price; $('till-ticket').replaceChildren(ticketOf(seatOf(plan))); }
     $('till-days').replaceChildren(...leaves(days.map(({ on, price, gets, was }) => ({ on, big: price, small: gets, was }))));
     $('till-facts').replaceChildren(...lines.map((line) => a('p', line)));
     $('till-by').textContent = by;
@@ -458,7 +460,7 @@ export function startPlans(door) {
     if ($('till-seller')) $('till-seller').textContent = `Sold by ${shown.seller.name}. ${shown.seller.email}`;   // else the way to who that is, in the terms
     askSure(plan);
     $('till-title').focus();   // for a screen reader to begin at, and the keyboard to go on from
-    if (at) tearOff(at, $('till-ticket').firstElementChild, plan);
+    if (at) tearOff(at, $('till-ticket').firstElementChild, seatOf(plan));
   };
   // signed in, or their address checked, since: on with the plan they chose
   const on = () => {
@@ -487,9 +489,9 @@ export function startPlans(door) {
     keep(plan);
     if (shown.signedIn) says.textContent = await door.prove({ from });
     else {
-      const ticket = ticketOf(plan);
+      const ticket = ticketOf(one);
       door.signUp('', { from, said: 'Sign in first. Nothing is paid yet.', to: ticket });
-      tearOff(from.getBoundingClientRect(), ticket, plan);
+      tearOff(from.getBoundingClientRect(), ticket, one);
     }
   }, says);   // on a slow line what they cost is not here yet, and the press said nothing: the key says One moment. until it is
   addEventListener('pixelreel-account', () => { load().then((now) => { if (now) on(); }); });

@@ -7,17 +7,17 @@ import { paper, taker, tearOff, ticketOf } from '../site/js/ticket.js';
 import { fakeContext } from './fake-canvas.js';
 import { onPage } from './small-page.js';
 
-const PLAN = { id: 'small', reels: 40, price: '£3' };
+const PAGE = '<html><body><ul><li><p class="seat-many"><b>40</b> reels</p><p class="seat-price"><strong><span>£3</span></strong> a month</p></li></ul></body></html>';
 /** What is painted by `draw`, by where: 'x,y' to a colour. */
 const cells = (draw) => { const g = fakeContext(); draw(createKit(g)); const at = new Map(); for (const r of g.rects) for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) at.set(`${x},${y}`, r.c.toLowerCase()); return at; };
 
 describe('the ticket for what they are buying', () => {
-  it('has the words of the seat they pressed, and is somebody\'s to read out', () => onPage('<html><body></body></html>', {}, () => {
-    assert.equal(ticketOf(PLAN).querySelectorAll('p').map((p) => p.textContent).join(', '), '40 reels, £3 a month');
+  it('has the words of the seat they pressed', () => onPage(PAGE, {}, ({ document }) => {
+    assert.deepEqual(ticketOf(document.querySelector('li')).querySelectorAll('p').map((p) => [p.textContent, p.querySelector('b').textContent]), [['40 reels', '40'], ['£3 a month', '£3']]);
   }));
 
   it('is torn down its left edge, has ink all round it, and a gold end behind a row of holes', () => {
-    const w = 114, h = 30, at = cells((px) => paper(px, w, h)), left = Array.from({ length: h - 2 }, (_, y) => Array.from({ length: w }, (__, x) => x).find((x) => at.has(`${x},${y + 1}`)));
+    const w = 114, h = 30, at = cells((px) => paper(px, w, h, 37)), left = Array.from({ length: h - 2 }, (_, y) => Array.from({ length: w }, (__, x) => x).find((x) => at.has(`${x},${y + 1}`)));
     assert.deepEqual([...new Set(left)].sort(), [0, 1, 2], 'teeth, and no straight cut');
     for (const [where, ink] of at) {
       const [x, y] = where.split(',').map(Number);
@@ -32,13 +32,13 @@ describe('the ticket for what they are buying', () => {
     assert.equal(cap(0) - cap(6), 6);
   });
 
-  it('holds nothing up: with no movement wanted, in an old browser, or for somebody back from signing in, it is simply there', () => onPage('<html><body><div></div></body></html>', {}, ({ document }) => {
-    const ticket = ticketOf(PLAN), body = document.querySelector('body'), key = { left: 10, top: 10, width: 100, height: 40 };
+  it('holds nothing up: with no movement wanted, in an old browser, or for somebody back from signing in, it is simply there', () => onPage(PAGE, {}, ({ document }) => {
+    const seat = document.querySelector('li'), ticket = ticketOf(seat), body = document.querySelector('body'), key = { left: 10, top: 10, width: 100, height: 40 };
     body.append(ticket);
-    for (const from of [null, undefined, key]) assert.doesNotThrow(() => tearOff(from, ticket, PLAN));
+    for (const from of [null, undefined, key]) assert.doesNotThrow(() => tearOff(from, ticket, seat));
     assert.equal(document.querySelectorAll('.ticket').length, 1);
     ticket.getBoundingClientRect = () => ({ left: 0, top: 0, width: 300, height: 90 });
-    tearOff(key, ticket, PLAN);
+    tearOff(key, ticket, seat);
     assert.equal(document.querySelectorAll('.ticket').length, 1, 'an old browser has no way to lay it over everything');
   }));
 
