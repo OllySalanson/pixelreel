@@ -6,6 +6,7 @@ import { tidyLine, withLine } from '../../src/line.js';
 import { calm } from './calm.js';
 import { unreached } from './mine.js';
 import { clearOfKeyboard, KEYBOARD_LEAST } from './notes.js';
+import { submit } from './older.js';
 import { readReel } from './reels.js';
 
 /** For how long into a line a press to change the words is still for the one before it. */
@@ -197,7 +198,7 @@ export function startLines({ player, id, key, raw, local }) {
     // one line, so Enter is done, as the key on a phone's keyboard says; and Escape leaves it as it was
     box.addEventListener('keydown', (e) => {
       e.stopPropagation();   // the player's keys are the page's: Space is a space here
-      if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); form.requestSubmit(); }
+      if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); submit(form); }
       if (e.key === 'Escape') leave.click();
     });
     leave.addEventListener('click', () => { if (go.disabled) return; const scene = sceneWith(reel, at, said); if (scene) player.tryScene(at, scene); close(); });

@@ -1,5 +1,6 @@
-// In one of Playwright's older boxes (visit-older-iphones.sh): on an iPhone's screen, does Play play a reel, and can Make it
-// be pressed once something is typed? Nothing is made and no reel's count is added to. Fails, saying what did not work.
+// In one of Playwright's older boxes (visit-older-iphones.sh): on an iPhone's screen, does Play play a reel, can Make it be pressed
+// once something is typed, and does Stop them, for our emails, come to an answer? Nothing is made, no reel's count is added to, and
+// the link whose emails are to stop is nobody's. Fails, saying what did not work.
 /* global document */
 import { createRequire } from 'node:module';
 
@@ -40,6 +41,10 @@ await look('Play plays', '/watch/volcano', async (page) => {
 await look('Make it can be pressed', '/', async (page) => {
   await page.locator('#mynotes-box').fill('why is the sky blue');
   return comes(page, () => document.querySelector('#mynotes-make')?.disabled === false, 15);
+});
+await look('Stop them comes to an answer', '/stop#nobody', async (page) => {
+  await page.locator('#stop-go').tap({ timeout: 15000 });
+  return comes(page, () => document.querySelector('#stop-title')?.textContent === 'That link does not work.', 15);
 });
 await browser.close();
 process.exitCode = wrong.length ? 1 : 0;

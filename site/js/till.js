@@ -8,6 +8,7 @@ import { count, countPaid, mention } from './count.js';
 import { zoneHere } from './given.js';
 import { placeHeaders, uncounted } from './place.js';
 import { unreached } from './mine.js';
+import { within } from './older.js';
 
 /** What the page says when a press of the till's was not done. None says nothing was taken where that is not known: pressing again never pays twice. */
 export const TILL_SAYS = {
@@ -326,8 +327,8 @@ export function startPlans(door) {
     if (move.hidden) return;
     [$('till-sure-says').textContent] = sureSays(plan);
     $('till-sure-card').textContent = 'One moment.';
-    const said = await fetch('/account/plan/sum', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders() }, body: JSON.stringify({ plan: plan.id }), signal: AbortSignal.timeout(SUM_MS) })
-      .then((res) => (res.ok ? res.json() : {}), () => ({}));
+    const body = JSON.stringify({ plan: plan.id }), headers = { 'content-type': 'application/json', ...placeHeaders() };
+    const said = await within(SUM_MS, (signal) => fetch('/account/plan/sum', { method: 'POST', headers, body, signal }).then((res) => (res.ok ? res.json() : {}))).catch(() => ({}));
     if (chosen !== plan) return;
     sum = said;
     if (!sum.today) { $('till-sure-card').textContent = UNSUMMED; return; }
