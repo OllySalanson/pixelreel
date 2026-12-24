@@ -8,7 +8,8 @@
 // have gone or no longer show their number: run it before changing one, and now and then besides.
 import { countryOf } from '../site/js/place.js';
 import { CAREFUL } from './daybook.mjs';
-import { shutSays } from './open.mjs';
+import { shutSays } from '../site/js/open.js';
+import { helplinePages } from '../site/js/trouble-lines.js';
 
 /** The day every number and address here was last read off its own page. */
 export const SEEN = '2026-12-24';
@@ -34,7 +35,7 @@ const WEEKDAYS = (from, to) => [[1, 5, from, to]], EW = 'england-and-wales';
 /**
  * Who to ring about it, as said on the page: what to do, then each number in braces, with why it is the one to ring after a bar. `seen` is the helpline's own page, where that is read (GOV.UK's
  * page on abuse gave Wales's number with a digit wrong on 24 Dec 2026). A line that is not always open has its week, whose holidays it
- * keeps and when else it is shut (open.mjs), and `hours`, the words its page says that in, which `npm run official` looks for; `after`
+ * keeps and when else it is shut (site/js/open.js), and `hours`, the words its page says that in, which `npm run official` looks for; `after`
  * is who to ring while it is shut. One whose page does not say when it is open says nothing of it here.
  */
 export const LINES = {
@@ -327,6 +328,7 @@ export function everyAddress() {
   for (const [number, url] of Object.entries(EMERGENCY_SEEN)) add(url, [number]);
   for (const line of Object.values(LINES)) add(line.seen, ringsOf(line));
   for (const by of [...LIST.map((one) => one.page), ...Object.values(GENERAL)]) for (const page of Object.values(by ?? {})) if (page) add(page.url);
-  const hours = (url) => Object.values(LINES).filter((line) => line.seen === url && line.hours).map((line) => line.hours);
+  for (const { url, numbers } of helplinePages()) add(url, numbers);
+  const hours = (url) => [...helplinePages().filter((page) => page.url === url).flatMap((page) => page.hours), ...Object.values(LINES).filter((line) => line.seen === url && line.hours).map((line) => line.hours)];
   return [...all].map(([url, numbers]) => ({ url, numbers, hours: hours(url) }));
 }

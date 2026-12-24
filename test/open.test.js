@@ -1,8 +1,9 @@
-// When a helpline is open, and that a page never sends anybody to one that is shut, or to one that is not theirs (service/open.mjs, service/official.mjs).
+// When a helpline is open, and that a page never sends anybody to one that is shut, or to one that is not theirs (site/js/open.js, service/official.mjs).
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { helpAsked, helpFor, helpOf, LINES } from '../service/official.mjs';
-import { HOLIDAYS, nextOpen, shutSays } from '../service/open.mjs';
+import { HOLIDAYS, nextOpen, shutSays } from '../site/js/open.js';
+import { HELPLINES } from '../site/js/trouble-lines.js';
 
 const at = (time) => Date.parse(time);
 /** What the page of a reel about `words`, asked in `place` at `time`, says over its player. */
@@ -19,6 +20,15 @@ describe('when a helpline is open', () => {
       ['2026-12-24T12:29:00Z', ''], ['2026-12-24T12:30:00Z', 'Shut now. Opens 9am on Monday 4 January.'], ['2026-12-31T11:00:00Z', 'Shut now. Opens 9am on Monday.'],
       ['2027-01-04T08:59:00Z', 'Shut now. Opens 9am today.'], ['2027-01-04T09:00:00Z', '']
     ]) assert.equal(shutSays(debt, at(time)), said, time);
+  });
+
+  it('knows the days that are not like the others, a holiday it is open on too', () => {
+    const { cruse } = HELPLINES;   // 10am to 2pm on Christmas Eve, Christmas Day, and from 28 December to 1 January; its Tuesdays begin at 1pm
+    for (const [time, said] of [
+      ['2026-12-24T09:45:00Z', 'Shut now. Opens 10am today.'], ['2026-12-24T14:00:00Z', 'Shut now. Opens 10am tomorrow.'], ['2026-12-25T10:00:00Z', ''], ['2026-12-25T14:00:00Z', 'Shut now. Opens 10am on Monday.'],
+      ['2026-12-28T11:00:00Z', ''], ['2026-12-29T11:00:00Z', ''], ['2027-01-01T13:59:00Z', ''], ['2027-01-01T14:00:00Z', 'Shut now. Opens 9:30am on Monday.'], ['2027-01-05T11:00:00Z', 'Shut now. Opens 1pm today.']
+    ]) assert.equal(shutSays(cruse, at(time)), said, time);
+    assert.match(shutSays(cruse, at('2027-03-26T11:00:00Z')), /^Shut now\. Opens 1pm on Tuesday/, 'and every other bank holiday as before');
   });
 
   it('goes by the clock on the wall in summer, and by bank holidays', () => {
