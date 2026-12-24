@@ -67,7 +67,8 @@ const HARD = [
   { name: 'how-chatgpt-talks', scene: 3, kind: 'A hard question' },
   { name: 'dark-matter', scene: 5, kind: 'A hard question' },
   { name: 'butterfly-tornado', scene: 7, kind: 'A hard question' },
-  { name: 'bigger-infinities', scene: 6, kind: 'A hard question' }
+  { name: 'bigger-infinities', scene: 6, kind: 'A hard question' },
+  { name: 'what-bitcoin-is', scene: 4, kind: 'A hard question' }
 ];
 
 /** The reel that explains Pixel Reel, on How it works, and as a poster among the examples on a reel's own page. */
