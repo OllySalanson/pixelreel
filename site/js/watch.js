@@ -29,7 +29,7 @@ import { drawnAs, NOBODY, readYou, youAs } from './looks.js';
 import { startWhich } from './which.js';
 import { sad } from './gentle.js';
 import { MAYBE_MS, Moment, paintQuiet } from './quiet.js';
-import { troubleIn } from './trouble.js';
+import { promiseOnly, troubleIn } from './trouble.js';
 import { MAYBE_UNDER, sayMaybe, sayTrouble } from './trouble-lines.js';
 import { fitCanvas, PRESSED, ReelPlayer } from './player.js';
 import { askedToPlay, askToPlay, CANNOT_PLAY, endOf, LONG_NAME, readable, readReel, readyWords, showOf, steadyReady, stepOf, tellUnheard, waitingFor, wholeSentences, youIn } from './reels.js';
@@ -240,7 +240,7 @@ export function startWatching() {
   const above = document.getElementById('watch-urgent'), maybe = document.getElementById('watch-maybe'), own999 = callsNow(urgent);
   const rule = urgent?.startsWith('own-') ? urgent.slice(4) : urgent === 'harm' ? 'die' : own999 ? null : troubleIn(said);
   if (urgent?.startsWith('own-')) urgent = null;
-  const moment = new Moment({ said, rule, urgent: own999, playful: 'playful' in holder.dataset });
+  const moment = new Moment({ said, rule, urgent: own999, playful: 'playful' in holder.dataset, promised: rule === 'child' && promiseOnly(said) });
   // its end says whose it is, as the home page's reel ends "That is Pixel Reel." (round 57: at the end of the first reel Jo made, nothing said it was
   // theirs), and what it is, where it is an ordinary question
   const yours = () => (moment.named ? 'That is your pixel reel.' : 'That is your reel.');

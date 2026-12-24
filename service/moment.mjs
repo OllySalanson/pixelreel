@@ -11,7 +11,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { centsOf } from './alike.mjs';
 import { askWhole } from './costs.mjs';
 import { DayCap } from './limits.mjs';
-import { emergencyIn, goesAway, KINDS, promisesOnly, troubleIn } from '../site/js/trouble.js';
+import { emergencyIn, goesAway, KINDS, troubleIn } from '../site/js/trouble.js';
 import { callsNow } from '../site/js/official.js';
 import { has, near, tidied } from '../site/js/urgent.js';
 
@@ -110,7 +110,7 @@ const asTyped = (line) => line.replace(/\byou(?:'re| are)\b/gi, 'I am').replace(
  */
 export const filmTrouble = (words) => {
   const lines = String(words).split(/(?<=[.!?])\s+/).filter((line) => !/\d{3}/.test(line));
-  const outright = saidOutright(lines), kept = promisesOnly(words), plain = lines.map(plainly).map((line) => (kept ? line.replace(/ left out\b/gi, '') : line)), heard = heardIn(plain) ?? turned(heardIn(plain.map(asTyped)));
+  const outright = saidOutright(lines), plain = lines.map(plainly), heard = heardIn(plain) ?? turned(heardIn(plain.map(asTyped)));
   return SURER.includes(outright) ? outright : heard ?? outright;   // "your mum hits you" is a child's, as the rules hear, and not a partner's
 };
 
