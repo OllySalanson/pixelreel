@@ -5,6 +5,7 @@
 // service's too.
 
 import { countPaid } from './count.js';
+import { zoneHere } from './given.js';
 import { placeHeaders } from './place.js';
 import { unreached } from './mine.js';
 
@@ -26,14 +27,17 @@ export const PAID_SAYS = { yes: 'Thank you. That is paid.', wait: 'Your payment 
 /** What the account page says first as somebody who pays presses Close account, before their second press closes it. */
 export const CLOSING_SAYS = 'This stops what you pay, and ends the month you paid for.';
 
-/** A day in words, on the visitor's own clock: "23 January". */
-export const daySays = (at, zone = undefined) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: zone }).format(at);
+/**
+ * A day in words, "23 January", in time zone `zone`, or on the visitor's own clock. A day about money is always said in the zone it
+ * was bought in (`pay.zone`), on every page and in every email (letters.mjs), wherever they look at it from: at the ends of a day two
+ * zones have two names for one moment, and the page said 27 February where the email said 28 (24 Dec 2026).
+ */
+export const daySays = (at, zone = undefined) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: zoneHere(zone) }).format(at);
 
-/** The same day a month on from `at`, or that month's last: when the next month is paid, as Stripe bills. */
+/** The moment the next month is paid, as Stripe bills: the same day a month on from `at` in Greenwich, or that month's last, at the same time of day. */
 export function monthOn(at) {
-  const day = new Date(at), next = new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth() + 1, 1, 12));
-  next.setUTCDate(Math.min(day.getUTCDate(), new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth() + 2, 0)).getUTCDate()));
-  return next.getTime();
+  const day = new Date(at), last = new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth() + 2, 0)).getUTCDate();
+  return Date.UTC(day.getUTCFullYear(), day.getUTCMonth() + 1, Math.min(day.getUTCDate(), last)) + (at % 86_400_000);
 }
 
 /** What the till says once nothing more will be taken. */
@@ -42,7 +46,7 @@ const STOPPED_SAYS = 'You have stopped. No more will be taken.';
 const reelsSay = (n) => `${n} new reel${n === 1 ? '' : 's'}`;
 
 /** How what somebody pays stands (`pay`, Till.shown), in words. */
-export function paySays(pay, { now = Date.now(), zone = undefined } = {}) {
+export function paySays(pay, { now = Date.now(), zone = pay?.zone } = {}) {
   if (!pay) return '';
   const day = pay.until ? daySays(pay.until, zone) : '';
   if (pay.state === 'ends') return `${STOPPED_SAYS} What you paid for lasts until ${day}.${pay.refund > now ? ` Want your money back? Email ${pay.seller} by ${daySays(pay.refund, zone)}.` : ''}`;
@@ -59,7 +63,7 @@ export const WHO_AT = '/terms#who';
 export const OWN_FACTS = ['Your own name and logo at the end of your reels.', 'When it is busy, yours are made first.'];
 
 /** What a press of Pay for `plan` will do, line by line, before it is pressed: `pay` is what they pay already, if anything. */
-export function factsOf(plan, pay = null, { now = Date.now(), zone = undefined } = {}) {
+export function factsOf(plan, pay = null, { now = Date.now(), zone = pay?.zone } = {}) {
   return [
     `${reelsSay(plan.reels)} every month.`,
     ...(plan.own ? OWN_FACTS : []),
@@ -86,7 +90,7 @@ export function paidNow() {
  * was taken and what they have (`has`), and what is paid `next`: from which day, said again, and that it is each month ("that day" sent
  * three of four fresh readers back up a line, 24 Dec 2026). Of a payment whose day is not known yet, only what they have.
  */
-export function thanksSays(pay, { zone = undefined } = {}) {
+export function thanksSays(pay, { zone = pay.zone } = {}) {
   const day = pay.until ? daySays(pay.until, zone).replace(' ', '\u00a0') : '';
   return {
     has: `${pay.taken ? `You paid ${pay.taken}. ` : ''}You have ${reelsSay(pay.left)}${day ? ` to make by ${day}` : ''}.`,
@@ -216,7 +220,7 @@ export function startPlans(door) {
     // nothing for sale where they are, or nothing dearer than what they have: said, never left out without a word
     if (now.sold) says.textContent = `Paid plans are only in ${new Intl.ListFormat('en-GB').format(now.sold.map((place) => (/^United /.test(place) ? `the ${place}` : place)))} for now.`;
     else if (pay && pay.state !== 'on') says.textContent = paySays(pay);
-    else if (pay && !now.plans.length) says.textContent = `That is the biggest plan there is.${pay.left ? '' : ` More come on ${daySays(pay.until)}.`}`;
+    else if (pay && !now.plans.length) says.textContent = `That is the biggest plan there is.${pay.left ? '' : ` More come on ${daySays(pay.until, pay.zone)}.`}`;
   };
 
   const keep = (plan) => { try { if (plan) sessionStorage.setItem(CHOSEN, JSON.stringify({ plan: plan.id, at: Date.now() })); else sessionStorage.removeItem(CHOSEN); } catch { /* chosen again once they are signed in */ } };

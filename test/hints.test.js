@@ -224,7 +224,7 @@ describe('Claude Haiku\'s choice', () => {
     assert.deepEqual(choosing.soFar(), ['courthouse', 'church'], 'never the one it is still writing');
     choosing.stop();
     assert.equal(await choosing, null);
-    assert.match(lines[0], /^hints: stopped after 2 pictures in \d+ ms, as its writer would wait no longer, [\d.]+ cents$/);
+    assert.match(lines[0], /^hints: stopped after 2 pictures in \d+ ms, as its reel is not to be written, [\d.]+ cents$/);
     assert.deepEqual(spent, [centsOf({ input_tokens: 300, cache_read_input_tokens: 36000, output_tokens: Math.ceil('courthouse, church, tea-b'.length / 4) }, 'claude-haiku-5-5')]);
   });
 
@@ -269,7 +269,7 @@ describe('the hints for a writer', () => {
     assert.deepEqual(asked, ['The court will hear it.\nTea bags']);
   });
 
-  it('wait for Claude Haiku at most so long, then take what it has chosen so far and stop it', async () => {
+  it('wait for Claude Haiku at most so long, then take what it has chosen so far', async () => {
     const api = client(() => 'tea-bag, blue-whale, mitochondr', { hold: 24 });
     const started = performance.now();
     assert.deepEqual(await createHints({ lookUp, choose: createChooser({ client: api, names: () => NAMES }), wait: 50 })(source), ['tea-bag', 'blue-whale', 'courthouse', 'church']);
@@ -279,6 +279,22 @@ describe('the hints for a writer', () => {
     assert.deepEqual(await createHints({ lookUp, choose: slow, wait: 50 })(source), ['courthouse', 'church'], 'nothing so far, the lookup\'s alone');
     release();
     assert.equal(CHOOSE_WAIT_MS, 1000);
+  });
+
+  it('give all that Claude Haiku chose, once it has, for the reel\'s page to show, and never what the lookup found', async () => {
+    let release = () => {}, stopped = 0;
+    const slow = () => Object.assign(new Promise((resolve) => { release = () => resolve({ names: ['gavel', 'tea-bag'] }); }), { soFar: () => ['gavel'], stop: () => { stopped++; } });
+    const hints = createHints({ lookUp, choose: slow, wait: 20 });
+    assert.deepEqual(await hints(source), ['gavel', 'courthouse', 'church'], 'its writer waits no longer');
+    const picked = hints.picked(source);
+    release();
+    assert.deepEqual([await picked, stopped], [['gavel', 'tea-bag'], 0], 'and the choice goes on');
+    for (const choose of [null, async () => null, async () => { throw new Error('overloaded'); }, () => { throw new Error('no key'); }]) {
+      const none = createHints({ lookUp, choose });
+      await none(source);
+      assert.deepEqual(await none.picked(source), []);
+    }
+    assert.deepEqual(await createHints({ lookUp }).picked({ kind: 'words', about: 'never asked' }), []);
   });
 
   it('begin Claude Haiku\'s choice ahead, for words alone, and take it for the reel once', async () => {

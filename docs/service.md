@@ -547,8 +547,10 @@ most) before it keeps it and says Saved: on a slow phone's first visit that took
 ### While it is made
 
 Until it can be played, the reel's own page shows the making in the player's place
-(`site/js/making.js`): Reelie at an easel draws each scene's picture as Claude writes it, and
-sends it into a film strip with a frame for every scene. Under the picture, where its buttons
+(`site/js/making.js`). What was asked is written across the sky, as big as it goes in, and a
+light reads along it. The pictures Claude picked for it pop up under it, one after another.
+Then a big screen comes down, and each scene is drawn on it as Claude writes it, and sent into
+a film strip with a frame for every scene. Under the picture, where its buttons
 will be, the steps light up in turn: Read, Write, Voice, Draw, Ready (`STEPS` and `stepOf` in
 `site/js/reels.js`). Draw comes after Voice: once every line is recorded, the reel waits for the
 critic's last look at its pictures and has them timed to the voice (and, only where
@@ -559,7 +561,15 @@ critic's last look at its pictures and has them timed to the voice (and, only wh
   written whole (`scenesSoFar` in `service/try.mjs`), and the service fills its things from
   the bank as the written reel will be filled (`Reels.note`, kept in memory only). Once it is
   written, they come from the reel itself. `pictures` is `{ mark, scenes, drawings }`: each
-  scene's title, caption and picture, never what Peter will say. A page that already has
+  scene's title, caption and picture, never what Peter will say. Before there is a scene, which
+  takes about 7 seconds, it is `{ mark, scenes: [], things, drawings }`: the names of up to six of
+  the pictures Claude Haiku chose for its writer (docs/bank.md, "Told the pictures that fit"), and
+  the drawings of those the player has not got (`picksOf` in `service/reels.mjs`). Never the
+  lookup's, which share a word with what was asked and may be no more than that: for "How do
+  vaccines work?" it found an ox. Never two that share a word, and nobody. They cost a reel
+  nothing but the end of an answer already paid for. The words across the sky never leave the
+  device: they are what its own tab was asked with (`saidFor` in `site/js/notes.js`). A letter
+  pasted in is never written there, nor what anybody else asked: they see the reel's title. A page that already has
   those gets only `{ mark }`. The player in a chat never asks, so it never gets them, and
   nobody gets them once the reel is made.
 - **It plays by itself once it can, when it was asked for.** Make it (on the home page and
@@ -1734,7 +1744,12 @@ time and a button under them, Make my reel (Make my next reel beside a reel).
   reel's id, and the key to delete it with, from that word (`Reels.pressed`), so it has nothing more to keep, and the copy a
   release brings knows the press too. If that reel is begun already it is given, before the robot check and with nothing
   counted (`letIn` in `service/server.mjs`), and a device without an account is given again the cookie that lists it
-  (`Door.again`); one that failed is made anew. The same word sent twice at once waits its turn (`inTurn`). Before (24
+  (`Door.again`); one that failed is made anew. The same word sent twice at once waits its turn (`inTurn`). A question changed only
+  in its spaces, its capitals or its full stops is the same press (`alike`), as people change those and press again. Somebody who
+  gave up instead, and came back that night, had one reel fewer and none in Your reels (24 Dec 2026). So a page asks, as it opens and as
+  the internet comes back, what became of each press it never heard about (`lookIn`, which asks `GET /try?pressed`), puts the reel in Your reels and
+  says so by the box; and a reel counted against an account is put on that account's list by the service itself as it is begun
+  (`Door.listed`), whatever became of the page. Signing out forgets the presses, as it does the account's reels. Before (24
   Dec 2026), a phone that lost its signal just after Make it was told to try again, and the second press made a second reel: the
   first was counted and never shown. Make a simpler one, Make a shorter one and the questions at a reel's end do the same. The
   browser button sends no such word, so its presses are each a reel, as before.
@@ -2601,6 +2616,15 @@ whoever was sent to a page to pay on, and paid on another device or shut it befo
 as they look again (once in 20 seconds, until it is paid or out of time). Stripe moves a subscription on to its new
 month about an hour before it asks the card, so a new month's reels begin only once its invoice is paid; until then what was
 left still works, for a week at most (`LATE_MS`). A plan whose settings now give more reels gives them to those who have it.
+
+**A day about money has one name everywhere.** Stripe takes each month at one moment: the same day a month on in Greenwich, or that
+month's last, at the same time of day (`monthOn` in `site/js/till.js` says that moment before they pay). Which day that is depends on
+where you stand, so each is said in the time zone the plan was bought in, kept with it (`pay.zone`, from `x-reel-zone`): before Pay,
+on the thank you, on their account and in every email (`daySays`), whatever device they look on. Until 24 Dec 2026 the page said it on
+the visitor's clock and the email on Greenwich's, a day apart for anybody in Los Angeles who paid after four in the afternoon. The
+last day to ask for the money back is counted once, by the till (`#refund`), from when they paid. Somebody who paid before the zone was
+kept has it kept from the first page of theirs that says it, and their emails say the UK's day until then. The dates on Stripe's own
+page of cards and receipts are Stripe's: it does not say in which zone it writes them. The privacy page says the zone is kept.
 
 **Nobody pays twice for one press.** An account has at most one page of Stripe's open to pay on (`buy`), written before Stripe
 is asked for it and asked for with a key that gives the same page each time. Pressing Pay again, in another tab too, leads to

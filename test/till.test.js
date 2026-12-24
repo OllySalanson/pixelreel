@@ -23,7 +23,8 @@ import { payOf, plansOf, priceSays, Till, tillSettings } from '../service/till.m
 import { pretendStripe } from '../scripts/stripe-stand-in.mjs';
 import { ACCOUNT_FULL_SAYS, offerSays } from '../site/js/door.js';
 import { FULL_SAYS } from '../site/js/given.js';
-import { daySays, factsOf, monthOn, OWN_FACTS, paySays, TILL_SAYS } from '../site/js/till.js';
+import { leftHere } from '../site/js/door.js';
+import { daySays, factsOf, monthOn, OWN_FACTS, paySays, thanksSays, TILL_SAYS } from '../site/js/till.js';
 
 const BASE = 'https://reels.example', SECRET = 'a door secret of more than thirty-two letters', DAY = 86_400_000;
 const START = Date.parse('2026-12-18T12:00:00Z');
@@ -155,12 +156,12 @@ describe('the till, as a visitor pays at it', () => {
   beforeEach(() => { opened.splice(0).forEach((stop) => stop()); opened.push(((one) => () => { one.close(); one.closeAllConnections(); })(server)); });
   after(() => { opened.splice(0).forEach((stop) => stop()); shut(); });
 
-  /** Somebody signed in: { id, post(path, body), get(path), make(), account() }. */
-  async function person(place = 'GB', email = `jo${++people}@example.org`) {
+  /** Somebody signed in, whose browser says it is in time zone `zone`: { id, post(path, body), get(path), make(), account() }. */
+  async function person(place = 'GB', email = `jo${++people}@example.org`, zone = null) {
     const { id } = await door.accounts.signIn(emailOf(email), 'email'), cookie = door.sessions.cookie(id, 0).split(';')[0];
-    const headers = { origin: BASE, cookie, 'content-type': 'application/json', 'x-reel-place': place, 'x-forwarded-for': '203.0.113.1' };
+    const headers = { origin: BASE, cookie, 'content-type': 'application/json', 'x-reel-place': place, ...(zone ? { 'x-reel-zone': zone } : {}), 'x-forwarded-for': '203.0.113.1' };
     const post = (path, body = {}, over = {}) => fetch(`${local}/account/plan/${path}`, { method: 'POST', headers: { ...headers, ...over }, body: JSON.stringify(body) }).then(async (res) => ({ status: res.status, ...(await res.json()) }));
-    const get = (path) => fetch(`${local}${path}`, { headers, redirect: 'manual' });
+    const get = (path, over = {}) => fetch(`${local}${path}`, { headers: { ...headers, ...over }, redirect: 'manual' });
     return {
       id, email, post, get,
       plans: () => get('/account/plans').then((res) => res.json()),
@@ -530,6 +531,57 @@ describe('the till, as a visitor pays at it', () => {
     assert.match(mails.at(-1).text, /You have 2 free reels every month\./);
   });
 
+  // where, when they press Pay, the day the next month is paid, and the last to ask for it all back
+  const ENDS = [
+    ['America/Los_Angeles', '2027-01-31T01:30:00Z', '27 February', '13 February'],   // half past five in the evening of the 30th: the page said 28 February, then 27, and the email 28
+    ['Europe/London', '2027-03-27T23:45:00Z', '28 April', '11 April'],   // the night the clocks go on
+    ['Europe/London', '2027-10-30T23:15:00Z', '30 November', '13 November'],   // and the night they go back: a quarter past midnight on the 31st
+    ['America/New_York', '2028-02-29T02:00:00Z', '28 March', '13 March'],
+    ['Pacific/Kiritimati', '2027-06-15T11:00:00Z', '16 July', '30 June'],
+    ['Pacific/Pago_Pago', '2027-06-15T10:30:00Z', '14 July', '28 June'],
+    ['Asia/Kolkata', '2026-12-31T19:00:00Z', '1 February', '15 January'],
+    ['Europe/London', '2027-05-05T12:00:00Z', '5 June', '19 May']
+  ];
+  for (const [zone, at, next, back] of ENDS) {
+    it(`names one day for the next payment, and one to change their mind by, on every page and in every email: ${zone}, ${at}`, async () => {
+      now = Date.parse(at);
+      const jo = await person('GB', undefined, zone), quiet = (words) => words.replaceAll('\u00a0', ' '), last = () => quiet(mails.at(-1).text);
+      assert.ok(factsOf({ reels: 3, price: '£1' }, null, { now, zone }).includes(`£1 today. Then £1 a month, from ${next}.`), 'before they pay');
+      const sub = await stripe.pay(sessionOf((await jo.small()).go));
+      now += 90_000;   // Stripe's message, the email and the page each come a little after
+      await settled();
+      assert.equal(daySays(sub.items.data[0].current_period_end * 1000, zone), next, 'the moment Stripe takes it, where they are');
+      // each as a page opened anywhere says it, with no zone of its own given: a phone taken abroad, or the family's computer
+      const { pay } = await jo.plans();
+      assert.equal(quiet(thanksSays(pay).next), `From ${next}, £1 a month for 3 fresh ones.`);
+      assert.equal(paySays(pay, { now }), `Small: 3 more on ${next}, for £1.`);
+      assert.ok(last().includes(`The next £1 is on ${next}.`) && last().includes(`Email us by ${back} and`), last());
+      for (let i = 0; i < 3; i++) { assert.equal((await jo.make()).status, 200); await written(); }
+      await settled();
+      assert.ok(last().includes(`3 more come on ${next}.`), last());
+      assert.equal(leftHere(await jo.get('/account').then((res) => res.json()), { now, zone: 'Asia/Tokyo' }).says.refilled, `3 more on ${next}`);
+      const stopped = await jo.post('stop');
+      await settled();
+      assert.equal(paySays(stopped.pay, { now }), `You have stopped. No more will be taken. What you paid for lasts until ${next}. Want your money back? Email help@example.org by ${back}.`);
+      assert.ok(last().includes(`until ${next}.`) && last().includes(`Email us by ${back} and`), last());
+    });
+  }
+
+  it('keeps the time zone of somebody who paid before it was kept, from the first page of theirs that says it, and says their days in it from then on', async () => {
+    const jo = await person(), at = Date.parse('2027-01-31T01:30:00Z');
+    now = at;
+    const sub = await stripe.pay(sessionOf((await jo.small()).go));
+    await settled();
+    assert.match(mails.at(-1).text, /The next £1 is on 28\u00a0February\./, 'the day it is in the UK, with nothing to say where they are');
+    const seen = (zone) => jo.get('/account/plans', { 'x-reel-zone': zone }).then((res) => res.json());
+    assert.equal((await seen('Nowhere/At_All')).pay.zone, undefined);
+    assert.equal(paySays((await seen('America/Los_Angeles')).pay, { now }), 'Small: 3 more on 27 February, for £1.');
+    assert.equal((await seen('Asia/Tokyo')).pay.zone, 'America/Los_Angeles', 'and never another after it');
+    now = Date.parse('2027-02-28T02:30:30Z');
+    await stripe.monthEnds(sub); await stripe.monthPaid(sub); await settled();
+    assert.match(mails.at(-1).text, /The next £1 is on 27\u00a0March\./);
+  });
+
   it('says a dearer plan was paid for by what was taken for it, and what it costs from then on', async () => {
     const { jo } = await member();
     await jo.big(); await settled();
@@ -680,6 +732,8 @@ describe('the till\'s words', () => {
     assert.match(factsOf(plan, { price: '£1' }, when)[1], /less what is left/);
     assert.equal(factsOf(plan, null, when).length, 5);
     assert.equal(daySays(monthOn(Date.parse('2026-12-18T12:00:00Z')), 'UTC'), '18 January');
+    for (const [from, to] of [['2027-01-31T01:30:05.250Z', '2027-02-28T01:30:05.250Z'], ['2028-01-31T23:59:59.000Z', '2028-02-29T23:59:59.000Z'], ['2026-12-31T00:00:00.000Z', '2027-01-31T00:00:00.000Z']]) assert.equal(new Date(monthOn(Date.parse(from))).toISOString(), to, 'the very moment Stripe takes it');
+    assert.equal(daySays(at, 'Nowhere/At_All'), daySays(at), 'a zone this browser has no name for is the visitor\'s own');
   });
 
   it('say kindly how it stands', () => {

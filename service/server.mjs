@@ -52,7 +52,7 @@ const NOT_A_PAGE = /\.[a-z0-9]+$|^\/(?:mcp|try|health|version|\.well-known)(?:\/
 /**
  * Where a page asked for under the site's other names is: at `baseUrl`, the same page with all that came after its `?`, or null for
  * one asked for where it should be. Those names are its own with `www.` before it, as many people type every address, and with
- * a full stop after it. Shown there, a page looked right and nothing on it worked: a press of Make it was refused with "Ask from the Pixel Reel
+ * a full stop after it (which Google takes off before the service hears it, so the page looks too: boot.js). Shown there, a page looked right and nothing on it worked: a press of Make it was refused with "Ask from the Pixel Reel
  * website.", and so was signing in, as only the site's own address may ask (24 Dec 2026). Any other name the service answers to, as
  * its host's own for it, is left alone, and so is all that is not somebody opening a page: a POST, a file, and what a page already open asks for.
  */
@@ -308,7 +308,13 @@ async function handleTry(req, res, context) {
   // the box says so as it comes, before anything is written in it (notes.js). Nothing else is said, and nothing is counted.
   // Asked with ?ready, it says too which of the things to try are kept for the visitor's place (Saved.offered), for the box
   // to offer only those (offerReady in notes.js), where it was sent from a page with none of its own (readyHref).
+  // Asked with ?pressed, it says what became of a press nobody heard back from: its reel, as the lost answer had it, or {} (lookIn in site/js/door.js).
   if (req.method === 'GET') {
+    if (new URL(req.url, baseUrl).searchParams.has('pressed')) {
+      const press = pressIn(req), begun = press ? await inTurn(context.presses, press, async () => begunBy(req, context, await context.reels.pressed(press))) : null;
+      sendJson(res, 200, begun?.answer ?? {}, begun?.headers);
+      return;
+    }
     const paused = context.pause.held(), asked = new URL(req.url, baseUrl).searchParams.has('ready') || paused;
     const ready = asked && context.saved ? await context.saved.offered(whereOf(req.headers).place) : null;
     res.writeHead(200, { ...SAFE, 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify({ paused, ...(paused ? { error: PAUSED_SAYS } : {}), ...(ready ? { ready } : {}) }));
@@ -344,12 +350,20 @@ async function handleTry(req, res, context) {
   // a browser kept. Guessed from its browser, as for the toolbar button (whereOf), the reel answered for the UK although
   // the visitor had chosen Spain in the bar (16 Dec 2026), so such a page is asked to reload, which sends the choice.
   if (!button && req.headers['x-reel-place'] === undefined) { sendJson(res, 409, { error: RELOAD_SAYS }); return; }
-  const press = PRESS_WORD.test(req.headers['x-reel-press'] ?? '') ? req.headers['x-reel-press'] : null;
+  const press = pressIn(req);
   await inTurn(context.presses, press, () => letIn(req, res, context, { source, button, press }));
 }
 
 /** The word a page makes up for one press of Make it (pressOf in site/js/door.js): long enough that nobody can guess another's. */
 const PRESS_WORD = /^[0-9a-f]{48}$/;
+const pressIn = ({ headers }) => (PRESS_WORD.test(headers['x-reel-press'] ?? '') ? headers['x-reel-press'] : null);
+
+/** The answer for a reel begun before, by the press it came from (Reels.pressed): { answer, headers }, or null where none was. */
+async function begunBy(req, { door }, asPressed, button = null) {
+  if (!asPressed?.status) return null;
+  const { id, key, status } = asPressed, { headers, told } = door && !button ? await door.again(req, id) : {};
+  return { answer: { id, watch: `/r/${id}`, title: status.title, key, ...told }, headers };
+}
 
 /** Does `work`, after whatever is being done for the same `word` now (`turns` holds them), so that one press sent twice at once is never begun twice. */
 async function inTurn(turns, word, work) {
@@ -368,12 +382,8 @@ async function letIn(req, res, context, { source, button, press }) {
   // Asked before, its answer lost on the way (a lift, a tunnel, a page loaded again, another tab): the reel begun then is the one
   // they are given, with its key, before any robot check, and nothing is counted. Each press again had made another, and counted it:
   // of ten reels paid for eight were left after one was seen (24 Dec 2026).
-  const asPressed = press ? await reels.pressed(press) : null;
-  if (asPressed?.status) {
-    const { id, key, status } = asPressed, { headers, told } = context.door && !button ? await context.door.again(req, id) : {};
-    sendJson(res, 200, { id, watch: `/r/${id}`, title: status.title, key, ...told }, headers);
-    return;
-  }
+  const asPressed = press ? await reels.pressed(press) : null, before = await begunBy(req, context, asPressed, button);
+  if (before) { sendJson(res, 200, before.answer, before.headers); return; }
   try {
     // the language and the narrator asked for come in the JSON, or beside a file; a reel written again keeps its own
     source.language = languageOf(source.language ?? req.headers['x-reel-language'], reels.languages);
@@ -599,6 +609,7 @@ async function letIn(req, res, context, { source, button, press }) {
   // `key` is theirs alone, to delete the reel with: the page keeps it on their device, with the list of their reels.
   led?.(begun.id);
   sendJson(res, 200, { id: begun.id, watch: `/r/${begun.id}`, title: begun.title, key: begun.key, ...(admitted ? context.door.told(admitted) : {}) }, admitted ? context.door.begun(admitted, begun.id) : {});
+  if (admitted) context.during('a reel listed with its account', context.door.listed(admitted, begun));
   const job = context.during('a reel being written', writeReel(context, begun.id, source, tried, matched, admitted).finally(() => context.writing.delete(job)));
   context.writing.set(job, cutOff(context, begun.id, { source, matched, joins, admitted }, tried));
 }
@@ -906,6 +917,7 @@ async function writeReel(context, id, source, tried, matched = 0, admitted = nul
       named, onProgress, onSearch, onCost: (cents) => money?.spend(cents, { reel: id }),   // what writing it cost, for the front door's money (money.mjs)
       check: (reel, by, given) => reels.write(id, reel, { language: source.language, narrator: source.narrator, searches, matched, writer: by, asked: askedWith(source), place: source.where?.place, given, chosen, careful: (topic) => carefulOf(given?.own ? { ...source, own: true } : source, { by, topic }) }),
       onChosen: (so) => { chosen = so; },
+      onPicked: (names) => reels.pick(id, names),   // its page shows the first of them until there is a scene to draw
       onThin: (lacks) => log(`try: ${id} sent back to go deeper: ${problemsInShort(lacks, 1)}`),
       onPadded: (padded) => log(`try: ${id} sent back for time it wastes, or a day it tells wrong: ${problemsInShort(padded)}`),
       onAgain: (problems) => log(`try: ${id} written again: ${problemsInShort(problems)}`),   // which checks the writer keeps failing, so what it is told can be mended
@@ -914,7 +926,7 @@ async function writeReel(context, id, source, tried, matched = 0, admitted = nul
         reels.unnote?.(id);   // what its page showed of the first writer's scenes is gone: the next starts again
       }
     });
-    if (written) door?.written(admitted, source.where?.place);
+    if (written) door?.written(admitted, source.where);
     // one typed question that is nobody's own, by the rule and by Claude's word: its reel is kept for the next to ask it (saved.mjs)
     if (written && oneQuestion(source)) saved?.later(source.notes[0], id, { general: written.general === true && !dated, reach: written.reach ?? null, place: source.where?.place ?? null });
     else saved?.unlead?.(id);   // deleted while it was written: anybody who asks it now has it written for them (Saved.lead)

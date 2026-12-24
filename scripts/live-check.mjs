@@ -13,6 +13,8 @@
 // playing as they are, and are made again only when a maintainer asks for it by name.
 // Prints what it saw, and ends with "LIVE CHECK PASSED" or "LIVE CHECK FAILED".
 import { execFileSync } from 'node:child_process';
+import { get as getPlain } from 'node:http';
+import { get as getSecure } from 'node:https';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -83,14 +85,29 @@ export function keptNote(version) {
 }
 
 /**
+ * `url` as a browser asks for it when somebody opens a page, and no further than its first answer. Not Node's fetch: that says it is a
+ * script (`sec-fetch-mode: cors`), whatever it is told to say, and a script is answered under any name (24 Dec 2026).
+ */
+export function openPage(url) {
+  return new Promise((ok, no) => {
+    const get = url.startsWith('https:') ? getSecure : getPlain;
+    const asked = get(url, { headers: { 'sec-fetch-mode': 'navigate' }, timeout: 20_000 }, (res) => {
+      res.resume();
+      ok({ status: res.statusCode, to: res.headers.location ?? null });
+    });
+    asked.on('timeout', () => asked.destroy(new Error('no answer in 20 seconds'))).on('error', no);
+  });
+}
+
+/**
  * Whether somebody who types www. before `site` is taken to the same page there: null if so, or it has no such name (one on this machine),
  * else what happened. Shown the page under that name, nothing on it worked (properHome in service/server.mjs).
  */
-export async function wwwFault(site, fetch) {
+export async function wwwFault(site, open = openPage) {
   const { protocol, host, origin } = new URL(site);
   if (protocol !== 'https:' || host.startsWith('www.')) return null;
-  const from = `https://www.${host}/plans?from=paper`, res = await fetch(from, { redirect: 'manual' }), to = res.headers.get('location');
-  return res.status === 301 && to === `${origin}/plans?from=paper` ? null : `${from} answered ${res.status}${to ? `, to ${to}` : ''}, not the same page at ${origin}`;
+  const from = `https://www.${host}/plans?from=paper`, { status, to } = await open(from);
+  return status === 301 && to === `${origin}/plans?from=paper` ? null : `${from} answered ${status}${to ? `, to ${to}` : ''}, not the same page at ${origin}`;
 }
 
 /** Runs every check; gives back whether all passed. `commit` null skips the version check. */
@@ -126,7 +143,7 @@ export async function liveCheck({ site = SITE, commit = null, since = new Date(D
   } catch { /* a note only */ }
 
   try {
-    const fault = await wwwFault(site, fetch);
+    const fault = await wwwFault(site, steady(openPage, { gap, out }));
     if (fault) fail(fault); else if (site.startsWith('https:')) pass('www. goes to the same page at the site\'s own address');
   } catch (err) { fail(`www. did not answer: ${err.message}`); }
 

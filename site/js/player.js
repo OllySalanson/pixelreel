@@ -6,7 +6,7 @@ import { screenKeeper } from './awake.js';
 import { calm, onComfortChange } from './calm.js';
 import { sentenceAt, sentencesOf } from './follow.js';
 import { pacedClock, rateOf } from './pace.js';
-import { endAtWord, HUSHED, keepSound, keepStarts, loadReel, ROOM, soundKeptOff, STILL, unreached, UNREACHED } from './reels.js';
+import { HUSHED, keepSound, keepStarts, loadReel, ROOM, soundKeptOff, STILL, unreached, UNREACHED } from './reels.js';
 import { createKit, H, W } from '../../src/kit.js';
 import { createNarrator } from '../../src/narrator.js';
 import { saidNow, scenesOf, takeScenes } from '../../src/late.js';
@@ -967,8 +967,10 @@ export class ReelPlayer {
     if (clip && state.started && !this.warmed.has(clip.url)) { this.warmed.add(clip.url); new Audio().src = clip.url; }
     if (state.started && state.playing) this.intro = false;
     if (state.playing && !this.played) { this.played = true; this.tell('reelplay'); }
-    const label = (key, text) => { for (const span of key.children) span.classList.toggle('on', span.textContent === text); };
-    label(this.playKey, state.playing ? 'Pause' : state.ended ? 'Again' : 'Play');
+    // Play, Pause and Again, by their places in the key (playerHtml, service/site.mjs), never by what they say: a browser that
+    // translates the page changes that, and the key went blank as the reel played (24 Dec 2026)
+    const word = state.playing ? 1 : state.ended ? 2 : 0;
+    [...this.playKey.children].forEach((span, i) => span.classList.toggle('on', i === word));
     this.showSound(state.muted);
     // at the end Next rests, as it does nothing there; still where the keyboard is, it says so rather than going
     if (this.nextRests(state)) this.nextKey.setAttribute('aria-disabled', 'true');
@@ -1159,29 +1161,7 @@ export class ReelPlayer {
     cap.style.minHeight = `${Math.max(most, kept)}px`;
   }
 
-  /**
-   * `text` as it may go under the picture in the room already kept for a name: whole if it fits, or else cut at a
-   * word, and marked so. What was asked for may be a long question: on a line more than the room a reel's name keeps
-   * (LONG_NAME, watch.js), it moved everything under the picture down the moment Make it opened its page, 38
-   * pixels at 1536 x 730 (round 80, Lee).
-   */
-  fitName(text) {
-    const cap = this.title.parentElement, room = parseFloat(cap.style.minHeight);
-    if (!room || !this.title.offsetWidth) return text;
-    const now = this.title.textContent, words = text.replace(/…$/, '').split(' ');
-    cap.style.minHeight = '';
-    let fit = text;
-    this.title.textContent = text;
-    for (let n = words.length - 1; n > 0 && cap.getBoundingClientRect().height > room + 0.5; n--) {
-      fit = endAtWord(words.slice(0, n).join(' '));
-      this.title.textContent = fit;
-    }
-    this.title.textContent = now;
-    cap.style.minHeight = `${room}px`;
-    return fit;
-  }
-
-  /** A name the page shows under the picture while the reel is made (what was asked for, then its own): its room is kept from now on. */
+  /** A name the page shows under the picture while the reel is made (that it is being made, then its own): its room is kept from now on. */
   keepNameRoom(name) {
     if (name && !this.names.includes(name)) this.names.push(name);
     this.holdCaption();

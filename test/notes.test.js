@@ -121,7 +121,7 @@ describe('the box', () => {
     assert.equal(askedFor(null, 'r1'), '');
     // the reel's page shows it in place of "Your reel" until Claude names the reel, and not over a name Claude has given
     const watch = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
-    assert.match(watch, /const asked = heading\.textContent === WRITING_TITLE \? askedFor\(mine, id\) : '';\n {2}if \(asked\) \{\n {4}heading\.textContent = asked;\n {4}name\.textContent = player\.fitName\(asked\);[^\n]*\n {4}player\.keepNameRoom\(name\.textContent\);\n {2}\}\n {2}name\.removeAttribute\('data-naming'\);[^\n]*\n {2}if \(asked \|\| stage\) tab\(\);/, 'and the room its lines take is kept once the reel has its own name');
+    assert.match(watch, /const asked = heading\.textContent === WRITING_TITLE \? askedFor\(mine, id\) : '';\n {2}if \(asked\) \{\n {4}heading\.textContent = asked;\n {4}name\.textContent = MAKING;[^\n]*\n {2}\}\n {2}name\.removeAttribute\('data-naming'\);[^\n]*\n {2}if \(asked \|\| stage\) tab\(\);/, 'and under the picture, that it is being made: what was asked is written across the picture');
     assert.match(watch, /if \(!title \|\| title === heading\.textContent \|\| \(asked && title === WRITING_TITLE\)\) return;/);
   });
 
@@ -424,7 +424,7 @@ describe('the box', () => {
     for (const path of ['../site/js/notes.js', '../site/js/boot.js', '../site/js/watch.js', '../site/js/given.js']) {
       assert.doesNotMatch(read(path), /effort|EFFORT|pixelreel-draw|dataset\.draw|mynotes-draw/, path);
     }
-    assert.match(read('../site/js/notes.js'), /: noteRequest\(id, notes, \{ first, storage, data \}\);\n[\s\S]{0,800}?\n\s+const \{ res, answer \} = await throughDoor\(\(headers\) => send\(\{ method: 'POST', headers: \{ 'content-type': 'application\/json', \.\.\.placeHeaders\(\), \.\.\.headers \}, body \}\), \{ check, kept: Boolean\(picked\(\)\), asked: body \}\);/);
+    assert.match(read('../site/js/notes.js'), /: noteRequest\(id, notes, \{ first, storage, data \}\);\n[\s\S]{0,800}?\n\s+const \{ res, answer \} = await throughDoor\(\(headers\) => send\(\{ method: 'POST', headers: \{ 'content-type': 'application\/json', \.\.\.placeHeaders\(\), \.\.\.headers \}, body \}\), \{ check, kept: Boolean\(picked\(\)\), asked \}\);/);
   });
 
   it('hears what is said through the browser\'s own speech recognition, but not in Brave, where it never works', () => {
@@ -491,7 +491,7 @@ describe('the things to try on the home page that a reel has been made of', () =
 
   it('are noted once a reel is begun from them, on the home page', () => {
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
-    assert.match(notes, /rememberMine\(mineStorage\(\), answer\);\n\s+if \(trying\) rememberTried\(storage, notes, \[\.\.\.trying\.querySelectorAll\('button\[data-try-note\]'\)\]\.map\(\(one\) => one\.textContent\)\);/);
+    assert.match(notes, /rememberMine\(mineStorage\(\), answer\);\n\s+if \(trying\) rememberTried\(storage, notes, \[\.\.\.trying\.querySelectorAll\('button\[data-try-note]'\)\]\.map\(asks\)\);/);
   });
 });
 
@@ -1346,7 +1346,7 @@ describe('Ready to watch', () => {
     const items = words.map((text) => ({ text, there: true }));
     const shown = () => items.filter((li) => li.there).slice(0, 4);
     const buttons = items.map((li) => ({
-      ...part('try'), textContent: li.text, get isConnected() { return li.there; },
+      ...part('try'), dataset: { tryNote: li.text }, textContent: `${li.text} en`, get isConnected() { return li.there; },
       closest: (what) => (what === 'li' ? { remove() { li.there = false; } } : null),
       getClientRects: () => (li.there ? [{}] : []), seen: () => shown().includes(li)
     }));
@@ -1468,6 +1468,8 @@ describe('the box beside a reel still being made', () => {
     keepSaid(tab, 'r6', ['https://www.gov.uk/check-if-you-need-tax-return']);
     assert.equal(saidFor(tab, storage, 'r6'), 'Check if you need tax return, on gov.uk', 'a link by its page, never its address');
     assert.equal(saidFor(null, null, 'r1'), '', 'a browser that keeps nothing');
+    // and it is that which is written across its picture (paintMaking), in letters anybody near could read: so never a letter's words there either
+    assert.match(readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8'), /paintMaking\(px, \{[^\n]*words: said \|\| heading\.textContent, things,/);
   });
 
   it('puts the question in the panel beside a reel being made, which is called by it until the reel plays', async () => {

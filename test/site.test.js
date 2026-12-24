@@ -12,7 +12,7 @@ import { sentenceAt, sentencesOf } from '../site/js/follow.js';
 import { createAloud, NOT_READ, placedWords, pressed, READABLE, sentenceSpans, voiceFor, wordsOf } from '../site/js/aloud.js';
 import { startComfort } from '../site/js/comfort.js';
 import { chime, madeBar, sendInSight, STOP_SAYS, watched, WATCHED_MS } from '../site/js/watch.js';
-import { DRAW_S, drawersOf, Easel, FLY_S, framesOf, HOLD_S, paintMaking } from '../site/js/making.js';
+import { DRAW_S, drawersOf, Easel, FLY_S, framesOf, HOLD_S, paintMaking, rowOf, SCREEN, SKY_ROOM, skyWords, STRIP, thingsOf } from '../site/js/making.js';
 import { ICONS } from '../src/icons.js';
 import { askFor } from '../site/js/maker.js';
 import { leadsHere, lineUnderHead, lineUpRows } from '../site/js/menu.js';
@@ -1258,6 +1258,8 @@ describe('waiting for a reel that is being made', () => {
     assert.match(siteCss, /\n\.reel-stop \{ grid-column: 1 \/ -1; justify-self: start; max-width: 100%; margin-top: calc\(var\(--u\) \* 3 - 1\.375rem \* 1\.45\);/, 'tucked into the last line of the words\' room');
     assert.match(siteCss, /\nhtml\[data-scripts\]\[data-made\] #watch\[data-state="writing"\] \.reel-stop\[hidden\] \{ display: block !important; visibility: hidden; \}/);
     assert.match(siteCss, /\n\.reel-words \{ grid-column: 1 \/ -1; display: grid; margin-top: 0\.3rem; font-size: 1\.375rem; line-height: 1\.45; \}/, 'the line Stop tucks into');
+    // a name on two lines, come while it is written, keeps more room under it: over Stop, so the key is not a line lower as somebody goes to press it (24 December 2026)
+    assert.match(siteCss, /\n\.reel\.is-waiting \.reel-cap:has\(> \.reel-stop\) \{ grid-template-rows: auto 1fr auto; \}/);
     // and kept as a reel starts, so nothing moves; but not under the sorry of one that could not be made, where it stood blank
     assert.match(readFileSync(root('site/js/watch.js'), 'utf8'), /\n {4}if \(state === 'failed' \|\| state === 'gone'\) stop\.remove\(\);\n {4}else stop\.hidden = !\(stoppable && state === 'writing'\);/);
     const made = player(page('ready'));
@@ -1351,7 +1353,7 @@ describe('waiting for a reel that is being made', () => {
     const player = readFileSync(root('site/js/player.js'), 'utf8'), watch = readFileSync(root('site/js/watch.js'), 'utf8');
     assert.match(player, /const kept = this\.show\.waited \? \[ROOM, STILL\] : this\.show\.coming \? \[STILL\] : \[\];\n {6}const own = \[reel\.intro, \.\.\.scenes\.map\(\(s, i\) => \(all \|\| this\.unsaid\.has\(i\) \? s\.say \?\? s\.caption : s\.caption\)\)\];\n[^\n]*\n {6}const ending = this\.show\.end \? \[''\] : \[\];\n {6}this\.setWords\(\[\.\.\.own, \.\.\.ending, \.\.\.this\.held, UNREACHED, \.\.\.kept\], 0, all\);/, 'and a reel it waited for keeps that room once it opens, even if Peter has finished; STILL last, where showWords looks for it');
     assert.match(watch, /player\.open\(Object\.assign\(show, \{ about: play\.about \?\? \{\}, lang: spoken, coming, waited, end: endOf\(play, maker\) \}\)\);/);
-    for (const kept of [/name\.textContent = heading\.textContent;\n {2}player\.keepNameRoom\(name\.textContent\);/, /name\.textContent = player\.fitName\(asked\);[^\n]*\n {4}player\.keepNameRoom\(name\.textContent\);/, /heading\.textContent = name\.textContent = title;\n {4}player\.keepNameRoom\(title\);/]) assert.match(watch, kept, 'every name it is given while it is made');
+    for (const kept of [/name\.textContent = heading\.textContent;\n {2}player\.keepNameRoom\(name\.textContent\);/, /heading\.textContent = name\.textContent = title;\n {4}player\.keepNameRoom\(title\);/]) assert.match(watch, kept, 'every name it is given while it is made');
   });
 
   it('keeps the room of a long name until Claude names the reel, so its own name moves nothing when it comes', () => {
@@ -1473,13 +1475,8 @@ describe('waiting for a reel that is being made', () => {
     assert.match(player, /this\.held = \[\.\.\.this\.words\.children\]\.filter\(\(p\) => p\.hasAttribute\('data-held'\)\)\.map\(\(p\) => p\.textContent\);/, 'the player keeps them once it opens');
     assert.match(player, /for \(const p of this\.lines\.slice\(own\.length \+ ending\.length, own\.length \+ ending\.length \+ this\.held\.length\)\) p\.setAttribute\('data-held', ''\);/, 'still marked');
     assert.match(css, /\n@media \(min-width: 62rem\) \{ \.reel-words:has\(> \[data-held\]\) \{ min-height: 2lh; \} \}\n@media \(max-width: 61\.99rem\) \{ \.reel-words > \[data-held\] \{ display: none; \} \}/, 'two lines, as a reel\'s page keeps while it waits, and only where the box stands beside the player');
-    // what was asked for goes under the picture in the room a long name keeps, cut at a word if it needs more
-    assert.match(watch, /if \(heading\.textContent === WRITING_TITLE\) player\.keepNameRoom\(LONG_NAME\);\n {2}const asked = [^\n]*\n {2}if \(asked\) \{\n {4}heading\.textContent = asked;\n {4}name\.textContent = player\.fitName\(asked\);/, 'the page\'s heading has it whole');
-    const fit = /\n {2}fitName\(text\) \{([\s\S]*?)\n {2}\}/.exec(player)?.[1] ?? '';
-    assert.match(fit, /const cap = this\.title\.parentElement, room = parseFloat\(cap\.style\.minHeight\);/, 'the room kept for its names');
-    assert.match(fit, /for \(let n = words\.length - 1; n > 0 && cap\.getBoundingClientRect\(\)\.height > room \+ 0\.5; n--\) \{/);
-    assert.match(fit, /cap\.style\.minHeight = `\$\{room\}px`;\n {4}return fit;/, 'and keeps it');
-    assert.match(fit, /fit = endAtWord\(words\.slice\(0, n\)\.join\(' '\)\);/, 'cut where a name could end');
+    // what was asked for is the page's heading, whole, and written across the picture: under it, only that it is being made, in the room a long name keeps
+    assert.match(watch, /if \(heading\.textContent === WRITING_TITLE\) player\.keepNameRoom\(LONG_NAME\);\n {2}const asked = [^\n]*\n {2}if \(asked\) \{\n {4}heading\.textContent = asked;\n {4}name\.textContent = MAKING;/, 'the page\'s heading has it whole');
     assert.equal(endAtWord('My energy bill has gone up and the'), 'My energy bill has gone up…', 'not "gone up and…"');
     for (const [text, short] of [['The bill, and', 'The bill…'], ['Why is my', 'Why is…'], ['Explain my plant', 'Explain my plant…'], ['And', 'And…'], ['Tea and toast. Or', 'Tea and toast…']]) assert.equal(endAtWord(text), short);
   });
@@ -1496,7 +1493,7 @@ describe('waiting for a reel that is being made', () => {
     assert.match(watch, /made = madeBar\(root\.querySelector\('\.reel-seek'\)\);\n {2}root\.addEventListener\('reelplay', made\.gone\);/);
     assert.match(watch, /if \(wait\.part !== null\) part = Math\.max\(part, wait\.part\);[^\n]*\n[\s\S]*?paintMaking\(px, [^\n]*\n {4}made\.show\(part\);/);
     assert.match(watch, /playable\(true\);\n {4}made\.done\(\);\n {4}const clips = /, 'done the moment it can be played');
-    assert.match(readFileSync(root('site/js/making.js'), 'utf8'), /\nexport function paintMaking\(px, \{ t = 0, step = 0, draws = \[\], written = 0, recorded = 0, easel = new Easel\(\), still = false \}\) \{/, 'no bar in the picture: it is not told how far it has got, and its strip is the pictures');
+    assert.match(readFileSync(root('site/js/making.js'), 'utf8'), /\nexport function paintMaking\(px, \{ t = 0, step = 0, words = '', things = \[\], draws = \[\], written = 0, recorded = 0, easel = new Easel\(\), still = false \}\) \{/, 'no bar in the picture: it is not told how far it has got, and its strip is the pictures');
     // on a phone's player the strip is as tall and as long while waiting as once it plays, with the button to fill the
     // screen at its end from the start, off as the keys are (round 50: it joined the strip once ready, and the strip shrank)
     assert.match(css, /\n {2}html\[data-scripts\] \.reel:not\(\.is-full\):has\(> \.reel-screen > \.reel-full:not\(\[hidden\]\)\) \.reel-seek \{ height: calc\(2\.75rem - 2 \* var\(--u\)\); margin-right: 2\.75rem; \}\n {2}\.reel\.is-waiting:not\(\.is-sorry\):not\(\.is-full\) \.reel-full \{ display: grid; \}/);
@@ -3295,6 +3292,41 @@ describe('before the page is drawn', () => {
     assert.deepEqual(boot({ saved: 'not json' }).page.html.dataset, { scripts: 'on' });
   });
 
+  it('gives somebody whose Dark Reader add-on has darkened the page Dark paper, and asks the add-on to leave it be', () => {
+    // 24 Dec 2026: it turned the words over the sky pale, and cannot darken a sky that is a picture, so the first words on the
+    // site were pale grey on pale blue
+    const opens = (options, marks = { darkreaderMode: 'dynamic', darkreaderScheme: 'dark' }) => {
+      const added = [], bar = { content: '#8bcff5', setAttribute(name, value) { this[name] = value; } }, { page } = boot({ toolbar: bar, ...options }), { dataset } = page.html;
+      page.document.head = { append: (el) => added.push(el) };
+      page.document.createElement = (tag) => ({ tag });
+      const watcher = page.watchers.find(({ options: { attributeFilter } }) => attributeFilter?.includes('data-darkreader-mode'));
+      assert.deepEqual([...watcher.options.attributeFilter], ['data-darkreader-mode', 'data-darkreader-scheme'], 'the marks it leaves on a page');
+      assert.deepEqual(added, [], 'nothing is asked of a page it has not touched');
+      const before = dataset.paper;
+      Object.assign(dataset, marks);
+      watcher.run();
+      return { before, paper: dataset.paper, from: dataset.paperFrom, added, bar, page };
+    };
+    const theirs = opens({});
+    assert.equal(theirs.before, undefined);
+    assert.equal(theirs.paper, 'night', 'the site\'s own dark page');
+    assert.equal(theirs.from, 'phone', 'never kept as chosen in Easier reading');
+    assert.deepEqual(theirs.added.map((el) => ({ ...el })), [{ tag: 'meta', name: 'darkreader-lock' }], 'the add-on\'s own way to be asked');
+    assert.equal(theirs.bar.content, '#0b1220', 'and the phone\'s bar over it is as dark');
+    theirs.bar.content = '#8bcff5';   // as the add-on leaves it, when it goes and once more a moment later
+    theirs.page.watchers.at(-1).run();
+    assert.equal(theirs.bar.content, '#0b1220', 'and stays so');
+    theirs.page.heard.comfort();
+    assert.equal(theirs.page.html.dataset.paper, 'night', 'it stays so when something else is chosen in Easier reading');
+    const chosen = opens({ saved: '{"paper":"cream"}' });
+    assert.equal(chosen.paper, 'cream', 'a paper chosen here always wins');
+    assert.equal(chosen.added.length, 1, 'and its words can be read, as the add-on leaves it be');
+    for (const marks of [{ darkreaderMode: 'filter' }, { darkreaderMode: 'static' }, { darkreaderMode: 'dynamic', darkreaderScheme: 'dimmed' }]) {
+      const other = opens({}, marks);
+      assert.deepEqual([other.paper, other.added], [undefined, []], `left as it is: ${JSON.stringify(marks)}`);
+    }
+  });
+
   it('gives a phone set to dark Dark paper while no paper is chosen, and follows it as it changes', () => {
     // round P21 on a phone: left cream, the page was the brightest thing on a dark phone, and a browser that darkens pages itself
     // turned the gold buttons' letters pale and the pictures' colours inside out
@@ -4044,7 +4076,49 @@ describe('a reel being made', () => {
     assert.equal(late.at(2, 100).placed, 2, 'fewer than before (a reel written again): no more than there are');
   });
 
-  it('draws Reelie at the easel, the strip with a frame for each scene written, and the one being recorded framed in gold', () => {
+  it('writes what was asked across the sky, as big as it goes in whole, until there is a scene to draw', () => {
+    const px = createKit(fakeContext()), [, , w, h] = SKY_ROOM;
+    const sizes = ['mitosis', 'Why do volcanoes erupt?', 'my landlord wants to keep my deposit because of a stain on the carpet', 'x'.repeat(200), 'why '.repeat(60).trim(), 'なぜ空は青いのですか'.repeat(9)].map((words) => {
+      const { size, lines } = skyWords(px, words);
+      assert.ok(lines.length * (size - 1) <= h, `${words.slice(0, 20)}: no taller than its room`);
+      for (const line of lines) assert.ok(px.textW(line, size) <= w, `${line}: no wider`);
+      return size;
+    });
+    assert.deepEqual(sizes.slice(0, 3), [40, 32, 20], 'the longer, the smaller');
+    assert.match(skyWords(px, 'why '.repeat(90)).lines.at(-1), /why\u2026$/, 'longer than there is room for ends at a word');
+    // as even as the lines go: one word was left on a line of its own
+    const { lines } = skyWords(px, 'Why has my gas bill gone up?');
+    assert.ok(lines.length === 1 || lines.at(-1).split(' ').length > 1, lines.join(' / '));
+    // the light goes along the words, one at a time, and leaves them lit
+    const colours = (t, still = false) => { const g = fakeContext(); paintMaking(createKit(g), { t, words: 'Why is it blue?', easel: new Easel(), still }); return Object.fromEntries(g.texts.filter(({ c }) => c !== '#141b2d').map(({ str, c }) => [str, c])); };
+    assert.deepEqual(colours(0), { Why: '#ffcc4d', is: '#8ea3c4', it: '#8ea3c4', 'blue?': '#8ea3c4' });
+    assert.deepEqual(colours(0.3), { Why: '#fdf6e3', is: '#ffcc4d', it: '#8ea3c4', 'blue?': '#8ea3c4' });
+    for (const lit of [colours(60), colours(0, true)]) assert.deepEqual([...new Set(Object.values(lit))], ['#fdf6e3'], 'all of them, read or held still');
+    const arabic = fakeContext();
+    paintMaking(createKit(arabic), { t: 0.3, words: 'لماذا السماء زرقاء؟', easel: new Easel() });
+    assert.ok(arabic.texts.some(({ str }) => str.includes(' ')), 'words read from right to left are drawn a line at a time, in their own order');
+  });
+
+  it('stands the pictures picked for it in a row with Reelie, and clears them away for the first scene', () => {
+    const things = thingsOf({ things: ['house', 'spoon-rest', 'zorblax', 'sun'], drawings: { 'spoon-rest': { rows: ['kk', 'kk'] } } });
+    assert.equal(things.length, 3, "the player's own, and those it is given a drawing of");
+    assert.deepEqual(thingsOf({ things: null }), []);
+    assert.deepEqual(thingsOf(null), []);
+    const many = rowOf(Array.from({ length: 30 }, () => things[0]));
+    assert.ok(many.row.length > 1 && many.row.length < 30 && many.wide <= 306, 'only as many as there is room for');
+    const low = (g) => g.rects.filter((r) => r.y + r.h > STRIP.y).length, draw = (easel, t, more = {}) => { const g = fakeContext(); paintMaking(createKit(g), { t, words: 'Why?', things, easel, ...more }); return g; };
+    const easel = new Easel(), bare = draw(easel, 1, { things: [] }), first = draw(easel, 2), later = draw(easel, 6);
+    assert.ok(later.rects.length > first.rects.length && draw(easel, 2.7).rects.length > first.rects.length, 'one after another');
+    assert.equal(low(later) - low(bare), 0, 'on the strip, never over it');
+    assert.equal(draw(new Easel(), 0, { still: true }).rects.length, later.rects.length, 'held still, they stand there at once');
+    // the first scene: the words and the pictures go, as the big screen comes down
+    const change = draw(easel, 7, { draws: draws.slice(0, 1), written: 1 }), after = draw(easel, 8, { draws: draws.slice(0, 1), written: 1 });
+    assert.ok(change.texts.some(({ str }) => str === 'Why?'));
+    assert.ok(!after.texts.some(({ str }) => str === 'Why?'));
+    assert.ok(after.rects.some((r) => r.x === SCREEN[0] && r.y === SCREEN[1] && r.w === SCREEN[2] && r.h === SCREEN[3]), 'and the first scene is drawn there');
+  });
+
+  it('draws each scene on the big screen, the strip with a frame for each written, and the one being recorded framed in gold', () => {
     const draw = (opts) => { const g = fakeContext(); paintMaking(createKit(g), opts); return g; };
     const writing = draw({ t: 1, step: 1, draws: draws.slice(0, 2), written: 3, easel: new Easel() });
     const strip = framesOf(5);
@@ -4502,7 +4576,7 @@ describe('the box', () => {
     assert.ok(tries, 'the home page has them');
     assert.match(tries, /^\s*<div class="mynotes-try-head">\s*<p class="mynotes-try-title" id="mynotes-try-title">Try one<\/p>\s*<button class="mynotes-key mynotes-turn" id="mynotes-turn" type="button" title="Show others"><svg class="ico" [^>]*aria-hidden="true"[^>]*><path d="[^"]+"\/><\/svg><\/button>\s*<button class="mynotes-comfort"[^>]*>(?:(?!<\/button>)[\s\S])*<\/button>\s*<\/div>\s*<ul class="mynotes-try-list" aria-labelledby="mynotes-try-title">/, 'Try one, and beside the arrow round, named and with no words beside it');
     assert.match(tries, /<\/ul>\s*<p class="sr-only" id="mynotes-try-says" role="status"><\/p>$/, 'what it shows is said to a screen reader, out of sight');
-    const ones = [...tries.matchAll(/<li><button class="mynotes-try-one" type="button" data-try-note>([^<]+)<\/button><\/li>/g)].map(([, words]) => words);
+    const ones = [...tries.matchAll(/<li><button class="mynotes-try-one" type="button" data-try-note="[^"]+">([^<]+)<\/button><\/li>/g)].map(([, words]) => words);
     assert.deepEqual(ones, [...TRY_ONE, ...TRY_MORE], 'each is a button of its own, the words it puts in');
     assert.ok(ones.length >= 90, `ninety or more, so the arrow round keeps bringing up others: ${ones.length}`);
     assert.equal(new Set(ones.map((words) => keyOf(words))).size, ones.length, 'no two the same question');
@@ -4527,9 +4601,9 @@ describe('the box', () => {
     const notes = readFileSync(root('site/js/notes.js'), 'utf8');
     const press = /\n {2}for \(const one of tries\) \{[\s\S]*?\n {2}\}/.exec(notes)?.[0] ?? '';
     assert.match(press, /if \(busy \|\| trying\.hidden\) return;/, 'never from a list given way to something of the visitor\'s own');
-    assert.match(press, /const again = picked\(\) === one;\s*if \(again\) \{\s*\(\{ link, words: box\.value, clipped \} = aside \?\? \{ link: null, words: '', clipped: null \}\);\s*aside = null;\s*\} else \{\s*if \(!aside && !picked\(\) && \(link \|\| clipped \|\| box\.value\.trim\(\)\)\) aside = \{ link, words: box\.value, clipped \};\s*link = null;\s*clipped = null;\s*box\.value = tidyNote\(one\.textContent, \{ first \}\);/, 'another press puts that one in instead, the same one again takes it out, and puts back what it was picked over (offered in place of a reel that cannot be made)');
+    assert.match(press, /const again = picked\(\) === one;\s*if \(again\) \{\s*\(\{ link, words: box\.value, clipped \} = aside \?\? \{ link: null, words: '', clipped: null \}\);\s*aside = null;\s*\} else \{\s*if \(!aside && !picked\(\) && \(link \|\| clipped \|\| box\.value\.trim\(\)\)\) aside = \{ link, words: box\.value, clipped \};\s*link = null;\s*clipped = null;\s*box\.value = tidyNote\(asks\(one\), \{ first \}\);/, 'another press puts that one in instead, the same one again takes it out, and puts back what it was picked over (offered in place of a reel that cannot be made)');
     assert.match(press, /if \(again\) return;(\s*\/\/[^\n]*)*\s*make\.focus\(\{ preventScroll: true \}\);\s*make\.scrollIntoView\(\{ block: 'nearest' \}\);/, 'and the button that makes it is brought into sight, no further (put in the middle, it took the page up 320 pixels)');
-    assert.match(press, /const ready = await readyNow\(\);\s*if \(busy \|\| picked\(\) !== one \|\| !ready\.includes\(one\.textContent\.trim\(\)\)\) return;[^\n]*\n\s*pressedBy = 'tried';\s*make\.click\(\);\s*pressedBy = 'button';/, 'pressed for them only where its reel is ready');
+    assert.match(press, /const ready = await readyNow\(\);\s*if \(busy \|\| picked\(\) !== one \|\| !ready\.includes\(asks\(one\)\)\) return;[^\n]*\n\s*pressedBy = 'tried';\s*make\.click\(\);\s*pressedBy = 'button';/, 'pressed for them only where its reel is ready');
     assert.equal(press.match(/makeFrom|make\.click/g).length, 1, 'and nowhere else');
     // the arrow round shows the next ones, takes a ticked one out of the box as it goes out of sight, and asks the service nothing (12 Dec 2026)
     const turned = /\n {2}turn\?\.addEventListener\('click', \(\) => \{[\s\S]*?\n {2}\}\);/.exec(notes)?.[0] ?? '';
@@ -4541,7 +4615,7 @@ describe('the box', () => {
     assert.doesNotMatch(turned, /makeFrom|make\.click|fetch|count\(|step/);
     assert.match(notes, /\n {6}if \(turn\) turn\.disabled = busy;/);
     // the one pressed stays where it was, ticked, while its words are all there is in the box
-    assert.match(notes, /const picked = \(\) => \(!link && !clipped \? tries\.find\(\(one\) => box\.value\.trim\(\) && one\.textContent\.trim\(\) === box\.value\.trim\(\) && inSight\(one\)\) \?\? null : null\);/, 'only one this screen shows');
+    assert.match(notes, /const picked = \(\) => \(!link && !clipped \? tries\.find\(\(one\) => box\.value\.trim\(\) && asks\(one\) === box\.value\.trim\(\) && inSight\(one\)\) \?\? null : null\);/, 'only one this screen shows');
     assert.match(notes, /const inSight = \(one\) => one\.getClientRects\(\)\.length > 0 && getComputedStyle\(one\)\.visibility !== 'hidden';/);
     assert.match(notes, /const ticked = picked\(\);(\s*\/\/[^\n]*)*\s*trying\.hidden = offering \? noneReady : !ticked && \(words \|\| Boolean\(link\) \|\| Boolean\(clipped\)\);\s*for \(const one of tries\) \{\s*one\.disabled = busy;\s*one\.setAttribute\('aria-pressed', String\(one === ticked\)\);/, 'and they go once something of the visitor\'s own is in it, unless they are offered in its place (where none is kept for the visitor, they go then too: offerOnly)');
     const css = readFileSync(root('site/css/site.css'), 'utf8');
@@ -5021,7 +5095,7 @@ describe("a reel's own QR code", () => {
     assert.match(watch, /if \(started\) \{\s+player\.takeReel\(play\.reel, local\(play\.clips\), false\)/, 'and the last');
     assert.match(player, /expecting: \(scene\) => this\.coming && !clipFor\(scene\)/, 'a line still to come is waited for, not read in the browser\'s voice');
     assert.equal(STILL, 'This line is still being recorded. It\u00a0plays in a moment.', 'and the wait is said');
-    assert.match(player, /import \{ endAtWord, HUSHED, keepSound, keepStarts, loadReel, ROOM, soundKeptOff, STILL, unreached, UNREACHED \} from '\.\/reels\.js';/);
+    assert.match(player, /import \{ HUSHED, keepSound, keepStarts, loadReel, ROOM, soundKeptOff, STILL, unreached, UNREACHED \} from '\.\/reels\.js';/);
     assert.match(kept, /addEventListener\('reelready'/, 'a reel is kept on the device only once every line is in');
   });
 
