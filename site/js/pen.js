@@ -33,6 +33,9 @@ export const partSays = (n, all) => (all < 2 ? '' : `${n + 1} of ${all}`);
 
 const el = (tag, className, words) => { const made = document.createElement(tag); if (className) made.className = className; if (words) made.textContent = words; return made; };
 
+/** How soon after the first finger a second one means a photo made bigger, and not a hand laid on the glass half way through a name. */
+const PINCH_MS = 400;
+
 /** The key that opens it, `press`ed, beside a photo: a line of a letter with black over it (drawn in site.css), and what it does. */
 export function penKey(press) {
   const key = el('button', 'btn btn-paper btn-small mynotes-pen'), mark = el('span', 'pen-mark');
@@ -74,7 +77,7 @@ export async function blackOut(files, { letGo, keep }) {
   const parts = partsOf(photos), rubs = [];   // each rub: { page, squares }, its squares by their place; the last is what Undo takes back
   const { dialog, says, canvas, undo, done, before, after, at, turn } = panel(), g = canvas.getContext('2d', { alpha: false });
   const square = (page) => photos[page].width / ACROSS;
-  let n = 0, rub = null, last = null, pen = null, down = false, keyed = false;   // `keyed`: the arrow keys are moving it, so where it is is shown
+  let n = 0, rub = null, last = null, begun = 0, pen = null, down = false, keyed = false;   // `keyed`: the arrow keys are moving it, so where it is is shown
 
   /** Blacks out `squares` on the part that is showing. */
   function black(squares) {
@@ -109,10 +112,13 @@ export async function blackOut(files, { letGo, keep }) {
     black(squares);
   }
   const lift = () => { rub = last = null; };
+  /** A second finger is down, or the browser has taken the first: they are making the photo bigger, to read which line their name is on (site.css). What the first drew as they began goes; what was rubbed out before that stays, or a name would come back unsaid. */
+  const pinched = () => { if (rub && performance.now() - begun < PINCH_MS) { rubs.splice(rubs.indexOf(rub), 1); draw(); } lift(); };
 
-  canvas.addEventListener('pointerdown', (e) => { if (e.button) return; e.preventDefault(); canvas.setPointerCapture(e.pointerId); lift(); if (keyed) { keyed = down = false; draw(); } goTo(where(e)); });
+  canvas.addEventListener('pointerdown', (e) => { if (e.isPrimary === false) { pinched(); return; } if (e.button) return; e.preventDefault(); canvas.setPointerCapture(e.pointerId); lift(); begun = performance.now(); if (keyed) { keyed = down = false; draw(); } goTo(where(e)); });
   canvas.addEventListener('pointermove', (e) => { if (!rub || !canvas.hasPointerCapture(e.pointerId)) return; for (const one of e.getCoalescedEvents?.() ?? [e]) goTo(where(one)); });
-  for (const name of ['pointerup', 'pointercancel']) canvas.addEventListener(name, lift);
+  canvas.addEventListener('pointerup', lift);
+  canvas.addEventListener('pointercancel', pinched);
   canvas.addEventListener('keydown', (e) => {
     const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
     if (step) {
