@@ -986,7 +986,7 @@ describe('the website with the front door on', () => {
 
   it('has the front page of somebody signed in beside everybody else\'s, with four ways to begin, and some to watch', () => {
     const page = (more = {}) => sitePage('home', 'https://reels.example', { door: { ...door, ...more }, values: { here: 'on' } }), home = page();
-    assert.match(home, /<h1 id="hero-title"><span class="for-out">Watch it\. <span>Don't read it\.<\/span><\/span><span class="for-in">What shall we make\?<\/span><span class="for-used" data-refilled><\/span><\/h1>/);
+    assert.match(home, /<h1 id="hero-title"><span class="for-out">Ask anything\. <span>Watch the answer\.<\/span><\/span><span class="for-in">What shall we make\?<\/span><span class="for-used" data-refilled><\/span><\/h1>/);
     assert.match(home, /<span class="left-tag for-in" data-reels-left><\/span>\s*<button class="btn btn-gold mynotes-make"/, 'how many are left, beside Make it');
     const starters = [...home.matchAll(/data-starter="([^"]+)"><canvas class="shot" data-reel="starters" data-scene="(\d)"[^>]*><\/canvas><span>([^<]+)</g)];
     assert.deepEqual(starters.map(([, asks, scene, words]) => [asks, Number(scene), words]), STARTERS.map(([words, asks], i) => [asks, i + 1, words]));

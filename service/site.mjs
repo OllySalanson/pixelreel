@@ -1116,7 +1116,7 @@ const picture = (name) => spriteSvg(ICONS[name], { scale: 2 });
 const iconSvg = (name, scale) => spriteSvg(ICONS[name], { scale });
 
 /** The big words at the top of the home page, but for somebody signed in (frontTitleHtml, front.mjs). */
-const HERO_TITLE = "Watch it. <span>Don't read it.</span>";
+const HERO_TITLE = 'Ask anything. <span>Watch the answer.</span>';
 
 /** The examples somebody who has made all their new reels is offered on the home page, to watch until more come (frontSideHtml). */
 const WATCH_WHILE = ['pension-letter', 'volcano', 'gas-meter', 'blue-sky'];
