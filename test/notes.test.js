@@ -1091,6 +1091,26 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     }
   });
 
+  it('opens a reel whose own link is put in the box, and asks for nothing to be made', async () => {
+    const { MADE_SAYS, startNotes } = await import('../site/js/notes.js'), reel = '/r/abcdefghijklmnopqrstuv';
+    for (const words of [`https://reels.example${reel}`, `reels.example${reel}`, `www.reels.example${reel}`, `Look at this https://reels.example${reel}`]) {
+      const asked = [], opened = [], page = doorHome({ words, fetch: async (url, init) => { if (init?.method === 'POST') asked.push(url); throw new TypeError('Failed to fetch'); } });
+      try {
+        page.parts['mynotes-says'].replaceChildren = function said(...parts) { this.textContent = parts.map((part) => (typeof part === 'string' ? part : `[${part.textContent} ${part.href}]`)).join(''); };
+        Object.assign(globalThis.location, { host: 'reels.example', assign: (to) => opened.push(to) });
+        startNotes('make', { first: true }).ready();
+        assert.equal(page.parts['mynotes-says'].textContent, `${MADE_SAYS} [Watch it ${reel}]`, 'said before a press');
+        await page.press();
+        assert.deepEqual([opened, asked], [[reel], []], words);
+        for (const fn of page.heard['window:pagehide'] ?? []) fn();
+        assert.equal(page.parts['mynotes-box'].value, '', 'and it is not in the box for the next one');
+        assert.equal(page.parts['mynotes-says'].textContent, '');
+      } finally {
+        page.put();
+      }
+    }
+  });
+
   // free-to-paying F7, 23 Dec 2026: where the browser button is asked to sign in, it opens the box with its page in it
   it('puts the page the browser button hands over in the box, for a press, and takes it out of the address', async () => {
     const { handedOver, startMaking } = await import('../site/js/notes.js');

@@ -1572,6 +1572,13 @@ added on 12 December 2026, after a question about today's football scores.
 - **An account the API will not search for** (a 400 that names web search) is said in the log
   (`try: the Claude API would not search the web`), and the reel is written without searching.
 
+**A link to a reel that is there already opens that reel, and nothing is made or counted**
+(`reelLinkIn` in `site/js/given.js`): with or without its "https://" or a "www.", and with no
+more than a message round it ("Look at this"). The box says so as the link goes in ("That is a
+reel already. Watch it"), and Make it opens it too. `/try` answers `{ watch }` with the same
+address, before the robot check, for the toolbar button and for older pages. A piece of writing
+with such a link in it, or a second link beside it, is made into a reel as before.
+
 **A link that cannot be read is turned away before it costs anything** (`linkSays` in
 `site/js/given.js`), with what to do instead, in one short line:
 
