@@ -1499,16 +1499,15 @@ html[data-short]:not([data-made]) .watch-pair.watch-pair > .mynotes { order: 1; 
 /* and in its place, over a reel about somebody's health, money, rights or safety whose facts nothing has checked: what to do, and
    under it each number, a key to press with its reason beside it, found at a glance by somebody frightened who reads nothing else;
    and that nobody has checked it yet. On a computer they are one row where there is room */
-.watch-help { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; margin: 0 calc(var(--u) * 4) calc(var(--u) * 2) calc(var(--u) * 2); }
+.watch-help { display: flex; flex-wrap: wrap; align-items: baseline; gap: calc(var(--u) * 1.5) 1.25rem; margin: 0 calc(var(--u) * 4) calc(var(--u) * 3) calc(var(--u) * 2); }
 #watch-help p { max-width: none; padding-inline-start: 0; }
 .watch-ring { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--u) * 2) 0.875rem; font-weight: 700; font-size: 1.125rem; line-height: 1.35; }
-.watch-ring + .watch-unchecked { margin-top: calc(var(--u) * 1.5); }
 .watch-ring a:not([href^="tel:"]) { text-decoration-color: var(--sky-mark); }
 .ring-key { display: inline-flex; align-items: center; gap: 0.5rem; white-space: nowrap; }
-.ring-key a { padding: 0 0.4em; margin: var(--u); font-size: 1.375em; line-height: 1.25; text-decoration: none; color: #141b2d; background: #fffcf2;
+.ring-key a { padding: 0 0.4em; margin: var(--u); font-size: 1.375em; line-height: 1.25; word-spacing: normal; text-decoration: none; color: #141b2d; background: #fffcf2;
   box-shadow: 0 calc(var(--u) * -1) 0 0 #141b2d, calc(var(--u) * -1) 0 0 0 #141b2d, var(--u) 0 0 0 #141b2d, 0 var(--u) 0 0 #141b2d; }
 @media (hover: hover) { .ring-key a:hover { background: #ffcc4d; } }
-@media (orientation: portrait) { .watch-ring > span:not(.ring-key) { flex-basis: 100%; } .ring-key a { line-height: 1.6; } }
+@media (orientation: portrait) { .watch-ring > span:not(.ring-key) { flex-basis: 100%; } .ring-key a { font-size: min(1.375em, 6.5vw); line-height: 1.6; } }
 .watch.watch:has(.watch-help:not([hidden])) { padding-top: 0.5rem; }   /* for whoever made it too, whose page has no line saying what a reel is */
 .watch-unchecked { font-size: 1.0625rem; color: var(--sky-soft); }
 .watch-unchecked.is-done { visibility: hidden; }   /* checked while its page was open: its room stays, so nothing under it moves */
