@@ -1,5 +1,6 @@
 // Where in a line of narration each word is said, worked out from the words themselves: the service times a reel's
 // pictures by it (service/pacing.mjs), and the player knows by it when the voice names a thing on a stage. Pure: no clock.
+import { figuresSaid } from './figures.js';
 import { isSomeone } from './stage.js';
 import { GAP_MS, MIN_SCENE_MS } from './timing.js';
 
@@ -51,15 +52,16 @@ function tellingWords(label) {
 /**
  * The words of a line of narration as they are written, each with the share of the line (0 to 1) said before it.
  * A letter takes one beat, the gap between words a little, and a comma or a full stop a
- * pause, which is close to how a steady narrator spends the time.
+ * pause, which is close to how a steady narrator spends the time. A figure takes the beats of the words it is said in, and
+ * the point in "8.45" is no full stop: counted as five letters, "3,215" had every picture after it in early (24 Dec 2026).
  */
 function wordsOf(say) {
   const words = [];
   let beats = 0;
   // letters of any alphabet: a word with an accent in it is one word, and so is a number with commas in it
-  for (const [, word, after] of String(say ?? '').matchAll(/(\p{N}{1,3}(?:,\p{N}{3})+(?!\p{N})|[\p{L}\p{N}'’]+)([^\p{L}\p{N}'’]*)/gu)) {
+  for (const [, sign, word, after] of String(say ?? '').matchAll(/([£$€]?)((?:\p{N}{1,3}(?:,\p{N}{3})+(?!\p{N})|\d+)(?:[.:]\d+)*[\p{L}\p{N}]*|[\p{L}\p{N}'’]+)([^\p{L}\p{N}'’£$€]*)/gu)) {
     words.push({ word, at: beats });
-    beats += word.length + 0.6;
+    beats += word.replace(/^\d[\d,.:]*/, figuresSaid).length + (sign ? ' pounds'.length : 0) + (after.startsWith('%') ? ' per cent'.length : 0) + 0.6;
     if (/[.!?]/.test(after)) beats += 7;
     else if (/[,;:]|\s-\s/.test(after)) beats += 3.5;
   }

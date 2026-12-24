@@ -65,7 +65,7 @@ export function staticFile(path) {
   const kept = files.get(path);
   if (kept && kept.mtimeMs === stat.mtimeMs && kept.size === stat.size) return kept;
   const bytes = readFileSync(file), ext = extname(file);
-  const sent = ext === '.css' ? bareCss(bytes.toString('utf8')) : bytes;   // the styles' notes are for whoever changes them
+  const bare = { '.css': bareCss, '.js': bareJs }[ext], sent = bare ? bare(bytes.toString('utf8')) : bytes;   // their notes are for whoever changes them
   const entry = { ...(TEXT.has(ext) ? squeezed(sent) : { bytes }), type: TYPES[ext], keep: rule[1], mtimeMs: stat.mtimeMs, size: stat.size, tag: tagOf(bytes) };
   files.set(path, entry);
   return entry;
@@ -96,6 +96,82 @@ export function bareCss(css) {
     }
   }
   return out.replace(/[ \t]+$/gm, '').replace(/\n{2,}/g, '\n');
+}
+
+/** What runs on with nothing in it for bareJs to look at, and what a word is made of. */
+const PLAIN = /[^/"'`{}\n]+/y, WORD = /[\w$]/;
+
+/** After one of these words a `/` begins a pattern, as after a sign; after any other word, a number or a closing bracket it divides. */
+const BEFORE_PATTERN = new Set(['return', 'typeof', 'case', 'in', 'of', 'delete', 'void', 'throw', 'new', 'else', 'do', 'await', 'yield', 'instanceof']);
+
+/**
+ * A script as a browser needs it: without its notes (comments), which were a third of the 627 kilobytes of scripts the front page
+ * asks for, compressed (24 Dec 2026). Every line stays where it was, so a fault a browser tells of still names the line in the file.
+ * What is quoted, in a pattern (`/like this/`) or in a template's words is left as it is. It knows a pattern from a division by what stands
+ * before the `/`: right for every script the site serves, which test/service.test.js reads both ways, and that is where a new one would fail.
+ */
+export function bareJs(js) {
+  let out = '', gap = '', i = 0, last = '';   // `gap` is the spaces not yet needed, `last` the last word or sign that was not a space or a note
+  const open = [];   // for each `{` still open: whether it began a place in a template's words
+  /** Takes what runs from here to `end` as it is. */
+  const take = (end) => { out += gap + js.slice(i, end); gap = ''; i = end; };
+  /** A template's words, from here to the next place in them, or to their end. */
+  const words = () => {
+    let j = i;
+    while (j < js.length && js[j] !== '`' && !(js[j] === '$' && js[j + 1] === '{')) j += js[j] === '\\' ? 2 : 1;
+    if (js[j] === '$') { open.push(true); last = '{'; take(j + 2); } else { last = '`'; take(j + 1); }
+  };
+  while (i < js.length) {
+    const c = js[i], next = js[i + 1];
+    if (c === '/' && next === '/') {
+      const end = js.indexOf('\n', i);
+      i = end < 0 ? js.length : end;
+    } else if (c === '/' && next === '*') {
+      const end = js.indexOf('*/', i + 2), stop = end < 0 ? js.length : end + 2, lines = js.slice(i, stop).replace(/[^\n]+/g, '');
+      if (lines) { out += lines; gap = ''; } else gap ||= ' ';   // two lines stay two, and two words
+      i = stop;
+    } else if (c === '"' || c === "'") {
+      let j = i + 1;
+      while (j < js.length && js[j] !== c) j += js[j] === '\\' ? 2 : 1;
+      take(j + 1);
+      last = c;
+    } else if (c === '`') {
+      take(i + 1);
+      words();
+    } else if (c === '/' && (/[(,=:[!&|?{};+\-*%<>~^/]/.test(last || ';') || BEFORE_PATTERN.has(last)) && !/(?:\+\+|--)$/.test(out.slice(-2))) {   // `n++ / 2` divides
+      let j = i + 1, inSet = false;
+      while (j < js.length && (inSet || js[j] !== '/')) {
+        if (js[j] === '[') inSet = true;
+        else if (js[j] === ']') inSet = false;
+        j += js[j] === '\\' ? 2 : 1;
+      }
+      take(j + 1);
+      last = ')';   // a pattern is a thing, and what follows a thing divides it
+    } else if (c === '\n') {
+      out += c;
+      gap = '';
+      i++;
+    } else if (c === '{' || c === '}' || c === '/') {
+      last = c;
+      if (c === '{') open.push(false);
+      const ends = c === '}' && open.pop();
+      take(i + 1);
+      if (ends) words();
+    } else {   // the rest of the line, up to the next of those above
+      PLAIN.lastIndex = i;
+      const run = PLAIN.exec(js)[0], said = run.trimEnd();
+      if (said) {
+        let j = said.length - 1;
+        while (j > 0 && WORD.test(said[j]) && WORD.test(said[j - 1])) j--;
+        last = said.slice(j);
+        take(i + said.length);
+      }
+      const spaces = run.slice(said.length);
+      gap += spaces;
+      i += spaces.length;
+    }
+  }
+  return out;
 }
 
 /**

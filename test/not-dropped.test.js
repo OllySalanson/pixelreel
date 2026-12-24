@@ -8,6 +8,7 @@ import { after, describe, it } from 'node:test';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { createBank, keptBank } from '../service/bank.mjs';
+import { reelMakers } from '../service/makers.mjs';
 import { createMcpServer } from '../service/mcp.mjs';
 import { promptMessages } from '../service/prompts.mjs';
 import { Reels, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
@@ -138,6 +139,20 @@ describe('what Claude in a chat asks for is done, or said not to have been', () 
     });
   });
 
+  it('tells the website\'s own writers the same, and promises nothing is drawn that is not', async () => {
+    const client = () => ({ messages: {}, beta: { messages: {} } }), ember = { PIXELREEL_WRITER: 'openrouter:meta/muse-ember-1.1', PIXELREEL_OPENROUTER_KEY: 'made-up' };
+    for (const [env, says, never] of [[{}, /and what it lacks is a plain card with its name\./, /draws any it lacks/], [{ PIXELREEL_DRAW: '1' }, /and draws any it lacks\./, /plain card with its name/]]) {
+      for (const more of [{}, ember]) {
+        const { writer } = await reelMakers({ PIXELREEL_TRY: '1', ...env, ...more }, { store: freshStore(), client }), writers = writer.writers?.({ kind: 'notes', notes: ['Why is the sky blue?'] }) ?? [writer];
+        assert.equal(writers.length, more.PIXELREEL_WRITER ? 2 : 1);
+        for (const one of writers) {
+          assert.match(one.made.told, says);
+          assert.doesNotMatch(one.made.told, never);
+        }
+      }
+    }
+  });
+
   it('promises to draw what it lacks only where it does', () => {
     const store = freshStore();
     return inChat({ store, bank: keptBank(store, createBank([bee])), drawer: async () => null }, async ({ call }) => {
@@ -182,6 +197,6 @@ describe('a question tapped beside a reel, with its own reel kept ready', () => 
     assert.deepEqual(readyRequest('Why is the sky blue?', storage), { notes: ['Why is the sky blue?'], narrator: 'hugh' });
     assert.deepEqual(readyRequest('Why is the sky blue?', null), { notes: ['Why is the sky blue?'] }, 'a browser that keeps nothing');
     const watch = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
-    assert.match(watch, /async function givenReady\(question\) \{[^}]*?asked = JSON\.stringify\(readyRequest\(question, deviceStorage\(\)\)\);/);
+    assert.match(watch, /async function givenReady\(question, still = null\) \{[^}]*?asked = JSON\.stringify\(readyRequest\(question, deviceStorage\(\)\)\);/);
   });
 });

@@ -197,7 +197,7 @@ describe("timing a stage's moves to the voice", () => {
     const paced = paceStage(tube(TUBE_MOVES), TUBE_SAY, 8.08);
     const [arrive, pulse, count] = paced.moves.map((m) => m.at);
     assert.ok(count < 1, `the clock counts to 1863 as "in 1863" is said, at the start of the line, not after the steam engines at its end: ${count}`);
-    near(arrive, 0.9, 0.4, 'the train comes in as "the first line opened" is said');
+    near(arrive, 1.5, 0.4, 'the train comes in as "the first line opened" is said: Peter gets to it 1.9 seconds into "In 1863, the first line opened", not at 1.2');
     near(pulse, 6.5, 0.6, 'and steams as "steam engines" is said, at the end');
     assert.deepEqual(paced.moves.map(({ at: _, ...m }) => m), TUBE_MOVES, 'the moves stay as they were listed, with only their times set');
     const asSaid = paceStage(tube([TUBE_MOVES[2], TUBE_MOVES[0], TUBE_MOVES[1]]), TUBE_SAY, 8.08);

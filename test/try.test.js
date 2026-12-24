@@ -1576,6 +1576,11 @@ describe('make it right here, over HTTP', () => {
     };
     for (const undone of ['photo', 'music', 'ownvoice', 'long']) assert.equal(undoneOf(undone), undone);
     for (const undone of ['a unicorn', '', null, undefined, ['music'], { music: true }]) assert.equal(undoneOf(undone), null, JSON.stringify(undone));
+    // a language, named by the writer too, as the plain rules (wishes.mjs) know only so many ways of asking for one: one not read here is said to be none of ours, and of one that is, how to have it
+    for (const [undone, said] of [['in Welsh', 'language'], ['in sylheti', 'language'], ['in French', 'french'], ['in Brazilian Portuguese', 'portuguese'], ['in English', null], ['in', null], ['in ' + 'x'.repeat(80), null]]) assert.equal(undoneOf(undone, ['french', 'portuguese']), said, undone);
+    assert.deepEqual(await made({ ...tea, general: true, undone: 'in Sylheti' }, 'whats a blue badge, the reel in sylheti as its for my father in law'), ['language', undefined]);
+    assert.match(instructions(), /"in Welsh"/);
+    assert.doesNotMatch(instructions('french'), /"in Welsh"/, 'one asked for in French is in French');
     assert.deepEqual(await made({ ...tea, general: true, undone: 'photo' }, 'Tea for my cafe, with my photo in it.'), ['photo', undefined]);
     assert.deepEqual(await made({ ...tea, undone: 'music' }, 'Tea, with music.', true), [undefined, undefined], 'said to whoever asked, never to whoever was sent it');
     assert.deepEqual(await made({ ...tea, general: true, undone: 'a unicorn' }, 'Tea for my cafe.'), [undefined, true]);
