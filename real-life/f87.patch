@@ -1,0 +1,21 @@
+--- a/site/css/site.css
++++ b/site/css/site.css
+@@ -2348,6 +2348,8 @@
+ .pick span { display: grid; align-content: center; padding: 0.55rem 1rem; text-align: center; font-weight: 500; font-size: 1.125rem; line-height: 1.3; background: var(--paper);
+   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line); }
+ .pick input:checked + span { background: var(--gold); color: #141b2d; font-weight: 700; }   /* every chosen choice, a paper too: its gold is the mark, as the page itself shows its colour. The chosen paper had a dark gold bar under it as well, which no other chosen choice had (round 113, Maureen) */
++/* and a tick, as beside a chosen voice: seen with no colour, that gold is a shade of grey one step from the paper beside it (24 Dec 2026). In the room at the key's side, so no word moves */
++.pick input:checked + span::after { content: '\2713'; content: '\2713' / ''; position: absolute; right: 0.2rem; top: 50%; transform: translateY(-50%); font: 800 0.7rem/1 'Lexend', sans-serif; letter-spacing: 0; }
+ .pick input:focus-visible + span { outline: var(--u) solid var(--focus); outline-offset: calc(var(--u) * 2); }
+ .f-lexend { font-family: 'Lexend', sans-serif; }
+ .f-atkinson { font-family: 'Atkinson Hyperlegible Next', sans-serif; }
+--- a/test/site.test.js
++++ b/test/site.test.js
+@@ -2236,6 +2236,7 @@
+     // Roomy above it had not, since the site's first version
+     const css = readFileSync(root('site/css/site.css'), 'utf8');
+     assert.match(css, /\n\.pick input:checked \+ span \{ background: var\(--gold\); color: #141b2d; font-weight: 700; \}/);
++    assert.match(css, /\n\.pick input:checked \+ span::after \{ content: '\\2713'; content: '\\2713' \/ ''; position: absolute;/, 'and it has a tick, for whoever sees no gold, which moves no word');
+     assert.doesNotMatch(css, /pick-paper/, 'no rule of its own for a chosen paper');
+   });
+ });
