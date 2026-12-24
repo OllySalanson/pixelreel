@@ -7,7 +7,7 @@ import { calm, onComfortChange } from './calm.js';
 import { checkedOf, checkedParts } from './checked.js';
 import { callsNow, helpLines, helpSaid, OFFICIAL_SAYS, officialName, ringHref } from './official.js';
 import { reelie } from './landscape.js';
-import { aboutReel, count, firstTime } from './count.js';
+import { aboutReel, count, firstTime, mention } from './count.js';
 import { deleteMine, forgetMine, keyHeaders, mineStorage, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
 import { askedFor, askedHere, failedSays, helpHere, keepHelp, keepWanted, PAUSED_HREF, pausedLink, readyHref, rememberTried, saidFor, sayWithReady, settleAsked, startNotes, startOwn, stopAsked, takeWanted, triedHere, waitSide } from './notes.js';
 import { keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, throughDoor, TICK_SAYS } from './door.js';
@@ -674,7 +674,8 @@ export function startWatching() {
     // Where its maker has an ending of their own (ending.mjs) that is all there is, on plain dark, as at the end of its video.
     const theirs = root.querySelector('.reel-end .reel-by'), after = theirs ? undefined : { lasts: BOW_LASTS, room: taught ? 0.28 : 0.34, draw: (t, px, still) => paintBow(px, { t, cast, words: taught, still }) };
     if (taught && !theirs) end.over = maker ? 'That is your reel.' : 'The end.';
-    player.open(Object.assign(show, { about: play.about ?? {}, lang: spoken, coming, waited, end, after }));
+    player.open(Object.assign(show, { about: { ...play.about, narrator: play.narrator }, lang: spoken, coming, waited, end, after }));
+    mention('reel_here', player.facts());   // what it is about, how long it is and who reads it, for whether it is sent or made again (came.js)
     if (coming) player.takeClips(clips, true, play.guesses);
     const go = () => { if (player.intro && !player.player?.playing) player.start(); };
     if (player.pressed) player.playPressed();   // Play pressed before it had come

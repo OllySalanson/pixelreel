@@ -2267,6 +2267,17 @@ describe('the names under a reel\'s picture', () => {
     assert.equal(paint(), '0:47 / 0:47', 'and played on from there, where it is again');
   });
 
+  it('tell the page each quarter of the way once, with what the reel is about, how long it is and who reads it', () => {
+    const told = [], reel = { scenes: [{ title: 'Offside' }, { title: 'Onside' }] };
+    const r = Object.assign(Object.create(ReelPlayer.prototype), {
+      follow() {}, showWords() {}, show: { name: 'a-reel', about: { topic: 'sport', narrator: 'Imogen' }, coming: false, line: { total: 47400 }, reel }, intro: false, played: true, quarter: 0,
+      player: { positionMs: 0, index: 0 }, narrator: {}, fill: { style: {} }, time: {}, seek: { setAttribute() {} }, root: { dispatchEvent: (event) => told.push([event.type, event.detail]) }
+    });
+    for (const at of [0, 11_000, 12_000, 13_000, 2000, 12_000, 36_000, 47_400]) { r.player.positionMs = at; r.paintProgress(); }
+    assert.deepEqual(told.map(([what, { quarter }]) => [what, quarter]), [['reelquarter', 1], ['reelquarter', 3]], 'gone back and played again, or moved past, it is told once');
+    assert.deepEqual(told[0][1], { topic: 'sport', narrator: 'Imogen', name: 'a-reel', scenes: 2, seconds: 47, quarter: 1 });
+  });
+
   it('keep the room the tallest needs, so nothing under the player moves up when it begins', () => {
     const r = hold(caption('How to make a proper cup of tea', ['A proper cup of tea', 'Boil the kettle']));
     assert.equal(r.cap.style.minHeight, '162px', 'the reel\'s own name, on two lines');
