@@ -145,10 +145,10 @@ const MAKING = 'Making your reel';
 /**
  * A soft chime, two quiet notes going up, for a reel that is ready while nobody is at the page: it waits with its Play
  * instead of talking to an empty room (Sam was at the sink and came back to two thirds of it gone), and the chime says so.
- * Heard only where the browser lets the page make a sound by now, as the reel itself would have.
+ * Heard only where the browser lets the page make a sound by now, as the reel itself would have, and never with the sound turned off.
  */
 export function chime(Context = globalThis.AudioContext ?? globalThis.webkitAudioContext) {
-  if (!Context) return;
+  if (!Context || globalThis.document?.documentElement.dataset.sound === 'off') return;
   try {
     const sound = new Context(), at = sound.currentTime + 0.05;
     sound.resume?.()?.catch?.(() => {});

@@ -2020,6 +2020,40 @@ describe('putting right a word the microphone heard wrong', () => {
     }
   }));
 
+  it('quiets a reel that is talking as Speak is pressed, before the microphone hears any of it', () => withPage(async ({ fire, speech }) => {
+    // a question asked beside a reel that is still playing: the reel's own words were written into the box with it, or instead of it
+    const { addTalker } = await import('../site/js/player.js'), quieted = [];
+    addTalker({ pause: () => quieted.push(speech.length) });
+    fire('mynotes-mic', 'click');
+    assert.equal(speech[0]?.on, true);
+    assert.deepEqual(quieted, [0], 'quieted once, and with no microphone open yet');
+  }));
+
+  it('stops listening as something on the page starts to talk, and keeps what was said', () => withPage(async ({ parts, fire, speech }) => {
+    const { hush } = await import('../site/js/player.js');
+    fire('mynotes-mic', 'click');
+    const [heard] = speech;
+    heard.hears('why do cats purr');
+    hush();   // Play pressed on the reel beside the box, or Read this page to me
+    assert.equal(heard.on, false, 'the microphone does not hear the reel');
+    await new Promise((done) => setImmediate(done));
+    assert.equal(parts['mynotes-mic'].getAttribute('aria-pressed'), 'false');
+    assert.equal(parts['mynotes-box'].value, 'why do cats purr');
+  }));
+
+  it('says so and stops when more is said than the box holds, instead of listening on and writing none of it', () => withPage(({ parts, fire, speech }) => {
+    fire('mynotes-mic', 'click');
+    const [heard] = speech, long = 'and another thing '.repeat(40).trim();
+    heard.hears(long.slice(0, NOTE_MAX));
+    assert.equal(heard.on, true, 'the last letter there is room for is still heard');
+    assert.equal(parts['mynotes-says'].textContent, '');
+    heard.hears(long);
+    assert.equal(parts['mynotes-box'].value, long.slice(0, NOTE_MAX));
+    assert.equal(heard.on, false, 'nothing is listened to that cannot be written down');
+    assert.equal(parts['mynotes-mic'].getAttribute('aria-pressed'), 'false');
+    assert.match(parts['mynotes-says'].textContent, /^The box is full, at 600 letters\./);
+  }));
+
   it('goes on listening when only Tab or Shift is pressed in the box', () => withPage(({ fire, speech }) => {
     fire('mynotes-mic', 'click');
     const [heard] = speech;
