@@ -62,18 +62,51 @@ export function besideOf(lines, { says }) {
 
 const el = (tag, className, words = '', more = {}) => Object.assign(document.createElement(tag), { className, textContent: words, ...more });
 
-/** The letter as he is given it: the photo, filling a sheet from its top, or, for a PDF or a document, a page with its name on it. */
+/** Photos of these sizes ({ width, height }) laid out to be seen at once, every one of them whole: { width, height, at: [{ x, y, w, h }] }, in as many across as shows them biggest over him. */
+export function laidOut(sizes) {
+  const cell = { w: 700, h: 700 * Math.max(...sizes.map(({ width, height }) => height / width)) }, gap = sizes.length > 1 ? 12 : 0;
+  const all = (across) => { const down = Math.ceil(sizes.length / across); return { across, width: across * cell.w + (across - 1) * gap, height: down * cell.h + (down - 1) * gap }; };
+  const { across, width, height } = sizes.map((_, i) => all(i + 1)).reduce((best, one) => (Math.min(7 / one.width, 6 / one.height) > Math.min(7 / best.width, 6 / best.height) ? one : best));
+  const shrink = Math.min(1, 1600 / Math.max(width, height));
+  return {
+    width: Math.round(width * shrink), height: Math.round(height * shrink),
+    at: sizes.map((one, i) => {
+      const k = Math.min(cell.w / one.width, cell.h / one.height), w = one.width * k, h = one.height * k;
+      return { x: ((i % across) * (cell.w + gap) + (cell.w - w) / 2) * shrink, y: (Math.floor(i / across) * (cell.h + gap) + (cell.h - h) / 2) * shrink, w: w * shrink, h: h * shrink };
+    })
+  };
+}
+
+/**
+ * The biggest place in a space `w` by `h` for something `ratio` times as tall as it is wide, clear of what is `taken` ([{ x, y, w, h }]): { x, y, w }, or null.
+ * He asks whether a name is covered, so nothing of the photo may be cut off or stood on: one taken sideways lost both its edges, with a name on one of
+ * them and an account number on the other, and both would have been sent (24 Dec 2026).
+ */
+export function roomFor(ratio, { w, h }, taken, gap = 6) {
+  let best = null;
+  for (const left of [0, ...taken.map((one) => one.x + one.w + gap)]) for (const right of [w, ...taken.map((one) => one.x - gap)]) {
+    for (const top of [0, ...taken.map((one) => one.y + one.h + gap)]) for (const foot of [h, ...taken.map((one) => one.y - gap)]) {
+      const wide = Math.min(right - left, (foot - top) / ratio);
+      if (!(wide > (best?.w ?? 0)) || taken.some((one) => one.x < right && one.x + one.w > left && one.y < foot && one.y + one.h > top)) continue;
+      best = { x: left + (right - left - wide) / 2, y: top, w: wide };
+    }
+  }
+  return best;
+}
+
+/** The letter as he is given it: every photo of it, whole (`photo`), or, for a PDF or a document, a page with its name on it. */
 async function sheetOf(clip, face) {
-  const sheet = Object.assign(document.createElement('canvas'), SHEET), g = sheet.getContext('2d');
-  g.fillStyle = '#fff'; g.fillRect(0, 0, SHEET.width, SHEET.height);
-  const photo = /^image\//.test(clip.type) ? await createImageBitmap(clip.pages?.at(-1) ?? clip.file).catch(() => null) : null;
-  if (photo) {
-    const scale = Math.max(SHEET.width / photo.width, SHEET.height / photo.height);
-    g.imageSmoothingQuality = 'high';
-    g.drawImage(photo, (SHEET.width - photo.width * scale) / 2, 0, photo.width * scale, photo.height * scale);
-    photo.close?.();
+  const sheet = document.createElement('canvas');
+  const photos = /^image\//.test(clip.type) ? await Promise.all((clip.pages ?? [clip.file]).map((page) => createImageBitmap(page))).catch(() => []) : [];
+  if (photos.length) {
+    const { width, height, at } = laidOut(photos), on = Object.assign(sheet, { width, height, photo: true }).getContext('2d');
+    on.fillStyle = '#fff'; on.fillRect(0, 0, width, height);
+    on.imageSmoothingQuality = 'high';
+    photos.forEach((photo, i) => { on.fillStyle = INK; if (photos.length > 1) on.fillRect(at[i].x - 6, at[i].y - 6, at[i].w + 12, at[i].h + 12); on.drawImage(photo, at[i].x, at[i].y, at[i].w, at[i].h); photo.close?.(); });
     return sheet;
   }
+  const g = Object.assign(sheet, SHEET).getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, SHEET.width, SHEET.height);
   g.fillStyle = INK; g.font = `700 44px ${face}`;
   let name = clip.name || 'Your letter';
   while (name.length > 4 && g.measureText(name).width > SHEET.width - 120) name = `${name.replace(/\u2026$/, '').slice(0, -1)}\u2026`;
@@ -116,6 +149,9 @@ export function startFeed({ holder, canvas, x, small, leave }) {
 
   const again = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(draw); };
   const write = (line) => { over.textContent = line?.over ?? ''; told.textContent = line?.says ?? ''; };
+  let held = null;   // where the photo is, while he holds it, and from where he eats it
+  /** Where `part` of the page is on the canvas, whose own `box` is given. */
+  const within = (part, box) => { const { left, top, width, height } = part.getBoundingClientRect(); return { x: left - box.left, y: top - box.top, w: width, h: height }; };
   let saying = '';   // kept here, never read off the page, where a browser may have put it in another language
   const say = (words) => { if (words !== saying) asks.textContent = saying = words; says.hidden = !words; };
   let photo = false;
@@ -139,6 +175,7 @@ export function startFeed({ holder, canvas, x, small, leave }) {
     own.remove(); answer.remove(); not.remove();
     [sheet, reel, pictures, lines, play, ready] = [null, null, [], [], null, null];
     write(null);
+    holder.style.removeProperty('--needs');
     canvas.width = 0;   // and nothing of it is left on the film (sized, letter.js)
     now(null);
     leave();
@@ -154,6 +191,10 @@ export function startFeed({ holder, canvas, x, small, leave }) {
     x.clearRect(0, 0, box.width, box.height);
     holder.style.setProperty('--by', `${r.wide}px`);
     if (at === 'held' || at === 'going') {
+      // as tall as what he says and his keys, with the X over them: of a blurred photo, in the biggest letters, his first words went up under the bar
+      if (at === 'held') holder.style.setProperty('--needs', `${Math.ceil(within(own, box).h) + 74}px`);
+      if (at === 'held') held = sheet.photo ? roomFor(sheet.height / sheet.width, { w: box.width, h: box.height }, [{ x: r.x, y: r.y, w: r.wide, h: r.high }, ...[own, not].map((part) => within(part, box))]) : null;
+      if (held) places.letter = held;
       const gone = at === 'held' ? null : still ? 1 : Math.min(clamp((time - since) / EATS_MS), 0.25 + 0.75 * sent);   // no faster than it is sent
       paintReelie(g, { open: gone === null && !still ? 0.75 + 0.25 * Math.sin(t * 3) : 1, turn: gone === null ? 0 : gone * 10, shut: false });
       paintEating(x, places, { gone, letter: sheet, small, sharp });
@@ -189,7 +230,7 @@ export function startFeed({ holder, canvas, x, small, leave }) {
       const steady = at === 'chewing' ? Math.ceil((soon.kept ? soon.kept.seconds - (Date.now() - soon.kept.at) / 1000 : 0)) : 0;
       if (at === 'chewing') say(chewingSays(play, pictures.length > 0, steady));
     }
-    if (!still || at === 'going' || at === 'chewing') again();
+    if (!still || at !== 'out') again();   // held, it stays clear of his keys however big the letters are made
   }
 
   let play = null, soon = { kept: null };

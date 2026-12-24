@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it, mock } from 'node:test';
-import { ASK_MS, besideOf, chewingSays, EATS_MS, lineOf, ownPageFirst, saidOf, shownOf } from '../site/js/feed.js';
+import { ASK_MS, besideOf, chewingSays, EATS_MS, laidOut, lineOf, ownPageFirst, roomFor, saidOf, shownOf } from '../site/js/feed.js';
 import { FILE_SAYS } from '../site/js/notes.js';
 import { fakeContext } from './fake-canvas.js';
 
@@ -21,7 +21,7 @@ async function onThePage({ calm = false, plays = [], pen = false } = {}) {
   const node = (name) => {
     const heard = new Map(), marks = new Set(), kids = [];
     return Object.assign(kids, {
-      name, dataset: {}, style: { setProperty() {} }, hidden: false, textContent: '', width: 0, height: 0, id: '', tabIndex: 0, attributes: {},
+      name, dataset: {}, style: { setProperty() {}, removeProperty() {} }, hidden: false, textContent: '', width: 0, height: 0, id: '', tabIndex: 0, attributes: {},
       setAttribute(at, value) { this.attributes[at] = value; }, append(...more) { kids.push(...more); }, remove() { did.push(`${name} gone`); },
       addEventListener: (type, fn) => heard.set(type, fn), press: () => heard.get('click')(), click: () => { did.push(`${name} pressed`); },
       focus: () => { did.push(`${name} has the keyboard`); }, contains: (one) => kids.includes(one), cloneNode: () => node('cross'),
@@ -86,6 +86,37 @@ describe('what comes out of Reelie, fed a letter', () => {
     assert.equal(besideOf(SCENES.map(lineOf), { says: 'Nothing the same' }), 0);
     assert.equal(besideOf([], said), 0);
     assert.equal(saidOf({ title: 'Zoo', reel: { scenes: SCENES } }).says, 'Year 4 is off to the zoo.', 'or its first scene\'s, where it teaches none');
+  });
+});
+
+describe('the photo he holds up, asking whether a name is covered', () => {
+  const apart = (a, b) => a.x + a.w <= b.x + 0.01 || b.x + b.w <= a.x + 0.01 || a.y + a.h <= b.y + 0.01 || b.y + b.h <= a.y + 0.01;
+  const SIZES = [[1200, 1600], [1600, 1200], [900, 1950], [3000, 700], [1000, 1000]].map(([width, height]) => ({ width, height }));
+
+  it('is shown whole, clear of him, his keys and the X, whatever its shape and whatever the screen', () => {
+    // a photo taken sideways filled the sheet from its middle: the name at its left edge and the account number at its right were cut off, and she said yes
+    for (const { width, height } of SIZES) for (const [w, h, reelie, keys] of [[352, 540, 155, 230], [350, 540, 155, 290], [280, 472, 124, 300], [280, 472, 124, 340]]) {
+      const taken = [{ x: 0, y: h - reelie, w: reelie, h: reelie }, { x: reelie + 8, y: h - 20 - keys, w: w - reelie - 20, h: keys }, { x: w - 47, y: 3, w: 44, h: 44 }];
+      const at = roomFor(height / width, { w, h }, taken), photo = { ...at, h: (at.w * height) / width }, name = `${width} x ${height} in ${w} x ${h}, keys ${keys}`;
+      assert.ok(photo.x >= 0 && photo.y >= 0 && photo.x + photo.w <= w + 0.01 && photo.y + photo.h <= h + 0.01, `${name}: all of it on the canvas`);
+      for (const one of taken) assert.ok(apart(photo, one), `${name}: nothing stands on it`);
+      assert.ok(photo.w > 40 && photo.w * photo.h > 5000, `${name}: and big enough to see, ${Math.round(photo.w)} x ${Math.round(photo.h)}`);
+    }
+    assert.equal(roomFor(1, { w: 100, h: 100 }, [{ x: 0, y: 0, w: 100, h: 100 }]), null, 'nowhere, where there is nowhere');
+  });
+
+  it('is every page of it, each whole, and none over another', () => {
+    for (let many = 1; many <= 8; many++) {
+      const sizes = Array.from({ length: many }, (_, i) => SIZES[i % SIZES.length]), { width, height, at } = laidOut(sizes);
+      assert.equal(at.length, many, 'only the last of them was held up');
+      at.forEach((one, i) => {
+        assert.ok(Math.abs(one.h / one.w - sizes[i].height / sizes[i].width) < 0.01, 'in its own shape');
+        assert.ok(one.x >= -0.01 && one.y >= -0.01 && one.x + one.w <= width + 1 && one.y + one.h <= height + 1);
+        for (const other of at.slice(i + 1)) assert.ok(apart(one, other));
+      });
+      assert.ok(Math.max(width, height) <= 1600, 'on a sheet a phone can hold');
+    }
+    assert.deepEqual([laidOut([SIZES[0], SIZES[0]]).at.map(({ y }) => y), laidOut([SIZES[1], SIZES[1]]).at.map(({ x }) => x)], [[0, 0], [0, 0]], 'two tall ones side by side, two wide ones one over the other');
   });
 });
 
