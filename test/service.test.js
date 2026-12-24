@@ -2851,13 +2851,13 @@ describe('the service over HTTP', async () => {
     const res = await fetch(`${local}/r/${newId()}`);
     assert.equal(res.status, 404);
     assert.equal(res.headers.get('x-robots-tag'), 'noindex, nofollow');
-    assert.match(await res.text(), /<h1 id="lost-title"><span class="whole">No reel here\.<\/span> <span class="whole">Just fuzz\.<\/span><\/h1>/);
+    assert.match(await res.text(), /<h1 id="lost-title">No reel here<\/h1>/);
     // a link that was meant for a reel but is not the shape of one is told the same, not "Nothing here"
     for (const path of ['/r/abc', '/r/', '/r', `/r/${newId()}x`, `/R/${newId().slice(1)}`]) {
       const lost = await fetch(`${local}${path}`);
       assert.equal(lost.status, 404, path);
       assert.equal(lost.headers.get('x-robots-tag'), 'noindex, nofollow', path);
-      assert.match(await lost.text(), /<h1 id="lost-title"><span class="whole">No reel here\.<\/span> <span class="whole">Just fuzz\.<\/span><\/h1>\s*<p class="lead">It was deleted, or the link is wrong\. Ask whoever sent it\.<\/p>/, path);
+      assert.match(await lost.text(), /<h1 id="lost-title">No reel here<\/h1>\s*<p class="lead"><span class="whole">Wrong link, or it was deleted\.<\/span> <span class="whole">Ask for it again\.<\/span><\/p>/, path);
     }
     assert.match(await (await fetch(`${local}/nothing-like-this`)).text(), /<title>Nothing here - Pixel Reel<\/title>/, 'anything else is still just not there');
   });
@@ -2892,7 +2892,7 @@ describe('the service over HTTP', async () => {
     // a link the right shape for a reel that is not there is tidied all the same, and then says so
     const lost = await fetch(`${local}/r/${newId()}.`);
     assert.equal(lost.status, 404);
-    assert.match(await lost.text(), /<h1 id="lost-title"><span class="whole">No reel here\.<\/span> <span class="whole">Just fuzz\.<\/span><\/h1>/);
+    assert.match(await lost.text(), /<h1 id="lost-title">No reel here<\/h1>/);
     // and only someone reading is sent on
     assert.notEqual((await fetch(`${local}/Claude`, { method: 'POST', redirect: 'manual' })).status, 302);
     assert.notEqual((await fetch(`${local}/r/${id}.`, { method: 'DELETE', redirect: 'manual' })).status, 302);
