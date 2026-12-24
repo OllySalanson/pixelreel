@@ -20,6 +20,7 @@ export const HELPLINES = {
   // a child, whatever it is
   childline: { who: 'Childline', ring: '0800 1111', for: 'if you are under 19', when: ALWAYS, seen: 'https://www.gov.uk/report-child-abuse' },
   nspcc: { who: 'NSPCC', for: 'for an adult worried about a child', ring: '0808 800 5000', when: '10am to 4pm on weekdays', seen: 'https://www.gov.uk/report-child-abuse', open: WEEKDAYS('10:00', '16:00'), perhaps: EW },   // its hours are on nspcc.org.uk/about-us, which no script may open, and which says nothing of holidays
+  childCouncil: { who: 'Tell the child\u2019s council', for: 'you do not have to say who you are', find: 'https://www.gov.uk/report-child-abuse-to-local-council', seen: 'https://www.gov.uk/report-child-abuse-to-local-council' },   // England's, with a link to Wales's, Scotland's and Northern Ireland's
   childlineIe: { who: 'Childline', ring: '1800 66 66 66', for: 'if you are under 18', when: ALWAYS, seen: 'https://www.childline.ie/' },
   childhelpUs: { who: 'Childhelp', for: 'about a child being hurt', ring: '1-800-422-4453', when: 'day and night', seen: 'https://childhelphotline.org/how-it-works/' },   // "calls, texts, and chats 24/7"
   kidsCa: { who: 'Kids Help Phone', ring: '1-800-668-6868', when: 'day and night', seen: 'https://kidshelpphone.ca/' },
@@ -81,6 +82,7 @@ const HOME = { GB: ['homeEngland'], 'GB-WLS': ['homeWales'], 'GB-SCT': ['homeSco
 /** Who to ring about each kind of trouble (KINDS in trouble.js), by place. Wherever only somebody who listens to anybody is known of, them. */
 const RING = {
   child: [CHILD, { GB: ['nspcc'] }, ANYBODY],   // the last for a parent at two in the morning, when the one before is shut
+  worried: [{ GB: ['nspcc', 'childCouncil'] }, CHILD, ANYBODY],   // the same child, where a grown-up tells of it (grownUpTells in trouble.js): the NSPCC is open six hours a weekday, and the council first on GOV.UK's own page
   home: [HOME, CHILD, ANYBODY],   // a child who hears it through the wall too
   cared: [{ GB: ['hourglass'], IE: ['homeIe'], US: ['homeUs'] }, CHILD, ANYBODY, { GB: ['careCouncil'], 'GB-NIR': [] }],   // a child in care says "my carer" too
   rape: [{ GB: ['rapeEw'], 'GB-SCT': ['rapeScotland', 'samaritans'], 'GB-NIR': ['homeNi'], IE: ['rapeIe'], US: ['lifelineUs'] }, CHILD],
@@ -97,6 +99,7 @@ const RING = {
 /** What is said over the numbers, and under them. Short, and true of everybody it may be said to. */
 const SAYS = {
   child: { then: 'It is not your fault. You can tell them anything.' },
+  worried: { then: 'You do not have to be sure. Tell somebody.' },   // "You do not need to be sure that a child or young person has been abused - it's OK to report a suspicion" (gov.uk/report-child-abuse)
   home: { then: 'It is not your fault. You can ring just to talk.' },
   cared: { then: 'You can ring just to talk, or if you are only worried.' },
   rape: { then: 'It was not your fault. You can ring just to talk.' },
@@ -110,7 +113,7 @@ const SAYS = {
   talk: { first: 'You can ring just to talk.' }
 };
 /** Those where the danger may be now, so the emergency number comes before anything else; for the rest it is the last line, or not said. */
-const NOW = ['child', 'home', 'cared', 'rape', 'die', 'held'], LAST = ['low', 'talk'];
+const NOW = ['child', 'worried', 'home', 'cared', 'rape', 'die', 'held'], LAST = ['low', 'talk'];
 export const callsFirst = (kind) => NOW.includes(kind);
 
 /**
@@ -137,8 +140,9 @@ export function troubleWords(kind, place = ANYWHERE, now = Date.now(), also = nu
 
 const digits = (number) => number.replace(/[^\d+]/g, '');
 
-/** Draws troubleWords into `holder`, or takes it away where `kind` is null. `about` is the holder's own mark of what it says (data-kind), never a word of what was typed. */
-export function sayTrouble(holder, kind, place = ANYWHERE, now = Date.now(), { brief = false, also = null } = {}) {
+/** Draws troubleWords into `holder`, or takes it away where `trouble` is null; where a `grown` up tells of a child, for them. `about` is the holder's own mark of what it says (data-kind), never a word of what was typed. */
+export function sayTrouble(holder, trouble, place = ANYWHERE, now = Date.now(), { brief = false, also = null, grown = false } = {}) {
+  const kind = trouble === 'child' && grown ? 'worried' : trouble;
   const mark = kind ? `own-${kind}${also ? `-${also}` : ''}` : '';
   if (!holder || (holder.dataset.kind ?? '') === mark) return;
   if (!kind) { delete holder.dataset.kind; holder.hidden = true; holder.replaceChildren(); return; }
