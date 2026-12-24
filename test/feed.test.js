@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it, mock } from 'node:test';
 import { ASK_MS, besideOf, chewingSays, COMES_MS, EATS_MS, laidOut, lineOf, ownPageFirst, roomFor, saidOf, shownOf } from '../site/js/feed.js';
-import { FILE_SAYS } from '../site/js/notes.js';
+import { BLACKED_SAYS, FILE_SAYS } from '../site/js/notes.js';
 import { fakeContext } from './fake-canvas.js';
 
 const SCENES = [
@@ -15,7 +15,7 @@ const canvasOf = () => Object.assign(fakeContext(), { setTransform() {}, clearRe
 const file = (more = {}) => ({ file: { size: 9 }, type: 'image/jpeg', name: 'IMG_1.jpg', told: '', ...more });
 
 /** The page as feed.js sees it, with a clock of its own: what is done to it in `did`, what the service says next in `plays`. */
-async function onThePage({ calm = false, plays = [] } = {}) {
+async function onThePage({ calm = false, plays = [], pen = false } = {}) {
   const did = [], frames = [], asked = [], leaves = [], page = new EventTarget();
   let clock = 0;
   const node = (name) => {
@@ -29,7 +29,7 @@ async function onThePage({ calm = false, plays = [] } = {}) {
       getBoundingClientRect: () => ({ width: 240, height: 420, top: 80, bottom: 500 }), scrollIntoView: () => { did.push(`${name} in sight`); }, getContext: () => canvasOf()
     });
   };
-  const parts = Object.fromEntries(['make', 'mynotes-make', 'mynotes-file', 'mynotes', 'mynotes-cross'].map((id) => [id, node(id)])), yours = node('Feed me yours'), theirs = node('their X'), made = [];
+  const parts = Object.fromEntries(['make', 'mynotes-make', 'mynotes-file', 'mynotes', 'mynotes-cross'].map((id) => [id, node(id)])), yours = node('Feed me yours'), theirs = node('their X'), blacker = pen ? node('the box\'s pen') : null, made = [];
   parts['mynotes-cross'].content = { firstElementChild: node('cross') };
   const holder = node('Reelie'), canvas = Object.assign(node('canvas'), { getBoundingClientRect: () => ({ width: 240, height: 420 }) });
   const names = ['document', 'location', 'fetch', 'requestAnimationFrame', 'cancelAnimationFrame', 'getComputedStyle', 'matchMedia', 'devicePixelRatio', 'innerHeight', 'createImageBitmap', 'performance', 'localStorage', 'sessionStorage', 'addEventListener'];
@@ -37,7 +37,7 @@ async function onThePage({ calm = false, plays = [] } = {}) {
   const store = { getItem: () => null, setItem() {}, removeItem() {} };
   for (const [one, value] of Object.entries({
     document: Object.assign(page, {
-      getElementById: (id) => parts[id] ?? null, createElement: (tag) => { const one = node(tag); made.push(one); return one; }, querySelector: () => theirs, querySelectorAll: () => [yours],
+      getElementById: (id) => parts[id] ?? null, createElement: (tag) => { const one = node(tag); made.push(one); return one; }, querySelector: (which) => (which.includes('mynotes-pen') ? blacker : theirs), querySelectorAll: () => [yours],
       documentElement: { dataset: calm ? { motion: 'off' } : {} }, visibilityState: 'visible', body: {}, activeElement: null
     }),
     location: { assign: (to) => { did.push(`to ${to}`); } }, fetch: async (url) => { asked.push(url); return { json: async () => plays.shift() ?? { state: 'writing' } }; },
@@ -52,7 +52,7 @@ async function onThePage({ calm = false, plays = [] } = {}) {
   const by = (className) => made.find((one) => one.className?.split(' ').includes(className));
   return {
     goes: () => { for (const each of leaves) each(); },
-    did, asked, parts, holder, feed, by, settled, theirs,
+    did, asked, parts, holder, feed, by, settled, theirs, key: (words) => made.find((one) => one.textContent === words),
     tell: (type, detail) => !page.dispatchEvent(new CustomEvent(type, { detail, cancelable: true })),
     /** `ms` go by, a frame drawn in every hundred of them. */
     async pass(ms) { for (let gone = 0; gone < ms; gone += 100) { clock += 100; for (const draw of frames.splice(0)) draw(clock); mock.timers.tick(100); await settled(); } },
@@ -136,6 +136,30 @@ describe('a letter of their own, fed to Reelie', () => {
       page.by('munch-go').press();
       assert.ok(page.did.includes('mynotes-make pressed'), 'the box makes it, by the box\'s own rules');
     } finally { page.back(); }
+  });
+
+  it('has the box\'s black pen for a photo, where the box has one, and gives the keyboard back to his own key', async () => {
+    const page = await onThePage({ pen: true });
+    try {
+      await page.feed.hold(file());
+      const [black, more] = [page.key('Black it out'), page.key('Add another page')];
+      assert.deepEqual([black.hidden, more.hidden], [false, false]);
+      black.press();
+      assert.deepEqual(page.did.slice(-2), ['button has the keyboard', 'the box\'s pen pressed']);
+      page.tell('boxfile', file({ told: BLACKED_SAYS }));
+      await page.settled();
+      assert.equal(page.by('munch-bubble')[0].textContent, BLACKED_SAYS, 'and he says it is gone, and asks no more');
+      await page.feed.hold(file({ type: 'application/pdf', name: 'trip.pdf' }));
+      assert.deepEqual([black.hidden, more.hidden], [true, true], 'neither is of any use to a PDF');
+      page.tell('boxsending', 0.5);
+      page.tell('boxunmade');
+      assert.deepEqual([page.holder.dataset.own, black.hidden, more.hidden], ['held', true, true], 'nor once it is turned away: Add another page came up for it');
+    } finally { page.back(); }
+    const bare = await onThePage();
+    try {
+      await bare.feed.hold(file());
+      assert.deepEqual([bare.key('Black it out').hidden, bare.key('Add another page').hidden], [true, false], 'no pen in the box, no key that does nothing');
+    } finally { bare.back(); }
   });
 
   it('says what the box would have said of it: that it is blurred, or how many pages', async () => {

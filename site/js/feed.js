@@ -13,7 +13,7 @@ import { count } from './count.js';
 import { clamp, INK, paintCrumbs, paintEating, paintReelie, paintStrip, pictureIn, placesOf, SIZE, sized } from './letter.js';
 import { drawerOf } from './making.js';
 import { FINE, keyHeaders } from './mine.js';
-import { FILE_SAYS } from './notes.js';
+import { BLACKED_SAYS, FILE_SAYS } from './notes.js';
 import { placeHeaders } from './place.js';
 import { askToPlay, secondsWords, steadyReady } from './reels.js';
 import { reelTrouble } from './trouble.js';
@@ -132,6 +132,7 @@ export function startFeed({ holder, canvas, x, small, leave }) {
   const hero = document.getElementById('make'), make = document.getElementById('mynotes-make'), filer = document.getElementById('mynotes-file');
   const own = el('div', 'munch-own'), says = el('p', 'munch-bubble', '', { id: 'munch-bubble', role: 'status' }), asks = el('span'), reads = el('small', '', FILE_SAYS.join(' '));
   const go = el('button', 'btn btn-gold munch-go', 'Feed me this', { type: 'button' }), more = el('button', 'btn btn-paper munch-more', 'Add another page', { type: 'button' });
+  const black = el('button', 'btn btn-paper munch-more', 'Black it out', { type: 'button' }), penOf = () => document.querySelector('#mynotes-list .mynotes-pen');   // the box's own black pen (pen.js)
   const see = el('a', 'btn btn-gold munch-see', 'Watch it'), not = el('button', 'munch-not', '', { type: 'button', title: 'Not this one' });
   const answer = el('div', 'munch-answer munch-own-answer', '', { role: 'status' }), over = el('p', 'munch-kicker'), told = el('p', 'munch-says');
   not.setAttribute('aria-label', 'Not this one');
@@ -139,7 +140,8 @@ export function startFeed({ holder, canvas, x, small, leave }) {
   not.append(document.getElementById('mynotes-cross').content.firstElementChild.cloneNode(true));
   own.tabIndex = -1;
   says.append(asks, reads);
-  own.append(says, go, more, see);
+  black.setAttribute('aria-haspopup', 'dialog');
+  own.append(says, go, black, more, see);
   answer.append(over, told);
   const face = getComputedStyle(holder).fontFamily, pixel = getComputedStyle(document.documentElement).getPropertyValue('--pixel') || 'monospace', keeper = screenKeeper();
   let lines = [], shows = -1;   // what each scene on the film says, and which of them is said beside it
@@ -152,12 +154,16 @@ export function startFeed({ holder, canvas, x, small, leave }) {
   const within = (part, box) => { const { left, top, width, height } = part.getBoundingClientRect(); return { x: left - box.left, y: top - box.top, w: width, h: height }; };
   let saying = '';   // kept here, never read off the page, where a browser may have put it in another language
   const say = (words) => { if (words !== saying) asks.textContent = saying = words; says.hidden = !words; };
+  let photo = false;
+  /** What only a photo has: a pen for what is private on it, which is the answer to what he asks of it, and room for its other pages. */
+  const forPhotos = () => { more.hidden = at !== 'held' || !photo; black.hidden = more.hidden || !penOf(); };
   /** Goes on to `next`: what he is doing, and the keys that go with it. */
   const now = (next) => {
     at = next;
     since = performance.now();
     if (next) { holder.dataset.own = next; hero.dataset.feeding = next; } else { delete holder.dataset.own; delete hero.dataset.feeding; }
-    for (const part of [go, more, not, reads]) part.hidden = next !== 'held';   // and who reads it, and that it is not kept, is said before it is given: the box says so of a file, and he has it
+    for (const part of [go, not, reads]) part.hidden = next !== 'held';   // and who reads it, and that it is not kept, is said before it is given: the box says so of a file, and he has it
+    forPhotos();
     see.hidden = next !== 'out';
     if (next !== 'out' && next !== 'chewing') answer.hidden = true;   // it comes once the film is behind it (draw)
     if (next !== 'chewing') holder.toggleAttribute('data-film', next === 'out');
@@ -278,6 +284,7 @@ export function startFeed({ holder, canvas, x, small, leave }) {
 
   go.addEventListener('click', () => { if (at === 'held') make.click(); });
   more.addEventListener('click', () => filer.click());
+  black.addEventListener('click', () => { black.focus(); penOf()?.click(); });   // focused first, as Safari does not by itself: it is where the pen gives the keyboard back to
   not.addEventListener('click', () => {
     document.querySelector('#mynotes-list .is-file button')?.click();   // the box's own X for it, which says that it is gone
     [...document.querySelectorAll('.munch-yours')].find((key) => key.getClientRects().length)?.focus({ preventScroll: true });
@@ -328,10 +335,11 @@ export function startFeed({ holder, canvas, x, small, leave }) {
   };
   let question = '';
   const fits = (clip) => {
-    const photo = /^image\//.test(clip.type), before = clip.told || (photo ? (clip.photos > 1 ? `${clip.photos} pages.` : '') : 'Is this it?');
-    // whatever else there is to say of a photo first (it is blurred, a fifth was not added), he still asks that
-    question = [before, photo ? 'Name covered?' : ''].filter(Boolean).join(' ');
-    more.hidden = !photo;
+    photo = /^image\//.test(clip.type);
+    // whatever else there is to say of a photo first (it is blurred, a fifth was not added), he still asks that, unless it has just been blacked out
+    const asksName = photo && clip.told !== BLACKED_SAYS ? 'Name covered?' : '', before = clip.told || (photo ? (clip.photos > 1 ? `${clip.photos} pages.` : '') : 'Is this it?');
+    question = [before, asksName].filter(Boolean).join(' ');
+    forPhotos();
     say(question);
   };
   return {
