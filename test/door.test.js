@@ -2485,6 +2485,28 @@ describe('a new reel through the front door', () => {
     assert.deepEqual([(await stop(reel, from)).stopped, await made()], [undefined, 2]);
   });
 
+  it('gives it back once where Stop is pressed in two tabs at one moment, whichever press deletes it', async (t) => {
+    // the first press had marked it as given back and the second deleted it, so each left it to the other and neither did (24 Dec 2026)
+    const { id } = await door.accounts.signIn(emailOf('two-tabs@example.org'), 'email'), from = { 'x-forwarded-for': '198.51.100.203', cookie: door.sessions.cookie(id, 0).split(';')[0] };
+    const remove = reels.remove;
+    let fails = null, second = null, presses = 0;
+    t.after(() => { reels.remove = remove; fails?.(new TryError('Over.')); });
+    const deleted = new Promise((ok) => { second = ok; });
+    reels.remove = async function (one) {
+      if (presses++ === 0) { await deleted; return remove.call(this, one); }   // the first press finds the store slow, and the second is through it before
+      const gone = await remove.call(this, one);
+      second();
+      return gone;
+    };
+    answers = [new Promise((ok, no) => { fails = no; })];
+    const reel = await (await ask({ ...from, 'x-reel-check': token() })).json();
+    const said = await Promise.all([stop(reel, from), stop(reel, from)]);
+    fails(new TryError('That link did not open.', { unread: true }));
+    await written();
+    assert.deepEqual(said.map((each) => each.stopped).filter(Boolean), [{ back: true, left: 3 }]);
+    assert.equal(await door.accounts.made(await door.accounts.find(id), { period: 'day' }), 0);
+  });
+
   it('gives back a reel that was written and could not be heard, to their device and their connection', async () => {
     // told to try again, a visitor who did was asked to sign in (bug hunt, 24 Dec 2026)
     const at = { 'x-forwarded-for': '192.0.2.79' }, record = reels.record;
