@@ -56,6 +56,8 @@
 // a practice key in PIXELREEL_STRIPE_KEY (sk_test_...), which takes no money either: docs/deploy.md, "Opening the till".
 // PIXELREEL_FLOW_OWNER=<address>, with the front door, makes that account the site's owner's: its page of alerts is /owner (service/owner.mjs),
 // and what happens on the stand is told, by email in the log, and on a browser that says yes there.
+// PIXELREEL_FLOW_COUNT=G-TESTSTAND1 has its pages count their visits with Google Analytics as live's do (site/js/count.js), to see what Google is
+// told: made-up ID only, and a browser that lets nothing out to Google, or what is done here is counted among real visits.
 // `kill -USR2 <its pid>` (said as it opens) is a release, as Cloud Run makes one: a new copy of the service answers from then on,
 // and the old one is told to stop, with whatever it was writing to hand over (service/handover.mjs).
 // Used by the best-of-year-flow skill (.claude/skills/best-of-year-flow/SKILL.md).
@@ -70,6 +72,7 @@ import { drawPicture, Reels, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
 import { campaignDays, KEPT_PER_HOUR, limitSet, RateLimit, UNHEARD_PER_HOUR } from '../service/limits.mjs';
 import { isPlayful } from '../service/next.mjs';
 import { createService, keptReady } from '../service/server.mjs';
+import { measurementOf } from '../service/site.mjs';
 import { TryError } from '../service/try.mjs';
 import { PAUSED_SAYS } from '../site/js/given.js';
 import { Handover } from '../service/handover.mjs';
@@ -263,7 +266,7 @@ const hearing = process.env.PIXELREEL_FLOW_HEAR === '1' ? new Hearing({ log }) :
 let companies = null;   // the page the companies to sign in with stand in on (frontDoor)
 const door = process.env.PIXELREEL_FLOW_DOOR === '1' ? await frontDoor() : null;
 const handover = new Handover({ secret: 'the flow stand\'s own', url: baseUrl });
-const serviceOf = (made) => createService({ reels: made, baseUrl, writer, limits, log, fresh: true, kept, hearing, door, handover, money: door?.money ?? null, trustProxy: Number(process.env.PIXELREEL_TRUST_PROXY) || 0 });
+const serviceOf = (made) => createService({ reels: made, baseUrl, writer, limits, log, fresh: true, kept, hearing, door, handover, money: door?.money ?? null, counting: measurementOf(process.env.PIXELREEL_FLOW_COUNT), trustProxy: Number(process.env.PIXELREEL_TRUST_PROXY) || 0 });
 let copy = { reels, service: serviceOf(reels) };   // the one that answers
 const server = createServer((req, res) => copy.service.emit('request', req, res));
 process.on('SIGUSR2', async () => {

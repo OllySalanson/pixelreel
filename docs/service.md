@@ -2838,6 +2838,15 @@ something that needs them (the day's money nearly spent, a plan to put right by 
 or never, by email too where they tick it, and nothing is sent in their quiet hours: that waits, and comes as one alert after them. It
 begins with each time for all of them, email for the last alone, and quiet from ten at night to eight.
 
+**Their week in six lines** (`service/week.mjs`) comes on Mondays at half past nine by their clock, to their devices and by email, unless they turn it off: the one
+thing to look at, then who came, reels made, new accounts, money in and what reels cost, and who pays, for the Monday to the Sunday before, each beside the week before that.
+
+- **The one thing to look at** (`lookAt`) is the first of these there is: more people who stopped paying than started, three cards that did not pay, one in ten who wanted a reel and got none,
+  something that broke for three people, one email in ten that came back, a slowest tenth who waited over a minute, half as many people as the week before, and with none of them the step that most people stop before.
+- **It is told once.** That it has been is kept in the database before it is sent, so neither a second copy of the service nor a release tells it again, and a
+  week that nobody was told of (it was off, or the service was not there) is not made up for later.
+- **It counts nothing new.** It reads what their page does (`Numbers.week`), and has counts and no shares, as a week has too few people for one.
+
 - **It never becomes a pest.** Past a few of a kind in an hour (`few` in `KINDS`: five reels, twenty accounts), the rest are one
   alert an hour later ("12 reels in the last hour"), and the hours after go on so until it slows.
 - **An alert says what happened and the number it makes**, and of a reel its topic (`TOPICS`, `service/daybook.mjs`): never a name, an address,
@@ -2852,7 +2861,7 @@ begins with each time for all of them, email for the last alone, and quiet from 
 - **Once a day, by email** has the day book's summary in it, in place of the one of its own that goes in the evening
   ([library.md](library.md#every-day-the-day-book)): never two.
 - **Where the service sleeps** ([deploy.md](deploy.md#paid-for-only-while-it-works)), what is told as it happens is work it stays awake for. What waits (for quiet hours to
-  end, for the evening, for the hour to be up) goes on time while anybody is on the site, and with the first visit after it otherwise.
+  end, for the evening, for Monday, for the hour to be up) goes on time while anybody is on the site, and with the first visit after it otherwise.
 
 **Their numbers** (`service/numbers.mjs`, `site/js/numbers.js`; `test/numbers.test.js`), for today, 7 days or 30: people who came, reels
 made, new accounts, how many pay now, money in, what the reels cost and what is left; how far people got (came, pressed Make it,
@@ -3147,13 +3156,22 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
 - **What Google is never told:** a made reel's address (its id is what lets someone watch it:
   `/r/<id>` is sent as `/r/reel`), its title, anything after `?` or `#` in an address (but a
   campaign's `utm_` words), another site's address past its name, and anything anyone wrote
-  or said. Turn **File downloads** off in the stream's Enhanced measurement: it would send the
-  address of a made reel's video.
+  or said.
+- **Nothing counts by itself.** What Google calls Enhanced measurement has its script count what no page here asked for, and it tells
+  more than this site may: where a form leads, which beside a made reel is the reel's own address, the address of a made reel's
+  video as a download, a page's whole address as it changes, and words after `?q=` as a search. Those parts of its script are kept from
+  running, whatever the settings of the Google account say (`GOOGLE_NOT`, `site/js/count.js`; all but how far down a page somebody went), and `npm run live-check`
+  says so where that script has a part nobody here has looked at. Turn them off in the stream's Enhanced measurement as well: form
+  interactions, file downloads, outbound clicks, site search, and page changes based on browser history events.
+- **To see all that Google is told**, `PIXELREEL_FLOW_COUNT=G-TESTSTAND1` has the flow stand's pages count as live's do. Give the page Google's
+  real script, and answer what it sends to Google yourself, so that none of it gets there: `gcs` on each is `G101` where it may count and `G100` where only without a cookie.
 - **Consent mode:** nothing is ever kept for adverts (`ad_storage`, `ad_user_data` and
   `ad_personalization` are denied, Google signals off). Analytics cookies are allowed, except
   in the EEA and Switzerland (`ASK_FIRST`), where the site asks nobody, so Google gets
   cookieless pings only. A browser with Do Not Track or Global Privacy Control is not counted
-  at all, and anyone can switch it off in Easier reading (Count my visits, kept on the device).
+  at all, and anyone can switch it off in Easier reading (Count my visits, kept on the device): nothing more is
+  sent, and Google's cookies are taken off their device. There is no banner, as nobody is asked: every visit from the EEA and Switzerland tells Google no,
+  so a settings page of Google's that says it finds no consent there is to be expected.
 - **The events**, with `page` (which page) on each:
 
 | Event | When | Params |
