@@ -1123,6 +1123,39 @@ html[data-paper="night"] .letter-title { color: #25272c; }
 /* one across on a phone, where what can be done under each needs the room; each reel two rows of the list's grid, so the
    posters in a row are as tall as each other, and a box to rename one grows only the row under them */
 .posters.mine-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 0 clamp(1.5rem, 3vw, 2.5rem); margin-top: 1.25rem; }
+.yours .posters.mine-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); gap: 0 clamp(0.75rem, 2vw, 1.5rem); }
+@media (min-width: 48rem) { .yours .posters.mine-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr)); } }
+.yours .poster { --foot: 0.6rem; --side: 0.7rem; }
+.yours .poster-title { margin-top: 0.6rem; font-size: 1.0625rem; }
+.yours .poster-meta { padding-top: 0.35rem; }
+/* the newest, across the whole shelf: its picture as big as a player's on a phone, and its name beside it where there is room */
+.yours #mine-list > .mine-reel:first-child { grid-column: 1 / -1; }
+.yours .mine:not([data-finding]) #mine-list > .mine-reel:first-child .poster { --foot: 1.1rem; --side: 1.25rem; }
+.yours .mine:not([data-finding]) #mine-list > .mine-reel:first-child .poster-title { font-size: 1.5rem; }
+.yours .mine[data-finding] #mine-list > .mine-reel:first-child { grid-column: auto; }
+@media (min-width: 48rem) {
+  .yours .mine:not([data-finding]) #mine-list > .mine-reel:first-child .poster { display: grid; grid-template-columns: minmax(0, 34rem) 1fr; grid-template-rows: 1fr auto; padding-bottom: 0; }
+  .yours .mine:not([data-finding]) #mine-list > .mine-reel:first-child .shot { grid-row: 1 / -1; border-bottom: 0; border-right: var(--u) solid var(--frame); }
+  .yours .mine:not([data-finding]) #mine-list > .mine-reel:first-child .poster-title { align-self: center; margin-block: 1rem 0; font-size: clamp(1.75rem, 3vw, 2.5rem); }
+  .yours .mine:not([data-finding]) #mine-list > .mine-reel:first-child .poster-meta { margin-bottom: 1.1rem; }
+}
+/* the line to find one by, and what shows Rename and Delete, on one line where there is room */
+.mine-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; margin-top: 1.25rem; }
+.mine-top .mine-find { flex: 1 1 16rem; margin-top: 0; }
+.mine-edit { margin-left: auto; }
+.yours .mine-keys { margin-top: calc(var(--u) * 1.5); margin-bottom: 1rem; }
+.yours .mine:not([data-edit]) .mine-keys > .plain-btn { display: none; }
+/* a month's reels, put by in a film tin: its lid says which month and how many, and opens where it stands */
+.mine-tins { margin-top: 0.5rem; border-top: var(--u) solid var(--line); }
+.mine-tins[hidden] { display: none; }
+.mine-tin { border-bottom: var(--u) solid var(--line); }
+.mine-lid { display: flex; align-items: center; gap: 0.25rem 1rem; flex-wrap: wrap; min-height: 4rem; padding: 0.5rem 0.25rem; cursor: pointer; list-style: none; font-weight: 700; font-size: 1.25rem; }
+.mine-lid::-webkit-details-marker { display: none; }
+.mine-many { margin-left: auto; font: 1.375rem/1.1 var(--pixel); color: var(--ink-soft); }
+.mine-lid .px { flex: none; }
+.mine-tin[open] > .mine-lid .px { transform: rotate(90deg); }
+.mine-tin[open] > .mine-lid { margin-bottom: 0.25rem; }
+@media (hover: hover) { .mine-lid:hover .mine-month { text-decoration: underline; text-decoration-thickness: 0.12em; text-underline-offset: 0.2em; } }
 .mine-reel { grid-row: span 2; grid-template-rows: subgrid; }
 .mine-reel[hidden] { display: none; }
 /* with many reels (boot.js and mine.js say so), a line to find one by its name: over the list, as wide as a poster and a

@@ -11,12 +11,18 @@ description: The pixel reels you have made or opened, on this device.
     <p class="sr-only" id="mine-said" role="status"></p>
     <div class="mine" id="mine" hidden>
       <!-- with more than six reels, one is found by its name: a line to write in, there from the first where boot.js counts
-           that many (site.css), and each letter written leaves only the reels whose names have it (mine.js) -->
+           that many (site.css), and each letter written leaves only the reels whose names have it (mine.js). Beside it, what
+           shows Rename and Delete under every reel, in place of two keys under each of hundreds -->
+      <div class="mine-top">
       <form class="mine-find" id="mine-find" role="search">
         <input class="mine-find-box" id="mine-find-box" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" maxlength="80" aria-label="Find a reel" placeholder="Find a reel">
       </form>
+      <button class="btn btn-paper btn-small mine-edit" type="button" id="mine-edit" aria-pressed="false">Rename or delete</button>
+      </div>
       <p class="mine-found" id="mine-found" hidden>None of your reels is called that.</p>
       <ul class="posters mine-list" id="mine-list" aria-labelledby="mine-title"></ul>
+      <div class="mine-tins" id="mine-tins"></div>
+      <template id="mine-can">{{sprite:film:3}}</template>
       <a class="btn btn-gold btn-big" href="/#make">Make another reel</a>
     </div>
     <div class="mine-none" id="mine-none">
