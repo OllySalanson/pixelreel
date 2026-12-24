@@ -108,6 +108,16 @@ export function lengthWords(ms) {
 }
 
 /**
+ * How long a reel is as somebody says it, for the key that plays it (player.js): "57 seconds", "1 minute", "90 seconds". Its clock
+ * beside that key gives the length to the second, and "Play 1 minute 3" read as if something were missing (24 Dec 2026).
+ */
+export function lengthSaid(ms) {
+  const s = Math.floor(ms / 1000), minutes = Math.round(s / 60);
+  if (s >= 75 && s < 105) return '90 seconds';
+  return s < 60 ? lengthWords(ms) : `${minutes} minute${minutes > 1 ? 's' : ''}`;
+}
+
+/**
  * Words that go on one line together, joined by no-break spaces, so a line of the wait never starts
  * with "it:" nor ends on "It", "12" or "Pixel" (round P2 on a phone: "Claude is writing / it: 3
  * scenes so far."). Two short words, 13 letters at most, as many as a line holds at the biggest
@@ -303,6 +313,15 @@ export const SOUND_KEPT = 'pixelreel-sound';
 
 /** What a reel says before Play while the sound is off, in place of the words that promise sound (INTRO): as long, so it takes the same room. */
 export const HUSHED = 'The sound is off. Use Next and Back any time.';
+
+/**
+ * Words before Play that end on what Next and Back do, in two: what comes first, and that. On the page of a reel somebody was
+ * sent, those two keys are not there until it plays (site.css), nor is that sentence. Others come whole, with nothing after them.
+ */
+export function beforeKeys(line) {
+  const at = line.search(/ Use[ \u00a0]Next and Back/);
+  return at < 0 ? [line, ''] : [line.slice(0, at), line.slice(at)];
+}
 
 /** Whether the sound was switched off, the last time it was switched. */
 export function soundKeptOff(storage) {

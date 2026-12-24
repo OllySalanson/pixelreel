@@ -904,6 +904,29 @@ html[data-sound="off"] .reel-words:has(> p.on[data-loud]) > p[data-hush] { visib
    1216f and 1216g, Mia, Zoe and Gareth) */
 .reel:is(.big-shown, .end-shown) .reel-keys .reel-play { color: var(--cream); background: var(--dusk); }
 @media (hover: hover) { .reel:is(.big-shown, .end-shown) .reel-keys .reel-play:hover { background: #2f5d8a; } }
+/* A reel somebody was sent, or one of ours, before it plays: the picture is what says "come and see", and the big Play stood on it, on
+   the cat's face or the shopkeeper's, on three reels of three and at most sizes (24 Dec 2026). So here the picture is left clear, and
+   Play is the key under it, gold, as wide as Back, Play and Next will be, saying how long it takes; those two come as it plays, in the
+   row's own height, so nothing moves. The sound key keeps its place, for somebody on a train. Pressing the picture plays it too. Not
+   for whoever made it, nor on a full screen, where the keys may be off the picture */
+html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-low) {
+  & .by-keys { visibility: hidden; }   /* its room is kept, as the reel's own words may need it */
+  & .reel-big, & .reel-keys:not(.as-four) > :is(.reel-back, .reel-next) { display: none; }
+  & .reel-keys:not(.as-four) { display: grid; grid-template-columns: minmax(0, 1fr) auto; min-height: var(--four, 0); }
+  & .reel-keys.paired:not(.as-four) { grid-template-columns: minmax(0, 1fr); }
+  & .reel-keys:not(.as-four) > .reel-play { color: #141b2d; background: var(--gold); font-weight: 800; font-size: 1.375rem;
+    box-shadow: 0 calc(var(--u) * -1) 0 0 #05080f, calc(var(--u) * -1) 0 0 0 #05080f, var(--u) 0 0 0 #05080f, 0 var(--u) 0 0 var(--gold-lip), calc(var(--u) * -1) var(--u) 0 0 #05080f, var(--u) var(--u) 0 0 #05080f, 0 calc(var(--u) * 2) 0 0 #05080f; }
+  & .reel-keys:not(.as-four) > .reel-play > .on::before { content: ''; display: inline-block; width: 0.75em; height: 0.86em; margin-inline-end: 0.55em; vertical-align: -0.06em; background: currentColor;
+    clip-path: polygon(0 0, 28.6% 0, 28.6% 12.5%, 57.2% 12.5%, 57.2% 25%, 85.8% 25%, 85.8% 37.5%, 100% 37.5%, 100% 62.5%, 85.8% 62.5%, 85.8% 75%, 57.2% 75%, 57.2% 87.5%, 28.6% 87.5%, 28.6% 100%, 0 100%); }
+  & .reel-keys:not(.as-four, .no-long) > .reel-play > .on::after { content: attr(data-long); display: inline-block; min-width: 4.9em; margin-inline-start: 0.7em; font-weight: 500; font-size: 1.0625rem; text-align: start; }   /* its room kept from the first */
+  &.is-pressed .reel-keys:not(.as-four) > .reel-play > .on { visibility: hidden; }
+  &.is-pressed .reel-keys:not(.as-four) > .reel-play::after { content: 'Starting' / ''; grid-area: 1 / 1; }
+}
+/* on a phone the sound key's words are on two lines from the first, as they are as it plays on most (pairKeys, player.js), and on the
+   narrower ones Play's are a little smaller: how long it takes is what eight fresh readers of eight chose it for */
+@container reel (18.5rem <= width < 26rem) { html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-low) .reel-keys:not(.as-four, .paired) .reel-sound { padding-block: 0.15rem; & > span > span { display: block; } } }
+@container reel (18.5rem <= width < 20.5rem) { html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-low) .reel-keys:not(.as-four, .paired) > .reel-play { padding-inline: 0.4rem; font-size: 1.25rem; & > .on::before { margin-inline-end: 0.4em; } & > .on::after { min-width: 4.7em; margin-inline-start: 0.5em; font-size: 0.9375rem; } } }
+@media (hover: hover) { html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-low) .reel-keys:not(.as-four) > .reel-play:hover { background: #ffd970; } }
 
 .reel-off { padding: 0 1.25rem 1rem; }
 
@@ -1458,6 +1481,11 @@ html[data-short]:not([data-made]) .watch-pair.watch-pair > .mynotes { order: 1; 
 .btn.btn-two { display: inline-grid; place-items: center; }
 .btn-two > span { grid-area: 1 / 1; }
 .btn-two > span:not(.on) { visibility: hidden; }
+/* and for whoever was sent it, Send it is the gold one once they have played it: before, there were two golds, and the one under the
+   reel was the bigger on a phone, for passing on what nobody had watched yet. Nor is it theirs to put on a website: that is still in
+   Send it's panel, for the few who would (24 Dec 2026) */
+html:not([data-made]) .watch-in:has(.reel.big-shown) > .watch-foot :is([data-send-it], [data-copy-link]) { --bg: #fffcf2; --lip: #c9c4a3; }
+html:not([data-made]) .watch-foot > .row > button[data-website] { display: none !important; }
 .watch-sent { font-weight: 700; color: var(--sky-mark); }
 .watch-sent:empty { display: none; }
 /* what Copy link did keeps its room (send.js): said, it moved Too much to take in? and the small print 35 pixels down
