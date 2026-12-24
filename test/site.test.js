@@ -707,6 +707,7 @@ describe('a page for each example reel', () => {
     const shown = new Set();
     for (const name of WATCH) {
       const page = watchPage(name, 'https://reels.example');
+      for (const scene of JSON.parse(readFileSync(root(`reels/${name}/reel.json`), 'utf8')).scenes) assert.doesNotMatch(scene.title, /^Scene \d+$/, `${name}: each scene has a name of its own under its picture`);
       assert.ok(page.includes(`<title>${watchTitle(name)}</title>`), name);
       assert.ok(page.includes(`<h1 class="sr-only" id="watch-title">${title(name)}</h1>`), name);
       assert.ok(page.includes(`<div class="reel big-shown" data-reel="${name}">`), `${name}: its player is on the page`);
