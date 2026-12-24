@@ -1,0 +1,42 @@
+/* The prices page (/plans): a wall of real reels from one side of the screen to the other, as many of them as each price gives (wall.js), and
+   under it the three prices, which are its controls. The one lit is part of the screen. All of it is on the first screen of a phone and of a laptop. */
+.plans-page { display: flex; flex-direction: column; min-height: calc(100vh - var(--bar-high, 4.75rem)); min-height: calc(100svh - var(--bar-high, 4.75rem)); background: linear-gradient(var(--sky) 8rem, var(--paper) 8rem); }
+.plans-head { box-sizing: border-box; width: min(100% - 2 * var(--edge, 1.125rem), 74rem); min-height: 6rem; margin-inline: auto; padding: 0.35rem 7.5rem 0.75rem 0; display: flex; align-items: center; color: var(--ink); }
+.plans-head h1 { max-width: none; margin: 0; font-size: clamp(1.9rem, 4.6vw, 3.75rem); line-height: 1.06; letter-spacing: -0.03em; text-wrap: balance; }
+html[data-paper="night"] .plans-page { background: var(--night); }
+#plans-pick { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+#plans-pick[hidden] { display: none; }
+#plans-pick > .account-says { box-sizing: border-box; width: min(100% - 2.25rem, 74rem); margin: 0.75rem auto 0; font-size: 1.125rem; }
+#plans-pick > .account-says:empty { display: none; }
+#plans-pick > .account-buttons { width: min(100% - 2.25rem, 74rem); margin: 0 auto; }
+#plans-pick > .account-buttons:has(> :not([hidden])) { margin-block: 1.25rem; }
+
+.wall { position: relative; flex: 1 1 15rem; min-height: 15rem; max-height: 46rem; background: #0b1322; }
+.wall > canvas:first-child { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* he stands on top of it, his feet on its edge, and looks where you point */
+.wall > .wall-reelie { position: absolute; bottom: 100%; right: max(1.125rem, (100% - 74rem) / 2); width: 93px; height: 99px; image-rendering: pixelated; }
+
+.sizes { box-sizing: border-box; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(100%, 78rem); margin: 0 auto; padding: 0 0 1.25rem; list-style: none; }
+.sizes[hidden], .size[hidden] { display: none; }
+.size { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; align-items: center; gap: 0 0.9rem; padding: 1rem 1.5rem 1.35rem; color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.size > b { font-size: 4.75rem; line-height: 0.95; font-weight: 800; letter-spacing: -0.05em; }
+.size > p { max-width: none; margin: 0; font-size: 1.25rem; line-height: 1.2; }
+.size strong { display: block; font-size: 1.875rem; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+.size > small { grid-column: 1 / -1; font-size: 1.0625rem; line-height: 1.35; text-wrap: balance; }
+.size > .btn { grid-column: 1 / -1; justify-content: center; margin-top: 0.8rem; text-align: center; --bg: #ffffff; --fg: #141b2d; --lip: #c9c4a3; }
+.size > small + .btn { margin-top: 0.6rem; }
+/* the lit one is a piece of the screen, which comes down to it */
+.size[data-lit] { --focus: #ffffff; background: #0b1322; color: var(--cream); }
+.size[data-lit] > .btn { --bg: var(--gold); --lip: var(--gold-lip); }
+
+@media (max-width: 47.99rem) {
+  .plans-head { min-height: 5.25rem; padding: 0.25rem 5rem 0.6rem 0; }
+  .wall > .wall-reelie { width: 62px; height: 66px; right: 0.75rem; }
+  .sizes { grid-template-columns: minmax(0, 1fr); padding: 0; }
+  .size { grid-template-columns: 5.25rem minmax(0, 1fr) auto; gap: 0 0.6rem; min-height: 5.5rem; align-content: center; padding: 0.6rem 1.125rem; border-bottom: 2px solid var(--tint-line); }
+  .size > b { font-size: 3rem; }
+  .size > p { font-size: 1.0625rem; }
+  .size strong { font-size: 1.4375rem; }
+  .size > small { grid-column: 2 / 3; font-size: 0.9375rem; line-height: 1.3; }
+  .size > .btn, .size > small + .btn { grid-area: 1 / 3 / 3; margin: 0; min-width: 6.9rem; padding-inline: 0.6rem; }
+}

@@ -1,14 +1,13 @@
 <!--
 title: Prices - Pixel Reel
-description: Pay by the month if you want more new reels, and stop in one press.
+description: Three new reels a month are free. Pay by the month for more, and stop in one press.
 module: /site/js/till.js
 -->
 
-<!-- The plans (plansHtml in service/member.mjs, startPlans in site/js/till.js), only where there is a till. Paying is on Stripe's
-     own page, which leads back to the account's. -->
-<section class="section plans-page" id="plans" aria-labelledby="plans-title">
-  <div class="wrap">
-    <h1 id="plans-title"><span class="for-out">How many short films?</span><span class="for-in">How many reels?</span></h1>
-    {{plans}}
-  </div>
+<!-- The prices (plansHtml in service/member.mjs, startPlans in site/js/till.js), only where there is a till. The page is a wall of
+     real reels, as many as each price gives (site/js/wall.js). Paying is on Stripe's own page, which leads back to the account's. -->
+<link rel="stylesheet" href="/site/css/plans.css">
+<section class="plans-page" id="plans" aria-labelledby="plans-title">
+  <div class="plans-head"><h1 id="plans-title">How much do you want to know?</h1></div>
+  {{plans}}
 </section>

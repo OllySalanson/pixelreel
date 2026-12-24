@@ -3,6 +3,7 @@
 // (site/js/you.js, till.js) puts in what is somebody's own. How many reels are left, and the plan they have, are put in before
 // the page is first drawn, from what this device saw last (leftHere in site/js/door.js, boot.js), so nothing jumps.
 // `escape` is escapeHtml (site.mjs), which this may not ask for itself, as site.mjs asks for this.
+import { momentsOf, stripName, WALL } from './wall.mjs';
 import { LATE_SAYS, WHO_AT, WHO_SAYS } from '../site/js/till.js';
 import { ZONES } from '../site/js/zones.js';
 import { WHY } from './numbers.mjs';
@@ -147,24 +148,20 @@ const filmsHtml = (reels) => (reels > PLAN_WALL.there ? '' : `<div class="plan-f
  * as it was looked at (24 Dec 2026). till.js has the last word, once it has asked.
  */
 export function plansHtml({ free, till }, { escape }) {
-  const line = ({ reels, called = CALLED, period, price, more = '', end = '', films = '' }) => `<b>${reels}</b><p>new ${called} a ${period} <strong>${price}</strong>${more && ` <small>${more}</small>`}</p>${end}${films}`;
+  const size = ({ reels, price, more = '', key }) => `<b>${reels}</b><p>reels <strong>${price}</strong></p>${more && `<small>${more}</small>`}${key}`;
   const offer = ({ id, reels, price, prices, own }) => `
-        <li class="plan" data-plan="${escape(id)}"${prices ? ` data-prices="${escape(JSON.stringify(prices))}"` : ''}>${line({ reels, period: 'month', price: `<span data-price>${escape(price)}</span> a month`, more: own ? 'Your name and logo at the end. Made first when it is busy.' : '', end: `<button class="btn btn-gold" type="button" data-choose>Get ${reels}</button>`, films: filmsHtml(reels) })}</li>`;
+        <li class="size" data-plan="${escape(id)}" data-reels="${reels}"${own ? ' data-own' : ''}${prices ? ` data-prices="${escape(JSON.stringify(prices))}"` : ''}>${size({ reels, price: `<span data-price>${escape(price)}</span> a month`, more: own ? 'Your name and logo at the end. Made first when it is busy.' : '', key: `<button class="btn" type="button" data-choose>Get ${reels}</button>` })}</li>`;
   return `<div id="plans-pick">
+      <div class="wall" id="wall" aria-hidden="true" data-films="${escape(JSON.stringify(WALL.map((film, i) => [film.words, `/site/art/${stripName(film)}.png`, momentsOf(i)])))}"><canvas></canvas><canvas class="wall-reelie" width="31" height="33"></canvas></div>
       <p class="account-says" id="plans-says" role="status"></p>
-      <p class="plans-what for-out"><span class="whole">You ask a question.</span> <span class="whole">A short film answers it.</span></p>
-      <div>
-      <div class="plans-free for-out"><h2>${free.most} free a ${free.period}</h2><p>No card needed.</p><a class="btn btn-gold" href="/#make">Start free</a>${filmsHtml(free.most)}</div>
-      <div class="plans-more"><h2 class="for-out" id="plans-more">Want more?</h2><p>Stop any time, in one press.</p></div>
-      <ul class="plans" id="plans-list" role="list"${till.plans[0]?.prices ? ` data-zones="${escape(JSON.stringify(Object.fromEntries(Object.keys(till.plans[0].prices).map((country) => [country, ZONES[country]]))))}"` : ''}>
-        <li class="plan for-in" id="plans-now" hidden data-styled>${line({ reels: `<span data-plan-most>${free.most}</span>`, called: 'reels', period: `<span data-plan-period>${free.period}</span>`, more: 'You have this now.', price: '<span data-plan-name>Free</span>' })}</li>${till.plans.map(offer).join('')}
+      <ul class="sizes" id="plans-list" role="list"${till.plans[0]?.prices ? ` data-zones="${escape(JSON.stringify(Object.fromEntries(Object.keys(till.plans[0].prices).map((country) => [country, ZONES[country]]))))}"` : ''}>
+        <li class="size for-out" data-reels="${free.most}">${size({ reels: free.most, price: 'Free', more: `Every ${free.period}. No card.`, key: '<a class="btn" href="/#make">Start free</a>' })}</li>
+        <li class="size for-in" id="plans-now" hidden data-styled data-reels="${free.most}">${size({ reels: `<span data-plan-most>${free.most}</span>`, price: '<span data-plan-name>Free</span>', more: 'You have this now.', key: '' })}</li>${till.plans.map(offer).join('')}
       </ul>
       <div class="account-buttons">
         <button class="btn btn-gold" type="button" id="plans-card" hidden>Change card</button>
         <a class="btn btn-paper" id="plans-you" href="/you" hidden>Your account</a>
       </div>
-      </div>
-      <p class="plans-facts">Changed your mind? Email us in the first 14 days and you get it all back. You pay with Stripe, so we never see your whole card number.${till.who ? ` <a href="${WHO_AT}">${WHO_SAYS}</a>` : ''}</p>
     </div>
     <div class="till-pay" id="till-pay" hidden>
       <h1 id="till-title" tabindex="-1"></h1>
