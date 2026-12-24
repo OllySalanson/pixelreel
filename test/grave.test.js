@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { reelFromData } from '../src/format.js';
-import { FIGURE, calmPicture, graveScenes, moods, namesOf } from '../src/grave.js';
+import { FIGURE, calmPicture, graveScenes, moods, mourned, namesOf } from '../src/grave.js';
 import { createKit } from '../src/kit.js';
 import { SKINS } from '../src/pictures.js';
 import { fakeContext } from './fake-canvas.js';
@@ -78,10 +78,17 @@ describe('a grave subject', () => {
   });
 
   it('is never a flame that dies, a dead battery or germs that are killed', () => {
-    for (const say of ['The phone died in the cold.', 'Cut off the air and the flame dies.', 'Your battery is dead by noon.', 'Soap kills most germs on your hands.', 'A dead end on the map.', 'A group of them is a murder of crows.', 'The Dead Sea is very salty.', 'It runs, or executes a program.', 'Dead skin cells fall off.', 'Killer whales are dolphins.', 'It killed the engine.', 'The noise is drowned out.', 'It costs about 100 pounds.']) {
+    for (const say of ['The phone died in the cold.', 'Cut off the air and the flame dies.', 'Your battery is dead by noon.', 'Soap kills most germs on your hands.', 'A dead end on the map.', 'A group of them is a murder of crows.', 'The Dead Sea is very salty.', 'It runs, or executes a program.', 'Dead skin cells fall off.', 'Killer whales are dolphins.', 'It killed the engine.', 'The noise is drowned out.', 'It costs about 100 pounds.', 'He was 168 centimetres, as measured when he died.']) {
       assert.deepEqual(graveScenes(reel('How does it work?', scene('One', say), scene('Two', say))), [false, false], say);
     }
   });
+});
+
+it('names nobody beside a candle but whoever died', () => {
+  const life = (say, ...labels) => { const raw = reel('Winston', scene('One', 'Winston Churchill led the country.', stage([{ id: 'w', is: 'man', spot: 'left', label: 'Winston' }])), scene('Two', say, stage((labels.length ? labels : ['']).map((label, i) => ({ id: `p${i}`, is: 'man', spot: ['left', 'right'][i], ...(label ? { label } : {}) }))))); return mourned(raw, raw.scenes[1]); };
+  for (const say of ['He died in 1965.', 'He grew old, and died in 1965.', 'Winston died in 1965.', 'He went on, but was shot dead in 1968.', 'He took his own life.']) assert.equal(life(say), 'Winston', say);
+  for (const say of ['His brother was killed in 1940.', 'He heard that his son had died.', 'He knew many people died in 1940.', 'Police shot dead sixty-nine people in 1960.']) assert.equal(life(say), null, say);
+  assert.equal(life('He died in 1965.', 'Winston', 'Clementine'), null, 'nobody can tell which');
 });
 
 describe('older history', () => {
@@ -124,6 +131,8 @@ describe('older history', () => {
       ['What was the slave trade?', 'Ships took millions of enslaved Africans across the Atlantic from the 1500s.', 'Britain ended it in 1807.'],
       ['What was the Irish famine?', 'From 1845 the potatoes rotted, and a million people died.', 'A million more left.'],
       ['How many died at the Somme?', 'The battle was in the First World War, in 1916.', 'More than a million men were killed or hurt.', 'About 19,000 British soldiers died on the first day.'],
+      ['Who shot JFK', 'Lee Harvey Oswald shot President John F. Kennedy.', 'In 1964, an inquiry decided he had acted alone.'],
+      ['Who was Stephen Lawrence?', 'Stephen Lawrence was a teenager stabbed by racists in London in 1993.', 'It changed the law.'],
       ['How did Princess Diana die?', 'She was killed in a car crash in Paris in 1997.', 'Her driver was drunk.']
     ]) assert.deepEqual([...told(title, ...says)], ['grave'], title);
   });
@@ -134,7 +143,7 @@ describe('a real person', () => {
 
   it('is a plain grey figure with their name, never a skin picked by chance', () => {
     for (const label of ['Alexander Graham Bell', 'Bell', 'Einstein', 'Cleopatra', 'Mary Seacole', 'Queen Victoria']) {
-      const seen = drawn(about('It was made a long time ago.', [{ id: 'who', is: 'man', spot: 'middle', label, wears: 'suit' }]), 0);
+      const seen = drawn(about('It was made in 1876.', [{ id: 'who', is: 'man', spot: 'middle', label, wears: 'suit' }]), 0);
       assert.equal(hasSkin(seen), false, label);
       assert.ok(seen.colours.has(FIGURE), label);
       assert.ok(seen.words.includes(label), label);
@@ -153,16 +162,16 @@ describe('a real person', () => {
   });
 
   it('is grey in a row of small pictures, and when somebody turns into them', () => {
-    const row = reel('Who made it?', scene('One', 'Bell and Gray both claimed it.', { type: 'icons', items: [{ icon: 'man', label: 'Bell' }, { icon: 'man', label: 'Gray' }] }));
+    const row = reel('Who made it?', scene('One', 'Bell and Gray both claimed it in 1876.', { type: 'icons', items: [{ icon: 'man', label: 'Bell' }, { icon: 'man', label: 'Gray' }] }));
     assert.equal(hasSkin(drawn(row, 0)), false);
     assert.ok(drawn(row, 0).colours.has(FIGURE));
-    const grown = about('A girl became Elizabeth, the queen.', [{ id: 'girl', is: 'girl', spot: 'middle' }], { moves: [{ do: 'change', who: 'girl', what: 'woman', label: 'Elizabeth', at: 0.2 }] });
+    const grown = about('A girl became Elizabeth, the queen, in 1952.', [{ id: 'girl', is: 'girl', spot: 'middle' }], { moves: [{ do: 'change', who: 'girl', what: 'woman', label: 'Elizabeth', at: 0.2 }] });
     assert.equal(hasSkin(drawn(grown, 0)), false);
   });
 
   it('is told from anybody at all by the words, a king and a King too', () => {
     const named = (say, label) => namesOf(reel('A story', scene('One', say)))(label);
-    for (const [say, label] of [['So King led a boycott.', 'King'], ['It was made in 1876.', 'Bell'], ['Hitler blamed others.', 'Hitler'], ['Later, Otis cut the rope.', 'Elisha Otis'], ['The war began.', 'Japan']]) assert.equal(named(say, label), true, label);
+    for (const [say, label] of [['So King led a boycott in 1955.', 'King'], ['It was made in 1876.', 'Bell'], ['Hitler blamed others.', 'Hitler'], ['Later, Otis cut the rope.', 'Elisha Otis'], ['The war began in 1939.', 'Japan'], ['Martin Luther King led a boycott.', 'King'], ['Queen Boadicea fought them.', 'Boadicea'], ['She sang it.', 'Beyonc\u00e9']]) assert.equal(named(say, label), true, label);
     for (const [say, label] of [['The King ate it.', 'King'], ['You can see it.', 'You'], ['Ask your daughter.', 'Your daughter'], ['When you sneeze, it flies.', 'Sneezer'], ['They make cheese.', 'Cheesemaker'], ['A Roman ate it.', 'Romans'], ['It is for the shopkeeper.', 'Shopkeeper'], ['She woke him.', 'Knocker-upper'], ['He bites.', 'Count Dracula'], ['The policyholder pays.', 'Policyholder'], ['They were cold.', 'Chilly crew'], ['Ring them.', 'School office']]) assert.equal(named(say, label), false, label);
   });
 });
@@ -186,6 +195,31 @@ describe('the Prophet Muhammad', () => {
   it('is told from anybody else of that name', () => {
     assert.deepEqual(graveScenes(reel('Who was Muhammad Ali?', scene('One', 'Muhammad Ali was a boxer.'), scene('Two', 'He changed his name when he joined the Nation of Islam.'))), [false, false]);
     assert.deepEqual(graveScenes(reel('A birthday', scene('One', 'Mohammed is six today.'))), [false]);
+  });
+});
+
+describe('somebody\'s own first name', () => {
+  const GALA = reel('Maya\'s swimming gala', scene('Good news', 'Maya has been picked for the swimming gala.', stage([{ id: 'maya', is: 'girl', spot: 'left', label: 'Maya' }, { id: 'mum', is: 'woman', spot: 'right', label: 'Mum' }])),
+    scene('What to bring', 'On Friday Maya needs a towel and a packed lunch. Please tell Miss Patel if she cannot come.', stage([{ id: 'maya', is: 'girl', spot: 'left', label: 'Maya' }, { id: 'miss', is: 'woman', spot: 'right', label: 'Miss Patel' }])));
+
+  it('is nobody real to the film: Maya is drawn as any girl is', () => {
+    for (const i of [0, 1]) {
+      const seen = drawn(GALA, i);
+      assert.equal(seen.colours.has(FIGURE), false, `scene ${i + 1}`);
+      assert.ok(hasSkin(seen), `scene ${i + 1}`);
+    }
+  });
+
+  it('is so for everybody in somebody\'s own letter, whatever they are called', () => {
+    const named = namesOf(reel('Your letter from school', scene('One', 'Your letter says Adele has been picked for the gala.'), scene('Two', 'Mr Patel and Dr Sarah Khan will be there.')));
+    for (const label of ['Adele', 'Mr Patel', 'Sarah Khan', 'Dr Khan', 'Mrs Newton']) assert.equal(named(label), false, label);
+    const bill = namesOf(reel('A bill', scene('One', 'It came from British Gas, and Miss Jones can help.')));
+    for (const label of ['British Gas', 'Miss Jones', 'HMRC', 'Work and Pensions', 'PIP office']) assert.equal(bill(label), false, label);
+  });
+
+  it('is so in a film about somebody\'s own family, whatever year it says', () => {
+    const named = namesOf(reel('Nan', scene('One', 'Your nan Rose was born in 1941, by the sea.'), scene('Two', 'Dear Arthur met her there.')));
+    for (const label of ['Rose', 'Arthur', 'Young Rose']) assert.equal(named(label), false, label);
   });
 });
 

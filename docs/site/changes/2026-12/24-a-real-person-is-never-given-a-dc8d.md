@@ -2,7 +2,9 @@
 
 - **Somebody real is now a plain grey figure with their name.** Where nobody had said what a person looks like, the player chose a skin
   and hair for them from the letters of their label. That is right for a shopkeeper and wrong for anybody who really lived. It
-  is drawn as they are only where the reel says both their skin and their hair. Whoever is with them is grey too.
+  is drawn as they are only where the reel says both their skin and their hair. Whoever is with them is grey too. A first
+  name alone in somebody's own film (Maya, picked for the swimming gala) is drawn as anybody
+  is, and so is everybody in somebody's own letter.
 - **A cartoon about a genocide, slavery, a massacre, a famine, terror or a death people still remember has one dark backdrop and
   still pictures that only fade in**: a candle, names, a date, a map. A list ticked its lines off, somebody could cheer, and a
   scene could stand in sunny hills; none of it does now. The words are said just as they were.
@@ -11,8 +13,8 @@
 - **Where a cartoon about somebody's life ends on their death**, it ends on their name beside a candle.
 - **The Prophet Muhammad is never drawn**, not even as an outline: a cartoon that tells of him has nobody in it, only words and things.
 - It is done as any cartoon is read, so it holds for the website, for Claude, for the skill and for those made before.
-- Tried on 14 questions written for it and the first 34 of 80 more, half about grave events and half about real people, and by eye on
-  every scene of the first. Of the 201 cartoons kept ready or on the site's own pages, one changes: Julius Caesar, in why February is so short.
+- Tried on 14 questions written for it and more than 40 others, about grave events and real people, and by eye on every scene of
+  the first. Of the 201 cartoons kept ready or on the site's own pages, one changes: Julius Caesar, in why February is so short.
 
 | Now |
 | --- |

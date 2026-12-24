@@ -24,7 +24,10 @@ Since 24 Dec 2026, in every reel however it was made (the website, Claude, the s
 
 - **A real person is a plain grey figure with their name**, never given a skin, hair or face by chance. A label is taken for a
   name when it is no word for anybody at all (`ANYBODY`: a shopkeeper, your daughter) and is nowhere in the reel in small
-  letters; a country or a firm on a person counts too. Everybody else in that reel is grey with them, but You. Somebody whose
+  letters; a country in a reel of long ago counts too. A first name alone is somebody's own ("Maya has been picked for the
+  gala") and drawn as anybody is, unless the reel also gives it with a surname or a title, tells of a year before 2000 (and
+  not of "your nan"), or it is one everybody knows (`FAMOUS`). Nobody in somebody's
+  own letter is (`LETTER`): their doctor, their landlord, Mr Patel at the school. Everybody else in that reel is grey with them, but You. Somebody whose
   skin **and** hair are both told is drawn so. A role that comes out grey wants its word in `ANYBODY`.
 - **A reel is grave, calm or as it is** (`moods`), scene by scene, by what its words tell of and how long ago it was:
   - **Grave** is an atrocity whenever it was (genocide, slavery, a massacre, a famine, terror) and a death since 1930

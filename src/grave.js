@@ -15,6 +15,13 @@ const plain = (word) => word.toLowerCase().replace(/['\u2019]s?$/, '');
 /** What a scene says and shows in words: said, written under it, and its name. */
 const wordsOf = (scene) => [scene?.say, scene?.caption, scene?.title].filter((text) => typeof text === 'string').join('. ');
 
+// ---------- when it was ----------
+
+/** Words for long ago; a year before Christ; and a king or queen by number. */
+const LONG_AGO = /\b(?:medieval|middle ages|ancient|romans?|vikings?|tudors?|victorians?|pharaohs?|aztecs?|behead\w*|guillotin\w*|1?\d(?:st|nd|rd|th)[ -]centur(?:y|ies))\b/i, BEFORE_CHRIST = /\b\d+ ?(?:BC|BCE|AD)\b|\bAD ?\d/, REGNAL = /\b(?:Henry|Edward|Richard|Charles|James|George|Louis|William|Catherine|Philip|Rameses) (?:I|II|III|IV|V|VI|VII|VIII|IX|X|XIV|XVI)\b/;
+/** Every year `text` says. */
+const yearsIn = (text) => [...text.matchAll(/\b(1\d{3}|20[0-2]\d)s?\b(?! (?:people|men|women|children|soldiers|passengers|lives|of ))/g)].map((m) => Number(m[1]));
+
 // ---------- who is a real person ----------
 
 /** Whether a thing by this name is somebody. */
@@ -42,28 +49,51 @@ const PEOPLES = new Set('viking vikings roman romans greek greeks egyptian egypt
 /** People of ours: made up, and drawn by us as they are. */
 const OURS = new Set(['reelie', 'peter', 'imogen', 'count dracula', 'dracula', 'santa', 'father christmas', 'robin hood', 'sherlock holmes', 'cinderella']);
 
+/** Names everybody knows by the one word. */
+const FAMOUS = new Set(`cleopatra caesar gandhi napoleon jesus buddha muhammad mohammed moses confucius plato aristotle socrates archimedes boudicca nefertiti tutankhamun hannibal pocahontas shakespeare mozart beethoven bach michelangelo leonardo galileo newton darwin einstein picasso
+  hitler stalin lenin mussolini churchill thatcher blair gorbachev putin trump biden obama clinton kennedy zelensky macron merkel modi starmer sunak farage mandela lincoln malala elvis madonna beyoncé beyonce rihanna adele drake eminem oprah zendaya bono sting banksy pelé pele maradona messi ronaldo ronaldinho neymar mbappé mbappe haaland beckham rooney`.split(/\s+/));
+/** What goes before a name that everybody is told: never Mr, Miss or Dr, who may be anybody's teacher or doctor. */
+const TITLES = new Set('king queen prince princess emperor empress pharaoh president sir lord lady saint pope chairman general admiral tsar'.split(' '));
+/** Words that begin a sentence beside somebody's first name, and are no name themselves: "Dear Maya", "On Monday Maya". */
+const BESIDE = new Set('dear hello hi hey congratulations thanks thank please meet ask tell help give let make send call mr mrs miss ms mx dr sister if but so and because while although since until how why which will can could should would does did has have had is was once this that these those there here it its he she they monday tuesday wednesday thursday friday saturday sunday january february march april may june july august september october november december christmas easter year class team school'.split(' '));
+/** What makes two words with capitals an office or a firm, not somebody: Coal Board, British Gas. */
+const OFFICES = /^(?:air|airlines?|airways|agency|army|association|bank|board|broadband|centre|church|club|college|committee|company|corporation|council|court|credit|department|direct|energy|express|gas|government|group|hospital|house|housing|insurance|limited|ltd|media|office|party|pensions|police|power|practice|primary|rail|railway|revenue|school|service|services|society|street|surgery|team|telecom|trust|union|university|water)$/;
+/** Somebody's own letter or paper, in which nobody is anybody the world knows: their doctor, their landlord, Mr Patel at the school. */
+const LETTER = /\b(?:your|our|my) (?:\p{L}+ )?(?:letter|school|nursery|class|teacher|headteacher|landlord|landlady|tenancy|rent|doctor|gp|surgery|appointment|solicitor|employer|manager|payslip|contract|claim|lesson|trip)s?\b|\b(?:the|this) (?:letter|notice|email)\b|\bletter (?:says|from|is)\b/iu;
+/** A film about somebody's own family, whatever year it says. */
+const FAMILY = /\b(?:your|our|my) (?:\p{L}+ )?(?:nan\w*|nana|gran\w*|mum\w*|mom\w*|dad\w*|family|son|daughter|brother|sister|wife|husband|aunt\w*|uncle|cousin|twins?|children|kids?)\b/iu;
+
 /** Somebody's own ("Your daughter", "Her twin") is nobody by name. */
 const THEIRS = /^(?:your|my|our|his|her|their|another|other|some)\s/i;
 
 /**
  * Whether a label on somebody in reel `raw` is a real person's name, or a country's or a firm's, as nobody can say what either looks like:
  * asked of a label. A word is a name where it starts with a capital, is no word for anybody at all (ANYBODY), and is nowhere in the reel
- * in small letters. One that cannot be told is taken for a name, as a sailor drawn grey is plain and a real person drawn wrong is not.
+ * in small letters. A first name alone is somebody's own, and drawn as anybody is ("Maya has been picked for the gala"), unless the reel
+ * also gives it with a surname or a title beside it, tells of a year before 2000, or it is one everybody knows (FAMOUS). Nobody in
+ * somebody's own letter (LETTER) is.
  */
 export function namesOf(raw) {
   const small = new Set((raw?.scenes ?? []).flatMap((scene) => words(wordsOf(scene))).filter((word) => /^\p{Ll}/u.test(word)).map(plain));
   // said as a name is, with its capital in the middle of a sentence: "so King led a boycott", but "the King" is only what he was
-  const said = new Set((raw?.scenes ?? []).flatMap((scene) => [scene?.say, scene?.caption]).flatMap((text) => [...String(text ?? '').matchAll(/([\p{L}\p{M}'\u2019-]+),? (\p{Lu}[\p{L}\p{M}'\u2019-]+)/gu)]).filter(([, before]) => !/^(?:the|a|an|old|new|our|your)$/i.test(before)).map(([, , name]) => plain(name)));
+  const said = new Set((raw?.scenes ?? []).flatMap((scene) => [scene?.say, scene?.caption]).flatMap((text) => [...String(text ?? '').matchAll(/([\p{L}\p{M}'\u2019-]+),? (?=(\p{Lu}[\p{L}\p{M}'\u2019-]+))/gu)]).filter(([, before]) => !/^(?:the|a|an|old|new|our|your)$/i.test(before)).map(([, , name]) => plain(name)));
   // what somebody does is no name either: a sneezer sneezes, and a cheesemaker makes
   const does = (word) => /(?:maker|holder|keeper|worker|owner|seller|man|woman|men|women)s?$/.test(word) || [...small].some((one) => one.length > 3 && [`${one}r`, `${one}er`, `${one}rs`, `${one}ers`, `${one.replace(/e$/, '')}ing`].includes(word));
   const known = (word) => (!said.has(word) || PEOPLES.has(word)) && (ANYBODY.has(word) || small.has(word) || does(word) || [word.replace(/s$/, ''), word.replace(/es$/, ''), `${word}s`].some((one) => ANYBODY.has(one) || small.has(one)));
+  /** Each word of `text` that stands beside another name or a title: Alexander Graham Bell, King Harold. */
+  const pairs = (text) => [...text.matchAll(/(\p{Lu}[\p{L}\p{M}'\u2019-]+|\p{Lu}\.?) (?:(?:of|the|de|van|von|da|bin|al) )?(?=(\p{Lu}[\p{L}\p{M}'\u2019-]+))/gu)].map(([, one, two]) => [plain(one), plain(two)])
+    .filter(([one, two]) => !OFFICES.test(two) && !BESIDE.has(one) && !BESIDE.has(two) && !known(two) && (TITLES.has(one) || !known(one))).flat();
+  const texts = [raw?.title, ...(raw?.scenes ?? []).flatMap((scene) => [scene?.say, scene?.caption])].map((text) => String(text ?? '')), whole = texts.join('. ');
+  const full = new Set(texts.flatMap(pairs)), old = yearsIn(whole).some((year) => year < 2000), past = !FAMILY.test(whole) && (old || LONG_AGO.test(whole) || BEFORE_CHRIST.test(whole) || REGNAL.test(whole));
+  const theirs = !old && LETTER.test(whole);
   return (label) => {
     const text = String(label ?? '').trim();
-    if (!text || OURS.has(text.toLowerCase()) || THEIRS.test(text)) return false;
+    if (!text || theirs || OURS.has(text.toLowerCase()) || THEIRS.test(text)) return false;
     const [first, ...rest] = words(text);
     // "Chilly crew" and "School office" only begin with a capital, as any label does
     if (rest.length && rest.every((word) => /^\p{Ll}/u.test(word)) && ANYBODY.has(plain(rest.at(-1))) && !said.has(plain(first))) return false;
-    return words(text).some((word) => /^\p{Lu}./u.test(word) && !known(plain(word)));
+    const all = words(text), names = all.filter((word) => /^\p{Lu}./u.test(word) && !known(plain(word)));
+    return names.length > 0 && (past || names.some((word) => FAMOUS.has(plain(word)) || full.has(plain(word))) || pairs(text).length > 0);
   };
 }
 
@@ -84,11 +114,12 @@ const DEATH = new RegExp([
   '\\b(?:took|take|taking|taken|ended|end|ending) (?:his|her|their|your|my) own (?:life|lives)\\b|\\bkill(?:s|ed|ing)? (?:himself|herself|themselves)\\b',
   '\\b(?:was|been|be|being) (?:\\w+ly )?(?:executed|killed|shot|stabbed|drowned|burned alive|buried alive)\\b',
   '\\b(?:he|she)\\b[^.!?]{0,80}\\bdied (?:in|on|at|aged|from|of)\\b',
+  '\\bshot (?:him|her) dead\\b|\\b(?:stabbed|beaten|crushed|burned|burnt|trampled|frozen|froze) to death\\b|\\b(?:teenager|boy|girl|man|woman|child|baby|student|toddler)\\b[^.!?]{0,30}\\b(?:killed|stabbed|murdered|shot dead)\\b',
   '\\b(?:his|her|their) (?:own )?(?:death|execution|murder|killing)\\b',
   '\\b(?:he|she|son|daughter|wife|husband|mother|father|mum|dad|king|queen|baby|brother|sister|friend)\\s+(?:(?:later|soon|then|finally|sadly|also|both|had|has|was|were|been|and|\\w+ly)\\s+){0,3}(?:died|dead|dying|drowned|perished)\\b'
 ].join('|'), 'i');
 /** A name before a death: "Mary Seacole died", never "The battery died" or "Phones died". */
-const NAMED_DEATH = /(?:^|[^.!?\s]\s+)\p{Lu}\p{L}+\s+(?:\p{Ll}+ly\s+)?(?:died|was (?:killed|shot|hanged|executed|murdered))\b/u;
+const NAMED_DEATH = /(?:^|[^.!?\s]\s+)\p{Lu}\p{L}+\s+(?:\p{Ll}+ly\s+)?(?:died|was (?:killed|shot|hanged|executed|murdered))\b|\b(?:shot|murdered|stabbed|assassinated) (?:President |King |Queen |Prince |Dr )?\p{Lu}\p{L}+/u;
 /** Many people's deaths, as a number of them or as something that kills. */
 const DEATHS = new RegExp([
   '\\b(?:black death|bubonic plague|great plague|titanic|lusitania|pompeii)\\b',
@@ -98,17 +129,15 @@ const DEATHS = new RegExp([
   '\\b(?:most|many|more|some|few|half|all) (?:of (?:them|us|those) |people [^.!?]{0,20})?died\\b'
 ].join('|'), 'i');
 /** What asks for calm pictures without anybody's death being told. */
-const SOMBRE = /\b(?:apartheid|nazis?|hitler|atom(?:ic)? bombs?|deported|deportations?|windrush scandal|blitz|aids (?:crisis|epidemic))\b/i;
+const SOMBRE = /\b(?:apartheid|nazis?|hitler|atom(?:ic)? bombs?|deported|deportations?|windrush scandal|jack the ripper|blitz|aids (?:crisis|epidemic)|cot deaths?|sudden infant death)\b/i;
 /** Long ago by name, whatever year is said beside it; and the wars whose dead are not long ago yet. */
 const HISTORY = /\b(?:titanic|lusitania|pompeii|black death|bubonic plague|great plague)\b/i, WARS = /\b(?:world wars?|somme|passchendaele|gallipoli|verdun|ypres|d-day|dunkirk)\b/i;
-const LONG_AGO = /\b(?:medieval|middle ages|ancient|romans?|vikings?|tudors?|victorians?|pharaohs?|aztecs?|behead\w*|guillotin\w*|1?\d(?:st|nd|rd|th)[ -]centur(?:y|ies))\b/i, BEFORE_CHRIST = /\b\d+ ?(?:BC|BCE|AD)\b|\bAD ?\d/, REGNAL = /\b(?:Henry|Edward|Richard|Charles|James|George|Louis|William|Catherine|Philip|Rameses) (?:I|II|III|IV|V|VI|VII|VIII|IX|X|XIV|XVI)\b/;
 /** The ancient world, whose slaves are part of its history, as those of the Atlantic trade never are. */
 const ANCIENT = /\b(?:ancient|romans?|rome|egypt\w*|pharaohs?|pyramids?|greeks?|sparta\w*|vikings?|aztecs?|babylon\w*|gladiators?)\b/i, SLAVES = /\b(?:enslav\w*|slavery|slaves?)\b/gi, TRADE = /\b(?:atlantic|transatlantic|plantations?|abolish\w*|abolition\w*)\b/i;
 /** The first year still in somebody's memory, or their mother's. */
 const REMEMBERED = 1930;
-const yearsIn = (text) => [...text.matchAll(/\b(1\d{3}|20[0-2]\d)s?\b(?! (?:people|men|women|children|soldiers|passengers|lives|of ))/g)].map((m) => Number(m[1]));
 /** The same words said of nothing grave, taken out before anything is looked for. */
-const HARMLESS = /\b(?:(?:after|since|until|before) (?:his|her|their) death|murder of crows|killer whales?|slave to|bath bombs?|slave names?|starved of (?:oxygen|light|sleep|water|air|cash|money|attention)|dead (?:sea|end|ends|skin|batter(?:y|ies)|heat|weight|leaves|leaf|cells?|wood|stars?|pixels?|links?)|death (?:valley|star|cap)|execut\w+ (?:an? |the |your )?(?:code|programs?|commands?|scripts?|files?|orders?|plan)|(?:kill|kills|killed|killing) (?:the |off |any |most |all )?(?:germs?|bacteria|bugs?|weeds?|mould|yeast|viruses|time|pain)|drown(?:ed|ing) (?:out|in))\b/gi;
+const HARMLESS = /\b(?:(?:after|since|until|before) (?:his|her|their) death|(?:after|since|until|before|when|once) (?:he|she|they) (?:had )?died|murder of crows|killer whales?|slave to|bath bombs?|slave names?|starved of (?:oxygen|light|sleep|water|air|cash|money|attention)|dead (?:sea|end|ends|skin|batter(?:y|ies)|heat|weight|leaves|leaf|cells?|wood|stars?|pixels?|links?)|death (?:valley|star|cap)|execut\w+ (?:an? |the |your )?(?:code|programs?|commands?|scripts?|files?|orders?|plan)|(?:kill|kills|killed|killing) (?:the |off |any |most |all )?(?:germs?|bacteria|bugs?|weeds?|mould|yeast|viruses|time|pain)|drown(?:ed|ing) (?:out|in))\b/gi;
 
 /** The Prophet Muhammad, in any spelling, and what tells him from anybody else of that name (a boxer, a friend). */
 const PROPHET = 'm[ou]hamm?[ae]d', FAITH = "prophet|islam\\w*|muslims?|allah|q[ou]r['\u2019]?an|koran|mecca|makkah|medina";
@@ -194,12 +223,17 @@ const mixed = (a, b, k) => { const [x, y] = [channels(a), channels(b)]; return `
 /** A colour with most of its brightness of colour gone, as an old photograph is. */
 const faded = (hex) => { const [r, g, b] = channels(hex), v = Math.round(r * 0.3 + g * 0.59 + b * 0.11).toString(16).padStart(2, '0'); return mixed(mixed(hex, `#${v}${v}${v}`, 0.72), PALE, 0.12); };
 
-/** Whose death scene `scene` of reel `raw` tells of, where it is one real person's: the name on them, or the one named most, or null. */
+/** Somebody said to have died, themselves: "he was shot", never "his brother was shot" or "he heard that people had died". */
+const DIED = '(?:died|was (?:\\w+ly )?(?:shot|killed|murdered|assassinated|executed|hanged)|took (?:his|her) own life)\\b';
+const HE_DIED = new RegExp(`\\b(?:he|she)\\b(?:(?!\\b(?:people|men|women|children|others?|(?:his|her|their|a) (?!own))\\b)[^.!?]){0,80}\\b${DIED}`, 'i');
+
+/** Whose death scene `scene` of reel `raw` tells of, where it is plainly one real person's: the one name on somebody in it, or else the one named most, or null. */
 export function mourned(raw, scene) {
-  if (!DEATH.test(told(wordsOf(scene))) && !NAMED_DEATH.test(told(wordsOf(scene)))) return null;
-  const named = namesOf(raw), on = (one) => (one?.picture?.things ?? []).filter((th) => isSomebody(th?.is) && named(th.label)).map((th) => th.label.trim());
-  const [here] = on(scene), all = (raw?.scenes ?? []).flatMap(on), often = (label) => all.filter((one) => one === label).length;
-  return here ?? all.sort((a, b) => often(b) - often(a))[0] ?? null;
+  const says = told(wordsOf(scene)), named = namesOf(raw), on = (one) => (one?.picture?.things ?? []).filter((th) => isSomebody(th?.is) && named(th.label)).map((th) => th.label.trim());
+  const here = [...new Set(on(scene))], all = (raw?.scenes ?? []).flatMap(on), often = (label) => all.filter((one) => one === label).length;
+  const who = here.length ? here[0] : all.sort((a, b) => often(b) - often(a))[0];
+  if (here.length > 1 || !who) return null;
+  return HE_DIED.test(says) || new RegExp(`${words(who).at(-1)} (?:\\w+ly )?${DIED}`).test(says) ? who : null;
 }
 
 /** What stands in a grave scene for `thing` ({ is, label }): somebody as a grey figure, a quiet thing as it is with its colours faded, anything else as its words alone, or null. */
