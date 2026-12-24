@@ -18,8 +18,8 @@ function addressBits(email) {
 /** How they sign in, in words: "with Google", or by the number emailed to them. */
 export const waySays = (via) => (Object.hasOwn(COMPANIES, via) ? `with ${COMPANIES[via]}` : 'by email');
 
-/** What closing an account does, a line each, before it is done: what goes, and what does not. What it does to what they pay goes first (closing, till.js). */
-export const CLOSE_SAYS = ['Your email address goes, and the list of your reels.', 'The reels on this device stay on it.'];
+/** What closing an account does, before it is done, in two short lists. What it does to what they pay goes first (closing, till.js). */
+export const CLOSE_SAYS = { goes: ['Your email address', 'The list of your reels'], stays: ['The reels on this device'] };
 
 /** How long the lines under the first wait for how what they pay stands, before they are shown without it. */
 const SETTLES_MS = 3000;
@@ -53,12 +53,13 @@ export function startYou(door) {
   let asked = 0, first = null;   // when the question came, and the press that asked it
   const sure = async (is) => {
     says.textContent = $('you-closing-says').textContent = '';
-    const pays = is ? (await plan)?.closing() ?? [] : [];
+    const pays = is ? (await plan)?.closing() : null;
     $('you-in-line').hidden = is;
     asking.hidden = !is;
     if (!is) return;
     asked = performance.now();
-    $('you-goes').replaceChildren(...[...pays, ...CLOSE_SAYS].map((words) => Object.assign(document.createElement('p'), { textContent: words })));
+    for (const [which, all] of [['goes', [...pays?.goes ?? [], ...CLOSE_SAYS.goes]], ['stays', CLOSE_SAYS.stays]]) $(`you-${which}`).replaceChildren(...all.map((words) => Object.assign(document.createElement('li'), { textContent: words })));
+    $('you-closing-back').textContent = pays?.back ?? '';
     asking.scrollIntoView?.({ block: 'nearest' });
     $('you-closing-title').focus({ preventScroll: true });
   };

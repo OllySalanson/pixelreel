@@ -2756,9 +2756,12 @@ the page to be drawn with, `leftHere` in `site/js/door.js`) with their plan, on 
 newest reels, and Sign out and Close account. The two ticks are kept by `POST /account/emails` (`used`: when their reels run out, on unless they say no;
 `news`: new things, off until they ask, and kept as the day they did). An address a company gave but has not checked
 gets neither: the page asks for it to be checked first (`POST /account/prove`, then the number, as in the panel). With the door
-off the page is not there, nor is it ever in the sitemap. How to close an account is said in plain words at `/account/delete`
-(`site/pages/delete.md`), also only with the door on: the companies people sign in with ask for the address of such a page.
-It opens for anybody, and is kept out of search and the sitemap like the account's other pages.
+off the page is not there, nor is it ever in the sitemap. An account is deleted on a page of its own too, `/account/delete`
+(`site/pages/delete.html`, `service/leave.mjs`, `site/js/delete.js`; `test/leaving.test.js`), also only with the door on: the
+companies people sign in with ask for the address of such a page, so it says what goes, what stays and who else keeps something to
+anybody, signed in or not. Signed in, it has the key: a tick deletes every reel on their list that they made, each with its own key
+and before the account, and one that would not go keeps the account, and says so. It opens for anybody, and is kept out of search and
+the sitemap like the account's other pages.
 
 **The emails an account is sent** (`service/letters.mjs`; `test/letters.test.js`), each a few words, one button and why it came,
 drawn in the site's own look with the same said in plain text. At its top is a small stage of its own
@@ -2937,7 +2940,7 @@ still does: whoever's month is over has Stripe asked as they come (`Till.fresh`,
 whoever was sent to a page to pay on, and paid on another device or shut it before they were sent back, has that page looked up
 as they look again (once in 20 seconds, until it is paid or out of time). Stripe moves a subscription on to its new
 month about an hour before it asks the card, so a new month's reels begin only once its invoice is paid; until then what was
-left still works, for a week at most (`LATE_MS`). A plan whose settings now give more reels gives them to those who have it.
+left still works, for a week at most (`LATE_MS`), and until which day is said (`Accounts.holds`). A plan whose settings now give more reels gives them to those who have it.
 
 **A day about money has one name everywhere.** Stripe takes each month at one moment: the same day a month on in Greenwich, or that
 month's last, at the same time of day (`monthOn` in `site/js/till.js` says that moment before they pay). Which day that is depends on
@@ -2954,8 +2957,8 @@ that page; another plan's page is closed first; and an account that pays is told
 second is ended and the owner emailed to give it back.
 
 **On the plans page**, `/plans` (`service/member.mjs`, `startPlans` in `site/js/till.js`), there only while the till is on: one
-list, what is free (or what they have now) and each plan at its price where its visitor is, with a key at the end of each line, for anybody to read. Beside it a wall with a
-small picture for each reel, all in one drawing (`site/art/plan-wall.png`, from `scripts/plan-wall.mjs`: up to 200 reels a month, and no wall past that); then, in the place of all that, two leaves off a calendar (`payingSays`): what is
+list, what is free (or what they have now) and each plan at its price where its visitor is, with a key at the end of each line, for anybody to read. On each line stands a
+small picture for each reel it gives (`filmsHtml`), all cut from one drawing (`site/art/plan-wall.png`, from `scripts/plan-wall.mjs`: up to 200 reels a month, and none past that); then, in the place of all that, two leaves off a calendar (`payingSays`): what is
 taken today and what is taken next, then how to stop in big words of its own (everybody asks that first, and in a paragraph nobody
 found it), and how to have it back, all before Pay; under Pay, that the card is given to Stripe, and who sells. Somebody not signed in is asked to first, and goes on with the plan they chose; an address nobody has checked is checked
 first, and `start` refuses it until it is. Every Get more now, and Get more reels, leads there, by a link, never by a panel that opens

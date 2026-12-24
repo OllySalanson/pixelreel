@@ -213,14 +213,15 @@ html[data-paper="night"] .top { --focus: #ffffff; --bar: var(--night); --bar-ink
 .top .btn { flex: none; gap: 0; width: auto; min-height: 2.75rem; margin: 0 var(--u); padding: 0.35rem 1.1rem; font-size: 1.0625rem; white-space: pre; }
 /* It is white beside Get more reels, so the bar has one gold thing; and on a page with a sky, a reel's, where gold it was the
    brightest thing on the screen while a reel was made, and someone waiting for theirs asked "Did it not work? Do I press that?"
-   (the usability test of 12 Dec 2026, Kayla). On Dark paper it is navy then, with gold words and a gold frame (Version 157), drawn
+   (the usability test of 12 Dec 2026, Kayla); and on the step before Pay, where it was the one bright key while Pay waited for its tick, and
+   five of eight would have pressed it (24 Dec 2026). On Dark paper it is navy then, with gold words and a gold frame (Version 157), drawn
    inside it, with the notched corners of every button: as its edge, outside it, it stood 4 pixels larger on every side (round 124) */
-.top .top-make:is(:root[data-account="in"][data-more] *, body:is(:has(.sky):not(.page-home), .page-reel-gone) *) { --bg: #ffffff; --fg: var(--ink); --lip: var(--edge); }
-html[data-paper="night"] .top .top-make:is(:root[data-account="in"][data-more] *, body:is(:has(.sky):not(.page-home), .page-reel-gone) *) { --bg: var(--navy); --fg: var(--gold); }
-html[data-paper="night"] .top .top-make:is(:root[data-account="in"][data-more] *, body:is(:has(.sky):not(.page-home), .page-reel-gone) *)::before { content: ''; position: absolute; inset: var(--u); pointer-events: none;
+.top .top-make:is(:root[data-account="in"][data-more] *, body:is(:has(.sky):not(.page-home), .page-reel-gone, :has(#till-pay:not([hidden]))) *) { --bg: #ffffff; --fg: var(--ink); --lip: var(--edge); }
+html[data-paper="night"] .top .top-make:is(:root[data-account="in"][data-more] *, body:is(:has(.sky):not(.page-home), .page-reel-gone, :has(#till-pay:not([hidden]))) *) { --bg: var(--navy); --fg: var(--gold); }
+html[data-paper="night"] .top .top-make:is(:root[data-account="in"][data-more] *, body:is(:has(.sky):not(.page-home), .page-reel-gone, :has(#till-pay:not([hidden]))) *)::before { content: ''; position: absolute; inset: var(--u); pointer-events: none;
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--gold), calc(var(--u) * -1) 0 0 0 var(--gold), var(--u) 0 0 0 var(--gold), 0 var(--u) 0 0 var(--gold),
     calc(var(--u) * -1) var(--u) 0 0 var(--gold), var(--u) var(--u) 0 0 var(--gold), 0 calc(var(--u) * 2) 0 0 var(--gold); }
-html[data-paper="night"] .top .top-make:is(:root[data-account="in"][data-more] *, body:is(:has(.sky):not(.page-home), .page-reel-gone) *):active::before {
+html[data-paper="night"] .top .top-make:is(:root[data-account="in"][data-more] *, body:is(:has(.sky):not(.page-home), .page-reel-gone, :has(#till-pay:not([hidden]))) *):active::before {
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--gold), calc(var(--u) * -1) 0 0 0 var(--gold), var(--u) 0 0 0 var(--gold), 0 var(--u) 0 0 var(--gold); }
 /* The account: Sign in, in words, or a little person with a tick on their shoulder, whose key opens the menu under it */
 /* how tall the bar is (boot.js), said here as well, as in the bar itself --bar is its colour */
@@ -2095,6 +2096,14 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .account-buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 .account-says { margin: 0; max-width: none; font-weight: 700; color: var(--box-mark); overflow-wrap: anywhere; }   /* their address is in it: a long one held the panel wider than a small phone, with Close off the edge */
 .account-says:empty { display: none; }
+.account-top:not(.account-ticket) { display: contents; }
+/* what they are signing in to buy, carried with them from the plans page, its pictures too: in words alone they were not sure they had pressed the right key */
+.account-ticket { display: grid; gap: 0.5rem; margin: calc(var(--u) * 2); padding: 0.8rem 0.85rem 0.9rem; color: var(--cream); background: var(--night); box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep); }
+.account-ticket > p { margin: 0; max-width: none; line-height: 1.35; color: inherit; }
+.account-ticket > p:first-child { font-weight: 800; font-size: 1.25rem; }
+.account-ticket > .account-says { font-weight: 400; font-size: 1.125rem; }
+.account-ticket > svg { display: block; width: min(100%, 278px); height: auto; image-rendering: pixelated; }
+.account:has(.account-ticket) .join-no-card { display: none; }
 .account .account-form .account-says { padding-inline-start: 0.75rem; box-shadow: inset var(--u) 0 0 var(--red); }   /* what is wrong, beside the box it is typed in */
 /* The account's own page (/you: youHtml, service/member.mjs): their plan on a band of night, the way to more on it where there is
    more to buy, then a card each for their emails, reels and way in, side by side where there is room. The step before paying
@@ -2154,8 +2163,11 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 /* closing an account, asked in the place of the line it was pressed on */
 #you-closing > .you-card { grid-column: 1 / -1; }
 #you-closing h2:focus { outline: none; }   /* only for a screen reader to begin at */
-.you-goes { display: grid; gap: 0.5rem; }
-.you-goes p { color: var(--ink); }
+.you-goes { display: flex; flex-wrap: wrap; gap: 0.75rem 3rem; }
+.you-goes h3 { margin: 0 0 0.1rem; font-size: 1.125rem; line-height: 1.4; }
+.you-goes ul { margin: 0; padding: 0; list-style: none; font-size: 1.125rem; line-height: 1.5; }
+#you-closing-back { color: var(--ink); }
+#you-closing .account-buttons { margin-top: 0.25rem; }
 :is(.you-list, .till-pay) .mynotes-more input:checked + .mynotes-more-box { background: var(--gold); box-shadow: inset 0 0 0 var(--u) var(--line); }
 :is(.you-list, .till-pay) .mynotes-more input:checked + .mynotes-more-box::after { background: #141b2d; }
 #you-unchecked { display: grid; justify-items: start; gap: 0.5rem; }
@@ -2179,6 +2191,7 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .till-days span { display: block; padding: 0.35rem 0.25rem; background: var(--dusk); color: #ffffff; font: 1.75rem/1.2 var(--pixel); }
 .till-days li:first-child span { background: var(--red); }
 .till-days strong { display: block; margin-top: 0.5rem; font-size: 3.5rem; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em; }
+.till-days s { font-size: 0.62em; font-weight: 700; opacity: 0.7; text-decoration-thickness: 0.12em; }
 .till-days p { max-width: none; padding-inline: 0.5rem; font-size: 1.125rem; line-height: 1.35; }
 .till-any { max-width: none; font-size: 1.5rem; line-height: 1.25; font-weight: 800; text-wrap: balance; }
 .till-more { display: grid; gap: 0.75rem; font-size: 1.125rem; }
@@ -2211,32 +2224,35 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
     .plan > .btn { grid-column: 3; }
   }
 }
-:is(.plans-wall, .plans-free) { margin: calc(var(--u) * 2); background: var(--night); color: var(--cream); box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 4) 0 0 rgba(20, 27, 45, 0.2); }
-.plans-wall { justify-self: start; padding: 0.75rem; }
 /* the free ones, first and on their own, as they are the way in, and nobody signed out saw them in the list; then the rest */
-.plans-free { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 0.5rem; padding: 0.9rem; }
+.plans-free { margin: calc(var(--u) * 2); background: var(--night); color: var(--cream); box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 4) 0 0 rgba(20, 27, 45, 0.2);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 0.5rem; padding: 0.9rem; }
 .plans-free h2 { max-width: none; margin: 0; font-size: 1.375rem; line-height: 1.25; letter-spacing: -0.01em; color: inherit; }
 .plans-free p { max-width: none; margin: 0; font-size: 1.125rem; line-height: 1.4; }
 .plans-free .btn { grid-area: 1 / 2 / 3; justify-content: center; text-align: center; }
-.plans-more { max-width: none; margin: 1.5rem 0 0.6rem; font-size: 1.375rem; line-height: 1.2; }
-@container plans (width < 22rem) { .plans-free { grid-template-columns: minmax(0, 1fr); } .plans-free .btn { grid-area: auto; margin-top: 0.6rem; } }   /* a small phone, or big letters: its key under it */
-@supports not (container-type: inline-size) { @media (max-width: 24.49rem) { .plans-free { grid-template-columns: minmax(0, 1fr); } .plans-free .btn { grid-area: auto; margin-top: 0.6rem; } } }
-.plans-wall svg { display: block; max-width: 100%; height: auto; image-rendering: pixelated; }
-.plans-wall .wall-10 { display: none; }
-.plans-wall p { display: flex; align-items: center; gap: 0.6rem; max-width: none; margin: 0.4rem 0 0.5rem; font: 1.5rem/1.1 var(--pixel); }
-.plans-wall p::after { content: ''; flex: 1; height: 2px; background: var(--dusk); }
-.plans-wall p:last-child { margin-bottom: 0; }
-.plans-side { display: contents; }
+.plans-more { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.9rem; margin: 1.5rem 0 0.6rem; }
+.plans-more h2 { max-width: none; margin: 0; font-size: 1.375rem; line-height: 1.2; }
+.plans-more p { max-width: none; margin: 0; font-size: 1.125rem; line-height: 1.4; }
+.plans-more > [hidden] + p { display: none; }   /* nothing is sold */
+@container plans (width < 22rem) { .plans-free { grid-template-columns: minmax(0, 1fr); } .plans-free .btn { grid-area: auto; order: 1; margin-top: 0.6rem; } }   /* a small phone, or big letters: its key under it */
+@supports not (container-type: inline-size) { @media (max-width: 24.49rem) { .plans-free { grid-template-columns: minmax(0, 1fr); } .plans-free .btn { grid-area: auto; order: 1; margin-top: 0.6rem; } } }
+/* what a number buys, drawn: a small picture for each reel, twenty across, and ten on a phone, beside its words where there is room */
+.plan-films { grid-column: 1 / -1; margin-top: 0.6rem; }
+@container (width >= 22rem) { .plan > .plan-films { grid-column: 2 / -1; } }   /* under the words, and the number stands clear */
+.plan-films svg { display: block; max-width: 100%; height: auto; image-rendering: pixelated; }
+.plan-films .wall-10 { display: none; }
 .plans-facts { max-width: 60rem; font-size: 1.125rem; line-height: 1.5; }
 .plans-facts a { color: inherit; }
 /* The wall stands beside the list only where there is room for both in the reader's own letters, so it is a container that says so and not
    the browser's width: at 1280, in OpenDyslexic at its biggest, the list was left so little that "reels" and "month" were cut in two */
 .plans-page > .wrap { container: plans / inline-size; }
 @container plans (width >= 69rem) {
-  #plans-pick { grid-template-columns: minmax(0, 1fr) auto; }
-  #plans-pick > :is(.account-says, .plans-what, .plans-side:not(:has(> .plans-wall:not([hidden])))) { grid-column: 1 / -1; }
-  .plans-side { display: grid; gap: 1rem; }
-  .plans-side > .plans-wall:not([hidden]) + .plans-facts { width: 0; min-width: 100%; }   /* under the wall and as wide, where stopping and the money back are seen without scrolling */
+  .plan { grid-template-columns: 5.5rem 13.5rem minmax(0, 1fr) auto; }
+  .plan > .btn { grid-column: 4; }
+  .plan > .plan-films { grid-area: 1 / 3; margin-top: 0; }
+  .plans-free { grid-template-columns: 18.9rem minmax(0, 1fr) auto; }   /* its pictures begin where those of the list do */
+  .plans-free > .btn { grid-column: 3; }
+  .plans-free > .plan-films { grid-area: 1 / 2 / 3; margin-top: 0; }
 }
 .who-from { max-width: none; margin-top: 0.75rem; font-size: 1rem; }   /* the quiet way to who sells, in the terms */
 .who-from a { display: inline-block; padding-block: 0.4rem; color: var(--ink-soft); }
@@ -2262,16 +2278,15 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
   .you-card { padding: 0.75rem 1rem 0.9rem; gap: 0.4rem; }
   #plans-pick { gap: 0.75rem; margin-top: 0.5rem; }
   .plans-what { font-size: 1.125rem; }
-  .plans-wall, .plans-facts { margin-top: 0.75rem; }
+  .plans-facts { margin-top: 0.75rem; }
   .plan { grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 0.5rem; min-height: 5rem; padding: 0.55rem 0; }
   .plan b { min-width: 3.7rem; font-size: 1.875rem; }   /* three figures are no wider than the column, so every line's words begin in one place */
   .plan p { font-size: 1.0625rem; }
   .plan strong { font-size: 1.25rem; }
   .plan small { font-size: 0.9375rem; }
   .plan .btn { min-width: 6.9rem; padding-inline: 0.4rem; }
-  .plans-wall { justify-self: center; }
-  .plans-wall .wall-20 { display: none; }
-  .plans-wall .wall-10 { display: block; }
+  .plan-films .wall-20 { display: none; }
+  .plan-films .wall-10 { display: block; }
   .till-pay { gap: 1rem; }
   .till-move { padding: 0; }
   .till-any { font-size: 1.3125rem; }   /* in one line, on most phones */

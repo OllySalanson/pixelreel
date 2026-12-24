@@ -103,10 +103,10 @@ export function createLetters({ baseUrl, free = null, seller = null, who = false
       lines: [`${plan}: ${reels(count)} a month.`, ...(next ? [`The next ${price} is on ${kept(dayOf(next, zone))}.`] : [])], button: { words: 'Make a reel', to: make },
       after: ['Stop any time, in one press, in your account.', ...(refund ? [`Changed your mind? Reply to this email by ${kept(dayOf(refund, zone))} and you get it all back.`] : [])], why: pays, who, tag: 'money'
     }),
-    /** A card that did not pay for the next month, whose payer has `left` of the last one's reels to make, and `count` once it pays; or a bank that `asks` first whether it is them, when there is no card to change. */
-    failed: ({ plan, price, left, count, asks = false }) => letter(baseUrl, {
+    /** A card that did not pay for the next month, whose payer has `left` of the last one's reels to make until `holds`, and `count` once it pays; or a bank that `asks` first whether it is them, when there is no card to change. */
+    failed: ({ plan, price, left, holds = null, count, asks = false, zone = null }) => letter(baseUrl, {
       ...(asks ? { subject: 'Your bank wants to check it is you', before: 'Say yes to keep your plan.', picture: 'asks', title: 'Your bank wants to check it is you.' } : { subject: 'Your card did not pay', before: 'Change it to keep your plan.', picture: 'failed', title: 'Your card did not pay.' }),
-      lines: [asks ? `It has not let us take ${price} for ${plan} yet.` : `We could not take ${price} for ${plan}.`, left ? `You can still make ${reels(left)}, for a few days.` : `${asks ? 'Say yes' : 'Change it'}, and you have ${count} more to make.`],
+      lines: [asks ? `It has not let us take ${price} for ${plan} yet.` : `We could not take ${price} for ${plan}.`, left ? `You can still make ${reels(left)}${holds ? ` until ${kept(dayOf(holds, zone))}` : ''}.` : `${asks ? 'Say yes' : 'Change it'}, and you have ${count} more to make.`],
       button: { words: asks ? 'Go to the check' : 'Change card', to: account },
       after: ['If you do nothing, your plan ends and you go back to free.'], why: pays, who, tag: 'money'
     }),
