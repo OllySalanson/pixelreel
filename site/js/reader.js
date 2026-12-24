@@ -41,12 +41,26 @@ export function readerOf(buffer) {
     }
     return { c: out, h: H, w: W, v: to };
   }
+  /** The same for a layer that only mixes its pictures, place by place, which is nine tenths of the work: four at a time, or a phone takes three times as long over a page. */
+  function mixed({ c, h, w, v }, { out, relu, by, add }) {
+    const size = h * w, to = new Float32Array(out * size);
+    for (let o = 0; o < out; o++) {
+      const at = o * size, row = o * c;
+      to.fill(add[o], at, at + size);
+      for (let i = 0; i < c; i += 4) {
+        const n0 = by[row + i], n1 = by[row + i + 1], n2 = by[row + i + 2], n3 = by[row + i + 3], v0 = i * size, v1 = v0 + size, v2 = v1 + size, v3 = v2 + size;
+        for (let x = 0; x < size; x++) to[at + x] += n0 * v[v0 + x] + n1 * v[v1 + x] + n2 * v[v2 + x] + n3 * v[v3 + x];
+      }
+      if (relu) for (let x = at; x < at + size; x++) if (to[x] < 0) to[x] = 0;
+    }
+    return { c: out, h, w, v: to };
+  }
   return ({ width, cells }) => {
     const wide = width + (width % 2), v = new Float32Array(rows * wide);
     for (let x = 0; x < width; x++) for (let y = 0; y < rows; y++) v[y * wide + x] = cells[x * rows + y] / 255;
     let on = { c: 1, h: rows, w: wide, v }, kept = null;
     for (const one of ops) {
-      if (one.op === 'conv') on = over(on, one);
+      if (one.op === 'conv') on = !one.dw && one.k[0] * one.k[1] === 1 && on.c % 4 === 0 ? mixed(on, one) : over(on, one);
       else if (one.op === 'flat') on = { c: on.c * on.h, h: 1, w: on.w, v: on.v };
       else if (one.op === 'keep') kept = on.v;
       else on.v.forEach((value, i) => { on.v[i] = value + kept[i]; });

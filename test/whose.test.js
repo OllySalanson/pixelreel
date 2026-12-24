@@ -56,6 +56,7 @@ describe('whose letter it is', () => {
     assert.deepEqual(blacked(...under(500, 100, ...theirs), ...under(70, 100, ...office), ...under(70, 500, 'Hello Dilys,')), [...theirs, 'Dilys,'], 'to the right of the page too');
     assert.deepEqual(blacked(...under(70, 100, 'LMB44C 0006812 001', 'Private and confidential', ...theirs)), theirs, 'and no code over it');
     assert.deepEqual(blacked(...under(70, 100, 'The Occupier', '3 Mill Lane', 'HD3 9LP'), [70, 300, 'Dear Sir or Madam,']), ['The Occupier', '3 Mill Lane', 'HD3 9LP'], 'nobody is named, and the address is theirs still');
+    assert.deepEqual(blacked(...under(70, 100, 'The Owner/Occupier', '31 Pinfold Crescent', 'EL7 4WN'), [70, 300, 'Dear Sir or Madam']), ['The Owner/Occupier', '31 Pinfold Crescent', 'EL7 4WN']);
     assert.deepEqual(blacked(...under(70, 100, 'Mr T Ng', '3 Mill Lane', 'Harrowdene'), [70, 300, 'Dear Mr Ng,']), ['Mr T Ng', '3 Mill Lane', 'Harrowdene', 'Mr Ng,'], 'with no postcode');
     assert.deepEqual(blacked(...under(70, 100, ...office), [70, 300, 'Your bill'], [70, 330, 'What you owe us']), []);
   });
