@@ -467,6 +467,11 @@ function unchecked(raw, checked, language) {
 /** What `scene` says, as one line is told from another. */
 const lineIn = (scene) => tidyLine(scene.say ?? scene.caption);
 
+/** What a visitor may ask of a reel that none can do yet, as its writer names it ("undone"), for its page to say to whoever made it (cannotSays in watch.js). */
+export const UNDONE = ['photo', 'music', 'ownvoice', 'long'];
+/** Which of them a writer named, or null where it named none of them. */
+export const undoneOf = (undone) => (UNDONE.includes(undone) ? undone : null);
+
 /** The most letters the line a reel's end says it taught may have: one short sentence (the website writer is asked for six short words). */
 export const TAUGHT_MOST = 80;
 
@@ -847,7 +852,7 @@ export class Reels {
     if (help) status.help = help;
     if (again && sameMaker) Object.assign(status, momentKept({ asked: (await this.status(again))?.momentAsked }));   // the same thing asked, made simpler or shorter: whoever was only sent that one is told nothing of it
     if (KINDS.includes(status.momentAsked) || (notes && troubleIn(notes.at(-1)))) this.private.add(status.id);
-    // what it was asked for that no reel can do (cannotDo in try.mjs: 'logo'), for its page to say to whoever made it
+    // what it was asked for that no reel can do (cannotDo in try.mjs: 'logo'; its writer may find another: UNDONE), for its page to say to whoever made it
     if (cannot) status.cannot = cannot;
     // a reel made from notes: the ones it was made from, and the reel they were left on (if any), so that the reel after it can be told the whole chain (chain())
     if (follows) status.follows = follows;
@@ -1106,7 +1111,8 @@ export class Reels {
     // nor is "improves", which is the connector's: the writer reads of it in the guide, and now and then says it of a reel it is putting right
     // nor "checked", the website writer's word of what it looked up, and when (only the writer's: Claude's own is never passed on)
     // nor "taught", the website writer's one line of what the reel teaches, which its end says (taughtOf): kept in its status
-    const takes = given !== null && typeof given === 'object' && !Array.isArray(given) && (Object.hasOwn(given, 'topic') || Object.hasOwn(given, 'general') || Object.hasOwn(given, 'reach') || Object.hasOwn(given, 'improves') || Object.hasOwn(given, 'checked') || Object.hasOwn(given, 'taught') || (this.pictures !== 'cards' && Object.hasOwn(given, 'wishes')));
+    // nor "undone", its word of what was asked of the reel that none can do (UNDONE): kept in its status as `cannot`
+    const takes = given !== null && typeof given === 'object' && !Array.isArray(given) && (Object.hasOwn(given, 'topic') || Object.hasOwn(given, 'general') || Object.hasOwn(given, 'reach') || Object.hasOwn(given, 'improves') || Object.hasOwn(given, 'checked') || Object.hasOwn(given, 'taught') || Object.hasOwn(given, 'undone') || (this.pictures !== 'cards' && Object.hasOwn(given, 'wishes')));
     // stopped by whoever asked for it while it was written (DELETE, Stop on its page): nothing more is drawn for it
     if ((await this.status(id))?.state !== 'writing') {
       this.notes.delete(id);
@@ -1115,7 +1121,7 @@ export class Reels {
       this.writing.delete(id);
       return null;
     }
-    const { wishes = null, topic = null, general = null, reach = null, checked: said = null, taught = null, ...rest } = takes ? given : {};
+    const { wishes = null, topic = null, general = null, reach = null, checked: said = null, taught = null, undone = null, ...rest } = takes ? given : {};
     delete rest.improves;
     const checked = checkedOf(said);
     if (takes && this.pictures === 'cards' && Object.hasOwn(given, 'wishes')) rest.wishes = wishes;   // not taken with the cards: the checks say so
@@ -1151,11 +1157,12 @@ export class Reels {
     // a few words that were somebody's own (writeChecked in writer.mjs), not a question: from their writing, as its end says, and kept for nobody else
     if (from?.own) written.from = { what: 'writing' };
     else {
-      if (general === true) written.general = true;
+      if (general === true && !undoneOf(undone)) written.general = true;   // one kept for others could not say what was not done
       if (REACHES.includes(reach)) written.reach = reach;
     }
     if (checked) written.checked = checked;
     if (taughtOf(taught)) written.taught = taughtOf(taught);
+    if (undoneOf(undone)) written.cannot ??= undone;
     if (this.checks.has(id)) written.facts = 'checking';
     if (reelTrouble(raw)) this.private.add(id);
     Object.assign(written, momentKept(this.moments.get(id)));

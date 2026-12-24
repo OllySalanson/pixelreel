@@ -63,6 +63,11 @@ const KIND = re`${READ_BY}(?:an?\s+(?:[\w-]+\s+){0,2}(?:man|woman|lady|girl|boy|
 const reads = (name) => re`${READ_BY}${name}${NAMED}|\b(?:in|with|use|using)\s+${name}['’]?s\s+voice\b`;
 const QUESTION = /^\W*(?:why|how|what|who|when|where|which|is|are|was|were|does|do|did|should)\b/i;
 
+/** Why a thing they saw is in French is no wish for it, and nor is what a number is called there: "why is this video in French", "why is 99 so long in French". */
+const THERE = re`\d|\b(?:this|that|it|these|they)\s+(?:[\w-]+\s+){0,4}${IN_ONE}`;
+/** Asked straight on of something else than the language, a question may be about it or for it: "how do planes fly in French", "tides (French)". */
+const MAYBE = re`(?:\b${IN}|\(\s*(?:in\s+)?${LANGUAGE}\s*\))[\s.!?)]*$`;
+
 /** The language that `words`, a sentence of a note, ask for the reel to be in, or null; `{ perhaps }` where that may be the language of what they were sent. */
 function languageIn(words) {
   if (TELLS.test(words) || IS_IN.test(words)) return null;
@@ -75,7 +80,10 @@ function languageIn(words) {
   if (apart) return apart[1].toLowerCase();
   const own = OWN.find(([, said]) => said.test(words));
   if (own) return own[0];
-  return ASKS.test(words) && !OF_IT.test(words) ? STRAIGHT.exec(words)?.[1].toLowerCase() ?? null : null;
+  if (OF_IT.test(words)) return null;
+  if (ASKS.test(words)) return STRAIGHT.exec(words)?.[1].toLowerCase() ?? null;
+  const maybe = THERE.test(words) ? null : MAYBE.exec(words), one = (maybe?.[1] ?? maybe?.[2])?.toLowerCase();
+  return SPOKEN.includes(one) ? { perhaps: one } : null;
 }
 
 /**
