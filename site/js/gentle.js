@@ -21,7 +21,7 @@ const RULE = new RegExp(`(?:^|[^\\p{L}])(?:${words.join('|')})`, 'iu');
 
 /**
  * What only sounds like it, taken out before the rest is read: dead good, an hour to kill, a phone that died, a dragon in a game. Told
- * without looking behind (`(?<=`), which an iPhone from before 2023 cannot read, and a script it cannot read is a page that does nothing.
+ * without looking behind, which an iPhone from before 2023 cannot read, and a script it cannot read is a page that does nothing.
  */
 const ONLY_SAYS = [
   /(^|[^\p{L}])dead (?=(?:good|easy|excited|funny|close|nice|slow|cool|chuffed|simple|cheap|useful|quick|lift|line|heading)(?!\p{L}))/giu,

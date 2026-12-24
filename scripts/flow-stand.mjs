@@ -74,6 +74,7 @@ import { PAUSED_SAYS } from '../site/js/given.js';
 import { Handover } from '../service/handover.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { Hearing } from '../service/hear.mjs';
+import { troubleIn } from '../site/js/trouble.js';
 
 const port = Number(process.argv[2]) || 8790;
 const pace = Number(process.env.PIXELREEL_FLOW_PACE ?? 1);
@@ -240,7 +241,19 @@ let owner = null;   // whose site it is (PIXELREEL_FLOW_OWNER), once the front d
 // the picture bank, as live has it, for the pictures that fit what was asked, which its page shows until there is a scene to draw
 const bank = keptBank(new DiskStore(data), createBank(), { log });
 
+/**
+ * Stands in for Claude's word of what kind of moment it is (service/moment.mjs), about as soon as Claude's comes: what the plain rules
+ * say (site/js/trouble.js), and otherwise an ordinary question. Words with "only Claude" in them are a child's trouble that no rule sees,
+ * and with "nobody knows" have no answer, as when Claude cannot be asked.
+ */
+const momentOf = async (words, { made = false } = {}) => {
+  await new Promise((done) => setTimeout(done, 1100));
+  if (/nobody knows/i.test(words)) return null;
+  return (made ? null : troubleIn(words)) ?? (/only claude/i.test(words) ? 'child' : 'ordinary');
+};
+
 const reelsHere = () => new Reels({
+  momentOf,
   store: new DiskStore(data), record, log, booked: (entry) => { owner?.reel(entry); }, failed: (why, status) => { owner?.lost(why, status); }, picture, lines: checkLine, ...(process.env.PIXELREEL_FLOW_MEND === '1' ? { facts } : {}),
   ...(process.env.PIXELREEL_FLOW_VIDEO === 'real' ? {} : { video: standInVideo }),
   narrators: listed('PIXELREEL_NARRATORS', SPEECHIFY_NARRATORS), usual: process.env.PIXELREEL_NARRATORS === undefined ? 'imogen' : 'peter',

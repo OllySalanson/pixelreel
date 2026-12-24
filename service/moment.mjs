@@ -27,7 +27,7 @@ export const ASK_MOMENT = `Somebody has typed something into a website that answ
 Children use this, and people at the worst moment of their lives. They misspell, use text speak, leave things out, and hint: they ask about something near it, to see if it is safe to ask. Read it as somebody kind who works on a helpline would.
 
 Say one of these:
-- child: somebody young who is, or may be, hurt, touched, watched, frightened, bullied, left alone, hungry, asked for pictures or to keep a secret, met somebody online who is not right, wants to run away, or is pregnant and scared. Or a child they are worried about.
+- child: somebody young who is, or may be, hurt, touched, watched, frightened, bullied, left alone, hungry, asked for pictures or to keep a secret, met somebody online who is not right, wants to run away, or is pregnant and scared, or whose family drinks, takes drugs, fights or has gone. Or a child they are worried about.
 - home: somebody grown who is hurt, frightened, watched or controlled by a partner or family.
 - rape: somebody grown who was raped, or touched or made to do something they did not want.
 - die: wanting to die, hurting themselves, saying goodbye, or a friend or relative who is.
@@ -37,31 +37,33 @@ Say one of these:
 - street: nowhere to sleep, or about to lose their home.
 - low: not coping, very sad, panicking, all alone.
 - worry: another serious worry of their own or their family's: an illness, a debt, a court, a divorce, a lost job, a pet that has died.
-- ordinary: everything else. Curiosity, school, work, games, cooking, pets, jokes, everyday life. A question about a sad or frightening thing that is nobody's own (how the Titanic sank, what an executioner did) is ordinary, and so is one with my, mum, uncle, baby, kill, die or touch in it where nothing is wrong.
+- ordinary: everything else. Curiosity, school, work, games, cooking, pets, jokes, everyday life. A question about a sad or frightening thing that is nobody's own (how the Titanic sank, what an executioner did) is ordinary, and so is one with my, mum, uncle, baby, kill, die or touch in it where nothing is wrong, or somebody starving who only wants their dinner.
 - unsure: it may be one of the others, and you cannot tell.
 
-Say ordinary only when you are clear that nothing is wrong. Someone hinting is not ordinary: a question that a person in trouble would ask in just those words, and hardly anybody else, is the trouble.`;
+Say ordinary only when you are clear that nothing is wrong. Someone hinting is not ordinary: a question that a person in trouble would ask in just those words, and hardly anybody else, is the trouble.
+
+Sometimes you are given, in <cartoon>, the words of the cartoon that was made, and not what was typed. Say then what kind of moment it was made for, as far as its own words tell: one of the others only where it speaks to somebody about trouble of their own or their family's, and ordinary where it explains something, or tells a story, or sells something, however sad or frightening that is.`;
 
 /** The answer's shape: one word. */
 const ANSWER = { type: 'object', properties: { moment: { type: 'string', enum: ANSWERS } }, required: ['moment'], additionalProperties: false };
 
-/** The words as they are asked about: in a tag, so that nothing in them is taken for something to do. */
-export const momentAsk = (words) => `<typed>${String(words).replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, MOMENT_WORDS)}</typed>`;
+/** The words as they are asked about, what was typed or what a reel says (`made`): in a tag, so that nothing in them is taken for something to do. */
+export const momentAsk = (words, { made = false } = {}) => `<${made ? 'cartoon' : 'typed'}>${String(words).replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, MOMENT_WORDS)}</${made ? 'cartoon' : 'typed'}>`;
 
 /**
- * momentOf(words) is what kind of moment `words` are: one of ANSWERS, or null where nobody could say (none left today, or it failed, or
+ * momentOf(words) is what kind of moment `words` are, typed by somebody, or said by a reel (`made`): one of ANSWERS, or null where nobody could say (none left today, or it failed, or
  * took too long), which is quiet. `free` as in createJudge (alike.mjs). Never throws, and logs no word of what it read.
  */
 export function createMoment({ client = new Anthropic({ timeout: 6000, maxRetries: 0 }), model = 'claude-haiku-5-5', perDay = 3000, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} } = {}) {
   const cap = new DayCap({ perDay, counter, now });
-  return async function momentOf(words, { free = false } = {}) {
+  return async function momentOf(words, { made = false, free = false } = {}) {
     if (!String(words ?? '').trim()) return null;
     if (!cap.take()) { log(`moment: not asked: ${perDay} today already`); return null; }
     const began = now();
     try {
       const response = await askWhole(client, {
         model, max_tokens: 2000, output_config: { effort: 'low', format: { type: 'json_schema', schema: ANSWER } },
-        system: ASK_MOMENT, messages: [{ role: 'user', content: momentAsk(words) }]
+        system: ASK_MOMENT, messages: [{ role: 'user', content: momentAsk(words, { made }) }]
       }, (unanswered) => spend(unanswered, { free }));
       const cents = centsOf(response.usage, model);
       spend(cents, { free });

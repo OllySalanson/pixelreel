@@ -71,7 +71,7 @@ const HOME = { GB: ['homeEngland'], 'GB-WLS': ['homeWales'], 'GB-SCT': ['homeSco
 const RING = {
   child: [CHILD, { GB: ['nspcc'] }],
   home: [HOME, ANYBODY],
-  rape: [{ GB: ['rapeEw'], 'GB-SCT': ['rapeScotland', 'samaritans'], 'GB-NIR': ['homeNi'], IE: ['rapeIe'], US: ['lifelineUs'] }],
+  rape: [{ GB: ['rapeEw'], 'GB-SCT': ['rapeScotland', 'samaritans'], 'GB-NIR': ['homeNi'], IE: ['rapeIe'], US: ['lifelineUs'] }, CHILD],
   die: [ANYBODY, CHILD],
   baby: [{ GB: ['sands', 'miscarriage'] }, ANYBODY],
   died: [{ GB: ['cruse'], 'GB-SCT': [] }, ANYBODY, CHILD],
@@ -139,10 +139,12 @@ export function sayTrouble(holder, kind, place = ANYWHERE, now = Date.now()) {
 
 /** What stands over a reel nobody is sure about, where its asker may mean themselves: one calm line, and a key that opens who to ring in its place. */
 export const MAYBE_SAYS = ['Is this happening to you, or somebody you know?', 'Who to ring'];
-export function sayMaybe(holder, place = ANYWHERE) {
+/** And under any reel somebody asked for with words that may mean themselves, whatever it is about. */
+export const MAYBE_UNDER = ['Something wrong, for you or somebody you know?', 'Who to ring'];
+export function sayMaybe(holder, place = ANYWHERE, [asks, leads] = MAYBE_SAYS) {
   if (!holder || holder.dataset.kind) return;
-  const doc = holder.ownerDocument, says = Object.assign(doc.createElement('span'), { textContent: MAYBE_SAYS[0] });
-  const key = Object.assign(doc.createElement('button'), { type: 'button', textContent: MAYBE_SAYS[1] });
+  const doc = holder.ownerDocument, says = Object.assign(doc.createElement('span'), { textContent: asks });
+  const key = Object.assign(doc.createElement('button'), { type: 'button', textContent: leads });
   key.addEventListener('click', () => {
     sayTrouble(holder, 'talk', place);
     holder.tabIndex = -1;

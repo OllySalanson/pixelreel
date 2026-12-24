@@ -548,6 +548,7 @@ export class Reels {
     this.wanted = wanted ?? wantedList(store, { now, log });
     // what is written in the log of a reel about somebody's own trouble says that something happened to it, and none of what is in it
     this.private = new Set();
+    this.judged = new Map();   // and those asked about as they were watched, each with its asking: judgeLate()
     this.log = (line) => { const [id, ...rest] = String(line).split(':'); log(rest.length && this.private.has(id) ? `${id}: (about somebody's own trouble: not said here)` : line); };
     this.moments = new Map(); // what kind of moment each reel under way is, by what was asked and by its own words: judge()
     this.queue = [];          // the jobs waiting, in the order they are to be done: enqueue()
@@ -821,7 +822,7 @@ export class Reels {
     // a question about somebody's health, money, rights or safety: what about, for its maker's page to say who to ring (helpOf in official.mjs)
     const help = again ? (await this.status(again))?.[sameMaker ? 'help' : 'reads'] : from?.what === 'question' && notes ? helpAsked(notes.at(-1)) : null;
     if (help) status.help = help;
-    if (again) Object.assign(status, momentKept({ asked: (await this.status(again))?.momentAsked }));   // the same thing asked, made simpler or shorter
+    if (again && sameMaker) Object.assign(status, momentKept({ asked: (await this.status(again))?.momentAsked }));   // the same thing asked, made simpler or shorter: whoever was only sent that one is told nothing of it
     if (KINDS.includes(status.momentAsked) || (notes && troubleIn(notes.at(-1)))) this.private.add(status.id);
     // what it was asked for that no reel can do (cannotDo in try.mjs: 'logo'), for its page to say to whoever made it
     if (cannot) status.cannot = cannot;
@@ -1180,7 +1181,7 @@ export class Reels {
    */
   async judge(id, by, words, { free = false } = {}) {
     try {
-      const said = this.momentOf ? await this.momentOf(words, { free }) : null;
+      const said = this.momentOf ? await this.momentOf(words, { made: by === 'made', free }) : null;
       if (said) await this.tellMoment(id, by, said);
     } catch (err) {
       this.log(`${id}: what kind of moment it is could not be noted: ${err.message}`);
@@ -1193,6 +1194,22 @@ export class Reels {
     if (KINDS.includes(said)) this.private.add(id);
     for (let n = 0; n < 100 && this.landing.has(id); n++) await this.wait(50);   // its scenes are being saved this moment
     if ((await this.status(id))?.state !== 'writing') await this.update(id, momentKept(this.moments.get(id)));
+  }
+
+  /**
+   * As a reel nobody was asked about is watched, one from before Claude was, or that it could not be asked about: asks now, once while the
+   * service runs, by what was typed for it and by what it says itself. Its page hears of it while it plays (hearAgain in watch.js).
+   */
+  judgeLate(status) {
+    if (!this.momentOf || this.judged.has(status.id) || status.momentMade) return;
+    const look = async () => {
+      const [notes, reel] = await Promise.all([status.momentAsked ? [] : this.notesOf(status.id), this.written(status.id)]);
+      if (notes.length) await this.judge(status.id, 'asked', notes.at(-1), { free: true });
+      if (reel) await this.judge(status.id, 'made', wordsOfReel(reel), { free: true });
+    };
+    const looking = look().catch((err) => this.log(`${status.id}: what kind of moment it is could not be asked: ${err.message}`));
+    this.judged.set(status.id, looking);
+    this.during('what kind of moment a reel is', looking);
   }
 
   /** What is known of the moment reel `status` is: { asked, made }, each what judge() was told, or undefined. */
@@ -1440,6 +1457,7 @@ export class Reels {
     if (!bytes) return null;
     const status = JSON.parse(bytes);
     delete status.expires;
+    if (KINDS.includes(status.momentAsked) || KINDS.includes(status.momentMade)) this.private.add(id);
     return status;
   }
 

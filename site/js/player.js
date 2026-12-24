@@ -1103,6 +1103,14 @@ export class ReelPlayer {
     this.then.style.top = `${top + big + gap}px`;
   }
 
+  /** What its page has for the end of the reel (`end` and `after`, as open() has them), known only once it was playing (watch.js): taken unless it has ended by now, which nothing changes under anybody's eyes. */
+  takeEnd({ end, after }) {
+    if (!this.show || this.player.ended) return;
+    Object.assign(this.show, { end, after });
+    this.root.classList.toggle('has-after', Boolean(after));
+    fitEnd(this.endLine, this.words, end, this.show.lang);
+  }
+
   /**
    * Marks the player when what the page offers at the end is taller than the picture, and
    * each of the title, the words and the buttons that it then lies over, so that those are

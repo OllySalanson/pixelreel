@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { helpAsked, helpFor, helpOf, LINES } from '../service/official.mjs';
-import { HOLIDAYS, nextOpen, shutSays } from '../service/open.mjs';
+import { HOLIDAYS, nextOpen, shutSays } from '../site/js/open.js';
 
 const at = (time) => Date.parse(time);
 /** What the page of a reel about `words`, asked in `place` at `time`, says over its player. */

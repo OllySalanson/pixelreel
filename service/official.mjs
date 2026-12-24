@@ -35,7 +35,7 @@ const WEEKDAYS = (from, to) => [[1, 5, from, to]], EW = 'england-and-wales';
 /**
  * Who to ring about it, as said on the page: what to do, then each number in braces, with why it is the one to ring after a bar. `seen` is the helpline's own page, where that is read (GOV.UK's
  * page on abuse gave Wales's number with a digit wrong on 24 Dec 2026). A line that is not always open has its week, whose holidays it
- * keeps and when else it is shut (open.mjs), and `hours`, the words its page says that in, which `npm run official` looks for; `after`
+ * keeps and when else it is shut (site/js/open.js), and `hours`, the words its page says that in, which `npm run official` looks for; `after`
  * is who to ring while it is shut. One whose page does not say when it is open says nothing of it here.
  */
 export const LINES = {

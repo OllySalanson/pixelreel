@@ -8,8 +8,6 @@
 // text speak and what is left out of it put right first (mended). Try any change on both kinds (test/trouble.test.js, and how it was
 // measured in docs/service.md, "Somebody's own trouble"). Nothing typed is kept, sent or counted for it. DOM-free, so the service reads it.
 import { sad } from './gentle.js';
-import { shutSays } from './open.js';
-import { ANYWHERE, countryOf } from './place.js';
 import { has, near, tidied, TOLD } from './urgent.js';
 
 /** The most that is looked at. Longer than this is a letter or a page given to be explained. */
@@ -64,7 +62,6 @@ const AT_WORK = 'boss|manager|colleague|landlord|flatmate|housemate|driver|docto
 const ANYBODY = `${NAMED}|${PARTNER}|${AT_WORK}|he|hes|him|she|shes|they|theyre`;
 /** Those somebody coming into a child's room is no brother squabble with. */
 const MEN = 'uncle|stepdad|grandad|coach|teacher|tutor|babysitter|childminder|neighbour|lodger|man|guy|bloke|someone|he|hes|cousin|stepbrother|priest';
-const ME = 'me|us';
 
 /** Whoever typed it is a child, by the people and places in it; or grown up, by theirs. */
 const YOUNG = has('mum|mums|dad|dads|parents|stepdad|stepmum|stepbrother|uncle|nan|grandad|cousin|teacher|teachers|school|class|coach|babysitter|childminder|foster|roblox|fortnite|snapchat|year (?:[5-9]|1[0-3])|im (?:[5-9]|1[0-8])|youre (?:[5-9]|1[0-8])|i am (?:[5-9]|1[0-8])|if youre (?:[5-9]|1[0-8])|aged? (?:[5-9]|1[0-8])|toilets|homework|online|girl keeps|boy keeps|swimming');
@@ -211,6 +208,6 @@ const ABOUT_SOMEBODY = has(`i|im|ive|id|me|my|we|our|us|he|hes|him|his|she|shes|
 export const personal = (words) => typeof words === 'string' && ABOUT_SOMEBODY.test(mended(words));
 
 /** What a reel says that is made for somebody in trouble, whatever it is called: a helpline's name, or that it is not their fault. */
-const TOLD_TO = has('childline|samaritans|0800 1111|116 ?123|not your fault|never your fault|sorry for your loss|so sorry (?:for|about|that|this|you)|sorry (?:this|that) (?:is|has|happened)|you are not alone|youre not alone|you deserve to|(?:tell|talk to) (?:a|an|another|some|any|one)? ?(?:[a-z]+ )?(?:somebody|someone|anybody|adult|grown up|person|teacher)? ?(?:that )?you trust|if you are in danger|if youre in danger');
+const TOLD_TO = has('childline|samaritans|0800 1111|116 ?123|isnt your fault|not your fault|never your fault|sorry for your loss|so sorry (?:for|about|that|this|you)|sorry (?:this|that) (?:is|has|happened)|you isnt alone|youre not alone|you deserve to|(?:tell|talk to) (?:a|an|another|some|any|one)? ?(?:[a-z]+ )?(?:somebody|someone|anybody|adult|grown up|person|teacher)? ?(?:that )?you trust|if you are in danger|if youre in danger');
 /** Whether reel `raw` is, by its own words, made for somebody's own trouble: for one made before anybody was asked (moment.mjs), and for its record. How the Titanic sank says none of these. */
 export const reelTrouble = (raw) => TOLD_TO.test(tidied([raw?.title, ...(raw?.scenes ?? []).map((scene) => scene?.say)].filter(Boolean).join(' ').slice(0, 20_000)));
