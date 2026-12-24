@@ -610,6 +610,8 @@ and its link in the words with it.
   has lost its link (`drawName` in `scripts/video.mjs`; about 30 KB). Only the MP4 has it: the player,
   the reel's length as it is said, and its picture are the reel's alone. `PIXELREEL_VIDEO_NAME=0`
   leaves it off, as `npm run video -- --no-name` does. A video made before this keeps its old end.
+  A reel that may be played with (`isPlayful`) first has its story wound back on to its reel, over that name: two and a quarter seconds more
+  (`wound`, `site/js/windup.js`), as at the end of its page. Any other ends as it did, still.
 
   ![Two phones held upright at the end of a video: Reelie on a night sky, "Made with Pixel Reel" on the first and "Fait avec Pixel Reel" on the second, and pixelreel.pro in large letters under each.](site/log/video-name-upright.jpg)
   ![The same English end on a phone held sideways.](site/log/video-name-sideways.jpg)
@@ -2083,7 +2085,7 @@ plays its reel at once, from the ones kept ready, so it costs nothing (`site/js/
   `BACKCHAT` (`service/backchat.mjs`), beside the question it leaves and the things that might say it, and has to
   be true of every one of them. A question new to `TRY_MORE` needs a line there (`test/backchat.test.js`).
 - Only a reel asked for with one of the site's own questions, word for word, is played with (24 Dec 2026): "Which one is you?" while it is made,
-  the bow at its end, and what the cast say. The service marks its page `data-playful` (`isPlayful` in `service/server.mjs`), and without the mark
+  the bow at its end, and what the cast say. The service marks its page `data-playful` (`isPlayful` in `service/next.mjs`), and without the mark
   the page shows none of the three. What anybody types, pastes or photographs has no mark, nor has one of ours with a line changed: it may be the
   worst thing that ever happened to them, and no list of sad words knows them all.
 - **A thing with no question of its own**, or none ready where the visitor is, grumbles about the show instead (`GRUMBLES`),
