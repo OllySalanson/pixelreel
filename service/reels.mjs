@@ -1237,7 +1237,8 @@ export class Reels {
    * service runs, by what was typed for it and by what it says itself. Its page hears of it while it plays (hearAgain in watch.js).
    */
   judgeLate(status) {
-    if (!this.momentOf || this.judged.has(status.id) || this.judging.has(status.id) || status.momentMade) return;
+    // `status` may be from a moment before the answer came, so what is kept to hand is looked at too (moment)
+    if (!this.momentOf || this.judged.has(status.id) || this.judging.has(status.id) || this.moment(status).made) return;
     const look = async () => {
       const [notes, reel] = await Promise.all([status.momentAsked ? [] : this.notesOf(status.id), this.written(status.id)]);
       if (notes.length) await this.judge(status.id, 'asked', notes.at(-1), { free: true });
