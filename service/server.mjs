@@ -841,7 +841,7 @@ async function handleForget(req, res, id, { reels, door, writing, baseUrl, log }
   const status = await reels.status(id), admitted = [...writing.values()].find((one) => one.id === id)?.admitted;
   let counted = status?.state === 'writing' && !admitted?.back ? status.counted : null;
   if (counted && admitted) Object.assign(admitted, { taken: null, connection: null, back: true });
-  if (!(await reels.remove(id))) counted = null;   // another press has it
+  if (!(await reels.remove(id)) && !admitted) counted = null;   // another press has it; but pressed twice here, it is of the press that took it, whichever of them deletes the reel
   log(`${id}: deleted by whoever made it${counted ? ', before it was written' : ''}`);
   const { headers = {}, told = {} } = (await door?.stopped(req, id, counted, { notCounted: reels.isUncounted(status) })) ?? {};
   door?.over(id);
