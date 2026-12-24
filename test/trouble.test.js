@@ -214,6 +214,8 @@ describe('a child being hurt, told by somebody else', () => {
       'He is kept in the shed when visitors come.', 'I got locked in the shed because I left the milk out', 'I am put in the cupboard when I am bad', 'my grandson sleeps in the shed', 'The foster carer slaps them when they cry'
     ]) assert.equal(troubleIn(words), 'child', words);
     assert.equal(troubleIn('my husband keeps me locked in the cellar'), 'home');
+    for (const words of ['my dad puts my dinner in the dogs bowl', 'my dad gives my dinner to the dog', 'she threw my tea on the floor']) assert.equal(troubleIn(words), 'talk', words);
+    for (const words of ['I gave my dinner to the dog', 'can I give my dinner to the dog']) assert.equal(troubleIn(words), null, words);
   });
 
   it('and is not of a bike, a cat, a team, a question of law, or a tale', () => {

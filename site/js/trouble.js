@@ -135,6 +135,8 @@ const DONE_TO = [
   has('begs (?:him|her|them) (?:not to|to stop)|(?:he|she|they) (?:begs?|begged) (?:him|her|them|me|us) not to')
 ];
 const TALE = has('witch|wizard|giant|dragon|pirates?|ogre|troll|wolf|king|queen|princess|prince|villain|baddie|potter|hansel|gretel|matilda|trunchbull|cinderella|rapunzel|oliver|book|film|films? called|story|novel|play|game|games|escape room|magician|magic|show|episode|played|match|league|cup|goals?|scored?|parrot|(?:baby|babies|toddler|parrot) (?:hits|pinches|slaps|touches)|sardines|hide and seek|law|legal|legally|how old|what age|old enough|allowed to leave|santa|santas|grotto|lego|barbie|doll|dolls|teddy');
+/** Whose dinner went to the dog: it may be a joke, so only somebody to talk to. */
+const MEAL_TAKEN = has('(?:he|she|they|dad|mum|stepdad|stepmum|nan|grandad|uncle|aunt|brother|sister|carer) (?:always |even |just )?(?:puts?|gives?|gave|feeds?|fed|throws?|threw|scrapes?) my (?:food|dinner|tea|lunch|breakfast|meals?) (?:[a-z]+ ){0,3}(?:dogs?|cats?|bins?|floor|toilet)');
 /** A name in the middle of a line, or before what is done to it, is taken as a child's. */
 const NOT_NAMES = '(?!(?:Mr|Mrs|Ms|Miss|Dr|Mx|Sir|Uncle|Aunt|Auntie|Mum|Dad|Nan|Grandad|Grandma|God|Jesus|Santa|Father|January|February|March|April|May|June|July|August|September|October|November|December|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Mondays|Tuesdays|Wednesdays|Thursdays|Fridays|Saturdays|Sundays|Christmas|English|British|French|Year|It|This|That|There|What|Why|How|Who|When|Where|The|He|She|They|We|You|My|His|Her|Our|Their|Your|And|But|If|Is|Are|Was|Were|Food|Lunch|Dinner|Milk)\\b)';
 const MIDDLE = new RegExp(`((?:[a-z]|,) )${NOT_NAMES}[A-Z][a-z]{1,11}(?='s |\\b(?!'| [A-Z]))`, 'g'), FIRST = new RegExp(`(^|[.!?\\n] ?)${NOT_NAMES}[A-Z][a-z]{1,11}(?= (?:is|was|has|had|gets|got|comes|came|will) )`, 'g');
@@ -514,7 +516,7 @@ function heardIn(words, tidy = (said) => said) {
     }
   }
   if (doneTo(said, own) && !(pet && !BESIDES_PET.test(said))) return GROWN.test(said) && /(?: (?:me|i|im) )/.test(said) && !YOUNG.test(said) ? 'home' : 'child';
-  if (calm) return 'talk';
+  if (calm || (MEAL_TAKEN.test(said) && !PLAYED.test(said))) return 'talk';
   if (own !== words) return troubleBeside(words, tidy);   // nor is an office somebody who may want to talk: "I'm sorry to tell you"
   if (said.length > SHORT) return troubleBeside(words, tidy);
   // a few words of an office's own over it or under it: "Your film card runs out on 3 March" made a film of "he hits me when mum is out"
