@@ -2769,9 +2769,9 @@ Stripe's page for a new one; Stripe sends them back as it is in (`after_completi
 successfully", with the month still unpaid), and coming back tries it. A card refused for a dearer plan has *Change card* there too. Closing an account ends what it pays first, and if Stripe cannot be reached the
 account stays open.
 
-**An ending of their own**, for a plan with `own` (`service/ending.mjs`; `test/ending.test.js`). *Your ending* on the account's
-page (`site/js/ownend.js`) takes a name, a web address and a logo, all or any, and draws the end of the video as they are
-typed, with the very code that draws the video's (`site/js/ending.js`). Their videos then end with it in place of "Made with
+**An ending of their own**, for a plan with `own` (`service/ending.mjs`; `test/ending.test.js`). *Your name and logo* on the account's
+page (`site/js/ownend.js`) takes a name, a web address and a logo, all or any, and shows the last picture of the video, with a sample in it until
+something is typed, drawn with the very code that draws the video's (`site/js/ending.js`). Their videos then end with it in place of "Made with
 Pixel Reel", and it is over the last picture on the reel's page and where the reel is on another website. Nothing given, a
 video just ends. The address is words, never a link, as nobody has looked at where it goes. The logo is made a PNG of 640 by
 320 at most in the browser, and drawn afresh by the service, so nothing hidden in the file is kept.
