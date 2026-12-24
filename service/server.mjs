@@ -1255,14 +1255,15 @@ async function sendWatchCard(req, res, name, { reels, cards, fresh, log }, { giv
 /** How long where a lasting page's voice is kept is remembered, in ms: a line put right, or read in another voice, is a new one. And one with a line still to be read, which somebody may be waiting for. */
 const VOICE_KNOWN_MS = { whole: 10 * 60_000, part: 500 };
 
-/** The question of lasting page `name` and its lines, as Saved.voiceOf and readRest are given them. */
+/** The question of lasting page `name` and its lines, as Saved.voiceOf, voiceSoFar and readRest are given them. */
 const linesOf = (name) => { const { question, scenes } = lastingOf(name); return [question, scenes.map(({ say }) => say)]; };
 
-/** The voice of lasting page `name` (Saved.voiceOf), or null: asked of the store once in a while. */
+/** The voice of lasting page `name` (Saved.voiceOf), or where nobody has read all of it what there is so far (voiceSoFar), or null: asked of the store once in a while. */
 async function lastingVoice(name, { saved, voices, log }) {
   const known = voices.get(name);
   if (known && Date.now() - known.at < VOICE_KNOWN_MS[known.voice.whole ? 'whole' : 'part']) return known.voice;
-  const voice = await saved.voiceOf(...linesOf(name)).catch((err) => { log(`${name}: its voice could not be looked for: ${err.message}`); return null; });
+  const look = async () => { const read = await saved.voiceOf(...linesOf(name)); return read ? { ...read, whole: true } : saved.voiceSoFar(...linesOf(name)); };
+  const voice = await look().catch((err) => { log(`${name}: its voice could not be looked for: ${err.message}`); return null; });
   if (voice) voices.set(name, { at: Date.now(), voice });
   return voice;
 }

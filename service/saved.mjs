@@ -853,6 +853,23 @@ export class Saved {
     return entries.find((entry) => entry && isFor(entry, place, question) && !this.faultOf(entry)) ?? null;
   }
 
+  /**
+   * Where the voice of thing to try `question` is, for its lasting page (lasting.mjs), which has the pictures and the words itself: { at, clips }, the
+   * folder in the store and its recordings, as each is in a manifest. The first of `narrators` who has read every one of `lines` just as it is now,
+   * else whoever it was kept in; null where none has, as with a line put right that nobody has asked to hear yet (hand()). It only reads: nothing is
+   * recorded, handed out or counted.
+   */
+  async voiceOf(question, lines, narrators = [this.reels.usual]) {
+    const entry = await this.offering(question, UK);
+    if (!entry) return null;
+    const copy = `${SAVED}/${entry.key}/${entry.at}`, raw = await this.json(`${copy}/reel.json`), mark = raw ? this.reels.mended.mark(raw) : '';
+    for (const at of [...new Set([...narrators.filter(Boolean), '']).values()].map((who) => (who ? `${copy}${mark}.${who}` : copy))) {
+      const clips = (await this.json(`${at}/audio/manifest.json`))?.clips ?? [], mine = lines.map((line) => clips.find(({ text }) => text === line));
+      if (mine.length && mine.every(Boolean)) return { at, clips: mine };
+    }
+    return null;
+  }
+
   /** Every reading kept of `entry`'s reel, the one it was made with too, whether or not its lines have been put right since: [{ who, at, clips }], `who` read it, the folder in the store, and its recordings, as in a manifest. */
   async readings(entry) {
     const copied = `${SAVED}/${entry.key}/${entry.at}`, keys = await this.store.list(`${SAVED}/${entry.key}`), lists = '/audio/manifest.json';
@@ -862,13 +879,12 @@ export class Saved {
   }
 
   /**
-   * The voice of thing to try `question`, for its lasting page (lasting.mjs), which has the pictures and the words itself: { who, at, clips, whole, id }: who
-   * reads it, the folder in the store, the recordings there are of `lines`, and whether that is all of them. The usual narrator's where they have read
-   * every line just as it is now, else whoever it was kept in, else Peter's; where nobody has, as with a line put right, whoever has the least left to
-   * read. A reading of the rest that is under way here (readRest()) is in it as it comes, `id` being its reel. Null where nothing is kept. It only
-   * reads: nothing is recorded, handed out or counted.
+   * What there is of the voice of thing to try `question`, for its lasting page, where voiceOf() finds none: { who, at, clips, whole, id }.
+   * Of the usual narrator, whoever it was kept in and Peter, `who` has the least left to read; `clips` are the recordings there are of `lines`, and `whole` says
+   * whether that is every one. A reading of the rest that is under way here (readRest()) is in it as it comes, `id` being its reel. Null where nothing is kept.
+   * It only reads, as voiceOf() does, but looks at every reading kept, so it is asked only once voiceOf() has found nobody.
    */
-  async voiceOf(question, lines) {
+  async voiceSoFar(question, lines) {
     const entry = await this.offering(question, UK), readings = entry ? await this.readings(entry) : [];
     const kept = readings.find(({ at }) => at === `${SAVED}/${entry.key}/${entry.at}`), [best] = kept ? rested(readings, lines, [this.reels.usual, kept.who, 'peter']) : [];
     if (!best) return null;
@@ -881,19 +897,19 @@ export class Saved {
     return { who: best.who, at: best.at, clips: clips.filter(Boolean), whole: clips.every(Boolean), id };
   }
 
-  /** The recording `file` of `voice` (voiceOf()), or null. */
+  /** The recording `file` of `voice` (voiceOf() or voiceSoFar()), or null. */
   async soundOf(voice, file) {
     return (voice.id && (await this.reels.file(voice.id, `audio/${file}`))) || this.store.get(`${voice.at}/audio/${file}`);
   }
 
   /**
-   * Has the lines of lasting page `question` that nobody has read read, by whoever has the least left to read (voiceOf()), as somebody has pressed Play
+   * Has the lines of lasting page `question` that nobody has read read, by whoever has the least left to read (voiceSoFar()), as somebody has pressed Play
    * there: once, and kept for the next. Only those lines: on 24 Dec 2026 a line or two had been put right in 39 of the 64, and reading each of those reels
    * afresh would have been 32,000 letters, where 10,000 were new. Nobody is handed a reel, as the page plays it as it comes. `free` is hand()'s. True
    * where all of it is read, or is being read; false where it cannot be now, as when too many wait, or the day's readings are all made.
    */
   async readRest(question, lines, { free = false } = {}) {
-    const voice = await this.voiceOf(question, lines);
+    const voice = await this.voiceSoFar(question, lines);
     if (!voice || voice.whole || voice.id) return Boolean(voice);
     const entry = await this.offering(question, UK), copy = await this.sound(entry);
     if (!copy) return false;
