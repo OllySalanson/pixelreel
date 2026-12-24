@@ -3790,6 +3790,7 @@ site's own questions**, word for word (`isPlayful` in `service/next.mjs`), and w
    whoever is sent it (`reelsMoment`): a gas bill's or a council tax reminder's is a `worry` too. Of one made from something given the plain rules are heard
    too, in its own words but not in who it says to ring (`filmTrouble`). A reel from before this, or that Claude could not be asked about, is asked about as it is watched (`judgeLate`), and its page hears in time for its end; while Claude
    is away it is asked again as the page looks in (`HEARS_MS` in `site/js/watch.js`), after 5 seconds and then twice as long each time, until it has answered.
+   Of each, what was typed and what the reel says, one question is under way for a reel at a time (`askOnce`): whoever opens its page meanwhile is given that one, and none of their own.
 
 **Where nobody is sure.** Over words that may mean whoever typed them, or somebody at home (`personal`), one calm line leads to who to ring:
 "Is this happening to you, or somebody you know?" It stands over the reel where Claude has not said within two and a half seconds
