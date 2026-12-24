@@ -19,8 +19,6 @@ export function draw(scene, t, px) {
   const rnd = (i) => { const h = Math.sin(i * 127.1 + 3) * 43758.5; return h - Math.floor(h); };
   const mix = (a, b, f) => { f = Math.round(Math.max(0, Math.min(1, f)) * 6) / 6; return '#' + [1, 3, 5].map((i) => R(parseInt(a.substr(i, 2), 16) * (1 - f) + parseInt(b.substr(i, 2), 16) * f).toString(16).padStart(2, '0')).join(''); };
   function wall() { px.rect(0, 0, 107, 61, WALL); for (let x = 8; x < 107; x += 15) px.rect(x, 0, 1, 61, WALL1); }
-  /** What makes a chilli hot is a little purple key all the way through. */
-  function key(x, y) { x = R(x); y = R(y); px.outlined(() => { px.rect(x, y, 3, 3, KEY); px.rect(x + 3, y + 1, 4, 1, KEY); px.rect(x + 6, y + 2, 1, 1, KEY); px.rect(x + 4, y + 2, 1, 1, KEY); }); px.set(x + 1, y + 1, KEY1); }
   /** A whole chilli, its stalk at x, y and its point to the right and down. */
   /** The same key, near enough to see that it is one: a ring, a stem and two teeth. */
   function bigkey(x, y) { x = R(x); y = R(y); px.outlined(() => { px.ellipse(x + 2, y + 2, 2.6, 2.6, KEY); px.rect(x + 4, y + 1, 9, 2, KEY); px.rect(x + 8, y + 3, 2, 2, KEY); px.rect(x + 11, y + 3, 2, 2, KEY); }); px.rect(x + 1, y + 1, 2, 2, '#ffffff'); }
