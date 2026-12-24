@@ -207,7 +207,7 @@ function reelInput(languages = [], narrators = [], pictures = 'stage', usual = '
     const all = [...new Set([usual, 'peter', ...narrators])], accents = byAccent(all);
     reel.properties.narrator = {
       enum: all,
-      description: `Who reads the reel aloud. Leave it out for ${languageName(usual)}; set it only when the person asks for another voice.${accents.length > 1 ? ` By accent: ${accents.map(([accent, names]) => `${accent}: ${names.join(', ')}`).join('; ')}.` : ''}${pictures === 'cards' ? '' : ' With "improves", left out, it is read by whoever read that reel.'}`
+      description: `Who reads the reel aloud. Leave it out for ${languageName(usual)}; set it only when the person asks for another voice.${pictures === 'cards' ? '' : ' With "improves", left out, it is read by whoever read that reel.'}${accents.length > 1 ? ` By accent: ${accents.map(([accent, names]) => `${accent}: ${names.join(', ')}`).join('; ')}.` : ''}`
     };
   }
   if (pictures !== 'cards') Object.assign(reel.properties, { topic: TOPIC_INPUT });

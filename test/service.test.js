@@ -2449,7 +2449,7 @@ describe('the service over HTTP', async () => {
       return messages[0].content.text;
     };
     assert.equal(await text('reel_about', { about: '  how a mortgage\n works ' }), 'Make me a pixel reel about this: how a mortgage works');
-    assert.equal((await text('reel_about', { about: 'x'.repeat(5000) })).length, 'Make me a pixel reel about this: '.length + 600, 'what is typed is kept to a sensible length');
+    assert.equal((await text('reel_about', { about: 'x'.repeat(5000) })).length, 'Make me a pixel reel about this: '.length + 5000, 'whole, however long: it goes to their own Claude, and costs nothing here');
     await assert.rejects(client.getPrompt({ name: 'reel_about', arguments: {} }), /needs about/);
     const letter = await text('reel_of_a_letter');
     assert.match(letter, /what I have to do, if anything; by when; what happens if I do not/);
