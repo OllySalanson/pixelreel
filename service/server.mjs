@@ -29,7 +29,7 @@ import { DAFT_FIRST, daftReel } from './daft.mjs';
 import { GROUP_NAME, readShelf, shelfFile } from './shelf.mjs';
 import { sendBytes, sendSqueezed, sendStatic, squeezed, squeezedNow, tagOf } from './static.mjs';
 import { backchatFor } from './backchat.mjs';
-import { nextQuestions } from './next.mjs';
+import { isOurs, nextQuestions } from './next.mjs';
 import { untilTold } from './notes-told.mjs';
 import { againTitle, called, cannotDo, CHAIN_MAX, languageOf, MAX_JSON_BODY, narratorOf, oneQuestion, OWN_NAMES, PDF_MAX, sourceOf, TryError, whereOf } from './try.mjs';
 import { cannotOf } from './ending.mjs';
@@ -171,7 +171,7 @@ async function handleReel(req, res, id, rest, context) {
     // its own picture, so a link sent in a message shows what it is, but holds none of its words.
     const help = helpSent(status, reels.draftOf(id));   // its maker's page asks with their key (play.json), and has said it by then from what /try answered
     const page = sitePage('reel', baseUrl, {
-      values: { reelid: id, reelstate: escapeHtml(status.state ?? ''), reeltitle: escapeHtml(status.title), reelwho: status.narrator ? languageName(status.narrator) : '', reellang: LANG_CODES[status.language] && status.language !== 'english' ? ` lang="${LANG_CODES[status.language]}"` : '', here: context.writer ? 'on' : 'off', mic: context.hearing ? 'on' : 'off', reelchecked: checkedHtml(status.checked), reelhelp: helpHtml(help), reelofficial: officialHtml(help) }, title: `${status.title} - Pixel Reel`, path: `/r/${id}`, counting: context.counting, door: context.door?.page ?? null,
+      values: { reelid: id, reelstate: escapeHtml(status.state ?? ''), reelplayful: await isPlayful(context, id, status) ? ' data-playful' : '', reeltitle: escapeHtml(status.title), reelwho: status.narrator ? languageName(status.narrator) : '', reellang: LANG_CODES[status.language] && status.language !== 'english' ? ` lang="${LANG_CODES[status.language]}"` : '', here: context.writer ? 'on' : 'off', mic: context.hearing ? 'on' : 'off', reelchecked: checkedHtml(status.checked), reelhelp: helpHtml(help), reelofficial: officialHtml(help) }, title: `${status.title} - Pixel Reel`, path: `/r/${id}`, counting: context.counting, door: context.door?.page ?? null,
       // a visitor made it here, so somebody with no key to it was sent it (came.js). Whoever made one in Claude has none either, and the owner's own are not counted
       theirs: ['website', 'browser button'].includes(status.made?.way) && !status.made.ours,
       end: status.end ?? null,
@@ -255,7 +255,7 @@ async function handleReel(req, res, id, rest, context) {
   if (rest === 'cast.json') {
     // what everybody in it says for themselves at its end, pressed (backchat.mjs), asked for by its maker's page as it is played. Nothing where
     // a joke has no place, nor on one that says who to ring
-    const about = helpSent(status, reels.draftOf(id)) ? null : await aboutReel(context, id, status);
+    const about = helpSent(status, reels.draftOf(id)) || !await isPlayful(context, id, status) ? null : await aboutReel(context, id, status);
     const [ready, manifest] = about ? await Promise.all([context.saved?.offered(whereOf(req.headers).place), reels.manifest(id)]) : [];
     sendJson(res, 200, { says: about ? backchatFor(about.reel, { id, about, ready: ready ?? [], seconds: secondsOf(about.reel, manifest) }) : {} }, UNLISTED);
     return;
@@ -295,6 +295,17 @@ const sendJson = (res, status, value, extra = {}) => res.writeHead(status, { ...
 async function nextFor({ reels, saved }, id, status, place) {
   const [about, ready] = await Promise.all([saved ? aboutReel({ reels }, id, status) : null, saved?.offered(place)]);
   return about ? nextQuestions({ ...about, id }, ready ?? []) : [];
+}
+
+/**
+ * Whether reel `id` may be played with: it was asked for with one of the site's own questions, word for word, and not a line of it has been
+ * changed since. Only then does its page ask "Which one is you?", bring everybody back on for a bow, or have them answer back (watch.js). What
+ * somebody types, pastes or photographs may be the worst thing that ever happened to them, and no list of sad words knows them all: a frightened
+ * child's own words had thirty-six cartoon faces under them, and a bow at the end (24 Dec 2026). So a reel is quiet, unless it is known to be light.
+ * Its page says so to anybody with the link, and tells them nothing else of what was typed.
+ */
+async function isPlayful({ reels }, id, status) {
+  return status.from?.what === 'question' && !status.changed && isOurs((await reels.notesOf(id)).join('\n'));
 }
 
 /** What a reel in English is about, once it is written (it can be watched before its last line is recorded), for whoever chooses what goes at its end (next.mjs, backchat.mjs), with the reel itself; null for any other. */

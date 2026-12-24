@@ -445,10 +445,12 @@ describe('the things to try, kept ready', () => {
     // the day's reels are all made: a tap still plays, at once and for nothing
     assert.equal((await tryWith(local, { notes: ['how do canals work'] })).status, 429);
     const before = asked.length;
+    let ours = null;
     for (const question of offered) {
       const res = await tryWith(local, { notes: [question] });
       assert.equal(res.status, 200, question);
       const tapped = await res.json();
+      ours = tapped.id;
       assert.equal((await reels.status(tapped.id)).state, 'ready');
       for (const { questions } of await next(tapped.id)) assert.ok(!questions.includes(question), 'and its own end does not offer it again');
       // nor does anybody in it, who each have something to say (backchat.mjs)
@@ -459,15 +461,48 @@ describe('the things to try, kept ready', () => {
     // none in a language they are not in; and nothing for a reel that is not there
     const spoken = reels.status;
     // everybody in it has the same to say while its last lines are being recorded, as they mostly are when whoever made it watches first (they had nothing then: 24 Dec 2026)
-    const cast = async () => (await (await fetch(`${local}/r/${sent.id}/cast.json`)).json()).says, ready = await cast();
+    const cast = async () => (await (await fetch(`${local}/r/${ours}/cast.json`)).json()).says, ready = await cast();
     assert.ok(ready.reelie?.asks, JSON.stringify(ready));
     reels.status = async (id) => ({ ...await spoken.call(reels, id), state: 'recording' });
     assert.deepEqual(await cast(), ready);
     reels.status = async (id) => ({ ...await spoken.call(reels, id), language: 'french' });
     assert.deepEqual(await next(sent.id), []);
-    assert.deepEqual(await (await fetch(`${local}/r/${sent.id}/cast.json`)).json(), { says: {} });
+    assert.deepEqual(await cast(), {});
     reels.status = spoken;
     assert.equal((await fetch(`${local}/r/AAAAAAAAAAAAAAAAAAAAAA/next.json`)).status, 404);
+  });
+
+  it('are the only reels played with: any other has no faces, no bow and nobody answering back, to whoever made it or was sent it', async () => {
+    const { reels, server, maker } = service('playful', { general: () => false }), local = await listening(server);
+    await maker().build({ only: [TRY_ONE[0], TRY_ONE[1]] });
+    server.saved.offers.clear();
+    // the page says so, from the moment it is asked for, as it asks "Which one is you?" before anything else has come (watch.js)
+    const playful = async ({ id }) => / id="watch" [^>]*data-playful/.test(await (await fetch(`${local}/r/${id}`)).text());
+    const says = async ({ id }) => Object.keys((await (await fetch(`${local}/r/${id}/cast.json`, { headers: { 'x-reel-place': 'GB' } })).json()).says).length;
+    const press = async (...notes) => (await tryWith(local, { notes })).json();
+    const ours = await press(TRY_ONE[0]);
+    assert.ok(await playful(ours), 'one of the site\'s own questions, pressed');
+    assert.ok(await says(ours) > 0);
+    // whatever anybody types, with no list of words to be caught by; the site's own question with words of theirs beside it too
+    const typed = ['how do trams work', 'somebody keeps coming into my room', 'nobody would miss me', `${TRY_ONE[1]} My dad says it is his fault.`];
+    for (const words of typed) {
+      const theirs = await press(words);
+      assert.ok(!await playful(theirs), `${words}, as it is written`);
+      await server.written();
+      await reels.idle();
+      assert.equal((await reels.status(theirs.id)).state, 'ready');
+      assert.ok(!await playful(theirs), words);
+      assert.equal(await says(theirs), 0, words);
+    }
+    // nor a paper or a photograph, whatever was typed beside it, nor one of ours once somebody has changed a line of it
+    const spoken = reels.status;
+    for (const more of [{ from: { what: 'picture' } }, { from: { what: 'writing' } }, { from: { what: 'page', sites: ['which.co.uk'] } }, { from: undefined }, { changed: 1 }]) {
+      reels.status = async (id) => ({ ...await spoken.call(reels, id), ...more });
+      assert.ok(!await playful(ours), JSON.stringify(more));
+      assert.equal(await says(ours), 0, JSON.stringify(more));
+    }
+    reels.status = spoken;
+    assert.ok(await playful(ours));
   });
 
   it('never count towards the visitor\'s hour, which is for reels Claude writes, and still play once it is used up', async () => {

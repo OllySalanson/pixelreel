@@ -158,7 +158,7 @@ function turned(list, turn) {
 }
 
 /** Whether `asked` is one of the site's own questions, word for word. */
-const isOurs = (asked) => LISTED.has(wordsOf(asked).join(' '));
+export const isOurs = (asked) => LISTED.has(wordsOf(asked).join(' '));
 
 /**
  * Whether a light question, or a joke (backchat.mjs), is in place at the end of a reel: not after a careful paper's, nor one about loss,
