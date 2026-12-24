@@ -7,10 +7,11 @@ const draw = ([way, plan]) => {
   if (way === 'today') return;
   const $ = (id) => document.getElementById(id), facts = $('till-facts'), [now, then] = $('till-days').children, date = then.children[0].textContent.replace(' ', '\u00a0'), n = plan === 'big' ? 20 : 10, says = (words) => Object.assign(document.createElement('p'), { textContent: words });
   if (way === 'line') { facts.append(says('Reels you do not use do not carry over.')); return; }   // the last thing over Pay
+  if (way === 'make') { facts.children[0].after(says(`Make your ${n} by ${date}: they do not carry over.`)); return; }
   if (way === 'dated') { facts.children[0].after(says(`Reels not used by ${date} do not carry over.`)); return; }
   now.children[2].textContent = `${n} new reels, to use by ${date}`; then.children[2].textContent = `${n} new ones. Old ones do not carry over.`;
 };
-const jobs = Object.keys(SIZES).flatMap((size) => ['today', 'line', 'dated', 'leaf'].flatMap((way) => [[size, way, 'small'], ...(size === '390' ? [[size, way, 'big']] : [])]));
+const jobs = Object.keys(SIZES).flatMap((size) => ['today', 'line', 'dated', 'make', 'leaf'].flatMap((way) => [[size, way, 'small'], ...(size === '390' ? [[size, way, 'big']] : [])]));
 let people = 0; await Promise.all(Array.from({ length: 5 }, async () => { for (let job; (job = jobs.shift());) {
   const [size, way, plan] = job, [width, height, scale, big] = SIZES[size], context = await browser.newContext({ bypassCSP: true, viewport: { width, height }, deviceScaleFactor: scale, ...(scale > 1 ? { isMobile: true, hasTouch: true } : {}), locale: 'en-GB', timezoneId: 'Europe/London' });
   await context.route(/google-analytics|googletagmanager/, (route) => route.abort()); await context.addInitScript((size) => { localStorage.setItem('pixelreel-count', 'off'); if (size) localStorage.setItem('pixelreel-comfort', JSON.stringify({ size })); }, big);
