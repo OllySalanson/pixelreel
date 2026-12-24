@@ -2084,7 +2084,7 @@ plays its reel at once, from the ones kept ready, so it costs nothing (`site/js/
   be true of every one of them. A question new to `TRY_MORE` needs a line there (`test/backchat.test.js`).
 - Only a reel known to be an ordinary question is played with (24 Dec 2026): "Which one is you?" while it is made, the bow at its end, what the
   cast say, and two more questions to tap. It is one of the site's own questions, word for word, or Claude has clearly said so (`isPlayful` in
-  `service/server.mjs`; "Somebody's own trouble", below). Without that the page shows none of them, nor on one with a line changed.
+  `service/next.mjs`; "Somebody's own trouble", below). Without that the page shows none of them, nor on one with a line changed.
 - **A thing with no question of its own**, or none ready where the visitor is, grumbles about the show instead (`GRUMBLES`),
   from the reel itself: how long it was on, and who was on more. Its mark is "!", not "?". Reelie always has a question, and another when pressed again.
 - **Never a person, and never after a reel about loss, illness, money trouble or the law** (`lightFor` in `service/next.mjs`),

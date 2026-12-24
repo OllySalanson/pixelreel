@@ -121,10 +121,12 @@ export function troubleWords(kind, place = ANYWHERE, now = Date.now()) {
 const digits = (number) => number.replace(/[^\d+]/g, '');
 
 /** Draws troubleWords into `holder`, or takes it away where `kind` is null. `about` is the holder's own mark of what it says (data-kind), never a word of what was typed. */
-export function sayTrouble(holder, kind, place = ANYWHERE, now = Date.now()) {
+export function sayTrouble(holder, kind, place = ANYWHERE, now = Date.now(), { brief = false } = {}) {
   if (!holder || (holder.dataset.kind ?? '') === (kind ? `own-${kind}` : '')) return;
   if (!kind) { delete holder.dataset.kind; holder.hidden = true; holder.replaceChildren(); return; }
-  const doc = holder.ownerDocument, { first, lines, then } = troubleWords(kind, place, now);
+  // `brief`: the one number to ring and a kind word, for the end of a reel that has the rest over it
+  const doc = holder.ownerDocument, all = troubleWords(kind, place, now), plain = (words) => (words?.every((part) => typeof part === 'string') ? words : null);
+  const { first, lines, then } = brief ? { first: null, lines: all.lines.slice(0, 1), then: plain(all.then) ?? plain(all.first) } : all;
   const make = (tag, className, ...inside) => { const el = Object.assign(doc.createElement(tag), className ? { className } : {}); el.append(...inside); return el; };
   const link = (href, words) => Object.assign(doc.createElement('a'), { href, textContent: words });
   const said = (parts, className) => make('p', className, ...parts.map((part) => (typeof part === 'string' ? part : link(`tel:${digits(part.ring)}`, part.says))));

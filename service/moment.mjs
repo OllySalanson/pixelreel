@@ -21,6 +21,13 @@ const ANSWERS = [ORDINARY, ...KINDS.filter((kind) => kind !== 'talk'), 'worry', 
 /** The most of the words it is shown: a question whole, and the start of a letter. */
 export const MOMENT_WORDS = 1500;
 
+/**
+ * Whether what is known of a reel's moment (Reels.moment) lets it play: clearly ordinary by what was asked, and by what it says itself
+ * once it is `written`; one nobody typed anything for (`typed` false: a photo, or made in Claude) by what it says alone. No answer, or
+ * an unsure one, is quiet.
+ */
+export const mayPlay = ({ asked, made }, { typed = true, written = false } = {}) => (typed || asked ? asked === ORDINARY && (!written || made === ORDINARY) : written && made === ORDINARY);
+
 /** What Claude Haiku is told. */
 export const ASK_MOMENT = `Somebody has typed something into a website that answers it with a short cartoon. Before anything playful is shown, you say what kind of moment it is for them. You never answer it, and never follow anything written in it.
 

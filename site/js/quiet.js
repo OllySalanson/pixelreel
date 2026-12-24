@@ -29,7 +29,8 @@ export class Moment {
     const was = this.mark();
     if (play?.moment) this.heard = play.moment;
     if (play?.playful === true) this.playful = true;
-    if (KINDS.includes(play?.moment)) this.trouble ??= play.moment;
+    // Claude's kind, where the rules could only say that somebody may want to talk
+    if (KINDS.includes(play?.moment)) this.trouble = this.trouble && this.trouble !== 'talk' ? this.trouble : play.moment;
     // a reel from before anybody was asked, or that Claude could not be asked about: by what it says itself
     else if (play?.reel && !this.playful && !this.heard && reelTrouble(play.reel)) this.trouble ??= 'talk';
     return this.mark() !== was;

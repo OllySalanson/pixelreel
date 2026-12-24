@@ -1669,13 +1669,17 @@ html[data-made] .watch:has(.watch-what) { padding-top: 1.25rem; }
 .urgent[data-kind="own-maybe"] { padding: 0.375rem 1rem; box-shadow: none; }
 .urgent-maybe { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.75rem; font-size: 1.0625rem; line-height: 1.35; }
 .urgent-maybe > button { min-height: 2.75rem; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
-.watch-foot > .urgent { width: fit-content; max-width: 100%; margin: 0 auto 1rem; }
+.watch-foot > .urgent { width: fit-content; max-width: 100%; margin-bottom: 1rem; }
+.watch-foot > .urgent[data-kind="own-maybe"] { padding: 0; margin-bottom: 0; background: none; color: inherit; }   /* a line among the others there */
 /* A reel about somebody's own trouble (quieten in watch.js) ends on who to ring, still, with nothing beside it but Play again; nothing round it
    is gold, or asks for another, and what stands beside the wait says only that it is coming */
 .watch-in[data-care] .reel-end > :not(.urgent, [data-again]), .watch-in[data-care] > .watch-foot [data-website], .watch-in[data-care] .mynotes-wait :is(.mynotes-wait-asked, .which, li:not(:first-child)) { display: none; }
 .watch-in[data-care] .mynotes-wait > ul[hidden] { display: grid; }
 .watch-in[data-care] .reel .reel-end [data-again] { display: inline-flex; }
-.watch-in[data-care] .reel-end > .urgent { width: min(100%, 30rem); }
+.watch-in[data-care] .reel-end > .urgent { padding: 0.625rem 1rem 0.75rem; }
+.reel .reel-end > .urgent > p { margin: 0; font: 500 1rem/1.4 var(--font); color: inherit; }
+.watch-in[data-care] .reel-end .helplines { margin: 0; text-align: center; }
+.watch-in[data-care] .reel-end .helplines a { font-size: 1.875rem; line-height: 1.2; }
 .watch-in[data-care] > .watch-foot [data-send-it] { --bg: #fffcf2; --lip: #c9c4a3; }
 .watch-in > .urgent { margin: calc(var(--u) * 2) calc(var(--u) * 4) 1rem calc(var(--u) * 2); }
 

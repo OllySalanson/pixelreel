@@ -692,7 +692,7 @@ export class ReelPlayer {
    */
   takeReel(raw, clips, more, guesses) {
     if (!this.player) return;
-    this.now = scenesOf(raw, this.show.reel.scenes.length, readReel) ?? this.now;
+    this.now = scenesOf(raw, this.show.reel.scenes.length, (each) => readReel(each, this.show.plays)) ?? this.now;
     this.catchUp({ held: [saidNow(this.player, this.narrator), this.fade?.from], shown: this.player.index });
     this.takeClips(clips, more, guesses);
   }

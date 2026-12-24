@@ -21,7 +21,7 @@ import { unpacedPicture } from './pacing.mjs';
 import { WRITING_TITLE } from '../site/js/mine.js';   // what a reel is called while Claude writes it: the same on the page of your reels
 import { readBody, readBytes } from './body.mjs';
 import { createMcpServer } from './mcp.mjs';
-import { BusyError, isId, languageName, LOGO, mayPlay, RESTARTED_SAYS, VIDEO_SIZE, whyNot } from './reels.mjs';
+import { BusyError, isId, languageName, LOGO, RESTARTED_SAYS, VIDEO_SIZE, whyNot } from './reels.mjs';
 import { wordsGiven } from './hints.mjs';
 import { ORDINARY } from './moment.mjs';
 import { KINDS } from '../site/js/trouble.js';
@@ -32,7 +32,7 @@ import { DAFT_FIRST, daftReel } from './daft.mjs';
 import { GROUP_NAME, readShelf, shelfFile } from './shelf.mjs';
 import { sendBytes, sendSqueezed, sendStatic, squeezed, squeezedNow, tagOf } from './static.mjs';
 import { backchatFor } from './backchat.mjs';
-import { isOurs, nextQuestions } from './next.mjs';
+import { isPlayful, nextQuestions } from './next.mjs';
 import { untilTold } from './notes-told.mjs';
 import { againTitle, called, cannotDo, CHAIN_MAX, languageOf, MAX_JSON_BODY, narratorOf, oneQuestion, OWN_NAMES, PDF_MAX, sourceOf, TryError, whereOf } from './try.mjs';
 import { cannotOf } from './ending.mjs';
@@ -174,7 +174,7 @@ async function handleReel(req, res, id, rest, context) {
     // its own picture, so a link sent in a message shows what it is, but holds none of its words.
     const help = helpSent(status, reels.draftOf(id));   // its maker's page asks with their key (play.json), and has said it by then from what /try answered
     const page = sitePage('reel', baseUrl, {
-      values: { reelid: id, reelstate: escapeHtml(status.state ?? ''), reelplayful: await isPlayful(context, id, status) ? ' data-playful' : '', reeltitle: escapeHtml(status.title), reelwho: status.narrator ? languageName(status.narrator) : '', reellang: LANG_CODES[status.language] && status.language !== 'english' ? ` lang="${LANG_CODES[status.language]}"` : '', here: context.writer ? 'on' : 'off', mic: context.hearing ? 'on' : 'off', reelchecked: checkedHtml(status.checked), reelhelp: helpHtml(help), reelofficial: officialHtml(help) }, title: `${status.title} - Pixel Reel`, path: `/r/${id}`, counting: context.counting, door: context.door?.page ?? null,
+      values: { reelid: id, reelstate: escapeHtml(status.state ?? ''), reelplayful: await isPlayful(reels, id, status) ? ' data-playful' : '', reeltitle: escapeHtml(status.title), reelwho: status.narrator ? languageName(status.narrator) : '', reellang: LANG_CODES[status.language] && status.language !== 'english' ? ` lang="${LANG_CODES[status.language]}"` : '', here: context.writer ? 'on' : 'off', mic: context.hearing ? 'on' : 'off', reelchecked: checkedHtml(status.checked), reelhelp: helpHtml(help), reelofficial: officialHtml(help) }, title: `${status.title} - Pixel Reel`, path: `/r/${id}`, counting: context.counting, door: context.door?.page ?? null,
       // a visitor made it here, so somebody with no key to it was sent it (came.js). Whoever made one in Claude has none either, and the owner's own are not counted
       theirs: ['website', 'browser button'].includes(status.made?.way) && !status.made.ours,
       end: status.end ?? null,
@@ -217,7 +217,7 @@ async function handleReel(req, res, id, rest, context) {
     // trouble it is, by what was typed, is said to nobody but its maker; by what the reel says itself, to anybody watching it
     if (status.state === 'ready') reels.judgeLate(status);   // one from before anybody was asked: its page asks again while it plays
     const moment = reels.moment(status);
-    if (await isPlayful(context, id, status)) play.playful = true;
+    if (await isPlayful(reels, id, status)) play.playful = true;
     if (mine && moment.asked) play.moment = moment.asked;
     else if (moment.made && moment.made !== ORDINARY) play.moment = moment.made;
     if (mine && status.cannot) play.cannot = status.cannot;   // what it was asked for that no reel can do (cannotDo in try.mjs), for whoever made it
@@ -261,13 +261,13 @@ async function handleReel(req, res, id, rest, context) {
     // its page as it is played (watch.js), so opening a link waits for none of it. Nothing where there is nothing to offer, nor on a reel not
     // known to be an ordinary one: "Your turn. Why does popcorn pop?" stood at the end of a frightened child's (24 Dec 2026)
     await reels.judged.get(id);   // one being asked about since its page opened
-    sendJson(res, 200, { next: await isPlayful(context, id, await reels.status(id) ?? status) ? await nextFor(context, id, status, whereOf(req.headers).place) : [] }, UNLISTED);
+    sendJson(res, 200, { next: await isPlayful(reels, id, await reels.status(id) ?? status) ? await nextFor(context, id, status, whereOf(req.headers).place) : [] }, UNLISTED);
     return;
   }
   if (rest === 'cast.json') {
     // what everybody in it says for themselves at its end, pressed (backchat.mjs), asked for by its maker's page as it is played. Nothing where
     // a joke has no place, nor on one that says who to ring
-    const about = helpSent(status, reels.draftOf(id)) || !await isPlayful(context, id, status) ? null : await aboutReel(context, id, status);
+    const about = helpSent(status, reels.draftOf(id)) || !await isPlayful(reels, id, status) ? null : await aboutReel(context, id, status);
     const [ready, manifest] = about ? await Promise.all([context.saved?.offered(whereOf(req.headers).place), reels.manifest(id)]) : [];
     sendJson(res, 200, { says: about ? backchatFor(about.reel, { id, about, ready: ready ?? [], seconds: secondsOf(about.reel, manifest) }) : {} }, UNLISTED);
     return;
@@ -307,18 +307,6 @@ const sendJson = (res, status, value, extra = {}) => res.writeHead(status, { ...
 async function nextFor({ reels, saved }, id, status, place) {
   const [about, ready] = await Promise.all([saved ? aboutReel({ reels }, id, status) : null, saved?.offered(place)]);
   return about ? nextQuestions({ ...about, id }, ready ?? []) : [];
-}
-
-/**
- * Whether reel `id` may be played with: it was asked for with one of the site's own questions, word for word, not as more about another reel, or
- * Claude has clearly said that it is an ordinary one (moment.mjs), and not a line of it has been changed since. Only then does its page ask "Which one is you?", bring everybody back on for a bow, or have them answer back (watch.js). What
- * somebody types, pastes or photographs may be the worst thing that ever happened to them, and no list of sad words knows them all: a frightened
- * child's own words had thirty-six cartoon faces under them, and a bow at the end (24 Dec 2026). So a reel is quiet, unless it is known to be light.
- * Its page says so to anybody with the link, and tells them nothing else of what was typed.
- */
-async function isPlayful({ reels }, id, status) {
-  if (status.changed || reels.private.has(id)) return false;
-  return saidOrdinary(reels, status) || (status.from?.what === 'question' && !status.follows && isOurs((await reels.notesOf(id)).join('\n')));
 }
 
 /** What a reel in English is about, once it is written (it can be watched before its last line is recorded), for whoever chooses what goes at its end (next.mjs, backchat.mjs), with the reel itself; null for any other. */
@@ -690,12 +678,6 @@ async function letIn(req, res, context, { source, button, press }) {
   const job = context.during('a reel being written', writeReel(context, begun.id, source, tried, matched, admitted).finally(() => context.writing.delete(job)));
   context.writing.set(job, cutOff(context, begun.id, { source, matched, joins, admitted }, tried));
 }
-
-/** Whether Claude has clearly said that reel `status` is a moment to play (mayPlay in reels.mjs). Of one nothing was typed for, a photo, a paper, a page or one made in Claude, its own words say. */
-const saidOrdinary = (reels, status) => mayPlay(reels.moment(status), {
-  typed: status.from ? !['picture', 'document', 'page'].includes(status.from.what) : status.made?.way !== 'connector',
-  written: !['writing', 'failed'].includes(status.state)
-});
 
 /**
  * Has Claude say what kind of moment it is for whoever asked for a reel of `source` (moment.mjs), begun now, as they are let in; and what

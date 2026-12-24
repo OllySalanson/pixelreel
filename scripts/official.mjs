@@ -22,8 +22,8 @@ async function look({ url, numbers, hours }) {
   }
   if (res.status === 403 || res.status === 429) return { was: 'refused', says: `answered ${res.status} to a script` };
   if (!res.ok) return { was: 'gone', says: `answered ${res.status}` };
-  // a page says a number with spaces, or none, and in a link to ring it: its digits, as they stand together, are what is looked for
-  const page = (await res.text()).replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/&nbsp;|&#160;/g, ' '), all = page.match(/\+?\d[\d ()-]*/g)?.map(digits) ?? [];
+  // a page says a number with spaces, dots or none, and in a link to ring it: its digits, as they stand together, are what is looked for
+  const page = (await res.text()).replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/&nbsp;|&#160;/g, ' '), all = page.match(/\+?\d[\d ().-]*/g)?.map(digits) ?? [];
   const lost = numbers.filter((number) => !all.some((said) => said.includes(digits(number))));
   if (lost.length) return { was: 'no number', says: `no longer shows ${lost.join(' or ')}` };
   const words = page.replace(/<[^>]*>/g, ' ').replace(/&ndash;|&#8211;/g, '\u2013').replace(/&amp;/g, '&').replace(/\s+/g, ' '), other = hours.filter((said) => !words.includes(said));

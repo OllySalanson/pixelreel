@@ -120,6 +120,12 @@ describe('who to ring about it (trouble-lines.js)', () => {
     assert.equal(holder.hidden, false);
     assert.deepEqual(all(holder, 'a').map(({ href }) => href), ['tel:999', 'tel:08001111', 'tel:08088005000']);
     assert.match(wordsOf(holder), /In danger now\? Call 999\.Childline 0800 1111 If you are under 19\. Free, day and night\./);
+    const end = page();
+    sayTrouble(end, 'child', 'GB-ENG', NOON, { brief: true });
+    assert.deepEqual(all(end, 'a').map(({ href }) => href), ['tel:08001111'], 'and one number at the end of its reel, with a kind word');
+    assert.match(wordsOf(end), /It is not your fault\./);
+    sayTrouble(end, 'low', 'GB-ENG', NOON);
+    assert.ok(all(end, 'a').length > 1);
     sayTrouble(holder, null);
     assert.ok(holder.hidden && !holder.children.length);
   });
@@ -179,6 +185,12 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
     assert.ok(!new Moment({ said: 'my chest hurts', urgent: true, playful: true }).plays, 'nor under 999');
   });
 
+  it('takes Claude\'s kind where the rules could only say that they may want to talk', () => {
+    const one = new Moment({ said: 'can i tell u a secret', rule: 'talk' });
+    one.hear({ moment: 'child' });
+    assert.ok(one.trouble === 'child' && one.cares);
+  });
+
   it('asks nobody which one they are over a sad question that is nobody\'s own, which ends as it did', () => {
     const titanic = new Moment({ said: 'How many people died on the Titanic?' });
     titanic.hear({ playful: true, moment: 'ordinary' });
@@ -198,7 +210,7 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
   it('ends on who to ring and nothing else but Play again, for whoever made it and whoever is sent it', () => {
     const watch = read('site/js/watch.js'), css = read('site/css/site.css');
     assert.match(watch, /quieten\(moment\.cares\);/);
-    assert.match(watch, /sayTrouble\(ring, moment\.trouble, currentPlace\(\)\);/);
+    assert.match(watch, /sayTrouble\(ring, moment\.trouble, currentPlace\(\), Date\.now\(\), \{ brief: true \}\);/);
     assert.match(css, /\.watch-in\[data-care\] \.reel-end > :not\(\.urgent, \[data-again\]\)[^\n]*\{ display: none; \}/);
     assert.match(watch, /if \(moment\.cares\) paintQuiet\(px\);/, 'and nobody stands in the picture while it is made');
     const [, quieten] = /function quieten\(on\) \{\n([\s\S]*?)\n {2}\}\n/.exec(watch);

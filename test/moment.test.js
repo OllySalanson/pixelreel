@@ -1,7 +1,10 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { createMoment, momentAsk, MOMENT_WORDS, ORDINARY } from '../service/moment.mjs';
-import { mayPlay } from '../service/reels.mjs';
+import { readFileSync } from 'node:fs';
+import { createMoment, mayPlay, momentAsk, MOMENT_WORDS, ORDINARY } from '../service/moment.mjs';
+import { Reels } from '../service/reels.mjs';
+import { YOU } from '../site/js/looks.js';
+import { showOf, youIn } from '../site/js/reels.js';
 import { KINDS } from '../site/js/trouble.js';
 
 /** Stands in for Claude, answering `said`, or throwing it. */
@@ -41,7 +44,19 @@ describe('what kind of moment it is, as Claude says (moment.mjs)', () => {
   });
 });
 
-describe('whether a reel may play (mayPlay in reels.mjs)', () => {
+describe('what the log says of a reel about somebody\'s own trouble', () => {
+  it('is that something happened to it, whoever says so, and never a word or a picture of it', () => {
+    const logged = [], reels = new Reels({ store: null, log: (line) => logged.push(line) }), id = 'Ab3_-'.padEnd(22, 'x'), other = 'c'.repeat(22);
+    reels.private.add(id);
+    reels.log(`${id}: no place called uncle's bedroom, so its stage is plain`);
+    reels.log(`${other}: no place called the moon, so its stage is plain`);
+    assert.deepEqual(logged, [`${id} (about somebody's own trouble: no more is said here)`, `${other}: no place called the moon, so its stage is plain`]);
+    assert.equal(reels.hushed(`swap: ${id} 1 picture put right (scene 2: uncle to man)`), `swap: ${id} (about somebody's own trouble: no more is said here)`);
+    assert.equal(reels.hushed('it keeps itself awake while it has work'), 'it keeps itself awake while it has work');
+  });
+});
+
+describe('whether a reel may play (mayPlay in moment.mjs)', () => {
   it('does only where what was typed, and what the reel says once it is written, are both clearly ordinary', () => {
     assert.ok(mayPlay({ asked: ORDINARY }, { typed: true }));
     assert.ok(!mayPlay({ asked: ORDINARY }, { typed: true, written: true }), 'not until its own words are known');
@@ -58,5 +73,30 @@ describe('whether a reel may play (mayPlay in reels.mjs)', () => {
     assert.ok(!mayPlay({}, { typed: false, written: true }));
     assert.ok(!mayPlay({}, { typed: false }));
     assert.ok(!mayPlay({ asked: 'child', made: ORDINARY }, { typed: false, written: true }), 'unless something was, beside it');
+  });
+});
+
+describe('what a reel that may not play is without, wherever it is watched', () => {
+  const raw = { format: 'pixelreel/1', title: 'Rain', scenes: [{ title: 'Rain', caption: 'It rains.', say: 'It rains.', picture: { type: 'big', text: 'RAIN' } }] };
+
+  it('is whoever is watching: their face is drawn in the pictures of an ordinary question alone', () => {
+    const was = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+    Object.defineProperty(globalThis, 'localStorage', { value: { getItem: (key) => (key === YOU ? 'jay' : null) }, configurable: true, writable: true });
+    try {
+      assert.ok(youIn(raw), 'one of the site\'s own');
+      assert.equal(youIn(raw, false), null);
+      assert.deepEqual([showOf('rain', raw, null).plays, showOf('rain', raw, null, '', false).plays], [true, false], 'and what is taken up while it plays is read the same');
+    } finally {
+      if (was) Object.defineProperty(globalThis, 'localStorage', was); else delete globalThis.localStorage;
+    }
+    for (const [file, asks] of [['watch', "showOf(id, play.reel, { clips }, '', moment.plays)"], ['embed', "showOf(id, said.reel, { clips }, '', said.playful === true)"], ['mine', "'', play.playful === true)"], ['kept', "'', play.playful === true)"],
+      ['player', 'readReel(each, this.show.plays)'], ['line', 'readReel(reel, player.show.plays)']]) assert.ok(readFileSync(new URL(`../site/js/${file}.js`, import.meta.url), 'utf8').includes(asks), `${file}.js`);
+  });
+
+  it('is Reelie, smiling at the end of its video', () => {
+    const reels = new Reels({ store: null });
+    const troubled = (status) => reels.troubled({ id: 'a', ...status });
+    assert.ok(troubled({ momentAsked: 'child' }) && troubled({ momentAsked: ORDINARY, momentMade: 'died' }));
+    assert.ok(!troubled({}) && !troubled({ momentAsked: ORDINARY, momentMade: ORDINARY }));
   });
 });

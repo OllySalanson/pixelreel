@@ -213,13 +213,6 @@ const momentKept = ({ asked, made } = {}) => ({ ...(asked ? { momentAsked: asked
 export const wordsOfReel = (raw) => [raw?.title, ...(raw?.scenes ?? []).map((scene) => scene.say)].filter(Boolean).join('. ');
 
 /**
- * Whether what is known of a reel's moment (Reels.moment) lets it play: clearly ordinary by what was asked, and by what it says itself
- * once it is `written`; one nobody typed anything for (`typed` false: a photo, or made in Claude) by what it says alone. No answer, or
- * an unsure one, is quiet.
- */
-export const mayPlay = ({ asked, made }, { typed = true, written = false } = {}) => (typed || asked ? asked === ORDINARY && (!written || made === ORDINARY) : written && made === ORDINARY);
-
-/**
  * What a reel begun beside another takes from that one's status once it is written (Reels.took): what its scenes are, who
  * reads them, and what its page says of them. Not its facts, which are that one's to check: that is where its reading comes from.
  */
@@ -408,12 +401,12 @@ export async function picksOf(names, find) {
 /**
  * What draws the reel in folder `dir` into the MP4 `out`, as npm run video does, telling `progress` how much is drawn
  * (0 to 1). Each ends with "Made with Pixel Reel" and the address, in the reel's `language`, unless `named` is false, or with its
- * maker's own `end` (ending.mjs), where it has one.
+ * maker's own `end` (ending.mjs), where it has one, and `still`, with no Reelie, on one about somebody's own trouble.
  * Drawn in a program of its own (video-worker.mjs), and one that gives way: drawn in the service itself, every frame held up
  * every page and every reel being written, and a voice had to share the processor with it evenly.
  */
 export const videoWith = ({ named = true, worker = new URL('./video-worker.mjs', import.meta.url), patience = VIDEO_PATIENCE } = {}) =>
-  (dir, out, progress = () => {}, { language = null, end = null } = {}) => new Promise((ok, fail) => {
+  (dir, out, progress = () => {}, { language = null, end = null, still = false } = {}) => new Promise((ok, fail) => {
     // what it keeps while it draws goes in the job's own folder, which goes with the job, even where it is stopped part way
     const child = fork(worker, [], { stdio: ['ignore', 'inherit', 'inherit', 'ipc'], execArgv: [], env: { ...process.env, TMPDIR: dir } });
     let quiet;
@@ -436,7 +429,7 @@ export const videoWith = ({ named = true, worker = new URL('./video-worker.mjs',
       else { wait(); progress(said.part); }
     });
     wait();
-    child.send({ dir, out, fps: 20, scale: VIDEO_SCALE, named, language, end });
+    child.send({ dir, out, fps: 20, scale: VIDEO_SCALE, named, still, language, end });
   });
 
 /**
@@ -546,10 +539,9 @@ export class Reels {
     // made, as its line in the day book has it, and `failed(why, status)` of each that failed ('voice' or 'writing'), for the site's owner (owner.mjs)
     Object.assign(this, { store, record, video, picture, now, maxQueue, languages, narrators, usual: narrators.includes(usual) ? usual : 'peter', pictures, critic, facts, lines, bank, drawer, swapper, matcher, picker, wait, videoAfterVoice, answers, momentOf, atOnce: { ...AT_ONCE, ...atOnce }, spend, ended, booked, failed, log, during });
     this.wanted = wanted ?? wantedList(store, { now, log });
-    // what is written in the log of a reel about somebody's own trouble says that something happened to it, and none of what is in it
-    this.private = new Set();
+    this.private = new Set();   // those about somebody's own trouble, of which nothing is said in any list: hushed(), noted()
     this.judged = new Map();   // and those asked about as they were watched, each with its asking: judgeLate()
-    this.log = (line) => { const [id, ...rest] = String(line).split(':'); log(rest.length && this.private.has(id) ? `${id}: (about somebody's own trouble: not said here)` : line); };
+    this.log = (line) => log(this.hushed(line));
     this.moments = new Map(); // what kind of moment each reel under way is, by what was asked and by its own words: judge()
     this.queue = [];          // the jobs waiting, in the order they are to be done: enqueue()
     this.active = new Set();  // and those under way: start()
@@ -1174,6 +1166,12 @@ export class Reels {
     return entry;
   }
 
+  /** `line` as it may go in the log: of a reel about somebody's own trouble, that something happened to it, and none of what is in it, as a line may name a picture of it or quote its words. */
+  hushed(line) {
+    const at = /(?<![\w-])[\w-]{22}(?![\w-])/.exec(String(line));
+    return at && this.private.has(at[0]) ? `${line.slice(0, at.index + 22)} (about somebody's own trouble: no more is said here)` : line;
+  }
+
   /**
    * Has Claude say what kind of moment reel `id` is for whoever asked for it (`momentOf`, moment.mjs), from `words`: what was typed for it
    * ('asked'), or what it says itself once it is written ('made'), for one made from a photo, a paper or in Claude, and for whoever is
@@ -1215,6 +1213,12 @@ export class Reels {
   /** What is known of the moment reel `status` is: { asked, made }, each what judge() was told, or undefined. */
   moment(status) {
     return { asked: status.momentAsked, made: status.momentMade, ...this.moments.get(status.id) };
+  }
+
+  /** True for reel `status` where what was asked, or the cartoon it became, was said to be somebody's own trouble. */
+  troubled(status) {
+    const { asked, made } = this.moment(status);
+    return [asked, made].some((kind) => kind && kind !== ORDINARY);
   }
 
   /** Notes reel `id` in the day book (daybook.mjs), as noted() gave it. Never throws. */
@@ -2441,7 +2445,7 @@ export class Reels {
         try {
           const out = join(dir, 'video.mp4');
           try {
-            await this.video(dir, out, onPart, { language: status.language ?? null, ...(status.end ? { end: status.end } : {}) });
+            await this.video(dir, out, onPart, { language: status.language ?? null, ...(status.end ? { end: status.end } : {}), ...(this.troubled(status) ? { still: true } : {}) });
           } finally {
             await progress;
           }

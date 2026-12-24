@@ -10,6 +10,7 @@
 // those the home page offers, as those are the ones whose pictures show the answer (TRY_MORE in site.mjs), so a tap plays at
 // once and costs nothing.
 import { stem, wordsOf } from './alike.mjs';
+import { mayPlay } from './moment.mjs';
 import { TRY_KEPT, TRY_MORE, TRY_ONE } from './site.mjs';
 
 /**
@@ -162,11 +163,29 @@ function turned(list, turn) {
 }
 
 /**
- * Whether `asked` is one of the site's own questions, word for word: every word, as a reel of one is played with (isPlayful in server.mjs) and is let
+ * Whether `asked` is one of the site's own questions, word for word: every word, as a reel of one is played with (isPlayful) and is let
  * past the words of loss. It went by the words that say what a question is about, which leave out he, she, who and is, so "he walks in and
  * forgets who she is" was "Why do you walk in and forget why?" (24 Dec 2026).
  */
 export const isOurs = (asked) => asked.length <= LISTED_MOST && LISTED.has(asWritten(asked));
+
+/** Whether Claude has clearly said that reel `status` is a moment to play (mayPlay in moment.mjs). Of one nothing was typed for, a photo, a paper, a page or one made in Claude, its own words say. */
+const saidOrdinary = (reels, status) => mayPlay(reels.moment(status), {
+  typed: status.from ? !['picture', 'document', 'page'].includes(status.from.what) : status.made?.way !== 'connector',
+  written: !['writing', 'failed'].includes(status.state)
+});
+
+/**
+ * Whether reel `id` may be played with: it was asked for with one of the site's own questions, word for word, not as more about another reel, or
+ * Claude has clearly said that it is an ordinary one (moment.mjs), and not a line of it has been changed since. Only then does its page ask "Which one is you?", bring everybody back on for a bow, or have them answer back (watch.js). What
+ * somebody types, pastes or photographs may be the worst thing that ever happened to them, and no list of sad words knows them all: a frightened
+ * child's own words had thirty-six cartoon faces under them, and a bow at the end (24 Dec 2026). So a reel is quiet, unless it is known to be light.
+ * Its page says so to anybody with the link, and tells them nothing else of what was typed.
+ */
+export async function isPlayful(reels, id, status) {
+  if (status.changed || reels.private.has(id)) return false;
+  return saidOrdinary(reels, status) || (status.from?.what === 'question' && !status.follows && isOurs((await reels.notesOf(id)).join('\n')));
+}
 
 /**
  * Whether a light question, or a joke (backchat.mjs), is in place at the end of a reel: not after a careful paper's, nor one about loss,

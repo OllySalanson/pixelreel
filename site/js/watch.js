@@ -231,7 +231,7 @@ export function startWatching() {
     document.getElementById('own')?.setAttribute('hidden', '');
     const end = holder.querySelector('.reel-end'), ring = Object.assign(document.createElement('div'), { className: 'urgent' });
     end?.querySelector('p')?.after(ring);
-    sayTrouble(ring, moment.trouble, currentPlace());
+    sayTrouble(ring, moment.trouble, currentPlace(), Date.now(), { brief: true });
   }
   sayAbove(false);
   // and under any reel whose asker may mean themselves, or somebody at home, one small line that leads to who to ring, whatever anybody
@@ -747,7 +747,7 @@ export function startWatching() {
     if (stage) tab('Ready: ');
     playable(true);
     made.done();
-    const clips = local(play.clips), show = showOf(id, play.reel, { clips });
+    const clips = local(play.clips), show = showOf(id, play.reel, { clips }, '', moment.plays);
     if (waited && !itself && show.reel.intro === INTRO) show.reel.intro = readySaid;   // a reel's own words before Play are its own
     Object.assign(show, endFor(play));
     player.open(Object.assign(show, { about: { ...play.about, narrator: play.narrator }, lang: spoken, coming, waited }));
@@ -773,7 +773,7 @@ export function startWatching() {
   // what its end shows: { end, after }, as the player takes them
   function endFor(play) {
     // and at its end, under its last picture, what it taught and what it was made from, where its page knows (endOf)
-    const end = endOf(play, maker), cast = castOf(play.cast ?? play.reel, youIn(play.reel)), taught = end?.taught ?? '';
+    const end = endOf(play, maker), cast = castOf(play.cast ?? play.reel, youIn(play.reel, moment.plays)), taught = end?.taught ?? '';
     // and in the picture, that again, large, over everybody who was in it, back on for a bow (bow.js); where a reel says nothing of
     // what it taught, as those from before it did, what its page says over its buttons is over them instead
     root.dataset.after = taught ? 'answer' : 'cast';
@@ -813,7 +813,7 @@ export function startWatching() {
       const play = await (await fetch(`/r/${id}/play.json`, { cache: 'no-store', headers: owned })).json();
       if (play.state !== 'ready' || (play.changed ?? 0) === changes || !readable(play.reel)) return;
       changes = play.changed ?? 0;
-      player.takeScenes(readReel(play.reel).scenes, local(play.clips));
+      player.takeScenes(readReel(play.reel, player.show.plays).scenes, local(play.clips));
       root.dispatchEvent(new CustomEvent('reelline', { bubbles: true, detail: {} }));
     } catch { /* no internet for now: it plays again as it was */ }
   });

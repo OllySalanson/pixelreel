@@ -13,28 +13,29 @@ import { narrationMs, timeline } from '../../src/timing.js';
 const loading = new Map();
 
 /** What draws whoever is watching in reel `raw`: them, where they have said which one they are (which.js), unless its name or its first
- * line says it is no moment to play (gentle.js; never a later line, which comes while it plays). Else null. */
-export const youIn = (raw) => (sad(`${raw?.title ?? ''} ${raw?.scenes?.[0]?.say ?? ''}`) || reelTrouble(raw) ? null : youAs(readYou(deviceStorage())));
+ * line says it is no moment to play (gentle.js; never a later line, which comes while it plays), or it is not known to be an ordinary
+ * question (`plays` false: a made reel's `playful` in play.json). Else null. */
+export const youIn = (raw, plays = true) => (!plays || sad(`${raw?.title ?? ''} ${raw?.scenes?.[0]?.say ?? ''}`) || reelTrouble(raw) ? null : youAs(readYou(deviceStorage())));
 
 /** Reel `raw` as whoever is watching has it: the person it calls You is them. Every reel the site plays is read by this. */
-export const readReel = (raw) => reelFromData(raw, { you: youIn(raw) });
+export const readReel = (raw, plays = true) => reelFromData(raw, { you: youIn(raw, plays) });
 
 /**
  * A reel ready to play: { name, reel, clipFor, durations, line, opens }. `source` is the
  * reel's JSON, as text or already read; `manifest` its recordings ({ clips: [...] } or null),
- * whose files are found under `audioBase`. What a page knows of a made reel besides its scenes
+ * whose files are found under `audioBase`; `plays` false keeps whoever is watching out of its pictures (youIn). What a page knows of a made reel besides its scenes
  * (its topic, and the drawings it was missing) may be put in `about`, for counting (count.js).
  */
-export function showOf(name, source, manifest, audioBase = '') {
+export function showOf(name, source, manifest, audioBase = '', plays = true) {
   const raw = typeof source === 'string' ? JSON.parse(source) : source;
-  const reel = readReel(raw);
+  const reel = readReel(raw, plays);
   const clipFor = clipLookup(manifest, audioBase);
   const durations = reel.scenes.map((s) => narrationMs(s, clipFor(s)));
   // the kind of picture the reel opens on, so the Play button can keep off a title's words
   const opens = raw.scenes[0]?.picture?.type ?? 'card';
   // and the title itself, so the player can stand Play under where its words end
   const opening = openingOf(raw);
-  return { name, reel, clipFor, durations, line: timeline(durations), opens, opening };
+  return { name, reel, clipFor, durations, line: timeline(durations), opens, opening, plays };
 }
 
 /**
