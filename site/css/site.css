@@ -1614,7 +1614,9 @@ html[data-made] .watch:has(.watch-what) { padding-top: 1.25rem; }
   .pen[open] { grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 17rem); column-gap: 1rem; }
   .pen-table { grid-area: 1 / 1 / -1 / 2; min-height: 0; }
   .pen > h2, .pen-says { padding-inline: 0 1rem; text-align: left; }
+  .pen > h2 { font-size: 1.25rem; } .pen-says { font-size: 1rem; }
   .pen-keys { align-self: end; flex-wrap: wrap; width: auto; margin: 0; padding-inline: 0 1rem; }
+  .pen-turn { order: -1; flex: 1 0 100%; justify-content: space-between; }
 }
 
 /* What was asked sounds like an emergency (urgent.js): the number to ring, in the box and over a reel, the largest words near it, on the
