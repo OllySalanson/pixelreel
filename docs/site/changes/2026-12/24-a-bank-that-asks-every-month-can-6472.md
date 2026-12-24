@@ -7,5 +7,5 @@
 - **As they come back, with the browser's own Back, they are thanked,** and have their new month.
 - A card that is plainly refused still says Change card.
 - **Nothing is taken for a month once its plan has ended.** Whoever pressed Stop paying after a month had come to nothing was told "No more will be taken", and Stripe still had that month's
-  bill open: it could try the card again, or be paid on the bill's own page. Now the bill is let go of first, as they stop, as they close the account, and as Stripe itself gives up.
+  bill open: said yes to later, on the bill's own page or from an email of Stripe's, it was paid for nothing. Now the bill is let go of first, as they stop, as they close the account, and as Stripe itself gives up.
 - Said yes to in the very moment they stopped, that month is theirs, to its end.
