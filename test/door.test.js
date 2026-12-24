@@ -467,6 +467,20 @@ describe('sign-in links', () => {
     await db.put(`signins/${accountIdOf(email.key)}`, { ...(await db.get(`signins/${accountIdOf(email.key)}`)).data, live: [{ link: 'a', number: 'b', until: DAY + 60_000 }], tries: 5 });
     await assert.rejects(signIns.byNumber(email, '123456'), { message: EMAIL_SAYS.tries });
   });
+
+  it('are written down so that the service as it was before each number had its own, put back, counts them right', async () => {
+    const db = new MemoryDb(), signIns = new SignIns({ db, secret: SECRET, now: () => DAY }), email = emailOf('sam@example.org'), doc = `signins/${accountIdOf(email.key)}`;
+    // it took the record's own count, let a guess through while that was under five, and wrote down one more: from none, that was six
+    const guessesThen = async () => { let { tries } = (await db.get(doc)).data, through = 0; while (!(tries >= 5) && through < 9) { tries = JSON.parse(JSON.stringify(tries + 1)); through++; } return through; };
+    const { number } = await signIns.ask(email);
+    assert.equal(await guessesThen(), 5, 'asked for');
+    await signIns.byNumber(email, number === '000000' ? '000001' : '000000');
+    assert.equal(await guessesThen(), 5, 'one typed wrong');
+    await signIns.byNumber(email, number);
+    assert.equal(await guessesThen(), 5, 'used');
+    await signIns.unask(email);
+    assert.equal(await guessesThen(), 5, 'taken back');
+  });
 });
 
 describe('a signed-in browser', () => {
