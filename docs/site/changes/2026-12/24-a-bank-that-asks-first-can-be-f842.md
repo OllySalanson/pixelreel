@@ -9,6 +9,6 @@
 ## Walked
 
 - **Step**: 6. Pay
-- **Who and where**: somebody on the small plan, with one of Stripe's own practice cards whose bank asks, on Stripe's practice side, moving to the bigger one.
-- **Before**: WALKED_BEFORE
-- **After**: WALKED_AFTER
+- **Who and where**: somebody on the small plan, whose card has a bank that asks first, moving to the bigger one, at nine sizes from 320 to 1920 wide.
+- **Before**: on Stripe's practice side, "Your bank said no to that card. Nothing was taken." and Change card, at every press.
+- **After**: on the practice site with its pretend Stripe, by the keyboard alone: Go to the check in sight at every size, yes said there, and thanked within two seconds of coming back.
