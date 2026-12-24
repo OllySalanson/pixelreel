@@ -4187,6 +4187,11 @@ describe('any page on paper', () => {
   const css = readFileSync(root('site/css/site.css'), 'utf8');
   const print = css.slice(css.indexOf('@media print {\n  .top'));
 
+  it('has the home page\'s top black on white for somebody who reads on the dark paper too', () => {
+    // the night paper's sky stayed, with black words on it: 4 lines nobody could read of 8 (24 Dec 2026)
+    assert.match(print, /\n {2}:root:root \.hero \{ background: #fff; \}/);
+    assert.match(print, /\n {2}:root:root \.hero :is\(h1, h1 span, h2, mark\) \{ color: #000; \}/);
+  });
   it('prints: only the page a reel is watched on is cut down to its sheet', () => {
     // the rule that hides everything but the sheet used to apply to every page, which printed blank
     assert.doesNotMatch(css, /[,{]\s*main > :not\(\.sheet-part\)/, 'never without saying which page');
