@@ -956,7 +956,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     if (!asideLine) {
       const back = Object.assign(el('button', 'plain-btn', ASIDE_SAYS.back), { type: 'button' });
       back.addEventListener('click', putBack);
-      asideLine = el('span');
+      asideLine = el('span', 'mynotes-aside');
       asideLine.append(` ${ASIDE_SAYS.kept} `, back);
     }
     says.append(asideLine);
