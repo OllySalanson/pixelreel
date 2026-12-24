@@ -67,6 +67,19 @@ describe('when a helpline is open', () => {
     assert.match(shutSays(LINES.debt, at('2027-12-25T11:00:00Z')), /^Shut now/, 'and so is Christmas Day');
   });
 
+  it('goes back to its usual hours by itself, by date, once Christmas is over', () => {
+    for (const line of [...Object.values(LINES), ...Object.values(HELPLINES)].filter(({ open }) => open)) {
+      const plain = { ...line, days: {}, shut: [] }, whose = line.off ?? line.perhaps;
+      for (let day = 0; day < 60; day++) for (const hour of [3, 8, 11, 16, 17, 19, 23]) {
+        const now = at('2027-01-04T00:30:00Z') + (day * 24 + hour) * 3600_000;
+        assert.deepEqual([nextOpen(line, now), untilSays(line, now), mayBeShut(line, now)], [nextOpen(plain, now), '', whose && line.perhaps ? mayBeShut(plain, now) : false], `${line.who ?? line.says} ${new Date(now).toISOString()}`);
+      }
+    }
+    assert.equal(shutSays(LINES.acas, at('2027-01-05T17:59:00Z')), '', 'Acas until 6pm again');
+    assert.equal(shutSays(LINES.ireland, at('2027-01-05T19:59:00Z')), '', 'Citizens Information until 8pm');
+    assert.equal(shutSays(HELPLINES.rapeScotland, at('2027-01-05T23:59:00Z')), '', 'and Rape Crisis Scotland until midnight');
+  });
+
   it('has somebody who answers, and first, for every trouble at any hour of Christmas', () => {
     for (const kind of KINDS) for (const place of ['GB', 'GB-ENG', 'GB-WLS', 'GB-SCT', 'GB-NIR', 'IE']) for (const day of ['2026-12-25', '2026-12-26', '2026-12-28', '2027-01-01']) for (const time of ['03:00', '11:00', '15:00', '19:00', '23:30']) {
       const { lines } = troubleWords(kind, place, at(`${day}T${time}:00Z`)), when = `${kind} ${place} ${day} ${time}`;
