@@ -11,7 +11,7 @@
 import { isDeepStrictEqual } from 'node:util';
 import Anthropic from '@anthropic-ai/sdk';
 import { REEL_FORMAT, reelFromData } from '../src/format.js';
-import { reworded, shownOn } from '../src/line.js';
+import { recued, reworded, shownOn } from '../src/line.js';
 import { ReelError } from '../src/reel.js';
 import { addedUsage, AN_HOUR, keptSays, keptToHand, tokensIn } from './cached.mjs';
 import { askWhole, cents4, centsOf } from './costs.mjs';
@@ -286,8 +286,8 @@ export const withWords = (raw, words) => ({
   scenes: raw.scenes.map((scene, i) => {
     const { shows = null, ...mend } = words.find((one) => one.scene === i + 1) ?? {};
     delete mend.scene;
-    const picture = shows && scene.picture ? { picture: reworded(scene.picture, (each) => (Object.hasOwn(shows, each) ? shows[each] || null : each)) } : {};
-    return { ...scene, ...mend, ...picture };
+    const picture = shows && scene.picture ? reworded(scene.picture, (each) => (Object.hasOwn(shows, each) ? shows[each] || null : each)) : scene.picture;
+    return { ...scene, ...mend, ...(picture ? { picture: mend.say ? recued(picture, scene.say ?? scene.caption ?? '', mend.say) : picture } : {}) };
   })
 });
 
