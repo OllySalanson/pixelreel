@@ -49,6 +49,9 @@ export function framed(scene, before = null) {
   return stands && Math.abs(middle - W / 2) < 24 && inside(before, scene) ? before : drawnBy(before.k, scene);
 }
 
+/** Whether all that is in the box `near` would be in the picture, drawn as `shot` has it, with no room to spare. */
+export const seen = ({ k, x, y }, near) => near.x0 * k + x >= 0 && near.x1 * k + x <= W && near.y0 * k + y >= 0 && near.y1 * k + y <= H;
+
 /** How long it takes to go from how one scene was drawn to how the next one is, in seconds. */
 export const GLIDES = 0.7;
 /** Part of the way from one to the other at `t` seconds: slowly off, and slowly there. What is seen from both is seen all the way. */

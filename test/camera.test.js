@@ -112,6 +112,17 @@ describe('a stage in a reel', () => {
     assert.equal(closeness(drawn(faded, 0)), there.k, 'gone to through the dark, it is there at once');
   });
 
+  it('is how it is at once, where something new would be over an edge on the way there', () => {
+    const three = [{ id: 'mum', is: 'woman', spot: 'left', label: 'Mum' }, { id: 'boy', is: 'man', spot: 'middle', label: 'Child' }, { id: 'phone', is: 'phone', spot: 'right', label: 'Phone' }];
+    const cut = reel([stage(three), stage([...three, { id: 'cal', is: 'calendar', spot: 'far-right' }])]).scenes, there = closeness(drawn(cut[1], 6));
+    assert.ok(closeness(drawn(cut[0], 6)) > there, 'the one before it is closer');
+    for (let t = 0; t < GLIDES + 0.2; t += 0.05) {
+      const g = drawn(cut[1], t);
+      assert.equal(closeness(g), there, `at ${t.toFixed(2)}`);
+      for (const one of g.boxes) assert.ok(one.k === 1 || one.y1 <= 0 || (one.x0 >= 0 && one.x1 <= W), JSON.stringify(one));
+    }
+  });
+
   it('puts every edge on a whole pixel of the canvas, so nothing has a seam in it', () => {
     for (const scale of [2, 3, 4]) {
       const g = drawn(reel([stage(people)]).scenes[0], 5, { scale });

@@ -7000,6 +7000,9 @@ function framed(scene, before = null) {
   return stands && Math.abs(middle - W / 2) < 24 && inside(before, scene) ? before : drawnBy(before.k, scene);
 }
 
+/** Whether all that is in the box `near` would be in the picture, drawn as `shot` has it, with no room to spare. */
+const seen = ({ k, x, y }, near) => near.x0 * k + x >= 0 && near.x1 * k + x <= W && near.y0 * k + y >= 0 && near.y1 * k + y <= H;
+
 /** How long it takes to go from how one scene was drawn to how the next one is, in seconds. */
 const GLIDES = 0.7;
 /** Part of the way from one to the other at `t` seconds: slowly off, and slowly there. What is seen from both is seen all the way. */
@@ -7008,7 +7011,7 @@ function towards(from, to, t) {
   return Object.fromEntries(Object.keys(to).map((key) => [key, from[key] + (to[key] - from[key]) * way]));
 }
 
-return { CLOSER, ROOM, WHOLE, framed, GLIDES, towards };
+return { CLOSER, ROOM, WHOLE, framed, seen, GLIDES, towards };
 })();
 
 __m['calm.js'] = (() => {
@@ -7215,7 +7218,7 @@ __m['stage.js'] = (() => {
 // narrator says: a letter flies from the bank to the house, a barrier rises, coins pile up.
 // Plain data, like every other picture, so it is checked before it is played and nothing in
 // it ever runs. Pure: no DOM. pictures.js draws it and checks it; pacing.mjs times its moves.
-const { framed, GLIDES, towards, WHOLE } = __m['camera.js'];
+const { framed, GLIDES, seen, towards, WHOLE } = __m['camera.js'];
 const { between, boxesOf, calmed } = __m['calm.js'];
 const { ICONS } = __m['icons.js'];
 const { LEGS, PEOPLE, personRows, THINGS, WEARS } = __m['library.js'];
@@ -9719,12 +9722,16 @@ function shotOf(px, stage, look, drawn) {
   shots.set(stage, { wide, shot });
   return shot;
 }
-/** And at time t. Where the scene before is cut to this one in the same place (`glides`), it goes from how that was to how this is, with whoever is there still; what is new comes on as it will be. */
+/** And at time t. Where the scene before is cut to this one in the same place (`glides`), it goes from how that was to how this is, with whoever is there still; what is new comes on as it will be. Where something would be over an edge on the way, it is how this is at once. */
 function shotAt(t, px, stage, look, drawn, still) {
-  const shot = shotOf(px, stage, look, drawn);
-  if (still || t >= GLIDES || !stage.glides) return shot;
-  const was = shotOf(px, stage.after, look, drawn);
-  return towards(stage.stands?.length ? was : { ...shot, y: shot.y + shot.lift - was.lift, lift: was.lift }, shot, t);
+  const shot = shotOf(px, stage, look, drawn), kept = shots.get(stage);
+  if (still || t >= GLIDES || !stage.glides || !kept) return shot;
+  const was = shotOf(px, stage.after, look, drawn), from = stage.stands?.length ? was : { ...shot, y: shot.y + shot.lift - was.lift, lift: was.lift };
+  kept.glides ??= [0, 1, 2, 3, 4, 5, 6].map((n) => n * GLIDES / 7).every((at) => {
+    const { near } = px.reach((own) => { Object.assign(own, { measuring: true, still: false, confetti() {} }); drawActed(at, own, stage, staged(at, own, stage, drawn), look, drawn); });
+    return !near || seen(towards(from, shot, at), near);
+  });
+  return kept.glides ? towards(from, shot, t) : shot;
 }
 
 /** Draws all that is on stage `stage` at time t, in front of its place: what stands there, its labels, and what happens (`now`, from staged). */

@@ -3,7 +3,7 @@
 // narrator says: a letter flies from the bank to the house, a barrier rises, coins pile up.
 // Plain data, like every other picture, so it is checked before it is played and nothing in
 // it ever runs. Pure: no DOM. pictures.js draws it and checks it; pacing.mjs times its moves.
-import { framed, GLIDES, towards, WHOLE } from './camera.js';
+import { framed, GLIDES, seen, towards, WHOLE } from './camera.js';
 import { between, boxesOf, calmed } from './calm.js';
 import { ICONS } from './icons.js';
 import { LEGS, PEOPLE, personRows, THINGS, WEARS } from './library.js';
@@ -2507,12 +2507,16 @@ export function shotOf(px, stage, look, drawn) {
   shots.set(stage, { wide, shot });
   return shot;
 }
-/** And at time t. Where the scene before is cut to this one in the same place (`glides`), it goes from how that was to how this is, with whoever is there still; what is new comes on as it will be. */
+/** And at time t. Where the scene before is cut to this one in the same place (`glides`), it goes from how that was to how this is, with whoever is there still; what is new comes on as it will be. Where something would be over an edge on the way, it is how this is at once. */
 function shotAt(t, px, stage, look, drawn, still) {
-  const shot = shotOf(px, stage, look, drawn);
-  if (still || t >= GLIDES || !stage.glides) return shot;
-  const was = shotOf(px, stage.after, look, drawn);
-  return towards(stage.stands?.length ? was : { ...shot, y: shot.y + shot.lift - was.lift, lift: was.lift }, shot, t);
+  const shot = shotOf(px, stage, look, drawn), kept = shots.get(stage);
+  if (still || t >= GLIDES || !stage.glides || !kept) return shot;
+  const was = shotOf(px, stage.after, look, drawn), from = stage.stands?.length ? was : { ...shot, y: shot.y + shot.lift - was.lift, lift: was.lift };
+  kept.glides ??= [0, 1, 2, 3, 4, 5, 6].map((n) => n * GLIDES / 7).every((at) => {
+    const { near } = px.reach((own) => { Object.assign(own, { measuring: true, still: false, confetti() {} }); drawActed(at, own, stage, staged(at, own, stage, drawn), look, drawn); });
+    return !near || seen(towards(from, shot, at), near);
+  });
+  return kept.glides ? towards(from, shot, t) : shot;
 }
 
 /** Draws all that is on stage `stage` at time t, in front of its place: what stands there, its labels, and what happens (`now`, from staged). */
