@@ -91,3 +91,13 @@ export function pulseFor({ intro = false, ended = false, still = false } = {}, p
   if (intro || ended || still) return null;
   return playingNow ? 'play' : 'pause';
 }
+
+/**
+ * Marks the page while two fingers have made it bigger (`view`, the visual viewport): then a finger drawn across a reel's picture
+ * moves about in it, as each player's styles say, and asks for no other scene.
+ */
+export function markNear(root, view) {
+  const look = () => root.toggleAttribute('data-near', view.scale > 1.05);
+  view.addEventListener('resize', look);
+  look();
+}

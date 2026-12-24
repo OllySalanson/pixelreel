@@ -8,9 +8,8 @@
 import { calm, onComfortChange } from './calm.js';
 import { fitCanvas } from './player.js';
 import { lengthWords, loadReel, posterName } from './reels.js';
-import { createKit, H, W } from '../../src/kit.js';
+import { createKit, FRAME_MS, H, W } from '../../src/kit.js';
 
-const FRAME_MS = 44;   // about 20 a second, on the screen's own beat (test/beat.test.js)
 const HOLD_MS = 1600;   // how long a looping picture rests, finished, before starting again
 const BEAT_MS = 400;    // how long a picture shows its place alone before the first thing in it appears
 const LOOK_MS = 3000;   // how far into a scene to look for that

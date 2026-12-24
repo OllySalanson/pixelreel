@@ -7,6 +7,11 @@ import { transitionFrame } from './transitions.js';
 
 export const W = 320;
 export const H = 180;
+/**
+ * How long each drawing of a reel stays, at the least, in milliseconds, wherever one plays: about 20 a second is plenty for pixel art, and easy on the machine. It is 50 less a
+ * little, for the screen's own beat: three pictures of an ordinary screen are 49.9 ms as often as 50.1, and what walks trembled (test/beat.test.js).
+ */
+export const FRAME_MS = 44;
 export const FONT = "'Orange Kid', monospace";
 /**
  * How far down its own height a letter's foot is. Told to stand letters by their top, each browser finds that top its own way: in Safari and

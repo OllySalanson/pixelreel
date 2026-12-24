@@ -8,18 +8,16 @@ import { sentenceAt, sentencesOf } from './follow.js';
 import { pacedClock, rateOf } from './pace.js';
 import { beforeKeys, HUSHED, keepSound, keepStarts, lengthSaid, loadReel, readReel, ROOM, soundKeptOff, STILL, unreached, UNREACHED } from './reels.js';
 import { deviceStorage } from './stored.js';
-import { createKit, H, W } from '../../src/kit.js';
+import { createKit, FRAME_MS, H, W } from '../../src/kit.js';
 import { createNarrator } from '../../src/narrator.js';
 import { saidNow, scenesOf, takeScenes } from '../../src/late.js';
 import { titleFoot } from '../../src/pictures.js';
 import { Player, sceneNews } from '../../src/player.js';
 import { INTRO } from '../../src/reel.js';
 import { clockTime, narrationMs } from '../../src/timing.js';
-import { heldKeys, holdBar, PULSE_ICONS, PULSE_MS, pulseFor, swipeAsks } from '../../src/touch.js';
+import { heldKeys, holdBar, markNear, PULSE_ICONS, PULSE_MS, pulseFor, swipeAsks } from '../../src/touch.js';
 import { transitionMs } from '../../src/transitions.js';
 
-/** Said under the picture while a scene waits for its line, in a reel that plays while Peter records it (as the player in a chat says: src/words.js). */
-const FRAME_MS = 44;                          // about 20 frames a second, as in the player itself: 50 less a little, or a screen's third picture, at 49.9 ms, was let go by (test/beat.test.js)
 const SILENCE = '/site/art/silence.mp3';
 /** What the big Play says, and a screen reader is told, once it is pressed before its reel has come: boot.js says the same for a press before this script has. */
 export const PRESSED = { button: 'Starting', told: 'Starting. It plays as soon as it is here.' };
@@ -53,15 +51,6 @@ export const nowPlaying = (reel, index, hushed = false) => ({
  */
 export const onItsSide = ({ width, height, mouse = false }) => !mouse && width > height && height <= 500;
 
-/**
- * Marks the page while two fingers have made it bigger (`view`, the visual viewport): then a finger drawn across a reel's picture
- * moves about in it (site.css), and asks for no other scene.
- */
-export function markNear(root, view) {
-  const look = () => root.toggleAttribute('data-near', view.scale > 1.05);
-  view.addEventListener('resize', look);
-  look();
-}
 if (globalThis.visualViewport && globalThis.document) markNear(document.documentElement, globalThis.visualViewport);
 
 /** Quietens everything on the page that is talking, except `keep`. */
@@ -258,7 +247,7 @@ export const secondOfTwo = (e) => e.detail > 1;
 export const RESTS_MS = 2500;
 
 // what a press or a finger on the picture asks is the same in the one-page player (src/touch.js)
-export { PULSE_MS, pulseFor, SWIPE_MS, SWIPE_PX, swipeAsks } from '../../src/touch.js';
+export { markNear, PULSE_MS, pulseFor, SWIPE_MS, SWIPE_PX, swipeAsks } from '../../src/touch.js';
 
 /** How far along the reel each key goes, in milliseconds, with the keyboard on the bar under the picture (Home and End go to its ends). */
 const ALONG = { ArrowLeft: -5000, ArrowDown: -5000, ArrowRight: 5000, ArrowUp: 5000, PageDown: -30000, PageUp: 30000 };

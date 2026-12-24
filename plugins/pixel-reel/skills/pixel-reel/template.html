@@ -20,7 +20,8 @@ body { margin: 0; background: var(--page); color: var(--cream-lit); font-family:
 main { max-width: max(360px, min(980px, calc((100vh - 392px - var(--caption-extra, 0px)) * 16 / 9 + 32px))); margin: 0 auto; padding: 16px; }
 h1 { font: 34px 'Orange Kid', monospace; margin: 2px 0 10px; color: var(--accent); letter-spacing: 1px; }
 .stage { position: relative; background: #000; border: 4px solid var(--cream); border-radius: 4px 4px 0 0; overflow: hidden; }
-canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; image-rendering: pixelated; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; image-rendering: pixelated; cursor: pointer; touch-action: pan-y pinch-zoom; -webkit-tap-highlight-color: transparent; }
+:root[data-near] canvas { touch-action: auto; }   /* made bigger by two fingers (touch.js), a finger moves about in it, every way */
 /* (a finger drawn across the picture moves a scene, main.js, and up and down still moves the page; and a press on it washes
    no colour over the whole picture, as a phone does over what can be pressed: the mark in its middle says what the press did) */
 
@@ -44,7 +45,7 @@ body[data-opens="title"] .bigplay, body[data-opens="card"] .bigplay { top: 72%; 
 @keyframes pulse { 0%, 50% { opacity: 1; } 100% { opacity: 0; } }
 
 /* the progress bar: click or drag to move through the reel; the ticks are scene starts */
-.seek { position: relative; height: 16px; background: var(--track); border: solid var(--cream); border-width: 0 4px; cursor: pointer; touch-action: pan-y; isolation: isolate; }
+.seek { position: relative; height: 16px; background: var(--track); border: solid var(--cream); border-width: 0 4px; cursor: pointer; touch-action: pan-y pinch-zoom; isolation: isolate; }
 .seek[hidden] { display: none; }
 .seek:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .seek-fill { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--gold); }
@@ -12081,6 +12082,11 @@ const { transitionFrame } = __m['transitions.js'];
 
 const W = 320;
 const H = 180;
+/**
+ * How long each drawing of a reel stays, at the least, in milliseconds, wherever one plays: about 20 a second is plenty for pixel art, and easy on the machine. It is 50 less a
+ * little, for the screen's own beat: three pictures of an ordinary screen are 49.9 ms as often as 50.1, and what walks trembled (test/beat.test.js).
+ */
+const FRAME_MS = 44;
 const FONT = "'Orange Kid', monospace";
 /**
  * How far down its own height a letter's foot is. Told to stand letters by their top, each browser finds that top its own way: in Safari and
@@ -12647,7 +12653,7 @@ function createKit(g, images = {}) {
   return px;
 }
 
-return { W, H, FONT, LETTER_FOOT, directionOf, PALETTE, EASE, rand, createKit };
+return { W, H, FRAME_MS, FONT, LETTER_FOOT, directionOf, PALETTE, EASE, rand, createKit };
 })();
 
 __m['figures.js'] = (() => {
@@ -14455,13 +14461,23 @@ function pulseFor({ intro = false, ended = false, still = false } = {}, playingN
   return playingNow ? 'play' : 'pause';
 }
 
-return { SWIPE_PX, SWIPE_MS, swipeAsks, HOLD_PX, holdBar, HELD_MS, heldKeys, PULSE_ICONS, PULSE_MS, pulseFor };
+/**
+ * Marks the page while two fingers have made it bigger (`view`, the visual viewport): then a finger drawn across a reel's picture
+ * moves about in it, as each player's styles say, and asks for no other scene.
+ */
+function markNear(root, view) {
+  const look = () => root.toggleAttribute('data-near', view.scale > 1.05);
+  view.addEventListener('resize', look);
+  look();
+}
+
+return { SWIPE_PX, SWIPE_MS, swipeAsks, HOLD_PX, holdBar, HELD_MS, heldKeys, PULSE_ICONS, PULSE_MS, pulseFor, markNear };
 })();
 
 __m['main.js'] = (() => {
 // Wires a reel to the page: loads it, then draws scenes on the canvas and keeps the
 // caption, progress bar, buttons and dots in step with the player.
-const { createKit, W, H } = __m['kit.js'];
+const { createKit, FRAME_MS, W, H } = __m['kit.js'];
 const { inlineReel, loadReel } = __m['load.js'];
 const { createNarrator } = __m['narrator.js'];
 const { noSignal } = __m['pictures.js'];
@@ -14469,13 +14485,12 @@ const { Player, sceneNews } = __m['player.js'];
 const { INTRO } = __m['reel.js'];
 const { saidNow, scenesOf, takeScenes } = __m['late.js'];
 const { clockTime, narrationMs, typedLength } = __m['timing.js'];
-const { heldKeys, holdBar, PULSE_ICONS, PULSE_MS, pulseFor, swipeAsks } = __m['touch.js'];
+const { heldKeys, holdBar, markNear, PULSE_ICONS, PULSE_MS, pulseFor, swipeAsks } = __m['touch.js'];
 const { filled, LANG_CODES, wordsFor } = __m['words.js'];
 const { transitionMs } = __m['transitions.js'];
 
-const FRAME_MS = 50;
 /** Where someone finds Peter's recorded voice: the website's page for adding Pixel Reel to Claude. */
-const CLAUDE_PAGE = 'https://pixelreel.pro/claude';   // about 20 frames a second: plenty for pixel art, and easy on the machine
+const CLAUDE_PAGE = 'https://pixelreel.pro/claude';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -14882,7 +14897,8 @@ async function start() {
   bigPlay.onclick = () => { leaveIntro(); player.play(); };
   canvas.onclick = playShown;
   // A finger drawn across the picture goes on a scene, or back one, as on the website and as stories and pictures in a row
-  // do on a phone (swipeAsks, touch.js). Up and down still moves the page (pixelreel.css); a mouse is not a finger.
+  // do on a phone (swipeAsks, touch.js). Up and down still moves the page (pixelreel.css), and two make it bigger; a mouse is not a finger.
+  if (globalThis.visualViewport) markNear(document.documentElement, globalThis.visualViewport);
   let drawn = null, swiped = false;
   canvas.addEventListener('pointerdown', (e) => { drawn = e.pointerType === 'mouse' ? null : { x: e.clientX, y: e.clientY, at: e.timeStamp, id: e.pointerId }; });
   canvas.addEventListener('pointercancel', () => { drawn = null; });

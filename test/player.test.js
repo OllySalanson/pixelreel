@@ -471,7 +471,7 @@ describe('a press or a finger on a reel\'s picture', () => {
     assert.match(page, /asking\(\(\) => \(asks === 'next' \? player\.next\(\) : player\.back\(\)\)\);/, 'as Next and Back do, told to a screen reader as a key\'s move is');
     assert.match(page, /if \(e\?\.detail > 1 \|\| swiped\) return;/, 'the finger\'s lift is no press');
     assert.match(html, /<span id="pulse" class="pulse" aria-hidden="true"><svg viewBox="0 0 7 8"><path d=""\/><\/svg><\/span>/);
-    assert.match(css, /\ncanvas \{[^}]*touch-action: pan-y; -webkit-tap-highlight-color: transparent; \}/, 'up and down still moves the page, and a press washes no colour over the picture');
+    assert.match(css, /\ncanvas \{[^}]*touch-action: pan-y pinch-zoom; -webkit-tap-highlight-color: transparent; \}/, 'up and down still moves the page, and a press washes no colour over the picture');
     assert.match(css, /\n\.pulse \{[^}]*pointer-events: none; opacity: 0; \}/);
     assert.match(css, /\n\.pulse\.on \{ animation: pulse 0\.6s steps\(6, end\) both; \}\n@keyframes pulse \{ 0%, 50% \{ opacity: 1; \} 100% \{ opacity: 0; \} \}/);
   });

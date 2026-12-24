@@ -3,7 +3,7 @@
 // themselves are drawn by (src/stage.js), from the lists in daft-list.js, whose pictures come in one file at the start
 // (/bank/cartoon.json), so a press is answered at once. The page's address always says the cartoon on it, so whoever is
 // sent it sees that one. Nothing here runs until startDaft() is called on that page.
-import { createKit, H, W } from '../../src/kit.js';
+import { createKit, FRAME_MS, H, W } from '../../src/kit.js';
 import { drawPicture } from '../../src/pictures.js';
 import { calm, onComfortChange } from './calm.js';
 import { count } from './count.js';
@@ -13,7 +13,6 @@ import { phoneShare, sendReel, sentWords } from './send.js';
 
 /** How long a cartoon plays before it rests, in ms: long enough for the slowest move there is. */
 export const PLAYS_MS = 6500;
-const FRAME_MS = 44;   // about 20 a second, on the screen's own beat (test/beat.test.js)
 
 /** Where a cartoon is, for sending: its page's address with the cartoon in it. */
 export const daftPath = (daft) => `/bank?cartoon=${addressOf(daft)}`;

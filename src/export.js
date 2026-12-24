@@ -1,11 +1,10 @@
 // The banner maker (export.html): draws a few seconds of a scene, frame by frame, and wraps
 // them in an animated SVG for a README or a web page, with a link back to the reel.
 import { changedBox, crop, flipbookSvg, parseClips } from './flipbook.js';
-import { createKit, W, H } from './kit.js';
+import { createKit, FRAME_MS, H, W } from './kit.js';
 import { loadReel } from './load.js';
 import { base64, palettePng } from './png.js';
 
-const FRAME_MS = 50;
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const status = (text) => { $('status').textContent = text; };

@@ -4853,7 +4853,7 @@ describe('the bar under a reel\'s picture', () => {
     assert.match(css, /\n\.reel-seek \{[^}]*overflow: hidden; isolation: isolate; \}/, 'over them only, not over what is round the bar');
     assert.match(css, /\n\.reel-seek-fill::after, \.reel-seek-made::after \{ content: ''; position: absolute; z-index: 1;/);
     assert.match(css, /\n\.reel-seek \.tick \{ position: absolute;(?![^}]*z-index)[^}]*\}/, 'the marks themselves on no layer of their own');
-    assert.match(one, /\n\.seek \{[^}]*touch-action: pan-y; isolation: isolate; \}/);
+    assert.match(one, /\n\.seek \{[^}]*touch-action: pan-y pinch-zoom; isolation: isolate; \}/);
     assert.match(one, /\n\.seek-fill::after \{ content: ''; position: absolute; z-index: 1;/);
     assert.match(one, /\n\.seek \.tick \{ position: absolute;(?![^}]*z-index)[^}]*\}/);
   });

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { afterEach, test } from 'node:test';
 import { ReelPlayer } from '../site/js/player.js';
 
@@ -20,4 +21,12 @@ const stays = (many) => {
 
 test('every picture of a film stays as long as the next, on any screen', () => {
   for (const [many, each] of [[30, 2], [60, 3], [75, 4], [100, 5], [120, 6], [144, 7], [240, 11]]) assert.deepEqual([...stays(many)], [each], `a screen that gives ${many} a second`);
+});
+
+test('every player keeps the same time, the one in a chat and the banner maker too', () => {
+  for (const at of ['src/main.js', 'src/export.js', 'site/js/player.js', 'site/js/shots.js', 'site/js/daft.js']) {
+    const script = readFileSync(new URL(`../${at}`, import.meta.url), 'utf8');
+    assert.match(script, /import \{[^}]*\bFRAME_MS\b[^}]*\} from '[./]+(?:src\/)?kit\.js';/, `${at} has it from the kit`);
+    assert.doesNotMatch(script, /const FRAME_MS/, `${at} has no other`);
+  }
 });

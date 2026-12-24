@@ -1,6 +1,6 @@
 // Wires a reel to the page: loads it, then draws scenes on the canvas and keeps the
 // caption, progress bar, buttons and dots in step with the player.
-import { createKit, W, H } from './kit.js';
+import { createKit, FRAME_MS, W, H } from './kit.js';
 import { inlineReel, loadReel } from './load.js';
 import { createNarrator } from './narrator.js';
 import { noSignal } from './pictures.js';
@@ -8,13 +8,12 @@ import { Player, sceneNews } from './player.js';
 import { INTRO } from './reel.js';
 import { saidNow, scenesOf, takeScenes } from './late.js';
 import { clockTime, narrationMs, typedLength } from './timing.js';
-import { heldKeys, holdBar, PULSE_ICONS, PULSE_MS, pulseFor, swipeAsks } from './touch.js';
+import { heldKeys, holdBar, markNear, PULSE_ICONS, PULSE_MS, pulseFor, swipeAsks } from './touch.js';
 import { filled, LANG_CODES, wordsFor } from './words.js';
 import { transitionMs } from './transitions.js';
 
-const FRAME_MS = 50;
 /** Where someone finds Peter's recorded voice: the website's page for adding Pixel Reel to Claude. */
-const CLAUDE_PAGE = 'https://pixelreel.pro/claude';   // about 20 frames a second: plenty for pixel art, and easy on the machine
+const CLAUDE_PAGE = 'https://pixelreel.pro/claude';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -421,7 +420,8 @@ async function start() {
   bigPlay.onclick = () => { leaveIntro(); player.play(); };
   canvas.onclick = playShown;
   // A finger drawn across the picture goes on a scene, or back one, as on the website and as stories and pictures in a row
-  // do on a phone (swipeAsks, touch.js). Up and down still moves the page (pixelreel.css); a mouse is not a finger.
+  // do on a phone (swipeAsks, touch.js). Up and down still moves the page (pixelreel.css), and two make it bigger; a mouse is not a finger.
+  if (globalThis.visualViewport) markNear(document.documentElement, globalThis.visualViewport);
   let drawn = null, swiped = false;
   canvas.addEventListener('pointerdown', (e) => { drawn = e.pointerType === 'mouse' ? null : { x: e.clientX, y: e.clientY, at: e.timeStamp, id: e.pointerId }; });
   canvas.addEventListener('pointercancel', () => { drawn = null; });
