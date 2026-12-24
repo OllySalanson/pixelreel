@@ -582,21 +582,21 @@ export function startDoor() {
   // computer they had left signed in, and it still listed all their reels, to play and to delete (24 Dec 2026): it lets go of them as it finds out
   const hasTheirs = () => Boolean(readWith(mineStorage()).of);
   // but not under somebody part way through signing in by email, who may be the very one: what they asked for is made once they are in
-  const theyLeft = () => (hash.has('signin') || waiting() ? Promise.resolve() : import('./together.js').then((reels) => { letGo(reels); }, () => { /* the next page lets go of them */ }));
+  const theyLeft = () => (hash.has('signin') || waiting() ? Promise.resolve() : import('./together.js').then((reels) => { letGo(reels, { here: false }); }, () => { /* the next page lets go of them */ }));
   /**
    * Nobody is signed in here any more: lets go of what this device has of whoever was. What they typed and did not send goes, and the
    * reels their account has, with any copy of one kept here to play with no internet, and what became of a press of theirs, which is on
    * their account's list and not for whoever is next here. With `closing`, as they close the account here, the reels stay: they are
-   * nowhere else. `reels` is together.js. Gives back the ids of the reels that went.
+   * nowhere else. `reels` is together.js, and the page is told whether it was done `here`. Gives back the ids of the reels that went.
    */
-  const letGo = (reels, { closing = false } = {}) => {
+  const letGo = (reels, { closing = false, here = true } = {}) => {
     if (step === 'in') step = null;
     const left = reels?.endTogether({ closed: closing }) ?? [];   // first: another tab that hears of it (mark) lets go of what is still here
     mark(false);
     forgetWords();
     if (!closing) writePresses([]);
     for (const id of left) forgetReel(id).catch(() => {});
-    dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: false } }));
+    dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: false, here } }));
     return left;
   };
   // their reels are kept with their account too, on every device: brought in only for somebody signed in (together.js)

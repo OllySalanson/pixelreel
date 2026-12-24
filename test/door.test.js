@@ -1488,7 +1488,7 @@ describe('the website with the front door on', () => {
         await soon();
         return {
           shown: page.shownIn(), listed: JSON.parse(page.stored.get('pixelreel-mine')).map(({ id }) => id), whose: page.stored.has('pixelreel-mine-with'),
-          typed: page.stored.has(box), presses: JSON.parse(page.stored.get(PRESSES)).length, kept: [...files].filter((path) => path.endsWith('play.json')).map((path) => path.split('/')[2]), fired: page.fired
+          typed: page.stored.has(box), presses: JSON.parse(page.stored.get(PRESSES)).length, kept: [...files].filter((path) => path.endsWith('play.json')).map((path) => path.split('/')[2]), fired: page.fired.filter(Boolean)   // the list drawn again says nothing
         };
       } finally {
         page.put();
@@ -1496,13 +1496,13 @@ describe('the website with the front door on', () => {
       }
     };
     const out = () => Response.json({ signedIn: false });
-    const gone = { shown: 'out', listed: [only.id], whose: false, typed: false, presses: 0, kept: [only.id], fired: [{ signedIn: false }] };
+    const gone = { shown: 'out', listed: [only.id], whose: false, typed: false, presses: 0, kept: [only.id], fired: [{ signedIn: false, here: false }] };
 
     it('has nothing of theirs left on this one, as Sign out here leaves it, but a reel their account has not got', async () => {
       assert.deepEqual(await after(out), gone, 'found out as the page opened');
       assert.deepEqual(await after(out, { seen: 'out' }), gone, 'shown as signed out here already, with theirs still on it');
       const later = (path) => (path === '/account/close' ? Response.json({ error: CLOSE_NOT_IN_SAYS, signedIn: false }, { status: 401 }) : signedInAnswer(path));
-      assert.deepEqual(await after(later, { reels: [theirs], work: async (front) => { await soon(); await front.leave({ closing: true }); } }), gone, 'found out as they pressed Close account');
+      assert.deepEqual(await after(later, { reels: [theirs], work: async (front) => { await soon(); await front.leave({ closing: true }); } }), { ...gone, fired: [{ signedIn: false, here: true }] }, 'found out as they pressed Close account');
     });
 
     it('is not taken to have done so where the service could not be asked, or said nothing that can be read', async () => {
@@ -1545,7 +1545,7 @@ describe('the website with the front door on', () => {
         assert.equal(globalThis.localStorage.getItem(`${WORDS_AT.box}make`), null);
         assert.ok(globalThis.localStorage.getItem(FORGOTTEN), 'and every other tab hears of it');
         assert.equal(page.shownIn(), 'out');
-        assert.deepEqual(page.fired, [{ signedIn: false }]);
+        assert.deepEqual(page.fired, [{ signedIn: false, here: true }]);
       } finally {
         page.put();
       }
@@ -1558,7 +1558,7 @@ describe('the website with the front door on', () => {
     const page = accountPage((path) => (path === '/account/close' ? Response.json({ error: CLOSE_NOT_IN_SAYS, signedIn: false }, { status: 401 }) : signedInAnswer(path)), { seen: 'in' });
     try {
       assert.deepEqual(await startDoor().leave({ closing: true }), { out: true, said: 'You are not signed in. Sign in to close your account.' });
-      assert.deepEqual([page.shownIn(), page.fired], ['out', [{ signedIn: false }]]);
+      assert.deepEqual([page.shownIn(), page.fired], ['out', [{ signedIn: false, here: true }]]);
     } finally {
       page.put();
     }
