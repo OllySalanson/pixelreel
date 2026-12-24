@@ -156,9 +156,8 @@ and once the hour's 60 are made, the next person is told to wait. Raising
 the service's own computer, and the critic's look costs about 5 US cents a reel (capped at
 `PIXELREEL_CRITIC_PER_DAY`, 100). The owner's call, before publishing.
 
-**Listed in search engines.** The website still asks search engines not to list it
-(`PIXELREEL_LISTED` is off) until it is chosen to be listed, though Pixel Reel is open to
-everyone. The directory needs the privacy and documentation pages to be public, which they are
+**Listed in search engines.** They may list the website (`PIXELREEL_LISTED` is on, 24 Dec 2026),
+and never a reel. The directory needs the privacy and documentation pages to be public, which they are
 (anyone can open them); being listed in search engines is not asked for.
 
 ## The form, filled in

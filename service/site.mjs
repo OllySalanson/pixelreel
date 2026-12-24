@@ -1352,10 +1352,17 @@ const markHere = (layout, path) => layout.replace(/<a ([^>]*?)href="([^"]*)"([^>
  */
 const PREVIEW_ROBOTS = ['Twitterbot', 'LinkedInBot', 'facebookexternalhit', 'Slackbot-LinkExpanding', 'Discordbot', 'TelegramBot', 'WhatsApp'];
 
-/** What the site tells robots: search engines keep out, until it is listed, and never look at people's reels; a link's picture may always be drawn where it is posted. */
+/**
+ * The search engines that leave out a page that says `noindex`, as every reel does, but only one they may read: kept from it by
+ * robots.txt, they never see that, and may list a reel's bare address where somebody has posted it (Google's and Bing's guides).
+ */
+const SEARCH_ROBOTS = ['Googlebot', 'Bingbot', 'DuckDuckBot', 'Applebot'];
+
+/** What the site tells robots: search engines keep out, until it is listed, and then read reels only to learn not to list them, and no other robot looks at one; a link's picture may always be drawn where it is posted. */
 export function robotsTxt(baseUrl, listed = false) {
   const previews = PREVIEW_ROBOTS.map((name) => `User-agent: ${name}\nDisallow:\n\n`).join('');
-  return `${previews}${listed ? `User-agent: *\nDisallow: /r/\nDisallow: /mcp\n\nSitemap: ${baseUrl}/sitemap.xml\n` : 'User-agent: *\nDisallow: /\n'}`;
+  const search = `${SEARCH_ROBOTS.map((name) => `User-agent: ${name}\n`).join('')}Disallow: /mcp\n\n`;
+  return `${previews}${listed ? `${search}User-agent: *\nDisallow: /r/\nDisallow: /mcp\n\nSitemap: ${baseUrl}/sitemap.xml\n` : 'User-agent: *\nDisallow: /\n'}`;
 }
 
 /** The pages a search engine may list, once the site is listed. */
