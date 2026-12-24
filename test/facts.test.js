@@ -94,6 +94,30 @@ describe('the fact check', () => {
     assert.deepEqual(own.map((one) => one.always), letter.map((one) => one.always), 'said with the reel, so what each is always told is still kept to hand');
   });
 
+  // a two-page bus lane fine, told short, lost "if you have paid, ignore this" and said a charge that "may" go up "will" (24 Dec 2026)
+  it('puts into the reel of a letter somebody was sent what they would be hurt by not knowing, and asks it of no other reel', async () => {
+    const broken = salty();
+    broken.scenes[1].say = 'The council says you owe one hundred and sixty eight pounds.';
+    const missing = 'If you have paid in the last few days, you can ignore this.', given = { content: 'If you have paid in the last few days, ignore this.', sent: true };
+    const client = fakeClient([
+      reply({ lines: [{ scene: 2, kind: 'missing', claim: '', truth: 'If you have paid in the last few days, ignore this.' }] }),
+      reply({ lines: [{ scene: 2, wrong: true, why: 'left out', say: missing }] })
+    ]);
+    const found = await createFactCheck({ client })(broken, { id: 'r1', given });
+    assert.deepEqual(found.words, [{ scene: 2, say: `${broken.scenes[1].say} ${missing}` }], 'given back alone, it goes after the line, and takes nothing out of it');
+    const [finder, mender] = client.asked.map((params) => params.messages[0].content.map((part) => part.text).join(''));
+    for (const told of [finder, mender]) {
+      assert.match(told, /somebody was sent, and whoever watches will act on the reel in place of reading it\. .*a line that is surer than the source .*something left out: .*who can ignore it.*what happens if they do nothing/s);
+      assert.match(told, /A line that reads out a phone number, a web address, an email, a postal address or a reference number is wrong too/);
+    }
+    assert.match(mender, /- scene 2: the checker says this is left out: If you have paid in the last few days, ignore this\./);
+    for (const other of [null, { content: 'A letter from the council.' }, { content: 'No refunds on sale items.', own: true }]) {
+      const asks = fakeClient([reply({ lines: [] }), reply({ lines: [] })]);
+      await createFactCheck({ client: asks })(salty(), { id: 'r1', given: other });
+      for (const params of asks.asked) assert.doesNotMatch(params.messages[0].content.map((part) => part.text).join(''), /something left out/);
+    }
+  });
+
   // versus F4, 23 Dec 2026: "A rushed, defensive reply stays visible and does harm than the review" was read aloud, and kept
   it('questions and mends a line with a word missing, whatever the facts, from what everybody knows or from a source', async () => {
     const broken = salty();
@@ -255,8 +279,8 @@ describe('the fact check', () => {
     assert.equal(wholeLine('One is long here. Two is long here. Three is long here.', 'One is long here. Three is long here.'), 'One is long here. Three is long here.');
     // of somebody's own words, one like nothing in the line is the line said anew: "Be sure first. If it is faulty, ask the shop." has nothing of theirs in it
     const notice = "So be sure you want it before you pay. If it turns out to be faulty, that's different, so ask the shop.";
-    assert.equal(wholeLine(notice, 'No refunds on sale items.', true), 'No refunds on sale items.');
-    assert.equal(wholeLine('Meet at four on Tuesday by the big gate. Bring a mug and a coat.', 'Meet at four on Tuesday.', true), 'Meet at four on Tuesday. Bring a mug and a coat.', 'and one that is like one of them is still that one');
+    assert.equal(wholeLine(notice, 'No refunds on sale items.', { own: true }), 'No refunds on sale items.');
+    assert.equal(wholeLine('Meet at four on Tuesday by the big gate. Bring a mug and a coat.', 'Meet at four on Tuesday.', { own: true }), 'Meet at four on Tuesday. Bring a mug and a coat.', 'and one that is like one of them is still that one');
     const { words, refused } = mendsOf(raw, [
       { scene: 2, say: LINES[1] },                         // no change
       { scene: 3, say: 'The sun warms the sea \u2014 slowly.', title: 'Part 3' },
