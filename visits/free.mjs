@@ -12,10 +12,10 @@ const WAYS = {
   },
   first: () => {
     const row = document.querySelector('#plans-list > .for-out'), list = row.parentElement, band = document.createElement('section');
-    band.className = 'try-first'; band.innerHTML = '<h2>2 a month, free</h2><p>No card needed.</p>'; const key = row.querySelector('a'); key.classList.replace('btn-paper', 'btn-gold'); band.append(key); row.remove();
+    band.className = 'try-first'; band.innerHTML = '<h2>2 free a month</h2><p>No card needed.</p>'; const key = row.querySelector('a'); key.classList.replace('btn-paper', 'btn-gold'); band.append(key); row.remove();
     const more = document.createElement('h2'); more.className = 'try-more'; more.textContent = 'Want more?'; list.before(band, more);
     const s = new CSSStyleSheet(); s.replaceSync(`.try-first { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 1rem; margin: calc(var(--u) * 2); padding: 0.9rem 1.1rem; background: var(--night); color: var(--cream); box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 4) 0 calc(var(--u) * 1) var(--shade, rgb(0 0 0 / 15%)); }
-      .try-first h2 { margin: 0; max-width: none; font-size: 1.6rem; line-height: 1.15; letter-spacing: -0.01em; } .try-first p { margin: 0; font-size: 1.125rem; } .try-first .btn { grid-column: 2; grid-row: 1 / 3; } .try-more { margin: 1.4rem 0 0.5rem; font-size: 1.375rem; line-height: 1.2; }`); document.adoptedStyleSheets.push(s);
+      .try-first h2 { margin: 0; max-width: none; white-space: nowrap; font-size: 1.375rem; line-height: 1.15; letter-spacing: -0.01em; } .try-first p { margin: 0; font-size: 1.125rem; } .try-first .btn { grid-column: 2; grid-row: 1 / 3; } html[data-size='3'] .try-first { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; } html[data-size='3'] .try-first .btn { grid-area: auto; } .try-more { margin: 1.4rem 0 0.5rem; font-size: 1.375rem; line-height: 1.2; }`); document.adoptedStyleSheets.push(s);
   }
 };
 for (const [size, [width, height, scale, big]] of Object.entries(SIZES)) await Promise.all(Object.entries(WAYS).map(async ([way, how]) => {
