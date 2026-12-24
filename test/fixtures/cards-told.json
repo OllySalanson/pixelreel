@@ -994,7 +994,7 @@
   {
    "name": "delete_reel",
    "title": "Delete a pixel reel",
-   "description": "Deletes a reel and its recordings and video. Its links stop working. Only whoever made it can, with the key make_reel gave them.",
+   "description": "Deletes a reel and its recordings and video. Its links stop working. Only whoever made it can, with the key make_reel gave them. The key is only in the chat where the reel was made, and it can be deleted there. One made on the website is under Your reels there, on the device it was made on. Or whoever made it can write to hello@pixelreel.pro.",
    "inputSchema": {
     "type": "object",
     "additionalProperties": false,
@@ -2038,7 +2038,7 @@
   {
    "name": "delete_reel",
    "title": "Delete a pixel reel",
-   "description": "Deletes a reel and its recordings and video. Its links stop working. Only whoever made it can, with the key make_reel gave them.",
+   "description": "Deletes a reel and its recordings and video. Its links stop working. Only whoever made it can, with the key make_reel gave them. The key is only in the chat where the reel was made, and it can be deleted there. One made on the website is under Your reels there, on the device it was made on. Or whoever made it can write to hello@pixelreel.pro.",
    "inputSchema": {
     "type": "object",
     "additionalProperties": false,
