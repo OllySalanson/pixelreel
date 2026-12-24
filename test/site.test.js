@@ -2948,7 +2948,7 @@ describe('a reel that fills the screen', () => {
     const full = { classList: { contains: (name) => name === 'is-full' } };
     globalThis.document = { fullscreenElement: full, exitFullscreen: () => { exits += 1; return new Promise((go) => { leave = go; }); } };
     try {
-      const reel = Object.assign(Object.create(ReelPlayer.prototype), { root: full, leaving: null });
+      const reel = Object.assign(Object.create(ReelPlayer.prototype), { root: full, leaving: null, filled: (on) => done.push(on ? 'full' : 'put back') });
       reel.leaveFull().then(() => done.push('box'));
       reel.leaveFull().then(() => done.push('again'));   // pressed twice, or the theatre's link and its closing, as it leaves
       await new Promise((go) => setImmediate(go));
@@ -2957,7 +2957,7 @@ describe('a reel that fills the screen', () => {
       globalThis.document.fullscreenElement = null;
       leave();
       await new Promise((go) => setImmediate(go));
-      assert.deepEqual(done, ['box', 'again']);
+      assert.deepEqual(done, ['put back', 'box', 'again'], 'the film first, should the browser not say so itself');
       assert.equal(reel.leaving, null);
       // laid over the page instead, as on an iPhone: back at once
       const filled = [];

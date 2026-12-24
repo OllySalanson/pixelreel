@@ -53,6 +53,9 @@ export const nowPlaying = (reel, index, hushed = false) => ({
  */
 export const onItsSide = ({ width, height, mouse = false }) => !mouse && width > height && height <= 500;
 
+/** How long after a full screen is asked to go the page looks for itself whether it has. */
+const SETTLED_MS = 700;
+
 /** Whether the screen itself is on its side, which it says as it is turned, before the page is laid out again; an iPhone before iOS 16.4 has only the window's word for it. */
 const sideways = () => (globalThis.screen?.orientation?.type ? screen.orientation.type.startsWith('landscape') : Math.abs(globalThis.orientation ?? 0) === 90);
 
@@ -439,6 +442,7 @@ export class ReelPlayer {
       this.fullKey.onclick = (e) => this.pressedFull(e);
       this.root.addEventListener('pointermove', () => this.stir());
       this.root.addEventListener('fullscreenchange', () => this.filled(document.fullscreenElement === this.root));
+      globalThis.addEventListener?.('resize', () => this.settle());
       // the screen's own event, in which a browser will fill the screen with no press
       const turned = () => this.turned();
       if (globalThis.screen?.orientation?.addEventListener) screen.orientation.addEventListener('change', turned);
@@ -571,7 +575,10 @@ export class ReelPlayer {
    */
   leaveFull() {
     if (document.fullscreenElement === this.root) {
-      this.leaving ??= document.exitFullscreen().catch(() => {}).then(() => { this.leaving = null; });
+      if (!this.leaving) {
+        const late = setTimeout(() => this.settle(), SETTLED_MS);
+        this.leaving = document.exitFullscreen().catch(() => {}).then(() => { clearTimeout(late); this.leaving = null; this.settle(); });
+      }
       return this.leaving;
     }
     if (this.root.classList.contains('is-filling')) this.filled(false);
@@ -616,6 +623,15 @@ export class ReelPlayer {
     this.byTurning = true;
     await this.toggleFull({ lock: false });
     if (!sideways()) this.leaveFull();   // turned back before the browser had filled it
+  }
+
+  /**
+   * Puts right a page that has not been told what the browser did with its full screen: on a phone turned upright, still working hard, the browser had
+   * left it and 3.5 seconds later had not said so, and the film lay over the page with nothing in it (24 Dec 2026).
+   */
+  settle() {
+    const { classList } = this.root, full = document.fullscreenElement === this.root;
+    if (!classList.contains('is-filling') && classList.contains('is-full') !== full) this.filled(full);
   }
 
   /** Marks the reel as filling the screen or not: `over` when it is laid over the page because the browser would not do it. */

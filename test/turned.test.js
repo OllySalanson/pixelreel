@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { afterEach, test } from 'node:test';
 import { ReelPlayer } from '../site/js/player.js';
 
@@ -69,6 +70,27 @@ test('a phone turned back before the browser has filled the screen has its page'
   const it = turning(), fills = it.player.root.requestFullscreen;
   it.player.root.requestFullscreen = async () => { globalThis.screen.orientation.type = 'portrait-primary'; await fills(); };
   try { await it.turn('landscape-primary'); assert.equal(it.full(), ''); } finally { it.done(); }
+});
+
+test('a page never told that the browser left its full screen finds it out, as the leaving ends, and as its size changes', async () => {
+  // a real Android phone, turned upright: the browser had let go, and the film lay over the page, empty (24 Dec 2026)
+  const it = turning();
+  try {
+    const page = globalThis.document;
+    page.exitFullscreen = async () => { page.fullscreenElement = null; };   // and says nothing
+    await it.turn('landscape-primary');
+    assert.equal(it.full(), 'is-full');
+    await it.turn('portrait-primary');
+    assert.equal(it.full(), '', 'as the leaving ends');
+    await it.turn('landscape-primary');
+    page.fullscreenElement = null;   // left by the browser itself
+    it.player.settle();
+    assert.equal(it.full(), '', 'as the size of the page changes');
+    it.player.filled(true, true);
+    it.player.settle();
+    assert.equal(it.full(), 'is-full is-filling', 'one laid over the page has no full screen of the browser\'s to leave');
+  } finally { it.done(); }
+  assert.match(readFileSync(new URL('../site/js/player.js', import.meta.url), 'utf8'), /addEventListener\?\.\('resize', \(\) => this\.settle\(\)\);/);
 });
 
 test('one played on a phone already on its side is let go of as it is turned upright, and one filled by its button is not', async () => {
