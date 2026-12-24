@@ -11,7 +11,7 @@
 
 | How it works, opened after the biggest letters were chosen in one tab and a blue paper in another: before, then now |
 | --- |
-| ![The top of How it works on a phone, twice. Before, on blue paper, its words are in the usual small letters. Now they are on blue paper in the biggest letters of OpenDyslexic.](../../log/2026-12-24-letters-chosen-in-one-tab-stay-as-2ba8.jpg) |
+| ![The top of How it works on a phone, twice. Before, its words are in the usual small letters. Now they are in the biggest letters of OpenDyslexic.](../../log/2026-12-24-letters-chosen-in-one-tab-stay-as-2ba8.jpg) |
 
 ## Walked
 
