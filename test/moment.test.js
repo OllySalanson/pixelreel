@@ -35,8 +35,8 @@ describe('what kind of moment it is, as Claude says (moment.mjs)', () => {
     assert.match(momentAsk(letter), /^<typed>Dear Mr Shah, Window 0 .* \[\.\.\.\] .* Anna Bell Housing office<\/typed>$/, 'and a letter alone is how it begins and how it ends');
     const said = asked[0].output_config.format.schema.properties.moment.enum;
     // two by another name: a gas bill, and a landlord's notice, were `home` to it (24 Dec 2026)
-    for (const kind of KINDS.filter((one) => one !== 'talk')) assert.ok(said.includes({ home: 'abused', held: 'enslaved' }[kind] ?? kind), kind);
-    for (const [called, kind] of [['abused', 'home'], ['enslaved', 'held'], ['worry', 'worry']]) assert.equal(await createMoment({ client: claude({ moment: called }) })('he has my passport'), kind);
+    for (const kind of KINDS.filter((one) => one !== 'talk')) assert.ok(said.includes({ home: 'abused', cared: 'vulnerable', held: 'enslaved' }[kind] ?? kind), kind);
+    for (const [called, kind] of [['abused', 'home'], ['vulnerable', 'cared'], ['enslaved', 'held'], ['worry', 'worry']]) assert.equal(await createMoment({ client: claude({ moment: called }) })('he has my passport'), kind);
     assert.ok(spent.every((cents) => cents > 0 && cents < 0.5));
     assert.doesNotMatch(logged.join('\n'), /uncle|child|fault/, 'and neither the words nor what they are is in the log');
   });
