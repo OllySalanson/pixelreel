@@ -4,10 +4,10 @@ export const question = 'How did people wake before alarm clocks?', title = 'BEF
 export const says = [
   'Most people woke with daylight or bells. Or someone was paid to knock on their window.',
   'In summer, daylight came early and work began with it. So light sleepers woke naturally.',
-  'Winter mornings were darker, so towns relied on church and factory bells. Farm animals, especially roosters, also woke households early.',
+  'Winter mornings were darker, so towns relied on church and factory bells. Farm animals, especially cockerels, also woke households early.',
   'Some used candle clocks or sand glasses to mark the night. These helped only roughly, so mistakes were common.',
   'In factory towns, knocker-uppers walked the streets tapping windows with sticks. Their knocking did the job a phone alarm does.',
-  'Cheap mechanical alarm clocks arrived in the late eighteen hundreds and spread widely. They rang reliably, without anyone standing by.',
+  'Cheap wind-up alarm clocks came in from the late eighteen hundreds. By the nineteen forties they had put most of the knockers out of work.',
   'So waking shifted from daylight and other people to a small machine. But we still wake to someone else\'s timetable.'
 ];
 export const seconds = [5.1, 6.3, 9.3, 7, 7.1, 8, 7.3];
