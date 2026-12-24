@@ -34,7 +34,7 @@ describe('a reel that showed who to ring', () => {
   const door = new Door({
     settings: doorSettings({ PIXELREEL_DOOR: '1', PIXELREEL_TURNSTILE_SITEKEY: TURNSTILE_TEST.passes, PIXELREEL_TURNSTILE_SECRET: 'live-secret', PIXELREEL_DOOR_SECRET: SECRET, PIXELREEL_DOOR_DB: 'memory', PIXELREEL_REELS_WITHOUT_ACCOUNT: '1/day', PIXELREEL_REELS_PLAN_FREE: '3/month' }),
     db, reels, baseUrl: BASE, mail: async (message) => { mails.push(message); }, robot: async () => ({ ok: true }), resolve: async () => [{ exchange: 'mx.example.org', priority: 10 }], now: () => now,
-    till: () => ({ page: {}, settings: {}, fresh: async (account) => account, reelsOf: () => 5, offer: () => null, ownOf: () => null, more: () => null, handle: async () => false, close: async () => null })
+    till: () => ({ page: {}, settings: {}, fresh: async (account) => account, reelsOf: () => 5, offer: () => null, nothingMore: () => false, ownOf: () => null, more: () => null, handle: async () => false, close: async () => null })
   });
   let writes = async () => TEA, says = {};   // what the writer does, and what Claude says of each: { asked, made }, a kind or a wait for one
   const server = createService({ reels, baseUrl: BASE, trustProxy: true, limits: { tries: new RateLimit({ perHour: 1000, perDay: 1000 }) }, writer: (...given) => writes(...given), door, log: () => {} });
