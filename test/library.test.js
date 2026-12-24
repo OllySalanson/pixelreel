@@ -61,6 +61,21 @@ describe('the library', () => {
       assert.deepEqual(e.look, d.look, 'nor when a scene calls them something else and gives them another id');
     });
 
+    it('gives whoever is dressed for a job a face, all through the reel, and leaves a plain outline as it is', () => {
+      // 24 Dec 2026: a nurse was an outline all one colour, uniform and head alike, so blue in the face with no eyes
+      const nurse = (more) => ({ id: 'nurse', is: 'person', spot: 'left', label: 'Nurse', ...more });
+      const [[on], [off, you]] = cast([nurse({ wears: 'nurse' })], [nurse(), { id: 'you', is: 'person', spot: 'right', label: 'You' }]);
+      assert.ok(['woman', 'man'].includes(on.is) && Object.values(SKINS).includes(on.look.S), 'somebody, with skin and hair');
+      assert.deepEqual([off.is, off.look.S, off.look.H], [on.is, on.look.S, on.look.H], 'and the same one out of uniform');
+      assert.equal(you.is, 'person');
+      const says = (line) => samePeople([{ type: 'stage', place: 'home', things: [nurse({ wears: 'nurse' })], moves: [] }], [line])[0].things[0].is;
+      assert.deepEqual([says('She cleans your arm.'), says('Then he puts on a plaster.')], ['woman', 'man'], 'as the line calls them');
+      const seen = Object.keys(WEARS).filter((name) => WEARS[name]).map((wears) => cast([{ id: wears, is: 'person', spot: 'left', wears }])[0][0]);
+      assert.ok(seen.every(({ is }) => is !== 'person'), 'whatever they wear');
+      const women = seen.filter(({ is }) => is === 'woman').length / seen.length;
+      assert.ok(women > 0.4 && women < 0.6, `as often a woman as a man: ${women}`);
+    });
+
     it('keeps the skin and hair any scene says, and lets each scene say its own clothes', () => {
       const [[a], [b]] = cast([son('Your son')], [son('Feels better', { skin: 'deep', hair: 'blonde', wears: 'pyjamas' })]);
       assert.deepEqual([a.look.S, a.look.H], [SKINS.deep, HAIRS.blonde], 'also in the scenes before it');

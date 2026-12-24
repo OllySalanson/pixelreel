@@ -100,8 +100,11 @@ const OVERLAP = 6;
 /** And how far whatever eats may, with what it eats: its nose is in the grass, or on the mouse. */
 const AT_TABLE = 20;
 
-/** How big a thing is drawn: picture pixels to one of its drawing's. One size of pixel throughout, and a big thing a little bigger. */
-export const SIZES = { medium: 3, big: 4 };
+/**
+ * How big a thing is drawn: picture pixels to one of its drawing's. One size of pixel throughout, and a big thing a little bigger. What fits
+ * in a hand is small beside a person, where the service brings it on (service/swap.mjs); no writer is told of it (format.js).
+ */
+export const SIZES = { small: 2, medium: 3, big: 4 };
 
 /** The cast who come back in every reel: Reelie, the film reel who presents. The people are in the library (woman, man, ...). */
 export const CAST = ['reelie'];

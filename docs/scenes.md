@@ -292,6 +292,9 @@ it, and up to six `moves` between them, each landing on the words the narrator s
   a scene calls them, by their label or their `id` (`samePeople` in `src/pictures.js`): so give one
   person one `id` that says who they are (`son`, not `a`), and two people two. Skin and hair said
   in one scene hold in all of them, and an outline who is a woman in another scene is her there too.
+  And an outline who `wears` something for a job in any scene is a woman or a man all through the reel, with a
+  face, skin and hair of their own: all one colour, a nurse had a blue head and no eyes (24 Dec 2026). They are who
+  the lines call them ("she", "his"), or as often a woman as a man, by their label.
 - `moves`: each `{ "do", ... }`, in the order they happen. `arrive` (`who`) drops a thing in;
   `send` (`what`, `from`, `to`, `again?`) flies something small across, and bounces it back
   off a `block` (`from`, `to`), a barrier that rises between two things; `flow` (`from`, `to`)
