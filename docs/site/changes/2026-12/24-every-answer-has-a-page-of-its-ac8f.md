@@ -12,7 +12,7 @@
 
 | On a laptop, on a phone, on paper, and as a link to it is sent |
 | --- |
-| ![](../../log/2026-12-24-every-answer-has-a-page-of-its-ac8f.jpg) |
+| ![A flamingo on one leg in a player with a gold Play under it; below, Or read it., and the same drawings as the frames of a comic, each with its line under it, and the last one empty. Beside it the same page on a phone, then one printed sheet with all seven frames, a line to write on and a square to scan, and last the picture a link shows: the flamingo at sunset, a gold Play key, 0:57, and Why do flamingos stand on one leg?](../../log/2026-12-24-every-answer-has-a-page-of-its-ac8f.jpg) |
 
 ## Walked
 
