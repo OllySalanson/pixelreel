@@ -4717,7 +4717,11 @@ describe('a finger\'s press', () => {
     for (const name of drawn) assert.ok(rules.some(({ names, says }) => names.includes(name) && /-webkit-touch-callout: none; -webkit-user-select: none; user-select: none;/.test(says)), name);
     assert.match(css, /@media \(pointer: coarse\) \{ \.on-reelie, \.on-reelie \* \{ -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; \} \}/);
     const scenery = readFileSync(root('site/js/scenery.js'), 'utf8');
-    for (const type of ['pointermove', 'pointerdown']) assert.match(scenery, new RegExp(`addEventListener\\('${type}', over, \\{ passive: true \\}\\);`), 'a finger comes down with no move before it');
+    assert.match(scenery, /addEventListener\('pointermove', over, \{ passive: true \}\);/);
+    assert.match(scenery, /addEventListener\('pointerdown', \(e\) => \{[^\n]*\n {4}over\(e\);/, 'a finger comes down with no move before it');
+    // on a phone, Safari makes no click of a finger on what is only painted: Reelie slept on through it (24 Dec 2026)
+    assert.doesNotMatch(scenery, /addEventListener\('click'/);
+    assert.match(scenery, /addEventListener\('pointerup', \(e\) => \{\n {4}const scene = down && Math\.hypot\(e\.clientX - down\.x, e\.clientY - down\.y\) < TAP \? down\.scene : null;/);
     assert.match(scenery, /addEventListener\('mousedown', \(e\) => \{ if \(e\.detail > 1 && !calm\(\) && onReelie\(e\)\) e\.preventDefault\(\); \}\);/);
   });
 });

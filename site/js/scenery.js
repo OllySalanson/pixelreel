@@ -16,6 +16,7 @@ const FOOT = 96;        // how much of a scene's foot must show before it counts
 const WATCH_MS = 6000;  // how long Reelie goes on looking at a pointer that has stopped moving
 const CORNER_KEY = 72;  // how far over the window's foot Reelie's own must be before it comes up from behind the film: clear of the key in the window's corner
 const HOLE = 40, HOLES = 9;   // how far apart the film's holes are, in page pixels, and how many go by as Reelie turns once
+const TAP = 16;         // how far a finger may slip, in page pixels, and still have pressed
 const HOP_MS = 600;     // how long to draw every frame after Reelie is pressed
 
 export function startScenes() {
@@ -141,15 +142,23 @@ export function startScenes() {
     for (const entry of entries) size(scenes.find((s) => s.canvas === entry.target));
   });
   for (const scene of scenes) { seen.observe(scene.canvas); sized.observe(scene.canvas); }
+  const looksAt = ({ clientX, clientY }) => { pointerAt = { x: clientX, y: clientY, when: performance.now() }; };
   const over = (e) => {
-    pointerAt = { x: e.clientX, y: e.clientY, when: performance.now() };
+    looksAt(e);
     document.documentElement.classList.toggle('on-reelie', !calm() && Boolean(onReelie(e)));
   };
   addEventListener('pointermove', over, { passive: true });
-  addEventListener('pointerdown', over, { passive: true });   // a finger comes down with no move before it: the page knows at once whether it is on Reelie
+  // A press is heard as it lifts, near where it came down, not by its click: Safari on a phone makes no click of a finger on what is only painted
+  let down = null;
+  addEventListener('pointerdown', (e) => {   // a finger comes down with no move before it: the page knows at once whether it is on Reelie
+    over(e);
+    down = e.button || calm() ? null : { scene: onReelie(e), x: e.clientX, y: e.clientY };
+  }, { passive: true });
+  addEventListener('touchmove', (e) => looksAt(e.touches[0]), { passive: true });   // and its eyes follow a finger wherever it goes, while it moves the page too
   addEventListener('mousedown', (e) => { if (e.detail > 1 && !calm() && onReelie(e)) e.preventDefault(); });   // pressed quickly, over and over, it is Reelie that is pressed, and no words near it are picked
-  addEventListener('click', (e) => {
-    const scene = calm() ? null : onReelie(e);
+  addEventListener('pointerup', (e) => {
+    const scene = down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < TAP ? down.scene : null;
+    down = null;
     if (!scene) return;
     scene.poked = performance.now();
     scene.pokes++;
