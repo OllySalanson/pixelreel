@@ -5,8 +5,21 @@
 // which boot.js sets before the page is drawn, so nothing jumps. With the front door off, none of it is there.
 // `picture` is spriteSvg of an everyday icon (site.mjs), which this may not ask for itself, as site.mjs asks for this.
 
-/** The big words: `out`, the home page's own, for everybody else. When more reels come is said by door.js (showLeft), and boot.js. */
-export const frontTitleHtml = (out) => `<span class="for-out">${out}</span><span class="for-in">What shall we make?</span><span class="for-used" data-refilled></span>`;
+/**
+ * The big words: `out`, the home page's own, for everybody else. When more reels come is said by door.js (showLeft), and boot.js; and
+ * straight after paying (`till`), once, that it is paid is the first thing on the page (`data-paying`, boot.js).
+ */
+export const frontTitleHtml = (out, { till = false } = {}) => `<span class="for-out">${out}</span><span class="for-in">What shall we make?</span><span class="for-used" data-refilled></span>${till ? '<span class="for-paid">Paid. Thank you.</span>' : ''}`;
+
+/**
+ * Straight under those words after paying, once: what they now have and until when, then what is taken next (startThanks, till.js,
+ * says both), how to stop, and that a receipt is coming (`paid` in letters.mjs). Said small and last, under the box, nobody could
+ * say what they had bought, or whether more would be taken (four fresh readers, 23 Dec 2026).
+ */
+export const justPaidHtml = () => `<div class="just-paid" data-quiet>
+      <p class="just-paid-has" id="just-paid-has" role="status"></p>
+      <p><span id="just-paid-next"></span> Stop any time in <a href="/you">your account</a>. Your receipt is on its way by email.</p>
+    </div>`;
 
 /**
  * Four ways to begin, each a small moving picture (a scene of reels/starters): its words, and what the box then asks for. A press
@@ -23,7 +36,8 @@ const cardHtml = (attributes, reel, scene, words) => `
       <li><button class="starter" type="button" ${attributes}><canvas class="shot" data-reel="${reel}" data-scene="${scene}" data-loop width="960" height="540" aria-hidden="true"></canvas><span>${words}</span></button></li>`;
 
 /**
- * What stands beside the box: the newest reel made on this device (startNext, mine.js, puts it in), or the ways to begin. With no
+ * What stands beside the box: the newest reel made on this device (startNext, mine.js, puts it in), one card with the key that sends
+ * it, or the ways to begin. With no
  * new reels left, in the box's place, a way to more where there is a till (`till`), before that reel, or `watch` ({ name, scene,
  * title }) to play where none was made here.
  */
@@ -33,7 +47,7 @@ export const frontSideHtml = (watch, { till = false, picture }) => `<div class="
     </div>
     <div class="next-reel" id="next-reel">
       <div id="next-poster"></div>
-      <button class="btn btn-paper" type="button" id="next-send" data-send="" data-path="" data-says="#next-says" disabled>${picture('letter')}<span>Send it</span></button>
+      <button class="btn btn-paper" type="button" id="next-send" data-send="" data-path="" data-says="#next-says" disabled>${picture('letter')}<span>Send this reel</span></button>
       <p class="next-says" id="next-says" role="status" data-quiet></p>
     </div>
     <ul class="starters front-start" role="list" aria-label="Start with">${STARTERS.map(([words, asks], i) => cardHtml(`data-starter="${asks}"`, 'starters', i + 1, words)).join('')}

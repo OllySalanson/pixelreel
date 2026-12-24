@@ -2515,8 +2515,11 @@ tick on the person in the bar.
 
 **The front page of somebody signed in** (`service/front.mjs`, 23 Dec 2026) is the home page's address, and its box, with
 everything meant for a stranger left out: it asks "What shall we make?", says how many new reels are left beside Make it, and has
-their newest reel beside it, with Send it, or four ways to begin where none was made on this device (small moving pictures, the
-reel `starters`; a press only puts the keyboard in the box, asking for that). The bar's own Make is left out there, as Make it is
+their newest reel beside it, one card with Send this reel in it, or four ways to begin where none was made on this device (small
+moving pictures, the reel `starters`; a press only puts the keyboard in the box, asking for that). On a computer the box and what is
+beside it are one height. **Straight after paying** (`#paid=yes`, `startThanks` in `site/js/till.js`) its big words are "Paid. Thank
+you.", once, and under them what they have and until when, what is taken next, how to stop, and that a receipt is coming; opened
+again, it asks what to make. The bar's own Make is left out there, as Make it is
 right under it. With none left it says when more come, with four examples to watch, and a way to more where the till is on. All of
 it is in the page of everybody the door is on for, shown by three marks on `<html>`: `data-account`, `data-newest` and `data-left`,
 which `boot.js` sets before the page is drawn from what this device last saw (`REELS_LEFT`, `site/js/door.js`, which holds the

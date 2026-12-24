@@ -1,10 +1,11 @@
 // The pages of somebody with an account (service/member.mjs): their own (/you, site/js/you.js) and the plans (/plans, startPlans
 // in site/js/till.js), each on the page as the service sends it. Every price and name is made up.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { pagesAt, sitemapXml, sitePage } from '../service/site.mjs';
 import { SIGNED_SAYS } from '../site/js/door.js';
-import { PAID_SAYS, startPlan, startPlans, TILL_SAYS } from '../site/js/till.js';
+import { PAID_SAYS, startPlan, startPlans, startThanks, thanksSays, TILL_SAYS } from '../site/js/till.js';
 import '../site/js/ownend.js';   // the page fetches it as it needs it: read already here, or a busy machine takes longer over it than a test waits
 import { CLOSE_SAYS, startYou, waySays } from '../site/js/you.js';
 import { onPage, settle } from './small-page.js';
@@ -329,5 +330,56 @@ describe('the page that says how to delete an account', () => {
     assert.match(you, />Close account<\/button>/);
     assert.match(html, /<strong>Yes, close it<\/strong>/);
     assert.match(page('privacy', OFF), /<a href="\/account\/delete">Close it any time<\/a>/, 'and the privacy page leads to it');
+  });
+});
+
+describe('the home page straight after paying', () => {
+  const back = (answer, address = '/#paid=yes', look) => onPage(page('home'), { address, answer }, async (at) => {
+    document.documentElement.dataset.paying = address.split('=')[1];   // as boot.js has it
+    await startThanks();
+    await look({ ...at, paying: document.documentElement.dataset.paying });
+  });
+
+  it('says first that it is paid, what they have and until when, and what is taken next', async () => {
+    // four fresh readers, 23 Dec 2026: it said "Thank you. That is paid." small, under the box, and none of them could say what they
+    // had bought, until when, or whether more would be taken
+    await back(() => Response.json(paying('on', { left: 10 })), '/#paid=yes', async ({ $, paying: mark }) => {
+      assert.equal($('just-paid-has').textContent, 'You have 10 new reels until 23\u00a0January.');
+      assert.equal($('just-paid-next').textContent, 'Then \u00a31 a month for 10 more.');
+      assert.equal($('mynotes-says').textContent, '', 'and not again under the box');
+      assert.equal(mark, 'yes');
+      assert.equal(location.hash, '', 'said once: opened again, the page asks what to make');
+    });
+    const home = page('home');
+    assert.match(home, /<h1 id="hero-title">.*<span class="for-paid">Paid\. Thank you\.<\/span><\/h1>/);
+    assert.match(home, /<div class="just-paid" data-quiet>[\s\S]*?<a href="\/you">your account<\/a>\. Your receipt is on its way by email\.<\/p>\s*<\/div>\s*<aside class="mynotes"/, 'over the box');
+    assert.doesNotMatch(home, /just-paid[^>]*>[^<]*£/, 'and no price in the page itself');
+    assert.doesNotMatch(page('home', OFF), /for-paid|just-paid/, 'nothing of it with nothing to buy');
+  });
+
+  it('says how many are left of a plan changed part way, and nothing of the next month to somebody who has stopped', () => {
+    const { pay } = paying('on', { reels: 20, left: 17, price: '£4' });
+    assert.deepEqual(thanksSays(pay), { has: 'You have 17 new reels until 23\u00a0January.', next: 'Then £4 a month for 20 more.' });
+    assert.deepEqual(thanksSays({ ...pay, left: 1, state: 'ends' }), { has: 'You have 1 new reel until 23\u00a0January.', next: '' });
+    assert.equal(thanksSays({ ...pay, until: null }).has, 'You have 17 new reels.');
+  });
+
+  it('thanks nobody who has not paid, and still thanks somebody it cannot ask about', async () => {
+    await back(() => Response.json({ signedIn: true, plans: [small], seller: SELLER }), '/#paid=yes', async ({ $, paying: mark }) => {
+      assert.deepEqual([mark, $('just-paid-has').textContent], [undefined, '']);
+    });
+    await back(() => Response.json({}), '/#paid=no', async ({ $, paying: mark }) => {
+      assert.deepEqual([mark, $('mynotes-says').textContent], [undefined, PAID_SAYS.no]);
+    });
+    await back(() => new Response('', { status: 503 }), '/#paid=yes', async ({ $, paying: mark }) => {
+      assert.deepEqual([mark, $('just-paid-has').textContent, $('just-paid-next').textContent], ['yes', 'Your new reels are ready to use.', '']);
+    });
+  });
+
+  it('is one screen with the days after it: the box and the reel beside it level, and one gold thing to press', () => {
+    const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
+    assert.match(css, /\n {2}:root\[data-account="in"\] #make > :is\(\.mynotes, \.used-now, \.next-reel, \.starters\) \{ grid-column: 1; grid-row: 2; \}\n {2}:root\[data-account="in"\] #make > :is\(\.next-reel, \.starters\) \{ grid-column: 2; \}/, 'one row, so one top and one foot');
+    assert.match(css, /\n:root\[data-account="in"\] #make \.mynotes-make\.is-empty:not\(:disabled\) \{ --bg: var\(--gold\);/);
+    assert.match(css, /\n\.left-tag \{(?![^}]*(?:background|box-shadow))[^}]*\}/, 'how many are left is words, not a key');
   });
 });

@@ -1228,7 +1228,7 @@ describe('the website with the front door on', () => {
       const front = startDoor();
       await new Promise((done) => { setTimeout(done, 10); });
       const kept = JSON.parse(page.stored.get(REELS_LEFT));
-      assert.deepEqual([kept.none, kept.until, kept.says['reels-left']], [true, back, '0 left']);
+      assert.deepEqual([kept.none, kept.until, kept.says['reels-left']], [true, back, '0 reels left']);
       assert.doesNotMatch(page.stored.get(REELS_LEFT), /jo@/, 'never whose they are');
       assert.equal(globalThis.document.documentElement.dataset.left, 'none');
       await front.leave();
@@ -1241,10 +1241,11 @@ describe('the website with the front door on', () => {
   it('says how many reels are left beside Make it, and with none when more come', () => {
     const now = Date.parse('2026-12-20T10:00:00Z'), back = Date.parse('2027-01-01T00:00:00Z'), at = { now, zone: 'Europe/London' };
     assert.deepEqual(leftHere({ left: 2, most: 3, period: 'month', back }, at), { none: false, paid: false, more: false, until: back, says: {
-      'reels-left': '2 left', refilled: '3 more on 1 January', used: 'You made all 3 this month.',
+      'reels-left': '2 reels left', refilled: '3 more on 1 January', used: 'You made all 3 this month.',
       'left-says': '2 reels left this month', 'left-more': '3 more on 1 January.', 'plan-more': '', 'plan-name': 'Free', 'plan-most': '3', 'plan-period': 'month'
     } });
     const paid = leftHere({ left: 1, most: 20, period: 'paid', back, called: 'Big' }, at), one = paid.says;
+    assert.equal(one['reels-left'], '1 reel left', 'of what, too: "40 left" beside the button said nothing to four fresh readers (23 Dec 2026)');
     assert.deepEqual([one['left-says'], one['plan-name'], one['plan-most'], one['plan-period'], paid.paid, paid.more], ['1 reel left this month', 'Big', '20', 'month', true, false], 'a plan paid for, by its name');
     // fresh eyes 6, 23 Dec 2026: somebody who had stopped paying was still told that a hundred more came
     const last = (left) => { const { says } = leftHere({ left, most: 20, period: 'paid', back, called: 'Big', then: 3 }, at); return [says['left-says'], says['left-more'], says.refilled]; };

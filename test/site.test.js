@@ -539,6 +539,14 @@ describe('the site\'s own pictures', () => {
     assert.deepEqual(eyes({ pointer: [300, 200], still: true }), []);
   });
 
+  it('has Reelie stand clear of the key in the window\'s corner on a computer, awake at the top and asleep at the foot', () => {
+    // 23 Dec 2026: it stood behind Suggest a change, 212 of the page's pixels wide, four to one of these
+    for (const [name, wide] of [['hero', [250, 341, 360, 477, 640]], ['footer', [250, 341, 360, 477, 640]]]) {
+      for (const w of wide) assert.ok(SCENES[name](createKit(fakeContext()), w, 234, 30, { paper: '#faf3e1' }).reelie[0] * 4 >= 212 + 16, `${name} at ${w * 4}`);
+      assert.equal(SCENES[name](createKit(fakeContext()), 98, 234, 30, { paper: '#faf3e1' }).reelie[0], 12, 'on a phone, where it always stood');
+    }
+  });
+
   it('has Reelie hop when it is pressed, and say something new each time', () => {
     assert.equal(hopHeight(-1), 0);
     assert.equal(hopHeight(0), 0);
@@ -3124,6 +3132,7 @@ describe('before the page is drawn', () => {
     tag.textContent = '';
     const paid = at({ left: kept(0, later), places, at: '/you#paid=yes' });
     assert.deepEqual([paid.left, paid.paying, tag.textContent], [undefined, 'yes', '']);
+    assert.equal(at({ at: '/you#paid=wait' }).paying, 'wait', 'how it went, as only yes is thanked for');
     assert.equal(at({ left: kept(2, later), at: '/you' }).paying, undefined);
   });
 

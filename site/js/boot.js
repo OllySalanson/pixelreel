@@ -121,8 +121,10 @@
     try { root.dataset.account = localStorage.getItem('pixelreel-account') === 'in' ? 'in' : 'out'; } catch { root.dataset.account = 'out'; }
     // and how many new reels they had left (REELS_LEFT, door.js, which asks again as it wakes), put on the page as it is read: with
     // none, until more come, the home page says when that is in the place of its box
-    // (never as they come back from paying, when what was kept is from before: their plan and count wait for the service, till.js)
-    if (/^#paid=/.test(globalThis.location?.hash ?? '')) root.dataset.paying = 'yes';
+    // (never as they come back from paying, when what was kept is from before: their plan and count wait for the service, till.js; and
+    // how that went, `yes` where it is paid, is the first thing the home page says)
+    const paying = /^#paid=([a-z]+)/.exec(globalThis.location?.hash ?? '')?.[1];
+    if (paying) root.dataset.paying = paying;
     try {
       const kept = JSON.parse(localStorage.getItem('pixelreel-left') || 'null');
       if (!root.dataset.paying && root.dataset.account === 'in' && kept?.until > Date.now()) left = kept;
