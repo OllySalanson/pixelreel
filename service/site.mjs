@@ -1561,7 +1561,7 @@ export function watchTitle(name) {
   return `${title}${SERIOUS.includes(name) ? '' : endsItself(title) ? ' A short cartoon' : ': a short cartoon'} - Pixel Reel`;
 }
 
-export function watchPage(name, baseUrl, { listed = false, here = false, counting = null, door = null } = {}) {
+export function watchPage(name, baseUrl, { listed = false, here = false, mic = false, counting = null, door = null } = {}) {
   const title = reelTitle(name), next = WATCH[(WATCH.indexOf(name) + 1) % WATCH.length];
   return sitePage('watch', baseUrl, {
     listed,
@@ -1574,7 +1574,8 @@ export function watchPage(name, baseUrl, { listed = false, here = false, countin
     imagealt: reelPictureAlt(title),
     fetch: `/reels/${name}/reel.json /reels/${name}/audio/manifest.json`,
     values: {
-      here: here ? 'on' : 'off',   // whether the service makes reels itself, for where "Want one of your own?" leads
+      here: here ? 'on' : 'off', mic: here && mic ? 'on' : 'off',   // whether the service makes reels itself, for the box beside the reel, or where "Want one of your own?" leads; and whether it hears
+      ownshown: here ? ' hidden' : '',
       reeltitle: escapeHtml(title), theplayer: playerHtml(name), others: postersHtml({ links: true, except: name }), sheetsteps: sheetStepsHtml(name),
       // when it ends it offers the next one round: after the last example, the reel that explains Pixel Reel
       nextname: next, nexttitle: escapeHtml(reelTitle(next))
