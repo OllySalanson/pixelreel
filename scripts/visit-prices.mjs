@@ -17,11 +17,11 @@ for (let n = 0; n < 5; n++) for (const [name, site] of [['was', WAS], ['now', NO
     const look = () => { const b = document.querySelector('[data-price]'); if (b && getComputedStyle(b).visibility === 'visible' && performance.getEntriesByName('first-contentful-paint')[0]) window.seen.price ??= Math.round(performance.now()); if (document.querySelector('.sofa')?.dataset.drawn !== undefined) window.seen.sofa ??= Math.round(performance.now()); const s = document.querySelector('.sofa-screen > canvas'); if (window.seen.sofa && s?.getContext('2d').getImageData(50, 30, 1, 1).data[3]) window.seen.reel ??= Math.round(performance.now()); if (document.querySelector('[data-choose]')?.disabled === false && window.pixelreelAwake) window.seen.awake ??= Math.round(performance.now()); if (performance.now() < 25000) requestAnimationFrame(look); }; requestAnimationFrame(look);
   });
   await page.goto(`${site}/plans`, { waitUntil: 'load', timeout: 60000 }); await page.waitForTimeout(n === 0 ? 14000 : 9000);
-  const seen = await page.evaluate(() => ({ ...window.seen, fcp: Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? 0) }));
+  const seen = await page.evaluate(() => ({ ...window.seen, fcp: Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? 0), film: Math.round(performance.getEntriesByType('resource').find((e) => e.name.endsWith('wall-3.films'))?.responseEnd ?? 0), main: Math.round(performance.getEntriesByType('resource').filter((e) => e.name.includes('/js/')).at(-1)?.responseEnd ?? 0) }));
   rows[name].push({ ...seen, kb: Math.round(bytes / 1024) }); if (n === 0) say(`${name} files, KB: ${files.toSorted((a, b) => b[0] - a[0]).slice(0, 14).map((f) => f.join(' ')).join(', ')}`);
   await c.close();
 }
-for (const name of ['was', 'now']) say(`${name}: ${['fcp', 'price', 'lcp', 'sofa', 'reel', 'shift', 'kb'].map((k) => `${k} ${middle(rows[name].map((r) => r[k] ?? 0))}`).join(', ')}   (${rows[name].map((r) => r.price).join(' ')})`);
+for (const name of ['was', 'now']) say(`${name}: ${['fcp', 'price', 'lcp', 'sofa', 'film', 'reel', 'main', 'shift', 'kb'].map((k) => `${k} ${middle(rows[name].map((r) => r[k] ?? 0))}`).join(', ')}   (${rows[name].map((r) => r.price).join(' ')})`);
 // 2. how each of the words on the velvet stands out, and how big each key is
 {
   const c = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'en-GB', timezoneId: 'Europe/London' }); await quiet(c); const page = await c.newPage(); await page.goto(`${NOW}/plans`); await page.waitForTimeout(1500);
