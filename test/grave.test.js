@@ -5,7 +5,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { bustOf } from '../src/busts.js';
 import { reelFromData } from '../src/format.js';
-import { FIGURE, QUIET, calmPicture, graveScenes, moods, mourned, namesOf, nobodyIn, stillKept, tidySaid } from '../src/grave.js';
+import { FIGURE, QUIET, calmPicture, graveScenes, moods, mourned, namesOf, nobodyIn, offBack, quietPicture, stillKept, tidySaid } from '../src/grave.js';
 import { ICONS } from '../src/icons.js';
 import { createKit } from '../src/kit.js';
 import { THINGS } from '../src/library.js';
@@ -283,6 +283,22 @@ describe('the Prophet Muhammad', () => {
 });
 
 describe('the still things of a dark scene', () => {
+  it('can all be seen on the dark, in colours of their own', () => {
+    // 24 Dec 2026: the Star of David was slate on near black, 2.7 to 1, and two readers thought it defaced
+    const bank = createBank();
+    for (const name of QUIET) {
+      if (name === 'candle') continue;   // lit, and drawn for the dark
+      const found = bank.find(name), drawings = found && !Object.hasOwn(THINGS, name) ? { [name]: { rows: found.rows, ...(found.colours ? { colours: found.colours } : {}) } } : {};
+      const [{ rows, colours }] = quietPicture({ title: 'A', caption: 'A', picture: { type: 'stage', things: [{ id: 'a', is: name, label: 'A' }] } }, drawings).row;
+      const times = {};
+      for (const ch of rows.join('').replace(/[. ]/g, '')) times[ch] = (times[ch] ?? 0) + 1;
+      for (const ch of Object.keys(times)) assert.ok(offBack(colours[ch]) >= 2, `${name}: ${ch} is lost in the dark`);
+      const [main] = Object.keys(times).filter((ch) => offBack(colours[ch]) >= 3).sort((a, b) => times[b] - times[a]);
+      assert.ok(offBack(colours[main]) >= 3 && Object.keys(times).some((ch) => offBack(colours[ch]) >= 4.5), `${name} can be seen`);
+      if (name === 'star-of-david') { const [red, , blue] = [1, 3, 5].map((i) => parseInt(colours[main].slice(i, i + 2), 16)); assert.ok(blue - red >= 24, 'the star is blue'); }
+    }
+  });
+
   it('have a place in them for every faith, and only things there is a picture of', () => {
     for (const each of [['star-of-david', 'synagogue', 'torah-scroll'], ['crucifix', 'church', 'bible'], ['crescent-and-star', 'mosque', 'quran'], ['hindu-temple'], ['gurdwara'], ['pagoda']]) for (const name of each) assert.ok(QUIET.has(name), name);
     const bank = createBank();
