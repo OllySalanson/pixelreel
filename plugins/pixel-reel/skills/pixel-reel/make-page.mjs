@@ -9807,10 +9807,13 @@ function staged(t, px, stage, drawn) {
   return { still, p, times, things, sky: { moon: !brings(p, 'moon'), sun: !brings(p, 'sun'), drawn }, glide: p.opens && !still ? gliding(t, p.place, things, drawn) : null };
 }
 
+/** How far the dark behind a title's words goes on under them, in picture pixels. */
+const SHADE_UNDER = 7;
+
 /**
  * Draws stage `p` at time t, with `look(thing, i)` giving a person's colours (personLook in
  * pictures.js) and `drawn` the reel's own drawings by name.
- * One with a `shade` has a title's words over it: that many rows from the top are dark, behind its things, and it has no labels.
+ * One with a `shade` has a title's words over it: that many rows from the top are dark, and it has no labels.
  */
 function drawStage(t, px, stage, look = () => null, drawn = {}) {
   const now = staged(t, px, stage, drawn), { still, p, things, sky, glide } = now, by = glide?.place ?? 0, shot = shotAt(t, px, stage, look, drawn, still);
@@ -9820,8 +9823,13 @@ function drawStage(t, px, stage, look = () => null, drawn = {}) {
   if (by) { drawPlace(px, p.place, calm, { ...sky, strip: by < 0 ? [px.W + by, px.W] : [0, by] }); px.shift(by, 0, () => drawPlace(px, p.place, calm, sky)); }
   else if (lift) px.view({ k: 1, x: 0, y: -lift }, () => drawPlace(px, p.place, calm, { ...sky, under: lift }));
   else drawPlace(px, p.place, calm, sky);
+  const act = () => px.view(shot, () => drawActed(t, px, stage, now, look, drawn, stage.lasts ? shot : null));
+  // whoever only reaches the dark is in front of it; where anything stands as high as the words, all of it that high is behind them
+  const behind = stage.shade && [...things.values()].some((th) => th.top < stage.shade - SHADE_UNDER);
+  if (behind) px.clip([[0, 0, px.W, stage.shade]], act);
   if (stage.shade) { px.rect('rgba(11, 18, 32, 0.8)', 0, 0, px.W, stage.shade); px.rect(GOLD, 0, stage.shade, px.W, 1); }
-  px.view(shot, () => drawActed(t, px, stage, now, look, drawn, stage.lasts ? shot : null));
+  if (behind) px.clip([[0, stage.shade + 1, px.W, px.H - stage.shade - 1]], act);
+  else act();
 }
 
 /** How often a scene is looked at to tell how much of the picture it takes, in seconds. */
@@ -9972,7 +9980,7 @@ function drawActed(t, px, stage, { still, p, times, things, sky, glide }, look, 
   });
 }
 
-return { GROUND, AIR, PLACES, PLACE_SIZE, isPlaceDrawing, isPlaceName, SKY, openingStage, SPOTS, SIZES, CAST, MOVES, BRINGS, TAKES, takenBy, leftBy, WEATHER, weatherOf, LIQUIDS, liquidOf, STAINS, stainOf, LINES, lineOf, MARKS, STAGE_MAX, isThingName, nearestThing, drawingOf, thingWidth, crowded, OWN_MAX, DRAWN_MAX, dayNamed, stageProblems, drawingsProblems, moveTimes, stillSo, arrivals, carriedOn, GOES, isSomeone, stainLost, stainOn, countSays, drawStage, shotOf };
+return { GROUND, AIR, PLACES, PLACE_SIZE, isPlaceDrawing, isPlaceName, SKY, openingStage, SPOTS, SIZES, CAST, MOVES, BRINGS, TAKES, takenBy, leftBy, WEATHER, weatherOf, LIQUIDS, liquidOf, STAINS, stainOf, LINES, lineOf, MARKS, STAGE_MAX, isThingName, nearestThing, drawingOf, thingWidth, crowded, OWN_MAX, DRAWN_MAX, dayNamed, stageProblems, drawingsProblems, moveTimes, stillSo, arrivals, carriedOn, GOES, isSomeone, stainLost, stainOn, countSays, SHADE_UNDER, drawStage, shotOf };
 })();
 
 __m['grave.js'] = (() => {
@@ -10816,7 +10824,7 @@ const { FIGURE } = __m['grave.js'];
 const { ICON_SIZE, ICONS } = __m['icons.js'];
 const { PALETTE } = __m['palette.js'];
 const { outfitOn, PEOPLE, THINGS, TOPS, LEGS, WEARS } = __m['library.js'];
-const { drawingOf, drawStage, stageProblems } = __m['stage.js'];
+const { drawingOf, drawStage, SHADE_UNDER, stageProblems } = __m['stage.js'];
 const { drawn: drawnAnswer, drawnProblems, DRAWN } = __m['drawn.js'];
 const { GOES, leaves, squeeze, tosses, TOSSES_MAX, tossesShape, waves, WAVES_MAX, ways } = __m['demos.js'];
 
@@ -10919,7 +10927,7 @@ function titleFoot(px, p) {
 function title(t, px, p, drawn = {}) {
   const { W } = px;
   if (p.over) {
-    stage(t, px, { ...p.over, shade: titleFoot(px, p) + 7 }, drawn);
+    stage(t, px, { ...p.over, shade: titleFoot(px, p) + SHADE_UNDER }, drawn);
   } else {
     px.sky(NIGHT, '#2f5d8a');
     px.stars(t);
@@ -10932,11 +10940,15 @@ function title(t, px, p, drawn = {}) {
   if (p.sub) typedBlock(px, p.sub, W / 2, y + size + 8, t, 1.3, 14, LIGHT, W - 60);
 }
 
-/** A reel's name in big gold letters, dropping in to `y`, where it is `size` big (titleAt). */
-function nameOver(t, px, name, { y: rest, size }) {
+/**
+ * A reel's name in big gold letters, dropping in to `y`, where it is `size` big (titleAt). Over a picture with nothing dark put behind
+ * them (`bare`) they have a dark line all round, not on one side only: a pale sky is as light as gold.
+ */
+function nameOver(t, px, name, { y: rest, size }, bare = false) {
   const { W } = px, y = Math.round(px.tween(t, 0.15, 1, -50, rest, 'bounce'));
   px.text(name, W / 2, y + 2, size, INK, 'center');
-  px.text(name, W / 2, y, size, GOLD, 'center', '#7a4a24');
+  if (bare) px.ringed(name, W / 2, y, size, GOLD, 'center', INK);
+  else px.text(name, W / 2, y, size, GOLD, 'center', '#7a4a24');
 }
 
 const TICK = ['.........g', '........gg', 'g......gg.', 'gg....gg..', '.gg..gg...', '..gggg....', '...gg.....'];
@@ -11533,7 +11545,7 @@ function stage(t, px, p, drawn) { drawStage(t, px, p, (th, i) => (PEOPLE[th.is] 
 /** A drawn answer (drawn.js), with the reel's name over the top of it where it opens the reel, as a title picture has it. */
 function wholePicture(t, px, p) {
   drawnAnswer(t, px, p);
-  if (p.title) nameOver(t, px, p.title, titleAt(px, { text: p.title, over: true }));
+  if (p.title) nameOver(t, px, p.title, titleAt(px, { text: p.title, over: true }), true);
 }
 
 /** What is wrong with a stage beyond its fields' being there: stage.js checks it, and a person's skin and hair are checked here. */
