@@ -1020,7 +1020,7 @@ const waitSideHtml = () => `
   <div class="mynotes-wait mynotes-mine" id="mynotes-wait">
     <h2 class="mynotes-title" id="mynotes-wait-title">On its way</h2>
     <p class="mynotes-wait-asked" hidden></p>
-    <ul role="list">
+    <ul class="mynotes-wait-says" role="list">
       ${WAIT_SIDE.map(([icon, words]) => `<li>${spriteSvg(ICONS[icon], { scale: 2 })}<span>${words}</span></li>`).join('\n      ')}
     </ul>
     <link rel="stylesheet" href="/site/css/which.css">
@@ -1217,7 +1217,7 @@ export function postersHtml({ links = false, except = null } = {}) {
         ${links ? `<a class="poster" href="/watch/${name}"${called}>` : `<button class="poster" type="button" data-reel="${name}" data-kicker="Now showing"${called}>`}
           <canvas class="shot" data-reel="${name}" data-scene="${scene}" data-hover width="960" height="540" aria-hidden="true"></canvas>
           <span class="poster-title">${escapeHtml(reelTitle(name))}</span>
-          <span class="poster-meta"><span class="poster-kind">${kind}</span><span data-length="${name}">About a minute</span></span>
+          <span class="poster-meta"><span class="poster-kind">${kind}</span><span class="poster-length" data-length="${name}">About a minute</span></span>
         ${links ? '</a>' : '</button>'}
       </li>`;
   }).join('\n');

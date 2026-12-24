@@ -233,12 +233,12 @@ html[data-paper="night"] .top { --focus: #ffffff; --bar: var(--night); --bar-ink
    (the usability test of 12 Dec 2026, Kayla); and on the step before Pay, where it was the one bright key while Pay waited for its tick, and
    five of eight would have pressed it (24 Dec 2026). On Dark paper it is navy then, with gold words and a gold frame (Version 157), drawn
    inside it, with the notched corners of every button: as its edge, outside it, it stood 4 pixels larger on every side (round 124) */
-.top .top-make:is(:root[data-account="in"][data-more] *, body:is(:has(.sky):not(.page-home), .page-reel-gone, :has(#till-pay:not([hidden]))) *) { --bg: #ffffff; --fg: var(--ink); --lip: var(--edge); }
-html[data-paper="night"] .top .top-make:is(:root[data-account="in"][data-more] *, body:is(:has(.sky):not(.page-home), .page-reel-gone, :has(#till-pay:not([hidden]))) *) { --bg: var(--navy); --fg: var(--gold); }
-html[data-paper="night"] .top .top-make:is(:root[data-account="in"][data-more] *, body:is(:has(.sky):not(.page-home), .page-reel-gone, :has(#till-pay:not([hidden]))) *)::before { content: ''; position: absolute; inset: var(--u); pointer-events: none;
+body:is(:root[data-account="in"][data-more] > *, :has(.sky):not(.page-home), .page-reel-gone, :has(#till-pay:not([hidden]))) .top .top-make { --bg: #ffffff; --fg: var(--ink); --lip: var(--edge); }
+html[data-paper="night"] body:is(:root[data-account="in"][data-more] > *, :has(.sky):not(.page-home), .page-reel-gone, :has(#till-pay:not([hidden]))) .top .top-make { --bg: var(--navy); --fg: var(--gold); }
+html[data-paper="night"] body:is(:root[data-account="in"][data-more] > *, :has(.sky):not(.page-home), .page-reel-gone, :has(#till-pay:not([hidden]))) .top .top-make::before { content: ''; position: absolute; inset: var(--u); pointer-events: none;
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--gold), calc(var(--u) * -1) 0 0 0 var(--gold), var(--u) 0 0 0 var(--gold), 0 var(--u) 0 0 var(--gold),
     calc(var(--u) * -1) var(--u) 0 0 var(--gold), var(--u) var(--u) 0 0 var(--gold), 0 calc(var(--u) * 2) 0 0 var(--gold); }
-html[data-paper="night"] .top .top-make:is(:root[data-account="in"][data-more] *, body:is(:has(.sky):not(.page-home), .page-reel-gone, :has(#till-pay:not([hidden]))) *):active::before {
+html[data-paper="night"] body:is(:root[data-account="in"][data-more] > *, :has(.sky):not(.page-home), .page-reel-gone, :has(#till-pay:not([hidden]))) .top .top-make:active::before {
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--gold), calc(var(--u) * -1) 0 0 0 var(--gold), var(--u) 0 0 0 var(--gold), 0 var(--u) 0 0 var(--gold); }
 /* The account: Sign in, in words, or a little person with a tick on their shoulder, whose key opens the menu under it */
 /* how tall the bar is (boot.js), said here as well, as in the bar itself --bar is its colour */
@@ -639,7 +639,7 @@ html:is(.translated-ltr, .translated-rtl) :is(.hero-lead, .mynotes-get) > font:h
 .theatre-in:has(.reel.has-turn.end-shown) > .theatre-foot > .btn-gold:not(:focus) { visibility: hidden; }
 .watch-in:has(.reel.end-shown:not(.send-under) .reel-end [data-send-it]) > .watch-foot [data-send-it] { --bg: #fffcf2; --lip: #c9c4a3; }
 .end-over-says { display: none; }
-.reel.has-after:not(.end-over, .end-plain) .reel-words > p[data-end]:has(> .end-over-says) > :not(.end-over-says) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.reel.has-after:not(.end-over, .end-plain) .reel-words > p[data-end]:has(> .end-over-says) > :is(.end-label, .end-taught, .end-from) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .reel.has-after:not(.end-over, .end-plain) .end-over-says { display: inline; }
 .end-over-says .plain-btn { min-height: 0; padding: 0; font: inherit; color: inherit; }
 /* taller than the picture, it lies over the words and the buttons under it: those go, rather
@@ -1144,7 +1144,7 @@ html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-l
 /* on a small poster (two across a phone, one across a 320 one) there is no room beside both for the longest kind, A good
    question, so only the last line stands beside it, as tall as it is, and the kind over them both */
 @container (width < 17rem) {
-  .poster:has(> .shot[data-reel]) > .poster-meta > :last-child { display: flex; align-items: center; min-height: calc(var(--play) + var(--u) * 3); margin-right: calc(var(--play) + var(--u) * 4); }
+  .poster:has(> .shot[data-reel]) > .poster-meta > .poster-length { display: flex; align-items: center; min-height: calc(var(--play) + var(--u) * 3); margin-right: calc(var(--play) + var(--u) * 4); }
 }
 .poster-title { display: block; margin: 0.9rem var(--side) 0; font-size: 1.25rem; font-weight: 700; line-height: 1.3; text-wrap: balance; }   /* balanced, as a heading is: no word left on a line of its own */
 .poster-meta { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; align-items: baseline; margin: auto var(--side) 0; padding-top: 0.6rem; font: 1.375rem/1.1 var(--pixel); color: var(--mist); }   /* at the poster's foot: in a row, under a title of one line or two, at one height */
@@ -1600,7 +1600,7 @@ html[data-made] .watch:has(.watch-what) { padding-top: 1.25rem; }
 .yours > .wrap { position: relative; }
 @media screen {
   :root:not([data-mine]) .yours:has(.mine-none:not([hidden])) { --focus: #ffffff; display: grid; align-content: start; min-height: calc(100svh - var(--bar, 5.25rem)); padding-block: clamp(1.5rem, 4vw, 3rem) 15rem; background: #0b1220; color: var(--cream); }
-  :root:not([data-mine]) .yours:has(.mine-none:not([hidden])) > canvas { display: block; }
+  :root:not([data-mine]) .yours:has(.mine-none:not([hidden])) > .scene { display: block; }
   .yours:has(.mine-none:not([hidden])) :is(h1, p) { color: var(--cream); }
   .yours:has(.mine-none:not([hidden])) .btn { --edge: #05080f; }
   .yours .mine-none { gap: 0.75rem; margin-top: 0.75rem; }
@@ -1981,17 +1981,17 @@ html[data-paper="night"] .mynotes-make.is-empty:not(:disabled) { --bg: var(--car
    empty, and pushed the box off the screen). Its words come all at once, as the page's script knows the question (waitSide, notes.js) */
 .mynotes-wait { display: none; }
 html[data-made] .watch-pair:has(> .reel.is-waiting:not(.is-sorry)) > .mynotes > .mynotes-wait { display: flex; flex-direction: column; gap: 0.75rem; }
-html[data-made] .watch-pair:has(> .reel.is-waiting:not(.is-sorry)) > .mynotes:has(> .mynotes-wait) > :not(.mynotes-wait) { display: none; }
+html[data-made] .watch-pair:has(> .reel.is-waiting:not(.is-sorry)) > .mynotes:has(> .mynotes-wait) > :is(.mynotes-title, .mynotes-add, .urgent, .mynotes-check, .mynotes-says, .promises, .mynotes-again, .mynotes-ask) { display: none; }
 .mynotes-wait:not([data-said]) > * { visibility: hidden; }
 @media screen and (max-width: 61.99rem) {
-  html[data-made]:not([data-short]) .watch-in:has(> .watch-pair > .reel.is-waiting:not(.is-sorry)):has(.mynotes-wait) > .watch-foot:not(:has(> .urgent:not([hidden]))), html[data-made]:not([data-short]) .watch-in:has(> .watch-pair > .reel.is-waiting:not(.is-sorry)):has(.mynotes-wait) > .watch-foot > :not(.urgent) { display: none; }
+  html[data-made]:not([data-short]) .watch-in:has(> .watch-pair > .reel.is-waiting:not(.is-sorry)):has(.mynotes-wait) > .watch-foot:not(:has(> .urgent:not([hidden]))), html[data-made]:not([data-short]) .watch-in:has(> .watch-pair > .reel.is-waiting:not(.is-sorry)):has(.mynotes-wait) > .watch-foot > :is(.watch-logo, .row, .watch-away, .watch-checked, .watch-official, .watch-kept) { display: none; }
   html[data-made]:not([data-short]) .watch-in:has(> .watch-pair > .reel.is-waiting:not(.is-sorry)):has(.mynotes-wait) > .watch-foot { min-height: 0; }   /* but who to ring is there from the first moment: it was in the page and out of sight for as long as a reel took (24 Dec 2026) */
 }
 /* And beside the last reel a device may make without an account (askHtml, service/joining.mjs; boot.js says it is), once there is
    something to play: joining, and the ways in to press, in place of the box, which could make nothing until they have joined */
 .mynotes-ask { display: none; grid-template-columns: minmax(0, 1fr); }   /* no wider than its box, however large the reader's letters: "3 free reels every mont" (24 December 2026) */
 html[data-made][data-last]:not([data-account="in"]) .watch-pair:has(> .reel:not(.is-waiting)) > .mynotes > .mynotes-ask { display: grid; align-content: start; gap: 0.6rem; }
-html[data-made][data-last]:not([data-account="in"]) .watch-pair:has(> .reel:not(.is-waiting)) > .mynotes:has(> .mynotes-ask) > :not(.mynotes-ask) { display: none; }
+html[data-made][data-last]:not([data-account="in"]) .watch-pair:has(> .reel:not(.is-waiting)) > .mynotes:has(> .mynotes-ask) > :is(.mynotes-title, .mynotes-add, .urgent, .mynotes-check, .mynotes-says, .promises, .mynotes-again, .mynotes-wait) { display: none; }
 .mynotes-ask-says { margin: 0; max-width: none; font-size: 1.375rem; font-weight: 800; }
 .mynotes-ask-says:empty { display: none; }
 .mynotes-ask .btn.join-way { width: auto; gap: 0.7rem; padding-inline: 0.8rem; }
