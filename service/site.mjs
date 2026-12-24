@@ -998,9 +998,9 @@ export function notesHtml(first = false, { shown = false, again = ' hidden', voi
       <button class="mynotes-key mynotes-turn" id="mynotes-turn" type="button" title="Show others">${keyIcon(NOTE_KEYS.turn)}</button>
       <button class="mynotes-comfort" type="button" data-open="comfort" aria-haspopup="dialog"><span class="aa" aria-hidden="true" translate="no">Aa</span><span>Easier reading</span></button>
     </div>
-    ${letterKeyHtml('<img class="film" src="/site/art/film-letter.png" width="107" height="61" alt="">')}
+    ${letterKeyHtml(spriteSvg(ICONS.letter, { scale: 2 }))}
     <ul class="mynotes-try-list" aria-labelledby="mynotes-try-title">
-      ${[...TRY_ONE, ...TRY_MORE].map((words, i) => { const [x, y] = tryPlace(words) ?? []; if (i < TRY_ONE.length) return `<li><button class="mynotes-try-one has-film" type="button" data-try-note="${escapeHtml(words)}"><img class="film" src="/site/art/film-${words.toLowerCase().replace(/[^a-z0-9 -]/g, '').replace(/ /g, '-')}.png" width="107" height="61" alt=""><span>${escapeHtml(words)}</span></button></li>`; return `<li><button class="mynotes-try-one" type="button" data-try-note="${escapeHtml(words)}"${x === undefined ? '' : ` data-x="${x}" data-y="${y}"`}>${escapeHtml(words)}</button></li>`; }).join('\n      ')}
+      ${[...TRY_ONE, ...TRY_MORE].map((words) => { const [x, y] = tryPlace(words) ?? []; return `<li><button class="mynotes-try-one" type="button" data-try-note="${escapeHtml(words)}"${x === undefined ? '' : ` data-x="${x}" data-y="${y}"`}>${escapeHtml(words)}</button></li>`; }).join('\n      ')}
     </ul>
     <p class="sr-only" id="mynotes-try-says" role="status"></p>
   </div>` : ''}

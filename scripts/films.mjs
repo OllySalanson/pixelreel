@@ -1,6 +1,6 @@
-// The pictures beside the home page's things to try, site/art/film-<answer>.png: npm run films, after an answer is drawn (npm run
-// answers) or another scene of one is chosen (TRY_FILMS in service/tries.mjs). Each is one scene of that answer's own film as it
-// ends, a pixel to a cell of the drawing, with no words on it: what is beside a question is what is watched when it is pressed.
+// The stills on the examples' wall (service/examples.mjs), site/art/film-<answer>.png, and the picture for a link to it: npm run films, after an
+// answer is drawn (npm run answers) or another scene of one is chosen (TRY_FILMS in service/tries.mjs). Each is one scene of that answer's own
+// film as it ends, a pixel to a cell of the drawing, with no words on it: what is over a question is what is watched when it is pressed.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { crc32, deflateSync, inflateSync } from 'node:zlib';

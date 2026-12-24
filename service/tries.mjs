@@ -65,11 +65,11 @@ export function tryPixels() {
   return pixels;
 }
 
-/** How big the picture beside a thing to try is, in its own pixels: one to a cell of the drawing it is taken from (answers/). */
+/** How big a still of a drawn answer is, in its own pixels: one to a cell of the drawing it is taken from (answers/). */
 export const FILM = { wide: 107, high: 61 };
 
 /**
- * Which scene of each drawn answer is the picture beside it (npm run films), counted from 0: one big thing that says the question by
+ * Which scene of each drawn answer is its still on the examples' wall (npm run films), counted from 0: one big thing that says the question by
  * itself. Chosen by eye with all of them side by side, and never the first, which keeps its top clear for the reel's name.
  */
 export const TRY_FILMS = {
@@ -97,7 +97,7 @@ export const TRY_FILMS = {
 /** The name a thing to try goes by in answers/. */
 export const filmName = (words) => words.toLowerCase().replace(/[^a-z0-9 -]/g, '').replace(/ /g, '-');
 
-/** The picture beside a thing to try, out of its own film: { name, scene }, or null where its answer is not drawn yet. */
+/** The still of a thing to try, out of its own film: { name, scene }, or null where its answer is not drawn yet. */
 export function filmOf(words) {
   const name = filmName(words);
   return Object.hasOwn(TRY_FILMS, name) ? { name, scene: TRY_FILMS[name] } : null;
