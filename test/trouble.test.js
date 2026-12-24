@@ -346,13 +346,9 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
     const nobody = new Moment({ said: 'Why are flamingos pink?' });
     nobody.late();
     assert.ok(nobody.lined, 'nor any answer');
-    // a photographed letter, with nothing typed beside it: nobody knows what it is about while Claude is away, and nothing on its page led to anybody
-    const photo = new Moment({});
-    photo.hear({ given: 'picture' });
-    photo.late();
-    assert.ok(!photo.lined, 'not while its film is made');
-    photo.nobodySaid();
-    assert.ok(photo.lined && !photo.unsure && !photo.away && !photo.cares, 'one small line under it, and nothing over it');
+    // a photographed letter, with nothing typed beside it: whatever Claude says of its film, or while it says nothing, nothing on its page led to anybody
+    const photo = (play) => { const one = new Moment({}); one.hear({ given: 'picture', ...play }); one.late(); return one; };
+    for (const play of [{}, { moment: 'worry' }, { moment: 'everyday' }, { reel: { title: 'Your gas bill', scenes: [] } }]) { const one = photo(play); assert.ok(one.lined && !one.unsure && !one.away && !one.cares, `${JSON.stringify(play)}: one small line under it, and nothing over it`); }
     // and of one that tells of a danger, as Claude read it: who to ring over it, and nobody to talk to
     const leak = (says, said = 'can you read this for me') => { const one = new Moment({ said }); one.hear({ given: 'picture', moment: 'danger', reel: { title: 'Your letter', scenes: [{ say: says }] } }); one.late(); return one; };
     assert.deepEqual(['Your street has a gas leak. Leave now.', 'Power line down. Keep ten metres away.', 'Your building may fall. Be out by six.'].map((says) => leak(says).danger), ['told-gas', 'told-wire', 'told']);
@@ -366,7 +362,7 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
     assert.deepEqual([both.trouble, both.danger], ['child', null], 'but never in place of who to talk to');
     const theirs = new Moment({});
     theirs.hear({});
-    theirs.nobodySaid();
+    theirs.late();
     assert.ok(!theirs.lined, 'and whoever was sent it is told nothing');
     assert.ok(!new Moment({}).lined, 'and never for whoever is sent it, who asked nothing');
   });

@@ -50,14 +50,14 @@ export function nameOf(given) {
  * address before it is somebody's page whole, and these names anywhere else. What is left is part of the address, as the number in
  * facebook.com/profile.php?id=1 is.
  */
-const WHOLE = /^(?:[a-z0-9-]+\.)*(?:instagram|tiktok|threads|twitter|x|etsy|linkedin)\.[a-z.]+\//i, COUNTS = /^(?:utm_\w+|fbclid|gclid|igshid?|mibextid|srsltid|si|ref|hl)(?:=|$)/i;
+const WHOLE = /^(?:[a-z0-9-]+\.)*(?:(?:instagram|tiktok|threads|twitter|x|etsy|linkedin|depop)\.[a-z.]+\/|linktr\.ee\/|ebay\.[a-z.]+\/(?:str|usr|itm)\/)/i, COUNTS = /^(?:utm_\w+|fbclid|gclid|igshid?|mibextid|eav|paipv|srsltid|g_st|si|ref|hl)(?:=|$)/i;
 
 /**
- * A web address as it is shown, without its https://, the slash at its end, what a Share added (WHOLE, COUNTS) and the place on the
+ * A web address as it is shown, without its https://, the slash or the full stop at its end, what a Share added (WHOLE, COUNTS) and the place on the
  * page it was copied at; null for none. Throws an EndingError.
  */
 export function webOf(given) {
-  const [before, ...after] = String(given ?? '').trim().replace(/^https?:\/\//i, '').replace(/#[\w-]*$/, '').split('?');
+  const [before, ...after] = String(given ?? '').trim().replace(/^https?:\/\//i, '').replace(/#[\w-]*$/, '').replace(/[.,]+$/, '').split('?');
   const asked = WHOLE.test(before) ? [] : after.join('?').split('&').filter((one) => one && !COUNTS.test(one));
   const web = asked.length ? `${before}?${asked.join('&')}` : before.replace(/\/$/, '');
   if (!web) return null;
