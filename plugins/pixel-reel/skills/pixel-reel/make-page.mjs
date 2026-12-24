@@ -10067,11 +10067,11 @@ function greyItem(item, named) {
 // ---------- what is grave, and what is only calm ----------
 
 /** Words that make a whole reel grave wherever they are said. */
-const ALWAYS = /\b(?:genocid|holocaust|shoah|pogrom|ethnic cleansing|(?:concentration|death|extermination) camp|gas chamber|mass (?:murder|grave|shooting|killing)|lynch(?:ed|ing)|child abuse|sexual abuse|stillb(?:orn|irth)|miscarr|génocid|völkermord|genocidio|genocídio|olocausto)/i;
+const ALWAYS = /\b(?:genocid|holocaust|shoah|pogrom|ethnic cleansing|(?:concentration|death|extermination) camp|gas chamber|mass (?:murder|grave|shooting|killing)|lynch(?:ed|ing)|child abuse|sexual abuse|génocid|völkermord|genocidio|genocídio|olocausto)/i;
 /** What is grave however long ago it was. */
 const ATROCITY = /\b(?:enslav\w*|slavery|slaves?|esclav\w*|sklaver\w*|massacres?|massacred|atrocit\w*|war crimes?|terrorists?|terrorism|terror attacks?|famines?|starvation|starved|ku klux klan|auschwitz|hiroshima|nagasaki|aberfan|hillsborough|grenfell|chernobyl|9\/11|september 11|raped?|rapists?)\b/i;
 /** What is grave unless its writer, who read the question, says it is calm: what to do when somebody dies, why we wear poppies. */
-const SORROW = /\b(?:war dead|bereave\w*|grie(?:f|ving))\b/i;
+const SORROW = /\b(?:war dead|bereave\w*|grie(?:f|ving)|stillb(?:orn|irths?)|miscarr\w*)\b/i;
 /** Somebody killed, and not only dying: grave even in a reel its writer says is calm. */
 const KILLED = /\b(?:kill(?:s|ed|ing)?|shot|shoot(?:s|ing)?|murder\w*|assassinat\w*|execut(?:ed|ion)|hanged|stabbed|bombed|beaten|tortur\w*)\b/i;
 const KIN_WORDS = '(?:mum|mom|dad|mother|father|gran\\w*|great-gran\\w*|nan|nana|baby|son|daughter|husband|wife|brother|sister|twin|uncle|aunt\\w*)';
@@ -10091,7 +10091,7 @@ const DEATH = new RegExp([
 const NAMED_DEATH = /(?:^|[^.!?\s]\s+)(?!(?:Mine|Yours|Ours|Theirs|It|This|That|One|Everything|Nothing)\s)\p{Lu}\p{L}+\s+(?:\p{Ll}+ly\s+)?(?:died|was (?:killed|shot|hanged|executed|murdered))\b|\b(?:shot|murdered|stabbed|assassinated) (?:President |King |Queen |Prince |Dr )?\p{Lu}\p{L}+|\bdid (?:the )?\p{Lu}[\p{L}'\u2019-]+ (?:\p{Lu}[\p{L}.]* )*die\b/u;
 const NUMBERS = '(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|[a-z]+teen|(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:-[a-z]+)?|hundreds?|thousands?)';
 /** A reel named for something that happened: one line that tells how many died is what it is about. */
-const EVENT = /^what (?:happened|was)\b|\b(?:disasters?|tragedy|crash|explosion|bombing|attacks?|shooting|sinking|collapse|crush)\b/i;
+const EVENT = /^what happened\b(?! in (?:the )?\d)|\bday the music died\b|\b(?:disasters?|fires?|floods?|earthquakes?|tragedy|crash|explosion|bombing|attacks?|shooting|sinking|collapse|crush)\b/i;
 /** Many people's deaths, as a number of them or as something that kills. */
 const DEATHS = new RegExp([
   '\\b(?:black death|bubonic plague|great plague|titanic|lusitania|pompeii)\\b',
@@ -11414,11 +11414,12 @@ function samePeople(pictures, says = [], you = null, named = () => false) {
   });
   // and where one real person is, so is everybody but whoever is watching: who the others were is part of what happened
   const real = cast.some((all) => all.some((who) => who?.real)), grey = (who) => Boolean(who) && real && !who.you && !(who.skin && who.hair);
-  /** A move that turns somebody into a real person, or a real person into somebody else (older, crowned), has them the plain grey figure too. */
+  /** A move that turns somebody into a real person, or a real person into somebody else (older, crowned), has them the plain grey figure too, unless their own look is told (Cassius Clay, as he becomes Muhammad Ali). */
   const turned = (p, i) => (move) => {
     if (move.do !== 'change' || !Object.hasOwn(PEOPLE, move.what)) return move;
     const at = p.things.findIndex((th) => th.id === move.who);
-    if (!grey(cast[i][at]) && !named(move.label)) return move;
+    const who = cast[i][at];
+    if (!grey(who) && (!named(move.label) || (who?.skin && who.hair))) return move;
     return { ...move, what: 'person', wears: undefined, grey: true };
   };
   return pictures.map((p, i) => (p?.type !== 'stage' ? p : {

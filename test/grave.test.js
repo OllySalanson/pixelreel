@@ -226,6 +226,14 @@ describe('a real person', () => {
     assert.equal(hasSkin(drawn(grown, 0)), false);
   });
 
+  it('keeps their own look, where it is told, as they take a new name', () => {
+    const ali = (look) => about('In 1964 Cassius Clay became Muhammad Ali.', [{ id: 'ali', is: 'man', spot: 'middle', label: 'Cassius Clay', ...look }], { moves: [{ do: 'change', who: 'ali', what: 'man', label: 'Muhammad Ali', at: 0.2 }] });
+    const told = drawn(ali({ skin: 'deep', hair: 'black' }), 0);
+    assert.ok(told.colours.has(SKINS.deep));
+    assert.equal(told.colours.has(FIGURE), false);
+    assert.equal(hasSkin(drawn(ali({}), 0)), false);
+  });
+
   it('is told from anybody at all by the words, a king and a King too', () => {
     const named = (say, label) => namesOf(reel('A story', scene('One', say)))(label);
     for (const [say, label] of [['So King led a boycott in 1955.', 'King'], ['It was made in 1876.', 'Bell'], ['Hitler blamed others.', 'Hitler'], ['Later, Otis cut the rope.', 'Elisha Otis'], ['The war began in 1939.', 'Japan'], ['Martin Luther King led a boycott.', 'King'], ['Queen Boadicea fought them.', 'Boadicea'], ['She sang it.', 'Beyonc\u00e9']]) assert.equal(named(say, label), true, label);
@@ -306,6 +314,13 @@ describe('a word that only sounds like a death', () => {
     for (const say of ['She slipped away peacefully in February.', 'We lost Grandad in the autumn.', 'His heart stopped suddenly.', 'Forty-eight of them did not come home.', 'Nearly three thousand people never went home again.', 'Two hundred and sixty-six lives were lost.', 'All seven crew members were lost.']) {
       assert.deepEqual(said('What happened that night?', say), ['grave'], say);
     }
+  });
+
+  it('is one scene of a long story, and not the whole of it', () => {
+    const war = 'They backed opposite sides in wars like Vietnam, where millions died.';
+    assert.deepEqual(said('What was the Cold War?', 'It was a long, tense rivalry.', war, 'The Berlin Wall fell in 1989.'), [null, 'calm', null]);
+    assert.deepEqual(said('What happened in the 1960s?', 'The Beatles sang.', 'President Kennedy was shot dead in 1963.', 'Men walked on the Moon.'), ['calm', 'grave', 'calm']);
+    assert.deepEqual(said('What was the Stardust fire?', 'Young people were dancing.', 'Forty-eight of them did not come home.'), ['grave', 'grave']);
   });
 
   it('is told from somebody shot, a crew lost and a letter about a gran', () => {
