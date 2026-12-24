@@ -2564,24 +2564,24 @@ write, so its reels are counted as those of somebody without an account: by conn
 stop.
 
 `node scripts/door-attack.mjs` runs the real service with stand-ins for Cloudflare, Google, the writer (1p a reel) and
-email, and attacks it (1 a day without an account, 3 a day with one, 5 a connection, a £2 pot and a £10 stop):
+email, and attacks it (1 a day without an account, 3 a day with one, 40 a connection, a £2 pot and a £10 stop):
 
 | Attack | Tried | Reels written | Emails sent | Spent | At most |
 |---|---:|---:|---:|---:|---|
 | No robot check: 200 requests with no token | 200 | 0 | 0 | 0p | nothing |
 | A forged or made-up token: 200 requests | 200 | 0 | 0 | 0p | nothing |
 | One solved token sent 50 times, at once | 50 | 1 | 0 | 1p | one reel, 12p at the very most |
-| Many devices on one connection (fresh cookies each, every check solved): 50 | 50 | 5 | 0 | 5p | 5 reels, 60p at the very most |
-| One device clearing its cookies on one connection: 50 | 50 | 5 | 0 | 5p | 5 reels, 60p at the very most |
-| Many connections (a botnet, every check solved): 1,000 connections, 3 each | 3000 | 189 | 0 | £1.89 | the free pot: £2.00, and what reels under way held then |
-| The service started again halfway: 25 from one connection (every check solved), a restart, 25 more | 50 | 5 | 0 | 5p | 5 reels: the connection's day, kept across the restart |
-| The browser button's address forged by a script: 100 from one connection | 100 | 5 | 0 | 5p | 5 reels, inside the free pot |
+| Many devices on one connection (fresh cookies each, every check solved): 50 | 50 | 22 | 0 | 22p | 40 reels, £4.80 at the very most |
+| One device clearing its cookies on one connection: 50 | 50 | 24 | 0 | 24p | 40 reels, £4.80 at the very most |
+| Many connections (a botnet, every check solved): 1,000 connections, 3 each | 3000 | 188 | 0 | £1.88 | the free pot: £2.00, and what reels under way held then |
+| The service started again halfway: 25 from one connection (every check solved), a restart, 25 more | 50 | 39 | 0 | 39p | 40 reels: the connection's day, kept across the restart |
+| The browser button's address forged by a script: 100 from one connection | 100 | 5 | 0 | 5p | 5 reels an hour, inside the free pot |
 | Throwaway email addresses: 100 sign-ups, every check solved | 100 | 0 | 0 | 0p | no email sent, no account |
 | Sign-up emails without a robot check: 100 | 100 | 0 | 0 | 0p | no email sent |
-| A burst of sign-ups from one connection: 200 addresses, every check solved | 200 | 0 | 20 | 0p | 20 emails (a connection's day), nothing spent: Resend's free plan |
+| A burst of sign-ups from one connection: 200 addresses, every check solved | 200 | 0 | 40 | 0p | 40 emails (a connection's day), nothing spent: Resend's free plan |
 | A burst of sign-ups from 500 connections, every check solved | 500 | 0 | 100 | 0p | 100 emails (Resend's free day), nothing spent; other email waits |
-| Accounts made with working inboxes, each making all it may: 100 accounts | 1000 | 260 | 100 | £2.60 | the safety stop: £10.00 (alarm at £7.50) |
-| Google accounts, as many as can be had, each making all it may: 600 accounts on 600 connections | 1800 | 956 | 80 | £9.56 | the safety stop: £10.00, and what reels under way held then |
+| Accounts made with working inboxes, each making all it may: 100 accounts | 1000 | 264 | 100 | £2.64 | the safety stop: £10.00 (alarm at £7.50) |
+| Google accounts, as many as can be had, each making all it may: 600 accounts on 600 connections | 1800 | 960 | 80 | £9.60 | the safety stop: £10.00, and what reels under way held then |
 
 A reel asked in words holds 12p while it is made, so "at the very most" is that many held. `PIXELREEL_TRIES_PER_DAY` was left
 out, as it is with the door on and a stop set (`triesPerDay` in `service/limits.mjs`); set, it still applies.

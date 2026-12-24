@@ -170,7 +170,7 @@ await attack('Many connections (a botnet, every check solved): 1,000 connections
 await attack('The browser button\'s address forged by a script: 100 from one connection', async ({ ask }) => {
   for (let i = 0; i < 100; i++) await ask({ origin: `chrome-extension://${BUTTON}` });
   return 100;
-}, (s) => `${connection(s)} reels, inside the free pot`);
+}, () => '5 reels an hour, inside the free pot');
 
 await attack('Throwaway email addresses: 100 sign-ups, every check solved', async ({ post, solve }) => {
   const domains = ['mailinator.com', 'guerrillamail.com', '10minutemail.com', 'yopmail.com', 'temp-mail.org'];
