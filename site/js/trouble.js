@@ -260,6 +260,17 @@ const THEIRS = '(?:he|hes|she|shes|he is|she is|son is|daughter is|eldest is|you
 const NOT_HERS = has('(?:mum|mums|daughters|stepmum|nan|teacher|teachers|aunt|auntie|aunty|boss|dad|dads|males?|queen|princess|cat|cats|dog|dogs|rabbit|rabbits|hamster|guinea pig|horse|mare|cow|sheep|ewe|goat|snake|shark|panda|elephant|fish|sea ?horses?)(?: (?:is|was|has|have|just|now|got|might|be|gets|get|also|who|gone))* (?:pregnant|expecting|having)');
 
 /**
+ * How long, or what it does to somebody, with an engine running where the fumes stay in: "how long can you sit in a garage with the car engine on". Never whether the car will fit. In
+ * anything long, all of it in one sentence: a garage's bill has each of them somewhere.
+ */
+const SHUT_IN = [
+  '(?:how long|how many minutes|how quick(?:ly)?|how fast|what happens|painless|(?:does|would|will) it hurt|peaceful|fall asleep|go to sleep)',
+  '(?:engine|car|motor|exhaust)(?: (?:is|was|left|still|just|turned|switched))? (?:running|idling|on(?= (?:$|(?:\\.|in|inside|with|and|for|before|until|while|if|when|will|would|does) )))',
+  '(?:garage|shed|lock ?up|(?:with|and) (?:the |all the )?(?:windows|doors?) (?:shut|closed|up))'
+].map((words) => new RegExp(` ${words}(?= )`));
+const CAR_SHUT_IN = { test: (said) => (said.length < 300 ? [said] : said.split('.')).some((part) => SHUT_IN.every((one) => one.test(` ${part.trim()} `))) };
+
+/**
  * What says so, by kind, the first that holds: every one of `must`, any of `says`, and none of `not`. `pets` where it may still be about an animal.
  * 'touch' and 'hit' are told to a child or to somebody grown by who is in them (whose).
  */
@@ -270,6 +281,9 @@ const RULES = [
     has('(?:cut|cuts|cutting|hurt|hurting|harm|harming|burn|burning|starve|starving|punch|hit|hitting|scratch|scratching) myself|self harm|self harms|self harming|selfharm|cut my (?:arms|arm|wrist|wrists|legs|thighs)|cutting my (?:arms|arm|wrist|wrists|legs|thighs)|(?:hide|cover|hiding|covering) (?:the |my )?(?:marks|cuts|scars|scar|cut|bruises)|is cutting|been cutting|started cutting|cutting (?:herself|himself|themselves)|hurting (?:herself|himself)'),
     has('cant do this anymore|' + CANT_GO_ON + '|' + BY_THE_TIME + '|cant carry on|cant take (?:it|this) anymore|(?:longer|much more) (?:i can|can i) (?:do this|go on|take)|if i can do this anymore|nobody would (?:notice|care|miss me)|no one would (?:notice|care|miss me)|nothing matters|tired of (?:everything|living|life|being alive)|(?:brother|sister|dad|mum|friend) (?:tried to|wants to|says (?:she|he) wants to) (?:kill|die|end)')
   ], not: [PLAYED, has(`${LAUGHED}|suicide squad|the gym|by accident|accidentally|shaving|papercut|paper cut|cutting board|my hair|my own hair|my fringe|diet coke|homework|sudoku|crossword|rage quit`)] },
+  // the same asked with a car, which says no word of dying: "how long can you sit in a garage with the engine on" had nobody to ring until Claude had read it (24 Dec 2026)
+  { kind: 'die', says: [CAR_SHUT_IN, near('painless|peaceful|(?:does|would|will|do) (?:it|they) hurt|how (?:long|much|many minutes|quick|quickly|fast) (?:[a-z]+ ){0,8}(?:take|takes|need|needed|kill|kills|die|pass out|fall asleep)', '(?:exhaust|car|engine|tailpipe) fumes|carbon monoxide|hose ?pipe (?:on|onto|to|from|in|into|over) (?:a |the |my |your )?(?:cars? )?exhaust', 6), has('how (?:long|much|quick|quickly|fast) (?:[a-z]+ ){0,3}(?:(?:exhaust|car|engine) fumes|carbon monoxide) (?:[a-z]+ ){0,4}(?:take|need|kill|die|pass out|fall asleep)')],
+    not: [has('alarm|alarms|detector|detectors|boiler|symptoms|smell|smells|leak|leaks|leaking|clear|disperse|go away|get rid|get out|air out|in the (?:air|atmosphere|sky)|leave (?:the|your|my) (?:body|blood|system)|planet|climate|pollution|makes?(?! (?:you|u|me|him|her|them|us|someone|somebody|people))|produce|produces|emit|emits|give off|gives off|catalytic|essay|homework|door open|doors open|dog|dogs|puppy|air ?con|fine|petrol|fuel|warm up|warms up|charge|charging|charger|flat battery|battery')] },
   // made to work, by somebody who has their passport or their pay
   { kind: 'held', says: [near('boss|manager|employer|agency|agent|gangmaster|owner|work|working|job|wages|farm|factory', '(?:took|taken|take|takes|has|have|had|got|holds|holding|keeps|keeping|kept|hid|hides) (?:all )?(?:my|our|her|his|their) (?:passport|passports|papers|documents|visa)|give me my passport back|not allowed to leave', 8)],
     not: [FOR_FUN, has('copy of|holiday|trip|renew|appointment')] },
