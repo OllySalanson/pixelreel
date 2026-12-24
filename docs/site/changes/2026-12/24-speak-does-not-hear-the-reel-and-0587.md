@@ -10,3 +10,5 @@
 - **A full box says so.** The box holds 600 letters. Somebody who said more saw the words stop, with the microphone still open, and was told nothing.
   It now stops listening and says that the last of it is not in there.
 - **Hear, on a reader's card, tells the truth after a phone call.** When the phone stopped the voice, the button went on saying it was playing.
+- **No chime with the sound off.** A reel that is ready while nobody is at the page says so with two soft notes. They rang out for somebody who had
+  turned the sound off as well.
