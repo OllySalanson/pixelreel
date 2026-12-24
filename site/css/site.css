@@ -1278,6 +1278,13 @@ html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-l
 .voicing .voicing-accents { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; padding: calc(var(--u) * 4);
   margin: calc(var(--u) * -3) calc(var(--u) * -3) calc(1.25rem - var(--u) * 3); }
 .voicing .voicing-accents .btn { flex: none; }
+/* on a small phone the three parts of it stand nearer each other, so in the biggest OpenDyslexic letters the first voice is
+   whole on the first screen: its Hear key was cut by the foot of a 320 by 568 one */
+@media (max-width: 22.5rem) and (max-height: 40rem) {
+  .voicing .comfort-in { gap: 0.75rem; }
+  .voicing .comfort-head { margin-bottom: 0; padding-bottom: 0.25rem; }
+  .voicing .voicing-accents { margin-bottom: calc(0.75rem - var(--u) * 3); }
+}
 .voicing-one { display: flex; align-items: stretch; gap: calc(var(--u) * 4); margin: 0; }
 .voicing-one label { position: relative; display: grid; flex: 1 1 0; min-width: 0; cursor: pointer; }
 .voicing-one input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
