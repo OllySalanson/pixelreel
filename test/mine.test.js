@@ -538,7 +538,8 @@ describe('Your reels, open in two tabs', () => {
       await soon();
       assert.equal(files.size, 6, 'not until they are sure');
       page.press(list, 'Take off my list');
-      page.press(list, 'Yes, remove it');
+      assert.equal(globalThis.document.activeElement.textContent, 'Take it off your list?', 'the keyboard is on the question, never on its Yes');
+      page.press(list, 'Yes, remove it');   // at once, for whoever knows what they want
       await soon();
       assert.deepEqual([readMine(page.stored).map((reel) => reel.id), left()], [[id(1)], [id(1)]]);
     } finally {

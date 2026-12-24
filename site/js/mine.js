@@ -6,6 +6,7 @@
 // The top half touches no page, so Node can test it.
 import { forgetReel, putRight, reelPoster } from './kept.js';
 import { reelie } from './landscape.js';
+import { restsOn, sameAgain } from './onepress.js';
 import { CANNOT_PLAY, haveReel, showOf, unreached, waitingFor } from './reels.js';
 import { startShots } from './shots.js';
 import { deviceStorage } from './stored.js';
@@ -604,9 +605,18 @@ export function startMine() {
       });
 
       // delete it for good: asked twice, since it cannot be put back
-      remove.addEventListener('click', () => {
+      remove.addEventListener('click', (first) => {
         tell(reel, '');
         const keep = () => { draw(); backTo(reel, 'remove'); };
+        // The keyboard goes to the question, never to its Yes: Enter pressed twice on Delete deleted the reel for good (24 Dec 2026)
+        const ask = (words, does, then) => {
+          const sure = el('span', 'mine-sure'), says = el('span', null, words), yes = button(does, 'btn btn-gold btn-small'), no = button('No, keep it'), asked = performance.now();
+          sure.append(says, yes, no);
+          keys.replaceWith(sure);
+          restsOn(says);
+          no.addEventListener('click', keep);
+          yes.addEventListener('click', (e) => { if (!sameAgain(e, first, performance.now() - asked)) then(yes, no); });
+        };
         // a reel that has gone leaves its place, which is given the keyboard and says so
         const goneFrom = (words) => {
           tell(reel, words, at);
@@ -614,24 +624,14 @@ export function startMine() {
           list.querySelector('.mine-gone > p')?.focus({ preventScroll: true });
         };
         if (!reel.key) {
-          const sure = el('span', 'mine-sure'), yes = button('Yes, remove it', 'btn btn-gold btn-small'), no = button('No, keep it');
-          sure.append(el('span', null, 'Take it off your list?'), yes, no);
-          keys.replaceWith(sure);
-          yes.focus();
-          no.addEventListener('click', keep);
-          yes.addEventListener('click', () => {
+          ask('Take it off your list?', 'Yes, remove it', () => {
             forgetMine(storage, reel.id);
             forgetReel(reel.id).catch(() => {});   // and the copy Save to Your reels kept here, which whoever lost the internet on this device was shown (24 Dec 2026)
             goneFrom(`Removed: ${calledMine(reel)}.`);
           });
           return;
         }
-        const sure = el('span', 'mine-sure'), yes = button('Yes, delete it', 'btn btn-gold btn-small'), no = button('No, keep it');
-        sure.append(el('span', null, 'Delete it for good?'), yes, no);
-        keys.replaceWith(sure);
-        yes.focus();
-        no.addEventListener('click', keep);
-        yes.addEventListener('click', async () => {
+        ask('Delete it for good?', 'Yes, delete it', async (yes, no) => {
           yes.disabled = no.disabled = true;
           const how = await deleteMine(storage, reel, { told: (said) => { import('./door.js').then(({ keepLast }) => keepLast(said)).catch(() => {}); } });
           if (how === 'deleted' || how === 'gone') await forgetReel(reel.id).catch(() => {});   // and any copy kept here to play with no internet
