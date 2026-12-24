@@ -1165,7 +1165,7 @@ export function appManifest({ files = false } = {}) {
     icons: [icon(192, 'any'), icon(512, 'any'), icon(192, 'maskable'), icon(512, 'maskable')],
     shortcuts: [
       { name: 'Make a pixel reel', short_name: 'Make a reel', url: '/#make' },
-      { name: 'Watch an example', short_name: 'Examples', url: '/#examples' },
+      { name: 'Watch an example', short_name: 'Examples', url: '/examples' },
       { name: 'Add Pixel Reel to Claude', short_name: 'Add to Claude', url: '/claude' }
     ],
     share_target: {
