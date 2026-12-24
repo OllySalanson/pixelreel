@@ -8840,3 +8840,14 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | A reel being made, three seconds after Make it, on a laptop and a phone: before, then now. |
 | --- |
 | ![Two pictures each of a laptop and a phone. Before: Reelie beside a small board with grey lines on it, over an empty film strip. Now: why has my gas bill gone up in large letters across a night sky, and under it Reelie, a gas meter, a house, a boiler and a washing machine stand in a row on the film strip.](log/v426-the-wait.jpg) |
+
+### Version 427
+
+- **With nothing to play its sound on, a reel goes on without it.** Somebody opened a reel in Firefox on a computer with no speakers, pressed Play, and it
+  stood at its first picture for ever. Firefox says that a recording plays, and an instant later that it cannot, so the reel asked for its first line again
+  and again. Now each line that cannot be heard takes the time it would have taken, with every word of it under the picture, as with the sound turned off.
+  The next line is tried afresh, so speakers put back are heard. So too where they are taken away part of the way through a line, and where a device says
+  that it plays and nothing moves for four seconds.
+- **A key held down does one thing.** F held for three seconds filled the screen with the reel and shrank it again 42 times, and Space stopped it and
+  started it 120 times. A screen that flashes more than three times a second can bring on a fit. The arrows still go on while they are held, at most three
+  scenes a second. So in both players, here and in a chat.

@@ -12566,6 +12566,19 @@ const MISSING_TIMES = 3;
 const NETWORK_ERROR = 2;
 
 /**
+ * MediaError.MEDIA_ERR_DECODE: a recording that came and cannot be played. It is what Firefox says on a computer with no
+ * speakers, or as they are taken away, each time an instant after it has said that it plays (24 December 2026).
+ */
+const PLAY_ERROR = 3;
+
+/** How far on its sound must have gone, in ms, before a recording is one that plays. */
+const HEARD_MS = 200;
+
+/** How often a narrator looks whether a sound that says it plays moves on, in ms, and how many times it may be found where it was. */
+const STILL_MS = 1000;
+const STILL_TIMES = 4;
+
+/**
  * @param {object} o
  * @param {Array<{ say: string }>} o.scenes
  * @param {(scene: object) => ({ url: string, seconds: number } | null)} o.clipFor
@@ -12580,8 +12593,9 @@ const NETWORK_ERROR = 2;
  * @param {() => boolean} [o.only]            true where a scene is said in its recording or not at all, as in a reel that has
  *   recordings on the website: a scene whose own was missing was read by the phone, between two in the voice somebody had
  *   chosen (Olly, 23 December 2026). It is asked for again, and only then left unsaid, with its words on the screen
- * @param {(index: number, how: 'asked' | 'found' | 'unsaid' | 'device') => void} [o.onMissing]  called, with `only`, as a scene's recording is
- *   missed, for the page to ask for the reel again; as it is found after all; or as its line goes unsaid; and, without it, as the device's voice reads a line
+ * @param {(index: number, how: 'asked' | 'found' | 'unsaid' | 'device' | 'silent' | 'heard') => void} [o.onMissing]  called, with `only`, as a scene's recording is
+ *   missed, for the page to ask for the reel again; as it is found after all; or as its line goes unsaid; and, without it, as the device's voice reads a line;
+ *   and, either way, as a line that has its recording goes on without its sound, as the device cannot play it ('silent'), and once it is 'heard' after all
  * @param {() => void} [o.onArrive]           called when a recording that was waited for begins
  * @param {() => void} [o.onWait]            called when a recording's sound has to wait for more of it to come, and
  * @param {(ms: number) => void} [o.onSound]  when it begins or picks up again, with how far into it it is: on a slow
@@ -12604,6 +12618,7 @@ function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang = 'en-
   };
   const narrator = { lastSource: 'none', speak };
   let loaded = null;   // the clip the audio element has loaded, so resuming it does not fetch it again
+  const silent = new Set();   // the scenes that went on without their sound, by number
 
   function quietly(ms, done) {
     const id = timer.set(done, Math.max(0, ms));
@@ -12691,7 +12706,7 @@ function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang = 'en-
     if (!clip || !audio) return unrecorded(index, from, done);
 
     narrator.lastSource = 'clip';
-    let stopped = false, fallback = null, cut = null, at = from, tries = 0;
+    let stopped = false, fallback = null, cut = null, at = from, tries = 0, watch = null;
     const heard = () => !stopped && !fallback && !cut;   // what the audio element says is about this scene's recording, playing
     const fail = () => {
       if (!heard()) return;
@@ -12700,9 +12715,34 @@ function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang = 'en-
       // browser's own voice read a whole scene in another, robot voice (bug hunt on phones, 18 Dec 2026): it is only
       // for a recording that is not there.
       if (!online() || audio.error?.code === NETWORK_ERROR) { lost(); return; }
+      if (audio.error?.code === PLAY_ERROR) { unheard(); return; }
       if (only()) { fallback = missed(index, missing, done).stop; return; }
       fallback = unrecorded(index, 0, done).stop;   // the clip is missing or would not play: read it aloud instead
       onSound(0);
+    };
+    /**
+     * Goes on without its sound, from where that stopped, for as long as the rest of the line takes: this device has nothing
+     * to play it on. Asked for again and again it kept the reel at its first line for ever. The next line is tried afresh,
+     * so speakers put back are heard.
+     */
+    const unheard = () => {
+      at = Math.max(at, Math.round((audio.currentTime || 0) * 1000));
+      loaded = null;
+      narrator.lastSource = 'silent';
+      fallback = quietly(narrationMs(scene, clip) - at, done);
+      audio.pause();
+      silent.add(index);
+      onMissing(index, 'silent');
+      onSound(at);
+    };
+    /** Looks now and then whether the sound moves on: a device may say that it plays, and nothing more. */
+    let was = null, still = 0;
+    const look = () => {
+      if (stopped || fallback) return;
+      still = heard() && !audio.paused && audio.readyState >= 3 && audio.currentTime === was ? still + 1 : 0;
+      was = audio.currentTime;
+      if (still < STILL_TIMES) watch = timer.set(look, STILL_MS);
+      else unheard();
     };
     /** Waits for the internet, then asks for the recording again, from where it stopped. */
     const lost = () => {
@@ -12723,13 +12763,18 @@ function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang = 'en-
       arm();
       onWait();
     };
-    audio.onended = () => { if (heard()) done(); };
+    audio.onended = () => { if (heard()) { timer.clear(watch); done(); } };
     audio.onerror = fail;
     audio.onwaiting = () => { if (heard()) onWait(); };
     audio.onplaying = () => {
-      if (!heard()) return;
-      if (missing) { onMissing(index, 'found'); missing = 0; }
-      onSound(Math.round(audio.currentTime * 1000));
+      if (heard()) onSound(Math.round(audio.currentTime * 1000));
+    };
+    // found once it has been heard, not as it says that it plays, which a device with no speakers says of every one
+    audio.ontimeupdate = () => {
+      if (!heard() || !(missing || silent.has(index)) || audio.currentTime * 1000 < from + HEARD_MS) return;
+      onMissing(index, missing ? 'found' : 'heard');
+      missing = 0;
+      silent.delete(index);
     };
     // stopped by the device, not by stop() (which lets go of it first), nor at its end (which pauses it too), nor a pause
     // from before it was asked to play again (an event is heard only after what set it off has finished)
@@ -12749,11 +12794,13 @@ function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang = 'en-
       }
     };
     begin(from);
+    watch = timer.set(look, STILL_MS);
     return {
       from,
       stop() {
         stopped = true;
-        audio.onended = audio.onerror = audio.onwaiting = audio.onplaying = audio.onpause = null;
+        timer.clear(watch);
+        audio.onended = audio.onerror = audio.onwaiting = audio.onplaying = audio.ontimeupdate = audio.onpause = null;
         audio.pause();
         if (fallback) fallback();
         if (cut) cut.stop();
@@ -13082,6 +13129,24 @@ function swipeAsks({ dx = 0, dy = 0, ms = 0 } = {}) {
   return dx < 0 ? 'next' : 'back';
 }
 
+/** The least time between two moves by an arrow key held down, in ms: pictures that change more than three times a second can bring on a fit. */
+const HELD_MS = 350;
+
+/**
+ * Tells what a key held down asks from what a press does. The browser says a held key again some thirty times a second, and
+ * F held for three seconds filled the screen with the reel and shrank it again 36 times: one press does one thing, however
+ * long. An arrow, which `moves`, goes on moving while it is held, HELD_MS apart. Gives a function that is told each keydown
+ * and says whether it is one to leave alone. `now` is a clock in milliseconds.
+ */
+function heldKeys(now = () => performance.now()) {
+  let last = -Infinity;
+  return ({ repeat = false } = {}, moves = false) => {
+    if (repeat && (!moves || now() - last < HELD_MS)) return true;
+    last = now();
+    return false;
+  };
+}
+
 /** The two marks a reel shows on its picture for a moment when it is paused or played on by a press there, drawn 7 by 8. */
 const PULSE_ICONS = {
   pause: 'M0 0h2v8H0zM5 0h2v8H5z',
@@ -13102,7 +13167,7 @@ function pulseFor({ intro = false, ended = false, still = false } = {}, playingN
   return playingNow ? 'play' : 'pause';
 }
 
-return { SWIPE_PX, SWIPE_MS, swipeAsks, PULSE_ICONS, PULSE_MS, pulseFor };
+return { SWIPE_PX, SWIPE_MS, swipeAsks, HELD_MS, heldKeys, PULSE_ICONS, PULSE_MS, pulseFor };
 })();
 
 __m['main.js'] = (() => {
@@ -13116,7 +13181,7 @@ const { Player, sceneNews } = __m['player.js'];
 const { INTRO } = __m['reel.js'];
 const { saidNow, scenesOf, takeScenes } = __m['late.js'];
 const { clockTime, narrationMs, typedLength } = __m['timing.js'];
-const { PULSE_ICONS, PULSE_MS, pulseFor, swipeAsks } = __m['touch.js'];
+const { heldKeys, PULSE_ICONS, PULSE_MS, pulseFor, swipeAsks } = __m['touch.js'];
 const { filled, LANG_CODES, wordsFor } = __m['words.js'];
 const { transitionMs } = __m['transitions.js'];
 
@@ -13226,10 +13291,12 @@ async function start() {
     // once a recording has been heard in a chat, no other voice reads a line: a frame that lets none play at all still has the device's
     only: () => sounded && Boolean(window.pixelreelClips),
     onMissing: (index, how) => {
-      if (how !== 'asked' && unsaid.has(index) !== (how === 'unsaid')) {
-        if (how === 'unsaid') unsaid.add(index); else unsaid.delete(index);
+      const wordless = how === 'unsaid' || how === 'silent';   // it goes on without its sound: its words are all there is of it
+      if (how !== 'asked' && unsaid.has(index) !== wordless) {
+        if (wordless) unsaid.add(index); else unsaid.delete(index);
         fitCaption();
       }
+      if (how === 'silent' || how === 'heard') return;   // this device has nothing to play it on: nothing is missing
       document.dispatchEvent(new CustomEvent('pixelreel:missing', { detail: { scene: index + 1, how } }));   // the chat's page asks for the reel again (service/app-bridge.js)
     },
     onArrive: () => player.resync(),
@@ -13307,6 +13374,7 @@ async function start() {
   let fade = null;                          // a transition in progress: { from, kind, start, ms, t, still }
   let scrubbing = null;                     // dragging the progress bar: { resume }
   let asked = false;                        // a key has just asked for the scene that comes: said even while it is read (sceneNews)
+  const held = heldKeys();   // a key held down presses once
   const asking = (move) => { asked = true; try { move(); } finally { asked = false; } };
   let typed = 0, typedText = null;          // typewriter captions: how much of which caption is typed
   let shownCaption = null;
@@ -13501,6 +13569,7 @@ async function start() {
     if (to === null) return;
     e.preventDefault();
     e.stopPropagation();   // the arrow keys move a whole scene everywhere else
+    if (held(e, true)) return;
     leaveIntro();
     asking(() => player.seek(to));
   });
@@ -13550,7 +13619,8 @@ async function start() {
   muteBtn.onclick = () => player.toggleMuted();
   document.addEventListener('keydown', (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
-    if (e.target instanceof HTMLButtonElement && (e.key === ' ' || e.key === 'Enter')) return;
+    if (e.target instanceof HTMLButtonElement && (e.key === ' ' || e.key === 'Enter')) { if (e.repeat) e.preventDefault(); return; }   // held, it presses once
+    if (held(e, e.key.startsWith('Arrow'))) { if (e.key === ' ' || e.key.startsWith('Arrow')) e.preventDefault(); return; }
     if (e.key === ' ') { e.preventDefault(); playShown(); }
     else if (e.key === 'ArrowRight') { e.preventDefault(); leaveIntro(); asking(() => player.next()); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); leaveIntro(); asking(() => player.back()); }
