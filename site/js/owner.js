@@ -17,11 +17,14 @@ export const HERE_SAYS = {
 export const OUT_SAYS = 'You are signed out. Sign in, then open this page again.';
 export const TRIED_SAYS = 'Sent. It comes in a moment.';
 const LOST_SAYS = 'That did not work. Try again.';
+/** A browser that never answers when asked for alerts, as Chrome did one time in four in a new copy of it (24 Dec 2026), and how long it is given: it takes 2 or 3 seconds. */
+export const SLOW_SAYS = 'Your browser has not answered. Wait a minute, then try again.';
+const ANSWER_MS = 20_000;
 
 /** The site's key as a browser takes it: its bytes. */
 const bytesOf = (key) => Uint8Array.from(atob(key.replace(/-/g, '+').replace(/_/g, '/')), (ch) => ch.charCodeAt(0));
 
-export function startOwner({ worker = navigator.serviceWorker, notes = globalThis.Notification, canPush = 'PushManager' in globalThis, brave = 'brave' in navigator } = {}) {
+export function startOwner({ worker = navigator.serviceWorker, notes = globalThis.Notification, canPush = 'PushManager' in globalThis, brave = 'brave' in navigator, wait = ANSWER_MS } = {}) {
   const $ = (id) => document.getElementById(id), it = deviceName(navigator);
   const says = $('owner-says'), keys = { on: $('owner-on'), off: $('owner-off'), try: $('owner-try'), app: $('owner-app') };
   let now = null, here = null;   // what the service says, and this browser's own address for alerts (a PushSubscription)
@@ -103,10 +106,15 @@ export function startOwner({ worker = navigator.serviceWorker, notes = globalThi
     if ((await notes.requestPermission()) !== 'granted') return notes.permission === 'denied' ? '' : 'Press Allow when it asks.';
     const { pushManager } = await worker.ready;
     await (await pushManager.getSubscription())?.unsubscribe();   // one the service has let go of is dead
+    let timer;
     try {
-      here = await pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytesOf(now.key) });
+      const late = new Promise((done) => { timer = setTimeout(done, wait, null); });
+      here = await Promise.race([pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytesOf(now.key) }), late]);
+      if (!here) return SLOW_SAYS;
     } catch (err) {
       return brave ? HERE_SAYS.brave() : `${LOST_SAYS} (${err.name})`;
+    } finally {
+      clearTimeout(timer);
     }
     return (await tell('device', here)) ?? 'Done. Press Try it to see one.';
   }));

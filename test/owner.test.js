@@ -11,7 +11,7 @@ import { createLetters, Post } from '../service/letters.mjs';
 import { KINDS, Owner, quietUntil } from '../service/owner.mjs';
 import { createService } from '../service/server.mjs';
 import { pagesAt, sitemapXml, sitePage } from '../service/site.mjs';
-import { HERE_SAYS, OUT_SAYS, startOwner, TRIED_SAYS } from '../site/js/owner.js';
+import { HERE_SAYS, OUT_SAYS, SLOW_SAYS, startOwner, TRIED_SAYS } from '../site/js/owner.js';
 import { onPage, settle } from './small-page.js';
 
 const BASE = 'https://reels.example', OWNER = 'the.owner@example.org', HOUR = 3600_000;
@@ -255,7 +255,7 @@ describe('the owner\'s page on a phone', () => {
     const now = { key: 'AAAA', email: OWNER, evening: 19, quiet: { on: true, from: 22, to: 8 }, kinds, devices: [] }, mine = { endpoint: 'https://fcm.googleapis.com/send/me', toJSON: () => ({ endpoint: mine.endpoint }), unsubscribe: async () => { had = null; } };
     let had = null;
     const notes = { permission, requestPermission: async () => { notes.permission = allows ? 'granted' : 'denied'; return notes.permission; } };
-    const pushManager = { getSubscription: async () => had, subscribe: async (how) => { if (fails) throw new DOMException('Registration failed - push service error', 'AbortError'); assert.ok(how.userVisibleOnly && how.applicationServerKey.length === 3); had = mine; return mine; } };
+    const pushManager = { getSubscription: async () => had, subscribe: async (how) => { if (fails === 'never') return new Promise(() => {}); if (fails) throw new DOMException('Registration failed - push service error', 'AbortError'); assert.ok(how.userVisibleOnly && how.applicationServerKey.length === 3); had = mine; return mine; } };
     const answer = async (path, body) => {
       if (path === '/owner/device') now.devices = body.off ? [] : [body.device.endpoint];
       for (const [id, how] of Object.entries(body?.kinds ?? {})) now.kinds = now.kinds.map((one) => (one.id === id ? { ...one, ...how } : one));
@@ -303,6 +303,12 @@ describe('the owner\'s page on a phone', () => {
         assert.deepEqual([$('owner-says').textContent, $('owner-on').hidden, $('owner-on').disabled], [said, false, false]);
       });
     }
+    const never = world({ fails: 'never' });   // as Chrome does now and then
+    await onPage(html, { address: '/owner', answer: never.answer }, async ({ $ }) => {
+      await startOwner({ ...never.browser, wait: 5 });
+      await $('owner-on').press();
+      assert.deepEqual([$('owner-says').textContent, $('owner-on').hidden, $('owner-on').disabled], [SLOW_SAYS, false, false]);
+    });
     await onPage(html, { address: '/owner', answer: async () => new Response('nothing', { status: 404 }) }, async ({ $ }) => {
       await startOwner(no.browser);
       assert.deepEqual([$('owner-lost').textContent, $('owner-all').hidden], [OUT_SAYS, true]);
