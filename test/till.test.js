@@ -1309,7 +1309,7 @@ describe('the pages, with the till off and on', () => {
     const terms = page('terms', on);
     for (const said of ['A Seller', 'in one press', '14 days']) assert.ok(terms.includes(said), said);
     // where to write for your money back can be pressed, and breaks after its @ at the biggest letters, not in the middle of a word
-    assert.match(terms, /<a href="mailto:help@example\.org">help@<wbr>example\.org<\/a> in\s+the\s+first\s+14\s+days/);
+    assert.match(terms, /<a href="mailto:help@example\.org">help@<wbr>example\.org<\/a> within\s+14\s+days\s+of\s+pressing\s+Pay,\s+and\s+you\s+get\s+that\s+money\s+back/);
     assert.match(terms, /14 days[\s\S]*<\/ul>\s*<h2>Questions<\/h2>\s*<p>Write to <a href="mailto:hello@pixelreel\.pro">/, 'and whom to write to comes after them');
     assert.match(privacyDoor(on).doorwho, /Stripe/);
     assert.match(page('how', on), /from £1 or \$2 a month/);
