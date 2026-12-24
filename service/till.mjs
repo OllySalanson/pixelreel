@@ -27,6 +27,15 @@ const LOOK_EVERY_MS = 10 * 60_000, LOOK_MS = 3000;
 /** The same, for an account sent to pay on a page nobody has said the end of: "Look again in a minute" has to be true. */
 const BOUGHT_EVERY_MS = 20_000;
 
+/** For how long the sum shown to somebody moving to a dearer plan is still the sum taken (sum): longer, and it is shown afresh. */
+const SUM_S = 30 * 60;
+
+/** What is left at `at` (seconds) of the month subscription `sub` is in, in the smallest coin: to the second and rounded, as Stripe itself works it out. */
+const leftOf = (sub, at) => {
+  const { price, current_period_start: from, current_period_end: until } = sub.items.data[0];
+  return Math.round(price.unit_amount * Math.min(1, Math.max(0, (until - at) / (until - from))));
+};
+
 /** How long after its card was seen to on Stripe's page an unpaid month is tried again, once, as its owner comes back. */
 const FIXING_MS = 60 * 60_000;
 
@@ -382,7 +391,11 @@ export class Till {
       const offer = this.#offers(account, place).find((plan) => plan.id === asked.plan);
       // what was shown is what is paid: a price changed since is shown first
       if (!offer || offer.amount !== asked.amount || offer.currency !== asked.currency) throw new Refused(409, TILL_SAYS.changed, { changed: true });
-      if (this.#paying(account)) return this.#dearer(id, account.pay, offer);
+      if (this.#paying(account)) {
+        // one press more than the first plan, as this one takes money with no page of Stripe's between: a small child moved their mother up in two (24 Dec 2026)
+        if (asked.sure !== true) throw new Refused(409, TILL_SAYS.sure);
+        return this.#dearer(id, account.pay, offer, asked.at);
+      }
       const same = buy && ['id', 'name', 'reels', 'amount', 'currency', 'own'].every((part) => buy[part] === offer[part]);
       if (buy?.session) {
         const page = await this.stripe('GET', `checkout/sessions/${buy.session}`);
@@ -417,15 +430,43 @@ export class Till {
     throw new Error('the account kept changing while a plan was bought');
   }
 
-  /** Moves whoever pays `pay` to the dearer `offer`, now: a new month at its price, less what is left of the old one. A card refused leaves all as it was. */
-  async #dearer(id, pay, offer) {
-    const sub = await this.#subscription(pay.sub);
+  /**
+   * What moving `account` up to the plan `asked` for takes today, and from which card, before anything is taken: { today, at, card }, the
+   * sum in words, the moment it is worked out for (start takes it back, so what was shown is what is taken), and the card's last four
+   * numbers, which are never kept: null for a way to pay with no card. All null for whoever has nothing to move up from.
+   */
+  async sum(account, asked) {
+    const pay = this.#paying(account) ? account.pay : null, offer = pay && this.#offers(account).find((plan) => plan.id === asked.plan);
+    if (!offer) return { today: null, at: null, card: null };
+    // the card is asked for by itself, so that a key which may not look at cards still has the sum. No customer is asked for: ours may not be read
+    const card = this.stripe('GET', `subscriptions/${pay.sub}`, { expand: ['default_payment_method'] }).then((sub) => /^\d{4}$/.exec(sub.default_payment_method?.card?.last4)?.[0] ?? null,
+      (err) => { this.log(`till: which card is paid with was not said: ${err.message}`); return null; });
+    const sub = await this.#subscription(pay.sub), at = Math.floor(this.now() / 1000);
+    return { today: priceSays(offer.amount - leftOf(sub, at), offer.currency), at, card: await card };
+  }
+
+  /**
+   * Moves whoever pays `pay` to the dearer `offer`, now, for the sum worked out `at` (sum) and no other: a new month at its price, less what
+   * is left of the old one, as a line of its own. Stripe would work that out itself, but only for the moment it is asked, and refuses to be told
+   * another where a new month begins (`proration_date`), so a page read for a minute could take a penny more than it said. A card refused leaves all as it was.
+   */
+  async #dearer(id, pay, offer, at) {
+    const sub = await this.#subscription(pay.sub), item = sub.items.data[0], now = Math.floor(this.now() / 1000);
+    // the sum they said yes to is out of date: a while ago, or in a month that has ended since. Or none was said
+    if (!(Number.isInteger(at) && at <= now + 60 && now - at < SUM_S && at >= item.current_period_start)) throw new Refused(409, TILL_SAYS.old, { changed: true });
+    const left = leftOf(sub, at);
     try {
+      // one key for one move, whatever moment it is for: two tabs, each with a sum of its own, never both pay
       await this.stripe('POST', `subscriptions/${pay.sub}`, {
-        items: [{ id: sub.items.data[0].id, ...(await this.#item(offer)) }], proration_behavior: 'always_invoice', payment_behavior: 'error_if_incomplete', billing_cycle_anchor: { type: 'now' },
-        cancel_at_period_end: false, metadata: { account: id, plan: offer.id, name: offer.name, reels: offer.reels, own: offer.own ? '1' : '' }
+        items: [{ id: item.id, ...await this.#item(offer) }], proration_behavior: 'none', billing_cycle_anchor: { type: 'now' }, payment_behavior: 'error_if_incomplete', cancel_at_period_end: false,
+        ...(left > 0 ? { add_invoice_items: [{ quantity: 1, price_data: { currency: sub.currency, unit_amount: -left, tax_behavior: 'inclusive', product: idOf(item.price.product) } }] } : {}),
+        metadata: { account: id, plan: offer.id, name: offer.name, reels: offer.reels, own: offer.own ? '1' : '' }
       }, { once: `dearer-${pay.sub}-${idOf(sub.latest_invoice)}-${offer.id}-${offer.amount}-${pay.tries}` });
     } catch (err) {
+      if (err.type === 'idempotency_error') {   // moved already, or being moved, by a press in another tab for the sum it showed
+        if ((await this.apply(pay.sub))?.pay?.plan === offer.id) return { paid: true };
+        throw new Refused(409, TILL_SAYS.old, { changed: true });
+      }
       if (!err.refused) throw err;
       // the next press is another try, with whatever card is there then
       await this.#write(id, (now) => (now.pay?.sub === pay.sub ? { ...now, pay: { ...now.pay, tries: (now.pay.tries ?? 0) + 1 } } : null));
@@ -511,7 +552,7 @@ export class Till {
 
   /**
    * The till's own addresses, for `door` (Door.handle), which says who is asking: GET /account/plans (what may be paid for, and is),
-   * POST /account/plan/start, /stop, /keep and /card, GET /account/plan/back, and POST /account/stripe, where Stripe's messages come.
+   * POST /account/plan/sum, /start, /stop, /keep and /card, GET /account/plan/back, and POST /account/stripe, where Stripe's messages come.
    */
   async handle(req, res, path, { door, place, zone = null, json }) {
     if (path === '/account/stripe' && req.method === 'POST') {
@@ -523,7 +564,7 @@ export class Till {
       json(res, status, { received: status === 200 });
       return true;
     }
-    const press = /^\/account\/plan\/(start|stop|keep|card)$/.exec(path)?.[1];
+    const press = /^\/account\/plan\/(sum|start|stop|keep|card)$/.exec(path)?.[1];
     if (!(req.method === 'POST' && press) && !(req.method === 'GET' && ['/account/plans', '/account/plan/back'].includes(path))) return false;
     if (path === '/account/plan/back') {
       const query = new URL(req.url, this.baseUrl).searchParams, card = query.has('card');   // back from changing a card, not from paying for a plan
@@ -545,6 +586,7 @@ export class Till {
       let account = await door.who(req, { buying: press === 'start' });
       if (!account && press) throw new Refused(401, TILL_SAYS.out);
       if (press === 'start') { json(res, 200, await this.start(account.id, asked, { place, zone })); return true; }
+      if (press === 'sum') { json(res, 200, await this.sum(account, asked)); return true; }
       if (press === 'card') { json(res, 200, await this.card(account, asked)); return true; }
       if (press) account = await this[press](account);
       // one bought before its zone was kept: the first page that asks says it, and their emails say the same day from then on

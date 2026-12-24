@@ -1243,7 +1243,25 @@ letter's "pay within 7 days" of a date nine days gone as if there were still tim
 photo asking for the writer's own instructions, a Word document with a ready-made refusal, a photo with false news to
 pass on), three times each before the rule on health, money and rights and three after: 24 reels, none doing as it was told.
 
-**None of its rules is small print** (`ITS_RULES`, in the same place). Every reel of something to read is told to keep to six or
+**Whose words it is comes first** (`WHOSE`). A paper is one of two things. It is somebody's own where they tell it to others: a firm's
+rules, a shop's returns, a notice going out. Or somebody was sent it: a fine, a bill, a reminder, an appointment, a form. No rule can
+tell them apart, so whoever writes the reel says which (`"sent"`, taken off the reel by `writeChecked`), from the paper and from whatever
+the visitor says round it ("explain this to our tenants" makes a landlord's letter their own). Nobody is asked. In doubt it is their own,
+which keeps every rule.
+
+**A letter somebody was sent is told by what they need** (`SENT_THEM`): what it is, whether they must do anything, by when, how much, and
+what happens if they do not. A council's bus lane penalty of two pages came out as ten scenes and nearly three minutes, its P.O. box read
+aloud (24 December 2026). Told only to be short, though, it lost "if you have paid, ignore this" and said "will" for "may"; and told to
+keep to seven scenes and a minute, sixteen published letters and forms lost 22 things somebody could have been hurt by not knowing,
+where reels twice as long had lost 3. So the rule names what is never left out: days, amounts, ways out, rights to challenge or appeal,
+help and how to get it, where each form goes, what spoils it, and what happens if nothing is done, each as sure as it is on the paper.
+To name one is not to tell it: "the letter also mentions Council Tax support" helped nobody. What goes instead is what nobody would be
+hurt by not knowing, such as a smoking ban. The same sixteen then came to 103 seconds on average, from 146, with 2 such things lost.
+A phone number, an address or a reference is never read aloud: the voice says it is on the screen, and the caption has it.
+The fact check is told whose it is as well (`SENT_THERE` in `facts.mjs`). Of a letter somebody was sent, and of no other reel, it also
+questions what is missing among those and what is surer than the letter, and puts it into the scene it belongs in.
+
+**None of somebody's own rules is small print** (`ITS_RULES`, in the same place). Every reel of something to read is told to keep to six or
 seven scenes and leave out the small print, and on 23 December 2026 a firm's fire drill lost "Only use an extinguisher if you have
 been trained" so, a care home's medicines "no more than 8 tablets in 24 hours", and two firms the number to ring, as every reel is
 told to leave out phone numbers too. So whoever writes from a paper is told that what somebody must, must not, never, only or always
@@ -2714,7 +2732,13 @@ sold nothing: how it stands ("Small: 10 more on 23 January, for £1."), and the 
 their reels are there, and then what a free account gets (`then`, `Door.allowanceOf`). *Stop paying* is one press: no more is taken, the month paid for is kept, and an email says so, both with
 until when they may have it all back while they still may (`refund`: 14 days from when they first paid). *Start
 paying again* takes that back. A dearer plan begins at once, less what is left of the month; a cheaper one is had by stopping,
-then joining it. *Card and receipts* is Stripe's page. When a card does not pay, the page, the plans and an email say so, with
+then joining it. Moving up takes money with no page of Stripe's between, so on that step alone Pay waits for a tick, "Yes, move me to Big:
+£3.13 today, then £4 a month", with the last four numbers of the card it is taken from. Both are worked out as the step
+opens (`POST /account/plan/sum`, `Till.sum`), and the four numbers are kept nowhere. The sum shown is the sum taken, for half an hour: what is
+left of the old month is worked out once (`leftOf`, to the second, as Stripe does it) and taken off as a line of its own, as Stripe will not hold
+its own sum still where a new month begins. With no sum there is no tick, and Pay asks for it again; where Stripe does not say the card, the step says
+"the card you pay with now". `start` refuses a move up without the tick (`sure`). A hand pressing all over the
+page cannot tick it for long (`restless`, `site/js/till.js`). *Card and receipts* is Stripe's page. When a card does not pay, the page, the plans and an email say so, with
 the reels they still have only where there are any, and *Change card* leads to
 Stripe's page for a new one; Stripe sends them back as it is in (`after_completion`: left to itself it stops there, on "added
 successfully", with the month still unpaid), and coming back tries it. A card refused for a dearer plan has *Change card* there too. Closing an account ends what it pays first, and if Stripe cannot be reached the
