@@ -1002,6 +1002,9 @@ html[data-made] .watch .reel:not(.is-full, .is-sorry) > .reel-cap:not(:has(> .re
    the biggest OpenDyslexic spaced widest, before its keys are paired), never past its frame */
 .reel .reel-keys button.reel-sound { flex-shrink: 1; white-space: normal; }
 .reel-keys.stacked .reel-sound > span > span { display: block; }   /* Turn, then sound off under it, where that keeps four keys on a row (pairKeys) */
+/* and so from the first on the page of a reel, on a phone, where the four never share a row otherwise: they stood on two until the script had come, and on a slow
+   line all that is under the picture went up 54 pixels under the thumb of whoever made it, five seconds in (24 Dec 2026) */
+@container reel (18.5rem <= width < 26rem) { .watch .reel:not(.is-full) .reel-keys:not(.paired) .reel-sound > span > span { display: block; } }
 .reel-sound .ico { display: inline-block; width: 1em; height: 1em; margin-right: 0.4em; vertical-align: -0.125em; fill: currentColor; }
 /* While a reel is made, the steps of the making stand over its buttons, which are switched off and out of sight but keep
    their room, so nothing under the picture moves when it can be played (watch.js; stepsHtml in service/site.mjs): each a
@@ -1081,9 +1084,9 @@ html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-l
   &.is-pressed .reel-keys:not(.as-four) > .reel-play > .on { visibility: hidden; }
   &.is-pressed .reel-keys:not(.as-four) > .reel-play::after { content: 'Starting'; content: 'Starting' / ''; grid-area: 1 / 1; }
 }
-/* on a phone the sound key's words are on two lines from the first, as they are as it plays on most (pairKeys, player.js), and on the
+/* on a phone the sound key, its words on two lines from the first (.stacked, over this), is no taller for them, and on the
    narrower ones Play's are a little smaller: how long it takes is what eight fresh readers of eight chose it for */
-@container reel (18.5rem <= width < 26rem) { html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-low) .reel-keys:not(.as-four, .paired) .reel-sound { padding-block: 0.15rem; & > span > span { display: block; } } }
+@container reel (18.5rem <= width < 26rem) { html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-low) .reel-keys:not(.as-four, .paired) .reel-sound { padding-block: 0.15rem; } }
 @container reel (18.5rem <= width < 20.5rem) { html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-low) .reel-keys:not(.as-four, .paired) > .reel-play { padding-inline: 0.4rem; font-size: 1.25rem; & > .on::before { margin-inline-end: 0.4em; } & > .on::after { min-width: 4.7em; margin-inline-start: 0.5em; font-size: 0.9375rem; } } }
 @media (hover: hover) { html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-low) .reel-keys:not(.as-four) > .reel-play:hover { background: #ffd970; } }
 
