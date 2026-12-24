@@ -27,7 +27,7 @@ import { createFacebook, PENDING_COOKIE, tripCookie } from '../service/ways.mjs'
 import { doorReel, privacyDoor, SITE_PAGES, SITE_POLICY, sitePage, sitePolicy } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { STARTERS } from '../service/front.mjs';
-import { answerTo, ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, DOOR_LOST_SAYS, ELSEWHERE_SAYS, keepLast, LAST, leftHere, numberIn, offerSays, panelSays, photoLost, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, sayPlans, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor } from '../site/js/door.js';
+import { addressIn, answerTo, ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, DOOR_LOST_SAYS, ELSEWHERE_SAYS, keepLast, LAST, leftHere, numberIn, offerSays, panelSays, photoLost, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, sayPlans, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor } from '../site/js/door.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 import { KEPT_BEFORE, OUT_ELSEWHERE } from '../site/js/stored.js';
 import { FORGOTTEN, TAB_WORDS_AT, tabWord, WANTED, WORDS_FORGOTTEN } from '../site/js/unsent.js';
@@ -554,6 +554,17 @@ describe('Resend\'s free hundred emails a day', () => {
     for (let i = 0; i < 95; i++) assert.ok(await budget.take('sign-in'));
     assert.deepEqual([await budget.take('sign-in'), await budget.room('money'), Boolean(await budget.take('money'))], [false, true, true]);
   });
+});
+
+describe('an email address, as it is typed', () => {
+  it('has the slips of a thumb and a keyboard taken out', () => {
+    for (const typed of ['jo.hill @example.com', 'jo.hill@ example.com', 'jo. hill@example. com', 'jo.hill@example,com', 'jo.hill@example.com.', ' jo.hill@example.com, ', 'jo.hill@@example.com', 'Jo Hill <jo.hill@example.com>', '"jo.hill@example.com"', 'mailto:jo.hill@example.com', 'jo.hill at example.com', 'jo dot hill at example dot com', 'jo.hill@exam\u200bple.com']) assert.equal(addressIn(typed), 'jo.hill@example.com', typed);
+  });
+  it('is left as it was where it is an address already, or none yet', () => {
+    for (const typed of ['jo+reels@example.co.uk', "o'hara@example.com", 'Jo@Example.com', 'jo_hill-2@mail.example.org', '', 'jo', 'jo@', '@example.com', 'jo hill@example.com', 'jo.example.com', 'jo@example.com, ann@example.com', 'meet me at home', 'jo@exam ple.com']) assert.equal(addressIn(typed), typed, typed);
+    assert.equal(addressIn(`${' '.repeat(126)}@${' '.repeat(127)}`), `${' '.repeat(126)}@${' '.repeat(127)}`);
+  });
+  it('and a big mail company with its ending left off is asked about', () => { assert.deepEqual(['gmail', 'hotmail', 'gmail.com', 'example.com'].map(meantBy), ['gmail.com', 'hotmail.com', null, null]); });
 });
 
 describe('the number from the email, as it is typed', () => {
