@@ -2,12 +2,15 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { sitePage } from '../service/site.mjs';
 import { describe, it, mock } from 'node:test';
-import { HOUR_SAYS, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, TEXT_MAX } from '../site/js/given.js';
+import { DOCX_TYPE, GivenError, HOUR_SAYS, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, TEXT_MAX } from '../site/js/given.js';
 import { freshTitles, rememberMine } from '../site/js/mine.js';
 import { SIGN_IN_KEEP_MS } from '../site/js/door.js';
 import { INSTEAD_LINK } from '../site/js/watch.js';
-import { ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, failedSays, KEPT_SAYS, READY_TITLE, FILE_SAYS, grownTo, keepNewest, keptAs, linkCameIn, linkLook, linkName, loneLink, MORE_MS, moreAbout, MOST_LINES, NEWEST_MS, newestMade, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, PAUSED_HREF, pausedLink, READY_LINK, readyHref, readNotes, rememberPassed, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn, dropWanted, keepWanted, takeWanted, WANTED, broughtOn, keepShort } from '../site/js/notes.js';
+import { sentFile, ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, failedSays, KEPT_SAYS, READY_TITLE, FILE_SAYS, grownTo, keepNewest, keptAs, linkCameIn, linkLook, linkName, loneLink, MORE_MS, moreAbout, MOST_LINES, NEWEST_MS, newestMade, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, PAUSED_HREF, pausedLink, READY_LINK, readyHref, readNotes, rememberPassed, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn, dropWanted, keepWanted, takeWanted, WANTED, broughtOn, keepShort } from '../site/js/notes.js';
 import { FORGOTTEN } from '../site/js/unsent.js';
+
+globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {} });   // Node has none, and the box asks it whether to glide or jump
+
 
 /** A stand-in for the browser's own storage. */
 const storage = () => {
@@ -798,7 +801,7 @@ describe('a link in the line that cannot be read (a video, a site that turns the
     assert.match(js, /const refused = words && cannotRead\(box\.value\);\n {4}if \(refused\) says\.textContent = refused;\n {4}else if \(UNREAD_SAYS\.includes\(says\.textContent\) \|\| \(says\.textContent === NOTHING_SAYS && saysSomething\(box\.value\)\)\) says\.textContent = '';/);
     assert.match(js, /make\.setAttribute\('aria-disabled', String\(!canMake\(\{ link: Boolean\(link\), clipped: Boolean\(clipped\), words: words && !refused && saysSomething\(box\.value\) \}\) \|\| \(paused && !\(trying && picked\(\)\)\) \|\| lacksFile\(\)\)\);/);
     assert.equal(canMake({ link: true, words: false }), true, 'a link given before it still makes a reel');
-    assert.match(js, /const refused = cannotRead\(box\.value\);\n {4}if \(refused\) \{ says\.textContent = refused; box\.select\(\); return; \}/, 'and pressed, it makes nothing');
+    assert.match(js, /const refused = cannotRead\(box\.value\);\n {4}if \(refused\) \{ tell\(refused\); box\.select\(\); return; \}/, 'and pressed, it makes nothing');
     assert.match(js, /if \(cannotRead\(note\) \|\| !saysSomething\(note\)\) \{ put\(words\); return; \}/, 'and shared from a phone, it waits in the line to be said');
   });
 });
@@ -835,6 +838,27 @@ describe('words typed before the page\'s scripts arrive', () => {
         else delete globalThis[name];
       }
     }
+  });
+});
+
+describe('a photo or a document changed on the device after it went in the box', () => {
+  // real life test, 24 Dec 2026: a letter put right in Word before Make it was pressed was answered "The requested file could not be
+  // read, typically due to permission problems", at every press, as the browser had kept only where the file was
+  const refuses = (name) => ({ slice: () => ({ arrayBuffer: async () => { throw new DOMException('A browser\'s own words about it.', name); } }) });
+  const own = new File(['as it was added'], 'letter.docx');
+
+  it('is said to have changed, once, and the next press takes the copy kept as it was added', async () => {
+    for (const [type, called] of [['application/pdf', 'PDF'], [DOCX_TYPE, 'document'], ['image/jpeg', 'photo']]) {
+      const clip = { file: own, from: refuses('NotReadableError'), type };
+      await assert.rejects(sentFile(clip), (err) => err instanceof GivenError && err.message === `Your ${called} has changed since you added it. Add it again, or press Make it to use it as it was.`);
+      assert.equal(await sentFile(clip), own);
+    }
+  });
+
+  it('is sent from the copy at the first press where it is there as it was, is no longer there, or came with the page', async () => {
+    assert.equal(await sentFile({ file: own, from: new File(['as it was added'], 'letter.docx'), type: DOCX_TYPE }), own);
+    assert.equal(await sentFile({ file: own, from: refuses('NotFoundError'), type: DOCX_TYPE }), own, 'a photo deleted since is still theirs to use');
+    assert.equal(await sentFile({ file: own, type: DOCX_TYPE }), own);
   });
 });
 
@@ -902,6 +926,30 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       assert.deepEqual([said.textContent, sent], ['One moment.', 1]);
     } finally {
       page.put();
+    }
+  });
+
+  // real life test, 24 Dec 2026: with a photo or a long letter in the box, the line under it was under the foot of the screen at 11
+  // presses of 36, so Make it seemed to do nothing; and a browser's own words about a file were shown as they came
+  it('brings into sight why Make it could not be done, and never says it in a browser\'s own words', async () => {
+    const { FAILED_SAYS, startNotes } = await import('../site/js/notes.js'), { unreached } = await import('../site/js/mine.js');
+    const refusal = { status: 503, body: { error: 'Pixel Reel is busy. Try again in a minute.', busy: true } };
+    for (const [online, fetch, line] of [
+      [false, async () => { throw new TypeError('Failed to fetch'); }, unreached(false)],
+      [true, async () => new Response(JSON.stringify(refusal.body), { status: refusal.status }), refusal.body.error],
+      [true, async () => new Response('<h1>Bad gateway</h1>', { status: 502 }), FAILED_SAYS],
+      [true, async () => { throw new DOMException('The operation is insecure.', 'SecurityError'); }, FAILED_SAYS]
+    ]) {
+      const page = doorHome({ words: 'How do bees make honey?', online, fetch }), said = page.parts['mynotes-says'], seen = [];
+      said.scrollIntoView = (how) => seen.push([how.block, said.textContent]);
+      try {
+        startNotes('make', { first: true }).ready();
+        await page.press();
+        await until(() => seen.length);
+        assert.deepEqual(seen, [['nearest', line]]);
+      } finally {
+        page.put();
+      }
     }
   });
 
