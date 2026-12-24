@@ -1,0 +1,1 @@
+.mine-lid { cursor: default; pointer-events: none; } .mine-lid .px { display: none; } .mine-tin, .mine-tins { border: 0; } .mine-lid { min-height: 0; margin-top: 1rem; font-size: 1.5rem; } :root[data-mine] .mine .mine-list:empty { display: none; min-height: 0; }
