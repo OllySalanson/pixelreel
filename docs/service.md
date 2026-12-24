@@ -2482,8 +2482,10 @@ off the page is not there, nor is it ever in the sitemap. How to close an accoun
 It opens for anybody, and is kept out of search and the sitemap like the account's other pages.
 
 **The emails an account is sent** (`service/letters.mjs`; `test/letters.test.js`), each a few words, one button and why it came,
-drawn in the site's own look with the same said in plain text. Its picture is the site's icon, the same for everybody, so nothing
-says whether one was opened. None holds anybody up: one that cannot go is a line in the log, and is not tried again.
+drawn in the site's own look with the same said in plain text. At its top is a small stage of its own
+(`EMAIL_PICTURES`, drawn by `scripts/email-art.mjs` from the bank's pictures with `npm run site-art`), so which one it is shows before a
+word is read: with the words covered, five of them were told apart 12 times in 20 while they all looked alike, and 20 in 20 so (24 Dec 2026).
+A new email wants one too. Its pictures are the same for everybody, so nothing says whether one was opened. None holds anybody up: one that cannot go is a line in the log, and is not tried again.
 
 | Email | When | To |
 | --- | --- | --- |
