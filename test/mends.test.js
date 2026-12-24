@@ -8,18 +8,19 @@ import { mends, MENDS } from '../service/mends.mjs';
 import { countWords } from '../src/timing.js';
 
 const drawn = Object.values(JSON.parse(readFileSync(new URL('../answers/index.json', import.meta.url), 'utf8'))).flatMap(({ says }) => says);
-const reel = (...lines) => ({ format: 'pixelreel/1', title: 'A reel', scenes: lines.map(([say, caption = 'As it was.', picture = { type: 'big', text: 'ONE' }]) => ({ caption, say, picture })) });
-const some = mends([{ was: 'Fizzy drinks set it off.', caption: 'Fizz.' }, { was: 'Glass lets it through.', say: 'Glass keeps it in.', caption: 'It stays in.' }, { was: 'It locks.', say: 'It rests.' }]);
+const reel = (...lines) => ({ format: 'pixelreel/1', title: 'A reel', scenes: lines.map(([say, caption = 'As it was.', picture = { type: 'big', text: 'ONE' }]) => ({ title: 'Its heading', caption, say, picture })) });
+const some = mends([{ was: 'Fizzy drinks set it off.', caption: 'Fizz.' }, { was: 'Glass lets it through.', say: 'Glass keeps it in.', title: 'Kept in', caption: 'It stays in.' }, { was: 'It locks.', say: 'It rests.' }]);
 
 describe('the lines put right in reels kept ready', () => {
   it('each says something else than it did, in as many words as a scene has room for', () => {
     assert.equal(new Set(MENDS.map(({ was }) => was)).size, MENDS.length, 'no line twice');
-    for (const { was, say, caption } of MENDS) {
+    for (const { was, say, title, caption } of MENDS) {
       assert.ok(say || caption, was);
       assert.ok(say !== was && !MENDS.some((other) => other.was === say), `${was}: never put right twice`);
       assert.ok(!say || countWords(say) <= LIMITS.sayWords, `${say}: ${countWords(say ?? '')} words`);
-      assert.ok((caption ?? '').length <= 60, `${caption}: too long under a picture`);
-      assert.doesNotMatch(`${say} ${caption}`, /[\u2013\u2014\u2018\u2019\u201c\u201d]/);
+      assert.ok((caption ?? '').length <= 60 && (title ?? '').length <= 24, `${title} ${caption}: too long under a picture`);
+      assert.ok(say || !title, `${was}: a heading changes with the line it is over`);
+      assert.doesNotMatch(`${say} ${title} ${caption}`, /[\u2013\u2014\u2018\u2019\u201c\u201d]/);
     }
   });
 
@@ -38,6 +39,7 @@ describe('the lines put right in reels kept ready', () => {
     const was = reel(['Fizzy drinks set it off.', 'Fiz.'], ['Glass lets it through.'], ['Another line.']);
     assert.deepEqual(some.captioned(was).scenes.map(({ say, caption }) => [say, caption]), [['Fizzy drinks set it off.', 'Fizz.'], ['Glass lets it through.', 'As it was.'], ['Another line.', 'As it was.']]);
     assert.deepEqual(some.respoken(was).scenes.map(({ say, caption }) => [say, caption]), [['Fizzy drinks set it off.', 'Fiz.'], ['Glass keeps it in.', 'It stays in.'], ['Another line.', 'As it was.']]);
+    assert.deepEqual(some.respoken(was).scenes.map(({ title }) => title), ['Its heading', 'Kept in', 'Its heading'], 'and its heading where that was wrong too');
     assert.equal(was.scenes[1].say, 'Glass lets it through.', 'what it was given is as it was');
     const other = reel(['Another line.']);
     assert.ok(some.captioned(other) === other && some.respoken(other) === other, 'a reel with nothing to put right is itself');

@@ -2182,8 +2182,8 @@ answer: a popcorn kernel cut open, the drop of water in it turning to steam unti
 ### A line put right
 
 A line of a reel kept ready that is wrong is put right in `service/mends.mjs`, by the words it was said in
-(24 Dec 2026), not by making the whole reel again: an entry has the line as it `was`, what it is to `say`, and the
-`caption` under its picture where that changes too.
+(24 Dec 2026), not by making the whole reel again: an entry has the line as it `was`, what it is to `say`, and its scene's
+`title` and `caption` where those change too.
 
 - **The kept copy is never changed**, as every reel handed out so far plays from it. The next press of that question
   has the reel read afresh with its new lines, by whoever is to read it, as one in another voice is

@@ -1,6 +1,7 @@
 // Lines put right in reels kept ready (saved.mjs), each by the exact words it is said in place of. What is kept in the store is
 // never changed, as every reel handed out so far plays from it, in its own voice and words: a reel handed out from now on is said
-// as it is here, read once by each voice as anybody first asks for it in that voice, and that reading kept (Saved.hand).
+// as it is here, read once by each voice as anybody first asks for it in that voice, and that reading kept (Saved.hand). Its scene's
+// `title` and `caption` change with it where they are wrong too.
 // A line with a caption and no `say` has only the words under its picture put right, which nobody has to read: those are right in every reel.
 // Each fact was looked up before it was changed. A reel made again (npm run ready -- make) is in its writer's new words, so its
 // lines here do nothing then, and may go.
@@ -19,13 +20,13 @@ export const MENDS = [
   // how do touchscreens feel your finger: glass lets no charge through, and a finger is felt by its pull on the charge beneath
   { was: 'Your body carries electricity easily, unlike dry air, so it offers charge an easier way out. It inches closer.',
     say: 'Your body carries electricity easily, unlike dry air. So as your finger comes close, the charge under the glass feels its pull.',
-    caption: 'The charge feels your finger coming.' },
+    title: 'Getting close', caption: 'The charge feels your finger coming.' },
   { was: 'On touching, a little charge flows into your finger, like a crowd edging through one open door. That spot dips slightly.',
     say: 'Touch the glass, and your finger pulls hardest, straight through it, like a magnet through paper. The charge at that spot dips slightly.',
-    caption: 'Your finger pulls on the charge through the glass.' },
+    title: 'A tiny pull', caption: 'Your finger pulls on the charge through the glass.' },
   { was: "That's why thick gloves fail, blocking your charge from the glass. A special stylus lets a little through instead.",
     say: "Thick gloves don't work, because they hold your finger too far away to pull on the charge. A special stylus pulls just as a finger does.",
-    caption: 'Thick gloves hold your finger too far away.' },
+    title: 'Gloves in the way', caption: 'Thick gloves hold your finger too far away.' },
   { was: 'So every tap borrows a tiny charge through you at one spot. The screen simply reports where it went.',
     say: 'So every tap pulls on a tiny charge at one spot. The screen simply reports where that was.',
     caption: 'Every tap pulls on a tiny charge at one spot.' },
@@ -59,7 +60,7 @@ export const MENDS = [
     say: "Spiders don't stick because they mostly walk on the dry spokes of the web, not the sticky spiral wound round them." },
   { was: 'Even crossing the sticky spiral, it steps between the glue droplets. Its raised, hairy legs touch as little as possible, so it slips free.',
     say: 'If it must cross the sticky spiral, its hairy legs touch as little as possible. Any glue they meet slides to the hair tips and slips off.',
-    caption: 'On the sticky spiral, its hairy legs barely touch the glue.' }
+    title: 'Glue Slides Off', caption: 'On the sticky spiral, its hairy legs barely touch the glue.' }
 ];
 
 const saidIn = (scene) => String(scene?.say ?? scene?.caption ?? '').trim();
@@ -83,13 +84,13 @@ export function mends(list = MENDS) {
     /** reel.json `raw` with the words put right that nobody has to read. */
     captioned: (raw) => each(raw, (scene, { say, caption }) => (say === undefined && scene.caption !== caption ? { ...scene, caption } : null)),
     /** reel.json `raw` as it is to be read afresh, each line put right and what the scene shows following it; `raw` itself where none is. */
-    respoken: (raw) => each(raw, (scene, { say, caption }) => (say === undefined ? null : { ...withLine(scene, say).scene, caption: caption ?? scene.caption })),
+    respoken: (raw) => each(raw, (scene, { say, title, caption }) => (say === undefined ? null : { ...withLine(scene, say).scene, title: title ?? scene.title, caption: caption ?? scene.caption })),
     /** What reel.json `raw`, as it was, is known to have taught (`taught`), or null where that is what a line put right said before. */
     taught: (raw, taught) => (taught && (raw.scenes ?? []).some((scene) => { const say = by.get(saidIn(scene))?.say; return say && leftBehind(taught, saidIn(scene), say); }) ? null : taught),
     /** A mark of the lines put right in `raw`, for a reading of it to be kept under: '' where none is. */
     mark: (raw) => {
       const lines = (raw?.scenes ?? []).map((scene) => by.get(saidIn(scene))).filter((one) => one?.say !== undefined);
-      return lines.length ? `-${createHash('sha256').update(JSON.stringify(lines.map(({ say, caption = null }) => [say, caption]))).digest('hex').slice(0, 8)}` : '';
+      return lines.length ? `-${createHash('sha256').update(JSON.stringify(lines.map(({ say, title = null, caption = null }) => [say, title, caption]))).digest('hex').slice(0, 8)}` : '';
     }
   };
 }
