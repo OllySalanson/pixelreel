@@ -2468,7 +2468,7 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
 @container sheet (max-width: 16.5rem) {
   .storyboard .step { grid-template-columns: auto minmax(0, 1fr); }
   .storyboard .step > .shot { grid-area: 2 / 1 / auto / span 2; }
-  .storyboard .step > h3:not(.step-n) { grid-area: 1 / 2; }
+  .storyboard .step > h3:not(.step-n) { grid-area: 1 / 2; font-size: min(1.375rem, 7.4cqi); }   /* a long word stays whole */
   .storyboard .step > p:not(.step-n) { grid-area: 3 / 1 / auto / span 2; margin-top: 0; }
 }
 /* Any page on paper: its words, black on white, with nothing that only works on a screen
