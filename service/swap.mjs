@@ -60,13 +60,22 @@ const BRINGS = ['send', 'change', 'fall', 'pour', 'put'];
 const somebody = (name) => CAST.includes(name) || Object.hasOwn(PEOPLE, name) || name === 'people' || name === 'children';
 
 /**
+ * The small pictures of a card that has any: a row of icons, a flow or the two sides of a compare. Its writer has the player's own few to
+ * choose from and no others, so what to bring for a school trip showed wellington boots as a shirt and a raincoat as a cloud, and
+ * nothing after the writer looked at one. With the words under them covered, readers knew 13 of 40 such pictures, and 36 of the
+ * same 40 once this looked at them too (24 Dec 2026).
+ */
+const itemsOf = (p) => (['icons', 'flow'].includes(p?.type) && Array.isArray(p.items) ? p.items : p?.type === 'compare' ? [p.bad, p.good] : []).filter((item) => typeof item?.icon === 'string');
+
+/**
  * The pictures of a scene the look may change, in the order it is shown them: [{ on, key, is, label, sent }],
- * where `on[key]` is the picture's name, in a thing or in the move that brings it. Never a person,
+ * where `on[key]` is the picture's name, in a thing, in the move that brings it or in a card's row (`card`). Never a person,
  * nor one of `cards`, the names with a plain card for a picture, which the matcher has judged (match.mjs).
  */
 function picturesOf(scene, cards = []) {
   const p = scene?.picture;
-  if (p?.type !== 'stage') return [];
+  // an icon of nobody in particular may stand for a thing there: a swimming cap was one
+  if (p?.type !== 'stage') return itemsOf(p).map((item) => ({ on: item, key: 'icon', is: item.icon, label: item.label, sent: false, card: true })).filter(({ is, label }) => label && (!somebody(is) || is === 'person'));
   const things = Array.isArray(p.things) ? p.things : [], moves = Array.isArray(p.moves) ? p.moves : [];
   const own = new Set(things.map((thing) => thing?.id));
   return [
@@ -93,8 +102,9 @@ export function askOf(raw, says) {
  * sorts the letters", with a post office labelled "Router". Or its own `label` does, whatever the line is about: a glitterball trophy labelled
  * "Glitterball" became a sledge as the line went on to her other medal, and kept its label (24 Dec 2026). Never against a more exact picture of the same name, a cricket bat for a
  * bat, nor against another thing its name means (`senses`): a factory for "the plant", said over a leafy one.
+ * In a card's row every picture stands for its own label, so what the line says of rain does not make a cloud right for a raincoat.
  */
-const named = (scene, { is, label }, to, senses) => (saysName(scene.say ?? scene.caption, is) || (Boolean(label) && saysName(is.replace(/-/g, ' '), label))) && !saysName(to, is) && !senses(is).includes(to);
+const named = (scene, { is, label, card }, to, senses) => ((!card && saysName(scene.say ?? scene.caption, is)) || (Boolean(label) && saysName(is.replace(/-/g, ' '), label))) && !saysName(to, is) && !senses(is).includes(to);
 
 /** Which way picture `is` faces as it is drawn, 'left' or 'right', or null for what has no front: the player's own vehicles face right, and the bank's animals and vehicles left (`front(name)`). */
 const facing = (is, front) => (GOES.has(is) ? 'right' : front(is));
@@ -220,7 +230,7 @@ export async function broughtOn(raw, adds, filled) {
 /** Reel `raw` without the drawings no stage of it names any more, so that a swap never fills the room a reel has for them. */
 function tidied(raw) {
   if (!raw.drawings) return raw;
-  const named = new Set(raw.scenes.flatMap(({ picture: p }) => (p?.type === 'stage' ? [p.place, ...(p.things ?? []).map((thing) => thing?.is), ...(p.moves ?? []).map((move) => move?.what)] : [])));
+  const named = new Set(raw.scenes.flatMap(({ picture: p }) => (p?.type === 'stage' ? [p.place, ...(p.things ?? []).map((thing) => thing?.is), ...(p.moves ?? []).map((move) => move?.what)] : itemsOf(p).map((item) => item.icon))));
   const left = { ...raw, drawings: Object.fromEntries(Object.entries(raw.drawings).filter(([name]) => named.has(name))) };
   if (!Object.keys(left.drawings).length) delete left.drawings;
   return left;
