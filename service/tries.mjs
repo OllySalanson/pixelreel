@@ -76,11 +76,11 @@ export const TRY_FILMS = {
   'how-do-bees-make-honey': 1, 'how-do-fireflies-glow': 5, 'how-do-supermarkets-get-you-to-buy-more': 4, 'how-do-the-holes-get-into-swiss-cheese': 4,
   'how-do-touchscreens-feel-your-finger': 4, 'how-do-you-keep-cut-flowers-alive-longer': 5, 'how-do-you-make-a-strong-password': 1,
   'how-do-you-open-a-stuck-jar': 3, 'how-do-you-stop-a-door-squeaking': 6, 'how-does-a-compass-know-where-north-is': 1,
-  'how-does-a-fridge-keep-cold': 4, 'how-does-a-heavy-ship-float': 5, 'how-does-a-key-know-its-own-lock': 2, 'how-does-a-plane-stay-up': 1,
+  'how-does-a-fridge-keep-cold': 4, 'how-does-a-heavy-ship-float': 5, 'how-does-a-key-know-its-own-lock': 2, 'how-does-a-plane-stay-up': 4,
   'how-does-a-qr-code-still-work-when-torn': 6, 'how-does-a-toilet-flush-with-no-power': 2, 'how-does-a-whole-song-fit-in-a-phone': 6,
   'how-does-autocorrect-guess-your-word': 2, 'how-does-noise-cancelling-work': 5, 'how-does-non-stick-stick-to-the-pan': 1,
   'how-does-soap-actually-clean-things': 5, 'how-does-the-moon-move-the-sea': 1, 'how-does-wi-fi-get-through-walls': 1,
-  'how-does-your-phone-know-which-way-is-up': 1, 'what-actually-is-a-hiccup': 4, 'what-does-a-candle-flame-actually-burn': 4,
+  'how-does-your-phone-know-which-way-is-up': 1, 'what-actually-is-a-hiccup': 6, 'what-does-a-candle-flame-actually-burn': 4,
   'what-if-you-fell-into-a-black-hole': 6, 'why-can-you-hear-the-sea-in-a-shell': 6, 'why-cant-a-country-just-print-more-money': 5,
   'why-cant-you-tickle-yourself': 5, 'why-do-bananas-ripen-everything-near-them': 3, 'why-do-cables-tangle-themselves': 4,
   'why-do-cut-apples-go-brown': 6, 'why-do-eggs-go-hard-when-you-boil-them': 4, 'why-do-flamingos-stand-on-one-leg': 6,
@@ -90,7 +90,7 @@ export const TRY_FILMS = {
   'why-does-chilli-feel-hot': 3, 'why-does-cling-film-cling': 6, 'why-does-honey-never-go-off': 1, 'why-does-ice-cream-give-you-brain-freeze': 1,
   'why-does-mint-taste-cold': 5, 'why-does-popcorn-pop': 4, 'why-does-shaken-cola-explode': 4, 'why-does-toothpaste-ruin-orange-juice': 5,
   'why-does-turning-it-off-and-on-again-work': 1, 'why-does-your-tummy-rumble': 3, 'why-dont-microwaves-heat-the-plate': 4,
-  'why-dont-satellites-fall-down': 3, 'why-dont-spiders-stick-to-their-own-webs': 4, 'why-is-the-sea-salty': 2
+  'why-dont-satellites-fall-down': 3, 'why-dont-spiders-stick-to-their-own-webs': 6, 'why-is-the-sea-salty': 2
 };
 
 /** The name a thing to try goes by in answers/. */
