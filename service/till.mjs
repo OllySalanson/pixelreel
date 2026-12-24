@@ -152,7 +152,7 @@ export function payOf(sub, was = null) {
     amount: item.price.unit_amount, ...(taken > 0 ? { taken } : {}), currency: sub.currency, began: kept?.began ?? from, from, until, count: kept && kept.from === from ? kept.count : 0, state, tries: kept?.tries ?? 0,
     // when its owner went to Stripe's page to see to their card (Till.card): a message about that same card may come before they are back
     ...(kept?.fixing ? { fixing: kept.fixing } : {}),
-    // when their bank was last left to ask them, on a page of Stripe's, about a dearer plan (Till.#toBank) or this month (Till.back), until that is paid or given up
+    // when their bank was last left to ask them, on a page of Stripe's, about a dearer plan (Till.#toBank), or this month was first seen to wait on it (Till.#waitsOnBank), until that is paid or given up
     ...(kept?.asking && kept.plan === sub.metadata.plan && kept.state === state ? { asking: kept.asking } : {}),
     // the time zone it was bought in, which every day about it is said in
     ...(kept?.zone ? { zone: kept.zone } : {})
@@ -300,6 +300,21 @@ export class Till {
   }
 
   /**
+   * Whether the bill of `sub`, for a month not paid, waits only for its payer's yes to their bank: its payment says so from the first, and there is no
+   * card to change then (tried on Stripe's practice side, 24 Dec 2026). Null where it is not read, which stops nothing.
+   */
+  async #waitsOnBank(sub) {
+    if (sub.status !== 'past_due' || sub.latest_invoice?.status !== 'open') return null;
+    try {
+      const { payments } = await this.stripe('GET', `invoices/${sub.latest_invoice.id}`, { expand: ['payments.data.payment.payment_intent'] });
+      return payments.data.some(({ payment: { payment_intent: one } }) => one?.status === 'requires_action' || BANK_ASKS.includes(one?.last_payment_error?.code));
+    } catch (err) {
+      this.log(`till: why a month was not paid could not be read: ${err.message}`);
+      return null;
+    }
+  }
+
+  /**
    * Has the account of subscription `subscription` stand as Stripe says it does: that account, or null if it is not ours, or
    * its account has gone. Read from Stripe only after the account is, and written only if its money stands as it did (#writeSince), so an older
    * answer never goes over a newer one. One that would take money for an account that is closed, or pays for another already,
@@ -323,9 +338,11 @@ export class Till {
         }
         if (!isLive(sub)) return found && !found.data.closed ? found.data : null;   // an old one's last word
       }
+      const waits = await this.#waitsOnBank(sub);
       const next = await this.#writeSince(found.data, id, (now) => {
-        const zone = now.pay?.sub === sub.id && now.pay.zone ? now.pay.zone : now.buy?.zone ?? now.pay?.zone;
-        return { ...now, pay: { ...payOf(sub, now.pay), ...(zone ? { zone } : {}) }, ...(isLive(sub) ? { buy: null } : {}) };
+        const zone = now.pay?.sub === sub.id && now.pay.zone ? now.pay.zone : now.buy?.zone ?? now.pay?.zone, { asking, ...pay } = payOf(sub, now.pay);
+        const asked = waits === null ? asking : waits && (asking ?? this.now());
+        return { ...now, pay: { ...pay, ...(asked ? { asking: asked } : {}), ...(zone ? { zone } : {}) }, ...(isLive(sub) ? { buy: null } : {}) };
       });
       if (!next) continue;
       const { pay } = next, before = was?.sub === pay.sub ? was.state : null;
@@ -378,7 +395,7 @@ export class Till {
     const tell = (which, given) => { this.post?.money(account, which, given); };
     if (pay.state === 'on' && invoice?.status === 'paid' && invoice.amount_paid > 0 && (pay.from !== before?.from || pay.plan !== before.plan)) {
       tell('paid', { plan: pay.name, taken: priceSays(invoice.amount_paid, pay.currency), amount: invoice.amount_paid, currency: pay.currency, price, count: pay.reels, next: pay.until, first: !before, ...(before ? {} : this.#refund(pay)) });
-    } else if (pay.state === 'late' && before?.state === 'on') tell('failed', { plan: pay.name, price, left: this.#left(account), count: pay.reels });
+    } else if (pay.state === 'late' && before?.state === 'on') tell('failed', { plan: pay.name, price, left: this.#left(account), count: pay.reels, asks: this.#asks(pay) });
     else if (pay.state === 'over' && before?.state === 'late' && sub.cancellation_details?.reason !== 'cancellation_requested') tell('ended', { plan: pay.name, price });
     else if (before?.state === 'ends' && pay.state === 'on') this.post?.kept(account);
     else if (before?.state !== pay.state && ['on', 'late'].includes(before?.state)) tell('stopped', { until: pay.until > this.now() ? pay.until : null, ...(pay.state === 'ends' ? this.#refund(pay) : {}) });
@@ -556,9 +573,9 @@ export class Till {
     return this.apply(account.pay.sub);
   }
 
-  /** Whether what stands between `pay` and its month is a yes to their bank, which it asks for on Stripe's page of that month's bill (back, card). */
+  /** Whether what stands between `pay` and its month is a yes to their bank, which it asks for on Stripe's page of that month's bill (#waitsOnBank, back, card). */
   #asks(pay) {
-    return pay.state === 'late' && pay.asking > this.now() - ASKING_MS;
+    return pay.state === 'late' && Boolean(pay.asking);
   }
 
   /**
@@ -601,10 +618,11 @@ export class Till {
     const { latest_invoice: invoice } = await this.#subscription(pay.sub);
     let asks = false;
     if (invoice?.status === 'open') await this.stripe('POST', `invoices/${invoice.id}/pay`).catch((err) => { if (!err.refused) throw err; asks = BANK_ASKS.includes(err.code); });
-    if ((await this.apply(pay.sub))?.pay.state !== 'late') return 'yes';
+    const now = await this.apply(pay.sub);
+    if (now?.pay.state !== 'late') return 'yes';
     // a bank that asks every time was never answered: tried again with nobody there, each new card came to the same, and they lost their plan (24 Dec 2026)
-    if (asks) await this.#write(account.id, (now) => (now.pay ? { ...now, pay: { ...now.pay, asking: this.now() } } : null));
-    return asks ? 'bank' : 'card';
+    if (asks && !now.pay.asking) await this.#write(account.id, (kept) => (kept.pay ? { ...kept, pay: { ...kept.pay, asking: this.now() } } : null));
+    return asks || this.#asks(now.pay) ? 'bank' : 'card';
   }
 
   /**
