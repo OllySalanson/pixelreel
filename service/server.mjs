@@ -1271,7 +1271,7 @@ async function lastingVoice(name, { saved, voices, log }) {
 async function sendLasting(req, res, [under, name, file = ''], context) {
   const still = under === 'watch' && /^([1-9]\d?)\.png$/.exec(file), sound = under === 'reels' && /^audio\/(.+)$/.exec(file);
   const keep = context.fresh ? 'no-cache' : 'public, max-age=3600', json = (body) => sendSqueezed(req, res, 200, body, { ...SAFE, 'content-type': 'application/json', 'cache-control': 'no-cache' });
-  if (under === 'watch' && !file) { sendSitePage(req, res, 200, `watch/${name}`, context, {}, { lasts: await lengthsSoon(context) }); return; }
+  if (under === 'watch' && !file) { sendSitePage(req, res, 200, `watch/${name}`, context, {}, { lasts: await lengthsSoon(context, 0) }); return; }   // whoever comes from a search waits for nothing: "A short cartoon" until it is known
   if (still) {
     const at = `${name}/${still[1]}`;
     if (!context.stills.has(at)) context.stills.set(at, lastingStill(name, Number(still[1])));

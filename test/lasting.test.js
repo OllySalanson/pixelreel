@@ -216,10 +216,16 @@ describe('the lasting pages, served', () => {
   }
 
   it('have the voice their question is kept in, and record and hand out nothing', async () => {
-    const { ask, read, reels } = await serving('kept'), before = (await reels.store.list('saved')).length;
+    const { ask, read, reels, server } = await serving('kept'), before = (await reels.store.list('saved')).length;
+    // nobody who comes from a search waits to be told how long it is: a store that never answers is asked, and the page is there
+    const { lengths } = server.saved;
+    server.saved.lengths = () => new Promise(() => {});
+    assert.match(await (await ask(`/watch/${NAME}`)).text(), /A short cartoon, read aloud\./);
+    server.saved.lengths = lengths;
+    await server.saved.lengths();
     const page = await ask(`/watch/${NAME}`), html = await page.text();
     assert.deepEqual([page.status, page.headers.get('x-robots-tag')], [200, null]);
-    assert.match(html, /A \d\d-second cartoon, read aloud\./);
+    assert.match(html, /A \d\d-second cartoon, read aloud\./, 'and it says so once it is known');
     const reel = await (await ask(`/reels/${NAME}/reel.json`)).json(), { clips } = await (await ask(`/reels/${NAME}/audio/manifest.json`)).json();
     assert.deepEqual(clips.map(({ text }) => text), said);
     assert.ok(reel.scenes.every(({ picture }) => picture.type === 'drawn' && picture.seconds > 0), 'its drawings, timed to that voice');
