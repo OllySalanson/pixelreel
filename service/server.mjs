@@ -670,13 +670,14 @@ async function takeOver(req, res, context) {
   const { reels, writer, handover, money, saved, log } = context;
   if (context.stopping) { req.resume(); res.writeHead(503, SAFE).end(); return; }   // stopping too: asked again, the next copy answers
   const given = await handover.take(req);
-  if (!given || !isId(given.id) || !(writer || given.left)) { res.writeHead(404, SAFE).end(); return; }
-  if (given.left) {   // written, and to be read aloud or filmed (leaving.mjs)
-    const taken = await reels.pickUp(given.id);
-    res.writeHead(200, SAFE).end();
-    if (taken) log(`${given.id}: taken over from a copy that has been replaced`);
+  if (given?.left) {   // written, and to be read aloud or filmed (leaving.mjs); a copy of 24 December 2026 sends each by itself
+    res.writeHead(200, SAFE).end();   // each has its mark, so that one not begun here yet is not lost if this copy goes too
+    for (const id of (Array.isArray(given.left) ? given.left : [given.id]).filter(isId)) {
+      if (await reels.pickUp(id).catch((err) => { log(`${id} could not be taken over: ${err.stack ?? err}`); return false; })) log(`${id}: taken over from a copy that has been replaced`);
+    }
     return;
   }
+  if (!given || !isId(given.id) || !writer) { res.writeHead(404, SAFE).end(); return; }
   const { id, source = null, matched = 0, admitted = null, joins = null, beside = null } = given;
   const status = await reels.takeOn(id, { beside, reader: reels.reader(source?.narrator ?? null, source?.language ?? null) });
   res.writeHead(200, SAFE).end();
