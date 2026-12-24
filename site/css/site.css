@@ -433,7 +433,7 @@ html[data-paper="night"] :is(.hero-lead, .mynotes-get) > mark { padding: 0; colo
 .just-paid .till-days li { padding-bottom: 0.45rem; }
 .just-paid .till-days span { padding: 0.1rem 0.25rem; font-size: 1.35rem; }
 .just-paid .till-days strong { margin-top: 0.3rem; font-size: 1.6rem; line-height: 1.15; letter-spacing: -0.02em; }
-.just-paid .till-days p { font-size: 1.0625rem; line-height: 1.3; }
+.just-paid .till-days p { padding-inline: 0; font-size: 1.0625rem; line-height: 1.3; }
 /* how many new reels are left, beside Make it: in words alone. In a box of its own, "40 left" looked like a key, and did not say of what (23 Dec 2026) */
 .left-tag { align-self: center; margin-inline: auto 0.9rem; font-weight: 700; font-size: 1.0625rem; white-space: nowrap; }
 .left-tag:empty { display: none; }
@@ -498,6 +498,7 @@ html[data-paper="night"] :is(.hero-lead, .mynotes-get) > mark { padding: 0; colo
   :root[data-account="in"] #make > :is(.next-reel, .starters) { grid-column: 2; }
   :root[data-account="in"][data-paying="yes"] #make > :is(.mynotes, .used-now, .next-reel, .starters) { grid-row: 3; }
   /* the leaves beside the big words, in the room there is, and the rest under those */
+  :root[data-account="in"][data-paying="yes"] #make > :first-child { grid-area: 1 / 1; }
   :root[data-account="in"][data-paying="yes"] #make > .just-paid[data-leaves] { display: contents; }
   .just-paid[data-leaves] > .just-paid-what { grid-area: 1 / 2 / 3 / 3; align-self: end; }
   .just-paid[data-leaves] > p { grid-area: 2 / 1; align-self: end; }

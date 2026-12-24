@@ -19,9 +19,9 @@ export const frontTitleHtml = (out, { till = false } = {}) => `<span class="for-
  * receipt is coming (`paid` in letters.mjs). Said small and last, under the box, nobody could say what they had bought (23 Dec 2026);
  * said in a sentence, none of eight could say when they pay again (24 Dec 2026).
  */
-export const justPaidHtml = () => `<div class="just-paid" id="just-paid" data-leaves data-quiet hidden data-styled>
-      <div class="just-paid-what" id="just-paid-has" role="status"></div>
-      <p><span id="just-paid-next"></span> Stop any time in <a href="/you">your account</a>. Your receipt is on its way by email.</p>
+export const justPaidHtml = () => `<div class="just-paid" id="just-paid" data-leaves hidden data-styled>
+      <div class="just-paid-what" id="just-paid-has" data-quiet role="status"></div>
+      <p data-quiet><span id="just-paid-next"></span> Stop any time in <a href="/you">your account</a>. Your receipt is on its way by email.</p>
     </div>`;
 
 /**
