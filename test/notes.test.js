@@ -724,6 +724,11 @@ describe('the big words, which are the line itself', () => {
     const asked = [];
     fitIn(100, (fit) => { asked.push(fit); return 50; });
     assert.deepEqual(asked, [1], 'and it is not measured again once it fits');
+    // never under the letters an ordinary line has, which are as large as the reader chose: a question came at 16 pixels to somebody with the biggest, whose own are 23
+    const own = 23.4, big = 32;
+    assert.equal(fitIn(286, (fit) => (big * fit < own ? Infinity : words(200)(fit))), null, 'it goes in an ordinary line instead');
+    const js = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
+    assert.match(js, /return parseFloat\(at\.fontSize\) < own \? Infinity : box\.scrollHeight \+ edges;/);
   });
 
   it('are not over the line as well, but where they cannot be in it: no scripts, no reels made here, or somebody signed in', () => {
