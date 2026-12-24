@@ -3972,6 +3972,9 @@ the last picture, the first number again with a kind word, and Play again (`quie
 tap, no Send it over its end, and nothing gold. Whoever is watching is not drawn in its pictures as the face they once chose (`youIn` in
 `site/js/reels.js`), and Reelie does not smile at the end of its video (`still` in `scripts/video.mjs`). The same for whoever is sent it. Where only the rules thought so and Claude clearly says not ("my sister is dying her hair pink"), who to
 ring stays over it, nothing plays, and it ends as a plain reel does. A sad reel that is nobody's own trouble, how the Titanic sank, ends as any other does.
+But the gentlest line (`talk`), which anybody telling and not asking has, whatever they tell ("the teacher told me my son is behind in maths"), goes under the reel, one press away, once
+Claude has read a typed line and says it is an ordinary one (`eased` in `site/js/quiet.js`; 24 Dec 2026). Where Claude is unsure, slow or not to be reached it stays over it. The rules are the
+floor: what any other rule heard is never taken back.
 
 **Kept out of every list.** Its question is never kept for the next to ask (`impersonal`), nor joined; its line in the day book says that a reel was
 made and nothing of what about; what it lacked is not wanted of the picture bank; and the log says of it only that something happened, whoever
