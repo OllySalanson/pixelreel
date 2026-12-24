@@ -16,6 +16,7 @@ import { noteUrgent, sayUrgent, urgentOf } from './urgent.js';
 import { refusalSays } from './given.js';
 import { startWebsite } from './website.js';
 import { startLines } from './line.js';
+import { BOW_LASTS, castOf, paintBow } from './bow.js';
 import { drawersOf, Easel, paintMaking, thingsOf } from './making.js';
 import { fitCanvas, PRESSED, ReelPlayer } from './player.js';
 import { askedToPlay, askToPlay, CANNOT_PLAY, endOf, LONG_NAME, readable, readyWords, showOf, steadyReady, stepOf, tellUnheard, waitingFor, wholeSentences } from './reels.js';
@@ -615,7 +616,11 @@ export function startWatching() {
     const clips = local(play.clips), show = showOf(id, play.reel, { clips });
     if (waited && !itself && show.reel.intro === INTRO) show.reel.intro = readySaid;   // a reel's own words before Play are its own
     // and at its end, under its last picture, what it taught and what it was made from, where its page knows (endOf)
-    player.open(Object.assign(show, { about: play.about ?? {}, lang: spoken, coming, waited, end: endOf(play, maker) }));
+    const end = endOf(play, maker), cast = castOf(play.reel), kind = localStorage.getItem('bow') ?? 'answer';   // TRIAL
+    root.dataset.bow = kind;
+    // and in the picture, what it taught again, large, and everybody who was in it back on for a bow (bow.js)
+    const after = kind === 'none' ? null : { lasts: BOW_LASTS, draw: (t, px, still) => paintBow(px, { t, cast, words: kind === 'answer' ? end?.taught : '', still }) };
+    player.open(Object.assign(show, { about: play.about ?? {}, lang: spoken, coming, waited, end, after }));
     if (coming) player.takeClips(clips, true, play.guesses);
     const go = () => { if (player.intro && !player.player?.playing) player.start(); };
     if (player.pressed) player.playPressed();   // Play pressed before it had come

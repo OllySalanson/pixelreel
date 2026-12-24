@@ -626,6 +626,8 @@ export class ReelPlayer {
     this.intro = true;
     this.played = false;
     this.wasEnded = false;
+    this.endedAt = null;   // when what comes after its last picture began to be drawn (after)
+    this.root.classList.toggle('has-after', Boolean(show.after));
     this.shown = -1;
     this.fade = null;
     this.lastT = 0;
