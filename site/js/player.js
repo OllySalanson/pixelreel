@@ -6,7 +6,7 @@ import { screenKeeper } from './awake.js';
 import { calm, onComfortChange } from './calm.js';
 import { sentenceAt, sentencesOf } from './follow.js';
 import { pacedClock, rateOf } from './pace.js';
-import { beforeKeys, HUSHED, keepSound, keepStarts, lengthWords, loadReel, ROOM, soundKeptOff, STILL, unreached, UNREACHED } from './reels.js';
+import { beforeKeys, HUSHED, keepSound, keepStarts, lengthSaid, loadReel, ROOM, soundKeptOff, STILL, unreached, UNREACHED } from './reels.js';
 import { deviceStorage } from './stored.js';
 import { createKit, H, W } from '../../src/kit.js';
 import { createNarrator } from '../../src/narrator.js';
@@ -671,7 +671,7 @@ export class ReelPlayer {
     const { line } = this.show;
     this.seek.setAttribute('aria-valuemax', String(Math.round(line.total / 1000)));
     // and on the Play key, how long a press on it takes, where that key is the one Play (site.css). Not a guess, of a reel still being read
-    if (this.coming) delete this.playKey.firstElementChild.dataset.long; else this.playKey.firstElementChild.dataset.long = lengthWords(line.total);
+    if (this.coming) delete this.playKey.firstElementChild.dataset.long; else this.playKey.firstElementChild.dataset.long = lengthSaid(line.total);
     for (const tick of this.seek.querySelectorAll('.tick')) tick.remove();
     for (const at of line.starts.slice(1)) {
       const tick = document.createElement('div');

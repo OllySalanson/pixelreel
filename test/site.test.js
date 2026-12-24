@@ -29,7 +29,7 @@ import { FIND_FROM, foundWords } from '../site/js/mine.js';
 import { MORE_SAYS } from '../site/js/given.js';
 import { INTRO } from '../src/reel.js';
 import { heldKeys } from '../src/touch.js';
-import { beforeKeys, unreached, ASKED_MS, ASKED_TO_PLAY, askedToPlay, askToPlay, CANNOT_PLAY, endAtWord, endOf, HUSHED, keepSound, keepStarts, lengthWords, LONG_NAME, posterName, readable, READY, READY_SENT, readyWords, ROOM, secondsWords, showOf, SOUND_KEPT, soundKeptOff, steadyReady, STEPS, stepOf, STILL, UNREACHED, waitingFor, waitingWords, wholeSentences } from '../site/js/reels.js';
+import { beforeKeys, unreached, ASKED_MS, ASKED_TO_PLAY, askedToPlay, askToPlay, CANNOT_PLAY, endAtWord, endOf, HUSHED, keepSound, keepStarts, lengthSaid, lengthWords, LONG_NAME, posterName, readable, READY, READY_SENT, readyWords, ROOM, secondsWords, showOf, SOUND_KEPT, soundKeptOff, steadyReady, STEPS, stepOf, STILL, UNREACHED, waitingFor, waitingWords, wholeSentences } from '../site/js/reels.js';
 import { edgeBetween, rulerBand, rulerTop } from '../site/js/ruler.js';
 import { sayInRow, sendReel, sendWords, sentWords } from '../site/js/send.js';
 import { sheetOf } from '../site/js/sheet.js';
@@ -2477,7 +2477,7 @@ describe('Play on the page of a reel somebody was sent', () => {
 
   it('says how long the reel is, once every line of it is recorded', () => {
     const player = readFileSync(root('site/js/player.js'), 'utf8');
-    assert.match(player, /if \(this\.coming\) delete this\.playKey\.firstElementChild\.dataset\.long; else this\.playKey\.firstElementChild\.dataset\.long = lengthWords\(line\.total\);/);
+    assert.match(player, /if \(this\.coming\) delete this\.playKey\.firstElementChild\.dataset\.long; else this\.playKey\.firstElementChild\.dataset\.long = lengthSaid\(line\.total\);/);
     assert.match(block, /:not\(\.as-four, \.no-long\) > \.reel-play > \.on::after \{ content: attr\(data-long\); display: inline-block; min-width: 4\.9em;/, 'but where the letters leave it no room');
   });
 
@@ -5291,7 +5291,7 @@ describe("a reel's own QR code", () => {
     assert.match(watch, /if \(started\) \{\s+player\.takeReel\(play\.reel, local\(play\.clips\), false\)/, 'and the last');
     assert.match(player, /expecting: \(scene\) => this\.coming && !clipFor\(scene\)/, 'a line still to come is waited for, not read in the browser\'s voice');
     assert.equal(STILL, 'This line is still being recorded. It\u00a0plays in a moment.', 'and the wait is said');
-    assert.match(player, /import \{ beforeKeys, HUSHED, keepSound, keepStarts, lengthWords, loadReel, ROOM, soundKeptOff, STILL, unreached, UNREACHED \} from '\.\/reels\.js';/);
+    assert.match(player, /import \{ beforeKeys, HUSHED, keepSound, keepStarts, lengthSaid, loadReel, ROOM, soundKeptOff, STILL, unreached, UNREACHED \} from '\.\/reels\.js';/);
     assert.match(kept, /addEventListener\('reelready'/, 'a reel is kept on the device only once every line is in');
   });
 
@@ -5553,6 +5553,8 @@ describe('the words for Claude', () => {
     assert.equal(lengthWords(76000), '1 minute 16');
     assert.equal(lengthWords(75900), '1 minute 15', 'whole seconds, as the clock in the player counts them');
     assert.equal(lengthWords(125000), '2 minutes 5');
+    // and on the key that plays it, as somebody says it
+    assert.deepEqual([44000, 59900, 60000, 63000, 75000, 104000, 105000, 125000, 185000].map(lengthSaid), ['44 seconds', '59 seconds', '1 minute', '1 minute', '90 seconds', '90 seconds', '2 minutes', '2 minutes', '3 minutes']);
   });
 });
 

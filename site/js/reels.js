@@ -98,6 +98,16 @@ export function lengthWords(ms) {
 }
 
 /**
+ * How long a reel is as somebody says it, for the key that plays it (player.js): "57 seconds", "1 minute", "90 seconds". Its clock
+ * beside that key gives the length to the second, and "Play 1 minute 3" read as if something were missing (24 Dec 2026).
+ */
+export function lengthSaid(ms) {
+  const s = Math.floor(ms / 1000), minutes = Math.round(s / 60);
+  if (s >= 75 && s < 105) return '90 seconds';
+  return s < 60 ? lengthWords(ms) : `${minutes} minute${minutes > 1 ? 's' : ''}`;
+}
+
+/**
  * Words that go on one line together, joined by no-break spaces, so a line of the wait never starts
  * with "it:" nor ends on "It", "12" or "Pixel" (round P2 on a phone: "Claude is writing / it: 3
  * scenes so far."). Two short words, 13 letters at most, as many as a line holds at the biggest

@@ -8971,3 +8971,18 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | The second of two reels, opened by somebody it was sent to, on a laptop and a phone: before, then now |
 | --- |
 | ![Two pictures each of a laptop and a phone. Before: over the player, Before this: How a volcano works, underlined, as a way to it. Now: the player alone under A pixel reel: a short cartoon, read aloud](log/v435-sent-the-second.jpg) |
+
+### Version 436
+
+- **Somebody sent a reel sees its picture first, and one Play, under it.** The big Play stood in the middle of the picture, on the cat's face, on the
+  price tag and half the shop, on the one thing that says "come and see". A second gold key, wider than Play on a phone, asked for the reel to be sent on
+  before it had been watched. Now the picture is clear. Play is the key under it, gold, as wide as Back, Pause and Next will be, and it says how long it
+  takes, as a person would: "57 seconds", "1 minute", "90 seconds". Back and Next come as it plays, in the same row, so nothing moves. Send it turns gold
+  once they have played it, and Put it on my website is left to whoever made it. Eight fresh readers of eight chose it over the page as it was, on a phone
+  and on a laptop, and every one of them pressed Play first on both. The sound key stays, for somebody on a train. Whoever made the reel sees their
+  page as before, and so does a full screen. Where the biggest letters would push the key under the foot of the screen, the big Play is over the picture
+  as it was.
+
+| A reel somebody was sent, on a laptop and a phone: before, then now |
+| --- |
+| ![Two pictures each of a laptop and a phone. Before: a gold Play over a price tag and a shop, and a gold Send it under the reel. Now: the whole picture, a wide gold Play, 1 minute, under it, and Send it in cream](log/v436-play-under-the-picture.jpg) |
