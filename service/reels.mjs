@@ -15,7 +15,7 @@ import { clipLookup, ReelError } from '../src/reel.js';
 import { drawsNobody, moods, nobodyIn, realIn } from '../src/grave.js';
 import { drawingOf } from '../src/stage.js';
 import { secondsToStart, staysAhead } from './ahead.mjs';
-import { plainCards, weathered, wishedFor, withPicturesThatFit } from './bank.mjs';
+import { flagsNow, plainCards, weathered, wishedFor, withPicturesThatFit } from './bank.mjs';
 import { leftBehind, reworded, swapped, swapsIn, tidyLine, withLine } from '../src/line.js';
 import { asItIs } from './keep-awake.mjs';
 import { laidOut, layoutInShort, roomFor, stepInWords } from './layout.mjs';
@@ -1743,14 +1743,18 @@ export class Reels {
   }
 
   /**
-   * Reel `id`'s reel.json, `raw`, with the pictures it was made wanting (`missing` in its status) that the bank has drawn since, in
+   * Reel `id`'s reel.json, `made`, with the pictures it was made wanting (`missing` in its status) that the bank has drawn since, in
    * place of what stood in for them (wishedFor in bank.mjs): its plain cards, or a thing of the player's own labelled as one, as a
    * reel made before the service handed reels the bank's pictures has, a person labelled "Bee". A card for somebody ("police") shows
-   * them, as a reel written now does. Where anything fails, `raw` as it is.
+   * them, as a reel written now does. A country's flag is the bank's own of today (flagsNow). Where anything fails, the rest as it is.
    */
-  async shown(id, raw) {
-    if (!this.bank?.find || this.pictures === 'cards') return raw;
+  async shown(id, made) {
+    if (!this.bank?.find || this.pictures === 'cards') return made;
+    let raw = made;
     try {
+      const flags = new Map();
+      for (const name of Object.keys(made?.drawings ?? {})) if (name.startsWith('flag-')) flags.set(name, await this.bank.find(name));
+      raw = flagsNow(made, { find: (name) => flags.get(name) ?? null });
       const cards = plainCards(raw), labels = [];
       for (const scene of Array.isArray(raw?.scenes) ? raw.scenes : []) {
         for (const th of scene?.picture?.type === 'stage' && Array.isArray(scene.picture.things) ? scene.picture.things : []) if (typeof th?.label === 'string') labels.push(th.label, th.label.trim().split(/\s+/).at(-1));   // a label names a thing by its last word too (wishedFor)
