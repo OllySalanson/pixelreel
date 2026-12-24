@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { accountIdOf, Accounts, emailOf } from '../service/accounts.mjs';
 import { MemoryDb } from '../service/db.mjs';
 import { AccountReels } from '../service/mine.mjs';
-import { forgetMine, MINE, MINE_WITH, openedMine, readMine, readWith, rememberMine, updateMine } from '../site/js/mine.js';
+import { forgetMine, MINE, MINE_WITH, openedMine, readMine, readWith, rememberMine, updateMine, whoseMine } from '../site/js/mine.js';
 import { KEPT_BEFORE, STAYED } from '../site/js/stored.js';
 import { apart, AT_A_TIME, dueTogether, keepTogether, MOST_GONE, MOST_MADE, newsFor, together } from '../site/js/together.js';
 
@@ -168,6 +168,9 @@ describe('an account\'s reels on every device', () => {
       await keepTogether(phone, { ask: sam.ask, now: () => T0 + 5 });
       assert.deepEqual(apart(phone, { stay: [id(1), id(3)] }), [id(2)]);
       assert.deepEqual(readMine(phone).map((reel) => [reel.id, reel.key]), [[id(1), '']], 'to play, and not to delete');
+      openedMine(phone, { id: id(4), title: 'From a friend' }, T0 + 6);
+      assert.deepEqual(readMine(phone).map(whoseMine), ['Sent to you', 'Made by you']);
+      forgetMine(phone, id(4), T0 + 6);
       assert.equal(phone.getItem(MINE_WITH), null);
       return phone;
     };
