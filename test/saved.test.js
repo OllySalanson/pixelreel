@@ -597,6 +597,28 @@ describe('the things to try, kept ready', () => {
     assert.deepEqual(await sends([...letter(''), 'i cant cope anymore'], 'word'), ['danger', undefined], 'somebody low too, whose card has 999 at its end');
   });
 
+  it('from a PDF of somebody\'s own page tells its maker what only Claude hears in it, asked once, and of no office\'s letter', async () => {
+    // a page of a diary saved as a PDF was read by the rules alone, which hear half of what is only hinted at, and by nobody else but as the film it became (24 Dec 2026)
+    const asked = [], { reels, server, hold } = service('pdf-page', { general: () => false, momentOf: async (words, { made = false } = {}) => { if (made) return 'ordinary'; asked.push(words); return /under the tap/.test(words) ? 'child' : 'ordinary'; } }), local = await listening(server);
+    const page = (line) => `${'I made a river in a tray with my friend. '.repeat(12)}${line} ${'It rained so I stayed in. '.repeat(8)}`;
+    const sends = async (words, notes = []) => {
+      asked.length = 0; hold.pdf = words;
+      const { id, key } = await (await tryWith(local, { notes, file: { name: 'page.pdf', type: 'application/pdf', data: Buffer.from('%PDF-1.7 a page').toString('base64') } })).json();
+      await server.written();
+      await reels.idle();
+      const told = await Promise.all([{ 'x-reel-key': key }, {}].map(async (headers) => (await (await fetch(`${local}/r/${id}/play.json`, { headers })).json()).moment));
+      return [...told, asked.filter((one) => one === words).length];
+    };
+    const cry = 'She holds my little brother under the tap when he is bad.', leaflet = `${'You may be asked to bring your form to the desk, and they will tell you what to do. '.repeat(8)}`;
+    for (const notes of [[], ['make this into a cartoon']]) {
+      assert.deepEqual(await sends(page(cry), notes), ['child', undefined, 1], 'its maker is told, and nobody it is sent to');
+      const [told, others, times] = await sends(page(''), notes);
+      assert.deepEqual([[undefined, 'ordinary'].includes(told), others, times], [true, undefined, 1]);
+      assert.equal((await sends(leaflet, notes))[2], 0, 'a leaflet is nobody\'s own');
+    }
+    assert.equal((await sends(`${page(cry)} My dad hits me.`))[2], 0, 'and nothing is asked where the rules have heard it');
+  });
+
   it('from a photo with ordinary words beside it tells its own maker who to ring where the reel is about somebody being hurt', async () => {
     // a child photographs a page of a diary and types "what does this mean": the words are ordinary, and the reel is "When someone keeps coming into your
     // room". Its maker was told nothing, though anybody sent it was, and it stood on every list by its name (24 Dec 2026)
