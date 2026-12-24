@@ -1386,14 +1386,12 @@ describe('the website with the front door on', () => {
   // 24 Dec 2026: having pressed Get 80, people read "Then you can get 80 new films a month. No card." and wondered whether they had pressed the right key
   it('says what they are signing in to buy, over the ways in, until the number is on its way', async () => {
     const page = accountPage((path) => (path === '/account' ? Response.json({ signedIn: false }) : path === '/account/email' ? Response.json({ sent: true, to: 'jo@example.org' }) : Response.json({}, { status: 404 })));
-    const films = { cloneNode: () => 'the pictures' }, top = page.elements.get('account-top'), shown = () => [top.classList.contains('account-ticket'), ...top.children.map((one) => one.textContent ?? one)];
+    const top = page.elements.get('account-top'), shown = () => [top.classList.contains('account-ticket'), ...top.children.map((one) => one.textContent ?? one)];
     try {
       globalThis.document.createElement = () => ({});
       const front = startDoor(), said = 'Sign in first. Nothing is paid yet.';
-      front.signUp('', { said, to: { name: '80 new films a month, £6', films } });
-      assert.deepEqual(shown(), [true, '80 new films a month, £6', 'the pictures', said]);
-      front.signUp('', { said, to: { name: '300 new films a month, £9', films: null } });
-      assert.deepEqual(shown(), [true, '300 new films a month, £9', said], 'one with too many to draw has its words');
+      front.signUp('', { said, to: { name: '80 new reels a month, £6' } });
+      assert.deepEqual(shown(), [true, '80 new reels a month, £6', said]);
       front.signUp(SIGN_UP_SAYS.more);
       assert.deepEqual(shown(), [false, 'Sign in to make more: 5 free reels every month.'], 'nobody buying anything has none');
     } finally {
@@ -1516,7 +1514,7 @@ describe('the website with the front door on', () => {
     assert.deepEqual(last(20), ['20 reels left, until 1 January', '', '3 more on 1 January']);
     assert.deepEqual(last(0), ['No reels left this month', '3 more on 1 January.', '3 more on 1 January']);
     const sold = [2, 1, 0].map((left) => leftHere({ left, most: 3, period: 'month', back, more: { reels: 20, price: '£1' } }, at));
-    assert.deepEqual(sold.map(({ says, more }) => [says['left-says'], says['plan-more'], more]), [['2 free reels left this month', 'Get 20 a month for £1.', true], ['1 free reel left this month', 'Get 20 a month for £1.', true], ['No free reels left this month', 'Get 20 a month for £1.', true]], 'and what more costs, where there is more to buy');
+    assert.deepEqual(sold.map(({ says, more }) => [says['left-says'], says['plan-more'], more]), [['2 free reels left this month', 'Get 20 for £1 a month.', true], ['1 free reel left this month', 'Get 20 for £1 a month.', true], ['No free reels left this month', 'Get 20 for £1 a month.', true]], 'and what more costs, where there is more to buy');
     assert.equal(leftHere({ left: 0, most: 3, period: 'month', back }, at).none, true);
     assert.deepEqual([leftHere({ left: 0, most: 20, period: 'paid', back, nomore: true }, at).nomore, leftHere({ left: 0, most: 20, period: 'paid', back }, at).nomore], [true, undefined], 'where there is nothing more to buy');
     assert.equal(leftHere({ left: 0, most: 4, period: 'day', back: Date.parse('2026-12-21T00:00:00Z') }, at).says.refilled, '4 more from midnight');
@@ -1680,9 +1678,9 @@ describe('the website with the front door on', () => {
   });
 
   // phones hunt F2, 18 Dec 2026: Sign out pressed with no signal said nothing went wrong, and the account stayed signed in on
-  // that phone for the next person to use. Close account was the same. Both are on the account's own page now (you.js)
-  for (const [closing, path, line] of [[false, '/account/out', 'You are still signed in.'], [true, '/account/close', 'Your account is still open.']]) {
-    const what = closing ? 'Close account' : 'Sign out';
+  // that phone for the next person to use. Deleting the account was the same (delete.js)
+  for (const [closing, path, line] of [[false, '/account/out', 'You are still signed in.'], [true, '/account/close', 'Your account is still here.']]) {
+    const what = closing ? 'Yes, delete it' : 'Sign out';
     for (const [why, online, answer, first] of [
       ['with no signal', false, () => { throw new TypeError('Failed to fetch'); }, 'You are not online.'],
       ['where Pixel Reel cannot be reached', true, () => { throw new TypeError('Failed to fetch'); }, 'Pixel Reel could not be reached.'],
@@ -1708,7 +1706,7 @@ describe('the website with the front door on', () => {
       try {
         // a father's question, typed and not sent, was all there for the next person to open the laptop (24 Dec 2026)
         globalThis.sessionStorage.setItem(`${TAB_WORDS_AT.box}make`, 'what they typed');
-        assert.deepEqual(await startDoor().leave({ closing }), closing ? { out: true, closed: true, said: 'Account closed. Your email address is deleted.' } : { out: true, said: 'Signed out, here and on your other devices.' });
+        assert.deepEqual(await startDoor().leave({ closing }), closing ? { out: true, closed: true, said: 'Your email address and the list of your reels are deleted.' } : { out: true, said: 'Signed out, here and on your other devices.' });
         assert.equal(globalThis.sessionStorage.getItem(`${TAB_WORDS_AT.box}make`), null);
         assert.ok(globalThis.localStorage.getItem(FORGOTTEN), 'and every other tab hears of it');
         assert.equal(page.shownIn(), 'out');
@@ -1722,7 +1720,7 @@ describe('the website with the front door on', () => {
   it('says, once an account that paid is closed, that nothing more is taken and how to have it back', async () => {
     const refund = Date.parse('2099-01-07T12:00:00Z'), page = accountPage((path) => (path === '/account' ? signedInAnswer(path) : Response.json({ signedIn: false, ended: { refund, seller: 'help@reels.example', zone: 'Europe/London' } })), { seen: 'in' });
     try {
-      assert.deepEqual(await startDoor().leave({ closing: true }), { out: true, closed: true, said: 'Account closed. Nothing more will be taken, and your email address is deleted. Want your money back? Email help@reels.example by 7 January.' });
+      assert.deepEqual(await startDoor().leave({ closing: true }), { out: true, closed: true, back: 'Want your money back? Email help@reels.example by 7 January.', said: 'Nothing more will be taken. Your email address and the list of your reels are deleted.' });
     } finally {
       page.put();
     }
@@ -1730,10 +1728,10 @@ describe('the website with the front door on', () => {
 
   // tabs hunt F4, 18 Dec 2026: Close account in a page opened before a sign-out in another tab said it had closed the
   // account, and nothing was closed: the address was kept
-  it('says Close account needs a sign-in where the browser was signed out elsewhere', async () => {
+  it('says deleting the account needs a sign-in where the browser was signed out elsewhere', async () => {
     const page = accountPage((path) => (path === '/account/close' ? Response.json({ error: CLOSE_NOT_IN_SAYS, signedIn: false }, { status: 401 }) : signedInAnswer(path)), { seen: 'in' });
     try {
-      assert.deepEqual(await startDoor().leave({ closing: true }), { out: true, said: 'You are not signed in. Sign in to close your account.' });
+      assert.deepEqual(await startDoor().leave({ closing: true }), { out: true, said: 'You are not signed in. Sign in to delete your account.' });
       assert.deepEqual([page.shownIn(), page.fired], ['out', [{ signedIn: false, here: true }]]);
     } finally {
       page.put();
