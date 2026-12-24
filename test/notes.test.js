@@ -2527,7 +2527,7 @@ describe('something shared from a phone over other words in the box', () => {
   // "what do I have to do about this?" was typed, and then the photo of the letter shared: it was kept, and nothing on the page said so
   it('says that what was there is kept, and one press has it back: in place of the letter, or beside a photo or a PDF', async () => {
     const had = Object.getOwnPropertyDescriptor(globalThis, 'XMLHttpRequest'), bodies = [], ASKED = 'what do I have to do about this?';
-    Object.defineProperty(globalThis, 'XMLHttpRequest', { configurable: true, writable: true, value: class { constructor() { this.upload = {}; } open() {} setRequestHeader() {} send(body) { bodies.push(JSON.parse(body)); this.onerror(); } } });
+    Object.defineProperty(globalThis, 'XMLHttpRequest', { configurable: true, writable: true, value: class { constructor() { this.upload = {}; } open() {} setRequestHeader() {} abort() {} send(body) { bodies.push(JSON.parse(body)); this.onerror(); } } });
     try {
       await open({}, lost, async ({ box, says, back, type, share }) => {
         await share(LETTER);
@@ -2575,7 +2575,7 @@ describe('something shared from a phone over other words in the box', () => {
 
   it('is so for a photo or a PDF too, whose words nobody typed', async () => {
     const tab = {}, had = Object.getOwnPropertyDescriptor(globalThis, 'XMLHttpRequest'), bodies = [];
-    Object.defineProperty(globalThis, 'XMLHttpRequest', { configurable: true, writable: true, value: class { constructor() { this.upload = {}; } open() {} setRequestHeader() {} send(body) { bodies.push(JSON.parse(body)); this.onerror(); } } });
+    Object.defineProperty(globalThis, 'XMLHttpRequest', { configurable: true, writable: true, value: class { constructor() { this.upload = {}; } open() {} setRequestHeader() {} abort() {} send(body) { bodies.push(JSON.parse(body)); this.onerror(); } } });
     try {
       await open(tab, lost, async ({ box, type, file, press }) => {
         await type(OLD);
