@@ -1786,12 +1786,12 @@ export class Reels {
     const raw = await this.reel(id), reel = reelFromData(raw), clipFor = clipLookup(manifest);
     const lines = reel.scenes.map((scene) => {
       const clip = clipFor(scene);
-      return { text: scene.say, seconds: clip?.seconds || peterMs(scene.say) / 1000, ready: Boolean(clip) };
+      return { text: scene.say, seconds: clip?.seconds || peterMs(scene.say) / 1000, said: clip?.said, ready: Boolean(clip) };
     });
     // how long the recorder has taken over each second of speech so far, and how long it has been at the line in hand
     const pace = status.spoken > 0 ? (status.spokenAt - status.since) / 1000 / status.spoken : NaN;
     const spent = (this.now() - (status.spokenAt ?? status.since ?? this.now())) / 1000;
-    const timed = paceReel(raw, { clips: lines.map((line) => ({ text: line.text, file: 'guess', seconds: line.seconds })) });
+    const timed = paceReel(raw, { clips: lines.map((line) => ({ text: line.text, file: 'guess', seconds: line.seconds, said: line.said })) });
     const guesses = lines.filter((line) => !line.ready).map(({ text, seconds }) => ({ text, seconds: Math.round(seconds * 100) / 100 }));
     // a reel whose pictures are still being drawn is not played yet: it would open on the cards that stand for them
     const ahead = staysAhead(lines, pace, { spent }), waits = ahead ? status.drawing?.names?.length ?? 0 : 0;
@@ -1841,7 +1841,7 @@ export class Reels {
     else {
       after = await this.#checkedLine(id, raw, at, { said, say });
       clip = await this.#readLine(id, status, raw, after);
-      after = after.picture ? { ...after, picture: pacePicture(unpacedPicture(after.picture), say, clip.seconds) } : after;
+      after = after.picture ? { ...after, picture: pacePicture(unpacedPicture(after.picture), say, clip.seconds, clip.said) } : after;
     }
     let next = { ...raw, scenes: raw.scenes.map((scene, i) => (i === at ? after : scene)) };
     // as it was made, kept with the first line changed and handed on with each since: once every line is back, so is what it says it was checked on and
@@ -1918,7 +1918,7 @@ export class Reels {
       const clip = got?.unread ? null : JSON.parse(await readFile(join(dir, 'audio', 'manifest.json'), 'utf8')).clips.find((one) => one.seconds > 0);
       if (!clip) throw new LineError(NOT_NOW, { status: 503 });
       await this.put(id, `audio/${clip.file}`, await readFile(join(dir, 'audio', clip.file)));
-      return { text: clip.text, file: clip.file, seconds: clip.seconds };
+      return { text: clip.text, file: clip.file, seconds: clip.seconds, ...(clip.said ? { said: clip.said } : {}) };
     } catch (err) {
       if (err instanceof LineError) throw err;
       this.log(`${id}: a changed line could not be read: ${err.stack ?? err}`);
@@ -2538,7 +2538,7 @@ export class Reels {
               if (first) this.firstLines = [...this.firstLines, (this.now() - since) / 1000].slice(-5);   // how long the first line took (firstLineIn)
               first = false;
               await this.put(id, `audio/${clip.file}`, await readFile(join(dir, 'audio', clip.file)));
-              sofar.push({ text: clip.text, file: clip.file, seconds: clip.seconds });
+              sofar.push({ text: clip.text, file: clip.file, seconds: clip.seconds, ...(clip.said ? { said: clip.said } : {}) });
               spoken += clip.seconds;
               await this.put(id, 'audio/manifest.json', JSON.stringify({ clips: sofar }));
             }
@@ -2642,7 +2642,7 @@ export class Reels {
                 inTurn(async () => {
                   if (!clip?.file || !(await this.status(id))) return;
                   await this.put(id, `audio/${clip.file}`, await readFile(join(dir, 'audio', clip.file)));
-                  sofar.push({ text: clip.text, file: clip.file, seconds: clip.seconds });
+                  sofar.push({ text: clip.text, file: clip.file, seconds: clip.seconds, ...(clip.said ? { said: clip.said } : {}) });
                   await this.put(id, 'audio/manifest.json', JSON.stringify({ clips: sofar }));
                 }, 'note a line read again');
               });

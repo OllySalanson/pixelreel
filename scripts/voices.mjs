@@ -17,6 +17,7 @@ import { createInterface } from 'node:readline';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { REEL_NAME } from '../src/reel.js';
+import { wordTimes } from '../src/said.js';
 import { asRead } from './as-read.mjs';
 import { LOUD, levelled, loudnessOf } from './loudness.mjs';
 import { readReel, REEL_FILES, reelFile } from './reel-file.mjs';
@@ -126,12 +127,12 @@ export function planClips(scenes, settings, { manifest = null, existing = [], al
     const file = clipFile(scene.say, settings);
     const prev = known.get(file);
     if (!all && prev && existing.includes(file) && prev.seconds > 0) {
-      clips.push({ text: scene.say, file, seconds: prev.seconds });
+      clips.push({ text: scene.say, file, seconds: prev.seconds, ...(prev.said ? { said: prev.said } : {}) });
     } else {
       const from = clipFile(scene.say, settings, null), was = !all && existing.includes(from) ? known.get(from) : null;
       const clip = { text: scene.say, file, seconds: 0 };
       clips.push(clip);
-      if (was?.seconds > 0) louder.push({ clip, from, seconds: was.seconds });
+      if (was?.seconds > 0) louder.push({ clip, from, seconds: was.seconds, ...(was.said ? { said: was.said } : {}) });
       else todo.push(clip);
     }
   }
@@ -382,7 +383,7 @@ export async function speakSpeechify(lines, { voice, model }, onDone, { key = pr
     }
     if (typeof answer?.audio_data !== 'string' || !answer.audio_data) throw new SpeechifyError('Speechify sent no audio');
     writeFileSync(wav, Buffer.from(answer.audio_data, 'base64'));
-    await onDone(wav, undefined, { characters: Number(answer.billable_characters_count) || text.length });
+    await onDone(wav, undefined, { characters: Number(answer.billable_characters_count) || text.length, marks: answer.speech_marks?.chunks });
     read++;
   }
 }
@@ -458,12 +459,14 @@ export async function main(args = process.argv.slice(2), { log = console.log, on
     const byWav = new Map(todo.map((c, i) => [join(tmp, `${i}.wav`), c]));
     const lines = [...byWav].map(([wav, c]) => ({ text: stumbles(settings) ? asRead(c.text) : c.text, wav }));
     let done = 0;
-    const encodeOne = async (wav, seconds, { characters = 0 } = {}) => {
+    const encodeOne = async (wav, seconds, { characters = 0, marks = null } = {}) => {
       billed += characters;
       const clip = byWav.get(wav);
       const level = levelled(await loudnessOf(ffmpeg, wav));   // no narrator is quieter than the next
       await runFfmpeg(ffmpeg, ['-y', '-i', wav, ...(level ? ['-af', level] : []), '-ac', '1', '-b:a', values.bitrate, join(audioDir, clip.file)], `ffmpeg could not encode ${clip.file}`);
       clip.seconds = seconds ?? await audioSeconds(ffmpeg, wav);
+      const said = wordTimes(clip.text, marks);   // when each of its words is said, where whoever read it says so
+      if (said) clip.said = said;
       log(`  ${clip.file}  ${clip.seconds.toFixed(1)}s  "${clip.text.slice(0, 60)}${clip.text.length > 60 ? '...' : ''}"`);
       onClip(clip, { done: ++done, of: todo.length, characters });
     };
@@ -495,11 +498,11 @@ export async function main(args = process.argv.slice(2), { log = console.log, on
   }
 
   // once the new lines are read, which somebody may be waiting to hear: until then, and where the reading failed, the old ones stand
-  for (const { clip, from, seconds } of louder) {
+  for (const { clip, from, seconds, said } of louder) {
     const ffmpeg = findFfmpeg(), was = join(audioDir, from), level = levelled(await loudnessOf(ffmpeg, was));
     if (level) await runFfmpeg(ffmpeg, ['-y', '-i', was, '-af', level, '-ac', '1', '-b:a', RELEVELLED, join(audioDir, clip.file)], `ffmpeg could not level ${from}`);
     else copyFileSync(was, join(audioDir, clip.file));
-    clip.seconds = seconds;
+    Object.assign(clip, { seconds, ...(said ? { said } : {}) });
   }
   if (louder.length) log(`Brought ${louder.length} ${louder.length === 1 ? 'recording' : 'recordings'} to the loudness of the rest.`);
   for (const f of stale) rmSync(join(audioDir, f));
