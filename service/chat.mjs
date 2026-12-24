@@ -20,7 +20,7 @@ export const chatHtml = (titleOf, safe, ball = '') => `<div class="chat-in" aria
             <button class="poster" type="button" data-reel="${reel}" data-kicker="In a chat with Claude" aria-label="${safe(`Play ${titleOf(reel)}. About a minute`)}">
               <canvas class="shot" data-reel="${reel}" data-scene="${scene}" data-whole width="960" height="540" aria-hidden="true"></canvas>
               <span class="poster-title">${safe(titleOf(reel))}</span>
-              <span class="poster-meta"><span data-length="${reel}">About a minute</span></span>
+              <span class="poster-meta"><span class="poster-length" data-length="${reel}">About a minute</span></span>
             </button>
             <span class="chat-wall" aria-hidden="true">${'<i></i>'.repeat(9)}</span><span class="chat-ball" aria-hidden="true">${ball}</span>
             </div>

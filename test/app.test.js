@@ -720,7 +720,7 @@ describe('a reel kept on the device', () => {
 
   it('is the only thing on its page that is called kept: the small print says the reel stays until whoever made it deletes it', () => {
     const page = sitePage('reel', ORIGIN, { values: { reelid: ID, reeltitle: 'Tea' } });
-    assert.match(page, /<p id="watch-kept" hidden><span class="whole">Only people with this link can watch\.<\/span> <span class="whole">It stays until whoever made it deletes it\.<\/span><\/p>/);
+    assert.match(page, /<p class="watch-kept" id="watch-kept" hidden><span class="whole">Only people with this link can watch\.<\/span> <span class="whole">It stays until whoever made it deletes it\.<\/span><\/p>/);
     assert.doesNotMatch(page, /It is kept until|It is deleted on/, 'or the same word would mean a copy on the phone and the reel at the service');
   });
 
@@ -786,7 +786,7 @@ describe('Your reels, each with its picture', () => {
       assert.deepEqual([shot.tagName, shot.className, shot.width, shot.height, shot.attributes['aria-hidden']], ['canvas', 'shot', 960, 540, 'true']);
       assert.deepEqual(shot.dataset, { scene: '2', hover: '' }, 'its second scene, the first after its title; not drawn (no data-reel) until the reel is had');
       assert.deepEqual([title.className, title.textContent], ['poster-title', 'Tea, for Mum']);
-      assert.deepEqual(meta.children.map((one) => [one.className, one.textContent]), [['poster-kind', 'Yours'], [undefined, 'Kept until 5 January']]);
+      assert.deepEqual(meta.children.map((one) => [one.className, one.textContent]), [['poster-kind', 'Yours'], ['poster-length', 'Kept until 5 January']]);
     } finally {
       globalThis.document = was;
     }
