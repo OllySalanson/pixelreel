@@ -1,0 +1,25 @@
+--- a/site/css/site.css
++++ b/site/css/site.css
+@@ -2499,6 +2499,8 @@
+   .night, .sky { background: #fff; color: #000; }
+   .night h1, .night h1 span, .night h2, .night h3, .night p, .night .lead, .sky h1, .sky h1 span, .sky p { color: #000; }
+   .hero h1 span { margin-inline-start: 0; padding-inline: 0; background: none; box-shadow: none; }   /* the morning's gold mark round Watch the answer. */
++  :root:root .hero { background: #fff; }   /* the night paper's own sky stayed on the sheet, with black words on it, and its cream and gold words were pale on white (24 Dec 2026) */
++  :root:root .hero :is(h1, h1 span, h2, mark) { color: #000; }
+   /* the top of the home page: no screen's height to fill, no night sky under it and no reel beside
+      it, so no room kept for any of them, and it lines up with the sections under it */
+   .hero-in { width: min(100% - 2 * var(--gutter), var(--page)); padding-block: 1.25rem; }
+--- a/test/site.test.js
++++ b/test/site.test.js
+@@ -4183,6 +4183,11 @@
+   const css = readFileSync(root('site/css/site.css'), 'utf8');
+   const print = css.slice(css.indexOf('@media print {\n  .top'));
+ 
++  it('has the home page\'s top black on white for somebody who reads on the dark paper too', () => {
++    // the night paper's sky stayed, with black words on it: 4 lines nobody could read of 8 (24 Dec 2026)
++    assert.match(print, /\n {2}:root:root \.hero \{ background: #fff; \}/);
++    assert.match(print, /\n {2}:root:root \.hero :is\(h1, h1 span, h2, mark\) \{ color: #000; \}/);
++  });
+   it('prints: only the page a reel is watched on is cut down to its sheet', () => {
+     // the rule that hides everything but the sheet used to apply to every page, which printed blank
+     assert.doesNotMatch(css, /[,{]\s*main > :not\(\.sheet-part\)/, 'never without saying which page');

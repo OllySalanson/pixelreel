@@ -1,0 +1,116 @@
+{
+ "format": "pixelreel/1",
+ "transition": "fade",
+ "topic": "money",
+ "general": false,
+ "taught": "Pay it, or say why not.",
+ "title": "A parking fine",
+ "scenes": [
+  {
+   "title": "A parking fine",
+   "caption": "A parking fine from the council.",
+   "say": "This is a parking fine from the council, and there is not much to do.",
+   "picture": {
+    "type": "title",
+    "text": "A PARKING FINE",
+    "sub": "From the council"
+   }
+  },
+  {
+   "title": "What it costs",
+   "caption": "From Monday it is \u00a370.",
+   "say": "From Monday the fine is \u00a370, so it is best to pay it before then.",
+   "picture": {
+    "type": "stage",
+    "place": "home",
+    "things": [
+     {
+      "id": "a",
+      "is": "letter",
+      "spot": "left"
+     },
+     {
+      "id": "b",
+      "is": "calendar",
+      "spot": "right",
+      "label": "Monday"
+     }
+    ],
+    "moves": [
+     {
+      "do": "count",
+      "on": "a",
+      "to": 70,
+      "before": "\u00a3",
+      "cue": "the fine is"
+     },
+     {
+      "do": "glow",
+      "cue": "Monday",
+      "on": "b"
+     }
+    ]
+   }
+  },
+  {
+   "title": "How long",
+   "caption": "14 days to pay.",
+   "say": "You have 14 days to pay it, or to say that it is wrong.",
+   "picture": {
+    "type": "stage",
+    "place": "home",
+    "things": [
+     {
+      "id": "a",
+      "is": "calendar",
+      "spot": "middle"
+     }
+    ],
+    "moves": [
+     {
+      "do": "count",
+      "on": "a",
+      "to": 14,
+      "after": " days",
+      "cue": "14 days"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Left too long",
+   "caption": "Up to \u00a31,250.",
+   "say": "If it is left too long it can go up to \u00a31,250, and that is a lot.",
+   "picture": {
+    "type": "stage",
+    "place": "home",
+    "things": [
+     {
+      "id": "a",
+      "is": "letter",
+      "spot": "middle"
+     }
+    ],
+    "moves": [
+     {
+      "do": "count",
+      "on": "a",
+      "to": 1250,
+      "before": "\u00a3",
+      "cue": "up to"
+     }
+    ]
+   }
+  },
+  {
+   "title": "That is all",
+   "caption": "Pay it, or say why not.",
+   "say": "Pay it, or say why not, and that is all there is to it.",
+   "picture": {
+    "type": "title",
+    "text": "PAY, OR SAY",
+    "sub": "And that is all"
+   }
+  }
+ ]
+}

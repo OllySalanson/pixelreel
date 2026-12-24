@@ -1,0 +1,73 @@
+--- a/site/js/embed.js
++++ b/site/js/embed.js
+@@ -5,7 +5,7 @@
+ // Nothing else of the site's wakes here: no counting, no app, no box. Easier reading is as chosen on Pixel Reel's own pages,
+ // where the browser lets a frame know (boot.js).
+ import { reelie } from './landscape.js';
+-import { fitCanvas, ReelPlayer } from './player.js';
++import { addTalker, fitCanvas, ReelPlayer } from './player.js';
+ import { CANNOT_PLAY, readable, showOf, tellUnheard } from './reels.js';
+ import { createKit, H, W } from '../../src/kit.js';
+ import { LANG_CODES } from '../../src/words.js';
+@@ -26,12 +26,28 @@
+   return { state: 'making', sign: 'BEING MADE', words: 'This reel is still being made. It plays here once it is.' };
+ }
+ 
++/**
++ * One voice at a time on a page with several reels, each in a frame of its own (a teacher's list of five): as one begins, it
++ * quietens whatever else talks (hush, player.js), and here that reaches the reels in the other frames, which `player` hears too.
++ * Two of them talked over each other in every browser (24 Dec 2026).
++ */
++export function takeTurns(player, Channel = globalThis.BroadcastChannel) {
++  try {
++    const others = new Channel('pixelreel-embed');
++    others.onmessage = () => player.pause();
++    addTalker({ pause: () => others.postMessage('plays') });
++  } catch {
++    // an older browser, or a frame let to speak to nobody: each reel has its own Pause
++  }
++}
++
+ export function startEmbed() {
+   const holder = document.getElementById('embed');
+   if (!holder) return;
+   const { embed: id, at = `/r/${encodeURIComponent(id)}` } = holder.dataset, root = holder.querySelector('.reel');
+   const player = new ReelPlayer(root);
+   if (!('ours' in holder.dataset)) player.hush();   // the phone's lock screen is told nothing of a reel somebody asked for
++  takeTurns(player);
+   player.takePageKeys();   // the frame is this reel's: Space plays it, once the frame has been pressed
+   const canvas = root.querySelector('canvas'), g = canvas.getContext('2d'), px = createKit(g);
+   const words = root.querySelector('.reel-words p'), keys = root.querySelectorAll('.reel-keys button, .reel-full');
+--- a/test/website.test.js
++++ b/test/website.test.js
+@@ -10,7 +10,8 @@
+ import { createService } from '../service/server.mjs';
+ import { EMBED_POLICY, embedPage, SITE_POLICY, sitePolicy } from '../service/site.mjs';
+ import { DiskStore } from '../service/store.mjs';
+-import { embedState } from '../site/js/embed.js';
++import { embedState, takeTurns } from '../site/js/embed.js';
++import { hush } from '../site/js/player.js';
+ import { EMBED_HEIGHT, EMBED_WIDTH, embedCode, websiteWords } from '../site/js/website.js';
+ 
+ const ID = 'G-MJV7K1QL78';
+@@ -49,6 +50,20 @@
+ });
+ 
+ describe('a reel in another website\'s frame', () => {
++  it('is quiet once another on the same page begins, each in a frame of its own', () => {
++    const all = [];
++    class Channel {   // what one frame says, the others hear, and not itself
++      constructor(name) { this.name = name; all.push(this); }
++      postMessage(data) { for (const c of all) if (c !== this && c.name === this.name) c.onmessage?.({ data }); }
++    }
++    const paused = [], frame = (name) => { const player = { pause: () => paused.push(name) }; takeTurns(player, Channel); return player; };
++    const first = frame('first');
++    frame('second');
++    hush(first);   // as a reel does as it begins: here both frames' own talkers are on the one page of the test, so each is told by the other
++    assert.deepEqual([...new Set(paused)].sort(), ['first', 'second']);
++    assert.doesNotThrow(() => takeTurns(first, class { constructor() { throw new Error('SecurityError'); } }), 'a frame let to speak to nobody');
++    assert.doesNotThrow(() => takeTurns(first, null), 'an older browser, with no such thing');
++  });
+   it('plays a reel that is made, and says why one does not play', () => {
+     assert.deepEqual(embedState({ state: 'ready', reel: TEA }), { state: 'ready' });
+     assert.equal(embedState({ state: 'gone' }).sign, 'THIS REEL HAS GONE');

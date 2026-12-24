@@ -1,0 +1,87 @@
+--- a/site/js/boot.js
++++ b/site/js/boot.js
+@@ -336,6 +336,29 @@
+   darkening.observe(root, { attributes: true, attributeFilter: ['data-darkreader-mode', 'data-darkreader-scheme'] });
+   letBe();
+ 
++  // A finger kept on a key till something happens, as on a lift's, or held on the microphone to talk: to a phone's browser half a second is a long press, and
++  // no press comes of it. On an Android phone every key did nothing, and a word in it was picked out to be copied (24 Dec 2026). So a key held is pressed as
++  // the finger leaves it. A link keeps the long press it has everywhere, which offers to open it beside this page, and so does a box to type in. An iPhone
++  // presses a key however long it is held, and says no contextmenu; and where a browser presses it as well, that second press is not one.
++  const HELD = 'button, summary, .reel canvas, label:has([type="checkbox"], [type="radio"])';
++  let finger = false, held = null, letGo = -Infinity;
++  addEventListener('pointerdown', (e) => { finger = e.pointerType === 'touch'; held = null; }, true);
++  addEventListener('contextmenu', (e) => {
++    const key = finger ? e.target?.closest?.(HELD) : null;
++    if (!key || key.disabled) return;
++    e.preventDefault();
++    held = key;
++  }, true);
++  addEventListener('pointerup', (e) => {
++    const key = held;
++    held = null;
++    if (!key?.contains(document.elementFromPoint(e.clientX, e.clientY))) return;   // the finger slid off it: it was not meant
++    letGo = e.timeStamp;
++    key.dispatchEvent(new PointerEvent('click', { bubbles: true, cancelable: true, composed: true, detail: 1, clientX: e.clientX, clientY: e.clientY, pointerType: 'touch' }));
++  }, true);
++  addEventListener('pointercancel', () => { held = null; }, true);
++  addEventListener('click', (e) => { if (e.isTrusted && e.timeStamp - letGo < 500) { letGo = -Infinity; e.preventDefault(); e.stopImmediatePropagation(); } }, true);
++
+   // Get 10, Join or sign in, or a key that opens a panel or puts a question in the box, pressed before the script that hears it has come. On a slow phone they are drawn twelve seconds before, and the press
+   // did nothing and said nothing (24 Dec 2026). The last one pressed is kept, says One moment. as `waits` has it, and is pressed as that script wakes
+   // (both in onepress.js). But the box's own for a photo opens the list of them at once, as a browser does that only in the press itself, and the box takes
+--- a/site/css/site.css
++++ b/site/css/site.css
+@@ -143,6 +143,8 @@
+ /* Two quick presses on a key (Next, Next) are two presses, never a phone's "tap twice to zoom in": the page jumped to
+    twice its size under a child's finger. Two fingers still make the page bigger, and one still moves it. */
+ button, .btn, summary, label, input, select, textarea { touch-action: manipulation; }
++/* and a key held is a key pressed (boot.js), never a word of it picked out to be copied */
++button, summary, label:has([type="checkbox"], [type="radio"]) { -webkit-user-select: none; user-select: none; }
+ /* A phone shades grey whatever it takes a press to be for. Pressing Reelie, who is only painted, that was the whole band of the page, a flash at every
+    press (24 Dec 2026). So nothing is shaded but a link or a key with no pressed look of its own, whose only sign it is that the press was heard. */
+ html { -webkit-tap-highlight-color: transparent; }
+--- a/test/early-press.test.js
++++ b/test/early-press.test.js
+@@ -25,7 +25,7 @@
+     setTimeout: (run, ms) => { timers.push({ run, ms }); }, URL, URLSearchParams, MutationObserver: class { constructor(run) { watchers.push(run); } observe() {} disconnect() {} }
+   });
+   return Object.assign(async (key) => { await key.press(); for (const run of clicks) run({ target: key, preventDefault() {} }); }, {
+-    heard, timers, isRead: () => { for (const run of watchers) run([]); }, hears: (type, event = {}) => { for (const run of all[type] ?? []) run(event); }
++    all, heard, timers, isRead: () => { for (const run of watchers) run([]); }, hears: (type, event = {}) => { for (const run of all[type] ?? []) run(event); }
+   });
+ }
+ 
+@@ -40,6 +40,32 @@
+     });
+   });
+ });
++
++describe('a key held as a lift\'s is, by a finger', () => {
++  it('is pressed as the finger leaves it, once, where a phone makes a long press of it', async () => {
++    await onPage(home, { address: '/' }, async ({ document }) => {
++      globalThis.PointerEvent ??= class extends Event { constructor(type, more) { super(type, more); Object.assign(this, { clientX: more.clientX, clientY: more.clientY }); } };
++      const { all } = boots(document), said = (type, e) => { let kept = true, on = true; for (const run of all[type]) if (on) run({ preventDefault() { kept = false; }, stopImmediatePropagation() { on = false; }, ...e }); return kept; };
++      const pressed = [], key = { closest: () => key, contains: (one) => one === key, dispatchEvent: (e) => { pressed.push([e.type, e.detail]); } };
++      const hold = (target, { under = target, pointerType = 'touch', menu = true } = {}) => {
++        document.elementFromPoint = () => under;
++        said('pointerdown', { target, pointerType });
++        const kept = menu ? said('contextmenu', { target }) : true;
++        said('pointerup', { target, clientX: 5, clientY: 5, timeStamp: 3000 });
++        return kept;
++      };
++      assert.equal(hold(key), false, 'and the phone offers to copy nothing');
++      assert.deepEqual(pressed, [['click', 1]]);
++      assert.equal(said('click', { target: key, isTrusted: true, timeStamp: 3010 }), false, 'the browser\'s own press after it is the same one');
++      assert.equal(said('click', { target: key, isTrusted: true, timeStamp: 3400 }), true, 'and the next is another');
++      hold(key, { menu: false });
++      hold(key, { under: {} });
++      assert.equal(hold(key, { pointerType: 'mouse' }), true, 'a mouse\'s right button has its menu');
++      assert.equal(hold({ closest: () => null }), true, 'and so has a link, or words');
++      assert.equal(pressed.length, 1, 'a short press is the browser\'s, and a finger that slides off presses nothing');
++    });
++  });
++});
+ 
+ describe('a key of the front page, pressed before its script has come', () => {
+   const KEYS = ['.mynotes-comfort', '.mynotes-voice', '#mynotes-turn', '.foot-key', '.mynotes-try-one'];
