@@ -845,7 +845,7 @@ describe('a kept reel on its page', () => {
   it('is counted as made by whoever made it, though its page never sees it being recorded', () => {
     const watch = readFileSync(root('site/js/watch.js'), 'utf8');
     // any state that has something to say of the reel: waiting its turn, being recorded, or ready from the first look
-    assert.match(watch, /\n {4}if \(play\.about && readMine\(mine\)\.some\(\(reel\) => reel\.id === id && reel\.key\) && firstTime\(id\)\) count\('reel_made', aboutReel\(\{ name: id, \.\.\.play\.about \}\)\);/);
+    assert.match(watch, /\n {4}if \(play\.about && maker && firstTime\(id\)\) count\('reel_made', aboutReel\(\{ name: id, \.\.\.play\.about \}\)\);/);
     const server = readFileSync(root('service/server.mjs'), 'utf8');
     assert.match(server, /if \(status\.state !== 'writing' && status\.state !== 'failed'\) play\.about = /, 'which play.json has of a reel once it is written');
   });
