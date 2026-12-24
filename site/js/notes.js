@@ -954,8 +954,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     // With nothing to make a reel from yet, the button is not gold, but it can still be pressed: that
     // puts the cursor in the line, which is what is wanted next.
     make.disabled = busy || !followable;
-    for (const key of list.querySelectorAll?.('.mynotes-pen') ?? []) key.disabled = busy;   // too late for it: the X beside it stops one being sent
     panel.classList.toggle('is-followable', followable);   // beside a reel still being made, site.css keeps Make it out of sight until it is
+    for (const key of list.querySelectorAll?.('.mynotes-pen') ?? []) key.disabled = busy;   // too late for it: the X beside it stops one being sent
     make.setAttribute('aria-disabled', String(!canMake({ link: Boolean(link), clipped: Boolean(clipped), words: words && !refused && saysSomething(box.value) }) || (paused && !(trying && picked())) || lacksFile()));
     // with nothing given yet, Make it is waiting for it, not off: site.css draws it ready for words, not gold, as it cannot make
     // a reel yet. Drawn off, as it still is for what cannot be made, every visitor of flow round 1216f asked if it was broken

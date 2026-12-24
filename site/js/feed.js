@@ -94,6 +94,13 @@ export function roomFor(ratio, { w, h }, taken, gap = 6) {
   return best;
 }
 
+/** A clean page as big as `sheet`: what he holds while a name is being rubbed out of the one he had, which would still have it on. */
+const cleanAs = ({ width, height, photo }) => {
+  const clean = Object.assign(document.createElement('canvas'), { width, height, photo }), g = clean.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, width, height);
+  return clean;
+};
+
 /** The letter as he is given it: every photo of it, whole (`photo`), or, for a PDF or a document, a page with its name on it. */
 async function sheetOf(clip, face) {
   const sheet = document.createElement('canvas');
@@ -149,6 +156,7 @@ export function startFeed({ holder, canvas, x, small, leave }) {
 
   const again = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(draw); };
   const write = (line) => { over.textContent = line?.over ?? ''; told.textContent = line?.says ?? ''; };
+  let clean = null;   // the page in his hands while the pen is out
   let drawn = 0;   // how many letters he has been given to hold: only the last is held, however long an earlier one took to draw (one with the name still on it)
   const holds = async (clip) => { const nth = ++drawn, made = await sheetOf(clip, face); if (nth === drawn) sheet = made; return nth === drawn; };
   let held = null;   // where the photo is, while he holds it, and from where he eats it
@@ -200,7 +208,9 @@ export function startFeed({ holder, canvas, x, small, leave }) {
       if (held) places.letter = held;
       const gone = at === 'held' ? null : still ? 1 : Math.min(clamp((time - since) / EATS_MS), 0.25 + 0.75 * sent);   // no faster than it is sent
       paintReelie(g, { open: gone === null && !still ? 0.75 + 0.25 * Math.sin(t * 3) : 1, turn: gone === null ? 0 : gone * 10, shut: false });
-      paintEating(x, places, { gone, letter: sheet, small, sharp });
+      if (at === 'held' && document.querySelector('dialog.pen')) clean ??= cleanAs(sheet);
+      else clean = null;
+      paintEating(x, places, { gone, letter: clean ?? sheet, small, sharp });
       if (gone === 1 && reel) { now('chewing'); look(); }
     } else {
       const out = pictures.length ? (still ? 1 : 1 - (1 - clamp((time - first) / COMES_MS)) ** 3) : 0, picture = pictureIn(places);
@@ -301,6 +311,7 @@ export function startFeed({ holder, canvas, x, small, leave }) {
     if (at !== 'held') return;
     if (clip) {
       e.preventDefault();
+      if (clip.told === BLACKED_SAYS) sheet = cleanAs(sheet);   // never the name again, for the moment it takes to draw the black one
       if (!await holds(clip)) return;
       fits(clip);
       again();

@@ -26,7 +26,7 @@ async function onThePage({ calm = false, plays = [], pen = false } = {}) {
       addEventListener: (type, fn) => heard.set(type, fn), press: () => heard.get('click')(), click: () => { did.push(`${name} pressed`); },
       focus: () => { did.push(`${name} has the keyboard`); }, contains: (one) => kids.includes(one), cloneNode: () => node('cross'),
       toggleAttribute: (mark, on) => marks[on ? 'add' : 'delete'](mark), hasAttribute: (mark) => marks.has(mark), querySelector: () => null, getClientRects: () => [1],
-      getBoundingClientRect: () => ({ width: 240, height: 420, top: 80, bottom: 500 }), scrollIntoView: () => { did.push(`${name} in sight`); }, getContext: () => canvasOf()
+      getBoundingClientRect: () => ({ width: 240, height: 420, top: 80, bottom: 500 }), scrollIntoView: () => { did.push(`${name} in sight`); }, getContext() { const it = this, g = canvasOf(); g.drawImage = (picture) => { it.of = picture.of ?? it.of; }; return g; }
     });
   };
   const parts = Object.fromEntries(['make', 'mynotes-make', 'mynotes-file', 'mynotes', 'mynotes-cross'].map((id) => [id, node(id)])), yours = node('Feed me yours'), theirs = node('their X'), blacker = pen ? node('the box\'s pen') : null, made = [];
@@ -35,24 +35,26 @@ async function onThePage({ calm = false, plays = [], pen = false } = {}) {
   const names = ['document', 'location', 'fetch', 'requestAnimationFrame', 'cancelAnimationFrame', 'getComputedStyle', 'matchMedia', 'devicePixelRatio', 'innerHeight', 'createImageBitmap', 'performance', 'localStorage', 'sessionStorage', 'addEventListener'];
   const was = names.map((one) => [one, Object.getOwnPropertyDescriptor(globalThis, one)]), set = (one, value) => Object.defineProperty(globalThis, one, { value, configurable: true, writable: true });
   const store = { getItem: () => null, setItem() {}, removeItem() {} };
+  const seen = [];   // which photo is in his hands, each time he is drawn
+  const penOut = { is: null };   // the pen's panel, while it is over the page
   for (const [one, value] of Object.entries({
     document: Object.assign(page, {
-      getElementById: (id) => parts[id] ?? null, createElement: (tag) => { const one = node(tag); made.push(one); return one; }, querySelector: (which) => (which.includes('mynotes-pen') ? blacker : theirs), querySelectorAll: () => [yours],
+      getElementById: (id) => parts[id] ?? null, createElement: (tag) => { const one = node(tag); made.push(one); return one; }, querySelector: (which) => (which === 'dialog.pen' ? penOut.is : which.includes('mynotes-pen') ? blacker : theirs), querySelectorAll: () => [yours],
       documentElement: { dataset: calm ? { motion: 'off' } : {} }, visibilityState: 'visible', body: {}, activeElement: null
     }),
     location: { assign: (to) => { did.push(`to ${to}`); } }, fetch: async (url) => { asked.push(url); return { json: async () => plays.shift() ?? { state: 'writing' } }; },
     requestAnimationFrame: (fn) => frames.push(fn), cancelAnimationFrame: () => { frames.length = 0; }, getComputedStyle: () => ({ fontFamily: 'Lexend', getPropertyValue: () => 'Pixel' }),
-    matchMedia: () => ({ matches: calm, addEventListener() {} }), devicePixelRatio: 1, innerHeight: 800, createImageBitmap: async () => ({ width: 900, height: 1200, close() {} }),
+    matchMedia: () => ({ matches: calm, addEventListener() {} }), devicePixelRatio: 1, innerHeight: 800, createImageBitmap: async (photo) => ({ of: photo.of, width: 900, height: 1200, close() {} }),
     performance: { now: () => clock }, localStorage: store, sessionStorage: store, addEventListener: (type, fn) => { if (type === 'pagehide') leaves.push(fn); }
   })) set(one, value);
   mock.timers.enable({ apis: ['setTimeout'] });
   const { startFeed } = await import('../site/js/feed.js');
-  const feed = startFeed({ holder, canvas, x: canvasOf(), small: canvas, leave: () => { did.push('as he was'); } });
+  const feed = startFeed({ holder, canvas, x: Object.assign(canvasOf(), { drawImage: (what) => { if (what.of) seen.push(what.of); } }), small: canvas, leave: () => { did.push('as he was'); } });
   const settled = async () => { for (let i = 0; i < 20; i++) await new Promise(setImmediate); };
   const by = (className) => made.find((one) => one.className?.split(' ').includes(className));
   return {
     goes: () => { for (const each of leaves) each(); },
-    did, asked, parts, holder, feed, by, settled, theirs, key: (words) => made.find((one) => one.textContent === words),
+    seen, penOut, did, asked, parts, holder, feed, by, settled, theirs, key: (words) => made.find((one) => one.textContent === words),
     tell: (type, detail) => !page.dispatchEvent(new CustomEvent(type, { detail, cancelable: true })),
     /** `ms` go by, a frame drawn in every hundred of them. */
     async pass(ms) { for (let gone = 0; gone < ms; gone += 100) { clock += 100; for (const draw of frames.splice(0)) draw(clock); mock.timers.tick(100); await settled(); } },
@@ -160,6 +162,29 @@ describe('a letter of their own, fed to Reelie', () => {
       await bare.feed.hold(file());
       assert.deepEqual([bare.key('Black it out').hidden, bare.key('Add another page').hidden], [true, false], 'no pen in the box, no key that does nothing');
     } finally { bare.back(); }
+  });
+
+  it('has a clean page in his hands from when the pen is out until the black copy is there, and never the name again', async () => {
+    const page = await onThePage({ pen: true }), first = { size: 9, of: 'the name' }, black = { size: 9, of: 'black over it' };
+    const seen = async () => { page.seen.length = 0; await page.pass(300); return [...new Set(page.seen)]; };
+    try {
+      await page.feed.hold(file({ file: first }));
+      assert.deepEqual(await seen(), ['the name']);
+      page.penOut.is = {};
+      assert.deepEqual(await seen(), []);
+      page.penOut.is = null;
+      assert.deepEqual(await seen(), ['the name'], 'closed with nothing rubbed out, it is the one he had');
+      page.penOut.is = {};
+      await seen();
+      const drawing = [], quick = globalThis.createImageBitmap;
+      globalThis.createImageBitmap = (photo) => new Promise((done) => { drawing.push(() => done(quick(photo))); });
+      page.penOut.is = null;
+      page.tell('boxfile', file({ file: black, told: BLACKED_SAYS }));
+      assert.deepEqual(await seen(), [], 'the pen is put away, and the black one still being drawn');
+      for (const draw of drawing) draw();
+      await page.settled();
+      assert.deepEqual(await seen(), ['black over it']);
+    } finally { page.back(); }
   });
 
   it('holds the last letter he was given, though the one before it was longer in being drawn', async () => {
