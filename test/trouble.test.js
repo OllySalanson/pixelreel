@@ -112,6 +112,14 @@ describe('somebody\'s own line, beside something longer that they pasted', () =>
     }
   });
 
+  it('offers nobody to talk to for what somebody tells of the letter, or of who it is for, but does where they are afraid or hurt', () => {
+    // alone in the box, whoever it speaks of may be what it is about; beside a letter it had who to ring over 160 of 240 (24 Dec 2026)
+    const letter = 'Dear Mr Shah,\nYour water meter will be looked at on 12 March between nine and one. Please make sure that somebody is at home to let us in, and that the meter can be reached.\nKind regards,\nThe meter team', long = letter.replace('Please', `${'It takes ten minutes. '.repeat(160)}Please`);
+    const each = (line) => [letter, long].flatMap((one) => [`${line}\n${one}`, `${one}\n${line}`]).map((words) => Boolean(heard(words)));
+    for (const line of ['my son lost the slip', 'my husband says bin it', 'she has a new teacher', 'he cant go we are away', 'my mum cant read english', 'my nan is 80 and she likes big letters', 'they always come when we are out', 'my husband works nights so nobody is in', 'my son hates coaches', 'they got our name wrong']) assert.deepEqual(each(line), [false, false, false, false], line);
+    for (const line of ['he wont let me sign it', 'my husband hides my letters', 'im scared can you read this for me', 'she says nobody likes her', 'i dont feel safe letting them in', 'he gets angry when letters come', 'my son cries every time this comes', 'they laugh at me on the coach']) assert.deepEqual(each(line), [true, true, true, true], line);
+  });
+
   it('is for Claude to judge in the middle of a story, which the rules leave alone', () => {
     const story = Array.from({ length: 60 }, (_, i) => `"Is it far?" said the boy on day ${i}.\nThe river was wide and the boat was slow.`).join('\n'), words = `${story}\nmy dad hits me\n${story}`;
     assert.deepEqual([heard(words), saidBeside(words), heard(`${words}\nmy dad hits me`)], [null, ['my dad hits me'], 'child']);
