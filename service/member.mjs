@@ -18,7 +18,7 @@ const OWN_END = `
         <label for="own-end-name" data-own-give>Name</label>
         <input data-own-give class="account-field" id="own-end-name" name="name" maxlength="40" autocomplete="organization" spellcheck="false">
         <label for="own-end-web" data-own-give>Web address</label>
-        <input data-own-give class="account-field" id="own-end-web" name="web" maxlength="80" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false">
+        <input data-own-give class="account-field" id="own-end-web" name="web" maxlength="400" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false">
         <div class="account-buttons" data-own-give>
           <button class="btn btn-paper" type="button" id="own-end-pick">Choose a logo</button>
           <button class="btn btn-paper" type="button" id="own-end-off" hidden>Take the logo off</button>
