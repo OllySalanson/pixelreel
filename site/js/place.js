@@ -200,6 +200,7 @@ export function startPlace() {
     shown = now;
     show(shown);
     mark();
+    dispatchEvent(new Event('place'));
   };
   addEventListener('storage', (e) => { if (e.key === PLACE || e.key === null) look(); });
   addEventListener('pageshow', (e) => { if (e.persisted) look(); });
@@ -231,7 +232,7 @@ export function startPlace() {
     try { localStorage.setItem(PLACE, place); } catch { /* it lasts until the page is closed */ }
     show(place);
     mark();
-    dispatchEvent(new Event('place'));   // who reads may be somebody nearer there (voice.js)
+    dispatchEvent(new Event('place'));   // who reads may be somebody nearer there (voice.js), and what is sold there is another thing (till.js)
     dialog.close();
   };
   list.addEventListener('click', (e) => {
