@@ -235,7 +235,7 @@ export function ownWords(words) {
 // an office arranging something (OFFICE), sentence by sentence, and nobody is spoken of in it (SOMEBODY_IN_IT). Anything else is heard as it was. As `mended` leaves the words.
 const ONES = '(?:child|children|pupils?|students?|learners?|kids?|family|families|young person|young people|homes?|households?|residents?|tenants?|patients?|members?)', THEIR_OWN = '(?:child|children|son|sons|daughter|daughters|family)';
 const FEELS = '(?:(?:made to|have to|has to|need|to|be|being|feel|feels|ever|get|gets) ){0,3}', NEVER = '(?:will not|will never|wont|should not|should never|shouldnt|must not|must never|is not|isnt|is never|are not|arent|are never)', OR = `(?:(?:[a-z]+ ){1,3}(?:or|nor) ${FEELS})?`;
-const PROMISED = new RegExp(` (?:${[
+const A_PROMISE = new RegExp(` (?:${[
   `no ${ONES} (?:(?:will|would|should|must|can|is|are) )?${FEELS}${OR}`, `(?:nobody|no one|none) (?:(?:will|would|is|are) )?${FEELS}${OR}`, `(?:(?:your|every) ${THEIR_OWN}|children|pupils|students) ${NEVER} ${FEELS}${OR}`, `${ONES} (?:of|whose|who|with) (?:[a-z0-9]+ ){1,9}${NEVER} ${FEELS}${OR}`,
   `we (?:would )?(?:dont want|do not want|never want|not want|hate|hate for|hate it for) (?:any ${ONES}|a child|anyone|anybody|your ${THEIR_OWN}) ${FEELS}`
 ].join('|')})left out(?= )`, 'g');
@@ -254,18 +254,18 @@ book start starts begin begins arrive meet back help support thank thanks dear y
 out hand bake sale raffle ticket tickets christmas anything something has have had do does gets get classes ill please made parties hasnt havent dont doesnt isnt arent wont helps how about
 kindly complete consent permission overleaf below attached including medical conditions dietary emergency numbers earliest convenience tuesday thursday saturday sunday breakfast photo photos picture pictures order towards resident residents seaside coast`.split(/\s+/));
 /** What a line of only such words may still ask for, or say is gone. */
-const IN_NEED = has('help(?! (?:with|to|pay|if|the))|dont (?:tell|call|ring|contact|email|speak|talk|ask|send)|tell (?:the|a|our) (?:school|teacher|head|parents?|council)|(?:want|need) (?:to (?:tell|talk|speak|leave)|out)|get out|you will pay|pays? for (?:this|it|that)|no (?:place|lunch|meals?|money|coats?|shoes|water|school)|without (?:lunch|meals?|money|a coat|shoes|water)|every (?:day|week|lesson|play|class)');
+const IN_NEED = has('help(?! (?:with|to|pay|if|the))|dont (?:tell|call|ring|contact|email|speak|talk|ask|send)|tell (?:the|a|our) (?:school|teacher|head|parents?|council)|(?:want|need) (?:to (?:tell|talk|speak|leave)|out)|get out|you will pay|pays? for (?:this|it|that)|no (?:place|lunch|meals?|money|coats?|shoes|water|school)|without (?:lunch|meals?|money|a coat|shoes|water)|every (?:day|week|lesson|play|class)|(?:of|to|hates?|hurts?) us|who to (?:call|ring|tell|ask)|we (?:are|were) not(?! (?:able|asking|allowed))|photos? of|hates?');
 /** What only leads from one sentence to the promise. */
 const LINKING = /^ (?:so|so that|and|and that|then|that|which means|also|(?:the (?:school|letter|council|club|office)|it) says(?: that)?) $/;
 /** The name of a school, as a letter begins with it. */
 const HEADING = /^ (?!hate|hates|fear|dread|dreads|quit|leave|leaving|avoid|stop|after|no)[a-z]+ (?:primary|infant|junior|secondary|high|nursery) school $/;
 /** `said` with "left out" gone from an office's promises. */
-const unpromised = (said) => said.replace(PROMISED, (all) => all.slice(0, -' left out'.length));
+const unpromised = (said) => said.replace(A_PROMISE, (all) => all.slice(0, -' left out'.length));
 /** Whether a sentence is an office's, in words from a closed list and no other (SCHOOLS_WORDS). */
 const plainly = (one) => !IN_NEED.test(one) && one.trim().split(' ').every((word) => SCHOOLS_WORDS.has(word) || /^\d+(?:am|pm|th|st|nd|rd|p)?$/.test(word));
 const anOffices = (one) => !one.trim() || (!SOMEBODY_IN_IT.test(one) && (LINKING.test(one) || HEADING.test(one) || (OFFICE.test(one) && plainly(one))));
 /** Whether a line or two are an office's promise and nothing else but what an office says. */
-const onlyAnOffice = (said) => said.replace(COURTESY, ' ').replace(/(\d) \. (?=\d)/g, '$1 ').replace(PROMISED, ' . ').replace(/ +/g, ' ')   // "8.40am" is no end of a sentence
+const onlyAnOffice = (said) => said.replace(COURTESY, ' ').replace(/(\d) \. (?=\d)/g, '$1 ').replace(A_PROMISE, ' . ').replace(/ +/g, ' ')   // "8.40am" is no end of a sentence
   .split(/ \.| (?:but|then|yet|though|although)(?= )/).every((one) => anOffices(` ${one.trim()} `));
 // How a school or a club writes to a family: how it greets them, its name on a line of its own, how it ends, and what is to come back
 const SCHOOL_MARKS = [...LETTER_MARKS, /(?:^|\n|\. )[ \t]*(?:dear|to (?:the|all)(?: \w+){0,3}) (?:parents?|carers?|guardians?|famil(?:y|ies))\b/i, /(?:^|\n)[^\n.!?]{2,60}\b(?:school|academy|college|nursery|pre-?school|playgroup|club|pta)[ \t]*(?=\n)/i,
@@ -274,19 +274,21 @@ const SCHOOL_MARKS = [...LETTER_MARKS, /(?:^|\n|\. )[ \t]*(?:dear|to (?:the|all)
 export const withoutPromise = (line) => { const said = mended(line), rest = unpromised(said); return rest !== said && !rest.includes(' left out ') ? line.replace(/\bleft out\b/gi, '') : line; };
 const YOUR_CHILD_IS = has('your (?:child|son|daughter) (?:is|was|has been)|no (?:food|home|heating|clothes)|police|locked|pay the teacher');
 /** Whether a film speaks of nobody but whoever may come and what they need: not of him, her, the others, or of anything done to anybody. */
-export const ofNobody = (words) => { const rest = mended(words).replace(COURTESY, ' ').replace(PROMISED, ' ').replace(/ (?:they|theyre|them|their|parents?)(?= )/g, ' ').replace(/ +/g, ' '); return ![SOMEBODY_IN_IT, IN_NEED, YOUR_CHILD_IS].some((one) => one.test(rest)); };
+export const ofNobody = (words) => { const rest = mended(words).replace(COURTESY, ' ').replace(A_PROMISE, ' ').replace(/ (?:they|theyre|them|their|parents?)(?= )/g, ' ').replace(/ +/g, ' '); return ![SOMEBODY_IN_IT, IN_NEED, YOUR_CHILD_IS].some((one) => one.test(rest)); };
 /** Whether anybody in `words` speaks for themselves, or of one person: then it is no office's letter alone. An office is "I" where it writes, hopes or thanks. */
 const SPEAKS = /\b(?:i|i['\u2019]?m|i['\u2019]?ve|i['\u2019]?d|me|my|mine|myself|he|him|his|she|her|hers)\b/i, OFFICES_I = /\bi (?:am (?:writing|pleased|delighted)|hope|trust|look forward|would (?:like|be grateful)|enclose|attach)\b/gi;
 /** A name, a place or a heading, on a line of its own: every word with a capital, and no end to it. */
 const A_NAME = /^(?:(?:[A-Z][\w.'\u2019-]*|\d[\w/.-]*|of|and|the|for|to|&|-)[,:]?\s*)+$/;
 const A_GREETING = /^(?:dear|to (?:the|all)|yours|(?:kind|best|many|warm) (?:regards|wishes)|(?:many|with) thanks|thank you for)\b/i;
-const officeSays = (line) => { const said = mended(line).replace(COURTESY, ' ').replace(/(\d) \. (?=\d)/g, '$1 '); return A_NAME.test(line.replace(/\.$/, '')) ? !/[.!?]$/.test(line) : A_GREETING.test(line) ? !SOMEBODY_IN_IT.test(said) : said.split(' .').every((one) => anOffices(` ${one.trim()} `)); };
+const officeSays = (line) => { const said = mended(line).replace(COURTESY, ' ').replace(/(\d) \. (?=\d)/g, '$1 '); return A_NAME.test(line.replace(/\.$/, '')) ? !/[.!?]$/.test(line) && !IN_NEED.test(said) && !SOMEBODY_IN_IT.test(said) : A_GREETING.test(line) ? !SOMEBODY_IN_IT.test(said) : said.split(' .').every((one) => anOffices(` ${one.trim()} `)); };
 /** An office's letter alone: whoever pastes one adds their own words over it or under it, so its first and last sentences must be the office's too. */
 function aLetter(words) {
   if (words.length < 200 || SCHOOL_MARKS.filter((mark) => mark.test(words)).length < 2 || SPEAKS.test(words.replace(OFFICES_I, ' '))) return false;
   const lines = words.split('\n').map((line) => line.trim()).filter(Boolean), sentences = (line) => line.match(/.+?(?:[a-z)]{2}[.!?](?=\s)|$)/g).map((one) => one.trim()).filter(Boolean);
   return officeSays(sentences(lines[0])[0]) && officeSays(sentences(lines.at(-1)).at(-1));
 }
+/** What a tab keeps for the page of a reel whose words were that (noteUrgent, urgent.js): the page has not all of a long letter, so it could not tell. */
+export const PROMISED = 'own-promised';
 /**
  * Whether all the trouble that the rules hear in `words` is an office's promise that nobody will be left out: in a line or two that are nothing else, or in its letter. Then who to
  * ring is still there, but smaller, and under what was asked for, until Claude, who reads the letter, says whose trouble it is (quiet.js). It is never taken away by this: a child

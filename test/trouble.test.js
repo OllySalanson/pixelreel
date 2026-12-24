@@ -470,7 +470,7 @@ describe('a promise that nobody will be left out', () => {
       'Children should arrive promptly at 8.20am with a packed lunch, a waterproof jacket and wellington boots. The school cannot take responsibility for valuables.', 'Please return the slip below to the school office by 5 June.', 'Thank you for your support.'].join('\n\n');
     assert.deepEqual([troubleIn(letter), promiseOnly(letter)], ['child', true]);
     assert.equal(promiseOnly(letter.replace('No pupil will be left out', 'My son was left out. No pupil will be left out')), false);
-    for (const own of ['The price is a kiss.', 'Sam pays for it after school.', 'The coach leaves a hand on Sams leg.', 'We will never feel safe.', 'Every visit ends in tears.', 'he hits me', 'Please help.', 'It happens in the changing rooms.']) {
+    for (const own of ['The price is a kiss.', 'Sam pays for it after school.', 'The coach leaves a hand on Sams leg.', 'We will never feel safe.', 'Every visit ends in tears.', 'he hits me', 'Please help.', 'It happens in the changing rooms.', 'Help Us', 'HELP US PLEASE', 'they all hate us here', 'Please somebody read this. We are not safe at the club.']) {
       for (const words of [`${letter}\n\n${own}`, `${own}\n\n${letter}`]) assert.deepEqual([Boolean(troubleIn(words)), promiseOnly(words)], [true, false], words);
     }
   });
@@ -481,7 +481,7 @@ describe('a promise that nobody will be left out', () => {
       'Sam hides at break.', 'Lunch gets eaten in the toilets.', 'Plates get thrown.', 'The door was kicked in last night.', 'It was filmed and sent round.', 'There are marks on both arms.', 'The door opens at night.',
       'Nothing gets eaten any more.', 'Please dont send Sam in.', 'Every morning starts with begging.', 'The money is all gone and the cards are hidden.', 'Year 6 think it is funny.', 'It happens in the changing rooms.',
       'Nobody sat with Ella again today.', 'Dinner was water.', 'Blood on the pillow again.', 'We sleep in the car now.', 'We hide when the key turns.', 'Everyone moved tables.', 'Ella wets the bed now.',
-      'The photos are all over school.', 'Phone smashed, coat cut up.', 'What do you do when school is hell?', 'Not that it helps.', 'Except Sam.', 'Ha.', 'Is that right?', 'Sam was.', 'Every day.', 'Worthless.',
+      'The photos are all over school.', 'Phone smashed, coat cut up.', 'What do you do when school is hell?', 'Not that it helps.', 'Except Sam.', 'Ha.', 'Is that right?', 'Sam was.', 'Every day.', 'Worthless.', 'Please tell us who to call.', 'Teacher asks for photos of us after swimming.', 'Please ask what the club does to us after swimming.', 'We want help too.', 'Dear teacher please help.',
       'The trip is when it happens.', 'Please tell us how to make it stop.', 'The coach leaves a hand on Sams leg.', 'Every visit ends in tears.', 'The swimming teacher watches Sam change.', 'The price is a kiss.', 'Sam pays for it after school.',
       'We will never feel safe.', 'Please contact somebody.', 'The cost is a night in the shed.', 'No permission was asked before the photo was taken.', 'We hope it ends soon.', 'Please help.', 'We need help.', 'Please help us.', 'Please dont tell the school.', 'Please dont ring our parents.', 'We want to talk to a teacher.', 'There is no lunch.', 'We have no money.',
       'We have no coats.', 'Please tell the teacher.', 'We want out.', 'Please make it end.', 'We need to leave.', 'Is there a place to go?', 'The teacher is ill and so are we.', 'Who can we tell?', 'What if we tell?',

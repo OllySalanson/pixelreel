@@ -8,6 +8,7 @@ import { INSTEAD_LINK } from '../site/js/watch.js';
 import { peekOf, riseOf, standsOver, FINISH_MOST, QUIET_MOST, sentFile, ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, failedSays, KEPT_SAYS, READY_TITLE, FILE_SAYS, fitIn, FILES_SAY, grownTo, keptAs, linkCameIn, linkLook, linkName, loneLink, MORE_MS, moreAbout, MOST_LINES, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, PAUSED_HREF, pausedLink, READY_LINK, readyHref, readNotes, rememberPassed, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn, dropWanted, keepWanted, takeWanted, broughtOn, keepShort } from '../site/js/notes.js';
 import { MORE_SAYS } from '../site/js/given.js';
 import { FORGOTTEN } from '../site/js/unsent.js';
+import { urgentOf } from '../site/js/urgent.js';
 import { printed } from './printed.js';
 import { holdsWords } from './small-page.js';
 
@@ -1643,6 +1644,12 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       assert.deepEqual(await type(`${letter} Sam hides at break.`), [false, 'own-child', true, null]);
       assert.deepEqual(await type(letter), [false, 'own-maybe', false, null], 'and back');
       assert.deepEqual((await type('How do trams work')).slice(0, 3), [true, undefined, false]);
+      // and the page of its reel is told, by its kind alone: it has not all of a long letter
+      globalThis.fetch = async (path, asked) => (path === '/try' && asked?.body ? Response.json({ id: 'aaaaaaaaaaaa', key: 'k', watch: '/r/aaaaaaaaaaaa' }) : Response.json({ ready: [] }));
+      globalThis.location.assign = () => {};
+      box.value = letter;
+      await page.press();
+      assert.equal(urgentOf(globalThis.sessionStorage, 'aaaaaaaaaaaa'), 'own-promised');
     } finally { page.put(); }
   });
 
