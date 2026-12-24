@@ -397,7 +397,7 @@ export function draw(scene, t, px) {
     };
     const prog = 30 * px.ease(0.4, 0.7);
     for (let j = 0; j < prog; j++) {
-      const p = V(j), q = V(j + 1), e = on(Math.min(j + 0.9999, prog));
+      const p = V(j), e = on(Math.min(j + 0.9999, prog));
       line(p[0], p[1], e[0], e[1], GOLD);
     }
     for (let j = 0; j < prog; j++) {
