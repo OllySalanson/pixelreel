@@ -80,15 +80,7 @@
 }
 @container hero not (min-width: 34rem) {
   :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] > .mynotes:not([data-closed]) ~ .munch { display: none; }
-  :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] > .mynotes:not([data-closed]) .munch-ask { display: flex; gap: 0.25rem; }
-}
-.mynotes-try-one.munch-ask::before { display: none; }
-.munch-ask > .px { flex: none; width: 2rem; height: auto; margin-inline: 0.375rem; }
-/* where the others have a picture (site.css), its envelope in the middle of as much room as those, so all their words begin on one line */
-@container (min-width: 16.51rem) {
-  .mynotes-try-one.munch-ask { gap: 0.5rem !important; min-height: calc(52px + var(--u) * 2); padding-block: 0; padding-inline-start: calc(var(--u) * 1.5); }
-  .munch-ask > .px { margin-inline: calc((60px - 2rem) / 2); }
-  html[data-paper='night'] .mynotes-try-one.munch-ask { padding-inline-start: calc(var(--u) / 2); }
+  :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] > .mynotes:not([data-closed]) .munch-ask { display: flex; }
 }
 /* Somebody's own letter in his hands (feed.js): the same tall stage on every screen, on a phone nearly all of it. What is beside the box waits, and so does all of the letter that was Dracula's */
 .munch[data-own] { display: block !important; visibility: visible !important; aspect-ratio: auto !important; width: min(100%, 22rem); height: clamp(27rem, 100vh - 6rem, 33.75rem) !important; height: clamp(27rem, 100svh - 6rem, 33.75rem) !important; height: max(clamp(27rem, 100svh - 6rem, 33.75rem), var(--needs, 0px)) !important; margin: 0 auto calc(var(--u) * 4) !important; padding: 0 !important; scroll-margin: 0; }

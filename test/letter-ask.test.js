@@ -42,10 +42,10 @@ async function onThePage({ calm = false } = {}) {
 }
 
 describe('the letter among the things to try, on a phone', () => {
-  it('is first of them, a question as they are, with an envelope, and no name on it', () => {
+  it('is first of them, a question as they are, with somebody holding it up, and no name on it', () => {
     const home = sitePage('home', 'https://reels.example', { values: { here: 'on' } });
     const [, between] = /<div class="mynotes-try" id="mynotes-try">[\s\S]*?Easier reading<\/span><\/button>\s*<\/div>([\s\S]*?)<ul class="mynotes-try-list"/.exec(home);
-    assert.match(between, /^\s*<button class="mynotes-try-one munch-ask" id="munch-ask" type="button"><svg class="px"[^>]*aria-hidden="true"[\s\S]*?<\/svg><span>What does this letter want\?<\/span><\/button>\s*$/);
+    assert.match(between, /^\s*<button class="mynotes-try-one has-film munch-ask" id="munch-ask" type="button"><span class="film"><img src="\/site\/art\/film-letter\.png" width="107" height="61" alt="" loading="lazy"><\/span><span>What does this letter want\?<\/span><\/button>\s*$/);
     assert.equal(home.split('id="munch-ask"').length, 2);
   });
 

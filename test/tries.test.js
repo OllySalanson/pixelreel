@@ -2,8 +2,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { sitePage, TRY_MORE, TRY_ONE } from '../service/site.mjs';
-import { TRY_PICTURES, TRY_SHEET, tryPixels, tryPlace } from '../service/tries.mjs';
+import { sitePage, TRY_MORE, TRY_ONE, TRY_ROWS } from '../service/site.mjs';
+import { fileOf, isDrawn, letterStill, pictureFor, readFilm, stillOf } from '../scripts/films.mjs';
+import { filmOf, TRY_FILMS, TRY_PICTURES, TRY_SHEET, tryPixels, tryPlace } from '../service/tries.mjs';
 
 const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url));
 const css = read('site/css/site.css').toString();
@@ -31,10 +32,10 @@ describe('the picture beside each thing to try', () => {
     assert.ok(png.length < 24_000, `small, as every visitor to the home page fetches it: ${png.length}`);
   });
 
-  it('is on its key by its place on the sheet, out of the way of a screen reader, and the tick takes its place once pressed', () => {
+  it('is, off the sheet, on the key of one that is not drawn yet, out of the way of a screen reader, and the tick takes its place once pressed', () => {
     const home = sitePage('home', 'https://reels.example', { values: { here: 'on' } });
     const keys = [...home.matchAll(/<button class="mynotes-try-one" type="button" data-try-note="[^"]+" data-x="(\d)" data-y="(\d)">/g)].map(([, x, y]) => [Number(x), Number(y)]);
-    assert.deepEqual(keys, tries.map(tryPlace));
+    assert.deepEqual(keys, TRY_ROWS.filter((words) => !filmOf(words)).map(tryPlace));
     assert.match(css, /\.mynotes-try-one\[data-x\]:not\(\[aria-pressed='true'\]\)::before \{[^}]*--cut: none;[^}]*url\("\/site\/art\/tries\.png"\) calc\(var\(--x, 0\) \* -60px\) calc\(var\(--y, 0\) \* -52px\) \/ 600px auto no-repeat; \}/);
     for (const [name, most] of [['x', TRY_SHEET.across - 1], ['y', Math.ceil(tries.length / TRY_SHEET.across) - 1]]) {
       for (let at = 1; at <= most; at++) assert.ok(css.includes(`.mynotes-try-one[data-${name}="${at}"] { --${name}: ${at}; }`), `${name} ${at}`);
@@ -43,5 +44,35 @@ describe('the picture beside each thing to try', () => {
     // their outlines are dark: at night, and in high contrast, they stand on a lighter ground
     assert.match(css, /html\[data-paper="night"\] \.mynotes-try-one\[data-x\]:not\(\[aria-pressed='true'\]\)::before \{ background-color: #a9c3dd; \}/);
     assert.match(css, /@media \(forced-colors: active\) \{[\s\S]*?\n {2}\.mynotes-try \.mynotes-try-one\[data-x\]:not\(\[aria-pressed='true'\]\)::before \{ background-color: #a9c3dd; \}/);
+  });
+});
+
+describe('the still beside each thing to try that is drawn', () => {
+  const home = sitePage('home', 'https://reels.example', { values: { here: 'on' } }), drawn = tries.filter(filmOf);
+
+  it('is out of its own film, as that ends, whichever scene of it was chosen', () => {
+    assert.ok(drawn.length >= 60, `${drawn.length}`);
+    for (const words of drawn) {
+      const film = filmOf(words), { cells, colours } = readFilm(read(`site/art/film-${film.name}.png`)), now = stillOf(pictureFor(film));
+      assert.ok(cells.every((c, i) => colours[c] === now.colours[now.cells[i]].toLowerCase()), `${words}: npm run films`);
+      assert.ok(film.scene > 0, `${words}: the first scene keeps its top clear for the reel's name`);
+    }
+    assert.deepEqual(Object.keys(TRY_FILMS).filter((name) => !drawn.some((words) => filmOf(words).name === name)), [], 'and none is chosen for a question that is not there');
+    const { cells, colours } = readFilm(readFileSync(fileOf({ name: 'letter' }))), letter = letterStill();
+    assert.ok(cells.every((c, i) => colours[c] === letter.colours[letter.cells[i]].toLowerCase()), 'and the letter: npm run films');
+  });
+
+  it('is on its key, and those with one come first, in the order they had', () => {
+    assert.deepEqual(TRY_ROWS, [...drawn, ...tries.filter((words) => !filmOf(words))]);
+    assert.deepEqual(TRY_ROWS.slice(0, TRY_ONE.length), TRY_ONE, 'the first ones are all drawn');
+    const keys = [...home.matchAll(/data-try-note="([^"]+)"><span class="film"><img src="\/site\/art\/film-([a-z0-9-]+)\.png" width="107" height="61" alt="" loading="lazy"><\/span>/g)].map(([, words, name]) => [words.replaceAll('&#39;', "'"), name]);
+    assert.deepEqual(keys, drawn.map((words) => [words, filmOf(words).name]));
+    assert.ok(drawn.every(isDrawn));
+  });
+
+  it('is fetched only where it is seen, and its room is kept where it is not', () => {
+    assert.match(css, /\n {2}\.mynotes-try-list > li:nth-child\(n \+ 5\) \.film > img \{ display: none; \}\n/, 'four on a computer');
+    assert.match(css, /\n@media \(max-width: 61\.99rem\) \{ \.mynotes-try-list > li:nth-child\(n \+ 3\) \.film > img \{ display: none; \} \}/, 'and two on a phone');
+    assert.match(css, /\.mynotes-try-one > \.film \{ display: block;[^}]*width: 107px; min-height: 61px;/);
   });
 });

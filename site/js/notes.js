@@ -1893,6 +1893,12 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   const readyNow = () => (readyTries ??= fetch('/try?ready', { cache: 'no-store', headers: placeHeaders() }).then((res) => (res.ok ? res.json() : null))
     .then((now) => (Array.isArray(now?.ready) ? now.ready : [])).catch(() => { readyTries = null; return []; }));
   for (const near of ['pointerenter', 'touchstart', 'focusin']) trying?.addEventListener(near, readyNow, { once: true, passive: true });
+  // and the pictures of the next few are fetched, before the arrow round brings them up: out of sight, none is until it is asked for (site.css)
+  const nextFilms = () => {
+    const items = [...trying.querySelectorAll('.mynotes-try-list > li')], seen = items.filter(inSight).length;
+    for (const li of items.slice(seen, seen * 2)) li.querySelector?.('.film > img')?.setAttribute('loading', 'eager');
+  };
+  for (const near of ['pointerenter', 'touchstart', 'focusin']) turn?.addEventListener(near, nextFilms, { passive: true });
   for (const one of tries) {
     hears(one, () => {
       if (busy || trying.hidden) return;   // out of sight, given way to something of the visitor's own
@@ -1964,6 +1970,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     rememberPassed(storage, wordsIn(shown()), wordsIn(items));   // and it goes on from here at the next visit (boot.js)
     list.append(...othersFirst(items, shown()));
     if (turnSays) turnSays.textContent = wordsIn(shown()).join(' ');
+    nextFilms();
     if (!calm()) {
       turn.querySelector('.ico path')?.animate?.([{ transform: 'rotate(0turn)' }, { transform: 'rotate(1turn)' }], { duration: 450, easing: 'ease-out' });
       shown().forEach((li, i) => li.firstElementChild.animate?.([{ backgroundColor: 'var(--box-fresh)', transform: 'translateY(var(--u))' }, { backgroundColor: 'var(--box-fresh)', transform: 'none', offset: 0.3 }, {}],

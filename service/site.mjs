@@ -31,7 +31,7 @@ import { daftHtml } from './daft.mjs';
 import { askHtml, companiesHtml, joiningHtml } from './joining.mjs';
 import { lostHtml } from './lost.mjs';
 import { letterHtml, letterKeyHtml } from './letter.mjs';
-import { tryPlace } from './tries.mjs';
+import { filmOf, tryPlace } from './tries.mjs';
 import { crowdHtml } from './crowd.mjs';
 import { leaveSays } from './leave.mjs';
 import { APPS, FIRST, homeScreen } from './pocket.mjs';
@@ -677,6 +677,18 @@ export const TRY_KEPT = [
   'How did sailors steer by the stars?', 'How did they move the pyramid stones?', 'Why is snow white when water is clear?', 'Why do sunsets turn red?'
 ];
 
+/** A still out of the film of a question (npm run films), on its key. Only those in sight are fetched (site.css), a page at a time, and the next few as the arrow round is reached for (notes.js). */
+const filmHtml = (name) => `<span class="film"><img src="/site/art/film-${name}.png" width="107" height="61" alt="" loading="lazy"></span>`;
+
+/** The things to try as they stand under the box: those with a film of their own first, then those that are not drawn yet, each with its small picture off the sheet. */
+export const TRY_ROWS = [...TRY_ONE, ...TRY_MORE].sort((a, b) => Boolean(filmOf(b)) - Boolean(filmOf(a)));
+
+function tryRow(words) {
+  const film = filmOf(words), [x, y] = tryPlace(words) ?? [];
+  const own = film ? 'class="mynotes-try-one has-film"' : 'class="mynotes-try-one"', small = film || x === undefined ? '' : ` data-x="${x}" data-y="${y}"`;
+  return `<li><button ${own} type="button" data-try-note="${escapeHtml(words)}"${small}>${film ? filmHtml(film.name) : ''}${escapeHtml(words)}</button></li>`;
+}
+
 /** What Pixel Reel promises whoever makes a reel, each with its picture (src/icons.js), under the box. */
 const PROMISES = [['money', 'Free'], ['person', 'No sign-up'], ['bin', 'Delete any time']];
 
@@ -998,9 +1010,9 @@ export function notesHtml(first = false, { shown = false, again = ' hidden', voi
       <button class="mynotes-key mynotes-turn" id="mynotes-turn" type="button" title="Show others">${keyIcon(NOTE_KEYS.turn)}</button>
       <button class="mynotes-comfort" type="button" data-open="comfort" aria-haspopup="dialog"><span class="aa" aria-hidden="true" translate="no">Aa</span><span>Easier reading</span></button>
     </div>
-    ${letterKeyHtml(spriteSvg(ICONS.letter, { scale: 2 }))}
+    ${letterKeyHtml(filmHtml('letter'))}
     <ul class="mynotes-try-list" aria-labelledby="mynotes-try-title">
-      ${[...TRY_ONE, ...TRY_MORE].map((words) => { const [x, y] = tryPlace(words) ?? []; return `<li><button class="mynotes-try-one" type="button" data-try-note="${escapeHtml(words)}"${x === undefined ? '' : ` data-x="${x}" data-y="${y}"`}>${escapeHtml(words)}</button></li>`; }).join('\n      ')}
+      ${TRY_ROWS.map(tryRow).join('\n      ')}
     </ul>
     <p class="sr-only" id="mynotes-try-says" role="status"></p>
   </div>` : ''}
