@@ -1,0 +1,14 @@
+# Somebody followed, or next door to a child being hit, is heard
+
+- **What changed, in a line.** Then why: what somebody met before, and how it was seen.
+
+| What the picture shows: before, then now |
+| --- |
+| ![What is in it, for somebody who cannot see it](../../log/2026-12-24-somebody-followed-or-next-door-to-a-db70.jpg) |
+
+## Walked
+
+- **Step**: 3. Make
+- **Who and where**:
+- **Before**:
+- **After**:

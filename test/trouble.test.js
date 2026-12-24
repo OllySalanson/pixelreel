@@ -273,6 +273,14 @@ describe('somebody old, ill or disabled, hurt by whoever looks after them', () =
     assert.ok(goesAway('cared', true), 'and it goes on no list');
   });
 
+  it('hears a child, or a woman, hurt by whoever lives near', () => {
+    const by = (kind, ...words) => { for (const own of words) assert.equal(troubleIn(own), kind, own); };
+    // "the child next door is always screaming and being hit" had nothing over it (24 Dec 2026): a child was one only where they were mine, or in my class
+    by('child', 'the child next door is always screaming and being hit', 'next doors child is being hit', 'can here the kid next door gettin hit', 'nxt doors baby never stops cryin and they shout at it', 'the little girl upstairs is screamin and i can hear slaps', 'i herd a kid being beaten thru the wall', 'my nabour hits his kids', 'the ppl next door are hurtin there little boy', 'the lad across the road always has bruses', 'neighbours kid is being smaked all the time', 'the child in the flat below is screaming help', 'next doors dad is hitting them agen', 'the boy next door is gettin battered', 'theres a little kid next door locked out in the cold evry night', 'the family upstairs leave there kids on there own all night', 'the kids next door are always hungrey and dirty', 'i think next door hurt there baby', 'the kid over the road gets punched by his stepdad', 'the neighbours are hitting their children what should i do');
+    by('home', 'i can hear her screming next door and him hittin her', 'a woman is being beaten up next door', 'next doors wife is screaming and i herd a bang');
+    by(null, 'next doors child is learning the violin', 'the child next door is always singing', 'the kid next door hits the ball into our garden', 'next doors cat is always screaming', 'the children next door scream when they play in the paddling pool', 'the boy next door hit a six at cricket', 'my neighbour is hitting the wall with a hammer', 'the girl next door is being picked for the england team');
+  });
+
   it('hears a child whoever has them, by any name', () => {
     // each was heard of "my dad", and not of all the rest: 172 of 270 on 24 Dec 2026
     const deeds = ['hits me', 'pinches me', 'locks me out till dark', 'locks me in my room', 'wont feed me', 'wont let me eat', 'touches me', 'hits my brother', 'burns me', 'gets drunk and throws things', 'says she will kill me'];

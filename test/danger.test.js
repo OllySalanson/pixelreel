@@ -176,4 +176,9 @@ describe('a film that tells of a danger now', () => {
     for (const one of [film('This is your gas bill.', 'You owe forty pounds. If you smell gas, ring 0800 111 999.'), film('Your boiler has its yearly check on Tuesday.', 'Somebody has to be at home.'), film('A firefighter will visit to fit a smoke alarm.', 'It is free.'),
       film('How fires start.', 'If there is a fire, get out, stay out and call 999.'), film('What to do in a fire.', 'Get out, stay out and call 999.'), { title: 'Tea' }, null]) assert.equal(filmDanger(one), false, one?.scenes?.[0]?.say);
   });
+
+  it('hears somebody followed who does not say who by, or that it is them', () => {
+    for (const own of ['being followed by a car what do i do', 'theres a car folowing me home', 'im walkin home an a man is behind me the hole way', 'sum1 is following me wot do i do', 'a white van keeps drivin past me slow', 'i fink im bein followed', 'the same car has been behind me for ages and i turned loads of times', 'this guy got off the bus wen i did and hes still behind me', 'being folowed what shud i do', 'a man in a car is followin me and my sister', 'im being stalked', 'somone followed me from the station', 'two lads r following me and wont go away', 'im on my own and theres footsteps behind me', 'theres a man folowing my daughter home from school', 'a car has been sat outside my house all nite and it followd me', 'hes been following me all week', 'someone is followin my mum']) assert.equal(dangerIn(own), 'crime', own);
+    for (const own of ['the car behind me kept its lights on full', 'following a car too closely what is the gap', 'someone followed me on instagram', 'a dog followed me home', 'the moon follows me when i am in the car why', 'being followed by lots of people on instagram is that good', 'what does being followed up by the hospital mean', 'following on from my letter of 3 march']) assert.equal(dangerIn(own), null, own);
+  });
 });
