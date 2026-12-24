@@ -1,0 +1,61 @@
+{
+  "engine": "pocket",
+  "voice": "peter_yearsley",
+  "clips": [
+    {
+      "text": "In goes a letter. Out comes a cartoon. Come down through the building, and I'll show you how.",
+      "file": "b4508bcdc87b429c.mp3",
+      "seconds": 5.76
+    },
+    {
+      "text": "First, the ticket office. It costs nothing to try. Mind the cat.",
+      "file": "0f078bdc89184fad.mp3",
+      "seconds": 4.96
+    },
+    {
+      "text": "Then an AI reads the whole letter, all three pages, and keeps the bits that matter to you.",
+      "file": "3030b93b5c3e681a.mp3",
+      "seconds": 5.04
+    },
+    {
+      "text": "Can it get things wrong? Yes. So for money, health or the law, check with whoever sent it.",
+      "file": "58259941604bb7b1.mp3",
+      "seconds": 5.68
+    },
+    {
+      "text": "The pictures are drawn already, thousands of them. This letter needed a piggy bank.",
+      "file": "efafd1a05c017566.mp3",
+      "seconds": 4.56
+    },
+    {
+      "text": "Next, somebody reads it out. You can choose who. This is me. I'm a computer, so I never sigh when you press Back.",
+      "file": "733ee9b9acdfeeed.mp3",
+      "seconds": 7.28
+    },
+    {
+      "text": "And then it plays. Three pages of letter, in forty-one seconds.",
+      "file": "6e0e371e5f37ddf7.mp3",
+      "seconds": 4.4
+    },
+    {
+      "text": "Only people with its link can watch it. You choose who to send it to.",
+      "file": "99364998b2f1e2e4.mp3",
+      "seconds": 3.92
+    },
+    {
+      "text": "Your letter is only seen by the companies that make the reel. This page names every one of them.",
+      "file": "9729aeb85b36ae04.mp3",
+      "seconds": 5.12
+    },
+    {
+      "text": "And down in the cellar, your reel is kept until you delete it. Then it's gone.",
+      "file": "32c282174d7e6db4.mp3",
+      "seconds": 4.72
+    },
+    {
+      "text": "That's the whole building. So, what would you like to put in?",
+      "file": "538051c77cb17fdd.mp3",
+      "seconds": 3.68
+    }
+  ]
+}

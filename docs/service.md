@@ -494,7 +494,7 @@ Peter's.
   and the slowest. Hugh and Edmund are as near as each other in the shape of the sound; Hugh is
   the less bright on both lines, and Speechify itself calls him low, deep and fit for audiobooks,
   as Peter's source is, and Edmund high and bright.
-- **Not changed yet.** The website's own reels (How it works, Meet Peter) are still Peter's:
+- **Not changed yet.** The website's own reels (How it works and the rest) are still Peter's:
   they are recorded in the repository, and remaking them is the owner's choice. A reel kept ready
   in Peter's voice is read by Imogen the first time it is asked for
   ([In whichever voice was chosen](#things-to-try-kept-ready)).
@@ -735,8 +735,8 @@ asked, such as `?shared`):
 Under the box, someone new has one reel to watch first (the pension letter, `FIRST_EXAMPLE`
 in `service/site.mjs`), and someone coming back has their four newest reels instead
 (`startMineHere` in `site/js/mine.js`), never both: `boot.js` says which before the page is
-drawn. The examples follow, and "How it works" leads to the old home page's sections, which
-are now `/how`.
+drawn. The examples follow, and "How it works" leads to `/how`: a building a letter goes down
+through, a question answered in each room (docs/site/README.md, "How it works is a building").
 
 The reel it makes is read by whoever was chosen on How it works, and in the language last
 chosen on the device, or else the one the browser says its reader prefers (`Accept-Language`),
@@ -797,7 +797,7 @@ in"; the box asks nothing.)
 
 **Read by whoever was chosen.** Where other narrators read ([Other narrators](#other-narrators)),
 the home page's box says who reads, beside its name, and pressing that opens a panel to hear and
-choose another; the cards under Meet Peter on How it works make the same choice
+choose another; the cards in the recording room of How it works make the same choice
 (`site/js/voice.js` is its one owner), and it is kept on the device. A reel made in the box is read by that narrator: the choice goes with the
 request, is checked against the narrators the service offers, and Claude is told who will
 read, so that the narrator never says they are Peter. A reel made simpler or shorter, or made
@@ -1032,8 +1032,9 @@ but may keep words its safety checks flag for up to 90 days to look into abuse, 
 on them. Meta's own host for it is not zero data retention, so it is never used. Where Google
 will not take a request, it fails, and Claude writes the reel. Where the setting is
 on, the privacy page names the companies (OpenRouter and Google) and the 90 days, not the model
-(`writersSaid` in `service/site.mjs`). How it works, its reel (`site-how-here`) and the examples'
-own pages say only that "an AI" writes a reel, which is true whoever writes it.
+(`writersSaid` in `service/site.mjs`). How it works names each company
+and what it does with a letter, in the safe (`houseSays`, whose tests hold it to the privacy page),
+and like the examples' own pages says only that "an AI" writes a reel, which is true whoever writes it.
 
 **Who writes which reel** (`otherMay`, `eitherWriter` and `writeChecked` in `service/writer.mjs`):
 
@@ -2738,6 +2739,10 @@ our page is the price paid and no switch in Stripe's settings can undo either.
 
 It needs the day's safety stop (`PIXELREEL_STOP`) and a free account's allowance (`PIXELREEL_REELS_PLAN_FREE`) to be set.
 The stop is above everything: a paid reel is held and counted against it as any other, so no number of plans sold can pass it.
+
+Under the home page's box is what is free and what the cheapest plan on sale costs, both from these settings: "3 free a month, or 40 for £3"
+(`costSays` in `service/site.mjs`), in the money of the visitor's own country (`showCosts` in `site/js/place.js`), and what is free alone where no
+plan is sold. Turn a plan off, or change a price, and it says so at the next start.
 
 **What an account paid for** is `pay` in its record: the plan as it was sold, the month last paid for (`from`, `until`), and
 how many of its reels are made (`count`). The month is from the day it was paid, not the calendar's. It is only ever written
