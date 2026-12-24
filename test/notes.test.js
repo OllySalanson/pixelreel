@@ -1670,6 +1670,41 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     }
   });
 
+  // six pages of a letter shared from a phone, and four went in; a long one lost its last line, "Reply by Friday". Both were made into a reel at once, and nobody was told (24 Dec 2026)
+  it('makes nothing yet of what a phone shared where not all of it went in, and says so with the rest in the box, ready to make', async () => {
+    const { cutShort, leftOutSays, startNotes } = await import('../site/js/notes.js'), asked = [];
+    for (const had of ['', 'My own question']) {
+      const page = doorHome({ fetch: (to) => { if (String(to) === '/try') asked.push(to); return new Promise(() => {}); } }), { document } = globalThis, make = document.createElement, was = Object.getOwnPropertyDescriptor(globalThis, 'createImageBitmap');
+      const XHR = Object.getOwnPropertyDescriptor(globalThis, 'XMLHttpRequest'), clear = printed(), jpg = (name) => new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1]), new Uint8Array(2_000)], name, { type: 'image/jpeg' });
+      Object.defineProperty(globalThis, 'XMLHttpRequest', { configurable: true, writable: true, value: class { constructor() { this.upload = {}; asked.push('sent'); } open() { /* nowhere */ } setRequestHeader() { /* none needed */ } send() { /* never answered */ } } });
+      Object.defineProperty(globalThis, 'createImageBitmap', { configurable: true, value: async (file) => ({ name: file.name, width: 1100, height: 1500, close() {} }) });
+      document.createElement = (tag) => (tag !== 'canvas' ? make.call(document, tag) : Object.assign(make.call(document, 'div'), { getContext: () => ({ fillRect() {}, drawImage() {}, getImageData: () => clear }), toBlob: (done) => done(new File([new Uint8Array(500)], 'joined.jpg', { type: 'image/jpeg' })) }));
+      const says = () => page.parts['mynotes-says'].textContent, box = page.parts['mynotes-box'], wait = () => new Promise((done) => { setTimeout(done, 40); });
+      try {
+        const notes = startNotes('make', { first: true });
+        notes.ready();
+        box.value = had;
+        await notes.file(jpg('page 1.jpg'), { more: [2, 3, 4, 5, 6].map((n) => jpg(`page ${n}.jpg`)), words: 'What must I do?', andMake: true });
+        await wait();
+        assert.deepEqual([asked, says().startsWith(leftOutSays(['page 5.jpg', 'page 6.jpg'])), box.value, page.parts['mynotes-make'].disabled], [[], true, 'What must I do?', false]);
+        assert.equal(/My own question/.test(JSON.stringify(readNotes(globalThis.sessionStorage, 'make:under'))), Boolean(had), 'what was there waits to one side');
+        const letter = `${'Dear tenant, this is about your rent and your heating. '.repeat(1300)}Reply by Friday.`;
+        notes.add(letter, { andMake: true });
+        await wait();
+        assert.deepEqual([asked, says().startsWith(cutShort(true)), page.parts['mynotes-make'].disabled], [[], true, false]);
+        assert.ok(box.value.length > 50_000 && letter.startsWith(box.value.slice(0, 200)), 'with as much of it as goes in');
+        notes.add('Dear tenant, reply by Friday.', { andMake: true });   // all of a shorter one goes in, and is made at once as ever
+        await wait();
+        assert.deepEqual([asked.length, box.value], [1, 'Dear tenant, reply by Friday.']);
+      } finally {
+        asked.length = 0;
+        document.createElement = make;
+        for (const [name, old] of [['createImageBitmap', was], ['XMLHttpRequest', XHR]]) if (old) Object.defineProperty(globalThis, name, old); else delete globalThis[name];
+        page.put();
+      }
+    }
+  });
+
   // the words of a message shared from a phone were in no box and on no device until its reel was refused, and gone if the page was (24 Dec 2026)
   it('puts what a phone shared in the box and keeps it there, as typed words are, from before it is asked for, with their own words to one side', async () => {
     const { startNotes, readNotes } = await import('../site/js/notes.js'), letter = 'Dear Mr Hill, your operation is on 4 February.\nDo not eat after midnight.';
