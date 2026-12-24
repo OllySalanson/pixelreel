@@ -7,8 +7,8 @@ export const LOOKED_AT = 2000;
 
 /** How light the paper is round each tile of this many pixels, and how much darker than it ink is, as a share of it. */
 const TILE = 24, INK = 0.76;
-/** How much darker the page may be from one tile to the next and still be the page, in a shadow; and how many pixels of ink in a row are no letter's. */
-const FADES = 0.68, RUNS_ON = 80;
+/** How much of the light of the page two tiles off a tile may have and still be the page, in a shadow; and how many pixels of ink in a row are no letter's. */
+const FADES = 0.5, RUNS_ON = 80;
 
 const middle = (list, at = 0.5) => (list.length ? [...list].sort((a, b) => a - b)[Math.min(list.length - 1, Math.floor(list.length * at))] : 0);
 
@@ -34,8 +34,14 @@ export function inkOf(grey, width, height) {
   // the table it lies on is no paper: far darker than the page, and its grain would be taken for print. A hand's shadow on the page is as dark, but the page fades into it, and ends at the table
   const page = middle(paper, 0.7) * 0.6, on = Uint8Array.from(paper, (light) => (light > page ? 1 : 0)), ink = new Uint8Array(width * height), look = [...on.keys()].filter((i) => on[i]);
   while (look.length) {
-    const i = look.pop(), tx = i % across;
-    for (const j of [tx > 0 ? i - 1 : -1, tx < across - 1 ? i + 1 : -1, i - across, i + across]) if (j >= 0 && j < on.length && !on[j] && paper[j] > 24 && paper[j] > paper[i] * FADES) { on[j] = 1; look.push(j); }
+    const i = look.pop(), x = i % across, y = Math.floor(i / across);
+    for (const [tx, ty] of [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]]) {
+      const j = ty * across + tx;
+      if (tx < 0 || ty < 0 || tx >= across || ty >= down || on[j] || paper[j] < 24) continue;
+      let near = 0;   // the lightest of the page within two tiles of it: a tile half on the page and half off it is no fading
+      for (let b = Math.max(0, ty - 2); b <= Math.min(down - 1, ty + 2); b++) for (let a = Math.max(0, tx - 2); a <= Math.min(across - 1, tx + 2); a++) if (on[b * across + a]) near = Math.max(near, paper[b * across + a]);
+      if (paper[j] > near * FADES) { on[j] = 1; look.push(j); }
+    }
   }
   for (let y = 0; y < height; y++) {
     const fy = Math.max(0, Math.min(down - 1, y / TILE - 0.5)), y0 = Math.floor(fy), y1 = Math.min(down - 1, y0 + 1), dy = fy - y0;
@@ -46,8 +52,16 @@ export function inkOf(grey, width, height) {
     }
   }
   // a rule, or the crease where a page was folded, runs on and on, and makes one mark of itself and of every letter that touches it
-  for (let y = 0; y < height; y++) for (let x = 0, from = 0; x <= width; x++) if (x === width || !ink[y * width + x]) { if (x - from > RUNS_ON) ink.fill(0, y * width + from, y * width + x); from = x + 1; }
-  for (let x = 0; x < width; x++) for (let y = 0, from = 0; y <= height; y++) if (y === height || !ink[y * width + x]) { if (y - from > RUNS_ON) for (let up = from; up < y; up++) ink[up * width + x] = 0; from = y + 1; }
+  const ran = new Uint16Array(width);   // how long each column has run on
+  for (let y = 0; y <= height; y++) for (let x = 0, run = 0; x <= width; x++) {
+    const i = y * width + x;
+    if (y < height && x < width && ink[i]) { run++; ran[x]++; continue; }
+    if (run > RUNS_ON) ink.fill(0, i - run, i);
+    run = 0;
+    if (x === width) continue;
+    if (ran[x] > RUNS_ON) for (let up = 1; up <= ran[x]; up++) ink[i - up * width] = 0;
+    ran[x] = 0;
+  }
   return ink;
 }
 
@@ -167,7 +181,7 @@ export function startOf(line, much) {
  * lines: put upright, their strokes stand over one another, and the columns between them are clear.
  */
 export function slantOf(lines, grey, width, height, turned) {
-  const long = [...lines].sort((a, b) => b.n - a.n).slice(0, 4).map((line) => startOf(line, 16)), clear = (slant) => long.reduce((sum, line) => {
+  const long = [...lines].sort((a, b) => b.n - a.n).slice(0, 3).map((line) => startOf(line, 10)), clear = (slant) => long.reduce((sum, line) => {
     const { width: across, cells } = stripOf(line, grey, width, height, turned, slant);
     let last = 0, all = 0;
     for (let c = 0; c < across; c++) { let dark = 0; for (let r = 0; r < ROWS; r++) dark += cells[c * ROWS + r]; all += (dark - last) ** 2; last = dark; }
