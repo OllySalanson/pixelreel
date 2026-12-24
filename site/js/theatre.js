@@ -92,8 +92,8 @@ export function startTheatre() {
 /** <button data-hear="reel-name">: plays that reel's first line, and stops it if pressed again. */
 export function startHearing() {
   for (const button of document.querySelectorAll('button[data-hear]')) {
-    const audio = new Audio(), label = [...button.childNodes], stage = button.closest('section')?.querySelector('.wireless');
-    const quiet = () => { button.replaceChildren(...label); button.style.minWidth = ''; stage?.classList.remove('playing'); };
+    const audio = new Audio(), label = [...button.childNodes];
+    const quiet = () => { button.replaceChildren(...label); button.style.minWidth = ''; };
     const talker = { pause() { audio.pause(); audio.currentTime = 0; quiet(); } };
     addTalker(talker);
     audio.addEventListener('ended', quiet);
@@ -109,7 +109,6 @@ export function startHearing() {
         // (beside the radio, the button after it came up beside Stop, and all under them 40 pixels with it)
         button.style.minWidth = `${button.getBoundingClientRect().width}px`;
         button.textContent = 'Stop';
-        stage?.classList.add('playing');
       } catch {
         quiet();
       }

@@ -19,7 +19,7 @@
 //    runs the live check (scripts/live-check.mjs): the site, the commit served, a reel made end
 //    to end, and the log;
 // 7. visits the live site in the Safari of older iPhones, on GitHub's machine (scripts/visit-older-iphones.sh,
-//    about 3 minutes): Play plays, and Make it can be pressed. Where any of it needs a look, it names the
+//    about 3 minutes): Play plays, and the keys that matter can be pressed. Where any of it needs a look, it names the
 //    revision that served before, for npm run rollback (scripts/rollback.mjs), which refuses one too old
 //    for the store.
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
