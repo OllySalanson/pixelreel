@@ -286,9 +286,10 @@ async function handleReel(req, res, id, rest, context) {
   if (rest === 'next.json') {
     // what to offer whoever was sent it at its end: questions whose reels are ready where they are (next.mjs). Asked for by
     // its page as it is played (watch.js), so opening a link waits for none of it. Nothing where there is nothing to offer, nor on a reel not
-    // known to be an ordinary one: "Your turn. Why does popcorn pop?" stood at the end of a frightened child's (24 Dec 2026)
+    // known to be an ordinary one: "Your turn. Why does popcorn pop?" stood at the end of a frightened child's (24 Dec 2026). One that everybody
+    // takes their bow at the end of is known to be, by every rule there is (mayBow)
     await reels.judged.get(id);   // one being asked about since its page opened
-    const next = await isPlayful(reels, id, await reels.status(id) ?? status) ? await nextFor(context, id, status, whereOf(req.headers).place) : [];
+    const now = await reels.status(id) ?? status, next = await isPlayful(reels, id, now) || await mayBow(reels, id, now) ? await nextFor(context, id, status, whereOf(req.headers).place) : [];
     sendJson(res, 200, { next, stars: starsFor(next.flatMap(({ questions }) => questions)) }, UNLISTED);
     return;
   }

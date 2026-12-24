@@ -512,7 +512,7 @@ describe('the things to try, kept ready', () => {
 
   it('and nothing somebody typed is played with, however ordinary Claude says it is, nor is one about their own trouble in any list', async () => {
     // what Claude says of each, of what was typed and of the reel's own words: nothing for the one it could not be asked about
-    const logged = [], told = { 'how do trams work': 'ordinary', 'the scan room went very quiet': 'baby', 'he says it is our game': 'unsure', 'is it cold on the moon': null };
+    const logged = [], told = { 'how do trams work': 'ordinary', 'the scan room went very quiet': 'baby', 'he says it is our game': 'unsure', 'is it cold on the moon': null, 'why do penguins waddle in the snow': 'ordinary' };
     const { store, reels, server, maker } = service('moments', { general: () => true, log: (line) => logged.push(line), momentOf: async (words, { made = false } = {}) => (made ? 'ordinary' : told[words] ?? null) });
     const local = await listening(server);
     await maker().build({ only: [TRY_ONE[0], TRY_ONE[1], TRY_ONE[2]] });
@@ -538,7 +538,11 @@ describe('the things to try, kept ready', () => {
       assert.match(await page('/embed'), /<title>Pixel Reel<\/title>/, words);
       const head = html.slice(0, html.indexOf('</head>'));
       assert.deepEqual([head.includes(`og:title" content="${title} - Pixel Reel"`), head.includes(title), head.includes('/card.png')], [fine, fine, fine], words);
-      assert.deepEqual([(await ask(one.id, 'cast.json')).says, (await ask(one.id, 'next.json')).next], [{}, []], words);
+      // but for one that every rule there is knows to be light: everybody takes a bow at its end, and whoever was sent it has two questions to tap. No more than that
+      const light = words.includes('penguins'), next = (await ask(one.id, 'next.json')).next;
+      assert.deepEqual([own.bows, sent.bows, next.length], light ? [true, true, 2] : [undefined, undefined, 0], words);
+      assert.deepEqual((await ask(one.id, 'cast.json')).says, {}, words);
+      assert.doesNotMatch(JSON.stringify(next), /penguin/i, `${words}: and what is offered tells nobody what was typed`);
     }
     // the lost baby goes in no list: not kept for the next to ask, its day book line says nothing of it, and nor does the log
     const { id } = made['the scan room went very quiet'], kept = await store.list('saved');
