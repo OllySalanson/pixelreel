@@ -475,11 +475,13 @@ export function startPlans(door) {
     step.hidden = !plan;
     $('till-says').textContent = plan ? noneSays(shown.none) : '';
     // back on what was pressed, or, where that is for them no longer, on the way to their account
+    if (!plan && globalThis.history?.scrollRestoration) history.scrollRestoration = 'auto';
     if (!plan) { askSure(null); (from?.closest('[data-plan]').hidden && !account.hidden ? account : from)?.focus(); return; }
     paintStep(plan);
     if ($('till-seller')) $('till-seller').textContent = `Sold by ${shown.seller.name}. ${shown.seller.email}`;   // else the way to who that is, in the terms
     askSure(plan);
     $('till-title').focus({ preventScroll: true });   // for a screen reader to begin at, and the keyboard to go on from
+    if (globalThis.history?.scrollRestoration) history.scrollRestoration = 'manual';   // back from Stripe or their account by the browser's own Back, they are at the top of the sofa, not as far down it as Pay was
     globalThis.scrollTo?.({ top: 0, behavior: 'instant' });   // its key was low on a small phone, and the step opened with its head behind the bar
     if (at) tearOff(at, $('till-ticket').firstElementChild, seatOf(plan));
   };
