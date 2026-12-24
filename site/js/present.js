@@ -7,8 +7,8 @@ import { REELIE_W, rowOf, stand } from './making.js';
 /** The most letters a tag has room for, and how long it takes to open, in seconds. */
 export const NAME_MOST = 24, OPENS_S = 1.4;
 
-/** `text` as a name for a tag: letters of any language, numbers, and what stands inside a name or between two; '' for none. */
-export const nameFor = (text) => String(text ?? '').normalize('NFC').replace(/[^\p{L}\p{M}\p{N} '’&,-]+/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, NAME_MOST).trim();
+/** `text` as a name in lights: letters of any language, what stands inside a name or between two, and a number or two (Year 6), never enough of them for a telephone's; '' for none. */
+export const nameFor = (text) => String(text ?? '').normalize('NFC').replace(/[^\p{L}\p{M}\p{N} '’&,-]+/gu, ' ').replace(/\p{N}[\p{N} -]{2,}/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, NAME_MOST).trim();
 
 /** Whose name is in the link that opened a reel (`hash`, location.hash), or ''. */
 export const nameIn = (hash) => nameFor(new URLSearchParams(String(hash).replace(/^#/, '')).get('for'));
@@ -96,7 +96,7 @@ export function paintShow(px, { name = '', open = 0, cast = [], t = 0, still = f
   // who was in it, waiting to begin, each going off with their side of the curtain
   const { row, wide } = rowOf(cast, 268);
   let along = Math.round((W - wide) / 2);
-  const off = (x) => (x < W / 2 ? -away : away), hop = (i) => (still || open ? 0 : Math.max(0, Math.round(2 * Math.sin(t * 2.2 + i * 1.7))));
+  const gone = Math.round(part * (W / 2 + 60)), off = (x) => (x < W / 2 ? -gone : gone), hop = (i) => (still || open ? 0 : Math.max(0, Math.round(2 * Math.sin(t * 2.2 + i * 1.7))));
   px.rect(NIGHT, 0, BOARDS + Math.round(part * 20), W, H - BOARDS); px.rect(GOLD, 0, BOARDS + Math.round(part * 20), W, 2);
   stand(px, along + off(along), BOARDS, t, { still });
   along += REELIE_W + 6;
