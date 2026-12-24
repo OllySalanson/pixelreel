@@ -38,6 +38,10 @@ describe('a word with two meanings', () => {
       ['chips', 'Nvidia designs the chips inside the computer.', 'microchip'],
       ['chips', 'We had chips on the pier.', 'chips'],
       // 23 Dec 2026: a stained carpet stood rolled up in every scene of two reels about spilt wine
+      // 23 Dec 2026: a database's "500 connection cap" was a baseball cap
+      ['cap', 'Together they used up the database\'s cap, and nothing else could connect.', 'stop-sign'],
+      ['cap', 'He pulled his cap down against the sun.', 'cap'],
+      ['cap', 'Screw the cap back on the bottle.', 'bottle-top'],
       ['carpet', 'Red wine on the carpet? Blot it, do not rub.', 'rug'],
       ['carpet', 'The fitter cuts the carpet to the shape of the room.', 'carpet-roll'],
       ['seal', 'The king pressed his seal into hot wax.', 'wax-seal'],

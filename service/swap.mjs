@@ -80,10 +80,11 @@ export function askOf(raw, says) {
 
 /**
  * Whether the narrator names picture `is` in a scene, so that it is right whatever its label says it stands for: "The post office
- * sorts the letters", with a post office labelled "Router". Never against a more exact picture of the same name, a cricket bat for a
+ * sorts the letters", with a post office labelled "Router". Or its own `label` does, whatever the line is about: a glitterball trophy labelled
+ * "Glitterball" became a sledge as the line went on to her other medal, and kept its label (24 Dec 2026). Never against a more exact picture of the same name, a cricket bat for a
  * bat, nor against another thing its name means (`senses`): a factory for "the plant", said over a leafy one.
  */
-const named = (scene, is, to, senses) => saysName(scene.say ?? scene.caption, is) && !saysName(to, is) && !senses(is).includes(to);
+const named = (scene, { is, label }, to, senses) => (saysName(scene.say ?? scene.caption, is) || (Boolean(label) && saysName(is.replace(/-/g, ' '), label))) && !saysName(to, is) && !senses(is).includes(to);
 
 /** Which way picture `is` faces as it is drawn, 'left' or 'right', or null for what has no front: the player's own vehicles face right, and the bank's animals and vehicles left (`front(name)`). */
 const facing = (is, front) => (GOES.has(is) ? 'right' : front(is));
@@ -110,7 +111,7 @@ export function swapsIn(reply, raw, known, senses = () => [], front = () => null
     const scene = Number(said?.scene) - 1, picture = Number(said?.picture) - 1;
     const there = picturesOf(raw.scenes[scene], cards)[picture];
     const to = typeof said?.use === 'string' ? said.use.trim().toLowerCase().replace(/\s+/g, '-') : '';
-    if (!there || !known.has(to) || to === there.is || named(raw.scenes[scene], there.is, to, senses) || (walks(raw.scenes[scene], there.on) && facing(there.is, front) && !facing(to, front)) || swaps.some((swap) => swap.scene === scene && swap.picture === picture)) continue;
+    if (!there || !known.has(to) || to === there.is || named(raw.scenes[scene], there, to, senses) || (walks(raw.scenes[scene], there.on) && facing(there.is, front) && !facing(to, front)) || swaps.some((swap) => swap.scene === scene && swap.picture === picture)) continue;
     swaps.push({ scene, picture, from: there.is, to });
   }
   return swaps;

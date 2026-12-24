@@ -49,6 +49,7 @@
 {"word":"cane","is":"sugar-cane","near":["sugar","rum","molasses","plantation"]}
 {"word":"canteen","is":"lunch-tray","near":["school","lunch","dinner","staff","office","workers"]}
 {"word":"cap","is":"bottle-top","near":["bottle","lid"]}
+{"word":"cap","is":"stop-sign","near":["connection","database","limit","request","server","quota","usage","spending cap","salary cap","reached the cap","over the cap"]}
 {"word":"cap","is":"price-tag","near":["price cap","energy","ofgem","tariff","bills"]}
 {"word":"capsule","is":"pill","near":["medicine","dose","swallow","vitamin","painkiller"]}
 {"word":"card","is":"playing-cards","near":["poker","magician","deck","shuffle","ace","jack"]}

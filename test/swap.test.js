@@ -89,6 +89,9 @@ describe('the look that puts a wrong picture right', () => {
     for (const [scene, picture, use] of [[1, 1, 'computer'], [1, 2, 'computer'], [2, 1, 'router'], [2, 2, 'text-message']]) assert.deepEqual(of(scene, picture, use), [], `${scene}, ${picture}: ${use}`);
     assert.deepEqual(of(3, 1, 'cricket-bat'), ['bat to cricket-bat'], 'but for a more exact one of its own name');
     assert.deepEqual(of(4, 1, 'title-belt'), ['folder to title-belt'], 'and one nobody names is put right as before');
+    // 24 Dec 2026: "she also won Olympic gold in the skeleton" turned a trophy labelled "Glitterball" into a sledge
+    const gold = { format: 'pixelreel/1', title: 'Gold', scenes: [stage('It has been quite a year.', [{ id: 'cup', is: 'glitterball-trophy', spot: 'left', label: 'Glitterball' }, { id: 'home', is: 'house', spot: 'right', label: 'Church' }])] };
+    assert.deepEqual(swapsIn({ swaps: [{ scene: 1, picture: 1, use: 'sledge' }, { scene: 1, picture: 2, use: 'church' }] }, gold, new Set(['sledge', 'church'])).map(({ to }) => to), ['church'], 'nor one its own label names');
     for (const words of ['One thing often stands for another', 'whatever its label says']) assert.ok(SWAP.includes(words), words);
   });
 
