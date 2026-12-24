@@ -8921,3 +8921,14 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | A small phone (320 x 568) and a low laptop window (1280 x 580), as Make it is pressed and a tick is wanted: before, then now |
 | --- |
 | ![Two pictures each of a phone and a laptop. Before: the box with a question in it, Make it grey, and Cloudflare's box under the foot of the screen, or half of it. Now: Verify you are human, whole, in the middle of the screen, and under it Tick the box to show you are not a robot](log/v431-the-tick-in-sight.jpg) |
+
+### Version 432
+
+- **A reel's own link in the box opens that reel.** Somebody of 74 was sent a reel, went to the site, and put its link in the box, which says "A link, a
+  question, anything". They were made another reel of it, five times of five, and it was the one free reel they had: "Sign in to make more." Now the box
+  says "That is a reel already. Watch it" as the link goes in, and Make it opens it too. Nothing is made, and nothing is counted. So too without its
+  "https", with a "www." in front, and with "Look at this" before it.
+
+| A reel's own link put in the box, on a phone and a laptop: before, then now |
+| --- |
+| ![Two pictures each of a phone and a laptop. Before: another reel being made, called by the letters of the link. Now: the box with the link in it, and under it That is a reel already, Watch it](log/v432-its-own-link.jpg) |
