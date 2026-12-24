@@ -40,19 +40,16 @@ export const BACK_MS = 15_000;
  * asking now and then, as a phone on its own wifi says it is online all along while the box at home has nothing to give it. Not while a
  * reel is playing over the page: once that is closed. The page's own address, /offline, is nobody's lost page, and stays as it is.
  */
-function startBack() {
-  if (location.pathname === '/offline') return;
-  const theatre = document.getElementById('theatre');
+export function startBack({ path, theatre, reload, on, looking, ask }) {
+  if (path === '/offline') return;
   let back = false;
   const go = () => {
     back = true;
-    if (!theatre?.open) location.reload();
+    if (!theatre?.open) reload();
   };
-  theatre?.addEventListener('close', () => { if (back) location.reload(); });
-  addEventListener('online', go);
-  setInterval(() => {
-    if (!back && !document.hidden && navigator.onLine !== false) fetch('/version', { cache: 'no-store' }).then((res) => { if (res.ok) go(); }, () => { /* not yet */ });
-  }, BACK_MS);
+  theatre?.addEventListener('close', () => { if (back) reload(); });
+  on('online', go);
+  setInterval(() => { if (!back && looking()) ask().then((res) => { if (res.ok) go(); }, () => { /* not yet */ }); }, BACK_MS);
 }
 
 export function startApp() {
@@ -82,7 +79,12 @@ export function startApp() {
     // once the page has everything it needs for itself
     if (document.readyState === 'complete') wake(); else addEventListener('load', wake, { once: true });
     // a page shown in place of one there was no internet for: have another go as soon as there is some
-    if (document.body.classList.contains('page-offline')) startBack();
+    if (document.body.classList.contains('page-offline')) {
+      startBack({
+        path: location.pathname, theatre: document.getElementById('theatre'), reload: () => location.reload(), on: (name, run) => addEventListener(name, run),
+        looking: () => !document.hidden && navigator.onLine !== false, ask: () => fetch('/version', { cache: 'no-store' })
+      });
+    }
   }
 
   let offer = null;   // the browser's own way of adding Pixel Reel to the home screen, when it has said it will

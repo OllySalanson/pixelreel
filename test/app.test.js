@@ -3,11 +3,11 @@
 // parts), what a phone is told about it (the manifest), and the page that shows how to add it.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { describe, it } from 'node:test';
+import { describe, it, mock } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { appManifest, robotsTxt, SITE_PAGES, sitemapXml, sitePage } from '../service/site.mjs';
 import { bareJs, staticFile } from '../service/static.mjs';
-import { deviceName, deviceOf, pagesAmong } from '../site/js/app.js';
+import { BACK_MS, deviceName, deviceOf, pagesAmong, startBack } from '../site/js/app.js';
 import { forgetReel, isKept, keepAgain, KEEP_WORDS, KEPT, keepReel, keptReels, KEPT_HERE_SAYS, keptWords, letGoOf, LOOK_MS, LOOK_SOON_MS, LOOKED, lookOver, OPENS_MS, opensOffline, reelPoster } from '../site/js/kept.js';
 import { SHARED, sharedWords, takeShared } from '../site/js/shared.js';
 import { KEPT_BEFORE } from '../site/js/stored.js';
@@ -1051,6 +1051,40 @@ describe('adding Pixel Reel to a phone', () => {
     assert.match(offline, /<a class="btn btn-gold btn-big" href="">Try again<\/a>/);
     assert.match(offline, /<a class="btn btn-paper btn-big" href="\/">Back to the start<\/a>/);
     assert.match(offline, /<body class="page-offline">/, 'which app.js looks for, to try again by itself when the internet comes back');
+  });
+
+  it('brings up the page that was asked for once there is internet again, and never while its cartoon is playing', async () => {
+    mock.timers.enable({ apis: ['setInterval'] });
+    try {
+      const settle = () => new Promise((done) => setImmediate(done));
+      /** The page on a device: `net` is whether anything answers, `open` whether the cartoon is playing. */
+      const page = (path = '/examples') => {
+        const heard = {}, all = { net: false, asked: 0, loads: 0, seen: true, heard, theatre: { open: false, addEventListener: (name, run) => { heard[name] = run; } } };
+        startBack({ path, theatre: all.theatre, reload: () => { all.loads += 1; }, on: (name, run) => { heard[name] = run; }, looking: () => all.seen, ask: async () => { all.asked += 1; if (!all.net) throw new TypeError('Failed to fetch'); return { ok: true }; } });
+        return all;
+      };
+      // a phone on its own wifi is told nothing: the box at home came back, and the page finds out by asking
+      const home = page();
+      mock.timers.tick(BACK_MS); await settle();
+      assert.deepEqual([home.asked, home.loads], [1, 0]);
+      home.seen = false; mock.timers.tick(BACK_MS); await settle();
+      assert.equal(home.asked, 1, 'nothing is asked by a page nobody is looking at');
+      Object.assign(home, { seen: true, net: true }); mock.timers.tick(BACK_MS); await settle();
+      assert.equal(home.loads, 1);
+      // on a train, the phone says so itself, and the cartoon is let finish
+      const train = page();
+      train.theatre.open = true;
+      train.heard.online();
+      assert.equal(train.loads, 0);
+      train.theatre.open = false; train.heard.close();
+      assert.equal(train.loads, 1);
+      const still = page();
+      still.heard.close();
+      assert.equal(still.loads, 0, 'closed with no internet yet, it stays');
+      assert.deepEqual(page('/offline').heard, {}, 'the page at its own address is nobody\'s lost page');
+    } finally {
+      mock.timers.reset();
+    }
   });
 
   it('has a cartoon there to watch, whose words and pictures are kept with the page, and which needs nothing from anywhere', () => {
