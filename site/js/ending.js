@@ -21,6 +21,7 @@ export const ENDING_MOST = { name: 40, web: 60, width: 640, height: 320 };
 export const ENDING_SAYS = {
   longName: `That name is too long. ${ENDING_MOST.name} letters at most.`,
   oddName: 'Use plain letters, numbers and marks in the name.',
+  longWeb: `That web address is too long. ${ENDING_MOST.web} letters at most.`,
   web: 'Write the web address like yourshop.com.',
   logo: 'That logo could not be read. Try a PNG or a JPEG.',
   unfit: 'We cannot show that picture, as children watch reels too. Choose another.',
@@ -48,7 +49,8 @@ export function nameOf(given) {
 export function webOf(given) {
   const web = String(given ?? '').trim().replace(/^https?:\/\//i, '').replace(/\/$/, '');
   if (!web) return null;
-  if (web.length > ENDING_MOST.web || !/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}(?:\/[a-z0-9._~/-]*)?$/i.test(web)) throw new EndingError(ENDING_SAYS.web);
+  if (web.length > ENDING_MOST.web) throw new EndingError(ENDING_SAYS.longWeb);
+  if (!/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}(?:\/[a-z0-9._~/-]*)?$/i.test(web)) throw new EndingError(ENDING_SAYS.web);
   return web;
 }
 

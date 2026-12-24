@@ -54,7 +54,8 @@ describe('what an ending may be', () => {
     assert.equal(webOf(' https://Shop.example/ '), 'Shop.example');
     assert.equal(webOf('shop.example.org/our-bikes'), 'shop.example.org/our-bikes');
     assert.equal(webOf(''), null);
-    for (const odd of ['shop', 'javascript:alert(1)', 'a b.example', 'shop.example/<b>', `${'a'.repeat(60)}.example`, '-a.example']) assert.throws(() => webOf(odd), { message: ENDING_SAYS.web }, odd);
+    for (const odd of ['shop', 'javascript:alert(1)', 'a b.example', 'shop.example/<b>', '-a.example']) assert.throws(() => webOf(odd), { message: ENDING_SAYS.web }, odd);
+    assert.throws(() => webOf(`${'a'.repeat(60)}.example`), { message: ENDING_SAYS.longWeb }, 'and one that is only too long is told so');
   });
 
   it('a logo is a small PNG, drawn afresh, so nothing hidden in it is kept, and known if it was made for the dark', async () => {

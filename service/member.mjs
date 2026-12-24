@@ -9,16 +9,16 @@ import { WHY } from './numbers.mjs';
 
 const tick = (id, words) => `<label class="mynotes-more"><input type="checkbox" id="${id}"><span class="mynotes-more-box" aria-hidden="true"></span><span>${words}</span></label>`;
 
-/** Where a plan gives whoever pays for it an ending of their own (ending.mjs), its step (site/js/ownend.js): how their reels will end, drawn as the video draws it, and what to give for it. */
+/** Where a plan gives whoever pays for it an ending of their own (ending.mjs), its step (site/js/ownend.js): how their reels will end, drawn as the video draws it, and what to give for it. Its lines take more than may be kept (ENDING_MOST), so that what is too long is said and not cut. */
 const OWN_END = `
     <div class="own-end" id="own-end" hidden>
       <h1 id="own-end-title" tabindex="-1">How your reels end</h1>
       <canvas id="own-end-look" role="img" aria-label="The last picture of your reels"></canvas>
       <form class="account-form" id="own-end-form">
         <label for="own-end-name" data-own-give>Name</label>
-        <input data-own-give class="account-field" id="own-end-name" name="name" maxlength="40" autocomplete="organization" spellcheck="false">
+        <input data-own-give class="account-field" id="own-end-name" name="name" maxlength="200" autocomplete="organization" spellcheck="false">
         <label for="own-end-web" data-own-give>Web address</label>
-        <input data-own-give class="account-field" id="own-end-web" name="web" maxlength="80" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false">
+        <input data-own-give class="account-field" id="own-end-web" name="web" maxlength="300" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false">
         <div class="account-buttons" data-own-give>
           <button class="btn btn-paper" type="button" id="own-end-pick">Choose a logo</button>
           <button class="btn btn-paper" type="button" id="own-end-off" hidden>Take the logo off</button>
