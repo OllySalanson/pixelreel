@@ -96,7 +96,7 @@ export function partsOf(scope) {
   const parts = [];
   for (const block of scope.querySelectorAll(READABLE)) {
     const question = block.matches('summary');
-    if (block.closest(NOT_READ) || block.closest('[hidden]') || block.offsetParent === null) continue;   // not for reading, or not on show
+    if (block.closest(NOT_READ) || block.closest('[hidden]:not([data-styled])') || block.offsetParent === null) continue;   // not for reading, or not on show
     if (!question && (block.closest('details') || block.querySelector(READABLE))) continue;   // read with its question, or part by part
     const part = question ? block.parentElement : block, words = wordsOf(part);
     if (words) parts.push({ words, about: part });

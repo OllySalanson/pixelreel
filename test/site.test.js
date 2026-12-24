@@ -269,13 +269,14 @@ describe('an address that is nearly right', () => {
     for (const tail of ['.', ',', ';', ':', '!', ')', ']', ').', '>', '"', "'", '*', '**', '_', '-', '…', ' ', '%20', '%22', '%E2%80%A6', '/', '//', './']) {
       assert.equal(addressMeant(`/r/${id}${tail}`, isId), `/r/${id}`, JSON.stringify(tail));
     }
+    for (const [before, after] of [['*', '*'], ['%2A', '%2A'], ['(', ')'], ['"', '"'], ['.', '']]) assert.equal(addressMeant(`/r/${before}${id}${after}`, isId), `/r/${id}`, `${before}${after}`);   // a star each side is WhatsApp's bold
     assert.equal(addressMeant(`/R/${id}`, isId), `/r/${id}`);
     assert.equal(addressMeant(`/r/${id}`, isId), null, 'a link that is right is left alone');
   });
 
   it('never changes a reel\'s id, in which capitals count, or guesses at one', () => {
     assert.equal(addressMeant(`/r/${id.toLowerCase()}.`, isId), `/r/${id.toLowerCase()}`, 'the id as it was typed: that reel, or none');
-    for (const not of [`/r/${id}x`, `/r/${id}.x`, `/r/${id}_x`, `/r/${id.slice(1)}.`, `/r/.${id}`, '/r/short.', '/r/', '/r', `/r/${id}/play.json`, `/r/${id}/play.json.`, `/r/${id}/audio/x.mp3/`]) {
+    for (const not of [`/r/${id}x`, `/r/${id}.x`, `/r/${id}_x`, `/r/${id.slice(1)}.`, `/r/x.${id}`, `/r/*${id}x`, '/r/short.', '/r/', '/r', `/r/${id}/play.json`, `/r/${id}/play.json.`, `/r/${id}/audio/x.mp3/`]) {
       assert.equal(addressMeant(not, isId), null, not);
     }
     assert.equal(addressMeant(`/r/${id}.`, () => false), null, 'what an id looks like is for the service to say');
@@ -1094,7 +1095,14 @@ describe('making a reel starts on the home page', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     // measured in the reader's letters, as a container's rem is Easier reading's size: at 1280 with the biggest, the box lost
     // a third of its width to a poster of a word a line
-    assert.match(css, /\n\.hero \{ container: hero \/ inline-size; \}\n\.hero-peek \{ display: none; \}\n@container hero \(min-width: 72rem\) \{\n {2}\.hero-in:has\(> \.hero-peek\) \{ grid-template-columns: minmax\(0, 46rem\) minmax\(15rem, 1fr\);/, 'beside the box only where the box keeps its own width');
+    assert.match(css, /\n\.hero \{ container: hero \/ inline-size; \}\n\.hero-peek \{ display: none; \}\n@container hero \(min-width: 72rem\) \{\n {2}\.hero > \.hero-in \{ grid-template-columns: minmax\(0, 46rem\) minmax\(15rem, 1fr\);/, 'beside the box only where the box keeps its own width');
+    // Firefox 115, the last for Windows 7, knows @container and not :has(): where the example's own column was in a rule with :has(),
+    // skipped, and its place was not, the big words went down the page a letter to a line (24 Dec 2026)
+    const beside = /\n@container hero \(min-width: 72rem\) \{\n([\s\S]*?)\n\}/.exec(css)[1];
+    assert.doesNotMatch(beside.replace(/\/\*[\s\S]*?\*\//g, '').split('\n').filter((rule) => /grid-(?:template-)?column/.test(rule)).join('\n'), /:has\(/, 'no column of it leans on :has()');
+    assert.match(css, /\n@supports not selector\(:has\(\*\)\) \{\n {2}\.watch-pair > \.mynotes \{ contain: none;/, 'and the box on a reel\'s page, under the player there, is as tall as what it holds');
+    assert.doesNotMatch(css.replaceAll('-webkit-mask: var(--cut); mask: var(--cut);', ''), /[;{ ]mask: /, 'a mask by both its names: a Chrome before 120 drew a solid square');
+    for (const [rule] of css.matchAll(/[^{}]*height: 100dvh;/g)) assert.match(rule, /height: 100vh; height: 100dvh;$/, 'a panel is as tall as the screen in a Chrome before 108 too');
     assert.match(css, /\n {2}\.hero-in > \.hero-peek \{ display: block; grid-column: 2; grid-row: 2; align-self: start;/, 'at the box\'s top');
     assert.match(css, /\n {2}\.hero-in:has\(> \.make-newest\) > \.hero-peek \{ grid-row: 3; \}/, 'beside the box when the way to someone\'s newest reel is over it');
     // its Play a button's height, bigger than a poster's in a grid: a fresh marker found it small (16 Dec 2026)
@@ -3098,7 +3106,7 @@ describe('before the page is drawn', () => {
       ...(voice ? { speechSynthesis: {}, SpeechSynthesisUtterance: class {} } : {}),
       navigator: { ...(share ? { share() {} } : {}), ...hearing.navigator },
       matchMedia: (query) => (query === '(prefers-color-scheme: dark)' && dark ? dark : { matches: coarse && query === '(pointer: coarse)' }),
-      Event: class { constructor(type) { this.type = type; } }, dispatchEvent: (event) => page.heard[event.type]?.(),
+      Event: class { constructor(type) { this.type = type; } }, dispatchEvent: (event) => page.heard[event.type]?.(), setTimeout() {},
       ...Object.fromEntries(Object.entries(hearing).filter(([name]) => name !== 'navigator')),
       ...(at ? { location: new URL(at, 'https://reels.example'), URLSearchParams } : {}),
       ...(asked ? { sessionStorage: { getItem: (key) => (key === 'pixelreel-play' ? asked.note : null) }, setTimeout: (run, ms) => asked.timers.push([run, ms]) } : {}),
@@ -3117,36 +3125,107 @@ describe('before the page is drawn', () => {
     return { bar, page };
   };
 
-  it('loads anew, once, a page kept from another version than its scripts, and never one that is as it should be', () => {
+  /** Runs boot.js on a page of `code`, `gone` or not, whose browser keeps `kept` for the tab, and gives { page, heard, timers, reached }: how often it was loaded anew is page.loads. */
+  const opens = ({ code, gone = false, kept = {}, online = true, forgets = false, reach = async () => {} } = {}) => {
+    const heard = {}, timers = [], page = { loads: 0, html: { dataset: code ? { code } : {}, style: { setProperty() {} } } };
+    Object.assign(page, {
+      location: { reload: () => { page.loads++; }, search: '', hash: '' }, navigator: { onLine: online }, fetch: (path, how) => { page.asked = [path, how.cache]; return reach(); }, setTimeout: (run, ms) => timers.push([run, ms]),
+      localStorage: { getItem: () => null }, MutationObserver: class { observe() {} disconnect() {} }, matchMedia: () => ({ matches: false }), addEventListener: (name, run) => { const before = heard[name]; heard[name] = (event) => { before?.(event); run(event); }; }, TypeError,
+      sessionStorage: { getItem: (key) => kept[key] ?? null, setItem: (key, value) => { if (forgets) throw new Error('nowhere to keep it'); kept[key] = value; }, removeItem() {} },
+      document: { documentElement: page.html, querySelector: () => null, getElementById: () => null, addEventListener() {} }
+    });
+    if (gone) page.pixelreelGone = true;
+    runInNewContext(readFileSync(root('site/js/boot.js'), 'utf8'), page);
+    return { page, heard, timers };
+  };
+  const settled = () => new Promise((done) => { setImmediate(done); });
+  const script = { localName: 'script', src: 'https://reels.example/v/abcdefghijkl/site/js/main.js' };
+
+  it('loads anew, once, a page kept from another version than its scripts, and never one that is as it should be', async () => {
     // on 23 Dec 2026 a page and the script of another release ran together, and its Sign in button did nothing when pressed
-    const opens = ({ code, gone = false, kept = {}, online = true, forgets = false, then = () => {} } = {}) => {
-      const heard = {}, page = { loads: 0, html: { dataset: code ? { code } : {}, style: { setProperty() {} } } };
-      Object.assign(page, {
-        location: { reload: () => { page.loads++; }, search: '', hash: '' }, navigator: { onLine: online },
-        localStorage: { getItem: () => null }, MutationObserver: class { observe() {} disconnect() {} }, matchMedia: () => ({ matches: false }), addEventListener: (name, run) => { const before = heard[name]; heard[name] = (event) => { before?.(event); run(event); }; }, TypeError,
-        sessionStorage: { getItem: (key) => kept[key] ?? null, setItem: (key, value) => { if (forgets) throw new Error('nowhere to keep it'); kept[key] = value; }, removeItem() {} },
-        document: { documentElement: page.html, querySelector: () => null, getElementById: () => null, addEventListener() {} }
-      });
-      if (gone) page.pixelreelGone = true;
-      runInNewContext(readFileSync(root('site/js/boot.js'), 'utf8'), page);
-      then(heard);
-      return page.loads;
-    };
-    assert.equal(opens({ code: 'now' }), 0, 'as it should be');
-    const kept = {};
-    assert.equal(opens({ kept }), 1, 'a page from before pages said their version');
-    assert.equal(opens({ kept }), 0, 'still so, loaded anew: once is enough');
-    const lost = (target) => (heard) => heard.error({ target }), script = { localName: 'script', src: 'https://reels.example/v/abcdefghijkl/site/js/main.js' };
-    assert.equal(opens({ code: 'now', kept, then: lost(script) }), 1, 'one whose script, or one it imports, did not come');
-    assert.equal(opens({ code: 'now', kept, then: lost(script) }), 0, 'still so: something keeps it back, and once is enough for each version');
-    assert.equal(opens({ code: 'now', then: lost({ localName: 'link', rel: 'stylesheet', href: 'https://reels.example/v/abcdefghijkl/site/css/site.css' }) }), 1, 'or its styles');
-    assert.equal(opens({ code: 'now', then: (heard) => heard.unhandledrejection({ reason: new TypeError('Failed to fetch dynamically imported module: x') }) }), 1, 'or what it fetches as it opens');
+    const loads = async ({ then = () => {}, ...how } = {}) => { const { page, heard } = opens(how); then(heard); await settled(); return page.loads; };
+    assert.equal(await loads({ code: 'now' }), 0, 'as it should be');
+    const kept = {}, lost = (target) => (heard) => heard.error({ target });
+    assert.equal(await loads({ kept }), 1, 'a page from before pages said their version');
+    assert.equal(await loads({ kept }), 0, 'still so, loaded anew: once is enough');
+    assert.equal(await loads({ code: 'now', kept, then: lost(script) }), 1, 'one whose script, or one it imports, did not come');
+    assert.equal(await loads({ code: 'now', kept, then: lost(script) }), 0, 'still so: something keeps it back, and once is enough for each version');
+    assert.equal(await loads({ code: 'now', then: lost({ localName: 'link', rel: 'stylesheet', href: 'https://reels.example/v/abcdefghijkl/site/css/site.css' }) }), 1, 'or its styles');
+    assert.equal(await loads({ code: 'now', then: (heard) => heard.unhandledrejection({ reason: new TypeError('Failed to fetch dynamically imported module: x') }) }), 1, 'or what it fetches as it opens');
     for (const target of [{ localName: 'img', src: '/site/art/logo.png' }, { localName: 'script', src: 'https://elsewhere.example/count.js' }, null]) {
-      assert.equal(opens({ code: 'now', then: lost(target) }), 0, 'never for a picture, or a script that is not the site\'s');
+      assert.equal(await loads({ code: 'now', then: lost(target) }), 0, 'never for a picture, or a script that is not the site\'s');
     }
-    assert.equal(opens({ code: 'before', gone: true }), 1, 'a page of a version that is gone');
-    assert.equal(opens({ online: false }), 0, 'never with no internet: there is no newer one to be had');
-    assert.equal(opens({ forgets: true }), 0, 'nor where it could go round for ever');
+    assert.equal(await loads({ code: 'before', gone: true }), 1, 'a page of a version that is gone');
+    assert.equal(await loads({ online: false }), 0, 'never with no internet: there is no newer one to be had');
+    assert.equal(await loads({ forgets: true }), 0, 'nor where it could go round for ever');
+  });
+
+  it('puts itself right once the signal is back, where something was lost as it opened, and says so until then', async () => {
+    // 24 Dec 2026: with no signal for a second as the page opened, as a phone goes from the wifi to the street, it was dead for good
+    let signal = false;
+    const { page, heard, timers } = opens({ code: 'now', online: false, reach: async () => { if (signal === 'hangs') await new Promise(() => {}); if (!signal) throw new TypeError('Failed to fetch'); } });
+    heard.error({ target: script });
+    heard.error({ target: script });   // each of the sixty it lost says so
+    await settled();
+    assert.deepEqual(page.asked, ['/health', 'no-store'], 'Pixel Reel is asked for first: a page loaded anew with no signal is the browser\'s own, and nothing brings it back');
+    assert.deepEqual([page.loads, page.html.dataset.lost], [0, 'yes'], 'and the page says so meanwhile');
+    page.navigator.onLine = true;
+    heard.online();   // the browser says the signal is back a moment before it is
+    await settled();
+    assert.equal(page.loads, 0);
+    const [again, wait] = timers.at(-1);
+    assert.equal(wait, 1500);
+    signal = 'hangs';   // as one asked for in the moment it comes back can
+    again();
+    await settled();
+    const [hung, patience] = timers.at(-1);
+    assert.deepEqual([patience, page.loads], [4000, 0]);
+    hung();
+    await settled();
+    signal = true;
+    timers.at(-1)[0]();
+    await settled();
+    assert.equal(page.loads, 1);
+  });
+
+  it('says on a copy of the page that it is one, and leads to the real page, where nothing on a copy works', async () => {
+    // 24 Dec 2026: on the copy Google makes for "Translate this page" every button was dead, and nothing said so
+    const { page, heard } = opens({ code: 'now' }), said = [];
+    page.URL = URL;
+    page.location.host = 'pixelreel-pro.translate.goog';
+    let line = null;
+    page.document.createElement = (tag) => ({ tag });
+    page.document.querySelector = (which) => (which === 'link[rel="canonical"]' ? { href: 'https://pixelreel.pro/how' } : which === '.reload' ? line : null);
+    heard.error({ target: script });   // before the line has been read
+    line = { replaceChildren: (...parts) => said.push(...parts) };
+    heard.DOMContentLoaded();
+    await settled();
+    assert.deepEqual(JSON.parse(JSON.stringify(said)), ['This is a copy: its buttons do not work. ', { tag: 'a', className: 'whole', href: 'https://pixelreel.pro/how', textContent: 'Open Pixel Reel' }]);
+    assert.deepEqual([page.loads, page.asked, page.html.dataset.lost], [0, undefined, 'yes'], 'never loaded anew: that brings the copy again');
+    let stopped = 0;
+    heard.click({ target: { closest: (which) => (which === '.reload a' ? {} : null) }, preventDefault: () => { stopped++; } });
+    assert.deepEqual([stopped, page.loads], [0, 0], 'its link is followed');
+  });
+
+  it('says so where loading anew did not mend it, where it cannot be remembered, and where the page is long in waking', async () => {
+    const once = opens({ code: 'now', kept: { 'pixelreel-anew': 'now' } }), forgets = opens({ code: 'now', forgets: true });
+    for (const { page, heard } of [once, forgets]) {
+      heard.error({ target: script });
+      await settled();
+      assert.deepEqual([page.loads, page.html.dataset.lost], [0, 'yes']);
+    }
+    let stopped = 0;
+    once.heard.click({ target: { closest: (which) => (which === '.reload a' ? {} : null) }, preventDefault: () => { stopped++; } });
+    assert.deepEqual([stopped, once.page.loads], [1, 1], 'its link keeps the end of the address, where the sign-in link in an email carries its key');
+    for (const [ready, said] of [[undefined, 'yes'], ['true', undefined]]) {
+      const { page, timers: [[look, wait]] } = opens({ code: 'now' });
+      if (ready) page.html.dataset.ready = ready;
+      look();
+      assert.deepEqual([wait, page.html.dataset.lost], [20_000, said]);
+    }
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\nhtml:is\(:not\(\[data-scripts\]\), \[data-lost\]\):not\(\[data-ready\]\) \.reload \{ display: block; \}/, 'seen where boot.js itself did not come, too, and gone as the page wakes');
+    assert.match(css, /\n@media \(scripting: none\) \{ \.reload \{ display: none !important; \} \}/, 'never by somebody whose scripts are off, for whom the page is whole');
   });
 
   it('says when the sound was left switched off, so a reel\'s Sound key and its words before Play are right from the first moment', () => {
@@ -3210,8 +3289,8 @@ describe('before the page is drawn', () => {
     const pressed = (note, at = `/r/${id}`) => { const asked = { note, timers: [] }; return { asked, html: boot({ at, asked }).page.html }; };
     const marked = pressed(JSON.stringify({ id, at: now - 400 }));
     assert.equal(marked.html.dataset.asked, 'play');
-    assert.deepEqual(marked.asked.timers.map(([, ms]) => ms), [3000], 'and unmarked by itself, should the page\'s script never come');
-    marked.asked.timers[0][0]();
+    assert.deepEqual(marked.asked.timers.map(([, ms]) => ms), [20_000, 3000], 'and unmarked by itself, should the page\'s script never come');
+    marked.asked.timers[1][0]();
     assert.equal(marked.html.dataset.asked, undefined);
     assert.equal(pressed(JSON.stringify({ id, at: now - 16000 })).html.dataset.asked, undefined, 'pressed too long ago');
     assert.equal(pressed(JSON.stringify({ id: 'ABCDEFGHIJKLMNOPQRSTUV', at: now })).html.dataset.asked, undefined, 'another reel');
@@ -3294,8 +3373,8 @@ describe('before the page is drawn', () => {
     assert.equal(page.html.dataset.letters, undefined, 'shown once they are here');
     const slow = coming(), late = boot({ saved: JSON.stringify({ font: 'atkinson' }), letters: slow });
     assert.deepEqual(slow.asked, ['400 1em "Atkinson Hyperlegible Next"', '700 1em "Atkinson Hyperlegible Next"']);
-    assert.deepEqual(slow.timers.map(([, ms]) => ms), [1000]);
-    slow.timers[0][0]();
+    assert.deepEqual(slow.timers.map(([, ms]) => ms), [20_000, 1000]);
+    slow.timers[1][0]();
     assert.equal(late.page.html.dataset.letters, undefined, 'shown after a second without them, in what there is');
     for (const saved of [null, JSON.stringify({ font: 'lexend' }), JSON.stringify({ font: 'constructor' })]) {
       const usual = coming(), { page: shown } = boot({ saved, letters: usual });
@@ -4225,7 +4304,7 @@ describe('no choice of how much is drawn', () => {
     assert.doesNotMatch(css, /mynotes-draw|data-draw\]|data-draw=|--box-on|--box-set/);
     assert.doesNotMatch(readFileSync(root('service/server.mjs'), 'utf8'), /draws: |effortOf/);
     // a reel made again from its page asks for nothing but how
-    assert.match(readFileSync(root('site/js/watch.js'), 'utf8'), /asked = JSON\.stringify\(\{ again: id, how: button\.dataset\.remake \}\);\n[^\n]*body: asked \}\), \{ check, asked \}\)/);
+    assert.match(readFileSync(root('site/js/watch.js'), 'utf8'), /asked = JSON\.stringify\(\{ again: id, how: button\.dataset\.remake \}\);\n[^\n]*body: asked \}\), \{ check, asked, wanted: /);
   });
 });
 
@@ -4660,14 +4739,14 @@ describe('the box', () => {
     assert.match(notes, /const ticked = picked\(\);(\s*\/\/[^\n]*)*\s*trying\.hidden = offering \? noneReady : !ticked && \(words \|\| Boolean\(link\) \|\| Boolean\(clipped\)\);\s*for \(const one of tries\) \{\s*one\.disabled = busy;\s*one\.setAttribute\('aria-pressed', String\(one === ticked\)\);/, 'and they go once something of the visitor\'s own is in it, unless they are offered in its place (where none is kept for the visitor, they go then too: offerOnly)');
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     // an arrow up into the box, never a +, which read as "add to basket" (usability test, 12 Dec): drawn, so it has no words for a screen reader
-    assert.match(css, /\.mynotes-try-one::before \{ content: ''; flex: none; align-self: stretch; min-inline-size: 2\.75rem; background: var\(--box-mark\);\s*mask: url\("data:image\/svg\+xml,[^"]+viewBox='0 0 8 9'[^"]+"\) center \/ calc\(var\(--u\) \* 4\) calc\(var\(--u\) \* 4\.5\) no-repeat; \}/);
+    assert.match(css, /\.mynotes-try-one::before \{ content: ''; flex: none; align-self: stretch; min-inline-size: 2\.75rem; background: var\(--box-mark\);\s*--cut: url\("data:image\/svg\+xml,[^"]+viewBox='0 0 8 9'[^"]+"\) center \/ calc\(var\(--u\) \* 4\) calc\(var\(--u\) \* 4\.5\) no-repeat; -webkit-mask: var\(--cut\); mask: var\(--cut\); \}/);
     assert.doesNotMatch(css, /\.mynotes-try-one::before \{ content: '\+'/);
     assert.match(css, /@media \(forced-colors: active\) \{[\s\S]*?\n {2}\.mynotes-try \.mynotes-try-one::before \{ forced-color-adjust: none; background: ButtonText; \}/, 'and in high contrast it is still there');
     assert.match(css, /\n\.mynotes-try \{ container-type: inline-size; \}\n@container \(max-width: 16\.5rem\) \{\n {2}\.mynotes-try-one \{ gap: 0\.6rem; padding: var\(--u\) calc\(var\(--u\) \* 3\); \}\n {2}\.mynotes-try-one::before \{ min-inline-size: calc\(var\(--u\) \* 5\); \}\n\}/);
     // on a phone the room inside the panel's edges does not grow with the letters (round P12 on a phone, Maureen)
     assert.match(css, /\n@media \(max-width: 30rem\) \{ \.mynotes \{ padding-inline: calc\(var\(--u\) \* 3\); \} \}/);
     assert.match(css, /\n\.mynotes-try-one\[aria-pressed='true'\] \{ box-shadow: inset 0 0 0 calc\(var\(--u\) \/ 2\) var\(--box-mark\); \}/);
-    assert.match(css, /\n\.mynotes-try-one\[aria-pressed='true'\]::before \{\s*mask: url\("data:image\/svg\+xml,[^"]+"\) center \/ calc\(var\(--u\) \* 5\) calc\(var\(--u\) \* 3\.5\) no-repeat; \}/);
+    assert.match(css, /\n\.mynotes-try-one\[aria-pressed='true'\]::before \{\s*--cut: url\("data:image\/svg\+xml,[^"]+"\) center \/ calc\(var\(--u\) \* 5\) calc\(var\(--u\) \* 3\.5\) no-repeat; -webkit-mask: var\(--cut\); mask: var\(--cut\); \}/);
     // as wide as the panel, never as wide as a long word (1.5 pixels too wide, it scrolled sideways)
     assert.match(css, /\n\.mynotes-try \{[^}]*display: grid; grid-template-columns: minmax\(0, 1fr\);/);
     assert.match(css, /\n\.mynotes-try-list \{ display: grid; grid-template-columns: minmax\(0, 1fr\);/);
@@ -4965,7 +5044,7 @@ describe('press words to hear them', () => {
 
   it('reads a page in the parts a press would read, with each question and its answer together', () => {
     const aloud = readFileSync(root('site/js/aloud.js'), 'utf8');
-    assert.match(aloud, /if \(block\.closest\(NOT_READ\) \|\| block\.closest\('\[hidden\]'\) \|\| block\.offsetParent === null\) continue;/, 'nothing that is not for reading, or not on show');
+    assert.match(aloud, /if \(block\.closest\(NOT_READ\) \|\| block\.closest\('\[hidden\]:not\(\[data-styled\]\)'\) \|\| block\.offsetParent === null\) continue;/, 'nothing that is not for reading, or not on show');
     assert.match(aloud, /if \(!question && \(block\.closest\('details'\) \|\| block\.querySelector\(READABLE\)\)\) continue;/, 'an answer goes with its question, and a card is read part by part');
     assert.match(aloud, /button\.textContent = wholePage \? 'Stop reading' : 'Read this page to me';/);
     assert.match(aloud, /if \(wholePage\) block\.scrollIntoView\(/, 'and what it is reading is kept in sight');
@@ -5232,6 +5311,7 @@ describe('a link to the page someone is on, and a list of big rows', () => {
     assert.equal(leadsHere('/how#questions', '/how'), false);
     assert.equal(leadsHere('/claude', '/yours'), false);
     assert.equal(leadsHere('/', '/yours'), false);
+    assert.equal(leadsHere('', '/'), false, 'Load it again, a way to do something and not a place');
     const marked = (page) => [...page.matchAll(/<a [^>]*aria-current="page"[^>]*>/g)].map(([tag]) => /href="([^"]*)"/.exec(tag)[1]);
     // the bar never said which page was open (round 40, Priya's marker): now its link to it says so from the first paint
     assert.match(html.yours, /<nav class="top-nav" aria-label="Main">[\s\S]*?<a class="top-yours" href="\/yours" aria-current="page">Your reels<\/a>/);

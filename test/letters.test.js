@@ -1,20 +1,21 @@
 // The emails an account is sent (service/letters.mjs): what each says, who is sent which and when, and the way to stop them.
 // Every price and name is made up.
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, beforeEach, describe, it } from 'node:test';
 import { Accounts, emailOf, MailBudget, signInSender } from '../service/accounts.mjs';
 import { MemoryDb } from '../service/db.mjs';
 import { Door, doorSettings } from '../service/door.mjs';
-import { createLetters, Post, stopsOf, stopsWho } from '../service/letters.mjs';
+import { createLetters, EMAIL_PICTURES, Post, stopsOf, stopsWho } from '../service/letters.mjs';
 import { RateLimit } from '../service/limits.mjs';
 import { Reels } from '../service/reels.mjs';
 import { TURNSTILE_TEST } from '../service/robot.mjs';
 import { createService } from '../service/server.mjs';
 import { pagesAt, sitemapXml, sitePage } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
+import { EMAIL_ART, EMAIL_SCENES } from '../scripts/email-art.mjs';
 import { startStop, STOP_SAYS } from '../site/js/stop.js';
 import { onPage, settle } from './small-page.js';
 
@@ -42,18 +43,31 @@ describe('what each email says', () => {
       assert.equal(html.match(/border-bottom-width:8px/g).length, 1, `${name} has one button`);
       const [to] = /<a href="([^"]+)" style="display:inline-block/.exec(html).slice(1);
       assert.ok(text.includes(to.replace(/&amp;/g, '&')), `${name}: its button's address is in the plain words too`);
-      assert.deepEqual([...html.matchAll(/<img src="([^"]+)"/g)].map(([, src]) => src), [`${BASE}/site/art/icon-128.png`], 'one picture, the same in everybody\'s');
+      assert.deepEqual([...html.matchAll(/<img src="([^"]+)"/g)].map(([, src]) => src), [`${BASE}/site/art/icon-128.png`, `${BASE}/site/art/email-${name.toLowerCase()}.png`], 'the same pictures in everybody\'s');
       assert.doesNotMatch(html, /<script|<style|<link/);
     }
     assert.match(all.signIn.html, /signin=abc&amp;by=facebook/);
+    assert.deepEqual(Object.values(all).map(({ tag }) => tag), ['signin', 'welcome', 'used', 'money', 'money', 'money', 'money']);
+    assert.ok(all.welcome.text.includes(`\n${BASE}/?mail=welcome#make\n`), 'its button says which email it was in, and nothing of whose');
+  });
+
+  it('has a picture of its own at its top, drawn and there to fetch, with words for whoever does not see it', () => {
+    assert.deepEqual(Object.keys(EMAIL_PICTURES).sort(), Object.keys(EMAIL_SCENES).sort());
+    for (const [name, words] of Object.entries(EMAIL_PICTURES)) {
+      const png = readFileSync(new URL(`../site/art/email-${name}.png`, import.meta.url));
+      assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [EMAIL_ART.w * EMAIL_ART.scale, EMAIL_ART.h * EMAIL_ART.scale], name);
+      assert.ok(png.length < 10_000 && /^[A-Z][^"<]+\.$/.test(words), name);
+    }
+    assert.match(all.paid.html, /email-paid\.png" width="512" alt="A gold ticket on a red carpet\."/);
+    assert.doesNotMatch(letters.owner({ title: 'Two new accounts', lines: ['Look.'] }).html, /email-/, 'none on what the owner asked to be told');
   });
 
   it('says what the account has, as the service is set', () => {
     assert.match(all.welcome.text, /^You're in\. 2 reels to make\.\n\nAsk a question.*\n\nYou get 2 more every month, free\.\n/);
-    assert.match(all.used.text, /^All 2 made\.\n\n2 more come on 1\u00a0February, free\.\n\nWant more now\? 10 a month is\u00a0£1\.\n\nSee the plans:\nhttps:\/\/reels\.example\/plans\n/);
+    assert.match(all.used.text, /^All 2 made\.\n\n2 more come on 1\u00a0February, free\.\n\nWant more now\? 10 a month is\u00a0£1\.\n\nSee the plans:\nhttps:\/\/reels\.example\/plans\?mail=used\n/);
     const open = createLetters({ baseUrl: BASE });
     assert.doesNotMatch(open.welcome({ stops }).text, /\d+ reels|every month/, 'no number where there is no limit');
-    assert.match(open.used({ most: 2, back: JAN, stops }).text, /See your reels:\nhttps:\/\/reels\.example\/yours\n/, 'and no word of plans with none to buy');
+    assert.match(open.used({ most: 2, back: JAN, stops }).text, /See your reels:\nhttps:\/\/reels\.example\/yours\?mail=used\n/, 'and no word of plans with none to buy');
     assert.match(open.used({ most: 10, back: JAN, paying: true, stops }).text, /10 more come on 20\u00a0January\.\n/, 'nor "free" to one who pays');
   });
 
@@ -83,7 +97,8 @@ describe('what each email says', () => {
     const asked = [];
     const send = signInSender({ key: 're_key', from: 'Pixel Reel <in@reels.example>', fetch: async (url, init) => { asked.push([url, init.headers.authorization, JSON.parse(init.body)]); return Response.json({ id: 'one' }); } });
     assert.deepEqual(await send({ to: 'jo@example.org', ...all.welcome }), { id: 'one' });
-    assert.deepEqual(asked, [['https://api.resend.com/emails', 'Bearer re_key', { from: 'Pixel Reel <in@reels.example>', to: ['jo@example.org'], ...all.welcome }]]);
+    const { tag, ...welcome } = all.welcome;
+    assert.deepEqual(asked, [['https://api.resend.com/emails', 'Bearer re_key', { from: 'Pixel Reel <in@reels.example>', to: ['jo@example.org'], ...welcome, tags: [{ name: 'kind', value: tag }] }]]);
     const refused = signInSender({ key: 're_key', from: 'a@reels.example', fetch: async () => Response.json({ message: 'no such domain' }, { status: 403 }) });
     await assert.rejects(refused({ to: 'jo@example.org', ...all.signIn }), (err) => err.unsent && /403 .*no such domain/.test(err.message) && !err.message.includes('123456'));
   });

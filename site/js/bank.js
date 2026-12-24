@@ -1,11 +1,15 @@
-// The picture bank's page (/bank, site/pages/bank.html): every picture a reel can use, group by
-// group, found by any word that finds it. The service sends it in three goes (service/shelf.mjs):
+// The picture bank's page (/bank, site/pages/bank.html): every picture a reel can use, a shelf for each group, slid along
+// sideways or opened out, and found by any word that finds it. The service sends it in three goes (service/shelf.mjs):
 // every group and picture's name at once, the words that find each picture besides its name once
-// the search box is used, and a group's pictures only as the page comes near that group, each
-// drawn on a canvas of its own size, so the page is quick however big the bank grows. A press on
-// a picture shows it large, with what it is and its other words, which come with its group's
-// pictures. Nothing here runs until startBank() is called on that page.
+// the search box is used, and a group's pictures only as the page comes near that shelf, each
+// drawn on a canvas of its own size, so the page is quick however big the bank grows: a shelf has only the pictures
+// somebody has slid it to. A press on a picture shows it large, with what it is and its other words, which come with its
+// group's pictures. Over the shelves is the cartoon machine (daft.js), and a picture it can use can be put in it.
+// The page asks for this script itself (its module: line), so no other page carries it.
 import { PALETTE } from '../../src/palette.js';
+import { calm } from './calm.js';
+import { startDaft } from './daft.js';
+import { LISTS } from './daft-list.js';
 
 /** A picture's name as words, with a capital: honey-jar is "Honey jar". */
 export const nameWords = (name) => { const said = String(name).replace(/-/g, ' '); return said ? said[0].toUpperCase() + said.slice(1) : said; };
@@ -29,6 +33,20 @@ export const hayOf = ([name, says, words]) => ` ${plain([name.replace(/-/g, ' ')
 
 /** Whether a picture's words (hayOf) hold one of the search's forms at the start of a word. */
 export const found = (hay, forms) => !forms.length || forms.some((form) => hay.includes(` ${form}`));
+
+/**
+ * How well a picture fits a search, the best lowest, or null where it does not: called just that; called that and more, by
+ * its last word (a hot dog is a dog of a kind less than a guide dog is) or its first; with that somewhere in its name; found
+ * by one of its other words; and last, only by the start of one. Before this the pictures came in the order of their groups,
+ * and "cat" gave a black cat after 27 others (24 Dec 2026).
+ */
+export function fits(name, hay, forms) {
+  if (!found(hay, forms)) return null;
+  const said = plain(name.replace(/-/g, ' ')), named = ` ${said} `;
+  const ways = [(form) => said === form, (form) => named.endsWith(` ${form} `), (form) => said.startsWith(`${form} `), (form) => named.includes(` ${form} `), (form) => said.startsWith(form), (form) => named.includes(` ${form}`), (form) => hay.includes(` ${form} `)];
+  const way = ways.findIndex((is) => forms.some(is));
+  return way < 0 ? ways.length : way;
+}
 
 /** Whether a word is too long for a tile in its usual letters: it gets smaller ones, as no word is ever cut in two, and three tiles still go across a phone (chromosome). */
 const long = (said) => said.split(' ').some((word) => word.length > 9);
@@ -77,14 +95,19 @@ const el = (tag, className, text) => {
   return node;
 };
 
-/** The page, once its index is here: every group's section with a tile for each picture, drawn as it comes near. */
+/** How many pictures a shelf, or what a search found, is given at a time. */
+const LOT = 24;
+
+/** The page, once its index is here: a shelf for every group, its pictures put on it as it is come to and slid along. */
 export function startBank() {
   const album = document.getElementById('bank-album');
   if (!album) return;
   const $ = (id) => document.getElementById(id);
-  const things = new Map();   // name: { group, title, place, hay, tile, item }
+  const things = new Map();   // name: { group, title, place, hay }
   const loads = new Map();    // group: its pictures, as a promise
+  const rows = new Map();     // a row of pictures (<ul>): { names, given }, what is to go on it and how many are there
   const number = (n) => n.toLocaleString('en-GB');
+  const machine = startDaft();
   let finding = null, sought = false;   // the words that find each picture, as a promise, and whether they have come (or could not)
 
   /** A group's pictures, asked for once. */
@@ -98,38 +121,67 @@ export function startBank() {
     return loads.get(group);
   };
 
-  /** Draws every picture of a group's section, once its pictures are here. */
-  const drawGroup = async (section) => {
-    if (section.dataset.drawn) return;
-    section.dataset.drawn = 'coming';
-    try {
-      const pictures = await picturesOf(section.dataset.group);
-      for (const tile of section.querySelectorAll('.bank-tile')) {
-        const picture = pictures[tile.dataset.name];
-        if (picture) tile.querySelector('.bank-pic').replaceChildren(canvasOf(picture, 'bank-px'));
-      }
-      section.dataset.drawn = 'yes';
-    } catch {
-      delete section.dataset.drawn;   // tried again when it next comes near
-    }
+  /** A picture's own card, its name at once and its drawing as soon as its group's are here. */
+  const tileOf = (name) => {
+    const { group } = things.get(name), said = nameWords(name);
+    const item = el('li'), tile = el('button', 'bank-tile'), pic = el('span', 'bank-pic');
+    tile.type = 'button';
+    tile.tabIndex = -1;
+    tile.dataset.name = name;
+    tile.append(pic, el('span', `bank-name${long(said) ? ' is-long' : ''}`, said));
+    item.append(tile);
+    if (things.get(name).place) item.className = 'is-place';
+    const draw = () => picturesOf(group).then((pictures) => { if (pictures[name]) pic.replaceChildren(canvasOf(pictures[name], 'bank-px')); });
+    draw().catch(() => setTimeout(() => draw().catch(() => { /* its name is there */ }), 4000));
+    return item;
   };
 
-  // a group's pictures are asked for when it is a screen or so away, so they are there as it comes into sight
-  const near = 'IntersectionObserver' in window ? new IntersectionObserver((entries) => {
-    for (const entry of entries) if (entry.isIntersecting) drawGroup(entry.target);
-  }, { rootMargin: '100% 0px' }) : null;
+  /** Puts the next lot on a row, and leaves one of its cards for the Tab key to land on: the arrow keys go along the rest. */
+  const more = (row) => {
+    const { names, given } = rows.get(row);
+    if (given >= names.length) return;
+    row.append(...names.slice(given, given + LOT).map(tileOf));
+    rows.get(row).given = Math.min(names.length, given + LOT);
+    if (!given && row.firstChild) row.firstChild.firstChild.tabIndex = 0;
+  };
+  /** Whether the end of what a row has is near: along it on a shelf, down the page where it is opened out. */
+  const wants = (row) => {
+    const { names, given } = rows.get(row);
+    if (given >= names.length) return false;
+    const box = row.getBoundingClientRect();
+    return row.classList.contains('is-open') ? box.bottom < innerHeight * 2 && box.bottom > 0 : row.scrollLeft + row.clientWidth * 2 > row.scrollWidth;
+  };
+  const fillUp = (row) => { if (wants(row)) { more(row); requestAnimationFrame(() => fillUp(row)); } ends(row); };
+  /** Which way there is more of a shelf to see, for the two keys at its ends. */
+  const ends = (row) => {
+    const shelf = row.parentElement;
+    shelf.classList.toggle('has-before', row.scrollLeft > 8);
+    shelf.classList.toggle('has-after', row.scrollLeft + row.clientWidth < row.scrollWidth - 8);
+  };
 
-  const look = $('bank-look');
+  // a shelf's pictures are asked for when it is a screen or so away, so they are there as it comes into sight
+  const near = new IntersectionObserver((entries) => {
+    for (const { isIntersecting, target } of entries) if (isIntersecting) { near.unobserve(target); more(target); fillUp(target); }
+  }, { rootMargin: '100% 0px' });
+  let filling = 0;
+  addEventListener('scroll', () => { cancelAnimationFrame(filling); filling = requestAnimationFrame(() => { for (const row of document.querySelectorAll('.bank-row.is-open')) if (rows.get(row)?.given) fillUp(row); }); }, { passive: true });
+
+  const look = $('bank-look'), into = $('bank-look-into');
   /** What a picture is and its other words, under it when it is large. */
   const sayOf = ({ says = '', words = [] } = {}) => {
     $('bank-look-says').textContent = says ? `${says[0].toUpperCase()}${says.slice(1)}.` : '';
     $('bank-look-words').textContent = words.length ? `Also found by: ${words.join(', ')}.` : '';
     $('bank-look-words').hidden = !words.length;
   };
+  /** The part of the machine's cartoon a picture can be: who, what or where. */
+  const partFor = (name) => Object.keys(LISTS).find((part) => part !== 'does' && LISTS[part].some((one) => one.name === name));
+  let opener = null;
   const openLook = async (name) => {
     const thing = things.get(name);
     if (!thing) return;
+    look.dataset.name = name;
     $('bank-look-name').textContent = nameWords(name);
+    into.hidden = !machine || !partFor(name);
     sayOf();
     const pic = $('bank-look-pic');
     pic.classList.toggle('is-place', thing.place);
@@ -145,57 +197,75 @@ export function startBank() {
   look?.addEventListener('click', (event) => {
     if (event.target === look || event.target.closest('[data-close]')) look.close();
   });
-  look?.addEventListener('close', () => things.get(look.dataset.name)?.tile.focus({ preventScroll: true }));
+  look?.addEventListener('close', () => { opener?.focus({ preventScroll: true }); opener = null; });
+  into?.addEventListener('click', () => {
+    const name = look.dataset.name;
+    opener = null;
+    look.close();
+    $('daft').scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' });
+    machine.put(partFor(name), name);
+    $('daft').querySelector(`[data-part="${partFor(name)}"]`).focus({ preventScroll: true });
+  });
 
-  const build = (index) => {
-    const nav = $('bank-groups'), sections = [];
-    for (const { group, title, place = false, names } of index.groups) {
-      const section = el('section', `bank-group${place ? ' is-places' : ''}`);
-      section.id = `group-${group}`;
-      section.dataset.group = group;
-      const head = el('h2', 'bank-group-head');
-      head.append(el('span', '', title), el('span', 'bank-group-n', number(names.length)));
-      const tiles = el('ul', 'bank-tiles');
-      for (const name of names) {
-        const said = nameWords(name);
-        const item = el('li'), tile = el('button', 'bank-tile');
-        tile.type = 'button';
-        tile.dataset.name = name;
-        tile.append(el('span', 'bank-pic'), el('span', `bank-name${long(said) ? ' is-long' : ''}`, said));
-        item.append(tile);
-        tiles.append(item);
-        things.set(name, { group, title, place, hay: hayOf([name, '', []]), tile, item });   // found by its name until its other words come (wordsOf)
-      }
-      section.append(head, tiles);
-      sections.push(section);
-      const jump = el('a', 'bank-jump', title);
-      jump.href = `#group-${group}`;
-      nav.append(jump);
-    }
-    album.replaceChildren(...sections);
-    for (const section of sections) near ? near.observe(section) : drawGroup(section);
+  /** Along a row by the arrow keys, Home and End, as one stop for Tab. */
+  const along = (event) => {
+    const row = event.currentTarget, tiles = [...row.querySelectorAll('.bank-tile')], i = tiles.indexOf(document.activeElement);
+    const step = { ArrowRight: i + 1, ArrowLeft: i - 1, ArrowDown: row.classList.contains('is-open') ? i + 1 : null, ArrowUp: row.classList.contains('is-open') ? i - 1 : null, Home: 0, End: tiles.length - 1 }[event.key];
+    if (i < 0 || step === undefined || step === null || !tiles[step]) return;
+    event.preventDefault();
+    tiles[i].tabIndex = -1;
+    tiles[step].tabIndex = 0;
+    tiles[step].focus();
+  };
+  const wake = (row, names) => {
+    rows.set(row, { names, given: 0 });
+    row.addEventListener('scroll', () => fillUp(row), { passive: true });
+    row.addEventListener('keydown', along);
+    row.addEventListener('focusin', () => fillUp(row));
+    row.addEventListener('click', (event) => {
+      const tile = event.target.closest('.bank-tile');
+      if (!tile) return;
+      opener = tile;
+      openLook(tile.dataset.name);
+    });
   };
 
-  /**
-   * Keeps every tile as wide as the longest word of any name needs, in the letters and the spacing chosen in Easier
-   * reading (--name-room, site.css): each word long enough to matter, set as a name is, measured once, then taken away.
-   */
-  const fitNames = async () => {
-    await document.fonts?.ready;
-    const ruler = el('div', 'bank-ruler'), seen = new Set();
-    ruler.setAttribute('aria-hidden', 'true');
-    for (const name of things.keys()) {
-      const said = nameWords(name), size = long(said) ? 'bank-name is-long' : 'bank-name';
-      for (const word of said.split(' ')) {
-        if (word.length < 8 || seen.has(`${size} ${word}`)) continue;
-        seen.add(`${size} ${word}`);
-        ruler.append(el('span', size, word));
-      }
+  const build = (index) => {
+    const sections = [];
+    for (const { group, title, place = false, names } of index.groups) {
+      for (const name of names) things.set(name, { group, title, place, hay: hayOf([name, '', []]) });   // found by its name until its other words come (wordsOf)
+      const section = el('section', `bank-group${place ? ' is-places' : ''}`);
+      section.id = `group-${group}`;
+      const head = el('div', 'bank-group-head'), row = el('ul', 'bank-row'), shelf = el('div', 'bank-shelf');
+      const all = el('button', 'bank-all', `See all ${number(names.length)}`);
+      all.type = 'button';
+      all.setAttribute('aria-expanded', 'false');
+      all.setAttribute('aria-label', `See all ${number(names.length)} in ${title}`);
+      head.append(el('h2', '', title), all);
+      row.setAttribute('aria-label', title);
+      wake(row, names);
+      const slide = (way) => {
+        const key = el('button', `bank-slide is-${way}`);
+        key.type = 'button';
+        key.tabIndex = -1;   // the arrow keys do this from the row itself
+        key.setAttribute('aria-hidden', 'true');
+        key.addEventListener('click', () => row.scrollBy({ left: (way === 'after' ? 0.8 : -0.8) * row.clientWidth, behavior: calm() ? 'auto' : 'smooth' }));
+        return key;
+      };
+      all.addEventListener('click', () => {
+        const open = row.classList.toggle('is-open');
+        all.setAttribute('aria-expanded', String(open));
+        all.textContent = open ? 'Close this shelf' : `See all ${number(names.length)}`;
+        all.setAttribute('aria-label', open ? `Close the ${title} shelf` : `See all ${number(names.length)} in ${title}`);
+        if (!open) { row.scrollLeft = 0; if (section.getBoundingClientRect().top < 0) section.scrollIntoView({ block: 'start', behavior: 'instant' }); }
+        fillUp(row);
+      });
+      shelf.append(row, slide('before'), slide('after'));
+      section.append(head, shelf);
+      sections.push(section);
     }
-    album.append(ruler);
-    const widest = Math.max(0, ...[...ruler.children].map((word) => word.getBoundingClientRect().width));
-    ruler.remove();
-    album.style.setProperty('--name-room', `${Math.ceil(widest)}px`);
+    album.replaceChildren(...sections);
+    for (const row of album.querySelectorAll('.bank-row')) near.observe(row);
   };
 
   /**
@@ -218,35 +288,25 @@ export function startBank() {
     return finding;
   };
 
-  /** Shows only the pictures the search finds, and says how many, or that there are none, once it has every word to look in. */
+  /** Shows the pictures the search finds, the best first, in the place of the cartoon and the shelves, and says how many, or that there are none, once it has every word to look in. */
+  const results = $('bank-results');
   const filter = () => {
     const query = $('bank-q').value.trim(), forms = searchForms(query);
-    let total = 0;
-    for (const section of album.querySelectorAll('.bank-group')) {
-      let inGroup = 0;
-      for (const item of section.querySelectorAll('.bank-tiles > li')) {
-        const shown = found(things.get(item.firstChild.dataset.name).hay, forms);
-        item.hidden = !shown;
-        if (shown) inGroup++;
-      }
-      section.hidden = !inGroup;
-      section.querySelector('.bank-group-n').textContent = number(inGroup);   // how many of the group are showing: all of it, or those found
-      total += inGroup;
-    }
-    const looking = forms.length > 0 && !total && !sought;   // none by its name, and the other words are still coming
-    $('bank-groups').hidden = forms.length > 0;
-    $('bank-found').textContent = forms.length && total ? (total === 1 ? '1 picture found' : `${number(total)} pictures found`) : looking ? 'Looking' : '';
-    album.hidden = !total;
-    $('bank-none').hidden = total > 0 || looking;
-    if (forms.length && !total) $('bank-none-says').textContent = `Nobody has drawn "${query}" yet.`;
+    const hits = forms.length ? [...things].map(([name, { hay }]) => ({ name, fit: fits(name, hay, forms) })).filter(({ fit }) => fit !== null)
+      .sort((a, b) => a.fit - b.fit || a.name.length - b.name.length || (a.name < b.name ? -1 : 1)).map(({ name }) => name) : [];
+    const looking = forms.length > 0 && !hits.length && !sought;   // none by its name, and the other words are still coming
+    $('bank-browse').hidden = forms.length > 0;
+    results.hidden = !hits.length;
+    $('bank-found').textContent = hits.length ? (hits.length === 1 ? '1 picture' : `${number(hits.length)} pictures`) : looking ? 'Looking' : '';
+    $('bank-none').hidden = !forms.length || hits.length > 0 || looking;
+    if (forms.length && !hits.length) $('bank-none-says').textContent = `Nobody has drawn "${query}" yet.`;
+    results.replaceChildren();
+    if (!hits.length) return;
+    rows.set(results, { names: hits, given: 0 });
+    more(results);
+    fillUp(results);
   };
 
-  album.addEventListener('click', (event) => {
-    const tile = event.target.closest('.bank-tile');
-    if (!tile) return;
-    look.dataset.name = tile.dataset.name;
-    openLook(tile.dataset.name);
-  });
   $('bank-find').addEventListener('submit', (event) => { event.preventDefault(); $('bank-q').blur(); });
   const box = $('bank-q');
   let typing = 0, built = false;   // built: the names are here, and the search can begin
@@ -257,6 +317,8 @@ export function startBank() {
     clearTimeout(typing);
     typing = setTimeout(filter, 120);
   });
+  $('bank-none-all').addEventListener('click', () => { box.value = ''; filter(); box.focus(); });
+  wake(results, []);
 
   fetch('/bank/names.json').then((answer) => {
     if (!answer.ok) throw new Error(`${answer.status}`);
@@ -264,14 +326,12 @@ export function startBank() {
   }).then((index) => {
     build(index);
     built = true;
-    fitNames();
-    // and again whenever the letters, their size or their spacing change (Easier reading sets them on the page, comfort.js)
-    let fitting = 0;
-    new MutationObserver(() => { cancelAnimationFrame(fitting); fitting = requestAnimationFrame(fitNames); })
-      .observe(document.documentElement, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space'] });
+    if (location.hash.startsWith('#group-')) document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: 'start', behavior: 'instant' });
     if (box.value || document.activeElement === box) wordsOf();
     if (box.value) filter();   // words the browser kept in the box from before, or typed while the names came
   }).catch(() => {
     $('bank-loading').textContent = 'The pictures could not be fetched. Try again in a while.';
   });
 }
+
+if (globalThis.document?.getElementById('bank-album')) startBank();
