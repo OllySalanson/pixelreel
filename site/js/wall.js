@@ -189,13 +189,14 @@ const LOOKS_MS = 2600, SAYS_MS = 260;
 
 /**
  * Wakes the wall (`wall`, plansHtml in service/member.mjs) and has the prices in `list` work it: the one pointed at, come to with the keyboard, or
- * pressed, is lit, and its films play. Held still, it changes at once, and each film is its last picture.
+ * pressed, is lit, and its films play. Held still, it changes at once, and each film is its last picture. Gives back what to call once the prices
+ * there have changed.
  */
 export function startWall(wall, list) {
   const [canvas, small] = wall.querySelectorAll('canvas'), g = canvas.getContext('2d'), scratch = document.createElement('canvas'), named = document.createElement('canvas');
   scratch.width = FILM.wide * 5; scratch.height = FILM.high * 5;
-  const films = JSON.parse(wall.dataset.films).map(([words, src, frames]) => ({ words, src, frames, strip: null })), sizes = () => [...list.querySelectorAll('[data-reels]')].filter((one) => !one.hidden && one.offsetParent);
-  let lit = null, from = [], to = [], began = 0, stood = 0, drew = 0, seen = [], size = [0, 0, 1], frame = 0, shown = true, tour = null, pointed = null, look = null, forget = 0;
+  const films = JSON.parse(wall.dataset.films).map(([words, src, frames]) => ({ words, src, frames, strip: null })), sizes = () => [...list.children].filter((one) => one.checkVisibility()), reelsOf = (one) => Math.min(films.length, Number(one?.querySelector('b').textContent) || 3);
+  let lit = null, count = 0, from = [], to = [], began = 0, stood = 0, drew = 0, seen = [], size = [0, 0, 1], frame = 0, shown = true, tour = null, pointed = null, look = null, forget = 0;
 
   const load = (most) => {
     const some = films.slice(0, most).filter((film) => !film.asked);
@@ -207,7 +208,7 @@ export function startWall(wall, list) {
     if (!w || (size[0] === w && size[1] === h && size[2] === sharp)) return;
     size = [w, h, sharp]; canvas.width = Math.round(w * sharp); canvas.height = Math.round(h * sharp);
     named.width = 0;
-    if (lit) { to = from = placesOf(Math.min(films.length, Number(lit.dataset.reels)), w, h); began = 0; }
+    to = from = placesOf(reelsOf(lit), w, h); began = 0;
     seen = [];
   };
   const paint = (now) => {
@@ -227,12 +228,13 @@ export function startWall(wall, list) {
   };
   const wake = () => { frame ||= requestAnimationFrame(paint); };
 
-  const show = (one) => {
-    if (one === lit || !one) return;
+  /** Lights a price and has its films play; with none on the page, as where a card did not pay, three play and nothing is lit. */
+  const show = (one = null) => {
+    if (one === lit && count === reelsOf(one)) return;
     const t = began ? (performance.now() - began) / PULLS_MS : 1, here = t < 1 ? placesAt(from, to, t) : to;
     lit?.removeAttribute('data-lit');
-    lit = one; one.setAttribute('data-lit', '');
-    const count = Math.min(films.length, Number(one.dataset.reels));
+    lit = one; one?.setAttribute('data-lit', '');
+    count = reelsOf(one);
     fit();
     if (!size[0]) return;
     from = here.length ? here.slice(0, Math.max(here.length, count)) : placesOf(count, size[0], size[1]);
@@ -257,7 +259,7 @@ export function startWall(wall, list) {
   }, { passive: true });
 
   const over = () => { clearTimeout(tour); tour = null; };
-  const pick = (e) => { const one = e.target.closest?.('[data-reels]'); if (one && list.contains(one)) { over(); show(one); } };
+  const pick = (e) => { const one = e.target.closest?.('li'); if (one && list.contains(one)) { over(); show(one); } };
   list.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') pick(e); });
   list.addEventListener('focusin', pick);
   list.addEventListener('click', pick);
@@ -267,5 +269,8 @@ export function startWall(wall, list) {
   document.addEventListener('visibilitychange', () => wake());
   onComfortChange(() => { seen = []; wake(); face(); });
   document.fonts?.load(`20px ${FONT}`).then(() => { named.width = 0; if (own() && size[0]) paintName(named, ...size); seen = []; wake(); }, () => {});
-  if (calm()) show(sizes()[1] ?? sizes()[0]); else go(0);
+  const rest = () => { const all = sizes(); show(all[Math.min(1, all.length - 1)]); };
+  if (calm()) rest(); else go(0);
+  // the prices changed under it, as who is looking became known: what is lit is one of those there, and plays as many as it says now
+  return () => { if (sizes().includes(lit)) show(lit); else { over(); rest(); } };
 }

@@ -150,13 +150,13 @@ const filmsHtml = (reels) => (reels > PLAN_WALL.there ? '' : `<div class="plan-f
 export function plansHtml({ free, till }, { escape }) {
   const size = ({ reels, price, more = '', key }) => `<b>${reels}</b><p>reels <strong>${price}</strong></p>${more && `<small>${more}</small>`}${key}`;
   const offer = ({ id, reels, price, prices, own }) => `
-        <li class="size" data-plan="${escape(id)}" data-reels="${reels}"${own ? ' data-own' : ''}${prices ? ` data-prices="${escape(JSON.stringify(prices))}"` : ''}>${size({ reels, price: `<span data-price>${escape(price)}</span> a month`, more: own ? 'Your name and logo at the end. Made first when it is busy.' : 'Stop any time.', key: `<button class="btn" type="button" data-choose>Get ${reels}</button>` })}</li>`;
+        <li class="size" data-plan="${escape(id)}"${own ? ' data-own' : ''}${prices ? ` data-prices="${escape(JSON.stringify(prices))}"` : ''}>${size({ reels, price: `<span data-price>${escape(price)}</span> a month`, more: own ? 'Your name and logo at the end. Made first when it is busy.' : 'Stop any time.', key: `<button class="btn" type="button" data-choose>Get ${reels}</button>` })}</li>`;
   return `<div id="plans-pick">
       <div class="wall" id="wall" aria-hidden="true" data-films="${escape(JSON.stringify(WALL.map((film, i) => [film.words, `/site/art/${stripName(film)}.png`, momentsOf(i)])))}"><canvas></canvas><canvas class="wall-reelie" width="31" height="33"></canvas></div>
       <p class="account-says" id="plans-says" role="status"></p>
       <ul class="sizes" id="plans-list" role="list"${till.plans[0]?.prices ? ` data-zones="${escape(JSON.stringify(Object.fromEntries(Object.keys(till.plans[0].prices).map((country) => [country, ZONES[country]]))))}"` : ''}>
-        <li class="size for-out" data-reels="${free.most}">${size({ reels: free.most, price: 'Free', more: `Every ${free.period}. No card.`, key: '<a class="btn" href="/#make">Start free</a>' })}</li>
-        <li class="size for-in" id="plans-now" hidden data-styled data-reels="${free.most}">${size({ reels: `<span data-plan-most>${free.most}</span>`, price: '<span data-plan-name>Free</span>', more: 'You have this now.', key: '' })}</li>${till.plans.map(offer).join('')}
+        <li class="size for-out">${size({ reels: free.most, price: 'Free', more: `Every ${free.period}. No card.`, key: '<a class="btn" href="/#make">Start free</a>' })}</li>
+        <li class="size for-in" id="plans-now" hidden data-styled>${size({ reels: `<span data-plan-most>${free.most}</span>`, price: '<span data-plan-name>Free</span>', more: 'You have this now.', key: '' })}</li>${till.plans.map(offer).join('')}
       </ul>
       <div class="account-buttons">
         <button class="btn btn-gold" type="button" id="plans-card" hidden>Change card</button>
