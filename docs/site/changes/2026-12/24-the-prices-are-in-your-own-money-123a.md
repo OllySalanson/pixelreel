@@ -6,6 +6,7 @@
   browser is set to, which is not sent anywhere for it. The service still has the last word, and nothing else about paying has changed.
 - **Where plans are not sold, or the country cannot be told, no price is shown until the service has said.** Its room is kept, so nothing jumps. Somebody in Paris was shown pounds,
   and then told that paid plans are not sold there. If the service cannot be reached, the page says so.
+- **Where nothing is sold, the page no longer says how to stop paying,** or that you pay with Stripe.
 
 ## Walked
 
