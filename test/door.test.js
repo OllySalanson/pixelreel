@@ -24,11 +24,10 @@ import { createRobotCheck, isTestSecret, TURNSTILE_TEST } from '../service/robot
 import { createService } from '../service/server.mjs';
 import { TryError } from '../service/try.mjs';
 import { createFacebook, PENDING_COOKIE, tripCookie } from '../service/ways.mjs';
-import { letterHtml } from '../service/letter.mjs';
 import { doorReel, privacyDoor, SITE_PAGES, SITE_POLICY, sitePage, sitePolicy } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { STARTERS } from '../service/front.mjs';
-import { ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, DOOR_LOST_SAYS, keepLast, LAST, leftHere, offerSays, panelSays, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor } from '../site/js/door.js';
+import { ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, DOOR_LOST_SAYS, keepLast, LAST, leftHere, numberIn, offerSays, panelSays, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor } from '../site/js/door.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 import { FORGOTTEN, WORDS_AT, WORDS_FORGOTTEN } from '../site/js/unsent.js';
 import { freePort } from './free-port.js';
@@ -243,7 +242,8 @@ describe('sign-in links', () => {
     const email = emailOf('jo@example.org');
     const { code } = await signIns.ask(email);
     const [id, secret, sealed] = code.split('.');
-    assert.equal(await signIns.byLink(`${id}.${secret}.${sealed.slice(0, -2)}xx`), null, 'a sealed address changed');
+    // its first letter, for another: ended in "xx" instead, one in four thousand was not changed at all, and opened (24 Dec 2026)
+    assert.equal(await signIns.byLink(`${id}.${secret}.${sealed[0] === 'A' ? 'B' : 'A'}${sealed.slice(1)}`), null, 'a sealed address changed');
     assert.equal(await signIns.byLink(`${id}.${'A'.repeat(32)}.${sealed}`), null);
     assert.equal(await new SignIns({ db, secret: `${SECRET}!`, now: () => now }).byLink(code), null, 'sealed by another service');
     now += 31 * 60_000;
@@ -414,6 +414,19 @@ describe('Resend\'s free hundred emails a day', () => {
     const budget = new MailBudget({ db: new MemoryDb(), now: () => DAY });
     for (let i = 0; i < 100; i++) assert.ok(await budget.take('sign-in'));
     assert.equal(await budget.take('money'), false);
+  });
+});
+
+describe('the number from the email, as it is typed', () => {
+  it('is taken in the digits of any keyboard, and with whatever was pasted round it', () => {
+    const typed = { Arabic: '٥٦٠١٣١', Persian: '۵۶۰۱۳۱', Hindi: '५६०१३१', Bengali: '৫৬০১৩১', Thai: '๕๖๐๑๓๑', 'full width': '５６０１３１', plain: '560131' };
+    for (const [whose, number] of Object.entries(typed)) assert.equal(numberIn(number), '560131', whose);
+    assert.equal(numberIn(' ٥٦٠ ١٣١\n'), '560131');
+    assert.equal(numberIn('Your number: 560 131, for ten minutes'), '560131');
+    assert.equal(numberIn('five ½ ² Ⅷ'), '', 'a half, a square and a Roman number are none');
+    let all = '';
+    for (let at = 0; at < 0x1ffff; at += 1) if (/\p{Nd}/u.test(String.fromCodePoint(at))) all += numberIn(String.fromCodePoint(at));
+    assert.ok(all.length > 600 && all === '0123456789'.repeat(all.length / 10), 'each script\'s ten, in order');
   });
 });
 
@@ -964,7 +977,8 @@ describe('Continue with Google', () => {
 describe('the website with the front door off', () => {
   it('is as it was, to the letter: no robot check, no account, no word of either', () => {
     for (const [path, name] of Object.entries(SITE_PAGES)) {
-      const page = sitePage(name, 'https://reels.example', { values: { here: 'on' } }).replace(letterHtml(), '');   // its Now do mine is a way to begin too, for anybody
+      const page = sitePage(name, 'https://reels.example', { values: { here: 'on' } }).replace(/<div class="hero-peek munch" id="munch">[\s\S]*?<\/a>\n {4}<\/div>/, '');   // the letter's Now do mine is a way to begin too, for anybody
+      if (name === 'home') assert.doesNotMatch(page, /id="munch"|munch-mine/, 'the letter, whole');
       assert.doesNotMatch(page, /data-door|id="account"|Free account|mynotes-check|challenges\.cloudflare|\{\{door/, path);
       assert.doesNotMatch(page, /for-in|for-used|left-tag|starter|next-reel|used-now|mynotes-ask|\{\{hero|\{\{just/, `${path}: nothing of the front page for somebody signed in`);
     }

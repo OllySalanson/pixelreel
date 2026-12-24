@@ -42,6 +42,15 @@ describe('house style', () => {
     assert.deepEqual(offenders.map((f) => f.slice(ROOT.length)), []);
   });
 
+  it('writes the width of a screen as an older iPhone reads it, in every style of the site', () => {
+    // (width < 40rem) came in Safari 16.4: an iPhone 7, which stops at 15, had none of a phone's styles where it was written so,
+    // and "month" was cut in two beside each price (24 Dec 2026). (max-width: 39.99rem) says the same to every phone.
+    const styles = [...textFiles(join(ROOT, 'site'))].filter((f) => f.endsWith('.css'));
+    assert.ok(styles.length > 5, 'it finds them');
+    const offenders = styles.flatMap((f) => (readFileSync(f, 'utf8').match(/@media[^{]*[<>][^{]*/g) ?? []).map((rule) => `${f.slice(ROOT.length)}: ${rule.trim()}`));
+    assert.deepEqual(offenders, []);
+  });
+
   it('asks nothing of a browser that an older iPhone cannot read, in any script a page loads', () => {
     // An iPhone 7 can never go past iOS 15, and Safari there cannot read a file with one of these in it at all, nor start whatever
     // asks for that file: one line in a panel left every page of the site dead, Play and Make it with it (23 Dec 2026).

@@ -134,7 +134,7 @@ const EACH = 6;
 
 const OFFERED = [...TRY_ONE, ...TRY_MORE];
 /** `asked` as one question is told from another by every word of it: only its capitals, its spaces, its kind of apostrophe and the marks at its end are nothing. */
-const asWritten = (asked) => asked.toLowerCase().replaceAll('\u2019', "'").replace(/\s+/g, ' ').trim().replace(/[?!. ]{1,9}$/, '');
+export const asWritten = (asked) => asked.toLowerCase().replaceAll('\u2019', "'").replace(/\s+/g, ' ').trim().replace(/[?!. ]{1,9}$/, '');
 const LISTED = new Set([...OFFERED, ...TRY_KEPT].map(asWritten));
 /** Longer than this is none of them, and is not looked at. */
 const LISTED_MOST = 200;

@@ -10,6 +10,7 @@ import { deviceName } from './app.js';
 import { askToPlay, haveReel, lengthWords, posterName, showOf } from './reels.js';
 import { startShots } from './shots.js';
 import { sayInRow } from './send.js';
+import { deviceStorage } from './stored.js';
 
 /** The store kept reels are in: the same name as REELS in sw.js. */
 export const KEPT = 'pixelreel-reels-1';
@@ -44,12 +45,13 @@ export function opensOffline(worker = globalThis.navigator?.serviceWorker, ms = 
  * and in them the reel opened on the browser's own page for no internet (bug hunt on phones,
  * 18 Dec 2026). A reel kept before is kept afresh, as it is now, and
  * what the older copy alone had is let go. Resolves to { id, title }; throws if
- * the reel is not ready yet, or cannot all be fetched, leaving any older copy as it was.
+ * the reel is not ready yet, or cannot all be fetched, leaving any older copy as it was. What it
+ * throws is `gone` where the service has the reel no longer.
  */
 export async function keepReel(id, { store = caches, get = fetch, opens = true } = {}) {
   const asked = await get(`/r/${id}/play.json`, { cache: 'no-store' });
   const play = await asked.clone().json();
-  if (asked.status !== 200 || play.state !== 'ready') throw new Error('this reel is not ready to be kept');
+  if (asked.status !== 200 || play.state !== 'ready') throw Object.assign(new Error('this reel is not ready to be kept'), { gone: asked.status === 404 });
   const files = [`/r/${id}`, ...play.clips.map((clip) => pathOf(clip.file)), ...(play.logo ? [pathOf(play.logo)] : [])];
   const got = await Promise.all(files.map(async (file) => {
     const res = await get(file);
@@ -61,20 +63,63 @@ export async function keepReel(id, { store = caches, get = fetch, opens = true }
   const named = [...(await got[0][1].clone().text()).matchAll(/ (?:href|src)="(\/v\/[^"?#]+)"/g)].map(([, file]) => file);
   await Promise.all([...new Set(named)].map(async (file) => { if ((await get(file)).status !== 200) throw new Error(`${file} could not be fetched`); }));
   if (!(await opens)) throw new Error('nothing on this device can open it with no internet yet');
-  await forgetReel(id, { store });
-  const cache = await store.open(KEPT);
+  const cache = await store.open(KEPT), had = await partsOf(cache, id), now = new Set([...files, `/r/${id}/play.json`]);
   for (const [file, res] of got) await cache.put(file, res);
   await cache.put(`/r/${id}/play.json`, asked);   // last, as it is what says the reel is kept
+  // and only then does what the older copy alone had go: a page left at any moment leaves one of the two whole
+  for (const request of had) if (!now.has(pathOf(request.url))) await cache.delete(request);
   return { id, title: play.title };
 }
+
+/** All that is kept of reel `id`, by what it is kept under. */
+const partsOf = async (cache, id) => (await cache.keys()).filter(({ url }) => pathOf(url) === `/r/${id}` || pathOf(url).startsWith(`/r/${id}/`));
 
 /** Forgets reel `id`: everything of it that was kept on this device. */
 export async function forgetReel(id, { store = caches } = {}) {
   const cache = await store.open(KEPT);
-  for (const request of await cache.keys()) {
-    const path = pathOf(request.url);
-    if (path === `/r/${id}` || path.startsWith(`/r/${id}/`)) await cache.delete(request);
-  }
+  for (const request of await partsOf(cache, id)) await cache.delete(request);
+}
+
+/**
+ * Puts the copy kept here of reel `id` right by what the service has just said of it (`play`, its play.json, or { state: 'gone' }), where
+ * one is: it goes with a deleted reel, and one whose maker has changed a line of it since is kept afresh. A friend who had saved a reel
+ * went on hearing the wrong time, or the private number, that its maker had put right (24 Dec 2026).
+ */
+export async function putRight(id, play, { store = caches, get = fetch } = {}) {
+  const kept = play && (await (await store.open(KEPT)).match(`/r/${id}/play.json`));
+  if (!kept) return;
+  if (play.state === 'gone') await forgetReel(id, { store });
+  else if (play.state === 'ready' && (play.changed ?? 0) !== ((await kept.json()).changed ?? 0)) await keepReel(id, { store, get });
+}
+
+/** Where a device keeps when it last looked over the reels kept on it (lookOver), how long until it does again, and how long where one of them could not be asked about. */
+export const LOOKED = 'pixelreel-kept-looked', LOOK_MS = 24 * 3600_000, LOOK_SOON_MS = 3600_000;
+
+/** How many reels are asked about at once. */
+const LOOKS_AT_ONCE = 4;
+
+/**
+ * Once a day, whichever page is open: asks the service of every reel kept here, and puts each copy right (putRight). It was only ever put
+ * right by opening the reel itself, and whoever has saved one opens it on a train.
+ */
+export async function lookOver(storage, { store = caches, get = fetch, now = Date.now() } = {}) {
+  let last = 0;
+  try { last = Number(storage.getItem(LOOKED)) || 0; } catch { /* nothing is kept here */ }
+  if (last <= now && now - last < LOOK_MS) return;
+  const ids = (await keptReels({ store })).map(({ id }) => id);
+  if (!ids.length) return;
+  let all = true;
+  const look = async () => {
+    for (let id = ids.shift(); id; id = ids.shift()) {
+      try {
+        const res = await get(`/r/${id}/play.json`, { cache: 'no-store' });
+        if (res.status !== 200 && res.status !== 404) throw new Error(`${id}: ${res.status}`);
+        await putRight(id, res.status === 404 ? { state: 'gone' } : await res.json(), { store, get });
+      } catch { all = false; }
+    }
+  };
+  await Promise.all(Array.from({ length: LOOKS_AT_ONCE }, look));
+  try { storage.setItem(LOOKED, String(all ? now : now - LOOK_MS + LOOK_SOON_MS)); } catch { /* the next page looks */ }
 }
 
 /** Whether reel `id` is kept on this device. */
@@ -164,8 +209,8 @@ function startKeeping(holder) {
         sayInRow(says, 'Saving it. One moment.');
         await keep();
       }
-    } catch {
-      sayInRow(says, 'That did not work. Check your internet, then try again.');
+    } catch (err) {
+      sayInRow(says, err.gone ? 'This reel has gone. Whoever made it has deleted it.' : 'That did not work. Check your internet, then try again.');
     }
     busy = false;
     show();
@@ -229,4 +274,7 @@ export function startKept() {
   const holder = document.getElementById('watch');
   if (holder?.dataset.watch) startKeeping(holder);
   for (const list of document.querySelectorAll('ul[data-kept]')) fillShelf(list);
+  // once the page has all it needs, and is no slower for it
+  const look = () => { if (navigator.onLine !== false) setTimeout(() => { lookOver(deviceStorage()).catch(() => {}); }, 2000); };
+  if (document.readyState === 'complete') look(); else addEventListener('load', look, { once: true });
 }

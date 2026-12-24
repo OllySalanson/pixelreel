@@ -1147,11 +1147,11 @@ export class ReelPlayer {
     for (const mark of ['keys-under', 'end-over', 'end-plain']) this.root.classList.toggle(mark, false);
     end.style.minHeight = '';   // as tall as it was made for more keys, its row would be measured lower than it is
     // buttons too tall for the room its picture has for them (show.after.room), as with the biggest letters on a phone, or
-    // reaching the full screen key: a plain card, as with no picture of its own
+    // reaching the full screen key, or what to watch next, which covers its words: a plain card, as with no picture of its own
     if (this.show?.after) {
       const picture = Math.min(screen.offsetHeight, screen.offsetWidth * 9 / 16), row = end.querySelector('.reel-end-do'), key = this.fullKey?.getBoundingClientRect();
       const touches = (box) => key?.width > 0 && box.left < key.right + 4 && box.right > key.left - 4 && box.top < key.bottom + 4 && box.bottom > key.top - 4;
-      this.root.classList.toggle('end-plain', row.offsetHeight > picture * this.show.after.room || [...row.children].some((button) => touches(button.getBoundingClientRect())));
+      this.root.classList.toggle('end-plain', Boolean(end.querySelector('.reel-end-next:not([hidden])')) || row.offsetHeight > picture * this.show.after.room || [...row.children].some((button) => touches(button.getBoundingClientRect())));
     }
     let reach = measure();
     // only what is under the picture: on a short screen the words and the buttons are beside it (site.css, data-short)
@@ -1415,6 +1415,9 @@ export class ReelPlayer {
     g.clearRect(0, 0, W, H);
     // once it has ended, what its page has to show after the last picture (show.after: bow.js), under what the page offers next
     if (this.after(now)) return;
+    // what stands in the picture until Play, and for a moment after it is pressed itself, where its page has something (show.before: guess.js)
+    const { before } = this.show;
+    if (before && (this.intro || (before.stands && !calm()))) { before.draw(px, this.intro); return; }
     const i = this.player.index, t = this.sceneTime(), still = this.holds();
     if (this.fade && now - this.fade.start >= this.fade.ms) this.fade = null;
     if (this.fade) {

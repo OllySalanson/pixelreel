@@ -107,9 +107,18 @@ export const JOINED = 'pixelreel-joined';
 
 /**
  * The number from the email in what was typed or pasted: its digits alone, six at most. The box took six letters of whatever was
- * pasted, so a space in front cost the number its last digit, and it was called wrong (fresh eyes 8, 23 Dec 2026).
+ * pasted, so a space in front cost the number its last digit, and it was called wrong (fresh eyes 8, 23 Dec 2026). A digit is one in
+ * any script: typed on an Arabic, Persian or Hindi keyboard, each went as it was typed, with no word why (24 Dec 2026).
  */
-export const numberIn = (words) => String(words).replace(/\D/g, '').slice(0, 6);
+export const numberIn = (words) => (String(words).match(/\p{Nd}/gu) ?? []).map(digitOf).join('').slice(0, 6);
+
+/** Which of 0 to 9 a digit of any script is: each script's ten are in order and side by side, so it is how many come straight before it, less any whole tens. */
+function digitOf(digit) {
+  let before = 0;
+  while (/\p{Nd}/u.test(String.fromCodePoint(digit.codePointAt(0) - before - 1))) before += 1;
+  return before % 10;
+}
+
 export function sayJoined(id, tab = tabStorage()) {
   try { tab.setItem(JOINED, id); } catch { /* not said */ }
 }

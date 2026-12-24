@@ -64,7 +64,9 @@ const HARD = [
   { name: 'electric-wire', scene: 3, kind: 'A hard question' },
   { name: 'time-slows-down', scene: 4, kind: 'A hard question' },
   { name: 'the-big-bang', scene: 4, kind: 'A hard question' },
-  { name: 'how-chatgpt-talks', scene: 3, kind: 'A hard question' }
+  { name: 'how-chatgpt-talks', scene: 3, kind: 'A hard question' },
+  { name: 'dark-matter', scene: 5, kind: 'A hard question' },
+  { name: 'butterfly-tornado', scene: 7, kind: 'A hard question' }
 ];
 
 /** The reel that explains Pixel Reel, on How it works, and as a poster among the examples on a reel's own page. */
@@ -616,9 +618,11 @@ const NOTE_KEYS = {
  * shows has a picture in the library or the bank (npm run bank -- find), and none hangs on just where things stand, such as a game's
  * board: made as reels, such ones were plain cards, or books for a board (17 Dec 2026).
  * They are offered with the box while nothing of the visitor's own is in it, where one press puts it in the box and plays it.
+ * Two of the four are about real life, and popcorn is not first: with popcorn, songs, fireflies and traffic jams, 13 readers of 16 took
+ * the page to be for children, and with these 4 did, as many choosing the one as the other (24 Dec 2026).
  */
 export const TRY_ONE = [
-  'Why does popcorn pop?', 'Why do songs get stuck in your head?', 'How do fireflies glow?', 'Why do traffic jams come from nowhere?'
+  'How do supermarkets get you to buy more?', 'Why do songs get stuck in your head?', "Why can't a country just print more money?", 'Why does popcorn pop?'
 ];
 /**
  * More things to try, with the box on the home page only, in the order the arrow round brings them up, four at a time (two
@@ -630,9 +634,9 @@ export const TRY_ONE = [
  * reel is then given to nobody. One whose pictures miss its answer goes to TRY_KEPT.
  */
 export const TRY_MORE = [
-  'Why does toothpaste ruin orange juice?', 'How does noise-cancelling work?', 'Why do stars twinkle?', "Why can't a country just print more money?",
+  'Why does toothpaste ruin orange juice?', 'How does noise-cancelling work?', 'Why do stars twinkle?', 'Why do traffic jams come from nowhere?',
   'Why does shaken cola explode?', "Why can't you tickle yourself?", "Why don't spiders stick to their own webs?", 'How does soap actually clean things?',
-  'Why do bananas ripen everything near them?', 'How does a QR code still work when torn?', 'How do supermarkets get you to buy more?', 'Why do cables tangle themselves?',
+  'Why do bananas ripen everything near them?', 'How does a QR code still work when torn?', 'How do fireflies glow?', 'Why do cables tangle themselves?',
   'Why do flamingos stand on one leg?', 'Why does your tummy rumble?', 'How does a compass know where north is?', 'Why does turning it off and on again work?',
   'How do the holes get into Swiss cheese?', 'Why can you hear the sea in a shell?', 'How do you open a stuck jar?', 'How do you make a strong password?',
   'How do bees make honey?', 'What actually is a hiccup?', 'How do touchscreens feel your finger?', 'What does a candle flame actually burn?',
@@ -1315,7 +1319,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   const doorValues = doorOn
     ? { door: ` data-door="${escapeHtml(door.sitekey)}"`, doorsignup: door.signUp ? 'on' : 'off', doorpanel: `${accountPanelHtml(door)}\n`, doorbar: personHtml(path), herotitle: frontTitleHtml(HERO_TITLE, { till: Boolean(door.till) }), heropaid: door.till ? `\n    ${justPaidHtml()}` : '', herosignedin: `\n    ${frontSideHtml(WATCH_WHILE.map((name) => ({ ...EXAMPLES.find((reel) => reel.name === name), title: escapeHtml(reelTitle(name)) })), { till: Boolean(door.till), picture })}`, justjoined: `\n    ${justJoinedHtml({ picture })}`, doorask: door.signUp ? askHtml(door, { picture }) : '', doorcost: costSays(door), doorreels: REELS_WITH_ACCOUNT, ...(name === 'you' ? { youcards: youHtml(door, { reelie: spriteSvg(SPRITES.reelie.rows, { colours: SPRITES.reelie.colours, scale: 1 }) }) } : {}), ...(name === 'plans' ? { plans: plansHtml(door, { escape: escapeHtml }) } : {}) }
     : { door: '', doorsignup: 'off', doorpanel: '', doorbar: '', herotitle: HERO_TITLE, heropaid: '', herosignedin: '', justjoined: '', doorask: '', doorcost: '', doorreels: '' };
-  const links = { ...doorValues, url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', languages: '', reellang: '', reelstate: '', reelplayful: '', reelchecked: '', reelhelp: '', reelofficial: '', reelby: reelBy(end, values.reelid), posters: postersHtml(), letter: name === 'home' ? letterHtml() : '', voicekey: voiceKeyHtml(narrators, usual), voicepanel: values.here === 'on' ? voicePanelHtml(narrators, usual) : '', who: whoChoices(narrators), pressvoice: pressVoice(narrators, usual), pressframe: escapeHtml(embedCode(baseUrl, 'pixel-reel', 'What is Pixel Reel?', '/watch/pixel-reel')), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), ...bankValues(body, values.cartoon ?? undefined), ...lostValues(body), ...quiet, ...values };
+  const links = { ...doorValues, url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', languages: '', reellang: '', reelstate: '', reelplayful: '', reelchecked: '', reelhelp: '', reelofficial: '', reelby: reelBy(end, values.reelid), posters: postersHtml(), letter: name === 'home' ? letterHtml(keyIcon(NOTE_KEYS.camera)) : '', voicekey: voiceKeyHtml(narrators, usual), voicepanel: values.here === 'on' ? voicePanelHtml(narrators, usual) : '', who: whoChoices(narrators), pressvoice: pressVoice(narrators, usual), pressframe: escapeHtml(embedCode(baseUrl, 'pixel-reel', 'What is Pixel Reel?', '/watch/pixel-reel')), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), ...bankValues(body, values.cartoon ?? undefined), ...lostValues(body), ...quiet, ...values };
   // "Want one of your own?" (under a reel, and in the theatre) leads to the form where the service makes reels itself,
   // which needs no Claude and no account. Where it does not, it leads to adding Pixel Reel to Claude, the only way to make one.
   // (ownnow is its words under Play again as the theatre's reel ends: 11 Dec 2026)
