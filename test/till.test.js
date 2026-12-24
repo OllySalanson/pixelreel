@@ -24,7 +24,8 @@ import { pretendStripe } from '../scripts/stripe-stand-in.mjs';
 import { ACCOUNT_FULL_SAYS, offerSays } from '../site/js/door.js';
 import { FULL_SAYS } from '../site/js/given.js';
 import { leftHere } from '../site/js/door.js';
-import { daySays, monthOn, OWN_FACTS, payingSays, paySays, thanksSays, TILL_SAYS } from '../site/js/till.js';
+import { PLAN_WALL } from '../service/member.mjs';
+import { daySays, monthOn, payingSays, paySays, thanksSays, TILL_SAYS } from '../site/js/till.js';
 
 const BASE = 'https://reels.example', SECRET = 'a door secret of more than thirty-two letters', DAY = 86_400_000;
 const START = Date.parse('2026-12-18T12:00:00Z');
@@ -800,15 +801,19 @@ describe('the pages, with the till off and on', () => {
     assert.deepEqual([null, off, on].map((door) => [pagesAt(door)['/you'], pagesAt(door)['/plans']]), [[undefined, undefined], ['you', undefined], ['you', 'plans']]);
     assert.deepEqual([null, off, on].map((door) => sitemapXml(BASE, door).includes('/plans<')), [false, false, true]);
     assert.ok(!sitemapXml(BASE, on).includes('/you<'), 'and somebody\'s account is nobody\'s to find');
-    const html = page('plans', on), cards = html.split('<li class="plan"').slice(1);
-    assert.deepEqual(cards.map((card) => [/<h2 class="plan-name">([^<]+)/, /data-price>([^<]+)/, /plan-count"><strong>(\d+)/, /data-choose>([^<]+)/].map((what) => what.exec(card)[1])), [['Small', '£1', '3', 'Choose Small'], ['Big', '£4', '9', 'Choose Big']]);
-    assert.deepEqual(cards.map((card) => OWN_FACTS.every((line) => card.includes(line))), [false, true], 'what the big one gives, on it alone');
-    assert.match(html, /<strong>Free<\/strong> is 2 new reels every month\./);
-    assert.match(html, /Your money back, for 14 days/);
+    const html = page('plans', on), cards = html.split('<li data-plan=').slice(1).map((card) => card.split('</li>')[0]);
+    assert.deepEqual(cards.map((card) => [/^"([^"]+)/, /data-price>([^<]+)/, /data-choose><b>(\d+)/].map((what) => what.exec(card)[1])), [['small', '£1', '3'], ['big', '£4', '9']]);
+    assert.deepEqual(cards.map((card) => card.includes('Your name and logo at the end. Made first when it is busy.')), [false, true], 'what the big one gives, on it alone');
+    assert.match(html, /<a class="btn btn-paper plan" href="\/#make"><b>2<\/b><span>new reels a month<\/span><strong>Free</, 'and the free one, in the same list');
+    assert.match(html, /Email us in the first 14 days and you get it all back/);
+    // the wall has a picture for each reel: three, then the six more that the big one gives, twenty across and ten on a phone
+    const { across, wide, gap } = PLAN_WALL, long = (n) => n * (wide + gap) - gap, wall = html.split('id="plans-wall"')[1].split('</div>')[0];
+    assert.deepEqual([...wall.matchAll(/<svg y="0" width="(\d+)"/g)].map(([, width]) => Number(width)), [long(3), long(3), long(6), long(6)]);
+    assert.deepEqual([...wall.matchAll(/class="wall-(\d+)"|<p>([^<]+)/g)].map(([, size, says]) => says ?? Number(size)), [across, across / 2, '3 reels', across, across / 2, '9 reels']);
     assert.doesNotMatch(html, /\{\{|undefined/);
     assert.match(page('you', on), /<span class="whole" data-plan-more><\/span> <span class="whole">Stop any time, in one press\.<\/span><\/p>\s*<a class="btn btn-gold btn-big" href="\/plans">Get more reels<\/a>/);
     assert.doesNotMatch(page('you', on), /£|\$/, 'and no price written on it: what it costs comes with their own account');
-    assert.match(html, /In place of your <span data-plan-most>2<\/span> a <span data-plan-period>month<\/span>\./, 'and not as well as them (fresh eyes 7, 23 Dec 2026)');
+    assert.match(html, /id="plans-now"><b><span data-plan-most>2<\/span><\/b><span>new reels a <span data-plan-period>month<\/span><small>You have this now\.<\/small><\/span><strong><span data-plan-name>Free</, 'what somebody signed in has already, one of the same list, so not as well as it');
     assert.doesNotMatch(page('you', off), /href="\/plans"|\{\{|undefined/);
   });
 

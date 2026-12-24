@@ -247,7 +247,7 @@ const CHOSEN = 'pixelreel-plan', CHOSEN_MS = 30 * 60_000;
 
 /** Wakes the plans page (plansHtml, service/member.mjs). `door` is the front door (startDoor, door.js), for somebody who has to sign in first. */
 export function startPlans(door) {
-  const $ = (id) => document.getElementById(id), pick = $('plans-pick'), says = $('plans-says'), step = $('till-pay'), go = $('till-go'), change = $('till-change'), account = $('plans-you'), card = $('plans-card');
+  const $ = (id) => document.getElementById(id), pick = $('plans-pick'), says = $('plans-says'), step = $('till-pay'), go = $('till-go'), change = $('till-change'), account = $('plans-you'), card = $('plans-card'), wall = $('plans-wall');
   const cards = [...pick.querySelectorAll('[data-plan]')], move = $('till-move'), sure = $('till-sure'), hand = restless();
   let shown = null, chosen = null, from = null, sum = {};
 
@@ -259,7 +259,7 @@ export function startPlans(door) {
       one.hidden = !plan;
       if (plan) one.querySelector('[data-price]').textContent = plan.price;
     }
-    $('plans-list').hidden = cards.every((one) => one.hidden);
+    if (wall) wall.hidden = cards.every((one) => one.hidden);
     account.hidden = !pay;
     card.hidden = !late;   // the one thing to press, then: Get more now leads here, and there was nothing to press for it (23 Dec 2026)
     $('plans-now').hidden = Boolean(pay) && pay.state !== 'on';   // what they have for good, said only of a plan that goes on
@@ -350,7 +350,7 @@ export function startPlans(door) {
     if (shown.signedIn && !shown.unchecked) { choose(plan); return; }
     keep(plan);
     if (shown.signedIn) says.textContent = await door.prove({ from });
-    else door.signUp('', { from, said: `Sign in first. Then you can pay for ${plan.name}.` });
+    else door.signUp('', { from, said: `Sign in first. Then you can get ${reelsSay(plan.reels)} a month.` });
   });
   addEventListener('pixelreel-account', () => { load().then((now) => { if (now) on(); }); });
 

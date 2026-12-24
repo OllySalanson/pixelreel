@@ -4,7 +4,7 @@
 
 import { fakeContext } from './fake-canvas.js';
 
-const VOID = new Set(['meta', 'link', 'input', 'img', 'br', 'hr', 'source', 'path', 'rect']);
+const VOID = new Set(['meta', 'link', 'input', 'img', 'br', 'hr', 'source', 'path', 'rect', 'image']);
 const camel = (name) => name.replace(/-(\w)/g, (all, letter) => letter.toUpperCase());
 const ENTITIES = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': '\'' };
 const plain = (text) => text.replace(/&(?:amp|lt|gt|quot|#39);/g, (one) => ENTITIES[one]);
