@@ -303,6 +303,9 @@ until it is. Change what a part of the page says, and change its reel to match. 
 
 ## Design log
 
+**It goes on in [changes/](changes/README.md), a file for each change.** Add nothing at the end of this page: two who both did clashed every time.
+`npm run changes -- new "<what changed>"` makes yours, and `npm run changes` makes the page of them all.
+
 ### Before (22 November 2026)
 
 The home page was five paragraphs of Markdown on dark blue, with a text link to add Pixel
