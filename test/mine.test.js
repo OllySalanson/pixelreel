@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { fakeContext } from './fake-canvas.js';
-import { calledMine, newName, deleteMine, dropGone, HOME_MOST, forgetMine, freshTitles, MINE, MOST, openedMine, readMine, rememberMine, startMine, startMineHere, takeKey, unreached, updateMine, WRITING_TITLE, FIND_FROM, findsReel, foundWords } from '../site/js/mine.js';
+import { calledMine, newName, deleteMine, dropGone, HOME_MOST, forgetMine, freshTitles, MINE, MOST, openedMine, readMine, rememberMine, startMine, startMineHere, takeKey, unreached, updateMine, WRITING_TITLE, FIND_FROM, findsReel, foundWords, findRank, SHELF, SHELF_ALL, tinsOf, whenWords } from '../site/js/mine.js';
 
 /** Stands in for the browser's localStorage. */
 const fakeStorage = (kept = {}) => ({
@@ -218,7 +218,7 @@ describe('Your reels', () => {
     try {
       for (let n = 1; n <= 40; n++) rememberMine(page.stored, { id: id(n), title: `Reel ${n}`, key: `k${n}` }, NOW + n);
       const list = page.elements.get('mine-list');
-      page.near = (poster) => list.querySelectorAll('a').indexOf(poster) < 6;
+      page.near = (poster) => list.querySelectorAll('a').slice(0, 6).includes(poster);
       startMine();
       await settle();
       const tins = page.elements.get('mine-tins');
@@ -340,6 +340,31 @@ function minePage(ids, { answer = null } = {}) {
   const page = { elements, stored: globalThis.localStorage, elsewhere, tell, shown, press, put, near: () => true, scrolled: look };
   return page;
 }
+
+describe('a shelf of many reels', () => {
+  const at = (...when) => new Date(...when).getTime(), now = at(2026, 11, 24, 9);
+
+  it('says when each came as anybody would say it, and its year only where that is another', () => {
+    assert.deepEqual([at(2026, 11, 24, 0, 5), at(2026, 11, 23, 23, 55), at(2026, 11, 18, 12), at(2026, 11, 17, 12), at(2025, 11, 30, 12), 0].map((when) => whenWords(when, now)),
+      ['Today', 'Yesterday', 'Friday', '17 December', '30 December 2025', '']);
+    assert.equal(whenWords(now + 60_000, now), 'Today', 'by a clock a little ahead of this one');
+  });
+
+  const daily = (n) => Array.from({ length: n }, (_, i) => ({ id: id(i + 1), title: `Reel ${i}`, key: 'k', made: now - i * 86_400_000, seen: now }));
+
+  it('has every reel out until there are many, and then the newest, with a month of the rest to a line', () => {
+    assert.deepEqual(tinsOf(daily(SHELF_ALL), now), []);
+    const tins = tinsOf(daily(60), now);
+    assert.deepEqual(tins.map(({ says, reels }) => [says, reels.length]), [['Earlier in December', 24 - SHELF], ['November', 30], ['October', 6]]);
+    assert.equal(tins.reduce((sum, { reels }) => sum + reels.length, SHELF), 60, 'and none is left out');
+    assert.equal(tinsOf(daily(30).map((reel, i) => ({ ...reel, made: i < SHELF ? now : at(2025, 5, 1) })), now)[0].says, 'June 2025', 'a whole month is not "earlier in" it');
+  });
+
+  it('puts what was asked for before what only has those letters in it', () => {
+    assert.deepEqual(['Why cats purr', 'My cat', 'What a category is', 'Why is yawning catching?', 'How vacations work'].map((name) => findRank(name, 'cat')), [0, 0, 1, 1, 2]);
+    assert.equal(findRank('The gas bill, for Mum', 'mum gas'), 0, 'in any order');
+  });
+});
 
 describe('Your reels, open in two tabs', () => {
   // people hunt F3, 18 Dec 2026: Your reels, opened before a reel was made in the next tab, said "No reels yet." beside it until reloaded
