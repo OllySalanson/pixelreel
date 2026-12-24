@@ -6,3 +6,5 @@
   four seconds. The saved copy was only used where the line failed outright.
 - **The four seconds are waited once.** What the page plays comes from the saved copy straight after the page has, and is not waited for all over again.
 - A reel that has been deleted still goes from the device as soon as the service says so, however late its answer comes.
+- **Its key says it is saved from the first.** It read "Save to Your reels" until a fresh copy had come, which on that wifi was never, and pressing it took the
+  reel off the device. It says "Take it off" at once now, and one taken off while a fresh copy is on its way stays off.
