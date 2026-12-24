@@ -459,6 +459,15 @@ describe('the things to try, kept ready', () => {
     const asked = await (await fetch(`${local}/try?ready`, { headers: { 'x-reel-place': 'ES' } })).json();
     assert.deepEqual(asked, { paused: false, ready: [TRY_ONE[0], TRY_ONE[2]] });
     assert.deepEqual(await (await fetch(`${local}/try`)).json(), { paused: false }, 'never read unless asked for');
+    // how long each of those is, for the examples' wall, which says it, and is there without it where the store is slow to say
+    const { seconds } = await server.saved.kept(TRY_ONE[0]);
+    assert.ok(seconds > 0);
+    assert.deepEqual([...await server.saved.lengths('ES')], [[TRY_ONE[0], seconds], [TRY_ONE[2], undefined]]);
+    const lasts = async () => [...(await (await fetch(`${local}/examples`)).text()).matchAll(/data-asked="([^"]+)"[^>]*><img [^>]*><time class="asked-lasts" datetime="PT(\d+)S">/g)].map(([, words, long]) => [words, Number(long)]);
+    for (const [known, says] of [[new Map([['Why does popcorn pop?', 41]]), [['Why does popcorn pop?', 41]]], [null, []], [new Map([['Why does popcorn pop?', 43]]), [['Why does popcorn pop?', 43]]]]) {
+      server.saved.lengths = () => (known ? Promise.resolve(known) : new Promise(() => {}));
+      assert.deepEqual(await lasts(), says);
+    }
     // a press of one not kept would be written, and is refused; one kept still plays
     assert.equal((await tryWith(local, { notes: [TRY_ONE[1]] }, { 'x-reel-place': 'ES' })).status, 429);
     assert.equal((await tryWith(local, { notes: [TRY_ONE[0]] }, { 'x-reel-place': 'ES' })).status, 200);

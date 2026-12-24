@@ -233,12 +233,12 @@ html[data-paper="night"] .top { --focus: #ffffff; --bar: var(--night); --bar-ink
    (the usability test of 12 Dec 2026, Kayla); and on the step before Pay, where it was the one bright key while Pay waited for its tick, and
    five of eight would have pressed it (24 Dec 2026). On Dark paper it is navy then, with gold words and a gold frame (Version 157), drawn
    inside it, with the notched corners of every button: as its edge, outside it, it stood 4 pixels larger on every side (round 124) */
-.top .top-make:is(:root[data-account="in"][data-more] *, body:is(:has(.sky):not(.page-home), .page-reel-gone, :has(#till-pay:not([hidden]))) *) { --bg: #ffffff; --fg: var(--ink); --lip: var(--edge); }
-html[data-paper="night"] .top .top-make:is(:root[data-account="in"][data-more] *, body:is(:has(.sky):not(.page-home), .page-reel-gone, :has(#till-pay:not([hidden]))) *) { --bg: var(--navy); --fg: var(--gold); }
-html[data-paper="night"] .top .top-make:is(:root[data-account="in"][data-more] *, body:is(:has(.sky):not(.page-home), .page-reel-gone, :has(#till-pay:not([hidden]))) *)::before { content: ''; position: absolute; inset: var(--u); pointer-events: none;
+.top .top-make:is(:root[data-account="in"][data-more] *, body:is(:has(.sky):not(.page-home), .page-reel-gone, .page-examples, :has(#till-pay:not([hidden]))) *) { --bg: #ffffff; --fg: var(--ink); --lip: var(--edge); }
+html[data-paper="night"] .top .top-make:is(:root[data-account="in"][data-more] *, body:is(:has(.sky):not(.page-home), .page-reel-gone, .page-examples, :has(#till-pay:not([hidden]))) *) { --bg: var(--navy); --fg: var(--gold); }
+html[data-paper="night"] .top .top-make:is(:root[data-account="in"][data-more] *, body:is(:has(.sky):not(.page-home), .page-reel-gone, .page-examples, :has(#till-pay:not([hidden]))) *)::before { content: ''; position: absolute; inset: var(--u); pointer-events: none;
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--gold), calc(var(--u) * -1) 0 0 0 var(--gold), var(--u) 0 0 0 var(--gold), 0 var(--u) 0 0 var(--gold),
     calc(var(--u) * -1) var(--u) 0 0 var(--gold), var(--u) var(--u) 0 0 var(--gold), 0 calc(var(--u) * 2) 0 0 var(--gold); }
-html[data-paper="night"] .top .top-make:is(:root[data-account="in"][data-more] *, body:is(:has(.sky):not(.page-home), .page-reel-gone, :has(#till-pay:not([hidden]))) *):active::before {
+html[data-paper="night"] .top .top-make:is(:root[data-account="in"][data-more] *, body:is(:has(.sky):not(.page-home), .page-reel-gone, .page-examples, :has(#till-pay:not([hidden]))) *):active::before {
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--gold), calc(var(--u) * -1) 0 0 0 var(--gold), var(--u) 0 0 0 var(--gold), 0 var(--u) 0 0 var(--gold); }
 /* The account: Sign in, in words, or a little person with a tick on their shoulder, whose key opens the menu under it */
 /* how tall the bar is (boot.js), said here as well, as in the bar itself --bar is its colour */
