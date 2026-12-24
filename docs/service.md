@@ -2996,7 +2996,7 @@ sold nothing: how it stands ("Small, £1 a month. 10 more on 23 January."), and 
 their reels are there, and then what a free account gets (`then`, `Door.allowanceOf`). *Stop paying* is one press: no more is taken, the month paid for is kept, and an email says so, both with
 until when they may have what they paid back while they still may (`refund`, and `back`, the sum: 14 days from each time they pressed Pay, for a first plan and
 for a dearer one, and what that payment was; a month that comes round by itself is not one. Each is kept with the plan, `pay.pressed`). *Start
-paying again* takes that back. A dearer plan begins at once, less what is left of the month; a cheaper one is had by stopping,
+paying again* takes that back, and an email says so, with what is taken and when (`again`). A dearer plan begins at once, less what is left of the month; a cheaper one is had by stopping,
 then joining it. Moving up takes money with no page of Stripe's between, so on that step alone Pay waits for a tick, "Yes, move me up:
 £3.13 today, then £4 a month", with the last four numbers of the card it is taken from. Both are worked out as the step
 opens (`POST /account/plan/sum`, `Till.sum`), and the four numbers are kept nowhere. The sum shown is the sum taken, for half an hour: what is

@@ -777,7 +777,8 @@ describe('the till, as a visitor pays at it', () => {
     assert.equal((await jo.post('keep')).pay.state, 'on');
     assert.equal(sub.cancel_at_period_end, false);
     await settled();
-    assert.equal(sentTo(jo).length, 2, 'and no email of that');
+    assert.deepEqual(sentTo(jo).slice(2), ['You have started paying again'], 'once, though Stripe says so too: the last they had said that nothing more is taken');
+    assert.match(mails.at(-1).text, /^You have started again\.\n\nNothing is taken today\. The next £1 is on 18\u00a0January, for 3 more reels\.\n/);
     await jo.post('stop');
     now = Date.parse('2027-01-18T12:00:01Z');
     await stripe.monthEnds(sub);
