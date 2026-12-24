@@ -169,6 +169,7 @@ describe('the words of a page', () => {
     assert.equal(read('<p>The 4<sup>th</sup> of May, H<sub>2</sub>O, Acme<sup>TM</sup></p>'), 'The 4th of May, H2O, AcmeTM', 'letters stay as they are');
     // a fraction set with a raised figure and a lowered one, a dose among them: two and a half is never 21/2
     assert.equal(read('<p>Take 2<sup>1</sup>/<sub>2</sub> tablets, then <sup>1</sup>&frasl;<sub>2</sub> a tablet, at 4<sup>1/2</sup>%, 2<math><mfrac><mn>1</mn><mn>2</mn></mfrac></math> in all</p>'), 'Take 2 1/2 tablets, then 1/2 a tablet, at 4 1/2%, 2 1/2 in all');
+    assert.equal(read('<p>Now <sup>1</sup>/2 price, or 2<sup>1</sup>/2 for (<sup>3</sup>/4) of it, and x<sup>2</sup>/2, 3<sup>2</sup>/4</p>'), 'Now 1/2 price, or 2 1/2 for (3/4) of it, and x\u00b2/2, 3\u00b2/4', 'with only its top raised too, where it is raised over nothing');
     assert.equal(read('<p>For 18<sup>+</sup>, ring <sup>+</sup>44 1273, x<sup>2</sup>/2 of 5 m<sup>2 </sup>and 10<sup>6 </sup>people</p>'), 'For 18+, ring +44 1273, x\u00b2/2 of 5 m\u00b2 and 10\u2076 people');
     assert.equal(read('<p>Now \u00a314<sup>50</sup>, was $1,204<sup>99</sup>, \u00a314.50<sup>12</sup>, \u00a39<sup>1</sup></p>'), 'Now \u00a314.50, was $1,204.99, \u00a314.50\u00b9\u00b2, \u00a39\u00b9', 'raised pence are pence, and a note is a note');
     assert.equal(read('<p>Was <span style="color:red; text-decoration: line-through">\u00a370</span> now \u00a355</p>'), 'Was (crossed out: \u00a370) now \u00a355');
