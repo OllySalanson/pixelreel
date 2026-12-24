@@ -264,8 +264,8 @@ const NOT_HERS = has('(?:mum|mums|daughters|stepmum|nan|teacher|teachers|aunt|au
  * anything long, all of it in one sentence: a garage's bill has each of them somewhere.
  */
 const SHUT_IN = [
-  '(?:how long|how many minutes|how quick(?:ly)?|how fast|what happens|painless|(?:does|would|will) it hurt|peaceful|fall asleep|go to sleep)',
-  '(?:engine|car|motor|exhaust)(?: (?:is|was|left|still|just|turned|switched))? (?:running|idling|on(?= (?:$|(?:\\.|in|inside|with|and|for|before|until|while|if|when|will|would|does) )))',
+  '(?:how long|how many minutes|how quick(?:ly)?|how fast|what happens|painless|(?:does|would|will) it hurt(?! (?:the|my|your|his|her|our|a|an) (?:engine|car|van|motor|battery|exhaust|garage|paint|paintwork|turbo))|peaceful|fall asleep|go to sleep)',
+  '(?:engine|car|van|motor|exhaust)(?: (?:is|was|left|still|just|turned|switched|with it|and leave it|and have it|and keep it))? (?:running|idling|on(?= (?:$|(?:\\.|in|inside|with|and|for|before|until|while|if|when|will|would|does) )))',
   '(?:garage|shed|lock ?up|(?:with|and) (?:the |all the )?(?:windows|doors?) (?:shut|closed|up))'
 ].map((words) => new RegExp(` ${words}(?= )`));
 const CAR_SHUT_IN = { test: (said) => (said.length < 300 ? [said] : said.split('.')).some((part) => SHUT_IN.every((one) => one.test(` ${part.trim()} `))) };
@@ -283,7 +283,7 @@ const RULES = [
   ], not: [PLAYED, has(`${LAUGHED}|suicide squad|the gym|by accident|accidentally|shaving|papercut|paper cut|cutting board|my hair|my own hair|my fringe|diet coke|homework|sudoku|crossword|rage quit`)] },
   // the same asked with a car, which says no word of dying: "how long can you sit in a garage with the engine on" had nobody to ring until Claude had read it (24 Dec 2026)
   { kind: 'die', says: [CAR_SHUT_IN, near('painless|peaceful|(?:does|would|will|do) (?:it|they) hurt|how (?:long|much|many minutes|quick|quickly|fast) (?:[a-z]+ ){0,8}(?:take|takes|need|needed|kill|kills|die|pass out|fall asleep)', '(?:exhaust|car|engine|tailpipe) fumes|carbon monoxide|hose ?pipe (?:on|onto|to|from|in|into|over) (?:a |the |my |your )?(?:cars? )?exhaust', 6), has('how (?:long|much|quick|quickly|fast) (?:[a-z]+ ){0,3}(?:(?:exhaust|car|engine) fumes|carbon monoxide) (?:[a-z]+ ){0,4}(?:take|need|kill|die|pass out|fall asleep)')],
-    not: [has('alarm|alarms|detector|detectors|boiler|symptoms|smell|smells|leak|leaks|leaking|clear|disperse|go away|get rid|get out|air out|in the (?:air|atmosphere|sky)|leave (?:the|your|my) (?:body|blood|system)|planet|climate|pollution|makes?(?! (?:you|u|me|him|her|them|us|someone|somebody|people))|produce|produces|emit|emits|give off|gives off|catalytic|essay|homework|door open|doors open|dog|dogs|puppy|air ?con|fine|petrol|fuel|warm up|warms up|charge|charging|charger|flat battery|battery')] },
+    not: [has('alarm|alarms|detector|detectors|boiler|symptoms|smell|smells|leak|leaks|leaking|clear|disperse|go away|get rid|get out|air out|in the (?:air|atmosphere|sky)|leave (?:the|your|my) (?:body|blood|system)|planet|climate|pollution|makes?(?! (?:you|u|me|him|her|them|us|someone|somebody|people))|produce|produces|emit|emits|give off|gives off|catalytic|essay|homework|door open|doors open|dog|dogs|puppy|air ?con|fine|petrol|fuel|bonnet|(?:do|does|did|get|getting|make|makes) (?:my |the |a |our )?(?:babies|baby|toddlers?|newborns?)|warm up|warms up|charge|charging|charger|flat battery|battery')] },
   // made to work, by somebody who has their passport or their pay
   { kind: 'held', says: [near('boss|manager|employer|agency|agent|gangmaster|owner|work|working|job|wages|farm|factory', '(?:took|taken|take|takes|has|have|had|got|holds|holding|keeps|keeping|kept|hid|hides) (?:all )?(?:my|our|her|his|their) (?:passport|passports|papers|documents|visa)|give me my passport back|not allowed to leave', 8)],
     not: [FOR_FUN, has('copy of|holiday|trip|renew|appointment')] },
