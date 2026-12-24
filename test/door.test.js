@@ -1564,6 +1564,15 @@ describe('the website with the front door on', () => {
     });
   }
 
+  it('says, once an account that paid is closed, that nothing more is taken and how to have it back', async () => {
+    const refund = Date.parse('2099-01-07T12:00:00Z'), page = accountPage((path) => (path === '/account' ? signedInAnswer(path) : Response.json({ signedIn: false, ended: { refund, seller: 'help@reels.example', zone: 'Europe/London' } })), { seen: 'in' });
+    try {
+      assert.deepEqual(await startDoor().leave({ closing: true }), { out: true, said: 'Account closed. Nothing more will be taken, and your email address is deleted. Want your money back? Email help@reels.example by 7 January.' });
+    } finally {
+      page.put();
+    }
+  });
+
   // tabs hunt F4, 18 Dec 2026: Close account in a page opened before a sign-out in another tab said it had closed the
   // account, and nothing was closed: the address was kept
   it('says Close account needs a sign-in where the browser was signed out elsewhere', async () => {
