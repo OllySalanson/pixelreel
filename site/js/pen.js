@@ -164,6 +164,7 @@ export async function blackOut(files, { letGo, keep }) {
     })));
     return true;
   } finally {
+    if (dialog.open) dialog.close();   // closed before it goes, as only then does a browser give the keyboard back to the key that opened it (feed.js)
     dialog.remove();
     for (const photo of photos) photo.close();
   }
