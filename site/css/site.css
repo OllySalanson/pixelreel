@@ -2101,6 +2101,7 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line); }
 .account-field:focus-visible { outline: var(--u) solid var(--focus); outline-offset: calc(var(--u) * 2); }
 .account-digits { width: calc(8ch + 1.5rem); font-variant-numeric: tabular-nums; letter-spacing: 0.2em; }
+.number-help { margin: 0.75rem 0 0; max-width: none; }
 .account-form > .btn { justify-self: stretch; }
 .account-buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 .account-says { margin: 0; max-width: none; font-weight: 700; color: var(--box-mark); overflow-wrap: anywhere; }   /* their address is in it: a long one held the panel wider than a small phone, with Close off the edge */
