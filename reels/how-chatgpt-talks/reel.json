@@ -4,7 +4,7 @@
  "transition": "dissolve",
  "scenes": [
   {
-   "title": "Scene 1",
+   "title": "A quick question",
    "caption": "You said what sounds right. It does too.",
    "say": "Quick. What's the capital of Australia? If you thought Sydney, you've slipped the way ChatGPT can. You said what sounds right. It's Canberra.",
    "picture": {
@@ -180,7 +180,7 @@
    }
   },
   {
-   "title": "Scene 2",
+   "title": "Word by word",
    "caption": "The cat sat on the... what?",
    "say": "ChatGPT writes by guessing the next word. Then the next. Then the next. Try it. The cat sat on the... See? You didn't look that up. One word just feels right.",
    "picture": {
@@ -313,7 +313,7 @@
    }
   },
   {
-   "title": "Scene 3",
+   "title": "A score for each",
    "caption": "Every word gets a score. A likely one goes in.",
    "say": "ChatGPT gives every word it knows a score, for how well it fits. Mat, very likely. Sofa, quite likely. Moon, hardly ever. A likely one goes in, and it starts again.",
    "picture": {
@@ -450,7 +450,7 @@
    }
   },
   {
-   "title": "Scene 4",
+   "title": "Lots of practice",
    "caption": "Wrong ones go down. Right ones go up.",
    "say": "It got good mostly by practising. Cover up the next word, in some real writing. Guess. Fish? Look. It was mat. So fish goes down a little, and mat goes up. Then again, and again, on more writing than you could read in a thousand years.",
    "picture": {
@@ -625,7 +625,7 @@
    }
   },
   {
-   "title": "Scene 5",
+   "title": "No library inside",
    "caption": "It keeps what goes together, not the books.",
    "say": "So there's no library inside. Some passages stick, but mostly it kept how words go together. Ask for the capital of France, and one word towers over all the rest. Paris.",
    "picture": {
@@ -770,7 +770,7 @@
    }
   },
   {
-   "title": "Scene 6",
+   "title": "When it slips",
    "caption": "Half remembered, the wrong word can win.",
    "say": "But when it only half remembers, the wrong word can win, like your Sydney. And it can sound just as certain.",
    "picture": {
@@ -895,7 +895,7 @@
    }
   },
   {
-   "title": "Scene 7",
+   "title": "Like a friend",
    "caption": "A well-read friend with a hazy memory.",
    "say": "So treat it like a friend who's read a huge amount, and half remembers it. Even when it looks things up on the web, check what matters.",
    "picture": {

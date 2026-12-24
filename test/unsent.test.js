@@ -70,6 +70,7 @@ describe('words typed and never sent', () => {
     keepSaid(tab, 'other', [SECRET]);
     keepFileKind(tab, 'make', 'pdf');
     keepHelp(tab, 'other', { says: SECRET });
+    keepWords(tab, `${TAB_WORDS_AT.line}other`, ['0', `${SECRET}, in a line half changed`]);
     assert.equal(saidFor(tab, 'other'), SECRET);
     writeNotes(tab, 'make', [`${SECRET}, on the home page`]);
     for (const place of Object.values(TAB_WORDS_AT)) assert.match(tab.all(), new RegExp(`^${place}`, 'm'), `${place} had something`);

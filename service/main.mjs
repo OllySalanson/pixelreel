@@ -210,8 +210,11 @@ if (bottle.key || bottle.reader) log(`Message in a Bottle is on${bottle.reader ?
 // where the front door is on, every email counts against Resend's free day (MailBudget), and sign-in links come first: the
 // rest may use 60 of the 100, so at least 40 are always left for people signing in
 const mailBudget = doorSet ? new MailBudget({ db: doorDb, near: (many) => owner?.mails(many), log }) : null;
+// what needs the owner (the day's money nearly spent, a plan paid for twice) is about money, and goes on as those emails do: it was one of the
+// rest, and so said nothing on the busy days it is for (24 Dec 2026)
+const ownerMail = mailBudget && bottle.mail ? mailBudget.wrap(bottle.mail, 'money') : bottle.mail;
 if (mailBudget && bottle.mail) bottle.mail = mailBudget.wrap(bottle.mail, 'other');
-if (bottle.mail && replyTo && !owner) tellOwner = (subject, text) => during('the owner being told', bottle.mail({ to: replyTo, subject, text }));
+if (ownerMail && replyTo && !owner) tellOwner = (subject, text) => during('the owner being told', ownerMail({ to: replyTo, subject, text }));
 // The day's summary for the admin (service/daybook.mjs): a page at /day for whoever holds the admin
 // key, and, where email is set up, an email each evening after 21:00 UTC, once a day. The service
 // may be asleep then (it sleeps when nobody uses it), so POST /day/send does the same for a schedule. Where the owner has a page
