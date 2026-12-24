@@ -458,6 +458,9 @@ function unchecked(raw, checked, language) {
   return { ...raw, scenes: [...raw.scenes.slice(0, -1), { ...last, caption: first && first.length <= LIMITS.captionChars ? first : last.title }] };
 }
 
+/** What `scene` says, as one line is told from another. */
+const lineIn = (scene) => tidyLine(scene.say ?? scene.caption);
+
 /** The most letters the line a reel's end says it taught may have: one short sentence (the website writer is asked for six short words). */
 export const TAUGHT_MOST = 80;
 
@@ -1665,7 +1668,7 @@ export class Reels {
    * Its picture for a link and its video say every line, so they are made again. Old recordings stay in the store: somebody half
    * way through hears the reel out as it began.
    *
-   * Resolves to { reel, clips, changed, scene } as it now is, or throws a LineError that says why not, with nothing changed.
+   * Resolves to { reel, clips, changed, scene, taught, checked } as it now is, or throws a LineError that says why not, with nothing changed.
    */
   change(id, asked) {
     const turn = (this.changing.get(id) ?? Promise.resolve()).then(() => this.#change(id, asked));
@@ -1678,15 +1681,16 @@ export class Reels {
     const status = await this.status(id);
     if (!status) throw new LineError('This reel has gone.', { status: 404 });
     if (status.state !== 'ready') throw new LineError('It can be changed once it is made.', { status: 409 });
-    const raw = unchecked(JSON.parse(await this.file(id, 'reel.json', status)), status.checked, status.language ?? 'english'), at = number - 1, before = raw.scenes[at];
+    const asItIs = JSON.parse(await this.file(id, 'reel.json', status)), raw = unchecked(asItIs, status.checked, status.language ?? 'english'), at = number - 1, before = raw.scenes[at];
     if (!Number.isInteger(number) || !before) throw new LineError('There is no such line.', { status: 400 });
     const said = String(before.say ?? before.caption ?? ''), say = tidyLine(given);
     if (!say) throw new LineError('Write what it should say.', { status: 400 });
+    const manifest = (await this.manifest(id, status)) ?? { clips: [] };
+    const now = (reel, clips, { changed = null, taught = null, checked = null }) => ({ reel, clips, changed, scene: number, taught, checked });
+    // it says so already: asked for again by somebody whose answer was lost on the way, it was refused as another page's change, for ever (24 Dec 2026)
+    if (say === tidyLine(said)) return now(asItIs, manifest.clips, status);
     // another page of theirs has changed it since this one was opened: what they see is not what they would be changing
     if (typeof was === 'string' && tidyLine(was) !== tidyLine(said)) throw new LineError('This line has been changed since. Look at it again.', { status: 409 });
-    const manifest = (await this.manifest(id, status)) ?? { clips: [] };
-    const now = (reel, clips, changed) => ({ reel, clips, changed, scene: number });
-    if (say === tidyLine(said)) return now(raw, manifest.clips, status.changed ?? null);
 
     // what it said before, put back: just as it was, picture and all, with the recording it had
     const kept = JSON.parse((await this.store.get(`reels/${id}/${LINES}`)) ?? '[]'), back = kept.findLast((one) => one.scene === number && tidyLine(one.was.say ?? one.was.caption) === say);
@@ -1697,29 +1701,46 @@ export class Reels {
       clip = await this.#readLine(id, status, raw, after);
       after = after.picture ? { ...after, picture: pacePicture(unpacedPicture(after.picture), say, clip.seconds) } : after;
     }
-    const next = { ...raw, scenes: raw.scenes.map((scene, i) => (i === at ? after : scene)) };
+    let next = { ...raw, scenes: raw.scenes.map((scene, i) => (i === at ? after : scene)) };
+    // as it was made, kept with the first line changed and handed on with each since: once every line is back, so is what it says it was checked on and
+    // what its end says it taught, as the pages it was checked on did say these words (24 Dec 2026)
+    const made = kept.find((one) => one.made)?.made ?? (status.changed ? null : { says: asItIs.scenes.map(lineIn), last: asItIs.scenes.at(-1).caption, taught: status.taught ?? null, checked: status.checked ?? null });
+    const whole = made !== null && next.scenes.every((scene, i) => lineIn(scene) === made.says[i]);
+    if (whole) next = { ...next, scenes: next.scenes.map((scene, i, { length }) => (i === length - 1 && made.checked ? { ...scene, caption: made.last } : scene)) };
+    const taught = whole ? made.taught : status.taught ? swapped(status.taught, swapsIn(said, say)) : null, checked = whole ? made.checked : null;
     const says = new Set(next.scenes.map((scene) => String(scene.say ?? scene.caption).trim())), old = manifest.clips.find((one) => one.text === said.trim());
     const clips = [...manifest.clips.filter((one) => says.has(one.text) && one.text !== clip.text), clip];
     if (!(await this.status(id))) throw new LineError('This reel has gone.', { status: 404 });   // deleted meanwhile
     if (old) kept.push({ scene: number, was: before, clip: old });
-    await this.put(id, LINES, JSON.stringify(kept.slice(-LINES_KEPT)));
+    await this.put(id, LINES, JSON.stringify(kept.slice(-LINES_KEPT).map(({ made: _, ...one }, i) => (i || !made ? one : { ...one, made }))));
     // whoever asks for it between these two finds every line it says in the recordings, before and after
     await this.put(id, 'audio/manifest.json', JSON.stringify({ ...manifest, clips: [...clips, ...(old && !says.has(old.text) ? [old] : [])] }));
     await this.put(id, 'reel.json', JSON.stringify(next));
     await this.put(id, 'audio/manifest.json', JSON.stringify({ ...manifest, clips }));
     for (const name of SAYS_IT_ALL) await this.store.remove(`reels/${id}/${name}`);
-    const reel = reelFromData(next), clipFor = clipLookup({ clips }), swaps = swapsIn(said, say);
+    const reel = reelFromData(next), clipFor = clipLookup({ clips });
     const changed = (status.changed ?? 0) + 1;
     await this.update(id, {
-      changed, checked: undefined, seconds: Math.round(timeline(reel.scenes.map((scene) => narrationMs(scene, clipFor(scene)))).total / 1000),
+      changed, checked: checked ?? undefined, seconds: Math.round(timeline(reel.scenes.map((scene) => narrationMs(scene, clipFor(scene)))).total / 1000),
       ...(status.copy ? { copy: { ...status.copy, changed: true } } : {}),
       // what its end says it taught, where that says what the line did
-      ...(status.taught ? { taught: swapped(status.taught, swaps) } : {}),
+      ...(taught ? { taught } : {}),
       video: this.videoAfterVoice ? 'queued' : 'none', videoPart: undefined
     });
     if (this.videoAfterVoice) this.enqueue({ id, kind: 'video' });   // one being drawn as it was is drawn again after (work())
     this.log(`${id}: scene ${number} was ${back ? 'put back as it was' : 'changed'} by whoever made it`);
-    return now(next, clips, changed);
+    return now(next, clips, { changed, taught, checked });
+  }
+
+  /**
+   * What the lines of reel `id` said before whoever made it changed them, for them to put back whenever they come: { [scene, from 1]: words }, those
+   * that say something else now. The service kept them all along, and only the page they were changed on knew it (24 Dec 2026).
+   */
+  async linesWere(id, reel) {
+    const kept = JSON.parse((await this.store.get(`reels/${id}/${LINES}`)) ?? '[]');
+    const were = Object.fromEntries((kept.find((one) => one.made)?.made.says ?? []).map((words, i) => [i + 1, words]));
+    for (const { scene, was } of kept) were[scene] ??= lineIn(was);   // changed before a reel was kept as it was made
+    return Object.fromEntries(Object.entries(were).filter(([scene, words]) => reel.scenes[scene - 1] && lineIn(reel.scenes[scene - 1]) !== words));
   }
 
   /** Scene `at` of reel `raw` saying `say` in the place of `said`, with what it shows, once it has been read for harm (`lines`): or a LineError. */

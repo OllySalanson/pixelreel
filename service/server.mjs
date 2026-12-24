@@ -199,7 +199,7 @@ async function handleReel(req, res, id, rest, context) {
     // A reel's link lets anybody watch it, and nobody hear what was typed to make it, nor of the reel it was made from: what says
     // anything of either is given only to an ask that brings the key its maker was given, as their page does (real-life F34 and F35, 24 Dec 2026)
     const before = status.follows ?? status.again ?? null;
-    const mine = (before || status.cannot || status.help || reels.momentOf || reels.moment(status).asked || ['writing', 'failed'].includes(status.state)) && await reels.owns(id, req.headers['x-reel-key']);
+    const mine = (before || status.cannot || status.help || status.changed || reels.momentOf || reels.moment(status).asked || ['writing', 'failed'].includes(status.state)) && await reels.owns(id, req.headers['x-reel-key']);
     // `paused`: no reel could be made for anyone just then (Pause, limits.mjs), so its page offers the reels that are ready
     // `givenBack`: it did not count as one of its maker's, which their page says
     if (status.state === 'failed') Object.assign(play, { error: whyNot(status, mine) }, status.paused ? { paused: true } : {}, mine && status.givenBack ? { givenBack: true } : {});
@@ -257,6 +257,7 @@ async function handleReel(req, res, id, rest, context) {
     if (status.state === 'ready') {
       play.reel = await reels.reel(id);
       play.clips = ((await reels.manifest(id))?.clips ?? []).map(clipAt);
+      if (mine && status.changed) play.were = await reels.linesWere(id, await reels.written(id));   // what its changed lines said before, for whoever changed them to put back (line.js)
       if (status.end?.logo) play.logo = `${baseUrl}/r/${id}/${LOGO}`;   // on its page, for whoever keeps the reel offline (kept.js)
       if (status.video === 'ready') play.video = `${baseUrl}/r/${id}/video.mp4${asChanged(status)}`;
       // or how its MP4 is getting on, for the page waiting to share it (Send it): 'none' (not asked for), 'queued', 'making', with how much is drawn, or 'failed'
@@ -863,8 +864,8 @@ async function handleLine(req, res, id, { reels, baseUrl, limits, money, trustPr
   const held = money ? await money.hold(voiceHold([{ say: asked.say }])) : null;
   if (held?.refused) { sendJson(res, 503, { error: NOT_NOW }); return; }
   try {
-    const { reel, clips, changed, scene } = await reels.change(id, asked);
-    sendJson(res, 200, { reel, clips: clips.map(clipsOf(baseUrl, id)), changed, scene });
+    const { clips, ...now } = await reels.change(id, asked);
+    sendJson(res, 200, { ...now, clips: clips.map(clipsOf(baseUrl, id)) });
   } catch (err) {
     if (!(err instanceof LineError)) throw err;
     log(`${id}: scene ${asked.scene} was not changed: ${err.kind ?? err.message}`);
