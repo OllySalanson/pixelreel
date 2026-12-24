@@ -346,6 +346,7 @@ export function startPlans(door) {
   const paint = (now) => {
     shown = now;
     const { pay = null } = now, late = pay?.state === 'late';
+    pick.toggleAttribute('data-late', late);
     for (const one of cards) {
       const plan = late ? null : now.plans.find(({ id }) => id === one.dataset.plan);
       one.hidden = !plan;

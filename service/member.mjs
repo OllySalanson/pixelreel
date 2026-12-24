@@ -123,7 +123,7 @@ function heapSvg(reelie, { from = 0, to = 240 } = {}) {
 export function plansHtml({ free, till }, { escape }) {
   const size = ({ reels, period, price, more = '', key }) => `<b>${reels}</b><p>reels a ${period} <strong>${price}</strong></p>${more && `<small>${more}</small>`}${key}`;
   const offer = ({ id, reels, price, prices, own }) => `
-        <li class="size" data-plan="${escape(id)}"${own ? ' data-own' : ''}${prices ? ` data-prices="${escape(JSON.stringify(prices))}"` : ''}>${size({ reels, period: 'month', price: `<span data-price>${escape(price)}</span> a month`, more: own ? 'Your name and logo at the end. Made first when it is busy.' : 'Stop any time.', key: `<button class="btn" type="button" data-choose>Get ${reels}</button>` })}</li>`;
+        <li class="size" data-plan="${escape(id)}"${own ? ' data-own' : ''}${prices ? ` data-prices="${escape(JSON.stringify(prices))}"` : ''}>${size({ reels, period: 'month', price: `<span data-price>${escape(price)}</span> <span class="size-per">a month</span>`, more: own ? 'Your name and logo at the end. Made first when it is busy.' : 'Stop any time.', key: `<button class="btn" type="button" data-choose>Get ${reels}</button>` })}</li>`;
   return `<div id="plans-pick">
       <div class="wall" id="wall" aria-hidden="true"><canvas></canvas><canvas class="wall-front" hidden></canvas><canvas class="wall-reelie" width="31" height="33"></canvas></div>
       <p class="account-says" id="plans-says" role="status"></p>
