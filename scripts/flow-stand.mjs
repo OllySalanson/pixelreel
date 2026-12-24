@@ -150,7 +150,9 @@ async function writer(source, { onProgress = () => {}, onPicked = () => {} } = {
     ] } };
   }
   const topic = filed(askedIn(source));
-  return { ...reel, ...(topic ? { topic } : {}), taught: TAUGHT[name], general: true };   // as Claude says of a reel that is nobody's own: the rules in saved.mjs say it too, or it is not kept
+  // what no reel can do yet, by the plainest way of asking for it, as Claude names it from any (UNDONE in service/reels.mjs)
+  const undone = Object.entries({ photo: /\bmy (?:photo|picture|drawing) in it\b/i, music: /\bwith music\b/i, ownvoice: /\bin my own voice\b/i, long: /\b(?:[5-9]|\d\d) minutes long\b/i }).find(([, asks]) => asks.test(askedIn(source)))?.[0];
+  return { ...reel, ...(topic ? { topic } : {}), ...(undone ? { undone } : {}), taught: TAUGHT[name], general: true };   // as Claude says of a reel that is nobody's own: the rules in saved.mjs say it too, or it is not kept
 }
 
 /** What the stand-in writer files a question under, by a word of it: a topic of somebody's health, money or rights (CAREFUL in service/daybook.mjs), or none. */

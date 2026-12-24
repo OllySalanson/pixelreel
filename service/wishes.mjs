@@ -16,10 +16,16 @@ const SEP = String.raw`(?:[,;:(]|\s[-–\u2014])\s*(?:and\s+|but\s+)?`;
 /** Where a wish ends: at the end, or thanks, or a reader's name after it. "In French, please help" is not one. */
 const END = String.raw`(?=[\s,.!?)]*(?:$|:|thanks?\b|thank you\b|ta\b|(?:and\s+)?read by\b))`;
 
+/** Or who it is for, and why: "in Arabic please, my mum does not read English", "in Urdu for my dad". Not "in French for my holiday", which is about the language. */
+const WHO = String.raw`(?:my\s+(?:mum|mom|mam|dad|nan|nana|gran|granny|grandma|grandad|parents|wife|husband|partner|son|daughter|brother|sister|aunt|auntie|uncle|cousin|friend|neighbou?r|family|carer|client|patient|tenant|customer)s?|him|her|them|she|he|they|we|i|somebody|someone|people)\b`;
+const FOR = String.raw`(?=\s*,?\s+(?:please\s+|pls\s+)?(?:for|so(?:\s+that)?|as|because|cos)\s+${WHO}|\s*,\s*${WHO})`;
+/** Why, which is about whoever it is for: "she does not speak English" asks nothing about speaking. */
+const WHY = re`(?:,\s*|\s(?:as|because|cos|so(?:\s+that)?)\s+)${WHO}.*$`;
+
 /** Set apart from the question, it can only be about the reel: after a comma, a dash or a bracket, with "please", or before a colon. */
 const APART = [
   re`${SEP}${IN}(?:,?\s+(?:please|pls|plz)\b)?${END}`,
-  re`\b${IN},?\s+(?:please|pls|plz)\b${END}`,
+  re`\b${IN},?\s+(?:please|pls|plz)\b(?:${END}|${FOR})`,
   re`^(?:please\s+)?(?:all\s+)?${IN}(?:\s+please\b(?!\s+help)|\s*(?:[:,.!)]|$))`,
   re`(?:^|${SEP})${LANGUAGE}(?:\s+version)?,?\s+please\b${END}`,
   re`^\W*(?:(?:please|can|could|would|will|you|i|we|want|need|like|d|to|have|get|make|do|me|us)\W+)*(?:an?\s+)?(?:[\w-]+\s+)?(?:reel|video|cartoon)\s+${IN}`
@@ -30,7 +36,7 @@ const OWN = Object.entries({ french: 'en\\s+fran[cç]ais', german: 'auf\\s+deuts
   .map(([language, words]) => [language, re`(?:^|[\s,(])${words}${PLEASE}`]);
 
 /** Said straight on, it is where somebody asks for a thing to be done, and not about the language: "explain mortgages in French", never "explain the subjunctive in Spanish". */
-const STRAIGHT = re`\b${IN}${END}`;
+const STRAIGHT = re`\b${IN}(?:${END}|${FOR})`;
 const ASKS = /^\W*(?:(?:please|can|could|would|will|you|i|want|need|like|d|to|have|us|we)\W+)*(?:explain|tell|make|give|show|describe|create|the same|a\s+(?:[\w-]+\s+){0,2}(?:reel|video|film|cartoon|story))\b/i;
 const OF_IT = /\b(?:words?|phrases?|order|ask for|greet\w*|introduce|write|writing|written|sing|sung|songs?|names?|letters?|articles?|cases?|accents?|perfect|sentences?|months|difference between|thank you)\b/i;
 /** Grammar, and what is learnt first, is about the language even with a comma before it: "the perfect tense in French please". */
@@ -63,19 +69,28 @@ const KIND = re`${READ_BY}(?:an?\s+(?:[\w-]+\s+){0,2}(?:man|woman|lady|girl|boy|
 const reads = (name) => re`${READ_BY}${name}${NAMED}|\b(?:in|with|use|using)\s+${name}['’]?s\s+voice\b`;
 const QUESTION = /^\W*(?:why|how|what|who|when|where|which|is|are|was|were|does|do|did|should)\b/i;
 
-/** The language that `words`, a sentence of a note, ask for the reel to be in, or null; `{ perhaps }` where that may be the language of what they were sent. */
+/** Why a thing they saw is in French is no wish for it, and nor is what a number is called there: "why is this video in French", "why is 99 so long in French". */
+const THERE = re`\d|\b(?:this|that|it|these|they)\s+(?:[\w-]+\s+){0,4}${IN_ONE}`;
+/** Asked straight on of something else than the language, a question may be about it or for it: "how do planes fly in French", "tides (French)". */
+const MAYBE = re`(?:\b${IN}|\(\s*(?:in\s+)?${LANGUAGE}\s*\))[\s.!?)]*$`;
+
+/** The language that `words`, a sentence of a note, ask for the reel to be in, or null; `{ perhaps }` where that may be the language of what they were sent, `unsure` too where it may be what they ask about. */
 function languageIn(words) {
   if (TELLS.test(words) || IS_IN.test(words)) return null;
   const sent = SENT.exec(words);
   if (sent) return ASKS.test(words) ? { perhaps: sent[1].toLowerCase() } : null;
   const it = IT.exec(words);
   if (it) return it[1].toLowerCase();
-  if (SAYING.test(words) || GRAMMAR.test(words)) return null;
+  const what = words.replace(WHY, '');
+  if (SAYING.test(what) || GRAMMAR.test(what)) return null;
   const apart = APART.map((one) => one.exec(words)).find(Boolean);
   if (apart) return apart[1].toLowerCase();
   const own = OWN.find(([, said]) => said.test(words));
   if (own) return own[0];
-  return ASKS.test(words) && !OF_IT.test(words) ? STRAIGHT.exec(words)?.[1].toLowerCase() ?? null : null;
+  if (OF_IT.test(words)) return null;
+  if (ASKS.test(words)) return STRAIGHT.exec(words)?.[1].toLowerCase() ?? null;
+  const maybe = THERE.test(words) ? null : MAYBE.exec(words), one = (maybe?.[1] ?? maybe?.[2])?.toLowerCase();
+  return SPOKEN.includes(one) ? { perhaps: one, unsure: true } : null;
 }
 
 /**
@@ -90,7 +105,7 @@ export function wishIn(source, { languages = [], narrators = [] } = {}) {
     for (const words of note.split(/(?<=[.?!])\s+/).map((one) => one.trim()).filter(Boolean)) {
       const asked = school ? null : languageIn(words), language = asked?.perhaps ?? asked;
       if (language === 'english' || languages.includes(language)) { if (!asked.perhaps) wish.language = language; else if (language !== 'english') wish.perhaps = language; }
-      else if (language) wish.cannot = 'language';
+      else if (language && !asked.unsure) wish.cannot = 'language';   // of one that nobody may have asked for, nothing is said
 
       // "how is the shipping forecast read by the BBC" is a question; "why is the sky blue, read by Hugh" is one with a wish after it
       const spoken = TELLS.test(words) ? '' : QUESTION.test(words) ? /[,;:(].*$/.exec(words)?.[0] ?? '' : words;
