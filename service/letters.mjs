@@ -92,7 +92,7 @@ export function createLetters({ baseUrl, free = null, seller = null, who = false
     /** A month's reels all made: `most` of them, when more come (`back`), whether they are free (`paying` false), and the cheapest plan with more (`plan`, { reels, price }, or null for none). Each day here and below is said in `zone`. */
     used: ({ most, more = most, back, zone = null, paying = false, plan = null, stops }) => letter(baseUrl, {
       subject: `You have made your ${most} for this month`, before: `${more} more come on ${dayOf(back, zone)}.`, picture: 'used', title: `All ${most} made.`,
-      lines: [`${more} more come on ${kept(dayOf(back, zone))}${paying ? '' : ', free'}.`, ...(plan ? [`Want more now? ${plan.reels} a month is\u00a0${plan.price}.`] : [])],
+      lines: [`${more} more come on ${kept(dayOf(back, zone))}${paying ? '' : ', free'}.`, ...(plan ? [`Want more now? ${plan.reels} for\u00a0${plan.price} a month.`] : [])],
       button: plan ? { words: 'See the plans', to: `${baseUrl}/plans` } : { words: 'See your reels', to: `${baseUrl}/yours` }, why: joined, stops, tag: 'used'
     }),
     /** Something new, to whoever ticked New things: `title`, a few `lines` and one `button`. */

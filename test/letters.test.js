@@ -87,7 +87,7 @@ describe('what each email says', () => {
 
   it('says what the account has, as the service is set', () => {
     assert.match(all.welcome.text, /^You're in\. 2 reels to make\.\n\nAsk a question.*\n\nYou get 2 more every month, free\.\n/);
-    assert.match(all.used.text, /^All 2 made\.\n\n2 more come on 1\u00a0February, free\.\n\nWant more now\? 10 a month is\u00a0£1\.\n\nSee the plans:\nhttps:\/\/reels\.example\/plans\?mail=used\n/);
+    assert.match(all.used.text, /^All 2 made\.\n\n2 more come on 1\u00a0February, free\.\n\nWant more now\? 10 for\u00a0£1 a month\.\n\nSee the plans:\nhttps:\/\/reels\.example\/plans\?mail=used\n/);
     const open = createLetters({ baseUrl: BASE });
     assert.doesNotMatch(open.welcome({ stops }).text, /\d+ reels|every month/, 'no number where there is no limit');
     assert.match(open.used({ most: 2, back: JAN, stops }).text, /See your reels:\nhttps:\/\/reels\.example\/yours\?mail=used\n/, 'and no word of plans with none to buy');
@@ -192,7 +192,7 @@ describe('who is sent which', () => {
     assert.equal(await post.used(id, FREE, '£1'), false, 'one is left');
     await make(id);
     assert.ok(await post.used(id, FREE, '£1'));
-    assert.match(sent[0].text, /2 more come on 1\u00a0February, free\.\n\nWant more now\? 10 a month is\u00a0£1\./);
+    assert.match(sent[0].text, /2 more come on 1\u00a0February, free\.\n\nWant more now\? 10 for\u00a0£1 a month\./);
     assert.equal(await post.used(id, FREE), false, 'said already');
     now = Date.parse('2027-02-03T10:00:00Z');
     assert.equal(await post.used(id, FREE), false, 'a new month, with none made');

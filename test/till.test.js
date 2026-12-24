@@ -1182,12 +1182,12 @@ describe('the pages, with the till off and on', () => {
       return [...list.matchAll(/<li[^>]*><svg[\s\S]*?<\/svg><span>([\s\S]*?)<\/span><\/li>/g)].map(([, words]) => words.replace(/<[^>]+>/g, ''));
     };
     const least = { reels: 9, prices: { GB: '£3', US: '$5' } }, sold = { ...on, till: { ...on.till, least } };
-    assert.deepEqual(said(sold), ['2 free a month, or 9 for £3', 'No card or sign-up to start']);
+    assert.deepEqual(said(sold), ['2 free a month, or 9 for £3 a month', 'No card or sign-up to start']);
     const drawn = (door) => /<ul class="promises"[^>]*>\s*<li>(<svg[\s\S]*?<\/svg>)/.exec(page('home', door))[1];
     assert.notEqual(drawn(sold), drawn(off), 'beside a present, as a pound coin looks as if it wants money, and is nobody\'s in New York');
-    assert.match(page('home', sold), /2 free a month<span data-costs="\{&quot;GB&quot;:&quot;£3&quot;,&quot;US&quot;:&quot;\$5&quot;\}">, <span class="whole">or 9 for <span data-cost>£3<\/span><\/span><\/span>/, 'the price in each country, for the page to say its reader\'s own (showCosts, place.js)');
-    assert.deepEqual(said({ ...sold, free: { most: 1, period: 'day' } }), ['1 free a day, or 9 a month for £3', 'No card or sign-up to start'], 'never as if both were for a day');
-    assert.deepEqual(said({ ...sold, signUp: false }), ['2 free a month, or 9 for £3', 'No sign-up'], 'where nobody signs up at all');
+    assert.match(page('home', sold), /2 free a month<span data-costs="\{&quot;GB&quot;:&quot;£3&quot;,&quot;US&quot;:&quot;\$5&quot;\}">, <span class="whole">or 9 for <span data-cost>£3<\/span> a month<\/span><\/span>/, 'the price in each country, for the page to say its reader\'s own (showCosts, place.js)');
+    assert.deepEqual(said({ ...sold, free: { most: 1, period: 'day' } }), ['1 free a day, or 9 for £3 a month', 'No card or sign-up to start'], 'never as if both were for a day');
+    assert.deepEqual(said({ ...sold, signUp: false }), ['2 free a month, or 9 for £3 a month', 'No sign-up'], 'where nobody signs up at all');
     // and Add to your phone, which said it was free and no more (24 Dec 2026)
     const phone = (door) => {
       const all = page('app', door).match(/No app shop,[^.<]*\./g);
