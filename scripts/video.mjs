@@ -12,7 +12,9 @@ import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
-import { COLOURS, drawEnding, drawName, frameLayout, PICTURE_FONT } from '../site/js/ending.js';
+import { COLOURS, drawEnding, drawName, frameLayout, NAMED_BY, PICTURE_FONT } from '../site/js/ending.js';
+import { sad } from '../site/js/gentle.js';
+import { filmOf, paintWindUp, WINDUP_S } from '../site/js/windup.js';
 import { createKit, H, W } from '../src/kit.js';
 import { clipLookup } from '../src/reel.js';
 import { clockTime, GAP_MS, locate, narrationMs, timeline, typedLength } from '../src/timing.js';
@@ -134,7 +136,9 @@ export async function renderVideo(dir, out, { fps = 20, scale = 4, named = true,
   const durations = reel.scenes.map((s, i) => narrationMs(s, clips[i]));
   const line = timeline(durations, GAP_MS);
   const ending = theirs ? Boolean(theirs.name || theirs.web || theirs.logo) : named;
-  const total = line.total + (ending ? NAME_MS : 0);
+  // before ours, the story is wound back on to its reel, as at the end of its page (site/js/windup.js), unless it is no moment to play
+  const winds = named && !theirs && !sad(reel.title) ? Math.round(WINDUP_S * 1000) : 0;
+  const total = line.total + winds + (ending ? NAME_MS : 0);
   const silent = clips.map((c, i) => (c ? null : i + 1)).filter(Boolean);
 
   const images = {};
@@ -176,11 +180,20 @@ export async function renderVideo(dir, out, { fps = 20, scale = 4, named = true,
     const write = (buf) => new Promise((ok, fail) => encoder.stdin.write(buf, (err) => (err ? fail(err) : ok())));
 
     let end = null;   // the end stands still, so it is drawn once
+    const film = { n: reel.scenes.length, title: reel.title, picture: filmOf(g, { reel, durations, blank: createCanvas, sharp: () => scale, images }), foot: 150, stage: false, home: NAMED_BY };
 
     for (let n = 0; n < frames; n++) {
       if (n % (fps * 10) === 0) log(`  ${Math.round((100 * n) / frames)}%`);
       if (n % (fps * 2) === 0) progress(n / frames);
       const at = (n * 1000) / fps;
+      if (winds && at >= line.total && at < line.total + winds) {
+        g.setTransform(scale, 0, 0, scale, 0, 0);
+        g.imageSmoothingEnabled = false;
+        paintWindUp(px, { t: (at - line.total) / 1000, ...film });
+        drawCaption(g, layout, reel.scenes, reel.scenes.length - 1, Infinity);
+        await write(canvas.data());
+        continue;
+      }
       if (ending && at >= line.total) {
         if (!end) {
           if (theirs) drawEnding(g, px, layout, scale, theirs, logo); else drawName(g, px, layout, scale, reel.language ?? language);
