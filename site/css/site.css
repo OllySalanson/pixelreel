@@ -325,16 +325,13 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
   .hero > .hero-in { grid-template-columns: minmax(0, 46rem) minmax(15rem, 1fr); column-gap: clamp(2rem, 3vw, 3.5rem); width: min(100% - 2 * var(--gutter), var(--page)); }
   .hero > .hero-in > * { grid-column: 1; }   /* no :has() in these two: Firefox 115, the last for Windows 7, has containers and not that, and drew the big words down the page a letter to a line */
   .hero-in > .hero-peek { display: block; grid-column: 2; grid-row: 2; align-self: start; justify-self: end; width: min(100%, 22rem); }
-  .hero-in:has(> .make-newest) > .hero-peek { grid-row: 3; }   /* beside the box, not the way to the newest reel over it */
 }
 /* Where the box is alone in its column (a phone, a tablet, a narrow window, the biggest letters), what stands beside it is over it,
    lower, so the box and Make it stay on the first screen of a phone. With the box alone, a fresh marker gave a phone's first screen 3
-   of 5 for showing nothing of what comes back (flow round, 16 Dec 2026). Not where the way back to the visitor's own newest reel
-   stands over the box, which shows what comes back already */
+   of 5 for showing nothing of what comes back (flow round, 16 Dec 2026). */
 @container hero not (min-width: 72rem) {
   .hero-in > :first-child { order: -2; }   /* the big words, then it, then the box */
   .hero-in > .hero-peek { display: block; order: -1; width: min(100%, 30rem); margin-block: -0.5rem; }   /* closer to the words and the box than they are to each other, as they go together */
-  .hero-in:has(> .make-newest) > .hero-peek { display: none; }
 }
 /* and not on a phone 320 wide, nor with bigger letters on a phone (narrower than 22 of the reader's own rem), where it
    pushed the box and Make it under the first screen */
@@ -394,7 +391,7 @@ html[data-paper="night"] :is(.hero-lead, .mynotes-get) > mark { padding: 0; colo
 /* "Read by Imogen", but on the smallest phone, or in the biggest letters on any, where the row has room only for the name */
 @container hero (min-width: 22rem) { :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] .mynotes-voice.in-row > .sr-only { position: static; width: auto; height: auto; margin: 0; clip-path: none; overflow: visible; } }
 @container hero (min-width: 72rem) {
-  :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] { grid-template-rows: auto 1fr; &:has(> .make-newest) { grid-template-rows: auto auto 1fr; } }
+  :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] { grid-template-rows: auto 1fr; }
 }
 @container hero not (min-width: 72rem) { :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] > .munch { order: 1; } }
 @container hero not (min-width: 34rem) {
@@ -411,20 +408,17 @@ html[data-paper="night"] :is(.hero-lead, .mynotes-get) > mark { padding: 0; colo
     & .mynotes-make { flex: none; width: calc(100% - var(--u) * 3); margin-inline: calc(var(--u) * 1.5); padding: 0.35em 0.3em 0.4em; font-size: min(1.875rem, 7.7cqi); }   /* a row of its own, as wide as a thumb finds */
   }
 }
-/* Somebody signed in (front.mjs): the same box asks what to make next, wide, and beside it stands their newest reel, or four ways to
-   begin where none was made here; with no new reels left, when more come in place of the box, and beside it that same reel (four of ours stood there, as if theirs
-   had gone: fresh eyes 10, 23 Dec 2026), or, where none was made here, some to watch. boot.js says
-   which before the page is drawn (data-account, data-newest and data-left on <html>). What Pixel Reel is, its promises and the
-   example are for somebody new to it */
+/* Somebody signed in (front.mjs): the same box asks what to make next, wide, and beside it stand four ways to begin; with no new
+   reels left, when more come in place of the box, and beside it some to watch. boot.js says which before the page is drawn
+   (data-account and data-left on <html>). What Pixel Reel is, its promises and the example are for somebody new to it */
 #hero-title > :is(.for-out, .for-in, .for-used, .for-paid) { width: auto; max-width: none; margin: 0; padding: 0; color: inherit; background: none; box-shadow: none; }   /* only Watch the answer. has the gold mark */
-:root:not([data-account="in"]) .for-in, #hero-title > :is(.for-used, .for-paid), .just-paid, .next-reel, .starters, .used-now, .watch-joined { display: none; }
-:root[data-account="in"] :is(.for-out, #make > .hero-peek, #make > .make-newest, #make .hero-lead, #make .promises, #make .mynotes-title, #make .mynotes-head) { display: none; }
+:root:not([data-account="in"]) .for-in, #hero-title > :is(.for-used, .for-paid), .just-paid, .starters, .used-now, .watch-joined { display: none; }
+:root[data-account="in"] :is(.for-out, #make > .hero-peek, #make .hero-lead, #make .promises, #make .mynotes-title, #make .mynotes-head) { display: none; }
 :root[data-account="in"][data-left="none"] :is(#hero-title > .for-in, #make > .mynotes, #make > .front-start) { display: none; }
 :root[data-account="in"][data-left="none"] #hero-title > .for-used { display: block; }
-:root[data-account="in"][data-newest] #make > .next-reel,
-:root[data-account="in"]:not([data-newest]):not([data-left="none"]) #make > .front-start,
+:root[data-account="in"]:not([data-left="none"]) #make > .front-start,
 :root[data-account="in"][data-left="none"] #make > .used-now,
-:root[data-account="in"][data-left="none"]:not([data-newest]) #make > .front-watch { display: grid; }
+:root[data-account="in"][data-left="none"] #make > .front-watch { display: grid; }
 /* straight after paying, once (boot.js, startThanks in till.js): that it is paid is the first thing on the page, in the place of its big
    words, and what they have under it, with room kept for both as they come. How many are left beside Make it would say it twice, and
    the tick-box that asks more about a reel looked like something to agree to (four fresh readers, 23 Dec 2026) */
@@ -444,27 +438,6 @@ html[data-paper="night"] :is(.hero-lead, .mynotes-get) > mark { padding: 0; colo
 .left-tag { align-self: center; margin-inline: auto 0.9rem; font-weight: 700; font-size: 1.0625rem; white-space: nowrap; }
 .left-tag:empty { display: none; }
 .left-tag:not(:empty) + .mynotes-make { margin-inline-start: 0; }
-/* their newest reel and the key that sends it, in one card framed as a poster is, as wide as its column and as tall as the box beside
-   it. Its place is kept until it comes (startNext, mine.js). The key hung under it, narrower than it, belonging to nothing (23 Dec 2026) */
-.next-reel { grid-template-rows: auto 1fr auto; margin: calc(var(--u) * 2); color: var(--cream); background: var(--navy);
-  box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 4) 0 0 var(--cast); }
-.next-reel .poster { --foot: 0.35rem; width: 100%; margin: 0; box-shadow: none; }
-.next-reel .poster:has(> .shot[data-reel])::before, .next-reel .poster:has(> .shot[data-reel])::after { display: none; }   /* a small Play in its foot: Watch, under it, is the same in words */
-.next-reel .poster .poster-meta { font: 400 1.0625rem/1.3 var(--font); }
-.next-reel .poster:has(> .shot[data-reel]) > .poster-meta { margin-right: var(--side); min-height: 0; }
-.next-reel .poster-meta > :empty { display: none; }
-.next-reel .poster:focus-visible { transform: none; box-shadow: none; }
-@media (hover: hover) { .next-reel .poster:hover { transform: none; box-shadow: none; } }
-.next-reel .poster:focus-visible { outline: var(--u) solid var(--gold); outline-offset: calc(var(--u) * -1); }
-/* its two keys, one size: Send was as wide as the card and Play a small square, and all four wanted to watch it first */
-.next-keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.75rem, 1fr)); align-self: end; gap: 0.5rem 0.75rem; margin: 0 1rem 0.75rem; }
-.next-keys .btn { width: auto; padding-inline: 0.75rem; }
-#next-watch::before { content: ''; flex: none; width: 0.7em; height: 0.8em; background: currentColor; clip-path: polygon(0 0, 28.6% 0, 28.6% 12.5%, 57.2% 12.5%, 57.2% 25%, 85.8% 25%, 85.8% 37.5%, 100% 37.5%, 100% 62.5%, 85.8% 62.5%, 85.8% 75%, 57.2% 75%, 57.2% 87.5%, 28.6% 87.5%, 28.6% 100%, 0 100%); }
-.next-reel .poster-kind { color: var(--cream); }
-#next-poster:empty { aspect-ratio: 4 / 3; background: var(--night); }
-.next-reel .btn .px { width: 1.75rem; height: auto; }
-.next-says { max-width: none; margin: 0 1.1rem 1rem; scroll-margin-bottom: 2rem; font-weight: 700; }   /* the card's edge comes into sight with it */
-.next-says:empty { display: none; }
 /* small moving pictures to press, two by two: the ways to begin, and what to watch until more reels come */
 .starters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; margin: var(--u); padding: 0; list-style: none; align-content: start; }
 .starters li { display: grid; grid-template-columns: minmax(0, 1fr); }
@@ -473,7 +446,7 @@ html[data-paper="night"] :is(.hero-lead, .mynotes-get) > mark { padding: 0; colo
 .starter span { display: grid; align-items: center; min-height: 2.75rem; padding: 0.55rem 0.8rem; }
 .used-now { gap: 1rem; justify-items: start; align-content: start; }
 .used-now p { margin: 0; font-size: 1.375rem; }
-:root[data-account="in"] #make { width: min(100% - 2 * var(--gutter), var(--page)); padding-block: 1.5rem calc(13rem + var(--u) * 4); row-gap: 1rem; }   /* the hills and Reelie under it, on a little less room than somebody new has: their own reels come next */
+:root[data-account="in"] #make { width: min(100% - 2 * var(--gutter), var(--page)); padding-block: 1.5rem calc(13rem + var(--u) * 4); row-gap: 1rem; }   /* the hills and Reelie under it, on a little less room than somebody new has */
 :root[data-account="in"] #hero-title { font-size: clamp(1.9rem, 2vw + 1.4rem, 3rem); line-height: 1.1; }
 :root[data-account="in"] #make > .mynotes { gap: 0.6rem; margin: calc(var(--u) * 2); padding: 0.9rem 1rem 1rem; }
 /* theirs is the one thing to press, so Make it is gold from the first, and the line it waits for is framed in ink alone: gold round the
@@ -490,7 +463,7 @@ html[data-paper="night"] :is(.hero-lead, .mynotes-get) > mark { padding: 0; colo
 :root[data-account="in"] #make .mynotes-try-one { position: relative; padding-inline: 0.9rem 2.5rem; }
 :root[data-account="in"] #make .mynotes-try-one::before { display: none; position: absolute; inset: 0 0 0 auto; min-inline-size: 2.5rem; }
 :root[data-account="in"] #make .mynotes-try-one[aria-pressed='true']::before { display: block; }
-/* two of them where they stand one over another: with four the box was far taller than the reel beside it, whose card had a gap in its middle */
+/* two of them where they stand one over another: with four the box was far taller than what stands beside it */
 @container (width < 32rem) {
   :root[data-account="in"] #make .mynotes-try-list > li:nth-child(n + 3) { visibility: hidden; }
   :root[data-account="in"] #make .mynotes-try-list > li:nth-child(odd) { grid-area: 1 / 1; }
@@ -500,9 +473,9 @@ html[data-paper="night"] :is(.hero-lead, .mynotes-get) > mark { padding: 0; colo
   /* the big words over both, and the box and what is beside it one height, level at the top and at the foot */
   :root[data-account="in"] #make { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: 2rem; }
   :root[data-account="in"] #make > :is(:first-child, .just-paid) { grid-column: 1 / 3; }
-  :root[data-account="in"] #make > :is(.mynotes, .used-now, .next-reel, .starters) { grid-column: 1; grid-row: 2; }
-  :root[data-account="in"] #make > :is(.next-reel, .starters) { grid-column: 2; }
-  :root[data-account="in"][data-paying="yes"] #make > :is(.mynotes, .used-now, .next-reel, .starters) { grid-row: 3; }
+  :root[data-account="in"] #make > :is(.mynotes, .used-now, .starters) { grid-column: 1; grid-row: 2; }
+  :root[data-account="in"] #make > .starters { grid-column: 2; }
+  :root[data-account="in"][data-paying="yes"] #make > :is(.mynotes, .used-now, .starters) { grid-row: 3; }
   /* the leaves beside the big words, in the room there is, and the rest under those */
   :root[data-account="in"][data-paying="yes"] #make > :first-child { grid-area: 1 / 1; }
   :root[data-account="in"][data-paying="yes"] #make > .just-paid[data-leaves] { display: contents; }
@@ -511,14 +484,14 @@ html[data-paper="night"] :is(.hero-lead, .mynotes-get) > mark { padding: 0; colo
   .just-paid[data-leaves] > p { grid-area: 2 / 1; align-self: end; }
   :root[data-account="in"] #make :is(.mynotes-add, .mynotes-box) { flex: 1 0 auto; }
   :root[data-account="in"] #make .mynotes-box { min-height: 7.5rem; font-size: 1.75rem; }
-  :root[data-account="in"]:not([data-newest]) #make .mynotes-box { min-height: 17rem; }
+  :root[data-account="in"] #make .mynotes-box { min-height: 17rem; }
   :root[data-account="in"] #make .mynotes-make { min-width: 9rem; }
   /* who reads, in words: a name alone was nobody they knew (all four, twice) */
   .mynotes-voice.in-row { margin-inline-start: var(--u); gap: 0.4em; }
   .mynotes-voice.in-row > .sr-only { position: static; width: auto; height: auto; margin: 0; clip-path: none; overflow: visible; }
 }
 /* the ways to begin are instead of the things to try, but for the reels that are ready once none can be made (offerReady, notes.js) */
-:root[data-account="in"]:not([data-newest]) #make .mynotes:not([data-closed]) .mynotes-try { display: none; }
+:root[data-account="in"] #make .mynotes:not([data-closed]) .mynotes-try { display: none; }
 @container hero not (min-width: 60rem) {
   :root[data-account="in"] #make { padding-block: 0.75rem calc(15rem + var(--u) * 2); row-gap: 0.5rem; }
   :root[data-account="in"] #make .mynotes:not([data-closed]) .mynotes-try { display: none; }
@@ -529,11 +502,8 @@ html[data-paper="night"] :is(.hero-lead, .mynotes-get) > mark { padding: 0; colo
   :root[data-account="in"] #make .mynotes-make { flex: 1 0 auto; min-height: 2.75rem; padding-inline: 0.8rem; white-space: nowrap; }   /* the rest of the keys' row, or a row of its own on the narrowest */
   :root[data-account="in"] #make .left-tag { margin-inline-end: 0.4rem; padding-inline-start: 0.6rem; font-size: 1rem; }
   :root[data-account="in"] #make .mynotes-keys > .mynotes-make { max-width: 20rem; margin-inline: calc(var(--u) * 2); }   /* clear of the frame on both sides, on a row of its own */
-  .next-reel { gap: 0.5rem; margin: 1rem calc(var(--u) * 2) calc(var(--u) * 2); }   /* clear of the box over it, and its shadow */
   :root[data-account="in"][data-paying="yes"] #make > .just-paid { margin-bottom: 0; }
   .just-paid p { line-height: 1.45; }   /* Make it whole on the first screen of the smallest phone */
-  .next-reel .poster { --foot: 0.4rem; }
-  .next-reel .btn { width: auto; min-height: 2.75rem; }
   .starters { --wide: 7.75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(var(--wide), 40%)), 1fr)); gap: 0.6rem; margin: var(--u); }   /* one under another where big letters need the room */
   :root[data-font="opendyslexic"] .starters { --wide: 10rem; }   /* its letters are wider */
   .starter { font-size: 1rem; }
@@ -543,10 +513,7 @@ html[data-paper="night"] :is(.hero-lead, .mynotes-get) > mark { padding: 0; colo
 /* Under the box: someone's own reels where they have some, or one reel to watch first where they have none, never both
    (boot.js says which before the page is drawn, so nothing comes late and moves the page); then the examples, more to
    watch after the first, or something new to someone coming back */
-.home-mine { display: none; }
-:root[data-mine] .home-mine { display: block; }
 :root[data-mine] .home-first { display: none; }
-.home-mine .posters.mine-list { margin-top: 0; }
 /* the reel someone new watches first is not among the rest for them (postersHtml, service/site.mjs) */
 :root:not([data-mine]) .posters > .poster-first, :root[data-mine] .posters > .poster-spare { display: none; }
 .examples-new { display: none; }
@@ -557,7 +524,7 @@ html[data-paper="night"] :is(.hero-lead, .mynotes-get) > mark { padding: 0; colo
 #examples-title { font-size: min(clamp(2.1rem, 3.4vw + 1rem, 3.75rem), 10vw); }
 /* in the box's column, so what is under it starts where it does: at the page's own width, they started 220 pixels left of
    it at 1280 x 800, as if they were something else's. The examples are a band of night of their own, as wide as the page */
-:is(.home-mine, .home-first) > .wrap { width: min(100% - 2 * var(--gutter), 46rem); }
+.home-first > .wrap { width: min(100% - 2 * var(--gutter), 46rem); }
 /* the way on, under a list: bold, underlined in gold, with an arrow as Before this has */
 .home-all { margin-top: 1.75rem; max-width: none; font-weight: 700; }
 .home-all a { display: inline-block; padding-block: 0.65rem; text-decoration-color: var(--gold); }
@@ -1528,6 +1495,10 @@ html:not([data-made]) .watch-foot > .row > button[data-website] { display: none 
 /* what comes under a reel once it is made, on the page of one still being made: there, out of sight, keeping its room until
    it comes (reelFoot in service/site.mjs, watch.js, kept.js), so nothing under it moves when it does (round 126, Priya) */
 .watch-foot [data-coming], #watch-again[data-coming] { visibility: hidden; }   /* and the remakes, under the box beside it */
+/* a reel that showed who to ring is on no list until its maker says so: one quiet line, with its key, in the place of Save to Your reels (AWAY, mine.js) */
+.watch-away:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+.watch-away > span { flex: 0 1 auto; min-width: 0; }
+.watch-in[data-away] #watch-keep { display: none; }
 /* a reel made from the notes left on another: the way back to that one, over the player */
 .watch-before { max-width: none; margin: 0 0 0.75rem calc(var(--u) * 2); font-weight: 700; color: inherit; }
 /* what a reel is, over its player on its own page, for whoever was sent its link and knows nothing else (round P8 on a
@@ -1560,14 +1531,6 @@ html:not([data-made]) .watch-foot > .row > button[data-website] { display: none 
 :root[data-joined] .watch-what { display: none; }
 :root[data-joined] .watch { padding-top: 0.75rem; }
 .watch-joined .px { flex: none; width: 1.5rem; height: auto; }
-/* over the box on the home page, the way back to the newest reel made here (notes.js): Back, pressed while it was written
-   or once it was made, came to an empty box with no word of it, as if it had gone, and Make it ready to make it again
-   (round 155, Priya). Over the box's frame, not in it: in it, it squeezed Try one into a strip that scrolled. Its words
-   start with the big words over it, as the night has them start (.night p), and it stands nearer the box than they do */
-.make-newest { max-width: none; margin-bottom: -0.75rem; font-weight: 700; color: inherit; text-wrap: balance; }
-.make-newest a { text-decoration-color: var(--sky-mark); }
-.make-newest .whole { text-decoration: inherit; }   /* the link's line under its words, which does not reach into a part kept whole by itself */
-.make-newest-mark { font-family: var(--pixel); font-size: 1.4em; line-height: 1; color: var(--sky-mark); }
 /* upright, where the page's width sizes the player and not the screen's height, 16 pixels: 8 were cramped under a phone's bar */
 @media (orientation: portrait) { .watch:has(.watch-what) { padding-top: 1rem; } }
 /* on a phone held upright with the biggest letters, or two of bigger letters, more space between them and OpenDyslexic,
@@ -1873,6 +1836,7 @@ html:not([data-microphone]) .mynotes-mic, html[data-microphone='record'] .mynote
    round of 16 Dec 2026). Its frame is the box's, its tick the things to try's. */
 .mynotes-more { position: relative; display: flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; margin: calc(var(--u) * -1) var(--u) 0;
   font: 400 1.125rem/1.45 var(--font); letter-spacing: var(--tracking); word-spacing: var(--wording); color: var(--box-ink); cursor: pointer; }
+.mynotes-more > span:last-child { text-wrap: balance; }
 .mynotes-more input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .mynotes-more-box { flex: none; width: calc(var(--u) * 9); height: calc(var(--u) * 9); background: var(--box-well); box-shadow: inset 0 0 0 var(--u) var(--box-mark); }
 .mynotes-more input:checked + .mynotes-more-box { background: var(--box-mark); }
@@ -2437,7 +2401,7 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
 @media print {
   .top, .foot, .skip, dialog, .scene, .reel, .reel-end, button, video, .doc-reel, .scan:not(.sheet-scan), .handset { display: none !important; }
   /* and the parts of the home page and How it works that are only things to press or to watch */
-  #examples, #first, #mine-here, .voices { display: none !important; }
+  #examples, #first, .voices { display: none !important; }
   /* and the box: there is nothing to type in on paper */
   .mynotes, .make-elsewhere, .hero-peek { display: none !important; }
   .sheet-line { display: block !important; min-height: 0; padding: 0; }   /* a scene's words are a button to whoever made the reel (line.js), and words on their paper too */
