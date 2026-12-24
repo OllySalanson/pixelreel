@@ -111,6 +111,7 @@ describe('the fact check', () => {
       assert.match(told, /somebody was sent, and whoever watches will act on the reel in place of reading it\. .*a line that is surer than the source .*something left out: .*who can ignore it.*what happens if they do nothing/s);
       assert.match(told, /A line that reads out a phone number, a web address, an email, a postal address or a reference number is wrong too/);
       assert.match(told, /where the source only asks, invites, suggests or offers it .*and does not say, there and then, that it is up to them.*What the source says is owed .*stays exactly as firm as it is, with its day/, 'a voluntary £14 is no order to pay, and a bill is one (24 Dec 2026)');
+      assert.match(told, /says as a plain fact, in the reel's own voice, what a private sender only demands, claims or threatens: .*"They say you must tell them who was driving".*nothing of whether the money is owed\. .*"a private debt collector can't make you let them in".*is never taken out\. What a court, the police, a council, HMRC, .* stay exactly as firm as they are\./, 'its "you must" is not the law\'s (24 Dec 2026)');
     }
     assert.match(mender, /- scene 2: the checker says this is left out: If you have paid in the last few days, ignore this\./);
     for (const other of [null, { content: 'A letter from the council.' }, { content: 'No refunds on sale items.', own: true }]) {
