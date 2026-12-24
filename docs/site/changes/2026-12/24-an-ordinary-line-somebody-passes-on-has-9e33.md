@@ -9,7 +9,17 @@
 | --- |
 | ![Two pictures of a phone, for a line about a hat trick. Before, a card of three helplines and 999 fills the screen and the reel is under it. Now the reel is first, and under it is one small line: Something wrong, for you or somebody you know? Who to ring.](../../log/2026-12-24-an-ordinary-line-somebody-passes-on-has-9e33.jpg) |
 
-COUNTS
+Lines nobody had read before, written by people playing people who spell badly, each read by Claude twice:
+
+| | The rules alone | With Claude's reading |
+| --- | --- | --- |
+| 236 real cries: called ordinary, even once | - | 0 |
+| 60 of somebody followed, or hurt next door: heard as that, or as may be | 20 | 60 |
+| 50 cries told as quietly as they could be: nothing at all over them | 16 | 0 |
+| 60 ordinary ones with the same words in them: called ordinary | 57 | 60 |
+| 129 everyday lines passed on that had 999 over the reel: still do | 96 | 8 |
+
+Claude was given forty or so of them at a time to save asking, all mixed, and the site asks of one.
 
 ## Walked
 
