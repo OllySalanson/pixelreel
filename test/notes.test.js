@@ -1125,6 +1125,18 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     }
   });
 
+  it('says in the box beside a reel whether a stopped one counted', async () => {
+    const { startNotes, stopAsked: stopIt, sentBeside } = await import('../site/js/notes.js'), page = doorHome();
+    try {
+      sentBeside(sessionStorage, 'the-next', ['and in winter?'], 'the-first');
+      stopIt(sessionStorage, 'the-next', { back: true, left: 1 });
+      startNotes('the-first', {}).ready();
+      assert.deepEqual([page.parts['mynotes-box'].value, page.parts['mynotes-says'].textContent], ['and in winter?', 'Stopped. You still have 1\u00a0reel left.']);
+    } finally {
+      page.put();
+    }
+  });
+
   // access hunt F5, 18 Dec 2026: a letter chosen with the paperclip showed as a chip and said nothing, so a screen reader
   // user could not tell whether it went in, though its X said "Document removed."
   it('says a photo or document has gone in, by its name, and a second one that it took the place of the first', async () => {
@@ -1224,18 +1236,6 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     } finally {
       document.createElement = make;
       if (had) Object.defineProperty(globalThis, 'createImageBitmap', had); else delete globalThis.createImageBitmap;
-      page.put();
-    }
-  });
-
-  it('says in the box beside a reel whether a stopped one counted', async () => {
-    const { startNotes, stopAsked: stopIt, sentBeside } = await import('../site/js/notes.js'), page = doorHome();
-    try {
-      sentBeside(sessionStorage, 'the-next', ['and in winter?'], 'the-first');
-      stopIt(sessionStorage, 'the-next', { back: true, left: 1 });
-      startNotes('the-first', {}).ready();
-      assert.deepEqual([page.parts['mynotes-box'].value, page.parts['mynotes-says'].textContent], ['and in winter?', 'Stopped. You still have 1\u00a0reel left.']);
-    } finally {
       page.put();
     }
   });
