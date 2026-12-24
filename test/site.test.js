@@ -1362,7 +1362,7 @@ describe('waiting for a reel that is being made', () => {
     assert.ok(ROOM.length >= 66 && ROOM.split(' ').length > 12, 'as long as the longest a scene is given (12 words at most; the longest of the reels here, 68 letters)');
     const player = readFileSync(root('site/js/player.js'), 'utf8'), watch = readFileSync(root('site/js/watch.js'), 'utf8');
     assert.match(player, /const kept = this\.show\.waited \? \[ROOM, STILL\] : this\.show\.coming \? \[STILL\] : \[\];\n {6}const own = \[reel\.intro, \.\.\.scenes\.map\(\(s, i\) => \(all \|\| this\.unsaid\.has\(i\) \? s\.say \?\? s\.caption : s\.caption\)\)\];\n[^\n]*\n {6}const ending = this\.show\.end \? \[''\] : \[\];\n {6}this\.setWords\(\[\.\.\.own, \.\.\.ending, \.\.\.this\.held, UNREACHED, \.\.\.kept\], 0, all\);/, 'and a reel it waited for keeps that room once it opens, even if Peter has finished; STILL last, where showWords looks for it');
-    assert.match(watch, /player\.open\(Object\.assign\(show, \{ about: play\.about \?\? \{\}, lang: spoken, coming, waited, end, after \}\)\);/);
+    assert.match(watch, /player\.open\(Object\.assign\(show, \{ about: \{ \.\.\.play\.about, narrator: play\.narrator \}, lang: spoken, coming, waited, end, after \}\)\);/);
     for (const kept of [/name\.textContent = heading\.textContent;\n {2}player\.keepNameRoom\(name\.textContent\);/, /heading\.textContent = name\.textContent = title;\n {4}player\.keepNameRoom\(title\);/]) assert.match(watch, kept, 'every name it is given while it is made');
   });
 
