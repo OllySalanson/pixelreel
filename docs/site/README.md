@@ -8932,3 +8932,16 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | A reel's own link put in the box, on a phone and a laptop: before, then now |
 | --- |
 | ![Two pictures each of a phone and a laptop. Before: another reel being made, called by the letters of the link. Now: the box with the link in it, and under it That is a reel already, Watch it](log/v432-its-own-link.jpg) |
+
+### Version 433
+
+- **Everybody comes back on at the end of a reel, under its answer.** The end was a black box with "That is your reel." in it. Now what the reel taught
+  goes across the night sky in large letters, and everybody and everything that was in it walks on again, Reelie first, and takes a bow, with Send it and
+  Make another on the dark stage under their feet (`site/js/bow.js`). It takes four seconds and rests; with movement off they are simply there. Three
+  ends were shown to eight fresh readers, side by side, twice each and in both orders: this one was chosen over the black box by all eight, on a phone and
+  on a laptop, over the same cast without the answer by all eight, and no press was harder to find. Of the black box they said that it looked switched off.
+  A maker's own ending is still all theirs, and in the biggest letters, where the buttons need the whole picture, it is plain as before.
+
+| The end of a reel on a laptop and a phone: before, then now |
+| --- |
+| ![Two pictures each of a laptop and a phone. Before: a black box that says That is your reel. Now: the answer, such as Tiny germs blow gas bubbles in the cheese, across a night sky, over Reelie and everything from the reel standing in a row on a stage](log/v433-everybody-back-on.jpg) |
