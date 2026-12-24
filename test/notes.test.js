@@ -139,7 +139,7 @@ describe('the box', () => {
     // the reel's page shows it in place of "Your reel" until Claude names the reel, and not over a name Claude has given
     const watch = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
     assert.match(watch, /const asked = heading\.textContent === WRITING_TITLE \? askedFor\(mine, id\) : '';\n {2}if \(asked\) \{\n {4}heading\.textContent = asked;\n {4}name\.textContent = MAKING;[^\n]*\n {2}\}\n {2}name\.removeAttribute\('data-naming'\);[^\n]*\n {2}if \(asked \|\| stage\) tab\(\);/, 'and under the picture, that it is being made: what was asked is written across the picture');
-    assert.match(watch, /if \(!title \|\| title === named \|\| \(asked && title === WRITING_TITLE\)\) return;\n {4}named = heading\.textContent = name\.textContent = title;/);
+    assert.match(watch, /if \(!title \|\| \(asked && title === WRITING_TITLE\)\) return;\n {4}for \(const send of sends\) [^\n]*\n {4}if \(title === named\) return;\n {4}named = heading\.textContent = name\.textContent = title;/, 'and its own name, though it is the same, goes with what is sent (test/mended.test.js)');
   });
 
   it('offers the reels that are ready under the remakes on a full day, as the box does, so neither is a dead end', () => {

@@ -636,11 +636,12 @@ export function startWatching() {
   if ('away' in holder.dataset) settleAsked(mine, id, true);
   let named = heading.textContent;   // as this page wrote it, not as it reads: a browser that translates the page changes that, and it was written afresh every time the service was asked
   const called = (title) => {
-    if (!title || title === named || (asked && title === WRITING_TITLE)) return;
+    if (!title || (asked && title === WRITING_TITLE)) return;
+    for (const send of sends) send.dataset['website' in send.dataset ? 'website' : 'send'] = title;   // first: one named just as it was asked for was sent as "Your reel" (24 Dec 2026)
+    if (title === named) return;
     named = heading.textContent = name.textContent = title;
     player.keepNameRoom(title);   // what was asked for may have taken a line more: its room stays, so nothing under it moves up
     tab();
-    for (const send of sends) send.dataset['website' in send.dataset ? 'website' : 'send'] = title;
   };
 
   // While waiting, Reelie keeps the screen warm, over a sign that says what is being done, and
@@ -924,6 +925,7 @@ export function startWatching() {
     for (const send of sends) send.hidden = true;   // nothing to pass on
     for (const coming of document.querySelectorAll('.watch-foot [data-coming], #watch-again[data-coming]')) { coming.hidden = true; delete coming.dataset.coming; }   // nor to come
     say(words);
+    if (started) player.setWords([words], 0);   // the lines under the picture are the player's by now: deleted as a friend watched, it said "Ready. Press Play" with no Play to press (24 Dec 2026)
   };
 
   // Whoever made a reel may change a line of it while somebody watches it (line.js). They hear it out as it began, every line of

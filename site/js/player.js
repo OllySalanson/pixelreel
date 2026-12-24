@@ -235,6 +235,8 @@ export const RESTS_MS = 2500;
 // what a press or a finger on the picture asks is the same in the one-page player (src/touch.js)
 export { PULSE_MS, pulseFor, SWIPE_MS, SWIPE_PX, swipeAsks } from '../../src/touch.js';
 
+/** How far along the reel each key goes, in milliseconds, with the keyboard on the bar under the picture (Home and End go to its ends). */
+const ALONG = { ArrowLeft: -5000, ArrowDown: -5000, ArrowRight: 5000, ArrowUp: 5000, PageDown: -30000, PageUp: 30000 };
 /** What Space presses, so the reel leaves it alone there. */
 const PRESSED_BY_SPACE = 'button, summary, [role="button"]';
 /** Where a key is somebody writing or choosing, or in a panel over the page: never the reel's. */
@@ -465,7 +467,7 @@ export class ReelPlayer {
     this.seek.addEventListener('pointercancel', done);
     this.seek.addEventListener('keydown', (e) => {
       if (!this.player) return;
-      const step = { ArrowLeft: -5000, ArrowDown: -5000, ArrowRight: 5000, ArrowUp: 5000, PageDown: -30000, PageUp: 30000 }[e.key];
+      const step = ALONG[e.key];
       const to = step ? this.player.positionMs + step : e.key === 'Home' ? 0 : e.key === 'End' ? this.show.line.total : null;
       if (to === null) return;
       e.preventDefault();
@@ -477,10 +479,12 @@ export class ReelPlayer {
 
   /**
    * A key pressed for the reel: Space or K plays and pauses it, the arrows go on and back a
-   * scene, M switches the sound, F fills the screen, and Escape leaves a screen it fills.
+   * scene, M switches the sound, F fills the screen, and Escape leaves a screen it fills. The bar under the picture has the keyboard
+   * once it is pressed, and takes the keys that move along it: every other is the reel's there too. None was, so Space, to pause,
+   * sent the page down 600 pixels with the reel talking on (24 Dec 2026).
    */
   keyed(e) {
-    if (e.target === this.seek || this.locked) return;
+    if (this.locked || (e.target === this.seek && (Object.hasOwn(ALONG, e.key) || e.key === 'Home' || e.key === 'End'))) return;
     const asks = keyAsks(e, { onButton: Boolean(e.target?.closest?.(PRESSED_BY_SPACE)), filling: this.root.classList.contains('is-filling') });
     if (!this.player) { if (asks === 'toggle' && this.keepPress()) e.preventDefault(); return; }
     if (!asks) return;
