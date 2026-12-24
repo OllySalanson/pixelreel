@@ -549,8 +549,8 @@ export function cookiesOf(req) {
 /** A Set-Cookie line: only the site's own pages can read or send it (HttpOnly, SameSite=Lax), kept for `days` (0 takes it away). */
 export const cookieLine = (name, value, { days, secure = true, path = '/' }) => `${name}=${encodeURIComponent(value)}; Path=${path}; Max-Age=${Math.round(days * 86400)}; HttpOnly; SameSite=Lax${secure ? '; Secure' : ''}`;
 
-/** How much of a day's emails may have gone before each kind stops: what matters most goes on longest, and signing in to the last. */
-const ROOM = { 'sign-in': 1, money: 0.95, welcome: 0.8, other: 0.6 };
+/** How much of a day's emails may have gone before each kind stops: what matters most goes on longest, and signing in to the last, but for the many who ask from one connection (`crowd`, EMAILS_ALWAYS in door.mjs). */
+const ROOM = { 'sign-in': 1, money: 0.95, welcome: 0.8, crowd: 0.6, other: 0.6 };
 
 /**
  * The day's emails, everyone's together (sign-in numbers, those about money, Message in a Bottle's, the day's summary), as

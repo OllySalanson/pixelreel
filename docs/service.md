@@ -933,7 +933,7 @@ it. Logos cannot go in yet.", the first line under the reel, from the moment it 
 | `PIXELREEL_OPENROUTER_KEY` | none | OpenRouter's key, for `PIXELREEL_WRITER`: a secret, never in the code or the log. |
 | `PIXELREEL_WRITER_EFFORT` | `low` | How hard the other writer thinks. |
 | `PIXELREEL_CLAUDE_TOPICS` | none | Topics Claude writes instead of the other writer, with commas, such as `health`: a reel the other files under one is handed to Claude. |
-| `PIXELREEL_TRIES_PER_HOUR` | `5` | How many each visitor (by connection: an IPv4 address, or an IPv6 /64) may make in an hour. |
+| `PIXELREEL_TRIES_PER_HOUR` | `5` | How many each visitor (by connection: an IPv4 address, or an IPv6 /64) may make in an hour. With the front door on it holds free accounts and the browser's button only ([The front door](#the-front-door)). |
 | `PIXELREEL_TRIES_PER_DAY` | `30` | How many everyone may make in a day. This is the cap on what it can cost, until [the front door](#the-front-door) is on with a safety stop (`PIXELREEL_STOP`): then the day's money is, and there is no count unless one is set here. |
 | `PIXELREEL_CAMPAIGN_DAYS` | none | Days with an advert running, when the day's number is `PIXELREEL_CAMPAIGN_TRIES_PER_DAY` instead: `2026-12-20`, `2026-12-20..2026-12-22`, or several of either with commas. Days in UTC, as the day book's. See [When the day is full, and campaign days](#when-the-day-is-full-and-campaign-days). |
 | `PIXELREEL_CAMPAIGN_TRIES_PER_DAY` | none | How many everyone may make on each of those days. With neither set, every day is `PIXELREEL_TRIES_PER_DAY`'s. |
@@ -2385,9 +2385,9 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
    no allowance of its own, and the hour's and the day's limits that were there before still hold
    ([Limits](#limits)). Without an account a reel is counted on the device (a cookie listing the day's or month's reels,
    from which one that failed through no doing of theirs drops out) and on the internet connection for that UTC day only
-   (an IPv4 address or an IPv6 /64), `PIXELREEL_REELS_PER_CONNECTION` of them (5: a household's devices and one more, or
-   a few in a school or an office before they are asked to sign in). Past either, somebody without an account is asked
-   to sign in, never turned away. A signed-in visitor's hour is counted for their account, not their connection, and a
+   (an IPv4 address or an IPv6 /64), `PIXELREEL_REELS_PER_CONNECTION` of them (40: a class and a few more, as a school shares
+   one address, and so do thousands on one phone network; 5 until 24 Dec 2026, when the sixth of them was asked to sign in at their first press). Past either, somebody without an account is asked
+   to sign in, never turned away. The hour's limit is not theirs too, as these hold them, but for the browser's button, which has no robot check. A signed-in visitor's hour is counted for their account, not their connection, and a
    paying member (on a plan other than the free one, with its number set) has no hour's limit, as the plan says how many.
 4. **The money** (`service/money.mjs`): `PIXELREEL_FREE_POT`, pounds a day that reels for people without an account come
    out of, with what their kept reels cost (one read afresh in another voice, or a typed question checked for one that
@@ -2419,7 +2419,9 @@ The account record (Firestore, in Pixel Reel's own database `pixelreel`, europe-
 (`free`), the day it joined, the day it was last signed in, and how many reels it made in the period. The day's money and
 emails are `days/<YYYY-MM-DD>`. Every email goes through Resend and counts against its free 100 a day (`MailBudget`), what
 matters most going on longest: news, notes and Message in a Bottle's stop once 60 have gone, welcomes at 80, those about money
-at 95, and the last are to sign in with. A connection may ask for 20 sign-in emails and make 20 accounts a day. Each sign-in
+at 95, and the last are to sign in with. A connection may make 200 accounts a day, and ask for 40
+sign-in emails, those past its first 20 only while fewer than 60 of the day's hundred have gone (`EMAILS_ALWAYS` in `service/door.mjs`), so that a class can sign in and no one
+address can use up everybody's day; one email address is sent three an hour and six a day. Each sign-in
 email is given up on after ten seconds and carries an Idempotency-Key (`signInSender`): one Resend refused (any answer but
 a yes, bar a gateway that gave up waiting) counts against nothing, while one that may have gone (no answer, a dropped
 line) keeps its number and link, and the panel says to send another if no email comes (`MAYBE_SENT_SAYS`). Once the day's emails
@@ -2564,24 +2566,24 @@ write, so its reels are counted as those of somebody without an account: by conn
 stop.
 
 `node scripts/door-attack.mjs` runs the real service with stand-ins for Cloudflare, Google, the writer (1p a reel) and
-email, and attacks it (1 a day without an account, 3 a day with one, 5 a connection, a £2 pot and a £10 stop):
+email, and attacks it (1 a day without an account, 3 a day with one, 40 a connection, a £2 pot and a £10 stop):
 
 | Attack | Tried | Reels written | Emails sent | Spent | At most |
 |---|---:|---:|---:|---:|---|
 | No robot check: 200 requests with no token | 200 | 0 | 0 | 0p | nothing |
 | A forged or made-up token: 200 requests | 200 | 0 | 0 | 0p | nothing |
 | One solved token sent 50 times, at once | 50 | 1 | 0 | 1p | one reel, 12p at the very most |
-| Many devices on one connection (fresh cookies each, every check solved): 50 | 50 | 5 | 0 | 5p | 5 reels, 60p at the very most |
-| One device clearing its cookies on one connection: 50 | 50 | 5 | 0 | 5p | 5 reels, 60p at the very most |
-| Many connections (a botnet, every check solved): 1,000 connections, 3 each | 3000 | 189 | 0 | £1.89 | the free pot: £2.00, and what reels under way held then |
-| The service started again halfway: 25 from one connection (every check solved), a restart, 25 more | 50 | 5 | 0 | 5p | 5 reels: the connection's day, kept across the restart |
-| The browser button's address forged by a script: 100 from one connection | 100 | 5 | 0 | 5p | 5 reels, inside the free pot |
+| Many devices on one connection (fresh cookies each, every check solved): 50 | 50 | 22 | 0 | 22p | 40 reels, £4.80 at the very most |
+| One device clearing its cookies on one connection: 50 | 50 | 24 | 0 | 24p | 40 reels, £4.80 at the very most |
+| Many connections (a botnet, every check solved): 1,000 connections, 3 each | 3000 | 188 | 0 | £1.88 | the free pot: £2.00, and what reels under way held then |
+| The service started again halfway: 25 from one connection (every check solved), a restart, 25 more | 50 | 39 | 0 | 39p | 40 reels: the connection's day, kept across the restart |
+| The browser button's address forged by a script: 100 from one connection | 100 | 5 | 0 | 5p | 5 reels an hour, inside the free pot |
 | Throwaway email addresses: 100 sign-ups, every check solved | 100 | 0 | 0 | 0p | no email sent, no account |
 | Sign-up emails without a robot check: 100 | 100 | 0 | 0 | 0p | no email sent |
-| A burst of sign-ups from one connection: 200 addresses, every check solved | 200 | 0 | 20 | 0p | 20 emails (a connection's day), nothing spent: Resend's free plan |
+| A burst of sign-ups from one connection: 200 addresses, every check solved | 200 | 0 | 40 | 0p | 40 emails (a connection's day), nothing spent: Resend's free plan |
 | A burst of sign-ups from 500 connections, every check solved | 500 | 0 | 100 | 0p | 100 emails (Resend's free day), nothing spent; other email waits |
-| Accounts made with working inboxes, each making all it may: 100 accounts | 1000 | 260 | 100 | £2.60 | the safety stop: £10.00 (alarm at £7.50) |
-| Google accounts, as many as can be had, each making all it may: 600 accounts on 600 connections | 1800 | 956 | 80 | £9.56 | the safety stop: £10.00, and what reels under way held then |
+| Accounts made with working inboxes, each making all it may: 100 accounts | 1000 | 264 | 100 | £2.64 | the safety stop: £10.00 (alarm at £7.50) |
+| Google accounts, as many as can be had, each making all it may: 600 accounts on 600 connections | 1800 | 960 | 80 | £9.60 | the safety stop: £10.00, and what reels under way held then |
 
 A reel asked in words holds 12p while it is made, so "at the very most" is that many held. `PIXELREEL_TRIES_PER_DAY` was left
 out, as it is with the door on and a stop set (`triesPerDay` in `service/limits.mjs`); set, it still applies.

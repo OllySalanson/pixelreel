@@ -546,7 +546,9 @@ async function letIn(req, res, context, { source, button, press }) {
   const counted = admitted?.counted ?? caller;
   // and the day's count every copy shares, where there is one (claim): this copy's own reaches the others only every minute.
   // `tried` is this reel's own count, which is what is given back if it is (RateLimit.undo), never the visitor's newest
-  const hourly = !admitted?.member;
+  // Somebody without an account, let in at the door, has their device's allowance, their connection's day and the free pot, and no hour of their connection's too:
+  // with five an hour, a class of thirty got five reels (24 Dec 2026). The browser's button, which has no robot check, keeps it, and 0 still stops them all.
+  const hourly = !admitted?.member && !(admitted?.device && limits?.tries.perHour > 0);
   let refused = limits?.tries.check(counted, { hourly });
   const tried = limits && !refused ? limits.tries.count(counted) : null;
   if (tried && !(await limits.tries.claim(tried))) {
