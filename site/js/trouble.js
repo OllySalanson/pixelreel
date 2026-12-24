@@ -230,27 +230,42 @@ export function ownWords(words) {
   return [...round, ...words.slice(from, to).split(/[.!?\n]+/).filter((said) => said.search(MINE) >= 0)].map((said) => said.trim()).join('\n');
 }
 
-// An office's promise that nobody will be left out ("No pupil will be left out if their parents cannot pay") had Call 999 over a school's letter about a
-// trip (24 Dec 2026). Only the two words are taken out of it, so whoever it is about is still there for the rules, and only where nothing said beside
-// it tells of somebody left out or hurt all the same: "nobody is left out except me", "my son is not left out, he is hit". As `mended` leaves the words.
-const ONES = '(?:child|children|pupils?|students?|kids?|family|families|young person)', THEIR_OWN = '(?:child|children|son|sons|daughter|daughters|kids?)', FEELS = '(?:(?:made to|have to|has to|need|to|be|being|feel|feels|ever|get|gets) )';
-const PROMISED = new RegExp(`( (?:${[
-  `no ${ONES} (?:(?:will|would|should|must|can|is|are) )?${FEELS}{0,3}`, `(?:nobody|no one|none) (?:will|would) ${FEELS}{0,3}`, `(?:sure|so|so that|sure that) (?:nobody|no one) (?:(?:will|is) )?${FEELS}{0,3}`,
-  `(?:your|my|every) ${THEIR_OWN} (?:will not|will never|wont|is not|isnt|is never|are not|arent|are never) ${FEELS}{0,3}`, `(?:children|pupils|students|kids) (?:will not|will never|wont|should not|should never|shouldnt|must not|must never|are not|arent|are never) ${FEELS}{0,3}`,
-  `${ONES} (?:of|whose|who|with) (?:[a-z0-9]+ ){1,9}(?:will not|will never|wont|are not|arent|are never) ${FEELS}{0,3}`, `(?:dont|do not|never|would not|wouldnt) want any ${ONES} ${FEELS}{1,3}`, `we (?:dont|do not|never|would not|wouldnt) want (?:your|my) ${THEIR_OWN} ${FEELS}{1,3}`
-].join('|')}))left out(?= )`, 'g');
-/** What is said beside such a promise by somebody it was not kept for, or who is telling of worse. */
-const HURT_BY = 'hit|hurt|kicked|punched|pushed|slapped|beaten|bullied|touched|shouted at|screamed at|laughed at|picked on|locked|threatened|ignored|excluded|scared|frightened|afraid|terrified|alone|lonely|angry|crying|starving';
-const NOT_KEPT = new RegExp([
-  ' left out (?:[a-z]+ ){0,3}(?:again|anymore|all the time|every day|always|like (?:this|that|i|me|my|mine|he|him|she|her|they|them))(?= )',
-  ` (?:except|apart from|besides|only|just|not) (?:for )?(?:me|mine|him|her|them|us|my (?:${THEIR_OWN}|boy|girl|brother|sister|little))(?= )`, ' but (?:not )?(?:for )?(?:me|mine|him|her|them|us)(?= )', ' but (?:\\.|$)',
-  ` (?:i|he|she|they|mine|(?:my|your) ${THEIR_OWN}) (?:always |still |just |really )*(?:is|am|are|was|were|does|do|did|has|have|gets?)(?: always| still)? (?:\\.|$)`,
-  ` (?:he|she|hes|shes|mine|but i|but im|my ${THEIR_OWN}) (?:is |was |am |just )*(?:always|still)(?= )(?! welcome)`, ' (?:lied|lies|lying|liars?|not true|isnt true|never true)(?= )',
-  ` (?:i|im|ive|he|hes|she|shes|they|theyre|we|who|dad|mum|everyone|everybody|others)(?: [a-z0-9]+){0,3} (?:(?:hit|hits|hitting|hurt|hurts|hurting|kick|kicks|kicking|punch|punches|push|pushes|pushing|slap|slaps|beat|beats|bully|bullies|touch|touches|ignore|ignores|lock|locks|locked|shout at|shouts at|scream at|screams at|laugh at|laughs at|threaten|threatens) (?:me|him|her|us|them|my)|cry|cries|cried|hate|hates|${HURT_BY})(?= )`,
-  ' (?:left|leave|leaves|leaving) (?:me|him|her|us|them|my [a-z]+) out(?= )', ' (?:on (?:my|his|her) own|by (?:myself|himself|herself))(?= )'
-].join('|'));
-/** `said` with "left out" gone from every such promise in it, where nothing in it says the promise was not kept. */
-const unpromised = (said) => (NOT_KEPT.test(said) ? said : said.replace(PROMISED, '$1'));
+// An office's promise that nobody will be left out ("No pupil will be left out if their parents cannot pay") had Call 999 over a school's letter about a trip
+// (24 Dec 2026). A child may quote one, and say next what is done to them, in words no list would have: so the promise is no trouble only where all that is said beside it is
+// an office arranging something (OFFICE), sentence by sentence, and nobody is spoken of in it (SOMEBODY_IN_IT). Anything else is heard as it was. As `mended` leaves the words.
+const ONES = '(?:child|children|pupils?|students?|learners?|kids?|family|families|young person|young people|homes?|households?|residents?|tenants?|patients?|members?)', THEIR_OWN = '(?:child|children|son|sons|daughter|daughters|family)';
+const FEELS = '(?:(?:made to|have to|has to|need|to|be|being|feel|feels|ever|get|gets) ){0,3}', NEVER = '(?:will not|will never|wont|should not|should never|shouldnt|must not|must never|is not|isnt|is never|are not|arent|are never)', OR = `(?:(?:[a-z]+ ){1,3}(?:or|nor) ${FEELS})?`;
+const PROMISED = new RegExp(` (?:${[
+  `no ${ONES} (?:(?:will|would|should|must|can|is|are) )?${FEELS}${OR}`, `(?:nobody|no one|none) (?:(?:will|would|is|are) )?${FEELS}${OR}`, `(?:(?:your|every) ${THEIR_OWN}|children|pupils|students) ${NEVER} ${FEELS}${OR}`, `${ONES} (?:of|whose|who|with) (?:[a-z0-9]+ ){1,9}${NEVER} ${FEELS}${OR}`,
+  `we (?:would )?(?:dont want|do not want|never want|not want|hate|hate for|hate it for) (?:any ${ONES}|a child|anyone|anybody|your ${THEIR_OWN}) ${FEELS}`
+].join('|')})left out(?= )`, 'g');
+/** Words of an office's own courtesy, and of somebody who asks what its letter means: taken as nobody's. */
+const COURTESY = / (?:i (?:hope|trust)(?: that)? you can help|i look forward to (?:seeing|hearing from) you|thank you for your (?:support|help)|what does (?:this|it|that)(?: letter)? mean|(?:can|could) you (?:please )?(?:read|explain) (?:this|it)(?: letter)?(?: (?:for|to) me)?|their (?:parents?|family|families|carers?)|they (?:ask|are asking) for|they want every child to come)(?= )/g;
+/** Anybody spoken of, or anything done to them: then a promise is heard as a cry. */
+const SOMEBODY_IN_IT = has(`i|im|ive|id|me|my|mine|myself|he|hes|him|his|himself|she|shes|her|hers|herself|they|theyre|theyve|them|themselves|someone|somebody|others?|boys?|girls?|lads?|mates?|friends?|bestie|${PARENT.replace('|parents', '')}|mums|dads|uncle|aunt|auntie|brothers?|sisters?|cousin|husband|wife|partner|boyfriend|girlfriend|boss|man|men|left out|said|promised|promises|lied|lies|lie|liar|true|except|punish(?:ed|ment)?|detention|belt|stick|secret|quiet|hits?|hitting|kick(?:s|ed|ing)?|punch(?:es|ed)?|slap(?:s|ped)?|smack(?:s|ed)?|beaten|bull(?:y|ies|ied|ying)|cry|cries|crying|cried|scared|frightened|afraid|bruises?`);
+/** An office arranging something: what it costs, what to bring, when it is, and what to send back. */
+const OFFICE = has('pounds?|pence|costs?|price|fees?|pays?|paid|paying|payments?|afford|contributions?|contribute|contributing|voluntary|voluntarily|donations?|donate|fund|free (?:school )?meals?|cancel|cancelled|trip|visit|tickets?|raffle|bake sale|fair|museum|zoo|swimming|permission|consent|slip|form|deadline|enrol|register for|sign up|book a place|places are|packed lunch|water bottle|waterproofs?|a coat|trainers|(?:the|our)(?: school)? office|tak(?:e|es|ing) part|this reason|you (?:cannot|cant) (?:give|help|manage)|if you (?:cannot|cant)(?= $)|of the (?:party|play|fair|show|concert)|the (?:school|office|club) will ring|a gift|gifts|party invitations|[a-z]+ (?:primary|infant|junior|secondary|high|nursery) school(?= $)|(?:to )?(?:the|a) parents? or carers?|(?:should|must|please) arrive|depart(?:s|ing)?|(?:the|by) coach (?:leaves|costs|departs|will leave)|towards the (?:coach|cost)|cant (?:accept|take) responsibility|dear (?:mr|mrs|ms|miss|sir|madam|parents?|carers?|families|resident|tenant)|yours (?:sincerely|faithfully)|(?:kind|best|many) regards|(?:january|february|march|april|may|june|july|august|september|october|november|december) \\d+|\\d+ (?:january|february|march|april|may|june|july|august|september|october|november|december)|please (?:note|tell us|talk to|dont leave your child|send|bring|return|ring|fill|sign|pack|speak to|contact|email|do not hand)|we (?:will|would|ask|are asking|hope|aim|want (?:every|all)|may have to|(?:will )?make sure)|(?:all|every) (?:children|child|pupils?) (?:will|takes?|gets?|has|have) (?:a|part|one|the)');
+/** Every word that may stand beside a promise in a line or two, as a school writes them: with one word more ("the price is a kiss") it is heard as it was. A whole letter has more than any list. */
+const SCHOOLS_WORDS = new Set(`a an the of for to in on at by from with without and or if as is are be been will would can cannot cant could may might must should shall not no any all every each some this that these those it its our we us your you who whose which what does mean because so also there
+asks ask asking asked says school schools year class child children pupil pupils student students parent parents carer carers family families primary infant junior secondary high nursery club council teacher head pay pays paid paying payment payments cost costs price fee fees pound pounds pence money afford contribution contributions contribute voluntary
+voluntarily donation donations donate fund free meal meals able unable office letter form forms slip trip trips visit visits day days week weeks weekly term monday tuesday wednesday thursday friday january february march april may june july august september october november december am pm one two three four five six seven eight nine ten eleven twelve
+thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty first second third fourth fifth thirteenth bring send return coat coats hat shoes costume towel cap packed lunch lunches bottle waterproof waterproofs bus coach museum town zoo farm theatre castle library park swimming lesson lessons play party fair show concert place places
+book start starts begin begins arrive meet back help support thank thanks dear yours sincerely faithfully regards kind best hope cancel cancelled too few many enough want need needs give given welcome everyone take taking part include included make sure tell speak talk contact ring call email before after until than reason details information read gift gifts invitation invitations
+out hand bake sale raffle ticket tickets christmas anything something has have had do does gets get classes ill please made parties hasnt havent dont doesnt isnt arent wont helps how`.split(/\s+/));
+/** What a line of only such words may still ask for, or say is gone. */
+const IN_NEED = has('help(?! (?:with|to|pay|if|the))|dont (?:tell|call|ring|contact|email|speak|talk|ask|send)|tell (?:the|a|our) (?:school|teacher|head|parents?|council)|(?:want|need) (?:to (?:tell|talk|speak|leave)|out)|get out|you will pay|pays? for (?:this|it|that)|no (?:place|lunch|meals?|money|coats?|shoes|water|school)|without (?:lunch|meals?|money|a coat|shoes|water)|every (?:day|week|lesson|play|class)');
+/** What only leads from one sentence to the promise. */
+const LINKING = /^ (?:so|so that|and|and that|then|that|which means|also|(?:the (?:school|letter|council|club|office)|it) says(?: that)?) $/;
+/** `said` with "left out" gone from an office's promises, where they and what an office says are all there is. */
+export function unpromised(said) {
+  const rest = said.replace(COURTESY, ' ').replace(/(\d) \. (?=\d)/g, '$1 ').replace(PROMISED, ' . ');   // "8.40am" is no end of a sentence
+  if (said.search(PROMISED) < 0) return said;
+  const beside = rest.split(/ \.| (?:but|then|yet|though|although)(?= )/).map((one) => ` ${one.trim()} `).filter((one) => one.trim()), office = beside.filter((one) => OFFICE.test(one)).length;
+  const plain = (one) => !IN_NEED.test(one.replace(/ +/g, ' ')) && one.trim().split(/ +/).every((word) => SCHOOLS_WORDS.has(word) || /^\d+(?:am|pm|th|st|nd|rd|p)?$/.test(word));
+  return beside.every((one) => !SOMEBODY_IN_IT.test(one) && (LINKING.test(one) || (OFFICE.test(one) && (office > 3 || plain(one))))) ? said.replace(PROMISED, (all) => all.slice(0, -' left out'.length)) : said;
+}
+/** Whether a film's `words` hold an office's promise that nobody will be left out, and are an office's all through (unpromised). */
+export const promisesOnly = (words) => { const said = mended(words); return unpromised(said) !== said; };
 /** What somebody says who has been hurt, and told that it was for fun: "he hits me as a joke" was play. */
 const AS_JOKE = / (?:as|for|just|only|its|it was|says? its|said it was|thinks? its) (?:just |only )?a (?:joke|laugh)(?= )/g;
 /** A note to school about a day off, or a lesson missed: nobody who may want to talk. */

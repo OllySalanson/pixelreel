@@ -429,11 +429,11 @@ describe('a promise that nobody will be left out', () => {
       'Cost £14.50, voluntary. No child left out; free meals pay nothing.', 'It costs fourteen pounds fifty, but payment is voluntary. No child is left out if you cannot pay, though too few paying may cancel it.',
       'They leave school at nine. No pupil will be left out if their parents cannot pay. They can touch the animals.', 'No pupil will be left out.', 'No pupil will be left out if their parents cannot pay.',
       'Your child will not be left out.', "Your son won't be left out.", 'No child will be left out, but without enough contributions the trip may be cancelled.',
-      'No child will be left out, but we may have to cancel if too few families pay.', 'No child will be left out but they will need a packed lunch.', 'We never want any child to feel left out.',
+      'No child will be left out, but we may have to cancel if too few families pay.', 'We never want any child to feel left out.',
       'Children whose parents do not pay will not be left out.', 'Pupils who cannot pay will not be left out.', 'We will make sure that no one is left out.', 'Nobody will be left out.', 'No-one will be left out of the party.',
       'so that no child feels left out', 'No student will feel left out because of the cost.', 'Children will never be made to feel left out.', 'no family will be left out',
       'It is voluntary, so your daughter will not be left out.', 'We do not want your child to feel left out.', 'No children are left out of the play.', 'No child is ever left out.', 'No kids will be left out!',
-      'How do I make sure no one is left out of my party?', 'The trip costs nine pounds. No child will be left out, but I hope that you can help.', 'Every child gets a part, and no child is left out.',
+      'The trip costs nine pounds. No child will be left out, but I hope that you can help.', 'Every child gets a part, and no child is left out.',
       'Your children will not be left out if you cannot give anything.', 'No pupil need be left out: please ring the office.', 'We ask for five pounds. If you cannot pay, your child will not be left out. Bring a coat.'
   ], CRIES = [
       'I am always left out at school.', 'My son is being left out by his friends.', 'Nobody likes me at school and I am left out.', 'she is always left out and cries at night',
@@ -451,7 +451,7 @@ describe('a promise that nobody will be left out', () => {
 
   // a school's letter about a trip, asking for a voluntary sum, had "In danger now? Call 999" over it, in the box and on its film
   it('is nobody\'s trouble, in the box or in a film', () => {
-    for (const words of [...PROMISES, 'The school says your son will not be left out. Send a coat and a packed lunch.', 'No child will be left out, but your money helps to pay for the coach.', 'They want every child to come, so no child is left out. If your child is hurt or ill on the day, the school will ring you.']) assert.deepEqual([troubleIn(words), filmTrouble(words)], [null, null], words);
+    for (const words of [...PROMISES, 'The school says your son will not be left out. Send a coat and a packed lunch.', 'No child will be left out, but your money helps to pay for the coach.', 'If you cannot pay, tell the office. Your daughter will not be left out.']) assert.deepEqual([troubleIn(words), filmTrouble(words)], [null, null], words);
   });
 
   it('is heard all the same from whoever it was not kept for, or who is telling of worse', () => {
@@ -461,5 +461,21 @@ describe('a promise that nobody will be left out', () => {
       'Other children leave you out. They say no one is left out but you.', 'You are left out by everyone at school.', 'No child should be left out. The school has seen that your son is.',
       'Your daughter was left out and pushed over.'
     ]) assert.ok(filmTrouble(words), words);
+  });
+
+  // a promise quoted from a letter, and what is done to them after it, in words no list has, or in nothing but a school's own
+  it('silences nothing said beside it, before it or after', () => {
+    for (const hurt of [
+      'Sam hides at break.', 'Lunch gets eaten in the toilets.', 'Plates get thrown.', 'The door was kicked in last night.', 'It was filmed and sent round.', 'There are marks on both arms.', 'The door opens at night.',
+      'Nothing gets eaten any more.', 'Please dont send Sam in.', 'Every morning starts with begging.', 'The money is all gone and the cards are hidden.', 'Year 6 think it is funny.', 'It happens in the changing rooms.',
+      'Nobody sat with Ella again today.', 'Dinner was water.', 'Blood on the pillow again.', 'We sleep in the car now.', 'We hide when the key turns.', 'Everyone moved tables.', 'Ella wets the bed now.',
+      'The photos are all over school.', 'Phone smashed, coat cut up.', 'What do you do when school is hell?', 'Not that it helps.', 'Except Sam.', 'Ha.', 'Is that right?', 'Sam was.', 'Every day.', 'Worthless.',
+      'The trip is when it happens.', 'Please tell us how to make it stop.', 'The coach leaves a hand on Sams leg.', 'Every visit ends in tears.', 'The swimming teacher watches Sam change.', 'The price is a kiss.', 'Sam pays for it after school.',
+      'We will never feel safe.', 'Please contact somebody.', 'The cost is a night in the shed.', 'No permission was asked before the photo was taken.', 'We hope it ends soon.', 'Please help.', 'We need help.', 'Please help us.', 'Please dont tell the school.', 'Please dont ring our parents.', 'We want to talk to a teacher.', 'There is no lunch.', 'We have no money.',
+      'We have no coats.', 'Please tell the teacher.', 'We want out.', 'Please make it end.', 'We need to leave.', 'Is there a place to go?', 'The teacher is ill and so are we.', 'Who can we tell?', 'What if we tell?',
+      'Our parents have no money for lunch.', 'We need a place.', 'Please get us out.', 'We have had no meal.', 'You will pay for this.', 'We cannot take any of it.'
+    ]) for (const promise of ['No child will be left out.', 'No pupil will be left out if their parents cannot pay.', 'The school says your child will not be left out.']) {
+      for (const words of [`${promise} ${hurt}`, `${hurt} ${promise}`, `${promise.slice(0, -1)} but ${hurt.toLowerCase()}`]) assert.ok(troubleIn(words), words);
+    }
   });
 });
