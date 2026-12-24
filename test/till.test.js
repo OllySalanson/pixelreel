@@ -1151,7 +1151,7 @@ describe('the till\'s words', () => {
     const { title, days, lines, by } = payingSays(plan, null, when);
     assert.equal(title, '3 new reels a month');
     assert.deepEqual(days, [{ on: 'Today', price: '£1', gets: '3 new reels' }, { on: '28 February', price: '£1', gets: '3 more' }], 'a leaf off the calendar for each of the first two');
-    assert.match(lines.join(' '), /^It is £1 a month until you do, and you keep the month you paid for\. Changed your mind\? Email us by 14\u00a0February and you get your £1 back\.$/, 'said after, with the day "Stop any time, in one press." (plansHtml)');
+    assert.match(lines.join(' '), /^It is £1 a month until you do, and you keep the month you paid for\. Unused reels do not carry over\. Changed your mind\? Email us by 14\u00a0February and you get your £1 back\.$/, 'said after, with the day "Stop any time, in one press." (plansHtml)');
     assert.equal(by, 'You pay on the next page, with Stripe. We never see your whole card number.');
     // somebody who pays already: a new month from today, with what is left of theirs taken off, from the card they pay with
     const moving = payingSays({ name: 'Big', reels: 20, price: '£2' }, { price: '£1', reels: 3, state: 'on' }, when);
