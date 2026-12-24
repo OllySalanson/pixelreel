@@ -544,6 +544,7 @@ export class Reels {
     this.wanted = wanted ?? wantedList(store, { now, log });
     this.private = new Set();   // those about somebody's own trouble, of which nothing is said in any list: hushed(), noted()
     this.judged = new Map();   // and those asked about as they were watched, each with its asking: judgeLate()
+    this.judging = new Map();   // the reels just written that Claude is being asked about, each with its asking: judgedOnce()
     this.log = (line) => log(this.hushed(line));
     this.moments = new Map(); // what kind of moment each reel under way is, by what was asked and by its own words: judge()
     this.queue = [];          // the jobs waiting, in the order they are to be done: enqueue()
@@ -1140,7 +1141,9 @@ export class Reels {
     await this.book(id, noted);
     this.writing.delete(id);   // and waiting for its voice instead, in the same moment (full())
     this.landing.delete(id);
-    this.during('what kind of moment a reel is', this.judge(id, 'made', wordsOfReel(raw)));
+    const judging = this.judge(id, 'made', wordsOfReel(raw)).finally(() => this.judging.delete(id));
+    this.judging.set(id, judging);
+    this.during('what kind of moment a reel is', judging);
     this.enqueue(this.voiceJob(written));
     return written;
   }
@@ -1215,7 +1218,7 @@ export class Reels {
    * service runs, by what was typed for it and by what it says itself. Its page hears of it while it plays (hearAgain in watch.js).
    */
   judgeLate(status) {
-    if (!this.momentOf || this.judged.has(status.id) || status.momentMade) return;
+    if (!this.momentOf || this.judged.has(status.id) || this.judging.has(status.id) || status.momentMade) return;
     const look = async () => {
       const [notes, reel] = await Promise.all([status.momentAsked ? [] : this.notesOf(status.id), this.written(status.id)]);
       if (notes.length) await this.judge(status.id, 'asked', notes.at(-1), { free: true });
@@ -1224,6 +1227,12 @@ export class Reels {
     const looking = look().catch((err) => this.log(`${status.id}: what kind of moment it is could not be asked: ${err.message}`));
     this.judged.set(status.id, looking);
     this.during('what kind of moment a reel is', looking);
+  }
+
+  /** What is known of the moment reel `id`, just written, is, once Claude has read it, or could not. */
+  async judgedOnce(id) {
+    await this.judging.get(id);
+    return this.moment(await this.status(id) ?? { id });
   }
 
   /** What is known of the moment reel `status` is: { asked, made }, each what judge() was told, or undefined. */

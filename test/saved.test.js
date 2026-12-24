@@ -519,6 +519,38 @@ describe('the things to try, kept ready', () => {
     await reels.idle();
   });
 
+  it('from a photo with ordinary words beside it tells its own maker who to ring where the reel is about somebody being hurt', async () => {
+    // a child photographs a page of a diary and types "what does this mean": the words are ordinary, and the reel is "When someone keeps coming into your
+    // room". Its maker was told nothing, though anybody sent it was, and it stood on every list by its name (24 Dec 2026)
+    let made = null, asks = 0;
+    const answer = { until: null }, { reels, server } = service('photo', { general: () => false, momentOf: async (words, about = {}) => { asks++; if (!about.made) return 'ordinary'; await answer.until; return made; } }), local = await listening(server);
+    const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13]).toString('base64');
+    const press = async (words, photo) => (await tryWith(local, { notes: [words], ...(photo ? { file: { name: 'page.png', type: 'image/png', data: png } } : {}) })).json();
+    const says = async ({ id, key }, own = true) => { const { moment, unsaid } = await (await fetch(`${local}/r/${id}/play.json`, { headers: own ? { 'x-reel-key': key } : {} })).json(); return [moment, unsaid]; };
+    let known;
+    answer.until = new Promise((done) => { known = done; });
+    made = 'child';
+    const diary = await press('what does this mean', true);
+    await server.written();
+    for (let n = 0; n < 200 && (await reels.status(diary.id)).state !== 'ready'; n++) await new Promise((done) => { setTimeout(done, 10); });
+    assert.deepEqual(await says(diary), ['ordinary', true], 'of a photo only the reel can say: till it has been read, no list names it');
+    known();
+    await reels.idle();
+    assert.deepEqual([await says(diary), await says(diary, false)], [['child', undefined], ['child', undefined]], 'then its maker is told, as whoever is sent it is');
+    answer.until = null;
+    for (const [words, photo, kind, own] of [
+      ['what does this mean', true, 'ordinary', 'ordinary'], ['what does this say', true, 'worry', 'worry'],   // an ordinary photo's reel is named and stays
+      ['why does he do that', false, 'child', 'child'], ['how do vets become vets', false, 'worry', 'ordinary']   // and of a question alone, only where there is somebody to ring
+    ]) {
+      made = kind;
+      const one = await press(words, photo);
+      await server.written();
+      await reels.idle();
+      assert.deepEqual(await says(one), [own, undefined], `${words}: ${kind}`);
+    }
+    assert.equal(asks, 10, 'each asked about once, by what was typed and by what the reel says');
+  });
+
   it('that somebody was sent, and nothing was typed for, goes by what it says itself; and one from before Claude was asked is asked about once', async () => {
     let asked = 0;
     const { reels, server } = service('older', { general: () => false }), local = await listening(server);

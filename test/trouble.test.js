@@ -232,6 +232,7 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
     assert.match(watch, /function onNoList\(\) \{\n {4}if \(globalThis\.navigator\?\.onLine === false \|\| !putAway\(mine, id\)\) return;/, 'nor is one saved for a flight, watched on it');
     assert.match(watch, /play\.state !== 'writing' && !play\.unsaid\) updateMine\(mine, id, \{ title: play\.title \}\);/, 'and till somebody has said, it is listed with no name');
     assert.match(watch, /openedMine\(mine, \{ id, title: play\.unsaid \? '' : play\.title \}\);/, 'nor as it plays');
+    assert.match(watch, /if \(!moment\.known \|\| unsaid\) for \(const ms of \[2500, 9000\]\)/, 'and a photo\'s own maker hears what the reel is about, though it comes late');
   });
 
   it('is trouble as soon as anything says so, and nothing takes that back', () => {

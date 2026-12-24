@@ -33,6 +33,14 @@ export const MOMENT_WORDS = 1500;
 export const mayName = ({ asked, made }, { typed = true } = {}) => isFine(made) && (asked || typed ? isFine(asked) : true);
 
 /**
+ * What whoever made a reel is told of its moment, by what they `asked` and by what the reel says itself, `made` (Reels.moment): trouble where either
+ * says so. "What does this mean", typed beside a photo of a page of a diary, is an ordinary question, and its maker was told only that, while anybody
+ * sent the reel was told who to ring (24 Dec 2026). `question` where nothing was given but a question: then what was asked is known in full, and
+ * only trouble with somebody to ring counts of what the reel says, as an ordinary question may have a sad answer.
+ */
+export const makersMoment = ({ asked, made } = {}, { question = false } = {}) => (!asked || (isFine(asked) && made && (question ? KINDS.includes(made) : !isFine(made))) ? made ?? null : asked);
+
+/**
  * Whether the page of a reel asked for with `words` shows who to ring, `kind` what Claude said of them, or null where it could not say: such a
  * reel is put on no list of its account's. Then the rules say it alone: on a day Claude is down nobody's reels are to be lost.
  */

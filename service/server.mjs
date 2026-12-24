@@ -23,7 +23,7 @@ import { readBody, readBytes } from './body.mjs';
 import { createMcpServer } from './mcp.mjs';
 import { BusyError, isId, languageName, LOGO, RESTARTED_SAYS, VIDEO_SIZE, whyNot } from './reels.mjs';
 import { wordsGiven } from './hints.mjs';
-import { isFine, mayName, showsWho } from './moment.mjs';
+import { isFine, makersMoment, mayName, showsWho } from './moment.mjs';
 import { KINDS } from '../site/js/trouble.js';
 import { printOf, Saved } from './saved.mjs';
 import { addressMeant, addToClaudeLink, appManifest, checkedHtml, EMBED_POLICY, embedPage, helpHtml, officialHtml, reelPictureAlt, pagesAt, robotsTxt, sitemapXml, sitePage, sitePolicy, tillFile, TRY_KEPT, TRY_MORE, TRY_ONE, WATCH, watchPage } from './site.mjs';
@@ -219,12 +219,12 @@ async function handleReel(req, res, id, rest, context) {
     // whether it is a moment to play (moment.mjs): said only where it clearly is, so that a page told nothing is quiet. What kind of
     // trouble it is, by what was typed, is said to nobody but its maker; by what the reel says itself, to anybody watching it
     if (status.state === 'ready') reels.judgeLate(status);   // one from before anybody was asked: its page asks again while it plays
-    const moment = reels.moment(status);
+    const moment = reels.moment(status), said = mine ? makersMoment(moment, onlyAsked(status)) : moment.made;
     if (await isPlayful(reels, id, status)) play.playful = true;
-    if (mine && moment.asked) play.moment = moment.asked;
-    else if (moment.made && !isFine(moment.made)) play.moment = moment.made;
-    // and that nobody has said yet, to its maker: their device does not list it by name until somebody has (freshTitles, site/js/mine.js)
-    else if (mine && reels.momentOf && !play.playful && !(wasTyped(status) ? moment.asked : moment.made)) play.unsaid = true;
+    if (said && ((mine && moment.asked) || !isFine(said))) play.moment = said;
+    // and that nobody has said yet, to its maker: their device does not list it by name until somebody has (freshTitles, site/js/mine.js). Of a photo, a
+    // paper or a page only the reel itself can say, whatever was typed beside it
+    if (mine && reels.momentOf && !play.playful && (!said || isFine(said)) && !(allTyped(status) ? moment.asked : moment.made)) play.unsaid = true;
     if (mine && status.cannot) play.cannot = status.cannot;   // what it was asked for that no reel can do (cannotDo in try.mjs), for whoever made it
     if (status.state !== 'writing' && status.state !== 'failed') play.about = { topic: status.topic ?? null, scenes: status.scenes ?? null, missing: status.missing ?? [] };
     // once it is written, for its end to say: what it taught, as the website's writer put it, and what it was made from (endOf, site/js/reels.js)
@@ -417,10 +417,16 @@ async function handleTry(req, res, context) {
 const PRESS_WORD = /^[0-9a-f]{48}$/;
 const pressIn = ({ headers }) => (PRESS_WORD.test(headers['x-reel-press'] ?? '') ? headers['x-reel-press'] : null);
 
-/** For the answer to whoever has just asked for the reel of `status`: who to ring about it, if anybody, for its page to say from its first moment. */
 /** Whether reel `status` was made from what somebody typed or said, and not from a photo or a paper alone, of whom only the reel itself can say what kind of moment it is. */
 const wasTyped = (status) => Boolean(status.from) && !['picture', 'document'].includes(status.from.what);
 
+/** For makersMoment (moment.mjs): whether a question, and nothing else, was given for the reel of `status`. */
+const onlyAsked = (status) => ({ question: status.from?.what === 'question' });
+
+/** Whether all that was given for it was typed, or pasted, and so read (`asked` in Reels.moment), and nothing else says what it is about. */
+const allTyped = (status) => ['question', 'writing'].includes(status.from?.what);
+
+/** For the answer to whoever has just asked for the reel of `status`: who to ring about it, if anybody, for its page to say from its first moment. */
 const helpTold = (status) => { const help = helpOf(status); return help ? { help } : {}; };
 
 /** The answer for a reel begun before, by the press it came from (Reels.pressed): { answer, headers }, or null where none was. */
@@ -700,8 +706,8 @@ function askedMoment({ reels, during, log }, source, { free = false } = {}) {
   const words = reels.momentOf && source.kind !== 'reel' ? wordsGiven(source) : '';
   const said = words ? reels.momentOf(words, { free }) : Promise.resolve(null);
   const note = (id) => during('what kind of moment a reel is', said.then((moment) => (moment ? reels.tellMoment(id, 'asked', moment) : null)).catch((err) => log(`${id}: what kind of moment it is could not be noted: ${err.message}`)));
-  // and whether it shows who to ring: one made again as the reel it was made from does
-  const shows = async (id) => showsWho(wordsGiven(source), await said.catch(() => null) ?? reels.moment(await reels.status(id) ?? { id }).asked);
+  // and whether it shows who to ring: one made again as the reel it was made from does, and a copy as the reel it is of
+  const shows = async (id) => { const asked = await said.catch(() => null), status = await reels.status(id) ?? { id }; return showsWho(wordsGiven(source), makersMoment({ ...reels.moment(status), ...(asked ? { asked } : {}) }, onlyAsked(status))); };
   return Object.assign(note, { shows });
 }
 
@@ -1025,6 +1031,14 @@ async function writeReel(context, id, source, tried, matched = 0, admitted = nul
       }
     });
     if (written) door?.written(admitted, { ...source.where, counted: !source.uncounted });
+    // what was typed may be ordinary, and the reel be about somebody being hurt: then it comes off its account's list too, and so off every device
+    // that has it from there. Its own page takes it off the device it is open on, and one that was shut never heard (24 Dec 2026)
+    if (written && admitted?.account) {
+      context.during('a reel taken off its account\'s list', reels.judgedOnce(id).then((moment) => {
+        const said = makersMoment(moment, onlyAsked(written));
+        return (said ? !isFine(said) : reels.private.has(id)) ? door.unlisted(admitted, id) : null;
+      }));
+    }
     // one typed question that is nobody's own, by the rule and by Claude's word: its reel is kept for the next to ask it (saved.mjs)
     if (written && oneQuestion(source)) saved?.later(source.notes[0], id, { general: written.general === true && !dated && !KINDS.includes(reels.moment?.(written)?.asked), reach: written.reach ?? null, place: source.where?.place ?? null });
     else saved?.unlead?.(id);   // deleted while it was written: anybody who asks it now has it written for them (Saved.lead)

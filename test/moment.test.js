@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createMoment, EVERYDAY, isFine, mayName, momentAsk, MOMENT_WORDS, ORDINARY, showsWho } from '../service/moment.mjs';
+import { createMoment, EVERYDAY, isFine, makersMoment, mayName, momentAsk, MOMENT_WORDS, ORDINARY, showsWho } from '../service/moment.mjs';
 import { Reels } from '../service/reels.mjs';
 import { YOU } from '../site/js/looks.js';
 import { showOf, youIn } from '../site/js/reels.js';
@@ -89,6 +89,16 @@ describe('what a reel\'s moment says of where it may be seen', () => {
     assert.ok(!showsWho('how do trams work', ORDINARY) && !showsWho('how do i bleed a radiator', EVERYDAY));
     // Claude could not say: by the rules alone, or nobody's reel would be kept on a day it is down (24 Dec 2026)
     assert.deepEqual([showsWho('How do I stop my bike from squeaking', null), showsWho('my uncle keeps coming into my room', null)], [false, true]);
+  });
+
+  it('tells whoever made a reel the more worried of what they asked and what the reel says', () => {
+    const says = (asked, made, question) => makersMoment({ asked, made }, { question });
+    for (const question of [true, false]) {
+      assert.deepEqual([says(ORDINARY, 'child', question), says('home', ORDINARY, question), says('die', 'child', question)], ['child', 'home', 'die']);
+      assert.deepEqual([says(ORDINARY, undefined, question), says(undefined, 'worry', question), says(undefined, undefined, question), says(EVERYDAY, ORDINARY, question)], [ORDINARY, 'worry', null, EVERYDAY]);
+    }
+    // beside a photo, a paper or a page the reel's word is taken whole; of a question alone, an ordinary one may have a sad answer
+    assert.deepEqual([says(ORDINARY, 'worry', false), says(ORDINARY, 'unsure', false), says(ORDINARY, 'worry', true), says(ORDINARY, 'unsure', true)], ['worry', 'unsure', ORDINARY, ORDINARY]);
   });
 
   it('has a link name it in a message only where nothing says it is anybody\'s trouble', () => {

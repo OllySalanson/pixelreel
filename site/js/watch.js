@@ -806,14 +806,19 @@ export function startWatching() {
     else if (asked) chime();
     else if (pressed && !waited) mayPlay.then((yes) => { if (yes) go(); });
     mayPlay.then(unasked);   // started, or waiting for Play after all
-    // one nobody has said anything of yet, as every reel from before anybody was asked: asked again while it plays, so its end is right
-    if (!moment.known) for (const ms of [2500, 9000]) setTimeout(() => hearAgain(), ms);
+    // one nobody has said anything of yet, as every reel from before anybody was asked, or not of the reel itself, where that is what tells
+    // (`unsaid`): asked again while it plays, so its end is right
+    unsaid = play.unsaid === true;
+    if (!moment.known || unsaid) for (const ms of [2500, 9000]) setTimeout(() => hearAgain(), ms);
   };
+  let unsaid = false;
   const hearAgain = async () => {
-    if (moment.known) return;
+    if (moment.known && !unsaid) return;
     try {
       const play = await (await fetch(`/r/${id}/play.json`, { cache: 'no-store', headers: owned })).json();
       heed(play);
+      unsaid = play.unsaid === true;
+      if (!unsaid && !moment.told) updateMine(mine, id, { title: play.title });   // and by its name on the list, now
       if (moment.known && play.reel) player.takeEnd(endFor(play, player.show));
     } catch { /* no internet for now: it ends quietly */ }
   };
