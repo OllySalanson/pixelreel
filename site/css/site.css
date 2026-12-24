@@ -557,23 +557,24 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
 /* LAB: the turn */
 .reel-turn { display: none; }
 .reel.has-turn.turn-under.end-shown > :is(.reel-cap, .reel-keys), .reel.has-turn.turn-ask.asking > .reel-cap { display: none; }
-.reel.has-turn.turn-under.end-shown > .reel-turn, .reel.has-turn.turn-ask.asking > .reel-turn { display: grid; grid-template-columns: 1fr auto; align-items: center; align-content: space-evenly; gap: 0.5rem 0.9rem; min-height: var(--turn); padding: 0.75rem 1.25rem; }
-.turn-title { max-width: none; font: 2.125rem/1.1 var(--pixel); color: var(--gold); }
+.reel.has-turn.turn-under.end-shown > .reel-turn, .reel.has-turn.turn-ask.asking > .reel-turn { display: grid; grid-template-columns: 1fr auto; align-items: center; align-content: space-evenly; gap: 0.25rem 0.9rem; min-height: var(--turn); padding: 0.6rem 1.25rem 0.5rem; }
+.turn-title { max-width: none; font: 2.125rem/1.1 var(--pixel); white-space: nowrap; color: var(--gold); }
 .turn-again { min-height: 2.75rem; padding: 0.3rem 0.9rem; font: 600 1.0625rem/1.2 var(--font); color: var(--cream); background: var(--dusk); border: 0; box-shadow: 0 calc(var(--u) * -1) 0 0 var(--frame), calc(var(--u) * -1) 0 0 0 var(--frame), var(--u) 0 0 0 var(--frame), 0 var(--u) 0 0 var(--frame); cursor: pointer; }
-.reel-turn .reel-end-next { grid-column: 1 / -1; width: 100%; gap: 0.75rem; }
-.reel-turn .reel-end-next .btn { width: calc(100% - var(--u) * 2); height: calc(100% - var(--u) * 3); margin: var(--u) var(--u) calc(var(--u) * 2); min-height: 3rem; padding: 0.35rem 0.9rem; font-size: 1.125rem; line-height: 1.25; }
+.reel-turn .reel-end-next { grid-column: 1 / -1; width: 100%; gap: 0.35rem; }
+.reel-turn .reel-end-next .btn { width: calc(100% - var(--u) * 2); height: calc(100% - var(--u) * 3); margin: var(--u) var(--u) calc(var(--u) * 2); min-height: 2.75rem; padding: 0.2rem 0.7rem; font-size: 1.0625rem; line-height: 1.2; }
 .reel-turn .reel-end-says { grid-column: 1 / -1; margin: 0; font: 500 1rem/1.4 var(--font); color: var(--mist); }
 .turn-ask .reel-turn .btn { margin: var(--u) var(--u) calc(var(--u) * 2); width: auto; min-height: 2.75rem; padding: 0.3rem 1.1rem; }
 @container (min-width: 30rem) { .reel-turn .reel-end-next { grid-template-columns: 1fr 1fr; gap: 1rem; } .reel-turn .reel-end-next .btn { min-height: 3.75rem; font-size: 1.1875rem; } }
 .reel.asking .reel-end { display: none; }
-.reel-asks { display: none; }
-.reel.asking .reel-asks { position: absolute; z-index: 2; inset: 0 0 auto; width: auto; height: 62%; margin: 0; padding: 3cqw 4cqw 0; display: grid; align-content: space-evenly; gap: 0.75rem; list-style: none; }
+.reel .reel-asks.reel-asks { display: none; }
+.reel.asking .reel-asks.reel-asks { position: absolute; z-index: 2; inset: 0 0 auto; width: auto; height: 62%; margin: 0; padding: 3cqw 4cqw 0; display: grid; align-content: space-evenly; gap: 0.75rem; list-style: none; }
 .reel-asks li { position: relative; max-width: 82%; justify-self: start; }
 .reel-asks li + li { justify-self: end; max-width: 76%; }
 .reel-asks .btn { width: auto; min-height: 2.75rem; margin: 0; padding: 0.4rem 0.9rem; font-size: 1.0625rem; line-height: 1.25; text-align: start; --lip: #fffcf2; }
 .reel-asks li::after { content: ''; position: absolute; z-index: 1; left: 1.5rem; top: calc(100% - 1px); width: calc(var(--u) * 4); height: calc(var(--u) * 4); background: #fffcf2; clip-path: polygon(0 0, 100% 0, 100% 25%, 75% 25%, 75% 50%, 50% 50%, 50% 75%, 25% 75%, 25% 100%, 0 100%); }
 .reel-asks li + li::after { left: auto; right: 2.5rem; clip-path: polygon(0 0, 100% 0, 100% 100%, 75% 100%, 75% 75%, 50% 75%, 50% 50%, 25% 50%, 25% 25%, 0 25%); }
-@container (min-width: 30rem) { .reel-asks .btn { font-size: 1.375rem; padding: 0.6rem 1.2rem; min-height: 3.5rem; } }
+@container (min-width: 30rem) { .reel-asks .btn { font-size: 1.3125rem; padding: 0.6rem 1.2rem; min-height: 3.5rem; } }
+@container (max-width: 19rem) { .turn-title { font-size: 1.75rem; } .reel-turn { padding-inline: 0.9rem; } .turn-ask .reel-turn .btn, .turn-again { padding-inline: 0.7rem; font-size: 1rem; } .reel-asks li { max-width: 90%; } .reel-asks li + li { max-width: 84%; } .reel-asks .btn { font-size: 0.9375rem; padding: 0.25rem 0.7rem; line-height: 1.2; } }
 html:not([data-motion="off"]) .reel.asking .reel-asks li { animation: ask-pop 0.28s steps(4) both; transform-origin: 2rem 100%; }
 html:not([data-motion="off"]) .reel.asking .reel-asks li + li { animation-delay: 0.7s; transform-origin: calc(100% - 3rem) 100%; }
 @keyframes ask-pop { from { transform: scale(0); } to { transform: none; } }

@@ -366,7 +366,7 @@ export function startWatching() {
     const cap = root.querySelector('.reel-cap'), keys = root.querySelector('.reel-keys');
     const turn = Object.assign(document.createElement('div'), { className: 'reel-turn' });
     const title = Object.assign(document.createElement('p'), { className: 'turn-title', textContent: NEXT_SAYS.title });
-    const again = Object.assign(document.createElement('button'), { className: 'turn-again', type: 'button', textContent: 'Watch again' });
+    const again = Object.assign(document.createElement('button'), { className: 'turn-again', type: 'button', textContent: 'Again' });
     again.addEventListener('click', () => player.start());
     list.hidden = free.hidden = false;
     root.style.setProperty('--turn', `${GUEST === 'under' ? keys.getBoundingClientRect().bottom - cap.getBoundingClientRect().top : cap.offsetHeight}px`);
@@ -381,7 +381,7 @@ export function startWatching() {
     root.querySelector('.reel-screen').append(list);
     const at = cast2 && secondAsks(cast2);
     if (at) list.style.setProperty('--second', at);
-    root.addEventListener('reelend', () => { asks = setTimeout(() => root.classList.add('asking'), calm() ? 0 : (BOW_LASTS + PART_S * 0.6) * 1000); });
+    root.addEventListener('reelend', () => { asks = setTimeout(() => { root.classList.add('asking'); for (const b of list.querySelectorAll('.btn')) { b.style.width = ''; const r = document.createRange(); r.selectNodeContents(b.firstElementChild); const look = getComputedStyle(b); b.style.width = `${Math.ceil(r.getBoundingClientRect().width + parseFloat(look.paddingLeft) + parseFloat(look.paddingRight)) + 1}px`; } }, calm() ? 0 : (BOW_LASTS + PART_S * 0.6) * 1000); });
     root.addEventListener('reelplay', () => { clearTimeout(asks); root.classList.remove('asking'); });
   }
 
