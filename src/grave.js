@@ -84,13 +84,22 @@ const NAMED_DEATH = /(?:^|[^.!?\s]\s+)\p{Lu}\p{L}+\s+(?:\p{Ll}+ly\s+)?(?:died|wa
 /** The same words said of nothing grave, taken out before anything is looked for. */
 const HARMLESS = /\b(?:(?:after|since|until|before) (?:his|her|their) death|murder of crows|killer whales?|slave to|bath bombs?|dead (?:sea|end|ends|skin|batter(?:y|ies)|heat|weight|leaves|leaf|cells?|wood|stars?|pixels?|links?)|death (?:valley|star|cap)|execut\w+ (?:an? |the |your )?(?:code|programs?|commands?|scripts?|files?|orders?|plan)|(?:kill|kills|killed|killing) (?:the |off |any |most |all )?(?:germs?|bacteria|bugs?|weeds?|mould|yeast|viruses|time|pain)|drown(?:ed|ing) (?:out|in))\b/gi;
 
+/** The Prophet Muhammad, in any spelling, and what tells him from anybody else of that name (a boxer, a friend). */
+const PROPHET = 'm[ou]hamm?[ae]d', FAITH = "prophet|islam\\w*|muslims?|allah|q[ou]r['\u2019]?an|koran|mecca|makkah|medina";
+
+/** Whether reel `raw` tells of the Prophet Muhammad, whom nobody is to draw, not even as an outline: then there are no people in it at all, only words and things. */
+export function drawsNobody(raw) {
+  const all = [raw?.title, ...(raw?.scenes ?? []).map(wordsOf)].join('. ');
+  return new RegExp(`\\b${PROPHET}\\b(?! ali\\b)`, 'i').test(all) && new RegExp(`\\b(?:${FAITH})\\b`, 'i').test(all.replace(/\bm[ou]hamm?[ae]d ali\b[^.]*/gi, ' '));
+}
+
 const told = (text) => text.replace(HARMLESS, ' ');
 const tellsDeaths = (text) => DEATHS.test(text) || NAMED_DEATH.test(text);
 
 /** Which scenes of reel `raw` are grave, in order: every one, where the reel is about it, or only those that tell of it. */
 export function graveScenes(raw) {
   const scenes = (raw?.scenes ?? []).map((scene) => told(wordsOf(scene))), name = told(String(raw?.title ?? '')), hits = scenes.map(tellsDeaths);
-  const whole = [name, ...scenes].some((text) => ALWAYS.test(text)) || tellsDeaths(name) || hits[0] === true || hits.filter(Boolean).length > 1;
+  const whole = drawsNobody(raw) || [name, ...scenes].some((text) => ALWAYS.test(text)) || tellsDeaths(name) || hits[0] === true || hits.filter(Boolean).length > 1;
   return hits.map((hit) => whole || hit);
 }
 
@@ -115,9 +124,10 @@ const mixed = (a, b, k) => { const [x, y] = [channels(a), channels(b)]; return `
 const faded = (hex) => { const [r, g, b] = channels(hex), v = Math.round(r * 0.3 + g * 0.59 + b * 0.11).toString(16).padStart(2, '0'); return mixed(mixed(hex, `#${v}${v}${v}`, 0.72), PALE, 0.12); };
 
 /** What stands in a grave scene for `thing` ({ is, label }): somebody as a grey figure, a quiet thing as it is with its colours faded, anything else as its words alone, or null. */
-function quietThing({ is, label }, drawn) {
+function quietThing({ is, label }, drawn, people) {
   const name = typeof label === 'string' && label.trim() ? { label: label.trim() } : {};
   if (is === 'reelie') return null;   // who has no part in this
+  if (!people && (isSomebody(is) || ['statue', 'candle'].includes(is))) return name.label ? name : null;
   if (isSomebody(is)) return { rows: PEOPLE.person.rows, colours: { F: FIGURE, C: FIGURE, T: FIGURE }, small: CHILD.has(is), ...name };
   if (is === 'candle') return { ...CANDLE, ...name };
   const drawing = isQuiet(is) ? drawingOf(is, drawn) ?? (Object.hasOwn(ICONS, is) ? { rows: ICONS[is] } : null) : null;
@@ -128,21 +138,21 @@ function quietThing({ is, label }, drawn) {
 
 /**
  * The quiet picture for a scene: what its own picture says in words (a title, a name on a list, a line of a table), or up to three still things and people from
- * it, or else the year it says and its name. { big, sub, lines, row, candle }, for quiet() to draw.
+ * it, or else the year it says and its name; without `people`, their names alone (drawsNobody). { big, sub, lines, row, candle }, for quiet() to draw.
  */
-export function quietPicture(scene, drawn = {}) {
+export function quietPicture(scene, drawn = {}, people = true) {
   const p = scene?.picture ?? {}, text = (value) => (typeof value === 'string' && value.trim() ? value.trim() : undefined);
   const year = wordsOf(scene).match(/\b1\d{3}\b|\b20[0-2]\d\b/)?.[0], name = text(scene?.title) ?? text(scene?.caption) ?? '';
-  if (p.type === 'title') return { big: text(p.text) ?? name, sub: text(p.sub), candle: true };
+  if (p.type === 'title') return { big: text(p.text) ?? name, sub: text(p.sub), candle: people };
   if (p.type === 'big') return { big: text(p.text) ?? name, sub: text(p.sub) };
   if (p.type === 'list' && Array.isArray(p.items)) return { heading: text(p.heading), lines: p.items.map(String) };
   if (p.type === 'table' && Array.isArray(p.rows)) return { heading: text(p.heading), lines: p.rows.map((row) => row.join('  -  ')) };
   const things = p.type === 'stage' ? p.things : Array.isArray(p.items) ? p.items.map((item) => ({ is: item?.icon, label: item?.label })) : [p.bad, p.good].filter(Boolean).map((side) => ({ is: side.icon, label: side.label }));
-  const row = (things ?? []).map((thing) => quietThing(thing, drawn)).filter((one, i, all) => one && (one.rows || !all.slice(0, i).some((other) => other?.label === one.label))), named = row.filter((one) => one.label);
+  const row = (things ?? []).map((thing) => quietThing(thing, drawn, people)).filter((one, i, all) => one && (one.rows || !all.slice(0, i).some((other) => other?.label === one.label))), named = row.filter((one) => one.label);
   // three at most, those with a name first; and where nobody and nothing has one, a figure alone says nothing
   const kept = new Set([...named, ...row.filter((one) => !one.label && one.rows)].slice(0, 3));
   if (named.length) return { row: row.filter((one) => kept.has(one)) };
-  return year ? { big: year, sub: name } : { big: name, candle: true };
+  return year ? { big: year, sub: name } : { big: name, candle: people };
 }
 
 const clamp01 = (k) => Math.max(0, Math.min(1, k));

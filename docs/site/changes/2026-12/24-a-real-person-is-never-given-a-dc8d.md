@@ -6,6 +6,7 @@
 - **A cartoon about people's deaths has one dark backdrop and still pictures that only fade in**: a candle, names, a date, a map. A
   list ticked its lines off, somebody could cheer, and a scene could stand in sunny hills; none of it does now where the words
   tell of a genocide, slavery, a massacre, terror, a suicide or somebody's death. The words are said just as they were.
+- **The Prophet Muhammad is never drawn**, not even as an outline: a cartoon that tells of him has nobody in it, only words and things.
 - It is done as any cartoon is read, so it holds for the website, for Claude, for the skill and for those made before.
 - Tried on 14 questions written for it (seven about real people, seven about grave events), and by eye on every scene of them. Of
   the 201 cartoons kept ready or on the site's own pages, one changes: Julius Caesar, in why February is so short.

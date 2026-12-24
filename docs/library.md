@@ -32,6 +32,8 @@ Since 24 Dec 2026, in every reel however it was made (the website, Claude, the s
   genocide, a massacre, terror, a suicide); others (`DEATHS`) only their own scene, or the reel where its name, its first
   scene or two scenes have one. `HARMLESS` is what sounds so and is not (a flame dies, soap kills germs): plain is safer than
   wrong, so add to it only what was seen to go wrong.
+- **The Prophet Muhammad is never drawn**, not even as an outline: a reel that tells of him has nobody in it, only words and
+  things (`drawsNobody`).
 
 `test/grave.test.js` holds both to these, and holds the site's own reels to not being touched by them.
 

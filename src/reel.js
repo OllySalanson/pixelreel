@@ -1,6 +1,6 @@
 // Checks a reel (the object a reel.js file exports) and fills in its defaults.
 // Pure: no DOM, so the same checks run in the browser, in the tools and in the tests.
-import { graveScenes, greyItem, namesOf, quiet, quietPicture } from './grave.js';
+import { drawsNobody, graveScenes, greyItem, namesOf, quiet, quietPicture } from './grave.js';
 import { drawPicture, pictureProblems, samePeople } from './pictures.js';
 import { seenFor, withNames } from './said.js';
 import { arrivals, carriedOn, drawingsProblems, openingStage, stillSo } from './stage.js';
@@ -106,7 +106,7 @@ export function normalizeReel(raw, { base = '', you = null } = {}) {
   const grave = graveScenes(raw).map((is, i) => is && raw.scenes[i].draw === undefined);
   grave.forEach((is, i) => {
     if (!is) return;
-    const q = quietPicture(raw.scenes[i], drawn);
+    const q = quietPicture(raw.scenes[i], drawn, !drawsNobody(raw));
     Object.assign(scenes[i], { draw: (t, px) => quiet(t, px, q), transition: 'fade', captions: 'plain' });
   });
   const opening = openingOf(raw), over = opening?.type === 'title' ? opening.over : null;

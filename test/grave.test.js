@@ -112,6 +112,28 @@ describe('a real person', () => {
   });
 });
 
+describe('the Prophet Muhammad', () => {
+  const about = (say, label, is = 'man') => reel('Who was he?', scene('One', say, stage([{ id: 'he', is, spot: 'left', label }, { id: 'b', is: 'book', spot: 'right', label: 'The Quran' }])), scene('Two', 'Many people follow Islam today.', { type: 'icons', items: [{ icon: 'people', label: 'Muslims' }] }));
+
+  it('is never drawn, not even as an outline, nor is anybody with him', () => {
+    for (const name of ['Muhammad', 'Mohammed', 'Muhammed', 'Mohammad']) {
+      for (const is of ['man', 'person']) {
+        const raw = about(`${name} is the prophet of Islam.`, name, is);
+        for (const i of [0, 1]) {
+          const seen = drawn(raw, i);
+          assert.equal(seen.colours.has(FIGURE) || hasSkin(seen), false, `${name}, scene ${i + 1}`);
+        }
+        assert.deepEqual(drawn(raw, 0).words, [name, 'The Quran'], 'his name alone');
+      }
+    }
+  });
+
+  it('is told from anybody else of that name', () => {
+    assert.deepEqual(graveScenes(reel('Who was Muhammad Ali?', scene('One', 'Muhammad Ali was a boxer.'), scene('Two', 'He changed his name when he joined the Nation of Islam.'))), [false, false]);
+    assert.deepEqual(graveScenes(reel('A birthday', scene('One', 'Mohammed is six today.'))), [false]);
+  });
+});
+
 it('changes none of the site\'s own reels', () => {
   for (const name of readdirSync('reels').filter((one) => existsSync(`reels/${one}/reel.json`))) {
     const raw = JSON.parse(readFileSync(`reels/${name}/reel.json`, 'utf8')), named = namesOf(raw);
