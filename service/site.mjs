@@ -2,6 +2,7 @@
 // and credits. Everything it shows lives in site/: one layout (site/layout.html) that every
 // page shares, and a page each in site/pages/, written as HTML or, for the plain ones, as
 // Markdown. This puts a page together; service/static.mjs serves the files a page loads.
+import { wallHtml } from './examples.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { checkedOf, checkedParts } from '../site/js/checked.js';
@@ -38,7 +39,7 @@ import { readShelf } from './shelf.mjs';
 import { codeVersion, ofVersion } from './static.mjs';
 
 /** Each address the site answers, and the page in site/pages/ it shows. */
-export const SITE_PAGES = { '/': 'home', '/how': 'how', '/yours': 'yours', '/claude': 'claude', '/app': 'app', '/press': 'press', '/privacy': 'privacy', '/terms': 'terms', '/credits': 'credits', '/bank': 'bank', '/offline': 'offline' };
+export const SITE_PAGES = { '/': 'home', '/examples': 'examples', '/how': 'how', '/yours': 'yours', '/claude': 'claude', '/app': 'app', '/press': 'press', '/privacy': 'privacy', '/terms': 'terms', '/credits': 'credits', '/bank': 'bank', '/offline': 'offline' };
 
 /** Pages that are no use to a search engine: the one shown when there is no internet (see site/js/sw.js), and those about somebody's own account. */
 const UNLISTED_PAGES = new Set(['/offline', '/you', '/stop', '/account/delete', '/owner']);
@@ -92,7 +93,7 @@ export const WATCH = [...[EXPLAINER, ...EXAMPLES, ...HARD].map((reel) => reel.na
  */
 const GUESSED = Object.assign(Object.create(null), {
   '/faq': '/how#questions', '/faqs': '/how#questions', '/help': '/how#questions', '/questions': '/how#questions', '/support': '/how#ask', '/contact': '/how#ask', '/contact-us': '/how#ask', '/email': '/how#ask',
-  '/about': '/how', '/about-us': '/how', '/how-it-works': '/how', '/examples': '/#examples', '/new': '/#make', '/create': '/#make',
+  '/about': '/how', '/about-us': '/how', '/how-it-works': '/how', '/new': '/#make', '/create': '/#make',
   '/pricing': '/plans', '/price': '/plans', '/prices': '/plans', '/upgrade': '/plans', '/login': '/you', '/log-in': '/you', '/signin': '/you', '/sign-in': '/you', '/signup': '/you', '/sign-up': '/you', '/account': '/you', '/my-account': '/you',
   '/my-reels': '/yours', '/reels': '/yours', '/privacy-policy': '/privacy', '/cookies': '/privacy', '/terms-of-service': '/terms', '/terms-and-conditions': '/terms', '/tos': '/terms',
   '/press-kit': '/press', '/presskit': '/press', '/media': '/press', '/download': '/app', '/phone': '/app', '/ios': '/app', '/android': '/app', '/pictures': '/bank', '/delete': '/account/delete', '/delete-account': '/account/delete'
@@ -1382,7 +1383,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   const doorValues = doorOn
     ? { door: ` data-door="${escapeHtml(door.sitekey)}"`, doorsignup: door.signUp ? 'on' : 'off', doorpanel: `${accountPanelHtml(door)}\n`, doorbar: personHtml(path), herotitle: frontTitleHtml(HERO_TITLE, { till: Boolean(door.till) }), heropaid: door.till ? `\n    ${justPaidHtml()}` : '', herosignedin: `\n    ${frontSideHtml(WATCH_WHILE.map((name) => ({ ...EXAMPLES.find((reel) => reel.name === name), title: escapeHtml(reelTitle(name)) })), { till: Boolean(door.till), picture })}`, justjoined: `\n    ${justJoinedHtml({ picture })}`, doorask: door.signUp ? askHtml(door, { picture }) : '', doorcost: costSays(door), doorreels: REELS_WITH_ACCOUNT, doorstayed: REELS_STAYED, ...(name === 'you' ? { youcards: youHtml(door, { reelie: spriteSvg(SPRITES.reelie.rows, { colours: SPRITES.reelie.colours, scale: 1 }) }) } : {}), ...(name === 'plans' ? { plans: plansHtml(door, { escape: escapeHtml }) } : {}) }
     : { door: '', doorsignup: 'off', doorpanel: '', doorbar: '', herotitle: HERO_TITLE, heropaid: '', herosignedin: '', justjoined: '', doorask: '', doorcost: '', doorreels: '', doorstayed: '' };
-  const links = { ...doorValues, ...(name === 'app' ? { homescreen: homeScreen(spriteSvg, banked), homefirst: APPS[FIRST][1], homesends: APPS[FIRST][2] } : {}), url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', languages: '', reellang: '', reelstate: '', reelplayful: '', reelchecked: '', reelhelp: '', reelofficial: '', reelby: reelBy(end, values.reelid), posters: postersHtml(), letter: name === 'home' ? letterHtml() : '', voicekey: voiceKeyHtml(narrators, usual), voicepanel: values.here === 'on' ? voicePanelHtml(narrators, usual) : '', who: whoChoices(narrators), pressvoice: pressVoice(narrators, usual), pressframe: escapeHtml(embedCode(baseUrl, 'pixel-reel', 'What is Pixel Reel?', '/watch/pixel-reel')), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), ...bankValues(body, values.cartoon ?? undefined), ...lostValues(body), ...quiet, ...values };
+  const links = { ...doorValues, ...(name === 'app' ? { homescreen: homeScreen(spriteSvg, banked), homefirst: APPS[FIRST][1], homesends: APPS[FIRST][2] } : {}), wall: name === 'examples' ? wallHtml() : '', url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', languages: '', reellang: '', reelstate: '', reelplayful: '', reelchecked: '', reelhelp: '', reelofficial: '', reelby: reelBy(end, values.reelid), posters: postersHtml(), letter: name === 'home' ? letterHtml() : '', voicekey: voiceKeyHtml(narrators, usual), voicepanel: values.here === 'on' ? voicePanelHtml(narrators, usual) : '', who: whoChoices(narrators), pressvoice: pressVoice(narrators, usual), pressframe: escapeHtml(embedCode(baseUrl, 'pixel-reel', 'What is Pixel Reel?', '/watch/pixel-reel')), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), ...bankValues(body, values.cartoon ?? undefined), ...lostValues(body), ...quiet, ...values };
   // "Want one of your own?" (under a reel, and in the theatre) leads to the form where the service makes reels itself,
   // which needs no Claude and no account. Where it does not, it leads to adding Pixel Reel to Claude, the only way to make one.
   // (ownnow is its words under Play again as the theatre's reel ends: 11 Dec 2026)

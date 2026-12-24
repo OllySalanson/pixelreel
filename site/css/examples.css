@@ -1,0 +1,18 @@
+/* The examples page: a wall of films (service/examples.mjs) */
+.asked { --side: max(var(--gutter), (100% - var(--page)) / 2); container: asked / inline-size; overflow: hidden; background: #0b1322; }
+.asked-head { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; padding: 0.5rem var(--side) 0; background: var(--sky); }
+.asked-head h1 { max-width: none; margin: 0; padding-bottom: 0.9rem; font-size: clamp(1.75rem, 5vw, 3.875rem); line-height: 1.05; color: #111a2c; }
+.asked-reelie { flex: none; width: clamp(3.5rem, 7.2vw, 5.75rem); height: auto; image-rendering: pixelated; }
+.asked-wall { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: dense; gap: 3px; margin: 0; padding: 3px 0; list-style: none; }
+.asked-wall > li { display: grid; margin: 0; }
+.asked-big { grid-column: span 2; }
+.asked-one, .asked-yours > a { display: flex; flex-direction: column; box-sizing: border-box; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: #0b1322; color: #f8f7dd; text-align: left; text-decoration: none; cursor: pointer; }
+.asked-one img { display: block; width: 100%; height: auto; aspect-ratio: 107 / 61; image-rendering: pixelated; }
+.asked-one span { padding: 0.35rem 0.75rem 0.7rem; font: 1.375rem/1.05 var(--pixel); text-wrap: pretty; }
+.asked-big .asked-one span { padding: 0.5rem 1rem 0.9rem; font-size: 2.25rem; line-height: 1; }
+.asked-yours > a { align-items: center; justify-content: center; gap: 1.25rem; padding: 1.5rem; box-shadow: inset 0 0 0 4px #ffcc4d; }
+.asked-line { font: 2.75rem/1 var(--pixel); text-align: center; }
+.asked-line::after { content: ''; display: inline-block; width: 0.42em; height: 0.7em; margin-left: 0.2em; background: #ffcc4d; }
+@container asked (min-width: 36rem) { .asked-wall { grid-template-columns: repeat(4, minmax(0, 1fr)); } .asked-big { grid-row: span 2; } }
+@container asked (min-width: 64rem) { .asked-wall { grid-template-columns: repeat(6, minmax(0, 1fr)); } .asked-line { font-size: 3.5rem; } }
+@container asked (min-width: 100rem) { .asked-wall { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
