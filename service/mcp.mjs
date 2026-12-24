@@ -162,6 +162,7 @@ function reelInput(languages = [], narrators = [], pictures = 'stage', usual = '
     : 'A ready-made picture. Give every scene one: a stage for whatever can be seen happening, which is most scenes, and a card only for what a card is for.';
   reel.$defs.picture.oneOf = reel.$defs.picture.oneOf.filter((picture) => !UNTOLD.includes(picture.title));
   for (const picture of reel.$defs.picture.oneOf) for (const key of TIMING) delete picture.properties[key];
+  if (pictures === 'cards') for (const key of ['tone', 'real']) delete reel.properties[key];   // GRAVE_ADVICE is the stage's
   if (pictures === 'cards') for (const picture of reel.$defs.picture.oneOf) {
     const then = AS_CARDS[picture.title];
     if (then) { picture.description = then.says; for (const key of then.since) delete picture.properties[key]; }
