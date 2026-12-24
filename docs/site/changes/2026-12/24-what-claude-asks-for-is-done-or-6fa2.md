@@ -16,6 +16,3 @@
   a web address sent with a photo or a document. Each was left out, and nothing in the reel said so.
 - **A question tapped at the end of a reel is read by the voice you chose.** "Hugh will read the reels you make", the voice panel says, and a
   question at the end of a reel somebody was sent went off without his name, so somebody else read it.
-- **"In French please", typed in the box, is done.** The box has nothing to choose a language with, so people type it, and the reel came in
-  English. So is "read by Hugh". What cannot be had, such as Welsh, or "read by a man", is said on the reel's page.
-  A question about a language, such as "how do I say hello in French", is still answered in English.

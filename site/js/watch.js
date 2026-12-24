@@ -98,7 +98,7 @@ export const ADD_LOGO = 'Your logo is not in it yet. Choose it under Your name a
 export const CANNOT_SAYS = {
   addlogo: ADD_LOGO,
   language: 'We cannot make reels in the language you asked for yet.',
-  voice: 'We cannot choose a voice from what you asked for. The voice key in the box, on the home page, chooses who reads your next reel.'
+  voice: 'We cannot choose a voice from what you asked for. The voice key on the home page does.'
 };
 
 /**

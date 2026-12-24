@@ -14,17 +14,25 @@ const LANGUAGE = `(${[...SPOKEN, ...OTHERS].join('|')})`;
 /** Set apart from the question, it can only be about the reel: after a comma, a dash or a bracket, with "please", or before a colon. */
 const APART = [
   new RegExp(`(?:[,;:(]|\\s[-–—])\\s*(?:and\\s+|but\\s+)?in(?:to)?\\s+${LANGUAGE}\\b(?=[\\s,.!?)]*(?:please\\b|read by\\b|$))`, 'i'),
-  new RegExp(`\\bin(?:to)?\\s+${LANGUAGE},?\\s+(?:please|pls|plz)\\b`, 'i'),
-  new RegExp(`^(?:please\\s+)?(?:all\\s+)?in\\s+${LANGUAGE}\\s*(?:[:,.!)]|$)`, 'i'),
-  new RegExp(`^${LANGUAGE},?\\s+please\\b`, 'i')
+  new RegExp(`\\bin(?:to)?\\s+${LANGUAGE},?\\s+(?:please|pls|plz)(?=\\s*(?:[,.!?)]|read by\\b|$))`, 'i'),
+  new RegExp(`^(?:please\\s+)?(?:all\\s+)?in\\s+${LANGUAGE}(?:\\s+please\\b|\\s*(?:[:,.!)]|$))`, 'i'),
+  new RegExp(`^${LANGUAGE},?\\s+please\\b`, 'i'),
+  new RegExp(`^\\W*(?:(?:please|can|could|would|will|you|i|we|want|need|like|d|to|have|get|make|do|me|us)\\W+)*(?:an?\\s+)?(?:[\\w-]+\\s+)?(?:reel|video|cartoon)\\s+in\\s+${LANGUAGE}\\b`, 'i')
 ];
+/**
+ * What they were sent is in that language, and they may not know it: "my letter is in French, please explain it", "explain this letter in
+ * German". Explained in that very language, or told that it could not be, is worse than not being asked for one, so it is left alone.
+ */
+const SENT = new RegExp(`\\b(?:is|are|was|were|be|written|comes?|came)\\s+(?:all\\s+)?in\\s+${LANGUAGE}\\b|\\b(?:letter|e-?mail|text|message|form|bill|contract|lease|page|website|article|document|paper|leaflet|booklet|report|notice|sign|label|menu|note|instruction|manual|book|poem|song|film|lesson|class)(?:s|es)?(?:\\s+[\\w'’-]+){0,4}\\s+in\\s+${LANGUAGE}\\b`, 'i');
+/** Nothing is asked for in it, only told: "I was sent a contract, in French". */
+const TELLS = /^\W*(?:i|we|my|our|he|she|his|her|they|their|it|there)\b(?!\W*(?:want|need|would|d|like|wish)\b)/i;
 /** Said straight on, it is where somebody asks for a thing to be done, and not about the language: "explain mortgages in French", never "explain the subjunctive in Spanish". */
 const STRAIGHT = new RegExp(`\\bin(?:to)?\\s+${LANGUAGE}(?=\\s*(?:[.!?)]*$|,?\\s*read by\\b))`, 'i');
 const ASKS = /^\W*(?:(?:please|can|could|would|will|you|i|want|need|like|d|to|have|us|we)\W+)*(?:explain|tell|make|give|show|describe|create|the same|a\s+(?:[\w-]+\s+){0,2}(?:reel|video|film|cartoon|story))\b/i;
 const OF_IT = /\b(?:say|says|saying|call|called|mean|means|meaning|words?|phrases?|counting|count|spell\w*|pronounc\w*|pronouns?|swear\w*|order|ask for|greet\w*|introduce|speak\w*|write|writing|written|sing|sung|songs?|names?|alphabet|letters?|verbs?|nouns?|adjectives?|adverbs?|articles?|prepositions?|tenses?|subjunctive|conditional|imperfect|perfect|conjugat\w*|plurals?|genders?|masculine|feminine|cases?|dative|accusative|genitive|nominative|grammar|vocabulary|accents?|negati\w+|sentences?|idioms?|proverbs?|slang|numbers?|days of the week|months|learn\w*|translat\w*|difference between|hello|goodbye|thank you)\b/i;
 /** Even set apart, asking how a thing is said is about the language: "how do you say hello in French please", "what is butterfly in Spanish". */
 const SAYING = /\b(?:say|says|saying|call|called|means?|meaning|translat\w*|spell\w*|pronounc\w*|words? for|count to|learn|speak)\b|\bwhat(?:['’]s| is| are)(?:\s+(?!in\b)[\w'’-]+){1,3}\s+in\b|\bwhat\b.*\b(?:is|are)\s+in\b/i;
-const IT = /^\W*(?:(?:please|can|could|would|will|you)\W+)*(?:say|do|make|put|tell|explain|turn|repeat|redo)\s+(?:me\s+)?(?:it|this|that)\b/i;
+const IT = /^\W*(?:(?:please|can|could|would|will|you|i|we)\W+)*(?:have|get|say|do|make|put|tell|explain|turn|repeat|redo)\s+(?:me\s+)?(?:it|this|that)(?=\s+(?:in|into|to|for|again|all|one|reel|video|please)\b|[^\w\s]|\s*$)/i;
 
 const VOICE = "(?:read|narrated|spoken|voiced)\\s+(?:out\\s+|aloud\\s+)?(?:to me\\s+)?by";
 /**
@@ -44,7 +52,7 @@ export function wishIn(source, { languages = [], narrators = [] } = {}) {
   const wish = {};
   for (const words of asked) {
     const apart = APART.map((one) => one.exec(words)).find(Boolean), straight = apart ? null : STRAIGHT.exec(words);
-    const ofIt = !IT.test(words) && (SAYING.test(words) || (straight && (!ASKS.test(words) || OF_IT.test(words))));
+    const ofIt = TELLS.test(words) || SENT.test(words) || !IT.test(words) && (SAYING.test(words) || (straight && (!ASKS.test(words) || OF_IT.test(words))));
     const language = ofIt ? null : (apart ?? straight)?.[1].toLowerCase();
     if (language === 'english' || languages.includes(language)) wish.language = language;
     else if (language) wish.cannot = 'language';
