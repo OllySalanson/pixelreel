@@ -6,7 +6,7 @@ import { DOCX_TYPE, GivenError, HOUR_SAYS, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PA
 import { freshTitles, rememberMine } from '../site/js/mine.js';
 import { SIGN_IN_KEEP_MS } from '../site/js/door.js';
 import { INSTEAD_LINK } from '../site/js/watch.js';
-import { sentFile, ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, failedSays, KEPT_SAYS, READY_TITLE, FILE_SAYS, FILES_SAY, grownTo, keepNewest, keptAs, linkCameIn, linkLook, linkName, loneLink, MORE_MS, moreAbout, MOST_LINES, NEWEST_MS, newestMade, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, PAUSED_HREF, pausedLink, READY_LINK, readyHref, readNotes, rememberPassed, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn, dropWanted, keepWanted, takeWanted, WANTED, broughtOn, keepShort } from '../site/js/notes.js';
+import { FINISH_MOST, QUIET_MOST, sentFile, ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, failedSays, KEPT_SAYS, READY_TITLE, FILE_SAYS, FILES_SAY, grownTo, keepNewest, keptAs, linkCameIn, linkLook, linkName, loneLink, MORE_MS, moreAbout, MOST_LINES, NEWEST_MS, newestMade, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, PAUSED_HREF, pausedLink, READY_LINK, readyHref, readNotes, rememberPassed, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn, dropWanted, keepWanted, takeWanted, WANTED, broughtOn, keepShort } from '../site/js/notes.js';
 import { FORGOTTEN } from '../site/js/unsent.js';
 import { printed } from './printed.js';
 
@@ -449,6 +449,8 @@ describe('the box', () => {
     assert.equal(speechHere({ webkitSpeechRecognition: Speech, navigator: {} }), Speech);
     assert.equal(speechHere({ SpeechRecognition: Speech, navigator: {} }), Speech);
     assert.equal(speechHere({ webkitSpeechRecognition: Speech, navigator: { brave: {} } }), null);
+    assert.equal(speechHere({ SpeechRecognition: Speech, navigator: { userAgent: 'Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0' } }), null, 'Firefox\'s own must be downloaded first, and says nothing till it is');
+    assert.equal(speechHere({ webkitSpeechRecognition: Speech, navigator: { userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36' } }), Speech);
     assert.equal(speechHere({ navigator: {} }), null);
   });
 
@@ -1881,6 +1883,22 @@ describe('putting right a word the microphone heard wrong', () => {
       assert.equal(box.selectionStart, 29, 'and so does the cursor');
     }));
   }
+
+  // Firefox's own, not yet downloaded, says nothing at all once started (162, 24 Dec 2026): the box said "Listening" for ever
+  it('gives up on a browser that never says it has begun, nor why not, and says so', () => withPage(({ parts, fire, speech }) => {
+    mock.timers.enable({ apis: ['setTimeout'] });
+    try {
+      fire('mynotes-mic', 'click');
+      const [heard] = speech;
+      heard.stop = () => {};
+      mock.timers.tick(QUIET_MOST);
+      assert.equal(parts['mynotes-mic'].title, 'One moment');
+      mock.timers.tick(FINISH_MOST);
+      assert.deepEqual([parts['mynotes-mic'].title, parts['mynotes-says'].textContent, heard.on], ['Speak', 'That could not be heard. Type it instead.', false]);
+    } finally {
+      mock.timers.reset();
+    }
+  }));
 
   it('still makes the reel from the last words heard when Enter is pressed while it listens', () => withPage(async ({ parts, fire, speech }) => {
     fire('mynotes-mic', 'click');
