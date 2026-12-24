@@ -334,10 +334,11 @@ describe('the page that says how to delete an account', () => {
 });
 
 describe('the home page straight after paying', () => {
-  const back = (answer, address = '/#paid=yes', look) => onPage(page('home'), { address, answer }, async (at) => {
-    document.documentElement.dataset.paying = address.split('=')[1];   // as boot.js has it
+  const back = (answer, address, look) => onPage(page('home'), { address, answer }, async (at) => {
+    const { documentElement: root } = globalThis.document;
+    root.dataset.paying = address.split('=')[1];   // as boot.js has it
     await startThanks();
-    await look({ ...at, paying: document.documentElement.dataset.paying });
+    await look({ ...at, paying: root.dataset.paying });
   });
 
   it('says first that it is paid, what they have and until when, and what is taken next', async () => {
@@ -348,7 +349,7 @@ describe('the home page straight after paying', () => {
       assert.equal($('just-paid-next').textContent, 'The next payment is that day: £1, for 10 more.');
       assert.equal($('mynotes-says').textContent, '', 'and not again under the box');
       assert.equal(mark, 'yes');
-      assert.equal(location.hash, '', 'said once: opened again, the page asks what to make');
+      assert.equal(globalThis.location.hash, '', 'said once: opened again, the page asks what to make');
     });
     const home = page('home');
     assert.match(home, /<h1 id="hero-title">.*<span class="for-paid">Paid\. Thank you\.<\/span><\/h1>/);
