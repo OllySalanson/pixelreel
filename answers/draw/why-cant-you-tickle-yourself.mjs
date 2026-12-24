@@ -4,11 +4,11 @@ export const question = 'Why can\'t you tickle yourself?', title = 'TICKLING';
 export const says = [
   'You can\'t tickle yourself because your brain expects your own touch and turns its volume down. It simply can\'t surprise itself.',
   'When you lift your hand, your brain keeps a copy of the plan. It predicts where you\'ll touch, and how lightly.',
-  'Tickling needs a light touch your body cannot quite place. That small surprise is what makes you squirm and laugh.',
+  'Tickling needs a touch your body cannot quite predict. That small surprise is what makes you squirm and laugh.',
   'Your brain subtracts the expected feeling, like hearing your own voice as you speak and scarcely noticing it. Little gets through.',
   'Another person\'s fingers wobble and wander in ways you cannot forecast. The mismatch slips past that filter, so it feels new.',
-  'Delay your own touch with a machine, even briefly, and it feels strange. Then you can tickle yourself, because timing seems wrong.',
-  'Your ribs and feet have especially sensitive skin, full of nerves. Even there, tickling needs surprise before it sets you off.'
+  'Let a machine delay your own touch, even briefly, and it starts to feel tickly. The longer the delay, the more it tickles, because the timing seems wrong.',
+  'Your sides, armpits and feet are the most ticklish places, and nobody is quite sure why. Even there, tickling needs surprise before it sets you off.'
 ];
 export const seconds = [6.5, 6.4, 6.5, 6.6, 7.8, 7, 7.3];
 
@@ -27,22 +27,12 @@ export function draw(scene, t, px) {
   const YH = { b: YEL, d: ORA, l: PALE, n: PALE };
   const BH = { b: BL.l, d: BL.m, l: BL.o, n: BL.o };
   const lerp = (a, b, k) => a + (b - a) * k;
-  const frac = v => v - Math.floor(v);
   const clamp = v => Math.max(0, Math.min(1, v));
 
   // where things stand; scenes 0 and 5 sit lower to leave the top free
   const low = scene === 0 || scene === 5;
   const fx = -8, fy = low ? 16 : 0, cx = 86, cy = low ? 37 : 21, ly = low ? 55 : 44;
 
-  function mix(a, b, k) {
-    k = r(clamp(k) * 4) / 4;
-    let out = "#";
-    for (let i = 1; i < 7; i += 2) {
-      const v = r(lerp(parseInt(a.substr(i, 2), 16), parseInt(b.substr(i, 2), 16), k));
-      out += (v < 16 ? "0" : "") + v.toString(16);
-    }
-    return out;
-  }
   function keys(a, v) {
     if (v <= a[0][0]) return a[0][1];
     for (let i = 1; i < a.length; i++) {
@@ -53,33 +43,6 @@ export function draw(scene, t, px) {
       }
     }
     return a[a.length - 1][1];
-  }
-  function along(p, u) {
-    let tot = 0;
-    const d = [];
-    for (let i = 1; i < p.length; i++) {
-      const q = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
-      d.push(q); tot += q;
-    }
-    let w = clamp(u) * tot;
-    for (let i = 0; i < d.length; i++) {
-      if (w <= d[i] || i === d.length - 1) {
-        const k = d[i] ? Math.min(1, w / d[i]) : 0;
-        return [lerp(p[i][0], p[i + 1][0], k), lerp(p[i][1], p[i + 1][1], k)];
-      }
-      w -= d[i];
-    }
-    return p[0];
-  }
-  function trail(p, g, c, w, dx) {
-    if (g <= 0) return;
-    const n = 14;
-    let a = along(p, 0);
-    for (let i = 1; i <= n; i++) {
-      const b = along(p, g * i / n);
-      px.line(r(a[0]) + dx, r(a[1]), r(b[0]) + dx, r(b[1]), c, w);
-      a = b;
-    }
   }
   function bg() {
     px.rect(0, 0, 107, 61, "#3a4a6e");
@@ -595,44 +558,6 @@ export function draw(scene, t, px) {
     head({ x: cx + sh, y: cy, mood: laugh ? "laugh" : oh ? "oh" : t > 0.5 ? "calm" : "bored", gaze: t > 0.5 && !oh ? 1 : -1 });
     leg();
     foot(on);
-    // nerves come in through the ankle, fan out to the toes and end in the skin
-    const T = [0, 1, 2, 3, 4].map(i => toe(i, on));
-    const N = p => p.map(q => [q[0] + fx, q[1] + fy]);
-    const trunk = [N([[53, 54], [47, 53], [44, 47], [42, 38]]), N([[47, 53], [38, 48], [31, 39]])];
-    const main = [
-      N([[42, 38], [46, 28]]).concat([T[0]]),
-      N([[42, 38], [41, 27]]).concat([T[1]]),
-      N([[42, 38], [36, 29]]).concat([T[2]]),
-      N([[31, 39], [29, 28]]).concat([T[3]]),
-      N([[31, 39], [25, 30]]).concat([T[4]])
-    ];
-    const twigs = [
-      N([[46, 28], [51, 25]]), N([[44, 33], [50, 32]]), N([[41, 30], [44, 23]]), N([[37, 31], [33, 24]]),
-      N([[30, 34], [35, 34]]), N([[27, 33], [24, 36]]), N([[36, 46], [30, 47]]), N([[34, 43], [28, 43]]),
-      N([[43, 51], [37, 54], [32, 53]]), N([[39, 53], [38, 57]]), N([[43, 43], [38, 42]])
-    ];
-    const g1 = px.ease(0.06, 0.2), g2 = px.ease(0.14, 0.38), g3 = px.ease(0.26, 0.46);
-    const shade = mix("#b06c46", ORA, on), core = mix("#fff0b8", YEL, on);
-    trunk.forEach(p => trail(p, g1, shade, 1, 1));
-    main.forEach(p => trail(p, g2, shade, 1, 1));
-    twigs.forEach(p => trail(p, g3, core, 1, 0));
-    main.forEach(p => trail(p, g2, core, 1, 0));
-    trunk.forEach(p => trail(p, g1, core, 1, 0));
-    // the endings
-    const end = (p, g) => {
-      if (g < 0.95) return;
-      const q = p[p.length - 1], a = r(q[0]), b = r(q[1]);
-      px.rect(a - 1, b - 1, 3, 3, shade);
-      px.rect(a - 1, b - 1, 2, 2, core);
-    };
-    twigs.forEach(p => end(p, g3));
-    main.forEach(p => end(p, g2));
-    // once surprised, the feeling runs along the nerves towards the ankle
-    if (on > 0.8) main.concat(trunk).forEach((p, i) => {
-      const q = along(p, 1 - frac(sec * 0.6 + i * 0.23));
-      px.ellipse(r(q[0]), r(q[1]), 1.4, 1.4, ORA);
-      px.ellipse(r(q[0]), r(q[1]), 1, 1, PALE);
-    });
     // her own hand tries first, and nothing happens; then it drops away
     const x = keys([[0.48, 27], [0.62, 54]], t) + (t < 0.48 ? 2 * Math.sin(t * TAU * 4) : 0);
     const y = keys([[0.48, 45], [0.62, 74]], t);
@@ -644,10 +569,6 @@ export function draw(scene, t, px) {
       const tx = 28 + w, ty = 31;
       spot(tx, ty, on);
       tickler(tx, ty, 46 * (1 - px.ease(0.56, 0.71)));
-    }
-    if (t > 0.34) {
-      pointer(49, 28, 44, 31);
-      px.label("Nerves", 57, 26);
     }
   }
 }

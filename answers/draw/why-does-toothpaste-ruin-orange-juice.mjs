@@ -7,7 +7,7 @@ export const says = [
   'That ingredient also strips your tongue\'s protective coating, like washing-up liquid on hands. Bitter buds are left bare and sensitive.',
   'Orange juice has acid and bitterness, but sugar normally balances them. Without sweetness, the sour, bitter tastes take over.',
   'Saliva rinses it away, so sweet taste returns in minutes. The juice hasn\'t changed, but your tongue has changed back.',
-  'So drink your juice before cleaning your teeth, or wait a while after. Sweetness works again, and the juice tastes right.'
+  'So give it a little while after brushing, and the juice tastes right again. If you have your juice first, wait an hour before you brush, as its acid softens your teeth.'
 ];
 export const seconds = [7.3, 7.5, 7.8, 8.8, 7.7, 7];
 
