@@ -22,17 +22,18 @@ export const FINE = ['ordinary', 'everyday'];
 /** Where the list is kept, in the browser's own storage. */
 export const MINE = 'pixelreel-mine';
 
-/** The most reels listed that someone was sent: older ones drop off the end (they are still where they were). */
+/** The most reels listed that someone was sent and has not saved: older ones drop off the end (they are still where they were). */
 export const MOST = 30;
 
 /**
  * The list, newest first, with no more than MOST of the reels someone was sent. Every reel they made stays, however many:
  * its key, the only way to delete it, is kept nowhere else, and the thirty-first once pushed the first off with no word
- * said (free to paying, 23 Dec 2026).
+ * said (free to paying, 23 Dec 2026). So does every one they pressed Save to Your reels on, which thirty more opened after it
+ * took off Your reels, untold (24 Dec 2026).
  */
 export function trimMine(reels) {
   let sent = 0;
-  return reels.filter((reel) => reel.key || ++sent <= MOST);
+  return reels.filter((reel) => reel.key || reel.saved || ++sent <= MOST);
 }
 
 /** From how many reels Your reels has a line to find one by its name: fewer are all in sight (boot.js counts the same). */
@@ -114,7 +115,8 @@ export function tidyMine(reel) {
     made: Number.isFinite(reel.made) ? reel.made : 0,
     seen: Number.isFinite(reel.seen) ? reel.seen : 0,
     ...(Number.isFinite(reel.named) && reel.named > 0 ? { named: reel.named } : {}),
-    ...(reel.kept === true ? { kept: true } : {})
+    ...(reel.kept === true ? { kept: true } : {}),
+    ...(reel.saved === true ? { saved: true } : {})   // kept to play with no internet (kept.js): never dropped off the end of the list
   };
 }
 

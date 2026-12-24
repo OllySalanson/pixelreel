@@ -5,6 +5,7 @@
 import { ABOUT_MAX, CHAIN_MAX, EMPTY_FILE_SAYS, fewWords, fileKind, linkSays, linksSay, LINK_MAX, NOTE_MAX, NOTES_MAX, noteFits, NOTHING_SAYS, PDF_MAX, PICTURE_MAX, saysSomething, TEXT_MAX } from '../site/js/given.js';
 import { ANYWHERE, guessPlace, isPlace } from '../site/js/place.js';
 import { DocxError, PICTURE_HERE, wordsOfDocx } from './docx.mjs';
+import { LIMITS } from './limits.mjs';
 
 export { ABOUT_MAX, CHAIN_MAX, NOTE_MAX, NOTES_MAX, PDF_MAX, PICTURE_MAX, TEXT_MAX };
 
@@ -154,7 +155,9 @@ const AGAIN_WORDS = { simpler: 'Simpler', shorter: 'Shorter' };
  * from are told apart in the list of a visitor's reels (usability test, 12 Dec 2026: two "Why leap
  * years?" cards, and which was the easy one?): "Why leap years? Simpler", "Tea: Shorter". A reel that
  * was itself made again (`remade`) has its word taken off first, so one made simpler and then shorter
- * is "Tea: Simpler and shorter", and one made simpler twice still "Tea: Simpler".
+ * is "Tea: Simpler and shorter", and one made simpler twice still "Tea: Simpler". A long name gives way
+ * at a word, so that the whole is no longer than a name may be: Make a simpler one under a reel whose name
+ * was over 71 letters failed every time, as Claude cannot put right a name it did not write (24 Dec 2026).
  */
 export function againTitle(title, how, { remade = false } = {}) {
   let base = String(title).trim();
@@ -165,7 +168,9 @@ export function againTitle(title, how, { remade = false } = {}) {
     for (const word of added.slice(1)) if (word) said.add(word.toLowerCase());
   }
   const words = Object.keys(AGAIN_WORDS).filter((one) => said.has(one)).map((one, i) => (i ? one : AGAIN_WORDS[one]));
-  return `${base}${/[?!.]$/.test(base) ? ' ' : ': '}${words.join(' and ')}`;
+  const ends = words.join(' and '), joined = (name) => `${name}${/[?!.]$/.test(name) ? ' ' : ': '}${ends}`;
+  if (joined(base).length <= LIMITS.titleChars) return joined(base);
+  return joined(`${base.slice(0, LIMITS.titleChars - ends.length - '... '.length).replace(/\s+\S*$/, '').replace(/[\s,;:.-]+$/, '')}...`);
 }
 
 const UNREADABLE_FILE = 'Pixel Reel can read a PDF, a Word document, a photo, or plain writing. Save that as a PDF, then give it again.';
