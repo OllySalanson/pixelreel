@@ -193,6 +193,22 @@ describe('a letter of their own, fed to Reelie', () => {
     } finally { page.back(); }
   });
 
+  it('waits a moment more for that where the reel can be played already, and then leaves it to the reel\'s own page', async () => {
+    const ready = { state: 'ready', title: 'Zoo', unsaid: true, reel: { scenes: SCENES } };
+    for (const [plays, ends] of [[[ready, { ...ready, unsaid: undefined }], 'out'], [Array(9).fill(ready), 'to /r/r1']]) {
+      const page = await onThePage({ plays });
+      try {
+        await page.feed.hold(file());
+        page.tell('boxsending', 1);
+        page.tell('boxbegun', { id: 'r1', watch: '/r/r1' });
+        await page.pass(EATS_MS + ASK_MS + 200);
+        assert.ok(!page.did.includes('to /r/r1'), 'nobody is taken away for being a second early');
+        await page.pass(ASK_MS * 3);
+        assert.ok(page.holder.dataset.own === ends || page.did.includes(ends), ends);
+      } finally { page.back(); }
+    }
+  });
+
   it('is gone from the page once they have left it, for whoever presses Back on it', async () => {
     const page = await onThePage({ plays: [{ state: 'ready', title: 'Zoo', reel: { scenes: SCENES } }] });
     try {

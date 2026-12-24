@@ -21,6 +21,8 @@ import { createKit, H, W } from '../../src/kit.js';
 
 /** How long he takes to eat it at the least, for the film to come out of him, to wind it on by a picture, and to hold one while its line is read; and how often the service is asked after the reel. */
 export const EATS_MS = 1500, COMES_MS = 700, WINDS_MS = 600, HOLDS_MS = 1800, ASK_MS = 1500;
+/** How many times more it asks whether a reel that can be played already is nobody's trouble: it is known a second or so after the reel is written. */
+const HUSHED = 3;
 /** How many seconds into a scene its picture is whole, however long its line. */
 const DONE_AT = 10;
 /** The sheet he is given: a letter's shape, whatever the shape of the photo. */
@@ -108,7 +110,7 @@ export function startFeed({ holder, canvas, x, small, leave }) {
   answer.append(over, told);
   const face = getComputedStyle(holder).fontFamily, pixel = getComputedStyle(document.documentElement).getPropertyValue('--pixel') || 'monospace', keeper = screenKeeper();
   let lines = [], shows = -1;   // what each scene on the film says, and which of them is said beside it
-  let at = null, since = 0, sent = 0, sheet = null, reel = null, seen = '', pictures = [], first = 0, best = 0, on = 0, from = 0, turned = 0, ready = null, lost = 0, frame = 0;
+  let at = null, since = 0, sent = 0, sheet = null, reel = null, seen = '', pictures = [], first = 0, best = 0, on = 0, from = 0, turned = 0, ready = null, lost = 0, hushed = 0, frame = 0;
 
   const again = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(draw); };
   const write = (line) => { over.textContent = line?.over ?? ''; told.textContent = line?.says ?? ''; };
@@ -202,7 +204,8 @@ export function startFeed({ holder, canvas, x, small, leave }) {
     if (reel !== eaten) return;   // put down while the service was asked
     if (ownPageFirst(play)) { open(); return; }
     // nothing out of it is shown until it is known to be nobody's trouble (`unsaid`): a letter about being hurt is not for the rest of the room to see
-    if (play.unsaid) { if (play.state === 'ready') open(); else setTimeout(look, ASK_MS); return; }
+    // (nor for good, where nobody can say: its own page plays it then, by its own rules)
+    if (play.unsaid) { if ((play.state === 'ready' || play.playable) && ++hushed > HUSHED) open(); else setTimeout(look, ASK_MS); return; }
     if (play.pictures?.scenes) {
       const frames = shownOf(play.pictures);
       if (!pictures.length && frames.length) { first = turned = performance.now(); holder.toggleAttribute('data-film', true); answer.hidden = false; }
@@ -258,7 +261,7 @@ export function startFeed({ holder, canvas, x, small, leave }) {
   document.addEventListener('boxbegun', (e) => {
     if (at !== 'going') return;
     e.preventDefault();   // the page stays, and he chews
-    [reel, sent, seen, pictures, lines, shows, on, from, ready, play, soon] = [e.detail, 1, '', [], [], -1, 0, 0, null, null, { kept: null }];
+    [reel, sent, seen, pictures, lines, shows, on, from, ready, play, soon, hushed, lost] = [e.detail, 1, '', [], [], -1, 0, 0, null, null, { kept: null }, 0, 0];
     sight();   // a tick to show they are no robot was brought to the middle of the screen (door.js), and he was off it
   });
   // turned away, or taken out while it was sent: he gives it back, and the box says why. With no reels to be had, he puts it down: there is one to watch there instead
