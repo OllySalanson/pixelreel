@@ -35,8 +35,9 @@ export function placesOf(w, h) {
 
 /** Where the film's picture is, once it is out: { x, y, w, h }. Pressed there, the letter plays as a reel. */
 export function pictureIn({ tall, film: f, reelie: r }) {
-  const h = tall ? ((f.w - 30) * 61) / 107 : f.h - 22;
-  return { x: tall ? f.x + 15 : r.wide - r.s * 2, y: f.y + (tall ? 10 : 11), w: (h * 107) / 61, h };
+  const x = tall ? f.x + 15 : r.wide - r.s * 2;
+  const h = tall ? ((f.w - 30) * 61) / 107 : Math.min(f.h - 22, ((f.x + f.w - x - 108) * 61) / 107);   // on a narrow phone it gives way to the words beside it, which went over the film's holes
+  return { x, y: f.y + (tall ? 10 : (f.h - h) / 2), w: (h * 107) / 61, h };
 }
 
 /** Everything as it is `p` of the way through (0 the letter, 1 its answer), `now` ms on the clock, `hungry` for a mouth open at rest. */

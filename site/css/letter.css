@@ -53,6 +53,7 @@
 }
 @container hero (min-width: 34rem) { .munch-short { display: none; } }
 @container hero not (min-width: 34rem) { .munch-after, .munch-long { display: none; } }   /* no room for them on a phone's strip */
+@container hero not (min-width: 24rem) { .munch-feed > span:last-child { display: block; } }   /* a narrow phone: on one line it ran off the screen */
 /* with no scripts, where nobody can feed him: the top of the letter, and what it said under it, on the film's night */
 html:not([data-scripts]) .hero-in > .munch { height: auto; aspect-ratio: auto; }
 html:not([data-scripts]) .munch > .munch-page { height: 6rem; object-fit: cover; object-position: top; }

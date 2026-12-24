@@ -102,6 +102,13 @@ describe('the You of a reel', () => {
     assert.equal(drawn(you).length, drawn(null).length);
   });
 
+  test('nor under who to ring about it, whatever its words are', () => {
+    const watch = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
+    assert.ok(!sad('Can my landlord keep my deposit?'), 'which no list of sad words knows');
+    assert.match(watch, /if \(!urgent && !helped && helpBox\?\.hidden !== false && said && !sad\(said\)\) \{\s+startWhich\(/);
+    assert.ok(watch.indexOf('sayHelp(helpHere(sessionStorage, id))') < watch.indexOf('startWhich(document'), 'told before it is asked');
+  });
+
   test('is chosen on a page that says so, and in private', () => {
     const script = readFileSync(new URL('../site/js/which.js', import.meta.url), 'utf8');
     assert.doesNotMatch(script, /count\(|fetch\(|sendBeacon/, 'never counted and never sent');

@@ -578,8 +578,9 @@ export function startWatching() {
   };
   if (waiting) requestAnimationFrame(draw);
   if (waiting && maker) {
-    // asked only over a question typed here that is a moment to play (gentle.js): never over a letter, a photo, a link or anything sad
-    if (!urgent && said && !sad(said)) {
+    // asked only over a question typed here that is a moment to play (gentle.js): never over a letter, a photo, a link or anything sad,
+    // nor under who to ring about it (sayHelp): "Can my landlord keep my deposit?" had thirty-six small faces beside Citizens Advice's number
+    if (!urgent && !helped && helpBox?.hidden !== false && said && !sad(said)) {
       startWhich(document.querySelector('.which'), meet);
       meet(readYou(deviceStorage()));
     }
