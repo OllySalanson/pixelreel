@@ -207,7 +207,7 @@ describe('an account\'s own page', () => {
   });
 
   it('says as they type that a name or an address for the end of their reels is too long, and cuts neither', async () => {
-    // a charity's name of 51 letters was pasted in, and its box kept 40: "...Health and Wellb" went on the end of its reels with nothing said
+    // a charity's name of 51 letters was pasted in, and its box kept 40: "...Health and Well" went on the end of its reels with nothing said
     const { ENDING_SAYS } = await import('../site/js/ending.js');
     await onPage(page('you'), { address: '/you', answer: (path) => Response.json(path === '/account/end' ? { name: null, web: null, logo: null, light: false, ours: false } : { signedIn: true, plans: [small, big], seller: SELLER, ending: true }) }, async ({ $ }) => {
       await startPlan().show();
