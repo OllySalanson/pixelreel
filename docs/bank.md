@@ -570,7 +570,8 @@ Every picture, whoever draws it, goes the same way:
 1. **Drawn** in the house style from the brief, which `npm run bank -- brief` writes from the
    code itself (the palette, the size a reel may carry, the library's drawings to match), so
    it is never out of step: outlined in black, flat colours, a little shading, known from its
-   shape alone, no words, never a brand, a character or a real person. Drawings are written
+   shape alone, no words, never a brand, a character or a real person, and never a red cross on white
+   (it is the Red Cross's own, by law: first aid is white on green, `test/red-cross.test.js`). Drawings are written
    to a tray: a file with one drawing a line, anywhere outside `bank/`.
 2. **Checked for faults** (`npm run bank -- faults tray.jsonl`): rows of one length, letters
    the palette has, an outline, a size the stage can show, no empty edge.
