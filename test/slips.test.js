@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { Reels } from '../service/reels.mjs';
+import { pageLines } from '../service/pdf.mjs';
 import { figuresIn, isLetter, quotesFor, sentencesOf, TURNED_MOST, WORDS_MOST } from '../service/slips.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { MINE } from '../site/js/mine.js';
@@ -117,6 +118,23 @@ describe('a line of the letter that is cut', () => {
     assert.equal(quote(list, 'Rent is £620'), 'Your rent is still £620 a month.', 'and nothing after the list does');
     assert.equal(quote('To pay, you can:\n- send £45 by post', 'Pay £45'), 'send £45 by post');
     assert.equal(quote('Unless we hear from you, we may\n\n1. add a fee of £45', 'A £45 fee'), 'Unless we hear from you, we may 1. add a fee of £45');
+  });
+
+  it('is read down the letter, not across into what stands beside it', () => {
+    // "Your new 9:00 to 17:00 monthly payment is £132.50 from 3 May, which Your account number we will take by ..." was shown as what a letter with a panel at its side says (24 Dec 2026)
+    const at = (words, x, y, high = 11) => ({ text: words, x, y, wide: words.length * high * 0.47, high, level: true });
+    const letter = ['We have changed your Council Tax band from', '1 April. You do not have to pay the late fee of', '£45 that we told you about in our last letter,', 'and we are sorry for the mistake. Your new', 'monthly payment is £132.50 from 3 May, which', 'we will take by Direct Debit.'];
+    const panel = ['Contact us', 'Phone 01273 000000', 'Monday to Friday', '9:00 to 17:00', 'Your account number', '4471 2290'];
+    for (const apart of [14, 11.5]) {   // its lines level with the letter's, and set closer than them
+      const paper = pageLines({ width: 595, items: [...letter.map((words, i) => at(words, 50, 200 + i * 14)), ...panel.map((words, i) => at(words, 400, 200 + i * apart, 9))] });
+      assert.equal(quote(paper, 'No £45 late fee'), 'You do not have to pay the late fee of £45 that we told you about in our last letter, ...');
+      assert.equal(quote(paper, '£132.50 a month from 3 May'), 'Your new monthly payment is £132.50 from 3 May, which we will take by Direct Debit.');
+      assert.equal(quote(paper, 'Ring 01273 000000'), 'Phone 01273 000000');
+    }
+    // a table is read across, what it is for beside what it comes to, and a long row of it does not run on into the next
+    const table = 'Less 25% single person discount, 1 November 2026 to 31 March 2027        £201.05\nless payments received, thank you                                        £1,555.20\nleft to pay                                                              £187.75';
+    assert.equal(quote(table, 'Left to pay £187.75'), 'left to pay £187.75');
+    assert.equal(quote(table, '£1,555.20 received'), 'less payments received, thank you £1,555.20');
   });
 
   it('is found in a letter in euros or dollars, and in Welsh and the languages a reel may be in', () => {
