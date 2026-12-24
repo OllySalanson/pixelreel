@@ -25,6 +25,7 @@ export const ENDING_SAYS = {
   logo: 'That logo could not be read. Try a PNG or a JPEG.',
   unfit: 'We cannot show that picture, as children watch reels too. Choose another.',
   unseen: 'We could not check that logo just now, so nothing is saved yet. Try again in a minute.',
+  today: 'That is the most logos you can try in a day, so nothing is saved yet. Try this one tomorrow.',
   plan: 'Your plan does not have this.'
 };
 

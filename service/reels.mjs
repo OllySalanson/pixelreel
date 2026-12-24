@@ -581,7 +581,8 @@ export class Reels {
     // scenes and reading (took()), and its page shows how far that one has got meanwhile (progress(), sketches())
     this.beside = new Map();
     // the reels deleted since it started: a job, the writer or a link's picture still at work on one never puts any of it
-    // back (put()). One copy of the service runs (docs/deploy.md), so this sees every delete; ids are never used twice.
+    // back (put()). It knows of those deleted through this copy of the service alone: during a deploy another is at work as
+    // well, and what that puts back is taken away as its job ends (afterDeleted) and once it has gone (wake). Ids are never used twice.
     this.removed = new Set();
     // how many seconds each of the last few reels waited for its first line once its voice began: what the wait says
     // before a reel has a line of its own to go by (firstLineIn)
@@ -1867,7 +1868,8 @@ export class Reels {
    * and the one it replaces goes on writing and recording until it has stopped, failing itself what it cannot finish and giving
    * its visitor their go back (server.finish). After a crash, the reels it was making wait that long more. `after` may be a
    * promise instead, for the tests: the old copy has gone once it resolves. Resolves with what resume() gives, or null if this
-   * copy was told to stop first, which leaves the reels to the next.
+   * copy was told to stop first, which leaves the reels to the next. A reel deleted here meanwhile is deleted again first, as
+   * the old copy, which was never told, may have been writing to it at that moment.
    */
   async wake(after = HANDOVER_MS) {
     let timer;
@@ -1877,7 +1879,24 @@ export class Reels {
     ]);
     clearTimeout(timer);
     this.waking = null;
-    return this.stopped ? null : this.resume();
+    if (this.stopped) return null;
+    for (const id of this.removed) {
+      await Promise.all([`reels/${id}`, `${MAKING}/${id}`].map((all) => this.store.remove(all))).catch((err) => this.log(`${id}: could not be looked for again, once deleted: ${err.stack ?? err}`));
+    }
+    return this.resume();
+  }
+
+  /**
+   * Takes away what a job that is over has put in reel `id`, where the reel was deleted meanwhile through another copy of the
+   * service, as it can be during a deploy: its maker was told that it had gone, and its video, read aloud, was in the store
+   * for good (24 Dec 2026). A reel that is there has its status, whatever else it lacks, so nothing else is gone by.
+   */
+  async afterDeleted(id) {
+    try {
+      if (!this.removed.has(id) && !(await this.store.get(`reels/${id}/status.json`))) await this.store.remove(`reels/${id}`);
+    } catch (err) {
+      this.log(`${id}: could not see whether it was deleted while it was worked on: ${err.stack ?? err}`);
+    }
   }
 
   /**
@@ -2325,6 +2344,8 @@ export class Reels {
       const status = await this.status(job.id);
       if (job.kind === 'voice' && ['queued', 'recording'].includes(status?.state)) await this.unheard(job.id);
       else if (job.kind === 'video' && ['queued', 'making'].includes(status?.video)) await this.update(job.id, VIDEO_FAILED);
+    } finally {
+      await this.afterDeleted(job.id);
     }
   }
 
@@ -2544,7 +2565,9 @@ export class Reels {
           } finally {
             await progress;
           }
-          if ((await this.status(id))?.changed !== status.changed) {   // a line of it was changed as it was drawn: what was drawn says the old one
+          const now = await this.status(id);
+          if (!now) return;   // deleted as it was drawn, by this copy of the service or another
+          if (now.changed !== status.changed) {   // a line of it was changed as it was drawn: what was drawn says the old one
             job.again = true;
             await this.update(id, { video: 'queued', videoPart: undefined });
             return;
