@@ -86,5 +86,6 @@ export function startLooking(small) {
 const page = globalThis.document?.querySelector('.asked');
 if (page) {
   startWall(page.querySelector('.asked-wall'));
-  startLooking(page.querySelector('.asked-reelie'));
+  const reelie = page.querySelector('.asked-reelie');   // on top of the whole wall, and not of the front page's cut of it
+  if (reelie) startLooking(reelie);
 }

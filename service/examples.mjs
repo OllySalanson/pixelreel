@@ -23,11 +23,27 @@ export function bigOnes(asked, big) {
   return Array.from({ length: big }, (_, k) => asked.slice(from(k), from(k + 1)).reduce((best, one) => (one.length < best.length ? one : best)));
 }
 
-/** After the first three, one or two that somebody can use this evening: with none in sight, a dinner lady, a bus driver and a teacher would rather have had the gas meter. */
-const USEFUL = ['How do you open a stuck jar?', 'How do you stop a door squeaking?'], FIRST = 3;
+/**
+ * The cut of the wall under the front page's first film, frame by frame: null is a big one, the next of CUT_BIG. It fills rows of 4 and of 6 with none
+ * over, and of 2 on a phone, its last frame, a big one too, leading to the rest. None of them is a question already up in the box's own list (TRY_ONE).
+ */
+const CUT = ['Why do flamingos stand on one leg?', 'How do you stop a door squeaking?', 'Why does shaken cola explode?', null, "Why don't spiders stick to their own webs?", "Why can't you tickle yourself?",
+  'What does a candle flame actually burn?', null, 'Why do traffic jams come from nowhere?', null, 'How do touchscreens feel your finger?'];
+const CUT_BIG = ['How do you open a stuck jar?', 'What actually is a hiccup?', 'Why does honey never go off?'];
+export const ON_FRONT = CUT.map((words, i) => words ?? CUT_BIG[CUT.slice(0, i).filter((one) => one === null).length]);
 
-const ALL = [...new Set(WALL.map(({ words }) => words))].filter(filmOf), REST = ALL.filter((words) => !USEFUL.includes(words));
-const DRAWN = [...REST.slice(0, FIRST), ...USEFUL.filter((words) => ALL.includes(words)), ...REST.slice(FIRST)];
+/**
+ * The order of the wall. After the first three come one or two that somebody can use this evening: with none in sight, a dinner lady, a bus driver and a
+ * teacher would rather have had the gas meter. Those on the front page come well after the first screen: met again at the top, six readers in eight
+ * wondered if they had left the front page at all.
+ */
+const USEFUL = ['How do you make a strong password?', 'How do you keep cut flowers alive longer?'], FIRST = 3, FRONT_AFTER = 30;
+
+const ALL = [...new Set(WALL.map(({ words }) => words))].filter(filmOf), REST = ALL.filter((words) => !USEFUL.includes(words) && !ON_FRONT.includes(words));
+const NEW = [...REST.slice(0, FIRST), ...USEFUL, ...REST.slice(FIRST)], DRAWN = [...NEW.slice(0, FRONT_AFTER), ...ON_FRONT, ...NEW.slice(FRONT_AFTER)];
+
+/** How many there are on the wall, as its headline and the front page say. */
+export const onWall = () => fullWall(DRAWN).asked.length;
 
 /** How long a reel is, as its picture says it: a play arrow (examples.css) and "0:41". Nothing where none is ready to be played at a press. */
 const lastsHtml = (seconds) => (seconds > 0 ? `<time class="asked-lasts" datetime="PT${seconds}S">${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}</time>` : '');
@@ -35,10 +51,33 @@ const lastsHtml = (seconds) => (seconds > 0 ? `<time class="asked-lasts" datetim
 /** The empty frame stands after this many of them, on the first screen of a laptop and of a phone. */
 const YOURS_AFTER = 3;
 
+/** One question on a wall: its still, how long its reel is, and its words. */
+const oneHtml = (words, { big, late, ask, lasts }) => `<li${big ? ' class="asked-big"' : ''}><a class="asked-one" href="${ask}" data-asked="${escapeHtml(words)}" data-still="${filmOf(words).name}" data-film="${WALL.findIndex((film) => film.words === words)}"><img src="/site/art/film-${filmOf(words).name}.png" width="107" height="61" alt=""${late ? ' loading="lazy"' : ''}>${lastsHtml(lasts?.get(words))}<span>${escapeHtml(words)}</span></a></li>`;
+
 /** The wall, for {{wall}}. `lasts` is how many seconds each question's reel is (Saved.lengths), and `free` what is said under the key of the empty frame. */
 export function wallHtml({ ask = '/#make', lasts = null, free = '' } = {}) {
   const { asked, big } = fullWall(DRAWN), isBig = new Set(bigOnes(asked, big));
-  const films = asked.map((words, i) => `<li${isBig.has(words) ? ' class="asked-big"' : ''}><a class="asked-one" href="${ask}" data-asked="${escapeHtml(words)}" data-still="${filmOf(words).name}" data-film="${WALL.findIndex((film) => film.words === words)}"><img src="/site/art/film-${filmOf(words).name}.png" width="107" height="61" alt=""${i > 23 ? ' loading="lazy"' : ''}>${lastsHtml(lasts?.get(words))}<span>${escapeHtml(words)}</span></a></li>`);
+  const films = asked.map((words, i) => oneHtml(words, { big: isBig.has(words), late: i > 23, ask, lasts }));
   films.splice(YOURS_AFTER, 0, `<li class="asked-big asked-yours"><a href="${ask}"><span class="asked-line">What about you?</span><strong class="btn btn-gold">Ask your own</strong>${free}</a></li>`);
   return `<ul class="asked-wall">\n    ${films.join('\n    ')}\n  </ul>`;
+}
+
+/**
+ * The front page's part of that wall, for {{more}}. Each leads to this same page by another address, so that it opens again on its way to the reel (boot.js),
+ * and Back from there is here.
+ */
+export function cutHtml({ lasts = null } = {}) {
+  const films = ON_FRONT.map((words, i) => oneHtml(words, { big: CUT[i] === null, late: true, ask: `/?film=${filmOf(words).name}#make`, lasts }));
+  return `<section class="asked asked-cut" id="examples" aria-labelledby="examples-title">
+  <link rel="stylesheet" href="/site/css/examples.css">
+  <div class="asked-head"><h2 id="examples-title">Somebody had to ask.</h2></div>
+  <ul class="asked-wall">
+    ${films.join('\n    ')}
+    <li class="asked-big asked-yours asked-rest"><a href="/examples"><span class="asked-line">And ${onWall() - ON_FRONT.length} more.</span><strong class="btn btn-gold">See them all</strong></a></li>
+  </ul>
+  <script type="module" src="/site/js/examples.js"></script>
+  <div class="wrap">
+    <p class="home-all" data-quiet><a href="/how">How it works and questions<span aria-hidden="true">&gt;</span></a></p>
+  </div>
+</section>`;
 }
