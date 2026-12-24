@@ -257,7 +257,7 @@ export function ownNumber(text, said = '') {
   if (short.some((word) => DATE.test(word) || AMOUNT.test(word)) || short.every((word) => YEAR.test(word))) return 0;
   if (/^[A-Z]{2}\d{6}[A-D]$/i.test(bare)) return its.length;
   const rings = /^(?:0\d{9,10}|44\d{10})$/.test(bare);
-  if (!said) return digits >= 9 && digits > bare.length * 0.6 && !rings && !/^1?[2-9]\d{9}$/.test(bare) && words.length === all.length && short.some((word) => word.replace(/\D/g, '').length > 2) ? its.length : 0;
+  if (!said) return digits >= 9 && digits === bare.length && !rings && !/^1?[2-9]\d{9}$/.test(bare) && words.length === all.length && short.some((word) => word.replace(/\D/g, '').length > 2) ? its.length : 0;
   if (WHEEL.test(said) && /^(?=.*\d)(?=.*[A-Z])[A-Z\d]{5,7}$/i.test(bare)) return its.length;
   return COUNTED.test(said) ? (digits >= 4 ? its.length : 0) : digits >= 6 && !rings ? its.length : 0;
 }
