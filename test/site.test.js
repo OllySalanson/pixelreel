@@ -3856,7 +3856,7 @@ describe('before the page is drawn', () => {
     // the tag over each section's heading has its capitals in its middle: 3 pixels low, 4 with the biggest letters (round 90, Maureen)
     assert.match(css, /\n\.eyebrow \{ [^\n]*padding: 0\.15rem 0\.8rem 0\.35rem; font: 1\.5rem\/1\.1 var\(--pixel\);/);
     // and Your reels has the way to another, under them
-    assert.match(html.yours, /<ul class="posters mine-list" id="mine-list" aria-labelledby="mine-title"><\/ul>\s*<a class="btn btn-gold btn-big" href="\/#make">Make another reel<\/a>\s*<\/div>/);
+    assert.match(html.yours, /<ul class="posters mine-list" id="mine-list" aria-labelledby="mine-title"><\/ul>\s*<div class="mine-tins" id="mine-tins" hidden><\/div>\s*<template id="mine-can">[\s\S]*?<\/template>\s*<a class="btn btn-gold btn-big" href="\/#make">Make another reel<\/a>\s*<\/div>/);
     // as near them as one reel is to the next
     assert.match(css, /\n\.yours \.mine > \.btn \{ margin-top: 1rem; \}/);
   });
@@ -3875,7 +3875,7 @@ describe('before the page is drawn', () => {
 
   it('says what was done to a reel on Your reels where it was done, and to a screen reader even once the last has gone', () => {
     // the page's status line is out of sight and outside the list, which is hidden when it is empty
-    assert.match(html.yours, /<h1 id="mine-title" data-quiet>Your reels<\/h1>\s*<p class="sr-only" id="mine-said" role="status"><\/p>\s*<div class="mine" id="mine" hidden>/);
+    assert.match(html.yours, /<h1 id="mine-title" data-quiet>Your reels<\/h1>\s*<button class="plain-btn mine-edit"[^>]*>Edit<\/button>[\s\S]*?<\/form>\s*<\/div>\s*<p class="sr-only" id="mine-said" role="status"><\/p>\s*<div class="mine" id="mine" hidden>/);
     const mine = readFileSync(root('site/js/mine.js'), 'utf8'), css = readFileSync(root('site/css/site.css'), 'utf8');
     // Renamed, or a delete that did not work: under the reel's own buttons
     assert.match(mine, /if \(told && !told\.gone && told\.id === reel\.id\) keys\.append\(el\('span', 'mine-told', told\.words\)\);/);
@@ -3883,7 +3883,7 @@ describe('before the page is drawn', () => {
     // a reel deleted or taken off: in its place, which is given the keyboard (no longer lost to the top of the page)
     assert.match(mine, /const place = el\('li', 'mine-reel mine-gone'\), words = Object\.assign\(el\('p', null, gone\.words\), \{ tabIndex: -1 \}\);/);
     assert.match(mine, /items\.splice\(Math\.min\(gone\.at, items\.length\), 0, place\);/);
-    assert.match(mine, /list\.querySelector\('\.mine-gone > p'\)\?\.focus\(\{ preventScroll: true \}\);/);
+    assert.match(mine, /block\.querySelector\('\.mine-gone > p'\)\?\.focus\(\{ preventScroll: true \}\);/);
     assert.match(mine, /block\.hidden = reels\.length === 0 && !gone;/, 'the last one gone still says so, with Make another reel under it');
     assert.match(mine, /said\.textContent = told\?\.gone \? '' : words;/, 'said once: a place given the keyboard is read out');
     assert.match(css, /\n\.mine-gone > p \{ display: grid; place-content: center;/);
@@ -3901,7 +3901,7 @@ describe('before the page is drawn', () => {
     // the reel's poster had it, and the browser scrolled up to the poster's top to show it: Rename then Escape, Cancel or
     // Save, or Delete then No, moved the reel 150 to 184 pixels down at the biggest letters (round 138, Maureen)
     const mine = readFileSync(root('site/js/mine.js'), 'utf8');
-    assert.match(mine, /const backTo = \(reel, does\) => list\.querySelector\(`a\[href="\/r\/\$\{reel\.id\}"\]`\)\?\.closest\('li'\)\?\.querySelector\(`\[data-does="\$\{does\}"\]`\)\?\.focus\(\{ preventScroll: true \}\);/);
+    assert.match(mine, /const backTo = \(reel, does\) => block\.querySelector\(`a\[href="\/r\/\$\{reel\.id\}"\]`\)\?\.closest\('li'\)\?\.querySelector\(`\[data-does="\$\{does\}"\]`\)\?\.focus\(\{ preventScroll: true \}\);/);
     assert.match(mine, /draw\(\);\n {10}backTo\(reel, 'rename'\);/, 'Rename: saved, or let be with Escape or Cancel');
     assert.match(mine, /const keep = \(\) => \{ draw\(\); backTo\(reel, 'remove'\); \};/, 'Delete, or Take off my list: not after all');
     assert.equal((mine.match(/backTo\(reel\)/g) ?? []).length, 0);
@@ -6052,7 +6052,7 @@ describe('Find a reel, on Your reels', () => {
   const page = readFileSync(root('site/pages/yours.html'), 'utf8'), css = readFileSync(root('site/css/site.css'), 'utf8'), mine = readFileSync(root('site/js/mine.js'), 'utf8');
 
   it('is one line to write in, over the list, named for a screen reader', () => {
-    assert.match(page, /<div class="mine" id="mine" hidden>\{\{doorstayed\}\}\s*<!--[\s\S]*?-->\s*<form class="mine-find" id="mine-find" role="search">\s*<input class="mine-find-box" id="mine-find-box" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" maxlength="80" aria-label="Find a reel" placeholder="Find a reel">\s*<\/form>\s*<p class="mine-found" id="mine-found" hidden>None of your reels is called that\.<\/p>\s*<ul class="posters mine-list"/);
+    assert.match(page, /id="mine-edit">Edit<\/button>\s*<!--[\s\S]*?-->\s*<form class="mine-find" id="mine-find" role="search">\s*<input class="mine-find-box" id="mine-find-box" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" maxlength="80" aria-label="Find a reel" placeholder="Find a reel">\s*<\/form>\s*<\/div>\s*<p class="sr-only" id="mine-said" role="status"><\/p>\s*<div class="mine" id="mine" hidden>\{\{doorstayed\}\}\s*<p class="mine-found" id="mine-found" hidden>None of your reels is called that\.<\/p>\s*<ul class="posters mine-list"/);
     assert.equal(page.match(/<p class="mine-found" id="mine-found" hidden>([^<]+)</)[1], foundWords(0), 'the page and the screen reader are told the same');
   });
 
@@ -6060,13 +6060,13 @@ describe('Find a reel, on Your reels', () => {
     assert.match(css, /\n\.mine-find \{ display: none; [^}]*\}\n:root\[data-many\] \.mine-find \{ display: block; \}/);
     assert.match(readFileSync(root('site/js/boot.js'), 'utf8'), /if \(kept\.length >= 7\) root\.dataset\.many = 'yes';/);
     assert.equal(FIND_FROM, 7, 'boot.js counts as mine.js does');
-    assert.match(mine, /if \(many\) document\.documentElement\.dataset\.many = 'yes';\n {4}else \{ delete document\.documentElement\.dataset\.many; findBox\.value = ''; \}/, 'and goes, emptied, once reels are deleted down to few');
+    assert.match(mine, /if \(many\) document\.documentElement\.dataset\.many = 'yes';\n {4}else \{ delete document\.documentElement\.dataset\.many; if \(findBox\) findBox\.value = ''; \}/, 'and goes, emptied, once reels are deleted down to few');
   });
 
-  it('puts the others out of sight without drawing the list again, and a reel out of sight takes no room', () => {
-    assert.match(mine, /item\.hidden = !\[item\.called, item\.querySelector\('\.poster-title'\)\?\.textContent\]\.some\(\(name\) => findsReel\(name, findBox\.value\)\);/);
-    assert.match(css, /\n\.mine-reel\[hidden\] \{ display: none; \}/);
-    assert.match(mine, /list\.replaceChildren\(\.\.\.items\);\n {4}narrow\(\);/, 'a list drawn again (a rename, a delete) is still narrowed');
+  it('moves the posters without drawing them again, and narrows a list drawn again (a rename, a delete) too', () => {
+    assert.match(mine, /names = \(item\) => \[item\.called, item\.querySelector\('\.poster-title'\)\?\.textContent \?\? ''\]\.filter\(\(name\) => findsReel\(name, sought\)\);\n {4}const finds = sought \? reels\.filter\(\(item\) => names\(item\)\.length\) : \[\];/, 'by its name on the page too, which a browser that translates it changes');
+    assert.match(mine, /if \(sought\) list\.replaceChildren\(\.\.\.finds\.map/);
+    assert.match(mine, /\n {4}narrow\(\);\n {2}\}\n {2}draw\(\);/);
   });
 
   it('is drawn as the box a reel is renamed in, its hint in the soft ink that can be read', () => {
