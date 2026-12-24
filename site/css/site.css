@@ -362,8 +362,8 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
    the tick-box that asks more about a reel looked like something to agree to (four fresh readers, 23 Dec 2026) */
 :root[data-account="in"][data-paying="yes"] #hero-title > .for-in, :root[data-account="in"][data-paying="yes"] #make :is(.left-tag, .mynotes-more) { display: none; }
 :root[data-account="in"][data-paying="yes"] #hero-title > .for-paid { display: block; }
-:root[data-account="in"][data-paying="yes"] #make > .just-paid { display: grid; gap: 0.35rem; }
-.just-paid p { max-width: none; margin: 0; font-size: clamp(1rem, 0.4vw + 0.9rem, 1.125rem); text-wrap: pretty; }
+:root[data-account="in"][data-paying="yes"] #make > .just-paid { display: grid; gap: 0.35rem; margin-bottom: 0.35rem; }
+.just-paid p { max-width: none; margin: 0; font-size: clamp(1rem, 0.6vw + 0.85rem, 1.25rem); text-wrap: pretty; }
 .just-paid .just-paid-has { min-height: 1.3em; font-weight: 700; font-size: clamp(1.25rem, 1vw + 1.05rem, 1.5rem); line-height: 1.3; }
 /* how many new reels are left, beside Make it: in words alone. In a box of its own, "40 left" looked like a key, and did not say of what (23 Dec 2026) */
 .left-tag { align-self: center; margin-inline: auto 0.9rem; font-weight: 700; font-size: 1.0625rem; white-space: nowrap; }
@@ -371,12 +371,17 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
 .left-tag:not(:empty) + .mynotes-make { margin-inline-start: 0; }
 /* their newest reel and the key that sends it, in one card framed as a poster is, as wide as its column and as tall as the box beside
    it. Its place is kept until it comes (startNext, mine.js). The key hung under it, narrower than it, belonging to nothing (23 Dec 2026) */
-.next-reel { grid-template-rows: 1fr auto auto; margin: calc(var(--u) * 2); color: var(--cream); background: var(--navy);
+.next-reel { grid-template-rows: auto 1fr auto; margin: calc(var(--u) * 2); color: var(--cream); background: var(--navy);
   box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 4) 0 0 var(--cast); }
-.next-reel .poster { width: 100%; margin: 0; --play: 2.75rem; box-shadow: none; }
+.next-reel .poster { width: 100%; margin: 0; box-shadow: none; }
+.next-reel .poster:has(> .shot[data-reel])::before, .next-reel .poster:has(> .shot[data-reel])::after { display: none; }   /* a small Play in its foot: Watch, under it, is the same in words */
+.next-reel .poster .poster-meta { margin-right: var(--side); min-height: 0; font: 400 1.0625rem/1.3 var(--font); }
 .next-reel .poster:is(:hover, :focus-visible) { transform: none; box-shadow: none; }
 .next-reel .poster:focus-visible { outline: var(--u) solid var(--gold); outline-offset: calc(var(--u) * -1); }
-.next-reel > .btn { margin: 0 1.1rem 1.25rem; }
+/* its two keys, one size: Send was as wide as the card and Play a small square, and all four wanted to watch it first */
+.next-keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.75rem, 1fr)); align-self: end; gap: 0.5rem 0.75rem; margin: 0 1rem 0.75rem; }
+.next-keys .btn { width: auto; padding-inline: 0.75rem; }
+#next-watch::before { content: ''; flex: none; width: 0.7em; height: 0.8em; background: currentColor; clip-path: polygon(0 0, 28.6% 0, 28.6% 12.5%, 57.2% 12.5%, 57.2% 25%, 85.8% 25%, 85.8% 37.5%, 100% 37.5%, 100% 62.5%, 85.8% 62.5%, 85.8% 75%, 57.2% 75%, 57.2% 87.5%, 28.6% 87.5%, 28.6% 100%, 0 100%); }
 .next-reel .poster-kind { color: var(--cream); }
 #next-poster:empty { aspect-ratio: 4 / 3; background: var(--night); }
 .next-reel .btn .px { width: 1.75rem; height: auto; }
@@ -401,6 +406,8 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
 :root[data-account="in"] #make .mynotes-keys { justify-content: flex-end; }
 :root[data-account="in"] #make .mynotes-keys > :has(+ .left-tag) { margin-inline-end: auto; }
 :root[data-account="in"] #make .mynotes-keys > :is(.left-tag, .mynotes-make) { margin-inline-start: 0; }
+:root[data-account="in"] #make .mynotes-keys > .mynotes-make { margin-block-end: calc(var(--u) * 4); margin-inline-end: calc(var(--u) * 3); }   /* clear of the frame, as the keys before it are */
+:root[data-account="in"] #make .mynotes-comfort { margin-inline-end: -0.25rem; }
 /* and the things to try are their questions alone, with a tick at the end of the one put in: an arrow up said nothing to any of them */
 :root[data-account="in"] #make .mynotes-try-one { position: relative; padding-inline: 0.9rem 2.5rem; }
 :root[data-account="in"] #make .mynotes-try-one::before { display: none; position: absolute; inset: 0 0 0 auto; min-inline-size: 2.5rem; }
@@ -422,6 +429,9 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
   :root[data-account="in"] #make .mynotes-box { min-height: 7.5rem; font-size: 1.75rem; }
   :root[data-account="in"]:not([data-newest]) #make .mynotes-box { min-height: 17rem; }
   :root[data-account="in"] #make .mynotes-make { min-width: 9rem; }
+  /* who reads, in words: a name alone was nobody they knew (all four, twice) */
+  .mynotes-voice.for-in { margin-inline-start: var(--u); gap: 0.4em; }
+  .mynotes-voice.for-in > .sr-only { position: static; width: auto; height: auto; margin: 0; clip-path: none; overflow: visible; }
 }
 /* the ways to begin are instead of the things to try, but for the reels that are ready once none can be made (offerReady, notes.js) */
 :root[data-account="in"]:not([data-newest]) #make .mynotes:not([data-closed]) .mynotes-try { display: none; }

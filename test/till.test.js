@@ -661,6 +661,10 @@ describe('what an account paid for', () => {
     const first = payOf(sub());
     assert.deepEqual([first.state, first.from, first.until, first.count, first.reels], ['on', START, START + 100_000, 0, 3]);
     assert.equal(payOf(sub(), { ...first, count: 2 }).count, 2);
+    // what was taken is not always the plan's price: the page thanks them for the money that went (four fresh readers, 23 Dec 2026)
+    const taken = payOf(sub({ latest_invoice: { status: 'paid', amount_paid: 60 } }));
+    assert.deepEqual([taken.amount, taken.taken, first.taken], [100, 60, undefined]);
+    assert.equal(payOf(sub({ latest_invoice: { status: 'open', amount_paid: 0 } }), taken).taken, 60, 'kept while the next is waiting');
     assert.equal(payOf(sub({ cancel_at: 5 }), first).state, 'ends', 'stopped as Stripe\'s newer billing marks it too');
     assert.equal(payOf(sub({ status: 'past_due', latest_invoice: { status: 'open' } }), { ...first, count: 2 }).count, 2);
     assert.equal(payOf(sub({ id: 'sub_2' }), { ...first, count: 2 }).count, 0, 'another subscription is another count');
