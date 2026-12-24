@@ -3627,7 +3627,8 @@ describe('the service as it starts', () => {
 
   it('makes no new reel where a limit is set to 0, on a campaign day too, and keeps the usual where what is set is no number', async () => {
     // launch day F4, 23 Dec 2026: a 0 set to stop new reels in a hurry was read as not set, so 30 a day went on being made, and 200 on a campaign day
-    const none = [[429, 'That is all the new reels for today.'], [429, 'That is all the new reels for today.']], today = new Date().toISOString().slice(0, 10);
+    // and it is told as a stop: "from midnight" was promised of a day with none after it (24 Dec 2026)
+    const none = [[503, PAUSED_SAYS], [503, PAUSED_SAYS]], today = new Date().toISOString().slice(0, 10);
     const [day, hour, campaign, slip] = await Promise.all([{ PIXELREEL_TRIES_PER_DAY: '0' }, { PIXELREEL_TRIES_PER_HOUR: '0' },
       { PIXELREEL_TRIES_PER_DAY: '0', PIXELREEL_CAMPAIGN_DAYS: `${today}..2099-01-01`, PIXELREEL_CAMPAIGN_TRIES_PER_DAY: '200' }].map((env) => starts(env, true))
       .concat(starts({ PIXELREEL_TRIES_PER_DAY: 'thirty', PIXELREEL_FACTS_PER_DAY: '0' })));

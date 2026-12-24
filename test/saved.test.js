@@ -443,7 +443,8 @@ describe('the things to try, kept ready', () => {
   // bug hunt, 18 Dec 2026: with 7 of the 128 kept, all were offered as Ready to watch, and a press of one not kept was
   // refused again in the same words ("That is all your new reels for this month.")
   it('are offered, once no reel can be made, only where kept for the visitor\'s place', async () => {
-    const tries = new RateLimit({ perHour: 1000, perDay: 0 });
+    const tries = new RateLimit({ perHour: 1000, perDay: 1 });
+    tries.hit('whoever had the last');
     const { store, server, maker } = service('offered', { limits: { tries } });
     const local = await listening(server);
     await maker().build({ only: [TRY_ONE[0]] });
