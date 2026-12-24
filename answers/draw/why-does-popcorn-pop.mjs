@@ -16,20 +16,13 @@ export function draw(scene, t, px) {
   const INK = "#1a1a24", sec = px.seconds;
   const ease = (a, b) => px.ease(a, b);
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const smooth = v => { const k = clamp(v); return k * k * (3 - 2 * k); };
+  const tri = a => Math.abs((((a % 2) + 2) % 2) - 1);
   const hash = (i, j) => {
     const q = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453;
     return q - Math.floor(q);
   };
-
-  // a clean round disc, n cells from its middle cell to its edge
-  function disc(x, y, n, c) {
-    if (n < 0) return;
-    const X = Math.floor(x), Y = Math.floor(y);
-    for (let j = -n; j <= n; j++) {
-      const w = Math.floor(Math.sqrt(Math.max(0, n * n + 0.8 * n - j * j)));
-      px.rect(X - w, Y + j, 2 * w + 1, 1, c);
-    }
-  }
 
   // ---------- the setting ----------
   function background(cy, ry) {
@@ -38,20 +31,16 @@ export function draw(scene, t, px) {
   }
 
   function pan(y0, thick, heat) {
-    const under = y0 + thick;
+    const under = y0 + thick, room = 60 - under;
     px.rect(0, under, 107, 61 - under, "#3b2734");
-    const room = 60 - under;
     if (heat > 0.02) {
       const cols = ["#e2511d", "#ff9a2a", "#ffe069"], size = [1, 0.68, 0.36];
-      for (let l = 0; l < 3; l++) {
-        for (let x = 0; x < 107; x++) {
-          const i = Math.floor(x / 10);
-          const fx = (x - i * 10 + 0.5 - 5) / 5;
-          const d = Math.abs(fx - 0.22 * Math.sin(sec * 2.1 + i * 1.7));
-          const tall = room * (0.86 + 0.14 * Math.sin(sec * 2.7 + i * 2.3));
-          const h = Math.round(heat * size[l] * tall * (1 - Math.pow(Math.min(1, d), 1.7)) + (l === 0 ? heat : 0));
-          if (h > 0) px.rect(x, 61 - h, 1, h, cols[l]);
-        }
+      for (let l = 0; l < 3; l++) for (let x = 0; x < 107; x++) {
+        const i = Math.floor(x / 10), fx = (x - i * 10 + 0.5 - 5) / 5;
+        const d = Math.abs(fx - 0.22 * Math.sin(sec * 2.1 + i * 1.7));
+        const tall = room * (0.86 + 0.14 * Math.sin(sec * 2.7 + i * 2.3));
+        const h = Math.round(heat * size[l] * tall * (1 - Math.pow(Math.min(1, d), 1.7)) + (l === 0 ? heat : 0));
+        if (h > 0) px.rect(x, 61 - h, 1, h, cols[l]);
       }
     }
     px.rect(0, y0, 107, thick, "#555a69");
@@ -60,503 +49,533 @@ export function draw(scene, t, px) {
     px.rect(0, y0 + thick - 1, 107, 1, INK);
   }
 
-  // ---------- steam in the air ----------
-  function puff(x, y, r) {
-    const n = Math.round(r);
-    if (n < 1) return;
-    if (n === 1) { disc(x, y, 1, "#e4f4f8"); return; }
-    disc(x, y, n, "#a9cfdb");
-    disc(x - 1, y - 1, n - 1, "#e4f4f8");
+  // ---------- steam in the air: soft puffs that melt together ----------
+  function disc(x, y, n, c) {
+    const X = Math.floor(x), Y = Math.floor(y);
+    for (let j = -n; j <= n; j++) {
+      const w = Math.floor(Math.sqrt(Math.max(0, n * n + 0.8 * n - j * j)));
+      px.rect(X - w, Y + j, 2 * w + 1, 1, c);
+    }
   }
-
-  // steam streaming away on every side of the burst
-  function steamOut(cx, cy, s, str, minY) {
-    if (str < 0.05) return;
-    const dirs = [-2.95, -0.22, -2.55, -0.58, -3.2, 0.06, -2.3, -0.85];
-    for (let i = 0; i < dirs.length; i++) {
-      const p = (sec * 0.28 + i * 0.37) % 1;
-      const r = 5 * s * str * Math.pow(Math.sin(Math.PI * p), 0.7);
-      const x = cx + Math.cos(dirs[i]) * (34 + 22 * p) * s;
-      const y = cy + Math.sin(dirs[i]) * (20 + 14 * p) * s;
-      puff(x, Math.max(minY + r + 1, y), r);
+  function puffs(list) {
+    for (const p of list) {
+      const n = Math.round(p[2]);
+      if (n >= 2) disc(p[0], p[1], n, "#a9cfdb");
+    }
+    for (const p of list) {
+      const n = Math.round(p[2]);
+      if (n >= 3) disc(p[0] - 1, p[1] - 1, n - 1, "#e4f4f8");
     }
   }
 
-  // steam spurting from the first gap at the top of the shell
-  function gapJet(cx, top, s, str) {
-    if (str < 0.05) return;
-    for (let i = 0; i < 6; i++) {
-      const p = (sec * 0.55 + i / 6) % 1, side = i % 2 ? 1 : -1;
-      puff(cx + side * p * 22 * s, top - 2 * Math.sin(Math.PI * p), str * s * (1.4 + 2.6 * Math.sin(Math.PI * p)));
+  // steam rushing out sideways from behind the burst; front = how far it has got
+  function steamOut(cx, cy, front, size, minY, maxY) {
+    if (front < 0.03) return;
+    const slopes = [-0.1, 0.08, -0.42, -0.36, 0.24, 0.26, -0.6, -0.55, -0.26, -0.2, 0.05, -0.05];
+    const list = [];
+    for (let i = 0; i < slopes.length; i++) {
+      const p = (sec * 0.26 + i * 0.37) % 1, side = i % 2 ? 1 : -1;
+      const far = (6 + 60 * p) * front;
+      const r = size * (0.5 + 0.5 * front) * (0.65 + 0.35 * Math.sin(i * 2.4));
+      const y = clamp(cy + slopes[i] * far, minY + r + 1, maxY - r - 1);
+      list.push([cx + side * far, y, r]);
     }
+    puffs(list);
   }
 
-  // steam drifting up off something hot
+  // the first steam, hissing from the two ends of the crack
+  function jets(K, str, minY) {
+    if (str < 0.05) return;
+    const from = [[0.52, -0.72, 0.6, -0.75], [-0.84, -0.26, -1, -0.3]], list = [];
+    for (let j = 0; j < 2; j++) for (let i = 0; i < 5; i++) {
+      const f = from[j], p = (sec * 0.7 + i / 5 + j * 0.1) % 1, far = p * 15 * str;
+      const r = (2 + 2.4 * p) * Math.min(1, (1 - p) * 4) * str;
+      list.push([K.cx + f[0] * K.R + f[2] * far, Math.max(minY + r + 1, K.cy + f[1] * K.R + f[3] * far), r]);
+    }
+    puffs(list);
+  }
+
+  // steam drifting up off the hot popcorn
   function steamRise(str) {
     if (str < 0.05) return;
-    const xs = [9, 97, 19, 88, 49];
-    for (let i = 0; i < xs.length; i++) {
-      const p = (sec * 0.22 + i * 0.29) % 1;
-      puff(xs[i] + 2 * Math.sin(p * 5 + i), 25 - 30 * p, 4.4 * str * Math.sin(Math.PI * p));
+    const path = [[17, 7], [90, 100], [31, 24], [75, 83], [53, 52], [13, 5], [94, 102]], list = [];
+    for (let i = 0; i < path.length; i++) {
+      const p = (sec * 0.25 + i * 0.29) % 1;
+      list.push([lerp(path[i][0], path[i][1], p), 22 - 32 * p, 5 * str * (0.75 + 0.25 * Math.sin(i * 2 + 1))]);
+    }
+    puffs(list);
+  }
+
+  // ---------- round things ----------
+  // a soft round steam bubble, D cells across
+  function steamBall(cx, cy, size) {
+    let D = Math.round(size);
+    if (D < 2) return;
+    if (D === 3) D = 4;
+    const x0 = Math.round(cx - D / 2), y0 = Math.round(cy - D / 2), r = D / 2;
+    if (D === 2) { px.rect(x0, y0, 2, 2, "#d8edf5"); return; }
+    for (let j = 0; j < D; j++) for (let i = 0; i < D; i++) {
+      const dx = i + 0.5 - r, dy = j + 0.5 - r, dd = dx * dx + dy * dy;
+      if (dd > r * r - 0.3) continue;
+      let c = "#d8edf5";
+      if (dd > (r - 1) * (r - 1)) c = dx + dy > r * 0.5 ? "#93c0d2" : "#b4d6e3";
+      else if (D > 7 && Math.hypot(dx + 0.3 * r, dy + 0.3 * r) > r * 0.95) c = "#c3e0eb";
+      px.set(x0 + i, y0 + j, c);
+    }
+    if (D >= 5) {
+      const o = Math.round(D * 0.25);
+      px.rect(x0 + o, y0 + o, D > 7 ? 3 : 1, D > 10 ? 2 : 1, "#ffffff");
     }
   }
 
-  // ---------- the kernel ----------
-  // half width of a kernel: round crown (v = 0), narrow tip (v = 1)
-  function kw(v) {
-    if (v < 0 || v > 1) return -1;
-    if (v < 0.38) {
-      const q = (0.38 - v) / 0.38;
-      return Math.sqrt(Math.max(0, 1 - q * q));
+  const WATER = { b: "#1d5590", a: "#4aa8ea", w: "#c6ecff", d: "#2f86cc" };
+  const DROP = ["..b..", "..b..", ".bab.", "bwaab", "bwaab", "baadb", ".bbb."];
+  const DROPLET = [".bb.", "bwab", "badb", ".bb."];
+  // stage 2 = a drop, 1 = what is left of one, 0 = none
+  function drop(x, y, stage) {
+    if (stage < 1) return;
+    const rows = stage > 1 ? DROP : DROPLET;
+    const X = Math.round(x - rows[0].length / 2), Y = Math.round(y - rows.length / 2);
+    for (let j = 0; j < rows.length; j++) for (let i = 0; i < rows[j].length; i++) {
+      const c = WATER[rows[j][i]];
+      if (c) px.set(X + i, Y + j, c);
     }
-    const u = (v - 0.38) / 0.62;
-    const round = 1 - 0.8 * Math.pow(u, 1.7);
-    const waist = 0.2 + 0.4 * (Math.cos(Math.PI * u) + 1);
-    return round * 0.6 + waist * 0.4;
   }
 
-  function makeK(cx, top, H, R, bulge = 0) {
-    return { cx, top: top - H * bulge, H: H * (1 + bulge), R: R * (1 + bulge), th: 4 * H / 43, s: H / 43 };
+  // ---------- the kernel: a seed lying on its side, tip down to the right ----------
+  // p runs along it (0 = middle of the round end, 1.8 = tip), q across, in units of R
+  const CO = Math.cos(0.5306), SI = Math.sin(0.5306);
+
+  function makeK(cx, floor, R, bulge = 0) {
+    const r = R * (1 + bulge);
+    return { cx, cy: floor - r, R: r, floor };
   }
 
-  // nearest seeds of a jittered honeycomb, for grains and foam holes
-  function comb(X, Y, sx, sy, jit) {
-    let d1 = 99, d2 = 99, bx = 0, by = 0;
-    const j0 = Math.floor(Y / sy);
+  function half(p) {
+    if (p < -0.92 || p > 1.8) return -1;
+    if (p < 0) return Math.sqrt(Math.max(0, 1 - (p / 0.92) * (p / 0.92)));
+    if (p < 0.506) return Math.sqrt(1 - p * p);
+    if (p < 1.55) return 0.862 - 0.586 * (p - 0.506);
+    const e = (p - 1.55) / 0.25;
+    return 0.25 * Math.sqrt(Math.max(0, 1 - e * e));
+  }
+
+  function core(p) {
+    if (p < -0.75 || p > 1.4) return -1;
+    if (p < 0) return 0.83 * Math.sqrt(Math.max(0, 1 - (p / 0.75) * (p / 0.75)));
+    if (p < 0.42) return Math.sqrt(0.6889 - p * p);
+    return 0.665 - 0.586 * (p - 0.506);
+  }
+
+  function inCore(X, Y, R) {
+    return Math.abs(-X * SI + Y * CO) / R <= core((X * CO + Y * SI) / R);
+  }
+
+  function shellTone(X, Y, R, p, q, whole) {
+    const h = Math.max(0.05, half(p));
+    const np = Math.min(p, 0.5), nq = p < 0.5 ? q : q / h * 0.862;
+    const nz = Math.sqrt(Math.max(0, 1 - np * np - nq * nq));
+    const L = -(np * CO - nq * SI) * 0.58 - (np * SI + nq * CO) * 0.62 + nz * 0.53;
+    if (p > 1.42) return L > -0.15 ? "#f3dcae" : "#c79a5c";
+    if (whole) {
+      const a = X / R + 0.4, b = Y / R + 0.5;
+      const along = (a * 0.77 - b * 0.64) / 0.24, across = (a * 0.64 + b * 0.77) / 0.09;
+      if (along * along + across * across < 1) return "#fff2c0";
+      const g = (p - 1) / 0.62, w = q / 0.2;
+      if (g * g + w * w < 1) return L > -0.12 ? "#ffd98a" : "#e6ac58";
+    }
+    return L > 0.7 ? "#ffd052" : L > 0.22 ? "#f5b02e" : L > -0.28 ? "#d98420" : "#a9591a";
+  }
+
+  // three ragged tears running out from one spot: which scrap, how near a tear, how far out
+  function tearAt(u0, v0) {
+    const B = -0.95, P2 = Math.PI * 2, u = u0 - 0.12, v = v0 + 0.12, r = Math.hypot(u, v);
+    const z = (tri(r * 3.4) * 2 - 1) * 0.1 * Math.min(1, r * 5);
+    let a = Math.atan2(v, u) + z / Math.max(r, 0.1);
+    while (a < B) a += P2;
+    while (a >= B + P2) a -= P2;
+    const d = Math.min(a - B, B + P2 - a, Math.abs(a - 1.35), Math.abs(a - 3.3)) * r;
+    return [a < 1.35 ? 0 : a < 3.3 ? 1 : 2, d, r];
+  }
+
+  // an old crack in the top of the shell, where steam leaks
+  const leakX = (Y, R) => R * 0.12 + tri((Y + R) * 0.16) * 5 - 2.5;
+
+  // tiny packed grains of starch
+  function grains(X, Y) {
+    const sx = 4, sy = 3.5, j0 = Math.floor(Y / sy);
+    let best = 99;
     for (let j = j0 - 1; j <= j0 + 1; j++) {
       const off = (j & 1) * 0.5, i0 = Math.floor(X / sx - off);
       for (let i = i0 - 1; i <= i0 + 1; i++) {
-        const h = hash(i, j), g = hash(i + 31, j + 17);
-        const dx = X - (i + 0.5 + off + (h - 0.5) * jit) * sx;
-        const dy = Y - (j + 0.5 + (g - 0.5) * jit) * sy;
-        const d = Math.sqrt(dx * dx + dy * dy);
-        if (d < d1) { d2 = d1; d1 = d; bx = dx; by = dy; }
-        else if (d < d2) d2 = d;
+        const dx = X - (i + 0.5 + off + (hash(i, j) - 0.5) * 0.3) * sx;
+        const dy = Y - (j + 0.5 + (hash(i + 31, j + 17) - 0.5) * 0.3) * sy;
+        best = Math.min(best, dx * dx + dy * dy);
       }
     }
-    return { d1, d2, dx: bx, dy: by };
+    return best < 2.7 ? "#f8eed3" : "#e7d5a7";
   }
 
-  // hard packed grains, melting from the bottom up into slow, glossy goo
-  function starch(lx, ly, H, melt) {
-    const front = -(H + 5) * melt + 1.8 * Math.sin(lx * 0.4 + sec * 1.2);
-    if (melt > 0.01 && (melt > 0.99 || ly > front)) {
-      if (melt < 0.99 && ly < front + 1.3) return "#fff0bd";
-      const w = Math.sin(lx * 0.24 + 1.7 * Math.sin(ly * 0.17 + sec * 0.4)) *
-        Math.sin(ly * 0.23 + 1.4 * Math.sin(lx * 0.15 - sec * 0.3) + 1);
-      return w > 0.68 ? "#fff0bd" : w < -0.68 ? "#e6be68" : "#f4d68c";
-    }
-    const c = comb(lx, ly, 6.8, 6, 0.45);
-    if (c.d2 - c.d1 < 1.1) return "#c9ad76";
-    const k = c.dx + c.dy;
-    return k < -2 ? "#fffaea" : k > 2.3 ? "#e3d0a0" : "#f3e6c4";
+  function goo(X, Y, R) {
+    if (!inCore(X + 2.4, Y + 2.4, R)) return "#e2b75f";
+    if (!inCore(X - 3.2, Y - 3.2, R) && inCore(X - 1.7, Y - 1.7, R)) return "#fff0bd";
+    return "#f4d582";
   }
 
-  function shellTone(lx, v, R, front) {
-    if (front) {
-      const a = (lx + 0.42 * R) / (0.17 * R), b = (v - 0.21) / 0.075;
-      if (a * a + b * b < 1) return "#fff2c0";
-    }
-    if (v > 0.93) return lx > R * 0.08 ? "#c79a5c" : "#ecc98c";
-    const d = Math.hypot((lx + 0.34 * R) / R, (v - 0.26) / 0.62);
-    return d < 0.46 ? "#ffd052" : d < 0.86 ? "#f5b02e" : d < 1.13 ? "#d98420" : "#a9591a";
-  }
-
-  // o: a = how far the halves have swung open, hole = how far the front is cut away
+  // o: hole = how far the front is cut away, melt, crack, leak, inside()
   function kernel(K, o) {
-    const { cx, top, H, R, th } = K, tip = top + H, a = o.a || 0;
-    const aL = a, aR = a * 0.92, sep = o.sep || [0, 0];
-    const hole = o.hole === undefined ? 1 : o.hole;
-    const ih = H - th * 2.2, mid = -H * 0.55;
-    const inner = (lx, ly, g) => {
-      const w = kw((ly + H - th + g) / (ih + 2 * g));
-      return w > 0 && Math.abs(lx) <= (R - th + g) * w;
-    };
-    const jags = [0, 1, -0.6, 0.8, -1, 0.3];
+    const { cx, cy, R, floor } = K;
+    const hole = o.hole === undefined ? 1 : o.hole, melt = o.melt || 0, crack = o.crack || 0;
+    const cut = hole > 0.02, shrink = 1 - 2 / R;
     px.outlined(() => {
       const shell = [];
-      if (a > 0.001 && sep[1] - sep[0] < 1) {
-        const L = H * 0.84;
-        px.poly([
-          [cx - 1, tip - 4], [cx - Math.sin(aL) * L - 2, tip - Math.cos(aL) * L],
-          [cx + Math.sin(aR) * L + 2, tip - Math.cos(aR) * L], [cx + 1, tip - 4]
-        ], o.fill || "#f4d68c");
-      }
-      const reach = a > 0.001 ? R * 2.3 + 6 : R + 2;
-      const x0 = Math.max(0, Math.floor(cx - reach)), x1 = Math.min(106, Math.ceil(cx + reach));
-      const y0 = Math.max(0, Math.floor(top - 3)), y1 = Math.min(60, Math.ceil(tip) + (a > 0.1 ? 9 : 2));
+      const x0 = Math.floor(cx - R - 1), x1 = Math.ceil(cx + R * 1.7);
+      const y0 = Math.floor(cy - R - 1), y1 = Math.min(floor - 1, Math.ceil(cy + R));
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-        const Y = y + 0.5 - tip;
-        for (let s = -1; s <= 1; s += 2) {
-          const X = x + 0.5 - cx - (s < 0 ? sep[0] : sep[1]);
-          const ang = s < 0 ? -aL : aR, co = Math.cos(ang), si = Math.sin(ang);
-          const lx = X * co + Y * si, ly = -X * si + Y * co;
-          const v = (ly + H) / H;
-          if (v < 0 || v > 1) continue;
-          const j = jags[Math.abs(Math.floor(ly / 2)) % 6];
-          if ((s < 0) !== (lx + j < 0)) continue;
-          if (Math.abs(lx) > R * kw(v)) continue;
-          const hx = hole > 0.01 ? lx / hole : 0, hy = hole > 0.01 ? (ly - mid) / hole + mid : 0;
-          if (hole > 0.01 && inner(hx, hy, 0)) {
-            px.set(x, y, o.fill || starch(lx, ly, H, o.melt || 0));
-          } else {
-            let c = shellTone(lx, v, R, hole < 0.98);
-            if (hole > 0.01 && inner(hx, hy, 1.2)) c = "#7a3f17";
-            if (o.crack && v < o.crack * 0.2 && Math.abs(lx + j) < 0.9) c = "#4a2410";
-            if (o.leak && v < 0.44) {
-              const z = Math.abs((((ly * 0.16) % 2) + 2) % 2 - 1) * 5 - 2.5;
-              const d = Math.abs(lx - R * 0.26 - z);
-              if (hole > 0.6) {
-                if (d < 1.5) c = "#e4f4f8";
-                else if (d < 2.6) c = "#4a2410";
-              } else if (d < 1) c = "#4a2410";
-            }
-            shell.push([x, y, c]);
+        const X = x + 0.5 - cx, Y = y + 0.5 - cy;
+        const p = (X * CO + Y * SI) / R, q = (-X * SI + Y * CO) / R, h = half(p);
+        if (h < 0 || Math.abs(q) > h) continue;
+        const hp = cut ? (p - 0.25) / hole : 9, hq = cut ? q / hole : 9;
+        if (cut && Math.abs(hq) <= core(hp + 0.25)) {
+          let c;
+          if (melt > 0.99) c = goo(X, Y, R);
+          else {
+            const front = R - (2 * R + 4) * melt + 1.6 * Math.sin(X * 0.4 + sec * 1.2);
+            c = melt > 0.01 && Y > front ? (Y < front + 1.3 ? "#fff0bd" : goo(X, Y, R)) : grains(X, Y);
           }
-          break;
+          px.set(x, y, c);
+          continue;
         }
+        let c = shellTone(X, Y, R, p, q, hole < 0.98);
+        if (cut && Math.abs(hq * shrink) <= core(hp * shrink + 0.25)) c = "#7a3f17";
+        if (crack > 0.01) {
+          const k = tearAt(X / R, Y / R);
+          if (k[2] < crack * 1.9 && k[1] * R < 0.95) c = "#4a2410";
+        }
+        if (o.leak && Y < -R * 0.1) {
+          const d = Math.abs(X - leakX(Y, R));
+          if (hole > 0.6) {
+            if (d < 1.6) c = "#e4f4f8";
+            else if (d < 2.7) c = "#4a2410";
+          } else if (d < Math.max(0.6, R * 0.055)) c = "#4a2410";
+        }
+        shell.push([x, y, c]);
       }
       if (o.inside) o.inside();
-      for (const q of shell) px.set(q[0], q[1], q[2]);
+      for (const s of shell) px.set(s[0], s[1], s[2]);
     });
   }
 
-  // ---------- water and steam inside ----------
-  function bubble(x, y, r) {
-    if (r < 0.6) return;
-    const n = Math.max(1, Math.round(r - 0.4));
-    if (n === 1) { disc(x, y, 1, "#e3f3f8"); return; }
-    disc(x, y, n, "#6fa3c2");
-    disc(x, y, n - 1, "#d3eaf3");
-    if (n > 2) {
-      disc(x - 0.5, y - 0.5, n - 2, "#e9f6fa");
-      const g = Math.floor(n * 0.45);
-      px.rect(Math.floor(x) - g, Math.floor(y) - g, 2, 1, "#ffffff");
-      px.rect(Math.floor(x) - g, Math.floor(y) - g + 1, 1, 1, "#ffffff");
-    }
+  // ---------- water spread through the starch, each bit becoming one bubble of steam ----------
+  // place along and across the kernel, full size, and whether a drop is drawn there
+  const SITES = [
+    [0.05, 0, 0.3, 1], [-0.5, 0, 0.25, 1], [0.5, 0.33, 0.22, 1], [-0.357, -0.457, 0.23, 1],
+    [0.52, -0.34, 0.22, 1], [-0.376, 0.481, 0.22, 1], [0.081, 0.574, 0.25, 1], [0.82, 0, 0.22, 1],
+    [0.106, -0.601, 0.22, 0], [1.18, 0, 0.14, 0], [0.475, 0, 0.11, 0]
+  ];
+  function site(K, i) {
+    const s = SITES[i];
+    return [K.cx + (s[0] * CO - s[1] * SI) * K.R, K.cy + (s[0] * SI + s[1] * CO) * K.R];
   }
 
-  function drop(cx, cy, r, boil) {
-    const n = Math.round(r - 0.3);
-    if (n < 1) return;
-    const X = Math.floor(cx), Y = Math.floor(cy);
-    const inD = (dx, dy) => {
-      if (dy >= 0) return dx * dx + dy * dy <= n * n + 0.8 * n;
-      const k = 1 + dy / (1.85 * n);
-      return k > 0 && Math.abs(dx) <= (n + 0.2) * k;
-    };
-    for (let dy = -2 * n - 1; dy <= n; dy++) for (let dx = -n; dx <= n; dx++) {
-      if (!inD(dx, dy)) continue;
-      const edge = !inD(dx - 1, dy) || !inD(dx + 1, dy) || !inD(dx, dy - 1) || !inD(dx, dy + 1);
-      let c = dx + dy > n * 0.6 ? "#2f86cc" : "#4aa8ea";
-      if (n > 2 && dx < -n * 0.25 && dx > -n * 0.7 && dy > -n * 0.4 && dy < n * 0.4) c = "#c6ecff";
-      if (edge && n > 1) c = "#1d5590";
-      px.set(X + dx, Y + dy, c);
-    }
-    if (boil > 0.1 && n > 2) {
-      for (let i = 0; i < 4; i++) {
-        const p = (sec * 0.6 + i / 4) % 1;
-        const bx = X + [-0.4, 0.35, 0, 0.5][i] * n * (1 - p * 0.6), by = Y + n * 0.5 - p * n * 1.3;
-        const big = boil > 0.6 && i % 2 === 0 ? 2 : 1;
-        px.rect(Math.floor(bx), Math.floor(by), big, big, "#eefaff");
+  // g = 0 all water, 0.45 bubbles leaving the drops, 1 all steam and no room left
+  function contents(K, g, shake) {
+    const R = K.R, n = SITES.length, soft = [];
+    for (let i = 0; i < n; i++) {
+      const s = SITES[i], at = site(K, i);
+      let k = clamp(g * 1.25 - 0.25 * i / n);
+      if (!s[3]) k = clamp(k * 2 - 1);
+      if (s[3]) {
+        const jog = shake > 0.3 ? 0.6 * Math.sin(sec * 4 + i * 2) : 0;
+        drop(at[0] + jog, at[1], k < 0.62 ? 2 : k < 0.8 ? 1 : 0);
+      }
+      if (k > 0.14) {
+        const D = 2 * s[2] * R * k * 1.03 + 0.5 * Math.sin(sec * 2 + i * 1.9);
+        const up = s[3] ? 5 * R / 22 * (1 - smooth((k - 0.5) / 0.5)) : 0;
+        soft.push([at[0], Math.max(K.cy - 0.74 * R + D / 2, at[1] - up), D]);
       }
     }
+    for (const b of soft) steamBall(b[0], b[1], b[2]);
   }
 
-  // small bubbles setting off from the drop
-  function simmer(K, str) {
-    if (str < 0.05) return;
-    const cy = K.top + K.H * 0.5;
-    for (let i = 0; i < 6; i++) {
-      const p = (sec * 0.3 + i / 6) % 1;
-      const ang = [-2.35, -0.8, -2.9, -0.25, -1.95, -1.2][i];
-      const d = (8 + 6 * p) * K.s;
-      bubble(K.cx + Math.cos(ang) * d, cy + Math.sin(ang) * d, str * K.s * 3.4 * Math.sin(Math.PI * p));
-    }
-  }
-
-  // where the grown steam bubbles sit: packed tight, pressing on the shell
-  const BUBBLES = [
-    [0, 0.44, 5], [0, 0.15, 5], [-1, 0.47, 5], [1, 0.47, 5], [-0.85, 0.2, 4.6],
-    [0.85, 0.2, 4.6], [0, 0.72, 4], [-1, 0.7, 4], [1, 0.7, 4], [0, 0.9, 2.5]
+  // ---------- the popped piece ----------
+  const WHITE = "#fffdf2", CREAM = "#f8ebc8", TAN = "#dfc07c";
+  // lobes: x, y from the middle, size; the front ones fold over the scraps of shell
+  const BACK = [
+    [0, -13, 9], [-15, -12, 10], [16, -13, 9], [-30, -5, 11], [31, -6, 11],
+    [-24, 7, 10], [26, 6, 10], [-9, 0, 11], [10, -1, 11], [0, 10, 10]
+  ];
+  const FRONT = [
+    [-34, 5, 7], [37, 4, 6.5], [-11, 0, 6.5], [11, 0, 6.5], [-6, 13, 7.5], [8, 12, 7.5]
+  ];
+  // scraps: middle on the kernel (in R), where each ends up, its turn and size
+  const SCRAPS = [
+    { c: [0.8, 0.4], to: [22, 12.5], rot: -0.3, s: 0.85 },
+    { c: [-0.4, 0.5], to: [-20, 12], rot: -0.4, s: 0.9 },
+    { c: [-0.15, -0.55], to: [-1, -6], rot: 0.35, s: 0.66 }
   ];
 
-  function steam(K, e) {
-    const n = BUBBLES.length, ih = K.H - K.th * 2.2;
-    const sx = K.cx, sy = K.top + K.H * 0.52;
-    for (let i = 0; i < n; i++) {
-      let k = clamp(e * 1.7 - 0.7 * i / n);
-      k = k * k * (3 - 2 * k);
-      if (k < 0.03) continue;
-      const b = BUBBLES[i], big = b[2] * K.s, r = big * (0.3 + 0.7 * k);
-      const tx = K.cx + b[0] * ((K.R - K.th) * kw(b[1]) - big), ty = K.top + K.th + b[1] * ih;
-      const dx = tx - sx, dy = ty - sy, len = Math.max(1, Math.sqrt(dx * dx + dy * dy));
-      const push = 0.7 * k * Math.sin(sec * 2.6 + i * 1.9);
-      bubble(sx + dx * k + dx / len * push, sy + dy * k + dy / len * push, r);
-    }
-  }
+  // e = 0 the torn kernel still shut, 1 fully puffed; F = middle and scale of the popped piece
+  function pop(K, F, e, o = {}) {
+    const R = K.R, who = [], tone = [], floor = K.floor;
+    const ox = lerp(K.cx + 0.2 * R, F.x, e), oy = lerp(K.cy + 0.1 * R, F.y, e);
+    const f = (0.15 + 0.85 * e) * F.s;
 
-  // ---------- the popped flake ----------
-  // tones from hot and gooey to cool and set
-  const FOAM = [
-    ["#fff3c4", "#f5dc98", "#d9ac5a"],
-    ["#fff8da", "#f7e5b4", "#dcb878"],
-    ["#fffcee", "#f8ecd0", "#dac292"],
-    ["#ffffff", "#f7f0de", "#d8c9a4"]
-  ];
-  const tones = v => FOAM[Math.round(3 * clamp(v))];
-
-  // ragged lobes round a middle, back ones first
-  const LOBES = [
-    [-40, 5, 7], [-29, -17, 9], [-36, -6, 10], [3, -17, 8], [-14, -21, 11], [43, 3, 7],
-    [20, -20, 12], [36, -9, 11], [33, 9, 8], [-28, 10, 9], [27, 2, 8],
-    [-19, -5, 12], [15, -2, 13], [-13, 14, 8], [11, 15, 8], [-3, 5, 11]
-  ];
-
-  // o: fx, fy, fr = scales; val(d) = how set it is, d = 0 outside to 1 at the heart;
-  // stm = steam bubble still in each lobe; part, face, dx = a piece snapped off
-  function foam(cx, cy, o) {
-    const L = LOBES.map((l, i) => {
-      const n = Math.max(1, Math.round(l[2] * o.fr - 0.3 + (o.wob || 0) * Math.sin(sec * 3 + i * 1.7)));
-      const d = 1 - Math.min(1, Math.hypot(l[0], l[1] * 1.6) / 42);
-      return {
-        x: Math.floor(cx + l[0] * o.fx), y: Math.floor(cy + l[1] * o.fy), n,
-        rr: n * n + 0.8 * n, c: tones(o.val(d))
-      };
-    });
-    let x0 = 999, x1 = -999, y0 = 999, y1 = -999;
-    for (const l of L) {
-      x0 = Math.min(x0, l.x - l.n); x1 = Math.max(x1, l.x + l.n);
-      y0 = Math.min(y0, l.y - l.n); y1 = Math.max(y1, l.y + l.n);
-    }
-    y0 = Math.max(0, y0); y1 = Math.min(60, y1);
-    const part = o.part || 0, shift = Math.round(o.dx || 0), zig = [0, 1, 2, 1, 0, -1, -2, -1];
-    px.outlined(() => {
-      for (let y = y0; y <= y1; y++) {
-        const split = Math.floor(cx) + 1 + zig[Math.floor(y / 2) % 8];
-        for (let x = x0; x <= x1; x++) {
-          if (part < 0 && x >= split) break;
-          if (part > 0 && x < split) continue;
-          let hit = null, under = false;
-          for (let i = L.length - 1; i >= 0; i--) {
-            const l = L[i], dx = x - l.x, dy = y - l.y;
-            if (dx * dx + dy * dy > l.rr) continue;
-            if (hit) { under = true; break; }
-            hit = l;
+    const lobe = (l, i, n) => {
+      if (n < 1.5) return;
+      const lx = ox + l[0] * f, ly = oy + l[1] * f, m = n * 1.08 + 1;
+      const turn = 0.8 + 1.1 * Math.sin(i * 2.1), ux = Math.cos(turn), uy = Math.sin(turn);
+      for (let y = Math.max(0, Math.floor(ly - m)); y <= Math.min(floor - 1, Math.ceil(ly + m)); y++) {
+        for (let x = Math.max(0, Math.floor(lx - m)); x <= Math.min(106, Math.ceil(lx + m)); x++) {
+          const dx = x + 0.5 - lx, dy = y + 0.5 - ly, d = Math.hypot(dx, dy);
+          const rad = n * (1 + 0.06 * Math.sin(3 * Math.atan2(dy, dx) + i * 1.3));
+          if (d > rad) continue;
+          const at = y * 107 + x, q = Math.hypot(dx + 0.3 * n, dy + 0.32 * n) / n;
+          let c = q < 1 ? WHITE : q < 1.22 ? CREAM : TAN;
+          if (n > 6 && q < 1) {
+            const gx = dx + 0.12 * n, gy = dy + 0.12 * n, gd = Math.hypot(gx, gy);
+            if (Math.abs(gd - 0.5 * n) < 0.6 && gx * ux + gy * uy > 0.5 * gd) c = CREAM;
           }
-          if (!hit) continue;
-          const dx = x - hit.x, dy = y - hit.y, n = hit.n, dist = Math.sqrt(dx * dx + dy * dy);
-          const q = Math.hypot(dx + 0.3 * n, dy + 0.35 * n) / n;
-          let c = q < 0.5 ? hit.c[0] : q < 1.03 ? hit.c[1] : hit.c[2];
-          if (under && dist > n - 0.6) c = hit.c[2];
-          const sr = o.stm ? n * 0.62 * o.stm : 0;
-          if (sr > 1.4 && dist < sr) {
-            c = dist > sr - 1 ? "#6fa3c2" : dx + dy < -sr * 0.7 ? "#ffffff" : "#d3eaf3";
-          }
-          if (part < 0 && o.face > 0.05) {
-            const h = (y - (cy - 4.5 * o.fy)) / (20.5 * o.fy);
-            const w = Math.abs(h) < 1 ? 18 * o.face * Math.sqrt(1 - h * h) : 0;
-            const f = split - x;
-            if (f <= w) {
-              if (f > w - 1.2) c = "#d8c9a4";
-              else {
-                const m = comb(x - cx, y - cy, 6, 5.4, 0.4);
-                c = m.d1 < 2.1 ? (m.dx + m.dy < -0.9 ? "#9c8558" : "#cdb888") : "#fffdf2";
-              }
-            }
-          }
-          px.set(x + shift, y, c);
+          if (who[at] && d > rad - 1.1) c = TAN;
+          who[at] = 9;
+          tone[at] = c;
         }
       }
-    }, o.line || INK);
+    };
+    const wob = i => (o.wob || 0) * Math.sin(sec * 3 + i * 1.7);
+
+    BACK.forEach((l, i) => lobe(l, i, l[2] * F.s * (0.4 + 0.6 * e) + wob(i)));
+
+    // the scraps of shell, carried apart by the foam
+    for (const k of [2, 1, 0]) {
+      const S = SCRAPS[k], sc = lerp(1, S.s, e), a = S.rot * e, ca = Math.cos(a), sa = Math.sin(a);
+      const mx = lerp(K.cx + S.c[0] * R, F.x + S.to[0] * F.s, e);
+      const my = lerp(K.cy + S.c[1] * R, F.y + S.to[1] * F.s, e), reach = 1.35 * R * sc + 1;
+      for (let y = Math.max(0, Math.floor(my - reach)); y <= Math.min(floor - 1, Math.ceil(my + reach)); y++) {
+        for (let x = Math.max(0, Math.floor(mx - reach)); x <= Math.min(106, Math.ceil(mx + reach)); x++) {
+          const dx = (x + 0.5 - mx) / sc, dy = (y + 0.5 - my) / sc;
+          const X = dx * ca + dy * sa + S.c[0] * R, Y = -dx * sa + dy * ca + S.c[1] * R;
+          const p = (X * CO + Y * SI) / R, q = (-X * SI + Y * CO) / R, h = half(p);
+          if (h < 0 || Math.abs(q) > h) continue;
+          const w = tearAt(X / R, Y / R);
+          if (w[0] !== k) continue;
+          const at = y * 107 + x;
+          who[at] = k + 1;
+          tone[at] = e > 0.15 && w[1] * R * sc < 2 ? "#ffe49a" : shellTone(X, Y, R, p, q, true);
+        }
+      }
+    }
+
+    FRONT.forEach((l, i) => lobe(l, i + 20, l[2] * F.s * smooth((e - 0.2) / 0.65) + wob(i + 5)));
+
+    px.outlined(() => {
+      for (let y = 0; y < floor; y++) for (let x = 0; x < 107; x++) {
+        const at = y * 107 + x, w = who[at];
+        if (!w) continue;
+        let c = tone[at];
+        if (w < 9) {
+          const near = [x > 0 ? who[at - 1] : 0, x < 106 ? who[at + 1] : 0, who[at - 107], y < floor - 1 ? who[at + 107] : 0];
+          if (near.some(v => v && v !== w)) c = "#4a2410";
+        }
+        px.set(x, y, c);
+      }
+      if (o.inside) o.inside();
+    });
   }
 
-  // kernel from "shut and full of steam" to "popped", shared by scenes 0, 4 and 5
-  function burst(K, o) {
-    const e = o.e, fs = o.fs, tip = K.top + K.H, lift = 7 * K.s * e;
-    const low = tones(o.val(0.7))[2];
-    kernel(Object.assign({}, K, { top: K.top - lift }), {
-      a: o.a, sep: o.sep, melt: o.melt, crack: o.crack, fill: e > 0.25 ? low : null,
-      inside: () => { if (e < 0.25 && o.inside) o.inside(); }
-    });
-    if (e < 0.02) return;
-    const from = K.top + K.H * 0.46, cy = from + (tip - 22.7 * fs - from) * e;
-    const f = {
-      fx: fs * (0.42 + 0.58 * Math.pow(e, 1.4)) * (1 + ((o.wide || 1) - 1) * e),
-      fy: fs * (0.45 + 0.55 * e), fr: fs * (o.fat || 1) * (0.42 + 0.58 * e),
-      val: o.val, wob: o.wob, stm: o.stm || 0, line: e < 0.18 ? low : INK
-    };
-    const sep = o.sep || [0, 0];
-    if (sep[1] - sep[0] < 1) foam(K.cx, cy, f);
-    else {
-      foam(K.cx, cy, Object.assign({}, f, { part: -1, dx: sep[0], face: o.face }));
-      foam(K.cx, cy, Object.assign({}, f, { part: 1, dx: sep[1] }));
+  // bubbles in the foam, seen where the popped piece is cut open
+  const HOLES = [
+    [0, 0, 4.5], [-9, -3, 3.8], [8.5, -4, 4], [-4, -8.5, 3], [3, -9, 2.6], [-7, 5, 3.5],
+    [1.5, 8.5, 3], [9, 4.5, 3.4], [-13.5, 3, 2], [14, 1, 2], [-4, 10.3, 1.5], [-10, -8.5, 1.5]
+  ];
+  function foamCut(cx, cy, open, set, wob) {
+    if (open < 0.05) return;
+    const rx = 18 * open, ry = 13.5 * open;
+    for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) {
+      const X = x + 0.5 - cx, Y = y + 0.5 - cy;
+      const d = Math.sqrt((X / rx) * (X / rx) + (Y / ry) * (Y / ry));
+      if (d > 1) continue;
+      let c = WHITE;
+      if (d > 1 - 1.3 / ry) c = "#b98a48";
+      else for (let i = 0; i < HOLES.length; i++) {
+        const h = HOLES[i], r = h[2];
+        const dx = X - h[0] - wob * Math.sin(sec * 2.6 + i * 1.7);
+        const dy = Y - h[1] - wob * Math.cos(sec * 2.2 + i * 2.3);
+        const l = Math.hypot(dx, dy);
+        if (l > r) continue;
+        if (set * 1.05 > (i + 1) / HOLES.length) {
+          // an empty hollow with a firm edge
+          c = Math.hypot(dx - 0.32 * r, dy - 0.32 * r) > r * 0.95 ? "#cfa964" : "#f0deb4";
+        } else {
+          c = l > r - 1 ? "#b4d6e3" : dx + dy < -r * 0.6 ? "#ffffff" : "#d8edf5";
+        }
+        break;
+      }
+      px.set(x, y, c);
     }
+  }
+
+  function pointer(x0, y0, x1, y1) {
+    px.line(x0, y0, x1, y1, INK);
+    px.rect(x1 - 1, y1, 2, 2, INK);
   }
 
   // ---------- the scenes ----------
   if (scene === 0) {
     background(47, 26);
-    pan(52, 3, 1);
-    const e = ease(0.65, 0.83);
-    const strain = ease(0.42, 0.6) * (1 - ease(0.62, 0.7));
-    const K = makeK(53.5, 20, 32, 17.5, 0.02 * strain);
-    gapJet(53.5, 22, 0.65, ease(0.58, 0.64) * (1 - ease(0.7, 0.78)));
-    steamOut(53.5, 38, 0.82, ease(0.7, 0.84), 19);
-    burst(K, {
-      a: 0.07 * ease(0.58, 0.65) + 0.93 * ease(0.66, 0.84), e,
-      fs: 0.6, wide: 1.25, fat: 1.1, melt: ease(0.05, 0.4), crack: ease(0.5, 0.58),
-      val: () => ease(0.7, 0.85), wob: 0.25, stm: 1 - ease(0.74, 0.85),
-      inside: () => {
-        simmer(K, ease(0.12, 0.2) * (1 - ease(0.26, 0.34)));
-        steam(K, ease(0.24, 0.56));
-        drop(K.cx, K.top + K.H * 0.56, 4 * (1 - ease(0.26, 0.46)), 1);
-      }
-    });
+    pan(53, 3, 1);
+    const strain = ease(0.34, 0.5) * (1 - ease(0.62, 0.67));
+    const K = makeK(48.5, 53, 16.5, strain * (0.035 + 0.01 * Math.sin(sec * 3)));
+    const F = { x: 53.5, y: 36.6, s: 0.75 }, e = ease(0.66, 0.84);
+    steamOut(53.5, 37, ease(0.68, 0.84), 6, 18, 53);
+    if (e < 0.01) {
+      jets(K, ease(0.6, 0.66), 18);
+      const hole = 1 - ease(0.5, 0.58);
+      kernel(K, {
+        hole, melt: ease(0.08, 0.36), crack: ease(0.55, 0.65),
+        inside: () => { if (hole > 0.02) contents(K, ease(0.18, 0.48), ease(0.05, 0.15)); }
+      });
+    } else pop(K, F, e);
     return;
   }
 
   if (scene === 1) {
     background(28, 30);
-    pan(49, 5, 0);
+    pan(50, 4, 0);
     // drops the last little way and knocks on the pan
-    const fall = -4 * (1 - ease(0, 0.06)) - 2 * Math.sin(Math.PI * clamp((t - 0.06) / 0.07));
-    const K = makeK(53.5, 6 + Math.round(fall), 43, 22);
+    const fall = Math.round(-3 * (1 - ease(0, 0.06)) - 2 * Math.sin(Math.PI * clamp((t - 0.06) / 0.07)));
+    const K = makeK(47, 50 + fall, 22);
+    const wet = ease(0.66, 0.84) * 9;
     kernel(K, {
-      hole: ease(0.38, 0.55), melt: 0,
-      inside: () => drop(K.cx, K.top + 23.5, 4.8 * ease(0.68, 0.8), 0)
+      hole: ease(0.36, 0.52), melt: 0,
+      inside: () => {
+        for (let i = 0; i < 8; i++) {
+          const at = site(K, i);
+          drop(at[0], at[1], wet > i + 0.9 ? 2 : wet > i + 0.3 ? 1 : 0);
+        }
+      }
     });
     if (t > 0.16) {
-      px.line(27, 38, 37, 34, INK);
-      px.rect(37, 33, 2, 2, INK);
-      px.label("shell", 16, 40);
+      pointer(19, 40, 28, 36);
+      px.label("shell", 12, 42);
     }
     if (t > 0.55) {
-      px.line(77, 38, 65, 33, INK);
-      px.rect(64, 32, 2, 2, INK);
-      px.label("starch", 90, 40);
+      pointer(82, 14, 56, 17);
+      px.label("starch", 92, 12);
     }
     return;
   }
 
   if (scene === 2) {
     background(28, 30);
-    pan(49, 5, ease(0, 0.17));
-    const K = makeK(53.5, 6, 43, 22);
-    const boil = ease(0.2, 0.5);
+    pan(50, 4, ease(0, 0.17));
+    const K = makeK(47, 50, 22);
     kernel(K, {
-      melt: ease(0.45, 0.84),
-      inside: () => {
-        simmer(K, ease(0.36, 0.6));
-        drop(K.cx, K.top + 23.5, 4.8 + boil, boil);
-      }
+      melt: ease(0.5, 0.84),
+      inside: () => contents(K, 0.45 * ease(0.3, 0.68), ease(0.15, 0.35))
     });
     return;
   }
 
   if (scene === 3) {
     background(28, 30);
-    pan(49, 5, 1);
-    const strain = ease(0.4, 0.7);
-    const K = makeK(53.5, 6, 43, 22, 0.045 * strain + 0.014 * strain * Math.sin(sec * 2.6));
+    pan(50, 4, 1);
+    const strain = ease(0.36, 0.7);
+    const K = makeK(47, 50, 22, strain * (0.055 + 0.013 * Math.sin(sec * 2.8)));
     kernel(K, {
       melt: 1,
-      inside: () => {
-        simmer(K, 1 - ease(0, 0.1));
-        steam(K, ease(0.04, 0.62));
-        drop(K.cx, K.top + 23.5, 5.8 * (1 - ease(0.05, 0.34)), 1);
-      }
+      inside: () => contents(K, lerp(0.45, 1, ease(0.03, 0.6)), 1)
     });
-    if (t > 0.5) {
-      px.line(78, 38, 68, 29, INK);
-      px.rect(67, 28, 2, 2, INK);
-      px.label("steam", 90, 40);
+    if (t > 0.45) {
+      pointer(82, 14, 61, 25);
+      px.label("steam", 92, 12);
     }
     return;
   }
 
   if (scene === 4) {
     background(28, 30);
-    pan(49, 5, 1);
-    const shut = 1 - ease(0.36, 0.44);
-    const K = makeK(53.5, 6, 43, 22, shut * (0.045 + 0.02 * ease(0, 0.34) + 0.014 * Math.sin(sec * 3.4)));
-    steamOut(53.5, 28, 1, ease(0.6, 0.8), 0);
-    burst(K, {
-      a: 0.07 * ease(0.34, 0.44) + 0.93 * ease(0.53, 0.79),
-      e: ease(0.51, 0.79), fs: 0.88, melt: 1, crack: ease(0.17, 0.34),
-      val: () => 0, wob: 0.6, stm: 1 - ease(0.68, 0.84),
-      inside: () => steam(K, 1)
-    });
-    gapJet(53.5, 5, 1, ease(0.36, 0.42) * (1 - ease(0.52, 0.6)));
+    pan(50, 4, 1);
+    const K = makeK(48, 50, 19, (1 - ease(0.4, 0.5)) * (0.05 + 0.02 * ease(0, 0.34) + 0.012 * Math.sin(sec * 3)));
+    const F = { x: 53.5, y: 28, s: 1 }, e = ease(0.46, 0.8);
+    steamOut(53.5, 28, ease(0.5, 0.78), 7, -8, 50);
+    if (e < 0.01) {
+      jets(K, ease(0.34, 0.42), -8);
+      const hole = 1 - ease(0.07, 0.19);
+      kernel(K, {
+        hole, melt: 1, crack: ease(0.18, 0.36),
+        inside: () => { if (hole > 0.02) contents(K, 1, 1); }
+      });
+    } else pop(K, F, e, { wob: 0.5 * ease(0.55, 0.7) });
     return;
   }
 
   if (scene === 5) {
     background(28, 30);
-    pan(49, 5, 1 - ease(0, 0.2));
-    const K = makeK(53.5, 6, 43, 22);
-    const p = ease(0.14, 0.62), snap = ease(0.67, 0.77);
-    steamRise(1 - ease(0.2, 0.55));
-    burst(K, {
-      a: 1, e: 1, fs: 0.88, melt: 1,
-      wob: 0.8 * (1 - ease(0.15, 0.45)),
-      val: d => p * 1.8 - d * 0.8,
-      sep: [Math.round(-6 * snap), Math.round(5 * snap)], face: snap
+    pan(50, 4, 1 - ease(0.12, 0.36));
+    const K = makeK(48, 50, 19), F = { x: 53.5, y: 28, s: 1 };
+    // soft, hot and wobbling at first; the steam goes, and it stands still
+    const soft = 1 - ease(0.3, 0.62);
+    steamRise(1 - ease(0.26, 0.6));
+    pop(K, F, 1, {
+      wob: 0.8 * soft,
+      inside: () => foamCut(53.5, 26.5, ease(0.03, 0.18), ease(0.3, 0.68), 0.8 * soft)
     });
-    // crisp crumbs from the break
-    if (snap > 0.5) {
-      const f = ease(0.7, 0.83);
-      const crumbs = [[50, 18, 46, 3], [56, 10, 47, 2], [54, 26, 47, 2]];
-      for (const c of crumbs) {
-        const y = Math.round(c[1] + (c[2] - c[1]) * f * f);
-        px.outlined(() => {
-          px.rect(c[0], y, c[3], 2, "#f7f0de");
-          px.set(c[0], y, "#ffffff");
-        });
-      }
-    }
     return;
   }
 
-  // scene 6: the two that stayed hard
+  // scene 6: the hard ones left at the bottom
   background(28, 30);
-  pan(49, 5, 1);
-  const A = makeK(28.5, 11, 38, 19.4), B = makeK(78.5, 11, 38, 19.4);
-  const openA = ease(0.34, 0.47), openB = ease(0.6, 0.74);
-  const leak = ease(0.4, 0.52);
-  const mouthX = A.cx + A.R * 0.26 + 1.5, mouthY = A.top + 1;
+  pan(50, 4, 1);
+  const up = ease(0.1, 0.28), close = ease(0.2, 0.36);
+  if (up < 0.99) {
+    const lift = Math.round(56 * up), s = 0.55;
+    pop(makeK(51, 50 - lift, 18 * s), { x: 53.5, y: 50 - lift - 22 * s, s }, 1);
+  }
+  const size = lerp(9.5, 17.5, close);
+  const A = makeK(lerp(13, 22, close), 50, size), B = makeK(lerp(88.5, 74, close), 50, size);
+  const openA = ease(0.36, 0.48), openB = ease(0.6, 0.72), leak = ease(0.42, 0.54);
+  const mouthX = A.cx + leakX(-A.R + 1, A.R), mouthY = A.cy - A.R + 1;
+
+  // steam slipping away through the crack
+  if (leak > 0.05) {
+    const list = [];
+    for (let i = 0; i < 9; i++) {
+      const p = (sec * 0.35 + i / 9) % 1;
+      list.push([mouthX - p * 7 + 1.6 * Math.sin(p * 5) * p, mouthY + 1 - p * 21, leak * (2 + 2.4 * p)]);
+    }
+    puffs(list);
+  }
   kernel(A, {
     hole: openA, melt: 1, leak: true,
     inside: () => {
-      if (openA < 0.3) return;
-      const dx = A.cx - 5, dy = A.top + 25.5;
-      for (let i = 0; i < 4; i++) {
-        const p = (sec * 0.3 + i / 4) % 1;
-        const sx = dx + 3, sy = dy - 9;
-        bubble(sx + (mouthX - sx) * p + 1.5 * Math.sin(p * 6), sy + (mouthY + 3 - sy) * p, leak * (1.4 + 1.2 * Math.sin(Math.PI * p)));
+      if (openA < 0.5) return;
+      const wet = [[5, 2], [6, t > 0.66 ? 1 : 2], [2, t > 0.8 ? 1 : 2], [7, 1]];
+      for (const w of wet) {
+        const at = site(A, w[0]);
+        drop(at[0], at[1], w[1]);
       }
-      drop(dx, dy, 5 - 1.8 * ease(0.45, 0.84), 1);
+      for (let i = 0; i < 4; i++) {
+        const p = (sec * 0.3 + i / 4) % 1, x0 = A.cx - 1, y0 = A.cy + 5;
+        steamBall(lerp(x0, mouthX, p) + 1.4 * Math.sin(p * 6), lerp(y0, mouthY + 4, p), leak * (4 + 3 * Math.sin(Math.PI * p)));
+      }
     }
   });
-  if (leak > 0.05) {
-    for (let i = 0; i < 5; i++) {
-      const p = (sec * 0.32 + i / 5) % 1;
-      puff(mouthX + 2.5 * Math.sin(p * 4 + i) * p + p * 6, mouthY - 1 - p * 13, leak * (1 + 2.8 * p));
-    }
-  }
   kernel(B, {
     hole: openB, melt: 0,
+    // one last speck of water in all that starch
     inside: () => {
-      if (openB > 0.3) drop(B.cx, B.top + B.H * 0.55, 1.4, 0);
+      if (openB < 0.3) return;
+      const at = site(B, 0);
+      drop(at[0], at[1], 1);
     }
   });
-  // the popped ones are lifted away and the hard ones are left behind
-  const popped = [[53, 17, 0.42, 0.02], [17, 13, 0.36, 0.05], [90, 14, 0.36, 0.08]];
-  for (const f of popped) {
-    const up = ease(f[3], f[3] + 0.2);
-    if (up < 0.99) {
-      foam(f[0], f[1] - 40 * up, { fx: f[2], fy: f[2], fr: f[2] * 1.08, val: () => 1 });
-    }
+  if (t > 0.5) {
+    pointer(36, 14, 29, 16);
+    px.label("cracked", 46, 11);
   }
-  if (t > 0.72) px.label("dry", 98, 43);
+  if (t > 0.72) {
+    pointer(93, 16, 84, 27);
+    px.label("dry", 97, 12);
+  }
 }
