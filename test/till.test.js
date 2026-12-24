@@ -640,7 +640,7 @@ describe('the till, as a visitor pays at it', () => {
       assert.equal(leftHere(await jo.get('/account').then((res) => res.json()), { now, zone: 'Asia/Tokyo' }).says.refilled, `3 more on ${next}`);
       const stopped = await jo.post('stop');
       await settled();
-      assert.equal(paySays(stopped.pay, { now }), `You have stopped. Nothing more will be taken. ${stopped.pay.left} reels left, until ${next}. Want your money back? Email help@example.org by ${back}.`);
+      assert.equal(paySays(stopped.pay, { now }), `You have stopped. Nothing more will be taken. What you paid for lasts until ${next}. Want your money back? Email help@example.org by ${back}.`);
       assert.ok(last().includes(`until ${next}.`) && last().includes(`Reply to this email by ${back} and`), last());
     });
   }
