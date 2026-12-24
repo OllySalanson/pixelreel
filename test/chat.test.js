@@ -15,7 +15,7 @@ describe('the chat on Add to Claude', () => {
       assert.ok(WATCH.includes(reel), `${reel} is one anybody may watch`);
       assert.ok(existsSync(new URL(`../reels/${reel}/audio/manifest.json`, import.meta.url)), `${reel} has its voice`);
       assert.match(ask, /pixel reel/i, 'and says the words that make Claude do it');
-      assert.ok(page.includes(`data-reel="${reel}" data-kicker="In a chat with Claude" aria-label="Play ${JSON.parse(read(`reels/${reel}/reel.json`)).title}`), reel);
+      assert.ok(page.includes(`data-reel="${reel}" data-kicker="In a chat with Claude" aria-label="${JSON.parse(read(`reels/${reel}/reel.json`)).title}`), reel);
     }
     assert.equal(new Set(ASKED.map(({ reel }) => reel)).size, ASKED.length);
   });

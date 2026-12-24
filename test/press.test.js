@@ -29,6 +29,20 @@ describe('the press page', () => {
     assert.equal(new Set(files.map(({ name }) => name)).size, files.length, 'no two saved under one name');
   });
 
+  // eleven keys all called Save were "Save, Save, Save" to somebody listening, and no help to somebody who works a phone by speaking
+  it('calls each Save by what it saves, and what is seen is still one word', () => {
+    const saves = [...page.matchAll(/<a class="daily-save"[^>]*>([^<]*)<span class="sr-only">([^<]+)<\/span><\/a>/g)];
+    assert.equal(saves.length, page.split('class="daily-save"').length - 1, 'every one');
+    assert.deepEqual(new Set(saves.map(([, seen]) => seen)), new Set(['Save']));
+    assert.equal(new Set(saves.map(([, , heard]) => heard)).size, saves.length, 'no two alike');
+    for (const [, , heard] of saves) assert.match(heard, /^ the /);
+  });
+
+  // where an office blocks a site's letters the big name is wider than a phone, and pushed the page 177 pixels off its side
+  it('lets its big name take a second line where the letters are not its own', () => {
+    assert.doesNotMatch(readFileSync(root('site/css/press.css'), 'utf8').match(/\n\.daily-top h1 \{[^}]*\}/)[0], /nowrap/);
+  });
+
   it('gives all of it in one file, words first', () => {
     assert.ok(page.includes(`href="${PRESS_PACK}"`));
     const pack = pressPack(page, 'https://reels.example'), names = pack.toString('latin1');
