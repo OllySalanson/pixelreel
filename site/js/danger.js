@@ -164,7 +164,7 @@ const SHUT_CAR = has('(?:asleep|sleeping|passed out|unconscious|wont wake|not wa
 const TAPED = has('(?:taped|taping|sealed|sealing|blocked|blocking|stuffed) (?:up )?(?:the |his |her |my |their |all the )?(?:car |van |garage )?(?:windows?|doors?|vents|exhaust)');
 const OUTSIDE = has('(?:car|van|engine|motor|running|idling|on|parked) (?:just |right )?outside|on (?:the|my|our|his|her) (?:drive|driveway|road|street)|car park');
 const shutIn = (said) => (/ (?:hose ?pipe|pipe|hose|tube)(?: [a-z]+){0,4} (?:exhaust|tailpipe)(?= )/.test(said) ? STAYS_IN.test(said) : ENGINE_ON.test(said) && has('car|van|engine|motor').test(said) && (has('garage|lock ?up|shed').test(said)
-  ? (STAYS_IN.test(said) || (IN_THERE.test(said) && !ITS_FAULT.test(said))) && !(OUTSIDE.test(said) && !has('hear|cant get in').test(said))
+  ? (STAYS_IN.test(said) || TAPED.test(said) || (IN_THERE.test(said) && !ITS_FAULT.test(said))) && !(OUTSIDE.test(said) && !has('hear|cant get in').test(said))
   : TAPED.test(said) || SHUT_CAR.test(said) && ALL_SHUT.test(said) && !LITTLE.test(said) && !OUTSIDE.test(said))) && !NOT_SHUT_IN.test(said);
 
 const LINE = 'power line|power lines|powerline|powerlines|power cable|power cables|electric cable|electric cables|electricity cable|electricity cables|electricity line|electricity lines|electric line|electric wire|electric wires|electricity wire|electricity wires|overhead line|overhead lines|overhead cable|overhead cables|overhead wire|overhead wires|live wire|live wires|live cable|power wire|power wires|electricity pole|electric pole|power pole|utility pole|pylon|substation';
