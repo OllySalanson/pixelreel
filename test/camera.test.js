@@ -54,6 +54,8 @@ describe('how close a scene is seen', () => {
   it('is as the scene before it was, where that is near enough, and what is seen from both is seen all the way from one to the other', () => {
     const one = at(box(60, 90, 230, 163)), next = { near: box(70, 95, 225, 163), all: box(70, 95, 225, 163), ground: GROUND };
     assert.equal(framed(next, one), one);
+    const small = { near: box(150, 110, 170, 163), all: box(150, 110, 170, 163), ground: GROUND };
+    assert.deepEqual([framed(small).k, framed(small, WHOLE).k, framed(small, framed(small, WHOLE)).k], [2, 1.5, 2], 'and nobody doubles in size from one to the next');
     const far = at(box(200, 80, 290, 163)), both = box(210, 100, 280, 160);
     for (const t of [0, 0.1, 0.35, 0.6, GLIDES]) { const b = seen(between(WHOLE, far, t), both); assert.ok(b.x0 >= 0 && b.x1 <= W && b.y0 >= 0 && b.y1 <= H, `${t}`); }
     assert.deepEqual([between(WHOLE, far, 0), between(WHOLE, far, GLIDES)], [WHOLE, far]);
