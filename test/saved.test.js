@@ -600,12 +600,15 @@ describe('the things to try, kept ready', () => {
       const told = await Promise.all([{ 'x-reel-key': key }, {}].map(async (headers) => (await (await fetch(`${local}/r/${id}/play.json`, { headers })).json()).moment));
       return [...told, asked.filter((one) => one === words).length];
     };
-    const cry = 'She holds my little brother under the tap when he is bad.', leaflet = `${'You may be asked to bring your form to the desk, and they will tell you what to do. '.repeat(8)}`;
+    const cry = 'She holds my little brother under the tap when he is bad.', leaflet = `${'You may be asked to bring your form to the desk, and they will tell you what to do. '.repeat(8)}Call us on 01632 960000.`;
+    const goodbye = `${'You were the best of all of it, you and your brother, and you must look after each other. '.repeat(7)}None of it was you. It was what he did to me under the tap.`;
     for (const notes of [[], ['make this into a cartoon']]) {
       assert.deepEqual(await sends(page(cry), notes), ['child', undefined, 1], 'its maker is told, and nobody it is sent to');
       const [told, others, times] = await sends(page(''), notes);
       assert.deepEqual([[undefined, 'ordinary'].includes(told), others, times], [true, undefined, 1]);
       assert.equal((await sends(leaflet, notes))[2], 0, 'a leaflet is nobody\'s own');
+      // a goodbye says you more than I, and what is written of somebody else may say I nowhere: neither was shown to Claude (24 Dec 2026)
+      for (const own of [goodbye, `${'Tues 4th. Rain. Bus late, bins out. Weds 5th. Fog, library shut, soup. '.repeat(8)}Held under the tap again.`, `${'She was in the blue group and her pots were on the shelf. '.repeat(9)}He holds her under the tap when he is cross.`]) assert.deepEqual(await sends(own, notes), ['child', undefined, 1], own.slice(-60));
     }
     assert.equal((await sends(`${page(cry)} My dad hits me.`))[2], 0, 'and nothing is asked where the rules have heard it');
   });

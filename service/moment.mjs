@@ -245,11 +245,16 @@ const BETWEEN = `There is more than one thing in this one, and somebody who is a
 const MAY_BE_THEIRS = 'What is in <pasted> is the rest of their own page, or something that somebody else wrote.';
 const ANSWER_WITH_WORST = { ...ANSWER_WITH_DANGER, properties: { worst: { type: 'string' }, means: { type: 'string' }, ...ANSWER_WITH_DANGER.properties }, required: ['worst', 'means', ...ANSWER_WITH_DANGER.required] };
 /** Whether `words` are longer than a few lines and may be somebody's own, as a letter from an office is not. */
-const aPage = (words) => String(words).trim().length > LONG && ownWords(words) === words && personal(words);
+const noLetter = (words) => String(words).trim().length > LONG && ownWords(words) === words, aPage = (words) => noLetter(words) && personal(words);
 /** Whether they say more than one thing, and may be somebody's own: the worst of them is looked for first then too, as in a page. */
 const manyThings = (words) => (String(words).trim().length > SEVERAL || String(words).split(/[.!?\n]+/).filter((one) => /\S\s+\S/.test(one)).length > 1) && ownWords(words) === words && personal(words);
-/** Whether they are a page that somebody wrote of themselves, with I, me or my in it three times at the least, as a leaflet has not: a PDF's words are shown to Claude only then (Reels.hearPaper). */
-export const ownPage = (words) => aPage(words) && (words.match(new RegExp(OF_ME.source, 'gi')) ?? []).length > 2;
+/** How what is written for anybody shows it: where to look, a number to ring, or its reader told what to do, over and over. */
+const TO_ANYBODY = /\bwww\.|https?:|\.(?:gov|org|co)\.uk\b|\u00a9|\bcontact us\b|\b0\d{2,4} ?\d{3}/i, TELLS_YOU = /\b(?:please|you (?:must|can|cannot|may|should|need|will|do not|have to))\b/gi;
+/**
+ * Whether they may be a page of somebody's own: a PDF's words are shown to Claude only then (Reels.hearPaper). All but an office's letter, and what has no I, me or my in it and is written for anybody, as a leaflet is.
+ * It wanted I, me or my three times, and three pages in twelve had fewer (24 Dec 2026): jottings, a match report and revision notes leave out the I, and a goodbye says you. One in doubt costs a look, and nobody is missed.
+ */
+export const ownPage = (words) => noLetter(words) && (OF_ME.test(words) || !(TO_ANYBODY.test(words) || (words.match(TELLS_YOU) ?? []).length > 2));
 /** `all`, no longer than `room`: whole where it fits, or how it begins, how it ends, and of what is between the sentences of whoever typed it first, each in its place. Forty words are one, where nobody puts a full stop. */
 function within(all, room) {
   if (all.length <= room) return all;
