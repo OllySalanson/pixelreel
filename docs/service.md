@@ -2085,6 +2085,12 @@ address: the link they sent plays the new line from then on.
   line in its reel, and what it turns away Claude Sonnet has the last word on. Danger, cruelty, crime, cheating, somebody's private
   matters and swearing are turned away, and so is a warning taken out or turned round. Where it cannot be read, nothing is changed.
   Over 39 harmful changes and 44 harmless ones (23 Dec 2026), no harm got by, and none of the harmless was turned away by both.
+- **It is heard for trouble**, as what is typed in the box is (24 Dec 2026): "My dad hits me.", written into a reel about a cup of tea, brought nobody
+  to ring. By the plain rules the numbers come as it is sent, though the line be turned away or never arrive (`lineSent` in `site/js/watch.js`); and the service has
+  the reel judged again as it now is (`#heardAfresh` in `service/reels.mjs`), by the plain rules, else by Claude: the line
+  by itself, as something typed, and all of it with the line in. What each line of theirs told of is kept (`momentLines` in its status), beside what the reel told of as it was made. Who to
+  ring goes only as the very line that brought it is changed again or put back, and never for what the reel told of before: judged afresh as a whole, one ordinary change
+  in another scene could take the number away.
 - **Only that line is read aloud**, by whoever read the rest. Where they cannot read it just then, nothing is changed: it is never
   read in another voice.
 - **Somebody halfway through** hears the reel out as it began, as its old recordings stay in the store; as it ends, the page asks for the
@@ -4071,11 +4077,14 @@ middle that is of whoever typed it. Past 3,000 letters the rules once read nothi
 the paste, marked as somebody else's writing. The middle of a story, told by the speech in it, is his alone to judge.
 What a paper only speaks of (a play, the Romans, a vet: `SPOKEN_OF`) silences nobody beside it, as it does in a few words of somebody's own.
 A document is heard so too (`Reels.hearPaper`): a Word file's words as it comes in, a PDF's as they are read for its writer (`onPaper`). A Word file's words go to Claude with what was typed. A PDF's go to him by themselves, once, where the rules
-hear nothing in them and they are somebody's own page (`ownPage`: no office's letter, with I, me or my in it three times). One that Claude writes about himself is not read into words here, so it is heard only by its film. Its maker is told, as of what was asked, and nobody it is sent to.
+hear nothing in them and they are somebody's own page (`ownPage`: all but an office's letter, and what is written for anybody: no I, me or my in it, and a number, a website, or its reader told what to do three times). One that Claude writes about himself is not read into words here, so it is heard only by its film.
+A paper of either kind that says I, me or my nowhere, but in a question or in what its reader is to sign (`ofNobodysOwn`), is read by Claude before what the rules hear in it is believed, as "No food after midnight" in a clinic's leaflet was somebody with nothing to eat (24 Dec 2026):
+only where Claude is sure that nothing is wrong is it let go, so who to ring is there where the answer is late, unsure or none. Its maker is told, as of what was asked, and nobody it is sent to.
 It is shown up to 16,000 letters whole (`MOMENT_WORDS`), and of what is longer how it begins, how it ends, and of the middle the sentences with I, me or my in them first. It was 1,500, and a cry in the
 middle of a page of ordinary things was cut out before it was read (24 Dec 2026). Of a page that may be somebody's own (`aPage`: over 400 letters, and no office's letter) it is told that the real one is often in the middle,
 copies out the worst line of it, and says what that most likely means where it stands, before it says what kind of moment it is (`worst` and `means`, first in `ANSWER_WITH_WORST`; kept nowhere, logged nowhere). Of twenty cries in the middle
-of a page it heard one, twelve once it was shown the whole page, and all twenty so; of eighteen calm pages with a line that only sounds like trouble it was wrong of five. The lines beside a long paste are looked for a hundredth of a second at a time (`inTurns`), so nobody else waits on them.
+of a page it heard one, twelve once it was shown the whole page, and all twenty so; of eighteen calm pages with a line that only sounds like trouble it was wrong of five. It is asked the same way of two or three sentences (`manyThings`: more than one, or over 100 letters): of 28 cries that no rule hears, each
+between two ordinary sentences, it called three ordinary as it was asked before, and none so, twice over; of eighteen calm ones it was wrong of seven, from eight. The lines beside a long paste are looked for a hundredth of a second at a time (`inTurns`), so nobody else waits on them.
 One look costs about a hundredth of a US cent, and at the very longest about a twentieth.
 
 ## Who to ring
