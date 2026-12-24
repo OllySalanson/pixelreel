@@ -61,6 +61,16 @@ describe('the words that changed', () => {
       ['It began in 1863, in the rain.', 'It began in 1871, in the rain.', { to: 1863 }, { to: 1871 }],
       ['You have 14 days to tell them.', 'You have 3 weeks to tell them.', { to: 14, after: ' days' }, { to: 3, after: ' weeks' }],
       ['Das kostet 12.570 Euro im Jahr.', 'Das kostet 13.200 Euro im Jahr.', { to: 12570, after: ' Euro', cue: '12.570 Euro' }, { to: 13200, after: ' Euro' }],
+      ['Es kostet 70 Euro im Jahr.', 'Es kostet 1.250 Euro im Jahr.', { to: 70, after: ' Euro' }, { to: 1250, after: ' Euro' }],
+      // three figures after a point were taken for thousands: 6.875% was drawn as 6,875% (24 Dec 2026)
+      ['The rate is 6.125% for now.', 'The rate is 6.875% for now.', { to: 6.125, after: '%' }, { to: 6.875, after: '%' }],
+      ['The rate is 5% for now.', 'The rate is 6.875% for now.', { to: 5, after: '%' }, { to: 6.875, after: '%' }],
+      ['It grew by 900% that year.', 'It grew by 1,250% that year.', { to: 900, after: '%' }, { to: 1250, after: '%' }],
+      ['A hair is 2 mm at most.', 'A hair is 0.125 mm at most.', { to: 2, after: ' mm' }, { to: 0.125, after: ' mm' }],
+      ['One bag weighs 1.5 kg or so.', 'One bag weighs 1.375 kg or so.', { to: 1.5, after: ' kg' }, { to: 1.375, after: ' kg' }],
+      ['Der Zins ist 6,125 % im Jahr.', 'Der Zins ist 6,875 % im Jahr.', { to: 6.125, after: ' %', cue: '6,125 %' }, { to: 6.875, after: ' %' }],
+      ['A cup is £14.50 there now.', 'A cup is £1,250 there now.', { to: 14.5, before: '£' }, { to: 1250, before: '£' }],
+      ['It sold for £1,250.50 at last.', 'It sold for £1,300.75 at last.', { to: 1250.5, before: '£' }, { to: 1300.75, before: '£' }],
       ['Wait, and the fine is £70.', 'Wait, and the fine is still £70.', { to: 70, before: '£' }, { to: 70, before: '£' }],
       ['Wait, and the fine is 70 pounds.', 'Wait, and the fine is nothing pounds.', { to: 70, after: ' pounds' }, null]   // no number to count to: none is shown
     ]) assert.deepEqual(counts(say, now, was), is, now);

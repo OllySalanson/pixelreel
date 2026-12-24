@@ -4,6 +4,7 @@
 // for a screen reader, for still pictures and for a browser with no scripts; this only draws.
 import { calm } from './calm.js';
 import { count } from './count.js';
+import { hears } from './onepress.js';
 
 /** How long the whole of it takes, and where in it the letter is gone, the chewing done, and the film out: parts of 1. */
 export const LASTS_MS = 4600, GONE = 0.38, CHEWED = 0.68, OUT = 0.86;
@@ -178,7 +179,7 @@ export function startLetter(holder = document.getElementById('munch')) {
   // on a phone, where it is the first of the things to try (letterKeyHtml): the letter comes there in place of its key, with the keyboard
   // on it, and he eats it as soon as it is in hand
   const ask = document.getElementById('munch-ask'), hero = holder.parentElement;
-  ask?.addEventListener('click', () => {
+  if (ask) hears(ask, () => {
     ask.replaceWith(holder);
     ready.then(() => {
       press.focus({ preventScroll: true });

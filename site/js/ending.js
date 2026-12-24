@@ -48,17 +48,18 @@ export function nameOf(given) {
 /**
  * What an app or a page's own Share puts after an address, to count who came by it, and the page opens without: everything where the
  * address before it is somebody's page whole, and these names anywhere else. What is left is part of the address, as the number in
- * facebook.com/profile.php?id=1 is.
+ * facebook.com/profile.php?id=1 is. Eventbrite's `aff` is taken off its own addresses alone (EVENT): on another shop's it can be who gets paid.
  */
-const WHOLE = /^(?:[a-z0-9-]+\.)*(?:instagram|tiktok|threads|twitter|x|etsy|linkedin)\.[a-z.]+\//i, COUNTS = /^(?:utm_\w+|fbclid|gclid|igshid?|mibextid|srsltid|si|ref|hl)(?:=|$)/i;
+const WHOLE = /^(?:[a-z0-9-]+\.)*(?:(?:instagram|tiktok|threads|twitter|x|etsy|linkedin|depop)\.[a-z.]+\/|linktr\.ee\/|gofundme\.com\/f\/|ebay\.[a-z.]+\/(?:str|usr|itm)\/)/i, COUNTS = /^(?:utm_\w+|fbclid|gclid|igshid?|mibextid|eav|paipv|srsltid|g_st|si|ref|hl)(?:=|$)/i;
+const EVENT = /^(?:[a-z0-9-]+\.)*eventbrite\.[a-z.]+\//i, EVENT_COUNTS = /^(?:aff|keep_tld)(?:=|$)/i;
 
 /**
- * A web address as it is shown, without its https://, the slash at its end, what a Share added (WHOLE, COUNTS) and the place on the
+ * A web address as it is shown, without its https://, the slash or the full stop at its end, what a Share added (WHOLE, COUNTS) and the place on the
  * page it was copied at; null for none. Throws an EndingError.
  */
 export function webOf(given) {
-  const [before, ...after] = String(given ?? '').trim().replace(/^https?:\/\//i, '').replace(/#[\w-]*$/, '').split('?');
-  const asked = WHOLE.test(before) ? [] : after.join('?').split('&').filter((one) => one && !COUNTS.test(one));
+  const [before, ...after] = String(given ?? '').trim().replace(/^https?:\/\//i, '').replace(/#[\w-]*$/, '').replace(/[.,]+$/, '').split('?');
+  const asked = WHOLE.test(before) ? [] : after.join('?').split('&').filter((one) => one && !COUNTS.test(one) && !(EVENT.test(before) && EVENT_COUNTS.test(one)));
   const web = asked.length ? `${before}?${asked.join('&')}` : before.replace(/\/$/, '');
   if (!web) return null;
   if (web.length > ENDING_MOST.web) throw new EndingError(ENDING_SAYS.longWeb);

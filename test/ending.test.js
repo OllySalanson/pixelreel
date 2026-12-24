@@ -56,6 +56,17 @@ describe('what an ending may be', () => {
     // as Instagram's, TikTok's, Etsy's and Facebook's own Share give them: refused, all of them, until 24 Dec 2026
     for (const [shared, shown] of [
       ['https://www.instagram.com/yourshop?igsh=MWx3ZmR5&utm_source=qr', 'www.instagram.com/yourshop'],
+      ['https://www.ebay.co.uk/str/yourshop?mkcid=16&mkevt=1&mkrid=711-127632-2357-0&ssspo=abc&sssrc=3418065&ssuid=abc&widget_ver=artemis&media=COPY', 'www.ebay.co.uk/str/yourshop'],
+      ['https://www.ebay.co.uk/sch/i.html?_nkw=teapot', 'www.ebay.co.uk/sch/i.html?_nkw=teapot'],
+      ['https://maps.app.goo.gl/AbCdEf123?g_st=ic', 'maps.app.goo.gl/AbCdEf123'],
+      ['https://linktr.ee/yourshop?ltsid=0a1b', 'linktr.ee/yourshop'],
+      ['https://www.depop.com/yourshop/?moduleOrigin=meet_the_seller', 'www.depop.com/yourshop'],
+      ['https://www.facebook.com/profile.php?id=100064&eav=AfZ1&paipv=0', 'www.facebook.com/profile.php?id=100064'],
+      ['https://www.gofundme.com/f/help-our-hall?attribution_id=sl:0a1b2c3d-4e5f&lang=en_GB&ts=1766580000&utm_campaign=man_sharesheet_dash&utm_medium=customer&utm_source=copy_link', 'www.gofundme.com/f/help-our-hall'],
+      ['https://www.eventbrite.co.uk/e/craft-fair-tickets-1234567890?aff=oddtdtcreator', 'www.eventbrite.co.uk/e/craft-fair-tickets-1234567890'],
+      ['https://www.eventbrite.com/e/fair-tickets-1234567890?discount=EARLY&aff=oddtdtcreator', 'www.eventbrite.com/e/fair-tickets-1234567890?discount=EARLY'],
+      ['yourshop.example/?aff=jo', 'yourshop.example/?aff=jo'],
+      ['yourshop.co.uk.', 'yourshop.co.uk'],
       ['https://www.instagram.com/yourshop/?hl=en', 'www.instagram.com/yourshop'],
       ['https://www.tiktok.com/@yourshop?_t=ZN-8&_r=1', 'www.tiktok.com/@yourshop'],
       ['https://youtube.com/@yourshop?si=Ab_C-d', 'youtube.com/@yourshop'],
