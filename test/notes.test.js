@@ -6,12 +6,15 @@ import { DOCX_TYPE, GivenError, HOUR_SAYS, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PA
 import { freshTitles, rememberMine } from '../site/js/mine.js';
 import { SIGN_IN_KEEP_MS } from '../site/js/door.js';
 import { INSTEAD_LINK } from '../site/js/watch.js';
-import { sentFile, ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, failedSays, KEPT_SAYS, READY_TITLE, FILE_SAYS, fitIn, FILES_SAY, grownTo, keepNewest, keptAs, linkCameIn, linkLook, linkName, loneLink, MORE_MS, moreAbout, MOST_LINES, NEWEST_MS, newestMade, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, PAUSED_HREF, pausedLink, READY_LINK, readyHref, readNotes, rememberPassed, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn, dropWanted, keepWanted, takeWanted, WANTED, broughtOn, keepShort } from '../site/js/notes.js';
+import { FINISH_MOST, QUIET_MOST, sentFile, ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, failedSays, KEPT_SAYS, READY_TITLE, FILE_SAYS, fitIn, FILES_SAY, grownTo, keepNewest, keptAs, linkCameIn, linkLook, linkName, loneLink, MORE_MS, moreAbout, MOST_LINES, NEWEST_MS, newestMade, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, PAUSED_HREF, pausedLink, READY_LINK, readyHref, readNotes, rememberPassed, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn, dropWanted, keepWanted, takeWanted, WANTED, broughtOn, keepShort } from '../site/js/notes.js';
 import { FORGOTTEN } from '../site/js/unsent.js';
 import { printed } from './printed.js';
 
 globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {} });   // Node has none, and the box asks it whether to glide or jump
 
+
+/** Waits for `there`, `most` ms at the longest: a fixed 20 ms was not enough on a busy computer. */
+const until = async (there, most = 2000) => { for (const end = Date.now() + most; !there() && Date.now() < end;) await new Promise((done) => { setTimeout(done, 5); }); };
 
 /** A stand-in for the browser's own storage. */
 const storage = () => {
@@ -445,6 +448,8 @@ describe('the box', () => {
     assert.equal(speechHere({ webkitSpeechRecognition: Speech, navigator: {} }), Speech);
     assert.equal(speechHere({ SpeechRecognition: Speech, navigator: {} }), Speech);
     assert.equal(speechHere({ webkitSpeechRecognition: Speech, navigator: { brave: {} } }), null);
+    assert.equal(speechHere({ SpeechRecognition: Speech, navigator: { userAgent: 'Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0' } }), null, 'Firefox\'s own must be downloaded first, and says nothing till it is');
+    assert.equal(speechHere({ webkitSpeechRecognition: Speech, navigator: { userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36' } }), Speech);
     assert.equal(speechHere({ navigator: {} }), null);
   });
 
@@ -960,9 +965,6 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     const press = async () => { for (const fn of heard['mynotes-add:submit']) await fn({ preventDefault() {} }); };
     return { parts, heard, put, press, executed: () => executed };
   }
-
-  /** Waits for `there`, two seconds at the most: a fixed 20 ms was not enough on a busy computer. */
-  const until = async (there) => { for (const end = Date.now() + 2000; !there() && Date.now() < end;) await new Promise((done) => { setTimeout(done, 5); }); };
 
   // real life test, 24 Dec 2026: Cloudflare wanted a tick, under the foot of a small phone's screen, and the box said only "One moment."
   it('says to tick the box while the robot check wants a tick, and brings it into sight, then goes on as before', async () => {
@@ -1886,6 +1888,7 @@ describe('putting right a word the microphone heard wrong', () => {
       startNotes('r1').ready();
       await run(made);
     } finally {
+      made.fire('mynotes-box', 'pointerdown');   // whatever still listens stops, and nothing of it waits for a page that has gone
       for (const [name, had] of was) {
         if (had) Object.defineProperty(globalThis, name, had);
         else delete globalThis[name];
@@ -1923,6 +1926,22 @@ describe('putting right a word the microphone heard wrong', () => {
       assert.equal(box.selectionStart, 29, 'and so does the cursor');
     }));
   }
+
+  // Firefox's own, not yet downloaded, says nothing at all once started (162, 24 Dec 2026): the box said "Listening" for ever
+  it('gives up on a browser that never says it has begun, nor why not, and says so', () => withPage(({ parts, fire, speech }) => {
+    mock.timers.enable({ apis: ['setTimeout'] });
+    try {
+      fire('mynotes-mic', 'click');
+      const [heard] = speech;
+      heard.stop = () => {};
+      mock.timers.tick(QUIET_MOST);
+      assert.equal(parts['mynotes-mic'].title, 'One moment');
+      mock.timers.tick(FINISH_MOST);
+      assert.deepEqual([parts['mynotes-mic'].title, parts['mynotes-says'].textContent, heard.on], ['Speak', 'That could not be heard. Type it instead.', false]);
+    } finally {
+      mock.timers.reset();
+    }
+  }));
 
   it('still makes the reel from the last words heard when Enter is pressed while it listens', () => withPage(async ({ parts, fire, speech }) => {
     fire('mynotes-mic', 'click');
@@ -2001,7 +2020,7 @@ describe('the microphone in Brave, where the service hears what is said', () => 
   // 16 Dec 2026, in Brave: "the record audio button's a bit laggy... it might confuse people". Pressed, the key
   // was drawn off (faded) until the microphone opened; the first words came seconds later, as the service loaded its
   // model only then; and pressed to stop, it was faded again, with Make it, while everything said was sent again.
-  async function inBrave(run, { refuse = false } = {}) {
+  async function inBrave(run, { refuse = false, still = false } = {}) {
     const { startNotes, LISTENING_HINT } = await import('../site/js/notes.js');
     const ears = [], posted = [], tracks = [], answers = [];
     let open, worklet;
@@ -2020,7 +2039,7 @@ describe('the microphone in Brave, where the service hears what is said', () => 
     const parts = Object.fromEntries(['mynotes', 'mynotes-list', 'mynotes-add', 'mynotes-box', 'mynotes-mic', 'mynotes-make', 'mynotes-says', 'mynotes-file', 'mynotes-files'].map((id) => [id, part(id)]));
     const fire = (id, type, event = {}) => { for (const ear of ears) if (ear.id === id && ear.type === type) ear.run({ preventDefault() {}, ...event }); };
     const scope = {
-      document: { getElementById: (id) => parts[id] ?? null, querySelectorAll: () => [], createElement: (tag) => part(tag), documentElement: { dataset: {} }, addEventListener() {} },
+      document: { ...part('document'), getElementById: (id) => parts[id] ?? null, querySelectorAll: () => [], createElement: (tag) => part(tag), documentElement: { dataset: {} } },
       getComputedStyle: () => ({ visibility: 'visible' }),
       addEventListener() {},
       MutationObserver: class { observe() {} },
@@ -2029,13 +2048,14 @@ describe('the microphone in Brave, where the service hears what is said', () => 
         // the microphone opens only when the test says, as a browser asking first would have it
         mediaDevices: { getUserMedia: () => new Promise((ok, fail) => { open = () => (refuse ? fail(Object.assign(new Error('no'), { name: 'NotAllowedError' })) : ok({ getTracks: () => [{ stop() { tracks.push('stopped'); } }] })); }) }
       },
-      AudioContext: class { constructor() { this.sampleRate = 48000; this.audioWorklet = { addModule: async () => {} }; } resume() { return Promise.resolve(); } close() { return Promise.resolve(); } createMediaStreamSource() { return { connect() {} }; } },
+      AudioContext: class { constructor() { this.sampleRate = 48000; this.state = still ? 'suspended' : 'running';   // still: with nothing to play sound through, Firefox never begins
+        this.audioWorklet = { addModule: async () => {} }; } resume() { return Promise.resolve(); } close() { return Promise.resolve(); } createMediaStreamSource() { return { connect() {} }; } },
       AudioWorkletNode: class { constructor() { this.port = {}; worklet = this; } },
       // a piece said is answered when the test says, as the service does a second or so later
       fetch: (url, init) => {
         posted.push({ url, bytes: init.body.byteLength });
         if (!init.body.byteLength) return Promise.resolve({ ok: true, status: 204 });
-        return new Promise((ok) => answers.push((text) => ok({ ok: true, status: 200, json: async () => ({ text }) })));
+        return new Promise((ok) => answers.push((text) => ok(text === null ? { ok: false, status: 503 } : { ok: true, status: 200, json: async () => ({ text }) })));   // null: too busy
       }
     };
     const was = Object.keys(scope).map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
@@ -2072,6 +2092,108 @@ describe('the microphone in Brave, where the service hears what is said', () => 
     assert.equal(mic.disabled, false, 'stopped at once: nothing more was said to write down');
     assert.equal(mic.title, 'Speak');
     assert.equal(box.placeholder, 'A question, a letter, a link', 'and the line says again what it is for');
+  }));
+
+  // real life test, 24 Dec 2026: somebody asked about a tomato plant, went to the door and then to another tab, and everything
+  // said in the kitchen went on being sent to be written down
+  it('stops when the page is left for another tab, keeping what was said until then', () => inBrave(async ({ parts, fire, open, tracks, says, answers }) => {
+    fire('mynotes-mic', 'click');
+    await open();
+    says(1.2);
+    await until(() => answers.length);
+    fire('document', 'visibilitychange');
+    assert.deepEqual([tracks.length, parts['mynotes-mic'].title], [0, 'Done'], 'not as it comes back into sight');
+    globalThis.document.hidden = true;
+    fire('document', 'visibilitychange');
+    assert.equal(tracks.length, 1, 'the microphone itself is off');
+    answers[0]('why is my tomato plant yellow');
+    await until(() => parts['mynotes-mic'].title === 'Speak');
+    assert.deepEqual([parts['mynotes-box'].value, parts['mynotes-mic'].title], ['why is my tomato plant yellow', 'Speak']);
+  }));
+
+  it('stops after half a minute with nothing new said, and not before', () => inBrave(async ({ parts, fire, open, tracks, says, answers }) => {
+    const { QUIET_MOST } = await import('../site/js/notes.js'), turn = () => new Promise((done) => { setImmediate(done); });
+    mock.timers.enable({ apis: ['setTimeout'] });
+    try {
+      fire('mynotes-mic', 'click');
+      open();
+      for (let i = 0; i < 20; i++) await turn();
+      mock.timers.tick(QUIET_MOST - 1000);
+      says(1.2);
+      while (!answers.length) await turn();
+      answers[0]('why is my tomato plant yellow');
+      for (let i = 0; i < 20; i++) await turn();
+      mock.timers.tick(QUIET_MOST - 1000);
+      assert.equal(tracks.length, 0, 'it had half a minute more from the last words');
+      mock.timers.tick(1000);
+      for (let i = 0; i < 20; i++) await turn();
+      assert.deepEqual([tracks.length, parts['mynotes-mic'].title, parts['mynotes-box'].value], [1, 'Speak', 'why is my tomato plant yellow']);
+    } finally {
+      mock.timers.reset();
+    }
+  }));
+
+  it('says it could not be heard where nothing at all was said in half a minute', () => inBrave(async ({ parts, fire, open, tracks }) => {
+    const turn = () => new Promise((done) => { setImmediate(done); });
+    mock.timers.enable({ apis: ['setTimeout'] });
+    try {
+      fire('mynotes-mic', 'click');
+      open();
+      for (let i = 0; i < 20; i++) await turn();
+      mock.timers.tick(QUIET_MOST);
+      for (let i = 0; i < 20; i++) await turn();
+      assert.deepEqual([tracks.length, parts['mynotes-mic'].title, parts['mynotes-says'].textContent], [1, 'Speak', 'That could not be heard. Type it instead.']);
+    } finally {
+      mock.timers.reset();
+    }
+  }));
+
+  // Firefox, on a computer with nothing to play sound through (24 Dec 2026): it lets the page have the microphone, and never begins
+  it('says it could not be heard where the browser never begins, and lets the microphone go', () => inBrave(async ({ parts, fire, open, tracks }) => {
+    const turn = () => new Promise((done) => { setImmediate(done); }), { RUNS_WITHIN } = await import('../site/js/hearing.js');
+    mock.timers.enable({ apis: ['setTimeout'] });
+    try {
+      fire('mynotes-mic', 'click');
+      open();
+      for (let spent = 0; spent <= RUNS_WITHIN; spent += 50) { await turn(); mock.timers.tick(50); }
+      for (let i = 0; i < 20; i++) await turn();
+      assert.deepEqual([tracks.length, parts['mynotes-mic'].title, parts['mynotes-says'].textContent], [1, 'Speak', 'That could not be heard. Type it instead.']);
+    } finally {
+      mock.timers.reset();
+    }
+  }, { still: true }));
+
+  it('tells whoever is still talking, as soon as no more can be heard, and keeps what was', () => inBrave(async ({ parts, fire, open, tracks, says, answers }) => {
+    const { LOST_SAYS } = await import('../site/js/notes.js');
+    fire('mynotes-mic', 'click');
+    await open();
+    says(1.2);
+    await until(() => answers.length === 1);
+    answers[0]('why is my tomato plant');
+    says(1);
+    for (let i = 1; i < 4; i++) { await until(() => answers.length > i, 5000); answers[i](null); }
+    await until(() => tracks.length);
+    assert.deepEqual([parts['mynotes-box'].value, parts['mynotes-says'].textContent, parts['mynotes-mic'].title, tracks.length], ['why is my tomato plant', LOST_SAYS, 'Speak', 1]);
+  }));
+
+  it('makes no reel of half a question where Make it was pressed and the end of it could not be heard', () => inBrave(async ({ parts, fire, open, says, answers }) => {
+    const { LOST_SAYS } = await import('../site/js/notes.js');
+    for (const heard of [false, true]) {
+      let pressed = 0;
+      const from = answers.length;
+      parts['mynotes-make'].click = () => { pressed += 1; };
+      parts['mynotes-box'].value = '';
+      fire('mynotes-mic', 'click');
+      await open();
+      says(1.2);
+      await until(() => answers.length > from);
+      answers[from]('how do I tell my mum');
+      says(1);
+      fire('mynotes-add', 'submit');
+      if (heard) { await until(() => answers.length > from + 1); answers[from + 1]('how do I tell my mum I am moving out'); } else for (let i = from + 1; i < from + 4; i++) { await until(() => answers.length > i, 5000); answers[i](null); }
+      await until(() => parts['mynotes-mic'].title === 'Speak');
+      assert.deepEqual([parts['mynotes-box'].value, parts['mynotes-says'].textContent, pressed], heard ? ['how do I tell my mum I am moving out', '', 1] : ['how do I tell my mum', LOST_SAYS, 0]);
+    }
   }));
 
   it('stops at once when pressed again before the microphone opened, and closes it as it opens', () => inBrave(async ({ parts, fire, open, tracks }) => {

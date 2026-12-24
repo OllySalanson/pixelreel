@@ -9133,3 +9133,19 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | Make it pressed with no internet, on a phone and a laptop: before, then now |
 | --- |
 | ![Two pictures each of a phone and a laptop, with a long question in the box. Before: the box ends at Make it, at the foot of the screen, and nothing is said. Now: under Make it, You are not online. Check your internet, then try again](log/v444-why-it-could-not.jpg) |
+
+### Version 445
+
+- **The microphone hears in Firefox again.** Since its version 160 (10 November 2026) Firefox on a computer says it has speech recognition of its own. It must be
+  downloaded first, and until it is, a page that starts it is told nothing, not even that it failed. So the box said "Listening" for as long as anybody
+  talked, and wrote nothing down. It is passed over now, as Brave's is, and the page sends what is said to Pixel Reel to be written down, as it did before.
+- **It turns itself off**, in every browser: when somebody turns to another tab or puts the phone away, and after half a minute with nothing new said. What was said until
+  then is in the box. In Brave it had gone on sending the room to be written down, 24 times in the 12 seconds somebody was in another tab.
+- **A busy second does not end it.** A piece of what was said that the service was too busy for is sent again, twice. Before, nothing after it was ever
+  heard, and the box still said it was listening. If it cannot be heard at all, that is said at once: "Pixel Reel stopped hearing you. Type the rest."
+  And no reel is made of half a question.
+- **Where the browser cannot begin**, as Firefox cannot on a computer with nothing to play sound through, that is said within four seconds.
+
+| A question asked out loud in Firefox: before, then now |
+| --- |
+| ![Two pictures of the front page on a laptop. Before: the box has a red edge and says Listening, with nothing written in it. Now: Why is my tomato plant yellow stands in the box in large letters](log/v445-heard-in-firefox.jpg) |

@@ -1874,7 +1874,10 @@ time and a button under them, Make my reel (Make my next reel beside a reel).
 right here on, and faster-whisper in the service's Python).**
 
 Why the service, and not another company: Brave and Firefox give a page no speech
-recognition that works, so the words have to be written down somewhere else. A small Whisper
+recognition that works, so the words have to be written down somewhere else. (Firefox has had one
+on a computer since version 160, 10 November 2026, but it must be downloaded first, and until it is,
+a page that starts it is told nothing at all: the box said "Listening" and heard nobody. So
+`speechHere` in `site/js/notes.js`, and `site/js/boot.js`, pass it over.) A small Whisper
 model (faster-whisper's `base.en`, about 150 MB, built into the image) does it on the
 service's own machine. No new company sees what anyone says, nothing is paid for a word of
 it, and nothing said is kept.
