@@ -33,6 +33,8 @@ async function look(size, name, path, signedIn = false, staged = false) {
   const answer = await page.goto(`${base}${path}`, { waitUntil: 'load', timeout: 45_000 });
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(700);
+  // what was paid comes a moment after the page: a picture taken before it looks like a fault (24 Dec 2026), and never coming is one
+  if (name === 'paid') await page.waitForFunction(() => document.getElementById('just-paid-has')?.textContent, null, { timeout: 15_000 }).catch(() => said.push('what was paid was never said'));
   const seen = await page.evaluate(() => {
     for (const who of document.querySelectorAll('[data-nosnippet]')) who.textContent = 'Name and address.';
     const wide = document.documentElement.scrollWidth - innerWidth;
