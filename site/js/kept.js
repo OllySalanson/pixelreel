@@ -10,7 +10,7 @@ import { deviceName } from './app.js';
 import { askToPlay, haveReel, lengthWords, posterName, showOf } from './reels.js';
 import { startShots } from './shots.js';
 import { sayInRow } from './send.js';
-import { deviceStorage } from './stored.js';
+import { deviceStorage, KEPT_BEFORE } from './stored.js';
 
 /** The store kept reels are in: the same name as REELS in sw.js. */
 export const KEPT = 'pixelreel-reels-1';
@@ -74,10 +74,63 @@ export async function keepReel(id, { store = caches, get = fetch, opens = true }
 /** All that is kept of reel `id`, by what it is kept under. */
 const partsOf = async (cache, id) => (await cache.keys()).filter(({ url }) => pathOf(url) === `/r/${id}` || pathOf(url).startsWith(`/r/${id}/`));
 
-/** Forgets reel `id`: everything of it that was kept on this device. */
+/** Forgets reel `id`: everything of it that was kept on this device. Resolves to whether it was. */
 export async function forgetReel(id, { store = caches } = {}) {
-  const cache = await store.open(KEPT);
-  for (const request of await partsOf(cache, id)) await cache.delete(request);
+  const cache = await store.open(KEPT), had = await partsOf(cache, id);
+  for (const request of had) await cache.delete(request);
+  return had.some(({ url }) => pathOf(url) === `/r/${id}/play.json`);
+}
+
+/** A mark for reel `id` of the account `of` that says which it is only to somebody who has its id already: an id is a reel's link. */
+async function markOf(of, id) {
+  const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${of} ${id}`)));
+  return Array.from(bytes.slice(0, 16), (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+/** The marks kept here (letGoOf): { of, marks }, or null where there are none. */
+function marksHere(storage) {
+  try {
+    const kept = JSON.parse(storage.getItem(KEPT_BEFORE) ?? 'null');
+    return typeof kept?.of === 'string' && Array.isArray(kept.marks) ? kept : null;
+  } catch { return null; }
+}
+
+const keepMarks = (storage, of, marks) => {
+  try { if (marks.length) storage.setItem(KEPT_BEFORE, JSON.stringify({ of, marks })); else storage.removeItem(KEPT_BEFORE); } catch { /* they are saved again by hand */ }
+};
+
+/**
+ * Forgets the reels `ids` of the account `of`, as it is signed out here, and leaves a mark for each that was kept, by which they are kept
+ * again if the same account signs in here (keepAgain).
+ */
+export async function letGoOf(ids, of, { store = caches, storage = null } = {}) {
+  const was = await Promise.all(ids.map((id) => forgetReel(id, { store })));   // first, all of them: the page may be left at any moment
+  const marks = await Promise.all(ids.filter((id, i) => was[i]).map((id) => markOf(of, id)));
+  const before = marksHere(storage);   // another tab may be letting go of them too
+  if (marks.length) keepMarks(storage, of, [...new Set([...(before?.of === of ? before.marks : []), ...marks])]);
+}
+
+/**
+ * Keeps again, of the reels `ids`, each that was kept here before the account `of` was signed out, now that it is signed in again; for any
+ * other account, the marks go. One that cannot be fetched now is tried again on the next page. `still` says whether they are signed in
+ * yet: a reel that comes after they have signed out again is not left behind. Resolves to the ids of those kept.
+ */
+export async function keepAgain({ of, ids }, { storage, still = () => true, store = caches, get = fetch, opens = opensOffline() } = {}) {
+  const before = marksHere(storage), again = [], later = [];
+  if (!before || !of) return again;
+  for (const id of before.of === of ? ids : []) {
+    const mark = await markOf(of, id);
+    if (!before.marks.includes(mark)) continue;
+    try {
+      await keepReel(id, { store, get, opens });
+      if (!still()) { await letGoOf([id], of, { store, storage }); return again; }
+      again.push(id);
+    } catch (err) {
+      if (!err.gone) later.push(mark);
+    }
+  }
+  if (still()) keepMarks(storage, of, later);
+  return again;
 }
 
 /**

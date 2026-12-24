@@ -210,6 +210,12 @@ export class Door {
     return this.till ? this.till.fresh(account, { buying }) : account;
   }
 
+  /** Whether a request comes from a device that was signed in until its account signed out on another: its cookie is good, and from before that. */
+  async #outElsewhere(req) {
+    const session = this.sessions.of(req), account = session ? await this.accounts.find(session.id) : null;
+    return Boolean(account) && (account.outs ?? 0) > session.outs;
+  }
+
   /** The headers that renew a signed-in visitor's cookie on a visit to one of the site's pages (Sessions.renewed): none if it needs none. */
   renewal(req) {
     const cookie = this.sessions.renewed(req);
@@ -487,7 +493,7 @@ export class Door {
       const more = allowance && this.till?.offer(account, allowance.most, whereOf(req.headers).place);   // what they could buy, and for how much where they are
       json(res, 200, account
         ? { signedIn: true, email: account.email, of: whoseMark(account.id), ...(this.owner?.is(account) ? { owner: true } : {}), via: account.via, ...(account.joined === periodOf(this.now()) ? { joined: true } : {}), plan: account.plan, called: this.till && this.accounts.paid(account) ? account.pay.name : 'Free', ...(account.unchecked ? { unchecked: true } : { emails: { used: !account.quiet, news: Boolean(account.news) } }), ...(allowance ? { left: Math.max(0, allowance.most - this.accounts.made(account, allowance)), period: allowance.period, most: allowance.most, back: this.#refilled(allowance), ...(allowance.zone ? { zone: allowance.zone } : {}), ...(allowance.then ? { then: allowance.then } : {}) } : {}), ...(more ? { more } : {}) }
-        : { signedIn: false, ways: [...this.ways.keys()] });
+        : { signedIn: false, ...((await this.#outElsewhere(req)) ? { elsewhere: true } : {}), ways: [...this.ways.keys()] });
       return;
     }
     const [, company, isBack] = /^\/account\/([a-z]+)(\/back)?$/.exec(path) ?? [], way = req.method === 'GET' && this.ways.get(company);
