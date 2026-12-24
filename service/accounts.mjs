@@ -336,14 +336,14 @@ export class Accounts {
   /**
    * Closes account `id`: its email address, plan and days go at once. Only how many reels it made, and in which day or
    * month, stays under its id (a hash of the address), so closing it and signing in again makes no new room, and how
-   * many times it signed out, one more, so no cookie from before works again once it is opened again.
+   * many times it signed out, one more, so no cookie from before works again once it is opened again. It gives what it paid until then (`pay`), or null.
    */
   async close(id) {
-    if (typeof id !== 'string' || !/^[A-Za-z0-9_-]{32}$/.test(id)) return;
+    if (typeof id !== 'string' || !/^[A-Za-z0-9_-]{32}$/.test(id)) return null;
     for (let tries = 0; tries < 5; tries++) {
       const found = await this.db.get(`accounts/${id}`);
-      if (!found || found.data.closed || found.data.to) return;
-      if (await this.db.put(`accounts/${id}`, { closed: true, made: found.data.made ?? { period: '', count: 0 }, outs: (found.data.outs ?? 0) + 1 }, { version: found.version })) return;
+      if (!found || found.data.closed || found.data.to) return null;
+      if (await this.db.put(`accounts/${id}`, { closed: true, made: found.data.made ?? { period: '', count: 0 }, outs: (found.data.outs ?? 0) + 1 }, { version: found.version })) return found.data.pay ?? null;
     }
     throw new Error('the account kept changing while it was closed');
   }

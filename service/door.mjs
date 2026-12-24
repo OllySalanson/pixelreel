@@ -514,7 +514,8 @@ export class Door {
         await this.till?.close(account);   // what it pays ends first: if it cannot be, the account stays open, and says so
         await this.endings.forget(account.id);
         await this.lists.forget(account.id);
-        await this.accounts.close(account.id);
+        const paid = await this.accounts.close(account.id);
+        this.owner?.closed(account.id, paid);
         this.log('door: an account closed');
       } else if (account) await this.accounts.signOut(account.id);
       json(res, 200, { signedIn: false }, { 'set-cookie': this.sessions.out() });

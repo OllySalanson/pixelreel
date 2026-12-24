@@ -2020,6 +2020,7 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .you-band p:empty { display: none; }
 .you-offer { display: grid; justify-items: start; gap: 1rem; }
 .you-band .account-buttons { gap: 0.25rem 0.5rem; margin: 0.6rem var(--u) 0; }
+.you-why { margin-top: 1rem; }
 :root:not([data-more]) .you-offer, :root:not([data-paid]) .you-pays { display: none; }
 .you-band svg { flex: none; align-self: end; width: 22.5rem; height: auto; }
 .you-cards { display: flex; flex-wrap: wrap; gap: 1.5rem; margin-top: 1.75rem; }

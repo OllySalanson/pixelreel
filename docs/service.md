@@ -2758,6 +2758,10 @@ watched their reel, made an account, paid), with the step most stop at marked; a
   week is not over, and "Not known" where it began before this was counted. And how many reels each made in 30 days, free and paying. An account keeps the last day it made a reel
   of each kind, and which of those two weeks it made one in (`Accounts.reeled`), for nothing else. A page whose visitor is not to be counted says so as it asks for a reel (`x-reel-count`,
   `placeHeaders`): their account then keeps that alone, and is in none of these.
+- **Is the money lasting?** Of all that was ever counted: how many pay now, and what each payer has paid so far, in how many payments; then the last six months there is anything of,
+  with the money in, who was new, who stopped (one who closed their account while they paid is one; one who started again is taken off) and whose card did not pay (`lasting`).
+  Under it, why: once somebody has stopped, and only then, the account page asks one question with five answers to press (`WHY`, `#till-why`). Nothing waits on it, it is there only
+  for somebody whose answer is counted, and the answer goes alone, with nothing of who pressed it.
 - **Of fewer than thirty people no share is said**, only how many (`ENOUGH`, `site/js/numbers.js`).
 - **It has a brake**: a connection may tell of 60 things in an hour, and everybody of 20,000 in a day (`TOLD_HOUR`, `TOLD_DAY`). Past that nothing is counted.
 - Google Analytics' own figures are not on it: reading them needs a key of its own, and its people are not only people.

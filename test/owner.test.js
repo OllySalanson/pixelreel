@@ -58,6 +58,11 @@ describe('what the owner is told', () => {
     await settle();
     await owner.paid({ id: 'c' }, 'failed', {});
     await owner.paid({ id: 'c' }, 'stopped', {});
+    owner.post.kept({ id: 'c' }); owner.post.kept({ id: owner.id });
+    owner.closed('c', { state: 'on' }); owner.closed('c', { state: 'ends' }); owner.closed('c', null); owner.closed(owner.id, { state: 'on' });
+    await settle();
+    const { data: { plan_failed: failed, plan_stopped: stopped, plan_kept: kept } } = await db.get(`numbers/${new Date(owner.numbers.now()).toISOString().slice(0, 10)}`);
+    assert.deepEqual([failed, stopped, kept], [1, 2, 1], 'one who stopped, and one who closed their account while they paid');
     await owner.trouble('Pixel Reel: three quarters of the day\'s money is spent', '£3 of the day\'s £4 safety stop is spent.');
     assert.deepEqual(alerts, [
       ['A new account', 'That makes 3.'], ['A reel about cooking', '1 today.'], ['A reel about health', '2 today.'], ['A reel', '3 today.'], ['A payment: £1', '1 person pays now.'],

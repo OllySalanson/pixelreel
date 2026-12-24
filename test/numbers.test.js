@@ -12,7 +12,7 @@ import { quietOf } from '../service/site.mjs';
 import { CAME, fromOf, gapOf, linkOf, startCame } from '../site/js/came.js';
 import { count, countJoined, countPaid, mention, onCounted, OURS } from '../site/js/count.js';
 import { MINE } from '../site/js/mine.js';
-import { moneySays, sentSays, sentWay, shareSays, shopSays, startNumbers, usedSays, wayOf, waysSays, weeksSays } from '../site/js/numbers.js';
+import { lastingSays, moneySays, sentSays, sentWay, shareSays, shopSays, startNumbers, usedSays, wayOf, waysSays, weeksSays } from '../site/js/numbers.js';
 import { onPage, settle } from './small-page.js';
 
 const DAY = 24 * 3600_000, NOON = Date.parse('2027-02-14T12:00:00Z'), dayOf = (at) => new Date(at).toISOString().slice(0, 10);
@@ -132,9 +132,25 @@ describe('who came', () => {
       ['Nobody has joined yet.', 'It is too soon to say.', '3 people joined. 2 made a reel the week after.', '96 people joined. 40, 4 in 10, made a reel the week after.', '9 people joined. None made a reel the week after.']);
   });
 
+  it('says how the money lasts: what each month brought, who was new, who stopped, whose card did not pay, and why they say they stopped', async () => {
+    const { numbers, on } = counted();
+    assert.deepEqual((await numbers.show()).months, []);
+    on(45); numbers.paid(300, 'gbp', true); numbers.paid(300, 'gbp', true); numbers.paid(900, 'gbp', true); numbers.plan('stopped'); numbers.plan('kept'); await settle();
+    on(14); numbers.paid(300, 'gbp'); numbers.paid(300, 'gbp'); numbers.plan('failed'); numbers.plan('ended'); numbers.plan('stopped'); await settle();
+    for (const why of ['dear', 'done', 'done']) assert.equal(numbers.came({ step: 'why', why }), true);
+    on(0); numbers.plan('kept'); await settle();
+    const { months, worth, why } = await numbers.show();
+    assert.deepEqual(months, [
+      { month: '2027-01', taken: 600, fresh: 0, stopped: 2, failed: 1 }, { month: '2026-12', taken: 1500, fresh: 3, stopped: 0, failed: 0 }
+    ], 'one who started again did not stop, and a month of nothing else is not shown');
+    assert.deepEqual([worth, why], [{ people: 3, payments: 5, taken: 2100 }, [{ name: 'I have what I needed', many: 2 }, { name: 'It costs too much', many: 1 }]]);
+    assert.deepEqual([lastingSays(worth, 1), lastingSays({ people: 2, payments: 2, taken: 600 }, 2), lastingSays({ people: 0, payments: 0, taken: 0 }, 0)],
+      ['1 person pays now. So far each payer has paid £7.00, in 1.7 payments.', '2 people pay now. So far each payer has paid £3.00, in 1 payment.', 'Nobody has paid yet.']);
+  });
+
   it('takes only what it knows, and has a brake for one connection and for everybody', async () => {
     const { numbers, db, world } = counted();
-    for (const bad of [null, {}, { step: 'came' }, { step: 'paid', gap: 1 }, { step: 'came', gap: 0 }, { step: 'came', gap: 31 }, { step: 'came', gap: 1.5 }, { step: '__proto__', gap: 1 }, { step: 'joined' }, { step: 'joined', from: 'https://somewhere.example' }, { step: 'link' }, { step: 'link', link: 'Not One!' }, { step: 'link', link: 'a'.repeat(41) }]) assert.equal(numbers.came(bad), false);
+    for (const bad of [null, {}, { step: 'came' }, { step: 'paid', gap: 1 }, { step: 'came', gap: 0 }, { step: 'came', gap: 31 }, { step: 'came', gap: 1.5 }, { step: '__proto__', gap: 1 }, { step: 'joined' }, { step: 'why', why: 'toString' }, { step: 'why' }, { step: 'joined', from: 'https://somewhere.example' }, { step: 'link' }, { step: 'link', link: 'Not One!' }, { step: 'link', link: 'a'.repeat(41) }]) assert.equal(numbers.came(bad), false);
     assert.equal(numbers.came({ step: 'came', gap: 30, from: 'https://somewhere.example/?q=their+words' }), true);
     await settle();
     assert.deepEqual((await db.get(`numbers/${dayOf(NOON)}`)).data, { day: 0, came30: 1 }, 'a place it does not know is not kept');
@@ -307,8 +323,8 @@ describe('a visitor\'s own device', () => {
       assert.match(quietOf(counting, { ...door, counts: true }).website, /choose Off under Count my\s+visits/);
       assert.doesNotMatch(quietOf(counting, door).website, /count of its own/);
     }
-    assert.match(quietOf('G-ABCD1234', { ...door, till: {} }).website, /an account was made, or a plan paid for, with its name and price\. Never whose/);
-      assert.match(quietOf('G-ABCD1234', { ...door, counts: true, till: {} }).website, /used their last free one, how many looked at the prices and went to pay, and/);
+    assert.match(quietOf('G-ABCD1234', { ...door, till: {} }).website, /an account was made, or a plan paid for, with its name and price, and why\s+people say they stopped paying\. Never whose/);
+      assert.match(quietOf('G-ABCD1234', { ...door, counts: true, till: {} }).website, /used their last free one, how many looked at the prices and went to pay,\s+why people say they stopped paying, and/);
   });
 });
 

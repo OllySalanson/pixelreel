@@ -772,12 +772,14 @@ export function quietOf(counting, door) {
   };
 }
 
-/** What the privacy page says is counted of accounts and paying (countJoined and countPaid, site/js/count.js). */
-const joinedSaid = ({ till }) => `- It counts that an account was made${till ? ', or a plan paid for, with its name and price' : ''}. Never whose.\n`;
+/** What the privacy page says is counted of accounts and paying (countJoined and countPaid, site/js/count.js, and the one question of startPlan, till.js). */
+const joinedSaid = ({ till }) => `- It counts that an account was made${till ? `, or a plan paid for, with its name and price, and why
+  people say they stopped paying` : ''}. Never whose.\n`;
 
 /** And of the site's own count (site/js/came.js, service/numbers.mjs). */
 const ownCount = ({ till }) => `- It keeps a count of its own too: how many people came, pressed Make it, watched their reel, sent one,
-  opened one they were sent or used their last free one${till ? ', how many looked at the prices and went to pay' : ''}, and
+  opened one they were sent or used their last free one${till ? `, how many looked at the prices and went to pay,
+  why people say they stopped paying` : ''}, and
   which website they came from, such as Google. Your device keeps the last day it did each, which reels it
   sent, where you first came from, and which link of ours you pressed. Nothing in the count says who you
   are. In Europe outside the UK, your device keeps nothing for this, and you are not counted.

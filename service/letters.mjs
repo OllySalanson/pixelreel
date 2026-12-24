@@ -196,6 +196,11 @@ export class Post {
     return this.#send(to, this.letters.owner(given), 'other', 'what the owner asked to be told');
   }
 
+  /** Whoever pays had stopped, and started again (Till.keep): no email, as the page said so as they pressed. */
+  kept(account) {
+    this.tells?.kept(account);
+  }
+
   /** About money, to whoever pays: `which` is paid, failed, stopped or ended, and `given` what it says. */
   money(account, which, given) {
     this.tells?.paid(account, which, given);

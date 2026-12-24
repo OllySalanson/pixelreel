@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
+import { WHY } from '../service/numbers.mjs';
 import { pagesAt, sitemapXml, sitePage } from '../service/site.mjs';
 import { onCounted } from '../site/js/count.js';
 import { SIGNED_SAYS } from '../site/js/door.js';
@@ -133,6 +134,32 @@ describe('an account\'s own page', () => {
       assert.deepEqual([shown(), document.activeElement.id, told], [['till-card', 'till-stop'], 'till-stop', 2], 'and the page asks again how many are left, which said a month more would come until it was reloaded');
       assert.match(plan.closing(), /^This stops what you pay/);
     });
+  });
+
+  it('asks why once they have stopped, which nothing waits on, only of somebody whose answer is counted', async () => {
+    const counted = (html) => html.replace('<html', '<html data-came'), stopping = (stored, work, html = counted(page('you', { ...ON, counts: true }))) => {
+      let now = paying('on');
+      return onPage(html, { address: '/you', stored, answer: (path) => { if (path.endsWith('/stop')) now = paying('ends'); if (path.endsWith('/keep')) now = paying('on'); return Response.json(now); } }, async (on) => {
+        const heard = [];
+        onCounted((name, params) => heard.push([name, params]));
+        await startPlan().show(); await settle();
+        await work({ ...on, heard });
+      });
+    };
+    await stopping({}, async ({ $, document, heard, asked }) => {
+      assert.equal($('till-why').hidden, true, 'nobody is asked before they stop');
+      await $('till-stop').press();
+      assert.deepEqual([$('till-why').hidden, $('till-keep').hidden, document.activeElement.id], [false, false, 'till-keep'], 'stopped already, with the way back where it was');
+      await $('till-keep').press();
+      assert.equal($('till-why').hidden, true, 'not of one who started again');
+      await $('till-stop').press();
+      const many = asked.length, keys = $('till-why').querySelectorAll('[data-why]');
+      assert.deepEqual(keys.map((key) => [key.dataset.why, key.textContent]), Object.entries(WHY));
+      await keys[1].press();
+      assert.deepEqual([heard, asked.length, $('till-why').hidden, $('till-says').textContent, document.activeElement.id], [[['why_stopped', { why: 'done' }]], many, true, 'Thank you.', 'till-keep']);
+    });
+    for (const stored of [{ 'pixelreel-count': 'off' }, { 'pixelreel-place': 'FR' }]) await stopping(stored, async ({ $ }) => { await $('till-stop').press(); assert.equal($('till-why').hidden, true); });
+    await stopping({}, async ({ $ }) => { await $('till-stop').press(); assert.deepEqual([$('till-why'), $('till-keep').hidden], [null, false], 'nor where nothing is counted'); }, page('you'));
   });
 
   it('asks for another card where one failed, and goes to Stripe\'s page with its keys off', async () => {

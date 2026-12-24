@@ -81,6 +81,13 @@ export const numbersHtml = () => `<p class="account-says" id="numbers-lost" role
       ${tableHtml('owner-each', ['Account', 'People', 'Reels', 'Each'])}
       <p class="you-small">Of the people who made one.</p>
     </section>
+    <section class="you-card" aria-labelledby="owner-lasting-title">
+      <h2 id="owner-lasting-title">Is the money lasting?</h2>
+      <p class="owner-answer" id="lasting-says"></p>
+      ${tableHtml('owner-months', ['Month', 'Money in', 'New', 'Stopped', 'Card failed'])}
+      ${tableHtml('owner-why', ['Why they stopped', 'People'])}
+      <p class="you-small">Before Stripe's fees. Money you give back is not taken off.</p>
+    </section>
     <p class="you-small" id="numbers-small"></p>
     </div>`;
 

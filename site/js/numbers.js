@@ -10,6 +10,7 @@ export function moneySays(pence) {
 
 const manySays = (n) => n.toLocaleString('en-GB');
 const inShort = (day) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(Date.parse(day)).replace('Sept', 'Sep');
+const monthSays = (month) => new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(Date.parse(`${month}-01`));
 const daySays = (day) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(Date.parse(day));
 
 /** How many people there must be before a share of them says anything: of fewer, only how many is said. */
@@ -45,6 +46,13 @@ export function shopSays({ prices, paid, unpaid }) {
 export function usedSays({ used, back, paid }) {
   if (!used) return 'Nobody has used up their free reels yet.';
   return `${people(used)} used up their free reels. ${back ? manySays(back) : 'None'} came back another day, and ${paid ? manySays(paid) : 'none'} paid.`;
+}
+
+/** What everybody who ever paid has paid so far, in a line. `worth` and `paying` are Numbers.show's. */
+export function lastingSays({ people: who, payments, taken }, paying) {
+  if (!who) return 'Nobody has paid yet.';
+  const times = (payments / who).toLocaleString('en-GB', { maximumFractionDigits: 1 });
+  return `${people(paying)} ${paying === 1 ? 'pays' : 'pay'} now. So far each payer has paid ${moneySays(Math.round(taken / who))}, in ${times} ${times === '1' ? 'payment' : 'payments'}.`;
 }
 
 /** Whether those who joined made a reel the week after, in a line: of every week that can be told of. `weeks` are Numbers.show's. */
@@ -137,6 +145,9 @@ export function startNumbers({ ask = () => fetch('/owner/numbers', { cache: 'no-
     $('weeks-says').textContent = weeksSays(got.weeks);
     table('owner-weeks', got.weeks.map(({ week, joined, after }) => [inShort(week), joined, ...after.map((many) => ({ later: 'Not yet', unknown: 'Not known' })[many] ?? many)]));
     table('owner-each', [['Free', got.each.free], ['Paying', got.each.payer]].map(([name, { people: who, reels }]) => [name, who, reels, who ? (reels / who).toLocaleString('en-GB', { maximumFractionDigits: 1 }) : '-']));
+    $('lasting-says').textContent = lastingSays(got.worth, got.paying);
+    table('owner-months', got.months.map(({ month, taken, fresh, stopped, failed }) => [monthSays(month), moneySays(taken), fresh, stopped, failed]));
+    table('owner-why', got.why.map(({ name, many: n }) => [name, n]));
     most('from', range.from, 'Nobody new yet.');
     most('topics', range.topics, 'No reels yet.');
     most('failed', range.failed, 'Nothing.');

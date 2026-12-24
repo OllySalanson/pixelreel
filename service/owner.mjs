@@ -197,10 +197,21 @@ export class Owner {
     this.numbers.failed(why);
   }
 
+  /** Account `account` had stopped paying, and started again: for their numbers. */
+  kept(account) {
+    if (!this.is(account)) this.numbers.plan('kept');
+  }
+
+  /** Account `id` was closed, which paid `pay` until then (Accounts.close): one that paid on has stopped, for their numbers, unless Stripe's own word of it came first (`paid`). */
+  closed(id, pay) {
+    if (id !== this.id && ['on', 'late'].includes(pay?.state)) this.numbers.plan('stopped');
+  }
+
   /** What became of what account `account` pays (Till): paid (`given.taken`, in words), stopped, failed or ended. */
   paid(account, which, given) {
     if (this.is(account)) return Promise.resolve();
     if (which === 'paid') this.numbers.paid(given.amount, given.currency, given.first, account);
+    else this.numbers.plan(which);
     return this.#tell(which === 'paid' ? 'payments' : 'stops', async () => {
       const pays = (await this.db.having('accounts', 'pay')).filter(({ id, data }) => id !== this.id && ['on', 'late'].includes(data.pay.state)).length;
       const title = { paid: `A payment: ${given.taken}`, stopped: 'Somebody stopped paying', failed: 'A card was refused', ended: 'A plan ended, as its card never paid' }[which];

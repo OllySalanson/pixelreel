@@ -5,6 +5,7 @@
 // `picture(name, scale)` is spriteSvg of an everyday icon, and `escape` escapeHtml (site.mjs), which this may not ask for
 // itself, as site.mjs asks for this.
 import { OWN_FACTS, WHO_AT, WHO_SAYS } from '../site/js/till.js';
+import { WHY } from './numbers.mjs';
 
 /** The plan somebody signed in has, in one line, `most` new reels every `period`: Free as it is drawn, or as leftHere says. */
 const planNow = ({ most, period }) => `<span data-plan-most>${most}</span> new reels every <span data-plan-period>${period}</span>.`;
@@ -42,7 +43,7 @@ const OWN_END = `
  * more would cost and the way to it, shown only where they could buy it (`data-more` on the root: leftHere in site/js/door.js).
  * Whoever pays has how that stands and the keys to it instead (`data-plan`; startPlan in till.js), and is offered nothing.
  */
-const bandHtml = ({ free, till }, { reelie }) => `<section class="you-band" aria-labelledby="you-band-title">
+const bandHtml = ({ free, till, counts }, { reelie }) => `<section class="you-band" aria-labelledby="you-band-title">
         <div class="you-band-words">
           <h2 id="you-band-title"${free ? ' data-left-says></h2>' : '>As many new reels as you like</h2>'}
           <p id="you-when" data-left-more></p>${till ? `
@@ -57,7 +58,11 @@ const bandHtml = ({ free, till }, { reelie }) => `<section class="you-band" aria
             <a class="btn btn-paper btn-small" id="till-plans" href="/plans" hidden>Change plan</a>
             <button class="btn btn-paper btn-small" type="button" id="till-stop">Stop paying</button>
             <button class="btn btn-paper btn-small" type="button" id="till-keep" hidden>Start paying again</button>
-          </div>` : ''}
+          </div>${counts ? `
+          <div class="you-why" id="till-why" role="group" aria-labelledby="till-why-title" hidden>
+            <p id="till-why-title">Why did you stop? Press one, if you like.</p>
+            <div class="account-buttons">${Object.entries(WHY).map(([why, words]) => `<button class="btn btn-paper btn-small" type="button" data-why="${why}">${words}</button>`).join('')}</div>
+          </div>` : ''}` : ''}
         </div>
         ${heapSvg(reelie, { from: 60, to: 180 })}
       </section>`;
