@@ -2,10 +2,10 @@
 export const question = 'How does a QR code still work when torn?', title = 'QR CODE';
 /** The line said over each scene, and about how long it lasts in seconds. */
 export const says = [
-  'A torn QR code can still work because it hides spare copies inside. So a scanner can rebuild the bits that are missing.',
-  'The information isn\'t stored in just one place in that square. It\'s spread out, with safety copies tucked among the black and white blocks.',
+  'A torn QR code can still work because it hides spare clues inside. So a scanner can rebuild the bits that are missing.',
+  'The information isn\'t stored in just one place in that square. It\'s spread out, with spare clues tucked among the black and white blocks.',
   'First, the scanner finds the three big corners to get its bearings. Then it reads whatever blocks are still clear and undamaged.',
-  'The spare copies let it work out the gaps, like guessing a word you half-heard across a noisy room. It fills in the missing bits.',
+  'The spare clues let it work out the gaps, like guessing a word you half-heard across a noisy room. It fills in the missing bits.',
   'Some QR codes carry more spares than others. The toughest can lose nearly a third of their pattern and still work, but they look more crowded.',
   'But a tear can still beat the spares if too much is gone. Rip off half the square and a big corner goes too, leaving too little to rebuild from.',
   'So it\'s always worth trying to scan a damaged code. The spares doing the quiet rebuilding might be exactly enough to save it.'

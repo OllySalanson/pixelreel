@@ -70,6 +70,7 @@ describe('words typed and never sent', () => {
     keepSaid(tab, 'other', [SECRET]);
     keepFileKind(tab, 'make', 'pdf');
     keepHelp(tab, 'other', { says: SECRET });
+    keepWords(tab, `${TAB_WORDS_AT.early}make`, [`${SECRET}, before the box was awake`]);
     keepWords(tab, `${TAB_WORDS_AT.line}other`, ['0', `${SECRET}, in a line half changed`]);
     keepWords(tab, `${TAB_WORDS_AT.slip}other`, [`${SECRET}, in a line of a letter`]);
     assert.equal(saidFor(tab, 'other'), SECRET);
@@ -169,7 +170,8 @@ describe('words typed and never sent', () => {
     const at = new URL('../site/js/', import.meta.url), known = [WANTED, ...Object.values(TAB_WORDS_AT)];
     for (const name of readdirSync(at).filter((file) => file.endsWith('.js') && file !== 'unsent.js')) {
       const text = readFileSync(new URL(name, at), 'utf8');
-      for (const place of known) assert.ok(!text.includes(`'${place}`) && !text.includes(`\`${place}`), `${name} spells ${place} itself: it is unsent.js's`);
+      const early = name === 'boot.js' ? [TAB_WORDS_AT.early, TAB_WORDS_AT.file] : [];   // read before anything can be brought in: test/early-press.test.js has it keep them as they are looked for here
+      for (const place of known.filter((one) => !early.includes(one))) assert.ok(!text.includes(`'${place}`) && !text.includes(`\`${place}`), `${name} spells ${place} itself: it is unsent.js's`);
     }
     assert.match(readFileSync(new URL('door.js', at), 'utf8'), /mark\(false\);\n\s+forgetWords\(\);/, 'signing out, and closing the account');
     assert.match(readFileSync(new URL('../service/site.mjs', import.meta.url), 'utf8'), /<textarea class="mynotes-box" id="mynotes-box" rows="1" autocomplete="off"/, 'a page gone back to had them in the box again');
