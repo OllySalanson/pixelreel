@@ -67,21 +67,21 @@ export function whenWords(at, now = Date.now()) {
 }
 
 /**
- * How many reels are out on the shelf, the newest first, where there are too many for all of them (SHELF_ALL): one large and
- * ten small, whole rows at two across and at five. The rest are put by, each month's in a tin.
+ * How many reels are out on the shelf, the newest first, where there are too many for all of them (SHELF_ALL): on a phone one
+ * large and ten small, two across, and on a laptop ten, five across. The rest are put by, each month's in a tin.
  */
-export const SHELF = 11, SHELF_ALL = 25;
+export const SHELF = 11, SHELF_WIDE = 10, SHELF_ALL = 25;
 
 const monthOf = (reel) => { const day = new Date(cameOf(reel)); return `${day.getFullYear()}-${day.getMonth() + 1}`; };
 
 /** The reels that are put by, by the month they came: [{ month, says, reels }], the latest first. None where all are out. */
-export function tinsOf(reels, now = Date.now()) {
+export function tinsOf(reels, shelf = SHELF, now = Date.now()) {
   if (reels.length <= SHELF_ALL) return [];
   const tins = [];
-  for (const reel of reels.slice(SHELF)) {
+  for (const reel of reels.slice(shelf)) {
     const month = monthOf(reel), day = new Date(cameOf(reel)), says = day.toLocaleDateString('en-GB', { month: 'long', ...(day.getFullYear() === new Date(now).getFullYear() ? {} : { year: 'numeric' }) });
     // the rest of a month whose newest are out says so: "December, 14 reels" was not all of December's
-    if (tins.at(-1)?.month !== month) tins.push({ month, says: month === monthOf(reels[SHELF - 1]) ? `Earlier in ${says}` : says, reels: [] });
+    if (tins.at(-1)?.month !== month) tins.push({ month, says: month === monthOf(reels[shelf - 1]) ? `Earlier in ${says}` : says, reels: [] });
     tins.at(-1).reels.push(reel);
   }
   return tins;
@@ -546,10 +546,13 @@ export function startMine() {
   findBox?.addEventListener('keydown', (e) => { if (e.key === 'Escape' && findBox.value) { findBox.value = ''; narrow(true); } });
 
   const opened = new Set();   // the tins that are open, by their months, however often the list is drawn
+  const wide = matchMedia('(min-width: 48rem)');   // as site.css has it
   function draw() {
     const reels = readMine(storage).sort((a, b) => cameOf(b) - cameOf(a));   // by when they came, as their posters say
     const gone = told?.gone ? told : null;
     block.hidden = reels.length === 0 && !gone;
+    // a few of them are larger on a laptop, and one on its own as large as there is room for (site.css)
+    if (reels.length === 1) block.dataset.few = 'one'; else if (reels.length < 5) block.dataset.few = ''; else delete block.dataset.few;
     // none after all (boot.js counted one this list does not, or the last has gone): the
     // stylesheet's room for the list goes, and No reels yet comes back
     if (block.hidden) delete document.documentElement.dataset.mine;
@@ -647,7 +650,7 @@ export function startMine() {
       items.splice(Math.min(gone.at, items.length), 0, place);
     }
     // the newest on the shelf, and with many, the rest in a tin for each month, which opens where it stands
-    const put = tinsOf(reels), out = items.length - put.reduce((sum, tin) => sum + tin.reels.length, 0);
+    const put = tinsOf(reels, wide.matches ? SHELF_WIDE : SHELF), out = items.length - put.reduce((sum, tin) => sum + tin.reels.length, 0);
     shelves = [{ into: list, items: items.slice(0, out) }];
     let from = out;
     tins?.replaceChildren(...put.map(({ month, says, reels: inside }) => {
@@ -673,6 +676,7 @@ export function startMine() {
   addEventListener('pageshow', (e) => { if (e.persisted) { plays.clear(); looked.clear(); tell(null, ''); draw(); } });
   // a reel made, renamed or taken off in another tab is in the list as soon as it is (elsewhere)
   addEventListener('storage', (e) => { if (elsewhere(e)) redraw(); });
+  wide.addEventListener('change', redraw);   // a tablet turned over, or a window made wider
   // the list as it is now, drawn for something nobody pressed here, but not while a name is being changed or a delete asked
   // about: closing either draws the list as it is by then. The keyboard stays where it was
   function redraw() {
