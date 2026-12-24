@@ -3,7 +3,7 @@
 // (site-fit.js, site-press.js) on each. The line at the end of the terms that says who sells is hidden before its
 // picture is taken: what a visit brings back is public.
 /* global document, innerWidth, scrollTo */
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 
 const [site, out] = process.argv.slice(2), base = site.replace(/\/$/, '');
@@ -32,17 +32,19 @@ async function look(size, name, path, signedIn = false, staged = false) {
   const answer = await page.goto(`${base}${path}`, { waitUntil: 'load', timeout: 45_000 });
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(700);
-  await page.screenshot({ path: `${out}/${size}-${name}-first.png` });
-  // whatever waits until it is scrolled to is there for the whole picture
-  await page.evaluate(async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += 700) { scrollTo(0, y); await new Promise((ok) => setTimeout(ok, 60)); } scrollTo(0, 0); });
-  await page.waitForTimeout(300);
   const seen = await page.evaluate(() => {
     for (const who of document.querySelectorAll('[data-nosnippet]')) who.textContent = 'Name and address.';
     const wide = document.documentElement.scrollWidth - innerWidth;
     const lost = [...document.images].filter((img) => img.complete && !img.naturalWidth && img.offsetWidth).map((img) => img.getAttribute('src'));
     return { title: document.title, high: document.documentElement.scrollHeight, wide, lost, robots: document.querySelector('meta[name="robots"]')?.content, name: /oliver|salanson/i.test(document.body.innerText) };
   });
-  await page.screenshot({ path: `${out}/${size}-${name}-whole.png`, fullPage: true });
+  // a screen at a time, as somebody scrolls: a poster is drawn only while it is in view, and the picture bank is too long for one picture
+  const { height } = LOOKS[size].viewport, screens = Math.min(Math.ceil(seen.high / height), 14);
+  for (let i = 0; i < screens; i += 1) {
+    if (i) { await page.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), i * height); await page.waitForTimeout(450); }
+    await page.screenshot({ path: `${out}/${size}-${name}-${String(i + 1).padStart(2, '0')}.png` });
+  }
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
   let fit = '', press = '';
   if (!staged) {
     const run = async (code) => { try { return await Promise.race([page.evaluate(code), new Promise((ok) => setTimeout(() => ok('took over 60 s'), 60_000))]); } catch (fault) { return `could not run: ${fault.message.slice(0, 160)}`; } };
@@ -57,5 +59,6 @@ async function look(size, name, path, signedIn = false, staged = false) {
 const named = (path) => (path === '/' ? 'home' : path.slice(1).replace(/\//g, '-'));
 const jobs = Object.keys(LOOKS).flatMap((size) => [...PAGES.map((path) => [size, named(path), path]), ...STAGED.map(([name, path, inside]) => [size, name, path, inside, true])]);
 await Promise.all(Array.from({ length: 6 }, async () => { for (let job = jobs.shift(); job; job = jobs.shift()) await look(...job).catch((fault) => lines.push(`${job[0]} ${job[1]} COULD NOT BE LOOKED AT: ${fault.message.slice(0, 200)}`)); }));
-console.log(lines.sort().join('\n'));
+writeFileSync(`${out}/found.txt`, `${lines.sort().join('\n')}\n`);
+console.log(lines.join('\n'));
 await browser.close();
