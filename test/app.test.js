@@ -672,10 +672,10 @@ describe('Your reels, each with its picture', () => {
 
 describe('something shared to Pixel Reel from a phone', () => {
   /** What a phone sends to /share: the words it has, and a file if one was shared. */
-  const sharing = (fields, file = null) => {
+  const sharing = (fields, ...files) => {
     const form = new FormData();
     for (const [name, value] of Object.entries(fields)) form.set(name, value);
-    if (file) form.set('file', file);
+    for (const file of files) form.append('file', file);
     return new Request(`${ORIGIN}/share`, { method: 'POST', body: form });
   };
 
@@ -695,6 +695,23 @@ describe('something shared to Pixel Reel from a phone', () => {
     assert.deepEqual(caches.paths(SHARED).sort(), ['/shared/file', '/shared/words']);
     const { words, file } = await takeShared({ store: caches });
     assert.deepEqual([words, file.name, file.type, await file.text()], ['Scan', 'my pension letter.pdf', 'application/pdf', '%PDF-1.7 a letter']);
+  });
+
+  // both sides of a letter, picked in the phone's photos and shared at once: the second was dropped without a word until 24 Dec 2026
+  it('brings every photo shared together, as the pages of one letter, and names those there is no room for', async () => {
+    const { caches, ask } = worker(), photo = (n) => new File([`page ${n}`], `page ${n}.jpg`, { type: 'image/jpeg' });
+    await ask('/share', { request: sharing({}, ...[1, 2, 3, 4, 5].map(photo)) });
+    const { file, more, left } = await takeShared({ store: caches });
+    assert.deepEqual([file, ...more].map((one) => one.name), ['page 1.jpg', 'page 2.jpg', 'page 3.jpg', 'page 4.jpg'], 'in the order they came');
+    assert.equal(await more[2].text(), 'page 4');
+    assert.deepEqual(left, ['page 5.jpg']);
+    assert.deepEqual(caches.paths(SHARED), [], 'and handed over once');
+    // one shared after them leaves none of theirs behind it
+    await ask('/share', { request: sharing({}, ...[1, 2, 3].map(photo)) });
+    await ask('/share', { request: sharing({}, photo(9)) });
+    assert.deepEqual(caches.paths(SHARED).sort(), ['/shared/file', '/shared/words']);
+    const alone = await takeShared({ store: caches });
+    assert.deepEqual([alone.file.name, alone.more, alone.left], ['page 9.jpg', undefined, undefined]);
   });
 
   it('keeps only the newest thing shared', async () => {
