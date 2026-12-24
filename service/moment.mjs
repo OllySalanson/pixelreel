@@ -11,7 +11,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { centsOf } from './alike.mjs';
 import { askWhole } from './costs.mjs';
 import { DayCap } from './limits.mjs';
-import { emergencyIn, goesAway, KINDS, troubleIn } from '../site/js/trouble.js';
+import { emergencyIn, goesAway, KINDS, ofNobody, promiseOnly, troubleIn, withoutPromise } from '../site/js/trouble.js';
 import { callsNow } from '../site/js/official.js';
 import { has, near, tidied } from '../site/js/urgent.js';
 
@@ -114,6 +114,9 @@ export const filmTrouble = (words) => {
   return SURER.includes(outright) ? outright : heard ?? outright;   // "your mum hits you" is a child's, as the rules hear, and not a partner's
 };
 
+/** Whether all that filmTrouble hears in a film is an office's promise that nobody will be left out: Claude's word for it then stands, where he calls it ordinary (Reels.judge). */
+export const filmPromise = (words) => filmTrouble(words) === 'child' && ofNobody(words) && !filmTrouble(String(words).split(/(?<=[.!?])\s+/).map(withoutPromise).join(' '));
+
 /** Whether the reel of `status` was made of something given (a photo, a paper, a page, a letter pasted in), and not of a question alone. */
 export const wasGiven = (status) => Boolean(status?.from) && status.from.what !== 'question';
 
@@ -152,8 +155,8 @@ export const weighsHeavy = (words) => HEAVY.test(String(words).replaceAll('\u201
  * Reels.moment), or could not: then the rules say it alone, as on a day Claude is down nobody's reels are to be lost.
  */
 export const putsAway = (notes, moment, status) => {
-  const given = wasGiven(status);
-  return [notes].flat().some((words) => callsNow(emergencyIn(words)) || goesAway(troubleIn(words), given)) || goesAway(makersMoment(moment, status), given);
+  const given = wasGiven(status), ordinary = isFine(moment?.asked);   // a school's letter that promises nobody is left out is on the list once Claude has said so
+  return [notes].flat().some((words) => callsNow(emergencyIn(words)) || (goesAway(troubleIn(words), given) && !(ordinary && promiseOnly(words)))) || goesAway(makersMoment(moment, status), given);
 };
 
 /** The kinds that Claude is told by another name: it called a landlord's notice and a gas bill `home`, and a mother's probate `held`. */

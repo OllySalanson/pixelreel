@@ -225,7 +225,7 @@ export class Owner {
     else this.numbers.plan(which);
     return this.#tell(which === 'paid' ? 'payments' : 'stops', async () => {
       const pays = (await this.db.having('accounts', 'pay')).filter(({ id, data }) => id !== this.id && ['on', 'late'].includes(data.pay.state)).length;
-      const title = { paid: `A payment: ${given.taken}`, stopped: 'Somebody stopped paying', failed: 'A card was refused', ended: 'A plan ended, as its card never paid' }[which];
+      const title = { paid: `A payment: ${given.taken}`, stopped: 'Somebody stopped paying', failed: given.asks ? 'A bank wants a yes from somebody who pays' : 'A card was refused', ended: 'A plan ended, as its card never paid' }[which];
       return () => ({ title, body: `${pays === 1 ? '1 person pays' : `${pays} people pay`} now.` });
     });
   }
