@@ -45,7 +45,8 @@ describe('Send it', () => {
   it('shows the link itself under the panel\'s name, copied or not', () => {
     // round U5: "Link copied? Copied where?" (Maureen), "Copied what? It doesn't show me the link" (Dev)
     assert.match(panel, /<p class="send-says" id="send-says" role="status"><\/p>\s*<p class="send-link" id="send-link"><\/p>/);
-    assert.match(read('site/js/sendit.js'), /if \(link\) link\.replaceChildren\(\.\.\.linkParts\(url\(\)\)\.map\(/, 'the reel\'s own address, never its key');
+    assert.match(read('site/js/sendit.js'), /if \(link\) link\.replaceChildren\(\.\.\.linkParts\(theirLink\(\)\)\.map\(/);
+    assert.match(read('site/js/sendit.js'), /theirLink = \(\) => linkFor\(url\(\), name\(\)\);/, 'the reel\'s own address, never its key, with the name they typed');
     assert.deepEqual(linkParts('https://pixelreel.pro/r/AbCd'), ['https://pixelreel.pro/r/', 'AbCd'], 'broken, if at all, before its name');
     for (const whole of ['https://pixelreel.pro/r/', 'AbCd', '']) assert.deepEqual(linkParts(whole), [whole], 'one with no name after its last slash, or no slash, is one part');
     const css = read('site/css/site.css');
@@ -77,7 +78,7 @@ describe('Send it', () => {
 
   it('is woken on a made reel\'s page by its own script, and the older Copy link\'s leaves it be', () => {
     const watch = read('site/js/watch.js'), main = read('site/js/main.js'), sendit = read('site/js/sendit.js');
-    assert.match(watch, /startSendIt\(holder, \{ leaveFull: \(\) => player\.leaveFull\(\) \}\);/, 'out of full screen, for the panel to be seen');
+    assert.match(watch, /startSendIt\(holder, \{ leaveFull: \(\) => player\.leaveFull\(\), cast: \(\) => inIt, plays: \(\) => moment\.bows \}\);/, 'out of full screen, for the panel to be seen, and a name on it only where the reel may play');
     assert.doesNotMatch(main, /startVideo/, 'Share video is Send it\'s now');
     // the link it sends is the reel's own address: the key after it, which only its maker has, never goes
     assert.match(sendit, /const url = \(\) => location\.origin \+ location\.pathname;/);
@@ -105,7 +106,7 @@ describe('Send it', () => {
         fetch: globalThis.fetch, location: globalThis.location, addEventListener: globalThis.addEventListener };
       const win = new EventTarget(), page = new EventTarget(), shared = [], asked = [];
       const thing = () => Object.assign(new EventTarget(), { hidden: true, dataset: {}, textContent: '' });
-      const panel = Object.assign(thing(), { querySelector: () => thing(), showModal() {} });
+      const panel = Object.assign(thing(), { querySelector: (one) => (/^#send-(?:lights|name)$/.test(one) ? null : thing()), showModal() {} });   // as a page has it that was opened before there was a line for a name
       const held = { send: panel, 'send-title': thing(), 'send-says': thing(), 'send-link': thing() };
       globalThis.document = Object.assign(page, { hidden: false, title: 'Tea', getElementById: (id) => held[id] ?? null });
       Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { userAgent: agent, share: async (what) => { shared.push(what); }, canShare: () => true } });

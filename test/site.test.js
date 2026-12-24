@@ -1849,7 +1849,7 @@ describe('passing a reel on', () => {
     // on a phone Send it is a row wide, and the two few people want at once are side by side under it, one under another only where
     // the reader's letters leave no room: three rows of buttons put the box that makes another off the screen (23 Dec 2026)
     const phone = [...css.matchAll(/\n@container \(width < 40rem\) \{([^@]*?)\n\}/g)].map(([, rules]) => rules).find((rules) => rules.includes('[data-website]')) ?? '';
-    assert.match(phone, /\n {2}\.watch-foot > \.row:has\(> \[data-website\]\) > \.btn \{ width: 100%; \}\n {2}\.watch-foot > \.row > :is\(#watch-keep, \[data-website\]\) \{ flex: 1 1 7rem; align-self: stretch; width: auto; min-width: min-content; min-height: 3rem;/, 'and no smaller than a thumb');
+    assert.match(phone, /\n {2}\.watch-foot > \.row:has\(> \[data-website\]\) > \.btn \{ width: 100%; \}\n {2}\.watch-foot > \.row > :is\(#watch-keep, \[data-website\], \[data-lights\]\) \{ flex: 1 1 7rem; align-self: stretch; width: auto; min-width: min-content; min-height: 3rem;/, 'and no smaller than a thumb');
   });
 
   it('says one thing at a time under the reel, the latest, so Keep after Send moves nothing', () => {

@@ -58,4 +58,12 @@ describe('a reel sent to somebody by name', () => {
     assert.ok(over(0) > over(0.8), 'less and less of it');
     assert.equal(over(1), 0);
   });
+
+  it('is offered, and shown, only where the reel may play: never over somebody\'s own trouble, nor before anybody has said that it is none', () => {
+    const watch = read('site/js/watch.js'), sendit = read('site/js/sendit.js');
+    assert.match(watch, /if \(forWhom && !maker && moment\.bows\) \{[^\n]*show\.before = /, 'no curtain for whoever made it, nor where nobody may bow');
+    assert.match(watch, /if \(!moment\.bows\) player\.takeBefore\(\);/, 'and it goes at once where that is learnt late');
+    assert.match(sendit, /const name = \(\) => \(lights && plays\(\) \? nameFor\(theirs\.value\) : ''\)/, 'nor does the link carry it');
+    assert.match(sendit, /if \(lights\) lights\.hidden = !plays\(\);/);
+  });
 });

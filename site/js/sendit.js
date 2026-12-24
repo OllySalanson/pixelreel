@@ -68,9 +68,9 @@ export function startSendIt(holder, { leaveFull = () => {}, cast = () => [], pla
   const url = () => location.origin + location.pathname;   // the reel's own address, never the key after it
   const counted = (method) => count('reel_shared', { method, reel: reelName(id) });
   const share = phoneShare();
-  // their name in lights: typed, it is drawn as they will see it, and in every way on from the panel
-  const lights = panel.querySelector('#send-lights'), theirs = panel.querySelector('#send-name'), onIt = lights.querySelector('button'), stage = lights.querySelector('canvas'), g = stage.getContext('2d'), px = createKit(g);
-  const name = () => (plays() ? nameFor(theirs.value) : ''), theirLink = () => linkFor(url(), name());
+  // their name in lights: typed, it is drawn as they will see it, and in every way on from the panel. A page opened before there was one has no line for it (`lights` is null)
+  const lights = panel.querySelector('#send-lights'), theirs = panel.querySelector('#send-name'), stage = lights?.querySelector('canvas'), g = stage?.getContext('2d'), px = g && createKit(g);
+  const name = () => (lights && plays() ? nameFor(theirs.value) : ''), theirLink = () => linkFor(url(), name());
   const drawLights = () => {
     g.setTransform(stage.width / W, 0, 0, stage.height / H, 0, 0);
     g.clearRect(0, 0, W, H);
@@ -137,8 +137,8 @@ export function startSendIt(holder, { leaveFull = () => {}, cast = () => [], pla
     panel.querySelector('[data-send-by="whatsapp"]').href = links.whatsapp;
     panel.querySelector('[data-send-by="email"]').href = links.email;
     // a curtain and a name in lights is no way to be sent a reel about anybody's own trouble, nor one nobody has said is an ordinary question
-    lights.hidden = !plays();
-    if (!lights.hidden) drawLights();
+    if (lights) lights.hidden = !plays();
+    if (lights?.hidden === false) drawLights();
   };
   const open = (how) => {
     leaveFull();
@@ -165,18 +165,18 @@ export function startSendIt(holder, { leaveFull = () => {}, cast = () => [], pla
     });
   }
 
-  theirs.addEventListener('input', () => say('named'));
-  lights.addEventListener('submit', async (e) => {
+  theirs?.addEventListener('input', () => say('named'));
+  lights?.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (share && (await shareReel(title(), theirLink(), { share, name: name() })) !== 'failed') { counted('lights'); return; }
     say((await copyText(theirLink())) ? 'copied' : 'failed');
     counted('lights');
   });
-  if (share) onIt.textContent = 'Send it';
+  if (share && lights) lights.querySelector('button').textContent = 'Send it';
   const byName = holder.querySelector('button[data-lights]');
   /** Offers Put a name on it on a phone, in the place of Put it on my website, which is in the panel (site.css), while the reel may play: asked again whenever more is known of it. */
   const offer = () => {
-    if (!byName || !share) return;
+    if (!byName || !share || !lights) return;
     byName.hidden = !plays();
     if (byName.hidden) delete holder.dataset.lights; else holder.dataset.lights = 'on';
   };
