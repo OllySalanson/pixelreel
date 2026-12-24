@@ -127,6 +127,16 @@ describe('the frame over HTTP', () => {
     assert.match(await gone.text(), /data-embed="AAAAAAAAAAAAAAAAAAAAAA"/);
   });
 
+  it('has it in Send it\'s panel alone under a reel made of somebody\'s own letter, from the first, and under a question\'s or a page\'s as before', async () => {
+    const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
+    assert.match(css, /\n\.watch-in\[data-own-paper\] > \.watch-foot > \.row > button\[data-website\] \{ display: none !important; \}/);
+    for (const [what, own] of [['picture', true], ['document', true], ['writing', true], ['question', false], ['page', false], [null, false]]) {
+      const begun = await reels.begin('Your reel', what ? { from: { what } } : {}), html = await (await fetch(`${at}/r/${begun.id}`)).text();
+      assert.equal(/id="watch"[^>]* data-own-paper/.test(html), own, String(what));
+      assert.match(html, /<button type="button" data-send-by="website" hidden>/, 'the panel has it still');
+    }
+  });
+
   it('keeps Put it on my website out of sight while the reel is made', async () => {
     const begun = await reels.begin('Your reel');
     const html = await (await fetch(`${at}/r/${begun.id}`)).text();

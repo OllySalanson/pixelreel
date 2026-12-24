@@ -84,7 +84,7 @@ export function startLeaving(door, { clock = () => performance.now(), forget = f
     $('leave-title').textContent = 'It is gone.';
     const lead = $('leave-lead'), one = went === 1;
     lead.textContent = said;   // one that paid is told what becomes of that, as they can look no more (closedSays, till.js)
-    if (went) lead.append(` So ${one ? 'is' : 'are'} your ${many(went)}. ${one ? 'Its link no longer works' : 'Their links no longer work'}. Our spare copy goes in 7 days.`);
+    if (went) lead.append(` Your ${many(went)} ${one ? 'is' : 'are'} deleted too. ${one ? 'Its link no longer works' : 'Their links no longer work'}. Our spare copy goes in 7 days.`);
     else if (left) lead.append(` Your ${many(left)} ${left === 1 ? 'is' : 'are'} still up. Want ${left === 1 ? 'it' : 'them'} gone too? Go to `, Object.assign(document.createElement('a'), { href: '/yours', textContent: 'Your reels' }), '.');
     if (until) lead.append(' ', Object.assign(document.createElement('span'), { className: 'tip-money', textContent: until }));
     $('leave-title').focus({ preventScroll: true });

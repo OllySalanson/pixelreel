@@ -54,6 +54,6 @@ describe('the press page', () => {
     assert.match(code, /&lt;iframe src=&quot;https:\/\/reels\.example\/watch\/pixel-reel\/embed&quot;/);
     // and the page in it asks for that reel's lines at its own address, never a made reel's
     assert.match(embedPage('https://reels.example', { id: 'pixel-reel', title: 'What is Pixel Reel?', at: '/watch/pixel-reel' }), /data-embed="pixel-reel" data-at="\/watch\/pixel-reel"/);
-    assert.match(readFileSync(root('site/js/embed.js'), 'utf8'), /fetch\(`\$\{at\}\/play\.json`/);
+    assert.match(readFileSync(root('site/js/embed.js'), 'utf8'), /inquire\(`\$\{at\}\/play\.json`/);
   });
 });

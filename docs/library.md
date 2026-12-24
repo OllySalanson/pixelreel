@@ -18,6 +18,39 @@ sails; with the notes, on the same twelve questions, it named the computer keybo
 ship's mast, the letter A, the tectonic plate and the river bank. Give any new thing whose
 name means two things a note.
 
+## Real people and grave subjects
+
+Since 24 Dec 2026, in every reel however it was made (the website, Claude, the skill, a kept one), as `normalizeReel` reads it (`src/grave.js`):
+
+- **A real person is a plain grey figure with their name**, never given a skin, hair or face by chance. A label is taken for a
+  name when it is no word for anybody at all (`ANYBODY`: a shopkeeper, your daughter) and is nowhere in the reel in small
+  letters; a country in a reel of long ago counts too. A first name alone is somebody's own ("Maya has been picked for the
+  gala") and drawn as anybody is, unless the reel also gives it with a surname or a title, tells of a year before 2000 (and
+  not of "your nan"), or it is one everybody knows (`FAMOUS`). Nobody in somebody's
+  own letter is (`LETTER`): their doctor, their landlord, Mr Patel at the school. Everybody else in that reel is grey with them, but You. Somebody whose
+  skin **and** hair are both told is drawn so. A role that comes out grey wants its word in `ANYBODY`.
+- **Somebody we have drawn by hand is shown so instead**, as something made of them long ago (`src/busts.js`: Julius Caesar is a marble
+  bust in his wreath). One goes in there only from what was made of them in their own time or soon after, with where it is said
+  beside it, once it has been looked at big: nobody living, and never the Prophet Muhammad.
+- **A reel may say both itself**: `real` lists the labels in it that name somebody real, and `tone` is `plain`, `calm` or `grave`. What it
+  says goes before the rules here, but for an atrocity, which is grave whatever it says (`moods`, `namesOf`).
+- **A reel is grave, calm or as it is** (`moods`), scene by scene, by what its words tell of and how long ago it was:
+  - **Grave** is an atrocity whenever it was (genocide, slavery, a massacre, a famine, terror) and a death since 1930
+    (`REMEMBERED`), the dead of the world wars too. It has one dark backdrop and still pictures that only fade in (a candle,
+    names, a date, a map, a railway line: `QUIET`), people as grey figures, anything else as its words alone. Where a reel
+    about something else tells of one real person's death, that scene is their name beside a candle (`mourned`).
+  - **Calm** is older history (Henry VIII, the Black Death, the Titanic), and Nelson Mandela and the Blitz: its own scenery and
+    drawings, with nothing ticked or crossed, nobody cheering, no confetti, no Reelie, and nothing bursting but a volcano
+    (`calmPicture`). Slavery is calm where it is part of somebody's life story, or of the ancient world's.
+  - The whole reel is so where its name, its first scene or two scenes tell of it; else only the scene that does, and the rest of
+    it is calm: nobody cheers either side of the dead. Every word
+    said stays as it is. `HARMLESS` is what sounds so and is not (a flame dies, soap kills germs): add to it only what was
+    seen to go wrong.
+- **The Prophet Muhammad is never drawn**, not even as an outline: a reel that tells of him keeps its places and things (Mecca, a
+  camel, a cave) with nobody in them, nor a statue, nor anything the reel drew for itself (`drawsNobody`, `nobodyIn`).
+
+`test/grave.test.js` holds both to these, and holds the site's own reels to not being touched by them.
+
 ## What people wear
 
 A person's `wears` (312 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a

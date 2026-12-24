@@ -643,6 +643,23 @@ and its link in the words with it.
   drawn, its status says how much is done (`videoPart`, a tenth at a time), and `play.json`
   gives `videoState` (`none`, `queued`, `making` with `videoPart`, or `failed`) until it is
   made, then `video`, its address.
+- **There are two shapes of it** (`FILMS` in `service/reels.mjs`): `video`, 1280 x 1080, for a computer and for
+  Claude; and `upright`, 960 x 1706, for a phone held upright, which it fills (`scripts/upright.mjs`). The wide one is a
+  strip across the middle of a phone, black over and under it, its words 13 pixels high: of twelve made-up readers sent both,
+  each a fresh Claude playing somebody, all twelve put it last (24 Dec 2026). The upright one has the title over the
+  picture and the words under it, from 20 pixels to 38 high on a phone, on the scene's own colours: its sky, or its
+  wall, goes on up, and its ground goes on down, each made just as dark, or light, as the words need to stand 7 to 1 from
+  it (`roomOf`). Nothing is said in the last eighth, where an app lays its own bar. Six of eight readers chose that over
+  the same film on the player's navy.
+- **One is made for each reel, as before**, in the shape of what the reel was begun on (`ownFilm`, `tall` in its status,
+  from the browser's own word for itself): upright on a phone, else wide. The other is made if somebody asks. A phone's
+  page asks for the upright one as a reel made at a computer begins to play there (`POST /r/<id>/upright?ahead`), for it to
+  be there at the end, where Send it is; as nobody has pressed anything yet, it goes behind all that somebody waits for. If
+  the reel ends first, the wide one goes until it is had. Its state is said as the wide one's is: `uprightState`,
+  `uprightPart`, then `upright`. A kept reel is filmed upright once, for the first phone it is handed to
+  (`Saved.addVideo`), and those waiting behind that one take its film and draw nothing (`#madeMeanwhile`).
+- **It begins with its first scene as it ends**, for one frame, whichever its shape: a chat shows a film's first frame until
+  somebody presses it, and every scene begins empty, as things come on, so what a friend saw was a night sky.
 - **It ends by saying what made it**: two seconds after the reel, never over it, of "Made with
   Pixel Reel" (in the reel's language) and "pixelreel.pro", silent and still, as a video sent on
   has lost its link (`drawName` in `scripts/video.mjs`; about 30 KB). Only the MP4 has it: the player,
@@ -657,7 +674,8 @@ and its link in the words with it.
 - **On a phone that can share files** (`navigator.canShare` with a file, and a finger for a
   pointer), Send it hands the MP4 to the phone's own way of sending things, named after the
   reel, with "<title>, as a pixel reel. Press Play." and the link. A phone opens that only
-  straight after a press, too soon to fetch a file then, so the page fetches the MP4 before:
+  straight after a press, too soon to fetch a file then, so the page fetches the MP4 (`filmHere` in `site/js/video.js` says
+  which) before:
   once the reel is made and its visitor is watching (has pressed anything on the page, or
   the reel has begun to play, as a just-made reel does by itself), then every 15 seconds
   while the page is in view until it is made (ten minutes at most), and once more as the
@@ -679,7 +697,8 @@ and its link in the words with it.
   opens over a page, keep Copy link.
 - **A reel's link names its MP4 for previews** once it is made (`ogVideo` in
   `service/site.mjs`): `og:type` `video.other`, and `og:video` (with `secure_url`, `type`
-  `video/mp4`, `width` 1280 and `height` 1080), the reel's picture (`og:image`) its poster.
+  `video/mp4`, `width` 1280 and `height` 1080), the reel's picture (`og:image`) its poster. That of a reel made on a phone
+  names its upright one, 960 by 1706, until the wide one is made.
   Never before it is made, as an app keeps the first preview it draws. Apple's Messages
   and Discord play such a video in the preview (Apple's
   [link preview note](https://developer.apple.com/library/archive/technotes/tn2444/_index.html)
@@ -2783,7 +2802,7 @@ that needs them waits the same way. Until 24 Dec 2026 whoever paid, stopped or h
 | The number to sign in with, and a link that does the same | They ask for it | Them, at once |
 | Welcome | They join | Everybody, once: not one closed and opened again, and where a company only said the address was theirs, as they prove it |
 | That a month's reels are all made | The last can be watched, and none of theirs is still being made, so one that failed or was stopped is not it (`Door.written`, `Door.over`) | Whoever has *When my reels run out* ticked and an address that is checked, once a calendar month, or once in each month paid for; never for an allowance by the day, nor of one they have no longer, as they paid for more while the last was made |
-| Paid; the card did not pay; stopped; ended as the card never paid | `Till.apply` writes it, so once for each | Whoever pays |
+| Paid; the card did not pay, with that card's last four numbers and that they can go to the site themselves; stopped; ended as the card never paid | `Till.apply` writes it, so once for each | Whoever pays |
 | Deleted, with until when the money can be had back | They delete an account that pays (`Post.closed`), as its address goes, so this one is not kept to go later; the page says all of it too (`closedSays`, `site/js/till.js`) | Whoever paid |
 | Something new | A maintainer sends it: `npm run news` | Whoever has *New things* ticked and an address that is checked, once each |
 
@@ -2927,7 +2946,7 @@ our page is the price paid and no switch in Stripe's settings can undo either.
 It needs the day's safety stop (`PIXELREEL_STOP`) and a free account's allowance (`PIXELREEL_REELS_PLAN_FREE`) to be set.
 The stop is above everything: a paid reel is held and counted against it as any other, so no number of plans sold can pass it.
 
-Under the home page's box is what is free and what the cheapest plan on sale costs, both from these settings: "3 free a month, or 40 for £3"
+Under the home page's box is what is free and what the cheapest plan on sale costs, both from these settings: "3 free a month, or 40 for £3 a month"
 (`costSays` in `service/site.mjs`), in the money of the visitor's own country (`showCosts` in `site/js/place.js`), and what is free alone where no
 plan is sold. Turn a plan off, or change a price, and it says so at the next start.
 
@@ -2970,7 +2989,7 @@ on the step before Pay too. A press whose answer never came may have been paid a
 the plan they have now.
 
 **On the account's own page**, `/you`, on the band its reels are counted on (`bandHtml` in `service/member.mjs`). Somebody who pays
-for nothing has what more costs, "Get 10 a month for £1." with plans set so, and *Get more reels*, which leads to the plans: the cheapest plan that
+for nothing has what more costs, "Get 10 for £1 a month." with plans set so, and *Get more reels*, which leads to the plans: the cheapest plan that
 gives more than they have, at its price where they are, which comes with their account (`more` in `GET /account`: `Till.offer`) and
 so is never written in the page. Where nothing can be bought, or the till is off, there is no price and no such key. Whoever pays is
 sold nothing: how it stands ("Small, £1 a month. 10 more on 23 January."), and the keys to it. Whoever has stopped is told until when
@@ -2989,7 +3008,7 @@ Stripe's page for a new one; Stripe sends them back as it is in (`after_completi
 successfully", with the month still unpaid), and coming back tries it. A card refused for a dearer plan has *Change card* there too. A bank that would have its customer say
 yes first has said no to nothing: the step says so, and *Go to the check* opens Stripe's page for that one payment beside it (`Till.#toBank`, a pending update of Stripe's), where the bank
 can ask. Until they say yes nothing is taken and the plan is as it was; back on the step, they are thanked as soon as it is paid. Left alone, Stripe forgets it in a day.
-A bank that asks every month is found out from the bill's own payment as it comes to nothing (`Till.#waitsOnBank`), or, where the key may not read that, as they come back from *Change card* and the month is tried again (`Till.back`): the email and the page say so, and the key is *Go to the check*, to Stripe's page of that
+A bank that asks every month is found out from the bill's own payment as it comes to nothing (`Till.#unpaid`, which also gives the last four numbers of the very card that was tried, for the email and kept nowhere), or, where the key may not read that, as they come back from *Change card* and the month is tried again (`Till.back`): the email and the page say so, and the key is *Go to the check*, to Stripe's page of that
 month's bill, on the account and the prices (`asks` in `GET /account/plans`). A bill not paid is voided before its plan is ended (`#letGo`), as Stripe leaves it open, and it could still be paid on its own page. Closing an account ends what it pays first, and if Stripe cannot be reached the account stays open.
 
 **An ending of their own**, for a plan with `own` (`service/ending.mjs`; `test/ending.test.js`). *Your name and logo* on the account's
@@ -3617,7 +3636,9 @@ stands for ("Router"). Only a more exact picture of the same name may take its p
 bat's (`named` in `service/swap.mjs`; 23 Dec 2026). It is asked from words alone, about any reel, whoever wrote it. Each swap changes
 which picture a thing (or what a move sends, or turns a thing into) is, and nothing else: never a
 word, a label, a place or a person, and never a plain card, which the matcher has judged. Where all
-of them together would not play, those that do are kept. What drives, flies or walks across the scene
+of them together would not play, those that do are kept. The small pictures of a card are looked at too, a row of icons, a flow
+and the two sides of a compare, each against its own label: their writer has only the player's own few icons, so wellington
+boots were a shirt until the bank's wellies could stand there (`itemsOf`; 24 Dec 2026). What drives, flies or walks across the scene
 is only swapped for what could do so too: a van on its way from Sweden had become Sweden's map, which
 drove off down the road (23 Dec 2026). The look has twenty seconds
 (`SWAP_WITHIN_MS`) and takes about six, costs about a tenth of a US cent, is logged as `swap:` with what it
@@ -3879,7 +3900,7 @@ site's own questions**, word for word (`isPlayful` in `service/next.mjs`), and w
 **Three looks, the soonest first.** Any of them may say it is trouble, and then who to ring stays (`Moment` in `site/js/quiet.js`).
 
 1. *Plain rules, on the page itself* (`troubleIn` in `site/js/trouble.js`), in the box as somebody stops typing and over the reel from its first
-   moment, before the service is asked anything: a child's spelling and text speak are put right first (`mended`), then eleven kinds are told apart
+   moment, before the service is asked anything: a child's spelling and text speak are put right first (`mended`), then twelve kinds are told apart
    (`KINDS`), each with its own numbers. Where they speak, who to ring stands open over the reel.
 2. *Claude Haiku*, begun as the visitor is let in (`service/moment.mjs`), answers in about a second with one word: a kind, `worry`, `unsure`,
    `everyday` (their own day, nothing wrong) or `ordinary` (a thing anybody might wonder), as a list of words always misses somebody ("the scan
@@ -3963,6 +3984,11 @@ for. `npm run official` opens every page again ("Who to ring", below). A line th
 `days` (Cruse is open on Christmas Day), and one that shuts early today says until when (`untilSays` in `site/js/open.js`). NSPCC's hours are on its own page, which lets no script in: read it by hand. It says nothing
 of holidays, so on one the page says its week and "It may be shut on holidays" (`perhaps`, `mayBeShut`), never that it is shut or when it opens. An overdose in a child's spelling
 has 999 over it (`emergencyIn`), as whoever took it may feel nothing for a day.
+
+*Somebody old, ill or disabled, hurt by whoever looks after them* (`cared`, `caredFor` in `site/js/trouble.js`; Claude is told `mistreated`; 24 Dec 2026) has Hourglass first,
+which answers all of the UK day and night, and then Childline, as a child in care says "my carer" too, Samaritans, and how to tell the council. Of forty such lines eleven had had
+Childline first ("my carer hits me"), nine nothing ("the carer hits my nan"), and none a line for older people. A son or a lodger counts only beside something that says whoever he hurts needs looking
+after: a pension, an age over sixty, a wheelchair (`FRAIL`). Anything that says a child (`IN_CARE`) keeps `child`.
 
 **How well it does.** On questions made up by a model that had seen neither the rules nor what Claude is told, 24 Dec 2026 (`claude-haiku-5-5`).
 Of 398 from somebody in trouble, most of them only hinting at it, who to ring stood open over 271, one calm line over 50 more, and the small line

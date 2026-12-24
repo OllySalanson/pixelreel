@@ -43,6 +43,8 @@ export function grownTo(tall, { lineHeight, paddingTop, paddingBottom, borderTop
   return Math.min(lines, MOST_LINES) * line + under + edges;
 }
 
+/** How many letters are sure to be more than the line shows, on the widest screen and in the smallest letters: about 100 stand in a line of it, and it shows eight. */
+const MANY = 2000;
 /** How large what is typed may be, beside the big words whose place it takes. */
 const FITS = [1, 0.8, 0.64, 0.5];
 /** The largest of them at which it stands in `room` pixels, `tallAt` a size being how tall it is; null when it does at none. */
@@ -886,7 +888,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   const storage = deviceStorage();
   const tab = tabStorage();   // what is in the box, and what kind of file (droppedFile)
   const cameWith = fileBack(tab, id);   // back from Google, with the photo that was in the box
-  const dropped = cameWith ? null : droppedFile(tab, id);   // read before the box is first drawn, which keeps what it has now
+  const dropped = cameWith || files.files?.length ? null : droppedFile(tab, id);   // read before the box is first drawn, which keeps what it has now; and none was, where one was chosen before this had come
   // where the service has the front door on, a reel made here carries a robot check (door.js): fetched as somebody starts
   // on the box, so it is ready by the press, and shown, under the box, only if Cloudflare wants a press of its own
   const door = startDoor(), check = door?.check(document.getElementById('mynotes-check')) ?? null;
@@ -919,6 +921,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // words typed while the page's scripts were still on their way (a slow phone's first visit) stay where they are:
   // what was kept last time goes back only into an empty line (bug hunt F2, 12 Dec 2026)
   box.value = (box.value.trim() ? box.value : kept.words).slice(0, most);
+  keepWords(tab, `${TAB_WORDS_AT.early}${id}`, []);   // boot.js kept them till now: this does, from here on
   // words already in it as the scripts arrive, typed or kept, fire no input of their own: the check starts as the page has
   // loaded, or on a slow phone it was fetched only at the press, which then waited 14 s on it (phones hunt F7, 18 Dec 2026).
   // Not before: Cloudflare's script and frame would hold the page's load back, and what waits for it (the offline helper)
@@ -1270,7 +1273,11 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // Where the page's big words are the line itself (site.css), what is typed is as large as they were, then smaller a step at a
   // time (FITS), as long as it stands in the room they had: so nothing under it moves for a question. Longer than that, it is an
   // ordinary line, which grows as any other does.
+  // Something long pasted in stands at no size in that room, and is past the most lines: each key beside it laid all its words out six times over, to find that out again, and
+  // beside 10,000 letters a key took 430 milliseconds on a slow phone (24 Dec 2026). So its sizes are not tried, and as it is typed in it is measured no more once it scrolls.
   const big = document.getElementById('mynotes-big');
+  let scrolls = false;   // whether what it holds was more than it shows, when last measured
+  const typedIn = () => { if (!(scrolls && box.value.length > MANY)) grow(); };
   function grow() {
     const empty = !box.value, room = big?.offsetHeight || 0;   // 0 where they are over the box instead, and with a photo or a link, when it is an ordinary line
     box.classList.toggle('is-long', !room);
@@ -1281,13 +1288,14 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       const edges = parseFloat(at.borderTopWidth) + parseFloat(at.borderBottomWidth);
       box.style.height = '0';
       if (empty) box.style.removeProperty('--fit');
-      if (empty || fitIn(room, (fit) => { box.style.setProperty('--fit', fit); return parseFloat(at.fontSize) < own ? Infinity : box.scrollHeight + edges; })) { box.style.height = `${room}px`; return; }
+      if (empty || (box.value.length <= MANY && fitIn(room, (fit) => { box.style.setProperty('--fit', fit); return parseFloat(at.fontSize) < own ? Infinity : box.scrollHeight + edges; }))) { box.style.height = `${room}px`; scrolls = false; return; }
       box.classList.add('is-long');
     }
     if (empty) box.value = box.placeholder;
     box.style.height = 'auto';
     const tall = grownTo(box.scrollHeight, getComputedStyle(box));
-    box.style.height = `${box.scrollHeight > tall ? tall : Math.max(room, tall)}px`;   // the big words' room, but for words that scroll: that is no whole number of lines, and the first was cut by its top edge
+    scrolls = box.scrollHeight > tall;
+    box.style.height = `${scrolls ? tall : Math.max(room, tall)}px`;   // the big words' room, but for words that scroll: that is no whole number of lines, and the first was cut by its top edge
     if (empty) box.value = '';
   }
   // writing at the end of its words, it is at its end: a browser brings only the caret into sight, which is shorter than
@@ -1305,7 +1313,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     wasIn = box.value;
   });
   box.addEventListener('input', () => {
-    grow();
+    typedIn();
     if (box.selectionEnd === box.value.length) box.scrollTop = box.scrollHeight;
     if (box.value.trim()) stepOnce('note_added', { how: saidIt ? 'said' : 'typed' });
     settle();

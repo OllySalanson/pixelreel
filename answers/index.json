@@ -22,6 +22,18 @@
    "But watch out. Some females copy another kind's flashes, then eat the male who turns up."
   ]
  },
+ "how-do-pigeons-find-their-way-home": {
+  "from": "c7dccdbd448b9841",
+  "says": [
+   "Pigeons can tell direction in more than one way, as if they carried compasses inside them. And they learn the places around home.",
+   "They also use the Sun as a compass, allowing for the time of day. That tells them where north is.",
+   "They sense Earth's magnetic field, like a compass needle feeling for north. That works even when cloud hides the Sun overhead.",
+   "They learn rivers, roads and fields below from earlier flights. When those landmarks look familiar, they know which way home lies.",
+   "Young birds learn smells carried home on the wind. Together, sun, magnetism and sight mean they rarely rely on just one.",
+   "That's why birds carried miles away in baskets still turned straight for home. Messages were even tied to them in wartime.",
+   "So a pigeon heading home is using sun, magnetism and landmarks together. They have a map sense, and compasses built in."
+  ]
+ },
  "how-do-supermarkets-get-you-to-buy-more": {
   "from": "6972218b0c7e6498",
   "says": [
@@ -56,6 +68,17 @@
    "Tiny wires read that dip across the layer and pinpoint the spot. So the phone knows exactly where you touched.",
    "Thick gloves don't work, because they hold your finger too far away to pull on the charge. A special stylus pulls just as a finger does.",
    "So every tap pulls on a tiny charge at one spot. The screen simply reports where that was."
+  ]
+ },
+ "how-do-you-keep-cut-flowers-alive-longer": {
+  "from": "815ee5f694fbc39e",
+  "says": [
+   "Cut the stems under water, strip off any leaves that would sit below the water line, and put them straight into clean water.",
+   "Dirty water is the killer, because bacteria grow in it and block the stem, like silt blocking a drinking straw.",
+   "So wash the vase well first, fill it with fresh, lukewarm water, and add flower food if you have some.",
+   "Every two days, tip that water away, trim a little off each stem, and refill the vase clean again.",
+   "Keep the flowers cool and out of direct sun and draughts, away from fruit ripening nearby if you can.",
+   "Do those few things, and stems keep drinking properly, so blooms stay open and fresh for days longer."
   ]
  },
  "how-do-you-make-a-strong-password": {
@@ -140,6 +163,18 @@
    "So a copy must match those heights exactly, not just look similar. That close fit is the whole secret."
   ]
  },
+ "how-does-a-phone-know-its-your-face": {
+  "from": "082d34e1bd22b645",
+  "says": [
+   "Some phones map your face in depth, then check it against the face you saved when you set them up.",
+   "At setup, the phone spreads thousands of tiny infrared dots over your face. Together, they show your nose, eyes and chin in depth.",
+   "It turns that shape into numbers and saves them as a private template, not a photo. Later, it does the same sum and compares.",
+   "When you look at it, the phone flashes those dots again and reads your shape from how they land. It works in the dark too.",
+   "Your face changes a little every day, so the match need not be perfect. Glasses, a beard or a slight turn can still pass.",
+   "A flat photo fails because the dots land evenly, with no nose or eye sockets to measure. That depth is what makes copying hard.",
+   "If it cannot match you, perhaps in bright sun or with your face covered, it stays locked. Then your PIN is the backup, and that is why it's there."
+  ]
+ },
  "how-does-a-plane-stay-up": {
   "from": "ab52b08b2c3fa976",
   "says": [
@@ -153,12 +188,12 @@
   ]
  },
  "how-does-a-qr-code-still-work-when-torn": {
-  "from": "1245c79128a7a619",
+  "from": "14b71a24f34d3090",
   "says": [
-   "A torn QR code can still work because it hides spare copies inside. So a scanner can rebuild the bits that are missing.",
-   "The information isn't stored in just one place in that square. It's spread out, with safety copies tucked among the black and white blocks.",
+   "A torn QR code can still work because it hides spare clues inside. So a scanner can rebuild the bits that are missing.",
+   "The information isn't stored in just one place in that square. It's spread out, with spare clues tucked among the black and white blocks.",
    "First, the scanner finds the three big corners to get its bearings. Then it reads whatever blocks are still clear and undamaged.",
-   "The spare copies let it work out the gaps, like guessing a word you half-heard across a noisy room. It fills in the missing bits.",
+   "The spare clues let it work out the gaps, like guessing a word you half-heard across a noisy room. It fills in the missing bits.",
    "Some QR codes carry more spares than others. The toughest can lose nearly a third of their pattern and still work, but they look more crowded.",
    "But a tear can still beat the spares if too much is gone. Rip off half the square and a big corner goes too, leaving too little to rebuild from.",
    "So it's always worth trying to scan a damaged code. The spares doing the quiet rebuilding might be exactly enough to save it."
@@ -174,6 +209,18 @@
    "Air rushes in, breaks the siphon, and the flow stops. By now the flap has dropped shut, ready for the next flush.",
    "Fresh water enters through a valve, pushed by mains pressure. A float rises and switches it off at the level.",
    "So in a power cut, that toilet can still flush again. It only needs water pressure to refill its tank."
+  ]
+ },
+ "how-does-a-whole-song-fit-in-a-phone": {
+  "from": "a38b4a0e856b17fe",
+  "says": [
+   "A song becomes numbers, squeezed very small, and saved in your phone. Pressing play turns those numbers back into sound again.",
+   "When a song is recorded, a microphone listens thousands of times every second. Each time, it notes how loud the sound is then.",
+   "Those loudness notes become a long list of numbers. The phone stores each number as tiny switches, on or off.",
+   "Then the file is squeezed, dropping repeats and sounds your ears barely notice, rather like rolling clothes to pack a suitcase tight. That shrinks it a lot.",
+   "The squeezed file sits in a flash chip, with billions of tiny switches and no moving parts. That is why it is so small and sturdy.",
+   "When you press play, the phone unsqueezes the numbers and turns them back into changing loudness. A tiny speaker vibrates the air, and you hear the song.",
+   "So a three-minute song may take only a few million bytes. Thousands can fit inside, and each still sounds whole to your ears."
   ]
  },
  "how-does-autocorrect-guess-your-word": {
@@ -198,6 +245,18 @@
    "Steady noises like a plane engine or train hum are easiest to predict and cancel. Sudden bangs and voices change too fast.",
    "The earcups also block sound physically, like putting your hands over your ears. Together, you hear far less, though not complete silence.",
    "So it works by listening first, flipping the sound, then playing it back. That is why the hum fades when you switch it on."
+  ]
+ },
+ "how-does-non-stick-stick-to-the-pan": {
+  "from": "7c6ea79b234af9a0",
+  "says": [
+   "It sticks because the pan underneath is rough. Tiny pits in the metal give the coating something to grip.",
+   "Food slips off because the top coat is very slippery. The egg hardly clings to it at all.",
+   "First the pan is blasted until its surface feels gritty. That roughness gives the coating its grip.",
+   "A sticky primer goes into those pits and bakes hard. It holds like mud pressed into a boot tread.",
+   "More coats are sprayed on and heated until they melt together. Primer and top layers become one skin, locked into the pits.",
+   "Scratching breaks that skin, even if cooking seems fine. Once flakes lift, food catches there instead.",
+   "So use gentle utensils and wash the pan kindly. Then eggs keep sliding out, just as they should."
   ]
  },
  "how-does-soap-actually-clean-things": {
@@ -331,6 +390,18 @@
    "That's why one soft banana can hurry the bunch beside it along. It's not touch spreading ripeness, it's gas in the air."
   ]
  },
+ "why-do-boomerangs-come-back": {
+  "from": "972c1eb21733f4ba",
+  "says": [
+   "It comes back because its spinning arms lift unevenly as it flies. The stronger pull bends its flight round, back towards you.",
+   "Each arm is shaped like a small aeroplane wing, curved on top and flatter underneath. Air rushing over it pushes that arm towards its curved side.",
+   "You throw it spinning fast, nearly upright like a wheel. As it turns, one arm sweeps forward into the wind much faster than the other.",
+   "That faster arm catches more air and lifts harder, while the slower arm lifts less. The difference keeps twisting the boomerang's spin.",
+   "A spinning thing resists falling over, like a bicycle wheel rolling upright. Push it sideways and it leans and turns, instead of simply toppling.",
+   "So the unequal lift keeps turning the boomerang to face a little further round. Its pull always points in towards the middle, curving the path right round.",
+   "Throw it upright, spinning fast, and it circles back to your feet. Throw it badly, and it just drops. And some boomerangs are made to fly straight on."
+  ]
+ },
  "why-do-cables-tangle-themselves": {
   "from": "6d2081d551def42a",
   "says": [
@@ -388,6 +459,18 @@
    "As more water warms, bubbles rise farther before collapsing. Soon almost all the water is near 100 Celsius, or 212 Fahrenheit.",
    "Then a bubble can rise all the way without collapsing. With far fewer collapses, the noise suddenly drops.",
    "At a rolling boil, big bubbles burst at the surface and steam escapes. So it gets noisy again, just not in the same way."
+  ]
+ },
+ "why-do-old-books-smell-so-good": {
+  "from": "f89cd144fd1e3bc9",
+  "says": [
+   "Old books smell sweet because their paper is slowly breaking down. That breakdown lets off warm, vanilla-like scents.",
+   "Much of the paper in old books was made from wood pulp, full of lignin. In new paper, that lignin stays locked tight inside.",
+   "Over years, air, light and warmth loosen the paper fibres. The lignin falls apart into smaller, scented pieces.",
+   "Among them are vanillin, like real vanilla, and sweet-smelling furfural from the sugars in paper. They drift up from the page.",
+   "Ink, glue and old leather covers add their own notes too. Together they make that dusty, cosy smell people love.",
+   "New books have far less time to break down, so they smell mostly of ink and fresh paper. Age does the mixing.",
+   "So that lovely smell means the book is gently falling to pieces. Enjoy it, but handle old pages very gently."
   ]
  },
  "why-do-onions-make-you-cry": {
@@ -458,6 +541,18 @@
    "That means the jam itself creeps backwards down the road, even though every car in it is heading forwards.",
    "So when you reach it, the driver who braked is long gone, and there's nothing to see.",
    "You can help by leaving a good gap. Then you can ease off gently, and the braking needn't spread."
+  ]
+ },
+ "why-do-wheels-spin-backwards-in-films": {
+  "from": "fc91b9908879f1a3",
+  "says": [
+   "They are really turning forwards. They look backwards because the camera quietly misses most of the spin.",
+   "A camera doesn't record smoothly. It takes about twenty five whole still pictures every second.",
+   "Between one picture and the next, a fast wheel turns quite a long way. The camera isn't there to see it.",
+   "Every spoke looks much like the next one, so your brain matches it to the closest spoke nearby. It's like matching two snapshots of a fence.",
+   "But if the wheel turns just short of the next spoke, the closest match now sits slightly behind it. So the wheel seems to turn backwards.",
+   "A little faster looks forwards, and exactly in time it can look still. Helicopter rotors do the same trick on film.",
+   "Watch the real wheel and it turns forwards all along. Next time one looks backwards, remember the camera only showed you snapshots."
   ]
  },
  "why-do-your-feet-get-pins-and-needles": {
@@ -531,6 +626,17 @@
    "Eating slower usually stops it happening. If it starts, pressing your warm tongue to the roof of your mouth helps the vessels settle."
   ]
  },
+ "why-does-mint-taste-cold": {
+  "from": "5008e1c305b918cd",
+  "says": [
+   "Mint tastes cold because menthol tricks the cold sensors in your mouth. Your brain then reads that signal as cold.",
+   "The mint itself is not colder than the room. It just carries menthol in its leaves, ready to be crushed.",
+   "Special nerve endings notice real cold, and menthol opens them the same way. So they send their cold message anyway.",
+   "It's like a cat leaning on your doorbell. There's no visitor, but the bell still rings, and you go to answer.",
+   "That's why cold water feels icy after a mint. The cold and the menthol push those same sensors together.",
+   "So mint doesn't lower your mouth's temperature or cool your drink much. It simply convinces you that it already has."
+  ]
+ },
  "why-does-popcorn-pop": {
   "from": "76e5475002b9ae4d",
   "says": [
@@ -552,6 +658,18 @@
    "Gas collects on rough tiny spots, like bubbles clinging to ice in lemonade. Each bubble becomes a growing pocket.",
    "Opening suddenly drops the pressure, so each pocket expands and shoots upward. They carry cola with them as foam.",
    "Wait before opening, and the biggest bubbles rise and pop quietly. Less gas escapes together, so the fizz stays manageable."
+  ]
+ },
+ "why-does-the-tower-of-pisa-lean": {
+  "from": "f8c925bfbff2375b",
+  "says": [
+   "It leans because soft, uneven ground sank under its heavy weight. One side went down more, so the tower tilted.",
+   "Work began in 1173, with heavy marble storeys piled above a shallow foundation. It was only three metres, or ten feet, deep.",
+   "As it grew, the south side began sinking into soft clay and sand. It's like a heavy wardrobe sinking slowly into a soggy lawn.",
+   "The soil underneath wasn't one even layer. The weaker ground on the south gave way more, tilting the tower further every year.",
+   "Building stopped for wars and started again, for nearly two hundred years. Builders tried to correct the tilt, but each new floor made the soft ground settle more.",
+   "Engineers closed it in 1990 and spent years making it safer. They used cables and removed soil from the north side to ease the lean.",
+   "Repairs reduced the lean slightly and should keep it stable for centuries. It still leans today, but engineers watch it closely."
   ]
  },
  "why-does-toothpaste-ruin-orange-juice": {

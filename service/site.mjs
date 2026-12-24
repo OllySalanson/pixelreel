@@ -681,7 +681,7 @@ const PROMISES = [['money', 'Free'], ['person', 'No sign-up'], ['bin', 'Delete a
 
 /**
  * What the home page's box says of money where there is a till: how many reels are free and what more cost, in one breath, "3 free a
- * month, or 40 for £3". "Free to try", with Prices in the bar over it, left 5 readers in 8 wondering when it would ask for money, and
+ * month, or 40 for £3 a month", as without its last two words 5 readers in 8 took it for £3 once. "Free to try", with Prices in the bar over it, left 5 readers in 8 wondering when it would ask for money, and
  * the number alone, "3 free a month", did the same: they asked what came after it (24 Dec 2026). Its picture is a present, as a pound coin
  * "wants my money". The price is of the cheapest plan,
  * drawn as the first country it is sold in pays it, until the page knows where its visitor is (showCosts, place.js). `door` is
@@ -691,7 +691,7 @@ export function costSays(door) {
   const { free, till } = door ?? {};
   if (!till?.least || !free?.most) return '';
   const { reels, prices } = till.least, [usual] = Object.values(prices);
-  return `${free.most} free a ${free.period}<span data-costs="${escapeHtml(JSON.stringify(prices))}">, <span class="whole">or ${reels}${free.period === 'month' ? '' : ' a month'} for <span data-cost>${escapeHtml(usual)}</span></span></span>`;
+  return `${free.most} free a ${free.period}<span data-costs="${escapeHtml(JSON.stringify(prices))}">, <span class="whole">or ${reels} for <span data-cost>${escapeHtml(usual)}</span> a month</span></span>`;
 }
 
 /**
