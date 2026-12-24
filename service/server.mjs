@@ -199,7 +199,8 @@ async function handleReel(req, res, id, rest, context) {
     const before = status.follows ?? status.again ?? null;
     const mine = (before || status.cannot || status.help || reels.moment(status).asked || ['writing', 'failed'].includes(status.state)) && await reels.owns(id, req.headers['x-reel-key']);
     // `paused`: no reel could be made for anyone just then (Pause, limits.mjs), so its page offers the reels that are ready
-    if (status.state === 'failed') Object.assign(play, { error: whyNot(status, mine) }, status.paused ? { paused: true } : {});
+    // `givenBack`: it did not count as one of its maker's, which their page says
+    if (status.state === 'failed') Object.assign(play, { error: whyNot(status, mine) }, status.paused ? { paused: true } : {}, mine && status.givenBack ? { givenBack: true } : {});
     // and the reel kept ready nearest to what it was asked with, for its page to play at once instead (saved.mjs)
     if (mine && status.state === 'failed' && status.paused) {
       const instead = await context.saved?.nearest((await reels.notesOf(id)).join(' '), { place: whereOf(req.headers).place });
@@ -653,7 +654,7 @@ async function letIn(req, res, context, { source, button, press }) {
     source = await readableSource(source, { log: context.log });
     await writer.fits?.(source);   // too long to read is said here and now, while what was given is still in front of them
     begun = await reels.begin(source.kind === 'reel' ? source.title : WRITING_TITLE, {   // one made again has its name from the first, while it waits too
-      as: asPressed, owned: true, own, from, made, language: source.language, narrator: source.narrator, cannot: cannotOf(cannotDo(source), own), ...(source.kind === 'next' ? { follows: source.follows, sameMaker, notes: keptNotes(source) } : source.kind === 'notes' ? { notes: keptNotes(source) } : source.kind === 'reel' ? { again: source.again, sameMaker } : {})
+      as: asPressed, owned: true, own, from, made, counted: admitted ? context.door.countedOf(admitted) : null, language: source.language, narrator: source.narrator, cannot: cannotOf(cannotDo(source), own), ...(source.kind === 'next' ? { follows: source.follows, sameMaker, notes: keptNotes(source) } : source.kind === 'notes' ? { notes: keptNotes(source) } : source.kind === 'reel' ? { again: source.again, sameMaker } : {})
     });
   } catch (err) {
     notWritten?.();
@@ -1245,7 +1246,10 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
     owner: (writer && door?.owner) || null,
     trustProxy: trustProxy === true ? 1 : Math.max(0, Math.floor(Number(trustProxy)) || 0), fewestForwarded: Infinity
   };
-  if (context.door) context.door.paused = () => pause.held();
+  if (context.door) {
+    context.door.paused = () => pause.held();
+    reels.giveBack = (counted) => context.door.giveBack(counted);   // of a reel that cannot be heard (Reels.unheard)
+  }
   // The things to try in the box on the home page, each kept ready so that a press plays at once (saved.mjs), under the
   // print of what decides a reel (what the writer, the drawer, the critic and the matcher say of themselves). The service never makes
   // them: `npm run ready -- make` does, on a Claude Code login (keptReady). `kept` is for typed questions, and a test to hurry it.

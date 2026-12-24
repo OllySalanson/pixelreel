@@ -856,6 +856,24 @@ describe('an account\'s reel, handed to the next copy as a release stops the one
       assert.equal(fresh.money.holds.size, 0);
     }
   });
+
+  it('gives it back where the voice fails in the copy that takes over, which never let it in', async () => {
+    const day = { most: 3, period: 'day' }, accounts = new Accounts({ db, now: () => DAY }), { id } = await accounts.signIn(emailOf('bea@example.org'), 'email');
+    const made = async () => accounts.made(await accounts.find(id), day);
+    await accounts.take(id, day);
+    const begun = await old.reels.begin('Tea', { owned: true, counted: { account: id, taken: { period: 'day' } } });
+    assert.equal(await made(), 1);
+    old.reels.stopped = true;   // written by a copy that is stopping, so nothing of its voice is begun there
+    await old.reels.write(begun.id, tea);
+    assert.equal((await fresh.reels.status(begun.id)).state, 'queued');
+    const record = fresh.reels.record;
+    fresh.reels.record = async () => { throw new Error('the voice broke'); };
+    assert.equal(await fresh.reels.pickUp(begun.id), true);
+    await fresh.reels.idle();
+    fresh.reels.record = record;
+    old.reels.stopped = false;
+    assert.deepEqual([(await fresh.reels.status(begun.id)).state, await made()], ['failed', 0]);
+  });
 });
 
 describe('a reel given back across midnight', () => {
@@ -2375,6 +2393,29 @@ describe('a new reel through the front door', () => {
     }
     assert.equal(device.split('.').length, 4, 'the day and three reels');
     assert.equal((await ask({ ...at, 'x-reel-check': token(), cookie: device })).status, 401, 'the two that were made do');
+    await written();
+  });
+
+  it('gives back a reel that was written and could not be heard, to their device and their connection', async () => {
+    // told to try again, a visitor who did was asked to sign in (bug hunt, 24 Dec 2026)
+    const at = { 'x-forwarded-for': '192.0.2.79' }, record = reels.record;
+    reels.record = async () => { throw new Error('the voice broke'); };
+    let device = null;
+    for (let i = 0; i < 4; i++) {
+      const lost = await ask({ ...at, 'x-reel-check': token(), ...(device ? { cookie: device } : {}) });
+      assert.equal(lost.status, 200, 'more than their device has, or their connection, as none counts');
+      device = cookieOf(lost, MADE_COOKIE);
+      await written();
+      const { state, givenBack, counted } = await reels.status((await lost.json()).id);
+      assert.deepEqual([state, givenBack, counted], ['failed', true, undefined]);
+    }
+    reels.record = record;
+    for (let i = 0; i < 2; i++) {
+      const next = await ask({ ...at, 'x-reel-check': token(), cookie: device });
+      assert.equal(next.status, 200);
+      device = cookieOf(next, MADE_COOKIE);
+    }
+    assert.equal((await ask({ ...at, 'x-reel-check': token(), cookie: device })).status, 401, 'the two that play do count');
     await written();
   });
 
