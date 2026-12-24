@@ -1095,7 +1095,14 @@ describe('making a reel starts on the home page', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     // measured in the reader's letters, as a container's rem is Easier reading's size: at 1280 with the biggest, the box lost
     // a third of its width to a poster of a word a line
-    assert.match(css, /\n\.hero \{ container: hero \/ inline-size; \}\n\.hero-peek \{ display: none; \}\n@container hero \(min-width: 72rem\) \{\n {2}\.hero-in:has\(> \.hero-peek\) \{ grid-template-columns: minmax\(0, 46rem\) minmax\(15rem, 1fr\);/, 'beside the box only where the box keeps its own width');
+    assert.match(css, /\n\.hero \{ container: hero \/ inline-size; \}\n\.hero-peek \{ display: none; \}\n@container hero \(min-width: 72rem\) \{\n {2}\.hero > \.hero-in \{ grid-template-columns: minmax\(0, 46rem\) minmax\(15rem, 1fr\);/, 'beside the box only where the box keeps its own width');
+    // Firefox 115, the last for Windows 7, knows @container and not :has(): where the example's own column was in a rule with :has(),
+    // skipped, and its place was not, the big words went down the page a letter to a line (24 Dec 2026)
+    const beside = /\n@container hero \(min-width: 72rem\) \{\n([\s\S]*?)\n\}/.exec(css)[1];
+    assert.doesNotMatch(beside.replace(/\/\*[\s\S]*?\*\//g, '').split('\n').filter((rule) => /grid-(?:template-)?column/.test(rule)).join('\n'), /:has\(/, 'no column of it leans on :has()');
+    assert.match(css, /\n@supports not selector\(:has\(\*\)\) \{\n {2}\.watch-pair > \.mynotes \{ contain: none;/, 'and the box on a reel\'s page, under the player there, is as tall as what it holds');
+    assert.doesNotMatch(css.replaceAll('-webkit-mask: var(--cut); mask: var(--cut);', ''), /[;{ ]mask: /, 'a mask by both its names: a Chrome before 120 drew a solid square');
+    for (const [rule] of css.matchAll(/[^{}]*height: 100dvh;/g)) assert.match(rule, /height: 100vh; height: 100dvh;$/, 'a panel is as tall as the screen in a Chrome before 108 too');
     assert.match(css, /\n {2}\.hero-in > \.hero-peek \{ display: block; grid-column: 2; grid-row: 2; align-self: start;/, 'at the box\'s top');
     assert.match(css, /\n {2}\.hero-in:has\(> \.make-newest\) > \.hero-peek \{ grid-row: 3; \}/, 'beside the box when the way to someone\'s newest reel is over it');
     // its Play a button's height, bigger than a poster's in a grid: a fresh marker found it small (16 Dec 2026)
@@ -4713,14 +4720,14 @@ describe('the box', () => {
     assert.match(notes, /const ticked = picked\(\);(\s*\/\/[^\n]*)*\s*trying\.hidden = offering \? noneReady : !ticked && \(words \|\| Boolean\(link\) \|\| Boolean\(clipped\)\);\s*for \(const one of tries\) \{\s*one\.disabled = busy;\s*one\.setAttribute\('aria-pressed', String\(one === ticked\)\);/, 'and they go once something of the visitor\'s own is in it, unless they are offered in its place (where none is kept for the visitor, they go then too: offerOnly)');
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     // an arrow up into the box, never a +, which read as "add to basket" (usability test, 12 Dec): drawn, so it has no words for a screen reader
-    assert.match(css, /\.mynotes-try-one::before \{ content: ''; flex: none; align-self: stretch; min-inline-size: 2\.75rem; background: var\(--box-mark\);\s*mask: url\("data:image\/svg\+xml,[^"]+viewBox='0 0 8 9'[^"]+"\) center \/ calc\(var\(--u\) \* 4\) calc\(var\(--u\) \* 4\.5\) no-repeat; \}/);
+    assert.match(css, /\.mynotes-try-one::before \{ content: ''; flex: none; align-self: stretch; min-inline-size: 2\.75rem; background: var\(--box-mark\);\s*--cut: url\("data:image\/svg\+xml,[^"]+viewBox='0 0 8 9'[^"]+"\) center \/ calc\(var\(--u\) \* 4\) calc\(var\(--u\) \* 4\.5\) no-repeat; -webkit-mask: var\(--cut\); mask: var\(--cut\); \}/);
     assert.doesNotMatch(css, /\.mynotes-try-one::before \{ content: '\+'/);
     assert.match(css, /@media \(forced-colors: active\) \{[\s\S]*?\n {2}\.mynotes-try \.mynotes-try-one::before \{ forced-color-adjust: none; background: ButtonText; \}/, 'and in high contrast it is still there');
     assert.match(css, /\n\.mynotes-try \{ container-type: inline-size; \}\n@container \(max-width: 16\.5rem\) \{\n {2}\.mynotes-try-one \{ gap: 0\.6rem; padding: var\(--u\) calc\(var\(--u\) \* 3\); \}\n {2}\.mynotes-try-one::before \{ min-inline-size: calc\(var\(--u\) \* 5\); \}\n\}/);
     // on a phone the room inside the panel's edges does not grow with the letters (round P12 on a phone, Maureen)
     assert.match(css, /\n@media \(max-width: 30rem\) \{ \.mynotes \{ padding-inline: calc\(var\(--u\) \* 3\); \} \}/);
     assert.match(css, /\n\.mynotes-try-one\[aria-pressed='true'\] \{ box-shadow: inset 0 0 0 calc\(var\(--u\) \/ 2\) var\(--box-mark\); \}/);
-    assert.match(css, /\n\.mynotes-try-one\[aria-pressed='true'\]::before \{\s*mask: url\("data:image\/svg\+xml,[^"]+"\) center \/ calc\(var\(--u\) \* 5\) calc\(var\(--u\) \* 3\.5\) no-repeat; \}/);
+    assert.match(css, /\n\.mynotes-try-one\[aria-pressed='true'\]::before \{\s*--cut: url\("data:image\/svg\+xml,[^"]+"\) center \/ calc\(var\(--u\) \* 5\) calc\(var\(--u\) \* 3\.5\) no-repeat; -webkit-mask: var\(--cut\); mask: var\(--cut\); \}/);
     // as wide as the panel, never as wide as a long word (1.5 pixels too wide, it scrolled sideways)
     assert.match(css, /\n\.mynotes-try \{[^}]*display: grid; grid-template-columns: minmax\(0, 1fr\);/);
     assert.match(css, /\n\.mynotes-try-list \{ display: grid; grid-template-columns: minmax\(0, 1fr\);/);
