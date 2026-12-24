@@ -111,7 +111,7 @@ export function raisedIn(plain, html) {
     const small = /^\d{1,3}$/.test(number) && FOOT.test(html.slice(end, end + 4000)) ? `${/[\p{L}\p{Nd}]$/u.test(before) ? ' ' : ''}${number}` : raisedAfter(before, number);
     if (small === number || !number) continue;
     // its spaces may be written another way in the plain words, and a new line is one
-    const said = before.trimStart().split(/\s+/).map((one) => one.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+'), found = new RegExp(`${said}(${number.replace(/[-+]/g, '\\$&')})(?!\\d)`, 'u').exec(rest);
+    const said = before.trimStart().split(/\s+/).map((one) => one.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+'), found = new RegExp(`${said}(${number.replace('+', '\\+')})(?!\\d)`, 'u').exec(rest);
     if (!found || (!said && found.index)) { missed++; continue; }
     const at = found.index + found[0].length;
     words += rest.slice(0, at - found[1].length) + small;
@@ -119,7 +119,7 @@ export function raisedIn(plain, html) {
     before = '';
     from = end;
   }
-  return words + rest;
+  return fractions(words + rest);
 }
 
 /** Words that stand crossed out, which whoever wrote them no longer says. */
