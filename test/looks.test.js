@@ -94,6 +94,16 @@ describe('the You of a reel', () => {
     assert.deepEqual([small[1].is, small[1].known.you], ['baby', undefined], 'but not as they were long ago');
   });
 
+  test('is them in a scene that names nobody too, and in one that says what they are at', () => {
+    // 50 of the 265 places where a kept reel has its You were drawn as somebody else, or as nobody (24 Dec 2026)
+    const one = (id, label, is = 'person') => ({ id, is, spot: 'left', ...(label ? { label } : {}) });
+    const of = (...pictures) => samePeople(pictures.map((things) => stage(things)), [], you).map((p) => p.things.map((th) => Boolean(th.known?.you)));
+    assert.deepEqual(of([one('you', 'You')], [one('you')], [one('you', 'Washing up')], [one('you2')]).flat(), [true, true, true, true]);
+    assert.deepEqual(of([one('you', null, 'woman')]), [[true]], 'one a reel never names is known by its id');
+    assert.deepEqual(of([one('walker', 'At home')], [one('walker', 'You')]).flat(), [true, true], 'and one it names later, before it does');
+    assert.deepEqual(of([one('you', 'You'), one('friend', 'Your friend')], [one('friend')], [one('girl', 'You, young', 'girl')]).flat(), [true, false, false, false], 'never a friend, nor You as a child');
+  });
+
   test('is drawn so: their own rows and colours, in a reel that is otherwise the same', () => {
     const raw = { format: REEL_FORMAT, title: 'Popcorn', scenes: [{ title: 'One', caption: 'You eat it.', picture: scenes[0] }] };
     const drawn = (told) => { const px = createKit(fakeContext()), sprites = []; px.sprite = (rows, x, y, scale, flip, colours) => { sprites.push([rows, colours]); }; reelFromData(raw, { you: told }).scenes[0].draw(5, px); return sprites; };

@@ -9010,10 +9010,16 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
   the heads five times, the crowd twice and the old one once. The two who had not chosen the heads for want of somebody like them, a wheelchair you can see
   and a woman with no hair, were asked again once both were there, and both chose it: seven of eight, and changing a question no harder to do than before.
 - Wide of words on purpose: "None of them" became "Draw me plain", as somebody who has had a year of being none of them should not have to press it.
+- **All the way through** (mended the same day). They were You only where the word is under them. In 50 more places of the 265, in 15 of the kept reels, the scene
+  names nobody, or says what You are at ("Washing up"), and a peg stood there again. Now whoever a reel calls You anywhere is You everywhere (`samePeople`).
 
 | Waiting for a reel, then a scene of it, on a laptop, and the wait on a phone: before, then now |
 | --- |
 | ![Two rows of three pictures. Before: beside the reel being made, three lines that say it plays here when it is ready, send it to anybody, and it stays in Your reels; then the reel, where You is a gold outline beside a tub of popcorn. Now: Which one is you? Or just wait. Only this device knows, over six rows of six small faces of all kinds, two of them in wheelchairs; then the reel, where You is an older man with glasses and a stick beside the popcorn; and a phone, where somebody has just been chosen and stands at the end of the row beside Reelie.](log/v437-which-one-is-you.jpg) |
+
+| Four scenes that name nobody: before, then now, for somebody who chose the man in the turban |
+| --- |
+| ![Two rows of four scenes: a market stall and a loaf, a planet and a star, a lock and a key, a compass and a map. Before: in each a gold peg of a person with no face. Now: in each the same man, with a dark turban, a white beard and an open grey shirt](log/v437-you-all-through.jpg) |
 
 ### Version 438
 
