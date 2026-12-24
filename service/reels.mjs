@@ -1419,6 +1419,16 @@ export class Reels {
   }
 
   /**
+   * Who and what was in reel `id` before its scenes were drawn again, for the bow at its end (bow.js): a drawn answer is one big picture, with
+   * nobody in it to come back on. Null for a reel with none, whose own scenes say so.
+   */
+  async cast(id) {
+    const raw = await this.written(id);
+    if (!raw || this.drawnMark(raw) === null) return null;
+    return { scenes: raw.scenes.map(({ say, caption, picture }) => ({ say, caption, picture })), ...(raw.drawings ? { drawings: raw.drawings } : {}) };
+  }
+
+  /**
    * Reel `id`'s reel.json, `raw`, with each scene in the weather it is about, as one written now has it (weathered in bank.mjs): in
    * reels made before, penguins stood on ice in sunshine. Nothing is written, so the reel kept is as it was made. Where anything fails, `raw` as it is.
    */

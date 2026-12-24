@@ -47,13 +47,16 @@ const STOPPED = 'You have stopped', STOPPED_SAYS = `${STOPPED}. No more will be 
 
 const reelsSay = (n) => `${n} new reel${n === 1 ? '' : 's'}`;
 
+/** The big words where a card did not pay, over how it stands (paySays): the one thing that matters until it does. */
+export const LATE_SAYS = 'Your card did not pay';
+
 /** How what somebody pays stands (`pay`, Till.shown), in words. */
 export function paySays(pay, { now = Date.now(), zone = pay?.zone } = {}) {
   if (!pay) return '';
   const day = pay.until ? daySays(pay.until, zone) : '';
   if (pay.state === 'ends') return `${STOPPED_SAYS} What you paid for lasts until ${day}.${pay.refund > now ? ` Want your money back? Email ${pay.seller} by ${daySays(pay.refund, zone)}.` : ''}`;
   if (pay.state === 'over') return `${STOPPED_SAYS}${pay.until > now ? ` What you paid for lasts until ${day}.` : ''}`;
-  if (pay.state === 'late') return `Your card did not pay this month's ${pay.price}. Change it, or you go back to free.${pay.left ? ` You can still make ${reelsSay(pay.left)}, for a few days.` : ''}`;
+  if (pay.state === 'late') return `We could not take this month's ${pay.price}. Change your card, or you go back to free.${pay.left ? ` You can still make ${reelsSay(pay.left)}, for a few days.` : ''}`;
   return pay.until > now ? `${pay.name}: ${pay.reels} more on ${day}, for ${pay.price}.` : `${pay.name}: ${pay.price} a month. This month's payment is on its way.`;
 }
 
@@ -139,7 +142,7 @@ export function paidNow() {
 export function thanksSays(pay, { zone = pay.zone } = {}) {
   const day = pay.until ? daySays(pay.until, zone).replace(' ', '\u00a0') : '';
   return {
-    has: `${pay.taken ? `You paid ${pay.taken}. ` : ''}You have ${reelsSay(pay.left)}${day ? ` to make by ${day}` : ''}.`,
+    has: `${pay.taken ? `You paid ${pay.taken}. ` : ''}You have ${reelsSay(pay.left)}${day ? `, to use any time until ${day}` : ''}.`,
     next: pay.state === 'on' && day ? `From ${day}, ${pay.price} a month for ${pay.reels} fresh ones.` : ''
   };
 }
@@ -222,6 +225,8 @@ export function startPlan({ changed = () => {} } = {}) {
     shown = now;
     const { pay = null } = now;
     const late = pay?.state === 'late', ends = pay?.state === 'ends';
+    $('you-late').hidden = !late;   // in the place of how many reels are left, which door.js writes, whenever it likes
+    $('you-late').previousElementSibling.hidden = late;
     $('you-plan').textContent = ends ? '' : paySays(pay);
     $('you-plan').hidden = !pay || ends;   // one who has stopped is told on the line where they did
     $('you-when').hidden = ['on', 'late'].includes(pay?.state);   // when more come, said with what they cost instead
@@ -267,6 +272,7 @@ const CHOSEN = 'pixelreel-plan', CHOSEN_MS = 30 * 60_000;
 export function startPlans(door) {
   const $ = (id) => document.getElementById(id), pick = $('plans-pick'), says = $('plans-says'), step = $('till-pay'), go = $('till-go'), change = $('till-change'), account = $('plans-you'), card = $('plans-card'), wall = $('plans-wall');
   const cards = [...pick.querySelectorAll('[data-plan]')], move = $('till-move'), sure = $('till-sure'), hand = restless();
+  const title = $('plans-title'), asks = [...title.childNodes];
   let shown = null, chosen = null, from = null, sum = {};
 
   const paint = (now) => {
@@ -277,6 +283,7 @@ export function startPlans(door) {
       one.hidden = !plan;
       if (plan) one.querySelector('[data-price]').textContent = plan.price;
     }
+    title.replaceChildren(...(late ? [LATE_SAYS] : asks));
     if (wall) wall.hidden = cards.every((one) => one.hidden);
     account.hidden = !pay;
     card.hidden = !late;   // the one thing to press, then: Get more now leads here, and there was nothing to press for it (23 Dec 2026)

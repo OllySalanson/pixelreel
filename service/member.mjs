@@ -3,7 +3,7 @@
 // (site/js/you.js, till.js) puts in what is somebody's own. How many reels are left, and the plan they have, are put in before
 // the page is first drawn, from what this device saw last (leftHere in site/js/door.js, boot.js), so nothing jumps.
 // `escape` is escapeHtml (site.mjs), which this may not ask for itself, as site.mjs asks for this.
-import { WHO_AT, WHO_SAYS } from '../site/js/till.js';
+import { LATE_SAYS, WHO_AT, WHO_SAYS } from '../site/js/till.js';
 import { WHY } from './numbers.mjs';
 
 const tick = (id, words) => `<label class="mynotes-more"><input type="checkbox" id="${id}"><span class="mynotes-more-box" aria-hidden="true"></span><span>${words}</span></label>`;
@@ -51,7 +51,7 @@ export function youHtml(door, { reelie }) {
   return `<p class="account-says" id="you-lost" role="status"></p>
     <div id="you-cards">
       <ul class="you-list" role="list"${till ? ' id="till"' : ''}>${line({
-    more: ' class="you-top"', id: 'you-band-title', title: free ? '<span data-left-says></span>' : 'As many new reels as you like',
+    more: ' class="you-top"', id: 'you-band-title', title: `${free ? '<span data-left-says></span>' : '<span>As many new reels as you like</span>'}${till ? `<span id="you-late" hidden>${LATE_SAYS}</span>` : ''}`,
     says: `<p id="you-when" data-left-more></p>${till ? '<p id="you-plan" hidden></p><p class="you-offer"><span class="whole" data-plan-more></span> <span class="whole">Stop any time, in one press.</span></p><p class="account-says" id="till-says" role="status"></p>' : ''}`,
     end: till ? '<a class="btn btn-gold you-offer" id="you-offer" href="/plans">Get more reels</a><a class="btn btn-paper btn-small" id="till-plans" href="/plans" hidden>Change plan</a>' : '',
     beside: `\n          ${heapSvg(reelie, { from: 60, to: 180 })}`

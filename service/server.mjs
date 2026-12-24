@@ -28,6 +28,7 @@ import { PRESS_PACK, pressPack } from './press.mjs';
 import { DAFT_FIRST, daftReel } from './daft.mjs';
 import { GROUP_NAME, readShelf, shelfFile } from './shelf.mjs';
 import { sendBytes, sendSqueezed, sendStatic, squeezed, squeezedNow, tagOf } from './static.mjs';
+import { backchatFor } from './backchat.mjs';
 import { nextQuestions } from './next.mjs';
 import { untilTold } from './notes-told.mjs';
 import { againTitle, called, cannotDo, CHAIN_MAX, languageOf, MAX_JSON_BODY, narratorOf, oneQuestion, OWN_NAMES, PDF_MAX, sourceOf, TryError, whereOf } from './try.mjs';
@@ -240,6 +241,8 @@ async function handleReel(req, res, id, rest, context) {
       // or how its MP4 is getting on, for the page waiting to share it (Send it): 'none' (not asked for), 'queued', 'making', with how much is drawn, or 'failed'
       else Object.assign(play, { videoState: status.video ?? 'none' }, status.video === 'making' ? { videoPart: status.videoPart ?? 0 } : {});
     }
+    const cast = play.reel ? await reels.cast(id) : null;   // who is in it, where its pictures are drawn answers and do not say
+    if (cast) play.cast = cast;
     sendSqueezed(req, res, 200, squeezedNow(req, JSON.stringify(play)), { ...SAFE, ...UNLISTED, 'content-type': 'application/json', 'cache-control': 'no-store', 'access-control-allow-origin': '*' });
     return;
   }
@@ -247,6 +250,14 @@ async function handleReel(req, res, id, rest, context) {
     // what to offer whoever was sent it at its end: questions whose reels are ready where they are (next.mjs). Asked for by
     // its page as it is played (watch.js), so opening a link waits for none of it. Nothing where there is nothing to offer
     sendJson(res, 200, { next: await nextFor(context, id, status, whereOf(req.headers).place) }, UNLISTED);
+    return;
+  }
+  if (rest === 'cast.json') {
+    // what everybody in it says for themselves at its end, pressed (backchat.mjs), asked for by its maker's page as it is played. Nothing where
+    // a joke has no place, nor on one that says who to ring
+    const about = helpSent(status, reels.draftOf(id)) ? null : await aboutReel(context, id, status);
+    const [ready, manifest] = about ? await Promise.all([context.saved?.offered(whereOf(req.headers).place), reels.manifest(id)]) : [];
+    sendJson(res, 200, { says: about ? backchatFor(about.reel, { id, about, ready: ready ?? [], seconds: secondsOf(about.reel, manifest) }) : {} }, UNLISTED);
     return;
   }
   if (rest === 'card.png') {
@@ -282,10 +293,22 @@ const sendJson = (res, status, value, extra = {}) => res.writeHead(status, { ...
 
 /** What to offer at the end of reel `id`, for somebody in `place` (nextQuestions): nothing in a language the ready reels are not in, nor where none are kept. */
 async function nextFor({ reels, saved }, id, status, place) {
-  if (!saved || status.state !== 'ready' || (status.language && status.language !== 'english')) return [];
-  const [ready, asked, reel] = await Promise.all([saved.offered(place), reels.notesOf(id), reels.reel(id)]);
+  const [about, ready] = await Promise.all([saved ? aboutReel({ reels }, id, status) : null, saved?.offered(place)]);
+  return about ? nextQuestions({ ...about, id }, ready ?? []) : [];
+}
+
+/** What a reel in English is about, once it is written (it can be watched before its last line is recorded), for whoever chooses what goes at its end (next.mjs, backchat.mjs), with the reel itself; null for any other. */
+async function aboutReel({ reels }, id, status) {
+  if (!['recording', 'ready'].includes(status.state) || (status.language && status.language !== 'english')) return null;
+  const [asked, reel] = await Promise.all([reels.notesOf(id), reels.written(id)]);   // as written: a drawn answer has nobody in it
   const captions = (reel?.scenes ?? []).map((scene) => scene.caption ?? '').join('\n');
-  return nextQuestions({ id, asked: asked.join('\n'), title: status.title, captions, topic: status.topic ?? null, careful: status.careful === true }, ready ?? []);
+  return { asked: asked.join('\n'), title: status.title, captions, topic: status.topic ?? null, careful: status.careful === true, reel };
+}
+
+/** How many seconds each scene of `reel` is said for, as its recordings (`manifest`) have it: NaN for one still to be recorded. */
+function secondsOf(reel, manifest) {
+  const took = new Map((manifest?.clips ?? []).map((clip) => [clip.text, clip.seconds]));
+  return (reel?.scenes ?? []).map((scene) => took.get(scene.say) ?? NaN);
 }
 
 /**

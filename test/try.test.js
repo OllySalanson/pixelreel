@@ -1906,7 +1906,7 @@ describe('make it right here, over HTTP', () => {
       assert.equal((await playOf(trip.id, '?seen=', trip.key)).follows.id, bed.id);
       const page = await (await fetch(`${local}/r/${trip.id}`)).text();
       assert.doesNotMatch(page, new RegExp(`${bed.id}|Dry nights|Bea|wets`), 'nor is it in the page itself');
-      for (const rest of ['embed', 'next.json']) assert.doesNotMatch(await (await fetch(`${local}/r/${trip.id}/${rest}`)).text(), new RegExp(`${bed.id}|Dry nights|Bea|wets`), rest);
+      for (const rest of ['embed', 'next.json', 'cast.json']) assert.doesNotMatch(await (await fetch(`${local}/r/${trip.id}/${rest}`)).text(), new RegExp(`${bed.id}|Dry nights|Bea|wets`), rest);
     });
 
     it('gives why no reel was made of it, in Claude\'s own words, only to whoever asked', async () => {
