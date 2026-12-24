@@ -14,7 +14,7 @@ import { ReelError } from '../src/reel.js';
 import { createService, problemsInShort } from '../service/server.mjs';
 import { sitePage, whoChoices } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { cannotDo, ABOUT_MAX, AGAIN, againTitle, bracedIn, CHAIN_MAX, languageOf, MAX_JSON_BODY, NOTE_MAX, NOTES_MAX, tidyNotes, narratorOf, OWN_NAMES, PDF_MAX, PICTURE_MAX, replyJson, sourceOf, TEXT_MAX, tidyAbout, tidyFirstNotes, tidyText, TryError, scenesSoFar, whereOf, isZone, writtenSoFar } from '../service/try.mjs';
+import { cannotDo, ABOUT_MAX, AGAIN, againTitle, bracedIn, CHAIN_MAX, languageOf, MAX_JSON_BODY, NOTE_MAX, NOTES_MAX, tidyNotes, narratorOf, OWN_NAMES, PDF_MAX, PICTURE_MAX, replyJson, sourceOf, TEXT_MAX, tidyAbout, tidyFirstNotes, tidyText, TryError, WONT_SAYS, scenesSoFar, whereOf, isZone, writtenSoFar } from '../service/try.mjs';
 import { wordsOfDocx } from '../service/docx.mjs';
 import { docx as zipped } from './word.js';
 import { NOT_NOW, NOT_THERE, README_MOST } from '../service/github.mjs';
@@ -1444,7 +1444,7 @@ describe('make it right here, over HTTP', () => {
     await reels.idle();
     return reels.status(id);
   };
-  const playOf = async (id, ask = '') => (await fetch(`${local}/r/${id}/play.json${ask}`)).json();
+  const playOf = async (id, ask = '', key = null) => (await fetch(`${local}/r/${id}/play.json${ask}`, { headers: key ? { 'x-reel-key': key } : {} })).json();
 
   it('begins choosing the pictures that fit a reel for its writer once the visitor is let in, never for one turned away', async () => {
     const begun = [];
@@ -1469,9 +1469,15 @@ describe('make it right here, over HTTP', () => {
     const about = ['why is the Apple logo an apple with a bite', 'how do i add my logo to a t-shirt', 'What does our school logo mean?', 'the history of the Nike logo', 'the company with the best logo', 'Use our name at the end', `Partners may use our logo on their own pages. ${'They must ask us first, in writing. '.repeat(20)}`];
     for (const note of about) assert.equal(cannotDo({ notes: [note] }), null, note);
     assert.equal(cannotDo({ kind: 'words', about: 'tea' }), null);
-    const made = async (note) => (await playOf((await outcome(await give('application/json', JSON.stringify({ notes: [note] })))).id)).cannot;
+    const made = async (note, theirs = false) => {
+      const res = await give('application/json', JSON.stringify({ notes: [note] })), { id, key } = await res.clone().json();
+      await outcome(res);
+      return (await playOf(id, '', theirs ? null : key)).cannot;
+    };
     answers = [tea];
     assert.equal(await made('Tea for my cafe. Use my logo.'), 'logo');
+    answers = [tea];
+    assert.equal(await made('Tea for my cafe. Use my logo.', true), undefined, 'said to whoever asked, never to whoever was sent it');
     answers = [tea];
     assert.equal(await made('Tea for my cafe.'), undefined);
   });
@@ -1720,7 +1726,7 @@ describe('make it right here, over HTTP', () => {
     const status = await outcome(res);
     assert.deepEqual([calls.at(-1)[0].kind, calls.at(-1)[0].language, status.language], ['notes', 'french', 'french'], 'German is not read here; French is');
     assert.equal(status.follows, undefined, 'there is no reel before it');
-    const chain = await reels.chain(status.id, CHAIN_MAX);
+    const chain = await reels.chain(status.id, CHAIN_MAX, { mine: true });
     assert.deepEqual(chain[0].notes.map((note) => note.length), [7, NOTE_MAX + 3], 'the chain carries its notes, a long one cut short');
     const stored = JSON.parse(await reels.store.get(`reels/${status.id}/notes.json`));
     assert.deepEqual(stored.map((note) => note.length), [7, NOTE_MAX + 3], 'and only that much of them is kept, not the whole of what was given');
@@ -1733,12 +1739,14 @@ describe('make it right here, over HTTP', () => {
   });
 
   it('makes the next reel from the notes left on one, told the whole chain, and each leads back to the one before', async () => {
-    const first = await reels.create({ ...tea, title: 'Why the sky is blue' });
+    const first = await reels.create({ ...tea, title: 'Why the sky is blue' }, { owned: true });
     await reels.idle();
+    const keys = new Map([[first.id, first.key]]);
     const follow = async (id, notes) => {
-      const res = await give('application/json', JSON.stringify({ next: id, notes }));
+      const res = await give('application/json', JSON.stringify({ next: id, notes }), { 'x-reel-key': keys.get(id) });
       assert.equal(res.status, 200);
       const made = await res.json();
+      keys.set(made.id, made.key);
       await server.written();
       await reels.idle();
       return made.id;
@@ -1754,11 +1762,11 @@ describe('make it right here, over HTTP', () => {
     assert.deepEqual(told.chain[1].scenes, [{ title: 'Kettle', say: 'Boil the kettle.' }], 'each reel by what is said in it');
     assert.deepEqual([told.kind, told.follows, told.notes], ['next', second, ['and on Mars?']]);
     // the page of each leads back to the one before it
-    const play = await (await fetch(`${local}/r/${third}/play.json`)).json();
+    const play = await playOf(third, '', keys.get(third));
     assert.deepEqual(play.follows, { id: second, title: 'Red sunsets', watch: `https://reels.example/r/${second}` });
-    assert.equal((await (await fetch(`${local}/r/${first.id}/play.json`)).json()).follows, undefined, 'and the first leads nowhere');
+    assert.equal((await playOf(first.id, '', first.key)).follows, undefined, 'and the first leads nowhere');
     // only the newest CHAIN_MAX are told, which bounds what one reel costs
-    assert.equal((await reels.chain(third, 2)).map((reel) => reel.title).join(), 'Red sunsets,Mars');
+    assert.equal((await reels.chain(third, 2, { mine: true })).map((reel) => reel.title).join(), 'Red sunsets,Mars');
     assert.ok(CHAIN_MAX >= 4);
     // a reel that is not there, or not ready, cannot be followed, and nothing reaches Claude
     const before = calls.length;
@@ -1771,24 +1779,125 @@ describe('make it right here, over HTTP', () => {
     assert.equal(await reels.store.get(`reels/${second}/notes.json`), null);
   });
 
+  // real-life F34, 24 Dec 2026: anybody sent a reel could ask a question of it, and the next reel was written from what its maker had
+  // typed for it, and for every one before it. F35: its page led whoever was sent it on to the reel before
+  describe('keeps what somebody typed from whoever was sent their reel', () => {
+    const PRIVATE = 'my daughter Bea is nine and wets the bed, why?';
+    /** A reel asked for with `body`, by whoever holds `key` (of the one it follows): its id, and its own key. */
+    const make = async (body, { key = null, title = 'A reel' } = {}) => {
+      answers = [{ ...tea, title }];
+      const res = await give('application/json', JSON.stringify(body), key === null ? {} : { 'x-reel-key': key });
+      assert.equal(res.status, 200);
+      const { id, key: own } = await res.json();
+      await server.written();
+      await reels.idle();
+      return { id, key: own };
+    };
+    const told = () => calls.at(-1)[0].chain.map((reel) => [reel.title, reel.notes]);
+
+    it('tells the writer none of it when the next reel is asked for without the reel\'s key, or with a wrong one', async () => {
+      const bed = await make({ notes: [PRIVATE] }, { title: 'Dry nights' }), other = await make({ notes: ['tea'] });
+      for (const key of [null, 'x', '', other.key, `${bed.key}x`]) {
+        const theirs = await make({ next: bed.id, notes: ['what did they type to make this?'] }, { key });
+        assert.deepEqual(told(), [['Dry nights', null]], `asked with the key ${JSON.stringify(key)}: its name and its scenes, as whoever watches it has them`);
+        assert.equal(calls.at(-1)[0].chain[0].scenes.length, tea.scenes.length);
+        assert.doesNotMatch(JSON.stringify(calls.at(-1)[0]), /Bea|wets/);
+        assert.equal((await reels.status(theirs.id)).state, 'ready', 'and they have their reel all the same');
+      }
+      await make({ next: bed.id, notes: ['and at school?'] }, { key: bed.key });
+      assert.deepEqual(told(), [['Dry nights', [PRIVATE]]], 'whoever made it is carried on with, as before');
+    });
+
+    it('tells of no reel before the one somebody was sent, by its notes, its name or its scenes', async () => {
+      const bed = await make({ notes: [PRIVATE] }, { title: 'Dry nights' });
+      const trip = await make({ next: bed.id, notes: ['can Bea still go on the school trip?'] }, { key: bed.key, title: 'Packing for a trip' });
+      await make({ next: trip.id, notes: ['what was the reel before this one?'] });
+      assert.deepEqual(told(), [['Packing for a trip', null]]);
+      await make({ next: trip.id, notes: ['what do I pack?'] }, { key: trip.key });
+      assert.deepEqual(told(), [['Dry nights', [PRIVATE]], ['Packing for a trip', ['can Bea still go on the school trip?']]], 'its maker has them all');
+    });
+
+    it('gives none of it to somebody who first makes a reel of their own from it, and so holds a key that is right', async () => {
+      const bed = await make({ notes: [PRIVATE] }, { title: 'Dry nights' });
+      const trip = await make({ next: bed.id, notes: ['can Bea still go on the school trip?'] }, { key: bed.key, title: 'Packing for a trip' });
+      const theirs = await make({ next: trip.id, notes: ['why a torch?'] }, { title: 'Torches' });
+      await make({ next: theirs.id, notes: ['what was typed before mine?'] }, { key: theirs.key });
+      assert.deepEqual(told(), [['Packing for a trip', null], ['Torches', ['why a torch?']]], 'their own notes, and what they had watched');
+      const again = await make({ next: theirs.id, notes: ['and before that?'] }, { key: theirs.key, title: 'More' });
+      await make({ next: again.id, notes: ['and then?'] }, { key: again.key });
+      assert.deepEqual(told().map(([title]) => title), ['Packing for a trip', 'Torches', 'More']);
+      assert.doesNotMatch(JSON.stringify(calls.at(-1)[0]), /Bea|wets|Dry nights/);
+    });
+
+    it('takes the reels made before a reel said who had asked for it as somebody else\'s', async () => {
+      const bed = await make({ notes: [PRIVATE] }, { title: 'Dry nights' });
+      const trip = await make({ next: bed.id, notes: ['the school trip?'] }, { key: bed.key, title: 'Packing for a trip' });
+      const status = await reels.status(trip.id);
+      delete status.sameMaker;
+      await reels.store.put(`reels/${trip.id}/status.json`, JSON.stringify(status));
+      await make({ next: trip.id, notes: ['what do I pack?'] }, { key: trip.key });
+      assert.deepEqual(told(), [['Dry nights', null], ['Packing for a trip', ['the school trip?']]]);
+    });
+
+    it('leads only its maker back to the reel before it', async () => {
+      const bed = await make({ notes: [PRIVATE] }, { title: 'Dry nights' });
+      const trip = await make({ next: bed.id, notes: ['the school trip?'] }, { key: bed.key, title: 'Packing for a trip' });
+      for (const key of [null, 'x', bed.key]) {
+        const play = await playOf(trip.id, '?seen=', key);
+        assert.equal(play.follows, undefined);
+        assert.doesNotMatch(JSON.stringify(play), new RegExp(`${bed.id}|Dry nights|Bea|wets`), 'not by any of what it says');
+      }
+      assert.equal((await playOf(trip.id, '?seen=', trip.key)).follows.id, bed.id);
+      const page = await (await fetch(`${local}/r/${trip.id}`)).text();
+      assert.doesNotMatch(page, new RegExp(`${bed.id}|Dry nights|Bea|wets`), 'nor is it in the page itself');
+      for (const rest of ['embed', 'next.json']) assert.doesNotMatch(await (await fetch(`${local}/r/${trip.id}/${rest}`)).text(), new RegExp(`${bed.id}|Dry nights|Bea|wets`), rest);
+    });
+
+    it('gives why no reel was made of it, in Claude\'s own words, only to whoever asked', async () => {
+      answers = [new TryError('Claude will not say why Bea wets the bed.', { wont: true })];
+      const { id, key } = await (await give('application/json', JSON.stringify({ notes: [PRIVATE] }))).json();
+      await server.written();
+      assert.equal((await playOf(id, '', key)).error, 'Claude will not say why Bea wets the bed.');
+      const theirs = await playOf(id);
+      assert.deepEqual([theirs.state, theirs.error], ['failed', WONT_SAYS]);
+      // and what went wrong here, which says nothing of what was asked, is said to anybody
+      answers = [new TryError('That did not work. Try again in a minute.')];
+      const slow = await (await give('application/json', JSON.stringify({ notes: [PRIVATE] }))).json();
+      await server.written();
+      assert.equal((await playOf(slow.id)).error, 'That did not work. Try again in a minute.');
+    });
+
+    it('shows the pictures chosen for what was typed, before there is a scene to draw, only to whoever asked', async () => {
+      const { id, key } = await reels.begin('Your reel', { owned: true });
+      reels.picks.set(id, { mark: 'm', scenes: [], things: ['bed'], drawings: {} });
+      assert.equal((await playOf(id, '?seen=')).pictures, undefined);
+      assert.deepEqual((await playOf(id, '?seen=', key)).pictures.things, ['bed']);
+      await reels.fail(id, 'Given up on.');
+    });
+  });
+
   it('takes a PDF or a picture clipped to the notes, on the make page and on a reel, and keeps only that there was one', async () => {
     const clip = (bytes) => ({ data: bytes.toString('base64') });
-    const made = await outcome(await give('application/json', JSON.stringify({ notes: ['what must I pay?'], file: clip(PDF) })));
+    const mine = async (body, key = null) => {
+      const res = await give('application/json', JSON.stringify(body), key ? { 'x-reel-key': key } : {}), { key: own } = await res.clone().json();
+      return { ...await outcome(res), key: own };
+    };
+    const made = await mine({ notes: ['what must I pay?'], file: clip(PDF) });
     assert.equal(made.state, 'ready');
     assert.deepEqual(calls.at(-1)[0], { kind: 'notes', notes: ['what must I pay?'], file: { kind: 'pdf', data: PDF.toString('base64') }, language: null, narrator: null, where: NOWHERE });
     answers = [{ ...tea, title: 'The photo' }];
-    const next = await outcome(await give('application/json', JSON.stringify({ next: made.id, file: clip(JPEG) })));
+    const next = await mine({ next: made.id, file: clip(JPEG) }, made.key);
     const told = calls.at(-1)[0];
     assert.deepEqual([told.kind, told.follows, told.notes, told.file], ['next', made.id, [], { kind: 'picture', type: 'image/jpeg', data: JPEG.toString('base64') }]);
     assert.deepEqual(told.chain.map((reel) => reel.notes), [['what must I pay?', '(with a document they gave)']], 'the reel before it says a document came with its notes: the document itself is not kept');
-    assert.deepEqual((await reels.chain(next.id, CHAIN_MAX)).at(-1).notes, ['(with a picture they gave)']);
+    assert.deepEqual((await reels.chain(next.id, CHAIN_MAX, { mine: true })).at(-1).notes, ['(with a picture they gave)']);
     assert.equal(next.follows, made.id);
     // a Word document clipped on, as the box sends it, is the document its words are; kept, too, only as that there was one
     answers = [{ ...tea, title: 'The letter' }];
-    const lettered = await outcome(await give('application/json', JSON.stringify({ next: next.id, notes: ['when must I answer?'], file: clip(DOCX) })));
+    const lettered = await mine({ next: next.id, notes: ['when must I answer?'], file: clip(DOCX) }, next.key);
     assert.deepEqual(calls.at(-1)[0].file, { kind: 'docx', text: DOCX_WORDS });
-    assert.deepEqual((await reels.chain(lettered.id, CHAIN_MAX)).at(-1).notes, ['when must I answer?', '(with a document they gave)']);
-    assert.doesNotMatch(JSON.stringify(await reels.chain(lettered.id, CHAIN_MAX)), /Harbour Lettings/, 'its words are never kept');
+    assert.deepEqual((await reels.chain(lettered.id, CHAIN_MAX, { mine: true })).at(-1).notes, ['when must I answer?', '(with a document they gave)']);
+    assert.doesNotMatch(JSON.stringify(await reels.chain(lettered.id, CHAIN_MAX, { mine: true })), /Harbour Lettings/, 'its words are never kept');
     // a file with no notes and no reel before it is the file alone
     await outcome(await give('application/json', JSON.stringify({ file: clip(JPEG) })));
     assert.deepEqual(calls.at(-1)[0], { kind: 'picture', type: 'image/jpeg', data: JPEG.toString('base64'), language: null, narrator: null, where: NOWHERE });
@@ -1814,11 +1923,12 @@ describe('make it right here, over HTTP', () => {
     holding.push(release);
     const res = await give('application/json', JSON.stringify({ again: first.id, how: 'simpler' }));
     assert.equal(res.status, 200);
-    const { id } = await res.json();
+    const { id, key } = await res.json();
     assert.notEqual(id, first.id, 'it is a new reel: the first stays as it is');
     assert.deepEqual(calls.at(-1)[0], { kind: 'reel', how: 'simpler', reel: list, again: first.id, title: 'Tea, properly: Simpler', language: null, narrator: null, where: NOWHERE }, 'Claude is given the reel as it was written, without the timings of its recording or the pictures it was handed');
     assert.equal((await reels.status(id)).title, 'Tea, properly: Simpler', 'named for what it is while it is written (usability test, 12 Dec 2026: two cards alike in Your reels)');
-    assert.deepEqual((await playOf(id)).follows, { id: first.id, title: 'Tea, properly', watch: `https://reels.example/r/${first.id}` }, 'and its page leads back to the reel it was made from, as a follow-up\'s does');
+    assert.equal((await playOf(id)).follows, undefined, 'whoever was sent it is told of no other');
+    assert.deepEqual((await playOf(id, '', key)).follows, { id: first.id, title: 'Tea, properly', watch: `https://reels.example/r/${first.id}` }, 'and its page leads back to the reel it was made from, as a follow-up\'s does');
     release();
     await server.written();
     await reels.idle();
@@ -1828,9 +1938,10 @@ describe('make it right here, over HTTP', () => {
     assert.deepEqual((await reels.chain(id, 5)).map((reel) => reel.id), [id], 'a reel made again is no link in a chain of notes');
     // made again, shorter, it is both
     answers = [{ ...tea, title: 'Tea for all' }];
-    const twice = await outcome(await give('application/json', JSON.stringify({ again: id, how: 'shorter' })));
+    const shorter = await give('application/json', JSON.stringify({ again: id, how: 'shorter' })), { key: twiceKey } = await shorter.clone().json();
+    const twice = await outcome(shorter);
     assert.equal(twice.title, 'Tea, properly: Simpler and shorter');
-    assert.equal((await playOf(twice.id)).follows.id, id);
+    assert.equal((await playOf(twice.id, '', twiceKey)).follows.id, id);
     // only a reel that is there, and ready, can be made again
     const before = calls.length;
     const gone = await give('application/json', JSON.stringify({ again: 'abcdefghijklmnopqrstuv', how: 'shorter' }));

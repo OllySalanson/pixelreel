@@ -150,7 +150,7 @@ describe('a reel made from a kept copy', () => {
     assert.deepEqual((await store.list(`reels/${mine.id}`)).map((key) => key.slice(`reels/${mine.id}/`.length)).sort(), ['notes.json', 'owner.txt', 'status.json']);
     assert.ok(await store.get(`saved/k/1/${HANDED}`), 'and the copy says a reel was handed out from it, so it is kept for good');
     // the reel after it is told what was asked, as after any reel made from notes
-    assert.deepEqual((await reels.chain(mine.id, 3)).map((reel) => reel.notes), [['Why is the sky blue?']]);
+    assert.deepEqual((await reels.chain(mine.id, 3, { mine: true })).map((reel) => reel.notes), [['Why is the sky blue?']]);
     // each has its own key, and deleting one touches neither the other nor the copy
     assert.equal(await reels.owns(mine.id, mine.key), true);
     assert.equal(await reels.owns(yours.id, mine.key), false);
@@ -333,12 +333,15 @@ describe('the things to try, kept ready', () => {
     };
     const { reels, asked, server, makeReady } = service('instead', { kept: { typed: true }, general, pause });
     const local = await listening(server);
+    const played = async (id, headers = {}) => (await fetch(`${local}/r/${id}/play.json`, { headers })).json();
     const failed = async (question) => {
-      const { id } = await (await tryWith(local, { notes: [question] })).json();
+      const { id, key } = await (await tryWith(local, { notes: [question] })).json();
       await server.kept();
       await reels.idle();
       pause.until = 0;   // as if the pause had run out, and the next reel was the first turned away again
-      return (await fetch(`${local}/r/${id}/play.json`)).json();
+      // chosen by what they typed, so it is for them alone (real-life F34, 24 Dec 2026)
+      for (const headers of [{}, { 'x-reel-key': 'x' }]) assert.equal((await played(id, headers)).instead, undefined, 'somebody else with its link is not told what is near to what was asked');
+      return played(id, { 'x-reel-key': key });
     };
     // with none kept, the page has only the home page to offer
     away = true;
@@ -656,7 +659,7 @@ describe('the things to try, kept ready', () => {
         assert.equal(res.status, 200, file);
         assert.deepEqual(Buffer.from(await res.arrayBuffer()), await store.get(`${at}/${kept}`), file);
       }
-      assert.deepEqual((await reels.chain(id, 3)).map((one) => one.notes), [[TRY_ONE[0]]]);
+      assert.deepEqual((await reels.chain(id, 3, { mine: true })).map((one) => one.notes), [[TRY_ONE[0]]]);
     }
     // deleting one touches neither the others nor the copy
     assert.equal((await fetch(`${local}/r/${presses[0].id}`, { method: 'DELETE', headers: { origin: 'https://reels.example', 'x-reel-key': presses[0].key } })).status, 200);
