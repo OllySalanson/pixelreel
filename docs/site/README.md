@@ -171,13 +171,14 @@ any other app (an installable web app). Three things make it one:
 
 - **Reels kept to play with no internet** (`site/js/kept.js`). A made reel belongs to
   whoever has its link, so nothing of it is kept unless someone asks: with Save on its
-  page (which says "Saved in Your reels on this phone until 9 January"), or by having Pixel Reel on their home screen, where each reel they
+  page (which says "Saved. It plays here with no internet."), or by having Pixel Reel on their home screen, where each reel they
   open is kept for them. A kept reel is its page, its `play.json` and its recordings, in a
   store of its own (`KEPT` there, `REELS` in the worker: the same name). The worker still
   asks the service first, and answers from the kept copy only when the service cannot be
-  reached. The copy goes when the service's does: on the day `play.json` says the reel is
-  kept until, or at once if the service says the reel has gone. The page shown when there
-  is no internet lists the kept reels, as posters to press.
+  reached. The copy stays until it is taken off, or the service says the reel has gone. Once a day, whichever page is open, the
+  service is asked of every reel kept (`lookOver`), as whoever saved one may not open it again until they are on a train: it goes
+  where its maker has deleted it, and is kept afresh where they have changed a line of it (`putRight`). Home and Your reels, which ask of
+  the reels they show anyway, do the same there and then. The page shown when there is no internet lists the kept reels, as posters to press.
 - **Sharing to it** (`site/js/shared.js`). On Android, an app on the home screen is offered
   in the phone's Share menu. The manifest's `share_target` has the phone send what was shared
   to `/share`, where the worker puts it by, on the phone, and brings up the home page.
@@ -299,7 +300,7 @@ connector (ready-made pictures only) and recorded by Peter with `npm run voices`
 | `site-privacy`, `site-terms` | "Make a pixel reel about this" on the privacy and terms pages. A plain page gets the button by naming a reel in the comment at its top (`reel: site-privacy`). |
 | `gas-meter`, `pension-letter`, `volcano`, `cup-of-tea`, `offside-rule`, `blue-sky` | The examples. `pension-letter` is also the reel to watch first under the box on the home page (`FIRST_EXAMPLE` in `service/site.mjs`), and is what comes out in the cinema on How it works, whose letter goes in at the top. |
 | `dracula-letter` | The letter beside the box on the home page, as a reel: Watch it, once Reelie has eaten it (`service/letter.mjs`). It says what that letter says and no more; its bridge is the picture from the letter's own film. |
-| `electric-wire`, `time-slows-down`, `the-big-bang`, `how-chatgpt-talks` | Hard questions, each with the one picture that answers it. They have a page of their own (`/watch/electric-wire`) and a poster among the examples on the other reels' pages, and none on the home page (`HARD` in `service/site.mjs`). |
+| `electric-wire`, `time-slows-down`, `the-big-bang`, `how-chatgpt-talks`, `dark-matter`, `butterfly-tornado` | Hard questions, each with the one picture that answers it. They have a page of their own (`/watch/electric-wire`) and a poster among the examples on the other reels' pages, and none on the home page (`HARD` in `service/site.mjs`). |
 
 Change a reel's words and it needs recording again (`npm run voices <name>`); a test fails
 until it is. Change what a part of the page says, and change its reel to match. A picture's

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { fakeContext } from './fake-canvas.js';
-import { calledMine, newName, deleteMine, dropGone, HOME_MOST, forgetMine, freshTitles, keyHeaders, MINE, MOST, openedMine, readMine, rememberMine, startMine, startMineHere, takeKey, unreached, updateMine, WRITING_TITLE, FIND_FROM, findsReel, foundWords } from '../site/js/mine.js';
+import { askPlay, AWAY, awayMine, calledMine, keepAway, madeHere, newName, deleteMine, dropGone, HOME_MOST, forgetMine, freshTitles, keyHeaders, MINE, MOST, openedMine, putAway, readMine, rememberMine, startMine, startMineHere, takeKey, unreached, updateMine, WRITING_TITLE, FIND_FROM, findsReel, foundWords } from '../site/js/mine.js';
 
 /** Stands in for the browser's localStorage. */
 const fakeStorage = (kept = {}) => ({
@@ -42,6 +42,67 @@ describe('your reels, kept on this device', () => {
     assert.equal(rememberMine(storage, { id: id(1), title: 'Again', key: 'key-one' }, NOW + 3000)[0].id, id(1), 'one remembered twice is listed once, at the top');
     assert.equal(readMine(storage, NOW + 4000).length, 2);
     assert.deepEqual(rememberMine(storage, { id: 'not an id', title: 'x' }, NOW).map((reel) => reel.id), [id(1), id(2)], 'what is not a reel is not listed');
+  });
+
+  it('has no reel that showed who to ring, by its name or without, until whoever made it asks to keep it; and they may still delete it', async () => {
+    // a child asked about their uncle on the family's tablet: whoever opened Pixel Reel there next saw "When someone keeps coming into your room" (24 Dec 2026)
+    const storage = fakeStorage(), title = 'When someone keeps coming into your room', kept = () => JSON.stringify(storage.kept);
+    rememberMine(storage, { id: id(1), title, key: 'key-one' }, NOW);
+    rememberMine(storage, { id: id(2), title: 'Tea', key: 'key-two' }, NOW);
+    assert.equal(putAway(storage, id(1), NOW), true);
+    assert.deepEqual(readMine(storage).map((reel) => reel.id), [id(2)]);
+    assert.ok(!kept().includes('room'), 'its name is nowhere on the device');
+    assert.deepEqual(JSON.parse(storage.kept[AWAY]), [{ id: id(1), key: 'key-one', made: NOW }]);
+    assert.deepEqual([keyHeaders(id(1), storage), madeHere(storage, id(1)).key, madeHere(storage, id(3))], [{ 'x-reel-key': 'key-one' }, 'key-one', null], 'its own page knows whose it is');
+    // one whose words plainly say so is never on the list, not for a moment, and one somebody was sent goes too, with no key to keep
+    awayMine(storage, { id: id(4), title: 'Your reel', key: 'key-four' }, NOW);
+    openedMine(storage, { id: id(5), title: 'Sent to me' }, NOW);
+    assert.equal(putAway(storage, id(5), NOW), true);
+    assert.deepEqual([readMine(storage).length, madeHere(storage, id(4)).key, madeHere(storage, id(5))], [1, 'key-four', null]);
+    // Keep it: on the list, by its name, and it stays there when its page is opened again
+    assert.equal(keepAway(storage, { id: id(1), title }, NOW + 5), true);
+    assert.deepEqual(readMine(storage).map(calledMine), [title, 'Tea']);
+    assert.equal(putAway(storage, id(1), NOW + 6), false);
+    assert.equal(readMine(storage).length, 2);
+    assert.equal(keepAway(storage, { id: id(3), title: 'Not made here' }, NOW), false);
+    // deleted, it is nowhere
+    assert.equal(await deleteMine(storage, madeHere(storage, id(4)), { ask: async () => ({ status: 200 }) }), 'deleted');
+    assert.equal(madeHere(storage, id(4)), null);
+    assert.deepEqual(JSON.parse(storage.kept[AWAY]), []);
+  });
+
+  it('never learns the name of one whose page was closed before Claude said it was somebody\'s own trouble', async () => {
+    const storage = fakeStorage(), asked = [];
+    rememberMine(storage, { id: id(1), title: 'Your reel', key: 'k' }, NOW);
+    rememberMine(storage, { id: id(2), title: 'Your reel', key: 'k2' }, NOW);
+    const get = async (url, { headers }) => { asked.push(headers['x-reel-key']); return { ok: true, json: async () => (url.includes(id(1)) ? { title: 'The scan room', moment: 'baby' } : { title: 'Tea', moment: 'everyday' }) }; };
+    assert.equal(await freshTitles(storage, { get, now: NOW + 20 }), true);
+    assert.deepEqual([readMine(storage).map(calledMine), asked.sort(), madeHere(storage, id(1)).key], [['Tea'], ['k', 'k2'], 'k']);
+  });
+
+  it('lists one nobody has said anything of yet with no name, asked with its key, and names it, or puts it away, once somebody has', async () => {
+    // "why do some people walk about at night": no rule knows it, and its tab was shut half a second after it opened. Your reels asked for its
+    // name without the key, so it was told nothing else, and said "When someone keeps coming into your room" (24 Dec 2026)
+    const device = fakeStorage(), says = { [id(1)]: null, [id(2)]: null, [id(3)]: null }, titles = { [id(1)]: 'When someone keeps coming into your room', [id(2)]: 'Why a bike squeaks', [id(3)]: 'Tea' };
+    const had = Object.getOwnPropertyDescriptor(globalThis, 'localStorage'), was = globalThis.fetch;
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: device });
+    globalThis.fetch = async (url, { headers = {} } = {}) => {   // as the service answers: only its maker is told
+      const one = url.split('/')[2], mine = headers['x-reel-key'] === `key-${one}`;
+      return { ok: true, json: async () => ({ state: 'ready', title: titles[one], ...(!mine ? {} : says[one] ? { moment: says[one] } : { unsaid: true }) }) };
+    };
+    try {
+      for (const n of [1, 2, 3]) rememberMine(device, { id: id(n), title: 'Your reel', key: `key-${id(n)}` }, NOW + n);
+      const look = () => { const plays = new Map(); return freshTitles(device, { get: (url) => askPlay(plays, url.split('/')[2]).then((play) => ({ ok: true, json: async () => play })), now: NOW + 10 }); };
+      assert.equal(await look(), false);
+      assert.deepEqual(readMine(device).map(calledMine), ['Your reel', 'Your reel', 'Your reel'], 'the answer is late: none is named, and none is lost');
+      Object.assign(says, { [id(1)]: 'child', [id(2)]: 'everyday' });
+      assert.equal(await look(), true);
+      assert.deepEqual(readMine(device).map(calledMine), ['Your reel', 'Why a bike squeaks'], 'and the third, which nobody could ever say, is still there to be watched');
+      assert.ok(!Object.values(device.kept).join().includes('your room'));
+    } finally {
+      globalThis.fetch = was;
+      if (had) Object.defineProperty(globalThis, 'localStorage', had); else delete globalThis.localStorage;
+    }
   });
 
   it('learns a reel\'s name once it is written, and keeps the name its maker gives it', () => {
@@ -462,54 +523,26 @@ describe('Your reels, open in two tabs', () => {
     }
   });
 
-  it('puts the newest made here beside the box of somebody signed in, not the one that came to nothing, and the rest under it', async (t) => {
-    const states = new Map([[id(1), 'ready'], [id(2), 'ready'], [id(3), 'failed']]);
-    const page = minePage(['mine-here', 'mine-here-list', 'next-poster', 'next-send', 'next-watch'], { answer: (path) => ({ ok: true, status: 200, json: async () => ({ state: states.get(path.split('/')[2]) }) }) });
-    const settle = async () => { for (let i = 0; i < 20; i++) await new Promise((done) => setImmediate(done)); };
-    t.mock.timers.enable({ apis: ['setTimeout'] });
+  // 24 Dec 2026: a child's film about their own trouble was named, and drawn, on the first screen to whoever opened Pixel Reel next,
+  // on the family's tablet and on a parent's own phone, signed in to the same account
+  it('says on the home page only that there are some, never what one is called or how it looks', async () => {
+    const page = minePage(['make'], { answer: () => ({ ok: true, status: 200, json: async () => ({ state: 'ready', title: 'When someone keeps coming into your room' }) }) });
     try {
-      const { dataset } = globalThis.document.documentElement, list = page.elements.get('mine-here-list'), beside = page.elements.get('next-poster'), send = page.elements.get('next-send'), watch = page.elements.get('next-watch');
-      for (const [n, title, key] of [[1, 'Tea', 'k1'], [2, 'Volcanoes', 'k2'], [3, 'Your reel', 'k3'], [4, 'From a friend', '']]) {
-        if (key) rememberMine(page.stored, { id: id(n), title, key }, Date.now() - 1000 + n); else openedMine(page.stored, { id: id(n), title }, Date.now());
-        states.set(id(4), 'ready');
-      }
-      dataset.account = 'in';
+      const { dataset } = globalThis.document.documentElement, make = page.elements.get('make');
       startMineHere();
-      await settle();
-      assert.deepEqual(page.shown(beside), ['Volcanoes'], 'made here, and there to watch');
-      assert.deepEqual([send.dataset.send, send.dataset.path, send.disabled, watch.disabled], ['Volcanoes', `/r/${id(2)}`, false, false]);
-      assert.equal(dataset.newest, 'yes');
-      assert.ok(!page.shown(list).includes('Volcanoes') && page.shown(list).includes('Tea') && page.shown(list).includes('From a friend'), 'and not twice');
-      // one asked for since, in another tab: nothing to send until it is written, then its link is good, though its voice is still being recorded
-      for (const [n, state, off] of [[5, 'writing', true], [6, 'recording', false]]) {
-        rememberMine(page.stored, { id: id(n), title: 'Tides', key: 'k' });
-        states.set(id(n), state);
-        page.elsewhere(MINE);
-        await settle();
-        assert.deepEqual([page.shown(beside), send.dataset.path, send.disabled, watch.disabled], [['Tides'], `/r/${id(n)}`, off, true], state);
-      }
-      const [poster] = beside.children;
-      states.set(id(6), 'ready');
-      t.mock.timers.tick(5000);
-      await settle();
-      assert.equal(beside.children[0], poster, 'asked for again while it was made, and its picture put in where it stood');
-      dataset.account = 'out';
-      page.tell('pixelreel-account');
-      assert.equal(page.shown(list)[0], 'Tides', 'signed out, back among the rest');
-    } finally {
-      page.put();
-    }
-  });
-
-  it('shows the home page\'s newest, from the first one made in another tab', () => {
-    const page = minePage(['mine-here-list']);
-    try {
-      const list = page.elements.get('mine-here-list');
-      startMineHere();
-      assert.deepEqual([globalThis.document.documentElement.dataset.mine, page.shown(list)], [undefined, []]);
-      rememberMine(page.stored, { id: id(1), title: 'The water cycle', key: 'k1' });
+      assert.equal(dataset.mine, undefined, 'none yet');
+      rememberMine(page.stored, { id: id(1), title: 'When someone keeps coming into your room', key: 'k1' });
       page.elsewhere(MINE);
-      assert.deepEqual([globalThis.document.documentElement.dataset.mine, page.shown(list)], ['yes', ['The water cycle']]);
+      assert.equal(dataset.mine, 'yes', 'made in another tab: the bar has Your reels');
+      for (const account of ['in', 'out']) {
+        dataset.account = account;
+        page.tell('pixelreel-account');
+        for (let i = 0; i < 20; i++) await new Promise((done) => setImmediate(done));
+        assert.deepEqual([page.shown(make), dataset.newest], [[], undefined], `signed ${account}`);
+      }
+      forgetMine(page.stored, id(1));
+      page.elsewhere(MINE);
+      assert.equal(dataset.mine, undefined);
     } finally {
       page.put();
     }
@@ -527,7 +560,7 @@ describe('when the service cannot be reached', () => {
 describe('how long a reel is kept', () => {
   it('names no day on Your reels: a reel is kept until whoever made it deletes it', () => {
     const mine = readFileSync(new URL('../site/js/mine.js', import.meta.url), 'utf8');
-    assert.match(mine, /reelPoster\(reel\.id, calledMine\(reel\), reel\.key \? 'Made by you' : 'Sent to you', ''\)/);
+    assert.match(mine, /reelPoster\(reel\.id, calledMine\(reel\), whoseMine\(reel\), ''\)/);
     assert.doesNotMatch(mine, /Kept until|expires/);
   });
 });

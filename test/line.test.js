@@ -10,6 +10,7 @@ import { LATE_MS, lineOf, meantBy, pressedIn, sceneWith, sendLine, wordAt, words
 import { captionOf, createLineCheck, NOT_NOW, TURNED_AWAY } from '../service/line.mjs';
 import { RateLimit } from '../service/limits.mjs';
 import { Reels } from '../service/reels.mjs';
+import { Saved } from '../service/saved.mjs';
 import { createService } from '../service/server.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { leftBehind, swapped, swapsIn, tidyLine, withLine } from '../src/line.js';
@@ -188,7 +189,11 @@ describe('a line of a reel changed by whoever made it', () => {
     assert.equal(Buffer.from(await res.arrayBuffer()).toString(), `ID3 ${MONDAY}`);
   });
 
-  it('has its video and its picture for a link made again, with the new line', async () => {
+  it('has its video and its picture for a link made again, with the new line', async (t) => {
+    const shown = async (id) => (await (await fetch(`${local}/r/${id}`)).text()).match(/<meta property="og:image" content="([^"]+)"/)[1];
+    assert.equal(await shown((await made()).id), 'https://reels.example/site/art/reel-card.png', 'one nobody has judged is shown before it is opened as Pixel Reel\'s own (mayName, moment.mjs)');
+    reels.momentOf = async () => 'ordinary';   // nobody's trouble
+    t.after(() => { reels.momentOf = null; });
     const { id, key } = await made();
     await reels.card(id);
     assert.equal((await play(id)).video, `https://reels.example/r/${id}/video.mp4`);
@@ -197,8 +202,7 @@ describe('a line of a reel changed by whoever made it', () => {
     assert.equal(videos.length, 1);
     assert.equal(videos[0].scenes[1].say, TUESDAY);
     assert.equal((await play(id)).video, `https://reels.example/r/${id}/video.mp4?changed=1`, 'at another address, as a phone keeps what it had at the old one');
-    const page = await (await fetch(`${local}/r/${id}`)).text();
-    assert.match(page, new RegExp(`/r/${id}/card\\.png\\?changed=1"`));
+    assert.equal(await shown(id), `https://reels.example/r/${id}/card.png?changed=1`);
     assert.equal((await fetch(`${local}/r/${id}/video.mp4?changed=1`)).status, 200);
   });
 
@@ -332,6 +336,64 @@ describe('a line of a reel changed by whoever made it', () => {
       return film;
     };
     assert.equal(await reels.lendVideo(id), null);
+  });
+
+  // 24 Dec 2026: a copy kept to share was made before its video was, and given the video once it was drawn, with the line its maker had
+  // changed meanwhile: whoever asked the same question had the words as they were on the page, and somebody else's own in the video
+  for (const [when, order] of [['before its video is drawn', 'queued'], ['while its video is drawn', 'drawing'], ['once its video is drawn, and not yet put with the copy', 'drawn']]) {
+    it(`gives a copy kept of it before no video with the line changed, ${when}`, async () => {
+      const holds = [], drawn = [], hold = () => new Promise((ok) => { holds.push(ok); }), until = async (is) => { while (!(await is())) await new Promise((ok) => { setTimeout(ok, 5); }); };
+      let held = true;
+      const its = new Reels({ store, record, picture: async () => Buffer.from('png'), lines: async () => ({ ok: true, kind: '', mend: {} }), log: () => {}, videoAfterVoice: true,
+        video: async (at, out) => { const says = readFileSync(join(at, 'reel.json'), 'utf8'); drawn.push(says); if (held) await hold(); writeFileSync(out, says); } });
+      if (order === 'queued') { await its.create({ ...CAFE, title: 'The one before it' }); await until(() => holds.length); }   // it keeps the one place a video is drawn at
+      const { id } = await its.create(CAFE, { owned: true });
+      await until(async () => (await its.status(id)).state === 'ready' && (order === 'queued' || drawn.length));
+      const key = `share-${order}`, from = `saved/${key}/1`, entry = { key, at: '1', question: 'when is the fridge cleaned', ...await its.lend(id, from) };
+      await store.put(`saved/${key}/entry.json`, JSON.stringify(entry));
+      const saved = new Saved({ reels: its }), added = order === 'drawn' ? null : saved.addVideo(id, entry);   // it waits for the video, as the service does
+      const go = () => { held = false; for (const ok of holds.splice(0)) ok(); };
+      if (order === 'drawn') { go(); await its.idle(); }
+      await its.change(id, { scene: 2, say: TUESDAY, was: MONDAY });
+      go();
+      await its.idle();
+      await (added ?? saved.addVideo(id, entry));
+      assert.match(String(await its.file(id, 'video.mp4')), /every Tuesday/, 'their own video says it');
+      assert.equal(await store.get(`${from}/video.mp4`), null, 'the copy is given none');
+      const other = await its.adopt(from, entry);
+      await its.idle();
+      const theirs = String(await its.file(other.id, 'video.mp4'));
+      assert.match(theirs, /every Monday/, 'whoever asks the same has one of their own, of the words as they were');
+      assert.doesNotMatch(theirs, /Tuesday/);
+    });
+  }
+
+  // the new line is in reel.json before the status says any was changed, and whatever copied the reel between the two had it (24 Dec 2026)
+  it('is given to nobody in the moment it is being changed, by any way a reel is copied to somebody else', async () => {
+    const { id, key } = await made();
+    const nobody = async () => {
+      assert.equal(await reels.lend(id, 'kept/one'), null, 'not into a copy that is kept');
+      assert.deepEqual(await store.list('kept/one'), [], 'and nothing of it is left there');
+      assert.equal(await reels.lendVideo(id), null);
+      const beside = await reels.begin('What the fridge is', { beside: id });
+      assert.equal(await reels.took(beside.id, id), null, 'nor to one asked for beside it');
+      assert.equal(await reels.asKept(beside.id, `reels/${id}`), false, 'nor with its voice');
+      assert.equal(await store.get(`reels/${beside.id}/reel.json`), null);
+      await reels.remove(beside.id);
+    };
+    const put = store.put.bind(store), done = new Promise((ok, no) => {
+      store.put = async (at, bytes) => {
+        if (at === `reels/${id}/status.json` && JSON.parse(bytes).changed) {
+          store.put = put;
+          assert.match(String(await store.get(`reels/${id}/reel.json`)), /every Tuesday/, 'the new line is there to be copied');
+          await nobody().then(ok, no);
+        }
+        return put(at, bytes);
+      };
+    });
+    assert.equal((await change(id, key, { scene: 2, say: TUESDAY, was: MONDAY })).status, 200);
+    await done;
+    await nobody();
   });
 
   it('goes whole when the reel is deleted, the line it was too', async () => {

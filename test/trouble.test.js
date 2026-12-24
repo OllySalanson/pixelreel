@@ -117,11 +117,28 @@ describe('who to ring about it (trouble-lines.js)', () => {
     assert.deepEqual(troubleWords('child', 'FR', NOON).lines.map(({ find }) => find), ['https://findahelpline.com/'], 'and where no number is known, never one that would not answer them');
   });
 
+  it('gives a child their own line first in every country that has one, and never only the line for suicide', () => {
+    // "my uncle keeps coming into my room" from America had 988 and nobody else (24 Dec 2026)
+    for (const [place, ring] of [['GB-ENG', '0800 1111'], ['GB-SCT', '0800 1111'], ['GB-WLS', '0800 1111'], ['GB-NIR', '0800 1111'], ['GB', '0800 1111'], ['IE', '1800 66 66 66'], ['US', '1-800-422-4453'], ['CA', '1-800-668-6868'], ['AU', '1800 55 1800'], ['NZ', '0800 376 633']]) {
+      for (const time of [NOON, NIGHT]) assert.equal(troubleWords('child', place, time).lines[0].ring, ring, place);
+      for (const kind of ['home', 'rape']) assert.ok(troubleWords(kind, place, NOON).lines.some((line) => line.ring === ring), `${kind} in ${place}`);
+    }
+    assert.equal(troubleWords('child', 'US', NOON).lines[0].about, 'About a child being hurt. Day and night.');
+    assert.deepEqual(['die', 'low', 'talk'].map((kind) => troubleWords(kind, 'US', NOON).lines[0].ring), ['988', '988', '988'], 'which is for that alone');
+  });
+
   it('puts whoever answers now before a line that is shut, and says when that opens', () => {
     const late = troubleWords('died', 'GB-ENG', NIGHT).lines, noon = troubleWords('died', 'GB-ENG', NOON).lines;
     assert.equal(noon[0].who, 'Cruse');
     assert.notEqual(late[0].who, 'Cruse');
     assert.match(late.at(-1).about, /opens|open/i);
+  });
+
+  it('says only what is known of a line on a holiday: the NSPCC on Christmas Day', () => {
+    const lines = (time) => troubleWords('child', 'GB-ENG', Date.parse(time)).lines, nspcc = (time) => lines(time).find(({ who }) => who === 'NSPCC').about;
+    assert.equal(nspcc('2026-12-25T11:00:00Z'), 'For an adult worried about a child. 10am to 4pm on weekdays. It may be shut on holidays.');
+    assert.deepEqual(lines('2026-12-25T11:00:00Z').map(({ who }) => who), ['Childline', 'Samaritans', 'NSPCC'], 'after those that do answer');
+    assert.equal(nspcc('2026-12-30T11:00:00Z'), 'For an adult worried about a child. 10am to 4pm on weekdays.');
   });
 
   it('says when a line shuts, on a day it shuts early', () => {
@@ -198,6 +215,23 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
     sent.late();
     assert.ok(!sent.unsure, 'nor over one somebody was sent, who asked nothing');
     assert.ok(MAYBE_MS <= 3000);
+  });
+
+  it('takes a reel off its maker\'s list only once the rules or Claude have said something, never for an answer that is late, or never comes', () => {
+    // "How do I stop my bike from squeaking" may mean them, and Claude took over 2.5 seconds to say that it is nobody's trouble: it was off every list for good (24 Dec 2026)
+    const bike = new Moment({ said: 'How do I stop my bike from squeaking' });
+    assert.ok(!bike.told);
+    bike.late();
+    assert.ok(bike.unsure && !bike.told, 'the calm line stands over it, and it is still on the list');
+    bike.hear({ moment: 'everyday' });
+    assert.ok(!bike.unsure && !bike.told);
+    for (const moment of ['child', 'unsure', 'worry']) { const one = new Moment({ said: 'why do some people walk about at night' }); one.late(); one.hear({ moment }); assert.ok(one.told, moment); }
+    assert.ok(new Moment({ said: 'he hits me', rule: 'home' }).told && new Moment({ said: 'chest pain', urgent: true }).told);
+    const watch = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
+    assert.match(watch, /if \(moment\.told \|\| own999\) onNoList\(\);/);
+    assert.match(watch, /function onNoList\(\) \{\n {4}if \(globalThis\.navigator\?\.onLine === false \|\| !putAway\(mine, id\)\) return;/, 'nor is one saved for a flight, watched on it');
+    assert.match(watch, /play\.state !== 'writing' && !play\.unsaid\) updateMine\(mine, id, \{ title: play\.title \}\);/, 'and till somebody has said, it is listed with no name');
+    assert.match(watch, /openedMine\(mine, \{ id, title: play\.unsaid \? '' : play\.title \}\);/, 'nor as it plays');
   });
 
   it('is trouble as soon as anything says so, and nothing takes that back', () => {
