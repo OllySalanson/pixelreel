@@ -7,6 +7,8 @@ export const LOOKED_AT = 2000;
 
 /** How light the paper is round each tile of this many pixels, and how much darker than it ink is, as a share of it. */
 const TILE = 24, INK = 0.76;
+/** How much of the light of the page two tiles off a tile may have and still be the page, in a shadow; and how many pixels of ink in a row are no letter's. */
+const FADES = 0.5, RUNS_ON = 80;
 
 const middle = (list, at = 0.5) => (list.length ? [...list].sort((a, b) => a - b)[Math.min(list.length - 1, Math.floor(list.length * at))] : 0);
 
@@ -29,15 +31,36 @@ export function inkOf(grey, width, height) {
     while (light > 0 && (left -= counts[light]) > 0) light--;
     paper[ty * across + tx] = light;
   }
-  // the table it lies on is no paper: far darker than the page, and its grain would be taken for print
-  const page = middle(paper, 0.7) * 0.6, ink = new Uint8Array(width * height);
+  // the table it lies on is no paper: far darker than the page, and its grain would be taken for print. A hand's shadow on the page is as dark, but the page fades into it, and ends at the table
+  const page = middle(paper, 0.7) * 0.6, on = Uint8Array.from(paper, (light) => (light > page ? 1 : 0)), ink = new Uint8Array(width * height), look = [...on.keys()].filter((i) => on[i]);
+  while (look.length) {
+    const i = look.pop(), x = i % across, y = Math.floor(i / across);
+    for (const [tx, ty] of [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]]) {
+      const j = ty * across + tx;
+      if (tx < 0 || ty < 0 || tx >= across || ty >= down || on[j] || paper[j] < 24) continue;
+      let near = 0;   // the lightest of the page within two tiles of it: a tile half on the page and half off it is no fading
+      for (let b = Math.max(0, ty - 2); b <= Math.min(down - 1, ty + 2); b++) for (let a = Math.max(0, tx - 2); a <= Math.min(across - 1, tx + 2); a++) if (on[b * across + a]) near = Math.max(near, paper[b * across + a]);
+      if (paper[j] > near * FADES) { on[j] = 1; look.push(j); }
+    }
+  }
   for (let y = 0; y < height; y++) {
     const fy = Math.max(0, Math.min(down - 1, y / TILE - 0.5)), y0 = Math.floor(fy), y1 = Math.min(down - 1, y0 + 1), dy = fy - y0;
     for (let x = 0; x < width; x++) {
       const fx = Math.max(0, Math.min(across - 1, x / TILE - 0.5)), x0 = Math.floor(fx), x1 = Math.min(across - 1, x0 + 1), dx = fx - x0;
       const light = (paper[y0 * across + x0] * (1 - dx) + paper[y0 * across + x1] * dx) * (1 - dy) + (paper[y1 * across + x0] * (1 - dx) + paper[y1 * across + x1] * dx) * dy;
-      if (light > page && grey[y * width + x] < light * INK) ink[y * width + x] = 1;
+      if (on[Math.floor(y / TILE) * across + Math.floor(x / TILE)] && grey[y * width + x] < light * INK) ink[y * width + x] = 1;
     }
+  }
+  // a rule, or the crease where a page was folded, runs on and on, and makes one mark of itself and of every letter that touches it
+  const ran = new Uint16Array(width);   // how long each column has run on
+  for (let y = 0; y <= height; y++) for (let x = 0, run = 0; x <= width; x++) {
+    const i = y * width + x;
+    if (y < height && x < width && ink[i]) { run++; ran[x]++; continue; }
+    if (run > RUNS_ON) ink.fill(0, i - run, i);
+    run = 0;
+    if (x === width) continue;
+    if (ran[x] > RUNS_ON) for (let up = 1; up <= ran[x]; up++) ink[i - up * width] = 0;
+    ran[x] = 0;
   }
   return ink;
 }
@@ -128,7 +151,7 @@ const UP = 1.25, DOWN = 0.45;
  * A line of print (linesIn, on a page `turned` so far) cut out of the photo's `grey` and put straight, ROWS tall: { width, cells }, each cell how dark it is, 0 to 255, a column at a time
  * as wide as a row is tall, the first of them `from` in the straight page and each `step` further on. Straight along its own letters, as a page seen from one side has no two lines quite level.
  */
-export function stripOf(line, grey, width, height, turned) {
+export function stripOf(line, grey, width, height, turned, slant = 0) {
   const all = line.words.flatMap(({ letters }) => letters), cap = line.em * 0.74, feet = all.filter(({ h }) => h > cap * 0.45).map(({ left, right, bottom }) => [(left + right) / 2, bottom]), leans = [];
   for (let i = 0; i < feet.length; i++) for (let j = i + 1; j < feet.length; j++) if (feet[j][0] - feet[i][0] > line.em * 2) leans.push((feet[j][1] - feet[i][1]) / (feet[j][0] - feet[i][0]));
   const lean = Math.max(-0.05, Math.min(0.05, middle(leans))), foot = middle(feet.map(([u, v]) => v - lean * u)), step = ((UP + DOWN) * cap) / ROWS, from = line.left - cap * 0.4;
@@ -136,7 +159,7 @@ export function stripOf(line, grey, width, height, turned) {
   for (let c = 0; c < across; c++) for (let r = 0; r < ROWS; r++) {
     let sum = 0;
     for (let a = 0; a < much; a++) for (let b = 0; b < much; b++) {
-      const u = from + (c + (a + 0.5) / much) * step, v = foot + lean * u + ((r + (b + 0.5) / much) / ROWS) * (UP + DOWN) * cap - UP * cap;
+      const high = UP * cap - ((r + (b + 0.5) / much) / ROWS) * (UP + DOWN) * cap, u = from + (c + (a + 0.5) / much) * step + slant * (high - cap / 2), v = foot + lean * u - high;
       const x = Math.max(0, Math.min(width - 1.01, u * cos - v * sin - 0.5)), y = Math.max(0, Math.min(height - 1.01, u * sin + v * cos - 0.5)), i = Math.floor(x), j = Math.floor(y), dx = x - i, dy = y - j, at = j * width + i;
       sum += (grey[at] * (1 - dx) + grey[at + 1] * dx) * (1 - dy) + (grey[at + width] * (1 - dx) + grey[at + width + 1] * dx) * dy;
     }
@@ -147,12 +170,35 @@ export function stripOf(line, grey, width, height, turned) {
   return { width: across, cells, from, step };
 }
 
+/** The beginning of a line, as a line of its own: `much` letters' sizes of it, to the end of the word there. */
+export function startOf(line, much) {
+  const words = line.words.filter(({ left }) => left < line.left + line.em * much);
+  return words.length < line.words.length ? { ...line, words, right: words.at(-1).right, n: Math.round((line.n * words.length) / line.words.length), long: true } : line;
+}
+
+/**
+ * How far the letters of a page lean over, as a page seen from one side has them do, whichever way it is turned: how far to the right their heads are for each step up. Found from its longest
+ * lines: put upright, their strokes stand over one another, and the columns between them are clear.
+ */
+export function slantOf(lines, grey, width, height, turned) {
+  const long = [...lines].sort((a, b) => b.n - a.n).slice(0, 3).map((line) => startOf(line, 10)), clear = (slant) => long.reduce((sum, line) => {
+    const { width: across, cells } = stripOf(line, grey, width, height, turned, slant);
+    let last = 0, all = 0;
+    for (let c = 0; c < across; c++) { let dark = 0; for (let r = 0; r < ROWS; r++) dark += cells[c * ROWS + r]; all += (dark - last) ** 2; last = dark; }
+    return sum + all / across;
+  }, 0);
+  let best = 0, much = clear(0) * 1.08;   // it is upright, unless another way is plainly clearer
+  for (const slant of [-0.1, 0.1, -0.2, 0.2, -0.3, 0.3, -0.4, 0.4]) { const its = clear(slant); if (its > much) { best = slant; much = its; } }
+  return best;
+}
+
 /** What a letter or a figure is often read as, on a poor photo. */
 const FIGURE = { O: '0', o: '0', Q: '0', D: '0', I: '1', l: '1', i: '1', Z: '2', z: '2', S: '5', s: '5', G: '6', B: '8', '|': '1' }, LETTER = { 0: 'O', 1: 'I', 2: 'Z', 5: 'S', 6: 'G', 8: 'B' };
 const figure = (one = '') => /\d/.test(one) || one in FIGURE, capital = (one = '') => /[A-Z]/.test(one) || one in LETTER;
 
 /** Whether `text` ends in a postcode, as it is read: "Harrowdene HD3 9LP", and HD3 9LP by itself. */
 export function endsInCode(text) {
+  if (/\b[A-Z]{2},? \d{5}(?:-\d{4})?[.,]?$/.test(text)) return true;   // and an American one: Cedar Falls, OH 44017
   const end = text.replace(/[.,;:]+$/, '').split(' ').filter(Boolean), last = end.at(-1) ?? '', whole = last.length >= 5 && last.length <= 7 ? last : last.length === 3 ? `${end.at(-2) ?? ''}${last}` : '';
   if (whole.length < 5 || whole.length > 7 || (whole.match(/[a-z]/g) ?? []).length > 1) return false;
   const [one, two, three] = whole.slice(-3), out = whole.slice(0, -3);
@@ -169,9 +215,20 @@ const OFFICE = /\b(?:council|office|offices|department|dept|centre|trust|hospita
 /** A line that says what something is: "Our ref: 41/22", "Date". */
 const NAMED = /^[a-z][a-z /'&.-]{1,28}:|^(?:our|your) ref|^ref\b|^date\b|^(?:account|customer|policy|reference|invoice|order|nhs|case) (?:no|number|ref)|^private\b|^confidential|^by (?:post|hand|email)/i;
 const plain = (word) => word.replace(/['’]s\b/, '').toLowerCase().replace(/[^a-z]/g, '');
-/** Whether two words are one, but for a letter read wrong in a longer one. */
-const same = (a, b) => (a.length > 1 && a === b) || (a.length > 4 && a.length === b.length && [...a].filter((one, i) => one !== b[i]).length === 1);
-const greets = (text) => /^.?(?:dear|bear|oear|deor|doar|dcar|dea[ctiv]|hello|hi)\s+\S/i.test(text) && !/^dear[a-z]/i.test(text);
+/** Whether two words are one, but for a letter read wrong in a longer one, or a mark at its end read as one more. */
+const same = (a, b) => (a.length > 1 && a === b) || (Math.min(a.length, b.length) > 4 && Math.abs(a.length - b.length) === 1 && (a.startsWith(b) || b.startsWith(a))) || (a.length > 4 && a.length === b.length && [...a].filter((one, i) => one !== b[i]).length === 1);
+const greets = (text) => /^.?(?:dear|bear|oear|deor|doar|dcar|dea[ctiv]|annwyl|hello|hi)\s+\S/i.test(text) && !/^dear[a-z]/i.test(text);
+/** Small words that are a part of many a name: Mr ap Dafydd, Ms de la Cruz. */
+const PART = /^(?:ap|ab|ferch|de|del|da|di|du|van|von|der|den|ten|ter|la|le|al|el|bin|binti|ibn|y)$/;
+/** Whoever a line that greets them does, "Dear Mr ap Dafydd": to its end, or, where the letter goes straight on after it ("Dear Sam, your price is changing"), as far as the comma. */
+function named({ text, long }) {
+  const words = text.split(' ').slice(1);
+  if (!long) return words.join(' ');
+  const end = words.findIndex((word, i) => /[,:!;]$/.test(word) || (/\.$/.test(word) && word.length > 4) || (/^[a-z]/.test(words[i + 1] ?? 'a') && !PART.test(words[i + 1]) && words[i + 1] !== 'and'));
+  return words.slice(0, Math.min(6, end < 0 ? words.length : end + 1)).join(' ');
+}
+/** The first line of an address with no name over it: 9 Harbour View, Flat 3, Unit 4. A day of the month is none. */
+const HOUSE = /^(?:(?:flat|unit|apt|apartment|room) ?\d|\d{1,4} ?[a-z]?,? +(?!(?:january|february|march|april|may|june|july|august|september|october|november|december|days?|months?|years?)\b)[a-z]{2})/i;
 /** Where people are asked to, which is nobody's home: only as the last word, as many a home is in Church Lane. */
 const PLACE = /\b(?:church|chapel|cathedral|hall|hotel|club|theatre|museum|library|inn|cafe|restaurant|station)$/i;
 const ROAD = /\b(?:road|street|lane|avenue|close|drive|way|crescent|gardens|terrace|place|court|grove|house|square|row|mews|walk|parade|lodge|cottage|farm|buildings?|floor|park|estate)$/i;
@@ -183,21 +240,27 @@ const isName = (text) => TITLE.test(text) || (/^[A-Z][\w'.-]*(?: (?:and )?[A-Z&]
  * as { address, dear }, or null where it is no letter to somebody.
  */
 export function whoseOf(lines) {
-  const read = lines.filter(({ text }) => text), dears = read.filter(({ text }) => greets(text)), called = new Set();
-  const dear = dears.map((line) => { const who = line.text.replace(/^\S+\s+/, ''), of = NOBODY.test(who) ? / of (?=\S)/.exec(who) : null; return { line, who: of ? who.slice(of.index + 4) : who }; }).filter(({ who }) => !NOBODY.test(who));
+  const all = lines.filter(({ text }) => text), read = all.filter(({ long }) => !long), dears = all.filter(({ text }) => greets(text)), called = new Set();
+  const dear = dears.map((line) => {
+    const who = named(line), of = NOBODY.test(who) ? / of (?=\S)/.exec(who) : null, from = line.text.indexOf(who) + (of ? of.index + 4 : 0), to = line.text.indexOf(who) + who.length, { at = [] } = line;
+    const wide = (line.right - line.left) / line.text.length, many = (n) => line.text.slice(0, n).replace(/ /g, '').length;
+    return { line, who: line.text.slice(from, to), left: at[many(from)] ?? line.left + wide * from, right: to < line.text.length ? (at[many(to)] ?? line.left + wide * to) - line.em * 0.3 : line.right };
+  }).filter(({ line, who }) => !NOBODY.test(who) && (!line.long || /^[A-Z]/.test(who)));   // "Hello and welcome to our newsletter" is to nobody
   // the last word of a name with a title, and every word of one without: "Dear Mrs Pemberton", "Dear Dilys"
   for (const { who } of dear) {
     const each = who.replace(/[.,!:]+$/, '').split(/ (?:&|and) /), titled = each.filter((one) => TITLE.test(one));
     for (const one of titled.length ? titled.map((all) => all.split(' ').at(-1)) : each) for (const word of one.match(/[A-Z][\w'-]+/g) ?? []) called.add(plain(word));
   }
-  /** The line straight over `line`, as tall as it, that begins where it does. */
-  const over = (line) => read.filter((one) => { const up = line.bottom - one.bottom; return one !== line && up > line.em * 0.7 && up < line.em * 2.2 && Math.abs(one.left - line.left) < line.em * 0.9 && one.em / line.em > 0.66 && one.em / line.em < 1.5; }).sort((a, b) => b.bottom - a.bottom)[0] ?? null;
+  /** The line straight over `line`, as tall as it, that begins where it does, or has its middle over its middle. */
+  const over = (line) => read.filter((one) => { const up = line.bottom - one.bottom; return one !== line && up > line.em * 0.7 && up < line.em * 2.2 && (Math.abs(one.left - line.left) < line.em * 0.9 || Math.abs(one.left + one.right - line.left - line.right) < line.em) && one.em / line.em > 0.66 && one.em / line.em < 1.5; }).sort((a, b) => b.bottom - a.bottom)[0] ?? null;
   const theirs = (block) => block.some(({ text }) => text.split(' ').some((word) => /[A-Z]/.test(word) && [...called].some((one) => same(one, plain(word)))));
   const taken = new Set(dear.map(({ line }) => line)), address = [];
   const take = (block) => { for (const line of block) if (!taken.has(line)) { taken.add(line); address.push(line); } };
   const maybe = [], foot = Math.max(0, ...read.map(({ bottom }) => bottom));
   for (const end of read) {
     if (!endsInCode(end.text) || OFFICE.test(end.text)) continue;
+    // all of it on one line: Ms P Raman, 8 Tannery Row, Nettlebridge NB2 9HD
+    if (/,.*\d/.test(end.text) && (TITLE.test(end.text) || TO_SOMEBODY.test(end.text) || theirs([{ text: end.text.split(',')[0] }]))) { take([end]); continue; }
     const block = [end];
     let step = 0;
     for (let up = over(end); up && block.length < 9; up = over(up)) {
@@ -207,22 +270,29 @@ export function whoseOf(lines) {
       block.unshift(up);
     }
     // it begins with the name: what stands over that is a reference, or "Private and confidential"
-    const name = block.findIndex((line) => TITLE.test(line.text) || TO_SOMEBODY.test(line.text) || theirs([line])), first = name >= 0 ? name : block.findIndex(({ text }) => !NAMED.test(text) && !/\d/.test(text));
-    const own = first >= 0 ? block.slice(first) : block;
+    const name = block.findIndex((line) => TITLE.test(line.text) || TO_SOMEBODY.test(line.text) || theirs([line])), first = name >= 0 ? name : block.findIndex(({ text }) => !NAMED.test(text) && (!/\d/.test(text) || HOUSE.test(text)));
+    const own = first >= 0 ? block.slice(first) : block, top = own.find(({ text }) => !HOUSE.test(text)) ?? own[0];
     if (own.length < 2) continue;
     if (name >= 0) take(own);
-    else if (first >= 0 && own[0].bottom < foot / 2 && isName(own[0].text) && !own.some(({ text }) => OFFICE.test(text) || PLACE.test(text))) maybe.push(own);
+    else if (first >= 0 && own[0].bottom < foot / 2 && isName(top.text) && !own.some(({ text }) => OFFICE.test(text) || PLACE.test(text))) maybe.push(own);
   }
   // no postcode, or one that could not be read: a name with its title, and the short lines under it
   if (!address.length) for (const top of read) {
     if (!(TITLE.test(top.text) || (isName(top.text) && theirs([top]))) || greets(top.text) || top.right - top.left > top.em * 20) continue;
     const block = [top];
     for (let on = top; block.length < 8;) {
-      const next = read.find((one) => over(one) === on && !greets(one.text) && !NAMED.test(one.text) && one.right - one.left < one.em * 20);
+      let next = read.find((one) => over(one) === on && !greets(one.text) && !NAMED.test(one.text) && one.right - one.left < one.em * 20);
+      // or what is left of one, where a crease goes through it: as wide as the one over it, and as far under it as that is under its own
+      const torn = next ? ((next.sure ?? SURE) < SURE ? next : null) : HOUSE.test(on.text) ? lines.find((one) => one.bottom - on.bottom > on.em * 0.7 && one.bottom - on.bottom < on.em * 2.2 && Math.min(one.right, on.right) - Math.max(one.left, on.left) > on.em && one.right - one.left < on.em * 20 && !greets(one.text ?? '') && !NAMED.test(one.text ?? '')) : null;
+      if (torn && on !== top) {
+        const step = on.bottom - block.at(-2).bottom;
+        taken.add(torn);
+        next = { ...on, top: on.top + step, bottom: on.bottom + step, left: Math.min(torn.left, on.left), right: Math.max(torn.right, on.right) };
+      }
       if (!next || (block.length > 1 && next.bottom - on.bottom > (on.bottom - block[0].bottom) / (block.length - 1) * 1.4)) break;
       block.push(on = next);
     }
-    if (block.length >= 3 && (theirs([top]) || dears.length)) { take(block); break; }
+    if (block.length >= 3 && (theirs([top]) || dears.length || HOUSE.test(block[1].text))) { take(block); break; }
   }
   // and only where nothing says whose any of it is, somebody's name over a postcode, high on the page: a piano teacher's own stood over their bill to somebody else (24 Dec 2026)
   if (!address.length) for (const own of maybe) take(own);
@@ -233,12 +303,12 @@ export function whoseOf(lines) {
     const words = line.text.split(' '), last = words.findLastIndex((word) => /[A-Z]/.test(word) && [...called].some((one) => same(one, plain(word))));
     if (last < 0) return [];
     let first = last;
-    while (first > 0 && last - first < 4 && /^[A-Z][\w.'-]*$|^(?:&|and)$/.test(words[first - 1])) first--;
+    while (first > 0 && last - first < 4 && (/^[A-Z][\w.'-]*$|^(?:&|and)$/.test(words[first - 1]) || PART.test(words[first - 1]))) first--;
     const count = (n) => words.slice(0, n).join('').length, { at = [] } = line;
     return [{ ...line, left: first ? at[count(first)] ?? line.left : line.left, right: last < words.length - 1 ? at[count(last + 1)] - line.em * 0.4 || line.right : line.right }];
   });
   const bar = ({ left, right, top, bottom, em }) => ({ left: left - em * 0.25, right: right + em * 0.25, top: Math.min(top, bottom - em * 0.8) - em * 0.12, bottom: bottom + em * 0.3 });
-  return { address: [...address, ...again].sort((a, b) => a.top - b.top).map(bar), dear: dear.map(({ line, who }) => bar({ ...line, left: line.at?.[line.at.length - who.replace(/ /g, '').length] ?? line.left + (line.right - line.left) * (1 - who.length / line.text.length) })) };
+  return { address: [...address, ...again].sort((a, b) => a.top - b.top).map(bar), dear: dear.map(({ line, left, right }) => bar({ ...line, left, right })) };
 }
 
 /** How wide a line may be, in letters' sizes, and still be read: a name or an address is short. */
@@ -265,7 +335,7 @@ export function turnedBy(quarter, { grey, width, height, marks }) {
 
 /** How much of a picture is lines of print, by the marks in its long ones: far more the way it was printed than across it. */
 const printed = ({ lines }) => lines.reduce((sum, { n }) => sum + (n >= 9 ? n : 0), 0);
-/** How sure the reader is of its letters (`sure`, middling over a page) where it has the page the right way up: 10 or more, and 4 upside down, where all of it is guessed at. */
+/** How sure the reader is of its letters (`sure`, middling over a page, or a line) where it has the page the right way up: 10 or more, and 4 upside down, where all of it is guessed at. */
 const SURE = 6;
 /** And how many lines of it say that it has it the wrong way round, where they are middling under this: the rest is then left until the other way has been tried. */
 const ENOUGH = 10, UNSURE = 4.5;
@@ -281,15 +351,24 @@ export async function whoseLetter(photo, read) {
   let left = false;   // the first way, not read to its end
   for (const [quarter, last] of [[one, false], [other, true], [one, true]]) {
     if (quarter === one && last && !left) return null;
-    const page = turnedBy(quarter, as), { lines, turned } = [along, across][quarter] ?? linesIn(page.marks), cos = Math.cos(turned), sin = Math.sin(turned), said = [], sure = [];
+    const page = turnedBy(quarter, as), { lines, turned } = [along, across][quarter] ?? linesIn(page.marks), cos = Math.cos(turned), sin = Math.sin(turned), slant = slantOf(lines, page.grey, page.width, page.height, turned), said = [], sure = [];
     if (lines.length < 4) return null;
+    const reads = (line) => {
+      const strip = stripOf(line, page.grey, page.width, page.height, turned, slant), got = read(strip);
+      return { ...line, sure: got.sure, text: got.text.replace(/\s+/g, ' ').trim(), at: got.at.filter((_, i) => got.text[i] !== ' ').map((column) => strip.from + column * strip.step) };
+    };
+    let over = null;   // the long line before this one
     for (const line of lines) {
-      if (line.right - line.left > line.em * SHORT) { said.push(line); continue; }
+      const long = line.right - line.left > line.em * SHORT, goesOn = long && over && line.bottom - over.bottom < line.em * 1.9;
+      if (long) over = line;
+      if (goesOn) { said.push(line); continue; }
       await rest();
-      const strip = stripOf(line, page.grey, page.width, page.height, turned), got = read(strip);
+      // of a long one only how it begins, which may be with "Dear Sam,"; and all of it, where that is somebody's name, as their address may come after it
+      let got = reads(long ? startOf(line, 9) : line);
+      if (long && line.right - line.left < line.em * SHORT * 1.6 && (TITLE.test(got.text) || TO_SOMEBODY.test(got.text)) && !greets(got.text)) got = reads(line);
       if (got.sure !== undefined && got.text.length > 2) sure.push(got.sure);
       if (!last && (left = sure.length === ENOUGH && middle(sure) < UNSURE)) break;
-      said.push({ ...line, text: got.text.replace(/\s+/g, ' ').trim(), at: got.at.filter((_, i) => got.text[i] !== ' ').map((column) => strip.from + column * strip.step) });
+      said.push(got);
     }
     if (left && !last) continue;
     const whose = whoseOf(said);

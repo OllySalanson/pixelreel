@@ -107,7 +107,7 @@ describe('the black pen', () => {
           sent, pen, key, says: () => parts['mynotes-says'].textContent, item: () => parts['mynotes-list'].kids.find((one) => (one.className ?? '').includes('is-file')),
           make: () => { for (const fn of heard.get(parts['mynotes-add']).submit) fn({ preventDefault() {} }); },
           choose: (...names) => { parts['mynotes-files'].files = names.map(jpg); parts['mynotes-files'].fire('change'); },
-          clip: async (...names) => { box.choose(...names); await until(() => box.item()?.find((one) => (one.className ?? '').includes('mynotes-pen')) && (names.length < 2 || /2 photos added/.test(box.says()))); },
+          clip: async (...names) => { box.choose(...names); await until(() => box.item()?.find((one) => (one.className ?? '').includes('mynotes-pen')) && (names.length < 2 || box.says().startsWith(`${names.length} photos added`))); },
           open: async () => { box.item().find((one) => (one.className ?? '').includes('mynotes-pen')).fire('click'); await until(() => pen()?.open && pen().find((one) => one.tag === 'canvas').of); },
           rub: () => { const photo = pen().find((one) => one.tag === 'canvas'); for (const type of ['pointerdown', 'pointermove', 'pointerup']) photo.fire(type, { clientX: type === 'pointerdown' ? 100 : 400 }); }
         };
