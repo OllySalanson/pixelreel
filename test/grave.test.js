@@ -334,6 +334,23 @@ describe('somebody\'s own first name', () => {
     const named = namesOf(reel('Nan', scene('One', 'Your nan Rose was born in 1941, by the sea.'), scene('Two', 'Dear Arthur met her there.')));
     for (const label of ['Rose', 'Arthur', 'Young Rose']) assert.equal(named(label), false, label);
   });
+
+  it('is so in a film made as a present, however long ago it tells of: Nan Rose was a grey figure at her own birthday party', () => {
+    const gift = (title, ...says) => namesOf(reel(title, ...says.map((say, i) => scene(`${i}`, say))));
+    const rose = gift('Happy birthday, Nan Rose', 'Nan Rose, this little film is all about you, so sit back and get comfy.', 'Your story starts in Hull, because that\'s where you were born, back in 1938.', 'Later on you worked in the fish docks, and your sister Elsie worked there with you.', 'Happy birthday, Rose!');
+    for (const label of ['Rose', 'Nan Rose', 'Elsie', 'Baby Rose', 'Nan']) assert.equal(rose(label), false, label);
+    const dave = gift('Dave is sixty', 'Dave was born in Leeds in 1966, the year England won the World Cup.', 'He met Karen at a disco in 1989.', 'Happy 60th birthday, Dave!');
+    for (const label of ['Dave', 'Karen']) assert.equal(dave(label), false, label);
+    const pair = gift('Twenty five years', 'You two met on Blackpool pier in 1994.', 'Happy silver anniversary, Tom and Sarah Okafor!');
+    for (const label of ['Tom', 'Sarah', 'Sarah Okafor']) assert.equal(pair(label), false, label);
+    const linda = gift('Linda', 'Your mum Linda Hughes began at the bakery in 1987.', 'Happy retirement, Linda Hughes!');
+    for (const label of ['Linda', 'Linda Hughes']) assert.equal(linda(label), false, label);
+    // and nobody real is any less so
+    const song = gift('Who wrote Happy Birthday?', 'Two sisters, Patty and Mildred Hill, wrote the tune in 1893.', 'It became Happy Birthday to You, the best known song there is.');
+    for (const label of ['Mildred Hill', 'Patty Hill', 'Mildred']) assert.equal(song(label), true, label);
+    const vincent = gift('Vincent van Gogh', 'His brother Theo van Gogh sent him money in 1888.', 'Mother Teresa never met them.', 'Happy birthday, Adele!');
+    for (const label of ['Theo', 'Van Gogh', 'Mother Teresa', 'Adele']) assert.equal(vincent(label), true, label);
+  });
 });
 
 it('changes none of the site\'s own reels', () => {

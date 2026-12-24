@@ -1,0 +1,17 @@
+# Nan Rose has her face at her own party
+
+- **A film made as a present draws its people as anybody is drawn.** Somebody asked for one for Nan Rose's birthday, born in Hull in 1938, and she was a plain
+  grey figure in every scene. The rule that nobody real is given a face by chance took "Nan Rose" for a first name and a surname, and 1938 for history.
+- **It knows a present by its words**: "Nan Rose", "your sister Elsie", "Happy 60th birthday, Dave", "Happy anniversary, Tom and Sarah".
+- **Anybody the world knows is as grey as before**, beside the song "Happy Birthday to You", Vincent van Gogh's brother and Mother Teresa.
+
+| Three scenes of the birthday film, as the player draws them: before, then now |
+| --- |
+| ![Before, a grey figure called Rose stands by her house, on the docks and at her party. Now she is a baby, a young woman with her sister, and a white-haired nan by the cake](../../log/2026-12-24-nan-rose-has-her-face-at-her-4ee6.jpg) |
+
+## Walked
+
+- **Step**: 5. Watch
+- **Who and where**: nobody in a browser. 254 cartoons, kept ones, our own and trial ones, were drawn by the player's own code before and after, at three moments of every scene
+- **Before**: Rose is grey in all four scenes of her film
+- **After**: she and her sister are themselves, and no other cartoon of the 254 is drawn any differently
