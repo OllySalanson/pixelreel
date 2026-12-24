@@ -290,7 +290,9 @@ export const MOVE_LOOKS = [
   { move: 'join', use: 'jump leads', pictures: ['car-battery'], times: [1, 1.7, 2.3, 3.4], words: ['jump', 'jumper', 'leads', 'cable', 'cables', 'wire', 'wires', 'wired', 'connect', 'connects', 'connected', 'connecting', 'linked', 'linking', 'joined'],
     stage: { place: 'street', things: [{ id: 'a', is: 'car-battery', spot: 'left' }, { id: 'b', is: 'car-battery', spot: 'right' }], moves: [{ do: 'join', from: 'a', to: 'b', what: 'leads', at: 1.2 }] } },
   { move: 'join', use: 'a boat and a rope', pictures: ['boat', 'mooring-post'], times: [1, 1.7, 2.3, 3.4], words: ['tied', 'tie', 'ties', 'tying', 'rope', 'roped', 'moor', 'moored', 'mooring', 'anchor', 'anchored', 'attached', 'tether', 'tethered', 'towed', 'towing', 'pulled', 'connected'],
-    stage: { place: 'sea', things: [{ id: 'a', is: 'boat', spot: 'left' }, { id: 'b', is: 'mooring-post', spot: 'right' }], moves: [{ do: 'join', from: 'a', to: 'b', what: 'rope', at: 1.2 }] } }
+    stage: { place: 'sea', things: [{ id: 'a', is: 'boat', spot: 'left' }, { id: 'b', is: 'mooring-post', spot: 'right' }], moves: [{ do: 'join', from: 'a', to: 'b', what: 'rope', at: 1.2 }] } },
+  { move: 'push', use: 'a pipe full of marbles', pictures: ['bucket'], times: [0.5, 1.4, 1.6, 2.4], words: ['push', 'pushes', 'pushing', 'pushed', 'marble', 'marbles', 'ball', 'balls', 'bead', 'beads', 'tube', 'pipe', 'rolls', 'rolling'],
+    stage: { place: 'park', things: [{ id: 'a', is: 'girl', spot: 'far-left' }, { id: 'b', is: 'bucket', spot: 'far-right' }], moves: [{ do: 'push', from: 'a', to: 'b', at: 1.2 }] } }
 ];
 
 /** What a reader shown the moves without their names is asked. */

@@ -1,19 +1,33 @@
 #!/usr/bin/env node
 // Draws the website's own pictures into site/art/: npm run site-art
 // The tab icon, the home-screen icons, the pictures shown when a link to the site or to a
-// reel is shared, and the logos for the press kit. All are drawn from the site's own sprites and landscape
+// reel is shared, the picture at the top of each email (email-art.mjs), and the logos for the press kit. All are drawn from the site's own sprites and landscape
 // (site/js/), so they match the pages. Run it again after changing Reelie or the landscape.
 // Needs @napi-rs/canvas (npm install).
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { readPictures } from '../service/bank.mjs';
 import { appManifest, spriteSvg } from '../service/site.mjs';
 import { SCENES } from '../site/js/landscape.js';
 import { SPRITES } from '../site/js/sprites.js';
-import { createKit } from '../src/kit.js';
+import { reelFromData } from '../src/format.js';
+import { createKit, H, W } from '../src/kit.js';
+import { narrationMs } from '../src/timing.js';
+import { drawEmailArt, EMAIL_ART, EMAIL_SCENES } from './email-art.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const NIGHT = '#0b1220', CREAM = '#f8f7dd', GOLD = '#ffcc4d', PAPER = '#faf3e1', INK = '#141b2d';
+
+/**
+ * The pictures the press page gives away, each a scene of a reel anybody can watch, as it stands when the scene ends: its
+ * file's name, the reel and the scene (from 1). Drawn at 1920 x 1080, six real pixels to one of the picture's.
+ */
+export const PRESS_PICTURES = [
+  ['a-letter-becomes-a-pixel-reel', 'pixel-reel-till', 3], ['ask-it-anything', 'pixel-reel-till', 4], ['a-volcano', 'volcano', 4],
+  ['a-pension', 'pension-letter', 2], ['the-offside-rule', 'offside-rule', 4], ['why-the-sky-is-blue', 'blue-sky', 2], ['a-gas-meter', 'gas-meter', 3]
+];
+const PRESS_SCALE = 6;
 
 /** Reelie's rows in the middle of a `size` x `size` square. */
 function squared(size) {
@@ -85,6 +99,10 @@ async function main() {
   save('icon-512.png', icon(512, 14));
   // small enough to carry inside the connector's own answer, as Claude's directory asks (64 to 128 pixels, under 10 KB)
   save('icon-128.png', icon(128, 4));
+  // what a phone puts in its top line for an alert (sw.js): it keeps only the shape, and makes that white
+  const shape = board(96, 96);
+  shape.px.sprite(rows.map((row) => row.replace(/[^.\s]/g, (ch) => (['k', 'n'].includes(ch) ? '.' : 'w'))), Math.round((96 - rows[0].length * 3) / 2), Math.round((96 - rows.length * 3) / 2), 3, false, { w: '#ffffff' });
+  save('alert.png', shape.canvas.toBuffer('image/png'));
   // smaller in its square, so nothing of Reelie is lost when a phone cuts the icon into a circle
   save('icon-maskable-192.png', icon(192, 4));
   save('icon-maskable-512.png', icon(512, 10));
@@ -106,20 +124,39 @@ async function main() {
     save(name, canvas.toBuffer('image/png'));
   }
 
-  // the picture for a shared link: the landscape, with the two lines that say it all
+  // what a reel looks like, for a writer to print
+  for (const [name, reel, number] of PRESS_PICTURES) {
+    const scene = reelFromData(JSON.parse(readFileSync(join(ROOT, 'reels', reel, 'reel.json'), 'utf8'))).scenes[number - 1];
+    const { canvas, px } = board(W * PRESS_SCALE, H * PRESS_SCALE, PRESS_SCALE);
+    scene.draw(Math.max(2, narrationMs(scene, null) / 1000 - 0.2), Object.assign(px, { still: true }), scene);
+    save(`press-${name}.png`, canvas.toBuffer('image/png'));
+  }
+
+  // what stands at the top of each email, big enough to stay sharp on a phone
+  const bank = new Map(readPictures().map((picture) => [picture.name, picture]));
+  for (const name of Object.keys(EMAIL_SCENES)) {
+    const { canvas, g } = board(EMAIL_ART.w * EMAIL_ART.scale, EMAIL_ART.h * EMAIL_ART.scale, EMAIL_ART.scale);
+    drawEmailArt(g, name, bank);
+    save(`email-${name}.png`, canvas.toBuffer('image/png'));
+  }
+
+  // the picture for a shared link: the landscape, with the two lines that say it all. A chat's small square shows only the middle
+  // of it, and X lays the page's name over its bottom left, so Reelie stands right of the middle, where both show it
   const share = board(1200, 630, 4);
-  SCENES.hero(share.px, 300, 158, 6.5, { paper: PAPER, still: true, quiet: [[0, 0, 262, 106]] });
+  SCENES.hero(share.px, 300, 158, 6.5, { paper: PAPER, still: true, stands: 200, quiet: [[0, 0, 290, 106]] });
   const g = share.g;
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.textBaseline = 'alphabetic';
-  g.font = '800 124px Lexend';
+  g.font = '800 116px Lexend';
+  g.letterSpacing = '-3px';
   g.fillStyle = CREAM;
-  g.fillText('Watch it.', 76, 196);
+  g.fillText('Ask anything.', 76, 190);
   g.fillStyle = GOLD;
-  g.fillText("Don't read it.", 76, 328);
+  g.fillText('Watch the answer.', 76, 322);
+  g.letterSpacing = '0px';
   g.font = '500 40px Lexend';
   g.fillStyle = CREAM;
-  g.fillText('Pixel Reel. Short cartoons with a warm voice.', 80, 398);
+  g.fillText('Pixel Reel. Short cartoons with a warm voice.', 80, 396);
   save('share.png', share.canvas.toBuffer('image/png'));
 
   // the picture for a link to someone's reel, sent in a message: it says what it is, and nothing of what is in it

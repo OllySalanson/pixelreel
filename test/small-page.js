@@ -11,7 +11,7 @@ const plain = (text) => text.replace(/&(?:amp|lt|gt|quot|#39);/g, (one) => ENTIT
 
 class Part {
   constructor(tag, attributes = {}, doc = null) {
-    Object.assign(this, { tag, attributes, doc, parent: null, nodes: [], heard: {}, disabled: 'disabled' in attributes, hidden: 'hidden' in attributes, checked: 'checked' in attributes, value: attributes.value ?? '', open: false });
+    Object.assign(this, { tag, attributes, doc, parent: null, nodes: [], heard: {}, disabled: 'disabled' in attributes, hidden: 'hidden' in attributes && !('data-styled' in attributes), checked: 'checked' in attributes, value: attributes.value ?? '', open: false });
     this.dataset = Object.fromEntries(Object.entries(attributes).filter(([name]) => name.startsWith('data-')).map(([name, value]) => [camel(name.slice(5)), value]));
     this.classes = new Set((attributes.class ?? '').split(' ').filter(Boolean));
     this.classList = {
@@ -65,6 +65,7 @@ class Part {
   close() { this.open = false; this.tell('close'); }
   /** Tells it of an event, and gives back when all it set going is done. */
   async tell(type, event = {}) { await Promise.all((this.heard[type] ?? []).map((handler) => handler({ target: this, currentTarget: this, preventDefault() {}, ...event }))); }
+  requestSubmit() { return this.tell('submit'); }
   /** A press, as a finger makes one: never of a key that is hidden or off. */
   async press() {
     for (let one = this; one; one = one.parent) if (one.hidden) throw new Error(`#${this.id} cannot be pressed: ${one.id ? `#${one.id}` : one.tag} is hidden`);
@@ -76,7 +77,8 @@ class Part {
 
   get all() { return this.children.flatMap((child) => [child, ...(child.tag === 'template' ? [] : child.all)]); }
   is(selector) {
-    const [, tag, rest] = /^([a-z0-9]*)(.*)$/.exec(selector);
+    const nots = [...selector.matchAll(/:not\(([^()]*)\)/g)].map(([, one]) => one), [, tag, rest] = /^([a-z0-9]*)(.*)$/.exec(selector.replace(/:not\([^()]*\)/g, ''));
+    if (nots.some((one) => this.is(one))) return false;
     if (tag && this.tag !== tag) return false;
     return [...rest.matchAll(/#([\w-]+)|\.([\w-]+)|\[([\w-]+)(?:="([^"]*)")?\]/g)].every(([, id, name, attribute, value]) => (id ? this.id === id : name ? this.classes.has(name) : value === undefined ? attribute in this.attributes : this.attributes[attribute] === value));
   }
@@ -124,10 +126,10 @@ export async function onPage(html, { address = '/', answer, stored = {}, session
   const given = {
     document, navigator: { onLine: online }, localStorage: store(stored), sessionStorage: store(session),
     location: { pathname, hash, search: '', assign: (to) => went.push(to) },
-    history: { replaceState: (state, title, to) => { given.location.hash = new URL(to, 'https://reels.example').hash; } },
+    history: { state: null, replaceState: (state, title, to) => { given.history.state = state; given.location.hash = new URL(to, 'https://reels.example').hash; } },
     addEventListener: (type, handler) => { (heard[type] ??= []).push(handler); },
     dispatchEvent: (event) => { fired.push([event.type, event.detail]); for (const handler of heard[event.type] ?? []) handler(event); return true; },
-    fetch: async (path, init) => { const body = init?.body ? JSON.parse(init.body) : null; asked.push([path, body]); return answer(path, body); }
+    fetch: async (path, init) => { const body = init?.body ? JSON.parse(init.body) : null; asked.push([path, body]); return answer(path, body, init); }
   };
   const were = Object.keys(given).map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
   for (const [name, value] of Object.entries(given)) Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });

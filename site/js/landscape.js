@@ -156,6 +156,14 @@ export const REELIE = { w: SPRITES.reelie.rows[0].length, h: SPRITES.reelie.rows
 /** Which way Reelie's eyes turn for something at (px, py), seen from its face at (cx, cy): -1, 0 or 1 across and down. */
 export const lookAt = (cx, cy, px, py) => [px - cx, py - cy].map((d) => (Math.abs(d) < 10 ? 0 : Math.sign(d)));
 
+/**
+ * How far in from the left Reelie stands in a scene `w` wide: `part` of the way across, but on a computer clear of the key that stands
+ * in the window's bottom corner (Suggest a change, 212 of the page's pixels wide), which it stood behind (23 Dec 2026). A phone's
+ * screen has no room beside that key, and never stops at a scene's foot with it there as it opens.
+ */
+const CORNER = 58;
+export const clearOfCorner = (w, part) => Math.max(w < 240 ? 12 : CORNER, w * part);
+
 /** How far off the ground Reelie is `s` seconds after it is pressed: one hop, of about half a second. */
 export const hopHeight = (s) => (s >= 0 && s < 0.5 ? Math.round(7 * Math.sin((Math.PI * s) / 0.5)) : 0);
 
@@ -247,7 +255,7 @@ const FILM = 11;          // how far in from the top and the foot of the cinema 
 export const SCENES = {
   // the top of the home page: a morning, the page itself the nearest hill; on Dark paper (`day` false) night, with dawn
   // on its way
-  hero(px, w, h, t, { quiet = [], words: said = quiet, paper = PAPER, still = false, met = null, pointer = null, poked = null, pokes = 0, day = false } = {}) {
+  hero(px, w, h, t, { quiet = [], words: said = quiet, paper = PAPER, still = false, met = null, pointer = null, poked = null, pokes = 0, day = false, stands = null } = {}) {
     // the sky is plain behind the words (and round the player), and glows (or, on a morning, pales) only below the
     // words, low down behind the hills
     const horizon = h - 32, words = Math.max(0, ...said.map(([, y, , qh]) => y + qh));
@@ -272,8 +280,9 @@ export const SCENES = {
     pines(px, mid, hills.mid, 5);
     // the cottage stands clear of Reelie and of the widest thing it says over its head (a narrow screen has no room for
     // a bubble beside it), its chimney on the screen
-    const at = Math.round(Math.min(w - 40, Math.max(12, w * 0.06))), widest = Math.max(...SAYINGS.map((one) => px.textW(one, 12))) + 10;
-    const home = Math.min(w - 13, Math.max(Math.round(w * 0.36), at + widest + 2));
+    // (`stands`: where Reelie is to be instead, in a picture where it says nothing: scripts/site-art.mjs)
+    const usual = Math.round(Math.min(w - 40, clearOfCorner(w, 0.06))), at = stands ?? usual, widest = Math.max(...SAYINGS.map((one) => px.textW(one, 12))) + 10;
+    const home = Math.min(w - 13, Math.max(Math.round(w * 0.36), stands === null ? usual + widest + 2 : 0));
     cottage(px, home, mid[home + 7] + 2, t, hills.house, still, quiet);
     ground(px, near, hills.near, h);
     pines(px, near, hills.near, 8, 37);
@@ -317,7 +326,7 @@ export const SCENES = {
     ground(px, far, '#17294a', h);
     pines(px, far, '#17294a', 3);
     ground(px, near, '#0d1930', h);
-    const at = Math.round(Math.min(w - 44, Math.max(12, w * 0.07))), top = near[at + 13] - 27;
+    const at = Math.round(Math.min(w - 44, clearOfCorner(w, 0.07))), top = near[at + 13] - 27;
     // pressed, Reelie wakes for a moment, says goodnight, and goes back to sleep
     const woken = !still && poked !== null && poked < WAKE_S;
     reelie(px, at, top, t, { asleep: !woken, still, quiet });

@@ -44,6 +44,8 @@ body[data-opens="title"] .bigplay, body[data-opens="card"] .bigplay { top: 72%; 
 
 .caption { min-height: 150px; background: var(--bar); border: 4px solid var(--cream);
   border-radius: 0 0 4px 4px; padding: 12px 20px 14px; font-size: 23px; line-height: 1.55; letter-spacing: 0.3px; }
+/* each line reads the way its own first letter does: in Arabic and Hebrew its full stop stood at its start */
+.caption .title, .caption .body { unicode-bidi: plaintext; }
 .caption .title { font: 34px 'Orange Kid', monospace; color: var(--gold); display: block; margin-bottom: 4px; }
 /* the running time sits on the caption's heading line, at the right */
 .caption .time { float: right; font: 26px 'Orange Kid', monospace; color: var(--muted); margin: 6px 0 0 16px; white-space: nowrap; }

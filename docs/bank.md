@@ -35,6 +35,14 @@ is not a person (a statue, a scarecrow, an astronaut in a suit) is drawn so that
 shows, and a part of the body drawn alone (a hand, an ear) is an outline in pale cream, so
 that it is nobody's in particular.
 
+An animal is drawn so that it can be told from its nearest look-alike when it is small. Its eyes
+show against the colour round them. A face with both cheeks, both nostrils, or an ear or a horn
+on each side has two eyes; only a true side view, the nose sticking out to one side, has one. It
+has two pairs of legs, with a gap between them, that reach the bottom row. The one or two parts
+that say which animal it is (a beaver's teeth and flat tail, a raccoon's mask) are drawn bigger
+than life. There are no black lines inside it but where one part passes in front of another, and
+nothing else is in the picture unless its name says so.
+
 ## Finding a picture
 
 `createBank()` in `service/bank.mjs` reads the pictures, and `find('Tea bags')` answers with
@@ -229,8 +237,9 @@ Claude Haiku's come first:
   words would show, the most specific first, never a picture of a person (`createChooser`).
   It is begun as soon as a visitor is let in (`writer.ahead` in `handleTry`), while the
   service looks for a reel kept for the question and begins theirs, and the writer waits for
-  it at most a second more (`CHOOSE_WAIT_MS`), then takes the names it has written so far and
-  stops it. Its first names come about 0.8 seconds after it is asked, at a slow hour 1.2.
+  it at most a second more (`CHOOSE_WAIT_MS`), then takes the names it has written so far. It
+  goes on, as the reel's own page shows the first few of all it chose until there is a scene to
+  draw (`hints.picked`, `Reels.pick`; docs/service.md, "While it is made"). Its first names come about 0.8 seconds after it is asked, at a slow hour 1.2.
   Every picture's name is kept to hand for an hour, about 31,000 tokens, so a reel pays only
   for its own words and answer; at most `PIXELREEL_HINTS_PER_DAY` reels a day.
 - **The bank's own lookup**, free and in a few milliseconds (`createLookUp`): every name and
@@ -787,8 +796,22 @@ be left out. Anything else in the file is left alone, and nothing reads it but t
 
 ## On the website
 
-Anyone can look through the bank at `/bank` on the website (the Picture bank, at the foot of
-every page): every picture drawn so far, group by group under names a visitor reads ("Birds,
+Anyone can play with the bank and look through it at `/bank` on the website (the Picture bank,
+at the foot of every page). The box to find a picture is first, and what it finds takes the
+place of the rest of the page.
+
+Then the cartoon machine (`site/js/daft.js`): a sentence cut in four like a child's flap book
+("A penguin / eats / a double-decker bus / on Mars"), and the player acting it out. Any line
+pressed turns over. Who, what and where are on its lists (`site/js/daft-list.js`), each a
+picture of the bank's or the player's own; a test holds every one to be drawn, and every thing
+done to be one the player can show. To add one, add it there. A cartoon's address says what is
+in it (`/bank?cartoon=penguin.eats.double-decker-bus.mars`): the service writes that cartoon
+into the page before any script runs, and draws the card its link shows
+(`/bank/cartoon/<address>.png`, `service/daft.mjs`), only ever one on the lists. The pictures
+the lists can use come in one file, `/bank/cartoon.json`.
+
+Under it is every picture drawn so far, on shelves, one a group, slid along sideways or opened
+out, under names a visitor reads ("Birds,
 bugs and sea life" is `animals-air-water`: `GROUP_TITLES` in `service/shelf.mjs`, which a test
 holds to have every group), found by any word that finds it, and shown large with a press. It
 shows nothing a visitor need not see: no names still to draw, none given up on, nobody who
@@ -798,7 +821,7 @@ The bank is large, so the page is sent it in three goes (`site/js/bank.js`): `/b
 every group and every picture's name, at once; `/bank/words.json`, the words that find each
 picture besides its name, once a visitor goes to search; and `/bank/<group>.json`, a group's
 pictures, with what each is and its other words for the picture large, only as the page comes
-near that group. The first holds names only, about 13 letters a picture, and a test holds it
+near that shelf. The first holds names only, about 13 letters a picture, and a test holds it
 under 200,000: with the words too it passed 400,000 at 5,360 pictures (20 Dec 2026). No group
 may be called `names` or `words`. The service reads them from the bank's files once, as it
 starts serving them: a picture taken into the bank shows there once it is deployed.

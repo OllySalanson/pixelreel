@@ -6,7 +6,8 @@ import { screenKeeper } from './awake.js';
 import { calm, onComfortChange } from './calm.js';
 import { sentenceAt, sentencesOf } from './follow.js';
 import { pacedClock, rateOf } from './pace.js';
-import { endAtWord, HUSHED, keepSound, keepStarts, loadReel, ROOM, soundKeptOff, STILL, unreached, UNREACHED } from './reels.js';
+import { HUSHED, keepSound, keepStarts, loadReel, ROOM, soundKeptOff, STILL, unreached, UNREACHED } from './reels.js';
+import { deviceStorage } from './stored.js';
 import { createKit, H, W } from '../../src/kit.js';
 import { createNarrator } from '../../src/narrator.js';
 import { saidNow, scenesOf, takeScenes } from '../../src/late.js';
@@ -14,7 +15,7 @@ import { titleFoot } from '../../src/pictures.js';
 import { Player, sceneNews } from '../../src/player.js';
 import { INTRO } from '../../src/reel.js';
 import { clockTime, narrationMs } from '../../src/timing.js';
-import { PULSE_ICONS, PULSE_MS, pulseFor, swipeAsks } from '../../src/touch.js';
+import { heldKeys, PULSE_ICONS, PULSE_MS, pulseFor, swipeAsks } from '../../src/touch.js';
 import { transitionMs } from '../../src/transitions.js';
 
 /** Said under the picture while a scene waits for its line, in a reel that plays while Peter records it (as the player in a chat says: src/words.js). */
@@ -23,9 +24,6 @@ const SILENCE = '/site/art/silence.mp3';
 /** What the big Play says, and a screen reader is told, once it is pressed before its reel has come: boot.js says the same for a press before this script has. */
 export const PRESSED = { button: 'Starting', told: 'Starting. It plays as soon as it is here.' };
 const talkers = new Set();                    // everything on the page that can make a sound
-
-/** Where the browser keeps a choice, or nothing where it keeps none (a private window may refuse). */
-const kept = () => { try { return globalThis.localStorage ?? null; } catch { return null; } };
 
 /** Whether a playing scene waits for the internet to come back, to carry on in the same voice (narrator.js). */
 const waitsForInternet = (state, narrator) => Boolean(state.playing && narrator?.lastSource === 'offline');
@@ -201,6 +199,9 @@ export function fitCanvas(canvas) {
 /** Whether a press is the second (or third) of a double-click, as the browser counts it; never a key's, which counts 0. */
 export const secondOfTwo = (e) => e.detail > 1;
 
+/** How long the pointer rests over a reel that plays before the button in its picture's corner goes (stir), in ms. */
+export const RESTS_MS = 2500;
+
 // what a press or a finger on the picture asks is the same in the one-page player (src/touch.js)
 export { PULSE_MS, pulseFor, SWIPE_MS, SWIPE_PX, swipeAsks } from '../../src/touch.js';
 
@@ -244,6 +245,7 @@ export class ReelPlayer {
     this.onEnd = onEnd;
     this.onPast = onPast;
     this.hasPast = hasPast;
+    this.heldDown = heldKeys();   // a key held down presses once
     this.canvas = root.querySelector('canvas');
     this.g = this.canvas.getContext('2d');
     this.px = createKit(this.g);
@@ -293,7 +295,7 @@ export class ReelPlayer {
       this.then.addEventListener('click', () => this.leaveFull());
     }
     talkers.add(this);
-    if (soundKeptOff(kept())) this.showSound(true);   // switched off on an earlier reel: its key says so before the reel has come
+    if (soundKeptOff(deviceStorage())) this.showSound(true);   // switched off on an earlier reel: its key says so before the reel has come
     root.pixelreel = this;     // a small window into the player, for automated checks and the curious
     this.nextKey = find('reel-next');
     this.wire(find('reel-back'), this.nextKey);
@@ -346,6 +348,17 @@ export class ReelPlayer {
   }
 
   /**
+   * The button in the picture's corner lies over whatever stands last there, often a name ("Cold store" read "Cold s"). So while
+   * the reel plays it goes, once the pointer has rested, as in any video player, and is back as soon as the pointer moves, the
+   * reel is paused or ends, or the keyboard comes to it (is-rested, site.css). Beside the bar, on a phone, it is over nothing and stays.
+   */
+  stir() {
+    clearTimeout(this.resting);
+    this.root.classList.remove('is-rested');
+    if (this.goes) this.resting = setTimeout(() => this.root.classList.add('is-rested'), RESTS_MS);
+  }
+
+  /**
    * Back: the scene before. From the end, the last scene: the end names the reel, not that
    * scene, and Back from there went past it, to the one before (round 65).
    */
@@ -389,9 +402,13 @@ export class ReelPlayer {
     if (this.fullKey) {
       this.fullKey.hidden = false;   // it needs this script, so it is not seen without it (site.css), nor on a page kept from before that said so itself
       this.fullKey.onclick = (e) => this.pressedFull(e);
+      this.root.addEventListener('pointermove', () => this.stir());
       this.root.addEventListener('fullscreenchange', () => this.filled(document.fullscreenElement === this.root));
     }
-    this.root.addEventListener('keydown', (e) => this.keyed(e));
+    this.root.addEventListener('keydown', (e) => {
+      if (e.repeat && e.key === 'Enter' && e.target.closest('button')) e.preventDefault();   // held, it presses the button once
+      else this.keyed(e);
+    });
 
     const toPointer = (e) => {
       const box = this.seek.getBoundingClientRect();
@@ -422,6 +439,7 @@ export class ReelPlayer {
       const to = step ? this.player.positionMs + step : e.key === 'Home' ? 0 : e.key === 'End' ? this.show.line.total : null;
       if (to === null) return;
       e.preventDefault();
+      if (this.heldDown(e, true)) return;
       this.intro = false;
       asking(this, () => this.player.seek(to));
     });
@@ -437,6 +455,7 @@ export class ReelPlayer {
     if (!this.player) { if (asks === 'toggle' && this.keepPress()) e.preventDefault(); return; }
     if (!asks) return;
     if (asks !== 'sound' && asks !== 'full') e.preventDefault();   // Space moves the page no further
+    if (this.heldDown(e, asks === 'next' || asks === 'back')) return;
     if (asks === 'toggle') this.toggleShown();
     else if (asks === 'next') this.onward();
     else if (asks === 'back') this.backward();
@@ -607,7 +626,7 @@ export class ReelPlayer {
       onHalt: (ms) => this.player?.pause(ms)   // the phone stopped the sound (a call, headphones out): paused where the words stopped, and Play carries on from there
     });
     this.player = new Player({ count: reel.scenes.length, narrator: this.narrator, durations, onChange: (state) => this.changed(state), timer, now });
-    this.player.muted = soundKeptOff(kept());   // as it was left, on the reel before or the visit before
+    this.player.muted = soundKeptOff(deviceStorage());   // as it was left, on the reel before or the visit before
     this.intro = true;
     this.played = false;
     this.wasEnded = false;
@@ -659,12 +678,14 @@ export class ReelPlayer {
 
   /**
    * Hears that scene `index` has no recording to play (the narrator's onMissing), and tells the page ('reelmissing'), which asks for the
-   * reel again where it can (watch.js). Where its line goes `unsaid`, every word of it is put under the picture.
+   * reel again where it can (watch.js). Where its line goes `unsaid`, or `silent` as the device has nothing to play it on, every
+   * word of it is put under the picture.
    */
   unheard(index, how) {
-    this.root.dispatchEvent(new CustomEvent('reelmissing', { bubbles: true, detail: { scene: index + 1, how } }));
-    if (how === 'asked' || this.unsaid.has(index) === (how === 'unsaid')) return;
-    if (how === 'unsaid') this.unsaid.add(index); else this.unsaid.delete(index);
+    if (how !== 'silent' && how !== 'heard') this.root.dispatchEvent(new CustomEvent('reelmissing', { bubbles: true, detail: { scene: index + 1, how } }));
+    const wordless = how === 'unsaid' || how === 'silent';
+    if (how === 'asked' || this.unsaid.has(index) === wordless) return;
+    if (wordless) this.unsaid.add(index); else this.unsaid.delete(index);
     this.allWords = null;
     this.changed(this.player.state);
   }
@@ -869,7 +890,7 @@ export class ReelPlayer {
   toggleSound() {
     if (!this.player) return;
     const muted = !this.player.muted;
-    keepSound(kept(), muted);
+    keepSound(deviceStorage(), muted);
     if (muted) document.documentElement.dataset.sound = 'off'; else delete document.documentElement.dataset.sound;
     for (const talker of talkers) talker.hearSound?.(muted);
   }
@@ -952,8 +973,10 @@ export class ReelPlayer {
     if (clip && state.started && !this.warmed.has(clip.url)) { this.warmed.add(clip.url); new Audio().src = clip.url; }
     if (state.started && state.playing) this.intro = false;
     if (state.playing && !this.played) { this.played = true; this.tell('reelplay'); }
-    const label = (key, text) => { for (const span of key.children) span.classList.toggle('on', span.textContent === text); };
-    label(this.playKey, state.playing ? 'Pause' : state.ended ? 'Again' : 'Play');
+    // Play, Pause and Again, by their places in the key (playerHtml, service/site.mjs), never by what they say: a browser that
+    // translates the page changes that, and the key went blank as the reel played (24 Dec 2026)
+    const word = state.playing ? 1 : state.ended ? 2 : 0;
+    [...this.playKey.children].forEach((span, i) => span.classList.toggle('on', i === word));
     this.showSound(state.muted);
     // at the end Next rests, as it does nothing there; still where the keyboard is, it says so rather than going
     if (this.nextRests(state)) this.nextKey.setAttribute('aria-disabled', 'true');
@@ -971,6 +994,7 @@ export class ReelPlayer {
     this.markEndOver();
     this.placeThen();
     this.root.classList.toggle('is-playing', state.playing);
+    if (this.fullKey && this.goes !== state.playing) { this.goes = state.playing; this.stir(); }
     const scene = scenes[state.index];
     // the reel's name before it starts and once it has ended, as a player names what it plays; the scene's in between
     this.title.textContent = this.intro || state.ended ? reel.title : `${state.index + 1}. ${scene.title}`;
@@ -1143,29 +1167,7 @@ export class ReelPlayer {
     cap.style.minHeight = `${Math.max(most, kept)}px`;
   }
 
-  /**
-   * `text` as it may go under the picture in the room already kept for a name: whole if it fits, or else cut at a
-   * word, and marked so. What was asked for may be a long question: on a line more than the room a reel's name keeps
-   * (LONG_NAME, watch.js), it moved everything under the picture down the moment Make it opened its page, 38
-   * pixels at 1536 x 730 (round 80, Lee).
-   */
-  fitName(text) {
-    const cap = this.title.parentElement, room = parseFloat(cap.style.minHeight);
-    if (!room || !this.title.offsetWidth) return text;
-    const now = this.title.textContent, words = text.replace(/…$/, '').split(' ');
-    cap.style.minHeight = '';
-    let fit = text;
-    this.title.textContent = text;
-    for (let n = words.length - 1; n > 0 && cap.getBoundingClientRect().height > room + 0.5; n--) {
-      fit = endAtWord(words.slice(0, n).join(' '));
-      this.title.textContent = fit;
-    }
-    this.title.textContent = now;
-    cap.style.minHeight = `${room}px`;
-    return fit;
-  }
-
-  /** A name the page shows under the picture while the reel is made (what was asked for, then its own): its room is kept from now on. */
+  /** A name the page shows under the picture while the reel is made (that it is being made, then its own): its room is kept from now on. */
   keepNameRoom(name) {
     if (name && !this.names.includes(name)) this.names.push(name);
     this.holdCaption();

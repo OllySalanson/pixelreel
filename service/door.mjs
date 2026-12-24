@@ -16,6 +16,7 @@ import { AccountError, accountIdOf, Accounts, cookieLine, cookiesOf, didYouMean,
 import { readBody } from './body.mjs';
 import { endFor, ENDING_BYTES, Endings } from './ending.mjs';
 import { createGoogle, GOOGLE_UNCHECKED } from './google.mjs';
+import { asItIs } from './keep-awake.mjs';
 import { createLetters, Post, stopsWho } from './letters.mjs';
 import { connectionOf } from './limits.mjs';
 import { AccountReels, REELS_BYTES } from './mine.mjs';
@@ -33,11 +34,20 @@ export { connectionOf };   // counted as every limit counts a visitor (limits.mj
 /** The cookie that lists the new reels a device made without an account, in the allowance's day or month. */
 export const MADE_COOKIE = 'pixelreel_made';
 
-/** How many new reels one internet connection may have without an account in a day, all its devices together, unless set. */
-export const PER_CONNECTION = 5;
+/**
+ * How many new reels one internet connection may have without an account in a day, all its devices together, unless set: a class, and a few more. A school,
+ * and thousands on one phone network, share an address, and with five the sixth of them was told to sign in at the first press of their life (24 Dec 2026).
+ */
+export const PER_CONNECTION = 40;
 
-/** How many sign-in emails, and how many new accounts, one internet connection may ask for in a day. */
-export const EMAILS_PER_CONNECTION = 20, ACCOUNTS_PER_CONNECTION = 20;
+/** How many new accounts one internet connection may make in a day. */
+export const ACCOUNTS_PER_CONNECTION = 200;
+
+/**
+ * And how many sign-in emails it may ask for: enough for a class, and never so many that one connection can leave nobody else any of the hundred a day there
+ * are (MailBudget). Past the first EMAILS_ALWAYS each goes only while the day has most of its emails left ('crowd').
+ */
+export const EMAILS_PER_CONNECTION = 40, EMAILS_ALWAYS = 20;
 
 /**
  * An allowance as set: "3/day" or "40/month", how many new reels in what period; null where it is unset (no limit).
@@ -137,21 +147,23 @@ export function madeOn(value, now) {
  * or a stand-in), and `budget` (MailBudget) keeps sign-in emails first: both send the rest of an account's emails too (letters.mjs). `robot`, `google`, `facebook` and `microsoft` may be
  * given, for tests; else they are made from the settings. `tally` (tally.mjs) keeps the day's counts for each connection where a restart cannot
  * forget them. `till` (till.mjs), where it is on, is where somebody signed in pays by the month for more, made from this door's
- * own accounts: till(accounts). `secure` sends cookies only over https.
+ * own accounts: till(accounts). `during(what, promise)` is told of the emails nobody waits for, so that the service stays awake until
+ * they have gone (keep-awake.mjs). `owner` (owner.mjs), where there is one, is told of new accounts and payments. `secure` sends cookies only over https.
  */
 export class Door {
-  constructor({ settings, db, money = null, reels, baseUrl, mail, budget = new MailBudget({ db }), robot = null, google = undefined, facebook = undefined, microsoft = undefined, till = null, fit = null, fetch = globalThis.fetch, resolve = undefined, tally = null, now = () => Date.now(), log = () => {} }) {
+  constructor({ settings, db, money = null, reels, baseUrl, mail, budget = new MailBudget({ db }), robot = null, google = undefined, facebook = undefined, microsoft = undefined, till = null, fit = null, owner = null, during = asItIs, fetch = globalThis.fetch, resolve = undefined, tally = null, now = () => Date.now(), log = () => {} }) {
     const secure = baseUrl.startsWith('https:');
-    Object.assign(this, { settings, db, money, reels, baseUrl: baseUrl.replace(/\/$/, ''), mail, budget, resolve, now, log, secure });
+    Object.assign(this, { settings, db, money, reels, baseUrl: baseUrl.replace(/\/$/, ''), mail, budget, resolve, now, log, secure, owner });
     this.origin = new URL(baseUrl).origin;
     this.sessions = new Sessions({ secret: settings.secret, secure, now });
     this.lists = new AccountReels({ db });   // the reels each account made or opened, for every device it is signed in on
     this.accounts = new Accounts({ db, lists: this.lists, now });
     // the emails an account is sent (letters.mjs): the till says when somebody has paid, or not
-    const post = new Post({ accounts: this.accounts, mail, budget, secret: settings.secret, plan: (...who) => this.till?.more(...who) ?? null, now, log });
+    const post = new Post({ accounts: this.accounts, mail, budget, secret: settings.secret, plan: (...who) => this.till?.more(...who) ?? null, owner, during, now, log });
     this.till = till?.(this.accounts, post) ?? null;
-    post.letters = createLetters({ baseUrl: this.baseUrl, free: settings.plans.free, seller: this.till?.page.seller ?? null });
+    post.letters = createLetters({ baseUrl: this.baseUrl, free: settings.plans.free, seller: this.till?.page.seller ?? null, who: Boolean(this.till?.page.who) });
     this.post = post;
+    if (owner) owner.post = post;
     this.endings = new Endings({ db, fit, log });   // what members whose plan gives it have at the end of their reels
     this.signIns = new SignIns({ db, secret: settings.secret, now });
     this.robot = robot ?? createRobotCheck({ secret: settings.robotSecret, hostname: new URL(baseUrl).hostname, fetch, now, log });
@@ -168,17 +180,17 @@ export class Door {
    * What the pages are told (sitePage, service/site.mjs): the robot check's site key, the companies to sign in with (`ways`), and
    * whether somebody without an account may be asked to make one (an allowance without one, or a free pot), which the
    * box's promise under it says, and a free account's allowance (`free`: { most, period }, or null for none), which the
-   * account panel says it gives; and the till's own (`till`, Till.page), where it is on.
+   * account panel says it gives; whether people are counted for the owner's numbers (`counts`, numbers.mjs); and the till's own (`till`, Till.page), where it is on.
    */
   get page() {
-    return { sitekey: this.settings.sitekey, ways: [...this.ways.keys()], signUp: Boolean(this.settings.without) || (Boolean(this.money) && this.settings.pot !== null), free: this.settings.plans.free ?? null, ...(this.till ? { till: this.till.page } : {}) };
+    return { sitekey: this.settings.sitekey, ways: [...this.ways.keys()], signUp: Boolean(this.settings.without) || (Boolean(this.money) && this.settings.pot !== null), free: this.settings.plans.free ?? null, ...(this.owner ? { counts: true } : {}), ...(this.till ? { till: this.till.page } : {}) };
   }
 
-  /** The allowance of `account`'s plan: a plan not set is held to a free account's. One that pays has its month's (`until` and `from` say which), and, where it has stopped paying and so that is its last, what a free account gets after it (`then`). */
+  /** The allowance of `account`'s plan: a plan not set is held to a free account's. One that pays has its month's (`until` and `from` say which), and, where it has stopped paying and so that is its last, what a free account gets after it (`then`), and the time zone its days are said in (`zone`). */
   allowanceOf(account) {
     if (this.till && this.accounts.paid(account)) {
-      const { until, from, state } = account.pay, free = this.settings.plans.free?.most;
-      return { most: this.till.reelsOf(account), period: 'paid', until, from, ...(free && ['ends', 'over'].includes(state) ? { then: free } : {}) };
+      const { until, from, state, zone } = account.pay, free = this.settings.plans.free?.most;
+      return { most: this.till.reelsOf(account), period: 'paid', until, from, ...(zone ? { zone } : {}), ...(free && ['ends', 'over'].includes(state) ? { then: free } : {}) };
     }
     return Object.hasOwn(this.settings.plans, account.plan) ? this.settings.plans[account.plan] : this.settings.plans.free;
   }
@@ -253,7 +265,7 @@ export class Door {
           admitted.device = await this.#device(req, period);
           if (admitted.device.counted >= most) return refuse(401, { error: SIGN_UP_SAYS.more, signup: true });
         }
-        if (this.connections.count(caller) >= this.settings.perConnection) return refuse(401, { error: SIGN_UP_SAYS.more, signup: true });
+        if (this.connections.count(caller) >= this.settings.perConnection) return refuse(401, { error: admitted.device?.counted ? SIGN_UP_SAYS.more : SIGN_UP_SAYS.one, signup: true });
         admitted.connection = this.connections.add(caller);
       }
       if (this.money) {
@@ -294,6 +306,27 @@ export class Door {
     return { last: counted + 1 >= this.settings.without.most ? periodEnds(period, this.now()) : null };
   }
 
+  /**
+   * What goes with the answer for reel `id` when it is told a second time, its first telling lost on the way (one press, handleTry
+   * in server.mjs): { headers, told }, as begun() and told() gave them. The cookie that lists it on a device without an
+   * account was lost with that answer. Nothing is counted: it was, as the reel was begun.
+   */
+  async again(req, id) {
+    if (!this.settings.without || await this.who(req).catch(() => null)) return { headers: {}, told: {} };
+    const { ids, counted, period } = await this.#device(req, this.settings.without.period), listed = ids.includes(id);   // it had come, and only the rest was cut off
+    const admitted = { device: { ids: ids.filter((one) => one !== id), counted: counted - (listed ? 1 : 0), period } };
+    return { headers: this.begun(admitted, id), told: this.told(admitted) };
+  }
+
+  /**
+   * Puts a reel just begun ({ id, title, key }) on the list of the account it was counted against, for whichever device they next open Your reels on: the page
+   * does so too, once it hears of it (together.js), and one whose answer was lost, on a phone or in a window that keeps nothing, never did.
+   */
+  async listed(admitted, { id, title, key }) {
+    if (!admitted?.account) return;
+    try { await this.lists.add(admitted.account, { reels: [{ id, title, key, made: this.now() }] }); } catch (err) { this.log(`door: a reel could not be put on its account's list: ${err.message}`); }
+  }
+
   /** Lets go of everything `admitted` counted: its reel was never begun. */
   release(admitted) {
     if (!admitted) return;
@@ -310,9 +343,14 @@ export class Door {
     admitted.connection = null;
   }
 
-  /** The reel `admitted` was let in for is written, asked for from `place`: the last of a month's is said by email (Post.used). */
-  written(admitted, place = null) {
-    if (admitted?.taken && admitted.account) this.post.used(admitted.account, admitted.taken, place);
+  /**
+   * The reel `admitted` was let in for is written, asked for from `place`, in time zone `zone` (whereOf): the last of a month's is said by email
+   * (Post.used), and the owner's numbers count it, unless whoever asked is not to be `counted`.
+   */
+  written(admitted, { place = null, zone = null, counted = true } = {}) {
+    if (!admitted?.taken || !admitted.account) return;
+    this.post.used(admitted.account, admitted.taken, place, zone);
+    this.owner?.reeled(this.accounts, admitted.account, { paid: admitted.taken.period === 'paid', counted });
   }
 
   /**
@@ -431,14 +469,14 @@ export class Door {
   }
 
   async #route(req, res, path, caller) {
-    if (this.till && (await this.till.handle(req, res, path, { door: this, place: whereOf(req.headers).place, json }))) return;
+    if (this.till && (await this.till.handle(req, res, path, { door: this, ...whereOf(req.headers), json }))) return;
     if (this.till?.page.own && path === '/account/end' && ['GET', 'POST'].includes(req.method)) { await this.#ending(req, res); return; }
     if (path === '/account/reels' && ['GET', 'POST'].includes(req.method)) { await this.#reels(req, res); return; }
     if (path === '/account' && req.method === 'GET') {
       const account = await this.who(req), allowance = account && this.allowanceOf(account);
       const more = allowance && this.till?.offer(account, allowance.most, whereOf(req.headers).place);   // what they could buy, and for how much where they are
       json(res, 200, account
-        ? { signedIn: true, email: account.email, via: account.via, plan: account.plan, called: this.till && this.accounts.paid(account) ? account.pay.name : 'Free', ...(account.unchecked ? { unchecked: true } : { emails: { used: !account.quiet, news: Boolean(account.news) } }), ...(allowance ? { left: Math.max(0, allowance.most - this.accounts.made(account, allowance)), period: allowance.period, most: allowance.most, back: this.#refilled(allowance), ...(allowance.then ? { then: allowance.then } : {}) } : {}), ...(more ? { more } : {}) }
+        ? { signedIn: true, email: account.email, ...(this.owner?.is(account) ? { owner: true } : {}), via: account.via, ...(account.joined === periodOf(this.now()) ? { joined: true } : {}), plan: account.plan, called: this.till && this.accounts.paid(account) ? account.pay.name : 'Free', ...(account.unchecked ? { unchecked: true } : { emails: { used: !account.quiet, news: Boolean(account.news) } }), ...(allowance ? { left: Math.max(0, allowance.most - this.accounts.made(account, allowance)), period: allowance.period, most: allowance.most, back: this.#refilled(allowance), ...(allowance.zone ? { zone: allowance.zone } : {}), ...(allowance.then ? { then: allowance.then } : {}) } : {}), ...(more ? { more } : {}) }
         : { signedIn: false, ways: [...this.ways.keys()] });
       return;
     }
@@ -476,7 +514,8 @@ export class Door {
         await this.till?.close(account);   // what it pays ends first: if it cannot be, the account stays open, and says so
         await this.endings.forget(account.id);
         await this.lists.forget(account.id);
-        await this.accounts.close(account.id);
+        const paid = await this.accounts.close(account.id);
+        this.owner?.closed(account.id, paid);
         this.log('door: an account closed');
       } else if (account) await this.accounts.signOut(account.id);
       json(res, 200, { signedIn: false }, { 'set-cookie': this.sessions.out() });
@@ -491,10 +530,11 @@ export class Door {
   }
 
   /**
-   * Somebody back from `company` (its way's finish(), ways.mjs): signed in, on the page they left, or on that page with the panel
-   * open (#signed=, read by door.js) saying what happened (SIGNED_SAYS): `off` where they pressed Cancel there, `no` where it did
-   * not work, `many` where too many accounts were made here today, and `ask` where they have an address to prove (`to`, or none
-   * where it gave none). Never a dead end, nor a line of code: the panel has the other ways in it.
+   * Somebody back from `company` (its way's finish(), ways.mjs): signed in, on the page they left, which is told so in its address
+   * (#in=, read by door.js: what a device had last seen may be out of date), or on that page with the panel open (#signed=, read
+   * by door.js) saying what happened (SIGNED_SAYS): `off` where they pressed Cancel there, `no` where it did not work, `many`
+   * where too many accounts were made here today, and `ask` where they have an address to prove (`to`, or none where it gave
+   * none). Never a dead end, nor a line of code: the panel has the other ways in it.
    */
   async #back(req, res, company, query, caller) {
     const page = (back, how, more = {}) => `${back.split('#')[0]}#${new URLSearchParams({ signed: how, by: company, ...more })}`;
@@ -506,7 +546,7 @@ export class Door {
       const { account, ask, full } = await this.accounts.signInBy(who, () => this.#room(caller));
       if (account) {
         cookies.push(...this.#signed(account, company, caller).cookies);
-        to = back;
+        to = `${back.split('#')[0]}#in=${company}`;
       } else if (full) to = page(back, 'many');
       else if (ask) {
         cookies.push(this.pending.cookie({ company, id: ask.id, address: ask.address, news: who.news }));
@@ -542,9 +582,10 @@ export class Door {
     json(res, 200, { company: account.via, to: account.email }, { 'set-cookie': this.pending.cookie({ company: account.via, id: account.id }) });
   }
 
-  /** What an email that cannot be sent today says to do instead: the first company's button, where there is one. */
-  get #instead() {
-    return COMPANIES[[...this.ways.keys()][0]] ?? '';
+  /** Somebody whose sign-in email there is no room for today, as `said` has it: sent on to the first company's button, where there is one (`instead`, its way), which the panel then shows alone. */
+  #noRoom(said) {
+    const [instead = null] = this.ways.keys();
+    return Object.assign(new AccountError(noMoreToday(said, COMPANIES[instead])), { instead });
   }
 
   /** Sends a sign-in email, once the robot check is passed and the address is one an account may have. */
@@ -559,12 +600,13 @@ export class Door {
       email = emailOf(body.email);
       if (!(await mailable(email.domain, this.resolve ? { resolve: this.resolve } : {}))) throw new AccountError(EMAIL_SAYS.nowhere);
       // a connection's limit says so, not that the address has had too many (outside hunt, 18 Dec 2026)
-      if (this.emailsBy.count(caller) >= EMAILS_PER_CONNECTION) throw new AccountError(noMoreToday(EMAIL_SAYS.fromHere, this.#instead));
+      const asked = this.emailsBy.count(caller), kind = asked < EMAILS_ALWAYS ? 'sign-in' : 'crowd';
+      if (asked >= EMAILS_PER_CONNECTION) throw this.#noRoom(EMAIL_SAYS.fromHere);
       const { code, number } = await this.signIns.ask(email);
-      const taken = await this.budget.take('sign-in');
+      const taken = await this.budget.take(kind);
       if (!taken) {
         await this.signIns.unask(email);
-        throw new AccountError(noMoreToday(EMAIL_SAYS.full, this.#instead));
+        throw this.#noRoom(kind === 'crowd' ? EMAIL_SAYS.fromHere : EMAIL_SAYS.full);
       }
       const counted = this.emailsBy.add(caller);
       try {
@@ -582,8 +624,9 @@ export class Door {
         // surely not sent: nothing of it counts, the day's emails, the connection's and the address's
         this.log(`door: a sign-in email could not be sent: ${err.message}`);
         this.emailsBy.remove(counted);
-        await this.budget.giveBack(taken);
+        await this.budget.refused(taken, err);
         await this.signIns.unask(email);
+        if (err.full) throw this.#noRoom(EMAIL_SAYS.full);
         json(res, 503, { error: DOOR_LOST_SAYS });
         return;
       }
@@ -592,9 +635,10 @@ export class Door {
       // sent a moment ago: its number is waited for, so the page asks for it (tabs hunt F3, 18 Dec 2026: a tab reloaded
       // while the visitor read the email had nowhere to type it, and asking again only said to wait)
       if (meant && [didYouMean(meant), EMAIL_SAYS.throwaway, EMAIL_SAYS.nowhere].includes(err.message)) { json(res, 422, { error: didYouMean(meant), meant }); return; }
-      json(res, 422, { error: err.message, ...(err.message === EMAIL_SAYS.often && email ? { sent: true, to: email.to } : {}) });
+      json(res, 422, { error: err.message, ...(err.message === EMAIL_SAYS.often && email ? { sent: true, to: email.to } : {}), ...(err.instead ? { instead: err.instead } : {}) });
       return;
     }
+    this.owner?.mailed('signin', 'sent', email.to);
     json(res, 200, { sent: true, to: email.to });
   }
 
@@ -626,6 +670,7 @@ export class Door {
     if (!address) { json(res, 422, { error: said ?? (byLink ? EMAIL_SAYS.gone : EMAIL_SAYS.number) }); return; }
     const email = emailOf(address), signed = await this.#signIn(email, caller, { news: body.news === true, from: this.#asked(req, email, body.way) });
     if (!signed) { json(res, 429, { error: SIGNED_SAYS.many }); return; }   // the connection's new accounts, not the address's emails
+    if (req.headers['x-reel-count'] !== 'off') this.owner?.mailed('signin', 'used', email.to);   // placeHeaders, place.js
     json(res, 200, { signedIn: true, email: signed.account.email }, { 'set-cookie': signed.cookies });
   }
 }

@@ -55,7 +55,7 @@
 {"name":"air-sacs","says":"a bunch of tiny air sacs in the lung","words":["alveoli","alveolus","lung sacs","alveolar sacs","lung air sacs","pulmonary alveoli","air sacs in lungs"]}
 {"name":"brain-cross-section","says":"a brain cut through the middle","words":["inside of the brain","brain slice","brain cutaway","cross section of brain"]}
 {"name":"neuron","says":"a nerve cell","words":["nerve cell","neurone","brain cell","neuron cell"]}
-{"name":"nerve","says":"a nerve","words":["nerve fibre","nerve bundle"]}
+{"name":"nerve","says":"a nerve branching through a hand to every finger","words":["nerve fibre","nerve bundle"]}
 {"name":"synapse","says":"a synapse, the gap between two nerve cells","words":["nerve junction","synaptic gap","synaptic cleft","nerve synapse","neural synapse","neuron synapse","synaptic junction"]}
 {"name":"spinal-cord","says":"a spinal cord","words":["human spinal cord"]}
 {"name":"spine","says":"a spine","words":["backbone","spinal column","vertebrae","vertebral column"]}
@@ -192,7 +192,7 @@
 {"name":"tail","says":"a furry animal's swishy tail","words":["animal tail","furry tail"]}
 {"name":"tattoo","says":"an arm with a heart drawn on the skin","words":["arm tattoo","tattoo on arm","tattooed arm","heart tattoo"]}
 {"name":"tear-duct","says":"an eye with a tiny opening in the inner corner and a tear","words":["lacrimal duct","lachrymal duct","eye tear duct"]}
-{"name":"throat","says":"an open mouth showing the way down at the back","words":["pharynx","back of throat","inside of throat","human throat"]}
+{"name":"throat","says":"a head cut away at the side to show the mouth, the tongue and the throat","words":["pharynx","back of throat","inside of throat","human throat"]}
 {"name":"urethra","says":"a thin tube leading down from the bladder","words":[]}
 {"name":"vagina","says":"a simple health diagram showing the vagina inside the body","words":[]}
 {"name":"wee","says":"a yellow puddle of wee","words":["urine","pee","wee puddle","puddle of wee","urine puddle","pee puddle","puddle of urine","puddle of pee"]}

@@ -1,25 +1,26 @@
 // The emails an account is sent (service/letters.mjs): what each says, who is sent which and when, and the way to stop them.
 // Every price and name is made up.
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, beforeEach, describe, it } from 'node:test';
 import { Accounts, emailOf, MailBudget, signInSender } from '../service/accounts.mjs';
 import { MemoryDb } from '../service/db.mjs';
 import { Door, doorSettings } from '../service/door.mjs';
-import { createLetters, Post, stopsOf, stopsWho } from '../service/letters.mjs';
+import { createLetters, EMAIL_PICTURES, Post, stopsOf, stopsWho } from '../service/letters.mjs';
 import { RateLimit } from '../service/limits.mjs';
 import { Reels } from '../service/reels.mjs';
 import { TURNSTILE_TEST } from '../service/robot.mjs';
 import { createService } from '../service/server.mjs';
 import { pagesAt, sitemapXml, sitePage } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
+import { EMAIL_ART, EMAIL_SCENES } from '../scripts/email-art.mjs';
 import { startStop, STOP_SAYS } from '../site/js/stop.js';
-import { onPage } from './small-page.js';
+import { onPage, settle } from './small-page.js';
 
 const BASE = 'https://reels.example', SECRET = 'a secret of the tests\' own, longer than thirty-two letters';
-const SELLER = { name: 'A Seller, 1 High Street', email: 'help@example.org' }, FREE = { most: 2, period: 'month' };
+const SELLER = { name: 'A Seller', email: 'help@example.org' }, FREE = { most: 2, period: 'month' };
 const JAN = Date.parse('2027-01-20T10:00:00Z'), WHO = 'a'.repeat(32);
 
 describe('what each email says', () => {
@@ -28,7 +29,7 @@ describe('what each email says', () => {
     signIn: letters.signIn({ number: '123456', link: `${BASE}/#signin=abc&by=facebook` }),
     welcome: letters.welcome({ stops }),
     used: letters.used({ most: 2, back: Date.parse('2027-02-01T00:00:00Z'), plan: { reels: 10, price: '£1' }, stops }),
-    paid: letters.paid({ plan: 'Small', taken: '£1', price: '£1', count: 10, next: Date.parse('2027-02-20T10:00:00Z'), first: true, now: JAN }),
+    paid: letters.paid({ plan: 'Small', taken: '£1', price: '£1', count: 10, next: Date.parse('2027-02-20T10:00:00Z'), refund: Date.parse('2027-02-03T10:00:00Z') }),
     failed: letters.failed({ plan: 'Small', price: '£1', left: 1, count: 10 }),
     stopped: letters.stopped({ until: Date.parse('2027-02-20T10:00:00Z') }),
     ended: letters.ended({ plan: 'Small', price: '£1' })
@@ -42,26 +43,39 @@ describe('what each email says', () => {
       assert.equal(html.match(/border-bottom-width:8px/g).length, 1, `${name} has one button`);
       const [to] = /<a href="([^"]+)" style="display:inline-block/.exec(html).slice(1);
       assert.ok(text.includes(to.replace(/&amp;/g, '&')), `${name}: its button's address is in the plain words too`);
-      assert.deepEqual([...html.matchAll(/<img src="([^"]+)"/g)].map(([, src]) => src), [`${BASE}/site/art/icon-128.png`], 'one picture, the same in everybody\'s');
+      assert.deepEqual([...html.matchAll(/<img src="([^"]+)"/g)].map(([, src]) => src), [`${BASE}/site/art/icon-128.png`, `${BASE}/site/art/email-${name.toLowerCase()}.png`], 'the same pictures in everybody\'s');
       assert.doesNotMatch(html, /<script|<style|<link/);
     }
     assert.match(all.signIn.html, /signin=abc&amp;by=facebook/);
+    assert.deepEqual(Object.values(all).map(({ tag }) => tag), ['signin', 'welcome', 'used', 'money', 'money', 'money', 'money']);
+    assert.ok(all.welcome.text.includes(`\n${BASE}/?mail=welcome#make\n`), 'its button says which email it was in, and nothing of whose');
+  });
+
+  it('has a picture of its own at its top, drawn and there to fetch, with words for whoever does not see it', () => {
+    assert.deepEqual(Object.keys(EMAIL_PICTURES).sort(), Object.keys(EMAIL_SCENES).sort());
+    for (const [name, words] of Object.entries(EMAIL_PICTURES)) {
+      const png = readFileSync(new URL(`../site/art/email-${name}.png`, import.meta.url));
+      assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [EMAIL_ART.w * EMAIL_ART.scale, EMAIL_ART.h * EMAIL_ART.scale], name);
+      assert.ok(png.length < 10_000 && /^[A-Z][^"<]+\.$/.test(words), name);
+    }
+    assert.match(all.paid.html, /email-paid\.png" width="512" alt="A gold ticket on a red carpet\."/);
+    assert.doesNotMatch(letters.owner({ title: 'Two new accounts', lines: ['Look.'] }).html, /email-/, 'none on what the owner asked to be told');
   });
 
   it('says what the account has, as the service is set', () => {
     assert.match(all.welcome.text, /^You're in\. 2 reels to make\.\n\nAsk a question.*\n\nYou get 2 more every month, free\.\n/);
-    assert.match(all.used.text, /^All 2 made\.\n\n2 more come on 1\u00a0February, free\.\n\nWant more now\? 10 a month is\u00a0£1\.\n\nSee the plans:\nhttps:\/\/reels\.example\/plans\n/);
+    assert.match(all.used.text, /^All 2 made\.\n\n2 more come on 1\u00a0February, free\.\n\nWant more now\? 10 a month is\u00a0£1\.\n\nSee the plans:\nhttps:\/\/reels\.example\/plans\?mail=used\n/);
     const open = createLetters({ baseUrl: BASE });
     assert.doesNotMatch(open.welcome({ stops }).text, /\d+ reels|every month/, 'no number where there is no limit');
-    assert.match(open.used({ most: 2, back: JAN, stops }).text, /See your reels:\nhttps:\/\/reels\.example\/yours\n/, 'and no word of plans with none to buy');
+    assert.match(open.used({ most: 2, back: JAN, stops }).text, /See your reels:\nhttps:\/\/reels\.example\/yours\?mail=used\n/, 'and no word of plans with none to buy');
     assert.match(open.used({ most: 10, back: JAN, paying: true, stops }).text, /10 more come on 20\u00a0January\.\n/, 'nor "free" to one who pays');
   });
 
   it('says what was paid, when next, how to stop and how to have it back, and who to ask', () => {
     assert.match(all.paid.text, /£1 paid\.\n\nSmall: 10 new reels a month\.\n\nThe next £1 is on 20\u00a0February\./);
     assert.match(all.paid.text, /Changed your mind\? Email us by 3\u00a0February and you get it all back\./);
-    assert.doesNotMatch(letters.paid({ plan: 'Small', taken: '£1', price: '£1', count: 10, next: JAN, now: JAN }).text, /Changed your mind/, 'the first time only');
-    for (const name of ['paid', 'failed', 'stopped', 'ended']) assert.ok(all[name].text.includes('Sold by A Seller, 1 High Street. Questions? help@example.org'), name);
+    assert.doesNotMatch(letters.paid({ plan: 'Small', taken: '£1', price: '£1', count: 10, next: JAN }).text, /Changed your mind/, 'the first time only');
+    for (const name of ['paid', 'failed', 'stopped', 'ended']) assert.ok(all[name].text.includes('Sold by A Seller. Questions? help@example.org'), name);
     assert.match(all.failed.text, /You can still make 1 new reel, for a few days\./);
     assert.match(letters.failed({ plan: 'Small', price: '£1', left: 0, count: 10 }).text, /for Small\.\n\nChange it, and you have 10 more to make\.\n/, 'never that they can still make reels, with none left');
     assert.match(letters.stopped({ until: JAN, refund: Date.parse('2027-02-03T10:00:00Z') }).text, /Want your money back\? Email us by 3\u00a0February and you get it all\./, 'one who stops in the first days');
@@ -83,7 +97,8 @@ describe('what each email says', () => {
     const asked = [];
     const send = signInSender({ key: 're_key', from: 'Pixel Reel <in@reels.example>', fetch: async (url, init) => { asked.push([url, init.headers.authorization, JSON.parse(init.body)]); return Response.json({ id: 'one' }); } });
     assert.deepEqual(await send({ to: 'jo@example.org', ...all.welcome }), { id: 'one' });
-    assert.deepEqual(asked, [['https://api.resend.com/emails', 'Bearer re_key', { from: 'Pixel Reel <in@reels.example>', to: ['jo@example.org'], ...all.welcome }]]);
+    const { tag, ...welcome } = all.welcome;
+    assert.deepEqual(asked, [['https://api.resend.com/emails', 'Bearer re_key', { from: 'Pixel Reel <in@reels.example>', to: ['jo@example.org'], ...welcome, tags: [{ name: 'kind', value: tag }] }]]);
     const refused = signInSender({ key: 're_key', from: 'a@reels.example', fetch: async () => Response.json({ message: 'no such domain' }, { status: 403 }) });
     await assert.rejects(refused({ to: 'jo@example.org', ...all.signIn }), (err) => err.unsent && /403 .*no such domain/.test(err.message) && !err.message.includes('123456'));
   });
@@ -108,6 +123,18 @@ describe('who is sent which', () => {
     await accounts.close(jo.id);
     assert.equal(await post.welcome(await enter()), false, 'nor one closed and opened again, which would let anybody have them sent');
     assert.equal(sent.length, 1);
+  });
+
+  it('is work that the service stays awake for, from the moment it is asked for until it has gone', async () => {
+    const work = [], jo = await enter();
+    post.during = (what, promise) => { work.push(what); promise.then(() => work.pop()); return promise; };
+    await make(jo.id, 2);
+    for (const send of [() => post.welcome(jo), () => post.used(jo.id, FREE), () => post.money(jo, 'ended', { plan: 'Small', price: '£1' })]) {
+      const before = sent.length, going = send();
+      assert.equal(work[0], 'an email being sent', 'before anything has been waited for');
+      assert.ok(await going);
+      assert.equal(sent.length, before + 1);
+    }
   });
 
   it('is word of a month\'s reels all made, once in that month, with when more come and what more would cost', async () => {
@@ -229,11 +256,27 @@ describe('the page an email\'s Stop these emails opens', () => {
     assert.doesNotMatch(html, /\{\{|undefined/);
   });
 
-  it('stops them as it opens, keeps whose they are out of the address, and says what still comes', async () => {
+  // real life F20, 24 Dec 2026: an office's mail filter opens every link in an email, in a real browser, and stopped somebody's for them
+  it('does nothing as it opens, but asks, and stops them at one press', async () => {
+    await onPage(html, { address: '/stop#who.signed', answer: () => Response.json({ stopped: true }) }, async ({ $, document, asked }) => {
+      await startStop();
+      await settle();
+      assert.deepEqual([asked, globalThis.location.hash], [[], ''], 'nothing asked of the service, and whose they are kept out of the address');
+      assert.deepEqual([$('stop-title').textContent, $('stop-go').textContent, $('stop-go').hidden, $('stop-you').hidden], ['Stop our emails?', 'Stop them', false, true]);
+      await $('stop-go').press();
+      assert.deepEqual(asked, [['/account/stop?who=who.signed', null]]);
+      assert.deepEqual([$('stop-title').textContent, $('stop-says').textContent, $('stop-go').hidden, $('stop-you').hidden, document.activeElement.id], [...STOP_SAYS.done, true, false, 'stop-you']);
+    });
+  });
+
+  it('knows whose they are still, loaded again before the press', async () => {
     await onPage(html, { address: '/stop#who.signed', answer: () => Response.json({ stopped: true }) }, async ({ $, asked }) => {
       await startStop();
-      assert.deepEqual([asked, globalThis.location.hash], [[['/account/stop?who=who.signed', null]], '']);
-      assert.deepEqual([$('stop-title').textContent, $('stop-says').textContent, $('stop-again').hidden, $('stop-you').hidden], [...STOP_SAYS.done, true, false]);
+      globalThis.location.hash = '';
+      await startStop();
+      assert.equal($('stop-go').hidden, false);
+      await $('stop-go').press();
+      assert.equal(asked[0][0], '/account/stop?who=who.signed');
     });
   });
 
@@ -241,10 +284,15 @@ describe('the page an email\'s Stop these emails opens', () => {
     let answer = () => { throw new TypeError('fetch failed'); };
     await onPage(html, { address: '/stop#who.signed', online: false, answer: () => answer() }, async ({ $ }) => {
       await startStop();
-      assert.deepEqual([$('stop-title').textContent, $('stop-says').textContent, $('stop-again').hidden, $('stop-you').hidden], [STOP_SAYS.not, 'You are not online. Check your internet, then try again.', false, true]);
+      await $('stop-go').press();
+      assert.deepEqual([$('stop-title').textContent, $('stop-says').textContent, $('stop-go').textContent, $('stop-go').hidden, $('stop-you').hidden], [STOP_SAYS.not, 'You are not online. Check your internet, then try again.', STOP_SAYS.again, false, true]);
       answer = () => Response.json({ error: 'no' }, { status: 404 });
-      await $('stop-again').press();
-      assert.deepEqual([$('stop-title').textContent, $('stop-says').textContent, $('stop-again').hidden, $('stop-you').hidden], [...STOP_SAYS.gone, true, false]);
+      await $('stop-go').press();
+      assert.deepEqual([$('stop-title').textContent, $('stop-says').textContent, $('stop-go').hidden, $('stop-you').hidden], [...STOP_SAYS.gone, true, false]);
+    });
+    await onPage(html, { address: '/stop', answer: () => answer() }, async ({ $, asked }) => {
+      await startStop();
+      assert.deepEqual([$('stop-title').textContent, $('stop-go').hidden, $('stop-you').hidden, asked], [STOP_SAYS.gone[0], true, false, []], 'nor a key that could do nothing');
     });
   });
 });

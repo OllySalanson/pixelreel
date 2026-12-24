@@ -676,7 +676,7 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
     }
   }
 
-  async function write(source, { before = null, problems = null, deeper = false, onProgress = () => {}, fetched = [], found = [], onSearch = () => {}, onCost = () => {}, onLookUp = () => {}, onGiven = () => {}, onChosen = () => {}, signal = null, looked = null, first = false, keep = FIVE_MINUTES, opens = readPage, looks = null } = {}) {
+  async function write(source, { before = null, problems = null, deeper = false, onProgress = () => {}, fetched = [], found = [], onSearch = () => {}, onCost = () => {}, onLookUp = () => {}, onGiven = () => {}, onChosen = () => {}, onPicked = () => {}, signal = null, looked = null, first = false, keep = FIVE_MINUTES, opens = readPage, looks = null } = {}) {
     // a reel being mended keeps the sources its search gave it: the mend never searches, and Claude is not shown them
     let carried = null;
     if (before && typeof before === 'object' && Object.hasOwn(before, 'checked')) ({ checked: carried, ...before } = before);
@@ -722,7 +722,10 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
     // and the bank's pictures that fit it, by name (hints.mjs), so that it names the courthouse, not a town hall labelled "Court":
     // chosen once for the reel, from the words the visitor gave and any page or document read here for it, and the same in every request for it
     const fit = hints && pictures !== 'cards' ? await hints(source, { pages: given, shown: shownAs }) : [];
-    if (hints && pictures !== 'cards') onChosen(hints.answered?.(source) ?? null);
+    if (hints && pictures !== 'cards') {
+      onChosen(hints.answered?.(source) ?? null);
+      hints.picked?.(source).then(onPicked);   // not waited for
+    }
     const mayOwn = pictures !== 'cards' && !before && !looked && mayBeOwn(source) ? OWN_WORDS : null;
     // and what is so now of a rule reels were seen to tell wrong (rules.mjs), for a question that touches one: never with a page, a paper or
     // what was looked up, as a reel of those says only what is there
@@ -1157,12 +1160,12 @@ function whyOf(err) {
  * opening that says what the reel will do, an answer said again), or says a day has gone that is still to come (goneTooSoon in dates.mjs), is sent back once to have that put right, as it goes deeper where it is thin
  * too, and the one mended is taken only if it wastes less. `onPadded(problems)` is told.
  * `onCost(cents)` is told what each reply cost as it comes, whatever becomes of the reel (the front door's money, money.mjs).
- * `onChosen(so)` is told whether Claude chose the pictures its writer is told of (answered in hints.mjs).
+ * `onChosen(so)` is told whether Claude chose the pictures its writer is told of (answered in hints.mjs), and `onPicked(names)` all it chose, once it has.
  * `onAgain(problems)` is told of a reel sent back to be put right, and `onHandOver({ model, why, to })` of one handed to
  * another writer, which starts again: what was shown of it so far is gone. Resolves with what `check` gave; throws what
  * the last writer to try threw.
  */
-export async function writeChecked(writer, source, { check, named = (reel) => reel, onProgress = () => {}, onSearch = () => {}, onThin = () => {}, onPadded = () => {}, onAgain = () => {}, onHandOver = () => {}, onChosen = () => {}, onCost: told = () => {} }) {
+export async function writeChecked(writer, source, { check, named = (reel) => reel, onProgress = () => {}, onSearch = () => {}, onThin = () => {}, onPadded = () => {}, onAgain = () => {}, onHandOver = () => {}, onChosen = () => {}, onPicked = () => {}, onCost: told = () => {} }) {
   const writers = writer.writers?.(source) ?? [writer];
   let cents = 0, from = null, gaveUp = null, careful = false;   // `careful`: Claude, writing first, said it is of a paper about somebody's health, money or rights
   const onCost = (spent) => { cents += spent; told(spent); };
@@ -1171,7 +1174,7 @@ export async function writeChecked(writer, source, { check, named = (reel) => re
     const by = () => ({ model: write.made?.model ?? null, cents: cents4(cents), ...(from ? { from } : {}), ...(careful ? { careful } : {}) });
     let looked = false;   // whether this reel was looked up, or could not be
     let given = null;   // what it was made from, for whoever checks its facts (facts.mjs)
-    const asked = { onProgress, onSearch: (so) => { looked ||= so.spent || so.searches > 0; onSearch(so); }, onCost, onGiven: (what) => { given = what; }, onChosen, ...(gaveUp ? { gaveUp } : {}) };
+    const asked = { onProgress, onSearch: (so) => { looked ||= so.spent || so.searches > 0; onSearch(so); }, onCost, onGiven: (what) => { given = what; }, onChosen, onPicked, ...(gaveUp ? { gaveUp } : {}) };
     const handOver = (err) => {
       if (last || !(err instanceof Error) || err.final) throw err;   // `final`: no other writer could do better (TryError)
       gaveUp = err;

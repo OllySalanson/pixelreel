@@ -53,6 +53,8 @@ body[data-opens="title"] .bigplay, body[data-opens="card"] .bigplay { top: 72%; 
 
 .caption { min-height: 150px; background: var(--bar); border: 4px solid var(--cream);
   border-radius: 0 0 4px 4px; padding: 12px 20px 14px; font-size: 23px; line-height: 1.55; letter-spacing: 0.3px; }
+/* each line reads the way its own first letter does: in Arabic and Hebrew its full stop stood at its start */
+.caption .title, .caption .body { unicode-bidi: plaintext; }
 .caption .title { font: 34px 'Orange Kid', monospace; color: var(--gold); display: block; margin-bottom: 4px; }
 /* the running time sits on the caption's heading line, at the right */
 .caption .time { float: right; font: 26px 'Orange Kid', monospace; color: var(--muted); margin: 6px 0 0 16px; white-space: nowrap; }
@@ -673,12 +675,12 @@ const ICONS = {
     '................'
   ],
   cup: [
+    '.....w..w..w....',
     '....w..w..w.....',
     '.....w..w..w....',
     '....w..w..w.....',
-    '................',
     '.kkkkkkkkkkkk...',
-    '.kwwwwwwwwwwkkk.',
+    '.knnnnnnnnnnkkk.',
     '.kwnnnnnnnnwk.k.',
     '.kwwwwwwwwwwk.k.',
     '.kwwwwwwwwwwk.k.',
@@ -872,20 +874,20 @@ const ICONS = {
   ],
   world: [
     '.....kkkkkk.....',
+    '...kkbbggggkk...',
+    '..kbbbggbggggk..',
+    '.kbbbgbgggggggk.',
+    '.kbbbbgggggbggk.',
+    'kbbbggggbbgggggk',
+    'kbbggggggggggbbk',
+    'kbbgggggggbbggbk',
+    'kbbgggggggggbbbk',
+    'kbbbggggggggbbbk',
+    'kbbbbbggggggbbbk',
+    '.kbbbbgggggbbbk.',
+    '.kbbbbggggbgbbk.',
+    '..kbbbbgggbgbk..',
     '...kkbbggbbkk...',
-    '..kbbgggggbbbk..',
-    '.kbbggggggbbbbk.',
-    '.kbbbggggbbbgbk.',
-    'kbbbbbggbbbggggk',
-    'kbbbbbbbbbbgggbk',
-    'kbgbbbbbbbbbgbbk',
-    'kggggbbbbbbbbbbk',
-    'kgggggbbbbbbbbbk',
-    'kbggggbbbbbggbbk',
-    '.kbgggbbbbgggbk.',
-    '.kbbggbbbbggbbk.',
-    '..kbbgbbbbbbbk..',
-    '...kkbbbbbbkk...',
     '.....kkkkkk.....'
   ],
   book: [
@@ -1034,10 +1036,10 @@ const ICONS = {
   ],
   basket: [
     '................',
-    '................',
-    '.....eeeeee.....',
-    '....ee....ee....',
-    '...ee......ee...',
+    '.....kkkkkk.....',
+    '....keeeeeek....',
+    '...kekkkkkkek...',
+    '...kek....kek...',
     'kkkkkkkkkkkkkkkk',
     'krrrrrrrrrrrrrrk',
     'kkkkkkkkkkkkkkkk',
@@ -1217,10 +1219,10 @@ const ICONS = {
     '.......knk.kkk..',
     '.......knkkggk..',
     '.......knkggk...',
-    '.kkrrrrkkrrrrkk.',
+    '..kkkkkknkkkkk..',
+    '.krrrrrkkrrrrrk.',
     'krrwrrrrrrrrrrrk',
     'krwrrrrrrrrrrrrk',
-    'krrrrrrrrrrrrrrk',
     'krrrrrrrrrrrrrRk',
     'krrrrrrrrrrrrrRk',
     'krrrrrrrrrrrrRRk',
@@ -1232,20 +1234,20 @@ const ICONS = {
   ],
   ball: [
     '.....kkkkkk.....',
-    '...kkwwwwwwkk...',
-    '..kwwwwkkwwwwk..',
-    '.kwwwwkkkkwwwwk.',
-    '.kkwwwkkkkwwwkk.',
-    'kkkwwwwkkwwwwkkk',
-    'kkwwwwwwwwwwwwkk',
-    'kwwwwwwwwwwwwwwk',
-    'kwwwkkwwwwkkwwwk',
-    'kwwkkkkwwkkkkwwk',
-    'kwwkkkkwwkkkkwwk',
-    '.kwwkkwwwwkkwwk.',
-    '.kwwwwwwwwwwwwk.',
-    '..kwwwwkkwwwwk..',
     '...kkwwkkwwkk...',
+    '..kwwwwkkwwwwk..',
+    '.kwwwwweewwwwwk.',
+    '.kwwwwwkkwwwwwk.',
+    'kkwwwkkkkkkwwwkk',
+    'kkkekkkkkkkkekkk',
+    'kkkwwkkkkkkwwkkk',
+    'kkwwwkkkkkkwwwkk',
+    'kwwwwwkkkkwwwwwk',
+    'kwwwwewwwwewwwwk',
+    '.kwwkkwwwwkkwwk.',
+    '.kwkkkwwwwkkkwk.',
+    '..kwkkwwwwkkwk..',
+    '...kkwwwwwwkk...',
     '.....kkkkkk.....'
   ],
   music: [
@@ -1258,12 +1260,12 @@ const ICONS = {
     '.....kpk....kpk.',
     '.....kpk....kpk.',
     '.....kpk....kpk.',
-    '.....kpk....kpk.',
     '..kkkkpk.kkkkpk.',
-    '.kpppppk.kppppk.',
-    '.kpppppk.kppppk.',
-    '.kppppk..kpppk..',
-    '..kkkk....kkk...',
+    '.kpppppkkpppppk.',
+    '.kpppppkkpppppk.',
+    '.kppppk.kppppk..',
+    '..kkkk...kkkk...',
+    '................',
     '................'
   ],
   wifi: [
@@ -1430,20 +1432,20 @@ const ICONS = {
   ],
   dog: [
     '................',
-    '.kkk........kkk.',
-    'kNNNkkkkkkkkNNNk',
-    'kNNknnnnnnnnkNNk',
-    'kNNknnnnnnnnkNNk',
-    'kNNknknnnnknkNNk',
-    'kNNknnnnnnnnkNNk',
-    '.kkknnsssssnkkk.',
-    '...knsskkssnk...',
-    '...knsskkssnk...',
-    '...knssrrssnk...',
-    '....knssssnk....',
-    '.....kkkkkk.....',
-    '................',
-    '................',
+    '....kkkkkkkk....',
+    '..kkknnnnnnkkk..',
+    '.kNNknnnnnnkNNk.',
+    'kNNNknnnnnnkNNNk',
+    'kNNNknknnknkNNNk',
+    'kNNNknnnnnnkNNNk',
+    'kNNkknssssnkkNNk',
+    'kNNkksskksskkNNk',
+    '.kk.ksskksskkkk.',
+    '....ksssssssk...',
+    '....kskkkkssk...',
+    '.....ksrrssk....',
+    '......krrkk.....',
+    '.......kk.......',
     '................'
   ],
   cat: [
@@ -1573,58 +1575,58 @@ const ICONS = {
     '................'
   ],
   moon: [
-    '....kkkkkk......',
-    '..kkyyyykk......',
-    '.kyyyykk........',
-    '.kyyyk..........',
-    'kyyyyk..........',
-    'kyyyk...........',
-    'kyyyk...........',
-    'kyyyk...........',
-    'kyyyyk..........',
-    'kyyyyk........kk',
-    '.kyyyykk....kkyk',
-    '.kyyyyykkkkkyyyk',
-    '..kkyyyyyyyyykk.',
-    '....kkyyyykk....',
-    '......kkkk......',
-    '................'
+    '.......kkkkkk...',
+    '.....kkyyyyk....',
+    '....kyyyyyk.....',
+    '...kyyyyyk......',
+    '...kyyyyk.......',
+    '..kyyyyyk.......',
+    '..kyyyyk........',
+    '..kyyyyk........',
+    '..kyyyyk........',
+    '..kyyyyk........',
+    '..kyyyyyk.......',
+    '...kyyyyk.......',
+    '...kyyyyyk......',
+    '....kyyyyyk.....',
+    '.....kkyyyyk....',
+    '.......kkkkkk...'
   ],
   plug: [
-    '................',
-    '................',
-    '................',
-    '....kkkkkkk.....',
-    '...kwwwwwwwk....',
-    '...kwwwwwwwkkkkk',
-    '...kwwwwwwwkeeek',
-    'nnnkwwwwwwwkkkkk',
-    'nnnkwwwwwwwkkkkk',
-    '...kwwwwwwwkeeek',
-    '...kwwwwwwwkkkkk',
-    '...kwwwwwwek....',
-    '....kkkkkkk.....',
-    '................',
-    '................',
-    '................'
+    '...kkk....kkk...',
+    '...kek....kek...',
+    '...kek....kek...',
+    '...kek....kek...',
+    '.kkkkkkkkkkkkkk.',
+    '.kwwwwwwyywwwwk.',
+    '.kwwwwwyywwwwwk.',
+    '.kwwwwyyyyywwwk.',
+    '.kwwwwwwyywwwek.',
+    '..kwwwwyywwwek..',
+    '...kwwwwwwwek...',
+    '....kkkkkkkk....',
+    '......kNNk......',
+    '......kNNk......',
+    '......kNNk......',
+    '......kNNk......'
   ],
   tap: [
     '....kkkkkk......',
     '....keeeek......',
     '....kkeekk......',
-    '......kek.......',
-    '.kkkkkkekkkkkk..',
+    '.....keek.......',
+    '.kkkkkeekkkkk...',
+    'keeeeeeeeeeeek..',
     'keeeeeeeeeeeeek.',
-    'keeeeeeeeeeeeeek',
-    'kkkkkkkkkkkeeeek',
-    '..........keeeek',
-    '..........kkkkkk',
+    'kkkkkkkkkkkeeek.',
+    '..........keeek.',
+    '..........kkkkk.',
     '................',
-    '............tt..',
-    '...........tttt.',
-    '...........tttt.',
-    '............tt..',
-    '................'
+    '............b...',
+    '...........bbb..',
+    '..........bwbbb.',
+    '..........bbbbb.',
+    '...........bbb..'
   ],
   bowl: [
     '................',
@@ -1727,9 +1729,9 @@ const ICONS = {
     '...nnssssssnn...',
     '...nnnssssnnn...',
     '...nnppppppnn...',
-    '...pppppppppp...',
-    '..spppppppppps..',
-    '....pppppppp....',
+    '..pppppppppppp..',
+    '..pp.pppppp.pp..',
+    '..ss.pppppp.ss..',
     '...pppppppppp...',
     '..pppppppppppp..',
     '.....kk..kk.....'
@@ -1746,8 +1748,8 @@ const ICONS = {
     '......ssss......',
     '...tttttttttt...',
     '..tttttttttttt..',
-    '..tttttttttttt..',
-    '..s.tttttttt.s..',
+    '..tt.tttttt.tt..',
+    '..ss.tttttt.ss..',
     '....bbbbbbbb....',
     '....bbb..bbb....',
     '....kkk..kkk....'
@@ -1762,8 +1764,8 @@ const ICONS = {
     '..n.sssrrsss.n..',
     '..n..ssssss..n..',
     '.....oooooo.....',
-    '....oooooooo....',
-    '...soooooooos...',
+    '...oooooooooo...',
+    '...s.oooooo.s...',
     '....oooooooo....',
     '...oooooooooo...',
     '.....s....s.....',
@@ -1780,8 +1782,8 @@ const ICONS = {
     '....sssrrsss....',
     '.....ssssss.....',
     '.....gggggg.....',
-    '....gggggggg....',
-    '...sggggggggs...',
+    '...gggggggggg...',
+    '...s.gggggg.s...',
     '....gggggggg....',
     '....bbbbbbbb....',
     '....bbb..bbb....',
@@ -1789,6 +1791,7 @@ const ICONS = {
     '....kk....kk....'
   ],
   children: [
+    '................',
     '................',
     '................',
     '..kkkk....yyyy..',
@@ -1803,8 +1806,7 @@ const ICONS = {
     'oooooooo.bbbbbb.',
     '..S..S...bb..bb.',
     '..S..S....s..s..',
-    '..k..k....s..s..',
-    '..........k..k..'
+    '..k..k....k..k..'
   ]
 };
 
@@ -5610,9 +5612,9 @@ const THINGS = {
     rows: [
       'kkkkkkkkk...',
       'kwwwwwwwkk..',
-      'kwbbbbwwkwk.',
+      'kwbbbbwwkek.',
+      'kwwwwwwwkeek',
       'kwwwwwwwkkkk',
-      'kwwwwwwwwwwk',
       'kweeeeeeeewk',
       'kwwwwwwwwwwk',
       'kweeeeeeewwk',
@@ -5621,7 +5623,8 @@ const THINGS = {
       'kwwwwwwwwwwk',
       'kweeeeewwwwk',
       'kwwwwwwwwwwk',
-      'kwwwwwwkbkwk',
+      'kwwwwwwbbbwk',
+      'kwwwwwwwwwwk',
       'kkkkkkkkkkkk'
     ]
   },
@@ -5632,14 +5635,15 @@ const THINGS = {
       'kwwwwwwwwwwk',
       'kwrrrrrwwwwk',
       'kwwwwwwwwwwk',
-      'kweeeewwweek',
-      'kweeewwwweek',
-      'kweeeewwweek',
+      'kweeeewweewk',
       'kwwwwwwwwwwk',
+      'kweeewwweewk',
+      'kwwwwwwwwwwk',
+      'kweeeewweewk',
       'kwkkkkkkkkwk',
       'kwwwwwwwwwwk',
-      'kwwwwwwrrrwk',
-      'kwwwwwwrrrwk',
+      'kwwwwwrrrrwk',
+      'kwwwwwrrrrwk',
       'kwwwwwwwwwwk',
       'kkkkkkkkkkkk'
     ]
@@ -5647,17 +5651,16 @@ const THINGS = {
   parcel: {
     group: 'Post and paperwork', says: 'a parcel',
     rows: [
-      '..kkkkkkkkkkkk',
-      '.knnnnnyynnnnk',
-      'knnnnnnyynnnkk',
-      'kkkkkkkkkkkknk',
-      'knnnnnyynnnknk',
-      'knnnnnyynnnknk',
-      'knwwwnyynnnknk',
-      'knwwwnyynnnknk',
-      'knnnnnyynnnknk',
-      'knnnnnyynnnkk.',
-      'kkkkkkkkkkkkk.'
+      '...kkkkkkkkkkkk',
+      '..knnnnyynnnnnk',
+      '.knnnnyynnnnnkk',
+      'kkkkkkkkkkkkknk',
+      'knnnnyynnnnnknk',
+      'knnnnyynnnnnknk',
+      'knnnnyynwwwnknk',
+      'knnnnyynwwwnknk',
+      'knnnnyynnnnnkk.',
+      'kkkkkkkkkkkkk..'
     ],
     colours: { n: '#c8925a' }
   },
@@ -5706,17 +5709,20 @@ const THINGS = {
   passport: {
     group: 'Post and paperwork', says: 'a passport',
     rows: [
-      'kkkkkkkkkk',
-      'kmmmmmmmmk',
-      'kmmmmmmmmk',
-      'kmmmyymmmk',
-      'kmmyyyymmk',
-      'kmmmyymmmk',
-      'kmmmmmmmmk',
-      'kmyyyyyymk',
-      'kmmmmmmmmk',
-      'kmmmmmmmmk',
-      'kkkkkkkkkk'
+      'kkkkkkkkkkkk',
+      'kmmmmmmmmmmk',
+      'kmmyyyyyymmk',
+      'kmmmmmmmmmmk',
+      'kmmmyyyymmmk',
+      'kmmyywyyymmk',
+      'kmmywyyyymmk',
+      'kmmyyyyyymmk',
+      'kmmmyyyymmmk',
+      'kmmmmmmmmmmk',
+      'kmmyyyyyymmk',
+      'kmmmmmmmmmmk',
+      'kmmmmmmmmmmk',
+      'kkkkkkkkkkkk'
     ],
     colours: { m: '#7a1f3d' }
   },
@@ -5724,14 +5730,14 @@ const THINGS = {
   banknote: {
     group: 'Money', says: 'a banknote: cash',
     rows: [
-      'kkkkkkkkkkkkkkkk',
-      'kGggggggggggggGk',
-      'kgggGGggggyyyygk',
-      'kggGggGgggyyyygk',
-      'kggGggGgggyyyygk',
-      'kgggGGggggggggGk',
-      'kGggggggggggggGk',
-      'kkkkkkkkkkkkkkkk'
+      'kkkkkkkkkkkkkkkkkk',
+      'kGggggggggggggggGk',
+      'kggyyggGGGGggggggk',
+      'kggyygGgyygGgggggk',
+      'kgggggGyyyyGggyygk',
+      'kgggggGgyygGggyygk',
+      'kGgggggGGGGgggggGk',
+      'kkkkkkkkkkkkkkkkkk'
     ]
   },
   wallet: {
@@ -5754,15 +5760,17 @@ const THINGS = {
   card: {
     group: 'Money', says: 'a bank card',
     rows: [
-      'kkkkkkkkkkkkkk',
-      'kbbbbbbbbbbbbk',
-      'kkkkkkkkkkkkkk',
-      'kbbbbbbbbbbbbk',
-      'kbyybbbbbbbbbk',
-      'kbyybbbbbbbbbk',
-      'kbbbbbbbbbbbbk',
-      'kbwwbwwbwwbbbk',
-      'kkkkkkkkkkkkkk'
+      'kkkkkkkkkkkkkkkk',
+      'kbbbbbbbbbbbbbbk',
+      'kkkkkkkkkkkkkkkk',
+      'kkkkkkkkkkkkkkkk',
+      'kbbbbbbbbbbbbbbk',
+      'kbyyybbbbbbbbbbk',
+      'kbyyybbbbbbbbbbk',
+      'kbbbbbbbbbbbbbbk',
+      'kbwwbwwbwwbwwbbk',
+      'kbbbbbbbbbbbbbbk',
+      'kkkkkkkkkkkkkkkk'
     ]
   },
   'piggy-bank': {
@@ -5771,17 +5779,17 @@ const THINGS = {
       '......kkk.......',
       '....kkkkkkk.....',
       '..kkpppkkpppk...',
-      '.kpppppppppppk..',
-      'kpppkppppppppkk.',
-      'kpppppppppppppkk',
-      'kppppppppppppkpk',
-      'kppppppppppppkpk',
+      '.kppppqqpppppk..',
+      'kpppkpqqpppppkk.',
+      'kqqqppppppppppkk',
+      'kqkqpppppppppkpk',
+      'kqqqpppppppppkpk',
       '.kppppppppppppk.',
       '..kpkkkkkkkkpk..',
       '..kpk......kpk..',
       '..kkk......kkk..'
     ],
-    colours: { p: '#ff9fc4' }
+    colours: { p: '#ff9fc4', q: '#e8709f' }
   },
   cashpoint: {
     group: 'Money', says: 'a cash machine in a wall',
@@ -5789,14 +5797,14 @@ const THINGS = {
       'kkkkkkkkkkkkkkkk',
       'keeeeeeeeeeeeeek',
       'kekkkkkkkkkkkkek',
-      'kektttttttttttek',
-      'kektkkkktkkkttek',
-      'kektttttttttttek',
+      'kekttttttttttkek',
+      'kektkkkttkkktkek',
+      'kekttttttttttkek',
       'kekkkkkkkkkkkkek',
       'keeeeeeeeeeeeeek',
-      'keekwkwkwkeeeeek',
-      'keekwkwkwkeeeeek',
-      'keekwkwkwkeeeeek',
+      'keewewewekkkkkek',
+      'keeeeeeeeeeeeeek',
+      'keeweweweeeeeeek',
       'keeeeeeeeeeeeeek',
       'keeekkkkkkkkeeek',
       'keeekGGGGGGkeeek',
@@ -5816,14 +5824,14 @@ const THINGS = {
       'kwwwwwwwwk',
       'kweeeweewk',
       'kwwwwwwwwk',
-      'kweeewweek',
+      'kweeeweewk',
       'kwwwwwwwwk',
       'kweeeweewk',
       'kwwwwwwwwk',
       'kwkkkwkkwk',
       'kwwwwwwwwk',
-      'kwkwkwkwkk',
-      'k.k.k.k.k.'
+      'kwkwkkwkwk',
+      '.k.k..k.k.'
     ]
   },
   // ----- energy and the home
@@ -5854,14 +5862,14 @@ const THINGS = {
       'kkkkkkkkkkkk',
       'keeeeeeeeeek',
       'kekkkkkkkkek',
-      'kekwkwkwkkek',
-      'kekwkwkwkkek',
+      'kekkwkwkwkek',
+      'kekkwkwkwkek',
       'kekkkkkkkkek',
-      'keeeeeeeeeek',
-      'keeeyyyeeeek',
       'keeeeyyeeeek',
       'keeeyyeeeeek',
-      'keeeeeeeeeek',
+      'keeyyyyyeeek',
+      'keeeeyyeeeek',
+      'keeeyyeeeeek',
       'kkkkkkkkkkkk'
     ]
   },
@@ -5874,13 +5882,14 @@ const THINGS = {
       'kwkttttkwgwrwk',
       'kwkkkkkkwwwwwk',
       'kwwwwwwwwwwwwk',
+      'kkkkkkkkkkkkkk',
+      'kwwwkkkkkkwwwk',
+      'kwwkkkkokkkwwk',
+      'kwwkkkookkkwwk',
+      'kwwkkkoyokkwwk',
+      'kwwkkoyyokkwwk',
+      'kwwwkkkkkkwwwk',
       'kwwwwwwwwwwwwk',
-      'kwwwwwwwwwwwwk',
-      'kwwwwwwwwwwwwk',
-      'kwwwwkkkkwwwwk',
-      'kwwwwkookwwwwk',
-      'kwwwwkoykwwwwk',
-      'kwwwwkkkkwwwwk',
       'kkkkkkkkkkkkkk',
       '...kek..kek...',
       '...kek..kek...'
@@ -5919,25 +5928,27 @@ const THINGS = {
   house: {
     group: 'At home', says: 'a house: home',
     rows: [
-      '.......kkkkkkkkkkkk..kkk...',
-      '......krrrrrrrrrrrrk.kek...',
-      '.....krrrrrrrrrrrrrrkkek...',
-      '....krrrrrrrrrrrrrrrrkek...',
-      '...krrrrrrrrrrrrrrrrrrkk...',
-      '..krrrrrrrrrrrrrrrrrrrrk...',
-      '.kRRRRRRRRRRRRRRRRRRRRRRk..',
-      'kkkkkkkkkkkkkkkkkkkkkkkkkk.',
+      '.................kkkkkk....',
+      '..................keek.....',
+      '.......kkkkkkkkkkkkeek.....',
+      '......krrrrrrrrrrrkeek.....',
+      '.....krrrrrrrrrrrrkeek.....',
+      '....krrrrrrrrrrrrrkkkkk....',
+      '...krrrrrrrrrrrrrrrrrrrk...',
+      '..krrrrrrrrrrrrrrrrrrrrrk..',
+      '.kRRRRRRRRRRRRRRRRRRRRRRRk.',
+      'kkkkkkkkkkkkkkkkkkkkkkkkkkk',
       '.kccccccccccccccccccccccck.',
-      '.kckkkkkkcccccccckkkkkkkck.',
-      '.kckbbwbkcccccccckbbwbkckk.',
-      '.kckbwbbkcccccccckbwbbkcck.',
-      '.kckkkkkkcccccccckkkkkkcck.',
-      '.kcccccccckkkkkcccccccccck.',
-      '.kcccccccckrrrkcccccccccck.',
-      '.kcccccccckrrrkcccccccccck.',
-      '.kcccccccckrrykcccccccccck.',
-      '.kcccccccckrrrkcccccccccck.',
-      '.kcccccccckrrrkcccccccccck.',
+      '.kckkkkkkccccccccckkkkkkck.',
+      '.kckbbwbkccccccccckbbwbkck.',
+      '.kckbwbbkccccccccckbwbbkck.',
+      '.kckkkkkkccccccccckkkkkkck.',
+      '.kccccccccckkkkkccccccccck.',
+      '.kccccccccckrrrkccccccccck.',
+      '.kccccccccckrrrkccccccccck.',
+      '.kccccccccckrrykccccccccck.',
+      '.kccccccccckrrrkccccccccck.',
+      '.kccccccccckrrrkccccccccck.',
       'kkkkkkkkkkkkkkkkkkkkkkkkkkk'
     ]
   },
@@ -5946,24 +5957,23 @@ const THINGS = {
     rows: [
       'kkkkkkkkkkkkkkkkkkkk',
       'keeeeeeeeeeeeeeeeeek',
-      'kekkkekkkekkkekkkeek',
-      'kekbkekbkekbkekbkeek',
-      'kekkkekkkekkkekkkeek',
+      'kekkkekkkeekkkekkkek',
+      'kekbkekbkeekbkekbkek',
+      'kekkkekkkeekkkekkkek',
       'keeeeeeeeeeeeeeeeeek',
-      'kekkkekkkekkkekkkeek',
-      'kekbkekykekbkekbkeek',
-      'kekkkekkkekkkekkkeek',
+      'kekkkekkkeekkkekkkek',
+      'kekbkekykeekbkekbkek',
+      'kekkkekkkeekkkekkkek',
       'keeeeeeeeeeeeeeeeeek',
-      'kekkkekkkekkkekkkeek',
-      'kekbkekbkekbkekykeek',
-      'kekkkekkkekkkekkkeek',
+      'kekkkekkkeekkkekkkek',
+      'kekbkekbkeekbkekykek',
+      'kekkkekkkeekkkekkkek',
       'keeeeeeeeeeeeeeeeeek',
-      'kekkkekkkekkkekkkeek',
-      'kekbkekbkekbkekbkeek',
-      'kekkkekkkekkkekkkeek',
-      'keeeeeeekkkkeeeeeeek',
-      'keeeeeeekbbkeeeeeeek',
-      'keeeeeeekbbkeeeeeeek',
+      'kekkkeeeeeeeeeekkkek',
+      'kekbkeekkkkkkeekbkek',
+      'kekkkeekbbbbkeekkkek',
+      'keeeeeekbbbbkeeeeeek',
+      'keeeeeekbbbbkeeeeeek',
       'kkkkkkkkkkkkkkkkkkkk'
     ],
     colours: { e: '#b8a890' }
@@ -5978,10 +5988,10 @@ const THINGS = {
       'kbkbbbbbbkbk',
       'kbkkkkkkkkbk',
       'kbbbbbbbbbbk',
-      'kbbbkkkkbbbk',
+      'kbbkkkkbbbbk',
+      'kbbbbbbbyybk',
+      'kbbbbbbbyybk',
       'kbbbbbbbbbbk',
-      'kbbbbbbbbyyk',
-      'kbbbbbbbbyyk',
       'kbkkkkkkkkbk',
       'kbkbbbbbbkbk',
       'kbkbbbbbbkbk',
@@ -6000,9 +6010,9 @@ const THINGS = {
       '..kppppppppppppppppk..',
       'kkkppppppppppppppppkkk',
       'kppkkkkkkkkkkkkkkkkppk',
-      'kppkppppppppkpppppkppk',
-      'kppkppppppppkpppppkppk',
-      'kpppppppppppppppppppPk',
+      'kppkppppppkkppppppkppk',
+      'kppkppppppkkppppppkppk',
+      'kppkkkkkkkkkkkkkkkkppk',
       'kPPPPPPPPPPPPPPPPPPPPk',
       'kkkkkkkkkkkkkkkkkkkkkk',
       '.kk................kk.'
@@ -6012,17 +6022,17 @@ const THINGS = {
   kettle: {
     group: 'At home', says: 'a kettle: a cup of tea',
     rows: [
-      '.e...e............',
-      'e...e.............',
-      '.e...e............',
-      '........kkk.......',
-      '......kkkkkkk.....',
+      '..e..e............',
+      '.e..e.............',
+      '..e..e............',
+      '.e..e...kkk.......',
+      '..e...kkkkkkk.....',
       '.....krrrrrrrkkkk.',
-      'k...krrrrrrrrrk..k',
-      'kk..krrrrwrrrrk..k',
-      'krk.krrrwwrrrrk..k',
-      '.krkkrrrrrrrrrk..k',
-      '..krrrrrrrrrrrkkkk',
+      'kkk.krrrrrrrrrk..k',
+      'krrkkrrrrwrrrrk..k',
+      '.krrkrrrwwrrrrk..k',
+      '..krrrrrrrrrrrk..k',
+      '...krrrrrrrrrrkkkk',
       '...krrrrrrrrrrk...',
       '...kRRRRRRRRRRk...',
       '...kkkkkkkkkkkk...'
@@ -6034,9 +6044,9 @@ const THINGS = {
       'kkkkkkkkkkkkkkkkkk',
       'kbbbbbbbbbbbbbbbbk',
       'kbBBBBBBBBBBBBBBbk',
-      'kbBBtBBBBBBBBBBBbk',
+      'kbBtttBBBBBBBBBBbk',
       'kbBttBBBBBBBBBBBbk',
-      'kbBBBBBBBBBBBBBBbk',
+      'kbBtBBBBBBBBBBBBbk',
       'kbBBBBBBBBBBBBBBbk',
       'kbBBBBBBBBBBBBBBbk',
       'kbBBBBBBBBBBBBBBbk',
@@ -6179,14 +6189,15 @@ const THINGS = {
     group: 'Computers and phones', says: 'a padlock: locked, kept safe, a password',
     rows: [
       '...kkkkkk...',
-      '..kkeeeekk..',
+      '..keeeeeek..',
+      '..kekkkkek..',
       '..kek..kek..',
       '..kek..kek..',
       'kkkkkkkkkkkk',
       'kyyyyyyyyyyk',
       'kyyyykkyyyyk',
       'kyyyykkyyyyk',
-      'kyyyyykyyyyk',
+      'kyyyykkyyyyk',
       'kyyyyyyyyyyk',
       'kOOOOOOOOOOk',
       'kkkkkkkkkkkk'
@@ -6196,24 +6207,27 @@ const THINGS = {
   mast: {
     group: 'Computers and phones', says: 'a phone mast: the mobile signal',
     rows: [
-      '.....kk.....',
-      '....kwwk....',
-      '.....kk.....',
-      '.....kk.....',
-      '...kkkkkk...',
-      '....kkkk....',
-      '....k..k....',
-      '...kk..kk...',
-      '...k.kk.k...',
-      '...k.kk.k...',
-      '..kk....kk..',
-      '..k.kkkk.k..',
-      '..k.k..k.k..',
-      '.kk......kk.',
-      '.k.kkkkkk.k.',
-      '.k.k....k.k.',
-      'kk........kk',
-      'k..........k'
+      '..b....rr....b..',
+      '.b..b..kk..b..b.',
+      '.b..b..kk..b..b.',
+      '..b...kkkk...b..',
+      '......k..k......',
+      '......kkkk......',
+      '.....kk..kk.....',
+      '.....k.ee.k.....',
+      '.....k.ee.k.....',
+      '....kke..ekk....',
+      '....kkkkkkkk....',
+      '....ke....ek....',
+      '...kk.e..e.kk...',
+      '...k...ee...k...',
+      '...k..e..e..k...',
+      '..kk.e....e.kk..',
+      '..kkkkkkkkkkkk..',
+      '..k..........k..',
+      '.kk..........kk.',
+      '.kk..........kk.',
+      '.kkk........kkk.'
     ]
   },
   // ----- health
@@ -6263,13 +6277,13 @@ const THINGS = {
       '..........kwrrwk..........',
       'kkkkkkkkkkkkkkkkkkkkkkkkkk',
       'kwwwwwwwwwwwwwwwwwwwwwwwwk',
-      'kwkkkwkkkwkkkwkkkwkkkwwwwk',
-      'kwkbkwkbkwkbkwkbkwkbkwwwwk',
-      'kwkkkwkkkwkkkwkkkwkkkwwwwk',
+      'kwwkkkwwkkkwwwwkkkwwkkkwwk',
+      'kwwkbkwwkbkwwwwkbkwwkbkwwk',
+      'kwwkkkwwkkkwwwwkkkwwkkkwwk',
       'kwwwwwwwwwwwwwwwwwwwwwwwwk',
-      'kwkkkwkkkwkkkwkkkwkkkwwwwk',
-      'kwkbkwkbkwkbkwkbkwkbkwwwwk',
-      'kwkkkwkkkwkkkwkkkwkkkwwwwk',
+      'kwwkkkwwkkkwwwwkkkwwkkkwwk',
+      'kwwkbkwwkbkwwwwkbkwwkbkwwk',
+      'kwwkkkwwkkkwwwwkkkwwkkkwwk',
       'kwwwwwwwwwwwwwwwwwwwwwwwwk',
       'kwwwwwwwwwkkkkkkwwwwwwwwwk',
       'kwwwwwwwwwkttttkwwwwwwwwwk',
@@ -6329,7 +6343,7 @@ const THINGS = {
       'krwrwrwrwrwrwrwrwrwrwrwrwk',
       '.krwrwrwrwrwrwrwrwrwrwrwk.',
       'kcccccccccccccccccccccccck',
-      'kckkkkkkkkkkcckkkkkkkkkcck',
+      'kckkkkkkkkkkcckkkkkkkkccck',
       'kck88888888kcckttttttkccck',
       'kck8yy8rr88kcckttttttkccck',
       'kck8yy8rr88kcckttttttkccck',
@@ -6343,15 +6357,18 @@ const THINGS = {
   school: {
     group: 'Out and about', says: 'a school',
     rows: [
-      '............kk............',
-      '............krrk..........',
-      '............krrrk.........',
-      '............kk............',
+      '............kkkkkkkk......',
+      '............kbbbbbbk......',
+      '............kbbbbbbk......',
+      '............kbbbbbbk......',
+      '............kkkkkkkk......',
+      '............k.............',
+      '............k.............',
       '..........kkkkkk..........',
       '........kkRRRRRRkk........',
       '......kkRRRkkkkRRRkk......',
-      '....kkRRRRkwkwkRRRRRkk....',
-      '..kkRRRRRRkkkkkRRRRRRRkk..',
+      '....kkRRRRRk88kRRRRRkk....',
+      '..kkRRRRRRRkkkkRRRRRRRkk..',
       'kkkkkkkkkkkkkkkkkkkkkkkkkk',
       'krrrrrrrrrrrrrrrrrrrrrrrrk',
       'krkkkkrrkkkkrrkkkkrrkkkkrk',
@@ -6368,18 +6385,20 @@ const THINGS = {
   'town-hall': {
     group: 'Out and about', says: 'the council: a town hall',
     rows: [
-      '............kk............',
-      '...........kwwk...........',
-      '..........kwkwwk..........',
-      '..........kwwkwk..........',
-      '...........kwwk...........',
+      '...........kkkk...........',
+      '..........kwwwwk..........',
+      '.........kwwkwwwk.........',
+      '.........kwwkwwwk.........',
+      '.........kwwkkkwk.........',
+      '.........kwwwwwwk.........',
+      '..........kwwwwk..........',
       '.........kkkkkkkk.........',
-      '.........keeeeeeek........',
+      '.........keeeeeek.........',
       'kkkkkkkkkkkkkkkkkkkkkkkkkk',
       'keeeeeeeeeeeeeeeeeeeeeeeek',
       'kekkkekkkekkkkkkekkkekkkek',
-      'kek8kek8keeeeeeek8kek8keek',
-      'kek8kek8keeeeeeek8kek8keek',
+      'kek8kek8kekeeeekek8kek8kek',
+      'kek8kek8kekeeeekek8kek8kek',
       'kekkkekkkekkkkkkekkkekkkek',
       'keeeeeeeeeknnnnkeeeeeeeeek',
       'kekkkekkkeknnnnkekkkekkkek',
@@ -6430,17 +6449,17 @@ const THINGS = {
   calendar: {
     group: 'Time', says: 'a calendar: a date',
     rows: [
-      '..kk.....kk...',
+      '..kk......kk..',
       'kkkkkkkkkkkkkk',
       'krrrrrrrrrrrrk',
       'krrrrrrrrrrrrk',
       'kkkkkkkkkkkkkk',
       'kwwwwwwwwwwwwk',
-      'kwekwekwekwekk',
+      'kweewweewweewk',
       'kwwwwwwwwwwwwk',
-      'kwekwekwrkwekk',
+      'kweewweewwrrwk',
       'kwwwwwwwwwwwwk',
-      'kwekwekwekwwwk',
+      'kweewweewwwwwk',
       'kwwwwwwwwwwwwk',
       'kkkkkkkkkkkkkk'
     ]
@@ -6457,9 +6476,9 @@ const THINGS = {
       'kbbbbbbbbbbbkbbbbbbbbbbbbk',
       'kRbbbbbbbbbbkbbbbbbbbbbbyk',
       'kRbbbbbbbbbbkbbbbbbbbbbbbk',
-      'kbbbbbbbbbbbbbbbbbbbbbbbbk',
-      'kkbkkkkkbbbbbbbbbbbkkkkkkk',
-      '..kkeeekk.........kkeeekk.',
+      'kbbkkkkkbbbbbbbbbbbkkkkkbk',
+      'kbkkeeekkbbbbbbbbbkkeeekkk',
+      '.kkkeeekkkkkkkkkkkkkeeekk.',
       '..kkeeekk.........kkeeekk.',
       '...kkkkk...........kkkkk..'
     ],
@@ -6478,12 +6497,12 @@ const THINGS = {
       'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkk',
       'krrrrrrrrrrrrrrrrrk88krrrrrrrk',
       'kwwwwwwwwwwwwwwwwwk88kwwwwwwwk',
-      'krrrrrrrrrrrrrrrrrk88krrrrrryk',
-      'kRRRRRRRRRRRRRRRRRk88kRRRRRRRk',
-      'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkk',
-      '...kkeeekk..........kkeeekk...',
-      '...kkeeekk..........kkeeekk...',
-      '....kkkkk............kkkkk....'
+      'krrrrkkkkkrrrrrrrrk88kkkkkkryk',
+      'kRRRkkkkkkkRRRRRRRk88kkkkkkkRk',
+      'kkkkkkeeekkkkkkkkkkkkkkeeekkkk',
+      '....kkeeekk..........kkeeekk..',
+      '....kkeeekk..........kkeeekk..',
+      '.....kkkkk............kkkkk...'
     ],
     colours: { '8': '#8fd3ff' }
   },
@@ -6491,47 +6510,49 @@ const THINGS = {
     group: 'Music and festivals', says: 'a guitar',
     rows: [
       '....kkkk....',
+      '...kkNNkk...',
       '....kNNk....',
-      '....kNNk....',
+      '...kkNNkk...',
       '....kkkk....',
-      '.....kk.....',
-      '.....kk.....',
-      '.....kk.....',
-      '.....kk.....',
-      '.....kk.....',
-      '...kkkkkk...',
-      '..koookook..',
-      '..kookkook..',
-      '..kookkook..',
-      '...koookk...',
-      '..koooooook.',
-      '.kooookooooo',
-      '.kooookkoook',
-      '.koooooooooo',
-      '.koookkkoook',
-      '..kooooooook',
-      '...kkkkkkkk.'
+      '....kNNk....',
+      '....kNNk....',
+      '....kNNk....',
+      '..kkkNNkkk..',
+      '.koooNNoook.',
+      '.koooNNoook.',
+      '.kookkkkook.',
+      '..kokkkkok..',
+      '.kookkkkook.',
+      'kooooooooook',
+      'kooooooooook',
+      'koookkkkoook',
+      'kooooooooook',
+      'kooooooooook',
+      '.kooooooook.',
+      '..kkkkkkkk..'
     ],
     colours: { o: '#d98a3a' }
   },
   drums: {
     group: 'Music and festivals', says: 'a drum kit',
     rows: [
-      '....kkkk..........kkkk...',
-      '...kyyyyk........kyyyyk..',
-      '....kkkk..........kkkk...',
-      '.....kk............kk....',
-      '.....kk..kkkkkkk...kk....',
-      '..kkkkkkkwwwwwwwkkkkkkk..',
-      '..kwwwwwkwwwwwwwkwwwwwk..',
-      '..krrrrrkwwwwwwwkrrrrrk..',
-      '..krrrrrkrrrrrrrkrrrrrk..',
-      '..kkkkkkkrrwwwrrkkkkkkk..',
-      '...k...krrwwwwwrrk...k...',
-      '...k...krrwwwwwrrk...k...',
-      '...k...krrrwwwrrrk...k...',
-      '..kkk..kkrrrrrrrkk..kkk..',
-      '.........kkkkkkk.........'
+      '..kkkkkkk........kkkkkkk..',
+      '..kyyyyyk........kyyyyyk..',
+      '..kkkkkkk........kkkkkkk..',
+      '.....e..............e.....',
+      '.....e...kkkkkkkk...e.....',
+      '.....e...krwwwwrk...e.....',
+      '.....e...krrrrrrk...e.....',
+      '.kkkkkkk.kkkkkkkk.kkkkkkk.',
+      '.kwwwwwkkkwwwwwwkkkwwwwwk.',
+      '.krrrrrkkwwwwwwwwkkrrrrrk.',
+      '.krrrrrkwwwwwwwwwwkrrrrrk.',
+      '.krrrrrkwwwwkkwwwwkrrrrrk.',
+      '.kkkkkkkwwwwkkwwwwkkkkkkk.',
+      '..k...kkwwwwwwwwwwkk...k..',
+      '..k...krkwwwwwwwwkrk...k..',
+      '.kk...krrkwwwwwwkrrk...kk.',
+      '......kkkkkkkkkkkkkk......'
     ]
   },
   keyboard: {
@@ -6539,42 +6560,45 @@ const THINGS = {
     rows: [
       'kkkkkkkkkkkkkkkkkkkkkkkkkkk',
       'kBBBBBBBBBBBBBBBBBBBBBBBBBk',
-      'kBgBrByBBBBBBBBBBBBBBkkkkBk',
+      'kBgBrByBBBBBBBBBBBBkkkkkkBk',
       'kkkkkkkkkkkkkkkkkkkkkkkkkkk',
-      'kwkwkkwkwkwkkwkwkkwkwkwkkwk',
-      'kwkwkkwkwkwkkwkwkkwkwkwkkwk',
-      'kwwwwwwwwwwwwwwwwwwwwwwwwwk',
-      'kwkwkwkwkwkwkwkwkwkwkwkwkwk',
+      'kwwkwkwewkwkwkwewkwkwewkwkk',
+      'kwwkwkwewkwkwkwewkwkwewkwkk',
+      'kwwkwkwewkwkwkwewkwkwewkwkk',
+      'kwwewewewewewewewewewewewek',
+      'kwwewewewewewewewewewewewek',
       'kkkkkkkkkkkkkkkkkkkkkkkkkkk',
-      '..k....................k...',
-      '..k....................k...',
-      '.kkk..................kkk..'
+      '...kk.................kk...',
+      '...kk.................kk...',
+      '..kkkk...............kkkk..'
     ],
     colours: { B: '#2b2b33' }
   },
   microphone: {
     group: 'Music and festivals', says: 'a microphone on a stand: singing, speaking',
     rows: [
+      '..kkkkkk..',
+      '.kehehehk.',
+      'kehehehehk',
+      'khehehehek',
+      'kehehehehk',
+      '.khehehek.',
+      '..kkkkkk..',
+      '..khhhhk..',
+      '...khhk...',
+      '...khhk...',
+      '...khhk...',
       '...kkkk...',
-      '..keeeek..',
-      '..kekeek..',
-      '..keekek..',
-      '..keeeek..',
-      '...kkkk...',
-      '....kk....',
-      '....kk....',
-      '....kk....',
-      '....kk....',
-      '....kk....',
       '....kk....',
       '....kk....',
       '....kk....',
       '....kk....',
       '....kk....',
       '...kkkk...',
-      '.kkk..kkk.',
-      'kk......kk'
-    ]
+      '.kkkkkkkk.',
+      'kkk....kkk'
+    ],
+    colours: { h: '#5f6b7a' }
   },
   speaker: {
     group: 'Music and festivals', says: 'a loudspeaker: music, loud sound',
@@ -6638,48 +6662,47 @@ const THINGS = {
     group: 'Music and festivals', says: 'a festival stage, with its lights',
     rows: [
       'kkkkkkkkkkkkkkkkkkkkkkkkkkkk',
-      'kBBBBBBBBBBBBBBBBBBBBBBBBBBk',
-      'kBkyykkkkkrrkkkkkkttkkkkyykB',
-      'kBk..y....r........t...y..Bk',
-      'kBk...y...r.......t...y...Bk',
-      'kBk....y..r......t...y....Bk',
-      'kBk.....y.r.....t...y.....Bk',
-      'kBk......yr....t...y......Bk',
-      'kBk.......................Bk',
-      'kBk.......................Bk',
-      'kBk.......................Bk',
-      'kBk.......................Bk',
+      'kekekekekekekekekekekekekekk',
+      'kBBrrBBkkkkBBrrBBkkkkBBrrBBk',
+      'kBBBBBBkyykBBBBBBkttkBBBBBBk',
+      'kBBBBBBBYYBBBBBBBBTTBBBBBBBk',
+      'kBBBBBBBYYBBBBBBBBTTBBBBBBBk',
+      'kkkkkBBYYYYBBBBBBTTTTBBkkkkk',
+      'kkeekBBYYYYBBwwBBTTTTBBkeekk',
+      'kkeekBYYYYYYBwwBTTTTTTBkeekk',
+      'kkkkkBYYYYYYBeBBTTTTTTBkkkkk',
+      'kkeekYYYYYYYYeBTTTTTTTTkeekk',
+      'kkeekYYYYYYYYeBTTTTTTTTkeekk',
+      'kkeekYYYYYYYeeeTTTTTTTTkeekk',
       'kkkkkkkkkkkkkkkkkkkkkkkkkkkk',
       'kNNNNNNNNNNNNNNNNNNNNNNNNNNk',
       'kNNNNNNNNNNNNNNNNNNNNNNNNNNk',
       'kkkkkkkkkkkkkkkkkkkkkkkkkkkk'
     ],
-    colours: { B: '#2b2b33', N: '#5a3418' }
+    colours: { B: '#2b2b33', N: '#5a3418', Y: '#fff0b8', P: '#f29a9a', T: '#a9ecde' }
   },
   wristband: {
     group: 'Music and festivals', says: 'a festival wristband: a ticket you wear',
     rows: [
-      '...kkkkkkkk...',
-      '..kppppppppk..',
-      '.kpk......kpk.',
-      'kpk........kpk',
-      'kpk........kkk',
-      'kpk........kwy',
-      'kpk........kkk',
-      '.kpk......kpk.',
-      '..kppppppppk..',
-      '...kkkkkkkk...'
+      '....kkkkkkkk....',
+      '..kkppppppppkk..',
+      '.kppkkkkkkkkppk.',
+      'kppk........kppk',
+      'kppk........kppk',
+      'kppkkkkkkkkkkppk',
+      '.kpppppyypppppk.',
+      '.kkppppyyppppkk.',
+      '...kkkkkkkkkk...'
     ]
   },
   bunting: {
     group: 'Music and festivals', says: 'bunting: flags for a party or a festival',
     rows: [
-      'kk......................kk',
       'kkkkkkkkkkkkkkkkkkkkkkkkkk',
-      'k.krrk.kyyk.kbbk.kggk.kppk',
-      '..krrk.kyyk.kbbk.kggk.kppk',
-      '...kk...kk...kk...kk...kk.',
-      '...k....k....k....k....k..'
+      'krrrrkyyyykbbbbkggggkppppk',
+      '.krrk.kyyk.kbbk.kggk.kppk.',
+      '.krrk.kyyk.kbbk.kggk.kppk.',
+      '..kk...kk...kk...kk...kk..'
     ]
   },
   ticket: {
@@ -6743,13 +6766,13 @@ const THINGS = {
     rows: [
       '...kkkkkkkk...',
       '.kkooooooookk.',
-      'koowoooowooooo',
+      'koowoooowooook',
       'kkkkkkkkkkkkkk',
       'kggggggggggggk',
       'kyyyyyyyyyyyyk',
       'kNNNNNNNNNNNNk',
       'kkkkkkkkkkkkkk',
-      'kooooooooooooo',
+      'kooooooooooook',
       '.kkkkkkkkkkkk.'
     ],
     colours: { o: '#d99a4a', N: '#6a3a1a' }
@@ -6759,14 +6782,14 @@ const THINGS = {
     rows: [
       '...y...y...y...',
       '...r...r...r...',
-      '...k...k...k...',
+      '...r...r...r...',
       '.kkkkkkkkkkkkk.',
       'kwwwwwwwwwwwwwk',
       'kwpwwpwwwpwwpwk',
-      'kpppppppppppppp',
-      'kppppppppppppkk',
+      'kpppppppppppppk',
+      'kpppppppppppppk',
       'kwwwwwwwwwwwwwk',
-      'kppppppppppppkk',
+      'kpppppppppppppk',
       'kkkkkkkkkkkkkkk',
       'eeeeeeeeeeeeeee'
     ],
@@ -6814,16 +6837,19 @@ const THINGS = {
   cooker: {
     group: 'In the kitchen', says: 'a cooker: an oven and hob',
     rows: [
-      '.kk..kk..kk..kk.',
+      'kkkk.kkkkkk.kkkk',
       'kkkkkkkkkkkkkkkk',
       'keeeeeeeeeeeeeek',
-      'kekkekkekkekkeek',
+      'kekkekkeekkekkek',
+      'keeeeeeeeeeeeeek',
       'kkkkkkkkkkkkkkkk',
+      'kwwwwwwwwwwwwwwk',
+      'kwwkkkkkkkkkkwwk',
       'kwwwwwwwwwwwwwwk',
       'kwkkkkkkkkkkkkwk',
       'kwkBBBBBBBBBBkwk',
-      'kwkBBooBBBBBBkwk',
-      'kwkBBBBBBBBBBkwk',
+      'kwkBeeeeeeeeBkwk',
+      'kwkBBooooooBBkwk',
       'kwkkkkkkkkkkkkwk',
       'kwwwwwwwwwwwwwwk',
       'kkkkkkkkkkkkkkkk'
@@ -6834,15 +6860,17 @@ const THINGS = {
     group: 'In the kitchen', says: 'a washing machine',
     rows: [
       'kkkkkkkkkkkkkk',
-      'kwwwwwwwwwkgwk',
-      'kwekeeewwwwwwk',
+      'kwwwwwwwwwwwwk',
+      'kwekeeewwgwrwk',
+      'kwwwwwwwwwwwwk',
       'kkkkkkkkkkkkkk',
       'kwwwwkkkkwwwwk',
-      'kwwwkbbbbkwwwk',
-      'kwwkbtbbbbkwwk',
-      'kwwkbbtbbbkwwk',
-      'kwwkbbbbbbkwwk',
-      'kwwwkbbbbkwwwk',
+      'kwwwkeeeekwwwk',
+      'kwwkebtbbekwwk',
+      'kwwkettbbekwwk',
+      'kwwkebbbbekwwk',
+      'kwwkebbbbekwwk',
+      'kwwwkeeeekwwwk',
       'kwwwwkkkkwwwwk',
       'kwwwwwwwwwwwwk',
       'kkkkkkkkkkkkkk'
@@ -6944,35 +6972,39 @@ const THINGS = {
   bike: {
     group: 'Travel', says: 'a bike',
     rows: [
-      '..........kkkk.......',
-      '.....kkk....k........',
-      '......k.....k........',
-      '.....kkkkkkkk........',
-      '....kkk.....kk.......',
-      '..kkkkkkk..kkkkkk....',
-      '.k..k..k.kk.k.k..k...',
-      'k...k...kk.k...k...k.',
-      'k..kkk..k..k..kkk..k.',
-      'k...k...k..k...k...k.',
-      '.k..k..k....k..k..k..',
-      '..kkkkk......kkkkk...'
+      '.....kkkk.....kkkk....',
+      '......kk......k..k....',
+      '......rk......r.......',
+      '.......rrrrrrrrr......',
+      '......rr....rr.r......',
+      '...kkkkkr..rrkkkkkk...',
+      '..kk.rrkkr.rkk..r.kk..',
+      '.kk.rr..kkrrk...r..kk.',
+      '.k..r....krrk...r...k.',
+      '.k..rrrrrrkkk...k...k.',
+      '.k.......kkrk.......k.',
+      '.kk.....kk.kkk.....kk.',
+      '..kk...kk....kk...kk..',
+      '...kkkkk......kkkkk...'
     ]
   },
   train: {
     group: 'Travel', says: 'a train',
     rows: [
-      '..kkkkkkkkkkkkkkkkkkkkkkkk..',
-      '.kggggggggggggggggggggggkk..',
-      'kggk88kk88kk88kk88kk88gg8k..',
-      'kggk88kk88kk88kk88kk88gg88k.',
-      'kggkkkkkkkkkkkkkkkkkkkkgg8k.',
+      '..kkkkkkkkkkkkkkkkkkkkkkk...',
+      '.kgggggggggggggggggggggggk..',
+      'kgk88kk88kk88kk88kk88kkkkkk.',
+      'kgk88kk88kk88kk88kk88kk888k.',
+      'kgkkkkkkkkkkkkkkkkkkkkk8888k',
+      'kgggggggggggggggggggggkkkkkk',
       'kyyyyyyyyyyyyyyyyyyyyyyyyyyk',
-      'kggggggggggggggggggggggggggk',
-      'kggggggggggggggggggggggggggk',
+      'kggggggggggggggggggggggggwwk',
+      'kGGGGGGGGGGGGGGGGGGGGGGGGGGk',
       'kkkkkkkkkkkkkkkkkkkkkkkkkkkk',
-      '..kkkk..kkkk......kkkk..kkkk',
-      '..keek..keek......keek..keek',
-      '...kk....kk........kk....kk.'
+      '..kkkkkkkk........kkkkkkkk..',
+      '..keekkeek........keekkeek..',
+      '..keekkeek........keekkeek..',
+      '...kk..kk..........kk..kk...'
     ],
     colours: { '8': '#8fd3ff' }
   },
@@ -6987,9 +7019,9 @@ const THINGS = {
       '.kkkkkkkkkkkkkkkkkkkkkkkk.',
       'kBBBBBBBBBBBkBBBBBBBBBBBBk',
       'kRBBBBBBBBBBkBBBBBBBBBBByk',
-      'kBBBBBBBBBBBBBBBBBBBBBBBBk',
-      'kkBkkkkkBBBBBBBBBBBkkkkkkk',
-      '..kkeeekk.........kkeeekk.',
+      'kBBkkkkkBBBBBBBBBBBkkkkkBk',
+      'kBkkeeekkBBBBBBBBBkkeeekkk',
+      '.kkkeeekkkkkkkkkkkkkeeekk.',
       '...kkkkk...........kkkkk..'
     ],
     colours: { '8': '#8fd3ff', B: '#2b2b33' }
@@ -7015,17 +7047,19 @@ const THINGS = {
   football: {
     group: 'Sport and play', says: 'a football',
     rows: [
-      '...kkkkkk...',
-      '..kwwkkwwk..',
-      '.kwwkkkkwwk.',
-      'kwwwwkkwwwwk',
-      'kkwwwwwwwwkk',
-      'kkkwwwwwwkkk',
-      'kkwwwwwwwwkk',
-      'kwwwwkkwwwwk',
-      '.kwwkkkkwwk.',
-      '..kwwkkwwk..',
-      '...kkkkkk...'
+      '....kkkkk....',
+      '..kkwkkkwkk..',
+      '.kwwwwkwwwwk.',
+      '.kwwwwewwwwk.',
+      'kkwwwkkkwwwkk',
+      'kkkekkkkkekkk',
+      'kkwwkkkkkwwkk',
+      'kwwwwkkkwwwwk',
+      'kwwwewwwewwwk',
+      '.kwewwwwwewk.',
+      '.kkkwwwwwkkk.',
+      '..kkwwwwwkk..',
+      '....kkkkk....'
     ]
   },
   'games-controller': {
@@ -7033,9 +7067,9 @@ const THINGS = {
     rows: [
       '..kkkkkkkkkkkkk..',
       '.kBBBBBBBBBBBBBk.',
-      'kBBkBBBBBBBBrBBBk',
+      'kBBkBBBBBBBByBBBk',
       'kBkkkBBBBBBgBbBBk',
-      'kBBkBBBkBkBBBrBBk',
+      'kBBkBBkBkBBBrBBBk',
       'kBBBBBBBBBBBBBBBk',
       'kBBBBkkkkkkkBBBBk',
       '.kBBk.......kBBk.',
@@ -7048,14 +7082,14 @@ const THINGS = {
     rows: [
       'kkkkkkkkkkkkkkkkkkkkkk',
       'kwwwwwwwwwwwwwwwwwwwwk',
-      'kwekekekekekekekekekwk',
-      'kwkekekekekekekekekewk',
-      'kwekekekekekekekekekwk',
-      'kwkekekekekekekekekewk',
-      'kwekekekekekekekekekwk',
-      'kwkekekekekekekekekewk',
-      'kwekekekekekekekekekwk',
-      'kwkekekekekekekekekewk',
+      'kwke...e...e...e...kwk',
+      'kwk.e.e.e.e.e.e.e.ekwk',
+      'kwk..e...e...e...e.kwk',
+      'kwk.e.e.e.e.e.e.e.ekwk',
+      'kwke...e...e...e...kwk',
+      'kwk.e.e.e.e.e.e.e.ekwk',
+      'kwk..e...e...e...e.kwk',
+      'kwk.e.e.e.e.e.e.e.ekwk',
       'kwk................kwk',
       'kkk................kkk'
     ]
@@ -7086,14 +7120,16 @@ const THINGS = {
     rows: [
       '..kk.....kk.....kk..',
       '.kyyk...krrk...kppk.',
-      'kyooyk.krrrrk.kpyypk',
+      'kyooyk.kryyrk.kpyypk',
       '.kyyk...krrk...kppk.',
       '..kk.....kk.....kk..',
-      '..kg.....kg.....kg..',
-      '.kgg....kgg.....kgk.',
-      '..kg..kk.kg.kk..kg..',
-      '..kgkkgk.kgkgk..kg..',
-      '..kggg...kgg....kg..'
+      '..GG.....GG.....GG..',
+      '..GG.....GG.....GG..',
+      'g.GG.g.g.GG.g.g.GG.g',
+      'ggGGgg.ggGGgg.ggGGgg',
+      '.gGGg...gGGg...gGGg.',
+      '..GG.....GG.....GG..',
+      '..GG.....GG.....GG..'
     ]
   },
   'plant-pot': {
@@ -7117,18 +7153,25 @@ const THINGS = {
   umbrella: {
     group: 'Nature and the garden', says: 'an umbrella: rain',
     rows: [
-      '.......kk.......',
-      '....kkkkkkkk....',
-      '..kkrrrrwwwwkk..',
-      '.krrrrrwwwwwrrk.',
-      'krrrrrwwwwwrrrrk',
-      'kkkkkkkkkkkkkkkk',
-      '.......kk.......',
-      '.......kk.......',
-      '.......kk.......',
-      '.......kk.......',
-      '....kk.kk.......',
-      '.....kkk........'
+      '.........kk.........',
+      '......kkkkkkkk......',
+      '....kkrrkwwkrrkk....',
+      '...krrrrkwwkrrrrk...',
+      '..krrrrkwwwwkrrrrk..',
+      '.krrrrrkwwwwkrrrrrk.',
+      '.krrrrkwwwwwwkrrrrk.',
+      'krrrrrkwwwwwwkrrrrrk',
+      'krrkkrkwwkkwwkrkkrrk',
+      'kkk..kkkkkkkkkk..kkk',
+      '.........kk.........',
+      '.........kk.........',
+      '.........kk.........',
+      '.........kk.........',
+      '.........kk.........',
+      '.........kk.........',
+      '.........kk..k......',
+      '.........kk.kk......',
+      '..........kkk.......'
     ]
   },
   backpack: {
@@ -7151,34 +7194,86 @@ const THINGS = {
   books: {
     group: 'School', says: 'a pile of books: reading, learning',
     rows: [
-      '..kkkkkkkkkkkkk.',
-      '..kbbbbbbbbbbbwk',
       '..kkkkkkkkkkkkkk',
-      'kkkkkkkkkkkkkk..',
-      'krrrrrrrrrrrrwk.',
-      'kkkkkkkkkkkkkkk.',
-      '.kkkkkkkkkkkkkkk',
+      '..kbbbbbbbbbbbbk',
+      '..kbbwwwwwwwwwwk',
+      '..kbbbbbbbbbbbbk',
+      'kkkkkkkkkkkkkkkk',
+      'krrrrrrrrrrrrk..',
+      'krrwwwwwwwwwwk..',
+      'krrrrrrrrrrrrk..',
+      'kkkkkkkkkkkkkkkk',
       '.kgggggggggggggk',
-      '.kggggggggggggwk',
+      '.kggwwwwwwwwwwwk',
+      '.kgggggggggggggk',
       '.kkkkkkkkkkkkkkk'
     ]
   },
   balloons: {
     group: 'Celebrations', says: 'balloons: a party',
     rows: [
-      '..kkk.....kkk...kkk.',
-      '.krrrk...kyyyk.kbbbk',
-      'krrwrrk.kyywyk.kbwbk',
-      'krrrrrk.kyyyyk.kbbbk',
-      'krrrrrk.kyyyyk..kbk.',
-      '.krrrk...kyyyk...k..',
-      '..kkk.....kkk....k..',
-      '...k.......k....k...',
-      '....k......k...k....',
-      '.....k.....k..k.....',
-      '......k....k.k......',
-      '.......kk..kk.......',
-      '.........kk.........'
+      '..........kkk..........',
+      '.........kyyyk.........',
+      '..kkk...kywyyyk...kkk..',
+      '.krrrk..kyyyyyk..kbbbk.',
+      'krwrrrk.kyyyyyk.kbwbbbk',
+      'krrrrrk..kyyyk..kbbbbbk',
+      'krrrrrk...kkk...kbbbbbk',
+      '.krrrk.....k.....kbbbk.',
+      '..kkk......k......kkk..',
+      '...k.......k.......k...',
+      '....k......k......k....',
+      '.....k.....k.....k.....',
+      '......k....k....k......',
+      '.......k...k...k.......',
+      '........k..k..k........',
+      '.........k.k.k.........',
+      '..........kkk..........',
+      '...........k...........'
+    ]
+  },
+  // ----- pets: whole, facing right as the player's vehicles do; the icons of the same names are only the face
+  cat: {
+    group: 'Pets', says: 'a cat',
+    colours: { O: '#d9701c', P: '#f29ac0' },
+    rows: [
+      '.........k......k.',
+      '........kok....kok',
+      '........kookkkkook',
+      '........koooOOoook',
+      '.kk.....kokooookok',
+      'koOk....koowPPwook',
+      'kook.....kowwwwok.',
+      'kook...kkooooook..',
+      'kOok..kooooowwok..',
+      '.kookkooOooowwok..',
+      '.kOookoOoooowwok..',
+      '..koooooOooowwok..',
+      '..kkoooooookowok..',
+      '...koooooookowok..',
+      '...koooooookwwkwk.',
+      '...kkkkkkkkkkkkkk.'
+    ]
+  },
+  dog: {
+    group: 'Pets', says: 'a dog',
+    colours: { n: '#a8662f', N: '#7a4a24' },
+    rows: [
+      '..........kkkkkk...',
+      '.........kNNnnnnk..',
+      '.kk.....kNNNnnnnnk.',
+      'knnk....kNNNnnknnk.',
+      '.knk....kNNNnnnnnkk',
+      '.knkkkkkkkNknnnnnnk',
+      '.knnnnnnnnnnnnkkrk.',
+      '.knnnNNNnnnnnnk.k..',
+      '.knnnNNnnnnnnnk....',
+      '.knnnnnnnnnnnnk....',
+      '.knnkNkkkkNknnk....',
+      '.knnkNk..kNknnk....',
+      '.knnkNk..kNknnk....',
+      '.ksssksk.ksksssk...',
+      '.kkkkkkk.kkkkkkk...'
     ]
   }
 };
@@ -7288,7 +7383,8 @@ const brings = (p, body) => [...p.things.map((th) => th.is), ...p.moves.filter((
  * seconds was taken for one that had stuck (10 reels of 12, 23 Dec 2026).
  */
 function openingStage(scenes) {
-  const stage = scenes.map((s) => s.picture).find((p) => p?.type === 'stage' && p.place !== 'plain');
+  const pictures = scenes.map((s) => s.picture), said = pictures[(pictures[0]?.scene ?? 0) - 1];
+  const stage = said?.type === 'stage' ? said : pictures.find((p) => p?.type === 'stage' && p.place !== 'plain');
   if (!stage) return null;
   const later = new Set(stage.moves.filter((m) => BRINGS.has(m.do)).map((m) => m.who));
   const things = stage.things.filter((th) => !th.up && !later.has(th.id)), there = (id) => things.some((th) => th.id === id);
@@ -7306,8 +7402,11 @@ const OVERLAP = 6;
 /** And how far whatever eats may, with what it eats: its nose is in the grass, or on the mouse. */
 const AT_TABLE = 20;
 
-/** How big a thing is drawn: picture pixels to one of its drawing's. One size of pixel throughout, and a big thing a little bigger. */
-const SIZES = { medium: 3, big: 4 };
+/**
+ * How big a thing is drawn: picture pixels to one of its drawing's. One size of pixel throughout, and a big thing a little bigger. What fits
+ * in a hand is small beside a person, where the service brings it on (service/swap.mjs); no writer is told of it (format.js).
+ */
+const SIZES = { small: 2, medium: 3, big: 4 };
 
 /** The cast who come back in every reel: Reelie, the film reel who presents. The people are in the library (woman, man, ...). */
 const CAST = ['reelie'];
@@ -7348,6 +7447,7 @@ const MOVES = {
   eat: { says: '`who` eats `what` in bites, until it is gone: a person eating bread, a cow eating grass (what: a thing on the stage by its id, which goes to its mouth, or any food by name; again: true eats one after another)', needs: ['who', 'what'] },
   pour: { says: 'a thing is tipped up over another and a stream runs from it, filling it up or running down it: tea from a pot into a cup, a watering can over a plant (a tap just runs; a person pours from a jug); with `what` when it is not water, such as milk, tea or sand', needs: ['from', 'to'] },
   orbit: { says: 'a thing goes round and round another until the scene ends, behind it and then in front: the Moon round the Earth, an electron round a nucleus', needs: ['who', 'to'] },
+  push: { says: 'a pipe already full of marbles runs from one thing to another, and pushing one in at this end drops one out at the other at once: a full pipe, a queue, the push in an electric wire. The pipe is there from the start, before the push; again: true pushes one after another, and a push each way, both again: true, rocks them to and fro', needs: ['from', 'to'] },
   put: { says: '`what` is put on another thing and stays there: a cloth on a stain, a plaster on a knee, a lid on a pan, somebody into bed (what: a thing or a person on the stage by its id, or any thing by name)', needs: ['what', 'on'] },
   join: { says: 'a lead, a rope or a pipe runs from one thing to another and stays: a battery wired to a bulb, a boat tied to a post (what: cable, leads, red-lead, black-lead, rope, chain, pipe or hose)', needs: ['from', 'to'] }
 };
@@ -7743,6 +7843,27 @@ function arrivals(pictures, opens) {
   });
 }
 
+/**
+ * A reel's pictures (arrivals), each stage told how far each thing that stands there already `was` stepped back (stepBack) as the
+ * scene before it ended, so that a scene opens as the last one closed: a quiet thing snapping to its full colours at the change is
+ * something to look at for nothing said. `ends` is how long each scene is seen, in seconds.
+ */
+function carriedOn(pictures, ends, drawn = {}) {
+  const told = [];
+  pictures.forEach((p, i) => {
+    const before = told[i - 1];
+    told.push(p);
+    if (!p?.stands?.length || before?.type !== 'stage') return;
+    const left = [...layout(ends[i - 1], before, moveTimes(before.moves), drawn).values()], was = {};
+    for (const id of p.stands) {
+      const { label } = p.things.find((th) => th.id === id), one = left.find((th) => th.id === id) ?? left.find((th) => label !== undefined && th.label === label);
+      if (one?.back) was[id] = one.back / BACK.far;
+    }
+    if (Object.keys(was).length) told[i] = { ...p, was };
+  });
+  return told;
+}
+
 // ---------------------------------------------------------------------------------------
 // The places
 
@@ -8086,8 +8207,9 @@ function whereItIs(th) {
 /** Whether thing `th` is drawn the other way round: turned to its food, or as its stage has it, or its walk. */
 const isFlipped = (th) => th.turned ?? th.flip === true;
 
-/** The player's own things that go somewhere front first: each is drawn facing right. */
-const GOES = new Set(['car', 'van', 'bus', 'taxi', 'ambulance', 'train', 'plane', 'bike']);
+/** The player's own vehicles, and everything of its own that goes somewhere front first, its cat and its dog too: each is drawn facing right. */
+const DRIVEN = ['car', 'van', 'bus', 'taxi', 'ambulance', 'train', 'plane', 'bike'];
+const GOES = new Set([...DRIVEN, 'cat', 'dog']);
 
 /** Whether the reel brings the picture of thing `th` itself, which then faces left, as every animal and vehicle in the bank does. */
 const isBrought = (th, drawn) => th.rows !== undefined || Object.hasOwn(drawn ?? {}, th.is);
@@ -8109,7 +8231,7 @@ function sameBothSides(rows) {
 /** What goes up on its own fire and smoke, by the words of its name; anything else that lifts off has neither (a cat that jumped had a rocket's flames under it, and so did two ducks, 23 Dec 2026). */
 const ON_FIRE = ['rocket', 'rockets', 'missile', 'shuttle', 'spaceship', 'spacecraft', 'starship', 'soyuz', 'capsule', 'lander', 'booster', 'jet', 'firework', 'fireworks'];
 /** And what leaves a little smoke behind it as it goes: whatever has an engine, and no bird. */
-const HAS_ENGINE = [...ON_FIRE, ...GOES, 'aeroplane', 'airplane', 'airliner', 'aircraft', 'biplane', 'seaplane', 'bomber', 'concorde', 'coach', 'lorry', 'truck', 'submarine'];
+const HAS_ENGINE = [...ON_FIRE, ...DRIVEN, 'aeroplane', 'airplane', 'airliner', 'aircraft', 'biplane', 'seaplane', 'bomber', 'concorde', 'coach', 'lorry', 'truck', 'submarine'];
 /**
  * How thing `th` lifts off: a wide one forward and then up, as a plane does; a tall one straight up on
  * its fire, or springing up and away the way it faces. `dir` is that way: 1 right, -1 left, 0 neither.
@@ -8160,7 +8282,7 @@ function landings(p, times) {
 }
 
 /** What goes on and on once it has begun, by itself or `again`, and how long it does so at the least. Not a fire or the rain, which are there until they are put out or stop, nor what two things do to each other. */
-const GOES_ON = new Set(['pulse', 'wave', 'flow', 'glow', 'rise', 'spin', 'beat', 'cheer']), AGAIN = new Set(['send', 'shake', 'burst', 'eat']), SEEN = 1.2;
+const GOES_ON = new Set(['pulse', 'wave', 'flow', 'glow', 'rise', 'spin', 'beat', 'cheer']), AGAIN = new Set(['send', 'shake', 'burst', 'eat', 'push']), SEEN = 1.2;
 /**
  * How many seconds after it began move `i`, one that goes on and on, rests: once something else happens, so what moves is what is
  * being spoken of. It finishes the round it is in, or stands as it is. Never, for the last of them and for any other move.
@@ -8195,19 +8317,24 @@ function stepBack(t, p, times, things) {
   const [before, last] = [turns.at(-2), turns.at(-1)], now = spoken(last), was = spoken(before), k = last ? clamp01((t - last.at) / BACK.takes) : 0;
   const left = (turn, at) => 1 - clamp01((at - turn.ends - BACK.lasts) / BACK.returns);   // of how far that turn put them back
   // how far back a turn has a thing at a time: not at all once the voice has named it, since that turn or a moment before
-  const away = (turn, ids, id, at) => {
-    if (!ids || ids.has(id)) return 0;
-    const said = (p.named ?? []).filter((n) => n.id === id && n.at >= turn.at - BACK.together).map((n) => clamp01((at - n.at) / BACK.takes));
-    return left(turn, at) * (1 - Math.max(0, ...said));
-  };
+  const forward = (id, since, at) => Math.max(0, ...(p.named ?? []).filter((n) => n.id === id && n.at >= since).map((n) => clamp01((at - n.at) / BACK.takes)));
+  const away = (turn, ids, id, at) => (!ids || ids.has(id) ? 0 : left(turn, at) * (1 - forward(id, turn.at - BACK.together, at)));
+  // and before anything happens, as far as the scene before left it, coming forward from the first
+  const opened = (id, at) => (p.was?.[id] ?? 0) * (1 - clamp01(at / BACK.returns)) * (1 - forward(id, -Infinity, at));
   for (const th of things.values()) {
-    const from = away(before, was, th.id, last?.at), to = away(last, now, th.id, t);
+    const from = before ? away(before, was, th.id, last.at) : opened(th.id, last ? last.at : t), to = away(last, now, th.id, t);
     th.back = (Math.round((from + (to - from) * k) * BACK.steps) / BACK.steps) * BACK.far;
   }
 }
 
 /** How far into its round something that repeats `every` so many seconds is, `since` it began. The round it is in as it rests is its last. */
 const inRound = (since, every, rests) => (since < Math.ceil(rests / every) * every ? since % every : Infinity);
+
+/** Where the foot of a thing in the air is, drawn from `rows` at `sc`: AIR, or lower where it is too tall to be seen whole above that, as a flag of the Southern Cross lost its top star. */
+function aloft(rows, sc) {
+  const tall = rows ? (rows.length - Math.max(0, rows.findIndex((row) => /[^.]/.test(row)))) * sc : 0;
+  return tall > AIR ? tall + 2 : AIR;
+}
 
 /**
  * Where every thing is at time t: its middle, its box, whether it is there yet, how far it has faded, and what is happening to it (its pose).
@@ -8218,9 +8345,10 @@ function layout(t, p, times, drawn, still = false) {
   p.things.forEach((th, index) => {
     const sc = SIZES[th.size ?? 'medium'], cast = CAST.includes(th.is), drawing = cast ? null : thingDrawing(th, drawn), rows = drawing?.rows;
     const w = cast ? 14 * sc : Math.max(...rows.map((r) => r.length)) * sc, h = cast ? 15 * sc + 2 : rows.length * sc;
-    things.set(th.id, { ...th, index, drawing, sc, w, h, x: SPOTS[th.spot], feet: th.up ? AIR : GROUND, from: opens ? index * ENTERS : comes[index], breathes: opens && Object.hasOwn(PEOPLE, th.is), gone: Infinity, walking: false, events: [] });
+    things.set(th.id, { ...th, index, drawing, sc, w, h, x: SPOTS[th.spot], feet: th.up ? aloft(rows, sc) : GROUND, from: opens ? index * ENTERS : comes[index], breathes: opens && Object.hasOwn(PEOPLE, th.is), gone: Infinity, walking: false, events: [] });
     if (th.stain && drawing) things.get(th.id).drawing = stained(drawing, STAINS[th.stain], 1, isSomeone(th));
   });
+  stepApart(things, p.moves);
   // a thing put on another by its name alone drops onto it, and is on the stage from then on
   p.moves.forEach((m, i) => {
     const on = m.do === 'put' && !things.has(m.what) ? things.get(m.on) : null, drawing = on && t >= times[i] ? drawingOf(m.what, drawn) : null;
@@ -8450,28 +8578,69 @@ function blow(th, other, since, lasts, things) {
  * Where a thing's mouth is and which side of it its food is held, as { x, y, side, face }: a
  * person's is where their face has one (`face`), a creature that faces us (the same on both
  * sides) has it in the middle, and any other is drawn from the side, as the bank's are, facing left unless it
- * is turned round: its mouth is what is furthest forward of the top of it.
+ * is turned round, or right as the player's own cat is: its mouth is what is furthest forward of the top of it.
  */
 function mouthOf(th) {
-  const flip = isFlipped(th), toMiddle = th.x > 200 ? -1 : 1;
+  const own = GOES.has(th.is) && th.drawing?.rows === THINGS[th.is]?.rows, flip = isFlipped(th), toMiddle = th.x > 200 ? -1 : 1;
   if (!th.drawing) return { x: th.x, y: th.feet - th.w / 2 + 3, side: toMiddle, face: false };
   const { sc } = th, { rows } = th.drawing, cols = Math.max(...rows.map((r) => r.length)), left = th.x - th.w / 2;
   const at = (i, j) => ({ x: left + (flip ? cols - 1 - i + 0.5 : i + 0.5) * sc, y: th.top + (j + 0.5) * sc });
   if (Object.hasOwn(PEOPLE, th.is)) {
     // as far up from the feet as it is on the person under what they wear, which may add rows over the head
-    const own = PEOPLE[th.is].rows, lips = own.findIndex((r) => r.includes('R')), under = own.findIndex((r) => /SH+S/.test(r)), j = Math.max(0, rows.length - own.length + (lips >= 0 ? lips : under >= 0 ? under + 1 : 5)), row = rows[j];   // under a moustache
+    const bare = PEOPLE[th.is].rows, lips = bare.findIndex((r) => r.includes('R')), under = bare.findIndex((r) => /SH+S/.test(r)), j = Math.max(0, rows.length - bare.length + (lips >= 0 ? lips : under >= 0 ? under + 1 : 5)), row = rows[j];   // under a moustache
     const open = row.indexOf('SRS'), skin = [...row].flatMap((ch, i) => (ch === 'S' ? [i] : [])), i = open >= 0 ? open + 1 : skin.length ? (skin[0] + skin.at(-1)) / 2 : (cols - 1) / 2;
     return { ...at(i, j), side: toMiddle, face: open >= 0 || (under >= 0 && row.includes('SSS')) };
   }
   const filled = (i, j) => rows[j]?.[i] !== undefined && rows[j][i] !== '.' && rows[j][i] !== ' ';
   if (sameBothSides(rows)) return { ...at((cols - 1) / 2, Math.round(rows.length * 0.55)), side: toMiddle, face: false };
-  const forward = rows.slice(0, Math.max(1, Math.ceil(rows.length * 0.7))).map((r, j) => [[...r].findIndex((_, i) => filled(i, j)), j]).filter(([i]) => i >= 0);
+  const inward = (i) => (own ? cols - 1 - i : i);   // how far it is from the end the thing faces
+  const forward = rows.slice(0, Math.max(1, Math.ceil(rows.length * 0.7))).map((r, j) => [Array.from({ length: cols }, (_, i) => i).findIndex((i) => filled(inward(i), j)), j]).filter(([i]) => i >= 0);
   const first = Math.min(...forward.map(([i]) => i)), level = forward.filter(([i]) => i <= first + 1).map(([, j]) => j);
-  return { ...at(first, Math.round(level.reduce((a, b) => a + b, 0) / level.length)), side: flip ? 1 : -1, face: false };
+  return { ...at(inward(first), Math.round(level.reduce((a, b) => a + b, 0) / level.length)), side: flip === own ? -1 : 1, face: false };
 }
 
 /** How big a thing that goes round `centre` is drawn, 1 as it is: smaller than what it goes round. */
 const orbitScale = (th, centre) => Math.max(0.45, Math.min(1, (0.62 * Math.max(centre.w, centre.h)) / Math.max(th.w, th.h)));
+
+/** How much room is left between two things side by side that ran into each other, in picture pixels: one of a drawing's own. */
+const APART = 3;
+
+/**
+ * Stands things side by side just clear of each other where they would run into one another (a brain over the end of a bath,
+ * 24 Dec 2026), all scene long: as little as will do, shared between them, in the order they stand and inside the picture. What
+ * eats keeps its nose in its food, what is put on something goes where that is, and a row too wide to have room stays as it was.
+ */
+function stepApart(things, moves) {
+  const goes = new Set(moves.flatMap((m) => (m.do === 'put' ? [m.what] : m.do === 'orbit' ? [m.who] : [])));
+  const meal = (a, b) => moves.some((m) => m.do === 'eat' && [[a, b], [b, a]].some(([one, other]) => m.who === one.id && [other.id, other.is].includes(m.what)));
+  for (const up of [false, true]) {
+    const row = [...things.values()].filter((th) => (th.up === true) === up && !goes.has(th.id)).sort((a, b) => a.x - b.x);
+    // each one's place, less the room everything left of it needs: these may only rise, and where they would fall those share the middle
+    let needs = 0;
+    const groups = [];
+    row.forEach((th, i) => {
+      const before = row[i - 1], room = before ? (before.w + th.w) / 2 + APART : 0;
+      needs += before && meal(before, th) ? Math.min(room, th.x - before.x) : room;
+      groups.push({ sum: th.x - needs, of: [{ th, needs }] });
+      while (groups.length > 1 && groups.at(-2).sum / groups.at(-2).of.length > groups.at(-1).sum / groups.at(-1).of.length) {
+        const last = groups.pop();
+        groups.at(-1).sum += last.sum;
+        groups.at(-1).of.push(...last.of);
+      }
+    });
+    const placed = groups.flatMap((g) => g.of.map(({ th, needs: n }) => ({ th, x: Math.round(g.sum / g.of.length + n) })));
+    if (placed.every(({ th, x }) => x === th.x)) continue;
+    // back in from the picture's edge, whatever is beside it moving on as far as it must
+    const edge = (list, dir) => list.reduce((from, one, i) => {
+      const { th } = one, at = i === 0 ? (dir > 0 ? 2 + th.w / 2 : 318 - th.w / 2) : from + dir * ((list[i - 1].th.w + th.w) / 2 + (meal(list[i - 1].th, th) ? -AT_TABLE : APART));
+      one.x = dir > 0 ? Math.max(one.x, Math.ceil(at)) : Math.min(one.x, Math.floor(at));
+      return one.x;
+    }, 0);
+    edge(placed, 1);
+    edge([...placed].reverse(), -1);
+    if (placed.every(({ th, x }) => x - th.w / 2 >= 1)) for (const { th, x } of placed) th.x = x;
+  }
+}
 
 /** Stands what another thing goes round further in from the picture's edge, all scene long, so there is room to go round it, as far as what stands beside it lets it. */
 function makeRoom(things) {
@@ -9357,6 +9526,49 @@ function drawJoin(t, px, a, b, m, since, behind, flows, drawn) {
   });
 }
 
+/** A pipe of marbles: how thick it is, how much of it each takes, how far short of somebody it stops, and how long a push takes and rests before the next, in seconds. */
+const MARBLES = { thick: 21, each: 16, short: 15, takes: 0.4, rest: 1 };
+
+/**
+ * Draws the pipe that every push between two things goes along, full of marbles from the start of the scene. A push moves them all by
+ * one at the same moment: one goes in at this end and one is out at the other. One is gold, so it is seen how little any one has gone.
+ * Somebody at an end holds the marble that goes in, or has the one that came out; anything else has the pipe run into it.
+ */
+function drawMarbles(t, px, p, times, things, still) {
+  const { thick, each, short, takes, rest } = MARBLES, drawnFor = new Set();
+  for (const m of p.moves.filter((o) => o.do === 'push')) {
+    const same = (o) => o.do === 'push' && [o.from, o.to].includes(m.from) && [o.from, o.to].includes(m.to), key = [m.from, m.to].sort().join(' ');
+    const [a, b] = [things.get(m.from), things.get(m.to)].sort((c, d) => c.x - d.x);
+    if (drawnFor.has(key)) continue;
+    drawnFor.add(key);
+    const x0 = Math.round(a.x + a.w / 2 + (isSomeone(a) ? short : -4)), x1 = Math.round(b.x - b.w / 2 - (isSomeone(b) ? short : -4)), y = GROUND - 34, mid = y + (thick - 1) / 2;
+    const pushes = p.moves.map((o, j) => ({ ...o, at: times[j], way: things.get(o.from) === a ? 1 : -1, rests: restsAt(p, times, j) })).filter(same), begun = pushes.filter((o) => t >= o.at);
+    const one = (x, level, colour, lit) => { px.circle(INK, x, level, 7); px.circle(lit && colour !== GOLD ? '#b8f2e4' : colour, x, level, 6); px.rect(LIGHT, Math.round(x) - 3, Math.round(level) - 3, 2, 2); };
+    // how many marbles along every push so far has moved them; one each way, again and again, rocks them to and fro
+    const rocking = [1, -1].every((way) => begun.some((o) => o.again && o.way === way)), last = begun.at(-1), every = takes + rest;
+    let along = 0, moving = 0;
+    if (rocking) along = 0.3 * (still ? 1 : Math.sin(Math.min(t - last.at, Math.ceil(last.rests / Math.PI * 8) * Math.PI / 8) * 8));
+    else for (const o of begun) {
+      const since = still ? takes : t - o.at, round = o.again ? Math.min(Math.floor(since / every), Math.ceil(o.rests / every) - 1) : 0, k = clamp01((since - round * every) / takes);
+      along += o.way * (round + easeOut(k));
+      if (k < 1) moving = o.way;
+    }
+    const shift = along * each, n = Math.floor((x1 - x0) / each), slack = (x1 - x0 - n * each) / 2, gold = Math.floor(n / 2);
+    px.rect(INK, x0 - 1, y - 1, x1 - x0 + 2, thick + 2); px.rect('#1d2c47', x0, y, x1 - x0, thick);
+    const part = ((shift % each) + each) % each, gone = Math.round((shift - part) / each);
+    for (let k = -1; k <= n; k++) {
+      const x = x0 + slack + each * (k + 0.5) + part;
+      if (x >= x0 + 5 && x <= x1 - 5) one(x, mid, k - gone === gold ? GOLD : TEAL, moving);
+    }
+    px.rect('#b9d6f2', x0, y + 1, x1 - x0, 1);
+    if (rocking) continue;
+    // in the hand of whoever pushes, until it goes in; and of whoever is at the other end, once one has come out
+    const first = pushes[0], [from, to] = first.way === 1 ? [a, b] : [b, a], [near, far] = first.way === 1 ? [x0, x1] : [x1, x0];
+    if (isSomeone(from) && !(last && !moving && !last.again)) one(near - first.way * (moving ? 3 : 9), mid, TEAL, false);
+    if (isSomeone(to) && begun.length) { const k = clamp01((still ? 1 : t - first.at) / takes); if (k > 0.4) one(far + first.way * Math.round(9 * k), mid + Math.round(3 * k), TEAL, k < 1); }
+  }
+}
+
 /** The things in the order they are drawn, each over the one before: as they are listed, but one going round another just behind it or just in front, two that fight over what stands between them, and one tipped over another last. */
 function inDepth(things) {
   const others = things.filter((th) => !th.orbits?.path && !th.pours?.pose), order = [...others.filter((th) => !th.pose.goes), ...others.filter((th) => th.pose.goes)];
@@ -9497,6 +9709,40 @@ function flying(t, px, m, a, b, at, rests, wall, drawn) {
   px.sprite(drawing.rows, Math.round(x - w / 2), Math.round(y - h / 2), 2, false, drawing.colours ?? null);
 }
 
+/** How far over a thing the middle of a wave passes, in picture pixels, so that its tallest bar is clear of it. */
+const WAVE_OVER = 9;
+/** How close two things may stand, in picture pixels, before what goes from the one to the other has no room to be seen between them. */
+const TOO_CLOSE = 8;
+
+/**
+ * The way over what stands between things `a` and `b`, as points a few pixels apart along it, for a wave or a stream between them,
+ * which is drawn behind the things and was hidden by it (a wave from somebody to a brain, behind the bath, 24 Dec 2026). It
+ * goes from `p0` to `p1`, over the top of each by `clear` pixels, and is null where half of the straight way or more can be
+ * seen (past a thin microphone), and between the ground and the sky.
+ */
+function wayOver(a, b, p0, p1, things, t, clear) {
+  if (a.up !== b.up) return null;
+  const [left, right] = a.x < b.x ? [a, b] : [b, a], from = left.x + left.w / 2, to = right.x - right.w / 2;
+  const between = [...things.values()].filter((th) => {
+    if (th === a || th === b || t < th.from || t >= th.gone || !th.pose.shown || th.x <= left.x || th.x >= right.x) return false;
+    const y = a.cy + (b.cy - a.cy) * ((th.x - a.x) / (b.x - a.x));
+    return y > th.top - clear && y < th.feet + clear;
+  });
+  const hidden = between.reduce((sum, th) => sum + Math.max(0, Math.min(to, th.x + th.w / 2) - Math.max(from, th.x - th.w / 2)), 0);
+  if (to - from >= TOO_CLOSE && hidden <= (to - from) / 2) return null;
+  const at = (k, lift) => [p0[0] + (p1[0] - p0[0]) * k, p0[1] + (p1[1] - p0[1]) * k - lift * Math.sqrt(Math.sin(Math.PI * k))];
+  let lift = 10;
+  for (let n = 1; n < 40; n++) {
+    const k = n / 40, [x, y] = at(k, 0);
+    for (const th of between) if (Math.abs(x - th.x) <= th.w / 2 + 3) lift = Math.max(lift, (y - th.top + clear) / Math.sqrt(Math.sin(Math.PI * k)));
+  }
+  lift = Math.min(lift, Math.max(0, (p0[1] + p1[1]) / 2 - clear));   // and never out of the top of the picture
+  const points = [at(0, lift)];
+  // four pixels apart across, or twice that where it climbs, so that nothing on it bunches up
+  for (let n = 1; n <= 400; n++) { const next = at(n / 400, lift), last = points.at(-1); if (Math.abs(next[0] - last[0]) >= 4 || Math.abs(next[1] - last[1]) >= 8) points.push(next); }
+  return points;
+}
+
 /**
  * Draws stage `p` at time t, with `look(thing, i)` giving a person's colours (personLook in
  * pictures.js) and `drawn` the reel's own drawings by name.
@@ -9520,17 +9766,19 @@ function drawStage(t, px, stage, look = () => null, drawn = {}) {
     if (!live(i)) return;
     const a = things.get(m.from), b = things.get(m.to), on = whereItIs(things.get(m.on));
     if (m.do === 'pulse' && on && t >= on.from) {
-      // rings that spread and fade, kept inside the picture
+      // rings that spread and fade, from just outside it, down as far as the ground it stands on: one no bigger than
+      // the thing was hidden behind it, but for a bit under a brain (24 Dec 2026)
       for (const lag of [0, 0.5]) {
-        const gone = (t - times[i]) * 0.8 + lag, k = gone % 1, r = Math.round(Math.min(on.w / 2 + 3 + k * 14, on.x - 2, px.W - on.x - 2, GROUND - on.cy - 2));
-        if (k < 0.85 && (gone - k - lag) / 0.8 <= rests[i]) px.ring(GOLD, Math.round(on.x), Math.round(on.cy), r, 2);
+        const gone = (t - times[i]) * 0.8 + lag, k = gone % 1, r = Math.round(Math.max(on.w, on.h) / 2 + 3 + k * 14);
+        if (k < 0.85 && (gone - k - lag) / 0.8 <= rests[i]) px.ring(GOLD, Math.round(on.x), Math.round(on.cy), r, 2, GROUND);
       }
     }
     if (!a || !b) return;
     const since = Math.min(t - times[i], rests[i]);   // at rest, it stands as it is
     if (m.do === 'flow' && !joinOf(p.moves, m, live)) {
+      const over = wayOver(a, b, [a.x, a.top + 4], [b.x, b.top + 4], things, t, 6);
       for (let n = 0; n < 6; n++) {
-        const k = (since * 0.45 + n / 6) % 1, x = px.lerp(a.x, b.x, k), y = px.lerp(a.cy, b.cy, k);
+        const k = (since * 0.45 + n / 6) % 1, [x, y] = over ? over[Math.round(k * (over.length - 1))] : [px.lerp(a.x, b.x, k), px.lerp(a.cy, b.cy, k)];
         px.rect(INK, x - 3, y - 3, 6, 6); px.rect(TEAL, x - 2, y - 2, 4, 4);
       }
     } else if (m.do === 'wave') {
@@ -9538,13 +9786,15 @@ function drawStage(t, px, stage, look = () => null, drawn = {}) {
       const back = p.moves.some((o, j) => j < i && o.do === 'wave' && o.from === m.to && o.to === m.from) ? 10 : 0;
       const dir = Math.sign(b.x - a.x) || 1, x0 = a.x + dir * (a.w / 2 + 4), x1 = b.x - dir * (b.w / 2 + 4);
       const reach = px.clamp((t - times[i]) / 1.0, 0, 1), span = (x1 - x0) * reach;
-      for (let d = 0; Math.abs(d) < Math.abs(span); d += dir * 4) {
-        const k = d / (x1 - x0 || 1), y = px.lerp(a.cy, b.cy, k) + back, h = 3 + Math.round(Math.abs(Math.sin((times[i] + since) * 7 + d * 0.3)) * 10);
-        px.rect(back ? TEAL : GOLD, x0 + d, Math.round(y - h / 2), 2, h);
-      }
+      const bar = (d, x, y) => { const h = 3 + Math.round(Math.abs(Math.sin((times[i] + since) * 7 + d * 0.3)) * 10); px.rect(back ? TEAL : GOLD, x, Math.round(y - h / 2), 2, h); };
+      // over what is in its way, from the top of the one to the top of the other
+      const over = wayOver(a, b, [a.x + (dir * a.w) / 4, a.top - WAVE_OVER], [b.x - (dir * b.w) / 4, b.top - WAVE_OVER], things, t, WAVE_OVER);
+      if (over) over.slice(0, Math.ceil(over.length * reach)).forEach(([x, y], n) => bar(dir * n * 4, Math.round(x), y - back));
+      else for (let d = 0; Math.abs(d) < Math.abs(span); d += dir * 4) bar(d, x0 + d, px.lerp(a.cy, b.cy, d / (x1 - x0 || 1)) + back);
     }
   });
 
+  drawMarbles(t, px, p, times, things, still);
   // behind the things: a glow, puffs rising, a launch's smoke
   drawEvents(t, px, p, times, things, true, drawn, still);
   drawDeeds(t, px, p, times, things, true, { look, drawn, still });
@@ -9621,7 +9871,346 @@ function drawStage(t, px, stage, look = () => null, drawn = {}) {
   });
 }
 
-return { GROUND, AIR, PLACES, PLACE_SIZE, isPlaceDrawing, isPlaceName, SKY, openingStage, SPOTS, SIZES, CAST, MOVES, BRINGS, TAKES, takenBy, leftBy, WEATHER, weatherOf, LIQUIDS, liquidOf, STAINS, stainOf, LINES, lineOf, MARKS, STAGE_MAX, isThingName, nearestThing, drawingOf, thingWidth, crowded, OWN_MAX, DRAWN_MAX, stageProblems, drawingsProblems, moveTimes, stillSo, arrivals, isSomeone, stainLost, stainOn, countSays, drawStage };
+return { GROUND, AIR, PLACES, PLACE_SIZE, isPlaceDrawing, isPlaceName, SKY, openingStage, SPOTS, SIZES, CAST, MOVES, BRINGS, TAKES, takenBy, leftBy, WEATHER, weatherOf, LIQUIDS, liquidOf, STAINS, stainOf, LINES, lineOf, MARKS, STAGE_MAX, isThingName, nearestThing, drawingOf, thingWidth, crowded, OWN_MAX, DRAWN_MAX, stageProblems, drawingsProblems, moveTimes, stillSo, arrivals, carriedOn, GOES, isSomeone, stainLost, stainOn, countSays, drawStage };
+})();
+
+__m['demos.js'] = (() => {
+// Ready-made pictures for what words alone lose people at, each of them the thing itself and not a
+// sign for it: a short way beside a long one, gone at the same speed (`ways`); waves added to one
+// another until a pattern stands up out of them (`waves`); a crowd pushed through a tight place
+// (`squeeze`); and one thing or the other, tossed over and over (`tosses`). All are worked out from t alone, so they pause, and stand finished when held still (px.still).
+
+const INK = '#1a1a1a', NIGHT = '#0b1220', LIGHT = '#fdf6e3', GOLD = '#ffcc4d', TEAL = '#55d6be', RED = '#d63a3a';
+const BLUE = '#5aa9e6', DARK = '#1b2740', BAND = '#13203a', ROOM = '#29456b', EDGE = '#2a3d5e', STREAK = '#2f4468', HOT = ['#8a98a8', '#b0483a', '#e8642c', '#ffb03a', '#ffe9a0'], PLATE = '#9fb3c8', MUTED = '#5b6d8f';
+
+const clamp01 = (k) => Math.max(0, Math.min(1, k));
+
+/** Shrinks `size` (in steps of 2) until `str` fits in `maxW`. */
+function fit(px, str, size, maxW, min = 10) {
+  while (size > min && px.textW(str, size) > maxW) size -= 2;
+  return size;
+}
+
+/** How many times `every` one of these pictures goes on for, so that whoever times it to a voice (service/pacing.mjs) can have it done as the line is. */
+const stepsOf = (p) => (p.type === 'tosses' ? 3 : p.type === 'ways' ? (leaves(p.ways[0].go) ? 3 : turnsOf(p)) : p.type === 'waves' ? (p.bars || p.taps ? 3 : p.level ? Math.min(LEVEL_MAX, p.waves.length) * 0.7 + 1 : p.loud ? 4 : addedAt(p.waves.length - 1, p.waves.length) + 1) : 3);
+
+/** How many straight trips up and down a picture of ways has time for: a zigzag's trip is as long as two of them. */
+const turnsOf = ({ ways }) => (ways.length === 2 ? 4 : ways[0].go === 'zigzag' ? 2 : 1);
+
+/** How each way goes, for the checks and for whoever writes one. */
+const GOES = {
+  bounce: 'up and down on the spot',
+  zigzag: 'up and down while going along, so each trip is twice as far',
+  away: 'off and away from what is standing still (on)',
+  chase: 'off and away from what is going after it (on), just as fast'
+};
+/** Whether something goes off and away from what it is on, and not up and down. */
+const leaves = (go) => go === 'away' || go === 'chase';
+/** How much further along than up a zigzag goes: enough that its track is twice as long as straight up and down (the square root of 3, by Pythagoras). */
+const STEEP = Math.sqrt(3);
+
+/** Where what goes `go` is once it has gone `far` along its track, from where it began, and how many times it has been up and down: `gap` is how high it goes. */
+function alongWay(go, far, gap) {
+  const zigzag = go === 'zigzag', rise = zigzag ? far / 2 : far, k = (rise / gap) % 2;
+  return { x: zigzag ? rise * STEEP : 0, y: (k < 1 ? k : 2 - k) * gap, trips: Math.floor(rise / gap / 2 + 1e-6) };
+}
+
+/**
+ * One or two ways that something goes at the same speed, each leaving its track behind it, so that a longer way is seen to take
+ * longer: up and down on the spot (`bounce`), or while going along too (`zigzag`), carried by whatever it is `on`. With `count`,
+ * how many times each has been up and down; with `between`, a thing such as an atom in place of the mirrors it goes up and down between; with `beat`, a thing such as a heart that beats each time (`beats` times, if not once).
+ * Or off and away from something (`away`), and from something that is going after it too (`chase`): both leave at the one speed. `every` is how many seconds one trip straight up and down takes.
+ */
+function ways(t, px, p, drawn, drawingOf) {
+  const { W, H } = px, top = p.heading ? 28 : 0, high = Math.floor((H - top) / p.ways.length), two = p.ways.length === 2;
+  const start = p.start ?? 0.8, every = p.every ?? 1.7, turns = turnsOf(p);
+  // nothing that goes along goes off the picture, so all of them stop there; one up and down on the spot, by itself, never stops
+  const now = px.still ? turns : px.clamp((t - start) / every, 0, two || p.ways[0].go === 'zigzag' ? turns : Infinity), off = leaves(p.ways[0].go);
+  const side = two || p.count || p.beat ? 92 : 0, beats = p.beats ?? 1, away = px.still ? 0.6 : Math.max(0, (t - start) / every) * 0.7, gap = two ? 23 : p.ways[0].go === 'zigzag' ? 52 : 60, sc = two ? 2 : 4, plate = two ? 22 : 44;
+  px.rect(NIGHT, 0, 0, W, H);
+  p.ways.forEach((way, n) => {
+    const y0 = top + n * high, zigzag = way.go === 'zigzag', far = now * 2 * gap, along = zigzag ? turns * gap * STEEP : 0;
+    const x0 = Math.round(side + (W - side - along) / 2), foot = Math.round(y0 + high / 2 + gap / 2 + (two ? 6 : 8));
+    px.rect(n % 2 ? NIGHT : BAND, 0, y0, W, high);
+    if (n) px.rect(EDGE, 0, y0, W, 1);
+    // what is going along has the sky go by behind it
+    if (zigzag || way.go === 'chase') for (let i = 0; i < 12; i++) { const span = W - side + 10, x = (((i * 83 - (off ? away * 220 : now * 78)) % span) + span) % span; px.rect(STREAK, side + x - 8, y0 + 6 + ((i * 29) % (high - 12)), 8, 1); }
+    const here = alongWay(way.go, far, gap), bx = Math.round(x0 + here.x), by = Math.round(foot - 7 - here.y), carrier = way.on ? drawingOf(way.on, drawn) : null;
+    if (off) {
+      // a flash leaves it, and another once that has gone: how far off it is only depends on the clock, whoever it leaves
+      const from = side + 68, cy = Math.round(y0 + high / 2), k = away % 1, to = Math.round(from + k * (W - from - 8)), of = carrier ? Math.max(carrier.rows.length, ...carrier.rows.map((row) => row.length)) : 0, s = Math.max(1, Math.floor(62 / of));
+      if (carrier) px.sprite(carrier.rows, Math.round(side + 34 - (Math.max(...carrier.rows.map((row) => row.length)) * s) / 2), Math.round(cy - (carrier.rows.length * s) / 2) + (way.go === 'chase' && !px.still ? Math.floor(t * 12) % 2 : 0), s, false, carrier.colours ?? null);
+      if (away) { for (let x = from; x < to; x += 5) px.rect(GOLD, x, cy - 1, 2, 2); px.circle(GOLD, to, cy, 5); px.circle(LIGHT, to, cy, 3); }
+    } else {
+      if (carrier) px.sprite(carrier.rows, Math.round(bx - (Math.max(...carrier.rows.map((r) => r.length)) * sc) / 2), Math.round(foot - 7 - gap / 2 - (carrier.rows.length * sc) / 2), sc, false, carrier.colours ?? null);
+      // its track, a dot every few pixels: all of a long way, and of up and down on the spot the trip it is on
+      for (let d = zigzag ? 0 : far - (far % (2 * gap)); d < far; d += 5) { const was = alongWay(way.go, d, gap); px.rect(GOLD, Math.round(x0 + was.x) - 1, Math.round(foot - 7 - was.y) - 1, 2, 2); }
+      const end = p.between ? drawingOf(p.between, drawn) : null;
+      if (end) { const of = Math.max(end.rows.length, ...end.rows.map((row) => row.length)), s = Math.max(1, Math.floor((two ? 16 : 30) / of)); for (const y of [foot + 2, foot - gap - 16]) px.sprite(end.rows, Math.round(bx - (Math.max(...end.rows.map((row) => row.length)) * s) / 2), Math.round(y - (end.rows.length * s) / 2), s, false, end.colours ?? null); } else for (const y of [foot, foot - gap - 18]) { px.rect(INK, bx - plate / 2 - 1, y - 1, plate + 2, 6); px.rect(PLATE, bx - plate / 2, y, plate, 4); px.rect(LIGHT, bx - plate / 2, y, plate, 1); }
+      px.circle(GOLD, bx, by, 5); px.circle(LIGHT, bx, by, 3);
+    }
+    if (side) {
+      px.rect(n % 2 ? NIGHT : BAND, 0, y0 + 1, side - 1, high - 1); px.rect(EDGE, side - 1, y0, 1, high);
+      const lines = way.label ? px.wrap(way.label, side - 12, 14) : [], tall = lines.length * 15 + (p.beat && p.count && beats > 1 && !two ? 74 : p.count || p.beat ? 38 : 0), y = Math.round(y0 + (high - tall) / 2);
+      lines.forEach((line, i) => px.text(line, side / 2, y + i * 15, 14, LIGHT, 'center', INK));
+      // a heart by itself, or beside the count; or, where it beats more than once a trip, over it, with a count of its own
+      const at = y + lines.length * 15 + 5, trip = 2 * gap * (zigzag ? 2 : 1), tell = (n, x, top) => { px.window(x - 17, top, 34, 28, GOLD); px.text(String(n), x, top + 2, 24, INK, 'center'); };
+      const beater = p.beat ? drawingOf(p.beat, drawn) : null, apart = beater && p.count && beats > 1 && !two, [bx0, cx] = beater && p.count ? [side / 2 - 22, side / 2 + 21] : [side / 2, side / 2];
+      if (beater) {
+        const of = Math.max(beater.rows.length, ...beater.rows.map((row) => row.length)), s = Math.max(1, Math.floor(32 / of)), y1 = at + 14, beaten = Math.floor((far / trip) * beats + 1e-6);
+        px.sprite(beater.rows, Math.round(bx0 - (of * s) / 2), Math.round(y1 - (beater.rows.length * s) / 2), s, false, beater.colours ?? null);
+        const since = ((far - (beaten * trip) / beats) / (2 * gap)) * every;
+        if (beaten && since < 0.35 && !px.still) for (const [dx, dy] of [[-20, -11], [16, -11], [-22, 6], [18, 6]]) px.rect(LIGHT, bx0 + dx, y1 + dy, 4, 2);
+        if (apart) { tell(beaten, cx, at); px.circle(GOLD, bx0, y1 + 36, 6); px.circle(LIGHT, bx0, y1 + 36, 4); }
+      }
+      if (p.count) tell(here.trips, cx, apart ? at + 36 : at);
+    } else if (way.label) px.sign(way.label, W / 2, y0 + 8, fit(px, way.label, 14, W - 30));
+  });
+  if (p.heading) px.sign(p.heading, W / 2, 6, fit(px, p.heading, 16, W - 30), GOLD);
+}
+
+/** The most waves a picture of them has, how many come one at a time before the rest pour in, and how long the rest take between them, in steps. */
+const WAVES_MAX = 40;
+const LEVEL_MAX = 5;
+const ONE_BY_ONE = 3, REST_TAKE = 3.5;
+/** When wave `i` of `n` is added, in steps from the first. */
+const addedAt = (i, n) => (i < ONE_BY_ONE ? i : ONE_BY_ONE - 1 + ((i - ONE_BY_ONE + 1) * REST_TAKE) / Math.max(1, n - ONE_BY_ONE));
+
+/** How high one wave is at `x`, a number along the bottom: `wave` times up and down across the whole of it, or where it is said to `stretch`, longer and longer as the numbers grow. Below nought it is upside down. */
+const heightAt = (wave, x, { stretch = false, from = 0, to = 1 }) => (stretch ? -Math.cos(wave * Math.log(x)) : Math.sign(wave) * Math.sin((2 * Math.PI * Math.abs(wave) * (x - from)) / (to - from)));
+
+/** The first waves of a picture added together at `x`, each counting as much as `share` says (one still coming in counts for less). */
+const addedUp = (p, x, share = () => 1) => p.waves.reduce((sum, wave, i) => { const k = share(i); return k ? sum + k * heightAt(wave, x, p) : sum; }, 0);
+
+/** The numbers whose windows are lit: those where the waves, added together, stand at least half as high as they do anywhere. */
+function litBy(p, share) {
+  const { from, to } = p, near = (n) => Math.max(...[-0.2, -0.1, 0, 0.1, 0.2].map((d) => addedUp(p, n + d, share))), numbers = Array.from({ length: to - from + 1 }, (_, i) => from + i);
+  const high = numbers.map(near), most = Math.max(...high);
+  return numbers.filter((_, i) => most > 0.01 && high[i] >= most / 2);
+}
+
+/** The first waves of a picture side by side, each as many times up and down as it is quicker than the first, and a dot that lands on the top of each: all on one line, drawn once a few have landed. */
+function tops(t, px, p, start, every) {
+  const { W, H } = px, n = Math.min(LEVEL_MAX, p.waves.length), top = p.heading ? 34 : 14, level = top + 34, foot = H - 14, tall = (foot - level) / 2, mid = level + tall, each = Math.floor((W - 16) / n), x0 = Math.round((W - each * n) / 2);
+  const landed = (i) => (px.still ? 9 : t - start - i * every * 0.7), known = px.still ? 1 : clamp01((landed(Math.min(3, n - 1)) - 0.4) / 0.8);
+  p.waves.slice(0, n).forEach((wave, i) => {
+    const k = px.still ? 1 : clamp01((landed(i) + 0.45) / 0.35), turns = Math.abs(wave / p.waves[0]), inner = each - 10;
+    px.rect(BAND, x0 + i * each + 2, level - 14, each - 4, foot - level + 24); px.rect(EDGE, x0 + i * each + 2, mid, each - 4, 1);
+    if (k) for (let x = 0; x < inner; x++) {
+      const h = Math.round(Math.sin((x / inner) * turns * 2 * Math.PI) * tall * k);
+      px.rect(h > 0 ? '#2f7f78' : STREAK, x0 + i * each + 5 + x, h > 0 ? mid - h : mid + 1, 1, Math.abs(h)); px.rect(TEAL, x0 + i * each + 5 + x, mid - h, 1, 2);
+    }
+  });
+  if (known) { px.rect('#3b3420', W / 2 - (W / 2) * known, level - 4, W * known, 8); for (let x = 0; x < W; x += 6) if (Math.abs(x - W / 2) < (W / 2) * known) px.rect(GOLD, x, level - 1, 3, 2); }
+  for (let i = 0; i < n; i++) {
+    const since = landed(i); if (since < 0) continue;
+    const k = Math.min(1, since / 0.35), x = Math.round(x0 + i * each + 5 + (each - 10) / Math.abs(p.waves[i] / p.waves[0]) / 4), y = Math.round(level - (1 - k * k) * (level + 8));
+    px.circle(INK, x, y, 6); px.circle(GOLD, x, y, 5); px.rect(LIGHT, x - 3, y - 3, 2, 2);
+  }
+  if (p.heading) px.sign(p.heading, W / 2, 6, fit(px, p.heading, 16, W - 30), GOLD);
+}
+
+/** A tap at each number of a row that is `lit`, heard one after the next along it: a mark goes along the row, and each tap it comes to rings out and leaves its shape behind, as a sound is drawn. */
+function taps(t, px, p, start, every) {
+  const { W, H } = px, foot = H - 34, wide = W - 20, each = wide / (p.to - p.from + 1), mid = Math.round((foot + (p.heading ? 30 : 6)) / 2), tall = foot - mid - 8, at = px.still ? wide : clamp01((t - start) / (every * 3)) * wide;
+  const middle = (k) => 10 + (k - p.from + 0.5) * each;
+  px.rect(BAND, 0, mid - tall - 4, W, tall * 2 + 8);
+  for (let i = 0; i < wide; i++) {
+    // each tap is loud at once and dies away, up and down as it goes
+    const x = 10 + i, since = Math.min(...p.lit.map(middle).filter((m) => m <= x).map((m) => x - m), 99), h = i > at ? 0 : Math.round(tall * Math.exp(-since / 5));
+    px.rect(h > 1 ? GOLD : EDGE, x, mid - h, 1, Math.max(1, h * 2));
+  }
+  for (let k = p.from; k <= p.to; k++) {
+    const x = Math.round(10 + (k - p.from) * each) + 1, w = Math.floor(each) - 2, on = p.lit.includes(k) && middle(k) - 10 <= at, just = on && !px.still && at < wide && at - (middle(k) - 10) < 9;
+    px.rect(INK, x, foot + 3 - (just ? 2 : 0), w, 27); px.rect(on ? GOLD : DARK, x + 1, foot + 4 - (just ? 2 : 0), w - 2, 25);
+    px.text(String(k), x + w / 2, foot + 8 - (just ? 2 : 0), fit(px, String(k), 16, w - 2, 8), on ? INK : MUTED, 'center');
+  }
+  if (at < wide && at > 0) px.rect(LIGHT, Math.round(10 + at), mid - tall - 4, 2, tall * 2 + 8);
+  if (p.heading) px.sign(p.heading, W / 2, 6, fit(px, p.heading, 16, W - 30), GOLD);
+}
+
+/** The bars of a stereo: one for each of the first few waves, the wave itself under it, jumping about as they do to music; or with `level` they settle, all at one height, and with `loud` one of those grows until it is over all the rest. */
+const BARS_MAX = 8, SEGMENTS = 12;
+function bars(t, px, p, start, every) {
+  const { W, H } = px, n = Math.min(BARS_MAX, p.waves.length), top = p.heading ? 34 : 12, foot = H - 40, each = Math.floor((W - 16) / n), x0 = Math.round((W - each * n) / 2), step = Math.floor((foot - top) / SEGMENTS), even = 7;
+  const ease = (from, take) => (px.still ? 1 : clamp01((t - start - from * every) / (take * every))), flat = p.loud ? 1 : p.level ? ease(1, 0.5) : 0, up = p.loud ? ease(1, 1.5) : 0, which = Math.round((n - 1) / 3), now = px.still ? 2.3 : t;
+  for (let i = 0; i < n; i++) {
+    const jump = 2 + 9 * Math.abs(Math.sin(now * (1.7 + i * 0.31) + i * 1.9) * Math.cos(now * 0.9 + i * 2.3)), settled = p.loud && i === which ? even + (SEGMENTS - even) * up : p.loud ? even - 3 * up : even;
+    const high = Math.round(jump * (1 - flat) + settled * flat), x = x0 + i * each + 4, w = each - 8, over = p.loud && i === which && up > 0.1;
+    px.rect(BAND, x - 1, top, w + 2, foot - top);
+    for (let k = 0; k < SEGMENTS; k++) px.rect(k >= high ? DARK : over ? RED : flat === 1 ? GOLD : k > 8 ? RED : k > 5 ? GOLD : TEAL, x, foot - (k + 1) * step + 2, w, step - 2);
+    // the wave the bar is for, each quicker than the last, joined up where it is steep
+    for (let j = 0, was = null; j < w; j++) { const y = Math.round(foot + 19 - Math.sin((j / w) * (1 + i * 0.6) * 2 * Math.PI) * 8), from = was === null ? y : Math.min(was, y); px.rect(LIGHT, x + j, from, 1, Math.max(2, Math.abs(y - (was ?? y)))); was = y; }
+  }
+  if (flat === 1 && !p.loud) for (let x = 0; x < W; x += 6) px.rect(LIGHT, x, foot - even * step - 1, 3, 2);
+  if (p.heading) px.sign(p.heading, W / 2, 6, fit(px, p.heading, 16, W - 30), GOLD);
+}
+
+/**
+ * Waves added to one another, one on top of the last: the newest by itself above, and under it all of them together, in which a
+ * pattern stands up that is in none of them alone (or, where one is another upside down, nothing is left). With `from` and `to`,
+ * a row of numbered windows under them, each lit while the waves together stand high over it (or the ones named in `lit`, all along: what the waves are set against, and one wave by itself is then drawn over them from left to right). With `loud`, all of them are there
+ * already, a dot on the top of each in a row above, and one grows taller than the row until it drowns out the rest. `level` is only
+ * their tops: the first few side by side, and a dot landing on each, all of them on one straight line. `bars` shows how tall each is as a stereo does. `taps`, with no waves at all, is a tap at each number that is `lit`.
+ */
+function waves(t, px, p) {
+  if (p.taps) { px.rect(NIGHT, 0, 0, px.W, px.H); taps(t, px, p, p.start ?? 0.6, p.every ?? 1.4); return; }
+  const { W, H } = px, { every = 0.8, start = 0.6 } = p, n = p.waves.length, alone = n === 1, numbered = p.from !== undefined;
+  // the first is there from the start, unless it is the only one
+  const louder = p.loud ? 1 + (2 * n - 1) * (px.still ? 1 : clamp01((t - start - every) / (every * 2)) ** 2) : 1;
+  // one wave set against numbers is drawn along them, not grown up out of the floor
+  const along = alone && p.lit && !px.still ? clamp01((t - start) / every) : 1;
+  const share = (i) => (alone && p.lit ? 1 : p.loud ? (i === 0 ? louder : 1) : px.still || (i === 0 && !alone) ? 1 : clamp01((t - start - addedAt(i, n) * every) / Math.min(0.5, every * 0.8)));
+  const here = p.waves.filter((_, i) => share(i) > 0).length, top = p.heading ? 30 : 6, foot = numbered ? H - 34 : H - 8;
+  const span = numbered ? p : { ...p, from: 0, to: 1 }, edge = numbered ? 0.5 : 0, left = 10, wide = W - 20;
+  const xAt = (i) => span.from - edge + (i / wide) * (span.to - span.from + 2 * edge), all = { ...p, from: span.from, to: span.to };
+  px.rect(NIGHT, 0, 0, W, H);
+  if (p.bars) { bars(t, px, p, start, every); return; }
+  if (p.level) { tops(t, px, p, start, every); return; }
+  // one wave as a line two dots thick, joined up where it is steep
+  const line = (f, y0, high, colour, until = wide) => { let was = null; for (let i = 0; i < until; i++) { const y = Math.round(y0 - f(xAt(i)) * high), d = was === null ? 0 : y - was; px.rect(colour, left + i, d > 0 ? was + 1 : y, 1, Math.max(2, Math.abs(d) + 1)); was = y; } };
+  const split = alone ? top : top + Math.round((foot - top) * 0.34);
+  const said = `${here} wave${here === 1 ? '' : 's'}`, w = px.textW(`${n} waves`, 16) + 12;
+  if (!alone) {
+    px.rect(BAND, 0, top, W, split - top - 4);
+    if (p.loud) {
+      // each is as high as it is loud: all of them level, but for one, a third of the way along
+      const level = split - 20, risen = Math.round(((louder - 1) / (2 * n - 1)) ** 0.5 * (level - top - 7)), apart = (W - 30) / Math.max(1, n - 1), which = Math.round((n - 1) / 3), dot = (x, y, c) => { px.circle(INK, x, y, 5); px.circle(c, x, y, 4); px.rect(LIGHT, x - 2, y - 2, 2, 2); };
+      px.rect('#3b3420', 0, level - 4, W, 8); for (let x = 0; x < W; x += 6) px.rect(GOLD, x, level - 1, 3, 2);
+      for (let i = 0; i < n; i++) if (i !== which) { const x = Math.round(15 + i * apart); px.rect('#2f7f78', x - 1, level, 3, split - 4 - level); dot(x, level, GOLD); }
+      const x = Math.round(15 + which * apart); px.rect(risen > 3 ? RED : '#2f7f78', x - 1, level - risen, 3, split - 4 - level + risen);
+      dot(x, level - risen, risen > 3 ? RED : GOLD);
+    } else {
+      if (here) line((x) => heightAt(p.waves[here - 1], x, all), (top + split - 4) / 2, (split - top - 4) / 2 - 5, TEAL, wide - w - 2);
+      px.window(W - w - 6, top + 3, w, 20, GOLD); px.text(said, W - w / 2 - 6, top + 4, 16, INK, 'center');
+    }
+  }
+  const highest = Math.max(0.6, ...Array.from({ length: wide }, (_, i) => Math.abs(addedUp(all, xAt(i), share)))), floor = Math.round(split + (foot - split) * 0.62), tall = floor - split - 5;
+  px.rect(EDGE, 0, floor, W, 1);
+  if (here) for (let i = 0; i < wide * along; i++) {
+    // under the middle there is less room, so what is below it is drawn less deep
+    const sum = addedUp(all, xAt(i), share) / highest, h = Math.round(sum * (sum > 0 ? tall : foot - floor - 2));
+    if (h > 0) { px.rect('#6b5320', left + i, floor - h, 1, h); px.rect(GOLD, left + i, floor - h, 1, 3); } else px.rect(STREAK, left + i, floor + 1, 1, -h);
+  }
+  if (numbered) {
+    const each = wide / (p.to - p.from + 1), lit = p.lit ?? (here ? litBy(all, share) : []);
+    for (let k = p.from; k <= p.to; k++) {
+      const x = Math.round(left + (k - p.from) * each) + 1, w = Math.floor(each) - 2, on = lit.includes(k);
+      px.rect(INK, x, foot + 3, w, 27); px.rect(on ? GOLD : DARK, x + 1, foot + 4, w - 2, 25);
+      px.text(String(k), x + w / 2, foot + 8, fit(px, String(k), 16, w - 2, 8), on ? INK : MUTED, 'center');
+    }
+  }
+  if (p.heading) px.sign(p.heading, W / 2, 6, fit(px, p.heading, 16, W - 30), GOLD);
+}
+
+/** The most tosses a line can hold, and the most that are drawn as tiles, each with room for its number. */
+const TOSSES_MAX = 600, TILES_MAX = 24;
+/** How many tiles stand in a row. */
+const TILES = 12;
+/** How far ahead a fair coin's heads or tails can get in `n` tosses, nineteen times out of twenty: twice the square root of them. */
+const roomAfter = (n) => 2 * Math.sqrt(n);
+
+/**
+ * Draws one thing or the other, over and over: heads or tails, up or down. A few of them are tiles, blue ones standing up and red ones
+ * hanging down, each with its number (`from`); with `steps`, each stands where the last one left off, so they are the start of the line
+ * that many of them make. Many are a line that goes a step up or a step down for each, so it shows how far one gets
+ * ahead of the other; two lines share a scale, so they can be told from one another by nothing but how they wander. With `room`, the
+ * part a fair coin's line nearly always keeps to is shaded behind them, widening as it goes, so a line that is not chance breaks out.
+ */
+function tosses(t, px, p) {
+  const { W, H } = px, { every = 1.4, start = 0.6 } = p, n = Math.max(...p.tosses.map((s) => s.length)), top = p.heading ? 28 : 6;
+  const shown = px.still ? n : Math.floor(clamp01((t - start) / (every * 3)) * n + 1e-6);
+  px.rect(NIGHT, 0, 0, W, H);
+  if (p.from !== undefined) {
+    const side = p.steps ? n : Math.min(TILES, n), each = Math.min(46, Math.floor((W - 16) / side)), rows = Math.ceil(n / side), tall = (H - top - 6) / rows;
+    const walk = [0]; for (const way of p.tosses[0]) walk.push(walk.at(-1) + (way === 'u' ? 1 : -1));
+    // with steps, each tile stands at the height it has come to, so one that goes up is above the one before it, whichever way that went
+    const h = Math.min(30, Math.round(each * 1.1)), high = Math.max(...walk), range = high - Math.min(...walk), step = Math.min(30, Math.floor((H - top - 8 - h) / range)), begun = Math.round(top + (H - top - step * range) / 2) + step * high;
+    [...p.tosses[0]].slice(0, shown).forEach((way, i) => {
+      const x = Math.round(W / 2 - (side * each) / 2 + (i % side) * each), mid = Math.round(top + tall * (Math.floor(i / side) + 0.5)), up = way === 'u', y = p.steps ? begun - step * walk[i + 1] - Math.round(h / 2) : up ? mid - h : mid + 2;
+      const str = String(p.from + i);
+      px.rect(INK, x + 1, y, each - 2, h); px.rect(up ? BLUE : RED, x + 2, y + 1, each - 4, h - 2); px.rect(up ? '#9fd0f5' : '#e87a72', x + 2, y + 1, each - 4, 2);
+      const size = fit(px, str, 16, each - 5, 8); px.text(str, x + each / 2, y + Math.round((h - size) / 2), size, up ? INK : LIGHT, 'center');
+    });
+    if (p.steps) for (let x = 8; x < W - 8; x += 6) px.rect(MUTED, x, begun, 3, 1);
+    else for (let r = 0; r < rows; r++) px.rect(EDGE, 8, Math.round(top + tall * (r + 0.5)), W - 16, 1);
+  } else {
+    const walks = p.tosses.map((s) => { let at = 0; return [...s].map((way) => (at += way === 'u' ? 1 : -1)); }), far = Math.max(4, p.room ? roomAfter(n) : 0, ...walks.flat().map(Math.abs)), each = (H - top) / walks.length;
+    walks.forEach((walk, k) => {
+      const y0 = Math.round(top + each * k), named = p.labels?.[k], room = named ? 18 : 6, mid = Math.round(y0 + room + (each - room - 6) / 2), scale = (each - room - 10) / 2 / far, y = (v) => Math.round(mid - v * scale);
+      px.rect(BAND, 0, y0 + 2, W, Math.round(each) - 4);
+      if (p.room) for (let x = 0; x < W - 20; x++) { const up = y(roomAfter(((x + 1) / (W - 20)) * n)); px.rect(ROOM, 10 + x, up, 1, 2 * (mid - up) + 1); }
+      for (let x = 10; x < W - 10; x += 6) px.rect(p.room ? MUTED : EDGE, x, mid, 3, 1);
+      // each step joins on to the one before it, so the line has no gaps however steep it is, and is the colour of the way it goes, as a tile is
+      let last = mid, tint = p.tosses[k][0] === 'u' ? BLUE : RED;
+      for (let x = 0; x < W - 20; x++) {
+        const i = Math.floor((x / (W - 20)) * n);
+        if (i >= Math.min(shown, walk.length)) break;
+        const now = y(walk[i]), from = Math.min(now, last), to = Math.max(now, last);
+        if (now !== last) tint = now < last ? BLUE : RED;
+        for (let v = from; v <= to; v++) px.rect(tint, 9 + x, v - 1, 3, 3);
+        last = now;
+        if (!px.still && shown < n && Math.floor(((x + 1) / (W - 20)) * n) >= shown) px.circle(LIGHT, 10 + x, now, 3);
+      }
+      if (named) px.text(named, 10, y0 + 5, fit(px, named, 16, W - 24), LIGHT);
+    });
+  }
+  if (p.heading) px.sign(p.heading, W / 2, 5, fit(px, p.heading, 16, W - 30), GOLD);
+}
+
+/** What is wrong with a picture of tosses, beyond its fields. */
+function tossesShape(p) {
+  if (p.from !== undefined && (p.tosses.length > 1 || p.tosses[0].length > TILES_MAX)) return [`picture.from numbers the tosses one by one, so it needs a single run of ${TILES_MAX} at most`];
+  if (p.steps && p.from === undefined) return ['picture.steps is for numbered tiles, so it needs picture.from; a line goes up and down in steps already'];
+  if (p.from !== undefined && p.room) return ['picture.room is shaded behind a line, so it cannot go with picture.from, which draws tiles'];
+  if (p.labels && p.labels.length !== p.tosses.length) return ['picture.labels needs a name for each run in picture.tosses'];
+  return [];
+}
+
+/** The pipe of a squeeze: how far from the middle its walls are at `x`, wide at both ends and tight in the middle, in picture pixels. */
+const wallAt = (x) => { const k = clamp01((Math.abs(x - 160) - 44) / 34); return 9 + 19 * k * k * (3 - 2 * k); };
+/** Where along the pipe each step of the way is: as much goes through the tight part as through the wide, so it goes faster there, in single file. */
+const ALONG = [-20];
+while (ALONG.at(-1) < 340) ALONG.push(ALONG.at(-1) + 14 / wallAt(ALONG.at(-1)));
+
+/**
+ * A crowd of balls pushed through a tight place: three abreast where there is room, and one at a time, bumping along the walls, where there
+ * is not. With `hot`, the walls there heat up as they are bumped, until they glow; with `back`, they are pushed, then pulled back, over
+ * and over, with an arrow lit for each: they get nowhere, and bump the walls all the same.
+ */
+function squeeze(t, px, p) {
+  const { W, H } = px, { every = 1.6, start = 0.6 } = p, cy = p.label ? 82 : 92, now = px.still ? every * 3 : t, warm = p.hot ? (px.still ? 1 : clamp01((t - start) / (every * 2))) : 0;
+  const heat = HOT[Math.min(HOT.length - 1, Math.floor(warm * HOT.length))], tight = (x) => Math.abs(x - 160) < 58;
+  const swing = Math.sin(now * 3.6), gone = p.back ? 11 * swing : now * 34, step = 8.4;
+  px.rect(NIGHT, 0, 0, W, H);
+  if (warm > 0.3) for (const [r, colour] of [[70, '#1d1a26'], [58, '#33222a'], [46, '#553026']]) if (warm > (90 - r) / 45 - 0.2) for (let y = -Math.round(r * 0.62); y <= r * 0.62; y++) { const half = Math.round(r * 1.35 * Math.sqrt(1 - (y / (r * 0.62)) ** 2)); px.rect(colour, 160 - half, cy + y, half * 2, 1); }
+  // the inside of the pipe, and its walls, made of bits that shake more the hotter they are
+  for (let x = 0; x < W; x++) { const h = Math.round(wallAt(x)); px.rect(BAND, x, cy - h, 1, h * 2); }
+  for (let i = 0; i < W / 8; i++) for (const side of [-1, 1]) {
+    const x = i * 8, hot = p.hot && tight(x + 4), shake = hot && !px.still ? Math.round((px.rand(i * 3 + side + Math.floor(t * 14) * 17) - 0.5) * 4 * warm) : 0;
+    const y = Math.round(cy + side * (wallAt(x + 4) + 5)) + shake;
+    px.rect(INK, x, y - 4, 8, 9); px.rect(hot ? heat : PLATE, x + 1, y - 3, 6, 7); px.rect(LIGHT, x + 1, y - 3, 2, 2);
+  }
+  // each ball, in turn from one of three lanes
+  const n = Math.ceil(ALONG.length / step), into = Math.floor(gone / step), part = gone - into * step;
+  for (let k = -3; k <= n; k++) {
+    const u = k * step + part, x = ALONG[Math.max(0, Math.min(ALONG.length - 1, Math.round(u)))], which = k - into, lane = ((which % 3) + 3) % 3 - 1, room = Math.max(0, wallAt(x) - 9);
+    const bump = tight(x) ? Math.round(Math.sin(x * 0.55 + which) * 2.4) : 0, y = Math.round(cy + (lane * room * 17) / 19 + bump);
+    if (x < -8 || x > W + 8) continue;
+    px.circle(INK, x, y, 6); px.circle(which === Math.round(n / 2) ? GOLD : TEAL, x, y, 5); px.rect(LIGHT, Math.round(x) - 3, y - 3, 2, 2);
+    // a spark where it bumps
+    if (p.hot && tight(x) && Math.abs(bump) === 2 && !px.still && px.rand(which + Math.floor(t * 9)) > 0.55) px.rect(LIGHT, Math.round(x) + 2, cy + Math.sign(bump) * 9, 2, 2);
+  }
+  if (p.back) for (const way of [-1, 1]) {
+    // which way they are being moved just now
+    const on = !px.still && Math.cos(now * 3.6) * way > 0, x = 160 + way * 34, c = on || px.still ? GOLD : EDGE;
+    px.rect(c, Math.min(x, x + way * 22), 21, 23, 6); for (let i = 0; i < 9; i++) px.rect(c, x + way * (22 + i), 24 - (8 - i), 1, 1 + (8 - i) * 2);
+  }
+  if (p.label) px.sign(p.label, W / 2, H - 42, fit(px, p.label, 16, W - 30));
+  if (p.heading) px.sign(p.heading, W / 2, 6, fit(px, p.heading, 16, W - 30), GOLD);
+}
+
+return { stepsOf, GOES, leaves, alongWay, ways, WAVES_MAX, addedAt, addedUp, litBy, waves, TOSSES_MAX, roomAfter, tosses, tossesShape, wallAt, squeeze };
 })();
 
 __m['pictures.js'] = (() => {
@@ -9630,8 +10219,9 @@ __m['pictures.js'] = (() => {
 // an AI agent can write a whole reel without a line of drawing code.
 const { ICON_SIZE, ICONS } = __m['icons.js'];
 const { PALETTE } = __m['palette.js'];
-const { outfitOn, PEOPLE, TOPS, LEGS } = __m['library.js'];
-const { drawStage, stageProblems } = __m['stage.js'];
+const { outfitOn, PEOPLE, TOPS, LEGS, WEARS } = __m['library.js'];
+const { drawingOf, drawStage, stageProblems } = __m['stage.js'];
+const { GOES, leaves, squeeze, tosses, TOSSES_MAX, tossesShape, waves, WAVES_MAX, ways } = __m['demos.js'];
 
 const INK = '#1a1a1a', NIGHT = '#0b1220', NAVY = '#13203a', CREAM = '#ebeac5', LIGHT = '#fdf6e3', GOLD = '#ffcc4d';
 const TEAL = '#55d6be', BLUE = '#24476b', GREY = '#9fb3c8', PINK = '#ff7eb6', MUTED = '#6f87a3';
@@ -10090,6 +10680,23 @@ function tableShape(p) {
   return [];
 }
 
+/** What is wrong with a picture of waves, beyond its fields: a row of numbers with one end, or too long to read, or waves stretched along no numbers. */
+const wavesShape = (p) => {
+  if (p.taps ? p.waves || !p.lit || p.from === undefined : !p.waves) return [p.taps ? 'picture.taps is a tap at each number of a row, so it needs "from", "to" and "lit", and no "waves"' : 'picture.waves is needed for a waves picture, unless it has "taps"'];
+  if ((p.from === undefined) !== (p.to === undefined)) return ['picture.from and picture.to go together: the first and last number of the row under the waves'];
+  if (p.from === undefined) return p.stretch || p.lit ? [`picture.${p.stretch ? 'stretch is' : 'lit is'} along a row of numbers, so it needs "from" and "to"`] : [];
+  if (p.lit?.some((n) => n < p.from || n > p.to)) return ['picture.lit names numbers of the row, so each must be between picture.from and picture.to'];
+  return p.to - p.from < 1 || p.to - p.from > 19 || (p.stretch && p.from < 1) ? ['picture.from and picture.to must be 2 to 20 numbers apart, the smaller first' + (p.stretch ? ', from 1 or more' : '')] : [];
+};
+
+/** What is wrong with what carries something along in a picture of ways, or beats in time with it: a name nothing has a drawing for. */
+const waysShape = (p, drawn) => [
+  ...(p.ways.some(({ go }) => leaves(go)) && (p.ways.some(({ go }) => !leaves(go)) || p.count || p.beat || p.between) ? ['picture.ways: away and chase go together, and nothing counts or beats in time with them, as with bounce and zigzag'] : []),
+  ...(p.beats !== undefined && (!p.beat || p.beats < 1 || p.beats > 4) ? ['picture.beats is how many times picture.beat beats each time up and down: 1 to 4'] : []),
+  ...[...p.ways.map(({ on }, i) => [`picture.ways[${i}].on`, on]), ['picture.beat', p.beat], ['picture.between', p.between]].filter(([, name]) => name !== undefined && !drawingOf(name, drawn))
+    .map(([where, name]) => `${where}: "${name}" is not something that can be drawn: it is a thing in the library, an icon or one of the reel's own drawings`)
+];
+
 /** Pixel art of the reel's own, from rows of palette letters, scaled to fill the picture. */
 function sprite(t, px, p) {
   const { W, H } = px;
@@ -10110,6 +10717,8 @@ const ownName = (th) => String(th.label ?? th.id ?? th.is).trim().toLowerCase();
 const lettersOf = (text) => String(text ?? '').toLowerCase().replace(/[^\p{L}]/gu, '');
 /** Grown-ups, who are as big as the faceless outline: nothing on a stage moves when it is one of them instead. */
 const GROWN = new Set(Object.keys(PEOPLE).filter((name) => !PEOPLE[name].outline && PEOPLE[name].rows.length === PEOPLE.person.rows.length));
+/** The words a line calls a woman and a man by. */
+const CALLED = { woman: /\b(she|her|hers|herself)\b/i, man: /\b(he|him|his|himself)\b/i };
 /** Ids that say only that somebody is there, so two scenes may use one for two people: a kind of person, or a crowd (and `a`, `b` or `p1`, which have one letter). */
 const ANYBODY = new Set([...Object.keys(PEOPLE), 'people', 'somebody', 'someone', 'crowd', 'group'].map(lettersOf));
 const tellsWho = (id) => lettersOf(id).length > 1 && !ANYBODY.has(lettersOf(id));
@@ -10135,10 +10744,14 @@ const bare = (label) => label?.replace(/^(your|my|our|his|her|their|the)\s+(?=\S
  * another face and another shirt when he was "Feels better" (23 December 2026). "Your daughter" and "Daughter",
  * as a crowded scene shortens it, are one too, but not "Your mum" and "His mum". Clothes a scene
  * says (`wears`) are that scene's own. Two people stood in one scene are never made to look alike.
+ *
+ * Whoever is dressed for a job is somebody, with a face, skin and hair of their own: a faceless outline is all one colour, so a
+ * nurse's uniform gave a nurse a blue head with no eyes (24 Dec 2026). They are a woman or a man as `says` has them, what is said
+ * in each scene ("she", "his"), or else as often the one as the other, by who they are, and the same all through the reel.
  */
-function samePeople(pictures) {
+function samePeople(pictures, says = []) {
   const byLabel = new Map(), byId = new Map();
-  const cast = pictures.map((p) => {
+  const cast = pictures.map((p, i) => {
     if (p?.type !== 'stage') return [];
     const labels = p.things.map((th) => (Object.hasOwn(PEOPLE, th.is) ? th.label?.trim().toLowerCase() : undefined));
     const here = new Set(labels.map((label) => byLabel.get(label)));   // whoever is here by their label is them, before anybody is by their id
@@ -10148,12 +10761,14 @@ function samePeople(pictures) {
       const short = bare(label), whose = short === label ? [...byLabel.keys()].filter((one) => one !== label && bare(one) === label) : [short];
       const same = whose.length === 1 ? byLabel.get(whose[0]) : undefined;
       let who = byLabel.get(label) ?? (same && !here.has(same) ? same : undefined) ?? (first && !here.has(first.who) && !namesake(th.id, first.label, th.label) ? first.who : undefined);
-      who ??= { as: ownName(th), kinds: new Set(), named: Boolean(label) || tellsWho(th.id) };
+      who ??= { as: ownName(th), kinds: new Set(), called: new Set(), named: Boolean(label) || tellsWho(th.id) };
       here.add(who);
       if (label && !byLabel.has(label)) byLabel.set(label, who);
       if (!byId.has(th.id)) byId.set(th.id, { who, label: th.label });
       who.skin ??= th.skin;
       who.hair ??= th.hair;
+      if (th.wears && WEARS[th.wears]) who.dressed = true;
+      for (const [kind, said] of Object.entries(CALLED)) if (said.test(says[i] ?? '')) who.called.add(kind);
       if (!PEOPLE[th.is].outline) who.kinds.add(th.is);
       return who;
     });
@@ -10163,7 +10778,9 @@ function samePeople(pictures) {
     things: p.things.map((th, j) => {
       const who = cast[i][j];
       if (!who) return th;
-      const [kind] = who.kinds, seen = PEOPLE[th.is].outline && who.named && who.kinds.size === 1 && GROWN.has(kind) ? kind : th.is;
+      const [kind] = who.kinds, outline = PEOPLE[th.is].outline === true, [called] = who.called;
+      const somebody = who.called.size === 1 ? called : hash(`${who.as} at work`) % 2 ? 'woman' : 'man';
+      const seen = outline && who.named && who.kinds.size === 1 && GROWN.has(kind) ? kind : outline && who.dressed ? somebody : th.is;
       return { ...th, is: seen, known: { as: who.as, skin: who.skin, hair: who.hair } };
     })
   }));
@@ -10190,6 +10807,14 @@ function stageLook(th) {
 }
 
 /** A place, a few things standing in it, and moves between them (stage.js). `drawn` is the reel's own drawings by name. */
+/** What carries something along in a picture of ways is drawn from: a person with their clothes on, or whatever drawingOf has. */
+function dressedOf(name, drawn = {}) {
+  const drawing = drawingOf(name, drawn);
+  if (!drawing || Object.hasOwn(drawn, name)) return drawing;
+  const colours = Object.hasOwn(PEOPLE, name) ? stageLook({ is: name }) : personLook({ icon: name });
+  return colours ? { ...drawing, colours: { ...drawing.colours, ...colours } } : drawing;
+}
+
 function stage(t, px, p, drawn) { drawStage(t, px, p, (th, i) => (PEOPLE[th.is] ? stageLook(th) : Object.hasOwn(drawn, th.is) ? null : personLook({ icon: th.is, label: th.label ?? th.id }, i)), drawn); }
 
 /** What is wrong with a stage beyond its fields' being there: stage.js checks it, and a person's skin and hair are checked here. */
@@ -10213,7 +10838,7 @@ function stageCheck(p, drawn) {
  * ({ icon, label }), rows (sprite rows of palette letters) and colours ({ letter: '#rrggbb' }).
  */
 const PICTURES = {
-  title: { fields: { text: 'text', sub: 'text?' }, draw: title },
+  title: { fields: { text: 'text', sub: 'text?', scene: 'whole?' }, draw: title },
   list: { fields: { items: 'list', heading: 'text?', numbered: 'flag?', every: 'number?', start: 'number?' }, draw: list },
   terminal: { fields: { lines: 'list', title: 'text?' }, draw: terminal },
   code: { fields: { lines: 'list', title: 'text?' }, draw: code },
@@ -10224,6 +10849,10 @@ const PICTURES = {
   flow: { fields: { items: 'items', heading: 'text?', every: 'number?', start: 'number?' }, draw: flow },
   compare: { fields: { bad: 'item', good: 'item', heading: 'text?', every: 'number?', start: 'number?' }, draw: compare },
   table: { fields: { rows: 'cells', columns: 'heads?', heading: 'text?', every: 'number?', start: 'number?' }, draw: table, check: tableShape },
+  ways: { fields: { ways: 'ways', heading: 'text?', count: 'flag?', between: 'text?', beat: 'text?', beats: 'whole?', every: 'number?', start: 'number?' }, draw: (t, px, p, drawn) => ways(t, px, p, drawn, dressedOf), check: waysShape },
+  waves: { fields: { waves: 'waves?', taps: 'flag?', bars: 'flag?', level: 'flag?', loud: 'flag?', stretch: 'flag?', from: 'whole?', to: 'whole?', lit: 'wholes?', heading: 'text?', every: 'number?', start: 'number?' }, draw: waves, check: wavesShape },
+  squeeze: { fields: { label: 'text?', hot: 'flag?', back: 'flag?', heading: 'text?', every: 'number?', start: 'number?' }, draw: squeeze },
+  tosses: { fields: { tosses: 'tosses', from: 'whole?', steps: 'flag?', room: 'flag?', labels: 'list?', heading: 'text?', every: 'number?', start: 'number?' }, draw: tosses, check: tossesShape },
   sprite: { fields: { rows: 'rows', colours: 'colours?', label: 'text?' }, draw: sprite, check: spriteLetters },
   stage: { fields: { place: 'text', things: 'objects', moves: 'objects' }, draw: stage, check: stageCheck }
 };
@@ -10267,6 +10896,12 @@ const KINDS = {
   cells: [(v) => Array.isArray(v) && v.length >= 1 && v.length <= TABLE_MAX.rows && v.every((row) => isCells(row)),
     `must be 1 to ${TABLE_MAX.rows} rows, each a list of ${TABLE_MAX.minCols} to ${TABLE_MAX.cols} short cells of text, such as [["High Street", "9:05"], ["Station", "9:20"]]`],
   heads: [(v) => isCells(v), `must be a list of ${TABLE_MAX.minCols} to ${TABLE_MAX.cols} short headings, one for each column, such as ["Stop", "Time"]`],
+  ways: [(v) => Array.isArray(v) && [1, 2].includes(v.length) && v.every((way) => way !== null && typeof way === 'object' && Object.hasOwn(GOES, way.go) && (way.label === undefined || isText(way.label)) && (way.on === undefined || isText(way.on)) && Object.keys(way).every((k) => ['go', 'label', 'on'].includes(k))),
+    `must be one or two { go, label, on }, such as [{ "go": "bounce", "label": "At home" }, { "go": "zigzag", "label": "On the train", "on": "train" }], where go is ${Object.keys(GOES).join(' or ')}`],
+  waves: [(v) => Array.isArray(v) && v.length >= 1 && v.length <= WAVES_MAX && v.every((n) => typeof n === 'number' && Number.isFinite(n) && n !== 0 && Math.abs(n) <= 120), `must be a list of 1 to ${WAVES_MAX} numbers, each how many times that wave goes up and down, such as [4, 5]; one below nought is upside down`],
+  wholes: [(v) => Array.isArray(v) && v.length >= 1 && v.length <= 20 && v.every((n) => Number.isInteger(n) && n >= 0 && n <= 999), 'must be a list of whole numbers, such as [5, 7, 11]'],
+  tosses: [(v) => Array.isArray(v) && (v.length === 1 || v.length === 2) && v.every((s) => typeof s === 'string' && s.length <= TOSSES_MAX && /^[ud]+$/.test(s)), `must be a list of 1 or 2 runs of u (up, blue) and d (down, red), ${TOSSES_MAX} letters each at most, such as ["udduud"]`],
+  whole: [(v) => Number.isInteger(v) && v >= 0 && v <= 999, 'must be a whole number'],
   objects: [(v) => Array.isArray(v), 'must be a list'],   // how many is the picture's own check, which says why
   colours: [(v) => v !== null && typeof v === 'object' && !Array.isArray(v) &&
     Object.entries(v).every(([k, c]) => [...k].length === 1 && k !== '.' && k !== ' ' && typeof c === 'string' && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c)),
@@ -10484,6 +11119,9 @@ const W = 320;
 const H = 180;
 const FONT = "'Orange Kid', monospace";
 
+/** Which way `str` is read, by its first letter, as a browser tells it: 'rtl' for Arabic, Hebrew and their like. Drawn the other way, its full stop or "?" stands at its start. */
+const directionOf = (str) => (/^\P{L}*[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}]/u.test(str) ? 'rtl' : 'ltr');
+
 /** Palette letters for px.sprite(), from palette.js. Any other character is used as a CSS colour. */
 const PALETTE = SPRITE_PALETTE;
 
@@ -10584,7 +11222,7 @@ function createKit(g, images = {}) {
 
     /** Pixel-font text. `align` is 'left', 'center' or 'right'; `shadow`, a colour, adds a drop shadow. */
     text(str, x, y, size = 12, col = '#fdf6e3', align = 'left', shadow = null) {
-      g.font = size + 'px ' + FONT; g.textBaseline = 'top'; g.textAlign = align;
+      g.font = size + 'px ' + FONT; g.textBaseline = 'top'; g.textAlign = align; g.direction = directionOf(str);
       if (shadow) { g.fillStyle = shadow; g.fillText(str, Math.round(x) + 1, Math.round(y) + 1); }
       g.fillStyle = col;
       g.fillText(str, Math.round(x), Math.round(y));
@@ -10735,11 +11373,11 @@ function createKit(g, images = {}) {
       }
     },
 
-    /** A circle outline, `w` pixels thick. */
-    ring(c, cx, cy, r, w = 1) {
+    /** A circle outline, `w` pixels thick, or as much of it as is above row `foot`. */
+    ring(c, cx, cy, r, w = 1, foot = Infinity) {
       cx = Math.round(cx); cy = Math.round(cy); r = Math.round(r);
       const inner = r - w;
-      for (let dy = -r; dy <= r; dy++) {
+      for (let dy = -r; dy <= r && cy + dy < foot; dy++) {
         const half = Math.floor(Math.sqrt((r + 0.5) ** 2 - dy * dy));
         if (inner < 0 || Math.abs(dy) > inner) { px.rect(c, cx - half, cy + dy, half * 2 + 1, 1); continue; }
         const hole = Math.floor(Math.sqrt((inner + 0.5) ** 2 - dy * dy));
@@ -10902,16 +11540,110 @@ function createKit(g, images = {}) {
   return px;
 }
 
-return { W, H, FONT, PALETTE, EASE, rand, createKit };
+return { W, H, FONT, directionOf, PALETTE, EASE, rand, createKit };
+})();
+
+__m['timing.js'] = (() => {
+// How long things take. Pure functions, shared by the player and the tests.
+
+/** Pause after a scene's narration ends, before the next scene starts. */
+const GAP_MS = 1200;
+
+/** Speaking rate used to guess how long a line takes when no recording exists. */
+const WORDS_PER_SECOND = 2.5;
+
+/** No scene is shorter than this, even one with very few words. */
+const MIN_SCENE_MS = 4000;
+
+/** Counts the words in a line of narration. */
+function countWords(text) {
+  const trimmed = String(text ?? '').trim();
+  return trimmed ? trimmed.split(/\s+/).length : 0;
+}
+
+/** A guess at how long `text` takes to say aloud, in milliseconds. */
+function estimateSpeechMs(text) {
+  return Math.max(MIN_SCENE_MS, Math.round((countWords(text) / WORDS_PER_SECOND) * 1000));
+}
+
+/**
+ * How long a scene's narration lasts: the recorded clip's length when there is one,
+ * otherwise a guess from the number of words. Never shorter than MIN_SCENE_MS.
+ */
+function narrationMs(scene, clip) {
+  if (clip && Number.isFinite(clip.seconds) && clip.seconds > 0) {
+    return Math.max(MIN_SCENE_MS, Math.round(clip.seconds * 1000));
+  }
+  return estimateSpeechMs(scene.say);
+}
+
+/**
+ * The longest we wait for the browser's own voice to say it has finished. Some browsers
+ * never fire the end event, so the player moves on after this rather than stalling.
+ */
+function speechWatchdogMs(text) {
+  return estimateSpeechMs(text) * 2 + 5000;
+}
+
+/**
+ * Lays the scenes end to end: where each one starts on the reel's clock and how long it
+ * lasts, its narration plus the pause after it. `durations` are narration lengths in ms.
+ * Returns { starts, spans, total }, all in milliseconds.
+ */
+function timeline(durations, gapMs = GAP_MS) {
+  const starts = [], spans = [];
+  let at = 0;
+  for (const d of durations) {
+    starts.push(at);
+    const span = Math.max(0, Number(d) || 0) + gapMs;
+    spans.push(span);
+    at += span;
+  }
+  return { starts, spans, total: at };
+}
+
+/** Which scene is playing `ms` into the reel, and how far into it: { index, offset }. */
+function locate(line, ms) {
+  const { starts, total } = line;
+  if (!starts.length) return { index: 0, offset: 0 };
+  const at = Math.max(0, Math.min(total, Number(ms) || 0));
+  let index = starts.length - 1;
+  while (index > 0 && starts[index] > at) index--;
+  return { index, offset: at - starts[index] };
+}
+
+/** A time for people: 83000 becomes "1:23". */
+function clockTime(ms) {
+  const s = Math.max(0, Math.floor((Number(ms) || 0) / 1000));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+/** Typewriter captions finish typing at this share of the narration, so the words lead the voice. */
+const TYPE_SHARE = 0.7;
+
+/** ...but never type slower than this many characters a second. */
+const TYPE_MIN_CPS = 12;
+
+/** How many characters of `text` a typewriter caption shows `elapsedMs` into narration lasting `narrationMs`. */
+function typedLength(text, elapsedMs, narrationMs) {
+  const len = String(text ?? '').length;
+  if (!len) return 0;
+  const typingMs = Math.min(narrationMs * TYPE_SHARE, (len / TYPE_MIN_CPS) * 1000);
+  if (!(typingMs > 0)) return len;
+  return Math.max(0, Math.min(len, Math.ceil((len * elapsedMs) / typingMs)));
+}
+
+return { GAP_MS, WORDS_PER_SECOND, MIN_SCENE_MS, countWords, estimateSpeechMs, narrationMs, speechWatchdogMs, timeline, locate, clockTime, TYPE_SHARE, TYPE_MIN_CPS, typedLength };
 })();
 
 __m['said.js'] = (() => {
 // Where in a line of narration each word is said, worked out from the words themselves: the service times a reel's
 // pictures by it (service/pacing.mjs), and the player knows by it when the voice names a thing on a stage. Pure: no clock.
 const { isSomeone } = __m['stage.js'];
+const { GAP_MS, MIN_SCENE_MS } = __m['timing.js'];
 
-/** The silence at the start of a recording. */
-const CLIP_LEAD = 0.12;
+/** The silence at the start of a recording, and at its end. */
+const CLIP_LEAD = 0.12, CLIP_TAIL = 0.3;
 /** An item lands this long before its word is said: the eye is there when the ear arrives. */
 const LEAD = 0.25;
 
@@ -11024,7 +11756,7 @@ function placesSaid(labels, say, inOrder) {
 
 /** When each label is said (placesSaid), in seconds into a line lasting `seconds`, or null for one the narrator never names. */
 function spokenAt(labels, say, seconds, { inOrder = true } = {}) {
-  const speech = Math.max(0, seconds - CLIP_LEAD - 0.3);
+  const speech = Math.max(0, seconds - CLIP_LEAD - CLIP_TAIL);
   return placesSaid(labels, say, inOrder).map((share) => (share === null ? null : CLIP_LEAD + share * speech));
 }
 
@@ -11039,18 +11771,25 @@ const LETTER = 0.053;
 /** The share of a line a move's cue must come after to tell how fast the line is read. */
 const TELLS = 0.15;
 
+/** How many seconds the words of `say` take, read over picture `p`: how fast they are read is taken from a stage's moves, each of which starts as its cue is said. */
+function speechOf(p, say) {
+  const moves = p?.type === 'stage' ? p.moves : [], cues = placesSaid(moves.map((m) => m.cue ?? ''), say, false);
+  const speeches = moves.map((m, i) => (cues[i] >= TELLS && m.at > 0 ? (m.at + LEAD - CLIP_LEAD) / cues[i] : null)).filter((s) => s !== null).sort((a, b) => a - b);
+  return speeches[speeches.length >> 1] ?? say.length * LETTER;
+}
+
+/** About how many seconds a scene is seen for, until the next one: its line `say` read over picture `p`, and the pause after it. */
+const seenFor = (p, say) => Math.max(MIN_SCENE_MS / 1000, CLIP_LEAD + speechOf(p, say) + CLIP_TAIL) + GAP_MS / 1000;
+
 /**
  * Stage `p` with when the voice names each thing on it while it says `say`: [{ id, at }], in seconds, a moment before the word
  * as a move is. By its label or what it is; somebody by their label alone; and by what a move turns it into. A word that two
- * things on the stage share names neither ("outer pane", "inner pane"). How fast the line is read is taken from its moves,
- * each of which starts as its cue is said.
+ * things on the stage share names neither ("outer pane", "inner pane").
  */
 function withNames(p, say) {
   if (p?.type !== 'stage' || !say) return p;
   const names = p.things.map((th) => [th.label, isSomeone(th) ? null : th.is, ...p.moves.filter((m) => m.do === 'change' && m.who === th.id).map((m) => m.what)].flatMap(namesIn));
-  const cues = placesSaid(p.moves.map((m) => m.cue ?? ''), say, false);
-  const speeches = p.moves.map((m, i) => (cues[i] >= TELLS && m.at > 0 ? (m.at + LEAD - CLIP_LEAD) / cues[i] : null)).filter((s) => s !== null).sort((a, b) => a - b);
-  const speech = speeches[speeches.length >> 1] ?? say.length * LETTER;
+  const speech = speechOf(p, say);
   const named = wordsOf(say).flatMap(({ word, at }) => {
     const whose = p.things.filter((_, i) => names[i].some((name) => sameWord(name, word.toLowerCase())));
     return whose.length === 1 ? [{ id: whose[0].id, at: Math.max(0, CLIP_LEAD + at * speech - LEAD) }] : [];
@@ -11058,7 +11797,7 @@ function withNames(p, say) {
   return named.length ? { ...p, named } : p;
 }
 
-return { LEAD, spokenWords, spokenAt, withNames };
+return { LEAD, spokenWords, spokenAt, seenFor, withNames };
 })();
 
 __m['words.js'] = (() => {
@@ -11235,8 +11974,8 @@ __m['reel.js'] = (() => {
 // Checks a reel (the object a reel.js file exports) and fills in its defaults.
 // Pure: no DOM, so the same checks run in the browser, in the tools and in the tests.
 const { drawPicture, pictureProblems, samePeople } = __m['pictures.js'];
-const { withNames } = __m['said.js'];
-const { arrivals, drawingsProblems, openingStage, stillSo } = __m['stage.js'];
+const { seenFor, withNames } = __m['said.js'];
+const { arrivals, carriedOn, drawingsProblems, openingStage, stillSo } = __m['stage.js'];
 const { TRANSITIONS } = __m['transitions.js'];
 const { LANG_CODES, languageNamed } = __m['words.js'];
 
@@ -11336,8 +12075,9 @@ function normalizeReel(raw, { base = '' } = {}) {
   if (problems.length) throw new ReelError(problems);
   const opening = openingOf(raw);
   // the place the title is drawn over is a scene like any other to the one after it: whoever is in bed in it is in bed still
-  const [first, ...rest] = samePeople(raw.scenes.map((s) => s.picture));
-  shown.push(...arrivals([first, ...stillSo([opening?.over ?? first, ...rest]).slice(1)], opening?.over).map((p, i) => withNames(p, scenes[i].say)));
+  const [first, ...rest] = samePeople(raw.scenes.map((s) => s.picture), raw.scenes.map((s) => s.say ?? s.caption));
+  const told = arrivals([first, ...stillSo([opening?.over ?? first, ...rest]).slice(1)], opening?.over).map((p, i) => withNames(p, scenes[i].say));
+  shown.push(...carriedOn(told, told.map((p, i) => seenFor(p, scenes[i].say)), drawn));
   if (opening?.over) scenes[0].draw = (t, px) => drawPicture(opening, t, px, drawn);
   return {
     title: raw.title.trim(),
@@ -11399,6 +12139,7 @@ const { HAIRS, ICON_NAMES, PERSON_ICONS, personLook, PICTURES, SKINS, SPRITE_MAX
 const { PALETTE } = __m['palette.js'];
 const { PEOPLE, THINGS, WEARS } = __m['library.js'];
 const { CAST, DRAWN_MAX, LINES, LIQUIDS, MARKS, MOVES, OWN_MAX, PLACE_SIZE, PLACES, SIZES, SPOTS, STAGE_MAX, STAINS, WEATHER } = __m['stage.js'];
+const { GOES, TOSSES_MAX, WAVES_MAX } = __m['demos.js'];
 const { CAPTION_STYLES, LANGUAGES, normalizeReel, ReelError } = __m['reel.js'];
 const { TRANSITIONS } = __m['transitions.js'];
 
@@ -11410,7 +12151,7 @@ const SCENE_KEYS = ['title', 'caption', 'say', 'picture', 'transition', 'caption
 
 /** What each ready-made picture shows, for people and agents choosing one. */
 const PICTURE_NOTES = {
-  title: 'A big title dropping in over a night sky, with a line typed underneath.',
+  title: 'A big title dropping in over a night sky, with a line typed underneath, over the first scene with a place of its own, or over the one whose number scene gives.',
   list: 'Items arriving one by one with a tick, or a number, every few seconds.',
   terminal: 'A terminal window. Lines starting with "$ " type out; the rest is output.',
   code: 'An editor that types out the code, with simple highlighting.',
@@ -11421,6 +12162,10 @@ const PICTURE_NOTES = {
   flow: 'One to four icons joined by arrows, arriving in turn: how one thing leads to the next.',
   compare: 'Two cards side by side: the one to avoid, with a cross, then the one to choose, with a tick.',
   table: 'A small table for things set out in rows and columns (a timetable, a bill, prices, dates): rows arrive one by one, the newest lit.',
+  ways: 'Something going at one speed, leaving its track behind: straight up and down, or on a slant because what carries it (on) is moving too. Two side by side show that the longer way takes longer, with count as the times each has been up and down, and beat a thing that beats in time with it, such as a heart (beats times for each, if not once). Or away from something, and from something that chases it: both leave at one speed.',
+  waves: 'Waves added to one another, one after the next: the newest above, and all of them together below, in which a pattern stands up that is in none of them alone (two notes, a beat, or [6, -6], where the second is upside down, for silence). With level, the first few stand side by side, a dot on the top of each, all on one line; with loud, one grows taller than the rest and drowns them out.',
+  squeeze: 'A crowd of balls pushed through a tight place, three abreast and then one at a time, bumping the walls: a narrow pipe, a thin wire, two lanes into one. With hot, it heats up there until it glows; with back, they are pushed and pulled back, over and over, and get nowhere. label says what the tight place is.',
+  tosses: 'One thing or the other, over and over: heads or tails, odd or even, a win or a loss. With from, up to 24 of them are tiles with a number on each, blue ones up and red ones down; with steps too, each stands where the last one left off, a step up or a step down, so they are seen to become the line. Without, up to 600 are a line that goes up a step or down a step for each, so it shows how far one gets ahead; two of them, with labels, set one against another, such as a real coin and something that only looks like one. With room, the part a fair coin nearly always keeps to is shaded behind each line, so one that is not chance is seen to break out of it.',
   sprite: 'Pixel art of your own from rows of palette letters, scaled up to fill the picture, with an optional label.',
   stage: 'Something happening: a place, a few things standing in it, and moves between them (a letter flies, a barrier rises, coins pile up), each as the narrator says it.'
 };
@@ -11547,6 +12292,25 @@ const KIND_SCHEMAS = {
     items: { type: 'array', minItems: TABLE_MAX.minCols, maxItems: TABLE_MAX.cols, items: { ...TEXT, maxLength: TABLE_MAX.cell } },
     description: 'The rows of the table, each a list of short cells, every row with the same number: a word or two, a time, an amount. Such as [["High Street", "9:05"], ["Station", "9:20"]].'
   },
+  ways: {
+    type: 'array',
+    minItems: 1,
+    maxItems: 2,
+    items: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['go'],
+      properties: {
+        go: { enum: Object.keys(GOES), description: `${Object.entries(GOES).map(([name, says]) => `${name}: ${says}`).join('. ')}.` },
+        label: { ...TEXT, description: 'A few words: where it is, or what it is.' },
+        on: { type: 'string', description: 'What carries it along, such as a train: a thing in the library, an icon, or one of the reel\'s own drawings.' }
+      }
+    }
+  },
+  waves: { type: 'array', minItems: 1, maxItems: WAVES_MAX, items: { type: 'number', minimum: -120, maximum: 120 }, description: 'How many times each wave goes up and down across the picture, such as [4, 5]; one below nought is upside down.' },
+  tosses: { type: 'array', minItems: 1, maxItems: 2, items: { type: 'string', pattern: `^[ud]{1,${TOSSES_MAX}}$` }, description: 'Each run of tosses as letters, u for up and blue, d for down and red, such as ["udduud"]. They must be the real ones, worked out, never made up to look right.' },
+  whole: { type: 'integer', minimum: 0, maximum: 999 },
+  wholes: { type: 'array', minItems: 1, maxItems: 20, items: { type: 'integer', minimum: 0, maximum: 999 }, description: 'The numbers of the row whose windows are lit all along, for a wave to be set against, such as [5, 7, 11].' },
   heads: {
     type: 'array',
     minItems: TABLE_MAX.minCols,
@@ -11591,7 +12355,7 @@ const STAGE_SCHEMAS = {
         is: { anyOf: [{ enum: [...new Set([...CAST, ...Object.keys(PEOPLE), ...Object.keys(THINGS), ...ICON_NAMES])] }, DRAWN], description: `What it is: ${CAST.join(', ')} (the cast), a person, a thing in the library, an icon, or one of the reel's own drawings.` },
         spot: { enum: Object.keys(SPOTS), description: 'Where it stands, left to right.' },
         up: { type: 'boolean', description: 'True to have it in the air (a cloud, the sun, a plane), not on the ground.' },
-        size: { enum: Object.keys(SIZES), description: 'medium unless said; a big thing needs the spots either side of it clear.' },
+        size: { enum: Object.keys(SIZES).filter((size) => size !== 'small'), description: 'medium unless said; a big thing needs the spots either side of it clear.' },
         label: { ...TEXT, description: `${STAGE_MAX.label} words at most.` },
         flip: { type: 'boolean', description: 'True to face it the other way.' },
         stain: { enum: Object.keys(STAINS), description: 'What it is stained with, from the start: a patch of it is drawn on the thing.' },
@@ -11626,7 +12390,7 @@ const STAGE_SCHEMAS = {
         text: { ...TEXT, description: `What is said, ${STAGE_MAX.say} words at most.` },
         before: { type: 'string', description: 'Before a counted number, such as £.' },
         after: { type: 'string', description: 'After a counted number, such as " days".' },
-        again: { type: 'boolean', description: 'True to do it again and again: send, shake, burst or eat.' }
+        again: { type: 'boolean', description: 'True to do it again and again: send, shake, burst, eat or push.' }
       }
     }
   }
@@ -11788,99 +12552,6 @@ function loadImages(sources) {
 return { loadReel, inlineReel };
 })();
 
-__m['timing.js'] = (() => {
-// How long things take. Pure functions, shared by the player and the tests.
-
-/** Pause after a scene's narration ends, before the next scene starts. */
-const GAP_MS = 1200;
-
-/** Speaking rate used to guess how long a line takes when no recording exists. */
-const WORDS_PER_SECOND = 2.5;
-
-/** No scene is shorter than this, even one with very few words. */
-const MIN_SCENE_MS = 4000;
-
-/** Counts the words in a line of narration. */
-function countWords(text) {
-  const trimmed = String(text ?? '').trim();
-  return trimmed ? trimmed.split(/\s+/).length : 0;
-}
-
-/** A guess at how long `text` takes to say aloud, in milliseconds. */
-function estimateSpeechMs(text) {
-  return Math.max(MIN_SCENE_MS, Math.round((countWords(text) / WORDS_PER_SECOND) * 1000));
-}
-
-/**
- * How long a scene's narration lasts: the recorded clip's length when there is one,
- * otherwise a guess from the number of words. Never shorter than MIN_SCENE_MS.
- */
-function narrationMs(scene, clip) {
-  if (clip && Number.isFinite(clip.seconds) && clip.seconds > 0) {
-    return Math.max(MIN_SCENE_MS, Math.round(clip.seconds * 1000));
-  }
-  return estimateSpeechMs(scene.say);
-}
-
-/**
- * The longest we wait for the browser's own voice to say it has finished. Some browsers
- * never fire the end event, so the player moves on after this rather than stalling.
- */
-function speechWatchdogMs(text) {
-  return estimateSpeechMs(text) * 2 + 5000;
-}
-
-/**
- * Lays the scenes end to end: where each one starts on the reel's clock and how long it
- * lasts, its narration plus the pause after it. `durations` are narration lengths in ms.
- * Returns { starts, spans, total }, all in milliseconds.
- */
-function timeline(durations, gapMs = GAP_MS) {
-  const starts = [], spans = [];
-  let at = 0;
-  for (const d of durations) {
-    starts.push(at);
-    const span = Math.max(0, Number(d) || 0) + gapMs;
-    spans.push(span);
-    at += span;
-  }
-  return { starts, spans, total: at };
-}
-
-/** Which scene is playing `ms` into the reel, and how far into it: { index, offset }. */
-function locate(line, ms) {
-  const { starts, total } = line;
-  if (!starts.length) return { index: 0, offset: 0 };
-  const at = Math.max(0, Math.min(total, Number(ms) || 0));
-  let index = starts.length - 1;
-  while (index > 0 && starts[index] > at) index--;
-  return { index, offset: at - starts[index] };
-}
-
-/** A time for people: 83000 becomes "1:23". */
-function clockTime(ms) {
-  const s = Math.max(0, Math.floor((Number(ms) || 0) / 1000));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-}
-
-/** Typewriter captions finish typing at this share of the narration, so the words lead the voice. */
-const TYPE_SHARE = 0.7;
-
-/** ...but never type slower than this many characters a second. */
-const TYPE_MIN_CPS = 12;
-
-/** How many characters of `text` a typewriter caption shows `elapsedMs` into narration lasting `narrationMs`. */
-function typedLength(text, elapsedMs, narrationMs) {
-  const len = String(text ?? '').length;
-  if (!len) return 0;
-  const typingMs = Math.min(narrationMs * TYPE_SHARE, (len / TYPE_MIN_CPS) * 1000);
-  if (!(typingMs > 0)) return len;
-  return Math.max(0, Math.min(len, Math.ceil((len * elapsedMs) / typingMs)));
-}
-
-return { GAP_MS, WORDS_PER_SECOND, MIN_SCENE_MS, countWords, estimateSpeechMs, narrationMs, speechWatchdogMs, timeline, locate, clockTime, TYPE_SHARE, TYPE_MIN_CPS, typedLength };
-})();
-
 __m['narrator.js'] = (() => {
 // Who does the talking. A recorded clip when the reel has one for the scene; otherwise
 // the browser's own voice; otherwise (or with the sound off) a quiet timer that takes
@@ -11908,6 +12579,19 @@ const MISSING_TIMES = 3;
 const NETWORK_ERROR = 2;
 
 /**
+ * MediaError.MEDIA_ERR_DECODE: a recording that came and cannot be played. It is what Firefox says on a computer with no
+ * speakers, or as they are taken away, each time an instant after it has said that it plays (24 December 2026).
+ */
+const PLAY_ERROR = 3;
+
+/** How far on its sound must have gone, in ms, before a recording is one that plays. */
+const HEARD_MS = 200;
+
+/** How often a narrator looks whether a sound that says it plays moves on, in ms, and how many times it may be found where it was. */
+const STILL_MS = 1000;
+const STILL_TIMES = 4;
+
+/**
  * @param {object} o
  * @param {Array<{ say: string }>} o.scenes
  * @param {(scene: object) => ({ url: string, seconds: number } | null)} o.clipFor
@@ -11921,9 +12605,10 @@ const NETWORK_ERROR = 2;
  *   that plays while it is being recorded): the narrator waits for it rather than read the line in another voice
  * @param {() => boolean} [o.only]            true where a scene is said in its recording or not at all, as in a reel that has
  *   recordings on the website: a scene whose own was missing was read by the phone, between two in the voice somebody had
- *   chosen (Olly, 23 December 2026). It is asked for again, and only then left unsaid, with its words on the screen
- * @param {(index: number, how: 'asked' | 'found' | 'unsaid' | 'device') => void} [o.onMissing]  called, with `only`, as a scene's recording is
- *   missed, for the page to ask for the reel again; as it is found after all; or as its line goes unsaid; and, without it, as the device's voice reads a line
+ *   chosen (23 December 2026). It is asked for again, and only then left unsaid, with its words on the screen
+ * @param {(index: number, how: 'asked' | 'found' | 'unsaid' | 'device' | 'silent' | 'heard') => void} [o.onMissing]  called, with `only`, as a scene's recording is
+ *   missed, for the page to ask for the reel again; as it is found after all; or as its line goes unsaid; and, without it, as the device's voice reads a line;
+ *   and, either way, as a line that has its recording goes on without its sound, as the device cannot play it ('silent'), and once it is 'heard' after all
  * @param {() => void} [o.onArrive]           called when a recording that was waited for begins
  * @param {() => void} [o.onWait]            called when a recording's sound has to wait for more of it to come, and
  * @param {(ms: number) => void} [o.onSound]  when it begins or picks up again, with how far into it it is: on a slow
@@ -11946,6 +12631,7 @@ function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang = 'en-
   };
   const narrator = { lastSource: 'none', speak };
   let loaded = null;   // the clip the audio element has loaded, so resuming it does not fetch it again
+  const silent = new Set();   // the scenes that went on without their sound, by number
 
   function quietly(ms, done) {
     const id = timer.set(done, Math.max(0, ms));
@@ -12033,7 +12719,7 @@ function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang = 'en-
     if (!clip || !audio) return unrecorded(index, from, done);
 
     narrator.lastSource = 'clip';
-    let stopped = false, fallback = null, cut = null, at = from, tries = 0;
+    let stopped = false, fallback = null, cut = null, at = from, tries = 0, watch = null;
     const heard = () => !stopped && !fallback && !cut;   // what the audio element says is about this scene's recording, playing
     const fail = () => {
       if (!heard()) return;
@@ -12042,9 +12728,34 @@ function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang = 'en-
       // browser's own voice read a whole scene in another, robot voice (bug hunt on phones, 18 Dec 2026): it is only
       // for a recording that is not there.
       if (!online() || audio.error?.code === NETWORK_ERROR) { lost(); return; }
+      if (audio.error?.code === PLAY_ERROR) { unheard(); return; }
       if (only()) { fallback = missed(index, missing, done).stop; return; }
       fallback = unrecorded(index, 0, done).stop;   // the clip is missing or would not play: read it aloud instead
       onSound(0);
+    };
+    /**
+     * Goes on without its sound, from where that stopped, for as long as the rest of the line takes: this device has nothing
+     * to play it on. Asked for again and again it kept the reel at its first line for ever. The next line is tried afresh,
+     * so speakers put back are heard.
+     */
+    const unheard = () => {
+      at = Math.max(at, Math.round((audio.currentTime || 0) * 1000));
+      loaded = null;
+      narrator.lastSource = 'silent';
+      fallback = quietly(narrationMs(scene, clip) - at, done);
+      audio.pause();
+      silent.add(index);
+      onMissing(index, 'silent');
+      onSound(at);
+    };
+    /** Looks now and then whether the sound moves on: a device may say that it plays, and nothing more. */
+    let was = null, still = 0;
+    const look = () => {
+      if (stopped || fallback) return;
+      still = heard() && !audio.paused && audio.readyState >= 3 && audio.currentTime === was ? still + 1 : 0;
+      was = audio.currentTime;
+      if (still < STILL_TIMES) watch = timer.set(look, STILL_MS);
+      else unheard();
     };
     /** Waits for the internet, then asks for the recording again, from where it stopped. */
     const lost = () => {
@@ -12065,13 +12776,18 @@ function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang = 'en-
       arm();
       onWait();
     };
-    audio.onended = () => { if (heard()) done(); };
+    audio.onended = () => { if (heard()) { timer.clear(watch); done(); } };
     audio.onerror = fail;
     audio.onwaiting = () => { if (heard()) onWait(); };
     audio.onplaying = () => {
-      if (!heard()) return;
-      if (missing) { onMissing(index, 'found'); missing = 0; }
-      onSound(Math.round(audio.currentTime * 1000));
+      if (heard()) onSound(Math.round(audio.currentTime * 1000));
+    };
+    // found once it has been heard, not as it says that it plays, which a device with no speakers says of every one
+    audio.ontimeupdate = () => {
+      if (!heard() || !(missing || silent.has(index)) || audio.currentTime * 1000 < from + HEARD_MS) return;
+      onMissing(index, missing ? 'found' : 'heard');
+      missing = 0;
+      silent.delete(index);
     };
     // stopped by the device, not by stop() (which lets go of it first), nor at its end (which pauses it too), nor a pause
     // from before it was asked to play again (an event is heard only after what set it off has finished)
@@ -12091,11 +12807,13 @@ function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang = 'en-
       }
     };
     begin(from);
+    watch = timer.set(look, STILL_MS);
     return {
       from,
       stop() {
         stopped = true;
-        audio.onended = audio.onerror = audio.onwaiting = audio.onplaying = audio.onpause = null;
+        timer.clear(watch);
+        audio.onended = audio.onerror = audio.onwaiting = audio.onplaying = audio.ontimeupdate = audio.onpause = null;
         audio.pause();
         if (fallback) fallback();
         if (cut) cut.stop();
@@ -12424,6 +13142,24 @@ function swipeAsks({ dx = 0, dy = 0, ms = 0 } = {}) {
   return dx < 0 ? 'next' : 'back';
 }
 
+/** The least time between two moves by an arrow key held down, in ms: pictures that change more than three times a second can bring on a fit. */
+const HELD_MS = 350;
+
+/**
+ * Tells what a key held down asks from what a press does. The browser says a held key again some thirty times a second, and
+ * F held for three seconds filled the screen with the reel and shrank it again 36 times: one press does one thing, however
+ * long. An arrow, which `moves`, goes on moving while it is held, HELD_MS apart. Gives a function that is told each keydown
+ * and says whether it is one to leave alone. `now` is a clock in milliseconds.
+ */
+function heldKeys(now = () => performance.now()) {
+  let last = -Infinity;
+  return ({ repeat = false } = {}, moves = false) => {
+    if (repeat && (!moves || now() - last < HELD_MS)) return true;
+    last = now();
+    return false;
+  };
+}
+
 /** The two marks a reel shows on its picture for a moment when it is paused or played on by a press there, drawn 7 by 8. */
 const PULSE_ICONS = {
   pause: 'M0 0h2v8H0zM5 0h2v8H5z',
@@ -12444,7 +13180,7 @@ function pulseFor({ intro = false, ended = false, still = false } = {}, playingN
   return playingNow ? 'play' : 'pause';
 }
 
-return { SWIPE_PX, SWIPE_MS, swipeAsks, PULSE_ICONS, PULSE_MS, pulseFor };
+return { SWIPE_PX, SWIPE_MS, swipeAsks, HELD_MS, heldKeys, PULSE_ICONS, PULSE_MS, pulseFor };
 })();
 
 __m['main.js'] = (() => {
@@ -12458,7 +13194,7 @@ const { Player, sceneNews } = __m['player.js'];
 const { INTRO } = __m['reel.js'];
 const { saidNow, scenesOf, takeScenes } = __m['late.js'];
 const { clockTime, narrationMs, typedLength } = __m['timing.js'];
-const { PULSE_ICONS, PULSE_MS, pulseFor, swipeAsks } = __m['touch.js'];
+const { heldKeys, PULSE_ICONS, PULSE_MS, pulseFor, swipeAsks } = __m['touch.js'];
 const { filled, LANG_CODES, wordsFor } = __m['words.js'];
 const { transitionMs } = __m['transitions.js'];
 
@@ -12568,10 +13304,12 @@ async function start() {
     // once a recording has been heard in a chat, no other voice reads a line: a frame that lets none play at all still has the device's
     only: () => sounded && Boolean(window.pixelreelClips),
     onMissing: (index, how) => {
-      if (how !== 'asked' && unsaid.has(index) !== (how === 'unsaid')) {
-        if (how === 'unsaid') unsaid.add(index); else unsaid.delete(index);
+      const wordless = how === 'unsaid' || how === 'silent';   // it goes on without its sound: its words are all there is of it
+      if (how !== 'asked' && unsaid.has(index) !== wordless) {
+        if (wordless) unsaid.add(index); else unsaid.delete(index);
         fitCaption();
       }
+      if (how === 'silent' || how === 'heard') return;   // this device has nothing to play it on: nothing is missing
       document.dispatchEvent(new CustomEvent('pixelreel:missing', { detail: { scene: index + 1, how } }));   // the chat's page asks for the reel again (service/app-bridge.js)
     },
     onArrive: () => player.resync(),
@@ -12649,6 +13387,7 @@ async function start() {
   let fade = null;                          // a transition in progress: { from, kind, start, ms, t, still }
   let scrubbing = null;                     // dragging the progress bar: { resume }
   let asked = false;                        // a key has just asked for the scene that comes: said even while it is read (sceneNews)
+  const held = heldKeys();   // a key held down presses once
   const asking = (move) => { asked = true; try { move(); } finally { asked = false; } };
   let typed = 0, typedText = null;          // typewriter captions: how much of which caption is typed
   let shownCaption = null;
@@ -12843,6 +13582,7 @@ async function start() {
     if (to === null) return;
     e.preventDefault();
     e.stopPropagation();   // the arrow keys move a whole scene everywhere else
+    if (held(e, true)) return;
     leaveIntro();
     asking(() => player.seek(to));
   });
@@ -12892,7 +13632,8 @@ async function start() {
   muteBtn.onclick = () => player.toggleMuted();
   document.addEventListener('keydown', (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
-    if (e.target instanceof HTMLButtonElement && (e.key === ' ' || e.key === 'Enter')) return;
+    if (e.target instanceof HTMLButtonElement && (e.key === ' ' || e.key === 'Enter')) { if (e.repeat) e.preventDefault(); return; }   // held, it presses once
+    if (held(e, e.key.startsWith('Arrow'))) { if (e.key === ' ' || e.key.startsWith('Arrow')) e.preventDefault(); return; }
     if (e.key === ' ') { e.preventDefault(); playShown(); }
     else if (e.key === 'ArrowRight') { e.preventDefault(); leaveIntro(); asking(() => player.next()); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); leaveIntro(); asking(() => player.back()); }

@@ -123,8 +123,10 @@ nothing: an address that is not near one of the site's own gets the usual "Nothi
 and anything else under `/r/` gets "No reel here", which says the link may not be right.
 
 Search engines are asked to keep out (`noindex`, and `/robots.txt`) until it is chosen to
-have the website listed. Pixel Reel is open to everyone; `PIXELREEL_LISTED=1` lets them list it. Reels are never
-listed: every `/r/` answer says `noindex`. The robots that draw a link's picture where somebody
+have the website listed. `PIXELREEL_LISTED=1` lets them list it, and is on at pixelreel.pro (24 Dec 2026). Reels are never
+listed: every `/r/` answer says `noindex`, which a search engine obeys only on a page it may read, so `/robots.txt` lets
+the search engines (`SEARCH_ROBOTS`) read reels and keeps every other robot from them. The pages about somebody's own account
+(`UNLISTED_PAGES`) and an address with nothing there say `noindex` too. The robots that draw a link's picture where somebody
 posts it (X, LinkedIn, Facebook and the rest: `PREVIEW_ROBOTS` in `service/site.mjs`) are let in
 by name, listed or not, as X shows a bare address for a page its robot may not read.
 
@@ -292,6 +294,7 @@ connector (ready-made pictures only) and recorded by Peter with `npm run voices`
 | `voice-anna`, `voice-vera`, `voice-stuart`, `voice-charles`, `voice-paul` | Each narrator's hello, one line in their own voice, for "Hear Anna" and the rest ([Who reads](#who-reads)). |
 | `site-privacy`, `site-terms` | "Make a pixel reel about this" on the privacy and terms pages. A plain page gets the button by naming a reel in the comment at its top (`reel: site-privacy`). |
 | `gas-meter`, `pension-letter`, `volcano`, `cup-of-tea`, `offside-rule`, `blue-sky` | The examples. `pension-letter` is also the reel to watch first under the box on the home page (`FIRST_EXAMPLE` in `service/site.mjs`), and plays beside the letter in "Same letter, two ways" on How it works. |
+| `electric-wire`, `time-slows-down` | Hard questions, each with the one picture that answers it. They have a page of their own (`/watch/electric-wire`) and a poster among the examples on the other reels' pages, and none on the home page (`HARD` in `service/site.mjs`). |
 
 Change a reel's words and it needs recording again (`npm run voices <name>`); a test fails
 until it is. Change what a part of the page says, and change its reel to match. A picture's
@@ -426,8 +429,10 @@ looked like the old site.
 ### Version 7
 
 - **A film for the press kit.** The reel at the top of the home page, drawn frame by frame
-  into an MP4 with `npm run video pixel-reel -- --scale 3`, words on screen, to drop into a
-  post or a piece (`site/art/what-is-pixel-reel.mp4`; make it again if that reel changes).
+  into an MP4 with `npm run film`, words on screen, to drop into a post or a piece
+  (`site/art/what-is-pixel-reel.mp4`). It is made from `reels/pixel-reel-till`, as the live
+  site plays, and carries that reel's print: `test/press.test.js` fails until it is made
+  again after the reel changes.
 
 ### Version 8
 
@@ -8771,26 +8776,159 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 
 ### Version 423
 
-- **Who to ring, before a reel nobody has checked.** Over a reel about somebody's health, money, rights or
-  safety, in the place of the line that says what a reel is: who to ring, and "Nobody has checked this reel
-  yet." It is there from the first second of the wait. Once the reel's facts are known to stand, the second line
-  goes from an open page, its room kept; the number goes the next time the page is opened. Nothing more is pressed: Play is one press, as before
-  ([service.md](../service.md), "Who to ring").
-- **Each number is a key.** Paper and ink in the pixel frame, by day and by night, bigger than the words
-  round it, and a press on it rings. A full stop after one is left to a screen reader, as beside the frame
-  it stood on its own.
-- **The official page is under the reel**, checked or not, by its own name and its site's.
-- **An ordinary question's page is as it was**, to the pixel. On a phone of 375 by 667 with two numbers over the player,
-  the small keys at its foot are partly under the screen's edge; the big Play was on it at every size tried.
-- **Changing a line of a reel somebody made (Version 420) brings "Nobody has checked this reel yet" back**, as nobody has
-  checked the new words. A page already open says so the next time it is opened.
+- **Straight after paying, the first thing on the page is that it worked.** "Paid. Thank you." is the page's big words, once, and under them what was
+  taken, how many new reels there are and by which day, what a month costs from then, where to stop, and that a receipt is coming. It was one small
+  line under the box, "Thank you. That is paid.", which four fresh readers took five seconds to find, and none of them could then say what they had
+  bought, until when, or whether more would be taken.
+- **One screen for everybody signed in**: just paid, paying and back another day, and free. The box and what is beside it start and end on one line,
+  and are as wide together as the bar. Two things to try, not four, where they stand one over another.
+- **Make it is gold from the first**, and the line to write in is framed in ink. Gold round the line and white on the key, the key looked switched off.
+- **"10 reels left", in words.** "10 left" in a box of its own looked like a key, and did not say of what.
+- **The newest reel is one card with two keys in it, Watch and Send**, one size. Send it hung under the card, narrower than it, and Play was a small
+  square in its corner. Pressed on a computer, Send copies the link and says so under the keys, and the page moves up just far enough to show it: on
+  a laptop the words were under the bottom of the window, and the key looked dead.
+- **The things to try are their questions alone**, with a tick on the one put in: the arrow up said nothing to anybody. **Read by Imogen** says what the
+  name is.
+- **The round fellow on the hill stands clear of the key in the window's corner**, at the top of the page and at its foot.
 
-| Before and after on a phone. The stand-in's reels are of tea and the sky whatever is asked. |
+| Straight after paying, on a laptop and a phone: before, then now. The plan and its price are made up. |
 | --- |
-| ![Five phone pictures. Before: a reel for my dad has chest pain, with a big Play and nothing over it. After: over it, Happening now? Ring 999, the number on a white key, and Nobody has checked this reel yet. Then the same while it is written, over calpol and ibuprofen Ask a pharmacist, ring 111 or, in danger, 999, and over debt Ring National Debtline, free: 0808 808 4000.](log/v423-who-to-ring-phone.jpg) |
+| ![Two pictures each of a laptop and a phone. Before: What shall we make?, a box framed in gold with a white Make it, Thank you, that is paid, small under it, and a reel beside it that starts higher and ends sooner, with Send it hanging under it. Now: Paid. Thank you, then You paid 1 pound, you have 10 new reels to make by 24 January, and what it is a month from then; under it a box with a gold Make it, and level with it the newest reel in one card with Watch and Send.](log/v423-just-paid.jpg) |
 
-| Before and after on a laptop. |
+### Version 424
+
+- **The front page's big words are "Ask anything. Watch the answer."** They were "Watch it. Don't read it.", which said what to do with a reel and not
+  that you ask for one: 24 made-up visitors met the page both ways, and in 17 visits of 48 they saw that it takes a question, where 5 had. Shown the two
+  together, they opened the new words 29 times and the old 15. No more of them made a reel, and more first took it for something for children (17 of
+  48, where 7 had).
+- **Each half keeps to one line**, the second marked in gold as before. The words are longer, so they are a little smaller on a phone, and with OpenDyslexic's
+  wide letters; on a phone held on its side both halves share one line. With the biggest, widest letters on a phone they take three or four lines, where the
+  old words took four or five.
+
+| The front page on a laptop and a phone: before, then now. |
 | --- |
-| ![Four laptop pictures. Before: over the player, A pixel reel: a short cartoon, read aloud. After: Ask a pharmacist, ring 111 or, in danger, 999. Nobody has checked this reel yet. Then, under a reel, The official page: Options for dealing with your debts, GOV.UK. Last, an ordinary question's page, as it was.](log/v423-who-to-ring-laptop.jpg) |
+| ![Two pictures each of a laptop and a phone. Before: Watch it, then Don't read it marked in gold, over the box to make a reel. Now the same page says Ask anything, then Watch the answer marked in gold.](log/v424-ask-anything.jpg) |
 
-The pictures were taken before Versions 417 and 419 moved the buttons under a reel; nothing else in them has changed.
+### Version 425
+
+- **One line, everywhere.** "Ask anything. Watch the answer." is now in the browser's tab and a search's result, at the foot of every page, in the app's
+  own words and in the picture a shared link shows. The reel that explains Pixel Reel still says the old one, as its words are recorded.
+- **Reelie can be seen in the picture for a shared link.** A chat's small square shows only the middle of it, where there was nobody, and X lays
+  the page's name over its bottom left, where Reelie stood: Reelie stands right of the middle now, seen in both. A morning, as the home page
+  has, was tried too: five fresh readers of eight liked it better, which is not enough to say so, and the night stays.
+- **At the foot each sentence keeps to a line of its own** where there is no room for both, not "Ask anything. Watch / the answer."
+
+| The picture a shared link shows, whole and as a chat's small square: before, then now. |
+| --- |
+| ![Before: Watch it, Don't read it under a night sky, and a small round fellow in the bottom left corner, who is not in the small square. Now: Ask anything, Watch the answer, and the round fellow stands right of the middle, in the small square too.](log/v425-link-picture.jpg) |
+
+### Version 426
+
+- **While a reel is made, its picture is about what was asked, from the first second.** What somebody asked goes across the night sky in large letters, a
+  gold light reading along it, and up to six pictures picked for it pop up beside Reelie, about two seconds in: for "why has my gas bill gone up", a
+  meter, a house, a boiler, a washing machine, a bill and a calculator. For the first seven seconds or so there had been a face, a board with lines on it
+  and an empty strip, the same for everybody.
+- **Then each scene is drawn on a big screen that comes down**, more than twice as wide as the board was, over the last one, so the screen is never blank;
+  a copy of each flies to the film strip, as before.
+- **The pictures are the ones Claude Haiku picks for the writer anyway**, so they cost nothing more. Only its own are shown: the free look-up's, which stand
+  in for it where it is late, had an ox for "how do vaccines work" and a mourning dress for a reel about somebody who had died. Where it chose none, Reelie
+  waits alone under the words.
+- **A letter pasted in is never written across the sky**, nor a photo's words: those stay where only whoever is close can read them.
+- **The gold words under the picture say Making your reel** until the reel has its name. They said what was asked, which now stands over them and beside them.
+- **Stop and change my question stays where it is** when the reel is given a name of two lines. It dropped a line just as somebody might press it.
+- **Shown to eight fresh readers beside the one before**, twice each, in both orders, not told which was new. On a laptop all eight chose this one. On a
+  phone seven of eight did for a question about volcanoes, and all eight for one about a gas bill. A third way was tried, with every scene in a box of its
+  own on one cream board: it did no better than the old one, four to four ("like a worksheet"), so it is not here.
+
+| A reel being made, three seconds after Make it, on a laptop and a phone: before, then now. |
+| --- |
+| ![Two pictures each of a laptop and a phone. Before: Reelie beside a small board with grey lines on it, over an empty film strip. Now: why has my gas bill gone up in large letters across a night sky, and under it Reelie, a gas meter, a house, a boiler and a washing machine stand in a row on the film strip.](log/v426-the-wait.jpg) |
+
+### Version 427
+
+- **The press page is a newspaper, The Daily Pixel.** It had the logos and no picture of a reel, sent a writer with a question to a website for
+  programmers, and its first screen was half empty. Now its first screen has the line to copy, the address to write to, a film, and everything to use
+  in one file (`service/press.mjs` puts it together from the page itself, so nothing on the page can be missing from it).
+- **Seven pictures to print**, each a scene from a reel anybody can watch, 1920 by 1080, with Save under each in gold (`npm run site-art` draws them).
+- **The film says what is so.** It told writers "It's free" and "just ask Claude", as neither is any more. The reel it is made from is written and read
+  again (`reels/pixel-reel-till`), and the site plays that one too.
+- **The film goes in anybody's own page** with one line of code, as a made reel does (`/watch/pixel-reel/embed`).
+- **The small ads are where the logos, the colours and how to spell it went.** Lost: page three of a pension letter. Nobody has noticed.
+- **An email address breaks after its @**, and only where it has a line to itself and still does not fit: at the biggest letters on a phone the one on
+  the terms was cut in the middle of a word.
+- **On the terms, the address to write to for your money back can be pressed.** It was plain words, and broke in the middle of one.
+- Tried beside it: a plain page with every picture along the top. Eight fresh readers, each somebody different, were asked to find a picture they may
+  print and an address to write to, on that, this and the old page, with no names on them. The first time five chose this one, so what the plain one did
+  better (Save on every picture, the pictures before the facts) went into it; the second time seven did. The job went from hard (4.1 of 5) to easy (1.1).
+
+| The press page on a laptop and a phone: before, then now. |
+| --- |
+| ![Two pictures each of a laptop and a phone. Before: Pixel Reel, in brief, over two columns of words. Now: a newspaper's front page, The Daily Pixel, with Boring letters turned into cartoons over a large picture, a film beside it, and a gold Save it all in one file.](log/v427-daily-pixel.jpg) |
+
+### Version 428
+
+- **With nothing to play its sound on, a reel goes on without it.** Somebody opened a reel in Firefox on a computer with no speakers, pressed Play, and it
+  stood at its first picture for ever. Firefox says that a recording plays, and an instant later that it cannot, so the reel asked for its first line again
+  and again. Now each line that cannot be heard takes the time it would have taken, with every word of it under the picture, as with the sound turned off.
+  The next line is tried afresh, so speakers put back are heard. So too where they are taken away part of the way through a line, and where a device says
+  that it plays and nothing moves for four seconds.
+- **A key held down does one thing.** F held for three seconds filled the screen with the reel and shrank it again 42 times, and Space stopped it and
+  started it 120 times. A screen that flashes more than three times a second can bring on a fit. The arrows still go on while they are held, at most three
+  scenes a second. So in both players, here and in a chat.
+
+### Version 429
+
+- **A reel plays in half a phone's screen.** With another app in the other half, a reel that filled its own half had a picture 12 pixels tall: its words
+  and its keys stood side by side under it, two rows of them. In a half screen (up to 34rem tall and 35 wide) the words now have the whole width, the keys
+  one row, and the reel's name and time go, so its picture is 210 pixels tall of 360, and a phone on its side gives it 244 of 375 where it had 203. In the
+  biggest letters the picture was not there at all; it has at least a third of the height, but for the very smallest halves, where the words come first.
+- **"Make another?" keeps inside its box however large the letters are.** With a phone's own letters one size larger the ways to sign in ran 23 pixels off
+  the screen, and at twice the size 193. Their words may take a second line now, and nothing goes past the edge up to twice the size.
+- **A reel has its picture in Firefox 115**, the last for Windows 7 and 8, on a short laptop's screen. That browser does not know `:has()`, and one rule it
+  cannot read throws away every other rule in the same list, so the player stood in half its width with a picture 0 by 0. No list in `site.css` mixes
+  `:has()` with anything else now, and a test holds it to that.
+
+| Half a phone's screen, and "Make another?" with letters half as large again: before, then now |
+| --- |
+| ![Two pairs of pictures from a phone. Before: half a screen with a sliver of picture over the words and four large keys, and ways to sign in cut off at the right edge. Now: a house fills the picture over two lines of words and one row of keys, and the ways to sign in are inside their box](log/v429-half-a-screen.jpg) |
+
+### Version 430
+
+- **The picture bank is somewhere to play.** It was a list, 600 screens long on a phone, that nobody would stay on. Now its first screen is a child's
+  flap book cut in four, "A penguin / eats / a double-decker bus / on Mars", and the player acts it out beside it. Any line pressed turns over. Mix it
+  all up turns all four: there are 7.8 million of them (`site/js/daft.js`, its lists `site/js/daft-list.js`).
+- **A cartoon can be sent.** Its address says what is in it, the picture its link shows is that cartoon, and it opens on it.
+- **Every picture is on a shelf**, one a group, slid along or opened out, so the page is about ten screens, not 600.
+- **What a search is called comes first.** "Cat" gave cows and catfish before a cat.
+- **The box to find a picture is at the very top**, and what it finds takes the place of the rest.
+- Tried beside it: a guessing game, a picture slowly coming clear, whose first screen looked broken to three of eight. Eight fresh readers, each
+  somebody different, were asked to find an otter, and which page they would stay on. The first time seven chose the flap book, but the box was under it
+  and they looked in the wrong place, so it was not put in. With the box at the top all eight chose it, and all eight went straight to the box.
+
+| The picture bank on a laptop and a phone: before, then now. |
+| --- |
+| ![Two pictures each of a laptop and a phone. Before: Picture bank over four rows of small buttons naming groups, then small animals in pale boxes. Now: a book of four flaps saying A penguin, eats, a double-decker bus, on Mars, beside a large picture of a penguin on Mars with a red bus in its beak, and under them Mix it all up in gold and Send to a friend.](log/v430-bank-play.jpg) |
+
+### Version 431
+
+- **When the robot check wants a tick, the tick box is in sight, and the page says to tick it.** Most people never meet Cloudflare's robot check. Now and
+  then it is not sure of somebody and wants a tick in a box. That box came under the foot of a small phone's screen, and so did the words, which were "One
+  moment.": somebody waited on the page while the page waited on them, for two minutes, and was then told it did not work. Now the box comes to the middle
+  of the screen as Make it is pressed, and the words are "Tick the box to show you are not a robot." So too for Make a simpler one, Make a shorter one and
+  signing in. Wanted while they are still typing, it moves nothing: it comes into sight at the press.
+  On a phone 360 wide or less Cloudflare's wide box ran out of its panel, and at 320 off the screen: there it is their narrow one.
+
+| A small phone (320 x 568) and a low laptop window (1280 x 580), as Make it is pressed and a tick is wanted: before, then now |
+| --- |
+| ![Two pictures each of a phone and a laptop. Before: the box with a question in it, Make it grey, and Cloudflare's box under the foot of the screen, or half of it. Now: Verify you are human, whole, in the middle of the screen, and under it Tick the box to show you are not a robot](log/v431-the-tick-in-sight.jpg) |
+
+### Version 432
+
+- **A reel's own link in the box opens that reel.** Somebody of 74 was sent a reel, went to the site, and put its link in the box, which says "A link, a
+  question, anything". They were made another reel of it, five times of five, and it was the one free reel they had: "Sign in to make more." Now the box
+  says "That is a reel already. Watch it" as the link goes in, and Make it opens it too. Nothing is made, and nothing is counted. So too without its
+  "https", with a "www." in front, and with "Look at this" before it.
+
+| A reel's own link put in the box, on a phone and a laptop: before, then now |
+| --- |
+| ![Two pictures each of a phone and a laptop. Before: another reel being made, called by the letters of the link. Now: the box with the link in it, and under it That is a reel already, Watch it](log/v432-its-own-link.jpg) |

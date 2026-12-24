@@ -564,6 +564,8 @@ export function createBank(pictures, names, { twoMeanings, senses } = {}) {
     clashes: [...new Set(clashes)],
     named,
     twoMeanings: twoMeaning,
+    /** Which way the picture called `wanted` faces: 'left', as every animal and vehicle in the bank does, or null for what has no front. */
+    front(wanted) { return FACES_LEFT.has(this.find(wanted)?.group) ? 'left' : null; },
     senses: (wanted) => meant.get(keysOf(wanted).find((key) => meant.has(key))) ?? [],
     places: pictures.filter(isPlace).map((picture) => ({ name: picture.name, says: picture.says ?? picture.name.replace(/-/g, ' ') })).sort((a, b) => (a.name < b.name ? -1 : 1)),
     /** Takes one more picture ({ name, says, rows, colours? }), unless its name finds one already or means two things. True if it was taken. */
@@ -769,7 +771,7 @@ export function senseIn(senses, text, least = 1) {
  * says the word itself of it: a bank labelled "The council" is no bank of a river, whatever is said there, and a
  * picture the reel brought itself (`own`) is its own business.
  */
-function meanings(raw, bank, own) {
+export function meanings(raw, bank, own = {}) {
   const title = typeof raw?.title === 'string' ? raw.title : '', whole = reelTexts(raw).join('. ');
   return (value, label, said) => {
     const senses = typeof value === 'string' && !Object.hasOwn(own, value) ? bank.senses?.(value) ?? [] : [];
@@ -954,6 +956,11 @@ export function fill(given, bank, { matched = null, standIns = null, chosen = fa
     }
     // the bank's animals and vehicles face left, so one that walks to the right is turned round: a bee flew in backwards
     for (const thing of things) if (thing?.flip === undefined && Object.hasOwn(drawings, thing?.is) && FACES_LEFT.has(bank.find(thing.is)?.group) && goesRight(thing, moves)) thing.flip = true;
+  }
+  // what carries something along in a picture of ways is a thing as any other
+  for (const picture of Array.isArray(raw?.scenes) ? raw.scenes.map((scene) => scene?.picture) : []) if (picture?.type === 'ways' && Array.isArray(picture.ways)) {
+    for (const way of picture.ways) if (typeof way?.on === 'string') way.on = named(way.on);
+    for (const key of ['beat', 'between']) if (typeof picture[key] === 'string') picture[key] = named(picture[key]);
   }
   const pale = paleUnderStains(raw, drawings);
   if (found.length || missing.length || coloured || pale) raw.drawings = drawings;
@@ -1306,6 +1313,7 @@ export function keptBank(store, bank = createBank(), { now = () => Date.now(), l
     named: (wanted) => bank.named?.(wanted) ?? null,
     barredAs: (key) => bank.barredAs?.(key) ?? false,
     senses: (wanted) => bank.senses?.(wanted) ?? [],
+    front: (wanted) => bank.front?.(wanted) ?? null,
     findPlace: (wanted) => bank.findPlace?.(wanted) ?? null,
     get places() { return bank.places ?? []; },
     things: () => [...(bank.things?.() ?? []), ...[...waiting].map((name) => ({ name, says: name.replace(/-/g, ' '), words: [] }))],

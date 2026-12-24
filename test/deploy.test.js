@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer as createWebServer } from 'node:http';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { changedSettings, settingsOf } from '../scripts/deploy.mjs';
 import { main as rollback, numberOf, tooOld } from '../scripts/rollback.mjs';
-import { keptNote, liveCheck, steady } from '../scripts/live-check.mjs';
-import { createService } from '../service/server.mjs';
+import { keptNote, liveCheck, openPage, steady, wwwFault } from '../scripts/live-check.mjs';
+import { createService, properHome } from '../service/server.mjs';
 import { Reels } from '../service/reels.mjs';
 import { DiskStore } from '../service/store.mjs';
 
@@ -85,6 +86,30 @@ describe('the live check', () => {
     assert.equal(keptNote({ commit: 'abc' }), null, 'a service that keeps none says nothing');
     assert.equal(keptNote(null), null);
     assert.equal(keptNote({ kept: { ready: 'many' } }), null);
+  });
+
+  it('sees that www. goes to the same page at the site\'s own address, where the site has one', async () => {
+    const asked = [], answering = (status, to = null) => async (url) => { asked.push(url); return { status, to }; };
+    assert.equal(await wwwFault('https://reels.example', answering(301, 'https://reels.example/plans?from=paper')), null);
+    assert.deepEqual(asked, ['https://www.reels.example/plans?from=paper']);
+    assert.match(await wwwFault('https://reels.example', answering(200)), /answered 200, not the same page/);
+    assert.match(await wwwFault('https://reels.example', answering(301, 'https://reels.example/')), /to https:\/\/reels\.example\/, not/);
+    assert.equal(await wwwFault(site, answering(500)), null, 'one on this machine has no such name');
+  });
+
+  it('asks for www. as somebody opening a page does, or the service would leave it where it is', async () => {
+    // the service's own rule, for a site whose name this machine's server is given
+    const www = createWebServer((req, res) => {
+      const home = properHome({ method: req.method, url: req.url, headers: { ...req.headers, host: 'www.reels.example' } }, 'https://reels.example');
+      res.writeHead(home ? 301 : 200, home ? { location: home } : {}).end('a page');
+    });
+    await new Promise((ok) => www.listen(0, '127.0.0.1', ok));
+    try {
+      const here = `http://127.0.0.1:${www.address().port}`, there = (open) => wwwFault('https://reels.example', (url) => open(url.replace('https://www.reels.example', here)));
+      assert.equal(await there(openPage), null);
+      // Node's fetch says it is a script, so the first release with this check failed on a site that was right
+      assert.match(await there(async (url) => ({ status: (await fetch(url, { redirect: 'manual' })).status, to: null })), /answered 200/);
+    } finally { www.closeAllConnections(); await new Promise((ok) => www.close(ok)); }
   });
 
   it('fails when the commit served is not the one deployed, or the log has errors', async () => {

@@ -1,10 +1,13 @@
 // The emails an account is sent, and when. The words are createLetters: the number to sign in with, a welcome, a month's reels
-// all made, something new for whoever asked (scripts/news.mjs), and, for whoever pays, that they paid, that their card did not, and that their plan stopped or ended. Each is
+// all made, something new for whoever asked (scripts/news.mjs), and, for whoever pays, that they paid, that their card did not, and that their plan stopped or ended;
+// and what the site's owner asked to be told by email (owner.mjs). Each is
 // { subject, text, html, headers }: a few words, one button, the site's own look, and the same said in plain text. Nothing in them says whether they
 // were opened. Every one but those to sign in and about money has a way to stop them all in one press. Post sends them: what
 // is sent holds up nobody, and one that cannot go is a line in the log.
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { periodEnds } from '../site/js/given.js';
+import { asItIs } from './keep-awake.mjs';
+import { daySays, WHO_AT, WHO_SAYS } from '../site/js/till.js';
 
 const escape = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const FONT = "font-family:Lexend,Verdana,Tahoma,sans-serif;";
@@ -12,12 +15,24 @@ const kept = (day) => String(day).replace(/ /g, '\u00a0');   // a date never bre
 const reels = (n) => `${n} new reel${n === 1 ? '' : 's'}`;
 
 /**
- * One email. `title` is the big words, `mark` the part of them on gold, `number` one to type, `lines` a line each, `button`
- * { words, to }, `after` what is said under it, quieter, and `why` why they were sent it. `stops`, on every one but those to
- * sign in and about money, says whose emails its Stop these emails stops (stopsOf), which their mail program may offer too.
+ * The picture at the top of an email, by its name (scripts/email-art.mjs draws them), and what it says to whoever does not see it. The same one
+ * in everybody's, so that fetching it says nothing of who did. With their words covered, people told five emails apart 12 times in 20
+ * while all looked alike, and 20 in 20 with these (24 Dec 2026).
  */
-function letter(baseUrl, { subject, before, title, mark = '', number = '', lines = [], button = null, after = [], why, stops = null }) {
-  const stop = stops && `${baseUrl}/stop#${stops}`;
+export const EMAIL_PICTURES = {
+  signin: 'A door at night, and its key.', welcome: 'Your seat at the pictures.', used: 'A film reel, all wound out.', news: 'A present in the light.', paid: 'A gold ticket on a red carpet.',
+  failed: 'A card that a card machine will not take.', stopped: 'A curtain, half drawn.', ended: 'A curtain that has come down.'
+};
+
+/**
+ * One email. `picture` names what stands at its top, `title` is the big words, `mark` the part of them on gold, `number` one to type, `lines` a line each, `button`
+ * { words, to }, `after` what is said under it, quieter, and `why` why they were sent it, with `who`, where the terms say who sells, the way there. `stops`, on every one but those to
+ * sign in and about money, says whose emails its Stop these emails stops (stopsOf), which their mail program may offer too. `tag` is its kind
+ * (LETTERS, numbers.mjs), which Resend is told, and its button's address says (`?mail=`), so that how many are pressed can be counted (site/js/came.js).
+ */
+function letter(baseUrl, { subject, before, picture = '', title, mark = '', number = '', lines = [], button = null, after = [], why, who = false, stops = null, tag = null }) {
+  if (tag && tag !== 'signin') { const to = new URL(button.to); to.searchParams.set('mail', tag); button = { ...button, to: to.href }; }
+  const stop = stops && `${baseUrl}/stop#${stops}`, from = who && `${baseUrl}${WHO_AT}`;
   const p = (words, more = '') => `<p style="margin:0 0 14px;${FONT}font-size:18px;line-height:1.5;color:#141b2d;${more}">${words}</p>`;
   const html = `<!doctype html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only"><title>${escape(subject)}</title></head>
@@ -26,76 +41,79 @@ function letter(baseUrl, { subject, before, title, mark = '', number = '', lines
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#8bcff5;"><tr><td align="center" style="padding:28px 14px 36px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;">
 <tr><td style="padding:0 4px 16px;"><a href="${baseUrl}/" style="${FONT}font-size:22px;font-weight:800;color:#141b2d;text-decoration:none;"><img src="${baseUrl}/site/art/icon-128.png" width="44" height="44" alt="" style="vertical-align:middle;border:0;margin-right:10px;">Pixel Reel</a></td></tr>
-<tr><td style="background:#fffcf2;border:4px solid #141b2d;padding:26px 24px 14px;">
+${picture ? `<tr><td style="background:#141b2d;border:4px solid #141b2d;border-bottom:0;font-size:0;line-height:0;"><img src="${baseUrl}/site/art/email-${picture}.png" width="512" alt="${EMAIL_PICTURES[picture]}" style="display:block;width:100%;height:auto;border:0;${FONT}font-size:16px;line-height:2.5;text-align:center;color:#fffcf2;"></td></tr>
+` : ''}<tr><td style="background:#fffcf2;border:4px solid #141b2d;padding:${picture ? 22 : 26}px 24px 14px;">
 <h1 style="margin:0 0 18px;${FONT}font-size:27px;line-height:1.25;font-weight:800;color:#141b2d;">${escape(title)}${mark ? ` <span style="display:inline-block;background:#ffcc4d;padding:0 8px;">${escape(mark)}</span>` : ''}</h1>
 ${number ? `<p style="margin:0 0 16px;${FONT}font-size:40px;line-height:1.2;font-weight:800;letter-spacing:8px;color:#141b2d;">${escape(number)}</p>\n` : ''}${lines.map((line) => p(escape(line))).join('\n')}
 ${button ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 22px;"><tr><td style="background:#ffcc4d;border:4px solid #141b2d;border-bottom-width:8px;"><a href="${escape(button.to)}" style="display:inline-block;padding:13px 24px;${FONT}font-size:19px;font-weight:700;color:#141b2d;text-decoration:none;">${escape(button.words)}</a></td></tr></table>` : ''}
 ${after.map((line) => p(escape(line), 'font-size:16px;color:#454f68;')).join('\n')}</td></tr>
-<tr><td style="padding:18px 4px 0;"><p style="margin:0;${FONT}font-size:15px;line-height:1.6;color:#141b2d;">${escape(why)}${stop ? ` <a href="${escape(stop)}" style="color:#141b2d;">Stop these emails</a>.` : ''}</p></td></tr>
+<tr><td style="padding:18px 4px 0;"><p style="margin:0;${FONT}font-size:15px;line-height:1.6;color:#141b2d;">${escape(why)}${from ? ` <a href="${escape(from)}" style="color:#141b2d;">${WHO_SAYS}</a>.` : ''}${stop ? ` <a href="${escape(stop)}" style="color:#141b2d;">Stop these emails</a>.` : ''}</p></td></tr>
 </table></td></tr></table></body></html>
 `;
-  const text = [`${title}${mark ? ` ${mark}` : ''}`, number, ...lines, button ? `${button.words}:\n${button.to}` : '', ...after, `${why}${stop ? `\nStop these emails: ${stop}` : ''}`, `Pixel Reel\n${baseUrl}`].filter(Boolean).join('\n\n');
+  const text = [`${title}${mark ? ` ${mark}` : ''}`, number, ...lines, button ? `${button.words}:\n${button.to}` : '', ...after, `${why}${from ? `\n${WHO_SAYS}: ${from}` : ''}${stop ? `\nStop these emails: ${stop}` : ''}`, `Pixel Reel\n${baseUrl}`].filter(Boolean).join('\n\n');
   // a mail program's own Unsubscribe presses the same, by the standard it goes by (RFC 8058)
   const headers = stops ? { 'List-Unsubscribe': `<${baseUrl}/account/stop?who=${stops}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } : null;
-  return { subject, text: `${text}\n`, html, ...(headers ? { headers } : {}) };
+  return { subject, text: `${text}\n`, html, ...(headers ? { headers } : {}), ...(tag ? { tag } : {}) };
 }
 
-const DAY = 86_400_000;
-const dayOf = (at) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(at);
+/** A day as the pages say it, in the time zone kept with what they pay, or, with none, the UK's. */
+const dayOf = (at, zone) => daySays(at, zone ?? 'Europe/London');
 const every = (allowance) => `every ${allowance.period === 'day' ? 'day' : 'month'}`;
 
 /** What whoever changed their mind has to ask for their money back in, from the day they first paid. */
 export const MIND_DAYS = 14;
 
-/** The emails, from the website at `baseUrl`. `free` is a free account's allowance ({ most, period }, or null for no limit), and `seller` who sells (null with no till). */
-export function createLetters({ baseUrl, free = null, seller = null }) {
+/** The emails, from the website at `baseUrl`. `free` is a free account's allowance ({ most, period }, or null for no limit), `seller` who sells (null with no till), and `who` whether the terms say whose name and address that is. */
+export function createLetters({ baseUrl, free = null, seller = null, who = false }) {
   const make = `${baseUrl}/#make`, account = `${baseUrl}/you`, joined = 'You have a Pixel Reel account.';
   const pays = `You pay for Pixel Reel by the month.${seller ? ` Sold by ${seller.name}. Questions? ${seller.email}` : ''}`;
   const afterwards = free ? `Then you have ${free.most} free reel${free.most === 1 ? '' : 's'} ${every(free)}.` : 'Then your account is free again.';
   return {
     /** The number to sign in with, and the link that does the same. */
     signIn: ({ number, link }) => letter(baseUrl, {
-      subject: `${number} is your Pixel Reel number`, before: 'Type it on the page you came from.', title: 'Your number', number,
+      subject: `${number} is your Pixel Reel number`, before: 'Type it on the page you came from.', picture: 'signin', title: 'Your number', number,
       lines: ['Type it on the page you came from.'], button: { words: 'Or sign in here', to: link },
-      after: ['It works once, for 30 minutes.'], why: 'Did you not ask for this? Then do nothing. Nobody can sign in without it.'
+      after: ['It works once, for 30 minutes.'], why: 'Did you not ask for this? Then do nothing. Nobody can sign in without it.', tag: 'signin'
     }),
     /** Once, as somebody joins. */
     welcome: ({ stops }) => letter(baseUrl, {
-      subject: "You're in. Make your first reel", before: free ? `${free.most} free reel${free.most === 1 ? '' : 's'} ${every(free)}.` : 'Ask it anything.', title: "You're in.", ...(free ? { mark: `${free.most} reel${free.most === 1 ? '' : 's'} to make.` } : {}),
+      subject: "You're in. Make your first reel", before: free ? `${free.most} free reel${free.most === 1 ? '' : 's'} ${every(free)}.` : 'Ask it anything.', picture: 'welcome', title: "You're in.", ...(free ? { mark: `${free.most} reel${free.most === 1 ? '' : 's'} to make.` } : {}),
       lines: ['Ask a question, or give it a letter you do not want to read.', ...(free ? [`You get ${free.most} more ${every(free)}, free.`] : [])], button: { words: 'Make a reel', to: make },
-      after: ['Everything you make is kept in Your reels, on every device you sign in on.'], why: joined, stops
+      after: ['Everything you make is kept in Your reels, on every device you sign in on.'], why: joined, stops, tag: 'welcome'
     }),
-    /** A month's reels all made: `most` of them, when more come (`back`), whether they are free (`paying` false), and the cheapest plan with more (`plan`, { reels, price }, or null for none). */
-    used: ({ most, more = most, back, paying = false, plan = null, stops }) => letter(baseUrl, {
-      subject: `You have made your ${most} for this month`, before: `${more} more come on ${dayOf(back)}.`, title: `All ${most} made.`,
-      lines: [`${more} more come on ${kept(dayOf(back))}${paying ? '' : ', free'}.`, ...(plan ? [`Want more now? ${plan.reels} a month is\u00a0${plan.price}.`] : [])],
-      button: plan ? { words: 'See the plans', to: `${baseUrl}/plans` } : { words: 'See your reels', to: `${baseUrl}/yours` }, why: joined, stops
+    /** A month's reels all made: `most` of them, when more come (`back`), whether they are free (`paying` false), and the cheapest plan with more (`plan`, { reels, price }, or null for none). Each day here and below is said in `zone`. */
+    used: ({ most, more = most, back, zone = null, paying = false, plan = null, stops }) => letter(baseUrl, {
+      subject: `You have made your ${most} for this month`, before: `${more} more come on ${dayOf(back, zone)}.`, picture: 'used', title: `All ${most} made.`,
+      lines: [`${more} more come on ${kept(dayOf(back, zone))}${paying ? '' : ', free'}.`, ...(plan ? [`Want more now? ${plan.reels} a month is\u00a0${plan.price}.`] : [])],
+      button: plan ? { words: 'See the plans', to: `${baseUrl}/plans` } : { words: 'See your reels', to: `${baseUrl}/yours` }, why: joined, stops, tag: 'used'
     }),
     /** Something new, to whoever ticked New things: `title`, a few `lines` and one `button`. */
-    news: ({ title, lines, button, stops }) => letter(baseUrl, { subject: title, before: lines[0], title, lines, button, why: 'You asked for emails about new things.', stops }),
-    /** Money taken: `taken` now, for `plan` of `count` reels a month, and `price` again on `next`. The `first` time, with how to have it back. */
-    paid: ({ plan, taken, price, count, next, first = false, now }) => letter(baseUrl, {
-      subject: `Thank you. You paid ${taken}`, before: `${plan}: ${reels(count)} a month.`, title: 'Thank you.', mark: `${taken} paid.`,
-      lines: [`${plan}: ${reels(count)} a month.`, ...(next ? [`The next ${price} is on ${kept(dayOf(next))}.`] : [])], button: { words: 'Make a reel', to: make },
-      after: ['Stop any time, in one press, in your account.', ...(first ? [`Changed your mind? Email us by ${kept(dayOf(now + MIND_DAYS * DAY))} and you get it all back.`] : [])], why: pays
+    news: ({ title, lines, button, stops }) => letter(baseUrl, { subject: title, before: lines[0], picture: 'news', title, lines, button, why: 'You asked for emails about new things.', stops, tag: 'news' }),
+    /** Money taken: `taken` now, for `plan` of `count` reels a month, and `price` again on `next`. The first time, with until when they may have it all back (`refund`). */
+    paid: ({ plan, taken, price, count, next, refund = null, zone = null }) => letter(baseUrl, {
+      subject: `Thank you. You paid ${taken}`, before: `${plan}: ${reels(count)} a month.`, picture: 'paid', title: 'Thank you.', mark: `${taken} paid.`,
+      lines: [`${plan}: ${reels(count)} a month.`, ...(next ? [`The next ${price} is on ${kept(dayOf(next, zone))}.`] : [])], button: { words: 'Make a reel', to: make },
+      after: ['Stop any time, in one press, in your account.', ...(refund ? [`Changed your mind? Email us by ${kept(dayOf(refund, zone))} and you get it all back.`] : [])], why: pays, who, tag: 'money'
     }),
     /** A card that did not pay for the next month, whose payer has `left` of the last one's reels to make, and `count` once it pays. */
     failed: ({ plan, price, left, count }) => letter(baseUrl, {
-      subject: 'Your card did not pay', before: 'Change it to keep your plan.', title: 'Your card did not pay.',
+      subject: 'Your card did not pay', before: 'Change it to keep your plan.', picture: 'failed', title: 'Your card did not pay.',
       lines: [`We could not take ${price} for ${plan}.`, left ? `You can still make ${reels(left)}, for a few days.` : `Change it, and you have ${count} more to make.`], button: { words: 'Change card', to: account },
-      after: ['If you do nothing, your plan ends and you go back to free.'], why: pays
+      after: ['If you do nothing, your plan ends and you go back to free.'], why: pays, who, tag: 'money'
     }),
     /** Stopped, by them: what they paid for is theirs `until` then, or, where it was over already (null), nothing is; and until when they may have it all back (`refund`), if they still may. */
-    stopped: ({ until, refund = null }) => letter(baseUrl, {
-      subject: 'You have stopped paying', before: 'Nothing more will be taken.', title: 'You have stopped.',
-      lines: ['Nothing more will be taken.', until ? `You keep what you paid for until ${kept(dayOf(until))}. ${afterwards}` : afterwards.replace(/^Then you/, 'You').replace(/^Then your/, 'Your')], button: { words: 'Your account', to: account },
-      after: [...(refund ? [`Want your money back? Email us by ${kept(dayOf(refund))} and you get it all.`] : []), 'Changed your mind? Start again there, any time.'], why: pays
+    stopped: ({ until, refund = null, zone = null }) => letter(baseUrl, {
+      subject: 'You have stopped paying', before: 'Nothing more will be taken.', picture: 'stopped', title: 'You have stopped.',
+      lines: ['Nothing more will be taken.', until ? `You keep what you paid for until ${kept(dayOf(until, zone))}. ${afterwards}` : afterwards.replace(/^Then you/, 'You').replace(/^Then your/, 'Your')], button: { words: 'Your account', to: account },
+      after: [...(refund ? [`Want your money back? Email us by ${kept(dayOf(refund, zone))} and you get it all.`] : []), 'Changed your mind? Start again there, any time.'], why: pays, who, tag: 'money'
     }),
+    /** What the site's owner asked to be told (owner.mjs): `title`, and a few `lines`. */
+    owner: ({ title, lines }) => letter(baseUrl, { subject: title, before: lines[0] ?? '', title, lines, button: { words: 'Your alerts', to: `${baseUrl}/owner#alerts` }, why: 'You are told this because Pixel Reel is yours. Choose what you are told on that page.' }),
     /** Ended, as the card never paid. */
     ended: ({ plan, price }) => letter(baseUrl, {
-      subject: 'Your plan has ended', before: 'Nothing more will be taken.', title: 'Your plan has ended.',
+      subject: 'Your plan has ended', before: 'Nothing more will be taken.', picture: 'ended', title: 'Your plan has ended.',
       lines: [`Your card did not pay ${price} for ${plan}, so nothing more will be taken.`, afterwards.replace(/^Then you/, 'You').replace(/^Then your/, 'Your')], button: { words: 'See the plans', to: `${baseUrl}/plans` },
-      after: ['Every reel you made is still yours.'], why: pays
+      after: ['Every reel you made is still yours.'], why: pays, who, tag: 'money'
     })
   };
 }
@@ -111,23 +129,29 @@ export function stopsWho(secret, words) {
 
 /**
  * Sends them, by `mail(message)`, each held to `budget` (MailBudget) by how much it matters. `accounts` says who wants which,
- * `letters` what they say, and `plan(account, most, place)` the cheapest plan with more than `most` reels (Till.more). Each of its own calls is over when the email has gone, or cannot, and none ever throws.
+ * `letters` what they say, and `plan(account, most, place)` the cheapest plan with more than `most` reels (Till.more). `owner` (Owner, owner.mjs), where there is one,
+ * is told of a new account and of what became of a payment, as these are where each is known. Each of its own calls is over when the email has gone, or cannot, and none ever throws.
  */
 export class Post {
-  constructor({ letters, accounts, mail, budget, secret, plan = () => null, now = () => Date.now(), log = () => {} }) {
-    Object.assign(this, { letters, accounts, mail, budget, secret, plan, now, log });
+  constructor({ letters, accounts, mail, budget, secret, plan = () => null, owner = null, during = asItIs, now = () => Date.now(), log = () => {} }) {
+    Object.assign(this, { letters, accounts, mail, budget, secret, plan, tells: owner, during, now, log });
   }
 
-  /** Sends `message` to `to` as `kind` of the day's (MailBudget), named `what` in the log: whether it went. */
-  async #send(to, message, kind, what) {
+  /** Sends `message` to `to` as `kind` of the day's (MailBudget), named `what` in the log: whether it went. Nobody waits for it, so the service stays awake until it has (`during`, keep-awake.mjs). */
+  #send(...email) {
+    return this.during('an email being sent', this.#sent(...email));
+  }
+
+  async #sent(to, message, kind, what) {
     let taken = null;
     try {
       taken = await this.budget.take(kind);
       if (!taken) { this.log(`post: ${what} was not sent: there is no room for it in today's emails`); return false; }
       await this.mail({ to, ...message });
+      this.tells?.mailed(message.tag, 'sent', to);
       return true;
     } catch (err) {
-      if (taken && err.unsent) await this.budget.giveBack(taken).catch(() => {});
+      if (taken) await this.budget.refused(taken, err).catch(() => {});
       this.log(`post: ${what} could not be sent: ${err.message}`);
       return false;
     }
@@ -136,17 +160,22 @@ export class Post {
   /** Somebody new, `account`: told once what they have. One opened again after it was closed (`again`) is not. */
   async welcome(account) {
     if (!account.new || account.again) return false;
+    this.tells?.joined(account);
     return this.#send(account.email, this.letters.welcome({ stops: stopsOf(this.secret, account.id) }), 'welcome', 'a welcome');
   }
 
-  /** A reel of account `id`'s is made, asked for from `place`: where it was the last its `allowance` had (Door.allowanceOf), they are told when more come, once a month at most, and never where they said no. */
-  async used(id, allowance, place = null) {
+  /** A reel of account `id`'s is made, asked for from `place`, in time zone `zone`: where it was the last its `allowance` had (Door.allowanceOf), they are told when more come, once a month at most, and never where they said no. */
+  used(id, allowance, place = null, zone = null) {
+    return this.during('an email being sent', this.#used(id, allowance, place, zone));
+  }
+
+  async #used(id, allowance, place, zone) {
     try {
       // where the next month's payment is late or on its way, nobody can say when more come, and an email about the card has gone
       if (!allowance?.most || allowance.period === 'day' || (allowance.period === 'paid' && allowance.until <= this.now()) || !(await this.accounts.usedUp(id, allowance))) return false;
       const account = await this.accounts.find(id), paying = allowance.period === 'paid';
       const back = paying ? allowance.until : periodEnds(allowance.period, this.now());
-      return this.#send(account.email, this.letters.used({ most: allowance.most, more: allowance.then, back, paying, plan: this.plan(account, allowance.most, place), stops: stopsOf(this.secret, id) }), 'other', 'that a month\'s reels are all made');
+      return this.#send(account.email, this.letters.used({ most: allowance.most, more: allowance.then, back, zone: allowance.zone ?? zone, paying, plan: this.plan(account, allowance.most, place), stops: stopsOf(this.secret, id) }), 'other', 'that a month\'s reels are all made');
     } catch (err) {
       this.log(`post: whether a month's reels are all made could not be told: ${err.message}`);
       return false;
@@ -171,13 +200,24 @@ export class Post {
     return { sent, left: all.length - sent };
   }
 
-  /** The same to `to` alone, to look at. */
+  /** The same to `to` alone, to look at, and counted as nothing. */
   trial(to, given) {
-    return this.#send(to, this.letters.news({ ...given, stops: 'nobody' }), 'other', 'a trial of something new');
+    return this.#send(to, { ...this.letters.news({ ...given, stops: 'nobody' }), tag: null }, 'other', 'a trial of something new');
+  }
+
+  /** To the site's owner, at `to`: what they asked to be told (`given`, what letters.owner says). What needs them (`now`) goes on while most emails have stopped, as it may be of that. */
+  owner(to, given, { now = false } = {}) {
+    return this.#send(to, this.letters.owner(given), now ? 'money' : 'other', 'what the owner asked to be told');
+  }
+
+  /** Whoever pays had stopped, and started again (Till.keep): no email, as the page said so as they pressed. */
+  kept(account) {
+    this.tells?.kept(account);
   }
 
   /** About money, to whoever pays: `which` is paid, failed, stopped or ended, and `given` what it says. */
   money(account, which, given) {
-    return this.#send(account.email, this.letters[which]({ now: this.now(), ...given }), 'money', `that a plan was ${which === 'failed' ? 'not paid for' : which}`);
+    this.tells?.paid(account, which, given);
+    return this.#send(account.email, this.letters[which]({ zone: account.pay?.zone, ...given }), 'money', `that a plan was ${which === 'failed' ? 'not paid for' : which}`);
   }
 }

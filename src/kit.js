@@ -9,6 +9,9 @@ export const W = 320;
 export const H = 180;
 export const FONT = "'Orange Kid', monospace";
 
+/** Which way `str` is read, by its first letter, as a browser tells it: 'rtl' for Arabic, Hebrew and their like. Drawn the other way, its full stop or "?" stands at its start. */
+export const directionOf = (str) => (/^\P{L}*[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}]/u.test(str) ? 'rtl' : 'ltr');
+
 /** Palette letters for px.sprite(), from palette.js. Any other character is used as a CSS colour. */
 export const PALETTE = SPRITE_PALETTE;
 
@@ -109,7 +112,7 @@ export function createKit(g, images = {}) {
 
     /** Pixel-font text. `align` is 'left', 'center' or 'right'; `shadow`, a colour, adds a drop shadow. */
     text(str, x, y, size = 12, col = '#fdf6e3', align = 'left', shadow = null) {
-      g.font = size + 'px ' + FONT; g.textBaseline = 'top'; g.textAlign = align;
+      g.font = size + 'px ' + FONT; g.textBaseline = 'top'; g.textAlign = align; g.direction = directionOf(str);
       if (shadow) { g.fillStyle = shadow; g.fillText(str, Math.round(x) + 1, Math.round(y) + 1); }
       g.fillStyle = col;
       g.fillText(str, Math.round(x), Math.round(y));
@@ -260,11 +263,11 @@ export function createKit(g, images = {}) {
       }
     },
 
-    /** A circle outline, `w` pixels thick. */
-    ring(c, cx, cy, r, w = 1) {
+    /** A circle outline, `w` pixels thick, or as much of it as is above row `foot`. */
+    ring(c, cx, cy, r, w = 1, foot = Infinity) {
       cx = Math.round(cx); cy = Math.round(cy); r = Math.round(r);
       const inner = r - w;
-      for (let dy = -r; dy <= r; dy++) {
+      for (let dy = -r; dy <= r && cy + dy < foot; dy++) {
         const half = Math.floor(Math.sqrt((r + 0.5) ** 2 - dy * dy));
         if (inner < 0 || Math.abs(dy) > inner) { px.rect(c, cx - half, cy + dy, half * 2 + 1, 1); continue; }
         const hole = Math.floor(Math.sqrt((inner + 0.5) ** 2 - dy * dy));

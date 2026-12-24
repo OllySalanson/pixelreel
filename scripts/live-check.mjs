@@ -13,9 +13,12 @@
 // playing as they are, and are made again only when a maintainer asks for it by name.
 // Prints what it saw, and ends with "LIVE CHECK PASSED" or "LIVE CHECK FAILED".
 import { execFileSync } from 'node:child_process';
+import { get as getPlain } from 'node:http';
+import { get as getSecure } from 'node:https';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { CHECK_TITLE } from '../service/daybook.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const SITE = 'https://pixelreel.pro';
@@ -24,7 +27,7 @@ const pause = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
 /** The reel the check makes: short, so it records in seconds, and deleted at once. */
 export const CHECK_REEL = {
-  title: 'Live check',
+  title: CHECK_TITLE,
   topic: 'pixel reel',
   scenes: [
     { title: 'Check', caption: 'A quick check.', say: 'This is a quick check that Pixel Reel is working.', picture: { type: 'title', text: 'CHECK', sub: 'Pixel Reel is working' } }
@@ -81,6 +84,32 @@ export function keptNote(version) {
     : `note: ${kept.ready} of the ${kept.of} things to try were made by the reel maker as it is now; the rest play as they are, and nothing need be done`;
 }
 
+/**
+ * `url` as a browser asks for it when somebody opens a page, and no further than its first answer. Not Node's fetch: that says it is a
+ * script (`sec-fetch-mode: cors`), whatever it is told to say, and a script is answered under any name (24 Dec 2026).
+ */
+export function openPage(url) {
+  return new Promise((ok, no) => {
+    const get = url.startsWith('https:') ? getSecure : getPlain;
+    const asked = get(url, { headers: { 'sec-fetch-mode': 'navigate' }, timeout: 20_000 }, (res) => {
+      res.resume();
+      ok({ status: res.statusCode, to: res.headers.location ?? null });
+    });
+    asked.on('timeout', () => asked.destroy(new Error('no answer in 20 seconds'))).on('error', no);
+  });
+}
+
+/**
+ * Whether somebody who types www. before `site` is taken to the same page there: null if so, or it has no such name (one on this machine),
+ * else what happened. Shown the page under that name, nothing on it worked (properHome in service/server.mjs).
+ */
+export async function wwwFault(site, open = openPage) {
+  const { protocol, host, origin } = new URL(site);
+  if (protocol !== 'https:' || host.startsWith('www.')) return null;
+  const from = `https://www.${host}/plans?from=paper`, { status, to } = await open(from);
+  return status === 301 && to === `${origin}/plans?from=paper` ? null : `${from} answered ${status}${to ? `, to ${to}` : ''}, not the same page at ${origin}`;
+}
+
 /** Runs every check; gives back whether all passed. `commit` null skips the version check. */
 export async function liveCheck({ site = SITE, commit = null, since = new Date(Date.now() - 600_000).toISOString(), out = (line) => console.log(line), fetch: plain = globalThis.fetch, logs = logErrors, wait = 300_000, gap = 10_000 } = {}) {
   const fetch = steady(plain, { gap, out });
@@ -112,6 +141,11 @@ export async function liveCheck({ site = SITE, commit = null, since = new Date(D
     const note = keptNote(await (await fetch(`${site}/version`, { cache: 'no-store' })).json());
     if (note) out(note);
   } catch { /* a note only */ }
+
+  try {
+    const fault = await wwwFault(site, steady(openPage, { gap, out }));
+    if (fault) fail(fault); else if (site.startsWith('https:')) pass('www. goes to the same page at the site\'s own address');
+  } catch (err) { fail(`www. did not answer: ${err.message}`); }
 
   // 3. a reel, end to end
   try {

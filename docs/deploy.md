@@ -247,7 +247,7 @@ Why these:
 - `--no-cpu-throttling`: the voice and video are made in the background after the request
   that asked for them has been answered. Without it Cloud Run stops the processor between
   requests and jobs stall. It also means an awake copy is paid for until Cloud Run puts it to
-  sleep, about 15 minutes after the last request.
+  sleep, about 15 minutes after the last request ("Paid for only while it works", below, is the other way).
 - `--max-instances 1`: the queue is in memory, so one copy (see above).
 - `--memory 4Gi`: the voice model needs about 1.3 GB, and a Cloud Run copy's `/tmp`, where
   jobs work, is in memory too.
@@ -257,6 +257,52 @@ Why these:
 Callers' addresses are kept out of the logs: the project's `_Default` log sink excludes Cloud
 Run's request logs (`pixelreel-request-logs`), as the privacy page says. The image repository
 keeps the latest two images.
+
+### Paid for only while it works
+
+With `--no-cpu-throttling`, as above, a copy is paid for from its first request until about 15 minutes after its last, whether or
+not it is doing anything. In the week to 23 December 2026 it was paid for for 123 hours, and had a request open for an hour and
+a quarter of them. With `--cpu-throttling` it is paid for only while a request is open, and stays as ready to answer: but the
+processor stops between requests, so a reel begun by somebody who then shut the page would stay half made.
+
+`PIXELREEL_KEEP_AWAKE=1` is what makes that safe (`service/keep-awake.mjs`). While there is work that nobody waits for, the
+service keeps a request open to itself, at `PIXELREEL_URL`: a reel being written, read aloud or filmed, one being kept for the next
+to ask, the voice loading as it starts, what the copy before left, counts to save, any email on its way. Each such request lasts at most 17 seconds, with
+the next begun five seconds in, and the last one ends a second after the work does. So:
+
+- **An answer that leaves work behind it** is sent once that request is open, a few hundredths of a second later, and after a
+  second at the most whatever happens.
+- **At a release** its next request reaches the copy that takes over, which says it is the newer (by `K_REVISION`). So the old one
+  hands on what it has in hand, within ten seconds, without waiting to be told: the request before is open still, so it
+  has its processor meanwhile. The host is not always quick to say so. On a throwaway copy on 24 December 2026 it took ten
+  seconds at two releases and five minutes at two, when a copy with no request open had no processor, and the other fails a reel
+  half written once 30 seconds are up. A reel whose words are written is handed on as well, to be read aloud there (`service/leaving.mjs`).
+- **It stays until the host stops it**, answering whoever is still sent there, and hands on what they begin before they are
+  answered. It went at once at first, and in a trial that day the host started another copy of the same release, twice, in which a
+  reel was begun and not finished. A late copy like that knows by its release's number that another has its place, and hands on too.
+- **Where the traffic is sent back to a copy** that has not been stopped yet, it finds that out as somebody next begins something, and
+  makes reels itself again.
+- **One of its requests lost on the way** changes nothing: those before it are open still, and it asks again a second later, or as soon
+  as somebody's request reaches it: a new copy's first may come before the traffic does.
+- **Nothing is held for ever.** Work still going after 20 minutes is let go of, and so is everything 20 minutes after
+  anybody last asked the site for anything. The log says so (`keep awake: let go of ...`). It goes on whenever somebody next asks.
+- **One copy at most** (`--max-instances 1`): with more, its request might reach another.
+- **What somebody paid is theirs before Stripe has its answer**, so it never waits for the next visitor; the email that says so
+  is work held for, as every email is. Where a page asks Stripe itself and is answered first, as Stripe was slow, the asking is
+  finished all the same (`Till.fresh`).
+- **An email that goes by a clock is waited for**: word of new notes, ten quiet minutes after the last (`service/notes-told.mjs`),
+  which keeps the service up for about 11 minutes for each lot of notes. The evening summary goes as a copy starts too, once a day.
+- Nothing that has to be right waits until after an answer: the number to sign in with has gone before the page says so, and a reel
+  is counted against somebody's plan before it is begun.
+
+Both are switched on together, never `--cpu-throttling` alone, and go back together:
+
+```sh
+gcloud run services update pixelreel --region europe-west1 --project pixelreel-515501 \
+  --cpu-throttling --update-env-vars PIXELREEL_KEEP_AWAKE=1
+gcloud run services update pixelreel --region europe-west1 --project pixelreel-515501 \
+  --no-cpu-throttling --update-env-vars PIXELREEL_KEEP_AWAKE=0
+```
 
 ### The address
 
@@ -282,6 +328,13 @@ must be verified for the Google account that makes them:
    `gcloud beta run domain-mappings describe --domain pixelreel.pro --region europe-west1`
    lists the records Google wants, if they ever differ.
 4. Google issues the certificate once the records are seen, usually within an hour.
+
+The site has one address, and a page asked for under `www.pixelreel.pro`, or with a full stop after either name, goes there for good
+(301), with all that came after its `?` (`properHome` in `service/server.mjs`). Google takes the full stop off `pixelreel.pro.` before
+the service hears it, so there the page goes home itself, before it is drawn (`site/js/boot.js`). Shown under the other name it looked right and nothing worked, as only
+`https://pixelreel.pro` may ask for a reel or sign anybody in (24 Dec 2026). Only pages go: a POST, a file, `/mcp`, `/health`
+and `/version` are answered under any name, and Google's own address for the service (`run.app`) answers everything as it did. Google
+sends `http://` to `https://` itself, under the same name.
 
 ### Other languages and narrators
 
@@ -482,7 +535,7 @@ each step changing nothing a visitor sees until the last:
    whole door off, and the log says what is missing.
 
    Add `PIXELREEL_REELS_WITHOUT_ACCOUNT`, `PIXELREEL_REELS_PLAN_FREE` (`3/day`, `40/month`) and
-   `PIXELREEL_REELS_PER_CONNECTION` (5 unless set) once their numbers are chosen; unset, nobody has an allowance of
+   `PIXELREEL_REELS_PER_CONNECTION` (40 unless set) once their numbers are chosen; unset, nobody has an allowance of
    their own, as today. With `PIXELREEL_STOP` set, the day's money says when the day is full and the count of 30 reels
    goes, unless `PIXELREEL_TRIES_PER_DAY` is set. The log says at the start what is on (`the front door is on: ...`), or what is missing or
    wrong: live, the door stays off rather than take Cloudflare's test keys (they pass everyone) or
@@ -528,7 +581,7 @@ The till ([service.md](service.md#the-till)) is off. In this order, each step ch
 
    ```sh
    gcloud run services update pixelreel --region europe-west1 --project pixelreel-515501 \
-     --update-env-vars '^|^PIXELREEL_TILL=1|PIXELREEL_PLANS=<plans>|PIXELREEL_SELLER=<name, address>|PIXELREEL_SELLER_EMAIL=<address>' \
+     --update-env-vars '^|^PIXELREEL_TILL=1|PIXELREEL_PLANS=<plans>|PIXELREEL_SELLER=<name>|PIXELREEL_SELLER_WHO=<whose name and address that is>|PIXELREEL_SELLER_EMAIL=<address>' \
      --update-secrets PIXELREEL_STRIPE_KEY=pixelreel-stripe-key:latest,PIXELREEL_STRIPE_HOOK=pixelreel-stripe-hook:latest
    ```
 
@@ -540,6 +593,19 @@ stop. Never only set `PIXELREEL_TILL=0`, or switch off the front door, while any
 nowhere to stop it. Cancel every subscription in Stripe first.
 
 **To give somebody their money back**: in Stripe, refund the payment and cancel the subscription at once. Their plan ends with it.
+
+### The owner's page
+
+`/owner` shows whoever owns the site their numbers, and tells them what happens on it ([service.md](service.md#the-owners-page)). It needs the front door on, and the
+address they sign in with, which is kept in the service's settings alone, never in this repository:
+
+```sh
+gcloud run services update pixelreel --region europe-west1 --project pixelreel-515501 --update-env-vars PIXELREEL_OWNER=<address>
+```
+
+The log says at the start `the owner has a page of their own, and is told what happens`. Then, on each phone or computer that is to have
+alerts: sign in, open Your account, press Your numbers, then Turn on alerts under them, Allow, and Try it. On an iPhone, put Pixel Reel on the home
+screen first and do it from there. To stop it all, `--remove-env-vars PIXELREEL_OWNER`.
 
 ### Another writer: Muse Ember, through OpenRouter
 
@@ -790,6 +856,11 @@ To have what people write to hello@pixelreel.pro passed on to an inbox elsewhere
 
 5. The log says `what is written to hello@pixelreel.pro is passed on`. Write to it from another address, with a file, and answer
    what arrives. To stop, `--remove-secrets PIXELREEL_HELLO_KEY,PIXELREEL_HELLO_HOOK,PIXELREEL_HELLO_TO`.
+
+To have the owner's page say how many of the site's own emails arrive ([service.md](service.md#the-owners-page)): in Resend, under Webhooks, add
+`https://pixelreel.pro/mailed/resend` for `email.delivered`, `email.bounced`, `email.suppressed` and `email.complained`, keep its signing secret as
+`pixelreel-mailed-hook` the same way, and give it to the service with `--update-secrets PIXELREEL_MAILED_HOOK=pixelreel-mailed-hook:latest`. The log says
+`what becomes of each email sent is counted`. Without it the page says how many were sent, and that whether they arrived is not known.
 
 If replies should one day land in an inbox at pixelreel.pro itself (`notes@pixelreel.pro`), that
 needs mail hosting for the domain (its MX records, from a provider such as Fastmail or Google

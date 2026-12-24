@@ -8,6 +8,7 @@
 // not to keep (no-store, as a made reel's is) is never kept by this. A made reel is kept
 // only when someone asks for it to be (site/js/kept.js puts it in REELS): then this answers
 // from that copy when the service cannot be reached, until the day the reel is deleted.
+// And it shows the alerts the site's owner asked for (service/owner.mjs), which come with no page open.
 // It is not a module and imports nothing, so every browser with service workers can run
 // it; test/app.test.js runs it in Node with stand-ins for the browser's parts.
 
@@ -262,7 +263,10 @@ self.addEventListener('activate', (event) => {
     for (const name of await caches.keys()) {
       if (name.startsWith('pixelreel-') && ![PAGES, SOUND, REELS, SHARED].includes(name)) await caches.delete(name);   // what an older version of this kept
     }
-    await self.registration.navigationPreload?.enable();
+    // the browser starts asking for a page while this wakes up. Not Firefox, which gives up on the page when that early start fails, though this has
+    // a kept copy ready: no page or saved reel opened there with no internet (Firefox 162, 24 Dec 2026). It stays on once on, so it is switched off
+    const early = self.registration.navigationPreload;
+    await (/ Firefox\//.test(self.navigator.userAgent) ? early?.disable() : early?.enable());
     await self.clients.claim();
   })());
 });
@@ -291,4 +295,24 @@ self.addEventListener('fetch', (event) => {
 self.addEventListener('message', (event) => {
   const paths = Array.isArray(event.data?.keep) ? event.data.keep.filter((path) => typeof path === 'string' && isPage(path)).slice(0, MOST_PAGES) : [];
   if (paths.length) event.waitUntil(Promise.allSettled(paths.map((path) => keepPage(path))));
+});
+
+// An alert for the site's owner (/owner, service/push.mjs), sealed so that only this device can read it. One is always shown, as
+// a browser asks of a site that may send them; `tag` has one that says the same thing later take the place of the one before.
+self.addEventListener('push', (event) => {
+  let says = {};
+  try { says = event.data.json(); } catch { /* it says nothing that can be read */ }
+  const { title = 'Pixel Reel', body = '', tag, url = '/owner' } = says;
+  event.waitUntil(self.registration.showNotification(title, { body, icon: '/site/art/icon-192.png', badge: '/site/art/alert.png', data: { url }, ...(tag ? { tag, renotify: true } : {}) }));
+});
+
+// Pressed, it opens the page it is about: in Pixel Reel if it is open already, else in a window of its own.
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const to = new URL(event.notification.data?.url ?? '/', self.location.origin);
+  if (to.origin !== self.location.origin) return;
+  event.waitUntil((async () => {
+    const open = (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).find((one) => new URL(one.url).pathname === to.pathname);
+    return open ? open.focus() : self.clients.openWindow(to.href);
+  })());
 });

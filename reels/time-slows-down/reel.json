@@ -1,0 +1,383 @@
+{
+  "format": "pixelreel/1",
+  "title": "Why time slows when you go fast",
+  "transition": "dissolve",
+  "drawings": {
+    "glass-ship": {
+      "rows": [
+        "..............................",
+        "....kkkkkkkkkkkkkkkkkkkk......",
+        "....kwwwwwwwwwwwwwwwwwwr......",
+        "....kwwwkkkkkkkkkkkkkkwrk.....",
+        "....kwwwkzzzzzzzzzzzzkwrrk....",
+        ".oookwwwkzzzzzzzzzzzzkwrrrk...",
+        "yyyykwwwkzzzzzzzzzzzzkwrrrrk..",
+        "yyyykwwwkzzzzzzzzzzzzkwrrrrrk.",
+        ".oookwwwkzzzzzzzzzzzzkwrrrrrrk",
+        "....kwwwkzzzzzzzzzzzzkwrrrrrrk",
+        "....kwwwkzzzzzzzzzzzzkwrrrrrrk",
+        "....kwwwkzzzzzzzzzzzzkwrrrrrrk",
+        "....kwwwkzzzzzzzzzzzzkwrrrrrrk",
+        "....kwwwkzzzzzzzzzzzzkwrrrrrrk",
+        "....kwwwkzzzzzzzzzzzzkwrrrrrrk",
+        ".oookwwwkzzzzzzzzzzzzkwrrrrrrk",
+        "yyyykwwwkzzzzzzzzzzzzkwrrrrrk.",
+        "yyyykwwwkzzzzzzzzzzzzkwrrrrk..",
+        ".oookeeekzzzzzzzzzzzzkerrrk...",
+        "....keeekzzzzzzzzzzzzkerrk....",
+        "....keeekkkkkkkkkkkkkkerk.....",
+        "....keeeeeeeeeeeeeeeeeer......",
+        "....kkkkkkkkkkkkkkkkkkkk......",
+        ".............................."
+      ],
+      "colours": {
+        "z": "#14305a"
+      }
+    },
+    "twin-ship": {
+      "rows": [
+        "..............................",
+        "....kkkkkkkkkkkkkkkkkkkk......",
+        "....kwwwwwwwwwwwwwwwwwwr......",
+        "....kwwwkkkkkkkkkkkkkkwrk.....",
+        "....kwwwkzzzzzzzzzzzzkwrrk....",
+        ".oookwwwkzzzzzzzzzzzzkwrrrk...",
+        "yyyykwwwkzzzzzzzzzzzzkwrrrrk..",
+        "yyyykwwwkzzzzzzzzzzzzkwrrrrrk.",
+        ".oookwwwkzznnnnnnnnzzkwrrrrrrk",
+        "....kwwwkzznnnnnnnnzzkwrrrrrrk",
+        "....kwwwkzznSSSSSSnzzkwrrrrrrk",
+        "....kwwwkzznSkSSkSnzzkwrrrrrrk",
+        "....kwwwkzznSkSSkSnzzkwrrrrrrk",
+        "....kwwwkzznSSSSSSnzzkwrrrrrrk",
+        "....kwwwkzznSSrrSSnzzkwrrrrrrk",
+        ".oookwwwkzzzzzzzzzzzzkwrrrrrrk",
+        "yyyykwwwkzzzzzzzzzzzzkwrrrrrk.",
+        "yyyykwwwkzzzzzzzzzzzzkwrrrrk..",
+        ".oookeeekzzzzzzzzzzzzkerrrk...",
+        "....keeekzzzzzzzzzzzzkerrk....",
+        "....keeekkkkkkkkkkkkkkerk.....",
+        "....keeeeeeeeeeeeeeeeeer......",
+        "....kkkkkkkkkkkkkkkkkkkk......",
+        ".............................."
+      ],
+      "colours": {
+        "z": "#14305a"
+      }
+    },
+    "an-atom": {
+      "rows": [
+        "..kkk..",
+        ".ktttk.",
+        "ktwttTk",
+        "kttttTk",
+        "ktttTTk",
+        ".kTTTk.",
+        "..kkk.."
+      ],
+      "colours": {
+        "T": "#2f8f86"
+      }
+    },
+    "young-twin": {
+      "rows": [
+        ".....HHHH....",
+        "...HHHHHHH...",
+        "..HHHHHHHHH..",
+        "..HHSSSSSHH..",
+        "..HSSkSkSSH..",
+        "..HSSSSSSSH..",
+        "..HHSSRSSHH..",
+        "..HHHSSSHHH..",
+        "..HHH.S.HHH..",
+        "...HCCCCCH...",
+        "..CCCCCCCCC..",
+        ".SCCCCCCCCCS.",
+        ".SCCCCCCCCCS.",
+        ".S.CCCCCCC.S.",
+        ".S.CCCCCCC.S.",
+        "...TTTTTTT...",
+        "..TTTTTTTTT..",
+        "..TTTTTTTTT..",
+        ".TTTTTTTTTTT.",
+        "....SS.SS....",
+        "....SS.SS....",
+        "....SS.SS....",
+        "...UUU.UUU..."
+      ],
+      "colours": {
+        "H": "#7a4a2b",
+        "C": "#ffcc4d",
+        "T": "#8a76b0",
+        "U": "#1a1a1a"
+      }
+    },
+    "grey-twin": {
+      "rows": [
+        ".....HHHH....",
+        "...HHHHHHH...",
+        "..HHHHHHHHH..",
+        "..HHSSSSSHH..",
+        "..HSSkSkSSH..",
+        "..HSSSSSSSH..",
+        "..HHSSRSSHH..",
+        "..HHHSSSHHH..",
+        "..HHH.S.HHH..",
+        "...HCCCCCH...",
+        "..CCCCCCCCC..",
+        ".SCCCCCCCCCS.",
+        ".SCCCCCCCCCS.",
+        ".S.CCCCCCC.S.",
+        ".S.CCCCCCC.S.",
+        "...TTTTTTT...",
+        "..TTTTTTTTT..",
+        "..TTTTTTTTT..",
+        ".TTTTTTTTTTT.",
+        "....SS.SS....",
+        "....SS.SS....",
+        "....SS.SS....",
+        "...UUU.UUU..."
+      ],
+      "colours": {
+        "H": "#c3c9d0",
+        "C": "#ffcc4d",
+        "T": "#8a76b0",
+        "U": "#1a1a1a"
+      }
+    },
+    "far-twin": {
+      "rows": [
+        ".....HHHH....",
+        "...HHHHHHH...",
+        "..HHHHHHHHH..",
+        "..HHSSSSSHH..",
+        "..HSSkSkSSH..",
+        "..HSSSSSSSH..",
+        "..HHSSRSSHH..",
+        "..HHHSSSHHH..",
+        "..HHH.S.HHH..",
+        "...HCCCCCH...",
+        "..CCCCCCCCC..",
+        ".SCCCCCCCCCS.",
+        ".SCCCCCCCCCS.",
+        ".S.CCCCCCC.S.",
+        ".S.CCCCCCC.S.",
+        "...TTTTTTT...",
+        "..TTTTTTTTT..",
+        "..TTTTTTTTT..",
+        ".TTTTTTTTTTT.",
+        "....SS.SS....",
+        "....SS.SS....",
+        "....SS.SS....",
+        "...UUU.UUU..."
+      ],
+      "colours": {
+        "H": "#7a4a2b",
+        "C": "#55d6be",
+        "T": "#8a76b0",
+        "U": "#1a1a1a"
+      }
+    }
+  },
+  "scenes": [
+    {
+      "title": "Two sisters",
+      "caption": "One flew fast, and came home the younger twin.",
+      "say": "Imagine twin sisters. One flies off in a very fast rocket. When she gets home, she's younger than her twin. And that's not a trick.",
+      "picture": {
+        "type": "title",
+        "text": "THESE TWO ARE TWINS",
+        "sub": "why time slows down when you go fast",
+        "scene": 8
+      }
+    },
+    {
+      "title": "Light has one speed",
+      "caption": "Chase light, and it still leaves you at full speed.",
+      "say": "Run after a bus, and it gets away more slowly. Light doesn't. Chase it as fast as you like, and it still leaves you at full speed. It sounds impossible. But people have tested it for over a hundred years, and it's true every time.",
+      "picture": {
+        "type": "ways",
+        "ways": [
+          {
+            "go": "away",
+            "label": "Standing still",
+            "on": "woman"
+          },
+          {
+            "go": "chase",
+            "label": "Chasing it",
+            "on": "twin-ship"
+          }
+        ],
+        "start": 2,
+        "every": 2.6
+      }
+    },
+    {
+      "title": "A clock made of light",
+      "caption": "Seen from home, the flash on the rocket goes further.",
+      "say": "So build a clock out of light. A flash, up to a mirror and back, is one tick. Seen from home, the rocket's flash has to keep up too. So it goes on a slant, and that's further.",
+      "picture": {
+        "type": "ways",
+        "ways": [
+          {
+            "go": "bounce",
+            "label": "At home"
+          },
+          {
+            "go": "zigzag",
+            "label": "Rocket, seen from home",
+            "on": "glass-ship"
+          }
+        ],
+        "start": 2,
+        "every": 1.88
+      }
+    },
+    {
+      "title": "Fewer ticks",
+      "caption": "Further to go, same speed: fewer ticks.",
+      "say": "And light can't hurry. So each tick takes longer. Go fast enough, and four ticks at home is only two on the rocket.",
+      "picture": {
+        "type": "ways",
+        "ways": [
+          {
+            "go": "bounce",
+            "label": "At home"
+          },
+          {
+            "go": "zigzag",
+            "label": "Rocket, seen from home",
+            "on": "glass-ship"
+          }
+        ],
+        "count": true,
+        "start": 1.5,
+        "every": 1.32
+      }
+    },
+    {
+      "title": "Everything slows",
+      "caption": "Everything in her keeps time with that clock.",
+      "say": "And it's not just that clock. Everything in her keeps time with it: her watch, her heart, even her thoughts. So she never notices a thing. But seen from home, all of her has slowed down. And it's her twin who goes grey first.",
+      "picture": {
+        "type": "stage",
+        "place": "night",
+        "things": [
+          {
+            "id": "h",
+            "is": "young-twin",
+            "spot": "left",
+            "label": "Twin at home"
+          },
+          {
+            "id": "r",
+            "is": "twin-ship",
+            "spot": "right",
+            "label": "On the rocket"
+          }
+        ],
+        "moves": [
+          {
+            "do": "say",
+            "who": "r",
+            "text": "Feels normal!",
+            "cue": "never notices",
+            "at": 7.3
+          },
+          {
+            "do": "change",
+            "who": "h",
+            "what": "grey-twin",
+            "cue": "goes grey",
+            "at": 13.1
+          }
+        ]
+      }
+    },
+    {
+      "title": "It is real",
+      "caption": "Time slows on a bus too, by almost nothing.",
+      "say": "And it's real. Clocks are so exact now that they've caught time slowing down at just twenty miles an hour. That's about as fast as a bus.",
+      "picture": {
+        "type": "stage",
+        "place": "street",
+        "things": [
+          {
+            "id": "b",
+            "is": "bus",
+            "spot": "left"
+          },
+          {
+            "id": "k",
+            "is": "clock",
+            "spot": "far-right",
+            "label": "Very exact clock"
+          }
+        ],
+        "moves": [
+          {
+            "do": "count",
+            "on": "b",
+            "to": 20,
+            "after": " mph",
+            "cue": "twenty miles",
+            "at": 4.1
+          },
+          {
+            "do": "mark",
+            "on": "k",
+            "with": "tick",
+            "cue": "caught time",
+            "at": 2.5
+          }
+        ]
+      }
+    },
+    {
+      "title": "Home again",
+      "caption": "Same birthday. Ten years apart.",
+      "say": "So say they're both forty when she leaves, at nearly nine tenths of the speed of light. Only she turns back, and she comes home fifty. Her twin is sixty. Same birthday.",
+      "picture": {
+        "type": "stage",
+        "place": "outside",
+        "things": [
+          {
+            "id": "a",
+            "is": "woman",
+            "spot": "left",
+            "label": "Back from space",
+            "hair": "brown",
+            "skin": "medium"
+          },
+          {
+            "id": "b",
+            "is": "woman",
+            "spot": "right",
+            "label": "Her twin",
+            "hair": "grey",
+            "skin": "medium"
+          }
+        ],
+        "moves": [
+          {
+            "do": "count",
+            "on": "a",
+            "to": 50,
+            "before": "Age ",
+            "cue": "She comes home",
+            "at": 6.1
+          },
+          {
+            "do": "count",
+            "on": "b",
+            "to": 60,
+            "before": "Age ",
+            "cue": "Her twin is",
+            "at": 7.6
+          }
+        ]
+      }
+    }
+  ]
+}

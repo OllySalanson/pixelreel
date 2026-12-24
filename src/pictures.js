@@ -3,8 +3,9 @@
 // an AI agent can write a whole reel without a line of drawing code.
 import { ICON_SIZE, ICONS } from './icons.js';
 import { PALETTE } from './palette.js';
-import { outfitOn, PEOPLE, TOPS, LEGS } from './library.js';
-import { drawStage, stageProblems } from './stage.js';
+import { outfitOn, PEOPLE, TOPS, LEGS, WEARS } from './library.js';
+import { drawingOf, drawStage, stageProblems } from './stage.js';
+import { GOES, leaves, squeeze, tosses, TOSSES_MAX, tossesShape, waves, WAVES_MAX, ways } from './demos.js';
 
 const INK = '#1a1a1a', NIGHT = '#0b1220', NAVY = '#13203a', CREAM = '#ebeac5', LIGHT = '#fdf6e3', GOLD = '#ffcc4d';
 const TEAL = '#55d6be', BLUE = '#24476b', GREY = '#9fb3c8', PINK = '#ff7eb6', MUTED = '#6f87a3';
@@ -463,6 +464,23 @@ function tableShape(p) {
   return [];
 }
 
+/** What is wrong with a picture of waves, beyond its fields: a row of numbers with one end, or too long to read, or waves stretched along no numbers. */
+const wavesShape = (p) => {
+  if (p.taps ? p.waves || !p.lit || p.from === undefined : !p.waves) return [p.taps ? 'picture.taps is a tap at each number of a row, so it needs "from", "to" and "lit", and no "waves"' : 'picture.waves is needed for a waves picture, unless it has "taps"'];
+  if ((p.from === undefined) !== (p.to === undefined)) return ['picture.from and picture.to go together: the first and last number of the row under the waves'];
+  if (p.from === undefined) return p.stretch || p.lit ? [`picture.${p.stretch ? 'stretch is' : 'lit is'} along a row of numbers, so it needs "from" and "to"`] : [];
+  if (p.lit?.some((n) => n < p.from || n > p.to)) return ['picture.lit names numbers of the row, so each must be between picture.from and picture.to'];
+  return p.to - p.from < 1 || p.to - p.from > 19 || (p.stretch && p.from < 1) ? ['picture.from and picture.to must be 2 to 20 numbers apart, the smaller first' + (p.stretch ? ', from 1 or more' : '')] : [];
+};
+
+/** What is wrong with what carries something along in a picture of ways, or beats in time with it: a name nothing has a drawing for. */
+const waysShape = (p, drawn) => [
+  ...(p.ways.some(({ go }) => leaves(go)) && (p.ways.some(({ go }) => !leaves(go)) || p.count || p.beat || p.between) ? ['picture.ways: away and chase go together, and nothing counts or beats in time with them, as with bounce and zigzag'] : []),
+  ...(p.beats !== undefined && (!p.beat || p.beats < 1 || p.beats > 4) ? ['picture.beats is how many times picture.beat beats each time up and down: 1 to 4'] : []),
+  ...[...p.ways.map(({ on }, i) => [`picture.ways[${i}].on`, on]), ['picture.beat', p.beat], ['picture.between', p.between]].filter(([, name]) => name !== undefined && !drawingOf(name, drawn))
+    .map(([where, name]) => `${where}: "${name}" is not something that can be drawn: it is a thing in the library, an icon or one of the reel's own drawings`)
+];
+
 /** Pixel art of the reel's own, from rows of palette letters, scaled to fill the picture. */
 function sprite(t, px, p) {
   const { W, H } = px;
@@ -483,6 +501,8 @@ const ownName = (th) => String(th.label ?? th.id ?? th.is).trim().toLowerCase();
 const lettersOf = (text) => String(text ?? '').toLowerCase().replace(/[^\p{L}]/gu, '');
 /** Grown-ups, who are as big as the faceless outline: nothing on a stage moves when it is one of them instead. */
 const GROWN = new Set(Object.keys(PEOPLE).filter((name) => !PEOPLE[name].outline && PEOPLE[name].rows.length === PEOPLE.person.rows.length));
+/** The words a line calls a woman and a man by. */
+const CALLED = { woman: /\b(she|her|hers|herself)\b/i, man: /\b(he|him|his|himself)\b/i };
 /** Ids that say only that somebody is there, so two scenes may use one for two people: a kind of person, or a crowd (and `a`, `b` or `p1`, which have one letter). */
 const ANYBODY = new Set([...Object.keys(PEOPLE), 'people', 'somebody', 'someone', 'crowd', 'group'].map(lettersOf));
 const tellsWho = (id) => lettersOf(id).length > 1 && !ANYBODY.has(lettersOf(id));
@@ -508,10 +528,14 @@ const bare = (label) => label?.replace(/^(your|my|our|his|her|their|the)\s+(?=\S
  * another face and another shirt when he was "Feels better" (23 December 2026). "Your daughter" and "Daughter",
  * as a crowded scene shortens it, are one too, but not "Your mum" and "His mum". Clothes a scene
  * says (`wears`) are that scene's own. Two people stood in one scene are never made to look alike.
+ *
+ * Whoever is dressed for a job is somebody, with a face, skin and hair of their own: a faceless outline is all one colour, so a
+ * nurse's uniform gave a nurse a blue head with no eyes (24 Dec 2026). They are a woman or a man as `says` has them, what is said
+ * in each scene ("she", "his"), or else as often the one as the other, by who they are, and the same all through the reel.
  */
-export function samePeople(pictures) {
+export function samePeople(pictures, says = []) {
   const byLabel = new Map(), byId = new Map();
-  const cast = pictures.map((p) => {
+  const cast = pictures.map((p, i) => {
     if (p?.type !== 'stage') return [];
     const labels = p.things.map((th) => (Object.hasOwn(PEOPLE, th.is) ? th.label?.trim().toLowerCase() : undefined));
     const here = new Set(labels.map((label) => byLabel.get(label)));   // whoever is here by their label is them, before anybody is by their id
@@ -521,12 +545,14 @@ export function samePeople(pictures) {
       const short = bare(label), whose = short === label ? [...byLabel.keys()].filter((one) => one !== label && bare(one) === label) : [short];
       const same = whose.length === 1 ? byLabel.get(whose[0]) : undefined;
       let who = byLabel.get(label) ?? (same && !here.has(same) ? same : undefined) ?? (first && !here.has(first.who) && !namesake(th.id, first.label, th.label) ? first.who : undefined);
-      who ??= { as: ownName(th), kinds: new Set(), named: Boolean(label) || tellsWho(th.id) };
+      who ??= { as: ownName(th), kinds: new Set(), called: new Set(), named: Boolean(label) || tellsWho(th.id) };
       here.add(who);
       if (label && !byLabel.has(label)) byLabel.set(label, who);
       if (!byId.has(th.id)) byId.set(th.id, { who, label: th.label });
       who.skin ??= th.skin;
       who.hair ??= th.hair;
+      if (th.wears && WEARS[th.wears]) who.dressed = true;
+      for (const [kind, said] of Object.entries(CALLED)) if (said.test(says[i] ?? '')) who.called.add(kind);
       if (!PEOPLE[th.is].outline) who.kinds.add(th.is);
       return who;
     });
@@ -536,7 +562,9 @@ export function samePeople(pictures) {
     things: p.things.map((th, j) => {
       const who = cast[i][j];
       if (!who) return th;
-      const [kind] = who.kinds, seen = PEOPLE[th.is].outline && who.named && who.kinds.size === 1 && GROWN.has(kind) ? kind : th.is;
+      const [kind] = who.kinds, outline = PEOPLE[th.is].outline === true, [called] = who.called;
+      const somebody = who.called.size === 1 ? called : hash(`${who.as} at work`) % 2 ? 'woman' : 'man';
+      const seen = outline && who.named && who.kinds.size === 1 && GROWN.has(kind) ? kind : outline && who.dressed ? somebody : th.is;
       return { ...th, is: seen, known: { as: who.as, skin: who.skin, hair: who.hair } };
     })
   }));
@@ -563,6 +591,14 @@ export function stageLook(th) {
 }
 
 /** A place, a few things standing in it, and moves between them (stage.js). `drawn` is the reel's own drawings by name. */
+/** What carries something along in a picture of ways is drawn from: a person with their clothes on, or whatever drawingOf has. */
+function dressedOf(name, drawn = {}) {
+  const drawing = drawingOf(name, drawn);
+  if (!drawing || Object.hasOwn(drawn, name)) return drawing;
+  const colours = Object.hasOwn(PEOPLE, name) ? stageLook({ is: name }) : personLook({ icon: name });
+  return colours ? { ...drawing, colours: { ...drawing.colours, ...colours } } : drawing;
+}
+
 function stage(t, px, p, drawn) { drawStage(t, px, p, (th, i) => (PEOPLE[th.is] ? stageLook(th) : Object.hasOwn(drawn, th.is) ? null : personLook({ icon: th.is, label: th.label ?? th.id }, i)), drawn); }
 
 /** What is wrong with a stage beyond its fields' being there: stage.js checks it, and a person's skin and hair are checked here. */
@@ -586,7 +622,7 @@ function stageCheck(p, drawn) {
  * ({ icon, label }), rows (sprite rows of palette letters) and colours ({ letter: '#rrggbb' }).
  */
 export const PICTURES = {
-  title: { fields: { text: 'text', sub: 'text?' }, draw: title },
+  title: { fields: { text: 'text', sub: 'text?', scene: 'whole?' }, draw: title },
   list: { fields: { items: 'list', heading: 'text?', numbered: 'flag?', every: 'number?', start: 'number?' }, draw: list },
   terminal: { fields: { lines: 'list', title: 'text?' }, draw: terminal },
   code: { fields: { lines: 'list', title: 'text?' }, draw: code },
@@ -597,6 +633,10 @@ export const PICTURES = {
   flow: { fields: { items: 'items', heading: 'text?', every: 'number?', start: 'number?' }, draw: flow },
   compare: { fields: { bad: 'item', good: 'item', heading: 'text?', every: 'number?', start: 'number?' }, draw: compare },
   table: { fields: { rows: 'cells', columns: 'heads?', heading: 'text?', every: 'number?', start: 'number?' }, draw: table, check: tableShape },
+  ways: { fields: { ways: 'ways', heading: 'text?', count: 'flag?', between: 'text?', beat: 'text?', beats: 'whole?', every: 'number?', start: 'number?' }, draw: (t, px, p, drawn) => ways(t, px, p, drawn, dressedOf), check: waysShape },
+  waves: { fields: { waves: 'waves?', taps: 'flag?', bars: 'flag?', level: 'flag?', loud: 'flag?', stretch: 'flag?', from: 'whole?', to: 'whole?', lit: 'wholes?', heading: 'text?', every: 'number?', start: 'number?' }, draw: waves, check: wavesShape },
+  squeeze: { fields: { label: 'text?', hot: 'flag?', back: 'flag?', heading: 'text?', every: 'number?', start: 'number?' }, draw: squeeze },
+  tosses: { fields: { tosses: 'tosses', from: 'whole?', steps: 'flag?', room: 'flag?', labels: 'list?', heading: 'text?', every: 'number?', start: 'number?' }, draw: tosses, check: tossesShape },
   sprite: { fields: { rows: 'rows', colours: 'colours?', label: 'text?' }, draw: sprite, check: spriteLetters },
   stage: { fields: { place: 'text', things: 'objects', moves: 'objects' }, draw: stage, check: stageCheck }
 };
@@ -640,6 +680,12 @@ const KINDS = {
   cells: [(v) => Array.isArray(v) && v.length >= 1 && v.length <= TABLE_MAX.rows && v.every((row) => isCells(row)),
     `must be 1 to ${TABLE_MAX.rows} rows, each a list of ${TABLE_MAX.minCols} to ${TABLE_MAX.cols} short cells of text, such as [["High Street", "9:05"], ["Station", "9:20"]]`],
   heads: [(v) => isCells(v), `must be a list of ${TABLE_MAX.minCols} to ${TABLE_MAX.cols} short headings, one for each column, such as ["Stop", "Time"]`],
+  ways: [(v) => Array.isArray(v) && [1, 2].includes(v.length) && v.every((way) => way !== null && typeof way === 'object' && Object.hasOwn(GOES, way.go) && (way.label === undefined || isText(way.label)) && (way.on === undefined || isText(way.on)) && Object.keys(way).every((k) => ['go', 'label', 'on'].includes(k))),
+    `must be one or two { go, label, on }, such as [{ "go": "bounce", "label": "At home" }, { "go": "zigzag", "label": "On the train", "on": "train" }], where go is ${Object.keys(GOES).join(' or ')}`],
+  waves: [(v) => Array.isArray(v) && v.length >= 1 && v.length <= WAVES_MAX && v.every((n) => typeof n === 'number' && Number.isFinite(n) && n !== 0 && Math.abs(n) <= 120), `must be a list of 1 to ${WAVES_MAX} numbers, each how many times that wave goes up and down, such as [4, 5]; one below nought is upside down`],
+  wholes: [(v) => Array.isArray(v) && v.length >= 1 && v.length <= 20 && v.every((n) => Number.isInteger(n) && n >= 0 && n <= 999), 'must be a list of whole numbers, such as [5, 7, 11]'],
+  tosses: [(v) => Array.isArray(v) && (v.length === 1 || v.length === 2) && v.every((s) => typeof s === 'string' && s.length <= TOSSES_MAX && /^[ud]+$/.test(s)), `must be a list of 1 or 2 runs of u (up, blue) and d (down, red), ${TOSSES_MAX} letters each at most, such as ["udduud"]`],
+  whole: [(v) => Number.isInteger(v) && v >= 0 && v <= 999, 'must be a whole number'],
   objects: [(v) => Array.isArray(v), 'must be a list'],   // how many is the picture's own check, which says why
   colours: [(v) => v !== null && typeof v === 'object' && !Array.isArray(v) &&
     Object.entries(v).every(([k, c]) => [...k].length === 1 && k !== '.' && k !== ' ' && typeof c === 'string' && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c)),

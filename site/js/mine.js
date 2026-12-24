@@ -8,6 +8,7 @@ import { forgetReel, reelPoster } from './kept.js';
 import { reelie } from './landscape.js';
 import { CANNOT_PLAY, haveReel, showOf, unreached, waitingFor } from './reels.js';
 import { startShots } from './shots.js';
+import { deviceStorage } from './stored.js';
 import { createKit, H, W } from '../../src/kit.js';
 
 export { unreached };
@@ -219,15 +220,6 @@ export function newName(reel, typed) {
   return name && name !== calledMine(reel) ? name : null;
 }
 
-/** The browser's own storage, or a stand-in that keeps nothing, where a browser will not let a page keep things. */
-export function deviceStorage() {
-  try {
-    return globalThis.localStorage ?? null;
-  } catch {
-    return null;
-  }
-}
-
 const NOWHERE = { getItem: () => null, setItem: () => { throw new Error('nowhere to keep it'); } };
 
 /** The list's storage on this device. */
@@ -375,10 +367,11 @@ export function startMineHere() {
  * and says its id, or null where none was made here or the page has no place for it. One that came to nothing is passed over (`again` draws).
  */
 function startNext(plays, { again, names }) {
-  const place = document.getElementById('next-poster'), send = document.getElementById('next-send'), { dataset } = document.documentElement;
+  const place = document.getElementById('next-poster'), send = document.getElementById('next-send'), watch = document.getElementById('next-watch'), { dataset } = document.documentElement;
   if (!place || !send) return () => null;
   const failed = new Set();
   let shown = '', beside = null;
+  watch?.addEventListener('click', () => beside?.click());   // as pressing its poster does: its page comes, and it plays
   // while it is made it is asked for again, so its picture, its name and Send it come as they do on its own page
   const look = (poster, id) => {
     drawPicture(poster, id, plays);
@@ -386,6 +379,7 @@ function startNext(plays, { again, names }) {
       if (beside !== poster) return;   // another is newest now
       if (play?.state === 'failed') { failed.add(id); again(); return; }
       send.disabled = ['queued', 'writing'].includes(play?.state);   // its link is good as soon as it is written
+      if (watch) watch.disabled = MAKING.includes(play?.state);
       if (!MAKING.includes(play?.state)) return;
       setTimeout(() => { if (beside === poster) look(poster, id); }, NEXT_MS);
       if (!send.disabled) names();   // written, so it has a name

@@ -3,7 +3,7 @@
 // makes the reels kept ready on a Claude Code login (scripts/ready.mjs): so the two make reels
 // alike from the same settings, and a reel the command makes has the print the service looks
 // for (printOf in saved.mjs).
-import { createBank, keptBank, readTwoMeanings } from './bank.mjs';
+import { createBank, keptBank, meanings, readTwoMeanings } from './bank.mjs';
 import { PICTURE_MODES } from './mcp.mjs';
 import { limitSet, SearchAllowance } from './limits.mjs';
 import { createRefresh, REFRESH_HOURS } from './refresh.mjs';
@@ -69,7 +69,7 @@ export async function reelMakers(env, { store, log = () => {}, client = null, fe
         if (things.length !== size) { size = things.length; all = chooserNames(things); shows = new Map(picturesThere(things).map(({ name, says }) => [name, says])); }
         return { all, shows };
       };
-      swapper = createSwapper({ ...asks('swapper'), spend, counter: counter('swapper'), model: env.PIXELREEL_SWAP_MODEL || undefined, perDay, names: () => there().all, says: (name) => there().shows.get(name) ?? name.replace(/-/g, ' '), senses: (name) => bank.senses(name).map(({ is }) => is), filled: async (raw) => (await bank.fill(raw, { chosen: true })).raw, log });
+      swapper = createSwapper({ ...asks('swapper'), spend, counter: counter('swapper'), model: env.PIXELREEL_SWAP_MODEL || undefined, perDay, names: () => there().all, says: (name) => there().shows.get(name) ?? name.replace(/-/g, ' '), senses: (name) => bank.senses(name).map(({ is }) => is), meanings: (raw) => meanings(raw, bank), front: (name) => bank.front(name), filled: async (raw) => (await bank.fill(raw, { chosen: true })).raw, log });
       log(`a picture that shows something else than its reel means is put right where there is one that shows it, at most ${perDay} reels a day`);
     } catch (err) {
       log(`wrong pictures are left to the critic: ${err.message}`);   // no credential for the Claude API, most likely

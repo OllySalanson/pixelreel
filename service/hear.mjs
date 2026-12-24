@@ -82,13 +82,15 @@ export class Hearing {
   /**
    * Has the Python that hears loaded and waiting, for a page that will record: its model took 2.6 seconds to load on
    * the service (16 Dec 2026), which the first words said waited for. Stopped after `idle` if nobody speaks.
+   * Resolves once it is loaded, or could not be.
    */
   warm() {
-    this.start().catch(() => {});   // said in the log; the first piece tries again
-    if (this.queued) return;   // a piece being heard sets the wait once it is done
+    const started = this.start().catch(() => {});   // said in the log; the first piece tries again
+    if (this.queued) return started;   // a piece being heard sets the wait once it is done
     clearTimeout(this.sleep);
     this.sleep = setTimeout(() => this.stop(), this.idle);
     this.sleep.unref?.();
+    return started;
   }
 
   /** Stops the Python that hears, if it is running. */

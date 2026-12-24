@@ -73,7 +73,8 @@ describe('where a visitor is', () => {
     assert.equal(currentPlace(storageOf({ 'pixelreel-place': 'GB-NIR' })), 'GB-NIR');
     const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     assert.equal(currentPlace(storageOf()), guessPlace({ zone, languages: globalThis.navigator?.languages ?? [] }) ?? ANYWHERE);
-    assert.deepEqual(placeHeaders(storageOf({ 'pixelreel-place': 'FR' })), { 'x-reel-place': 'FR', 'x-reel-zone': zone });
+    assert.deepEqual(placeHeaders(storageOf({ 'pixelreel-place': 'US' })), { 'x-reel-place': 'US', 'x-reel-zone': zone });
+    assert.deepEqual(placeHeaders(storageOf({ 'pixelreel-place': 'FR' })), { 'x-reel-place': 'FR', 'x-reel-zone': zone, 'x-reel-count': 'off' }, 'where they would have to be asked before they are counted');
   });
 
   it('is chosen from every country in the order of their names, the UK\'s nations under it, found by a word of its name, its code or another name for it', () => {

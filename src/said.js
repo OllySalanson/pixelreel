@@ -1,9 +1,10 @@
 // Where in a line of narration each word is said, worked out from the words themselves: the service times a reel's
 // pictures by it (service/pacing.mjs), and the player knows by it when the voice names a thing on a stage. Pure: no clock.
 import { isSomeone } from './stage.js';
+import { GAP_MS, MIN_SCENE_MS } from './timing.js';
 
-/** The silence at the start of a recording. */
-const CLIP_LEAD = 0.12;
+/** The silence at the start of a recording, and at its end. */
+const CLIP_LEAD = 0.12, CLIP_TAIL = 0.3;
 /** An item lands this long before its word is said: the eye is there when the ear arrives. */
 export const LEAD = 0.25;
 
@@ -116,7 +117,7 @@ function placesSaid(labels, say, inOrder) {
 
 /** When each label is said (placesSaid), in seconds into a line lasting `seconds`, or null for one the narrator never names. */
 export function spokenAt(labels, say, seconds, { inOrder = true } = {}) {
-  const speech = Math.max(0, seconds - CLIP_LEAD - 0.3);
+  const speech = Math.max(0, seconds - CLIP_LEAD - CLIP_TAIL);
   return placesSaid(labels, say, inOrder).map((share) => (share === null ? null : CLIP_LEAD + share * speech));
 }
 
@@ -131,18 +132,25 @@ const LETTER = 0.053;
 /** The share of a line a move's cue must come after to tell how fast the line is read. */
 const TELLS = 0.15;
 
+/** How many seconds the words of `say` take, read over picture `p`: how fast they are read is taken from a stage's moves, each of which starts as its cue is said. */
+function speechOf(p, say) {
+  const moves = p?.type === 'stage' ? p.moves : [], cues = placesSaid(moves.map((m) => m.cue ?? ''), say, false);
+  const speeches = moves.map((m, i) => (cues[i] >= TELLS && m.at > 0 ? (m.at + LEAD - CLIP_LEAD) / cues[i] : null)).filter((s) => s !== null).sort((a, b) => a - b);
+  return speeches[speeches.length >> 1] ?? say.length * LETTER;
+}
+
+/** About how many seconds a scene is seen for, until the next one: its line `say` read over picture `p`, and the pause after it. */
+export const seenFor = (p, say) => Math.max(MIN_SCENE_MS / 1000, CLIP_LEAD + speechOf(p, say) + CLIP_TAIL) + GAP_MS / 1000;
+
 /**
  * Stage `p` with when the voice names each thing on it while it says `say`: [{ id, at }], in seconds, a moment before the word
  * as a move is. By its label or what it is; somebody by their label alone; and by what a move turns it into. A word that two
- * things on the stage share names neither ("outer pane", "inner pane"). How fast the line is read is taken from its moves,
- * each of which starts as its cue is said.
+ * things on the stage share names neither ("outer pane", "inner pane").
  */
 export function withNames(p, say) {
   if (p?.type !== 'stage' || !say) return p;
   const names = p.things.map((th) => [th.label, isSomeone(th) ? null : th.is, ...p.moves.filter((m) => m.do === 'change' && m.who === th.id).map((m) => m.what)].flatMap(namesIn));
-  const cues = placesSaid(p.moves.map((m) => m.cue ?? ''), say, false);
-  const speeches = p.moves.map((m, i) => (cues[i] >= TELLS && m.at > 0 ? (m.at + LEAD - CLIP_LEAD) / cues[i] : null)).filter((s) => s !== null).sort((a, b) => a - b);
-  const speech = speeches[speeches.length >> 1] ?? say.length * LETTER;
+  const speech = speechOf(p, say);
   const named = wordsOf(say).flatMap(({ word, at }) => {
     const whose = p.things.filter((_, i) => names[i].some((name) => sameWord(name, word.toLowerCase())));
     return whose.length === 1 ? [{ id: whose[0].id, at: Math.max(0, CLIP_LEAD + at * speech - LEAD) }] : [];

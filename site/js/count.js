@@ -12,6 +12,9 @@
 /** Where a visitor's "do not count me" is kept, on their own device. */
 export const COUNT_OFF = 'pixelreel-count';
 
+/** Where a device the site's owner has signed in on (GET /account says so) keeps that it is one of theirs, so nothing done on it is counted as a visitor's, signed in or not. */
+export const OURS = 'pixelreel-ours';
+
 /** Google's script, for one measurement ID. */
 export const gtagSource = (id) => `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
 
@@ -104,11 +107,30 @@ export function countedOff() {
   try { return localStorage.getItem(COUNT_OFF) === 'off'; } catch { return false; }
 }
 
+// who hears what this page counts, and what it has counted, for one whose script comes after the page's; a test has one page after another
+let page = null, hears = [], said = [];
+const onThisPage = () => { if (page !== globalThis.document) { page = globalThis.document; hears = []; said = []; } };
+
+/** Has `heard(name, params)` told of all that this page counts, whether or not Google is: for the site's own count (came.js). */
+export function onCounted(heard) {
+  onThisPage();
+  hears.push(heard);
+  for (const [name, params] of said) heard(name, params);
+}
+
+/** Tells whoever hears (onCounted) that `name` happened here, and not Google. */
+export function mention(name, params = {}) {
+  onThisPage();
+  if (said.length < 100) said.push([name, params]);
+  for (const heard of hears) heard(name, params);
+}
+
 /**
  * Counts `name` with `params`, if this page is counted. Resolves once Google has it, or after
  * a second whatever happens: wait for it before leaving the page, or the count is lost.
  */
 export function count(name, params = {}) {
+  mention(name, params);
   if (!counting) return Promise.resolve();
   return new Promise((resolve) => {
     const timer = setTimeout(resolve, 1000);
@@ -128,7 +150,21 @@ export function firstTime(id) {
   }
 }
 
-/** The switch in Easier reading: shown only where visits are counted, and it is the visitor's to keep. */
+const ours = () => { try { return Boolean(localStorage.getItem(OURS)); } catch { return false; } };
+
+/** Counts that somebody made an account today, once on this device: `now` is GET /account's answer. Nothing of who they are goes with it. The owner's is never counted, nor their device from then on. */
+export function countJoined(now) {
+  if (now?.owner) { try { localStorage.setItem(OURS, 'yes'); } catch { /* it keeps nothing, so none of it is counted (came.js) */ } }
+  if (now?.signedIn && now.joined && !ours() && firstTime('joined')) count('sign_up');
+}
+
+/** Counts that somebody has just paid: the name and price of their plan, from GET /account/plans, and nothing of who they are. */
+export function countPaid(till) {
+  const { name, amount, currency } = till?.pay ?? {};
+  if (amount > 0 && currency && !ours()) count('purchase', { value: amount / 100, currency: currency.toUpperCase(), items: [{ item_name: name, price: amount / 100, quantity: 1 }] });
+}
+
+/** The switch in Easier reading: shown only where visits are counted, by Google (`id`) or the site itself (came.js), and it is the visitor's to keep. */
 function startSwitch(id) {
   const part = document.querySelector('[data-needs-count]');
   if (!part) return;
@@ -139,6 +175,7 @@ function startSwitch(id) {
     if (e.target.name !== 'count') return;
     const off = e.target.value === 'off';
     try { if (off) localStorage.setItem(COUNT_OFF, 'off'); else localStorage.removeItem(COUNT_OFF); } catch { /* it lasts until the page is closed */ }
+    if (!id) return;
     window[`ga-disable-${id}`] = off;
     if (off) counting = null;
     else if (!counting) begin(id);
@@ -165,11 +202,12 @@ function begin(id) {
 
 /** Wakes counting on a page that asks for it, and the events counted on every page: reels played to the end, and presses on the ways to make one or add Pixel Reel to Claude. */
 export function startCounting() {
-  const id = root().dataset.count;
-  if (!isMeasurement(id)) return;
+  const id = isMeasurement(root().dataset.count) ? root().dataset.count : null;
+  if (!id && root().dataset.came === undefined) return;
   // a browser that asks every site not to track it is not counted, and has nothing to switch
   if (!mayCount({ gpc: navigator.globalPrivacyControl === true, dnt: navigator.doNotTrack ?? window.doNotTrack })) return;
   startSwitch(id);
+  if (!id) return;
   if (!countedOff()) begin(id);
   const page = document.body.className.replace(/^page-/, '').split(' ')[0];
   document.addEventListener('reelplay', (e) => count('reel_played', { ...aboutReel(e.detail), page }));

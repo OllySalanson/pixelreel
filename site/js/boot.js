@@ -3,28 +3,65 @@
 // and keeps the bar across the top on one row.
 {
   const root = document.documentElement;
+  // Typed with the full stop that ended the sentence it was in ("pixelreel.pro."), the page looks right and nothing on it works, as only
+  // the site's own address may ask. The service cannot tell, as its host takes the stop off (24 Dec 2026), so the page goes home itself.
+  const { protocol, hostname, port, pathname, search, hash } = globalThis.location ?? {};
+  if (hostname?.endsWith('.')) location.replace(`${protocol}//${hostname.replace(/\.+$/, '')}${port ? `:${port}` : ''}${pathname}${search}${hash}`);
   // A page and its scripts are of one version, which is in each one's address (service/static.mjs), and a page is loaded anew where
   // they are not: one a browser kept from before pages said theirs (data-code); one of a version that is gone (pixelreelGone,
   // put before this by the service); and one whose script or styles did not come, lost on the way or asked of a copy of the
   // service that has not got them yet. As it was, the new page ran an old script, and its Sign in button did nothing when pressed
   // (23 Dec 2026). Once for each version, and never where that cannot be remembered, so none goes round and round.
   const loadAnew = () => {
-    if (navigator.onLine === false) return;   // there is no newer one to be had
     try {
       const code = root.dataset.code ?? 'none';
-      if (sessionStorage.getItem('pixelreel-anew') === code) return;
+      if (sessionStorage.getItem('pixelreel-anew') === code) return false;
       sessionStorage.setItem('pixelreel-anew', code);
       location.reload();
+      return true;
     } catch {
-      // nowhere to remember it
+      return false;   // nowhere to remember it
     }
   };
-  if (!root.dataset.code || globalThis.pixelreelGone) loadAnew();
+  if ((!root.dataset.code || globalThis.pixelreelGone) && navigator.onLine !== false) loadAnew();   // with no internet there is no newer one to be had
+  // One lost on the way, as a phone goes from the wifi to the street and has no signal for a second: the page was left dead for good,
+  // Play saying Starting for ever (24 Dec 2026). It is loaded anew once Pixel Reel can be reached, and meanwhile, or where once
+  // was not enough, says so, with a link that does the same (.reload, site.css). So does a page that is not awake by SLOW_MS.
+  const SLOW_MS = 20_000, ASK_MS = 1500, REACH_MS = 4000;
+  let lost = false;
+  const saySo = () => { root.dataset.lost = 'yes'; };
+  // a copy of the page at somebody else's address, as Google's "Translate this page" makes, asks for the scripts from there and is
+  // rightly refused, so nothing on it works, and loading it anew would only bring the copy again: it says so, and leads here
+  const real = () => {
+    const own = document.querySelector('link[rel="canonical"]')?.href;
+    return own && new URL(own).host !== location.host ? own : '';
+  };
+  const sayCopy = () => {
+    const line = document.querySelector('.reload');
+    if (!line) return void addEventListener('DOMContentLoaded', sayCopy, { once: true });   // the page is still being read
+    const link = Object.assign(document.createElement('a'), { className: 'whole', href: real(), textContent: 'Open Pixel Reel' });
+    line.replaceChildren('This is a copy: its buttons do not work. ', link);
+    saySo();
+  };
+  const reach = async () => {
+    try {
+      // asked for in the moment the signal comes back, it can hang, neither answered nor refused
+      await Promise.race([fetch('/health', { cache: 'no-store' }), new Promise((_, no) => { setTimeout(no, REACH_MS); })]);
+      if (!loadAnew()) saySo();
+    } catch {
+      saySo();
+      if (navigator.onLine === false) addEventListener('online', reach, { once: true }); else setTimeout(reach, ASK_MS);
+    }
+  };
+  const didNotCome = () => { if (!lost) { lost = true; if (real()) sayCopy(); else reach(); } };
+  setTimeout(() => { if (!root.dataset.ready) saySo(); }, SLOW_MS);
+  // its link by itself leaves out the end of the address, where the sign-in link in an email carries its key
+  addEventListener('click', (e) => { if (!real() && e.target.closest?.('.reload a')) { e.preventDefault(); location.reload(); } });
   // a script that did not come, or one it imports, says so here and nowhere else; so does one the page fetches as it opens
   addEventListener('error', ({ target }) => {
-    if ((target?.localName === 'script' && target.src.includes('/v/')) || (target?.rel === 'stylesheet' && target.href.includes('/v/'))) loadAnew();
+    if ((target?.localName === 'script' && target.src.includes('/v/')) || (target?.rel === 'stylesheet' && target.href.includes('/v/'))) didNotCome();
   }, true);
-  addEventListener('unhandledrejection', ({ reason }) => { if (reason instanceof TypeError && /module/i.test(reason.message)) loadAnew(); });
+  addEventListener('unhandledrejection', ({ reason }) => { if (reason instanceof TypeError && /module/i.test(reason.message)) didNotCome(); });
   let left = null;   // how many new reels the account signed in here had left, as last seen (below)
   try {
     const saved = JSON.parse(localStorage.getItem('pixelreel-comfort') || '{}');
@@ -39,6 +76,7 @@
   // itself turned the gold buttons' letters pale and the pictures' colours inside out (round P21 on a phone). Dark paper
   // followed is marked as followed, so comfort.js never keeps it as chosen, and it changes as the phone does.
   const dark = globalThis.matchMedia?.('(prefers-color-scheme: dark)');
+  let darkened = false;   // by an add-on, on a phone or computer set to light (below)
   const follow = () => {
     let chosen = false;
     try {
@@ -48,12 +86,13 @@
       // none kept
     }
     if (chosen) delete root.dataset.paperFrom;
-    else if (dark?.matches) Object.assign(root.dataset, { paper: 'night', paperFrom: 'phone' });
+    else if (dark?.matches || darkened) Object.assign(root.dataset, { paper: 'night', paperFrom: 'phone' });
     else if (root.dataset.paperFrom) { delete root.dataset.paper; delete root.dataset.paperFrom; }
   };
   // the phone's own bar over the page in the colour of the site's bar under it: the morning's sky (--sky in site.css), or
   // night on Dark paper. Left night, it stood as a dark strip over the sky
-  const toolbar = () => document.querySelector('meta[name="theme-color"]')?.setAttribute('content', root.dataset.paper === 'night' ? '#0b1220' : '#8bcff5');
+  const over = () => document.querySelector('meta[name="theme-color"]');
+  const toolbar = () => { const bar = over(), colour = root.dataset.paper === 'night' ? '#0b1220' : '#8bcff5'; if (bar && bar.content !== colour) bar.setAttribute('content', colour); };
   follow();
   toolbar();
   dark?.addEventListener?.('change', () => { follow(); dispatchEvent(new Event('comfort')); });   // the pictures drawn again on it
@@ -121,8 +160,10 @@
     try { root.dataset.account = localStorage.getItem('pixelreel-account') === 'in' ? 'in' : 'out'; } catch { root.dataset.account = 'out'; }
     // and how many new reels they had left (REELS_LEFT, door.js, which asks again as it wakes), put on the page as it is read: with
     // none, until more come, the home page says when that is in the place of its box
-    // (never as they come back from paying, when what was kept is from before: their plan and count wait for the service, till.js)
-    if (/^#paid=/.test(globalThis.location?.hash ?? '')) root.dataset.paying = 'yes';
+    // (never as they come back from paying, when what was kept is from before: their plan and count wait for the service, till.js; and
+    // how that went, `yes` where it is paid, is the first thing the home page says)
+    const paying = /^#paid=([a-z]+)/.exec(globalThis.location?.hash ?? '')?.[1];
+    if (paying) root.dataset.paying = paying;
     try {
       const kept = JSON.parse(localStorage.getItem('pixelreel-left') || 'null');
       if (!root.dataset.paying && root.dataset.account === 'in' && kept?.until > Date.now()) left = kept;
@@ -219,6 +260,23 @@
   addEventListener('resize', () => { fit(); short(); });
   document.fonts?.addEventListener('loadingdone', fit);
   new MutationObserver(() => { fit(); short(); }).observe(root, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space', 'data-account', 'data-mine', 'data-more', 'data-left', 'data-make'] });
+
+  // The Dark Reader add-on, which darkens every page somebody opens, turns words pale but cannot darken a sky that is a picture:
+  // the first words on the site were pale grey on pale blue, and could hardly be read (24 Dec 2026). The site has a dark page of
+  // its own, so it is given as soon as the add-on says it has darkened this one, unless a paper has been chosen, and the add-on is
+  // asked to leave the page be, by its own lock. Only where it goes over each colour (dynamic): its other ways turn the whole
+  // page over, pictures and all, and can be read.
+  const darkening = new MutationObserver(() => letBe());
+  const letBe = () => {
+    if (root.dataset.darkreaderMode !== 'dynamic' || root.dataset.darkreaderScheme !== 'dark') return;
+    darkening.disconnect();
+    darkened = true;
+    dispatchEvent(new Event('comfort'));   // Dark paper, and the pictures drawn again on it
+    document.head.append(Object.assign(document.createElement('meta'), { name: 'darkreader-lock' }));
+    if (over()) new MutationObserver(toolbar).observe(over(), { attributes: true, attributeFilter: ['content'] });   // as it goes, now and again later, it puts the phone's bar back as it found it, by day
+  };
+  darkening.observe(root, { attributes: true, attributeFilter: ['data-darkreader-mode', 'data-darkreader-scheme'] });
+  letBe();
 
   // Play pressed before the player's script has come. On a slow phone line it is drawn seconds before, and the press did
   // nothing and said nothing (23 Dec 2026). It is kept on its player, which plays as soon as its reel has come (playPressed,

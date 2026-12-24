@@ -121,7 +121,7 @@ describe('the box', () => {
     assert.equal(askedFor(null, 'r1'), '');
     // the reel's page shows it in place of "Your reel" until Claude names the reel, and not over a name Claude has given
     const watch = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
-    assert.match(watch, /const asked = heading\.textContent === WRITING_TITLE \? askedFor\(mine, id\) : '';\n {2}if \(asked\) \{\n {4}heading\.textContent = asked;\n {4}name\.textContent = player\.fitName\(asked\);[^\n]*\n {4}player\.keepNameRoom\(name\.textContent\);\n {2}\}\n {2}name\.removeAttribute\('data-naming'\);[^\n]*\n {2}if \(asked \|\| stage\) tab\(\);/, 'and the room its lines take is kept once the reel has its own name');
+    assert.match(watch, /const asked = heading\.textContent === WRITING_TITLE \? askedFor\(mine, id\) : '';\n {2}if \(asked\) \{\n {4}heading\.textContent = asked;\n {4}name\.textContent = MAKING;[^\n]*\n {2}\}\n {2}name\.removeAttribute\('data-naming'\);[^\n]*\n {2}if \(asked \|\| stage\) tab\(\);/, 'and under the picture, that it is being made: what was asked is written across the picture');
     assert.match(watch, /if \(!title \|\| title === heading\.textContent \|\| \(asked && title === WRITING_TITLE\)\) return;/);
   });
 
@@ -184,7 +184,7 @@ describe('the box', () => {
     assert.match(instead, /textContent: INSTEAD_LINK \}\), words\);/);
     assert.match(instead, /className: 'retry-name', textContent: question/);
     assert.equal(INSTEAD_LINK, 'Watch this one instead', 'another than the one asked for, named under it');
-    assert.match(given, /body: JSON\.stringify\(\{ notes: \[question\] \}\)/);
+    assert.match(given, /asked = JSON\.stringify\(\{ notes: \[question\] \}\)[\s\S]{0,250}?body: asked \}\)[^\n]*, kept: true, asked, wanted: /);
     assert.match(given, /askToPlay\(sessionStorage, answer\.id\)[^\n]*\n\s+return answer;/);
     assert.match(instead, /location\.assign\(\(await givenReady\(question\)\)\.watch\);/);
     assert.match(instead, /\} catch \{\n\s+location\.assign\(PAUSED_HREF\);/);
@@ -424,7 +424,7 @@ describe('the box', () => {
     for (const path of ['../site/js/notes.js', '../site/js/boot.js', '../site/js/watch.js', '../site/js/given.js']) {
       assert.doesNotMatch(read(path), /effort|EFFORT|pixelreel-draw|dataset\.draw|mynotes-draw/, path);
     }
-    assert.match(read('../site/js/notes.js'), /: noteRequest\(id, notes, \{ first, storage, data \}\);\n[\s\S]{0,800}?\n\s+const \{ res, answer \} = await throughDoor\(\(headers\) => send\(\{ method: 'POST', headers: \{ 'content-type': 'application\/json', \.\.\.placeHeaders\(\), \.\.\.headers \}, body: JSON\.stringify\(asked\) \}\), \{ check, kept: Boolean\(picked\(\)\) \}\);/);
+    assert.match(read('../site/js/notes.js'), /: noteRequest\(id, notes, \{ first, storage, data \}\);\n[\s\S]{0,800}?\n\s+const \{ res, answer \} = await throughDoor\(\(headers\) => send\(\{ method: 'POST', headers: \{ 'content-type': 'application\/json', \.\.\.placeHeaders\(\), \.\.\.headers \}, body \}\), \{ check, kept: Boolean\(picked\(\)\), asked, wanted \}\);/);
   });
 
   it('hears what is said through the browser\'s own speech recognition, but not in Brave, where it never works', () => {
@@ -491,7 +491,7 @@ describe('the things to try on the home page that a reel has been made of', () =
 
   it('are noted once a reel is begun from them, on the home page', () => {
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
-    assert.match(notes, /rememberMine\(mineStorage\(\), answer\);\n\s+if \(trying\) rememberTried\(storage, notes, \[\.\.\.trying\.querySelectorAll\('button\[data-try-note\]'\)\]\.map\(\(one\) => one\.textContent\)\);/);
+    assert.match(notes, /rememberMine\(mineStorage\(\), answer\);\n\s+if \(trying\) rememberTried\(storage, notes, \[\.\.\.trying\.querySelectorAll\('button\[data-try-note]'\)\]\.map\(asks\)\);/);
   });
 });
 
@@ -876,6 +876,34 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     return { parts, heard, put, press, executed: () => executed };
   }
 
+  /** Waits for `there`, two seconds at the most: a fixed 20 ms was not enough on a busy computer. */
+  const until = async (there) => { for (const end = Date.now() + 2000; !there() && Date.now() < end;) await new Promise((done) => { setTimeout(done, 5); }); };
+
+  // real life test, 24 Dec 2026: Cloudflare wanted a tick, under the foot of a small phone's screen, and the box said only "One moment."
+  it('says to tick the box while the robot check wants a tick, and brings it into sight, then goes on as before', async () => {
+    const { startNotes } = await import('../site/js/notes.js'), { TICK_SAYS } = await import('../site/js/door.js');
+    const tick = () => new Promise((done) => { setTimeout(done, 0); });
+    let settings = null, sent = 0, seen = 0;
+    const page = doorHome({ words: 'How do bees make honey?', fetch: async (path) => { if (path === '/try') sent += 1; return new Promise(() => {}); } });
+    globalThis.turnstile = { render: (container, given) => { settings = given; return 1; }, reset() {}, execute() { settings['before-interactive-callback'](); } };
+    page.parts['mynotes-check'].scrollIntoView = () => { seen += 1; };
+    try {
+      startNotes('make', { first: true }).ready();
+      await tick();
+      const said = page.parts['mynotes-says'];
+      assert.deepEqual([said.textContent.includes(TICK_SAYS), seen], [false, 0], 'nothing moves before the press');
+      page.press();
+      await until(() => said.textContent === TICK_SAYS);
+      assert.equal(said.textContent, TICK_SAYS);
+      assert.deepEqual([seen, sent], [1, 0]);
+      settings['after-interactive-callback'](); settings.callback('ticked');
+      await until(() => sent);
+      assert.deepEqual([said.textContent, sent], ['One moment.', 1]);
+    } finally {
+      page.put();
+    }
+  });
+
   // phones hunt F7, 18 Dec 2026: typed on a slow phone before the page's scripts ran, no input came, and Cloudflare's
   // script was fetched only at the press, which waited 14 s on it
   it('starts the check as the box wakes with words already in it, once the page has loaded, and not for an empty one', async () => {
@@ -1016,7 +1044,7 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     try {
       startNotes('make', { first: true }).ready();
       await page.press();
-      await new Promise((done) => { setTimeout(done, 20); });
+      await until(() => page.parts['mynotes-says'].textContent !== 'One moment.');
       assert.equal(page.parts['mynotes-says'].textContent, 'You are not online. Check your internet, then try again.');
       assert.equal(page.parts['mynotes-box'].value, 'How do bees make honey?', 'and the words stay for a press once it is back');
     } finally {
@@ -1033,7 +1061,7 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       startNotes('make', { first: true }).ready();
       globalThis.document.activeElement = globalThis.document.body;   // where a pressed button that goes off leaves it
       await page.press();
-      await new Promise((done) => { setTimeout(done, 20); });
+      await until(() => globalThis.document.activeElement === page.parts['mynotes-make']);
       assert.equal(globalThis.document.activeElement, page.parts['mynotes-make']);
     } finally {
       page.put();
@@ -1058,6 +1086,26 @@ describe('the box with the front door on, on a phone\'s signal', () => {
         assert.deepEqual(addresses, hash && hash !== '#make' ? ['/?from=x#make'] : [], `${hash}: the box's own place, and nothing more`);
       } finally {
         delete globalThis.history;
+        page.put();
+      }
+    }
+  });
+
+  it('opens a reel whose own link is put in the box, and asks for nothing to be made', async () => {
+    const { MADE_SAYS, startNotes } = await import('../site/js/notes.js'), reel = '/r/abcdefghijklmnopqrstuv';
+    for (const words of [`https://reels.example${reel}`, `reels.example${reel}`, `www.reels.example${reel}`, `Look at this https://reels.example${reel}`]) {
+      const asked = [], opened = [], page = doorHome({ words, fetch: async (url, init) => { if (init?.method === 'POST') asked.push(url); throw new TypeError('Failed to fetch'); } });
+      try {
+        page.parts['mynotes-says'].replaceChildren = function said(...parts) { this.textContent = parts.map((part) => (typeof part === 'string' ? part : `[${part.textContent} ${part.href}]`)).join(''); };
+        Object.assign(globalThis.location, { host: 'reels.example', assign: (to) => opened.push(to) });
+        startNotes('make', { first: true }).ready();
+        assert.equal(page.parts['mynotes-says'].textContent, `${MADE_SAYS} [Watch it ${reel}]`, 'said before a press');
+        await page.press();
+        assert.deepEqual([opened, asked], [[reel], []], words);
+        for (const fn of page.heard['window:pagehide'] ?? []) fn();
+        assert.equal(page.parts['mynotes-box'].value, '', 'and it is not in the box for the next one');
+        assert.equal(page.parts['mynotes-says'].textContent, '');
+      } finally {
         page.put();
       }
     }
@@ -1218,7 +1266,10 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     };
     const words = 'what does this letter want me to do', letter = Uint8Array.from([0xff, 0xd8, 0xff, 0xe0, 0, 16, 74, 70, 73, 70, 0, ...Array.from({ length: 70_000 }, (_, i) => i % 256)]);
     let now = null;
-    const press = async () => { await now.page.press(); await new Promise((then) => { setTimeout(then, 40); }); };   // and what it sends has come back refused
+    const press = async () => {   // and what it sends has come back refused, however busy the machine
+      await now.page.press();
+      for (let i = 0; i < 200 && (i < 4 || /^(One moment|Sending)/.test(now.says())); i++) await new Promise((then) => { setTimeout(then, 10); });
+    };
     try {
       now = open(words);
       assert.equal(await google(now.page), false, 'with nothing clipped on, the link is left to itself');
@@ -1322,7 +1373,7 @@ describe('Make it, with nothing in the box yet', () => {
     }
     const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
     assert.match(css, /\n\.mynotes-make\.is-empty:not\(:disabled\) \{ --bg: #fffcf2; --lip: #c9c4a3; --fg: #141b2d; --edge: #141b2d; \}/, 'a cream key framed in ink, not the box\'s grey');
-    assert.match(css, /\n\.mynotes\[data-first\]:not\(\.is-listening\) \.mynotes-add:has\(\.mynotes-make\.is-empty:not\(:disabled\)\):not\(:focus-within\) \{[^}]*var\(--gold\)/, 'and the home page\'s line lit in gold until it is pressed into: then the keyboard\'s blue alone, never two frames');
+    assert.match(css, /\n\.mynotes\[data-first\]:not\(\.is-listening\) \.mynotes-add:has\(\.mynotes-make\.is-empty:not\(:disabled\)\):not\(:focus-within\):not\(:root\[data-account="in"\] \*\) \{[^}]*var\(--gold\)/, 'and the home page\'s line lit in gold until it is pressed into: then the keyboard\'s blue alone, never two frames');
     assert.match(css, /\n\.mynotes\[data-first\] \.mynotes-add \{ margin: var\(--u\) calc\(var\(--u\) \* 3\) calc\(var\(--u\) \* 2\); \}/, 'with room for its gold kept, lit or not, so nothing moves, and the gold\'s edge the column\'s');
   });
 });
@@ -1343,7 +1394,7 @@ describe('Ready to watch', () => {
     const items = words.map((text) => ({ text, there: true }));
     const shown = () => items.filter((li) => li.there).slice(0, 4);
     const buttons = items.map((li) => ({
-      ...part('try'), textContent: li.text, get isConnected() { return li.there; },
+      ...part('try'), dataset: { tryNote: li.text }, textContent: `${li.text} en`, get isConnected() { return li.there; },
       closest: (what) => (what === 'li' ? { remove() { li.there = false; } } : null),
       getClientRects: () => (li.there ? [{}] : []), seen: () => shown().includes(li)
     }));
@@ -1465,6 +1516,8 @@ describe('the box beside a reel still being made', () => {
     keepSaid(tab, 'r6', ['https://www.gov.uk/check-if-you-need-tax-return']);
     assert.equal(saidFor(tab, storage, 'r6'), 'Check if you need tax return, on gov.uk', 'a link by its page, never its address');
     assert.equal(saidFor(null, null, 'r1'), '', 'a browser that keeps nothing');
+    // and it is that which is written across its picture (paintMaking), in letters anybody near could read: so never a letter's words there either
+    assert.match(readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8'), /paintMaking\(px, \{[^\n]*words: said \|\| heading\.textContent, things,/);
   });
 
   it('puts the question in the panel beside a reel being made, which is called by it until the reel plays', async () => {
@@ -1856,19 +1909,43 @@ describe('Make it, pressed beside a reel by somebody whose new reels are all mad
 });
 
 describe('Make it, pressed by somebody who must sign in first', () => {
+  const words = 'why is the sky blue';
   it('has their reel made once they are in, once, in the box they pressed it in', () => {
+    const kept = storage(), own = storage();
+    keepWanted(kept, 'make', { words, own, now: 1000 });
+    assert.equal(takeWanted(kept, 'abcdefghijklmnopqrstuv', { words, own, now: 2000 }), false, 'not in another box');
+    assert.equal(takeWanted(kept, 'make', { words, own, now: 2000 }), true);
+    assert.equal(takeWanted(kept, 'make', { words, own, now: 2000 }), false, 'nor again');
+  });
+
+  // real life F6, 24 Dec 2026: with the front page open in another tab, that one heard first that they were in, and took it with nothing in its box
+  it('leaves it to the tab they pressed it in, whatever other tab hears first that they are in', () => {
+    const kept = storage(), own = storage();
+    keepWanted(kept, 'make', { words, own, now: 1000 });
+    for (const other of [{ words: '' }, { words }, { words: 'something else' }, { words, own: storage() }]) assert.equal(takeWanted(kept, 'make', { own: null, ...other, now: 2000 }), false, JSON.stringify(other));
+    assert.equal(takeWanted(kept, 'make', { words, own, here: false, now: 2000 }), true);
+  });
+
+  it('gives it to the tab the email\'s link opened, which has the same words, and not to one with others', () => {
+    const kept = storage(), own = storage();
+    keepWanted(kept, 'make', { words, own, now: 1000 });
+    assert.equal(takeWanted(kept, 'make', { words: '', own: storage(), here: true, now: 2000 }), false, 'a tab with nothing in it, signed in at');
+    assert.equal(takeWanted(kept, 'make', { words, own: storage(), here: true, now: 2000 }), true);
+    assert.equal(takeWanted(kept, 'make', { words, own, now: 2000 }), false, 'nor again, in the tab that waited for the number too');
+  });
+
+  it('goes by the words alone in a browser that keeps nothing for a tab', () => {
     const kept = storage();
-    keepWanted(kept, 'make', { now: 1000 });
-    assert.equal(takeWanted(kept, 'abcdefghijklmnopqrstuv', { now: 2000 }), false, 'not in another box');
-    assert.equal(takeWanted(kept, 'make', { now: 2000 }), true);
-    assert.equal(takeWanted(kept, 'make', { now: 2000 }), false, 'nor again, in the tab that waited for the number too');
+    keepWanted(kept, 'make', { words, now: 1000 });
+    assert.equal(takeWanted(kept, 'make', { words: '', now: 2000 }), false);
+    assert.equal(takeWanted(kept, 'make', { words, now: 2000 }), true);
   });
 
   it('leaves it to the tab that has the photo, where one was clipped on', () => {
-    const kept = storage();
-    keepWanted(kept, 'make', { file: true, now: 1000 });
-    assert.equal(takeWanted(kept, 'make', { now: 2000 }), false, 'the tab the email\'s link opened has no photo in it');
-    assert.equal(takeWanted(kept, 'make', { file: true, now: 2000 }), true);
+    const kept = storage(), own = storage();
+    keepWanted(kept, 'make', { file: true, words, own, now: 1000 });
+    assert.equal(takeWanted(kept, 'make', { words, here: true, now: 2000 }), false, 'the tab the email\'s link opened has no photo in it');
+    assert.equal(takeWanted(kept, 'make', { file: true, words, own, now: 2000 }), true);
   });
 
   it('makes nothing they thought better of, or asked for too long ago', () => {

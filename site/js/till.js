@@ -4,7 +4,9 @@
 // is loaded here. Only those two pages bring this in (door.js, you.js), so with the till off none does. The words here are the
 // service's too.
 
-import { placeHeaders } from './place.js';
+import { count, countPaid, mention } from './count.js';
+import { zoneHere } from './given.js';
+import { placeHeaders, uncounted } from './place.js';
 import { unreached } from './mine.js';
 
 /** What the page says when a press of the till's was not done. None says nothing was taken where that is not known: pressing again never pays twice. */
@@ -25,14 +27,17 @@ export const PAID_SAYS = { yes: 'Thank you. That is paid.', wait: 'Your payment 
 /** What the account page says first as somebody who pays presses Close account, before their second press closes it. */
 export const CLOSING_SAYS = 'This stops what you pay, and ends the month you paid for.';
 
-/** A day in words, on the visitor's own clock: "23 January". */
-export const daySays = (at, zone = undefined) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: zone }).format(at);
+/**
+ * A day in words, "23 January", in time zone `zone`, or on the visitor's own clock. A day about money is always said in the zone it
+ * was bought in (`pay.zone`), on every page and in every email (letters.mjs), wherever they look at it from: at the ends of a day two
+ * zones have two names for one moment, and the page said 27 February where the email said 28 (24 Dec 2026).
+ */
+export const daySays = (at, zone = undefined) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: zoneHere(zone) }).format(at);
 
-/** The same day a month on from `at`, or that month's last: when the next month is paid, as Stripe bills. */
+/** The moment the next month is paid, as Stripe bills: the same day a month on from `at` in Greenwich, or that month's last, at the same time of day. */
 export function monthOn(at) {
-  const day = new Date(at), next = new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth() + 1, 1, 12));
-  next.setUTCDate(Math.min(day.getUTCDate(), new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth() + 2, 0)).getUTCDate()));
-  return next.getTime();
+  const day = new Date(at), last = new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth() + 2, 0)).getUTCDate();
+  return Date.UTC(day.getUTCFullYear(), day.getUTCMonth() + 1, Math.min(day.getUTCDate(), last)) + (at % 86_400_000);
 }
 
 /** What the till says once nothing more will be taken. */
@@ -41,7 +46,7 @@ const STOPPED_SAYS = 'You have stopped. No more will be taken.';
 const reelsSay = (n) => `${n} new reel${n === 1 ? '' : 's'}`;
 
 /** How what somebody pays stands (`pay`, Till.shown), in words. */
-export function paySays(pay, { now = Date.now(), zone = undefined } = {}) {
+export function paySays(pay, { now = Date.now(), zone = pay?.zone } = {}) {
   if (!pay) return '';
   const day = pay.until ? daySays(pay.until, zone) : '';
   if (pay.state === 'ends') return `${STOPPED_SAYS} What you paid for lasts until ${day}.${pay.refund > now ? ` Want your money back? Email ${pay.seller} by ${daySays(pay.refund, zone)}.` : ''}`;
@@ -50,11 +55,15 @@ export function paySays(pay, { now = Date.now(), zone = undefined } = {}) {
   return pay.until > now ? `${pay.name}: ${pay.reels} more on ${day}, for ${pay.price}.` : `${pay.name}: ${pay.price} a month. This month's payment is on its way.`;
 }
 
+/** What leads to who sells, at the end of the terms, the one place that says their name and address (whoSells, service/site.mjs). */
+export const WHO_SAYS = 'Who you buy from';
+export const WHO_AT = '/terms#who';
+
 /** What a plan with an ending of its payer's own gives besides its reels (Door.ownOf). */
 export const OWN_FACTS = ['Your own name and logo at the end of your reels.', 'When it is busy, yours are made first.'];
 
 /** What a press of Pay for `plan` will do, line by line, before it is pressed: `pay` is what they pay already, if anything. */
-export function factsOf(plan, pay = null, { now = Date.now(), zone = undefined } = {}) {
+export function factsOf(plan, pay = null, { now = Date.now(), zone = pay?.zone } = {}) {
   return [
     `${reelsSay(plan.reels)} every month.`,
     ...(plan.own ? OWN_FACTS : []),
@@ -74,6 +83,35 @@ export function paidNow() {
   if (!Object.hasOwn(PAID_SAYS, paid)) return '';
   history.replaceState(null, '', location.pathname + location.search);
   return PAID_SAYS[paid];
+}
+
+/**
+ * What the home page says to somebody who has just paid (`pay`, Till.shown), under "Paid. Thank you." (justPaidHtml, front.mjs): what
+ * was taken and what they have (`has`), and what is paid `next`: from which day, said again, and that it is each month ("that day" sent
+ * three of four fresh readers back up a line, 24 Dec 2026). Of a payment whose day is not known yet, only what they have.
+ */
+export function thanksSays(pay, { zone = pay.zone } = {}) {
+  const day = pay.until ? daySays(pay.until, zone).replace(' ', '\u00a0') : '';
+  return {
+    has: `${pay.taken ? `You paid ${pay.taken}. ` : ''}You have ${reelsSay(pay.left)}${day ? ` to make by ${day}` : ''}.`,
+    next: pay.state === 'on' && day ? `From ${day}, ${pay.price} a month for ${pay.reels} fresh ones.` : ''
+  };
+}
+
+/**
+ * Back on the home page from paying: said over the box, once, in the place of its big words, which boot.js has put out of sight already
+ * (`data-paying`). Where the service knows of no payment (an address typed, or kept), those words are back; and where it cannot be
+ * asked, their account's page says the rest.
+ */
+export async function startThanks() {
+  const root = document.documentElement, $ = (id) => document.getElementById(id), says = paidNow();
+  if (says !== PAID_SAYS.yes) { delete root.dataset.paying; $('mynotes-says').textContent = says; return; }
+  const now = await tillNow();
+  if (now && !now.pay) { delete root.dataset.paying; return; }
+  countPaid(now);
+  const { has, next } = now ? thanksSays(now.pay) : { has: 'Your new reels are ready to use.', next: '' };
+  $('just-paid-has').textContent = has;
+  $('just-paid-next').textContent = next;
 }
 
 /**
@@ -122,6 +160,14 @@ export function startPlan({ changed = () => {} } = {}) {
   const $ = (id) => document.getElementById(id), area = $('till'), says = $('till-says');
   const keys = { card: $('till-card'), stop: $('till-stop'), keep: $('till-keep') }, press = tillKeys(area, says);
   let shown = null;
+  // the one question, once they have stopped and for as long as they have: nothing waits on it, and it is asked only of somebody whose answer is counted (came.js)
+  const why = $('till-why'), ask = (is) => { if (why) why.hidden = !is || document.documentElement.dataset.came === undefined || uncounted(); };
+  for (const key of why?.querySelectorAll('[data-why]') ?? []) key.addEventListener('click', () => {
+    count('why_stopped', { why: key.dataset.why });
+    ask(false);
+    says.textContent = 'Thank you.';
+    (keys.keep.hidden ? $('you-offer').querySelector('a') : keys.keep).focus();
+  });
   // the ending of their own a plan may give whoever pays for it (ownend.js), where the page has its step: in the place of the cards
   const ending = $('own-end') && import('./ownend.js').then(({ startOwnEnd }) => startOwnEnd({ says, opened: (is) => { $('you-cards').hidden = is; } }));
 
@@ -147,6 +193,7 @@ export function startPlan({ changed = () => {} } = {}) {
     // a month its card never paid for is over at once, with nothing left to start again: said, and the keyboard goes to the way
     // back, there once the page knows they pay for nothing now
     if (!now.pay) says.textContent = STOPPED_SAYS;
+    ask(what === 'stop');
     await changed();
     if (keys[then].hidden) $('you-offer').querySelector('a').focus();
   }));
@@ -182,7 +229,7 @@ export function startPlans(door) {
     // nothing for sale where they are, or nothing dearer than what they have: said, never left out without a word
     if (now.sold) says.textContent = `Paid plans are only in ${new Intl.ListFormat('en-GB').format(now.sold.map((place) => (/^United /.test(place) ? `the ${place}` : place)))} for now.`;
     else if (pay && pay.state !== 'on') says.textContent = paySays(pay);
-    else if (pay && !now.plans.length) says.textContent = `That is the biggest plan there is.${pay.left ? '' : ` More come on ${daySays(pay.until)}.`}`;
+    else if (pay && !now.plans.length) says.textContent = `That is the biggest plan there is.${pay.left ? '' : ` More come on ${daySays(pay.until, pay.zone)}.`}`;
   };
 
   const keep = (plan) => { try { if (plan) sessionStorage.setItem(CHOSEN, JSON.stringify({ plan: plan.id, at: Date.now() })); else sessionStorage.removeItem(CHOSEN); } catch { /* chosen again once they are signed in */ } };
@@ -206,7 +253,7 @@ export function startPlans(door) {
     if (!plan) { from?.focus(); return; }
     $('till-title').textContent = `${plan.name}: ${plan.price} a month`;
     $('till-facts').replaceChildren(...factsOf(plan, shown.pay ?? null).map((line) => Object.assign(document.createElement('li'), { textContent: line })));
-    $('till-seller').textContent = `Sold by ${shown.seller.name}. ${shown.seller.email}`;
+    if ($('till-seller')) $('till-seller').textContent = `Sold by ${shown.seller.name}. ${shown.seller.email}`;   // else the way to who that is, in the terms
     go.textContent = `Pay ${plan.price} a month`;
     $('till-title').focus();   // for a screen reader to begin at, and the keyboard to go on from
   };
@@ -226,6 +273,7 @@ export function startPlans(door) {
     await loaded;
     const plan = (shown ?? await load())?.plans.find(({ id }) => id === one.dataset.plan);
     if (!plan) { says.textContent = shown ? TILL_SAYS.lost : unreached(navigator.onLine); return; }
+    mention('shop', { step: 'plan' });
     if (shown.signedIn && !shown.unchecked) { choose(plan); return; }
     keep(plan);
     if (shown.signedIn) says.textContent = await door.prove({ from });
@@ -241,11 +289,15 @@ export function startPlans(door) {
     choose(plan ?? null);
     (plan ? $('till-says') : says).textContent = answer.error;
   });
-  go.addEventListener('click', () => press('start', { plan: chosen.id, amount: chosen.amount, currency: chosen.currency }, (answer) => location.assign(answer.go ?? '/#paid=yes')));
+  go.addEventListener('click', () => press('start', { plan: chosen.id, amount: chosen.amount, currency: chosen.currency }, (answer) => {
+    if (answer.go) mention('shop', { step: 'stripe' });
+    location.assign(answer.go ?? '/#paid=yes');
+  }));
   change.addEventListener('click', () => press('card', { change: true }, (answer) => location.assign(answer.go)));
   const pressOver = tillKeys(pick, says);
   card.addEventListener('click', () => pressOver('card', {}, (answer) => location.assign(answer.go)));
   $('till-back').addEventListener('click', () => choose(null));
   const back = paidNow();
+  if (back === PAID_SAYS.no) mention('shop', { step: 'unpaid' });
   if (back) loaded.then(() => { says.textContent = back; });
 }

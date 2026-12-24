@@ -54,6 +54,7 @@ The library, by what things are about:
 - **Nature and the garden:** `tree`, `flowers`, `plant-pot`, `umbrella`
 - **School:** `backpack`, `books`
 - **Celebrations:** `balloons`
+- **Pets:** `cat`, `dog`
 
 A thing with a note is only that: a computer keyboard, the letter A or a ship's mast is not in the library. If nothing there is the thing, draw your own: `rows` (and `colours`) instead of `is`, as a sprite's, at most 24 across and 24 down, outlined in `k`.
 
@@ -95,6 +96,7 @@ A drawing of your own that more than one scene needs, or that a move sends, is d
 - `eat` (`who`, `what`): `who` eats `what` in bites, until it is gone: a person eating bread, a cow eating grass (what: a thing on the stage by its id, which goes to its mouth, or any food by name; again: true eats one after another).
 - `pour` (`from`, `to`): a thing is tipped up over another and a stream runs from it, filling it up or running down it: tea from a pot into a cup, a watering can over a plant (a tap just runs; a person pours from a jug); with `what` when it is not water, such as milk, tea or sand.
 - `orbit` (`who`, `to`): a thing goes round and round another until the scene ends, behind it and then in front: the Moon round the Earth, an electron round a nucleus.
+- `push` (`from`, `to`): a pipe already full of marbles runs from one thing to another, and pushing one in at this end drops one out at the other at once: a full pipe, a queue, the push in an electric wire. The pipe is there from the start, before the push; again: true pushes one after another, and a push each way, both again: true, rocks them to and fro.
 - `put` (`what`, `on`): `what` is put on another thing and stays there: a cloth on a stain, a plaster on a knee, a lid on a pan, somebody into bed (what: a thing or a person on the stage by its id, or any thing by name).
 - `join` (`from`, `to`): a lead, a rope or a pipe runs from one thing to another and stays: a battery wired to a bulb, a boat tied to a post (what: cable, leads, red-lead, black-lead, rope, chain, pipe or hose).
 

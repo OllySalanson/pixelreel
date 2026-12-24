@@ -15,6 +15,7 @@ import { Money } from '../service/money.mjs';
 import { Reels } from '../service/reels.mjs';
 import { createRobotCheck, TURNSTILE_TEST } from '../service/robot.mjs';
 import { createService } from '../service/server.mjs';
+import { createLetters } from '../service/letters.mjs';
 import { pagesAt, privacyDoor, robotsTxt, SITE_PAGES, sitemapXml, sitePage, sitePolicy, tillFile, tillWords } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { createStripe, formOf, HOOK_SECONDS, isPractice, signedByStripe, StripeError } from '../service/stripe.mjs';
@@ -22,7 +23,8 @@ import { payOf, plansOf, priceSays, Till, tillSettings } from '../service/till.m
 import { pretendStripe } from '../scripts/stripe-stand-in.mjs';
 import { ACCOUNT_FULL_SAYS, offerSays } from '../site/js/door.js';
 import { FULL_SAYS } from '../site/js/given.js';
-import { daySays, factsOf, monthOn, OWN_FACTS, paySays, TILL_SAYS } from '../site/js/till.js';
+import { leftHere } from '../site/js/door.js';
+import { daySays, factsOf, monthOn, OWN_FACTS, paySays, thanksSays, TILL_SAYS } from '../site/js/till.js';
 
 const BASE = 'https://reels.example', SECRET = 'a door secret of more than thirty-two letters', DAY = 86_400_000;
 const START = Date.parse('2026-12-18T12:00:00Z');
@@ -30,7 +32,7 @@ const DOOR = {
   PIXELREEL_DOOR: '1', PIXELREEL_TURNSTILE_SITEKEY: TURNSTILE_TEST.passes, PIXELREEL_TURNSTILE_SECRET: TURNSTILE_TEST.secretPasses, PIXELREEL_DOOR_SECRET: SECRET, PIXELREEL_DOOR_DB: 'memory',
   PIXELREEL_REELS_WITHOUT_ACCOUNT: '1/day', PIXELREEL_REELS_PLAN_FREE: '2/month', PIXELREEL_STOP: '10'
 };
-const TILL = { PIXELREEL_TILL: '1', PIXELREEL_STRIPE_KEY: 'sk_test_pretend', PIXELREEL_STRIPE_HOOK: 'whsec_pretend', PIXELREEL_PLANS: 'small: Small, 3, £1, $2; big: Big, 9, £4, $6', PIXELREEL_SELLER: 'A Seller, 1 High Street', PIXELREEL_SELLER_EMAIL: 'help@example.org' };
+const TILL = { PIXELREEL_TILL: '1', PIXELREEL_STRIPE_KEY: 'sk_test_pretend', PIXELREEL_STRIPE_HOOK: 'whsec_pretend', PIXELREEL_PLANS: 'small: Small, 3, £1, $2; big: Big, 9, £4, $6', PIXELREEL_SELLER: 'A Seller', PIXELREEL_SELLER_EMAIL: 'help@example.org' };
 const settingsOf = (more = {}, door = {}) => tillSettings({ ...DOOR, ...door, ...TILL, ...more }, doorSettings({ ...DOOR, ...door }));
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-till-'));
@@ -43,6 +45,13 @@ describe('the till\'s settings', () => {
     assert.throws(() => settingsOf({}, { PIXELREEL_STOP: '' }), /PIXELREEL_STOP/);
     assert.throws(() => settingsOf({}, { PIXELREEL_REELS_PLAN_FREE: '' }), /PIXELREEL_REELS_PLAN_FREE/);
     for (const name of ['PIXELREEL_STRIPE_KEY', 'PIXELREEL_STRIPE_HOOK', 'PIXELREEL_PLANS', 'PIXELREEL_SELLER', 'PIXELREEL_SELLER_EMAIL']) assert.throws(() => settingsOf({ [name]: ' ' }), new RegExp(`${name} is not set`));
+  });
+
+  it('keep the name it is sold under apart from whose name and address that is, and never take the one for the other', () => {
+    assert.equal(settingsOf().who, null);
+    const { seller, who } = settingsOf({ PIXELREEL_SELLER_WHO: ' Jo Example,\n 1 Quiet Lane ' });
+    assert.deepEqual([seller, who], [{ name: 'A Seller', email: 'help@example.org' }, 'Jo Example, 1 Quiet Lane']);
+    for (const mixed of ['Jo Example, 1 Quiet Lane', 'Jo Example, Quiet Lane', '1 Quiet Lane']) assert.throws(() => settingsOf({ PIXELREEL_SELLER: mixed }), (err) => /is the name alone/.test(err.message) && !/Quiet/.test(err.message));
   });
 
   it('keep the plans, their prices and their reels in one place, and any of them can be taken off sale', () => {
@@ -147,12 +156,12 @@ describe('the till, as a visitor pays at it', () => {
   beforeEach(() => { opened.splice(0).forEach((stop) => stop()); opened.push(((one) => () => { one.close(); one.closeAllConnections(); })(server)); });
   after(() => { opened.splice(0).forEach((stop) => stop()); shut(); });
 
-  /** Somebody signed in: { id, post(path, body), get(path), make(), account() }. */
-  async function person(place = 'GB', email = `jo${++people}@example.org`) {
+  /** Somebody signed in, whose browser says it is in time zone `zone`: { id, post(path, body), get(path), make(), account() }. */
+  async function person(place = 'GB', email = `jo${++people}@example.org`, zone = null) {
     const { id } = await door.accounts.signIn(emailOf(email), 'email'), cookie = door.sessions.cookie(id, 0).split(';')[0];
-    const headers = { origin: BASE, cookie, 'content-type': 'application/json', 'x-reel-place': place, 'x-forwarded-for': '203.0.113.1' };
+    const headers = { origin: BASE, cookie, 'content-type': 'application/json', 'x-reel-place': place, ...(zone ? { 'x-reel-zone': zone } : {}), 'x-forwarded-for': '203.0.113.1' };
     const post = (path, body = {}, over = {}) => fetch(`${local}/account/plan/${path}`, { method: 'POST', headers: { ...headers, ...over }, body: JSON.stringify(body) }).then(async (res) => ({ status: res.status, ...(await res.json()) }));
-    const get = (path) => fetch(`${local}${path}`, { headers, redirect: 'manual' });
+    const get = (path, over = {}) => fetch(`${local}${path}`, { headers: { ...headers, ...over }, redirect: 'manual' });
     return {
       id, email, post, get,
       plans: () => get('/account/plans').then((res) => res.json()),
@@ -177,12 +186,25 @@ describe('the till, as a visitor pays at it', () => {
     return { jo, sub };
   }
 
+  it('answers nobody, signed in or not, with whose name and address the seller is', async () => {
+    const was = door.till.settings;
+    door.till.settings = settingsOf({ PIXELREEL_SELLER_WHO: 'Jo Example, 1 Quiet Lane' });
+    try {
+      const said = [await (await person()).plans(), await fetch(`${local}/account/plans`, { headers: { 'x-reel-place': 'GB' } }).then((res) => res.json())];
+      assert.deepEqual(said.map(({ signedIn, plans, seller }) => [signedIn, plans.length, seller.name]), [[true, 2, 'A Seller'], [false, 2, 'A Seller']]);
+      assert.doesNotMatch(JSON.stringify(said), /Quiet Lane|Jo Example/);
+      assert.equal(door.page.till.who, 'Jo Example, 1 Quiet Lane', 'for the terms');
+    } finally {
+      door.till.settings = was;
+    }
+  });
+
   it('shows each plan at its price where they are, and says where it is sold to anybody elsewhere', async () => {
     const here = await (await person('GB-SCT')).plans(), there = await (await person('US')).plans(), away = await (await person('FR')).plans(), anywhere = await (await person('anywhere')).plans();
     assert.deepEqual(here.plans.map(({ name, reels: n, price }) => [name, n, price]), [['Small', 3, '£1'], ['Big', 9, '£4']]);
     assert.deepEqual(there.plans.map(({ price }) => price), ['$2', '$6']);
     assert.deepEqual([away.plans, away.sold, anywhere.plans], [[], ['United Kingdom', 'United States'], []]);
-    assert.equal(here.seller.name, 'A Seller, 1 High Street');
+    assert.equal(here.seller.name, 'A Seller');
     assert.equal(here.pay, undefined);
     // somebody not signed in sees what there is to buy too, and can press nothing until they are
     const nobody = await fetch(`${local}/account/plans`, { headers: { 'x-reel-place': 'US' } }).then((res) => res.json());
@@ -502,11 +524,62 @@ describe('the till, as a visitor pays at it', () => {
     now = Date.parse('2027-02-18T13:00:30Z');
     await stripe.monthEnds(sub); await stripe.monthPaid(sub); await stripe.tell('customer.subscription.updated', sub); await settled();
     assert.deepEqual(sentTo(jo).slice(2), ['Your card did not pay']);
-    assert.match(mails.at(-1).text, /We could not take £1 for Small\..*\n\nChange card:\nhttps:\/\/reels\.example\/you\n/s);
+    assert.match(mails.at(-1).text, /We could not take £1 for Small\..*\n\nChange card:\nhttps:\/\/reels\.example\/you\?mail=money\n/s);
     Object.assign(sub, { status: 'canceled', ended_at: now / 1000, cancellation_details: { reason: null } });   // whatever Stripe says of why, but that they asked
     await stripe.tell('customer.subscription.deleted', sub); await settled();
     assert.deepEqual(sentTo(jo).slice(3), ['Your plan has ended']);
     assert.match(mails.at(-1).text, /You have 2 free reels every month\./);
+  });
+
+  // where, when they press Pay, the day the next month is paid, and the last to ask for it all back
+  const ENDS = [
+    ['America/Los_Angeles', '2027-01-31T01:30:00Z', '27 February', '13 February'],   // half past five in the evening of the 30th: the page said 28 February, then 27, and the email 28
+    ['Europe/London', '2027-03-27T23:45:00Z', '28 April', '11 April'],   // the night the clocks go on
+    ['Europe/London', '2027-10-30T23:15:00Z', '30 November', '13 November'],   // and the night they go back: a quarter past midnight on the 31st
+    ['America/New_York', '2028-02-29T02:00:00Z', '28 March', '13 March'],
+    ['Pacific/Kiritimati', '2027-06-15T11:00:00Z', '16 July', '30 June'],
+    ['Pacific/Pago_Pago', '2027-06-15T10:30:00Z', '14 July', '28 June'],
+    ['Asia/Kolkata', '2026-12-31T19:00:00Z', '1 February', '15 January'],
+    ['Europe/London', '2027-05-05T12:00:00Z', '5 June', '19 May']
+  ];
+  for (const [zone, at, next, back] of ENDS) {
+    it(`names one day for the next payment, and one to change their mind by, on every page and in every email: ${zone}, ${at}`, async () => {
+      now = Date.parse(at);
+      const jo = await person('GB', undefined, zone), quiet = (words) => words.replaceAll('\u00a0', ' '), last = () => quiet(mails.at(-1).text);
+      assert.ok(factsOf({ reels: 3, price: '£1' }, null, { now, zone }).includes(`£1 today. Then £1 a month, from ${next}.`), 'before they pay');
+      const sub = await stripe.pay(sessionOf((await jo.small()).go));
+      now += 90_000;   // Stripe's message, the email and the page each come a little after
+      await settled();
+      assert.equal(daySays(sub.items.data[0].current_period_end * 1000, zone), next, 'the moment Stripe takes it, where they are');
+      // each as a page opened anywhere says it, with no zone of its own given: a phone taken abroad, or the family's computer
+      const { pay } = await jo.plans();
+      assert.equal(quiet(thanksSays(pay).next), `From ${next}, £1 a month for 3 fresh ones.`);
+      assert.equal(paySays(pay, { now }), `Small: 3 more on ${next}, for £1.`);
+      assert.ok(last().includes(`The next £1 is on ${next}.`) && last().includes(`Email us by ${back} and`), last());
+      for (let i = 0; i < 3; i++) { assert.equal((await jo.make()).status, 200); await written(); }
+      await settled();
+      assert.ok(last().includes(`3 more come on ${next}.`), last());
+      assert.equal(leftHere(await jo.get('/account').then((res) => res.json()), { now, zone: 'Asia/Tokyo' }).says.refilled, `3 more on ${next}`);
+      const stopped = await jo.post('stop');
+      await settled();
+      assert.equal(paySays(stopped.pay, { now }), `You have stopped. No more will be taken. What you paid for lasts until ${next}. Want your money back? Email help@example.org by ${back}.`);
+      assert.ok(last().includes(`until ${next}.`) && last().includes(`Email us by ${back} and`), last());
+    });
+  }
+
+  it('keeps the time zone of somebody who paid before it was kept, from the first page of theirs that says it, and says their days in it from then on', async () => {
+    const jo = await person(), at = Date.parse('2027-01-31T01:30:00Z');
+    now = at;
+    const sub = await stripe.pay(sessionOf((await jo.small()).go));
+    await settled();
+    assert.match(mails.at(-1).text, /The next £1 is on 28\u00a0February\./, 'the day it is in the UK, with nothing to say where they are');
+    const seen = (zone) => jo.get('/account/plans', { 'x-reel-zone': zone }).then((res) => res.json());
+    assert.equal((await seen('Nowhere/At_All')).pay.zone, undefined);
+    assert.equal(paySays((await seen('America/Los_Angeles')).pay, { now }), 'Small: 3 more on 27 February, for £1.');
+    assert.equal((await seen('Asia/Tokyo')).pay.zone, 'America/Los_Angeles', 'and never another after it');
+    now = Date.parse('2027-02-28T02:30:30Z');
+    await stripe.monthEnds(sub); await stripe.monthPaid(sub); await settled();
+    assert.match(mails.at(-1).text, /The next £1 is on 27\u00a0March\./);
   });
 
   it('says a dearer plan was paid for by what was taken for it, and what it costs from then on', async () => {
@@ -526,6 +599,8 @@ describe('the till, as a visitor pays at it', () => {
     assert.match(mails.at(-1).text, /Nothing more will be taken\.\n\nYou keep what you paid for until 18\u00a0January\. Then you have 2 free reels every month\./);
     assert.equal((await jo.post('keep')).pay.state, 'on');
     assert.equal(sub.cancel_at_period_end, false);
+    await settled();
+    assert.equal(sentTo(jo).length, 2, 'and no email of that');
     await jo.post('stop');
     now = Date.parse('2027-01-18T12:00:01Z');
     await stripe.monthEnds(sub);
@@ -640,6 +715,10 @@ describe('what an account paid for', () => {
     const first = payOf(sub());
     assert.deepEqual([first.state, first.from, first.until, first.count, first.reels], ['on', START, START + 100_000, 0, 3]);
     assert.equal(payOf(sub(), { ...first, count: 2 }).count, 2);
+    // what was taken is not always the plan's price: the page thanks them for the money that went (four fresh readers, 23 Dec 2026)
+    const taken = payOf(sub({ latest_invoice: { status: 'paid', amount_paid: 60 } }));
+    assert.deepEqual([taken.amount, taken.taken, first.taken], [100, 60, undefined]);
+    assert.equal(payOf(sub({ latest_invoice: { status: 'open', amount_paid: 0 } }), taken).taken, 60, 'kept while the next is waiting');
     assert.equal(payOf(sub({ cancel_at: 5 }), first).state, 'ends', 'stopped as Stripe\'s newer billing marks it too');
     assert.equal(payOf(sub({ status: 'past_due', latest_invoice: { status: 'open' } }), { ...first, count: 2 }).count, 2);
     assert.equal(payOf(sub({ id: 'sub_2' }), { ...first, count: 2 }).count, 0, 'another subscription is another count');
@@ -655,6 +734,8 @@ describe('the till\'s words', () => {
     assert.match(factsOf(plan, { price: '£1' }, when)[1], /less what is left/);
     assert.equal(factsOf(plan, null, when).length, 5);
     assert.equal(daySays(monthOn(Date.parse('2026-12-18T12:00:00Z')), 'UTC'), '18 January');
+    for (const [from, to] of [['2027-01-31T01:30:05.250Z', '2027-02-28T01:30:05.250Z'], ['2028-01-31T23:59:59.000Z', '2028-02-29T23:59:59.000Z'], ['2026-12-31T00:00:00.000Z', '2027-01-31T00:00:00.000Z']]) assert.equal(new Date(monthOn(Date.parse(from))).toISOString(), to, 'the very moment Stripe takes it');
+    assert.equal(daySays(at, 'Nowhere/At_All'), daySays(at), 'a zone this browser has no name for is the visitor\'s own');
   });
 
   it('say kindly how it stands', () => {
@@ -704,17 +785,26 @@ describe('the pages, with the till off and on', () => {
     assert.doesNotMatch(page('how', off), /\/plans/);
   });
 
-  it('give the seller\'s address on the terms alone, and keep it out of search from the moment it is there', () => {
-    const where = 'A Seller, 1 High Street', sold = { ...on, till: { ...on.till, seller: { name: where, email: 'help@example.org' } } };
+  it('say whose name and address the seller is at the very end of the terms and nowhere else, and keep the terms out of search', () => {
+    const who = 'Jo Example, 1 Quiet Lane', sold = { ...on, till: { ...on.till, who } }, stopped = { ...sold, till: { ...sold.till, from: null, plans: [] } };
     const robots = (door) => /<meta name="robots" content="([^"]+)"/.exec(sitePage('terms', BASE, { door, listed: true, values: { here: 'on' } }))[1];
     assert.deepEqual([null, off, sold].map(robots), ['index, follow', 'index, follow', 'noindex, nofollow']);
     assert.deepEqual([null, off, sold].map((door) => sitemapXml(BASE, door).includes('/terms<')), [true, true, false]);
     assert.doesNotMatch(robotsTxt(BASE, true), /terms/, 'nor is a robot kept from the page, or it would never read that');
-    const terms = page('terms', sold);
-    assert.ok(terms.includes(`<span data-nosnippet>${where}</span>`));
-    assert.equal(terms.split('High Street').length, 2, 'once, and never in what a link\'s preview is drawn from');
-    assert.doesNotMatch(terms, /\[\[/);
-    for (const name of [...PAGES, 'you', 'plans'].filter((one) => one !== 'terms')) assert.doesNotMatch(page(name, sold), /High Street/, name);
+    for (const door of [sold, stopped]) {
+      const terms = page('terms', door);
+      assert.match(terms, /These terms last changed on [^<]+<\/p>\n<h3 id="who">Who you buy from<\/h3>\n<p>You buy Pixel Reel from <span data-nosnippet>Jo Example, 1 Quiet Lane<\/span>\.<\/p>\s*<\/article>/);
+      assert.equal(terms.split('Quiet Lane').length, 2, 'once, and never in what a link\'s preview is drawn from');
+      assert.doesNotMatch(terms, /\[\[|\{#/);
+    }
+    assert.doesNotMatch(page('terms', on), /Who you buy from|id="who"/, 'and no word of it until it is set');
+    const others = [...PAGES, 'you', 'plans'].filter((one) => one !== 'terms');
+    for (const name of others) assert.doesNotMatch(page(name, sold), /Quiet Lane|Jo Example/, name);
+    assert.deepEqual(others.filter((name) => page(name, sold).includes('<a href="/terms#who">Who you buy from</a>')), ['you', 'plans'], 'a quiet way there');
+    assert.match(page('privacy', sold), /is run by one person in the UK \(<a href="\/terms#who">who that is<\/a>\)\. Write to/, 'and from who has what it keeps');
+    assert.doesNotMatch(page('privacy', on), /terms#who/);
+    const letters = createLetters({ baseUrl: BASE, seller: sold.till.seller, who: Boolean(who) });
+    assert.match(letters.ended({ plan: 'Small', price: '£1' }).text, /Sold by A Seller\. Questions\? help@example\.org\nWho you buy from: \S+\/terms#who/);
   });
 
   it('have no word of it while it is off', () => {
@@ -723,7 +813,7 @@ describe('the pages, with the till off and on', () => {
   });
 
   it('have a way to more, on the home page of somebody whose reels are all made, only while it is on', () => {
-    assert.match(page('home', on), /<div class="used-now">\s*<p data-used data-quiet><\/p>\s*<a class="btn btn-gold btn-big" href="\/plans">Get more now<\/a>/);
+    assert.match(page('home', on), /<div class="used-now" hidden data-styled>\s*<p data-used data-quiet><\/p>\s*<a class="btn btn-gold btn-big" href="\/plans">Get more now<\/a>/);
     assert.doesNotMatch(page('home', off), /Get more now/);
   });
 
@@ -742,7 +832,9 @@ describe('the pages, with the till off and on', () => {
       assert.doesNotMatch(words, /It is free\.|It's free(?! to try)|nothing to pay later|stays free|Free account/, name);
     }
     const terms = page('terms', on);
-    for (const said of ['A Seller', 'help@example.org', 'in one press', '14 days']) assert.ok(terms.includes(said), said);
+    for (const said of ['A Seller', 'in one press', '14 days']) assert.ok(terms.includes(said), said);
+    // where to write for your money back can be pressed, and breaks after its @ at the biggest letters, not in the middle of a word
+    assert.match(terms, /<a href="mailto:help@example\.org">help@<wbr>example\.org<\/a> in\s+the\s+first\s+14\s+days/);
     assert.match(terms, /14 days[\s\S]*<\/ul>\s*<h2>Questions<\/h2>\s*<p>Write to <a href="mailto:hello@pixelreel\.pro">/, 'and whom to write to comes after them');
     assert.match(privacyDoor(on).doorwho, /Stripe/);
     assert.match(page('how', on), /from £1 or \$2 a month/);
@@ -761,10 +853,16 @@ describe('the pages, with the till off and on', () => {
   it('play the copies of the reels that say it is free', () => {
     assert.equal(tillFile('/reels/pixel-reel/reel.json'), '/reels/pixel-reel-till/reel.json');
     assert.equal(tillFile('/reels/volcano/reel.json'), '/reels/volcano/reel.json');
-    for (const [name, copy] of [['pixel-reel', 'pixel-reel-till'], ['site-how-more', 'site-how-more-till'], ['site-how-more-door', 'site-how-more-till'], ['site-terms', 'site-terms-till']]) {
-      const read = (one) => JSON.parse(readFileSync(new URL(`../reels/${one}/reel.json`, import.meta.url), 'utf8')), changed = read(copy).scenes.filter((scene, i) => JSON.stringify(scene) !== JSON.stringify(read(name).scenes[i]));
+    const read = (one) => JSON.parse(readFileSync(new URL(`../reels/${one}/reel.json`, import.meta.url), 'utf8'));
+    for (const [name, copy] of [['site-how-more', 'site-how-more-till'], ['site-how-more-door', 'site-how-more-till'], ['site-terms', 'site-terms-till']]) {
+      const changed = read(copy).scenes.filter((scene, i) => JSON.stringify(scene) !== JSON.stringify(read(name).scenes[i]));
       assert.ok(changed.length >= 1 && changed.length <= 3, `${name}: ${changed.length} scenes differ`);
       assert.doesNotMatch(JSON.stringify(read(copy)), /It's free(?! to try)|stays free/, copy);
     }
+    // What is Pixel Reel? is no copy of the other: that one is for a service people reach through Claude alone ("To get one, just
+    // ask Claude"), which a website with a box of its own is not (24 Dec 2026)
+    const own = JSON.stringify(read('pixel-reel-till'));
+    assert.doesNotMatch(own, /It's free(?! to try)|stays free|ask Claude|to Claude/, 'pixel-reel-till');
+    assert.equal(read('pixel-reel-till').title, read('pixel-reel').title, 'the same question');
   });
 });

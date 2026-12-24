@@ -60,6 +60,7 @@ npm run service
 | `PIXELREEL_WARM_VOICE` | on | `0` loads the voice afresh for each reel, instead of once when the service starts. Saves about 1 GB of memory, and makes every reel wait longer. |
 | `PIXELREEL_VIDEO_NAME` | on | `0` leaves "Made with Pixel Reel" and the address off the end of every reel's MP4. See [Send it, and the video](#send-it-and-the-video). |
 | `PIXELREEL_KEEP_LANGUAGES` | `2` | How many languages besides English the loaded voice holds at once. Each is about 450 MB of memory; fewer means a reel in a language not held waits for its model to load. |
+| `PIXELREEL_KEEP_AWAKE` | off | `1` is for a host that stops the processor while no request is open, and is paid for only while one is ([deploy.md](deploy.md#paid-for-only-while-it-works)). While there is work nobody waits for (a reel being written, read or filmed, the voice loading, counts to save), the service keeps one request open to itself at `PIXELREEL_URL`, and ends it when the work is done. |
 | `PIXELREEL_PICTURES` | `stage` | `cards` switches the pictures back to the cards alone, exactly as before the stage: what Claude is told, and what `make_reel` and Make it right here take. Reels already made with a stage still play. See [The stage, and switching back](#the-stage-and-switching-back). |
 | `PIXELREEL_CRITIC` | on, with the stage and a credential for the Claude API | `0` turns the critic off: nobody looks at a reel's pictures before it is watched. See [The critic](#the-critic). |
 | `PIXELREEL_CRITIC_PER_DAY` | `100` | How many reels the critic looks at in a day, which bounds what it costs: under half a US cent a look. |
@@ -531,6 +532,10 @@ A reel used to wait for its last line before anything played. Now:
   until it was asked for again`, `went unsaid, with its words on the screen` or `was read in the
   device's own voice` (`POST /r/<id>/unheard`). Any of them is a fault worth finding: a reel with
   every line recorded never sends one.
+- **A line this device has nothing to play on goes on without its sound** (`unheard` in
+  `src/narrator.js`): no speakers, speakers taken away, or a sound that says it plays and stands
+  still. It takes as long as it would have, with every word of it under the picture, and the next
+  line is tried afresh. Nothing is missing, so the log is not told.
 
 The player in the chat does this, and so does the reel's own page (`/r/<id>`, `site/js/watch.js`):
 it opens the player once `play.json` says `playable`, hands it each line as it comes, with the
@@ -546,8 +551,10 @@ most) before it keeps it and says Saved: on a slow phone's first visit that took
 ### While it is made
 
 Until it can be played, the reel's own page shows the making in the player's place
-(`site/js/making.js`): Reelie at an easel draws each scene's picture as Claude writes it, and
-sends it into a film strip with a frame for every scene. Under the picture, where its buttons
+(`site/js/making.js`). What was asked is written across the sky, as big as it goes in, and a
+light reads along it. The pictures Claude picked for it pop up under it, one after another.
+Then a big screen comes down, and each scene is drawn on it as Claude writes it, and sent into
+a film strip with a frame for every scene. Under the picture, where its buttons
 will be, the steps light up in turn: Read, Write, Voice, Draw, Ready (`STEPS` and `stepOf` in
 `site/js/reels.js`). Draw comes after Voice: once every line is recorded, the reel waits for the
 critic's last look at its pictures and has them timed to the voice (and, only where
@@ -558,7 +565,15 @@ critic's last look at its pictures and has them timed to the voice (and, only wh
   written whole (`scenesSoFar` in `service/try.mjs`), and the service fills its things from
   the bank as the written reel will be filled (`Reels.note`, kept in memory only). Once it is
   written, they come from the reel itself. `pictures` is `{ mark, scenes, drawings }`: each
-  scene's title, caption and picture, never what Peter will say. A page that already has
+  scene's title, caption and picture, never what Peter will say. Before there is a scene, which
+  takes about 7 seconds, it is `{ mark, scenes: [], things, drawings }`: the names of up to six of
+  the pictures Claude Haiku chose for its writer (docs/bank.md, "Told the pictures that fit"), and
+  the drawings of those the player has not got (`picksOf` in `service/reels.mjs`). Never the
+  lookup's, which share a word with what was asked and may be no more than that: for "How do
+  vaccines work?" it found an ox. Never two that share a word, and nobody. They cost a reel
+  nothing but the end of an answer already paid for. The words across the sky never leave the
+  device: they are what its own tab was asked with (`saidFor` in `site/js/notes.js`). A letter
+  pasted in is never written there, nor what anybody else asked: they see the reel's title. A page that already has
   those gets only `{ mark }`. The player in a chat never asks, so it never gets them, and
   nobody gets them once the reel is made.
 - **It plays by itself once it can, when it was asked for.** Make it (on the home page and
@@ -659,6 +674,8 @@ and a visitor who made her reel for her business's website looked for it there (
   reel's words. Where even the smallest picture does not fit (the browser's letters set very
   large in a narrow frame), it scrolls rather than cutting the buttons off. Nothing else of
   the site wakes there: no counting, no app, no box, no Bottle.
+- **The site's own reels too** (`/watch/<name>/embed`), with the same page: the press page (`/press`) gives a writer the
+  line for What is Pixel Reel?. The page is told where its reel's `play.json` is (`data-at`).
 - **Framing.** It is the one page any website may frame: it is sent with `EMBED_POLICY`
   (`frame-ancestors *`). Every other page keeps `frame-ancestors 'none'`, so no website can
   frame the box, Your reels, or a reel's own page, which may hold its delete key. It loads
@@ -920,7 +937,7 @@ it. Logos cannot go in yet.", the first line under the reel, from the moment it 
 | `PIXELREEL_OPENROUTER_KEY` | none | OpenRouter's key, for `PIXELREEL_WRITER`: a secret, never in the code or the log. |
 | `PIXELREEL_WRITER_EFFORT` | `low` | How hard the other writer thinks. |
 | `PIXELREEL_CLAUDE_TOPICS` | none | Topics Claude writes instead of the other writer, with commas, such as `health`: a reel the other files under one is handed to Claude. |
-| `PIXELREEL_TRIES_PER_HOUR` | `5` | How many each visitor (by connection: an IPv4 address, or an IPv6 /64) may make in an hour. |
+| `PIXELREEL_TRIES_PER_HOUR` | `5` | How many each visitor (by connection: an IPv4 address, or an IPv6 /64) may make in an hour. With the front door on it holds free accounts and the browser's button only ([The front door](#the-front-door)). |
 | `PIXELREEL_TRIES_PER_DAY` | `30` | How many everyone may make in a day. This is the cap on what it can cost, until [the front door](#the-front-door) is on with a safety stop (`PIXELREEL_STOP`): then the day's money is, and there is no count unless one is set here. |
 | `PIXELREEL_CAMPAIGN_DAYS` | none | Days with an advert running, when the day's number is `PIXELREEL_CAMPAIGN_TRIES_PER_DAY` instead: `2026-12-20`, `2026-12-20..2026-12-22`, or several of either with commas. Days in UTC, as the day book's. See [When the day is full, and campaign days](#when-the-day-is-full-and-campaign-days). |
 | `PIXELREEL_CAMPAIGN_TRIES_PER_DAY` | none | How many everyone may make on each of those days. With neither set, every day is `PIXELREEL_TRIES_PER_DAY`'s. |
@@ -1555,6 +1572,13 @@ added on 12 December 2026, after a question about today's football scores.
 - **An account the API will not search for** (a 400 that names web search) is said in the log
   (`try: the Claude API would not search the web`), and the reel is written without searching.
 
+**A link to a reel that is there already opens that reel, and nothing is made or counted**
+(`reelLinkIn` in `site/js/given.js`): with or without its "https://" or a "www.", and with no
+more than a message round it ("Look at this"). The box says so as the link goes in ("That is a
+reel already. Watch it"), and Make it opens it too. `/try` answers `{ watch }` with the same
+address, before the robot check, for the toolbar button and for older pages. A piece of writing
+with such a link in it, or a second link beside it, is made into a reel as before.
+
 **A link that cannot be read is turned away before it costs anything** (`linkSays` in
 `site/js/given.js`), with what to do instead, in one short line:
 
@@ -1726,6 +1750,22 @@ time and a button under them, Make my reel (Make my next reel beside a reel).
   (`pixelreel-notes:<id>`, and `pixelreel-notes:make` on the home page) as it is written,
   so a page left and come back to still has it, until Make it sends it. Nothing in it is
   sent before then.
+- **One press, one reel, however bad the line.** The page makes up a word for each press of Make it (24 random bytes,
+  `pressOf` in `site/js/door.js`) and sends it as `x-reel-press`. It keeps that word, beside a print of what was asked and
+  never the words themselves (`pixelreel-presses`, for every tab of the browser), until a reel has come back, for six hours at
+  most: the same thing asked again meanwhile is the same press, and anything changed in it is another. The service takes the
+  reel's id, and the key to delete it with, from that word (`Reels.pressed`), so it has nothing more to keep, and the copy a
+  release brings knows the press too. If that reel is begun already it is given, before the robot check and with nothing
+  counted (`letIn` in `service/server.mjs`), and a device without an account is given again the cookie that lists it
+  (`Door.again`); one that failed is made anew. The same word sent twice at once waits its turn (`inTurn`). A question changed only
+  in its spaces, its capitals or its full stops is the same press (`alike`), as people change those and press again. Somebody who
+  gave up instead, and came back that night, had one reel fewer and none in Your reels (24 Dec 2026). So a page asks, as it opens and as
+  the internet comes back, what became of each press it never heard about (`lookIn`, which asks `GET /try?pressed`), puts the reel in Your reels and
+  says so by the box; and a reel counted against an account is put on that account's list by the service itself as it is begun
+  (`Door.listed`), whatever became of the page. Signing out forgets the presses, as it does the account's reels. Before (24
+  Dec 2026), a phone that lost its signal just after Make it was told to try again, and the second press made a second reel: the
+  first was counted and never shown. Make a simpler one, Make a shorter one and the questions at a reel's end do the same. The
+  browser button sends no such word, so its presses are each a reel, as before.
 - **How much drawing.** Nobody chooses, and nothing is drawn while a visitor waits
   (docs/bank.md, "When the bank has no picture"). Drawing: Low, Medium
   or High under the box beside a reel was taken away on 16 Dec 2026. An `effort` still sent
@@ -2356,9 +2396,9 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
    no allowance of its own, and the hour's and the day's limits that were there before still hold
    ([Limits](#limits)). Without an account a reel is counted on the device (a cookie listing the day's or month's reels,
    from which one that failed through no doing of theirs drops out) and on the internet connection for that UTC day only
-   (an IPv4 address or an IPv6 /64), `PIXELREEL_REELS_PER_CONNECTION` of them (5: a household's devices and one more, or
-   a few in a school or an office before they are asked to sign in). Past either, somebody without an account is asked
-   to sign in, never turned away. A signed-in visitor's hour is counted for their account, not their connection, and a
+   (an IPv4 address or an IPv6 /64), `PIXELREEL_REELS_PER_CONNECTION` of them (40: a class and a few more, as a school shares
+   one address, and so do thousands on one phone network; 5 until 24 Dec 2026, when the sixth of them was asked to sign in at their first press). Past either, somebody without an account is asked
+   to sign in, never turned away. The hour's limit is not theirs too, as these hold them, but for the browser's button, which has no robot check. A signed-in visitor's hour is counted for their account, not their connection, and a
    paying member (on a plan other than the free one, with its number set) has no hour's limit, as the plan says how many.
 4. **The money** (`service/money.mjs`): `PIXELREEL_FREE_POT`, pounds a day that reels for people without an account come
    out of, with what their kept reels cost (one read afresh in another voice, or a typed question checked for one that
@@ -2390,16 +2430,22 @@ The account record (Firestore, in Pixel Reel's own database `pixelreel`, europe-
 (`free`), the day it joined, the day it was last signed in, and how many reels it made in the period. The day's money and
 emails are `days/<YYYY-MM-DD>`. Every email goes through Resend and counts against its free 100 a day (`MailBudget`), what
 matters most going on longest: news, notes and Message in a Bottle's stop once 60 have gone, welcomes at 80, those about money
-at 95, and the last are to sign in with. A connection may ask for 20 sign-in emails and make 20 accounts a day. Each sign-in
+at 95, and the last are to sign in with. A connection may make 200 accounts a day, and ask for 40
+sign-in emails, those past its first 20 only while fewer than 60 of the day's hundred have gone (`EMAILS_ALWAYS` in `service/door.mjs`), so that a class can sign in and no one
+address can use up everybody's day; one email address is sent three an hour and six a day. Each sign-in
 email is given up on after ten seconds and carries an Idempotency-Key (`signInSender`): one Resend refused (any answer but
 a yes, bar a gateway that gave up waiting) counts against nothing, while one that may have gone (no answer, a dropped
 line) keeps its number and link, and the panel says to send another if no email comes (`MAYBE_SENT_SAYS`). Once the day's emails
-have gone, or a connection's, the panel sends people to a company's button only where there is one, else to come back tomorrow (`noMoreToday`).
+have gone, or a connection's, the panel shows a company's button alone, with nothing under it that cannot work, only where there is one, else says to come
+back tomorrow (`noMoreToday`, `instead`). So it does where Resend itself says the day's have gone (`daily_quota_exceeded`), though fewer were counted here. Those
+that arrive count too (`arrived`), and the site's owner is told as a day first reaches 60, and 90 (`MAILS_NEAR`).
 
 **Signing in with a company** (`service/ways.mjs`, with Google's own part in `service/google.mjs`; its button is on the panel
 only where its settings are, `Door.page`'s `ways`). Each is a trip to the company and back in a signed cookie, finished only in
 the browser that began it, within ten minutes, and the service swaps the code itself, so none of a company's scripts run
-here. Each is asked for the email address and nothing else. One that is down, slow or turned down lands back on the page they
+here. Each is asked for the email address and nothing else. Signed in, they are back on the page they left with `#in=<company>`
+in its address, which `door.js` takes out again: the page is told, rather than left to go by what the device had last seen,
+which another open tab may have written before they were in. One that is down, slow or turned down lands back on the page they
 left, in plain words, with the other ways under them (`WayError`; `#signed=<how>&by=<company>`, whose words are
 `SIGNED_SAYS` in `site/js/door.js`: turned down, it says only that they are not signed in, as somebody who changed their mind
 did nothing wrong). The panel (`companiesHtml` and `joiningHtml` in `service/joining.mjs`) has the companies first, then the
@@ -2446,10 +2492,13 @@ newest reels, and Sign out and Close account. The two ticks are kept by `POST /a
 gets neither: the page asks for it to be checked first (`POST /account/prove`, then the number, as in the panel). With the door
 off the page is not there, nor is it ever in the sitemap. How to close an account is said in plain words at `/account/delete`
 (`site/pages/delete.md`), also only with the door on: the companies people sign in with ask for the address of such a page.
+It opens for anybody, and is kept out of search and the sitemap like the account's other pages.
 
 **The emails an account is sent** (`service/letters.mjs`; `test/letters.test.js`), each a few words, one button and why it came,
-drawn in the site's own look with the same said in plain text. Its picture is the site's icon, the same for everybody, so nothing
-says whether one was opened. None holds anybody up: one that cannot go is a line in the log, and is not tried again.
+drawn in the site's own look with the same said in plain text. At its top is a small stage of its own
+(`EMAIL_PICTURES`, drawn by `scripts/email-art.mjs` from the bank's pictures with `npm run site-art`), so which one it is shows before a
+word is read: with the words covered, five of them were told apart 12 times in 20 while they all looked alike, and 20 in 20 so (24 Dec 2026).
+A new email wants one too. Its pictures are the same for everybody, so nothing says whether one was opened. None holds anybody up: one that cannot go is a line in the log, and is not tried again.
 
 | Email | When | To |
 | --- | --- | --- |
@@ -2459,9 +2508,10 @@ says whether one was opened. None holds anybody up: one that cannot go is a line
 | Paid; the card did not pay; stopped; ended as the card never paid | `Till.apply` writes it, so once for each | Whoever pays |
 | Something new | A maintainer sends it: `npm run news` | Whoever has *New things* ticked and an address that is checked, once each |
 
-Every one but those to sign in and about money has *Stop these emails*, which stops them as the page it opens, `/stop`, wakes
-(`site/js/stop.js`), with nobody to sign in; a mail program's own Unsubscribe does the same (`POST /account/stop?who=...`, RFC
-8058). What the link carries is the account's id, signed (`stopsOf`): it can only stop them, and never runs out. They are
+Every one but those to sign in and about money has *Stop these emails*, which opens a page, `/stop`, with one key that
+stops them (`site/js/stop.js`), and nobody to sign in; a mail program's own Unsubscribe does the same (`POST /account/stop?who=...`, RFC
+8058). **Opening a link in an email never does anything by itself**, here or for signing in: many offices open every link in an email, in a real
+browser, before anybody reads it. What the link carries is the account's id, signed (`stopsOf`): it can only stop them, and never runs out. They are
 ticked again on `/you`.
 
 **Something new** is a few words in a file (`scripts/news.mjs` says how it is written), and is sent only by hand, never by the service.
@@ -2509,13 +2559,17 @@ the device, and the script that does all this is never fetched.
 reel is made with no second press, whichever way they came: a number in the panel, a company and back, or the email's link in
 another tab (`WANTED` in `site/js/notes.js`; Make a simpler one and Make a shorter one the same, in `watch.js`). Its page says
 "You're in." over it, that once. It is let go of if they close the panel, change the box, or take longer than half an hour, and
-a photo clipped on is only ever sent by the tab that has it. Somebody who had asked for nothing is left where they were, with a
+a photo clipped on is only ever sent by the tab that has it. Every open tab hears that they are signed in, often before the one they
+pressed Make it in: only that one makes the reel, or the tab the email's link opened, with the same words in its box. Somebody who had asked for nothing is left where they were, with a
 tick on the person in the bar.
 
 **The front page of somebody signed in** (`service/front.mjs`, 23 Dec 2026) is the home page's address, and its box, with
 everything meant for a stranger left out: it asks "What shall we make?", says how many new reels are left beside Make it, and has
-their newest reel beside it, with Send it, or four ways to begin where none was made on this device (small moving pictures, the
-reel `starters`; a press only puts the keyboard in the box, asking for that). The bar's own Make is left out there, as Make it is
+their newest reel beside it, one card with Watch and Send in it, or four ways to begin where none was made on this device (small
+moving pictures, the reel `starters`; a press only puts the keyboard in the box, asking for that). On a computer the box and what is
+beside it are one height. **Straight after paying** (`#paid=yes`, `startThanks` in `site/js/till.js`) its big words are "Paid. Thank
+you.", once, and under them what was taken, what they have and until when, what a month costs from then, how to stop, and that a receipt is coming; opened
+again, it asks what to make. The bar's own Make is left out there, as Make it is
 right under it. With none left it says when more come, with four examples to watch, and a way to more where the till is on. All of
 it is in the page of everybody the door is on for, shown by three marks on `<html>`: `data-account`, `data-newest` and `data-left`,
 which `boot.js` sets before the page is drawn from what this device last saw (`REELS_LEFT`, `site/js/door.js`, which holds the
@@ -2529,24 +2583,24 @@ write, so its reels are counted as those of somebody without an account: by conn
 stop.
 
 `node scripts/door-attack.mjs` runs the real service with stand-ins for Cloudflare, Google, the writer (1p a reel) and
-email, and attacks it (1 a day without an account, 3 a day with one, 5 a connection, a £2 pot and a £10 stop):
+email, and attacks it (1 a day without an account, 3 a day with one, 40 a connection, a £2 pot and a £10 stop):
 
 | Attack | Tried | Reels written | Emails sent | Spent | At most |
 |---|---:|---:|---:|---:|---|
 | No robot check: 200 requests with no token | 200 | 0 | 0 | 0p | nothing |
 | A forged or made-up token: 200 requests | 200 | 0 | 0 | 0p | nothing |
 | One solved token sent 50 times, at once | 50 | 1 | 0 | 1p | one reel, 12p at the very most |
-| Many devices on one connection (fresh cookies each, every check solved): 50 | 50 | 5 | 0 | 5p | 5 reels, 60p at the very most |
-| One device clearing its cookies on one connection: 50 | 50 | 5 | 0 | 5p | 5 reels, 60p at the very most |
-| Many connections (a botnet, every check solved): 1,000 connections, 3 each | 3000 | 189 | 0 | £1.89 | the free pot: £2.00, and what reels under way held then |
-| The service started again halfway: 25 from one connection (every check solved), a restart, 25 more | 50 | 5 | 0 | 5p | 5 reels: the connection's day, kept across the restart |
-| The browser button's address forged by a script: 100 from one connection | 100 | 5 | 0 | 5p | 5 reels, inside the free pot |
+| Many devices on one connection (fresh cookies each, every check solved): 50 | 50 | 22 | 0 | 22p | 40 reels, £4.80 at the very most |
+| One device clearing its cookies on one connection: 50 | 50 | 24 | 0 | 24p | 40 reels, £4.80 at the very most |
+| Many connections (a botnet, every check solved): 1,000 connections, 3 each | 3000 | 188 | 0 | £1.88 | the free pot: £2.00, and what reels under way held then |
+| The service started again halfway: 25 from one connection (every check solved), a restart, 25 more | 50 | 39 | 0 | 39p | 40 reels: the connection's day, kept across the restart |
+| The browser button's address forged by a script: 100 from one connection | 100 | 5 | 0 | 5p | 5 reels an hour, inside the free pot |
 | Throwaway email addresses: 100 sign-ups, every check solved | 100 | 0 | 0 | 0p | no email sent, no account |
 | Sign-up emails without a robot check: 100 | 100 | 0 | 0 | 0p | no email sent |
-| A burst of sign-ups from one connection: 200 addresses, every check solved | 200 | 0 | 20 | 0p | 20 emails (a connection's day), nothing spent: Resend's free plan |
+| A burst of sign-ups from one connection: 200 addresses, every check solved | 200 | 0 | 40 | 0p | 40 emails (a connection's day), nothing spent: Resend's free plan |
 | A burst of sign-ups from 500 connections, every check solved | 500 | 0 | 100 | 0p | 100 emails (Resend's free day), nothing spent; other email waits |
-| Accounts made with working inboxes, each making all it may: 100 accounts | 1000 | 260 | 100 | £2.60 | the safety stop: £10.00 (alarm at £7.50) |
-| Google accounts, as many as can be had, each making all it may: 600 accounts on 600 connections | 1800 | 956 | 80 | £9.56 | the safety stop: £10.00, and what reels under way held then |
+| Accounts made with working inboxes, each making all it may: 100 accounts | 1000 | 264 | 100 | £2.64 | the safety stop: £10.00 (alarm at £7.50) |
+| Google accounts, as many as can be had, each making all it may: 600 accounts on 600 connections | 1800 | 960 | 80 | £9.60 | the safety stop: £10.00, and what reels under way held then |
 
 A reel asked in words holds 12p while it is made, so "at the very most" is that many held. `PIXELREEL_TRIES_PER_DAY` was left
 out, as it is with the door on and a stop set (`triesPerDay` in `service/limits.mjs`); set, it still applies.
@@ -2566,7 +2620,8 @@ our page is the price paid and no switch in Stripe's settings can undo either.
 | `PIXELREEL_PLANS` | Every plan, in one line: `small: Small, 10, £1, $2; big: Big, 20, £2, $3` is two, each its id, its name, how many new reels a month, and its price a month in each currency. `off` at a plan's end takes it off sale: whoever pays for it keeps it. `own` at its end gives whoever pays for it an ending of their own, and their reels read first ("An ending of their own", below). An id never changes once somebody has paid for it. A plan must give more reels than a free account. |
 | `PIXELREEL_TILL_PLACES` | Where plans are sold, and in what: `GB £, US $` unless set. Anybody elsewhere is told so. Each country has tax rules of its own for what is sold online, so add one only once those are seen to. |
 | `PIXELREEL_OWN_END_ALONE` | On unless `0`: a reel with an ending of its maker's own has Pixel Reel's name nowhere on it. `0` puts "Made with Pixel Reel" small under theirs. |
-| `PIXELREEL_SELLER`, `PIXELREEL_SELLER_EMAIL` | Who is paid, with their address, and where to write to them: shown before Pay and in the terms, as the law asks. The address is for whoever buys, not for search: from the moment the till is on, the terms page says `noindex`, leaves the sitemap and marks the address `data-nosnippet`, every `/account` answer says `noindex` too, and no other page has it. Never write it in the repository. |
+| `PIXELREEL_SELLER`, `PIXELREEL_SELLER_EMAIL` | The name plans are sold under, and where to write to: in the terms and the emails about paying. The name alone: one with a comma or a number in it is taken for an address, and nothing is sold. |
+| `PIXELREEL_SELLER_WHO` | Whose name and address that is, on one line, as the law asks. It is said in one place, the very end of the terms (Who you buy from), and in no other page, email or answer: the plans page, the step before Pay, the account page, the privacy page's first line and the emails about paying have a small link there. From the moment the till is on, the terms page says `noindex`, leaves the sitemap and marks the line `data-nosnippet`. Without it, none of this is there, and the step before Pay says who sells by `PIXELREEL_SELLER`. Never write it in the repository. |
 | `PIXELREEL_STRIPE_KEY`, `PIXELREEL_STRIPE_HOOK` | Stripe's key and its webhook's signing secret. Live, a practice key (`sk_test_`) is refused, as its cards pay nothing; anywhere else the live key is, as it takes real money. |
 
 It needs the day's safety stop (`PIXELREEL_STOP`) and a free account's allowance (`PIXELREEL_REELS_PLAN_FREE`) to be set.
@@ -2582,6 +2637,15 @@ whoever was sent to a page to pay on, and paid on another device or shut it befo
 as they look again (once in 20 seconds, until it is paid or out of time). Stripe moves a subscription on to its new
 month about an hour before it asks the card, so a new month's reels begin only once its invoice is paid; until then what was
 left still works, for a week at most (`LATE_MS`). A plan whose settings now give more reels gives them to those who have it.
+
+**A day about money has one name everywhere.** Stripe takes each month at one moment: the same day a month on in Greenwich, or that
+month's last, at the same time of day (`monthOn` in `site/js/till.js` says that moment before they pay). Which day that is depends on
+where you stand, so each is said in the time zone the plan was bought in, kept with it (`pay.zone`, from `x-reel-zone`): before Pay,
+on the thank you, on their account and in every email (`daySays`), whatever device they look on. Until 24 Dec 2026 the page said it on
+the visitor's clock and the email on Greenwich's, a day apart for anybody in Los Angeles who paid after four in the afternoon. The
+last day to ask for the money back is counted once, by the till (`#refund`), from when they paid. Somebody who paid before the zone was
+kept has it kept from the first page of theirs that says it, and their emails say the UK's day until then. The dates on Stripe's own
+page of cards and receipts are Stripe's: it does not say in which zone it writes them. The privacy page says the zone is kept.
 
 **Nobody pays twice for one press.** An account has at most one page of Stripe's open to pay on (`buy`), written before Stripe
 is asked for it and asked for with a key that gives the same page each time. Pressing Pay again, in another tab too, leads to
@@ -2639,6 +2703,92 @@ handed out in their place by `tillFile`), as the privacy page does. Stripe is as
 `scripts/stripe-stand-in.mjs` is a pretend Stripe that answers as Stripe's documentation says, and refuses a field Stripe does not
 take: the tests use it, and so does `PIXELREEL_FLOW_DOOR=1 PIXELREEL_FLOW_TILL=1 PIXELREEL_STOP=5 node scripts/flow-stand.mjs`,
 to walk it in a browser at no cost. [Opening the till](deploy.md#opening-the-till) is what to do by hand.
+
+## The owner's page
+
+Whoever owns the site has a page of their own, `/owner` (`service/owner.mjs`, `service/owner-page.mjs`, `site/js/owner.js`;
+`test/owner.test.js`): their numbers, and under them their alerts, which tell them there and then what happens. It is off unless `PIXELREEL_OWNER` is the address of
+their account, behind the front door. Only that account, signed in, opens it: everybody else is given the page any address
+that leads nowhere gives, it is in no list of pages, and Your account has a way to it for them alone.
+
+**What they are told of**: a new account, a reel made, a payment, somebody who stopped paying or a card refused, a new note, and
+something that needs them (the day's money nearly spent, a plan to put right by hand). Each is told each time, once a day at seven in the evening,
+or never, by email too where they tick it, and nothing is sent in their quiet hours: that waits, and comes as one alert after them. It
+begins with each time for all of them, email for the last alone, and quiet from ten at night to eight.
+
+- **It never becomes a pest.** Past a few of a kind in an hour (`few` in `KINDS`: five reels, twenty accounts), the rest are one
+  alert an hour later ("12 reels in the last hour"), and the hours after go on so until it slows.
+- **An alert says what happened and the number it makes**, and of a reel its topic (`TOPICS`, `service/daybook.mjs`): never a name, an address,
+  a title or anything anybody typed.
+- **Their own is left out** (`isOurs`): reels they make signed in, the check a release makes, the reels the service makes for itself.
+  One made while signed out counts as a visitor's, as nothing says whose it is.
+- **They come from the site itself** (`service/push.mjs`): web push, which each browser's maker carries for nothing (Google's for
+  Chrome on Android and a computer, Apple's for an iPhone, Mozilla's for Firefox), with no account anywhere. Each is sealed so that only that device can read it, and
+  signed with keys the service makes once and keeps in the front door's database, with the devices (ten at most). The service worker (`site/js/sw.js`) shows it, with
+  no page open. **An iPhone shows them only once Pixel Reel is on its home screen**, and opened from there: the page says so first.
+- **A device that has gone** is forgotten, and where it was the last, one email says that the alerts have stopped.
+- **Once a day, by email** has the day book's summary in it, in place of the one of its own that goes in the evening
+  ([library.md](library.md#every-day-the-day-book)): never two.
+- **Where the service sleeps** ([deploy.md](deploy.md#paid-for-only-while-it-works)), what is told as it happens is work it stays awake for. What waits (for quiet hours to
+  end, for the evening, for the hour to be up) goes on time while anybody is on the site, and with the first visit after it otherwise.
+
+**Their numbers** (`service/numbers.mjs`, `site/js/numbers.js`; `test/numbers.test.js`), for today, 7 days or 30: people who came, reels
+made, new accounts, how many pay now, money in, what the reels cost and what is left; how far people got (came, pressed Make it,
+watched their reel, made an account, paid), with the step most stop at marked; and what new people came from, what reels were about, and what went wrong.
+
+- **Each comes from the one place that has it already**: reels, topics and places from the day book, accounts and who pays from
+  the accounts, what reels cost from the day's money (`days/<day>`; the server, and what Stripe keeps, are not in it). Only what
+  nothing else had is counted for this: people, payments and what failed, in the front door's database (`numbers/<day>`), from the
+  day the page is switched on. Days are UTC's, as the day's money and the day book are.
+- **Somebody is counted once**, in any number of days. Their device keeps the last day it did each thing, and tells the service only how many days ago that was
+  (`site/js/came.js`, `POST /came`): in a run of days they are counted on the first day whose gap reaches back past the start of it. Nothing says who anybody is, and nothing is kept of them but the counts.
+- **A robot is not somebody.** A page opened is counted apart from somebody who moved, scrolled, pressed or typed on it, or stayed ten
+  seconds with it in front of them; the difference is said in small words. Of 162 "people" Google Analytics had in 28 days, 124 stayed 3 seconds (24 Dec 2026).
+- **Left out**: the owner's own account and reels, and every device they have signed in on (`OURS`, `site/js/count.js`), the
+  site's own reels and checks, anybody who switched counting off or whose browser asks not to be tracked, and, as they come, people where the law wants them asked first (`ASK_FIRST`).
+  What reels cost has every reel in it, as the money does.
+- **Does a sent reel bring people?** Under the first screen: reels sent, people who opened one, how many of them were never here
+  before, and of those how many made a reel of their own, an account, and paid; with one line over them, "10 reels sent bring 3 new people".
+  - A reel is **sent** the first time each device sends it: by a phone's own sheet, Copy link, WhatsApp or email. Printed, saved as a video or
+    put on a website, it is not, as nothing says who came by it then.
+  - It is **opened** by anybody on its page with no key to it on their device (`<html data-came="sent">`). So only reels made on the website are in
+    this (`status.made.way`), and none of the owner's: whoever made one in Claude has no key either. Its maker on another device, signed out, looks like somebody sent it.
+  - **Where somebody first came from** is one word kept on their device (`first`). As they make an account it is told once more, and that
+    account keeps it (`from`, and `sent` where a reel brought them: `Accounts.cameBy`), so that what they pay is known by what brought them. It goes with
+    the account when that is closed. A sign-in link opened on another device says nothing of it.
+- **Which place brings people who pay?** Each place new people came from (`FROM`), with how many of them made an account and paid, and the same for each of **the
+  owner's own links**: one whose address ends in a name, `?utm_campaign=reddit-post`, has a line of its own. A place is where somebody first came from; a link
+  is the last with a name that their device came by before they made their account (`links`, `link`), and everybody who came by it is counted, new or not.
+  Names are kept as small letters and numbers (`linkOf`, `site/js/came.js`), counted in `links/<day>`, and at most 60 different ones a day (`LINKS_DAY`), as
+  anybody can write one. An account made before this was kept, or by somebody who is not counted, is "Not known". Who paid is counted the first time they pay.
+- **How far do people get in the shop?** Who saw the prices (`/plans`), chose a plan, went to Stripe's page, and paid for the first time; and how many came back from Stripe
+  without paying. Each is counted once in any run of days, as people are.
+- **What do people do after their last free reel?** How many had none left, signed in or not, and how many of them ever came back another day, saw the
+  prices, made an account and paid, each told once a device (`then_...`, `ONCE`). Somebody whose reels of a month paid for are used up is not in it.
+- **Do they come back?** Of the accounts made in each of the last eight weeks (Monday to Sunday), how many made a reel in the next week, and in the fourth: "Not yet" while that
+  week is not over, and "Not known" where it began before this was counted. And how many reels each made in 30 days, free and paying. An account keeps the last day it made a reel
+  of each kind, and which of those two weeks it made one in (`Accounts.reeled`), for nothing else. A page whose visitor is not to be counted says so as it asks for a reel (`x-reel-count`,
+  `placeHeaders`): their account then keeps that alone, and is in none of these.
+- **Is the money lasting?** Of all that was ever counted: how many pay now, and what each payer has paid so far, in how many payments; then the last six months there is anything of,
+  with the money in, who was new, who stopped (one who closed their account while they paid is one; one who started again is taken off) and whose card did not pay (`lasting`).
+  Under it, why: once somebody has stopped, and only then, the account page asks one question with five answers to press (`WHY`, `#till-why`). Nothing waits on it, it is there only
+  for somebody whose answer is counted, and the answer goes alone, with nothing of who pressed it.
+- **Are there enough emails?** How many of the day's 100 have gone, the busiest day before it, and a line of the last 30 days, a whole bar being all 100 (`days/<day>`'s `mails`).
+  Under it, of each kind of email (`LETTERS`), how many were sent, arrived, came back and were used. Resend tells of the middle two at `/mailed/resend`
+  (`service/mailed.mjs`), once its webhook is there (`PIXELREEL_MAILED_HOOK`, [deploy.md](deploy.md)); each email is sent with its kind as a tag, and nothing but the
+  count is kept, not who it was to. Used is its button pressed, which its address says (`?mail=welcome`) and the page tells as it tells the rest, or, to sign in, its
+  link or number taken. No email says whether it was opened.
+- **The numbers, handed over** (`npm run numbers`, `scripts/numbers.mjs`; `test/numbers-command.test.js`): each of the last 30 days by itself, for whoever plans what to
+  try next, and what each link with a name brought. Said as a table, or put in a file with `-- --to <file>`, whose shape is at the top of the script. It reads the
+  live database and bucket with a maintainer's own sign-in and can write in neither (`onlyReads`), and has only counts: no name, address or id. A day from
+  before people were counted says so, not nought, and reels made in testing are among the reels.
+- **Of fewer than thirty people no share is said**, only how many (`ENOUGH`, `site/js/numbers.js`).
+- **It has a brake**: a connection may tell of 60 things in an hour, and everybody of 20,000 in a day (`TOLD_HOUR`, `TOLD_DAY`). Past that nothing is counted.
+- Google Analytics' own figures are not on it: reading them needs a key of its own, and its people are not only people.
+  How many found the site on Google Search has its place in the list of what new people came from, once Search Console can be asked.
+
+To see it: `PIXELREEL_FLOW_DOOR=1 PIXELREEL_FLOW_TILL=1 PIXELREEL_FLOW_OWNER=<an address> node scripts/flow-stand.mjs`, signing in with that
+address. [Switching it on](deploy.md#the-owners-page) is one setting.
 
 ## Email to hello@
 
@@ -2877,10 +3027,15 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
 | `reel_played`, `reel_completed` | A reel starts, or plays to its end (each play again counts again) | `reel` (a site reel's name, or `made`), `scenes`, and for a made reel `topic` and `missing` |
 | `reel_made` | A reel made on the website is written, on its page, for whoever made it, once a device | `reel: made`, `topic`, `scenes`, `missing` |
 | `reel_shared` | Send it, Copy link or another Send worked, or a way on was taken from Send it's panel | `method` (`share` a link or `video` handed to a phone's sheet, `copy`, `video_saved` downloaded, `whatsapp`, `email`, `print`, or `website`, Put it on my website's line copied), `reel` |
+| `cartoon_changed`, `cartoon_sent` | In the picture bank, a line of the cartoon turned over, or the cartoon was sent | `part` (`who`, `does`, `what`, `where` or `all`), or `method` (`share` or `copy`) |
 | `add_to_claude` | A press on a link to `/claude` (`step: page`) or to Claude itself (`step: add`) | `step`, `where` (`bar`, `menu`, `foot`, `theatre`, `reel end` or `page`) |
 | `make_button` | A press on a link to the box (`/#make`, or the old `/make`) | `where` |
 | `make_step` | The make funnel: `note_added` (`how`: typed, said, link, or tried: one of the things to try under the empty box on the home page), `mic_on`, `file_added`, `make_pressed` (`how`: button, enter, tried (a thing to try whose reel is ready, played by the one press), shared, simpler, shorter; `notes`, how many things were sent: a link and words are two; `file`; `more`, true when it asked more about the reel just watched from the home page), `reel_begun`, `make_failed` (`why`: full, when the day's reels were all made; hour, when the visitor's hour was used up; busy, when too much was waiting to be recorded, or reels under way held the rest of the day's money; paused, when the Claude API had turned the service away; robot, when the robot check could not be passed, or the network blocks it), `make_stopped` (Stop pressed while the reel was written), `instead_pressed` (Watch this one instead pressed on the page of a reel that could not be made: the nearest kept ready), `next_pressed` (a question tapped at the end of a reel somebody was sent: `how`, same, on the subject of that reel, or other) | `step`, `from` (`make`, `notes` in the box beside a reel for whoever made it, `own` in the box beside a reel for whoever was sent it, or `again`) |
 
+- **Two of Google's own events** say that somebody made an account (`sign_up`, nothing with it) and that a plan was paid for (`purchase`,
+  its name and price, on the way back from Stripe): `countJoined` and `countPaid`, never who, nor an id. Whoever owns the site is not counted (`OURS`).
+- **The site's own count of people**, for its owner's page, is [apart from Google's](#the-owners-page), and Count my visits switches off both. Google is told
+  its steps by the same names, as `site_step` with `step` (`STEPS` and `ONCE`, `service/numbers.mjs`, and `joined`), so that the two can be laid side by side.
 - **Topics.** Whoever writes a reel (the website's writer, and Claude through `make_reel`)
   names what it is about as one of `TOPICS` in `service/daybook.mjs` ("bills", "health",
   "cooking", "tech help" and so on). It is kept apart from the reel, in its status (with the
@@ -2905,7 +3060,8 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
 | `service/video-worker.mjs` | Draws one video, in a program of its own that gives way to everything else. |
 | `service/pacing.mjs` | Times a recorded reel's pictures to its voice. |
 | `service/ahead.mjs` | Says when a reel still being recorded can start playing without catching the recorder up. |
-| `service/handover.mjs` | A reel being written as a release stops the service, handed to the copy that takes over: signed, and never kept on the way. |
+| `service/handover.mjs` | A reel in hand as a release stops the service, handed to the copy that takes over: signed, and never kept on the way. |
+| `service/leaving.mjs` | How a copy goes at a release: told to stop by the host, or finding for itself that another has its place, when it hands on what it has and stays until it is told. |
 | `service/voice.mjs` | Keeps the voice model loaded between reels, so a reel starts being spoken at once. |
 | `service/limits.mjs` | How big a reel may be, and how many each caller may make. |
 | `service/try.mjs`, `service/writer.mjs`, `service/docx.mjs` | Make it right here: what a visitor gives (words, a link, writing, a PDF, a Word document or a picture), and Claude asked to write it. Off by default. |
@@ -3104,7 +3260,9 @@ stands for ("Router"). Only a more exact picture of the same name may take its p
 bat's (`named` in `service/swap.mjs`; 23 Dec 2026). It is asked from words alone, about any reel, whoever wrote it. Each swap changes
 which picture a thing (or what a move sends, or turns a thing into) is, and nothing else: never a
 word, a label, a place or a person, and never a plain card, which the matcher has judged. Where all
-of them together would not play, those that do are kept. The look has fifteen seconds
+of them together would not play, those that do are kept. What drives, flies or walks across the scene
+is only swapped for what could do so too: a van on its way from Sweden had become Sweden's map, which
+drove off down the road (23 Dec 2026). The look has twenty seconds
 (`SWAP_WITHIN_MS`) and takes about six, costs about a tenth of a US cent, is logged as `swap:` with what it
 changed, and whatever goes wrong, the reel goes on to the critic as it was. It is off with
 `PIXELREEL_SWAP=0`, and with `PIXELREEL_PICTURES=cards`.
@@ -3131,6 +3289,32 @@ readers called 51 wrong: being told the pictures that fit had mended most of the
 what no picture shows (a laboratory's incubator, the plates of cartilage in a throat), and a person
 labelled as a thing (a boy as "Water gun"), which it leaves alone. Muse Ember's gained most; those were
 written before writers were told the pictures that fit, and none written since has been tried.
+
+### What a line names and nobody can see
+
+The same look brings on a thing the narrator names that is nowhere in the scene: "Yeast is alive", over
+a lump of dough, though the bank has yeast (`addsIn` and `broughtOn` in `service/swap.mjs`). Of the ten
+newest reels people had made on 23 Dec 2026, five had such a scene, ten scenes in all, and it was the
+commonest fault in them. Claude says of each line what it is about, in two or three of its own words,
+whether the scene shows it, and if not, which picture does. It then drops in as those words are said.
+
+- One to a scene at most, only on a stage, never a person or a place, and only where the words copied
+  are really in the line and name the picture (`saidOf`): asked not to, Claude still names now and then
+  what a line only hints at.
+- A word with more than one meaning is brought on as the one the reel means (`bank/senses.jsonl`): the "tiny
+  needle" of a jab is a syringe, not a sewing needle with red thread.
+- Nothing moves as it comes. It goes where nobody stands or walks to, with room on both sides
+  (`standsClear`), and so that all of them together are in the middle of the stage: the others stand a spot
+  or two over from the start of the scene, with its place left free (`waysToBring`). Not where one of them is
+  in the same spot in the scene before or after, or they would jump at the change. Where there is no room, or
+  the scene has all the things or moves it may have, it is left out. What belongs in the sky goes up in it.
+- What fits in a hand is drawn small beside a person: a plaster was wider than the nurse who put it on.
+- It has a label where the others in the scene have one.
+
+Tried on those ten and on 23 reels made for a test, 207 scenes, twice over: seven things one time and
+six the next, the same ones, all in the ten, and none in a scene that wanted nothing. Two fresh Claudes
+then saw each scene with and without what came on, not told which was which. Both preferred six of the
+seven with it, and they split on the seventh, a needle whose drawing is odd (23 Dec 2026).
 
 ## The fact check
 

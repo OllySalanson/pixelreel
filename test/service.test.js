@@ -702,12 +702,13 @@ describe('the reels service', () => {
   });
 
   it('says plainly when recording fails, and logs why', async () => {
-    const said = [];
-    const reels = new Reels({ store: freshStore(), record: async () => { throw new Error('model missing'); }, video: fakeVideo, log: (l) => said.push(l) });
+    const said = [], failed = [];
+    const reels = new Reels({ store: freshStore(), record: async () => { throw new Error('model missing'); }, video: fakeVideo, log: (l) => said.push(l), failed: (why, { title }) => failed.push([why, title]) });
     const { id } = await reels.create(tea);
     await reels.idle();
     const status = await reels.status(id);
     assert.equal(status.state, 'failed');
+    assert.deepEqual(failed, [['voice', tea.title]], 'and the site\'s owner has it counted, once (numbers.mjs)');
     assert.equal(status.error, 'The voice could not be recorded. Try again in a while.');
     assert.ok(said.some((l) => l.includes('model missing')), 'the reason goes to the log, not the person');
   });
@@ -1461,6 +1462,40 @@ describe('a reel\'s pictures from the picture bank', () => {
     assert.equal(await reels.sketches(begun.id, 'ready'), null, 'and none once it is made: it plays');
   });
 
+  it('gives a reel being written the pictures Claude chose for what was asked, for its page to show until there is a scene to draw', async () => {
+    const lines = [], { reels } = service(null, { log: (line) => lines.push(line) });
+    const begun = await reels.begin('Tea'), beside = await reels.begin('Tea', { beside: begun.id });
+    await reels.pick(begun.id, ['kettle', 'bee', 'electric-kettle', 'zorblax', 'woman', 'house', 'sun', 'moon', 'car', 'tree']);
+    const picks = await reels.sketches(begun.id, 'writing');
+    assert.deepEqual(picks.things, ['kettle', 'bee', 'house', 'sun', 'moon', 'car'], 'the first six: none that shares a word with one before it, none there is no picture of, and nobody');
+    assert.deepEqual(picks.drawings, { bee: { rows: BEE, colours: { W: '#dff3ff' } } }, "and the drawing of the bank's: the player has its own");
+    assert.deepEqual(picks.scenes, []);
+    assert.match(picks.mark, /^[\w-]{12}$/);
+    assert.equal((await reels.sketches(beside.id, 'writing')).mark, picks.mark, 'one begun beside it, for the same question, shows them too');
+    // another writer starting again keeps them, and the first scene takes their place
+    reels.unnote(begun.id);
+    assert.equal((await reels.sketches(begun.id, 'writing')).mark, picks.mark);
+    const reel = bees([{ id: 'k', is: 'kettle', spot: 'right' }]);
+    reels.note(begun.id, { title: 'Tea', scenes: 1, done: reel.scenes });
+    await new Promise((done) => setTimeout(done, 20));
+    const sketch = await reels.sketches(begun.id, 'writing');
+    assert.deepEqual([sketch.things, sketch.scenes.length], [undefined, reel.scenes.length]);
+    assert.notEqual(sketch.mark, picks.mark);
+    await reels.write(begun.id, reel);
+    await reels.idle();
+    assert.equal(reels.picks.size, 0, 'and none is kept once it is written');
+    // chosen too late, for none, or not to be found: never a fault
+    await reels.pick(begun.id, ['kettle']);
+    const next = await reels.begin('Tea');
+    await reels.pick(next.id, []);
+    await reels.pick(next.id, ['zorblax']);
+    assert.deepEqual([reels.picks.size, await reels.sketches(next.id, 'writing')], [0, null]);
+    reels.bank.find = async () => { throw new Error('the store is away'); };
+    await reels.pick(next.id, ['bee']);
+    assert.match(lines.at(-1), /the pictures that fit it could not be found for its page: the store is away/);
+    await reels.remove(next.id);
+  });
+
   it('gives the drawing place of a thing that turns out to be a person to the next thing in line, and tells each how wide it may be', async () => {
     // the castle of run e7 in the effort lab of 15 Dec 2026, as its writer wrote it but for its archer, whom the player draws by
     // that name now, so a beadle stands in their place: eight things the bank lacked, and six drawing places. The beadle is a person, never drawn, and used up a place: the trebuchet and
@@ -1916,7 +1951,7 @@ describe('the service over HTTP', async () => {
     assert.equal(properties.images, undefined, 'no pictures from elsewhere, so none are offered');
     assert.match($defs.scene.properties.say.description, /two plain sentences, 15 to 20 words together/);
     const pictures = $defs.picture.oneOf;
-    assert.deepEqual(pictures.map((p) => p.title), ['title', 'list', 'terminal', 'code', 'chat', 'big', 'icons', 'flow', 'compare', 'table', 'sprite', 'stage']);
+    assert.deepEqual(pictures.map((p) => p.title), ['title', 'list', 'terminal', 'code', 'chat', 'big', 'icons', 'flow', 'compare', 'table', 'ways', 'waves', 'squeeze', 'tosses', 'sprite', 'stage']);
     for (const picture of pictures) {
       assert.equal(picture.properties.every ?? picture.properties.start, undefined, `${picture.title}: the service does the timing, so Claude is not asked to guess it`);
     }
@@ -2712,7 +2747,7 @@ describe('the service over HTTP', async () => {
       const lost = await fetch(`${local}${path}`);
       assert.equal(lost.status, 404, path);
       assert.equal(lost.headers.get('x-robots-tag'), 'noindex, nofollow', path);
-      assert.match(await lost.text(), /<h1 id="lost-title">No reel here<\/h1>\s*<p class="lead">This reel has been deleted by whoever made it\. Or the link is not quite right\.<\/p>/, path);
+      assert.match(await lost.text(), /<h1 id="lost-title">No reel here<\/h1>\s*<p class="lead">This link is not quite right, or its reel was deleted\. Ask whoever sent it to send it again\.<\/p>/, path);
     }
     assert.match(await (await fetch(`${local}/nothing-like-this`)).text(), /<title>Nothing here - Pixel Reel<\/title>/, 'anything else is still just not there');
   });
@@ -2952,6 +2987,12 @@ describe('the service over HTTP', async () => {
     const at = `http://127.0.0.1:${open.address().port}`;
     try {
       assert.match(await (await fetch(`${at}/`)).text(), /<meta name="robots" content="index, follow">/);
+      // an address with nothing there, and somebody's reel, say so themselves
+      for (const path of ['/sign-in', '/no-such-page', '/watch/no-such-reel', `/r/${newId()}`]) {
+        const res = await fetch(`${at}${path}`);
+        assert.equal(res.status, 404, path);
+        assert.match(await res.text(), /<meta name="robots" content="noindex, nofollow">/, path);
+      }
       assert.equal(await (await fetch(`${at}/robots.txt`)).text(), robotsTxt('https://reels.example', true));
       const map = await (await fetch(`${at}/sitemap.xml`)).text();
       // every page but the one shown when there is no internet, which is no use to anyone searching
