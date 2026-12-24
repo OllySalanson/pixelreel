@@ -14,6 +14,7 @@ const FRAME_MS = 125;   // 8 frames a second: slow, calm movement
 const KEEN_MS = 40;     // and while a scene has something to hurry for
 const FOOT = 96;        // how much of a scene's foot must show before it counts as seen, in page pixels
 const WATCH_MS = 6000;  // how long Reelie goes on looking at a pointer that has stopped moving
+const TAP = 16;         // how far a finger may slip, in page pixels, and still have pressed
 const HOP_MS = 600;     // how long to draw every frame after Reelie is pressed
 
 export function startScenes() {
@@ -124,11 +125,17 @@ export function startScenes() {
     document.documentElement.classList.toggle('on-reelie', !calm() && Boolean(onReelie(e)));
   };
   addEventListener('pointermove', over, { passive: true });
-  addEventListener('pointerdown', over, { passive: true });   // a finger comes down with no move before it: the page knows at once whether it is on Reelie
+  // A press is heard as it lifts, near where it came down, not by its click: Safari on a phone makes no click of a finger on what is only painted
+  let down = null;
+  addEventListener('pointerdown', (e) => {   // a finger comes down with no move before it: the page knows at once whether it is on Reelie
+    over(e);
+    down = e.button || calm() ? null : { scene: onReelie(e), x: e.clientX, y: e.clientY };
+  }, { passive: true });
   addEventListener('touchmove', (e) => looksAt(e.touches[0]), { passive: true });   // and its eyes follow a finger wherever it goes, while it moves the page too
   addEventListener('mousedown', (e) => { if (e.detail > 1 && !calm() && onReelie(e)) e.preventDefault(); });   // pressed quickly, over and over, it is Reelie that is pressed, and no words near it are picked
-  addEventListener('click', (e) => {
-    const scene = calm() ? null : onReelie(e);
+  addEventListener('pointerup', (e) => {
+    const scene = down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < TAP ? down.scene : null;
+    down = null;
     if (!scene) return;
     scene.poked = performance.now();
     scene.pokes++;
