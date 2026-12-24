@@ -221,8 +221,10 @@ When something goes wrong:
   alone lists the latest revisions, the one serving and those too old). A deploy after a rollback
   gets no traffic until `npm run rollback -- --latest` sends it there, so put main right, deploy,
   then run that. Never send traffic to a revision with `gcloud run services update-traffic` by hand.
-- **The oldest revision it is safe to roll back to is `pixelreel-00168-lq8`** (18 Dec 2026, commit
-  46541e88). Every revision before it was built before pull 678, and as it starts it deletes every
+- **The oldest revision it is safe to roll back to is `pixelreel-00248-8bw`** (24 Dec 2026, commit
+  7544e505). Every one before it was built before pull 1145, and tells anybody who has a reel's link what
+  somebody typed to make it. And every one before `pixelreel-00168-lq8` (18 Dec 2026, commit
+  46541e88) was built before pull 678, and as it starts it deletes every
   kept reel of a typed question made since (`saved: ... were taken away` in its log), so they are
   written and paid for again. `npm run rollback` refuses those (`TOO_OLD` in `scripts/rollback.mjs`,
   where a later change of the same kind adds its own line) unless given `--force`. If an older
