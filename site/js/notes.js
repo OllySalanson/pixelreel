@@ -13,6 +13,7 @@ import { isBlurred } from './blur.js';
 import { hears, wakes } from './onepress.js';
 import { joinPictures, shrinkPicture } from './maker.js';
 import { raisedIn } from './pagewords.js';
+import { pagesOf } from './pages.js';
 import { blackOut, penKey, spotsOn } from './pen.js';
 import { COMPANIES, ELSEWHERE_SAYS, FOUND, keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, STILL_SAYS, throughDoor, TICK_SAYS } from './door.js';
 import { canRecord, recordForService, wakeHearing } from './hearing.js';
@@ -466,10 +467,11 @@ const photosSay = (photos) => (photos > 1 ? `${photos} photos` : 'Photo');
 /**
  * What the box says as a photo, PDF or Word document goes in: a photo as its chip names it, the others by their file's `name`.
  * After the first photo it says that another may go with it: a letter has two sides, and nothing else told anybody (24 Dec 2026).
+ * `black` where the pen has been on it (penFirst): that it is the black one.
  */
-export const addedSays = (kind, name = '', photos = 1) => (kind === 'picture'
-  ? photos > 1 ? `${photosSay(photos)} added, read together as pages 1 ${photos > 2 ? 'to' : 'and'} ${photos}.` : 'Photo added. More pages? Add them too.'
-  : `${name || { pdf: 'PDF', docx: 'Document' }[kind] || 'Document'} added.`);
+export const addedSays = (kind, name = '', photos = 1, black = false) => (kind === 'picture'
+  ? photos > 1 ? `${photosSay(photos)} added, read together as pages 1 ${photos > 2 ? 'to' : 'and'} ${photos}.` : `Photo added${black ? ', with the black on it' : ''}. More pages? Add them too.`
+  : `${name || { pdf: 'PDF', docx: 'Document' }[kind] || 'Document'} added${black ? ', with the black on it' : ''}.`);
 
 /**
  * What the box says in its place where some of the `photos` in it are too blurred to be sure of (isBlurred in blur.js): `which`, by
@@ -664,18 +666,25 @@ export const penned = (clip, open, { join = joinPictures, thumb = thumbOf, spots
 });
 
 /**
- * A photo of a letter as it goes in the box, `clip`, of whose pages those from `first` on are new: the pen goes over the name and address on them by itself, and
+ * A photo of a letter, or a PDF of one (pagesOf), as it goes in the box, `clip`, of whose pages those from `first` on are new: the pen goes over the name and address on them by itself, and
  * they see it do so before the photo is shown anywhere, or sent. What else had to be said of it still is. False where the photo may not go in after all, its name
  * rubbed out and no picture made of that.
  */
-export async function penFirst(clip, { first = 0, look = spotsOn, open = blackOut, ...how } = {}) {
-  const { told } = clip;
+export async function penFirst(clip, { first = 0, look = spotsOn, open = blackOut, drawn = pagesOf, ...how } = {}) {
+  const { told } = clip, pdf = clip.type === 'application/pdf';
   try {
-    const spots = (await look((clip.pages ?? [clip.file]).slice(first))).map((one) => ({ ...one, page: one.page + first }));
-    if (spots.length && await penned(clip, open, { ...how, spots }) && told) clip.told = told;
+    const pages = pdf ? await drawn(clip.file) : clip.pages ?? [clip.file], spots = pages ? (await look(pages.slice(first))).map((one) => ({ ...one, page: one.page + first })) : [];
+    if (!spots.length) return true;
+    const sent = pdf ? { ...clip, pages, ...(pages.length > 1 ? { photos: pages.length } : {}) } : clip;   // the PDF itself still, unless something is blacked out on its pages
+    try {
+      if (await penned(sent, open, { ...how, spots })) { if (told) sent.told = told; if (pdf) { for (const kept of ['from', 'whole', 'pages']) delete clip[kept]; Object.assign(clip, sent, { pdf: true }); } }
+    } finally { if (!sent.file) clip.file = null; }
     return true;
   } catch { return Boolean(clip.file); }
 }
+
+/** What was given, by its kind: a PDF is one still where the pen has been on it, and its pages go as pictures (penFirst). */
+const givenKind = (clip) => (clip.pdf ? 'pdf' : fileKindOf(clip.type));
 
 /** The page's own copy of a file given to it, `{ file, type }`, which can be read whatever happens to the one on the device (sentFile). */
 const ownCopy = async ({ file, type }, name = '') => new File([await file.arrayBuffer()], name, { type });
@@ -1129,14 +1138,14 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
 
   /** The photo, PDF or Word document, and what happens to it. */
   function clipItem() {
-    const kind = fileKindOf(clipped.type), what = { pdf: 'PDF', docx: 'Document', picture: photosSay(clipped.photos) }[kind];
+    const kind = givenKind(clipped), what = { pdf: 'PDF', docx: 'Document', picture: photosSay(clipped.photos) }[kind];
     const item = el('li', 'mynotes-note is-file'), words = el('p', null, kind === 'picture' ? what : clipped.name || what);
     const told = el('p', 'mynotes-file-says');
-    const [reads, keeps] = clipped.photos > 1 ? FILES_SAY : FILE_SAYS;
+    const [reads, keeps] = clipped.photos > 1 && kind === 'picture' ? FILES_SAY : FILE_SAYS;
     told.append(el('span', 'whole', reads), ' ', el('span', 'whole', keeps));
-    const remove = cross(`Remove ${clipped.photos > 1 ? 'these' : 'this'} ${kind === 'pdf' ? 'PDF' : what.toLowerCase()}`);
+    const remove = cross(`Remove ${clipped.photos > 1 && kind === 'picture' ? 'these' : 'this'} ${kind === 'pdf' ? 'PDF' : what.toLowerCase()}`);
     // read in this order: what it is, what happens to it, the pen to black out what is private on a photo, and its X
-    item.append(clipped.thumb ?? paper.content.firstElementChild.cloneNode(true), words, told, ...(kind === 'picture' ? [penKey(rubOut)] : []), remove);
+    item.append(clipped.thumb ?? paper.content.firstElementChild.cloneNode(true), words, told, ...(fileKindOf(clipped.type) === 'picture' ? [penKey(rubOut, clipped.black)] : []), remove);
     remove.addEventListener('click', () => {
       sending?.abort();   // taken out while it is being sent, it is not sent, and no reel is made of it
       clipped = null;
@@ -1183,7 +1192,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     list.replaceChildren(...(link ? [linkItem()] : []), ...(clipped ? [clipItem()] : []));
     box.placeholder = hintNow();
     const file = clipped ?? aside?.clipped;   // the visitor's own, while a thing to try is picked over it
-    keepFileKind(tab, id, file ? fileKindOf(file.type) : null);
+    keepFileKind(tab, id, file ? givenKind(file) : null);
     settle();
   }
   // the ways to begin beside the box of somebody signed in (front.mjs): the line asks for that, with the keyboard in it. It never
@@ -1589,7 +1598,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     // asked more about the reel just watched (Ask more about, ticked), unless it is a letter too long for a question about
     // it (noteFits, as the box beside a reel takes): a reel of its own then, as the service would turn it away
     const follows = more && notes.every(noteFits) ? more : null;
-    step('make_pressed', { how, notes: notes.length, file: clip ? fileKindOf(clip.type) : 'none', ...(follows ? { more: true } : {}) });
+    step('make_pressed', { how, notes: notes.length, file: clip ? givenKind(clip) : 'none', ...(follows ? { more: true } : {}) });
     const stop = clip ? (sending = new AbortController()) : null;
     try {
       const data = clip ? await base64Of(await sentFile(clip)) : null;
@@ -1598,7 +1607,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       const sent = (share, moved) => {
         moved(share === 1);
         tellPage('boxsending', share);
-        const now = share === 1 ? 'One moment.' : sendingSays(fileKindOf(clip.type), share);
+        const now = share === 1 ? 'One moment.' : sendingSays(givenKind(clip), share);
         if (!quiet && saidIn(says) !== now) sayIn(says, now);
         else if (quiet && saidIn(says) === STILL_SAYS) sayIn(says, '');   // it moves again
       };
@@ -1807,9 +1816,9 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       // what must be said of it, if anything must (`told`): said here, or by Reelie, where he has it (feed.js)
       const told = blurred.length ? [blurredSays(photos, blurred), ...(left.length ? [leftOutSays(left)] : [])].join(' ') : left.length ? leftOutSays(left) : second ? ONE_FILE_SAYS : '';
       const given = { file: held.file, type: held.type, name: file.name ?? '', told, ...(photos > 1 ? { pages, photos } : { from: file, whole }), thumb: fileKindOf(held.type) === 'picture' ? await thumbOf(pages[0] ?? held.file) : null };
-      if (pages.length && !await penFirst(given, { first: were })) { tell(UNBLACKED_SAYS); return; }
+      if ((pages.length || fileKindOf(given.type) === 'pdf') && !await penFirst(given, { first: were })) { tell(UNBLACKED_SAYS); return; }
       clipped = given;
-      stepOnce('file_added', { file: fileKindOf(held.type) });
+      stepOnce('file_added', { file: givenKind(clipped) });
       draw();
       // A second document takes the first one's place, and the page says so, as it says a photo is removed; so did a
       // second photo until 24 Dec 2026, and a letter's second page left a reel made from that page alone (overnight round
@@ -1818,7 +1827,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       // and the first is said as it comes, as its X says it went: shown only as a chip, a screen reader heard nothing, and
       // somebody who cannot see it could not tell whether their letter went in (access hunt F5, 18 Dec 2026)
       if (!taken) {
-        says.textContent = told || addedSays(fileKindOf(held.type), clipped.name, photos);
+        says.textContent = told || addedSays(givenKind(clipped), clipped.name, photos, clipped.black);
         list.querySelector('.is-file')?.scrollIntoView({ block: 'nearest' });
         sightOf();   // and then what is said of it: on a phone that it was blurred, or that a letter's other side may go in too, was under the foot of the screen
       }

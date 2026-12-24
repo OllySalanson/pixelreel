@@ -31,7 +31,7 @@ import { addressMeant, addToClaudeLink, appManifest, checkedHtml, EMBED_POLICY, 
 import { PRESS_PACK, pressPack } from './press.mjs';
 import { DAFT_FIRST, daftReel } from './daft.mjs';
 import { GROUP_NAME, readShelf, shelfFile } from './shelf.mjs';
-import { sendBytes, sendSqueezed, sendStatic, squeezed, squeezedNow, tagOf } from './static.mjs';
+import { sendBytes, sendReader, sendSqueezed, sendStatic, squeezed, squeezedNow, tagOf } from './static.mjs';
 import { backchatFor } from './backchat.mjs';
 import { guessFor, starsFor } from './guess.mjs';
 import { isOurOwn, isPlayful, nextQuestions } from './next.mjs';
@@ -1420,6 +1420,7 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
         return;
       }
       if (reading && sendStatic(req, res, context.door?.till ? tillFile(path) : path, SAFE, fresh)) return;
+      if (reading && await sendReader(req, res, path, SAFE)) return;
       // An address that is nearly right goes to the one that was meant: a link is often copied
       // with the full stop after it, or typed with a capital, or with a slash on the end.
       const meant = reading ? addressMeant(path, isId, context.door?.page ?? null) : null;

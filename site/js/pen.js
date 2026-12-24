@@ -79,10 +79,10 @@ const el = (tag, className, words) => { const made = document.createElement(tag)
 const PINCH_MS = 400;
 
 /** The key that opens it, `press`ed, beside a photo: a line of a letter with black over it (drawn in site.css), and what it does. */
-export function penKey(press) {
+export function penKey(press, black = false) {
   const key = el('button', 'btn btn-paper btn-small mynotes-pen'), mark = el('span', 'pen-mark');
   key.type = 'button'; key.setAttribute('aria-haspopup', 'dialog'); mark.setAttribute('aria-hidden', 'true');
-  key.append(mark, 'Black out your name and address');
+  key.append(mark, black ? 'Black out more' : 'Black out your name and address');
   key.addEventListener('click', press);
   return key;
 }
@@ -90,7 +90,7 @@ export function penKey(press) {
 function panel(found) {
   // where the pen has been over them by itself it asks, as it may be wrong, and what it missed is theirs to rub out
   const dialog = el('dialog', 'pen'), title = el('h2', null, found ? 'Is that your name gone?' : 'Black out your name');
-  const says = el('p', 'pen-says', found ? 'Rub over anything the pen missed.' : 'Rub over your name, address and account number. Look after "Dear" too.');
+  const says = el('p', 'pen-says', found ? 'Rub over anything else that is yours.' : 'Rub over your name, address and account number. Look after "Dear" too.');
   dialog.setAttribute('aria-labelledby', title.id = 'pen-title');
   says.setAttribute('role', 'status'); says.tabIndex = -1;
   const undo = el('button', 'btn btn-paper btn-small', 'Undo'), done = el('button', 'btn btn-gold btn-small', 'Done');
