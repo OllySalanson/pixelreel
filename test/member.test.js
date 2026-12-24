@@ -343,7 +343,7 @@ describe('an account\'s own page', () => {
       const plan = startPlan();
       await plan.show();
       await settle();
-      assert.deepEqual([$('you-plan').hidden, $('you-when').hidden, $('till-plans').hidden, $('till-card').hidden, plan.closing()], [true, false, true, true, '']);
+      assert.deepEqual([$('you-plan').hidden, $('you-when').hidden, $('till-plans').hidden, $('till-card').hidden, plan.closing()], [true, false, true, true, []]);
       assert.equal($('you-offer').href, '/plans', 'the one way to them');
     });
   });

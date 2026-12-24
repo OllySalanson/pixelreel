@@ -243,7 +243,7 @@ function tillKeys(area, says, stale = () => {}) {
 
 /**
  * Wakes the plan on the account page (youHtml, service/member.mjs). Gives { show(), closing() }: asks how it stands, and what closing
- * the account ends of it ('' for nothing). `changed()` is told as they stop, or start again, for what the page says of the reels left.
+ * the account ends of it (a line each, none where they pay nothing). `changed()` is told as they stop, or start again, for what the page says of the reels left.
  */
 export function startPlan({ changed = () => {} } = {}) {
   const $ = (id) => document.getElementById(id), area = $('till'), says = $('till-says');
