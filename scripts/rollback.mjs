@@ -17,13 +17,17 @@ const gcloud = (args) => execFileSync('gcloud', [...args, `--project=${PROJECT}`
 /**
  * The revisions too old to run on today's store, and what each would do there. Cloud Run numbers a service's revisions in the
  * order they are made (pixelreel-00168-lq8 is the 168th), so each entry stands for every revision before `before`. A new
- * entry goes here whenever a build changes what it keeps in the store in a way an older build would undo.
+ * entry goes here whenever a build changes what it keeps in the store in a way an older build would undo, or keeps to itself something of somebody's that an
+ * older one tells.
  */
 export const TOO_OLD = [
   // pull 678 (88a28d8e, 01:19 UTC on 18 Dec 2026) kept saved reels across a change to the reel maker; a build from before it
   // deletes, as it starts, every kept reel made since (Saved.review), which is every typed question's. 00167 was built from
   // c223124e, the commit before it; 00168 from 46541e88, after it.
-  { before: 168, why: 'it was built before pull 678, and as it starts it deletes every typed question\'s kept reel made since' }
+  { before: 168, why: 'it was built before pull 678, and as it starts it deletes every typed question\'s kept reel made since' },
+  // pull 1145 (7544e505, 04:27 UTC on 24 Dec 2026) tells what was typed to make a reel, and which reel it was made from, to its maker alone; a build from
+  // before it tells anybody with the reel's link. 00247 was built from before it; 00248 from it.
+  { before: 248, why: 'it was built before pull 1145, and tells anybody who has a reel\'s link what was typed to make it' }
 ];
 
 /** The revision's number, or null if `revision` is not one of the service's revisions' names. */
