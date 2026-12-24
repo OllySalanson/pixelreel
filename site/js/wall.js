@@ -8,6 +8,8 @@ import { paintReelie } from './letter.js';
 
 /** One cell of a drawn answer to a pixel of its strip: how wide and high a film is, and how much wider than high. */
 export const FILM = { wide: 107, high: 61 }, SHAPE = FILM.wide / FILM.high;
+/** How far apart two films stand on the wall, in the page's pixels. */
+export const GAP = 3;
 
 /** A run of numbers from 0 to 1, always the same for one `seed`: every visit has the same wall. */
 const dice = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -32,7 +34,7 @@ export function gridOf(count, w, h) {
 }
 
 /** Where each of `count` films stands on a wall `w` by `h`: [{ x, y, w, h }], the first the biggest, and always the same for one size. */
-export function placesOf(count, w, h, gap = 0) {
+export function placesOf(count, w, h, gap = GAP) {
   const { cols, rows, threes, twos } = gridOf(count, w, h), wide = (w + gap) / cols, high = (h + gap) / rows;
   const sizes = [...Array(threes).fill(3), ...Array(twos).fill(2)];
   for (let seed = 1; ; seed++) {
@@ -94,14 +96,12 @@ export function turnedAt(along, since) {
 /**
  * Paints the wall on `g`, a canvas `w` by `h` in the page's pixels, `sharp` of the screen's to each: `films` ([{ strip, frames, words }], a strip
  * its moments one under another, null until it is here), `places` (placesAt), at `now` ms. `name` is a picture as big as the wall, and `turned(along)`
- * how far each place has turned to it. `lit` is the film pointed at. `words` writes a film's question in a place.
+ * how far each place has turned to it. `said` is how far up their questions are, and `only(i)` which films are to be painted again, where not all of them.
  */
-export function paintWall(g, { w, h, sharp = 1, films, places, now = 0, still = false, name = null, turned = () => 0, lit = -1, scratch, words = null, only = null, dark = '#0b1322' }) {
+export function paintWall(g, { w, h, sharp = 1, films, places, now = 0, still = false, name = null, turned = () => 0, scratch, said = 0, only = null, dark = '#0b1322' }) {
   g.setTransform(sharp, 0, 0, sharp, 0, 0);
   if (!only) { g.fillStyle = dark; g.fillRect(0, 0, w, h); }
-  const order = places.map((_, i) => i);
-  if (lit >= 0) order.push(...order.splice(lit, 1));
-  for (const i of order) {
+  for (const i of places.keys()) {
     if (only && !only(i)) continue;
     const film = films[i], on = (v) => Math.round(v * sharp) / sharp;
     let { x, y, w: wide, h: high } = places[i];
@@ -110,11 +110,19 @@ export function paintWall(g, { w, h, sharp = 1, films, places, now = 0, still = 
     if (wide <= 0 || high <= 0) continue;
     const along = ((x + wide / 2) / w + (y + high / 2) / h) / 2, round = name ? turned(along) : 0, shown = Math.abs(1 - round * 2), named = round > 0.5;
     const left = x + (wide * (1 - shown)) / 2, across = wide * shown;
-    if (only && shown < 1) { g.fillStyle = dark; g.fillRect(x, y, wide, high); }
+    if (only) { g.fillStyle = dark; g.fillRect(x, y, wide + GAP, high + GAP); }   // and the gaps beside it, which the name closes
     if (across < 0.5) continue;
-    if (named) { g.imageSmoothingEnabled = false; g.drawImage(name, (x / w) * name.width, (y / h) * name.height, (wide / w) * name.width, (high / h) * name.height, left, y, across, high); continue; }
+    if (named) {
+      // all the way round, it closes up with the next, and only a faint line says that it is a film of its own
+      const more = shown === 1 ? GAP : 0;
+      g.imageSmoothingEnabled = false; g.drawImage(name, (x / w) * name.width, (y / h) * name.height, ((wide + more) / w) * name.width, ((high + more) / h) * name.height, left, y, across + more, high + more);
+      if (more) { g.fillStyle = 'rgba(20, 27, 45, 0.14)'; g.fillRect(x + wide, y, GAP, high + GAP); g.fillRect(x, y + high, wide, GAP); }
+      continue;
+    }
     if (!film?.strip) { g.fillStyle = '#16233c'; g.fillRect(left, y, across, high); continue; }
-    // as much of the film as fills its place, from its middle
+    // its question along the foot of it, where it is big enough to read, and over that as much of the film as fills what is left, from its middle
+    const whole = high, caption = said > 0 && shown === 1 ? captionOf(g, film.words, { w: wide, h: high }) : null;
+    if (caption) high = on(high - caption.high * said);
     const shape = wide / high, sw = shape > SHAPE ? FILM.wide : FILM.high * shape, sh = shape > SHAPE ? FILM.wide / shape : FILM.high;
     const moment = still ? film.frames - 1 : momentOf(i, now, film.frames), sx = (FILM.wide - sw) / 2, sy = moment * FILM.high + (FILM.high - sh) / 2, scale = (wide * sharp) / sw;
     if (scale >= 3 || !scratch) { g.imageSmoothingEnabled = scale < 1 ? true : false; g.imageSmoothingQuality = 'high'; g.drawImage(film.strip, sx, sy, sw, sh, left, y, across, high); }
@@ -125,11 +133,11 @@ export function paintWall(g, { w, h, sharp = 1, films, places, now = 0, still = 
       g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
       g.drawImage(scratch, sx * big, ((FILM.high - sh) / 2) * big, sw * big, sh * big, left, y, across, high);
     }
-    if (words && shown === 1) words(g, film.words, { x, y, w: wide, h: high }, i === lit);
+    if (caption) writeCaption(g, caption, { x, y, w: wide, h: whole }, said);
   }
 }
 
-const FONT = "'Orange Kid'", CREAM = '#f8f7dd', GOLD = '#ffcc4d';
+const FONT = "'Orange Kid'", CREAM = '#f8f7dd', NIGHT = '#0b1322';
 
 /** `text` on lines no wider than `wide`, by how wide `g` draws it. */
 function linesOf(g, text, wide) {
@@ -138,37 +146,46 @@ function linesOf(g, text, wide) {
   return lines;
 }
 
-/** A film's question along the foot of its place, as a reel says its words: only where there is room to read it. */
-export function captionOn(g, text, { x, y, w, h }) {
-  if (w < 170) return;
+/** A film's question as it stands along the foot of its place, under the picture, as a reel says its words: { lines, size, high }, or null where there is no room to read it. */
+export function captionOf(g, text, { w, h }) {
+  if (w < 170) return null;
   const size = Math.round(Math.max(18, Math.min(38, w / 15))), pad = Math.round(size * 0.32), line = Math.round(size * 0.92);
-  g.font = `${size}px ${FONT}`; g.textBaseline = 'alphabetic'; g.textAlign = 'left';
-  const lines = linesOf(g, text, w - pad * 4), high = lines.length * line + pad * 1.6;
-  if (high > h * 0.55) return;
-  g.fillStyle = 'rgba(11, 19, 34, 0.88)'; g.fillRect(x, y + h - high, w, high);
-  g.fillStyle = CREAM; lines.forEach((words, i) => g.fillText(words, x + pad * 1.6, y + h - high + pad * 0.5 + (i + 1) * line - size * 0.12));
+  g.font = `${size}px ${FONT}`;
+  const lines = linesOf(g, text, w - pad * 4), high = lines.length * line + pad * 1.8;
+  return high > h * 0.5 ? null : { lines, size, pad, line, high };
+}
+
+/** Writes it, `said` of it up (0 to 1), in the place `x`, `y`, `w` by `h`. */
+export function writeCaption(g, { lines, size, pad, line, high }, { x, y, w, h }, said = 1) {
+  const top = y + h - high * said;
+  g.save(); g.beginPath(); g.rect(x, top, w, high * said); g.clip();
+  g.fillStyle = NIGHT; g.fillRect(x, top, w, high);
+  g.font = `${size}px ${FONT}`; g.textBaseline = 'alphabetic'; g.textAlign = 'left'; g.fillStyle = CREAM;
+  lines.forEach((words, i) => g.fillText(words, x + pad * 1.6, top + pad * 0.6 + (i + 1) * line - size * 0.12));
+  g.restore();
 }
 
 /** A star, a pixel to a letter: somebody's logo, before it is theirs. */
 const STAR = ['......oo......', '......oo......', '.....oooo.....', '.....oooo.....', 'oooooooooooooo', '.oooooooooooo.', '..oooooooooo..', '...oooooooo...', '...oooooooo...', '..oooooooooo..', '..oooo..oooo..', '.ooo......ooo.', '.oo........oo.'];
 
-/** The last picture of a reel with an ending of its maker's own, as big as the wall: painted on `canvas`, `w` by `h` of the page's pixels. */
+/** The last picture of a reel with its maker's own name and logo on it, as big as the wall: painted on `canvas`, `w` by `h` of the page's pixels. */
 export function paintName(canvas, w, h, sharp = 1) {
   canvas.width = Math.round(w * sharp); canvas.height = Math.round(h * sharp);
   const g = canvas.getContext('2d'); g.scale(sharp, sharp);
-  g.fillStyle = '#1a2b4a'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#ffcc4d'; g.fillRect(0, 0, w, h);
   g.font = `100px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-  const lines = w > h * 2 ? ['Your name here'] : ['Your', 'name', 'here'], widest = Math.max(...lines.map((words) => g.measureText(words).width));
-  const starry = w > h * 2, size = Math.min(((w * 0.86) / widest) * 100, (h * (starry ? 0.62 : 0.86)) / lines.length / 0.8), line = size * 0.8;
-  const dot = starry ? Math.max(3, Math.floor((h * 0.2) / STAR.length)) : 0, tall = lines.length * line * 0.86 + (starry ? STAR.length * dot + h * 0.06 : 0), top = (h - tall) / 2;
-  if (starry) { g.fillStyle = '#ff7a5c'; STAR.forEach((row, y) => [...row].forEach((c, x) => { if (c === 'o') g.fillRect(Math.round(w / 2 - (row.length * dot) / 2) + x * dot, Math.round(top) + y * dot, dot, dot); })); }
-  g.font = `${size}px ${FONT}`; g.fillStyle = GOLD;
-  lines.forEach((words, i) => g.fillText(words, w / 2, h - top - (lines.length - 1 - i) * line - size * 0.02));
+  // its letters are 0.72 of their size high, and 0.16 under the line
+  const lines = w > h * 1.9 ? ['Your name here'] : ['Your name', 'here'], widest = Math.max(...lines.map((words) => g.measureText(words).width));
+  const dot = Math.max(3, Math.floor((h * 0.26) / STAR.length)), star = STAR.length * dot, gap = h * 0.07, room = h * 0.86 - star - gap;
+  const size = Math.min(((w * 0.88) / widest) * 100, room / (0.72 + (lines.length - 1) * 0.8)), tall = star + gap + size * (0.72 + (lines.length - 1) * 0.8), top = (h - tall) / 2;
+  g.fillStyle = '#e8433f'; STAR.forEach((row, y) => [...row].forEach((c, x) => { if (c === 'o') g.fillRect(Math.round(w / 2 - (row.length * dot) / 2) + x * dot, Math.round(top) + y * dot, dot, dot); }));
+  g.font = `${size}px ${FONT}`; g.fillStyle = '#141b2d';
+  lines.forEach((words, i) => g.fillText(words, w / 2, top + star + gap + size * (0.72 + i * 0.8)));
 }
 
 /** How long the screen takes to pull back, and what it shows by itself, once, to somebody who has touched nothing yet: which price, and for how long (ms). */
 const PULLS_MS = 1100, TOUR = [[0, 2200], [1, 3400], [2, 6400], [1, 0]];
-const LOOKS_MS = 2600;
+const LOOKS_MS = 2600, SAYS_MS = 260;
 
 /**
  * Wakes the wall (`wall`, plansHtml in service/member.mjs) and has the prices in `list` work it: the one pointed at, come to with the keyboard, or
@@ -190,7 +207,7 @@ export function startWall(wall, list) {
     if (!w || (size[0] === w && size[1] === h && size[2] === sharp)) return;
     size = [w, h, sharp]; canvas.width = Math.round(w * sharp); canvas.height = Math.round(h * sharp);
     named.width = 0;
-    if (lit) { to = from = placesOf(Math.min(films.length, Number(lit.dataset.reels)), w, h, 3); began = 0; }
+    if (lit) { to = from = placesOf(Math.min(films.length, Number(lit.dataset.reels)), w, h); began = 0; }
     seen = [];
   };
   const paint = (now) => {
@@ -198,13 +215,13 @@ export function startWall(wall, list) {
     fit();
     const [w, h, sharp] = size, still = calm(), t = began ? (now - began) / PULLS_MS : 1, moving = t < 1 && !still;
     if (!moving && began) { began = 0; from = to; stood = now; seen = []; if (own() && !named.width) paintName(named, w, h, sharp); }
-    if (moving || !seen.length || now - drew > 70) {
+    if (moving || !seen.length || now - drew > 60) {
       drew = now;
-      const places = moving ? placesAt(from, to, t) : to, turned = own() && !moving && !still && named.width ? (along) => turnedAt(along, now - stood) : () => 0;
+      const said = still ? 1 : moving ? 0 : eased((now - stood) / SAYS_MS), places = moving ? placesAt(from, to, t) : to, turned = own() && !moving && !still && named.width ? (along) => turnedAt(along, now - stood) : () => 0;
       const stateOf = (i) => { const p = places[i], along = ((p.x + p.w / 2) / w + (p.y + p.h / 2) / h) / 2; return `${still ? 'end' : momentOf(i, now, films[i].frames)} ${turned(along)} ${Boolean(films[i].strip)}`; };
       const next = moving ? [] : to.map((_, i) => stateOf(i));
-      paintWall(g, { w, h, sharp, films, places, now, still, scratch, name: named.width ? named : null, turned, words: moving ? null : captionOn, only: moving || !seen.length ? null : (i) => next[i] !== seen[i] });
-      seen = next;
+      paintWall(g, { w, h, sharp, films, places, now, still, scratch, name: named.width ? named : null, turned, said, only: moving || !seen.length ? null : (i) => next[i] !== seen[i] });
+      seen = said < 1 ? [] : next;
     }
     if (shown && !document.hidden && (moving || !still)) wake();
   };
@@ -218,8 +235,8 @@ export function startWall(wall, list) {
     const count = Math.min(films.length, Number(one.dataset.reels));
     fit();
     if (!size[0]) return;
-    from = here.length ? here.slice(0, Math.max(here.length, count)) : placesOf(count, size[0], size[1], 3);
-    to = placesOf(count, size[0], size[1], 3);
+    from = here.length ? here.slice(0, Math.max(here.length, count)) : placesOf(count, size[0], size[1]);
+    to = placesOf(count, size[0], size[1]);
     began = performance.now(); seen = [];
     load(count).then(() => load(films.length));
     if (!calm() && here.length) small.animate?.([{ transform: 'none' }, { transform: 'translateY(-14px)', offset: 0.35 }, { transform: 'none' }], { duration: 320, easing: 'ease-out' });
