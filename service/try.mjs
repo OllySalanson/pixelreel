@@ -2,7 +2,7 @@
 // or not it has been given a writer to write one (service/writer.mjs, which needs the Claude
 // API and so is only loaded when the feature is switched on). A visitor gives one thing to
 // explain: a link or a few words, some writing, a PDF, a Word document or a picture.
-import { ABOUT_MAX, apartFromLinks, CHAIN_MAX, EMPTY_FILE_SAYS, fewWords, fileKind, linkSays, linksSay, LINK_MAX, NOTE_MAX, NOTES_MAX, noteFits, NOTHING_SAYS, PDF_MAX, PICTURE_MAX, saysSomething, TEXT_MAX } from '../site/js/given.js';
+import { ABOUT_MAX, apartFromLinks, CHAIN_MAX, EMPTY_FILE_SAYS, fewWords, fileKind, isLink, linkSays, linksSay, LINK_MAX, NOTE_MAX, NOTES_MAX, noteFits, NOTHING_SAYS, PDF_MAX, PICTURE_MAX, saysSomething, TEXT_MAX } from '../site/js/given.js';
 import { ANYWHERE, guessPlace, isPlace } from '../site/js/place.js';
 import { DocxError, PICTURE_HERE, wordsOfDocx } from './docx.mjs';
 import { LIMITS } from './limits.mjs';
@@ -133,7 +133,9 @@ export function tidyFirstNotes(notes, { orNone = false } = {}) {
   const kept = notes.filter((note) => typeof note === 'string' && saysSomething(note)).flatMap((note) => apartFromLinks(tidyText(note)));
   if (!kept.length && !orNone) throw new TryError(NOTHING_SAYS);
   refuseLinks(kept);
-  if (kept.join('\n').length > TEXT_MAX) throw new TryError(TOO_MUCH);
+  // the link beside them, one as in the box, is not of the writing, and has a length of its own: the box cut a long text to fit, and was then told it was too much (24 Dec 2026)
+  const beside = kept.findIndex((note) => isLink(note) && note.length <= LINK_MAX);
+  if (kept.filter((_, i) => i !== beside).join('\n').length > TEXT_MAX) throw new TryError(TOO_MUCH);
   return kept;
 }
 

@@ -918,6 +918,15 @@ export const cutShort = (first = false) => (first
   ? `That is more than ${TEXT_MAX.toLocaleString('en-GB')} letters, so only the start of it went in.`
   : `Here it can be ${NOTE_MAX} letters, so only the start of that went in. To make a reel of all of it, paste it in the box on the home page.`);
 
+/** What the box says once the link in it is taken out. */
+const LINK_GONE = 'Link removed.';
+
+/**
+ * Whether what the box says is done with, by what is in it now: that only the start of something went in, once less than half of what it holds is left, as
+ * that is no longer it; or that the link is gone, once there is one again. The line stood under "Why is the sea salty?", all of which was there (24 Dec 2026).
+ */
+export const outdated = (said, { words, link, first = false }) => (said === cutShort(first) && words.length < (first ? TEXT_MAX : NOTE_MAX) / 2) || (said === LINK_GONE && Boolean(link));
+
 /** And what it says when more is said into the microphone than its `most` letters: it has stopped listening. */
 export const fullSays = (most) => `The box is full, at ${most.toLocaleString('en-GB')} letters. The last of what you said is not in it.`;
 
@@ -1118,6 +1127,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     // said only once it was pressed, and left gold over the link it had just turned away, it asked to be pressed again (round 155, Priya)
     const refused = words && cannotRead(box.value);
     if (refused) { if (saidIn(says) !== refused) sayIn(says, refused); } else if (UNREAD_SAYS.includes(saidIn(says)) || (saidIn(says) === NOTHING_SAYS && saysSomething(box.value))) says.textContent = '';
+    if (outdated(saidIn(says), { words: box.value, link, first })) says.textContent = '';
     // nor is one opened beside a photo or a document, which is said as soon as both are there
     const shut = clipped && (link || linksAmong(box.value).length) ? unopenedSays(fileKindOf(clipped.type)) : null;
     if (shut && (!says.textContent || (addedNow && saidIn(says) === addedNow))) sayIn(says, shut);
@@ -1163,7 +1173,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     remove.addEventListener('click', () => {
       link = null;
       if (!clipped && !box.value.trim()) putBack();   // nothing is left of what was shared
-      says.textContent = 'Link removed.';
+      sayIn(says, LINK_GONE);
       draw();
       keep();
       box.focus();
@@ -1260,7 +1270,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       const wrote = apart && box.value.trim() ? writtenIn(`${box.value.trimEnd()}\n`, String(words ?? ''), { most }) : writtenIn(box.value, String(words ?? ''), { start: box.selectionStart ?? box.value.length, end: box.selectionEnd ?? box.value.length, most });
       box.value = wrote.value;
       box.setSelectionRange?.(wrote.caret, wrote.caret);
-      if (wrote.cut) says.textContent = cutShort(first);
+      if (wrote.cut) sayIn(says, cutShort(first));
       if (box.value.trim()) stepOnce('note_added', { how });
       grow();
       settle();
@@ -1924,7 +1934,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     if (pasted?.words && loneLink(pasted.words) && !link && !box.value.trim()) { e.preventDefault(); put(pasted.words); return; }
     // the line keeps as much as it holds and drops the rest without a word: so the page says so
     const room = most - box.value.length + (box.selectionEnd - box.selectionStart);
-    if (pasted?.words && pasted.words.length > room) says.textContent = cutShort(first);
+    if (pasted?.words && pasted.words.length > room) sayIn(says, cutShort(first));
     // a number that stands raised where it was copied is not in the plain words the browser would put in (raisedIn in pagewords.js)
     const plain = e.clipboardData?.getData('text/plain') ?? '', shown = raisedIn(plain, e.clipboardData?.getData('text/html') ?? '');
     if (shown !== plain) { e.preventDefault(); put(shown); }
