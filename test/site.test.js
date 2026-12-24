@@ -1528,6 +1528,15 @@ describe('waiting for a reel that is being made', () => {
     title.offsetWidth = 0;
     reelPlayer.holdCaption();
     assert.equal(cap.style.minHeight, '', 'but for a full screen, which has no names under its picture');
+    // what the wait took, Stop's room under its words with it, is the reel's once it is ready, as long as the player is as wide
+    title.offsetWidth = 300;
+    const after = (show) => { title.textContent = 'Sky'; Object.assign(reelPlayer, { names: [], show: { reel: { title: 'Sky', scenes: [] }, ...show } }); reelPlayer.holdCaption(); return cap.style.minHeight; };
+    assert.equal(after({ waited: true }), '93px');
+    title.offsetWidth = 0; reelPlayer.holdCaption(); title.offsetWidth = 300;
+    assert.equal(after({ waited: true }), '93px', 'back from a full screen too');
+    assert.equal(after({}), '31px', 'one that was there when the page opened has only its own');
+    cap.offsetWidth = 640;
+    assert.equal(after({ waited: true }), '31px', 'nor on a phone since turned on its side');
   });
 
   it('gives a name that would take three lines beside its time the whole width, the time under it, where that takes less room', () => {
@@ -2822,7 +2831,7 @@ describe('a reel that fills the screen', () => {
     const both = /@media \(max-height: 34rem\) \{\n( {2}\.reel\.is-full \.reel-keys\.paired [^@]*?)\n\}/.exec(css)?.[1] ?? '';
     assert.match(both, /^ {2}\.reel\.is-full \.reel-keys\.paired \{ display: flex; flex-wrap: nowrap;/, 'and one row of them in the biggest letters too, there and on a phone on its side');
     assert.match(both, /\n {2}\.reel\.is-full \.reel-keys\.paired \.reel-sound > span \{ font-size: 0; \}/, 'the sound\'s words unseen, and still said by a screen reader');
-    assert.match(css, /#watch\[data-state="writing"\] \.reel:not\(\.is-full\) \.reel-stop\[hidden\] \{ display: block !important;/, 'Stop\'s room is the page\'s, not a full screen\'s');
+    assert.match(css, /#watch\[data-state="writing"\] \.reel\.is-waiting:not\(\.is-full\) \.reel-stop\[hidden\] \{ display: block !important;/, 'Stop\'s room is the wait\'s, not a full screen\'s');
   });
 
   it('keeps every rule a browser with no :has() can read, as Firefox 115 is, the last for Windows 7', () => {

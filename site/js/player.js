@@ -1235,7 +1235,8 @@ export class ReelPlayer {
   holdCaption() {
     fitEnd(this.endLine, this.words, this.show?.end, this.show?.lang);
     const cap = this.title.parentElement, reel = this.show?.reel;
-    const kept = this.locked ? parseFloat(cap.style.minHeight) || 0 : 0;   // no less while a line is typed: the box's own letters come as it opens
+    const wide = cap.offsetWidth, wait = this.show?.waited && this.waitTook && this.waitTook.wide === wide ? this.waitTook.tall : 0;   // nor less than its wait took, with Stop under the words: they have its room, and nothing under them moves as it opens
+    const kept = Math.max(wait, this.locked ? parseFloat(cap.style.minHeight) || 0 : 0);   // no less while a line is typed: the box's own letters come as it opens
     cap.style.minHeight = '';
     cap.classList.remove('time-under');
     if ((!reel && !this.names.length) || !this.title.offsetWidth) return;   // nothing to keep room for yet, or a full screen, which has no names under its picture
@@ -1279,6 +1280,7 @@ export class ReelPlayer {
     }
     write(this.time, time);
     write(this.title, now);
+    if (!reel) this.waitTook = { wide, tall: most };
     cap.style.minHeight = `${Math.max(most, kept)}px`;
   }
 
