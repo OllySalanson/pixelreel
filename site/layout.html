@@ -204,8 +204,11 @@
       <button class="btn btn-paper btn-small theatre-close" type="button" data-close>Close</button>
     </div>
     {{player:empty}}
-    <!-- under Play again when a reel ends, on its picture: a full screen leaves out the foot under it (player.js) -->
-    <a class="btn btn-gold reel-then" href="{{ownhref}}" hidden>{{ownnow}}</a>
+    <!-- under its last picture when a reel ends, in the place of its keys (takeTurn, player.js): a full screen leaves out the foot -->
+    <div class="reel-turn" role="group" aria-label="What next" hidden>
+      <button type="button" data-again>Again</button>
+      <a class="btn btn-gold" href="{{ownhref}}">{{ownnow}}</a>
+    </div>
     <div class="theatre-foot">
       <p id="theatre-own">Want one of your own?</p>
       <button class="btn btn-paper" type="button" id="theatre-send" hidden>Copy link</button>

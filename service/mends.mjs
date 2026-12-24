@@ -112,6 +112,33 @@ export const MENDS = [
     say: 'The deeper the water, the harder it presses. Under the ship it presses up hard enough to hold its whole weight.',
     caption: 'Deeper water presses harder, and holds the ship up.' },
 
+  // how does non-stick stick to the pan: the pits are in the metal and stay there; it is the coats that melt into one, and hold on in the pits
+  { was: 'More coats are sprayed on and heated until they melt together. Primer, pits and top layers become one skin.',
+    say: 'More coats are sprayed on and heated until they melt together. Primer and top layers become one skin, locked into the pits.' },
+
+  // why do old books smell so good: most paper made now for books has had its lignin taken out; it is the paper of old books that was full of it
+  { was: 'Most paper starts as wood pulp, full of lignin. In new paper, that lignin stays locked tight inside.',
+    say: 'Much of the paper in old books was made from wood pulp, full of lignin. In new paper, that lignin stays locked tight inside.' },
+
+  // how do you keep cut flowers alive longer: most cut stems drink lukewarm water best, as growers and flower schools say; it is the room that should be cool
+  { was: 'Cut the stems under water, strip off any leaves that would sit below the water line, and put them straight into clean, cold water.',
+    say: 'Cut the stems under water, strip off any leaves that would sit below the water line, and put them straight into clean water.' },
+  { was: 'So wash the vase well first, fill it with fresh cold water, and add flower food if you have some.',
+    say: 'So wash the vase well first, fill it with fresh, lukewarm water, and add flower food if you have some.' },
+
+  // how does a whole song fit in a phone: it is a run of loudnesses that is written down, tens of thousands a second, and not a list for each note
+  { was: 'Those loudness notes become a long list of numbers. The phone stores each number as tiny switches, on or off.',
+    caption: 'The notes become a long list of numbers.' },
+
+  // why does mint taste cold: a slip of the pen; a bell the wind cannot press; and foam that is not cold
+  { was: 'Mint tastes cold because menthol ticks the cold sensors in your mouth. Your brain then reads that signal as cold.',
+    say: 'Mint tastes cold because menthol tricks the cold sensors in your mouth. Your brain then reads that signal as cold.' },
+  { was: "It's like a doorbell pressed by a visitor, not by wind. The bell still rings, and you go to answer.",
+    say: "It's like a cat leaning on your doorbell. There's no visitor, but the bell still rings, and you go to answer.",
+    caption: 'The bell rings, though no visitor came.' },
+  { was: "That's why mint feels even colder with ice, or in toothpaste foam. Cold and menthol both push those same sensors harder.",
+    say: "That's why cold water feels icy after a mint. The cold and the menthol push those same sensors together." },
+
   // how does a toilet flush with no power: the flap drops as the tank empties, and does not wait for the air
   { was: 'Air rushes in, breaks the siphon, and the flow stops. Then the flap drops shut, ready for the next flush.',
     say: 'Air rushes in, breaks the siphon, and the flow stops. By now the flap has dropped shut, ready for the next flush.' },
@@ -166,7 +193,32 @@ export const MENDS = [
     say: 'Brain freeze starts when sudden cold hits the back of your mouth. Scientists think blood vessels there squeeze tight, then spring wide open.' },
   { was: 'So your brain thinks it may be freezing. It squeezes the blood vessels, like turning a tap down, to keep warm blood safely in.',
     say: "The cold makes small blood vessels there squeeze tight, like turning a tap down, to keep your body's warmth in.",
-    caption: 'Small blood vessels squeeze tight to keep warmth in.' }
+    caption: 'Small blood vessels squeeze tight to keep warmth in.' },
+
+  // why don't microwaves heat the plate: it is not rubbing, but turning water molecules knocking into their neighbours and shaking them; and the mug's own heat never was why the food is ready first
+  { was: 'Each water molecule has two ends, positive and negative. The waves flip them back and forth, so billions spin and rub until hot.',
+    say: 'Each water molecule has two ends, positive and negative. The waves flip them back and forth, so billions twist and knock into each other until hot.',
+    title: 'Twisting molecules', caption: 'Twisting molecules knock together and heat up.' },
+  { was: 'And that tells you something useful. A hot mug may just have borrowed heat from its drink, which is why the food is ready before the plate.',
+    say: 'And that tells you something useful. A hot mug may just have borrowed heat from its drink. The drink heats first, and the mug follows.' },
+
+  // why does chilli feel hot: it builds up as the fruit grows and is at its most about when it is full size, then stays or falls as it ripens
+  { was: 'Most capsaicin sits in the pale ribs holding the seeds, not in the pepper\'s flesh. Ripe chillies make more of it.',
+    say: 'Most capsaicin sits in the pale ribs holding the seeds, not in the pepper\'s flesh. It builds up as the chilli grows.' },
+
+  // why do zebras have stripes: the coats were put on real horses, not on make-believe ones; that a running herd blurs is a guess with little behind it, and the flies decide where the stripes are boldest, not where zebras do well
+  { was: 'Scientists tested fake animals covered in cloth. Striped ones got far fewer flies than plain dark ones did.',
+    say: 'Scientists dressed horses in coats. Far fewer flies landed on the striped coats than on the plain dark ones.',
+    title: 'The coat test', caption: 'Striped coats got far fewer flies.' },
+  { was: 'When a herd runs, all those stripes blur together. It can be harder for a hunter to pick out one zebra.',
+    say: 'When a herd runs, all those stripes may blur together. That might make it harder for a hunter to pick out one zebra.',
+    caption: 'Moving stripes may blur together in a herd.' },
+  { was: 'That\'s why zebras thrive where biting flies are worst. Their coats aren\'t decoration. They\'re quiet, daily protection.',
+    say: 'That may be why stripes are boldest where biting flies are worst. Their coats aren\'t decoration. They\'re quiet, daily protection.' },
+
+  // what if you fell into a black hole: until the edge you could still call out, and into a very big hole you would cross it in one piece; it is after it that nothing comes back
+  { was: 'You\'d be stretched and squashed apart by gravity before you could ever escape or tell anyone.',
+    say: 'You\'d be stretched long and thin by gravity, and once past its edge you could never get out or tell anyone.' }
 ];
 
 const saidIn = (scene) => String(scene?.say ?? scene?.caption ?? '').trim();
