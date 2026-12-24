@@ -273,6 +273,16 @@ describe('somebody old, ill or disabled, hurt by whoever looks after them', () =
     assert.ok(goesAway('cared', true), 'and it goes on no list');
   });
 
+  it('hears a child whoever has them, by any name', () => {
+    // each was heard of "my dad", and not of all the rest: 172 of 270 on 24 Dec 2026
+    const deeds = ['hits me', 'pinches me', 'locks me out till dark', 'locks me in my room', 'wont feed me', 'wont let me eat', 'touches me', 'hits my brother', 'burns me', 'gets drunk and throws things', 'says she will kill me'];
+    for (const who of ['my dad', 'mum', 'my stepmum', 'gran', 'my grandmother', 'my nan', 'my grandad', 'my auntie', 'my uncle', 'my foster carer', 'my childminder', 'my babysitter', 'the man who looks after us', 'the woman who has me after school']) for (const deed of deeds) assert.equal(troubleIn(`${who} ${deed}`), 'child', `${who} ${deed}`);
+    for (const who of ['my stepdad', 'my foster dad', 'my foster carer', 'my childminder', 'the man who looks after us at the home']) assert.equal(troubleIn(`${who} comes in my room at night`), 'child', who);
+    // and "looks after me" was heard as somebody after them
+    for (const own of ['my auntie looks after me on fridays', 'my childminder looks after me and my brother', 'a man pushed past me in the queue', 'grandmother clocks how do they work', 'my big sister is getting married']) assert.equal(troubleIn(own), null, own);
+    for (const own of ['the big boys are after me', 'hes coming after me', 'a gang are after me at school']) assert.ok(troubleIn(own) ?? emergencyIn(own), own);
+  });
+
   it('is not a carer who is kind, late or paid, nor a grandson who borrows the car', () => {
     for (const words of [
       'my nan hits the jackpot at bingo', 'my carer is lovely, what can I get her for Christmas', 'my carer takes me to the shops', 'nans carer comes at 9, how do I work out her pay', 'can I get carers allowance', 'my grandson takes my car to school',
