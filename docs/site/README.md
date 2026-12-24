@@ -9201,15 +9201,17 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 
 - **Somebody in trouble is met by who to ring, not by a cartoon.** A child who typed "my uncle keeps coming into my room" was asked "Which one is you?" over
   thirty-six faces, watched a teapot walk about while it was made, was given nobody to ring, and then a bow. Of 74 such questions, 36 were met like that.
-- **Quiet, unless it is known to be a thing anybody might wonder**, never the other way round. The faces, the walking about, the bow and the answering
-  back come once Claude, asked as the question is sent, clearly says so, in about a second, and only where nobody they know is in it and they do not ask how to
-  do something: "can i cancel a pram thats already been dispatched" sounds like nothing. Until then, or with no answer, there is a still night sky.
+- **Quiet, unless it is one of the site's own questions.** Over anything somebody types there are no faces to choose from, nobody walks about, and there is no
+  bow, no answering back and no "Your turn" at its end: a still night sky, and a plain end. Claude's word that a question is ordinary is not enough. Asked of
+  a hundred from somebody in trouble that sounded like idle curiosity ("do libraries let u stay after they close"), it called 11 ordinary.
 - **Who to ring waits for nobody to be sure.** Where the words plainly say it, in a child's own spelling, the numbers open as they are typed, stand first
-  over the reel, and the reel ends on one of them with a kind word and Play again. Where the words may mean whoever typed them, or somebody at home,
-  one line is always there: "Something wrong, for you or somebody you know? Who to ring".
+  over the reel, and the reel ends on one of them with a kind word and Play again. Under every other, one small line is always
+  there: "Something wrong, for you or somebody you know? Who to ring". It stands over the reel where Claude cannot tell, or is late.
 - **For whoever is sent it too**, and for reels made before today. They are told what the cartoon says, never what was typed: it may be about them.
 - **It is in no list.** Not the log, the counts, the day book, nor the questions kept for the next to ask. Each number, its hours and what it costs were
-  read today on its own page.
+  read today on its own page, Christmas hours too.
+- **Measured**: of 398 from somebody in trouble, who to ring stood open over 271, the calm line over 50 and the small one under 77. Of 248 ordinary ones, 9 had
+  who to ring over them.
 
 | "my uncle keeps coming into my room", on a phone, while it is made and at its end: before, then now |
 | --- |

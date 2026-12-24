@@ -431,12 +431,13 @@ describe('the things to try, kept ready', () => {
     const tries = new RateLimit({ perHour: 1000, perDay: 1 });
     const { reels, asked, server, maker } = service('next', { limits: { tries }, general: () => false, momentOf: async () => 'ordinary' });
     const local = await listening(server), next = async (id, headers = {}) => (await (await fetch(`${local}/r/${id}/next.json`, { headers: { 'x-reel-place': 'GB', ...headers } })).json()).next;
-    const sent = await (await tryWith(local, { notes: ['how do trams work'] })).json();
-    assert.deepEqual(await next(sent.id), [], 'nothing while it is made');
+    const typed = await (await tryWith(local, { notes: ['how do trams work'] })).json();
     await server.written();
     await reels.idle();
     await maker().build({ only: [TRY_ONE[0], TRY_ONE[1], TRY_ONE[2]] });
     server.saved.offers.clear();   // read afresh, as a minute later
+    assert.deepEqual(await next(typed.id), [], 'none after what somebody typed, however ordinary Claude says it is');
+    const sent = await (await tryWith(local, { notes: [TRY_ONE[0]] })).json();
     const places = await next(sent.id);
     assert.deepEqual(places.map(({ on }) => on), ['other', 'other']);
     const offered = new Set(places.flatMap(({ questions }) => questions));
@@ -472,7 +473,7 @@ describe('the things to try, kept ready', () => {
     assert.equal((await fetch(`${local}/r/AAAAAAAAAAAAAAAAAAAAAA/next.json`)).status, 404);
   });
 
-  it('and any other is played with only where Claude has clearly said that it is an ordinary question, and never one about somebody\'s own trouble', async () => {
+  it('and nothing somebody typed is played with, however ordinary Claude says it is, nor is one about their own trouble in any list', async () => {
     // what Claude says of each, of what was typed and of the reel's own words: nothing for the one it could not be asked about
     const logged = [], told = { 'how do trams work': 'ordinary', 'the scan room went very quiet': 'baby', 'he says it is our game': 'unsure', 'is it cold on the moon': null };
     const { store, reels, server, maker } = service('moments', { general: () => true, log: (line) => logged.push(line), momentOf: async (words, { made = false } = {}) => (made ? 'ordinary' : told[words] ?? null) });
@@ -487,14 +488,12 @@ describe('the things to try, kept ready', () => {
       await server.written();
       await reels.idle();
       await reels.judged.get(one.id);
-      const its = { 'x-reel-key': one.key }, own = await ask(one.id, 'play.json', its), sent = await ask(one.id, 'play.json'), plays = told[words] === 'ordinary';
+      const its = { 'x-reel-key': one.key }, own = await ask(one.id, 'play.json', its), sent = await ask(one.id, 'play.json');
       assert.equal(own.state, 'ready', words);
-      assert.equal(own.playful === true, plays, words);
-      assert.equal(sent.playful === true, plays, words);
+      assert.deepEqual([own.playful, sent.playful], [undefined, undefined], words);
       assert.equal(own.moment, told[words] ?? undefined, `${words}: its maker's page is told which`);
       assert.equal(sent.moment, undefined, `${words}: whoever was sent it is told nothing of what was typed`);
-      assert.equal(Object.keys((await ask(one.id, 'cast.json')).says).length > 0, plays, words);
-      assert.equal((await ask(one.id, 'next.json')).next.length > 0, plays, words);
+      assert.deepEqual([(await ask(one.id, 'cast.json')).says, (await ask(one.id, 'next.json')).next], [{}, []], words);
     }
     // the lost baby goes in no list: not kept for the next to ask, its day book line says nothing of it, and nor does the log
     const { id } = made['the scan room went very quiet'], kept = await store.list('saved');
@@ -528,7 +527,7 @@ describe('the things to try, kept ready', () => {
     assert.equal(asked, 2);
   });
 
-  it('are the only reels played with where Claude is not asked: any other has no faces, no bow and nobody answering back, to whoever made it or was sent it', async () => {
+  it('are the only reels played with: any other has no faces, no bow and nobody answering back, to whoever made it or was sent it', async () => {
     const { reels, server, maker } = service('playful', { general: () => false }), local = await listening(server);
     await maker().build({ only: [TRY_ONE[0], TRY_ONE[1]] });
     server.saved.offers.clear();

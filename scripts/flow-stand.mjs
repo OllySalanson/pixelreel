@@ -246,7 +246,7 @@ const bank = keptBank(new DiskStore(data), createBank(), { log });
 
 /**
  * Stands in for Claude's word of what kind of moment it is (service/moment.mjs), about as soon as Claude's comes: what the plain rules
- * say (site/js/trouble.js), and otherwise an ordinary question. Words with "only Claude" in them are a child's trouble that no rule sees,
+ * say (site/js/trouble.js), and otherwise that it is an ordinary question, which makes nothing play. Words with "only Claude" in them are a child's trouble that no rule sees,
  * and with "claude is away" have no answer; "hair pink" is everyday, though the rules think not ("my sister is dying her hair pink").
  */
 const momentOf = async (words, { made = false } = {}) => {

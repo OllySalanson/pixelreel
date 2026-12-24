@@ -64,7 +64,7 @@ describe('the end of a reel', () => {
     assert.ok(on(drawn(0.5)).length < on(drawn(BOW_LASTS)).length, 'they walk on');
   });
 
-  it('has nobody back on at the end of any reel but one known to be an ordinary question, unchanged: its page says it plainly, as before there was a bow', () => {
+  it('has nobody back on at the end of any reel but one of the site\'s own questions, unchanged: its page says it plainly, as before there was a bow', () => {
     const watch = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
     assert.match(watch, /\n {4}const theirs = !moment\.plays \|\| play\.changed \|\| root\.querySelector\('\.reel-end \.reel-by'\)/);
     assert.match(watch, /\n {4}const after = theirs \? undefined : \{/, 'and without this the player shows no picture of its own there (player.js)');

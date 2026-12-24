@@ -20,7 +20,7 @@ import { laidOut, layoutInShort, roomFor, stepInWords } from './layout.mjs';
 import { DRAW } from './drawer.mjs';
 import { withWords } from './facts.mjs';
 import { helpAsked, helpKept } from './official.mjs';
-import { EVERYDAY, isFine, ORDINARY } from './moment.mjs';
+import { isFine } from './moment.mjs';
 import { WONT_SAYS } from './try.mjs';
 import { matchedIn } from './match.mjs';
 import { REACHES } from './reach.mjs';
@@ -36,7 +36,7 @@ import { countWords, narrationMs, timeline } from '../src/timing.js';
 import { checkedLine, checkedOf } from '../site/js/checked.js';
 import { sentencesOf } from '../site/js/follow.js';
 import { NOTE_MAX } from '../site/js/given.js';
-import { aboutTheirs, KINDS, reelTrouble, troubleIn } from '../site/js/trouble.js';
+import { KINDS, reelTrouble, troubleIn } from '../site/js/trouble.js';
 import { frameLayout } from '../scripts/video.mjs';
 
 /** The pictures there were not yet when the cards were all there was (PIXELREEL_PICTURES=cards): the stage, and those that came after it. */
@@ -1175,14 +1175,11 @@ export class Reels {
   /**
    * Has Claude say what kind of moment reel `id` is for whoever asked for it (`momentOf`, moment.mjs), from `words`: what was typed for it
    * ('asked'), or what it says itself once it is written ('made'), for one made from a photo, a paper or in Claude, and for whoever is
-   * sent it, who is told nothing of what was typed. Kept in its status, once it is not being written. Never throws. What was typed about
-   * somebody its asker knows, or something they want to do, is never a thing to play with, however sure Claude is, nor is what the plain rules
-   * think is trouble.
+   * sent it, who is told nothing of what was typed. Kept in its status, once it is not being written. Never throws.
    */
   async judge(id, by, words, { free = false } = {}) {
     try {
-      const heard = this.momentOf ? await this.momentOf(words, { made: by === 'made', free }) : null;
-      const said = heard === ORDINARY && by === 'asked' && (aboutTheirs(words) || troubleIn(words)) ? EVERYDAY : heard;
+      const said = this.momentOf ? await this.momentOf(words, { made: by === 'made', free }) : null;
       if (said) await this.tellMoment(id, by, said);
     } catch (err) {
       this.log(`${id}: what kind of moment it is could not be noted: ${err.message}`);

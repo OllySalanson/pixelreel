@@ -160,7 +160,7 @@ describe('who to ring about it (trouble-lines.js)', () => {
 });
 
 describe('whose moment a reel is, on its page (quiet.js)', () => {
-  it('plays nothing until it is known to be an ordinary question', () => {
+  it('plays nothing until the service says that it may', () => {
     const one = new Moment({ said: 'why does my cat stare at me' });
     assert.ok(!one.plays && !one.asksWho && !one.unsure && !one.known);
     one.hear({ state: 'writing' });

@@ -1,15 +1,14 @@
-// Whose moment a reel is, on its page. Nothing plays, not the faces to choose from, the bow, or the cast that answers back, until it is
-// known to be an ordinary question; and who to ring stands first where it is somebody's own trouble. A child who typed "my uncle keeps coming
+// Whose moment a reel is, on its page. Nothing plays, not the faces to choose from, the bow, or the cast that answers back, but on
+// one of the site's own questions; and who to ring stands first where it is somebody's own trouble. A child who typed "my uncle keeps coming
 // into my room" was asked which of thirty-six faces was them, and at the end the uncle took a bow (24 Dec 2026).
 //
 // Three things say which it is, the soonest first: the plain rules, on this page, before anything is drawn (trouble.js); Claude, about a
-// second after it was asked for (`moment` and `playful` in play.json: service/moment.mjs); and what the reel itself says, once it is made.
-// Any of them may say trouble, and then who to ring stays and nothing plays, whatever another says. Only Claude's clear word, or a question of
-// the site's own, says ordinary.
+// second after it was asked for (`moment` in play.json: service/moment.mjs); and what the reel itself says, once it is made.
+// Any of them may say trouble, and then who to ring stays and nothing plays, whatever another says.
 import { sad } from './gentle.js';
 import { KINDS, personal, reelTrouble } from './trouble.js';
 
-/** Claude's words for a question that is nobody's trouble (isFine in service/moment.mjs): one to wonder at, which may play, and one about somebody's own day, which may not. */
+/** Claude's words for a question that is nobody's trouble (isFine in service/moment.mjs): one to wonder at, and one about somebody's own day. */
 const FINE = ['ordinary', 'everyday'];
 /** How long Claude is waited for before a question that may be somebody's own has the calm line over it. */
 export const MAYBE_MS = 2500;
@@ -55,7 +54,7 @@ export class Moment {
   get asksWho() { return this.plays && Boolean(this.said) && !sad(this.said); }
   /** Whether it may be somebody's own trouble, and nobody can say: the calm line stands over it. Where Claude is unsure, or says it is a worry, whatever the words are. */
   get unsure() { return !this.trouble && !this.urgent && !this.playful && Boolean(this.said) && (this.heard ? !FINE.includes(this.heard) : this.waited && personal(this.said)); }
-  /** Whether one small line under the reel leads to who to ring: under any that may mean whoever asked, or somebody at home, and any that is known not to play. */
+  /** Whether one small line under the reel leads to who to ring: under any but one of the site's own questions, and under one of those too that may mean whoever asked, or somebody at home. */
   get lined() { return Boolean(this.said) && !this.urgent && (personal(this.said) || ((Boolean(this.heard) || this.waited) && !this.playful)); }
 
   mark() { return [this.trouble, this.also, this.playful, this.heard].join(); }
