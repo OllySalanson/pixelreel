@@ -3760,8 +3760,15 @@ site's own questions**, word for word (`isPlayful` in `service/next.mjs`), and w
    a reel made in Claude, and all that whoever is sent a reel is told: what was typed is its maker's alone, and the person it is about may be the
    one watching. Its maker is told the more worried of what they typed and what it says (`makersMoment`): "what does this mean", beside a photo of
    a page of a diary, is ordinary, and its reel is not. Of what the reel says only trouble with somebody to ring counts, for its maker and for
-   whoever is sent it (`reelsMoment`): a gas bill's or a council tax reminder's is a `worry` too. Of one made from something given the plain rules are heard
-   too, in its own words but not in who it says to ring (`filmTrouble`). A reel from before this is asked about once as it is watched (`judgeLate`), and its page hears in time for its end.
+   whoever is sent it (`reelsMoment`): a gas bill's or a council tax reminder's is a `worry` too. Of one made from something given,
+   what it says outright of whoever is watching is heard too (`filmTrouble`, its own list in `service/moment.mjs`): "after your miscarriage", never "if
+   you're pregnant, tell the surgery", nor a question, nor who it says to ring. A reel from before this is asked about once as it is watched (`judgeLate`), and its page hears in time for its end.
+
+**What a film says, measured** (24 Dec 2026). Its words were put to the rules for what somebody types, which hear hints, as all of what a person types is theirs. Nearly
+all of a film is explaining. Of 2,156 different films, nearly all ordinary, those rules called 157 trouble: a Council Tax reminder a baby lost, for its "due date", and off its own
+list; a gas meter no money for food; "nobody knows for certain" somebody very low. The film's own list calls none of them so. Of 54 films written to be of real trouble it
+hears 36, where those rules heard 28. Claude named the trouble in nearly all: it called six only a `worry`, each a pregnancy lost or wanting to die, and the list hears all six, so it is fullest there. An
+ordinary letter close to trouble (a midwife's booking, a hospice's fun run, a first aid poster about overdoses) was called trouble 7 times in 18, and is now in none.
 
 **Where nobody is sure.** Over words that may mean whoever typed them, or somebody at home (`personal`), one calm line leads to who to ring:
 "Is this happening to you, or somebody you know?" It stands over the reel where Claude has not said within two and a half seconds

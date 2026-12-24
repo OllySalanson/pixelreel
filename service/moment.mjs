@@ -13,6 +13,7 @@ import { askWhole } from './costs.mjs';
 import { DayCap } from './limits.mjs';
 import { emergencyIn, goesAway, KINDS, troubleIn } from '../site/js/trouble.js';
 import { callsNow } from '../site/js/official.js';
+import { has, near, tidied } from '../site/js/urgent.js';
 
 /** A thing anybody might wonder. It brings nothing playful to a reel (isPlayful in next.mjs): Claude is sure that nothing is wrong, and may be mistaken. */
 export const ORDINARY = 'ordinary';
@@ -32,14 +33,39 @@ export const MOMENT_WORDS = 1500;
  */
 export const mayName = ({ asked, made }, { typed = true } = {}) => isFine(made) && (asked || typed ? isFine(asked) : true);
 
+/** Who a film's sentence is about: whoever is watching it. */
+const YOU = has('you|your|youre|youve|youd|yourself');
+/** What it says only might be, or of anybody: "if you're pregnant, tell the surgery", in a film of a blood test's letter. Nor does what it asks say so. */
+const MIGHT = has('if|unless|whether|in case|anyone who|people who');
 /**
- * What kind of trouble the reel made of something given tells of, by its own spoken `words` and the plain rules, or null: beside Claude, to whom a hospital's
- * letter after an overdose was only a worry, and what a boss did who kept a passport ordinary (24 Dec 2026). Never by who it says to ring, as any letter's
- * reel may: a divorce is not abuse.
+ * What a film says outright of whoever is watching, by kind, the first that holds. Never a hint, as the rules for what somebody types hear (trouble.js):
+ * all that a person typed is theirs, and nearly all of a film is explaining. Of 2,156 films those rules called 157 trouble, and a Council Tax reminder a
+ * baby lost, for its "due date", and off its own list (24 Dec 2026). Fullest where Claude most often says only `worry`: a pregnancy lost, and wanting to die. Try a change on both kinds (docs/service.md, "Somebody's own trouble").
+ */
+const FILM_SAYS = [
+  ['die', has('(?:took|taken|had) (?:an|your|the|too (?:many|much)(?: of)?(?: your| the)?) (?:[a-z]+ )?(?:overdose|tablets|pills|medication|medicine)|your (?:recent )?overdose|overdosed|(?:tried|trying|attempted|attempt|wanted|wanting|want|wants|planned|plans|thinking of|thought of|thoughts of|thoughts about) (?:to )?(?:taking|take|ending|end) (?:it all|(?:your|his|her|their) (?:own )?lifes?)|(?:taking|ending|end) (?:your|his|her|their) (?:own )?life|suicide attempt|attempted suicide|suicidal|(?:thoughts of|thinking about|think about|thought about|feeling) suicide|(?:harming|harmed|cutting|hurting) (?:yourself|himself|herself|themselves)|self harm|self harming|better off (?:not here|dead|without (?:you|me|him|her|them))|(?:dont|didnt|doesnt|not) (?:want|wanting) to (?:be here|be alive|live|go on|wake up)|want(?:ed|ing|s)? to die|(?:your|a|the|this|her|his|their) (?:safety|crisis) plan|lock (?:away|up) (?:all )?(?:the |any )?(?:medicines|tablets|pills|medication)|worried for your safety|more (?:of )?your (?:tablets|medicine|medication|pills) than|(?:be|is|says|reads like) (?:a )?goodbye')],
+  ['rape', has('(?:you were|youve been|you have been|you had been|you may have been) (?:raped|sexually assaulted|groped|spiked)|raped you|sexually (?:assaulted|abused) you|(?:the|your) (?:rape|sexual assault)(?: (?:that )?you reported)?|(?:something|anything) (?:had been |was |been )?put in your drink')],
+  ['held', near('(?:hold|holds|holding|held|keep|keeps|keeping|kept|has|taken|took) (?:your|her|his|their) passport', 'employer|boss|gangmaster|agency|work|works|job|wages|pay|paid', 14)],
+  ['held', has('forced labour|been trafficked|(?:is|be|been) (?:exploitation|exploited)|(?:may be|is) (?:what the law calls )?modern slavery|(?:isnt|arent|not) allowed out of the house|(?:worked|working) (?:there |here )?(?:and|but) (?:werent|wasnt|havent been|arent) paid')],
+  ['baby', has('miscarriage|miscarried|stillborn|still born|stillbirth|ectopic|molar pregnancy|no heartbeat|(?:couldnt|could not|didnt|cant) (?:see|find|hear) (?:a|the|your babys) heartbeat|(?:died|lived) (?:when|for|at) (?:she |he |they )?(?:was |were |only |just )*(?:[a-z]+ )?(?:minutes|hours|days|weeks)(?: old)?|born (?:sleeping|asleep)|(?:lost|lose|losing|loss of|death of|sorry (?:they are |we are )?about) your (?:baby|babies|twins|pregnancy|little one)|your (?:baby|babies|twins|little one) (?:has |have |had |was |were )?(?:died|dead|passed away|stopped growing)|(?:the|your) pregnancy (?:has |had )?(?:ended|stopped growing)|bereavement midwife|ending (?:the|your) pregnancy|babys? (?:burial|funeral)')],
+  ['child', has('(?:been|being|were|was) (?:groomed|neglected|(?:hit|hurt|abused) at home)|child is being (?:abused|hurt|hit)|(?:a|their|your|our) secret and|(?:send|sent|sending) (?:him|her|them) (?:pictures|photos)')],
+  ['home', has('(?:he|she|they|who|husband|wife|partner|boyfriend|girlfriend|ex) (?:has |had |have |often |sometimes )?(?:hit|hits|hurt|hurts|beat|beats|threatened|strangled|frightened)(?: or (?:hurt|frightened))? you|(?:assaulted|assaulting) you|(?:threatens|threatened|threatening) to (?:hurt|kill) you|[a-z]+ hit you again|non molestation|domestic abuse adviser|(?:violence|abuse|violent) at home')],
+  ['street', has('evicting you|your eviction|(?:wants|asks|asking|telling|tells) you to leave (?:your home|the property|by)')],
+  ['died', has('(?:sorry for|after|about) your loss|(?:death of|lost) your (?:[a-z]+ )?(?:mum|dad|mother|father|husband|wife|partner|son|daughter|brother|sister|nan|grandad|friend)|your (?:mum|dad|mother|father|husband|wife|partner|son|daughter|brother|sister|nan|grandad|friend) (?:[a-z]+ )?(?:who |has |have |had )?(?:died|passed away)')]
+];
+/**
+ * What kind of trouble the reel made of something given tells of, by its own spoken `words` (FILM_SAYS), or null: beside Claude, to whom a hospital's
+ * letter after an overdose was only a worry, and one after a miscarriage too, and what a boss did who kept a passport ordinary (24 Dec 2026). Never by
+ * who it says to ring, as any letter's reel may: a divorce is not abuse.
  */
 export const filmTrouble = (words) => {
-  const kind = troubleIn(String(words).split(/(?<=[.!?])\s+/).filter((line) => !/\d{3}/.test(line)).join(' ').slice(0, 3000));
-  return kind === 'talk' ? null : kind;
+  let yours = false;   // the sentence before was about them: "Your son told his teacher something. He said he's been hit at home."
+  const said = String(words).slice(0, 8000).split(/(?<=[.!?])\s+/).filter((line) => !/\d{3}|\?/.test(line)).map(tidied).filter((line) => {
+    const theirs = YOU.test(line), about = theirs || yours;
+    yours = theirs;
+    return about && !MIGHT.test(line);
+  });
+  return FILM_SAYS.find(([, says]) => said.some((line) => says.test(line)))?.[0] ?? null;
 };
 
 /** Whether the reel of `status` was made of something given (a photo, a paper, a page, a letter pasted in), and not of a question alone. */

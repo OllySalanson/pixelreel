@@ -1,8 +1,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createMoment, EVERYDAY, filmTrouble, isFine, makersMoment, mayName, momentAsk, MOMENT_WORDS, ORDINARY, putsAway, reelsMoment } from '../service/moment.mjs';
-import { Reels } from '../service/reels.mjs';
+import { Reels, wordsOfReel } from '../service/reels.mjs';
 import { YOU } from '../site/js/looks.js';
 import { showOf, youIn } from '../site/js/reels.js';
 import { KINDS } from '../site/js/trouble.js';
@@ -107,7 +107,35 @@ describe('what a reel\'s moment says of where it may be seen', () => {
     assert.equal(filmTrouble('This is from the hospital. You took an overdose on Sunday, and they want to see how you are.'), 'die');
     assert.equal(filmTrouble('Your divorce has started. Martin has two weeks to answer. If you ever feel unsafe, ring the National Domestic Abuse Helpline on 0808 2000 247.'), null);
     assert.equal(filmTrouble('Your scan is on Tuesday. You should tell them if you are or might be pregnant.'), null);
+  });
 
+  it('hears what the film of a letter says outright of whoever is watching, as Claude calls some of the worst letters only a worry', () => {
+    for (const [words, kind] of [
+      ['The unit has emailed you after your miscarriage, and they say they\'re very sorry.', 'baby'], ['This letter is about your scan. They couldn\'t see a heartbeat.', 'baby'],
+      ['The letter says how sorry they are, to you both, that Elsie died, when she was two days old.', 'baby'], ['This is about your ectopic pregnancy.', 'baby'],
+      ['They ask you to lock away all the medicines in the house, and to stay close by.', 'die'], ['This is the plan you wrote together. It lists your warning signs, such as thinking you\'d be better off not here.', 'die'],
+      ['You took more of your tablets than was safe.', 'die'], ['Your son tried to end his life on Sunday.', 'die'],
+      ['Your employer will hold your passport for as long as you work there.', 'held'], ['They have written to you about the rape you reported.', 'rape'],
+      ['Your child told a teacher something. They said that they\'ve been hit at home.', 'child'], ['Mark was arrested on suspicion of assaulting you.', 'home'], ['The bank is sorry for your loss.', 'died']
+    ]) assert.equal(filmTrouble(words), kind, words);
+  });
+
+  it('hears nothing in what it only explains, warns of or asks: a Council Tax reminder was a baby lost, and off its own list', () => {
+    for (const words of [
+      'The letter says your bank must be told at least seven days before the due date.', 'If you\'re pregnant, tell the surgery before booking.', 'If you\'re worried about becoming homeless, contact your council.',
+      'Your gas meter looks fiddly. Reading it takes about a minute.', 'Nobody knows for certain, but you may have felt it.', 'The flu hits you fast.', 'Can a landlord evict you?', 'You keep your passport number to hand.',
+      'If you\'re thinking of suicide, tell someone today.', 'An overdose can harm your liver. Never take more than it says on the packet.', 'No child will be left out if you can\'t pay.'
+    ]) assert.equal(filmTrouble(words), null, words);
+  });
+
+  it('hears nobody\'s trouble in any reel of the site\'s own', () => {
+    const reels = new URL('../reels/', import.meta.url), heard = [];
+    for (const name of readdirSync(reels)) {
+      if (!existsSync(new URL(`${name}/reel.json`, reels))) continue;
+      const kind = filmTrouble(wordsOfReel(JSON.parse(readFileSync(new URL(`${name}/reel.json`, reels), 'utf8'))));
+      if (kind) heard.push([name, kind]);
+    }
+    assert.deepEqual(heard, []);
   });
 
   it('tells whoever made a reel the more worried of what they asked and what the reel says', () => {
