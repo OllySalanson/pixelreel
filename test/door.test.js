@@ -2483,6 +2483,47 @@ describe('a new reel through the front door', () => {
     assert.equal(door.accounts.made(await door.accounts.find(id), { period: 'day' }), 0, 'and given back once');
   });
 
+  it('gives a reel back once, and says so, where it fails by itself while the press deletes it', async (t) => {
+    const { id } = await door.accounts.signIn(emailOf('meets@example.org'), 'email'), from = { 'x-forwarded-for': '198.51.100.204', cookie: door.sessions.cookie(id, 0).split(';')[0] };
+    await ask({ ...from, 'x-reel-check': token() });   // one of theirs, which a second giving back would take
+    await written();
+    let fails = null;
+    const remove = reels.remove;
+    t.after(() => { reels.remove = remove; fails?.(new TryError('Over.')); });
+    answers = [new Promise((ok, no) => { fails = no; })];
+    const reel = await (await ask({ ...from, 'x-reel-check': token() })).json();
+    reels.remove = async (which) => {
+      fails(new TryError('That link did not open.', { unread: true }));
+      await server.written();
+      return remove.call(reels, which);
+    };
+    assert.deepEqual((await stop(reel, from)).stopped, { back: true, left: 2 });
+    assert.equal(door.accounts.made(await door.accounts.find(id), { period: 'day' }), 1);
+  });
+
+  it('gives a reel back once where another copy of the service has deleted it first, as a release may', async (t) => {
+    const { id } = await door.accounts.signIn(emailOf('copies@example.org'), 'email'), from = { 'x-forwarded-for': '198.51.100.205', cookie: door.sessions.cookie(id, 0).split(';')[0] };
+    await ask({ ...from, 'x-reel-check': token() });
+    await written();
+    let fails = null;
+    const remove = reels.remove, made = async () => door.accounts.made(await door.accounts.find(id), { period: 'day' });
+    t.after(() => { reels.remove = remove; fails?.(new TryError('Over.')); });
+    answers = [new Promise((ok, no) => { fails = no; })];
+    const reel = await (await ask({ ...from, 'x-reel-check': token() })).json();
+    assert.equal(await made(), 2);
+    // the other copy, which has none of this one's writing in hand, deletes it and gives it back
+    reels.remove = async (which) => {
+      const { counted } = await reels.status(which);
+      await new Reels({ store: reels.store, record: fakeRecord, now: () => now }).remove(which);
+      await door.accounts.stopped(counted.account, counted.taken);
+      return remove.call(reels, which);
+    };
+    assert.equal((await stop(reel, from)).stopped, undefined, 'the other copy has said it');
+    fails(new TryError('That link did not open.', { unread: true }));
+    await written();
+    assert.equal(await made(), 1);
+  });
+
   it('gives an account back a reel stopped before it was written, three a day, and says how many are left', async (t) => {
     const { id } = await door.accounts.signIn(emailOf('stops@example.org'), 'email'), from = { 'x-forwarded-for': '198.51.100.202', cookie: door.sessions.cookie(id, 0).split(';')[0] };
     const made = async () => door.accounts.made(await door.accounts.find(id), { period: 'day' }), said = [];
