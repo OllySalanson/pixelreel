@@ -113,6 +113,13 @@ describe('putting a page together', () => {
     assert.doesNotMatch(html.press, /rel="preload" as="fetch"/, 'a page with no player fetches no reel ahead');
   });
 
+  it('gives no two things on a page the same id, or a link to one leads to the other', () => {
+    for (const name of pages) {
+      const ids = [...html[name].matchAll(/<[a-z][^<>]*\sid="([^"]+)"/g)].map(([, id]) => id);
+      assert.deepEqual(ids.filter((id, i) => ids.indexOf(id) !== i), [], name);
+    }
+  });
+
   it('gives every button a name a screen reader can say', () => {
     for (const name of pages) {
       for (const [button, inside] of html[name].matchAll(/<button[^>]*>([\s\S]*?)<\/button>/g)) {
