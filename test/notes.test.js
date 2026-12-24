@@ -78,8 +78,8 @@ describe('the box', () => {
     // but whether it counted is, once, which nobody could know (24 Dec 2026)
     const tab = storage(), after = (stopped) => { stopAsked(s, 'r1', stopped, tab); return stoppedSays(tab); };
     assert.deepEqual([{ back: true, left: 2 }, { back: true, left: 1 }, { back: true }, { back: false, most: 3, left: 1 }, { back: false, most: 3, left: 0 }, null].map(after), [
-      'Stopped. You still have 2 reels left.', 'Stopped. You still have 1 reel left.', 'Stopped. It did not use up one of your reels.',
-      'Stopped. That one counted, as you have stopped 3 already today. You have 1 reel left.', 'Stopped. That one counted, as you have stopped 3 already today. You have no reels left.', ''
+      'Stopped. You still have 2\u00a0reels left.', 'Stopped. You still have 1\u00a0reel left.', 'Stopped. It did not use up one of your reels.',
+      'Stopped. That one counted, as you have stopped 3 already today. You have 1\u00a0reel left.', 'Stopped. That one counted, as you have stopped 3 already today. You have no\u00a0reels left.', ''
     ]);
     assert.equal(stoppedSays(tab), '');
     assert.equal(stoppedSays(null), '');

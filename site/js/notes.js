@@ -270,7 +270,7 @@ export function stoppedSays(tab) {
   let said = null;
   try { said = JSON.parse(tab?.getItem(STOPPED) ?? 'null'); tab?.removeItem(STOPPED); } catch { /* nothing kept */ }
   if (!said) return '';
-  const { back, left, most } = said, reels = Number.isInteger(left) ? `${left || 'no'} reel${left === 1 ? '' : 's'} left` : '';
+  const { back, left, most } = said, reels = Number.isInteger(left) ? `${left || 'no'}\u00a0reel${left === 1 ? '' : 's'} left` : '';
   if (back) return `Stopped. ${reels ? `You still have ${reels}.` : GIVEN_BACK_SAYS}`;
   return `Stopped. That one counted, as you have stopped ${most} already today.${reels ? ` You have ${reels}.` : ''}`;
 }
