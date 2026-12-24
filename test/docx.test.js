@@ -86,6 +86,10 @@ describe('a Word document', () => {
     assert.equal(read('<w:p><w:pPr><w:pPrChange><w:pPr><w:numPr><w:numId w:val="1"/></w:numPr></w:pPr></w:pPrChange></w:pPr><w:r><w:t>Plain now</w:t></w:r></w:p>'), 'Plain now');
     // a table in a table's cell
     assert.equal(read(`<w:tbl><w:tr><w:tc>${para('Due')}</w:tc><w:tc><w:tbl><w:tr><w:tc>${para('£5')}</w:tc><w:tc>${para('Friday')}</w:tc></w:tr></w:tbl></w:tc></w:tr></w:tbl>${para('After')}`), 'Due | £5 | Friday\nAfter');
+    // a letter laid out in a table, whole in a cell with who to ring in the next, was one line: "What to do now Ring us by 2 January if you cannot come Yours sincerely Ann Lee | Contact us" (24 Dec 2026)
+    const cell = (...lines) => `<w:tc>${lines.map(para).join('')}</w:tc>`, letter = ['Dear Sam', 'We have booked you in to see Dr Patel on 6 January at 9:30 in Ward 4. Please bring this letter and a list of your medicines.', 'What to do now', 'Ring us by 2 January if you cannot come', 'Yours sincerely'];
+    assert.equal(read(`<w:tbl><w:tr>${cell(...letter)}${cell('Contact us', '01273 000000')}</w:tr></w:tbl>`), [...letter, '', 'Contact us', '01273 000000'].join('\n'));
+    assert.equal(read(`<w:tbl><w:tr>${cell('Bring', 'or post')}${cell('Your passport', 'This letter.', 'A pen')}</w:tr></w:tbl>`), 'Bring; or post | Your passport; This letter. A pen', 'and a row of a table is still a line, what is in a cell apart');
     // an empty row is left out; empty paragraphs keep the gaps between parts
     assert.equal(read(`<w:tbl><w:tr><w:tc><w:p/></w:tc><w:tc><w:p></w:p></w:tc></w:tr></w:tbl>${para('A')}<w:p/>${para('B')}`), 'A\n\nB');
     // comments, and a prefix other than w:
