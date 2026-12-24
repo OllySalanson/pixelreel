@@ -2839,7 +2839,8 @@ describe('a new reel through the front door', () => {
     const now = cookieOf(proved, 'pixelreel_account');
     assert.deepEqual([(await whoIs(now)).unchecked, (await whoIs(now)).emails], [undefined, { used: true, news: false }]);
     assert.equal((await post('/account/prove', {}, { ...at, cookie: now })).status, 409, 'and there is nothing left to prove');
-    assert.equal((await post('/account/prove', {}, at)).status, 409, 'nor for somebody not signed in');
+    const out = await post('/account/prove', {}, at);
+    assert.deepEqual([out.status, (await out.json()).signedIn], [401, false], 'nor for somebody not signed in, whose page is told so');
   });
 
   it('keeps which emails an account wants, each by itself, for whoever is signed in to it', async () => {
