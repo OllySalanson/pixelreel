@@ -10,7 +10,7 @@ export const says = [
   'Owe one hundred pounds at high interest, with fees added. A year later, you may owe far more than that.',
   'If you can, pay more than the minimum, and on time. If you can\'t, a debt charity will help you for free, and the sooner you ask, the easier it is.'
 ];
-export const seconds = [7.5, 6.1, 8.3, 6.4, 6.3, 6.3, 6.4];
+export const seconds = [7.5, 6.1, 8.3, 6.4, 6.3, 6.3, 9.7];
 
 export function draw(scene, t, px) {
   const K = "#1a1a24", S = px.seconds || 0, R = Math.round, E = (a, b) => px.ease(a, b);
