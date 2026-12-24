@@ -2052,8 +2052,11 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .you-reels .px { flex: none; width: 1.75rem; height: auto; }
 .you-who { overflow-wrap: anywhere; min-height: 3.3em; }   /* who it is comes a moment after the page does */
 .you-who span { display: block; color: var(--ink-soft); }
-.you-card .you-small { font-size: 1rem; color: var(--ink-soft); overflow-wrap: anywhere; }
-:is(.own-end, .till-pay) { width: min(100% - 2 * var(--u), 40rem); margin-top: 1.25rem; justify-items: stretch; }
+:is(.you-card, .own-end) .you-small { font-size: 1rem; color: var(--ink-soft); overflow-wrap: anywhere; }
+.till-pay { width: min(100% - 2 * var(--u), 40rem); margin-top: 1.25rem; justify-items: stretch; }
+.own-end { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem 2.5rem; align-items: start; }
+.you:has(#own-end:not([hidden])) h1 { display: none; }   /* the step has big words of its own, as the one before paying does */
+.own-end h2 { max-width: none; font-size: clamp(2.6rem, 4.2vw + 1rem, 4.75rem); line-height: 1.06; letter-spacing: -0.025em; }
 :is(.own-end, .till-pay) h2:focus { outline: none; }   /* only for a screen reader to begin at */
 .till-pay .btn[aria-disabled="true"] { opacity: 0.6; cursor: default; }   /* until its tick is ticked (askSure, till.js) */
 .till-move { padding: 0.5rem 0; }
@@ -2122,8 +2125,9 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 /* Your ending, its step for a plan that gives one (ownend.js): how the reels will end, as the video draws it, under what is
    typed, so that the line being typed in stays where it is as the picture comes */
 .own-end .account-field + .account-buttons { margin-top: 0.5rem; }
-.own-end canvas { display: block; width: 100%; max-width: 24rem; height: auto; }
-.own-end canvas[hidden] { display: none; }
+.own-end canvas { display: block; width: calc(100% - var(--u) * 4); height: auto; margin: calc(var(--u) * 2); box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep); }
+.own-end-sample { opacity: 0.6; }
+@media (width >= 60rem) { .own-end { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); } .own-end h2 { grid-column: 1 / -1; } }
 /* Cloudflare's robot check, where it wants a press: under the box, or in the account panel, as wide as it is */
 .mynotes-check, .account-check { min-height: 4.1rem; }
 .mynotes-check[hidden] { display: none; }

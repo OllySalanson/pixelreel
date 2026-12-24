@@ -16,8 +16,9 @@ const tick = (id, words) => `<label class="mynotes-more"><input type="checkbox" 
 const OWN_END_KEY = `
           <button class="btn btn-paper btn-small" type="button" id="own-end-key" hidden>Your ending</button>`;
 const OWN_END = `
-    <div class="you-card own-end" id="own-end" hidden>
-      <h2 id="own-end-title" tabindex="-1">Your ending</h2>
+    <div class="own-end" id="own-end" hidden>
+      <h2 id="own-end-title" tabindex="-1">How your reels end</h2>
+      <canvas id="own-end-look" role="img" aria-label="The last picture of your reels"></canvas>
       <form class="account-form" id="own-end-form">
         <label for="own-end-name">Name</label>
         <input class="account-field" id="own-end-name" name="name" maxlength="40" autocomplete="organization" spellcheck="false">
@@ -28,7 +29,6 @@ const OWN_END = `
           <button class="btn btn-paper" type="button" id="own-end-off" hidden>Take the logo off</button>
         </div>
         <input type="file" id="own-end-file" accept="image/*" aria-label="Logo" hidden>
-        <canvas id="own-end-look" role="img" aria-label="How your reels will end" hidden></canvas>
         <p class="you-small">For the reels you make from now on. Only use a name and a logo that are yours.</p>
         <p class="account-says" id="own-end-says" role="status"></p>
         <div class="account-buttons">
