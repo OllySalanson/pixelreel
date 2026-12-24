@@ -319,6 +319,28 @@
   fitInOurs();
   new MutationObserver(() => { fit(); short(); fitInOurs(); }).observe(root, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space', 'data-account', 'data-mine', 'data-more', 'data-left', 'data-make'] });
 
+  // A phone turned on its side went to the top of the page, on every page of the site (a real Android, 24 Dec 2026): Chrome keeps its place by whatever stands at
+  // the top of the screen, which here is always the bar. So what is being read, under the bar, is remembered as the page comes to rest, and how far down it the
+  // line at the bar's edge is; and it is put back there when the page is laid out to another width. A window made narrower keeps its place too.
+  let spot = null, put = -1;
+  const edge = () => (document.querySelector('.top')?.getBoundingClientRect().bottom ?? 0) + 8;
+  const stops = () => {
+    if (scrollY === put) return;   // only where it was put back: turned upright again, it is the same words that count
+    const line = edge(), under = (one) => { const box = one.getBoundingClientRect(); return box.height > 0 && box.bottom > line; };
+    let one = scrollY > 0 && !document.fullscreenElement ? document.elementFromPoint(innerWidth / 2, line) : null;
+    while (one?.getBoundingClientRect().height > innerHeight / 2) { const next = [...one.children].find(under); if (!next) break; one = next; }
+    const box = one?.getBoundingClientRect();
+    spot = box?.height ? { one, part: Math.min(1, Math.max(0, (line - box.top) / box.height)), gap: Math.max(0, box.top - line), wide: innerWidth } : null;
+  };
+  addEventListener('scrollend', stops);
+  addEventListener('resize', () => {
+    if (!spot || spot.wide === innerWidth || document.fullscreenElement || !spot.one.isConnected) return;
+    spot.wide = innerWidth;
+    const box = spot.one.getBoundingClientRect();
+    if (box.height) scrollBy({ top: box.top + spot.part * box.height - spot.gap - edge(), behavior: 'instant' });
+    put = scrollY;
+  });
+
   // The Dark Reader add-on, which darkens every page somebody opens, turns words pale but cannot darken a sky that is a picture:
   // the first words on the site were pale grey on pale blue, and could hardly be read (24 Dec 2026). The site has a dark page of
   // its own, so it is given as soon as the add-on says it has darkened this one, unless a paper has been chosen, and the add-on is

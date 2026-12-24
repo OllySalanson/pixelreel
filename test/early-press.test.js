@@ -15,15 +15,15 @@ const home = sitePage('home', 'https://reels.example', { values: { here: 'on' },
 const settle = () => new Promise((done) => { setImmediate(done); });
 
 /** Runs boot.js on `document` as a page is read, and gives a press of one of its keys before anything else has come. */
-function boots(document, { tab = {}, device = {}, path = '/' } = {}) {
+function boots(document, { tab = {}, device = {}, path = '/', page = {} } = {}) {
   const clicks = [], heard = {}, all = {}, timers = [], watchers = [], still = () => ({ matches: false, addEventListener() {} });
   const store = (kept) => ({ getItem: (key) => kept[key] ?? null, setItem: (key, value) => { kept[key] = value; }, removeItem: (key) => { delete kept[key]; } });
   const listens = (type, run) => { if (type === 'click') clicks.push(run); else heard[type] = run; (all[type] ??= []).push(run); };
-  runInNewContext(read('site/js/boot.js'), {
+  runInNewContext(read('site/js/boot.js'), Object.assign(page, {
     document: Object.assign(document, { addEventListener: listens }), addEventListener: listens, fetch: async () => {}, TypeError,
     location: { pathname: path, host: 'reels.example', search: '', hash: '', reload() {} }, navigator: { onLine: true }, localStorage: store(device), sessionStorage: store(tab), matchMedia: still,
     setTimeout: (run, ms) => { timers.push({ run, ms }); }, URL, URLSearchParams, MutationObserver: class { constructor(run) { watchers.push(run); } observe() {} disconnect() {} }
-  });
+  }));
   return Object.assign(async (key) => { await key.press(); for (const run of clicks) run({ target: key, preventDefault() {} }); }, {
     heard, timers, isRead: () => { for (const run of watchers) run([]); }, hears: (type, event = {}) => { for (const run of all[type] ?? []) run(event); }
   });
@@ -211,5 +211,34 @@ describe('a page whose scripts do not come', () => {
       assert.deepEqual([Object.keys(tab), droppedFile({ getItem: (key) => tab[key] ?? null }, 'make')], [['pixelreel-file:make'], 'picture']);
     });
     assert.match(read('site/js/notes.js'), /const dropped = cameWith \|\| files\.files\?\.length \? null : droppedFile\(tab, id\);/, 'and not where it is there still');
+  });
+});
+
+describe('a phone turned on its side', () => {
+  it('has what was being read back under the bar, and one made taller or shorter alone is left as it is', async () => {
+    await onPage(home, { address: '/' }, async ({ document }) => {
+      const page = { innerWidth: 412, innerHeight: 783, scrollY: 0 }, moved = [];
+      const words = { isConnected: true, children: [], at: { top: 40, height: 200 }, getBoundingClientRect() { return { ...this.at, bottom: this.at.top + this.at.height }; } };
+      const whole = { isConnected: true, children: [{ children: [], getBoundingClientRect: () => ({ top: -900, height: 400, bottom: -500 }) }, words], getBoundingClientRect: () => ({ top: -900, height: 5000, bottom: 4100 }) };
+      const bar = document.querySelector('.top'), asks = [];
+      bar.getBoundingClientRect = () => ({ top: 0, height: 72, bottom: 72 });
+      document.elementFromPoint = (x, y) => { asks.push([x, y]); return whole; };
+      const { hears: tells } = boots(document, { page: Object.assign(page, { scrollBy: (to) => moved.push(to) }) });
+      tells('scrollend'); page.innerWidth = 863; tells('resize');
+      assert.deepEqual([asks, moved], [[], []], 'at the top of the page there is no place to keep');
+      page.innerWidth = 412; page.scrollY = 3000; tells('scrollend');
+      page.innerHeight = 420; tells('resize');
+      assert.deepEqual([asks, moved], [[[206, 80]], []], 'the keyboard up, or the address bar gone, is no turn');
+      Object.assign(page, { innerWidth: 863, innerHeight: 364, scrollY: 0 }); words.at = { top: 2000, height: 100 }; tells('resize');
+      assert.deepEqual(moved.map(({ top, behavior }) => [Math.round(top), behavior]), [[1940, 'instant']], 'a fifth of the way down the words that were there, not the whole they are in');
+      tells('resize');
+      assert.equal(moved.length, 1, 'once for each turn');
+      page.scrollY = 0; tells('scrollend');
+      Object.assign(page, { innerWidth: 412, innerHeight: 783 }); words.at = { top: 500, height: 200 }; tells('resize');
+      assert.deepEqual([asks.length, Math.round(moved[1].top)], [1, 460], 'upright again, by the words he was reading, and not by what the turn had put there');
+      document.fullscreenElement = {}; page.innerWidth = 863; tells('resize');
+      assert.equal(moved.length, 2, 'and a film that fills the screen is no page to be read');
+      delete document.fullscreenElement;
+    });
   });
 });
