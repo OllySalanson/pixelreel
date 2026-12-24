@@ -19,6 +19,7 @@ import { noteUrgent, sayUrgent, urgentOf } from './urgent.js';
 import { refusalSays } from './given.js';
 import { startWebsite } from './website.js';
 import { startLines } from './line.js';
+import { startSlips } from './slip.js';
 import { BOW_LASTS, castOf, paintBow, reelieHome } from './bow.js';
 import { windUpThen } from './windup.js';
 import { askFirst } from './guess.js';
@@ -1005,6 +1006,7 @@ export function startWatching() {
   });
   root.addEventListener('reelline', (e) => { if (e.detail.changes) changes = e.detail.changes; });
 
+  const slips = own?.key ? startSlips({ player, id }) : null;   // for whoever made it of a letter they were sent: where the letter says each thing
   let news = { state: '', since: 0 };   // what the service last said of it, and since when
   async function look() {
     let play;
@@ -1013,6 +1015,7 @@ export function startWatching() {
     } catch {
       play = { state: 'unreachable' };
     }
+    slips?.take(play.slips);
     if (play.pictures?.scenes) { scenes = play.pictures; draws = drawersOf(scenes, moment.plays ? youAs(readYou(deviceStorage())) : null); }
     if (play.pictures?.things) things = thingsOf(play.pictures);
     if (play.pictures?.mark) seen = play.pictures.mark;

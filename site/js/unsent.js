@@ -9,7 +9,7 @@ import { deviceStorage, tabStorage, YOU } from './stored.js';
 export const WORDS_KEEP_MS = 24 * 3600_000;
 
 /** Every place in a tab that has somebody's own words in it: in a reel's box (its id after it, `make` for the home page's), asked of a reel still being made (its id), come back unmade, what its reel was asked, the file that was in a box, who to ring about what was asked, and a line of a reel half changed (its id after it). */
-export const TAB_WORDS_AT = { box: 'pixelreel-notes:', asked: 'pixelreel-asked:', unmade: 'pixelreel-unmade', said: 'pixelreel-said', file: 'pixelreel-file', help: 'pixelreel-help', line: 'pixelreel-line:' };
+export const TAB_WORDS_AT = { box: 'pixelreel-notes:', asked: 'pixelreel-asked:', unmade: 'pixelreel-unmade', said: 'pixelreel-said', file: 'pixelreel-file', help: 'pixelreel-help', line: 'pixelreel-line:', slip: 'pixelreel-slip:' };
 
 /** And the one on the device: Make it was pressed, and waits for whoever pressed it to sign in, which an email's link does in a tab of its own. Never where who to ring shows. */
 export const WANTED = 'pixelreel-wanted';
