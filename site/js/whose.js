@@ -236,18 +236,24 @@ const ROAD = /\b(?:road|street|lane|avenue|close|drive|way|crescent|gardens|terr
 const isName = (text) => TITLE.test(text) || (/^[A-Z][\w'.-]*(?: (?:and )?[A-Z&][\w'.-]*){1,4}$/.test(text) && !/\d/.test(text) && !OFFICE.test(text) && !ROAD.test(text) && !/^(?:the|our|your|this|all|how|what|when|why|dear|yours|thank|total|please)\b/i.test(text));
 
 /** What a number may be and be nobody's own: a charity's, a form's, the one to ring. */
-const NOT_THEIRS = 'charity|company|firm|vat|(?:tele|free|text)?phones?|tel|fax|mobile|text|call|ring|dial|contact|helpline|enquir(?:y|ies)|minicom|relay|ext|extension|pages?|form|room|registered|england|wales|scotland|version|item|model|part|product|question|line|bus|route|platform|flight|section|schedule|total|large|whole|same|other|office|the|an?|this|that|there|is|are|has|have|what|which|by|on|in|for|to|at|of|or|from|with';
+const NOT_THEIRS = `charity|company|firm|vat|(?:tele|free|text)?phones?|tel|fax|mobile|text|call|ring|dial|contact|helpline|enquir(?:y|ies)|minicom|relay|ext|extension|pages?|form|room|registered|england|wales|scotland|version|item|model|part|product|question|line|bus|route|platform|flight|section|schedule|total|large|whole|same|other|office|services?|care|quer(?:y|ies)|desk|emergency|hours|team|duty|nurse(?:['’]?s)?|worker(?:['’]?s)?|officer(?:['’]?s)?|bailiff(?:['’]?s)?|surgery|short|direct|the|an?|this|that|there|is|are|has|have|what|which|by|on|in|for|to|at|of|or|from|with`;
 /**
  * What says that a number after it is somebody's own: "Account", "Sort code", "Vehicle", "Date of birth", and whatever ends in number, no, or reference ("Supporter no.", "Council's reference") and
  * is none of those. `[il1]`: a capital I is read as an l.
  */
 export const OWN = new RegExp(`^(?:[a-z]+ ?\\/ ?)?(?:(?:your|our|my|patient['’]?s?|please|electricity|gas|water) )*(?:(?:account|acc(?:oun)?t|customer|client|policy|membership|member|patient|hospital|nhs|chi|national [il1]nsurance|ni|card|pupil|student|staff|payroll|employee|c[il1]aim|claimant|licen[cs]e|driver|passport|booking|billing|bill|[il1]nvoice|order|case|tenancy|rent|tax ?payer|unique tax(?:payer)?|council tax|supply|meter|penalty charge(?: notice)?|penalty|pcn|notice|ticket|payment|pension|plan|agreement|contract|loan|mortgage) ?(?:account )?(?:numbers?|no|ref(?:erence)?|id|code)?|mprn|mpan|utr|crn|urn|quot(?:e|ing)|ref(?:erence)?(?: (?:number|no|code))?|cyf|number|sort code|vehicle(?: (?:registration|reg))?(?: (?:mark|number|no))?|registration(?: (?:mark|number|no))?|reg(?: (?:number|no))?|date of birth|d\\.?o\\.?b|born|(?:(?!(?:${NOT_THEIRS})\\b)[a-z][a-z'’]* ){1,3}(?:numbers?|no|ref(?:erence)?))\\b(?: (?:is|was))?[ .,:;#-]*`, 'i');
-const BORN = /birth|d\.?o\.?b\.?$|born/i, WHEEL = /vehicle|reg/i, COUNTED = /num|no\b|ref|cyf|code|id\b|utr|urn|crn|mp[ra]n|quot/i, SURELY = /your|nhs|account|customer|client|card|policy|member|patient|utr|tax|insurance/i;
+const BORN = /birth|d\.?o\.?b\.?$|born/i, WHEEL = /vehicle|reg/i, COUNTED = /num|no\b|ref|cyf|code|id\b|utr|urn|crn|mp[ra]n|quot/i;
+/** What may be shaped like a number to ring and is somebody's own all the same, where it is called so itself: not "Customer service number". */
+const SURELY = /^(?:[a-z]+ ?\/ ?)?(?:(?:your|our|my|please|patient['’]?s?) )*(?:(?:nhs|chi|account|acc(?:oun)?t|customer|client|card|policy|membership|member|patient|council tax account) ?(?:account )?(?:numbers?|no|ref(?:erence)?|id)|utr)\b|^your number\b/i;
 const MONTH = /^(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?,?$/i;
 /** A part of a number: digits, and letters in with them, or a few capitals by themselves, as at either end of a National Insurance number. */
 const FIGURES = /^[#(]?(?:(?=[A-Za-z/.-]*\d)[A-Za-z\d]+(?:[/.-][A-Za-z\d]+)*|[A-Z]{1,4})[/-]?[),.;:]?$/;
-/** What is made of figures and is nobody's number: a date, a year or a tax year, an amount. */
-const DATE = /^(?:0?[1-9]|[12]\d|3[01])[/.-](?:0?[1-9]|1[0-2])[/.-](?:\d{2}|\d{4})$/, YEAR = /^(?:19|20)\d\d(?:[/-](?:19|20)?\d\d)?$/, AMOUNT = /^\d+\.\d\d$/;
+/** What is made of figures and is nobody's number: a date however it is written, a year or a tax year, an amount (its £ is read as a letter now and then), the hours a line is open. */
+const DAY = '(?:0?[1-9]|[12]\\d|3[01])', NTH = '(?:0?[1-9]|1[0-2])', WHOLE = '(?:19|20)\\d\\d', NAMES = '(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*';
+const DATE = new RegExp(`^(?:${DAY}([ /.-])${NTH}\\1(?:${WHOLE}|\\d\\d)$|${DAY}(?:st|nd|rd|th)?[ /.-]?${NAMES}|${WHOLE}[/.-]${NTH}[/.-]${DAY}$)`, 'i'), YEAR = /^(?:19|20)\d\d(?:[/-](?:19|20)?\d\d)?$/, AMOUNT = /^[A-Z]?\d+(?:\.\d{3})*\.\d\d?[a-z]{0,2}$/i, HOURS = /^(?:(?:(?:[01]?\d|2[0-4])[.]?[0-5]\d|\d{1,2}(?:[.]\d\d)?(?:am|pm))(?:-(?=.)|$)){1,2}$/i;
+/** What rings here, more than one of them, or from abroad; and `text`, as it is written, in America, or a short one to text. */
+const ringsHere = (bare) => /^(?:1800[12])?(?:0[1-9]\d{8,9}|0[58]00\d{4,6})+$|^00[1-9]\d{8,}$|^44\d{9,10}$/.test(bare);
+const rings = (text, bare) => ringsHere(bare) || /^(?:1[ .-])?\(?[2-9]\d{2}\)?[ .-]\d{3}[ .-]\d{4}$/.test(text) || /^[678]\d{4}$/.test(bare);
 
 /**
  * How many letters of `text` are somebody's own number, where `said` is what stands before it and says so (OWN); nought where it is an amount, a date, a phone number or no number. With nothing to
@@ -261,13 +267,12 @@ export function ownNumber(text, said = '') {
   }
   const its = words.join(' '), bare = its.replace(/[^A-Za-z\d]/g, ''), digits = bare.replace(/\D/g, '').length, short = words.map((word) => word.replace(/^[#(]|[),.;:]$/g, ''));
   if (birth) return digits >= 4 ? its.length : 0;
-  if (/sort/i.test(said)) return digits >= 6 ? its.length : 0;
-  if (short.some((word) => DATE.test(word) || AMOUNT.test(word)) || short.every((word) => YEAR.test(word))) return 0;
+  if (/sort/i.test(said)) return /^\d\d([ -]?)\d\d\1\d\d(?!\d)/.test(its) ? its.length : 0;
+  if (DATE.test(its) || short.some((word) => DATE.test(word) || AMOUNT.test(word)) || short.every((word) => YEAR.test(word)) || short.every((word) => HOURS.test(word))) return 0;
   if (/^[A-Z]{2}\d{6}[A-D]$/i.test(bare)) return its.length;
-  const rings = /^(?:0\d{9,10}|44\d{10})$/.test(bare);
-  if (!said) return digits >= 9 && digits === bare.length && !rings && !/^1?[2-9]\d{9}$/.test(bare) && words.length === all.length && short.some((word) => word.replace(/\D/g, '').length > 2) ? its.length : 0;
+  if (!said) return digits >= 9 && digits === bare.length && !/^0[1-9]/.test(bare) && !rings(its, bare) && !/^1?[2-9]\d{9}$/.test(bare) && words.length === all.length && short.some((word) => word.replace(/\D/g, '').length > 2) ? its.length : 0;
   if (WHEEL.test(said) && /^(?=.*\d)(?=.*[A-Z])[A-Z\d]{5,7}$/i.test(bare)) return its.length;
-  return digits >= (COUNTED.test(said) ? 4 : 6) && (!rings || (COUNTED.test(said) && SURELY.test(said))) ? its.length : 0;
+  return digits >= (COUNTED.test(said) ? 4 : 6) && (!rings(its, bare) || SURELY.test(said)) ? its.length : 0;
 }
 
 /**
@@ -356,11 +361,11 @@ export function whoseOf(lines) {
   for (const line of rest) {
     for (let from = 0; from < line.text.length; from = line.text.indexOf(' ', from) + 1 || line.text.length) {
       const [said = ''] = OWN.exec(line.text.slice(from).replace(/^\(/, ' ')) ?? [], to = from + said.length, after = line.text.slice(to);
-      if (!said || (from && !COUNTED.test(said) && !BORN.test(said))) continue;
+      if (!said || (from && ((!COUNTED.test(said) && !BORN.test(said)) || (/^[ (]*(?:numbers?|no|ref(?:erence)?)\b/i.test(said) && !/[.,;:(] ?$/.test(line.text.slice(0, from)))))) continue;
       const n = ownNumber(after, said);
       if (n) part(line, to, to + n);
       else if (!from && !after) {
-        const its = free.filter((one) => one !== line && ownNumber(one.text, said) === one.text.length);
+        const its = free.filter((one) => one !== line && ownNumber(one.text, said) === one.text.length && !ringsHere(bare(one.text)) && (/nhs|chi|patient|hospital/i.test(said) || !rings(one.text, '')));
         const beside = its.filter((one) => Math.abs(one.bottom - line.bottom) < line.em * 0.7 && one.left > line.right - line.em * 0.5).sort((a, b) => a.left - b.left)[0], between = (one) => read.some((other) => other !== one && Math.abs(other.bottom - line.bottom) < line.em * 0.7 && other.left > line.right && other.right < one.left);
         const under = its.find((one) => { const down = one.bottom - line.bottom; return down > line.em * 0.7 && down < line.em * 2.6 && Math.min(Math.abs(one.left - line.left), Math.abs(one.right - line.right)) < line.em * 1.5; });
         const one = beside && !between(beside) ? beside : under;
