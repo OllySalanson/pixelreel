@@ -291,6 +291,13 @@ describe('a word that only sounds like a death', () => {
     }
   });
 
+  it('is one scene of a long story, and not the whole of it', () => {
+    const war = 'They backed opposite sides in wars like Vietnam, where millions died.';
+    assert.deepEqual(said('What was the Cold War?', 'It was a long, tense rivalry.', war, 'The Berlin Wall fell in 1989.'), [null, 'calm', null]);
+    assert.deepEqual(said('What happened in the 1960s?', 'The Beatles sang.', 'President Kennedy was shot dead in 1963.', 'Men walked on the Moon.'), ['calm', 'grave', 'calm']);
+    assert.deepEqual(said('What was the Stardust fire?', 'Young people were dancing.', 'Forty-eight of them did not come home.'), ['grave', 'grave']);
+  });
+
   it('is told from somebody shot, a crew lost and a letter about a gran', () => {
     assert.deepEqual(said('A photographer\'s story', 'He was shot dead at sunrise.', 'His camera was found beside him.'), ['grave', 'calm']);
     assert.deepEqual(said('What happened to Challenger?', 'Challenger broke apart in 1986, and all seven on board died.', 'A cold seal had failed.'), ['grave', 'grave']);
