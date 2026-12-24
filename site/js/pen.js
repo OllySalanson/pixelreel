@@ -70,7 +70,7 @@ export async function blackOut(files) {
   const parts = partsOf(photos), rubs = [];   // each rub: { page, squares }, its squares by their place; the last is what Undo takes back
   const { dialog, canvas, undo, done, before, after, at, turn } = panel(), g = canvas.getContext('2d', { alpha: false });
   const square = (page) => photos[page].width / ACROSS;
-  let n = 0, rub = null, last = null, pen = null, down = false;
+  let n = 0, rub = null, last = null, pen = null, down = false, keyed = false;   // `keyed`: the arrow keys are moving it, so where it is is shown
 
   /** Blacks out `squares` on the part that is showing. */
   function black(squares) {
@@ -83,7 +83,7 @@ export async function blackOut(files) {
     g.imageSmoothingQuality = 'high';
     g.drawImage(photo, 0, top, photo.width, height, 0, 0, canvas.width, canvas.height);
     for (const one of rubs) if (one.page === page) black(one.squares.values());
-    if (pen && canvas.matches(':focus-visible')) { g.strokeStyle = down ? '#ff5a4a' : '#1f6feb'; g.lineWidth = Math.max(2, size / 3); g.strokeRect((pen[0] - TIP.w / 2) * size, (pen[1] - TIP.h / 2) * size - top * scale, TIP.w * size, TIP.h * size); }
+    if (keyed) { g.strokeStyle = down ? '#ff5a4a' : '#1f6feb'; g.lineWidth = Math.max(2, size / 3); g.strokeRect((pen[0] - TIP.w / 2) * size, (pen[1] - TIP.h / 2) * size - top * scale, TIP.w * size, TIP.h * size); }
     undo.disabled = !rubs.length;
   }
   function show() {
@@ -106,7 +106,7 @@ export async function blackOut(files) {
   }
   const lift = () => { rub = last = null; };
 
-  canvas.addEventListener('pointerdown', (e) => { if (e.button) return; e.preventDefault(); canvas.setPointerCapture(e.pointerId); lift(); goTo(where(e)); });
+  canvas.addEventListener('pointerdown', (e) => { if (e.button) return; e.preventDefault(); canvas.setPointerCapture(e.pointerId); lift(); if (keyed) { keyed = down = false; draw(); } goTo(where(e)); });
   canvas.addEventListener('pointermove', (e) => { if (!rub || !canvas.hasPointerCapture(e.pointerId)) return; for (const one of e.getCoalescedEvents?.() ?? [e]) goTo(where(one)); });
   for (const name of ['pointerup', 'pointercancel']) canvas.addEventListener(name, lift);
   canvas.addEventListener('keydown', (e) => {
@@ -116,10 +116,11 @@ export async function blackOut(files) {
       pen = [Math.max(0, Math.min(ACROSS, pen[0] + step[0] * by)), Math.max(top / s, Math.min((top + height) / s, pen[1] + step[1] * by))];
       if (down) goTo(pen);
     } else if (e.key === ' ' || e.key === 'Enter') { down = !down; if (down) goTo(pen); else lift(); } else return;
+    keyed = true;
     draw();
     e.preventDefault();
   });
-  for (const name of ['focus', 'blur']) canvas.addEventListener(name, draw);
+  canvas.addEventListener('blur', () => { if (keyed) { keyed = down = false; lift(); draw(); } });
   undo.addEventListener('click', () => {
     const { page, squares } = rubs.pop(), [, y] = squares.values().next().value, at = y * square(page), here = (part) => part.page === page && at >= part.top - square(page) * TIP.h && at < part.top + part.height;
     lift();
