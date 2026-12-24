@@ -67,13 +67,13 @@ export const ASKS_SAYS = 'Your bank wants to check it is you';
 const lateSays = ({ asks }) => (asks ? ASKS_SAYS : LATE_SAYS);
 
 /** How what somebody pays stands (`pay`, Till.shown), in words. */
-export function paySays(pay, { now = Date.now(), zone = pay?.zone } = {}) {
+export function paySays(pay, { now = Date.now(), zone = pay?.zone, headed = false } = {}) {
   if (!pay) return '';
   const day = pay.until ? daySays(pay.until, zone) : '';
-  if (pay.state === 'ends') return `${STOPPED_SAYS} What you paid for lasts until ${day}.${backSays({ ...pay, zone }, now)}`;
+  if (pay.state === 'ends') return `${STOPPED_SAYS}${headed ? '' : ` What you paid for lasts until ${day}.`}${backSays({ ...pay, zone }, now)}`;
   if (pay.state === 'over') return `${STOPPED_SAYS}${pay.until > now ? ` What you paid for lasts until ${day}.` : ''}`;
   if (pay.state === 'late') return `We could not take this month's ${pay.price}. ${pay.asks ? 'Say yes to your bank' : 'Change your card'}, or you go back to free.${pay.left ? ` You can still make ${reelsSay(pay.left)}, for a few days.` : ''}`;
-  return pay.until > now ? `${pay.name}: ${pay.reels} more on ${day}, for ${pay.price}.` : `${pay.name}: ${pay.price} a month. This month's payment is on its way.`;
+  return `${pay.name}, ${pay.price} a month. ${pay.until > now ? `${pay.reels} more on ${day}.` : 'This month\'s payment is on its way.'}`;
 }
 
 /** Until when somebody may have what they paid back, and whom to ask: said wherever they stop, as long as they still may (`refund`). */
@@ -259,7 +259,7 @@ export function startPlan({ changed = () => {} } = {}) {
   });
   // the ending of their own a plan may give whoever pays for it (ownend.js), where the page has its step: in the place of the cards
   const ending = $('own-end') && import('./ownend.js').then(({ startOwnEnd }) => startOwnEnd({ says, opened: (is) => { $('you-cards').hidden = is; } }));
-  const first = $('you-plan').parentElement, cardAt = keys.card?.parentElement;
+  const plan = $('you-plan'), first = plan.parentElement, cardAt = keys.card?.parentElement;
 
   const paint = (now) => {
     shown = now;
@@ -268,21 +268,23 @@ export function startPlan({ changed = () => {} } = {}) {
     if (late) $('you-late').textContent = lateSays(pay);
     $('you-late').hidden = !late;   // in the place of how many reels are left, which door.js writes, whenever it likes
     $('you-late').previousElementSibling.hidden = late;
-    $('you-plan').textContent = ends ? '' : paySays(pay);
-    $('you-plan').hidden = !pay || ends;   // one who has stopped is told on the line where they did
+    plan.textContent = paySays(pay, { headed: pay?.left > 0 });   // with some left, the big words say until when (leftHere, door.js)
+    if (ends) {
+      const stopped = document.createElement('strong');
+      stopped.textContent = `${STOPPED}.`;
+      plan.replaceChildren(stopped, plan.textContent.slice(STOPPED.length + 1));
+    }
+    plan.hidden = !pay;
     $('you-when').hidden = ['on', 'late'].includes(pay?.state);   // when more come, said with what they cost instead
     $('till-plans').hidden = !pay || late || !now.plans.length;
     keys.card.hidden = !pay;
-    (late ? $('till-plans').parentElement : cardAt).append(keys.card);   // on the first line, as nothing else there matters until it pays
+    if (late) $('you-offer').after(keys.card); else cardAt.append(keys.card);   // on the first line, as nothing else there matters until it pays
     $('till-card-line').hidden = !pay || late;
     keys.card.textContent = late ? lateKey(pay) : 'Open';
     keys.card.classList.toggle('btn-gold', late);   // the one thing to press, then
     keys.card.classList.toggle('btn-paper', !late);
     keys.stop.hidden = !['on', 'late'].includes(pay?.state);
     keys.keep.hidden = !ends;
-    $('till-stop-line').hidden = keys.stop.hidden && keys.keep.hidden;
-    $('till-stop-title').textContent = ends ? STOPPED : pay ? `${pay.name}, ${pay.price} a month` : '';
-    $('till-stop-says').textContent = ends ? paySays(pay).replace(`${STOPPED}. `, '') : late ? 'You go back to free at once.' : pay?.until > Date.now() ? `What you paid for lasts until ${daySays(pay.until, pay.zone)}.` : '';
     return ending?.then((one) => { one.show(Boolean(pay?.own || now.ending), !pay?.own); });   // and to what they gave it, kept once their plan has ended
   };
   // what is said of a press is said on its own line, where it was pressed: on a phone the first line is long out of sight
