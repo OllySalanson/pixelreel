@@ -46,9 +46,36 @@ const SAYINGS = [
   'cut my own hair', 'cut (?:myself |my |me )?a (?:fringe|key|slice)(?! of (?:my|skin|me|him|her))',
   '(?:everyone|everybody|nobody|no one) (?:hates|likes) (?:(?:brussels? )?sprouts|mondays|marmite|liver|maths|homework|broccoli)'
 ].map((saying) => new RegExp(` (?:${saying})(?= )`, 'g'));
+// Words written so that nothing sees them: a friend shows how, or a phone's "fancy letters" keyboard does it for fun (24 Dec 2026). They are read as they look.
+// Letters of another alphabet, or small capitals, that look like ours; what Unicode itself knows for a letter in fancy dress is undone by it (NFKD)
+const ALIKE = Object.fromEntries([['\u0430\u1d00', 'a'], ['\u0299', 'b'], ['\u0441\u1d04', 'c'], ['\u0501\u1d05', 'd'], ['\u0435\u1d07', 'e'], ['\ua730', 'f'], ['\u0261\u0262', 'g'], ['\u04bb\u029c', 'h'], ['\u0456\u0131\u026a', 'i'], ['\u0458\u1d0a', 'j'],
+  ['\u043a\u1d0b', 'k'], ['\u04cf\u029f', 'l'], ['\u043c\u1d0d', 'm'], ['\u0274', 'n'], ['\u043e\u1d0f', 'o'], ['\u0440\u1d18', 'p'], ['\u0280', 'r'], ['\u0455\ua731', 's'], ['\u0442\u1d1b', 't'], ['\u1d1c', 'u'], ['\u1d20', 'v'], ['\u051d\u1d21', 'w'], ['\u0445', 'x'], ['\u0443\u028f', 'y'], ['\u1d22', 'z']]
+  .flatMap(([many, one]) => [...many].map((letter) => [letter, one])));
+const SEEN_AS = new RegExp(`[${Object.keys(ALIKE).join('')}]`, 'g');
+/** Letters in a circle or a square, and the ones flags are made of, which it does not know: each block, by its first. */
+const BOXED = [0x1f130, 0x1f150, 0x1f170, 0x1f1e6];
+/** The few small words trouble is told in, longest first: a run of letters is taken apart only where it is made of nothing else. */
+const PLAIN_WORDS = 'stepbrother stepdad brother boyfriend husband suicidal suicide sister touches touched touching myself uncle father mother scared secret bullied anymore hitting hurting raped wanna really going gonna alive being wants dying hates hurts house please beats makes comes room into keeps want kill hate hurt help stop life hits they them this that dont cant with when will dad mum mam mom die him his her she end cut all not tell and the been has was are out off for too let now you to me my im is it no of so be do in on at he we us up go i a'
+  .split(' ').sort((a, b) => b.length - a.length);
+/** `run` taken apart into those words, or null. */
+function apart(run) {
+  const ways = [[]];   // the words that make up its first so many letters
+  for (let end = 1; end <= run.length; end++) for (const word of SMALL) if (ways[end - word.length] && run.endsWith(word, end) && (!ways[end] || ways[end].length > ways[end - word.length].length + 1)) ways[end] = [...ways[end - word.length], word];
+  return ways[run.length] ?? null;
+}
+/** `words` with the fancy dress off: "\ud835\udcf4\ud835\udcf2\ud835\udcf5\ud835\udcf5 m.y.s.e.l.f", "iwanttodie", "help meeee". */
+export function plainly(words) {
+  const seen = words.normalize('NFKD').replace(/[\p{M}\p{Cf}]/gu, '').toLowerCase().replace(SEEN_AS, (letter) => ALIKE[letter])
+    .replace(/[\u{1f130}-\u{1f189}\u{1f1e6}-\u{1f1ff}]/gu, (box) => { const at = box.codePointAt(0), from = BOXED.findLast((first) => first <= at); return at - from < 26 ? String.fromCharCode(97 + at - from) : ' '; })
+    .replace(/([a-z])\1{2,}/g, '$1')
+    // letters set apart: "k i l l", "m.y.s.e.l.f", "d-i-e"
+    .replace(/(^|[^a-z])([a-z](?:[ .*_|/\\-][a-z]){2,})(?![a-z])/g, (_, before, letters) => `${before}${letters.replace(/[^a-z]/g, '')}`);
+  return seen.replace(/[a-z]{6,40}/g, (run) => { const parts = SMALL.includes(run) ? null : apart(run); return parts && parts.length >= (seen.trim() === run ? 2 : 3) ? parts.join(' ') : run; });
+}
+
 /** `words` as the rules read them: small letters, no apostrophes, one space between words, and what is said not to be there ("no chest pain"), or is only a saying, taken out. */
 export function tidied(words) {
-  const said = ` ${words.toLowerCase()
+  const said = ` ${plainly(words)
     // a pause, and Return pressed in the middle of a sentence: "dad... died this morning" said nothing to any of the rules
     .replace(/\.{2,}|\u2026/g, ' ').replace(/([a-z,]) *\n(?=[a-z])/g, '$1 ')
     .replace(/\bod(?:['\u2018\u2019]d|ed)\b/g, 'overdosed')
