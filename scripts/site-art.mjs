@@ -85,6 +85,10 @@ async function main() {
   save('icon-512.png', icon(512, 14));
   // small enough to carry inside the connector's own answer, as Claude's directory asks (64 to 128 pixels, under 10 KB)
   save('icon-128.png', icon(128, 4));
+  // what a phone puts in its top line for an alert (sw.js): it keeps only the shape, and makes that white
+  const shape = board(96, 96);
+  shape.px.sprite(rows.map((row) => row.replace(/[^.\s]/g, (ch) => (['k', 'n'].includes(ch) ? '.' : 'w'))), Math.round((96 - rows[0].length * 3) / 2), Math.round((96 - rows.length * 3) / 2), 3, false, { w: '#ffffff' });
+  save('alert.png', shape.canvas.toBuffer('image/png'));
   // smaller in its square, so nothing of Reelie is lost when a phone cuts the icon into a circle
   save('icon-maskable-192.png', icon(192, 4));
   save('icon-maskable-512.png', icon(512, 10));
