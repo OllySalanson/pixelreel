@@ -28,14 +28,14 @@ const one = async ([engine, size, who]) => {
     await page.touchscreen.tap(...from); await page.waitForSelector('#leave-ask:visible'); await wait(120);
     const yes = await page.locator('#leave-yes').boundingBox(), over = Math.max(0, Math.min(box.x + box.width, yes.x + yes.width) - Math.max(box.x, yes.x)) * Math.max(0, Math.min(box.y + box.height, yes.y + yes.height) - Math.max(box.y, yes.y));
     const near = Math.round(Math.hypot(Math.max(yes.x - from[0], 0, from[0] - yes.x - yes.width), Math.max(yes.y - from[1], 0, from[1] - yes.y - yes.height)));
-    await page.screenshot({ path: `${dir}/ask.png` }); await page.touchscreen.tap(from[0] + 30, from[1] + 8); await wait(900);
+    await page.screenshot({ path: `${dir}/ask.png` }); await page.touchscreen.tap(from[0] + 30, from[1] + 8); await wait(60); await page.touchscreen.tap(from[0] - 60, from[1] + 40); await wait(900);
     const still = await page.evaluate(async () => (await (await fetch('/account')).json()).signedIn);
-    said.push(`${still ? 'right' : 'WRONG'} | a tap 30 px off: ${still ? 'still theirs' : 'DELETED'} | Yes opens ${near} px from the finger, ${Math.round(over)} square px of it where the key was | ${at} | ${first}`);
+    said.push(`${still ? 'right' : 'WRONG'} | taps 30 and 72 px off: ${still ? 'still theirs' : 'DELETED'} | Yes opens ${near} px from the finger, ${Math.round(over)} square px of it where the key was | ${at} | ${first}`);
     if (still) {
       if (!(await page.locator('#leave-ask').isVisible())) { await key.click(); await wait(900); }
       const pay = (await page.locator('#leave-ask').innerText()).replace(/\s+/g, ' '); await page.click('#leave-no'); if (who === 'pays') await page.locator('label:has(#leave-too)').click(); await key.click(); await wait(100);
       await page.locator('#leave-yes').click(); await page.waitForSelector('#leaving[data-gone]'); await wait(900); await page.screenshot({ path: `${dir}/gone.png` });
-      const lead = (await page.locator('#leave-lead').innerText()).replace(/\s+/g, ' '), after = await page.evaluate(async () => (await (await fetch('/account')).json()).signedIn), mail = readFileSync(log, 'utf8').split(/(?=door: (?:the sign-in|an) email to )/).filter((one) => one.startsWith(`door: an email to ${email}:\n`) && /deleted/.test(one));
+      const lead = (await page.locator('#leave-lead').innerText()).replace(/\s+/g, ' '), after = await page.evaluate(async () => (await (await fetch('/account')).json()).signedIn), mail = readFileSync(log, 'utf8').split(/(?=door: (?:the sign-in|an) email to )/).filter((one) => one.startsWith(`door: an email to ${email}:\nYour account is deleted.`));
       said.push(`${!after && mail.length === (who === 'pays' ? 1 : 0) ? 'right' : 'WRONG'} | asks: ${pay} | after: ${lead} | ${mail.length} email: ${(mail[0] ?? '').replace(/\s+/g, ' ').slice(0, 330)}`);
     }
   } catch (err) { said.push(`STUCK ${err.message.split('\n')[0]}`); await page.screenshot({ path: `${dir}/stuck.png` }).catch(() => {}); }
