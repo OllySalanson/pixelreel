@@ -11,7 +11,7 @@ import { awayMine, calledMine, keyHeaders, mineStorage, readMine, rememberMine, 
 import { ABOUT_MAX, backSays, base64Of, BOX_ASKS, BUSY_SAYS, dayEnds, DOCX_TYPE, fewWords, fileGiven, FULL_SAYS, GivenError, givenFrom, HOUR_SAYS, isLink, linkSays, linkWithTitle, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, PHOTOS_MOST, PICTURE_MAX, reelLinkIn, refusalSays, saysSomething, TEXT_MAX, UNREAD_SAYS } from './given.js';
 import { isBlurred } from './blur.js';
 import { joinPictures, shrinkPicture } from './maker.js';
-import { blackOut } from './pen.js';
+import { blackOut, penKey } from './pen.js';
 import { COMPANIES, ELSEWHERE_SAYS, FOUND, keepLast, sayJoined, sayPlans, SIGN_IN_KEEP_MS, SIGN_UP_SAYS, startDoor, throughDoor, TICK_SAYS } from './door.js';
 import { canRecord, recordForService, wakeHearing } from './hearing.js';
 import { submit } from './older.js';
@@ -968,14 +968,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     const [reads, keeps] = clipped.photos > 1 ? FILES_SAY : FILE_SAYS;
     told.append(el('span', 'whole', reads), ' ', el('span', 'whole', keeps));
     const remove = cross(`Remove ${clipped.photos > 1 ? 'these' : 'this'} ${kind === 'pdf' ? 'PDF' : what.toLowerCase()}`);
-    if (kind === 'picture') {
-      const pen = el('button', 'plain-btn mynotes-pen', 'Black out your name');
-      pen.type = 'button';
-      pen.setAttribute('aria-haspopup', 'dialog');
-      pen.addEventListener('click', rubOut);
-      told.append(' ', pen);
-    }
-    item.append(clipped.thumb ?? paper.content.firstElementChild.cloneNode(true), words, told, remove);   // read in that order: what it is, what happens to it, its X
+    // read in this order: what it is, what happens to it, the pen to black out what is private on a photo, and its X
+    item.append(clipped.thumb ?? paper.content.firstElementChild.cloneNode(true), words, told, ...(kind === 'picture' ? [penKey(rubOut)] : []), remove);
     remove.addEventListener('click', () => {
       sending?.abort();   // taken out while it is being sent, it is not sent, and no reel is made of it
       clipped = null;

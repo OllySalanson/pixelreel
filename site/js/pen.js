@@ -31,10 +31,27 @@ export const partsOf = (sizes) => sizes.flatMap(({ width, height }, page) => {
 /** What the pen says of the part it is on: nothing where there is only one. */
 export const partSays = (n, all) => (all < 2 ? '' : `${n + 1} of ${all}`);
 
+const NS = 'http://www.w3.org/2000/svg';
+/** The key that opens it, `press`ed, beside a photo: a line of somebody's letter with black over it, and what it does. */
+export function penKey(press) {
+  const key = el('button', 'btn btn-paper btn-small mynotes-pen'), ico = document.createElementNS(NS, 'svg');
+  key.type = 'button'; key.setAttribute('aria-haspopup', 'dialog');
+  for (const [name, value] of Object.entries({ class: 'ico', viewBox: '0 0 11 9', 'shape-rendering': 'crispEdges', 'aria-hidden': 'true', focusable: 'false' })) ico.setAttribute(name, value);
+  for (const [d, faint] of [['M0 0h9v1h-9zM9 3h2v1h-2zM0 8h11v1h-11z', true], ['M0 2h8v5h-8z']]) {
+    const path = document.createElementNS(NS, 'path');
+    path.setAttribute('d', d); path.setAttribute('fill', 'currentColor');
+    if (faint) path.setAttribute('opacity', '0.5');
+    ico.append(path);
+  }
+  key.append(ico, 'Black out your name and address');
+  key.addEventListener('click', press);
+  return key;
+}
+
 const el = (tag, className, words) => { const made = document.createElement(tag); if (className) made.className = className; if (words) made.textContent = words; return made; };
 
 function panel() {
-  const dialog = el('dialog', 'pen'), title = el('h2', null, 'Black out your name'), says = el('p', 'pen-says', 'Rub over your name, address and account number. Your reel does not need them.');
+  const dialog = el('dialog', 'pen'), title = el('h2', null, 'Black out your name'), says = el('p', 'pen-says', 'Rub over your name, address and account number. Look after "Dear" too.');
   dialog.setAttribute('aria-labelledby', title.id = 'pen-title');
   const undo = el('button', 'btn btn-paper btn-small', 'Undo'), done = el('button', 'btn btn-gold btn-small', 'Done');
   const canvas = el('canvas', 'pen-photo'); canvas.tabIndex = 0;
@@ -118,6 +135,7 @@ export async function blackOut(files) {
         on.fillStyle = BLACK;
         for (const { squares } of own) for (const [x, y] of squares.values()) on.fillRect(Math.floor(x * s), Math.floor(y * s), Math.ceil(s) + 1, Math.ceil(s) + 1);
       });
+      if (!made) throw new Error('no picture came of it');
       return new File([made], file.name ?? 'photo.jpg', { type: 'image/jpeg' });
     }));
   } finally {
