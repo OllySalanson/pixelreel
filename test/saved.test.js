@@ -569,6 +569,25 @@ describe('the things to try, kept ready', () => {
     assert.equal(asked, 2);
   });
 
+  it('is asked of Claude again as its page asks, for as long as Claude is away, after twice as long each time, and never again once it is said', async () => {
+    let clock = Date.UTC(2026, 11, 24, 12), asked = 0, away = true;
+    const { reels, server } = service('away', { general: () => false, momentOf: async () => { asked++; return away ? null : 'died'; } }), local = await listening(server);
+    reels.now = () => clock;
+    const { id, key } = await (await tryWith(local, { notes: ['how do trams work'] })).json();
+    const play = async (later) => { clock += later; const said = await (await fetch(`${local}/r/${id}/play.json`, { headers: { 'x-reel-key': key } })).json(); await reels.judged.get(id); return said; };
+    await server.written();
+    await reels.idle();
+    assert.equal((await play(0)).unsaid, true);
+    const first = asked;
+    for (const [later, more] of [[1000, 0], [5000, 2], [6000, 2], [5000, 4], [15_000, 4], [6000, 6]]) { assert.equal((await play(later)).unsaid, true); assert.equal(asked - first, more, `after ${later}`); }
+    away = false;
+    await play(60_000);
+    const now = await play(0), done = asked;
+    assert.deepEqual([now.unsaid, now.moment], [undefined, 'died']);
+    await play(600_000);
+    assert.equal(asked, done);
+  });
+
   it('are the only reels played with: any other has no faces, no bow and nobody answering back, to whoever made it or was sent it', async () => {
     const { reels, server, maker } = service('playful', { general: () => false }), local = await listening(server);
     await maker().build({ only: [TRY_ONE[0], TRY_ONE[1]] });

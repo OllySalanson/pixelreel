@@ -266,7 +266,7 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
     assert.match(watch, /function onNoList\(\) \{\n {4}if \(globalThis\.navigator\?\.onLine === false \|\| !putAway\(mine, id\)\) return;/, 'nor is one saved for a flight, watched on it');
     assert.match(watch, /play\.state !== 'writing' && !play\.unsaid\) updateMine\(mine, id, \{ title: play\.title \}\);/, 'and till somebody has said, it is listed with no name');
     assert.match(watch, /openedMine\(mine, \{ id, title: play\.unsaid \? '' : play\.title \}\);/, 'nor as it plays');
-    assert.match(watch, /if \(!moment\.known \|\| unsaid\) for \(const ms of \[2500, 9000\]\)/, 'and a photo\'s own maker hears what the reel is about, though it comes late');
+    assert.match(watch, /if \(!moment\.known \|\| unsaid\) for \(const ms of HEARS_MS\)/, 'and a photo\'s own maker hears what the reel is about, though it comes late');
   });
 
   it('leaves the reel of an ordinary letter alone, however frightening: nothing over it, on the list, and who to ring about an eviction only under it', () => {
@@ -345,6 +345,17 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
     const nobody = new Moment({ said: 'Why are flamingos pink?' });
     nobody.late();
     assert.ok(nobody.lined, 'nor any answer');
+    // a photographed letter, with nothing typed beside it: nobody knows what it is about while Claude is away, and nothing on its page led to anybody
+    const photo = new Moment({});
+    photo.hear({ given: 'picture' });
+    photo.late();
+    assert.ok(!photo.lined, 'not while its film is made');
+    photo.nobodySaid();
+    assert.ok(photo.lined && !photo.unsure && !photo.away && !photo.cares, 'one small line under it, and nothing over it');
+    const theirs = new Moment({});
+    theirs.hear({});
+    theirs.nobodySaid();
+    assert.ok(!theirs.lined, 'and whoever was sent it is told nothing');
     assert.ok(!new Moment({}).lined, 'and never for whoever is sent it, who asked nothing');
   });
 
