@@ -14,7 +14,7 @@ import { TRANSITIONS } from './transitions.js';
 /** The format a reel.json names in its "format" field. A new number means a change old readers cannot play. */
 export const REEL_FORMAT = 'pixelreel/1';
 
-const REEL_KEYS = ['format', 'title', 'intro', 'note', 'transition', 'captions', 'language', 'images', 'drawings', 'scenes'];
+const REEL_KEYS = ['format', 'title', 'intro', 'note', 'transition', 'captions', 'language', 'tone', 'real', 'images', 'drawings', 'scenes'];
 const SCENE_KEYS = ['title', 'caption', 'say', 'picture', 'transition', 'captions'];
 
 /** What each ready-made picture shows, for people and agents choosing one. */

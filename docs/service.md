@@ -2655,12 +2655,12 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
    domain takes no email. A signed-in visitor holds a signed cookie for 180 days since their last visit (each page renews it,
    at most once a day: `Sessions.renewed`, `Door.renewal`), which carries how many times the
    account has signed out (`Sessions`): Sign out counts one more, so it ends every copy of the account's cookie, one
-   taken from the browser too, and signs the account out on every device. Close account deletes the address at once
+   taken from the browser too, and signs the account out on every device. Delete account (`/account/delete`) deletes the address at once
    and keeps only the period's count under the account's id, a hash of the address, so closing and signing in again
    makes no new room, and no cookie from before it was closed works again. Either is done only once the service says so:
    pressed with no signal, the panel stays open on the account and says it is still signed in, or still open
    (`notDoneSays` in `site/js/door.js`), as a borrowed phone handed back must not stay signed in unseen (18 Dec 2026).
-   Close account with nobody signed in (signed out in another tab) is refused (401, `CLOSE_NOT_IN_SAYS`), never answered
+   Deleting it with nobody signed in (signed out in another tab) is refused (401, `CLOSE_NOT_IN_SAYS`), never answered
    as if it had closed it, and the panel shows the ways to sign in under it (tabs hunt, 18 Dec 2026).
 3. **Their allowance,** each a setting of so many new reels a day or a month (`3/day`, `40/month`):
    `PIXELREEL_REELS_WITHOUT_ACCOUNT` for somebody without an account, `PIXELREEL_REELS_PLAN_FREE` for a free account, and
@@ -2772,7 +2772,7 @@ month says when more come, as a full day does (`periodEnds` in `site/js/given.js
 **Your account** is a page of its own, `/you` (`service/member.mjs`, `site/js/you.js`), where every key that says Your account
 leads once somebody is signed in: how many new reels are left and when more come (from `GET /account`, kept on the device for
 the page to be drawn with, `leftHere` in `site/js/door.js`) with their plan, on a band of night first, then their emails, their
-newest reels, and Sign out and Close account. The two ticks are kept by `POST /account/emails` (`used`: when their reels run out, on unless they say no;
+newest reels, Sign out, and the way to Delete account. The two ticks are kept by `POST /account/emails` (`used`: when their reels run out, on unless they say no;
 `news`: new things, off until they ask, and kept as the day they did). An address a company gave but has not checked
 gets neither: the page asks for it to be checked first (`POST /account/prove`, then the number, as in the panel). With the door
 off the page is not there, nor is it ever in the sitemap. An account is deleted on a page of its own too, `/account/delete`
@@ -2802,8 +2802,8 @@ that needs them waits the same way. Until 24 Dec 2026 whoever paid, stopped or h
 | The number to sign in with, and a link that does the same | They ask for it | Them, at once |
 | Welcome | They join | Everybody, once: not one closed and opened again, and where a company only said the address was theirs, as they prove it |
 | That a month's reels are all made | The last can be watched, and none of theirs is still being made, so one that failed or was stopped is not it (`Door.written`, `Door.over`) | Whoever has *When my reels run out* ticked and an address that is checked, once a calendar month, or once in each month paid for; never for an allowance by the day, nor of one they have no longer, as they paid for more while the last was made |
-| Paid; the card did not pay; stopped; ended as the card never paid | `Till.apply` writes it, so once for each | Whoever pays |
-| Closed, with until when the money can be had back | They close an account that pays (`Post.closed`), as its address goes, so this one is not kept to go later; the page says all of it too (`closedSays`, `site/js/till.js`) | Whoever paid |
+| Paid; the card did not pay, with that card's last four numbers and that they can go to the site themselves; stopped; ended as the card never paid | `Till.apply` writes it, so once for each | Whoever pays |
+| Deleted, with until when the money can be had back | They delete an account that pays (`Post.closed`), as its address goes, so this one is not kept to go later; the page says all of it too (`closedSays`, `site/js/till.js`) | Whoever paid |
 | Something new | A maintainer sends it: `npm run news` | Whoever has *New things* ticked and an address that is checked, once each |
 
 Every one but those to sign in and about money has *Stop these emails*, which opens a page, `/stop`, with one key that
@@ -2946,7 +2946,7 @@ our page is the price paid and no switch in Stripe's settings can undo either.
 It needs the day's safety stop (`PIXELREEL_STOP`) and a free account's allowance (`PIXELREEL_REELS_PLAN_FREE`) to be set.
 The stop is above everything: a paid reel is held and counted against it as any other, so no number of plans sold can pass it.
 
-Under the home page's box is what is free and what the cheapest plan on sale costs, both from these settings: "3 free a month, or 40 for £3"
+Under the home page's box is what is free and what the cheapest plan on sale costs, both from these settings: "3 free a month, or 40 for £3 a month"
 (`costSays` in `service/site.mjs`), in the money of the visitor's own country (`showCosts` in `site/js/place.js`), and what is free alone where no
 plan is sold. Turn a plan off, or change a price, and it says so at the next start.
 
@@ -2989,7 +2989,7 @@ on the step before Pay too. A press whose answer never came may have been paid a
 the plan they have now.
 
 **On the account's own page**, `/you`, on the band its reels are counted on (`bandHtml` in `service/member.mjs`). Somebody who pays
-for nothing has what more costs, "Get 10 a month for £1." with plans set so, and *Get more reels*, which leads to the plans: the cheapest plan that
+for nothing has what more costs, "Get 10 for £1 a month." with plans set so, and *Get more reels*, which leads to the plans: the cheapest plan that
 gives more than they have, at its price where they are, which comes with their account (`more` in `GET /account`: `Till.offer`) and
 so is never written in the page. Where nothing can be bought, or the till is off, there is no price and no such key. Whoever pays is
 sold nothing: how it stands ("Small, £1 a month. 10 more on 23 January."), and the keys to it. Whoever has stopped is told until when
@@ -3008,7 +3008,7 @@ Stripe's page for a new one; Stripe sends them back as it is in (`after_completi
 successfully", with the month still unpaid), and coming back tries it. A card refused for a dearer plan has *Change card* there too. A bank that would have its customer say
 yes first has said no to nothing: the step says so, and *Go to the check* opens Stripe's page for that one payment beside it (`Till.#toBank`, a pending update of Stripe's), where the bank
 can ask. Until they say yes nothing is taken and the plan is as it was; back on the step, they are thanked as soon as it is paid. Left alone, Stripe forgets it in a day.
-A bank that asks every month is found out from the bill's own payment as it comes to nothing (`Till.#waitsOnBank`), or, where the key may not read that, as they come back from *Change card* and the month is tried again (`Till.back`): the email and the page say so, and the key is *Go to the check*, to Stripe's page of that
+A bank that asks every month is found out from the bill's own payment as it comes to nothing (`Till.#unpaid`, which also gives the last four numbers of the very card that was tried, for the email and kept nowhere), or, where the key may not read that, as they come back from *Change card* and the month is tried again (`Till.back`): the email and the page say so, and the key is *Go to the check*, to Stripe's page of that
 month's bill, on the account and the prices (`asks` in `GET /account/plans`). A bill not paid is voided before its plan is ended (`#letGo`), as Stripe leaves it open, and it could still be paid on its own page. Closing an account ends what it pays first, and if Stripe cannot be reached the account stays open.
 
 **An ending of their own**, for a plan with `own` (`service/ending.mjs`; `test/ending.test.js`). *Your name and logo* on the account's
@@ -3636,7 +3636,9 @@ stands for ("Router"). Only a more exact picture of the same name may take its p
 bat's (`named` in `service/swap.mjs`; 23 Dec 2026). It is asked from words alone, about any reel, whoever wrote it. Each swap changes
 which picture a thing (or what a move sends, or turns a thing into) is, and nothing else: never a
 word, a label, a place or a person, and never a plain card, which the matcher has judged. Where all
-of them together would not play, those that do are kept. What drives, flies or walks across the scene
+of them together would not play, those that do are kept. The small pictures of a card are looked at too, a row of icons, a flow
+and the two sides of a compare, each against its own label: their writer has only the player's own few icons, so wellington
+boots were a shirt until the bank's wellies could stand there (`itemsOf`; 24 Dec 2026). What drives, flies or walks across the scene
 is only swapped for what could do so too: a van on its way from Sweden had become Sweden's map, which
 drove off down the road (23 Dec 2026). The look has twenty seconds
 (`SWAP_WITHIN_MS`) and takes about six, costs about a tenth of a US cent, is logged as `swap:` with what it

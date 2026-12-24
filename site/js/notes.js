@@ -888,7 +888,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   const storage = deviceStorage();
   const tab = tabStorage();   // what is in the box, and what kind of file (droppedFile)
   const cameWith = fileBack(tab, id);   // back from Google, with the photo that was in the box
-  const dropped = cameWith ? null : droppedFile(tab, id);   // read before the box is first drawn, which keeps what it has now
+  const dropped = cameWith || files.files?.length ? null : droppedFile(tab, id);   // read before the box is first drawn, which keeps what it has now; and none was, where one was chosen before this had come
   // where the service has the front door on, a reel made here carries a robot check (door.js): fetched as somebody starts
   // on the box, so it is ready by the press, and shown, under the box, only if Cloudflare wants a press of its own
   const door = startDoor(), check = door?.check(document.getElementById('mynotes-check')) ?? null;
@@ -921,6 +921,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // words typed while the page's scripts were still on their way (a slow phone's first visit) stay where they are:
   // what was kept last time goes back only into an empty line (bug hunt F2, 12 Dec 2026)
   box.value = (box.value.trim() ? box.value : kept.words).slice(0, most);
+  keepWords(tab, `${TAB_WORDS_AT.early}${id}`, []);   // boot.js kept them till now: this does, from here on
   // words already in it as the scripts arrive, typed or kept, fire no input of their own: the check starts as the page has
   // loaded, or on a slow phone it was fetched only at the press, which then waited 14 s on it (phones hunt F7, 18 Dec 2026).
   // Not before: Cloudflare's script and frame would hold the page's load back, and what waits for it (the offline helper)

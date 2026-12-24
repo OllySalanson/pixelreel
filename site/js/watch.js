@@ -14,6 +14,7 @@ import { keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, STILL_SAYS, thr
 import { startSendIt } from './sendit.js';
 import { currentPlace, placeHeaders } from './place.js';
 import { saidIn, sayIn } from './says.js';
+import { asker } from './older.js';
 import { deviceStorage, tabStorage } from './stored.js';
 import { noteUrgent, sayUrgent, urgentOf } from './urgent.js';
 import { refusalSays } from './given.js';
@@ -1006,10 +1007,11 @@ export function startWatching() {
   root.addEventListener('reelline', (e) => { if (e.detail.changes) changes = e.detail.changes; });
 
   let news = { state: '', since: 0 };   // what the service last said of it, and since when
+  const inquire = asker();
   async function look() {
     let play;
     try {
-      play = await (await fetch(`/r/${id}/play.json?seen=${encodeURIComponent(seen)}`, { cache: 'no-store', headers: { ...placeHeaders(), ...owned } })).json();   // where the visitor is, for a reel to play instead, if no reel could be made
+      play = await inquire(`/r/${id}/play.json?seen=${encodeURIComponent(seen)}`, { cache: 'no-store', headers: { ...placeHeaders(), ...owned } });   // where the visitor is, for a reel to play instead, if no reel could be made
     } catch {
       play = { state: 'unreachable' };
     }
