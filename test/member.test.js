@@ -1072,5 +1072,6 @@ describe('the home page straight after paying', () => {
     assert.match(css, /\n {2}:root\[data-account="in"\] #make > :is\(\.mynotes, \.used-now, \.starters\) \{ grid-column: 1; grid-row: 2; \}\n {2}:root\[data-account="in"\] #make > \.starters \{ grid-column: 2; \}/, 'one row, so one top and one foot');
     assert.match(css, /\n:root\[data-account="in"\] #make \.mynotes-make\.is-empty:not\(:disabled\) \{ --bg: var\(--gold\);/);
     assert.match(css, /\n\.left-tag \{(?![^}]*(?:background|box-shadow))[^}]*\}/, 'how many are left is words, not a key');
+    assert.doesNotMatch(css, /\.left-tag \{[^}]*nowrap/, 'and words that may break, or the number runs out under the frame of the box in the biggest letters');
   });
 });

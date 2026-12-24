@@ -469,8 +469,9 @@ html:is(.translated-ltr, .translated-rtl) :is(.hero-lead, .mynotes-get) > font:h
 .just-paid .till-days span { padding: 0.1rem 0.25rem; font-size: 1.35rem; }
 .just-paid .till-days strong { margin-top: 0.3rem; font-size: 1.6rem; line-height: 1.15; letter-spacing: -0.02em; }
 .just-paid .till-days p { padding-inline: 0.2rem; font-size: 1.0625rem; line-height: 1.3; text-wrap: balance; }
-/* how many new reels are left, beside Make it: in words alone. In a box of its own, "40 left" looked like a key, and did not say of what (23 Dec 2026) */
-.left-tag { align-self: center; margin-inline: auto 0.9rem; font-weight: 700; font-size: 1.0625rem; white-space: nowrap; }
+/* how many new reels are left, beside Make it: in words alone. In a box of its own, "40 left" looked like a key, and did not say of what (23 Dec 2026).
+   Its words may break: they go to a row of their own first, and on the narrowest phone in the biggest letters even that is too short, where the number itself ran out under the box's frame (24 Dec 2026) */
+.left-tag { align-self: center; margin-inline: auto 0.9rem; font-weight: 700; font-size: 1.0625rem; }
 .left-tag:empty { display: none; }
 .left-tag:not(:empty) + .mynotes-make { margin-inline-start: 0; }
 /* small moving pictures to press, two by two: the ways to begin, and what to watch until more reels come */

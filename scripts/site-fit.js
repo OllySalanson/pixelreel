@@ -70,6 +70,13 @@
     return /size|strict/.test(style.contain) && style.overflowY === 'visible' && el.offsetParent && el.scrollHeight > el.clientHeight + 1;
   }).map((el) => (el.id ? `#${el.id}` : `.${[...el.classList].join('.')}`));
 
+  // what stands in the row of keys inside the box and runs out of its side, under the box's own frame: "3 reels left" lost its 3 there at 320 pixels in
+  // the biggest letters, for somebody signed in (24 Dec 2026). The page is no wider for it, and no word is cut in two, so nothing above sees it
+  const outOfRow = () => [...document.querySelectorAll('.mynotes-keys > *')].filter((el) => {
+    const row = el.parentElement.getBoundingClientRect(), at = el.getBoundingClientRect();
+    return at.width > 1 && el.checkVisibility() && (at.left < row.left - 1 || at.right > row.right + 1);
+  }).map((el) => `"${el.textContent.trim().replace(/\s+/g, ' ').slice(0, 24)}"`);
+
   // a page with no bar (a reel in another website's frame, /r/<id>/embed) has nothing to be on two rows
   const barRows = () => {
     const bar = document.querySelector('.top-in');
@@ -94,6 +101,8 @@
         if (cut.length) wrong.push(`cut in two: ${cut.slice(0, 8).join(' ')}`);
         const over = spilt();
         if (over.length) wrong.push(`words run out past the foot of ${over.slice(0, 4).join(', ')}`);
+        const out = outOfRow();
+        if (out.length) wrong.push(`runs out of the box's row of keys: ${out.join(', ')}`);
         const patterned = onPattern();
         if (patterned.length) wrong.push(`on a pattern: ${patterned.slice(0, 5).join(' | ')}`);
         // the menu under the little person, for somebody signed in: opened, measured, and closed again
