@@ -8,7 +8,7 @@ const draw = (way) => {
   const $ = (id) => document.getElementById(id), offer = $('you-offer'), css = document.createElement('style'), make = Object.assign(document.createElement('a'), { className: 'btn btn-gold', href: '/#make', id: 'you-make', textContent: 'Make a reel' });
   document.head.append(css); offer.before(make); offer.className = 'btn btn-paper you-offer'; $('you-reels-title').closest('li').hidden = true;
   css.textContent = '.you-ends:has(#you-make){display:flex!important;flex-wrap:wrap;gap:.75rem!important}.you-ends:has(#you-make)>.btn{flex:1 1 9rem;min-height:3.5rem}';
-  if (way === 'offer') { document.querySelector('p.you-offer').remove(); offer.textContent = 'Get 10 for £1 a month'; css.textContent += '@media(max-width:40rem){.you-ends:has(#you-make){flex-direction:column}}'; }
+  if (way === 'offer') { document.querySelector('p.you-offer').remove(); offer.textContent = 'Get 10 for £1 a month'; css.textContent += '@media(max-width:40rem){.you-ends:has(#you-make){flex-direction:column}.you-ends:has(#you-make)>.btn{flex:0 0 auto!important;width:100%}}'; }
 };
 const jobs = Object.keys(SIZES).flatMap((size) => ['today', 'swap', 'offer'].map((way) => [size, way]));
 let people = 0; await Promise.all(Array.from({ length: 5 }, async () => { for (let job; (job = jobs.shift());) {
