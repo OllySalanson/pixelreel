@@ -12,7 +12,7 @@
 import { sad } from '../site/js/gentle.js';
 import { aboutTheirs, emergencyIn, troubleIn } from '../site/js/trouble.js';
 import { has, tidied } from '../site/js/urgent.js';
-import { moods, namesOf } from '../src/grave.js';
+import { moods, realIn } from '../src/grave.js';
 import { stem, wordsOf } from './alike.mjs';
 import { ORDINARY } from './moment.mjs';
 import { TRY_KEPT, TRY_MORE, TRY_ONE } from './site.mjs';
@@ -251,9 +251,9 @@ export const isWonder = (asked) => asked.length <= WONDERS_MOST && !/\n/.test(as
 
 /** And whether every word of the `reel` made for it is as light, with nobody real in it. */
 export function isLight(reel, { asked = '', topic = null } = {}) {
-  const scenes = reel?.scenes ?? [], said = [reel?.title, ...scenes.flatMap((scene) => [scene.say, scene.caption])].filter(Boolean).map(String), named = namesOf(reel);
+  const scenes = reel?.scenes ?? [], said = [reel?.title, ...scenes.flatMap((scene) => [scene.say, scene.caption])].filter(Boolean).map(String);
   if (!scenes.length || reel.real?.length || (reel.tone && reel.tone !== 'plain') || moods(reel).some(Boolean) || said.some((line) => troubleIn(line) || emergencyIn(line))) return false;
-  if (sad(reel.title ?? '') || scenes.some((scene) => (scene.picture?.things ?? []).some((th) => th?.label && named(th.label)))) return false;
+  if (sad(reel.title ?? '') || realIn(reel).length) return false;
   return lightFor({ asked, title: reel.title, captions: said.join('\n'), topic }) && !wordsOf(said.join('\n')).some((word) => HEAVY.has(word));
 }
 

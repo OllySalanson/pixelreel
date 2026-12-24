@@ -75,6 +75,7 @@ describe('a reel\'s page', () => {
     assert.equal(told({}, light, { moment: 'child' }).bows, false);
     assert.equal(told({}, light, { moment: 'worry', bows: true }).bows, false);
     assert.equal(told({}, light, { moment: 'ordinary' }).bows, false, 'a line changed since took it back');
+    assert.equal(told({ said: 'Who was Henry VIII?' }, { ...light, reel: { ...POP, tone: 'calm' } }).bows, false, 'nobody cheers in it');
     const rung = told({}, light);
     rung.rung = true;
     assert.equal(rung.bows, false, 'the page has said who to ring');
