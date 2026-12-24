@@ -295,7 +295,7 @@ export function startLines({ player, id, key, raw, local, were = {}, onChange = 
   // every scene under the reel: its words are pressed there too, and changed in the player, with its picture over them
   const dress = () => {
     for (const [at, card] of [...(list?.children ?? [])].entries()) {
-      const words = card.querySelector('p:last-of-type');
+      const words = card.querySelector('p:not(.step-n)');   // and not what a letter says of it, under them (slip.js)
       if (words.querySelector('.sheet-line')) continue;
       const button = el('button', { type: 'button', className: 'sheet-line' }, pencil(), el('span', { textContent: words.textContent }));
       button.addEventListener('click', (e) => {

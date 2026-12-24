@@ -3,7 +3,7 @@ export const question = 'Why do old books smell so good?', title = 'OLD BOOKS';
 /** The line said over each scene, and about how long it lasts in seconds. */
 export const says = [
   'Old books smell sweet because their paper is slowly breaking down. That breakdown lets off warm, vanilla-like scents.',
-  'Much of the paper in old books was made from wood pulp, full of lignin. In new paper, that lignin stays locked tight inside.',
+  'Much of the paper in old books was made from wood pulp, full of lignin. A lot of today\'s book paper has had most of that taken out.',
   'Over years, air, light and warmth loosen the paper fibres. The lignin falls apart into smaller, scented pieces.',
   'Among them are vanillin, like real vanilla, and sweet-smelling furfural from the sugars in paper. They drift up from the page.',
   'Ink, glue and old leather covers add their own notes too. Together they make that dusty, cosy smell people love.',
@@ -50,17 +50,18 @@ export function draw(scene, t, px) {
 
   /** What a page is made of, very close, in the round at x, y: pale fibres, and the amber lignin that fills the gaps between them. f is how far the years have gone. */
   const WEAVE = [[-26, -14, 26, -20], [-26, -4, 26, -9], [-26, 8, 26, 1], [-26, 19, 26, 14], [-17, -26, -12, 26], [-4, -26, 1, 26], [11, -26, 8, 26], [22, -26, 19, 26]];
-  function weave(x, y, f, paper, edge) { px.rect(x - 24, y - 24, 49, 49, f < 0.35 ? AMB : '#8a5a2e'); for (const [i, L] of WEAVE.entries()) { const e = f * 2.4 * (i % 2 ? 1 : -1); px.outlined(() => { px.line(R(x + L[0]), R(y + L[1] + e), R(x + (L[0] + L[2]) / 2), R(y + (L[1] + L[3]) / 2 + 2 * S(i * 2)), paper, 5); px.line(R(x + (L[0] + L[2]) / 2), R(y + (L[1] + L[3]) / 2 + 2 * S(i * 2)), R(x + L[2]), R(y + L[3] - e), paper, 5); }, edge); } if (f < 0.35) for (const [i, [u, v]] of [[-15, -14], [-8, -11], [4, -13], [15, -15], [-20, 2], [-8, 1], [4, -1], [15, -3], [-19, 13], [-8, 13], [5, 10], [15, 8]].entries()) px.rect(x + u, y + v + (i % 2), 2, 1, AMB1); }
+  function weave(x, y, f, paper, edge, out = 0) { px.rect(x - 24, y - 24, 49, 49, out > 0.66 ? '#ece5d3' : out > 0.33 ? '#ecc98a' : f < 0.35 ? AMB : '#8a5a2e'); for (const [i, L] of WEAVE.entries()) { const e = f * 2.4 * (i % 2 ? 1 : -1); px.outlined(() => { px.line(R(x + L[0]), R(y + L[1] + e), R(x + (L[0] + L[2]) / 2), R(y + (L[1] + L[3]) / 2 + 2 * S(i * 2)), paper, 5); px.line(R(x + (L[0] + L[2]) / 2), R(y + (L[1] + L[3]) / 2 + 2 * S(i * 2)), R(x + L[2]), R(y + L[3] - e), paper, 5); }, edge); } if (f < 0.35) for (const [i, [u, v]] of [[-15, -14], [-8, -11], [4, -13], [15, -15], [-20, 2], [-8, 1], [4, -1], [15, -3], [-19, 13], [-8, 13], [5, 10], [15, 8]].entries()) if (i >= out * 12) px.rect(x + u, y + v + (i % 2), 2, 1, AMB1); }
 
   if (scene === 0) {
     // nose down to an old book: its page edges crumble, and a sweet smell goes up into the nose
     room(54); book(33, 53, 0.9, OLD, OLD1, OLD2, LEA, LEA1, '#8a6a44', 0.5 + 0.8 * E(0.1, 0.7)); side(88, 37 + E(0.05, 0.3), 0.98, -1, -0.14 * E(0.05, 0.3), { ...GIRL, shut: t > 0.3 ? 1 : 0, mouth: 'smile', glad: t > 0.4 }); crumbs(3, 7, 44, 15, 4, OLD); crumbs(57, 6, 46, 12, 3, OLD); const g = E(0.08, 0.5); ribbon(16, 34, 69, 40, 11, AMB, g, 0); ribbon(32, 36, 69, 41, 8, GOLD, g, 2); ribbon(47, 38, 69, 42, 4, RUST, g, 4); px.rect(0, 0, 107, 17, '#5e2f28'); return;
   }
   if (scene === 1) {
-    // a log unrolls into a clean white sheet; in the round glass its fibres, with the amber lignin tight between them
+    // a log unrolls into a clean white sheet; in the round glass its fibres, with the amber lignin between them, which then goes out of it
     px.rect(0, 0, 107, 61, SKY); px.rect(0, 45, 107, 16, '#7fbf6a'); px.rect(0, 45, 107, 1, '#a3d68c'); const f = E(0.04, 0.42), n = 64 * f; if (n > 2) { px.outlined(() => px.poly([[14, 43], [14 + n, 43], [22 + n, 57], [22, 57]], NEW), NEW2); px.outlined(() => { px.poly([[11 + n, 42], [15 + n, 42], [23 + n, 56], [19 + n, 56]], '#ffffff'); px.ellipse(21 + n, 56, 2.6, 2.6, '#ffffff'); px.ellipse(13 + n, 42.4, 2.2, 2, '#ffffff'); }, NEW2); px.set(R(21 + n), 56, NEW2); }
     px.outlined(() => { px.poly([[-4, 12], [18, 12], [18, 48], [-4, 48]], WOOD2); px.ellipse(18, 30, 13, 18, WOOD2); }); for (let i = 0; i < 5; i++) px.line(-2, 16 + i * 7, 8, 15 + i * 7, '#5e3820'); px.ellipse(19, 30, 11, 16, '#edc891'); for (const r of [0.8, 0.58, 0.36, 0.14]) { px.ellipse(19, 30, 11 * r, 16 * r, '#b9813f'); px.ellipse(19, 30, 11 * r - 1, 16 * r - 1, '#edc891'); }
-    const s = E(0.36, 0.5); if (s > 0) lens(76, 25, 5 + 17 * s, () => weave(76, 25, 0, '#ffffff', NEW2)); if (t > 0.5) { point(44, 23, 64, 23); px.label('lignin', 42, 17); const c = E(0.56, 0.66), y = 27 - 8 * (1 - c); if (c > 0.05) { px.outlined(() => { for (let q = PI; q <= 2 * PI; q += 0.08) px.rect(R(80 + 4 * C(q)), R(y - 5 + 5 * S(q)) - (c < 0.95 ? 2 : 0), 2, 2, STEEL); px.rect(76, R(y - 5), 2, 5, STEEL); px.rect(84, R(y - 5) - (c < 0.95 ? 2 : 0), 2, 5, STEEL); }); px.outlined(() => px.rect(73, R(y - 1), 16, 13, GOLD)); px.rect(74, R(y), 14, 1, CREAM); px.rect(80, R(y + 3), 2, 5, '#1a1a24'); px.rect(79, R(y + 3), 4, 2, '#1a1a24'); } } return;
+    const s = E(0.36, 0.5); if (s > 0) lens(76, 25, 5 + 17 * s, () => weave(76, 25, 0, '#ffffff', NEW2, E(0.62, 0.86))); if (t > 0.5 && t < 0.74) { point(44, 23, 64, 23); px.label('lignin', 42, 17); }
+    for (let i = 0; i < 16; i++) { const q = E(0.6 + 0.012 * i, 0.78 + 0.012 * i); if (q > 0 && q < 1) { const a = i * 2.4; speck(76 + (6 + (i % 4) * 4) * C(a) + 14 * q * C(a), 25 + (5 + (i % 3) * 4) * S(a) + 34 * q * q, i % 3 ? AMB : AMB1); } } return;
   }
   if (scene === 2) {
     // years go by: day after day the sun goes over the book, its white pages turn brown, and in the round glass the fibres part and the amber breaks into small sweet pieces

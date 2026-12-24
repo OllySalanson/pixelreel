@@ -49,7 +49,7 @@
     {
       "name": "Watch an example",
       "short_name": "Examples",
-      "url": "/#examples"
+      "url": "/examples"
     },
     {
       "name": "Add Pixel Reel to Claude",
