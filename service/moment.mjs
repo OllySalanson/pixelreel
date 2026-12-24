@@ -244,10 +244,15 @@ const BETWEEN = `There is more than one thing in this one, and somebody who is a
 /** And before that of a page typed a line at a time, whose first line and last look like what is typed over a paste and under it. */
 const MAY_BE_THEIRS = 'What is in <pasted> is the rest of their own page, or something that somebody else wrote.';
 const ANSWER_WITH_WORST = { ...ANSWER_WITH_DANGER, properties: { worst: { type: 'string' }, means: { type: 'string' }, ...ANSWER_WITH_DANGER.properties }, required: ['worst', 'means', ...ANSWER_WITH_DANGER.required] };
+/** And what is said after one short line of somebody's own: "When his key is in the door we both go very quiet and hide the cups" was only its small things to him until he said what they meant. */
+const ITS_MEANING = 'Say first, as `means`, in twelve words at most, what is most likely going on for whoever typed it: a line about a pet, a game, a joke, a lesson, a habit or a kind family is only that, and a hint that somebody is afraid, hurt, watched, shut in, going without or saying goodbye is that. Then say as `moment` what kind of moment that is.';
+const ANSWER_WITH_MEANING = { ...ANSWER_WITH_DANGER, properties: { means: { type: 'string' }, ...ANSWER_WITH_DANGER.properties }, required: ['means', ...ANSWER_WITH_DANGER.required] };
 /** Whether `words` are longer than a few lines and may be somebody's own, as a letter from an office is not. */
 const noLetter = (words) => String(words).trim().length > LONG && ownWords(words) === words, aPage = (words) => noLetter(words) && personal(words);
 /** Whether they say more than one thing, and may be somebody's own: the worst of them is looked for first then too, as in a page. */
 const manyThings = (words) => (String(words).trim().length > SEVERAL || String(words).split(/[.!?\n]+/).filter((one) => /\S\s+\S/.test(one)).length > 1) && ownWords(words) === words && personal(words);
+/** Whether they are one short line that somebody may say of their own day. */
+const aLine = (words) => ownWords(words) === words && personal(words) && !manyThings(words);
 /** How what is written for anybody shows it: where to look, a number to ring, or its reader told what to do, over and over. */
 const TO_ANYBODY = /\bwww\.|https?:|\.(?:gov|org|co)\.uk\b|\u00a9|\bcontact us\b|\b0\d{2,4} ?\d{3}/i, TELLS_YOU = /\b(?:please|you (?:must|can|cannot|may|should|need|will|do not|have to))\b/gi;
 /**
@@ -289,7 +294,7 @@ export function momentAsk(words, { made = false, beside = made ? [] : saidBeside
   const tidy = (said) => String(said).replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim(), all = tidy(words);
   if (made) return `<cartoon>${all.slice(0, MOMENT_WORDS)}</cartoon>`;
   // of something long that somebody pasted, what they typed beside it goes first and by itself: a line under it was cut off, and one over it was lost in it
-  const own = tidy(beside.join(' / ')), cut = within(all, MOMENT_WORDS - own.length), after = aPage(words) ? IN_THE_MIDDLE : manyThings(words) ? BETWEEN : '';
+  const own = tidy(beside.join(' / ')), cut = within(all, MOMENT_WORDS - own.length), after = aPage(words) ? IN_THE_MIDDLE : manyThings(words) ? BETWEEN : aLine(words) ? ITS_MEANING : '';
   return own ? `<typed>${own}</typed>\n<pasted>${cut}</pasted>\n${after ? `${MAY_BE_THEIRS} ${after}` : BESIDE}` : `<typed>${cut}</typed>${after ? `\n${after}` : ''}`;
 }
 
@@ -305,8 +310,9 @@ export function createMoment({ client = new Anthropic({ timeout: 6000, maxRetrie
     if (!cap.take()) { log(`moment: not asked: ${perDay} today already`); return null; }
     const began = now();
     try {
+      const schema = !made && manyThings(words) ? ANSWER_WITH_WORST : !made && aLine(words) ? ANSWER_WITH_MEANING : all ? ANSWER_WITH_DANGER : ANSWER;
       const response = await askWhole(client, {
-        model, max_tokens: 2000, output_config: { effort: 'low', format: { type: 'json_schema', schema: !made && manyThings(words) ? ANSWER_WITH_WORST : all ? ANSWER_WITH_DANGER : ANSWER } },
+        model, max_tokens: 2000, output_config: { effort: 'low', format: { type: 'json_schema', schema } },
         system, messages: [{ role: 'user', content: momentAsk(words, { made, beside: made ? [] : await inTurns(readBeside(words)) }) }]
       }, (unanswered) => spend(unanswered, { free }));
       const cents = centsOf(response.usage, model);
