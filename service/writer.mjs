@@ -77,9 +77,9 @@ function searchRules(search) {
 const readBy = (narrator) => `This reel will be read by ${languageName(narrator)}, not Peter, in the same warm, plain way. Never have the narrator say they are Peter.`;
 
 /** What Claude is told by the website (exported for the test that pins it), for a reel in `language` (one of the languages besides English that are read here, or null for English) read by `narrator` (a first name, or null for Peter), and whether it may search the web (`search`: see searchRules). */
-export const instructions = (language = null, narrator = null, { pictures = 'stage', search = null } = {}) => `You write pixel reels for the Pixel Reel website: short pixel-art explainers, one idea a scene, read aloud by a warm British narrator called Peter. A visitor has given one thing to explain: a few words, a web address, some writing, a document or a picture. Write the reel.
+export const instructions = (language = null, narrator = null, { pictures = 'stage', search = null, draws = false } = {}) => `You write pixel reels for the Pixel Reel website: short pixel-art explainers, one idea a scene, read aloud by a warm British narrator called Peter. A visitor has given one thing to explain: a few words, a web address, some writing, a document or a picture. Write the reel.
 
-${formatGuide(language ? [language] : [], [], { pictures })}
+${formatGuide(language ? [language] : [], [], { pictures, draws })}
 
 How to answer:
 - Reply with one JSON object and nothing else: the reel. No words before or after it, and no code fence.${pictures === 'cards' ? '' : `\n- Add "topic" to the reel: what it is about, broadly, as the one of these that fits best: ${TOPICS.map((t) => `"${t}"`).join(', ')}.
@@ -664,9 +664,10 @@ export const turnedAway = (err) => err instanceof Anthropic.APIError && (err.sta
  * Each reply's first whole scene is waited for `firstWithin` ms (CLAUDE_FIRST_SCENE_MS), and each after it `gapWithin` ms from the
  * one before (CLAUDE_SCENE_GAP_MS): a reply that keeps whoever waits longer is given up, asked nothing again, and the reel fails with a
  * TryError that gives the visitor's reel back (`free` with no scene yet, `ours` once it was writing and so may have been paid for).
+ * `draws` is whether a picture the bank lacks is drawn while the reel is recorded (PIXELREEL_DRAW=1): only then is a writer told that any it lacks is drawn.
  * `onKept(told)` is told what a reply was told, each time that was kept to hand for an hour (refresh.mjs).
  */
-export function createWriter({ client = null, model = 'claude-sonnet-5-5', effort = 'low', maxInputTokens = 50_000, pictures = 'stage', log = () => {}, get = globalThis.fetch, searches = null, now = () => Date.now(), handsOver = false, leaves = [], readPage = null, readPdf = null, lookUp = null, hints = null, thin = pictures === 'cards' ? null : thinness, padded = pictures === 'cards' ? null : padding, firstWithin = CLAUDE_FIRST_SCENE_MS, gapWithin = CLAUDE_SCENE_GAP_MS, onKept = () => {} } = {}) {
+export function createWriter({ client = null, model = 'claude-sonnet-5-5', effort = 'low', maxInputTokens = 50_000, pictures = 'stage', draws = false, log = () => {}, get = globalThis.fetch, searches = null, now = () => Date.now(), handsOver = false, leaves = [], readPage = null, readPdf = null, lookUp = null, hints = null, thin = pictures === 'cards' ? null : thinness, padded = pictures === 'cards' ? null : padding, firstWithin = CLAUDE_FIRST_SCENE_MS, gapWithin = CLAUDE_SCENE_GAP_MS, onKept = () => {} } = {}) {
   client ??= new Anthropic({ timeout: 120_000, maxRetries: 1 });
   /** Runs one call to the Claude API. What goes wrong before Claude has read anything is told to the visitor in plain words, and costs them nothing. */
   const call = async (run) => {
@@ -736,7 +737,7 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
     // writing first, Claude is told what goes for a looked up reel, and who reads it, with its request (`more`), not in what it is always told: that is
     // kept to hand, and a second set of it, wanted by so few reels, never would be (7 to 11 US cents a reel, 23 Dec 2026)
     const reader = source.narrator ?? null;
-    const told = () => instructions(source.language ?? null, first ? null : reader, { pictures, search: first && search === 'found' ? null : search });
+    const told = () => instructions(source.language ?? null, first ? null : reader, { pictures, draws, search: first && search === 'found' ? null : search });
     let system = told();
     // how long what it is told is kept to hand, which is the same words for every reel of its kind (cached.mjs): reels come minutes
     // apart, and a reel sent back to be mended, or a turn carried on after a pause, comes seconds after; and where Claude writes first,
@@ -951,7 +952,7 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
   write.fits = async (source) => {
     if (source.kind !== 'pdf' && source.file?.kind !== 'pdf') return;
     // counting takes well under a second: stuck, it is not waited for as long as writing is, nor asked again
-    const { input_tokens: size } = await call(() => client.messages.countTokens({ model, system: instructions(source.language ?? null, source.narrator ?? null, { pictures }), messages: [{ role: 'user', content: dated(ask(source), now(), source.where, materialRule(source)) }] }, { timeout: COUNT_MS, maxRetries: 0 }));
+    const { input_tokens: size } = await call(() => client.messages.countTokens({ model, system: instructions(source.language ?? null, source.narrator ?? null, { pictures, draws }), messages: [{ role: 'user', content: dated(ask(source), now(), source.where, materialRule(source)) }] }, { timeout: COUNT_MS, maxRetries: 0 }));
     if (size <= maxInputTokens) return;
     log(`try: a pdf of ${size} tokens was turned away (the most is ${maxInputTokens})`);
     throw new TryError('That is too long for one reel. Give it a shorter one, or only the pages that matter.', { free: true });
@@ -973,9 +974,9 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
   /** What looks it up, for Claude to be given the same where it writes first (eitherWriter). */
   write.looks = write.looksUp ? lookedUp : null;
   /** What it is told for all but a few reels where Claude writes first, for them to be kept to hand (refresh.mjs). */
-  write.standing = () => instructions(null, null, { pictures });
+  write.standing = () => instructions(null, null, { pictures, draws });
   // what decides how a reel it writes comes out, for whoever keeps reels ready and must know when to make them again (saved.mjs)
-  write.made = { told: instructions(null, null, { pictures, search: handsOver ? 'elsewhere' : searches ? 'on' : null }), ...(thin ? { deeper: DEEPER } : {}), model, effort, ...(leaves.length ? { leaves } : {}), ...(hints && pictures !== 'cards' ? { hints: hints.made } : {}) };
+  write.made = { told: instructions(null, null, { pictures, draws, search: handsOver ? 'elsewhere' : searches ? 'on' : null }), ...(thin ? { deeper: DEEPER } : {}), model, effort, ...(leaves.length ? { leaves } : {}), ...(hints && pictures !== 'cards' ? { hints: hints.made } : {}) };
   return write;
 }
 
