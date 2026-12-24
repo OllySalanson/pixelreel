@@ -10,7 +10,7 @@ import { campaignDays, CLAUDE_ADDRESSES, dayFullSays, inRanges, LIMITS, limitPro
 import { ONLY } from '../src/library.js';
 import { createMcpServer, EXAMPLE_REEL, EXAMPLE_STAGE_REEL, formatGuide, playerHtml, reelId, toolList } from '../service/mcp.mjs';
 import { promptList, promptMessages } from '../service/prompts.mjs';
-import { BusyError, byAccent, CRITIC_WAIT, isId, languageName, NARRATORS, newId, Reels, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
+import { BusyError, byAccent, CRITIC_WAIT, GOING, GOING_AGAIN_MS, isId, languageName, NARRATORS, newId, Reels, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
 import { reelFromData } from '../src/format.js';
 import { ICON_NAMES } from '../src/pictures.js';
 import { DRAWN_MAX, PLACE_SIZE, PLACES } from '../src/stage.js';
@@ -836,6 +836,56 @@ describe('the reels service', () => {
     reels.picture = async () => { assert.equal(await reels.remove(ready.id), true); return new Uint8Array([1]); };
     await reels.card(ready.id);
     assert.deepEqual(await store.list(`reels/${ready.id}`), []);
+  });
+
+  it('deletes all of a reel, even when the store will not give one file up just then, or the service stops half way', async (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    const store = freshStore(), said = [], remove = store.remove.bind(store);
+    let stuck = '';
+    store.remove = async (key) => {
+      if (stuck && key.startsWith('reels/') && !key.endsWith(stuck)) {   // all but one of its files go, as a bucket's do
+        for (const each of await store.list(key)) if (!each.endsWith(stuck)) await remove(each);
+        if ((await store.list(key)).length) throw new Error('slow down');
+        return;
+      }
+      if (stuck && key.endsWith(stuck)) throw new Error('slow down');
+      await remove(key);
+    };
+    const reels = new Reels({ store, record: fakeRecord, video: fakeVideo, log: (l) => said.push(l) });
+    const make = async () => { const { id } = await reels.create(tea); await reels.idle(); await store.put(`reels/${id}/video.mp4`, 'x'); return id; };
+
+    // one file will not go: the reel is gone for everybody at once all the same, and that file when it is asked for again
+    const id = await make();
+    stuck = 'video.mp4';
+    assert.equal(await reels.remove(id), true);
+    assert.equal(await reels.status(id), null, 'nobody can open it');
+    assert.deepEqual(await store.list(`reels/${id}`), [`reels/${id}/video.mp4`]);
+    assert.deepEqual(await store.list(GOING), [`${GOING}/${id}`], 'and the store itself says there is more to do');
+    assert.ok(said.some((l) => l.startsWith(`${id}: deleted, but not all of it`)));
+    stuck = '';
+    t.mock.timers.tick(GOING_AGAIN_MS);
+    while ((await store.list(GOING)).length) await new Promise((ok) => setImmediate(ok));
+    assert.deepEqual(await store.list(`reels/${id}`), [], 'nothing of it is left');
+
+    // the service stops before that: the next copy finishes it, its status too, if that was what would not go
+    for (const file of ['video.mp4', 'status.json']) {
+      const next = await make();
+      stuck = file;
+      assert.equal(await reels.remove(next), true);
+      stuck = '';
+      const after = new Reels({ store, record: fakeRecord, video: fakeVideo });
+      await after.wake(Promise.resolve());
+      assert.deepEqual([await store.list(`reels/${next}`), await store.list(GOING), await after.status(next)], [[], [], null], file);
+    }
+
+    // where not even its mark can be put, nothing is begun, and whoever asked may ask again
+    const last = await make(), put = store.put.bind(store);
+    store.put = async (key, bytes) => { if (key.startsWith(GOING)) throw new Error('slow down'); await put(key, bytes); };
+    await assert.rejects(reels.remove(last), /slow down/);
+    assert.equal((await reels.status(last)).state, 'ready');
+    store.put = put;
+    assert.equal(await reels.remove(last), true);
+    assert.deepEqual(await store.list(`reels/${last}`), []);
   });
 
   it('carries on after a restart with the jobs that were waiting', async () => {
