@@ -52,6 +52,10 @@ export function telly(t, px, dark = false) {
   const { cells, told } = fuzz(t);
   px.grid(cells, SCREEN.cols, [...GREYS, ...GOLDS], SCREEN.x * CELL, SCREEN.y * CELL, CELL);
   for (const [x, y] of [[0, 0], [SCREEN.cols - 1, 0], [0, SCREEN.rows - 1], [SCREEN.cols - 1, SCREEN.rows - 1]]) box(LINE, SCREEN.x + x, SCREEN.y + y, 1, 1);
+  // and what a set says in its corner when nothing comes in, on a plate of its own: on the fuzz itself it could not be read
+  const plate = Math.ceil((px.textW('NO SIGNAL', 16) + 8) / CELL);
+  box(LINE, SCREEN.x + 1, SCREEN.y + 1, plate, 6);
+  px.text('NO SIGNAL', (SCREEN.x + 1) * CELL + 4, (SCREEN.y + 1) * CELL + 1, 16, GOLDS[1]);
   // two dials, each turned its own way, and what the sound comes out of
   for (const [y, turned] of [[14, [5, 2]], [27, [7, 3]]]) {
     for (const [colour, all] of [[LINE, [[3, 0, 5, 11], [0, 3, 11, 5], [2, 1, 7, 9], [1, 2, 9, 7]]], [CREAM, [[3, 1, 5, 9], [1, 3, 9, 5], [2, 2, 7, 7]]]]) for (const [dx, dy, w, h] of all) box(colour, 86 + dx, y + dy, w, h);

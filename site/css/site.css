@@ -1322,18 +1322,18 @@ html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-l
 .signal { margin: var(--u); background: var(--night);
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line), calc(var(--u) * 3) calc(var(--u) * 3) 0 0 rgba(20, 27, 45, 0.16); }
 .signal canvas { width: 100%; height: auto; aspect-ratio: 16 / 9; image-rendering: pixelated; }
-/* where a reel has gone (signal.js): an old set with the page round it. On a phone it stands between what happened and what the fuzz was;
-   beside each other, it has the second column to itself, and the words stand together in the first */
+/* where a reel has gone (signal.js): what happened and what to do about it on one side, and on the other an old set, with what its fuzz was and the
+   reel that tells it under it. On a phone they stand one under another, and what Pixel Reel is comes last */
 .telly { margin: 0; }
 :root:not([data-scripts]) :is(.telly, .fuzz-ours) { display: none; }   /* nothing draws on it: it was a hole the size of a telly */
 .telly canvas { width: 100%; height: auto; aspect-ratio: 16 / 9; image-rendering: pixelated; }
-.duo.fuzz { grid-template-rows: auto auto; row-gap: 0; }
-.fuzz > .head { align-self: end; }
-.fuzz > .telly { grid-area: 1 / 2 / span 2; }
-.fuzz > .fuzz-was { align-self: start; margin-top: 1.25rem; }
-.fuzz-was .btn { margin-top: 1.5rem; }
+.duo.fuzz { grid-template-rows: auto auto; row-gap: 0; align-items: start; }
+.fuzz-said { grid-row: span 2; align-self: center; }
+.fuzz > .telly { grid-area: 1 / 2; }
+.fuzz > .fuzz-was { grid-area: 2 / 2; margin-top: 1rem; }
+.fuzz-was .btn { margin-top: 1.25rem; }
 .fuzz-was .btn small { display: block; font-size: 1rem; font-weight: 500; }
-.fuzz-was .fuzz-us { margin-top: 1.25rem; }
+.fuzz-us { margin-top: 1.5rem; }
 
 /* ---------------------------------------------------------------- adding it to a phone */
 /* what is only for someone who has Pixel Reel on their home screen, and what is only for
@@ -2557,7 +2557,9 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
    press's Press Play! ran off a 320 or 360 screen (round P1). On the screen only: a printed page keeps its own room. */
 @media (max-width: 60rem) {
   .duo, .pocket .duo { grid-template-columns: minmax(0, 1fr); }
-  .fuzz > .telly { grid-area: auto; margin-top: 0.75rem; }
+  .fuzz > :is(.telly, .fuzz-was) { grid-area: auto; margin-top: 0.75rem; }
+  .fuzz-said { display: contents; }
+  .fuzz-us { order: 1; }
   .walk-step { grid-template-columns: auto minmax(0, 1fr); }
   .walk-step > .shot, .walk-step > .box { grid-column: 2; width: min(100% - var(--u) * 2, 26rem); }
   /* steps go as many across as fit with their words whole: three on a tablet, one on a phone, fewer with bigger letters */
