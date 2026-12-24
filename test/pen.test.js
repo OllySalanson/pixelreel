@@ -7,6 +7,9 @@ import { BLACKED_SAYS, blackedOut, penned, sentFile, startNotes, UNBLACKED_SAYS 
 import { fakeContext } from './fake-canvas.js';
 import { settle } from './small-page.js';
 
+/** Waits for the thing itself, however slow the machine is: a time by the clock was too short on a busy one. */
+const until = async (there, most = 20_000) => { for (const end = Date.now() + most; !there() && Date.now() < end;) await settle(5); };
+
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
 describe('the black pen', () => {
@@ -100,8 +103,8 @@ describe('the black pen', () => {
         const box = {
           sent, pen, key, says: () => parts['mynotes-says'].textContent, item: () => parts['mynotes-list'].kids.find((one) => (one.className ?? '').includes('is-file')),
           make: () => { for (const fn of heard.get(parts['mynotes-add']).submit) fn({ preventDefault() {} }); },
-          clip: async (...names) => { parts['mynotes-files'].files = names.map(jpg); parts['mynotes-files'].fire('change'); await settle(40); },
-          open: async () => { box.item().find((one) => (one.className ?? '').includes('mynotes-pen')).fire('click'); await settle(); },
+          clip: async (...names) => { parts['mynotes-files'].files = names.map(jpg); parts['mynotes-files'].fire('change'); await until(() => box.item()?.find((one) => (one.className ?? '').includes('mynotes-pen')) && (names.length < 2 || /2 photos added/.test(box.says()))); },
+          open: async () => { box.item().find((one) => (one.className ?? '').includes('mynotes-pen')).fire('click'); await until(() => pen()?.open && pen().find((one) => one.tag === 'canvas').of); },
           rub: () => { const photo = pen().find((one) => one.tag === 'canvas'); for (const type of ['pointerdown', 'pointermove', 'pointerup']) photo.fire(type, { clientX: type === 'pointerdown' ? 100 : 400 }); }
         };
         await work(box);
@@ -121,12 +124,14 @@ describe('the black pen', () => {
           holding = true;
           box.key('Done').fire('click');
           box.make();
+          await until(() => held.length);
           await settle();
           assert.deepEqual([box.sent, box.pen().gone, box.pen().find((one) => one.className === 'pen-says').textContent], [[], undefined, 'One moment.'], 'nothing goes, and the pen stays over the page');
           box.make();
           holding = false;
           for (const go of held) go();
-          await settle(60);
+          await until(() => box.sent.length && box.pen().gone);
+          await settle();
           assert.equal(box.sent.length, 1, 'and then it is made, once');
           assert.deepEqual(named(box.sent), []);
           assert.match(box.sent[0], /^black over/);
@@ -144,7 +149,7 @@ describe('the black pen', () => {
         broken = true;
         assert.equal(box.pen().fire('cancel'), false, 'Escape waits as well, where the browser lets it');
         box.make();
-        await settle(60);
+        await until(() => box.says() === UNBLACKED_SAYS);
         box.make();
         await settle(60);
         assert.deepEqual([box.sent, box.item(), box.says()], [[], undefined, UNBLACKED_SAYS]);
@@ -159,7 +164,7 @@ describe('the black pen', () => {
         await opening;
         assert.deepEqual(box.sent, []);
         box.pen().fire('cancel');
-        await settle(60);
+        await until(() => box.sent.length);
         assert.equal(named(box.sent).length, 1, 'nothing was blacked out, so it is the photo they gave');
       });
     });
