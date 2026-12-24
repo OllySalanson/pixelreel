@@ -138,7 +138,7 @@
 {"name":"rattle","says":"a baby's rattle","words":["baby rattle"]}
 {"name":"moses-basket","says":"a Moses basket","words":["bassinet","baby basket","bassinette","baby moses basket"]}
 {"name":"cot-mobile","says":"a mobile that hangs over a cot","words":["baby mobile","hanging mobile","crib mobile","nursery mobile","baby cot mobile"]}
-{"name":"baby-carrier","says":"a baby carrier","words":["baby sling","papoose"]}
+{"name":"baby-carrier","says":"a blue baby carrier with a teddy bear in it","words":["baby sling","papoose"]}
 {"name":"baby-car-seat","says":"a baby car seat","words":["infant car seat","car seat","baby capsule"]}
 {"name":"stair-gate","says":"a stair gate","words":["baby gate","safety gate","baby stair gate","stair safety gate","child safety gate","baby safety gate"]}
 {"name":"playpen","says":"a playpen","words":[]}

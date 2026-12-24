@@ -709,6 +709,19 @@ describe('what happens on a stage: the events', () => {
     assert.equal(facing('sheep', 'far-right', 'middle', { flip: true }), 'as drawn', 'even one that had come from the left');
   });
 
+  it('shows the whole of a thing in the air, however tall: the top star of a Southern Cross was past the top', () => {
+    const box = (rows) => {
+      const g = fakeContext();
+      createKit(g).picture({ type: 'stage', place: 'night', things: [{ id: 'a', is: 'tall-flag', spot: 'middle', up: true, label: 'Flag' }], moves: [{ do: 'pulse', on: 'a', at: 9 }] }, 3, { 'tall-flag': { rows, colours: { z: '#123456' } } });
+      const own = g.rects.filter((r) => r.c === '#123456');
+      return [Math.min(...own.map((r) => r.y)), Math.max(...own.map((r) => r.y + r.h))];
+    };
+    const row = 'z'.repeat(12), none = '.'.repeat(12);
+    for (const n of [21, 24, 26]) { const [top, foot] = box(Array(n).fill(row)); assert.ok(top >= 0 && foot - top === n * 3, `${n} rows, from ${top} to ${foot}`); }
+    for (const n of [8, 16, 20]) assert.equal(box(Array(n).fill(row))[1], AIR, 'and one that fits is where it was');
+    assert.equal(box([...Array(8).fill(none), ...Array(16).fill(row)])[1], AIR, 'as is one whose top rows are empty');
+  });
+
   it('cheers everyone on the stage, each jumping in turn, when a cheer names nobody', () => {
     const p = { type: 'stage', place: 'outside', things: [{ id: 'a', is: 'woman', spot: 'left' }, { id: 'b', is: 'man', spot: 'right' }, { id: 'c', is: 'tall', spot: 'middle' }], moves: [{ do: 'cheer', at: 1 }] };
     const feet = (t, colour) => { const g = fakeContext(); createKit(g).picture(p, t, drawn); return Math.max(...g.rects.filter((r) => r.c === colour).map((r) => r.y + r.h)); };

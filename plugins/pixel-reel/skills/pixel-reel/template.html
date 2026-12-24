@@ -53,6 +53,8 @@ body[data-opens="title"] .bigplay, body[data-opens="card"] .bigplay { top: 72%; 
 
 .caption { min-height: 150px; background: var(--bar); border: 4px solid var(--cream);
   border-radius: 0 0 4px 4px; padding: 12px 20px 14px; font-size: 23px; line-height: 1.55; letter-spacing: 0.3px; }
+/* each line reads the way its own first letter does: in Arabic and Hebrew its full stop stood at its start */
+.caption .title, .caption .body { unicode-bidi: plaintext; }
 .caption .title { font: 34px 'Orange Kid', monospace; color: var(--gold); display: block; margin-bottom: 4px; }
 /* the running time sits on the caption's heading line, at the right */
 .caption .time { float: right; font: 26px 'Orange Kid', monospace; color: var(--muted); margin: 6px 0 0 16px; white-space: nowrap; }
@@ -8229,6 +8231,12 @@ function stepBack(t, p, times, things) {
 /** How far into its round something that repeats `every` so many seconds is, `since` it began. The round it is in as it rests is its last. */
 const inRound = (since, every, rests) => (since < Math.ceil(rests / every) * every ? since % every : Infinity);
 
+/** Where the foot of a thing in the air is, drawn from `rows` at `sc`: AIR, or lower where it is too tall to be seen whole above that, as a flag of the Southern Cross lost its top star. */
+function aloft(rows, sc) {
+  const tall = rows ? (rows.length - Math.max(0, rows.findIndex((row) => /[^.]/.test(row)))) * sc : 0;
+  return tall > AIR ? tall + 2 : AIR;
+}
+
 /**
  * Where every thing is at time t: its middle, its box, whether it is there yet, how far it has faded, and what is happening to it (its pose).
  * Held `still`, what is only plain part of the way through is held there (HELD).
@@ -8238,7 +8246,7 @@ function layout(t, p, times, drawn, still = false) {
   p.things.forEach((th, index) => {
     const sc = SIZES[th.size ?? 'medium'], cast = CAST.includes(th.is), drawing = cast ? null : thingDrawing(th, drawn), rows = drawing?.rows;
     const w = cast ? 14 * sc : Math.max(...rows.map((r) => r.length)) * sc, h = cast ? 15 * sc + 2 : rows.length * sc;
-    things.set(th.id, { ...th, index, drawing, sc, w, h, x: SPOTS[th.spot], feet: th.up ? AIR : GROUND, from: opens ? index * ENTERS : comes[index], breathes: opens && Object.hasOwn(PEOPLE, th.is), gone: Infinity, walking: false, events: [] });
+    things.set(th.id, { ...th, index, drawing, sc, w, h, x: SPOTS[th.spot], feet: th.up ? aloft(rows, sc) : GROUND, from: opens ? index * ENTERS : comes[index], breathes: opens && Object.hasOwn(PEOPLE, th.is), gone: Infinity, walking: false, events: [] });
     if (th.stain && drawing) things.get(th.id).drawing = stained(drawing, STAINS[th.stain], 1, isSomeone(th));
   });
   // a thing put on another by its name alone drops onto it, and is on the stage from then on
@@ -10504,6 +10512,9 @@ const W = 320;
 const H = 180;
 const FONT = "'Orange Kid', monospace";
 
+/** Which way `str` is read, by its first letter, as a browser tells it: 'rtl' for Arabic, Hebrew and their like. Drawn the other way, its full stop or "?" stands at its start. */
+const directionOf = (str) => (/^\P{L}*[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}]/u.test(str) ? 'rtl' : 'ltr');
+
 /** Palette letters for px.sprite(), from palette.js. Any other character is used as a CSS colour. */
 const PALETTE = SPRITE_PALETTE;
 
@@ -10604,7 +10615,7 @@ function createKit(g, images = {}) {
 
     /** Pixel-font text. `align` is 'left', 'center' or 'right'; `shadow`, a colour, adds a drop shadow. */
     text(str, x, y, size = 12, col = '#fdf6e3', align = 'left', shadow = null) {
-      g.font = size + 'px ' + FONT; g.textBaseline = 'top'; g.textAlign = align;
+      g.font = size + 'px ' + FONT; g.textBaseline = 'top'; g.textAlign = align; g.direction = directionOf(str);
       if (shadow) { g.fillStyle = shadow; g.fillText(str, Math.round(x) + 1, Math.round(y) + 1); }
       g.fillStyle = col;
       g.fillText(str, Math.round(x), Math.round(y));
@@ -10922,7 +10933,7 @@ function createKit(g, images = {}) {
   return px;
 }
 
-return { W, H, FONT, PALETTE, EASE, rand, createKit };
+return { W, H, FONT, directionOf, PALETTE, EASE, rand, createKit };
 })();
 
 __m['timing.js'] = (() => {

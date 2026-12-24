@@ -153,7 +153,7 @@
 {"name":"gladiator-helmet","says":"a metal helmet with a face grille and a crest","words":["gladiators helmet","gladiatorial helmet","gladiator helm","roman gladiator helmet"]}
 {"name":"goblet","says":"a fancy metal cup on a stem with jewels","words":["chalice","jeweled chalice","pouring chalice","jewelled chalice","jeweled goblet","jewelled goblet","goblet cup"]}
 {"name":"gold-collar","says":"a wide gold collar worn round the neck and shoulders","words":["golden collar","gold collar necklace","gold neck collar","golden neck collar","gold broad collar"]}
-{"name":"greek-armour","says":"a bronze chest plate, crested helmet and round shield","words":["greek armor","hoplite armour","hoplite armor","hoplite panoply","ancient greek armour","ancient greek armor","hoplite gear","greek hoplite armor"]}
+{"name":"greek-armour","says":"a bronze chest plate, a leather skirt and a round shield","words":["greek armor","hoplite armour","hoplite armor","hoplite panoply","ancient greek armour","ancient greek armor","hoplite gear","greek hoplite armor"]}
 {"name":"guy-fawkes-mask","says":"a white smiling mask with a thin moustache and pointed beard","words":[]}
 {"name":"halberd","says":"a long pole with an axe blade and a spike on top","words":["halberd weapon","medieval halberd"]}
 {"name":"hill-fort","says":"a hill ringed with earth banks and ditches","words":["iron age hillfort","ancient hillfort"]}

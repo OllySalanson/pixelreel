@@ -3108,7 +3108,9 @@ stands for ("Router"). Only a more exact picture of the same name may take its p
 bat's (`named` in `service/swap.mjs`; 23 Dec 2026). It is asked from words alone, about any reel, whoever wrote it. Each swap changes
 which picture a thing (or what a move sends, or turns a thing into) is, and nothing else: never a
 word, a label, a place or a person, and never a plain card, which the matcher has judged. Where all
-of them together would not play, those that do are kept. The look has fifteen seconds
+of them together would not play, those that do are kept. What drives, flies or walks across the scene
+is only swapped for what could do so too: a van on its way from Sweden had become Sweden's map, which
+drove off down the road (23 Dec 2026). The look has twenty seconds
 (`SWAP_WITHIN_MS`) and takes about six, costs about a tenth of a US cent, is logged as `swap:` with what it
 changed, and whatever goes wrong, the reel goes on to the critic as it was. It is off with
 `PIXELREEL_SWAP=0`, and with `PIXELREEL_PICTURES=cards`.
@@ -3135,6 +3137,27 @@ readers called 51 wrong: being told the pictures that fit had mended most of the
 what no picture shows (a laboratory's incubator, the plates of cartilage in a throat), and a person
 labelled as a thing (a boy as "Water gun"), which it leaves alone. Muse Ember's gained most; those were
 written before writers were told the pictures that fit, and none written since has been tried.
+
+### What a line names and nobody can see
+
+The same look brings on a thing the narrator names that is nowhere in the scene: "Yeast is alive", over
+a lump of dough, though the bank has yeast (`addsIn` and `broughtOn` in `service/swap.mjs`). Of the ten
+newest reels people had made on 23 Dec 2026, five had such a scene, ten scenes in all, and it was the
+commonest fault in them. Claude says of each line what it is about, in two or three of its own words,
+whether the scene shows it, and if not, which picture does. It then drops in as those words are said.
+
+- One to a scene at most, only on a stage, never a person or a place, and only where the words copied
+  are really in the line and name the picture (`saidOf`): asked not to, Claude still names now and then
+  what a line only hints at.
+- Nothing there is moved, and it goes where nobody stands or walks to, with room on both sides
+  (`standsClear`). Where there is none, or the scene has all the things or moves it may have, it is left
+  out. What belongs in the sky goes up in it.
+- It has a label where the others in the scene have one.
+
+Tried on those ten and on 23 reels made for a test, 207 scenes, twice over: seven things one time and
+six the next, the same ones, all in the ten, and none in a scene that wanted nothing. Two fresh Claudes
+then saw each scene with and without what came on, not told which was which. Both preferred six of the
+seven with it, and they split on the seventh, a needle whose drawing is odd (23 Dec 2026).
 
 ## The fact check
 

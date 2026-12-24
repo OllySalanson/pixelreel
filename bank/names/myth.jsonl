@@ -31,7 +31,7 @@
 {"name":"troll","says":"a big-nosed troll with shaggy hair","words":[]}
 {"name":"unicorn","says":"a white horse with one horn on its head","words":["unicorn horse","magical unicorn","magic unicorn","one horned horse"]}
 {"name":"vampire-fang","says":"a long sharp white tooth with a drop of blood","words":["vampire tooth","vampire teeth"]}
-{"name":"werewolf","says":"a hairy wolf-person howling at the moon","words":["wolfman","lycanthrope","werewolf monster","werewolf creature","howling werewolf"]}
+{"name":"werewolf","says":"a hairy wolf-person with claws and torn blue trousers","words":["wolfman","lycanthrope","werewolf monster","werewolf creature","howling werewolf"]}
 {"name":"wizard-staff","says":"a long wooden staff with a glowing crystal","words":["wizards staff","magic staff","witch staff","witchs staff","sorcerers staff","mage staff","crystal staff"]}
 {"name":"wyvern","says":"a dragon with two legs, wings and a barbed tail","words":["wyvern dragon","two legged dragon","wyvern creature"]}
 {"name":"zombie","says":"a green zombie with its arms stretched out","words":["shambling zombie","zombie monster","walking corpse","undead zombie","zombie creature"]}
