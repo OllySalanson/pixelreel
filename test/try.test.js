@@ -499,6 +499,9 @@ describe('the writer', () => {
     await write({ kind: 'notes', notes: ['https://a.example/1', 'https://b.example/2', 'https://c.example/3', 'and https://d.example/4'] });
     assert.deepEqual(client.asked[3].tools, reader(PAGES_MOST), 'never more than three');
     assert.match(client.asked[3].messages[0].content, /The visitor gave 4 web addresses\. Read only the first 3 of them with web_fetch/);
+    // whoever gave the fourth thought it was in the reel: the other writer was told to say so, and Claude was not
+    assert.match(client.asked[3].messages[0].content, /which one could not be read\. Say plainly, early on, that only the first 3 were read\.\n\n\(Today is /);
+    for (const i of [0, 1, 2]) assert.doesNotMatch(client.asked[i].messages[0].content, /only the first/, 'nothing is said where all of them are read');
     await write({ kind: 'notes', notes: ['www.example.com/a', 'what does https://www.example.com/a say?'] });
     assert.deepEqual(client.asked[4].tools, reader(1), 'the same page named twice is read once');
     assert.doesNotMatch(client.asked[4].messages[0].content, /web addresses/, 'one page is read as ever');
@@ -917,12 +920,26 @@ describe('the writer', () => {
     assert.equal(client.asked.length, 0, 'Claude was never asked, so it cost nothing');
   });
 
+  it('has the reel say so where more repositories are given than one reel reads', async () => {
+    const client = fakeClient(...Array(2).fill(0).map(() => reply(JSON.stringify(tea))));
+    const get = async (url) => new Response(url.endsWith('/readme') ? '# A game' : JSON.stringify({ name: url.split('/').at(-1), owner: { login: 'octo-example' }, html_url: url.replace('api.github.com/repos', 'github.com') }), { status: 200 });
+    const write = createWriter({ client, get }), link = (name) => `https://github.com/octo-example/${name}`;
+    await write({ kind: 'notes', notes: ['one', 'two', 'three'].map(link) });
+    const told = client.asked[0].messages[0].content;
+    assert.equal(told.match(/is a GitHub repository\./g).length, 2, 'two at most, each as much as a page');
+    assert.match(told, /\n\nThe visitor gave 3 GitHub repositories, and only the first 2 were read: say so plainly, early on\.\n\n\(Today is /);
+    await write({ kind: 'notes', notes: ['one', 'two'].map(link) });
+    assert.doesNotMatch(client.asked[1].messages[0].content, /only the first/);
+  });
+
   it('gives Claude no more of a README than a page', async () => {
     const client = fakeClient(reply(JSON.stringify(tea)));
     const long = `# Long\n\n${'word '.repeat(20_000)}`;
     await createWriter({ client, get: fakeGitHub({ [PALLET]: { ...palletDetails, description: null, topics: [], language: null }, [`${PALLET}/readme`]: long }) })({ kind: 'notes', notes: ['https://github.com/octo-example/heist-game'] });
     const readme = /README:\n([^]*)\n-{10}\n\n\(Today is /.exec(client.asked[0].messages[0].content)[1];
-    assert.equal(readme.length, README_MOST);
+    const goesOn = '\n(The README goes on. This is its first part.)';
+    assert.ok(readme.endsWith(goesOn), 'and it is told so, as it is of a page, or it takes the first part for all there is');
+    assert.equal(readme.length, README_MOST + goesOn.length);
     assert.match(client.asked[0].messages[0].content, /Repository: octo-example\/heist-game\nREADME:/, 'what it lacks is left out');
   });
 
