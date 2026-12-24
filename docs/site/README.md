@@ -8960,3 +8960,14 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | The end of a reel on a laptop and a phone: before, then now |
 | --- |
 | ![Two pictures each of a laptop and a phone. Before: a black box that says That is your reel. Now: the answer, such as Tiny germs blow gas bubbles in the cheese, across a night sky, over Reelie and everything from the reel standing in a row on a stage](log/v434-everybody-back-on.jpg) |
+
+### Version 435
+
+- **Somebody sent a reel is shown that reel, and nothing of how it came to be.** Bea asked for one reel for herself, then another beside it to send to
+  her dad. The page she sent him said "< Before this:" over the player, with the name of the first one, and led him to it. Now only whoever made a reel is
+  led back to the one before it, on the devices that have its key. What was typed for a reel is kept to whoever typed it in the same way
+  (docs/service.md, "What somebody typed is theirs"). For whoever made it nothing has changed.
+
+| The second of two reels, opened by somebody it was sent to, on a laptop and a phone: before, then now |
+| --- |
+| ![Two pictures each of a laptop and a phone. Before: over the player, Before this: How a volcano works, underlined, as a way to it. Now: the player alone under A pixel reel: a short cartoon, read aloud](log/v435-sent-the-second.jpg) |

@@ -2349,6 +2349,20 @@ describe('the service over HTTP', async () => {
       const writing = await mine.begin('Being written');
       const early = await client.callTool({ name: 'get_reel', arguments: { id: writing.id } });
       assert.equal(early.structuredContent.reel, undefined, 'a reel with no scenes yet has none to give');
+
+      // one made on the website, asked after by whoever was sent its link: what it says, never what was typed for it, nor the link of
+      // the reel it was made from, nor what the service notes of it for itself (real-life F34 and F35, 24 Dec 2026)
+      const bed = await mine.begin('Dry nights', { notes: ['why does Bea wet the bed?'], from: { what: 'question' }, cannot: 'logo', made: { way: 'website', place: 'GB' } });
+      const trip = await mine.begin('Packing for a trip', { follows: bed.id, sameMaker: true, notes: ['can Bea go?'], from: { what: 'question' }, cannot: 'logo', made: { way: 'website', place: 'GB' } });
+      await mine.write(trip.id, { ...tea, title: 'Packing for a trip', topic: 'family', general: false, reach: 'uk' }, { careful: () => true });
+      await mine.idle();
+      const sent = await client.callTool({ name: 'get_reel', arguments: { id: trip.id } });
+      assert.deepEqual(Object.keys(sent.structuredContent).sort(), ['created', 'id', 'message', 'reel', 'scenes', 'seconds', 'state', 'title', 'topic', 'video', 'watch']);
+      assert.doesNotMatch(JSON.stringify(sent), new RegExp(`${bed.id}|Dry nights|Bea|logo`));
+      await mine.fail(bed.id, 'Claude will not say why Bea wets the bed.', { plain: false });
+      const failed = await client.callTool({ name: 'get_reel', arguments: { id: bed.id } });
+      assert.doesNotMatch(JSON.stringify(failed), /Bea|wets/);
+      assert.match(words(failed), /could not be made\. Claude could not make a reel about that\. Try something else\.$/m);
       await client.close();
     } finally {
       other.close();
