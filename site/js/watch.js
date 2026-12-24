@@ -25,7 +25,7 @@ import { drawnAs, NOBODY, readYou, youAs } from './looks.js';
 import { startWhich } from './which.js';
 import { sad } from './gentle.js';
 import { MAYBE_MS, Moment, paintQuiet } from './quiet.js';
-import { personal, troubleIn } from './trouble.js';
+import { troubleIn } from './trouble.js';
 import { MAYBE_UNDER, sayMaybe, sayTrouble } from './trouble-lines.js';
 import { fitCanvas, PRESSED, ReelPlayer } from './player.js';
 import { askedToPlay, askToPlay, CANNOT_PLAY, endOf, LONG_NAME, readable, readReel, readyWords, showOf, steadyReady, stepOf, tellUnheard, waitingFor, wholeSentences, youIn } from './reels.js';
@@ -217,26 +217,28 @@ export function startWatching() {
   const moment = new Moment({ said, rule, urgent: own999, playful: 'playful' in holder.dataset });
   const sayAbove = (unmade) => {
     if (own999 || (unmade && urgent && !moment.trouble)) sayUrgent(above, urgent, currentPlace());
-    else if (moment.trouble) sayTrouble(above, moment.trouble, currentPlace());
+    else if (moment.trouble) sayTrouble(above, moment.trouble, currentPlace(), Date.now(), { also: moment.also });
     else if (moment.unsure) sayMaybe(above, currentPlace());
-    if (maybe) maybe.hidden ||= !above.hidden;   // said once
+    // and under any reel whose asker may mean themselves, or somebody at home, one small line that leads to who to ring, whatever anybody
+    // thinks it is: nobody has to be sure for it to be there. Said once: not where the same stands over it
+    if (maybe && above.hidden && moment.lined && !maybe.firstChild) sayMaybe(maybe, currentPlace(), MAYBE_UNDER);
+    if (maybe) maybe.hidden = !above.hidden || !maybe.firstChild;
     quieten(moment.cares);
   };
   // a reel about somebody's own trouble ends on who to ring too, for whoever made it and whoever is sent it, with nothing but Play
   // again beside it: what else its end offers, and what is gold under it, goes by site.css (data-care)
   function quieten(on) {
-    if (on === 'care' in holder.dataset) return;
-    if (!on) { delete holder.dataset.care; holder.querySelector('.reel-end > .urgent')?.remove(); return; }
+    let ring = holder.querySelector('.reel-end > .urgent');   // and again where Claude has named another kind since
+    if (!on) { delete holder.dataset.care; ring?.remove(); return; }
     holder.dataset.care = '';
     document.getElementById('own')?.setAttribute('hidden', '');
-    const end = holder.querySelector('.reel-end'), ring = Object.assign(document.createElement('div'), { className: 'urgent' });
-    end?.querySelector('p')?.after(ring);
+    if (!ring) {
+      ring = Object.assign(document.createElement('div'), { className: 'urgent' });
+      holder.querySelector('.reel-end p')?.after(ring);
+    }
     sayTrouble(ring, moment.trouble, currentPlace(), Date.now(), { brief: true });
   }
   sayAbove(false);
-  // and under any reel whose asker may mean themselves, or somebody at home, one small line that leads to who to ring, whatever anybody
-  // thinks it is: nobody has to be sure for it to be there
-  if (above.hidden && maybe && said && personal(said)) sayMaybe(maybe, currentPlace(), MAYBE_UNDER);
   // and once a reel made while this page was open is ready, "Your reel" only to whoever made it (F4: a friend sent the link early was told so)
   const readySaid = readyWords(maker);
   // as boot.js said before the page was drawn, for site.css to name the box and show the remakes for who is looking: said again, as it knows

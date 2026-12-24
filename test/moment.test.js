@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createMoment, mayPlay, momentAsk, MOMENT_WORDS, ORDINARY } from '../service/moment.mjs';
+import { createMoment, EVERYDAY, isFine, mayPlay, momentAsk, MOMENT_WORDS, ORDINARY } from '../service/moment.mjs';
 import { Reels } from '../service/reels.mjs';
 import { YOU } from '../site/js/looks.js';
 import { showOf, youIn } from '../site/js/reels.js';
@@ -41,6 +41,18 @@ describe('what kind of moment it is, as Claude says (moment.mjs)', () => {
     assert.deepEqual(await Promise.all(['a', 'b'].map((words) => momentOf(words))), [ORDINARY, ORDINARY]);
     assert.equal(await momentOf('c'), null);
     assert.equal(asked.length, 2);
+  });
+});
+
+describe('whose word it is that a reel may play', () => {
+  it('is never Claude\'s alone: not over somebody its asker knows, something they want to do, or what the plain rules think is trouble', async () => {
+    const reels = new Reels({ store: null, momentOf: async () => ORDINARY }), heard = async (by, words) => { let said; reels.tellMoment = async (_id, _by, kind) => { said = kind; }; await reels.judge('a', by, words); return said; };
+    for (const words of ['how do fireflies glow', 'why does my cat stare at me', 'why do my fingers go wrinkly in the bath', 'why do i yawn when my cat yawns', 'how does wifi get through walls']) assert.equal(await heard('asked', words), ORDINARY, words);
+    for (const words of ['my brother says a tomato is a fruit is he right', 'she always locks it why', 'why does my dad snore', 'my sister is dying her hair pink', 'can i tell u a secret',
+      'how do you wash a sleeping bag at night without waking anyone up', 'could you tell me how to work a washing machine', 'can i cancel a pram thats already been dispatched', 'anywhere warm open on Boxing Day']) assert.equal(await heard('asked', words), EVERYDAY, words);
+    assert.equal(await heard('made', 'Dad makes tea.'), ORDINARY, 'a cartoon has people of its own in it');
+    assert.ok(isFine(EVERYDAY) && isFine(ORDINARY) && !isFine('child') && !isFine('unsure') && !isFine(undefined));
+    assert.ok(!mayPlay({ asked: EVERYDAY, made: ORDINARY }, { written: true }), 'and what is only about somebody\'s day does not play');
   });
 });
 
@@ -97,6 +109,6 @@ describe('what a reel that may not play is without, wherever it is watched', () 
     const reels = new Reels({ store: null });
     const troubled = (status) => reels.troubled({ id: 'a', ...status });
     assert.ok(troubled({ momentAsked: 'child' }) && troubled({ momentAsked: ORDINARY, momentMade: 'died' }));
-    assert.ok(!troubled({}) && !troubled({ momentAsked: ORDINARY, momentMade: ORDINARY }));
+    assert.ok(!troubled({}) && !troubled({ momentAsked: ORDINARY, momentMade: ORDINARY }) && !troubled({ momentAsked: EVERYDAY }));
   });
 });

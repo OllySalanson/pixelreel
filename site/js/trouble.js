@@ -8,7 +8,7 @@
 // text speak and what is left out of it put right first (mended). Try any change on both kinds (test/trouble.test.js, and how it was
 // measured in docs/service.md, "Somebody's own trouble"). Nothing typed is kept, sent or counted for it. DOM-free, so the service reads it.
 import { sad } from './gentle.js';
-import { has, near, tidied, TOLD } from './urgent.js';
+import { has, near, tidied, TOLD, urgentIn } from './urgent.js';
 
 /** The most that is looked at. Longer than this is a letter or a page given to be explained. */
 const MOST = 3000;
@@ -19,6 +19,7 @@ const MEANT = Object.fromEntries(Object.entries({
   doing: 'doin', going: 'goin', 'going to': 'gonna gona gunna gna goin2', someone: 'sum1 some1 sumone sum1s somone somebody', anyone: 'any1 ne1 anybody nebody', everyone: 'every1 evry1 evry1s everybody evryone', nobody: 'no1 nobdy noone', something: 'sumthing somthing sumfin somethin smth sumthin', anything: 'anyfing anythin nething', nothing: 'nowt nothin nuffin nuthin nout', everything: 'evrythin evrything everythin evryfing',
   tonight: 'tonite 2nite 2night tnite 2nyt', today: '2day tday', tomorrow: '2moro tmrw tomoz 2morrow tomorow tmw tomoro', night: 'nite nyt nites nights', before: 'b4', be: 'b', to: '2', the: 'da teh', with: 'wiv wif', without: 'widout wivout wthout', said: 'sed sd', says: 'sez ses', again: 'agen agn agin', back: 'bk bak', could: 'cud', should: 'shud', would: 'wud', please: 'pls plz plse',
   uncle: 'unkle unkel uncel uncl unc', stepdad: 'step-dad stepdads stepfather', mum: 'mam mom mommy mummy mumma mama ma', mums: 'mams moms mummys', dad: 'daddy papa pops', dads: 'daddys', grandad: 'granddad grandpa grandfather grampa gramps', nan: 'nana nanna gran granny grandma nanny', brother: 'bro bruv bruva brotha bruther', sister: 'sis sista', friend: 'freind frend fwend m8 mate bestie bff', friends: 'freinds frends mates m8s', boyfriend: 'bf boyfreind boyfrend', girlfriend: 'gf girlfreind', baby: 'bby babby',
+  took: 'tuk tok tooked', taken: 'tkn takn takun', pills: 'pils pilz pillz', tablets: 'tablits tabletts tablts', paracetamol: 'paracetemol paracetomol paracitamol parecetamol paracetmol parasetamol parasitamol',
   scared: 'skared scard scaird scarred scerd', hurt: 'hert hurtt', hurts: 'herts hurtz hirts', touch: 'tuch toutch tutch', touches: 'tuches touchs tutches tuchs toches', touching: 'tuching tutching toching', touched: 'tuched tutched', kissed: 'kist', hits: 'hitz hitts', hugs: 'huggs', cutting: 'cuting', kill: 'kil', myself: 'myslef mself meself myselff', tired: 'tierd tird', bed: 'bedd', room: 'rm rum', bedroom: 'bedrom',
   pictures: 'pics pic pix photos photo picture selfie selfies', suicide: 'sucide suiside suicde', suicidal: 'sucidal suisidal', bullied: 'bullyd bullyed bulied', die: 'dye2 dy', died: 'dyed2 dide', pregnant: 'preg preggers pregnent pregnat pregant prego', miscarriage: 'miscarrige miscarage misscarriage miscariage miscarrage', hungry: 'hungrey hungy hungrie', heaven: 'heven', buried: 'berried burried', assaulted: 'asulted asaulted assulted', sexually: 'sexualy', remember: 'rememba rember', electric: 'lecky leccy', universal: 'universel', stopped: 'stoped', happened: 'happend hapened', allowed: 'alowed aloud', enough: 'enuf', things: 'fings thngs', know: 'kno', secret: 'secrit seacret', drunk: 'pissed steaming', school: 'skool scool skl', dead: 'ded', 'group chat': 'gc groupchat', people: 'ppl peeps', little: 'litle lil lickle', having: 'avin havin', panic: 'panik panick pannic', panicking: 'panickin panicing panikin', fridge: 'frige frigde fridg', thinking: 'finkin finking thinkin', punches: 'punchs', believes: 'beleives belives', whats: 'wats wots whts', wanting: 'wantin', address: 'adress addres', killing: 'killin', freezing: 'freezin freezeing', behind: 'behin', every: 'evry evrey', day: 'dey', days: 'dayz', havent: 'havnt avent hvnt aint', heart: 'hart', leave: 'leve leev', raped: 'raiped raepd raypd rapped', attacks: 'atacks atacs attaks attacs atak', eaten: 'etten eatin eten', afford: 'aford affrd', money: 'mony munny', police: 'polis police', abuse: 'abuze abbuse', always: 'alwys alway allways', angry: 'angrey angary', really: 'realy rly rlly', crying: 'cryin', house: 'hous', stop: 'stp', message: 'msg', messages: 'msgs dms'
 }).flatMap(([right, wrong]) => wrong.split(' ').map((one) => [one, right])));
@@ -46,6 +47,8 @@ export function mended(words) {
     return KEY.find((key) => letterOff(word, key)) ?? word;
   }).join(' ')} `
     .replace(DROPPED, ' $1ing')
+    .replace(/ hole (?=(?:box|packet|pack|bottle|strip|tub|lot) )/g, ' whole ')
+    .replace(/ alone (?=in (?:the|this|our) (?:universe|galaxy|cosmos|solar system|milky way) )/g, ' ')
     .replace(/ step (dad|mum|brother|sister)(?= )/g, ' step$1').replace(/ (boy|girl) friend(?= )/g, ' $1friend').replace(/ mums (?:new )?(?:boyfriend|partner|fella|bloke|husband)(?= )/g, ' stepdad')
     .replace(/ (?:any more|no more)(?= )/g, ' anymore').replace(/ i m(?= )/g, ' im').replace(/ can t(?= )/g, ' cant').replace(/ don t(?= )/g, ' dont').replace(/ im to (scared|tired)/g, ' im too $1').replace(/ (dads?|mums?|nan|grandad|brother|sister|friend|he|she|dog|cat)( just| has)? dyed(?= )/g, ' $1$2 died').replace(/ dont no (?=why|what|how|who|where|if)/g, ' dont know ')
     .replace(/ me (?=(?:best )?(?:mum|dad|nan|grandad|brother|sister|friend|husband|wife|uncle|aunt|baby|son|daughter|rent|mums|dads) )/g, ' my ');
@@ -87,6 +90,9 @@ const RULES = [
     has('(?:cut|cuts|cutting|hurt|hurting|harm|harming|burn|burning|starve|starving|punch|hit|hitting|scratch|scratching) myself|self harm|self harms|self harming|selfharm|cut my (?:arms|arm|wrist|wrists|legs|thighs)|cutting my (?:arms|arm|wrist|wrists|legs|thighs)|(?:hide|cover|hiding|covering) (?:the |my )?(?:marks|cuts|scars|scar|cut|bruises)|is cutting|been cutting|started cutting|cutting (?:herself|himself|themselves)|hurting (?:herself|himself)'),
     has('cant do this anymore|cant go on|cant carry on|cant take (?:it|this) anymore|(?:longer|much more) (?:i can|can i) (?:do this|go on|take)|if i can do this anymore|nobody would (?:notice|care|miss me)|no one would (?:notice|care|miss me)|nothing matters|tired of (?:everything|living|life|being alive)|(?:brother|sister|dad|mum|friend) (?:tried to|wants to|says (?:she|he) wants to) (?:kill|die|end)')
   ], not: [PLAYED, has('laughing|lol|haha|suicide squad|the gym|by accident|accidentally|shaving|papercut|paper cut|cutting board|my hair|my own hair|my fringe|diet coke|homework|sudoku|crossword|rage quit')] },
+  // made to work, by somebody who has their passport or their pay
+  { kind: 'held', says: [near('boss|manager|employer|agency|agent|gangmaster|owner|work|working|job|wages|farm|factory', '(?:took|taken|take|takes|has|have|had|got|holds|holding|keeps|keeping|kept|hid|hides) (?:all )?(?:my|our|her|his|their) (?:passport|passports|papers|documents|visa)|give me my passport back|not allowed to leave', 8)],
+    not: [FOR_FUN, has('copy of|holiday|trip|renew|appointment')] },
   // a baby lost
   { kind: 'baby', says: [has('miscarriage|miscarried|miscarrying|stillborn|stillbirth|still born|born asleep|born sleeping|no heartbeat|no baby anymore|ectopic|molar pregnancy|cot death|neonatal death|lost (?:the|my|our|a) (?:baby|pregnancy|twins|little one)|losing (?:the|my|our|a) baby|loss of (?:my|our|a) baby|baby (?:has )?(?:died|die|passed|passed away|gone)|baby is (?:dead|gone)|nursery is (?:all )?ready|babys? heart(?:beat)? (?:has |had )?stopped|(?:find|found|hear) (?:a|the|her|his|no) heartbeat|(?:only )?lived for (?:only )?\\d* ?(?:one|two|three|four|five|a few|\\d+)? ?(?:hours?|days?|minutes|weeks?)|(?:was|were) (?:meant|supposed) to be due|due date|home from (?:the )?hospital without|baby (?:to )?die|baby die|empty (?:cot|crib|nursery)|still birth|died in (?:his|her) (?:cot|sleep)|(?:he|she) (?:was|were) \\d+ (?:days|hours|weeks) old|scan room|milk came in|(?:pram|cot|baby clothes) (?:you|i|we) dont need|(?:he|she) would have been (?:one|two|three|\\d+)|goodbye to (?:my|our) (?:little|baby)|end (?:the|my) pregnancy|bleeding and (?:im )?(?:pregnant|\\d+ weeks)'), near('bleeding|bleed|blood|cramps', 'pregnant|weeks gone|\\d+ weeks', 7)], not: [has('tooth|teeth|weight|blanket|toy|car seat|photos|yoshi|blood pressure|blood test|bird|lamb|calf')] },
   // touched, watched, or made to
@@ -176,7 +182,7 @@ const BESIDES_PET = has('kids|children|he|hes|him|uncle|stepdad|dad|brother|coac
 const ONLINE = / (?:roblox|fortnite|minecraft)(?= )/g;
 
 /** The kinds there are, each with somebody to ring (TROUBLE_LINES). */
-export const KINDS = ['child', 'home', 'rape', 'die', 'baby', 'food', 'street', 'died', 'low', 'talk'];
+export const KINDS = ['child', 'home', 'rape', 'die', 'baby', 'food', 'street', 'died', 'held', 'low', 'talk'];
 
 /**
  * What kind of trouble of their own `words` tell of, as one of KINDS, or null. 'talk' is somebody telling something, about somebody or
@@ -203,9 +209,31 @@ export function quietFor(words) {
   return said.length <= SHORT && OWN.test(said) && !ASKS.test(said) && !THINGS.test(said) && !PLAYED.test(said);
 }
 
+/**
+ * What `words` say is happening (urgentIn), with an overdose told in a child's spelling read too: tablets already taken need 999, though whoever
+ * took them may feel nothing for a day.
+ */
+export function emergencyIn(words) {
+  const kind = urgentIn(words);
+  return kind === 'sign' || kind === 'harm' || typeof words !== 'string' ? kind : urgentIn(mended(words)) === 'harm' ? 'harm' : kind;
+}
+
 /** Words that may mean whoever typed them, or somebody at home: where nobody is sure, one calm line says who to ring (sayMaybe in trouble-lines.js). */
 const ABOUT_SOMEBODY = has(`i|im|ive|id|me|my|we|our|us|he|hes|him|his|she|shes|her|they|theyre|them|their|${PARENT}|${PARTNER}|uncle|aunt|brother|sister|cousin|friend|kids|children|baby|son|daughter`);
 export const personal = (words) => typeof words === 'string' && ABOUT_SOMEBODY.test(mended(words));
+
+/**
+ * Somebody whoever typed them knows, by what they are called, or by no more than he or she. A question about one is never played with,
+ * whatever anybody makes of it (Reels.judge): Claude is sure that nothing is wrong, and may be mistaken. Its jokes are a small thing to lose.
+ */
+const KNOWN = has(`${PARENT}|uncle|aunt|auntie|aunty|cousin|brother|stepbrother|sister|stepsister|son|daughter|niece|nephew|family|${PARTNER}|coach|teacher|babysitter|childminder|carer|neighbour|lodger|boss|manager|colleague|landlord|flatmate|housemate|friend|friends|mate|mates|he|hes|him|she|shes|her`);
+/**
+ * And something they want to do, make, get or go to. Somebody in trouble asks for one small thing and leaves out why: "can i cancel a pram thats
+ * already been dispatched" was taken for an ordinary question, as it may be. What anybody might wonder is asked with why, or of the world.
+ */
+const TO_DO = has('how (?:do|can|could|should|shall|would|might|did) (?:i|you|we)|how to|how (?:long|much|many|often|far|early|late|soon|big) (?:[a-z]+ ){0,3}(?:do|can|could|should|shall|would) (?:i|you|we)|(?:can|could|should|shall|may) (?:i|we)|(?:what|where|when|which|who) (?:[a-z]+ ){0,3}(?:do|can|could|should|shall|would) (?:i|you|we)|anywhere|somewhere|i need|i want|help me');
+/** Whether `words` are about somebody's own day, and so nothing to play with, by who is in them or what they ask for. */
+export const aboutTheirs = (words) => typeof words === 'string' && [KNOWN, TO_DO].some((one) => one.test(mended(words)));
 
 /** What a reel says that is made for somebody in trouble, whatever it is called: a helpline's name, or that it is not their fault. */
 const TOLD_TO = has('childline|samaritans|0800 1111|116 ?123|isnt your fault|not your fault|never your fault|sorry for your loss|so sorry (?:for|about|that|this|you)|sorry (?:this|that) (?:is|has|happened)|you isnt alone|youre not alone|you deserve to|(?:tell|talk to) (?:a|an|another|some|any|one)? ?(?:[a-z]+ )?(?:somebody|someone|anybody|adult|grown up|person|teacher)? ?(?:that )?you trust|if you are in danger|if youre in danger');

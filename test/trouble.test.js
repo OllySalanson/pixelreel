@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { sad } from '../site/js/gentle.js';
 import { MAYBE_MS, Moment } from '../site/js/quiet.js';
-import { KINDS, personal, quietFor, reelTrouble, troubleIn } from '../site/js/trouble.js';
+import { emergencyIn, KINDS, personal, quietFor, reelTrouble, troubleIn } from '../site/js/trouble.js';
 import { HELPLINES, MAYBE_SAYS, MAYBE_UNDER, sayMaybe, sayTrouble, troubleWords } from '../site/js/trouble-lines.js';
 import { ANYWHERE } from '../site/js/place.js';
 import { TRY_MORE, TRY_ONE } from '../service/site.mjs';
@@ -75,6 +75,15 @@ describe('somebody\'s own trouble, told by plain rules (trouble.js)', () => {
   });
 });
 
+describe('an overdose, however it is spelt (emergencyIn)', () => {
+  it('has 999 over it, though they may feel nothing yet', () => {
+    for (const words of ['ive tuk loads of pils', 'iv took a hole box of paracetemol', 'i tkn all my tablets', 'ive taken 20 paracetamol', 'i just took loads of my mums sleeping pills']) assert.equal(emergencyIn(words), 'harm', words);
+    for (const words of ['she wants to die her hair blue', 'can i die my shoes black', 'how many tablets can i take a day', 'my mum is dying to know how magnets work', 'Are we alone in the universe?']) assert.equal(emergencyIn(words), null, words);
+    assert.equal(emergencyIn(undefined), null);
+    assert.ok(!troubleIn('Are we alone in the universe?') && !troubleIn('my mum is dying to know how magnets work'));
+  });
+});
+
 describe('who to ring about it (trouble-lines.js)', () => {
   const NOON = Date.parse('2027-01-13T12:00:00Z'), NIGHT = Date.parse('2027-01-13T23:30:00Z');   // a Wednesday
 
@@ -85,7 +94,7 @@ describe('who to ring about it (trouble-lines.js)', () => {
         assert.ok(lines.length >= 1 && lines.length <= 5, `${kind} in ${place}: ${lines.length}`);
         assert.ok(lines.every(({ who, ring, find }) => who && (ring || find)), `${kind} in ${place}`);
         assert.equal(new Set(lines.map(({ who }) => who)).size, lines.length, 'nobody twice');
-        if (['child', 'home', 'rape', 'die'].includes(kind)) assert.match(first.map((part) => part.says ?? part).join(''), /now\? Call /, `${kind} in ${place}`);
+        if (['child', 'home', 'rape', 'die'].includes(kind)) assert.match(first.map((part) => part.says ?? part).join(''), kind === 'die' ? /^Hurt yourself, or taken something\? Or might you\? Call / : /now\? Call /, `${kind} in ${place}`);
         assert.ok(first || then, 'and never only a list');
       }
     }
@@ -93,7 +102,14 @@ describe('who to ring about it (trouble-lines.js)', () => {
     assert.ok(numbers('child', 'GB-ENG').includes('0800 1111'));
     assert.ok(numbers('rape', 'GB-ENG').includes('0800 1111'), 'as "he tuches me" says nothing of how old they are');
     assert.ok(numbers('die', 'GB').includes('116 123'));
+    assert.deepEqual(numbers('held', 'GB-SCT'), ['08000 121 700', '116 123']);
+    assert.equal(troubleIn('my boss has my passport and wont give me my wages'), 'held');
+    assert.ok(troubleIn('my manager needs a copy of my passport for the job') !== 'held');
     assert.ok(numbers('home', 'GB-SCT').includes('0800 027 1234'));
+    assert.ok(numbers('home', 'GB-ENG').includes('0800 1111'), 'a child hears it through the wall');
+    assert.deepEqual(troubleWords('child', 'GB-ENG', NIGHT).lines.map(({ ring }) => ring), ['0800 1111', '116 123', '0808 800 5000'], 'and at night a parent has somebody who answers them');
+    assert.match(troubleWords('child', 'GB-ENG', NIGHT).lines.at(-1).about, /^For an adult worried about a child\. Shut now\. Opens 10am tomorrow\.$/);
+    assert.deepEqual(troubleWords('home', 'GB-ENG', NOON, 'child').lines.map(({ ring }) => ring), ['0808 2000 247', '0800 1111', '116 123', '0808 800 5000'], 'and where the rules and Claude differ, nobody loses a line');
     assert.deepEqual(troubleWords('die', 'US', NOON).first[1], { ring: '911', says: 'Call 911' });
     assert.deepEqual(troubleWords('child', 'FR', NOON).lines.map(({ find }) => find), ['https://findahelpline.com/'], 'and where no number is known, never one that would not answer them');
   });
@@ -118,7 +134,7 @@ describe('who to ring about it (trouble-lines.js)', () => {
     sayTrouble(holder, 'child', 'GB-ENG', NOON);
     assert.equal(holder.dataset.kind, 'own-child');
     assert.equal(holder.hidden, false);
-    assert.deepEqual(all(holder, 'a').map(({ href }) => href), ['tel:999', 'tel:08001111', 'tel:08088005000']);
+    assert.deepEqual(all(holder, 'a').map(({ href }) => href), ['tel:999', 'tel:08001111', 'tel:08088005000', 'tel:116123']);
     assert.match(wordsOf(holder), /In danger now\? Call 999\.Childline 0800 1111 If you are under 19\. Free, day and night\./);
     const end = page();
     sayTrouble(end, 'child', 'GB-ENG', NOON, { brief: true });
@@ -160,6 +176,9 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
     const wary = new Moment({ said: 'can i sleep there' });
     wary.hear({ moment: 'unsure' });
     assert.ok(wary.unsure && !wary.plays);
+    const hint = new Moment({ said: 'wot if some1 does that 2 u' });
+    hint.hear({ moment: 'unsure' });
+    assert.ok(hint.unsure, 'and where Claude is not sure, whatever the words');
     const nobody = new Moment({ said: 'Why are flamingos pink?' });
     nobody.late();
     assert.ok(!nobody.unsure);
@@ -177,12 +196,36 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
     const both = new Moment({ said: 'he hits me', rule: 'home' });
     assert.ok(both.cares, 'before Claude has said anything');
     both.hear({ moment: 'child' });
-    assert.ok(both.cares && both.trouble === 'home');
+    assert.deepEqual([both.cares, both.trouble, both.also], [true, 'child', 'home'], 'Claude\'s lines come first, and then the rules\'');
+    const parent = new Moment({ said: 'i cant keep him safe', rule: 'child' });
+    parent.hear({ moment: 'home' });
+    assert.deepEqual([parent.trouble, parent.also], ['home', 'child']);
+    const pet = new Moment({ said: 'can i tell u what happened to my cat', rule: 'talk' });
+    pet.hear({ moment: 'worry' });
+    assert.equal(pet.trouble, 'low', 'and a worry with nobody to fear in it has no line for abuse');
+    const dying = new Moment({ said: 'i want to die, he hits me', rule: 'die' });
+    dying.hear({ moment: 'child' });
+    assert.deepEqual([dying.trouble, dying.also], ['die', 'child'], 'but wanting to die is never second');
     const later = new Moment({ said: 'when does the cat come home', playful: true });
     assert.ok(later.plays);
     assert.ok(later.hear({ moment: 'child' }));
     assert.ok(later.trouble === 'child' && !later.plays);
     assert.ok(!new Moment({ said: 'my chest hurts', urgent: true, playful: true }).plays, 'nor under 999');
+  });
+
+  it('has one small line under it to who to ring, wherever it may mean them, and wherever it is not known to play', () => {
+    const lined = (said, heard) => { const one = new Moment({ said }); if (heard) one.hear(heard); return one.lined; };
+    assert.ok(lined('how do i make my door lock from the inside'), 'before anybody has said anything');
+    assert.ok(lined('why does my cat stare at me', { playful: true, moment: 'ordinary' }), 'and however sure Claude is');
+    assert.ok(!lined('anywhere warm open on Boxing Day') && lined('anywhere warm open on Boxing Day', { moment: 'everyday' }));
+    assert.ok(!lined('Why are flamingos pink?', { playful: true, moment: 'ordinary' }));
+    const day = new Moment({ said: 'anywhere warm open on Boxing Day' });
+    day.hear({ moment: 'everyday' });
+    assert.ok(!day.plays && !day.asksWho && !day.unsure && !day.cares, 'somebody\'s own day has nothing playing, and no fuss');
+    const nobody = new Moment({ said: 'Why are flamingos pink?' });
+    nobody.late();
+    assert.ok(nobody.lined, 'nor any answer');
+    assert.ok(!new Moment({}).lined, 'and never for whoever is sent it, who asked nothing');
   });
 
   it('takes Claude\'s kind where the rules could only say that they may want to talk', () => {

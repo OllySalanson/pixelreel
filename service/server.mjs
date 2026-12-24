@@ -23,7 +23,7 @@ import { readBody, readBytes } from './body.mjs';
 import { createMcpServer } from './mcp.mjs';
 import { BusyError, isId, languageName, LOGO, RESTARTED_SAYS, VIDEO_SIZE, whyNot } from './reels.mjs';
 import { wordsGiven } from './hints.mjs';
-import { ORDINARY } from './moment.mjs';
+import { isFine } from './moment.mjs';
 import { KINDS } from '../site/js/trouble.js';
 import { printOf, Saved } from './saved.mjs';
 import { addressMeant, addToClaudeLink, appManifest, checkedHtml, EMBED_POLICY, embedPage, helpHtml, officialHtml, reelPictureAlt, pagesAt, robotsTxt, sitemapXml, sitePage, sitePolicy, tillFile, TRY_KEPT, TRY_MORE, TRY_ONE, WATCH, watchPage } from './site.mjs';
@@ -219,7 +219,7 @@ async function handleReel(req, res, id, rest, context) {
     const moment = reels.moment(status);
     if (await isPlayful(reels, id, status)) play.playful = true;
     if (mine && moment.asked) play.moment = moment.asked;
-    else if (moment.made && moment.made !== ORDINARY) play.moment = moment.made;
+    else if (moment.made && !isFine(moment.made)) play.moment = moment.made;
     if (mine && status.cannot) play.cannot = status.cannot;   // what it was asked for that no reel can do (cannotDo in try.mjs), for whoever made it
     if (status.state !== 'writing' && status.state !== 'failed') play.about = { topic: status.topic ?? null, scenes: status.scenes ?? null, missing: status.missing ?? [] };
     // once it is written, for its end to say: what it taught, as the website's writer put it, and what it was made from (endOf, site/js/reels.js)

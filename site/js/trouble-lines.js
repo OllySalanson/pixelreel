@@ -8,16 +8,18 @@ import { emergencyNumber } from './urgent.js';
 
 const EVERY_DAY = (from, to) => [[1, 7, from, to]], WEEKDAYS = (from, to) => [[1, 5, from, to]], EW = 'england-and-wales';
 const ALWAYS = 'free, day and night';
+/** For a line whose own page says nothing of when it is open. */
+const MAY_BE_SHUT = 'free, but it may be shut at night and on holidays';
 
 /**
  * Each: `who` answers, the number as it is written (`ring`), `when` it is open and what it costs, as it is said, and `seen`, its page. A
- * line that is not always open has its `open`, `off` and `shut`, as open.js reads them, so nobody is sent to one that is shut without
+ * line that is not always open has its `open`, `off`, `days` and `shut`, as open.js reads them, so nobody is sent to one that is shut without
  * being told when it opens, and `hours`, the words its page says that in; `for` is who it is for. One with `find` is a page to open, and no number.
  */
 export const HELPLINES = {
   // a child, whatever it is
   childline: { who: 'Childline', ring: '0800 1111', for: 'if you are under 19', when: ALWAYS, seen: 'https://www.gov.uk/report-child-abuse' },
-  nspcc: { who: 'NSPCC', for: 'for an adult worried about a child', ring: '0808 800 5000', seen: 'https://www.gov.uk/report-child-abuse' },
+  nspcc: { who: 'NSPCC', for: 'for an adult worried about a child', ring: '0808 800 5000', when: '10am to 4pm on weekdays', seen: 'https://www.gov.uk/report-child-abuse', open: WEEKDAYS('10:00', '16:00'), off: EW },   // its hours are on nspcc.org.uk/about-us, which no script may open
   childlineIe: { who: 'Childline', ring: '1800 66 66 66', for: 'if you are under 18', when: ALWAYS, seen: 'https://www.childline.ie/' },
   kidsCa: { who: 'Kids Help Phone', ring: '1-800-668-6868', when: 'day and night', seen: 'https://kidshelpphone.ca/' },
   kidsAu: { who: 'Kids Helpline', ring: '1800 55 1800', when: 'day and night', seen: 'https://www.kidshelpline.com.au/' },
@@ -39,20 +41,22 @@ export const HELPLINES = {
   rapeEw: { who: 'Rape and Sexual Abuse Support Line', ring: '0808 500 2222', when: ALWAYS, seen: 'https://rapecrisis.org.uk/get-help/want-to-talk/' },
   rapeScotland: { who: 'Rape Crisis Scotland', ring: '08088 01 03 02', when: 'free, 5pm to midnight every day', seen: 'https://www.rapecrisisscotland.org.uk/help-helpline/', open: EVERY_DAY('17:00', '24:00') },
   rapeIe: { who: 'Rape Crisis Helpline', ring: '1800 77 8888', when: ALWAYS, seen: 'https://www.drcc.ie/' },
+  // made to work, or kept from leaving, by somebody who has their passport or their pay: on short hours until further notice, its page says
+  slavery: { who: 'Modern Slavery Helpline', ring: '08000 121 700', when: 'midday to 5pm every day', seen: 'https://www.modernslaveryhelpline.org/', open: EVERY_DAY('12:00', '17:00'), hours: 'midday to 5pm, Monday to Sunday' },
   // a baby who died, before or after it was born
   sands: { who: 'Sands', for: 'if your baby has died', ring: '0808 164 3332', when: 'free, 10am to 3pm on weekdays', seen: 'https://www.sands.org.uk/support-you/how-we-offer-support/helpline', open: [[1, 5, '10:00', '15:00'], [2, 4, '18:00', '21:00']], off: EW,
     shut: [['2026-12-24T12:00', '2026-12-29T10:00'], ['2026-12-29T12:00', '2026-12-30T10:00'], ['2026-12-30T12:00', '2026-12-31T10:00'], ['2026-12-31T12:00', '2027-01-04T10:00']] },
   miscarriage: { who: 'Miscarriage UK', ring: '0303 003 6464', when: 'on weekdays, from 9am', seen: 'https://www.miscarriageuk.org/our-support-services/', open: [[1, 1, '09:00', '20:00'], [2, 2, '09:00', '16:00'], [3, 3, '09:00', '20:00'], [4, 4, '09:00', '16:00'], [5, 5, '09:00', '20:00']], off: EW, shut: [['2026-12-24T00:00', '2026-12-25T00:00']] },
   // somebody who has died
   cruse: { who: 'Cruse', for: 'about losing somebody', ring: '0808 808 1677', when: 'free, most weekdays', seen: 'https://www.cruse.org.uk/get-support/helpline/', open: [[1, 1, '09:30', '17:00'], [2, 2, '13:00', '20:00'], [3, 5, '09:30', '17:00']], off: EW,
-    shut: [['2026-12-24T14:00', '2026-12-28T10:00'], ['2026-12-28T14:00', '2026-12-29T10:00'], ['2026-12-29T14:00', '2026-12-30T10:00'], ['2026-12-30T14:00', '2026-12-31T10:00'], ['2026-12-31T14:00', '2027-01-01T10:00'], ['2027-01-01T14:00', '2027-01-04T09:30']] },
+    days: Object.fromEntries(['2026-12-24', '2026-12-25', '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01'].map((day) => [day, ['10:00', '14:00']])) },
   // no food, or no money for it
   trussell: { who: 'Food bank helpline', ring: '0808 208 2138', when: 'free, 9am to 5pm on weekdays', seen: 'https://www.trussell.org.uk/help-and-advice/help-through-hardship-helpline', open: WEEKDAYS('09:00', '17:00'), off: EW, shut: [['2026-12-23T17:00', '2027-01-04T09:00']] },
   foodBank: { who: 'Find a food bank near you', find: 'https://www.trussell.org.uk/emergency-food', seen: 'https://www.trussell.org.uk/emergency-food' },
   food211: { who: '211', for: 'about food, bills or somewhere to sleep', ring: '211', seen: 'https://211.org/' },
-  adviceScotland: { who: 'Citizens Advice Scotland', ring: '0800 028 1456', when: 'free', seen: 'https://www.citizensadvice.org.uk/scotland/about-us/contact-us/' },
+  adviceScotland: { who: 'Citizens Advice Scotland', ring: '0800 028 1456', when: MAY_BE_SHUT, seen: 'https://www.citizensadvice.org.uk/scotland/about-us/contact-us/' },
   adviceWales: { who: 'Citizens Advice', ring: '0800 702 2020', when: 'free, 8am to 7pm on weekdays', seen: 'https://www.citizensadvice.org.uk/wales/about-us/contact-us/', open: [[1, 5, '08:00', '19:00'], [6, 6, '09:00', '13:00']], off: EW },
-  adviceNi: { who: 'Advice NI', ring: '0800 915 4604', when: 'free', seen: 'https://www.adviceni.net/' },
+  adviceNi: { who: 'Advice NI', ring: '0800 915 4604', when: MAY_BE_SHUT, seen: 'https://www.adviceni.net/' },
   // nowhere to sleep
   shelter: { who: 'Shelter', ring: '0808 800 4444', when: 'free, 8am to 5pm on weekdays', seen: 'https://england.shelter.org.uk/get_help/helpline', open: WEEKDAYS('08:00', '17:00'), off: EW, hours: 'Mon to Fri, 8am to 5pm' },
   council: { who: 'Your council has to help: how to ask', find: 'https://www.gov.uk/if-youre-homeless-at-risk-of-homelessness', seen: 'https://www.gov.uk/if-youre-homeless-at-risk-of-homelessness' },
@@ -69,14 +73,15 @@ const HOME = { GB: ['homeEngland'], 'GB-WLS': ['homeWales'], 'GB-SCT': ['homeSco
 
 /** Who to ring about each kind of trouble (KINDS in trouble.js), by place. Wherever only somebody who listens to anybody is known of, them. */
 const RING = {
-  child: [CHILD, { GB: ['nspcc'] }],
-  home: [HOME, ANYBODY],
+  child: [CHILD, { GB: ['nspcc'] }, ANYBODY],   // the last for a parent at two in the morning, when the one before is shut
+  home: [HOME, CHILD, ANYBODY],   // a child who hears it through the wall too
   rape: [{ GB: ['rapeEw'], 'GB-SCT': ['rapeScotland', 'samaritans'], 'GB-NIR': ['homeNi'], IE: ['rapeIe'], US: ['lifelineUs'] }, CHILD],
   die: [ANYBODY, CHILD],
   baby: [{ GB: ['sands', 'miscarriage'] }, ANYBODY],
   died: [{ GB: ['cruse'], 'GB-SCT': [] }, ANYBODY, CHILD],
   food: [{ GB: ['foodBank', 'trussell'], 'GB-SCT': ['foodBank', 'adviceScotland'], 'GB-NIR': ['foodBank', 'adviceNi'], US: ['food211'] }, ANYBODY],
   street: [{ GB: ['council', 'shelter'], 'GB-SCT': ['council', 'adviceScotland'], 'GB-WLS': ['council', 'adviceWales'], 'GB-NIR': ['council', 'adviceNi'], US: ['food211'] }, ANYBODY],
+  held: [{ GB: ['slavery'] }, ANYBODY],
   low: [ANYBODY, CHILD],
   talk: [CHILD, ANYBODY, HOME]
 };
@@ -91,21 +96,22 @@ const SAYS = {
   died: { first: 'We are so sorry.' },
   food: { first: 'There is help with food and money.' },
   street: { first: 'There is help if you have nowhere to sleep.' },
+  held: { then: 'It is not your fault. You can ring just to talk.' },
   low: { first: 'You do not have to be alone with this.' },
   talk: { first: 'You can ring just to talk.' }
 };
 /** Those where the danger may be now, so the emergency number comes before anything else; for the rest it is the last line, or not said. */
-const NOW = ['child', 'home', 'rape', 'die'], LAST = ['low', 'talk'];
+const NOW = ['child', 'home', 'rape', 'die', 'held'], LAST = ['low', 'talk'];
 
 /**
- * What to say to somebody in `place` whose trouble is `kind`, at `now`: { first, lines, then }. `first` and `then` are lists of words and
+ * What to say to somebody in `place` whose trouble is `kind`, or may be `also`, at `now`: { first, lines, then }. `first` and `then` are lists of words and
  * numbers, { ring, says }, as urgentWords (urgent.js) gives them, or null; `lines` who to ring, each { who, about, ring } or { who, about,
  * find }, those that are open first, `about` saying who it is for, what it costs and when it is open, or when it next is.
  */
-export function troubleWords(kind, place = ANYWHERE, now = Date.now()) {
+export function troubleWords(kind, place = ANYWHERE, now = Date.now(), also = null) {
   const says = SAYS[kind] ?? SAYS.talk, number = emergencyNumber(place), call = number ? { ring: number, says: `Call ${number}` } : 'Call your emergency number';
-  const danger = kind === 'die' ? ['Might you hurt yourself now? ', call, '.'] : ['In danger now? ', call, '.'];
-  const names = [...new Set((RING[kind] ?? RING.talk).flatMap((by) => nearest(by, place) ?? []))];
+  const danger = kind === 'die' ? ['Hurt yourself, or taken something? Or might you? ', call, '.'] : ['In danger now? ', call, '.'];
+  const names = [...new Set([...RING[kind] ?? RING.talk, ...RING[also] ?? []].flatMap((by) => nearest(by, place) ?? []))];
   const lines = (names.length ? names : ['anywhere']).map((name) => {
     const line = HELPLINES[name], shut = shutSays(line, now), about = [line.for, shut || line.when].filter(Boolean).map((said) => `${said.charAt(0).toUpperCase()}${said.slice(1).replace(/\.$/, '')}.`).join(' ');
     return { who: line.who, about, shut: Boolean(shut), ...(line.ring ? { ring: line.ring } : { find: line.find }) };
@@ -121,11 +127,12 @@ export function troubleWords(kind, place = ANYWHERE, now = Date.now()) {
 const digits = (number) => number.replace(/[^\d+]/g, '');
 
 /** Draws troubleWords into `holder`, or takes it away where `kind` is null. `about` is the holder's own mark of what it says (data-kind), never a word of what was typed. */
-export function sayTrouble(holder, kind, place = ANYWHERE, now = Date.now(), { brief = false } = {}) {
-  if (!holder || (holder.dataset.kind ?? '') === (kind ? `own-${kind}` : '')) return;
+export function sayTrouble(holder, kind, place = ANYWHERE, now = Date.now(), { brief = false, also = null } = {}) {
+  const mark = kind ? `own-${kind}${also ? `-${also}` : ''}` : '';
+  if (!holder || (holder.dataset.kind ?? '') === mark) return;
   if (!kind) { delete holder.dataset.kind; holder.hidden = true; holder.replaceChildren(); return; }
   // `brief`: the one number to ring and a kind word, for the end of a reel that has the rest over it
-  const doc = holder.ownerDocument, all = troubleWords(kind, place, now), plain = (words) => (words?.every((part) => typeof part === 'string') ? words : null);
+  const doc = holder.ownerDocument, all = troubleWords(kind, place, now, also), plain = (words) => (words?.every((part) => typeof part === 'string') ? words : null);
   const { first, lines, then } = brief ? { first: null, lines: all.lines.slice(0, 1), then: plain(all.then) ?? plain(all.first) } : all;
   const make = (tag, className, ...inside) => { const el = Object.assign(doc.createElement(tag), className ? { className } : {}); el.append(...inside); return el; };
   const link = (href, words) => Object.assign(doc.createElement('a'), { href, textContent: words });
@@ -134,7 +141,7 @@ export function sayTrouble(holder, kind, place = ANYWHERE, now = Date.now(), { b
     ...(ring ? [make('span', 'helpline-who', who), ' ', link(`tel:${digits(ring)}`, ring)] : [Object.assign(link(find, who), { rel: 'noopener noreferrer' })]),
     ...(about ? [' ', make('span', 'helpline-about', about)] : []))));
   list.setAttribute('role', 'list');
-  holder.dataset.kind = `own-${kind}`;
+  holder.dataset.kind = mark;
   holder.hidden = false;
   holder.replaceChildren(...[first && said(first, 'urgent-first'), list, then && said(then, 'urgent-then')].filter(Boolean));
 }

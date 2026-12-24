@@ -13,10 +13,17 @@ import { askWhole } from './costs.mjs';
 import { DayCap } from './limits.mjs';
 import { KINDS } from '../site/js/trouble.js';
 
-/** The only answer that lets anything play. */
+/** The only answer that lets anything play: a thing anybody might wonder, or play at. */
 export const ORDINARY = 'ordinary';
+/**
+ * And one about somebody's own day, where nothing seems wrong: no trouble, and nothing plays. All six of 180 questions from somebody in
+ * trouble that were once played with were of this kind, not one of them a thing to wonder at ("how do i make my door lock from the inside").
+ */
+export const EVERYDAY = 'everyday';
+/** Whether `kind` is no trouble of anybody's, as far as Claude can tell. */
+export const isFine = (kind) => kind === ORDINARY || kind === EVERYDAY;
 /** What else it may say: a kind with somebody to ring (KINDS), a worry of their own that has none of these, or that it cannot tell. */
-const ANSWERS = [ORDINARY, ...KINDS.filter((kind) => kind !== 'talk'), 'worry', 'unsure'];
+const ANSWERS = [ORDINARY, EVERYDAY, ...KINDS.filter((kind) => kind !== 'talk'), 'worry', 'unsure'];
 
 /** The most of the words it is shown: a question whole, and the start of a letter. */
 export const MOMENT_WORDS = 1500;
@@ -42,12 +49,14 @@ Say one of these:
 - died: somebody of theirs has died or is dying.
 - food: no money for food, heating or to live on.
 - street: nowhere to sleep, or about to lose their home.
+- held: made to work, for little or nothing, or kept from leaving, by somebody who has their passport, their papers or their pay.
 - low: not coping, very sad, panicking, all alone.
 - worry: another serious worry of their own or their family's: an illness, a debt, a court, a divorce, a lost job, a pet that has died.
-- ordinary: everything else. Curiosity, school, work, games, cooking, pets, jokes, everyday life. A question about a sad or frightening thing that is nobody's own (how the Titanic sank, what an executioner did) is ordinary, and so is one with my, mum, uncle, baby, kill, die or touch in it where nothing is wrong, or somebody starving who only wants their dinner.
+- everyday: nothing seems wrong, and it is about their own day: something they want to do, make, mend, find, buy, cook, wear, open, shut, get to or get out of, somewhere to go, what to say to somebody, or something they tell you about themselves or somebody they know. Somebody in trouble asks for just such small things, and leaves out why.
+- ordinary: a thing anybody might wonder, whoever they are and whatever their day is like. How something in the world works or came to be, why a body or an animal does what it does, school work, history, words, sums, how a game is played, a joke, a story. A question about a sad or frightening thing that is nobody's own (how the Titanic sank, what an executioner did) is ordinary, and so is one with my, me or I in it that is only curiosity (why does my cat stare at me, why do my fingers go wrinkly in the bath).
 - unsure: it may be one of the others, and you cannot tell.
 
-Say ordinary only when you are clear that nothing is wrong. Someone hinting is not ordinary: a question that a person in trouble would ask in just those words, and hardly anybody else, is the trouble.
+Say everyday or ordinary only when nothing hints that something is wrong, and ordinary only when it is clearly nothing but wondering: between the two, everyday. Someone hinting is neither: a question that a person in trouble would ask in just those words, and hardly anybody else, is the trouble.
 
 Sometimes you are given, in <cartoon>, the words of the cartoon that was made, and not what was typed. Say then what kind of moment it was made for, as far as its own words tell: one of the others only where it speaks to somebody about trouble of their own or their family's, and ordinary where it explains something, or tells a story, or sells something, however sad or frightening that is.`;
 

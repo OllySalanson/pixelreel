@@ -17,9 +17,9 @@ import { currentPlace, placeHeaders } from './place.js';
 import { deviceStorage, tabStorage } from './stored.js';
 import { keepWords, onForgotten, TAB_WORDS_AT, WORDS_AT, wordsAt } from './unsent.js';
 import { callsNow } from './official.js';
-import { troubleIn } from './trouble.js';
+import { emergencyIn, troubleIn } from './trouble.js';
 import { sayTrouble } from './trouble-lines.js';
-import { noteUrgent, sayUrgent, urgentIn } from './urgent.js';
+import { noteUrgent, sayUrgent } from './urgent.js';
 import { readerHere, readNarrator } from './voice.js';
 
 /** Where what is in a reel's box is kept (`make` for the home page's), for a day at most (unsent.js). */
@@ -814,7 +814,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   function lookNow() {
     clearTimeout(looking);
     looking = null;
-    const kind = urgentIn(box.value), own = callsNow(kind) ? null : troubleIn(box.value);   // or it is their own trouble, and there is somebody to ring (trouble.js)
+    const kind = emergencyIn(box.value), own = callsNow(kind) ? null : troubleIn(box.value);   // or it is their own trouble, and there is somebody to ring (trouble.js)
     told = own ? `own-${own}` : kind === 'unsure' && !unmade && !paused ? null : kind;
     if (own) sayTrouble(urgent, own, currentPlace(storage));
     else sayUrgent(urgent, told, currentPlace(storage));

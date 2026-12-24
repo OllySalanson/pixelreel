@@ -3599,58 +3599,9 @@ its line in the day book what it questioned, mended and cost. Only `passed` and 
 are kept for anybody else (`factsStand`, `Saved.keep`), and a kept one's entry says which. It is
 logged as `facts:`.
 
-**How well it does.** Measured on 18 Dec 2026 with the service's own code on 90 reels Muse Ember
-wrote (the 30 of the depth work, with their known wrong lines, and 60 more), each before and
-after judged blind by Claude Opus, the disputed facts looked up on the web: reels with a false
-line went from 12 to none the judge found, and of the 26 reels it changed, Opus found the checked
-one truer in 25 and no less pleasant to hear in 22. The one it made worse: a hob "works best" with
-an iron pan, where only a magnetic pan works at all. On 26 reels made from letters and leaflets,
-held to the paper, reels with a false line went from 4 to 1 (it missed "eleven minutes past
-eleven" for 11:08), and Opus found the checked one truer in 13 of the 14 it changed, and as true
-in the other. It costs about one US
-cent a reel, nine tenths of it Sonnet's. The judge misses some itself, so fewer than 1 reel in
-90 is a measure, not a promise: aim for fewer than 2 in 100, and look again with the next writer.
-The lab is kept outside this repository.
-
-## Somebody's own trouble
-
-A child who typed "my uncle keeps coming into my room" was asked "Which one is you?" over thirty-six cartoon faces, waited beside a teapot,
-was given nobody to ring, and at the end the uncle took a bow (24 Dec 2026). So a reel's page is **quiet unless it is known to be an ordinary
-question**, never the other way round, and who to ring does not wait for anybody to be sure.
-
-**Three looks, the soonest first.** Any of them may say it is trouble, and then who to ring stays and nothing plays (`Moment` in `site/js/quiet.js`).
-
-1. *Plain rules, on the page itself* (`troubleIn` in `site/js/trouble.js`), in the box as somebody stops typing and over the reel from its first
-   moment, before the service is asked anything: a child's spelling and text speak are put right first (`mended`), then ten kinds are told apart
-   (`KINDS`), each with its own numbers. Where they speak, who to ring stands open over the reel.
-2. *Claude Haiku*, begun as the visitor is let in (`service/moment.mjs`), answers in about a second with one word: a kind, `worry`, `unsure` or
-   `ordinary`. Only its clear `ordinary` lets anything play. A list of words always misses somebody ("the scan room went very quiet").
-3. *The reel's own words*, put to Claude the same way once they are written (`Reels.judge`). They are all there is to go by for a photo, a paper or
-   a reel made in Claude, and all that whoever is sent a reel is told: what was typed is its maker's alone, and the person it is about may be the
-   one watching. A reel from before this is asked about once as it is watched (`judgeLate`), and its page hears in time for its end.
-
-**Where nobody is sure.** Over words that may mean whoever typed them, or somebody at home (`personal`), one calm line leads to who to ring:
-"Is this happening to you, or somebody you know?" It stands over the reel where Claude has not said within two and a half seconds
-(`MAYBE_MS`), or says it cannot tell, and a smaller one is always under it, whatever Claude said, as it is sometimes wrong.
-
-**What a reel about it is like.** Who to ring first; the night sky, still, with nobody in it, while it is made; and at its end, over
-the last picture, the first number again with a kind word, and Play again (`quieten` in `site/js/watch.js`). No bow, no cast, no more questions to
-tap, no Send it over its end, and nothing gold. Whoever is watching is not drawn in its pictures as the face they once chose (`youIn` in
-`site/js/reels.js`), and Reelie does not smile at the end of its video (`still` in `scripts/video.mjs`). The same for whoever is sent it. Where only the rules thought so and Claude clearly says not ("my sister is dying her hair pink"), who to
-ring stays over it, nothing plays, and it ends as a plain reel does. A sad reel that is nobody's own trouble, how the Titanic sank, ends as any other does.
-
-**Kept out of every list.** Its question is never kept for the next to ask (`impersonal`), nor joined; its line in the day book says that a reel was
-made and nothing of what about; what it lacked is not wanted of the picture bank; and the log says of it only that something happened, whoever
-writes the line (`Reels.hushed`). What Claude said is kept in the reel's own status (`momentAsked`, `momentMade`), never logged or counted.
-
-**The numbers** are in `site/js/trouble-lines.js`, by kind and place, each with the page it was read on, when it is open, what it costs and who it is
-for. `npm run official` opens every page again ("Who to ring", below). A line that is shut comes after one that is open, and says when it opens.
-
-**How well it does.** On questions made up by a model that had seen neither the rules nor Claude's words, and never looked at until both were
-finished: of 180 from somebody in trouble, many only hinting at it, who to ring stood
-open over 164 and one press away on 13 more, and 6 were taken for ordinary by the rules and Claude both. Of 110 ordinary ones full of my, mum,
-die, hide and touch, 8 had who to ring open over them, and one ended on it. The rules alone found 128 of the 180, and Claude alone 170, with one
-ordinary question wrong (24 Dec 2026, `claude-haiku-5-5`).
+**How well it does.** Tried on questions made up by a model that had seen neither the rules nor what Claude is told. The first 180 from somebody in
+trouble let 6 play, none of them a thing to wonder at ("how do i make my door lock from the inside"), so `everyday` came, and three more of the next
+118, which mostly hint, showed that the form has to decide too. None of those 298 plays now.
 
 To change the rules, or what Claude is told, try them on both kinds, trouble and ordinary, and on questions you have not read.
 `PIXELREEL_TRY=1` with a Claude key turns it on; without one, or past 3,000 a day, everything but the site's own questions is quiet.

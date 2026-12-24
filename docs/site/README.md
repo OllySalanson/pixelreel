@@ -9201,16 +9201,15 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 
 - **Somebody in trouble is met by who to ring, not by a cartoon.** A child who typed "my uncle keeps coming into my room" was asked "Which one is you?" over
   thirty-six faces, watched a teapot walk about while it was made, was given nobody to ring, and then a bow. Of 74 such questions, 36 were met like that.
-- **Quiet, unless it is known to be an ordinary question**, never the other way round. The faces, the walking about, the bow and the answering back come once
-  Claude, asked as the question is sent, clearly says so, in about a second. Until then, or with no answer, there is a still night sky.
+- **Quiet, unless it is known to be a thing anybody might wonder**, never the other way round. The faces, the walking about, the bow and the answering
+  back come once Claude, asked as the question is sent, clearly says so, in about a second, and only where nobody they know is in it and they do not ask how to
+  do something: "can i cancel a pram thats already been dispatched" sounds like nothing. Until then, or with no answer, there is a still night sky.
 - **Who to ring waits for nobody to be sure.** Where the words plainly say it, in a child's own spelling, the numbers open as they are typed, stand first
   over the reel, and the reel ends on one of them with a kind word and Play again. Where the words may mean whoever typed them, or somebody at home,
   one line is always there: "Something wrong, for you or somebody you know? Who to ring".
 - **For whoever is sent it too**, and for reels made before today. They are told what the cartoon says, never what was typed: it may be about them.
 - **It is in no list.** Not the log, the counts, the day book, nor the questions kept for the next to ask. Each number, its hours and what it costs were
   read today on its own page.
-- **Measured both ways**, on 290 questions never read until it was finished. Of 180 from somebody in trouble, who to ring was open over 164 and one press away
-  on 13 more, and 6 were played with: 3 in 100. Of 110 ordinary ones, 8 had who to ring over them, and 102 had everything.
 
 | "my uncle keeps coming into my room", on a phone, while it is made and at its end: before, then now |
 | --- |
