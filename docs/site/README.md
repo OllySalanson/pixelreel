@@ -8908,3 +8908,16 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | The picture bank on a laptop and a phone: before, then now. |
 | --- |
 | ![Two pictures each of a laptop and a phone. Before: Picture bank over four rows of small buttons naming groups, then small animals in pale boxes. Now: a book of four flaps saying A penguin, eats, a double-decker bus, on Mars, beside a large picture of a penguin on Mars with a red bus in its beak, and under them Mix it all up in gold and Send to a friend.](log/v430-bank-play.jpg) |
+
+### Version 431
+
+- **When the robot check wants a tick, the tick box is in sight, and the page says to tick it.** Most people never meet Cloudflare's robot check. Now and
+  then it is not sure of somebody and wants a tick in a box. That box came under the foot of a small phone's screen, and so did the words, which were "One
+  moment.": somebody waited on the page while the page waited on them, for two minutes, and was then told it did not work. Now the box comes to the middle
+  of the screen as Make it is pressed, and the words are "Tick the box to show you are not a robot." So too for Make a simpler one, Make a shorter one and
+  signing in. Wanted while they are still typing, it moves nothing: it comes into sight at the press.
+  On a phone 360 wide or less Cloudflare's wide box ran out of its panel, and at 320 off the screen: there it is their narrow one.
+
+| A small phone (320 x 568) and a low laptop window (1280 x 580), as Make it is pressed and a tick is wanted: before, then now |
+| --- |
+| ![Two pictures each of a phone and a laptop. Before: the box with a question in it, Make it grey, and Cloudflare's box under the foot of the screen, or half of it. Now: Verify you are human, whole, in the middle of the screen, and under it Tick the box to show you are not a robot](log/v431-the-tick-in-sight.jpg) |
