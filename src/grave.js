@@ -343,7 +343,7 @@ export function quiet(t, px, q) {
     q.row.forEach((thing, i) => {
       const cx = slot * (i + 0.5);
       if (!thing.rows) {   // its words alone, where a thing would stand
-        let s = 20;
+        let s = /^[\d,.]+\+?$/.test(thing.label) ? 44 : 20;   // how many died is said large
         while (s > 12 && (px.wrap(thing.label, slot - 14, s).length > 3 || thing.label.split(/\s+/).some((word) => px.textW(word, s) > slot - 10))) s -= 2;
         const lines = px.wrap(thing.label, slot - 14, s);
         lines.forEach((line, n) => px.text(line, cx, 84 - Math.round((lines.length * (s + 2)) / 2) + n * (s + 2), s, ink(PALE, i), 'center'));
