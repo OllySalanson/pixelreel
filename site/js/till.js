@@ -77,8 +77,14 @@ export function paySays(pay, { now = Date.now(), zone = pay?.zone, headed = fals
   return `${pay.name}, ${pay.price} a month. ${pay.until > now ? `${pay.reels} more on ${day}.` : 'This month\'s payment is on its way.'}`;
 }
 
-/** Until when somebody may have what they paid back, and whom to ask: said wherever they stop, as long as they still may (`refund`). */
-export const backSays = ({ refund = null, seller, zone }, now = Date.now()) => (refund > now ? ` Want your money back? Email ${seller} by ${daySays(refund, zone)}.` : '');
+/**
+ * How long whoever changed their mind has to ask for their money back, from the moment they pressed Pay: for a first plan, and for a dearer one. It was
+ * counted from the first alone, so somebody who had paid for three weeks was promised it back as they moved up, and never could have it (24 Dec 2026).
+ */
+export const MIND_MS = 14 * 86_400_000;
+
+/** Until when somebody may have what they paid back (`back`, the sum), and whom to ask: said wherever they stop, as long as they still may (`refund`). */
+export const backSays = ({ refund = null, back = 'money', seller, zone }, now = Date.now()) => (refund > now ? ` Want your ${back} back? Email ${seller} by ${daySays(refund, zone)}.` : '');
 
 /** What is said once somebody who paid has deleted their account, with what Till.close gave, and until when they may have the money back: they can look no more, so all of it is said here, and by email. */
 export const closedSays = (ended, now) => ({ said: 'Nothing more will be taken. Your email address and the list of your reels are deleted.', back: backSays(ended, now).trim() });
@@ -108,7 +114,7 @@ export function payingSays(plan, pay = null, { now = Date.now(), zone = pay?.zon
     lines: [
       `It is ${plan.price} a month until you do, and you keep the month you paid for.`,
       ...(plan.own ? OWN_FACTS : []),
-      'Changed your mind? Email us in the first 14 days and you get it all back.'
+      `Changed your mind? Email us by ${daySays(now + MIND_MS, zone)} and you get ${today || !pay ? `your ${today ?? plan.price}` : 'what you pay today'} back.`
     ],
     by: pay ? '' : 'You pay on the next page, with Stripe. We never see your whole card number.'   // moving up is paid there and then: its tick says from which card (sureSays)
   };
