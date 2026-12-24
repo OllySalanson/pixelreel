@@ -4,6 +4,7 @@
 import { deviceName, deviceOf } from './app.js';
 import { unreached } from './mine.js';
 import { startNumbers } from './numbers.js';
+import { restsOn } from './onepress.js';
 
 /** What the page says of the device in hand, called `it`. */
 export const HERE_SAYS = {
@@ -93,7 +94,7 @@ export function startOwner({ worker = navigator.serviceWorker, notes = globalThi
     for (const one of Object.values(keys)) one.disabled = false;
     paint();
     says.textContent = said ?? '';
-    if (key.hidden) (Object.values(keys).find((one) => !one.hidden) ?? $('owner-here')).focus();   // the keyboard stays by what was pressed
+    if (key.hidden) restsOn($('owner-here'));   // which says how it is now, over the keys
   };
   /** Tells the service of this device, `one` (a PushSubscription). */
   const tell = async (what, one, more = {}) => {
