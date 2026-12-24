@@ -369,18 +369,29 @@ export function startAway(line, { storage, reel, kept, gone, leave, ask = fetch 
 
 /**
  * What the service says of a reel (its play.json), asked once for each in `plays` however often a list is drawn, once it is
- * settled: of one still being made, or not reached, the answer is let go, so the list drawn again asks afresh. A reel made in
- * another tab is listed here while it is written (elsewhere), and its page, once it is ready, moves it to the top of the list,
+ * settled: of one still being made, not reached, or that nobody can say anything of yet, the answer is let go, so the list drawn again asks afresh.
+ * A reel made in another tab is listed here while it is written (elsewhere), and its page, once it is ready, moves it to the top of the list,
  * which draws it again: its poster said WRITING until the page was reloaded.
  */
 export function askPlay(plays, id) {
   if (!plays.has(id)) {
     const asked = fetch(`/r/${id}/play.json`, { headers: keyHeaders(id) }).then((res) => (res.ok ? res.json() : res.status === 404 ? { state: 'gone' } : null)).catch(() => null);
     plays.set(id, asked);
-    asked.then((play) => { if ((!play || MAKING.includes(play.state)) && plays.get(id) === asked) plays.delete(id); });
+    asked.then((play) => { if ((!play || play.unsaid || MAKING.includes(play.state)) && plays.get(id) === asked) plays.delete(id); });
     asked.then((play) => putRight(id, play)).catch(() => { /* nothing is kept here, or it is put right the next time */ });
   }
   return plays.get(id);
+}
+
+/** How soon a list asks again about a reel nobody could say anything of till now: the service has just had Claude asked (judgeLate, service/reels.mjs). */
+export const SAID_MS = [3000, 9000];
+
+/** Has the list here learn the names it has not (freshTitles), each as the service says in `plays` (askPlay), and draws it (`draw`) where any came. */
+export async function learnNames(storage, plays, draw, waits = SAID_MS) {
+  let unsaid = false;
+  const get = async (url) => { const play = await askPlay(plays, url.split('/')[2]); unsaid ||= play?.unsaid === true; return { ok: Boolean(play), json: async () => play }; };
+  if (await freshTitles(storage, { get })) draw();
+  if (unsaid && waits.length) setTimeout(() => learnNames(storage, plays, draw, waits.slice(1)), waits[0]);
 }
 
 /** The states of a reel still being made. */
@@ -652,8 +663,7 @@ export function startMine() {
   }
   draw();
   // reels whose page was left before Claude named them, from what the service said of them for their pictures
-  const asked = (url) => playOf(url.split('/')[2]).then((play) => ({ ok: Boolean(play), json: async () => play }));
-  const names = () => freshTitles(storage, { get: asked }).then((changed) => { if (changed) redraw(); });
+  const names = () => learnNames(storage, plays, () => redraw());
   names();
   addEventListener(MINE_TOGETHER, () => { redraw(); names(); });
   // coming back to this page with Back finds the reel just made in the list, and asks afresh how each one is

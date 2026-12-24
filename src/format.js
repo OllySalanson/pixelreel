@@ -140,6 +140,7 @@ const KIND_SCHEMAS = {
     items: { type: 'object', additionalProperties: false, required: ['from', 'text'], properties: { from: TEXT, text: TEXT } }
   },
   number: { type: 'number', minimum: 0, description: 'Seconds.' },
+  times: { type: 'array', minItems: 1, items: { type: 'number', minimum: 0 }, description: 'When each one arrives, in seconds into the scene, instead of one every so often; set from the voice when it is recorded.' },
   flag: { type: 'boolean' },
   image: { type: 'string', description: "The name of one of the reel's images." },
   item: {

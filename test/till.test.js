@@ -1223,7 +1223,7 @@ describe('the pages, with the till off and on', () => {
     for (const name of PAGES) {
       const html = page(name, on);
       assert.doesNotMatch(html, /<(?:script|iframe|link)[^>]*stripe/i, name);
-      assert.doesNotMatch(html, /modulepreload" href="[^"]*till/, name);
+      assert.doesNotMatch(html, /<link[^>]* href="[^"]*till/, name);
     }
   });
 

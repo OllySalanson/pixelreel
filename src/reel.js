@@ -183,7 +183,7 @@ export function defaultDraw(t, px, scene) {
 export function clipLookup(manifest, base = '') {
   const byText = new Map();
   for (const c of manifest?.clips ?? []) {
-    if (c && isText(c.text) && isText(c.file)) byText.set(c.text.trim(), { url: base + c.file, seconds: Number(c.seconds) || 0 });
+    if (c && isText(c.text) && isText(c.file)) byText.set(c.text.trim(), { url: base + c.file, seconds: Number(c.seconds) || 0, ...(Array.isArray(c.said) ? { said: c.said } : {}) });
   }
   return (scene) => byText.get(scene.say) ?? null;
 }

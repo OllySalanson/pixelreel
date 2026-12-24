@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { runInNewContext } from 'node:vm';
-import { hears } from '../site/js/onepress.js';
+import { hears, wakes } from '../site/js/onepress.js';
 import { sitePage } from '../service/site.mjs';
 import { onPage } from './small-page.js';
 
@@ -14,14 +14,26 @@ const settle = () => new Promise((done) => { setImmediate(done); });
 
 /** Runs boot.js on `document` as a page is read, and gives a press of one of its keys before anything else has come. */
 function boots(document) {
-  const clicks = [], still = () => ({ matches: false, addEventListener() {} }), store = { getItem: () => null, setItem() {}, removeItem() {} };
+  const clicks = [], heard = {}, still = () => ({ matches: false, addEventListener() {} }), store = { getItem: () => null, setItem() {}, removeItem() {} };
   runInNewContext(read('site/js/boot.js'), {
-    document: Object.assign(document, { addEventListener() {} }), addEventListener: (type, run) => { if (type === 'click') clicks.push(run); },
+    document: Object.assign(document, { addEventListener() {} }), addEventListener: (type, run) => { if (type === 'click') clicks.push(run); else heard[type] = run; },
     location: { pathname: '/', search: '', hash: '' }, navigator: { onLine: true }, localStorage: store, sessionStorage: store, matchMedia: still,
     setTimeout() {}, URL, URLSearchParams, MutationObserver: class { observe() {} disconnect() {} }
   });
-  return async (key) => { await key.press(); for (const run of clicks) run({ target: key, preventDefault() {} }); };
+  return Object.assign(async (key) => { await key.press(); for (const run of clicks) run({ target: key, preventDefault() {} }); }, { heard });
 }
+
+describe('the scripts of a page', () => {
+  it('are all asked for by boot.js, which a browser runs once the styles before it are in', async () => {
+    await onPage(home, { address: '/' }, async ({ document }) => {
+      const named = () => [...document.querySelectorAll('link')].filter((link) => /\/(?:site\/js|src)\//.test(link.getAttribute('href'))).map((link) => link.rel ?? link.getAttribute('rel'));
+      const before = named();
+      assert.ok(before.length > 80 && before.every((rel) => rel === 'ahead'), 'none before');
+      boots(document);
+      assert.deepEqual(named(), before.map(() => 'modulepreload'));
+    });
+  });
+});
 
 describe('a key of the front page, pressed before its script has come', () => {
   const KEYS = ['.mynotes-comfort', '.mynotes-voice', '#mynotes-turn', '.foot-key', '.mynotes-try-one'];
@@ -42,6 +54,39 @@ describe('a key of the front page, pressed before its script has come', () => {
     }
     const blinks = /\n:is\(([^)]+)\)\.is-pressed \{ animation: starting/.exec(read('site/css/site.css'))[1].split(', ');
     for (const one of ['.mynotes-comfort', '.mynotes-key', '.foot-key', '.mynotes-try-one', '.munch-ask']) assert.ok(blinks.includes(one), one);
+  });
+
+  it('makes what is in the box as it wakes, by a press or by Enter, and with nothing in it has the cursor put there', async () => {
+    await onPage(home, { address: '/' }, async ({ $, document }) => {
+      assert.match(home, /id="mynotes-make"[^>]* disabled>/, 'off where no script runs');
+      const click = boots(document), make = $('mynotes-make'), box = $('mynotes-box'), words = make.textContent, made = [], focused = [];
+      assert.equal(make.disabled, false, 'and on from the moment it is read');
+      box.focus = () => focused.push('box');
+      await click(make);
+      assert.deepEqual([focused, make.textContent], [['box'], words], 'nothing to make a reel of yet');
+      box.value = 'Why is the sky blue?';
+      await click(make);
+      assert.deepEqual([make.textContent, make.classList.contains('is-pressed')], ['One moment.', true]);
+      make.click = () => { made.push(box.value); };
+      wakes(make);
+      await settle();
+      assert.deepEqual([made, make.textContent, make.classList.contains('is-pressed')], [['Why is the sky blue?'], words, false]);
+    });
+    await onPage(home, { address: '/' }, async ({ $, document }) => {
+      const { heard } = boots(document), box = $('mynotes-box'), pressed = [];
+      $('mynotes-make').click = () => { pressed.push(box.value); };
+      const enter = (value, more = {}) => { let kept = true; Object.assign(box, { value, selectionStart: value.length }); heard.keydown({ target: box, key: 'Enter', preventDefault() { kept = false; }, ...more }); return kept; };
+      assert.deepEqual([enter('Why?'), enter('Why?', { repeat: true })], [false, false], 'held down, it is one press, and no new line');
+      assert.deepEqual([enter('It says:'), enter('One', { shiftKey: true }), enter('Two', { isComposing: true })], [true, true, true], 'a new line, or a word being chosen');
+      assert.deepEqual(pressed, ['Why?']);
+      let sent = true;
+      heard.submit({ target: $('mynotes-add'), preventDefault() { sent = false; } });
+      assert.equal(sent, false, 'the page is never loaded again by it');
+      $('mynotes-make').pixelreel = true;
+      assert.equal(enter('Awake'), true, 'left to the box once it is awake');
+    });
+    const notes = read('site/js/notes.js');
+    assert.ok(notes.indexOf('queueMicrotask(chose);') > 0 && notes.indexOf('\n  wakes(make);') > notes.indexOf('queueMicrotask(chose);'), 'a photo chosen before is clipped on first');
   });
 
   it('says so to a screen reader where only that is told, and leaves the line as hidden as it was', async () => {

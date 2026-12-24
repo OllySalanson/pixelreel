@@ -597,6 +597,11 @@ describe('the writer', () => {
       // a school's voluntary £14 came out as "return the form and pay by 1 June" (24 Dec 2026)
       assert.match(told, /A bill, a fine, rent, tax or a fee for something they have taken is owed: say so, and by when to pay it\./);
       assert.match(told, /What it only asks for, suggests, invites them to or offers \(.*\) is theirs to choose.*in the same sentence as the amount.*in every caption that shows it.*and in the last scene/);
+      // a private parking firm's "you must tell us who was driving" was said in the reel's own voice, as if it were the law (24 Dec 2026)
+      assert.match(told, /A court, the police, a council, HMRC, .* can require a thing by law: say that plainly, "you must send it back by 2 March"\. Nobody else can, .*: a private parking firm, a landlord/);
+      assert.match(told, /What one of them demands, claims or threatens is said as theirs, in the same sentence: "they say you must tell them who was driving".*in every caption that has it.*and in the last scene/);
+      assert.match(told, /threatens what the law does not let it do by itself, and you are sure of it, say so there in one plain sentence, .*"a private debt collector can't make you let them in"/, 'nobody opens the door for want of being told');
+      assert.match(told, /never that the money is not owed, .*or that it can be ignored, .*its days and amounts are as exact as any/, 'and nobody is told not to pay');
       for (const kept of [/every day, or number of days, they have to act by/, /every amount they may have to pay/, /who can ignore it or answer another way \(somebody who has paid already, who has sold the car, whom it is not for\)/, /every right to say no, to question it, challenge it, appeal or be heard/, /every help it offers: .*what to do to get it, and how soon to ask/, /To name one of these is not to tell it/, /"May", "can", "could" and "up to" stay as they are/]) assert.match(told, kept);
       assert.match(told, /The narrator never reads out a phone number, a web address, an email, a postal address or a reference number\. .*that scene's caption gives it exactly as it is there/);
       assert.match(told, /\nWhere it is their own, or you cannot tell: .*its rules are never small print\./, 'and somebody\'s own rules are all kept, as they were');
