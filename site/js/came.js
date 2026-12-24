@@ -9,6 +9,7 @@
 //
 // Where somebody first came from is kept on their device in one word (`first`), and told once more as they make an account, which keeps it
 // (Accounts.cameBy, accounts.mjs): what a reel sent, or a place, is worth in the end is who paid, and that is known only of an account.
+// So it is of a link with a name (utm_campaign: a post, an advert or an email of the owner's), the last of which their device keeps too.
 //
 // Where the law wants somebody asked before a device keeps a thing only for counting (ASK_FIRST, count.js), nothing is kept, so nobody
 // is counted.
@@ -18,7 +19,8 @@ import { currentPlace } from './place.js';
 
 /**
  * Where a device keeps the last day it did each thing: { opened, came, pressed, watched, guest, made }, each a day; `first`, where whoever
- * has it first came from: { from, sent }, `sent` where that was a reel somebody sent them; and `sent`, the reels sent from it, by their ids.
+ * has it first came from: { from, sent }, `sent` where that was a reel somebody sent them; `sent`, the reels sent from it, by their ids; and
+ * `links`, the names of the links they came by, the last of them last.
  */
 export const CAME = 'pixelreel-came';
 
@@ -28,6 +30,8 @@ const MOST = 30;
 const STAYED_MS = 10_000;
 /** The most reels sent that a device remembers, the latest: one older, sent again, is counted again. */
 const SENT_MOST = 200;
+/** And the most names of links. */
+const LINKS_MOST = 30;
 
 const dayAt = (at) => new Date(at).toISOString().slice(0, 10);
 
@@ -61,6 +65,12 @@ export function fromOf({ referrer = '', href }) {
 /** The ways a reel is sent that have its link in them (count's `method` of reel_shared): not printed, saved as a video, or put on a website. */
 const SENDS = ['share', 'video', 'copy', 'whatsapp', 'email'];
 
+/** The name of the link a page was opened by, as it is counted: its utm_campaign in small letters and numbers, "Reddit post, 28 December" as "reddit_post_28_december"; or null. */
+export function linkOf(href) {
+  const name = (new URL(href).searchParams.get('utm_campaign') ?? '').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '_').slice(0, 40).replace(/^_|_$/g, '');
+  return name || null;
+}
+
 const read = (storage) => { try { return JSON.parse(storage.getItem(CAME)) ?? {}; } catch { return {}; } };
 /** Keeps them. True if they are kept, which some browsers only seem to do. */
 const write = (storage, kept) => { const said = JSON.stringify(kept); try { storage.setItem(CAME, said); return storage.getItem(CAME) === said; } catch { return false; } };
@@ -72,7 +82,7 @@ const write = (storage, kept) => { const said = JSON.stringify(kept); try { stor
 export function startCame({ storage = mineStorage(), now = () => Date.now(), link = false, tell = null } = {}) {
   if (!storage || navigator.webdriver || ASK_FIRST.includes(currentPlace(storage)) || !mayCount({ gpc: navigator.globalPrivacyControl === true, dnt: navigator.doNotTrack ?? globalThis.doNotTrack })) return;
   const send = tell ?? ((given) => fetch('/came', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify(given) }).catch(() => { /* not counted */ }));
-  const from = fromOf({ referrer: document.referrer, href: location.href });
+  const from = fromOf({ referrer: document.referrer, href: location.href }), name = linkOf(location.href);
   // the reel of this page, where a visitor made it on the website: only then is whoever has no key to it somebody it was sent to (sitePage, site.mjs)
   const reel = document.documentElement.dataset.came === 'sent' ? /^\/r\/([^/]+)$/.exec(location.pathname)?.[1] ?? null : null;
   const madeHere = (id) => readMine(mineStorage()).some((one) => one.id === id && one.key);
@@ -89,6 +99,14 @@ export function startCame({ storage = mineStorage(), now = () => Date.now(), lin
     if (gap === 0 || quiet()) return;
     const sent = Boolean(reel && !madeHere(reel)), first = step === 'came' && !kept.came && !link ? { from, ...(sent ? { sent } : {}) } : null;
     say({ ...kept, [step]: today, ...(first ? { first } : {}) }, { step, gap, ...(step === 'came' ? { from, ...(first?.sent ? { sent } : {}) } : {}) });
+  };
+  /** They came by a link with a name: told once for each, and the last is what brought them. */
+  const byLink = () => {
+    const kept = read(storage), links = Array.isArray(kept.links) ? kept.links : [];
+    if (links.at(-1) === name || quiet()) return;
+    const now = { ...kept, links: [...links.filter((one) => one !== name), name].slice(-LINKS_MOST) };
+    if (links.includes(name)) write(storage, now);
+    else say(now, { step: 'link', link: name });
   };
   /** This page's reel went to somebody, or was copied for them: once for each reel. */
   const sentOne = () => {
@@ -110,6 +128,7 @@ export function startCame({ storage = mineStorage(), now = () => Date.now(), lin
     document.removeEventListener('visibilitychange', look);
     did('came');
     if (reel && !madeHere(reel)) did('guest');
+    if (name) byLink();
   };
   const seen = (e) => {
     if (!e.isTrusted) return;
@@ -138,7 +157,11 @@ export function startCame({ storage = mineStorage(), now = () => Date.now(), lin
     if (name === 'make_step' && params.step === 'make_pressed') { did('came'); did('pressed'); }
     if (name === 'reel_shared' && SENDS.includes(params.method)) sentOne();
     if (name === 'reel_made') madeOne();
-    if (name === 'sign_up' && !quiet()) { count('site_step', { step: 'joined' }); if (read(storage).first) send({ step: 'joined', ...read(storage).first }); }
+    if (name === 'sign_up' && !quiet()) {
+      const { first, links } = read(storage), by = { ...first, ...(links?.length ? { link: links.at(-1) } : {}) };
+      count('site_step', { step: 'joined' });
+      if (Object.keys(by).length) send({ step: 'joined', ...by });
+    }
   });
   document.addEventListener('reelend', ({ detail }) => { if (readMine(mineStorage()).some((reel) => reel.id === detail.name && reel.key)) { did('came'); did('watched'); } });
 }
