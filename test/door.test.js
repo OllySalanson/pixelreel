@@ -2858,6 +2858,46 @@ describe('a new reel through the front door', () => {
     assert.ok(![...db.docs.values()].some(({ data }) => JSON.stringify(data).includes(reel.id)), 'gone with the account');
   });
 
+  it('takes a reel off its account\'s list, and so off every device, once the reel itself turns out to be about somebody being hurt', async () => {
+    mails.length = 0;
+    const at = { 'x-forwarded-for': '192.0.2.197' }, photo = { name: 'page.png', type: 'image/png', data: Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13]).toString('base64') };
+    await post('/account/email', { email: 'noor@example.org', check: token('email') }, at);
+    const cookie = cookieOf(await post('/account/in', { code: /#signin=([\w.-]+)/.exec(mails[0].text)[1] }, at), 'pixelreel_account');
+    const list = async () => (await fetch(`${local}/account/reels`, { headers: { cookie } })).json(), has = async () => (await list()).reels.map(({ id }) => id);
+    const hears = {}, hear = (kind) => { reels.momentOf = async (words, { made = false } = {}) => { if (made) await hears.until; return made ? kind : 'ordinary'; }; };
+    const settled = async () => { await written(); await new Promise((done) => { setTimeout(done, 20); }); };
+    try {
+      // "what does this mean", beside a photo of a page of a diary: it is on the list as it is written, named by nobody, and off it once it has been read
+      let known;
+      hears.until = new Promise((done) => { known = done; });
+      hear('child');
+      const diary = await (await ask({ ...at, cookie, 'x-reel-check': token() }, { notes: ['what does this mean'], file: photo })).json();
+      await server.written();
+      await new Promise((done) => { setTimeout(done, 20); });
+      assert.deepEqual([await has(), (await list()).reels[0].title], [[diary.id], 'Your reel']);
+      known();
+      await settled();
+      const now = await list();
+      assert.deepEqual([now.reels, now.gone.map(({ id }) => id)], [[], [diary.id]], 'and a device that has it takes it off as it next asks');
+      // an ordinary one stays, and so does one whose maker pressed Keep it while it was read
+      hears.until = null;
+      hear('ordinary');
+      const tea = await (await ask({ ...at, cookie, 'x-reel-check': token() }, { notes: ['what does this mean'], file: photo })).json();
+      await settled();
+      assert.deepEqual(await has(), [tea.id]);
+      hears.until = new Promise((done) => { known = done; });
+      hear('child');
+      const theirs = await (await ask({ ...at, cookie, 'x-reel-check': token() }, { notes: ['what does this mean'], file: photo })).json();
+      await server.written();
+      await new Promise((done) => { setTimeout(done, 20); });
+      const [one] = (await list()).reels.filter(({ id }) => id === theirs.id);
+      await post('/account/reels', { reels: [{ ...one, kept: true }], gone: [] }, { ...at, cookie });
+      known();
+      await settled();
+      assert.deepEqual((await has()).sort(), [tea.id, theirs.id].sort(), 'whoever made it asked to have it there');
+    } finally { reels.momentOf = null; }
+  });
+
   it('signs out, and closes an account, from the website only', async () => {
     mails.length = 0;
     const at = { 'x-forwarded-for': '192.0.2.91' };
