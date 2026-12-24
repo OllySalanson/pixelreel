@@ -19,6 +19,7 @@ import { INTRO } from '../src/reel.js';
 import { PALETTE } from '../src/palette.js';
 import { BANK_DIR } from './bank.mjs';
 import { chatHtml } from './chat.mjs';
+import { LONG_MINUTES, wallHtml } from './wall.mjs';
 import { PLAINLY } from './openrouter.mjs';
 import { byAccent } from './reels.mjs';
 import { frontSideHtml, frontTitleHtml, justJoinedHtml, justPaidHtml } from './front.mjs';
@@ -36,7 +37,7 @@ import { APPS, FIRST, homeScreen } from './pocket.mjs';
 import { codeVersion, ofVersion } from './static.mjs';
 
 /** Each address the site answers, and the page in site/pages/ it shows. */
-export const SITE_PAGES = { '/': 'home', '/how': 'how', '/yours': 'yours', '/claude': 'claude', '/app': 'app', '/press': 'press', '/privacy': 'privacy', '/terms': 'terms', '/credits': 'credits', '/bank': 'bank', '/offline': 'offline' };
+export const SITE_PAGES = { '/': 'home', '/how': 'how', '/yours': 'yours', '/claude': 'claude', '/claudea': 'claudea', '/claudeb': 'claudeb', '/app': 'app', '/press': 'press', '/privacy': 'privacy', '/terms': 'terms', '/credits': 'credits', '/bank': 'bank', '/offline': 'offline' };
 
 /** Pages that are no use to a search engine: the one shown when there is no internet (see site/js/sw.js), and those about somebody's own account. */
 const UNLISTED_PAGES = new Set(['/offline', '/you', '/stop', '/account/delete', '/owner']);
@@ -1352,7 +1353,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
     ? { pressabout: `${costs.freeabout} Give it a letter, an article or a plan, on its website or by asking Claude, and ${reelIs}` }
     : { pressabout: `Pixel Reel is a free add-on for Claude. Ask Claude to explain something, such as a letter, an article or a plan, and ${reelIs}` });
   if (name === 'how') Object.assign(links, houseSays({ here: links.here === 'on', door: doorOn, narrators, usual }));
-  if (name === 'claude') Object.assign(links, { chat: chatHtml(reelTitle, escapeHtml), claudefree: doorOn ? 'Free on every Claude plan. It does not use up your free reels here. At work? <a href="#at-work">Whoever runs Claude there adds it</a>.' : 'Free, on every Claude plan. At work? <a href="#at-work">Whoever runs Claude there adds it</a>.', noclaude: links.here === 'on' ? '<p class="add-none">Never used Claude? <a href="/#make">Make a reel right here</a>.</p>' : '' });
+  if (name.startsWith('claude')) Object.assign(links, { wall: wallHtml(escapeHtml), wallread: `${LONG_MINUTES} minutes`, chat: chatHtml(reelTitle, escapeHtml), claudefree: doorOn ? 'Free on every Claude plan. It does not use up your free reels here. At work? <a href="#at-work">Whoever runs Claude there adds it</a>.' : 'Free, on every Claude plan. At work? <a href="#at-work">Whoever runs Claude there adds it</a>.', noclaude: links.here === 'on' ? '<p class="add-none">Never used Claude? <a href="/#make">Make a reel right here</a>.</p>' : '' });
   const heading = /^# (.+)$/m.exec(body)?.[1];
   title ??= facts.title ?? (heading && heading !== 'Pixel Reel' ? `${heading} - Pixel Reel` : 'Pixel Reel');
   // a plain page that has a reel of itself offers it straight under its heading
