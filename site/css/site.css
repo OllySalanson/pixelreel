@@ -1515,6 +1515,11 @@ html:not([data-made]) .watch-foot > .row > button[data-website] { display: none 
    it, and under them where it has not, which the window decides, never the words. Not an example's, Send alone, where its
    words fit beside it and no room is kept */
 .watch-foot > .row > .foot-says { flex: 1 1 18rem; min-width: 0; }
+/* but on a row of its own where Send it is a row wide: from 560 to 640 there was just room for it beside the two keys, and it took two thirds of their row, with
+   nothing in it, and left them in a corner, three lines deep (24 Dec 2026) */
+@container (width < 40rem) { .watch-foot > .row > .foot-says { flex-basis: 100%; } }
+/* and none under a reel that is on no list, which has no Save */
+.watch-in[data-away] > .watch-foot > .row > .foot-says { display: none; }
 /* where the row's buttons go one under the other, that room is after them all: straight under Save it was an empty blue
    band 54 pixels tall between two buttons, as it was between Send it and Save (usability test, 12 Dec 2026, Kayla and Jo).
    Save comes before Put it on my website, which few want (23 Dec 2026), so what it says is one button under it, not two */
