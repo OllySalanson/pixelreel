@@ -91,7 +91,7 @@
   html[data-paper='night'] .mynotes-try-one.munch-ask { padding-inline-start: calc(var(--u) / 2); }
 }
 /* Somebody's own letter in his hands (feed.js): the same tall stage on every screen, on a phone nearly all of it. What is beside the box waits, and so does all of the letter that was Dracula's */
-.munch[data-own] { display: block !important; visibility: visible !important; aspect-ratio: auto !important; width: min(100%, 22rem); height: clamp(27rem, 100vh - 6rem, 33.75rem) !important; height: clamp(27rem, 100svh - 6rem, 33.75rem) !important; margin: 0 auto calc(var(--u) * 4) !important; padding: 0 !important; scroll-margin: 0; }
+.munch[data-own] { display: block !important; visibility: visible !important; aspect-ratio: auto !important; width: min(100%, 22rem); height: clamp(27rem, 100vh - 6rem, 33.75rem) !important; height: clamp(27rem, 100svh - 6rem, 33.75rem) !important; height: max(clamp(27rem, 100svh - 6rem, 33.75rem), var(--needs, 0px)) !important; margin: 0 auto calc(var(--u) * 4) !important; padding: 0 !important; scroll-margin: 0; }
 .munch[data-own] > :not(canvas, .munch-own, .munch-own-answer, .munch-not) { display: none !important; }
 .munch[data-own] > canvas { height: 100% !important; }
 #make[data-feeding]:not([data-feeding="out"]) .mynotes-try > :not(.munch) { visibility: hidden; }
@@ -103,6 +103,7 @@
 .munch-own > [hidden], .munch-not[hidden], .munch-own-answer[hidden] { display: none !important; }
 .munch-own > .btn { width: 100%; min-height: 0; margin: 0; padding: 0.6rem 0.5rem; font-size: 1.1875rem; line-height: 1.2; }
 .munch-own > .munch-more { padding-block: 0.45rem; font-size: 1rem; }
+@media (max-width: 23rem) { .munch-own > .munch-go { padding-inline: 0.2rem; font-size: 1.0625rem; } }   /* on one line */
 .munch-bubble { position: relative; max-width: none; margin: 0 auto 0 0; padding: 0.45rem 0.7rem; font-size: 1rem; font-weight: 700; line-height: 1.25; text-wrap: balance; color: var(--deep); background: #fffdf2; box-shadow: 0 0 0 var(--u) var(--deep); }
 .munch-bubble > small { display: block; margin-top: 0.2rem; font-size: 0.875rem; font-weight: 400; }
 .munch-bubble > [hidden] { display: none; }

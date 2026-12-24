@@ -80,15 +80,15 @@ export function paintCrumbs(x, { reelie: r, mouth }, along) {
 
 /** The letter, `gone` of it eaten (0 to 1): the sheet slides down (or, on a phone, along) into his mouth, squeezed as it goes. */
 function paintGoing(x, { tall, letter: sheet, mouth, film }, gone, letter, line, s, sharp) {
-  const ratio = (letter.naturalHeight || letter.height) / (letter.naturalWidth || letter.width), W = letter.naturalWidth || letter.width, lip = s * 4, on = (v) => Math.round(v * sharp) / sharp;   // slices that meet on the screen's own pixels, or a line showed between them
+  const ratio = (letter.naturalHeight || letter.height) / (letter.naturalWidth || letter.width), W = letter.naturalWidth || letter.width, from = sheet.y ?? 0, lip = s * 4, on = (v) => Math.round(v * sharp) / sharp;   // slices that meet on the screen's own pixels, or a line showed between them
   x.save(); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
   if (gone === 0) {
     const h = tall ? sheet.w * ratio : film.h;
-    x.fillStyle = INK; x.fillRect(sheet.x, 0, sheet.w, h);
-    x.drawImage(letter, 0, 0, W, W * ratio * (h / (sheet.w * ratio)), sheet.x + line, line, sheet.w - line * 2, h - line * 2);
+    x.fillStyle = INK; x.fillRect(sheet.x, from, sheet.w, h);
+    x.drawImage(letter, 0, 0, W, W * ratio * (h / (sheet.w * ratio)), sheet.x + line, from + line, sheet.w - line * 2, h - line * 2);
   } else if (tall) {
-    const high = sheet.w * ratio, slide = gone * (mouth.y + 4), n = 120;
-    x.beginPath(); x.rect(0, 0, sheet.w, mouth.y); x.clip();
+    const high = sheet.w * ratio, slide = from + gone * (mouth.y + 4 - from), n = 120;
+    x.beginPath(); x.rect(0, 0, film.w, mouth.y); x.clip();
     for (let i = 0; i < n; i++) {
       const y0 = (i / n) * high, y = on(y0 + slide), deep = on(((i + 1) / n) * high + slide) - y, near = smooth(clamp((y - (mouth.y - high * 0.42)) / (high * 0.42))) * clamp(gone * 5), w = sheet.w + (lip * 2 - sheet.w) * near, left = sheet.x + (mouth.x - lip - sheet.x) * near;
       x.fillStyle = INK; x.fillRect(left, y, w, deep); x.drawImage(letter, 0, (y0 / high) * W * ratio, W, (W * ratio) / n, left + line, y + (i === 0 ? line : 0), w - line * 2, deep - (i === 0 || i === n - 1 ? line : 0));
