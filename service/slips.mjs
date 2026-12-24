@@ -106,6 +106,8 @@ export const WORDS_MOST = 20;
 /** And the most where a word that turns it round would else be lost; and how many of its first words are shown of any that is cut. */
 export const TURNED_MOST = 30;
 const OPENS = 8;
+/** A word that may be the first of a name, with no mark after it. */
+const NAMED = /^[^\p{L}]?\p{Lu}[\p{L}'’&-]*$/u;
 /**
  * `said`, a long sentence, cut down to how it begins and the words round its `figures`, and shown to be cut; or null where that cannot be done in few enough words without losing one that
  * turns it round. "You do not have to pay any of the charges listed on the back of this letter, including the late payment fee of £45." was "... including the late payment fee of £45."
@@ -117,17 +119,26 @@ function cut(said, figures) {
   const first = at(figures[0].at);
   let last = first;
   for (const one of figures) { if (at(one.at) - first >= WORDS_MOST - OPENS) break; last = at(one.at + one.said.length); }
-  const kept = new Set(), keep = (from, to) => { for (let i = Math.max(0, from); i < Math.min(all, to); i++) kept.add(i); };
-  if (last < WORDS_MOST - 2) keep(0, WORDS_MOST);
-  else {
-    const most = Math.max(WORDS_MOST - OPENS, last - first + 5), to = Math.min(all, last + 3), clause = words.slice(to - most, first).findLastIndex((word) => /[,;:]$/.test(word));   // from where a clause begins, if one does
-    keep(0, OPENS);
-    keep(clause >= 0 && first - (to - most + clause + 1) >= 2 ? to - most + clause + 1 : to - most, to);
+  /** Where in `words` a gap may be made nearest `i`, going `by` 1 or -1: never inside a name ("Universal Credit"). */
+  const edge = (i, by) => { while (i > 0 && i < all && NAMED.test(words[i - 1]) && /^\p{Lu}/u.test(words[i])) i += by; return Math.min(all, Math.max(0, i)); };
+  for (const room of [WORDS_MOST, 0]) {   // with fewer words round its figures, where what turns it round needs the room
+    const kept = new Set(), keep = (from, to) => { for (let i = edge(from, -1), end = edge(to, 1); i < end; i++) kept.add(i); };
+    if (last < WORDS_MOST - 2) keep(0, Math.max(room, last + 3));
+    else {
+      const most = Math.max(room - OPENS, last - first + 5), to = Math.min(all, last + 3), clause = words.slice(to - most, first).findLastIndex((word) => /[,;:]$/.test(word));   // from where a clause begins, if one does
+      keep(0, OPENS);
+      keep(clause >= 0 && first - (to - most + clause + 1) >= 2 ? to - most + clause + 1 : to - most, to);
+    }
+    for (const [i, word] of words.entries()) {
+      if (!TURNS.test(word)) continue;
+      let from = i;
+      while (from > 0 && from > i - 2 && !/[,;:]$/.test(words[from - 1])) from--;   // "you owe nothing", and never back over a comma
+      keep(from, i + 5);
+    }
+    for (let i = 0; i < all; i++) if (!kept.has(i) && kept.has(i - 1) && [1, 2, 3].some((more) => i + more >= all || kept.has(i + more))) keep(i, i + 3);   // three words are no gap
+    if (kept.size <= TURNED_MOST) return words.map((word, i) => (kept.has(i) ? word : kept.has(i - 1) ? '...' : null)).filter(Boolean).join(' ');
   }
-  for (const [i, word] of words.entries()) if (!kept.has(i) && TURNS.test(word)) keep(i - 1, i + 5);
-  for (let i = 0; i < all; i++) if (!kept.has(i) && kept.has(i - 1) && [1, 2, 3].some((more) => i + more >= all || kept.has(i + more))) keep(i, i + 3);   // three words are no gap
-  if (kept.size > TURNED_MOST) return null;
-  return words.map((word, i) => (kept.has(i) ? word : kept.has(i - 1) ? '...' : null)).filter(Boolean).join(' ');
+  return null;
 }
 
 const PLAIN = new Set('the a an and or of to in on at by for from with is are was were be been it its this that you your they their we our us i as if not no will can must may have has had do does so up out all any than then there here'.split(' '));

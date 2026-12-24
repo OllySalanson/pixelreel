@@ -85,6 +85,8 @@ describe('a line of the letter that is cut', () => {
     for (const [paper, caption, said] of [
       ['You do not have to pay any of the charges that are listed on the back of this letter, including the late payment fee of £45.', 'A £45 late fee', 'You do not have to pay any of ... including the late payment fee of £45.'],
       ['If you have not told us by then why you cannot pay, and have not rung us, we will go to court and £85.00 of costs will be added to what you owe.', '£85 of costs', null],
+      ['You must pay £120 by 14 January, and if you do we will close the case and write to you to confirm it, unless you are getting Universal Credit, in which case you owe nothing.', '£120 by 14 January',
+        'You must pay £120 by 14 January, and if you do we will ... unless you are getting Universal Credit, in which case you owe nothing.'],
       ['We have decided to take off all of the charges that were put on your account between May and September of last year, including the £45.', 'The £45', 'We have decided to take off all of ... including the £45.']
     ]) {
       const got = quote(paper, caption);
@@ -96,7 +98,7 @@ describe('a line of the letter that is cut', () => {
     const long = 'You must pay £120 by 14 January, and if you do we will close the case and write to you to confirm it at once, unless you are getting Universal Credit or a pension of less than £240 a week, in which case you owe nothing and need not ring us on 01273 000000 before 3 March.';
     for (const { said } of figuresIn(long)) {
       const got = quote(long, `About ${said}`);
-      if (got) for (const word of ['if you', 'unless', 'nothing']) assert.ok(got.includes(word), `${said}: ${got}`);
+      if (got) for (const word of ['if you do we', 'unless you are getting Universal Credit', 'owe nothing']) assert.ok(got.includes(word), `${said}: ${got}`);
       assert.ok(!got || got.split(' ').length <= TURNED_MOST + 4, got);
     }
   });
