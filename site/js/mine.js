@@ -4,7 +4,7 @@
 // kept in the browser and never sent anywhere, but to the account of somebody who signs in (together.js). A reel they made has the key the service gave
 // when it was begun, which is what lets its maker, and nobody else, delete it.
 // The top half touches no page, so Node can test it.
-import { forgetReel, reelPoster } from './kept.js';
+import { forgetReel, putRight, reelPoster } from './kept.js';
 import { reelie } from './landscape.js';
 import { CANNOT_PLAY, haveReel, showOf, unreached, waitingFor } from './reels.js';
 import { startShots } from './shots.js';
@@ -263,6 +263,7 @@ function askPlay(plays, id) {
     const asked = fetch(`/r/${id}/play.json`).then((res) => (res.ok ? res.json() : res.status === 404 ? { state: 'gone' } : null)).catch(() => null);
     plays.set(id, asked);
     asked.then((play) => { if ((!play || MAKING.includes(play.state)) && plays.get(id) === asked) plays.delete(id); });
+    asked.then((play) => putRight(id, play)).catch(() => { /* nothing is kept here, or it is put right the next time */ });
   }
   return plays.get(id);
 }
