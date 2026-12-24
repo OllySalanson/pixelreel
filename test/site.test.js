@@ -5543,7 +5543,7 @@ describe('a link to the page someone is on, and a list of big rows', () => {
 });
 
 describe('the head of Easier reading and of the other panels', () => {
-  // 24 Dec 2026: "Sent to" and an address of 28 letters held the panel wider than a small phone, and Close was off its edge: any phone's, with the biggest letters
+  // 24 Dec 2026: "Sent to" and an address of 28 letters held the panel wider than a small phone, and Close was off its edge; one of 45 did it on every phone, and on a laptop
   it('is no wider than the screen for a long email address, so Close is on it', () => {
     assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\n\.account-says \{[^}]* overflow-wrap: anywhere; \}/);
   });
