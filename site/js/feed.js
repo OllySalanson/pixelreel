@@ -184,7 +184,7 @@ export function startFeed({ holder, canvas, x, small, leave }) {
     if (!at) return;
     keeper.keep(false);
     own.remove(); answer.remove(); not.remove();
-    [sheet, reel, pictures, lines, play, ready] = [null, null, [], [], null, null];
+    [sheet, reel, pictures, lines, play, ready, known] = [null, null, [], [], null, null, null];
     write(null);
     holder.style.removeProperty('--needs');
     canvas.width = 0;   // and nothing of it is left on the film (sized, letter.js)
@@ -247,7 +247,7 @@ export function startFeed({ holder, canvas, x, small, leave }) {
     if (!still || at !== 'out') again();   // held, it stays clear of his keys however big the letters are made
   }
 
-  let play = null, soon = { kept: null };
+  let play = null, soon = { kept: null }, known = null, may = 0;   // `known`: the pictures of all its scenes so far, and `may` how many of them may be shown
   /** Asks the service how the reel is getting on, until it can be played. */
   async function look() {
     if (at !== 'chewing') return;
@@ -264,17 +264,21 @@ export function startFeed({ holder, canvas, x, small, leave }) {
     }
     if (reel !== eaten) return;   // put down while the service was asked
     if (ownPageFirst(play)) { open(); return; }
-    // nothing out of it is shown until it is known to be nobody's trouble (`unsaid`): a letter about being hurt is not for the rest of the room to see
-    // (nor for good, where nobody can say: its own page plays it then, by its own rules)
-    if (play.unsaid) { if ((play.state === 'ready' || play.playable) && ++hushed > HUSHED) open(); else setTimeout(look, ASK_MS); return; }
-    if (play.pictures?.scenes) {
-      const frames = shownOf(play.pictures);
+    // nothing out of it is shown until it is known to be nobody's trouble (`unsaid`), but for its first scenes where those are (`fineSoFar`, how many), and
+    // not one more: a letter about being hurt is not for the rest of the room to see. Nor does he wait for that for good, where nobody can say: its own page
+    // plays it then, by its own rules
+    if (play.unsaid && (play.state === 'ready' || play.playable)) { if (++hushed > HUSHED) open(); else setTimeout(look, ASK_MS); return; }
+    if (play.unsaid && !play.fineSoFar) { setTimeout(look, ASK_MS); return; }
+    const news = Boolean(play.pictures?.scenes), many = play.unsaid ? play.fineSoFar : Infinity;
+    if (news) [known, seen] = [play.pictures, play.pictures.mark];
+    if (known && (news || many !== may)) {
+      may = many;
+      const frames = shownOf({ ...known, scenes: known.scenes.slice(0, many) });
       if (!pictures.length && frames.length) { first = turned = performance.now(); holder.toggleAttribute('data-film', true); }
       shows = -1;
       // each as it comes, and all of them afresh where what they show was put right
       lines = frames.map(({ line }) => line);
       pictures = frames.map(({ draw }) => pictureOf(draw));
-      seen = play.pictures.mark;
     }
     soon = steadyReady(soon.kept, play.readyIn, Date.now());
     if (play.state === 'ready' || play.playable) {
@@ -324,7 +328,7 @@ export function startFeed({ holder, canvas, x, small, leave }) {
   document.addEventListener('boxbegun', (e) => {
     if (at !== 'going') return;
     e.preventDefault();   // the page stays, and he chews
-    [reel, sent, seen, pictures, lines, shows, on, from, ready, play, soon, hushed, lost] = [e.detail, 1, '', [], [], -1, 0, 0, null, null, { kept: null }, 0, 0];
+    [reel, sent, seen, pictures, lines, shows, on, from, ready, play, soon, hushed, lost, known] = [e.detail, 1, '', [], [], -1, 0, 0, null, null, { kept: null }, 0, 0, null];
     sight();   // a tick to show they are no robot was brought to the middle of the screen (door.js), and he was off it
   });
   // turned away, or taken out while it was sent: he gives it back, and the box says why. With no reels to be had, he puts it down: there is one to watch there instead
