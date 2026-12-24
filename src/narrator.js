@@ -24,6 +24,19 @@ const MISSING_TIMES = 3;
 const NETWORK_ERROR = 2;
 
 /**
+ * MediaError.MEDIA_ERR_DECODE: a recording that came and cannot be played. It is what Firefox says on a computer with no
+ * speakers, or as they are taken away, each time an instant after it has said that it plays (24 December 2026).
+ */
+const PLAY_ERROR = 3;
+
+/** How far on its sound must have gone, in ms, before a recording is one that plays. */
+const HEARD_MS = 200;
+
+/** How often a narrator looks whether a sound that says it plays moves on, in ms, and how many times it may be found where it was. */
+const STILL_MS = 1000;
+const STILL_TIMES = 4;
+
+/**
  * @param {object} o
  * @param {Array<{ say: string }>} o.scenes
  * @param {(scene: object) => ({ url: string, seconds: number } | null)} o.clipFor
@@ -37,9 +50,10 @@ const NETWORK_ERROR = 2;
  *   that plays while it is being recorded): the narrator waits for it rather than read the line in another voice
  * @param {() => boolean} [o.only]            true where a scene is said in its recording or not at all, as in a reel that has
  *   recordings on the website: a scene whose own was missing was read by the phone, between two in the voice somebody had
- *   chosen (Olly, 23 December 2026). It is asked for again, and only then left unsaid, with its words on the screen
- * @param {(index: number, how: 'asked' | 'found' | 'unsaid' | 'device') => void} [o.onMissing]  called, with `only`, as a scene's recording is
- *   missed, for the page to ask for the reel again; as it is found after all; or as its line goes unsaid; and, without it, as the device's voice reads a line
+ *   chosen (23 December 2026). It is asked for again, and only then left unsaid, with its words on the screen
+ * @param {(index: number, how: 'asked' | 'found' | 'unsaid' | 'device' | 'silent' | 'heard') => void} [o.onMissing]  called, with `only`, as a scene's recording is
+ *   missed, for the page to ask for the reel again; as it is found after all; or as its line goes unsaid; and, without it, as the device's voice reads a line;
+ *   and, either way, as a line that has its recording goes on without its sound, as the device cannot play it ('silent'), and once it is 'heard' after all
  * @param {() => void} [o.onArrive]           called when a recording that was waited for begins
  * @param {() => void} [o.onWait]            called when a recording's sound has to wait for more of it to come, and
  * @param {(ms: number) => void} [o.onSound]  when it begins or picks up again, with how far into it it is: on a slow
@@ -62,6 +76,7 @@ export function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang
   };
   const narrator = { lastSource: 'none', speak };
   let loaded = null;   // the clip the audio element has loaded, so resuming it does not fetch it again
+  const silent = new Set();   // the scenes that went on without their sound, by number
 
   function quietly(ms, done) {
     const id = timer.set(done, Math.max(0, ms));
@@ -149,7 +164,7 @@ export function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang
     if (!clip || !audio) return unrecorded(index, from, done);
 
     narrator.lastSource = 'clip';
-    let stopped = false, fallback = null, cut = null, at = from, tries = 0;
+    let stopped = false, fallback = null, cut = null, at = from, tries = 0, watch = null;
     const heard = () => !stopped && !fallback && !cut;   // what the audio element says is about this scene's recording, playing
     const fail = () => {
       if (!heard()) return;
@@ -158,9 +173,34 @@ export function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang
       // browser's own voice read a whole scene in another, robot voice (bug hunt on phones, 18 Dec 2026): it is only
       // for a recording that is not there.
       if (!online() || audio.error?.code === NETWORK_ERROR) { lost(); return; }
+      if (audio.error?.code === PLAY_ERROR) { unheard(); return; }
       if (only()) { fallback = missed(index, missing, done).stop; return; }
       fallback = unrecorded(index, 0, done).stop;   // the clip is missing or would not play: read it aloud instead
       onSound(0);
+    };
+    /**
+     * Goes on without its sound, from where that stopped, for as long as the rest of the line takes: this device has nothing
+     * to play it on. Asked for again and again it kept the reel at its first line for ever. The next line is tried afresh,
+     * so speakers put back are heard.
+     */
+    const unheard = () => {
+      at = Math.max(at, Math.round((audio.currentTime || 0) * 1000));
+      loaded = null;
+      narrator.lastSource = 'silent';
+      fallback = quietly(narrationMs(scene, clip) - at, done);
+      audio.pause();
+      silent.add(index);
+      onMissing(index, 'silent');
+      onSound(at);
+    };
+    /** Looks now and then whether the sound moves on: a device may say that it plays, and nothing more. */
+    let was = null, still = 0;
+    const look = () => {
+      if (stopped || fallback) return;
+      still = heard() && !audio.paused && audio.readyState >= 3 && audio.currentTime === was ? still + 1 : 0;
+      was = audio.currentTime;
+      if (still < STILL_TIMES) watch = timer.set(look, STILL_MS);
+      else unheard();
     };
     /** Waits for the internet, then asks for the recording again, from where it stopped. */
     const lost = () => {
@@ -181,13 +221,18 @@ export function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang
       arm();
       onWait();
     };
-    audio.onended = () => { if (heard()) done(); };
+    audio.onended = () => { if (heard()) { timer.clear(watch); done(); } };
     audio.onerror = fail;
     audio.onwaiting = () => { if (heard()) onWait(); };
     audio.onplaying = () => {
-      if (!heard()) return;
-      if (missing) { onMissing(index, 'found'); missing = 0; }
-      onSound(Math.round(audio.currentTime * 1000));
+      if (heard()) onSound(Math.round(audio.currentTime * 1000));
+    };
+    // found once it has been heard, not as it says that it plays, which a device with no speakers says of every one
+    audio.ontimeupdate = () => {
+      if (!heard() || !(missing || silent.has(index)) || audio.currentTime * 1000 < from + HEARD_MS) return;
+      onMissing(index, missing ? 'found' : 'heard');
+      missing = 0;
+      silent.delete(index);
     };
     // stopped by the device, not by stop() (which lets go of it first), nor at its end (which pauses it too), nor a pause
     // from before it was asked to play again (an event is heard only after what set it off has finished)
@@ -207,11 +252,13 @@ export function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang
       }
     };
     begin(from);
+    watch = timer.set(look, STILL_MS);
     return {
       from,
       stop() {
         stopped = true;
-        audio.onended = audio.onerror = audio.onwaiting = audio.onplaying = audio.onpause = null;
+        timer.clear(watch);
+        audio.onended = audio.onerror = audio.onwaiting = audio.onplaying = audio.ontimeupdate = audio.onpause = null;
         audio.pause();
         if (fallback) fallback();
         if (cut) cut.stop();

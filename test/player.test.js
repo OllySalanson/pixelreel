@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import { Player, sceneNews } from '../src/player.js';
 import { GAP_MS } from '../src/timing.js';
-import { PULSE_ICONS, PULSE_MS, pulseFor, SWIPE_MS, SWIPE_PX, swipeAsks } from '../src/touch.js';
+import { HELD_MS, heldKeys, PULSE_ICONS, PULSE_MS, pulseFor, SWIPE_MS, SWIPE_PX, swipeAsks } from '../src/touch.js';
 
 // A narrator that "speaks" each scene for a fixed time, using the mocked timers, and can
 // start part of the way in (or, with fromTop, only ever from the top, like the browser voice).
@@ -392,9 +392,29 @@ describe('a press or a finger on a reel\'s picture', () => {
     assert.deepEqual(Object.keys(PULSE_ICONS), ['pause', 'play']);
     assert.equal(PULSE_MS, 600);
     const site = read('../site/js/player.js'), page = read('../src/main.js');
-    assert.match(site, /\nimport \{ PULSE_ICONS, PULSE_MS, pulseFor, swipeAsks \} from '\.\.\/\.\.\/src\/touch\.js';\n/);
-    assert.match(page, /\nimport \{ PULSE_ICONS, PULSE_MS, pulseFor, swipeAsks \} from '\.\/touch\.js';\n/);
+    assert.match(site, /\nimport \{ heldKeys, PULSE_ICONS, PULSE_MS, pulseFor, swipeAsks \} from '\.\.\/\.\.\/src\/touch\.js';\n/);
+    assert.match(page, /\nimport \{ heldKeys, PULSE_ICONS, PULSE_MS, pulseFor, swipeAsks \} from '\.\/touch\.js';\n/);
     assert.doesNotMatch(site, /function (swipeAsks|pulseFor)\(/, 'one rule, not two');
+  });
+
+  // F held for three seconds filled the screen with the reel and shrank it again 36 times, and M switched the sound 64 times
+  // (24 December 2026). A picture that flashes more than three times a second can bring on a fit
+  it('takes a key held down as one press, and an arrow held as no more than three moves a second', () => {
+    let now = 0;
+    const heldDown = heldKeys(() => now), left = (event, moves) => { const alone = heldDown(event, moves); now += 33; return alone; };
+    assert.equal(left({ repeat: false }), false, 'the press');
+    for (let i = 0; i < 90; i++) assert.equal(left({ repeat: true }), true, 'and what is left of it');
+    assert.equal(left({ repeat: false }), false, 'pressed again');
+    for (let second = 0; second < 5; second++) {
+      let moved = 0;
+      for (const until = now + 1000; now < until;) moved += left({ repeat: true }, true) ? 0 : 1;
+      assert.ok(moved > 1 && moved <= 3, `${moved} moves`);
+    }
+    assert.ok(HELD_MS > 1000 / 3);
+    const page = read('../src/main.js');
+    assert.match(page, /\(e\.key === ' ' \|\| e\.key === 'Enter'\)\) \{ if \(e\.repeat\) e\.preventDefault\(\); return; \}/, 'Enter held on a button presses it once');
+    assert.match(page, /\n {4}if \(held\(e, e\.key\.startsWith\('Arrow'\)\)\) \{/);
+    assert.match(page, /\n {4}if \(held\(e, true\)\) return;\n {4}leaveIntro\(\);\n {4}asking\(\(\) => player\.seek\(to\)\);/, 'and along the bar');
   });
 
   it('is taken by the one-page player as the website\'s takes it', () => {

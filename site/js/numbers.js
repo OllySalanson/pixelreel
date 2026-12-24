@@ -25,19 +25,33 @@ export function shareSays(n, of) {
   return one === 2 ? 'half of them' : `1 in ${manySays(one)}`;
 }
 
-/** The steps to paying, and which of them the most people stop before: { name, many, share, stop }. Said only once there are ten people to go by. */
-export function wayOf(range) {
-  const steps = [['Came', range.came], ['Pressed Make it', range.pressed], ['Watched their reel', range.watched], ['Made an account', range.joined], ['Paid', range.buyers]].map(([name, many], i, all) => ({ name, many, share: i ? shareSays(many, all[i - 1][1]) : '', kept: i && all[i - 1][1] >= 10 ? many / all[i - 1][1] : 1 }));
+/** The steps to paying (how many got to each, by its name), and which of them the most people stop before: { name, many, share, stop }. Said only once there are ten people to go by. */
+export function wayOf(of) {
+  const steps = Object.entries(of).map(([name, many], i, all) => ({ name, many, share: i ? shareSays(many, all[i - 1][1]) : '', kept: i && all[i - 1][1] >= 10 ? many / all[i - 1][1] : 1 }));
   const least = steps.reduce((worst, step) => (step.kept < worst.kept ? step : worst));
   return steps.map(({ kept, ...step }) => ({ ...step, stop: kept < 1 && step.name === least.name }));
 }
 
+const people = (n) => `${manySays(n)} ${n === 1 ? 'person' : 'people'}`;
+
+/** How far people got in the shop, in a line. `range` is Numbers.show's `shop`. */
+export function shopSays({ prices, paid, unpaid }) {
+  if (!prices && !paid) return 'Nobody has looked at the prices yet.';
+  return `${people(prices)} looked at the prices. ${paid ? manySays(paid) : 'Nobody'} paid.${unpaid ? ` ${manySays(unpaid)} went to pay and came back without.` : ''}`;
+}
+
+/** And what those did who had used up their free reels. `range` is its `used`. */
+export function usedSays({ used, back, paid }) {
+  if (!used) return 'Nobody has used up their free reels yet.';
+  return `${people(used)} used up their free reels. ${back ? manySays(back) : 'None'} came back another day, and ${paid ? manySays(paid) : 'none'} paid.`;
+}
+
 /** What became of the reels sent, in a line: "10 reels sent bring 3 new people.", or how many of each where too few have gone to say. `range` is Numbers.show's `sent`. */
 export function sentSays({ sent, fresh }) {
-  const people = (n) => `${manySays(n)} new ${n === 1 ? 'person' : 'people'}`;
+  const fresher = (n) => `${manySays(n)} new ${n === 1 ? 'person' : 'people'}`;
   if (!sent && !fresh) return 'Nobody has sent a reel yet.';
   const by = [10, 100].find((many) => Math.round(fresh / sent * many) >= 1);
-  return sent < ENOUGH || !by ? `${manySays(sent)} ${sent === 1 ? 'reel' : 'reels'} sent, ${people(fresh)}.` : `${by} reels sent bring ${people(Math.round(fresh / sent * by))}.`;
+  return sent < ENOUGH || !by ? `${manySays(sent)} ${sent === 1 ? 'reel' : 'reels'} sent, ${fresher(fresh)}.` : `${by} reels sent bring ${fresher(Math.round(fresh / sent * by))}.`;
 }
 
 /** The way from a reel sent to somebody paying: { name, many, share } each. The second is people, so no share of the first, which is reels. */
@@ -48,10 +62,10 @@ export const sentWay = ({ sent, opened, fresh, made, joined, paid }) => [['Reels
 export function waysSays(ways) {
   const paid = ways.reduce((all, one) => all + one.paid, 0), [best] = ways;
   if (!paid) return 'Nobody new has paid yet.';
-  const people = paid === 1 ? '1 person paid.' : `${manySays(paid)} people paid.`, all = best.paid === paid;
-  if (best.name === 'Not known') return `${people} Where ${all ? 'they' : `${manySays(best.paid)} of them`} came from is not known.`;
+  const who = `${people(paid)} paid.`, all = best.paid === paid;
+  if (best.name === 'Not known') return `${who} Where ${all ? 'they' : `${manySays(best.paid)} of them`} came from is not known.`;
   const by = best.name === 'Straight here' ? 'straight here' : `from ${best.name.replace(/^An? |^Another /, (a) => a.toLowerCase())}`;
-  return `${people} ${paid === 1 ? 'They' : all ? 'All' : manySays(best.paid)} came ${by}.`;
+  return `${who} ${paid === 1 ? 'They' : all ? 'All' : manySays(best.paid)} came ${by}.`;
 }
 
 export function startNumbers({ ask = () => fetch('/owner/numbers', { cache: 'no-store' }) } = {}) {
@@ -97,13 +111,18 @@ export function startNumbers({ ask = () => fetch('/owner/numbers', { cache: 'no-
     put('left', moneySays(range.left), 'before the server and Stripe\'s fees');
     $('n-left').toggleAttribute('data-short', range.left < 0);
     for (const [id, says] of [['came'], ['reels'], ['joined'], ['taken', moneySays], ['spent', moneySays]]) line(id, lines[id], many, says);
-    way('owner-way', wayOf(range));
+    way('owner-way', wayOf({ Came: range.came, 'Pressed Make it': range.pressed, 'Watched their reel': range.watched, 'Made an account': range.joined, Paid: range.buyers }));
     $('sent-says').textContent = sentSays(range.sent);
     way('owner-sent', sentWay(range.sent));
     $('ways-says').textContent = waysSays(range.ways);
     brought('owner-ways', range.ways);
     brought('owner-links', range.links);
     $('owner-links').hidden = !range.links.length;
+    const { shop, used } = range;
+    $('shop-says').textContent = shopSays(shop);
+    way('owner-shop', wayOf({ 'Saw the prices': shop.prices, 'Chose a plan': shop.plan, 'Went to pay': shop.stripe, Paid: shop.paid }));
+    $('used-says').textContent = usedSays(used);
+    way('owner-used', [['Used up their free reels', used.used], ['Came back another day', used.back], ['Saw the prices', used.prices], ['Made an account', used.joined], ['Paid', used.paid]].map(([name, many], i) => ({ name, many, share: i ? shareSays(many, used.used) : '' })));
     most('from', range.from, 'Nobody new yet.');
     most('topics', range.topics, 'No reels yet.');
     most('failed', range.failed, 'Nothing.');

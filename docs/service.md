@@ -532,6 +532,10 @@ A reel used to wait for its last line before anything played. Now:
   until it was asked for again`, `went unsaid, with its words on the screen` or `was read in the
   device's own voice` (`POST /r/<id>/unheard`). Any of them is a fault worth finding: a reel with
   every line recorded never sends one.
+- **A line this device has nothing to play on goes on without its sound** (`unheard` in
+  `src/narrator.js`): no speakers, speakers taken away, or a sound that says it plays and stands
+  still. It takes as long as it would have, with every word of it under the picture, and the next
+  line is tried afresh. Nothing is missing, so the log is not told.
 
 The player in the chat does this, and so does the reel's own page (`/r/<id>`, `site/js/watch.js`):
 it opens the player once `play.json` says `playable`, hands it each line as it comes, with the
@@ -2744,6 +2748,10 @@ watched their reel, made an account, paid), with the step most stop at marked; a
   is the last with a name that their device came by before they made their account (`links`, `link`), and everybody who came by it is counted, new or not.
   Names are kept as small letters and numbers (`linkOf`, `site/js/came.js`), counted in `links/<day>`, and at most 60 different ones a day (`LINKS_DAY`), as
   anybody can write one. An account made before this was kept, or by somebody who is not counted, is "Not known". Who paid is counted the first time they pay.
+- **How far do people get in the shop?** Who saw the prices (`/plans`), chose a plan, went to Stripe's page, and paid for the first time; and how many came back from Stripe
+  without paying. Each is counted once in any run of days, as people are.
+- **What do people do after their last free reel?** How many had none left, signed in or not, and how many of them ever came back another day, saw the
+  prices, made an account and paid, each told once a device (`then_...`, `ONCE`). Somebody whose reels of a month paid for are used up is not in it.
 - **Of fewer than thirty people no share is said**, only how many (`ENOUGH`, `site/js/numbers.js`).
 - **It has a brake**: a connection may tell of 60 things in an hour, and everybody of 20,000 in a day (`TOLD_HOUR`, `TOLD_DAY`). Past that nothing is counted.
 - Google Analytics' own figures are not on it: reading them needs a key of its own, and its people are not only people.
@@ -2996,7 +3004,7 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
 - **Two of Google's own events** say that somebody made an account (`sign_up`, nothing with it) and that a plan was paid for (`purchase`,
   its name and price, on the way back from Stripe): `countJoined` and `countPaid`, never who, nor an id. Whoever owns the site is not counted (`OURS`).
 - **The site's own count of people**, for its owner's page, is [apart from Google's](#the-owners-page), and Count my visits switches off both. Google is told
-  its steps by the same names, as `site_step` with `step` (`came`, `pressed`, `watched`, `guest`, `sent`, `made`, `joined`), so that the two can be laid side by side.
+  its steps by the same names, as `site_step` with `step` (`STEPS` and `ONCE`, `service/numbers.mjs`, and `joined`), so that the two can be laid side by side.
 - **Topics.** Whoever writes a reel (the website's writer, and Claude through `make_reel`)
   names what it is about as one of `TOPICS` in `service/daybook.mjs` ("bills", "health",
   "cooking", "tech help" and so on). It is kept apart from the reel, in its status (with the
