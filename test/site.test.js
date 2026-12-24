@@ -926,7 +926,7 @@ describe('making a reel starts on the home page', () => {
     assert.doesNotMatch(notesHtml(true, { shown: true, waiting: true }), /mynotes-wait/, 'none on the home page');
     const css = readFileSync(root('site/css/site.css'), 'utf8'), waits = 'html[data-made] .watch-pair:has(> .reel.is-waiting:not(.is-sorry)) > .mynotes';
     assert.ok(css.includes(`${waits} > .mynotes-wait { display: flex;`) && css.includes(`${waits}:has(> .mynotes-wait) > :not(.mynotes-wait) { display: none; }`), 'in the box\'s place, for whoever made it alone, until it plays or cannot');
-    assert.match(css, /@media screen and \(max-width: 61\.99rem\) \{ [^\n]*:has\(\.mynotes-wait\) > \.watch-foot \{ display: none; \} \}/, 'straight under the player on a phone');
+    assert.match(css, /@media screen and \(max-width: 61\.99rem\) \{\n[^\n]*:has\(\.mynotes-wait\) > \.watch-foot:not\(:has\(> \.urgent:not\(\[hidden\]\)\)\), [^\n]*:has\(\.mynotes-wait\) > \.watch-foot > :not\(\.urgent\) \{ display: none; \}\n/, 'straight under the player on a phone, but for who to ring');
     const watch = readFileSync(root('site/js/watch.js'), 'utf8');
     assert.match(watch, /\n {4}if \(met \|\| !waiting \|\| !maker \|\| urgent \|\| helped \|\| helpBox\?\.hidden === false \|\| !moment\.asksWho\) return;\n {4}met = true;\n {4}startWhich\(/, 'nobody is asked which one they are over an emergency, who to ring, anything sad, or a paper, a photo or a link of theirs');
     assert.match(watch, /\n {4}if \(maker\) waitSide\(said, !on\);\n {2}\};/, 'and its words go as the reel can be played');

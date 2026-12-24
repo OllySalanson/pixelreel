@@ -22,8 +22,8 @@ import { saidAs, saidIn, sayIn } from './says.js';
 import { deviceStorage, tabStorage } from './stored.js';
 import { keepWords, onForgotten, SIGN_IN_KEEP_MS, TAB_WORDS_AT, WANTED, wordsAt } from './unsent.js';
 import { callsNow } from './official.js';
-import { emergencyIn, goesAway, troubleIn } from './trouble.js';
-import { sayTrouble } from './trouble-lines.js';
+import { emergencyIn, goesAway, PROMISED, promiseOnly, troubleIn } from './trouble.js';
+import { sayMaybe, sayTrouble } from './trouble-lines.js';
 import { noteUrgent, sayUrgent } from './urgent.js';
 import { readerHere, readNarrator } from './voice.js';
 
@@ -909,15 +909,22 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // (urgent.js). As somebody types it waits until they stop, or "my chest" would be told 999 on its way to "my chest of drawers".
   // What the rules are not sure of is said gently, and only once no reel can be made (`unmade`), as a reel's writer judges it better
   const urgent = document.getElementById('mynotes-urgent');
+  let promised = false;   // whether all it hears is that promise: the reel's page is told, as it is told of any trouble
   let unmade = false, looking = null, told = null, pressedOver = null;   // `pressedOver`: the words turned away once with the line up
   function lookNow() {
     clearTimeout(looking);
     looking = null;
-    const before = told, kind = emergencyIn(box.value), own = callsNow(kind) ? null : troubleIn(box.value);   // or it is their own trouble, and there is somebody to ring (trouble.js)
+    const before = told, kind = emergencyIn(box.value), heard = callsNow(kind) ? null : troubleIn(box.value);   // or it is their own trouble, and there is somebody to ring (trouble.js)
+    // but for a school's letter with a promise in it that nobody will be left out: one calm line leads to who to ring, till Claude has read it (watch.js)
+    const own = heard === 'child' && promiseOnly(box.value) ? null : heard, calm = own !== heard;
+    promised = calm && !kind;
     told = own ? `own-${own}` : kind === 'unsure' && !unmade && !paused ? null : kind;
     if (own) sayTrouble(urgent, own, currentPlace(storage));
-    else sayUrgent(urgent, told, currentPlace(storage));
-    urgent?.ownerDocument?.documentElement.toggleAttribute('data-ring', !urgent.hidden);   // and while it stands nothing on the page plays: the letter, its jokes and who eats it (letter.css, scenery.js), or a reel's faces (watch.js)
+    else if (calm && !told) {
+      if (!['own-maybe', 'own-talk'].includes(urgent?.dataset.kind)) sayTrouble(urgent, null);   // (its key pressed, who to ring stays)
+      sayMaybe(urgent, currentPlace(storage));
+    } else sayUrgent(urgent, told, currentPlace(storage));
+    urgent?.ownerDocument?.documentElement.toggleAttribute('data-ring', ringing());   // and while it stands nothing on the page plays: the letter, its jokes and who eats it (letter.css, scenery.js), or a reel's faces (watch.js)
     keep();   // or keeps nothing of it, now that who to ring shows
     if (told !== before) { raise(); if (told) makeInSight({ grew: true }); }
     return own ? told : kind;
@@ -988,9 +995,9 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   const given = () => notesOf({ link, words: box.value }, { first });
   // while a thing to try is picked over what the visitor had, what is kept is still theirs; and where who to ring shows nothing is kept, so
   // a child's words are in no box as the page is opened again, by them or by whoever has the tablet next (24 Dec 2026)
-  const ringing = () => Boolean(urgent && !urgent.hidden);
+  const ringing = () => Boolean(urgent && !urgent.hidden && urgent.dataset.kind !== 'own-maybe');
   // nor of what is typed under a reel that is on no list: no rule could know it for somebody's own trouble, as the reel over it does
-  const film = document.querySelector?.('.watch-in'), unkept = () => ringing() || film?.dataset?.away !== undefined;
+  const film = document.querySelector?.('.watch-in'), unkept = () => Boolean(urgent && !urgent.hidden) || film?.dataset?.away !== undefined;   // (nor under the calm line: nobody has read it yet)
   const keep = () => {
     const over = aside && !aside.rang ? notesOf(aside, { first }) : [], tried = aside && picked();
     writeNotes(tab, id, unkept() ? [] : tried ? over : given());
@@ -1524,7 +1531,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       if (callsNow(kind) || goesAway(kind?.startsWith('own-') ? kind.slice(4) : null, Boolean(clip) || notes.some((note) => isLink(note) || !fewWords(note)))) awayMine(mineStorage(), answer);
       else rememberMine(mineStorage(), answer);
       if (trying) rememberTried(storage, notes, [...trying.querySelectorAll('button[data-try-note]')].map(asks));
-      noteUrgent(tab, answer.id, kind);
+      noteUrgent(tab, answer.id, promised ? PROMISED : kind);
       keepSaid(tab, answer.id, notes);
       keepHelp(tab, answer.id, answer.help);
       // what it was made from leaves the box, and is not there if this page is come back to; on the home page it waits
