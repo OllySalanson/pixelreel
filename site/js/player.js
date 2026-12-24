@@ -172,7 +172,15 @@ export function fitEnd(line, words, end, lang = null) {
       parts.push(Object.assign(document.createElement('span'), { className, textContent: text }, className === 'end-taught' && lang ? { lang } : {}));
     }
     // what it taught is in the picture too, large (show.after): under it, where that shows, this stands in its place (site.css)
-    if (end.over) parts.push(' ', Object.assign(document.createElement('span'), { className: 'end-over-says', textContent: end.over }));
+    if (end.over) {
+      const over = Object.assign(document.createElement('span'), { className: 'end-over-says', textContent: end.over });
+      if (end.own) {   // and a way on from there: the words to press, and what they do
+        const own = Object.assign(document.createElement('button'), { className: 'plain-btn', type: 'button', textContent: end.own.says });
+        own.addEventListener('click', end.own.press);
+        over.prepend(own);
+      }
+      parts.push(' ', over);
+    }
     line.replaceChildren(...parts);
   };
   if (!words.offsetWidth) { write(ways[0]); return; }   // not to be seen (a full screen has no words under its picture): fitted when it is
@@ -1034,7 +1042,7 @@ export class ReelPlayer {
     if (this.fullKey && this.goes !== state.playing) { this.goes = state.playing; this.stir(); }
     const scene = scenes[state.index];
     // the reel's name before it starts and once it has ended, as a player names what it plays; the scene's in between
-    this.title.textContent = this.intro || state.ended ? reel.title : `${state.index + 1}. ${scene.title}`;
+    this.title.textContent = this.intro ? reel.asks ?? reel.title : state.ended ? reel.title : `${state.index + 1}. ${scene.title}`;
     // Under the picture go a few words, which Peter enlarges on. Every word he says goes
     // there instead for anyone who asks for it in Easier reading (to read along, or because
     // they cannot hear him). Sound on and off change only the sound: swapping the words with
@@ -1149,11 +1157,12 @@ export class ReelPlayer {
     for (const mark of ['keys-under', 'end-over', 'end-plain']) this.root.classList.toggle(mark, false);
     end.style.minHeight = '';   // as tall as it was made for more keys, its row would be measured lower than it is
     // buttons too tall for the room its picture has for them (show.after.room), as with the biggest letters on a phone, or
-    // reaching the full screen key, or what to watch next, which covers its words: a plain card, as with no picture of its own
+    // reaching the full screen key, or what to watch next, where it is not held up in the picture (nextup.js) or has no room there: a plain card,
+    // as with no picture of its own
     if (this.show?.after) {
-      const picture = Math.min(screen.offsetHeight, screen.offsetWidth * 9 / 16), row = end.querySelector('.reel-end-do'), key = this.fullKey?.getBoundingClientRect();
+      const picture = Math.min(screen.offsetHeight, screen.offsetWidth * 9 / 16), row = end.querySelector('.reel-end-do'), next = end.querySelector('.reel-end-next:not([hidden])'), { room, signs = 0 } = this.show.after, key = this.fullKey?.getBoundingClientRect();
       const touches = (box) => key?.width > 0 && box.left < key.right + 4 && box.right > key.left - 4 && box.top < key.bottom + 4 && box.bottom > key.top - 4;
-      this.root.classList.toggle('end-plain', Boolean(end.querySelector('.reel-end-next:not([hidden])')) || row.offsetHeight > picture * this.show.after.room || [...row.children].some((button) => touches(button.getBoundingClientRect())));
+      this.root.classList.toggle('end-plain', (next && !(next.offsetHeight <= picture * signs)) || row.offsetHeight > picture * room || [...row.children].some((button) => touches(button.getBoundingClientRect())));
     }
     let reach = measure();
     // only what is under the picture: on a short screen the words and the buttons are beside it (site.css, data-short)

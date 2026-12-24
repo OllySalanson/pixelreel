@@ -2059,7 +2059,7 @@ half a minute's wait and a few cents, the same reel for every visitor. Now
   for tomorrow (16 Dec 2026).
 
 **Two of them at the end of a reel somebody was sent.** Whoever opens a reel with no key to it is
-offered two to tap as it ends, each with its reel ready, over **Ask my own**: one on the same
+offered two to watch next as it ends, each with its reel ready, and **Ask my own**: one on the same
 subject and one not (`service/next.mjs`). Ending on Make your own now alone, none of ten made-up
 friends watched another, having nothing they wanted to make; with two questions 6, and then 7,
 of them did, and 12 of those 13 taps were on the one about the same subject (23 Dec 2026).
@@ -2074,6 +2074,15 @@ of them did, and 12 of those 13 taps were on the one about the same subject (23 
   unless it is one of the site's own questions, word for word. Each thing to try is under one
   subject in `SUBJECTS`; one added to the lists goes there too (`test/next.test.js`). Where it
   cannot tell, both are on other subjects, and different ones.
+- **The first is on the stage at the end, with its picture** (24 Dec 2026): everybody in the reel takes their bow under what it
+  taught, and under them is one key, "Next: How do the holes get into Swiss cheese?", with the cheese on it. `next.json` sends
+  what each question is about as `stars`, `{ [question]: { is, rows, colours } }`, a name of the player's own or a picture of the
+  bank's with its drawing (`starsFor` in `service/guess.mjs`; a question added to the lists gets one in `STARS` there, or
+  `test/nextup.test.js` fails). The player's own Next plays it too (`onPast`), once the end has been there for a second, so
+  whoever taps through the scenes stops at the answer. Where the key has no room under them (`signs`, `markEndOver` in
+  `site/js/player.js`), and to say why one could not be had, the end is the plain card with both questions and **Ask my own**.
+  Of eight made-up friends all eight chose it over the card, which had a grey Next beside its keys, and none would have pressed
+  anything on that; four would rather have had the second question.
 - **None after a reel about loss, illness, the law or somebody's papers**, or one in another
   language, or with its maker's own name or logo on its end, or with none ready: it ends with
   Make your own now, as it did. The page of whoever made the reel ends as it did too.
