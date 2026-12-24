@@ -13,10 +13,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2   # and the commit this one joins, for tests-kept
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
+      - name: Check no file of tests has been replaced by another of the same name
+        run: node scripts/tests-kept.mjs HEAD^1
       - run: npm ci
       - run: npm run lint
       - name: Install ffmpeg, for the narration tests

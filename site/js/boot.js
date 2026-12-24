@@ -157,12 +157,12 @@
   } catch {
     // nothing kept: a first visit
   }
-  // Whether this page's reel (/r/<id>) had its poster pressed a moment ago, to play it (askToPlay,
+  // Whether this page's reel (/r/<id>, or a question's own, /watch/<name>) had its poster pressed a moment ago, to play it (askToPlay,
   // reels.js): its big Play is kept out of sight from the first, rather than drawn for a third of
   // a second and gone as the reel starts. watch.js takes the mark off as soon as the reel starts,
   // or cannot start by itself; so does this, in case that script never comes.
   try {
-    const id = /^\/r\/([A-Za-z0-9_-]{22})$/.exec(globalThis.location?.pathname ?? '')?.[1];
+    const id = /^\/(?:r|watch)\/([A-Za-z0-9_-]+)$/.exec(globalThis.location?.pathname ?? '')?.[1];
     const asked = JSON.parse(sessionStorage.getItem('pixelreel-play') || 'null');
     if (id && asked?.id === id && Date.now() - asked.at < 15000) {
       root.dataset.asked = 'play';
