@@ -13,18 +13,31 @@ const fresh = async ({ size = 'phone', zone = 'Europe/London', state = undefined
 const seen = (page) => page.evaluate(() => {
   const shown = (el) => el && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden', flat = (words) => words.replace(/\s+/g, ' ').trim(), main = document.querySelector('main');
   const keys = [...main.querySelectorAll('a.btn, button, .plan a, .size a')].filter(shown).map((key) => { const at = key.getBoundingClientRect(); return { says: flat(key.innerText || key.getAttribute('aria-label') || '?'), foot: Math.round(at.bottom + scrollY), w: Math.round(at.width), h: Math.round(at.height) }; });
+  // words that run in under a key which is not theirs, and words cut by a box that hides what does not fit
+  const under = [], cut = [], walk = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+  for (let node = walk.nextNode(); node; node = walk.nextNode()) {
+    if (!node.data.trim() || !shown(node.parentElement)) continue;
+    const range = document.createRange(); range.selectNodeContents(node);
+    for (const at of range.getClientRects()) {
+      for (const key of main.querySelectorAll('.btn')) { if (!shown(key) || key.contains(node)) continue; const k = key.getBoundingClientRect(); if (Math.min(at.right, k.right) - Math.max(at.left, k.left) > 2 && Math.min(at.bottom, k.bottom) - Math.max(at.top, k.top) > 4) under.push(`"${flat(node.data).slice(0, 30)}" under "${flat(key.innerText)}"`); }
+      for (let box = node.parentElement; box && box !== main; box = box.parentElement) { const how = getComputedStyle(box); if (how.overflow === 'visible' || how.position === 'absolute' && at.width < 2) continue; const b = box.getBoundingClientRect(); if (b.width > 2 && (at.bottom - b.bottom > 3 || at.right - b.right > 3)) cut.push(`"${flat(node.data).slice(0, 30)}"`); }
+    }
+  }
   const speaks = document.querySelector('#plans-says'), on = document.activeElement;
   return { path: location.pathname, h1: [...document.querySelectorAll('h1')].filter(shown).map((h) => flat(h.innerText)), says: shown(speaks) ? flat(speaks.innerText) : '', main: flat(main.innerText), keys, wide: document.scrollingElement.scrollWidth - document.documentElement.clientWidth,
-    on: on === document.body ? 'nothing' : flat(on.innerText || on.id || on.tagName).slice(0, 40), panel: flat(document.querySelector('dialog[open]')?.innerText ?? '').slice(0, 170), size: innerHeight };
+    on: on === document.body ? 'nothing' : flat(on.innerText || on.id || on.tagName).slice(0, 40), panel: flat(document.querySelector('dialog[open]')?.innerText ?? '').slice(0, 170), size: innerHeight, under: [...new Set(under)], cut: [...new Set(cut)] };
 });
-const look = async (page, what, size, { words = [], none = [], shot = true } = {}) => {
+const look = async (page, what, size, { words = [], none = [], press = null, shot = true } = {}) => {
   const now = await seen(page), at = `${name} ${what} ${size}`;
   console.log(`${at} | h1: ${now.h1.join(' + ') || 'NONE'} | says: "${now.says}" | ${now.main.slice(0, 330)} | keys: ${now.keys.map((k) => `${k.says} (${k.w}x${k.h}, foot ${k.foot})`).join('; ')} | on: ${now.on}${now.panel ? ` | panel: ${now.panel}` : ''}`);
   if (now.wide > 0) fault(`${at}: slides sideways by ${now.wide}`);
+  for (const one of now.under) fault(`${at}: ${one}`);
+  for (const one of now.cut) fault(`${at}: cut short, ${one}`);
   if (now.h1.length !== 1 && !now.panel) fault(`${at}: ${now.h1.length} main headings show`);
   for (const key of now.keys) if (key.h < 44 && key.path !== 'x') fault(`${at}: "${key.says}" is ${key.h} high`);
   for (const w of words) if (!new RegExp(w).test(`${now.h1} ${now.main}`)) fault(`${at}: never says ${w}`);
   for (const w of none) if (new RegExp(w).test(now.main)) fault(`${at}: says ${w}`);
+  if (press && !now.keys.some((k) => new RegExp(press, 'i').test(k.says))) fault(`${at}: nothing to press for ${press}`);
   if (shot) await page.screenshot({ path: `${out}/${name}-${what.replace(/\W+/g, '-')}-${size}.png` });
   return now;
 };
@@ -43,10 +56,10 @@ await as('new', { called: 'signed out' }, { words: ['Free|free', '30', '120', '�
 await Promise.all([as('free', {}, { words: ['30', '120'], none: ['Start free'] }), as('small', {}, { words: ['120'], none: ['Start free'] })]);
 await Promise.all([as('big', {}, { words: ['biggest'], none: ['Start free', 'Get 30'] }), as('stopped from small', {}, { words: ['You have stopped', 'Get 120'], none: ['Start free'] })]);
 await Promise.all([as('stopped from big', {}, { words: ['You have stopped'], none: ['Start free'] }), as('unchecked', {}, { words: ['30', '120'] })]);
-await Promise.all([as('new', { called: 'signed out, in Ohio', zone: 'America/New_York' }, { words: ['\\$4.49', '\\$8.99'], none: ['£'] }), as('new', { called: 'signed out, in Paris', zone: 'Europe/Paris' }, { words: ['Paid plans are only in'], none: ['£', 'Get 30'] })]);
+await Promise.all([as('new', { called: 'signed out, in Ohio', zone: 'America/New_York' }, { words: ['\\$4.49', '\\$8.99'], none: ['£'] }), as('new', { called: 'signed out, in Paris', zone: 'Europe/Paris' }, { words: ['Paid plans are only in', 'Start free|free'], none: ['£', 'Get 30'], press: 'free' })]);
 await Promise.all([as('small', { called: 'pays, and is in Paris', zone: 'Europe/Paris' }, { words: ['Get 120', '£6'] }), as('free', { called: 'free, in Paris', zone: 'Europe/Paris' }, { words: ['Paid plans are only in'], none: ['£'] })]);
 await as('new', { called: 'no scripts', js: false }, { words: ['30', '120'] });
-await each('nowhere known', async (size) => { const page = await fresh({ size, zone: 'Asia/Tokyo' }); let go; const held = new Promise((done) => { go = done; }); await page.context().route('**/account/plans', async (route) => { await held; await route.continue(); }); await page.goto(`${site}/plans`); await wait(900); const before = await look(page, 'country not known yet', size, { none: ['£\\d', '\\$\\d'] }); go(); await wait(900); await look(page, 'country not known, answered', size); if (!before) return; await page.context().close(); });
+await each('nowhere known', async (size) => { const page = await fresh({ size, zone: 'Asia/Tokyo' }); let go; const held = new Promise((done) => { go = done; }); await page.context().route('**/account/plans', async (route) => { await held; await route.continue(); }); await page.goto(`${site}/plans`); await wait(900); const before = await look(page, 'country not known yet', size, { none: ['£\\d', '\\$\\d'] }); go(); await wait(900); await look(page, 'country not known, answered', size, { press: 'free' }); if (!before) return; await page.context().close(); });
 await each('choosing', async (size) => {   // 16: signed in, the step and back; and moving on by keyboard
   const page = await fresh({ size, state: states.free }); await plans(page); await page.locator('[data-plan=big] [data-choose]').focus(); await page.keyboard.press('Enter'); await page.waitForSelector('#till-pay:not([hidden])'); await wait(400); const step = await look(page, 'the step before Pay', size);
   if (step.keys.some((k) => /^Get /.test(k.says))) fault(`${name} the step before Pay ${size}: the prices show under it`);
@@ -62,7 +75,7 @@ await each('no signal', async (size) => { const page = await fresh({ size }); aw
 await each('a press before it wakes', async (size) => { const page = await fresh({ size, state: states.free }); await page.context().route('**/account/plans', async (route) => { await wait(2500); await route.continue(); }); await page.goto(`${site}/plans`, { waitUntil: 'commit' }); await page.waitForSelector('[data-plan=small] [data-choose]'); await wait(500); await page.click('[data-plan=small] [data-choose]', { force: true }); await wait(700); const now = await seen(page); console.log(`${name} a press before it wakes ${size}: ${now.keys.map((k) => k.says).join('; ')}`); if (!/One moment/.test(now.main)) fault(`${name} a press before it wakes ${size}: nothing says so`); await page.waitForSelector('#till-pay:not([hidden])'); await page.context().close(); });
 await each('another country chosen', async (size) => { const page = await fresh({ size }); await plans(page); await page.locator('[data-open=place]').first().click(); await page.fill('input[name=place-find]', 'United States'); await page.locator('.place-list button:visible').first().click(); await page.locator('dialog[open]').waitFor({ state: 'hidden', timeout: 2000 }).catch(() => page.keyboard.press('Escape')); await wait(1200); await look(page, 'the US chosen on the page', size, { words: ['\\$4.49'], none: ['£'] }); await page.context().close(); });
 // the longest and the narrowest
-for (const [what, sized] of [['320', [320, 568]], ['820', [820, 1180]], ['1366', [1366, 650]], ['1920', [1920, 1080]], ['200 per cent', [195, 422]]]) for (const who of ['signed out', 'late', 'stopped from small', 'small']) if (who !== 'late') try { const page = await fresh({ sized, state: states[who], zone: 'America/New_York' }); await plans(page); await look(page, `${who}, dollars, at ${what}`, what.replace(/\W/g, '')); await page.context().close(); } catch (err) { fault(`${name} ${who} at ${what}: STUCK ${err.message.split('\n')[0]}`); }
+for (const [what, sized] of [['320', [320, 568]], ['820', [820, 1180]], ['1366', [1366, 650]], ['1920', [1920, 1080]], ['200 per cent', [195, 422]]]) for (const who of ['signed out', 'stopped from small', 'small']) try { const page = await fresh({ sized, state: states[who], zone: 'America/New_York' }); await plans(page); await look(page, `${who}, dollars, at ${what}`, what.replace(/\W/g, '')); await page.context().close(); } catch (err) { fault(`${name} ${who} at ${what}: STUCK ${err.message.split('\n')[0]}`); }
 await as('small', { called: 'still pictures', still: true });
 // and once the month has come round
 console.log('the month ends:', (await fetch(`${stripe}/month`)).status); await wait(2500);
