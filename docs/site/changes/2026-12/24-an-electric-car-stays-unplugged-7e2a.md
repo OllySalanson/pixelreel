@@ -7,6 +7,6 @@
   on fire. Every other label works as before: a car labelled "Police car" is a police car, and a planet labelled "Earth" is the Earth.
 - **The last look at a reel's pictures is told it too**, so that a spaceship labelled "Capsule" is swapped for the one under parachutes only
   where the scene is about coming down.
-- **Tried on six reels as they were written, with nothing written again**: 12 scenes had the stuck picture before these two steps were put
-  right, and 2 after, both of them asked for by the writer.
+- **Tried on six reels as they were written, 38 scenes in all**: the step that reads the labels used to put a stuck picture in 10 of them,
+  and now puts one in none. The last look has not been tried on whole reels yet.
 - **Step**: 4. The film is made
