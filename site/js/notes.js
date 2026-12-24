@@ -10,6 +10,7 @@ import { askToPlay, endAtWord } from './reels.js';
 import { awayMine, calledMine, keyHeaders, mineStorage, readMine, rememberMine, MINE_LEARNT, unreached, WRITING_TITLE } from './mine.js';
 import { ABOUT_MAX, backSays, base64Of, BOX_ASKS, BUSY_SAYS, dayEnds, DOCX_TYPE, fewWords, fileGiven, FULL_SAYS, GivenError, givenFrom, HOUR_SAYS, isLink, linkSays, linkWithTitle, NOTE_MAX, noteFits, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, PHOTOS_MOST, PICTURE_MAX, reelLinkIn, refusalSays, saysSomething, TEXT_MAX, UNREAD_SAYS } from './given.js';
 import { isBlurred } from './blur.js';
+import { hears } from './onepress.js';
 import { joinPictures, shrinkPicture } from './maker.js';
 import { blackOut, penKey } from './pen.js';
 import { COMPANIES, ELSEWHERE_SAYS, FOUND, keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, throughDoor, TICK_SAYS } from './door.js';
@@ -1680,12 +1681,14 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   }
   /** Clips `file` on, and has the button that makes the reel wait until it is. */
   const clipOn = (file, more) => { clipping = clipping.then(() => clip(file, more)); return clipping; };   // one after another: a second page waits for the first
-  filer.addEventListener('click', () => files.click());
-  files.addEventListener('change', () => {
+  hears(filer, () => files.click());
+  const chose = () => {
     const chosen = givenFrom({ files: [...files.files], getData: () => '' });
     files.value = '';   // so the same file can be chosen again
     if (chosen) clipOn(chosen.file, chosen);
-  });
+  };
+  files.addEventListener('change', chose);
+  if (files.files?.length) queueMicrotask(chose);   // chosen before this had come, on a slow line (boot.js)
   // anything dropped on the page: a photo or a PDF is clipped on, a link or some words go in the box
   const page = panel.closest('section');
   page?.addEventListener('dragover', (e) => e.preventDefault());
@@ -1746,7 +1749,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     .then((now) => (Array.isArray(now?.ready) ? now.ready : [])).catch(() => { readyTries = null; return []; }));
   for (const near of ['pointerenter', 'touchstart', 'focusin']) trying?.addEventListener(near, readyNow, { once: true, passive: true });
   for (const one of tries) {
-    one.addEventListener('click', () => {
+    hears(one, () => {
       if (busy || trying.hidden) return;   // out of sight, given way to something of the visitor's own
       const again = picked() === one;
       if (again) {
@@ -1784,7 +1787,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // one after another, its words there from the first, unless the page is to be still. One
   // ticked is taken out of the box first, as a press of it again does: it goes out of sight with the rest. Nothing is
   // made, and nothing is asked of the service (12 Dec 2026).
-  turn?.addEventListener('click', () => {
+  if (turn) hears(turn, () => {
     if (busy || trying.hidden) return;
     if (picked()) {
       ({ link, words: box.value, clipped } = aside ?? { link: null, words: '', clipped: null });
