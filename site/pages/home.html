@@ -50,10 +50,9 @@ fetch: /reels/pension-letter/reel.json /reels/pension-letter/audio/manifest.json
     </div>
     <div class="first-reel">
       {{player:pension-letter}}
-      <div class="reel-end" hidden>
-        <p>Now you.</p>
-        <a class="btn btn-gold" href="/#make">Make your own</a>
-        <button class="btn btn-paper" type="button" data-again>Play again</button>
+      <div class="reel-turn" role="group" aria-label="What next" hidden>
+        <button type="button" data-again>Again</button>
+        <a class="btn btn-gold" href="/#make">Now make your own</a>
       </div>
     </div>
   </div>

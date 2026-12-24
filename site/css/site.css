@@ -616,6 +616,9 @@ html:is(.translated-ltr, .translated-rtl) :is(.hero-lead, .mynotes-get) > font:h
     & > canvas { display: block; grid-area: 1 / 1; width: auto; height: min(calc(var(--h) * 2px), 2.6rem); image-rendering: pixelated; } }
   @container (max-width: 24rem) { & > .reel-end-next { width: 98cqw; justify-content: stretch; } & > .reel-end-next .btn { width: 100%; column-gap: 0.5rem; padding: 0 0.4rem 0.05rem; min-height: 2.5rem; font-size: 1rem; line-height: 1.1; } } }
 /* one gold Send it at a time: while the end has one, the one under the reel is as plain as the keys beside it */
+/* and one gold at the end of the site's own reels: the way to one's own, or the next one, is just over what stands under the player */
+.watch-in:has(.reel.has-turn.end-shown) > .watch-foot .btn-gold { --bg: #fffcf2; --lip: #c9c4a3; }
+.theatre-in:has(.reel.has-turn.end-shown) > .theatre-foot > .btn-gold:not(:focus) { visibility: hidden; }
 .watch-in:has(.reel.end-shown:not(.send-under) .reel-end [data-send-it]) > .watch-foot [data-send-it] { --bg: #fffcf2; --lip: #c9c4a3; }
 .end-over-says { display: none; }
 .reel.has-after:not(.end-over, .end-plain) .reel-words > p[data-end]:has(> .end-over-says) > :not(.end-over-says) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -652,13 +655,19 @@ html:is(.translated-ltr, .translated-rtl) :is(.hero-lead, .mynotes-get) > font:h
 /* and no Send it of its own where the big gold one under the reel is on a phone's screen as it ends (sendInSight, watch.js) */
 .reel.send-under .reel-end [data-send-it] { display: none; }
 /* what Send did, under it: in plain letters, in room kept for it where it will be said (send.js) */
-/* Or, where the page writes no .reel-end, a .reel-then under Play again: a way to make one's own (the theatre's). The two
-   stand together in the middle of the picture, where the player puts them (placeThen); it is centred by its margins, as a
-   transform of its own would undo the sink a button takes when pressed. Where they will not fit in the picture it is not seen */
-.reel.then-shown .reel-screen .reel-big { bottom: auto; transform: translateX(-50%); }
-.reel-then { position: absolute; left: 0; right: 0; z-index: 1; width: max-content; margin: 0 auto; white-space: nowrap; }
-.reel-then[hidden] { display: none; }
-.reel:not(.then-shown) .reel-then { visibility: hidden; }
+/* at the end of the site's own reels, Again and what to do next in the place of the keys, under the last words said, which stay with the
+   last picture (takeTurn, player.js): nothing lies over it, and nothing under the player moves. Eight fresh readers of eight, on a phone
+   and on a laptop, would rather have them here than over whoever stands in the picture (24 December 2026) */
+.reel-turn { display: none; scroll-margin-bottom: calc(var(--u) * 4); }
+.reel.has-turn.end-shown { display: grid; }
+.reel.has-turn.end-shown:not(.is-full) { grid-template-columns: minmax(0, 1fr); }
+.reel.has-turn.end-shown > .reel-keys, .reel.has-turn.end-shown > .reel-keys * { visibility: hidden !important; }   /* Turn sound on is made visible by name, and showed through what stands over it */
+:where(.reel.has-turn.end-shown) > .reel-cap { grid-area: 3 / 1; }   /* each where it was: placed by the browser, both would go under what stands over them */
+:where(.reel.has-turn.end-shown) > .reel-keys { grid-area: 4 / 1; }
+.reel.has-turn.end-shown > .reel-turn { grid-area: 4 / 1; display: flex; flex-wrap: wrap; gap: calc(var(--u) * 3); min-width: 0; padding: var(--u) calc(1.25rem + var(--u)) calc(1.25rem - var(--snug, 0px) / 2); }
+.reel .reel-turn > :is(button, .btn) { display: inline-grid; align-items: center; width: auto; min-height: 3rem; margin: 0 0 var(--u); padding: 0.3rem 0.6rem; font-size: 1.125rem; line-height: 1.15; }
+.reel .reel-turn > button { flex: 1 0 auto; }
+.reel .reel-turn > .btn { flex: 3 1 7em; }   /* beside Again on a phone too, in two lines, as Turn sound off is */
 @media (hover: hover) { .reel-big:hover { filter: brightness(1.06); } }
 /* pressed before its reel had come (keepPress, player.js, and boot.js): it says Starting, its mark going out and in, one step each way */
 .reel.is-pressed .reel-big { cursor: progress; }
@@ -762,6 +771,8 @@ html.reel-filling { overflow: hidden; }
   .reel.is-full .reel-words { margin-top: 0; font-size: 1.0625rem; line-height: 1.35; }
   .reel.is-full .reel-keys { padding: calc(var(--u) * 3) calc(var(--u) * 3) calc(var(--u) + max(calc(var(--u) * 3), env(safe-area-inset-bottom, 0px))); }
   .reel.is-full .reel-keys button { min-height: 2.75rem; padding: 0.2rem 0.5rem; font-size: 0.9375rem; line-height: 1.15; }
+  .reel.has-turn.is-full > .reel-turn { padding: calc(var(--u) * 3) calc(var(--u) * 3) max(calc(var(--u) * 3), env(safe-area-inset-bottom, 0px)); }
+  .reel.is-full > .reel-turn > :is(button, .btn) { min-height: 2.75rem; font-size: 1rem; }
 }
 /* a phone on its side has little height: the picture gets it, and the words go beside the buttons */
 @media (max-height: 34rem) and (min-width: 35rem) and (orientation: landscape) {
@@ -783,7 +794,12 @@ html.reel-filling { overflow: hidden; }
   .reel.is-full .reel-keys { width: auto; margin: 0; flex-wrap: wrap; align-items: center; padding: calc(var(--u) * 4) calc(var(--u) * 3) calc(var(--u) + max(calc(var(--u) * 3), env(safe-area-inset-bottom, 0px))); }
   .reel.is-full .reel-full { bottom: calc(var(--u) * 4); right: calc(var(--u) * 3); }
   .reel.is-full .reel-keys button { min-height: 2.75rem; padding: 0.3rem 0.6rem; font-size: 0.9375rem; white-space: nowrap; }
+  .reel.has-turn.end-shown.is-full > :is(.reel-keys, .reel-turn) { grid-area: 3 / 2; }
+  .reel.has-turn.is-full > .reel-turn { align-content: center; padding: calc(var(--u) * 3) calc(var(--u) * 3) max(calc(var(--u) * 3), env(safe-area-inset-bottom, 0px)); }
+  .reel.is-full > .reel-turn > :is(button, .btn) { min-height: 2.75rem; font-size: 1rem; }
 }
+/* as wide there as the words and the keys it stands for */
+.reel.is-full > .reel-turn { width: min(100%, 60rem); margin-inline: auto; }
 /* and on both, in letters too big for four keys on one row (pairKeys), still one row, their letters no wider apart than they need, the
    sound's key its picture alone with its words there for a screen reader: two by two, the biggest OpenDyslexic spaced widest left
    the picture 28 pixels of a half screen's 360, and 59 of a phone's 375 on its side */
@@ -886,9 +902,9 @@ html[data-made] .watch .reel:not(.is-full, .is-sorry) > .reel-cap:not(:has(> .re
    two where they cannot share one (player.js marks that), or (with large letters in a narrow player) on three. Their
    sides are a little slimmer than other buttons', so that Turn sound off, with its picture, still shares one row with the
    others beside the box at 1280 x 720 */
-.reel-keys button { flex: 1 0 auto; display: inline-grid; justify-items: center; align-items: center; min-height: 3rem; padding: 0.4rem 0.6rem; font-weight: 700; font-size: 1.125rem; line-height: 1.2; color: var(--cream); background: var(--dusk); border: 0; cursor: pointer;
+.reel-keys button, .reel-turn > button { flex: 1 0 auto; display: inline-grid; justify-items: center; align-items: center; min-height: 3rem; padding: 0.4rem 0.6rem; font-weight: 700; font-size: 1.125rem; line-height: 1.2; color: var(--cream); background: var(--dusk); border: 0; cursor: pointer;
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--frame), 0 var(--u) 0 0 var(--frame), calc(var(--u) * -1) 0 0 0 var(--frame), var(--u) 0 0 0 var(--frame); }
-@media (hover: hover) { .reel-keys button:hover { background: #2f5d8a; } }
+@media (hover: hover) { .reel-keys button:hover, .reel-turn > button:hover { background: #2f5d8a; } }
 /* two columns of one width, however wide a button's words: in columns of 1fr, Sound on unbroken in the biggest OpenDyslexic
    spaced widest took 171 pixels to Back's 81 at 360 and stood 16 into the row's room at its right (round P11 on a phone,
    Maureen). Too wide for its half, a button's words take two lines (pairKeys, player.js) */
@@ -1407,8 +1423,9 @@ html[data-short] .watch-in:has(> .watch-pair > .mynotes:not([hidden])) { --over:
 html[data-short] .watch .reel:not(.is-full) { display: grid; grid-template-columns: minmax(0, max(12rem, (100svh - var(--over) - var(--fit, 0px)) * 16 / 9)) minmax(calc(23rem - var(--u) * 4), 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
 html[data-short] .watch .reel:not(.is-full) > .reel-screen { display: grid; align-content: center; grid-area: 1 / 1 / 3 / 2; background: var(--night); }
 html[data-short] .watch .reel:not(.is-full) > .reel-seek { grid-area: 3 / 1; }
-html[data-short] .watch .reel:not(.is-full) > :is(.reel-cap, .reel-keys) { grid-column: 2; border-left: var(--u) solid var(--frame); }
-html[data-short] .watch .reel:not(.is-full) > .reel-keys { grid-row: 2 / 4; align-content: end; }
+html[data-short] .watch .reel:not(.is-full) > :is(.reel-cap, .reel-keys, .reel-turn) { grid-column: 2; border-left: var(--u) solid var(--frame); }
+html[data-short] .watch .reel:not(.is-full) > :is(.reel-keys, .reel-turn) { grid-row: 2 / 4; align-content: end; }
+html[data-short] .watch .reel.has-turn:not(.is-full) > .reel-cap { grid-row: 1; }   /* where it is before the end */
 /* with nothing to play there are no buttons (.is-sorry), and the line beside the picture, theirs, stopped under the words */
 html[data-short] .watch .reel.is-sorry:not(.is-full) > .reel-cap { grid-row: 1 / 4; }
 html[data-short] .watch-pair.watch-pair:has(> .mynotes:not([hidden])) { display: block; }
@@ -2621,6 +2638,8 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   /* the keys 12 pixels apart both ways, 4 of dark between their frames, as on a computer: 8 across stood their cream
      sides back to back, a bar twice as thick as the frame, notched at its ends (round P9 on a phone); the room comes
      from inside each, so all four still share one row at 360 */
+  .reel.has-turn.end-shown > .reel-turn { padding: var(--u) calc(0.9rem + var(--u)) 0.9rem; }
+  .reel .reel-turn > :is(button, .btn) { min-height: 2.75rem; padding: 0.2rem 0.5rem; font-size: 1rem; }
   .reel-keys { padding: var(--u) calc(0.9rem + var(--u)) calc(0.9rem + var(--u)); }
   .reel-keys button { padding: 0.3rem 0.25rem; font-size: 0.9375rem; min-height: 2.75rem; white-space: nowrap; }
   .reel-keys .reel-play { min-width: 3.75rem; }
@@ -2632,7 +2651,6 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .reel-by img { max-height: 3.25rem; padding: 0.25rem; }
   .reel-by strong { font-size: 1.375rem; }
   .reel-by span { font-size: 1rem; }
-  .reel-then { width: max-content; min-height: 2.75rem; padding: 0.3rem 0.9rem; font-size: 1rem; }
   .reel-big .ico { width: 1.05rem; height: 1.2rem; }
   .theatre-in { padding: 1rem; }
   .theatre-foot .btn { width: calc(100% - var(--u) * 2); }
