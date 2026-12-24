@@ -247,9 +247,10 @@ export function tosses(t, px, p) {
   if (p.from !== undefined) {
     const side = p.steps ? n : Math.min(TILES, n), each = Math.min(46, Math.floor((W - 16) / side)), rows = Math.ceil(n / side), tall = (H - top - 6) / rows;
     const walk = [0]; for (const way of p.tosses[0]) walk.push(walk.at(-1) + (way === 'u' ? 1 : -1));
-    const high = Math.max(...walk), step = Math.min(30, Math.floor((H - top - 8) / (high - Math.min(...walk)))), begun = Math.round(top + (H - top - step * (high - Math.min(...walk))) / 2) + step * high;
+    // with steps, each tile stands at the height it has come to, so one that goes up is above the one before it, whichever way that went
+    const h = Math.min(30, Math.round(each * 1.1)), high = Math.max(...walk), range = high - Math.min(...walk), step = Math.min(30, Math.floor((H - top - 8 - h) / range)), begun = Math.round(top + (H - top - step * range) / 2) + step * high;
     [...p.tosses[0]].slice(0, shown).forEach((way, i) => {
-      const x = Math.round(W / 2 - (side * each) / 2 + (i % side) * each), mid = Math.round(top + tall * (Math.floor(i / side) + 0.5)), up = way === 'u', h = p.steps ? step - 1 : Math.min(30, Math.round(each * 1.1)), y = p.steps ? begun - step * Math.max(walk[i], walk[i + 1]) : up ? mid - h : mid + 2;
+      const x = Math.round(W / 2 - (side * each) / 2 + (i % side) * each), mid = Math.round(top + tall * (Math.floor(i / side) + 0.5)), up = way === 'u', y = p.steps ? begun - step * walk[i + 1] - Math.round(h / 2) : up ? mid - h : mid + 2;
       const str = String(p.from + i);
       px.rect(INK, x + 1, y, each - 2, h); px.rect(up ? BLUE : RED, x + 2, y + 1, each - 4, h - 2); px.rect(up ? '#9fd0f5' : '#e87a72', x + 2, y + 1, each - 4, 2);
       const size = fit(px, str, 16, each - 5, 8); px.text(str, x + each / 2, y + Math.round((h - size) / 2), size, up ? INK : LIGHT, 'center');

@@ -243,10 +243,10 @@ describe('one thing or the other, tossed over and over', () => {
     const tiles = painted(picture, 30).rects.filter((r) => (r.c === BLUE || r.c === RED) && r.h > 6).sort((a, b) => a.x - b.x);
     assert.equal(tiles.length, 16);
     assert.deepEqual(tiles.map((r) => (r.c === BLUE ? 'u' : 'd')).join(''), run);
-    // two the same way stand a step apart; one up and one down stand side by side
-    const step = Math.max(...tiles.slice(1).map((r, i) => Math.abs(r.y - tiles[i].y)));
+    // every one that goes up is a step above the one before it, and every one that goes down a step below
+    const step = Math.abs(tiles[1].y - tiles[0].y);
     assert.ok(step > 10);
-    tiles.slice(1).forEach((r, i) => assert.equal(r.y - tiles[i].y, r.c !== tiles[i].c ? 0 : r.c === BLUE ? -step : step, `tile ${i + 1}`));
+    tiles.slice(1).forEach((r, i) => assert.equal(r.y - tiles[i].y, r.c === BLUE ? -step : step, `tile ${i + 1}`));
     for (const long of ['u'.repeat(24), 'd'.repeat(24), 'u']) assert.ok(painted({ ...picture, tosses: [long] }, 30).rects.every((r) => r.x >= 0 && r.x + r.w <= 320 && r.y >= 0 && r.y + r.h <= 180), long);
     // forty up and then forty down: blue going up and red coming down, though it is above where it began all the way
     const line = painted({ type: 'tosses', tosses: ['u'.repeat(40) + 'd'.repeat(40)] }, 30).rects.filter((r) => (r.c === BLUE || r.c === RED) && r.w === 3);
