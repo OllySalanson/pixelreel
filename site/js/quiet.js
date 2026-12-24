@@ -50,7 +50,8 @@ export class Moment {
     if (this.promised && KINDS.includes(play?.moment)) Object.assign(this, { promised: false, rule: null });   // it is somebody's own, and stands over the reel as any other does
     if (this.promised && FINE.includes(this.heard)) Object.assign(this, { promised: false, rule: null, trouble: null });   // or an ordinary letter
     if (KINDS.includes(play?.moment)) {
-      const [first, then] = this.rule === 'die' ? ['die', play.moment] : [play.moment, this.rule];
+      const ours = this.rule === 'die' || (this.rule === 'child' && play.moment === 'cared');   // "the lady who looks after me pinches me" is a child in care: Childline first
+      const [first, then] = ours ? [this.rule, play.moment] : [play.moment, this.rule];
       Object.assign(this, { trouble: first, also: then && then !== first && then !== 'talk' ? then : null });
     } else if (play?.moment === 'worry' && this.trouble === 'talk') this.trouble = 'low';   // a pet hurt on the road is no business of the domestic abuse line
     // a reel from before anybody was asked, or that Claude could not be asked about: by what it says itself

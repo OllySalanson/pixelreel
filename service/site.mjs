@@ -681,7 +681,7 @@ const PROMISES = [['money', 'Free'], ['person', 'No sign-up'], ['bin', 'Delete a
 
 /**
  * What the home page's box says of money where there is a till: how many reels are free and what more cost, in one breath, "3 free a
- * month, or 40 for £3". "Free to try", with Prices in the bar over it, left 5 readers in 8 wondering when it would ask for money, and
+ * month, or 40 for £3 a month", as without its last two words 5 readers in 8 took it for £3 once. "Free to try", with Prices in the bar over it, left 5 readers in 8 wondering when it would ask for money, and
  * the number alone, "3 free a month", did the same: they asked what came after it (24 Dec 2026). Its picture is a present, as a pound coin
  * "wants my money". The price is of the cheapest plan,
  * drawn as the first country it is sold in pays it, until the page knows where its visitor is (showCosts, place.js). `door` is
@@ -691,7 +691,7 @@ export function costSays(door) {
   const { free, till } = door ?? {};
   if (!till?.least || !free?.most) return '';
   const { reels, prices } = till.least, [usual] = Object.values(prices);
-  return `${free.most} free a ${free.period}<span data-costs="${escapeHtml(JSON.stringify(prices))}">, <span class="whole">or ${reels}${free.period === 'month' ? '' : ' a month'} for <span data-cost>${escapeHtml(usual)}</span></span></span>`;
+  return `${free.most} free a ${free.period}<span data-costs="${escapeHtml(JSON.stringify(prices))}">, <span class="whole">or ${reels} for <span data-cost>${escapeHtml(usual)}</span> a month</span></span>`;
 }
 
 /**
@@ -814,7 +814,7 @@ export function privacyDoor(door) {
   }
   return {
     keyscookie: '- One more cookie keeps the keys to the reels you made without an account, so that you can still\n  delete them if your browser forgets your list. Pixel Reel only hands them back to you.\n',
-    nobody: `**An account, only if you make one:** your email address, how you sign in, the days you joined\n  and last came, how many reels you made in the day or month, which emails you want,${door.counts ? ' the last day\n  you made one, whether you made one a week and four weeks after you joined, one word\n  for where you first came from, such as Google, the name of the link of ours you pressed,' : ''} and\n  a list of your reels, so they are on every device you sign in on. [Delete it any\n  time](/account/delete): the address and the list go at once.${door.till ? ' If you pay: which plan, until when, and\n  your time zone, so our emails name the right day.' : ''}${door.till?.own ? " If your reels have your own ending:\n  its name, web address and logo, until you take them off or close your account. A reel you\n  made keeps its own until you delete it." : ''}`,
+    nobody: `**An account, only if you make one:** your email address, how you sign in, the days you joined\n  and last came, how many reels you made in the day or month, which emails you want,${door.counts ? ' the last day\n  you made one, whether you made one a week and four weeks after you joined, one word\n  for where you first came from, such as Google, the name of the link of ours you pressed,' : ''} and\n  a list of your reels, so they are on every device you sign in on. [Delete it any\n  time](/account/delete): the address and the list go at once.${door.till ? ' If you pay: which plan, until when, and\n  your time zone, so our emails name the right day.' : ''}${door.till?.own ? " If your reels have your own ending:\n  its name, web address and logo, until you take them off or delete your account. A reel you\n  made keeps its own until you delete it." : ''}`,
     counted: '**A count, to stop misuse:** your internet address is counted for up to a day. It is never\n  written down. Reels made without an account are counted on your device too.',
     doorwho: `- **[Cloudflare](https://www.cloudflare.com/privacypolicy/)** checks that a person, not a robot,\n  asks for a new reel. It sees your internet address and your browser, not your words.\n${(door.ways ?? []).map(companySaid).join('')}- **[Resend](https://resend.com/legal/privacy-policy)** sends our emails: the number to sign\n  in with, a welcome, and a note if your reels run out${door.till ? ' or you pay' : ''}. It sees your email address,\n  and tells us whether an email arrived. We count how many, never whose.\n${door.till ? '- **[Stripe](https://stripe.com/privacy)**, only if you pay, takes your payment on its own page. It sees\n  your email address and your card. Pixel Reel never sees your\n  whole card number. If you change plan we show you its last four numbers, and do not keep them.\n' : ''}`,
     cookies: '- Two small cookies: one keeps you signed in, and one counts the reels this device made without\n  an account. Neither follows you to other websites.\n' + (door.ways?.length ? '- One more while you sign in with a company, gone within half an hour.\n' : '')

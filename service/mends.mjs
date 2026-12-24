@@ -31,7 +31,15 @@ export const MENDS = [
     say: 'So every tap pulls on a tiny charge at one spot. The screen simply reports where that was.',
     caption: 'Every tap pulls on a tiny charge at one spot.' },
 
-  // how does a QR code still work when torn: a third is what the toughest can lose, not what they carry over
+  // how does a QR code still work when torn: it holds no copies, but numbers worked out from the message, from which lost ones are worked out again; and a third is what the toughest can lose, not what they carry over
+  { was: 'A torn QR code can still work because it hides spare copies inside. So a scanner can rebuild the bits that are missing.',
+    say: 'A torn QR code can still work because it hides spare clues inside. So a scanner can rebuild the bits that are missing.',
+    caption: 'Spare clues let a scanner rebuild the missing bits.' },
+  { was: 'The information isn\'t stored in just one place in that square. It\'s spread out, with safety copies tucked among the black and white blocks.',
+    say: 'The information isn\'t stored in just one place in that square. It\'s spread out, with spare clues tucked among the black and white blocks.',
+    title: 'Clues everywhere' },
+  { was: 'The spare copies let it work out the gaps, like guessing a word you half-heard across a noisy room. It fills in the missing bits.',
+    say: 'The spare clues let it work out the gaps, like guessing a word you half-heard across a noisy room. It fills in the missing bits.' },
   { was: 'Some QR codes carry more spares than others, up to about a third extra. Those tougher ones survive a bigger tear, but look more crowded.',
     say: 'Some QR codes carry more spares than others. The toughest can lose nearly a third of their pattern and still work, but they look more crowded.' },
   { was: "But a tear can still beat it if too much data is gone. Rip off a corner block or half the square, and there's nothing left to rebuild from.",
@@ -187,7 +195,43 @@ export const MENDS = [
 
   // what if you fell into a black hole: until the edge you could still call out, and into a very big hole you would cross it in one piece; it is after it that nothing comes back
   { was: 'You\'d be stretched and squashed apart by gravity before you could ever escape or tell anyone.',
-    say: 'You\'d be stretched long and thin by gravity, and once past its edge you could never get out or tell anyone.' }
+    say: 'You\'d be stretched long and thin by gravity, and once past its edge you could never get out or tell anyone.' },
+
+  // why does the tower of Pisa lean: it began to lean only as the third floor went on, and the work stood still for wars, nearly a hundred years the first time
+  { was: 'Soon the south side began sinking into soft clay and sand. It\'s like a heavy wardrobe sinking slowly into a soggy lawn.',
+    say: 'As it grew, the south side began sinking into soft clay and sand. It\'s like a heavy wardrobe sinking slowly into a soggy lawn.' },
+  { was: 'Builders kept going for nearly two hundred years, trying to correct the tilt. That extra weight sadly made the soft ground settle more.',
+    say: 'Building stopped for wars and started again, for nearly two hundred years. Builders tried to correct the tilt, but each new floor made the soft ground settle more.' },
+
+  // how does a phone know it's your face: only some phones map it in depth, others use the plain camera; and it is a face's look that changes from day to day
+  { was: 'Your phone maps your face in depth, then checks it against the face you saved when you set it up.',
+    say: 'Some phones map your face in depth, then check it against the face you saved when you set them up.',
+    caption: 'Some phones map your face in depth.' },
+  { was: 'At setup, it spreads thousands of tiny infrared dots over your face. Together, they show your nose, eyes and chin in depth.',
+    say: 'At setup, the phone spreads thousands of tiny infrared dots over your face. Together, they show your nose, eyes and chin in depth.' },
+  { was: 'Your face moves a little every day, so the match need not be perfect. Glasses, a beard or a slight turn can still pass.',
+    say: 'Your face changes a little every day, so the match need not be perfect. Glasses, a beard or a slight turn can still pass.' },
+
+  // why do wheels spin backwards in films: the answer said it was only on film before it said what is true, that they turn forwards; and in time with the camera they look still
+  { was: 'They only look backwards on film. This happens because the camera quietly misses most of the real spin.',
+    say: 'They are really turning forwards. They look backwards because the camera quietly misses most of the spin.',
+    caption: 'The camera misses most of the spin.' },
+  { was: 'A little faster looks forwards, and exactly in time it can look still. Helicopter rotors do the same trick on film.',
+    caption: 'At some speeds it looks still.' },
+
+  // why do boomerangs come back: thrown upright, its arms push sideways, to their curved side, and that turns it round; and the ones made for hunting were never meant to come back
+  { was: 'Each arm is shaped like a small aeroplane wing, curved on top and flatter underneath. Air rushing over it pushes that arm upwards.',
+    say: 'Each arm is shaped like a small aeroplane wing, curved on top and flatter underneath. Air rushing over it pushes that arm towards its curved side.' },
+  { was: 'So the unequal lift tilts the boomerang\'s spinning plane a little. That tilt aims the lift sideways, curving the path right round.',
+    say: 'So the unequal lift keeps turning the boomerang to face a little further round. Its pull always points in towards the middle, curving the path right round.',
+    caption: 'The pull points inwards, so it goes round.' },
+  { was: 'Throw it upright, spinning fast, and it circles back to your feet. Throw it badly, and it just drops, which is why some boomerangs never return.',
+    say: 'Throw it upright, spinning fast, and it circles back to your feet. Throw it badly, and it just drops. And some boomerangs are made to fly straight on.' },
+
+  // how do pigeons find their way home: good memory for places is part of it
+  { was: 'Pigeons find home because they carry several compasses inside them. It really is built in, not just very good memory.',
+    say: 'Pigeons can tell direction in more than one way, as if they carried compasses inside them. And they learn the places around home.',
+    caption: 'Pigeons can tell direction in several ways.' }
 ];
 
 const saidIn = (scene) => String(scene?.say ?? scene?.caption ?? '').trim();
