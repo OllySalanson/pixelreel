@@ -161,6 +161,21 @@ describe('the words of a page', () => {
     assert.equal(text, `# The bridge\nIt is very old & shut.\nIt opens in May.\n- Bring a bike\n- Walk\nDay | Open\nMonday | 9 to 5\n${story.trim()}`);
   });
 
+  // ten to the sixth was read as 106, and the year 1066 with a footnote after it as 10661 (24 Dec 2026)
+  it('say what is raised, crossed out or numbered as the page shows it', () => {
+    const read = (html) => wordsOfPage(page(html)).text;
+    assert.equal(read('<p>There are 10<sup>6</sup> of them, 10<sup>\u22123</sup> m across, in 25 m<sup>2</sup>.</p>'), 'There are 10\u2076 of them, 10\u207b\u00b3 m across, in 25 m\u00b2.');
+    assert.equal(read('<p>In 1066<sup><a href="#n1">1</a></sup> it was, and in 1067<sup><a href="#n2">[2]</a></sup>.</p>'), 'In 1066\u00b9 it was, and in 1067[2].');
+    assert.equal(read('<p>The 4<sup>th</sup> of May, H<sub>2</sub>O, Acme<sup>TM</sup></p>'), 'The 4th of May, H2O, AcmeTM', 'letters stay as they are');
+    assert.equal(read('<p>It is <s>£70</s> <del>£60 </del>£50.</p><p>Bring <strike><b>a coat</b></strike> a hat.<s></s></p>'), 'It is (crossed out: £70) (crossed out: £60) £50.\nBring (crossed out: a coat) a hat.');
+    assert.equal(read('<s><p>Closed on Monday</p><p>Shut in May</p></s><p>Open</p>'), '(crossed out: Closed on Monday)\n(crossed out: Shut in May)\nOpen');
+    assert.equal(read('<ol><li>Fill it in</li><li>Post it<ul><li>first class</li></ul></li><li><p>Wait</p><p>a week</p></li></ol><ol start="4"><li>If step 3 took longer, ring</li><li value="9">Nine</li><li>Ten</li></ol><ol type="a"><li>One</li><li>Two</li></ol><ol type="i"><li>First</li></ol>'),
+      '1. Fill it in\n2. Post it\n- first class\n3. Wait\na week\n4. If step 3 took longer, ring\n9. Nine\n10. Ten\na. One\nb. Two\n- First');
+    // a sum on Wikipedia is a picture of it, with what it says written for whoever cannot see it
+    assert.equal(read('<p>It grows to <span><span style="display: none"><math alttext="{\\displaystyle P(1+r)^{2}}"><mi>P</mi></math></span><img aria-hidden="true" alt="{\\displaystyle P(1+r)^{2}}"></span> in two years.</p>'), 'It grows to P(1+r)^{2} in two years.');
+    assert.equal(read('<p>A photo <img alt="of a cat"> here</p>'), 'A photo here');
+  });
+
   it('are all of a page with no main part, or next to nothing in it, without its menus of links', () => {
     const links = '<ul><li><a href="/1">One</a></li><li><a href="/2">Two</a></li><li><a href="/3">Three</a></li></ul>';
     const { text } = wordsOfPage(page(`<div>${links}</div><main>Loading</main><div><p>${story}</p><p><a href="/more">Read more</a></p></div>`));
@@ -173,6 +188,8 @@ describe('the words of a page', () => {
     assert.throws(() => wordsOfPage('<div>'.repeat(200_000)), PageError);
     wordsOfPage('<b x><p>'.repeat(450) + '</i>'.repeat(200_000));
     wordsOfPage(`<table><tr>${'<td> '.repeat(400_000)}`);
+    wordsOfPage(`<p>${'<sup>2</sup>x'.repeat(200_000)}`);
+    wordsOfPage(`<p>${'<s>'.repeat(900)}${'<p>x'.repeat(200_000)}`);
     assert.ok(Date.now() - started < 3000);
   });
 

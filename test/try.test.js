@@ -15,7 +15,7 @@ import { createService, problemsInShort } from '../service/server.mjs';
 import { sitePage, whoChoices } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { cannotDo, ABOUT_MAX, AGAIN, againTitle, bracedIn, CHAIN_MAX, languageOf, MAX_JSON_BODY, NOTE_MAX, NOTES_MAX, tidyNotes, narratorOf, OWN_NAMES, PDF_MAX, PICTURE_MAX, replyJson, sourceOf, TEXT_MAX, tidyAbout, tidyFirstNotes, tidyText, TryError, WONT_SAYS, scenesSoFar, whereOf, isZone, writtenSoFar } from '../service/try.mjs';
-import { wordsOfDocx } from '../service/docx.mjs';
+import { PICTURE_HERE, wordsOfDocx } from '../service/docx.mjs';
 import { docx as zipped } from './word.js';
 import { NOT_NOW, NOT_THERE, README_MOST } from '../service/github.mjs';
 import { hintLine } from '../service/hints.mjs';
@@ -224,6 +224,11 @@ describe('what a visitor asks for', () => {
     assert.throws(() => sourceOf('application/json', json({ next: id, notes: ['y'.repeat(100)], file: clip(paragraphs(TEXT_MAX - 50)) })), /too much for one reel/);
     assert.throws(() => sourceOf(undefined, Buffer.concat([DOCX, Buffer.alloc(PDF_MAX)])), /file is too big/);
     // one of pictures alone, one that is locked or broken, or a spreadsheet, is said so plainly
+    // a photo of a letter put in a Word document, with a line above it: the reel was of the line, and said nothing of the letter (24 Dec 2026)
+    const photo = '<w:p><w:r><w:drawing><wp:inline><wp:extent cx="5400000" cy="7200000"/><pic:pic/></wp:inline></w:drawing></w:r></w:p>', said = (words) => `<w:p><w:r><w:t>${words}</w:t></w:r></w:p>`;
+    for (const body of [photo, `${said('What does my letter mean?')}${photo}`]) assert.throws(() => sourceOf(undefined, zipped(body)), (err) => err instanceof TryError && /^That Word document is mostly a picture.*PDF/.test(err.message), body);
+    const long = sourceOf(undefined, zipped(`${said('The boiler man came. '.repeat(20))}${photo}`));
+    assert.ok(long.text.includes(PICTURE_HERE), 'one with enough to say is made, and its writer knows what it did not see');
     assert.throws(() => sourceOf(undefined, zipped('<w:p><w:r><w:drawing/></w:r></w:p>')), (err) => err instanceof TryError && err.message === 'That Word document has no words in it to read. Save it as a PDF, then give it again.');
     const broken = Buffer.from(DOCX);
     broken.fill(0, DOCX.indexOf('word/document.xml') + 17, DOCX.indexOf('word/document.xml') + 400);
