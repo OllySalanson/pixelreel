@@ -2,7 +2,7 @@
 
 - **"My son told me he scored a hat trick" had Childline, Samaritans, the domestic abuse line and 999 over it, and the reel was off the bottom of a phone.** Anybody telling and not asking has them, whatever they tell, as somebody frightened often tells before they ask. Of thirty everyday lines that somebody passed on, nineteen did.
 - **Claude reads every line as its reel is begun, and where it says that one is ordinary they go under the reel, one press away:** "Something wrong, for you or somebody you know? Who to ring".
-- **The plain rules are the floor.** What any of them heard a sign of is never taken back, and where Claude is unsure, slow or cannot be reached who to ring stays where it was. Once it has been there for a second, or the page has been touched, it never goes: a word that came after 6 seconds moved the page 455 pixels up a phone, from under a thumb on its way to a number.
+- **The plain rules are the floor.** What any of them heard a sign of is never taken back, and where Claude is unsure, slow or cannot be reached who to ring is over the reel. The page waits up to 1.2 seconds for that word before it draws them, and once they are drawn nothing takes them away: a word that came after 6 seconds had moved the page 455 pixels up a phone, from under a thumb on its way to a number.
 - And over the box, before anybody has read it, nothing stands over a line whose every word is known to be ordinary ("the teacher told me my son is behind in maths"), nor over a game lost at draughts, a tickle, or a phone kept till the homework is done, which all had Childline.
 
 | A phone, before and now |

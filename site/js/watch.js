@@ -29,7 +29,7 @@ import { drawersOf, Easel, paintMaking, thingsOf } from './making.js';
 import { drawnAs, NOBODY, readYou, youAs } from './looks.js';
 import { startWhich } from './which.js';
 import { sad } from './gentle.js';
-import { HOLD_MS, MAYBE_MS, Moment, paintQuiet, SOON_MS, STOOD_MS } from './quiet.js';
+import { HOLD_MS, MAYBE_MS, Moment, paintQuiet, SOON_MS } from './quiet.js';
 import { grownUpTells, PROMISED, promiseOnly, troubleIn } from './trouble.js';
 import { MAYBE_UNDER, sayMaybe, sayTrouble } from './trouble-lines.js';
 import { fitCanvas, PRESSED, ReelPlayer } from './player.js';
@@ -250,16 +250,22 @@ export function startWatching() {
   // its end says whose it is, as the home page's reel ends "That is Pixel Reel." (round 57: at the end of the first reel Jo made, nothing said it was
   // theirs), and what it is, where it is an ordinary question
   const yours = () => (moment.named ? 'That is your pixel reel.' : 'That is your reel.');
-  let heldBack = moment.waitsToEase;   // the gentlest line alone, till the service has said its first word of it or HOLD_MS has gone
-  if (heldBack) {
-    setTimeout(() => letGo(), HOLD_MS);
-    setTimeout(() => { moment.stood = true; }, STOOD_MS);
+  if (moment.holds) {
+    setTimeout(() => {
+      if (!moment.holds) return;
+      moment.shown = true;
+      sayAbove();
+    }, HOLD_MS);
   }
-  const letGo = () => { if (heldBack) { heldBack = false; sayAbove(); } };
   let unmade = false;   // whether it has come to nothing: what it said to call then stays, whatever is heard of it after
   const sayAbove = () => {
     if (own999 || (unmade && urgent && !moment.trouble)) sayUrgent(above, urgent, currentPlace());
-    else if (moment.trouble && !moment.quietly) { if (!heldBack) sayTrouble(above, moment.trouble, currentPlace(), Date.now(), { also: moment.also, grown }); }
+    else if (moment.trouble && !moment.quietly) {
+      if (!moment.holds) {
+        moment.shown = true;   // and nothing that has been drawn there is ever taken away for being ordinary
+        sayTrouble(above, moment.trouble, currentPlace(), Date.now(), { also: moment.also, grown });
+      }
+    }
     else if (moment.danger) { if (above.dataset.kind && above.dataset.kind !== moment.danger) sayTrouble(above, null); sayUrgent(above, moment.danger, currentPlace()); }
     else if (moment.unsure) sayMaybe(above, currentPlace());
     else if (moment.given || moment.eased) sayTrouble(above, null);   // an ordinary letter has nothing over it, whatever stood there while nobody had said; nor an ordinary line somebody typed
@@ -267,7 +273,7 @@ export function startWatching() {
     else if (!moment.trouble && ['own-child', 'own-worried'].includes(maybe?.dataset.kind)) sayTrouble(maybe, null);   // Claude has said that a school's letter is an ordinary one: the small line below is there instead
     // and under any reel whose asker may mean themselves, or somebody at home, one small line that leads to who to ring, whatever anybody
     // thinks it is: nobody has to be sure for it to be there. Said once: not where the same stands over it
-    if (maybe && !heldBack && above.hidden && moment.lined && !maybe.firstChild) sayMaybe(maybe, currentPlace(), MAYBE_UNDER);
+    if (maybe && !moment.holds && above.hidden && moment.lined && !maybe.firstChild) sayMaybe(maybe, currentPlace(), MAYBE_UNDER);
     if (maybe) maybe.hidden = !above.hidden || !maybe.firstChild;
     // on a phone Send it and what goes with it come only once there is something to play, over this, and stood just where Who to ring had: a thumb on its way there
     // opened the phone's own list of whom to send it to (24 Dec 2026). So where they are not there yet, and the words may be about somebody, this goes first, and stays where it is
@@ -787,10 +793,7 @@ export function startWatching() {
   const heed = (play) => {
     // it showed who to ring, and so is on no list and was given back (Door.unlisted, service/door.mjs): how many are left says nothing of it either
     if (play.notCounted && counts) { counts = false; oneMore(); }
-    if (touched !== cameAt) moment.stood = true;   // nothing goes from under a hand that is at the page already
-    if (!moment.hear(play)) letGo();
-    else {
-      heldBack = false;
+    if (moment.hear(play)) {
       sayAbove();
       if (ringsAbove() && helpBox) helpBox.hidden = true;   // it stood there while nobody had said
       if (waiting) requestAnimationFrame(draw);
@@ -1129,7 +1132,7 @@ export function startWatching() {
     }
     // twice as often until there is something of theirs to show: the pictures picked for it come within a second or two
     if (play.state !== news.state) news = { state: play.state, since: performance.now() };
-    setTimeout(look, moment.waitsToEase ? SOON_MS : askAgainIn(play.state, performance.now() - news.since, !things.length && !draws.length));
+    setTimeout(look, moment.holds ? SOON_MS : askAgainIn(play.state, performance.now() - news.since, !things.length && !draws.length));
   }
   look();
 }

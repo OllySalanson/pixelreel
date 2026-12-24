@@ -1608,7 +1608,7 @@ describe('waiting for a reel that is being made', () => {
     assert.ok(asks('queued', minutes(30)) <= 240, 'half an hour in line was 900');
     // the page counts from when the service last said something new of it, so each step of the making is asked after often at first
     const code = readFileSync(root('site/js/watch.js'), 'utf8');
-    assert.match(code, /if \(play\.state !== news\.state\) news = \{ state: play\.state, since: performance\.now\(\) \};\n {4}setTimeout\(look, moment\.waitsToEase \? SOON_MS : askAgainIn\(play\.state, performance\.now\(\) - news\.since, /);
+    assert.match(code, /if \(play\.state !== news\.state\) news = \{ state: play\.state, since: performance\.now\(\) \};\n {4}setTimeout\(look, moment\.holds \? SOON_MS : askAgainIn\(play\.state, performance\.now\(\) - news\.since, /);
   });
 
   it('says which of the two jobs is being done, in a word for the screen and a plain sentence', () => {

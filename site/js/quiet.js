@@ -20,13 +20,11 @@ const MAY_BE_GRAVE = /\b(?:was|were|did|had|happened)\b/i, NAMES = /\S\s+(?!I\b)
 /** How long Claude is waited for before a question that may be somebody's own has the calm line over it. */
 export const MAYBE_MS = 2500;
 /**
- * How long who to ring may have stood over a reel and still give way to Claude's word that the line is an ordinary one. After that, or a touch of the page, it stays for as long as the page is open: a word that
- * came at 6 seconds took it from under a thumb, moved the page 455 pixels up a phone, and left somebody back from their call with no number (24 Dec 2026).
+ * How long the page waits for Claude's word before it draws the gentlest line over a reel, and that line alone: nearly always it has come by then, and the box showed the same numbers a moment before. Once drawn they
+ * stay for as long as the page is open. A word that came at 6 seconds had taken them from under a thumb, moved the page 455 pixels up a phone, and left somebody back from their call with no number (24 Dec 2026).
  */
-export const STOOD_MS = 1200;
-/** How long the page waits for the service's first word before it draws them, for the gentlest line alone: Claude has mostly answered by then, and a card that is there for a twentieth of a second moves the page twice. */
-export const HOLD_MS = 400;
-/** And how soon the service is asked again while that may still happen. */
+export const HOLD_MS = 1200;
+/** And how soon the service is asked again meanwhile. */
 export const SOON_MS = 350;
 
 /**
@@ -36,7 +34,7 @@ export const SOON_MS = 350;
  */
 export class Moment {
   constructor({ said = '', rule = null, urgent = false, playful = false, promised = false } = {}) {
-    Object.assign(this, { said, urgent, playful, rule, promised: Boolean(promised && rule), trouble: rule, also: null, heard: null, given: null, danger: null, waited: false, rung: false, eased: false, stood: false });
+    Object.assign(this, { said, urgent, playful, rule, promised: Boolean(promised && rule), trouble: rule, also: null, heard: null, given: null, danger: null, waited: false, rung: false, eased: false, shown: false });
     // how the reel is told, 'grave', 'calm' or 'plain' (toldAs, src/grave.js): by what was asked, then by its scenes as they come, then by all of it
     this.told = said && said.length <= QUESTION_MOST ? toldAs({ title: said, scenes: [{}] }) : null;
   }
@@ -63,8 +61,8 @@ export class Moment {
       Object.assign(this, { trouble: first, also: then && then !== first && then !== 'talk' ? then : null });
     } else if (play?.moment === 'worry' && this.trouble === 'talk') this.trouble = 'low';   // a pet hurt on the road is no business of the domestic abuse line
     // "the teacher told me my son is behind in maths": the gentlest line is for anybody telling and not asking, and no rule heard a sign of anything. Once Claude has read a typed
-    // line and says it is an ordinary one, who to ring goes under the reel, one press away, as under any other question that may mean whoever asked: but never once it has `stood` there (24 Dec 2026)
-    else if (this.waitsToEase && FINE.includes(this.heard) && this.given === '') Object.assign(this, { trouble: null, eased: true });
+    // line and says it is an ordinary one, who to ring goes under the reel, one press away, as under any other question that may mean whoever asked: but never once it is `shown` there (24 Dec 2026)
+    else if (this.rule === 'talk' && this.trouble === 'talk' && !this.shown && FINE.includes(this.heard) && this.given === '') Object.assign(this, { trouble: null, eased: true });
     // a reel from before anybody was asked, or that Claude could not be asked about: by what it says itself
     else if (play?.reel && !this.playful && !this.heard && reelTrouble(play.reel) && !filmDanger(play.reel)) this.trouble ??= 'talk';   // of a gas leak nobody is told to talk about it
     return this.mark() !== was;
@@ -72,8 +70,8 @@ export class Moment {
 
   late() { this.waited = true; }
 
-  /** Whether who to ring over the reel would still give way, were Claude to say now that the line is an ordinary one. */
-  get waitsToEase() { return this.rule === 'talk' && this.trouble === 'talk' && !this.stood; }
+  /** Whether who to ring is not drawn over the reel yet, as Claude may be about to say that the line is an ordinary one (HOLD_MS). */
+  get holds() { return this.rule === 'talk' && this.trouble === 'talk' && !this.shown && !this.heard; }
 
   /** Whether anything is known yet. */
   get known() { return Boolean(this.trouble || this.playful || this.heard); }
