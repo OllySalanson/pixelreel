@@ -78,7 +78,7 @@ import { PAUSED_SAYS } from '../site/js/given.js';
 import { Handover } from '../service/handover.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { Hearing } from '../service/hear.mjs';
-import { troubleIn } from '../site/js/trouble.js';
+import { promiseOnly, troubleIn } from '../site/js/trouble.js';
 
 const port = Number(process.argv[2]) || 8790;
 const pace = Number(process.env.PIXELREEL_FLOW_PACE ?? 1);
@@ -150,7 +150,9 @@ async function writer(source, { onProgress = () => {}, onPicked = () => {} } = {
     ] } };
   }
   const topic = filed(askedIn(source));
-  return { ...reel, ...(topic ? { topic } : {}), taught: TAUGHT[name], general: true };   // as Claude says of a reel that is nobody's own: the rules in saved.mjs say it too, or it is not kept
+  // what no reel can do yet, by the plainest way of asking for it, as Claude names it from any (UNDONE in service/reels.mjs)
+  const undone = Object.entries({ photo: /\bmy (?:photo|picture|drawing) in it\b/i, music: /\bwith music\b/i, ownvoice: /\bin my own voice\b/i, long: /\b(?:[5-9]|\d\d) minutes long\b/i }).find(([, asks]) => asks.test(askedIn(source)))?.[0];
+  return { ...reel, ...(topic ? { topic } : {}), ...(undone ? { undone } : {}), taught: TAUGHT[name], general: true };   // as Claude says of a reel that is nobody's own: the rules in saved.mjs say it too, or it is not kept
 }
 
 /** What the stand-in writer files a question under, by a word of it: a topic of somebody's health, money or rights (CAREFUL in service/daybook.mjs), or none. */
@@ -247,7 +249,7 @@ const bank = keptBank(new DiskStore(data), createBank(), { log });
 
 /**
  * Stands in for Claude's word of what kind of moment it is (service/moment.mjs), about as soon as Claude's comes: what the plain rules
- * say (site/js/trouble.js), and otherwise that it is an ordinary question, which makes nothing play. Words with "only Claude" in them are a child's trouble that no rule sees,
+ * say (site/js/trouble.js), but for a school's promise that nobody will be left out, and otherwise that it is an ordinary question, which makes nothing play. Words with "only Claude" in them are a child's trouble that no rule sees,
  * and with "claude is away" have no answer; "hair pink" is everyday, though the rules think not ("my sister is dying her hair pink"). Of what a reel
  * says itself it is PIXELREEL_FLOW_MADE, where that is set (child, worry): a photo's reel turns out to be about somebody being hurt. Set to "away" it is
  * never said, and to "away,child" only the fourth time it is asked, as on a day Claude is down and comes back.
@@ -262,7 +264,7 @@ const momentOf = async (words, { made = false } = {}) => {
   }
   if (/claude is away/i.test(words)) return null;
   if (/hair pink/i.test(words)) return 'everyday';
-  return (made ? null : troubleIn(words)) ?? (/only claude/i.test(words) ? 'child' : 'ordinary');
+  return (made || promiseOnly(words) ? null : troubleIn(words)) ?? (/only claude/i.test(words) ? 'child' : 'ordinary');
 };
 
 const reelsHere = () => new Reels({

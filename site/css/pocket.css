@@ -15,10 +15,13 @@
 /* whose is whose */
 .pocket-android, .pocket-computer, .taps > li, html:not([data-phone]) .pocket-way { display: none; }
 html[data-phone="android"] .pocket-android, html[data-phone="computer"] .pocket-computer { display: block; }
-html:not([data-phone="iphone"], [data-by-hand]) :is(.taps, .taps + .pocket-try) { display: none; }
+html:not([data-phone="iphone"], [data-by-hand], [data-inside]) :is(.taps, .taps + .pocket-try) { display: none; }
 html:is([data-by-hand], [data-added]) .pocket-asks, html[data-phone="android"] .taps + .pocket-try { display: none; }   /* one button does it there, or three presses: nothing to try first */
 html:is([data-way="lines"], [data-way="dots"], [data-way="square"]) :is(.tap-share, .tap-home, .tap-add), html[data-way="lines"] .tap-lines, html[data-way="dots"] .tap-dots,
 html[data-way="more"] :is(.tap-more, .tap-shortcut, .tap-install), html[data-inside] .tap-inside { display: grid; }
+/* in somebody else's app on Android: its big button is no use until the page is open in Chrome, where it is */
+html[data-way="more"][data-inside] .tap-there { display: grid; }
+html[data-way="more"][data-inside] :is(.pocket-android, .in-safari, .tap-more, .tap-shortcut, .tap-install), html:not([data-way="more"]) .in-chrome { display: none; }
 
 /* the presses, on the phone in hand: each with the button itself, as that phone draws it */
 .taps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.9rem; max-width: 30rem; }
@@ -42,9 +45,10 @@ html[data-way="more"] :is(.tap-more, .tap-shortcut, .tap-install), html[data-ins
 .asks-keys > :last-child { padding: 0.35rem 0.9rem; background: var(--gold); box-shadow: 0 0 0 3px #141b2d; }
 
 /* a computer: the square to point a phone at */
-.pocket-aim { display: flex; align-items: center; gap: 1.75rem; }
+/* the words go under the square where there is no room beside it for a few of them to a line: in a small window on a computer, or a zoomed one */
+.pocket-aim { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem 1.75rem; }
 .pocket-aim .qr { width: 13rem; }
-.pocket-aim p { margin: 0; max-width: 18rem; font-size: 1.4375rem; font-weight: 600; line-height: 1.35; text-wrap: balance; }
+.pocket-aim p { flex: 1 1 15rem; min-width: 0; margin: 0; max-width: 18rem; font-size: 1.4375rem; font-weight: 600; line-height: 1.35; text-wrap: balance; }
 .pocket-aim:not(:has(.qr)) { display: none; }   /* an address too long to make a code of */
 .pocket-aim + .pocket-try { margin-top: 1rem; }
 .pocket-show { margin-top: 1.25rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; font-size: 1.125rem; }

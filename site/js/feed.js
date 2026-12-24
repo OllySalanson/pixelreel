@@ -10,10 +10,10 @@
 import { screenKeeper } from './awake.js';
 import { calm } from './calm.js';
 import { count } from './count.js';
-import { clamp, INK, paintCrumbs, paintEating, paintReelie, paintStrip, pictureIn, placesOf, SIZE, sized } from './letter.js';
+import { chewSide, clamp, INK, paintCrumbs, paintEating, paintReelie, paintStrip, pictureIn, placesOf, SIZE, sized } from './letter.js';
 import { drawerOf } from './making.js';
 import { FINE, keyHeaders } from './mine.js';
-import { FILE_SAYS } from './notes.js';
+import { BLACKED_SAYS, FILE_SAYS } from './notes.js';
 import { placeHeaders } from './place.js';
 import { askToPlay, secondsWords, steadyReady } from './reels.js';
 import { reelTrouble } from './trouble.js';
@@ -94,6 +94,13 @@ export function roomFor(ratio, { w, h }, taken, gap = 6) {
   return best;
 }
 
+/** A clean page as big as `sheet`: what he holds while a name is being rubbed out of the one he had, which would still have it on. */
+const cleanAs = ({ width, height, photo }) => {
+  const clean = Object.assign(document.createElement('canvas'), { width, height, photo }), g = clean.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, width, height);
+  return clean;
+};
+
 /** The letter as he is given it: every photo of it, whole (`photo`), or, for a PDF or a document, a page with its name on it. */
 async function sheetOf(clip, face) {
   const sheet = document.createElement('canvas');
@@ -132,6 +139,7 @@ export function startFeed({ holder, canvas, x, small, leave }) {
   const hero = document.getElementById('make'), make = document.getElementById('mynotes-make'), filer = document.getElementById('mynotes-file');
   const own = el('div', 'munch-own'), says = el('p', 'munch-bubble', '', { id: 'munch-bubble', role: 'status' }), asks = el('span'), reads = el('small', '', FILE_SAYS.join(' '));
   const go = el('button', 'btn btn-gold munch-go', 'Feed me this', { type: 'button' }), more = el('button', 'btn btn-paper munch-more', 'Add another page', { type: 'button' });
+  const black = el('button', 'btn btn-paper munch-more', 'Black it out', { type: 'button' }), penOf = () => document.querySelector('#mynotes-list .mynotes-pen');   // the box's own black pen (pen.js)
   const see = el('a', 'btn btn-gold munch-see', 'Watch it'), not = el('button', 'munch-not', '', { type: 'button', title: 'Not this one' });
   const answer = el('div', 'munch-answer munch-own-answer', '', { role: 'status' }), over = el('p', 'munch-kicker'), told = el('p', 'munch-says');
   not.setAttribute('aria-label', 'Not this one');
@@ -139,7 +147,8 @@ export function startFeed({ holder, canvas, x, small, leave }) {
   not.append(document.getElementById('mynotes-cross').content.firstElementChild.cloneNode(true));
   own.tabIndex = -1;
   says.append(asks, reads);
-  own.append(says, go, more, see);
+  black.setAttribute('aria-haspopup', 'dialog');
+  own.append(says, go, black, more, see);
   answer.append(over, told);
   const face = getComputedStyle(holder).fontFamily, pixel = getComputedStyle(document.documentElement).getPropertyValue('--pixel') || 'monospace', keeper = screenKeeper();
   let lines = [], shows = -1;   // what each scene on the film says, and which of them is said beside it
@@ -147,27 +156,35 @@ export function startFeed({ holder, canvas, x, small, leave }) {
 
   const again = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(draw); };
   const write = (line) => { over.textContent = line?.over ?? ''; told.textContent = line?.says ?? ''; };
+  let clean = null;   // the page in his hands while the pen is out
+  let drawn = 0;   // how many letters he has been given to hold: only the last is held, however long an earlier one took to draw (one with the name still on it)
+  const holds = async (clip) => { const nth = ++drawn, made = await sheetOf(clip, face); if (nth === drawn) sheet = made; return nth === drawn; };
   let held = null;   // where the photo is, while he holds it, and from where he eats it
   /** Where `part` of the page is on the canvas, whose own `box` is given. */
   const within = (part, box) => { const { left, top, width, height } = part.getBoundingClientRect(); return { x: left - box.left, y: top - box.top, w: width, h: height }; };
   let saying = '';   // kept here, never read off the page, where a browser may have put it in another language
   const say = (words) => { if (words !== saying) asks.textContent = saying = words; says.hidden = !words; };
+  let photo = false;
+  /** What only a photo has: a pen for what is private on it, which is the answer to what he asks of it, and room for its other pages. */
+  const forPhotos = () => { more.hidden = at !== 'held' || !photo; black.hidden = more.hidden || !penOf(); };
   /** Goes on to `next`: what he is doing, and the keys that go with it. */
   const now = (next) => {
     at = next;
     since = performance.now();
     if (next) { holder.dataset.own = next; hero.dataset.feeding = next; } else { delete holder.dataset.own; delete hero.dataset.feeding; }
-    for (const part of [go, more, not, reads]) part.hidden = next !== 'held';   // and who reads it, and that it is not kept, is said before it is given: the box says so of a file, and he has it
+    for (const part of [go, not, reads]) part.hidden = next !== 'held';   // and who reads it, and that it is not kept, is said before it is given: the box says so of a file, and he has it
+    forPhotos();
     see.hidden = next !== 'out';
-    answer.hidden = next !== 'out' && !(next === 'chewing' && pictures.length);
+    if (next !== 'out' && next !== 'chewing') answer.hidden = true;   // it comes once the film is behind it (draw)
     if (next !== 'chewing') holder.toggleAttribute('data-film', next === 'out');
     again();
   };
   const away = () => {
+    drawn++;
     if (!at) return;
     keeper.keep(false);
     own.remove(); answer.remove(); not.remove();
-    [sheet, reel, pictures, lines, play, ready] = [null, null, [], [], null, null];
+    [sheet, reel, pictures, lines, play, ready, known] = [null, null, [], [], null, null, null];
     write(null);
     holder.style.removeProperty('--needs');
     canvas.width = 0;   // and nothing of it is left on the film (sized, letter.js)
@@ -191,10 +208,13 @@ export function startFeed({ holder, canvas, x, small, leave }) {
       if (held) places.letter = held;
       const gone = at === 'held' ? null : still ? 1 : Math.min(clamp((time - since) / EATS_MS), 0.25 + 0.75 * sent);   // no faster than it is sent
       paintReelie(g, { open: gone === null && !still ? 0.75 + 0.25 * Math.sin(t * 3) : 1, turn: gone === null ? 0 : gone * 10, shut: false });
-      paintEating(x, places, { gone, letter: sheet, small, sharp });
+      if (at === 'held' && document.querySelector('dialog.pen')) clean ??= cleanAs(sheet);
+      else clean = null;
+      paintEating(x, places, { gone, letter: clean ?? sheet, small, sharp });
       if (gone === 1 && reel) { now('chewing'); look(); }
     } else {
       const out = pictures.length ? (still ? 1 : 1 - (1 - clamp((time - first) / COMES_MS)) ** 3) : 0, picture = pictureIn(places);
+      answer.hidden = pictures.length ? out < 1 : at !== 'out';   // white and yellow, they could not be read on the pale sky till the film was behind them
       if (out > 0) {
         const wanted = ready ? best : pictures.length - 1;   // once it can be played, it is wound back to the scene its one line is about
         if (still) from = on = wanted;
@@ -217,7 +237,7 @@ export function startFeed({ holder, canvas, x, small, leave }) {
       }
       const chews = at === 'chewing' && !still, bite = t % 2.4, munch = chews && bite < 1.5 ? Math.sin(bite * Math.PI * 4) : 0, squash = Math.round(munch * r.s * 0.6);
       const hop = at === 'out' && !still ? Math.round(Math.max(0, Math.sin(clamp(t / 0.35) * Math.PI)) * r.s * 4) : 0;
-      paintReelie(g, { turn: still ? 0 : at === 'out' ? 0 : t * 2, open: Math.max(0, munch) * 0.4, shut: chews ? bite < 1.5 : t % 3.7 > 3.56, full: at === 'chewing' });
+      paintReelie(g, { turn: still ? 0 : at === 'out' ? 0 : t * 2, open: Math.max(0, munch) * 0.4, shut: chews ? bite < 1.5 : t % 3.7 > 3.56, full: at === 'chewing', side: chewSide(munch, bite * Math.PI * 2) });
       x.imageSmoothingEnabled = false;
       x.drawImage(small, 0, 0, SIZE, 33, r.x - squash / 2, r.y - hop + squash, r.wide + squash, r.high - squash);
       if (chews && t < 6) paintCrumbs(x, places, bite);
@@ -227,7 +247,7 @@ export function startFeed({ holder, canvas, x, small, leave }) {
     if (!still || at !== 'out') again();   // held, it stays clear of his keys however big the letters are made
   }
 
-  let play = null, soon = { kept: null };
+  let play = null, soon = { kept: null }, known = null, may = 0;   // `known`: the pictures of all its scenes so far, and `may` how many of them may be shown
   /** Asks the service how the reel is getting on, until it can be played. */
   async function look() {
     if (at !== 'chewing') return;
@@ -244,17 +264,21 @@ export function startFeed({ holder, canvas, x, small, leave }) {
     }
     if (reel !== eaten) return;   // put down while the service was asked
     if (ownPageFirst(play)) { open(); return; }
-    // nothing out of it is shown until it is known to be nobody's trouble (`unsaid`): a letter about being hurt is not for the rest of the room to see
-    // (nor for good, where nobody can say: its own page plays it then, by its own rules)
-    if (play.unsaid) { if ((play.state === 'ready' || play.playable) && ++hushed > HUSHED) open(); else setTimeout(look, ASK_MS); return; }
-    if (play.pictures?.scenes) {
-      const frames = shownOf(play.pictures);
-      if (!pictures.length && frames.length) { first = turned = performance.now(); holder.toggleAttribute('data-film', true); answer.hidden = false; }
+    // nothing out of it is shown until it is known to be nobody's trouble (`unsaid`), but for its first scenes where those are (`fineSoFar`, how many), and
+    // not one more: a letter about being hurt is not for the rest of the room to see. Nor does he wait for that for good, where nobody can say: its own page
+    // plays it then, by its own rules
+    if (play.unsaid && (play.state === 'ready' || play.playable)) { if (++hushed > HUSHED) open(); else setTimeout(look, ASK_MS); return; }
+    if (play.unsaid && !play.fineSoFar) { setTimeout(look, ASK_MS); return; }
+    const news = Boolean(play.pictures?.scenes), many = play.unsaid ? play.fineSoFar : Infinity;
+    if (news) [known, seen] = [play.pictures, play.pictures.mark];
+    if (known && (news || many !== may)) {
+      may = many;
+      const frames = shownOf({ ...known, scenes: known.scenes.slice(0, many) });
+      if (!pictures.length && frames.length) { first = turned = performance.now(); holder.toggleAttribute('data-film', true); }
       shows = -1;
       // each as it comes, and all of them afresh where what they show was put right
       lines = frames.map(({ line }) => line);
       pictures = frames.map(({ draw }) => pictureOf(draw));
-      seen = play.pictures.mark;
     }
     soon = steadyReady(soon.kept, play.readyIn, Date.now());
     if (play.state === 'ready' || play.playable) {
@@ -277,6 +301,7 @@ export function startFeed({ holder, canvas, x, small, leave }) {
 
   go.addEventListener('click', () => { if (at === 'held') make.click(); });
   more.addEventListener('click', () => filer.click());
+  black.addEventListener('click', () => { black.focus(); penOf()?.click(); });   // focused first, as Safari does not by itself: it is where the pen gives the keyboard back to
   not.addEventListener('click', () => {
     document.querySelector('#mynotes-list .is-file .mynotes-x')?.click();   // the box's own X for it, which says that it is gone
     [...document.querySelectorAll('.munch-yours')].find((key) => key.getClientRects().length)?.focus({ preventScroll: true });
@@ -290,7 +315,8 @@ export function startFeed({ holder, canvas, x, small, leave }) {
     if (at !== 'held') return;
     if (clip) {
       e.preventDefault();
-      sheet = await sheetOf(clip, face);
+      if (clip.told === BLACKED_SAYS) sheet = cleanAs(sheet);   // never the name again, for the moment it takes to draw the black one
+      if (!await holds(clip)) return;
       fits(clip);
       again();
     } else away();
@@ -302,7 +328,7 @@ export function startFeed({ holder, canvas, x, small, leave }) {
   document.addEventListener('boxbegun', (e) => {
     if (at !== 'going') return;
     e.preventDefault();   // the page stays, and he chews
-    [reel, sent, seen, pictures, lines, shows, on, from, ready, play, soon, hushed, lost] = [e.detail, 1, '', [], [], -1, 0, 0, null, null, { kept: null }, 0, 0];
+    [reel, sent, seen, pictures, lines, shows, on, from, ready, play, soon, hushed, lost, known] = [e.detail, 1, '', [], [], -1, 0, 0, null, null, { kept: null }, 0, 0, null];
     sight();   // a tick to show they are no robot was brought to the middle of the screen (door.js), and he was off it
   });
   // turned away, or taken out while it was sent: he gives it back, and the box says why. With no reels to be had, he puts it down: there is one to watch there instead
@@ -327,15 +353,17 @@ export function startFeed({ holder, canvas, x, small, leave }) {
   };
   let question = '';
   const fits = (clip) => {
-    const photo = /^image\//.test(clip.type);
-    question = clip.told || (photo ? `${clip.photos > 1 ? `${clip.photos} pages. ` : ''}Name covered?` : 'Is this it?');
-    more.hidden = !photo;
+    photo = /^image\//.test(clip.type);
+    // whatever else there is to say of a photo first (it is blurred, a fifth was not added), he still asks that, unless it has just been blacked out
+    const asksName = photo && clip.told !== BLACKED_SAYS ? 'Name covered?' : '', before = clip.told || (photo ? (clip.photos > 1 ? `${clip.photos} pages.` : '') : 'Is this it?');
+    question = [before, asksName].filter(Boolean).join(' ');
+    forPhotos();
     say(question);
   };
   return {
     async hold(clip) {
       if (at && at !== 'out' && at !== 'held') return;   // his mouth is full
-      sheet = await sheetOf(clip, face);
+      if (!await holds(clip)) return;
       holder.append(answer, own, not);
       now('held');
       fits(clip);

@@ -229,7 +229,11 @@ async function handleReel(req, res, id, rest, context) {
     else if (wasGiven(status) && KINDS.includes(said) && !goesAway(said, true)) play.quietly = true;
     // and that nobody has said yet, to its maker: their device does not list it by name until somebody has (freshTitles, site/js/mine.js). Of a photo, a
     // paper or a page only the reel itself can say, whatever was typed beside it
-    if (mine && reels.momentOf && !play.playful && (!said || isFine(said)) && !(allTyped(status) ? moment.asked : moment.made)) play.unsaid = true;
+    if (mine && reels.momentOf && !play.playful && (!said || isFine(said)) && !(allTyped(status) ? moment.asked : moment.made)) {
+      play.unsaid = true;
+      const fine = reels.fineSoFar(id);
+      if (fine) play.fineSoFar = fine;   // but for its first scenes, which somebody has: how many the page it is being made on may show (feed.js)
+    }
     // or that it is known, and goes on their list: one that was taken off before it was known to be ordinary comes back (freshTitles)
     else if (mine && reels.momentOf && status.state === 'ready' && !putsAway(await reels.notesOf(id), moment, status)) play.listed = true;
     if (mine && reels.isUncounted(status)) play.notCounted = true;   // it is not counted, so its page asks afresh how many are left (watch.js)
@@ -559,7 +563,7 @@ async function letIn(req, res, context, { source, button, press }) {
     const tooMany = limits?.kept?.check(copies, { daily: false });
     if (tooMany) return { tooMany };
     const took = limits?.kept?.count(copies, { daily: false });
-    const kept = await context.saved.give(source.notes[0], { place: source.where.place, made, narrator: reels.reader(source.narrator), chosen, judge, free, own, onCheck: (cents) => { matched += cents; } });
+    const kept = await context.saved.give(source.notes[0], { place: source.where.place, made, narrator: reels.reader(source.narrator), chosen, judge, free, own, as: asPressed, onCheck: (cents) => { matched += cents; } });
     if (!kept) limits?.kept?.undo(took, { daily: false });   // none is kept: it is written, and counted, as anything else is
     return { kept };
   };
@@ -721,11 +725,11 @@ async function letIn(req, res, context, { source, button, press }) {
  * page of that reel shows who to ring.
  */
 function askedMoment({ reels, during }, source, { free = false } = {}) {
-  const words = reels.momentOf && source.kind !== 'reel' ? wordsGiven(source) : '';
+  const given = wordsGiven(source, { most: Infinity }), words = reels.momentOf && source.kind !== 'reel' ? given : '';   // all of it, as somebody's own line may be at its foot
   const said = words ? reels.momentOf(words, { free }) : Promise.resolve(null);
   const note = (id) => (words ? during('what kind of moment a reel is', reels.askOnce(id, 'asked', async () => { const moment = await said; if (moment) await reels.tellMoment(id, 'asked', moment); })) : null);
   // and whether it goes on no list: one made again as the reel it was made from does, and a copy as the reel it is of
-  const away = async (id) => { if (putsAway(wordsGiven(source), {}, await reels.status(id))) return true; const asked = await said.catch(() => null), status = await reels.status(id) ?? { id }; return putsAway(wordsGiven(source), { ...reels.moment(status), ...(asked ? { asked } : {}) }, status); };
+  const away = async (id) => { if (putsAway(given, {}, await reels.status(id))) return true; const asked = await said.catch(() => null), status = await reels.status(id) ?? { id }; return putsAway(given, { ...reels.moment(status), ...(asked ? { asked } : {}) }, status); };
   return Object.assign(note, { away });
 }
 
@@ -1043,12 +1047,16 @@ async function writeReel(context, id, source, tried, matched = 0, admitted = nul
   // whoever reads it, the usual narrator unless another was chosen (Reels.reader): Claude is told who, so the narrator never says they are someone else
   const reader = reels.reader?.(source.narrator ?? null, source.language ?? null) ?? 'peter';
   const told = { ...source, narrator: reader === 'peter' ? null : reader };
+  // a Word document's words are to hand; a PDF's once they are read for whoever writes it
+  const heardIn = (words) => context.during('what a document says of whoever sent it', reels.hearPaper(id, words)), paper = source.file?.text ?? (source.word ? source.text : null);
+  if (paper) heardIn(paper);
   try {
     // written, and put right once if it must be; where another writer writes first, Claude writes what it gives up (writer.mjs)
     const written = await writeChecked(writer, told, {
       named, onProgress, onSearch, onCost: (cents) => money?.spend(cents, { reel: id }),   // what writing it cost, for the front door's money (money.mjs)
       check: (reel, by, given) => reels.write(id, reel, { language: source.language, narrator: source.narrator, searches, matched, writer: by, asked: askedWith(source), place: source.where?.place, given, chosen, careful: (topic) => carefulOf(given?.own ? { ...source, own: true } : source, { by, topic }) }),
       onChosen: (so) => { chosen = so; },
+      onPaper: heardIn,
       onPicked: (names) => reels.pick(id, names),   // its page shows the first of them until there is a scene to draw
       onThin: (lacks) => log(`try: ${id} sent back to go deeper: ${problemsInShort(lacks, 1)}`),
       onPadded: (padded) => log(`try: ${id} sent back for time it wastes, or a day it tells wrong: ${problemsInShort(padded)}`),

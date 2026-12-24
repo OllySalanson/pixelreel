@@ -42,15 +42,16 @@ const line = ({ id, title, says = '', end = '', more = '', beside = '' }) => `
 const key = (id, words, about, more = '') => `<button class="btn btn-paper btn-small" type="button" id="${id}"${about ? ` aria-describedby="${about}"` : ''}${more}>${words}</button>`;
 
 /**
- * What Stop paying and Start paying again are described by: how what they pay stands, on the same line. Each press gives the keyboard to the
+ * What Stop paying and Start paying again are described by: how what they pay stands, over them. Each press gives the keyboard to the
  * other key, so a screen reader reads out what it did: it read "Start paying again", and never that they had stopped (24 Dec 2026).
  */
-const TOLD = 'till-stop-title till-stop-says';
+const TOLD = 'you-plan';
 
 /**
  * What the account page shows somebody signed in (`door`, Door.page), one list, a line for each thing with the key to it at its end. First how
  * many new reels are left and when more come, with, for somebody who pays for nothing, what more would cost and the way to it, shown only where
- * they could buy it (`data-more` on the root: leftHere in site/js/door.js). Whoever pays has how that stands instead, and lines
+ * they could buy it (`data-more` on the root: leftHere in site/js/door.js). Whoever pays has how that stands instead, with the keys to change or
+ * stop it, which two of eight saw where they were the fifth line down (24 Dec 2026), and lines
  * of their own (`data-paid`; startPlan in till.js), and is offered nothing. `reelie` is Reelie as an svg.
  */
 export function youHtml(door, { reelie }) {
@@ -60,9 +61,13 @@ export function youHtml(door, { reelie }) {
       <ul class="you-list" role="list"${till ? ' id="till"' : ''}>${line({
     more: ' class="you-top"', id: 'you-band-title', title: `${free ? '<span data-left-says></span>' : '<span>As many new reels as you like</span>'}${till ? `<span id="you-late" hidden>${LATE_SAYS}</span>` : ''}`,
     says: `<p id="you-when" data-left-more></p>${till ? '<p id="you-plan" hidden></p><p class="you-offer"><span class="whole" data-plan-more></span> <span class="whole">Stop any time, in one press.</span></p><p class="account-says" id="till-says" role="status"></p>' : ''}`,
-    end: till ? '<a class="btn btn-gold you-offer" id="you-offer" href="/plans">Get more reels</a><a class="btn btn-paper btn-small" id="till-plans" href="/plans" hidden>Change plan</a>' : '',
+    end: till ? `<a class="btn btn-gold you-offer" id="you-offer" href="/plans">Get more reels</a>${key('till-keep', 'Start paying again', TOLD, ' hidden')}<a class="btn btn-paper btn-small" id="till-plans" href="/plans" hidden>Change plan</a>${key('till-stop', 'Stop paying', TOLD, ' hidden')}` : '',
     beside: `\n          ${heapSvg(reelie, { from: 60, to: 180 })}`
-  })}${till?.own ? line({
+  })}${till && counts ? `
+        <li id="till-why" hidden>
+          <div><h2 id="till-why-title">Why did you stop?</h2><p>Press one, if you like.</p></div>
+          <div class="you-whys" role="group" aria-labelledby="till-why-title">${Object.entries(WHY).map(([why, words]) => `<button class="btn btn-paper btn-small" type="button" data-why="${why}">${words}</button>`).join('')}</div>
+        </li>` : ''}${till?.own ? line({
     more: ' id="own-end-line" hidden', id: 'own-end-line-title', title: 'Your name and logo', says: '<p id="own-end-line-says">At the end of your reels.</p>', end: key('own-end-key', 'Set it up', 'own-end-line-title', ' hidden')
   }) : ''}${line({
     id: 'you-reels-title', title: 'Your reels', says: '<ul class="you-reels" id="you-reels" role="list"></ul><p id="you-none" hidden>No reels yet.</p>',
@@ -79,16 +84,19 @@ export function youHtml(door, { reelie }) {
             <button class="btn btn-gold btn-small" type="button" id="you-check">Check mine</button>
           </div>
           <p class="account-says" id="mail-says" role="status"></p>
-        </li>${till ? line({
-    more: ' class="you-pays" id="till-stop-line"', id: 'till-stop-title', title: 'Stop paying', says: '<p id="till-stop-says"></p>', end: `${key('till-stop', 'Stop paying', TOLD)}${key('till-keep', 'Start paying again', TOLD, ' hidden')}`
-  }) : ''}${till && counts ? `
-        <li id="till-why" hidden>
-          <div><h2 id="till-why-title">Why did you stop?</h2><p>Press one, if you like.</p></div>
-          <div class="you-whys" role="group" aria-labelledby="till-why-title">${Object.entries(WHY).map(([why, words]) => `<button class="btn btn-paper btn-small" type="button" data-why="${why}">${words}</button>`).join('')}</div>
-        </li>` : ''}${line({
+        </li>${line({
     more: ' id="you-in-line"', id: 'you-email', title: '', says: '<p>You signed in <span id="you-way"></span>.</p><p class="account-says" id="you-says" role="status"></p>',
-    end: `${key('you-out', 'Sign out')}${key('you-close', 'Close account')}<button class="btn btn-gold btn-small" type="button" id="you-keep" hidden>Keep it</button>`
+    end: `${key('you-out', 'Sign out')}${key('you-close', 'Close account')}`
   })}
+        <li id="you-closing" hidden>
+          <div class="you-card" role="group" aria-labelledby="you-closing-title">
+            <h2 id="you-closing-title" tabindex="-1">Close your account?</h2>
+            <p class="you-small" data-you-email></p>
+            <div class="you-goes" id="you-goes"></div>
+            <div class="account-buttons">${key('you-yes', 'Yes, close it')}<button class="btn btn-gold btn-small" type="button" id="you-keep">Keep it</button></div>
+            <p class="account-says" id="you-closing-says" role="status"></p>
+          </div>
+        </li>
       </ul>${whoHtml(till)}
     </div>${till?.own ? OWN_END : ''}`;
 }
@@ -140,7 +148,7 @@ function wallHtml(plans) {
 }
 
 /**
- * The plans page's own part (`door`, Door.page): one list of what they have now and the plans on sale, each line its own key, how many reels that is
+ * The plans page's own part (`door`, Door.page): for somebody signed out, the free ones first, on their own, as the way in; then one list of what they have now and the plans on sale, each line its own key, how many reels that is
  * beside it, and the step before paying. Each plan is drawn at its first price (Till.page), with its price in every country it is sold in
  * (`data-prices`) and the time zones of each (`data-zones`), so that boot.js puts it right before the page is first drawn: in Ohio £1 became $2
  * as it was looked at (24 Dec 2026). till.js has the last word, once it has asked.
@@ -153,16 +161,19 @@ export function plansHtml({ free, till }, { escape }) {
       <p class="account-says" id="plans-says" role="status"></p>
       <p class="plans-what for-out"><span class="whole">You ask a question.</span> <span class="whole">A short film answers it.</span></p>
       <div>
+      <div class="plans-free for-out"><h2>${free.most} free a ${free.period}</h2><p>No card needed.</p><a class="btn btn-gold" href="/#make">Start free</a></div>
+      <h2 class="plans-more for-out" id="plans-more">Want more?</h2>
       <ul class="plans" id="plans-list" role="list"${till.plans[0]?.prices ? ` data-zones="${escape(JSON.stringify(Object.fromEntries(Object.keys(till.plans[0].prices).map((country) => [country, ZONES[country]]))))}"` : ''}>
-        <li class="plan for-out">${line({ reels: free.most, called: 'films', period: free.period, price: 'Free', end: '<a class="btn btn-paper" href="/#make">Start free</a>' })}</li>
         <li class="plan for-in" id="plans-now" hidden data-styled>${line({ reels: `<span data-plan-most>${free.most}</span>`, called: 'reels', period: `<span data-plan-period>${free.period}</span>`, more: 'You have this now.', price: '<span data-plan-name>Free</span>' })}</li>${till.plans.map(offer).join('')}
       </ul>
       <div class="account-buttons">
         <button class="btn btn-gold" type="button" id="plans-card" hidden>Change card</button>
         <a class="btn btn-paper" id="plans-you" href="/you" hidden>Your account</a>
       </div>
-      </div>${wallHtml(till.plans)}
+      </div>
+      <div class="plans-side">${wallHtml(till.plans)}
       <p class="plans-facts">Stop any time, in one press. Changed your mind? Email us in the first 14 days and you get it all back. You pay with Stripe, so we never see your whole card number.${till.who ? ` <a href="${WHO_AT}">${WHO_SAYS}</a>` : ''}</p>
+      </div>
     </div>
     <div class="till-pay" id="till-pay" hidden>
       <h1 id="till-title" tabindex="-1"></h1>

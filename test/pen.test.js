@@ -2,7 +2,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { partSays, partsOf, rubbed } from '../site/js/pen.js';
+import { partSays, partsOf, rubbed, TURNED_MS } from '../site/js/pen.js';
 import { BLACKED_SAYS, blackedOut, penned, sentFile, startNotes, UNBLACKED_SAYS } from '../site/js/notes.js';
 import { fakeContext } from './fake-canvas.js';
 import { settle } from './small-page.js';
@@ -114,6 +114,21 @@ describe('the black pen', () => {
     }
     const named = (sent) => sent.filter((words) => words.includes('the name') && !words.startsWith('black over'));
 
+    it('is closed before it is taken off the page, as a browser gives the keyboard back to the key that opened it only then', async () => {
+      for (const rubbed of [false, true]) {
+        await boxed((done, make) => done(make()), async (box) => {
+          await box.clip('one.jpg');
+          await box.open();
+          if (rubbed) box.rub();
+          const pen = box.pen(), closed = [];
+          pen.close = () => { closed.push(pen.gone); };
+          box.key('Done').fire('click');
+          await until(() => pen.gone);
+          assert.deepEqual(closed, [undefined]);
+        });
+      }
+    });
+
     for (const pages of [['one.jpg'], ['one.jpg', 'two.jpg']]) {
       it(`waits for the black copy of ${pages.length} ${pages.length > 1 ? 'pages' : 'page'}, with Done and Make it pressed in the same moment`, async () => {
         const held = []; let holding = false;
@@ -121,6 +136,7 @@ describe('the black pen', () => {
           await box.clip(...pages);
           await box.open();
           box.rub();
+          if (pages.length > 1) { box.key('Next page').fire('click'); await settle(TURNED_MS + 30); }
           holding = true;
           box.key('Done').fire('click');
           box.make();
@@ -139,6 +155,52 @@ describe('the black pen', () => {
         });
       });
     }
+
+    it('is not done until every page has been looked at, whatever closes it', async () => {
+      await boxed((done, make) => done(make()), async (box) => {
+        const at = () => [box.pen().find((one) => one.tag === 'span' && /^\d of \d$/.test(one.textContent ?? '')).textContent, Boolean(box.key('Done')), box.pen().gone ?? false];
+        await box.clip('one.jpg', 'two.jpg', 'three.jpg');
+        await box.open();
+        assert.deepEqual(at(), ['1 of 3', false, false], 'its key is Next page, not Done');
+        box.rub();
+        box.key('Next page').fire('click');
+        assert.match(box.pen().find((one) => one.className === 'pen-says').textContent, /^Is your name on this page too\?/);
+        box.key('Next page').fire('click');
+        assert.deepEqual(at(), ['2 of 3', false, false], 'a double press turns one page');
+        assert.equal(box.pen().fire('cancel'), false);
+        assert.deepEqual(at(), ['3 of 3', true, false], "a phone's Back goes on to the page not looked at");
+        box.key('Done').fire('click');
+        await settle();
+        assert.equal(box.pen().gone ?? false, false, 'nor does a press straight after it finish');
+        await settle(TURNED_MS + 30);
+        box.key('Done').fire('click');
+        await until(() => box.pen().gone);
+        await until(() => box.says() === BLACKED_SAYS);
+      });
+    });
+
+    it('draws nothing with two fingers, which make the photo bigger, and keeps what was rubbed out before a second one touched it', async () => {
+      await boxed((done, make) => done(make()), async (box) => {
+        await box.clip('one.jpg');
+        await box.open();
+        const photo = box.pen().find((one) => one.tag === 'canvas'), undo = box.key('Undo');
+        photo.fire('pointerdown', { isPrimary: true });
+        photo.fire('pointerdown', { isPrimary: false, pointerId: 2 });
+        photo.fire('pointermove', { clientX: 500 });
+        assert.equal(undo.disabled, true, 'the line the first finger began is taken back, and it draws no more');
+        photo.fire('pointerup');
+        photo.fire('pointerdown', { isPrimary: true });
+        photo.fire('pointermove', { clientX: 300 });
+        await settle(450);
+        photo.fire('pointerdown', { isPrimary: false, pointerId: 2 });
+        assert.equal(undo.disabled, false, 'a hand laid on the glass half way through a name does not bring it back');
+        photo.fire('pointerdown', { isPrimary: true });
+        photo.fire('pointercancel');
+        assert.equal(undo.disabled, false, 'and the browser taking the finger takes back only that one');
+        box.key('Undo').fire('click');
+        assert.equal(undo.disabled, true);
+      });
+    });
 
     it('takes the photo out where no black copy comes, and sends nothing', async () => {
       let broken = false;

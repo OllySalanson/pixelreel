@@ -2,53 +2,336 @@
   "format": "pixelreel/1",
   "title": "Your pension letter, in plain words",
   "transition": "dissolve",
+  "drawings": {
+    "house-front": {
+      "rows": [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaakkaaaaaaaaaaaaaakkkkkaaaaaaaaaaaaaaaaaaaaaaaaaaaaaawwwwwwwwwwwwaa",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaakkkNNkkkaaaaaaaaaaakfffkaaaaaaaaaaaaaaaaaaaaaaaaaaaaawwwwwwwwwwwwwaa",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaakkNNNNNNNNkkaaaaaaaaakfffkaaaaaaaaaaaaaaaaaaaaaaaaaaaaawwwwwwwwwwwwwaa",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaakkkkkkkkkkkkkkkkaaaaaaakfffkaaaaaaaaaaaaaaaaaaaaaaaaaaaaawwwwwwwwwwwwaaa",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaakkkNNNNNNNNNNNNNNNNkkkaaaakfffkaaaaaaaaaaaaaaaaaaaaaaaaaaaaawwwwwwwwwwwwaaa",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaakkNNNNNNNNNNNNNNNNNNNNNNkkaakfffkaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccaaaa",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaakkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "aaaaaaaaaaaaaaaaaaaaaaaaakkNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNkkaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "aaaaaaaaaaaaaaaaaaaaaakkkNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNkkkaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "aaaaaaaaaaaaaaaaaaaakkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "aaaaaaaaaaaaaaaaaakkNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNkkaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "aaaaaaaaaaaaaaakkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "aaaaaaaaaaaaaaaahhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "aaaaaaaaaaaaaaaahffffffffffffffffffffffffffffffffffffffffffffffffffffhaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "aaaaaaaaaaaaaaaahhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "aaaaaaaaaaaaaaaahfffwwwwwwwwwwwwffffffffffffffffffffffwwwwwwwwwwwwfffhaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "aaaaaaaaaaaaaaaahfffwbbbbbwbbbbwffffffwwwwwwwwffffffffwbbbbbwbbbbwfffhaaaaaaaaaaaaaaaakkaaaaaaaaaaaaaaaaaaa",
+        "aaaaaaaaaaaaaaaahhhhwbbbbbwbbbbwhhhhhhwbbbwbbwhhhhhhhhwbbbbbwbbbbwhhhhaaaaaaaaaaaaakkkNNkkkaaaaaaaaaaaaaaaa",
+        "aaaaaaaaaaaaaaaahfffwbbbbbwbbbbwffffffwbbbwbbwffffffffwbbbbbwbbbbwfffhaaaaaaaaaakkkNNNNNNNNkkkaaaaaaaaaaaaa",
+        "aaaaaaaaaaaaaaaahfffwwwwwwwwwwwwffffffwbbbwbbwffffffffwwwwwwwwwwwwfffhaaaaaaaakkNNNNNNNNNNNNNNkkaaaaaaaaaaa",
+        "aaaaaaaaaaaaaaaahhhhwbbbbbwbbbbwhhhhhhwbbbwbbwhhhhhhhhwbbbbbwbbbbwhhhhaaaaakkkNNNNNNNNNNNNNNNNNNkkkaaaaaaaa",
+        "aaaaaaaaaaaaaaaahfffwbbbbbwbbbbwffffffwbbbwbbwffffffffwbbbbbwbbbbwfffhaakkkkkkkkkkkkkkkkkkkkkkkkkkkkkkaaaaa",
+        "aaaaaaaaaaaaaaaahfffwbbbbbwbbbbwffffffwbbbwbbwffffffffwbbbbbwbbbbwfffhaahhhhhhhhhhhhhhhhhhhhhhhhhhhhhhaaaaa",
+        "aaaaaaaaaaaaaaaahhhhwbbbbbwbbbbwhhhhhhwwwwwwwwhhhhhhhhwbbbbbwbbbbwhhhhaahffffffffffffffffffffffffffffhaaaaa",
+        "aaaaaaaaaaaaaaaahfffwwwwwwwwwwwwffffffffffffffffffffffwwwwwwwwwwwwfffhaahffffffffffffffffffffffffffffhaaaaa",
+        "aaaaaaaaaaaaaaaahffffffffffffffffffffffffkkffffffffffffffffffffffffffhaahffffffffffffffffffffffffffffhaaaaa",
+        "aaaaaaaaaaaaaaaahhhhhhhhhhhhhhhhhhhhhhhkkNNkkkhhhhhhhhhhhhhhhhhhhhhhhhaahffffffffffffffffffffffffffffhaaaaa",
+        "aaaaaaaaaaaaaaaahffffffffffffffffffffkkNNNNNNkkffffffffffffffffffffffhaahffffffffffffffffffffffffffffhaaaaa",
+        "aaaaaaaaaaaaaaaahffffffffffffffffffkkkkkkkkkkkkkkffffffffffffffffffffhaahfffkkkkkkkkkkkkkkkkkkkkkkfffhaaaaa",
+        "aaaaaaaaaaaaaaaahhhhhhhhhhhhhhhhhhhhhhkkkkkkkkkhhhhhhhhhhhhhhhhhhhhhhhaahfffkuuuuuuuuuuuuuuuuuuuukfffhaaaaa",
+        "aaaaaaaaaaaaaaaahfffwwwwwwwwwwwwfffffkkkkkkkkkkfffffffwwwwwwwwwwwwfffhaahfffkuuuuuuuuuuuuuuuuuuuukfffhaaaaa",
+        "aaaaaaaaaaaaaaaahfffwbbbbbwbbbbwfffffkrrrrrrrrkfffffffwbbbbbwbbbbwfffhaahfffkeeeeeeeeeeeeeeeeeeeekfffhaaaaa",
+        "aaaaaaaaaaaaaaaahhhhwbbbbbwbbbbwhhhhhkrrrrrrrrkhhhhhhhwbbbbbwbbbbwhhhhaahfffkuuuuuuuuuuuuuuuuuuuukfffhaaaaa",
+        "aaaaaaaaaaaaaaaahfffwbbbbbwbbbbwfffffkrrrrrrrrkfffffffwbbbbbwbbbbwfffhaahfffkuuuuuuuuuuuuuuuuuuuukfffhaaaaa",
+        "aaaaaaaaaaaaaaaahfffwwwwwwwwwwwwfffffkrrrrrrrrkfffffffwwwwwwwwwwwwfffhaahfffkeeeeeeeeeeeeeeeeeeeekfffhaaaaa",
+        "aaaaaaaaaaaaaaaahhhhwbbbbbwbbbbwhhhhhkrrrrrrrrkhhhhhhhwbbbbbwbbbbwhhhhaahfffkuuuuuuuuuuuuuuuuuuuukfffhaaaaa",
+        "aaaaaaaaaaaaaaaahfffwbbbbbwbbbbwfffffkrrrrrrrrkfffffffwbbbbbwbbbbwfffhaahfffkuuukkkkkkkkkkkkkkuuukfffhaaaaa",
+        "aaaaaaaaaaaaaaaahfffwbbbbbwbbbbwfffffkrrrrrrrrkfffffffwbbbbbwbbbbwfffhaahfffkkkkbbmmmmmmmmmmmbkeekfffhaaaaa",
+        "iiiiiiiiiiiiiiiahhhhwbbbbbwbbbbwhhhhhkrrrrrrrykhhhhhhhwbbbbbwbbbbwhhhhaahfffkbbbbmmmmmmmmmmmmmbkukfffhaaaaa",
+        "iiiiiiiiiiiiiiiihfffwwwwwwwwwwwwfffffkrrrrrrrrkfffffffwwwwwwwwwwwwfffhaahffkbbbbbbbbbbbbbbbbbbbbkkfffhaaaaa",
+        "iiiiiiiiiiiiiiiiiffffffffffffffffffffkrrrrrrrrkffffffffffffffffffffffhaahffkbbbbbbbbbbbbbbbbbbbbbkfffhaaaaa",
+        "iiiiiiiiiiiiiiiiihhhhhhhhhhhhhhhhhhhhkrrrrrrrrkhhhhhhhhhhhhhhhhhhhhhhhaahffkbbbbbbbbbbbbbbbbbbbbbbkffhaaaaa",
+        "iiiiiiiiiiiiiiiiiffffffffffffffffffffkrrrrrrrrkffffffffffffffffffffffhaahfkbbbbbbbbbbbbbbbbbbbbbbbkffhaaaaa",
+        "iiiiiiiiiiiiiiiihffffffffffffffffffffkrrrrrrrrkffffffffffffffffffffffhaahfkkkkkkkkkkkkkkkkkkkkkkkkkkfhaaaaa",
+        "iiiiiiiiiiiiiiiahhhhhhhhhhhhhhhhhhhhhkrrrrrrrrkhhhhhhhhhhhhhhhhhhhhhhhaahfffkukkkkkuuuuuuuuukkkkkkfffhaaaaa",
+        "iiiiiiiiiiiiiiiahhhhhhhhhhhhhhhhhhhhhkkkkkkkkkkhhhhhhhhhhhhhhhhhhhhhhhaahhhhkkkkkkkkkkkkkkkkkkkkkkhhhhaaaaa",
+        "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiuuuuuuuuuuuuiiiiiiiiiiiiiiiiiiiiiivvvvvvvvkkkkkvvvvvvvvvkkkkkvvvvvvviii",
+        "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiuuuuuuuuuuuuiiiiiiiiiiiiiiiiiiiiiivvvvvvvvvkkkvvvvvvvvvvvkkkvvvvvvvviii",
+        "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxuuuuuuuuuuuuxxxxxxxxxxxxxxxxxxxxxxvvevvvvvevvvvvevvvvvevvvvvevvvvvevxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxuuuuuuuuuuuuxxxxxxxxxxxxxxxxxxxxxxvvevvvvvevvvvvevvvvvevvvvvevvvvvevxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxuuuuuuuuuuuuxxxxxxxxxxxxxxxxxxxxxxvvevvvvvevvvvvevvvvvevvvvvevvvvvevxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxuuuuuuuuuuuuxxxxxxxxxxxxxxxxxxxxxxvvevvvvvevvvvvevvvvvevvvvvevvvvvevxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxuuuuuuuuuuuuxxxxxxxxxxxxxxxxxxxxxxvvevvvvvevvvvvevvvvvevvvvvevvvvvevxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxuuuuuuuuuuuuxxxxxxxxxxxxxxxxxxxxxxvvevvvvvevvvvvevvvvvevvvvvevvvvvevxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxuuuuuuuuuuuuxxxxxxxxxxxxxxxxxxxxxxvvevvvvvevvvvvevvvvvevvvvvevvvvvevxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxuuuuuuuuuuuuxxxxxxxxxxxxxxxxxxxxxxvvevvvvvevvvvvevvvvvevvvvvevvvvvevxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxuuuuuuuuuuuuxxxxxxxxxxxxxxxxxxxxxxvvevvvvvevvvvvevvvvvevvvvvevvvvvevxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxuuuuuuuuuuuuxxxxxxxxxxxxxxxxxxxxxxvvevvvvvevvvvvevvvvvevvvvvevvvvvevxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxuuuuuuuuuuuuxxxxxxxxxxxxxxxxxxxxxxvvevvvvvevvvvvevvvvvevvvvvevvvvvevxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxuuuuuuuuuuuuxxxxxxxxxxxxxxxxxxxxxxvvevvvvvevvvvvevvvvvevvvvvevvvvvevxxx"
+      ],
+      "colours": {
+        "a": "#a6cfee",
+        "m": "#cde5f5",
+        "f": "#c8704a",
+        "h": "#a05438",
+        "u": "#e8e0cc",
+        "v": "#5a5e64",
+        "x": "#7ab04e",
+        "i": "#5a8e3a"
+      }
+    },
+    "long-letter": {
+      "rows": [
+        ".kkkkkkkkkkkkkkkkkkkkkkkk..",
+        ".kwwwwwwwwwwwwwwwwwwwwwwk..",
+        ".kwwwwwwwwwwwwwwwwwwwwwwk..",
+        ".kwwrrrrrrwwBBBBBBBBBBwwk..",
+        ".kwwrrrrrrwwwwwwwwwwwwwwk..",
+        ".kwwrrrrrrwwBBBBBBBwwwwwk..",
+        ".kwwwwwwwwwwwwwwwwwwwwwwk..",
+        ".kwwwwwwwwwwwwwwwwwwwwwwk..",
+        ".kwwwwwwwwwwwwwwwwwwwwwwk..",
+        ".kwweeeeeeeeeeeeeeeeeewwk..",
+        ".kwwwwwwwwwwwwwwwwwwwwwwk..",
+        ".kwweeeeeeeeeeeeewwwwwwwk..",
+        ".kwwwwwwwwwwwwwwwwwwwwwwk..",
+        ".kwweeeeeeeeeeeeeeewwwwwk..",
+        ".kwwwwwwwwwwwwwwwwwwwwwwk..",
+        ".kwweeeeeeeeeeeeeeeeewwwk..",
+        ".kwwwwwwwwwwwwwwwwwwwwwwk..",
+        ".kwwwwwwwwwwwwwwwwwwwwwwk..",
+        ".kwwwwwwwwwwwwwwwwwwwwwwk..",
+        ".kwweeeeeeeeeeeeeewwwwwwk..",
+        ".kwwwwwwwwwwwwwwwwwwwwwwk..",
+        ".kwwwwwwwwwwwwwwwwwwwwwwk..",
+        "kkkkkkkkkkkkkkkkkkkkkkkkkk.",
+        "kcccccccccccccccccccccccck.",
+        "keeeeeeeeeeeeeeeeeeeeeeeek.",
+        "kkkkkkkkkkkkkkkkkkkkkkkkkk."
+      ]
+    },
+    "coin": {
+      "rows": [
+        "....kkkkkk....",
+        "..kkyyyyyykk..",
+        ".kyyyOOOOyyyk.",
+        ".kywOyyyyOyyk.",
+        "kywOyyyyyyOyyk",
+        "kyOyyyyyyyyOyk",
+        "kyOyyyyyyyyOyk",
+        "kyOyyyyyyyyOyk",
+        "kyOyyyyyyyyOyk",
+        "kyyOyyyyyyOyyk",
+        ".kyyOyyyyOyyk.",
+        ".kyyyOOOOyyyk.",
+        "..kkyyyyyykk..",
+        "....kkkkkk...."
+      ],
+      "colours": {
+        "O": "#c98a12"
+      }
+    },
+    "coin-stacks": {
+      "rows": [
+        "..................kkkkk",
+        "..................kyyyk",
+        "..................kOOOk",
+        "..................kkkkk",
+        "............kkkkk.kOOOk",
+        "............kyyyk.kkkkk",
+        "............kOOOk.kOOOk",
+        "............kkkkk.kkkkk",
+        "......kkkkk.kOOOk.kOOOk",
+        "......kyyyk.kkkkk.kkkkk",
+        "kkkkk.kOOOk.kOOOk.kOOOk",
+        "kyyyk.kkkkk.kkkkk.kkkkk",
+        "kOOOk.kOOOk.kOOOk.kOOOk",
+        "kkkkk.kkkkk.kkkkk.kkkkk",
+        "kkkkk.kkkkk.kkkkk.kkkkk"
+      ],
+      "colours": {
+        "O": "#c98a12"
+      }
+    },
+    "tropical-beach": {
+      "rows": [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaayyyyyaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaawaaawwwawwwwaaaaaaaaaaaaaaaaaaaaaywwwwwyaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaawwwwwwwwwwwwwwwaaaaaaaaaaaaaaaaaaaywwwwwwwyaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaawwwwwwwwwwwwwwwaaaaaaaaaaaaaaaaaaaywwwwwwwyaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "aaaaaaaaaaaaaaaaakkaaaakkaaaawwwwwwwwwwwwwwwwaaaaaaaaaaaaaaaaaaaywwwwwwwyaaaaaaaaaaaakaaaakkaaaaaaaaaaaaaaa",
+        "aaaaaaaaaaaaaaaaagGaaaaGgaaaawwwwwwwwwwwwwwwaaaaaaaaaaaaaaaaaaaaywwwwwwwyaaaaaaaaaaaagkaaaGgaaaaaaaaaaaaaaa",
+        "aaaaaaaaaaaakkkkakkkaakkkaaaaawwwwwwwwwwwwwwaaaaaaaaaaaaaaaaaaaaywwwwwwwyaaaaaakkkkaakGaakkkaaaaaaaaaaaaaaa",
+        "aaaaaaaaaaaaGGgGkkGgakgGkkkkkkkccccccccccccaaaaaaaaaaaaaaaaaaaaaaywwwwwyaaaaaaaGGgGkkGkkagGkkkkkkkaaaaaaaaa",
+        "mmmmmmmmmmmmkkkkGgGkkgkkgGggGgGmmmmmmmmmmmmmmmmmmmaaaaaaammmmmmaaayyyyyammmmmmmkkkkGgkGgkkkgGggGgGmmmmmmmmm",
+        "mmmmmmmmmmmmGGmGkkgkGkkkkkkkkkkmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmGGmGkkGkkkkkkkkkkkkmmmmmmmmm",
+        "mmmmmmmmmmmmkkkkGkkkkkkkGkkkkmGmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkkkkGGkGkkkkkkkkkmGmmmmmmmmm",
+        "mmmmmmmmmmkkgGgGkGkkkknnkgGgGkkmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkkgGgGkkkkkknnkgGgGkkmmmmmmmmm",
+        "mmmmmmmmkkgGkkkkkkgknnkkGkkkkgGkkmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkkgGkkkkkkgknnkkGkkkkgGkkmmmmmmm",
+        "mmmmmmmmgGkkmGmkgGkkkkmkkgkkGkkgGkmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmgGkkmGmkgGkkkkvkkgkkGkkgGkmmmmmm",
+        "mmmmmmmmkkmGmmkGkkvvkmmmGkGgkmGkkgmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkkmGmmkGkkmmkvnvGkGgkmGkkgmmmmmm",
+        "mmmmmmmmmGmmkkgkvGvkmmmmmmkkGkmmGkmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmGmmkkgkmGmmmkvvvvkkGkmmGkmmmmmm",
+        "mmmmmmmmmmmkgGkGvvkmmmmmmmGmkgkmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkgGkGmmmmmmkvvvGkkgkmmmmmmmmm",
+        "mmmmmmmmmmmGkkvnvvkmmmmmmmmmGkGmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmGkkmmmmmmmmkvnvvkGkGmmmmmmmmm",
+        "mmmmmmmmmmmkkGvvvkmmmmmmmmmmmmkmmmmmmwmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkmGmmmmmmmmmkvvvvkmkmmmmmmmmm",
+        "mmmmmmmmmmmGvvvvkmmmmmmmmmmmmmGmmmmmmwwmmmmmmmmmmmmmmmmmmmmmmmmmmmmmGmmmmmmmmmGmmmmmmmmmmmmkvvvvkGmmmmmmmmm",
+        "mmmmmmmmmmkkvnvvkmmmmmmmmmmmmmmmmmmmmwwmmmmmmmmmmmmmmmmmmmmmmmmmmmGGnGGmmmmmmmmmmmmmmmmmmmmkvnvvkkmmmmmmmmm",
+        "mmmmmmmmmmkvvvvkmmmmmmmmmmmmmmmmmmmmmwwwmmmmmmmmmmmmmmmmmmmmmmmmmGmmnmmGmmmmmmmmmmmmmmmmmmmmkvvvvkmmmmmmmmm",
+        "mmmmmmmmmkvvvvkmmmmmmmmmmmmmmmmmmmmmmwwwwmmmmmmmmmmmmmmmmmmmmmmmmmmmnmmmmmmmmmmmmmmmmmmmmmmmmkvvvvkmmmmmmmm",
+        "mmmmmmmmmkvnvvkmmmmmmmmmmmmmmmmmmmmmnnnnnmmmmmmmmmmmmmmmmmmmmmmmGGGGnGGGGGGmmmmmmmmmmmmmmmmmmkvnvvkmmmmmmmm",
+        "hhhhhhhhkvvvvkhhhhhhhhhhhhhhhhhhhhhkkkkkkhhhhhhhhhhhhhhhhhhhhhhhkkGGGGGGGGGGhhhhhhhhhhhhhhhhhhkvvvvkhhhhhhh",
+        "bbbbhhhhkvvvvkhbbbbhhhhhhhhhhhbbbbhhhhhhhhhhhhhhhhhhhhhhhhhhbbbbGGGGGGGGGGGbbbbhhhhhhhhhhhbbbbkvvvvkhhhhhbb",
+        "hhhhhhhkkvnvvkhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkvnvvkkhhhhhh",
+        "hhhhhhhkvvvvkhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkvvvvkhhhhhh",
+        "hhhhhhhkvvvvkhhhhhhhhhhbbbbhhhhhhhhhhhbbbbhhhhhhhhhhhbbbbhhhhhhhhhhhbbbbhhhhhhhhhhhbbbbhhhhhhhhhkvvvvkhhhhh",
+        "hhhhhhkvnvvkhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkvnvvkhhhhh",
+        "hhhhhhkvvvvkhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkvvvvkhhhhh",
+        "iiittkvvvvkiiiiiiittttiiiiiiiiiiittttiiiiiiiiiiittttiiiiiiiiiiittttiiiiiiiiiiittttiiiiiiiiiiittttkvvvvkiiii",
+        "iiiiikvnvvkiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiikvnvvkiiii",
+        "iiiiikvvvvkiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiikvvvvkiiii",
+        "iiiikvvvvkittttiiiiiiiiiiittttiiiiiiiiiiittttiiiiiiiiiiittttiiiiiiiiiiittttiiiiiiiiiiittttiiiiiiiikvvvvktii",
+        "iiiikvnvvkiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiikvnvvkiii",
+        "iiiikvvvvkiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiikvvvvkiii",
+        "iiikvvvvktiiiiiiiiiiittttiiiiiiiiiiittttiiiiiiiiiiittttiiiiiiiiiiittttiiiiiiiiiiittttiiiiiiiiiiitttkvvvvkii",
+        "iiikvnvvkiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiikvnvvkii",
+        "iiikvvvvkiiiiiiiiiiixxxxxxxxxiiiiiiiiiiiiiiiiiiiiiixxxxxxxxxiiiiiiiiiiiiiiiiiiiiiixxxxxxxxxiiiiiiiikvvvvkii",
+        "xxxkvvvvkiiiixxxxxxxixxxixxxixxxxxxiiiiiiiiixxxxxxxxixxxixxxxxxxxxxiiiiiiiiixxxxxxxxixxxixxxxxxxxxikvvvvkii",
+        "ixxkvnvvkxxxxxxxixxxuuuuuuuuuxxxixxxxxxxxxxxixxxixxuuuuuuuuuixxxixxxxxxxxxxxixxxixuuuuuuuuuxixxxixxkvnvvkxx",
+        "uukkvvvvkxxxiuuuuuuuuuuuuuuuuuuuuuuxixxxixxxuuuuuuuuuuuuuuuuuuuuuuuxixxxixxxuuuuuuuuuuuuuuuuuuuuuuxkvvvvkkx",
+        "uukvvvvkuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuukvvvvku",
+        "ffkvnvvkffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffkvnvvkf",
+        "ffkvvvvkffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffkvvvvkf",
+        "ffkvvvvkffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffkvvvvkf",
+        "ffkvnvvkffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffkvnvvkf",
+        "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+        "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      ],
+      "colours": {
+        "a": "#6fbde8",
+        "m": "#a9dcf3",
+        "i": "#3fc1c9",
+        "h": "#2a8fb8",
+        "f": "#f0d9a0",
+        "u": "#dcc184",
+        "v": "#9a7448",
+        "x": "#e6f7f7"
+      }
+    },
+    "sun-lounger": {
+      "rows": [
+        "kk......................",
+        "kbk.....................",
+        "kwbk....................",
+        ".kwbk...................",
+        "..kwbk..................",
+        "...kwbkkkkkkkkkkkkkkkkkk",
+        "....kwbwbwbwbwbwbwbwbwbk",
+        "....kkkkkkkkkkkkkkkkkkkk",
+        ".....kek...........kek..",
+        ".....kek...........kek..",
+        ".....kek...........kek..",
+        ".....kkk...........kkk.."
+      ]
+    },
+    "crystal-ball": {
+      "rows": [
+        "...................y..",
+        ".y.....kkkkkkkkk......",
+        "yyy...kwLLLLLLLLk.....",
+        ".y...kwLLLLLLLLLLk....",
+        "....kwLLLLLpppLLLLk.y.",
+        "....kwLLLLppMMppLLLyyy",
+        "....kwLLLpMLLLLppLLky.",
+        "....kLLLLpLLLLLLpLLk..",
+        "....kLLLLpLLpLLLMpLk..",
+        "....kLLLLpLLpLLLMpLk..",
+        "....kLLLLppppLLLMpLk..",
+        "y...kLLLLLLLLLLLppLk..",
+        "....kLLLLLLLLLLLpLLky.",
+        ".....kLLLLLLLLMppLk...",
+        "......kLLLLLLMppLk....",
+        ".......kLLLLLLLLk.....",
+        ".......kyyyyyyyAk.....",
+        "........kyyyyyyAk.....",
+        ".....kkkyyyyyyyAkkk...",
+        "....kyyyyyyyyyyyyyAk..",
+        "...kyyyyyyyyAAAAAAAAk.",
+        "....kkkkkkkkkkkkkkkk.."
+      ],
+      "colours": {
+        "L": "#e6dcfb",
+        "M": "#b99af0",
+        "A": "#b8861f"
+      }
+    },
+    "armchair": {
+      "rows": [
+        "....kkkkkkkkkkkk....",
+        "...krrrrrrrrrrrrk...",
+        "...krrrrrrrrrrrrk...",
+        "...krrrrrrrrrrrrk...",
+        "...krrrrrrrrrrrrk...",
+        ".kkkrrrrrrrrrrrrkkk.",
+        "krrkrrrrrrrrrrrrkrrk",
+        "krrkrrrrrrrrrrrrkrrk",
+        "krrkkkkkkkkkkkkkkrrk",
+        "krrkrrrrrrrrrrrrkrrk",
+        "krrkRRRRRRRRRRRRkrrk",
+        "krrkkkkkkkkkkkkkkrrk",
+        "krrrrrrrrrrrrrrrrrrk",
+        "kRRRRRRRRRRRRRRRRRRk",
+        "kkkkkkkkkkkkkkkkkkkk",
+        ".knk............knk.",
+        ".kkk............kkk."
+      ]
+    },
+    "filing-cabinet": {
+      "rows": [
+        "kkkkkkkkkkkkkk......",
+        "keeeeeeeeeeeek......",
+        "kekkkkkkkkkkek......",
+        "kekeeekkeeekek......",
+        "kekkkkkkkkkkek......",
+        "keeeeeeeeeeeek......",
+        "kekkkkkkkkkkkkkkkkkk",
+        "kekwkwkwkwkwkwkwkwek",
+        "kekeeeeeeeeeeeekkkek",
+        "kekkkkkkkkkkkkkeeeek",
+        "keeeeeeeeeeeeek.kkkk",
+        "kekkkkkkkkkkek......",
+        "kekeeekkeeekek......",
+        "kekkkkkkkkkkek......",
+        "keeeeeeeeeeeek......",
+        "kkkkkkkkkkkkkk......"
+      ]
+    }
+  },
   "scenes": [
     {
       "title": "The pension letter",
       "caption": "It comes once a year. It looks scary. It is not.",
       "say": "Once a year, your pension sends you a letter. It's long, and it looks important. Here's what it actually says.",
       "picture": {
-        "type": "sprite",
-        "label": "ONCE A YEAR",
-        "rows": [
-          "...kkkkkkkkkkkkkkkkkkkkkkkk...",
-          "...kwwwwwwwwwwwwwwwwwwwwwwk...",
-          "...kwwwwwwwwwwwwwwwwwwwwwwk...",
-          "...kwwrrrrrrwwBBBBBBBBBBwwk...",
-          "...kwwrrrrrrwwwwwwwwwwwwwwk...",
-          "...kwwrrrrrrwwBBBBBBBwwwwwk...",
-          "...kwwwwwwwwwwwwwwwwwwwwwwk...",
-          "...kwwwwwwwwwwwwwwwwwwwwwwk...",
-          "...kwwwwwwwwwwwwwwwwwwwwwwk...",
-          "...kwweeeeeeeeeeeeeeeeeewwk...",
-          "...kwwwwwwwwwwwwwwwwwwwwwwk...",
-          "...kwweeeeeeeeeeeeewwwwwwwk...",
-          "...kwwwwwwwwwwwwwwwwwwwwwwk...",
-          "...kwweeeeeeeeeeeeeeewwwwwk...",
-          "...kwwwwwwwwwwwwwwwwwwwwwwk...",
-          "...kwweeeeeeeeeeeeeeeeewwwk...",
-          "...kwwwwwwwwwwwwwwwwwwwwwwk...",
-          "...kwwwwwwwwwwwwwwwwwwwwwwk...",
-          "...kwwwwwwwwwwwwwwwwwwwwwwk...",
-          "...kwweeeeeeeeeeeeeewwwwwwk...",
-          "...kwwwwwwwwwwwwwwwwwwwwwwk...",
-          "...kwweeeeeeeeeeeeeeeewwwwk...",
-          "...kwwwwwwwwwwwwwwwwwwwwwwk...",
-          "...kwweeeeeeeeeeeeeeeeeewwk...",
-          "...kwwwwwwwwwwwwwwwwwwwwwwk...",
-          "...kwweeeeeeeeeeeeewwwwwwwk...",
-          "...kwwwwwwwwwwwwwwwwwwwwwwk...",
-          "...kwwwwwwwwwwwwwwwwwwwwwwk...",
-          "...kwwwwwwwwwwwwwwwwwwwwwwk...",
-          "...kwweeeeeeeeeeeeeeeeewwwk...",
-          "...kwwwwwwwwwwwwwwwwwwwwwwk...",
-          "...kwweeeeeeeeeeeewwwwwwwwk...",
-          "...kwwwwwwwwwwwwwwwwwwwwwwk...",
-          "...kwwwwwwwwwwwwwwwwwwwwwwk...",
-          "..kkkkkkkkkkkkkkkkkkkkkkkkkk..",
-          "..kcccccccccccccccccccccccck..",
-          "..keeeeeeeeeeeeeeeeeeeeeeeek..",
-          "..kkkkkkkkkkkkkkkkkkkkkkkkkk.."
+        "type": "stage",
+        "place": "house-front",
+        "things": [
+          {"id": "post", "is": "man", "wears": "postie", "skin": "light", "hair": "ginger", "spot": "far-left", "label": "The post"},
+          {"id": "you", "is": "woman", "skin": "medium", "hair": "black", "wears": "everyday", "spot": "right", "label": "You"},
+          {"id": "long", "is": "long-letter", "spot": "middle", "label": "Once a year"}
+        ],
+        "moves": [
+          {"do": "send", "what": "letter", "from": "post", "to": "you", "cue": "sends you a letter", "at": 1.1},
+          {"do": "grow", "who": "long", "cue": "It's long", "at": 2.4},
+          {"do": "mark", "on": "long", "with": "warning", "cue": "important", "at": 3.4}
         ]
       }
     },
@@ -57,40 +340,16 @@
       "caption": "How much you have saved so far.",
       "say": "First, it tells you how much is in your pot today. That's everything you've saved so far.",
       "picture": {
-        "type": "sprite",
-        "label": "YOUR POT",
-        "rows": [
-          "............kkkkkk..kkkk..........",
-          "...........kyyyyyykkPPPPk.........",
-          "...........kyyooyykkPQQPk.........",
-          "..........kkyyyyyykPPQQPk.........",
-          "........kkPkkkkkkkkPPPPPk.........",
-          "......kkPPPPPPPPPPPPPPPPPkk.......",
-          "..k..kPPPPPPPPPPPPPPPPPPPPPk......",
-          ".kPkkPPPPPPPPPPPPPPPPPPPPPPPk.....",
-          "kPk.kPPPPPPPPPPPPPPPPPPPwkPPkkkk..",
-          "kPkkPPPPPPPPPPPPPPPPPPPPkkPPPPPPk.",
-          ".kPkPPPPPPPPPPPPPPPPPPPPPPPPPPPQk.",
-          "..kkPPPPPPPPPPPPPPPPPPPPPPPPPPkQk.",
-          "..kPPPPPPPPPPPPPPPPPPPPPPPPPPPPQk.",
-          "...kPPPPPPPPPPPPPPPPPPPPPPPPPPkQk.",
-          "...kPPPPPPPPPPPPPPPPPPPPPPPPPPPQk.",
-          "...kPPPPPPPPPPPPPPPPPPPPPPPPPPPPk.",
-          "....kPPPPPPPPPPPPPPPPPPPPPPPkkkk..",
-          "....kPPPPPPPPPPPPPPPPPPPPPPPk.....",
-          ".....kPPPPPPPPPPPPPPPPPPPPPk......",
-          "......kkQQQQQQQQQQQQQQQQQkk.......",
-          "......kPPPPQQQQQQQQQQPPPPk........",
-          "......kPPPPkPPPPPPPPPPPPPk........",
-          "......kPPPPkkkkkkkkkkPPPPk........",
-          "......kPPPPk........kPPPPk........",
-          "......kQQQQk........kQQQQk........",
-          ".......kkkk..........kkkk........."
+        "type": "stage",
+        "place": "home",
+        "things": [
+          {"id": "you", "is": "woman", "skin": "medium", "hair": "black", "wears": "everyday", "spot": "left", "label": "You"},
+          {"id": "pot", "is": "piggy-bank", "spot": "right", "size": "big", "label": "Your pot today"}
         ],
-        "colours": {
-          "P": "#ff9eb5",
-          "Q": "#e0728f"
-        }
+        "moves": [
+          {"do": "pile", "on": "pot", "count": 8, "cue": "your pot today", "at": 1.6},
+          {"do": "cheer", "who": "you", "cue": "saved", "at": 3.5}
+        ]
       }
     },
     {
@@ -98,24 +357,18 @@
       "caption": "What you and your employer paid in this year.",
       "say": "Then, what went in this year. That's your money, plus whatever your employer added on top.",
       "picture": {
-        "type": "flow",
-        "items": [
-          {
-            "icon": "person",
-            "label": "You"
-          },
-          {
-            "icon": "people",
-            "label": "Your employer"
-          },
-          {
-            "icon": "money",
-            "label": "Your pot"
-          }
+        "type": "stage",
+        "place": "office",
+        "things": [
+          {"id": "you", "is": "woman", "skin": "medium", "hair": "black", "wears": "everyday", "spot": "far-left", "label": "You"},
+          {"id": "pot", "is": "piggy-bank", "spot": "middle", "size": "big", "label": "Your pot"},
+          {"id": "boss", "is": "man", "wears": "suit", "skin": "light", "hair": "grey", "spot": "far-right", "label": "Your employer"}
         ],
-        "every": 1.4,
-        "heading": "WHAT WENT IN",
-        "start": 2.3
+        "moves": [
+          {"do": "send", "what": "coin", "from": "you", "to": "pot", "cue": "your money", "at": 2.2},
+          {"do": "send", "what": "coin-stacks", "from": "boss", "to": "pot", "cue": "your employer added", "at": 3.6},
+          {"do": "glow", "on": "pot", "cue": "on top", "at": 4.4}
+        ]
       }
     },
     {
@@ -123,9 +376,20 @@
       "caption": "A guess at your income when you retire.",
       "say": "Next comes a guess at what you might get each year, when you retire. It's an estimate. Not a promise.",
       "picture": {
-        "type": "big",
-        "text": "A GUESS",
-        "sub": "not a promise"
+        "type": "stage",
+        "place": "tropical-beach",
+        "things": [
+          {"id": "you", "is": "woman", "skin": "medium", "hair": "black", "wears": "everyday", "spot": "far-left", "label": "You"},
+          {"id": "chair", "is": "sun-lounger", "spot": "left"},
+          {"id": "guess", "is": "crystal-ball", "spot": "right", "label": "Not a promise"}
+        ],
+        "moves": [
+          {"do": "mark", "on": "guess", "with": "question", "cue": "a guess", "at": 0.4},
+          {"do": "change", "who": "you", "what": "older-woman", "wears": "sun-hat", "label": "You, retired", "cue": "each year", "at": 1.6},
+          {"do": "put", "what": "you", "on": "chair", "cue": "retire", "at": 2.6},
+          {"do": "say", "who": "you", "text": "Just a guess", "cue": "an estimate", "at": 3.6},
+          {"do": "glow", "on": "guess", "cue": "Not a promise", "at": 4.5}
+        ]
       }
     },
     {
@@ -133,14 +397,20 @@
       "caption": "Usually, nothing. Check your details, and keep it safe.",
       "say": "So what do you need to do? Usually, nothing at all. Check your name and address are right, and keep it somewhere safe.",
       "picture": {
-        "type": "list",
-        "heading": "WHAT TO DO",
-        "items": [
-          "Check your details",
-          "Keep it safe"
+        "type": "stage",
+        "place": "home",
+        "things": [
+          {"id": "cat", "is": "cat", "spot": "far-left"},
+          {"id": "you", "is": "woman", "skin": "medium", "hair": "black", "wears": "everyday", "spot": "left", "label": "You"},
+          {"id": "chair", "is": "armchair", "spot": "middle"},
+          {"id": "long", "is": "letter", "spot": "right", "label": "Check it"},
+          {"id": "files", "is": "filing-cabinet", "spot": "far-right", "label": "Keep it safe"}
         ],
-        "every": 1.9,
-        "start": 3.5
+        "moves": [
+          {"do": "put", "what": "you", "on": "chair", "cue": "nothing at all", "at": 1.8},
+          {"do": "mark", "on": "long", "with": "tick", "cue": "your name and address", "at": 3.3},
+          {"do": "put", "what": "long", "on": "files", "cue": "somewhere safe", "at": 5.1}
+        ]
       }
     },
     {
@@ -148,14 +418,19 @@
       "caption": "Ring the number on the letter.",
       "say": "And if anything looks wrong, ring the number on the letter. That's exactly what it's there for.",
       "picture": {
-        "type": "icons",
-        "items": [
-          {
-            "icon": "phone",
-            "label": "Ring them"
-          }
+        "type": "stage",
+        "place": "kitchen",
+        "things": [
+          {"id": "long", "is": "long-letter", "spot": "far-left", "label": "The number"},
+          {"id": "you", "is": "woman", "skin": "medium", "hair": "black", "wears": "everyday", "spot": "left", "label": "You"},
+          {"id": "phone", "is": "phone", "spot": "middle", "label": "Ring them"},
+          {"id": "help", "is": "man", "wears": "suit", "skin": "deep", "hair": "black", "spot": "far-right", "label": "Your pension"}
         ],
-        "start": 1.6
+        "moves": [
+          {"do": "mark", "on": "long", "with": "question", "cue": "looks wrong", "at": 0.5},
+          {"do": "wave", "from": "phone", "to": "help", "cue": "ring the number", "at": 1.2},
+          {"do": "say", "who": "help", "text": "Happy to help", "cue": "exactly", "at": 3.1}
+        ]
       }
     }
   ]

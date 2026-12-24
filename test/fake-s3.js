@@ -8,7 +8,7 @@ const escapeXml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
 
 export async function fakeS3({ bucket = 'reels', accessKey = 'id', secretKey = 'secret', region = 'auto', page = 2 } = {}) {
   const objects = new Map();
-  const fake = { objects, failNext: 0, requests: 0 };
+  const fake = { objects, failNext: 0, requests: 0, refuses: () => false };   // refuses(method, key): what it says 503 to, however often it is asked
   const server = createServer(async (req, res) => {
     const chunks = [];
     for await (const chunk of req) chunks.push(chunk);
@@ -23,6 +23,7 @@ export async function fakeS3({ bucket = 'reels', accessKey = 'id', secretKey = '
     const [, name, ...rest] = url.pathname.split('/');
     if (name !== bucket) { res.writeHead(404).end('NoSuchBucket'); return; }
     const key = rest.map(decodeURIComponent).join('/');
+    if (fake.refuses(req.method, key)) { res.writeHead(503).end('slow down'); return; }
     if (!key && req.method === 'GET') {
       const prefix = url.searchParams.get('prefix') ?? '', delimiter = url.searchParams.get('delimiter'), marker = url.searchParams.get('marker') ?? '';
       const entries = new Set();

@@ -630,9 +630,9 @@ describe('the till, as a visitor pays at it', () => {
       assert.equal(daySays(sub.items.data[0].current_period_end * 1000, zone), next, 'the moment Stripe takes it, where they are');
       // each as a page opened anywhere says it, with no zone of its own given: a phone taken abroad, or the family's computer
       const { pay } = await jo.plans();
-      assert.equal(quiet(thanksSays(pay).next), `It is £1 a month. Your 3 last until ${next}.`);
+      assert.equal(quiet(thanksSays(pay).next), `It is £1 a month for 3 fresh reels. Your 3 last until ${next}.`);
       assert.deepEqual(thanksSays(pay).days.map((day) => quiet(day.on)), ['Today', next], 'the same two leaves as before they paid');
-      assert.equal(paySays(pay, { now }), `Small: 3 more on ${next}, for £1.`);
+      assert.equal(paySays(pay, { now }), `Small, £1 a month. 3 more on ${next}.`);
       assert.ok(last().includes(`The next £1 is on ${next}.`) && last().includes(`Reply to this email by ${back} and`), last());
       for (let i = 0; i < 3; i++) { assert.equal((await jo.make()).status, 200); await written(); }
       await settled();
@@ -653,7 +653,7 @@ describe('the till, as a visitor pays at it', () => {
     assert.match(mails.at(-1).text, /The next £1 is on 28\u00a0February\./, 'the day it is in the UK, with nothing to say where they are');
     const seen = (zone) => jo.get('/account/plans', { 'x-reel-zone': zone }).then((res) => res.json());
     assert.equal((await seen('Nowhere/At_All')).pay.zone, undefined);
-    assert.equal(paySays((await seen('America/Los_Angeles')).pay, { now }), 'Small: 3 more on 27 February, for £1.');
+    assert.equal(paySays((await seen('America/Los_Angeles')).pay, { now }), 'Small, £1 a month. 3 more on 27 February.');
     assert.equal((await seen('Asia/Tokyo')).pay.zone, 'America/Los_Angeles', 'and never another after it');
     now = Date.parse('2027-02-28T02:30:30Z');
     await stripe.monthEnds(sub); await stripe.monthPaid(sub); await settled();
@@ -875,26 +875,44 @@ describe('the till, as a visitor pays at it', () => {
   });
 
   // seen on Stripe's practice side, 24 Dec 2026, with a card whose bank asks every time: Change card, and the same again each month, until the plan ended
-  it('leads somebody whose bank asks every month to where it can ask them, once a new card has come to the same', async () => {
+  it('tells somebody whose bank asks every month so from the first, and leads them to where it can ask them', async () => {
     const { jo, sub } = await member();
-    now = Date.parse(new Date((await jo.account()).pay.until).toISOString()) + 1000;
+    const month = async () => { now = Date.parse(new Date((await jo.account()).pay.until).toISOString()) + 1000; await stripe.monthEnds(sub); await stripe.monthPaid(sub); await settled(); };
     stripe.customers.get(sub.customer).card = 'always';
-    await stripe.monthEnds(sub); await stripe.monthPaid(sub); await settled();
-    assert.deepEqual([(await jo.plans()).pay.state, (await jo.plans()).pay.asks], ['late', undefined]);
-    assert.match((await jo.post('card')).go, /\/portal\//, 'first to a new card, as Stripe has not said why');
-    assert.equal(await jo.back('card=1'), '/you#paid=bank');
-    assert.equal((await jo.plans()).pay.asks, true);
+    await month();
+    assert.deepEqual([(await jo.plans()).pay.state, (await jo.plans()).pay.asks], ['late', true]);
+    assert.equal(sentTo(jo).at(-1), 'Your bank wants to check it is you');
+    now += 3 * 24 * 3600_000;
+    assert.equal((await jo.plans()).pay.asks, true, 'and days later, as nothing else will do');
     const { go } = await jo.post('card'), taken = stripe.charges.length;
     assert.match(go, /\/bill\/in_/);
     stripe.yes(go.split('/').at(-1));
     await settled();
     assert.deepEqual([(await jo.plans()).pay.state, (await jo.plans()).pay.asks, stripe.charges.length, (await jo.account()).pay.asking], ['on', undefined, taken + 1, undefined]);
-    // a card that is plainly refused is still said to be
+    // a card that is plainly refused is said to be, and a new one whose bank asks leads there
     stripe.customers.get(sub.customer).card = 'refused';
-    now = Date.parse(new Date((await jo.account()).pay.until).toISOString()) + 1000;
-    await stripe.monthEnds(sub); await stripe.monthPaid(sub); await settled();
-    await jo.post('card');
+    await month();
+    assert.equal((await jo.plans()).pay.asks, undefined);
+    assert.equal(sentTo(jo).at(-1), 'Your card did not pay');
+    assert.match((await jo.post('card')).go, /\/portal\//);
     assert.equal(await jo.back('card=1'), '/you#paid=card');
+    stripe.customers.get(sub.customer).card = 'always';
+    await jo.post('card');
+    assert.equal(await jo.back('card=1'), '/you#paid=bank');
+  });
+
+  it('goes by what Stripe answers to a new card where why a month was not paid cannot be read', async () => {
+    const { jo, sub } = await member();
+    stripe.fail = ({ what }) => (what === 'GET invoices/:id' ? { status: 403, body: { error: { type: 'invalid_request_error', message: 'not allowed' } } } : null);
+    try {
+      now = Date.parse(new Date((await jo.account()).pay.until).toISOString()) + 1000;
+      stripe.customers.get(sub.customer).card = 'always';
+      await stripe.monthEnds(sub); await stripe.monthPaid(sub); await settled();
+      assert.deepEqual([(await jo.plans()).pay.state, (await jo.plans()).pay.asks], ['late', undefined]);
+      assert.match((await jo.post('card')).go, /\/portal\//, 'first to a new card');
+      assert.equal(await jo.back('card=1'), '/you#paid=bank');
+      assert.equal((await jo.plans()).pay.asks, true);
+    } finally { stripe.fail = () => null; }
   });
 
   it('finds out from Stripe that they said yes to their bank, where its own message has not come', async () => {
@@ -1072,12 +1090,12 @@ describe('the till\'s words', () => {
 
   it('say kindly how it stands', () => {
     const pay = { name: 'Small', price: '£1', reels: 3, until: at + DAY, left: 1 };
-    assert.equal(paySays({ ...pay, state: 'on' }, when), 'Small: 3 more on 1 February, for £1.');
+    assert.equal(paySays({ ...pay, state: 'on' }, when), 'Small, £1 a month. 3 more on 1 February.');
     assert.equal(paySays({ ...pay, state: 'ends' }, when), 'You have stopped. No more will be taken. What you paid for lasts until 1 February.');
     assert.equal(paySays({ ...pay, state: 'ends', refund: at + 2 * DAY, seller: 'help@example.org' }, when), 'You have stopped. No more will be taken. What you paid for lasts until 1 February. Want your money back? Email help@example.org by 2 February.', 'said as they stop in the first days, not only as they pay');
     assert.equal(paySays({ ...pay, state: 'late' }, when), 'We could not take this month\'s £1. Change your card, or you go back to free. You can still make 1 new reel, for a few days.');
     assert.equal(paySays({ ...pay, state: 'late', left: 0 }, when), 'We could not take this month\'s £1. Change your card, or you go back to free.');
-    assert.equal(paySays({ ...pay, state: 'on', until: at - 1 }, when), 'Small: £1 a month. This month\'s payment is on its way.');
+    assert.equal(paySays({ ...pay, state: 'on', until: at - 1 }, when), 'Small, £1 a month. This month\'s payment is on its way.');
     assert.equal(paySays(null), '');
   });
 });
@@ -1094,7 +1112,8 @@ describe('the pages, with the till off and on', () => {
     const html = page('plans', on), cards = html.split('<li class="plan" data-plan=').slice(1).map((card) => card.split('</li>')[0]);
     assert.deepEqual(cards.map((card) => [/^"([^"]+)/, /data-price>([^<]+)/, /data-choose>Get (\d+)</].map((what) => what.exec(card)[1])), [['small', '£1', '3'], ['big', '£4', '9']]);
     assert.deepEqual(cards.map((card) => card.includes('Your name and logo at the end. Made first when it is busy.')), [false, true], 'what the big one gives, on it alone');
-    assert.match(html, /<b>2<\/b><p>new films a month <strong>Free<\/strong><\/p><a class="btn btn-paper" href="\/#make">Start free</, 'and the free one, in the same list');
+    // seen for five seconds as a line of the list, three of eight knew there was a free one, and one where to press for it (24 Dec 2026)
+    assert.match(html, /<div class="plans-free for-out"><h2>2 free a month<\/h2><p>No card needed\.<\/p><a class="btn btn-gold" href="\/#make">Start free<\/a><\/div>\s*<h2 class="plans-more for-out" id="plans-more">Want more\?<\/h2>\s*<ul class="plans" id="plans-list"/, 'the free ones first, on their own, for somebody signed out');
     assert.match(html, /Email us in the first 14 days and you get it all back/);
     // the wall has a picture for each reel: three, then the six more that the big one gives, twenty across and ten on a phone
     const { across, wide, gap } = PLAN_WALL, long = (n) => n * (wide + gap) - gap, wall = html.split('id="plans-wall"')[1].split('</div>')[0];

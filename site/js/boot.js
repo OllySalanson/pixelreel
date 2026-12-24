@@ -217,13 +217,19 @@
     // taken for no width at all in Safari 16.4 to 18.1, so all seemed to be on one row, and "Pixel Reel" was printed over "Examples" (24 Dec
     // 2026). Out of the page and in again, it is measured afresh.
     const afresh = (name) => { if (!name) return; name.style.display = 'none'; void name.offsetWidth; name.style.display = ''; };
+    // The bar keeps the height it has while the steps are tried: two rows for a moment, as they are, moved the page under it down by a row, and
+    // a phone's browser, which keeps the words being read where they are, went down with it and stayed. So on the home page's way up the box
+    // came in sight, went again, and Make a reel came and went in the bar as fast as a finger could drag: nobody got up (24 Dec 2026).
+    const head = bar.parentElement;
+    head.style.height = `${head.getBoundingClientRect().height}px`;
     for (let step = 0; step <= STEPS; step++) {
       if (step) bar.dataset.tight = String(step); else { delete bar.dataset.tight; afresh(bar.querySelector?.('.logo span')); }
       if (oneRow()) break;
     }
+    head.style.height = '';
     // and how tall it is then, so that a part of the page a link leads to starts right under it (site.css, section[id]),
     // said before the browser takes a page opened at one of its parts there
-    root.style.setProperty('--bar', `${bar.parentElement.getBoundingClientRect().height}px`);
+    root.style.setProperty('--bar', `${head.getBoundingClientRect().height}px`);
   };
   // First as soon as the bar has been read, which is when what follows it is there. The
   // stylesheet is in by then: it comes before this script, which waits for it.
@@ -315,16 +321,19 @@
   darkening.observe(root, { attributes: true, attributeFilter: ['data-darkreader-mode', 'data-darkreader-scheme'] });
   letBe();
 
-  // Get 10, or Join or sign in, pressed before the script that hears it has come. On a slow phone they are drawn twelve seconds before, and the press
+  // Get 10, Join or sign in, or a key that opens a panel or puts a question in the box, pressed before the script that hears it has come. On a slow phone they are drawn twelve seconds before, and the press
   // did nothing and said nothing (24 Dec 2026). The last one pressed is kept, says One moment. as `waits` has it, and is pressed as that script wakes
-  // (both in onepress.js).
+  // (both in onepress.js). But the box's own for a photo opens the list of them at once, as a browser does that only in the press itself, and the box takes
+  // what was chosen as it wakes (notes.js). Speak is left as it is: nobody is listened to ten seconds after they pressed.
   let kept = null;
   addEventListener('click', (e) => {
-    const key = e.target?.closest?.('button[data-choose], button[data-open="account"]');
+    const key = e.target?.closest?.('button[data-choose], button[data-open], #mynotes-file, #mynotes-turn, .mynotes-try-one, #munch-ask');
     if (!key || key === kept || key.pixelreel) return;
+    if (key.id === 'mynotes-file') { document.getElementById('mynotes-files').click(); return; }
     kept?.pixelreelPressed();   // another one, pressed before: only one of them is meant
     kept = key;
-    const says = document.getElementById(key.dataset.choose === undefined ? 'you-out-says' : 'plans-says'), own = [...key.childNodes];
+    const says = document.getElementById(key.dataset.choose !== undefined ? 'plans-says' : key.dataset.open === 'account' ? 'you-out-says' : 'mynotes-try-says');
+    const own = [...key.childNodes], seen = !says?.classList.contains('sr-only');
     if (key.matches('.btn')) {   // one that is a word or two among others blinks instead (site.css): there is no room for more
       Object.assign(key.style, { width: `${key.offsetWidth}px`, height: `${key.offsetHeight}px` });
       key.replaceChildren('One moment.');
@@ -337,7 +346,7 @@
       key.replaceChildren(...own);
       key.classList.remove('is-pressed');
       Object.assign(key.style, { width: '', height: '' });
-      if (says) { says.classList.remove('sr-only'); says.textContent = ''; }
+      if (says) { says.classList.toggle('sr-only', !seen); says.textContent = ''; }
     };
   });
 

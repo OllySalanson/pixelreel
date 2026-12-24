@@ -5,6 +5,7 @@
 import { COMPANIES, DOOR_LOST_SAYS, ELSEWHERE_SAYS } from './door.js';
 import { MINE_TOGETHER, mineStorage, readMine, unreached } from './mine.js';
 import { reach } from './older.js';
+import { RESTS_MS } from './onepress.js';
 
 /** An email address to put on the page: too long for its line, it breaks after its @, and before a dot where that is not enough, not in the middle of a word. */
 function addressBits(email) {
@@ -17,8 +18,11 @@ function addressBits(email) {
 /** How they sign in, in words: "with Google", or by the number emailed to them. */
 export const waySays = (via) => (Object.hasOwn(COMPANIES, via) ? `with ${COMPANIES[via]}` : 'by email');
 
-/** What Close account says before it is pressed again: what goes, and what does not. */
-export const CLOSE_SAYS = 'Your email address goes, and the list of your reels.\nThe reels on this device stay on it.';
+/** What closing an account does, a line each, before it is done: what goes, and what does not. What it does to what they pay goes first (closing, till.js). */
+export const CLOSE_SAYS = ['Your email address goes, and the list of your reels.', 'The reels on this device stay on it.'];
+
+/** How long the lines under the first wait for how what they pay stands, before they are shown without it. */
+const SETTLES_MS = 3000;
 
 /** How many of their newest reels it names: a phone shows only the first (site.css). */
 export const NEWEST = 3;
@@ -26,7 +30,7 @@ export const NEWEST = 3;
 export function startYou(door) {
   const $ = (id) => document.getElementById(id), page = $('you-in');
   const lost = $('you-lost'), cards = $('you-cards'), says = $('you-says'), mailSays = $('mail-says');
-  const out = $('you-out'), close = $('you-close'), keep = $('you-keep'), ticks = { used: $('mail-used'), news: $('mail-news') };
+  const out = $('you-out'), close = $('you-close'), yes = $('you-yes'), keep = $('you-keep'), ticks = { used: $('mail-used'), news: $('mail-news') };
   // the till's part of it, where there is one: how what they pay stands, and the keys to it
   const plan = $('till') ? import('./till.js').then(({ startPlan }) => startPlan({ changed: () => door.now({ fresh: true }) })) : null;
 
@@ -44,28 +48,36 @@ export function startYou(door) {
     $('you-none').hidden = $('you-first').hidden = mine.length > 0;
   };
 
-  const sure = (is) => {
-    close.textContent = is ? 'Yes, close it' : 'Close account';
-    if (is) close.dataset.sure = 'yes'; else delete close.dataset.sure;
-    out.hidden = is;
-    keep.hidden = !is;
-    const say = (words) => { says.textContent = words; if (is) $('you-in-line').scrollIntoView?.({ block: 'nearest' }); };   // what it does is long: both answers stay in sight under it
-    say(is ? CLOSE_SAYS : '');
-    if (is) plan?.then((one) => { if (one.closing() && close.dataset.sure) say(`${one.closing()}\n${CLOSE_SAYS}`); });
+  // the question has the place of the line it was pressed on, and the keyboard goes to it, and back to the key where it is kept
+  const asking = $('you-closing');
+  let asked = 0;
+  const sure = async (is) => {
+    says.textContent = $('you-closing-says').textContent = '';
+    const pays = is ? (await plan)?.closing() ?? [] : [];
+    $('you-in-line').hidden = is;
+    asking.hidden = !is;
+    if (!is) return;
+    asked = performance.now();
+    $('you-goes').replaceChildren(...[...pays, ...CLOSE_SAYS].map((words) => Object.assign(document.createElement('p'), { textContent: words })));
+    asking.scrollIntoView?.({ block: 'nearest' });
+    $('you-closing-title').focus({ preventScroll: true });
   };
 
   const paint = (now) => {
     cards.hidden = !now;
     lost.textContent = now ? '' : unreached(navigator.onLine);
     if (!now?.signedIn) return;
-    $('you-email').replaceChildren(...addressBits(now.email));
+    for (const at of [$('you-email'), document.querySelector('[data-you-email]')]) at.replaceChildren(...addressBits(now.email));
     $('you-way').textContent = waySays(now.via);
     $('you-emails').hidden = Boolean(now.unchecked);
     $('you-unchecked').hidden = !now.unchecked;
     for (const [what, tick] of Object.entries(ticks)) tick.checked = Boolean(now.emails?.[what]);
     if (now.owner && !$('you-owner')) out.before(Object.assign(document.createElement('a'), { id: 'you-owner', className: 'btn btn-gold btn-small', href: '/owner', textContent: 'Your numbers' }));   // the way to the page of whoever owns the site
     reels();
-    plan?.then((one) => one.show());
+    // Every key on it answers from here on, and none moves again. Shown before that, a press on one as it came was lost: nothing heard it, or the
+    // words over it came meanwhile, and it was let go of on the key above (18 of 20, 24 Dec 2026).
+    const settled = () => { cards.dataset.settled = ''; }, late = setTimeout(settled, SETTLES_MS);
+    Promise.resolve(plan?.then((one) => one.show())).catch(() => {}).then(() => { clearTimeout(late); settled(); });
   };
   const look = (fresh) => door.now({ fresh }).then(paint);
 
@@ -107,17 +119,20 @@ export function startYou(door) {
   });
 
   const leave = async (closing) => {
-    for (const key of [out, close, keep]) key.disabled = true;
-    says.textContent = 'One moment.';
+    const keys = closing ? [yes, keep] : [out, close], at = closing ? $('you-closing-says') : says;
+    for (const key of keys) key.disabled = true;
+    at.textContent = 'One moment.';
     const { out: gone, said } = await door.leave({ closing });
-    for (const key of [out, close, keep]) key.disabled = false;
-    sure(false);
-    if (!gone) { says.textContent = said; return; }
+    for (const key of keys) key.disabled = false;
+    at.textContent = gone ? '' : said;
+    if (!gone) { keys[0].focus(); return; }
+    await sure(false);
     wayIn(said);
   };
   out.addEventListener('click', () => leave(false));
-  close.addEventListener('click', () => { if (close.dataset.sure) leave(true); else sure(true); });
-  keep.addEventListener('click', () => { sure(false); close.focus(); });
+  close.addEventListener('click', () => sure(true));
+  yes.addEventListener('click', () => { if (performance.now() - asked > RESTS_MS) leave(true); });
+  keep.addEventListener('click', async () => { await sure(false); close.focus(); });
 
   addEventListener('pixelreel-account', (e) => { if (e.detail?.signedIn) { $('you-out-says').textContent = ''; look(true); } });
   addEventListener(MINE_TOGETHER, reels);

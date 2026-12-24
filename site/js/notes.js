@@ -10,9 +10,11 @@ import { askToPlay, endAtWord } from './reels.js';
 import { awayMine, calledMine, keyHeaders, mineStorage, readMine, rememberMine, MINE_LEARNT, unreached, WRITING_TITLE } from './mine.js';
 import { ABOUT_MAX, backSays, base64Of, BOX_ASKS, BUSY_SAYS, dayEnds, DOCX_TYPE, fewWords, fileGiven, FULL_SAYS, GivenError, givenFrom, HOUR_SAYS, isLink, linkSays, linkWithTitle, NOTE_MAX, noteFits, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, PHOTOS_MOST, PICTURE_MAX, reelLinkIn, refusalSays, saysSomething, TEXT_MAX, UNREAD_SAYS } from './given.js';
 import { isBlurred } from './blur.js';
+import { hears } from './onepress.js';
 import { joinPictures, shrinkPicture } from './maker.js';
+import { raisedIn } from './pagewords.js';
 import { blackOut, penKey } from './pen.js';
-import { COMPANIES, ELSEWHERE_SAYS, FOUND, keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, throughDoor, TICK_SAYS } from './door.js';
+import { COMPANIES, ELSEWHERE_SAYS, FOUND, keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, STILL_SAYS, throughDoor, TICK_SAYS } from './door.js';
 import { canRecord, recordForService, wakeHearing } from './hearing.js';
 import { submit } from './older.js';
 import { currentPlace, placeHeaders } from './place.js';
@@ -21,8 +23,8 @@ import { saidAs, saidIn, sayIn } from './says.js';
 import { deviceStorage, tabStorage } from './stored.js';
 import { keepWords, onForgotten, SIGN_IN_KEEP_MS, TAB_WORDS_AT, WANTED, wordsAt } from './unsent.js';
 import { callsNow } from './official.js';
-import { emergencyIn, goesAway, troubleIn } from './trouble.js';
-import { sayTrouble } from './trouble-lines.js';
+import { emergencyIn, goesAway, PROMISED, promiseOnly, troubleIn } from './trouble.js';
+import { sayMaybe, sayTrouble } from './trouble-lines.js';
 import { noteUrgent, sayUrgent } from './urgent.js';
 import { readerHere, readNarrator } from './voice.js';
 
@@ -467,6 +469,8 @@ export const blurredSays = (photos, which) => {
 };
 
 /** What the page says when a second document, or a photo after a document, takes the place of the first: a reel is made from one, or from a few photos. */
+/** Said while something shared from a phone is in the box over what was there, with the key that puts that back. */
+export const ASIDE_SAYS = { kept: 'What was here before is kept.', back: 'Put it back' };
 export const ONE_FILE_SAYS = 'One document for a reel, or up to 4 photos. This one took the place of the first.';
 
 /** What the page says when more were given than a reel takes: those `left` out, by name (givenFrom). */
@@ -620,8 +624,8 @@ export async function sentFile(clip) {
 const PEN_SAYS = 'The pen did not work here. Put a thumb or some paper over your name, and take the photo again.';
 /** And where something was rubbed out, and no picture came of it: the photo is taken out, as it would have gone with the name on it. */
 export const UNBLACKED_SAYS = `Your photo was taken out, and not sent. ${PEN_SAYS}`;
-/** And once some of a photo is blacked out. */
-export const BLACKED_SAYS = 'Blacked out, for good. Only this copy is sent.';
+/** And once some of a photo is blacked out: only what was, as there may be more on it, or on another page. */
+export const BLACKED_SAYS = 'What you rubbed out is gone for good. Only this copy is sent.';
 
 /**
  * What is clipped on once some of it is blacked out: `photos` as they are now, `file` all of them as one, and `thumb` the first of them small.
@@ -783,6 +787,24 @@ export const clearOfKeyboard = ({ boxTop = 0, makeBottom = 0, viewTop = 0, viewH
 };
 
 /**
+ * How much of who to ring must show, from the top of its card: down to its first number, or to its second (Childline's, under "In danger now? Call 999") where that leaves the line being written
+ * a good part of `room`. `feet` are how far down the card each number ends. 0 where it has none.
+ */
+export const peekOf = ([first = 0, second = 0] = [], room = 0) => (first ? Math.ceil((second && second <= room * 0.7 ? second : first) + 8) : 0);
+
+/**
+ * How many pixels the card of who to ring comes up from its place under the button, so that its first `peek` pixels show over a phone's keyboard, or the foot of the screen (`foot`): 0 where they
+ * do. `top` is where it stands by itself, and `line` the top of the line it answers: where that is further down the page than anybody can see, it stays with it. The rest of the card stays
+ * behind the keyboard, and it goes back as the keyboard goes. Nothing else holds it down: on a phone on its side there is hardly room for the number, and the number is what must show.
+ */
+export const riseOf = ({ top = 0, peek = 0, foot = 0, line = 0 } = {}) => (peek && line < foot ? Math.max(0, Math.round(top + peek - foot)) : 0);
+
+/** How long the button hears no press where the card with who to ring has just stood over it: a finger on its way to 999 as the keyboard goes was on the button, and their reel began. */
+export const JUST_LEFT_MS = 1000;
+/** Whether that card, from `card.top` to `card.bottom`, stands over the button. */
+export const standsOver = (card, key) => card.top < key.bottom && card.bottom > key.top;
+
+/**
  * Whether what has the keyboard (`el`) takes typing or a paste itself, so the page leaves it
  * alone: somewhere to write, a list to choose from, a player (whose keys are its own), or
  * anything in a panel laid over the page.
@@ -858,7 +880,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   if (door) document.getElementById('account')?.addEventListener('close', () => { if (document.documentElement.dataset.account !== 'in' && !door.waiting()) dropWanted(storage); });
   const most = first ? TEXT_MAX : NOTE_MAX;
   const paid = first && /^#paid=yes/.test(globalThis.location?.hash ?? '') ? broughtOn(tab, id) : null;   // back from paying for more, with what they wanted it for (SHORT)
-  const kept = keptAs(readNotes(tab, id), { first });   // what was left in it last time
+  // what was left in it last time, and under that what something shared from a phone was put over (putAside), which is in the box where nothing else is
+  const left = readNotes(tab, id), under = `${id}:under`, below = readNotes(tab, under), kept = keptAs(left.length ? left : below, { first });
   let link = kept.link;   // the link given, shown as one (linkLook)
   // words typed while the page's scripts were still on their way (a slow phone's first visit) stay where they are:
   // what was kept last time goes back only into an empty line (bug hunt F2, 12 Dec 2026)
@@ -887,16 +910,24 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // (urgent.js). As somebody types it waits until they stop, or "my chest" would be told 999 on its way to "my chest of drawers".
   // What the rules are not sure of is said gently, and only once no reel can be made (`unmade`), as a reel's writer judges it better
   const urgent = document.getElementById('mynotes-urgent');
+  let promised = false;   // whether all it hears is that promise: the reel's page is told, as it is told of any trouble
   let unmade = false, looking = null, told = null, pressedOver = null;   // `pressedOver`: the words turned away once with the line up
   function lookNow() {
     clearTimeout(looking);
     looking = null;
-    const kind = emergencyIn(box.value), own = callsNow(kind) ? null : troubleIn(box.value);   // or it is their own trouble, and there is somebody to ring (trouble.js)
+    const before = told, kind = emergencyIn(box.value), heard = callsNow(kind) ? null : troubleIn(box.value);   // or it is their own trouble, and there is somebody to ring (trouble.js)
+    // but for a school's letter with a promise in it that nobody will be left out: one calm line leads to who to ring, till Claude has read it (watch.js)
+    const own = heard === 'child' && promiseOnly(box.value) ? null : heard, calm = own !== heard;
+    promised = calm && !kind;
     told = own ? `own-${own}` : kind === 'unsure' && !unmade && !paused ? null : kind;
     if (own) sayTrouble(urgent, own, currentPlace(storage));
-    else sayUrgent(urgent, told, currentPlace(storage));
-    urgent?.ownerDocument?.documentElement.toggleAttribute('data-ring', !urgent.hidden);   // and while it stands nothing on the page plays: the letter, its jokes and who eats it (letter.css, scenery.js), or a reel's faces (watch.js)
+    else if (calm && !told) {
+      if (!['own-maybe', 'own-talk'].includes(urgent?.dataset.kind)) sayTrouble(urgent, null);   // (its key pressed, who to ring stays)
+      sayMaybe(urgent, currentPlace(storage));
+    } else sayUrgent(urgent, told, currentPlace(storage));
+    urgent?.ownerDocument?.documentElement.toggleAttribute('data-ring', ringing());   // and while it stands nothing on the page plays: the letter, its jokes and who eats it (letter.css, scenery.js), or a reel's faces (watch.js)
     keep();   // or keeps nothing of it, now that who to ring shows
+    if (told !== before) { raise(); if (told) makeInSight({ grew: true }); }
     return own ? told : kind;
   }
   let sending = null;     // while it is on its way with a reel asked for: stopped by its X (an AbortController)
@@ -905,7 +936,39 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   let givingUp = null;    // the most finishing may take
   // the things to try, offered whatever is in the box, once a reel cannot be made of it (offerReady); and what the
   // visitor had in the box while one of them is picked over it, to come back when it is taken out again
-  let offering = false, aside = null;
+  let offering = false, aside = left.length && below.length ? { ...keptAs(below, { first }), clipped: null } : null;
+  /** Puts what is in the box to one side, with anything there already, and the photo or PDF `clip` in it; not a thing to try, which is on the page. Words that show who to ring (`rang`) are kept nowhere there either (keep). */
+  const putAside = (clip = clipped) => {
+    if (picked() || !(link || clip || box.value.trim())) return;
+    lookNow();
+    aside = { ...keptAs([...given(), ...(aside ? notesOf(aside, { first }) : [])], { first }), clipped: clip ?? aside?.clipped ?? null, rang: ringing() || Boolean(aside?.rang) };
+  };
+  /** Puts back in the box what waits to one side: beside a photo or a PDF there alone, as a question about it may be; else the two change places. */
+  const putBack = () => {
+    if (busy || !aside || picked()) return;
+    const was = aside, beside = clipped && !was.clipped && !link && !box.value.trim();
+    aside = null;
+    if (!beside) { putAside(); clipped = was.clipped ?? null; }
+    ({ link, words: box.value } = was);
+    draw();
+    grow();
+    lookNow();
+    says.textContent = '';
+    sayAside();
+    box.focus();
+  };
+  /** Says after anything else said there, once, that what was in the box is kept, and has the key that puts it back. */
+  let asideLine = null;
+  const sayAside = () => {
+    if (!aside || picked()) return;
+    if (!asideLine) {
+      const back = Object.assign(el('button', 'plain-btn', ASIDE_SAYS.back), { type: 'button' });
+      back.addEventListener('click', putBack);
+      asideLine = el('span', 'mynotes-aside');
+      asideLine.append(` ${ASIDE_SAYS.kept} `, back);
+    }
+    says.append(asideLine);
+  };
   // once offering them, whether none of the things to try is kept for the visitor (offerOnly), and the service asked which are
   let noneReady = false, readyAsked = null;
   // once the service has said no reel can be made for anyone just now (offerReady): Make it is not gold for the visitor's
@@ -933,10 +996,14 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   const given = () => notesOf({ link, words: box.value }, { first });
   // while a thing to try is picked over what the visitor had, what is kept is still theirs; and where who to ring shows nothing is kept, so
   // a child's words are in no box as the page is opened again, by them or by whoever has the tablet next (24 Dec 2026)
-  const ringing = () => Boolean(urgent && !urgent.hidden);
+  const ringing = () => Boolean(urgent && !urgent.hidden && urgent.dataset.kind !== 'own-maybe');
   // nor of what is typed under a reel that is on no list: no rule could know it for somebody's own trouble, as the reel over it does
-  const film = document.querySelector?.('.watch-in'), unkept = () => ringing() || film?.dataset?.away !== undefined;
-  const keep = () => writeNotes(tab, id, unkept() ? [] : aside && picked() ? notesOf(aside, { first }) : given());
+  const film = document.querySelector?.('.watch-in'), unkept = () => Boolean(urgent && !urgent.hidden) || film?.dataset?.away !== undefined;   // (nor under the calm line: nobody has read it yet)
+  const keep = () => {
+    const over = aside && !aside.rang ? notesOf(aside, { first }) : [], tried = aside && picked();
+    writeNotes(tab, id, unkept() ? [] : tried ? over : given());
+    writeNotes(tab, under, unkept() || tried ? [] : over);
+  };
   /**
    * The thing to try that was pressed, while it is all there is in the box: it stays where it was, ticked, and its words
    * are in the line, for Make it to make. Not one this screen shows no longer (a phone shows two, a wider screen four).
@@ -998,6 +1065,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     item.append(globe.content.firstElementChild.cloneNode(true), words, remove);
     remove.addEventListener('click', () => {
       link = null;
+      if (!clipped && !box.value.trim()) putBack();   // nothing is left of what was shared
       says.textContent = 'Link removed.';
       draw();
       keep();
@@ -1019,6 +1087,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     remove.addEventListener('click', () => {
       sending?.abort();   // taken out while it is being sent, it is not sent, and no reel is made of it
       clipped = null;
+      if (!link && !box.value.trim()) putBack();
       says.textContent = `${what} removed.`;
       draw();
       box.focus();
@@ -1107,10 +1176,51 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     if (!grew && view.height > innerHeight - KEYBOARD_LEAST) return;   // no keyboard came: a browser's own bar, or a window made smaller
     if (getComputedStyle(make).visibility === 'hidden') return;   // beside a reel still being made
     const top = document.querySelector('.top')?.getBoundingClientRect().bottom ?? 0;
-    const by = clearOfKeyboard({ boxTop: box.getBoundingClientRect().top, makeBottom: make.getBoundingClientRect().bottom, viewTop: view.offsetTop, viewHeight: view.height, head: Math.max(0, top - view.offsetTop) });
+    const line = box.getBoundingClientRect(), card = cardNow(), sees = { viewTop: view.offsetTop, viewHeight: view.height - (card && card.top + card.peek > card.foot ? card.peek : 0), head: Math.max(0, top - view.offsetTop) };
+    let by = clearOfKeyboard({ ...sees, boxTop: line.top, makeBottom: make.getBoundingClientRect().bottom });
+    if (card) {   // and what was written last stays in sight over who to ring
+      const tall = box.style.height;
+      box.style.height = '0';
+      const ends = line.top + Math.min(line.height, box.scrollHeight);
+      box.style.height = tall;
+      by = Math.max(by, clearOfKeyboard({ ...sees, boxTop: ends - (parseFloat(getComputedStyle(box).lineHeight) || 32), makeBottom: ends }));
+    }
     if (by) scrollBy({ top: by, behavior: calm() ? 'auto' : 'smooth' });
   }
   view?.addEventListener('resize', () => makeInSight());
+  // Who to ring stands under the button, and a phone's keyboard was over it: somebody who typed "my kitchen is on fire" on a small phone saw nothing at all until they put the keyboard
+  // away (24 Dec 2026). So while its first number does not show, the same card stands up over the button, on the keyboard's edge or the screen's, and goes back as there is room for it.
+  // The one card moved, not a second: it is told once to somebody who listens to the page. A press on it holds it still, as the press itself puts the keyboard away, and 999 must not go
+  // from under the finger.
+  let risen = 0, heldUntil = 0, leftKey = 0;
+  const pane = box.closest?.('.mynotes');   // beside a reel on a laptop it is a column that scrolls by itself (site.css), and ends before the screen does
+  const footNow = () => Math.min(view ? view.offsetTop + view.height : globalThis.innerHeight ?? Infinity, pane && pane.scrollHeight > pane.clientHeight + 1 && getComputedStyle(pane).overflowY === 'auto' ? pane.getBoundingClientRect().bottom : Infinity);
+  /** The card as it stands by itself: its `top`, how much of it must show (`peek`), and the `foot` of what does show. Null while there is nobody to ring. */
+  function cardNow() {
+    if (!urgent || urgent.hidden) return null;
+    const { top } = urgent.getBoundingClientRect(), foot = footNow();
+    return { top: top + risen, foot, peek: peekOf([...urgent.querySelectorAll('.urgent-first a[href^="tel:"], .helplines > li:first-child a[href^="tel:"]')].map((one) => one.getBoundingClientRect().bottom - top), foot - barFoot()) };
+  }
+  function raise() {
+    if (!urgent || Date.now() < heldUntil) return;
+    const card = cardNow(), focused = document.activeElement;
+    let up = card ? riseOf({ ...card, line: box.getBoundingClientRect().top }) : 0;
+    if (up && focused !== box && form.contains(focused) && focused.getBoundingClientRect().bottom > card.top - up) up = 0;   // never over what somebody has come to with Tab
+    if (up === risen) return;
+    if (card && up < risen && standsOver(urgent.getBoundingClientRect(), make.getBoundingClientRect())) leftKey = Date.now();
+    risen = up;
+    urgent.style.transform = up ? `translateY(${-up}px)` : '';
+  }
+  if (urgent) {
+    let soon = null;
+    const later = (ms) => { clearTimeout(soon); soon = setTimeout(raise, ms); };
+    for (const type of ['resize', 'scroll']) view?.addEventListener(type, raise);
+    addEventListener('scroll', raise, { passive: true, capture: true });   // and that column's own, which goes no further up
+    addEventListener('resize', raise);
+    for (const type of ['focusin', 'focusout']) document.addEventListener(type, () => later(120));
+    make.addEventListener('click', (e) => { if (e.detail && Date.now() - leftKey < JUST_LEFT_MS) { e.preventDefault(); e.stopImmediatePropagation(); } }, { capture: true });   // a finger's, not Enter's
+    urgent.addEventListener('pointerdown', () => { heldUntil = Date.now() + 700; later(750); });
+  }
   // once the line has grown with what was written or pasted in, the button under it has gone down
   let tall = 0;
   const grown = () => { if (box.offsetHeight > tall) makeInSight({ grew: true }); tall = box.offsetHeight; };
@@ -1378,10 +1488,13 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   async function makeFrom(notes, clip = null, how = 'button') {
     const there = clip ? null : reelLinkIn(notes.join('\n'), globalThis.location?.host);
     if (there) { openThere(there, notes); return; }
-    // what a phone shared goes in the box where there is nothing there, and is kept as typed words are: it was in no box and on no device, and
-    // was gone where the phone dropped the page, as it does while somebody fetches their number from an email (24 Dec 2026)
-    if (how === 'shared' && !clip && !link && !clipped && !box.value.trim()) {
+    // what a phone shared goes in the box, and is kept as typed words are: it was in no box and on no device, and was gone where the phone dropped the
+    // page, as it does while somebody fetches their number from an email. What was there is put aside until its reel is made: over other
+    // words it was still nowhere, and what those said, not the letter, was listened to for who to ring (24 Dec 2026)
+    if (how === 'shared' && !clip) {
+      if (notes.join('\n') !== given().join('\n')) putAside();
       ({ link, words: box.value } = keptAs(notes, { first }));
+      clipped = null;
       keep();
       draw();
       grow();
@@ -1402,39 +1515,43 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       const data = clip ? await base64Of(await sentFile(clip)) : null;
       const asked = follows ? noteRequest(follows.id, notes, { data, narrator: readerHere() }) : noteRequest(id, notes, { first, storage, data });
       // a file is sent saying how much of it has gone, as it can take minutes on a phone's signal; words alone go at once
-      const sent = (share) => {
+      const sent = (share, moved) => {
+        moved(share === 1);
         tellPage('boxsending', share);
         const now = share === 1 ? 'One moment.' : sendingSays(fileKindOf(clip.type), share);
         if (!quiet && saidIn(says) !== now) sayIn(says, now);
+        else if (quiet && saidIn(says) === STILL_SAYS) sayIn(says, '');   // it moves again
       };
       const owned = asked.next ? keyHeaders(asked.next) : {};   // the reel it follows is theirs, so its writer may be told what they typed for it
-      const send = (init) => (clip ? sendWatched('/try', { ...init, signal: stop.signal, onSent: sent }) : fetch('/try', init));
+      const send = (init, moved) => (clip ? sendWatched('/try', { ...init, onSent: (share) => sent(share, moved) }) : fetch('/try', init));
       const body = JSON.stringify(asked);
       const wanted = (on) => { says.textContent = on ? TICK_SAYS : quiet ? '' : 'One moment.'; };
       // a thing to try is kept ready, and needs no robot check: if it is not, the service asks for one, and it is fetched then
-      const { res, answer } = await throughDoor((headers) => send({ method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...owned, ...headers }, body }), { check, kept: Boolean(picked()), asked, wanted });
+      const { res, answer } = await throughDoor((headers, { signal, moved }) => send({ method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...owned, ...headers }, body, signal }, moved), { check, kept: Boolean(picked()), asked, wanted, still: () => sayIn(says, STILL_SAYS), stop: stop?.signal, size: clip ? body.length : 0 });
       if (!res.ok || !answer.watch) throw Object.assign(new GivenError(refusalSays(answer, FAILED_SAYS)), { full: answer.full === true, hour: answer.hour === true, paused: answer.paused === true, busy: answer.busy === true, robot: answer.robot === true, signUp: answer.signup === true, account: answer.account === true, ready: answer.ready });
       keepLast(answer);
       // it shows who to ring: on no list (AWAY, mine.js), but the reel of a letter about an eviction, say, is on it (goesAway)
       if (callsNow(kind) || goesAway(kind?.startsWith('own-') ? kind.slice(4) : null, Boolean(clip) || notes.some((note) => isLink(note) || !fewWords(note)))) awayMine(mineStorage(), answer);
       else rememberMine(mineStorage(), answer);
       if (trying) rememberTried(storage, notes, [...trying.querySelectorAll('button[data-try-note]')].map(asks));
-      noteUrgent(tab, answer.id, kind);
+      noteUrgent(tab, answer.id, promised ? PROMISED : kind);
       keepSaid(tab, answer.id, notes);
       keepHelp(tab, answer.id, answer.help);
       // what it was made from leaves the box, and is not there if this page is come back to; on the home page it waits
       // to one side until its reel is made, to come back if it is not (settleAsked)
       // (and what was put aside for a thing to try, which is the visitor's own: it is in the box when they come back)
-      const left = [...(aside ? notesOf(aside, { first }) : []), ...notesOf({ link, words: box.value }, { first })].filter((note) => !notes.includes(note));
+      const all = [...(aside ? notesOf(aside, { first }) : []), ...notesOf({ link, words: box.value }, { first })].filter((note) => !notes.includes(note)), leftClip = aside?.clipped ?? null;
+      const left = aside?.rang ? [] : all;   // what is kept of it, and is there if the page is come back to
       aside = null;
+      writeNotes(tab, under, []);
       if (first) sentFirst(tab, answer.id, notes, left);
       else writeNotes(tab, id, left);
       // in sight until its reel's page is here, for nobody to type over: an empty box that said "One moment." looked as if the
       // question had been lost, straight after signing in to ask it (fresh eyes 10, 23 Dec 2026)
       box.readOnly = true;
-      const over = () => {
-        ({ link, words: box.value } = keptAs(left, { first }));
-        if (clip) clipped = null;
+      const over = (back) => {
+        ({ link, words: box.value } = keptAs(back, { first }));
+        if (clip || leftClip) clipped = leftClip;
         box.readOnly = false;
         draw();
         grow();
@@ -1443,12 +1560,18 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       if (joining) sayJoined(answer.id);
       try { askToPlay(sessionStorage, answer.id); } catch { /* a browser that keeps nothing: it waits for Play */ }   // Make it asked to see it: it plays as it comes (watch.js)
       // on the home page Reelie may have it, and chews while it is made (feed.js): the page stays, and the box is ready for something else
-      if (tellPage('boxbegun', answer)) { busy = false; says.textContent = ''; over(); return; }
-      addEventListener('pagehide', over, { once: true });
+      if (tellPage('boxbegun', answer)) { busy = false; says.textContent = ''; over(all); return; }
+      addEventListener('pagehide', () => over(left), { once: true });
       location.assign(answer.watch);
     } catch (err) {
       tellPage('boxunmade', err);
-      if (err?.name === 'AbortError') { busy = false; settle(); return; }   // its X was pressed, which says so
+      if (err?.name === 'AbortError') {   // its X was pressed, which says so
+        busy = false;
+        const told = says.textContent;
+        if (!given().length && !clipped) { putBack(); says.textContent = told; }
+        settle();
+        return;
+      }
       step('make_failed', err.full ? { why: err.paused ? 'paused' : err.hour ? 'hour' : err.busy ? 'busy' : err.robot ? 'robot' : 'full' } : err.signUp ? { why: 'sign_up' } : {});
       busy = false;
       unmade = true;
@@ -1468,6 +1591,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
         door.signUp(err.message, { from: make });
       }
       settle();
+      sayAside();
       // Make it was off while it was busy, so the page itself had the keyboard: it is put back on Make it, ready for the next
       // press, where the panel did not open to take it (access hunt F2, 18 Dec 2026)
       if (!covered && (!document.activeElement || document.activeElement === document.body)) make.focus({ preventScroll: true });
@@ -1522,6 +1646,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     // reels that are ready, the one thing that still works, down past the foot of a phone (flow round 1216f, Mia and Rachel)
     panel.toggleAttribute('data-closed', !open);
     says.textContent = line;
+    sayAside();
     const title = document.getElementById('mynotes-try-title');
     if (title) title.textContent = READY_TITLE;
     settle();
@@ -1590,6 +1715,13 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       return;
     }
     if (held.file) {
+      if (andMake) {   // shared from a phone, it is a reel of its own: the words in the box wait to one side, as they do for a shared letter (makeFrom)
+        putAside(null);
+        link = null;
+        box.value = '';
+        keep();
+        grow();
+      }
       const second = Boolean(clipped) && photos < 2;
       // what must be said of it, if anything must (`told`): said here, or by Reelie, where he has it (feed.js)
       const told = blurred.length ? [blurredSays(photos, blurred), ...(left.length ? [leftOutSays(left)] : [])].join(' ') : left.length ? leftOutSays(left) : second ? ONE_FILE_SAYS : '';
@@ -1607,11 +1739,11 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
         list.querySelector('.is-file')?.scrollIntoView({ block: 'nearest' });
         sightOf();   // and then what is said of it: on a phone that it was blurred, or that a letter's other side may go in too, was under the foot of the screen
       }
-      // something shared from a phone is a reel of its own: anything already in the box is not mixed into it. A blurred photo waits there
-      // instead, with what is said of it, so that no reel is spent on it unasked
-      // nor are the words that came with it lost: they go with it, and are in the box with it, if that is empty, till it has gone
+      // a blurred photo waits there instead of being sent, with what is said of it, so that no reel is spent on it unasked. The words that came
+      // with it go with it, and are in the box with it till it has gone: what was there waits to one side
       const beside = andMake ? notesOf({ words }, { first }) : [];
-      if (beside.length && (blurred.length || !box.value.trim())) put(beside[0]);
+      if (beside.length) put(beside[0]);
+      if (andMake && blurred.length) sayAside();
       if (andMake && !blurred.length) makeFrom(beside, clipped, 'shared');
     } else {
       add(held.words, { andMake });
@@ -1620,12 +1752,14 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   }
   /** Clips `file` on, and has the button that makes the reel wait until it is. */
   const clipOn = (file, more) => { clipping = clipping.then(() => clip(file, more)); return clipping; };   // one after another: a second page waits for the first
-  filer.addEventListener('click', () => files.click());
-  files.addEventListener('change', () => {
+  hears(filer, () => files.click());
+  const chose = () => {
     const chosen = givenFrom({ files: [...files.files], getData: () => '' });
     files.value = '';   // so the same file can be chosen again
     if (chosen) clipOn(chosen.file, chosen);
-  });
+  };
+  files.addEventListener('change', chose);
+  if (files.files?.length) queueMicrotask(chose);   // chosen before this had come, on a slow line (boot.js)
   // anything dropped on the page: a photo or a PDF is clipped on, a link or some words go in the box
   const page = panel.closest('section');
   page?.addEventListener('dragover', (e) => e.preventDefault());
@@ -1644,6 +1778,9 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     // the line keeps as much as it holds and drops the rest without a word: so the page says so
     const room = most - box.value.length + (box.selectionEnd - box.selectionStart);
     if (pasted?.words && pasted.words.length > room) says.textContent = cutShort(first);
+    // a number that stands raised where it was copied is not in the plain words the browser would put in (raisedIn in pagewords.js)
+    const plain = e.clipboardData?.getData('text/plain') ?? '', shown = raisedIn(plain, e.clipboardData?.getData('text/html') ?? '');
+    if (shown !== plain) { e.preventDefault(); put(shown); }
   });
   // Typed or pasted with the keyboard anywhere on the page, not in the line: it goes to the line
   // all the same, as a search page's box takes what is typed at it. On a laptop the home page
@@ -1686,14 +1823,14 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     .then((now) => (Array.isArray(now?.ready) ? now.ready : [])).catch(() => { readyTries = null; return []; }));
   for (const near of ['pointerenter', 'touchstart', 'focusin']) trying?.addEventListener(near, readyNow, { once: true, passive: true });
   for (const one of tries) {
-    one.addEventListener('click', () => {
+    hears(one, () => {
       if (busy || trying.hidden) return;   // out of sight, given way to something of the visitor's own
       const again = picked() === one;
       if (again) {
         ({ link, words: box.value, clipped } = aside ?? { link: null, words: '', clipped: null });
         aside = null;
       } else {
-        if (!aside && !picked() && (link || clipped || box.value.trim())) aside = { link, words: box.value, clipped };
+        putAside();
         link = null;
         clipped = null;
         box.value = tidyNote(asks(one), { first });
@@ -1724,7 +1861,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // one after another, its words there from the first, unless the page is to be still. One
   // ticked is taken out of the box first, as a press of it again does: it goes out of sight with the rest. Nothing is
   // made, and nothing is asked of the service (12 Dec 2026).
-  turn?.addEventListener('click', () => {
+  if (turn) hears(turn, () => {
     if (busy || trying.hidden) return;
     if (picked()) {
       ({ link, words: box.value, clipped } = aside ?? { link: null, words: '', clipped: null });
@@ -1827,6 +1964,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   }
   const wasStopped = trying ? stoppedSays(tab) : '';
   if (wasStopped) says.textContent = wasStopped;
+  sayAside();   // the page let go while something shared was in the box over it
   // a link that came back from a reel that could not be made (settleAsked) is said to have not worked, once, on the home
   // page, and leaves the box: left in it, with Make it gold, it asked to be paid for again. Words that came with it stay.
   const back = trying ? cameBack(tab) : [];

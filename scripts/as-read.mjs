@@ -1,0 +1,81 @@
+// A line as the voice is given it: the figures it would stumble over are put in words. Asked to read "Call 999 now", Peter
+// said "nine hundred and" something, "0800 111 999" came out as a jumble, "2½ tablets" as "two half tablets", and -5°C lost
+// its minus; and at "Pay £212.40 by 10 January, or the bailiffs may come" Peter stopped dead after a word (24 Dec 2026). What is on the screen stays as it was written. Only for English, and for the free voices. Pure: no clock.
+import { figuresSaid, inWords } from '../src/figures.js';
+
+const MONTHS = 'January|February|March|April|May|June|July|August|September|October|November|December';
+const NTH = { 1: 'first', 2: 'second', 3: 'third', 5: 'fifth', 8: 'eighth', 9: 'ninth', 12: 'twelfth', 20: 'twentieth', 30: 'thirtieth' };
+const nth = (n) => NTH[n] ?? (n > 20 ? `${inWords(n - (n % 10))}-${nth(n % 10)}` : `${inWords(n)}th`);
+
+/** One group of a phone number: "0800" is "oh eight hundred", "111" "one one one". */
+const group = (digits) => (/^0[1-9]00$/.test(digits) ? `oh ${inWords(Number(digits[1]))} hundred` : [...digits].map((d) => (d === '0' ? 'oh' : inWords(Number(d)))).join(' '));
+/** A phone number, with a breath between its groups: as they are written, or five and then threes where it is all run together. */
+const rung = (number) => {
+  const groups = number.split(/[ -]+/);
+  return (groups.length > 1 || number.length < 7 ? groups : number.match(/^.{5}|.{1,3}/g)).map(group).join(', ');
+};
+
+const HALVES = { '½': 'a half', '¼': 'a quarter', '¾': 'three quarters', '⅓': 'a third', '⅔': 'two thirds', '⅛': 'an eighth' };
+const SLASHED = { '1/2': '½', '1/4': '¼', '3/4': '¾', '1/3': '⅓', '2/3': '⅔', '1/8': '⅛' };
+const UNITS = { mph: 'miles an hour', 'km/h': 'kilometres an hour', km: 'kilometres', cm: 'centimetres', mm: 'millimetres', kg: 'kilograms', ml: 'millilitres', kWh: 'kilowatt hours', 'm²': 'square metres' };
+const POWERS = { '²': 'squared', '³': 'cubed' };
+const LOW = '₀₁₂₃₄₅₆₇₈₉', RAISED = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+
+const COINS = { '£': ['pound', 'pence'], $: ['dollar', 'cents'], '€': ['euro', 'cents'] };
+const SIZES = { k: 'thousand', m: 'million', bn: 'billion', tn: 'trillion' };
+/** What is so many pounds: a £60 penalty is "a sixty pound penalty". */
+const COSTS = 'bill|cap|charge|coin|deposit|discount|fee|fine|gift|grant|limit|loan|note|payment|penalty|prize|refund|reward|ticket|voucher';
+/** A sum of money as it is said: "two hundred and twelve pounds forty", "two point three million pounds". */
+function money(sign, whole, part, size, of) {
+  const [one, small] = COINS[sign], n = Number(whole.replace(/,/g, ''));
+  if (size || (part && part.length !== 2)) return `${figuresSaid(whole)}${part ? ` point ${[...part].map((d) => inWords(Number(d))).join(' ')}` : ''}${size ? ` ${SIZES[size.toLowerCase()] ?? size}` : ''} ${one}s`;
+  if (n === 0 && part) return `${inWords(Number(part))} ${small}`;
+  const pence = part && part !== '00' ? ` ${part.startsWith('0') ? `and ${inWords(Number(part))} ${small}` : inWords(Number(part))}` : '';
+  return `${inWords(n)} ${one}${n === 1 || (of && !pence) ? '' : 's'}${pence}`;
+}
+
+/** What may come after a number that is rung, or a time: the end of the words about it, or a small word, never a thing there are that many of. */
+const ENDS = '(?=\\s*(?:$|[.,;:!?)"”]|[-–] ))|(?=\\s+(?:or|and|if|from|to|for|now|at|on|in|with|when|free|before|after|as|so|but|instead|straight|until|then|because|unless|while|any|every|each|today|tonight|tomorrow|sharp|emergency|is|this|that)\\b)';
+const RUNG = new RegExp(`\\b((?:ring|rang|ringing|call|calling|called|dial|dialling|phone|phoning|contact|NHS|police (?:are )?on|text(?: \\S+){0,2} to|(?:ring|call|phone|contact|get)\\b[^.!?\\d]{0,40} on)\\s+)(\\d{3,6}|116 \\d{3})(?![\\d%]|[.,]\\d)(?:${ENDS})`, 'gi');
+const TIME_WORD = '(?:by|until|till|before|after|about|around)';
+
+/** `say` with what the voice stumbles over in words. A line with no figures in it comes back as it is. */
+export function asRead(say) {
+  if (!/[\p{N}]/u.test(say)) return say;
+  return say
+    // phone numbers, and the short ones: 999 and 111 wherever they are not so many of something
+    .replace(/(?<![\d.,£$€])(?:\+44 ?(?:\(0\) ?)?|0)\d(?:[ -]?\d){6,10}(?![\d%])/g, (number) => (number.startsWith('+44') ? `plus four four, ${rung(number.replace(/^\+44 ?(?:\(0\) ?)?/, ''))}` : rung(number)))
+    .replace(RUNG, (_, before, number) => `${before}${rung(number)}`)
+    .replace(new RegExp(`(?<![\\d.,£$€-])\\b(999|111|911|112)\\b(?![\\d%]|[.,-]\\d)(?:${ENDS})`, 'g'), rung)
+    // money
+    .replace(/([£$€]\d[\d,.]*(?:k|m|bn)?) ?[-–] ?(?=[£$€]?\d)/g, '$1 to ').replace(/([£$€])(\d[\d,.]*(?:k|m|bn)?) to (?=\d[\d,.]*(?:k|m|bn)?\b(?! ?(?:%|per cent|people|days|weeks|months|years)))/g, '$1$2 to $1')
+    .replace(new RegExp(`([£$€])(\\d{1,3}(?:,\\d{3})+|\\d{1,12})(?:\\.(\\d+))?(?: ?(k|m|bn|tn|thousand|million|billion|trillion)\\b)?(?![\\d\\p{L}])(?=( (?:(?!(?:an?|and|as|by|each|every|for|if|in|no|of|on|or|per|the|to|with|your)\\b)[a-z]+ )?(?:${COSTS})\\b)?)`, 'gu'), (_, sign, whole, part, size, of) => money(sign, whole, part, size, of))
+    // times: 10:05 always is one, and 8.45 where the words round it say so
+    .replace(/(?<![\d.,:£$€])([01]?\d|2[0-3]):([0-5]\d)(?![\d:])/g, (_, hour, minutes) => time(hour, minutes))
+    .replace(/(?<![\d.,£$€])(1?\d)\.([0-5]\d)(?=(?: ?(?:to|and|until|till|or|[-–]) ?1?\d(?:\.[0-5]\d)?)? ?[ap]\.?m\b)( ?)/gi, (_, hour, minutes) => `${time(hour, minutes, true)} `)
+    .replace(new RegExp(`\\b(at )(1\\d|2[0-3]|\\d)\\.([0-5]\\d)(?![\\d%])(?:${ENDS})`, 'gi'), (_, before, hour, minutes) => before + time(hour, minutes))
+    .replace(new RegExp(`\\b(at |${TIME_WORD} (?=\\d+\\.\\d[05]))(1\\d|2[0-3]|\\d)\\.([0-5]\\d)(?![\\d%])(?:${ENDS})`, 'gi'), (_, before, hour, minutes) => before + time(hour, minutes))
+    .replace(/(?<![\d.,£$€])(1\d|2[0-3]|\d)\.([0-5]\d)(?= (?:appointment|bell|boat|bus|class|coach|ferry|flight|kick-off|lesson|performance|service|showing|slot|start|train)\b)/g, (_, hour, minutes) => time(hour, minutes))
+    // halves and quarters
+    .replace(/(?<![\d/.,])(?:(\d+) )?(1\/2|1\/4|3\/4|1\/3|2\/3|1\/8)(?![\d/])/g, (_, whole, part) => `${whole ?? ''}${SLASHED[part]}`)
+    .replace(/(\d+)\s?([½¼¾⅓⅔⅛])/g, (_, whole, part) => `${figuresSaid(whole)} and ${HALVES[part]}`)
+    .replace(/½ (?=an?\b)/g, 'half ').replace(/[½¼¾⅓⅔⅛]/g, (part) => HALVES[part])
+    // from one to another, and below nothing
+    .replace(/(\d ?(?:[ap]m)?) ?[-–] ?(\d+)(?=(?: ?[ap]m\b| (?:[a-z]+ )?(?:days?|weeks?|months?|years?|hours?|minutes?|seconds?|people|times|miles|per cent|degrees)\b|%|°))/gi, '$1 to $2')
+    .replace(/\b((?:ages?|aged|pages|years|weeks|levels|chapters) \d+)[-–](\d+)\b/gi, '$1 to $2').replace(/\b9[-–]5\b/g, 'nine to five')
+    .replace(/(^|[\s(])[-−](?=\d+(?:\.\d+)? ?(?:°|degrees\b))/g, '$1minus ')
+    // what is short for a measure, and what is raised or lowered
+    .replace(/(\b(?:[Aa]n?|[Tt]he|[Tt]his|[Tt]hat|[Yy]our) )?(\d[\d,.]*) ?(mph|km\/h|kWh|m²|km|cm|mm|kg|ml)(?![\p{L}\p{N}²³/])(?=( \p{L})?)/gu, (_, one = '', n, unit, more) => `${one}${n} ${n === '1' || (one && more) ? UNITS[unit].replace(/s\b/, '') : UNITS[unit]}`)
+    .replace(/[₀-₉]/g, (d) => ` ${inWords(LOW.indexOf(d))} `).replace(/([\p{L}\d])([²³])/gu, (_, base, power) => `${base} ${POWERS[power]}`)
+    .replace(/(\d)(⁻?)([⁰¹²³⁴-⁹]+)/g, (_, base, minus, power) => `${base} to the ${minus && 'minus '}${figuresSaid([...power].map((d) => RAISED.indexOf(d)).join(''))}`)
+    // and the day of a month
+    .replace(new RegExp(`(?<!\\d (?:and|to|or) |[-–/.\\d])(\\b[Tt]he )?\\b(\\d{1,2})(?:st|nd|rd|th)? (${MONTHS})\\b`, 'g'), (all, the, day, month) => (day > 0 && day < 32 ? `${the ?? 'the '}${nth(Number(day))} of ${month}` : all))
+    .replace(/ {2,}/g, ' ').replace(/ (?=[.,!?])/g, '');
+}
+
+/** A time as it is said: "ten oh five", "seven o'clock", and with `half` told which half of the day comes after, "seven". */
+function time(hour, minutes, half = false) {
+  const h = Number(hour);
+  if (minutes !== '00') return figuresSaid(`${h}:${minutes}`);
+  return h === 0 ? 'midnight' : h > 12 ? `${inWords(h)} hundred` : half ? inWords(h) : `${inWords(h)} o'clock`;
+}

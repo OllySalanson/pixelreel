@@ -4,7 +4,7 @@
 // explain: a link or a few words, some writing, a PDF, a Word document or a picture.
 import { ABOUT_MAX, CHAIN_MAX, EMPTY_FILE_SAYS, fewWords, fileKind, linkSays, linksSay, LINK_MAX, NOTE_MAX, NOTES_MAX, noteFits, NOTHING_SAYS, PDF_MAX, PICTURE_MAX, saysSomething, TEXT_MAX } from '../site/js/given.js';
 import { ANYWHERE, guessPlace, isPlace } from '../site/js/place.js';
-import { DocxError, wordsOfDocx } from './docx.mjs';
+import { DocxError, PICTURE_HERE, wordsOfDocx } from './docx.mjs';
 
 export { ABOUT_MAX, CHAIN_MAX, NOTE_MAX, NOTES_MAX, PDF_MAX, PICTURE_MAX, TEXT_MAX };
 
@@ -173,6 +173,10 @@ const UNREADABLE_FILE = 'Pixel Reel can read a PDF, a Word document, a photo, or
 /** What is said of a Word document that cannot be read (locked or broken), or that has no words in it (pictures alone). */
 const UNREADABLE_WORD = 'That Word document could not be read. Save it as a PDF, then give it again.';
 const WORDLESS_WORD = 'That Word document has no words in it to read. Save it as a PDF, then give it again.';
+/** And of one that is a picture with a line or two beside it: the reel was of the line, and said nothing of the letter in the picture (24 Dec 2026). */
+const PICTURED_WORD = 'That Word document is mostly a picture, and we cannot read a picture in one. Save it as a PDF, then give it again.';
+/** The fewest words a Word document with a big picture in it has beside it to be made a reel of, as a PDF has (WORDS_LEAST in pdf.mjs). */
+const BESIDE_PICTURE_LEAST = 20;
 
 /**
  * A file the visitor gave, from its own bytes, which must begin as a PDF ({ kind: 'pdf', data })
@@ -203,6 +207,7 @@ function docxOf(bytes) {
     throw new TryError(err.why === 'big' ? TOO_MUCH : UNREADABLE_WORD);
   }
   if (words === null) throw new TryError(UNREADABLE_FILE);
+  if (words.includes(PICTURE_HERE) && (words.replaceAll(PICTURE_HERE, '').match(/[\p{L}\p{N}]+/gu) ?? []).length < BESIDE_PICTURE_LEAST) throw new TryError(PICTURED_WORD);
   if (!words.trim()) throw new TryError(WORDLESS_WORD);
   return { kind: 'docx', text: tidyText(words) };
 }

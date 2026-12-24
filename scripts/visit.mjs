@@ -24,9 +24,12 @@
 // the second they would wait for its answer.
 //
 // It visits https://pixelreel.pro unless told otherwise: --stand visits this branch's own site,
-// stood up there with scripts/flow-stand.mjs, where a reel costs nothing; --page= any other
-// address, or a page on the branch by its path, such as a draft. For stills of a page at a
-// phone's width and a laptop's there is one written already:
+// stood up there with scripts/flow-stand.mjs, where a reel costs nothing, and is the one to choose
+// unless it is the live site itself you want to see: a new browser asks that for about 105 files
+// to open one page, and visits have been most of what it answered in a day. A visit that opens
+// several there takes `const browser = keeps(await chromium.launch());` from scripts/once.mjs, and
+// asks for each once. --page= is any other address, or a page on the branch by its path, such as a
+// draft. For stills of a page at a phone's width and a laptop's there is one written already:
 // node scripts/visit.mjs scripts/visit-look.mjs <folder> --page=draft.html
 //
 // --on=main runs a visit that is on main already, as it is there, whatever is checked out here, and --at= as

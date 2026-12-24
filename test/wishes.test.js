@@ -10,6 +10,7 @@ describe('a wish typed in the box', () => {
   it('that cannot be met is said on the reel\'s page, in words of its own', async () => {
     const { cannotSays } = await import('../site/js/watch.js');
     for (const cannot of ['language', 'voice']) assert.match(cannotSays(cannot) ?? '', /^We cannot .*you asked for/, cannot);
+    for (const [cannot, word] of [['photo', 'picture of your own'], ['music', 'music'], ['ownvoice', 'your own voice'], ['long', 'minutes']]) assert.ok(cannotSays(cannot)?.includes(word) && !cannotSays(cannot).includes('type'), cannot);
     assert.equal(cannotSays('logo'), null, 'the page comes with that one');
     const how = cannotSays('german');
     assert.equal(how, 'For this reel in German, type "in German please" in the box on this page.');
@@ -76,6 +77,36 @@ describe('a wish typed in the box', () => {
     for (const note of ['Explain mortgages, read by a man', 'why is the sky blue, in an American accent', 'Explain tides in a deep voice', 'Tell me about tides, read by Morgan', 'explain tides, read aloud by a posh lady', 'explain tides with a Scottish voice please']) assert.deepEqual(wish(note), { cannot: 'voice' }, note);
     for (const note of ['Why do people have an American accent', 'How is the shipping forecast read by the BBC', 'What makes a deep voice deep?', 'Hugh is my grandad, what does he need for his passport', 'Why was the will read by a solicitor', 'Tell me about singers with a deep voice', 'A story about a girl with a squeaky voice', 'Tell me about the poem read by a president', 'Write about a poem read by Hugh at a funeral', 'My story was read by Hugh, my teacher', 'my story was read by Harper.', 'Tell me about the poem read by Hugh', 'The bit at the end, read by Hugh at the funeral, made me cry', 'My brother, Hugh, has a deep voice', 'I like the reel read by Hugh', 'the forecast is read by lots of people', 'My meter was changed, read by an engineer', 'I lost my job, told by text', 'I am in trouble, told by my landlord', 'Short cartoons with a warm voice']) assert.deepEqual(wish(note), {}, note);
     assert.deepEqual(wish('Explain mortgages in French, read by Hugh'), { language: 'french', narrator: 'hugh' }, 'both');
+  });
+
+  it('that may be about a language, or for it, is made as it was, and its page says how to have the other', () => {
+    for (const note of ['how do planes fly in french', 'Why is the sky blue in French?', 'How do planes fly (French)']) assert.deepEqual(wish(note), { perhaps: 'french' }, note);
+    for (const note of ['how do you say hello in french', 'how do nouns work in french', 'what are the days of the week in French', 'how do silent letters work in French', 'what is butterfly in French', 'how do i pass my speaking test in french', 'What counts as rude in Japanese'])
+      assert.deepEqual(wish(note), {}, note);
+  });
+
+  it('is heard with why, or who it is for, after it', () => {
+    // "explain council tax in Arabic please, my mum does not read English" came in English, and said nothing of Arabic (24 Dec 2026)
+    for (const note of ['explain council tax in Arabic please, my mum does not read English', 'Explain council tax in Urdu for my dad', 'can you explain this bill in Polish please as my nan cannot read English', 'tell me about the bin rules in Arabic, she does not speak English']) assert.deepEqual(wish(note), { cannot: 'language' }, note);
+    for (const note of ['explain council tax in French please, my mum does not read English', 'Explain council tax in French for my mum', 'explain council tax in French so my mum can follow it']) assert.deepEqual(wish(note), { language: 'french' }, note);
+    for (const note of ['In French, please help', 'my mum got a letter in French please, she does not read it', 'explain the verbs in French please, my teacher is off', 'explain how to order food in French for my holiday', 'Why do people queue in France for bread']) assert.deepEqual(wish(note), {}, note);
+  });
+
+  it('is heard however who it is for is written after it, with a comma or none', () => {
+    for (const note of ['what is a smart meter in Punjabi please for my dad', 'what is a smart meter in Urdu please, for my mum', 'how does the NHS app work, in Welsh, for my carer', 'please do it in Bengali she cannot read English', 'explain bin day in Polish please my neighbour cannot read English'])
+      assert.deepEqual(wish(note), { cannot: 'language' }, note);
+    // or asks for the word: so it is made in English, and the page says how to have the other
+    assert.deepEqual(wish('what is a smart meter in Spanish please for my dad'), { perhaps: 'spanish' });
+    for (const note of ['how does the NHS app work, in Spanish, for my carer', 'please do it in French she cannot read English', 'explain the bins in Portuguese for my cleaner', 'explain bin day in Spanish for our lodger'])
+      assert.deepEqual(wish(note), { language: note.includes('French') ? 'french' : note.includes('Portuguese') ? 'portuguese' : 'spanish' }, note);
+    for (const note of ['my cleaner writes to me in Portuguese for my records', 'how do I write a birthday card in French for my nan', 'how do you say thank you, in Spanish, for my carer', 'explain the past tense in French for my exam', 'What is the word for bread in French for my crossword', 'explain how to swear in French for my book'])
+      assert.deepEqual(wish(note), {}, note);
+  });
+
+  it('that nobody may have made says nothing where it could not be met', () => {
+    const only = (note) => wishIn({ kind: 'notes', notes: [note] }, { languages: [], narrators });
+    for (const note of ['how do planes fly in french', 'How do planes fly (French)']) assert.deepEqual(only(note), {}, note);
+    assert.deepEqual(only('Explain my letter in French please'), { cannot: 'language' }, 'plainly asked for');
   });
 
   it('is never looked for in a letter or a link', () => {
