@@ -1714,7 +1714,7 @@ added on 12 December 2026, after a question about today's football scores.
   site's own address where that will not do. Anything Claude says was checked is never taken.
   The reel keeps them, and the day in Britain, as `checked` in its status (`{ on, from }`,
   `site/js/checked.js`), and says them twice: in place of its last scene's caption, in its
-  own language ("Checked on 12 December. From: Sky Sports and LiveScore.", `Reels.write`;
+  own language ("Checked on 12 December 2026. From: Sky Sports and LiveScore.", with its year, as reels are kept for good, `Reels.write`;
   a last scene that had its caption read aloud keeps those words to say), and under the
   player on its page, each site a link to its page (`checkedHtml` in `service/site.mjs`, and
   `play.json`'s `checked` for a page opened while it was written, `watch.js`). A reel that
