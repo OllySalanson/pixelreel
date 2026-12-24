@@ -1201,7 +1201,7 @@ describe('the website with the front door on', () => {
   it('asks whoever has just made their last reel without an account to join, beside it, with the ways in to press there', () => {
     const page = (more = {}, name = 'reel') => sitePage(name, 'https://reels.example', { door: { ...door, free: { most: 5, period: 'month' }, ...more }, values: { here: 'on', reelid: 'abcdefghijklmnopqrstuv', reeltitle: 'Tea' } });
     const ask = /<div class="mynotes-ask" id="mynotes-ask">[\s\S]*?\n {2}<\/div>/.exec(page())[0];
-    assert.deepEqual([...ask.matchAll(/<(?:h2|p|span)[^>]*>([^<]+)</g)].map(([, words]) => words), ['Make another?', '5 free reels every month.', 'Continue with Google', 'Continue with Facebook', 'Continue with Microsoft', 'Use my email', 'No password, and no card. We only ask for your email address.']);
+    assert.deepEqual([...ask.matchAll(/<(?:h2|p|span)[^>]*>([^<]+)</g)].map(([, words]) => words), ['Make another?', '5 free reels every month.', 'Continue with Google', 'Continue with Facebook', 'Continue with Microsoft', 'Use my email', 'No password, and no card.']);
     assert.match(ask, /<button class="btn join-way" type="button" data-open="account"/);
     assert.doesNotMatch(ask, / id="account-/, 'the panel has those names');
     // no wider than its box, however large the reader's own letters: at 125% on a phone it read "3 free reels every mont" (24 December 2026)
@@ -1431,12 +1431,11 @@ describe('the website with the front door on', () => {
   // 24 Dec 2026: having pressed Get 80, people read "Then you can get 80 new films a month. No card." and wondered whether they had pressed the right key
   it('says what they are signing in to buy, over the ways in, until the number is on its way', async () => {
     const page = accountPage((path) => (path === '/account' ? Response.json({ signedIn: false }) : path === '/account/email' ? Response.json({ sent: true, to: 'jo@example.org' }) : Response.json({}, { status: 404 })));
-    const top = page.elements.get('account-top'), shown = () => [top.classList.contains('account-ticket'), ...top.children.map((one) => one.textContent ?? one)];
+    const ticket = { textContent: '80 reels £6 a month' }, top = page.elements.get('account-top'), shown = () => [top.classList.contains('account-ticket'), ...top.children.map((one) => one.textContent ?? one)];
     try {
-      globalThis.document.createElement = () => ({});
       const front = startDoor(), said = 'Sign in first. Nothing is paid yet.';
-      front.signUp('', { said, to: { name: '80 reels a month, £6' } });
-      assert.deepEqual(shown(), [true, '80 reels a month, £6', said]);
+      front.signUp('', { said, to: ticket });
+      assert.deepEqual(shown(), [true, ticket.textContent, said]);
       front.signUp(SIGN_UP_SAYS.more);
       assert.deepEqual(shown(), [false, 'Sign in to make more: 5 free reels every month.'], 'nobody buying anything has none');
     } finally {

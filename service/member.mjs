@@ -138,7 +138,10 @@ export function plansHtml({ free, till }, { escape }) {
       </div>
     </div>
     <div class="wrap"><div class="till-pay" id="till-pay" hidden>
-      <h1 id="till-title" tabindex="-1"></h1>
+      <div class="till-head">
+        <div id="till-ticket" aria-hidden="true"></div>
+        <h1 class="till-any sr-only" id="till-title" tabindex="-1"></h1>
+      </div>
       <ul class="till-days" id="till-days" role="list"></ul>
       <div class="till-more till-first">
         <p class="till-any">Stop any time, in one press.</p>
@@ -152,8 +155,6 @@ export function plansHtml({ free, till }, { escape }) {
         <a class="btn btn-gold" id="till-bank" target="_blank" rel="noopener" hidden>Go to the check</a>
         <button class="btn btn-paper" type="button" id="till-back">Back</button>
       </div>
-      <div class="till-more">
-        <p id="till-by"></p>${whoHtml(till) || '\n        <p class="you-small" id="till-seller" data-nosnippet></p>'}
-      </div>
+      ${whoHtml(till) || '<p class="you-small" id="till-seller" data-nosnippet></p>'}
     </div></div>`;
 }
