@@ -117,6 +117,17 @@ describe('what someone gives the page', () => {
     assert.deepEqual(givenFrom(transfer({ 'text/plain': '  Dear Sam,\nPay up.  ' })), { words: 'Dear Sam,\nPay up.' });
     assert.equal(givenFrom(transfer({ 'text/html': '<b>x</b>' })), null);
     assert.equal(givenFrom(null), null);
+    // ten to the sixth, copied from a page or from Word, is 106 in its plain words, and no more than that is known of it without its markup (24 Dec 2026)
+    const copied6 = (html, plain) => givenFrom(transfer({ 'text/html': `<html><body><!--StartFragment-->${html}<!--EndFragment--></body></html>`, 'text/plain': plain }), { words: true })?.words;
+    assert.equal(copied6('<p>All 106 of us saw 10<sup class="x">6</sup> stars, 10<sup><span>\u22123</span></sup> m across.</p>', 'All 106 of us saw 106 stars, 10\u22123 m across.'), 'All 106 of us saw 10\u2076 stars, 10\u207b\u00b3 m across.');
+    assert.equal(copied6('<p>It is 25&nbsp;m<sup>2</sup> &amp; more</p>', 'It is 25\u00a0m2 & more'), 'It is 25\u00a0m\u00b2 & more');
+    assert.equal(copied6('<span>Solve x</span><span style="font-size:0.6em;vertical-align: super">2</span><span> = 9</span>', 'Solve x2 = 9'), 'Solve x\u00b2 = 9', 'as Google Docs marks one');
+    assert.equal(copied6('<sup>2</sup>H is heavy', '2H is heavy'), '\u00b2H is heavy');
+    for (const [html, plain] of [['The 4<sup>th</sup> of May', 'The 4th of May'], ['<p>Saw 10<sup>6</sup></p>', 'Something else, 106'], ['It is <sup>', 'It is'], ['', 'In 106 days'], [`x<sup>${'9'.repeat(500)}`, 'x9']]) assert.equal(copied6(html, plain), plain, html.slice(0, 40));
+    const at = performance.now();
+    copied6('<sup>'.repeat(200_000), '6'.repeat(2_000));
+    copied6('a<sup>6</sup> '.repeat(20_000), 'b6 '.repeat(20_000));
+    assert.ok(performance.now() - at < 2_000, 'and a copied page made to be slow is not');
     // copied from a spreadsheet: its words, and a picture of them
     const sheet = transfer({ 'text/plain': 'Gas\t£41' }, [file('image.png', 'image/png', PNG)]);
     assert.deepEqual(givenFrom(sheet, { words: true }), { words: 'Gas\t£41' }, 'pasted words win over a picture of the same words');
