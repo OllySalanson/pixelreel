@@ -477,12 +477,14 @@ export const carefulOf = (source, { by = null, topic = null } = {}) => paperIn(s
  * throws a PdfError where they cannot all be read), and a picture as it is. { source, rule }: `source` for ask(), and
  * `rule` to go after it, or null where no paper was given (paperIn).
  */
-async function inWords(source, { readPdf, signal }) {
+async function inWords(source, { readPdf, signal, onPaper = () => {} }) {
   if (!paperIn(source)) return { source, rule: null };
   const wordsOf = async (file) => {
     if (file.kind !== 'pdf') return file.text;
     try {
-      return await readPdf(Buffer.from(file.data, 'base64'), { signal });
+      const words = await readPdf(Buffer.from(file.data, 'base64'), { signal });
+      onPaper(words);
+      return words;
     } catch (err) {
       // one locked with a password is not handed to Claude, which cannot open it either
       if (err instanceof PdfError && err.why === LOCKED) throw new TryError(LOCKED_PDF_SAYS, { free: true, final: true });
@@ -720,7 +722,7 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
     }
   }
 
-  async function write(source, { before = null, problems = null, deeper = false, onProgress = () => {}, fetched = [], found = [], onSearch = () => {}, onCost = () => {}, onLookUp = () => {}, onGiven = () => {}, onChosen = () => {}, onPicked = () => {}, signal = null, looked = null, first = false, keep = FIVE_MINUTES, opens = readPage, looks = null } = {}) {
+  async function write(source, { before = null, problems = null, deeper = false, onProgress = () => {}, fetched = [], found = [], onSearch = () => {}, onCost = () => {}, onLookUp = () => {}, onGiven = () => {}, onChosen = () => {}, onPicked = () => {}, onPaper = () => {}, signal = null, looked = null, first = false, keep = FIVE_MINUTES, opens = readPage, looks = null } = {}) {
     // a reel being mended keeps the sources its search gave it: the mend never searches, and Claude is not shown them
     let carried = null;
     if (before && typeof before === 'object' && Object.hasOwn(before, 'checked')) ({ checked: carried, ...before } = before);
@@ -755,7 +757,7 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
     const pages = opens ? 0 : named.length;
     // a paper (paperIn) is only material to explain, for Claude as for the other writer, which is asked too whether it is one Claude writes (inWords).
     // A reel being mended has it already, in the request it was written for
-    const { source: shownAs, rule } = before ? { source, rule: null } : handsOver ? await inWords(source, { readPdf, signal }) : { source, rule: paperIn(source) ? materialRule(source) : null };
+    const { source: shownAs, rule } = before ? { source, rule: null } : handsOver ? await inWords(source, { readPdf, signal, onPaper }) : { source, rule: paperIn(source) ? materialRule(source) : null };
     // how far its answer holds is asked only where its reel may be kept for others (saved.mjs), and again as it is put right. A reel of what was looked up is never kept
     const reach = pictures !== 'cards' && shareable(source) ? REACH_ASK : null;
     let fetches = 0;   // the pages fetched so far, by the API's count
@@ -1207,11 +1209,12 @@ function whyOf(err) {
  * too, and the one mended is taken only if it wastes less. `onPadded(problems)` is told.
  * `onCost(cents)` is told what each reply cost as it comes, whatever becomes of the reel (the front door's money, money.mjs).
  * `onChosen(so)` is told whether Claude chose the pictures its writer is told of (answered in hints.mjs), and `onPicked(names)` all it chose, once it has.
+ * `onPaper(words)` is told a PDF's words as they are read here (inWords), before anything is written from them.
  * `onAgain(problems)` is told of a reel sent back to be put right, and `onHandOver({ model, why, to })` of one handed to
  * another writer, which starts again: what was shown of it so far is gone. Resolves with what `check` gave; throws what
  * the last writer to try threw.
  */
-export async function writeChecked(writer, source, { check, named = (reel) => reel, onProgress = () => {}, onSearch = () => {}, onThin = () => {}, onPadded = () => {}, onAgain = () => {}, onHandOver = () => {}, onChosen = () => {}, onPicked = () => {}, onCost: told = () => {} }) {
+export async function writeChecked(writer, source, { check, named = (reel) => reel, onProgress = () => {}, onSearch = () => {}, onThin = () => {}, onPadded = () => {}, onAgain = () => {}, onHandOver = () => {}, onChosen = () => {}, onPicked = () => {}, onPaper = () => {}, onCost: told = () => {} }) {
   const writers = writer.writers?.(source) ?? [writer];
   let cents = 0, from = null, gaveUp = null, careful = false;   // `careful`: Claude, writing first, said it is of a paper about somebody's health, money or rights
   const onCost = (spent) => { cents += spent; told(spent); };
@@ -1220,7 +1223,7 @@ export async function writeChecked(writer, source, { check, named = (reel) => re
     const by = () => ({ model: write.made?.model ?? null, cents: cents4(cents), ...(from ? { from } : {}), ...(careful ? { careful } : {}) });
     let looked = false;   // whether this reel was looked up, or could not be
     let given = null;   // what it was made from, for whoever checks its facts (facts.mjs)
-    const asked = { onProgress, onSearch: (so) => { looked ||= so.spent || so.searches > 0; onSearch(so); }, onCost, onGiven: (what) => { given = what; }, onChosen, onPicked, ...(gaveUp ? { gaveUp } : {}) };
+    const asked = { onProgress, onSearch: (so) => { looked ||= so.spent || so.searches > 0; onSearch(so); }, onCost, onGiven: (what) => { given = what; }, onChosen, onPicked, onPaper, ...(gaveUp ? { gaveUp } : {}) };
     const handOver = (err) => {
       if (last || !(err instanceof Error) || err.final) throw err;   // `final`: no other writer could do better (TryError)
       gaveUp = err;
