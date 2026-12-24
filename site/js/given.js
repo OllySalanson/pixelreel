@@ -193,6 +193,11 @@ export const monthEnds = (at) => {
 /** When a `period` ('day' or 'month', as an allowance counts: service/door.mjs) that `at` is in ends. */
 export const periodEnds = (period, at) => (period === 'month' ? monthEnds(at) : dayEnds(at));
 
+/** `zone`, or undefined, which is the visitor's own, for none, or one this browser has no name for. */
+export const zoneHere = (zone) => {
+  try { return zone ? new Intl.DateTimeFormat('en', { timeZone: zone }).resolvedOptions() && zone : undefined; } catch { return undefined; }
+};
+
 /**
  * When new reels come back, in words, for a line that says the day's (or the month's) are all made: `back` (dayEnds,
  * monthEnds) as a time on the visitor's own clock (`zone`, their browser's unless given), "midnight", "4 pm", "11 am
@@ -203,8 +208,11 @@ export function backSays(back, at = {}) {
   return when && `More ${when}.`;
 }
 
-/** When that is, alone: "on 1 January", "from midnight", "from 11 am tomorrow". Empty for no `back`. */
-export function backWhen(back, { now = Date.now(), zone = undefined } = {}) {
+/**
+ * When that is, alone: "on 1 January", "from midnight", "from 11 am tomorrow". Empty for no `back`. An hour is said on the clock in
+ * front of them, and a day in `kept`, the time zone a month that is paid for was bought in, as everything else says it (daySays, till.js).
+ */
+export function backWhen(back, { now = Date.now(), zone = undefined, kept = undefined } = {}) {
   if (!Number.isFinite(back)) return '';
   const day = (ms) => new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(ms);
   const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: zone, hour: 'numeric', minute: '2-digit', hourCycle: 'h23' }).formatToParts(back).map((part) => [part.type, part.value]));
@@ -216,7 +224,7 @@ export function backWhen(back, { now = Date.now(), zone = undefined } = {}) {
   // at 10:13 pm said "from 10:13 pm on 23 January" for all of that month
   const ends = midnight ? day(back - 60_000) : day(back);
   if (ends === day(now) || (!midnight && ends === day(now + DAY_MS))) return `from ${time}${ends === day(now) ? '' : ' tomorrow'}`;
-  return `on ${new Intl.DateTimeFormat('en-GB', { timeZone: zone, day: 'numeric', month: 'long' }).format(back)}`;
+  return `on ${new Intl.DateTimeFormat('en-GB', { timeZone: zoneHere(kept) ?? zone, day: 'numeric', month: 'long' }).format(back)}`;
 }
 
 /** What a refusal from the service says (its `error`), with when new reels come back where it says (`back`), or `fallback`. */

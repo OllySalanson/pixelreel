@@ -596,6 +596,8 @@ html[data-asked] .watch .reel-big { visibility: hidden; }   /* its poster was pr
    under the picture moves when it comes or goes. Framed as the keys under it are */
 .reel-stop { grid-column: 1 / -1; justify-self: start; max-width: 100%; margin-top: calc(var(--u) * 3 - 1.375rem * 1.45); margin-bottom: calc(var(--u) * 2); min-height: 2.75rem; padding: 0.4rem 1rem; font-weight: 700; font-size: 1.0625rem; line-height: 1.2; color: var(--cream); background: var(--dusk); border: 0; cursor: pointer;
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--frame), 0 var(--u) 0 0 var(--frame), calc(var(--u) * -1) 0 0 0 var(--frame), var(--u) 0 0 0 var(--frame); }
+/* and it stays where it is as the reel is given its name, on one line or on two: the room kept for a longer one (holdCaption, player.js) goes over it, not under */
+.reel.is-waiting .reel-cap:has(> .reel-stop) { grid-template-rows: auto 1fr auto; }
 @media (hover: hover) { .reel-stop:hover { background: #2f5d8a; } }
 .reel-stop:disabled { opacity: 0.6; cursor: default; }
 .reel-stop[hidden], html:not([data-scripts]) .reel-stop { display: none; }

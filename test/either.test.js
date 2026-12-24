@@ -421,20 +421,27 @@ describe('two writers as one', () => {
   });
 
   it('lets the other carry on once its first whole scene has come', async () => {
-    // the whole reel streams in, slowly, after its first scene: no wait cuts it off. Its first scene comes in about 0.3 s, and the
-    // whole of it in about 1.1 s, past the wait for a first scene (a stand-in that went on after it was stopped once hid that it was not)
-    const titles = ['Kettle', 'Pour', 'Steep', 'Milk', 'Stir', 'Drink'];
-    const body = streamed(JSON.stringify({ ...tea, scenes: titles.map((title) => ({ ...tea.scenes[0], title })) }), { pieces: 4 });
+    // the first scene comes at once, and each of the five after it 250 ms on, so the whole takes 1.25 s, past the wait for a first
+    // scene: no wait cuts it off (a stand-in that went on after it was stopped once hid that it was not). In whole scenes, not in
+    // hundreds of pieces 3 ms apart, which came too late for the first of them on a computer with much else to do
+    const reel = { ...tea, scenes: ['Kettle', 'Pour', 'Steep', 'Milk', 'Stir', 'Drink'].map((title) => ({ ...tea.scenes[0], title })) }, text = JSON.stringify(reel);
+    const ends = reel.scenes.map((scene) => { const said = JSON.stringify(scene); return text.indexOf(said) + said.length + 1; });
+    const [, ...rest] = streamed(text, { pieces: text.length }).split(/(?<=\n\n)/);   // what comes after the words: that it is done, and what it cost
     const slowly = () => new Response(new ReadableStream({
       async start(controller) {
-        for (let at = 0; at < body.length; at += 40) { controller.enqueue(new TextEncoder().encode(body.slice(at, at + 40))); await new Promise((ok) => setTimeout(ok, 3)); }
+        const send = (line) => controller.enqueue(new TextEncoder().encode(line));
+        for (const [i, end] of ends.entries()) {
+          if (i) await new Promise((ok) => setTimeout(ok, 250));
+          send(`data: ${JSON.stringify({ id: 'gen-1', provider: 'Google', choices: [{ delta: { content: text.slice(ends[i - 1] ?? 0, i === ends.length - 1 ? undefined : end) } }] })}\n\n`);
+        }
+        rest.forEach(send);
         controller.close();
       }
     }));
     const started = Date.now();
-    const { by } = await written(twoOf(fakeFetch({ body: slowly }), fakeClaude(), { firstWithin: 600, gapWithin: 600 }).writer, notes('tea'));
+    const { by } = await written(twoOf(fakeFetch({ body: slowly }), fakeClaude(), { firstWithin: 1000, gapWithin: 1000 }).writer, notes('tea'));
     assert.equal(by.model, EMBER);
-    assert.ok(Date.now() - started > 600, 'longer than the wait for a first scene');
+    assert.ok(Date.now() - started > 1000, 'longer than the wait for a first scene');
   });
 
   it('hands it to Claude when its next whole scene has not come in time, its host gone quiet part of the way through', async () => {

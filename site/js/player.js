@@ -6,7 +6,7 @@ import { screenKeeper } from './awake.js';
 import { calm, onComfortChange } from './calm.js';
 import { sentenceAt, sentencesOf } from './follow.js';
 import { pacedClock, rateOf } from './pace.js';
-import { endAtWord, HUSHED, keepSound, keepStarts, loadReel, ROOM, soundKeptOff, STILL, unreached, UNREACHED } from './reels.js';
+import { HUSHED, keepSound, keepStarts, loadReel, ROOM, soundKeptOff, STILL, unreached, UNREACHED } from './reels.js';
 import { createKit, H, W } from '../../src/kit.js';
 import { createNarrator } from '../../src/narrator.js';
 import { saidNow, scenesOf, takeScenes } from '../../src/late.js';
@@ -1159,29 +1159,7 @@ export class ReelPlayer {
     cap.style.minHeight = `${Math.max(most, kept)}px`;
   }
 
-  /**
-   * `text` as it may go under the picture in the room already kept for a name: whole if it fits, or else cut at a
-   * word, and marked so. What was asked for may be a long question: on a line more than the room a reel's name keeps
-   * (LONG_NAME, watch.js), it moved everything under the picture down the moment Make it opened its page, 38
-   * pixels at 1536 x 730 (round 80, Lee).
-   */
-  fitName(text) {
-    const cap = this.title.parentElement, room = parseFloat(cap.style.minHeight);
-    if (!room || !this.title.offsetWidth) return text;
-    const now = this.title.textContent, words = text.replace(/…$/, '').split(' ');
-    cap.style.minHeight = '';
-    let fit = text;
-    this.title.textContent = text;
-    for (let n = words.length - 1; n > 0 && cap.getBoundingClientRect().height > room + 0.5; n--) {
-      fit = endAtWord(words.slice(0, n).join(' '));
-      this.title.textContent = fit;
-    }
-    this.title.textContent = now;
-    cap.style.minHeight = `${room}px`;
-    return fit;
-  }
-
-  /** A name the page shows under the picture while the reel is made (what was asked for, then its own): its room is kept from now on. */
+  /** A name the page shows under the picture while the reel is made (that it is being made, then its own): its room is kept from now on. */
   keepNameRoom(name) {
     if (name && !this.names.includes(name)) this.names.push(name);
     this.holdCaption();
