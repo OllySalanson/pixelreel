@@ -2117,12 +2117,8 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .account-says { margin: 0; max-width: none; font-weight: 700; color: var(--box-mark); overflow-wrap: anywhere; }   /* their address is in it: a long one held the panel wider than a small phone, with Close off the edge */
 .account-says:empty { display: none; }
 .account-top:not(.account-ticket) { display: contents; }
-/* what they are signing in to buy, carried with them from the plans page, its pictures too: in words alone they were not sure they had pressed the right key */
-.account-ticket { display: grid; gap: 0.5rem; margin: calc(var(--u) * 2); padding: 0.8rem 0.85rem 0.9rem; color: var(--cream); background: var(--night); box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep); }
-.account-ticket > p { margin: 0; max-width: none; line-height: 1.35; color: inherit; }
-.account-ticket > p:first-child { font-weight: 800; font-size: 1.25rem; }
-.account-ticket > .account-says { font-weight: 400; font-size: 1.125rem; }
-.account-ticket > svg { display: block; width: min(100%, 278px); height: auto; image-rendering: pixelated; }
+.account-ticket { display: grid; gap: 0.6rem; }
+.account-ticket > .account-says { font-size: 1.125rem; color: inherit; }
 .account:has(.account-ticket) .join-no-card { display: none; }
 .account .account-form .account-says { padding-inline-start: 0.75rem; box-shadow: inset var(--u) 0 0 var(--red); }   /* what is wrong, beside the box it is typed in */
 /* The account's own page (/you: youHtml, service/member.mjs): their plan on a band of night, the way to more on it where there is
@@ -2200,11 +2196,23 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .till-move { padding: 0.5rem 0; }
 .till-move input:disabled { cursor: progress; }
 .till-move .you-small { display: block; }
+/* The ticket (site/js/ticket.js): what they are buying, on the way in and on the step before paying. The paper is drawn, `--cell` to a cell, and stands over
+   its own top edge, where Reelie's cap is; the words are the page's own, as the seat had them */
+.ticket { --cell: 3px; position: relative; isolation: isolate; box-sizing: border-box; display: grid; align-content: center; width: 100%; max-width: 31.5rem; min-height: calc(var(--cell) * 30); margin: calc(var(--cell) * 5) 0 0; padding: calc(var(--cell) * 6) calc(var(--cell) * 40) calc(var(--cell) * 7) calc(var(--cell) * 9); color: #fffdf4; -webkit-user-select: none; user-select: none; }
+.ticket[popover] { position: fixed; inset: auto; margin: 0; max-width: none; border: 0; background: none; overflow: visible; pointer-events: none; }
+.ticket > canvas { position: absolute; z-index: -1; left: 0; bottom: 0; pointer-events: none; }
+.ticket > p { max-width: none; margin: 0; font-size: 1.125rem; line-height: 1.15; }
+.ticket-many { font-weight: 700; }
+.ticket-many b { font-size: 1.6em; font-weight: 800; letter-spacing: -0.02em; }
+.ticket-price strong { font-size: 1.6em; font-weight: 800; letter-spacing: -0.03em; }
+@media (min-width: 64rem) {
+  .till-pay .ticket { --cell: 4px; }
+  .till-pay .ticket > p { font-size: 1.5rem; }
+}
 /* The step before paying, in the place of the plans and all that is said round them: two leaves off a calendar, what is taken today
    and what is taken next, and how to stop, which is what everybody asks, in big words before Pay, with the rest: beside them where
    there is room, else between them and Pay. What is said of Stripe and who sells is under Pay, or a small phone's first screen has no Pay on it */
 .till-pay { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem 3.5rem; align-items: start; }
-.till-pay h1 { max-width: none; font-size: clamp(2.6rem, 4.2vw + 1rem, 4.75rem); line-height: 1.06; letter-spacing: -0.025em; }
 .till-days { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.25rem), 1fr)); max-width: 31.5rem; gap: calc(var(--u) * 2 + 0.75rem); margin: var(--u); padding: 0; list-style: none; text-align: center; }
 .till-days li { padding-bottom: 0.9rem; background: var(--card); box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line); }
 .till-days span { display: block; padding: 0.35rem 0.25rem; background: var(--dusk); color: #ffffff; font: 1.75rem/1.2 var(--pixel); }
@@ -2297,7 +2305,7 @@ html[data-priced="wait"] [data-prices] .seat-price strong { visibility: hidden; 
 .till-pay .who-from { margin-top: 0; }
 @media (min-width: 64rem) {
   .till-pay { grid-template: auto auto auto auto auto 1fr / auto minmax(0, 1fr); }
-  .till-pay h1 { grid-column: 1 / -1; }
+  #till-ticket { grid-column: 1 / -1; }
   .till-days { grid-template-columns: repeat(2, 15rem); max-width: none; }
   .till-pay > :is(.till-move, .account-says, .till-more:last-child) { max-width: 33rem; }   /* no line of theirs widens the leaves' column, and squeezes the one beside it */
   .till-first { grid-area: 2 / 2 / span 5; }   /* beside the leaves and Pay, which stay together */

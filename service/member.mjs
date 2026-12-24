@@ -161,7 +161,8 @@ export function plansHtml({ free, till }, { escape }) {
       </div>
     </div>
     <div class="wrap"><div class="till-pay" id="till-pay" hidden>
-      <h1 id="till-title" tabindex="-1"></h1>
+      <h1 class="sr-only" id="till-title" tabindex="-1"></h1>
+      <div id="till-ticket" aria-hidden="true"></div>
       <ul class="till-days" id="till-days" role="list"></ul>
       <div class="till-more till-first">
         <p class="till-any">Stop any time, in one press.</p>

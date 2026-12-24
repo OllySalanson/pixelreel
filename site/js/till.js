@@ -11,6 +11,7 @@ import { unreached } from './mine.js';
 import { ANSWER_MS, reach, within } from './older.js';
 import { hears, restsOn } from './onepress.js';
 import { saidIn, sayIn } from './says.js';
+import { tearOff, ticketOf } from './ticket.js';
 
 /** What the page says when a press of the till's was not done. None says nothing was taken where that is not known: pressing again never pays twice. */
 export const TILL_SAYS = {
@@ -436,6 +437,7 @@ export function startPlans(door) {
   const paintStep = (plan, today = null) => {
     const { title, days, lines, by } = payingSays(plan, paysNow(), { today }), a = (tag, textContent) => Object.assign(document.createElement(tag), { textContent });
     $('till-title').textContent = title;
+    if ($('till-ticket').dataset.plan !== plan.id + plan.price) { $('till-ticket').dataset.plan = plan.id + plan.price; $('till-ticket').replaceChildren(ticketOf(plan)); }
     $('till-days').replaceChildren(...leaves(days.map(({ on, price, gets, was }) => ({ on, big: price, small: gets, was }))));
     $('till-facts').replaceChildren(...lines.map((line) => a('p', line)));
     $('till-by').textContent = by;
@@ -444,6 +446,7 @@ export function startPlans(door) {
 
   /** Shows the step before paying for `plan`, or, for none, the plans again. */
   const choose = (plan) => {
+    const at = plan && !pick.hidden && from?.getBoundingClientRect();
     chosen = plan;
     payable();
     pick.hidden = Boolean(plan);
@@ -455,6 +458,7 @@ export function startPlans(door) {
     if ($('till-seller')) $('till-seller').textContent = `Sold by ${shown.seller.name}. ${shown.seller.email}`;   // else the way to who that is, in the terms
     askSure(plan);
     $('till-title').focus();   // for a screen reader to begin at, and the keyboard to go on from
+    if (at) tearOff(at, $('till-ticket').firstElementChild, plan);
   };
   // signed in, or their address checked, since: on with the plan they chose
   const on = () => {
@@ -482,7 +486,11 @@ export function startPlans(door) {
     if (shown.signedIn && !shown.unchecked) { choose(plan); return; }
     keep(plan);
     if (shown.signedIn) says.textContent = await door.prove({ from });
-    else door.signUp('', { from, said: 'Sign in first. Nothing is paid yet.', to: { name: `${plan.reels} reels a month, ${plan.price}` } });
+    else {
+      const ticket = ticketOf(plan);
+      door.signUp('', { from, said: 'Sign in first. Nothing is paid yet.', to: ticket });
+      tearOff(from.getBoundingClientRect(), ticket, plan);
+    }
   }, says);   // on a slow line what they cost is not here yet, and the press said nothing: the key says One moment. until it is
   addEventListener('pixelreel-account', () => { load().then((now) => { if (now) on(); }); });
   // their country put right, or another chosen: what is sold there, in its money, on the step before Pay too. Somebody taken to be abroad put it
@@ -517,6 +525,7 @@ export function startPlans(door) {
     waits();
   });
   go.addEventListener('click', () => {
+    $('till-ticket').firstElementChild?.dispatchEvent(new Event('cheer'));
     if (!move.hidden && !sure.checked) {
       if (sum.none) { askSure(chosen); return; }
       $('till-says').textContent = 'Tick the box first.';
