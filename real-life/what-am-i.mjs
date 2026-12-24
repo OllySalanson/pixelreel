@@ -1,0 +1,4 @@
+// What this machine's Safari tells a page about itself when it is asked to be an iPad, so a fault can be told from a pretend iPad that is not one.
+import { webkit, devices } from 'playwright';
+const b = await webkit.launch(); for (const [name, o] of [['mine', { viewport: { width: 820, height: 1180 }, isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Safari/605.1.15' }], ['the kit\'s own iPad', devices['iPad (gen 7)']], ['the kit\'s iPhone', devices['iPhone 13']]]) { const c = await b.newContext(o), p = await c.newPage(); await p.goto('about:blank'); console.log(name, JSON.stringify(await p.evaluate(() => ({ ua: navigator.userAgent.slice(0, 60), platform: navigator.platform, touch: navigator.maxTouchPoints, coarse: matchMedia('(pointer: coarse)').matches })))); await c.close(); }
+await b.close(); process.exit(0);
