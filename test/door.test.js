@@ -1035,7 +1035,7 @@ describe('the website with the front door off', () => {
   it('keeps its privacy page\'s words exactly where they were', () => {
     const md = readFileSync(new URL('../site/pages/privacy.md', import.meta.url), 'utf8');
     const off = privacyDoor(null);
-    const filled = md.replace(/\{\{(nobody|counted|doorwho|cookies)\}\}/g, (all, key) => off[key]);
+    const filled = md.replace(/\{\{(nobody|counted|doorwho|cookies|keyscookie)\}\}/g, (all, key) => off[key]);
     assert.ok(filled.includes(`- **Nothing that says who you are:** there are no accounts, so no names or email addresses.
 - **A count, to stop misuse:** your internet address is counted for up to a day. It is never
   written down.
@@ -1126,6 +1126,7 @@ describe('the website with the front door on', () => {
     for (const said of ['An account, only if you make one:', 'Cloudflare', 'checks that a person, not a robot', 'Google', 'Resend', 'Two small cookies', 'A code', 'does not say which reels they were', 'Reels made without an account are counted on your device too']) assert.ok(privacy.includes(said), said);
     assert.doesNotMatch(privacy, /there are no accounts/);
     assert.ok(privacy.includes('a list of your reels, so they are on every device you sign in on'));
+    assert.match(privacy, /One more cookie keeps the keys to the reels you made without an account, so that you can still\s+delete them if your browser forgets your list/);
     assert.match(privacy, /on the device it\s+was made on or any you sign in on, or ask Claude/);
     assert.match(sitePage('yours', 'https://reels.example', { door, values: { here: 'on' } }), /<p>No reels yet\.<\/p>\s*<p class="for-out"><span data-out-says="Have an account\?">Have an account\?<\/span> <button class="plain-btn" type="button" data-open="account"/);
     assert.doesNotMatch(sitePage('yours', 'https://reels.example'), /Have an account|\{\{doorreels/);
@@ -2848,6 +2849,19 @@ describe('a new reel through the front door', () => {
     const reopened = await signIn();
     assert.equal(await me(reopened), true);
     assert.equal(await me(again), false, 'a cookie from before it was closed stays ended once it is opened again');
+  });
+
+  it('keeps the keys to what a device made without an account in a cookie of its own, for the website only, and hands them back', async () => {
+    const at = { 'x-forwarded-for': '192.0.2.197' }, reel = { id: 'abcdefghijklmnopqrstuv', key: 'k'.repeat(32), made: 1790000000000 }, me = async (cookie) => (await fetch(`${local}/account`, { headers: cookie ? { cookie } : {} })).json();
+    assert.equal('made' in await me(), false, 'nothing is said to somebody who has made nothing');
+    const told = await post('/account/keys', { reels: [reel], first: true }, at), cookie = cookieOf(told, 'pixelreel_keys');
+    assert.deepEqual([told.status, (await told.json()).made], [200, [reel]]);
+    assert.deepEqual([(await me(cookie)).signedIn, (await me(cookie)).made], [false, [reel]]);
+    const elsewhere = await fetch(`${local}/account/keys`, { method: 'POST', headers: { cookie, origin: 'https://elsewhere.example', 'content-type': 'application/json' }, body: JSON.stringify({ reels: [] }) });
+    assert.deepEqual([elsewhere.status, elsewhere.headers.get('set-cookie')], [403, null], 'another website cannot have them forgotten');
+    for (const wrong of ['x'.repeat(20_000), {}, { reels: 'x' }]) { const res = await post('/account/keys', wrong, { ...at, cookie }); assert.deepEqual([res.status, res.headers.get('set-cookie')], [400, null], 'nor a message that cannot be read'); }
+    assert.match((await post('/account/keys', { reels: [] }, { ...at, cookie })).headers.get('set-cookie'), /^pixelreel_keys=; Path=\/account; Max-Age=0;/);
+    assert.ok(![...db.docs.values()].some(({ data }) => JSON.stringify(data).includes(reel.key)), 'the service keeps none of it');
   });
 
   it('keeps an account\'s reels with it, for whoever is signed in to it alone, from the website only, and forgets them as it closes', async () => {

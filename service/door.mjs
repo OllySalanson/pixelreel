@@ -17,6 +17,7 @@ import { readBody } from './body.mjs';
 import { endFor, ENDING_BYTES, Endings } from './ending.mjs';
 import { createGoogle, GOOGLE_UNCHECKED } from './google.mjs';
 import { asItIs } from './keep-awake.mjs';
+import { keepKeys, KEYS_BYTES, keysOf } from './keys.mjs';
 import { createLetters, Post, stopsWho } from './letters.mjs';
 import { connectionOf } from './limits.mjs';
 import { AccountReels, REELS_BYTES, whoseMark } from './mine.mjs';
@@ -574,12 +575,20 @@ export class Door {
     if (this.till && (await this.till.handle(req, res, path, { door: this, ...whereOf(req.headers), json }))) return;
     if (this.till?.page.own && path === '/account/end' && ['GET', 'POST'].includes(req.method)) { await this.#ending(req, res); return; }
     if (path === '/account/reels' && ['GET', 'POST'].includes(req.method)) { await this.#reels(req, res); return; }
+    if (path === '/account/keys' && req.method === 'POST') {
+      if (!this.own(req)) { req.resume(); json(res, 403, { error: 'Ask from the Pixel Reel website.' }); return; }
+      const said = await this.body(req, KEYS_BYTES);
+      if (!Array.isArray(said?.reels)) { json(res, 400, { error: 'That could not be read.' }); return; }   // and what was kept stays
+      const { reels, cookie } = keepKeys(req, said, { secure: this.secure });
+      json(res, 200, { made: reels }, { 'set-cookie': cookie });
+      return;
+    }
     if (path === '/account' && req.method === 'GET') {
-      const account = await this.who(req), allowance = account && this.allowanceOf(account);
+      const account = await this.who(req), allowance = account && this.allowanceOf(account), made = keysOf(req);   // `made`: for a browser that has forgotten its list (keys.mjs)
       const more = allowance && this.till?.offer(account, allowance.most, whereOf(req.headers).place);   // what they could buy, and for how much where they are
       json(res, 200, account
-        ? { signedIn: true, email: account.email, of: whoseMark(account.id), ...(this.owner?.is(account) ? { owner: true } : {}), via: account.via, ...(account.joined === periodOf(this.now()) ? { joined: true } : {}), plan: account.plan, called: this.till && this.accounts.paid(account) ? account.pay.name : 'Free', ...(account.unchecked ? { unchecked: true } : { emails: { used: !account.quiet, news: Boolean(account.news) } }), ...(allowance ? { left: Math.max(0, allowance.most - this.accounts.made(account, allowance)), period: allowance.period, most: allowance.most, back: this.#refilled(allowance), ...(allowance.zone ? { zone: allowance.zone } : {}), ...(allowance.then ? { then: allowance.then } : {}) } : {}), ...(more ? { more } : {}) }
-        : { signedIn: false, ...((await this.#outElsewhere(req)) ? { elsewhere: true } : {}), ways: [...this.ways.keys()] });
+        ? { signedIn: true, ...(made.length ? { made } : {}), email: account.email, of: whoseMark(account.id), ...(this.owner?.is(account) ? { owner: true } : {}), via: account.via, ...(account.joined === periodOf(this.now()) ? { joined: true } : {}), plan: account.plan, called: this.till && this.accounts.paid(account) ? account.pay.name : 'Free', ...(account.unchecked ? { unchecked: true } : { emails: { used: !account.quiet, news: Boolean(account.news) } }), ...(allowance ? { left: Math.max(0, allowance.most - this.accounts.made(account, allowance)), period: allowance.period, most: allowance.most, back: this.#refilled(allowance), ...(allowance.zone ? { zone: allowance.zone } : {}), ...(allowance.then ? { then: allowance.then } : {}) } : {}), ...(more ? { more } : {}) }
+        : { signedIn: false, ...((await this.#outElsewhere(req)) ? { elsewhere: true } : {}), ways: [...this.ways.keys()], ...(made.length ? { made } : {}) });
       return;
     }
     const [, company, isBack] = /^\/account\/([a-z]+)(\/back)?$/.exec(path) ?? [], way = req.method === 'GET' && this.ways.get(company);

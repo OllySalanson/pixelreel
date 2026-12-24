@@ -8,7 +8,7 @@ import { checkedOf, checkedParts } from './checked.js';
 import { callsNow, helpLines, helpSaid, OFFICIAL_SAYS, officialName, ringHref } from './official.js';
 import { reelie } from './landscape.js';
 import { aboutReel, count, firstTime, mention } from './count.js';
-import { deleteMine, forgetMine, keepAway, keyHeaders, madeHere, mineStorage, openedMine, putAway, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
+import { deleteMine, forgetMine, keepAway, keyHeaders, madeHere, MINE_TOGETHER, mineStorage, openedMine, putAway, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
 import { askedFor, askedHere, failedSays, helpHere, keepHelp, keepWanted, PAUSED_HREF, pausedLink, readyHref, rememberTried, saidFor, sayWithReady, settleAsked, startNotes, startOwn, stopAsked, takeWanted, triedHere, waitSide } from './notes.js';
 import { keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, throughDoor, TICK_SAYS } from './door.js';
 import { startSendIt } from './sendit.js';
@@ -191,7 +191,7 @@ export function startWatching() {
   for (const kind of ['click', 'keydown']) addEventListener(kind, woken, true);
   // when the page was last pressed, scrolled or typed in, or opened: a reel made while nobody is at it does not start by itself
   let touched = performance.now();
-  const touch = () => { touched = performance.now(); };
+  const cameAt = touched, touch = () => { touched = performance.now(); };
   for (const kind of ['pointerdown', 'keydown', 'wheel', 'scroll', 'input']) addEventListener(kind, touch, { capture: true, passive: true });
   // boot.js kept the big Play out of sight for that moment: it is back as soon as the reel will not start by itself
   const unasked = () => { delete document.documentElement.dataset.asked; };
@@ -242,7 +242,7 @@ export function startWatching() {
   function onNoList() {
     if (globalThis.navigator?.onLine === false || !putAway(mine, id)) return;
     holder.dataset.away = '';
-    if (noList) noList.hidden = !maker;
+    if (noList) noList.hidden = !madeHere(mine, id);   // as it is known by now, which may be since the page began (below)
     if (wordsRead) settleAsked(mine, id, true);
   }
   noList?.querySelector('button').addEventListener('click', (e) => {
@@ -251,6 +251,14 @@ export function startWatching() {
     delete holder.dataset.away;
     says.textContent = 'It is in Your reels now.';
     e.currentTarget.hidden = true;
+  });
+  // A browser that had forgotten it made this reel (Safari does, after a week: keys.js), or that somebody signed in on since they made it (together.js),
+  // is told so a moment after the page opens. All of the page goes by who made it, from before it was drawn (boot.js), so it opens once more, once.
+  // Where somebody has touched it already nothing jumps, and only Keep it comes: the one way to a reel on no list, to have it or to delete it
+  if (!maker) addEventListener(MINE_TOGETHER, () => {
+    if (!madeHere(mine, id)) return;
+    if (touched === cameAt && performance.getEntriesByType?.('navigation')[0]?.type !== 'reload') location.reload();
+    else if ('away' in holder.dataset) onNoList();
   });
   // a reel about somebody's own trouble ends on who to ring too, for whoever made it and whoever is sent it, with nothing but Play
   // again beside it: what else its end offers, and what is gold under it, goes by site.css (data-care)
