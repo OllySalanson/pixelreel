@@ -5,13 +5,14 @@
 /** An empty frame `width` by `height`, both even: { data, width, height }. */
 export const newFrame = (width, height) => ({ data: new Uint8Array((width * height * 3) / 2), width, height });
 
-/** Puts `pixels` (a canvas's, RGBA, as wide as `frame`) into `frame` from its row `top` down, which is even, as the rows are. The sums are ffmpeg's own, each four having the mean of its colours (test/film-frame.test.js). */
-export function putPixels(frame, pixels, top = 0) {
+/** Puts `pixels` (a canvas's, RGBA, as wide as `frame`) into `frame` from its row `top` down, which is even, as the rows are: only the rows that are not as they were `before`, if that is given, what was put there last. The sums are ffmpeg's own, each four having the mean of its colours (test/film-frame.test.js). */
+export function putPixels(frame, pixels, top = 0, before = null) {
   const { data, width, height } = frame, half = width / 2, rows = pixels.length / 4 / width;
   const from = pixels.byteOffset % 4 ? new Uint32Array(new Uint8Array(pixels).buffer) : new Uint32Array(pixels.buffer, pixels.byteOffset, pixels.length / 4);
   const bright = (c) => (16829 * (c & 255) + 33039 * ((c >>> 8) & 255) + 6416 * ((c >>> 16) & 255) + 1081344) >> 16;
   let last = -1, y = 0, u = 0, v = 0;
   for (let row = 0; row < rows; row += 2) {
+    if (before && pixels.compare(before, row * width * 4, (row + 2) * width * 4, row * width * 4, (row + 2) * width * 4) === 0) continue;
     let a = row * width, b = a + width, to = (top + row) * width, under = to + width, blue = width * height + ((top + row) / 2) * half, red = blue + (half * height) / 2;
     for (const end = a + width; a < end; a += 2, b += 2, to += 2, under += 2, blue++, red++) {
       const one = from[a], two = from[a + 1], three = from[b], four = from[b + 1];

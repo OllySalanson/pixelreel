@@ -196,8 +196,9 @@ export async function renderVideo(dir, out, { upright = false, fps = 20, scale =
       '-hide_banner', '-loglevel', 'error', '-y',
       '-f', 'rawvideo', '-pix_fmt', 'yuv420p', '-s', `${width}x${height}`, '-r', String(fps), '-i', '-',
       ...(voice ? ['-i', voice, '-map', '0:v', '-map', '1:a', '-c:a', 'aac', '-b:a', '128k', '-ac', '2'] : []),
-      // veryfast: half the work of slow and a slightly smaller file, for a difference nobody can see in flat pixel art
-      '-c:v', 'libx264', '-preset', 'veryfast', '-tune', 'animation', '-crf', '20', '-pix_fmt', 'yuv420p',
+      // veryfast: half the work of slow and a slightly smaller file, for a difference nobody can see in flat pixel art. And half of that again: these pixels
+      // move whole or not at all, so nothing is looked for between them, nor in the frame after, and their edges are not to be smoothed
+      '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-bf', '0', '-x264-params', 'subme=0:me=dia:no-deblock=1',
       '-profile:v', 'high', '-movflags', '+faststart', '-shortest', out
     ], { stdio: ['pipe', 'ignore', 'pipe'] });
     let said = '';
@@ -208,6 +209,7 @@ export async function renderVideo(dir, out, { upright = false, fps = 20, scale =
     });
     const write = (buf) => new Promise((ok, fail) => encoder.stdin.write(buf, (err) => (err ? fail(err) : ok())));
 
+    let before = null;   // the scene as it was in the last frame
     let there = null;   // what is round the scene, or the end, as it was last drawn: it is drawn again only as it changes
     const top = tall?.top ?? 0, lay = (from, to) => putPixels(frame, over.getImageData(0, from, width, to - from).data, from);
     // its own title on the end of the film, as our name is under it
@@ -265,7 +267,9 @@ export async function renderVideo(dir, out, { upright = false, fps = 20, scale =
         lay(top + layout.picture, height);
         there = words;
       }
-      putPixels(frame, canvas.data(), top);
+      const now = canvas.data();
+      putPixels(frame, now, top, before);   // two frames in three are the one before, and of the rest most rows are
+      before = now;
       await write(frame.data);   // the same bytes every time: the one before is in ffmpeg's hands by then
     }
     encoder.stdin.end();

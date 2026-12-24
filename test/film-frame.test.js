@@ -42,6 +42,13 @@ describe('a frame of a film', () => {
     putPixels(parts, pixels(16, 12, () => cream, 2));
     putPixels(parts, pixels(16, 4, () => blue, 2), 4);
     assert.deepEqual(parts.data, whole.data);
+    const was = Buffer.from(pixels(16, 12, () => cream, 2)), now = Buffer.from(all);
+    putPixels(parts, was);
+    putPixels(parts, now, 0, was);
+    assert.deepEqual(parts.data, whole.data, 'or only the rows that have changed');
+    parts.data.fill(9);
+    putPixels(parts, now, 0, now);
+    assert.ok(parts.data.every((one) => one === 9), 'and none where none has');
     const odd = new Uint8ClampedArray(16 * 12 * 4 + 1).subarray(1);   // as a canvas may hand them over
     odd.set(all);
     putPixels(parts, odd);
