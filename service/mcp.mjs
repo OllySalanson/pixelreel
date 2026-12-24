@@ -20,7 +20,7 @@ import { dayFullSays, LIMITS } from './limits.mjs';
 import { voiceHold } from './money.mjs';
 import { EMERGENCY } from './emergency.mjs';
 import { OWN_CASE, promptList, promptMessages, QUESTION, WHAT_TO_PUT_IN } from './prompts.mjs';
-import { BusyError, byAccent, languageName, SINCE_THE_CARDS } from './reels.mjs';
+import { BusyError, byAccent, languageName, SINCE_THE_CARDS, whyNot } from './reels.mjs';
 import { STILL_SO } from './rules.mjs';
 import { TOPICS } from './daybook.mjs';
 import { WATCH } from './site.mjs';
@@ -507,9 +507,13 @@ const failure = (str) => ({ ...text(str), isError: true });
 const links = (baseUrl, id) => ({ watch: `${baseUrl}/r/${id}`, video: `${baseUrl}/r/${id}/video.mp4` });
 
 /** A tool result that says `words`, and carries `data` for clients that read data: some show Claude only that, so the words go in it too. */
-// where a reel was made from (madeOf in daybook.mjs) is kept for the admin's counts, never handed to whoever asks after the reel;
-// nor is where in the store the kept copy it plays from is (Reels.adopt)
-const withoutMade = ({ made: _made, copy: _copy, ...status }) => status;
+/**
+ * What a tool's result says of a reel, of all that its status keeps. Whoever has its link may ask after it, so only what is named here
+ * is told: never where it was made from (madeOf in daybook.mjs), what was asked for, or which reel it was made from, whose own link
+ * that would be (real-life F35, 24 Dec 2026).
+ */
+const TOLD = ['id', 'title', 'state', 'scenes', 'seconds', 'created', 'language', 'narrator', 'lines', 'recorded', 'kept', 'drawing', 'video', 'topic', 'missing', 'changed', 'key'];
+const toldOf = (status) => ({ ...Object.fromEntries(TOLD.filter((name) => status[name] !== undefined).map((name) => [name, status[name]])), ...(status.state === 'failed' ? { error: whyNot(status) } : {}) });
 const told = (words, data) => ({ ...text(words), structuredContent: { ...data, message: words } });
 
 /** "1 scene" or "6 scenes". */
@@ -529,7 +533,7 @@ function describe(status, baseUrl) {
     queued: `"${status.title}" is made (${about}) and waiting its turn: another reel is being recorded first. ${plays}\n${HAND_OVER} There is no need to check on it.`,
     recording: `"${status.title}" is made (${about}) and ${voice} is being added now${status.lines ? ` (${status.recorded} of ${status.lines} lines done)` : ''}. ${plays}\n${HAND_OVER} There is no need to check on it.`,
     ready: `"${status.title}" is ready: ${scenesOf(status.scenes)}, ${clockTime(status.seconds * 1000)}. Watch it at ${watch}\n${HAND_OVER}`,
-    failed: `"${status.title}" could not be made. ${status.error ?? ''}`.trim()
+    failed: `"${status.title}" could not be made. ${whyNot(status) ?? ''}`.trim()
   }[status.state];
   const kept = status.kept && status.state !== 'ready' && status.state !== 'failed'
     ? `\n${status.kept} of its lines keep their recordings from the earlier reel, so it will be ready sooner. The earlier reel is still at its own link: delete_reel removes it, if the person no longer wants it.` : '';
@@ -537,7 +541,7 @@ function describe(status, baseUrl) {
   // its delete key, only when it is made: nobody is ever told it again
   const key = status.key ? `; its delete key, for delete_reel, is ${status.key}` : '';
   return told(said + kept + extra + `\n(reel id ${status.id}${key}; kept until whoever made it deletes it, and only people with the link can watch.)`,
-    { ...withoutMade(status), watch, ...(status.video === 'ready' ? { video } : {}) });
+    { ...toldOf(status), watch, ...(status.video === 'ready' ? { video } : {}) });
 }
 
 /**

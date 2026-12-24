@@ -8963,6 +8963,17 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 
 ### Version 435
 
+- **Somebody sent a reel is shown that reel, and nothing of how it came to be.** Bea asked for one reel for herself, then another beside it to send to
+  her dad. The page she sent him said "< Before this:" over the player, with the name of the first one, and led him to it. Now only whoever made a reel is
+  led back to the one before it, on the devices that have its key. What was typed for a reel is kept to whoever typed it in the same way
+  (docs/service.md, "What somebody typed is theirs"). For whoever made it nothing has changed.
+
+| The second of two reels, opened by somebody it was sent to, on a laptop and a phone: before, then now |
+| --- |
+| ![Two pictures each of a laptop and a phone. Before: over the player, Before this: How a volcano works, underlined, as a way to it. Now: the player alone under A pixel reel: a short cartoon, read aloud](log/v435-sent-the-second.jpg) |
+
+### Version 436
+
 - **The front page's four answers are drawn.** "Why does popcorn pop?" showed a saucepan, a dial and the words "Pressure builds". It shows a kernel cut
   in half: the drops of water in it boil, steam fills it, and the shell splits. Each scene of the four is one big picture that shows its answer, cut open
   where the answer is inside and moving where the answer is a movement, for whoever cannot read or has the sound off. The words, the voice and the length
@@ -8977,17 +8988,17 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 
 | One scene of each of the four: before, then now |
 | --- |
-| ![Four pairs of pictures. Before: a saucepan beside a dial, a blue figure under a floating brain, a firefly between a flask and two red balls, and one blue car with a question mark. Now: a kernel of corn cut open and packed with steam over a flame, somebody walking a worn path with a tune going round in their head, two blue balls joined to a ring of orange ones in a bright glow, and a queue of braking cars while the yellow one that started it goes over the hill.](log/v435-drawn-answers.jpg) |
+| ![Four pairs of pictures. Before: a saucepan beside a dial, a blue figure under a floating brain, a firefly between a flask and two red balls, and one blue car with a question mark. Now: a kernel of corn cut open and packed with steam over a flame, somebody walking a worn path with a tune going round in their head, two blue balls joined to a ring of orange ones in a bright glow, and a queue of braking cars while the yellow one that started it goes over the hill.](log/v436-drawn-answers.jpg) |
 
-### Version 436
+### Version 437
 
 - **Nine more of the questions kept ready have drawn answers**: toothpaste and orange juice, noise-cancelling, printing money, shaken cola, tickling
   yourself, spiders and their webs, bananas, soap, and the torn QR code. Each scene is one big picture that shows its answer. "Why don't spiders stick to
   their own webs?" showed a web, a square called "Glue" and a spider, side by side. It shows the spider's foot coming down between the drops.
-- Each was tried blind against the one before, eight readings of each, as in version 435 (a test of our own, not a survey of visitors). All eight went to
+- Each was tried blind against the one before, eight readings of each, as in version 436 (a test of our own, not a survey of visitors). All eight went to
   the drawn one, on both questions, for all nine.
 - Not put in: the stars. It did as well, but its main scene shows starlight as one thin beam that misses your eye, and starlight falls everywhere at once.
 
 | One scene of six of the nine: before, then now |
 | --- |
-| ![Six pairs of pictures. Before, each is a few small things standing in a row in a room or a field with their names under them. Now: a red wave of noise meeting a blue one and going flat beside an ear, gas drifting from bananas over an apple, a tomato and an avocado, a ball of grease with soap stuck in it all round, foam bursting from a can cut open to show the bubbles, a phone filling in the torn corner of a QR code, and a spider's feet on a thread between the drops of glue.](log/v436-nine-drawn-answers.jpg) |
+| ![Six pairs of pictures. Before, each is a few small things standing in a row in a room or a field with their names under them. Now: a red wave of noise meeting a blue one and going flat beside an ear, gas drifting from bananas over an apple, a tomato and an avocado, a ball of grease with soap stuck in it all round, foam bursting from a can cut open to show the bubbles, a phone filling in the torn corner of a QR code, and a spider's feet on a thread between the drops of glue.](log/v437-nine-drawn-answers.jpg) |
