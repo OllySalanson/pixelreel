@@ -608,13 +608,14 @@ export class Door {
       // a connection's limit says so, not that the address has had too many (outside hunt, 18 Dec 2026)
       const asked = this.emailsBy.count(caller), kind = asked < EMAILS_ALWAYS ? 'sign-in' : 'crowd';
       if (asked >= EMAILS_PER_CONNECTION) throw this.#noRoom(EMAIL_SAYS.fromHere);
-      const { code, number } = await this.signIns.ask(email);
-      const taken = await this.budget.take(kind);
+      // counted before anything is waited for, and taken back where none is sent: 120 asked for at one moment each saw none before it, and one
+      // connection had the whole day's emails (24 Dec 2026)
+      const counted = this.emailsBy.add(caller), notSent = (err) => { this.emailsBy.remove(counted); throw err; };
+      const { code, number } = await this.signIns.ask(email).catch(notSent), taken = await this.budget.take(kind).catch(notSent);
       if (!taken) {
-        await this.signIns.unask(email);
-        throw this.#noRoom(kind === 'crowd' ? EMAIL_SAYS.fromHere : EMAIL_SAYS.full);
+        await this.signIns.unask(email).catch(notSent);
+        notSent(this.#noRoom(kind === 'crowd' ? EMAIL_SAYS.fromHere : EMAIL_SAYS.full));
       }
-      const counted = this.emailsBy.add(caller);
       try {
         // the box ticked, and the company they came from, go with the link, as it opens a page of its own (door.js)
         const more = new URLSearchParams({ ...(this.ways.has(body.way) ? { by: body.way } : {}), ...(body.news === true ? { news: '1' } : {}) }).toString();

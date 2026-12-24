@@ -2251,6 +2251,25 @@ describe('sign-in emails while Resend has trouble', () => {
     assert.deepEqual(await said(await post('/account/email', { email: 'fresh@example.org' }, from)), [422, { error: 'Sign-in emails from here have run out for today. Come back tomorrow.' }]);
     assert.equal(SIGNED_SAYS.many, 'Too many new accounts from here today.', 'as too many new accounts from one connection says');
   });
+
+  it('counts a connection\'s emails as they are asked for, so that many asked for at one moment are no more than its day\'s', async () => {
+    const was = [door.budget, answer], from = '203.0.113.17', slow = (door.budget = new MailBudget({ db: new MemoryDb(), now: () => DAY })), takes = slow.take.bind(slow);
+    answer = async ({ body }) => { take(body); return Response.json({ id: 'ok' }); };
+    // a database that answers after every one of them has been asked for, as a real one may
+    slow.take = async (kind) => { await new Promise((done) => { setTimeout(done, 60); }); return takes(kind); };
+    const burst = (many, name, at) => Promise.all(Array.from({ length: many }, async (_, i) => (await post('/account/email', { email: `${name}${i}@example.org` }, at)).status));
+    try {
+      const sent = await burst(50, 'burst', from);
+      assert.deepEqual([sent.filter((status) => status === 200).length, sent.filter((status) => status === 422).length], [40, 10]);
+      assert.equal((await post('/account/email', { email: 'elsewhere@example.org' }, '203.0.113.18')).status, 200, 'and there are some left for everybody else');
+      // where none was sent, none is counted
+      slow.take = async () => null;
+      assert.deepEqual(await burst(3, 'none', '203.0.113.19'), [422, 422, 422]);
+      slow.take = async () => { throw new Error('the database is away'); };
+      assert.deepEqual(await burst(2, 'away', '203.0.113.19'), [503, 503]);
+      assert.equal(door.emailsBy.count('203.0.113.19'), 0);
+    } finally { [door.budget, answer] = was; }
+  });
 });
 
 describe('a new reel through the front door', () => {
