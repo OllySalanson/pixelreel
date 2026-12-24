@@ -23,7 +23,7 @@ import { readBody, readBytes } from './body.mjs';
 import { createMcpServer } from './mcp.mjs';
 import { BusyError, isId, languageName, LOGO, RESTARTED_SAYS, VIDEO_SIZE, whyNot } from './reels.mjs';
 import { wordsGiven } from './hints.mjs';
-import { isFine, makersMoment, mayName, putsAway, reelsMoment, wasGiven } from './moment.mjs';
+import { isFine, makersMoment, mayName, putsAway, reelsMoment, tellsOfThem, wasGiven } from './moment.mjs';
 import { goesAway, KINDS } from '../site/js/trouble.js';
 import { printOf, Saved } from './saved.mjs';
 import { addressMeant, addToClaudeLink, appManifest, checkedHtml, EMBED_POLICY, embedPage, helpHtml, officialHtml, reelPictureAlt, pagesAt, robotsTxt, sitemapXml, sitePage, sitePolicy, tillFile, TRY_KEPT, TRY_MORE, TRY_ONE, WATCH, watchPage } from './site.mjs';
@@ -1074,7 +1074,7 @@ async function writeReel(context, id, source, tried, matched = 0, admitted = nul
       door?.written(admitted, { id, ...source.where, counted: !source.uncounted, known: known.catch(() => {}) });
     }
     // one typed question that is nobody's own, by the rule and by Claude's word: its reel is kept for the next to ask it (saved.mjs)
-    if (written && oneQuestion(source)) saved?.later(source.notes[0], id, { general: written.general === true && !dated && !KINDS.includes(reels.moment?.(written)?.asked), reach: written.reach ?? null, place: source.where?.place ?? null });
+    if (written && oneQuestion(source)) saved?.later(source.notes[0], id, { general: written.general === true && !dated && !tellsOfThem(reels.moment?.(written)?.asked), reach: written.reach ?? null, place: source.where?.place ?? null });
     else saved?.unlead?.(id);   // deleted while it was written: anybody who asks it now has it written for them (Saved.lead)
   } catch (err) {
     if (err?.away && source.guessed) {

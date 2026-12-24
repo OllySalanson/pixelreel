@@ -5,7 +5,7 @@
 import { COMPANIES, DOOR_LOST_SAYS, ELSEWHERE_SAYS } from './door.js';
 import { MINE_TOGETHER, mineStorage, readMine, unreached } from './mine.js';
 import { reach } from './older.js';
-import { RESTS_MS } from './onepress.js';
+import { restsOn, sameAgain } from './onepress.js';
 
 /** An email address to put on the page: too long for its line, it breaks after its @, and before a dot where that is not enough, not in the middle of a word. */
 function addressBits(email) {
@@ -28,7 +28,7 @@ const SETTLES_MS = 3000;
 export const NEWEST = 3;
 
 export function startYou(door) {
-  const $ = (id) => document.getElementById(id), page = $('you-in');
+  const $ = (id) => document.getElementById(id);
   const lost = $('you-lost'), cards = $('you-cards'), says = $('you-says'), mailSays = $('mail-says');
   const out = $('you-out'), close = $('you-close'), yes = $('you-yes'), keep = $('you-keep'), ticks = { used: $('mail-used'), news: $('mail-news') };
   // the till's part of it, where there is one: how what they pay stands, and the keys to it
@@ -50,7 +50,7 @@ export function startYou(door) {
 
   // the question has the place of the line it was pressed on, and the keyboard goes to it, and back to the key where it is kept
   const asking = $('you-closing');
-  let asked = 0;
+  let asked = 0, first = null;   // when the question came, and the press that asked it
   const sure = async (is) => {
     says.textContent = $('you-closing-says').textContent = '';
     const pays = is ? (await plan)?.closing() ?? [] : [];
@@ -85,7 +85,7 @@ export function startYou(door) {
   // to the key, a small phone had the words of a closed account that paid begin above the screen
   const wayIn = (said) => {
     $('you-out-says').textContent = said;
-    page.previousElementSibling.querySelector('[data-open="account"]').focus({ preventScroll: true });
+    restsOn($('you-out-says'), { preventScroll: true });
     $('you-title').scrollIntoView({ block: 'start', behavior: 'instant' });
   };
   // Signed out on another device as this page stood open, nothing on it can be done any more: it said "Try again in a minute" at each tick, for
@@ -130,8 +130,8 @@ export function startYou(door) {
     wayIn(said);
   };
   out.addEventListener('click', () => leave(false));
-  close.addEventListener('click', () => sure(true));
-  yes.addEventListener('click', () => { if (performance.now() - asked > RESTS_MS) leave(true); });
+  close.addEventListener('click', (e) => { first = e; sure(true); });
+  yes.addEventListener('click', (e) => { if (!sameAgain(e, first, performance.now() - asked)) leave(true); });
   keep.addEventListener('click', async () => { await sure(false); close.focus(); });
 
   addEventListener('pixelreel-account', (e) => { if (e.detail?.signedIn) { $('you-out-says').textContent = ''; look(true); } });

@@ -24,6 +24,7 @@ import { senseIn } from './bank.mjs';
 import { AN_HOUR, keptSays, keptToHand } from './cached.mjs';
 import { centsOf } from './costs.mjs';
 import { DayCap } from './limits.mjs';
+import { STUCK } from './stuck.mjs';
 
 /** The most pictures named to the writer for one reel. */
 export const HINTS_MOST = 30;
@@ -42,25 +43,6 @@ const ROUND = 12;
 
 /** A flag is named only where its own name or words are said ("the French flag"): what a flag shows (its colours, its stars) matches far too much. */
 const isFlag = (name) => name.startsWith('flag-');
-
-/**
- * What some pictures always have drawn with them, which their names do not say: whoever writes a reel is told a picture's name and never sees it, so an electric
- * car drove down the motorway with its charging post attached, four times in four (24 Dec 2026). Told of it, none of three did. A dragon is not here: it breathes fire in most tales, and three reels about
- * the one on the Welsh flag showed it in fewer of their scenes for being told. A picture drawn again without it comes off this list.
- */
-export const STUCK = {
-  'electric-car': 'plugged in to a charging post', 'space-capsule': 'coming down into the sea under open parachutes',
-  'blue-light-ray': 'coming out of the sun', 'red-light-ray': 'coming out of the sun', 'iron-filing': 'pulled up by a big magnet',
-  'conveyor-belt': 'carrying two cardboard boxes', shredder: 'shredding paper', 'lightning-strike': 'setting a tree on fire', flood: 'round a house',
-  bomb: 'with its fuse burning', 'alarm-bell': 'ringing', matchstick: 'alight', lighter: 'alight',
-  champagne: 'with its cork flying, beside two glasses', 'magic-lamp': 'smoking', 'pen-torch': 'switched on',
-  cream: 'being poured', custard: 'being poured', 'chocolate-sauce': 'being poured', hairspray: 'spraying, beside a comb', 'air-freshener': 'spraying',
-  cauldron: 'bubbling over a fire', 'missile-launcher-lorry': 'with its missile raised to fire', 'bomber-plane': 'dropping bombs',
-  fireboat: 'spraying water', 'jet-ski': 'going fast over waves', bobsleigh: 'going fast down the ice', 'model-volcano': 'erupting',
-  'party-popper': 'going off', 'confetti-ball': 'bursting open', 'bubble-wand': 'blowing bubbles', 'balloon-pump': 'blowing up a balloon',
-  'pea-shooter': 'shooting a pea', 'dice-cup': 'with three dice falling out', 'snake-egg': 'hatching', 'alien-egg': 'hatching',
-  'display-case': 'with a crown in it', 'food-bag': 'with a burger in it', wedge: 'splitting a log'
-};
 
 /** What is said of any of `names` with something stuck to it (STUCK): '' where none has. */
 const stuckLine = (names) => {

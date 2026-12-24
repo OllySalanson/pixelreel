@@ -7,6 +7,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
+import { clipFile } from '../scripts/voices.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
@@ -60,7 +61,7 @@ export function staticFile(path) {
   if (!rule) return null;
   const file = join(ROOT, path);
   let stat;
-  try { stat = statSync(file); } catch { return null; }
+  try { stat = statSync(file); } catch { return renamed(path); }
   if (!stat.isFile()) return null;
   const kept = files.get(path);
   if (kept && kept.mtimeMs === stat.mtimeMs && kept.size === stat.size) return kept;
@@ -69,6 +70,18 @@ export function staticFile(path) {
   const entry = { ...(TEXT.has(ext) ? squeezed(sent) : { bytes }), type: TYPES[ext], keep: rule[1], mtimeMs: stat.mtimeMs, size: stat.size, tag: tagOf(bytes) };
   files.set(path, entry);
   return entry;
+}
+
+const SOUND = /^\/reels\/([a-z0-9-]+)\/audio\/([0-9a-f]{16}\.mp3)$/;
+/**
+ * The same line as it is recorded now, for a recording asked for by the name it had before every narrator was as loud as the next
+ * (24 Dec 2026): a page that was open as the new ones went live asks for it so, and heard nobody at all. Null for any other.
+ */
+function renamed(path) {
+  const [, reel, file] = SOUND.exec(path) ?? [], manifest = reel && staticFile(`/reels/${reel}/audio/manifest.json`);
+  if (!manifest) return null;
+  const { clips = [], ...by } = JSON.parse(manifest.bytes), now = clips.find(({ text }) => clipFile(text, by, null) === file)?.file;
+  return now && now !== file ? staticFile(`/reels/${reel}/audio/${now}`) : null;
 }
 
 /**

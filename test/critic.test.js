@@ -131,6 +131,9 @@ describe('the free checks', () => {
     const cow = { id: 'ox', is: 'cow', spot: 'left', label: 'Ox' };
     assert.deepEqual(hinted([cow]), ['ox']);
     assert.match(freeChecks(at([cow]), { bank })[0], /^scene 1: "ox", drawn as cow, is labelled "Ox", and the picture bank has an ox by that name \("ox"\)\. If what Peter says here means that, swap its name for "ox"/);
+    // and of one that is always in the middle of something (STUCK) it is told what: a capsule in orbit was swapped for one coming down in the sea
+    const craft = freeChecks(at([{ id: 'c', is: 'spacecraft', spot: 'left', label: 'Capsule' }]), { bank }).find((f) => f.includes('the picture bank has'));
+    assert.match(craft, /\("space-capsule", always coming down into the sea under open parachutes\)\. If what Peter says here means that, and it is so in this scene, swap its name/);
     // never a person, the thing itself, one of its kinds or what it is a kind of, a label that is no picture, or without the bank
     assert.deepEqual(hinted([{ id: 'w', is: 'woman', spot: 'left', label: 'Ox' }, { id: 'o', is: 'ox', spot: 'middle', label: 'Ox' },
       { id: 't', is: 'pine-tree', spot: 'right', label: 'Tree' }, { id: 'y', is: 'cow', spot: 'far-left', label: 'Your cow' }]), []);

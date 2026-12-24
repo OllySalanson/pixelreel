@@ -21,6 +21,7 @@ import { ReelError } from '../src/reel.js';
 import { CAST, DRAWN_MAX, drawingOf, isPlaceDrawing, isPlaceName, isThingName, lineOf, liquidOf, PLACE_SIZE, PLACES, SPOTS, STAGE_MAX, stainLost, stainOf, stainOn, weatherOf } from '../src/stage.js';
 import { buildingIndoors, laidOut } from './layout.mjs';
 import { CALLED, CLOTHES, somebodyAt } from './somebody.mjs';
+import { STUCK } from './stuck.mjs';
 import { colourIn, tinted } from './tint.mjs';
 import { movesInRoom, placeInWeather } from './weather.mjs';
 
@@ -708,11 +709,12 @@ const somebody = (name) => CAST.includes(name) || Object.hasOwn(PEOPLE, name);
  *     as often. Without the last but one, "your card number" made a bank card a number card, the
  *     five of diamonds, and "water" in a reel on microwaves its hot food a dog's bowl (23 Dec 2026).
  * Free and sure, so no Claude is asked. A person is never made another kind of thing, nor is
- * a picture the reel brought itself. `own` is the reel's own drawings, as it gave them.
+ * a picture the reel brought itself, and nothing is made a kind that is always drawn in the middle of something
+ * (STUCK): a plain car labelled "Electric car" is no worse for having no charging post. `own` is the reel's own drawings, as it gave them.
  */
 function kinds(raw, bank, own) {
   const known = new Map((bank.things?.() ?? []).map((thing) => [thing.name, thing.words ?? []]));
-  const names = [...new Set([...known.keys(), ...Object.keys(THINGS), ...Object.keys(ICONS)])].filter((name) => !somebody(name));
+  const names = [...new Set([...known.keys(), ...Object.keys(THINGS), ...Object.keys(ICONS)])].filter((name) => !somebody(name) && !Object.hasOwn(STUCK, name));
   const about = reelWords(raw, { first: true }), said = reelWords(raw);
   const sentences = reelTexts(raw).flatMap((text) => text.split(/[.!?,;:]/)).map(wordsIn);
   /** The picture a name as written is, the player's own or the bank's, or null. */
@@ -743,7 +745,7 @@ function kinds(raw, bank, own) {
     const general = pictureOf(value);
     if (!general || somebody(general)) return null;
     const labelled = pictureOf(label);
-    if (labelled && labelled !== general && !somebody(labelled) && kindIs(labelled, general)) return labelled;
+    if (labelled && labelled !== general && !somebody(labelled) && kindIs(labelled, general)) return Object.hasOwn(STUCK, labelled) ? null : labelled;
     return labelled && labelled !== general ? null : topicKind(general);
   };
 }
