@@ -1,0 +1,59 @@
+--- a/site/js/player.js
++++ b/site/js/player.js
+@@ -19,7 +19,7 @@
+ import { transitionMs } from '../../src/transitions.js';
+ 
+ /** Said under the picture while a scene waits for its line, in a reel that plays while Peter records it (as the player in a chat says: src/words.js). */
+-const FRAME_MS = 50;                          // about 20 frames a second, as in the player itself
++const FRAME_MS = 44;                          // about 20 frames a second, as in the player itself: 50 less a little, or a screen's third picture, at 49.9 ms, was let go by (test/beat.test.js)
+ const SILENCE = '/site/art/silence.mp3';
+ /** What the big Play says, and a screen reader is told, once it is pressed before its reel has come: boot.js says the same for a press before this script has. */
+ export const PRESSED = { button: 'Starting', told: 'Starting. It plays as soon as it is here.' };
+--- a/site/js/shots.js
++++ b/site/js/shots.js
+@@ -10,7 +10,7 @@
+ import { lengthWords, loadReel, posterName } from './reels.js';
+ import { createKit, H, W } from '../../src/kit.js';
+ 
+-const FRAME_MS = 50;
++const FRAME_MS = 44;   // about 20 a second, on the screen's own beat (test/beat.test.js)
+ const HOLD_MS = 1600;   // how long a looping picture rests, finished, before starting again
+ const BEAT_MS = 400;    // how long a picture shows its place alone before the first thing in it appears
+ const LOOK_MS = 3000;   // how far into a scene to look for that
+--- a/site/js/daft.js
++++ b/site/js/daft.js
+@@ -13,7 +13,7 @@
+ 
+ /** How long a cartoon plays before it rests, in ms: long enough for the slowest move there is. */
+ export const PLAYS_MS = 6500;
+-const FRAME_MS = 50;
++const FRAME_MS = 44;   // about 20 a second, on the screen's own beat (test/beat.test.js)
+ 
+ /** Where a cartoon is, for sending: its page's address with the cartoon in it. */
+ export const daftPath = (daft) => `/bank?cartoon=${addressOf(daft)}`;
+--- /dev/null
++++ b/test/beat.test.js
+@@ -0,0 +1,23 @@
++import assert from 'node:assert/strict';
++import { afterEach, test } from 'node:test';
++import { ReelPlayer } from '../site/js/player.js';
++
++// The film is drawn about twenty times a second, and on a screen's own beat: three of an ordinary one's pictures are 49.9 ms as often
++// as 50.1, so with "not sooner than 50" one picture in six stayed a third too long in Chrome, and two in three in Firefox, and what
++// walks trembled (24 Dec 2026).
++const real = Object.getOwnPropertyDescriptor(globalThis, 'requestAnimationFrame');
++afterEach(() => { if (real) Object.defineProperty(globalThis, 'requestAnimationFrame', real); else delete globalThis.requestAnimationFrame; });
++
++/** How many of the screen's pictures each of the film's stays for, on a screen that gives `many` a second, told the time in tenths as browsers tell it. */
++const stays = (many) => {
++  let next = null, i = 0;
++  const drawn = [];
++  Object.defineProperty(globalThis, 'requestAnimationFrame', { configurable: true, writable: true, value: (fn) => { next = fn; } });
++  ReelPlayer.prototype.wake.call({ player: {}, ticking: false, visible: true, moving: true, paintProgress() {}, paint() { drawn.push(i); } });
++  for (i = 1; i < many * 20; i++) next(Math.round((1234.56 + i * 1000 / many) * 10) / 10);
++  return new Set(drawn.slice(1).map((at, k) => at - drawn[k]));
++};
++
++test('every picture of a film stays as long as the next, on any screen', () => {
++  for (const [many, each] of [[30, 2], [60, 3], [75, 4], [100, 5], [120, 6], [144, 7], [240, 11]]) assert.deepEqual([...stays(many)], [each], `a screen that gives ${many} a second`);
++});
