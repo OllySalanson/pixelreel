@@ -259,6 +259,19 @@ describe('one thing or the other, tossed over and over', () => {
     assert.match(pictureProblems({ type: 'tosses', tosses: ['ud'], steps: true })[0], /needs picture.from/);
   });
 
+  it('starts a line that is seen part of the way along as far below the middle as it has come, and says where it cannot', () => {
+    const line = (picture) => { const { rects } = painted({ type: 'tosses', ...picture }, 30), mid = rects.find((r) => r.w === 3 && r.h === 1).y; return rects.filter((r) => r.w === 3 && r.h === 3).map((r) => ({ x: r.x, off: r.y + 1 - mid })); };
+    const climb = 'u'.repeat(40), ends = (picture) => { const all = line(picture); return [all[0].off, all.at(-1).off]; };
+    // forty up from forty below is back at the middle, and the same line from the middle goes off above it
+    const [low, back] = ends({ tosses: [climb], below: 40 }), [begun, high] = ends({ tosses: [climb] });
+    assert.ok(low > 40 && Math.abs(back) <= 1, `${low} ${back}`);
+    assert.ok(Math.abs(begun) <= 2 && high < -40, `${begun} ${high}`);
+    assert.deepEqual(line({ tosses: [climb], below: 0 }), line({ tosses: [climb] }));
+    assert.deepEqual(pictureProblems({ type: 'tosses', tosses: [climb], below: 40 }), []);
+    assert.match(pictureProblems({ type: 'tosses', tosses: ['ud'], from: 1, below: 4 })[0], /picture.below is where a line starts/);
+    assert.match(pictureProblems({ type: 'tosses', tosses: [climb], room: true, below: 4 })[0], /picture.below is where a line starts/);
+  });
+
   it('shades the part a fair coin nearly always keeps to, wider as it goes, and to the scale of the line', () => {
     const shade = (picture, t = 30) => painted({ type: 'tosses', room: true, ...picture }, t).rects.filter((r) => r.c === '#29456b');
     const run = 'ud'.repeat(200), all = shade({ tosses: [run] }), at = (x, rects = all) => rects.find((r) => r.x === x);

@@ -238,6 +238,7 @@ Without it, one or two runs of up to 600 are lines that go a step up or a step d
 show how far one gets ahead of the other. Two share a scale, and `labels` names them. `room` shades
 the part a fair coin's line keeps to nineteen times out of twenty (twice the square root of the
 tosses so far), so a line that is not chance is seen to break out of it.
+With `below`, a line starts that many steps under the middle, for one seen part of the way along.
 
 ```js
 picture: { type: 'tosses', tosses: ['uduuduudud'], from: 1, heading: 'HEADS AND TAILS' }

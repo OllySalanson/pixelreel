@@ -239,6 +239,7 @@ export const roomAfter = (n) => 2 * Math.sqrt(n);
  * that many of them make. Many are a line that goes a step up or a step down for each, so it shows how far one gets
  * ahead of the other; two lines share a scale, so they can be told from one another by nothing but how they wander. With `room`, the
  * part a fair coin's line nearly always keeps to is shaded behind them, widening as it goes, so a line that is not chance breaks out.
+ * A line starts at the middle, or, with `below`, that many steps under it: a line seen part of the way along, on its way back up.
  */
 export function tosses(t, px, p) {
   const { W, H } = px, { every = 1.4, start = 0.6 } = p, n = Math.max(...p.tosses.map((s) => s.length)), top = p.heading ? 28 : 6;
@@ -259,14 +260,14 @@ export function tosses(t, px, p) {
       const size = fit(px, str, 16, each - 5, 8); px.text(str, x + each / 2, y + Math.round((h - size) / 2), size, up ? INK : LIGHT, 'center');
     });
   } else {
-    const walks = p.tosses.map((s) => { let at = 0; return [...s].map((way) => (at += way === 'u' ? 1 : -1)); }), far = Math.max(4, p.room ? roomAfter(n) : 0, ...walks.flat().map(Math.abs)), each = (H - top) / walks.length;
+    const begun = -(p.below ?? 0), walks = p.tosses.map((s) => { let at = begun; return [...s].map((way) => (at += way === 'u' ? 1 : -1)); }), far = Math.max(4, p.room ? roomAfter(n) : 0, ...walks.flat().map(Math.abs)), each = (H - top) / walks.length;
     walks.forEach((walk, k) => {
       const y0 = Math.round(top + each * k), named = p.labels?.[k], room = named ? 18 : 6, mid = Math.round(y0 + room + (each - room - 6) / 2), scale = (each - room - 10) / 2 / far, y = (v) => Math.round(mid - v * scale);
       px.rect(BAND, 0, y0 + 2, W, Math.round(each) - 4);
       if (p.room) for (let x = 0; x < W - 20; x++) { const up = y(roomAfter(((x + 1) / (W - 20)) * n)); px.rect(ROOM, 10 + x, up, 1, 2 * (mid - up) + 1); }
       for (let x = 10; x < W - 10; x += 6) px.rect(p.room ? MUTED : EDGE, x, mid, 3, 1);
       // each step joins on to the one before it, so the line has no gaps however steep it is, and is the colour of the way it goes, as a tile is
-      let last = mid, tint = p.tosses[k][0] === 'u' ? BLUE : RED;
+      let last = y(begun), tint = p.tosses[k][0] === 'u' ? BLUE : RED;
       for (let x = 0; x < W - 20; x++) {
         const i = Math.floor((x / (W - 20)) * n);
         if (i >= Math.min(shown, walk.length)) break;
@@ -287,6 +288,7 @@ export function tossesShape(p) {
   if (p.from !== undefined && (p.tosses.length > 1 || p.tosses[0].length > TILES_MAX)) return [`picture.from numbers the tosses one by one, so it needs a single run of ${TILES_MAX} at most`];
   if (p.steps && p.from === undefined) return ['picture.steps is for numbered tiles, so it needs picture.from; a line goes up and down in steps already'];
   if (p.from !== undefined && p.room) return ['picture.room is shaded behind a line, so it cannot go with picture.from, which draws tiles'];
+  if (p.below && (p.from !== undefined || p.room)) return ['picture.below is where a line starts, so it cannot go with picture.from, which draws tiles, or picture.room, which is measured from the middle'];
   if (p.labels && p.labels.length !== p.tosses.length) return ['picture.labels needs a name for each run in picture.tosses'];
   return [];
 }
