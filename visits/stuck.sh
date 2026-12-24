@@ -2,5 +2,5 @@ npm ci --silent & git fetch -q --depth 1 origin ${STUCK_ON:-fm/make-key-stays} &
 export PIXELREEL_FLOW_DOOR=1 PIXELREEL_FLOW_TILL=1 PIXELREEL_FLOW_READY=3 PIXELREEL_FLOW_PACE=0.1
 (cd ../new && exec node scripts/flow-stand.mjs 8890) > "$RUNNER_TEMP/new.log" 2>&1 &
 timeout 150 bash -c 'until curl -fsS -o /dev/null http://localhost:8890/plans 2> /dev/null; do sleep 1; done' || { tail -20 "$RUNNER_TEMP"/new.log; exit 1; }
-for e in chromium chromium-iphone webkit; do timeout 400 node visits/stuck.mjs "$VISIT_OUT" 8890 $e > "$RUNNER_TEMP/$e.txt" 2>&1 & done; wait %2 %3 %4 2> /dev/null || true; cat "$RUNNER_TEMP"/{chromium,chromium-iphone,webkit}.txt
+for e in chromium chromium-iphone webkit; do timeout 200 node visits/stuck.mjs "$VISIT_OUT" 8890 $e > "$RUNNER_TEMP/$e.txt" 2>&1 & done; wait %2 %3 %4 2> /dev/null || true; cat "$RUNNER_TEMP"/{chromium,chromium-iphone,webkit}.txt
 kill $(jobs -p) 2> /dev/null || true
