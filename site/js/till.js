@@ -498,7 +498,8 @@ export function startPlans(door) {
       return;
     }
     press('start', { plan: chosen.id, amount: chosen.amount, currency: chosen.currency, ...(move.hidden ? {} : { sure: true, at: sum.at }) }, (answer) => {
-      if (answer.bank) { asksBank(answer.bank); $('till-says').textContent = TILL_SAYS.bank; return; }
+      // the words first: said after, they would push the key it goes to off a small screen
+      if (answer.bank) { $('till-says').textContent = TILL_SAYS.bank; asksBank(answer.bank); return; }
       if (answer.go) mention('shop', { step: 'stripe' });
       location.assign(answer.go ?? '/#paid=yes');
     });

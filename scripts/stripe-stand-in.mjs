@@ -85,6 +85,11 @@ export function pretendStripe({ secret = 'whsec_pretend', now = () => Date.now()
     if (all.includes('default_payment_method')) said.default_payment_method = cardOf(sub.customer);
     return said;
   };
+  /** A move waiting on a yes is let go of, and its invoice with it: as another is asked for, or its plan is stopped or ended (seen on Stripe's practice side, 24 Dec 2026). */
+  const letGo = (sub) => {
+    if (sub.pending_update) it.invoices.get(sub.latest_invoice).status = 'void';
+    sub.pending_update = null;
+  };
   /** What a request does, once its fields are known to be right: { status, body }. */
   function answer(what, about, given) {
     if (what === 'POST products') {
@@ -119,6 +124,7 @@ export function pretendStripe({ secret = 'whsec_pretend', now = () => Date.now()
     if (what.startsWith('GET subscriptions')) return { status: 200, body: shown(found, given.expand) };
     if (what.startsWith('DELETE')) {
       if (found.status === 'canceled') return refusal(404, 'invalid_request_error', 'resource_missing', `No such subscription: '${about}'`);
+      letGo(found);
       Object.assign(found, { status: 'canceled', ended_at: seconds(), canceled_at: seconds(), cancellation_details: { reason: 'cancellation_requested' } });
       later(() => tell('customer.subscription.deleted', shown(found)));
       return { status: 200, body: shown(found) };
@@ -141,9 +147,7 @@ export function pretendStripe({ secret = 'whsec_pretend', now = () => Date.now()
       // a new month from now at the new price, and the lines asked for beside it: what is left of the old one is ours to take off
       if (given.proration_behavior !== 'none' || given.billing_cycle_anchor?.type !== 'now') return refusal(400, 'invalid_request_error', null, 'The stand-in moves a price only from now, with nothing worked out for it.');
       const due = price.unit_amount + Object.values(given.add_invoice_items ?? {}).reduce((sum, line) => sum + Number(line.price_data.unit_amount) * Number(line.quantity), 0);
-      // any move asked for before, and not paid, is let go of
-      if (found.pending_update) it.invoices.get(found.latest_invoice).status = 'void';
-      found.pending_update = null;
+      letGo(found);
       const moves = (invoice) => {
         Object.assign(item, { price, current_period_start: seconds(), current_period_end: monthOn(seconds()) });
         Object.assign(found, { pending_update: null, cancel_at_period_end: given.cancel_at_period_end === 'true' });
@@ -166,6 +170,7 @@ export function pretendStripe({ secret = 'whsec_pretend', now = () => Date.now()
       return { status: 200, body: shown(found, given.expand) };
     }
     if (given.metadata) Object.assign(found.metadata, given.metadata);
+    if (given.cancel_at_period_end === 'true') letGo(found);
     if (given.cancel_at_period_end !== undefined) found.cancel_at_period_end = given.cancel_at_period_end === 'true';
     later(() => tell('customer.subscription.updated', shown(found)));
     return { status: 200, body: shown(found) };

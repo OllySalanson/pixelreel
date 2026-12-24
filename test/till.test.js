@@ -836,6 +836,17 @@ describe('the till, as a visitor pays at it', () => {
     assert.equal(sentTo(jo).length, 2, 'and the bigger plan is told of');
   });
 
+  it('takes nothing for a move left waiting on a bank, once they stop paying or close their account', async () => {
+    for (const leave of [(jo) => jo.post('stop'), (jo) => jo.close()]) {
+      const { jo, sub } = await member(), { at } = await jo.sum();
+      stripe.customers.get(sub.customer).card = 'asks';
+      const { bank } = await jo.big({ sure: true, at }), charged = stripe.charges.length;
+      await leave(jo);
+      assert.equal(stripe.yes(bank.split('/').at(-1)), false);
+      assert.deepEqual([stripe.charges.length, sub.metadata.plan], [charged, 'small']);
+    }
+  });
+
   it('finds out from Stripe that they said yes to their bank, where its own message has not come', async () => {
     const { jo, sub } = await member();
     const { at } = await jo.sum();
