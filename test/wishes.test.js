@@ -1,0 +1,43 @@
+// What somebody types in the box about the reel itself, not its subject: the language it is to be in, and who is to read it.
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { wishIn } from '../service/wishes.mjs';
+
+const languages = ['french', 'german', 'spanish', 'italian', 'portuguese', 'dutch'], narrators = ['imogen', 'hugh', 'harper'];
+const wish = (...notes) => wishIn({ kind: 'notes', notes }, { languages, narrators });
+
+describe('a wish typed in the box', () => {
+  it('for a language is one the reel is made in', () => {
+    // each came back in English, with no word of why
+    for (const note of ['Explain mortgages in French', 'Why is the sky blue, in French please', 'why is the sky blue? In French please.', 'In French: why is the sky blue', 'say it in French',
+      'Can you explain the offside rule in French?', 'make this in French', 'the same again (in French)', 'in French please', 'How does a boiler work - in French', 'A reel about tides in French', 'tell me about volcanoes in french!'])
+      assert.deepEqual(wish(note), { language: 'french' }, note);
+    assert.deepEqual(wish('Explain mortgages', 'in Spanish please'), { language: 'spanish' }, 'in a note of its own');
+    assert.deepEqual(wish('Explain mortgages in English please'), { language: 'english' }, 'and English, on a phone set to another');
+  });
+
+  it('that is about a language, and not for one, is left alone', () => {
+    for (const note of ['How do I say hello in French?', 'What does merci mean in French', 'Teach me to count to ten in Spanish', 'Tell me how to order a coffee in Italian', 'Explain the subjunctive in Spanish', 'Explain reflexive verbs in German',
+      'Why is 99 so long in French?', 'Why do they roll their Rs in Spanish', 'What are the days of the week in Dutch', 'Explain the gender of nouns in French', 'Why did William the Conqueror write laws in French', 'French onion soup, how to make it', 'Tell me about the French revolution',
+      'Explain the difference between tu and vous in French', 'Why are songs sung in Italian?', 'I am moving to a flat in German Street', `The contract is in French. ${'It says a great deal about the roof. '.repeat(20)}`])
+      assert.deepEqual(wish(note), {}, note);
+  });
+
+  it('for a language nobody here speaks says so', () => {
+    for (const note of ['Explain mortgages in Welsh', 'why is the sky blue, in Polish please']) assert.deepEqual(wish(note), { cannot: 'language' }, note);
+    assert.deepEqual(wishIn({ kind: 'notes', notes: ['Explain mortgages in French'] }, { languages: [], narrators }), { cannot: 'language' }, 'nor French, where only English is read');
+  });
+
+  it('for a reader by name is who reads it, and for a voice of some kind says where to choose', () => {
+    for (const note of ['Explain mortgages, read by Hugh', 'why is the sky blue? read by hugh please', "Explain tides in Hugh's voice", 'Explain tides in Hugh’s voice, please', 'Use Hugh’s voice. Why do cats purr?']) assert.deepEqual(wish(note), { narrator: 'hugh' }, note);
+    for (const note of ['Explain mortgages, read by a man', 'why is the sky blue, in an American accent', 'Explain tides in a deep voice', 'Tell me about tides, read by Morgan', 'explain tides with a Scottish voice please']) assert.deepEqual(wish(note), { cannot: 'voice' }, note);
+    for (const note of ['Why do people have an American accent', 'How is the shipping forecast read by the BBC', 'What makes a deep voice deep?', 'Hugh is my grandad, what does he need for his passport', 'Why was the will read by a solicitor']) assert.deepEqual(wish(note), {}, note);
+    assert.deepEqual(wish('Explain mortgages in French, read by Hugh'), { language: 'french', narrator: 'hugh' }, 'both');
+  });
+
+  it('is never looked for in a letter or a link', () => {
+    assert.deepEqual(wish('https://example.com/how-to-ask-in-french'), {});
+    assert.deepEqual(wish('Dear Sir,\nPlease reply in French.\nYours, the Mairie'), {});
+    assert.deepEqual(wishIn({ kind: 'pdf', file: {} }, { languages, narrators }), {});
+  });
+});
