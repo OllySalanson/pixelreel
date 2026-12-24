@@ -346,12 +346,14 @@ export function startPlans(door) {
     delete document.documentElement.dataset.priced;   // known now (boot.js)
     title.replaceChildren(...(late ? [lateSays(pay)] : asks));
     account.hidden = !pay;
+    $('plans-mine').hidden = !pay;
     if (late) card.textContent = lateKey(pay);
     card.hidden = !late;   // the one thing to press, then: Get more now leads here, and there was nothing to press for it (23 Dec 2026)
     $('plans-now').hidden = Boolean(pay) && pay.state !== 'on';   // what they have for good, said only of a plan that goes on
     delete $('plans-now').dataset.styled;   // the script says now, and not the styles: with this left on it, hidden hides nothing
-    // whose seat on the sofa what they have is: the one it is sold from, or the first for the free ones, and none where there is nothing to sit
-    $('plans-now').dataset.seat = cards.find((one) => pay && one.querySelector('b').textContent === String(pay.reels))?.dataset.seat ?? 'cat';
+    // whose seat on the sofa what they have is, the one it is sold from, or the first for the free ones. A month not paid has the whole front to itself
+    pick.dataset.mine = $('plans-now').dataset.seat = cards.find((one) => pay && one.querySelector('[data-choose]').textContent === `Get ${pay.reels}`)?.dataset.seat ?? 'cat';
+    pick.toggleAttribute('data-late', late);
     // nothing for sale where they are, or nothing dearer than what they have: said, never left out without a word, and gone once it is so no longer
     const line = now.sold ? `Paid plans are only in ${new Intl.ListFormat('en-GB').format(now.sold.map((place) => (/^United /.test(place) ? `the ${place}` : place)))} for now.`
       : pay && pay.state !== 'on' ? paySays(pay)
@@ -479,7 +481,7 @@ export function startPlans(door) {
     if (shown.signedIn && !shown.unchecked) { choose(plan); return; }
     keep(plan);
     if (shown.signedIn) says.textContent = await door.prove({ from });
-    else door.signUp('', { from, said: 'Sign in first. Nothing is paid yet.', to: { name: `${plan.reels} new films a month, ${plan.price}`, films: one.querySelector('.wall-20') } });
+    else door.signUp('', { from, said: 'Sign in first. Nothing is paid yet.', to: { name: `${plan.reels} reels a month, ${plan.price}` } });
   }, says);   // on a slow line what they cost is not here yet, and the press said nothing: the key says One moment. until it is
   addEventListener('pixelreel-account', () => { load().then((now) => { if (now) on(); }); });
   // their country put right, or another chosen: what is sold there, in its money, on the step before Pay too. Somebody taken to be abroad put it

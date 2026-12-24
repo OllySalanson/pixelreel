@@ -137,25 +137,25 @@ const filmsHtml = (reels) => (reels > PLAN_WALL.there ? '' : `<div class="plan-f
  * as it was looked at (24 Dec 2026). till.js has the last word, once it has asked.
  */
 export function plansHtml({ free, till }, { escape }) {
-  // whose seat a price is: the cat asks least and pays nothing, and the four-year-old asks most
-  const seats = ['cat', 'adult', 'child'], note = (says) => (says ? `<p class="seat-more">${says}</p>` : '');
-  const offer = ({ id, reels, price, prices, own }, n) => `
-        <li class="seat" data-seat="${seats[Math.min(n + 1, 2)]}" data-plan="${escape(id)}"${prices ? ` data-prices="${escape(JSON.stringify(prices))}"` : ''}><p class="seat-many"><b>${reels}</b> reels</p><p class="seat-price"><strong><span data-price>${escape(price)}</span></strong> a month</p><button class="btn btn-gold" type="button" data-choose>Get ${reels}</button>${note(own ? 'Your name and logo at the end. Made first when it is busy.' : 'Stop any time.')}</li>`;
+  // whose seat a price is: the cat asks least and pays nothing, and the four-year-old asks most. A plan more than there are people is Reelie's own
+  const who = (n) => ['cat', 'adult', 'child', 'reelie'][Math.min(n, 3)], note = (says) => `<p class="seat-more">${says}</p>`;
+  // one short line under the dearest, on every screen: the whole of it is said on the step before Pay (OWN_FACTS), and here to who hears the page read out
+  const own = '<span class="seat-long">Your name and logo. Made first.</span><span class="seat-short" aria-hidden="true">With your logo.</span>';
+  const offer = ({ id, reels, price, prices, own: theirs }, n) => `
+          <li class="seat" data-seat="${who(n + 1)}" data-plan="${escape(id)}"${prices ? ` data-prices="${escape(JSON.stringify(prices))}"` : ''}><p class="seat-many"><b>${reels}</b> reels</p><p class="seat-price"><strong><span data-price>${escape(price)}</span></strong> a month</p><button class="btn btn-gold" type="button" data-choose>Get ${reels}</button>${note(theirs ? own : 'Stop any time.')}</li>`;
   return `<div id="plans-pick">
-      <p class="account-says" id="plans-says" role="status"></p>
-      <div class="sofa" id="sofa">
-      <canvas aria-hidden="true"></canvas>
-      <ul class="seats" id="plans-list" role="list"${till.plans[0]?.prices ? ` data-zones="${escape(JSON.stringify(Object.fromEntries(Object.keys(till.plans[0].prices).map((country) => [country, ZONES[country]]))))}"` : ''}>
-        <li class="seat for-out" data-seat="cat"><p class="seat-many"><b>${free.most}</b> reels</p><p class="seat-price"><strong>Free</strong> every ${free.period}</p><a class="btn btn-gold" href="/#make">Start free</a>${note('No card.')}</li>
-        <li class="seat for-in" id="plans-now" data-seat="cat" hidden data-styled><p class="seat-many"><b data-plan-most>${free.most}</b> reels</p><p class="seat-price"><strong data-plan-name>Free</strong> every <span data-plan-period>${free.period}</span></p>${note('You have this now.')}</li>${till.plans.map(offer).join('')}
-      </ul>
-      </div>
-      <div class="account-buttons">
-        <button class="btn btn-gold" type="button" id="plans-card" hidden>Change card</button>
-        <a class="btn btn-paper" id="plans-you" href="/you" hidden>Your account</a>
+      <div class="sofa" id="sofa" data-seats="${Math.min(till.plans.length + 1, 4)}">
+        <canvas aria-hidden="true"></canvas>
+        <h1 id="plans-title">Who's asking?</h1>
+        <p class="account-says" id="plans-says" role="status"></p>
+        <ul class="seats" id="plans-list" role="list"${till.plans[0]?.prices ? ` data-zones="${escape(JSON.stringify(Object.fromEntries(Object.keys(till.plans[0].prices).map((country) => [country, ZONES[country]]))))}"` : ''}>
+          <li class="seat for-out" data-seat="cat"><p class="seat-many"><b>${free.most}</b> reels</p><p class="seat-price"><strong>Free</strong> every ${free.period}</p><a class="btn btn-gold" href="/#make">Start free</a>${note('No card.')}</li>
+          <li class="seat for-in" id="plans-now" data-seat="cat" hidden data-styled><p class="seat-many"><b data-plan-most>${free.most}</b> reels</p><p class="seat-price"><strong data-plan-name>Free</strong> every <span data-plan-period>${free.period}</span></p><p class="seat-have">You have this now.</p></li>${till.plans.map(offer).join('')}
+          <li class="seat seat-mine" id="plans-mine" hidden><button class="btn btn-gold" type="button" id="plans-card" hidden>Change card</button><a class="btn btn-paper" id="plans-you" href="/you" hidden>Your account</a></li>
+        </ul>
       </div>
     </div>
-    <div class="till-pay" id="till-pay" hidden>
+    <div class="wrap"><div class="till-pay" id="till-pay" hidden>
       <h1 id="till-title" tabindex="-1"></h1>
       <ul class="till-days" id="till-days" role="list"></ul>
       <div class="till-more till-first">
@@ -173,5 +173,5 @@ export function plansHtml({ free, till }, { escape }) {
       <div class="till-more">
         <p id="till-by"></p>${whoHtml(till) || '\n        <p class="you-small" id="till-seller" data-nosnippet></p>'}
       </div>
-    </div>`;
+    </div></div>`;
 }
