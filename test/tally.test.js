@@ -340,6 +340,30 @@ describe('counts that outlast the service', () => {
     b.tally.close();
   });
 
+  it('looks at the others\' counts without keeping the service awake for it, and not at all while nobody is there', async () => {
+    const store = new Shelf(), now = { at: T }, held = [];
+    let alone = false, lists = 0;
+    const list = store.list.bind(store);
+    store.list = (...of) => { lists++; return list(...of); };
+    const { tally } = await start(store, now, { copy: 'copy-a', lookMs: 5, writeMs: 1, alone: () => alone, during: (what, work) => { held.push(what); return work; } });
+    new RateLimit({ perHour: 50, perDay: 30, tally, name: 'tries', now: () => now.at }).hit('one');
+    await new Promise((ok) => setTimeout(ok, 40));
+    const [counted, looked] = [held.length, lists];
+    assert.ok(counted >= 1, 'what is counted is held for until it is kept');
+    await new Promise((ok) => setTimeout(ok, 60));
+    assert.ok(lists > looked, 'it goes on looking');
+    assert.equal(held.length, counted, 'and holds nothing for it');
+    alone = true;
+    await new Promise((ok) => setTimeout(ok, 20));
+    const before = lists;
+    await new Promise((ok) => setTimeout(ok, 60));
+    assert.equal(lists, before, 'with nobody there it asks the store for nothing');
+    alone = false;
+    await new Promise((ok) => setTimeout(ok, 60));
+    assert.ok(lists > before, 'and looks again once somebody is');
+    tally.close();
+  });
+
   it('lets a quarter of each day\'s cap through while the store cannot be read', async () => {
     const store = new Shelf(), now = { at: T };
     store.fail = new Error('the bucket cannot be reached');

@@ -146,11 +146,12 @@ export const counterOf = (tally, name, keep, now = () => Date.now()) => (tally ?
 
 /**
  * The counts of every copy of the service, kept in `store` under counts/ (see the top of this file). `during(what, promise)` is told of
- * what is still to be written, so that the service stays awake until it is (keep-awake.mjs).
+ * what is still to be written, so that the service stays awake until it is (keep-awake.mjs); a look at the other copies' counts is no such thing.
+ * While `alone()`, with nobody there to count, it does not look at all.
  */
 export class Tally {
-  constructor({ store, now = () => Date.now(), log = () => {}, copy = null, writeMs = WRITE_MS, lookMs = LOOK_MS, readMs = READ_MS, retryMs = RETRY_MS, during = asItIs }) {
-    Object.assign(this, { store, now, log, writeMs, lookMs, readMs, retryMs, during });
+  constructor({ store, now = () => Date.now(), log = () => {}, copy = null, writeMs = WRITE_MS, lookMs = LOOK_MS, readMs = READ_MS, retryMs = RETRY_MS, during = asItIs, alone = () => false }) {
+    Object.assign(this, { store, now, log, writeMs, lookMs, readMs, retryMs, during, alone });
     this.copy = copy ?? `${now().toString(36)}-${randomBytes(4).toString('hex')}`;
     this.file = `${FOLDER}/${this.copy}.json`;
     this.counters = new Map();
@@ -242,7 +243,7 @@ export class Tally {
       this.dirty = true;
     }));
     for (const file of this.others.keys()) if (!files.includes(file)) this.others.delete(file);
-    if (this.dirty) await this.flush();
+    if (this.dirty) await this.during('counts to save', this.flush());
   }
 
   /** Reads the other copies' counts again, and says that this one is still running, if it has not for a while. */
@@ -250,7 +251,7 @@ export class Tally {
     this.looking = null;
     if (this.closed) return;
     const quiet = () => this.now() - this.written > LIVE_MS / 3;
-    await (quiet() ? this.during('counts to save', this.#lookNow(quiet)) : this.#lookNow(quiet));
+    if (!this.alone()) await (quiet() ? this.during('counts to save', this.#lookNow(quiet)) : this.#lookNow(quiet));
     this.#later(() => this.#look(), this.lookMs);
   }
 
@@ -305,7 +306,7 @@ export class Tally {
       if (!this.failing) this.log(`counts: could not be written, and are tried again every ${this.retryMs / 1000} s: ${err.message}`);
       this.failing = true;
       if (!this.timer && !this.closed) {
-        this.timer = setTimeout(() => { this.timer = null; this.flush(); }, this.retryMs);
+        this.timer = setTimeout(() => { this.timer = null; this.during('counts to save', this.flush()); }, this.retryMs);
         this.timer.unref?.();
       }
       return;

@@ -298,6 +298,9 @@ the next begun five seconds in, and the last one ends a second after the work do
   as somebody's request reaches it: a new copy's first may come before the traffic does.
 - **Nothing is held for ever.** Work still going after 20 minutes is let go of, and so is everything 20 minutes after
   anybody last asked the site for anything. The log says so (`keep awake: let go of ...`). It goes on whenever somebody next asks.
+  Whoever only asks for `/health` is nobody: a timer may call it all day, and each call is paid for as long as its answer takes.
+- **Its counts are looked at once a minute, and nothing is held for that** (`service/tally.mjs`): a look is not work. On 24 December 2026
+  each was, by an oversight, a request held open for a second, every minute until 20 minutes after the last visitor. With nobody there for that long it does not look at all.
 - **One copy at most** (`--max-instances 1`): with more, its request might reach another.
 - **What somebody paid is theirs before Stripe has its answer**, so it never waits for the next visitor; the email that says so
   is work held for, as every email is. Where a page asks Stripe itself and is answered first, as Stripe was slow, the asking is
