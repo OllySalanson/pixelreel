@@ -237,7 +237,7 @@ describe('the owner\'s page', () => {
       const nothing = await ask('/nothing-here', who), theirs = await ask('/owner', who), same = async (res) => [res.status, res.headers.get('cache-control'), res.headers.get('etag'), await res.text()];
       assert.deepEqual(await same(theirs), await same(nothing));
       assert.equal(theirs.status, 404);
-      for (const path of ['/owner/now', '/owner/numbers', '/owner/alerts', '/owner/device']) assert.equal((await ask(path, who, { method: /now|numbers/.test(path) ? 'GET' : 'POST', headers: { origin: BASE } })).status, 404);
+      for (const path of ['/owner/now', '/owner/numbers', '/owner/alerts', '/owner/device', '/owner/link']) assert.equal((await ask(path, who, { method: /now|numbers/.test(path) ? 'GET' : 'POST', headers: { origin: BASE } })).status, 404);
     }
     assert.equal((await ask('/Owner', 'jo@example.com')).status, 404, 'nor does an address nearly right lead to it');
     assert.ok(!Object.values(pagesAt(door.page)).includes('owner') && !sitemapXml(BASE, door.page).includes('owner'), 'and it is in no list');
@@ -260,6 +260,14 @@ describe('the owner\'s page', () => {
     assert.deepEqual([then.sent.joined, then.links], [1, [{ name: 'a post', came: 0, joined: 1, paid: 0 }]]);
     await door.accounts.close(id);
     assert.deepEqual(Object.keys((await door.accounts.db.get(`accounts/${id}`)).data).sort(), ['closed', 'made', 'outs'], 'and it goes with the account');
+  });
+
+  it('keeps a line for a link the owner makes, and for nothing that is not the name of one', async () => {
+    const make = (link, origin = BASE) => ask('/owner/link', 'the.owner@example.org', { method: 'POST', headers: { 'content-type': 'application/json', origin }, body: JSON.stringify({ link }) });
+    const made = await make('a_leaflet');
+    assert.equal(made.status, 200);
+    assert.deepEqual((await made.json()).ranges[1].links.filter(({ name }) => name === 'a leaflet'), [{ name: 'a leaflet', came: 0, joined: 0, paid: 0 }]);
+    assert.deepEqual([(await make('A leaflet!')).status, (await make('a_leaflet', 'https://elsewhere.example')).status], [422, 403]);
   });
 
   it('counts a reel somebody makes with their account, by whether they pay, and not the owner\'s, nor one of somebody who is not to be counted', async () => {

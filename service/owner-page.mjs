@@ -68,7 +68,14 @@ export const numbersHtml = () => `<p class="account-says" id="numbers-lost" role
       ${tableHtml('owner-ways', ['Place', 'New', 'Accounts', 'Paid'])}
       <h3 id="owner-links-title">Your links</h3>
       ${tableHtml('owner-links', ['Link', 'People', 'Accounts', 'Paid'])}
-      <p class="you-small" id="links-says">A link has a line of its own here once its address ends with a name: <strong>?utm_campaign=reddit-post</strong>. Give each post, advert or email its own.</p>
+      <p class="you-small">Give each post, advert or email a link of its own. Its line here says how many people it brought.</p>
+      <form class="owner-link" id="link-make" novalidate>
+        <label for="link-name">What is it for? Such as: Reddit post, 28 December</label>
+        <input class="account-field" id="link-name" type="text" maxlength="60" autocomplete="off">
+        <button class="btn btn-gold btn-small">Make a link</button>
+      </form>
+      <p class="owner-made" id="link-made" hidden><strong id="link-is"></strong> <button class="btn btn-gold btn-small" type="button" id="link-copy">Copy</button></p>
+      <p class="account-says" id="link-says" role="status"></p>
     </section>
     <section class="you-card owner-way" aria-labelledby="owner-shop-title">
       <h2 id="owner-shop-title">How far do people get in the shop?</h2>
@@ -79,6 +86,16 @@ export const numbersHtml = () => `<p class="account-says" id="numbers-lost" role
       <h2 id="owner-used-title">What do people do after their last free reel?</h2>
       <p class="owner-answer" id="used-says"></p>
       <ol id="owner-used"></ol>
+    </section>
+    <section class="you-card" aria-labelledby="owner-waits-title">
+      <h2 id="owner-waits-title">How long do people wait for a reel?</h2>
+      <p class="owner-answer" id="waits-says"></p>
+      ${tableHtml('owner-waits', ['On', 'Reels', 'Middle wait', 'Slowest tenth'])}
+      <p class="you-small">From pressing Make it until it can be played. Reels that were ready already are left out, and people who left the page while they waited. A dash means too few people to say yet.</p>
+      <h3 id="owner-wrong-title">What broke</h3>
+      <p class="owner-answer" id="wrong-says"></p>
+      ${tableHtml('owner-wrong', ['Where', 'Phone', 'Computer'])}
+      <p class="you-small">How many people met it, each once a day.</p>
     </section>
     <section class="you-card" aria-labelledby="owner-weeks-title">
       <h2 id="owner-weeks-title">Do they come back?</h2>
