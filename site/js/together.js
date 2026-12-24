@@ -79,7 +79,7 @@ export async function keepTogether(storage, { ask = globalThis.fetch, now = Date
   const had = readMine(storage), before = JSON.stringify(had);
   const kept = readWith(storage), last = kept.of ? kept : stayedHere(storage), another = Boolean(last.of && last.of !== theirs.of);
   if (another) { takeOff(storage, last); forgetWords(storage, { theirs: true }); }
-  claimWords(storage);
+  claimWords();
   const here = () => ({ reels: readMine(storage), gone: readWith(storage).gone });
   const news = newsFor(theirs, together(theirs, here()));
   while (news.reels.length || news.gone.length) theirs = await from({ reels: news.reels.splice(0, AT_A_TIME), gone: news.gone.splice(0, AT_A_TIME) });

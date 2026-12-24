@@ -7,6 +7,7 @@
 // Any of them may say trouble, and then who to ring stays and nothing plays, whatever another says.
 import { sad } from './gentle.js';
 import { FINE } from './mine.js';
+import { filmDanger, filmLine } from './danger.js';
 import { goesAway, KINDS, ownWords, personal, reelTrouble } from './trouble.js';
 
 /** How long Claude is waited for before a question that may be somebody's own has the calm line over it. */
@@ -19,7 +20,7 @@ export const MAYBE_MS = 2500;
  */
 export class Moment {
   constructor({ said = '', rule = null, urgent = false, playful = false } = {}) {
-    Object.assign(this, { said, urgent, playful, rule, trouble: rule, also: null, heard: null, given: null, waited: false, rung: false });
+    Object.assign(this, { said, urgent, playful, rule, trouble: rule, also: null, heard: null, given: null, danger: null, waited: false, unheard: false, rung: false });
   }
 
   /** Takes what the service says of it. True where that changed anything. */
@@ -27,6 +28,7 @@ export class Moment {
     const was = this.mark();
     if (play?.moment) this.heard = play.moment;
     if (play?.playful === true) this.playful = true;
+    if (this.heard === 'danger' && !this.trouble && !this.urgent) this.danger = play?.reel ? filmLine(play.reel) : this.danger ?? 'told';   // from a thing or a place, by its film: who to ring, and nobody to talk to
     if (play) this.given = play.given ?? (play.quietly ? 'something' : '');   // what it was made from, where not from a question alone: null till the service has said
     // Claude's kind and its lines come first once it has named one, and then the rules' where theirs is another: a parent whose son was scared
     // of somebody was given only the line for a frightened wife. Nobody loses a line by it, and wanting to die is never second
@@ -35,11 +37,14 @@ export class Moment {
       Object.assign(this, { trouble: first, also: then && then !== first && then !== 'talk' ? then : null });
     } else if (play?.moment === 'worry' && this.trouble === 'talk') this.trouble = 'low';   // a pet hurt on the road is no business of the domestic abuse line
     // a reel from before anybody was asked, or that Claude could not be asked about: by what it says itself
-    else if (play?.reel && !this.playful && !this.heard && reelTrouble(play.reel)) this.trouble ??= 'talk';
+    else if (play?.reel && !this.playful && !this.heard && reelTrouble(play.reel) && !filmDanger(play.reel)) this.trouble ??= 'talk';   // of a gas leak nobody is told to talk about it
     return this.mark() !== was;
   }
 
   late() { this.waited = true; }
+
+  /** Told that its film can be watched, and that nobody has said yet what it is about. */
+  nobodySaid() { this.unheard = true; }
 
   /** Whether anything is known yet. */
   get known() { return Boolean(this.trouble || this.playful || this.heard); }
@@ -64,13 +69,22 @@ export class Moment {
    * words are; and where it has not answered, by the words: not "can you read this for me", typed beside a photo, nor what a letter pasted in says of `you`.
    */
   get unsure() {
-    if (this.trouble || this.urgent || this.playful || !this.said) return false;
+    if (this.trouble || this.urgent || this.danger || this.playful || !this.said) return false;
     return this.heard ? !FINE.includes(this.heard) : this.waited && ['', 'writing', null].includes(this.given) && personal(ownWords(this.said));
   }
-  /** Whether one small line under the reel leads to who to ring: under any but one of the site's own questions, and under one of those too that may mean whoever asked, or somebody at home. */
-  get lined() { return Boolean(this.said) && !this.urgent && (personal(this.said) || ((Boolean(this.heard) || this.waited) && !this.playful)); }
+  /**
+   * Whether one small line under the reel leads to who to ring: under any but one of the site's own questions, and under one of those too that may mean whoever asked, or somebody at home.
+   * Under one made from a photo or a paper, where nothing need have been typed, while Claude has not said what its film is about.
+   */
+  get lined() { return !this.urgent && (Boolean(this.said) && (personal(this.said) || ((Boolean(this.heard) || this.waited) && !this.playful)) || (this.unheard && Boolean(this.given) && !this.playful)); }
 
-  mark() { return [this.trouble, this.also, this.playful, this.heard, this.given].join(); }
+  /**
+   * Whether its end may say the name: "That is your pixel reel.", so whoever asked can tell somebody else what it was; 19 of 48 readers could, where none
+   * could before (24 Dec 2026). Only of a question known to be ordinary, never of a letter, and never where the page said who to ring.
+   */
+  get named() { return this.playful ? !this.trouble && !this.urgent : this.given === '' && FINE.includes(this.heard) && !this.trouble && !this.urgent; }
+
+  mark() { return [this.trouble, this.danger, this.also, this.playful, this.heard, this.given].join(); }
 }
 
 /** The picture over a reel about somebody's own trouble while it is made: the night sky, held still, and nobody in it. */

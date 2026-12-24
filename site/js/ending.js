@@ -21,10 +21,12 @@ export const ENDING_MOST = { name: 40, web: 60, width: 640, height: 320 };
 export const ENDING_SAYS = {
   longName: `That name is too long. ${ENDING_MOST.name} letters at most.`,
   oddName: 'Use plain letters, numbers and marks in the name.',
+  longWeb: `That web address is too long. ${ENDING_MOST.web} letters at most.`,
   web: 'Write the web address like yourshop.com.',
   logo: 'That logo could not be read. Try a PNG or a JPEG.',
   unfit: 'We cannot show that picture, as children watch reels too. Choose another.',
   unseen: 'We could not check that logo just now, so nothing is saved yet. Try again in a minute.',
+  today: 'That is the most logos you can try in a day, so nothing is saved yet. Try this one tomorrow.',
   plan: 'Your plan does not have this.'
 };
 
@@ -43,11 +45,24 @@ export function nameOf(given) {
   return name;
 }
 
-/** A web address as it is shown, without its https:// and the slash at its end; null for none. Throws an EndingError. */
+/**
+ * What an app or a page's own Share puts after an address, to count who came by it, and the page opens without: everything where the
+ * address before it is somebody's page whole, and these names anywhere else. What is left is part of the address, as the number in
+ * facebook.com/profile.php?id=1 is.
+ */
+const WHOLE = /^(?:[a-z0-9-]+\.)*(?:instagram|tiktok|threads|twitter|x|etsy|linkedin)\.[a-z.]+\//i, COUNTS = /^(?:utm_\w+|fbclid|gclid|igshid?|mibextid|srsltid|si|ref|hl)(?:=|$)/i;
+
+/**
+ * A web address as it is shown, without its https://, the slash at its end, what a Share added (WHOLE, COUNTS) and the place on the
+ * page it was copied at; null for none. Throws an EndingError.
+ */
 export function webOf(given) {
-  const web = String(given ?? '').trim().replace(/^https?:\/\//i, '').replace(/\/$/, '');
+  const [before, ...after] = String(given ?? '').trim().replace(/^https?:\/\//i, '').replace(/#[\w-]*$/, '').split('?');
+  const asked = WHOLE.test(before) ? [] : after.join('?').split('&').filter((one) => one && !COUNTS.test(one));
+  const web = asked.length ? `${before}?${asked.join('&')}` : before.replace(/\/$/, '');
   if (!web) return null;
-  if (web.length > ENDING_MOST.web || !/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}(?:\/[a-z0-9._~/-]*)?$/i.test(web)) throw new EndingError(ENDING_SAYS.web);
+  if (web.length > ENDING_MOST.web) throw new EndingError(ENDING_SAYS.longWeb);
+  if (!/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}(?:\/[a-z0-9._~/@-]*)?(?:\?[a-z0-9._~/@=&%+-]+)?$/i.test(web)) throw new EndingError(ENDING_SAYS.web);
   return web;
 }
 

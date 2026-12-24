@@ -279,7 +279,7 @@ export function startFeed({ holder, canvas, x, small, leave }) {
   go.addEventListener('click', () => { if (at === 'held') make.click(); });
   more.addEventListener('click', () => filer.click());
   not.addEventListener('click', () => {
-    document.querySelector('#mynotes-list .is-file button')?.click();   // the box's own X for it, which says that it is gone
+    document.querySelector('#mynotes-list .is-file .mynotes-x')?.click();   // the box's own X for it, which says that it is gone
     [...document.querySelectorAll('.munch-yours')].find((key) => key.getClientRects().length)?.focus({ preventScroll: true });
   });
   see.addEventListener('click', () => {

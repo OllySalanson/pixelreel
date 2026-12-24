@@ -223,6 +223,14 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
     assert.ok(one.plays && one.asksWho && one.known && !one.unsure);
   });
 
+  it('names the site at the end of an ordinary question, and never of a letter, of trouble, or while nobody has said', () => {
+    const end = (moment, { said = 'why do cats purr', given = '', ...more } = {}) => { const one = new Moment({ said, ...more }); one.late(); one.hear({ moment, given }); return one.named; };
+    assert.deepEqual([end('ordinary'), end('everyday'), new Moment({ playful: true, said: 'Why are flamingos pink?' }).named], [true, true, true]);
+    for (const moment of ['worry', 'unsure', 'child', 'home', null]) assert.equal(end(moment), false, String(moment));
+    assert.deepEqual([end('ordinary', { given: 'photo' }), end('ordinary', { given: 'writing' }), end('ordinary', { rule: 'home' }), end('ordinary', { urgent: true }), new Moment({ playful: true, urgent: true }).named], [false, false, false, false, false]);
+    assert.equal(new Moment({ said: 'why do cats purr' }).named, false, 'nor before anybody has said');
+  });
+
   it('has the calm line over it where Claude says nothing in time, or is not sure, and only over words that may mean them', () => {
     const slow = new Moment({ said: 'how far can i get with 12 pound' });
     slow.late();
@@ -258,7 +266,7 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
     assert.match(watch, /function onNoList\(\) \{\n {4}if \(globalThis\.navigator\?\.onLine === false \|\| !putAway\(mine, id\)\) return;/, 'nor is one saved for a flight, watched on it');
     assert.match(watch, /play\.state !== 'writing' && !play\.unsaid\) updateMine\(mine, id, \{ title: play\.title \}\);/, 'and till somebody has said, it is listed with no name');
     assert.match(watch, /openedMine\(mine, \{ id, title: play\.unsaid \? '' : play\.title \}\);/, 'nor as it plays');
-    assert.match(watch, /if \(!moment\.known \|\| unsaid\) for \(const ms of \[2500, 9000\]\)/, 'and a photo\'s own maker hears what the reel is about, though it comes late');
+    assert.match(watch, /if \(!moment\.known \|\| unsaid\) for \(const ms of HEARS_MS\)/, 'and a photo\'s own maker hears what the reel is about, though it comes late');
   });
 
   it('leaves the reel of an ordinary letter alone, however frightening: nothing over it, on the list, and who to ring about an eviction only under it', () => {
@@ -337,6 +345,28 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
     const nobody = new Moment({ said: 'Why are flamingos pink?' });
     nobody.late();
     assert.ok(nobody.lined, 'nor any answer');
+    // a photographed letter, with nothing typed beside it: nobody knows what it is about while Claude is away, and nothing on its page led to anybody
+    const photo = new Moment({});
+    photo.hear({ given: 'picture' });
+    photo.late();
+    assert.ok(!photo.lined, 'not while its film is made');
+    photo.nobodySaid();
+    assert.ok(photo.lined && !photo.unsure && !photo.away && !photo.cares, 'one small line under it, and nothing over it');
+    // and of one that tells of a danger, as Claude read it: who to ring over it, and nobody to talk to
+    const leak = (says, said = 'can you read this for me') => { const one = new Moment({ said }); one.hear({ given: 'picture', moment: 'danger', reel: { title: 'Your letter', scenes: [{ say: says }] } }); one.late(); return one; };
+    assert.deepEqual(['Your street has a gas leak. Leave now.', 'Power line down. Keep ten metres away.', 'Your building may fall. Be out by six.'].map((says) => leak(says).danger), ['told-gas', 'told-wire', 'told']);
+    const one = leak('Your street has a gas leak.');
+    assert.deepEqual([one.trouble, one.unsure, one.away, one.cares, one.plays, one.named], [null, false, false, false, false, false]);
+    const sent = new Moment({});
+    sent.hear({ moment: 'danger', reel: { title: 'Your letter', scenes: [{ say: 'Your street has a gas leak.' }] } });
+    assert.equal(sent.danger, 'told-gas', 'told to whoever was sent it too: it is nobody\'s secret');
+    const both = new Moment({ said: 'my dad hits me', rule: 'child' });
+    both.hear({ given: 'picture', moment: 'danger', reel: { title: 'Your letter', scenes: [{ say: 'Your street has a gas leak.' }] } });
+    assert.deepEqual([both.trouble, both.danger], ['child', null], 'but never in place of who to talk to');
+    const theirs = new Moment({});
+    theirs.hear({});
+    theirs.nobodySaid();
+    assert.ok(!theirs.lined, 'and whoever was sent it is told nothing');
     assert.ok(!new Moment({}).lined, 'and never for whoever is sent it, who asked nothing');
   });
 
