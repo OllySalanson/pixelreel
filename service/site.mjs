@@ -820,8 +820,8 @@ export function privacyDoor(door) {
   };
 }
 
-/** On Your reels with none on this device, for somebody signed out: theirs may be with their account (site/js/together.js). */
-const REELS_WITH_ACCOUNT = '\n      <p class="for-out"><span data-out-says="Have an account?">Have an account?</span> <button class="plain-btn" type="button" data-open="account" aria-haspopup="dialog">Sign in to see your reels</button></p>';
+/** On Your reels with none on this device, for somebody signed out: theirs may be on another, and come here once they sign in on both (site/js/together.js). */
+const REELS_WITH_ACCOUNT = '\n      <p class="for-out" data-quiet><span data-out-says="Made some on another device?">Made some on another device?</span> <button class="plain-btn" type="button" data-open="account" aria-haspopup="dialog" data-out-says="Sign in on both to see them here" data-out-elsewhere="Sign in to see your reels">Sign in on both to see them here</button></p>';
 
 /**
  * And over the list: that an account keeps it for good, as a browser may forget it (keys.mjs brings back only what was made here); or, where what

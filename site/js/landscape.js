@@ -3,6 +3,7 @@
 // itself. scenery.js puts them on the page; scripts/site-art.mjs draws the share picture.
 import { SPRITES } from './sprites.js';
 import { rand } from '../../src/kit.js';
+import { seats } from './seats.js';
 
 const NIGHT = '#0b1220', STAR = '#fdf6e3', FAINT = '#8fa3c4', GOLD = '#ffcc4d', INK = '#1a1a1a', PAPER = '#faf3e1';
 /** The morning's sky, plain behind the words: the same as --sky in site.css, which stands behind it until it is drawn. */
@@ -253,6 +254,9 @@ const WAKE_S = 4;         // how long sleeping Reelie stays awake when pressed
 const FILM = 11;          // how far in from the top and the foot of the cinema its strips of film reach (.cinema in site.css)
 
 export const SCENES = {
+  // Your reels, while there are none: the seats, seen from the screen
+  seats: (px, w, h, t, how) => seats(px, w, h, t, { ...how, reelie, lookAt }),
+
   // the top of the home page: a morning, the page itself the nearest hill; on Dark paper (`day` false) night, with dawn
   // on its way
   hero(px, w, h, t, { quiet = [], words: said = quiet, paper = PAPER, still = false, met = null, pointer = null, poked = null, pokes = 0, day = false, stands = null, away = false, nobody = false } = {}) {
