@@ -22,19 +22,19 @@ const inLines = (px, str, size, maxW) => (px.textW(str, size) > maxW ? px.wrap(s
 
 /**
  * A line of a terminal, or of code, as the rows it is shown on, none wider than `maxW` at `size`: broken after a space where it
- * can be, and anywhere where it cannot, as a long address. Its spaces are kept, at its front above all. Past the edge of the
- * picture, the end of an error, which says what went wrong, was never seen (24 Dec 2026).
+ * can be, and anywhere where it cannot, as a long address. Its spaces are kept, and the spaces at its front are at the front of
+ * every row. Past the edge of the picture, the end of an error, which says what went wrong, was never seen (24 Dec 2026).
  */
 function inRows(px, line, size, maxW) {
-  const rows = [];
+  const rows = [], front = /^\s*/.exec(line)[0], lead = px.textW(front, size) < maxW / 2 ? front : '';
   let left = line;
   while (px.textW(left, size) > maxW) {
     let n = left.length - 1;
-    while (n > 1 && px.textW(left.slice(0, n), size) > maxW) n--;
+    while (n > lead.length + 1 && px.textW(left.slice(0, n), size) > maxW) n--;
     const space = left.slice(0, n).trimEnd().lastIndexOf(' ') + 1;
-    if (space > n / 2) n = space;
+    if (space > lead.length) n = space;
     rows.push(left.slice(0, n));
-    left = left.slice(n);
+    left = lead + left.slice(n);
   }
   return [...rows, left];
 }

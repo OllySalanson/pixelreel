@@ -112,8 +112,8 @@ describe('ready-made pictures', () => {
     createKit(g, {}).picture(p, 60);
     return g.texts;
   };
-  /** What is shown of `words`, whichever lines it is on: each run of them put back together. */
-  const shows = (texts, words) => texts.map((one) => one.str.trim()).join(' ').replace(/\s+/g, ' ').includes(words.replace(/\s+/g, ' ').trim());
+  /** What is shown of `words`, whichever lines it is on: each run of them put back together, once where its shadow is drawn first. */
+  const shows = (texts, words) => texts.map((one) => one.str.trim()).filter((str, i, all) => str !== all[i - 1]).join(' ').replace(/\s+/g, ' ').includes(words.replace(/\s+/g, ' ').trim());
 
   it('puts words too long for their room, at the smallest they are drawn, onto more lines: nothing runs off the picture or over what is beside it', () => {
     // Claude, asked for a reel of an error or a command, gives the whole line: past 70 letters its end was off the picture, and the log's reason with it
@@ -123,6 +123,8 @@ describe('ready-made pictures', () => {
     const long = '    const answer = await client.messages.create({ model, messages, max_tokens: 1024 });';
     const code = laid({ type: 'code', lines: ['async function ask() {', long, '}'] });
     assert.ok(shows(code.map((one) => ({ str: one.str })), 'answer') && code.some((one) => one.str === '1024'), 'the end of the line is there');
+    const [first, last] = ['const', '1024'].map((word) => code.find((one) => one.str.trim() === word));
+    assert.ok(last.y0 > first.y0 && code.filter((one) => one.y0 === last.y0 && one.str.trim() && !/^\d$/.test(one.str)).every((one) => one.x0 >= first.x0 - 0.01), 'under its own start, not back at the edge');
     const items = ['Bring your passport, two photographs and a letter from your employer or your university', 'Book online'];
     const list = laid({ type: 'list', items });
     for (const item of items) assert.ok(shows(list, item), item);
