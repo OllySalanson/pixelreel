@@ -231,6 +231,11 @@ export const MAKING = 'making';
 export const GOING = 'going';
 /** How long until what the store would not give up is asked for again. */
 export const GOING_AGAIN_MS = 10 * 60_000;
+/**
+ * How long until the store is told again how a reel ended, in ms, where it could not take it: twice as long after each time, a minute at the most,
+ * and for ten minutes (untilTaken()).
+ */
+const AGAIN_MS = 2000, AGAIN_MOST_MS = 60_000, AGAIN_FOR_MS = 10 * 60_000;
 /** Written once every unfinished reel has its mark: until then a start looks at every reel, as builds before the marks left none (resume()). */
 const MAKING_SINCE = `${MAKING}/since.json`;
 /** True if reel `status` is not finished: a start must pick it up (resume()). One the service makes for itself is, until it is deleted. */
@@ -616,11 +621,11 @@ export class Reels {
    *   story wound back on to its reel (isPlayful in next.mjs): none may, unless this says so
    * @param {string} [options.pictures]   'stage', or 'cards' to take only the cards, as before the stage (PIXELREEL_PICTURES; PICTURE_MODES in mcp.mjs)
    */
-  constructor({ store, record = recordWith(), video = videoWith(), picture = drawPicture, now = () => Date.now(), maxQueue = 20, languages = [], narrators = [], usual = 'peter', pictures = 'stage', critic = null, facts = null, lines = null, bank = null, drawer = null, swapper = null, matcher = null, picker = null, wanted = null, wait = waitFor, videoAfterVoice = true, answers = drawnAnswers(), mended = mends(), momentOf = null, atOnce = {}, playful = async () => false, spend = () => {}, ended = () => {}, booked = () => {}, failed = () => {}, during = asItIs, log = () => {} }) {
+  constructor({ store, record = recordWith(), video = videoWith(), picture = drawPicture, now = () => Date.now(), maxQueue = 20, languages = [], narrators = [], usual = 'peter', pictures = 'stage', critic = null, facts = null, lines = null, bank = null, drawer = null, swapper = null, matcher = null, picker = null, wanted = null, wait = waitFor, videoAfterVoice = true, answers = drawnAnswers(), mended = mends(), momentOf = null, atOnce = {}, playful = async () => false, spend = () => {}, ended = () => {}, booked = () => {}, failed = () => {}, during = asItIs, log = () => {}, againMs = AGAIN_MS }) {
     // `spend(cents, { reel })` is told what a reel's voice cost, where Speechify read it, and `ended(id)` when a reel is
     // ready, has failed or is deleted: the front door's money counts them (money.mjs), where it is on. `booked(entry)` is told of each reel
     // made, as its line in the day book has it, and `failed(why, status)` of each that failed ('voice' or 'writing'), for the site's owner (owner.mjs)
-    Object.assign(this, { store, record, video, picture, now, maxQueue, languages, narrators, usual: narrators.includes(usual) ? usual : 'peter', pictures, critic, facts, lines, bank, drawer, swapper, matcher, picker, wait, videoAfterVoice, answers, mended, momentOf, atOnce: { ...AT_ONCE, ...atOnce }, playful, spend, ended, booked, failed, log, during });
+    Object.assign(this, { store, record, video, picture, now, maxQueue, languages, narrators, usual: narrators.includes(usual) ? usual : 'peter', pictures, critic, facts, lines, bank, drawer, swapper, matcher, picker, wait, videoAfterVoice, answers, mended, momentOf, atOnce: { ...AT_ONCE, ...atOnce }, playful, spend, ended, booked, failed, log, during, againMs });
     this.settled = () => {};   // told of each reel as it can be watched, or has failed: the front door's too (Door.over)
     this.saidLate = async () => {};   // told of a reel whose kind of moment was said only as it was watched (judgeLate). The front door's too
     this.giveBack = async () => false;   // gives back what a reel was counted against (`counted`, begin()): true once it is. The front door's, where there is one (createService)
@@ -1599,7 +1604,41 @@ export class Reels {
     this.checks.delete(id);
     this.website.delete(id);
     if (this.handed.has(id)) return;
-    if ((await this.status(id))?.state === 'writing') await this.update(id, { state: 'failed', error, ...(plain ? { plain: true } : {}), ...(paused ? { paused: true } : {}), ...(givenBack ? { givenBack: true } : {}) });
+    await this.tell(id, async () => {
+      if (this.writing.has(id) || this.beside.has(id) || (await this.status(id))?.state !== 'writing') return;   // the same press may have begun it again meanwhile
+      await this.update(id, { state: 'failed', error, ...(plain ? { plain: true } : {}), ...(paused ? { paused: true } : {}), ...(givenBack ? { givenBack: true } : {}) });
+    });
+  }
+
+  /**
+   * Has the store keep how reel `id` ended, as `say` writes it. Where the store cannot take it just then, it is told again behind, until it can: it was
+   * told once, so a reel that failed while the store was in trouble said for good that it was being made, and whoever waited at its page waited for
+   * nothing, till another copy of the service woke (24 Dec 2026).
+   */
+  async tell(id, say) {
+    try {
+      await say();
+    } catch (err) {
+      if (this.stopped) throw err;
+      this.log(`${id}: the store could not take how it ended, and is told again until it can: ${err.message}`);
+      this.during('how a reel ended', this.untilTaken(say, this.againMs)).then(() => this.log(`${id}: the store has how it ended now`),
+        (last) => this.log(`${id}: the store was not told how it ended: ${last.stack ?? last}`));
+    }
+  }
+
+  /**
+   * Does `work`, which the store has a part in, again and again until it is done, first after `ms`: the store may be out of reach for minutes. What is
+   * still not done after AGAIN_FOR_MS, or as this copy stops, is left to the next (resume()), and so is what no wait can mend: something kept that cannot be read.
+   */
+  async untilTaken(work, ms = 0) {
+    for (const from = this.now(); ; ms = Math.min(ms * 2 || this.againMs, AGAIN_MOST_MS)) {
+      if (ms) await new Promise((ok) => { setTimeout(ok, ms).unref(); });
+      try {
+        return await work();
+      } catch (err) {
+        if (this.stopped || err instanceof SyntaxError || this.now() - from > AGAIN_FOR_MS) throw err;
+      }
+    }
   }
 
   /**
@@ -2187,7 +2226,7 @@ export class Reels {
     const going = await this.store.list(GOING).catch((err) => { this.log(`could not see which reels were being deleted: ${err.stack ?? err}`); return []; });
     for (const id of going.map((key) => key.slice(GOING.length + 1)).filter(isId)) this.removed.add(id);
     for (const id of this.removed) await this.clear(id);
-    return this.resume();
+    return this.untilTaken(() => this.resume());   // the store may be in trouble at this very moment, and nothing else picks them up
   }
 
   /**
@@ -2646,9 +2685,12 @@ export class Reels {
       await this.work(job);
     } catch (err) {
       this.log(`job ${job.kind} ${job.id} failed: ${err.stack ?? err}`);
-      const status = await this.status(job.id);
-      if (job.kind === 'voice' && ['queued', 'recording'].includes(status?.state)) await this.unheard(job.id);
-      else if (inTheMaking(status, job.kind)) await this.update(job.id, filmFailed(job.kind));
+      await this.tell(job.id, async () => {
+        if ([...this.queue, ...this.active].some((one) => one !== job && one.id === job.id && one.kind === job.kind)) return;   // begun again meanwhile
+        const status = await this.status(job.id);
+        if (job.kind === 'voice' && ['queued', 'recording'].includes(status?.state)) await this.unheard(job.id);
+        else if (inTheMaking(status, job.kind)) await this.update(job.id, filmFailed(job.kind));
+      });
     } finally {
       await this.afterDeleted(job.id);
     }
