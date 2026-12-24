@@ -2774,6 +2774,10 @@ watched their reel, made an account, paid), with the step most stop at marked; a
   Under it, why: once somebody has stopped, and only then, the account page asks one question with five answers to press (`WHY`, `#till-why`). Nothing waits on it, it is there only
   for somebody whose answer is counted, and the answer goes alone, with nothing of who pressed it.
 - **Are there enough emails?** How many of the day's 100 have gone, the busiest day before it, and a line of the last 30 days, a whole bar being all 100 (`days/<day>`'s `mails`).
+  Under it, of each kind of email (`LETTERS`), how many were sent, arrived, came back and were used. Resend tells of the middle two at `/mailed/resend`
+  (`service/mailed.mjs`), once its webhook is there (`PIXELREEL_MAILED_HOOK`, [deploy.md](deploy.md)); each email is sent with its kind as a tag, and nothing but the
+  count is kept, not who it was to. Used is its button pressed, which its address says (`?mail=welcome`) and the page tells as it tells the rest, or, to sign in, its
+  link or number taken. No email says whether it was opened.
 - **The numbers, handed over** (`npm run numbers`, `scripts/numbers.mjs`; `test/numbers-command.test.js`): each of the last 30 days by itself, for whoever plans what to
   try next, and what each link with a name brought. Said as a table, or put in a file with `-- --to <file>`, whose shape is at the top of the script. It reads the
   live database and bucket with a maintainer's own sign-in and can write in neither (`onlyReads`), and has only counts: no name, address or id. A day from

@@ -638,6 +638,7 @@ export class Door {
       json(res, 422, { error: err.message, ...(err.message === EMAIL_SAYS.often && email ? { sent: true, to: email.to } : {}), ...(err.instead ? { instead: err.instead } : {}) });
       return;
     }
+    this.owner?.mailed('signin', 'sent', email.to);
     json(res, 200, { sent: true, to: email.to });
   }
 
@@ -669,6 +670,7 @@ export class Door {
     if (!address) { json(res, 422, { error: said ?? (byLink ? EMAIL_SAYS.gone : EMAIL_SAYS.number) }); return; }
     const email = emailOf(address), signed = await this.#signIn(email, caller, { news: body.news === true, from: this.#asked(req, email, body.way) });
     if (!signed) { json(res, 429, { error: SIGNED_SAYS.many }); return; }   // the connection's new accounts, not the address's emails
+    if (req.headers['x-reel-count'] !== 'off') this.owner?.mailed('signin', 'used', email.to);   // placeHeaders, place.js
     json(res, 200, { signedIn: true, email: signed.account.email }, { 'set-cookie': signed.cookies });
   }
 }

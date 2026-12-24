@@ -17,6 +17,7 @@ import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Accounts, emailOf, MailBudget, signInSender } from '../service/accounts.mjs';
+import { Numbers } from '../service/numbers.mjs';
 import { FirestoreDb } from '../service/db.mjs';
 import { createLetters, Post } from '../service/letters.mjs';
 import { settingsOf } from './deploy.mjs';
@@ -62,7 +63,8 @@ export async function main(argv, { side = liveSide, mail = null, gap, out = cons
   try {
     const { baseUrl, from, secret, key, db } = await side(), news = newsOf(readFileSync(file, 'utf8'), baseUrl);
     const accounts = new Accounts({ db }), letters = createLetters({ baseUrl });
-    const post = new Post({ letters, accounts, mail: mail ?? signInSender({ key, from }), budget: new MailBudget({ db, log: out }), secret, log: out });
+    const numbers = new Numbers({ db, log: out }), owner = { mailed: (kind, became) => numbers.mailed(kind, became) };   // counted for the owner's page, as those the service sends are
+    const post = new Post({ letters, accounts, mail: mail ?? signInSender({ key, from }), budget: new MailBudget({ db, log: out }), secret, owner, log: out });
     if (only !== null) {
       return (await post.trial(emailOf(only).to, news)) ? (out('Sent, to that address alone.'), 0) : 1;
     }

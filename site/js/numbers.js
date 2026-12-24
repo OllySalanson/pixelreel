@@ -60,6 +60,14 @@ export function mailsSays({ most, days: each }, days) {
   return `${manySays(each.at(-1))} of today's ${most} emails ${each.at(-1) === 1 ? 'has' : 'have'} gone.${busiest ? ` The busiest day was ${daySays(days[before.lastIndexOf(busiest)])}, with ${manySays(busiest)}.` : ''}`;
 }
 
+/** What became of the emails sent, in a line. `letters` is each kind's: { sent, here, back, spam }. */
+export function lettersSays(letters) {
+  const all = (name) => letters.reduce((sum, one) => sum + one[name], 0), [sent, here, back, spam] = ['sent', 'here', 'back', 'spam'].map(all);
+  if (!sent) return 'None sent yet.';
+  if (!here && !back) return `${manySays(sent)} sent. Whether ${sent === 1 ? 'it' : 'they'} arrived is not known yet.`;
+  return `${manySays(sent)} sent. ${manySays(here)} arrived and ${back ? manySays(back) : 'none'} came back.${spam ? ` ${people(spam)} marked one as spam.` : ''}`;
+}
+
 /** Whether those who joined made a reel the week after, in a line: of every week that can be told of. `weeks` are Numbers.show's. */
 export function weeksSays(weeks) {
   const told = weeks.filter(({ after: [next] }) => typeof next === 'number'), joined = told.reduce((all, one) => all + one.joined, 0), back = told.reduce((all, one) => all + one.after[0], 0), share = back && shareSays(back, joined);
@@ -155,6 +163,8 @@ export function startNumbers({ ask = () => fetch('/owner/numbers', { cache: 'no-
     table('owner-why', got.why.map(({ name, many: n }) => [name, n]));
     $('mails-says').textContent = mailsSays(got.mails, got.days);
     line('mails', got.mails.days, got.days.length, manySays, got.mails.most);
+    $('letters-says').textContent = lettersSays(range.letters);
+    table('owner-letters', range.letters.map(({ name, sent, here, back, used: pressed }) => [name, sent, here, back, pressed]));
     most('from', range.from, 'Nobody new yet.');
     most('topics', range.topics, 'No reels yet.');
     most('failed', range.failed, 'Nothing.');

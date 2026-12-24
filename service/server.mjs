@@ -1162,11 +1162,11 @@ const DEPLOYED = (() => {
  * of every new reel the website pays for; `money` (a Money, money.mjs) counts what is spent against the day's safety stop,
  * the connector's reels too. Neither is there unless PIXELREEL_DOOR=1 (main.mjs), and then the site is as it was. A door
  * with an `owner` (owner.mjs) has a page of theirs that nobody else can open, and tells them what happens.
- * `hello` (createHello, hello.mjs) passes on what is written to hello@, where it is switched on.
+ * `hello` (createHello, hello.mjs) passes on what is written to hello@, where it is switched on, and `mailed` (createMailed, mailed.mjs) hears what became of each email.
  * `keepAwake` (keep-awake.mjs) keeps the service awake while it has work nobody waits for, where its processor stops between requests.
  * `refresh` (createRefresh, refresh.mjs) may have what Claude is told read again as anything at all is asked for; nobody waits for it.
  */
-export function createService({ reels, baseUrl, log = () => {}, limits = null, trustProxy = false, listed = false, fresh = false, writer = null, hearing = null, hearFor = [], bottle = {}, counting = null, extensions = [], kept = {}, pause = new Pause(), door = null, money = null, hello = null, handover = null, refresh = null, keepAwake = null }) {
+export function createService({ reels, baseUrl, log = () => {}, limits = null, trustProxy = false, listed = false, fresh = false, writer = null, hearing = null, hearFor = [], bottle = {}, counting = null, extensions = [], kept = {}, pause = new Pause(), door = null, money = null, hello = null, mailed = null, handover = null, refresh = null, keepAwake = null }) {
   const during = keepAwake?.during ?? asItIs;
   const context = {
     reels, baseUrl: baseUrl.replace(/\/$/, ''), log, limits, listed, fresh, writer, hearing, counting, pause, door: writer ? door : null, money, handover, during, stopping: false, presses: new Map(), pages: new Map(), cards: new Map(), writing: new Map(),
@@ -1208,6 +1208,7 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
       if (path === HANDOVER_PATH && context.handover && req.method === 'POST') { await during('a reel handed over', takeOver(req, res, context)); return; }
       if (path === '/hear') { await handleHear(req, res, context, async (origin) => others.has(origin) || bottles.sites.allowed(origin)); return; }
       if (hello && path === hello.path && req.method === 'POST') { await hello.handle(req, res); return; }
+      if (mailed && path === mailed.path && req.method === 'POST') { await mailed.handle(req, res); return; }
       if (path === '/health') { res.writeHead(200, { ...SAFE, 'content-type': 'text/plain' }).end('ok'); return; }
       if (path === '/version') {
         // and how many of the things to try are kept ready, made by the reel maker as it is now, and its print (saved.mjs):
