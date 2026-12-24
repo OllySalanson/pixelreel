@@ -51,7 +51,6 @@ export function startOwnEnd({ says, opened }) {
 
   const paint = () => {
     const end = { name: soFar(nameOf, name.value), web: soFar(webOf, web.value), light, ours }, sample = !(end.name || end.web || picture);
-    look.classList.toggle('own-end-sample', sample);
     off.hidden = !picture;
     pick.textContent = picture ? 'Change the logo' : 'Choose a logo';
     drawEnding(g, px, layout, 2, sample ? { ...end, ...SAMPLE_END } : end, picture);
