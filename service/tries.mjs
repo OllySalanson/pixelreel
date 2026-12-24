@@ -94,8 +94,10 @@ export const TRY_FILMS = {
   'why-do-wheels-spin-backwards-in-films': 6, 'why-does-the-tower-of-pisa-lean': 6, 'why-dont-satellites-fall-down': 3, 'why-dont-spiders-stick-to-their-own-webs': 6, 'why-is-the-sea-salty': 2,
   'why-is-space-dark-if-the-sun-is-so-bright': 4, 'how-do-you-spot-a-fake-email': 2, 'why-do-you-walk-in-and-forget-why': 4,
   'what-actually-is-inflation': 1, 'why-do-you-jolt-awake-as-you-fall-asleep': 3, 'why-does-time-speed-up-as-you-get-older': 3,
-  'how-do-banks-make-money-from-savings': 2, 'what-actually-is-the-cloud': 1, 'how-does-a-small-debt-grow-so-big': 2,
-  'how-does-insurance-make-any-money': 2, 'how-does-a-phone-charge-with-no-wire': 3
+  'how-do-banks-make-money-from-savings': 4, 'what-actually-is-the-cloud': 1, 'how-does-a-small-debt-grow-so-big': 1,
+  'how-does-insurance-make-any-money': 1, 'how-does-a-phone-charge-with-no-wire': 2,
+  'how-did-people-wake-before-alarm-clocks': 4, 'how-do-vending-machines-know-a-coin': 4, 'how-do-they-get-the-caffeine-out-of-coffee': 5,
+  'how-does-a-video-call-cross-the-ocean': 6, 'why-is-a-banknote-worth-anything': 4
 };
 
 /** The name a thing to try goes by in answers/. */

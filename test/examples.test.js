@@ -78,11 +78,18 @@ describe('the wall of questions', () => {
       assert.ok(n - up.length < 3 && big > 0 && big < up.length / 3, `${n}: ${up.length} up, ${big} big`);
       assert.equal((up.length + 3 * big + 4) % 24, 0, `${n}`);
       assert.equal(new Set(bigOnes(up, big)).size, big, `${n}`);
+      // whichever of them have the fewest words, and so are the big ones
+      for (const turn of [3, 5, 7, 11]) {
+        const said = up.map((_, i) => `${i} ${'?'.repeat((i * turn) % 13)}`), isBig = new Set(bigOnes(said, big)), them = said.map((words) => isBig.has(words));
+        them.splice(3, 0, true);   // the empty frame
+        for (const across of [4, 6, 8]) assert.equal(gaps(them, across), 0, `${n}, ${across} across`);
+      }
     }
   });
 
   it('draws the shortest big, as their words are as big as a poster', () => {
-    assert.deepEqual(bigOnes(['Why does rain smell so good?', 'Why is it?', 'How do ants all find your picnic?', 'Who?'], 2), ['Why is it?', 'Who?']);
+    const last = Array.from({ length: 8 }, (_, i) => `${i}?`);   // the last eight are always small, however short
+    assert.deepEqual(bigOnes(['Why does rain smell so good?', 'Why is it?', 'How do ants all find your picnic?', 'Who?', ...last], 2), ['Why is it?', 'Who?']);
   });
 });
 

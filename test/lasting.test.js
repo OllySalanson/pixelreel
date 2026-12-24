@@ -106,7 +106,7 @@ describe('a lasting page', () => {
   it('says where its facts can be looked up, on the page and on paper', () => {
     const flamingos = lastingPage('why-do-flamingos-stand-on-one-leg', 'https://reels.example');
     assert.match(flamingos, /<p class="strip-from">See for yourself: <a href="https:\/\/[^"]+">[^<]+<\/a>; <a href="https:\/\/[^"]+">[^<]+<\/a>\.<\/p>/);
-    for (const name of LASTING) assert.ok([1, 2].includes(lastingOf(name).from.length), name);
+    for (const name of LASTING) assert.ok([1, 2, 3].includes(lastingOf(name).from.length), name);
     for (const name of LASTING) for (const { name: who, url } of lastingOf(name).from) {
       assert.match(url, /^https:\/\/[a-z0-9.-]+\.[a-z]+\/\S*$/, `${name}: ${url}`);
       assert.ok(who.length > 2 && who.length < 70 && !/https?:|www\./.test(who), `${name}: ${who}, as a person would say it`);

@@ -4,8 +4,9 @@
   why you jolt awake as you fall asleep, and why time speeds up as you get older. Each scene is one big picture that shows it: a burglar behind "Your Bank" in a
   magnifying glass, a sleeper who dreams of falling as their hand shoots out, the same basket of shopping with fewer things in it each year. Each is a program in
   `answers/draw`.
-- **Eleven more are on the examples' wall**, these six and the five about banks, the cloud, a small debt, insurance and charging with no wire. That is 74.
-- **Each of the 74 has a page that lasts.** The last ten were read by somebody who neither wrote nor drew them, each line held to a page they opened, and seventeen
+- **Every drawn answer is on the examples' wall, 80 of them**: these six, the five about banks, the cloud, a small debt, insurance and charging with no wire, and
+  five drawn earlier that had never been given a place (alarm clocks, vending machines, decaf, a video call and a banknote).
+- **Each of the 80 has a page that lasts.** The last ten were read by somebody who neither wrote nor drew them, each line held to a page they opened, and seventeen
   lines are put right. Those that mattered most: whoever cannot pay a debt is told that a charity will help them for free, where they were told to pay more; an
   insurer's promise is only for what the policy covers; and a bank makes new money when it lends, and does not hand its savers' on.
 - **No word on the wall is cut in two.** In OpenDyslexic, one size up, a phone had "touchscree" on one line and "ns" on the next. Its words are now never bigger than

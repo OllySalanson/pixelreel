@@ -72,11 +72,16 @@ const FILMS = [
   ['What actually is inflation?', 1],
   ['Why do you jolt awake as you fall asleep?', 3],
   ['Why does time speed up as you get older?', 3],
-  ['How do banks make money from savings?', 2],
+  ['How do banks make money from savings?', 4],
   ['What actually is the cloud?', 1],
-  ['How does a small debt grow so big?', 2],
-  ['How does insurance make any money?', 2],
-  ['How does a phone charge with no wire?', 3],
+  ['How does a small debt grow so big?', 1],
+  ['How does insurance make any money?', 1],
+  ['How does a phone charge with no wire?', 2],
+  ['How did people wake before alarm clocks?', 4],
+  ['How do vending machines know a coin?', 4],
+  ['How do they get the caffeine out of coffee?', 5],
+  ['How does a video call cross the ocean?', 6],
+  ['Why is a banknote worth anything?', 4],
   ['Why does the Tower of Pisa lean?', 6],
   ['How do the holes get into Swiss cheese?', 6],
   ['How does a toilet flush with no power?', 4],
@@ -97,12 +102,7 @@ const FILMS = [
   ['Why do kettles go quiet before they boil?', 1],
   ['How do you make a strong password?', 3],
   ['How do supermarkets get you to buy more?', 6],
-  ['Why do flamingos stand on one leg?', 1],
-  ['Why does ice cream give you brain freeze?', 3],
-  ['How does a whole song fit in a phone?', 1],
-  ['How do you keep cut flowers alive longer?', 1],
-  ['Why do traffic jams come from nowhere?', 4],
-  ['Why does chilli feel hot?', 5]
+  ['Why do flamingos stand on one leg?', 1]
 ];
 
 /** The name an answer goes by in answers/. */
