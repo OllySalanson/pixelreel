@@ -189,7 +189,11 @@ describe('a line of a reel changed by whoever made it', () => {
     assert.equal(Buffer.from(await res.arrayBuffer()).toString(), `ID3 ${MONDAY}`);
   });
 
-  it('has its video and its picture for a link made again, with the new line', async () => {
+  it('has its video and its picture for a link made again, with the new line', async (t) => {
+    const shown = async (id) => (await (await fetch(`${local}/r/${id}`)).text()).match(/<meta property="og:image" content="([^"]+)"/)[1];
+    assert.equal(await shown((await made()).id), 'https://reels.example/site/art/reel-card.png', 'one nobody has judged is shown before it is opened as Pixel Reel\'s own (mayName, moment.mjs)');
+    reels.momentOf = async () => 'ordinary';   // nobody's trouble
+    t.after(() => { reels.momentOf = null; });
     const { id, key } = await made();
     await reels.card(id);
     assert.equal((await play(id)).video, `https://reels.example/r/${id}/video.mp4`);
@@ -198,8 +202,7 @@ describe('a line of a reel changed by whoever made it', () => {
     assert.equal(videos.length, 1);
     assert.equal(videos[0].scenes[1].say, TUESDAY);
     assert.equal((await play(id)).video, `https://reels.example/r/${id}/video.mp4?changed=1`, 'at another address, as a phone keeps what it had at the old one');
-    const page = await (await fetch(`${local}/r/${id}`)).text();
-    assert.match(page, new RegExp(`/r/${id}/card\\.png\\?changed=1"`));
+    assert.equal(await shown(id), `https://reels.example/r/${id}/card.png?changed=1`);
     assert.equal((await fetch(`${local}/r/${id}/video.mp4?changed=1`)).status, 200);
   });
 
