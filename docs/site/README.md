@@ -167,7 +167,9 @@ any other app (an installable web app). Three things make it one:
 - **The page that shows how** (`/app`), and `site/js/app.js`, which starts the worker and
   works anything with `data-install`. Chrome on Android (and on a computer) will do the
   adding itself, so there the button does it in one press. An iPhone will not, so there the
-  button leads to the steps, and the page opens with the ones for the device in hand first.
+  page opens on that iPhone's own presses. `site/js/whichphone.js` says which device it is, and
+  which button opens the way in there, before anything is drawn; both change as phones do, so
+  read them off Apple's and Google's own pages (their addresses are in `test/pocket.test.js`).
 
 - **Reels kept to play with no internet** (`site/js/kept.js`). A made reel belongs to
   whoever has its link, so nothing of it is kept unless someone asks: with Save on its

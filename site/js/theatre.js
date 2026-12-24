@@ -96,7 +96,7 @@ export function startHearing() {
     const quiet = () => { button.replaceChildren(...label); button.style.minWidth = ''; };
     const talker = { pause() { audio.pause(); audio.currentTime = 0; quiet(); } };
     addTalker(talker);
-    audio.addEventListener('ended', quiet);
+    for (const over of ['ended', 'pause']) audio.addEventListener(over, quiet);   // paused by the phone too: a call, or the headphones pulled out
     button.addEventListener('click', async () => {
       if (!audio.paused) { talker.pause(); return; }
       hush(talker);

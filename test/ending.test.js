@@ -53,8 +53,21 @@ describe('what an ending may be', () => {
   it('a web address is shown bare, and only one that looks like one', () => {
     assert.equal(webOf(' https://Shop.example/ '), 'Shop.example');
     assert.equal(webOf('shop.example.org/our-bikes'), 'shop.example.org/our-bikes');
+    // as Instagram's, TikTok's, Etsy's and Facebook's own Share give them: refused, all of them, until 24 Dec 2026
+    for (const [shared, shown] of [
+      ['https://www.instagram.com/yourshop?igsh=MWx3ZmR5&utm_source=qr', 'www.instagram.com/yourshop'],
+      ['https://www.instagram.com/yourshop/?hl=en', 'www.instagram.com/yourshop'],
+      ['https://www.tiktok.com/@yourshop?_t=ZN-8&_r=1', 'www.tiktok.com/@yourshop'],
+      ['https://youtube.com/@yourshop?si=Ab_C-d', 'youtube.com/@yourshop'],
+      ['https://www.etsy.com/uk/shop/YourShop?ref=shop-header-name&listing_id=1', 'www.etsy.com/uk/shop/YourShop'],
+      ['https://www.facebook.com/profile.php?id=100012345678901&mibextid=ZbWKwL', 'www.facebook.com/profile.php?id=100012345678901'],
+      ['yourshop.example/?utm_source=ig&utm_medium=social', 'yourshop.example'],
+      ['yourshop.example/bikes#new', 'yourshop.example/bikes'],
+      ['yourshop.example/?p=12&fbclid=Iw', 'yourshop.example/?p=12']
+    ]) assert.deepEqual([webOf(shared), webOf(shown)], [shown, shown], 'and read once more, as it is kept, it is the same');
     assert.equal(webOf(''), null);
-    for (const odd of ['shop', 'javascript:alert(1)', 'a b.example', 'shop.example/<b>', `${'a'.repeat(60)}.example`, '-a.example']) assert.throws(() => webOf(odd), { message: ENDING_SAYS.web }, odd);
+    for (const odd of ['shop', 'javascript:alert(1)', 'a b.example', 'shop.example/<b>', 'shop.example/?a=<b>', 'shop.example/#/a', '?igsh=1', '-a.example']) assert.throws(() => webOf(odd), { message: ENDING_SAYS.web }, odd);
+    assert.throws(() => webOf(`${'a'.repeat(60)}.example`), { message: ENDING_SAYS.longWeb }, 'and one that is only too long is told so');
   });
 
   it('a logo is a small PNG, drawn afresh, so nothing hidden in it is kept, and known if it was made for the dark', async () => {
