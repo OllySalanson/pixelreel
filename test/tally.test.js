@@ -48,6 +48,7 @@ class Shelf {
 async function start(store, now, more = {}) {
   const logged = [], tally = new Tally({ store, now: () => now.at, log: (line) => logged.push(line), ...more });
   await tally.load();
+  await tally.flush();   // and what it took in written down, which nobody waits for
   return { tally, logged };
 }
 
@@ -305,6 +306,30 @@ describe('counts that outlast the service', () => {
     assert.equal(new RateLimit({ perHour: 50, perDay: 30, tally: third.tally, name: 'tries', now: () => now.at }).made(), 1, 'counted once, not twice');
     next.tally.close();
     third.tally.close();
+  });
+
+  it('is ready with a quiet copy\'s counts before they are written down, as whoever woke the service is waiting, and asks for all it can at once', async () => {
+    const shelf = new Shelf(), now = { at: T }, asked = [];
+    const old = await start(shelf, now), tries = (tally) => new RateLimit({ perHour: 5, perDay: 9, tally, name: 'tries', now: () => now.at });
+    tries(old.tally).hit('203.0.113.7');
+    await old.tally.stop();
+    now.at += 30 * 60_000;
+    // each ask of the store takes a turn of its own, and nothing it is given to keep is ever kept
+    const turn = () => new Promise((ok) => { setImmediate(ok); }), slow = { turns: 0 };
+    const store = Object.fromEntries(['list', 'get', 'put', 'remove'].map((how) => [how, async (key, ...rest) => {
+      asked.push(`${how} ${String(key).replace(/\/(?!key).*/, '')}`);
+      if (how === 'put' || how === 'remove') await new Promise(() => {});
+      const at = slow.turns;
+      await turn();
+      slow.turns = Math.max(slow.turns, at + 1);
+      return shelf[how](key, ...rest);
+    }]));
+    const woken = new Tally({ store, now: () => now.at });
+    assert.equal(await woken.load(), true);
+    assert.equal(tries(woken).made(), 1, 'the day\'s reel is counted');
+    assert.deepEqual(asked.slice(0, 3), ['list counts', 'get counts/key', 'get counts']);
+    assert.equal(slow.turns, 2, 'in two goes, not one after another');
+    assert.equal([...shelf.files.keys()].length, 2, 'and the quiet copy\'s file is there until it is written');
   });
 
   it('takes a quiet copy in once, even while its file cannot be deleted and is read again', async () => {
