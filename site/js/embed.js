@@ -31,6 +31,7 @@ export function startEmbed() {
   if (!holder) return;
   const { embed: id, at = `/r/${encodeURIComponent(id)}` } = holder.dataset, root = holder.querySelector('.reel');
   const player = new ReelPlayer(root);
+  if (!('ours' in holder.dataset)) player.hush();   // the phone's lock screen is told nothing of a reel somebody asked for
   player.takePageKeys();   // the frame is this reel's: Space plays it, once the frame has been pressed
   const canvas = root.querySelector('canvas'), g = canvas.getContext('2d'), px = createKit(g);
   const words = root.querySelector('.reel-words p'), keys = root.querySelectorAll('.reel-keys button, .reel-full');

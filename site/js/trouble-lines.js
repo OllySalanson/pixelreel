@@ -21,6 +21,7 @@ export const HELPLINES = {
   childline: { who: 'Childline', ring: '0800 1111', for: 'if you are under 19', when: ALWAYS, seen: 'https://www.gov.uk/report-child-abuse' },
   nspcc: { who: 'NSPCC', for: 'for an adult worried about a child', ring: '0808 800 5000', when: '10am to 4pm on weekdays', seen: 'https://www.gov.uk/report-child-abuse', open: WEEKDAYS('10:00', '16:00'), perhaps: EW },   // its hours are on nspcc.org.uk/about-us, which no script may open, and which says nothing of holidays
   childlineIe: { who: 'Childline', ring: '1800 66 66 66', for: 'if you are under 18', when: ALWAYS, seen: 'https://www.childline.ie/' },
+  childhelpUs: { who: 'Childhelp', for: 'about a child being hurt', ring: '1-800-422-4453', when: 'day and night', seen: 'https://childhelphotline.org/how-it-works/' },   // "calls, texts, and chats 24/7"
   kidsCa: { who: 'Kids Help Phone', ring: '1-800-668-6868', when: 'day and night', seen: 'https://kidshelpphone.ca/' },
   kidsAu: { who: 'Kids Helpline', ring: '1800 55 1800', when: 'day and night', seen: 'https://www.kidshelpline.com.au/' },
   youthNz: { who: 'Youthline', ring: '0800 376 633', when: ALWAYS, seen: 'https://youthline.co.nz/' },
@@ -68,7 +69,9 @@ export const HELPLINES = {
 /** Whichever of `by` is nearest to `place`: its nation's, its country's, or null. */
 const nearest = (by, place) => (place === ANYWHERE || !place ? null : by[place] ?? by[countryOf(place)] ?? null);
 
-const CHILD = { GB: ['childline'], IE: ['childlineIe'], US: ['lifelineUs'], CA: ['kidsCa'], AU: ['kidsAu'], NZ: ['youthNz'] };
+const CHILD = { GB: ['childline'], IE: ['childlineIe'], US: ['childhelpUs'], CA: ['kidsCa'], AU: ['kidsAu'], NZ: ['youthNz'] };
+/** The same, about anything but being hurt: Childhelp is for that alone, and 988 answers a child too. */
+const YOUNG = { ...CHILD, US: ['lifelineUs'] };
 const ANYBODY = { GB: ['samaritans'], IE: ['samaritans'], US: ['lifelineUs'], CA: ['lifelineCa'], AU: ['lifelineAu'], NZ: ['talkNz'] };
 const HOME = { GB: ['homeEngland'], 'GB-WLS': ['homeWales'], 'GB-SCT': ['homeScotland'], 'GB-NIR': ['homeNi'], IE: ['homeIe'], US: ['homeUs'] };
 
@@ -77,14 +80,14 @@ const RING = {
   child: [CHILD, { GB: ['nspcc'] }, ANYBODY],   // the last for a parent at two in the morning, when the one before is shut
   home: [HOME, CHILD, ANYBODY],   // a child who hears it through the wall too
   rape: [{ GB: ['rapeEw'], 'GB-SCT': ['rapeScotland', 'samaritans'], 'GB-NIR': ['homeNi'], IE: ['rapeIe'], US: ['lifelineUs'] }, CHILD],
-  die: [ANYBODY, CHILD],
+  die: [ANYBODY, YOUNG],
   baby: [{ GB: ['sands', 'miscarriage'] }, ANYBODY],
-  died: [{ GB: ['cruse'], 'GB-SCT': [] }, ANYBODY, CHILD],
+  died: [{ GB: ['cruse'], 'GB-SCT': [] }, ANYBODY, YOUNG],
   food: [{ GB: ['foodBank', 'trussell', 'shelter'], 'GB-WLS': ['foodBank', 'trussell', 'adviceWales'], 'GB-SCT': ['foodBank', 'adviceScotland'], 'GB-NIR': ['foodBank', 'adviceNi', 'housingNi'], US: ['food211'] }, ANYBODY],
   street: [{ GB: ['council', 'shelter'], 'GB-SCT': ['council', 'adviceScotland'], 'GB-WLS': ['council', 'adviceWales'], 'GB-NIR': ['council', 'housingNi'], US: ['food211'] }, ANYBODY],
   held: [{ GB: ['slavery'] }, ANYBODY],
-  low: [ANYBODY, CHILD],
-  talk: [CHILD, ANYBODY, HOME]
+  low: [ANYBODY, YOUNG],
+  talk: [YOUNG, ANYBODY, HOME]
 };
 
 /** What is said over the numbers, and under them. Short, and true of everybody it may be said to. */

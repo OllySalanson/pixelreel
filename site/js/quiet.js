@@ -6,10 +6,9 @@
 // second after it was asked for (`moment` in play.json: service/moment.mjs); and what the reel itself says, once it is made.
 // Any of them may say trouble, and then who to ring stays and nothing plays, whatever another says.
 import { sad } from './gentle.js';
+import { FINE } from './mine.js';
 import { KINDS, personal, reelTrouble } from './trouble.js';
 
-/** Claude's words for a question that is nobody's trouble (isFine in service/moment.mjs): one to wonder at, and one about somebody's own day. */
-const FINE = ['ordinary', 'everyday'];
 /** How long Claude is waited for before a question that may be somebody's own has the calm line over it. */
 export const MAYBE_MS = 2500;
 

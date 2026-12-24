@@ -15,7 +15,7 @@ describe('Send it', () => {
   it('hands a phone the video, with the reel\'s words and link, where the page has it, and the link where it has not', async () => {
     const handed = [];
     const share = async (what) => { handed.push(what); };
-    const file = { name: 'Tea.mp4' };
+    const file = { name: 'Pixel Reel.mp4' };
     assert.equal(await shareReel('Tea', URL_, { share, file }), 'video');
     assert.deepEqual(handed.pop(), { files: [file], title: 'Tea', text: `Tea, as a pixel reel. Press Play. ${URL_}` }, 'the link in the words, as a file\'s share has no other place for it everywhere');
     assert.equal(await shareReel('Why do cats purr?', URL_, { share }), 'shared');
@@ -150,7 +150,7 @@ describe('Send it', () => {
         assert.equal(page.asked(), 2, 'and asked again, by itself');
         const handed = await page.sendIt();
         assert.equal(handed.files?.length, 1, `the video, not only the link: ${JSON.stringify(handed)}`);
-        assert.deepEqual([handed.files[0].name, handed.files[0].type], ['Tea.mp4', 'video/mp4']);
+        assert.deepEqual([handed.files[0].name, handed.files[0].type], ['Pixel Reel.mp4', 'video/mp4']);
         await page.wait(60000);
         assert.equal(page.asked(), 2, 'once it is had, never again');
       } finally {
