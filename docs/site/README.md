@@ -9196,3 +9196,17 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | A question asked out loud in Firefox: before, then now |
 | --- |
 | ![Two pictures of the front page on a laptop. Before: the box has a red edge and says Listening, with nothing written in it. Now: Why is my tomato plant yellow stands in the box in large letters](log/v446-heard-in-firefox.jpg) |
+
+### Version 447
+
+- **Two more hard questions have a page of their own**: "Where did the Big Bang happen?" (`/watch/the-big-bang`) and "How does ChatGPT know what to say?"
+  (`/watch/how-chatgpt-talks`). Each is one big picture to a scene, and the picture answers it with the sound off. They are posters beneath the other reels, and
+  not on the home page.
+- **Every reel gets its turn beneath the others.** The eight posters under a reel were always the first eight on the list, so a ninth would never have been seen. Now
+  the reel that explains Pixel Reel comes first, and then the ones that follow the reel being watched, round and round.
+- **A drawn reel's pictures are made from its own drawing** (`reels/<name>/draw.mjs`, `npm run drawn-reels`), each timed to the line said over it. A test fails if the two
+  no longer match.
+
+| The two on a phone: how each opens, and the picture that answers it |
+| --- |
+| ![Four pictures of a phone. Where did the Big Bang happen? opens on somebody on a sofa, their whole room glowing gold; then raisins with faces spread through dough, over Every raisin thinks it's the middle. How does ChatGPT know what to say? opens on Canberra with a green tick beside Sydney with a red cross; then a mat, a sofa and a moon on blocks, the mat the tallest, over Every word gets a score. A likely one goes in.](log/v447-two-more-hard-questions.jpg) |
