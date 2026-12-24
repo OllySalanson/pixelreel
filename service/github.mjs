@@ -5,6 +5,7 @@
 // description and README, at an address it builds itself from the repository's owner and
 // name, on GitHub's own hosts only: it still never fetches an address a visitor gave it.
 // docs/service.md, "A GitHub repository".
+import { wordsSaved } from '../site/js/pagewords.js';
 import { TryError } from './try.mjs';
 
 /** Names at github.com/<name> that are GitHub's own pages, not an owner of repositories. */
@@ -65,7 +66,7 @@ async function wordsOf(response) {
     size += value.length;
   }
   await reader.cancel().catch(() => {});
-  return new TextDecoder().decode(Buffer.concat(parts).subarray(0, BYTES_MOST));
+  return wordsSaved(Buffer.concat(parts).subarray(0, BYTES_MOST));
 }
 
 /**

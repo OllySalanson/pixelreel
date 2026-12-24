@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { repoOf, repoText } from '../service/github.mjs';
+import { readRepo, repoOf, repoText } from '../service/github.mjs';
 
 describe('a GitHub repository', () => {
   const pallet = { owner: 'octo-example', name: 'heist-game', link: 'https://github.com/octo-example/heist-game' };
@@ -42,6 +42,15 @@ describe('a GitHub repository', () => {
       'https://github.com/a/b%2F..%2F..',
       'not a link at all'
     ]) assert.equal(repoOf(link), null, link);
+  });
+
+  // a README begun from a Windows command line is written so, and Claude was given a blank between every two letters of it (24 Dec 2026)
+  it('is read in the letters its README was saved in', async () => {
+    const said = '# The heist\nTickets cost \u00a35.';
+    for (const bytes of [Buffer.from(said), Buffer.from(`\ufeff${said}`, 'utf16le')]) {
+      const get = async (url) => (url.endsWith('/readme') ? new Response(bytes) : Response.json({ name: 'heist-game' }));
+      assert.equal((await readRepo(pallet, { get })).readme, said);
+    }
   });
 
   it('is told to Claude as its page shows it', () => {
