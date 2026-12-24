@@ -7,6 +7,9 @@
   paper, or the photo taken again.
 - **The black is in the picture, not over it**, and the first photo is let go: it is drawn on the device, before anything is sent (`site/js/pen.js`;
   docs/service.md, "Several photos").
+- **Nothing can go while the black copy is being made.** The first photo is let go the moment Done, Escape or Back is pressed, the pen stays up
+  saying "One moment." until the black copy is in the box, and a reel asked for any other way waits for it. If a browser cannot make one, the photo
+  is taken out and not sent. The testers found it before it went live: Make it, pressed in that second, still sent the name.
 - **Closing it another way keeps the black.** Escape and a phone's Back would mostly be taken to throw it away, and the name would have gone unsaid.
 - Eight made-up readers, each a fresh Claude playing somebody who had not seen it, chose between the box as it was, this pen, and a pair of scissors that cut the top off the letter. Seven chose
   the pen and nobody the box as it was. How hard it was to hide a name went from 4.1 out of 10 to 2.1, and how happy they were to send the letter

@@ -599,6 +599,7 @@ export const changedSays = (kind) => `Your ${calledFile(kind)} has changed or mo
  * photos have no `from`, being one picture by then (joinPictures), and go as they were added.
  */
 export async function sentFile(clip) {
+  if (!clip.file) throw new GivenError(UNBLACKED_SAYS);   // blacked out, with nothing to show for it (penned): never what it was made from
   if (!clip.from || clip.old) return clip.file;
   const now = await clip.from.arrayBuffer().catch(() => null);
   if (now && clip.whole) return new File([now], clip.name ?? '', { type: clip.type });
@@ -609,6 +610,8 @@ export async function sentFile(clip) {
 
 /** What the box says where this browser cannot open the pen (pen.js). */
 const PEN_SAYS = 'The pen did not work here. Put a thumb or some paper over your name, and take the photo again.';
+/** And where something was rubbed out, and no picture came of it: the photo is taken out, as it would have gone with the name on it. */
+export const UNBLACKED_SAYS = `Your photo was taken out, and not sent. ${PEN_SAYS}`;
 /** And once some of a photo is blacked out. */
 export const BLACKED_SAYS = 'Blacked out, for good. Only this copy is sent.';
 
@@ -617,6 +620,23 @@ export const BLACKED_SAYS = 'Blacked out, for good. Only this copy is sent.';
  * It has no way back to what they were (`from`, `whole`): sentFile reads that again as it sends, and the name would go after all.
  */
 export const blackedOut = ({ name, photos: many }, { photos, file, thumb = null }) => ({ file, type: 'image/jpeg', name, told: BLACKED_SAYS, ...(many ? { photos: many } : {}), ...(photos.length > 1 ? { pages: photos } : {}), thumb });
+
+/**
+ * Has the black pen go over what is clipped on, `clip`, with `open` (blackOut, pen.js). The moment it is done with, the first photo is out of `clip`
+ * itself, and so of everywhere that has it, for good: it has no file to send until the black one is there, and none at all where that could
+ * not be made. Gives whether anything was blacked out, and throws where it could not be.
+ */
+export const penned = (clip, open, { join = joinPictures, thumb = thumbOf } = {}) => open(clip.pages ?? [clip.file], {
+  letGo() {
+    for (const kept of ['from', 'whole', 'old', 'pages']) delete clip[kept];
+    clip.file = null;
+  },
+  async keep(photos) {
+    const file = photos.length > 1 ? await join(photos) : photos[0];
+    if (!file) throw new Error('no picture came of it');
+    Object.assign(clip, blackedOut(clip, { photos, file, thumb: await thumb(photos[0]) }));
+  }
+});
 
 /** The page's own copy of a file given to it, `{ file, type }`, which can be read whatever happens to the one on the device (sentFile). */
 const ownCopy = async ({ file, type }, name = '') => new File([await file.arrayBuffer()], name, { type });
@@ -847,6 +867,9 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   /** Where the bar over the page ends, from the top of the screen: on a phone on its side it goes up with the page. */
   const barFoot = () => Math.max(0, document.querySelector('.top')?.getBoundingClientRect().bottom ?? 0);
   let followable = false, busy = false;
+  let clipping = Promise.resolve();   // a photo or PDF that is still being looked at, or blacked out (rubOut): the reel waits for it
+  /** Once nothing is, whatever was begun meanwhile. */
+  const clippedOn = async () => { for (let last = null; last !== clipping;) { last = clipping; await last; } };
   let joining = false;   // while the reel being asked for is the one they signed in to make
   let clipped = cameWith && { ...cameWith, thumb: null };   // the photo or PDF given with it: { file, type, name, thumb }
   // An emergency, said over everything else about the reel, and at once: before the service is asked, or whether it can be reached
@@ -931,6 +954,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     // With nothing to make a reel from yet, the button is not gold, but it can still be pressed: that
     // puts the cursor in the line, which is what is wanted next.
     make.disabled = busy || !followable;
+    for (const key of list.querySelectorAll?.('.mynotes-pen') ?? []) key.disabled = busy;   // too late for it: the X beside it stops one being sent
     panel.classList.toggle('is-followable', followable);   // beside a reel still being made, site.css keeps Make it out of sight until it is
     make.setAttribute('aria-disabled', String(!canMake({ link: Boolean(link), clipped: Boolean(clipped), words: words && !refused && saysSomething(box.value) }) || (paused && !(trying && picked())) || lacksFile()));
     // with nothing given yet, Make it is waiting for it, not off: site.css draws it ready for words, not gold, as it cannot make
@@ -991,20 +1015,29 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     return item;
   }
 
-  /** The black pen, over the photos in the box: what is rubbed out there takes their place here. */
-  async function rubOut() {
-    const was = clipped;
-    try {
-      const photos = await blackOut(was.pages ?? [was.file]);
-      if (photos && clipped === was) {
-        clipped = blackedOut(was, { photos, file: photos.length > 1 ? await joinPictures(photos) : photos[0], thumb: await thumbOf(photos[0]) });
+  /** The black pen, over the photos in the box: what is rubbed out there takes their place here. A reel waits for it from the press that opens it, as it does for a photo still being looked at (`clipping`), and it for one of those. */
+  let penOut = false;
+  function rubOut() {
+    if (busy || penOut) return;
+    penOut = true;
+    clipping = clipping.then(async () => {
+      const clip = clipped;
+      try {
+        if (clip && !busy && fileKindOf(clip.type) === 'picture' && await penned(clip, blackOut)) {
+          if (clipped === clip) shown = null;   // the same one, with another picture in it: the page is told again
+          draw();
+          if (!taken && clipped === clip) says.textContent = clip.told;   // or he says it
+        }
+      } catch {
+        const rubbed = !clip.file;
+        if (rubbed && clipped === clip) clipped = null;
+        if (rubbed && aside?.clipped === clip) aside.clipped = null;
         draw();
-        if (!taken) says.textContent = clipped.told;   // or he says it
+        tell(rubbed ? UNBLACKED_SAYS : PEN_SAYS);
       }
-    } catch {
-      tell(PEN_SAYS);
-    }
-    list.querySelector('.mynotes-pen')?.focus();
+      penOut = false;
+      (list.querySelector('.mynotes-pen') ?? filer).focus();
+    });
   }
 
   let hint = box.placeholder;   // what the line is for, while nothing is given with it
@@ -1489,11 +1522,11 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     if (document.readyState === 'complete') show();
     else addEventListener('load', show, { once: true });
   }
-  let clipping = Promise.resolve();   // a photo or PDF that is still being looked at: the reel waits for it
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const how = pressedBy;
-    await clipping;
+    await clippedOn();
+    if (busy) return;   // pressed twice while it waited: one reel, not two
     // pressed while it is being said: the last words are written down first, then the reel is made
     if (listening) { stopListening({ thenMake: true }); return; }
     if (lacksFile()) { tell(droppedSays(dropped)); bereft = null; settle(); filer.focus(); return; }
@@ -1757,7 +1790,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     const { href } = e.currentTarget;
     if (!clipped || e.ctrlKey || e.metaKey || e.shiftKey) return;   // opened in another tab, this one stays as it is
     e.preventDefault();
-    await keepFileAway(tab, id, clipped);
+    await clippedOn();
+    if (clipped) await keepFileAway(tab, id, clipped);
     location.assign(href);
   });
   // While no reel can be made for anyone (the Claude API turned the service away a moment ago: Pause, limits.mjs), the box

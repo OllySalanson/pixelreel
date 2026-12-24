@@ -286,7 +286,7 @@ export function startFeed({ holder, canvas, x, small, leave }) {
   more.addEventListener('click', () => filer.click());
   black.addEventListener('click', () => { black.focus(); penOf()?.click(); });   // focused first, as Safari does not by itself: it is where the pen gives the keyboard back to
   not.addEventListener('click', () => {
-    document.querySelector('#mynotes-list .is-file button')?.click();   // the box's own X for it, which says that it is gone
+    document.querySelector('#mynotes-list .is-file .mynotes-x')?.click();   // the box's own X for it, which says that it is gone
     [...document.querySelectorAll('.munch-yours')].find((key) => key.getClientRects().length)?.focus({ preventScroll: true });
   });
   see.addEventListener('click', () => {

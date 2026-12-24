@@ -45,6 +45,7 @@ export function penKey(press) {
 function panel() {
   const dialog = el('dialog', 'pen'), title = el('h2', null, 'Black out your name'), says = el('p', 'pen-says', 'Rub over your name, address and account number. Look after "Dear" too.');
   dialog.setAttribute('aria-labelledby', title.id = 'pen-title');
+  says.setAttribute('role', 'status');
   const undo = el('button', 'btn btn-paper btn-small', 'Undo'), done = el('button', 'btn btn-gold btn-small', 'Done');
   const canvas = el('canvas', 'pen-photo'); canvas.tabIndex = 0;
   canvas.setAttribute('role', 'application'); canvas.setAttribute('aria-label', 'Your photo. The arrow keys move the pen. Press Space to put it down, and again to lift it.');
@@ -56,19 +57,22 @@ function panel() {
   const table = el('div', 'pen-table');
   table.append(canvas);
   dialog.append(title, says, table, keys);
-  return { dialog, canvas, undo, done, before, after, at, turn };
+  return { dialog, says, canvas, undo, done, before, after, at, turn };
 }
 
 /**
- * Opens photos `files` for blacking out, and gives them back in the same order once it is closed, those with nothing rubbed out as they were;
- * or null where nothing was. What was rubbed out stays so however it is closed, by Done, Escape or a phone's own Back: thrown away unsaid, a name
- * would go after all. What is black is black in the new picture's own pixels, at the size it is sent, with nothing of what was there under it.
+ * Opens photos `files` for blacking out. As it is done with, with anything rubbed out, `letGo` is called at once, for whoever gave them to have
+ * them no more; then `keep` has the new ones, in the same order, those with nothing rubbed out as they were, and it stays over the page, saying
+ * "One moment.", until that is over (24 Dec 2026: it closed first, and Make it, pressed while the new ones were still being drawn, a second or
+ * more on a slow phone, sent the name). Gives true, or false where nothing was rubbed out. What was rubbed out stays so however it is closed, by
+ * Done, Escape or a phone's own Back: thrown away unsaid, a name would go after all. What is black is black in the new picture's own pixels, at
+ * the size it is sent, with nothing of what was there under it.
  */
-export async function blackOut(files) {
+export async function blackOut(files, { letGo, keep }) {
   const photos = [];
   for (const file of files) photos.push(await createImageBitmap(file));
   const parts = partsOf(photos), rubs = [];   // each rub: { page, squares }, its squares by their place; the last is what Undo takes back
-  const { dialog, canvas, undo, done, before, after, at, turn } = panel(), g = canvas.getContext('2d', { alpha: false });
+  const { dialog, says, canvas, undo, done, before, after, at, turn } = panel(), g = canvas.getContext('2d', { alpha: false });
   const square = (page) => photos[page].width / ACROSS;
   let n = 0, rub = null, last = null, pen = null, down = false, keyed = false;   // `keyed`: the arrow keys are moving it, so where it is is shown
 
@@ -134,12 +138,20 @@ export async function blackOut(files) {
   dialog.showModal();
   show();
   canvas.focus();   // where the arrow keys move the pen
-  done.addEventListener('click', () => dialog.close());
-  await new Promise((settle) => { dialog.addEventListener('close', settle, { once: true }); });
-  dialog.remove();
   try {
-    if (!rubs.length) return null;
-    return await Promise.all(files.map(async (file, page) => {
+    // closed by its key, by Escape or Back (which a browser lets us put off once), or by anything else
+    await new Promise((settle) => {
+      let left = false;
+      const over = () => { if (left) return; left = true; if (rubs.length) letGo(); settle(); };
+      done.addEventListener('click', over);
+      dialog.addEventListener('cancel', (e) => { if (rubs.length) e.preventDefault(); over(); });
+      dialog.addEventListener('close', over);
+    });
+    if (!rubs.length) return false;
+    for (const key of [undo, done, before, after]) key.disabled = true;
+    canvas.inert = true;
+    says.textContent = 'One moment.';
+    await keep(await Promise.all(files.map(async (file, page) => {
       const own = rubs.filter((one) => one.page === page), photo = photos[page], s = square(page);
       if (!own.length) return file;
       const made = await redrawn(photo.width, photo.height, (on) => {
@@ -149,8 +161,10 @@ export async function blackOut(files) {
       });
       if (!made) throw new Error('no picture came of it');
       return new File([made], file.name ?? 'photo.jpg', { type: 'image/jpeg' });
-    }));
+    })));
+    return true;
   } finally {
+    dialog.remove();
     for (const photo of photos) photo.close();
   }
 }
