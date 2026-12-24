@@ -3,10 +3,10 @@ import { readFileSync } from 'node:fs';
 import { sitePage } from '../service/site.mjs';
 import { describe, it, mock } from 'node:test';
 import { DOCX_TYPE, GivenError, HOUR_SAYS, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, TEXT_MAX } from '../site/js/given.js';
-import { freshTitles, rememberMine } from '../site/js/mine.js';
 import { SIGN_IN_KEEP_MS } from '../site/js/door.js';
 import { INSTEAD_LINK } from '../site/js/watch.js';
-import { FINISH_MOST, QUIET_MOST, sentFile, ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, failedSays, KEPT_SAYS, READY_TITLE, FILE_SAYS, fitIn, FILES_SAY, grownTo, keepNewest, keptAs, linkCameIn, linkLook, linkName, loneLink, MORE_MS, moreAbout, MOST_LINES, NEWEST_MS, newestMade, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, PAUSED_HREF, pausedLink, READY_LINK, readyHref, readNotes, rememberPassed, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn, dropWanted, keepWanted, takeWanted, WANTED, broughtOn, keepShort } from '../site/js/notes.js';
+import { FINISH_MOST, QUIET_MOST, sentFile, ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, failedSays, KEPT_SAYS, READY_TITLE, FILE_SAYS, fitIn, FILES_SAY, grownTo, keptAs, linkCameIn, linkLook, linkName, loneLink, MORE_MS, moreAbout, MOST_LINES, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, PAUSED_HREF, pausedLink, READY_LINK, readyHref, readNotes, rememberPassed, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn, dropWanted, keepWanted, takeWanted, WANTED, broughtOn, keepShort } from '../site/js/notes.js';
+import { MORE_SAYS } from '../site/js/given.js';
 import { FORGOTTEN } from '../site/js/unsent.js';
 import { printed } from './printed.js';
 
@@ -473,7 +473,7 @@ describe('the box', () => {
     const doorMake = sitePage('home', 'https://reels.example', { door: on, values: { here: 'on' } });
     for (const id of lookedIn('watch.js')) assert.ok((door.includes(id) ? doorPage : page).includes(` id="${id}"`), `watch.js: the page has nothing called ${id}`);
     // the panel is the same on both pages (notesHtml in service/site.mjs); only the way to Claude, and the things to try while it is empty (and their arrow round), are the home page's own
-    const own = ['make-elsewhere', 'mynotes-try', 'mynotes-try-title', 'mynotes-turn', 'mynotes-try-says', 'mynotes-more', 'mynotes-more-on', 'mynotes-more-name', 'mynotes-big', 'mynotes-hint'];   // and Ask more about, as beside a reel it asks more already, and the big words in its line
+    const own = ['make-elsewhere', 'mynotes-try', 'mynotes-try-title', 'mynotes-turn', 'mynotes-try-says', 'mynotes-more', 'mynotes-more-on', 'mynotes-big', 'mynotes-hint'];   // and Ask more about, as beside a reel it asks more already, and the big words in its line
     // what a reel was asked is beside it only while it is made (waitSide)
     const making = sitePage('reel', 'https://reels.example', { values: { here: 'on', reelid: 'abcdefghijklmnopqrstuv', reeltitle: 'Tea', reelstate: 'writing' } });
     for (const id of lookedIn('notes.js')) {
@@ -791,94 +791,28 @@ describe('the big words, which are the line itself', () => {
   });
 });
 
-describe('the way back to the newest reel made here, on the home page', () => {
+describe('asking more about the reel just made, in the box on the home page', () => {
   const now = Date.parse('2026-12-11T10:00:00Z'), id = 'a'.repeat(22), other = 'b'.repeat(22);
-  const asked = (which) => (which === id ? 'Why do airlines sell more seats than the plane has?' : '');
-
-  it('is the newest reel made on this device in the last hour, by its name', () => {
-    const reels = [{ id, title: 'Why the sky is blue', name: '', key: 'k', made: now - 60_000 }, { id: other, title: 'Older', name: '', key: 'k', made: now - 120_000 }];
-    assert.deepEqual(newestMade(reels, asked, now), { id, called: 'Why the sky is blue' });
-    assert.deepEqual(newestMade([{ ...reels[0], name: 'For Mum' }], asked, now), { id, called: 'For Mum' }, 'or what its maker has called it');
-  });
-
-  it('is called by what was asked for while it is written and has no name yet, or by nothing', () => {
-    assert.deepEqual(newestMade([{ id, title: 'Your reel', name: '', key: 'k', made: now - 3000 }], asked, now), { id, called: 'Why do airlines sell more seats than the plane has?' });
-    assert.deepEqual(newestMade([{ id: other, title: 'Your reel', name: '', key: 'k', made: now - 3000 }], asked, now), { id: other, called: '' });
-  });
 
   // flow round of 16 Dec 2026: back on the home page straight after a reel, a question about it made a new reel that knew
   // nothing of the one before, where the box beside the reel would have carried it on
-  it('is offered to ask more about for ten minutes after it was watched here, once it is made', () => {
+  it('is offered for ten minutes after it was watched here, once it is made', () => {
     const watched = [{ id, title: 'Why the sky is blue', name: '', key: 'k', made: now - 120_000, seen: now - 60_000 }, { id: other, title: 'Older', name: '', key: 'k', made: now - 300_000, seen: now - 30_000 }];
     assert.equal(MORE_MS, 10 * 60 * 1000);
-    assert.deepEqual(moreAbout(watched, now), { id, called: 'Why the sky is blue' }, 'the reel the line over the box names');
-    assert.deepEqual(moreAbout([{ ...watched[0], name: 'For Mum' }], now), { id, called: 'For Mum' });
+    assert.equal(moreAbout(watched, now), watched[0], 'the newest made here');
     assert.equal(moreAbout([{ ...watched[0], seen: now - MORE_MS }], now), null, 'not watched in the last ten minutes');
     assert.equal(moreAbout([{ ...watched[0], seen: 0 }], now), null, 'nor ever watched here');
     assert.equal(moreAbout([{ ...watched[0], title: 'Your reel' }], now), null, 'nor still being written');
     assert.equal(moreAbout([{ ...watched[0], key: '' }], now), null, 'nor somebody else\'s, which has a box of its own');
-    assert.equal(moreAbout([{ ...watched[0], made: now - NEWEST_MS - 1 }], now), null, 'nor one the line over the box no longer names');
     assert.equal(moreAbout([], now), null);
   });
 
-  it('is none for a reel only opened here, or made more than a week ago', () => {
-    assert.equal(newestMade([{ id, title: 'Sent to me', name: '', key: '', made: 0 }], asked, now), null);
-    assert.equal(newestMade([{ id, title: 'Old', name: '', key: 'k', made: now - NEWEST_MS - 1 }], asked, now), null);
-    // made last night and come back to this morning: it is there (flow round 1216b, Dev, the next day)
-    assert.equal(NEWEST_MS, 7 * 24 * 60 * 60 * 1000);
-    assert.deepEqual(newestMade([{ id, title: 'Last night', name: '', key: 'k', made: now - 14 * 60 * 60 * 1000 }], asked, now), { id, called: 'Last night' });
-    // and come back the next evening, 26 hours on, or a few days later: still there (flow round 1216f, Dev: "Did it forget me?")
-    assert.deepEqual(newestMade([{ id, title: 'Yesterday', name: '', key: 'k', made: now - 26 * 60 * 60 * 1000 }], asked, now), { id, called: 'Yesterday' });
-    assert.deepEqual(newestMade([{ id, title: 'Last weekend', name: '', key: 'k', made: now - 6 * 24 * 60 * 60 * 1000 }], asked, now), { id, called: 'Last weekend' });
-    assert.equal(newestMade([], asked, now), null);
-  });
-
-  // the whole-jobs bug hunt, F7: Make it, Back while it was written, and the home page later called the reel by the words
-  // asked over the box and by its title in Your reels, which had learnt it after the line over the box was drawn
-  it('takes the reel\'s title once Your reels has learnt it', async () => {
-    const kept = new Map(), storage = { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, String(v)), removeItem: (k) => kept.delete(k) };
-    const made = Date.now() - 5000, reelId = 'c'.repeat(22);
-    rememberMine(storage, { id: reelId, title: 'Your reel', key: 'k' }, made);
-    sentFirst(storage, reelId, ['how do I read my electricity meter']);
-    const el = (tagName) => ({ tagName, dataset: {}, children: [], className: '', textContent: '', setAttribute() {}, append(...more) { this.children.push(...more); }, replaceChildren(...more) { this.children = more; } });
-    let line = null;
-    const panel = { before: (one) => { line = one; } };
-    const page = Object.assign(new EventTarget(), {
-      createElement: el,
-      querySelector: (what) => (what === '#make > .mynotes' ? panel : what === '.make-newest' ? line : null)
-    });
-    const words = (one) => (typeof one === 'string' ? one : one.className === 'make-newest-mark' ? '' : one.children.map(words).join(''));
-    const said = () => words(line.children[0]);
-    const was = [globalThis.document, globalThis.localStorage, globalThis.addEventListener];
-    Object.assign(globalThis, { document: page, localStorage: storage, addEventListener: () => {} });
-    try {
-      keepNewest();
-      assert.equal(said(), 'Your newest reel: how do I read my electricity meter ', 'while it is written, by what was asked for');
-      const get = async () => ({ ok: true, json: async () => ({ title: 'How to read your gas meter' }) });
-      assert.equal(await freshTitles(storage, { get }), true);
-      assert.equal(said(), 'Your newest reel: How to read your gas meter ', 'then by the name Your reels has for it');
-      assert.equal(line.children[0].href, `/r/${reelId}`);
-      // its two parts each kept whole where they fit, the name with the mark after it, so it breaks between them first:
-      // "Your newest reel: Why / cold drains your phone" on a phone (flow round, 15 Dec 2026)
-      assert.deepEqual(line.children[0].children.map((one) => (typeof one === 'string' ? one : `${one.className}: ${words(one)}`)), ['whole: Your newest reel:', ' ', 'whole: How to read your gas meter ']);
-      assert.equal(line.children[0].children[2].children[2].className, 'make-newest-mark');
-      // the name kept apart from the words round it, so one in Arabic leaves the colon where it is (odd-data hunt, 18 Dec 2026)
-      assert.equal(line.children[0].children[2].children[0].tagName, 'bdi');
-      assert.deepEqual(line.children[0].children[2].children[0].children, ['How to read your gas meter']);
-    } finally {
-      [globalThis.document, globalThis.localStorage, globalThis.addEventListener] = was;
-      for (const [name, value] of Object.entries({ document: was[0], localStorage: was[1], addEventListener: was[2] })) if (value === undefined) delete globalThis[name];
-    }
-  });
-
-  it('stands over the box, its words starting with the big words over it', () => {
-    const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
-    assert.match(css, /\n\.make-newest \{ max-width: none; margin-bottom: -0\.75rem;/, 'nearer the box than the words over it are');
-    assert.match(css, /\n\.make-newest \.whole \{ text-decoration: inherit; \}/, 'its parts underlined as the link is');
-    assert.doesNotMatch(css, /\.make-newest[^{]*\{[^}]*margin-left|\.night :is\(h1, h2, h3, p\):not\([^{]*\.make-newest/, 'the night\'s own room at its start, as theirs');
+  // a film about somebody's own trouble was named over the box, in it and under it to whoever opened Pixel Reel next (24 Dec 2026)
+  it('never says what the reel is called, to whoever uses the device next', () => {
     const js = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
-    assert.match(js, /addEventListener\('pageshow', \(e\) => \{ if \(e\.persisted\) showNewest\(\); \}\);/, 'and comes back with Back, which brings the page as it was left');
-    assert.match(js, /line\.dataset\.quiet = '';/, 'with the night\'s stars kept clear of its words');
+    assert.equal(MORE_SAYS, 'Ask more about your last reel');
+    assert.doesNotMatch(js, /mynotes-more-name|make-newest|newestMade/);
+    assert.deepEqual(js.match(/calledMine\([^)]*\)/g), ['calledMine(newest)'], 'read only to see that it has a name');
   });
 });
 

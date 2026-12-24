@@ -735,9 +735,11 @@ asked, such as `?shared`):
   the page, a full screen too, and puts the keyboard in the box.
 
 Under the box, someone new has one reel to watch first (the pension letter, `FIRST_EXAMPLE`
-in `service/site.mjs`), and someone coming back has their four newest reels instead
-(`startMineHere` in `site/js/mine.js`), never both: `boot.js` says which before the page is
-drawn. The examples follow, and "How it works" leads to `/how`: a building a letter goes down
+in `service/site.mjs`), and someone coming back goes straight to the examples (`boot.js` says
+which before the page is drawn). **The home page never says what somebody's own reel is called, or
+shows its picture**, signed in or not: the next to use a family's tablet, or whoever else is signed
+in to the account, would read there what somebody had asked on their own (24 Dec 2026). The way to
+them is Your reels, in the bar. The examples follow, and "How it works" leads to `/how`: a building a letter goes down
 through, a question answered in each room (docs/site/README.md, "How it works is a building").
 
 The reel it makes is read by whoever was chosen on How it works, and in the language last
@@ -2718,13 +2720,13 @@ tick on the person in the bar.
 
 **The front page of somebody signed in** (`service/front.mjs`, 23 Dec 2026) is the home page's address, and its box, with
 everything meant for a stranger left out: it asks "What shall we make?", says how many new reels are left beside Make it, and has
-their newest reel beside it, one card with Watch and Send in it, or four ways to begin where none was made on this device (small
+four ways to begin beside it (small
 moving pictures, the reel `starters`; a press only puts the keyboard in the box, asking for that). On a computer the box and what is
 beside it are one height. **Straight after paying** (`#paid=yes`, `startThanks` in `site/js/till.js`) its big words are "Paid. Thank
 you.", once, and under them what was taken, what they have and until when, what a month costs from then, how to stop, and that a receipt is coming; opened
 again, it asks what to make. The bar's own Make is left out there, as Make it is
 right under it. With none left it says when more come, with four examples to watch, and a way to more where the till is on. All of
-it is in the page of everybody the door is on for, shown by three marks on `<html>`: `data-account`, `data-newest` and `data-left`,
+it is in the page of everybody the door is on for, shown by two marks on `<html>`: `data-account` and `data-left`,
 which `boot.js` sets before the page is drawn from what this device last saw (`REELS_LEFT`, `site/js/door.js`, which holds the
 numbers and the day and nothing of who they are), and `GET /account` puts right. With the door off none of it is there.
 
@@ -3697,6 +3699,18 @@ site's own questions**, word for word (`isPlayful` in `service/next.mjs`), and w
 "Is this happening to you, or somebody you know?" It stands over the reel where Claude has not said within two and a half seconds
 (`MAYBE_MS`), or, whatever the words, says it cannot tell or that it is a worry. A smaller one is under every reel but the site's own questions,
 whatever Claude said, as it is sometimes wrong.
+
+**Nobody else in the house is told.** Outside its page a reel somebody typed is only "Pixel Reel" (24 Dec 2026): the tab and the browser's history (`tab` in
+`site/js/watch.js`, and `<title>` as the service sends it), a phone's lock screen and its media keys (`hush` in `site/js/player.js`), and a file saved. Only one of the
+site's own questions, word for word and unchanged, is named there: `isOurOwn` (`service/next.mjs`), `data-ours` on its page. It goes by no list of words, so a new place
+outside the page asks that too. A link's preview is what whoever sends it chose to send, so it has the reel's name and picture where Claude has said that nothing is wrong
+(`mayName`, `service/moment.mjs`), and Pixel Reel's own where it has not. A reel whose page showed who to ring, or 999, is on no list: `putAway`
+(`site/js/mine.js`) takes it off the device's and the account's, keeping only its number and its key (`AWAY`), and the service never puts it on the account's (`showsWho`).
+Only what has
+been said takes it off, by the rules or by Claude (`told` in `site/js/quiet.js`), never an answer that is late, nor one that never comes: on a day Claude is down nobody's
+reels are to be lost. Till one comes `play.json` says `unsaid` to its maker, and their device lists it as Your reel, with no name and no picture, and learns both by itself
+(`freshTitles`), asking with the reel's key, as nobody else is told. Its maker may press Keep it, under it (`keepAway`; `kept` on the list's own line of it, so no other
+device takes it off again).
 
 **Nothing plays beside it.** While a page with a box says who to ring, or 999, it is marked `data-ring` (`lookNow` in `site/js/notes.js`), and nothing
 on it jokes: the letter on the front page and Reelie go (`letter.css`, `scenery.js`), and beside a reel the faces, the bow and whoever talks at its end

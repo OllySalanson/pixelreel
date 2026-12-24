@@ -971,7 +971,7 @@ export function notesHtml(first = false, { shown = false, again = ' hidden', voi
   </form>
   <div class="urgent" id="mynotes-urgent" role="alert" hidden></div>${door ? `
   <div class="mynotes-check" id="mynotes-check" hidden></div>` : ''}${first ? `
-  <label class="mynotes-more" id="mynotes-more" hidden><input type="checkbox" id="mynotes-more-on"><span class="mynotes-more-box" aria-hidden="true"></span><span>${MORE_SAYS} <span class="whole" id="mynotes-more-name"></span></span></label>` : ''}
+  <label class="mynotes-more" id="mynotes-more" hidden><input type="checkbox" id="mynotes-more-on"><span class="mynotes-more-box" aria-hidden="true"></span><span>${MORE_SAYS}</span></label>` : ''}
   <p class="mynotes-says" id="mynotes-says" role="status"></p>${first ? `
   <p class="mynotes-get" data-quiet>You get back <mark>a short cartoon</mark>, read to you in a warm voice.</p>` : ''}
   <ul class="promises${first ? '' : ' mynotes-own'}" aria-label="Good to know"${first ? ' data-quiet' : ''}>
@@ -1309,10 +1309,10 @@ export const namedLong = (title = '') => (String(title).replace(/&#?\w+;/g, "'")
  * service can write a reel for a visitor itself) and `languages` (the choices of language it
  * can write one in, as HTML); `title`, `description`, `path`, `image` (a
  * whole address), `imagealt` and `fetch` (files to ask for early) replace the page's own,
- * for a page that stands for many, such as a reel's. `video` ({ url, width, height }) names
+ * for a page that stands for many, such as a reel's. `shared` is what a link to it is called in a message, where that is not its `title`. `video` ({ url, width, height }) names
  * a made reel's MP4 for a link's preview, where a message app plays one (ogVideo).
  */
-export function sitePage(name, baseUrl, { listed = false, values = {}, title = null, description = null, path = null, image = null, imagealt = null, video = null, end = null, fetch = null, narrators = [], usual = 'peter', counting = null, other = null, looks = false, theirs = false, door = null } = {}) {
+export function sitePage(name, baseUrl, { listed = false, values = {}, title = null, shared = null, description = null, path = null, image = null, imagealt = null, video = null, end = null, fetch = null, narrators = [], usual = 'peter', counting = null, other = null, looks = false, theirs = false, door = null } = {}) {
   // the front door (door.mjs) where it is on: its robot check's key on <html>, the account panel and the bar's way to it;
   // off, none of it is there, and every page is as it was to the letter
   const doorOn = door && values.here === 'on' ? door : null;
@@ -1368,6 +1368,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
     countedwith: counting ? (doorOn?.counts ? ', itself and with Google Analytics' : ' with Google Analytics') : '',
     ahead: ahead.join('\n'),
     title: escapeHtml(title),
+    shared: escapeHtml(shared ?? title),
     description: escapeHtml(description ?? (facts.description && fill(facts.description, costs)) ?? `Pixel Reel turns anything wordy into a short cartoon, read to you in a warm voice. ${costs.freehome} anyone who would rather watch than read.`),
     image: escapeHtml(image ?? `${baseUrl}/site/art/${facts.image ?? 'share.png'}`),
     imagealt: escapeHtml(imagealt ?? facts.imagealt ?? 'Pixel Reel. Ask anything. Watch the answer. A pixel-art film reel with a smiling face stands under a night sky.'),
@@ -1398,13 +1399,15 @@ const EMBED_FROM = '<p class="embed-from"><a href="{{home}}" target="_blank" rel
 /**
  * The page a made reel plays in on another website, in that website's frame (site/embed.html, embed.js): only its player,
  * named `title` (its words in `lang`, when it is not English, as a code such as "fr"), and a line that leads to Pixel Reel.
- * Its player is drawn with its buttons off, and its script wakes them once it has the reel.
+ * Its player is drawn with its buttons off, and its script wakes them once it has the reel. Only one of the site's own (`ours`) is
+ * named outside the page, in its tab and on a phone's lock screen (isOurOwn in next.mjs).
  */
-export function embedPage(baseUrl, { id, title, lang = null, end = null, at = `/r/${id}` }) {
+export function embedPage(baseUrl, { id, title, ours = false, lang = null, end = null, at = `/r/${id}` }) {
   const named = escapeHtml(title), by = reelBy(end, id), code = codeVersion();
   return ofVersion(fill(dropComments(readFileSync(siteFile('embed.html'), 'utf8')), {
     code,
-    title: `${named} - Pixel Reel`,
+    title: ours ? `${named} - Pixel Reel` : 'Pixel Reel',
+    ours: ours ? ' data-ours' : '',
     canonical: escapeHtml(`${baseUrl}${at}`),
     at: escapeHtml(at),
     // an ending of its maker's own (ending.mjs) is over the last picture, and there is no line of ours under it unless it has ours too

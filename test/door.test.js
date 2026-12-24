@@ -1074,11 +1074,8 @@ describe('the website with the front door on', () => {
     const starters = [...home.matchAll(/data-starter="([^"]+)"><canvas class="shot" data-reel="starters" data-scene="(\d)"[^>]*><\/canvas><span>([^<]+)</g)];
     assert.deepEqual(starters.map(([, asks, scene, words]) => [asks, Number(scene), words]), STARTERS.map(([words, asks], i) => [asks, i + 1, words]));
     assert.equal(JSON.parse(readFileSync(new URL('../reels/starters/reel.json', import.meta.url), 'utf8')).scenes.length, STARTERS.length);
-    assert.ok(home.indexOf('class="used-now"') < home.indexOf('id="next-reel"'), 'with none left, that is said before their newest reel, to a screen reader and the keyboard too');
-    // with none left, their own newest reel beside it, where there is one: four of ours there looked as if theirs had gone (fresh eyes 10, 23 Dec 2026)
     const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
-    assert.match(css, /\n:root\[data-account="in"\]\[data-newest\] #make > \.next-reel,\n/);
-    assert.match(css, /\n:root\[data-account="in"\]\[data-left="none"\]:not\(\[data-newest\]\) #make > \.front-watch \{ display: grid; \}/);
+    assert.match(css, /\n:root\[data-account="in"\]\[data-left="none"\] #make > \.front-watch \{ display: grid; \}/);
     const watch = /<ul class="starters front-watch"[\s\S]*?<\/ul>/.exec(home)[0];
     assert.deepEqual([...watch.matchAll(/<button class="starter" type="button" data-reel="([a-z-]+)">/g)].map(([, name]) => name), ['pension-letter', 'volcano', 'gas-meter', 'blue-sky'], 'each plays over the page, and costs nothing');
     assert.doesNotMatch(home, /Get more now/, 'nothing to buy without the till');

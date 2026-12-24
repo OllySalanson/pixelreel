@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createMoment, EVERYDAY, isFine, momentAsk, MOMENT_WORDS, ORDINARY } from '../service/moment.mjs';
+import { createMoment, EVERYDAY, isFine, mayName, momentAsk, MOMENT_WORDS, ORDINARY, showsWho } from '../service/moment.mjs';
 import { Reels } from '../service/reels.mjs';
 import { YOU } from '../site/js/looks.js';
 import { showOf, youIn } from '../site/js/reels.js';
@@ -79,5 +79,21 @@ describe('what a reel that may not play is without, wherever it is watched', () 
     const troubled = (status) => reels.troubled({ id: 'a', ...status });
     assert.ok(troubled({ momentAsked: 'child' }) && troubled({ momentAsked: ORDINARY, momentMade: 'died' }));
     assert.ok(!troubled({}) && !troubled({ momentAsked: ORDINARY, momentMade: ORDINARY }) && !troubled({ momentAsked: EVERYDAY }));
+  });
+});
+
+describe('what a reel\'s moment says of where it may be seen', () => {
+  it('has one whose page shows who to ring on no list of its account\'s', () => {
+    for (const words of ['my uncle keeps coming into my room', 'i wanna die lol', 'my baby is not breathing']) assert.ok(showsWho(words, ORDINARY), words);
+    assert.ok(showsWho('the scan room went very quiet', 'baby') && showsWho('he says it is our game', 'unsure') && showsWho('what does this letter mean', 'worry'));
+    assert.ok(!showsWho('how do trams work', ORDINARY) && !showsWho('how do i bleed a radiator', EVERYDAY));
+    // Claude could not say: by the rules alone, or nobody's reel would be kept on a day it is down (24 Dec 2026)
+    assert.deepEqual([showsWho('How do I stop my bike from squeaking', null), showsWho('my uncle keeps coming into my room', null)], [false, true]);
+  });
+
+  it('has a link name it in a message only where nothing says it is anybody\'s trouble', () => {
+    assert.ok(mayName({ asked: EVERYDAY, made: ORDINARY }) && mayName({ made: ORDINARY }, { typed: false }));
+    for (const [asked, made] of [['child', ORDINARY], [ORDINARY, 'died'], ['unsure', ORDINARY], [undefined, ORDINARY], [ORDINARY, undefined], [undefined, undefined]]) assert.ok(!mayName({ asked, made }), `${asked} ${made}`);
+    assert.ok(!mayName({ asked: 'child', made: ORDINARY }, { typed: false }));
   });
 });

@@ -7,7 +7,7 @@
 import { calm } from './calm.js';
 import { count } from './count.js';
 import { askToPlay, endAtWord } from './reels.js';
-import { calledMine, keyHeaders, mineStorage, readMine, rememberMine, MINE, MINE_LEARNT, unreached, WRITING_TITLE } from './mine.js';
+import { awayMine, calledMine, keyHeaders, mineStorage, readMine, rememberMine, MINE_LEARNT, unreached, WRITING_TITLE } from './mine.js';
 import { ABOUT_MAX, backSays, base64Of, BOX_ASKS, BUSY_SAYS, dayEnds, DOCX_TYPE, fileGiven, FULL_SAYS, GivenError, givenFrom, HOUR_SAYS, isLink, linkSays, linkWithTitle, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, PHOTOS_MOST, PICTURE_MAX, reelLinkIn, refusalSays, saysSomething, TEXT_MAX, UNREAD_SAYS } from './given.js';
 import { isBlurred } from './blur.js';
 import { joinPictures, shrinkPicture } from './maker.js';
@@ -1307,7 +1307,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       const { res, answer } = await throughDoor((headers) => send({ method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...owned, ...headers }, body }), { check, kept: Boolean(picked()), asked, wanted });
       if (!res.ok || !answer.watch) throw Object.assign(new GivenError(refusalSays(answer, FAILED_SAYS)), { full: answer.full === true, hour: answer.hour === true, paused: answer.paused === true, busy: answer.busy === true, robot: answer.robot === true, signUp: answer.signup === true, account: answer.account === true, ready: answer.ready });
       keepLast(answer);
-      rememberMine(mineStorage(), answer);
+      if (kind && kind !== 'unsure') awayMine(mineStorage(), answer);   // it shows who to ring: on no list (AWAY, mine.js)
+      else rememberMine(mineStorage(), answer);
       if (trying) rememberTried(storage, notes, [...trying.querySelectorAll('button[data-try-note]')].map(asks));
       noteUrgent(tab, answer.id, kind);
       keepSaid(tab, answer.id, notes);
@@ -1658,7 +1659,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
 
   // what was sent from the same box in another tab leaves this one too, as it leaves the box it was sent from (makeFrom):
   // left here, a press made the same reel again and spent another of the visitor's reels on it (tabs hunt F5, 18 Dec
-  // 2026). Anything else in the box stays. The line over the box names the reel it went to (showNewest)
+  // 2026). Anything else in the box stays.
   if (first) {
     addEventListener('storage', (e) => {
       const sent = sentElsewhere(e);
@@ -1728,13 +1729,12 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     keep();
     offerReady(LINK_SAYS, { open: true });
   }
-  /** Shows the tick-box to ask more about the reel just watched (moreAbout), named, or takes it away, keeping it ticked while it is the same reel. */
+  /** Shows the tick-box to ask more about the reel just watched (moreAbout), or takes it away, keeping it ticked while it is the same reel. */
   function offerMore() {
     if (!moreSet) return;
     const about = moreAbout(readMine(mineStorage()));
     if (more && about?.id !== more.id) chooseMore(false);
     moreSet.hidden = !about;
-    if (about) document.getElementById('mynotes-more-name').textContent = `\u201c${about.called}\u201d`;
   }
   /** Asks more about the reel offered (`on`), or makes a new reel, as Make it then does (makeFrom). */
   function chooseMore(on) {
@@ -1796,7 +1796,6 @@ export function startMaking() {
   if (!panel?.hasAttribute('data-first')) return null;
   // where it cannot, the way through Claude instead is shown by site.css, from the start
   if (panel.closest('[data-here]')?.dataset.here !== 'on') return null;
-  keepNewest();   // first, as it goes over the box: what the box then brings into sight stays there
   const notes = startNotes('make', { first: true });
   notes.ready();
   // sent here for the reels that are ready (readyHref), from a page that has none, as the day's are all made, as the
@@ -1845,84 +1844,18 @@ export function startOwn() {
   return notes;
 }
 
-/**
- * How long after it was asked for a reel made on this device is offered over the box on the home page: a week, so whoever
- * comes back the next day, or a few days on, finds it there. It was an hour, and Dev, back the next day, met a first screen
- * with nothing of his on it, his reels a scroll down on a computer and under Menu on a phone (flow round 1216b, 16 Dec
- * 2026); then a day, and Dev, back 26 hours on, met the same, and asked "Did it forget me?" (flow round 1216f).
- */
-export const NEWEST_MS = 7 * 24 * 60 * 60 * 1000;
-
-/**
- * The reel made on this device that the home page offers a way back to, over the box: the newest of `reels` (readMine's list) asked for
- * here in the last week (NEWEST_MS), as { id, called }, called by its name, or while it is written and has none, by what it was asked
- * for (`asked`, askedFor); or null. The browser's Back, pressed while a reel was written or once it was made, came back
- * to the page with nothing in the box and no word of it, as if it had gone, and Make it ready to make it again
- * (round 155, Priya). Its own page says how far it has got.
- */
-export function newestMade(reels, asked = () => '', now = Date.now()) {
-  const reel = reels.find((one) => one.key && one.made > now - NEWEST_MS && one.made <= now);
-  if (!reel) return null;
-  const called = calledMine(reel);
-  return { id: reel.id, called: called === WRITING_TITLE || called === 'A pixel reel' ? asked(reel.id) : called };
-}
-
 /** How long after a reel made on this device was last watched the home page's box offers to ask more about it (moreAbout). */
 export const MORE_MS = 10 * 60 * 1000;
 
 /**
- * The reel the home page's box offers to ask more about: the one its line over the box names (newestMade), once it is
- * made and has been watched here in the last ten minutes (`seen`, openedMine), as { id, called }; or null. Back on the
- * home page straight after a reel, a question about it made a new reel that knew nothing of the one before, where the
- * box beside the reel would have carried it on (flow round, 16 Dec 2026).
+ * The reel the home page's box offers to ask more about, of `reels` (readMine's list): the newest made here, once it has its name and has
+ * been watched here in the last ten minutes (`seen`, openedMine); or null. Back on the home page straight after a reel, a question
+ * about it made a new reel that knew nothing of the one before, where the box beside the reel would have carried it on (flow round,
+ * 16 Dec 2026). The page says "your last reel" and not its name, which the next to use the device would read (24 Dec 2026).
  */
 export function moreAbout(reels, now = Date.now()) {
-  const newest = newestMade(reels, () => '', now), reel = newest && reels.find((one) => one.id === newest.id);
-  if (!newest?.called || !reel.seen || reel.seen <= now - MORE_MS || reel.seen > now) return null;
-  return newest;
-}
-
-/**
- * Puts the way back to the newest reel made here over the box on the home page (showNewest), and keeps it right: Back
- * brings the page as it was left, from before the reel, and a reel left while it was written is named once Your reels
- * has learnt its title (freshTitles), which it did after this line was drawn, so the two called one reel by two names
- * (the whole-jobs bug hunt, 12 Dec 2026, F7), and one the service says has gone comes off it (dropGone).
- */
-export function keepNewest() {
-  showNewest();
-  addEventListener('pageshow', (e) => { if (e.persisted) showNewest(); });
-  addEventListener('storage', (e) => { if (e.key === MINE || e.key === null) showNewest(); });   // a reel made in another tab
-  document.addEventListener(MINE_LEARNT, showNewest);
-}
-
-/** Puts the way back to the newest reel made here (newestMade) over the box on the home page, or takes it away. */
-function showNewest() {
-  const panel = document.querySelector('#make > .mynotes');
-  if (!panel) return;
-  const storage = mineStorage(), newest = newestMade(readMine(storage), (id) => askedFor(storage, id));
-  let line = document.querySelector('.make-newest');
-  if (!newest) { line?.remove(); return; }
-  if (!line) {
-    line = Object.assign(document.createElement('p'), { className: 'make-newest' });
-    line.dataset.quiet = '';   // the sky's clouds and stars keep clear of its words, as of the line a reel's page has there (scenery.js)
-    panel.before(line);
-  }
-  const link = Object.assign(document.createElement('a'), { href: `/r/${newest.id}` });
-  const mark = Object.assign(document.createElement('span'), { className: 'make-newest-mark', textContent: '>' });
-  mark.setAttribute('aria-hidden', 'true');
-  // its two parts each kept whole where they fit, so a line breaks between them first: balanced, it broke inside the
-  // name, "Your newest reel: Why / cold drains your phone" on a phone (flow round, 15 Dec 2026)
-  const whole = (...parts) => {
-    const part = Object.assign(document.createElement('span'), { className: 'whole' });
-    part.append(...parts);
-    return part;
-  };
-  if (newest.called) {
-    // the name kept apart from the words round it (<bdi>): a name in Arabic or Hebrew took the colon over to its own side,
-    // "Your newest reel" then the name then ":" (odd-data hunt, 18 Dec 2026)
-    const name = document.createElement('bdi');
-    name.append(newest.called);
-    link.append(whole('Your newest reel:'), ' ', whole(name, ' ', mark));
-  } else link.append('Your newest reel ', mark);
-  line.replaceChildren(link);
+  const newest = reels.find((one) => one.key && one.made <= now);
+  const called = newest && calledMine(newest);
+  if (!called || called === WRITING_TITLE || called === 'A pixel reel') return null;
+  return newest.seen > now - MORE_MS && newest.seen <= now ? newest : null;
 }

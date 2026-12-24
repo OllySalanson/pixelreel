@@ -73,7 +73,7 @@ describe('a reel in another website\'s frame', () => {
 
   it('holds only the player, with its buttons off till its script has the reel, and the way to Pixel Reel', () => {
     const html = embedPage('https://pixelreel.pro', { id: 'abcdefghijklmnopqrstuv', title: 'Fish & chips', lang: 'fr' });
-    assert.match(html, /<title>Fish &amp; chips - Pixel Reel<\/title>/);
+    assert.match(html, /<title>Pixel Reel<\/title>/);
     assert.match(html, /<main class="embed-in" id="embed" data-embed="abcdefghijklmnopqrstuv" data-at="\/r\/abcdefghijklmnopqrstuv">/);
     assert.match(html, /<p class="reel-title" lang="fr">Fish &amp; chips<\/p>/);
     assert.match(html, /<button class="reel-play" type="button" disabled>/);
@@ -109,7 +109,7 @@ describe('the frame over HTTP', () => {
     assert.equal(framed.headers.get('x-robots-tag'), 'noindex, nofollow');
     const html = await framed.text();
     assert.match(html, new RegExp(`data-embed="${id}"`));
-    assert.match(html, /<title>Tea - Pixel Reel<\/title>/);
+    assert.match(html, /<title>Pixel Reel<\/title>/);
     assert.match(html, /href="https:\/\/reels\.example\/" target="_blank"/);
     assert.doesNotMatch(html, /data-count/, 'a visit to another website is not counted');
     const own = await fetch(`${at}/r/${id}`);

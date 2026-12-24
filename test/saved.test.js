@@ -493,6 +493,14 @@ describe('the things to try, kept ready', () => {
       assert.deepEqual([own.playful, sent.playful], [undefined, undefined], words);
       assert.equal(own.moment, told[words] ?? undefined, `${words}: its maker's page is told which`);
       assert.equal(sent.moment, undefined, `${words}: whoever was sent it is told nothing of what was typed`);
+      assert.deepEqual([own.unsaid, sent.unsaid], [told[words] === null ? true : undefined, undefined], `${words}: and that nobody could say, so their list does not name it`);
+      // outside the page it is only Pixel Reel: its tab, the browser's history and another website's frame, whatever it is about. A link to it
+      // that somebody sends has its name and its picture only where nothing says that it is anybody's trouble
+      const page = async (at = '') => (await fetch(`${local}/r/${one.id}${at}`)).text(), html = await page(), fine = ['ordinary', 'everyday'].includes(told[words]), { title } = await reels.status(one.id);
+      assert.match(html, /<title>Pixel Reel<\/title>/, words);
+      assert.match(await page('/embed'), /<title>Pixel Reel<\/title>/, words);
+      const head = html.slice(0, html.indexOf('</head>'));
+      assert.deepEqual([head.includes(`og:title" content="${title} - Pixel Reel"`), head.includes(title), head.includes('/card.png')], [fine, fine, fine], words);
       assert.deepEqual([(await ask(one.id, 'cast.json')).says, (await ask(one.id, 'next.json')).next], [{}, []], words);
     }
     // the lost baby goes in no list: not kept for the next to ask, its day book line says nothing of it, and nor does the log
@@ -537,6 +545,7 @@ describe('the things to try, kept ready', () => {
     const press = async (...notes) => (await tryWith(local, { notes })).json();
     const ours = await press(TRY_ONE[0]);
     assert.ok(await playful(ours), 'one of the site\'s own questions, pressed');
+    assert.doesNotMatch(await (await fetch(`${local}/r/${ours.id}`)).text(), /<title>Pixel Reel<\/title>/, 'which may be named in the tab');
     assert.ok(await says(ours) > 0);
     // whatever anybody types, with no list of words to be caught by; the site's own question with words of theirs beside it too
     const typed = ['how do trams work', 'somebody keeps coming into my room', 'he walks in and forgets who she is', `${TRY_ONE[1]} he does it to her`];
@@ -837,7 +846,7 @@ describe('a kept reel on its page', () => {
   it('is counted as made by whoever made it, though its page never sees it being recorded', () => {
     const watch = readFileSync(root('site/js/watch.js'), 'utf8');
     // any state that has something to say of the reel: waiting its turn, being recorded, or ready from the first look
-    assert.match(watch, /\n {4}if \(play\.about && readMine\(mine\)\.some\(\(reel\) => reel\.id === id && reel\.key\) && firstTime\(id\)\) count\('reel_made', aboutReel\(\{ name: id, \.\.\.play\.about \}\)\);/);
+    assert.match(watch, /\n {4}if \(play\.about && maker && firstTime\(id\)\) count\('reel_made', aboutReel\(\{ name: id, \.\.\.play\.about \}\)\);/);
     const server = readFileSync(root('service/server.mjs'), 'utf8');
     assert.match(server, /if \(status\.state !== 'writing' && status\.state !== 'failed'\) play\.about = /, 'which play.json has of a reel once it is written');
   });
