@@ -319,9 +319,6 @@ function askPlay(plays, id) {
 /** The states of a reel still being made. */
 const MAKING = ['writing', 'queued', 'recording'];
 
-/** How soon the newest reel beside the home page's box (startNext) is asked for again while it is made. */
-const NEXT_MS = 5000;
-
 /** Puts the picture of reel `id` in its poster (reelPoster), from what the service says of it (askPlay). */
 function drawPicture(poster, id, plays) {
   return askPlay(plays, id).then((play) => {
@@ -353,7 +350,7 @@ export const whoseMine = (reel) => (reel.key || reel.made ? 'Made by you' : 'Sen
 /** A reel's poster as the lists show it: its name, and whose it is. */
 const minePoster = (reel) => reelPoster(reel.id, calledMine(reel), whoseMine(reel), '');
 
-/** How many of someone's reels the home page shows, the newest: the rest, and what can be done with each, are on Your reels. */
+/** How many of someone's reels, the newest, the home page asks after, to take off those that have gone (dropGone). */
 export const HOME_MOST = 4;
 
 /**
@@ -380,86 +377,25 @@ export async function dropGone(storage, ask, now = Date.now(), most = HOME_MOST)
 }
 
 /**
- * Shows the newest of someone's reels on the home page, under the box (<section id="mine-here">), for whoever comes back:
- * the way to them from the first moment, as it was a page away (the site flow report, 11 Dec 2026). boot.js has shown the
- * section, and taken the reel to watch first away, before the page is drawn, where the device has reels of its own; with
- * none after all (boot.js counted one this list does not), both are put back as they were for someone new.
+ * Keeps the home page right for whoever has reels on this device: data-mine on <html>, as boot.js put it there before the page was
+ * drawn, for as long as there is one. By it the bar has Your reels, the one way to them here. The page never says what one is called,
+ * or shows its picture: the newest was named over the box and in it, and four stood under it, so the next to use a family's tablet, or
+ * whoever else was signed in to the account, read there what somebody had asked on their own (24 Dec 2026).
  */
 export function startMineHere() {
-  const list = document.getElementById('mine-here-list'), here = document.getElementById('mine-here');
-  if (!list) return;
+  if (!document.getElementById('make')) return;
   const storage = mineStorage(), plays = new Map(), { dataset } = document.documentElement;
-  const next = startNext(plays, { again: () => draw(), names: () => names() });
-  const draw = () => {
-    const all = readMine(storage), beside = dataset.account === 'in' ? next(all) : null;
-    const reels = all.filter((reel) => reel.id !== beside).slice(0, HOME_MOST);
-    if (all.length) dataset.mine = 'yes';   // the first, made in another tab (elsewhere)
+  const look = () => {
+    if (readMine(storage).length) dataset.mine = 'yes';   // the first, made in another tab (elsewhere)
     else delete dataset.mine;
-    if (here && (beside || here.hidden)) here.hidden = Boolean(beside) && !reels.length;   // their only one is beside the box
-    list.replaceChildren(...reels.map((reel) => {
-      const item = document.createElement('li'), poster = minePoster(reel);
-      item.className = 'mine-reel';
-      drawPicture(poster, reel.id, plays);
-      item.append(poster);
-      return item;
-    }));
   };
-  // reels the service says have gone come off the list, and the next ones take their places; with none left, the reel
-  // to watch first comes back as for someone new (draw)
-  const tidy = () => dropGone(storage, (id) => askPlay(plays, id)).then((dropped) => { if (dropped) draw(); });
-  draw();
+  // those the service says have gone come off the list
+  const tidy = () => dropGone(storage, (id) => askPlay(plays, id)).then((dropped) => { if (dropped) look(); });
+  look();
   tidy();
-  // reels whose page was left before Claude named them, from what the service said of them for their pictures
-  const asked = (url) => askPlay(plays, url.split('/')[2]).then((play) => ({ ok: Boolean(play), json: async () => play }));
-  const names = () => freshTitles(storage, { get: asked }).then((changed) => { if (changed) draw(); });
-  names();
-  // coming back with Back finds the reel just made, and asks afresh how each one is
-  addEventListener('pageshow', (e) => { if (e.persisted) { plays.clear(); draw(); tidy(); } });
-  // a reel made, renamed or taken off in another tab is here too (elsewhere)
-  addEventListener('storage', (e) => { if (elsewhere(e)) draw(); });
-  // signed in or out: the newest goes beside the box, or back among the rest
-  addEventListener('pixelreel-account', draw);
-  addEventListener(MINE_TOGETHER, () => { draw(); tidy(); names(); });
-}
-
-/**
- * The newest reel made on this device, beside the home page's box for somebody signed in, with Send it under it (front.mjs, where
- * the front door is on; boot.js keeps its place from the start, data-newest). Gives back what puts it there from the list (readMine)
- * and says its id, or null where none was made here or the page has no place for it. One that came to nothing is passed over (`again` draws).
- */
-function startNext(plays, { again, names }) {
-  const place = document.getElementById('next-poster'), send = document.getElementById('next-send'), watch = document.getElementById('next-watch'), { dataset } = document.documentElement;
-  if (!place || !send) return () => null;
-  const failed = new Set();
-  let shown = '', beside = null;
-  watch?.addEventListener('click', () => beside?.click());   // as pressing its poster does: its page comes, and it plays
-  // while it is made it is asked for again, so its picture, its name and Send it come as they do on its own page
-  const look = (poster, id) => {
-    drawPicture(poster, id, plays);
-    askPlay(plays, id).then((play) => {
-      if (beside !== poster) return;   // another is newest now
-      if (play?.state === 'failed') { failed.add(id); again(); return; }
-      send.disabled = ['queued', 'writing'].includes(play?.state);   // its link is good as soon as it is written
-      if (watch) watch.disabled = MAKING.includes(play?.state);
-      if (!MAKING.includes(play?.state)) return;
-      setTimeout(() => { if (beside === poster) look(poster, id); }, NEXT_MS);
-      if (!send.disabled) names();   // written, so it has a name
-    });
-  };
-  return (reels) => {
-    const reel = reels.find((one) => one.key && !failed.has(one.id));
-    if (!reel) { delete dataset.newest; return null; }
-    dataset.newest = 'yes';
-    const title = calledMine(reel), now = `${reel.id} ${title}`;
-    if (shown !== now || !plays.has(reel.id)) {
-      shown = now;
-      beside = reelPoster(reel.id, title, 'Your newest reel', '');
-      place.replaceChildren(beside);
-      Object.assign(send.dataset, { send: title, path: `/r/${reel.id}` });
-      look(beside, reel.id);
-    }
-    return reel.id;
-  };
+  addEventListener('pageshow', (e) => { if (e.persisted) { plays.clear(); look(); tidy(); } });
+  addEventListener('storage', (e) => { if (elsewhere(e)) look(); });   // a reel made or taken off in another tab
+  addEventListener(MINE_TOGETHER, () => { look(); tidy(); });
 }
 
 /**

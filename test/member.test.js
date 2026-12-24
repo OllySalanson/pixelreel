@@ -596,8 +596,9 @@ describe('the home page straight after paying', () => {
   });
 
   it('brings what Send says into sight, where the bottom of a laptop\'s window hid it', async () => {
-    // 24 Dec 2026: the words are under the card's two keys, so a press on Send looked as if it had done nothing
-    await onPage(page('home'), { answer: () => Response.json({}) }, async ({ $ }) => {
+    // 24 Dec 2026: the words are under the key, so a press on Send looked as if it had done nothing
+    const sends = '<button type="button" id="next-send" data-send="Why the sky is blue" data-says="#next-says">Send</button><p id="next-says" role="status"></p>';
+    await onPage(page('home').replace('</main>', `${sends}</main>`), { answer: () => Response.json({}) }, async ({ $ }) => {
       const seen = [], says = $('next-says'), send = $('next-send');
       Object.assign(globalThis.location, { origin: 'https://reels.example' });
       Object.assign(globalThis.navigator, { clipboard: { writeText: async () => {} } });
@@ -605,7 +606,6 @@ describe('the home page straight after paying', () => {
       says.scrollIntoView = (how) => seen.push([says.textContent, how.block]);
       try {
         startSending();
-        Object.assign(send.dataset, { send: 'Why the sky is blue', path: '/r/abc' });
         await send.tell('click');
       } finally {
         delete globalThis.matchMedia;
@@ -637,7 +637,7 @@ describe('the home page straight after paying', () => {
 
   it('is one screen with the days after it: the box and the reel beside it level, and one gold thing to press', () => {
     const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
-    assert.match(css, /\n {2}:root\[data-account="in"\] #make > :is\(\.mynotes, \.used-now, \.next-reel, \.starters\) \{ grid-column: 1; grid-row: 2; \}\n {2}:root\[data-account="in"\] #make > :is\(\.next-reel, \.starters\) \{ grid-column: 2; \}/, 'one row, so one top and one foot');
+    assert.match(css, /\n {2}:root\[data-account="in"\] #make > :is\(\.mynotes, \.used-now, \.starters\) \{ grid-column: 1; grid-row: 2; \}\n {2}:root\[data-account="in"\] #make > \.starters \{ grid-column: 2; \}/, 'one row, so one top and one foot');
     assert.match(css, /\n:root\[data-account="in"\] #make \.mynotes-make\.is-empty:not\(:disabled\) \{ --bg: var\(--gold\);/);
     assert.match(css, /\n\.left-tag \{(?![^}]*(?:background|box-shadow))[^}]*\}/, 'how many are left is words, not a key');
   });

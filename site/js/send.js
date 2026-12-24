@@ -79,7 +79,7 @@ export const phoneShare = () => (navigator.share && matchMedia('(pointer: coarse
 
 /**
  * Wakes every <button data-send="A reel's name" data-says="#where-to-say-so">: pressed, it
- * passes on the page it is on, or the page at data-path, with the words in data-words if it
+ * passes on the page it is on, with the words in data-words if it
  * has any, and says how that went. One with data-copy-link (Copy link, under an example) always
  * copies the link, as it says, where the others hand it to a phone's own way of sending. What it says is brought into sight where
  * it is under the bottom of the window: Send looked dead on a laptop (24 Dec 2026). Send it,
@@ -93,7 +93,7 @@ export function startSending() {
     if (says?.hasAttribute('data-room')) says.dataset.room = share() ? '' : sentWords('copied');
     button.hidden = false;
     button.addEventListener('click', async () => {
-      const path = button.dataset.path ?? location.pathname, url = location.origin + path;
+      const path = location.pathname, url = location.origin + path;
       const how = await sendReel(button.dataset.send, url, { share: share(), words: button.dataset.words ?? null });
       countSent(how, path);
       const words = sentWords(how, url);
