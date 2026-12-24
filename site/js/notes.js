@@ -421,6 +421,13 @@ export function noteRequest(id, notes, { first = false, storage = null, data = n
 }
 
 /**
+ * What to send for `question`, one whose reel is kept ready, tapped at the end of a reel or on a page with none to play: read by
+ * whoever was chosen in `storage`, as the voice panel says of every reel they make. It went without them, and somebody else
+ * read it (24 Dec 2026).
+ */
+export const readyRequest = (question, storage = null) => ({ notes: [question], ...(storage && readNarrator(storage) ? { narrator: readNarrator(storage) } : {}) });
+
+/**
  * What a photo or a PDF in the box says of itself, under its name: what happens to it, as the
  * privacy page says, at the moment it is given, which is when someone wary of handing over
  * a letter with their account on it wants to know (round P10 on a phone, Lee). Its two sentences

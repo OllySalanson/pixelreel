@@ -9,7 +9,7 @@ import { callsNow, helpLines, helpSaid, OFFICIAL_SAYS, officialName, ringHref } 
 import { reelie } from './landscape.js';
 import { aboutReel, count, firstTime, forgetCounted, mention } from './count.js';
 import { deleteMine, forgetMine, keepAway, keyHeaders, madeHere, MINE_TOGETHER, mineStorage, openedMine, putAway, readAway, rememberMine, startAway, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
-import { askedFor, askedHere, failedSays, forgetAsked, helpHere, keepHelp, keepWanted, PAUSED_HREF, pausedLink, readyHref, rememberTried, saidFor, sayWithReady, settleAsked, startNotes, startOwn, stopAsked, takeWanted, triedHere, waitSide } from './notes.js';
+import { askedFor, askedHere, failedSays, forgetAsked, helpHere, keepHelp, keepWanted, PAUSED_HREF, pausedLink, readyHref, readyRequest, rememberTried, saidFor, sayWithReady, settleAsked, startNotes, startOwn, stopAsked, takeWanted, triedHere, waitSide } from './notes.js';
 import { keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, throughDoor, TICK_SAYS } from './door.js';
 import { startSendIt } from './sendit.js';
 import { currentPlace, placeHeaders } from './place.js';
@@ -483,7 +483,7 @@ export function startWatching() {
   // own free ones, as anything asked for is. Resolves to the service's answer, or throws with what it said (`answer`)
   async function givenReady(question) {
     // kept ready, it needs no robot check: should it not be after all, the front door asks for one and it is fetched then
-    const door = startDoor(), asked = JSON.stringify({ notes: [question] });
+    const door = startDoor(), asked = JSON.stringify(readyRequest(question, deviceStorage()));
     const { res, answer } = await throughDoor((headers) => fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...headers }, body: asked }), { check: door?.check(document.getElementById('mynotes-check')) ?? null, kept: true, asked, wanted: (on) => (on ? player.leaveFull() : null) });
     if (!res.ok || !answer.watch) throw Object.assign(new Error(refusalSays(answer, 'That did not work. Try again in a minute.')), { answer });
     rememberMine(mine, answer);
