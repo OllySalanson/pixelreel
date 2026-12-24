@@ -1608,6 +1608,21 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     } finally { page.put(); }
   });
 
+  it('has one calm line over a school\'s letter that promises nobody is left out, and the numbers as soon as somebody speaks', async () => {
+    // "In danger now? Call 999" stood over a letter about a trip to the zoo (24 Dec 2026)
+    const { startNotes } = await import('../site/js/notes.js'), page = doorHome(), rings = [];
+    try {
+      page.parts['mynotes-urgent'] = Object.assign(globalThis.document.createElement('p'), { hidden: true, ownerDocument: { ...globalThis.document, documentElement: { ...globalThis.document.documentElement, toggleAttribute: (_, on) => rings.push(on) } } });
+      startNotes('make', { first: true }).ready();
+      const box = page.parts['mynotes-box'], over = page.parts['mynotes-urgent'], letter = 'The trip costs £9. No pupil will be left out if their parents cannot pay.';
+      const type = async (words) => { box.value = words; for (const fn of page.heard['mynotes-box:input']) fn({}); await new Promise((done) => { setTimeout(done, 1700); }); return [over.hidden, over.dataset.kind, rings.at(-1), globalThis.sessionStorage.getItem('pixelreel-notes:make')]; };
+      assert.deepEqual(await type(letter), [false, 'own-maybe', false, null], 'one line, and the words are kept nowhere yet');
+      assert.deepEqual(await type(`${letter} Sam hides at break.`), [false, 'own-child', true, null]);
+      assert.deepEqual(await type(letter), [false, 'own-maybe', false, null], 'and back');
+      assert.deepEqual((await type('How do trams work')).slice(0, 3), [true, undefined, false]);
+    } finally { page.put(); }
+  });
+
   it('keeps nothing typed under a reel that is on no list, whatever the words are, till its maker puts it on one', async () => {
     // what a child typed under such a reel was there for whoever opened it next from the history (24 Dec 2026)
     const { startNotes } = await import('../site/js/notes.js'), page = doorHome();

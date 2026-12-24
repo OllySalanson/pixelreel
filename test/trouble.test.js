@@ -391,7 +391,7 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
 
   it('has nothing playful beside who to ring, on either page with a box', () => {
     // "Not yours. Phew.", a grinning ball and "Feed me Dracula's letter" stood beside Childline's number, for "my uncle keeps coming into my room" (24 Dec 2026)
-    assert.match(read('site/js/notes.js'), /sayUrgent\(urgent, told, currentPlace\(storage\)\);\n {4}urgent\?\.ownerDocument\?\.documentElement\.toggleAttribute\('data-ring', !urgent\.hidden\);/, 'said of the whole page each time the box is looked at, and taken back once it is gone');
+    assert.match(read('site/js/notes.js'), /sayUrgent\(urgent, told, currentPlace\(storage\)\);\n {4}urgent\?\.ownerDocument\?\.documentElement\.toggleAttribute\('data-ring', ringing\(\)\);/, 'said of the whole page each time the box is looked at, and taken back once it is gone');
     const letter = read('site/css/letter.css');
     assert.match(letter, /^:root\[data-ring\] \.hero-in \.munch \{ visibility: hidden; \}$/m, 'the letter goes, and the box beside it stays where it is');
     assert.match(letter, /@container hero not \(min-width: 72rem\) \{ :root\[data-ring\] \.hero-in \.munch \{ display: none; \} \}/);

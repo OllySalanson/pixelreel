@@ -896,8 +896,10 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     const calm = heard === 'child' && promiseOnly(box.value), own = calm ? null : heard;
     told = own ? `own-${own}` : kind === 'unsure' && !unmade && !paused ? null : kind;
     if (own) sayTrouble(urgent, own, currentPlace(storage));
-    else if (!(calm && !told && ['own-maybe', 'own-talk'].includes(urgent?.dataset.kind))) sayUrgent(urgent, told, currentPlace(storage));
-    if (calm && !told) sayMaybe(urgent, currentPlace(storage));
+    else if (calm && !told) {
+      if (!['own-maybe', 'own-talk'].includes(urgent?.dataset.kind)) sayTrouble(urgent, null);   // (its key pressed, who to ring stays)
+      sayMaybe(urgent, currentPlace(storage));
+    } else sayUrgent(urgent, told, currentPlace(storage));
     urgent?.ownerDocument?.documentElement.toggleAttribute('data-ring', ringing());   // and while it stands nothing on the page plays: the letter, its jokes and who eats it (letter.css, scenery.js), or a reel's faces (watch.js)
     keep();   // or keeps nothing of it, now that who to ring shows
     return own ? told : kind;
@@ -938,7 +940,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // a child's words are in no box as the page is opened again, by them or by whoever has the tablet next (24 Dec 2026)
   const ringing = () => Boolean(urgent && !urgent.hidden && urgent.dataset.kind !== 'own-maybe');
   // nor of what is typed under a reel that is on no list: no rule could know it for somebody's own trouble, as the reel over it does
-  const film = document.querySelector?.('.watch-in'), unkept = () => ringing() || film?.dataset?.away !== undefined;
+  const film = document.querySelector?.('.watch-in'), unkept = () => Boolean(urgent && !urgent.hidden) || film?.dataset?.away !== undefined;   // (nor under the calm line: nobody has read it yet)
   const keep = () => writeNotes(tab, id, unkept() ? [] : aside && picked() ? notesOf(aside, { first }) : given());
   /**
    * The thing to try that was pressed, while it is all there is in the box: it stays where it was, ticked, and its words
