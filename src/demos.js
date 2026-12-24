@@ -4,7 +4,7 @@
 // (`squeeze`); and one thing or the other, tossed over and over (`tosses`). All are worked out from t alone, so they pause, and stand finished when held still (px.still).
 
 const INK = '#1a1a1a', NIGHT = '#0b1220', LIGHT = '#fdf6e3', GOLD = '#ffcc4d', TEAL = '#55d6be', RED = '#d63a3a';
-const BLUE = '#5aa9e6', DARK = '#1b2740', BAND = '#13203a', EDGE = '#2a3d5e', STREAK = '#2f4468', HOT = ['#8a98a8', '#b0483a', '#e8642c', '#ffb03a', '#ffe9a0'], PLATE = '#9fb3c8', MUTED = '#5b6d8f';
+const BLUE = '#5aa9e6', DARK = '#1b2740', BAND = '#13203a', ROOM = '#29456b', EDGE = '#2a3d5e', STREAK = '#2f4468', HOT = ['#8a98a8', '#b0483a', '#e8642c', '#ffb03a', '#ffe9a0'], PLATE = '#9fb3c8', MUTED = '#5b6d8f';
 
 const clamp01 = (k) => Math.max(0, Math.min(1, k));
 
@@ -230,11 +230,14 @@ export function waves(t, px, p) {
 export const TOSSES_MAX = 600, TILES_MAX = 24;
 /** How many tiles stand in a row. */
 const TILES = 12;
+/** How far ahead a fair coin's heads or tails can get in `n` tosses, nineteen times out of twenty: twice the square root of them. */
+export const roomAfter = (n) => 2 * Math.sqrt(n);
 
 /**
  * Draws one thing or the other, over and over: heads or tails, up or down. A few of them are tiles, blue ones standing up and red ones
  * hanging down, each with its number (`from`). Many are a line that goes a step up or a step down for each, so it shows how far one gets
- * ahead of the other; two lines share a scale, so they can be told from one another by nothing but how they wander.
+ * ahead of the other; two lines share a scale, so they can be told from one another by nothing but how they wander. With `room`, the
+ * part a fair coin's line nearly always keeps to is shaded behind them, widening as it goes, so a line that is not chance breaks out.
  */
 export function tosses(t, px, p) {
   const { W, H } = px, { every = 1.4, start = 0.6 } = p, n = Math.max(...p.tosses.map((s) => s.length)), top = p.heading ? 28 : 6;
@@ -250,11 +253,12 @@ export function tosses(t, px, p) {
     });
     for (let r = 0; r < rows; r++) px.rect(EDGE, 8, Math.round(top + tall * (r + 0.5)), W - 16, 1);
   } else {
-    const walks = p.tosses.map((s) => { let at = 0; return [...s].map((way) => (at += way === 'u' ? 1 : -1)); }), far = Math.max(4, ...walks.flat().map(Math.abs)), each = (H - top) / walks.length;
+    const walks = p.tosses.map((s) => { let at = 0; return [...s].map((way) => (at += way === 'u' ? 1 : -1)); }), far = Math.max(4, p.room ? roomAfter(n) : 0, ...walks.flat().map(Math.abs)), each = (H - top) / walks.length;
     walks.forEach((walk, k) => {
       const y0 = Math.round(top + each * k), named = p.labels?.[k], room = named ? 18 : 6, mid = Math.round(y0 + room + (each - room - 6) / 2), scale = (each - room - 10) / 2 / far, y = (v) => Math.round(mid - v * scale);
       px.rect(BAND, 0, y0 + 2, W, Math.round(each) - 4);
-      for (let x = 10; x < W - 10; x += 6) px.rect(EDGE, x, mid, 3, 1);
+      if (p.room) for (let x = 0; x < W - 20; x++) { const up = y(roomAfter(((x + 1) / (W - 20)) * n)); px.rect(ROOM, 10 + x, up, 1, 2 * (mid - up) + 1); }
+      for (let x = 10; x < W - 10; x += 6) px.rect(p.room ? MUTED : EDGE, x, mid, 3, 1);
       // each step joins on to the one before it, so the line has no gaps however steep it is
       let last = mid;
       for (let x = 0; x < W - 20; x++) {
@@ -274,6 +278,7 @@ export function tosses(t, px, p) {
 /** What is wrong with a picture of tosses, beyond its fields. */
 export function tossesShape(p) {
   if (p.from !== undefined && (p.tosses.length > 1 || p.tosses[0].length > TILES_MAX)) return [`picture.from numbers the tosses one by one, so it needs a single run of ${TILES_MAX} at most`];
+  if (p.from !== undefined && p.room) return ['picture.room is shaded behind a line, so it cannot go with picture.from, which draws tiles'];
   if (p.labels && p.labels.length !== p.tosses.length) return ['picture.labels needs a name for each run in picture.tosses'];
   return [];
 }
