@@ -8,9 +8,18 @@
       "caption": "Why is it blue?",
       "say": "Why is the sky blue? It is a very good question, and the answer starts with the sun.",
       "picture": {
-        "type": "title",
-        "text": "THE SKY",
-        "sub": "Why is it blue?"
+        "type": "stage",
+        "place": "park",
+        "things": [
+          {"id": "sun", "is": "sun", "spot": "far-right", "up": true},
+          {"id": "girl", "is": "girl", "spot": "left", "skin": "light", "hair": "ginger", "wears": "everyday"},
+          {"id": "dad", "is": "man", "spot": "middle", "skin": "light", "hair": "brown", "wears": "everyday"}
+        ],
+        "moves": [
+          {"do": "say", "who": "girl", "text": "Why is it blue?", "cue": "sky blue", "at": 0.4},
+          {"do": "say", "who": "dad", "text": "Good question", "cue": "good question", "at": 1.9},
+          {"do": "glow", "on": "sun", "cue": "the sun", "at": 4.4}
+        ]
       }
     },
     {
@@ -62,23 +71,47 @@
       "caption": "When light hits the air, it gets bounced about.",
       "say": "When that light reaches our air, it bumps into it, and gets bounced about in all directions.",
       "picture": {
-        "type": "flow",
-        "items": [
-          {
-            "icon": "lightbulb",
-            "label": "Light"
-          },
-          {
-            "icon": "warning",
-            "label": "Hits the air"
-          },
-          {
-            "icon": "star",
-            "label": "Bounces"
-          }
-        ],
-        "start": 0.5,
-        "every": 1.3
+        "type": "sprite",
+        "label": "BOUNCED ABOUT",
+        "colours": {
+          "L": "#ffe08a"
+        },
+        "rows": [
+          "..............................................................",
+          "..............................................................",
+          ".......................................w......................",
+          ".........................kkk..........www..............kkk....",
+          "........................kkekk........wwwww............kkekk...",
+          "........................keeek..........w..............keeek...",
+          "........................kkekkwwwww.....w.....wwwww....kkekk...",
+          ".........................kkk.wwww......w......wwww.....kkk....",
+          "..............................www......w......www.............",
+          ".....kkkkk....................w.ww.....w.....ww.w.............",
+          "...kkkyyykkk.....................ww....w....ww................",
+          "..kkyyyyyyykk.....................ww..kkk..ww.................",
+          ".kkyLLLyyyyykk.....................wkkeeekkw..................",
+          ".kyLLLLLyyyyyk......................keweeek.............w.....",
+          "kkyLLLLLyyyyykk....................kewwweeek............ww....",
+          "kyyLLLLLyyyyyyk.wwwwwwwwwwwwwwwwwwwkeeweeeek............www...",
+          "kyyyLLLyyyyyyyk.wwwwwwwwwwwwwwwwwwwkeeeeeeekwwwwwwwwwwwwwww...",
+          "kyyyyyyyyyyyyyk.....................keeeeek.............ww....",
+          "kkyyyyyyyyyyykk.....................kkeeekk.............w.....",
+          ".kyyyyyyyyyyyk.....................w..kkk..w..................",
+          ".kkyyyyyyyyykk....................ww...w...ww.................",
+          "..kkyyyyyyykk....................ww....w....ww................",
+          "...kkkyyykkk..................w.ww.....w.....ww.w.............",
+          ".....kkkkk....................www......w......www.......kkk...",
+          ".............................wwww......w......wwww.....kkekk..",
+          ".......................kkk...wwwww.....w.....wwwww.....keeek..",
+          "......................kkekk............w...............kkekk..",
+          "......................keeek..........wwwww..............kkk...",
+          "......................kkekk...........www.....................",
+          ".......................kkk.............w.......kkk............",
+          "..............................................kkekk...........",
+          "..............................................keeek...........",
+          "..............................................kkekk...........",
+          "...............................................kkk............"
+        ]
       }
     },
     {
@@ -86,9 +119,50 @@
       "caption": "Blue light bounces about far more than red.",
       "say": "Here is the trick. Blue light bounces about far more than red or yellow light does.",
       "picture": {
-        "type": "big",
-        "text": "BLUE",
-        "sub": "bounces the most"
+        "type": "sprite",
+        "label": "BLUE BOUNCES MOST",
+        "colours": {
+          "L": "#ffe08a",
+          "Z": "#5aa9ff"
+        },
+        "rows": [
+          "....................ee.............ee.........................",
+          "..............................................................",
+          "......kkkkk..............................................r....",
+          "....kkyyyyykk............................................rr...",
+          "...kyyyyyyyyyk...rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..",
+          "..kyyLLLyyyyyyk..rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..",
+          ".kyyLLLLLyyyyyyk.........................................rr...",
+          ".kyyLLLLLyyyyyyk...........ee.............ee........ee...r....",
+          "kyyyLLLLLyyyyyyyk........................................y....",
+          "kyyyyLLLyyyyyyyyk........................................yy...",
+          "kyyyyyyyyyyyyyyyk.yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy..",
+          "kyyyyyyyyyyyyyyyk.yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy..",
+          "kyyyyyyyyyyyyyyyk.........Z....Z....Z....Z....Z....Z.....yy...",
+          ".kyyyyyyyyyyyyyk..........ZZ...Z...ZZ.....Z...Z...Z......y....",
+          ".kyyyyyyyyyyyyyk............Z..Z..Z.......ZZ..Z..ZZ...........",
+          "..kyyyyyyyyyyyk.............ZZkkkZZ.........ZkkkZ.............",
+          "...kyyyyyyyyyk..ZZ...........kkekk..........kkekk.............",
+          "....kkyyyyykk....ZZ..........keeek..........keeek.............",
+          "......kkkkk......ZZ..........kkekk..........kkekk.............",
+          "..................ZZ..........kkkZ...........kkkZ...........Z.",
+          "..................ZZ.........ZZ.ZZZ.........ZZZZZZ.......ZZZZ.",
+          "...................ZZ.......ZZ...ZZ.........ZZ..ZZ........ZZZ.",
+          "...................ZZ......ZZZ...ZZZ.......ZZ...ZZZ.......ZZZ.",
+          "....................ZZ.....ZZ.....ZZ.......ZZ....ZZ......ZZ..Z",
+          "....................ZZZ...ZZZ.....ZZZ.....ZZ.....ZZ.....ZZ....",
+          ".....................ZZ...ZZ.......ZZ....ZZ.......ZZ...ZZZ....",
+          ".....................ZZZ.ZZ........ZZZ...ZZ.......ZZ...ZZ.....",
+          "......................kkkZ..........ZZ..ZZ.........ZZ.ZZ......",
+          ".....................kkekk..........ZZZZZZ.........kkkZZ......",
+          ".....................keeek...........kkkZ.........kkekk.......",
+          ".....................kkekk..........kkekk.........keeek.......",
+          "....................ZZkkkZZ.........keeek.........kkekk.......",
+          "....................Z..Z..Z.........kkekk.........ZkkkZ.......",
+          "..................ZZ...Z...ZZ.......ZkkkZ.......ZZ..Z..ZZ.....",
+          "..................Z....Z....Z.....ZZ..Z..ZZ....ZZ...Z...ZZ....",
+          "..................................Z...Z...Z..................."
+        ]
       }
     },
     {
